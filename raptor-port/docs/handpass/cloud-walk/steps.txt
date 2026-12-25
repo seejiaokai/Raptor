@@ -1,0 +1,1988 @@
+Walker A, the last walk. One block a walk: the scenario, then the size.
+s18 = 13 with two tabs. s19 = the repeat of 12. s20 = 8 close up. s21 = sign-out times.
+
+======== s01-desktop
+[s01-desktop] page load: /
+[s01-desktop] signed in: hunter
+[s01-desktop] picture s01-desktop-01-hunter-lands.png
+[s01-desktop] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s01-desktop] typed ap:4.1.str = 15:12 (the box reads 15:12)
+[s01-desktop] the Board on Tue
+[s01-desktop] the seat: 1.0.0.0.p
+[s01-desktop] the seat now reads BladeIP
+[s01-desktop] picture s01-desktop-02-hunter-seat.png
+[s01-desktop] page load: /
+[s01-desktop] signed in: saber
+[s01-desktop] Saber finds {"Tue":"1 new","Thu":"1 new","Fri":"2 new","top":"4"}
+[s01-desktop] picture s01-desktop-03-saber-lands.png
+[s01-desktop] press: the top clock
+[s01-desktop] PASS  the top clock: "New to you"  [saw: {"tab":"New to you","tabs":{"New to you":4,"All changes":4},"view":null,"title":"Changes · week of 13/7","sub":"4 entries this week","n":4,"out":0,"none":null}]
+[s01-desktop]    line: Thu · Input · Ranger · MeetingHunter · 13/7 09:00Meeting added · 16 Jul (on the programme)
+[s01-desktop]    line: Tue · Flying · VL BFMHunter · 13/7 09:00#1 FCPWarden → Blade
+[s01-desktop]    line: Fri · Programme · SQN PTHunter · 13/7 09:00Start1500 → 15:12
+[s01-desktop]    line: Fri · Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s01-desktop] picture s01-desktop-04-week-new.png
+[s01-desktop] press: the ✕
+[s01-desktop] PASS  the ✕ closes it  [saw: closed]
+[s01-desktop] press: the top clock
+[s01-desktop] press: the top clock
+[s01-desktop] PASS  the top clock closes it  [saw: closed]
+[s01-desktop] press: the top clock
+[s01-desktop] PASS  Escape closes it  [saw: closed]
+[s01-desktop] press: Tue's heading
+[s01-desktop] PASS  Tue's count: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s01-desktop]    line: Flying · VL BFMHunter · 13/7 09:00#1 FCPWarden → Blade
+[s01-desktop] press: Thu's heading
+[s01-desktop] PASS  Thu's count: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s01-desktop]    line: Input · Ranger · MeetingHunter · 13/7 09:00Meeting added · 16 Jul (on the programme)
+[s01-desktop] press: Fri's heading
+[s01-desktop] PASS  Fri's count: "2 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"n":2,"out":0,"none":null}]
+[s01-desktop]    line: Programme · SQN PTHunter · 13/7 09:00Start1500 → 15:12
+[s01-desktop]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s01-desktop] press: the first line of the list
+[s01-desktop] a line pressed: the window {"tab":"New to you","day":"Fri"}
+[s01-desktop] picture s01-desktop-05-line-pressed.png
+[s01-desktop] press: the top clock
+[s01-desktop] press: Mark all as seen
+[s01-desktop] PASS  all marked: nothing new anywhere  [saw: {"Tue":"clock","Thu":"clock","Fri":"clock","top":"no number"}]
+[s01-desktop] the window after the mark: {"tab":"New to you","none":"Nothing new to you this week."}
+[s01-desktop] picture s01-desktop-06-marked.png
+[s01-desktop] PASS  leaving the page closes it  [saw: closed]
+[s01-desktop] typed ap:4.0.end = 08:20 (the box reads 08:20)
+[s01-desktop] the Board on Fri
+[s01-desktop] published Fri -> ORIG
+[s01-desktop] she changed an end and published Friday: {"Tue":"clock","Thu":"clock","Fri":"clock","top":"no number"}
+[s01-desktop] picture s01-desktop-07-published.png
+[s01-desktop] typed ap:4.2.str = 17:20 (the box reads 17:20)
+[s01-desktop] PASS  one more change after it  [saw: {"Tue":"clock","Thu":"clock","Fri":"1 pending","top":"no number"}]
+[s01-desktop] press: Fri's heading
+[s01-desktop] PASS  her own waiting change: "To go out", 1 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":0,"out":1,"none":null}]
+[s01-desktop] the Board on Fri
+[s01-desktop] press: the Board's History
+[s01-desktop] PASS  the Board's History: "All changes", Affects schedule  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":9,"To go out":1},"view":"Affects schedule","title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":9,"out":0,"none":null}]
+[s01-desktop] press: the Board's History
+[s01-desktop] PASS  History closes it  [saw: closed]
+[s01-desktop] press: the Board's count
+[s01-desktop] PASS  the Board's count: "To go out", 1 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":0,"out":1,"none":null}]
+[s01-desktop] picture s01-desktop-08-board-count.png
+[s01-desktop] the Board closed, the window: "still open"
+[s01-desktop] page load: /
+[s01-desktop] signed in: ranger
+[s01-desktop] Ranger finds {"Tue":"1 new","Thu":"1 new","Fri":"clock"}
+[s01-desktop] picture s01-desktop-09-ranger-lands.png
+[s01-desktop] press: Tue's heading
+[s01-desktop] PASS  Ranger, Tue: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s01-desktop] picture s01-desktop-10-ranger-tue.png
+[s01-desktop] press: Thu's heading
+[s01-desktop] PASS  Ranger, Thu: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s01-desktop] picture s01-desktop-11-ranger-thu.png
+[s01-desktop] press: Fri's heading
+[s01-desktop] PASS  Ranger, Fri: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":9,"All changes":9,"To go out":1},"view":"Everything","n":9,"out":0,"none":null}]
+[s01-desktop] PASS  Ranger, Fri's clock starts on Everything  [saw: Everything]
+[s01-desktop] picture s01-desktop-12-ranger-fri.png
+[s01-desktop] press: Tue's heading
+[s01-desktop] press: Mark all as seen
+[s01-desktop] marked one day: {"Tue":"clock","Thu":"1 new","Fri":"clock"}
+[s01-desktop] page load: /
+[s01-desktop] PASS  signing out closes it  [saw: closed]
+[s01-desktop] END s01-desktop: 0 not as ordered, 12 pictures, 48 s, errors: 0
+
+======== s01-phone
+[s01-phone] page load: /
+[s01-phone] signed in: hunter
+[s01-phone] picture s01-phone-01-hunter-lands.png
+[s01-phone] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s01-phone] typed ap:4.1.str = 15:12 (the box reads 15:12)
+[s01-phone] the Board on Tue
+[s01-phone] the seat: 1.0.0.0.p
+[s01-phone] placed slash at a:1.0.+
+[s01-phone] the seat now reads WardenIP
+[s01-phone] picture s01-phone-02-hunter-seat.png
+[s01-phone] page load: /
+[s01-phone] signed in: saber
+[s01-phone] Saber finds {"Tue":"1 new","Thu":"1 new","Fri":"2 new","top":"4"}
+[s01-phone] picture s01-phone-03-saber-lands.png
+[s01-phone] press: the top clock
+[s01-phone] PASS  the top clock: "New to you"  [saw: {"tab":"New to you","tabs":{"New to you":4,"All changes":4},"view":null,"title":"Changes · week of 13/7","sub":"4 entries this week","n":4,"out":0,"none":null}]
+[s01-phone]    line: Thu · Input · Ranger · MeetingHunter · 13/7 09:00Meeting added · 16 Jul (on the programme)
+[s01-phone]    line: Tue · Programme · SODBHunter · 13/7 09:00Blade put on
+[s01-phone]    line: Fri · Programme · SQN PTHunter · 13/7 09:00Start1500 → 15:12
+[s01-phone]    line: Fri · Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s01-phone] picture s01-phone-04-week-new.png
+[s01-phone] press: the ✕
+[s01-phone] PASS  the ✕ closes it  [saw: closed]
+[s01-phone] press: the top clock
+[s01-phone] press: the top clock
+[s01-phone] PASS  the top clock closes it  [saw: closed]
+[s01-phone] press: Tue's heading
+[s01-phone] PASS  Tue's count: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s01-phone]    line: Programme · SODBHunter · 13/7 09:00Blade put on
+[s01-phone] press: Thu's heading
+[s01-phone] PASS  Thu's count: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s01-phone]    line: Input · Ranger · MeetingHunter · 13/7 09:00Meeting added · 16 Jul (on the programme)
+[s01-phone] press: Fri's heading
+[s01-phone] PASS  Fri's count: "2 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"n":2,"out":0,"none":null}]
+[s01-phone]    line: Programme · SQN PTHunter · 13/7 09:00Start1500 → 15:12
+[s01-phone]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s01-phone] press: Hide
+[s01-phone] PASS  Hide leaves the slim bar  [saw: {"bar":"History on · 2 entriesShow ▴✕"}]
+[s01-phone] picture s01-phone-05-bar.png
+[s01-phone] press: Show
+[s01-phone] PASS  Show brings Friday back  [saw: {"day":"Fri","tab":"New to you"}]
+[s01-phone] press: Hide
+[s01-phone] press: the slim bar's ✕
+[s01-phone] PASS  the slim bar's ✕ closes it  [saw: closed]
+[s01-phone] press: Fri's heading
+[s01-phone] press: the first line of the list
+[s01-phone] a line pressed: the window {"bar":"History on · 2 entriesShow ▴✕"}
+[s01-phone] picture s01-phone-06-line-pressed.png
+[s01-phone] press: the top clock
+[s01-phone] press: Mark all as seen
+[s01-phone] PASS  all marked: nothing new anywhere  [saw: {"Tue":"clock","Thu":"clock","Fri":"clock","top":"no number"}]
+[s01-phone] the window after the mark: {"tab":"New to you","none":"Nothing new to you this week."}
+[s01-phone] picture s01-phone-07-marked.png
+[s01-phone] PASS  leaving the page closes it  [saw: closed]
+[s01-phone] typed ap:4.0.end = 08:20 (the box reads 08:20)
+[s01-phone] the Board on Fri
+[s01-phone] published Fri -> ORIG
+[s01-phone] she changed an end and published Friday: {"Tue":"clock","Thu":"clock","Fri":"clock","top":"no number"}
+[s01-phone] picture s01-phone-08-published.png
+[s01-phone] typed ap:4.2.str = 17:20 (the box reads 17:20)
+[s01-phone] PASS  one more change after it  [saw: {"Tue":"clock","Thu":"clock","Fri":"1 pending","top":"no number"}]
+[s01-phone] press: Fri's heading
+[s01-phone] PASS  her own waiting change: "To go out", 1 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":0,"out":1,"none":null}]
+[s01-phone] the Board on Fri
+[s01-phone] press: the Board's History
+[s01-phone] PASS  the Board's History: "All changes", Affects schedule  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":9,"To go out":1},"view":"Affects schedule","title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":9,"out":0,"none":null}]
+[s01-phone] press: the Board's History
+[s01-phone] PASS  History closes it  [saw: closed]
+[s01-phone] press: the Board's count
+[s01-phone] PASS  the Board's count: "To go out", 1 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":0,"out":1,"none":null}]
+[s01-phone] picture s01-phone-09-board-count.png
+[s01-phone] the Board closed, the window: "still open"
+[s01-phone] page load: /
+[s01-phone] signed in: ranger
+[s01-phone] Ranger finds {"Tue":"1 new","Thu":"1 new","Fri":"clock"}
+[s01-phone] picture s01-phone-10-ranger-lands.png
+[s01-phone] press: Tue's heading
+[s01-phone] PASS  Ranger, Tue: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s01-phone] picture s01-phone-11-ranger-tue.png
+[s01-phone] press: Thu's heading
+[s01-phone] PASS  Ranger, Thu: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s01-phone] picture s01-phone-12-ranger-thu.png
+[s01-phone] press: Fri's heading
+[s01-phone] PASS  Ranger, Fri: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":9,"All changes":9,"To go out":1},"view":"Everything","n":9,"out":0,"none":null}]
+[s01-phone] PASS  Ranger, Fri's clock starts on Everything  [saw: Everything]
+[s01-phone] picture s01-phone-13-ranger-fri.png
+[s01-phone] press: Tue's heading
+[s01-phone] press: Mark all as seen
+[s01-phone] marked one day: {"Tue":"clock","Thu":"1 new","Fri":"clock"}
+[s01-phone] page load: /
+[s01-phone] PASS  signing out closes it  [saw: closed]
+[s01-phone] END s01-phone: 0 not as ordered, 13 pictures, 57 s, errors: 0
+
+======== s02-desktop
+[s02-desktop] signed in: saber
+[s02-desktop] the Board on Fri
+[s02-desktop] published Fri -> ORIG
+[s02-desktop] typed ap:4.0.str = 07:21 (the box reads 07:21)
+[s02-desktop] typed ap:4.1.str = 15:22 (the box reads 15:22)
+[s02-desktop] the Board on Fri
+[s02-desktop] placed slash at a:4.2.+
+[s02-desktop] own three: {"Fri":"3 pending","top":"no number"}
+[s02-desktop] signed in: hunter
+[s02-desktop] typed ap:4.0.end = 08:14 (the box reads 08:14)
+[s02-desktop] typed ap:4.1.end = 16:45 (the box reads 16:45)
+[s02-desktop] typed ap:3.0.str = 05:51 (the box reads 05:51)
+[s02-desktop] typed ap:3.1.str = 06:11 (the box reads 06:11)
+[s02-desktop] signed in: saber
+[s02-desktop] PASS  Friday reads "5 pending" with its dot  [saw: {"Thu":"2 new","Fri":"5 pending +dot","top":"4"}]
+[s02-desktop] PASS  Thursday, a draft, reads "2 new"  [saw: 2 new]
+[s02-desktop] press: Fri's heading
+[s02-desktop] PASS  the count with its dot: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":10,"To go out":5},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 5 changes waiting to go out as AL1","n":2,"out":0,"none":null}]
+[s02-desktop]    line: Programme · SQN PTHunter · 13/7 09:00End1630 → 16:45
+[s02-desktop]    line: Programme · SODBHunter · 13/7 09:00End0800 → 08:14
+[s02-desktop] picture s02-desktop-01-fri-new.png
+[s02-desktop] press: Fri's heading
+[s02-desktop] PASS  closed and opened again, nothing marked: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":10,"To go out":5},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 5 changes waiting to go out as AL1","n":2,"out":0,"none":null}]
+[s02-desktop] press: Mark all as seen
+[s02-desktop] PASS  marked, the window still open: the dot gone, the number the same  [saw: {"Thu":"2 new","Fri":"5 pending","top":"2"}]
+[s02-desktop] PASS  the window is still open after the mark  [saw: New to you / Nothing new to you on Friday.]
+[s02-desktop] PASS  the controls beside the count did not move  [saw: 9 controls the same]
+[s02-desktop] the count's own box [436,334,81,16] -> [436,334,72,16]
+[s02-desktop] picture s02-desktop-02-fri-marked.png
+[s02-desktop] press: Fri's heading
+[s02-desktop] PASS  the same count pressed again: "To go out", 5 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":10,"To go out":5},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 5 changes waiting to go out as AL1","n":0,"out":5,"none":null}]
+[s02-desktop] picture s02-desktop-03-fri-out.png
+[s02-desktop] press: Thu's heading
+[s02-desktop] PASS  Thursday's "2 new": "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"title":"Changes · Thursday 16/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s02-desktop] press: Mark all as seen
+[s02-desktop] PASS  Thursday's other controls did not move  [saw: the same]
+[s02-desktop] PASS  a clock takes the count's place  [saw: {"Thu":"clock","Fri":"5 pending","top":"no number"}]
+[s02-desktop] picture s02-desktop-04-thu-clock.png
+[s02-desktop] press: Thu's heading
+[s02-desktop] PASS  Thursday's own clock: "All changes", Affects schedule, 2 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":2},"view":"Affects schedule","title":"Changes · Thursday 16/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s02-desktop] reloaded the page
+[s02-desktop] NOTE  after the reload the app asks for the sign-in
+[s02-desktop] signed in: saber
+[s02-desktop] PASS  16 after 2: the same numbers after a reload  [saw: {"Thu":"clock","Fri":"5 pending","top":"no number"}]
+[s02-desktop] press: Fri's heading
+[s02-desktop] PASS  16: Friday's list after the reload: "To go out", 5 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":10,"To go out":5},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 5 changes waiting to go out as AL1","n":0,"out":5,"none":null}]
+[s02-desktop] signed in: saber
+[s02-desktop] PASS  16 after 2: the same after signing out and in  [saw: {"Thu":"clock","Fri":"5 pending","top":"no number"}]
+[s02-desktop] signed in: hunter
+[s02-desktop] Hunter's own doors: {"Thu":"clock","Fri":"5 pending +dot","top":"4"}
+[s02-desktop] typed ap:4.2.str = 17:05 (the box reads 17:05)
+[s02-desktop] signed in: saber
+[s02-desktop] PASS  16: only Hunter's one more change is new  [saw: {"Thu":"clock","Fri":"6 pending +dot","top":"1"}]
+[s02-desktop] press: Fri's heading
+[s02-desktop] PASS  16: the list: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":11,"To go out":6},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 6 changes waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s02-desktop]    line: Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Start1700 → 17:05
+[s02-desktop] picture s02-desktop-05-one-more-new.png
+[s02-desktop] END s02-desktop: 0 not as ordered, 5 pictures, 47 s, errors: 0
+
+======== s02-phone
+[s02-phone] signed in: saber
+[s02-phone] the Board on Fri
+[s02-phone] published Fri -> ORIG
+[s02-phone] typed ap:4.0.str = 07:21 (the box reads 07:21)
+[s02-phone] typed ap:4.1.str = 15:22 (the box reads 15:22)
+[s02-phone] the Board on Fri
+[s02-phone] placed slash at a:4.2.+
+[s02-phone] own three: {"Fri":"3 pending","top":"no number"}
+[s02-phone] signed in: hunter
+[s02-phone] typed ap:4.0.end = 08:14 (the box reads 08:14)
+[s02-phone] typed ap:4.1.end = 16:45 (the box reads 16:45)
+[s02-phone] typed ap:3.0.str = 05:51 (the box reads 05:51)
+[s02-phone] typed ap:3.1.str = 06:11 (the box reads 06:11)
+[s02-phone] signed in: saber
+[s02-phone] PASS  Friday reads "5 pending" with its dot  [saw: {"Thu":"2 new","Fri":"5 pending +dot","top":"4"}]
+[s02-phone] PASS  Thursday, a draft, reads "2 new"  [saw: 2 new]
+[s02-phone] press: Fri's heading
+[s02-phone] PASS  the count with its dot: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":10,"To go out":5},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 5 changes waiting to go out as AL1","n":2,"out":0,"none":null}]
+[s02-phone]    line: Programme · SQN PTHunter · 13/7 09:00End1630 → 16:45
+[s02-phone]    line: Programme · SODBHunter · 13/7 09:00End0800 → 08:14
+[s02-phone] picture s02-phone-01-fri-new.png
+[s02-phone] press: Fri's heading
+[s02-phone] PASS  closed and opened again, nothing marked: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":10,"To go out":5},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 5 changes waiting to go out as AL1","n":2,"out":0,"none":null}]
+[s02-phone] press: Mark all as seen
+[s02-phone] PASS  marked, the window still open: the dot gone, the number the same  [saw: {"Thu":"2 new","Fri":"5 pending","top":"2"}]
+[s02-phone] PASS  the window is still open after the mark  [saw: New to you / Nothing new to you on Friday.]
+[s02-phone] PASS  the controls beside the count did not move  [saw: 9 controls the same]
+[s02-phone] the count's own box [16,166,81,16] -> [16,166,72,16]
+[s02-phone] picture s02-phone-02-fri-marked.png
+[s02-phone] press: Fri's heading
+[s02-phone] PASS  the same count pressed again: "To go out", 5 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":10,"To go out":5},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 5 changes waiting to go out as AL1","n":0,"out":5,"none":null}]
+[s02-phone] picture s02-phone-03-fri-out.png
+[s02-phone] press: Thu's heading
+[s02-phone] PASS  Thursday's "2 new": "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"title":"Changes · Thursday 16/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s02-phone] press: Mark all as seen
+[s02-phone] PASS  Thursday's other controls did not move  [saw: the same]
+[s02-phone] PASS  a clock takes the count's place  [saw: {"Thu":"clock","Fri":"5 pending","top":"no number"}]
+[s02-phone] picture s02-phone-04-thu-clock.png
+[s02-phone] press: Thu's heading
+[s02-phone] PASS  Thursday's own clock: "All changes", Affects schedule, 2 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":2},"view":"Affects schedule","title":"Changes · Thursday 16/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s02-phone] reloaded the page
+[s02-phone] NOTE  after the reload the app asks for the sign-in
+[s02-phone] signed in: saber
+[s02-phone] PASS  16 after 2: the same numbers after a reload  [saw: {"Thu":"clock","Fri":"5 pending","top":"no number"}]
+[s02-phone] press: Fri's heading
+[s02-phone] PASS  16: Friday's list after the reload: "To go out", 5 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":10,"To go out":5},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 5 changes waiting to go out as AL1","n":0,"out":5,"none":null}]
+[s02-phone] signed in: saber
+[s02-phone] PASS  16 after 2: the same after signing out and in  [saw: {"Thu":"clock","Fri":"5 pending","top":"no number"}]
+[s02-phone] signed in: hunter
+[s02-phone] Hunter's own doors: {"Thu":"clock","Fri":"5 pending +dot","top":"4"}
+[s02-phone] typed ap:4.2.str = 17:05 (the box reads 17:05)
+[s02-phone] signed in: saber
+[s02-phone] PASS  16: only Hunter's one more change is new  [saw: {"Thu":"clock","Fri":"6 pending +dot","top":"1"}]
+[s02-phone] press: Fri's heading
+[s02-phone] PASS  16: the list: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":11,"To go out":6},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 6 changes waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s02-phone]    line: Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Start1700 → 17:05
+[s02-phone] picture s02-phone-05-one-more-new.png
+[s02-phone] END s02-phone: 0 not as ordered, 5 pictures, 59 s, errors: 0
+
+======== s03-desktop
+[s03-desktop] signed in: saber
+[s03-desktop] the Board on Fri
+[s03-desktop] published Fri -> ORIG
+[s03-desktop] typed ap:4.0.str = 07:21 (the box reads 07:21)
+[s03-desktop] typed ap:4.1.str = 15:22 (the box reads 15:22)
+[s03-desktop] {"Fri":"2 pending","top":"no number"}
+[s03-desktop] typed ap:4.2.str = 17:09 (the box reads 17:09)
+[s03-desktop] the caret is in ap:4.2.str
+[s03-desktop] picture s03-desktop-01-caret.png
+[s03-desktop] ONE press on Friday's count
+[s03-desktop] PASS  one press opens the list, the typed time in it: "To go out", 3 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":8,"To go out":3},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":0,"out":3,"none":null}]
+[s03-desktop] PASS  the count took it  [saw: {"Fri":"3 pending","top":"no number"}]
+[s03-desktop] waiting: ["Programme · MASS DEBRIEF + BEER CALL · startSaber13/7 09:0017:00 → 17:09","Programme · SQN PT · startSaber13/7 09:0015:00 → 15:22","Programme · SODB · startSaber13/7 09:0007:45 → 07:21"]
+[s03-desktop] PASS  the box holds 17:09  [saw: 17:09]
+[s03-desktop] picture s03-desktop-02-one-press.png
+[s03-desktop] typed ap:3.0.str = 05:51 (the box reads 05:51)
+[s03-desktop] {"Thu":"clock","Fri":"3 pending","top":"no number"}
+[s03-desktop] typed ap:3.1.str = 06:19 (the box reads 06:19)
+[s03-desktop] ONE press on Thursday's clock
+[s03-desktop] PASS  a draft day's clock, one press: "All changes", Affects schedule, 2 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":2},"view":"Affects schedule","title":"Changes · Thursday 16/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s03-desktop]    line: Programme · HQ ENGAGEMENTSaber · 13/7 09:00Start0845 → 06:19
+[s03-desktop]    line: Programme · SODBSaber · 13/7 09:00Start0745 → 05:51
+[s03-desktop] picture s03-desktop-03-clock-one-press.png
+[s03-desktop] typed ap:2.0.str = 05:55 (the box reads 05:55)
+[s03-desktop] PASS  the same with the top clock: the typed Wednesday time is listed  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":11,"To go out":3},"first":"Wed · Programme · SODBSaber · 13/7 09:00Start0745 → 05:55"}]
+[s03-desktop] END s03-desktop: 0 not as ordered, 3 pictures, 18 s, errors: 0
+
+======== s04-desktop
+[s04-desktop] signed in: saber
+[s04-desktop] filed Meeting 14 Room 1: the list says Ranger14 Jul 10:00–11:00MeetingLATERoom 1By Sabernow
+[s04-desktop] signed in: hunter
+[s04-desktop] changed: the list says Ranger14 Jul 10:00–11:00MeetingLATERoom 7 briefingBy Sabernow
+[s04-desktop] signed in: saber
+[s04-desktop] press: 16 July in the input's calendar
+[s04-desktop] changed: the list says Ranger16 Jul 10:00–11:00MeetingLATERoom 7 briefingBy Sabernow
+[s04-desktop] reworded by Hunter, moved by Saber: the page says {"Tue":"clock","Thu":"1 new","top":"1"}
+[s04-desktop] press: Tue's heading
+[s04-desktop] PASS  reworded by Hunter, moved by Saber — Tue: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":3},"view":"Affects schedule","n":3,"out":0,"none":null}]
+[s04-desktop]    line: Meeting · dates 14 Jul → 16 JulSaber · 13/7 09:00
+[s04-desktop]    line: Meeting 14 Jul · remarks Room 1 → Room 7 briefingHunter · 13/7 09:00
+[s04-desktop]    line: Meeting added · 14 Jul (on the programme)Saber · 13/7 09:00
+[s04-desktop] press: Thu's heading
+[s04-desktop] PASS  reworded by Hunter, moved by Saber — Thu: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1,"out":0,"none":null}]
+[s04-desktop]    line: Input · Ranger · MeetingHunter · 13/7 09:00Meeting 14 Jul · remarks Room 1 → Room 7 briefing
+[s04-desktop] press: the top clock
+[s04-desktop] PASS  reworded by Hunter, moved by Saber — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":3},"view":null,"n":1,"none":null}]
+[s04-desktop]    line: Tue · Input · Ranger · MeetingHunter · 13/7 09:00Meeting 14 Jul · remarks Room 1 → Room 7 briefing
+[s04-desktop] press: Thu's heading
+[s04-desktop] picture s04-desktop-01-moved.png
+[s04-desktop] press: Tue's heading
+[s04-desktop] picture s04-desktop-02-left.png
+[s04-desktop] signed in: ranger
+[s04-desktop] press: No document
+[s04-desktop] filed LL 16 to 17 Family trip: the list says Ranger16 Jul17 JulLLLATEFamily trip till 17 JulnowNo document
+[s04-desktop] picture s04-desktop-03-leave-filed.png
+[s04-desktop] press: 17 July in the input's calendar
+[s04-desktop] press: 18 July in the input's calendar
+[s04-desktop] changed: the list says Ranger17 Jul18 JulLLLATEFamily trip till 18 JulnowNo document
+[s04-desktop] signed in: saber
+[s04-desktop] Ranger's leave moved: the page says {"Tue":"clock","Thu":"1 new","Fri":"1 new","Sat":"1 new","top":"2"}
+[s04-desktop] press: Tue's heading
+[s04-desktop] PASS  Ranger's leave moved — Tue: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":3},"view":"Affects schedule","n":3,"out":0,"none":null}]
+[s04-desktop]    line: Meeting · dates 14 Jul → 16 JulSaber · 13/7 09:00
+[s04-desktop]    line: Meeting 14 Jul · remarks Room 1 → Room 7 briefingHunter · 13/7 09:00
+[s04-desktop]    line: Meeting added · 14 Jul (on the programme)Saber · 13/7 09:00
+[s04-desktop] Wed shows nothing
+[s04-desktop] press: Thu's heading
+[s04-desktop] NOTE  the heading says 1 new, the tab counts 3 lines
+[s04-desktop] PASS  Ranger's leave moved — Thu: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":3,"All changes":4},"view":null,"n":3,"out":0,"none":null}]
+[s04-desktop]    line: LL · dates 16 Jul–17 Jul → 17 Jul–18 JulRanger · 13/7 09:00
+[s04-desktop]    line: LL added · 16 Jul–17 JulRanger · 13/7 09:00
+[s04-desktop]    line: Input · Ranger · MeetingHunter · 13/7 09:00Meeting 14 Jul · remarks Room 1 → Room 7 briefing
+[s04-desktop] press: Fri's heading
+[s04-desktop] NOTE  the heading says 1 new, the tab counts 2 lines
+[s04-desktop] PASS  Ranger's leave moved — Fri: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"n":2,"out":0,"none":null}]
+[s04-desktop]    line: LL · dates 16 Jul–17 Jul → 17 Jul–18 JulRanger · 13/7 09:00
+[s04-desktop]    line: LL added · 16 Jul–17 JulRanger · 13/7 09:00
+[s04-desktop] press: Sat's heading
+[s04-desktop] PASS  Ranger's leave moved — Sat: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s04-desktop]    line: Input · Ranger · LLRanger · 13/7 09:00LL · dates 16 Jul–17 Jul → 17 Jul–18 Jul
+[s04-desktop] press: the top clock
+[s04-desktop] PASS  Ranger's leave moved — the top clock (2)  [saw: {"tab":"New to you","tabs":{"New to you":3,"All changes":5},"view":null,"n":3,"none":null}]
+[s04-desktop]    line: LL · dates 16 Jul–17 Jul → 17 Jul–18 JulRanger · 13/7 09:00
+[s04-desktop]    line: LL added · 16 Jul–17 JulRanger · 13/7 09:00
+[s04-desktop]    line: Tue · Input · Ranger · MeetingHunter · 13/7 09:00Meeting 14 Jul · remarks Room 1 → Room 7 briefing
+[s04-desktop] press: Thu's heading
+[s04-desktop] picture s04-desktop-04-leave-thu.png
+[s04-desktop] press: Sat's heading
+[s04-desktop] picture s04-desktop-05-leave-sat.png
+[s04-desktop] END s04-desktop: 0 not as ordered, 5 pictures, 46 s, errors: 0
+
+======== s04-phone
+[s04-phone] signed in: saber
+[s04-phone] filed Meeting 14 Room 1: the list says LATE10:00–11:00RangerMeetingRoom 1By Saber
+[s04-phone] signed in: hunter
+[s04-phone] changed: the list says LATE10:00–11:00RangerMeetingRoom 7 briefingBy Saber
+[s04-phone] signed in: saber
+[s04-phone] press: 16 July in the input's calendar
+[s04-phone] changed: the list says LATE10:00–11:00RangerMeetingRoom 7 briefingBy Saber
+[s04-phone] reworded by Hunter, moved by Saber: the page says {"Tue":"clock","Thu":"1 new","top":"1"}
+[s04-phone] press: Tue's heading
+[s04-phone] PASS  reworded by Hunter, moved by Saber — Tue: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":3},"view":"Affects schedule","n":3,"out":0,"none":null}]
+[s04-phone]    line: Meeting · dates 14 Jul → 16 JulSaber · 13/7 09:00
+[s04-phone]    line: Meeting 14 Jul · remarks Room 1 → Room 7 briefingHunter · 13/7 09:00
+[s04-phone]    line: Meeting added · 14 Jul (on the programme)Saber · 13/7 09:00
+[s04-phone] press: Thu's heading
+[s04-phone] PASS  reworded by Hunter, moved by Saber — Thu: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1,"out":0,"none":null}]
+[s04-phone]    line: Input · Ranger · MeetingHunter · 13/7 09:00Meeting 14 Jul · remarks Room 1 → Room 7 briefing
+[s04-phone] press: the top clock
+[s04-phone] PASS  reworded by Hunter, moved by Saber — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":3},"view":null,"n":1,"none":null}]
+[s04-phone]    line: Tue · Input · Ranger · MeetingHunter · 13/7 09:00Meeting 14 Jul · remarks Room 1 → Room 7 briefing
+[s04-phone] press: Thu's heading
+[s04-phone] picture s04-phone-01-moved.png
+[s04-phone] press: Tue's heading
+[s04-phone] picture s04-phone-02-left.png
+[s04-phone] signed in: ranger
+[s04-phone] press: No document
+[s04-phone] filed LL 16 to 17 Family trip: the list says LATENo documenttill 17 JulRangerLLFamily trip
+[s04-phone] picture s04-phone-03-leave-filed.png
+[s04-phone] press: 17 July in the input's calendar
+[s04-phone] press: 18 July in the input's calendar
+[s04-phone] changed: the list says LATENo documenttill 18 JulRangerLLFamily trip
+[s04-phone] signed in: saber
+[s04-phone] Ranger's leave moved: the page says {"Tue":"clock","Thu":"1 new","Fri":"1 new","Sat":"1 new","top":"2"}
+[s04-phone] press: Tue's heading
+[s04-phone] PASS  Ranger's leave moved — Tue: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":3},"view":"Affects schedule","n":3,"out":0,"none":null}]
+[s04-phone]    line: Meeting · dates 14 Jul → 16 JulSaber · 13/7 09:00
+[s04-phone]    line: Meeting 14 Jul · remarks Room 1 → Room 7 briefingHunter · 13/7 09:00
+[s04-phone]    line: Meeting added · 14 Jul (on the programme)Saber · 13/7 09:00
+[s04-phone] Wed shows nothing
+[s04-phone] press: Thu's heading
+[s04-phone] NOTE  the heading says 1 new, the tab counts 3 lines
+[s04-phone] PASS  Ranger's leave moved — Thu: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":3,"All changes":4},"view":null,"n":3,"out":0,"none":null}]
+[s04-phone]    line: LL · dates 16 Jul–17 Jul → 17 Jul–18 JulRanger · 13/7 09:00
+[s04-phone]    line: LL added · 16 Jul–17 JulRanger · 13/7 09:00
+[s04-phone]    line: Input · Ranger · MeetingHunter · 13/7 09:00Meeting 14 Jul · remarks Room 1 → Room 7 briefing
+[s04-phone] press: Fri's heading
+[s04-phone] NOTE  the heading says 1 new, the tab counts 2 lines
+[s04-phone] PASS  Ranger's leave moved — Fri: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"n":2,"out":0,"none":null}]
+[s04-phone]    line: LL · dates 16 Jul–17 Jul → 17 Jul–18 JulRanger · 13/7 09:00
+[s04-phone]    line: LL added · 16 Jul–17 JulRanger · 13/7 09:00
+[s04-phone] press: Sat's heading
+[s04-phone] PASS  Ranger's leave moved — Sat: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s04-phone]    line: Input · Ranger · LLRanger · 13/7 09:00LL · dates 16 Jul–17 Jul → 17 Jul–18 Jul
+[s04-phone] press: the top clock
+[s04-phone] PASS  Ranger's leave moved — the top clock (2)  [saw: {"tab":"New to you","tabs":{"New to you":3,"All changes":5},"view":null,"n":3,"none":null}]
+[s04-phone]    line: LL · dates 16 Jul–17 Jul → 17 Jul–18 JulRanger · 13/7 09:00
+[s04-phone]    line: LL added · 16 Jul–17 JulRanger · 13/7 09:00
+[s04-phone]    line: Tue · Input · Ranger · MeetingHunter · 13/7 09:00Meeting 14 Jul · remarks Room 1 → Room 7 briefing
+[s04-phone] press: Thu's heading
+[s04-phone] picture s04-phone-04-leave-thu.png
+[s04-phone] press: Sat's heading
+[s04-phone] picture s04-phone-05-leave-sat.png
+[s04-phone] END s04-phone: 0 not as ordered, 5 pictures, 59 s, errors: 0
+
+======== s05-desktop
+[s05-desktop] signed in: saber
+[s05-desktop] the Board on Fri
+[s05-desktop] published Fri -> ORIG
+[s05-desktop] signed in: hunter
+[s05-desktop] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s05-desktop] the Board on Fri
+[s05-desktop] published Fri -> AL1
+[s05-desktop] AL1: AL1
+[s05-desktop] signed in: saber
+[s05-desktop] Friday out as AL1: the page says {"Fri":"2 new","top":"2"}
+[s05-desktop] press: Fri's heading
+[s05-desktop] NOTE  the heading says 2 new, the tab counts 6 lines
+[s05-desktop] PASS  Friday out as AL1 — the heading: "2 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":6,"All changes":11,"To go out":0},"view":null,"n":6,"out":0,"none":null}]
+[s05-desktop]    line: Published — AL1Hunter · 13/7 09:00
+[s05-desktop]    line: Signed · APPROVED BY · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · PLANNED BY · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · SKED CK · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · CUR CK · AceHunter · 13/7 09:00
+[s05-desktop]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s05-desktop] press: the top clock
+[s05-desktop] PASS  Friday out as AL1 — the top clock (2)  [saw: {"tab":"New to you","tabs":{"New to you":6,"All changes":11,"To go out":0},"view":null,"n":6}]
+[s05-desktop] the Board on Fri
+[s05-desktop] PASS  Friday out as AL1 — the Board's heading says the same  [saw: 2 new]
+[s05-desktop] press: the Board's heading
+[s05-desktop] NOTE  the heading says 2 new, the tab counts 6 lines
+[s05-desktop] PASS  Friday out as AL1 — the Board's heading pressed: "2 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":6,"All changes":11,"To go out":0},"view":null,"n":6,"out":0,"none":null}]
+[s05-desktop] press: the Board's History
+[s05-desktop] PASS  Friday out as AL1 — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":6,"All changes":11,"To go out":0},"view":null,"n":6,"none":null}]
+[s05-desktop] picture s05-desktop-01-al1.png
+[s05-desktop] signed in: hunter
+[s05-desktop] the Board on Fri
+[s05-desktop] press: Unpublish
+[s05-desktop] withdrawn: AL1 -> ORIG
+[s05-desktop] signed in: saber
+[s05-desktop] AL1 withdrawn: the page says {"Fri":"1 pending +dot","top":"1"}
+[s05-desktop] press: Fri's heading
+[s05-desktop] PASS  AL1 withdrawn — the heading: "1 pending +dot" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":7,"All changes":12,"To go out":1},"view":null,"n":7,"out":0,"none":null}]
+[s05-desktop]    line: AL1 withdrawnHunter · 13/7 09:00
+[s05-desktop]    line: Published — AL1Hunter · 13/7 09:00
+[s05-desktop]    line: Signed · APPROVED BY · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · PLANNED BY · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · SKED CK · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · CUR CK · AceHunter · 13/7 09:00
+[s05-desktop] press: the top clock
+[s05-desktop] PASS  AL1 withdrawn — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":7,"All changes":12,"To go out":1},"view":null,"n":7}]
+[s05-desktop] the Board on Fri
+[s05-desktop] PASS  AL1 withdrawn — the Board's heading says the same  [saw: 1 pending +dot]
+[s05-desktop] press: the Board's heading
+[s05-desktop] PASS  AL1 withdrawn — the Board's heading pressed: "1 pending +dot" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":7,"All changes":12,"To go out":1},"view":null,"n":7,"out":0,"none":null}]
+[s05-desktop] press: the Board's History
+[s05-desktop] PASS  AL1 withdrawn — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":7,"All changes":12,"To go out":1},"view":null,"n":7,"none":null}]
+[s05-desktop] press: Fri's heading
+[s05-desktop] picture s05-desktop-02-al1-withdrawn.png
+[s05-desktop] signed in: hunter
+[s05-desktop] the Board on Fri
+[s05-desktop] press: Unpublish
+[s05-desktop] withdrawn: ORIG -> DRAFT
+[s05-desktop] signed in: saber
+[s05-desktop] the Original withdrawn too: the page says {"Fri":"2 new","top":"2"}
+[s05-desktop] press: Fri's heading
+[s05-desktop] NOTE  the heading says 2 new, the tab counts 8 lines
+[s05-desktop] PASS  the Original withdrawn too — the heading: "2 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":8,"All changes":13},"view":null,"n":8,"out":0,"none":null}]
+[s05-desktop]    line: The Original withdrawnHunter · 13/7 09:00
+[s05-desktop]    line: AL1 withdrawnHunter · 13/7 09:00
+[s05-desktop]    line: Published — AL1Hunter · 13/7 09:00
+[s05-desktop]    line: Signed · APPROVED BY · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · PLANNED BY · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · SKED CK · AnvilHunter · 13/7 09:00
+[s05-desktop] press: the top clock
+[s05-desktop] PASS  the Original withdrawn too — the top clock (2)  [saw: {"tab":"New to you","tabs":{"New to you":8,"All changes":13},"view":null,"n":8}]
+[s05-desktop] the Board on Fri
+[s05-desktop] PASS  the Original withdrawn too — the Board's heading says the same  [saw: 2 new]
+[s05-desktop] press: the Board's heading
+[s05-desktop] NOTE  the heading says 2 new, the tab counts 8 lines
+[s05-desktop] PASS  the Original withdrawn too — the Board's heading pressed: "2 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":8,"All changes":13},"view":null,"n":8,"out":0,"none":null}]
+[s05-desktop] press: the Board's History
+[s05-desktop] PASS  the Original withdrawn too — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":8,"All changes":13},"view":null,"n":8,"none":null}]
+[s05-desktop] press: Fri's heading
+[s05-desktop] picture s05-desktop-03-orig-withdrawn.png
+[s05-desktop] PASS  a draft day has no "To go out"  [saw: {"New to you":8,"All changes":13}]
+[s05-desktop] PASS  and its heading says no "pending"  [saw: 2 new]
+[s05-desktop] press: Mark all as seen
+[s05-desktop] marked seen: the page says {"Fri":"clock","top":"no number"}
+[s05-desktop] press: Fri's heading
+[s05-desktop] PASS  marked seen — the heading: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":13},"view":"Affects schedule","n":13,"out":0,"none":null}]
+[s05-desktop]    line: The Original withdrawnHunter · 13/7 09:00
+[s05-desktop]    line: AL1 withdrawnHunter · 13/7 09:00
+[s05-desktop]    line: Published — AL1Hunter · 13/7 09:00
+[s05-desktop]    line: Signed · APPROVED BY · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · PLANNED BY · AnvilHunter · 13/7 09:00
+[s05-desktop]    line: Signed · SKED CK · AnvilHunter · 13/7 09:00
+[s05-desktop] press: the top clock
+[s05-desktop] PASS  marked seen — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":13},"view":"Affects schedule","n":13}]
+[s05-desktop] the Board on Fri
+[s05-desktop] PASS  marked seen — the Board's heading says the same  [saw: clock]
+[s05-desktop] press: the Board's heading
+[s05-desktop] PASS  marked seen — the Board's heading pressed: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":13},"view":"Affects schedule","n":13,"out":0,"none":null}]
+[s05-desktop] press: the Board's History
+[s05-desktop] PASS  marked seen — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":13},"view":"Affects schedule","n":13,"none":null}]
+[s05-desktop] END s05-desktop: 0 not as ordered, 3 pictures, 70 s, errors: 0
+
+======== s06-desktop
+[s06-desktop] signed in: saber
+[s06-desktop] the Board on Fri
+[s06-desktop] published Fri -> ORIG
+[s06-desktop] typed ap:4.0.str = 07:21 (the box reads 07:21)
+[s06-desktop] typed ap:4.1.str = 15:22 (the box reads 15:22)
+[s06-desktop] typed ap:4.2.str = 17:23 (the box reads 17:23)
+[s06-desktop] signed in: hunter
+[s06-desktop] the Board on Fri
+[s06-desktop] picture s06-desktop-01-signed.png
+[s06-desktop] signed in: saber
+[s06-desktop] Saber sees {"Fri":"3 pending +dot","top":"1"}
+[s06-desktop] press: Fri's heading
+[s06-desktop] PASS  Friday after the signature: "3 pending +dot" opens "New to you" and the numbers agree  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":9,"To go out":3},"view":null,"n":1,"out":0,"none":null}]
+[s06-desktop]    line: The dayHunter · 13/7 09:00Signed · CUR CK · Ace
+[s06-desktop] picture s06-desktop-02-first-press.png
+[s06-desktop] press: Mark all as seen
+[s06-desktop] PASS  marked: the dot gone, still 3  [saw: {"Fri":"3 pending","top":"no number"}]
+[s06-desktop] press: Fri's heading
+[s06-desktop] PASS  pressed again: "To go out", 3 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":0,"out":3,"none":null}]
+[s06-desktop] picture s06-desktop-03-second-press.png
+[s06-desktop] after the mark: the page says {"Fri":"3 pending","top":"no number"}
+[s06-desktop] press: Fri's heading
+[s06-desktop] PASS  after the mark — the heading: "3 pending" opens "To go out" and the numbers agree  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":null,"n":0,"out":3,"none":null}]
+[s06-desktop] press: the top clock
+[s06-desktop] PASS  after the mark — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":"Affects schedule","n":9}]
+[s06-desktop] the Board on Fri
+[s06-desktop] PASS  after the mark — the Board's heading says the same  [saw: 3 pending]
+[s06-desktop] press: the Board's heading
+[s06-desktop] PASS  after the mark — the Board's heading pressed: "3 pending" opens "To go out" and the numbers agree  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":null,"n":0,"out":3,"none":null}]
+[s06-desktop] press: the Board's History
+[s06-desktop] PASS  after the mark — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":"Affects schedule","n":9,"none":null}]
+[s06-desktop] END s06-desktop: 0 not as ordered, 3 pictures, 29 s, errors: 0
+
+======== s06-phone
+[s06-phone] signed in: saber
+[s06-phone] the Board on Fri
+[s06-phone] published Fri -> ORIG
+[s06-phone] typed ap:4.0.str = 07:21 (the box reads 07:21)
+[s06-phone] typed ap:4.1.str = 15:22 (the box reads 15:22)
+[s06-phone] typed ap:4.2.str = 17:23 (the box reads 17:23)
+[s06-phone] signed in: hunter
+[s06-phone] the Board on Fri
+[s06-phone] picture s06-phone-01-signed.png
+[s06-phone] signed in: saber
+[s06-phone] Saber sees {"Fri":"3 pending +dot","top":"1"}
+[s06-phone] press: Fri's heading
+[s06-phone] PASS  Friday after the signature: "3 pending +dot" opens "New to you" and the numbers agree  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":9,"To go out":3},"view":null,"n":1,"out":0,"none":null}]
+[s06-phone]    line: The dayHunter · 13/7 09:00Signed · CUR CK · Ace
+[s06-phone] picture s06-phone-02-first-press.png
+[s06-phone] press: Mark all as seen
+[s06-phone] PASS  marked: the dot gone, still 3  [saw: {"Fri":"3 pending","top":"no number"}]
+[s06-phone] press: Fri's heading
+[s06-phone] PASS  pressed again: "To go out", 3 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":0,"out":3,"none":null}]
+[s06-phone] picture s06-phone-03-second-press.png
+[s06-phone] after the mark: the page says {"Fri":"3 pending","top":"no number"}
+[s06-phone] press: Fri's heading
+[s06-phone] PASS  after the mark — the heading: "3 pending" opens "To go out" and the numbers agree  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":null,"n":0,"out":3,"none":null}]
+[s06-phone] press: the top clock
+[s06-phone] PASS  after the mark — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":"Affects schedule","n":9}]
+[s06-phone] the Board on Fri
+[s06-phone] PASS  after the mark — the Board's heading says the same  [saw: 3 pending]
+[s06-phone] press: the Board's heading
+[s06-phone] PASS  after the mark — the Board's heading pressed: "3 pending" opens "To go out" and the numbers agree  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":null,"n":0,"out":3,"none":null}]
+[s06-phone] press: the Board's History
+[s06-phone] PASS  after the mark — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":9,"To go out":3},"view":"Affects schedule","n":9,"none":null}]
+[s06-phone] END s06-phone: 0 not as ordered, 3 pictures, 34 s, errors: 0
+
+======== s07-desktop
+[s07-desktop] signed in: hunter
+[s07-desktop] press: + Note
+[s07-desktop] picture s07-desktop-01-note.png
+[s07-desktop] the day window says Visitors at noon
+[s07-desktop] picture s07-desktop-02-document.png
+[s07-desktop] changed: the list says Cobra15 JulOLOverseas leave — off island till 15 JulBy Saber22 Jun 26
+[s07-desktop] signed in: saber
+[s07-desktop] Saber sees {"Wed":"2 new","top":"2"}
+[s07-desktop] picture s07-desktop-03-heading.png
+[s07-desktop] press: Wed's heading
+[s07-desktop] PASS  the heading: "2 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":0},"view":null,"n":2,"out":0,"none":null}]
+[s07-desktop]    line: Input · Cobra · OLHunter · 13/7 09:00OL 15 Jul · documents none → 1 document
+[s07-desktop]    line: The dayHunter · 13/7 09:00Note “Visitors at noon” · added
+[s07-desktop] picture s07-desktop-04-heading-pressed.png
+[s07-desktop] press: Mark all as seen
+[s07-desktop] press: the top clock
+[s07-desktop] the top clock: {"tab":"All changes","tabs":{"New to you":0,"All changes":0}}
+[s07-desktop] after the mark {"Wed":"clock","top":"no number"}
+[s07-desktop] press: Wed's heading
+[s07-desktop] the heading now opens "All changes"
+[s07-desktop] picture s07-desktop-05-clock.png
+[s07-desktop] PASS  the day's clock: "All changes", Affects schedule, 0 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":0},"view":"Affects schedule","title":"Changes · Wednesday 15/7","sub":"Not yet published","n":0,"out":0,"none":"No changes on Wednesday affect the schedule. Show everything"}]
+[s07-desktop] PASS  the day's clock: it says so and offers the rest  [saw: No changes on Wednesday affect the schedule. Show everything]
+[s07-desktop] press: Show everything
+[s07-desktop] PASS  the day's clock: "Show everything" lists them  [saw: {"view":"Everything","n":2,"lines":["Input · Cobra · OLHunter · 13/7 09:00OL 15 Jul · documents none → 1 document","The dayHunter · 13/7 09:00Note “Visitors at noon” · added"]}]
+[s07-desktop] picture s07-desktop-06-clock-everything.png
+[s07-desktop] the Board on Wed
+[s07-desktop] press: the Board's History
+[s07-desktop] PASS  the Board's History: "All changes", Affects schedule, 0 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":0},"view":"Affects schedule","title":"Changes · Wednesday 15/7","sub":"Not yet published","n":0,"out":0,"none":"No changes on Wednesday affect the schedule. Show everything"}]
+[s07-desktop] PASS  the Board's History: it says so and offers the rest  [saw: No changes on Wednesday affect the schedule. Show everything]
+[s07-desktop] press: Show everything
+[s07-desktop] PASS  the Board's History: "Show everything" lists them  [saw: {"view":"Everything","n":2,"lines":["Input · Cobra · OLHunter · 13/7 09:00OL 15 Jul · documents none → 1 document","The dayHunter · 13/7 09:00Note “Visitors at noon” · added"]}]
+[s07-desktop] picture s07-desktop-07-board-everything.png
+[s07-desktop] press: the top clock
+[s07-desktop] picture s07-desktop-08-top.png
+[s07-desktop] PASS  the top clock: "All changes", Affects schedule, 0 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":0},"view":"Affects schedule","title":"Changes · week of 13/7","sub":"0 entries this week","n":0,"out":0,"none":"No changes this week affect the schedule. Show everything"}]
+[s07-desktop] PASS  the top clock: it says so and offers the rest  [saw: No changes this week affect the schedule. Show everything]
+[s07-desktop] press: Show everything
+[s07-desktop] PASS  the top clock: "Show everything" lists them  [saw: {"view":"Everything","n":2,"lines":["Wed · Input · Cobra · OLHunter · 13/7 09:00OL 15 Jul · documents none → 1 document","Wed · The dayHunter · 13/7 09:00Note “Visitors at noon” · added"]}]
+[s07-desktop] picture s07-desktop-09-top-everything.png
+[s07-desktop] END s07-desktop: 0 not as ordered, 9 pictures, 23 s, errors: 0
+
+======== s07-phone
+[s07-phone] page load: /
+[s07-phone] signed in: hunter
+[s07-phone] press: + Note
+[s07-phone] picture s07-phone-01-note.png
+[s07-phone] the day window says Visitors at noon
+[s07-phone] picture s07-phone-02-document.png
+[s07-phone] changed: the list says All dayCobraOLOverseas leave — off islandBy Saber
+[s07-phone] page load: /
+[s07-phone] NOTE  the first press of Sign in did not take: the card holds "nothing", it says "UsernamePasswordSign in"
+[s07-phone] picture s07-phone-03-sign-in-not-taken.png
+[s07-phone] signed in: saber
+[s07-phone] Saber sees {"Wed":"2 new","top":"2"}
+[s07-phone] picture s07-phone-04-heading.png
+[s07-phone] press: Wed's heading
+[s07-phone] PASS  the heading: "2 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":0},"view":null,"n":2,"out":0,"none":null}]
+[s07-phone]    line: Input · Cobra · OLHunter · 13/7 09:00OL 15 Jul · documents none → 1 document
+[s07-phone]    line: The dayHunter · 13/7 09:00Note “Visitors at noon” · added
+[s07-phone] picture s07-phone-05-heading-pressed.png
+[s07-phone] press: Mark all as seen
+[s07-phone] press: the top clock
+[s07-phone] the top clock: {"tab":"All changes","tabs":{"New to you":0,"All changes":0}}
+[s07-phone] after the mark {"Wed":"clock","top":"no number"}
+[s07-phone] press: Wed's heading
+[s07-phone] the heading now opens "All changes"
+[s07-phone] picture s07-phone-06-clock.png
+[s07-phone] PASS  the day's clock: "All changes", Affects schedule, 0 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":0},"view":"Affects schedule","title":"Changes · Wednesday 15/7","sub":"Not yet published","n":0,"out":0,"none":"No changes on Wednesday affect the schedule. Show everything"}]
+[s07-phone] PASS  the day's clock: it says so and offers the rest  [saw: No changes on Wednesday affect the schedule. Show everything]
+[s07-phone] press: Show everything
+[s07-phone] PASS  the day's clock: "Show everything" lists them  [saw: {"view":"Everything","n":2,"lines":["Input · Cobra · OLHunter · 13/7 09:00OL 15 Jul · documents none → 1 document","The dayHunter · 13/7 09:00Note “Visitors at noon” · added"]}]
+[s07-phone] picture s07-phone-07-clock-everything.png
+[s07-phone] the Board on Wed
+[s07-phone] press: the Board's History
+[s07-phone] PASS  the Board's History: "All changes", Affects schedule, 0 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":0},"view":"Affects schedule","title":"Changes · Wednesday 15/7","sub":"Not yet published","n":0,"out":0,"none":"No changes on Wednesday affect the schedule. Show everything"}]
+[s07-phone] PASS  the Board's History: it says so and offers the rest  [saw: No changes on Wednesday affect the schedule. Show everything]
+[s07-phone] press: Show everything
+[s07-phone] PASS  the Board's History: "Show everything" lists them  [saw: {"view":"Everything","n":2,"lines":["Input · Cobra · OLHunter · 13/7 09:00OL 15 Jul · documents none → 1 document","The dayHunter · 13/7 09:00Note “Visitors at noon” · added"]}]
+[s07-phone] picture s07-phone-08-board-everything.png
+[s07-phone] press: the top clock
+[s07-phone] picture s07-phone-09-top.png
+[s07-phone] PASS  the top clock: "All changes", Affects schedule, 0 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":0},"view":"Affects schedule","title":"Changes · week of 13/7","sub":"0 entries this week","n":0,"out":0,"none":"No changes this week affect the schedule. Show everything"}]
+[s07-phone] PASS  the top clock: it says so and offers the rest  [saw: No changes this week affect the schedule. Show everything]
+[s07-phone] press: Show everything
+[s07-phone] PASS  the top clock: "Show everything" lists them  [saw: {"view":"Everything","n":2,"lines":["Wed · Input · Cobra · OLHunter · 13/7 09:00OL 15 Jul · documents none → 1 document","Wed · The dayHunter · 13/7 09:00Note “Visitors at noon” · added"]}]
+[s07-phone] picture s07-phone-10-top-everything.png
+[s07-phone] END s07-phone: 0 not as ordered, 10 pictures, 32 s, errors: 0
+
+======== s08-desktop
+[s08-desktop] signed in: hunter
+[s08-desktop] press: Auto-approve off
+[s08-desktop] Auto-approve: false
+[s08-desktop] picture s08-desktop-01-bid.png
+[s08-desktop] press: LL
+[s08-desktop] PASS  the bid landed on 2026-07-19  [saw: LL]
+[s08-desktop] Undo
+[s08-desktop] PASS  Undo took it back  [saw: ]
+[s08-desktop] signed in: saber
+[s08-desktop] a bid placed and undone, Sunday: the page says {"Sun":"clock","top":"no number"}
+[s08-desktop] press: Sun's heading
+[s08-desktop] PASS  a bid placed and undone, Sunday — the heading: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","n":1,"out":0,"none":null}]
+[s08-desktop]    line: The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s08-desktop] press: the top clock
+[s08-desktop] PASS  a bid placed and undone, Sunday — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","n":1}]
+[s08-desktop] the Board on Sun
+[s08-desktop] PASS  a bid placed and undone, Sunday — the Board's heading says the same  [saw: clock]
+[s08-desktop] press: the Board's heading
+[s08-desktop] PASS  a bid placed and undone, Sunday — the Board's heading pressed: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","n":1,"out":0,"none":null}]
+[s08-desktop] press: the Board's History
+[s08-desktop] PASS  a bid placed and undone, Sunday — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","n":1,"none":null}]
+[s08-desktop] press: Sun's heading
+[s08-desktop] picture s08-desktop-02-sunday.png
+[s08-desktop] Sunday opens {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","none":null,"n":1}
+[s08-desktop] signed in: hunter
+[s08-desktop] press: Auto-approve on
+[s08-desktop] Auto-approve: true
+[s08-desktop] picture s08-desktop-03-bid.png
+[s08-desktop] press: LL
+[s08-desktop] PASS  the bid landed on 2026-07-18  [saw: LL]
+[s08-desktop] Undo
+[s08-desktop] PASS  Undo took it back  [saw: ]
+[s08-desktop] signed in: saber
+[s08-desktop] approved leave placed and undone, Saturday: the page says {"Sat":"clock","Sun":"clock","top":"no number"}
+[s08-desktop] press: Sat's heading
+[s08-desktop] PASS  approved leave placed and undone, Saturday — the heading: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"out":0,"none":null}]
+[s08-desktop]    line: The dayHunter · 13/7 09:00Undo — placing and approving leave
+[s08-desktop]    line: Input · Ranger · LLHunter · 13/7 09:00LL approved on the Leave War · 18 Jul
+[s08-desktop] press: the top clock
+[s08-desktop] PASS  approved leave placed and undone, Saturday — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":3,"All changes":3},"view":"Affects schedule","n":3}]
+[s08-desktop] the Board on Sat
+[s08-desktop] PASS  approved leave placed and undone, Saturday — the Board's heading says the same  [saw: clock]
+[s08-desktop] press: the Board's heading
+[s08-desktop] PASS  approved leave placed and undone, Saturday — the Board's heading pressed: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"out":0,"none":null}]
+[s08-desktop] press: the Board's History
+[s08-desktop] PASS  approved leave placed and undone, Saturday — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"none":null}]
+[s08-desktop] press: Sat's heading
+[s08-desktop] picture s08-desktop-04-saturday.png
+[s08-desktop] END s08-desktop: 0 not as ordered, 4 pictures, 47 s, errors: 0
+
+======== s08-phone
+[s08-phone] signed in: hunter
+[s08-phone] press: Auto-approve off
+[s08-phone] Auto-approve: false
+[s08-phone] picture s08-phone-01-bid.png
+[s08-phone] press: LL
+[s08-phone] PASS  the bid landed on 2026-07-19  [saw: LL]
+[s08-phone] Undo
+[s08-phone] PASS  Undo took it back  [saw: ]
+[s08-phone] signed in: saber
+[s08-phone] a bid placed and undone, Sunday: the page says {"Sun":"clock","top":"no number"}
+[s08-phone] press: Sun's heading
+[s08-phone] PASS  a bid placed and undone, Sunday — the heading: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","n":1,"out":0,"none":null}]
+[s08-phone]    line: The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s08-phone] press: the top clock
+[s08-phone] PASS  a bid placed and undone, Sunday — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","n":1}]
+[s08-phone] the Board on Sun
+[s08-phone] PASS  a bid placed and undone, Sunday — the Board's heading says the same  [saw: clock]
+[s08-phone] press: the Board's heading
+[s08-phone] PASS  a bid placed and undone, Sunday — the Board's heading pressed: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","n":1,"out":0,"none":null}]
+[s08-phone] press: the Board's History
+[s08-phone] PASS  a bid placed and undone, Sunday — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","n":1,"none":null}]
+[s08-phone] press: Sun's heading
+[s08-phone] picture s08-phone-02-sunday.png
+[s08-phone] Sunday opens {"tab":"All changes","tabs":{"New to you":1,"All changes":1},"view":"Affects schedule","none":null,"n":1}
+[s08-phone] signed in: hunter
+[s08-phone] press: Auto-approve on
+[s08-phone] Auto-approve: true
+[s08-phone] picture s08-phone-03-bid.png
+[s08-phone] press: LL
+[s08-phone] PASS  the bid landed on 2026-07-18  [saw: LL]
+[s08-phone] Undo
+[s08-phone] PASS  Undo took it back  [saw: ]
+[s08-phone] signed in: saber
+[s08-phone] approved leave placed and undone, Saturday: the page says {"Sat":"clock","Sun":"clock","top":"no number"}
+[s08-phone] press: Sat's heading
+[s08-phone] PASS  approved leave placed and undone, Saturday — the heading: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"out":0,"none":null}]
+[s08-phone]    line: The dayHunter · 13/7 09:00Undo — placing and approving leave
+[s08-phone]    line: Input · Ranger · LLHunter · 13/7 09:00LL approved on the Leave War · 18 Jul
+[s08-phone] press: the top clock
+[s08-phone] PASS  approved leave placed and undone, Saturday — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":3,"All changes":3},"view":"Affects schedule","n":3}]
+[s08-phone] the Board on Sat
+[s08-phone] PASS  approved leave placed and undone, Saturday — the Board's heading says the same  [saw: clock]
+[s08-phone] press: the Board's heading
+[s08-phone] PASS  approved leave placed and undone, Saturday — the Board's heading pressed: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"out":0,"none":null}]
+[s08-phone] press: the Board's History
+[s08-phone] PASS  approved leave placed and undone, Saturday — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"none":null}]
+[s08-phone] press: Sat's heading
+[s08-phone] picture s08-phone-04-saturday.png
+[s08-phone] END s08-phone: 0 not as ordered, 4 pictures, 51 s, errors: 0
+
+======== s09-desktop
+[s09-desktop] signed in: saber
+[s09-desktop] typed ap:0.0.str = 07:31 (the box reads 07:31)
+[s09-desktop] PASS  only own changes: no number on the top clock  [saw: {"Mon":"clock","top":"no number"}]
+[s09-desktop] press: the top clock
+[s09-desktop] PASS  the top clock, own changes only: "All changes", Affects schedule, 1 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":1},"view":"Affects schedule","title":"Changes · week of 13/7","sub":"1 entry this week","n":1,"out":0,"none":null}]
+[s09-desktop] picture s09-desktop-01-top-own.png
+[s09-desktop] press: the top clock
+[s09-desktop] PASS  pressed again it closes  [saw: closed]
+[s09-desktop] signed in: hunter
+[s09-desktop] typed dr:6.0.0.str = 08:05 (the box reads 08:05)
+[s09-desktop] signed in: saber
+[s09-desktop] PASS  one of Hunter's on Sunday: a number  [saw: {"Mon":"clock","Sun":"1 new","top":"1"}]
+[s09-desktop] press: the top clock
+[s09-desktop] PASS  the top clock with its number: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"title":"Changes · week of 13/7","sub":"2 entries this week","n":1,"out":0,"none":null}]
+[s09-desktop]    line: Sun · Duty · SDOHunter · 13/7 09:00Start0800 → 08:05
+[s09-desktop] picture s09-desktop-02-top-new.png
+[s09-desktop] press: Mark all as seen
+[s09-desktop] PASS  marked: the number gone  [saw: {"Mon":"clock","Sun":"clock","top":"no number"}]
+[s09-desktop] press: the top clock
+[s09-desktop] PASS  pressed again: "All changes", Affects schedule, 2 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":2},"view":"Affects schedule","title":"Changes · week of 13/7","sub":"2 entries this week","n":2,"out":0,"none":null}]
+[s09-desktop] picture s09-desktop-03-top-after.png
+[s09-desktop] reloaded the page
+[s09-desktop] NOTE  after the reload the app asks for the sign-in
+[s09-desktop] signed in: saber
+[s09-desktop] PASS  16 after 9: the same after a reload  [saw: {"Mon":"clock","Sun":"clock","top":"no number"}]
+[s09-desktop] press: the top clock
+[s09-desktop] PASS  16: the same list: "All changes", Affects schedule, 2 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":2},"view":"Affects schedule","title":"Changes · week of 13/7","sub":"2 entries this week","n":2,"out":0,"none":null}]
+[s09-desktop] signed in: saber
+[s09-desktop] PASS  16 after 9: the same after signing out and in  [saw: {"Mon":"clock","Sun":"clock","top":"no number"}]
+[s09-desktop] signed in: hunter
+[s09-desktop] typed dr:5.0.0.str = 08:06 (the box reads 08:06)
+[s09-desktop] signed in: saber
+[s09-desktop] PASS  16: only the one more change is new  [saw: {"Mon":"clock","Sat":"1 new","Sun":"clock","top":"1"}]
+[s09-desktop] press: the top clock
+[s09-desktop] PASS  16: its list: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":3},"view":null,"title":"Changes · week of 13/7","sub":"3 entries this week","n":1,"out":0,"none":null}]
+[s09-desktop]    line: Sat · Duty · SDOHunter · 13/7 09:00Start0800 → 08:06
+[s09-desktop] picture s09-desktop-04-sat-one-new.png
+[s09-desktop] END s09-desktop: 0 not as ordered, 4 pictures, 31 s, errors: 0
+
+======== s09-phone
+[s09-phone] signed in: saber
+[s09-phone] typed ap:0.0.str = 07:31 (the box reads 07:31)
+[s09-phone] PASS  only own changes: no number on the top clock  [saw: {"Mon":"clock","top":"no number"}]
+[s09-phone] press: the top clock
+[s09-phone] PASS  the top clock, own changes only: "All changes", Affects schedule, 1 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":1},"view":"Affects schedule","title":"Changes · week of 13/7","sub":"1 entry this week","n":1,"out":0,"none":null}]
+[s09-phone] picture s09-phone-01-top-own.png
+[s09-phone] press: the top clock
+[s09-phone] PASS  pressed again it closes  [saw: closed]
+[s09-phone] signed in: hunter
+[s09-phone] typed dr:6.0.0.str = 08:05 (the box reads 08:05)
+[s09-phone] signed in: saber
+[s09-phone] PASS  one of Hunter's on Sunday: a number  [saw: {"Mon":"clock","Sun":"1 new","top":"1"}]
+[s09-phone] press: the top clock
+[s09-phone] PASS  the top clock with its number: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"title":"Changes · week of 13/7","sub":"2 entries this week","n":1,"out":0,"none":null}]
+[s09-phone]    line: Sun · Duty · SDOHunter · 13/7 09:00Start0800 → 08:05
+[s09-phone] picture s09-phone-02-top-new.png
+[s09-phone] press: Mark all as seen
+[s09-phone] PASS  marked: the number gone  [saw: {"Mon":"clock","Sun":"clock","top":"no number"}]
+[s09-phone] press: the top clock
+[s09-phone] PASS  pressed again: "All changes", Affects schedule, 2 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":2},"view":"Affects schedule","title":"Changes · week of 13/7","sub":"2 entries this week","n":2,"out":0,"none":null}]
+[s09-phone] picture s09-phone-03-top-after.png
+[s09-phone] reloaded the page
+[s09-phone] NOTE  after the reload the app asks for the sign-in
+[s09-phone] signed in: saber
+[s09-phone] PASS  16 after 9: the same after a reload  [saw: {"Mon":"clock","Sun":"clock","top":"no number"}]
+[s09-phone] press: the top clock
+[s09-phone] PASS  16: the same list: "All changes", Affects schedule, 2 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":2},"view":"Affects schedule","title":"Changes · week of 13/7","sub":"2 entries this week","n":2,"out":0,"none":null}]
+[s09-phone] signed in: saber
+[s09-phone] PASS  16 after 9: the same after signing out and in  [saw: {"Mon":"clock","Sun":"clock","top":"no number"}]
+[s09-phone] signed in: hunter
+[s09-phone] typed dr:5.0.0.str = 08:06 (the box reads 08:06)
+[s09-phone] signed in: saber
+[s09-phone] PASS  16: only the one more change is new  [saw: {"Mon":"clock","Sat":"1 new","Sun":"clock","top":"1"}]
+[s09-phone] press: the top clock
+[s09-phone] PASS  16: its list: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":3},"view":null,"title":"Changes · week of 13/7","sub":"3 entries this week","n":1,"out":0,"none":null}]
+[s09-phone]    line: Sat · Duty · SDOHunter · 13/7 09:00Start0800 → 08:06
+[s09-phone] picture s09-phone-04-sat-one-new.png
+[s09-phone] END s09-phone: 0 not as ordered, 4 pictures, 41 s, errors: 0
+
+======== s10-desktop
+[s10-desktop] signed in: hunter
+[s10-desktop] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s10-desktop] typed ap:4.1.str = 15:12 (the box reads 15:12)
+[s10-desktop] signed in: saber
+[s10-desktop] typed dr:5.0.0.str = 08:07 (the box reads 08:07)
+[s10-desktop] {"Fri":"2 new","Sat":"clock","top":"2"}
+[s10-desktop] the Board on Fri
+[s10-desktop] the Board on Friday says 2 new
+[s10-desktop] press: the Board's History
+[s10-desktop] PASS  History on Friday: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"title":"Changes · Friday 17/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s10-desktop] picture s10-desktop-01-fri-history.png
+[s10-desktop] press: the Board's History
+[s10-desktop] PASS  History again closes it  [saw: closed]
+[s10-desktop] the Board moved to Sat
+[s10-desktop] PASS  the button looks the same with and without something new  [saw: identical pictures, 1001 bytes]
+[s10-desktop] press: the Board's History
+[s10-desktop] PASS  History on Saturday: "All changes", Affects schedule, 1 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":1},"view":"Affects schedule","title":"Changes · Saturday 18/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s10-desktop] PASS  Saturday's title  [saw: Changes · Saturday 18/7]
+[s10-desktop] picture s10-desktop-02-sat-history.png
+[s10-desktop] press: the Board's History
+[s10-desktop] the Board moved to Fri
+[s10-desktop] press: the Board's History
+[s10-desktop] PASS  Friday's window open: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"title":"Changes · Friday 17/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s10-desktop] the Board moved to Sat
+[s10-desktop] the Board moved to Saturday, the window shows {"title":"Changes · Friday 17/7","tab":"New to you"}
+[s10-desktop] picture s10-desktop-03-moved.png
+[s10-desktop] press: the Board's History
+[s10-desktop] PASS  History closes it  [saw: closed]
+[s10-desktop] press: the Board's History
+[s10-desktop] PASS  and again: Saturday: "All changes", Affects schedule, 1 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":1},"view":"Affects schedule","title":"Changes · Saturday 18/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s10-desktop] picture s10-desktop-04-sat-again.png
+[s10-desktop] END s10-desktop: 0 not as ordered, 4 pictures, 19 s, errors: 0
+
+======== s10-phone
+[s10-phone] signed in: hunter
+[s10-phone] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s10-phone] typed ap:4.1.str = 15:12 (the box reads 15:12)
+[s10-phone] signed in: saber
+[s10-phone] typed dr:5.0.0.str = 08:07 (the box reads 08:07)
+[s10-phone] {"Fri":"2 new","Sat":"clock","top":"2"}
+[s10-phone] the Board on Fri
+[s10-phone] the Board on Friday says 2 new
+[s10-phone] press: the Board's History
+[s10-phone] PASS  History on Friday: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"title":"Changes · Friday 17/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s10-phone] picture s10-phone-01-fri-history.png
+[s10-phone] press: the Board's History
+[s10-phone] PASS  History again closes it  [saw: closed]
+[s10-phone] the Board moved to Sat
+[s10-phone] PASS  the button looks the same with and without something new  [saw: identical pictures, 2457 bytes]
+[s10-phone] press: the Board's History
+[s10-phone] PASS  History on Saturday: "All changes", Affects schedule, 1 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":1},"view":"Affects schedule","title":"Changes · Saturday 18/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s10-phone] PASS  Saturday's title  [saw: Changes · Saturday 18/7]
+[s10-phone] picture s10-phone-02-sat-history.png
+[s10-phone] press: the Board's History
+[s10-phone] the Board moved to Fri
+[s10-phone] press: the Board's History
+[s10-phone] PASS  Friday's window open: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"title":"Changes · Friday 17/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s10-phone] the Board moved to Sat
+[s10-phone] the Board moved to Saturday, the window shows {"title":"Changes · Friday 17/7","tab":"New to you"}
+[s10-phone] picture s10-phone-03-moved.png
+[s10-phone] press: the Board's History
+[s10-phone] PASS  History closes it  [saw: closed]
+[s10-phone] press: the Board's History
+[s10-phone] PASS  and again: Saturday: "All changes", Affects schedule, 1 lines  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":1},"view":"Affects schedule","title":"Changes · Saturday 18/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s10-phone] picture s10-phone-04-sat-again.png
+[s10-phone] END s10-phone: 0 not as ordered, 4 pictures, 24 s, errors: 0
+
+======== s11-desktop
+[s11-desktop] signed in: saber
+[s11-desktop] the Board on Fri
+[s11-desktop] published Fri -> ORIG
+[s11-desktop] signed in: hunter
+[s11-desktop] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s11-desktop] signed in: saber
+[s11-desktop] the Board on Fri
+[s11-desktop] live: 1 pending +dot
+[s11-desktop] press: the Original, in the plans menu
+[s11-desktop] looking at the Original the heading says nothing
+[s11-desktop] picture s11-desktop-01-look-original.png
+[s11-desktop] NOTE  on the Board, looking at the Original, the heading shows nothing
+[s11-desktop] press: the Board's History
+[s11-desktop] PASS  History, looking at the Original: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":6,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-desktop] picture s11-desktop-02-look-original-history.png
+[s11-desktop] press: the Board's History
+[s11-desktop] PASS  closed again  [saw: closed]
+[s11-desktop] press: back to the live copy
+[s11-desktop] press: the Board's History
+[s11-desktop] PASS  back on the live copy: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":6,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-desktop] press: + Alt Plan
+[s11-desktop] a second plan: Plan B▾; the heading says 1 pending +dot
+[s11-desktop] press: the Board's History
+[s11-desktop] PASS  on the new plan: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":6,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-desktop] picture s11-desktop-03-new-plan-history.png
+[s11-desktop] press: the first plan
+[s11-desktop] on Plan A▾; the heading says 1 pending +dot
+[s11-desktop] press: the Board's History
+[s11-desktop] PASS  on the saved plan: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":7,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-desktop]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s11-desktop] picture s11-desktop-04-saved-plan-history.png
+[s11-desktop] press: the Original once more
+[s11-desktop] press: the Board's History
+[s11-desktop] PASS  the Original again: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":7,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-desktop] press: Mark all as seen
+[s11-desktop] press: the Board's History
+[s11-desktop] PASS  marked while looking: History again: "All changes", Affects schedule  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":7,"To go out":1},"view":"Affects schedule","title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":7,"out":0,"none":null}]
+[s11-desktop] the week behind, still looking at the Original, says {"Fri":"1 pending (plain)","top":"no number"}
+[s11-desktop] picture s11-desktop-05-week-plain.png
+[s11-desktop] press: the plain words on the week
+[s11-desktop] PASS  a count drawn as plain words opens nothing  [saw: nothing opened]
+[s11-desktop] END s11-desktop: 0 not as ordered, 5 pictures, 37 s, errors: 0
+
+======== s11-phone
+[s11-phone] signed in: saber
+[s11-phone] the Board on Fri
+[s11-phone] published Fri -> ORIG
+[s11-phone] signed in: hunter
+[s11-phone] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s11-phone] signed in: saber
+[s11-phone] the Board on Fri
+[s11-phone] live: 1 pending +dot
+[s11-phone] press: the Original, in the plans menu
+[s11-phone] looking at the Original the heading says nothing
+[s11-phone] picture s11-phone-01-look-original.png
+[s11-phone] NOTE  on the Board, looking at the Original, the heading shows nothing
+[s11-phone] press: the Board's History
+[s11-phone] PASS  History, looking at the Original: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":6,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-phone] picture s11-phone-02-look-original-history.png
+[s11-phone] press: the Board's History
+[s11-phone] PASS  closed again  [saw: closed]
+[s11-phone] press: back to the live copy
+[s11-phone] press: the Board's History
+[s11-phone] PASS  back on the live copy: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":6,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-phone] press: + Alt Plan
+[s11-phone] a second plan: Plan B▾; the heading says 1 pending +dot
+[s11-phone] press: the Board's History
+[s11-phone] PASS  on the new plan: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":6,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-phone] picture s11-phone-03-new-plan-history.png
+[s11-phone] press: the first plan
+[s11-phone] on Plan A▾; the heading says 1 pending +dot
+[s11-phone] press: the Board's History
+[s11-phone] PASS  on the saved plan: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":7,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-phone]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s11-phone] picture s11-phone-04-saved-plan-history.png
+[s11-phone] press: the Original once more
+[s11-phone] press: the Board's History
+[s11-phone] PASS  the Original again: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":7,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":1,"out":0,"none":null}]
+[s11-phone] press: Mark all as seen
+[s11-phone] press: the Board's History
+[s11-phone] PASS  marked while looking: History again: "All changes", Affects schedule  [saw: {"tab":"All changes","tabs":{"New to you":0,"All changes":7,"To go out":1},"view":"Affects schedule","title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":7,"out":0,"none":null}]
+[s11-phone] the week behind, still looking at the Original, says {"Fri":"1 pending (plain)","top":"no number"}
+[s11-phone] picture s11-phone-05-week-plain.png
+[s11-phone] press: the plain words on the week
+[s11-phone] PASS  a count drawn as plain words opens nothing  [saw: nothing opened]
+[s11-phone] END s11-phone: 0 not as ordered, 5 pictures, 43 s, errors: 0
+
+======== s12-desktop
+[s12-desktop] signed in: hunter
+[s12-desktop] typed ap:0.0.str = 06:11 (the box reads 06:11)
+[s12-desktop] typed ap:0.1.str = 07:12 (the box reads 07:12)
+[s12-desktop] typed ap:0.2.str = 08:13 (the box reads 08:13)
+[s12-desktop] typed ap:0.3.str = 06:14 (the box reads 06:14)
+[s12-desktop] typed ap:0.4.str = 07:15 (the box reads 07:15)
+[s12-desktop] typed ap:0.5.str = 08:16 (the box reads 08:16)
+[s12-desktop] typed ap:0.6.str = 06:17 (the box reads 06:17)
+[s12-desktop] typed ap:0.7.str = 07:18 (the box reads 07:18)
+[s12-desktop] typed dr:0.0.0.str = 08:19 (the box reads 08:19)
+[s12-desktop] typed dr:0.0.1.str = 06:20 (the box reads 06:20)
+[s12-desktop] typed ap:1.0.str = 07:21 (the box reads 07:21)
+[s12-desktop] typed ap:1.1.str = 08:22 (the box reads 08:22)
+[s12-desktop] typed dr:1.0.0.str = 06:23 (the box reads 06:23)
+[s12-desktop] typed dr:1.0.1.str = 07:24 (the box reads 07:24)
+[s12-desktop] typed dr:1.0.2.str = 08:25 (the box reads 08:25)
+[s12-desktop] typed dr:1.1.0.str = 06:26 (the box reads 06:26)
+[s12-desktop] typed dr:1.1.1.str = 07:27 (the box reads 07:27)
+[s12-desktop] typed dr:1.1.2.str = 08:28 (the box reads 08:28)
+[s12-desktop] typed gr:1.0.str = 06:29 (the box reads 06:29)
+[s12-desktop] typed gr:1.1.str = 07:30 (the box reads 07:30)
+[s12-desktop] typed ap:2.0.str = 05:51 (the box reads 05:51)
+[s12-desktop] typed ap:3.0.str = 05:52 (the box reads 05:52)
+[s12-desktop] signed in: saber
+[s12-desktop] {"Mon":"10 new","Tue":"10 new","Wed":"1 new","Thu":"1 new","top":"22"}
+[s12-desktop] press: Wed's heading
+[s12-desktop] press: All changes
+[s12-desktop] press: Everything
+[s12-desktop] PASS  open on Wednesday, Everything chosen  [saw: {"view":"Everything","day":"Wed"}]
+[s12-desktop] the Board on Thu
+[s12-desktop] the Board on Thursday, the window still says {"title":"Changes · Wednesday 15/7","view":"Everything"}
+[s12-desktop] picture s12-desktop-01-board-thu.png
+[s12-desktop] press: Thursday's count on the Board
+[s12-desktop] PASS  Thursday's list: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"title":"Changes · Thursday 16/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s12-desktop] press: All changes
+[s12-desktop] PASS  Everything kept  [saw: {"view":"Everything","day":"Thu"}]
+[s12-desktop] picture s12-desktop-02-thu-everything.png
+[s12-desktop] press: the Board's History
+[s12-desktop] PASS  History closes it  [saw: closed]
+[s12-desktop] press: the Board's History
+[s12-desktop] PASS  History again: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"title":"Changes · Thursday 16/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s12-desktop] press: All changes
+[s12-desktop] PASS  it starts on Affects schedule  [saw: Affects schedule]
+[s12-desktop] picture s12-desktop-03-thu-as.png
+[s12-desktop] press: Mon's heading
+[s12-desktop] PASS  Monday's long list: "New to you", 10 lines  [saw: {"tab":"New to you","tabs":{"New to you":10,"All changes":10},"view":null,"title":"Changes · Monday 13/7","sub":"Not yet published","n":10,"out":0,"none":null}]
+[s12-desktop] PASS  the list is at its foot  [saw: {"top":205,"max":205,"first":"Duty · SXOHunter · 13/7 09:00Start0600 →","inSight":false}]
+[s12-desktop] picture s12-desktop-04-mon-foot.png
+[s12-desktop] Tuesday's count stands at {"x":681.359375,"y":299.5,"width":57,"height":16}
+[s12-desktop] press: Tue's heading
+[s12-desktop] PASS  Tuesday's count behind the window: "New to you", 10 lines  [saw: {"tab":"New to you","tabs":{"New to you":10,"All changes":10},"view":null,"title":"Changes · Tuesday 14/7","sub":"Not yet published","n":10,"out":0,"none":null}]
+[s12-desktop] FAIL  its first line is in sight  [saw: {"top":205,"max":205,"first":"Ground · FLY W EXT SQNHunter · 13/7 09:0","inSight":false}]
+[s12-desktop] picture s12-desktop-05-tue-first-line.png
+[s12-desktop] Tuesday scrolled down {"top":205,"max":205,"first":"Ground · FLY W EXT SQNHunter · 13/7 09:0","inSight":false}
+[s12-desktop] press: Mon, the window's own day button
+[s12-desktop] by the window's own day button the list stands at {"top":205,"max":205,"first":"Duty · SXOHunter · 13/7 09:00Start0600 →","inSight":false}
+[s12-desktop] NOTE  changing the day by the window's own buttons keeps the list scrolled down
+[s12-desktop] END s12-desktop: 1 not as ordered, 5 pictures, 38 s, errors: 0
+
+======== s12-phone
+[s12-phone] signed in: hunter
+[s12-phone] typed ap:0.0.str = 06:11 (the box reads 06:11)
+[s12-phone] typed ap:0.1.str = 07:12 (the box reads 07:12)
+[s12-phone] typed ap:0.2.str = 08:13 (the box reads 08:13)
+[s12-phone] typed ap:0.3.str = 06:14 (the box reads 06:14)
+[s12-phone] typed ap:0.4.str = 07:15 (the box reads 07:15)
+[s12-phone] typed ap:0.5.str = 08:16 (the box reads 08:16)
+[s12-phone] typed ap:0.6.str = 06:17 (the box reads 06:17)
+[s12-phone] typed ap:0.7.str = 07:18 (the box reads 07:18)
+[s12-phone] typed dr:0.0.0.str = 08:19 (the box reads 08:19)
+[s12-phone] typed dr:0.0.1.str = 06:20 (the box reads 06:20)
+[s12-phone] typed ap:1.0.str = 07:21 (the box reads 07:21)
+[s12-phone] typed ap:1.1.str = 08:22 (the box reads 08:22)
+[s12-phone] typed dr:1.0.0.str = 06:23 (the box reads 06:23)
+[s12-phone] typed dr:1.0.1.str = 07:24 (the box reads 07:24)
+[s12-phone] typed dr:1.0.2.str = 08:25 (the box reads 08:25)
+[s12-phone] typed dr:1.1.0.str = 06:26 (the box reads 06:26)
+[s12-phone] typed dr:1.1.1.str = 07:27 (the box reads 07:27)
+[s12-phone] typed dr:1.1.2.str = 08:28 (the box reads 08:28)
+[s12-phone] typed gr:1.0.str = 06:29 (the box reads 06:29)
+[s12-phone] typed gr:1.1.str = 07:30 (the box reads 07:30)
+[s12-phone] typed ap:2.0.str = 05:51 (the box reads 05:51)
+[s12-phone] typed ap:3.0.str = 05:52 (the box reads 05:52)
+[s12-phone] signed in: saber
+[s12-phone] {"Mon":"10 new","Tue":"10 new","Wed":"1 new","Thu":"1 new","top":"22"}
+[s12-phone] press: Wed's heading
+[s12-phone] press: All changes
+[s12-phone] press: Everything
+[s12-phone] PASS  open on Wednesday, Everything chosen  [saw: {"view":"Everything","day":"Wed"}]
+[s12-phone] the Board on Thu
+[s12-phone] the Board on Thursday, the window still says {"title":"Changes · Wednesday 15/7","view":"Everything"}
+[s12-phone] picture s12-phone-01-board-thu.png
+[s12-phone] press: Thursday's count on the Board
+[s12-phone] PASS  Thursday's list: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"title":"Changes · Thursday 16/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s12-phone] press: All changes
+[s12-phone] PASS  Everything kept  [saw: {"view":"Everything","day":"Thu"}]
+[s12-phone] picture s12-phone-02-thu-everything.png
+[s12-phone] press: the Board's History
+[s12-phone] PASS  History closes it  [saw: closed]
+[s12-phone] press: the Board's History
+[s12-phone] PASS  History again: "New to you", 1 lines  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"title":"Changes · Thursday 16/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s12-phone] press: All changes
+[s12-phone] PASS  it starts on Affects schedule  [saw: Affects schedule]
+[s12-phone] picture s12-phone-03-thu-as.png
+[s12-phone] press: Mon's heading
+[s12-phone] PASS  Monday's long list: "New to you", 10 lines  [saw: {"tab":"New to you","tabs":{"New to you":10,"All changes":10},"view":null,"title":"Changes · Monday 13/7","sub":"Not yet published","n":10,"out":0,"none":null}]
+[s12-phone] PASS  the list is at its foot  [saw: {"top":258,"max":258,"first":"Duty · SXOHunter · 13/7 09:00Start0600 →","inSight":false}]
+[s12-phone] picture s12-phone-04-mon-foot.png
+[s12-phone] Tuesday's count stands at {"x":406,"y":166,"width":57,"height":16}
+[s12-phone] press: Tue's heading
+[s12-phone] PASS  Tuesday's count behind the window: "New to you", 10 lines  [saw: {"tab":"New to you","tabs":{"New to you":10,"All changes":10},"view":null,"title":"Changes · Tuesday 14/7","sub":"Not yet published","n":10,"out":0,"none":null}]
+[s12-phone] FAIL  its first line is in sight  [saw: {"top":258,"max":258,"first":"Ground · FLY W EXT SQNHunter · 13/7 09:0","inSight":false}]
+[s12-phone] picture s12-phone-05-tue-first-line.png
+[s12-phone] Tuesday scrolled down {"top":258,"max":258,"first":"Ground · FLY W EXT SQNHunter · 13/7 09:0","inSight":false}
+[s12-phone] press: Mon, the window's own day button
+[s12-phone] by the window's own day button the list stands at {"top":258,"max":258,"first":"Duty · SXOHunter · 13/7 09:00Start0600 →","inSight":false}
+[s12-phone] NOTE  changing the day by the window's own buttons keeps the list scrolled down
+[s12-phone] END s12-phone: 1 not as ordered, 5 pictures, 42 s, errors: 0
+
+======== s13-desktop
+[s13-desktop] signed in: hunter
+[s13-desktop] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s13-desktop] Undo
+[s13-desktop] the box reads 07:45
+[s13-desktop] signed in: saber
+[s13-desktop] changed and undone by Hunter: the page says {"Fri":"clock","top":"no number"}
+[s13-desktop] press: Fri's heading
+[s13-desktop] PASS  changed and undone by Hunter — the heading: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"out":0,"none":null}]
+[s13-desktop]    line: The dayHunter · 13/7 09:00Undo — a start time
+[s13-desktop]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s13-desktop] press: the top clock
+[s13-desktop] PASS  changed and undone by Hunter — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2}]
+[s13-desktop] the Board on Fri
+[s13-desktop] PASS  changed and undone by Hunter — the Board's heading says the same  [saw: clock]
+[s13-desktop] press: the Board's heading
+[s13-desktop] PASS  changed and undone by Hunter — the Board's heading pressed: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"out":0,"none":null}]
+[s13-desktop] press: the Board's History
+[s13-desktop] PASS  changed and undone by Hunter — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"none":null}]
+[s13-desktop] PASS  nothing "new" for Saber  [saw: {"Fri":"clock","top":"no number"}]
+[s13-desktop] picture s13-desktop-01-undone.png
+[s13-desktop] signed in: hunter
+[s13-desktop] typed ap:4.0.str = 07:13 (the box reads 07:13)
+[s13-desktop] typed ap:4.1.str = 15:13 (the box reads 15:13)
+[s13-desktop] signed in: saber
+[s13-desktop] press: Fri's heading
+[s13-desktop] press: Mark all as seen
+[s13-desktop] Saber marks both seen: {"Fri":"clock","top":"no number"}
+[s13-desktop] signed in: hunter
+[s13-desktop] NOTE  Hunter signed in again: the Undo button is {"greyed":true,"says":"Undo"}
+[s13-desktop] typed ap:4.0.str = 07:45 (the box reads 07:45)
+[s13-desktop] Hunter puts his first start back by hand
+[s13-desktop] signed in: saber
+[s13-desktop] a seen change put back: the page says {"Fri":"1 new","top":"1"}
+[s13-desktop] press: Fri's heading
+[s13-desktop] PASS  a seen change put back — the heading: "1 new" opens "New to you" and the numbers agree  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":5},"view":null,"n":1,"out":0,"none":null}]
+[s13-desktop]    line: Programme · SODBHunter · 13/7 09:00Start07:13 → 07:45
+[s13-desktop] press: the top clock
+[s13-desktop] PASS  a seen change put back — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":5},"view":null,"n":1}]
+[s13-desktop] the Board on Fri
+[s13-desktop] PASS  a seen change put back — the Board's heading says the same  [saw: 1 new]
+[s13-desktop] press: the Board's heading
+[s13-desktop] PASS  a seen change put back — the Board's heading pressed: "1 new" opens "New to you" and the numbers agree  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":5},"view":null,"n":1,"out":0,"none":null}]
+[s13-desktop] press: the Board's History
+[s13-desktop] PASS  a seen change put back — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":5},"view":null,"n":1,"none":null}]
+[s13-desktop] picture s13-desktop-02-put-back.png
+[s13-desktop] signed in: hunter
+[s13-desktop] typed ap:4.0.str = 07:13 (the box reads 07:13)
+[s13-desktop] Undo
+[s13-desktop] Redo
+[s13-desktop] Hunter: the start again, Undo, Redo
+[s13-desktop] signed in: saber
+[s13-desktop] made again, undone, redone: the page says {"Fri":"clock","top":"no number"}
+[s13-desktop] press: Fri's heading
+[s13-desktop] PASS  made again, undone, redone — the heading: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":8},"view":"Affects schedule","n":8,"out":0,"none":null}]
+[s13-desktop]    line: Redo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Start07:45 → 07:13Hunter · 13/7 09:00
+[s13-desktop]    line: Start07:13 → 07:45Hunter · 13/7 09:00
+[s13-desktop]    line: Start0745 → 07:13Hunter · 13/7 09:00
+[s13-desktop] press: the top clock
+[s13-desktop] PASS  made again, undone, redone — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":8},"view":"Affects schedule","n":8}]
+[s13-desktop] the Board on Fri
+[s13-desktop] PASS  made again, undone, redone — the Board's heading says the same  [saw: clock]
+[s13-desktop] press: the Board's heading
+[s13-desktop] PASS  made again, undone, redone — the Board's heading pressed: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":8},"view":"Affects schedule","n":8,"out":0,"none":null}]
+[s13-desktop] press: the Board's History
+[s13-desktop] PASS  made again, undone, redone — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":8},"view":"Affects schedule","n":8,"none":null}]
+[s13-desktop] picture s13-desktop-03-redone.png
+[s13-desktop] press: the top clock
+[s13-desktop] typed ap:4.2.str = 17:17 (the box reads 17:17)
+[s13-desktop] Undo
+[s13-desktop] Saber undoes her own: the page says {"Fri":"clock","top":"no number"}
+[s13-desktop] press: Fri's heading
+[s13-desktop] PASS  Saber undoes her own — the heading: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":10},"view":"Affects schedule","n":10,"out":0,"none":null}]
+[s13-desktop]    line: Undo — a start timeSaber · 13/7 09:00
+[s13-desktop]    line: Redo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:00Start1700 → 17:17
+[s13-desktop]    line: Start07:45 → 07:13Hunter · 13/7 09:00
+[s13-desktop] press: the top clock
+[s13-desktop] PASS  Saber undoes her own — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":10},"view":"Affects schedule","n":10}]
+[s13-desktop] the Board on Fri
+[s13-desktop] PASS  Saber undoes her own — the Board's heading says the same  [saw: clock]
+[s13-desktop] press: the Board's heading
+[s13-desktop] PASS  Saber undoes her own — the Board's heading pressed: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":10},"view":"Affects schedule","n":10,"out":0,"none":null}]
+[s13-desktop] press: the Board's History
+[s13-desktop] PASS  Saber undoes her own — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":10},"view":"Affects schedule","n":10,"none":null}]
+[s13-desktop] PASS  nothing new from her own Undo  [saw: {"Fri":"clock","top":"no number"}]
+[s13-desktop] Redo
+[s13-desktop] and redoes it: the page says {"Fri":"clock","top":"no number"}
+[s13-desktop] press: Fri's heading
+[s13-desktop] PASS  and redoes it — the heading: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":11},"view":"Affects schedule","n":11,"out":0,"none":null}]
+[s13-desktop]    line: Redo — a start timeSaber · 13/7 09:01
+[s13-desktop]    line: Undo — a start timeSaber · 13/7 09:00
+[s13-desktop]    line: Redo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-desktop]    line: Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:00Start1700 → 17:17
+[s13-desktop] press: the top clock
+[s13-desktop] PASS  and redoes it — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":11},"view":"Affects schedule","n":11}]
+[s13-desktop] the Board on Fri
+[s13-desktop] PASS  and redoes it — the Board's heading says the same  [saw: clock]
+[s13-desktop] press: the Board's heading
+[s13-desktop] PASS  and redoes it — the Board's heading pressed: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":11},"view":"Affects schedule","n":11,"out":0,"none":null}]
+[s13-desktop] press: the Board's History
+[s13-desktop] PASS  and redoes it — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":11},"view":"Affects schedule","n":11,"none":null}]
+[s13-desktop] picture s13-desktop-04-own-redo.png
+[s13-desktop] END s13-desktop: 0 not as ordered, 4 pictures, 67 s, errors: 0
+
+======== s13-phone
+[s13-phone] signed in: hunter
+[s13-phone] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s13-phone] Undo
+[s13-phone] the box reads 07:45
+[s13-phone] signed in: saber
+[s13-phone] changed and undone by Hunter: the page says {"Fri":"clock","top":"no number"}
+[s13-phone] press: Fri's heading
+[s13-phone] PASS  changed and undone by Hunter — the heading: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"out":0,"none":null}]
+[s13-phone]    line: The dayHunter · 13/7 09:00Undo — a start time
+[s13-phone]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s13-phone] press: the top clock
+[s13-phone] PASS  changed and undone by Hunter — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2}]
+[s13-phone] the Board on Fri
+[s13-phone] PASS  changed and undone by Hunter — the Board's heading says the same  [saw: clock]
+[s13-phone] press: the Board's heading
+[s13-phone] PASS  changed and undone by Hunter — the Board's heading pressed: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"out":0,"none":null}]
+[s13-phone] press: the Board's History
+[s13-phone] PASS  changed and undone by Hunter — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":2},"view":"Affects schedule","n":2,"none":null}]
+[s13-phone] PASS  nothing "new" for Saber  [saw: {"Fri":"clock","top":"no number"}]
+[s13-phone] picture s13-phone-01-undone.png
+[s13-phone] signed in: hunter
+[s13-phone] typed ap:4.0.str = 07:13 (the box reads 07:13)
+[s13-phone] typed ap:4.1.str = 15:13 (the box reads 15:13)
+[s13-phone] signed in: saber
+[s13-phone] press: Fri's heading
+[s13-phone] press: Mark all as seen
+[s13-phone] Saber marks both seen: {"Fri":"clock","top":"no number"}
+[s13-phone] signed in: hunter
+[s13-phone] NOTE  Hunter signed in again: the Undo button is {"greyed":true,"says":"Undo"}
+[s13-phone] typed ap:4.0.str = 07:45 (the box reads 07:45)
+[s13-phone] Hunter puts his first start back by hand
+[s13-phone] signed in: saber
+[s13-phone] a seen change put back: the page says {"Fri":"1 new","top":"1"}
+[s13-phone] press: Fri's heading
+[s13-phone] PASS  a seen change put back — the heading: "1 new" opens "New to you" and the numbers agree  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":5},"view":null,"n":1,"out":0,"none":null}]
+[s13-phone]    line: Programme · SODBHunter · 13/7 09:00Start07:13 → 07:45
+[s13-phone] press: the top clock
+[s13-phone] PASS  a seen change put back — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":5},"view":null,"n":1}]
+[s13-phone] the Board on Fri
+[s13-phone] PASS  a seen change put back — the Board's heading says the same  [saw: 1 new]
+[s13-phone] press: the Board's heading
+[s13-phone] PASS  a seen change put back — the Board's heading pressed: "1 new" opens "New to you" and the numbers agree  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":5},"view":null,"n":1,"out":0,"none":null}]
+[s13-phone] press: the Board's History
+[s13-phone] PASS  a seen change put back — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":5},"view":null,"n":1,"none":null}]
+[s13-phone] picture s13-phone-02-put-back.png
+[s13-phone] signed in: hunter
+[s13-phone] typed ap:4.0.str = 07:13 (the box reads 07:13)
+[s13-phone] Undo
+[s13-phone] Redo
+[s13-phone] Hunter: the start again, Undo, Redo
+[s13-phone] signed in: saber
+[s13-phone] made again, undone, redone: the page says {"Fri":"clock","top":"no number"}
+[s13-phone] press: Fri's heading
+[s13-phone] PASS  made again, undone, redone — the heading: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":8},"view":"Affects schedule","n":8,"out":0,"none":null}]
+[s13-phone]    line: Redo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Start07:45 → 07:13Hunter · 13/7 09:00
+[s13-phone]    line: Start07:13 → 07:45Hunter · 13/7 09:00
+[s13-phone]    line: Start0745 → 07:13Hunter · 13/7 09:00
+[s13-phone] press: the top clock
+[s13-phone] PASS  made again, undone, redone — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":8},"view":"Affects schedule","n":8}]
+[s13-phone] the Board on Fri
+[s13-phone] PASS  made again, undone, redone — the Board's heading says the same  [saw: clock]
+[s13-phone] press: the Board's heading
+[s13-phone] PASS  made again, undone, redone — the Board's heading pressed: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":8},"view":"Affects schedule","n":8,"out":0,"none":null}]
+[s13-phone] press: the Board's History
+[s13-phone] PASS  made again, undone, redone — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":8},"view":"Affects schedule","n":8,"none":null}]
+[s13-phone] picture s13-phone-03-redone.png
+[s13-phone] press: the top clock
+[s13-phone] typed ap:4.2.str = 17:17 (the box reads 17:17)
+[s13-phone] Undo
+[s13-phone] Saber undoes her own: the page says {"Fri":"clock","top":"no number"}
+[s13-phone] press: Fri's heading
+[s13-phone] PASS  Saber undoes her own — the heading: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":10},"view":"Affects schedule","n":10,"out":0,"none":null}]
+[s13-phone]    line: Undo — a start timeSaber · 13/7 09:01
+[s13-phone]    line: Redo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:01Start1700 → 17:17
+[s13-phone]    line: Start07:45 → 07:13Hunter · 13/7 09:00
+[s13-phone] press: the top clock
+[s13-phone] PASS  Saber undoes her own — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":10},"view":"Affects schedule","n":10}]
+[s13-phone] the Board on Fri
+[s13-phone] PASS  Saber undoes her own — the Board's heading says the same  [saw: clock]
+[s13-phone] press: the Board's heading
+[s13-phone] PASS  Saber undoes her own — the Board's heading pressed: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":10},"view":"Affects schedule","n":10,"out":0,"none":null}]
+[s13-phone] press: the Board's History
+[s13-phone] PASS  Saber undoes her own — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":10},"view":"Affects schedule","n":10,"none":null}]
+[s13-phone] PASS  nothing new from her own Undo  [saw: {"Fri":"clock","top":"no number"}]
+[s13-phone] Redo
+[s13-phone] and redoes it: the page says {"Fri":"clock","top":"no number"}
+[s13-phone] press: Fri's heading
+[s13-phone] PASS  and redoes it — the heading: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":11},"view":"Affects schedule","n":11,"out":0,"none":null}]
+[s13-phone]    line: Redo — a start timeSaber · 13/7 09:01
+[s13-phone]    line: Undo — a start timeSaber · 13/7 09:01
+[s13-phone]    line: Redo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Undo — a start timeHunter · 13/7 09:00
+[s13-phone]    line: Programme · MASS DEBRIEF + BEER CALLSaber · 13/7 09:01Start1700 → 17:17
+[s13-phone] press: the top clock
+[s13-phone] PASS  and redoes it — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":11},"view":"Affects schedule","n":11}]
+[s13-phone] the Board on Fri
+[s13-phone] PASS  and redoes it — the Board's heading says the same  [saw: clock]
+[s13-phone] press: the Board's heading
+[s13-phone] PASS  and redoes it — the Board's heading pressed: "clock" opens "All changes" and the numbers agree  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":11},"view":"Affects schedule","n":11,"out":0,"none":null}]
+[s13-phone] press: the Board's History
+[s13-phone] PASS  and redoes it — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":4,"All changes":11},"view":"Affects schedule","n":11,"none":null}]
+[s13-phone] picture s13-phone-04-own-redo.png
+[s13-phone] END s13-phone: 0 not as ordered, 4 pictures, 82 s, errors: 0
+
+======== s14-desktop
+[s14-desktop] signed in: saber
+[s14-desktop] filed Meeting 14 Room 1: the list says Ranger14 Jul 10:00–11:00MeetingLATERoom 1By Sabernow
+[s14-desktop] signed in: hunter
+[s14-desktop] press: the calendar button
+[s14-desktop] press: 2026-07-22
+[s14-desktop] the week from Jul 20
+[s14-desktop] first start on Wed 22 July: ap:2.0.str
+[s14-desktop] typed ap:2.0.str = 07:47 (the box reads 07:47)
+[s14-desktop] Hunter there: {"Wed":"clock","top":"no number"}
+[s14-desktop] press: 21 July in the input's calendar
+[s14-desktop] changed: the list says Ranger21 Jul 10:00–11:00MeetingLATERoom 1By Sabernow
+[s14-desktop] signed in: saber
+[s14-desktop] the week shown is Jul 13 · Today
+[s14-desktop] Saber on 13 July: the page says {"Tue":"1 new","top":"1"}
+[s14-desktop] Mon shows nothing
+[s14-desktop] press: Tue's heading
+[s14-desktop] NOTE  the heading says 1 new, the tab counts 2 lines
+[s14-desktop] PASS  Saber on 13 July — Tue: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":3},"view":null,"n":2,"out":0,"none":null}]
+[s14-desktop]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-desktop]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-desktop] Wed shows nothing
+[s14-desktop] Thu shows nothing
+[s14-desktop] Fri shows nothing
+[s14-desktop] Sat shows nothing
+[s14-desktop] Sun shows nothing
+[s14-desktop] press: the top clock
+[s14-desktop] PASS  Saber on 13 July — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":3},"view":null,"n":2,"none":null}]
+[s14-desktop]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-desktop]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-desktop] picture s14-desktop-01-week-13.png
+[s14-desktop] press: Tue's heading
+[s14-desktop] picture s14-desktop-02-tue-moved-out.png
+[s14-desktop] press: the calendar button
+[s14-desktop] press: 2026-07-22
+[s14-desktop] the week from Jul 20
+[s14-desktop] Saber on 20 July: the page says {"Tue":"1 new","Wed":"1 new","top":"2"}
+[s14-desktop] Mon shows nothing
+[s14-desktop] press: Tue's heading
+[s14-desktop] NOTE  the heading says 1 new, the tab counts 2 lines
+[s14-desktop] PASS  Saber on 20 July — Tue: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"n":2,"out":0,"none":null}]
+[s14-desktop]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-desktop]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-desktop] press: Wed's heading
+[s14-desktop] PASS  Saber on 20 July — Wed: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s14-desktop]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:47
+[s14-desktop] Thu shows nothing
+[s14-desktop] press: the top clock
+[s14-desktop] PASS  Saber on 20 July — the top clock (2)  [saw: {"tab":"New to you","tabs":{"New to you":3,"All changes":3},"view":null,"n":3,"none":null}]
+[s14-desktop]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-desktop]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-desktop]    line: Wed · Programme · SODBHunter · 13/7 09:00Start0745 → 07:47
+[s14-desktop] picture s14-desktop-03-week-20.png
+[s14-desktop] the Board on Wed
+[s14-desktop] press: the Board's History
+[s14-desktop] PASS  20 July, the Board's History on Wednesday: "New to you"  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"title":"Changes · Wednesday 22/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s14-desktop]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:47
+[s14-desktop] picture s14-desktop-04-board-22.png
+[s14-desktop] press: the top clock
+[s14-desktop] press: the calendar button
+[s14-desktop] press: 2026-07-14
+[s14-desktop] the week from Jul 13 · Today
+[s14-desktop] gone to the other week with the window open: the window closed
+[s14-desktop] Saber back on 13 July: the page says {"Tue":"1 new","top":"1"}
+[s14-desktop] Mon shows nothing
+[s14-desktop] press: Tue's heading
+[s14-desktop] NOTE  the heading says 1 new, the tab counts 2 lines
+[s14-desktop] PASS  Saber back on 13 July — Tue: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":3},"view":null,"n":2,"out":0,"none":null}]
+[s14-desktop]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-desktop]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-desktop] Wed shows nothing
+[s14-desktop] Thu shows nothing
+[s14-desktop] press: the top clock
+[s14-desktop] PASS  Saber back on 13 July — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":3},"view":null,"n":2,"none":null}]
+[s14-desktop]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-desktop]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-desktop] picture s14-desktop-05-back.png
+[s14-desktop] END s14-desktop: 0 not as ordered, 5 pictures, 38 s, errors: 0
+
+======== s14-phone
+[s14-phone] signed in: saber
+[s14-phone] filed Meeting 14 Room 1: the list says LATE10:00–11:00RangerMeetingRoom 1By Saber
+[s14-phone] signed in: hunter
+[s14-phone] press: the calendar button
+[s14-phone] press: 2026-07-22
+[s14-phone] the week from Jul 20
+[s14-phone] first start on Wed 22 July: ap:2.0.str
+[s14-phone] typed ap:2.0.str = 07:47 (the box reads 07:47)
+[s14-phone] Hunter there: {"Wed":"clock","top":"no number"}
+[s14-phone] press: 21 July in the input's calendar
+[s14-phone] changed: the list says LATE10:00–11:00RangerMeetingRoom 1By Saber
+[s14-phone] signed in: saber
+[s14-phone] the week shown is Jul 13 · Today
+[s14-phone] Saber on 13 July: the page says {"Tue":"1 new","top":"1"}
+[s14-phone] Mon shows nothing
+[s14-phone] press: Tue's heading
+[s14-phone] NOTE  the heading says 1 new, the tab counts 2 lines
+[s14-phone] PASS  Saber on 13 July — Tue: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":3},"view":null,"n":2,"out":0,"none":null}]
+[s14-phone]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-phone]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-phone] Wed shows nothing
+[s14-phone] Thu shows nothing
+[s14-phone] Fri shows nothing
+[s14-phone] Sat shows nothing
+[s14-phone] Sun shows nothing
+[s14-phone] press: the top clock
+[s14-phone] PASS  Saber on 13 July — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":3},"view":null,"n":2,"none":null}]
+[s14-phone]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-phone]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-phone] picture s14-phone-01-week-13.png
+[s14-phone] press: Tue's heading
+[s14-phone] picture s14-phone-02-tue-moved-out.png
+[s14-phone] press: the calendar button
+[s14-phone] press: 2026-07-22
+[s14-phone] the week from Jul 20
+[s14-phone] Saber on 20 July: the page says {"Tue":"1 new","Wed":"1 new","top":"2"}
+[s14-phone] Mon shows nothing
+[s14-phone] press: Tue's heading
+[s14-phone] NOTE  the heading says 1 new, the tab counts 2 lines
+[s14-phone] PASS  Saber on 20 July — Tue: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"n":2,"out":0,"none":null}]
+[s14-phone]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-phone]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-phone] press: Wed's heading
+[s14-phone] PASS  Saber on 20 July — Wed: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s14-phone]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:47
+[s14-phone] Thu shows nothing
+[s14-phone] press: the top clock
+[s14-phone] PASS  Saber on 20 July — the top clock (2)  [saw: {"tab":"New to you","tabs":{"New to you":3,"All changes":3},"view":null,"n":3,"none":null}]
+[s14-phone]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-phone]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-phone]    line: Wed · Programme · SODBHunter · 13/7 09:00Start0745 → 07:47
+[s14-phone] picture s14-phone-03-week-20.png
+[s14-phone] the Board on Wed
+[s14-phone] press: the Board's History
+[s14-phone] PASS  20 July, the Board's History on Wednesday: "New to you"  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"title":"Changes · Wednesday 22/7","sub":"Not yet published","n":1,"out":0,"none":null}]
+[s14-phone]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:47
+[s14-phone] picture s14-phone-04-board-22.png
+[s14-phone] press: the top clock
+[s14-phone] press: the calendar button
+[s14-phone] press: 2026-07-14
+[s14-phone] the week from Jul 13 · Today
+[s14-phone] gone to the other week with the window open: the window closed
+[s14-phone] Saber back on 13 July: the page says {"Tue":"1 new","top":"1"}
+[s14-phone] Mon shows nothing
+[s14-phone] press: Tue's heading
+[s14-phone] NOTE  the heading says 1 new, the tab counts 2 lines
+[s14-phone] PASS  Saber back on 13 July — Tue: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":3},"view":null,"n":2,"out":0,"none":null}]
+[s14-phone]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-phone]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-phone] Wed shows nothing
+[s14-phone] Thu shows nothing
+[s14-phone] press: the top clock
+[s14-phone] PASS  Saber back on 13 July — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":3},"view":null,"n":2,"none":null}]
+[s14-phone]    line: Meeting 21 Jul · filed not on the programme → on the programmeHunter · 13/7 09:00
+[s14-phone]    line: Meeting · dates 14 Jul → 21 JulHunter · 13/7 09:00
+[s14-phone] picture s14-phone-05-back.png
+[s14-phone] END s14-phone: 0 not as ordered, 5 pictures, 47 s, errors: 0
+
+======== s15-desktop
+[s15-desktop] page load: /
+[s15-desktop] signed in: saber
+[s15-desktop] the Board on Fri
+[s15-desktop] published Fri -> ORIG
+[s15-desktop] page load: /
+[s15-desktop] signed in: hunter
+[s15-desktop] typed ap:4.2.str = 17:11 (the box reads 17:11)
+[s15-desktop] page load: /
+[s15-desktop] signed in: saber
+[s15-desktop] typed ap:4.0.str = 07:21 (the box reads 07:21)
+[s15-desktop] typed ap:4.1.str = 15:22 (the box reads 15:22)
+[s15-desktop] Saber's own: {"Fri":"3 pending +dot","top":"1"}
+[s15-desktop] page load: /
+[s15-desktop] signed in: ranger
+[s15-desktop] Ranger, the issued face: {"Fri":"clock"}
+[s15-desktop] PASS  the issued face: the clock alone  [saw: {"Fri":"clock"}]
+[s15-desktop] picture s15-desktop-01-issued.png
+[s15-desktop] press: Fri's heading
+[s15-desktop] PASS  its clock: "All changes", Everything  [saw: {"tab":"All changes","tabs":{"New to you":8,"All changes":8,"To go out":3},"view":"Everything","title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":8,"out":0,"none":null}]
+[s15-desktop] picture s15-desktop-02-issued-clock.png
+[s15-desktop] Friday's face: working of ["Original — as issued","Working draft — not issued"]
+[s15-desktop] PASS  the working draft: the count and its dot  [saw: {"Fri":"3 pending +dot"}]
+[s15-desktop] press: Fri's heading
+[s15-desktop] PASS  pressed: "New to you"  [saw: {"tab":"New to you","tabs":{"New to you":8,"All changes":8,"To go out":3},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":8,"out":0,"none":null}]
+[s15-desktop] PASS  the three waiting changes are among them  [saw: 8]
+[s15-desktop]    line: Programme · SQN PTSaber · 13/7 09:00Start1500 → 15:22
+[s15-desktop]    line: Programme · SODBSaber · 13/7 09:00Start0745 → 07:21
+[s15-desktop]    line: Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Start1700 → 17:11
+[s15-desktop]    line: Published — the OriginalSaber · 13/7 09:00
+[s15-desktop]    line: Signed · APPROVED BY · AnvilSaber · 13/7 09:00
+[s15-desktop]    line: Signed · PLANNED BY · AnvilSaber · 13/7 09:00
+[s15-desktop]    line: Signed · SKED CK · AnvilSaber · 13/7 09:00
+[s15-desktop]    line: Signed · CUR CK · AceSaber · 13/7 09:00
+[s15-desktop] picture s15-desktop-03-working-new.png
+[s15-desktop] press: Mark all as seen
+[s15-desktop] PASS  marked: the dot gone  [saw: {"Fri":"3 pending"}]
+[s15-desktop] press: Fri's heading
+[s15-desktop] PASS  pressed again: "To go out", 3 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":8,"To go out":3},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":0,"out":3,"none":null}]
+[s15-desktop] picture s15-desktop-04-working-out.png
+[s15-desktop] page load: /
+[s15-desktop] signed in: saber
+[s15-desktop] PASS  Saber's own dots are untouched  [saw: {"before":{"Fri":"3 pending +dot","top":"1"},"now":{"Fri":"3 pending +dot","top":"1"}}]
+[s15-desktop] press: her own name in the bar
+[s15-desktop] Edit Schedule still offered: 1
+[s15-desktop] as a member, the issued face: {"Fri":"clock"}
+[s15-desktop] press: Fri's heading
+[s15-desktop] PASS  as a member, the issued clock: "All changes", Everything  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":8,"To go out":3},"view":"Everything","title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":8,"out":0,"none":null}]
+[s15-desktop] picture s15-desktop-05-as-member.png
+[s15-desktop] Friday's face: working of ["Original — as issued","Working draft — not issued"]
+[s15-desktop] press: Fri's heading
+[s15-desktop] PASS  as a member, the working draft: "3 pending +dot" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":8,"To go out":3},"view":null,"n":1,"out":0,"none":null}]
+[s15-desktop]    line: Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Start1700 → 17:11
+[s15-desktop] picture s15-desktop-06-as-member-working.png
+[s15-desktop] END s15-desktop: 0 not as ordered, 6 pictures, 33 s, errors: 0
+
+======== s15-phone
+[s15-phone] page load: /
+[s15-phone] signed in: saber
+[s15-phone] the Board on Fri
+[s15-phone] published Fri -> ORIG
+[s15-phone] page load: /
+[s15-phone] signed in: hunter
+[s15-phone] typed ap:4.2.str = 17:11 (the box reads 17:11)
+[s15-phone] page load: /
+[s15-phone] signed in: saber
+[s15-phone] typed ap:4.0.str = 07:21 (the box reads 07:21)
+[s15-phone] typed ap:4.1.str = 15:22 (the box reads 15:22)
+[s15-phone] Saber's own: {"Fri":"3 pending +dot","top":"1"}
+[s15-phone] page load: /
+[s15-phone] signed in: ranger
+[s15-phone] Ranger, the issued face: {"Fri":"clock"}
+[s15-phone] PASS  the issued face: the clock alone  [saw: {"Fri":"clock"}]
+[s15-phone] picture s15-phone-01-issued.png
+[s15-phone] press: Fri's heading
+[s15-phone] PASS  its clock: "All changes", Everything  [saw: {"tab":"All changes","tabs":{"New to you":8,"All changes":8,"To go out":3},"view":"Everything","title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":8,"out":0,"none":null}]
+[s15-phone] picture s15-phone-02-issued-clock.png
+[s15-phone] Friday's face: working of ["Original — as issued","Working draft — not issued"]
+[s15-phone] PASS  the working draft: the count and its dot  [saw: {"Fri":"3 pending +dot"}]
+[s15-phone] press: Fri's heading
+[s15-phone] PASS  pressed: "New to you"  [saw: {"tab":"New to you","tabs":{"New to you":8,"All changes":8,"To go out":3},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":8,"out":0,"none":null}]
+[s15-phone] PASS  the three waiting changes are among them  [saw: 8]
+[s15-phone]    line: Programme · SQN PTSaber · 13/7 09:00Start1500 → 15:22
+[s15-phone]    line: Programme · SODBSaber · 13/7 09:00Start0745 → 07:21
+[s15-phone]    line: Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Start1700 → 17:11
+[s15-phone]    line: Published — the OriginalSaber · 13/7 09:00
+[s15-phone]    line: Signed · APPROVED BY · AnvilSaber · 13/7 09:00
+[s15-phone]    line: Signed · PLANNED BY · AnvilSaber · 13/7 09:00
+[s15-phone]    line: Signed · SKED CK · AnvilSaber · 13/7 09:00
+[s15-phone]    line: Signed · CUR CK · AceSaber · 13/7 09:00
+[s15-phone] picture s15-phone-03-working-new.png
+[s15-phone] press: Mark all as seen
+[s15-phone] PASS  marked: the dot gone  [saw: {"Fri":"3 pending"}]
+[s15-phone] press: Fri's heading
+[s15-phone] PASS  pressed again: "To go out", 3 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":8,"To go out":3},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":0,"out":3,"none":null}]
+[s15-phone] picture s15-phone-04-working-out.png
+[s15-phone] page load: /
+[s15-phone] signed in: saber
+[s15-phone] PASS  Saber's own dots are untouched  [saw: {"before":{"Fri":"3 pending +dot","top":"1"},"now":{"Fri":"3 pending +dot","top":"1"}}]
+[s15-phone] press: Switch to the member view
+[s15-phone] Edit Schedule still offered: 1
+[s15-phone] as a member, the issued face: {"Fri":"clock"}
+[s15-phone] press: Fri's heading
+[s15-phone] PASS  as a member, the issued clock: "All changes", Everything  [saw: {"tab":"All changes","tabs":{"New to you":1,"All changes":8,"To go out":3},"view":"Everything","title":"Changes · Friday 17/7","sub":"Published · 3 changes waiting to go out as AL1","n":8,"out":0,"none":null}]
+[s15-phone] picture s15-phone-05-as-member.png
+[s15-phone] Friday's face: working of ["Original — as issued","Working draft — not issued"]
+[s15-phone] press: Fri's heading
+[s15-phone] PASS  as a member, the working draft: "3 pending +dot" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":8,"To go out":3},"view":null,"n":1,"out":0,"none":null}]
+[s15-phone]    line: Programme · MASS DEBRIEF + BEER CALLHunter · 13/7 09:00Start1700 → 17:11
+[s15-phone] picture s15-phone-06-as-member-working.png
+[s15-phone] END s15-phone: 0 not as ordered, 6 pictures, 41 s, errors: 0
+
+======== s17-phone
+[s17-phone] signed in: saber
+[s17-phone] the Board on Fri
+[s17-phone] published Fri -> ORIG
+[s17-phone] typed ap:4.0.str = 07:21 (the box reads 07:21)
+[s17-phone] signed in: hunter
+[s17-phone] typed ap:1.0.str = 05:51 (the box reads 05:51)
+[s17-phone] typed ap:1.1.str = 06:11 (the box reads 06:11)
+[s17-phone] signed in: saber
+[s17-phone] PASS  Tuesday "2 new"; Friday pending with no dot  [saw: {"Tue":"2 new","Fri":"1 pending","top":"2"}]
+[s17-phone] picture s17-phone-01-tue.png
+[s17-phone] tap: Tuesday's 2 new
+[s17-phone] PASS  Tuesday: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":2},"view":null,"title":"Changes · Tuesday 14/7","sub":"Not yet published","n":2,"out":0,"none":null}]
+[s17-phone] picture s17-phone-02-hide.png
+[s17-phone] tap: Hide
+[s17-phone] PASS  the slim bar  [saw: {"bar":"History on · 2 entriesShow ▴✕"}]
+[s17-phone] picture s17-phone-03-fri.png
+[s17-phone] tap: Friday's 1 pending
+[s17-phone] PASS  the panel is back on Friday: "To go out", 1 waiting  [saw: {"tab":"To go out","tabs":{"New to you":0,"All changes":6,"To go out":1},"view":null,"title":"Changes · Friday 17/7","sub":"Published · 1 change waiting to go out as AL1","n":0,"out":1,"none":null}]
+[s17-phone] picture s17-phone-04-fri-settled.png
+[s17-phone] picture s17-phone-05-hide2.png
+[s17-phone] tap: Hide
+[s17-phone] PASS  the slim bar again  [saw: {"bar":"History on · 6 entriesShow ▴✕"}]
+[s17-phone] picture s17-phone-06-top1.png
+[s17-phone] tap: the top clock, the slim bar up
+[s17-phone] NOTE  what the top clock does with the slim bar up: the bar goes and the window is closed
+[s17-phone] picture s17-phone-07-top2.png
+[s17-phone] tap: the top clock again
+[s17-phone] NOTE  and the next tap: {"tab":"New to you","day":"Week","n":2,"view":null}
+[s17-phone] PASS  the top clock: "New to you", 2 lines  [saw: {"tab":"New to you","tabs":{"New to you":2,"All changes":8,"To go out":1},"view":null,"title":"Changes · week of 13/7","sub":"8 entries this week","n":2,"out":0,"none":null}]
+[s17-phone] picture s17-phone-08-top-settled.png
+[s17-phone] END s17-phone: 0 not as ordered, 8 pictures, 33 s, errors: 0
+
+======== s18-desktop
+[s18-desktop] signed in: hunter
+[s18-desktop] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s18-desktop] a second tab
+[s18-desktop] signed in: saber
+[s18-desktop] Hunter's start, not yet seen: {"Fri":"1 new","top":"1"}
+[s18-desktop] Hunter's start, not yet seen: the page says {"Fri":"1 new","top":"1"}
+[s18-desktop] press: Fri's heading
+[s18-desktop] PASS  Hunter's start, not yet seen — the heading: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s18-desktop]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s18-desktop] press: the top clock
+[s18-desktop] PASS  Hunter's start, not yet seen — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1}]
+[s18-desktop] the Board on Fri
+[s18-desktop] PASS  Hunter's start, not yet seen — the Board's heading says the same  [saw: 1 new]
+[s18-desktop] press: the Board's heading
+[s18-desktop] PASS  Hunter's start, not yet seen — the Board's heading pressed: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s18-desktop] press: the Board's History
+[s18-desktop] PASS  Hunter's start, not yet seen — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"none":null}]
+[s18-desktop] press: Fri's heading
+[s18-desktop] press: Mark all as seen
+[s18-desktop] marked: {"Fri":"clock","top":"no number"}
+[s18-desktop] Undo
+[s18-desktop] signed in: saber
+[s18-desktop] Hunter pressed Undo after she had seen it: {"Fri":"1 new","top":"1"}
+[s18-desktop] Hunter pressed Undo after she had seen it: the page says {"Fri":"1 new","top":"1"}
+[s18-desktop] press: Fri's heading
+[s18-desktop] PASS  Hunter pressed Undo after she had seen it — the heading: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1,"out":0,"none":null}]
+[s18-desktop]    line: The dayHunter · 13/7 09:00Undo — a start time
+[s18-desktop] press: the top clock
+[s18-desktop] PASS  Hunter pressed Undo after she had seen it — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1}]
+[s18-desktop] the Board on Fri
+[s18-desktop] PASS  Hunter pressed Undo after she had seen it — the Board's heading says the same  [saw: 1 new]
+[s18-desktop] press: the Board's heading
+[s18-desktop] PASS  Hunter pressed Undo after she had seen it — the Board's heading pressed: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1,"out":0,"none":null}]
+[s18-desktop] press: the Board's History
+[s18-desktop] PASS  Hunter pressed Undo after she had seen it — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1,"none":null}]
+[s18-desktop] picture s18-desktop-01-after-undo.png
+[s18-desktop] Redo
+[s18-desktop] signed in: saber
+[s18-desktop] and then Redo: {"Fri":"clock","top":"no number"}
+[s18-desktop] and then Redo: the page says {"Fri":"clock","top":"no number"}
+[s18-desktop] press: Fri's heading
+[s18-desktop] PASS  and then Redo — the heading: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":3},"view":"Affects schedule","n":3,"out":0,"none":null}]
+[s18-desktop]    line: Redo — a start timeHunter · 13/7 09:00
+[s18-desktop]    line: Undo — a start timeHunter · 13/7 09:00
+[s18-desktop]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s18-desktop] press: the top clock
+[s18-desktop] PASS  and then Redo — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":3},"view":"Affects schedule","n":3}]
+[s18-desktop] the Board on Fri
+[s18-desktop] PASS  and then Redo — the Board's heading says the same  [saw: clock]
+[s18-desktop] press: the Board's heading
+[s18-desktop] PASS  and then Redo — the Board's heading pressed: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":3},"view":"Affects schedule","n":3,"out":0,"none":null}]
+[s18-desktop] press: the Board's History
+[s18-desktop] PASS  and then Redo — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":3},"view":"Affects schedule","n":3,"none":null}]
+[s18-desktop] picture s18-desktop-02-after-redo.png
+[s18-desktop] END s18-desktop: 0 not as ordered, 2 pictures, 42 s, errors: 0
+
+======== s18-phone
+[s18-phone] signed in: hunter
+[s18-phone] typed ap:4.0.str = 07:11 (the box reads 07:11)
+[s18-phone] a second tab
+[s18-phone] signed in: saber
+[s18-phone] Hunter's start, not yet seen: {"Fri":"1 new","top":"1"}
+[s18-phone] Hunter's start, not yet seen: the page says {"Fri":"1 new","top":"1"}
+[s18-phone] press: Fri's heading
+[s18-phone] PASS  Hunter's start, not yet seen — the heading: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s18-phone]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s18-phone] press: the top clock
+[s18-phone] PASS  Hunter's start, not yet seen — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1}]
+[s18-phone] the Board on Fri
+[s18-phone] PASS  Hunter's start, not yet seen — the Board's heading says the same  [saw: 1 new]
+[s18-phone] press: the Board's heading
+[s18-phone] PASS  Hunter's start, not yet seen — the Board's heading pressed: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"out":0,"none":null}]
+[s18-phone] press: the Board's History
+[s18-phone] PASS  Hunter's start, not yet seen — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":1},"view":null,"n":1,"none":null}]
+[s18-phone] press: Fri's heading
+[s18-phone] press: Mark all as seen
+[s18-phone] marked: {"Fri":"clock","top":"no number"}
+[s18-phone] Undo
+[s18-phone] signed in: saber
+[s18-phone] Hunter pressed Undo after she had seen it: {"Fri":"1 new","top":"1"}
+[s18-phone] Hunter pressed Undo after she had seen it: the page says {"Fri":"1 new","top":"1"}
+[s18-phone] press: Fri's heading
+[s18-phone] PASS  Hunter pressed Undo after she had seen it — the heading: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1,"out":0,"none":null}]
+[s18-phone]    line: The dayHunter · 13/7 09:00Undo — a start time
+[s18-phone] press: the top clock
+[s18-phone] PASS  Hunter pressed Undo after she had seen it — the top clock (1)  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1}]
+[s18-phone] the Board on Fri
+[s18-phone] PASS  Hunter pressed Undo after she had seen it — the Board's heading says the same  [saw: 1 new]
+[s18-phone] press: the Board's heading
+[s18-phone] PASS  Hunter pressed Undo after she had seen it — the Board's heading pressed: "1 new" opens "New to you", never empty  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1,"out":0,"none":null}]
+[s18-phone] press: the Board's History
+[s18-phone] PASS  Hunter pressed Undo after she had seen it — the Board's History  [saw: {"tab":"New to you","tabs":{"New to you":1,"All changes":2},"view":null,"n":1,"none":null}]
+[s18-phone] picture s18-phone-01-after-undo.png
+[s18-phone] Redo
+[s18-phone] signed in: saber
+[s18-phone] and then Redo: {"Fri":"clock","top":"no number"}
+[s18-phone] and then Redo: the page says {"Fri":"clock","top":"no number"}
+[s18-phone] press: Fri's heading
+[s18-phone] PASS  and then Redo — the heading: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":3},"view":"Affects schedule","n":3,"out":0,"none":null}]
+[s18-phone]    line: Redo — a start timeHunter · 13/7 09:00
+[s18-phone]    line: Undo — a start timeHunter · 13/7 09:00
+[s18-phone]    line: Programme · SODBHunter · 13/7 09:00Start0745 → 07:11
+[s18-phone] press: the top clock
+[s18-phone] PASS  and then Redo — the top clock (no number)  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":3},"view":"Affects schedule","n":3}]
+[s18-phone] the Board on Fri
+[s18-phone] PASS  and then Redo — the Board's heading says the same  [saw: clock]
+[s18-phone] press: the Board's heading
+[s18-phone] PASS  and then Redo — the Board's heading pressed: "clock" opens "All changes", never empty  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":3},"view":"Affects schedule","n":3,"out":0,"none":null}]
+[s18-phone] press: the Board's History
+[s18-phone] PASS  and then Redo — the Board's History  [saw: {"tab":"All changes","tabs":{"New to you":2,"All changes":3},"view":"Affects schedule","n":3,"none":null}]
+[s18-phone] picture s18-phone-02-after-redo.png
+[s18-phone] END s18-phone: 0 not as ordered, 2 pictures, 47 s, errors: 0
+
+======== s19-desktop
+[s19-desktop] page load: /
+[s19-desktop] signed in: hunter
+[s19-desktop] typed ap:0.0.str = 06:11 (the box reads 06:11)
+[s19-desktop] typed ap:0.1.str = 07:12 (the box reads 07:12)
+[s19-desktop] typed ap:0.2.str = 08:13 (the box reads 08:13)
+[s19-desktop] typed ap:0.3.str = 06:14 (the box reads 06:14)
+[s19-desktop] typed ap:0.4.str = 07:15 (the box reads 07:15)
+[s19-desktop] typed ap:0.5.str = 08:16 (the box reads 08:16)
+[s19-desktop] typed ap:0.6.str = 06:17 (the box reads 06:17)
+[s19-desktop] typed ap:0.7.str = 07:18 (the box reads 07:18)
+[s19-desktop] typed dr:0.0.0.str = 08:19 (the box reads 08:19)
+[s19-desktop] typed dr:0.0.1.str = 06:20 (the box reads 06:20)
+[s19-desktop] typed ap:1.0.str = 07:21 (the box reads 07:21)
+[s19-desktop] typed ap:1.1.str = 08:22 (the box reads 08:22)
+[s19-desktop] typed dr:1.0.0.str = 06:23 (the box reads 06:23)
+[s19-desktop] typed dr:1.0.1.str = 07:24 (the box reads 07:24)
+[s19-desktop] typed dr:1.0.2.str = 08:25 (the box reads 08:25)
+[s19-desktop] typed dr:1.1.0.str = 06:26 (the box reads 06:26)
+[s19-desktop] typed dr:1.1.1.str = 07:27 (the box reads 07:27)
+[s19-desktop] typed dr:1.1.2.str = 08:28 (the box reads 08:28)
+[s19-desktop] typed gr:1.0.str = 06:29 (the box reads 06:29)
+[s19-desktop] typed gr:1.1.str = 07:30 (the box reads 07:30)
+[s19-desktop] page load: /
+[s19-desktop] signed in: saber
+[s19-desktop] press: Mon's heading
+[s19-desktop] scrolled to the foot: {"top":205,"max":205,"lines":10,"hiddenAbove":4,"inSight":false}
+[s19-desktop] picture s19-desktop-01-mon-foot.png
+[s19-desktop] press: Tue's heading
+[s19-desktop] FAIL  Tuesday's count pressed behind the scrolled window: its first line in sight  [saw: {"top":205,"max":205,"lines":10,"hiddenAbove":4,"inSight":false}]
+[s19-desktop] picture s19-desktop-02-tue.png
+[s19-desktop] press: Tue's heading
+[s19-desktop] PASS  closed and opened again: the first line in sight  [saw: {"top":0,"max":205,"lines":10,"hiddenAbove":0,"inSight":true}]
+[s19-desktop] picture s19-desktop-03-tue-reopened.png
+[s19-desktop] scrolled to the foot: {"top":205,"max":205,"lines":10,"hiddenAbove":4,"inSight":false}
+[s19-desktop] press: the top clock
+[s19-desktop] the top clock closes the window: true
+[s19-desktop] press: the top clock
+[s19-desktop] PASS  the top clock opens the week at its first line  [saw: {"top":0,"max":755,"lines":20,"hiddenAbove":0,"inSight":true}]
+[s19-desktop] scrolled to the foot: {"top":755,"max":755,"lines":20,"hiddenAbove":14,"inSight":false}
+[s19-desktop] press: All changes
+[s19-desktop] changing tab while scrolled: {"top":755,"max":777,"lines":20,"hiddenAbove":14,"inSight":false}
+[s19-desktop] press: Mon's heading
+[s19-desktop] scrolled to the foot: {"top":205,"max":205,"lines":10,"hiddenAbove":4,"inSight":false}
+[s19-desktop] the Board on Tue
+[s19-desktop] press: Tuesday's count on the Board, Monday's list scrolled
+[s19-desktop] FAIL  the same from the Board (Changes · Tuesday 14/7)  [saw: {"top":205,"max":205,"lines":10,"hiddenAbove":4,"inSight":false}]
+[s19-desktop] picture s19-desktop-04-board-tue.png
+[s19-desktop] END s19-desktop: 2 not as ordered, 4 pictures, 36 s, errors: 0
+
+======== s19-phone
+[s19-phone] page load: /
+[s19-phone] signed in: hunter
+[s19-phone] typed ap:0.0.str = 06:11 (the box reads 06:11)
+[s19-phone] typed ap:0.1.str = 07:12 (the box reads 07:12)
+[s19-phone] typed ap:0.2.str = 08:13 (the box reads 08:13)
+[s19-phone] typed ap:0.3.str = 06:14 (the box reads 06:14)
+[s19-phone] typed ap:0.4.str = 07:15 (the box reads 07:15)
+[s19-phone] typed ap:0.5.str = 08:16 (the box reads 08:16)
+[s19-phone] typed ap:0.6.str = 06:17 (the box reads 06:17)
+[s19-phone] typed ap:0.7.str = 07:18 (the box reads 07:18)
+[s19-phone] typed dr:0.0.0.str = 08:19 (the box reads 08:19)
+[s19-phone] typed dr:0.0.1.str = 06:20 (the box reads 06:20)
+[s19-phone] typed ap:1.0.str = 07:21 (the box reads 07:21)
+[s19-phone] typed ap:1.1.str = 08:22 (the box reads 08:22)
+[s19-phone] typed dr:1.0.0.str = 06:23 (the box reads 06:23)
+[s19-phone] typed dr:1.0.1.str = 07:24 (the box reads 07:24)
+[s19-phone] typed dr:1.0.2.str = 08:25 (the box reads 08:25)
+[s19-phone] typed dr:1.1.0.str = 06:26 (the box reads 06:26)
+[s19-phone] typed dr:1.1.1.str = 07:27 (the box reads 07:27)
+[s19-phone] typed dr:1.1.2.str = 08:28 (the box reads 08:28)
+[s19-phone] typed gr:1.0.str = 06:29 (the box reads 06:29)
+[s19-phone] typed gr:1.1.str = 07:30 (the box reads 07:30)
+[s19-phone] page load: /
+[s19-phone] signed in: saber
+[s19-phone] press: Mon's heading
+[s19-phone] scrolled to the foot: {"top":258,"max":258,"lines":10,"hiddenAbove":5,"inSight":false}
+[s19-phone] picture s19-phone-01-mon-foot.png
+[s19-phone] press: Tue's heading
+[s19-phone] FAIL  Tuesday's count pressed behind the scrolled window: its first line in sight  [saw: {"top":258,"max":258,"lines":10,"hiddenAbove":5,"inSight":false}]
+[s19-phone] picture s19-phone-02-tue.png
+[s19-phone] press: Tue's heading
+[s19-phone] PASS  closed and opened again: the first line in sight  [saw: {"top":0,"max":258,"lines":10,"hiddenAbove":0,"inSight":true}]
+[s19-phone] picture s19-phone-03-tue-reopened.png
+[s19-phone] scrolled to the foot: {"top":258,"max":258,"lines":10,"hiddenAbove":5,"inSight":false}
+[s19-phone] press: the top clock
+[s19-phone] the top clock closes the window: true
+[s19-phone] press: the top clock
+[s19-phone] PASS  the top clock opens the week at its first line  [saw: {"top":0,"max":808,"lines":20,"hiddenAbove":0,"inSight":true}]
+[s19-phone] scrolled to the foot: {"top":808,"max":808,"lines":20,"hiddenAbove":15,"inSight":false}
+[s19-phone] press: All changes
+[s19-phone] changing tab while scrolled: {"top":808,"max":831,"lines":20,"hiddenAbove":15,"inSight":false}
+[s19-phone] press: Mon's heading
+[s19-phone] scrolled to the foot: {"top":258,"max":258,"lines":10,"hiddenAbove":5,"inSight":false}
+[s19-phone] the Board on Tue
+[s19-phone] press: Tuesday's count on the Board, Monday's list scrolled
+[s19-phone] FAIL  the same from the Board (Changes · Tuesday 14/7)  [saw: {"top":258,"max":258,"lines":10,"hiddenAbove":5,"inSight":false}]
+[s19-phone] picture s19-phone-04-board-tue.png
+[s19-phone] END s19-phone: 2 not as ordered, 4 pictures, 39 s, errors: 0
+
+======== s20-desktop
+[s20-desktop] page load: /
+[s20-desktop] signed in: hunter
+[s20-desktop] press: Auto-approve off
+[s20-desktop] press: LL
+[s20-desktop] the day reads LL
+[s20-desktop] the bid placed, the page says {"top":"no number"}
+[s20-desktop] Undo
+[s20-desktop] press: Sun's heading
+[s20-desktop] Hunter before signing out: the page says {"Sun":"clock","top":"no number"}; Sunday's clock opens {"tab":"All changes","view":"Affects schedule","n":1,"none":null}
+[s20-desktop]    line: The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s20-desktop] picture s20-desktop-01-hunter-as.png
+[s20-desktop] press: Everything
+[s20-desktop] Hunter before signing out, Everything: {"n":1}
+[s20-desktop]    line: The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s20-desktop] NOTE  Hunter before signing out: "Undo — Ranger's bid" STANDS in "Affects schedule", stands in "Everything"
+[s20-desktop] page load: /
+[s20-desktop] signed in: saber
+[s20-desktop] press: Sun's heading
+[s20-desktop] Saber after: the page says {"Sun":"clock","top":"no number"}; Sunday's clock opens {"tab":"All changes","view":"Affects schedule","n":1,"none":null}
+[s20-desktop]    line: The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s20-desktop] picture s20-desktop-02-saber-as.png
+[s20-desktop] press: Everything
+[s20-desktop] Saber after, Everything: {"n":1}
+[s20-desktop]    line: The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s20-desktop] NOTE  Saber after: "Undo — Ranger's bid" STANDS in "Affects schedule", stands in "Everything"
+[s20-desktop] page load: /
+[s20-desktop] signed in: hunter
+[s20-desktop] press: Sun's heading
+[s20-desktop] Hunter signed in again: the page says {"Sun":"clock","top":"no number"}; Sunday's clock opens {"tab":"All changes","view":"Affects schedule","n":1,"none":null}
+[s20-desktop]    line: The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s20-desktop] picture s20-desktop-03-hunter-as.png
+[s20-desktop] press: Everything
+[s20-desktop] Hunter signed in again, Everything: {"n":1}
+[s20-desktop]    line: The dayHunter · 13/7 09:00Undo — Ranger’s bid
+[s20-desktop] NOTE  Hunter signed in again: "Undo — Ranger's bid" STANDS in "Affects schedule", stands in "Everything"
+[s20-desktop] END s20-desktop: 0 not as ordered, 3 pictures, 29 s, errors: 0
+
+======== s21-desktop
+[s21-desktop] page load: /
+[s21-desktop] signed in: hunter
+[s21-desktop] page load: /
+[s21-desktop] NOTE  nothing changed: the sign-in card shows after 448 ms; page reloads at 254 ms; a name typed at once is kept
+[s21-desktop] signed in: hunter
+[s21-desktop] page load: /
+[s21-desktop] NOTE  a remark saved: the sign-in card shows after 339 ms; page reloads at 193 ms; a name typed at once is kept
+[s21-desktop] signed in: hunter
+[s21-desktop] page load: /
+[s21-desktop] NOTE  a document saved: the sign-in card shows after 403 ms; page reloads at 233 ms; a name typed at once is kept
+[s21-desktop] signed in: saber
+[s21-desktop] page load: /
+[s21-desktop] NOTE  the next person, nothing changed: the sign-in card shows after 392 ms; page reloads at 224 ms; a name typed at once is kept
+[s21-desktop] END s21-desktop: 0 not as ordered, 0 pictures, 38 s, errors: 0
+
+======== s21-phone
+[s21-phone] page load: /
+[s21-phone] signed in: hunter
+[s21-phone] page load: /
+[s21-phone] NOTE  nothing changed: the sign-in card shows after 491 ms; page reloads at 247 ms; a name typed at once is kept
+[s21-phone] signed in: hunter
+[s21-phone] page load: /
+[s21-phone] NOTE  a remark saved: the sign-in card shows after 98 ms; page reloads at 219 ms; a name typed at once is kept
+[s21-phone] signed in: hunter
+[s21-phone] page load: /
+[s21-phone] NOTE  a document saved: the sign-in card shows after 99 ms; page reloads at 3844 ms; a name typed at once is WIPED
+[s21-phone] signed in: saber
+[s21-phone] page load: /
+[s21-phone] NOTE  the next person, nothing changed: the sign-in card shows after 116 ms; page reloads at 311 ms; a name typed at once is kept
+[s21-phone] END s21-phone: 0 not as ordered, 0 pictures, 43 s, errors: 0
+
