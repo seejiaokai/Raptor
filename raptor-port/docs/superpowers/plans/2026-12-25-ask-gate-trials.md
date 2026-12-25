@@ -35,3 +35,6 @@ Reports in `D:/raptor-work/594/reports/`, proofs in `594/code1/seat1..3/`: `aa79
 
 ## What he chose
 "A" (D4573): the good parts first, with the look once before a question and no judge; then one last try at the judge, by a fresh Opus on extra thinking, dropped if it fails.
+
+## What came of it (chat 597)
+The good parts are built without the judge and read three times over; the numbers and what was not checked: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`. The judge's one last try comes after they are live.
