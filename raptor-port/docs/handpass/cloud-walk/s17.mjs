@@ -1,0 +1,29 @@
+import * as L from './lib.mjs'
+const [w, tag = 'now'] = process.argv.slice(2)
+L.begin(`s17-${w}-${tag}${process.argv[4] || ''}`)
+await L.base()
+const V = '#eWeek [data-itline="0|0|0"]'
+const st = async p => ({ caret: await L.caret(p), undo: !(await L.at(p, '#undoBtn').isDisabled()), on: (await L.mon(p)).slice(7, 13), sl: await p.evaluate(() => Math.round(document.getElementById('eWeek').scrollLeft)), y: await p.evaluate(() => Math.round(scrollY)) })
+const keeps = (s, y) => s.caret === '0|0|0=VL IN TIME 0500' && !s.undo && s.on === 'Jul 20'
+if (w === 'phone') await L.one('nothing of these leaves the box', async p => {
+  await L.toDate(p, '2026-07-20'); await L.type(p, V, 'VL IN TIME 0500'); let a = await st(p); L.log('   held', a)
+  const step = async (n, f, moved) => { const b = await st(p); await f(); await L.still(p); const s = await st(p); L.check(keeps(s) && moved(b, s), n, s); await L.pic(p, n.split(' ').join('-')) }
+  await step('a day on', () => L.swipe(p, 'on'), (b, s) => s.sl > b.sl + 200); await step('and back', () => L.swipe(p, 'back'), (b, s) => s.sl < b.sl - 200)
+  let mx = 0; await step('a short pull at Monday', async () => { const y = await L.bareY(p); await L.finger(p, L.across(150, 28, y, 10), { step: 40, rest: 150 }) }, (b, s) => s.sl === b.sl)
+  await step('a scroll down', async () => { await L.finger(p, Array.from({ length: 11 }, (_, i) => [200, 640 - i * 22]), { rest: 120 }) }, (b, s) => s.y > b.y + 100); await step('a scroll up', async () => { await L.finger(p, Array.from({ length: 11 }, (_, i) => [200, 400 + i * 22]), { rest: 120 }) }, (b, s) => s.y < b.y - 100)
+  const inside = () => p.evaluate(() => { const e = [...document.querySelectorAll('#eWeek .day[data-day="0"] *')].find(x => x.scrollWidth > x.clientWidth + 10 && /auto|scroll/.test(getComputedStyle(x).overflowX) && x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, h: r.height, sl: e.scrollLeft, max: e.scrollWidth - e.clientWidth, c: e.className } })
+  const i0 = await inside(); L.log('   sideways block', i0); if (i0) { await step('sideways inside the wave', async () => { await p.evaluate(() => 0); const i = await inside(); await L.finger(p, L.across(260, -90, Math.min(780, i.y + i.h * 0.6), 8), { rest: 120 }) }, () => true); L.log('   it moved to', (await inside())?.sl) }
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300); L.log('   Escape', await st(p), (await L.lines(p))[0]); const d = await L.land(p, '20'); L.check(!d.length, 'Escape puts the old line back, nothing saved', d)
+})
+if (w === 'desk') await L.one('a wheel pan', async p => { await L.toDate(p, '2026-07-20'); await L.type(p, V, 'VL IN TIME 0500'); const b = await st(p); await p.mouse.move(600, 600); for (let i = 0; i < 10; i++) { await p.keyboard.down('Shift'); await p.mouse.wheel(0, 120); await p.keyboard.up('Shift') } await L.still(p); let s = await st(p); L.check(keeps(s) && s.sl > b.sl + 100, 'shift + wheel: the week moves, the caret and words stay', s); await L.pic(p, 'wheel'); await p.mouse.wheel(0, 300); await p.waitForTimeout(400); s = await st(p); L.check(keeps(s), 'a plain wheel', s) }, { phone: false })
+if (w === 'trace') { const out = {}; for (const held of ['none', 'held', 'none', 'held']) await L.one('crossing, ' + held, async p => {
+  await L.toDate(p, '2026-07-20'); if (held === 'held') await L.type(p, V, 'VL IN TIME 0500'); else { await L.tapInto(p, V); await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.evaluate(() => document.activeElement.blur()) }
+  const y0 = await p.evaluate(() => scrollY), y = await L.bareY(p)
+  await p.evaluate(() => { window.__f = []; const lf = e => e ? Math.round(e.getBoundingClientRect().left) : null; const t = () => { const e = document.getElementById('eWeek'), c = z => [...document.body.children].find(x => x.style.position === 'fixed' && x.style.zIndex === z)?.firstElementChild; window.__f.push([Math.round(performance.now()), lf(e.querySelector('.day[data-day="0"]')), lf(e.querySelector('.day[data-day="6"]')), lf(c('41')), lf(c('40')), Math.round(scrollY), Math.round((e.querySelector('.day[data-day="6"]')).getBoundingClientRect().top)]); if (window.__f.length < 170) requestAnimationFrame(t) }; requestAnimationFrame(t) })
+  const shots = []; const fin = L.finger(p, L.across(80, 230, y)); await fin; if (process.argv[4]) for (let i = 0; i < 6; i++) { shots.push(await p.screenshot()); }
+  await L.still(p); await p.waitForTimeout(800); const f = await p.evaluate(() => window.__f); const g = f.filter(x => x[3] != null), first = f.findIndex(x => x[3] != null), done = f.findIndex((x, i) => i > first && x[3] == null && x[4] == null)
+  const o = { frames: f.length, copyUpAt: g[0]?.[3], stoodAt: f[first - 1]?.[1], lastArriving: g.at(-1)?.[4], sundayRests: [...new Set(f.slice(done).map(x => x[2]))], pageY: [...new Set(f.map(x => x[5]))], glideMs: g.length ? g.at(-1)[0] - g[0][0] : 0, back: g.some((x, i) => i && x[3] < g[i - 1][3] - 1) }; L.log('   day leaving, ms since the finger landed:where', f.slice(Math.max(0, first - 3), done + 1).map(x => `${x[0] - f[0][0]}:${x[3] ?? x[1]}`).join(' ')); out[held] = o; L.log('  ', o, 'page was at', y0)
+  await L.pic(p, held + '-landed'); const { writeFileSync } = await import('node:fs'); shots.forEach((s, i) => writeFileSync(new URL(`./pics/s17-trace-${tag}${process.argv[4] || ''}/${held}-frame${i}.png`, import.meta.url), s))
+  L.check(first > 0 && Math.abs(o.copyUpAt - o.stoodAt) <= 1 && o.sundayRests.length === 1 && Math.abs(o.lastArriving - o.sundayRests[0]) <= 1 && o.pageY.length === 1 && !o.back, 'no jump of the day or the page, Sunday in place', o)
+}); L.check(out.none && out.held && out.none.sundayRests[0] === out.held.sundayRests[0] && Math.abs(out.none.glideMs - out.held.glideMs) < 60, 'the same slide with and without a held box', [out.none?.glideMs, out.held?.glideMs]) }
+await L.closeAll()

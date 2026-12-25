@@ -1,0 +1,13 @@
+import * as L from './lib.mjs'
+L.begin('s00-look')
+const p = await L.open({ phone: true })
+L.log(await L.mon(p), await L.lines(p))
+L.log('app date', await p.evaluate(() => new Date().toString()))
+await L.pic(p, 'edit')
+await L.toDate(p, '2026-07-20'); L.log(await L.mon(p), await L.lines(p)); await L.pic(p, 'mon20')
+await L.type(p, '#eWeek [data-itline="0|0|0"]', 'VL IN TIME 0500'); L.log(await L.caret(p)); await L.pic(p, 'held')
+const y = await L.swipe(p, 'back'); L.log('y', y, await L.mon(p), await L.lines(p), await L.caret(p)); await L.pic(p, 'after')
+L.log((await L.changes(p, 'changes')).slice(0, 1500))
+L.log(await p.evaluate(async () => ({ ls: Object.keys(localStorage).map(k => k + ':' + localStorage[k].length), dbs: (await indexedDB.databases()).map(d => d.name) })))
+L.log(p.errs)
+await L.closeAll()
