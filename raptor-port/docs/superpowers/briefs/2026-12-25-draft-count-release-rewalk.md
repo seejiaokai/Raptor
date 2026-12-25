@@ -25,6 +25,14 @@ At every step read the same number in six places: the day's heading on Edit Sche
 5. A calendar note moved by drag and by its window: "Mon 13 Jul → Wed 15 Jul".
 6. The breaker: two tabs, a reload between every press, a role signed out in the middle, very long names, the last button pressed after switching day, week, plan and page; what was saved, read after a reload, not only the screen.
 
+## Settled before Stage 2 (the chat's answers to Walker 1)
+
+- A NEW item with five entries is 1. An item already there with five boxes changed counts each box, 5 in every place: right for the simple count.
+- A time that lives in the demo as "0745" and is typed back as "07:45" reads "1 new": demo data, not a finding (D56). Use a time first typed in the app.
+- Hunter deletes the new item Saber has edited but not marked: "1 new" is right (she knew it, D3954); "New to you" must say 1 as well.
+- On a published day View-only Sched's issued face has the clock alone, and ⓘ names what is unpublished: right. A member's ⓘ without a "new" number is recorded, not judged.
+- Not reached in Stage 1, wanted in Stage 2: the grades' list, the Undo of a CAT and of an approval, the main cases on the phone, a wave marked first.
+
 ## Report, at most 450 words
 
 Stage 1: which checks fail on the old build and which cannot. Stage 2: PASS or FAIL a step, each FAIL with exact presses, its picture, ORDINARY or RARE; what was not reached. The last line: END, n of m.
