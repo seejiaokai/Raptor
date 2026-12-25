@@ -1,0 +1,2851 @@
+Every press and every reading, run by run (13 July 2026 by the app's clock). "edit", "board", "view" and "viewWork" are the day heading on Edit Schedule, the Scheduler Board, View-only Sched as issued and its working draft; "top" is Edit Schedule's top clock, "og" the OG tags on the day, "info" the details panel, "dots" the window's gold day dots.
+
+==================== s1-desk
+[s1d] -- signed in: saber
+[s1d] saber: Mark all as seen (week): grey, nothing to mark
+[s1d] -- signed in: hunter
+[s1d] hunter: Mark all as seen (week): grey, nothing to mark
+[s1d] -- signed in: ranger
+[s1d] ranger: Mark all as seen, each day: - - - - - - -
+[s1d] -- signed in: hunter
+[s1d] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s1d] cleared PLANNED BY: cur:Drifter, sked:Trident, plan:— name —, appr:Saber
+[s1d] signed again with another name: cur:Drifter, sked:Trident, plan:Forge, appr:Saber
+[s1d] picture s1d-01-signed.png
+[s1d] hunter: pressed "Publish day" on Tue -> ORIG; toast: (none)
+[s1d] picture s1d-02-published.png
+[s1d] -- signed in: saber
+[s1d] picture s1d-03-saber-published-edit.png
+[s1d] picture s1d-04-saber-published-info.png
+[s1d] picture s1d-05-saber-published-board.png
+[s1d] picture s1d-06-saber-published-view.png
+[s1d] picture s1d-07-saber-published-viewwork.png
+[s1d] picture s1d-08-saber-published-newtab.png
+[s1d] picture s1d-09-saber-published-everything.png
+[s1d] picture s1d-10-saber-published-goout.png
+[s1d] AGREE {
+ "who": "saber",
+ "step": "saber-published",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 7",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s1d] -- signed in: ranger
+[s1d] picture s1d-11-ranger-published-view.png
+[s1d] picture s1d-12-ranger-published-viewwork.png
+[s1d] picture s1d-13-ranger-published-info.png
+[s1d] picture s1d-14-ranger-published-newtab.png
+[s1d] picture s1d-15-ranger-published-everything.png
+[s1d] picture s1d-16-ranger-published-goout.png
+[s1d] AGREE {
+ "who": "ranger",
+ "step": "ranger-published",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "opened": "All changes 7",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s1d] browser 159.0.8154.112; took 43 s
+[s1d] errors: none
+
+==================== s1-phone
+[s1p] -- signed in: saber
+[s1p] saber: Mark all as seen (week): grey, nothing to mark
+[s1p] -- signed in: hunter
+[s1p] hunter: Mark all as seen (week): grey, nothing to mark
+[s1p] -- signed in: ranger
+[s1p] ranger: Mark all as seen, each day: - - - - - - -
+[s1p] -- signed in: hunter
+[s1p] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s1p] cleared PLANNED BY: cur:Drifter, sked:Trident, plan:— name —, appr:Saber
+[s1p] signed again with another name: cur:Drifter, sked:Trident, plan:Forge, appr:Saber
+[s1p] picture s1p-01-signed.png
+[s1p] hunter: pressed "Publish day" on Tue -> ORIG; toast: Tuesday published and approved
+[s1p] picture s1p-02-published.png
+[s1p] -- signed in: saber
+[s1p] picture s1p-03-saber-published-edit.png
+[s1p] picture s1p-04-saber-published-info.png
+[s1p] picture s1p-05-saber-published-board.png
+[s1p] picture s1p-06-saber-published-view.png
+[s1p] picture s1p-07-saber-published-viewwork.png
+[s1p] picture s1p-08-saber-published-newtab.png
+[s1p] picture s1p-09-saber-published-everything.png
+[s1p] picture s1p-10-saber-published-goout.png
+[s1p] AGREE {
+ "who": "saber",
+ "step": "saber-published",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 7",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s1p] -- signed in: ranger
+[s1p] picture s1p-11-ranger-published-view.png
+[s1p] picture s1p-12-ranger-published-viewwork.png
+[s1p] picture s1p-13-ranger-published-info.png
+[s1p] picture s1p-14-ranger-published-newtab.png
+[s1p] picture s1p-15-ranger-published-everything.png
+[s1p] picture s1p-16-ranger-published-goout.png
+[s1p] AGREE {
+ "who": "ranger",
+ "step": "ranger-published",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "opened": "All changes 7",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s1p] browser 26.5; took 80 s
+[s1p] errors: none
+
+==================== s1r-phone
+[s1rp] -- signed in: saber
+[s1rp] saber: Mark all as seen (week): grey, nothing to mark
+[s1rp] -- signed in: hunter
+[s1rp] hunter: Mark all as seen (week): grey, nothing to mark
+[s1rp] -- signed in: ranger
+[s1rp] ranger: Mark all as seen, each day: - - - - - - -
+[s1rp] -- signed in: hunter
+[s1rp] hunter: signed Wed -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s1rp] hunter: typed ap:2.0.str = "07:10" (box reads "07:10")
+[s1rp] boxes after the retime: cur:— name —, sked:— name —, plan:— name —, appr:— name —
+[s1rp] picture s1rp-01-retimed.png
+[s1rp] -- signed in: saber
+[s1rp] picture s1rp-02-saber-retimed-edit.png
+[s1rp] picture s1rp-03-saber-retimed-info.png
+[s1rp] picture s1rp-04-saber-retimed-board.png
+[s1rp] picture s1rp-05-saber-retimed-view.png
+[s1rp] picture s1rp-06-saber-retimed-newtab.png
+[s1rp] picture s1rp-07-saber-retimed-everything.png
+[s1rp] AGREE {
+ "who": "saber",
+ "step": "saber-retimed",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Wed",
+ "newTab": "New to you 1",
+ "newLines": [
+  "Programme · SODB Hunter · 13/7 09:00 Start0745 → 07:10"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 5",
+ "every": [
+  "Programme · SODB Hunter · 13/7 09:00 Start0745 → 07:10",
+  "▾ The day · 4 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s1rp] -- signed in: ranger
+[s1rp] picture s1rp-08-ranger-retimed-view.png
+[s1rp] picture s1rp-09-ranger-retimed-info.png
+[s1rp] picture s1rp-10-ranger-retimed-newtab.png
+[s1rp] picture s1rp-11-ranger-retimed-everything.png
+[s1rp] AGREE {
+ "who": "ranger",
+ "step": "ranger-retimed",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "info": "Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet ",
+ "opened": "New to you 1",
+ "dots": "Wed",
+ "newTab": "New to you 1",
+ "newLines": [
+  "Programme · SODB Hunter · 13/7 09:00 Start0745 → 07:10"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 5",
+ "every": [
+  "Programme · SODB Hunter · 13/7 09:00 Start0745 → 07:10",
+  "▾ The day · 4 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s1rp] browser 26.5; took 74 s
+[s1rp] errors: none
+
+==================== s1u-desk
+[s1ud] -- signed in: saber
+[s1ud] saber: Mark all as seen (week): grey, nothing to mark
+[s1ud] -- signed in: hunter
+[s1ud] hunter: Mark all as seen (week): grey, nothing to mark
+[s1ud] -- signed in: ranger
+[s1ud] ranger: Mark all as seen, each day: - - - - - - -
+[s1ud] -- signed in: hunter
+[s1ud] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s1ud] hunter: pressed "Publish day" on Tue -> ORIG; toast: (none)
+[s1udS] -- signed in: saber
+[s1udS] AGREE {
+ "who": "saber",
+ "step": "published",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 7",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s1ud] hunter: Undo ("Undo — publishing a day"); toast: (none)
+[s1ud] day now DRAFT
+[s1ud] picture s1ud-01-his-undo.png
+[s1udS] -- signed in: saber
+[s1udS] picture s1udS-01-after-his-undo-edit.png
+[s1udS] picture s1udS-02-after-his-undo-info.png
+[s1udS] picture s1udS-03-after-his-undo-board.png
+[s1udS] picture s1udS-04-after-his-undo-view.png
+[s1udS] picture s1udS-05-after-his-undo-newtab.png
+[s1udS] picture s1udS-06-after-his-undo-everything.png
+[s1udS] AGREE {
+ "who": "saber",
+ "step": "after-his-undo",
+ "edit": "clock",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "DRAFT",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "▾ The day · 8 09:00 Undo — publishing a day Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s1udS] -- signed in: ranger
+[s1udS] AGREE {
+ "who": "ranger",
+ "step": "ranger-after-his-undo",
+ "view": "clock",
+ "viewver": "DRAFT",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "▾ The day · 8 09:00 Undo — publishing a day Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s1ud] hunter: Redo ("Redo — publishing a day"); toast: (none)
+[s1ud] day now ORIG
+[s1udS] -- signed in: saber
+[s1udS] -- signed in: saber
+[s1udS] picture s1udS-07-after-his-redo-edit.png
+[s1udS] picture s1udS-08-after-his-redo-info.png
+[s1udS] picture s1udS-09-after-his-redo-board.png
+[s1udS] picture s1udS-10-after-his-redo-view.png
+[s1udS] picture s1udS-11-after-his-redo-viewwork.png
+[s1udS] picture s1udS-12-after-his-redo-newtab.png
+[s1udS] picture s1udS-13-after-his-redo-everything.png
+[s1udS] picture s1udS-14-after-his-redo-goout.png
+[s1udS] AGREE {
+ "who": "saber",
+ "step": "after-his-redo",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 9",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 9",
+ "every": [
+  "▾ The day · 9 09:00 Redo — publishing a day Hunter · 13/7 09:00 Undo — publishing a day Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifte"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s1ud] browser 159.0.8154.112; took 67 s
+[s1ud] errors: none
+
+==================== s1u-phone
+[s1up] -- signed in: saber
+[s1up] saber: Mark all as seen (week): grey, nothing to mark
+[s1up] -- signed in: hunter
+[s1up] hunter: Mark all as seen (week): grey, nothing to mark
+[s1up] -- signed in: ranger
+[s1up] ranger: Mark all as seen, each day: - - - - - - -
+[s1up] -- signed in: hunter
+[s1up] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s1up] hunter: pressed "Publish day" on Tue -> ORIG; toast: Tuesday published and approved
+[s1upS] -- signed in: saber
+[s1upS] AGREE {
+ "who": "saber",
+ "step": "published",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 7",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s1up] hunter: Undo ("Undo — publishing a day"); toast: Undid: publishing a day
+[s1up] day now DRAFT
+[s1up] picture s1up-01-his-undo.png
+[s1upS] -- signed in: saber
+[s1upS] picture s1upS-01-after-his-undo-edit.png
+[s1upS] picture s1upS-02-after-his-undo-info.png
+[s1upS] picture s1upS-03-after-his-undo-board.png
+[s1upS] picture s1upS-04-after-his-undo-view.png
+[s1upS] picture s1upS-05-after-his-undo-newtab.png
+[s1upS] picture s1upS-06-after-his-undo-everything.png
+[s1upS] AGREE {
+ "who": "saber",
+ "step": "after-his-undo",
+ "edit": "clock",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "DRAFT",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "▾ The day · 8 09:00 Undo — publishing a day Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s1upS] -- signed in: ranger
+[s1upS] AGREE {
+ "who": "ranger",
+ "step": "ranger-after-his-undo",
+ "view": "clock",
+ "viewver": "DRAFT",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "▾ The day · 8 09:00 Undo — publishing a day Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s1up] hunter: Redo ("Redo — publishing a day"); toast: Redid: publishing a day
+[s1up] day now ORIG
+[s1upS] -- signed in: saber
+[s1upS] -- signed in: saber
+[s1upS] picture s1upS-07-after-his-redo-edit.png
+[s1upS] picture s1upS-08-after-his-redo-info.png
+[s1upS] picture s1upS-09-after-his-redo-board.png
+[s1upS] picture s1upS-10-after-his-redo-view.png
+[s1upS] picture s1upS-11-after-his-redo-viewwork.png
+[s1upS] picture s1upS-12-after-his-redo-newtab.png
+[s1upS] picture s1upS-13-after-his-redo-everything.png
+[s1upS] picture s1upS-14-after-his-redo-goout.png
+[s1upS] AGREE {
+ "who": "saber",
+ "step": "after-his-redo",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 9",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 9",
+ "every": [
+  "▾ The day · 9 09:01 Redo — publishing a day Hunter · 13/7 09:01 Undo — publishing a day Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · PLANNED BY · Forge Hunter · 13/7 09:00 Sign-off cleared · PLANNED BY Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifte"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s1up] browser 26.5; took 113 s
+[s1up] errors: none
+
+==================== s2a-desk
+[s2ad] -- signed in: hunter
+[s2ad] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2ad] hunter: pressed "Publish day" on Tue -> ORIG; toast: Tuesday published and approved
+[s2ad] -- signed in: saber
+[s2ad] saber: Mark all as seen (week): grey, nothing to mark
+[s2ad] -- signed in: hunter
+[s2ad] hunter: Mark all as seen (week): grey, nothing to mark
+[s2ad] -- signed in: ranger
+[s2ad] ranger: Mark all as seen, each day: - grey - - - - -
+[s2ad] -- signed in: hunter
+[s2ad] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s2ad] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2ad] hunter: pressed "Publish AL1" on Tue -> AL1; toast: Published AL1 · 1 item on Tue only · approved by Saber
+[s2ad] picture s2ad-01-al1-out.png
+[s2ad] -- signed in: saber
+[s2ad] AGREE {
+ "who": "saber",
+ "step": "saber-al1-out",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "AL1",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 1 new AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "1 new",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "1 new",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 11",
+ "every": [
+  "▾ The day · 10 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hu",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2ad] saber: Mark all as seen (week): pressed
+[s2ad] -- signed in: hunter
+[s2ad] hunter: pressed Unpublish on Tue -> ORIG; toast: Tuesday: AL1 withdrawn. Its changes are back on the working copy as pending, and Original is the issued schedule. Publishing reissues AL1.
+[s2ad] picture s2ad-02-withdrawn.png
+[s2ad] AGREE {
+ "who": "hunter",
+ "step": "hunter-withdrew",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ad] -- signed in: saber
+[s2ad] picture s2ad-03-saber-withdrawn-edit.png
+[s2ad] picture s2ad-04-saber-withdrawn-info.png
+[s2ad] picture s2ad-05-saber-withdrawn-board.png
+[s2ad] picture s2ad-06-saber-withdrawn-view.png
+[s2ad] picture s2ad-07-saber-withdrawn-viewwork.png
+[s2ad] picture s2ad-08-saber-withdrawn-newtab.png
+[s2ad] picture s2ad-09-saber-withdrawn-everything.png
+[s2ad] picture s2ad-10-saber-withdrawn-goout.png
+[s2ad] AGREE {
+ "who": "saber",
+ "step": "saber-withdrawn",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL1 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 NEW 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ad] saber: Mark all as seen (week): pressed
+[s2ad] picture s2ad-11-saber-marked-edit.png
+[s2ad] picture s2ad-12-saber-marked-info.png
+[s2ad] picture s2ad-13-saber-marked-board.png
+[s2ad] picture s2ad-14-saber-marked-view.png
+[s2ad] picture s2ad-15-saber-marked-viewwork.png
+[s2ad] picture s2ad-16-saber-marked-newtab.png
+[s2ad] picture s2ad-17-saber-marked-everything.png
+[s2ad] picture s2ad-18-saber-marked-goout.png
+[s2ad] AGREE {
+ "who": "saber",
+ "step": "saber-marked",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ad] -- signed in: saber
+[s2ad] AGREE {
+ "who": "saber",
+ "step": "s2-reloaded",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ad] S10 s2 after a reload: the same numbers and lists
+[s2ad] -- signed in: hunter
+[s2ad] -- signed in: saber
+[s2ad] AGREE {
+ "who": "saber",
+ "step": "s2-outin",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ad] S10 s2 after signing out and in: the same numbers and lists
+[s2ad] week now: Jul 20
+[s2ad] week now: Jul 13 · Today
+[s2ad] picture s2ad-19-s2-weekback-edit.png
+[s2ad] picture s2ad-20-s2-weekback-info.png
+[s2ad] picture s2ad-21-s2-weekback-board.png
+[s2ad] picture s2ad-22-s2-weekback-view.png
+[s2ad] picture s2ad-23-s2-weekback-viewwork.png
+[s2ad] picture s2ad-24-s2-weekback-newtab.png
+[s2ad] picture s2ad-25-s2-weekback-everything.png
+[s2ad] picture s2ad-26-s2-weekback-goout.png
+[s2ad] AGREE {
+ "who": "saber",
+ "step": "s2-weekback",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ad] S10 s2 after next week and back: the same numbers and lists
+[s2ad] browser 159.0.8154.112; took 124 s
+[s2ad] errors: none
+
+==================== s2a-phone
+[s2ap] -- signed in: hunter
+[s2ap] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2ap] hunter: pressed "Publish day" on Tue -> ORIG; toast: Tuesday published and approved
+[s2ap] -- signed in: saber
+[s2ap] saber: Mark all as seen (week): grey, nothing to mark
+[s2ap] -- signed in: hunter
+[s2ap] hunter: Mark all as seen (week): grey, nothing to mark
+[s2ap] -- signed in: ranger
+[s2ap] ranger: Mark all as seen, each day: - grey - - - - -
+[s2ap] -- signed in: hunter
+[s2ap] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s2ap] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2ap] hunter: pressed "Publish AL1" on Tue -> AL1; toast: Published AL1 · 1 item on Tue only · approved by Saber
+[s2ap] picture s2ap-01-al1-out.png
+[s2ap] -- signed in: saber
+[s2ap] AGREE {
+ "who": "saber",
+ "step": "saber-al1-out",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "AL1",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 1 new AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "1 new",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "1 new",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 11",
+ "every": [
+  "▾ The day · 10 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hu",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2ap] saber: Mark all as seen (week): pressed
+[s2ap] -- signed in: hunter
+[s2ap] hunter: pressed Unpublish on Tue -> ORIG; toast: Tuesday: AL1 withdrawn. Its changes are back on the working copy as pending, and Original is the issued schedule. Publishing reissues AL1.
+[s2ap] picture s2ap-02-withdrawn.png
+[s2ap] AGREE {
+ "who": "hunter",
+ "step": "hunter-withdrew",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ap] -- signed in: saber
+[s2ap] picture s2ap-03-saber-withdrawn-edit.png
+[s2ap] picture s2ap-04-saber-withdrawn-info.png
+[s2ap] picture s2ap-05-saber-withdrawn-board.png
+[s2ap] picture s2ap-06-saber-withdrawn-view.png
+[s2ap] picture s2ap-07-saber-withdrawn-viewwork.png
+[s2ap] picture s2ap-08-saber-withdrawn-newtab.png
+[s2ap] picture s2ap-09-saber-withdrawn-everything.png
+[s2ap] picture s2ap-10-saber-withdrawn-goout.png
+[s2ap] AGREE {
+ "who": "saber",
+ "step": "saber-withdrawn",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:01 AL1 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 NEW 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ap] saber: Mark all as seen (week): pressed
+[s2ap] picture s2ap-11-saber-marked-edit.png
+[s2ap] picture s2ap-12-saber-marked-info.png
+[s2ap] picture s2ap-13-saber-marked-board.png
+[s2ap] picture s2ap-14-saber-marked-view.png
+[s2ap] picture s2ap-15-saber-marked-viewwork.png
+[s2ap] picture s2ap-16-saber-marked-newtab.png
+[s2ap] picture s2ap-17-saber-marked-everything.png
+[s2ap] picture s2ap-18-saber-marked-goout.png
+[s2ap] AGREE {
+ "who": "saber",
+ "step": "saber-marked",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ap] -- signed in: saber
+[s2ap] AGREE {
+ "who": "saber",
+ "step": "s2-reloaded",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ap] S10 s2 after a reload: the same numbers and lists
+[s2ap] -- signed in: hunter
+[s2ap] -- signed in: saber
+[s2ap] AGREE {
+ "who": "saber",
+ "step": "s2-outin",
+ "edit": "1 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending",
+ "opened": "All changes 12",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 0",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s2ap] S10 s2 after signing out and in: the same numbers and lists
+[s2ap] week now: Jul 20
+[s2ap] week now: Jul 13 · Today
+[s2ap] STOP page.evaluate: Target page, context or browser has been closed
+[s2ap] PIC FAIL page.screenshot: Target page, context or browser has been closed
+[s2ap] picture s2ap-19-stop.png
+[s2ap] browser 26.5; took 195 s
+[s2ap] errors: none
+
+==================== s2b-desk
+[s2bd] -- signed in: hunter
+[s2bd] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2bd] hunter: pressed "Publish day" on Tue -> ORIG; toast: (none)
+[s2bd] -- signed in: saber
+[s2bd] saber: Mark all as seen (week): grey, nothing to mark
+[s2bd] -- signed in: hunter
+[s2bd] hunter: Mark all as seen (week): grey, nothing to mark
+[s2bd] -- signed in: ranger
+[s2bd] ranger: Mark all as seen, each day: - grey - - - - -
+[s2bd] -- signed in: hunter
+[s2bd] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s2bd] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2bd] hunter: pressed "Publish AL1" on Tue -> AL1; toast: (none)
+[s2bd] -- signed in: saber
+[s2bd] saber: Mark all as seen (week): pressed
+[s2bd] -- signed in: hunter
+[s2bd] hunter: pressed Unpublish on Tue -> ORIG; toast: (none)
+[s2bd] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2bd] hunter: pressed "Publish AL1" on Tue -> AL1; toast: (none)
+[s2bd] picture s2bd-01-out-again.png
+[s2bd] -- signed in: saber
+[s2bd] picture s2bd-02-saber-out-again-edit.png
+[s2bd] picture s2bd-03-saber-out-again-info.png
+[s2bd] picture s2bd-04-saber-out-again-board.png
+[s2bd] picture s2bd-05-saber-out-again-view.png
+[s2bd] picture s2bd-06-saber-out-again-viewwork.png
+[s2bd] picture s2bd-07-saber-out-again-newtab.png
+[s2bd] picture s2bd-08-saber-out-again-everything.png
+[s2bd] picture s2bd-09-saber-out-again-goout.png
+[s2bd] AGREE {
+ "who": "saber",
+ "step": "saber-out-again",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 17",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 16 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Sign",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2bd] -- signed in: saber
+[s2bd] AGREE {
+ "who": "saber",
+ "step": "s2b-reloaded",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 17",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 16 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Sign",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2bd] S10 s2b after a reload: the same numbers and lists
+[s2bd] -- signed in: hunter
+[s2bd] -- signed in: saber
+[s2bd] AGREE {
+ "who": "saber",
+ "step": "s2b-outin",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 17",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 16 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Sign",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2bd] S10 s2b after signing out and in: the same numbers and lists
+[s2bd] week now: Jul 20
+[s2bd] week now: Jul 13 · Today
+[s2bd] picture s2bd-10-s2b-weekback-edit.png
+[s2bd] picture s2bd-11-s2b-weekback-info.png
+[s2bd] picture s2bd-12-s2b-weekback-board.png
+[s2bd] picture s2bd-13-s2b-weekback-view.png
+[s2bd] picture s2bd-14-s2b-weekback-viewwork.png
+[s2bd] picture s2bd-15-s2b-weekback-newtab.png
+[s2bd] picture s2bd-16-s2b-weekback-everything.png
+[s2bd] picture s2bd-17-s2b-weekback-goout.png
+[s2bd] AGREE {
+ "who": "saber",
+ "step": "s2b-weekback",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 17",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 16 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Sign",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2bd] S10 s2b after next week and back: the same numbers and lists
+[s2bd] browser 159.0.8154.112; took 93 s
+[s2bd] errors: none
+
+==================== s2b-phone
+[s2bp] -- signed in: hunter
+[s2bp] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2bp] hunter: pressed "Publish day" on Tue -> ORIG; toast: Tuesday published and approved
+[s2bp] -- signed in: saber
+[s2bp] saber: Mark all as seen (week): grey, nothing to mark
+[s2bp] -- signed in: hunter
+[s2bp] hunter: Mark all as seen (week): grey, nothing to mark
+[s2bp] -- signed in: ranger
+[s2bp] ranger: Mark all as seen, each day: - grey - - - - -
+[s2bp] -- signed in: hunter
+[s2bp] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s2bp] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2bp] hunter: pressed "Publish AL1" on Tue -> AL1; toast: Published AL1 · 1 item on Tue only · approved by Saber
+[s2bp] -- signed in: saber
+[s2bp] saber: Mark all as seen (week): pressed
+[s2bp] -- signed in: hunter
+[s2bp] hunter: pressed Unpublish on Tue -> ORIG; toast: Tuesday: AL1 withdrawn. Its changes are back on the working copy as pending, and Original is the issued schedule. Publishing reissues AL1.
+[s2bp] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2bp] hunter: pressed "Publish AL1" on Tue -> AL1; toast: Published AL1 · 1 item on Tue only · approved by Saber
+[s2bp] picture s2bp-01-out-again.png
+[s2bp] -- signed in: saber
+[s2bp] picture s2bp-02-saber-out-again-edit.png
+[s2bp] picture s2bp-03-saber-out-again-info.png
+[s2bp] picture s2bp-04-saber-out-again-board.png
+[s2bp] picture s2bp-05-saber-out-again-view.png
+[s2bp] picture s2bp-06-saber-out-again-viewwork.png
+[s2bp] picture s2bp-07-saber-out-again-newtab.png
+[s2bp] picture s2bp-08-saber-out-again-everything.png
+[s2bp] picture s2bp-09-saber-out-again-goout.png
+[s2bp] AGREE {
+ "who": "saber",
+ "step": "saber-out-again",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 17",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 16 09:01 Published — AL1 Hunter · 13/7 09:01 Signed · APPROVED BY · Saber Hunter · 13/7 09:01 Signed · PLANNED BY · Warden Hunter · 13/7 09:01 Signed · SKED CK · Trident Hunter · 13/7 09:01 Signed · CUR CK · Drifter Hunter · 13/7 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Sign",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2bp] -- signed in: saber
+[s2bp] AGREE {
+ "who": "saber",
+ "step": "s2b-reloaded",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 17",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 16 09:01 Published — AL1 Hunter · 13/7 09:01 Signed · APPROVED BY · Saber Hunter · 13/7 09:01 Signed · PLANNED BY · Warden Hunter · 13/7 09:01 Signed · SKED CK · Trident Hunter · 13/7 09:01 Signed · CUR CK · Drifter Hunter · 13/7 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Sign",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2bp] S10 s2b after a reload: the same numbers and lists
+[s2bp] -- signed in: hunter
+[s2bp] -- signed in: saber
+[s2bp] AGREE {
+ "who": "saber",
+ "step": "s2b-outin",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 17",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 16 09:01 Published — AL1 Hunter · 13/7 09:01 Signed · APPROVED BY · Saber Hunter · 13/7 09:01 Signed · PLANNED BY · Warden Hunter · 13/7 09:01 Signed · SKED CK · Trident Hunter · 13/7 09:01 Signed · CUR CK · Drifter Hunter · 13/7 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Sign",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2bp] S10 s2b after signing out and in: the same numbers and lists
+[s2bp] week now: Jul 20
+[s2bp] week now: Jul 13 · Today
+[s2bp] picture s2bp-10-s2b-weekback-edit.png
+[s2bp] picture s2bp-11-s2b-weekback-info.png
+[s2bp] picture s2bp-12-s2b-weekback-board.png
+[s2bp] picture s2bp-13-s2b-weekback-view.png
+[s2bp] picture s2bp-14-s2b-weekback-viewwork.png
+[s2bp] picture s2bp-15-s2b-weekback-newtab.png
+[s2bp] picture s2bp-16-s2b-weekback-everything.png
+[s2bp] picture s2bp-17-s2b-weekback-goout.png
+[s2bp] AGREE {
+ "who": "saber",
+ "step": "s2b-weekback",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 17",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 16 09:01 Published — AL1 Hunter · 13/7 09:01 Signed · APPROVED BY · Saber Hunter · 13/7 09:01 Signed · PLANNED BY · Warden Hunter · 13/7 09:01 Signed · SKED CK · Trident Hunter · 13/7 09:01 Signed · CUR CK · Drifter Hunter · 13/7 09:01 AL1 withdrawn Hunter · 13/7 09:01 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Sign",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2bp] S10 s2b after next week and back: the same numbers and lists
+[s2bp] browser 26.5; took 169 s
+[s2bp] errors: none
+
+==================== s2c-desk
+[s2cd] -- signed in: saber
+[s2cd] saber: Mark all as seen (week): grey, nothing to mark
+[s2cd] -- signed in: hunter
+[s2cd] hunter: Mark all as seen (week): grey, nothing to mark
+[s2cd] -- signed in: ranger
+[s2cd] ranger: Mark all as seen, each day: - - - - - - -
+[s2cd] -- signed in: hunter
+[s2cd] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s2cd] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2cd] hunter: pressed "Publish day" on Tue -> ORIG; toast: (none)
+[s2cd] -- signed in: saber
+[s2cd] saber: Mark all as seen (week): pressed
+[s2cd] AGREE {
+ "who": "saber",
+ "step": "saber-orig-marked",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 6",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 6",
+ "every": [
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2cd] -- signed in: hunter
+[s2cd] hunter: pressed Unpublish on Tue -> DRAFT; toast: (none)
+[s2cd] picture s2cd-01-orig-withdrawn.png
+[s2cd] -- signed in: saber
+[s2cd] picture s2cd-02-saber-orig-withdrawn-edit.png
+[s2cd] picture s2cd-03-saber-orig-withdrawn-info.png
+[s2cd] picture s2cd-04-saber-orig-withdrawn-board.png
+[s2cd] picture s2cd-05-saber-orig-withdrawn-view.png
+[s2cd] picture s2cd-06-saber-orig-withdrawn-newtab.png
+[s2cd] picture s2cd-07-saber-orig-withdrawn-everything.png
+[s2cd] AGREE {
+ "who": "saber",
+ "step": "saber-orig-withdrawn",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 The Original withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 NEW 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cd] -- signed in: ranger
+[s2cd] AGREE {
+ "who": "ranger",
+ "step": "ranger-orig-withdrawn",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cd] -- signed in: saber
+[s2cd] -- signed in: saber
+[s2cd] AGREE {
+ "who": "saber",
+ "step": "s2c-reloaded",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 The Original withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 NEW 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cd] S10 s2c after a reload: the same numbers and lists
+[s2cd] -- signed in: hunter
+[s2cd] -- signed in: saber
+[s2cd] AGREE {
+ "who": "saber",
+ "step": "s2c-outin",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 The Original withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 NEW 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cd] S10 s2c after signing out and in: the same numbers and lists
+[s2cd] week now: Jul 20
+[s2cd] week now: Jul 13 · Today
+[s2cd] picture s2cd-08-s2c-weekback-edit.png
+[s2cd] picture s2cd-09-s2c-weekback-info.png
+[s2cd] picture s2cd-10-s2c-weekback-board.png
+[s2cd] picture s2cd-11-s2c-weekback-view.png
+[s2cd] picture s2cd-12-s2c-weekback-newtab.png
+[s2cd] picture s2cd-13-s2c-weekback-everything.png
+[s2cd] AGREE {
+ "who": "saber",
+ "step": "s2c-weekback",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 The Original withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 NEW 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cd] S10 s2c after next week and back: the same numbers and lists
+[s2cd] browser 159.0.8154.112; took 87 s
+[s2cd] errors: none
+
+==================== s2c-phone
+[s2cp] -- signed in: saber
+[s2cp] saber: Mark all as seen (week): grey, nothing to mark
+[s2cp] -- signed in: hunter
+[s2cp] hunter: Mark all as seen (week): grey, nothing to mark
+[s2cp] -- signed in: ranger
+[s2cp] ranger: Mark all as seen, each day: - - - - - - -
+[s2cp] -- signed in: hunter
+[s2cp] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s2cp] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s2cp] hunter: pressed "Publish day" on Tue -> ORIG; toast: Tuesday published and approved
+[s2cp] -- signed in: saber
+[s2cp] saber: Mark all as seen (week): pressed
+[s2cp] AGREE {
+ "who": "saber",
+ "step": "saber-orig-marked",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 6",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 6",
+ "every": [
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s2cp] -- signed in: hunter
+[s2cp] hunter: pressed Unpublish on Tue -> DRAFT; toast: Tuesday unpublished. It is a draft again, and publishing reissues the Original.
+[s2cp] picture s2cp-01-orig-withdrawn.png
+[s2cp] -- signed in: saber
+[s2cp] picture s2cp-02-saber-orig-withdrawn-edit.png
+[s2cp] picture s2cp-03-saber-orig-withdrawn-info.png
+[s2cp] picture s2cp-04-saber-orig-withdrawn-board.png
+[s2cp] picture s2cp-05-saber-orig-withdrawn-view.png
+[s2cp] picture s2cp-06-saber-orig-withdrawn-newtab.png
+[s2cp] picture s2cp-07-saber-orig-withdrawn-everything.png
+[s2cp] AGREE {
+ "who": "saber",
+ "step": "saber-orig-withdrawn",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:01 The Original withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 NEW 09:01 The Original withdrawn Hunter · 13/7 09:01 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cp] -- signed in: ranger
+[s2cp] AGREE {
+ "who": "ranger",
+ "step": "ranger-orig-withdrawn",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 09:01 The Original withdrawn Hunter · 13/7 09:01 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cp] -- signed in: saber
+[s2cp] -- signed in: saber
+[s2cp] AGREE {
+ "who": "saber",
+ "step": "s2c-reloaded",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:01 The Original withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 NEW 09:01 The Original withdrawn Hunter · 13/7 09:01 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cp] S10 s2c after a reload: the same numbers and lists
+[s2cp] -- signed in: hunter
+[s2cp] -- signed in: saber
+[s2cp] AGREE {
+ "who": "saber",
+ "step": "s2c-outin",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:01 The Original withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 NEW 09:01 The Original withdrawn Hunter · 13/7 09:01 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cp] S10 s2c after signing out and in: the same numbers and lists
+[s2cp] week now: Jul 20
+[s2cp] week now: Jul 13 · Today
+[s2cp] picture s2cp-08-s2c-weekback-edit.png
+[s2cp] picture s2cp-09-s2c-weekback-info.png
+[s2cp] picture s2cp-10-s2c-weekback-board.png
+[s2cp] picture s2cp-11-s2c-weekback-view.png
+[s2cp] picture s2cp-12-s2c-weekback-newtab.png
+[s2cp] picture s2cp-13-s2c-weekback-everything.png
+[s2cp] AGREE {
+ "who": "saber",
+ "step": "s2c-weekback",
+ "edit": "1 new",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 new",
+ "view": "1 new",
+ "viewver": "DRAFT",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:01 The Original withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 7",
+ "every": [
+  "▾ The day · 6 NEW 09:01 The Original withdrawn Hunter · 13/7 09:01 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ]
+}
+[s2cp] S10 s2c after next week and back: the same numbers and lists
+[s2cp] browser 26.5; took 172 s
+[s2cp] errors: none
+
+==================== s3-desk
+[s3d] -- signed in: hunter
+[s3d] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s3d] hunter: pressed "Publish day" on Tue -> ORIG; toast: (none)
+[s3d] -- signed in: saber
+[s3d] saber: Mark all as seen (week): grey, nothing to mark
+[s3d] -- signed in: hunter
+[s3d] hunter: Mark all as seen (week): grey, nothing to mark
+[s3d] -- signed in: ranger
+[s3d] ranger: Mark all as seen, each day: - grey - - - - -
+[s3d] -- signed in: hunter
+[s3d] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s3d] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s3d] hunter: pressed "Publish AL1" on Tue -> AL1; toast: (none)
+[s3dS] -- signed in: saber
+[s3dS] saber: Mark all as seen (week): pressed
+[s3dS] AGREE {
+ "who": "saber",
+ "step": "al1-marked",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 11",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 11",
+ "every": [
+  "▾ The day · 10 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hu",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s3d] hunter: Undo ("Undo — publishing an amendment"); toast: (none)
+[s3d] day now ORIG
+[s3d] picture s3d-01-his-undo.png
+[s3dS] -- signed in: saber
+[s3dS] picture s3dS-01-after-his-undo-edit.png
+[s3dS] picture s3dS-02-after-his-undo-info.png
+[s3dS] picture s3dS-03-after-his-undo-board.png
+[s3dS] picture s3dS-04-after-his-undo-view.png
+[s3dS] picture s3dS-05-after-his-undo-viewwork.png
+[s3dS] picture s3dS-06-after-his-undo-newtab.png
+[s3dS] picture s3dS-07-after-his-undo-everything.png
+[s3dS] picture s3dS-08-after-his-undo-goout.png
+[s3dS] AGREE {
+ "who": "saber",
+ "step": "after-his-undo",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 Undo — publishing an amendment"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 NEW 09:00 Undo — publishing an amendment Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · W",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s3d] hunter: Redo ("Redo — publishing an amendment"); toast: (none)
+[s3d] day now AL1
+[s3d] picture s3d-02-his-redo.png
+[s3dS] -- signed in: saber
+[s3dS] picture s3dS-09-after-his-redo-edit.png
+[s3dS] picture s3dS-10-after-his-redo-info.png
+[s3dS] picture s3dS-11-after-his-redo-board.png
+[s3dS] picture s3dS-12-after-his-redo-view.png
+[s3dS] picture s3dS-13-after-his-redo-viewwork.png
+[s3dS] picture s3dS-14-after-his-redo-newtab.png
+[s3dS] picture s3dS-15-after-his-redo-everything.png
+[s3dS] picture s3dS-16-after-his-redo-goout.png
+[s3dS] AGREE {
+ "who": "saber",
+ "step": "after-his-redo",
+ "edit": "clock",
+ "og": 0,
+ "ver": "AL1",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "clock",
+ "opened": "All changes 13",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 13",
+ "every": [
+  "▾ The day · 12 09:00 Redo — publishing an amendment Hunter · 13/7 09:00 Undo — publishing an amendment Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Sa",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 0",
+ "out": [
+  "Waiting to go out as AL2 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s3d] browser 159.0.8154.112; took 75 s
+[s3d] errors: none
+
+==================== s4a-desk
+[s4ad] -- signed in: hunter
+[s4ad] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s4ad] hunter: pressed "Publish day" on Tue -> ORIG; toast: (none)
+[s4ad] -- signed in: saber
+[s4ad] saber: Mark all as seen (week): grey, nothing to mark
+[s4ad] -- signed in: hunter
+[s4ad] hunter: Mark all as seen (week): grey, nothing to mark
+[s4ad] -- signed in: ranger
+[s4ad] ranger: Mark all as seen, each day: - grey - - - - -
+[s4ad] -- signed in: saber
+[s4ad] saber: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s4ad] saber: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s4ad] saber: pressed "Publish AL1" on Tue -> AL1; toast: (none)
+[s4ad] -- signed in: hunter
+[s4ad] hunter: pressed Unpublish on Tue -> ORIG; toast: (none)
+[s4ad] picture s4ad-01-hunter-his-own-withdrawal-edit.png
+[s4ad] picture s4ad-02-hunter-his-own-withdrawal-info.png
+[s4ad] picture s4ad-03-hunter-his-own-withdrawal-board.png
+[s4ad] picture s4ad-04-hunter-his-own-withdrawal-view.png
+[s4ad] picture s4ad-05-hunter-his-own-withdrawal-viewwork.png
+[s4ad] picture s4ad-06-hunter-his-own-withdrawal-newtab.png
+[s4ad] picture s4ad-07-hunter-his-own-withdrawal-everything.png
+[s4ad] picture s4ad-08-hunter-his-own-withdrawal-goout.png
+[s4ad] AGREE {
+ "who": "hunter",
+ "step": "hunter-his-own-withdrawal",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "Programme · SODB Saber · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Saber · 13/7 09:00 Signed · APPROVED BY · Saber Saber · 13/7 09:00 Signed · PLANNED BY · Warden Saber · 13/7 09:00 Signed · SKED CK · Trident Saber · 13/7 09:00 Signed · CUR CK · Drifter Saber · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 ",
+  "Programme · SODB Saber · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Saber 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4ad] -- signed in: saber
+[s4ad] picture s4ad-09-saber-her-al1-withdrawn-edit.png
+[s4ad] picture s4ad-10-saber-her-al1-withdrawn-info.png
+[s4ad] picture s4ad-11-saber-her-al1-withdrawn-board.png
+[s4ad] picture s4ad-12-saber-her-al1-withdrawn-view.png
+[s4ad] picture s4ad-13-saber-her-al1-withdrawn-viewwork.png
+[s4ad] picture s4ad-14-saber-her-al1-withdrawn-newtab.png
+[s4ad] picture s4ad-15-saber-her-al1-withdrawn-everything.png
+[s4ad] picture s4ad-16-saber-her-al1-withdrawn-goout.png
+[s4ad] AGREE {
+ "who": "saber",
+ "step": "saber-her-al1-withdrawn",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL1 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 NEW 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Saber · 13/7 09:00 Signed · APPROVED BY · Saber Saber · 13/7 09:00 Signed · PLANNED BY · Warden Saber · 13/7 09:00 Signed · SKED CK · Trident Saber · 13/7 09:00 Signed · CUR CK · Drifter Saber · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09",
+  "Programme · SODB Saber · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Saber 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4ad] -- signed in: saber
+[s4ad] AGREE {
+ "who": "saber",
+ "step": "s4a-reloaded",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL1 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 NEW 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Saber · 13/7 09:00 Signed · APPROVED BY · Saber Saber · 13/7 09:00 Signed · PLANNED BY · Warden Saber · 13/7 09:00 Signed · SKED CK · Trident Saber · 13/7 09:00 Signed · CUR CK · Drifter Saber · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09",
+  "Programme · SODB Saber · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Saber 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4ad] S10 s4a after a reload: the same numbers and lists
+[s4ad] -- signed in: hunter
+[s4ad] -- signed in: saber
+[s4ad] AGREE {
+ "who": "saber",
+ "step": "s4a-outin",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL1 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 NEW 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Saber · 13/7 09:00 Signed · APPROVED BY · Saber Saber · 13/7 09:00 Signed · PLANNED BY · Warden Saber · 13/7 09:00 Signed · SKED CK · Trident Saber · 13/7 09:00 Signed · CUR CK · Drifter Saber · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09",
+  "Programme · SODB Saber · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Saber 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4ad] S10 s4a after signing out and in: the same numbers and lists
+[s4ad] week now: Jul 20
+[s4ad] week now: Jul 13 · Today
+[s4ad] picture s4ad-17-s4a-weekback-edit.png
+[s4ad] picture s4ad-18-s4a-weekback-info.png
+[s4ad] picture s4ad-19-s4a-weekback-board.png
+[s4ad] picture s4ad-20-s4a-weekback-view.png
+[s4ad] picture s4ad-21-s4a-weekback-viewwork.png
+[s4ad] picture s4ad-22-s4a-weekback-newtab.png
+[s4ad] picture s4ad-23-s4a-weekback-everything.png
+[s4ad] picture s4ad-24-s4a-weekback-goout.png
+[s4ad] AGREE {
+ "who": "saber",
+ "step": "s4a-weekback",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL1 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 12",
+ "every": [
+  "▾ The day · 11 NEW 09:00 AL1 withdrawn Hunter · 13/7 09:00 Published — AL1 Saber · 13/7 09:00 Signed · APPROVED BY · Saber Saber · 13/7 09:00 Signed · PLANNED BY · Warden Saber · 13/7 09:00 Signed · SKED CK · Trident Saber · 13/7 09:00 Signed · CUR CK · Drifter Saber · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09",
+  "Programme · SODB Saber · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 1",
+ "out": [
+  "Waiting to go out as AL1 · 1 change Programme · SODB · start Saber 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4ad] S10 s4a after next week and back: the same numbers and lists
+[s4ad] browser 159.0.8154.112; took 100 s
+[s4ad] errors: none
+
+==================== s4b-desk
+[s4bd] -- signed in: hunter
+[s4bd] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s4bd] hunter: pressed "Publish day" on Tue -> ORIG; toast: (none)
+[s4bd] -- signed in: saber
+[s4bd] saber: Mark all as seen (week): grey, nothing to mark
+[s4bd] -- signed in: hunter
+[s4bd] hunter: Mark all as seen (week): grey, nothing to mark
+[s4bd] -- signed in: ranger
+[s4bd] ranger: Mark all as seen, each day: - grey - - - - -
+[s4bd] -- signed in: hunter
+[s4bd] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s4bd] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s4bd] hunter: pressed "Publish AL1" on Tue -> AL1; toast: (none)
+[s4bd] hunter: typed ap:1.1.end = "06:40" (box reads "06:40")
+[s4bd] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s4bd] hunter: pressed "Publish AL2" on Tue -> AL2; toast: (none)
+[s4bd] -- signed in: saber
+[s4bd] AGREE {
+ "who": "saber",
+ "step": "saber-al2-out",
+ "edit": "2 new",
+ "og": 0,
+ "ver": "AL2",
+ "top": "2",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL2 2 new AL VERSIONS COVERING TUESDAY AL1 1 item AL2 1 item ",
+ "board": "2 new",
+ "view": "clock",
+ "viewver": "AL2",
+ "viewWork": "2 new",
+ "opened": "New to you 2",
+ "dots": "Tue",
+ "newTab": "New to you 2",
+ "newLines": [
+  "Programme · MASS BRIEF Hunter · 13/7 09:00 End0630 → 06:40",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 17",
+ "every": [
+  "▾ The day · 15 09:00 Published — AL2 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13",
+  "Programme · MASS BRIEF Hunter · 13/7 09:00 End0630 → 06:40",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL3 0",
+ "out": [
+  "Waiting to go out as AL3 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s4bd] saber: Mark all as seen (week): pressed
+[s4bd] -- signed in: hunter
+[s4bd] hunter: pressed Unpublish on Tue -> AL1; toast: (none)
+[s4bd] now AL1
+[s4bd] -- signed in: saber
+[s4bd] AGREE {
+ "who": "saber",
+ "step": "saber-al2-withdrawn",
+ "edit": "1 pending +dot",
+ "og": 0,
+ "ver": "AL1",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 1 unpublished edit AL VERSIONS COVERING TUESDAY AL1 1 item ",
+ "board": "1 pending +dot",
+ "view": "clock",
+ "viewver": "AL1",
+ "viewWork": "1 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL2 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 18",
+ "every": [
+  "▾ The day · 16 NEW 09:00 AL2 withdrawn Hunter · 13/7 09:00 Published — AL2 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 ",
+  "Programme · MASS BRIEF Hunter · 13/7 09:00 End0630 → 06:40",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL2 1",
+ "out": [
+  "Waiting to go out as AL2 · 1 change Programme · MASS BRIEF · end Hunter 13/7 09:00 06:30 → 06:40 Tap a change to go to it."
+ ]
+}
+[s4bd] -- signed in: hunter
+[s4bd] hunter: pressed Unpublish on Tue -> ORIG; toast: (none)
+[s4bd] now ORIG
+[s4bd] picture s4bd-01-both-withdrawn.png
+[s4bd] -- signed in: saber
+[s4bd] picture s4bd-02-saber-both-withdrawn-edit.png
+[s4bd] picture s4bd-03-saber-both-withdrawn-info.png
+[s4bd] picture s4bd-04-saber-both-withdrawn-board.png
+[s4bd] picture s4bd-05-saber-both-withdrawn-view.png
+[s4bd] picture s4bd-06-saber-both-withdrawn-viewwork.png
+[s4bd] picture s4bd-07-saber-both-withdrawn-newtab.png
+[s4bd] picture s4bd-08-saber-both-withdrawn-everything.png
+[s4bd] picture s4bd-09-saber-both-withdrawn-goout.png
+[s4bd] AGREE {
+ "who": "saber",
+ "step": "saber-both-withdrawn",
+ "edit": "2 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "2 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "2 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL2 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 19",
+ "every": [
+  "▾ The day · 17 NEW 09:01 AL1 withdrawn Hunter · 13/7 09:01 AL2 withdrawn Hunter · 13/7 09:00 Published — AL2 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNE",
+  "Programme · MASS BRIEF Hunter · 13/7 09:00 End0630 → 06:40",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 2",
+ "out": [
+  "Waiting to go out as AL1 · 2 changes Programme · MASS BRIEF · end Hunter 13/7 09:00 06:30 → 06:40 Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4bd] -- signed in: saber
+[s4bd] AGREE {
+ "who": "saber",
+ "step": "s4b-reloaded",
+ "edit": "2 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "2 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "2 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL2 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 19",
+ "every": [
+  "▾ The day · 17 NEW 09:01 AL1 withdrawn Hunter · 13/7 09:01 AL2 withdrawn Hunter · 13/7 09:00 Published — AL2 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNE",
+  "Programme · MASS BRIEF Hunter · 13/7 09:00 End0630 → 06:40",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 2",
+ "out": [
+  "Waiting to go out as AL1 · 2 changes Programme · MASS BRIEF · end Hunter 13/7 09:00 06:30 → 06:40 Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4bd] S10 s4b after a reload: the same numbers and lists
+[s4bd] -- signed in: hunter
+[s4bd] -- signed in: saber
+[s4bd] AGREE {
+ "who": "saber",
+ "step": "s4b-outin",
+ "edit": "2 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "2 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "2 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL2 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 19",
+ "every": [
+  "▾ The day · 17 NEW 09:01 AL1 withdrawn Hunter · 13/7 09:01 AL2 withdrawn Hunter · 13/7 09:00 Published — AL2 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNE",
+  "Programme · MASS BRIEF Hunter · 13/7 09:00 End0630 → 06:40",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 2",
+ "out": [
+  "Waiting to go out as AL1 · 2 changes Programme · MASS BRIEF · end Hunter 13/7 09:00 06:30 → 06:40 Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4bd] S10 s4b after signing out and in: the same numbers and lists
+[s4bd] week now: Jul 20
+[s4bd] week now: Jul 13 · Today
+[s4bd] picture s4bd-10-s4b-weekback-edit.png
+[s4bd] picture s4bd-11-s4b-weekback-info.png
+[s4bd] picture s4bd-12-s4b-weekback-board.png
+[s4bd] picture s4bd-13-s4b-weekback-view.png
+[s4bd] picture s4bd-14-s4b-weekback-viewwork.png
+[s4bd] picture s4bd-15-s4b-weekback-newtab.png
+[s4bd] picture s4bd-16-s4b-weekback-everything.png
+[s4bd] picture s4bd-17-s4b-weekback-goout.png
+[s4bd] AGREE {
+ "who": "saber",
+ "step": "s4b-weekback",
+ "edit": "2 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "2 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "2 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Tue",
+ "newTab": "New to you 1",
+ "newLines": [
+  "The day Hunter · 13/7 09:00 AL2 withdrawn"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 19",
+ "every": [
+  "▾ The day · 17 NEW 09:01 AL1 withdrawn Hunter · 13/7 09:01 AL2 withdrawn Hunter · 13/7 09:00 Published — AL2 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00 Published — AL1 Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNE",
+  "Programme · MASS BRIEF Hunter · 13/7 09:00 End0630 → 06:40",
+  "Programme · SODB Hunter · 13/7 09:00 Start0545 → 05:30"
+ ],
+ "outTab": "To go out · AL1 2",
+ "out": [
+  "Waiting to go out as AL1 · 2 changes Programme · MASS BRIEF · end Hunter 13/7 09:00 06:30 → 06:40 Programme · SODB · start Hunter 13/7 09:00 05:45 → 05:30 Tap a change to go to it."
+ ]
+}
+[s4bd] S10 s4b after next week and back: the same numbers and lists
+[s4bd] browser 159.0.8154.112; took 119 s
+[s4bd] errors: none
+
+==================== s4c-desk
+[s4cd] -- signed in: saber
+[s4cd] saber: Mark all as seen (week): grey, nothing to mark
+[s4cd] -- signed in: hunter
+[s4cd] hunter: Mark all as seen (week): grey, nothing to mark
+[s4cd] -- signed in: ranger
+[s4cd] ranger: Mark all as seen, each day: - - - - - - -
+[s4cd] -- signed in: hunter
+[s4cd] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s4cd] hunter: pressed "Publish day" on Tue -> ORIG; toast: (none)
+[s4cd] -- signed in: saber
+[s4cd] AGREE {
+ "who": "saber",
+ "step": "saber-looked",
+ "edit": "clock",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ ✓ Published — APPROVED AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "clock",
+ "opened": "All changes 5",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 5",
+ "every": [
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 0",
+ "out": [
+  "Waiting to go out as AL1 · 0 changes Nothing is waiting to go out."
+ ]
+}
+[s4cd] -- signed in: hunter
+[s4cd] hunter: pressed Unpublish on Tue -> DRAFT; toast: (none)
+[s4cd] -- signed in: saber
+[s4cd] picture s4cd-01-saber-withdrawn-edit.png
+[s4cd] picture s4cd-02-saber-withdrawn-info.png
+[s4cd] picture s4cd-03-saber-withdrawn-board.png
+[s4cd] picture s4cd-04-saber-withdrawn-view.png
+[s4cd] picture s4cd-05-saber-withdrawn-newtab.png
+[s4cd] picture s4cd-06-saber-withdrawn-everything.png
+[s4cd] AGREE {
+ "who": "saber",
+ "step": "saber-withdrawn",
+ "edit": "clock",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "DRAFT",
+ "opened": "All changes 6",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 6",
+ "every": [
+  "▾ The day · 6 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s4cd] -- signed in: saber
+[s4cd] AGREE {
+ "who": "saber",
+ "step": "s4c-reloaded",
+ "edit": "clock",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "DRAFT",
+ "opened": "All changes 6",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 6",
+ "every": [
+  "▾ The day · 6 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s4cd] S10 s4c after a reload: the same numbers and lists
+[s4cd] -- signed in: hunter
+[s4cd] -- signed in: saber
+[s4cd] AGREE {
+ "who": "saber",
+ "step": "s4c-outin",
+ "edit": "clock",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "DRAFT",
+ "opened": "All changes 6",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 6",
+ "every": [
+  "▾ The day · 6 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s4cd] S10 s4c after signing out and in: the same numbers and lists
+[s4cd] week now: Jul 20
+[s4cd] week now: Jul 13 · Today
+[s4cd] picture s4cd-07-s4c-weekback-edit.png
+[s4cd] picture s4cd-08-s4c-weekback-info.png
+[s4cd] picture s4cd-09-s4c-weekback-board.png
+[s4cd] picture s4cd-10-s4c-weekback-view.png
+[s4cd] picture s4cd-11-s4c-weekback-newtab.png
+[s4cd] picture s4cd-12-s4c-weekback-everything.png
+[s4cd] AGREE {
+ "who": "saber",
+ "step": "s4c-weekback",
+ "edit": "clock",
+ "og": 0,
+ "ver": "DRAFT",
+ "top": "no number",
+ "info": "Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet ",
+ "board": "clock",
+ "view": "clock",
+ "viewver": "DRAFT",
+ "opened": "All changes 6",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Tuesday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 6",
+ "every": [
+  "▾ The day · 6 09:00 The Original withdrawn Hunter · 13/7 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ]
+}
+[s4cd] S10 s4c after next week and back: the same numbers and lists
+[s4cd] browser 159.0.8154.112; took 81 s
+[s4cd] errors: none
+
+==================== s6-desk
+[s6d] -- signed in: hunter
+[s6d] hunter: signed Mon -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s6d] hunter: pressed "Publish day" on Mon -> ORIG; toast: (none)
+[s6d] -- signed in: saber
+[s6d] saber: Mark all as seen (week): grey, nothing to mark
+[s6d] -- signed in: hunter
+[s6d] hunter: Mark all as seen (week): grey, nothing to mark
+[s6d] -- signed in: ranger
+[s6d] ranger: Mark all as seen, each day: grey - - - - - -
+[s6d] -- signed in: saber
+[s6d] saber: typed ap:0.0.str = "07:50" (box reads "07:50")
+[s6d] saber: typed ap:0.1.end = "08:35" (box reads "08:35")
+[s6d] -- signed in: hunter
+[s6d] hunter: typed ap:0.4.end = "14:40" (box reads "14:40")
+[s6d] picture s6d-01-three-changes.png
+[s6d] picture s6d-02-hunter-3-edit.png
+[s6d] picture s6d-03-hunter-3-info.png
+[s6d] picture s6d-04-hunter-3-board.png
+[s6d] picture s6d-05-hunter-3-view.png
+[s6d] picture s6d-06-hunter-3-viewwork.png
+[s6d] picture s6d-07-hunter-3-newtab.png
+[s6d] picture s6d-08-hunter-3-everything.png
+[s6d] picture s6d-09-hunter-3-goout.png
+[s6d] AGREE {
+ "who": "hunter",
+ "step": "hunter-3",
+ "edit": "3 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "2",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "board": "3 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending +dot",
+ "opened": "New to you 2",
+ "dots": "Mon",
+ "newTab": "New to you 2",
+ "newLines": [
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] -- signed in: saber
+[s6d] picture s6d-10-saber-3-edit.png
+[s6d] picture s6d-11-saber-3-info.png
+[s6d] picture s6d-12-saber-3-board.png
+[s6d] picture s6d-13-saber-3-view.png
+[s6d] picture s6d-14-saber-3-viewwork.png
+[s6d] picture s6d-15-saber-3-newtab.png
+[s6d] picture s6d-16-saber-3-everything.png
+[s6d] picture s6d-17-saber-3-goout.png
+[s6d] AGREE {
+ "who": "saber",
+ "step": "saber-3",
+ "edit": "3 pending +dot",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "1",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "board": "3 pending +dot",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending +dot",
+ "opened": "New to you 1",
+ "dots": "Mon",
+ "newTab": "New to you 1",
+ "newLines": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] -- signed in: ranger
+[s6d] AGREE {
+ "who": "ranger",
+ "step": "ranger-3",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending +dot",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "opened": "New to you 3",
+ "dots": "Mon",
+ "newTab": "New to you 3",
+ "newLines": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50"
+ ],
+ "mark": "live",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] -- signed in: saber
+[s6d] saber: pressed the heading's count on Edit Schedule -> opens "New to you 1": ["Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40"]
+[s6d] picture s6d-18-saber-heading-pressed.png
+[s6d] saber: Mark all as seen (week): pressed
+[s6d] picture s6d-19-saber-marked-edit.png
+[s6d] picture s6d-20-saber-marked-info.png
+[s6d] picture s6d-21-saber-marked-board.png
+[s6d] picture s6d-22-saber-marked-view.png
+[s6d] picture s6d-23-saber-marked-viewwork.png
+[s6d] picture s6d-24-saber-marked-newtab.png
+[s6d] picture s6d-25-saber-marked-everything.png
+[s6d] picture s6d-26-saber-marked-goout.png
+[s6d] AGREE {
+ "who": "saber",
+ "step": "saber-marked",
+ "edit": "3 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "board": "3 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Monday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] saber: pressed the heading's count on Edit Schedule -> opens "To go out · AL1 3": ["Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."]
+[s6d] picture s6d-27-saber-heading-pressed.png
+[s6d] -- signed in: hunter
+[s6d] hunter: pressed the heading's count on Edit Schedule -> opens "New to you 2": ["Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35","Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50"]
+[s6d] picture s6d-28-hunter-heading-pressed.png
+[s6d] hunter: Mark all as seen (week): pressed
+[s6d] picture s6d-29-hunter-marked-edit.png
+[s6d] picture s6d-30-hunter-marked-info.png
+[s6d] picture s6d-31-hunter-marked-board.png
+[s6d] picture s6d-32-hunter-marked-view.png
+[s6d] picture s6d-33-hunter-marked-viewwork.png
+[s6d] picture s6d-34-hunter-marked-newtab.png
+[s6d] picture s6d-35-hunter-marked-everything.png
+[s6d] picture s6d-36-hunter-marked-goout.png
+[s6d] AGREE {
+ "who": "hunter",
+ "step": "hunter-marked",
+ "edit": "3 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "board": "3 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Monday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] hunter: pressed the heading's count on Edit Schedule -> opens "To go out · AL1 3": ["Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."]
+[s6d] picture s6d-37-hunter-heading-pressed.png
+[s6d] -- signed in: saber
+[s6d] AGREE {
+ "who": "saber",
+ "step": "saber-before-10",
+ "edit": "3 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "board": "3 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Monday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] -- signed in: saber
+[s6d] AGREE {
+ "who": "saber",
+ "step": "s6-reloaded",
+ "edit": "3 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "board": "3 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Monday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] S10 s6 after a reload: the same numbers and lists
+[s6d] -- signed in: hunter
+[s6d] -- signed in: saber
+[s6d] AGREE {
+ "who": "saber",
+ "step": "s6-outin",
+ "edit": "3 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "board": "3 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Monday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] S10 s6 after signing out and in: the same numbers and lists
+[s6d] week now: Jul 20
+[s6d] week now: Jul 13 · Today
+[s6d] picture s6d-38-s6-weekback-edit.png
+[s6d] picture s6d-39-s6-weekback-info.png
+[s6d] picture s6d-40-s6-weekback-board.png
+[s6d] picture s6d-41-s6-weekback-view.png
+[s6d] picture s6d-42-s6-weekback-viewwork.png
+[s6d] picture s6d-43-s6-weekback-newtab.png
+[s6d] picture s6d-44-s6-weekback-everything.png
+[s6d] picture s6d-45-s6-weekback-goout.png
+[s6d] AGREE {
+ "who": "saber",
+ "step": "s6-weekback",
+ "edit": "3 pending",
+ "og": 0,
+ "ver": "ORIG",
+ "top": "no number",
+ "info": "Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED 3 unpublished edits AL VERSIONS COVERING MONDAY No amendment has touched this day yet ",
+ "board": "3 pending",
+ "view": "clock",
+ "viewver": "ORIG",
+ "viewWork": "3 pending",
+ "opened": "All changes 8",
+ "dots": "none",
+ "newTab": "New to you 0",
+ "newLines": [
+  "Nothing new to you on Monday."
+ ],
+ "mark": "grey",
+ "everyTab": "All changes 8",
+ "every": [
+  "Programme · STANDARDISATION MEETING Hunter · 13/7 09:00 End1430 → 14:40",
+  "Programme · MET + NOTAM BRIEF Saber · 13/7 09:00 End0830 → 08:35",
+  "Programme · SODB Saber · 13/7 09:00 Start0745 → 07:50",
+  "▾ The day · 5 09:00 Published — the Original Hunter · 13/7 09:00 Signed · APPROVED BY · Saber Hunter · 13/7 09:00 Signed · PLANNED BY · Warden Hunter · 13/7 09:00 Signed · SKED CK · Trident Hunter · 13/7 09:00 Signed · CUR CK · Drifter Hunter · 13/7 09:00"
+ ],
+ "outTab": "To go out · AL1 3",
+ "out": [
+  "Waiting to go out as AL1 · 3 changes Programme · STANDARDISATION MEETING · end Hunter 13/7 09:00 14:30 → 14:40 Programme · MET + NOTAM BRIEF · end Saber 13/7 09:00 08:30 → 08:35 Programme · SODB · start Saber 13/7 09:00 07:45 → 07:50 Tap a change to go to it."
+ ]
+}
+[s6d] S10 s6 after next week and back: the same numbers and lists
+[s6d] browser 159.0.8154.112; took 135 s
+[s6d] errors: none
+
+==================== more-mjs-s7
+WAIT — walk more.mjs waits for a free place (finish time unknown), up to 5 minutes. In the foreground? Stop it and start it in the background.
+[s7d] -- signed in: hunter
+[s7d] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s7d] hunter: pressed "Publish day" on Tue -> ORIG; toast: Tuesday published and approved
+[s7d] picture s7d-01-nothing-waiting-board.png
+[s7d] picture s7d-02-nothing-waiting-edit.png
+[s7d] picture s7d-03-nothing-waiting-issued.png
+[s7d] picture s7d-04-nothing-waiting-working.png
+[s7d] TAG nothing-waiting: Board none | Edit Schedule none | View-only working draft none | View-only as issued none
+[s7d] hunter: typed ap:1.0.str = "05:30" (box reads "05:30")
+[s7d] picture s7d-05-none-signed-board.png
+[s7d] picture s7d-06-none-signed-edit.png
+[s7d] picture s7d-07-none-signed-issued.png
+[s7d] picture s7d-08-none-signed-working.png
+[s7d] TAG none-signed: Board "To sign" after "AL1 waiting" in .alkey | Edit Schedule "To sign" after "AL1 waiting" in .alkey | View-only working draft "To sign" after "AL1 waiting" in .alkey | View-only as issued none
+[s7d] GREYED none-signed: "Publish AL1" disabled=true, hover words "Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing AL1", under the boxes "4 to sign · CUR CK, SKED CK, PLANNED BY, APPROVED BY"; after the press: ORIG, toast (none)
+[s7d] picture s7d-09-greyed-none-signed.png
+[s7d] three signed: cur:Drifter, sked:Trident, plan:Warden, appr:— name —
+[s7d] GREYED three-signed: "Publish AL1" disabled=true, hover words "Sign off APPROVED BY before publishing AL1", under the boxes "1 to sign · APPROVED BY"; after the press: ORIG, toast (none)
+[s7d] picture s7d-10-greyed-three-signed.png
+[s7d] picture s7d-11-three-signed-board.png
+[s7d] picture s7d-12-three-signed-edit.png
+[s7d] picture s7d-13-three-signed-issued.png
+[s7d] picture s7d-14-three-signed-working.png
+[s7d] TAG three-signed: Board "To sign" after "AL1 waiting" in .alkey | Edit Schedule "To sign" after "AL1 waiting" in .alkey | View-only working draft "To sign" after "AL1 waiting" in .alkey | View-only as issued none
+[s7d] picture s7d-15-four-signed-board.png
+[s7d] picture s7d-16-four-signed-edit.png
+[s7d] picture s7d-17-four-signed-issued.png
+[s7d] picture s7d-18-four-signed-working.png
+[s7d] TAG four-signed: Board "To publish" after "AL1 waiting" in .alkey | Edit Schedule "To publish" after "AL1 waiting" in .alkey | View-only working draft "To publish" after "AL1 waiting" in .alkey | View-only as issued none
+[s7d] hunter: typed ap:1.1.end = "06:40" (box reads "06:40")
+[s7d] picture s7d-19-changed-after-signing-board.png
+[s7d] picture s7d-20-changed-after-signing-edit.png
+[s7d] picture s7d-21-changed-after-signing-issued.png
+[s7d] picture s7d-22-changed-after-signing-working.png
+[s7d] TAG changed-after-signing: Board "To sign" after "AL1 waiting" in .alkey | Edit Schedule "To sign" after "AL1 waiting" in .alkey | View-only working draft "To sign" after "AL1 waiting" in .alkey | View-only as issued none
+[s7d] picture s7d-23-row-without-time.png
+[s7d] GREYED an-item-without-a-time: "Publish AL1" disabled=true, hover words "Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing AL1", under the boxes "4 to sign · CUR CK, SKED CK, PLANNED BY, APPROVED BY"; after the press: ORIG, toast (none)
+[s7d] picture s7d-24-greyed-an-item-without-a-time.png
+[s7d] hunter: Undo ("Undo — a change to the schedule"); toast: Undid: a change to the schedule
+[s7d] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s7d] hunter: pressed "Publish AL1" on Tue -> AL1; toast: Published AL1 · 2 items on Tue only · approved by Saber
+[s7d] picture s7d-25-published-board.png
+[s7d] picture s7d-26-published-edit.png
+[s7d] picture s7d-27-published-issued.png
+[s7d] picture s7d-28-published-working.png
+[s7d] TAG published: Board none | Edit Schedule none | View-only working draft none | View-only as issued none
+[s7d] a draft day: "Publish day" hover words "Sign off CUR CK, SKED CK, PLANNED BY, APPROVED BY before publishing Wednesday"; tag none
+[s7d] picture s7d-29-draft-day.png
+[s7d] browser 159.0.8154.112; took 72 s
+[s7d] errors: none
+
+==================== s8-mjs-D-4610
+[s8D-new] -- signed in: hunter
+[s8D-new] picture s8D-new-01-shared-window.png
+[s8D-new] shared input: (none)
+[s8D-new] picture s8D-new-02-shared-filed.png
+[s8D-new] hunter: signed Tue -> cur:Drifter, sked:Trident, plan:Warden, appr:Saber
+[s8D-new] hunter: pressed "Publish day" on Tue -> ORIG; toast: Tuesday published and approved
+[s8D-new] picture s8D-new-03-published-board.png
+[s8D-new] READ published: heading 0, Board 0, Amendments box 0, To go out 0 (its heading 0), Discard (nothing pending: Load not pressed) :: Waiting to go out as AL1 · 0 changes Nothing is waiting to go out.
+[s8D-new] picture s8D-new-04-man-out.png
+[s8D-new] picture s8D-new-05-man-out-saved.png
+[s8D-new] picture s8D-new-06-one-man-out-of-a-shared-input-board.png
+[s8D-new] Load pressed, no question asked; toast: (none); Undo offers Undo — WALK SHARED for 3 people
+[s8D-new] picture s8D-new-07-one-man-out-of-a-shared-input-loaded-unasked.png
+[s8D-new] READ one-man-out-of-a-shared-input: heading 1, Board 1, Amendments box 1, To go out 1 (its heading 1), Discard loaded without asking :: Waiting to go out as AL1 · 1 change Ghost · WALK SHARED Hunter 13/7 09:00 taken out Tap a change to go to it.
+[s8D-new] hunter: Undo ("Undo — WALK SHARED for 3 people"); toast: Undid: WALK SHARED for 3 people
+[s8D-new] READ one-man-out-of-a-shared-input-undone: heading 0, Board 0, Amendments box 0, To go out 0 (its heading 0), Discard (nothing pending: Load not pressed) :: Waiting to go out as AL1 · 0 changes Nothing is waiting to go out.
+[s8D-new] toast: Every section on Tuesday sorted
+[s8D-new] picture s8D-new-08-sort-all-board.png
+[s8D-new] READ sort-all: heading 2, Board 2, Amendments box 2, To go out 2 (its heading 2), Discard 2 :: Waiting to go out as AL1 · 2 changes WAVE 2 · In-time earlier order changed Order changed duty rows Tap a change to go to it.
+[s8D-new] hunter: Undo ("Undo — a change to the schedule"); toast: Undid: a change to the schedule
+[s8D-new] READ sort-all-undone: heading 0, Board 0, Amendments box 0, To go out 0 (its heading 0), Discard (nothing pending: Load not pressed) :: Waiting to go out as AL1 · 0 changes Nothing is waiting to go out.
+[s8D-new] browser 159.0.8154.112; took 72 s
+[s8D-new] errors: none
