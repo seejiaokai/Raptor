@@ -193,7 +193,7 @@ Whether they fit is MEASURED on the screen in use, never set at a width: an iPho
 wide the PC measured 695 needed of 706, and his iPhone wrapped). **D1643 — a phone held sideways is always ☰ and one row,**
 for everyone, even where a member's names would fit; an iPad keeps the measure. The side menu scrolls to its Account part.
 It closes `[SHELL-SIDEWAYS-BAR]` (28 Sep 26): at 844 × 390 the bar wrapped onto two rows, 149 of 390px; it is one row now.
-How it is built: `ui/navfold.ts`; the menu closes on Escape and at a click beside it, the keys back on ☰ (`ui/Drawer.tsx`); pinned by
+How it is built: `ui/navfold.ts`; the menu closes on Escape, at a click beside it and at a page chosen in it, the keys back on ☰ (`ui/Drawer.tsx`); pinned by
 `navfold.test.tsx`, `drawer-keys.test.tsx`, `e2e/topbar-names.spec.ts`; its check `docs/handpass/2026-11-04-topbar-names.md`.
 
 ## The Schedules menu — "142 ▾" (his D2301, D2304, D2132, D2253, 22 Nov 26 — batch 1's second half §3, built chat 149)

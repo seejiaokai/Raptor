@@ -339,11 +339,14 @@ describe('G1-3b row 2 — a ☰ menu page link with two boxes typed asks first, 
   it('Discard: the page changes and the menu closes', async () => {
     await app('hunter')
     await addPersonTwo()
+    /* (a browser gives ☰ the keys as it is pressed) */
+    await act(async () => { $('#burger')!.focus() })
     await menuLink('inputs')
     await press(tid('discard-go'), 'Discard')
     expect(DRAWER).toBe(false)
     expect(drawnPage()).toEqual({ tab: 'inputs', section: 'page-inputs' })
     expect(addForm()).toBeNull()
+    expect(document.activeElement?.id, 'the keys on ☰, as after any page chosen there (the walk of 25 Dec 26)').toBe('burger')
   })
   it('pin: nothing typed — the menu closes and the page changes at once, as today', async () => {
     await app('hunter')
