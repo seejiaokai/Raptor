@@ -328,13 +328,16 @@ the step whose repaint woke it. A stateless revision check refuses a stale recor
 barrier from its undo's restore (`undoneSeq`). A step blocked by such a sticky barrier refuses ONCE, naming the step the
 next press takes, then is passed over — still guarding older steps (the plan's §11.5; on his look card). In one browser
 another person's change never reaches the list (it empties at every sign-in); the unit models are `timeline-cr.test.ts`.
-A refused bid is never put back under leave filed on its hours since (D4093, `state/undo-wire.ts leaveConflict`). One
-fact decides it (`newerLeaveHours`, 24 Dec 26): hours a record holds now that the same record did not hold at the step, everything
-the command stream has since folded to one net change a record. A refusal taken back since, the leave his own Undo brought back and leave
-that stood all along, re-worded or not, are none of them newer; leave filed, approved, moved or made longer onto the hours is.
-Leave put back beside a refused bid is asked the same (`doneSince`, 24 Dec 26): a bid refused since the step refuses the Undo and names who; one
-that stood refused on those hours before the step stood beside that very leave, and the Undo goes (D148, D4510).
-`leaveWriter` only names whom to blame. Leave that no command of this session wrote (another tab) is not seen.
+**One question decides whether an Undo or Redo may put leave back** (`state/undo-wire.ts leaveConflict`, 25 Dec 26): would it put on the same
+hours two entries of one man that the rules keep apart, and that stood together neither when he pressed nor now? What stood beside the step is
+kept with it in memory (`UndoEntry.beside`), read as he presses, as he undoes and as he redoes. An entry is known by its id or by when it was
+placed; a refusal by who made it and when. The question is asked of each pair, the entry coming back and the entry there: an ATT B beside a
+waiting bid is no answer for the ATT C it is made since, and only the entry coming back, standing beside the other now, may return to that half
+of the day. The newer entry stays and whoever made it is named (D148, D4093, D4510); a newer medical is named
+itself, whoever filed it, and leave no command of this session wrote names nobody. His day is read in the war of the squadron he is in that day, stored or on screen, since a change to an input is
+offered to Undo whichever squadron he looks at. Someone else's change to the step's own record is named first, save where a refused bid is one
+of the two. His own later step that holds the entry in the way is undone first; where it can never be undone, the older one is said once and passed
+over. Where another person's entry stands in the way too, that one is said, since his own can still go.
 
 **And of the unit in view (multi-squadron batch 1, step 2, 18 Nov 26).** There is still ONE change stream and one
 timeline — never a stack per unit. The next step is chosen among his own entries that touched the unit in view

@@ -3608,56 +3608,6 @@ export function cellProblem(personId: string, date: string, code: string): strin
   return `That time is already taken by ${blocker.code} — clear it first.`
 }
 
-/** WHAT A RESTORE WOULD PUT BACK THAT THE WAR'S RULES NOW REFUSE (the absence-record re-test, W3-F8, 26 Sep 26 —
- *  found by the war walker). A bid undone, a medical then filed on its day on the Inputs page, then Redo: the bid came
- *  back and stood on the sick day, where filing the same medical over a live bid replaces it (the owner's bid rule;
- *  B7 — the same rules at every door, undo and redo included). Reads the war records a restore is about to write
- *  (`lw.cell`, id `warId:personId:date`, the day's list), and for every UNDECIDED or acknowledged request that is not
- *  there now, asks the same question the bid door asks (`barsWrite` against the absences on that day). The sentence
- *  names what now holds the day. Only a request is checked: a credit is work (it lands and flags, N2), a notice is
- *  history, and nothing else on a war day is restorable over an absence. */
-export function restoreBlocker(
-  changes: ReadonlyArray<{ collection: string; id: string; op: string; after?: unknown }>, dir: 'undo' | 'redo',
-  /* THE DAY AS IT WILL STAND AFTER THIS RESTORE (Astra's final code read, finding 1, 26 Sep 26): the absences the same
-     restore leaves on each day — the bridge (sync.ts restoreAbsencesOf) works them out from the Inputs the restore
-     puts back or takes away, so undoing a filing that had replaced a bid gives the bid back in one step, and a medical
-     the restore keeps is judged at the hours it will have. Defaults to the day as it stands now. */
-  absOf: (personId: string, date: string) => readonly Contrib[] = absencesAt,
-): string | null {
-  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-  /* each id's FIRST war, as a find over the list would answer it */
-  const warOf = new Map<string, LeaveWar>()
-  for (const w of state.wars) if (!warOf.has(w.period.id)) warOf.set(w.period.id, w)
-  for (const ch of changes) {
-    if (ch.collection !== 'lw.cell' || ch.op === 'delete' || !Array.isArray(ch.after)) continue
-    /* the id read from the right, as applyLwRecord reads it — a war id may carry a colon */
-    const iDate = ch.id.lastIndexOf(':')
-    const rest = ch.id.slice(0, iDate), iPid = rest.lastIndexOf(':')
-    if (iDate < 0 || iPid < 0) continue
-    const date = ch.id.slice(iDate + 1), personId = rest.slice(iPid + 1), warId = rest.slice(0, iPid)
-    const war = warOf.get(warId)
-    const now = new Map(((war?.recs || {})[personId]?.[date] || []).map((r: WarRec) => [r.id, r] as const))
-    for (const r of ch.after as WarRec[]) {
-      if (r.kind !== 'request' || (r as RequestRec).state === 'refused') continue
-      /* A bid the restore makes LIVE is asked; one already standing as the same live bid is not (the restore puts
-         nothing new on the day). A REFUSED bid made live again is asked too (finding 1: refused → Ack, Undo, a
-         medical filed, Redo — the same bid, a different state, stood on the sick day). */
-      const cur = now.get(r.id) as RequestRec | undefined
-      if (cur && cur.kind === 'request' && cur.state !== 'refused' && cur.code === (r as RequestRec).code) continue
-      const cell = parseCell((r as RequestRec).code)
-      if (!cell) continue
-      const c: Contrib = { id: r.id, kind: 'request', code: cell.type, win: requestWin((r as RequestRec).code), state: (r as RequestRec).state }
-      const blocker = absOf(personId, date).find(o => barsWrite(c, o))
-      if (!blocker) continue
-      // eslint-disable-next-line react-doctor/js-index-maps -- runs at most once a call: the line after it returns, so an index of the roster would cost more than this one look
-      const who = state.people.find(p => p.id === personId)?.callsign ?? personId
-      const name = blocker.code === 'ATTC' ? 'ATT C' : blocker.code
-      return `Can’t ${dir} that — ${who}’s ${name} now holds ${+date.slice(8)} ${MON[+date.slice(5, 7) - 1]}, and a bid can’t go over it.`
-    }
-  }
-  return null
-}
-
 /** What the merged view shows on top at one address. */
 function mainAt(personId: string, date: string): Contrib | null {
   const war = warHolding(getState().wars as MergedWar[], date) as MergedWar | undefined

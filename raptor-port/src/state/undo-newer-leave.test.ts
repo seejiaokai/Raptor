@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 /* WHAT COUNTS AS LEAVE FILED SINCE (the read of 24 Dec 26: seats B, C and D). An Undo or a Redo that leaves a refused bid standing is refused where
-   leave has since been filed on the bid's hours (D4093), and nowhere else (D148). "Since" is one fact: the hours a record holds now that the
-   SAME record did not hold at the step, everything done in between folded together (state/undo-wire.ts newerLeaveHours). So a leave his own
-   Undo brought back is not newer, nor is one that stood all along and was only re-worded; leave filed, moved or made longer onto the hours is.
+   leave has since been filed on the bid's hours (D4093), and nowhere else (D148). "Since" is one fact: the hours an entry holds now that the
+   same entry did not hold when he pressed, what stood there then being kept with the step (state/undo-wire.ts leaveConflict; the whole table:
+   undo-leave-table*.test.ts). So a leave his own Undo brought back is not newer, nor is one that stood all along
+   and was only re-worded; leave filed, moved or made longer onto the hours is.
    The other way round is asked the same: leave put back beside a bid refused SINCE the step is refused, beside one that stood refused before it
    it goes back to where it was.
    state/undo-two-refusals.test.ts holds the plain case of two; leavewar/movestandard.test.ts the bid's own doors. */
