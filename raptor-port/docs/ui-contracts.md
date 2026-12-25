@@ -1381,12 +1381,18 @@ history).
 - **The doors** (D171): (1) **the day's ONE chip**, on every day heading — the edit week, the board's strip, View-only
   Sched (a published day on its working copy only — its issued face never reads pending, AM24), desktop and phone — for
   an admin or a member (nobody else is shown a schedule since the guest view went — D2239): a published day with changes waiting → "N pending" (a gold dot on it when
-  something on the day is new to you), opening To go out; else something new to you → "N new" (gold), opening New to
-  you; else changes on the day → "N changes" (quiet), opening All changes; else none. Under a version preview it stays
-  the plain count it was. (2) **The admin's top-bar icon** — the clock alone, no word, desktop and phone, on Edit
+  something on the day is new to you), opening To go out, or New to you while the dot shows; else something new to you →
+  "N new" (gold), opening New to you; else changes on the day → the History clock alone (D3501), opening All changes;
+  else none. Under a version preview it stays the plain count it was. (2) **The admin's top-bar icon** — the clock alone, no word, desktop and phone, on Edit
   Schedule beside Undo / Redo (where "Edit history" stood), with a gold number for what is new to him across the WHOLE
-  loaded week; it opens (and closes) the window on the week, on New to you. Members get no top-bar door. (3) **The
-  board's History button** opens and closes it on the board's day.
+  loaded week; it opens (and closes) the window on the week — with a number on New to you, without one on All changes.
+  Members get no top-bar door. (3) **The board's History button** opens and closes it on the board's day: on New to you if
+  that day has anything new to you, else on All changes; it looks the same either way.
+  **No count and no clock opens on an empty New to you** (D4290, `[DRAFT-COUNT-HANDOVER]` step 5a part 1, 25 Dec 26). One
+  function, `ui/changesopen.ts doorTab(door, day)`, chooses every first tab, by the very number the heading, its dot and the
+  top clock show; a number that cannot be worked out reads as nothing new. A day's own clock always opens All changes, View-only
+  Sched's issued face too, even while the working copy holds something new. Opening marks nothing seen (D4202). A NEW door
+  gets a name in `ChgDoor` and asks `doorTab`. Pins: `ui/changes-doors.test.tsx`, `e2e/changeswin.spec.ts`.
 - **History mode is the window open** (D116, D168): the bubbles on a changed detail — hover on a desktop, tap on a phone
   — on the board AND the edit week while it is open, and a gold dot on every such detail so a person sees where to tap
   (D345, desktop too — §History on the board); closed, they are off. The bubble's page-wide listener is wired once
@@ -1450,7 +1456,8 @@ warnings — D184, D185; `engine-rules.md` §Publishing) are never on it: the fa
 panel counts "N input changes" and names "what the published day shows changed" (F6).
 
 **"N pending ▾" opens the list of what will go out (D99, D100).** **— SINCE [DRAFT-PENDING] (28 Sep 26, D168): the list
-is the one changes window's "To go out" tab, newest first (D119), opened by the chip for an admin or a member; the
+is the one changes window's "To go out" tab, newest first (D119), opened by the chip for an admin or a member (while the
+chip wears its gold dot it opens New to you instead — D4290); the
 pop-up described in the rest of this paragraph is gone (§The one changes window, above).** On a PUBLISHED day's working copy, on the edit
 week's day head and the board's publish strip (`html.ts dayStatHTML`), for the scheduler, the count is a button
 (`data-pendlist`) — never on View-only Sched, never under a preview, never on a draft day (nothing there goes out as an

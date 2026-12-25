@@ -1965,10 +1965,11 @@ export function dayStatParts(di:any,ed:any){
        D171 (3): "every day's heading count stays the per-day way in, for everyone"; D170: new to you until marked seen).
        ONE chip, never two:
        · a PUBLISHED day with changes waiting → "N pending" (the count as before), opening the window on "To go out";
-         a gold dot on it when something on the day is new to you;
+         a gold dot on it when something on the day is new to you, and then it opens on "New to you" (D4290);
        · else something new to you on the day → "N new" (gold), opening on "New to you";
-       · else changes on the day → "N changes" (quiet), opening on "All changes";
+       · else changes on the day → its History clock (D3501, below), opening on "All changes";
        · else nothing.
+       Which tab opens is chosen in one place, changesopen.ts doorTab; the markup only names the chip.
        For an admin or a member only (the guest it once left out — D215, Fable F9 — went with the guest view, D2239), never under a
        version preview (a preview reads a document, not the working copy). On View-only Sched a published day shows it
        only on the working copy: its issued face (PVQ) never reads pending (AM24). */

@@ -11,7 +11,7 @@ import { CURWEEK } from '../engine/waves'
 import { weekWindow } from './weeknav'
 import { CalIcon, XlsIcon, PdfIcon, HistIcon, HlIcon, SrchIcon } from './icons'
 import { isAdmin, me, mayViewAsMember } from '../state/perms'
-import { toggleChanges } from './changesopen'
+import { toggleChanges, doorTab } from './changesopen'
 import { weekNew } from './changesmodel'
 import { CHGWIN } from '../state/view'
 import { waitingCount, accessAlert } from '../state/accounts'
@@ -449,14 +449,14 @@ export function Shell() {
             {/* THE CHANGES DOOR ([DRAFT-PENDING], 28 Sep 26 — the owner's D171: "For admin, instead of changes on a
                 desktop, just show the icon at the top … Ok week"): the clock ICON, no word, on desktop and phone, where
                 "Edit history" stood; its gold number is what is new to you across the WHOLE loaded week (not the day in
-                view, which would jump as the week scrolls). It opens the one changes window on the week, on New to
-                you; a second tap closes it. Admins only — a member opens the window from a day's own count (D171 (1)).
+                view, which would jump as the week scrolls). It opens the one changes window on the week — with a
+                number on New to you, without one on All changes (D4290); a second tap closes it. Admins only — a member opens the window from a day's own count (D171 (1)).
                 Edit Schedule is the admin's page, so the door is his by where it sits; isAdmin() says so outright. */}
             {page === 'editsched' && isAdmin() ? (() => { const wn = weekNew(); return (
               <button className={'abtn chgbtn' + (chgOpen ? ' on' : '')} id="histBtn" aria-pressed={chgOpen}
                 title={wn ? `Changes — ${wn} new to you this week` : 'Changes — every change this week, and who made it'}
                 aria-label={wn ? `Changes, ${wn} new to you this week` : 'Changes'}
-                onClick={() => { toggleChanges('week', 'new') }}><span className="bi"><HistIcon /></span>{wn ? <span className="chgnum">{wn}</span> : null}</button>
+                onClick={() => { toggleChanges('week', doorTab('top', 'week')) }}><span className="bi"><HistIcon /></span>{wn ? <span className="chgnum">{wn}</span> : null}</button>
             ) })() : null}
           </div>}
           {/* THE "VIEW AS" PICKER IS GONE ([ACCOUNTS], D166 (3), 26 Sep 26): signing in

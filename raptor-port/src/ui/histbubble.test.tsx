@@ -318,7 +318,9 @@ describe('the lists in the window', () => {
     await click($('.chgwin .win-x'))
     expect($('.chgwin:not([hidden])')).toBeFalsy()
     await click($('#sbHist'))
-    expect($('.chgwin .win-tab.on')!.textContent, 'reopens on New to you').toMatch(/New to you/)
+    /* his D4290 (20 Dec 26): the change is this person's own, so nothing is new to him and the door opens All changes — it
+       opened an empty New to you before */
+    expect($('.chgwin .win-tab.on')!.textContent, 'reopens where its door opens').toMatch(/All changes/)
   })
 
   /* a line removed reaches markEdit with no key, so it has no pair of values and no cell to hover — the window is the

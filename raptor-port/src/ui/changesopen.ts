@@ -1,12 +1,32 @@
-/* OPENING THE ONE CHANGES WINDOW ([DRAFT-PENDING], 28 Sep 26) — from a day's chip (that day, on the tab the chip counts)
-   or the admin's top-bar icon (the week, on New to you — D171). Its own small module so the doors (the click router,
-   the top bar, the board) need not import the window, and the window need not import them back. An open window keeps
-   where he put it — only what it shows changes (the ALL AVAIL window's rule). */
+/* OPENING THE ONE CHANGES WINDOW ([DRAFT-PENDING], 28 Sep 26) — from a day's chip or the board's History button (that day),
+   or the admin's top-bar icon (the week — D171), each on the tab `doorTab` below names. Its own small module so the doors
+   (the click router, the top bar, the board) need not import the window, and the window need not import them back. An open
+   window keeps where he put it — only what it shows changes (the ALL AVAIL window's rule). */
 import { notify } from '../state/store'
 import { CHGWIN, setChgWin, type ChgWin } from '../state/view'
 import { isMember } from '../state/perms'
+import { CURWEEK } from '../engine/waves'
+import { weekDates } from '../engine/editlog'
+import { weekNew } from './changesmodel'
+import { dayNewToYou } from './html'
 import { countOpen } from './floatwin'
 import { forward, gone } from './winorder'
+
+/* WHICH TAB A DOOR OPENS ON — his D4290 (20 Dec 26; [DRAFT-COUNT-HANDOVER] step 5a part 1), and the only place a first tab
+   is chosen: no count and no clock opens on an empty "New to you".
+   The doors: `new` and `pending` — a day's "N new" and "N pending"; `history` — a day's own clock, View-only Sched's issued
+   face too; `board` — History in the Scheduler Board's bar, that day; `top` — Edit Schedule's top clock, the week.
+   One question decides: is anything there new to the person looking? It is asked of the very number the heading, its gold
+   dot and the top clock show, never counted again here, so a door cannot disagree with what it says; a number that cannot
+   be worked out reads as nothing new. A day's own clock never asks: it stands where no count does, and beside the issued
+   face, which counts nothing, the working copy may well hold something new. */
+export type ChgDoor = 'new' | 'pending' | 'history' | 'board' | 'top'
+export function doorTab(door: ChgDoor, day: string): ChgWin['tab'] {
+  if (door === 'history') return 'all'
+  const n = day === 'week' ? weekNew() : dayNewToYou(weekDates(CURWEEK).indexOf(day), false)
+  if (n > 0) return 'new'
+  return door === 'pending' ? 'out' : 'all'
+}
 
 export function openChanges(day: string, tab: ChgWin['tab']) {
   if (!isMember()) return

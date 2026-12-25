@@ -255,7 +255,7 @@ export const ROUTES = [
       { tap: '.chgwin .win-tab:has-text("All changes")', say: 'Press **All changes**' },
     ],
     shows: { see: '.chgwin .win-tab.on', text: 'All changes', say: 'The week\'s changes that affect the schedule, in the **Changes** window' },
-    trap: 'It opens on **New to you**, which leaves out your own changes, so a change you just made looks missing.',
+    trap: 'With a number on the clock it opens on **New to you**, which leaves out your own changes, so a change you just made looks missing. With no number it opens on **All changes** by itself.',
   },
   {
     id: 'changes-everything', area: 'schedule', task: 'See every other change too: a leave balance, a grade, a calendar note', who: 'admin', start: 'editsched', after: 'changes',

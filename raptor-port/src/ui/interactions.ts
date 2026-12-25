@@ -15,7 +15,7 @@ import { dayApproved, dayDelta, signClear, markEdit, markInTimes, dayCurVer, day
 import { verSeq } from '../engine/verid'
 import { posKey } from '../engine/rowids'
 import { closePendList } from './pendlist'
-import { openChanges } from './changesopen'
+import { openChanges, doorTab } from './changesopen'
 import { weekDates } from '../engine/editlog'
 import { dayDrafts, loadVersionToWorkingCopy, LOADLEFT, loadMovedNow, ROWSLEFT, rowsLeftSentences, inputsLeftSaid, reconcileIssuedMarks } from '../engine/drafts'
 import { HOOKS } from '../engine/hooks'
@@ -1112,8 +1112,8 @@ export function routeClick(e: MouseEvent) {
   }
 
   /* THE DAY'S CHIP OPENS THE ONE CHANGES WINDOW ([DRAFT-PENDING], 28 Sep 26 — the owner's D168, D171 (3)): "N pending"
-     on the tab that lists what will go out (D99, D100 — the list that used to pop up under it), "N new" on New to you,
-     "N changes" on All changes, for that day. Drawn by every day heading (html.ts dayStatHTML) — the edit week, the
+     on what will go out (D99, D100 — the list that used to pop up under it), or on New to you while its gold dot shows;
+     "N new" on New to you; the day's History clock on All changes — which tab is changesopen.ts doorTab's (D4290). Drawn by every day heading (html.ts dayStatHTML) — the edit week, the
      board's strip, View-only Sched — so routed here, at the document. A tap on a line goes through the ONE jump below;
      the window stays open (D167). */
   const pl = t.closest('[data-pendlist],[data-chgday]') as HTMLElement | null
@@ -1121,7 +1121,7 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     const di = +(pl.dataset.pendlist ?? pl.dataset.chgday!)
     const iso = weekDates(CURWEEK)[di]
-    if (iso) openChanges(iso, pl.dataset.pendlist != null ? 'out' : (pl.dataset.chgtab === 'new' ? 'new' : 'all'))
+    if (iso) openChanges(iso, doorTab(pl.dataset.pendlist != null ? 'pending' : pl.dataset.chgtab === 'new' ? 'new' : 'history', iso))
     return
   }
 

@@ -120,6 +120,55 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       const hit = await hitInside(page, '.chgwin')
       expect(hit.bar && hit.body, 'over the board, a press lands on the window').toBe(true)
     })
+
+    /* WHICH LIST EACH COUNT AND CLOCK OPENS (his D4290, [DRAFT-COUNT-HANDOVER] step 5a part 1; the drawing D4295, DR1): the
+       three doors that changed, pressed for real. Every row and state: src/ui/changes-doors.test.tsx */
+    test('"N pending" opens "New to you" while its gold dot shows, else "To go out"; a clock with nothing new opens "All changes"', async ({ page }) => {
+      await hexEditsThenSaber(page)
+      const on = page.locator('.chgwin .win-tab.on'), shut = () => page.click('.chgwin .win-x')
+      const chip = page.locator('#eWeek .day[data-day="1"] .day-head [data-pendlist]').first()
+      await expect(page.locator('#histBtn .chgnum')).toHaveText('2')
+      await page.click('#histBtn'); await expect(on, 'a number on the clock').toHaveText(/^\s*New to you/); await shut()
+      /* Tuesday goes out with Hex's two in it, then two changes of Saber's wait */
+      await page.evaluate(() => {
+        const w = window as any, g = w.signOf(1); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+        w.setDayApproved(1, true); w.txtSet('ap:1.0.str', '06:10'); w.txtSet('ap:1.1.str', '06:20'); w.afterSchedMutate()
+      })
+      await expect(chip).toHaveText(/^2\s*pending$/)
+      await expect(chip.locator('.dnewdot')).toHaveCount(1)
+      await chip.click()
+      await expect(on, 'the gold dot shows').toHaveText(/^\s*New to you/)
+      await expect(page.locator('.chgwin .cw-l')).toHaveCount(2)
+      await page.click('.chgwin .cw-seen'); await shut()
+      await expect(chip).toHaveText(/^2\s*pending$/)
+      await expect(chip.locator('.dnewdot')).toHaveCount(0)
+      await chip.click()
+      await expect(on, 'no dot').toHaveText(/^\s*To go out/)
+      await expect(page.locator('.chgwin .pl-item')).toHaveCount(2)
+      await shut()
+      await expect(page.locator('#histBtn .chgnum')).toHaveCount(0)
+      await page.click('#histBtn')
+      await expect(on, 'no number on the clock').toHaveText(/^\s*All changes/)
+      await expect(page.locator('.chgwin .cw-view [aria-checked="true"]')).toHaveText('Affects schedule')
+      await page.click('#histBtn')
+      await expect(page.locator('.chgwin:not([hidden])'), 'a second press closes it').toHaveCount(0)
+    })
+
+    test('the Scheduler Board\'s History opens "New to you" or "All changes" by its day, and its button looks the same either way', async ({ page }) => {
+      await hexEditsThenSaber(page)
+      const looks: string[] = []
+      for (const [di, tab] of [[1, /^\s*New to you/], [2, /^\s*All changes/]] as const) {
+        await page.evaluate(d => (window as any).openScheduler(d), di)
+        await page.waitForSelector('#sbHist')
+        await page.mouse.move(2, size.height - 2); await page.waitForTimeout(300)
+        looks.push((await page.locator('#sbHist').screenshot()).toString('base64'))
+        await page.click('#sbHist')
+        await expect(page.locator('.chgwin .win-tab.on')).toHaveText(tab)
+        await page.click('#sbHist')
+        await expect(page.locator('.chgwin:not([hidden])')).toHaveCount(0)
+      }
+      expect(looks[1] === looks[0], 'Tuesday with two new, Wednesday with none: one picture of the button').toBe(true)
+    })
   })
 }
 
