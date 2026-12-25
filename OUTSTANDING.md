@@ -393,7 +393,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [SYSTEM-ACTOR-ONE-TEST] — "the app itself" is decided two ways (the posting pass's wait by a command's origin, the commit gate by its actor); make them one before any seed or remote commit exists.
 - [POSTPASS-FIRSTWRITE-WHOLE-SEED] — this build only, out of the app's reach: the posting pass's first account write is checked row by row but never that the whole seeded list is there.
 - [DB-READINESS] — group A is live; group B and the lock's screens come after the app is connected.
-- [DB-SYNC-MODEL] — the sharing and day-lock design is done; five of its screen questions and the build wait.
+- [DB-SYNC-MODEL] — the sharing and day-lock design is done; five of its screen questions, the drawing of the master admin's sync speeds and of "Show on a screen" (D4548, D4549; still to ask him: its account, who may press it, published or working copy) and the build wait.
 - [IT-QUESTIONS] — both IT people's written replies are in (8 and 10 Nov 26); still to ask: the short code confirmed, unique keys in the kit, the role-based account's licence, the first admin, whether the audit covers every table (D2209); the design notes not yet updated with the 10 Nov answers.
 - [RESTRICTED-ENV-WORKFLOW] — a stand-in database and the working steps for the restricted environment.
 - [ARCH-STACK] — the root-cause stack's steps 5 and 6: the record storage door, then the old machinery retired.
@@ -2472,7 +2472,7 @@ text moved whole to `raptor-port/docs/archive/data-model-2026-09-29.md`; `handov
 (3) the red team, both providers — brief `raptor-port/docs/superpowers/briefs/2026-09-29-day-lock-redteam.md`.
 **The design is done, 29 Sep 26 — three red-team rounds, both providers, closed at his cap** (every finding and what
 was done with it: `raptor-port/docs/superpowers/briefs/2026-09-29-day-lock-redteam-reviews.md`; his rulings on the way:
-D450 the lock firm, D451 a change takes a free day, D452 Fast sync off after 20 minutes, D453 the order, D454 the
+D450 the lock firm, D451 a change takes a free day, D4548 Fast sync off after 20 minutes, its speeds set by a master admin, D453 the order, D454 the
 take-over asks first and keeps a saved plan). The design of record is `raptor-port/docs/data-model.md` §3 (a week row,
 one `ScheduleDay` row per day carrying its lock, `PlanningPuck`, `DayRemark`, the per-day `Amendment`,
 `AmendmentRetraction`, working and issued sign-offs, `TakeOverRequest`, `ScheduleInputPlacement` at stage 2), §9 (the
@@ -2569,7 +2569,7 @@ from inside the app, or must IT assign it?** (decides whether "make Hex an admin
 28 Sep 26): how long is the change history kept (the retention rule)?** — it decides whether Admin → Data's "Clear edit
 history…" follows that rule or goes; until then it stays as it is. **And (D356, 29 Sep 26): what request limit applies to
 each person's app on our licences?** *(29 Sep 26: Microsoft's figure is 40,000 requests a person a day on the Power Apps
-per-user licence, less on lower ones — which licence do our people have? Fast sync turns itself off after 20 minutes, D452.)* — others' changes arrive by a small check every 30 seconds while a page is on screen. **And (29 Sep 26, `[DB-SYNC-MODEL]` — `data-model.md` §12 questions 8 and 9): the day lock must be FIRM (D450): row ownership
+per-user licence, less on lower ones — which licence do our people have? Everyone is on Premium, D1570. Fast sync turns itself off after 20 minutes, its speeds set by a master admin, D4548.)* — others' changes arrive by a small check every 30 seconds while a page is on screen. **And (29 Sep 26, `[DB-SYNC-MODEL]` — `data-model.md` §12 questions 8 and 9): the day lock must be FIRM (D450): row ownership
 plus ONE small server-side check (a Custom API or plug-in) that every change of holder and every save to a day goes
 through — who writes, deploys and reviews it? How does a new admin join the "free" team? Please set
 `ShareToPreviousOwnerOnAssign` false and every relationship from `ScheduleDay` Referential, Assign = Cascade None. And how should a
