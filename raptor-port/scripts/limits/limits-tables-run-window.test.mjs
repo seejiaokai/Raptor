@@ -62,7 +62,9 @@ test('W1 a removal whose things never came: each name read twice through the rea
     return {...journal,stages:journal.stages.map(x=>x.n<6?{...x,sentAt:past,absentAt:past,open:1}:x)}
   })
   assert.deepEqual(await s.run(),['DONE'])
-  assert.deepEqual(s.seen,['publisher','solution','table','table','table','table','table','table','solution','publisher'])
+  // Not there takes two readings in a row (the design, sections 2b and 5): the publisher twice, the solution twice, and the one list
+  // of tables four times for its three names; then each of the five once more, at its turn.
+  assert.deepEqual(s.seen,['publisher','publisher','solution','solution','table','table','table','table','table','table','table','solution','publisher'])
   assert.deepEqual(s.arrivals.slice(0,exchange.length+2),[...exchange,...reads.slice(0,2)])
   assert.ok(s.arrivals.every(x=>!/ (?:DELETE|PATCH) /.test(x)&&!(x.includes(root)&&x.includes('POST'))))
   assert.equal(s.store.get('tables').closed,null,'the window has not closed yet')
