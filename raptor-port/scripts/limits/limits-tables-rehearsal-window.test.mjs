@@ -293,7 +293,8 @@ test(name+': made whole, removed whole, and made again in a new journal: DONE ea
   const s=await rehearsal(t,{form}),last=lastOf(form),steps=s.steps()
   const lists=['organisation','tableList',...ours.flatMap(x=>['columnList','textColumns','longColumns','wholeColumns','dateColumns','linkList'].map(y=>y+' '+x))]
   const wanted=[...signedIn,'systemusers','systemusers, page 2','organisation','publisherList','solutionList','tableList',
-    ...steps.flatMap(x=>[listOf(x),'WhoAmI','make '+x.n,listOf(x)]),...lists]
+    // First what the step names: the folder, and the tables of a column or a link.
+    ...steps.flatMap(x=>[...x.n>2?['solutionList']:[],...x.table?['tableList']:[],listOf(x),'WhoAmI','make '+x.n,listOf(x)]),...lists]
   const made=await s.type('make')
   ends(made,done)
   assert.equal(steps.length,last,'control')

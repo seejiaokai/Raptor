@@ -344,6 +344,7 @@ The findings: `D:/raptor-work/592/reads/astra-b40fcbb6ad/tables/out/astra1.md`, 
 | Standing test | Said | Says now, and why |
 |---|---|---|
 | P15 | a making reads 40 lists | 49: point 2 |
+| H1, H2 | before a step only its own list is read, then who is signed in | first the folder's list, and the tables' for a column or a link: point 2 |
 | P18 | the running number, or a table, that the comparison's list lacks: "talon_event talon_serial missing", "talon_item missing" | "gone 8", "gone 4", 10 minutes after its sending: both are on record. The code is the same |
 | T6 | a list that was not read: "talon_day unread", a difference | `FORM`: not known is no difference |
 | T6, no value of an answer in the words | a length given as text is a wrong length | the text stands in a number's format: a length that is no number is now `FORM` |
