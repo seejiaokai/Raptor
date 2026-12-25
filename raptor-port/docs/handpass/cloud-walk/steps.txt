@@ -772,6 +772,29 @@ PASS 2c the end back after three changes [saber] 0 — view - edit - board - (cl
    hunter added item 0.10 {"name":"PLANNING","str":"09:00"}
    hunter presses + Wave → note ""
    hunter adds a flying wave → "Wave added"
+   hunter presses CX → note ""
+   hunter cancelled it, reason WX → "CX DUE WX"
+   hunter presses ✕ on an item → note "Item removed — HQ ENGAGEMENT, 0845–1630, Ace"
+   hunter changes a CAT → Quals saved
+PASS 4c the week holds many kinds, the clock counts — clock 5
+PASS 4c before the mark: every number and clock opens a list with something in it — viewsched Mon "3 new" → New to you 3, 3 group(s) ; viewsched Tue "1 new" → New to you 1, 1 group(s) ; viewsched Thu "1 new" → New to you 1, 1 group(s) ; editsched Mon "3 new" → New to you 3, 3 group(s) ; editsched Tue "1 new" → New to you 1, 1 group(s) ; editsched Thu "1 new" → New to you 1, 1 group(s) ; top clock → New to you 5, 5 group(s) ; board Mon "3 new" → New to you 3, 3 group(s) ; board Mon History → New to you 3, 3 group(s) ; board Tue "1 new" → New to you 1, 1 group(s) ; board Tue History → New to you 1, 1 group(s) ; board Thu "1 new" → New to you 1, 1 group(s) ; board Thu History → New to you 1, 1 group(s)
+   (saber marks the week as seen)
+PASS 4c one Mark clears the week [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 7" · picture 4c-one-Mark-clears-the-week-saber
+      A Mon · Quals · Ace | Hunter · 13/7 09:01 | CATA → B
+      A Thu · The day | Hunter · 13/7 09:01 | Item removed — HQ ENGAGEMENT, 0845–1630, Ace
+      A Tue · Programme · SODB | Hunter · 13/7 09:00 | CX DUE WX
+      A {▾Mon · The day · 209:00} Wave added | Hunter · 13/7 09:00 // Programme item added | Hunter · 13/7 09:00
+      A {▾Mon · Programme · PLANNING · 209:00} Start— → 09:00 | Hunter · 13/7 09:00 // Item— → PLANNING | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 X 1 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 3 Formations 5 Aircraft lines 9 Sim rows 8 Duti
+PASS 4c after the mark: every number and clock opens a list with something in it — viewsched Mon "clock" → All changes 5, 3 group(s) ; viewsched Tue "clock" → All changes 1, 1 group(s) ; viewsched Thu "clock" → All changes 1, 1 group(s) ; editsched Mon "clock" → All changes 5, 3 group(s) ; editsched Tue "clock" → All changes 1, 1 group(s) ; editsched Thu "clock" → All changes 1, 1 group(s) ; top clock → All changes 7, 5 group(s) ; board Mon "clock" → All changes 5, 3 group(s) ; board Mon History → All changes 5, 3 group(s) ; board Tue "clock" → All changes 1, 1 group(s) ; board Tue History → All changes 1, 1 group(s) ; board Thu "clock" → All changes 1, 1 group(s) ; board Thu History → All changes 1, 1 group(s)
+PASS 4c Hunter: his own changes were never new to him [hunter] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 7" · picture 4c-Hunter-his-own-changes-were-never-new-to-him-hunter
+      A Mon · Quals · Ace | Hunter · 13/7 09:01 | CATA → B
+      A Thu · The day | Hunter · 13/7 09:01 | Item removed — HQ ENGAGEMENT, 0845–1630, Ace
+      A Tue · Programme · SODB | Hunter · 13/7 09:00 | CX DUE WX
+      A {▾Mon · The day · 209:00} Wave added | Hunter · 13/7 09:00 // Programme item added | Hunter · 13/7 09:00
+      A {▾Mon · Programme · PLANNING · 209:00} Start— → 09:00 | Hunter · 13/7 09:00 // Item— → PLANNING | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 X 1 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 3 Formations 5 Aircraft lines 9 Sim rows 8 Duti
+   (markMany: 174 s)
 
 === run d4 (pictures: pics/d4/)
 # markWeek · desk · chromium 159.0.8154.112 · 2026-12-25T12:59:55.283Z
@@ -780,16 +803,100 @@ PASS 2c the end back after three changes [saber] 0 — view - edit - board - (cl
    hunter types ap:1.2.prog = "PLANNING" → box "PLANNING"
    hunter types ap:1.2.str = "09:00" → box "09:00"
    hunter added item 1.2 {"name":"PLANNING","str":"09:00"}
+   hunter types ap:2.0.str = "08:05" → box "08:05"
+FAIL 4d this week, Wednesday 1 — {"view":"00100000000000","edit":"00100000000000","clock":1,"og":0,"tab":"New to you 1","dots":"Wed","groups":1}
+   (saber marks the week as seen)
+FAIL 4d this week marked — {"view":"00000000000000","edit":"00000000000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+FAIL 4d the next week still has its 1 — {"view":"01000000000000","edit":"01000000000000","clock":1,"og":0,"tab":"New to you 1","dots":"Tue","groups":2}
+   (saber marks the week as seen)
+FAIL 4d the next week marked — {"view":"00000000000000","edit":"00000000000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+FAIL 4d the next week after a reload — {"view":"00000000000000","edit":"00000000000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (markWeek: 85 s)
+
+=== run d4 (pictures: pics/d4/)
+# memberMark · desk · chromium 159.0.8154.112 · 2026-12-25T13:01:59.375Z
+   hunter presses + Item → note ""
+   hunter types ap:2.1.prog = "PLANNING" → box "PLANNING"
+   hunter types ap:2.1.str = "09:00" → box "09:00"
+   hunter added item 2.1 {"name":"PLANNING","str":"09:00"}
+   hunter types ap:3.0.str = "08:05" → box "08:05"
+   hunter types ap:3.0.end = "08:30" → box "08:30"
+PASS 4e a member, Wednesday [ranger] 1 — heading "1 new" ⓘ 0 New to you 1, 2 groups · picture 4e-a-member-Wednesday-ranger
+PASS 4e a member, Thursday [ranger] 2 — heading "2 new" ⓘ 0 New to you 2, 1 groups · picture 4e-a-member-Thursday-ranger
+   (ranger marks as seen: Wed, Thu)
+PASS 4e a member marked, Wednesday [ranger] 0 — heading "" ⓘ 0 New to you 0, 0 groups · picture 4e-a-member-marked-Wednesday-ranger
+PASS 4e a member marked, Thursday [ranger] 0 — heading "" ⓘ 0 New to you 0, 0 groups · picture 4e-a-member-marked-Thursday-ranger
+   (memberMark: 67 s)
+
+=== run d4 (pictures: pics/d4/)
+# move · desk · chromium 159.0.8154.112 · 2026-12-25T13:01:19.974Z
+   hunter moves a man → note  · MASS BRIEF now: + ADD · the seat now: Warden IP
+FAIL 2i a man moved from his seat to MASS BRIEF [saber] 1 — WRONG: view Tue heading 0 (want 1) ; edit Tue heading 0 (want 1) ; board 0 (want 1) ; ⓘ 0 (want 1) ; top clock 0 (want 1) ; New to you tab (day picked) 0 (want 1) ; New to you lists something for the day false (want true) ; New to you tab (week) 0 (want 1) ; New to you lists something for the week false (want true) ; day dots  (want Tue) ; Mark all as seen grey (want live) · view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 2i-a-man-moved-from-his-seat-to-MASS-BRIEF-saber
+      ⓘ Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Duties
+FAIL 2i every number and clock opens a list with something in it — WRONG: top clock opens an EMPTY All changes 0 · top clock → All changes 0, 0 group(s)
+   UNDO GREY: Undo
+PASS 2i the move undone, unseen [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 0" · picture 2i-the-move-undone-unseen-saber
+      ⓘ Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Duties
+   (move: 74 s)
 
 === run d4 (pictures: pics/d4/)
 # overBack · desk · chromium 159.0.8154.112 · 2026-12-25T12:59:55.283Z
    hunter types ap:2.0.str = "07:40" → box "07:40"
    (saber marks the week as seen)
+   hunter types ap:2.0.str = "07:50" → box "07:50"
+   saber types ap:2.0.str = "07:40" → box "07:40"
+PASS 2h she put his time back herself [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 3" · picture 2h-she-put-his-time-back-herself-saber
+      A {▾Wed · Programme · SODB · 309:00} Start07:50 → 07:40 | Saber · 13/7 09:00 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+PASS 2h Hunter: his own change put back by her [hunter] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Wed NEW marks 0/0 opens on "New to you 1" · picture 2h-Hunter-his-own-change-put-back-by-her-hunter
+      N *Programme · SODB | Saber · 13/7 09:00 | Start07:50 → 07:40
+      A {▾Wed · Programme · SODB · 3NEW09:00} *Start07:50 → 07:40 | Saber · 13/7 09:00 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim row
+   (hunter marks the week as seen)
+PASS 2h Hunter marks it [hunter] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 3" · picture 2h-Hunter-marks-it-hunter
+      A {▾Wed · Programme · SODB · 309:00} Start07:50 → 07:40 | Saber · 13/7 09:00 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   (overBack: 124 s)
 
 === run d4 (pictures: pics/d4/)
 # pubBack · desk · chromium 159.0.8154.112 · 2026-12-25T12:59:55.282Z
    hunter types ap:4.0.str = "07:40" → box "07:40"
    hunter presses "Publish day" → "Friday published and approved" · the day now reads ORIG
+   (saber marks the week as seen)
+   hunter types ap:4.0.str = "07:50" → box "07:50"
+   hunter types ap:4.0.str = "07:40" → box "07:40"
+PASS 2g published: a time changed and put back [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 8" · picture 2g-published-a-time-changed-and-put-back-saber
+      A {▾Fri · Programme · SODB · 309:01} Start07:50 → 07:40 | Hunter · 13/7 09:01 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duties 
+   hunter presses + Item → note ""
+   hunter types ap:4.3.prog = "PLANNING" → box "PLANNING"
+   hunter added item 4.3 {"name":"PLANNING"}
+   hunter presses ✕ on it → note "Item removed — PLANNING"
+PASS 2g published: an item added and deleted [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 11" · picture 2g-published-an-item-added-and-deleted-saber
+      A {▾Fri · The day · 709:01} Item removed — PLANNING | Hunter · 13/7 09:01 // Programme item added | Hunter · 13/7 09:01 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hun
+      A Fri · Programme · PLANNING | Hunter · 13/7 09:01 | Item— → PLANNING
+      A {▾Fri · Programme · SODB · 309:01} Start07:50 → 07:40 | Hunter · 13/7 09:01 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duties 
+   hunter types ap:4.0.str = "08:05" → box "08:05"
+   saber types ap:4.0.str = "08:10" → box "08:10"
+PASS 2g published: she set the time he changed [saber] 0 of 1 pending — view - edit 1 pending board 1 pending (clock -) ⓘ 1 clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 13" · picture 2g-published-she-set-the-time-he-changed-saber
+      A {▾Fri · Programme · SODB · 509:02} Start08:05 → 08:10 | Saber · 13/7 09:02 // Start07:40 → 08:05 | Hunter · 13/7 09:02 // Start07:50 → 07:40 | Hunter · 13/7 09:01 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 709:01} Item removed — PLANNING | Hunter · 13/7 09:01 // Programme item added | Hunter · 13/7 09:01 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hun
+      A Fri · Programme · PLANNING | Hunter · 13/7 09:01 | Item— → PLANNING
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0
+   hunter types ap:4.0.end = "08:45" → box "08:45"
+   hunter types ap:3.0.str = "08:01" → box "08:01"
+PASS 2g published 2 pending 1 new, Thursday 1 [saber] 1 of 2 pending — view - edit 2 pending board 2 pending (clock -) ⓘ 2 clock 2 tab 1/2 dots Thu,Fri NEW marks 0/0 opens on "New to you 2" · picture 2g-published-2-pending-1-new-Thursday-1-saber
+      N *Programme · SODB | Hunter · 13/7 09:02 | End0800 → 08:45
+      A *Thu · Programme · SODB | Hunter · 13/7 09:02 | Start0745 → 08:01
+      A {▾Fri · Programme · SODB · 6NEW09:02} *End0800 → 08:45 | Hunter · 13/7 09:02 // Start08:05 → 08:10 | Saber · 13/7 09:02 // Start07:40 → 08:05 | Hunter · 13/7 09:02 // Start07:50 → 07:40 | Hunter · 13/7 09:01 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start
+      A {▾Fri · The day · 709:01} Item removed — PLANNING | Hunter · 13/7 09:01 // Programme item added | Hunter · 13/7 09:01 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hun
+      A Fri · Programme · PLANNING | Hunter · 13/7 09:01 | Item— → PLANNING
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 
+   (pubBack: 182 s)
 
 === run p4 (pictures: pics/p4/)
 # kinds · phone · webkit 26.5 · 2026-12-25T12:59:58.252Z
@@ -797,6 +904,45 @@ PASS 2c the end back after three changes [saber] 0 — view - edit - board - (cl
    (saber marks the week as seen)
    hunter types ff:1.0.0.ld = "11:21" → box "11:21"
    hunter types ff:1.0.0.ld = "11:11" → box "11:11"
+   hunter presses CX → note ""
+   hunter cancelled it, reason WX → "CX DUE WX"
+   hunter presses CX on a cancelled one → note "CX DUE WX"
+   hunter restored it → "Restored"
+PASS 2e a landing time put back, a cancel restored [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 5" · picture 2e-a-landing-time-put-back-a-cancel-restored-saber
+      A {▾Mon · Programme · SODB · 209:00} Restored | Hunter · 13/7 09:00 // CX DUE WX | Hunter · 13/7 09:00
+      A {▾Tue · Flying · VL BFM · 309:00} Land11:21 → 11:11 | Hunter · 13/7 09:00 // Land11:11 → 11:21 | Hunter · 13/7 09:00 // Land10:05 → 11:11 | Hunter · 13/7 09:00
+      ⓘ Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Duties
+   hunter puts slash in a:2.0.+ → "Blade planned"
+   hunter presses the board's Undo → "Undid: a change to the schedule"
+   hunter presses ✕ on an item → note "Item removed — HQ ENGAGEMENT, 0845–1630, Ace"
+   hunter presses the board's Undo → "Undid: a change to the schedule"
+   hunter types ap:4.0.rmks = "Hall" → box "Hall"
+   hunter types ap:4.0.rmks = "" → box ""
+PASS 2e a pilot swapped and put back, an item deleted and undone, a remark put back [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 11" · picture 2e-a-pilot-swapped-and-put-back-an-item-deleted-and-undone-a-saber
+      A {▾Fri · Programme · SODB · 209:01} RemarksHall → — | Hunter · 13/7 09:01 // Remarks— → Hall | Hunter · 13/7 09:01
+      A {▾Thu · The day · 209:01} Undo — a change to the schedule | Hunter · 13/7 09:01 // Item removed — HQ ENGAGEMENT, 0845–1630, Ace | Hunter · 13/7 09:01
+      A Wed · The day | Hunter · 13/7 09:01 | Undo — a change to the schedule
+      A Wed · Programme · SODB | Hunter · 13/7 09:01 | Blade put on
+      A {▾Mon · Programme · SODB · 209:00} Restored | Hunter · 13/7 09:00 // CX DUE WX | Hunter · 13/7 09:00
+      A {▾Tue · Flying · VL BFM · 309:00} Land11:21 → 11:11 | Hunter · 13/7 09:00 // Land11:11 → 11:21 | Hunter · 13/7 09:00 // Land10:05 → 11:11 | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   hunter presses + Item → note ""
+   hunter types ap:4.3.prog = "PLANNING" → box "PLANNING"
+   hunter types ap:4.3.str = "09:00" → box "09:00"
+   hunter added item 4.3 {"name":"PLANNING","str":"09:00"}
+   hunter presses ✕ on the new item → note "Item removed — PLANNING, 09:00"
+PASS 2e an item added and deleted, unseen [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 15" · picture 2e-an-item-added-and-deleted-unseen-saber
+      A {▾Fri · The day · 209:01} Item removed — PLANNING, 09:00 | Hunter · 13/7 09:01 // Programme item added | Hunter · 13/7 09:01
+      A {▾Fri · Programme · PLANNING · 209:01} Start— → 09:00 | Hunter · 13/7 09:01 // Item— → PLANNING | Hunter · 13/7 09:01
+      A {▾Fri · Programme · SODB · 209:01} RemarksHall → — | Hunter · 13/7 09:01 // Remarks— → Hall | Hunter · 13/7 09:01
+      A {▾Thu · The day · 209:01} Undo — a change to the schedule | Hunter · 13/7 09:01 // Item removed — HQ ENGAGEMENT, 0845–1630, Ace | Hunter · 13/7 09:01
+      A Wed · The day | Hunter · 13/7 09:01 | Undo — a change to the schedule
+      A Wed · Programme · SODB | Hunter · 13/7 09:01 | Blade put on
+      A {▾Mon · Programme · SODB · 209:00} Restored | Hunter · 13/7 09:00 // CX DUE WX | Hunter · 13/7 09:00
+      A {▾Tue · Flying · VL BFM · 309:00} Land11:21 → 11:11 | Hunter · 13/7 09:00 // Land11:11 → 11:21 | Hunter · 13/7 09:00 // Land10:05 → 11:11 | Hunter · 13/7 09:00
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ Draft — not yet published AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duti
+PASS 2e every number and clock opens a list with something in it — viewsched Mon "clock" → All changes 2, 1 group(s) ; viewsched Tue "clock" → All changes 3, 1 group(s) ; viewsched Wed "clock" → All changes 2, 2 group(s) ; viewsched Thu "clock" → All changes 2, 1 group(s) ; viewsched Fri "clock" → All changes 6, 3 group(s) ; editsched Mon "clock" → All changes 2, 1 group(s) ; editsched Tue "clock" → All changes 3, 1 group(s) ; editsched Wed "clock" → All changes 2, 2 group(s) ; editsched Thu "clock" → All changes 2, 1 group(s) ; editsched Fri "clock" → All changes 6, 3 group(s) ; top clock → All changes 15, 8 group(s) ; board Mon "clock" → All changes 2, 1 group(s) ; board Tue "clock" → All changes 3, 1 group(s) ; board Wed "clock" → All changes 2, 2 group(s) ; board Thu "clock" → All changes 2, 1 group(s) ; board Fri "clock" → All changes 6, 3 group(s)
+   (kinds: 162 s)
 
 === run p4 (pictures: pics/p4/)
 # markMany · phone · webkit 26.5 · 2026-12-25T12:59:58.253Z
@@ -809,9 +955,352 @@ PASS 2c the end back after three changes [saber] 0 — view - edit - board - (cl
    hunter presses CX → note ""
    hunter cancelled it, reason WX → "CX DUE WX"
    hunter presses ✕ on an item → note "Item removed — HQ ENGAGEMENT, 0845–1630, Ace"
+   hunter changes a CAT → Quals saved
+PASS 4c the week holds many kinds, the clock counts — clock 5
+PASS 4c before the mark: every number and clock opens a list with something in it — viewsched Mon "3 new" → New to you 3, 3 group(s) ; viewsched Tue "1 new" → New to you 1, 1 group(s) ; viewsched Thu "1 new" → New to you 1, 1 group(s) ; editsched Mon "3 new" → New to you 3, 3 group(s) ; editsched Tue "1 new" → New to you 1, 1 group(s) ; editsched Thu "1 new" → New to you 1, 1 group(s) ; top clock → New to you 5, 5 group(s) ; board Mon "3 new" → New to you 3, 3 group(s) ; board Tue "1 new" → New to you 1, 1 group(s) ; board Thu "1 new" → New to you 1, 1 group(s)
+   (saber marks the week as seen)
+PASS 4c one Mark clears the week [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 7" · picture 4c-one-Mark-clears-the-week-saber
+      A Mon · Quals · Ace | Hunter · 13/7 09:00 | CATA → B
+      A Thu · The day | Hunter · 13/7 09:00 | Item removed — HQ ENGAGEMENT, 0845–1630, Ace
+      A Tue · Programme · SODB | Hunter · 13/7 09:00 | CX DUE WX
+      A {▾Mon · The day · 209:00} Wave added | Hunter · 13/7 09:00 // Programme item added | Hunter · 13/7 09:00
+      A {▾Mon · Programme · PLANNING · 209:00} Start— → 09:00 | Hunter · 13/7 09:00 // Item— → PLANNING | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 X 1 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 3 Formations 5 Aircraft lines 9 Sim rows 8 Duti
+PASS 4c after the mark: every number and clock opens a list with something in it — viewsched Mon "clock" → All changes 5, 3 group(s) ; viewsched Tue "clock" → All changes 1, 1 group(s) ; viewsched Thu "clock" → All changes 1, 1 group(s) ; editsched Mon "clock" → All changes 5, 3 group(s) ; editsched Tue "clock" → All changes 1, 1 group(s) ; editsched Thu "clock" → All changes 1, 1 group(s) ; top clock → All changes 7, 5 group(s) ; board Mon "clock" → All changes 5, 3 group(s) ; board Tue "clock" → All changes 1, 1 group(s) ; board Thu "clock" → All changes 1, 1 group(s)
+PASS 4c Hunter: his own changes were never new to him [hunter] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 7" · picture 4c-Hunter-his-own-changes-were-never-new-to-him-hunter
+      A Mon · Quals · Ace | Hunter · 13/7 09:00 | CATA → B
+      A Thu · The day | Hunter · 13/7 09:00 | Item removed — HQ ENGAGEMENT, 0845–1630, Ace
+      A Tue · Programme · SODB | Hunter · 13/7 09:00 | CX DUE WX
+      A {▾Mon · The day · 209:00} Wave added | Hunter · 13/7 09:00 // Programme item added | Hunter · 13/7 09:00
+      A {▾Mon · Programme · PLANNING · 209:00} Start— → 09:00 | Hunter · 13/7 09:00 // Item— → PLANNING | Hunter · 13/7 09:00
+      ⓘ Monday · Jul 13 · 4 X 4 X 1 ✕ Draft — not yet published AL VERSIONS COVERING MONDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 3 Formations 5 Aircraft lines 9 Sim rows 8 Duti
+   (markMany: 138 s)
+
+=== run p4 (pictures: pics/p4/)
+# markWeek · phone · webkit 26.5 · 2026-12-25T13:02:13.249Z
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+   hunter presses + Item → note ""
+   hunter types ap:1.2.prog = "PLANNING" → box "PLANNING"
+   hunter types ap:1.2.str = "09:00" → box "09:00"
+   hunter added item 1.2 {"name":"PLANNING","str":"09:00"}
+   hunter types ap:2.0.str = "08:05" → box "08:05"
+PASS 4d this week, Wednesday 1 — {"view":"0010000","edit":"0010000","clock":1,"og":0,"tab":"New to you 1","dots":"Wed","groups":1}
+   (saber marks the week as seen)
+PASS 4d this week marked — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+PASS 4d the next week still has its 1 — {"view":"0100000","edit":"0100000","clock":1,"og":0,"tab":"New to you 1","dots":"Tue","groups":2}
+   (saber marks the week as seen)
+PASS 4d the next week marked — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+PASS 4d the next week after a reload — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (markWeek: 57 s)
+
+=== run p4 (pictures: pics/p4/)
+# memberMark · phone · webkit 26.5 · 2026-12-25T13:02:16.192Z
+   hunter presses + Item → note ""
+   hunter types ap:2.1.prog = "PLANNING" → box "PLANNING"
+   hunter types ap:2.1.str = "09:00" → box "09:00"
+   hunter added item 2.1 {"name":"PLANNING","str":"09:00"}
+   hunter types ap:3.0.str = "08:05" → box "08:05"
+   hunter types ap:3.0.end = "08:30" → box "08:30"
+PASS 4e a member, Wednesday [ranger] 1 — heading "1 new" ⓘ 0 New to you 1, 2 groups · picture 4e-a-member-Wednesday-ranger
+PASS 4e a member, Thursday [ranger] 2 — heading "2 new" ⓘ 0 New to you 2, 1 groups · picture 4e-a-member-Thursday-ranger
+   (ranger marks as seen: Wed, Thu)
+PASS 4e a member marked, Wednesday [ranger] 0 — heading "" ⓘ 0 New to you 0, 0 groups · picture 4e-a-member-marked-Wednesday-ranger
+PASS 4e a member marked, Thursday [ranger] 0 — heading "" ⓘ 0 New to you 0, 0 groups · picture 4e-a-member-marked-Thursday-ranger
+   (memberMark: 47 s)
 
 === run p4 (pictures: pics/p4/)
 # pubBack · phone · webkit 26.5 · 2026-12-25T12:59:58.253Z
    hunter types ap:4.0.str = "07:40" → box "07:40"
    hunter presses "Publish day" → "Friday published and approved" · the day now reads ORIG
    (saber marks the week as seen)
+   hunter types ap:4.0.str = "07:50" → box "07:50"
+   hunter types ap:4.0.str = "07:40" → box "07:40"
+PASS 2g published: a time changed and put back [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 8" · picture 2g-published-a-time-changed-and-put-back-saber
+      A {▾Fri · Programme · SODB · 309:00} Start07:50 → 07:40 | Hunter · 13/7 09:00 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duties 
+   hunter presses + Item → note ""
+   hunter types ap:4.3.prog = "PLANNING" → box "PLANNING"
+   hunter added item 4.3 {"name":"PLANNING"}
+   hunter presses ✕ on it → note "Item removed — PLANNING"
+PASS 2g published: an item added and deleted [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 11" · picture 2g-published-an-item-added-and-deleted-saber
+      A {▾Fri · The day · 709:01} Item removed — PLANNING | Hunter · 13/7 09:01 // Programme item added | Hunter · 13/7 09:00 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hun
+      A Fri · Programme · PLANNING | Hunter · 13/7 09:01 | Item— → PLANNING
+      A {▾Fri · Programme · SODB · 309:00} Start07:50 → 07:40 | Hunter · 13/7 09:00 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duties 
+   hunter types ap:4.0.str = "08:05" → box "08:05"
+   saber types ap:4.0.str = "08:10" → box "08:10"
+PASS 2g published: she set the time he changed [saber] 0 of 1 pending — view - edit 1 pending board 1 pending (clock -) ⓘ 1 clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 13" · picture 2g-published-she-set-the-time-he-changed-saber
+      A {▾Fri · Programme · SODB · 509:01} Start08:05 → 08:10 | Saber · 13/7 09:01 // Start07:40 → 08:05 | Hunter · 13/7 09:01 // Start07:50 → 07:40 | Hunter · 13/7 09:00 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 709:01} Item removed — PLANNING | Hunter · 13/7 09:01 // Programme item added | Hunter · 13/7 09:00 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hun
+      A Fri · Programme · PLANNING | Hunter · 13/7 09:01 | Item— → PLANNING
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0
+   hunter types ap:4.0.end = "08:45" → box "08:45"
+   hunter types ap:3.0.str = "08:01" → box "08:01"
+PASS 2g published 2 pending 1 new, Thursday 1 [saber] 1 of 2 pending — view - edit 2 pending board 2 pending (clock -) ⓘ 2 clock 2 tab 1/2 dots Thu,Fri NEW marks 0/0 opens on "New to you 2" · picture 2g-published-2-pending-1-new-Thursday-1-saber
+      N *Programme · SODB | Hunter · 13/7 09:01 | End0800 → 08:45
+      A *Thu · Programme · SODB | Hunter · 13/7 09:01 | Start0745 → 08:01
+      A {▾Fri · Programme · SODB · 6NEW09:01} *End0800 → 08:45 | Hunter · 13/7 09:01 // Start08:05 → 08:10 | Saber · 13/7 09:01 // Start07:40 → 08:05 | Hunter · 13/7 09:01 // Start07:50 → 07:40 | Hunter · 13/7 09:00 // Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start
+      A {▾Fri · The day · 709:01} Item removed — PLANNING | Hunter · 13/7 09:01 // Programme item added | Hunter · 13/7 09:00 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hun
+      A Fri · Programme · PLANNING | Hunter · 13/7 09:01 | Item— → PLANNING
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 
+   (pubBack: 135 s)
+
+=== run p4 (pictures: pics/p4/)
+# undoRedo · phone · webkit 26.5 · 2026-12-25T13:02:40.007Z
+   hunter types ap:2.0.str = "07:40" → box "07:40"
+   (saber marks the week as seen)
+   hunter types ap:2.0.str = "07:50" → box "07:50"
+   hunter presses the board's Undo → "Undid: a start time"
+PASS 2b his Undo on the Board [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 3" · picture 2b-his-Undo-on-the-Board-saber
+      A Wed · The day | Hunter · 13/7 09:00 | Undo — a start time
+      A {▾Wed · Programme · SODB · 209:00} Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   hunter Redo (Redo — a start time) → note: Redid: a start time
+PASS 2b then his Redo on the week [saber] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Wed NEW marks 0/0 opens on "New to you 1" · picture 2b-then-his-Redo-on-the-week-saber
+      N {▾The day · 2NEW09:00} *Redo — a start time | Hunter · 13/7 09:00 // *Undo — a start time | Hunter · 13/7 09:00
+      N *Programme · SODB | Hunter · 13/7 09:00 | Start07:40 → 07:50
+      A {▾Wed · The day · 2NEW09:00} *Redo — a start time | Hunter · 13/7 09:00 // *Undo — a start time | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 2NEW09:00} *Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim row
+   hunter Undo (Undo — a start time) → "Undid: a start time"
+PASS 2b then Undo on the week [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 5" · picture 2b-then-Undo-on-the-week-saber
+      A {▾Wed · The day · 309:00} Undo — a start time | Hunter · 13/7 09:00 // Redo — a start time | Hunter · 13/7 09:00 // Undo — a start time | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 209:00} Start07:40 → 07:50 | Hunter · 13/7 09:00 // Start0745 → 07:40 | Hunter · 13/7 09:00
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+   (undoRedo: 60 s)
+
+=== run d5 (pictures: pics/d5/)
+# date · desk · chromium 159.0.8154.112 · 2026-12-25T13:03:43.640Z
+PASS 0 the date the app shows — Monday Jul 13 · Today DRAFT 4 X 4 Live w | clock Mon Jul 13 2026 09:00:04 GMT+0800 (GMT+08:00)
+   (date: 5 s)
+
+=== run d5 (pictures: pics/d5/)
+# markDoors · desk · chromium 159.0.8154.112 · 2026-12-25T13:03:43.639Z
+   hunter presses "Publish day" → "Friday published and approved" · the day now reads ORIG
+   (saber marks the week as seen)
+   hunter types ap:2.0.str = "08:05" → box "08:05"
+   hunter types ap:2.0.end = "08:40" → box "08:40"
+   hunter types ap:3.0.str = "08:05" → box "08:05"
+   hunter types ap:3.0.end = "08:40" → box "08:40"
+   hunter types ap:4.0.str = "08:05" → box "08:05"
+   hunter types ap:4.0.end = "08:40" → box "08:40"
+PASS 4b three days, 2 each, Friday published [saber] 2 of 2 pending — view - edit 2 pending board 2 pending (clock -) ⓘ 2 clock 6 tab 2/6 dots Wed,Thu,Fri NEW marks 0/0 opens on "New to you 6" · picture 4b-three-days-2-each-Friday-published-saber
+      N {▾Programme · SODB · 2NEW09:01} *End0800 → 08:40 | Hunter · 13/7 09:01 // *Start0745 → 08:05 | Hunter · 13/7 09:01
+      A {▾Fri · Programme · SODB · 2NEW09:01} *End0800 → 08:40 | Hunter · 13/7 09:01 // *Start0745 → 08:05 | Hunter · 13/7 09:01
+      A {▾Thu · Programme · SODB · 2NEW09:01} *End0800 → 08:40 | Hunter · 13/7 09:01 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 2NEW09:00} *End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 
+PASS 4b mark-from-view-heading: "✓ Mark all as seen" empties the list — New to you 0, 0 groups, dots Thu,Fri, Mark grey
+PASS 4b Wednesday marked from View-only Sched [saber] 0 — view - edit - board - (clock -) ⓘ - clock 4 tab 0/4 dots Thu,Fri NEW marks 0/0 opens on "New to you 4" · picture 4b-Wednesday-marked-from-View-only-Sched-saber
+      A {▾Fri · Programme · SODB · 2NEW09:01} *End0800 → 08:40 | Hunter · 13/7 09:01 // *Start0745 → 08:05 | Hunter · 13/7 09:01
+      A {▾Thu · Programme · SODB · 2NEW09:01} *End0800 → 08:40 | Hunter · 13/7 09:01 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+PASS 4b the Board History opens on New to you — New to you 2
+PASS 4b mark-from-board-history — New to you 0, 0 groups, dots Fri
+PASS 4b mark-from-pending-heading: "✓ Mark all as seen" empties the list — New to you 0, 0 groups, dots , Mark grey
+PASS 4b all three marked, each by its own door [saber] 0 of 2 pending — view - edit 2 pending board 2 pending (clock -) ⓘ 2 clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 11" · picture 4b-all-three-marked-each-by-its-own-door-saber
+      A {▾Fri · Programme · SODB · 209:01} End0800 → 08:40 | Hunter · 13/7 09:01 // Start0745 → 08:05 | Hunter · 13/7 09:01
+      A {▾Thu · Programme · SODB · 209:01} End0800 → 08:40 | Hunter · 13/7 09:01 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 
+FAIL 4b after the marks: every number and clock opens a list with something in it — WRONG: editsched Fri "2 pending" opens an EMPTY To go out · AL1 2 ; board Fri "2 pending" opens an EMPTY To go out · AL1 2 · viewsched Wed "clock" → All changes 2, 1 group(s) ; viewsched Thu "clock" → All changes 2, 1 group(s) ; viewsched Fri "clock" → All changes 7, 2 group(s) ; editsched Wed "clock" → All changes 2, 1 group(s) ; editsched Thu "clock" → All changes 2, 1 group(s) ; editsched Fri "2 pending" → To go out · AL1 2, 0 group(s) ; top clock → All changes 11, 4 group(s) ; board Wed "clock" → All changes 2, 1 group(s) ; board Wed History → All changes 2, 1 group(s) ; board Thu "clock" → All changes 2, 1 group(s) ; board Thu History → All changes 2, 1 group(s) ; board Fri "2 pending" → To go out · AL1 2, 0 group(s) ; board Fri History → All changes 7, 2 group(s)
+   hunter types ap:3.0.end = "08:50" → box "08:50"
+PASS 4b his next change after the mark [saber] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Thu NEW marks 0/0 opens on "New to you 1" · picture 4b-his-next-change-after-the-mark-saber
+      N *Programme · SODB | Hunter · 13/7 09:02 | End08:40 → 08:50
+      A {▾Thu · Programme · SODB · 3NEW09:02} *End08:40 → 08:50 | Hunter · 13/7 09:02 // End0800 → 08:40 | Hunter · 13/7 09:01 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · Programme · SODB · 209:01} End0800 → 08:40 | Hunter · 13/7 09:01 // Start0745 → 08:05 | Hunter · 13/7 09:01
+      A {▾Wed · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Thursday · Jul 16 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING THURSDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 
+   (markDoors: 166 s)
+
+=== run d5 (pictures: pics/d5/)
+# markWeek · desk · chromium 159.0.8154.112 · 2026-12-25T13:03:43.639Z
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+   hunter presses + Item → note ""
+   hunter types ap:1.2.prog = "PLANNING" → box "PLANNING"
+   hunter types ap:1.2.str = "09:00" → box "09:00"
+   hunter added item 1.2 {"name":"PLANNING","str":"09:00"}
+   hunter types ap:2.0.str = "08:05" → box "08:05"
+PASS 4d this week, Wednesday 1 — {"view":"0010000","edit":"0010000","clock":1,"og":0,"tab":"New to you 1","dots":"Wed","groups":1}
+   (saber marks the week as seen)
+PASS 4d this week marked — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+PASS 4d the next week still has its 1 — {"view":"0100000","edit":"0100000","clock":1,"og":0,"tab":"New to you 1","dots":"Tue","groups":2}
+   (saber marks the week as seen)
+PASS 4d the next week marked — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+PASS 4d the next week after a reload — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (markWeek: 75 s)
+
+=== run d5 (pictures: pics/d5/)
+# pubUndo · desk · chromium 159.0.8154.112 · 2026-12-25T13:03:43.640Z
+   hunter presses "Publish day" → "Friday published and approved" · the day now reads ORIG
+   (saber marks the week as seen)
+   hunter types ap:4.0.str = "08:05" → box "08:05"
+   hunter types ap:4.0.end = "08:40" → box "08:40"
+   hunter presses the board's Undo → "Undid: an end time"
+PASS 2j published: two times changed, one undone [saber] 1 of 1 pending — view - edit 1 pending board 1 pending (clock -) ⓘ 1 clock 1 tab 1/1 dots Fri NEW marks 0/0 opens on "New to you 1" · picture 2j-published-two-times-changed-one-undone-saber
+      N *Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 08:05
+      A {▾Fri · The day · 609:00} Undo — an end time | Hunter · 13/7 09:00 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hun
+      A {▾Fri · Programme · SODB · 2NEW09:00} End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0
+   hunter Undo (Undo — a start time) → "Undid: a start time"
+PASS 2j published: both undone [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 9" · picture 2j-published-both-undone-saber
+      A {▾Fri · The day · 709:01} Undo — a start time | Hunter · 13/7 09:01 // Undo — an end time | Hunter · 13/7 09:00 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 
+      A {▾Fri · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duties 
+   (pubUndo: 74 s)
+
+=== run p5 (pictures: pics/p5/)
+# date · phone · webkit 26.5 · 2026-12-25T13:03:43.527Z
+PASS 0 the date the app shows — Monday Jul 13 · Today DRAFT 4 X 4 Live w | clock Mon Jul 13 2026 09:00:10 GMT+0800 (GMT+08:00)
+   (date: 11 s)
+
+=== run p5 (pictures: pics/p5/)
+# markDoors · phone · webkit 26.5 · 2026-12-25T13:03:43.527Z
+   hunter presses "Publish day" → "Friday published and approved" · the day now reads ORIG
+   (saber marks the week as seen)
+   hunter types ap:2.0.str = "08:05" → box "08:05"
+   hunter types ap:2.0.end = "08:40" → box "08:40"
+   hunter types ap:3.0.str = "08:05" → box "08:05"
+   hunter types ap:3.0.end = "08:40" → box "08:40"
+   hunter types ap:4.0.str = "08:05" → box "08:05"
+   hunter types ap:4.0.end = "08:40" → box "08:40"
+PASS 4b three days, 2 each, Friday published [saber] 2 of 2 pending — view - edit 2 pending board 2 pending (clock -) ⓘ 2 clock 6 tab 2/6 dots Wed,Thu,Fri NEW marks 0/0 opens on "New to you 6" · picture 4b-three-days-2-each-Friday-published-saber
+      N {▾Programme · SODB · 2NEW09:00} *End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · Programme · SODB · 2NEW09:00} *End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Thu · Programme · SODB · 2NEW09:00} *End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 2NEW09:00} *End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 
+PASS 4b mark-from-view-heading: "✓ Mark all as seen" empties the list — New to you 0, 0 groups, dots Thu,Fri, Mark grey
+PASS 4b Wednesday marked from View-only Sched [saber] 0 — view - edit - board - (clock -) ⓘ - clock 4 tab 0/4 dots Thu,Fri NEW marks 0/0 opens on "New to you 4" · picture 4b-Wednesday-marked-from-View-only-Sched-saber
+      A {▾Fri · Programme · SODB · 2NEW09:00} *End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Thu · Programme · SODB · 2NEW09:00} *End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Wednesday · Jul 15 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING WEDNESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Du
+PASS 4b the Board History opens on New to you — New to you 2
+PASS 4b mark-from-board-history — New to you 0, 0 groups, dots Fri
+PASS 4b mark-from-pending-heading: "✓ Mark all as seen" empties the list — New to you 0, 0 groups, dots , Mark grey
+PASS 4b all three marked, each by its own door [saber] 0 of 2 pending — view - edit 2 pending board 2 pending (clock -) ⓘ 2 clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 11" · picture 4b-all-three-marked-each-by-its-own-door-saber
+      A {▾Fri · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Thu · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 2 unpublished edits AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 
+FAIL 4b after the marks: every number and clock opens a list with something in it — WRONG: editsched Fri "2 pending" opens an EMPTY To go out · AL1 2 ; board Fri "2 pending" opens an EMPTY To go out · AL1 2 · viewsched Wed "clock" → All changes 2, 1 group(s) ; viewsched Thu "clock" → All changes 2, 1 group(s) ; viewsched Fri "clock" → All changes 7, 2 group(s) ; editsched Wed "clock" → All changes 2, 1 group(s) ; editsched Thu "clock" → All changes 2, 1 group(s) ; editsched Fri "2 pending" → To go out · AL1 2, 0 group(s) ; top clock → All changes 11, 4 group(s) ; board Wed "clock" → All changes 2, 1 group(s) ; board Thu "clock" → All changes 2, 1 group(s) ; board Fri "2 pending" → To go out · AL1 2, 0 group(s)
+   hunter types ap:3.0.end = "08:50" → box "08:50"
+PASS 4b his next change after the mark [saber] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Thu NEW marks 0/0 opens on "New to you 1" · picture 4b-his-next-change-after-the-mark-saber
+      N *Programme · SODB | Hunter · 13/7 09:02 | End08:40 → 08:50
+      A {▾Thu · Programme · SODB · 3NEW09:02} *End08:40 → 08:50 | Hunter · 13/7 09:02 // End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Wed · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      A {▾Fri · The day · 509:00} Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hunter · 13/7 09:00 // Signed · CUR CK · Anvil 
+      ⓘ Thursday · Jul 16 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING THURSDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 
+   (markDoors: 138 s)
+
+=== run p5 (pictures: pics/p5/)
+# markWeek · phone · webkit 26.5 · 2026-12-25T13:03:43.527Z
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+   hunter presses + Item → note ""
+   hunter types ap:1.2.prog = "PLANNING" → box "PLANNING"
+   hunter types ap:1.2.str = "09:00" → box "09:00"
+   hunter added item 1.2 {"name":"PLANNING","str":"09:00"}
+   hunter types ap:2.0.str = "08:05" → box "08:05"
+PASS 4d this week, Wednesday 1 — {"view":"0010000","edit":"0010000","clock":1,"og":0,"tab":"New to you 1","dots":"Wed","groups":1}
+   (saber marks the week as seen)
+PASS 4d this week marked — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+PASS 4d the next week still has its 1 — {"view":"0100000","edit":"0100000","clock":1,"og":0,"tab":"New to you 1","dots":"Tue","groups":2}
+   (saber marks the week as seen)
+PASS 4d the next week marked — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+PASS 4d the next week after a reload — {"view":"0000000","edit":"0000000","clock":0,"og":0,"tab":"New to you 0","dots":"","groups":0}
+   (markWeek: 64 s)
+
+=== run p5 (pictures: pics/p5/)
+# pubUndo · phone · webkit 26.5 · 2026-12-25T13:03:43.527Z
+   hunter presses "Publish day" → "Friday published and approved" · the day now reads ORIG
+   (saber marks the week as seen)
+   hunter types ap:4.0.str = "08:05" → box "08:05"
+   hunter types ap:4.0.end = "08:40" → box "08:40"
+   hunter presses the board's Undo → "Undid: an end time"
+PASS 2j published: two times changed, one undone [saber] 1 of 1 pending — view - edit 1 pending board 1 pending (clock -) ⓘ 1 clock 1 tab 1/1 dots Fri NEW marks 0/0 opens on "New to you 1" · picture 2j-published-two-times-changed-one-undone-saber
+      N *Programme · SODB | Hunter · 13/7 09:00 | Start0745 → 08:05
+      A {▾Fri · The day · 609:00} Undo — an end time | Hunter · 13/7 09:00 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 13/7 09:00 // Signed · SKED CK · Basher | Hun
+      A {▾Fri · Programme · SODB · 2NEW09:00} End0800 → 08:40 | Hunter · 13/7 09:00 // *Start0745 → 08:05 | Hunter · 13/7 09:00
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED 1 unpublished edit AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0
+   hunter Undo (Undo — a start time) → "Undid: a start time"
+PASS 2j published: both undone [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 9" · picture 2j-published-both-undone-saber
+      A {▾Fri · The day · 709:00} Undo — a start time | Hunter · 13/7 09:00 // Undo — an end time | Hunter · 13/7 09:00 // Published — the Original | Hunter · 13/7 09:00 // Signed · APPROVED BY · Basher | Hunter · 13/7 09:00 // Signed · PLANNED BY · Basher | Hunter · 
+      A {▾Fri · Programme · SODB · 209:00} End0800 → 08:40 | Hunter · 13/7 09:00 // Start0745 → 08:05 | Hunter · 13/7 09:00
+      ⓘ Friday · Jul 17 · 0 X 0 X 0 ✕ ✓ Published — APPROVED AL VERSIONS COVERING FRIDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 0 Formations 0 Aircraft lines 0 Sim rows 2 Duties 
+   (pubUndo: 65 s)
+
+=== run d6 (pictures: pics/d6/)
+# move2 · desk · chromium 159.0.8154.112 · 2026-12-25T13:03:34.876Z
+   hunter drags the pilot onto MASS BRIEF → "" · the seat nact · MASS BRIEF + ADD
+NOTE 2i a man moved — the drag did not land: not walked
+   (move2: 39 s)
+
+=== run d7 (pictures: pics/d7/)
+# move2 · desk · chromium 159.0.8154.112 · 2026-12-25T13:04:43.928Z
+   under the pointer: {"x":401,"y":763.21875,"width":74,"height":15} nm in <span class="seat" data-slot="1.0.0.0.p" data-drag="1"><span class="puck sm" tabindex="0" data-person="nact" title="Warden · IP · instructor pilot · SXO"><span  hidden=false
+   hunter drags the pilot onto MASS BRIEF → "" · the seat nact · MASS BRIEF + ADD
+NOTE 2i a man moved — the drag did not land: not walked
+   (move2: 15 s)
+
+=== run d8 (pictures: pics/d8/)
+# move2 · desk · chromium 159.0.8154.112 · 2026-12-25T13:06:33.597Z
+   under the pointer: {"x":401,"y":763.21875,"width":74,"height":15} nm in <span class="seat" data-slot="1.0.0.0.p" data-drag="1"><span class="puck sm" tabindex="0" data-person="nact" title="Warden · IP · instructor pilot · SXO"><span  hidden=false
+   mid-drag the page reads sb-lock sb-board-up
+   hunter drags the pilot onto MASS BRIEF → "" · the seat nact · MASS BRIEF + ADD
+NOTE 2i a man moved — the drag did not land: not walked
+   (move2: 15 s)
+
+=== run d8 (pictures: pics/d8/)
+# toGoOut · desk · chromium 159.0.8154.112 · 2026-12-25T13:06:33.597Z
+   hunter presses "Publish day" → "Friday published and approved" · the day now reads ORIG
+   hunter types ap:4.0.str = "08:05" → box "08:05"
+   hunter types ap:4.0.end = "08:40" → box "08:40"
+   (saber marks the week as seen)
+PASS 4f to-go-out-from-the-week — To go out · AL1 2: Waiting to go out as AL1 · 2 changes Programme · SODB · end Hunter 13/7 09:00 08:00 → 08:40 Programme · SODB · start Hunter 13/7 09:00 07:45 → 08:05 Tap a change to go to it.
+PASS 4f to-go-out-from-the-board — To go out · AL1 2: Waiting to go out as AL1 · 2 changes Programme · SODB · end Hunter 13/7 09:00 08:00 → 08:40 Programme · SODB · start Hunter 13/7 09:00 07:45 → 08:05 Tap a change to go to it.
+   (toGoOut: 42 s)
+
+=== run p8 (pictures: pics/p8/)
+# toGoOut · phone · webkit 26.5 · 2026-12-25T13:06:30.544Z
+   hunter presses "Publish day" → "Friday published and approved" · the day now reads ORIG
+   hunter types ap:4.0.str = "08:05" → box "08:05"
+   hunter types ap:4.0.end = "08:40" → box "08:40"
+   (saber marks the week as seen)
+PASS 4f to-go-out-from-the-week — To go out · AL1 2: Waiting to go out as AL1 · 2 changes Programme · SODB · end Hunter 13/7 09:00 08:00 → 08:40 Programme · SODB · start Hunter 13/7 09:00 07:45 → 08:05 Tap a change to go to it.
+PASS 4f to-go-out-from-the-board — To go out · AL1 2: Waiting to go out as AL1 · 2 changes Programme · SODB · end Hunter 13/7 09:00 08:00 → 08:40 Programme · SODB · start Hunter 13/7 09:00 07:45 → 08:05 Tap a change to go to it.
+   (toGoOut: 27 s)
+
+=== run d9 (pictures: pics/d9/)
+# move3 · desk · chromium 159.0.8154.112 · 2026-12-25T13:08:56.665Z
+   hunter drags the pilot onto MASS BRIEF → "" · the seat: + FCP · MASS BRIEF: Warden IP + ADD
+PASS 2i a man moved from his seat to MASS BRIEF [saber] 1 — view 1 new edit 1 new board 1 new (clock -) ⓘ 1 clock 1 tab 1/1 dots Tue NEW marks 1/1 opens on "New to you 1" · picture 2i-a-man-moved-from-his-seat-to-MASS-BRIEF-saber
+      N *Programme · MASS BRIEF | Hunter · 13/7 09:00 | Warden moved in from Flying · VL BFM
+      N *Flying · VL BFM | Hunter · 13/7 09:00 | #1 FCPWarden moved out to Programme · MASS BRIEF
+      A *Tue · Programme · MASS BRIEF | Hunter · 13/7 09:00 | Warden moved in from Flying · VL BFM
+      A *Tue · Flying · VL BFM | Hunter · 13/7 09:00 | #1 FCPWarden moved out to Programme · MASS BRIEF
+      ⓘ Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published 1 new AL VERSIONS COVERING TUESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 
+PASS 2i every number and clock opens a list with something in it — viewsched Tue "1 new" → New to you 1, 2 group(s) ; editsched Tue "1 new" → New to you 1, 2 group(s) ; top clock → New to you 1, 2 group(s) ; board Tue "1 new" → New to you 1, 2 group(s) ; board Tue History → New to you 1, 2 group(s)
+   hunter Undo (Undo — a change to the schedule) → "Undid: a change to the schedule"
+PASS 2i the move undone, unseen [saber] 0 — view - edit - board - (clock -) ⓘ - clock 0 tab 0/0 dots - NEW marks 0/0 opens on "All changes 2" · picture 2i-the-move-undone-unseen-saber
+      A Tue · The day | Hunter · 13/7 09:00 | Undo — a change to the schedule
+      A Tue · Programme · MASS BRIEF | Hunter · 13/7 09:00 | Warden moved in from Flying · VL BFM
+      A Tue · Flying · VL BFM | Hunter · 13/7 09:00 | #1 FCPWarden moved out to Programme · MASS BRIEF
+      ⓘ Tuesday · Jul 14 · 4 X 4 ✕ Draft — not yet published AL VERSIONS COVERING TUESDAY No amendment has touched this day yet WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 Sim rows 5 Duties
+   (move3: 36 s)
