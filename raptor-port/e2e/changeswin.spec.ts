@@ -324,6 +324,93 @@ test.describe('the changes and ALL AVAIL windows beside the Scheduler Board, by 
   })
 })
 
+/* ANOTHER LIST STARTS AT ITS TOP (the walk of 25 Dec 26, scenario 12): Monday's list scrolled to its foot, then Tuesday's count
+   pressed, showed Tuesday's still at its foot — its newest changes out of sight, and "Mark all as seen" a press away. */
+for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
+  test.describe(`the changes window's list and where it stands — ${label}`, () => {
+    test.use({ viewport: size })
+    const list = (page: Page) => page.locator('.chgwin .cw-body')
+    const top = (page: Page) => list(page).evaluate(e => Math.round(e.scrollTop))
+    const tab = (page: Page, words: string) => page.locator('.chgwin .win-tab', { hasText: words }).click()
+    const day = (page: Page, words: string) => page.locator('.chgwin .cw-day', { hasText: words }).click()
+    /* the count on the heading behind the window: its own press, wherever the week is scrolled to */
+    const count = (page: Page, di: number) => page.locator(`#eWeek .day[data-day="${di}"] .day-head .dpend`).first().evaluate(e => (e as HTMLElement).click())
+    const scrolled = async (page: Page, to: number) => {
+      await list(page).evaluate((e, to) => { e.scrollTop = to }, to)
+      await page.waitForTimeout(100)
+      expect(await top(page), 'scrolled').toBeGreaterThan(50)
+      return top(page)
+    }
+    async function many(page: Page) {
+      await page.goto('/')
+      await signIn(page, 'hex', 'x')
+      await page.evaluate(() => { (window as any).raptorRole('admin') })
+      await go(page, 'editsched')
+      await page.evaluate(() => {
+        const w = window as any
+        /* enough lines on each day to scroll in the tallest window: every programme row's times and every jet's remarks */
+        for (const d of [0, 1]) {
+          const on = [...document.querySelectorAll<HTMLElement>(`#eWeek .day[data-day="${d}"] [data-txt]`)].map(e => e.dataset.txt!)
+          for (const k of on.filter(k => /^ap:.*\.(str|end)$/.test(k))) w.txtSet(k, k.endsWith('str') ? '05:10' : '22:10')
+          for (const k of on.filter(k => /^fr:/.test(k)).slice(0, 16)) w.txtSet(k, 'NEW REMARK')
+        }
+        w.afterSchedMutate()
+      })
+      await page.waitForTimeout(300)
+      await signOut(page)
+      await signIn(page, 'ad', 'a')
+      await go(page, 'editsched')
+      await count(page, 0)
+      await expect(page.locator('.chgwin .win-ttl')).toContainText('Monday')
+    }
+    test('another day, tab, view or grouping starts at its first line', async ({ page }) => {
+      await many(page)
+      const starts = async (what: string, press: () => Promise<unknown>) => {
+        await scrolled(page, 1e6); await press()
+        await expect.poll(() => top(page), { message: what }).toBe(0)
+      }
+      await starts('the count of another day, behind the window', () => count(page, 1))
+      await expect(page.locator('.chgwin .win-ttl')).toContainText('Tuesday')
+      await starts('the window\'s own day button', () => day(page, 'Mon'))
+      await starts('the week', () => day(page, 'Week'))
+      await starts('a tab', () => tab(page, 'All changes'))
+      await starts('a view', () => page.locator('.chgwin .cw-view button', { hasText: 'Everything' }).click())
+      await starts('Who', () => page.locator('.chgwin .cw-g-btn', { hasText: 'Who' }).click())
+      await starts('Item', () => page.locator('.chgwin .cw-g-btn', { hasText: 'Item' }).click())
+      await starts('closed and opened again', async () => { await page.click('.chgwin .win-x'); await page.click('#histBtn') })
+    })
+    test('the same list keeps his place: a change, its Undo and Redo, a fold, a tap on a line, the phone\'s bar', async ({ page }) => {
+      await many(page)
+      await tab(page, 'All changes')
+      const near = async (what: string, was: number) => expect(Math.abs(await top(page) - was), `${what}: ${was} → ${await top(page)}`).toBeLessThanOrEqual(150)
+      const foot = await list(page).evaluate(e => e.scrollHeight - e.clientHeight)
+      expect(foot, 'room to scroll').toBeGreaterThan(300)
+      let was = await scrolled(page, foot - 40)
+      await page.evaluate(() => { const w = window as any; w.txtSet('dn:0', 'A NOTE'); w.afterSchedMutate() }); await page.waitForTimeout(200)
+      await near('a change made meanwhile', was); was = await top(page)
+      for (const b of ['Undo', 'Redo']) { await page.locator(`button[aria-label^="${b}"], button[title^="${b}"]`).first().evaluate(e => (e as HTMLElement).click()); await page.waitForTimeout(200); await near(b, was); was = await top(page) }
+      /* a group in sight folded and opened again: its own height at most */
+      was = await scrolled(page, 200)
+      const head = page.locator('.chgwin .cw-gh').last()
+      await head.evaluate(e => (e as HTMLElement).click()); await page.waitForTimeout(100); expect(await top(page), 'a fold').toBe(was)
+      await head.evaluate(e => (e as HTMLElement).click()); await page.waitForTimeout(100); expect(await top(page), 'opened again').toBe(was)
+      /* a tap on a line: on a phone the panel goes to its bar, and Show brings the same list back where it stood */
+      await page.locator('.chgwin button.cw-l').nth(4).evaluate(e => (e as HTMLElement).click()); await page.waitForTimeout(500)
+      if (label === 'phone') { await expect(page.locator('.chgwin.bar')).toBeVisible(); await page.click('.chgwin.bar .cw-barbtn') }
+      expect(await top(page), 'a tap on a line').toBe(was)
+      if (label === 'phone') {
+        await page.click('.chgwin .win-hide'); await page.click('.chgwin.bar .cw-barbtn')
+        expect(await top(page), 'Hide, then Show').toBe(was)
+        /* …and another day asked for while the bar is up starts at its top */
+        await page.click('.chgwin .win-hide'); await count(page, 1)
+        if (await page.locator('.chgwin.bar').count()) await page.click('.chgwin.bar .cw-barbtn')
+        await expect(page.locator('.chgwin .win-ttl')).toContainText('Tuesday')
+        expect(await top(page), 'another day, from the bar').toBe(0)
+      }
+    })
+  })
+}
+
 /* AT ITS SMALLEST (the walk of 25 Dec 26, scenario 3): the row "Affects schedule · Everything" left the list 16px of a
    window dragged to its smallest, and its foot below the window's own edge. Measured on the tallest head there is — the days
    in two rows, "To go out · AL1" in two lines — and on the list that needs the most room, a group's heading over its first

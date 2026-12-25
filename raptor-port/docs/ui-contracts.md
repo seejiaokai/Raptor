@@ -1352,6 +1352,9 @@ history).
   "Everything" alone for a calendar note put above another or its people in another order, a bid placed or its remarks, papers or
   till date, and a man's initials, flight or remarks on Quals; anything else with no line, or more than one kind in one step,
   under "Affects schedule" (`state/changelines.ts linelessKind`).
+  **Another list starts at its top** (25 Dec 26): a new day or week, tab, view or grouping shows its first line, however far the
+  last was scrolled. The same list keeps its place while it updates under the reader, and behind the phone's slim bar
+  (`ChangesWindow.tsx useListPlace`; pinned by `e2e/changeswin.spec.ts`).
   **The keys never fall out of it:** a control that greys or goes with its own press ("✓ Mark all as seen", a day's button on
   "To go out", Hide and Show) leaves them on the tab that is on, or on the phone bar's one button. On the Scheduler Board Tab
   goes into the window from the button that opened it (below, the paragraph on the board's small menus by the keys).

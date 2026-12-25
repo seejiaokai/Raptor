@@ -158,6 +158,24 @@ function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
   }
 }
 
+/* ANOTHER LIST STARTS AT ITS TOP; THE SAME LIST KEEPS HIS PLACE (the walk of 25 Dec 26, scenario 12). The list's box is one box
+   for every day, tab, view and grouping, so a new list stood where the last one was scrolled to, its newest changes out of
+   sight. `data-list` names what is listed: when that changes the box goes to its top. An update under the reader leaves the name
+   alone, and so the scroll; the phone's slim bar takes the box away, so what comes back on the same list is put where it was. */
+function useListPlace(el: React.RefObject<HTMLDivElement | null>, open: boolean) {
+  const was = useRef<{ list?: string, box: HTMLElement, top: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!open) { was.current = null; return }
+    const box = el.current?.querySelector<HTMLElement>('.cw-body')
+    if (!box) return   // the slim bar is up
+    const w = was.current, list = box.dataset.list
+    if (w && w.list === list && w.box === box) return
+    box.scrollTop = w && w.list === list ? w.top : 0
+    was.current = { list, box, top: box.scrollTop }
+  })
+  return (e: React.UIEvent<HTMLElement>) => { if (was.current) was.current.top = e.currentTarget.scrollTop }
+}
+
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one window drawn three ways (the phone's slim bar, the item list, the who list) off one set of choices — the day, the tab, the grouping, the phone layout, History's dots — and the float-window hook; split, the hook would have to run above every early return of each part, and the window's keys, its raise over the ALL AVAIL window and its phone bar would be re-wired across parts — a rewrite with nothing for a person to gain, on a window ruled line by line (D167, D339, D345)
 export function ChangesWindow() {
   useVersion()
@@ -183,6 +201,7 @@ export function ChangesWindow() {
   const chgUp = !!w && isMember()
   useEscWindow(el, chgUp ? openKey('chg') : false, closeChanges, { id: 'chg', makeWaits: makeEscWaits })
   const keysStay = useKeysStay(el)
+  const onListScroll = useListPlace(el, chgUp)
   /* every way out hands "in front" back (the code reads of 17 Nov 26, C and E — AvailWindow.tsx) */
   useEffect(() => { if (!chgUp) return; return () => { if (gone('chg')) notify() } }, [chgUp])
   if (!w || !isMember()) return <div className="chgwin" hidden />
@@ -337,7 +356,7 @@ export function ChangesWindow() {
         </div>
       ) : null}
 
-      <div className="win-body cw-body">
+      <div className="win-body cw-body" data-list={[w.day, tab, view, w.group].join(' ')} onScroll={onListScroll}>
         {tab === 'out' ? (
           one
             /* eslint-disable-next-line react-doctor/click-events-have-key-events, react-doctor/no-static-element-interactions -- a box that hands on the press of a button drawn inside it (each day's button; each waiting change's own button, from the pending list's builder) — those buttons are the controls, each a Tab stop with Enter and Space; the box itself is no control */
