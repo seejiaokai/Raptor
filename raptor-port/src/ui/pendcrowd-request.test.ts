@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* THE CHANGES LIST NAMES A REQUEST ROW'S CROWD CHANGE BY ITS ROW, AND GOES TO IT (Fable's final read, F3 —
    [DB-READINESS] group A, phase 7).
 
@@ -23,12 +24,20 @@ import { HOOKS } from '../engine/hooks'
 import { SCHED, signOf, setDayApproved, dayHasChanges } from '../engine/publish'
 import { ensureRowIds } from '../engine/rowids'
 import { viewOfWeek } from '../engine/overlay'
-import { fillSlot, setSlotVal } from '../engine/slots'
+import { fillSlot, setSlotVal, slotVal } from '../engine/slots'
 import { writeFill } from '../state/store'
 import { setSession } from '../state/auth'
 import { rowPut } from './reqdoor'
-import { pendListHTML } from './pendlist'
+import { pendListHTML, pendKeysFor } from './pendlist'
 
+/* the first place a tap on the crowd's line tries, and who stands there (chat 593, 25 Dec 26: the line names the men behind the
+   PUCK, and the tap went to the row's first place, whoever stood in it) */
+const tapGoesTo = (words: string) => {
+  const box = document.createElement('div'); box.innerHTML = pendListHTML(TUE)
+  const line = [...box.querySelectorAll('.pl-item, .pl-sub')].filter(e => (e.textContent || '').includes(words)).pop() as HTMLElement
+  const k = pendKeysFor(line)![0]!
+  return [k, slotVal(k)]
+}
 const DSNAP = JSON.stringify(DAYS)
 const ISNAP = JSON.stringify(INPUTS)
 const TUE = 1, TUE_ISO = '2026-07-14'
@@ -117,6 +126,7 @@ describe('a request row\'s crowd change is named by its row and can be tapped (F
     expect(html).toContain('TRAINING · who it stands for')
     expect(html, 'never the nameless line').not.toContain('A placeholder')
     expect(html, 'and it is a line you can tap to go there').toMatch(/<button class="pl-item" data-plix="\d+"/)
+    expect(tapGoesTo('who it stands for'), 'to the puck, never the man above it').toEqual([`g:${TUE}.0.x0`, 'allavail'])
   })
 
   /* …and the man NAMED in the input is never one of the men behind its ALL AVAIL (the plan §4.7: the crowd written
@@ -170,5 +180,23 @@ describe('a request row\'s crowd change is named by its row and can be tapped (F
     const html = pendListHTML(TUE)
     expect(html).toContain('OPS BRIEF · who it stands for')
     expect(html).toMatch(/<button class="pl-item" data-plix="\d+"/)
+  })
+
+  /* a row nobody filed, the puck second on it — each kind of row that can hold one */
+  it.each([
+    ['a programme row', () => { (DAYS[TUE] as any).allhands = [{ prog: 'OPS BRIEF', str: '0900', end: '1700', who: ['ignite', 'allavail'] }] }, `a:${TUE}.0.1`, `a:${TUE}.0`],
+    ['a ground row', () => { (DAYS[TUE] as any).ground = [{ prog: 'OPS BRIEF', str: '0900', end: '1700', who: 'ignite', more: ['allavail'] }] }, `g:${TUE}.0.x0`, `g:${TUE}.0`],
+    ['a duty desk', () => { (DAYS[TUE] as any).dutywaves = [{ label: 'D', rows: [{ role: 'OPS BRIEF', id: 'ignite', str: '0900', end: '1700', more: ['allavail'] }] }] }, `d:${TUE}.0.0.x0`, `d:${TUE}.0.0`],
+    ['a sim', () => { (DAYS[TUE] as any).sims = { oft: [{ label: 'OPS BRIEF', str: '0900', end: '1700', p: 'ignite', w: 'allavail' }] } }, `s:${TUE}.oft.0.w`, `s:${TUE}.oft.0`],
+  ])('%s: the crowd line goes to the puck; the puck taken off, to no man at all', (_n, make, at, row) => {
+    make(); ensureRowIds(DAYS)
+    publish(TUE)
+    CROWD = ['bane', 'stiff']
+    expect(tapGoesTo('OPS BRIEF · who it stands for')).toEqual([at, 'allavail'])
+    CROWD = ['bane', 'stiff', 'plasma']
+    setSlotVal(at, '')
+    const [k, who] = tapGoesTo('OPS BRIEF · who it stands for')
+    expect(who, 'the man still on the row is not who the line is about').toBe('')
+    expect(String(k).startsWith(row + '.'), 'a place of that row').toBe(true)
   })
 })

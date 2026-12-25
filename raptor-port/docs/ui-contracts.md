@@ -1658,6 +1658,13 @@ left. As built (`interactions.ts jumpToChange`, `histbubble.ts findSeatRow` / `i
 - **Each place of a line in turn, its own row before the next place.** A To go out line carries several
   (`canonical.ts placeJump`); tried all as cells first, an extra man's removal landed on the desk's own man with his
   History pinned open.
+- **On a row that lists its men, a To go out line goes to the man it NAMES** (chat 593's walk, 25 Dec 26: "SODB ·
+  Ranger", put on beside Blade, rang Blade — the list's first place came first, whoever the line was about). A man put
+  on, or moved there, is found where he stands; a man taken off, where he stood — empty: the row's people box and the
+  sentence; taken since: whoever stands there (D733) — `canonical.ts manAt`. "Order changed" goes to the first man
+  standing. The men behind an ALL / ALL AVAIL puck: the puck, wherever on the row it stands; the puck gone, the row's
+  people box. A man taken out of an input of several on the programme: its row's people box, never the first man still
+  in it (`pendlist.ts puckPlaces`, `emptyPlace`). The loop: `histjump.test.tsx`, its `LISTS` and `SEATS`.
 - **A look at an older version is left first, on the board as on the week** — only the look; nothing is loaded.
 - **"Shown on the week, not on the board" / "shown on the scheduler board" are said only where they are TRUE** —
   of a box the other page alone draws (`onlyOn`: the programme's second line is the week's; a standby line's B box was
