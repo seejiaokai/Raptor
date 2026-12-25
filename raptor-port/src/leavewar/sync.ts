@@ -1255,16 +1255,16 @@ function publishLeaveClashes(): void {
    decided on the sheet; leave the war approved is changed on the sheet (sent back, moved or deleted) — at any time
    since the stages went (D1177; the "published" way out, "Step the war back to Bidding Closed", went with them — D827
    narrowed); leave filed on the Inputs page is changed there. */
-/** The pair in the order its sentence reads it: a CREDIT first ("work earns X but the day holds Y"); otherwise leave the
+/** The pair in the order its sentence reads it: a CREDIT first ("work earns X but the day holds Y"); otherwise a BID second,
+ *  "the bid is" (an ATT C beside a waiting LL read the wrong way round: the walk of 25 Dec 26); with no bid, leave the
  *  war APPROVED second, where the sentence puts "approved" ("The input is HL, but the bid is approved OL" — M1's code
  *  read, L5: for two absences the day's order is not fixed, so "approved" could land on the other leave). */
 export function clashPairOrder(pair: readonly [Contrib, Contrib]): [Contrib, Contrib] {
   const [x, y] = pair
   if (y.kind === 'credit' && x.kind !== 'credit') return [y, x]
   if (x.kind === 'credit') return [x, y]
-  const warOwn = (c: Contrib) => c.kind === 'absence' && !!c.lw
-  if (warOwn(x) && !warOwn(y)) return [y, x]
-  return [x, y]
+  const bidSide = (c: Contrib) => c.kind === 'request' ? 2 : c.kind === 'absence' && c.lw ? 1 : 0
+  return bidSide(x) > bidSide(y) ? [y, x] : [x, y]
 }
 
 function clashWayOut(holders: readonly Contrib[]): ClashWayOut {
