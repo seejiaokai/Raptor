@@ -27,7 +27,7 @@ const DATA = /data:[a-z]+\/[\w.+-]+;base64,[A-Za-z0-9+/=]+/gi
  *  `tags`: a piece of a page, whatever tag it opens with. */
 const toLines = (raw, tags = false) => {
   const t = String(raw ?? '').replace(DATA, '')
-  return (tags || isPage(t) ? decode(t.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/(?<=[^>\s])[ \t]*\r?\n[ \t]*(?=[^<\s])/g, isPage(t) ? ' ' : '\n').replace(BLOCK, '\n').replace(/(?<=[^\s.?!:>])<\/[^>]*>(?:<[^>]*>)*(?=[\p{Lu}\d“])|(?=<\/)(?<=(?:^|\n)[ \t]*(?:<[^<>]{0,200}>[ \t]*){0,4}\d{1,3})<\/[^>]*>(?:<[^>]*>|[ \t])*(?=\p{Lu})/gu, '. ').replace(/([.?!:])(?:<[^>]*>)+(?=[\p{L}\p{N}"“(])/gu, '$1 ').replace(/<[^>]*>/g, '')) : t).split(/\r?\n/)
+  return (tags || isPage(t) ? decode(t.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/(?<=[^>\s])[ \t]*\r?\n[ \t]*(?=[^<\s])/g, isPage(t) ? ' ' : '\n').replace(BLOCK, '\n').replace(/(?<=[^\s.?!:>])<\/[^>]*>(?:<[^>]*>)*(?=[\p{Lu}\d“])|(?<=\d)<\/[^>]*>(?:<[^>]*>|[ \t])*(?=\p{Lu})/gu, '. ').replace(/([.?!:])(?:<[^>]*>)+(?=[\p{L}\p{N}"“(])/gu, '$1 ').replace(/<[^>]*>/g, '')) : t).split(/\r?\n/)
 }
 const tidy = (l) => l.replace(/[*_#|`]/g, '').replace(/\s+/g, ' ').trim()
 const plainLine = (l) => tidy(l).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').toLowerCase()

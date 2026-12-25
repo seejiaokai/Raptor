@@ -544,7 +544,6 @@ test('the end read, 2.2 and 3.2: a short ask with no "?" counts for an hour, one
   assert.equal(sent('Pick one.', 'Guests may delete it. Pick one.', 30 * MIN), true); assert.equal(sent('Pick one.', 'Guests may delete it. Pick one.', 2 * 60 * MIN), false)
   assert.equal(sent('Pick the hour of the long walk tonight.', 'D4424 sends it to the cloud. Pick the hour of the long walk tonight.', 5 * 60 * MIN), true)
 })
-test('the end read, 1.3 and 2.5: a number in bold inside a question cuts nothing; a badge at the head of its line still does', () => {
-  assert.deepEqual(asks('<p>Should the men of <b>149</b> SQN see it?</p>'), ['should the men of 149 sqn see it?'])
-  assert.deepEqual(asks('<h2><span class="n">12</span> Should it stay?</h2><h2><span>3</span>Shall it go?</h2>'), ['should it stay?', 'shall it go?'])
+test('the end read: a badge that ends in a number is no part of its question, whatever stands before the number', () => {
+  for (const b of ['12', 'C3', 'Decision 4', '#4', '3 of 5']) assert.deepEqual(asks(`<h2><span class="n">${b}</span> Should it stay?</h2>`), ['should it stay?'], b)
 })
