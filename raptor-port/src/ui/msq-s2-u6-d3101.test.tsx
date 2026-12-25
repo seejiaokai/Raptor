@@ -385,7 +385,9 @@ describe('fix round 4, Fable 1 — the first save of sign-ins on a store that ne
    list once more, nothing of any man differs — and the count read every man as changed. The count had re-derived, row
    by row, a rule the store owns (no stored sign-in row means the seeded list). It now reads the sign-ins the store's own
    way (state/accounts.ts accountsReadFrom) before and after each command since the mark. The readers' proofs, made
-   tests; each failed on round 4 for its stated reason, the Redo pin passed. */
+   tests; each failed on round 4 for its stated reason, the Redo pin passed. Since 26 Dec 26 (redesign 2 of the refused Undo,
+   undo-wire.ts asRead) that Undo puts back the one man's row and leaves the rest stored as the app read them, so the premises
+   say so; what each case claims is as it was. */
 const storedSignIns = () => Object.keys(mem).filter(k => /(^|[^a-z])account:/.test(k) && mem[k] != null && mem[k] !== 'null').length
 describe('fix round 5 — the Undo of the first save of sign-ins changes no other man\'s access', () => {
   it('Fable 1, the count: Hunter\'s mark; Kestrel renames OSPREY (the first save), then takes it back with Undo — Hunter not changed', () => {
@@ -398,8 +400,8 @@ describe('fix round 5 — the Undo of the first save of sign-ins changes no othe
       expect(globalUndo().ok, 'premise: Kestrel\'s Undo goes').toBe(true); reload()
     })
     const mine = commandStream().slice(c0).flatMap(e => e.changes).filter(c => c.id === ACCOUNT_PFX + ACCT.hunter)
-    expect(mine.map(c => [c.before == null, c.after == null]), 'premise: his row written from nothing, then taken out again').toEqual([[true, false], [false, true]])
-    expect(storedSignIns(), 'premise: the Undo left no sign-in stored — the seeded list again').toBe(0)
+    expect(mine.map(c => [c.before == null, c.after == null]), 'premise: his row written from nothing, and left alone by the Undo (undo-wire.ts asRead)').toEqual([[true, false]])
+    expect(storedSignIns(), 'premise: the Undo put back Osprey alone — the sign-ins stay stored').toBeGreaterThan(0)
     expect(JSON.stringify(accountById(ACCT.hunter)), 'premise: nothing of Hunter\'s is different').toBe(hunter)
     expect(accessChangedSince(PID.hunter, mark)).toBe(false)
   })
@@ -429,8 +431,8 @@ describe('fix round 5 — the Undo of the first save of sign-ins changes no othe
     const undoStart = commandStream().length
     const undone = as('saber', () => globalUndo())
     expect(undone.ok, JSON.stringify(undone)).toBe(true); reload()
-    expect(storedSignIns(), 'premise: the Undo returns to the seeded list').toBe(0)
-    expect(commandStream().slice(undoStart).flatMap(e => e.changes).some(c => c.id === ACCOUNT_PFX + ACCT.hunter && c.before != null && c.after == null), 'premise: the Undo removed Hunter\'s stored copy').toBe(true)
+    expect(storedSignIns(), 'premise: the sign-ins stay stored').toBeGreaterThan(0)
+    expect(commandStream().slice(undoStart).flatMap(e => e.changes).some(c => c.id === ACCOUNT_PFX + ACCT.hunter && c.before != null && c.after == null), 'premise: the Undo leaves Hunter\'s stored copy alone').toBe(false)
     expect(JSON.stringify(accountById(ACCT.hunter)), 'premise: Hunter\'s sign-in never changed').toBe(hunter)
     expect(accessChangedSince(PID.hunter, mark), 'Kestrel\'s Save must not be refused for Osprey\'s change').toBe(false)
   })
@@ -449,7 +451,7 @@ describe('fix round 5 — the Undo of the first save of sign-ins changes no othe
     const mark = accessMark(PID.hunter)
     expect(updateAccount(ACCT.hunter, { name: 'hunter.other@mail' })).toBeNull(); reload()
     expect(globalUndo().ok, 'premise: the Undo goes').toBe(true); reload()
-    expect(storedSignIns(), 'premise: the seeded list again').toBe(0)
+    expect(storedSignIns(), 'premise: the sign-ins stay stored').toBeGreaterThan(0)
     expect(JSON.stringify(accountById(ACCT.hunter)), 'premise: Hunter exactly as he was').toBe(hunter)
     expect(accessChangedSince(PID.hunter, mark)).toBe(true)
   })

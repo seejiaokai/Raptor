@@ -27,6 +27,7 @@ export function world(seed: number, who: 'saber' | 'hunter', steps: number, only
   const say = (s: string) => { log.push(`${num(UNIT)}: ${s}`) }
   const add = (cat: string) => { found.push({ cat, log: log.slice() }) }
   const picks = () => (who === 'saber' ? units().map(u => u.id) : ['u142', 'u149'])
+  const canPick = (u: string) => picks().includes(u)
   const enter = (u: string) => { if (UNIT !== u) rawEnter(u) }
   const NAMES = ['us', 'us9', 'ad9', 'mako', 'n1', 'n2'], CS = [cs(PID.ranger), cs(PID.osprey), cs(PID.kestrel), 'Quokka', 'Zulu']
   let files = 0
@@ -69,7 +70,7 @@ export function world(seed: number, who: 'saber' | 'hunter', steps: number, only
         const to = units().find(x => x.num === m[2])?.id, dir = m[1]!.toLowerCase() as Dir
         if (!to) return `CAT names a squadron that is not there: ${r}`
         if (to === top.u) return `CAT names the squadron he is on: ${r}`
-        if (!picks().includes(to)) return `CAT names a squadron he cannot pick: ${r}`
+        if (!canPick(to)) return `CAT names a squadron he cannot pick: ${r}`
         const was = stack.find(s => s.u === to && s.d === dir)
         if (was && was.at === progress) return `CAT circle: ${r}`
         if (was) { stack.splice(stack.indexOf(was) + 1); was.at = progress; continue }

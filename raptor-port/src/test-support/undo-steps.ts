@@ -4,7 +4,7 @@ import { PEOPLE } from '../engine/people'
 import { INPUTS } from '../engine/inputs'
 import { globalRedo, globalUndo, undoState } from '../undo'
 import { _timelineEntries } from '../undo/timeline'
-import { ACCOUNTS_LIST, accountById, accountsLoad, addAccount, linkablePeople, saveAccess, seedAccounts, updateAccount } from '../state/accounts'
+import { ACCOUNTS_LIST, isAdminAccount, accountById, accountsLoad, addAccount, linkablePeople, saveAccess, seedAccounts, updateAccount } from '../state/accounts'
 import { addUnit, moveUnit, places, setPlace, unitById, unitRows, units, unitsLoad } from '../state/units'
 import { updatePersonField } from '../state/quals-write'
 import { commitNewInput } from '../ui/inputedit'
@@ -68,7 +68,7 @@ export function broken(): string[] {
     if (!a) out.push(`a right on no sign-in ${g.account}`)
     else if (a.id === ACCT.mako) continue   // (Mako's old Plan of 150, retired by his move in the set-up)
     else if (a.master) out.push(`a right on a master admin ${a.name}`)
-    else if (g.level === 'admin' && a.role !== 'admin') out.push(`a Plan on a member ${a.name}`)
+    else if (g.level === 'admin' && !isAdminAccount(a)) out.push(`a Plan on a member ${a.name}`)
     if (!unitById(g.unit)) out.push(`a right to no squadron ${g.unit}`)
     const k = g.account + ':' + g.unit
     if (held.has(k)) out.push(`two rights of one man to one squadron ${k}`)
@@ -130,7 +130,7 @@ export function act(r: ReturnType<typeof rng>, log: string[]): void {
   const k = r.n(11)
   let t = '', res: any = null
   if (k <= 2) { const l = r.of(['none', 'view', 'plan'] as const); t = `give ${nm} ${l} of ${num}`; res = saveAccess(man, { grants: { [un]: l } }) }
-  else if (k === 3) { const x = accountById(man)!.role === 'admin' ? 'main' : 'admin'; t = `${nm} role ${x}`; res = updateAccount(man, { role: x as any }) }
+  else if (k === 3) { const x = isAdminAccount(accountById(man)) ? 'main' : 'admin'; t = `${nm} role ${x}`; res = updateAccount(man, { role: x as any }) }
   else if (k === 4) { const m = !(accountById(man) as any).master; t = `${nm} master ${m}`; res = saveAccess(man, { role: 'admin', master: m }) }
   else if (k === 5) { const n = r.of(NAMES); t = `${nm} named ${n}`; res = saveAccess(man, { name: n }) }
   else if (k === 6) { const p = r.of([PID.ranger, PID.osprey, PID.hunter, PID.kestrel]), c = r.of([...CS, 'Ranger7', 'Osprey7']); t = `${p} called ${c}`; res = updatePersonField(p, { callsign: c } as any) }
