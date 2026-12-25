@@ -36,12 +36,12 @@
 22. PASS its window offers no date, as the order records (e5-note-window)
 23. NOT DONE over a month's end: July does not draw 1 August
 
-24. NOT DONE fit, wrapping, exact looks: for the PC
+24. NOT DONE fit, wrapping, looks: the PC
 
 ## Notes
 
 - Other FAIL lines in steps.txt: script misreadings, passed when repeated from a fresh browser, except the month's end (23).
-- One sign-in by Hunter stalled 20 seconds with five walks running; its repeat passed. Cause unknown.
+- One sign-in by Hunter stalled 20 seconds under load; its repeat passed. Cause unknown.
 - In steps.txt "live" means that main build. Pushed once, at the end.
 
 Pictures: 170. Branch: claude/cloud-walk-595-fixes-4
