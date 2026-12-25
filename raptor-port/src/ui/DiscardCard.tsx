@@ -99,7 +99,13 @@ function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTML
   const end = own ? head + high : document.documentElement.clientHeight || window.innerHeight
   let bottom = head
   if (typeof document.elementsFromPoint === 'function') {
-    const xs = [0.2, 0.5, 0.8].map(f => Math.round((r ? r.left : 0) + (r ? r.width : window.innerWidth) * f))
+    /* THE PAGE IS ASKED ACROSS THE FORM'S OWN COLUMNS (25 Dec 26, the look of the redesign): what is pinned beside a form covers none of it.
+       Asked across the whole screen, Admin's column of sections, which stays put at the page's side, was taken to lie over the form
+       wherever a place fell on it (a window 1229 wide): all down to its foot, 286 of 420, was "out of sight", so a box in plain sight
+       was moved (against 142 A) and a name line stood 135 lower than it need. (A form with no width, not drawn: the screen's, as before) */
+    const fr = own ? null : form.getBoundingClientRect()
+    const across = r ?? (fr && fr.width > 0 ? fr : { left: 0, width: window.innerWidth })
+    const xs = [0.2, 0.5, 0.8].map(f => Math.round(across.left + across.width * f))
     for (let y = head + 1; y < head + high / 2; y += 6) {
       let hit = false
       for (const x of xs) for (const el of document.elementsFromPoint(x, y)) {
@@ -122,20 +128,39 @@ function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTML
 }
 /** the box brought into sight, only where it is out of it, by each scroller round it in turn. A form the scroller moves whole: its top
  *  just under everything pinned (06A), and the box itself where the form is too tall. A form that holds the scroller, or is it: the box,
- *  by the shorter way */
+ *  by the shorter way.
+ *
+ *  THE SIGHT IS READ AGAIN WHERE THE MOVE LEFT THE PAGE (25 Dec 26, the walk's R2-4; his D3413 142 A). What is pinned is found by what lies
+ *  at the scroller's top as it stands, and a part that sticks only once the page has moved is not there yet: with Admin → Users' list at
+ *  its top the search row stands at rest under the page's heading, so the top bar alone was counted, the row's name line was sent to just
+ *  under the bar, and the search row, pinned by that very move, covered it (on a phone the top of his box too). No guess at what will pin
+ *  is made: the move is made, the sight is read again, and where it is no longer the sight the move was aimed by, the move is aimed again
+ *  by the new one. All of it inside the press, before the browser draws: one move to the eye (D991), and the keys still his iPhone's */
+const LOOKS = 3
 function bringIntoView(form: HTMLElement, box: HTMLElement, ignore: HTMLElement | null): void {
   for (const sc of scrollersOf(box)) {
     const own = sc instanceof HTMLElement ? sc : null
-    const { top, foot, whole } = sightOf(sc, form, box, ignore), aim = top + 10
-    const b = box.getBoundingClientRect()
-    if (b.top >= top && b.bottom <= foot) continue
-    let dy: number
-    if (whole) {
-      dy = form.getBoundingClientRect().top - aim
-      if (b.bottom - dy > foot) dy = b.top - aim
-    } else dy = b.top < top ? b.top - aim : Math.min(b.bottom - foot + 10, b.top - aim)
-    if (own) own.scrollTop += dy
-    else window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })
+    const at = (): number => (own ? own.scrollTop : window.scrollY)
+    let aimed: { top: number; foot: number } | null = null
+    for (let look = 0; look < LOOKS; look++) {
+      const { top, foot, whole } = sightOf(sc, form, box, ignore), aim = top + 10
+      /* (the sight the last move was aimed by still stands: the move was right) */
+      if (aimed && Math.abs(top - aimed.top) < 1 && Math.abs(foot - aimed.foot) < 1) break
+      const b = box.getBoundingClientRect()
+      /* nothing moves while the box is in sight (142 A); a form moved whole is, after its move, asked for its first line instead */
+      if (b.top >= top && b.bottom <= foot && !(aimed && whole)) break
+      let dy: number
+      if (whole) {
+        dy = form.getBoundingClientRect().top - aim
+        if (b.bottom - dy > foot) dy = b.top - aim
+      } else dy = b.top < top ? b.top - aim : Math.min(b.bottom - foot + 10, b.top - aim)
+      const was = at()
+      if (own) own.scrollTop += dy
+      else window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })
+      /* (at its end, or not a scroller that answers: nothing more to read) */
+      if (at() === was) break
+      aimed = { top, foot }
+    }
   }
 }
 /** where the keys go back: the box typed in last, inside a form the card named; else the first box of the first form. A form with nothing to type

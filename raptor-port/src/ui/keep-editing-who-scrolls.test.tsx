@@ -454,6 +454,48 @@ describe('row 1, a row opened on Admin (D3413, 142 A): the row 200 above the scr
     expect(document.activeElement).toBe(last)
     expect(m.page, 'the box’s own top to 66').toEqual([-186])
   })
+  /* WHAT PINS ONLY AS THE PAGE MOVES (the walk of 25 Dec 26, R2-4): with the list at its top the search row stands at rest under the page's
+     heading, 150 to 186, and sticks under the bar once the page has moved (its fill reaches the bar: one pinned stretch, top to foot). The page here moves as a page does: every box by the move, the
+     search row no higher than its sticking place. The real browser holds the real page (e2e/msq-guard-discard-rows.spec.ts, its last cases) */
+  it('the list at its top, the row far under the fold, the search row not pinned yet: the name ends under the search row the move pinned, not behind it', async () => {
+    await app('hunter'); await OPEN.userrow!.open()
+    await another('#accEdRole, #accGiveRole')
+    const last = $('#accEdRole, #accGiveRole') as HTMLElement, form = last.closest('.acc-edit') as HTMLElement, row = form.closest('.acc-row') as HTMLElement
+    const search = $('#accTop') as HTMLElement
+    await press($('#logout'), 'the top bar’s Logout')
+    const pin: Box = { el: search, top: 150, bottom: 186, css: { position: 'sticky' }, met: true }
+    const flow: Box[] = [{ el: row, top: 2900, bottom: 3200 }, { el: form, top: 2950, bottom: 3190 }, ...[...form.querySelectorAll('*')].map(el => ({ el, top: 2980, bottom: 3010 }))]
+    measured([bar(), pin, ...flow])
+    let y = 0
+    const moves: number[] = []
+    vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => y)
+    vi.spyOn(window, 'scrollBy').mockImplementation(((o: ScrollToOptions) => {
+      const dy = o.top ?? 0
+      moves.push(Math.round(dy)); y += dy
+      for (const b of flow) { b.top -= dy; b.bottom -= dy }
+      pin.top = Math.max(150 - y, 56); pin.bottom = pin.top + 36
+    }) as typeof window.scrollBy)
+    await keep()
+    expect(document.activeElement).toBe(last)
+    expect([pin.top, pin.bottom], 'the premise: the move pinned the search row').toEqual([56, 92])
+    expect(flow[0]!.top, 'the row’s top 10 under the search row').toBe(102)
+    expect(moves, 'aimed by the bar alone, then again by what the move pinned: both inside the one press').toEqual([2834, -36])
+  })
+  it('Admin’s column of sections, pinned at the page’s side down to 300, the box in sight beside it at 200: it lies over none of the row, and nothing moves', async () => {
+    await app('hunter'); await OPEN.userrow!.open()
+    await another('#accEdRole, #accGiveRole')
+    const last = $('#accEdRole, #accGiveRole') as HTMLElement, form = last.closest('.acc-edit') as HTMLElement, row = form.closest('.acc-row') as HTMLElement
+    const rail = $('#page-admin .adm-rail') as HTMLElement
+    expect(!!rail && !rail.contains(row), 'the premise: the column stands beside the list, not round it').toBe(true)
+    await press($('#logout'), 'the top bar’s Logout')
+    const m = measured([bar(), { el: rail, top: 56, bottom: 300, css: { position: 'sticky' }, met: true }, { el: row, top: 150, bottom: 400 }, { el: form, top: 180, bottom: 390 }, { el: last, top: 200, bottom: 230 }])
+    /* (the column is met only in its own columns, left of 400; the row and every box in it stand 440 to 1000) */
+    const all = doc.elementsFromPoint
+    doc.elementsFromPoint = (x: number, y: number) => (all(x, y) as Element[]).filter(el => el !== rail || x < 400)
+    await keep()
+    expect(document.activeElement).toBe(last)
+    expect(m.page, 'the page is not scrolled').toEqual([])
+  })
 })
 
 /* A FORM WITH NOTHING TO TYPE IN: "Every Monday" is buttons and dates alone, so no box was found, the keys were left where they were and a choice

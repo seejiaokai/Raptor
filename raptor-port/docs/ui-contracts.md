@@ -2047,6 +2047,10 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   A window fixed to the screen that scrolls itself (the one-day window) is one of them. The page comes last, and never for a box
   in a window fixed to the screen. Never counted as pinned at the top: what reaches the foot, a window's own shade among them, and a question
   card, the one asking included. In a real browser: `e2e/msq-guard-discard.spec.ts`, its last describe.
+  **The sight is read again where the move left the page** (25 Dec 26, at most three looks, all inside the press): a part that sticks only once
+  the page has moved, as Admin → Users' search row does from the top of the list, is not there at the first look, and covered the name. And the
+  page is asked across the form's own width: what is pinned beside a form (Admin's column of sections) covers none of it. Pins:
+  `e2e/msq-guard-discard-rows.spec.ts`, its last cases.
   **One body for every "Keep editing"** (`DiscardCard.tsx backToHisBox`; 25 Dec 26): the Input window's own two questions, "Close it and lose
   them?" and "Open another's input and lose them?", in the window and in the schedule's pop-up, call it too, by the button, by Escape and by a
   press off the card. The box is brought into sight, the window in front, the keys in the box. A new question about typed work that may be

@@ -224,3 +224,61 @@ test.describe('G1-5 at a desktop only', () => {
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-editing]')), { message: 'the keys in Hex\'s row' }).toBe(true)
   })
 })
+
+/* "KEEP EDITING" WITH THE LIST AT ITS TOP (the walk of 25 Dec 26, R2-4; his D3413 142 A, D3442): the row is far down the list, he scrolls
+   back up to its top, and asks to log out. At the top the search row is not pinned yet: it stands at rest under the page's heading and
+   pins only as the page moves. Sent to just under the top bar, the row's name line stood behind the search row that the same move pinned
+   (on a phone the top of his box too). Seen in a real browser only: jsdom lays nothing out. And on a short window, 1229 by 420, Admin's
+   column of sections, pinned at the page's side, was taken to lie over the row: a box in plain sight was moved (142 A: only when it is
+   out of view). */
+const SHORT = { width: 1229, height: 420 }
+/* what a point of the screen meets, as he sees it: `sel` is on top at its own left middle, and stands whole on the screen */
+const seen = (page: Page, sel: string) => page.evaluate(s => {
+  const el = document.querySelector<HTMLElement>(s)!, r = el.getBoundingClientRect()
+  const h = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2)
+  return { onTop: !!h && (h === el || el.contains(h)), whole: r.top >= 0 && r.bottom <= window.innerHeight }
+}, sel)
+const logoutAsked = async (page: Page, touch: boolean) => {
+  if (await page.locator('#logout').isVisible()) await hit(page, '#logout', touch)
+  else { await hit(page, '#burger', touch); await page.waitForSelector('#drawer.open'); await hit(page, '#drawerLogout', touch) }
+  await page.waitForSelector(CARD)
+}
+for (const [name, size, touch] of [['his iPhone', PHONE, true], ['a desktop', DESK, false], ['a short window', SHORT, false]] as const) {
+  test.describe(`Keep editing from the top of the list, at ${name}`, () => {
+    test.use({ viewport: size, hasTouch: touch })
+    test('Hex\'s row under the fold, the list at its top, Logout: Keep editing — his name in sight above his box, neither behind the pinned search row', async ({ page }) => {
+      await login(page)
+      await users(page)
+      await hexTwoBoxes(page, touch)
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }))
+      expect(await page.evaluate(s => document.querySelector(s)!.getBoundingClientRect().top > window.innerHeight, `${HEX} .acc-tap`), 'the premise: his row is under the fold').toBe(true)
+      await logoutAsked(page, touch)
+      await hit(page, '[data-testid="discard-stay"]', touch)
+      await expect(page.locator(CARD)).toHaveCount(0)
+      const keys = await page.evaluate(() => (document.activeElement?.closest('[data-editing]') ? document.activeElement.id : null))
+      expect(['accEdName', 'accEdRole'], 'the keys in a box of his row').toContain(keys)
+      expect(await seen(page, `${HEX} .acc-name`), 'his name: on top where it stands, whole on the screen').toEqual({ onTop: true, whole: true })
+      expect(await seen(page, `#${keys}`), 'the box with the keys: the same').toEqual({ onTop: true, whole: true })
+      /* (one move: where it stands now is where it stays) */
+      const at = await page.evaluate(() => window.scrollY)
+      await page.waitForTimeout(400)
+      expect(await page.evaluate(() => window.scrollY), 'no move after it').toBe(at)
+    })
+  })
+}
+test.describe('Keep editing on a short window, the box in plain sight', () => {
+  test.use({ viewport: SHORT })
+  test('Hex\'s box in sight beside Admin\'s column of sections, Logout: Keep editing moves nothing (142 A)', async ({ page }) => {
+    await login(page)
+    await users(page)
+    await hexTwoBoxes(page, false)
+    /* his row's top 200 down the window: under the pinned search row, his box in sight, the column of sections standing beside it */
+    await page.evaluate(s => window.scrollBy({ top: document.querySelector(s)!.getBoundingClientRect().top - 200, behavior: 'instant' as ScrollBehavior }), `${HEX} .acc-tap`)
+    expect(await seen(page, '#accEdRole'), 'the premise: his box is in sight').toEqual({ onTop: true, whole: true })
+    const at = await page.evaluate(() => window.scrollY)
+    await logoutAsked(page, false)
+    await page.locator('[data-testid="discard-stay"]').click()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    expect(await page.evaluate(() => window.scrollY), 'the page where he left it').toBe(at)
+  })
+})
