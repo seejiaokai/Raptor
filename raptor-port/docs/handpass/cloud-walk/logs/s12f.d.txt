@@ -1,0 +1,23 @@
+== step 12 a second plan · desktop · browser 159.0.8154.112 · the walked build
+Thursday B {"br":"15:00"}
+Friday, first plan, B {"br":"15:00"}
+second plan made; the button reads “Plan B
+▾”
+B on the second plan {"br":""}
+AGREE d12f1-second-no-B: list “Vandal” · seated true · warning [] · times null / null
+  plans: ["sel:dr1=Plan Atap to make it the live day","live=Plan B ●live now — this is what publishes","dup=+ Alt Plan"]
+  now “Plan A
+▾”, B “15:00”
+AGREE d12f2-first-B1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+  plans: ["live=Plan A ●live now — this is what publishes","sel:dr2=Plan Btap to make it the live day","dup=+ Alt Plan"]
+  now “Plan B
+▾”, B “”
+AGREE d12f3-second-again: list “Vandal” · seated true · warning [] · times null / null
+after a reload: “Plan B
+▾”, B “”
+AGREE d12f4-reload-second: list “Vandal” · seated true · warning [] · times null / null
+  plans: ["sel:dr1=Plan Atap to make it the live day","live=Plan B ●live now — this is what publishes","dup=+ Alt Plan"]
+  now “Plan A
+▾”, B “15:00”
+AGREE d12f5-reload-first: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+page errors []

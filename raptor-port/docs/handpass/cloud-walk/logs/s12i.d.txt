@@ -1,0 +1,19 @@
+== the lead: nothing typed, Outlaw on SC PM · desktop · browser 159.0.8154.112 · the walked build
+SC PM: R “” B “” START 13:00
+a-alone: warnings on Outlaw before ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h."]
+   list: Outlaw — crew rest — not clear until 10:45 [STRUCK]
+   seated, note “Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h.” warnings ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h.","Outlaw — Long day: 13h00 (limit 12h), 06:00 → 19:00"]
+a2-spare: warnings on Outlaw before ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h."]
+   list: Outlaw
+   seated, note “Outlaw planned” warnings ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h."]
+b-with-mate: warnings on Outlaw before ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h."]
+   list: Outlaw — crew rest — not clear until 10:45 [STRUCK]
+   seated, note “Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h.” warnings ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h.","Outlaw — Long day: 13h00 (limit 12h), 06:00 → 19:00"]
+BB: START  END 
+c-bb-nothing-typed: warnings on Echo before []
+   list: Echo
+   seated, note “Echo planned” warnings []
+d-bb-nothing-typed-mate: warnings on Echo before []
+   list: Echo
+   seated, note “Echo planned” warnings []
+page errors []

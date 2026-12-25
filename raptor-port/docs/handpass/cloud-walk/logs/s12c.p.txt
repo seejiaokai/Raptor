@@ -1,0 +1,11 @@
+== step 12 the day before changed · phone · browser 26.5 · the walked build
+board, Friday seat pressed, Thursday nothing typed: Vandal
+  over to Thursday, strip “”; B {"br":""}
+  back on Friday, strip “”
+  the seat pressed: Vandal
+week, Friday seat pressed: pressed: Planning FCP · AV NIGHTSC NIGHT current only · shift 19:00–07:00✕ → Vandal
+  Thursday B cleared on the week, reads “”: pressed: Planning FCP · AV NIGHTSC NIGHT current only · shift 19:00–07:00✕ → Vandal
+  Thursday B 1500 on the week, reads “15:00”: pressed: Planning FCP · AV NIGHTSC NIGHT current only · shift 19:00–07:00✕ → Vandal — crew rest — not clear until 19:00 [STRUCK]
+  Undo: no seat pressed → Vandal
+  Redo: no seat pressed → Vandal — already tasked today, but you can still plan him
+page errors []

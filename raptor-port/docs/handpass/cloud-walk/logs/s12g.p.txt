@@ -1,0 +1,6 @@
+== step 12 the lead: B typed with the crew list open · phone · browser 26.5 · the walked build
+a-day-changed: under the B box’s middle lies the crew list (its drawer is open)
+  typed 1500 → {"br":""}
+b-list-shut: under the B box’s middle lies the B box itself
+  typed 1500 → {"br":"15:00"}
+page errors []

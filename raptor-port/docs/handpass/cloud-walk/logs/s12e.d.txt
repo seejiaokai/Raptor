@@ -1,0 +1,16 @@
+== step 12 two reasons, and the day after · desktop · browser 159.0.8154.112 · the walked build
+  a-nobody-on-line: Scope — already on OPS-O duty 12:00–17:00 [STRUCK]
+  a-nobody-on-line: Wisp — off in lieu (OIL) — OIL — CO approved, post-detachment [STRUCK]
+  a-nobody-on-line: Bolt — already on MEDICAL APPT 13:30–15:00 [STRUCK]
+  a-nobody-on-line: Outlaw — crew rest — not clear until 10:45 [STRUCK]
+  b-mate-on-line: Scope — already on OPS-O duty 12:00–17:00 [STRUCK]
+  b-mate-on-line: Wisp — off in lieu (OIL) — OIL — CO approved, post-detachment [STRUCK]
+  b-mate-on-line: Bolt — already on MEDICAL APPT 13:30–15:00 [STRUCK]
+  b-mate-on-line: Outlaw — crew rest — not clear until 10:45 [STRUCK]
+  Scope seated: ["Scope — Conflict: OPS-O duty 12:00–17:00 & SC PM 13:00–19:00","Scope — Crew rest: Monday duty ended 21:30 → clear 09:30. SC PM in-time 09:00: 11h30 rest, needs 12h."]
+  Wisp seated: ["Wisp — On leave + planned: SC PM 13:00–19:00. Reason: OIL — CO approved, post-detachment","Wisp — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."]
+  Bolt seated: ["Bolt — Conflict: SC PM 13:00–19:00 & MEDICAL APPT 13:30–15:00","Bolt — Crew rest: Monday duty ended 21:30 → clear 09:30. SC PM in-time 09:00: 11h30 rest, needs 12h."]
+  Vandal on Friday B 1500; Thursday’s empty line, B 1500: Vandal
+  seated on Thursday: note “Fri · Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.” ["Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"]
+  the same with Saber on the line: Vandal — crew rest — breaks Friday: he must be gone by 03:00 (next day) [STRUCK]
+page errors []

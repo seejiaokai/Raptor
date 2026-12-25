@@ -1,0 +1,8 @@
+== step 12 every man, part 3 of 3 · desktop · browser 159.0.8154.112 · the walked build
+PM B {"br":"09:00"}
+  AGREE “Outlaw — crew rest — not clear until 10:45 [STRUCK]” · seated true · ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h.","Outlaw — Busy before SC PM: VL BFM 07:40–10:35 is between his 09:00 in-time and the 13:00 start","Outlaw — 1 person is double turning: Outlaw","Outlaw — Long day: 13h00 (limit 12h), 06:00 → 19:00"]
+  AGREE “Saber — crew rest — not clear until 11:10 [STRUCK]” · seated true · ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."]
+  DIFFER “Scope — already on OPS-O duty 12:00–17:00 [STRUCK]” · seated true · ["Scope — Conflict: OPS-O duty 12:00–17:00 & SC PM 13:00–19:00","Scope — Crew rest: Monday duty ended 21:30 → clear 09:30. SC PM in-time 09:00: 11h30 rest, needs 12h."]
+  DIFFER “Bolt — already on MEDICAL APPT 13:30–15:00 [STRUCK]” · seated true · ["Bolt — Conflict: SC PM 13:00–19:00 & MEDICAL APPT 13:30–15:00","Bolt — Crew rest: Monday duty ended 21:30 → clear 09:30. SC PM in-time 09:00: 11h30 rest, needs 12h."]
+men seated 17, agree 15
+page errors []

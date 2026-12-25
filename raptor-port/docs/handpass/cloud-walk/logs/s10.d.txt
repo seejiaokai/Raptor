@@ -1,0 +1,12 @@
+== step 10 · desktop · browser 159.0.8154.112 · the walked build
+Common Programme item: START 15:30 END 16:30
+AVALON START/END 19:00 07:00
+a-before: the count “45”, the window “⠿ This event Jul 18 · 15:30–16:30 ✕ Who’s available 45 PILOTS · 28 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP Piston IP Ranger IP Saber IP Sidewinder IP Trident IP Vandal IP Warden IP Ace A Drifter A Saint B Gambit C Nomad C Outlaw C Ridge C Diesel D Vapor D Recon O Talisman O Wildcard O WSOS · 17 Basher IW Echo IW Ledger IW Quill IW Relay IW Scope IW Static IW Cinder B Rune B Cutter C Dash C Ghost C Grit C Hex C Ryder C Vector C Wisp C who is free as things stand now Tap a puck for why.”
+a-before: OIL Earn on, Vandal: marks ["Vandal — [seat oilpk off] “Vandal — this kind of event earns nothing by default; tap to credit him”"] · every puck of his ["Vandal · IP · instructor pilot"]
+B {"br":"15:00"}
+b-B1500: the count “All 45 earn”, the window “⠿ This event Jul 18 · 15:30–16:30 ✕ Who’s available 45 PILOTS · 28 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP Piston IP Ranger IP Saber IP Sidewinder IP Trident IP L Vandal IP Long day: 16h00 (limit 12h), 15:00 → 07:00 Warden IP Ace A Drifter A Saint B Gambit C Nomad C Outlaw C Ridge C Diesel D Vapor D Recon O Talisman O Wildcard O WSOS · 17 Basher IW Echo IW Ledger IW Quill IW Relay IW Scope IW Static IW Cinder B Rune B Cutter C Dash C Ghost C Grit C Hex C Ryder C Vector C Wisp C who is free as things stand now Tap a puck for why. One man is flagged.”
+b-B1500: OIL Earn on, Vandal: marks ["Vandal FO [seat oilpk on] “Vandal earns a full day — tap to take him off this event”"] · every puck of his ["Vandal · IP · instructor pilot"]
+B {"br":""}
+c-B-cleared: the count “45”, the window “⠿ This event Jul 18 · 15:30–16:30 ✕ Who’s available 45 PILOTS · 28 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP Piston IP Ranger IP Saber IP Sidewinder IP Trident IP Vandal IP Warden IP Ace A Drifter A Saint B Gambit C Nomad C Outlaw C Ridge C Diesel D Vapor D Recon O Talisman O Wildcard O WSOS · 17 Basher IW Echo IW Ledger IW Quill IW Relay IW Scope IW Static IW Cinder B Rune B Cutter C Dash C Ghost C Grit C Hex C Ryder C Vector C Wisp C who is free as things stand now Tap a puck for why.”
+c-B-cleared: OIL Earn on, Vandal: marks ["Vandal — [seat oilpk off] “Vandal — this kind of event earns nothing by default; tap to credit him”"] · every puck of his ["Vandal · IP · instructor pilot"]
+page errors []

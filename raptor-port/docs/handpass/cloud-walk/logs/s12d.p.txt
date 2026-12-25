@@ -1,0 +1,12 @@
+== step 12 a published day · phone · browser 26.5 · the walked build
+Thursday B {"br":"15:00"}
+Thursday published: ORIG ORIG
+Friday published, nothing typed: ORIG ORIG
+AGREE p12d2-fri-out-nothing-typed: list “Vandal” · seated true · warning [] · times null / null
+B typed on the published Friday {"br":"15:00"}
+AGREE p12d3-fri-out-B1500: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+B cleared on the published Thursday {"br":""}
+AGREE p12d4-fri-thu-B-cleared: list “Vandal” · seated true · warning ["Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times null / null
+Undo (Thursday’s B back)
+AGREE p12d5-fri-after-undo: list “Vandal — crew rest — not clear until 19:00 [STRUCK]” · seated true · warning ["Vandal — Crew rest: Thursday duty ended 07:00 → clear 19:00. AVALON NIGHT in-time 15:00: 8h rest, needs 12h.","Vandal — Long day: 16h00 (limit 12h), 15:00 → 07:00"] · times 19:00 / 19:00
+page errors []

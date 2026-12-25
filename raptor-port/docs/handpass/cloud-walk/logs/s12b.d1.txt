@@ -1,0 +1,7 @@
+== step 12 every man, part 1 of 3 · desktop · browser 159.0.8154.112 · the walked build
+PM B {"br":"09:00"}
+  AGREE “Piston — crew rest — not clear until 10:45 [STRUCK]” · seated true · ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."]
+  AGREE “Echo — crew rest — not clear until 11:10 [STRUCK]” · seated true · ["Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h.","Echo — Busy before SC PM: Sim EP-5 09:30–11:00 is between his 09:00 in-time and the 13:00 start"]
+  AGREE “Relay — crew rest — not clear until 10:45 [STRUCK]” · seated true · ["Relay — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."]
+men seated 18, agree 18
+page errors []

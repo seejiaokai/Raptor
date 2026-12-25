@@ -1,0 +1,14 @@
+== step 1 desktop browser 159.0.8154.112
+SC PM line {"br":"09:00"}
+rear seat, struck by rest: []
+DIFFER main-d1a-main-front-piston: list “Piston” · seated true · warning ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."] · times null / 10:45
+DIFFER main-d1b-main-front-saber: list “Saber” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times null / 11:10
+DIFFER main-d1c-main-rear-piston: list “Piston” · seated true · warning ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM in-time 09:00: 10h15 rest, needs 12h."] · times null / 10:45
+DIFFER main-d1e-spare-front: list “Saber” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. SC PM in-time 09:00: 9h50 rest, needs 12h."] · times null / 11:10
+avalon {"to":"13:00","ld":"19:00","br":"09:00"}
+DIFFER main-d1f-avalon-front: list “Saber” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. AVALON NIGHT in-time 09:00: 9h50 rest, needs 12h."] · times null / 11:10
+DIFFER main-d1g-avalon-rear: list “Piston” · seated true · warning ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. AVALON NIGHT in-time 09:00: 10h15 rest, needs 12h."] · times null / 10:45
+bb {"to":"13:00","ld":"19:00","br":"09:00"}
+DIFFER main-d1f-bb-front: list “Saber” · seated true · warning ["Saber — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. BB SHIFT in-time 09:00: 9h50 rest, needs 12h."] · times null / 11:10
+DIFFER main-d1g-bb-rear: list “Piston” · seated true · warning ["Piston — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. BB SHIFT in-time 09:00: 10h15 rest, needs 12h."] · times null / 10:45
+page errors []
