@@ -3089,3 +3089,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A command joined by "&&" first packed a small sample, then pointed the timing script at it. The packing failed on a few missing files, so the second step never ran. The packing alone was repeated, and the script went on timing the whole project. Its figure was multiplied by five as if it were the sample, and a wrong time was told to the owner. It showed only when a second script disagreed by four times.
 **Suggested improvement:** After a chained command fails, list which later steps did not run and repeat each. A timing script prints what it worked on (the input's name and its count of files) beside every figure. A scaled figure is not reported until the count behind it has been seen.
 **Principle:** A measurement states its own input beside its result, so a figure for the wrong thing cannot pass as the right one.
+
+### Observation 1651: Two blind helpers shared one scratch folder
+
+**Status:** OPEN
+**Date:** 25 Dec 26
+**Session context:** two helpers built the same fix in separate copies, to compare them
+**Skill:** dispatching-parallel-agents
+**Type:** open-source
+**Phase/Area:** writing each helper's order
+
+**Issue:** Each helper had its own copy of the project, but the scratch folder belonged to the session, so both wrote there. One emptied the other's output file and read lines of its results while finding out whose it was. The comparison held only because its fix was already written.
+**Suggested improvement:** In the section on writing the orders, say: name a scratch folder of its own for each helper, inside its own copy, above all where the helpers must not see each other's work.
+**Principle:** Helpers are independent only if everything they write to is separate, temporary folders included.

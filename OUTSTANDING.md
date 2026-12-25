@@ -123,7 +123,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CREW-STRIP-HALF-DAY] — on a day with one wave, a man on half a day's leave is in no list at all — his answer and a picture first.
 - [LOOK-BACK-CREW-INFO] — looking back at an older version, the board has no ⓘ and the crew list shows today's tasking — small, a picture first.
 - [CREW-STRIP-WAVES] — a cancelled wave still cuts the Available crew list, and two night waves folded read alike — small, one picture.
-- [BOARD-COUNT-HELD] — the ALL AVAIL count waits until he presses elsewhere after typing a time — small, low.
+- [BOARD-COUNT-HELD] — the ALL AVAIL count waits until he presses elsewhere after typing a time — small, low; the fix is written, not checked or merged.
 
 **OIL**
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
@@ -4561,6 +4561,7 @@ that merged with PR #481 (`[STACK-MERGED-TIDY]`).
 full after its reading alone and 90% once the fix and its tests were committed (13 Nov 26) — opening the engine and
 screen files loaded the project guide, the scheduler's, the screen-design and OIL pages, the builder's rules and the
 design short form, each whole. Then options for which of them stop loading there, as for the Leave War.
+**What a helper's start holds, measured 25 Dec 26 (chat 587):** about 96,000 tokens, 35,000 of them rules and notes, the rest mostly lists of tools, connected apps and skills. A type without the lists started at 53,000 but built no cheaper, and was dropped: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.
 **The rules diet's three offers, carried here on 4 Dec 26 (chat 264) when the priority list's old "Next, in order — sized 5 Nov 26" block moved whole to `OUTSTANDING-ARCHIVE.md` (24 Nov 26, chat 158):** **Offered to him the same day, each his to call, none started:** the notes the agent keeps about him on his PC (about 4,000 tokens of every chat's start) tightened — no merge needed; `AGENTS.md`, written for Codex, also loading into every Claude chat (about 1,900 tokens); the two-squadron build's read lines of the general page §Models and readers moved behind a pointer as the other when-needed lines were.
 
 ### [SIMILAR-APPS-LOOK] Other apps like ours, and what to learn from them — his question, answered; his to act on or leave (12 Oct 26)
@@ -4863,6 +4864,8 @@ with those in place before it is asked again (D1301's step 4). **Place:** after 
 **What:** Saturday, an item moved from 10:00 to 20:00: the count stays 45, through Tab, until a press elsewhere makes it 46.
 **Cause:** `SchedBoard.tsx` holds the section with the cursor.
 **Fix:** correct the count in place, as the wave clock is. Small, no answer needed.
+**Written 25 Dec 26 (chat 591's trial of two helpers), not merged:** take the code of `claude/board-count-held-591` and the tests of `claude/count-in-place-591`, the better set; add a duty or sim case and the case "press Calendar, pick the open day again, then type". Leave the other branch's code: in that case its count waits as before. Both clash with `main` in one place of `ui/html.ts`, below the function they add: keep both sides. Left: the join, the sized check, the reads, his look.
+**Found beside it, named by the helpers and not reproduced but where said:** (1) Edit Schedule's week has the same fault; (2) while the caret stays in the section, a formation's area time window, the second aircraft row's take-off and callsign, the faint suggested rally and brief, and a named man's green OIL edge stay old; (3) reproduced, older: the open day picked again from the Calendar, then a box typed in: no other section of the board follows until the caret leaves; (4) in a test only, near [INTIME-WEEK-STEP-CARET]: leaving an In-time line after the week was stepped to one without that wave throws an error.
 
 ### [ALL-AVAIL-STANDBY] A man only standing by counts in an ALL AVAIL crowd in his standby hours (his D2614, 25 Nov 26) — OPEN
 The job, its size and its check: its line in the priority list; the ruling: D2614's full row.
