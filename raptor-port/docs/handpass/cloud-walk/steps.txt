@@ -1,0 +1,267 @@
+FIXTURE  Hunter: Admin, can sign in: true
+  Saber signs and publishes Tue: chip ORIG
+  Saber signs and publishes Wed: chip ORIG
+  Saber signs and publishes Thu: chip ORIG
+  AGREE fixture for hunter: {"edit":"Mon:- Tue:clock Wed:clock Thu:2 pending Fri:clock Sat:- Sun:-","clock":"none","infoThu":"✓ Published — APPROVED2 unpublished edits","infoFri":"Draft — not yet published","dots":"","opens":"New to you 0 | *All changes 19 | To go out 2","newThu":"*New to you 0 []","allThu":"*All changes 7 [\"Remarks— → Bring notebooksHunter · 13/7 08:00\",\"Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 0 []","allFri":"*All changes 2 [\"Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardThu":"2 pending OG0","boardFri":"clock OG0","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:clock Sat:- Sun:-"}
+  AGREE fixture for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoTue":"✓ Published — APPROVED1 unpublished edit","infoThu":"✓ Published — APPROVED2 unpublished edits","infoFri":"Draft — not yet published2 new","infoSat":"Draft — not yet published","dots":"Thu,Fri","opens":"*New to you 4 | All changes 21 | To go out 3","newTue":"*New to you 0 []","allTue":"*All changes 6 [\"Programme · SODBSaber · 13/7 08:00Remarks— → Doors at 0730\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newThu":"*New to you 2 [\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\"]","allThu":"*All changes 7 [\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","newSat":"*New to you 0 []","allSat":"*All changes 1 [\"The daySaber · 13/7 08:00Note added\"]","boardTue":"1 pending OG0","boardThu":"2 pending(dot) OG0","boardFri":"2 new OG1","boardSat":"clock OG0","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+== scenario 1 on desktop (Chrome 159.0.8154.112)
+PASS  1-desktop  no top clock for the member
+PASS  1-desktop  issued face of Thu: heading shows ["clock"]
+PASS  1-desktop  its clock opens "*All changes 7" on "Everything", day Thu
+PASS  1-desktop  the working copy's news is listed: • Remarks— → Bring notebooksHunter · 13/7 08:00 / • Blade put onHunter · 13/7 08:00
+PASS  1-desktop  foot on All changes: null
+PASS  1-desktop  no "Read only" line on All changes
+PASS  1-desktop  no "Read only" line on New to you
+  New to you from the issued face: ["• Remarks— → Bring notebooksHunter · 13/7 08:00","• Blade put onHunter · 13/7 08:00"] foot "✓ Mark all as seen"
+PASS  1-desktop  no "Read only" line on To go out
+  To go out: ["Programme · SODB · remarksHunter13/7 08:00Bring notebooks","SODBHunter13/7 08:00Blade"] foot "null"
+  selector choices: ["Original — as issued=issued","Working draft — not issued=working"]
+PASS  1-desktop  working draft of Thu: counts in sight ["2 pending(dot)"]
+  info panel: ✓ Published — APPROVED2 unpublished edits
+PASS  1-desktop  with the dot it opens "*New to you 2"
+  after his Mark: ["*New to you 0","All changes 7","To go out · AL1 2"] "Nothing new to you on Thursday."
+PASS  1-desktop  after his Mark: ["2 pending"]
+PASS  1-desktop  without the dot it opens "*To go out · AL1 2"
+PASS  1-desktop  no "Read only" line on To go out
+PASS  1-desktop  draft day Fri: ["2 new"]
+PASS  1-desktop  "2 new" opens "*New to you 2"
+  AGREE s1 after Thu is marked for ranger: {"view":"Mon:- Tue:clock Wed:clock Thu:2 pending Fri:2 new OG1 Sat:1 new Sun:-","infoTue":"✓ Published — APPROVED","opensTue":"New to you 1 | *All changes 6 | To go out · AL1 1","dots":"Tue,Fri,Sat","newTue":"*New to you 1 [\"• Programme · SODBSaber · 13/7 08:00Remarks— → Doors at 0730\"]","allTue":"*All changes 6 [\"• Programme · SODBSaber · 13/7 08:00Remarks— → Doors at 0730\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","infoThu":"✓ Published — APPROVED2 unpublished edits","opensThu":"New to you 0 | All changes 7 | *To go out · AL1 2","newThu":"*New to you 0 []","allThu":"*All changes 7 [\"Remarks— → Bring notebooksHunter · 13/7 08:00\",\"Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","infoFri":"Draft — not yet published2 new","opensFri":"*New to you 2 | All changes 2","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","infoSat":"Draft — not yet published1 new","opensSat":"*New to you 1 | All changes 1","newSat":"*New to you 1 [\"• The daySaber · 13/7 08:00Note added\"]","allSat":"*All changes 1 [\"• The daySaber · 13/7 08:00Note added\"]"}
+PASS  1-desktop  Fri after his Mark: ["clock"]
+  AGREE s1 Saber after Ranger marked for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoThu":"✓ Published — APPROVED2 unpublished edits","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 21 | To go out 3","newThu":"*New to you 2 [\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\"]","allThu":"*All changes 7 [\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardThu":"2 pending(dot) OG0","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+PASS  1-desktop  Ranger's Marks leave Saber's news alone: top clock 4; Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-
+errors 1-desktop: []
+== scenario 1 on phone (WebKit 26.5)
+PASS  1-phone  no top clock for the member
+PASS  1-phone  issued face of Thu: heading shows ["clock"]
+PASS  1-phone  its clock opens "*All changes 7" on "Everything", day Thu
+PASS  1-phone  the working copy's news is listed: • Remarks— → Bring notebooksHunter · 13/7 08:00 / • Blade put onHunter · 13/7 08:00
+PASS  1-phone  foot on All changes: null
+PASS  1-phone  no "Read only" line on All changes
+PASS  1-phone  no "Read only" line on New to you
+  New to you from the issued face: ["• Remarks— → Bring notebooksHunter · 13/7 08:00","• Blade put onHunter · 13/7 08:00"] foot "✓ Mark all as seen"
+PASS  1-phone  no "Read only" line on To go out
+  To go out: ["Programme · SODB · remarksHunter13/7 08:00Bring notebooks","SODBHunter13/7 08:00Blade"] foot "null"
+  selector choices: ["Original — as issued=issued","Working draft — not issued=working"]
+PASS  1-phone  working draft of Thu: counts in sight ["2 pending(dot)"]
+  info panel: ✓ Published — APPROVED2 unpublished edits
+PASS  1-phone  with the dot it opens "*New to you 2"
+  after his Mark: ["*New to you 0","All changes 7","To go out · AL1 2"] "Nothing new to you on Thursday."
+PASS  1-phone  after his Mark: ["2 pending"]
+PASS  1-phone  without the dot it opens "*To go out · AL1 2"
+PASS  1-phone  no "Read only" line on To go out
+PASS  1-phone  draft day Fri: ["2 new"]
+PASS  1-phone  "2 new" opens "*New to you 2"
+  AGREE s1 after Thu is marked for ranger: {"view":"Mon:- Tue:clock Wed:clock Thu:2 pending Fri:2 new OG1 Sat:1 new Sun:-","infoTue":"✓ Published — APPROVED","opensTue":"New to you 1 | *All changes 6 | To go out · AL1 1","dots":"Tue,Fri,Sat","newTue":"*New to you 1 [\"• Programme · SODBSaber · 13/7 08:00Remarks— → Doors at 0730\"]","allTue":"*All changes 6 [\"• Programme · SODBSaber · 13/7 08:00Remarks— → Doors at 0730\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","infoThu":"✓ Published — APPROVED2 unpublished edits","opensThu":"New to you 0 | All changes 7 | *To go out · AL1 2","newThu":"*New to you 0 []","allThu":"*All changes 7 [\"Remarks— → Bring notebooksHunter · 13/7 08:00\",\"Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","infoFri":"Draft — not yet published2 new","opensFri":"*New to you 2 | All changes 2","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","infoSat":"Draft — not yet published1 new","opensSat":"*New to you 1 | All changes 1","newSat":"*New to you 1 [\"• The daySaber · 13/7 08:00Note added\"]","allSat":"*All changes 1 [\"• The daySaber · 13/7 08:00Note added\"]"}
+PASS  1-phone  Fri after his Mark: ["clock"]
+  AGREE s1 Saber after Ranger marked for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoThu":"✓ Published — APPROVED2 unpublished edits","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 21 | To go out 3","newThu":"*New to you 2 [\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\"]","allThu":"*All changes 7 [\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardThu":"2 pending(dot) OG0","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+PASS  1-phone  Ranger's Marks leave Saber's news alone: top clock 4; Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-
+errors 1-phone: []
+== scenario 2 on desktop (Chrome 159.0.8154.112)
+PASS  2-desktop  news top clock (4): opens "*New to you 4" (Changes · week of 13/721 entries this week), 4 lines, wanted "New to you"
+PASS  2-desktop  news top clock (4): a second press closes it
+PASS  2-desktop  news Tue 1 pending: opens "*To go out · AL1 1" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 1 lines, wanted "To go out"
+PASS  2-desktop  news Wed clock: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-desktop  news Thu 2 pending(dot): opens "*New to you 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "New to you"
+PASS  2-desktop  news Fri 2 new: opens "*New to you 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "New to you"
+PASS  2-desktop  news Sat clock: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-desktop  news Board History Tue: opens "*All changes 6" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 6 lines, wanted "All changes"
+PASS  2-desktop  news Board History Tue: a second press closes it
+PASS  2-desktop  news Board Tue 1 pending OG0: opens "*To go out · AL1 1" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 1 lines, wanted "To go out"
+PASS  2-desktop  news Board History Wed: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-desktop  news Board History Wed: a second press closes it
+PASS  2-desktop  news Board Wed clock OG0: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-desktop  news Board History Thu: opens "*New to you 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "New to you"
+PASS  2-desktop  news Board History Thu: a second press closes it
+PASS  2-desktop  news Board Thu 2 pending(dot) OG0: opens "*New to you 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "New to you"
+PASS  2-desktop  news Board History Fri: opens "*New to you 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "New to you"
+PASS  2-desktop  news Board History Fri: a second press closes it
+PASS  2-desktop  news Board Fri 2 new OG1: opens "*New to you 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "New to you"
+PASS  2-desktop  news Board History Sat: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-desktop  news Board History Sat: a second press closes it
+PASS  2-desktop  news Board Sat clock OG0: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-desktop  news Board History Mon: opens "*All changes 0" (Changes · Monday 13/7Not yet published), 0 lines, wanted "All changes"
+PASS  2-desktop  news Board History Mon: a second press closes it
+  Saber marks the week: top clock none
+  AGREE s2 after Mark for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending Fri:clock Sat:clock Sun:-","clock":"none","infoThu":"✓ Published — APPROVED2 unpublished edits","infoFri":"Draft — not yet published","dots":"","opens":"New to you 0 | *All changes 21 | To go out 3","newThu":"*New to you 0 []","allThu":"*All changes 7 [\"Remarks— → Bring notebooksHunter · 13/7 08:00\",\"Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 0 []","allFri":"*All changes 2 [\"Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardThu":"2 pending OG0","boardFri":"clock OG0","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:clock Sat:clock Sun:-"}
+PASS  2-desktop  seen top clock (none): opens "*All changes 21" (Changes · week of 13/721 entries this week), 21 lines, wanted "All changes"
+PASS  2-desktop  seen top clock (none): a second press closes it
+PASS  2-desktop  seen Tue 1 pending: opens "*To go out · AL1 1" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 1 lines, wanted "To go out"
+PASS  2-desktop  seen Wed clock: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-desktop  seen Thu 2 pending: opens "*To go out · AL1 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "To go out"
+PASS  2-desktop  seen Fri clock: opens "*All changes 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "All changes"
+PASS  2-desktop  seen Sat clock: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Tue: opens "*All changes 6" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 6 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Tue: a second press closes it
+PASS  2-desktop  seen Board Tue 1 pending OG0: opens "*To go out · AL1 1" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 1 lines, wanted "To go out"
+PASS  2-desktop  seen Board History Wed: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Wed: a second press closes it
+PASS  2-desktop  seen Board Wed clock OG0: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Thu: opens "*All changes 7" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 7 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Thu: a second press closes it
+PASS  2-desktop  seen Board Thu 2 pending OG0: opens "*To go out · AL1 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "To go out"
+PASS  2-desktop  seen Board History Fri: opens "*All changes 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Fri: a second press closes it
+PASS  2-desktop  seen Board Fri clock OG0: opens "*All changes 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Sat: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Sat: a second press closes it
+PASS  2-desktop  seen Board Sat clock OG0: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Mon: opens "*All changes 0" (Changes · Monday 13/7Not yet published), 0 lines, wanted "All changes"
+PASS  2-desktop  seen Board History Mon: a second press closes it
+errors 2-desktop: []
+== scenario 2 on phone (WebKit 26.5)
+PASS  2-phone  news top clock (4): opens "*New to you 4" (Changes · week of 13/721 entries this week), 4 lines, wanted "New to you"
+PASS  2-phone  news top clock (4): a second press closes it
+PASS  2-phone  news Tue 1 pending: opens "*To go out · AL1 1" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 1 lines, wanted "To go out"
+PASS  2-phone  news Wed clock: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-phone  news Thu 2 pending(dot): opens "*New to you 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "New to you"
+PASS  2-phone  news Fri 2 new: opens "*New to you 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "New to you"
+PASS  2-phone  news Sat clock: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-phone  news Board History Tue: opens "*All changes 6" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 6 lines, wanted "All changes"
+PASS  2-phone  news Board History Tue: a second press closes it
+PASS  2-phone  news Board Tue 1 pending OG0: opens "*To go out · AL1 1" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 1 lines, wanted "To go out"
+PASS  2-phone  news Board History Wed: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-phone  news Board History Wed: a second press closes it
+PASS  2-phone  news Board Wed clock OG0: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-phone  news Board History Thu: opens "*New to you 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "New to you"
+PASS  2-phone  news Board History Thu: a second press closes it
+PASS  2-phone  news Board Thu 2 pending(dot) OG0: opens "*New to you 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "New to you"
+PASS  2-phone  news Board History Fri: opens "*New to you 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "New to you"
+PASS  2-phone  news Board History Fri: a second press closes it
+PASS  2-phone  news Board Fri 2 new OG1: opens "*New to you 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "New to you"
+PASS  2-phone  news Board History Sat: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-phone  news Board History Sat: a second press closes it
+PASS  2-phone  news Board Sat clock OG0: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-phone  news Board History Mon: opens "*All changes 0" (Changes · Monday 13/7Not yet published), 0 lines, wanted "All changes"
+PASS  2-phone  news Board History Mon: a second press closes it
+  Saber marks the week: top clock none
+  AGREE s2 after Mark for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending Fri:clock Sat:clock Sun:-","clock":"none","infoThu":"✓ Published — APPROVED2 unpublished edits","infoFri":"Draft — not yet published","dots":"","opens":"New to you 0 | *All changes 21 | To go out 3","newThu":"*New to you 0 []","allThu":"*All changes 7 [\"Remarks— → Bring notebooksHunter · 13/7 08:00\",\"Blade put onHunter · 13/7 08:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 0 []","allFri":"*All changes 2 [\"Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardThu":"2 pending OG0","boardFri":"clock OG0","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:clock Sat:clock Sun:-"}
+PASS  2-phone  seen top clock (none): opens "*All changes 21" (Changes · week of 13/721 entries this week), 21 lines, wanted "All changes"
+PASS  2-phone  seen top clock (none): a second press closes it
+PASS  2-phone  seen Tue 1 pending: opens "*To go out · AL1 1" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 1 lines, wanted "To go out"
+PASS  2-phone  seen Wed clock: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-phone  seen Thu 2 pending: opens "*To go out · AL1 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "To go out"
+PASS  2-phone  seen Fri clock: opens "*All changes 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "All changes"
+PASS  2-phone  seen Sat clock: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-phone  seen Board History Tue: opens "*All changes 6" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 6 lines, wanted "All changes"
+PASS  2-phone  seen Board History Tue: a second press closes it
+PASS  2-phone  seen Board Tue 1 pending OG0: opens "*To go out · AL1 1" (Changes · Tuesday 14/7Published · 1 change waiting to go out as AL1), 1 lines, wanted "To go out"
+PASS  2-phone  seen Board History Wed: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-phone  seen Board History Wed: a second press closes it
+PASS  2-phone  seen Board Wed clock OG0: opens "*All changes 5" (Changes · Wednesday 15/7Published · nothing waiting to go out), 5 lines, wanted "All changes"
+PASS  2-phone  seen Board History Thu: opens "*All changes 7" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 7 lines, wanted "All changes"
+PASS  2-phone  seen Board History Thu: a second press closes it
+PASS  2-phone  seen Board Thu 2 pending OG0: opens "*To go out · AL1 2" (Changes · Thursday 16/7Published · 2 changes waiting to go out as AL1), 2 lines, wanted "To go out"
+PASS  2-phone  seen Board History Fri: opens "*All changes 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "All changes"
+PASS  2-phone  seen Board History Fri: a second press closes it
+PASS  2-phone  seen Board Fri clock OG0: opens "*All changes 2" (Changes · Friday 17/7Not yet published), 2 lines, wanted "All changes"
+PASS  2-phone  seen Board History Sat: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-phone  seen Board History Sat: a second press closes it
+PASS  2-phone  seen Board Sat clock OG0: opens "*All changes 1" (Changes · Saturday 18/7Not yet published), 1 lines, wanted "All changes"
+PASS  2-phone  seen Board History Mon: opens "*All changes 0" (Changes · Monday 13/7Not yet published), 0 lines, wanted "All changes"
+PASS  2-phone  seen Board History Mon: a second press closes it
+errors 2-phone: []
+== scenario 3 on desktop (Chrome 159.0.8154.112)
+PASS  3-desktop  Board Fri, with news: History opens "*New to you 2" Changes · Friday 17/7Not yet published
+  RECORD the day moved to Sat with the window open: board on Sat, window {"title":"Changes · Friday 17/7Not yet published","tabs":["*New to you 2","All changes 2"],"day":"Fri","bar":null}
+  RECORD back to Fri: window {"title":"Changes · Friday 17/7Not yet published","tabs":["*New to you 2","All changes 2"],"bar":null}
+  RECORD ✓ Done with the window open: board closed, window still open: Changes · Friday 17/7Not yet published
+PASS  3-desktop  the History button looks the same with news and without: History|rgb(241, 244, 247)|rgb(26, 31, 38)|rgb(42, 49, 58)|34|30
+PASS  3-desktop  Board Wed, nothing new: History opens "*All changes 5" Changes · Wednesday 15/7Published · nothing waiting to go out
+PASS  3-desktop  a second press of History closes it
+  AGREE s3 for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoWed":"✓ Published — APPROVED","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 21 | To go out 3","newWed":"*New to you 0 []","allWed":"*All changes 5 [\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardWed":"clock OG0","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+errors 3-desktop: []
+== scenario 3 on phone (WebKit 26.5)
+PASS  3-phone  Board Fri, with news: History opens "*New to you 2" Changes · Friday 17/7Not yet published
+  RECORD slim bar on Fri's window: "History on · 2 entriesShow ▴✕"
+  RECORD the day moved to Sat with the window hidden: board on Sat, window {"title":null,"tabs":[],"day":null,"bar":"History on · 2 entriesShow ▴✕"}
+  RECORD back to Fri: window {"title":null,"tabs":[],"bar":"History on · 2 entriesShow ▴✕"}
+PASS  3-phone  Show brings it back: Changes · Friday 17/7Not yet published ["*New to you 2","All changes 2"]
+PASS  3-phone  the slim bar of the week's window: "History on · 21 entriesShow ▴✕" beside tabs ["*New to you 4","All changes 21","To go out 3"], "Changes · week of 13/721 entries this week"
+  RECORD ✓ Done with the window open: board closed, window still open: Changes · week of 13/721 entries this week
+PASS  3-phone  the History button looks the same with news and without: History|rgb(241, 244, 247)|rgb(26, 31, 38)|rgb(42, 49, 58)|30|30
+PASS  3-phone  Board Wed, nothing new: History opens "*All changes 5" Changes · Wednesday 15/7Published · nothing waiting to go out
+PASS  3-phone  a second press of History closes it
+  AGREE s3 for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoWed":"✓ Published — APPROVED","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 21 | To go out 3","newWed":"*New to you 0 []","allWed":"*All changes 5 [\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardWed":"clock OG0","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+errors 3-phone: []
+== scenario 4 on desktop (Chrome 159.0.8154.112)
+  before: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":"","sel":"Live working copy▾"} top clock 4
+PASS  4-desktop  the Original, on Edit Schedule: {"counts":["2 pending"],"og":0,"tosign":[],"banner":"← Back to live copyViewing the issued Original: read-only. It never changes.Load onto working copy","sel":"Original▾"}
+PASS  4-desktop  top clock unmoved: 4
+  ⓘ in the look: ✓ Published — APPROVED
+  the window during the look: ["*New to you 4","All changes 21","To go out 3"] dots ["Thu","Fri"]
+PASS  4-desktop  the same look on the Board: {"counts":[],"og":0,"tosign":[],"banner":"← Back to live copyViewing the issued Original: read-only. It never changes.Load onto working copy"}
+PASS  4-desktop  Back to live copy, on the Board: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":""}
+PASS  4-desktop  all back on Edit Schedule, top clock 4: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":"","sel":"Live working copy▾"}
+  RECORD Fri before + Alt Plan {"counts":["2 new"],"og":1,"tosign":[],"banner":"","sel":"Live working copy▾"}, after {"counts":["2 new"],"og":1,"tosign":[],"banner":"","sel":"Plan B▾"}, top clock 4
+  plans menu, Fri: ["Plan Atap to make it the live day","Plan B ●live now — this is what publishes","+ Alt Plan"]
+  View-only Fri, live plan: {"counts":["2 new"],"og":1,"tosign":[],"banner":"","sel":"Plan B ●"}
+  View-only plans: ["Plan A","Plan B ●"]
+PASS  4-desktop  a saved plan, on View-only Sched: {"counts":[],"og":0,"tosign":[],"banner":"Viewing Plan A — read-only. Plan B is the working copy.","sel":"Plan A"}
+PASS  4-desktop  top clock unmoved during it: 4
+PASS  4-desktop  back to the live plan: {"counts":["2 new"],"og":1,"tosign":[],"banner":"","sel":"Plan B ●"}
+  RECORD Thu (published, news and pending) after + Alt Plan: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":"","sel":"Plan B▾"} top clock 4
+  View-only choices on Thu: ["Original — as issued","Working draft — not issued"]
+  AGREE s4 end for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoThu":"✓ Published — APPROVED2 unpublished edits","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 21 | To go out 3","newThu":"*New to you 2 [\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\"]","allThu":"*All changes 8 [\"Plan \\\"Plan B\\\" created — a copy of the day as it stoodSaber · 13/7 09:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\",\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"The daySaber · 13/7 09:00Plan \\\"Plan B\\\" created — a copy of the day as it stood\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardThu":"2 pending(dot) OG0","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+errors 4-desktop: []
+== scenario 4 on phone (WebKit 26.5)
+  before: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":"","sel":"Live working copy▾"} top clock 4
+PASS  4-phone  the Original, on Edit Schedule: {"counts":["2 pending"],"og":0,"tosign":[],"banner":"← Back to live copyViewing the issued Original: read-only. It never changes.Load onto working copy","sel":"Original▾"}
+PASS  4-phone  top clock unmoved: 4
+  ⓘ in the look: ✓ Published — APPROVED
+  the window during the look: ["*New to you 4","All changes 21","To go out 3"] dots ["Thu","Fri"]
+PASS  4-phone  the same look on the Board: {"counts":[],"og":0,"tosign":[],"banner":"← Back to live copyViewing the issued Original: read-only. It never changes.Load onto working copy"}
+PASS  4-phone  Back to live copy, on the Board: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":""}
+PASS  4-phone  all back on Edit Schedule, top clock 4: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":"","sel":"Live working copy▾"}
+  RECORD Fri before + Alt Plan {"counts":["2 new"],"og":1,"tosign":[],"banner":"","sel":"Live working copy▾"}, after {"counts":["2 new"],"og":1,"tosign":[],"banner":"","sel":"Plan B▾"}, top clock 4
+  plans menu, Fri: ["Plan Atap to make it the live day","Plan B ●live now — this is what publishes","+ Alt Plan"]
+  View-only Fri, live plan: {"counts":["2 new"],"og":1,"tosign":[],"banner":"","sel":"Plan B ●"}
+  View-only plans: ["Plan A","Plan B ●"]
+PASS  4-phone  a saved plan, on View-only Sched: {"counts":[],"og":0,"tosign":[],"banner":"Viewing Plan A — read-only. Plan B is the working copy.","sel":"Plan A"}
+PASS  4-phone  top clock unmoved during it: 4
+PASS  4-phone  back to the live plan: {"counts":["2 new"],"og":1,"tosign":[],"banner":"","sel":"Plan B ●"}
+  RECORD Thu (published, news and pending) after + Alt Plan: {"counts":["2 pending(dot)"],"og":0,"tosign":["To sign"],"banner":"","sel":"Plan B▾"} top clock 4
+  View-only choices on Thu: ["Original — as issued","Working draft — not issued"]
+  AGREE s4 end for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:2 new OG1 Sat:clock Sun:-","clock":"4","infoThu":"✓ Published — APPROVED2 unpublished edits","infoFri":"Draft — not yet published2 new","dots":"Thu,Fri","opens":"*New to you 4 | All changes 21 | To go out 3","newThu":"*New to you 2 [\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\"]","allThu":"*All changes 8 [\"Plan \\\"Plan B\\\" created — a copy of the day as it stoodSaber · 13/7 09:00\",\"Published — the OriginalSaber · 13/7 08:00\",\"Signed · APPROVED BY · AnvilSaber · 13/7 08:00\",\"Signed · PLANNED BY · AnvilSaber · 13/7 08:00\",\"Signed · SKED CK · AnvilSaber · 13/7 08:00\",\"Signed · CUR CK · AceSaber · 13/7 08:00\",\"• Remarks— → Bring notebooksHunter · 13/7 08:00\",\"• Blade put onHunter · 13/7 08:00\"]","newFri":"*New to you 2 [\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"The daySaber · 13/7 09:00Plan \\\"Plan B\\\" created — a copy of the day as it stood\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardThu":"2 pending(dot) OG0","boardFri":"2 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:2 new OG1 Sat:clock Sun:-"}
+errors 4-phone: []
+== scenario 5 on phone-chrome (Chrome 159.0.8154.112)
+PASS  5-phone-chrome  the count tapped: ["*New to you 3","All changes 3"]
+  lines: [["gr:4.rs130720264x9.rmks","Ground · AIRCREW ADMINHunter · 13/7 09:0"],["ap:4.rs130720264x1.rmks","Programme · SQN PTHunter · 13/7 08:00Rem"],["a:4.rs130720264x0.0","Programme · SODBHunter · 13/7 08:00Cinde"]]
+PASS  5-phone-chrome  line "Ground · AIRCREW ADMINHunter · 13/7 09:0": the window gives way to "History on · 3 entriesShow ▴✕"
+PASS  5-phone-chrome  the change is in sight, clear of the slim bar: change 432-443, across 283-361 of 402, bar from 813, uncovered true
+PASS  5-phone-chrome  Show: ["*New to you 3","All changes 3"]
+PASS  5-phone-chrome  line "Programme · SQN PTHunter · 13/7 08:00Rem": the window gives way to "History on · 3 entriesShow ▴✕"
+PASS  5-phone-chrome  the change is in sight, clear of the slim bar: change 431-442, across 283-360 of 402, bar from 813, uncovered true
+PASS  5-phone-chrome  Show: ["*New to you 3","All changes 3"]
+PASS  5-phone-chrome  line "Programme · SODBHunter · 13/7 08:00Cinde": the window gives way to "History on · 3 entriesShow ▴✕"
+PASS  5-phone-chrome  the change is in sight, clear of the slim bar: change 411-426, across 204-278 of 402, bar from 813, uncovered true
+PASS  5-phone-chrome  Show: ["*New to you 3","All changes 3"]
+PASS  5-phone-chrome  Hide: "History on · 3 entriesShow ▴✕"
+  gold dots on Friday: ["a:4.0.0","ap:4.1.rmks","gr:4.1.rmks"]
+PASS  5-phone-chrome  a gold dot tapped: bubble {"t":"Programme · SODBset to CinderHunter · 13/7 08:00","r":[328,403]}, window "History on · 3 entriesShow ▴✕"
+PASS  5-phone-chrome  Show again: ["*New to you 3","All changes 3"]
+PASS  5-phone-chrome  the page flung down and back: 0 to 3047 (foot 3047) to 0
+PASS  5-phone-chrome  the window held its place [320,12,378,542] / [320,12,378,542] / [320,12,378,542], the headings the same
+PASS  5-phone-chrome  the cross closes it
+PASS  5-phone-chrome  its gold dots go with it
+  AGREE s5 end for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:3 new OG1 Sat:clock Sun:-","clock":"5","infoFri":"Draft — not yet published3 new","dots":"Thu,Fri","opens":"*New to you 5 | All changes 22 | To go out 3","newFri":"*New to you 3 [\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Forms to office\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Forms to office\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardFri":"3 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:3 new OG1 Sat:clock Sun:-"}
+errors 5-phone-chrome: []
+== scenario 5 on phone (WebKit 26.5)
+PASS  5-phone  the count tapped: ["*New to you 3","All changes 3"]
+  lines: [["gr:4.rs130720264x9.rmks","Ground · AIRCREW ADMINHunter · 13/7 09:0"],["ap:4.rs130720264x1.rmks","Programme · SQN PTHunter · 13/7 08:00Rem"],["a:4.rs130720264x0.0","Programme · SODBHunter · 13/7 08:00Cinde"]]
+PASS  5-phone  line "Ground · AIRCREW ADMINHunter · 13/7 09:0": the window gives way to "History on · 3 entriesShow ▴✕"
+PASS  5-phone  the change is in sight, clear of the slim bar: change 431-442, across 283-361 of 402, bar from 813, uncovered true
+PASS  5-phone  Show: ["*New to you 3","All changes 3"]
+PASS  5-phone  line "Programme · SQN PTHunter · 13/7 08:00Rem": the window gives way to "History on · 3 entriesShow ▴✕"
+PASS  5-phone  the change is in sight, clear of the slim bar: change 431-442, across 283-360 of 402, bar from 813, uncovered true
+PASS  5-phone  Show: ["*New to you 3","All changes 3"]
+PASS  5-phone  line "Programme · SODBHunter · 13/7 08:00Cinde": the window gives way to "History on · 3 entriesShow ▴✕"
+PASS  5-phone  the change is in sight, clear of the slim bar: change 414-429, across 204-278 of 402, bar from 813, uncovered true
+PASS  5-phone  Show: ["*New to you 3","All changes 3"]
+PASS  5-phone  Hide: "History on · 3 entriesShow ▴✕"
+  gold dots on Friday: ["a:4.0.0","ap:4.1.rmks","gr:4.1.rmks"]
+PASS  5-phone  a gold dot tapped: bubble {"t":"Programme · SODBset to CinderHunter · 13/7 08:00","r":[331,406]}, window "History on · 3 entriesShow ▴✕"
+PASS  5-phone  Show again: ["*New to you 3","All changes 3"]
+PASS  5-phone  the cross closes it
+PASS  5-phone  its gold dots go with it
+  AGREE s5 end for saber: {"edit":"Mon:- Tue:1 pending Wed:clock Thu:2 pending(dot) Fri:3 new OG1 Sat:clock Sun:-","clock":"5","infoFri":"Draft — not yet published3 new","dots":"Thu,Fri","opens":"*New to you 5 | All changes 22 | To go out 3","newFri":"*New to you 3 [\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Forms to office\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","allFri":"*All changes 3 [\"• Ground · AIRCREW ADMINHunter · 13/7 09:00Remarks— → Forms to office\",\"• Programme · SQN PTHunter · 13/7 08:00Remarks— → Main hall\",\"• Programme · SODBHunter · 13/7 08:00Cinder put on\"]","boardFri":"3 new OG1","view":"Mon:- Tue:clock Wed:clock Thu:clock Fri:3 new OG1 Sat:clock Sun:-"}
+errors 5-phone: []
