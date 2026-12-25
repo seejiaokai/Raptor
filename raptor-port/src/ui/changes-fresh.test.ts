@@ -6,8 +6,9 @@
    one), D109 (a move is one, a swap two), D3954 (your own change put back by someone else: "1 new"), D4569 (a place
    someone changed that you then set yourself is not new; the place their change left still counts), D3956 (one changed
    input counts once, as "N pending" does), D4192 (no sign-off counts), D4296 (publishing adds nothing), D4292 and D4202
-   (someone else taking back the issue you last marked seen or issued yourself is "1 new" while it stands). The window
-   still lists every line (D3501, D3958); a signing, a publish and any other withdrawal are never NEW there.
+   (someone else taking back the issue you last marked seen or issued yourself is "1 new" while it stands), D4296 again
+   (a calendar note, an input's documents, its LATE mark and old notes and day titles cleared add nothing). The window
+   still lists every line (D3501, D3958); a line of these kinds, a withdrawal that stands aside, is never NEW there.
    The reader is Saber (`stiff`); Hex (`rocky`) is the other scheduler. "Seen" is each test's own set, the shape
    state/changes.ts isNewToMe answers from the saved record. */
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -31,10 +32,13 @@ const markAll = () => { for (const r of ELOG.rows) seen.add(r.seq) }
 /* what the window would mark NEW on a day */
 const news = (d = TUE) => linesFor([d], isNew).filter(l => l.fresh)
 /* the count on a day — and, every time it is read, the invariant: a day reads new only where a line on it is new to you
-   and the window's "New to you" lists one; and a day that reads nothing lists no signing, publish or withdrawal there */
+   and the window's "New to you" lists one; a day that reads nothing lists no signing, publish or withdrawal there; and no
+   day, whatever it reads, lists a calendar note, a document, a LATE mark or old clutter cleared there (D4296) */
+const NEVER = ['calendarNote', 'clearedClutter', 'inputDocuments', 'lateMark']
 const fresh = (d = TUE): number => {
   const c = dayCounts(isNew)
   for (const day of weekDates(CURWEEK)) {
+    expect(news(day).filter(l => !l.rows[0]!.rv && NEVER.includes(histKind(l.rows[0]!))).map(l => l.title), `${day}: never NEW`).toEqual([])
     if ((c[day]?.fresh || 0) > 0) {
       expect(ELOG.rows.some(r => rowTouches(r, day) && isNew(r)), `${day} reads new, so a line on it is new to you`).toBe(true)
       expect(news(day).length, `${day} reads new, so its "New to you" is not empty`).toBeGreaterThan(0)
@@ -357,6 +361,88 @@ describe('D4296 — publishing adds nothing', () => {
   it('a man put on by Saber, published by Saber, then taken off by Hex: 1 new (as before)', () => {
     put(mine({ ...SODB, from: '—', to: 'bane' }), mine({ ...PUB }), row({ ...SODB, from: 'bane', to: '—' }))
     expect(fresh()).toBe(1)
+  })
+})
+
+describe('D4296 — a calendar note, an input\'s documents, its LATE mark and old day titles cleared add nothing', () => {
+  const I = { iid: 'i1', sect: 'abs', sub: 'bane', date: TUE }
+  const say = (lbl: string, x: Partial<ELogRow> = {}) => row({ lbl, sect: 'day', page: 'inputs', affects: false, ...x })
+  const docs = (x: Partial<ELogRow> = {}) => row({ ...I, lbl: 'Ranger · ATT C 14 Jul · documents', from: 'none', to: '1 document', pl: 'inp:i1:docs', pv: ['', 'd1'], page: 'inputs', affects: false, ...x })
+  const late = (x: Partial<ELogRow> = {}) => row({ ...I, lbl: 'Ranger · ATT C 14 Jul · LATE mark', from: 'shown', to: 'hidden', pl: 'inp:i1:late', page: 'inputs', affects: false, ...x })
+  const times = (x: Partial<ELogRow> = {}) => row({ ...I, lbl: 'Ranger · Dentist 14 Jul · times', from: '09:00–10:00', to: '10:00–11:00', pl: 'inp:i1:times', page: 'inputs', affects: true, ...x })
+  const filed = (x: Partial<ELogRow> = {}) => row({ ...I, lbl: 'Ranger · Dentist added · 14 Jul', pl: 'inp:i1', pv: ['', '1'], page: 'inputs', affects: true, ...x })
+  const gone = (x: Partial<ELogRow> = {}) => filed({ lbl: 'Ranger · Dentist deleted · 14 Jul', pv: ['1', ''], ...x })
+  const KINDS: [string, () => ELogRow][] = [
+    ['a note added', () => say('Note “Room 2” · added')],
+    ['its words', () => say('Note “Room 2” · words', { from: 'Room 2', to: 'Room 3' })],
+    ['a note moved', () => say('Note “Room 2” · moved', { from: WED, to: TUE })],
+    ['a note taken away', () => say('Note “Room 2” · taken away')],
+    ['a person added to a note', () => say('Note “Room 2” · Ranger added')],
+    ['a person taken off a note of people', () => say('Note of people · Ranger taken off')],
+    ['old notes and day titles cleared', () => say('Cleared 2 items of old clutter from before 2026-07-01', { page: 'admin' })],
+    ['documents added', () => docs()],
+    ['documents replaced', () => docs({ from: '1 document', to: '1 document', pv: ['d1', 'd2'] })],
+    ['documents removed', () => docs({ from: '1 document', to: 'none', pv: ['d1', ''] })],
+    ['the LATE mark hidden', () => late()],
+    ['the LATE mark shown again', () => late({ from: 'hidden', to: 'shown' })],
+  ]
+  const nothing = (lines: number) => {
+    expect([fresh(TUE), fresh(WED), weekNew(isNew)]).toEqual([0, 0, 0])
+    expect([linesFor([TUE], isNew).length, news(), news(WED)], 'every line listed, none NEW').toEqual([lines, [], []])
+  }
+  it.each(KINDS)('%s: nothing; nor its Undo or Redo, the change unseen or seen', (_n, make) => {
+    const step = 'p.s1'
+    put({ ...make(), step }); nothing(1)
+    put(undo([step])); nothing(2)
+    put(redo([step])); nothing(3)
+    markAll(); put(undo([step])); nothing(4)
+    markAll(); put(redo([step])); nothing(5)
+  })
+  it('all of them together: nothing', () => { put(...KINDS.map(([, make]) => make())); nothing(KINDS.length) })
+  it('on an input over two days: nothing on either, nor for the week', () => {
+    put(docs({ end: WED }), late({ end: WED })); nothing(2)
+    expect(linesFor([WED], isNew)).toHaveLength(2)
+  })
+  it('the Undo and Redo of a note put above another, which wrote no line: neither is NEW; a bid\'s stay as they were', () => {
+    put(undo(['p.s1'], { page: 'inputs', affects: false }), redo(['p.s1'], { page: 'inputs', affects: false })); nothing(2)
+    elogClear(); n = 0
+    put(undo(['p.s1'], { page: 'leavewar', affects: false }))
+    expect([fresh(), news().length]).toEqual([0, 1])
+  })
+  it('times and a document in one save: 1, the times line NEW and the document line not; their one Undo counts for the time', () => {
+    const step = 'p.s1'
+    put(times({ step }), docs({ step }))
+    expect([fresh(), weekNew(isNew), news().map(l => l.title)]).toEqual([1, 1, ['Ranger · Dentist 14 Jul · times']])
+    markAll(); put(undo([step]))
+    expect([fresh(), news().map(l => l.title)]).toEqual([1, ['Undo — x']])
+  })
+  it('an input newly filed, then given a document and its LATE mark taken off: 1, the filing alone NEW', () => {
+    put(filed(), docs(), late())
+    expect([fresh(), news().map(l => l.title)]).toEqual([1, ['Ranger · Dentist added · 14 Jul']])
+  })
+  it('a grade and OIL given by hand beside a calendar note still count (D4567)', () => {
+    put(say('Note “Room 2” · added'),
+      row({ sect: 'abs', sub: 'bane', fld: 'grade', lbl: 'Leave War · Ranger · Grade', from: '—', to: 'Senior pilot' }),
+      row({ sect: 'abs', sub: 'bane', lbl: 'Leave War · Ranger · FO 14 Jul: OIL award given · 1 day' }))
+    expect([fresh(), weekNew(isNew), news().length]).toEqual([2, 2, 2])
+  })
+  /* THE TRAP: leaving these lines out of the answer must not lose what they prove. True before the change and after */
+  describe.each([['document', docs], ['LATE mark', late]] as const)('your own %s shows you knew the input was there (D3954)', (_n, own) => {
+    const his = { who: 'Saber', pid: ME }
+    it('…so its filing, which you never marked seen, is settled', () => {
+      put(filed()); expect(fresh()).toBe(1)
+      put(own(his)); expect(fresh()).toBe(0)
+    })
+    it('…and someone else deleting it later is "1 new", the deletion NEW', () => {
+      put(filed(), own(his), gone())
+      expect(fresh()).toBe(1)
+      expect(news().map(l => l.title)).toContain('Ranger · Dentist deleted · 14 Jul')
+    })
+  })
+  it('…but your calendar note proves nothing about an input: the filing still counts, and filed and deleted is nothing', () => {
+    put(filed(), mine({ lbl: 'Note “Room 2” · added', sect: 'day' }))
+    expect(fresh()).toBe(1)
+    put(gone()); expect(fresh()).toBe(0)
   })
 })
 

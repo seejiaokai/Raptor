@@ -20,7 +20,9 @@ import { hideDetail, hideKey } from '../engine/warnhide'
 import { setMissionTracking } from '../engine/insights-config'
 import { roleTarget, setMissionRole } from '../state/mission-roles'
 import { changeLinesFor } from '../state/changelines'
-import { afterSchedMutate, writeText, writeSlot } from '../state/store'
+import { afterSchedMutate, writeText, writeSlot, writeInputsAs, writeInputsBatch } from '../state/store'
+import { PLANPUCKS, DAYRMK, addPlanPuck, addPuckPeople, editPlanPuck, movePlanPuck, movePlanSection, movePuckPerson, removePlanPuck, setDayRemark, togglePuckPerson } from '../state/plan'
+import { rowDocIds } from '../state/docs'
 import { globalUndo, globalRedo } from '../undo/timeline'
 import { placeOnRow, rowPut } from './reqdoor'
 import { routeClick } from './interactions'
@@ -29,14 +31,14 @@ import { DayPop } from './Modals'
 import { setDayPop } from './pops'
 import { INPUTS } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
-import { setPage, setBoardDay, VWORK, DPREV, toggleWarnOff } from '../state/view'
+import { setPage, setBoardDay, setLateOff, VWORK, DPREV, toggleWarnOff } from '../state/view'
 import { isNewToMe, markSeen } from '../state/changes'
 import { applyDrop, setDrag } from './drag'
 import { boardMbtn, cxCommit, switchDraft } from './board'
 import { chgDayNew, dayCounts, linesFor, weekNew, weekRows } from './changesmodel'
 import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
 import { writeSign, signNow } from './oilsign'
-import { commitNewInput, commitInput, draftOf } from './inputedit'
+import { commitNewInput, commitInput, draftOf, clearHistoryData, removeInput } from './inputedit'
 import { SCHED, dayApproved, dayShownPendCount, dayPendingItems, signShown } from '../engine/publish'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { commitPublishALDay, commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
@@ -444,6 +446,106 @@ describe('D4292, D4202 — a withdrawal that stands counts 1, by the real comman
     as('hunter'); await start('07:11')
     expect(Object.values(signShownNow()).filter(Boolean), 'the boxes are empty').toEqual([])
     as('saber'); expect([fresh(), news().length]).toEqual([1, 1])
+  })
+})
+
+/* D4296, brought into the simple count by his D4567 (BUILT WITH IT): what the Inputs page's own marks do to the number */
+describe('D4296 — a calendar note, an input\'s documents, its LATE mark and a day title add nothing, by the real commands', () => {
+  beforeEach(() => { PLANPUCKS.length = 0; for (const k of Object.keys(DAYRMK)) delete DAYRMK[k] })
+  const THU = 3
+  const thu = () => weekDates(CURWEEK)[THU]!
+  const inputs = (fn: () => unknown) => { expect(writeInputsBatch(() => { fn() })).toBeTruthy() }
+  const note = (text = 'Room 2', ids?: string[]) => inputs(() => addPlanPuck(fri(), text, ids))
+  const puck = (text = 'Room 2') => PLANPUCKS.find(p => p.text === text)!.id as string
+  const zed = () => (INPUTS as any[]).find(r => r.title === 'Zed')
+  /* over Thursday and Friday, so each case is read on both its days */
+  const fileZed = (docIds?: string[]) => {
+    const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zed', date: 'Jul 16', endDate: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+    expect(commitNewInput({ ...d, start: thu(), end: fri(), ...(docIds ? { docIds } : {}) })).toBe(true)
+  }
+  const saveZed = (patch: object) => { expect(commitInput(zed(), { ...draftOf(zed()), ...patch }, [PID.ranger])).toBe(true) }
+  const late = (off: boolean) => { expect(writeInputsAs(SCHED_TYPES.lateOff, () => { setLateOff(zed(), off) })).toBe(true) }
+  /* read as another person while Hunter stays signed in on his page: a sign-in would empty his Undo list */
+  const sees = (who: string) => { setMe(who); try { return [fresh(THU), fresh(), weekNew(), news(THU).length, news().length, headWords(true), panelWords()] } finally { setMe(PID.hunter) } }
+  const NOTHING = [0, 0, 0, 0, 0, [], []]
+  type Case = [name: string, setUp: () => void, change: () => void, wrote: boolean]
+  const pair = () => { note('Room 2', [PID.ranger, PID.hunter]); note('Room 3') }
+  const CASES: Case[] = [
+    ['a note added', () => {}, () => note(), true],
+    ['its words', () => note(), () => inputs(() => editPlanPuck(puck(), 'Room 9')), true],
+    ['a note moved', () => note(), () => inputs(() => movePlanPuck(puck(), thu())), true],
+    ['a note taken away', () => note(), () => inputs(() => removePlanPuck(puck())), true],
+    ['a person added to it', () => note(), () => inputs(() => addPuckPeople(puck(), [PID.ranger])), true],
+    ['a person taken off it', () => note('Room 2', [PID.ranger]), () => inputs(() => togglePuckPerson(puck(), PID.ranger)), true],
+    ['a note put above another', pair, () => inputs(() => movePlanSection(PLANPUCKS[1]!.id, PLANPUCKS[0]!.id)), false],
+    ['its people put in another order', pair, () => inputs(() => movePuckPerson(puck(), 0, 1)), false],
+    ['a document added', () => fileZed(), () => saveZed({ docIds: ['d1'] }), true],
+    ['a document replaced', () => fileZed(['d1']), () => saveZed({ docIds: ['d2'] }), true],
+    ['a document removed', () => fileZed(['d1']), () => saveZed({ docIds: [] }), true],
+    ['the LATE mark hidden', () => fileZed(), () => late(true), true],
+    ['the LATE mark shown again', () => { fileZed(); late(true) }, () => late(false), true],
+    ['a day title', () => {}, () => inputs(() => setDayRemark(fri(), 'Ops day')), false],
+    ['old notes and day titles cleared on Admin → Data', () => inputs(() => { addPlanPuck('2026-01-10', 'old'); setDayRemark('2026-01-11', 'old title') }),
+      () => { expect(clearHistoryData('before', '2026-02-01')).toBe(2) }, true],
+  ]
+  it.each(CASES)('%s: no number, no line NEW, for an admin and a member — nor its Undo and Redo', async (_name, setUp, change, wrote) => {
+    as('hunter'); setUp(); await settle()
+    for (const who of [PID.saber, PID.ranger]) { setMe(who); markAll(); setMe(PID.hunter); expect(sees(who), 'before').toEqual(NOTHING) }
+    const n = ELOG.rows.length
+    change(); await settle()
+    expect(ELOG.rows.length > n, 'the change writes a line').toBe(wrote)
+    for (const who of [PID.saber, PID.ranger]) expect(sees(who), 'changed').toEqual(NOTHING)
+    expect(globalUndo().ok).toBe(true); await settle()
+    for (const who of [PID.saber, PID.ranger]) expect(sees(who), 'undone').toEqual(NOTHING)
+    expect(globalRedo().ok).toBe(true); await settle()
+    for (const who of [PID.saber, PID.ranger]) expect(sees(who), 'done again').toEqual(NOTHING)
+    elogLoad()
+    for (const who of [PID.saber, PID.ranger]) expect(sees(who), 'after a reload').toEqual(NOTHING)
+  })
+  it('Ranger puts a document on an input Saber has seen, over two days: nothing new to her, its line still listed on both', async () => {
+    as('hunter'); fileZed(); await settle()
+    as('saber'); markAll()
+    as('ranger', 'viewsched'); saveZed({ docIds: ['d1'] }); await settle()
+    as('saber')
+    expect([fresh(THU), fresh(), weekNew()]).toEqual([0, 0, 0])
+    for (const d of [thu(), fri()]) expect(linesFor([d]).filter(l => / · documents$/.test(l.title)), d).toHaveLength(1)
+  })
+  it('its times and its document in one save: 1 on each of its days and 1 for the week, the times line NEW alone; the one Undo counts for the time', async () => {
+    as('hunter'); fileZed(); await settle()
+    setMe(PID.saber); markAll(); setMe(PID.hunter)
+    const n = ELOG.rows.length
+    saveZed({ s: 600, e: 660, sTime: '10:00', eTime: '11:00', docIds: ['d1'] }); await settle()
+    expect([ELOG.rows.length - n, rowDocIds(zed())], 'one save, two lines').toEqual([2, ['d1']])
+    setMe(PID.saber)
+    expect([fresh(THU), fresh(), weekNew(), headWords(true), panelWords()]).toEqual([1, 1, 1, ['1 new'], ['1 new']])
+    expect(news().map(l => l.title)).toEqual([expect.stringMatching(/ · times$/)])
+    markAll(); setMe(PID.hunter)
+    expect(globalUndo().ok).toBe(true); await settle()
+    setMe(PID.saber)
+    expect([fresh(THU), fresh(), weekNew()]).toEqual([1, 1, 1])
+    expect(news().map(l => l.title)).toEqual([expect.stringMatching(/^Undo — /)])
+  })
+  it('an input newly filed with a document, or given one after: 1 — the filing', async () => {
+    as('hunter'); fileZed(['d1']); await settle()
+    as('saber'); expect([fresh(THU), fresh(), weekNew(), news().length]).toEqual([1, 1, 1, 1])
+    as('hunter'); saveZed({ docIds: ['d1', 'd2'] }); await settle()
+    as('saber'); expect([fresh(THU), fresh(), weekNew(), news().length]).toEqual([1, 1, 1, 1])
+  })
+  /* THE TRAP: true before the change and after */
+  it.each<[string, () => void]>([['document', () => saveZed({ docIds: ['d1'] })], ['LATE mark', () => late(true)]])('Saber\'s own %s on an input shows she knew it was there: its filing is settled, and Hunter deleting it is "1 new" (D3954)', async (_n, own) => {
+    as('hunter'); fileZed(); await settle()
+    as('saber'); expect(fresh()).toBe(1)
+    own(); await settle()
+    expect([fresh(THU), fresh(), weekNew()]).toEqual([0, 0, 0])
+    as('hunter'); removeInput(zed()); await settle()
+    expect(zed()).toBeUndefined()
+    as('saber'); expect([fresh(THU), fresh(), weekNew()]).toEqual([1, 1, 1])
+    expect(news().some(l => / deleted · /.test(l.title))).toBe(true)
+  })
+  it('a schedule note, scheduler-only as it is, still counts beside a calendar note', async () => {
+    as('hunter'); note(); writeText(`pn:${FRI}`, 'Vault open late'); await settle()
+    as('saber')
+    expect([fresh(), news().length, headWords(true)]).toEqual([1, 1, ['1 new']])
   })
 })
 

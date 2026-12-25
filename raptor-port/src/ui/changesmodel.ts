@@ -20,7 +20,7 @@ import { REPORTING_LABEL } from '../engine/reporting'
 import { isNewToMe, SEEN_VER } from '../state/changes'
 import { me } from '../state/perms'
 import { HOOKS } from '../engine/hooks'
-import { histKind } from '../engine/histclass'
+import { histKind, type HistKind } from '../engine/histclass'
 import { DAYS } from '../engine/data'
 import { ridKey, posKey, rowIdsOfKey, isRowKey, rowsOf } from '../engine/rowids'
 import { rowPlaces, slotVal, txtGet, txtRef } from '../engine/slots'
@@ -60,8 +60,8 @@ const onOf = (r: ELogRow) => (r.key && isPersonKey(r.key) && r.to && r.to !== '�
 const PAIR_MS = 1500
 
 type IsNew = (r: ELogRow) => boolean
-/* the lines on any of `dates`, NEWEST FIRST, a move paired into one. A signing, a publish and a withdrawal are listed and
-   never marked new, but for the one withdrawal the day's "N new" counts (issueNews, below) */
+/* the lines on any of `dates`, NEWEST FIRST, a move paired into one. A line of a kind that never counts (NEVER_NEW, below)
+   is listed and never marked new, but for the one withdrawal the day's "N new" counts (issueNews) */
 export function linesFor(dates: string[], isNew: IsNew = r => isNewToMe(r)): CLine[] {
   const { quiet, taken } = issueNews(isNew), counted = new Set(taken.values())
   return linesOf(elogRowsForDates(dates), r => isNew(r) && (!quiet(r) || counted.has(r)))
@@ -556,13 +556,16 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    · one changed input counts once (D3956);
    · NO SIGN-OFF COUNTS (D4192): signed, cleared by hand or by a change to the schedule, signed again by another;
    · PUBLISHING ADDS NOTHING (D4296): the Original or an amendment, whoever puts it out, nor its Undo and Redo;
+   · AN INPUTS CALENDAR NOTE, AN INPUT'S DOCUMENTS, ITS LATE MARK AND A DAY TITLE ADD NOTHING (D4296), nor their Undo and
+     Redo. Your own document or LATE mark still shows you knew the input was there (D3954: `observed`, below), so those two
+     are read with the rest and left out of the answer alone. Every other kind counts, "Affects schedule" or not (D4567);
    · A WITHDRAWAL THAT STANDS COUNTS 1 (D4292): issueNews, below.
 
    ONE PASS over the history, oldest first. Every line changes one or more PLACES — a cell (its `key`), a keyless line's
    own place (`pl`: a row added or removed, a cancel, a hidden warning, an input, one of its details, its whole membership),
-   a Blue/Red answer; a line that names none is its own place, and a signing, a publish or a withdrawal is none. An Undo's
-   line plays its steps' changes backwards, a Redo's forwards, as that line's own change. Input details have no date of
-   their own until counted. Then, per place:
+   a Blue/Red answer; a line that names none is its own place, and a signing, a publish, a withdrawal or a calendar note is
+   none. An Undo's line plays its steps' changes backwards, a Redo's forwards, as that line's own change. Input details have
+   no date of their own until counted. Then, per place:
      · the value YOU LAST KNEW is where the last line that is yours, or that you marked seen, left it (with none, where
        it stood before the first line kept); NOW is the live cell, or the last recorded value for a keyless act;
      · the place is new exactly when the two differ — so every line behind it is another person's, unseen.
@@ -575,15 +578,17 @@ function netAll(dates: string[], isNew: IsNew, undone = undoneSteps()): CLine[] 
    structural line are one; every other place is one. A row or an input that is gone takes what was changed on it with it.
 
    The window still lists every line (D3501, D3958 — linesFor). */
-/* a signing or a clearing, a publish or a withdrawal: never news by itself */
-const isQuiet = (r: ELogRow) => { const k = histKind(r); return k === 'signOff' || k === 'issue' }
+/* the kinds that are never news by themselves — a day title writes a line only when old ones are cleared (`clearedClutter`) */
+const NEVER_NEW: ReadonlySet<HistKind> = new Set<HistKind>(['signOff', 'issue', 'calendarNote', 'clearedClutter', 'inputDocuments', 'lateMark'])
+const isQuiet = (r: ELogRow) => NEVER_NEW.has(histKind(r))
 /* WHICH ISSUE YOU LAST SAW, AND WHETHER SOMEONE TOOK IT BACK (D4292, D4202). One pass, oldest first: each day's issues
    standing, in order — put out by a publish, its Redo or a withdrawal undone; taken back by a withdrawal, its Redo or a
    publish undone. The issue you last saw is the newest you put out yourself or marked seen WHILE IT WAS OUT: a press marks
    every line its list shows, so one pressed after the withdrawal has marked that line too, and leaves you with whatever
    stood then. It counts 1 while it is not out — two taken back together are one, and one you missed is none.
    `taken` — by day, the line that took it back: the one the window marks NEW. `quiet` — a line that is never NEW otherwise;
-   an Undo's or a Redo's is, when all it reverses is. */
+   an Undo's or a Redo's is, when all it reverses is. Where the change wrote no line to go by (a note put above another), its
+   stamp says: on the Inputs page and off the schedule are the calendar notes, documents and LATE marks alone (histclass.ts) */
 function issueNews(isNew: IsNew): { taken: Map<string, ELogRow>; quiet: IsNew } {
   type Issues = { out: string[]; known: Set<string>; last: string; by?: ELogRow }
   const days = new Map<string, Issues>()
@@ -620,13 +625,19 @@ function issueNews(isNew: IsNew): { taken: Map<string, ELogRow>; quiet: IsNew } 
   }
   const taken = new Map<string, ELogRow>()
   for (const [date, d] of days) if (d.last && d.by && !d.out.includes(d.last)) taken.set(date, d.by)
-  return { taken, quiet: r => (r.rv ? !!r.steps?.some(s => quietSteps.has(s)) && !r.steps.some(s => otherSteps.has(s)) : isQuiet(r)) }
+  const quiet = (r: ELogRow) => {
+    if (!r.rv) return isQuiet(r)
+    if (r.steps?.some(s => otherSteps.has(s))) return false
+    return !!r.steps?.some(s => quietSteps.has(s)) || (r.page === 'inputs' && r.affects === false)
+  }
+  return { taken, quiet }
 }
 type Place = {
   id: string
   kind: 'key' | 'pl' | 'role' | 'line'
   date: string | null      // an input detail has no date until it is counted
   input?: string           // the presence place shared by this input's details
+  quiet?: boolean          // its documents or LATE mark: read for what they prove, never counted (D4296)
   warningKey?: string
   warningRow?: string      // only when a single row owns the warning
   field?: string
@@ -718,7 +729,8 @@ function newPlaces(isNew: IsNew): NewPlace[] {
       }
       continue
     }
-    if (isQuiet(r)) continue
+    const quiet = isQuiet(r)
+    if (quiet && !input) continue
     const ops: Op[] = []
     /* a plain change of one place: to `to`, from where the line says it stood (else where the place stands) */
     const set = (p: Place, to: string, from?: string) => {
@@ -736,7 +748,11 @@ function newPlaces(isNew: IsNew): NewPlace[] {
     } else if (r.pl) {
       const from = r.pv?.[0] ?? EMPTY(r.from), to = r.pv?.[1] ?? EMPTY(r.to)
       const rejection = input && r.pl === input + ':filed' && (from === 'r' || to === 'r')
-      if (input) set(at(r.pl, 'pl', null, r.pl, from, input), to, from)
+      if (input) {
+        const detail = at(r.pl, 'pl', null, r.pl, from, input)
+        detail.quiet = quiet
+        set(detail, to, from)
+      }
       for (const date of dates) {
         const write = (key: string, a: string, b: string) => {
           // The same mute key still pairs with a flag-again line kept without a row id.
@@ -803,7 +819,7 @@ function newPlaces(isNew: IsNew): NewPlace[] {
   const out: NewPlace[] = []
   for (const p of places.values()) {
     const n = p.evs.length
-    if (!n) continue
+    if (!n || p.quiet) continue
     const last = p.evs[n - 1]!
     const k = lastKnown(p)
     const id = parentId(p)

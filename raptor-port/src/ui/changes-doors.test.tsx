@@ -11,14 +11,15 @@ import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { mem, moveMan, useMsqWorld, signInAs, PID } from '../test-support/msq-world'
 import { DAYS } from '../engine/data'
-import { INPUTS } from '../engine/inputs'
+import { INPUTS, inpId } from '../engine/inputs'
+import { PLANPUCKS, addPlanPuck } from '../state/plan'
 import { HOOKS } from '../engine/hooks'
 import { SCHED, dayApproved } from '../engine/publish'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { ELOG, weekDates } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
-import { CHGWIN, DPREV, VWORK, setPage } from '../state/view'
-import { notify, writeText } from '../state/store'
+import { CHGWIN, DPREV, VWORK, setLateOff, setPage } from '../state/view'
+import { notify, writeInputs, writeInputsBatch, writeText } from '../state/store'
 import { commitPublishALDay, commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
 import { markSeen } from '../state/changes'
 import { setPersonGrade } from '../leavewar/state/store'
@@ -44,7 +45,7 @@ const WEEK0 = JSON.stringify(DAYS)
 beforeEach(() => {
   DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
   SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
-  VWORK.clear(); DPREV.clear(); lost.on = false
+  VWORK.clear(); DPREV.clear(); lost.on = false; PLANPUCKS.length = 0
 })
 useMsqWorld()
 
@@ -89,6 +90,18 @@ const publish = () => {
 /* two starts of Hunter's: "2 new" */
 const twoOfHis = () => by('hunter', () => { start(0, '07:11'); start(1, '07:12') })
 const oneOfMine = () => by('saber', () => { start(0, '07:21') })
+/* Hunter's calendar note on Friday, and a document and the LATE mark on an input of Friday Saber filed: never new (D4296) */
+const quietOfHis = async () => {
+  const r: any = { person: PID.ranger, date: 'Jul 17', yr: 2026, allday: true, type: 'ATT C', remarks: '', docId: 'd1' }
+  await by('saber', () => { expect(writeInputs(() => { inpId(r); INPUTS.unshift(r) })).toBeTruthy() })
+  const n = ELOG.rows.length
+  await by('hunter', () => {
+    expect(writeInputsBatch(() => addPlanPuck(iso(FRI), 'Room 2'))).toBeTruthy()
+    expect(writeInputs(() => { r.docIds = ['d1', 'd2'] })).toBeTruthy()
+    expect(writeInputs(() => { setLateOff(r, true) })).toBeTruthy()
+  })
+  expect(ELOG.rows.slice(n).map(x => x.pid), 'three lines of his').toEqual([PID.hunter, PID.hunter, PID.hunter])
+}
 /* Friday out, then three changes of Saber's: "3 pending", nobody else's */
 const pendingMine = async () => {
   await by('saber', publish)
@@ -218,6 +231,19 @@ describe.each([['desktop', false], ['phone', true]] as const)('%s', (_w, narrow)
         if (door === '#sbHist') await board()   // it stands in the page, hidden, while the board is shut
         await click(door === 'chip' ? chipOn('#eWeek') : $(door)); expect([tabOn(), tabNo(NEW), lines() > 0]).toEqual([ALL, 0, true]); await shut()
       }
+    })
+    it('someone else\'s calendar note, document and LATE mark, nothing more: no number and no dot, every clock opening "All changes" (D4296)', async () => {
+      await quietOfHis(); await looks('saber')
+      expect([chipOn('#eWeek')!.classList.contains('dhist'), dot(chipOn('#eWeek')), $('#histBtn .chgnum')]).toEqual([true, false, null])
+      for (const door of ['chip', '#histBtn', '#sbHist']) {
+        if (door === '#sbHist') await board()   // it stands in the page, hidden, while the board is shut
+        await click(door === 'chip' ? chipOn('#eWeek') : $(door)); expect([tabOn(), tabNo(NEW)], door).toEqual([ALL, 0]); await shut()
+      }
+    })
+    it('…and beside your own waiting changes: "N pending" keeps no dot and opens "To go out"', async () => {
+      await pendingMine(); await quietOfHis(); await looks('saber')
+      expect([/^\d+ pending$/.test(said(chipOn('#eWeek'))), dot(chipOn('#eWeek'))], said(chipOn('#eWeek'))).toEqual([true, false])
+      await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW)]).toEqual([OUT, 0])
     })
     it('AL1 marked seen, then withdrawn by someone else: "1 pending" with the dot opens "New to you" on it alone; the Original the same as "1 new" (D4292)', async () => {
       await by('hunter', publish); await by('hunter', () => start(0, '07:11'))
@@ -358,6 +384,7 @@ const STATES: [string, () => Promise<unknown>][] = [
     expect(commitNewInput({ ...d, start: iso(3), end: iso(4) })).toBe(true)
   })],
   ['a grade they gave, which "Affects schedule" leaves out', () => by('hunter', () => { expect(setPersonGrade(PID.ranger, 'sp')).toBe(true) })],
+  ['their calendar note, document and LATE mark, never new', quietOfHis],
   ['a day they put out', () => by('hunter', publish)],
   ['a day they put out, seen, then taken back', async () => {
     await twoOfHis(); await by('hunter', publish)

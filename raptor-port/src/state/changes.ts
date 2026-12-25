@@ -89,7 +89,8 @@ export function changesLoad(): void {
 const after = (r: ELogRow, p: LinePos) => posCmp(posOf(r), p) > 0
 
 /* has the person signed in (or `pid`) neither made this line nor marked it seen? What is SHOWN as new leaves out the
-   signings, publishes and most withdrawals among these (ui/changesmodel.ts issueNews — D4192, D4296, D4292) */
+   signings, publishes and most withdrawals, calendar notes, documents and LATE marks among these (ui/changesmodel.ts
+   NEVER_NEW, issueNews — D4192, D4296, D4292) */
 export function isNewToMe(r: ELogRow, pid: string | null = me()): boolean {
   if (!pid || !r.pid || r.pid === pid) return false
   const s = seenIn(SEEN[pid], r.u || UNIT)
