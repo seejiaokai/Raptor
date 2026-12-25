@@ -29,7 +29,7 @@ function repo(t, { omitStaleModule = false } = {}) {
   git('config', 'user.name', 'Fixture')
   git('config', 'user.email', 'fixture@example.invalid')
   git('config', 'core.autocrlf', 'false')
-  for (const name of ['docsize', 'docsize-rulings', 'held-by-tests', 'readings'])
+  for (const name of ['docsize', 'docsize-rulings', 'held-by-tests', 'readings', 'ask-gate-lib'])
     write('raptor-port/scripts/' + name + '.mjs')
   if (!omitStaleModule) write('raptor-port/scripts/docsize-stale.mjs')
   write('raptor-port/docs/held-by-tests.md', '# Built rules held by tests\n')

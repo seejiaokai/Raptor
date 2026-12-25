@@ -1,0 +1,10 @@
+# Work order: draw where the drag window's amber line should stand (chat 593, 25 Dec 26)
+
+You make ONE short page with ONE question for the owner, a fighter squadron scheduler who is not technical. He reads it on his iPhone. You draw; another fresh Opus reviews it before he sees it; I put it up. You publish, push and commit nothing.
+
+**What is wrong.** On the Leave War, Saber (the master admin) drags over two men and two days and presses "Refuse". The window stays open and tells him what happened in one amber line at its foot ("2 written. 2 skipped: …", "2 not changed: Already refused by Saber."). The window stands on the screen's foot and grows upward, so that line lifts every button by its own height (23 to 73 px). A second press at the same spot then lands on another button: on a phone, on "OL" or "PL", and leave was placed and approved on an empty day for both men. The report, with pictures: `C:/job/walks/p/twice/report.md`; how far each line moves the buttons: `C:/job/walks/p/report.md`.
+A cure nobody sees (a second press within half a second does nothing) is being built by somebody else. Your page is about the line's place.
+
+**His rulings point to one answer:** a note stands just above the row he pressed so the button stays under his finger. Read the whole rows by the shell in `C:/job/app`: `grep -h '^| D4271 |' .claude/decisions-full/*.md`, likewise D4185, D4272, D2030, D2031, D4241, D4415, D2965, D4410, D4503, D487, D1625, D4374, D3121, D3483, D2833, D754. If they already settle the place whole, so that nothing is left for him to choose, say so to me in your report; the page then shows him the change and asks only "Build it as drawn?".
+
+**Read first, whole:** `raptor-port/docs/how-we-work-when-needed.md` §Mock-ups and question pages and §Design jobs, `.claude/rules/plain-language.md`, `.claude/skills/brainstorming/mockups-on-the-real-app.md`, `raptor-port/docs

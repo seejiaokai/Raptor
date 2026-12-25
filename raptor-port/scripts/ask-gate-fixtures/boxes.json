@@ -1,0 +1,59 @@
+{
+ "05:06": {
+  "ask": "Which way for the stopped Undo piece?",
+  "actions": [
+   {
+    "label": "1: small cure only"
+   },
+   {
+    "label": "2: finish the wide one"
+   }
+  ],
+  "recap": "The Undo work is stopped and kept unfinished on its own branch; nothing of it is merged or live. It turned out much larger than I told you, and 11 of its 950 tests fail. The other fixes and GitHub's check are still running."
+ },
+ "06:45": {
+  "recap": "Both your answers are taken: the small Undo cures are being built and the new \"Already refused by Saber\" words are kept. A new fault, a double tap on \"Refuse\" placing leave, is being fixed. Nothing is live, and the last fixes aren't checked yet."
+ },
+ "06:54": {
+  "ask": "Take all three as recommended: 1A, 2A and 3A?",
+  "actions": [
+   {
+    "label": "1A 2A 3A"
+   }
+  ],
+  "recap": "Your page with three questions about meetings shared by 142 and 149 is ready. The last guard fixes are still being built and aren't checked yet. Nothing is live."
+ },
+ "07:28": {
+  "ask": "Take all four as recommended: 1A, 2A, 3A and 4A?",
+  "actions": [
+   {
+    "label": "1A 2A 3A 4A"
+   }
+  ],
+  "recap": "Four questions are ready: three on meetings shared by 142 and 149, one on the amber line that moves the Leave War's buttons. \"Keep editing\" is rebuilt but not yet read or walked. Nothing is live."
+ },
+ "07:39": {
+  "ask": "Take questions 1 to 3 as recommended: 1A, 2A and 3A?",
+  "actions": [
+   {
+    "label": "1A 2A 3A"
+   }
+  ],
+  "recap": "Question 4 is withdrawn: the amber line's move is filed with your approved Leave War design, for after the multi-squadron job is live. Nothing is live. The last guard fixes are merged on their branch and still need GitHub's full check, the readers and a walk."
+ },
+ "07:49": {
+  "ask": "May 142's own admin manage 142's meeting when a 149 man is named in it?",
+  "actions": [
+   {
+    "label": "Yes, 142's admin too"
+   },
+   {
+    "label": "Master admin only"
+   }
+  ],
+  "recap": "All the last guard fixes are merged and pushed; GitHub's full check and four fresh readers are on them now. Nothing is live. Your question showed a gap: as built, 142's own admin can't manage 142's meeting once a 149 man is in it."
+ },
+ "08:35": {
+  "recap": "Two of the four readers have found faults in the Undo of leave, probably with one cause; one of them came in with the last small fix. No leave is lost, but a step can become impossible to undo. A trial fix is running in a scratch copy, and nothing in the job has been changed."
+ }
+}
