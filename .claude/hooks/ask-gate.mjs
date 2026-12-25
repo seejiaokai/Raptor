@@ -59,8 +59,8 @@ function look(w, texts) {
 /** The parts that do not go through yet (`goes`), and `noteLook`, called last of all, just before the refusal: a look that never
  *  reached the chat must not count, and one that cannot be noted must not refuse. */
 function fresh(w, kind, parts) {
-  const left = parts.filter((p) => !L.goes(p, w.looked, kind, w.now))
-  return { left, noteLook: () => w.s.note(w.session, left.map((p) => ({ kind, h: p.h, keys: p.keys }))) }
+  const left = L.unseen(parts, w.looked, kind, w.now)
+  return { left, noteLook: () => w.s.note(w.session, left.map((p) => ({ kind, ...L.noted(p) }))) }
 }
 
 /* ---------- 1. a question to him ---------- */

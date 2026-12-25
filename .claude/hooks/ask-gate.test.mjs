@@ -162,7 +162,7 @@ inWorld('an order that is both a drawing and the carrying on of a sorted find ge
 /* ---------- 4. the look before a question ---------- */
 inWorld('the box of 05:06 is refused once, with where to look and what nobody can do; sent again it goes through', async (w, g) => {
   w.he('which of these is quicker')
-  const why = refused(await g.box(boxes['05:06']), /stopped once; send it again and it goes through\. It asks him: "Which way for the stopped Undo piece\?"/)
+  const why = refused(await g.box(boxes['05:06']), /stopped once\. Send it again within the hour and it goes through, .*may change\. It asks him: "Which way for the stopped Undo piece\?"/)
   for (const x of [/His nearest rulings:\n {2}D\d+ /, /Nobody can do today:\n {2}others-change: nobody can have another person's change arrive/, /Ruled, not built yet:\n {2}undo-inputs: Undo and Redo reach only the squadron in view.*D2593/, /stop work on it, do not ask/, /no new case/, /which of these is quicker/, /row D<n>/, /near "<words>"/, /both ways/, /\(D1625\)/]) assert.match(why, x)
   assert.ok(why.indexOf('his order of work makes it wait') < why.indexOf('A ruling answers it'), 'what waits is not built because a ruling settles it')
   assert.match((await g.box(boxes['05:06'])).context, /^ASK GATE\./); assert.equal(lane(w), 'looked')
@@ -281,7 +281,7 @@ inWorld('the redesign, A: a page numbered by badges, the box that points at it, 
   const item = (n, t) => `<h2><span>${n}</span>${t}</h2><p>Recommended: yes</p>`, page = `<h1>Day count</h1><h2>Questions</h2>${item(1, 'Should the count skip a holiday?')}${item(2, 'Should it skip a sick day?')}${item(3, 'Who may see the count?')}`
   const why = refused(await g.put(page)); for (const t of [/skip a holiday/, /skip a sick day/, /who may see the count/]) assert.match(why, t)
   passes(await g.put(page)); passes(await g.box({ ask: 'Take 1A, 2A and 3A?', actions: [{ label: '1A 2A 3A' }] })); assert.equal(lane(w), 'pointer')
-  const more = refused(await g.put(page + item(4, 'Shall guests lose their bell?'))); assert.match(more, /It asks him: "4 shall guests lose their bell\?"\./)
+  const more = refused(await g.put(page + item(4, 'Shall guests lose their bell?'))); assert.match(more, /It asks him: "(?:4\.? )?shall guests lose their bell\?"\./)
 })
 
 inWorld('the read of the redesign, 3.2: his words, quoted in a question, are not in the store', async (w, g) => {
@@ -295,7 +295,31 @@ inWorld('the read of the redesign, 3.7: a drawing\'s short title counts for an h
 })
 inWorld('the read of the redesign, 3.8: a drawing that carries on a find gets one refusal, both halves whole, under 9,500 letters', async (w, g) => {
   passes(await g.back(A, Array.from({ length: 30 }, (_, i) => `FIND ${i + 1} | NO PRESSES KNOWN | tried | D${2500 + i}: ruled, not built`).join('\n')))
-  const why = refused(await g('Agent', { description: 'Draw the bell on a phone for his page', prompt: `Draw a mock-up of the bell, from what helper ${A} found.` })); assert.ok(why.length < 9500, String(why.length)); assert.match(why, /LEAVE <it>/); assert.match(why, /Then send it again; it goes through/)
+  const why = refused(await g('Agent', { description: 'Draw the bell on a phone for his page', prompt: `Draw a mock-up of the bell, from what helper ${A} found.` })); assert.ok(why.length < 9500, String(why.length)); assert.match(why, /LEAVE <it>/); assert.match(why, /Then send it again within the hour under the same title .* and it goes through/)
+})
+
+/* ---------- the second redesign of 25 Dec 26 (a fresh Opus's, D4551) ---------- */
+const Q = 'Should the amber line under a late input stay on the printed schedule?'
+const BESIDE = ['He ruled "keep it on the board." ', 'He ruled "keep it on the board". ', 'You asked: “Why is it amber?” ', '“Why is it amber?” (you, 3 December) ', 'D4185 keeps it on the board; ', 'You ruled that it stays on the board: ']
+inWorld('the second redesign: his words quoted beside a question, whatever marks they end in, never have it stopped again', async (w, g) => {
+  const doors = { box: (t) => g.box({ ask: t, recap: '', actions: [{ label: 'Stay' }, { label: 'Go' }] }), card: (t) => g('AskUserQuestion', { questions: [{ question: t, options: [{ label: 'Stay', description: '' }] }] }), page: (t) => g.put(`<h2>The line</h2><p>${t}</p><p>Recommended: yes</p>`) }
+  for (const [door, send] of Object.entries(doors)) {
+    w.now += 25 * 60 * MIN; refused(await send(Q))
+    for (const b of BESIDE) { assert.equal((await send(b + Q))?.deny ?? null, null, `${door}: ${b}`); assert.equal((await send(`${Q} ${b}`))?.deny ?? null, null, `${door}, after: ${b}`) }
+    refused(await send(Q.replace('stay on', 'not stay on'))); refused(await send(`${Q} Should a guest of 149 delete the leave of any man of 142?`))
+  }
+})
+inWorld('the second redesign: a settled question taken out and the rest renumbered, the rest go up', async (w, g) => {
+  const T = ['May a guest see the bell of another squadron?', 'Should the count skip a holiday on the board?', 'Who may change the count once it is published?'], foot = '<p>Recommended: yes to all.</p>'
+  for (const head of [(n, t) => `<h2>Question ${n}: ${t}</h2>`, (n, t) => `<h2><span>${n}</span> ${t}</h2>`, (n, t) => `<h2>${n}. ${t}</h2>`]) {
+    w.now += 25 * 60 * MIN
+    refused(await g.put(T.map((t, i) => head(i + 1, t)).join('') + foot + '<p>Reply with 1A 2A 3A, or say what to change.</p>')); passes(await g.put(T.slice(1).map((t, i) => head(i + 1, t)).join('') + foot + '<p>Reply with 1A 2A, or say what to change.</p>'))
+  }
+  refused(await g.box({ ask: 'Shall the walk of the amber line start on 6 Feb?', actions: [] })); refused(await g.box({ ask: 'Shall the walk of the amber line start on 9 Feb?', actions: [] }))
+})
+inWorld('the second redesign: a box that asks with no "?" goes through with a ruling beside it', async (w, g) => {
+  const box = (ask) => g.box({ ask, recap: '', actions: [{ label: '20:00' }, { label: '22:00' }] }), pick = 'Pick the hour of the walk tonight.'
+  refused(await box(pick)); passes(await box(`${pick} D4424 sends long ones to the cloud.`)); refused(await box('Pick the colour of the bell tonight.'))
 })
 
 /* ---------- when it fails it lets the call through ---------- */

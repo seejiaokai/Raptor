@@ -120,7 +120,7 @@ test('seat 2.9: a file called f2 names no find', () => {
   assert.deepEqual(inFile('Fix what /job/r/f2.md found'), [1, 2, 3]); assert.deepEqual(inFile('Fix F1 of /job/r/f2.md'), [1])
 })
 test('seat 2.1: a page numbers its questions by a badge, a short name or a heading; each is a part of its own', () => {
-  assert.deepEqual(asks('<h1>Day count</h1><p>Pick one each.</p><h2><span>1</span>Should the count skip a holiday?</h2><p>A or B</p><h2><span>2</span>Where does it stand?</h2><p>x</p>'), ['1 should the count skip a holiday?', '2 where does it stand?'])
+  assert.deepEqual(asks('<h1>Day count</h1><p>Pick one each.</p><h2><span>1</span>Should the count skip a holiday?</h2><p>A or B</p><h2><span>2</span>Where does it stand?</h2><p>x</p>'), ['should the count skip a holiday?', 'where does it stand?'])
   assert.deepEqual(asks('<h3>B7 The bell</h3><p>Red or blue?</p><h3>S1 The list</h3><p>Long or short?</p><p>Recommended: long</p>'), ['red or blue?', 'long or short?'])
   assert.deepEqual(asks('<h2>What is new</h2><p>All.</p><h2>Shall the bell be red?</h2><p>I suggest red.</p><h2>May a guest see it?</h2>'), ['shall the bell be red?', 'may a guest see it?'])
   assert.deepEqual(asks('Recommended below.\nShall it be blue?\nA line.\nAnother line.\nShall it be long?'), ['shall it be blue?', 'shall it be long?'])
@@ -459,7 +459,7 @@ inWorld('the last read, 3: a copy half written goes after a day wherever it lies
 /* ---------- the redesign of 25 Dec 26 (a fresh Fable's, after three mends had failed once) ---------- */
 test('the redesign, A: a question is a sentence that asks, however the page numbers it; one with no "?" that asks for his word too', () => {
   const asks = (html) => L.pageParts(html).map((p) => p.ask)
-  assert.deepEqual(asks('<h1>Day count</h1><h2>Questions</h2><h2><span>1</span>Should the count skip a holiday?</h2><p>Recommended: yes</p><h2><span>2</span>Should it skip a sick day?</h2><h2>B3 Who may see the count?</h2>'), ['1 should the count skip a holiday?', '2 should it skip a sick day?', 'b3 who may see the count?'])
+  assert.deepEqual(asks('<h1>Day count</h1><h2>Questions</h2><h2><span>1</span>Should the count skip a holiday?</h2><p>Recommended: yes</p><h2><span>2</span>Should it skip a sick day?</h2><h2>B3 Who may see the count?</h2>'), ['should the count skip a holiday?', 'should it skip a sick day?', 'b3 who may see the count?'])
   assert.deepEqual(asks("<h2>1 May a guest see it?</h2><p>Suggested: no</p><h2>2 Two wordings</h2><p>New wording: say if you'd change it.</p>"), ['1 may a guest see it?', "new wording: say if you'd change it."])
   assert.deepEqual(L.editParts('SC DAY asks "REMOVE?" before it goes.'), []); assert.deepEqual(L.editParts('Question 20, in order: the bell'), [])
   assert.equal(L.editParts('Which of these two bells do you want?').length, 1)
@@ -524,4 +524,15 @@ test('the read of the redesign, 1.5: a short end of a range takes the letter of 
   const reports = [{ agent: 'a1b2c3d4e5f6', at: NOW, finds: ['A1', 'A2', 'A3', 'B9'].map((n) => ({ n, state: 'NOT TODAY', name: 'man-moved', rulings: [], line: `FIND ${n} | NOT TODAY man-moved` })) }]
   const named = (prompt) => L.findsNamed(prompt, { reports, files: [] }).finds.map((x) => x.find.n)
   assert.deepEqual(named('Mend finds A1-3 of a1b2c3d4e5f6'), ['A1', 'A2', 'A3']); assert.deepEqual(named('Mend finds 1.1 to 1.4 of a1b2c3d4e5f6'), ['A1', 'A2', 'A3', 'B9'])
+})
+
+/* ---------- the second redesign of 25 Dec 26 (a fresh Opus's, D4551): a shown question is looked for in the new words, backwards from its "?" ---------- */
+test('the second redesign: a real question is never hidden by quotation marks, an app\'s own word asks nothing', () => {
+  for (const html of ['<p>The strip is 6" high. Should 149 see it? I recommend yes. The desk one is 5" high.</p>', '<p>Question 3: “Should 149 see it?” A (recommended).</p>', '<p>The note says “nothing was saved because the week you had open was changed by somebody else while you typed”. Shall it stay? Then “Save” goes. Pick one.</p>']) assert.equal(L.pageAsks(html), true, html)
+  assert.equal(L.pageAsks('<p>It asks “Is this him?” before it goes, and says “REMOVE?” on a phone. I chose one.</p>'), false)
+  assert.equal(L.quick('You said "all of it, tonight." Merge live?'), true)
+})
+test('the second redesign: the refusals say in a clause what must stay as it is', () => {
+  const near = { rulings: [], order: [], helpers: [], his: [], list, note: '' }
+  assert.match(L.R1({ parts: ['Shall it?'], near, script: S.SCRIPT }), /if each question named here stays word for word/); assert.match(L.R6(near, S.SCRIPT), /under the same title/)
 })

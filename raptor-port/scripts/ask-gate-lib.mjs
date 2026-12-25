@@ -13,7 +13,7 @@ export const LIST_FILE = 'raptor-port/docs/cannot-happen-today.md'
 export const cut = (s, n = 200) => { const t = String(s).replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/[\uD800-\uDBFF]$/, '').trimEnd() + '…' : t }
 
 /* ---------- words made plain: two texts are "the same words" when this makes them equal ---------- */
-const ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', middot: '·', ndash: '–', mdash: '—', hellip: '…', times: '×', rarr: '→', larr: '←' }
+const ENTITIES = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: "'", lsquo: "'", rdquo: '”', ldquo: '“', middot: '·', ndash: '–', mdash: '—', hellip: '…', times: '×', rarr: '→', larr: '←' }
 const decode = (t) => t.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (m, hex, dec, name) => {
   const code = hex ? parseInt(hex, 16) : +dec
   return name ? ENTITIES[name.toLowerCase()] ?? m : code < 0x110000 ? String.fromCodePoint(code) : m
@@ -27,35 +27,78 @@ const DATA = /data:[a-z]+\/[\w.+-]+;base64,[A-Za-z0-9+/=]+/gi
  *  `tags`: a piece of a page, whatever tag it opens with. */
 const toLines = (raw, tags = false) => {
   const t = String(raw ?? '').replace(DATA, '')
-  return (tags || isPage(t) ? decode(t.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(BLOCK, '\n').replace(/(\d)(?:<\/[^>]*>)(?:<[^>]*>)*(?=\p{L})/gu, '$1 ').replace(/([.?!:])(?:<[^>]*>)+(?=[\p{L}\p{N}"“])/gu, '$1 ').replace(/<[^>]*>/g, '')) : t).split(/\r?\n/)
+  return (tags || isPage(t) ? decode(t.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|style|svg)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/(?<=[^>\s])[ \t]*\r?\n[ \t]*(?=[^<\s])/g, isPage(t) ? ' ' : '\n').replace(BLOCK, '\n').replace(/(?<=[^\s.?!:>])<\/[^>]*>(?:<[^>]*>)*(?=[\p{Lu}\d“])|(?<=\d)<\/[^>]*>(?:<[^>]*>|[ \t])*(?=\p{Lu})/gu, '. ').replace(/([.?!:])(?:<[^>]*>)+(?=[\p{L}\p{N}"“(])/gu, '$1 ').replace(/<[^>]*>/g, '')) : t).split(/\r?\n/)
 }
-const plainLine = (l) => l.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[*_#|`]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
+const tidy = (l) => l.replace(/[*_#|`]/g, '').replace(/\s+/g, ' ').trim()
+const plainLine = (l) => tidy(l).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').toLowerCase()
+/** Its lines as they were written, letter case and curly marks kept: where a question begins is read from them. */
+const tidyLines = (raw, tags) => toLines(raw, tags).map(tidy).filter(Boolean)
 const plainLines = (raw, tags) => toLines(raw, tags).map(plainLine).filter(Boolean)
 export const plain = (raw) => plainLines(raw).join(' ')
 /** Words in one mark, which is all the store keeps of a question: it may quote what he typed. */
 const mark = (t) => createHash('sha256').update(t).digest('hex').slice(0, 20)
 
-/* ---------- a sentence that asks: the one thing every door reads ---------- */
-// a "?" inside quotation marks ends no sentence and asks nothing: "REMOVE?" is the app's own word
-const MASKED = { '?': '\u0002', '.': '\u0003', '!': '\u0004' }, UNMASK = { '\u0002': '?', '\u0003': '.', '\u0004': '!' }
-const mask = (l) => l.replace(/"[^"\n]{1,80}"/g, (m) => m.replace(/[?.!]/g, (c) => MASKED[c]))
-const unmask = (x) => x.replace(/[\u0002-\u0004]/g, (c) => UNMASK[c])
-/** Its sentences, a line's end ending one too. */
-const sentencesOf = (lines) => lines.flatMap((l) => mask(l).split(/(?<=[.?!]["')\]]*)\s+/)).filter(Boolean)
-const QUESTION = /\?["')\]]*$/
+/* ---------- a question: where it ends, where it begins, what it is known by ---------- */
+// a quotation: no letter stands before its opening mark nor after its closing one, so an inch mark (6") opens and shuts none
+const QUOTED = /(?<![\p{L}\p{N}])(?:“[^“”]+”|‘[^‘’]+’|"(?=\S)[^"]*\S"|'(?=\S)[^']*\S')(?![\p{L}\p{N}])/gu
+// a word leads into it, or runs on from it
+const LED = /[\p{L},"”'’)]\s?[([]?$/u, RUNS = /^["”'’)\]]*(?:[,;]|\s+\p{Ll})/u
+/** A line with its quotations settled, letter for letter as long. One that words lead into or run on from ('asks "REMOVE?" before')
+ *  is spoken of: no stop or "?" in it ends a sentence, but its last where a new sentence follows. Any other stands by itself: it is
+ *  read as if it had no marks, and its place is kept (\u0003 to \u0004). */
+const settled = (l) => l.replace(QUOTED, (m, at) => {
+  const inside = m.slice(1, -1), after = l.slice(at + m.length, at + m.length + 9)
+  if (!LED.test(l.slice(Math.max(0, at - 9), at).trimEnd()) && !RUNS.test(after)) return `\u0003${inside}\u0004`
+  const still = inside.replace(/[?.!]/g, '\u0002')
+  return m[0] + (/[?.!]$/.test(inside) && /^["”'’)\]]*(?:$|\s+\P{Ll})/u.test(after) ? still.slice(0, -1) + '.' : still) + m.at(-1)
+})
+// a sentence ends at a stop, or at a "?" whatever marks follow it
+const END = /(?<=[.!]["”'’)\]\u0004]*|\?[^\p{L}\p{N}\s?,;]*)\s+/gu, MARKED = /\S\?[^\p{L}\p{N}\s?]*$/u
 // "say if you'd change it", "or tell me which": he is asked with no "?"
-const SAY = /(?:^|[,:;]\s|\b(?:or|so|then|please)\s)(?:say|tell me)\b[^.?!]{0,40}?\b(?:if|whether|which|what|so)\b|\blet me know\b/
-const asks = (x) => QUESTION.test(x) || SAY.test(x)
-/** What a sentence is known by: itself, word for word, its marks off; null for one with no word. `short`: under five content words. */
-const known = (x) => { const k = x.replace(/[^a-z0-9]+/g, ' ').trim(); return k ? { k: mark(k), short: new Set(wordsOf(k)).size < 5 } : null }
-/** The questions in these plain lines, each once: { ask, key, line, text, h }. A question is a sentence that asks. `line`: the one it
- *  stands on; `text`: from there to the next line that asks, 1,000 letters at most of either; `h`: it and all those words, uncut.
- *  `whole`: a box's ask or a card's question asks him whatever its marks. */
-export function questionsOf(lines, whole = false) {
-  const by = new Map(), asking = lines.flatMap((l, i) => { const xs = sentencesOf([l]).filter(asks); return xs.length ? [{ i, xs }] : [] })
-  const add = (ask, line, all, of) => { const key = known(ask), text = all.slice(0, 1000); if (key && (by.get(key.k)?.text.length ?? -1) < text.length) by.set(key.k, { ask, key, line: line.slice(0, 1000), text, h: mark(`${key.k} ${of}`) }) }
-  asking.forEach(({ i, xs }, n) => { const all = lines.slice(i, asking[n + 1]?.i).join(' '), of = mark(all); for (const x of xs) add(unmask(x), lines[i], all, of) })
-  if (!by.size && whole && lines.length) { const all = lines.join(' '); add(all, lines[0], all, mark(all)) }
+const SAY = /(?:^|[,:;]\s|\b(?:or|so|then|please)\s)(?:say|tell me)\b[^.?!]{0,40}?\b(?:if|whether|which|what|so)\b|\blet me know\b/i
+/** A line cut into sentences: { text, marked, asks, t, from, to }: `t`, the settled line, and the sentence's place in it. */
+function cutUp(l) {
+  const t = settled(l), out = []
+  let from = 0
+  for (const [to, next] of [...[...t.matchAll(END)].map((m) => [m.index, m.index + m[0].length]), [t.length, t.length]]) {
+    const x = t.slice(from, to), marked = MARKED.test(x)
+    if (/[\p{L}\p{N}]/u.test(x)) out.push({ text: l.slice(from, to), marked, asks: marked || SAY.test(x), t, from, to })
+    from = next
+  }
+  return out
+}
+/** Its sentences that ask; most lines of a page have none, and are not cut. */
+const asksIn = (l) => /\?|\b(?:say|tell me|let me know)\b/i.test(l) ? cutUp(l).filter((x) => x.asks) : []
+const words = (x) => plainLine(x).replace(/[^a-z0-9]+/g, ' ').trim()
+// "Question 3:", "Q4 ", "12. ", "3 of 5 —": a question's number. A bare one needs a mark after it: "6 Feb" and "20 people" keep theirs
+const ITS_NUMBER = /^[^\p{L}\p{N}]*(?:(?:question|q)\.?\s?\d{1,2}[a-z]?(?:\s?(?:of|\/)\s?\d{1,2})?(?![\p{L}\p{N}])|\d{1,2}[a-z]?(?:\s?(?:of|\/)\s?\d{1,2})?(?=\s?[.):;·—–-]+\s))/iu
+// "reply with 1A, 2A and 3A, or say what to change": which answers a page still waits for is no part of what it asks
+const ANSWERS = /\b(?:\d{1,2}\s?[a-h]|and|or)\b/gi
+const own = (x, marked) => words((marked ? x : x.replace(ANSWERS, ' ')).replace(ITS_NUMBER, ''))
+/** Under five content words ("Build it as drawn?"): counts for an hour of the look only. */
+const short = (k) => new Set(wordsOf(k)).size < 5
+// where a clause may begin: after a space and any mark but a comma, an apostrophe or a hyphen inside a word
+const CLAUSE = /(?=[^\p{L}\p{N}]*\s)(?=[^\p{L}\p{N}]*(?:[^\p{L}\p{N}\s,'’&%+/-]|\s-\s))[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/gu
+/** What a sentence is known by: `k`, its own words in one mark, its number off. `end`: its line as far as it goes, 1,500 letters at
+ *  most, for `tails`; it is never noted. `quoted`: a quotation that stands by itself, no number of a question before it. */
+function known({ marked, t, from, to }) {
+  const k = own(t.slice(from, to), marked), end = t.slice(Math.max(0, to - 1500), to)
+  if (!k) return null
+  const z = /[\p{L}\p{N}][^\p{L}\p{N}]*$/u.exec(end).index
+  return { k: mark(k), short: short(k), marked, quoted: end.lastIndexOf('\u0003', z) > end.lastIndexOf('\u0004', z) && !ITS_NUMBER.test(t.slice(from, to)), end }
+}
+/** The words that end where a question ends and begin at its line's head, or at one of the twelve nearest places before its end where
+ *  a clause may begin, each in one mark. A question shown before is looked for among these, so that nothing written in front of it,
+ *  whatever marks it ends in, makes it another. */
+const tails = ({ end, marked }) => [0, ...[...end.matchAll(CLAUSE)].map((m) => m.index + m[0].length).slice(-12)].map((i) => mark(own(end.slice(i), marked)))
+/** The questions in these lines, each once: { ask, marked, key, line, text, h }. `line`: the one it stands on; `text`: from there to
+ *  the next line that asks, 1,000 letters at most of either; `h`: it and all those words, uncut. */
+export function questionsOf(lines) {
+  const by = new Map(), asking = lines.flatMap((l, i) => { const xs = asksIn(l); return xs.length ? [{ i, xs }] : [] })
+  asking.forEach(({ i, xs }, n) => {
+    const all = lines.slice(i, asking[n + 1]?.i).map(plainLine).join(' '), of = mark(all), text = all.slice(0, 1000), line = plainLine(lines[i]).slice(0, 1000)
+    for (const x of xs) { const key = known(x); if (key && (by.get(key.k)?.text.length ?? -1) < text.length) by.set(key.k, { ask: plainLine(x.text), marked: x.marked, key, line, text, h: mark(`${key.k} ${of}`) }) }
+  })
   return [...by.values()]
 }
 
@@ -63,14 +106,14 @@ export function questionsOf(lines, whole = false) {
 const CHOICE = /\b(?:decid|decision|recommend|suggest|repl(?:y|ies)\b|pick|choos|choice|which\b|option)/
 /** Does this page put something to him? */
 export function pageAsks(raw) {
-  const lines = plainLines(raw)
-  return sentencesOf(lines).some(asks) && CHOICE.test(lines.join(' '))
+  const lines = tidyLines(raw)
+  return lines.some((l) => asksIn(l).length) && CHOICE.test(lines.join(' ').toLowerCase())
 }
 /** One part of a call: `h`, all its words in one mark; `keys`, its questions; looked up by each of `search`: the line it stands on,
  *  which says what "build it as drawn?" is about, and the words under it. "Say which part." is named to the chat and looks nothing up. */
-const part = (q) => ({ ask: q.ask, text: q.text, h: q.h, keys: [q.key], search: q.key.short && !QUESTION.test(q.ask) ? [] : [q.line, q.text] })
+const part = (q) => ({ ask: q.ask, text: q.text, h: q.h, keys: [q.key], search: q.key.short && !q.marked ? [] : [q.line, q.text] })
 /** A page's questions: every sentence of it that asks, however the page numbers them. */
-export const pageParts = (raw, tags = false) => questionsOf(plainLines(raw, tags)).map(part)
+export const pageParts = (raw, tags = false) => questionsOf(tidyLines(raw, tags)).map(part)
 /** What an edit's new words, or a caption, ask. A piece may open with any tag, or close one it never opened. */
 export const editParts = (raw) => pageParts(raw, true)
 
@@ -91,8 +134,8 @@ const DECLINES = { test: (b) => /^(?:yes|no|not|wait|hold|later|stay|keep|leave 
 /** Merge live, hand over, what he has done or seen: he alone knows, or it is his go. Every sentence that asks is such a one,
  *  and neither another sentence nor the buttons offer him a choice. */
 export function quick(ask, buttons = []) {
-  const all = sentencesOf(plainLines(ask)), qs = all.filter((s) => QUESTION.test(s))
-  return qs.length > 0 && qs.every((q) => q.split(' ').length <= 20 && QUICK.some((r) => r.test(q))) && !all.some((s) => !QUESTION.test(s) && /\b(?:choose|pick|decide|which|or|should|shall)\b/.test(s)) &&
+  const all = tidyLines(ask).flatMap((l) => cutUp(l)).map((x) => ({ s: plainLine(x.text), q: x.marked })), qs = all.filter((x) => x.q).map((x) => x.s)
+  return qs.length > 0 && qs.every((q) => q.split(' ').length <= 20 && QUICK.some((r) => r.test(q))) && !all.some(({ s, q }) => !q && /\b(?:choose|pick|decide|which|or|should|shall)\b/.test(s)) &&
     // two buttons that each do something ("Merge with A", "Merge with B") are a choice, whatever the words above them
     (/^low or medium\?$/.test(qs[0]) || buttons.filter((b) => !DECLINES.test(b)).length < 2)
 }
@@ -107,37 +150,43 @@ export function pointer(ask, up, buttons = []) {
 }
 
 /* ---------- what a call would put to him ---------- */
-const keysOf = (lines) => questionsOf(lines, true).map((q) => q.key)
+/** What a box's ask, or a card's question, is known by: its sentences that ask; where none does outside quotation marks, `told`, all it says. */
+const askOf = (raw) => { const lines = tidyLines(raw), keys = questionsOf(lines).map((q) => q.key), told = keys.some((k) => !k.quoted) ? [] : lines.flatMap(cutUp).map(known).filter(Boolean); return { keys, ...(told.length ? { told } : {}) } }
 /** A box's question with its buttons, one part: known by the sentences of its ask that ask, looked up by its words and by those of
  *  the box's own summary with them. */
 export function boxParts(input) {
   if (!String(input?.ask ?? '').trim()) return []
   const buttons = (input.actions ?? []).map((a) => String(a?.label ?? '')), text = plain([input.ask, ...buttons].join('\n')), all = `${text} ${plain(input.recap ?? '')}`.trim()
-  return [{ ask: input.ask, buttons, text, h: mark(all), keys: keysOf(plainLines(input.ask)), search: [text, all] }]
+  return [{ ask: input.ask, buttons, text, h: mark(all), ...askOf(input.ask), search: [text, all] }]
 }
 export const cardParts = (input) => (input?.questions ?? []).map((q) => {
   const ask = String(q?.question ?? ''), text = plain([ask, ...(q?.options ?? []).flatMap((o) => [o?.label ?? '', o?.description ?? ''])].join('\n'))
-  return { ask, text, h: mark(text), keys: keysOf(plainLines(ask)), search: [ask, text.slice(0, 1000)] }
+  return { ask, text, h: mark(text), ...askOf(ask), search: [ask, text.slice(0, 1000)] }
 })
 
 /* ---------- "the same one": what was shown the look once is not stopped again ---------- */
 /** An order to draw, one part: known by its title, word for word (a message's or an untitled one's first line), so that its file may
  *  take in the rulings it is shown; looked up by its title and its words. */
 export function orderPart(prompt, file, title = '') {
-  const text = `${title} ${orderWords(prompt, file)}`.trim(), key = known(plain(title || String(prompt).trim().split('\n')[0]))
-  return { text, h: mark(plain(text)), keys: key ? [key] : [] }
+  const text = `${title} ${orderWords(prompt, file)}`.trim(), k = words(title || String(prompt).trim().split('\n')[0])
+  return { text, h: mark(plain(text)), keys: k ? [{ k: mark(k), short: short(k), end: k }] : [] }
 }
-/** Does this go through, having been shown the look? `lines`: what this chat was shown, { at, kind, h, keys: [{ k, short }] }. The very
- *  same words do for a day. Otherwise a question does when every sentence of it that asks was shown: within the day, or within the
- *  hour for a `short` one ("Build it as drawn?"), counted from the look. Nothing is compared by likeness, where an honest mend and
- *  another question overlap ("see 149's leave", "change 149's leave"): so nothing is spent, and what stands beside a question is
- *  free, the rulings the look asks to be named above all. */
-export function goes(part, lines, kind, now) {
-  const day = lines.filter((l) => l.kind === kind && now - l.at <= DAY)
-  if (day.some((l) => l.h === part.h)) return true
+/** What is noted of a part that was shown the look: marks alone. */
+export const noted = (p) => ({ h: p.h, keys: p.keys.map(({ k, short }) => ({ k, short })), ...(p.told ? { told: p.told.map((x) => x.k) } : {}) })
+/** Those of a call's parts that do not go through yet. `lines`: what this chat was shown, { at, kind, h, keys, told }. A part goes when
+ *  all its words are the same; or when each of its questions is one that was shown, within the day, or within the hour of the look
+ *  for a `short` one; or, in a box that asks with no "?", when all it was shown with still stands in it. Beside a question that
+ *  was shown, a quotation that stands by itself is his words. Nothing is compared by likeness, so nothing is spent. */
+export function unseen(parts, lines, kind, now) {
+  const day = lines.filter((l) => l.kind === kind && now - l.at <= DAY), whole = new Set(day.map((l) => l.h)), told = day.filter((l) => l.told)
   const shown = new Set(day.flatMap((l) => (l.keys ?? []).filter((k) => !k.short || now - l.at <= HOUR).map((k) => k.k)))
-  return part.keys.length > 0 && part.keys.every((k) => shown.has(k.k))
+  const seen = (k) => shown.has(k.k) || (shown.size > 0 && tails(k).some((x) => shown.has(x)))
+  const beside = parts.some((p) => p.keys.some((k) => k.marked && !k.quoted && seen(k)))
+  const stands = (p) => { const has = new Set(p.told.flatMap((k) => [k.k, ...tails(k)])); return told.some((l) => l.told.every((k) => has.has(k))) }
+  return parts.filter((p) => !(whole.has(p.h) || (p.keys.length > 0 && p.keys.every((k) => (beside && k.quoted) || seen(k))) || (p.told && told.length > 0 && stands(p))))
 }
+/** One part by itself, for the tests. */
+export const goes = (part, lines, kind, now) => !unseen([part], lines, kind, now).length
 
 /* ---------- the form on a helper's report ---------- */
 /** A line as a person reads it: its list mark, bold and backticks off. */
@@ -484,12 +533,12 @@ const fit = (say, near, room) => { let n = near; while (say(n).length > room && 
 /** Before a question: `parts`, the questions not yet shown the look. The answers stand in the order they are to be tried: on 25 Dec
  *  26 a ruling had settled the amber line AND his order of work made it wait, and its page went up as "a new case". */
 export const R1 = ({ parts, near, script }) => fit((n) => r1(parts, n, script), near, ROOM)
-const r1 = (parts, near, script) => `ASK GATE (his D4568, D4573): stopped once; send it again and it goes through. It asks him: ${parts.slice(0, 40).map((p) => `"${cut(p, Math.max(60, Math.min(200, Math.floor(2400 / parts.length))))}"`).join(', ')}${parts.length > 40 ? ` and ${parts.length - 40} more` : ''}. Hold it first against what he has ruled and what a person can do today.\n${shown(near)}\n${SEARCH(script)}\nTake the first that fits:\n` + [
+const r1 = (parts, near, script) => `ASK GATE (his D4568, D4573): stopped once. Send it again within the hour and it goes through, if each question named here stays word for word; its number, what stands beside it, the summary and the buttons may change. It asks him: ${parts.slice(0, 40).map((p) => `"${cut(p, Math.max(60, Math.min(200, Math.floor(2400 / parts.length))))}"`).join(', ')}${parts.length > 40 ? ` and ${parts.length - 40} more` : ''}. Hold it first against what he has ruled and what a person can do today.\n${shown(near)}\n${SEARCH(script)}\nTake the first that fits:\n` + [
   '1. It needs something nobody can do today, or his order of work makes it wait: file it at that step, stop work on it, do not ask. If he raised it himself just now, tell him so.',
   '2. A ruling answers it, or a rule he gave for such cases: do not ask; do it and tell him in a line by which decision. The same thing in another place (another line, note, button or window) is no new case: his rule covers it.',
   '3. It is yours to decide: decide it and tell him.',
-  '4. A ruling would have to be stretched to something his words do not name, and a person would see the difference: ask that, with what he ruled in plain words and both ways; low-harm ones together in one list (D2610).',
-  '5. It is his alone to decide: say beside it, in a sentence of its own or in the summary, in plain words, the nearest thing he ruled and why it does not settle it, and send it again.',
+  '4. A ruling would have to be stretched to something his words do not name, and a person would see the difference: ask that, with what he ruled in plain words and both ways (a question worded anew is stopped once more); low-harm ones together in one list (D2610).',
+  '5. It is his alone to decide: say beside it, before or after, in sentences of their own or in the summary, in plain words (his own words in quotation marks), the nearest thing he ruled and why it does not settle it, and send it again.',
 ].map((l) => '  ' + l).join('\n') + `\nIn 2 and 3, something new on screen is still drawn and shown before it is built (D1625).${near.helpers.some((h) => /^HIS TO DECIDE/.test(h)) ? ' A HIS TO DECIDE line above that is bigger than your question: ask that one instead.' : ''}`
 const MEANS = 'TODAY means: people signing in one after another, in one browser, can press it in the app as the branch you read builds it. If any one road to it can be met today, write TODAY with that road. NO PRESSES KNOWN is honest: it is not told to him as a fault until its presses are known; a permission or saved-data fault is still fixed. "Ruled, not built" means his ruling already says what should happen here and the app does not do it yet: its cure is to build the ruling, never a patch.'
 const FORM = `\`FINDS: none\`, or with one line for each fault, gap or wrong behaviour you found or confirmed and did not cure:\n${SHAPES.map((s) => '  ' + s).join('\n')}\nA FIND line may end with one field more, for each ruling it names: \`| D<n>: breaks it\`, \`| D<n>: ruled, not built\`, \`| D<n>: means it so\`.`
@@ -504,7 +553,7 @@ export const R5 = (left, unread = []) => `ASK GATE (his D4568, D4573): not start
   (unread.length ? `\nRead, but it names none of them: ${unread.map((l) => `"${cut(l, 90)}"`).join(', ')}.` : '')
 /** Before a drawing. */
 export const R6 = (near, script, room = ROOM) => fit((n) => r6(n, script), near, room)
-const r6 = (near, script) => `ASK GATE (his D4568, D4573): not started yet. This orders a drawing for him. Look before it is drawn.\n${shown(near)}\n${SEARCH(script)}\nIf a ruling answers it and nothing new is seen on screen, draw nothing: do what it says and tell him. If something new is seen, it is still drawn before it is built (D1625), with nothing to choose: add that to the order. Then send it again; it goes through.`
+const r6 = (near, script) => `ASK GATE (his D4568, D4573): not started yet. This orders a drawing for him. Look before it is drawn.\n${shown(near)}\n${SEARCH(script)}\nIf a ruling answers it and nothing new is seen on screen, draw nothing: do what it says and tell him. If something new is seen, it is still drawn before it is built (D1625), with nothing to choose: add that to the order. Then send it again within the hour under the same title (a message: with the same first line, what you add below it) and it goes through.`
 /** The words that reach the chat straight before its closing message, when a box passes. `finds`: each helper's last report. */
 export function boxContext({ finds, list }) {
   const last = 'A question you type in your reply is not checked here: hold it against his rulings by hand first (D4568).'
