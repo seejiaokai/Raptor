@@ -690,15 +690,16 @@ function accountImage(id: string, v: unknown): any {
    squadron the earlier one added; or of the same right or the same squadron's place; or a right, or a squadron's place, whose sign-in, squadron or place the earlier one made — a sign-in's role,
    master mark or man changed counts, since a right rests on them. Undone out of that order the save gate refuses every press, saying nothing
    of where to go; redone out of it, the right has nobody to land on. */
-/* (one man's right to one squadron, one squadron's place, and a squadron of one number, is one thing whatever row holds it: taken and given
-   again, or undone and added again, it has a new row) */
-const aboutOf = (c: Change): string => {
+/* (one man's right to one squadron, one squadron's place, a squadron of one number or one colour slot, a man's sign-in and a sign-in name, is one
+   thing whatever row holds it: taken and given again, or undone and added again, it has a new row) */
+const aboutOf = (c: Change): string[] => {
   const r: any = c.collection === 'settings' ? c.after ?? c.before : null
-  return !r ? '' : isGrantRow(c) ? `right:${r.account}:${r.unit}` : String(c.id).startsWith(UNITPLACE_PFX) ? `place:${r.unit}` : String(c.id).startsWith(UNIT_PFX) ? `squadron:${r.num}` : ''
+  return !r ? [] : isGrantRow(c) ? [`right:${r.account}:${r.unit}`] : isAccountRow(c) ? (c.after ? [`man:${r.pid}`, `name:${r.name}`] : [])
+    : String(c.id).startsWith(UNITPLACE_PFX) ? [`place:${r.unit}`] : String(c.id).startsWith(UNIT_PFX) ? [`squadron:${r.num}`, `slot:${r.slot}`] : []
 }
 const sameThing = (a: UndoEntry, b: UndoEntry): boolean => {
-  const his = new Set(a.forward.map(aboutOf).filter(Boolean))
-  return his.size > 0 && b.forward.some(c => his.has(aboutOf(c)))
+  const his = new Set(a.forward.flatMap(aboutOf))
+  return his.size > 0 && b.forward.some(c => aboutOf(c).some(x => his.has(x)))
 }
 const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
   if (c.collection !== 'settings' || c.after == null) return false
@@ -706,21 +707,25 @@ const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
   const was = accountImage(String(c.id).slice(ACCOUNT_PFX.length), c.before), is: any = c.after
   return !was || was.role !== is.role || !!was.master !== !!is.master || String(was.pid) !== String(is.pid)
 }).map(c => String(c.id)))
-/* A NEW SQUADRON'S TRACKER HOLDS WORK while a record he changed there is not again what it was (a mark undone, a student added and taken off, leave
-   nothing). The Tracker's saves enter this list too, as steps it never takes; its own Undo's do not, so what a record is now is read from the
-   stream. A student's own records are left out while the Tracker's own Undo can
-   still take something back: squadronRefusal sends him there. */
-const TRK_STUDENT = new Set(['trk.marks', 'trk.dates', 'trk.pace', 'trk.lulls'])
+/* A NEW SQUADRON'S TRACKER HOLDS WORK while a record he changed there is not again what it was (a student added and taken off leaves nothing), nor
+   put back last by the Tracker's own Undo. The Tracker's saves enter this list too, as steps it never takes; its own Undo's do not, so both are read
+   from the stream. While its own Undo can still take something back, squadronRefusal sends him there. */
 function trackerWork(e: UndoEntry): boolean {
-  const bare = (v: unknown) => (v === '' || v === '{}' || v === '[]' ? null : v ?? null), waits = trackerWaitsOn(e.madeOn)
+  if (trackerWaitsOn(e.madeOn)) return false
+  const bare = (v: unknown) => (v === '' || v === '{}' || v === '[]' ? null : v ?? null)
   return e.forward.some(c => {
-    if (waits && TRK_STUDENT.has(c.collection)) return false
-    const his = commandStream().flatMap(o => o.changes.filter(x => x.collection === c.collection && x.id === c.id))
-    return !sameImage(bare(his[0]?.before), bare(his[his.length - 1]?.after))
+    const his = commandStream().flatMap(o => o.changes.filter(x => x.collection === c.collection && x.id === c.id).map(x => ({ x, by: o.type }))), last = his[his.length - 1]
+    return last?.by !== 'tracker.undo' && !sameImage(bare(his[0]?.x.before), bare(last?.x.after))
   })
 }
+/* (a right rests on its sign-in: its role, master mark and man) */
+const onSignIn = (rights: UndoEntry, made: Set<string>, side: 'before' | 'after'): boolean =>
+  rights.forward.some(c => isGrantRow(c) && !!c[side] && made.has(ACCOUNT_PFX + (c[side] as any).account))
+/* (a new change ends the Redo of a step of the same thing, and of a right on a sign-in it changed: timeline.ts endsRedo) */
+const endsRedo = (undone: UndoEntry, fresh: UndoEntry): boolean => sameThing(undone, fresh) || onSignIn(undone, madeRows(fresh), 'after')
 function standsOn(later: UndoEntry, earlier: UndoEntry): boolean {
-  if (sameThing(earlier, later)) return true
+  /* (or it changed the sign-in of a right the earlier one took off or lowered, whose Undo would give it back) */
+  if (sameThing(earlier, later) || onSignIn(earlier, madeRows(later), 'before')) return true
   const made = madeRows(earlier)
   if (!made.size) return false
   if (made.has(UNIT_PFX + later.madeOn)) return !later.forward.some(c => c.collection.startsWith('trk.')) || trackerWork(later)
@@ -977,8 +982,8 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   /* ("Not saved" stops the Undo that removes a squadron, his D4249 and D2825, from wherever it is pressed: since D2593 that is the squadron he added it from) */
   const gone = changes.find(c => c.collection === 'settings' && String(c.id).startsWith(UNIT_PFX) && (c.op === 'delete' || c.after == null))
   const removes = !!gone, goneId = gone ? String(gone.id).slice(UNIT_PFX.length) : ''
-  /* (its Tracker's steps are in a list of their own, D349, which standsOn above cannot see) */
-  if (removes && trackerWaitsOn(goneId)) return `Undo your changes on ${unitById(goneId)?.num} first.`
+  /* (what its Tracker's own Undo can still take back: a list of its own, D349, so the words send him to that page) */
+  if (removes && trackerWaitsOn(goneId)) return `Undo your changes on ${unitById(goneId)?.num}’s Tracker first.`
   const land = takesUnit ? null : landingOf(entry, dir)
   /* (the landing's page change — read exactly as snapView reads it) */
   const moves = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)
@@ -1297,7 +1302,7 @@ export function installGlobalUndo(): void {
     worldNow,
     hasLeft,
     standsOn,
-    sameThing,
+    endsRedo,
     squadronNum: u => unitById(u)?.num ?? null,
     canReach,
     /* fix read 2: a step he can no longer reach is blocked for good, never refused on every press */

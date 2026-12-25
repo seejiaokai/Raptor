@@ -351,12 +351,14 @@ itself is (D2621).
   undo your last change there.", "Pick 149 to redo what you undid there.", else "Nothing to undo." / "Nothing to redo.". A reason of D350's, or of
   a step here that can never be taken, is said first.
 - **A step that a later one on another squadron stands on** is refused with "Undo your changes on 149 first." (`waitsOn`, `standsOn`), and its
-  Redo the other way round: the same record; the same right, place or squadron number under a new id; a right on the sign-in or the role it gave;
-  any step on the squadron it added. Within one squadron the newest goes first anyway.
+  Redo the other way round: the same record; the same right, place, squadron number, sign-in or name under a new id; a right on the sign-in or the
+  role it gave, or a sign-in changed since under a right it took off; any step on the squadron it added. And whatever else the app's own rules refuse
+  (a callsign given to another man, a squadron's last admin) is asked again as if his later steps were undone: where it then goes, the same words
+  are said (`elsewhereFirst`). A new step ends the Redo of one that could then never go (`endsRedo`). Within one squadron the newest goes first anyway.
 - "Not saved" stops the Undo that removes a squadron, wherever it is pressed (D4249, D2825).
 - The Tracker's steps are in a list of their own (D349), kept for each squadron: its arrow says the same words by the same rule
   (`ui/topstate.ts trackerWhy`), and work left on a new squadron's Tracker
-  stops the Undo that would remove it: "Undo your changes on 151 first." while its own Undo can take it back (`undo-bridge.js trackerWaitsOn`), else
+  stops the Undo that would remove it: "Undo your changes on 151’s Tracker first." while its own Undo can take it back (`undo-bridge.js trackerWaitsOn`), else
   said once and passed over (a student added, a chart saved: `state/undo-wire.ts trackerWork`).
 - On a screen that cannot hover, a grey arrow hears the tap and says its reason in a passing note (`ui/topbits.tsx PairButton`, `greyTap`; D4252).
 - Undo never changes the squadron picked. Held by `state/msq-undo-by-squadron.test.ts` and `state/units-switch.test.ts`.

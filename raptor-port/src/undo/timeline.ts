@@ -158,9 +158,9 @@ export interface UndoHooks {
      step made on a squadron an earlier one added (state/undo-wire.ts standsOn). Asked only of two steps of different squadrons: within one,
      the newest goes first anyway. None installed: never. */
   standsOn?(later: UndoEntry, earlier: UndoEntry): boolean
-  /* ARE TWO STEPS OF ONE THING UNDER TWO IDS (a right given again, a squadron of the same number added again)? A new one ends the Redo of the
-     old, as a new change to the same record does: the save gate would refuse that Redo at every press. None installed: never. */
-  sameThing?(a: UndoEntry, b: UndoEntry): boolean
+  /* DOES A NEW STEP END THE REDO OF AN UNDONE ONE, no record shared (a right given again, a squadron of the same number added again, a right whose
+     sign-in has changed since)? As a new change to the same record does: the save gate would refuse that Redo at every press. None installed: never. */
+  endsRedo?(undone: UndoEntry, fresh: UndoEntry): boolean
   /* CAN HE STILL REACH THIS SQUADRON — his own page's squadron now, or one a pick of his reaches (a master admin's, or one he
      holds Plan of today)? A step sharing a record with a step left in a world he can never enter again is blocked for good
      (Fable 4 of round 3). None installed: always. */
@@ -479,13 +479,13 @@ function abandonForkedRedo(fresh: UndoEntry): void {
   const dead: UndoEntry[] = []
   for (const o of entries) {
     if (o === fresh || !o.undone || o.abandoned) continue
-    if (sharesKeys(keySet(o), freshKeys) || hooks.sameThing?.(o, fresh)) { o.abandoned = true; dead.push(o) }
+    if (sharesKeys(keySet(o), freshKeys) || hooks.endsRedo?.(o, fresh)) { o.abandoned = true; dead.push(o) }
   }
   for (let i = 0; i < dead.length; i++) {
     const d = dead[i], dk = keySet(d)
     for (const o of entries) {
       if (o === fresh || !o.undone || o.abandoned || o.seq <= d.seq) continue
-      if (sharesKeys(keySet(o), dk)) { o.abandoned = true; dead.push(o) }
+      if (sharesKeys(keySet(o), dk) || hooks.standsOn?.(o, d)) { o.abandoned = true; dead.push(o) }
     }
   }
 }
@@ -1270,6 +1270,20 @@ function refusedFor(entry: UndoEntry, dir: 'undo' | 'redo', reason?: string): st
   return text
 }
 
+/* REFUSED FOR WHAT HE DID LATER ON ANOTHER SQUADRON (his D2593, D4249): a sign-in name or a callsign he has since given to another man, a squadron's
+   last admin. Within one squadron the newest step goes first, so this can only come of a step elsewhere. The same rule is asked again as if his
+   later steps were undone already (of a Redo, his earlier ones redone): where it then lets this one go, say where to go. */
+function elsewhereFirst(entry: UndoEntry, dir: 'undo' | 'redo'): string | null {
+  const undo = dir === 'undo', cur = currentActor(), first: Change[] = []
+  const his = entries.filter(o => isOwn(o, cur) && isEligible(o) && (undo ? !o.undone && o.seq > entry.seq : o.undone && !o.abandoned && o.seq < entry.seq))
+  for (const o of undo ? his.reverse() : his) {
+    first.push(...(undo ? o.inverse : o.forward))
+    const num = waitsOn(o)
+    if (num && !hooks.restoreRefusal!([...first, ...(undo ? entry.inverse : entry.forward)], dir, entry)) return `${undo ? 'Undo' : 'Redo'} your changes on ${num} first.`
+  }
+  return null
+}
+
 export function globalUndo(onlyStep?: number): UndoResult {
   if (hooks.tellFirst) hooks.tellFirst()
   const entry = newestUndoable()
@@ -1280,7 +1294,11 @@ export function globalUndo(onlyStep?: number): UndoResult {
   /* a step he can no longer reach (fix read 2): blocked for good, before any other answer — "switch back to the admin
      view" is no answer to a man whose account gives none */
   const stU = hooks.stuck ? hooks.stuck(keptOf(entry, entry.inverse, 'undo'), 'undo', entry) : false
-  if (stU) return { ok: false, reason: sayBlocked(entry, 'undo', typeof stU === 'string' ? stU : OUT_OF_BAND) }
+  if (stU) {
+    /* (a man he added himself on the squadron this step added: say that, never "something else changed this") */
+    const own = typeof stU === 'string' ? null : undoConflictOf(entry)
+    return { ok: false, reason: sayBlocked(entry, 'undo', typeof stU === 'string' ? stU : own?.sticky ? own.text : OUT_OF_BAND) }
+  }
   if (!mayReverse(entry, currentActor())) return { ok: false, reason: reverseRefusal(entry, 'undo') }
   const conflict = undoConflictOf(entry)
   if (conflict) return { ok: false, reason: conflict.sticky ? sayBlocked(entry, 'undo', conflict.text) : conflict.text }
@@ -1290,7 +1308,7 @@ export function globalUndo(onlyStep?: number): UndoResult {
   if (emptiedBy(entry, entry.inverse, 'undo')) return { ok: false, reason: sayBlocked(entry, 'undo', OUT_OF_BAND) }
   if (hooks.stuckLate && hooks.stuckLate(keptOf(entry, entry.inverse, 'undo'), 'undo', entry)) return { ok: false, reason: sayBlocked(entry, 'undo', OUT_OF_BAND) }
   const ruleU = hooks.restoreRefusal ? hooks.restoreRefusal(entry.inverse, 'undo', entry) : null   // W3-F8
-  if (ruleU) return { ok: false, reason: ruleU }
+  if (ruleU) return { ok: false, reason: elsewhereFirst(entry, 'undo') ?? ruleU }
   // C7(b) — refuse an unrestorable closure BEFORE the view-snap moves anything.
   if (missingStores(entry.inverse).length) return { ok: false, reason: plainRestoreReason() }
   const sq = hooks.squadronRefusal ? hooks.squadronRefusal(entry, 'undo') : null; if (sq) return { ok: false, reason: sq }
@@ -1329,7 +1347,7 @@ export function globalRedo(): UndoResult {
   if (emptiedBy(entry, entry.forward, 'redo')) return { ok: false, reason: sayBlocked(entry, 'redo', OUT_OF_BAND) }
   if (hooks.stuckLate && hooks.stuckLate(keptOf(entry, entry.forward, 'redo'), 'redo', entry)) return { ok: false, reason: sayBlocked(entry, 'redo', OUT_OF_BAND) }
   const ruleR = hooks.restoreRefusal ? hooks.restoreRefusal(entry.forward, 'redo', entry) : null   // W3-F8
-  if (ruleR) return { ok: false, reason: ruleR }
+  if (ruleR) return { ok: false, reason: elsewhereFirst(entry, 'redo') ?? ruleR }
   if (missingStores(entry.forward).length) return { ok: false, reason: plainRestoreReason() }
   const sq = hooks.squadronRefusal ? hooks.squadronRefusal(entry, 'redo') : null; if (sq) return { ok: false, reason: sq }
   const landing = snap(entry, 'redo')

@@ -58,6 +58,7 @@ const INVENTORY: Record<string, { n: Partial<Record<keyof typeof Q, number>>; ki
   'ui/rowdrag.ts': { n: { canEditSched: 1 }, kind: ['schedule'], why: `${SCHED}: a row dragged` },
   'ui/schedule-tab.ts': { n: { canEditSched: 2, editMode: 2 }, kind: ['schedule'], why: `${SCHED}: Edit Schedule's tab state` },
   'ui/textedit.ts': { n: { canEditSched: 3 }, kind: ['schedule'], why: `${SCHED}: the typed boxes of the week and board` },
+  'ui/topstate.ts': { n: { isAdmin: 1 }, kind: ['role'], why: 'the Tracker\'s grey arrow names only a squadron he can pick to change in the role in force (trackerWhy, his D4248), as the one Undo\'s does (undo-wire.ts canReach)' },
   'probe-bridge.ts': { n: { editMode: 1 }, kind: ['schedule'], why: 'the developer\'s test bridge reads edit mode for the browser tests' },
   /* ---- own: his own squadron's page ---- */
   'ui/inputedit.tsx': { n: { canEditSched: 2, canEditOwn: 11 }, kind: ['own', 'schedule'], why: 'the Inputs window\'s scheduler powers are his own squadron\'s page\'s (the save door then judges each man\'s squadron); Admin → Data\'s two clears act on the schedule in view\'s planning notes and change history (R-O5) — schedule' },

@@ -164,8 +164,14 @@ describe('"+ New squadron" with a real change on its Tracker (his D4249)', () =>
   })
   it('a mark made there: Undo on 142 sends him to 151; undone there, 151 goes', async () => {
     const u = await fresh(); await pick(u); await grade(1); await pick('u142')
-    expect([said(), said(), !!unitById(u)]).toEqual(['Undo your changes on 151 first.', 'Undo your changes on 151 first.', true])
+    expect([said(), said(), !!unitById(u)]).toEqual(['Undo your changes on 151’s Tracker first.', 'Undo your changes on 151’s Tracker first.', true])
     await pick(u); later(); await C.doUndo(); expect(C.canUndo()).toBe(false); await pick('u142')
+    expect([said(), !!unitById(u)]).toEqual(['goes', false])
+  })
+  it('its chart changed, and that undone on the Tracker (and saved, where it asks): 151 goes', async () => {
+    const u = await fresh(); await pick(u); later(); const p = C.resetLayoutClick(); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); if (C.dlg) C.dlgClose(true); await p; await C.whenLoaded()
+    expect(C.canUndo(), 'the premise: a chart step').toBe(true); await pick('u142'); expect(said()).toBe('Undo your changes on 151’s Tracker first.')
+    await pick(u); later(); await C.doUndo(); await kept(); expect(C.canUndo()).toBe(false); await pick('u142')
     expect([said(), !!unitById(u)]).toEqual(['goes', false])
   })
   it('a student added there and taken off again: 151 goes', async () => {

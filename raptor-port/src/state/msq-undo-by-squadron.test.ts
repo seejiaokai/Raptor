@@ -16,6 +16,7 @@ import { archivePerson } from '../leavewar/sync'
 import { addUnit, grantOfOn, moveUnit, setGrant, setPlace, unitById, units } from './units'
 import { setMe, SESSION, setSession } from './auth'
 import { notify } from './store'
+import { CURPAGE, setPage } from './view'
 import { setTrackerUndo } from '../tracker/undo-bridge.js'
 
 withThird()
@@ -114,6 +115,13 @@ describe('a step of 142 that a later one of 149 stands on: the refusal says wher
     expect(undo()).toBe('Undo your changes on 149 first.')
     rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect([undo(), accountById(ACCT.ranger)!.role]).toEqual(['goes', 'main'])
   })
+  it('a sign-in name freed on 142 and taken on 149: said before any page moves', () => {
+    saber(); expect(updateAccount(ACCT.ranger, { name: 'ranger2' })).toBeNull(); rawEnter('u149')
+    expect(updateAccount(ACCT.osprey, { name: 'us' })).toBeNull(); rawEnter('u142'); setPage('inputs')
+    expect([undo(), undo(), CURPAGE]).toEqual(['Undo your changes on 149 first.', 'Undo your changes on 149 first.', 'inputs'])
+    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect([undo(), accountById(ACCT.ranger)!.name]).toEqual(['goes', 'us'])
+    rawEnter('u149'); expect(redo()).toBe('Redo your changes on 142 first.')
+  })
   it('a new name for a man’s sign-in is stood on by nothing: it goes, the right given on 149 left as it is', () => {
     saber(); give(ACCT.ranger, 'u149', 'none'); expect(updateAccount(ACCT.osprey, { name: 'osprey2' })).toBeNull()
     rawEnter('u149'); give(ACCT.ranger, 'u149', 'view'); rawEnter('u142')
@@ -155,7 +163,7 @@ describe('"+ New squadron" and the new squadron’s Tracker, whose steps are in 
     saber(); const r: any = addUnit('151', 'p1', ACCT.kestrel); expect(r.ok, JSON.stringify(r)).toBe(true)
     const u = String(r.id); let held = true
     setTrackerUndo({ holds: (x: string) => held && x === u })
-    expect([undo(), undo(), !!unitById(u), why()[0]]).toEqual(['Undo your changes on 151 first.', 'Undo your changes on 151 first.', true, 'lit'])
+    expect([undo(), undo(), !!unitById(u), why()[0]]).toEqual(['Undo your changes on 151’s Tracker first.', 'Undo your changes on 151’s Tracker first.', true, 'lit'])
     held = false; expect([undo(), !!unitById(u)]).toEqual(['goes', false])
   })
   it('another squadron’s Tracker work stops nothing', () => {
