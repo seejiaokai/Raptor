@@ -5060,7 +5060,7 @@ picked in the sign-off box while another person's change arrives (row 2 of
 ### [CHECKS-SMALL-515] Two troubles of the checks (filed 22 Dec 26, chat 515) — OPEN, small
 
 **1. A dead light job keeps its place for 15 minutes.** A test whose program had died held its light place on his PC until the place expired by itself (`raptor-port/scripts/pc-places.mjs`, EXPIRY), and chat 525's queued run waited about 15 minutes behind it on 22 Dec 26; the heavy lock notices a dead holder at once. **Cure:** the same look at the holder's program for a light place. **Place:** [PC-PLACES]' next change.
-**2. GitHub's sixth group of unit tests is close to its 20-minute limit:** cut off once on 22 Dec 26 on a slow machine with nothing failed, green on the second try; `ui/msq-guard-discard-warswitch.test.tsx` alone took about 15 minutes there. **Cure:** find why that file is slow, or split it. **Place:** with the test diet's next step.
+**2. GitHub's sixth group of unit tests is close to its 20-minute limit:** cut off once on 22 Dec 26 on a slow machine with nothing failed, green on the second try; `ui/msq-guard-discard-warswitch.test.tsx` alone took about 15 minutes there. **Cure:** find why that file is slow, or split it. **Place:** with the test diet's next step. **DONE another way 25 Dec 26 on `claude/msq-guard-496`, not live:** the scheduler's six groups are eight (`.github/workflows/deploy.yml`).
 
 ### [HOL-LINE-SECOND-NAME] Two holidays side by side give one bell line, with the first one's name (filed 22 Dec 26, chat 515) — OPEN, small
 

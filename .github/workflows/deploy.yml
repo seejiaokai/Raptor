@@ -393,7 +393,7 @@ jobs:
       || github.actor != github.repository_owner
       || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
     runs-on: ubuntu-latest
-    # a time limit (see build's note): each part 3 to 6 minutes, 7.5 at most
+    # a time limit (see build's note): each raptor part was 13 to 20 minutes in six (25 Dec 26), so about 10 to 15 in eight
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -402,18 +402,25 @@ jobs:
           # four shards since 13 Oct 26 (D822): one runner took 17 to 19 minutes for 473 files; six since 20 Oct 26
           # (D1089): the four ran 3 to 6 1/2 minutes of tests each, the slowest of the run's test legs; split by time, not
           # by a hash of the path, since 21 Oct 26 (see the header) — both projects
+          # raptor in EIGHT since 25 Dec 26: the multi-squadron guard's own tests had brought the six to 13 to 20 minutes,
+          # and on slow machines a share was cut at the 20 below with every test passed (runs 51662793620, 51666938937,
+          # 51719703703)
           - project: raptor
-            shard: 1/6
+            shard: 1/8
           - project: raptor
-            shard: 2/6
+            shard: 2/8
           - project: raptor
-            shard: 3/6
+            shard: 3/8
           - project: raptor
-            shard: 4/6
+            shard: 4/8
           - project: raptor
-            shard: 5/6
+            shard: 5/8
           - project: raptor
-            shard: 6/6
+            shard: 6/8
+          - project: raptor
+            shard: 7/8
+          - project: raptor
+            shard: 8/8
           # the Leave War in four too (13 Oct 26, the first run with the split above): its heavier half took 15m28s on that
           # run - 4 to 8 minutes on the day's earlier ones - and was the slowest leg by seven minutes. Tried in THREE on
           # 11 Dec 26 ([CI-SPEED]) to free a machine: a share then took 11.1 minutes of tests, not the 6.3 its file times
