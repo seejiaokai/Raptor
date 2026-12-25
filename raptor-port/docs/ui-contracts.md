@@ -2043,7 +2043,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   **One body for every "Keep editing"** (`DiscardCard.tsx backToHisBox`; 25 Dec 26): the Input window's own two questions, "Close it and lose
   them?" and "Open another's input and lose them?", in the window and in the schedule's pop-up, call it too, by the button, by Escape and by a
   press off the card. The box is brought into sight, the window in front, the keys in the box. A new question about typed work that may be
-  lost calls it as well.
+  lost calls it as well. The line that names a form is part of it
+  (`guard.ts formEl`): a row of Admin's lists with its name, a part of Admin → Data with its heading; too long for the room, the box still wins. A form with
+  nothing to type in ("Every Monday") gets the keys on its first row of choices, at the one that is lit.
 - **A question scrolls nothing as it appears** (25 Dec 26). Its safe answer, the filled button, is given the keys by `useQuestion` with no scrolling,
   never by `autoFocus`: a card is first drawn at the head of what it hangs in, and in a Leave War window, itself the box that scrolls, the
   browser then jumped the list to its top. `ui/keep-editing-who-scrolls.test.tsx` fails a card that does it.

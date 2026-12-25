@@ -430,11 +430,12 @@ export function AdminPage() {
                   same day to the full period grammar). The ids the pins hold:
                   #admWipeMode/#admWipeDate/#admWipe — and, for a date range, the one
                   calendar #admWipeRun (two date boxes until [ONE-DATE-CALENDAR], 13 Oct 26). */}
-              <h4 className="adm-sub">Old clutter</h4>
+              {/* (each heading and its form in a part of its own, so "Keep editing" brings both back: ui/guard.ts formEl) */}
+              <div className="adm-part"><h4 className="adm-sub">Old clutter</h4>
               <ClearControl idp="admWipe" act="Clear old clutter…" guard="clearold"
                 zero="No old clutter in that period" unit={['item', 'items']}
                 note="Removes only old calendar pucks and day notes in the chosen period. It never deletes a leave, medical or duty entry (so no balance changes), never a saved week, and never the week you're viewing. Anything only partly inside the period is kept whole."
-                run={clearHistoryData} />
+                run={clearHistoryData} /></div>
               {/* PROTOTYPE TRUTHS, off-screen by owner's word (25 Aug 26): the
                   on-screen note above is the DATABASE-ERA wording. What it
                   deliberately does not say, kept here so the migration remembers:
@@ -456,11 +457,11 @@ export function AdminPage() {
                   on WHEN the edit was made (the date the History list prints),
                   and the schedule itself is untouched. Permanent for real even
                   today — the edit log was never inside the undo snapshot. */}
-              <h4 className="adm-sub">Edit history</h4>
+              <div className="adm-part"><h4 className="adm-sub">Edit history</h4>
               <ClearControl idp="admLog" act="Clear edit history…" guard="clearlog"
                 zero="No edits on record in that period" unit={['entry', 'entries']}
                 note="Permanently removes entries from the edit history — the record of who changed what — made in the chosen period. The schedule itself is not touched."
-                run={clearEditHistory} />
+                run={clearEditHistory} /></div>
             </section>
           </div>
         </div>

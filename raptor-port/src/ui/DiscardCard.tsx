@@ -138,12 +138,13 @@ function bringIntoView(form: HTMLElement, box: HTMLElement, ignore: HTMLElement 
     else window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })
   }
 }
-/** where the keys go back: the box typed in last, inside a form the card named; else the first box of the first form */
+/** where the keys go back: the box typed in last, inside a form the card named; else the first box of the first form. A form with nothing to type
+ *  in ("Every Monday", buttons and dates alone): its first row of choices, at the one that is lit */
 function caretBox(els: readonly (HTMLElement | null)[]): { box: HTMLElement; form: HTMLElement } | null {
   const last = lastCaret()
   const forms = els.filter((e): e is HTMLElement => !!e && e.isConnected)
   if (last) { const form = forms.find(f => f.contains(last.box)); if (form) return { box: last.box, form } }
-  for (const form of forms) { const box = form.querySelector<HTMLElement>(TYPED); if (box) return { box, form } }
+  for (const form of forms) { const box = form.querySelector<HTMLElement>(TYPED) ?? form.querySelector<HTMLElement>('[aria-pressed="true"]'); if (box) return { box, form } }
   return null
 }
 
