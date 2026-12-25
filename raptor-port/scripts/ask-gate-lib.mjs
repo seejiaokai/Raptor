@@ -1,4 +1,4 @@
-// THE ASK GATE'S RULES — [ASK-GATE], his D4568 and D4570 (25 Dec 26). On 25 Dec 26 seven things reached him that he had
+// THE ASK GATE'S RULES — [ASK-GATE], his D4568 and D4573 (25 Dec 26). On 25 Dec 26 seven things reached him that he had
 // already settled, or that nobody can meet in the app today, though every chat had the rule "look it up first" loaded. So
 // a guard (.claude/hooks/ask-gate.mjs) refuses instead. This file holds every rule it and the commands (ask-gate.mjs)
 // share, and nothing else: it reads no file, writes none and imports nothing, so the tests hand it words and the document
@@ -387,7 +387,7 @@ export function R1({ parts, near, script, id, made = id, order, page }) {
   const steps = page
     ? `1. Number the questions as he will see them, before the review. 2. \`node ${script} case --page ${page} --review-order <its reviewer's order>\` 3. Start the page's reviewer as always. 4. \`node ${script} seal <case> --page ${page}\`, then publish again.`
     : `1. Write in a file, word for word, what your closing message will say of it: what happens now, each choice, your recommendation. \`node ${script} case --from ${id} --say <file>\`. 2. Start ONE fresh Opus helper, high thinking. Its whole prompt: "${START(order)}" Add nothing and send it nothing afterwards. 3. \`node ${script} seal ${made}\`, with a 4-minute limit, waits for its verdict. 4. Send this again, unchanged.`
-  return `ASK GATE (his D4568, D4570): not sent. This puts a decision to him that no fresh judge has passed: ${parts.map((p) => `"${cut(p)}"`).join(', ')}. Look first yourself.\n${shown(near)}\n` +
+  return `ASK GATE (his D4568, D4573): not sent. This puts a decision to him that no fresh judge has passed: ${parts.map((p) => `"${cut(p)}"`).join(', ')}. Look first yourself.\n${shown(near)}\n` +
     'If one of these answers it, do not ask: do what it says and tell him in one line. If it is new on screen, show him the drawing before building it (D1625), with nothing to choose. ' +
     `If it only points at a page judged today, name the answers (1A 2B) and it passes. If you still mean to ask: ${steps} ${AFTER}`
 }
@@ -398,10 +398,10 @@ const MEANS = 'TODAY means: people signing in one after another, in one browser,
 const FORM = `\`FINDS: none\`, or with one line for each fault, gap or wrong behaviour you found or confirmed and did not cure:\n${SHAPES.map((s) => '  ' + s).join('\n')}\nA FIND line may end with one field more, for each ruling it names: \`| D<n>: breaks it\`, \`| D<n>: ruled, not built\`, \`| D<n>: means it so\`.`
 // whole, not cut at 200: what the app does today is the end of its line, and what a helper needs most
 const both = (list) => [['Nobody can do today', 'cannot'], ['Ruled, not built yet', 'ruled']].map(([title, part]) => [`${title}:`, ...listLines(list, part).map((l) => '  ' + l)].join('\n')).join('\n')
-export const R4 = ({ problems, list }) => `ASK GATE (his D4570): your report is not delivered yet; the next send goes through whatever it holds.\n${problems.map((p) => '  ' + p).join('\n')}\nEnd it with ${FORM}\n${MEANS}\n${both(list)}\nThen send the same report again with these lines at its end.`
+export const R4 = ({ problems, list }) => `ASK GATE (his D4573): your report is not delivered yet; the next send goes through whatever it holds.\n${problems.map((p) => '  ' + p).join('\n')}\nEnd it with ${FORM}\n${MEANS}\n${both(list)}\nThen send the same report again with these lines at its end.`
 /** What every helper is handed as it starts, so that its report need not be sent twice. */
-export const startWords = (list) => `ASK GATE (his D4568, D4570). ${both(list)}\nEnd your final report with ${FORM}\n${MEANS}`
-export const R5 = (left) => `ASK GATE (his D4568, D4570): not started. This order carries on a find already sorted:\n${left.map(({ from, find, mark }) => `  ${from}, FIND ${find.n}: ${find.state === 'NOT TODAY' ? `NOT TODAY ${mark}` : `${mark}, ruled, not built`}`).join('\n')}\n` +
+export const startWords = (list) => `ASK GATE (his D4568, D4573). ${both(list)}\nEnd your final report with ${FORM}\n${MEANS}`
+export const R5 = (left) => `ASK GATE (his D4568, D4573): not started. This order carries on a find already sorted:\n${left.map(({ from, find, mark }) => `  ${from}, FIND ${find.n}: ${find.state === 'NOT TODAY' ? `NOT TODAY ${mark}` : `${mark}, ruled, not built`}`).join('\n')}\n` +
   'Say in the prompt itself, a line for each: `LEAVE <it>` (the helper does no work on it and reports nothing of it as a fault), `BUILDS <it>` (this order designs, tries, builds, reads or walks that step or ruling itself) or `HIS WORD <it>: "<his own words>"` (he raised or ordered it; three words or more, as he typed them here or as a ruling quotes them). Then send it again.'
 export const R6 = (near) => `ASK GATE (his D4568): not started yet. This orders a drawing for him. Look before it is drawn.\n${shown(near, { helpers: false })}\nIf one answers it and nothing new is seen on screen, draw nothing: do what it says and tell him. If something new is seen, it is still drawn before it is built (D1625), with nothing to choose: say so in the order. Then send it again; it goes through.`
 /** The words that reach the chat straight before its closing message, when a box passes. */
@@ -477,7 +477,7 @@ export function firstMessage(log) {
 }
 export const toolCalls = (j) => j.type === 'assistant' && Array.isArray(j.message?.content) ? j.message.content.filter((x) => x?.type === 'tool_use') : []
 
-/* ---------- the question typed in a reply: counted, not checked (D4570) ---------- */
+/* ---------- the question typed in a reply: counted, not checked (D4573) ---------- */
 const TYPED = /^(?:[^:?]{1,80}:\s*)?(?:(?:so|and|or|then|\d+|[a-z])\s*[:.)]\s*)?(?:shall (?:i|we)|may (?:i|we|\S+)|should|do you want|would you like|which|keep (?:or|it|them)|can i|could i|ok(?:ay)? (?:to|if)|are you (?:happy|ok)|how (?:do you want|should)|what should)\b/i
 /** The questions of a closing message that put a decision to him, by a narrow rule. Counted by `score`, and nothing else. */
 export function proseQuestions(text) {

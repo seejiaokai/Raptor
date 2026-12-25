@@ -1,4 +1,4 @@
-// [ASK-GATE], his D4568 and D4570: the rules and the commands. The guard's own tests: .claude/hooks/ask-gate.test.mjs.
+// [ASK-GATE], his D4568 and D4573: the rules and the commands. The guard's own tests: .claude/hooks/ask-gate.test.mjs.
 // The fixtures are the real calls of 25 Dec 26, the day seven settled or impossible things reached him, cut to what each test
 // needs. Run: node --test raptor-port/scripts/ask-gate.test.mjs
 import { test } from 'node:test'
@@ -300,7 +300,7 @@ inWorld('score counts doors, lanes, verdicts and typed questions, and refuses no
   const said = (id) => ({ type: 'assistant', timestamp: new Date(w.now - MIN).toISOString(), message: { id, usage: { output_tokens: 200 }, content: [{ type: 'tool_use', name: 'SubagentHandback', input: { message: 'x' } }] } })
   const told = (text) => ({ type: 'user', timestamp: new Date(w.now - MIN).toISOString(), message: { content: [{ type: 'tool_result', content: text }] } })
   const helper = (id, back) => w.put(`${w.projects}/p/${SESSION}/subagents/agent-${id}.jsonl`, [{ type: 'user', message: { content: 'Read it.' } }, said(id + '1'), told(back), said(id + '2')].map((l) => JSON.stringify(l)).join('\n') + '\n')
-  helper('asenton0000000001', 'Delivered.'); helper('arefused000000001', 'ASK GATE (his D4570): your report is not delivered yet; the next send goes through whatever it holds.')
+  helper('asenton0000000001', 'Delivered.'); helper('arefused000000001', 'ASK GATE (his D4573): your report is not delivered yet; the next send goes through whatever it holds.')
   const r = await go(w, 'score', '--days', '2')
   assert.equal(r.code, 0)
   assert.match(r.out, /typed questions: 2\b/i); assert.match(r.out, /Shall I go ahead with 1/); assert.match(r.out, /R1: 1/); assert.match(r.out, /refused: 1/)
@@ -310,6 +310,6 @@ inWorld('score counts doors, lanes, verdicts and typed questions, and refuses no
 inWorld('check says what the guard would do with a hook\'s words, and leaves nothing behind', async (w) => {
   w.put(`${w.dir}/in.json`, JSON.stringify(w.input('mcp__ccd_turn__wrap_up', boxes['05:06'])))
   const r = await go(w, 'check', `${w.dir}/in.json`)
-  assert.match(r.out, /ASK GATE \(his D4568, D4570\): not sent/)
+  assert.match(r.out, /ASK GATE \(his D4568, D4573\): not sent/)
   assert.equal(existsSync(`${w.home}/refused`), false); assert.deepEqual(w.lanes(), [])
 })

@@ -315,8 +315,8 @@ export function rulesSection({ files, pages, uncovered, named, items, textOf, co
     if (it.rows.length) L.push('Its look-only rows, from `.claude/decisions-full/`:', '', ...it.rows)
     else L.push('No full row names it as look-only.')
   }
-  // a Claude helper is handed these words by a hook as it starts ([ASK-GATE], his D4568, D4570); Codex has no such hook
-  if (today) L.push('', '### What nobody can do today, and how your report ends (his D4568, D4570)', '', today)
+  // a Claude helper is handed these words by a hook as it starts ([ASK-GATE], his D4568, D4573); Codex has no such hook
+  if (today) L.push('', '### What nobody can do today, and how your report ends (his D4568, D4573)', '', today)
   let out = L.join('\n') + '\n'
   for (const p of pages) {
     const body = textOf(p.path)

@@ -297,7 +297,7 @@ const withFixture = fn => () => { const dir = fixture(); try { fn(dir) } finally
 const pagesOf = text => [...text.matchAll(new RegExp('^' + BEGIN + '(.+)$', 'gm'))].map(m => m[1])
 const order = (dir, args, text = 'x\n') => { W(dir, 'order.md', text); const r = run(dir, ['--order', 'order.md', '--out', 'full.md', ...args]); assert.equal(r.status, 0, r.stderr); return readFileSync(join(dir, 'full.md'), 'utf8') }
 
-test('the order hands Astra the list of what nobody can do today and the lines its report ends with, as a Claude helper gets them ([ASK-GATE], his D4568, D4570)', withFixture(dir => {
+test('the order hands Astra the list of what nobody can do today and the lines its report ends with, as a Claude helper gets them ([ASK-GATE], his D4568, D4573)', withFixture(dir => {
   assert.doesNotMatch(order(dir, ['src/area/a.ts']), /ASK GATE/, 'a repo with no list')
   const md = readFileSync(join(HERE, 'ask-gate-fixtures', 'list.md'), 'utf8')
   W(dir, LIST_FILE, md)

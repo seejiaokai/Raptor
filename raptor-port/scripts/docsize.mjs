@@ -1222,7 +1222,7 @@ function fileMapGaps() {
   return fails
 }
 
-/* THE LIST OF WHAT NOBODY CAN DO TODAY ([ASK-GATE], his D4568, D4570 — 25 Dec 26). Every helper is handed it and a fault that
+/* THE LIST OF WHAT NOBODY CAN DO TODAY ([ASK-GATE], his D4568, D4573 — 25 Dec 26). Every helper is handed it and a fault that
    needs one of its lines is filed, not mended: a line that has quietly come true would shelve real faults. So each line
    names a test that fails when it does (read as the register's rows are) and the open item it ends with. An item that
    stands only on another branch says "(on `<branch>`)", and loses those words once this folder's backlog holds it. */

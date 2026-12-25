@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THE ASK GATE'S COMMANDS — [ASK-GATE], his D4568 and D4570. A question put to him by a page, a card or the next-step box goes
+// THE ASK GATE'S COMMANDS — [ASK-GATE], his D4568 and D4573. A question put to him by a page, a card or the next-step box goes
 // up only once a fresh judge has said that he alone can answer it; the guard (.claude/hooks/ask-gate.mjs) refuses it till then
 // and names the commands to run. The design: raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md.
 //   node raptor-port/scripts/ask-gate.mjs <command>
@@ -146,7 +146,7 @@ async function seal(w, { words, o }) {
 /* ---------- the count ---------- */
 const weigh = (u) => (u.input_tokens ?? 0) + 1.25 * (u.cache_creation_input_tokens ?? 0) + 0.1 * (u.cache_read_input_tokens ?? 0) + 5 * (u.output_tokens ?? 0)
 /** What the gate did and cost, from its own log and the chats' logs. Typed questions are counted here and only here: the day
- *  one that he had settled reaches him, the check on them is added (D4570). */
+ *  one that he had settled reaches him, the check on them is added (D4573). */
 function score(w, { o }) {
   const days = +(o.days ?? 14), since = w.now - days * L.DAY, { s } = w
   const seen = s.lines('log.jsonl').filter((l) => l.at >= since)
@@ -160,7 +160,7 @@ function score(w, { o }) {
     for (const j of L.entries(text)) {
       const at = Date.parse(j.timestamp)
       // only what follows a report the gate itself refused: a helper may also be sent on after a good one
-      if (helper && j.type === 'user' && JSON.stringify(j.message?.content ?? '').includes('ASK GATE (his D4570): your report is not delivered yet')) again = true
+      if (helper && j.type === 'user' && JSON.stringify(j.message?.content ?? '').includes('ASK GATE (his D4573): your report is not delivered yet')) again = true
       if (j.type !== 'assistant' || !(at >= since)) continue
       const calls = L.toolCalls(j), m = j.message ?? {}, e = use.get(m.id) ?? { w: 0, to: 'none' }
       if (m.usage) e.w = weigh(m.usage)

@@ -1,4 +1,4 @@
-// THE ASK GATE'S DISK — [ASK-GATE], his D4568 and D4570: its store, the chats' logs and the list of rulings of every branch.
+// THE ASK GATE'S DISK — [ASK-GATE], his D4568 and D4573: its store, the chats' logs and the list of rulings of every branch.
 // The guard (.claude/hooks/ask-gate.mjs) and the commands (ask-gate.mjs) share it; the rules are in ask-gate-lib.mjs.
 // The store is ~/.claude/ask-gate/, one for every chat on this PC. Several chats write at once, so a file is written under a
 // temporary name and renamed: nobody ever reads half a file. No packages.

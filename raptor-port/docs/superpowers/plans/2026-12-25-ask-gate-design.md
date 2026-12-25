@@ -1,4 +1,5 @@
 # [ASK-GATE] The design of the checker, version 3: the small start he chose (his D4568 and D4570; chat 594, 25 Dec 26)
+**Changed by D4573 (25 Dec 26), after its trials (`2026-12-25-ask-gate-trials.md` beside this file):** it goes live without the judge. Where a page, card or box question is refused below until a judge says ASK, it is now refused once, with the look of §3.5, and goes through when sent again. The judge (§3.2) is mended apart, once, and dropped if it fails. Not yet written into the sections below.
 For the brief `raptor-port/docs/superpowers/briefs/2026-12-25-ask-gate-brief.md`. Being built, tests first. A builder needs this file alone. Version 2, with its trials in full, stands in git at `3c3f6f0d2e`; this is version 3 with every change of its last read in it (§9).
 **Where a number comes from:** a run names its file. `trial/`, `trial2/` and `trial3/` stand in `D:/raptor-work/594/design/`, the judges' own reports in `D:/raptor-work/594/reports/`. *Estimate* means worked out, not run. **Not tried:** what a helper writes in the form; the judge in this wording; whether the hook fires on a helper's report in his app.
 

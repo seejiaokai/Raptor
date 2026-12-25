@@ -1,4 +1,4 @@
-// A pretend PC for the ask gate's tests ([ASK-GATE], his D4568, D4570): a project folder, the gate's store, a chat's log and
+// A pretend PC for the ask gate's tests ([ASK-GATE], his D4568, D4573): a project folder, the gate's store, a chat's log and
 // its helpers' logs, all in one throwaway folder. Nothing here reads or writes the real ones.
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'

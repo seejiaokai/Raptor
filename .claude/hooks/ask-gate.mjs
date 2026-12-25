@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // PreToolUse and SubagentStart hook — [ASK-GATE], his D4568 (25 Dec 26: "I want u to create maybe something like a checker or a
-// test, so that this is never missed out ever again") and D4570 (the small start). That day seven things reached him that he had
+// test, so that this is never missed out ever again") and D4573 (the small start). That day seven things reached him that he had
 // already settled, or that nobody can meet in the app today, with the rule "look it up first" loaded in every chat. So the
 // guard refuses, and its refusal carries what he should have been shown:
 //  1. A QUESTION TO HIM on a page, a card or in the next-step box, until a fresh judge has said that only he can answer it

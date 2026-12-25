@@ -446,7 +446,7 @@ const heldRow = title => c => {
 }
 scenario('the held-rules register naming a test title that does not exist fails, by name (D3306)', true, heldRow('gone'), { mustSay: 'no test titled "gone"' })
 scenario('…the same row naming a live test passes', false, heldRow('here'))
-/* THE LIST OF WHAT NOBODY CAN DO TODAY ([ASK-GATE], his D4568, D4570 — 25 Dec 26). Every helper is handed it, so a line that
+/* THE LIST OF WHAT NOBODY CAN DO TODAY ([ASK-GATE], his D4568, D4573 — 25 Dec 26). Every helper is handed it, so a line that
    has come true, or whose step is closed, would shelve real faults. Each line holds by a test and an open item. */
 const TODAY = 'raptor-port/docs/cannot-happen-today.md'
 const withToday = ({ line = '| `man-moved` | move a man | no screen does it | `moveman` | [CHARLIE] |', ruled = '| `undo-inputs` | Undo reaches one squadron | it reaches both | [ZULU] 2 (on `claude/x`) |', tests = ['| `man-moved` | `src/held.test.ts` | `here` |', '| `undo-inputs` | `src/held.test.ts` | `here` |'], map = TODAY } = {}) => c => {

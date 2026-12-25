@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* WHAT NOBODY CAN DO TODAY, AND WHAT HE HAS RULED THAT IS NOT BUILT YET (his D4568 and D4570, [ASK-GATE], 25 Dec 26).
+/* WHAT NOBODY CAN DO TODAY, AND WHAT HE HAS RULED THAT IS NOT BUILT YET (his D4568 and D4573, [ASK-GATE], 25 Dec 26).
    docs/cannot-happen-today.md names, line by line, what every helper is told cannot be met in the app. A line that stays
    after its step is built would hide a real fault, so each line names a test that FAILS when the thing becomes possible
    (part 1) or is built (part 2). A failure here is therefore good news and never a test to mend: take the line off the list

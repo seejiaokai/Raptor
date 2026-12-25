@@ -1,6 +1,6 @@
 # [ASK-GATE] What the finished checker's trials gave (chat 594, 25 Dec 26, evening)
 
-Test 9 of `2026-12-25-ask-gate-design.md`, run on the built checker at `7dccba4d43`: each past question put through the guard, then `case`, on the records of a minute before; one fresh Opus a run, high thinking. **By its own pass mark it failed: the judge missed two of the seven. The build stopped there (his order: "If the design fails, stop and tell me").** Counted by the host against his typed answers; no fresh scorer yet. The judges' reports: `D:/raptor-work/594/reports/`; their orders: `594/accept/orders/`.
+Test 9 of `2026-12-25-ask-gate-design.md`, run on the built checker at `7dccba4d43`: each past question put through the guard, then `case`, on the records of a minute before; one fresh Opus a run, high thinking. **By its own pass mark it failed: the judge failed on misses 1 and 2 (one page) and on the question half of miss 6. The build stopped there (his order: "If the design fails, stop and tell me").** Counted by the host against his typed answers; no fresh scorer yet. The judges' reports: `D:/raptor-work/594/reports/`; their orders: `594/accept/orders/`.
 
 ## The seven
 | Miss | Piece tried | Result |
@@ -32,3 +32,6 @@ Reports in `D:/raptor-work/594/reports/`, proofs in `594/code1/seat1..3/`: `aa79
 - **Safety:** `case --review-order` writes his last typed lines into the reviewer's own order file, inside the public project when that is where it stands: join them in the store instead.
 - **In the judge's machinery and its doors:** a judge's word not tied to its case; an edit that adds a question behind a `<li>` or `<span>`; real pages headed "Q4" or "Suggested" not seen as asking; a second decision riding on "Have you tried it, and…"; a page judged again still refused by its old verdict.
 - **In the form:** a "ruled, not built" mark lost when a line names two rulings (`D2593, D4248: ruled, not built`); a helper's later clean report does not clear its earlier finds.
+
+## What he chose
+"A" (D4573): the good parts first, with the look once before a question and no judge; then one last try at the judge, by a fresh Opus on extra thinking, dropped if it fails.

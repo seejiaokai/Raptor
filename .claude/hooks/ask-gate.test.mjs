@@ -1,4 +1,4 @@
-// [ASK-GATE], his D4568 and D4570. The guard on the real calls of 25 Dec 26 (raptor-port/scripts/ask-gate-fixtures/), in a throwaway
+// [ASK-GATE], his D4568 and D4573. The guard on the real calls of 25 Dec 26 (raptor-port/scripts/ask-gate-fixtures/), in a throwaway
 // store: nothing here reads or writes the real one. The rules and the commands: raptor-port/scripts/ask-gate.test.mjs.
 // Run: node --test .claude/hooks/ask-gate.test.mjs
 import { test } from 'node:test'
@@ -31,7 +31,7 @@ const stored = (w) => readFileSync(`${w.home}/finds/${SESSION}.jsonl`, 'utf8').t
 
 /* ---------- 1. the form on a helper's report ---------- */
 for (const s of ['A', 'B', 'C', 'D']) inWorld(`reader ${s}'s real report of 25 Dec is refused once with the form, then goes through unsorted`, async (w, g) => {
-  const why = refused(await g.back(A, fixture(`report-${s}.md`)), /ASK GATE \(his D4570\): your report is not delivered yet/)
+  const why = refused(await g.back(A, fixture(`report-${s}.md`)), /ASK GATE \(his D4573\): your report is not delivered yet/)
   for (const x of [/FIND <n> \| TODAY/, /others-change: nobody can/, /undo-inputs: Undo and Redo/, /If any one road to it can be met today/]) assert.match(why, x)
   passes(await g.back(A, fixture(`report-${s}.md`)))
   assert.ok(stored(w).every((f) => f.state === 'UNSORTED'))
@@ -75,7 +75,7 @@ const sorted = async (w, g) => {
 }
 inWorld('the fix order of 06:25, which names the four reports inside its file, is refused until it answers for the marked finds', async (w, g) => {
   const order = await sorted(w, g), prompt = `Your whole work order is ${order}: read it whole and do it.`
-  const why = refused(await g.agent(prompt), /ASK GATE \(his D4568, D4570\): not started/)
+  const why = refused(await g.agent(prompt), /ASK GATE \(his D4568, D4573\): not started/)
   assert.match(why, /read9\/A\.md, FIND 1: NOT TODAY others-change/); assert.match(why, /FIND 3: D2593, ruled, not built/); assert.doesNotMatch(why, /FIND 2/)
   passes(await g.agent(`${prompt}\nLEAVE others-change\n- **BUILDS D2593**`))
   passes(await g.agent(`${prompt}\nBUILDS others-change\nLEAVE undo-inputs`))
