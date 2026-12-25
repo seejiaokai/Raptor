@@ -1544,12 +1544,21 @@ reads "earlier"; one with no single cell names nobody rather than guess.
 **One "take me to this change", on the page you are on (D107).** `interactions.ts jumpToChange` serves Edit
 history AND the pending list. With the board open: the day onto the board, the cell scrolled in, its History bubble
 pinned (the 11 Aug jump, unchanged). On Edit Schedule: it NEVER opens the board — the day on the week is stepped
-into view (a phone shows one day at a time) and the cell scrolled in, by the warning jump's own recipe
-(`highlights.ts bringIntoView`); a day under a version preview goes back to its live copy first. Either way the cell
-wears a brief ring in the colour of the AL it goes out as (`.chgflash`, ~1.4 s, then gone). A change the surface does
+into view (a phone shows one day at a time) and the cell scrolled in; a day under a version preview goes back to its live copy first. Either way the cell
+wears a brief ring in the colour of the AL it goes out as (`.chgflash`, ~1.4 s, then gone; one at a time). A change the surface does
 not draw says so on screen, and differently from a change whose row has since gone. A change whose place ANOTHER man
 has since taken lands on that place, whoever stands there now, and says nothing more — the line tapped already names
 who moved (D733, 10 Oct 26).
+
+**Where it comes to rest: in sight, clear of the changes window (25 Dec 26 — D99, D107).** One rule for the week pages and the
+board, `changeland.ts` (`placeClear` is its arithmetic). In sight with nothing over it, ring included: nothing moves. Else the
+page scrolls it to the middle; where the window covers that, the week pans by whole days, the fewest that do it, each day resting
+where a day arrow lands one (D2295); then a strip above or below the window; then, only on a desktop's unsnapped week, part of a
+day; last, the most of the box that can be in sight. The top and foot bars, the ALL AVAIL window, the CREW / AIRCREW tab and a
+passing note count as covering. The window never moves or changes size. A warning's own jump keeps `highlights.ts bringIntoView`.
+What still lands under the window: on the board, which cannot pan, an In-time box's right end and a line of Live Checks. The ring is
+an outline, over whatever stands in the box, and a cell that would cut it lets it out while it shows (`.chgroom`,
+`interactions.ts cutting`). Pins: `changeland.test.ts`; `e2e/changeswin.spec.ts` ("lands clear of the window", "the ring … is whole").
 
 **On View-only Sched the same press lands too (`[VIEWONLY-CHANGE-JUMP]`, 25 Dec 26 — D99, D107, D4572).** Its boxes print no address,
 and still print none: at the press `viewland.ts readOnlyDay` has the page's own builder draw the day once more, off screen, with

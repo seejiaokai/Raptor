@@ -1141,7 +1141,7 @@ wave. A night wave keeps its night (`wasNight`) whichever door turns it.
   the edge itself** (D275, 27 Sep 26; D2295, 22 Nov 26 — until then only the arrows landed a day the margin in, and a page
   switch, a date pick, an Undo and the warning and change jumps parked it on the edge, 20px off). Every landing that puts
   a day "at the front" — `pan.ts panDays`, `state/view.ts scrollWeekToDay` / `weekLeftDay`, `ui/highlights.ts bringIntoView`
-  and `bringDayIntoView` — reads it from `state/view.ts weekFrontInset` (the arrows by whole days from the strip's start,
+  and `bringDayIntoView`, `ui/changeland.ts landChange` — reads it from `state/view.ts weekFrontInset` (the arrows by whole days from the strip's start,
   which is the same place); no room is added beside the ‹ arrow. A room beside the arrows was built and taken out
   before merging (`[ARROW-ROOM-OUT]`); if he ever asks for one, every landing must read ONE declared number, as that build
   did — its roll-call of the landings is the five-flags evidence sheet §3d.

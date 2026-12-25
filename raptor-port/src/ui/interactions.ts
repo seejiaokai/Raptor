@@ -27,6 +27,7 @@ import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
 import { oilCreditBidAgainst, createOilPeriodFor, showPeriodOf } from '../leavewar/sync'
 import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoView } from './highlights'
+import { landChange } from './changeland'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
@@ -113,8 +114,7 @@ function jumpToWarnLine(k: string, di: any) {
     if (board && root && /^(auto|scroll|overlay)$/.test(getComputedStyle(board).overflowY)) {
       const r = row.getBoundingClientRect(), b = root.getBoundingClientRect()
       root.scrollTo({ top: root.scrollTop + (r.top - b.top) - (b.height - r.height) / 2, behavior: 'smooth' })
-    } else if (onBoard) { if (typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
-    else bringIntoView(root, row, warnWeekId())
+    } else landChange(row, onBoard ? null : document.getElementById(warnWeekId()))
     flashChange(row, di)
   }, 0)
 }
@@ -233,7 +233,8 @@ function scrollBoardWarnToSel() {
        bubble pinned open.
      · ON THE WEEK (the board is not open) — it NEVER opens the board. The cell is found inside that day on the
        week, the week is stepped sideways to the day if it is off screen (a phone shows one day at a time), the
-       cell scrolled in — the warning jump's own recipe, highlights.ts bringIntoView.
+       cell scrolled in.
+   Where it comes to rest, clear of the changes window, is one rule on every page: ui/changeland.ts.
    Either way the cell wears a brief mark in the colour of the AL it will go out as, so the eye finds it.
    `key` may be a list of addresses to try in order — the change's own cell, then its row's head — for a change
    whose own cell a surface does not draw. A change that cannot be shown says why, on screen, rather than doing
@@ -323,31 +324,48 @@ export function jumpToChange(key: string | string[], di: any) {
       return
     }
     if (onRow && empty) HOOKS.toast('That seat is empty now', 'warn')
-    if (onBoard) {
-      if (!onRow) pinHistBubAt(el)
-      /* the bubble is already up, so the smooth scroll's own events re-anchor it
-         the whole way in (histbubble's document-level scroll listener).
-         GUARDED because jsdom does not implement scrollIntoView at all — it has
-         no scrolling to implement it with. Unguarded it threw out of this
-         deferred callback, where no test could catch it: every assertion still
-         passed and the run failed on two unhandled errors, which is a shape
-         worth recognising. Where the scroll is REAL it is measured in
-         e2e/geometry.spec.ts, which is the only place it can be. */
-      if (typeof el.scrollIntoView === 'function')
-        el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    } else bringIntoView(root, el, warnWeekId())
+    /* the bubble is up first, so the smooth scroll's own events re-anchor it
+       the whole way in (histbubble's document-level scroll listener) */
+    if (onBoard && !onRow) pinHistBubAt(el)
+    landChange(el, onBoard ? null : document.getElementById(warnWeekId()))
     flashChange(el, di)
   }, 0)
 }
+/* THE CELLS THAT WOULD CUT THE RING (25 Dec 26): it is drawn just outside the box, and some cells of the week hide what
+   passes their edge — a remark's cell is exactly its box, a wave's frame exactly its In-time lines — so a phone's ring
+   lost its sides. Those cells let it out while it shows (03-week.css .chgroom); nothing in them moves or changes size.
+   Never the day itself, nor a frame that scrolls and has something to scroll: let out, it would jump back to its start. */
+function cutting(el: HTMLElement): HTMLElement[] {
+  const out: HTMLElement[] = [], b = el.getBoundingClientRect(), day = el.closest('.day')
+  for (let p = el.parentElement; day && p && p !== day; p = p.parentElement) {
+    const s = getComputedStyle(p), q = p.getBoundingClientRect()
+    if (s.overflowX === 'visible' && s.overflowY === 'visible') continue
+    const near = b.left - q.left < 4 || b.top - q.top < 4 || q.right - b.right < 4 || q.bottom - b.bottom < 4
+    const scrolled = /auto|scroll/.test(s.overflowX + s.overflowY) && (p.scrollWidth > p.clientWidth || p.scrollHeight > p.clientHeight)
+    if (near && !scrolled) out.push(p)
+  }
+  return out
+}
 /* the brief mark (the approved mock-up's "marks it for a moment"): a ring in the colour of the AL the day's
-   changes go out as, fading over ~1.4 s, then gone — never left behind as a second meaning on the cell */
+   changes go out as, fading over ~1.4 s, then gone — never left behind as a second meaning on the cell. One at a time: a
+   second press ends the first's, whose timer would otherwise cut the second short in the same box or cell */
+let endFlash: (() => void) | null = null
 function flashChange(el: HTMLElement, di: any) {
   /* on the cell (a seat wraps its puck exactly), never the puck: every puck ring rule carries !important, which
      an animation cannot out-rank, so a mark drawn on the puck would never show */
   const tgt = el
+  endFlash?.()
   tgt.style.setProperty('--chgc', alColor(nextSeq(+di)))
   tgt.classList.remove('chgflash'); void tgt.offsetWidth; tgt.classList.add('chgflash')
-  setTimeout(() => { tgt.classList.remove('chgflash'); tgt.style.removeProperty('--chgc') }, 1600)
+  const cells = cutting(tgt)
+  for (const c of cells) c.classList.add('chgroom')
+  const end = () => {
+    clearTimeout(timer); endFlash = null
+    tgt.classList.remove('chgflash'); tgt.style.removeProperty('--chgc')
+    for (const c of cells) c.classList.remove('chgroom')
+  }
+  const timer = setTimeout(end, 1600)
+  endFlash = end
 }
 
 /* HOLD THE SCREEN STILL ON SELECTION (owner, 7 Aug 26 — "it should just turn

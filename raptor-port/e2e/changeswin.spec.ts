@@ -905,3 +905,148 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
     })
   })
 }
+
+/* A PRESSED CHANGE LANDS CLEAR OF THE WINDOW, ITS RING WHOLE (his D99, D107; 25 Dec 26 — the walk's find: a remark on the
+   second day came to rest wholly behind the window). The rule is src/ui/changeland.ts, its arithmetic in
+   changeland.test.ts; what only a real browser can prove is where the box stands on the real page, and what is painted. */
+/* Tuesday's kinds, then a name on Wednesday — the end of that day which lies under the window at 1536 — and Sunday, the last */
+const LANDS = ['gr:1.0.rmks', 'dn:1.0', 'ap:1.1.rmks', 'it:1.0', 'ff:1.0.0.msn', 'fr:1.0.0.0', '1.0.0.0.p', 'dr:1.0.0.rmks', 'd:1.0.0', 'sr:1.oft.0.rmks', 'gr:2.0.prog', 'dr:6.0.0.rmks', 'dn:6.0']
+async function changeEachKind(page: Page) {
+  await page.goto('/')
+  await signIn(page, 'ad', 'a')
+  await go(page, 'editsched')
+  await page.evaluate(() => {
+    const w = window as any
+    for (const k of ['dn:1.0', 'ap:1.1.rmks', 'fr:1.0.0.0', 'dr:1.0.0.rmks', 'sr:1.oft.0.rmks', 'gr:1.0.rmks', 'gr:2.0.prog', 'dr:6.0.0.rmks', 'dn:6.0']) w.txtSet(k, 'BRING FORM')
+    w.txtSet('ff:1.0.0.msn', 'BFM9')
+    const v = w.DAYS[1].waves[0], was = v.intimes.slice(); v.intimes = ['IN TIME 0555H', ...was.slice(1)]; w.markEdit('it:1.0', was.join(' / '), v.intimes.join(' / '))
+    w.setSlotVal('1.0.0.0.p', 'casper'); w.setSlotVal('d:1.0.0', 'bane')
+    w.afterSchedMutate()
+  })
+}
+async function openAllChanges(page: Page, on: 'viewsched' | 'editsched' | 'board') {
+  if (on === 'board') { await page.evaluate(() => (window as any).openScheduler(1)); await page.locator('#sbHist').click() }
+  else if (on === 'viewsched') { await go(page, 'viewsched'); await page.locator('#vWeek .day[data-day="1"] .day-head .dpend:visible, #vWeek .day[data-day="1"] .day-head .dhist:visible').first().click() }
+  else await page.click('#histBtn')
+  await page.locator('.chgwin .win-tab', { hasText: 'All changes' }).click()
+  await page.locator('.chgwin .cw-day', { hasText: 'Week' }).click()
+  await page.locator('.chgwin .cw-view button', { hasText: 'Everything' }).click()
+}
+/* press a change's line from the week's start and the page's top, and read where its box came to rest */
+async function pressAndRest(page: Page, key: string, fromStart = true) {
+  return page.evaluate(async ([key, fromStart]) => {
+    const wait = (ms: number) => new Promise(r => setTimeout(r, ms)), w = window as any
+    document.querySelectorAll('.chgflash').forEach(e => e.classList.remove('chgflash'))
+    const show = document.querySelector('.cw-show'); if (show) { (show.closest('button') as HTMLElement).click(); await wait(60) }
+    const week = document.querySelector(w.CURPAGE === 'viewsched' ? '#vWeek' : '#eWeek')!
+    if (fromStart) { scrollTo({ top: 0, behavior: 'instant' }); week.scrollTo({ left: 0, behavior: 'instant' }); await wait(60) }
+    const line = [...document.querySelectorAll<HTMLElement>('.chgwin button.cw-l')].find(e => w.posKey(e.dataset.cwkey || '') === key)
+    if (!line) return null
+    const win = () => { const r = document.querySelector('.chgwin')!.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].join() }
+    const stood = win(), from = [Math.round(week.scrollLeft), Math.round(scrollY)]
+    line.click()
+    let el: HTMLElement | null = null
+    for (let i = 0; i < 40 && !el; i++) { await wait(20); el = document.querySelector('.chgflash') }
+    if (!el) return null
+    let last = '', same = 0
+    for (let i = 0; i < 60 && same < 4; i++) { const q = el.getBoundingClientRect(), s = q.left + ',' + q.top; same = s === last ? same + 1 : 0; last = s; await wait(50) }
+    const r = el.getBoundingClientRect(), over: string[] = []
+    /* the ring stands 3px outside the box: nothing may stand over any of it */
+    for (const c of document.querySelectorAll('.chgwin, #shell > .topbar, .hscroll.on, .ros-rail, #schedBoard:not([hidden]) .sb-top')) {
+      if (c.closest('#shell') && !c.closest('#schedBoard') && document.querySelector('#schedBoard:not([hidden])')) continue
+      const q = c.getBoundingClientRect()
+      if (q.height && r.left - 3 < q.right && r.right + 3 > q.left && r.top - 3 < q.bottom && r.bottom + 3 > q.top) over.push(c.className || c.id)
+    }
+    if (r.top - 3 < 0 || r.bottom + 3 > innerHeight || r.left < 0 || r.right > innerWidth) over.push('the edge of the screen')
+    return { over, windowStill: win() === stood, from, to: [Math.round(week.scrollLeft), Math.round(scrollY)] }
+  }, [key, fromStart] as const)
+}
+for (const [w, h] of [[1229, 800], [1536, 730]] as const) for (const on of ['viewsched', 'editsched', 'board'] as const) {
+  test(`every kind of change lands clear of the window, the window still — ${on}, ${w} wide`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await changeEachKind(page)
+    await openAllChanges(page, on)
+    for (const key of LANDS) {
+      /* the board cannot pan, and an In-time box is as wide as the board: its right end stays under a window as tall as the screen */
+      if (on === 'board' && key.startsWith('it:')) continue
+      const at = await pressAndRest(page, key)
+      expect(at, `${key} landed`).toBeTruthy()
+      expect(at!.over, `${key}: nothing stands over it`).toEqual([])
+      expect(at!.windowStill, `${key}: the window stays where it was`).toBe(true)
+      /* pressed again while it is in sight and clear, nothing moves */
+      const again = await pressAndRest(page, key, false)
+      expect(again!.to, `${key} pressed again: nothing moves`).toEqual(at!.to)
+    }
+  })
+}
+test('the window dragged to the left, and made large: a change still lands clear of it, a day resting where an arrow lands one', async ({ page }) => {
+  await page.setViewportSize({ width: 1229, height: 800 })
+  await changeEachKind(page)
+  await openAllChanges(page, 'viewsched')
+  const drag = async (x0: number, y0: number, x1: number, y1: number) => { await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2); await page.mouse.move(x1, y1); await page.mouse.up(); await page.waitForTimeout(150) }
+  const box = async () => (await page.locator('.chgwin').boundingBox())!
+  let b = await box()
+  await drag(b.x + 60, b.y + 15, 70, b.y + 15)
+  expect((await box()).x, 'the window is on the left').toBeLessThan(30)
+  for (const key of ['gr:1.0.rmks', 'ff:1.0.0.msn', 'dr:6.0.0.rmks']) {
+    const at = await pressAndRest(page, key)
+    expect(at!.over, key).toEqual([])
+    /* whole days only: a strip of the week's own days, each 564 on from the last */
+    expect(at!.to[0]! % 564, `${key}: a day rests where an arrow lands it`).toBeLessThanOrEqual(1)
+  }
+  /* made large, from the middle to the right edge and the foot */
+  b = await box()
+  await drag(b.x + 60, b.y + 15, 563, b.y + 15); b = await box()
+  await drag(b.x + b.width - 4, b.y + b.height - 4, 1210, 788)
+  expect((await box()).width, 'the window is large').toBeGreaterThan(600)
+  for (const key of ['gr:1.0.rmks', 'dr:1.0.0.rmks']) expect((await pressAndRest(page, key))!.over, key).toEqual([])
+  /* Sunday, where the week cannot pan further: it goes as far as it can, and the box's start is in sight */
+  const sun = await pressAndRest(page, 'dr:6.0.0.rmks')
+  expect(sun!.to[0], 'the week stands at its end').toBe(564 * 6)
+  expect(await page.evaluate(() => { const r = document.querySelector('#vWeek .day[data-day="6"] .chgflash, #vWeek .day[data-day="6"] .pl-row .rmk')!.getBoundingClientRect(); return document.elementFromPoint(r.left + 4, r.top + r.height / 2)?.closest('.chgwin') ?? null })).toBeNull()
+})
+
+/* the ring as PAINTED: its middle, 1.5px outside the box, on each side — cut by a cell, or under the next row's ground, it is not there */
+for (const on of ['viewsched', 'editsched'] as const) for (const calm of [false, true]) {
+  test(`the ring round a landed change is whole on its four sides, and nothing moves for it — a phone, ${on}${calm ? ', less motion' : ''}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, viewport: { width: 402, height: 874 }, hasTouch: true, deviceScaleFactor: 2, reducedMotion: calm ? 'reduce' : 'no-preference' })
+    const page = await context.newPage()
+    await changeEachKind(page)
+    await openAllChanges(page, on)
+    /* the ring is held as it is in its first second, so it can be photographed */
+    await page.evaluate(() => { const t = window.setTimeout; (window as any).setTimeout = (f: any, ms?: number, ...a: any[]) => ms === 1600 ? 0 : t(f, ms, ...a) })
+    for (const key of ['gr:1.0.rmks', 'it:1.0', 'ap:1.1.rmks', 'dr:1.0.0.rmks', 'sr:1.oft.0.rmks', 'ff:1.0.0.msn', 'fr:1.0.0.0', '1.0.0.0.p']) {
+      expect((await pressAndRest(page, key))!.over, `${key} is clear of the bar`).toEqual([])
+      const r = await page.evaluate(() => {
+        const el = document.querySelector('.chgflash') as HTMLElement
+        for (const a of el.getAnimations()) { a.pause(); a.currentTime = 100 }
+        const all = [...el.closest('.day')!.querySelectorAll('*')], read = () => all.map(e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.width, q.height].map(v => Math.round(v * 10)).join() })
+        const cells = [...document.querySelectorAll('.chgroom')], ringed = read()
+        el.classList.remove('chgflash'); cells.forEach(c => c.classList.remove('chgroom'))
+        const plain = read()
+        el.classList.add('chgflash'); cells.forEach(c => c.classList.add('chgroom'))
+        for (const a of el.getAnimations()) { a.pause(); a.currentTime = 100 }
+        const q = el.getBoundingClientRect(), hex = getComputedStyle(el).getPropertyValue('--chgc').trim()
+        return { box: { x: q.left, y: q.top, w: q.width, h: q.height }, hex, moved: ringed.filter((v, i) => v !== plain[i]).length }
+      })
+      expect(r.moved, `${key}: no box moves or changes size for the ring`).toBe(0)
+      const x = Math.floor(r.box.x) - 6, y = Math.floor(r.box.y) - 6
+      const shot = (await page.screenshot({ clip: { x, y, width: Math.ceil(r.box.w) + 14, height: Math.ceil(r.box.h) + 14 } })).toString('base64')
+      const sides = await page.evaluate(async ([shot, r, x, y]) => {
+        const img = new Image(); img.src = 'data:image/png;base64,' + shot; await img.decode()
+        const c = document.createElement('canvas'); c.width = img.width; c.height = img.height
+        const g = c.getContext('2d')!; g.drawImage(img, 0, 0)
+        const n = parseInt(r.hex.slice(1), 16), want = [n >> 16, (n >> 8) & 255, n & 255]
+        /* the ring's colour, or it a little darker: the parked AIRCREW tab's shadow falls over the day's right end */
+        const on = (px: number, py: number) => { const d = g.getImageData(Math.round((px - x) * 2), Math.round((py - y) * 2), 1, 1).data; const k = want.reduce((t, v, i) => t + v * d[i]!, 0) / want.reduce((t, v) => t + v * v, 0); return k > .6 && want.every((v, i) => Math.abs(k * v - d[i]!) < 25) }
+        const b = r.box, along = [.3, .5, .7]
+        return {
+          top: along.every(t => on(b.x + b.w * t, b.y - 1.5)), foot: along.every(t => on(b.x + b.w * t, b.y + b.h + 1.5)),
+          left: on(b.x - 1.5, b.y + b.h / 2), right: [1.5, 2, 2.5, 3, 4].some(d => on(b.x + b.w + 1, b.y + d)),   // the part above the History dot, which may stand over the ring
+        }
+      }, [shot, r, x, y] as const)
+      expect(sides, `${key}: painted on every side`).toEqual({ top: true, foot: true, left: true, right: true })
+    }
+    await context.close()
+  })
+}
