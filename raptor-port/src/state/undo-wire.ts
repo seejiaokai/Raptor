@@ -226,13 +226,15 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
 type Held = Contrib & { by?: string; at?: number; placed?: number }
 type Beside = ReadonlyMap<string, readonly Held[]>
 const heldBids = (list: unknown): Held[] => requests(list).map(r => ({ ...recContribs([r])[0]!, by: r.decidedBy, at: r.decidedAt, placed: r.placedAt }))
+/* the same of an input, from its record: the one maker for what stands there and for what comes back, so each is known by when it was placed */
+const heldInput = (c: Contrib, record: unknown): Held => { const x = record as { lwAt?: number; at?: number } | null; return { ...c, placed: x?.lwAt ?? x?.at } }
 /** what a man's day holds now: his bids, his leave, his medicals. HIS squadron's war is read, loaded or not: an Undo of a change to Inputs may be
  *  pressed, or that change made, while another squadron's war is on screen. */
 function heldNow(): (day: string) => Held[] {
   const bids = bidsReader(), absences = restoreAbsencesOf([])
   return day => {
     const [pid, date] = day.split(':') as [string, string]
-    return [...heldBids(bids(pid, date)), ...absences(pid, date).map((c): Held => { const x = inputById(c.id); return { ...c, placed: x?.lwAt ?? x?.at } })]
+    return [...heldBids(bids(pid, date)), ...absences(pid, date).map(c => heldInput(c, inputById(c.id)))]
   }
 }
 const leaveOrSick = (type: unknown) => { const code = warCodeOf(type); return isLeaveCode(code) || isSickCode(code) }
@@ -282,11 +284,11 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
     const theirs = now.find(h => h.state === 'refused' && h.by &&
       requests(cell?.before).some(b => b.id === h.id && b.state !== 'refused') && !requests(cell?.after).some(b => b.id === h.id))
     if (theirs) changedBid = leaveConflictWords(date, { action: 'changed', by: theirs.by })
-    const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(cell?.after), ...leave(pid, date).filter(c => inputs.has(c.id))]
+    const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(cell?.after), ...leave(pid, date).filter(c => inputs.has(c.id)).map(c => heldInput(c, inputs.get(c.id)!.after))]
     for (const n of now) {
       if (own.has(n.id)) continue
-      // Where the entry coming back stands beside this one now, it may come back on that half of the day.
-      const besideNow = (b: Held) => his.filter(h => same(h, b) && apart(h, n, unit)).map(h => requestWin(notation(h.code, h.win)))
+      // Where the entry coming back stands beside this one now, it may come back on that half of the day: on both, where its hours cross noon.
+      const besideNow = (b: Held) => his.filter(h => same(h, b) && apart(h, n, unit)).flatMap(h => winsOf(h).map(w => requestWin(notation(h.code, w))))
       const m = back.find(b => apart({ ...b, wins: addedLeaveHours(winsOf(b), besideNow(b)) }, { ...n, wins: newerHours(n, then, b, unit) }, unit))
       if (!m) continue
       if (isSickCode(n.code)) {
