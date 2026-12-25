@@ -1,0 +1,11 @@
+// STEP 1 set-up: sections of Tuesday dragged out of order by Saber (the duties start out of order by themselves); both have marked everything
+const ctx = await world(S.desk); const s = await tab(ctx, 'saber')
+await board(s, 1)
+await dragRow(s, 'mv:p.1.0', 'mv:p.1.1'); await dragRow(s, 'mv:ac.1.0.0.0', 'mv:ac.1.0.1.1', true, 's1-wave-drag'); await dragRow(s, 'mv:s.1.oft.0', 'mv:s.1.oft.1')
+for (let i = 0; i < 3 && (await rowsOf(s, 'gr:1')).startsWith('OPS'); i++) await dragRow(s, 'mv:g.1.2', 'mv:g.1.0', false, 's1-ground-drag')
+for (const k in SORTS) say(k, await rowsOf(s, SORTS[k][1]))
+await pic(s, 's1-out-of-order'); await press(s, '#sbDone'); await settleSave(s)
+say('lines after the drags', (await hist(s, 'All changes', 1)).lines)
+const h = await tab(ctx, 'hunter'); await mark(h); await mark(s)
+say('hunter after marking', await nums(h, 1)); await board(h, 1); for (const k in SORTS) say('hunter sees', k, await rowsOf(h, SORTS[k][1]))
+await save(ctx, 's1'); await ctx.close()
