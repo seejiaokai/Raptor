@@ -1,5 +1,10 @@
 # Build plan v6 — one unit for both counts, "new" by comparison (for Astra; his D4161–D4167, D4190–D4195, D4197–D4199, D4202–D4210, D4290–D4295, D4070)
 
+> **PARKED 25 Dec 26 (his D4567).** The visible parts go first: the headings, the History button and the changes window, with the
+> switch off ("pending" as live, "new" by the simple count, to which signing and publishing add nothing). NOT built now: steps 2b, 3, 4, 4a, 4b, 5, 5a part 2
+> and Branch H. Jobs of their own now: 6a part 2 and 6b ([OIL-SETTING-HISTORY]), 8 ([CALENDAR-NOTE-HISTORY]). Built and kept behind the switch: steps 1 and 2. Built and released with the visible parts: 6a part 1, 7, 5a part 1.
+> Taken up again only on his word, after the database step.
+
 > **v6 supersedes v5's plan for round 14** (his D4290–D4295, 20 Dec 26; D4290 restates D4201 and D4292 restates
 > D4200 — where moved text cites D4201 or D4200, the rule now stands as D4290 or D4292). Every step of v5's plan
 > that round 14 leaves standing is here whole; what round 14 changed is marked **[v6: D…]**. What is new: the order
