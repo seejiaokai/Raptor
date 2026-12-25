@@ -7,11 +7,18 @@
 
    THE STAMP is worked out FROM THE LINE ITSELF, in the one place a line is pushed (engine/editlog.ts push) — never handed
    in by a caller, so no writer can forget it and none can say it wrongly — and saved on it: `page` (for a page's own
-   History later, [HIST-PER-PAGE]) and `affects`. The table is KINDS below; a new kind of line is a new row there, and
-   until it has one the checker over every command the tests run fails it (src/testing/histstamp-guard.ts).
-   No import but the columns the checks read and a type: this is asked for every line kept. */
+   History later, [HIST-PER-PAGE]) and `affects`. One line cannot say what it is about: an Undo or a Redo of a change that
+   wrote no line of its own. Its writer names the KIND of change (state/changelines.ts linelessKind), a row of the table and
+   never a view, and nothing of that is saved but the stamp it gives.
+   The table is KINDS below; a new kind of line is a new row there. Until it has one it is `unknown`, shown under "Affects
+   schedule", and the checker over every command the tests run fails it (src/testing/histstamp-guard.ts). What can be told
+   to be new: a sentence filed under "The day", and a field of a man's Leave War or Quals line that nobody has named. A new
+   sentence with no section is read as the schedule's, and a new detail of an input as the input's: shown too, not failed.
+   Few imports, all light: this is asked for every line kept. */
 import type { ELogRow } from './editlog'
 import { QUALS_THE_SCHEDULE_READS } from './people'
+import { DEFAULT_QUAL_COLS, qualColsOf } from './qualcols'
+import { UNIT } from './unitview'
 
 export type HistPage = 'schedule' | 'inputs' | 'leavewar' | 'quals' | 'admin'
 export type HistStamp = { page: HistPage; affects: boolean }
@@ -40,7 +47,7 @@ const KINDS = {
   leaveSetup: { page: 'leavewar', affects: false },      // the grades list, the balances lock
   /* a person: the marks the schedule prints or checks, his callsign, a man added or deleted (D4293 T9) */
   person: { page: 'quals', affects: true },
-  otherTick: { page: 'quals', affects: false },
+  otherTick: { page: 'quals', affects: false },          // …and his initials, flight and remarks, on no line but an Undo's
   calendarNote: { page: 'inputs', affects: false },
   clearedClutter: { page: 'admin', affects: false },     // old calendar notes and day titles, cleared on Admin → Data
   clearedHistory: { page: 'admin', affects: false },
@@ -68,7 +75,15 @@ const PLAN_CREATED = /^Plan ".*" created — a copy of the day as it stood$/
 
 /* the marks of a person that count, by the field his line keeps (state/changelines.ts personLines) */
 const PERSON_FIELDS: ReadonlySet<string> = new Set(['cs', 'roster', 'deleted', ...QUALS_THE_SCHEDULE_READS])
+/* …and those that are records alone: no schedule prints them and no check reads them (D4204). A column a squadron ADDED
+   ITSELF is known by the list the app holds of its columns; a new column of the app's own is named here, or beside the
+   checks (engine/people.ts), or it is unknown */
+const RECORD_TICKS: ReadonlySet<string> = new Set(['mgmt', 'sched', 'nvg', 'imc', 'tf'])
+const ownColumn = (r: Line) => !DEFAULT_QUAL_COLS.some(c => c.k === r.fld) && qualColsOf(r.u ?? UNIT).some(c => c.k === r.fld)
 const FIGURES: ReadonlySet<string> = new Set(['balance', 'carried', 'grade'])
+/* what a Leave War line about a bid says happened to it, where it says so by a field (state/changelines.ts, THE MACHINE
+   MARKS); a bid refused or put back, and OIL or any other entry given by hand, carry none */
+const BID_FIELDS: ReadonlySet<string> = new Set(['moved', 'deleted', 'kind', 'withdrawn'])
 
 type Line = Pick<ELogRow, 'key' | 'lbl'> & Partial<ELogRow>
 /* WHAT A LINE IS, by its fields — and, as it is written, by the app's own opening words where it has none. `words` off
@@ -83,8 +98,8 @@ export function histKind(r: Line, words = true): HistKind {
     return detail === ':docs' ? 'inputDocuments' : detail === ':late' ? 'lateMark' : 'input'
   }
   if (r.fld === 'mission-role') return 'missionRole'
-  if (r.sect === 'quals') return !r.fld || PERSON_FIELDS.has(r.fld) ? 'person' : 'otherTick'
-  if (r.sect === 'abs') return r.fld === 'posting' ? 'posting' : r.fld && FIGURES.has(r.fld) ? 'leaveFigure' : 'bidOrAward'
+  if (r.sect === 'quals') return !r.fld ? 'unknown' : PERSON_FIELDS.has(r.fld) ? 'person' : RECORD_TICKS.has(r.fld) || ownColumn(r) ? 'otherTick' : 'unknown'
+  if (r.sect === 'abs') return !r.fld || BID_FIELDS.has(r.fld) ? 'bidOrAward' : r.fld === 'posting' ? 'posting' : FIGURES.has(r.fld) ? 'leaveFigure' : 'unknown'
   if (r.sect === 'day') return (words && DAY_SENTENCES.find(([says]) => says.test(r.lbl))?.[1]) || 'unknown'
   return words && PLAN_CREATED.test(r.lbl) ? 'planCreated' : 'scheduleAct'
 }
@@ -97,12 +112,14 @@ const between = (r: Partial<ELogRow>, from: string, to: string) =>
 
 /* THE STAMP OF A LINE. `reversed` — for an Undo's or a Redo's own line, the lines of the steps it took back or brought back:
    it goes with the change it reverses (D4204), day by day where that change stood on several; one yes is enough, as for any
-   change. A step whose change wrote no line of its own (a member's bid placed) tells nothing, so its Undo is never hidden */
-export function histStamp(r: Line, reversed: readonly ELogRow[] = []): HistStamp {
+   change. A step whose change wrote no line of its own (a bid placed, a calendar note's people put in another order) has
+   none to read: `was` is the kind of change it was, as the Undo's writer read it off the step itself, so a bid's Undo and a
+   note's go where the bid and the note belong. Where he could not name one it is `unknown`, and never hidden */
+export function histStamp(r: Line, reversed: readonly ELogRow[] = [], was: HistKind = 'unknown'): HistStamp {
   if (!r.rv) return KINDS[histKind(r)]
   const here = r.date ? reversed.filter(x => between(x, r.date!, r.end || r.date!)) : []
   const of = here.length ? here : reversed
-  if (!of.length) return KINDS.unknown
+  if (!of.length) return KINDS[was]
   const pages = new Set(of.map(x => x.page ?? 'schedule'))
   return { page: pages.size === 1 ? [...pages][0]! : 'schedule', affects: of.some(affectsSchedule) }
 }

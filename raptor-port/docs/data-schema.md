@@ -570,7 +570,9 @@ Older lines without `boxes` still load.
 (`schedule`, `inputs`, `leavewar`, `quals` or `admin`: the page it belongs to) and `affects` (true: it is under "Affects
 schedule" in All changes; false: under "Everything" alone). Both are worked out from the line itself in the one place a line
 is written (`editlog.ts push`), by the table in `engine/histclass.ts`, and no writer hands them in. An Undo's or a Redo's line
-takes them from the lines of the steps it names. A line saved before then has neither: nothing is written back to it, and
+takes them from the lines of the steps it names. Where the change it reverses wrote no line of its own, its writer names the
+kind of change (`LineAt.was`, a row of the table, worked out by `state/changelines.ts linelessKind`); that name is not saved,
+only the `page` and `affects` it gives. A line of a kind the table does not know counts as affecting the schedule. A line saved before then has neither: nothing is written back to it, and
 each time it is read it counts as affecting the schedule unless its own fields (`key`, `iid`, `pl`, `sect`, `fld`) show it does
 not. The database plan gives them one text and one yes / no column.
 

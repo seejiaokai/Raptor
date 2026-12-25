@@ -41,7 +41,7 @@ import { jumpToChange } from './interactions'
 import { jumpOf, partReader } from './changesjump'
 import { histJumpable, weekJumpable } from './histbubble'
 import { SBDAY, CURPAGE, DPREV } from '../state/view'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { placeToast } from './toast'
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -136,6 +136,28 @@ function useLayoutWatch(open: boolean) {
   }, [open])
 }
 
+/* A CONTROL THAT GOES WITH ITS OWN PRESS LEAVES THE KEYS IN THE WINDOW. "✓ Mark all as seen" greys, a day's button on "To go
+   out" gives way to that day's list, Hide and Show trade places — and the keys on it were left nowhere, so the next Tab
+   started again from the page's top, or on the Scheduler Board from the board's first button. They go to the tab that is on
+   (the phone bar's one button), where the press has just shown its result. Only when the control the keys were on is gone
+   or greyed and the keys went nowhere else: a press elsewhere, or a control that sent them on itself, is left alone. */
+function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
+  const on = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (!el.current) on.current = null   // closed: whatever took the keys in it is no concern of the next opening
+    const had = on.current, now = document.activeElement
+    if (!had || !el.current || (had.isConnected && !(had as HTMLButtonElement).disabled)) return
+    on.current = null
+    if (now && now !== document.body && now !== had) return
+    el.current.querySelector<HTMLElement>('.win-tab.on, .cw-barbtn')?.focus({ preventScroll: true })
+  })
+  return {
+    onFocusCapture: (e: React.FocusEvent) => { on.current = e.target as HTMLElement },
+    /* the keys taken out of the window by a person: the control he left is still there, and live */
+    onBlurCapture: (e: React.FocusEvent) => { const t = e.target as HTMLButtonElement; if (t.isConnected && !t.disabled) on.current = null },
+  }
+}
+
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one window drawn three ways (the phone's slim bar, the item list, the who list) off one set of choices — the day, the tab, the grouping, the phone layout, History's dots — and the float-window hook; split, the hook would have to run above every early return of each part, and the window's keys, its raise over the ALL AVAIL window and its phone bar would be re-wired across parts — a rewrite with nothing for a person to gain, on a window ruled line by line (D167, D339, D345)
 export function ChangesWindow() {
   useVersion()
@@ -160,6 +182,7 @@ export function ChangesWindow() {
      its ✕. Over the board the board waits for it (boardescape.ts overBoard). */
   const chgUp = !!w && isMember()
   useEscWindow(el, chgUp ? openKey('chg') : false, closeChanges, { id: 'chg', makeWaits: makeEscWaits })
+  const keysStay = useKeysStay(el)
   /* every way out hands "in front" back (the code reads of 17 Nov 26, C and E — AvailWindow.tsx) */
   useEffect(() => { if (!chgUp) return; return () => { if (gone('chg')) notify() } }, [chgUp])
   if (!w || !isMember()) return <div className="chgwin" hidden />
@@ -219,7 +242,7 @@ export function ChangesWindow() {
     const n = inView.length
     return (
       // eslint-disable-next-line react-doctor/prefer-html-dialog -- the slim bar of the window below: a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose
-      <div className={'chgwin bar' + (frontWin() === 'chg' ? ' front' : '')} ref={el} role="dialog" aria-label="Changes"
+      <div className={'chgwin bar' + (frontWin() === 'chg' ? ' front' : '')} ref={el} role="dialog" aria-label="Changes" {...keysStay}
         onPointerDownCapture={() => { if (forward('chg')) notify() }}>
         <button className="cw-barbtn" onClick={() => set({ bar: false })} aria-label={`Show the changes — ${n} entr${n === 1 ? 'y' : 'ies'}`}>
           <span className="cw-barl">{histHere ? 'History on' : 'Changes'}</span><span className="cw-barn">{' · '}{n} entr{n === 1 ? 'y' : 'ies'}</span>
@@ -267,6 +290,7 @@ export function ChangesWindow() {
       /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose */
       role="dialog"
       aria-label={title}
+      {...keysStay}
       onPointerDownCapture={() => { if (forward('chg')) notify() }}
     >
       <div className="win-bar" onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={onBarUp}>

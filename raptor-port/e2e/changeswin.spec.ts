@@ -218,6 +218,188 @@ test.describe('two windows — the one pressed last is in front (Astra DP-10)', 
   })
 })
 
+/* THE KEYS, BESIDE THE SCHEDULER BOARD (his D4204 — "Tab reaches the choice and the arrow keys switch it"; D1646 keeps Tab on
+   the board). Only a real browser moves the keys on Tab. The walk of 25 Dec 26, scenario 10: every Tab inside the window
+   threw them to the board's first button, and from the board sixty Tabs never reached the window. */
+test.describe('the changes and ALL AVAIL windows beside the Scheduler Board, by the keys alone', () => {
+  test.use({ viewport: DESK })
+  const at = (page: Page) => page.evaluate(() => {
+    const e = document.activeElement as HTMLElement | null
+    const where = !e || e === document.body ? 'nowhere' : e.closest('.chgwin') ? 'changes' : e.closest('.availwin') ? 'avail' : e.closest('#schedBoard') ? 'board' : 'behind the board'
+    return { where, id: e?.id || '', words: (e?.textContent || '').trim(), on: !!e?.closest('.cw-view') }
+  })
+  const boardOpen = (page: Page) => page.locator('#schedBoard:not([hidden])').count()
+  async function board(page: Page) {
+    await hexEditsThenSaber(page)
+    await page.evaluate(() => (window as any).openScheduler(1))
+    await page.waitForSelector('#sbHist')
+    await page.locator('#sbHist').focus()
+  }
+  test('Enter on History, then Tab: into the window, through the choice, and out onto the board\'s next button — never behind it; Escape and the board\'s own round as before', async ({ page }) => {
+    await board(page)
+    await page.keyboard.press('Tab'); const after = await at(page)
+    expect(after.where, 'the board\'s own next stop').toBe('board'); expect(after.id).not.toBe('')
+    await page.keyboard.press('Shift+Tab'); expect((await at(page)).id).toBe('sbHist')
+
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.chgwin:not([hidden])')).toBeVisible()
+    expect((await at(page)).id, 'opening it takes no keys').toBe('sbHist')
+    await page.keyboard.press('Tab')
+    expect((await at(page)).where, 'the next Tab').toBe('changes')
+    await page.keyboard.press('Shift+Tab')
+    expect((await at(page)).id, 'Shift+Tab from its first stop').toBe('sbHist')
+
+    /* to "All changes" by the keys, then on to the choice, which the arrows switch */
+    for (let i = 0; i < 6 && !/^All changes/.test((await at(page)).words); i++) await page.keyboard.press('Tab')
+    expect((await at(page)).words).toMatch(/^All changes/)
+    await page.keyboard.press('Enter')
+    for (let i = 0; i < 12 && !(await at(page)).on; i++) await page.keyboard.press('Tab')
+    expect(await at(page)).toMatchObject({ where: 'changes', words: 'Affects schedule', on: true })
+    await page.keyboard.press('ArrowRight')
+    expect(await at(page)).toMatchObject({ where: 'changes', words: 'Everything', on: true })
+    await expect(page.locator('.chgwin .cw-view [aria-checked="true"]')).toHaveText('Everything')
+
+    /* past its last stop */
+    let now = await at(page), last = now
+    for (let i = 0; i < 40 && now.where === 'changes'; i++) { last = now; await page.keyboard.press('Tab'); now = await at(page) }
+    expect(now, `after "${last.words}"`).toMatchObject({ where: 'board', id: after.id })
+    /* back in by its opener, and Escape inside closes the window alone, the keys on History */
+    await page.keyboard.press('Shift+Tab'); expect((await at(page)).id).toBe('sbHist')
+    await page.keyboard.press('Tab'); expect((await at(page)).where).toBe('changes')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.chgwin:not([hidden])')).toHaveCount(0)
+    expect(await boardOpen(page), 'the board stays').toBe(1)
+    expect((await at(page)).id).toBe('sbHist')
+
+    /* the board's own round, the window open: last to first, first to last */
+    await page.keyboard.press('Enter')
+    await page.evaluate(() => {
+      const b = document.getElementById('schedBoard')!
+      const s = [...b.querySelectorAll<HTMLElement>('button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[contenteditable="true"],[contenteditable=""]')]
+        .filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled && !n.closest('[hidden], [inert]') && n.getClientRects().length > 0)
+      s[0]!.dataset.first = '1'; s[s.length - 1]!.dataset.last = '1'; s[s.length - 1]!.focus()
+    })
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.first), 'from the board\'s last to its first').toBe('1')
+    await page.keyboard.press('Shift+Tab')
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.last), 'and back').toBe('1')
+  })
+
+  for (const on of ['board', 'week'] as const) test(`"✓ Mark all as seen", pressed by Enter, greys itself: the next Tab stays in the window — on the ${on}`, async ({ page }) => {
+    if (on === 'board') await board(page)
+    else { await hexEditsThenSaber(page); await page.locator('#histBtn').focus() }
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.chgwin .win-tab.on')).toHaveText(/^\s*New to you/)
+    await page.locator('.chgwin .cw-seen').focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.chgwin .cw-seen')).toBeDisabled()
+    await expect.poll(async () => (await at(page)).words).toMatch(/^New to you/)
+    await page.keyboard.press('Tab')
+    expect(await at(page)).toMatchObject({ where: 'changes' })
+    expect((await at(page)).words).toMatch(/^All changes/)
+  })
+
+  test('the ALL AVAIL window, opened from its count on the board: Tab goes into it, and out onto the board', async ({ page }) => {
+    await board(page)
+    await page.evaluate(() => {
+      const w = window as any
+      w.DAYS[1].allhands = [{ prog: 'SAFETY BRIEF', str: '08:00', end: '10:00', who: 'allavail' }]
+      w.afterSchedMutate()
+    })
+    await page.locator('#schedBoard [data-oilsent]').first().click()
+    await expect(page.locator('.availwin:not([hidden])')).toBeVisible()
+    await page.keyboard.press('Tab')
+    expect((await at(page)).where, 'the next Tab').toBe('avail')
+    let now = await at(page)
+    for (let i = 0; i < 60 && now.where === 'avail'; i++) { await page.keyboard.press('Tab'); now = await at(page) }
+    expect(now.where, 'past its last stop').toBe('board')
+    /* …and with the changes window up too, each keeps its own place */
+    await page.locator('#sbHist').focus(); await page.keyboard.press('Enter')
+    await expect(page.locator('.chgwin:not([hidden])')).toBeVisible()
+    await page.keyboard.press('Tab')
+    expect((await at(page)).where).toBe('changes')
+    await page.locator('.availwin .win-x').focus()
+    await page.keyboard.press('Shift+Tab')
+    expect((await at(page)).where, 'back out of the ALL AVAIL window').toBe('board')
+  })
+})
+
+/* AT ITS SMALLEST (the walk of 25 Dec 26, scenario 3): the row "Affects schedule · Everything" left the list 16px of a
+   window dragged to its smallest, and its foot below the window's own edge. Measured on the tallest head there is — the days
+   in two rows, "To go out · AL1" in two lines — and on the list that needs the most room, a group's heading over its first
+   change, that change wrapped onto two lines. */
+test.describe('the changes window dragged to its smallest shows one whole change on every tab, and its foot clear of the corner', () => {
+  test.use({ viewport: { width: 1229, height: 800 } })
+  const FRI = 3
+  async function drawn(page: Page, who: 'ad' | 'us') {
+    await page.goto('/')
+    await signIn(page, 'hex', 'x')
+    await page.evaluate(() => { (window as any).raptorRole('admin') })
+    await go(page, 'editsched')
+    /* a published day: two changes on one formation (a group) and one on the programme */
+    await page.evaluate(di => {
+      const w = window as any, g = w.signOf(di)
+      g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+      w.setDayApproved(di, true)
+      w.txtSet(`ap:${di}.0.str`, '06:10')
+      w.fillSlot(`${di}.0.0.0.p`, 'casper'); w.fillSlot(`${di}.0.0.0.w`, 'bane'); w.afterSchedMutate()
+    }, FRI)
+    await page.waitForTimeout(300)
+    await signOut(page)
+    await signIn(page, who, who === 'ad' ? 'a' : 'us')
+    if (who === 'ad') await go(page, 'editsched')
+    await page.locator(`${who === 'ad' ? '#eWeek' : '#vWeek'} .day[data-day="${FRI}"] .day-head .dpend`).first().click()
+    await expect(page.locator('.chgwin:not([hidden])')).toBeVisible()
+    /* by the corner, as a mouse does it: far past the smallest it allows */
+    const b = (await page.locator('.chgwin').boundingBox())!
+    await page.mouse.move(b.x + b.width - 4, b.y + b.height - 4); await page.mouse.down()
+    await page.mouse.move(b.x + 10, b.y + 10, { steps: 8 }); await page.mouse.up()
+    await page.waitForTimeout(200)
+  }
+  const look = (page: Page) => page.evaluate(() => {
+    const w = document.querySelector('.chgwin') as HTMLElement, r = (e: Element) => e.getBoundingClientRect()
+    const win = r(w), list = w.querySelector('.cw-body') as HTMLElement, box = r(list), foot = w.querySelector('.win-foot')
+    const lines = [...list.querySelectorAll('.cw-l, .pl-item, .cw-outday')]
+    /* the words of the foot, not its box: the corner's grip is 16px square */
+    const words = foot ? document.createRange() : null
+    if (words) words.selectNodeContents(foot!.querySelector('button, .hint')!)
+    return {
+      width: Math.round(win.width), height: Math.round(win.height), rows: new Set([...w.querySelectorAll('.cw-day')].map(d => Math.round(r(d).top))).size,
+      whole: lines.filter(l => r(l).top >= box.top - .5 && r(l).bottom <= Math.min(box.bottom, win.bottom) + .5).length,
+      two: lines.length ? Math.round(r(lines[0]!).height) : 0,
+      foot: !foot || r(foot).bottom <= win.bottom + .5,
+      corner: !words || ![...words.getClientRects()].some(q => q.right > win.right - 16 && q.bottom > win.bottom - 16),
+    }
+  })
+  for (const who of ['ad', 'us'] as const) test(who === 'ad' ? 'an admin on Edit Schedule' : 'a member on View-only Sched', async ({ page }) => {
+    await drawn(page, who)
+    const tabs: [string, string][] = [['New to you', ''], ['All changes', 'Affects schedule'], ['All changes', 'Everything'], ['To go out', '']]
+    const found: any[] = []
+    for (const day of ['Thu', 'Week']) {
+      await page.locator('.chgwin .cw-day', { hasText: day }).click()
+      for (const [tab, view] of tabs) {
+        await page.locator('.chgwin .win-tab', { hasText: tab }).click()
+        if (view) await page.locator('.chgwin .cw-view button', { hasText: view }).click()
+        await page.locator('.chgwin .cw-body').evaluate(e => { e.scrollTop = 0 })
+        found.push({ day, tab, view, ...await look(page) })
+      }
+    }
+    for (const f of found) expect.soft(f, JSON.stringify(f)).toMatchObject({ width: 280, rows: 2, foot: true, corner: true })
+    for (const f of found) expect.soft(f.whole, `a whole change: ${JSON.stringify(f)}`).toBeGreaterThan(0)
+    expect(found.some(f => f.tab === 'All changes' && f.two > 40), 'one was a change on two lines').toBe(true)
+  })
+  test('on a screen too short for it the smallest is what it was, never pushed further off the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await hexEditsThenSaber(page)
+    await page.click('#histBtn')
+    const b = (await page.locator('.chgwin').boundingBox())!
+    expect(Math.round(b.y + b.height), 'opened: on the screen').toBeLessThanOrEqual(390)
+    await page.mouse.move(b.x + b.width - 4, b.y + b.height - 4); await page.mouse.down()
+    await page.mouse.move(b.x + 10, b.y + 10, { steps: 8 }); await page.mouse.up()
+    expect(Math.round((await page.locator('.chgwin').boundingBox())!.height)).toBe(240)
+  })
+})
+
 /* [HIST-PHONE-HIDE] + [CHG-BY-ITEM] (28 Sep 26 — D339, D340, D344, D345): what only a real browser can prove — the gold dot
    as PAINTED (anti-pattern 21), where the design puts it and clear of the tags; a published day's AL tag and a dot on one
    detail; the phone's Hide, bar and Show; the bar reachable over the ALL AVAIL window in both orders. */

@@ -10,7 +10,7 @@ import { dayIso } from './verid'
 import { REPORTING_LABEL } from './reporting'
 import { UNIT, BOOT_UNIT } from './unitview'
 import { homeUnitOf } from './roster'
-import { histKind, histStamp, isHistPage, type HistPage } from './histclass'
+import { histKind, histStamp, isHistPage, type HistKind, type HistPage } from './histclass'
 
 /* THE EDIT LOG (owner, 11 Aug 26) — who changed which detail, when, and what
    it was before. The board's History toggle reads it two ways: a bubble on
@@ -537,7 +537,7 @@ export function keyLabel(key: any, days: any[] = DAYS): string {
    row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
    refused command burns none and the order is the order kept; kept with no command running, it goes through the door
    (a saved group of its own, with its batch). */
-function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
+function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, was?: HistKind) {
   /* whose history it is, read now, not when a held line is kept: a line about one man with no schedule place (his Quals,
      his absence, his posting — `sub` with no key) is his own squadron's, wherever it was made from (the master changing a
      149 man from 142's view filed it in 142's history, which 142's members read — the fix's blind read, F2); any other
@@ -561,8 +561,9 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
-    /* THE STAMP, from the line itself — the one place it is written, so no writer can forget it (D4204) */
-    Object.assign(r, histStamp(r, r.rv ? linesReversed(r) : []))
+    /* THE STAMP, from the line itself — the one place it is written, so no writer can forget it (D4204). `was`: what an
+       Undo's line takes back, where that wrote no line to read it from (LineAt) — read here, never saved */
+    Object.assign(r, histStamp(r, r.rv ? linesReversed(r) : [], was))
     if (r.step) noteStepLine(r)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
     if (u === UNIT) {
@@ -634,6 +635,7 @@ export type LineAt = {
   one?: 1 | boolean
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
   rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
+  was?: HistKind      // …and the kind of change it reversed, where that change wrote no line of its own (D4204) — it decides the line's stamp and is never stored
   pl?: string; pv?: [string, string]       // a keyless line's netting place, and its values there ([DRAFT-COUNT-HANDOVER], the count — ELogRow above)
 }
 export function logAction(di: any, text: string, at?: LineAt) {
@@ -663,7 +665,7 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()
   if (at && at.rv) { row.rv = at.rv; row.steps = (at.steps || []).slice() }
   if (at && at.pl) { row.pl = at.pl; if (at.pv) row.pv = [String(at.pv[0]), String(at.pv[1])] }
-  push(row, (at && at.unit) || undefined)
+  push(row, (at && at.unit) || undefined, (at && at.was) || undefined)
 }
 
 /* newest first, optionally narrowed to one day — the listed view's whole

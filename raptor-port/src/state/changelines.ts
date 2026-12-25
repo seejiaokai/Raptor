@@ -34,6 +34,7 @@
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
 import { ELOG, logAction, keyLabel, elogStepId, elogStepUnits, type LineAt } from '../engine/editlog'
+import type { HistKind } from '../engine/histclass'
 import { stepSeqs } from '../undo/timeline'
 import { parseHideDetail } from '../engine/hidedetail'
 import { hideKey, hidePlace } from '../engine/warnhide'
@@ -664,6 +665,34 @@ function keepLineUnit(env: CommitEnvelope): void {
   LINE_UNIT.set(env.seq, u)
   if (LINE_UNIT.size > LINE_UNIT_CAP) LINE_UNIT.delete(LINE_UNIT.keys().next().value as number)
 }
+/* WHAT A STEP THAT WROTE NO LINE CHANGED — asked only for the line its Undo or Redo writes, which would otherwise have
+   nothing to go by and be shown under "Affects schedule" whatever it took back (his D4204: "Undo and Redo go with the
+   change they reverse"). Read off the step's own records, and only where every one of them says the same:
+   · calendar notes alone — one dragged before another, its people put in another order (noteLines writes no line);
+   · bids alone — one placed, or its remarks, papers or till date (warLines: "a member placing his own bid is not a
+     decision"). A box of the Leave War holds requests, the schedule's own credits and notices; only a request is a bid,
+     never approved leave, which is an Input. So every record of the box that MOVED must be one, before and after;
+   · a man's initials, flight or remarks — shown on the Quals page alone (personLines names no such line).
+   The bell's lines a step wrote are no change of their own. Anything else, or two kinds in one step: undefined, and the
+   line is never hidden (engine/histclass.ts histStamp). */
+const QUALS_PAGE_ALONE: ReadonlySet<string> = new Set(['initials', 'flight', 'remarks'])
+function linelessKind(forward: readonly Change[]): HistKind | undefined {
+  const kinds = new Set(forward.filter(c => c.collection !== 'notices').map((c): HistKind | undefined => {
+    const b: any = c.before, a: any = c.after
+    if (c.collection === 'plan') return localOf(String(c.id)).startsWith('pp:') ? 'calendarNote' : undefined
+    if (c.collection === 'lw.cell') {
+      const bl: any[] = Array.isArray(b) ? b : [], al: any[] = Array.isArray(a) ? a : []
+      const moved = [...bl.filter(r => !al.some(x => same(x, r))), ...al.filter(r => !bl.some(x => same(x, r)))]
+      return moved.length && moved.every(r => r && r.kind === 'request') ? 'bidOrAward' : undefined
+    }
+    if (c.collection === 'people' && b && a) {
+      const moved = [...new Set([...Object.keys(b), ...Object.keys(a)])].filter(k => !same(b[k], a[k]))
+      return moved.length && moved.every(k => QUALS_PAGE_ALONE.has(k)) ? 'otherTick' : undefined
+    }
+    return undefined
+  }))
+  return kinds.size === 1 ? [...kinds][0] : undefined
+}
 /* the local day of a moment (the step's `madeAt`) */
 const dayOfMs = (ms: number): string => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?: number }, dir: 'undo' | 'redo'): void {
@@ -711,11 +740,13 @@ export function logReversed(entry: { label?: string; forward?: Change[]; madeAt?
      input changed with 149 in view is filed in 142, and its Undo filed in 149 left 142 counting the change taken back
      (D3461). A step filed in two squadrons gets its line in each; a step with no line known this page life, the squadron
      in view, as before */
-  const homes = unit ? [] : elogStepUnits(rev.steps)
+  const known = elogStepUnits(rev.steps), homes = unit ? [] : known
+  /* …and in the view of the change it reverses (D4204): by the step's own lines, or by what it changed where it wrote none */
+  const was = known.length ? undefined : linelessKind(entry.forward || [])
   const say = (text: string, at: LineAt) => {
-    if (unit) logAction(null, text, { ...at, ...rev, unit })
+    if (unit) logAction(null, text, { ...at, ...rev, was, unit })
     else if (homes.length) for (const h of homes) logAction(null, text, { ...at, ...rev, unit: h })
-    else logAction(null, text, { ...at, ...rev })
+    else logAction(null, text, { ...at, ...rev, was })
   }
   if (!sorted.length) {
     /* an Undo line only where its change wrote a line of its own (the change-recording plan §11.9, walker A2-F5): the

@@ -12,7 +12,8 @@ import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
 import { DAYS } from '../engine/data'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, inpId } from '../engine/inputs'
-import { ELOG, weekDates } from '../engine/editlog'
+import { ELOG, elogStepUnitsClear, weekDates } from '../engine/editlog'
+import { store } from '../engine/hooks'
 import { CURWEEK } from '../engine/waves'
 import { SCHED, dayApproved } from '../engine/publish'
 import { draftDup, dayDrafts } from '../engine/drafts'
@@ -26,9 +27,9 @@ import { updatePersonField } from '../state/quals-write'
 import { addRosterPerson } from '../state/roster-add'
 import { deletePerson } from '../state/person-delete'
 import { changeLinesFor } from '../state/changelines'
-import { PLANPUCKS, addPlanPuck, addPuckPeople, editPlanPuck, movePlanPuck, removePlanPuck } from '../state/plan'
+import { PLANPUCKS, addPlanPuck, addPuckPeople, editPlanPuck, movePlanPuck, movePlanSection, movePuckPerson, removePlanPuck } from '../state/plan'
 import { globalUndo, globalRedo } from '../undo/timeline'
-import { addGrade, grantOil, setBalanceLock, setBidState, setCell, setPersonGrade, setTypedBalance } from '../leavewar/state/store'
+import { addGrade, getState, grantOil, openDates, setBalanceLock, setBidState, setCell, setPersonGrade, setPostIn, setRequestWords, setTypedBalance } from '../leavewar/state/store'
 import { postOut } from '../leavewar/sync'
 import { applyDrop, setDrag } from './drag'
 import { boardMbtn, dayTplMenu, planMenu, switchDraft } from './board'
@@ -121,6 +122,7 @@ const ROWS: Row[] = [
   ['a medical', () => { mc() }, /ATT C added/, SCHED_ON],
   ['a meeting’s times', () => { const r = putInput({ person: PID.ranger, date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, type: 'Meeting', remarks: '' }); writeInputs(() => { r.s = 570 }) }, /times.*09:30/, SCHED_ON],
   ['a posting', () => { expect(postOut(PID.ranger, iso(5), 'overseas')).toBe(true) }, /posting out/, SCHED_ON],
+  ['a posting in', () => { expect(setPostIn(PID.ranger, iso(2))).toBe(true) }, /posting in/, SCHED_ON],
   ['an OIL day off approved', () => { setCell(PID.ranger, iso(3), 'OIL'); setBidState(PID.ranger, iso(3), 'approved') }, /OIL approved on the Leave War/, SCHED_ON],
   ['leave approved on the war', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'approved') }, /LL approved on the Leave War/, SCHED_ON],
   ['an approval taken back', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'approved'); setBidState(PID.ranger, iso(3), 'pending') }, /approval taken back/, SCHED_ON],
@@ -213,6 +215,55 @@ describe('D4204, D4293 T9 — each kind of change is under the view he ruled, an
   })
 })
 
+/* A CHANGE THAT WRITES NO LINE, AND ITS UNDO, WHICH WRITES ONE. With no line of the change to go by, the Undo of a calendar
+   note put above another sat under Edit Schedule's "Affects schedule" as if the schedule had changed */
+type Quiet = [name: string, page: string, setUp: () => void, change: () => unknown]
+const inOrder = () => { writeInputsBatch(() => addPlanPuck(iso(1), 'Room 2', [PID.ranger, PID.hunter])); note('Room 3') }
+const bidOf = () => { const r = getState().wars.flatMap(w => w.recs[PID.ranger]?.[iso(3)] ?? []).find(x => x.kind === 'request')!; return r.id }
+const QUIET: Quiet[] = [
+  ['a calendar note put above another', 'inputs', inOrder, () => writeInputsBatch(() => movePlanSection(PLANPUCKS[1]!.id, PLANPUCKS[0]!.id))],
+  ['a calendar note’s people in another order', 'inputs', inOrder, () => writeInputsBatch(() => movePuckPerson(PLANPUCKS[1]!.id, 0, 1))],
+  ['a bid placed for a man by an admin', 'leavewar', () => {}, () => setCell(PID.ranger, iso(3), 'LL')],
+  ['a bid’s remarks', 'leavewar', () => setCell(PID.ranger, iso(3), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { remarks: 'Wedding' })],
+  ['a refused bid’s remarks', 'leavewar', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'refused') }, () => setRequestWords(PID.ranger, iso(3), bidOf(), { remarks: 'Wedding' })],
+  ['a man’s initials', 'quals', () => {}, () => updatePersonField(PID.ranger, { initials: 'ZZ' })],
+  ['his flight', 'quals', () => {}, () => updatePersonField(PID.ranger, { flight: 'Z' })],
+  ['his remarks on Quals', 'quals', () => {}, () => updatePersonField(PID.ranger, { remarks: 'Back in August' })],
+]
+describe('D4204 — the Undo and the Redo of a change that wrote no line go with that change all the same', () => {
+  it.each(QUIET)('%s — under "Everything" alone', async (_name, page, setUp, change) => {
+    as('saber'); setUp(); await settle()
+    const n = ELOG.rows.length
+    change(); await settle()
+    expect(ELOG.rows.length, 'the change itself is no line').toBe(n)
+    expect(globalUndo().ok).toBe(true); expect(globalRedo().ok).toBe(true); await settle()
+    const l = ELOG.rows.slice(n)
+    expect(l.map(r => [r.rv, r.page, r.affects])).toEqual([['undo', page, false], ['redo', page, false]])
+    expect(l.some(r => 'was' in r) || store.keys('elog:').some(k => 'was' in (store.get(k, null) as object)), 'what it was told is not kept').toBe(false)
+    await draw(l[0]!.date!)
+    expect(body(), 'not under "Affects schedule"').not.toMatch(/Undo —|Redo —/)
+    await pick('Everything')
+    expect(body()).toMatch(/Undo —/); expect(body()).toMatch(/Redo —/)
+  })
+  it('…a member’s own bid, undone by him', async () => {
+    as('saber'); expect(openDates(iso(3), iso(3))).toBe('set')
+    as('ranger', 'viewsched')
+    const n = ELOG.rows.length
+    expect(setCell(PID.ranger, iso(3), 'LL')).toBe(true); await settle()
+    expect(globalUndo().ok).toBe(true); await settle()
+    expect(ELOG.rows.slice(n).map(r => [r.rv, r.page, r.affects])).toEqual([['undo', 'leavewar', false]])
+  })
+  it('…and one that changed the schedule stays where it was, with no line of its own to say so', async () => {
+    as('saber')
+    drop(PID.ranger, freeRow()); await settle()
+    const steps = ELOG.rows.at(-1)!.step!
+    expect(steps).toBeTruthy()
+    elogStepUnitsClear()                       // the lines of the steps forgotten, as at a sign-in
+    expect(globalUndo().ok).toBe(true); await settle()
+    expect([ELOG.rows.at(-1)!.rv, ELOG.rows.at(-1)!.affects]).toEqual(['undo', true])
+  })
+})
+
 /* a week with three lines that affect the schedule and two that do not, all Hunter's */
 const mixed = async () => {
   as('hunter')
@@ -269,6 +320,21 @@ describe('D4204, D4293 T1, T8 — where each page starts, how long the choice ho
     await draw(iso(FRI))
     expect(on()).toEqual(['Affects schedule'])
   })
+  it('…and View-only Sched’s, a member’s or an admin’s, on "Everything"', async () => {
+    await mixed()
+    for (const who of ['ranger', 'saber'] as const) {
+      as(who, 'viewsched')
+      const b = document.createElement('button'); b.dataset.chgday = String(FRI); b.dataset.chgtab = 'all'
+      document.body.append(b); await act(async () => { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) }); b.remove()
+      expect([CHGWIN?.day, CHGWIN?.tab], who).toEqual([iso(FRI), 'all'])
+      const day = CHGWIN!
+      if (!root) { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host) }
+      await act(async () => { root!.render(<ChangesWindow />) })
+      expect(CHGWIN, 'as the clock opened it').toBe(day)
+      expect(on(), who).toEqual(['Everything'])
+      await act(async () => { closeChanges() })
+    }
+  })
   it('the tab, "N entries this week" and the phone’s bar count the lines of the view shown', async () => {
     await mixed(); as('saber'); await draw()
     expect([tabNo('All changes'), $('.win-ttl small')!.textContent]).toEqual([3, '3 entries this week'])
@@ -309,6 +375,54 @@ describe('D4204 — the keyboard: one Tab stop, the arrows switch it', () => {
   })
 })
 
+/* a control that goes, or greys, with its own press left the keys nowhere: the next Tab began again from the page's top, or
+   on the Scheduler Board from the board's first button. Tab itself, on the Board: e2e/changeswin.spec.ts */
+describe('D4204 — a press that takes its own button away leaves the keys in the window', () => {
+  const press = async (el: HTMLElement | null) => { expect(el, 'there to press').toBeTruthy(); el!.focus(); expect(document.activeElement).toBe(el); await click(el) }
+  const lit = () => $('.win-tab.on')!
+  it('"✓ Mark all as seen" greys: the keys are on "New to you"', async () => {
+    await mixed(); as('saber'); await draw('week', 'new')
+    await press($('.cw-seen'))
+    expect(($('.cw-seen') as HTMLButtonElement).disabled).toBe(true)
+    expect(document.activeElement).toBe(lit()); expect(lit().textContent).toMatch(/^New to you/)
+  })
+  it('a day’s button on the week’s "To go out" gives way to that day’s list: the keys are on "To go out"', async () => {
+    as('saber'); publish(); await settle(); await draw('week', 'out')
+    const day = $(`[data-cwday="${iso(FRI)}"]`)
+    await press(day)
+    expect(day!.isConnected, 'the button went').toBe(false)
+    expect(document.activeElement).toBe(lit()); expect(lit().textContent).toMatch(/^To go out/)
+  })
+  it('Hide, then Show, on a phone: the keys are on the bar’s button, then on the tab', async () => {
+    await mixed(); as('saber')
+    const real = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: true, media: q, addEventListener() {}, removeEventListener() {} })) as any
+    try {
+      await draw()
+      await press($('.win-hide'))
+      expect(document.activeElement).toBe($('.cw-barbtn')); expect($('.cw-barbtn')).toBeTruthy()
+      await press($('.cw-barbtn'))
+      expect(document.activeElement).toBe(lit())
+    } finally { window.matchMedia = real }
+  })
+  it('"Show everything" puts them on "Everything", as drawn; a button that stays keeps them; and keys that were elsewhere are never taken', async () => {
+    as('hunter'); note(); await settle()
+    as('saber'); await draw(iso(1))
+    await press($('.cw-none button'))
+    expect(document.activeElement).toBe(choices()[1]!)
+    await press($$('.cw-g-btn').find(b => b.textContent === 'Who')!)
+    expect(document.activeElement!.textContent).toBe('Who')
+    const out = document.createElement('input'); document.body.append(out)
+    try {
+      await press($$('.win-tab')[0]!); out.focus()
+      await click($('.cw-seen'))
+      expect(document.activeElement, 'marked with the mouse while he types elsewhere').toBe(out)
+      ;(document.activeElement as HTMLElement).blur(); await act(async () => { notify() })
+      expect(document.activeElement).toBe(document.body)
+    } finally { out.remove() }
+  })
+})
+
 describe('DR2 (D4295) — nothing on the day affects the schedule', () => {
   it('says so and offers the other view, the keys going to "Everything"; a week the same', async () => {
     as('hunter'); note(); await settle()
@@ -344,5 +458,21 @@ describe('nothing else moves with the choice', () => {
     if (choices().length) await pick('Everything')
     expect(all()).toEqual(before)
     expect(await list()).toEqual(lists)
+  })
+  /* a real press: marking only the lines of the view shown would leave the grade and the note new, "2 new" standing after
+     he had marked all */
+  it.each(['Affects schedule', 'Everything'])('"✓ Mark all as seen", pressed with All changes on "%s", marks every new line — the grade and the calendar note too', async view => {
+    await mixed(); as('saber'); await draw()
+    if (!on().includes(view)) await pick(view)
+    expect(on()).toEqual([view])
+    const news = ELOG.rows.map(r => r.lbl)
+    expect(news.some(l => /Grade/.test(l)) && news.some(l => /^Note “Room 2”/.test(l)), 'a grade and a note among them').toBe(true)
+    await click($$('.win-tab')[0]!)
+    expect([tabNo('New to you'), linesFor(weekDates(CURWEEK)).filter(l => l.fresh).length]).toEqual([5, 5])
+    await click($('.cw-seen'))
+    expect(tabNo('New to you')).toBe(0)
+    expect(linesFor(weekDates(CURWEEK)).filter(l => l.fresh)).toEqual([])
+    expect(weekNew(), 'nor the top clock').toBe(0)
+    expect(Object.values(dayFresh()).filter(Boolean), 'nor a gold dot').toEqual([])
   })
 })

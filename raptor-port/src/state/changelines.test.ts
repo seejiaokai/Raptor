@@ -221,6 +221,38 @@ describe('an Undo or a Redo (Astra DP-04)', () => {
     expect(ELOG.rows.map(r => r.lbl)).toEqual(['Undo — Hex’s quals'])
   })
 
+  /* …and WHERE it stands in "All changes" when it knows no line of the change (D4204): with the change where every record
+     says what it was, and under "Affects schedule" the moment one does not. Every step here is unknown to the history */
+  describe('D4204 — the view of an Undo that knows no line of its change', () => {
+    const put = (collection: string, id: string, before: any, after: any) => ({ op: 'put', collection, id, before, after })
+    const note = { id: 'n1', date: '2026-07-17', text: 'Sports day', ids: ['bane', 'stiff'] }, turned = { ...note, ids: ['stiff', 'bane'] }
+    const bid = { id: 'r1', kind: 'request', code: 'LL', state: 'pending' }, credit = { id: 'c1', kind: 'credit', code: 'FO', oil: 'auto' }
+    const notes = put('plan', 'u142@pp:n1', note, turned), placed = put('lw.cell', 'w1:bane:2026-07-17', null, [bid])
+    const leave = { iid: 'i9', person: 'bane', date: 'Jul 17', yr: 2026, allday: true, type: 'LL', mod: '' }
+    const man = { cs: 'Ranger', q: 'B', initials: 'RG', quals: { tf: false } }
+    it.each<[string, any[], string, boolean]>([
+      ['calendar notes alone', [notes], 'inputs', false],
+      ['a bid placed', [placed], 'leavewar', false],
+      ['a bid placed on a day with a credit already there', [put('lw.cell', 'w1:bane:2026-07-17', [credit], [credit, bid])], 'leavewar', false],
+      ['a bid placed and the bell told', [placed, put('notices', 'x', null, { id: 'x' })], 'leavewar', false],
+      ['a man’s initials', [put('people', 'bane', man, { ...man, initials: 'RR' })], 'quals', false],
+      ['a note and a bid', [notes, placed], 'schedule', true],
+      ['a note and an input', [notes, put('inputs', 'i9', leave, { ...leave, mod: 'now' })], 'schedule', true],
+      ['a note and the day', [notes, put('days', '13/07/2026#4', {}, { a: 1 })], 'schedule', true],
+      ['a note and a day title', [notes, put('plan', 'u142@dm:2026-07-17', 'A', 'B')], 'schedule', true],
+      ['a bid gone and approved leave in its place', [put('lw.cell', 'w1:bane:2026-07-17', [bid], null), put('inputs', 'i9', null, leave)], 'schedule', true],
+      ['a credit of the schedule', [put('lw.cell', 'w1:bane:2026-07-17', null, [credit])], 'schedule', true],
+      ['a bid and a credit together', [put('lw.cell', 'w1:bane:2026-07-17', null, [bid, credit])], 'schedule', true],
+      ['his initials and his CAT', [put('people', 'bane', man, { ...man, initials: 'RR', q: 'A' })], 'schedule', true],
+      ['a tick', [put('people', 'bane', man, { ...man, quals: { tf: true } })], 'schedule', true],
+      ['a man made', [put('people', 'zed', null, man)], 'schedule', true],
+    ])('%s', async (_name, forward, page, affects) => {
+      for (const dir of ['undo', 'redo'] as const) logReversed({ label: 'it', forward }, dir)
+      await turnEnds()
+      expect(ELOG.rows.map(r => [r.rv, r.page, r.affects])).toEqual([['undo', page, affects], ['redo', page, affects]])
+    })
+  })
+
   it('a refused Undo writes nothing', () => {
     installGlobalUndo()
     elogClear()

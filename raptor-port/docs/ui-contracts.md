@@ -1311,7 +1311,8 @@ counts), `ui/changesopen.ts` (the opener), `ui/floatwin.ts` (the chrome it share
 history).
 
 - **The window** — the ALL AVAIL window's pattern (D167, D38–D41): moved by its six-dot grip, resized by its corner on a
-  desktop (380 × 560 to start, top right), the full-width bottom panel on a phone (12px margins, 62% tall — moves, does
+  desktop (380 × 560 to start, top right; no smaller than 280 × 371, so every tab shows one whole change and its foot — on a screen
+  under 591 tall the least is lower, down to 240), the full-width bottom panel on a phone (12px margins, 62% tall — moves, does
   not resize, D77); the schedule behind stays usable. Like the ALL AVAIL window it never opens over the board's preview
   bar — an unmoved desktop window whose corner would meet the shown bar sits below it (`[AVAILWIN-PREVIEW-BAR]`, 28 Sep 26;
   §[ALL-AVAIL-WINDOW], "Never over the board's preview bar"). It closes on ✕, a page change, a week change and a sign-in or
@@ -1347,6 +1348,13 @@ history).
   holds the table; `docs/data-schema.md` §Edit log). Keys: one Tab stop, on the side that is on; ← → ↑ ↓, Home and End move and
   switch. A day with changes but none that affects the schedule reads "No changes on Tuesday affect the schedule." (a week: "No
   changes this week affect the schedule.") with "Show everything", which switches and leaves the keys on "Everything".
+  An Undo or a Redo stands in the view of what it reverses, even where that wrote no line of its own (25 Dec 26): under
+  "Everything" alone for a calendar note put above another or its people in another order, a bid placed or its remarks, papers or
+  till date, and a man's initials, flight or remarks on Quals; anything else with no line, or more than one kind in one step,
+  under "Affects schedule" (`state/changelines.ts linelessKind`).
+  **The keys never fall out of it:** a control that greys or goes with its own press ("✓ Mark all as seen", a day's button on
+  "To go out", Hide and Show) leaves them on the tab that is on, or on the phone bar's one button. On the Scheduler Board Tab
+  goes into the window from the button that opened it (below, the paragraph on the board's small menus by the keys).
   Every line says who (his live callsign) and when ("28/9 02:12"); a gold dot on a line new to you. Newest first
   (D119). Empty states: "Nothing new to you on Tuesday." · "No changes on Tuesday yet." ·
   "Nothing is waiting to go out." The foot: "✓ Mark all as seen" on New to you (greyed when nothing is new); a member's
@@ -1957,7 +1965,11 @@ week's day name (`html.ts`, `.dow.crewday`) are `role="button"` `tabindex="0"` s
 `#sbDays` — the keys stay on the chip pressed after the strip's redraw; `interactions.ts routeOpenKey` for the day name);
 the view week keeps the reference's markup (`html.test.ts normDow`). While the board is open Tab goes round it
 (`boardescape.ts keepTabOnBoard`) — last stop to first, first to last, a Tab from the page behind back onto it — what lies
-over the board keeping its own keys. Escape closes the Sort all box (`useEscClose`). Pinned by `ui/boardmenukeys.test.tsx`
+over the board keeping its own keys. **The changes window and the ALL AVAIL window stand beside the board and are in its round
+(25 Dec 26, D4204):** each comes just after the control it was opened from (`sheetfocus.ts openedFrom`; after the board's last
+stop where that control is not on the board). Tab there goes into the window, Tab past its last stop goes on to the board's next
+control, Shift+Tab before its first goes back to the one that opened it. Opening either takes no keys. Pinned by
+`e2e/changeswin.spec.ts`. Escape closes the Sort all box (`useEscClose`). Pinned by `ui/boardmenukeys.test.tsx`
 and `e2e/keys-windows.spec.ts`.
 **The board's last two menus, and one menu at a time ([BOARD-KEYS-LEFT], the night of 7–8 Nov 26; the two reads of 8 Nov
 26).** At a phone's width (a narrow window at a desk, a tablet with a keyboard) the ⋯ beside the highlighter (Insights,

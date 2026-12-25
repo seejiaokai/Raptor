@@ -8,10 +8,11 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { affectsSchedule, histKind, histStamp } from './histclass'
-import { ELOG, elogClear, elogLoad, logAction, logEdit, type ELogRow } from './editlog'
-import { store, storeBackend } from './hooks'
+import { ELOG, elogClear, elogLoad, elogStepId, elogStepUnitsClear, logAction, logEdit, type ELogRow } from './editlog'
+import { HOOKS, store, storeBackend } from './hooks'
 import * as people from './people'
-import { DEFAULT_QUAL_COLS } from './qualcols'
+import { DEFAULT_QUAL_COLS, qualColsOf, resetQualCols, setQualCols, setQualColsOf } from './qualcols'
+import { UNIT } from './unitview'
 
 const SRC = join(__dirname, '..')
 const read = (p: string) => readFileSync(join(SRC, p), 'utf8')
@@ -43,9 +44,13 @@ const TABLE: Array<[string, Partial<ELogRow>, string, boolean]> = [
   ['leave approved on the war', { iid: 'i1', iids: ['i1'], sect: 'abs', sub: 'bane', itype: 'LL' }, 'leavewar', true],
   ['approved leave moved', { iid: 'i1', sect: 'abs', sub: 'bane', fld: 'moved' }, 'leavewar', true],
   ['an approval taken back', { iid: 'i1', sect: 'abs', sub: 'bane', fld: 'back' }, 'leavewar', true],
-  ['a posting out', { sect: 'abs', sub: 'bane', fld: 'posting' }, 'leavewar', true],
+  ['a posting out', { sect: 'abs', sub: 'bane', fld: 'posting', lbl: 'Leave War · Ranger · posting out 18 Jul · Overseas Sqn' }, 'leavewar', true],
+  ['a posting in', { sect: 'abs', sub: 'bane', fld: 'posting', lbl: 'Leave War · Ranger · posting in 18 Jul' }, 'leavewar', true],
   ['a bid refused', { sect: 'abs', sub: 'bane', lbl: 'Leave War · Ranger · LL 16 Jul: refused' }, 'leavewar', false],
   ['a bid moved', { sect: 'abs', sub: 'bane', fld: 'moved', itype: 'LL' }, 'leavewar', false],
+  ['a bid’s kind changed', { sect: 'abs', sub: 'bane', fld: 'kind', itype: 'OL' }, 'leavewar', false],
+  ['a bid deleted', { sect: 'abs', sub: 'bane', fld: 'deleted', itype: 'LL' }, 'leavewar', false],
+  ['a bid withdrawn by its member', { sect: 'abs', sub: 'bane', fld: 'withdrawn', itype: 'LL' }, 'leavewar', false],
   ['OIL given by hand', { sect: 'abs', sub: 'bane', lbl: 'Leave War · Ranger · FO 14 Jul: OIL award given by Hex · 1 day' }, 'leavewar', false],
   ['a leave balance', { sect: 'abs', sub: 'bane', fld: 'balance' }, 'leavewar', false],
   ['a carried-forward figure', { sect: 'abs', sub: 'bane', fld: 'carried' }, 'leavewar', false],
@@ -64,6 +69,9 @@ const TABLE: Array<[string, Partial<ELogRow>, string, boolean]> = [
 ]
 
 describe('D4204, D4293 — each kind of line: its page, and whether it affects the schedule', () => {
+  /* c_low is a column this squadron added itself */
+  beforeEach(() => { setQualCols([...DEFAULT_QUAL_COLS, { k: 'c_low', h: 'LOW LEVEL', lav: true }]) })
+  afterEach(() => { resetQualCols() })
   it.each(TABLE)('%s', (_name, x, page, affects) => {
     expect(histStamp(row(x))).toEqual({ page, affects })
     expect(affectsSchedule(row({ ...x, page: page as any, affects })), 'the view reads the stamp').toBe(affects)
@@ -73,6 +81,33 @@ describe('D4204, D4293 — each kind of line: its page, and whether it affects t
     const x = row({ sect: 'day', lbl: 'Something nobody listed' })
     expect(histKind(x)).toBe('unknown')
     expect(histStamp(x)).toEqual({ page: 'schedule', affects: true })
+  })
+
+  it.each<[string, Partial<ELogRow>]>([
+    ['a new thing said of a man on the Leave War', { sect: 'abs', sub: 'bane', fld: 'avail', lbl: 'Leave War · Ranger · availability changed' }],
+    ['a new detail of a man on Quals', { sect: 'quals', sub: 'bane', fld: 'medcat' }],
+    ['a Quals line that names no detail', { sect: 'quals', sub: 'bane' }],
+    ['a column no squadron holds', { sect: 'quals', sub: 'bane', fld: 'c_gone' }],
+  ])('…and so is %s: the table says it does not know it, and it is shown meanwhile', (_name, x) => {
+    expect(histKind(row(x))).toBe('unknown')
+    expect(histStamp(row(x))).toEqual({ page: 'schedule', affects: true })
+    expect(affectsSchedule(row(x)), 'one kept before the stamp too').toBe(true)
+  })
+
+  it('a column a squadron added is read off that man’s own squadron’s list', () => {
+    const mem: Record<string, string> = {}
+    storeBackend.impl = { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v }, keys: () => Object.keys(mem) }
+    try {
+      setQualColsOf('u149', [...DEFAULT_QUAL_COLS, { k: 'c_149', h: 'TANKER', lav: true }])
+      expect(qualColsOf('u149').some(c => c.k === 'c_149'), 'held by 149').toBe(true)
+      expect(UNIT).not.toBe('u149')
+      const tick = (u: string, fld: string) => histKind(row({ sect: 'quals', sub: 'x', fld, u }))
+      expect([tick('u149', 'c_149'), tick(UNIT, 'c_149'), tick(UNIT, 'c_low'), tick('u149', 'c_low')]).toEqual(['otherTick', 'unknown', 'otherTick', 'unknown'])
+    } finally { storeBackend.impl = null }
+  })
+
+  it('every column the app itself brings is named one way or the other', () => {
+    expect(DEFAULT_QUAL_COLS.filter(c => histKind(row({ sect: 'quals', sub: 'bane', fld: c.k })) === 'unknown').map(c => c.k)).toEqual([])
   })
 
   it('words typed on the schedule that read like one of the sentences are still the schedule’s', () => {
@@ -96,8 +131,26 @@ describe('D4204 — an Undo or a Redo sits in the view of the change it reverses
     expect(histStamp(undo({ date: '2026-07-14' }), lines)).toEqual({ page: 'inputs', affects: false })
     expect(histStamp(undo({ date: '2026-07-16' }), lines)).toEqual({ page: 'schedule', affects: true })
   })
-  it('of a change that wrote no line of its own: never hidden', () => {
+  it('…a line moved counts on the day it left as on the day it reached, whatever changed on a third', () => {
+    const lines = [stamped({ date: '2026-07-16', wdate: '2026-07-14' }, 'inputs', false), stamped({ date: '2026-07-18' }, 'schedule', true)]
+    expect(histStamp(undo({ date: '2026-07-14' }), lines), 'left').toEqual({ page: 'inputs', affects: false })
+    expect(histStamp(undo({ date: '2026-07-16' }), lines), 'reached').toEqual({ page: 'inputs', affects: false })
+    expect(histStamp(undo({ date: '2026-07-18' }), lines)).toEqual({ page: 'schedule', affects: true })
+  })
+  it('…and a line of separate days not on the days between them, on the side it left or the side it reached', () => {
+    const between = stamped({ date: '2026-07-15' }, 'inputs', false)
+    const now = stamped({ date: '2026-07-14', end: '2026-07-16', days: ['2026-07-14', '2026-07-16'] }, 'leavewar', true)
+    const was = stamped({ date: '2026-07-20', wdate: '2026-07-14', wend: '2026-07-16', wdays: ['2026-07-14', '2026-07-16'] }, 'leavewar', true)
+    for (const x of [now, was]) {
+      expect(histStamp(undo({ date: '2026-07-15' }), [between, x])).toEqual({ page: 'inputs', affects: false })
+      expect(histStamp(undo({ date: '2026-07-16' }), [between, x])).toEqual({ page: 'leavewar', affects: true })
+    }
+  })
+  it('of a change that wrote no line of its own: by the kind of change it was, and never hidden where nobody can say', () => {
     expect(histStamp(undo(), []).affects).toBe(true)
+    expect(histStamp(undo(), [], 'calendarNote')).toEqual({ page: 'inputs', affects: false })
+    expect(histStamp(undo(), [], 'bidOrAward')).toEqual({ page: 'leavewar', affects: false })
+    expect(histStamp(undo(), [stamped({}, 'schedule', true)], 'calendarNote'), 'a line of the change says more').toEqual({ page: 'schedule', affects: true })
   })
 })
 
@@ -132,6 +185,32 @@ describe('the stamp is written in ONE place, where the line is pushed', () => {
     expect(saved.every(x => x.page && typeof x.affects === 'boolean'), 'on the saved row too').toBe(true)
     elogLoad()
     expect(got(), 'after a reload').toEqual(want)
+  })
+
+  it('an Undo filed in two squadrons follows, in each, the lines filed there', () => {
+    const was = HOOKS.elogStep
+    HOOKS.elogStep = () => 7
+    try {
+      logAction(null, 'Ranger · LL added · 14 Jul', { date: '2026-07-14', sect: 'abs', sub: 'bane', iid: 'i1', pl: 'inp:i1', unit: 'u149' })
+      logAction(null, 'Note “Room 2” · added', { date: '2026-07-14', sect: 'day', unit: UNIT })
+      HOOKS.elogStep = () => null
+      for (const unit of ['u149', UNIT]) logAction(null, 'Undo — both', { date: '2026-07-14', sect: 'day', rv: 'undo', steps: [elogStepId(7)], unit })
+      const got = store.keys('elog:').map(k => store.get(k, null) as any).filter(r => r.rv).map(r => [r.u, r.page, r.affects])
+      expect(got.sort()).toEqual([[UNIT, 'inputs', false], ['u149', 'inputs', true]].sort())
+    } finally { HOOKS.elogStep = was; elogStepUnitsClear() }
+  })
+
+  it('a damaged stamp is not taken: the line reads as one kept before the stamp, by its fields', () => {
+    const put = (id: string, x: object) => store.set(`elog:${id}`, { t: 1, who: 'Hex', date: '2026-07-14', lbl: 'x', u: UNIT, ...x })
+    put('a.1', { key: 'ap:0.0.str', page: 'moon', affects: false })
+    put('a.2', { key: 'ap:0.0.str', page: 'schedule', affects: 'no' })
+    put('a.3', { sect: 'abs', sub: 'bane', fld: 'grade', page: 'leavewar', affects: 'yes' })
+    put('a.4', { sect: 'abs', sub: 'bane', fld: 'grade', affects: true })
+    put('a.5', { sect: 'day', page: 'inputs', affects: false })
+    elogLoad()
+    expect(ELOG.rows.map(r => [r.lineId, r.page, r.affects, affectsSchedule(r)])).toEqual([
+      ['a.1', undefined, undefined, true], ['a.2', undefined, undefined, true], ['a.3', undefined, undefined, false], ['a.4', undefined, undefined, false],
+      ['a.5', 'inputs', false, false]])
   })
 
   it('no caller hands it in: only the one writer and the table name it', () => {
