@@ -21,7 +21,6 @@ import { requestAccess } from '../state/accounts'
 import { pageUnit } from '../state/perms'
 import { homeOn, todayIso, units, unitsLoad } from '../state/units'
 import { undoState } from '../undo/timeline'
-import { CURPAGE } from '../state/view'
 import { named } from './msq-guard-testkit'
 
 /* ---- the words a test types, so a read of every store finds them or does not ---- */
@@ -177,17 +176,6 @@ export async function saberOn151(): Promise<string> {
   await topPick(made!.id)
   expect(UNIT, 'the premise: 151 in view').toBe(made!.id)
   return made!.id
-}
-/** Ranger, 142's member with View of 149, with his own leave filed on 142 (an Undo step on his own Inputs) and 149 picked;
- *  `first` files another input of his BEFORE it (so the leave is the newest step) and is handed back with it */
-export async function rangerFiledThen149(first = false): Promise<{ leave: any; other: any }> {
-  await app('ranger')
-  const other = first ? await fileFor(PID.ranger, 'LL', '2026-07-29') : null
-  const leave = await fileFor(PID.ranger, 'LL', '2026-07-27')
-  await topPick('u149')
-  expect([UNIT, CURPAGE], 'the premise: 149\'s View-only Sched').toEqual(['u149', 'viewsched'])
-  expect(undoState().canUndo, 'the premise: his own page\'s step is his to undo from here').toBe(true)
-  return { leave, other }
 }
 /** his own pages' squadron, today */
 export const ownNow = () => pageUnit('own', todayIso())

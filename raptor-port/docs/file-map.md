@@ -1919,6 +1919,7 @@ Empty since 10 Dec 26 (chat 339): every one of the 172 has its row. The heading 
 | `msq-guard-closeopen-kit.ts` | Test-only: what the guard rail's closing-step, wait and check tests share (`ui/msq-guard-closeopen.test.tsx`), including `krDoor`, a door built from the closing step's own pieces. |
 | `msq-guard-closers-kit.ts` | Test-only: what the guard rail's closer tests share (`ui/msq-guard-closers.test.tsx`): each row's own `close` called alone, then a read that the row is shut and every store is as it was. |
 | `msq-guard-drops-kit.ts` | Test-only: the presses and reads the guard rail's red-first "drops" tests share (`ui/msq-guard-drops.test.tsx`), each press the whole sequence on the real controls. |
+| `msq-guard-undo-kit.ts` | Test-only: what the guard rail's Undo tests share since Undo reaches only the squadron picked: the presses on 142, and `askHook`, the belt that asks the Undo's own hook and landing. |
 
 ### `raptor-port/src/powerapps/` — the Power Apps build (the M365 hosting trial; none of it in the normal build)
 | file | what it does |
