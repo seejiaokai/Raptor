@@ -1328,7 +1328,7 @@ history).
   person, then SITTING — one person's changes with no gap over 30 minutes; "Hex · 3 entries · NEW · 25/9 15:20–15:38" — the window's own numbers say "entries" since chat 368's words round, his H5 option A, `docs/superpowers/briefs/2026-12-12-draft-count-words-round.md`).
   **Item:** one group per item — a formation (its seats and fields its details), a wave, a duty desk or block, a sim row,
   a programme row, a ground row, a note, an input, a man's Quals, a man on the Leave War, the day itself ("The day" — what
-  belongs to no single item: a publish, a sign-off, a cancelled line's reason, a line removed, an OIL on/off switch; D346 (1))
+  belongs to no single item: a publish, a sign-off, a line removed, an OIL on/off switch; D346 (1); a cancelled or restored row stands under its own item, D4572)
   — identified by
   its row-anchored key and its day, never its words (`changesmodel.ts itemOf`): two lines both called "VL BFM" are two
   items, a row renamed between two changes is one, the same event on two days is two; titled by its live name ("Programme
@@ -1416,7 +1416,7 @@ history).
 - **The ⓘ day panel** on a day not yet published speaks the chip's words — "5 new" (gold) or "3 changes" (quiet) —
   never the old count of touched details (D118; Fable P7). A published day keeps its "N unpublished edits" (the same
   number as "N pending").
-- **HOW "N NEW" IS COUNTED — since 12 Dec 26 ([DRAFT-COUNT-HANDOVER] step (2); D3466, D3462, D3461, D170, D118, D3954,
+- **HOW "N NEW" IS COUNTED — since 12 Dec 26 ([DRAFT-COUNT-HANDOVER] step (2); D4571, D3466, D3462, D3461, D170, D118, D3954,
   D4569, D3956, D3957; the design `docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md`).** What you
   last knew against what stands now, place by place (`changesmodel.ts newPlaces`, `unitsOf`): a place is a cell, a row,
   a cancel, a hidden warning, an input (its details, each of its people), a sign-off box as it shows, the day's issued
