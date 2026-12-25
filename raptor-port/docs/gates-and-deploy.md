@@ -537,6 +537,14 @@ the debts, and any question for him, come up before the work instead of at its e
 held. Identify this checkout's processes by their command lines. Once they stop, check `gatelock.mjs status`
 and confirm the exclusive has ended before building.
 
+**The ask gate** ([ASK-GATE], D4568, D4573; `.claude/hooks/ask-gate.mjs`, design `docs/superpowers/plans/2026-12-25-ask-gate-design.md`)
+stops the main chat's questions on a page, card or next-step box, its drawing orders and its orders on marked finds, and a
+helper's report without its lines, once each (an order on a marked find, until it answers). It lets a call through on any
+error of its own; most are noted in its log, a missing file or a time-out nowhere: silence is no proof that it ran. The
+proof is a new chat with the main folder level with `main`: its first real question is refused once, then sent. Its store is
+`~/.claude/ask-gate/` on his PC; `node raptor-port/scripts/ask-gate.mjs score` counts what it did, `check <file>` tries it on
+a hook's JSON without writing. A worktree chat's own copy of the guard is never the one in force: the next paragraph.
+
 **A worktree chat loads its settings, hooks and skills from the MAIN checkout (14 Oct 26).** In a worktree session the
 desktop app starts, `.claude/settings*.json`, `.claude/hooks/`, `.claude/skills/`, agents, commands and `.mcp.json` come
 from the main checkout's root (`C:\Users\User\projects\Raptor` — the process's `--project-config-root`); only `CLAUDE.md`
