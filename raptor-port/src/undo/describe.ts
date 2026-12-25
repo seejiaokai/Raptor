@@ -530,6 +530,11 @@ export function describeEntry(entry: UndoEntry, side: Side = 'now'): string {
     return `the mission role${name ? ' for '+name : ''}${word ? ' — '+word : ''}`
   }
   if (entry.type === 'sched.text') return textLabel(entry.detail) || TYPE_PHRASE['sched.text']
+  /* a squadron added is named, so its Undo says which one went (his D4249: "Undid: adding 150") */
+  if (entry.type === 'unit.add') {
+    const num = entry.forward.map((c: Change) => (c.after as any)?.num).find(Boolean)
+    return num ? `adding ${num}` : TYPE_PHRASE['unit.add']!
+  }
   /* a warning hidden, or flagged again — which of the two, from the command's own detail ([WARN-HIDE-KEPT], D469) */
   /* a note made scheduler-only again is not "making a note public" (the bug check of 3 Nov 26): the step's own note says
      which way it went (ui/interactions.ts) */

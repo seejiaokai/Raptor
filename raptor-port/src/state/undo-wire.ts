@@ -689,10 +689,15 @@ function accountImage(id: string, v: unknown): any {
    squadron the earlier one added; or of the same right or the same squadron's place; or a right, or a squadron's place, whose sign-in, squadron or place the earlier one made — a sign-in's role,
    master mark or man changed counts, since a right rests on them. Undone out of that order the save gate refuses every press, saying nothing
    of where to go; redone out of it, the right has nobody to land on. */
-/* (one man's right to one squadron, and one squadron's place, is one thing whatever row holds it: taken and given again, it has a new row) */
+/* (one man's right to one squadron, one squadron's place, and a squadron of one number, is one thing whatever row holds it: taken and given
+   again, or undone and added again, it has a new row) */
 const aboutOf = (c: Change): string => {
   const r: any = c.collection === 'settings' ? c.after ?? c.before : null
-  return !r ? '' : isGrantRow(c) ? `right:${r.account}:${r.unit}` : String(c.id).startsWith(UNITPLACE_PFX) ? `place:${r.unit}` : ''
+  return !r ? '' : isGrantRow(c) ? `right:${r.account}:${r.unit}` : String(c.id).startsWith(UNITPLACE_PFX) ? `place:${r.unit}` : String(c.id).startsWith(UNIT_PFX) ? `squadron:${r.num}` : ''
+}
+const sameThing = (a: UndoEntry, b: UndoEntry): boolean => {
+  const his = new Set(a.forward.map(aboutOf).filter(Boolean))
+  return his.size > 0 && b.forward.some(c => his.has(aboutOf(c)))
 }
 const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
   if (c.collection !== 'settings' || c.after == null) return false
@@ -701,8 +706,7 @@ const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
   return !was || was.role !== is.role || !!was.master !== !!is.master || String(was.pid) !== String(is.pid)
 }).map(c => String(c.id)))
 function standsOn(later: UndoEntry, earlier: UndoEntry): boolean {
-  const his = new Set(earlier.forward.map(aboutOf).filter(Boolean))
-  if (his.size && later.forward.some(c => his.has(aboutOf(c)))) return true
+  if (sameThing(earlier, later)) return true
   const made = madeRows(earlier)
   if (!made.size) return false
   if (made.has(UNIT_PFX + later.madeOn)) return true
@@ -1276,6 +1280,7 @@ export function installGlobalUndo(): void {
     worldNow,
     hasLeft,
     standsOn,
+    sameThing,
     squadronNum: u => unitById(u)?.num ?? null,
     canReach,
     /* fix read 2: a step he can no longer reach is blocked for good, never refused on every press */

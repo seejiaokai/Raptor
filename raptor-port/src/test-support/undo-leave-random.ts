@@ -44,7 +44,7 @@ const raw = (): Raw => {
   return out
 }
 const text = (m: Raw) => JSON.stringify([...m].sort((a, b) => (a[0] < b[0] ? -1 : 1)))
-const nameOf = (v: string) => base(JSON.parse(v).remarks)
+const nameOf = (v: string) => { const r = JSON.parse(v) as { remarks?: string } | null; return base(r?.remarks) }
 const differ = (a: Raw, b: Raw) => [...new Set([...a.keys(), ...b.keys()])].filter(k => a.get(k) !== b.get(k))
 
 /* ---- the answer: would it put on the same hours two entries the rules keep apart, that stood together neither when he pressed nor now? ---- */
@@ -165,7 +165,7 @@ function start(r: Rnd, who: Who, roads: boolean): string[] {
 }
 /* the entries that share a half of a day with one of these names, by day: what others press on most, for there the answer hangs */
 const halves = (e: E) => e.wins.flatMap(([s, t]) => [...(s < 720 ? [0] : []), ...(t > 720 || t < s ? [1] : [])])
-const neighbours = (names: ReadonlySet<string>): Aim[] => Object.entries(snap()).flatMap(([on, l]) => l.filter(n => !names.has(n.n) && n.kind !== 'sick' && l.some(m => names.has(m.n) && halves(m).some(h => halves(n).includes(h)))).map(n => ({ on, only: n.n, from: DECIDE })))
+const neighbours = (names: ReadonlySet<string>): Aim[] => Object.entries(snap()).flatMap(([on, l]) => l.filter(n => !names.has(n.n) && n.kind !== 'sick' && l.some(m => names.has(m.n) && halves(m).some(h => halves(n).some(k => k === h)))).map(n => ({ on, only: n.n, from: DECIDE })))
 /* someone else's press, from his own device, or at the same PC (`here`: his Undo list is kept, as the tables do) */
 function other(r: Rnd, here: boolean, aim?: Aim | null): string {
   const who = aim || r() < 0.65 ? 'Hunter' : 'Ranger', seed = Math.floor(r() * 1e9)

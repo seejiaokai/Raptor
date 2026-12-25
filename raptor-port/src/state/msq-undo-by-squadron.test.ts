@@ -13,7 +13,7 @@ import { commitNewInput, commitInputEdit, draftOf, removeInput } from '../ui/inp
 import { accountById, accountByName, addAccount, saveAccess, updateAccount } from './accounts'
 import { addRosterPerson } from './roster-add'
 import { archivePerson } from '../leavewar/sync'
-import { addUnit, grantOfOn, moveUnit, setPlace, unitById } from './units'
+import { addUnit, grantOfOn, moveUnit, setPlace, unitById, units } from './units'
 import { notify } from './store'
 
 withThird()
@@ -132,6 +132,14 @@ describe('"+ New squadron" (D4249): undone only on the squadron he added it from
     rawEnter(u); expect(undo()).toBe('goes'); rawEnter('u142'); expect([undo(), !!unitById(u)]).toEqual(['goes', false])
     /* what he undid on 151 is no Redo of 142's while 151 is gone */
     expect(redo()).toBe('goes'); expect(why()[1]).toBe('Pick 151 to redo what you undid there.')
+  })
+  it('the notes name it (D4249): "Undid: adding 151"', () => {
+    add(); expect([undoState().undoLabel, undo(), undoState().redoLabel]).toEqual(['adding 151', 'goes', 'adding 151'])
+  })
+  it('added, undone, added again: no Redo brings a second 151', () => {
+    const u = add(); expect(undo()).toBe('goes')
+    const again: any = addUnit('151', 'p1', ACCT.kestrel); expect(again.ok, JSON.stringify(again)).toBe(true)
+    expect([redo(), units().filter(x => x.num === '151').map(x => x.id), !!unitById(u)]).toEqual(['Nothing to redo.', [String(again.id)], false])
   })
   it('with an input filed while it was on screen: the same', () => {
     const u = add(); rawEnter(u); file(PID.kestrel); rawEnter('u142')

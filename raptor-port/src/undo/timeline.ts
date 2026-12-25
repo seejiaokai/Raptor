@@ -158,6 +158,9 @@ export interface UndoHooks {
      step made on a squadron an earlier one added (state/undo-wire.ts standsOn). Asked only of two steps of different squadrons: within one,
      the newest goes first anyway. None installed: never. */
   standsOn?(later: UndoEntry, earlier: UndoEntry): boolean
+  /* ARE TWO STEPS OF ONE THING UNDER TWO IDS (a right given again, a squadron of the same number added again)? A new one ends the Redo of the
+     old, as a new change to the same record does: the save gate would refuse that Redo at every press. None installed: never. */
+  sameThing?(a: UndoEntry, b: UndoEntry): boolean
   /* CAN HE STILL REACH THIS SQUADRON — his own page's squadron now, or one a pick of his reaches (a master admin's, or one he
      holds Plan of today)? A step sharing a record with a step left in a world he can never enter again is blocked for good
      (Fable 4 of round 3). None installed: always. */
@@ -476,7 +479,7 @@ function abandonForkedRedo(fresh: UndoEntry): void {
   const dead: UndoEntry[] = []
   for (const o of entries) {
     if (o === fresh || !o.undone || o.abandoned) continue
-    if (sharesKeys(keySet(o), freshKeys)) { o.abandoned = true; dead.push(o) }
+    if (sharesKeys(keySet(o), freshKeys) || hooks.sameThing?.(o, fresh)) { o.abandoned = true; dead.push(o) }
   }
   for (let i = 0; i < dead.length; i++) {
     const d = dead[i], dk = keySet(d)
