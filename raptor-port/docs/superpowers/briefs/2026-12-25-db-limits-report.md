@@ -1,6 +1,6 @@
 # The database limits test: what works, what needs a way round, what is not tried
 
-For [DB-LIMITS-TEST] (D3402, cut down by D4545). **DRAFT, 25 Dec 26, evening, chat 592: four tries are still to come (marked "to come").**
+For [DB-LIMITS-TEST] (D3402, cut down by D4545). **DRAFT, 25 Dec 26, evening, chat 592: two tries are still to come (marked "to come").**
 Tried by the owner on his Microsoft test account with made-up data, from his PC, in the Power Apps player. Seen once, on a trial
 account, by one admin account: the times are not a promise for his workplace, whose rules and speed are its own.
 
@@ -22,10 +22,12 @@ as "works" means that Microsoft gives Raptor what the design counts on, not that
 | The Tracker: courses, charts, events, lines, dragging, students, Undo and Redo | **Works** | 16 of 16 saves whole, usually 0.31 s, slowest 1.4 s; a drop 30 ms; after a reload all was there |
 | Moving the charts: export, delete the old ones, import | **Works** | All in one save of 4.7 s; after a reload all was there. Exporting a file works inside the player (Chrome on the PC; a phone not tried) |
 | A question in Teams with Yes and No, and "why?" after a No | **Works, with shortcomings** | On the PC and his iPhone. The notification says only "Workflows, Card", and an answered card no longer shows the question: `2026-12-25-teams-message-by-hand.md` |
-| The internet drops while saving | to come | |
-| A photo and a PDF kept in the database | to come | Microsoft marks files through the app library as "preview" |
+| The internet drops while saving | **Not tried at Microsoft** | His choice, 25 Dec 26, 22:18: "im going to skip the internet drop test", "it should work"; perhaps later, "when there is a quiet time from the rest of the chats" (switching the internet off cuts the other chats off too). On the made-up Microsoft it passed both ways (nothing leaves; it arrives without an answer): three saves waited, went by themselves, each in once. What stays unknown: how Microsoft's own player behaves without internet |
+| A photo and a PDF kept in the database | **Works** | Six of six files (200 KB, 2 MB, 8 MB of each) came back the same, byte for byte: in 0.3 to 1.0 s, back 0.2 to 1.4 s. Whether the player shows a PDF: not told. Microsoft marks files through the app library as "preview" |
+| Making a photo smaller before it is sent (his idea) | **Works on this PC**, not tried in the player with a real photo | A made-up certificate of 4032 x 3024: 3.8 MB to 0.26 MB at 2000 px, in 0.16 s, its small print readable. Raptor does not do it today; a PDF is not made smaller this way |
 | Two years of data, 60 people looking | to come | |
-| A member who may only look | to come | |
+| A member who may only look | **Works** | With no role he reaches no table ("Basic User" alone gives nothing on them). With a role holding only Read on the three tables, all 30 saves came back for him and his change was refused, though Raptor itself let him edit; after a reload it was gone |
+| Raptor itself gives a new person his Microsoft right | to come | Built and passing on the made-up Microsoft: one button puts the member in a team that carries the role |
 | Microsoft's "Sign in required" box on a page left open | being timed | None in the first 4 hours (17:13 to 21:13), one window, clicked in at some time |
 
 **The named way for the two clash rows:** nothing is overwritten. Each save is a new version whose ID is worked out from the version
@@ -38,8 +40,10 @@ row's version along with a change, so Microsoft's own check of old versions is n
 2. **An import is a big save.** 4.7 s for 105 rows. The screen should show that it is still saving.
 3. **Saves must wait in line** and go one after another, each at most once, as the copy does it.
 4. **Closing the page while saves wait loses them** in the copy, which keeps them in memory only. Raptor's design keeps them; to be proven when it is built.
-5. **Microsoft's limits,** by its own pages (25 Dec 26): 6,000 requests in 5 minutes and 52 at once for one person, and 40,000 a day with his unit's licence (D1570). One person looking for 8 hours uses 960 at 30 s, 5,760 at 5 s, 14,400 at 2 s. No limit is named for everybody together. Past a limit Microsoft says "slow down", and Raptor must wait as told.
-6. **Not in the app library yet,** by the same page: alternate keys, FetchXML, a link that may point to several tables, making or changing tables.
+5. **A refusal needs Raptor's own words, and the change must not stay on the screen as if it were saved.** Microsoft's words are ids and codes.
+6. **Microsoft can lock tables, a squadron's own records and single columns, not screens, buttons or rules that depend on a state** (`wp-security-cds`, `field-level-security`, read 25 Dec 26). So: members against admins at Microsoft, everything finer in Raptor. To be put to him once the one-button try is done.
+7. **Microsoft's limits,** by its own pages (25 Dec 26): 6,000 requests in 5 minutes and 52 at once for one person, and 40,000 a day with his unit's licence (D1570). One person looking for 8 hours uses 960 at 30 s, 5,760 at 5 s, 14,400 at 2 s. No limit is named for everybody together. Past a limit Microsoft says "slow down", and Raptor must wait as told.
+8. **Not in the app library yet,** by the same page: alternate keys, FetchXML, a link that may point to several tables, making or changing tables.
 
 ## Not tried, so nothing may be said of them
 Each needs Raptor's own database part and is tested when that is built: the day lock and taking over a day; publishing, issued copies
