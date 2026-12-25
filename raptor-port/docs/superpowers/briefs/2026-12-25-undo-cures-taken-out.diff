@@ -1,0 +1,528 @@
+diff --git b/raptor-port/docs/file-map.md a/raptor-port/docs/file-map.md
+index e5af552a7d..869f72c8c3 100644
+--- b/raptor-port/docs/file-map.md
++++ a/raptor-port/docs/file-map.md
+@@ -3454,7 +3454,7 @@ Chat 332, 9 Dec 26 (the blind reads of G1's fix rounds 8 and 9, kept with the jo
+ Chat 332, 9 Dec 26 (G1's owed items: the deciding pictures of G1 for his look; the card's word read by a fresh Fable and its one adjustment). **New:** `docs/handpass/kept/2026-12-09-msq-guard-g1/` (moved there from `docs/img/handpass/2026-12-09-msq-guard-g1/` by chat 340, 10 Dec 26: his D3374 keeps walk pictures out of that folder) (eleven deciding pictures: five from chat 325's re-walks, six from W6). **Changed:** `src/leavewar/ui/ReqPanel.tsx` (its head hands the card its full name, `data-card-name`), `src/ui/discard-names.ts` (`sheetHead` reads it), `src/leavewar/ui/reqpanel.test.tsx` (the phone's card names the panel in full), `docs/walk-ledger.md` (G1's FULL walk and W6), `docs/bug-check-order.md` (§7.11 lessons 55–62).
+ Chat 344, 11 Dec 26 (job 1's WALK check of the question card placed to the part of a pixel, `88de0e171`). **New:** `docs/handpass/2026-12-11-askcard-fraction.md` (the sheet: the eight answers, the roll-call of the card's 34 places with each walk result, the sizing lines, the 26 combined blind scenarios, the reads, the gates, the three older findings, its `Walk:` line); `docs/handpass/kept/2026-12-11-askcard-fraction/` (four deciding pictures); its walk pictures stay in `D:/raptor-work/344/job1/`, not the project (his D3391). **Changed:** `docs/walk-ledger.md` (its row).
+ 
+-Chat 593, 25 Dec 26, two of its three small cures taken out by chat 596 (round 15: a lawful Undo or Redo of leave no longer refused; D148, D4093, D4510, D4568). **New:** `src/state/undo-leave-pieces.test.ts` (every road that gives a leave a new id, and leave across noon), `src/state/undo-leave-own-redo.test.ts` (the same, one person alone), `src/state/undo-leave-random.test.ts`, `src/state/undo-leave-random-list.test.ts` (presses at random, the answer worked out apart from the app; his own list back and forth) and their `src/test-support/undo-leave-random.ts`. **Changed:** `src/state/undo-wire.ts` (`heldInput`, `leaveConflict`).
++Chat 593, 25 Dec 26 (round 15: three small cures of a refused Undo or Redo of leave; D148, D2243, D2252, D2381, D4093, D4510). **New:** `src/state/undo-leave-pieces.test.ts` (every road that gives a leave a new id, and leave across noon), `src/state/undo-leave-whose.test.ts` (whose entry is named, once, when he has changed it and taken that back), `src/state/undo-leave-other-squadron.test.ts` (what a refusal tells of another squadron's Leave War), `src/state/undo-leave-random.test.ts`, `src/state/undo-leave-random-list.test.ts` (presses at random, the answer worked out apart from the app; his list moves to its end) and their `src/test-support/undo-leave-random.ts`. **Changed:** `src/state/undo-wire.ts` (`heldInput`, `standingSince`, `leaveWriter`, `medicalWriter`, `leaveConflict`).
+ 
+ Chat 593, 25 Dec 26 (round 15: the small finds of the walk of 25 Dec; D1622, D1626, D3413). **Changed:** `src/ui/DiscardCard.tsx` (`backToHisBox`, out of `keepEditing`), `src/ui/InputWindow.tsx` (its own two questions call it), `src/ui/AskCard.tsx` (`useQuestion` gives the safe answer the keys, scrolling nothing; the cards' `autoFocus` gone here and in `src/ui/InputsCal.tsx`, `src/leavewar/ui/BidPicker.tsx`, `src/leavewar/ui/SelectSheet.tsx`), `src/ui/Drawer.tsx` (a click beside the ☰ menu gives the keys back to ☰), `src/ui/guard.ts` (`formEl`: the line that names a form is part of it), `src/ui/AdminPage.tsx` (Data's two parts, each heading with its form), `src/ui/keep-editing-who-scrolls.test.tsx`, `src/ui/drawer-keys.test.tsx`, `src/ui/msq-front-again.test.tsx`.
+ 
+diff --git b/raptor-port/docs/undo-contract.md a/raptor-port/docs/undo-contract.md
+index 0e4bb48775..286caf3ab3 100644
+--- b/raptor-port/docs/undo-contract.md
++++ a/raptor-port/docs/undo-contract.md
+@@ -335,12 +335,15 @@ placed, the one coming back like the one there (`heldBids`, `heldInput`: one mak
+ new id; a refusal by who made it and when. The question is asked of each pair, the entry coming back and the entry there: an ATT B beside a
+ waiting bid is no answer for the ATT C it is made since, and only the entry coming back, standing beside the other now, may return to that half
+ of the day, or to both where its hours cross noon. The newer entry stays and whoever made it is named (D148, D4093, D4510); a newer medical is named
+-itself, whoever filed it, and leave no command of this session wrote names nobody. The man named is whoever put leave on those hours; where nobody has, whoever changed it last
+-(`leaveWriter`); of a medical, its last writer. His day is read in the war of the squadron he is in that day, stored or on screen, since a change to an input is
+-offered to Undo whichever squadron he looks at. Someone else's change to the step's own record is named first, save where a refused bid is one
++itself, whoever filed it, and leave no command of this session wrote names nobody. The man named is whoever put the entry on those hours or approved
++it, even where another has changed it since; where nobody has done either, whoever changed it last. A change he has taken back by his own Undo does not count (`standingSince`): the entry is as the other person
++left it, and is still that person's, so it is said once and passed over. His day is read in the war of the squadron he is in that day, stored or on screen, since a change to an input is
++offered to Undo whichever squadron he looks at. On a day of a squadron he may not reach (`canReach`; never for his own leave) he is refused all the same,
++in the words he reads when nothing has happened there: the refusal tells nothing of that Leave War, nor who pressed in it (D2243, D2252, D2381). What
++stands on a day he may see is said first. A bid the step leaves standing where it is does not come back, so it is no reason to refuse. Someone else's change to the step's own record is named first, save where a refused bid is one
+ of the two. His own later step that holds the entry in the way is undone first; where it can never be undone, the older one is said once and passed
+ over. Where another person's entry stands in the way too, that one is said, since his own can still go. Held by the tables
+-(`state/undo-leave-table*.test.ts`), by one person's presses alone (`state/undo-leave-own-redo.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
++(`state/undo-leave-table*.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
+ 
+ **HIS RULE, NOT YET WHOLE IN THE APP (D2593, 24 Nov 26; D4248): Undo and Redo reach only the squadron in view.** Where this section says that a change to an input is
+ offered whichever squadron he looks at, or that a step naming no unit goes in any view, it describes a GAP to close ([UNDO-REFRESH-ANSWERS] 2), never how it should be: no
+diff --git b/raptor-port/src/state/undo-leave-other-squadron.test.ts a/raptor-port/src/state/undo-leave-other-squadron.test.ts
+new file mode 100644
+index 0000000000..0e922c2c2c
+--- /dev/null
++++ a/raptor-port/src/state/undo-leave-other-squadron.test.ts
+@@ -0,0 +1,106 @@
++// @vitest-environment jsdom
++/* A REFUSED UNDO OR REDO TELLS NOTHING OF A LEAVE WAR HE MAY NOT SEE (his D2252, D2381; the war's sentence is D2243's; state/undo-wire.ts leaveConflict).
++   Hunter is 142's admin and holds nothing in 149. Ranger is 149's from Thu 16 Jul, and what stands on his Fri 17 Jul is 149's own news: Hunter is refused
++   as ever, in the very words he reads when nothing has happened there. What stands on a day he may see is said first, by name. Saber, the master admin,
++   may pick 149, so he is told who. */
++import { describe, expect, it } from 'vitest'
++import { deriveActor } from '../command'
++import { commitAs } from '../command/commit'
++import { INPUTS } from '../engine/inputs'
++import { clearRecordById, decideRequestById, openDates, recordsAt, setCell } from '../leavewar/state/store'
++import { warUnit } from '../leavewar/sync'
++import { mem, PID, SIGN, signInAs, useMsqWorld } from '../test-support/msq-world'
++import { rawEnter } from '../test-support/raw-entry'
++import { globalRedo, globalUndo } from '../undo'
++import { SESSION, setMe, setSession } from './auth'
++import { me } from './perms'
++import { writeInputs } from './store'
++import { unitsLoad } from './units'
++import { HOME_PFX } from './units-model'
++
++useMsqWorld()
++const R = PID.ranger, WED = '2026-07-15', FRI = '2026-07-17'
++const WAR = "Ranger is 149's from Thu 16 Jul, so this can't go back into 142's Leave War."
++/* (his filing of that leave is the step before) */
++const ELSE = 'Something else changed this after your action — it can’t be undone now. Press Undo again for: '
++const said = (r: any) => (r.ok ? 'goes' : String(r.reason))
++const bids = (d = FRI) => recordsAt(R, d).filter((r: any) => r.kind === 'request') as any[]
++const inputs = (apply: () => void) => expect(writeInputs(apply)).toBe(true)
++const add = (iid: string, type: string, date: string, more: object = {}, people = [R]) => inputs(() => { INPUTS.unshift({ iid, people: people.map(p => ({ p })), by: me(), at: Date.now(), type, date, yr: 2026, allday: true, remarks: iid, ...more } as any) })
++const drop = (iid: string) => inputs(() => { INPUTS.splice(INPUTS.findIndex((x: any) => x.iid === iid), 1) })
++const moves = () => {
++  ;[['u142', '2026-07-01'], ['u149', '2026-07-16']].forEach(([unit, from], i) => { mem['sqn142_' + HOME_PFX + 'hr' + i] = JSON.stringify({ id: 'hr' + i, pid: R, unit, from }) })
++  unitsLoad()
++}
++/** another admin at the same PC, on his own squadron's war; then whoever was there at his own screen again */
++function as(user: string, person: string, unit: 'u142' | 'u149', act: () => void) {
++  const was = SESSION, here = me()
++  setSession({ user, role: 'admin' } as any); setMe(person); if (unit !== 'u142') rawEnter(unit); expect(warUnit()).toBe(unit)
++  try { openDates('2026-07-13', '2026-07-31'); act() } finally { setSession(was); setMe(here); if (unit !== 'u142') rawEnter('u142') }
++  expect([warUnit(), me()]).toEqual(['u142', here])
++}
++const kestrel = (act: () => void) => as(SIGN.kestrel[0], PID.kestrel, 'u149', act), saber = (act: () => void) => as(SIGN.saber[0], PID.saber, 'u142', act)
++const place = (d = FRI) => expect(setCell(R, d, 'LL')).toBe(true)
++const BIDS: [string, () => void][] = [
++  ['Kestrel places a bid', () => place()],
++  ['Kestrel places a bid and refuses it', () => { place(); decideRequestById(R, FRI, bids()[0].id, 'refused'); expect(bids()[0].state).toBe('refused') }],
++  ['Kestrel places a bid and approves it', () => { place(); decideRequestById(R, FRI, bids()[0].id, 'approved'); expect(bids()).toEqual([]) }],
++  ['Kestrel files a medical', () => add('Flu', 'ATT C', 'Jul 17')],
++]
++const signIn = (who: 'hunter' | 'saber' = 'hunter') => { signInAs(who); openDates('2026-07-13', '2026-07-31'); expect(warUnit()).toBe('u142') }
++
++describe('Hunter’s bid for Ranger in 142’s war, for a day Ranger is 149’s by now: the war’s own sentence', () => {
++  const undo = () => { signIn(); place(); clearRecordById(R, FRI, bids()[0].id); expect(bids()).toEqual([]) }
++  const redo = () => { signIn(); place(); expect(said(globalUndo())).toBe('goes') }
++  it('nothing done in 149 (the control)', () => { undo(); moves(); expect(said(globalUndo())).toBe(WAR) })
++  it.each(BIDS)('Undo of its deletion; %s', (_n, act) => { undo(); moves(); kestrel(act); expect(said(globalUndo())).toBe(WAR) })
++  it.each(BIDS)('Redo of it; %s', (_n, act) => { redo(); moves(); kestrel(act); expect(said(globalRedo())).toBe(WAR) })
++})
++
++describe('Hunter’s Undo of leave of Ranger’s he deleted on the Inputs page: only that something else changed it', () => {
++  for (const [n, more] of [['17 Jul alone', { date: 'Jul 17' }], ['15 to 17 Jul', { date: 'Jul 15', endDate: 'Jul 17' }]] as const) {
++    const start = () => { signIn(); add('Trip', 'OL', more.date, more); drop('Trip'); moves() }
++    it(`${n}; nothing done in 149 (the control)`, () => { start(); expect(said(globalUndo())).toContain(ELSE) })
++    it.each(BIDS)(`${n}; %s`, (_n, act) => { start(); kestrel(act); expect(said(globalUndo())).toContain(ELSE) })
++  }
++})
++
++describe('leave of 15 to 17 Jul, and something of 142’s stands on the Wednesday too, a day he may see: that is said, by name', () => {
++  const start = () => { signIn(); add('Trip', 'OL', 'Jul 15', { endDate: 'Jul 17' }); drop('Trip') }
++  it.each<[string, () => void]>([['nothing done in 149 (the control)', () => {}], ...BIDS])('Saber bids for him on the Wednesday; %s', (_n, act) => {
++    start(); saber(() => place(WED)); moves(); kestrel(act); expect(bids(WED), 'it stands').toHaveLength(1)
++    expect(said(globalUndo())).toMatch(/^Saber added leave for Wed 15 Jul after your action/)
++  })
++  it.each<[string, () => void]>([['nothing done in 149 (the control)', () => {}], ...BIDS])('Hunter’s own there, filed from his phone: his own is said, each time; %s', (_n, act) => {
++    const phone = (apply: () => void) => expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply } as any, { actor: deriveActor(), origin: 'remote' })).toMatchObject({ ok: true })
++    start(); phone(() => add('Mine', 'OL', 'Jul 15')); moves(); kestrel(act)
++    for (let i = 0; i < 2; i++) expect(said(globalUndo())).toBe('You changed this somewhere else after this action — it can’t be undone now.')
++  })
++})
++/* (the developer's own sign-in: no other check knows him) */
++describe('an admin with no account behind him: refused all the same, and nobody is named', () => {
++  it.each(BIDS)('%s', (_n, act) => {
++    signIn(); add('Trip', 'OL', 'Jul 17'); drop('Trip'); moves(); kestrel(act); setSession({ user: 'nobody', role: 'admin' } as any); setMe(PID.hunter)
++    const was = JSON.stringify(INPUTS); expect(said(globalUndo())).toContain(ELSE); expect(JSON.stringify(INPUTS)).toBe(was)
++  })
++})
++
++/* (an Undo that only takes away is never refused for the day being another squadron's: D2243, its question 3) */
++describe('a bid of 142’s that the step leaves alone does not come back: his Undo that only takes his own bid away goes', () => {
++  it.each(['hunter', 'saber'] as const)('%s', who => {
++    signIn(who); saber(() => expect(setCell(R, FRI, '*LL', { remarks: 'Old' })).toBe(true)); expect(setCell(R, FRI, 'LL*', { remarks: 'His' })).toBe(true)
++    moves(); kestrel(() => expect(setCell(R, FRI, '*LL', { remarks: 'New' })).toBe(true)); expect(bids().map(b => b.remarks).sort()).toEqual(['His', 'Old'])
++    expect(said(globalUndo())).toBe('goes'); expect(bids().map(b => b.remarks)).toEqual(['Old'])
++  })
++})
++
++describe('who may be told', () => {
++  it.each(BIDS.slice(0, 3))('Saber, who may pick 149; %s: Kestrel is named', (_n, act) => {
++    signIn('saber'); place(); clearRecordById(R, FRI, bids()[0].id); moves(); kestrel(act)
++    expect(said(globalUndo())).toMatch(/^Kestrel (added leave|refused a bid) for Fri 17 Jul after your action/); expect(bids()).toEqual([])
++  })
++  it('Ranger himself: it is his own leave', () => {
++    signIn('saber'); signInAs('ranger'); add('Trip', 'OL', 'Jul 17'); drop('Trip'); moves(); kestrel(BIDS[0]![1])
++    expect(said(globalUndo())).toMatch(/^Kestrel added leave for Fri 17 Jul after your action/)
++  })
++})
+diff --git b/raptor-port/src/state/undo-leave-own-redo.test.ts a/raptor-port/src/state/undo-leave-own-redo.test.ts
+deleted file mode 100644
+index 04b16735fe..0000000000
+--- b/raptor-port/src/state/undo-leave-own-redo.test.ts
++++ /dev/null
+@@ -1,59 +0,0 @@
+-// @vitest-environment jsdom
+-/* ONE PERSON, ONE SQUADRON, NOBODY ELSE (D148, D4093, D4510, D4568; docs/undo-contract.md section 4). Saber cuts, moves or re-words a leave of Ranger's,
+-   takes it back, refuses the other leave of that day, and presses Redo. The leave stands beside that refusal already, so the Redo goes, though it would give
+-   the leave a new id. Refused, it said "You changed this somewhere else…" at every press. The same roads with others pressing: undo-leave-pieces.test.ts. */
+-import { describe, expect, it } from 'vitest'
+-import { INPUTS } from '../engine/inputs'
+-import { ownInputOf } from '../engine/inputown'
+-import { changeAbsenceById, clearCells, moveRecords, placeApproved, setCell } from '../leavewar/state/store'
+-import { leaveInputsAt } from '../leavewar/sync'
+-import { useMsqWorld } from '../test-support/msq-world'
+-import { MON, R, SAT, TUE, day, morning, press, row, said } from '../test-support/undo-leave-kit'
+-import { globalRedo, globalUndo, undoState } from '../undo'
+-import { writeInputs } from './store'
+-
+-useMsqWorld()
+-const FRI = '2026-07-17', SUN = '2026-07-19'
+-const idOn = (n: string, d: string) => String((leaveInputsAt(R, d) as any[]).find(x => String(x.remarks).startsWith(n)).iid)
+-const decide = (to: 'refused' | 'pending' | 'removed') => () => expect(changeAbsenceById(R, SAT, idOn('Bank', SAT), to)).toBeNull()
+-const move = (days: string[], by: number) => () => expect(moveRecords(days.map(date => ({ personId: R, date, id: idOn('Bank', date), kind: 'absence' as const })), by)).toBe('moved')
+-const sick = (date: string, h?: [number, number]) => () => expect(writeInputs(() => { INPUTS.unshift({ iid: 'xFluDay', people: [{ p: R }], by: R, at: Date.now(), type: 'ATT C', date, yr: 2026, ...(h ? { allday: false, s: h[0], e: h[1] } : { allday: true }), remarks: 'Flu' } as any) })).toBe(true)
+-const own = (change: (x: any) => void) => () => expect(writeInputs(() => change(ownInputOf(row('Bank'), R)))).toBe(true)
+-const reword = () => expect(writeInputs(() => { row('Lunch').remarks = 'Lunch!' })).toBe(true)
+-
+-describe('his press, his Undo, the other leave of that day refused by him, his Redo: it goes', () => {
+-  /* [the road, what Monday holds, his press, which other leave he refuses, Monday after the Redo] */
+-  const BANK = 'Bank 10:00-11:00, Dentist refused *LL'
+-  it.each<[string, string, () => void, string, string]>([
+-    ['its Saturday refused', 'Dentist Bank<', decide('refused'), 'Dentist', BANK],
+-    ['its Saturday sent back to pending', 'Dentist Bank<', decide('pending'), 'Dentist', BANK],
+-    ['its Saturday deleted', 'Dentist Bank<', decide('removed'), 'Dentist', BANK],
+-    ['its Saturday moved to Tuesday', 'Dentist Bank<', move([SAT], 3), 'Dentist', BANK],
+-    ['all of it moved on by a day', 'Dentist Bank<', move([FRI, SAT, SUN, MON], 1), 'Dentist', BANK],
+-    ['a medical on its Saturday', 'Dentist Bank<', sick('Jul 18'), 'Dentist', BANK],
+-    ['Ranger’s part of a shared leave re-worded', 'Dentist Bank&', own(x => { x.remarks = 'Bank!' }), 'Dentist', 'Bank! 10:00-11:00, Dentist refused *LL'],
+-    ['Ranger’s part of a shared leave given other hours', 'Dentist Bank&', own(x => { x.s = 630; x.e = 690 }), 'Dentist', 'Bank 10:30-11:30, Dentist refused *LL'],
+-    ['a medical over the morning of leave across noon', 'Lunch< School', sick('Jul 20', [570, 690]), 'School', 'Flu medical, Lunch 12:01-14:00, School refused LL*'],
+-    ['leave across noon re-worded, and the afternoon refused', 'Lunch School', reword, 'School', 'Lunch! 10:00-14:00, School refused LL*'],
+-  ])('%s', (_road, holds, does, other, then) => {
+-    morning(holds); does(); expect(said(globalUndo())).toBe('goes'); press(`refuse ${other}`); expect(undoState().canRedo).toBe(true)
+-    expect(`${said(globalRedo())} | ${day()}`).toBe(`goes | ${then}`)
+-  })
+-})
+-
+-/* What is in the way is back by his own Undo, and nobody else has pressed: it is his, so the Redo waits for him and is never passed over for good. */
+-describe('two days deleted in the drag window, a bid on the Monday, both undone, the Tuesday’s leave re-worded, his Redo of the bid', () => {
+-  const OWN = 'You changed this somewhere else after this action — it can’t be undone now.'
+-  const start = () => {
+-    morning(''); for (const [date, remarks] of [[MON, 'Bank'], [TUE, 'Other']] as const) expect(placeApproved([{ personId: R, date }], 'LL', { remarks }).approved).toBe(1)
+-    expect(clearCells([MON, TUE].map(date => ({ personId: R, date }))).written).toBe(2); expect(setCell(R, MON, '*LL', { remarks: 'New' })).toBe(true)
+-    expect([said(globalUndo()), said(globalUndo())]).toEqual(['goes', 'goes']); press('word Other')
+-  }
+-  it('it is said to be his own, at each press', () => { start(); expect([said(globalRedo()), said(globalRedo())]).toEqual([OWN, OWN]); expect(undoState().canRedo).toBe(true) })
+-  it('once he has deleted the Monday’s leave, the bid comes back', () => { start(); globalRedo(); press('delete Bank'); expect(`${said(globalRedo())} | ${day()}`).toBe('goes | New pending *LL') })
+-})
+-
+-it('his own medical in the way of his Redo of leave: the sentence ends with a full stop', () => {
+-  morning(''); press('file Trip 10:00-11:00'); expect(said(globalUndo())).toBe('goes'); press('sick Flu 10:30-11:30')
+-  expect(said(globalRedo())).toMatch(/^Ranger is on ATT C on 20 Jul .*leave can't go over a medical[.]$/)
+-})
+diff --git b/raptor-port/src/state/undo-leave-random-list.test.ts a/raptor-port/src/state/undo-leave-random-list.test.ts
+index c63f804099..2cd69a9bf5 100644
+--- b/raptor-port/src/state/undo-leave-random-list.test.ts
++++ a/raptor-port/src/state/undo-leave-random-list.test.ts
+@@ -1,12 +1,18 @@
+ // @vitest-environment jsdom
+ /* HIS UNDO LIST AT RANDOM (D148, D4093; docs/undo-contract.md section 4). His own presses alone: every Undo and every Redo goes and gives back what stood.
+-   How the presses are drawn: test-support/undo-leave-random.ts; the seeds are fixed. */
++   With others pressing between: a step that can't go is said once and passed over, so the list never stops moving. How the presses are drawn:
++   test-support/undo-leave-random.ts; the seeds are fixed. */
+ import { expect, it } from 'vitest'
+ import { useMsqWorld } from '../test-support/msq-world'
+-import { alone } from '../test-support/undo-leave-random'
++import { alone, listMoves, type Tally } from '../test-support/undo-leave-random'
+ 
+ useMsqWorld()
+ const TIMES = 1   /* (a longer run by hand: two at most, for a file slows as it grows; past that, other seeds) */
+-const seeds = (from: number, n: number) => Array.from({ length: n * TIMES }, (_, i) => from + i)
++const tally: Tally = {}, seeds = (from: number, n: number) => Array.from({ length: n * TIMES }, (_, i) => from + i)
+ it.each(seeds(1000, 12))('Saber alone, back and forth: %i', s => expect(alone(s)).toBeNull(), 60_000)
+ it.each(seeds(3000, 4))('Ranger alone, back and forth: %i', s => expect(alone(s, 'ranger')).toBeNull(), 60_000)
++it.each(seeds(5000, 34))('others press between, the list moves to its end: %i', s => expect(listMoves(s, tally)).toBeNull(), 60_000)
++it('the premise: many went, and many were refused', () => {
++  const all = JSON.stringify(tally)
++  expect(tally.went, all).toBeGreaterThan(70 * TIMES); expect(tally.refused, all).toBeGreaterThan(18 * TIMES)
++})
+diff --git b/raptor-port/src/state/undo-leave-whose.test.ts a/raptor-port/src/state/undo-leave-whose.test.ts
+new file mode 100644
+index 0000000000..cff5e1cc98
+--- /dev/null
++++ a/raptor-port/src/state/undo-leave-whose.test.ts
+@@ -0,0 +1,114 @@
++// @vitest-environment jsdom
++/* WHOSE ENTRY STANDS IN THE WAY (D148, D4093; docs/undo-contract.md section 4). Saber's step can't be undone, because Hunter has put something on its hours
++   since. Saber then changes that too and takes his change back: the entry stands as Hunter left it, and is Hunter's. He is named, once, and the next
++   press takes the step before. Said to be Saber's own ("You changed this somewhere else…"), it was said at every press, and every older step was out of
++   reach. How the words read: test-support/undo-leave-kit.ts. */
++import { describe, expect, it } from 'vitest'
++import { deriveActor } from '../command'
++import { commitAs } from '../command/commit'
++import { INPUTS } from '../engine/inputs'
++import { sliceInput } from '../leavewar/sync'
++import { useMsqWorld } from '../test-support/msq-world'
++import { R, TUE, day, hunter, kept, morning, press, row, said, since } from '../test-support/undo-leave-kit'
++import { globalRedo, globalUndo } from '../undo'
++import { writeInputs } from './store'
++
++useMsqWorld()
++const ADDED = /^Hunter added leave for Mon 20 Jul after your action/, REFUSED = /^Hunter refused a bid for Mon 20 Jul after your action/
++const APPROVED = /^Hunter approved the bid for Mon 20 Jul after your action/
++const OVER_LEAVE = /^Ranger is on ATT C on 20 Jul/, OVER_BID = /^Can’t undo that — Ranger’s ATT C now holds 20 Jul/
++
++/* [what Monday holds, his step, Hunter's press, his change of what Hunter put there, the words] */
++type Row = [string, string, string, string, RegExp]
++const ROWS: Row[] = [
++  ['Bank', 'delete Bank', 'file Later 10:30-11:30', 'delete Later', ADDED],
++  ['Bank', 'delete Bank', 'file Later 10:30-11:30', 'time Later 14:00-15:00', ADDED],
++  ['Bank', 'delete Bank', 'file Later 10:30-11:30', 'time Later 10:30-11:00', ADDED],
++  ['Bank', 'delete Bank', 'file Later 10:30-11:30', 'time Later 14:00-15:00; time Later 10:30-11:30', ADDED],
++  ['Bank', 'delete Bank', 'bid New *LL', 'delete New', ADDED],
++  ['Bank', 'delete Bank', 'bid New *LL', 'refuse New', ADDED],
++  ['Bank', 'delete Bank', 'bid New *LL', 'move New', ADDED],
++  ['Dentist-', 'delete Dentist', 'file Later 08:30-09:30', 'delete Later', ADDED],
++  ['Dentist? Bank', 'delete Bank', 'approve Dentist', 'word Dentist', APPROVED],
++  ['Dentist? Bank', 'delete Bank', 'approve Dentist', 'refuse Dentist', APPROVED],
++  ['Bank', 'delete Bank', 'sick Flu 10:30-11:30', 'delete Flu', OVER_LEAVE],
++  ['Bank', 'delete Bank', 'sick Flu 10:30-11:30', 'word Flu', OVER_LEAVE],
++  ['Bank', 'delete Bank', 'sick Flu 10:30-11:30', 'time Flu 14:00-15:00', OVER_LEAVE],
++  ['Dentist?', 'delete Dentist', 'sick Flu 08:30-09:30', 'word Flu', OVER_BID],
++  ['Dentist?', 'delete Dentist', 'file Flu 08:30-09:30; type Flu ATT_C', 'time Flu 08:30-09:00', OVER_BID],
++]
++const CONTROLS: Row[] = [
++  ['Bank', 'delete Bank', 'file Later 10:30-11:30', '', ADDED],
++  ['Bank', 'delete Bank', 'file Later 10:30-11:30', 'word Later', ADDED],
++  ['Dentist Bank', 'delete Bank', 'refuse Dentist', 'wait Dentist', REFUSED],
++  ['Bank', 'delete Bank', 'sick Flu 10:30-11:30', '', OVER_LEAVE],
++]
++/* he changes what Hunter put there, and takes the change back; `more`: his Redo of it and his Undo again */
++function takenBack([holds, step, hunter, then]: Row, more = false) {
++  morning(holds); press('bid Early LL*@tue'); press(step); since(`Hunter: ${hunter}`)
++  const stood = kept(); if (!then) return
++  const his = then.split('; '); for (const p of his) press(p)
++  for (const go of more ? [globalUndo, globalRedo, globalUndo] : his.map(() => globalUndo)) expect(said(go())).toBe('goes')
++  expect(kept(), 'as Hunter left it').toBe(stood)
++}
++function saidOnce(words: RegExp) {
++  const first = said(globalUndo()); expect(first).toMatch(words); expect(first).toMatch(/[.] Press Undo again for: /)
++  expect(said(globalUndo())).toBe('goes'); expect(day(TUE)).toBe('')
++}
++describe('his Undo: said once, by Hunter’s name, and the step before goes', () => {
++  it.each(ROWS)('%s · Saber: %s · Hunter: %s · Saber: %s, Undo', (...r) => { takenBack(r); saidOnce(r[4]) })
++  it.each(CONTROLS)('control: %s · Saber: %s · Hunter: %s · Saber: %s', (...r) => { takenBack(r); saidOnce(r[4]) })
++  it.each([ROWS[0]!, ROWS[1]!, ROWS[11]!])('%s · Saber: %s · Hunter: %s · Saber: %s, Undo, Redo, Undo', (...r) => { takenBack(r, true); saidOnce(r[4]) })
++})
++
++/* the same of his Redo. His change of Hunter's still stands here: it is no filing, whoever's hand is the last */
++describe('his Redo: said once, by Hunter’s name, and the undone step before goes', () => {
++  it.each<[string, string, string, RegExp]>([
++    ['file Trip 10:00-11:00', 'sick Flu 10:30-11:30', 'word Flu', OVER_LEAVE],
++    ['file Trip 10:00-11:00', 'sick Flu 10:30-11:30', 'time Flu 10:30-11:00', OVER_LEAVE],
++  ])('Saber: %s, Undo · Hunter: %s · Saber: %s', (step, hunter, then, words) => {
++    morning(''); press(step); press('bid Early LL*@tue'); expect([said(globalUndo()), said(globalUndo())]).toEqual(['goes', 'goes'])
++    since(`Hunter: ${hunter}`); press(then)
++    const first = said(globalRedo()); expect(first).toMatch(words); expect(first).toMatch(/[.] Press Redo again for: /)
++    expect(said(globalRedo())).toBe('goes'); expect(day(TUE)).toBe('Early pending LL*')
++  })
++})
++
++describe('the medical, or the approval, is Hunter’s, though Saber’s phone or one more medical has touched it since', () => {
++  const phone = (type: string, apply: () => void) => expect(commitAs({ type, scope: { module: type === 'lw.edit' ? 'lw' : 'inputs' }, apply } as any, { actor: deriveActor(), origin: 'remote' })).toMatchObject({ ok: true })
++  const step = (holds: string, does: string) => { morning(holds); press('bid Early LL*@tue'); press(does) }
++  const medical = (iid: string, type: string, more: object) => ({ iid, people: [{ p: R }], by: 'prowler', at: Date.now(), type, date: 'Jul 20', yr: 2026, allday: true, remarks: iid, ...more }) as any
++  const hunters = (apply: () => void) => expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply: () => { writeInputs(apply) } } as any, { actor: hunter, origin: 'remote' })).toMatchObject({ ok: true })
++  it('the bid Hunter approved, re-worded from Saber’s phone', () => {
++    step('Dentist? Bank', 'delete Bank'); since('Hunter: approve Dentist'); phone('inputs.batch', () => press('word Dentist')); saidOnce(APPROVED)
++  })
++  it('Hunter’s medical, re-worded from Saber’s phone', () => {
++    step('Dentist?', 'delete Dentist'); since('Hunter: sick Flu 08:30-09:30'); phone('inputs.batch', () => press('word Flu')); saidOnce(OVER_BID)
++  })
++  it('leave filed from Saber’s phone, and made a medical by Hunter', () => {
++    step('Dentist?', 'delete Dentist'); phone('inputs.batch', () => press('file Later 08:30-09:30')); since('Hunter: type Later ATT_C'); saidOnce(OVER_BID)
++  })
++  it('Hunter’s medical of four days, its Saturday cut out from Saber’s phone: Monday’s part has a new id', () => {
++    step('Dentist?', 'delete Dentist'); hunters(() => { INPUTS.unshift(medical('Flu', 'ATT C', { date: 'Jul 17', endDate: 'Jul 20' })) })
++    phone('inputs.batch', () => { writeInputs(() => { const x = row('Flu'); INPUTS.splice(INPUTS.indexOf(x), 1, sliceInput(x, '2026-07-17', '2026-07-17', true) as any, sliceInput(x, '2026-07-19', '2026-07-20', false) as any) }) })
++    expect(INPUTS.filter((x: any) => x.remarks === 'Flu')).toHaveLength(2); saidOnce(OVER_BID)
++  })
++  it('Hunter’s medical, in the place of an older one on the same hours, in one press', () => {
++    step('Flu+ Bank?', 'delete Bank'); hunters(() => { INPUTS.splice(INPUTS.indexOf(row('Flu')), 1, medical('Gum', 'HL', { allday: false, s: 480, e: 540 })) })
++    saidOnce(/^Can’t undo that — Ranger’s HL now holds 20 Jul/)
++  })
++})
++
++describe('what is his own stays his: he can still take it away, so it is said until he does', () => {
++  const phone = (w: string) => expect(commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply: () => press(w) } as any, { actor: deriveActor(), origin: 'remote' })).toMatchObject({ ok: true })
++  it('Hunter’s leave of the afternoon, put on these hours by Saber from his phone', () => {
++    morning('Bank'); press('bid Early LL*@tue'); press('delete Bank'); since('Hunter: file Later 14:00-15:00'); phone('time Later 10:30-11:30')
++    for (let i = 0; i < 2; i++) expect(said(globalUndo())).toMatch(/^You changed this somewhere else after this action/)
++    phone('time Later 14:00-15:00'); expect(said(globalUndo())).toBe('goes')
++  })
++  it('…Hunter’s medical the same, in the medical’s words', () => {
++    morning('Bank'); press('bid Early LL*@tue'); press('delete Bank'); since('Hunter: sick Flu 14:00-15:00'); phone('time Flu 10:30-11:30')
++    for (let i = 0; i < 2; i++) expect(said(globalUndo())).toMatch(OVER_LEAVE)
++    phone('time Flu 14:00-15:00'); expect(said(globalUndo())).toBe('goes')
++  })
++})
+diff --git b/raptor-port/src/state/undo-wire.ts a/raptor-port/src/state/undo-wire.ts
+index becaa1efd9..05f80b59db 100644
+--- b/raptor-port/src/state/undo-wire.ts
++++ a/raptor-port/src/state/undo-wire.ts
+@@ -31,7 +31,7 @@ import {
+   restoreMark,
+ } from '../undo'
+ import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
+-import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
++import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, me, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
+ import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
+ import type { RecordCtx, UndoEntry } from '../undo/types'
+ import type { Change } from '../command'
+@@ -173,22 +173,26 @@ const foldChange = (net: Map<string, Change>, c: Change) => { const first = net.
+ // A man's day, whichever squadron's war it is in.
+ const dayKey = (pid: string, date: string) => `${pid}:${date}`
+ const cellDay = (c: Change) => { const { pid, date } = cellParts(c.id); return dayKey(pid, date) }
+-// The hours of leave these changes take off that day and put on it.
+-function leaveOnDay(inputs: readonly Change[], pid: string, date: string): { before: Win[]; after: Win[] } {
+-  const of = inputHours(inputs).filter(h => h.personId === pid && h.date === date), on = (side: string) => of.filter(h => h.side === side).flatMap(h => winsOf(h.c))
++// The hours of leave (or of another kind) these changes take off that day and put on it.
++function leaveOnDay(inputs: readonly Change[], pid: string, date: string, kinds?: (type: unknown) => boolean): { before: Win[]; after: Win[] } {
++  const of = inputHours(inputs, kinds).filter(h => h.personId === pid && h.date === date), on = (side: string) => of.filter(h => h.side === side).flatMap(h => winsOf(h.c))
+   return { before: on('before'), after: on('after') }
+ }
+ 
+-// WHO to name for it, never whether: the filer wins over a later edit.
++/* The commands made since that still stand, the newest first. A step an Undo has taken back is left out, and that Undo with it: what he had
++   changed is as the other person left it, and is the other's again. (Undo and Redo of a step take turns, so an odd number of them is an Undo.) */
++function standingSince(since: number) {
++  const stream = commandStream(), turns = new Map<number, number>(), step = (e: typeof stream[number]) => e.causedBy ?? e.seq
++  for (const e of stream) if (e.origin === 'restore') turns.set(step(e), (turns.get(step(e)) ?? 0) + 1)
++  return stream.filter(e => e.seq > since && (turns.get(step(e)) ?? 0) % 2 === 0).reverse()
++}
++// WHO to name for it, never whether: the filer, or whoever approved it, wins over a later edit.
+ // Null: no command since names those hours.
+ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: number): LeaveWriter | null {
+-  const stream = commandStream()
+   const touches = (w: Win) => hours.some(h => overlaps(w, h))
+   const bids = (value: unknown) => requests(value).filter(r => r.state !== 'refused' && touches(requestWin(r.code)))
+   let latest: LeaveWriter | undefined
+-  for (let i = stream.length - 1; i >= 0; i--) {
+-    const env = stream[i]!
+-    if (env.seq <= since) break
++  for (const env of standingSince(since)) {
+     const cell = env.changes.find(c => c.collection === 'lw.cell' && cellDay(c) === dayKey(pid, date))
+     const inputs = env.changes.filter(c => c.collection === 'inputs')
+     if (!cell && !inputs.length) continue
+@@ -198,7 +202,7 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
+     const after = [...day.after, ...liveHours(next)]
+     const by = env.actor.personId
+     if (addedLeaveHours(after, before).some(touches)) return { action: 'filed', by }
+-    if (latest) continue
++    if (latest?.action === 'approved') continue
+     if (sameImage(prior, next) && !day.before.some(touches) && !day.after.some(touches)) continue
+     // Like the bell, count Auto-approve as approving the old bid only
+     // when the leave that took its place was of the same kind.
+@@ -209,10 +213,18 @@ function leaveWriter(pid: string, date: string, hours: readonly Win[], since: nu
+         c.op === 'put' && warCodeOf((c.after as InputRead).type) === r.code.replace(/\*/g, '') &&
+         leaveOnDay([c], pid, date).after.some(w => overlaps(w, requestWin(r.code))))
+     })
+-    latest = { action: approved ? 'approved' : 'changed', by }
++    if (approved || !latest) latest = { action: approved ? 'approved' : 'changed', by }
+   }
+   return latest ?? null
+ }
++// The same of a medical: whoever put it on those hours, in one piece or in more, never whoever has changed it since.
++function medicalWriter(n: Held, pid: string, date: string, hours: readonly Win[], since: number): string | undefined {
++  const its = (image: unknown) => { const x = image as InputRead | null; return x && same(n, heldInput({ ...n, id: String(x.iid) }, x)) ? x : null }
++  return standingSince(since).find(e => {
++    const day = leaveOnDay(e.changes.filter(c => c.collection === 'inputs').map(c => ({ ...c, before: its(c.before), after: its(c.after) })), pid, date, type => isSickCode(warCodeOf(type)))
++    return addedLeaveHours(day.after, day.before).some(w => hours.some(h => overlaps(w, h)))
++  })?.actor.personId
++}
+ 
+ /* ---- MAY HIS UNDO OR REDO PUT LEAVE BACK THERE (his D148, D4093): ONE QUESTION, ASKED HERE ------------------------------
+    A step holds some records of a man's day; others go on working in the rest of it. Its Undo or Redo is refused where it would put on the
+@@ -277,6 +289,8 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
+   let changedBid: LeaveConflict | null = null, ours: LeaveConflict | null = null
+   // Another person's entry stays, so it is said before one of his own, which he can still take away.
+   const mine = (c: LeaveConflict) => !!c.by && c.by === entry.actor.personId
++  // Something stands in the way on a day of another squadron's Leave War, which he may not see (his D2252, D2381).
++  let unseen = false
+   for (const day of days) {
+     const [pid, date] = day.split(':') as [string, string], unit = warUnitOn(pid, date), now = held(day), then = stood?.get(day) ?? [], cell = cellOn.get(day)
+     // On a shared timeline the decision can be a local step of another
+@@ -284,28 +298,33 @@ function leaveConflict(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
+     const theirs = now.find(h => h.state === 'refused' && h.by &&
+       requests(cell?.before).some(b => b.id === h.id && b.state !== 'refused') && !requests(cell?.after).some(b => b.id === h.id))
+     if (theirs) changedBid = leaveConflictWords(date, { action: 'changed', by: theirs.by })
+-    const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(cell?.after), ...leave(pid, date).flatMap(c => { const x = inputs.get(c.id); return x ? [heldInput(c, x.after)] : [] })]
++    // (A bid still standing as the step leaves it does not come back. It is read in the step's own war, which the man may have left since.)
++    const stands = cell && warHolding(rawState().wars, date)?.recs[pid]?.[date], comes = requests(cell?.after).filter(r => !requests(stands).some(b => sameImage(b, r)))
++    const his = now.filter(h => own.has(h.id)), back: Held[] = [...heldBids(comes), ...leave(pid, date).filter(c => inputs.has(c.id)).map(c => heldInput(c, inputs.get(c.id)!.after))]
+     for (const n of now) {
+       if (own.has(n.id)) continue
+       // Where the entry coming back stands beside this one now, it may come back on that half of the day: on both, where its hours cross noon.
+       const besideNow = (b: Held) => his.filter(h => same(h, b) && apart(h, n, unit)).flatMap(h => winsOf(h).map(w => requestWin(notation(h.code, w))))
+       const m = back.find(b => apart({ ...b, wins: addedLeaveHours(winsOf(b), besideNow(b)) }, { ...n, wins: newerHours(n, then, b, unit) }, unit))
+       if (!m) continue
++      if (pid !== me() && !canReach(unit)) { unseen = true; break }
++      const hours = newerHours(n, then, m, unit)
+       if (isSickCode(n.code)) {
+-        const by = commandStream().filter(e => e.changes.some(c => c.collection === 'inputs' && c.id === n.id)).at(-1)?.actor.personId
+-        const on = { by, on: n.id, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : `${onMedical(pid, n, date)}.` }
++        const on = { by: medicalWriter(n, pid, date, hours, since), on: n.id, medical: true, text: m.kind === 'request' ? `Can’t ${dir} that — ${callsignOf(pid) ?? pid}’s ${typeLabel(n.code)} now holds ${dm(date)}, and a bid can’t go over it.` : `${onMedical(pid, n, date)}.` }
+         if (!mine(on)) return on
+         ours ??= on
+         continue
+       }
+       // (No writer: no command since wrote those hours. Without one the words say leave was added, and name nobody.)
+-      const who = n.state === 'refused' ? { action: 'refused' as const, by: n.by } : leaveWriter(pid, date, newerHours(n, then, m, unit), since) ?? { action: 'filed' as const }
++      const who = n.state === 'refused' ? { action: 'refused' as const, by: n.by } : leaveWriter(pid, date, hours, since) ?? { action: 'filed' as const }
+       const on = { ...leaveConflictWords(date, who), on: n.id, refusal: n.state === 'refused' || m.state === 'refused' }
+       if (!mine(on)) return on
+       ours ??= on
+     }
+   }
+-  return ours ?? changedBid
++  // He is refused all the same, and reads what he reads when nothing has happened there: his own entry, or the Leave War's own sentence, which is said
++  // after this (D2243), or that something else changed it. So the refusal gives nothing of that war away.
++  return ours ?? changedBid ?? (unseen && !warDayRefusal(changes) ? { text: changedByWords() } : null)
+ }
+ 
+ /* Approvals can only show pending requests. Prefer the first one restored by
+diff --git b/raptor-port/src/test-support/undo-leave-random.ts a/raptor-port/src/test-support/undo-leave-random.ts
+index deab3f28ae..fa37b8d799 100644
+--- b/raptor-port/src/test-support/undo-leave-random.ts
++++ a/raptor-port/src/test-support/undo-leave-random.ts
+@@ -13,7 +13,7 @@ import { leaveInputsAt } from '../leavewar/sync'
+ import { SESSION, setMe, setSession } from '../state/auth'
+ import { me } from '../state/perms'
+ import { writeInputs } from '../state/store'
+-import { globalRedo, globalUndo } from '../undo'
++import { globalRedo, globalUndo, undoState } from '../undo'
+ import { signInAs } from './msq-world'
+ import { rawEnter } from './raw-entry'
+ 
+@@ -232,3 +232,29 @@ export function alone(seed: number, who: Who = 'saber'): Told {
+   }
+   return null
+ }
++
++/** Presses of his and of others from their own devices, his Undo and Redo among them; then Undo again and again. None of it was his own doing elsewhere, and
++ *  no day is published: every step is taken back, or refused once and passed over, so he comes to the end of the list. What sticks, or null. */
++export function listMoves(seed: number, tally: Tally): Told {
++  const r = rng(seed + 9_000_000), told = [`seed ${seed}`, ...start(r, 'saber', r() < 0.6)]
++  const count = (k: string) => { tally[k] = (tally[k] ?? 0) + 1 }
++  const he = (aim: Aim) => { const was = text(raw()), w = tried(() => random(r, true, aim)); if (text(raw()) !== was) told.push(`HE: ${w}`) }
++  const step = (redo: boolean) => { const res = (redo ? globalRedo : globalUndo)() as any; told.push(`${redo ? 'Redo' : 'Undo'}: ${res.ok ? 'went' : String(res.reason).slice(0, 40)}`) }
++  const any = (k: number) => { for (let i = 0; i < k; i++) { const p = r(); if (p < 0.4) he({ from: r() < 0.4 ? ROADS : EVERY }); else if (p < 0.7) told.push(other(r, false)); else step(p >= 0.92) } }
++  any(Math.floor(r() * 3))
++  /* most runs: he takes one entry away, another person puts something on its hours, he changes that too and takes his change back */
++  const e = snap()[MON]!.filter(q => q.kind !== 'sick')
++  if (e.length && r() < 0.7) {
++    const gone = pick(r, e), [s, t] = gone.wins[0]!
++    he({ from: ['delete', 'delete', 'time', 'move'], on: MON, only: gone.n })
++    told.push(other(r, false, { from: [pick(r, ['file', 'file', 'bid', 'sick'])], on: MON, hours: [s === 0 ? 540 : s, t > 1400 ? 1020 : t] })); const theirs = `N${N}`
++    if (r() < 0.3) any(1)
++    for (let k = r() < 0.3 ? 2 : 1; k > 0; k--) he({ from: ['word', 'delete', 'time', 'move', 'refuse', 'wait', 'type'], on: MON, only: theirs })
++    step(false); if (r() < 0.3) step(false); if (r() < 0.2) { step(true); step(false) }
++  }
++  any(Math.floor(r() * 4))
++  /* (he has made far fewer steps than forty. Two steps refused in turn may read alike: the sentence is no sign) */
++  let said = ''
++  for (let i = 0; i < 40 && undoState().canUndo; i++) { const res = globalUndo() as any; said = res.ok ? 'went' : String(res.reason); count(res.ok ? 'went' : 'refused'); if (i < 14) told.push(`Undo: ${said}`) }
++  return undoState().canUndo ? `the list sticks: ${said}\n   ${told.join(' | ')}\n   ${show(snap())}` : null
++}

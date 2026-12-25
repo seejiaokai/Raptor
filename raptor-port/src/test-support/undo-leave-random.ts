@@ -13,7 +13,7 @@ import { leaveInputsAt } from '../leavewar/sync'
 import { SESSION, setMe, setSession } from '../state/auth'
 import { me } from '../state/perms'
 import { writeInputs } from '../state/store'
-import { globalRedo, globalUndo, undoState } from '../undo'
+import { globalRedo, globalUndo } from '../undo'
 import { signInAs } from './msq-world'
 import { rawEnter } from './raw-entry'
 
@@ -231,30 +231,4 @@ export function alone(seed: number, who: Who = 'saber'): Told {
     if (!res.ok || text(raw()) !== stood[at]) return `${told.at(-1)}: ${res.ok ? `gave ${show(snap())}` : res.reason}\n   ${told.join(' | ')}\n   wanted: ${shown[at]}`
   }
   return null
-}
-
-/** Presses of his and of others from their own devices, his Undo and Redo among them; then Undo again and again. None of it was his own doing elsewhere, and
- *  no day is published: every step is taken back, or refused once and passed over, so he comes to the end of the list. What sticks, or null. */
-export function listMoves(seed: number, tally: Tally): Told {
-  const r = rng(seed + 9_000_000), told = [`seed ${seed}`, ...start(r, 'saber', r() < 0.6)]
-  const count = (k: string) => { tally[k] = (tally[k] ?? 0) + 1 }
-  const he = (aim: Aim) => { const was = text(raw()), w = tried(() => random(r, true, aim)); if (text(raw()) !== was) told.push(`HE: ${w}`) }
-  const step = (redo: boolean) => { const res = (redo ? globalRedo : globalUndo)() as any; told.push(`${redo ? 'Redo' : 'Undo'}: ${res.ok ? 'went' : String(res.reason).slice(0, 40)}`) }
-  const any = (k: number) => { for (let i = 0; i < k; i++) { const p = r(); if (p < 0.4) he({ from: r() < 0.4 ? ROADS : EVERY }); else if (p < 0.7) told.push(other(r, false)); else step(p >= 0.92) } }
-  any(Math.floor(r() * 3))
-  /* most runs: he takes one entry away, another person puts something on its hours, he changes that too and takes his change back */
-  const e = snap()[MON]!.filter(q => q.kind !== 'sick')
-  if (e.length && r() < 0.7) {
-    const gone = pick(r, e), [s, t] = gone.wins[0]!
-    he({ from: ['delete', 'delete', 'time', 'move'], on: MON, only: gone.n })
-    told.push(other(r, false, { from: [pick(r, ['file', 'file', 'bid', 'sick'])], on: MON, hours: [s === 0 ? 540 : s, t > 1400 ? 1020 : t] })); const theirs = `N${N}`
-    if (r() < 0.3) any(1)
-    for (let k = r() < 0.3 ? 2 : 1; k > 0; k--) he({ from: ['word', 'delete', 'time', 'move', 'refuse', 'wait', 'type'], on: MON, only: theirs })
-    step(false); if (r() < 0.3) step(false); if (r() < 0.2) { step(true); step(false) }
-  }
-  any(Math.floor(r() * 4))
-  /* (he has made far fewer steps than forty. Two steps refused in turn may read alike: the sentence is no sign) */
-  let said = ''
-  for (let i = 0; i < 40 && undoState().canUndo; i++) { const res = globalUndo() as any; said = res.ok ? 'went' : String(res.reason); count(res.ok ? 'went' : 'refused'); if (i < 14) told.push(`Undo: ${said}`) }
-  return undoState().canUndo ? `the list sticks: ${said}\n   ${told.join(' | ')}\n   ${show(snap())}` : null
 }

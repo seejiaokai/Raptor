@@ -335,15 +335,12 @@ placed, the one coming back like the one there (`heldBids`, `heldInput`: one mak
 new id; a refusal by who made it and when. The question is asked of each pair, the entry coming back and the entry there: an ATT B beside a
 waiting bid is no answer for the ATT C it is made since, and only the entry coming back, standing beside the other now, may return to that half
 of the day, or to both where its hours cross noon. The newer entry stays and whoever made it is named (D148, D4093, D4510); a newer medical is named
-itself, whoever filed it, and leave no command of this session wrote names nobody. The man named is whoever put the entry on those hours or approved
-it, even where another has changed it since; where nobody has done either, whoever changed it last. A change he has taken back by his own Undo does not count (`standingSince`): the entry is as the other person
-left it, and is still that person's, so it is said once and passed over. His day is read in the war of the squadron he is in that day, stored or on screen, since a change to an input is
-offered to Undo whichever squadron he looks at. On a day of a squadron he may not reach (`canReach`; never for his own leave) he is refused all the same,
-in the words he reads when nothing has happened there: the refusal tells nothing of that Leave War, nor who pressed in it (D2243, D2252, D2381). What
-stands on a day he may see is said first. A bid the step leaves standing where it is does not come back, so it is no reason to refuse. Someone else's change to the step's own record is named first, save where a refused bid is one
+itself, whoever filed it, and leave no command of this session wrote names nobody. The man named is whoever put leave on those hours; where nobody has, whoever changed it last
+(`leaveWriter`); of a medical, its last writer. His day is read in the war of the squadron he is in that day, stored or on screen, since a change to an input is
+offered to Undo whichever squadron he looks at. Someone else's change to the step's own record is named first, save where a refused bid is one
 of the two. His own later step that holds the entry in the way is undone first; where it can never be undone, the older one is said once and passed
 over. Where another person's entry stands in the way too, that one is said, since his own can still go. Held by the tables
-(`state/undo-leave-table*.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
+(`state/undo-leave-table*.test.ts`), by one person's presses alone (`state/undo-leave-own-redo.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
 
 **HIS RULE, NOT YET WHOLE IN THE APP (D2593, 24 Nov 26; D4248): Undo and Redo reach only the squadron in view.** Where this section says that a change to an input is
 offered whichever squadron he looks at, or that a step naming no unit goes in any view, it describes a GAP to close ([UNDO-REFRESH-ANSWERS] 2), never how it should be: no
