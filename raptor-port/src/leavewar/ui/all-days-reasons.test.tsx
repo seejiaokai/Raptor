@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { moveMan, signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { notify, writeInputs } from '../../state/store'
-import { changeAbsenceById, decideRequests, openDates, placeApproved, recordsAt } from '../state/store'
+import { changeAbsenceById, decideRequests, openDates, placeApproved, recordsAt, setBidStates, setCell } from '../state/store'
 import { leaveInputsAt } from '../sync'
 import { Matrix } from './Matrix'
 
@@ -76,5 +76,62 @@ describe('a range against a drag of the same days', () => {
     const [drag, one] = both(22, 24, 'refuse')
     expect(one).toBe(drag); expect(one).toContain('delete the refused LL (AM) and LL (PM). Then the LL 08:30–15:30 can be refused'); expect(one).toContain(REASON(24))
     expect(one).not.toMatch(/\.\.|\. \./)
+  })
+})
+
+/* A STOP SAYS WHY, IN THE WORDS THE APP HAS FOR IT (the walk of 25 Dec 26, W1-1 step 6 and W6b-3) */
+describe('a refused bid sent back to waiting beside the leave that holds its time', () => {
+  const TAKEN = 'Fri 24 Jul is now taken at that time — clear it first'
+  const stands = () => expect(bidsOn(D(24)).map(r => [(r as any).state, (r as any).remarks])).toEqual([['refused', 'Dentist']])
+  it('the day’s list says what Approvals says, never "Couldn’t change that"; the bid stands', () => {
+    world(); leave('Dentist', 24, 24, 480, 540); leave('Bank', 24, 24, 600, 660); refuse('Dentist', 24)
+    act(() => { notify() })
+    render(<Matrix />); fireEvent.click(cell(D(24)))
+    const bid = bidsOn(D(24))[0] as any
+    click(`dl-refuse-${bid.id}`)
+    expect(el('daylist-msg').textContent).toBe(TAKEN)
+    stands()
+    expect(decideRequests([{ personId: R, parts: [{ date: D(24), recId: bid.id, code: bid.code, state: 'refused' }], to: 'pending' }])).toEqual([{ kind: 'refused', why: TAKEN }])
+  })
+  it('the one-day window over the whole refused leave says the same day and reason, and nothing of it changes', () => {
+    world(); leave('Bank', 24, 24, 600, 660); leave('Dentist', 23, 24, 480, 540)
+    expect(setBidStates([23, 24].map(d => ({ personId: R, date: D(d) })), 'refused')).toMatchObject({ decided: 2, refused: 1 })
+    act(() => { notify() })
+    render(<Matrix />); fireEvent.click(cell(D(23)))
+    click('decide-refuse')
+    expect(el('shift-problem').textContent).toBe(`Nothing was decided. ${TAKEN}.`)
+    expect((bidsOn(D(23))[0] as any).state).toBe('refused')
+    stands()
+  })
+  it('the drag window never sends it back: Refuse is Bank’s, and names the refused bid in its way', () => {
+    world(); leave('Dentist', 24, 24, 480, 540); leave('Bank', 24, 24, 600, 660); refuse('Dentist', 24)
+    act(() => { notify() })
+    render(<Matrix />); dragOver(D(24), D(24)); click('sel-refuse')
+    expect(el('sel-note').textContent).toBe(`1 not changed: ${REASON(24)}.`)
+    stands()
+  })
+})
+
+describe('Refuse over a bid that stays as it was: never that there is no bid', () => {
+  const bid = (d: number, code = 'LL') => expect(setCell(R, D(d), code)).toBe(true)
+  const dragRefuse = (from: number, to: number) => {
+    act(() => { notify() }); render(<Matrix />); dragOver(D(from), D(to)); click('sel-refuse')
+    const said = has('sel-note') ? el('sel-note').textContent! : 'closed'
+    cleanup(); return said
+  }
+  const state = (d: number) => (bidsOn(D(d))[0] as any).state
+  it('a waiting bid on a day now 149’s: the reason the refusal had, in the drag window’s shape', () => {
+    world(); bid(17); expect(moveMan(R, 'u149')).toMatchObject({ ok: true })
+    expect(dragRefuse(17, 17)).toBe('1 not changed: This change could not be saved.')
+    expect(state(17)).toBe('pending')
+  })
+  it('…beside one that goes and two empty days: each counted for what it is', () => {
+    world(); bid(14); bid(17); expect(moveMan(R, 'u149')).toMatchObject({ ok: true })
+    expect(dragRefuse(14, 17)).toBe('1 decided. 1 not changed: This change could not be saved. 2 skipped (no bid, or filed on the Inputs page).')
+    expect([state(14), state(17)]).toEqual(['refused', 'pending'])
+  })
+  it('days that hold no bid at all still say so', () => {
+    world(); bid(22)
+    expect(dragRefuse(22, 23)).toBe('1 decided. 1 skipped (no bid, or filed on the Inputs page).')
   })
 })

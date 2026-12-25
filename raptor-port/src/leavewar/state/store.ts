@@ -4306,7 +4306,9 @@ export function setBidStates(cells: { personId: string; date: string }[], bid: B
             if (bid === 'approved') { toApprove.push({ personId, date, recId: r.id }); continue }
             const did = decideRequest(personId, date, r.id, bid)
             tally(did, personId, date, r.id)
-            if (did) wrote = true
+            if (did) { wrote = true; continue }
+            const stop = stopWhy(personId, date, r, bid)
+            if (stop) { why.push(stop); whyOf.push({ personId, why: stop }) }
           }
           continue
         }
@@ -4358,11 +4360,11 @@ export function decideRequestById(personId: string, date: string, recId: string,
       return r.done > 0 ? true : (r.why[0] ?? false)
     })
   }
-  /* (a day now another squadron's takes only removals — said, as `decideWhy` says it: W2-F3) */
-  if (notThisWarsDay(personId, date)) return NOT_SAVED
-  return gesture('lw.decide', () => {
-    return decideRequest(personId, date, recId, bid)
-  })
+  if (gesture('lw.decide', () => decideRequest(personId, date, recId, bid))) return true
+  /* …and a refusal or a send-back that is stopped says why, as Approvals says it (W2-F3; the walk of 25 Dec 26, W1-1 step 6: "Couldn’t
+     change that" was all it said of a refused bid whose time another leave holds) */
+  const r = listAt(personId, date).find((x): x is RequestRec => x.kind === 'request' && x.id === recId)
+  return (r && stopWhy(personId, date, r, bid)) ?? false
 }
 
 /* ---- APPROVALS' ONE WRITER (the overhaul's M4, 8.3 and 8.5 — D1361, D1330, D1421; the red team's A4 and B8) ----------
@@ -4421,6 +4423,25 @@ const warLeaveFor = (personId: string, date: string, code: string | undefined) =
     ? warLeaveOn(personId, date)
     : absencesAt(personId, date).find(c => c.kind === 'absence' && !!c.lw && isLeaveCode(c.code) && overlaps(c.win, requestWin(code)))
 
+const alreadyRefused = (r: RequestRec): string => `Already refused by ${csOf(r.decidedBy) || 'an admin'}`
+/** WHY A REFUSED BID CANNOT GO BACK TO WAITING, null where it can: it must not share its half with another undecided bid, nor land on a
+ *  time taken since (two entries the rules keep apart — D4069, D4093) */
+function backWhy(personId: string, date: string, r: RequestRec): string | null {
+  const list = listAt(personId, date), rest = list.filter(x => x.id !== r.id)
+  if (liveRequestsOn(rest, portionOfCode(r.code)).length) return `${shortDay(date)} holds another bid at that time — decide it first`
+  const back: Contrib = { id: r.id, kind: 'request', code: parseCell(r.code)!.type, win: requestWin(r.code), state: 'pending' }
+  return occupiedFor(back, personId, date, list.filter(x => x.id === r.id)) ? `${shortDay(date)} is now taken at that time — clear it first` : null
+}
+/** WHY A REFUSE, OR A SEND-BACK TO WAITING, WOULD LEAVE THIS BID AS IT IS, null where it goes (an Approve asks the door, `approveWhy`): the
+ *  one answer of Approvals, the day's list, the one-day window and the drag window. The last two had none, and told him of a waiting bid
+ *  that "a decision needs a bid" (the walk of 25 Dec 26, W6b-3) */
+function stopWhy(personId: string, date: string, r: RequestRec, to: BidState): string | null {
+  if (r.state === to) return null
+  /* A DAY NOW ANOTHER SQUADRON'S TAKES ONLY REMOVALS (A7, his D2243 Q3), said in the app's generic words (no ruling gives others) */
+  if (notThisWarsDay(personId, date)) return NOT_SAVED
+  return to === 'pending' ? backWhy(personId, date, r) : null
+}
+
 /** what became of a part since it was drawn, or null when it stands as drawn (B8) */
 function staleWhy(personId: string, p: DecidePart): string | null {
   if (p.state === 'approved') {
@@ -4428,13 +4449,13 @@ function staleWhy(personId: string, p: DecidePart): string | null {
     if (leave && (p.code === undefined || notation(leave.code, leave.win) === p.code)) return null
     /* (a request back on the line's own half — the other half's bid is another line's) */
     const back = listAt(personId, p.date).find((r): r is RequestRec => r.kind === 'request' && (p.code === undefined || overlaps(requestWin(r.code), requestWin(p.code))))
-    if (back) return back.state === 'refused' ? `Already refused by ${csOf(back.decidedBy) || 'an admin'}` : 'Already put back to pending'
+    if (back) return back.state === 'refused' ? alreadyRefused(back) : 'Already put back to pending'
     return 'No longer there'
   }
   const rec = listAt(personId, p.date).find((r): r is RequestRec => r.kind === 'request' && r.id === p.recId)
   if (rec) {
     if (rec.state === p.state) return p.code === undefined || p.code === rec.code ? null : 'No longer there'
-    if (rec.state === 'refused') return `Already refused by ${csOf(rec.decidedBy) || 'an admin'}`
+    if (rec.state === 'refused') return alreadyRefused(rec)
     return 'Already put back to pending'
   }
   /* gone from that day: approved there by someone else, moved to another day, or deleted — "approved" only where the
@@ -4595,13 +4616,8 @@ export function decideWhy(line: DecideLine, earlier: readonly PutBack[] = [], da
     if (notThisWarsDay(personId, p.date)) return NOT_SAVED
     if (p.state === 'approved') return whys[back.indexOf(p)] ?? null
     if (to === 'pending') {
-      /* a refusal reconsidered must not share its half with another undecided bid, nor land on a time taken since */
-      const list = listAt(personId, p.date)
-      const r = list.find((x): x is RequestRec => x.kind === 'request' && x.id === p.recId)!
-      const rest = list.filter(x => x !== r)
-      if (liveRequestsOn(rest, portionOfCode(r.code)).length) return `${shortDay(p.date)} holds another bid at that time — decide it first`
-      if (occupiedFor({ id: r.id, kind: 'request', code: parseCell(r.code)!.type, win: requestWin(r.code), state: 'pending' }, personId, p.date, [r]))
-        return `${shortDay(p.date)} is now taken at that time — clear it first`
+      const r = listAt(personId, p.date).find((x): x is RequestRec => x.kind === 'request' && x.id === p.recId)
+      return r ? backWhy(personId, p.date, r) : null
     }
     return null
   }
@@ -4728,19 +4744,12 @@ function decideRequest(personId: string, date: string, recId: string, bid: BidSt
   if (bid === 'approved') return false
   const list = listAt(personId, date)
   const r = list.find((x): x is RequestRec => x.kind === 'request' && x.id === recId)
-  if (!r || r.state === bid) return false
+  if (!r || r.state === bid || stopWhy(personId, date, r, bid)) return false
   const next: RequestRec = { ...r, state: bid }
   /* WHO DECIDED IT (M4 8.3): a refusal names who and when; back to pending clears both — the record is spread, and a
      pending line must never read "Refused by Hex" */
   if (bid === 'refused') { const who = actorNow(); if (who) next.decidedBy = who; else delete next.decidedBy; next.decidedAt = Date.now() }
   else { delete next.decidedBy; delete next.decidedAt }
-  if (bid !== 'refused' && r.state === 'refused') {
-    /* reconsidering a refusal: it becomes undecided again, so it must not share
-       a half with another undecided request */
-    const clash = liveRequestsOn(list, portionOfCode(r.code))
-    if (clash.length) return false
-    if (occupiedFor({ id: r.id, kind: 'request', code: parseCell(r.code)!.type, win: requestWin(r.code), state: bid as RequestState }, personId, date, [r])) return false
-  }
   /* the decided record keeps ITS PLACE on the day ([DB-READINESS] group A, the group-wide walk — W3 finding 2): moved to
      the end of the list, it put the day out of order and the record beside it was given a new place — its row
      rewritten by a decision about another, and a stale tab's write of it brought back a record someone had deleted */
