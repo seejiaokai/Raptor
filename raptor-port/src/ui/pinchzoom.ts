@@ -39,6 +39,18 @@ export function scaleOf(el: Element): number {
   return r > 0 ? r / w : 1
 }
 
+/** Is `el` on a page that is being drawn? False once it, or anything around it, is hidden — `display: none`, or a page kept
+ *  in the background (`content-visibility: hidden`, 02-shell.css `.page.doze`), whose insides keep the boxes they last had:
+ *  a check of its size would not see it. */
+function isDrawn(el: Element): boolean {
+  if (!el.isConnected) return false
+  for (let n: Element | null = el; n; n = n.parentElement) {
+    const cs = getComputedStyle(n)
+    if (cs.display === 'none' || cs.contentVisibility === 'hidden') return false
+  }
+  return true
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 /** Move whatever scrolls `from` on one axis by `delta` SCREEN pixels: the nearest scroller first, what it cannot take
@@ -91,6 +103,10 @@ export type PinchOpts = {
   onStart?: () => void
   /** called once the pinch has ended, on every path (the lift, a cancel, the clean-up) — before the zoom is written */
   onEnd?: () => void
+  /** called after `onEnd`, in place of `apply`, where the page was left before the zoom was laid out ([PINCH-PAGE-LEFT]):
+   *  the zoom is dropped. `y` is where the page's own scroll stood as it began — with `scrollPage` the zoom had moved it, and
+   *  the page's keeper noted that as where he was. For a page kept in the background; one unmounted needs none. */
+  onLeft?: (y: number) => void
   /** called at each step of the fingers with the stretch just drawn: `k` times as big about the screen's `x`, then carried
    *  `dx` across — for a caller that must work out where something now stands, so that it never measures (D991) */
   onStretch?: (at: { k: number; x: number; dx: number }) => void
@@ -440,7 +456,13 @@ export function wirePinch(opts: PinchOpts): () => void {
     const l = live; live = null
     if (!l) return
     unstretch(l)
-    if (!opts.target()) return
+    const t = opts.target()
+    if (!t) return
+    /* THE PAGE WAS LEFT IN THE MIDDLE OF IT ([PINCH-PAGE-LEFT], 26 Dec 26 — a Ctrl+scroll and another tab pressed before the
+       notches had settled; two fingers down, and a third on a tab): nothing is laid out. Measured off a page no longer drawn
+       the spot under the fingers says nothing, and the scroll meant to bring it back was handed to the page he went to —
+       View-only Sched opened at its foot. He comes back to the page as it was before this zoom. */
+    if (!isDrawn(t)) { if (l.edge) opts.onLeft?.(l.edge.y0); return }
     const z1 = clamp(l.z0 * l.k, l.lo, max)
     if (Math.abs(z1 - l.z0) >= 0.001) opts.apply(z1)
     /* bring the remembered spot back under where the fingers lifted — at a limit too, where the zoom did not change but

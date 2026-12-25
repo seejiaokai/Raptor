@@ -546,3 +546,89 @@ test.describe('Quals on a phone pinches (D1110)', () => {
     await context.close()
   })
 })
+
+/* THE LEAVE WAR LEFT IN THE MIDDLE OF A ZOOM ([PINCH-PAGE-LEFT], 26 Dec 26): a Ctrl+scroll is laid out a moment after its last
+   notch and a pinch at its lift, and by then another page may be up. The grid is kept in the background, so it was still zoomed,
+   and what was left of its scroll went to the page he had gone to: View-only Sched opened at its foot. He comes back to the
+   grid as it was before that zoom — its zoom, its days, and the page's own place, which the zoom had moved as it ran. */
+test.describe('the Leave War left in the middle of a zoom', () => {
+  const grid = (page: Page) => page.evaluate(() => {
+    const t = document.querySelector<HTMLElement>('.mx-wrap > table.mx')!
+    const d = [...t.querySelectorAll<HTMLElement>('.mxhead th.day[data-d]')].find(h => h.getBoundingClientRect().right > innerWidth / 2)
+    return { zoom: +getComputedStyle(t).zoom, y: Math.round(window.scrollY), day: d?.dataset.d, at: d ? Math.round(d.getBoundingClientRect().left) : 0 }
+  })
+  const same = (now: Awaited<ReturnType<typeof grid>>, was: Awaited<ReturnType<typeof grid>>, what: string) => {
+    expect(now.zoom, `${what}: its zoom`).toBeCloseTo(was.zoom, 3)
+    expect(Math.abs(now.y - was.y), `${what}: the page's place, ${now.y} for ${was.y}`).toBeLessThanOrEqual(1)
+    expect(now.day, `${what}: the day in the middle`).toBe(was.day)
+    expect(Math.abs(now.at - was.at), `${what}: and where it stands`).toBeLessThanOrEqual(2)
+  }
+  const mid = (page: Page) => page.evaluate(() => !!document.querySelector('#page-leavewar .lw-pinching'))
+  const toGrid = async (page: Page, y: number) => {
+    await go(page, 'leavewar'); await page.waitForSelector('[data-testid="lw-tab-grid"]')
+    await expect(page.locator('.mx-wrap > table.mx .mxhead th.day[data-d]').first()).toBeAttached(); await sleep(1500)
+    await page.evaluate(y => window.scrollTo(0, y), y); await sleep(400)
+  }
+  /* the notch and the tab in one go, so nothing can settle between them */
+  const notchThenTab = (page: Page, deltaY: number, tab: string) => page.evaluate(({ deltaY, tab }) => {
+    const x = innerWidth / 2 + 60, y = innerHeight * 0.65
+    document.elementFromPoint(x, y)!.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY, clientX: x, clientY: y, bubbles: true, cancelable: true }))
+    const zooming = !!document.querySelector('#page-leavewar .lw-pinching')
+    document.querySelector<HTMLElement>(tab)!.click()
+    return zooming
+  }, { deltaY, tab })
+  test('Ctrl+scroll, then another tab at once: that page opens where it should, and the grid is as he left it', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await login(page)
+    await toGrid(page, 420)
+    const was = await grid(page)
+    expect(was.y, 'part-way down').toBe(420)
+    for (const [dy, to] of [[-120, 'viewsched'], [120, 'quals'], [-120, 'inputs']] as const) {
+      expect(await notchThenTab(page, dy, `#topnav a[data-page="${to}"]`), 'left with the zoom under way').toBe(true)
+      await page.waitForFunction(p => (window as any).CURPAGE === p, to)
+      await expect.poll(() => mid(page), { message: 'the zoom is over' }).toBe(false)
+      await sleep(300)
+      expect(await page.evaluate(() => window.scrollY), `${to}, after a Ctrl+scroll of ${dy}, at its top`).toBe(0)
+      await page.locator('#topnav a[data-page="leavewar"]').click()
+      await expect.poll(async () => (await grid(page)).day).toBe(was.day)
+      await sleep(600)
+      same(await grid(page), was, `back from ${to} after ${dy}`)
+    }
+  })
+  test('the same with the Approvals page, which takes the grid\'s place', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await login(page)
+    await toGrid(page, 60)
+    const was = await grid(page)
+    expect(await notchThenTab(page, -120, '[data-testid="lw-tab-approvals"]'), 'left with the zoom under way').toBe(true)
+    await expect(page.locator('.lw-gridhost')).toBeHidden()
+    await expect.poll(() => mid(page), { message: 'the zoom is over' }).toBe(false)
+    await sleep(300)
+    /* (its own click: a little way down the page the tab stands under the top bar) */
+    await page.evaluate(() => document.querySelector<HTMLElement>('[data-testid="lw-tab-grid"]')!.click())
+    await expect(page.locator('.lw-gridhost')).toBeVisible(); await sleep(600)
+    same(await grid(page), was, 'back from Approvals')
+  })
+  test('on a phone, two fingers down and a tab pressed: the same at the lift', async ({ browser, baseURL }) => {
+    const { context, page, errs, cdp } = await phone(browser, baseURL)
+    await toGrid(page, 420)
+    const was = await grid(page)
+    const at = (d: number) => [[200 - d / 2, 500], [200 + d / 2, 500]]
+    await touch(cdp, 'touchStart', [at(230)[0]]); await sleep(30)
+    await touch(cdp, 'touchStart', at(230)); await sleep(30)
+    for (let i = 1; i <= 10; i++) { await touch(cdp, 'touchMove', at(230 - 11 * i)); await sleep(16) }
+    expect(await mid(page), 'the pinch is under way').toBe(true)
+    /* (the page's own click: Chromium makes none for a third finger while two are down) */
+    await page.evaluate(() => document.querySelector<HTMLElement>('#topnav a[data-page="quals"]')!.click())
+    await page.waitForFunction(() => (window as any).CURPAGE === 'quals'); await sleep(200)
+    expect(await mid(page), 'and still is on the other page, the fingers down').toBe(true)
+    await touch(cdp, 'touchEnd', []); await sleep(400)
+    expect(await mid(page), 'over at the lift').toBe(false)
+    expect(await page.evaluate(() => window.scrollY), 'Quals at its top').toBe(0)
+    await page.evaluate(() => document.querySelector<HTMLElement>('#topnav a[data-page="leavewar"]')!.click())
+    await page.waitForFunction(() => (window as any).CURPAGE === 'leavewar'); await sleep(1200)
+    same(await grid(page), was, 'back from Quals')
+    expect(errs).toEqual([])
+    await context.close()
+  })
+})

@@ -402,4 +402,66 @@ describe('pinch to zoom', () => {
       off()
     })
   })
+  /* THE PAGE LEFT IN THE MIDDLE OF A ZOOM ([PINCH-PAGE-LEFT], 26 Dec 26): a Ctrl+scroll is laid out a moment after its last
+     notch, and a pinch at its lift. A page kept in the background once it is left (the Leave War, its OIL tab) was still
+     zoomed then, and what was left of its scroll was handed to the page he had gone to. */
+  describe('its page is left before it is laid out', () => {
+    const leftAt = (how: 'a hidden page' | 'a page kept in the background') => {
+      const page = document.createElement('section'), surface = document.createElement('div'), target = document.createElement('div'), over = document.createElement('div')
+      page.append(surface); surface.append(target, over); document.body.appendChild(page)
+      /* the row under the fingers reads 300 higher once the page is left, as a grid off the screen does */
+      let gone = false
+      target.getBoundingClientRect = () => ({ left: 0, top: gone ? -300 : 0, right: 200, bottom: 200, width: 200, height: 200, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+      const apply = vi.fn(), onEnd = vi.fn(), by = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
+      const real = window.getComputedStyle
+      /* jsdom knows nothing of content-visibility, which is how a kept page is hidden (02-shell.css `.page.doze`) */
+      const cs = vi.spyOn(window, 'getComputedStyle').mockImplementation((el, ps) => {
+        const got = real.call(window, el, ps)
+        return el === page && gone && how === 'a page kept in the background' ? new Proxy(got, { get: (t, k) => (k === 'contentVisibility' ? 'hidden' : Reflect.get(t, k)) }) : got
+      })
+      const off = wirePinch({ surface, wheel: surface, target: () => target, get: () => 1, min: () => 0.34, apply, onEnd, alsoXY: () => [over], anchor: () => ({ x: target, y: target }) })
+      return {
+        surface, target, over, apply, onEnd, by,
+        leave: () => { gone = true; if (how === 'a hidden page') page.hidden = true },
+        back: () => { gone = false; page.hidden = false },
+        done: () => { off(); by.mockRestore(); cs.mockRestore(); page.remove() },
+      }
+    }
+    const notch = (el: Element) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, ctrlKey: true, bubbles: true, cancelable: true, clientX: 100, clientY: 100 }))
+    for (const how of ['a hidden page', 'a page kept in the background'] as const) {
+      it(`a Ctrl+scroll on ${how}: no zoom is written, the page he went to is not scrolled, and nothing is left stretched`, () => {
+        vi.useFakeTimers()
+        const t = leftAt(how)
+        try {
+          notch(t.surface)
+          expect(t.target.style.transform, 'the zoom had begun').toMatch(/scale\(1\.2/)
+          t.leave()
+          vi.advanceTimersByTime(250)
+          expect(t.apply).not.toHaveBeenCalled()
+          expect(t.by).not.toHaveBeenCalled()
+          expect([t.target.style.transform, t.target.style.transformOrigin, t.target.style.willChange, t.over.style.transform]).toEqual(['', '', '', ''])
+          expect(t.onEnd, 'the page is told the zoom is over').toHaveBeenCalledTimes(1)
+          /* back on it, a zoom works as ever */
+          t.back(); notch(t.surface); vi.advanceTimersByTime(250)
+          expect(t.apply).toHaveBeenCalledTimes(1)
+          expect(t.apply.mock.calls[0]![0]).toBeCloseTo(Math.exp(0.2), 5)
+        } finally { t.done(); vi.useRealTimers() }
+      })
+      it(`two fingers on ${how}, lifted after it was left: the same`, () => {
+        const t = leftAt(how)
+        try {
+          fire(t.surface, 'touchstart', [[100, 100]])
+          fire(t.surface, 'touchstart', [[50, 100], [150, 100]])
+          fire(t.surface, 'touchmove', [[25, 100], [175, 100]])
+          expect(t.target.style.transform).toMatch(/scale\(1\.5\)/)
+          t.leave()
+          fire(t.surface, 'touchend', [])
+          expect(t.apply).not.toHaveBeenCalled()
+          expect(t.by).not.toHaveBeenCalled()
+          expect([t.target.style.transform, t.target.style.willChange, t.over.style.transform]).toEqual(['', '', ''])
+          expect(t.onEnd).toHaveBeenCalledTimes(1)
+        } finally { t.done() }
+      })
+    }
+  })
 })

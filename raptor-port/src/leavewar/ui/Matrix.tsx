@@ -25,7 +25,7 @@ import { clampWin, leftGrowAbsorbable, rollingTarget, stepAllowedInMotion, stepT
 import type { PostOutcome, Portion } from '../engine'
 import { outcomeOf, bandAt, classifyEvent, dayEvent, dayEventKind, EVENT_KIND_WORDS } from '../engine'
 import { noSansFrom } from './outcomewords'
-import { isLwOnScreen, subLwScreen } from '../state/screen'
+import { isLwOnScreen, setLwBeforeZoomY, subLwScreen } from '../state/screen'
 import { creditGiver } from '../engine/warrecs'
 import { msSinceInput } from '../../state/idle'
 import { boxOf, frameLift, frameLand, landOn } from '../../ui/lift'
@@ -1382,6 +1382,7 @@ export function Matrix() {
         startMonthLines()
       },
       onStretch: stretchMonthLines,
+      onLeft: setLwBeforeZoomY,   // left in the middle of the zoom: the return puts the page back where it stood before it
       /* (called with the stretch already taken off, before the zoom is written: the frozen row is measured at rest; a new
          zoom measures it again through the mirror effect's own `zoom`) */
       onEnd: () => {
