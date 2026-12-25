@@ -26,13 +26,12 @@ Pictures are in `pics/`: d = desktop, p = phone, t = finger; then the step numbe
 
 **Notes**
 1. View-only Sched, admin or member, draws no Available crew strip. There I read the AVALON line: no B and no FLIES until AL1 went out, then both. The member's view was the name badge's, not a member's own sign-in.
-2. "TBC" is refused ("TBC is not a time. Try 0900 or 09:00."). The box goes back to what it held: empty stays free, 15:00 stays 15:00.
-3. The board has no single CX for a whole line, so I cancelled all four rows.
-4. Step 14: Havoc's hand tick stays with the SPARE row, so once dragged to an unticked MAIN row he reads free all day until B is typed.
+2. "TBC" is refused ("TBC is not a time. Try 0900 or 09:00."). The box keeps what it held.
+3. The board has no single CX for a whole line: I cancelled all four rows.
+4. Havoc's hand tick stays with the SPARE row: dragged to an unticked MAIN row he reads free until B is typed.
 5. To record, B 15:00 typed: with END missing the crew read free in all three waves, their own included (dx-end-missing). With START missing the 19:00 band goes and they read free in both waves left (dx-start-missing).
-6. Extra: the rear seat follows the same rule (d1x-rear-seat).
 
-First-try stops and mismatches were my scripts' mistakes, kept in `attempts/`: Escape closed the board, the BB line renumbers the waves, letter case, and a strip looked for on View-only Sched.
+First-try mismatches were my scripts' mistakes, kept in `attempts/`.
 
 **NOT DONE**
 - The live app for a comparison: this machine's network refuses its address. No FAIL needed it.
