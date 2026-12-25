@@ -444,7 +444,8 @@ A refactor, a storage-only change, "leave the other sizes exactly as they are":
   colours) from the build BEFORE the first edit, and compare after it. Write the out-of-scope test first and see it
   pass on the OLD build — that is what makes it a description of "as it was", not of "as I built it".
 - **The build before the change** (or `main` beside a branch): `git archive <commit> -- raptor-port
-  ':(exclude)raptor-port/docs'` into a SHORT path — the whole app folder but its documents, since the type check also
+  ':(exclude)raptor-port/docs'` into `D:/raptor-work/<chat>/<short name>` (deleted once the job is live, by step 6 of
+  `docs/codex-guide.md` §Reading a commit that is not the branch head, D3373) — the whole app folder but its documents, since the type check also
   compiles the tests, which import `scripts/`, `e2e/` and `probes/` (31 Oct 26: an archive of the source and configs
   alone did not build) — `node_modules` joined by a junction, built with `vite build --outDir <scratch>` and served on
   another port (a `git worktree` of an old commit fails on this repo's long picture names — `docs/gates-and-deploy.md`).

@@ -94,7 +94,7 @@ describe('D4477 a hidden note takes its red text with it', () => {
     }
   })
   both('%s: only that note goes, and a time out of order goes the same way (the agent\'s reading)', async (_n, r) => {
-    await store('VL IN TIME 12:00', 'RU IN TIME TBC'); if (r === BOARD) await board(); expect(note(r)).toBe(`${ORDER} ${NONE}`)
+    await store('VL IN TIME 12:00', 'RU IN TIME TBC'); if (r === BOARD) await board(); expect(note(r)).toBe(`${ORDER}\n${NONE}`)
     await press(r, NONE); expect(note(r)).toBe(ORDER); await press(r, ORDER); expect(note(r)).toBe('')
   })
   both('%s: it stays gone while he types in another line and while he only looks, and is back once it says something else', async (_n, r) => {
