@@ -1,0 +1,2122 @@
+W6b: what was pressed and read, run by run. "BUTTON" = the line leads somewhere; "plain" = it does not. PLANTED worlds are marked.
+
+######## run w1d
+
+=== w1d · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k8j59xf"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  press "" [data-testid="cell-bane-2026-07-17"] w1d-01-leave17-open-0.png w1d-02-leave17-open.png
+  press "LL11.5" [data-testid="bid-LL"] w1d-03-leave17-0.png w1d-04-leave17.png
+  grid 15:- { act}  16:- { act}  17:LL {c k-ll s-a whole}
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1d-05-meeting-form.png
+  press "Add" #inpEditSave w1d-06-meeting-0.png w1d-07-meeting.png
+  note:  · form still up: false
+-- signed in: Hunter
+  press "Ranger" [data-walk="kg8y2hj"] .in-open w1d-08-hunter-open-0.png w1d-09-hunter-open.png
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1d-10-hunter-retitle-form.png
+  press "Save" #inpEditSave w1d-11-hunter-retitle-0.png w1d-12-hunter-retitle.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w1d-13-assert-142.png w1d-14-assert-149.png
+-- squadron on screen: 142TALON
+## step 1 (planted)
+-- signed in: Hunter
+  CHANGES s1 by Item, Week: w1d-15-s1-item-week.png
+      [Wed · Input · Ranger · Safety review · 2]
+         BUTTON: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         BUTTON: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  CHANGES s1 by Item, Wed: w1d-16-s1-item-wed.png
+      [Input · Ranger · Safety review · 2]
+         BUTTON: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         BUTTON: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+  CHANGES s1 by Item, Thu: w1d-17-s1-item-thu.png
+      [Input · Ranger · Safety review · 2]
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+  CHANGES s1 by Item, Fri: w1d-18-s1-item-fri.png
+      [Input · Ranger · Safety review · 2]
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  CHANGES s1 by Who, Week: w1d-19-s1-who-week.png
+      [Hunter · 1 change]
+         BUTTON: Wed · Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         BUTTON: Wed · Input · Ranger · Safety review | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+      [Saber · 1 change]
+         plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  CHANGES s1 by Who, Wed: w1d-20-s1-who-wed.png
+      [Hunter · 1 change]
+         BUTTON: Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         BUTTON: Input · Ranger · Safety review | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s1 by Who, Thu: w1d-21-s1-who-thu.png
+      [Hunter · 1 change]
+         plain: Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s1 by Who, Fri: w1d-22-s1-who-fri.png
+      [Hunter · 1 change]
+         plain: Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  LINE s1-tap-week: BUTTON, hover says "Go to this change", words "15 Jul–17 Jul · title Safety → Safety reviewHunter · 15/7 09:00" → lit ["SPAN.seat chgflash day=2 \"RangerIP\""] scroll 0,0→0,1497 window "chgwin front" days in sight 1,2,3,4
+  LINE s1-tap-wed: BUTTON, hover says "Go to this change", words "15 Jul–17 Jul · title Safety → Safety reviewHunter · 15/7 09:00" → lit ["SPAN.seat chgflash day=2 \"RangerIP\""] scroll 0,1497→0,1497 window "chgwin front" days in sight 1,2,3,4
+  LINE s1-tap-thu: plain text, hover says "This change has no place on this page to go to", words "15 Jul–17 Jul · title Safety → Safety reviewHunter · 15/7 09:00" → lit [] scroll 0,1497→0,1497 window "chgwin front" days in sight 1,2,3,4
+  LINE s1-tap-fri: plain text, hover says "This change has no place on this page to go to", words "15 Jul–17 Jul · title Safety → Safety reviewHunter · 15/7 09:00" → lit [] scroll 0,1497→0,1497 window "chgwin front" days in sight 1,2,3,4
+## step 2 (planted)
+-- signed in: Kestrel
+  press "Ranger" [data-walk="kxnjbw0"] .in-open w1d-31-kestrel-open-0.png w1d-32-kestrel-open.png
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1d-33-kestrel-private-form.png
+  press "Save" #inpEditSave w1d-34-kestrel-private-0.png w1d-35-kestrel-private.png
+  note: Blocked: nothing was kept · form still up: true
+  ! #histBtn drawn but covered by inpEditPop at 1109,29
+  ! no tab All changes []
+  ! #logout drawn but covered by inpEditPop at 1333,29
+  ! no sign-in card after Logout w1d-36-no-card.png
+STOP Error: signOut
+    at signOut (file:///tmp/claude-0/-home-user-Raptor/e3be9d20-0ed6-5732-a1f3-13c218a16cc6/scratchpad/lib.mjs:74:185)
+    at async Module.as (file:///tmp/claude-0/-home-user-Raptor/e3be9d20-0ed6-5732-a1f3-13c218a16cc6/scratchpad/lib.mjs:77:70)
+    at async file:///tmp/claude-0/-home-user-Raptor/e3be9d20-0ed6-5732-a1f3-13c218a16cc6/scratchpad/w1.mjs:34:3
+  page errors: none
+
+=== x1 · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" x1-01-meeting-form.png
+  press "Add" #inpEditSave x1-02-meeting-0.png x1-03-meeting.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Kestrel
+149 rows holding Safety: []
+  page errors: none
+
+=== x2 · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" x2-01-meeting-form.png
+  press "Add" #inpEditSave x2-02-meeting-0.png x2-03-meeting.png
+  note:  · form still up: false
+-- signed in: Saber
+142 before the plant ["day 0: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] CRangerIP ## [seat] CRangerIP ## [seat] CRangerIP ## [seat] CRangerIP","day 1: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] RangerIP","day 2: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] RangerIP","day 3: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] CRangerIP ## [seat] CRangerIP ## [seat] CRangerIP","day 4: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] RangerIP","day 5: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] RangerIP","day 6: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] RangerIP","day undefined: [seat] RangerIP ## [seat] RangerIP","day undefined: [seat] RangerIP"]
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+142 after ["day 0: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] CRangerIP ## [seat] CRangerIP ## [seat] CRangerIP ## [seat] CRangerIP","day 1: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] RangerIP","day 2: [sgn ] CUR CK— name —— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCutterDashDieselDr ## [sgn  sch] SKED CK— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaberSid ## [sgn  sch] PLANNED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSaber ## [sgn  sch] APPROVED BY— name —— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReaperRidgeSabe ## [seat] RangerIP","day 3: [seat] RangerIP","day undefined: [seat] RangerIP ## [seat] RangerIP","day undefined: [seat] RangerIP"]
+-- squadron on screen: 149TALON
+149 after ["day 3: [sgn ] CUR CK— name —— name —CondorFalconGannetHarrierHeronKestrelMerlinOspreyRangerRavenShrike ## [seat] CRangerIP","day 4: [sgn ] CUR CK— name —— name —CondorFalconGannetHarrierHeronKestrelMerlinOspreyRangerRavenShrike ## [seat] RangerIP","day 5: [sgn ] CUR CK— name —— name —CondorFalconGannetHarrierHeronKestrelMerlinOspreyRangerRavenShrike ## [seat] RangerIP","day 6: [sgn ] CUR CK— name —— name —CondorFalconGannetHarrierHeronKestrelMerlinOspreyRangerRavenShrike ## [seat] RangerIP","day undefined: [seat] RangerIP"]
+  press "Ranger" [data-walk="kf6x50y"] .in-open x2-05-saber149-open-0.png x2-06-saber149-open.png
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" x2-07-saber149-private-form.png
+  press "Save" #inpEditSave x2-08-saber149-private-0.png x2-09-saber149-private.png
+  note:  · form still up: false
+  page errors: none
+
+######## run w1a
+
+=== w1a · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k086330"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1a-01-leave17-0.png w1a-02-leave17.png
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1a-03-meeting-form.png
+  press "Add" #inpEditSave w1a-04-meeting-0.png w1a-05-meeting.png
+  note:  · form still up: false
+-- signed in: Hunter
+  press "Ranger" [data-walk="k22qh00"] .in-open w1a-06-hunter-open-0.png w1a-07-hunter-open.png
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1a-08-hunter-retitle-form.png
+  press "Save" #inpEditSave w1a-09-hunter-retitle-0.png w1a-10-hunter-retitle.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w1a-11-assert-142.png w1a-12-assert-149.png
+-- squadron on screen: 142TALON
+## step 2 (planted): Kestrel in 149 re-titles the meeting, from Inputs
+-- signed in: Kestrel
+  press "Ranger" [data-walk="kxotcnh"] .in-open w1a-13-kestrel-open-0.png w1a-14-kestrel-open.png
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1a-15-kestrel-private-form.png
+  press "Save" #inpEditSave w1a-16-kestrel-private-0.png w1a-17-kestrel-private.png
+  note: Blocked: nothing was kept · form still up: true
+## step 2: Kestrel was refused; Saber, who works in both, with 149 on screen
+-- signed in: Saber
+-- squadron on screen: 149TALON
+  press "Ranger" [data-walk="kwkuv6w"] .in-open w1a-18-saber-open-0.png w1a-19-saber-open.png
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1a-20-saber-private-form.png
+  press "Save" #inpEditSave w1a-21-saber-private-0.png w1a-22-saber-private.png
+  note:  · form still up: false
+  CHANGES s2-149 by Item, Week: w1a-23-s2-149-item-week.png
+      BUTTON: Thu · Input · Ranger · Private | Saber · 15/7 09:00 | 15 Jul–17 Jul · title Safety review → Private
+  CHANGES s2-149 by Item, Wed: w1a-24-s2-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s2-149 by Item, Thu: w1a-25-s2-149-item-thu.png
+      BUTTON: Input · Ranger · Private | Saber · 15/7 09:00 | 15 Jul–17 Jul · title Safety review → Private
+  CHANGES s2-149 by Item, Fri: w1a-26-s2-149-item-fri.png
+      BUTTON: Input · Ranger · Private | Saber · 15/7 09:00 | 15 Jul–17 Jul · title Safety review → Private
+-- signed in: Hunter
+  CHANGES s2-142 by Item, Week: w1a-27-s2-142-item-week.png
+      [Wed · Input · Ranger · Private · 3]
+         BUTTON: 15 Jul–17 Jul · title Safety review → Private | Saber · 15/7 09:00
+         BUTTON: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         BUTTON: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  CHANGES s2-142 by Item, Wed: w1a-28-s2-142-item-wed.png
+      [Input · Ranger · Private · 3]
+         BUTTON: 15 Jul–17 Jul · title Safety review → Private | Saber · 15/7 09:00
+         BUTTON: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         BUTTON: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+  CHANGES s2-142 by Item, Thu: w1a-29-s2-142-item-thu.png
+      [Input · Ranger · Safety review · 2]
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+  CHANGES s2-142 by Item, Fri: w1a-30-s2-142-item-fri.png
+      [Input · Ranger · Safety review · 2]
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  CHANGES s2-142 by Who, Week: w1a-31-s2-142-who-week.png
+      [Saber · 2 changes]
+         BUTTON: Wed · Input · Ranger · Private | Saber · 15/7 09:00 | 15 Jul–17 Jul · title Safety review → Private
+         plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+      [Hunter · 1 change]
+         BUTTON: Wed · Input · Ranger · Private | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         BUTTON: Wed · Input · Ranger · Private | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s2-142 by Who, Wed: w1a-32-s2-142-who-wed.png
+      [Saber · 1 change]
+         BUTTON: Input · Ranger · Private | Saber · 15/7 09:00 | 15 Jul–17 Jul · title Safety review → Private
+      [Hunter · 1 change]
+         BUTTON: Input · Ranger · Private | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         BUTTON: Input · Ranger · Private | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s2-142 by Who, Thu: w1a-33-s2-142-who-thu.png
+      [Hunter · 1 change]
+         plain: Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s2-142 by Who, Fri: w1a-34-s2-142-who-fri.png
+      [Hunter · 1 change]
+         plain: Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  "Private" anywhere in 142's Edit Schedule page (words, hovers): false
+  LINE s2-tap-week: BUTTON, hover "Go to this change", words "15 Jul–17 Jul · title Safety review → Private Saber · 15/7 09:00" → lit ["SPAN.seat chgflash day=2 \"RangerIP\""] scrollY 1497 window now "⠿ Changes · week of 13/7 4 changes this week ✕ New to you 3 "
+  LINE s2-tap-wed: BUTTON, hover "Go to this change", words "15 Jul–17 Jul · title Safety review → Private Saber · 15/7 09:00" → lit ["SPAN.seat chgflash day=2 \"RangerIP\""] scrollY 1497 window now "⠿ Changes · Wednesday 15/7 Not yet published ✕ New to you 2 "
+  LINE s2-tap-thu: plain text, hover "This change has no place on this page to go to", words "15 Jul–17 Jul · title Safety → Safety review Hunter · 15/7 09:00" → lit [] scrollY 1497 window now "⠿ Changes · Thursday 16/7 Not yet published ✕ New to you 1 A"
+  LINE s2-tap-fri: plain text, hover "This change has no place on this page to go to", words "15 Jul–17 Jul · title Safety → Safety review Hunter · 15/7 09:00" → lit [] scrollY 1497 window now "⠿ Changes · Friday 17/7 Not yet published ✕ New to you 2 All"
+  page errors: none
+
+######## run w1b
+
+=== w1b · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kkv533p"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1b-01-leave17-0.png w1b-02-leave17.png
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1b-03-meeting-form.png
+  press "Add" #inpEditSave w1b-04-meeting-0.png w1b-05-meeting.png
+  note:  · form still up: false
+-- signed in: Hunter
+  press "Ranger" [data-walk="kqt4l1a"] .in-open w1b-06-hunter-open-0.png w1b-07-hunter-open.png
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1b-08-hunter-retitle-form.png
+  press "Save" #inpEditSave w1b-09-hunter-retitle-0.png w1b-10-hunter-retitle.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w1b-11-assert-142.png w1b-12-assert-149.png
+-- squadron on screen: 142TALON
+## step 2 variant (planted): Saber, 149 on screen, first cuts the meeting to 16-17 Jul, so it is wholly 149's; Kestrel then re-titles it
+-- squadron on screen: 149TALON
+  press "Ranger" [data-walk="kvp89qq"] .in-open w1b-13-cut-open-0.png w1b-14-cut-open.png
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type Meeting dates "Jul 16 → Jul 17" remark "" w1b-15-cut-form.png
+  press "Save" #inpEditSave w1b-16-cut-0.png w1b-17-cut.png
+  note:  · form still up: false
+-- signed in: Kestrel
+  press "Ranger" [data-walk="kayjijz"] .in-open w1b-18-kestrel-open-0.png w1b-19-kestrel-open.png
+  form: type Meeting dates "Jul 16 → Jul 17" remark "" w1b-20-kestrel-private-form.png
+  press "Save" #inpEditSave w1b-21-kestrel-private-0.png w1b-22-kestrel-private.png
+  note:  · form still up: false
+  CHANGES s2b-149 by Item, Week: w1b-23-s2b-149-item-week.png
+      [Thu · Input · Ranger · Private · 2]
+         BUTTON: 16 Jul–17 Jul · title Safety review → Private | Kestrel · 15/7 09:00
+         BUTTON: Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul | Saber · 15/7 09:00
+  CHANGES s2b-149 by Item, Wed: w1b-24-s2b-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s2b-149 by Item, Thu: w1b-25-s2b-149-item-thu.png
+      [Input · Ranger · Private · 2]
+         BUTTON: 16 Jul–17 Jul · title Safety review → Private | Kestrel · 15/7 09:00
+         BUTTON: Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul | Saber · 15/7 09:00
+  CHANGES s2b-149 by Item, Fri: w1b-26-s2b-149-item-fri.png
+      [Input · Ranger · Private · 2]
+         BUTTON: 16 Jul–17 Jul · title Safety review → Private | Kestrel · 15/7 09:00
+         BUTTON: Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul | Saber · 15/7 09:00
+-- signed in: Hunter
+  CHANGES s2b-142 by Item, Week: w1b-27-s2b-142-item-week.png
+      [Wed · Input · Ranger · Safety review · 3]
+         plain: Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul | Saber · 15/7 09:00
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  CHANGES s2b-142 by Item, Wed: w1b-28-s2b-142-item-wed.png
+      [Input · Ranger · Safety review · 3]
+         plain: Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul | Saber · 15/7 09:00
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+  CHANGES s2b-142 by Item, Thu: w1b-29-s2b-142-item-thu.png
+      [Input · Ranger · Safety review · 2]
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+  CHANGES s2b-142 by Item, Fri: w1b-30-s2b-142-item-fri.png
+      [Input · Ranger · Safety review · 2]
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  CHANGES s2b-142 by Who, Week: w1b-31-s2b-142-who-week.png
+      [Saber · 2 changes]
+         plain: Wed · Input · Ranger · Safety review | Saber · 15/7 09:00 | Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul
+         plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+      [Hunter · 1 change]
+         plain: Wed · Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         plain: Wed · Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s2b-142 by Who, Wed: w1b-32-s2b-142-who-wed.png
+      [Saber · 1 change]
+         plain: Input · Ranger · Safety review | Saber · 15/7 09:00 | Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul
+      [Hunter · 1 change]
+         plain: Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s2b-142 by Who, Thu: w1b-33-s2b-142-who-thu.png
+      [Hunter · 1 change]
+         plain: Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s2b-142 by Who, Fri: w1b-34-s2b-142-who-fri.png
+      [Hunter · 1 change]
+         plain: Input · Ranger · Safety review | Hunter · 15/7 09:00 | 15 Jul–17 Jul · title Safety → Safety review
+      [Ranger · 1 change]
+         plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+  "Private" anywhere in 142's Edit Schedule page (words, hovers): false
+  LINE s2b-tap-week: plain text, hover "This change has no place on this page to go to", words "Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul Saber · 15/7 09:00" → lit [] scrollY 0 window now "⠿ Changes · week of 13/7 4 changes this week ✕ New to you 3 "
+  LINE s2b-tap-wed: plain text, hover "This change has no place on this page to go to", words "Safety review · dates 15 Jul–17 Jul → 16 Jul–17 Jul Saber · 15/7 09:00" → lit [] scrollY 0 window now "⠿ Changes · Wednesday 15/7 Not yet published ✕ New to you 2 "
+  LINE s2b-tap-thu: plain text, hover "This change has no place on this page to go to", words "15 Jul–17 Jul · title Safety → Safety review Hunter · 15/7 09:00" → lit [] scrollY 0 window now "⠿ Changes · Thursday 16/7 Not yet published ✕ New to you 1 A"
+  LINE s2b-tap-fri: plain text, hover "This change has no place on this page to go to", words "15 Jul–17 Jul · title Safety → Safety review Hunter · 15/7 09:00" → lit [] scrollY 0 window now "⠿ Changes · Friday 17/7 Not yet published ✕ New to you 2 All"
+  page errors: none
+
+######## run w1c
+
+=== w1c · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kan58of"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 17" remark "" w1c-01-leave17-form.png
+  press "Add" #inpEditSave w1c-02-leave17-0.png w1c-03-leave17.png
+  press "No document" [data-testid="docconf-nodoc"] w1c-04-leave17-nodoc-0.png w1c-05-leave17-nodoc.png
+  note:  · form still up: false
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1c-06-meeting-form.png
+  press "Add" #inpEditSave w1c-07-meeting-0.png w1c-08-meeting.png
+  note:  · form still up: false
+-- signed in: Hunter
+  press "Ranger" [data-walk="kvt4hf7"] .in-open w1c-09-hunter-open-0.png w1c-10-hunter-open.png
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1c-11-hunter-retitle-form.png
+  press "Save" #inpEditSave w1c-12-hunter-retitle-0.png w1c-13-hunter-retitle.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:LL {c k-ll s-a whole raptor}
+  pictures w1c-14-assert-142.png w1c-15-assert-149.png
+-- squadron on screen: 142TALON
+## step 3 (planted): Kestrel moves the leave from the 17th to the 15th-16th
+-- signed in: Kestrel
+  press "Ranger" [data-walk="k7g71xc"] .in-open w1c-16-kestrel-leave-0.png w1c-17-kestrel-leave.png
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 15 → Jul 16" remark "" w1c-18-kestrel-move-form.png
+  press "Save" #inpEditSave w1c-19-kestrel-move-0.png w1c-20-kestrel-move.png
+  note: Blocked: Ranger is 149's from Thu 16 Jul. Only Ranger or an admin of both 142 and 149 can change leave that runs across his move. · form still up: true
+## refused; Saber with 149 on screen
+-- signed in: Saber
+-- squadron on screen: 149TALON
+  press "Ranger" [data-walk="ky4rivy"] .in-open w1c-21-saber-leave-0.png w1c-22-saber-leave.png
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 15 → Jul 16" remark "" w1c-23-saber-move-form.png
+  press "Save" #inpEditSave w1c-24-saber-move-0.png w1c-25-saber-move.png
+  note:  · form still up: false
+-- signed in: Kestrel
+  CHANGES s3-149 by Item, Week: w1c-26-s3-149-item-week.png
+      BUTTON: Thu · Input · Ranger · LL | Saber · 15/7 09:01 | LL · dates 17 Jul → 15 Jul–16 Jul
+  CHANGES s3-149 by Item, Wed: w1c-27-s3-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s3-149 by Item, Thu: w1c-28-s3-149-item-thu.png
+      BUTTON: Input · Ranger · LL | Saber · 15/7 09:01 | LL · dates 17 Jul → 15 Jul–16 Jul
+  CHANGES s3-149 by Item, Fri: w1c-29-s3-149-item-fri.png
+      BUTTON: Input · Ranger · LL | Saber · 15/7 09:01 | LL · dates 17 Jul → 15 Jul–16 Jul
+  CHANGES s3-149 by Who, Week: w1c-30-s3-149-who-week.png
+      [Saber · 1 change]
+         BUTTON: Thu · Input · Ranger · LL | Saber · 15/7 09:01 | LL · dates 17 Jul → 15 Jul–16 Jul
+  CHANGES s3-149 by Who, Wed: w1c-31-s3-149-who-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s3-149 by Who, Thu: w1c-32-s3-149-who-thu.png
+      [Saber · 1 change]
+         BUTTON: Input · Ranger · LL | Saber · 15/7 09:01 | LL · dates 17 Jul → 15 Jul–16 Jul
+  CHANGES s3-149 by Who, Fri: w1c-33-s3-149-who-fri.png
+      [Saber · 1 change]
+         BUTTON: Input · Ranger · LL | Saber · 15/7 09:01 | LL · dates 17 Jul → 15 Jul–16 Jul
+  LINE s3-tap-week: BUTTON, hover "Go to this change", words "Thu · Input · Ranger · LL Saber · 15/7 09:01 LL · dates 17 Jul → 15 Jul–16 Jul" → lit ["DIV.pl-row chgflash day=3 \"LLCRangerIPLATEtill 16 Jul\""] scrollY 722 window now "⠿ Changes · week of 13/7 1 change this week ✕ New to you 1 A"
+  ! no such line LL \(|LL ·|· LL
+  LINE s3-tap-thu: BUTTON, hover "Go to this change", words "Input · Ranger · LL Saber · 15/7 09:01 LL · dates 17 Jul → 15 Jul–16 Jul" → lit ["DIV.pl-row chgflash day=3 \"LLCRangerIPLATEtill 16 Jul\""] scrollY 722 window now "⠿ Changes · Thursday 16/7 Not yet published ✕ New to you 1 A"
+  LINE s3-tap-fri: BUTTON, hover "Go to this change", words "Input · Ranger · LL Saber · 15/7 09:01 LL · dates 17 Jul → 15 Jul–16 Jul" → lit ["DIV.pl-row chgflash day=3 \"LLCRangerIPLATEtill 16 Jul\""] scrollY 722 window now "⠿ Changes · Friday 17/7 Not yet published ✕ New to you 1 All"
+-- signed in: Hunter
+  CHANGES s3-142 by Item, Week: w1c-40-s3-142-item-week.png
+      BUTTON: Wed · Input · Ranger · LL | Saber · 15/7 09:01 | LL · dates 17 Jul → 15 Jul–16 Jul
+      [Wed · Input · Ranger · Safety review · 2]
+         BUTTON: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         BUTTON: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 17 Jul
+  CHANGES s3-142 by Item, Wed: w1c-41-s3-142-item-wed.png
+      BUTTON: Input · Ranger · LL | Saber · 15/7 09:01 | LL · dates 17 Jul → 15 Jul–16 Jul
+      [Input · Ranger · Safety review · 2]
+         BUTTON: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         BUTTON: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+  CHANGES s3-142 by Item, Thu: w1c-42-s3-142-item-thu.png
+      [Input · Ranger · Safety review · 2]
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+  CHANGES s3-142 by Item, Fri: w1c-43-s3-142-item-fri.png
+      [Input · Ranger · Safety review · 2]
+         plain: 15 Jul–17 Jul · title Safety → Safety review | Hunter · 15/7 09:00
+         plain: Safety added · 15 Jul–17 Jul (on the programme) | Ranger · 15/7 09:00
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 17 Jul
+  page errors: none
+
+######## run w1xp
+
+=== w1xp · P (WebKit 402x874) 26.5 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kycmwud"] 
+  chip reads: Open 15 Jul – 31 Jul
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 17" remark "" w1xp-01-leave17-form.png
+  press "Add" #inpEditSave w1xp-02-leave17-0.png w1xp-03-leave17.png
+  press "No document" [data-testid="docconf-nodoc"] w1xp-04-leave17-nodoc-0.png w1xp-05-leave17-nodoc.png
+  note:  · form still up: false
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type Meeting dates "Jul 15 → Jul 17" remark "" w1xp-06-meeting-form.png
+  press "Add" #inpEditSave w1xp-07-meeting-0.png w1xp-08-meeting.png
+  note:  · form still up: false
+-- signed in: Hunter
+  press "LATE06:00–18:00 · till 17 JulRangerMeetingSafety" [data-walk="kp3zva0"] w1xp-09-hunter-open-0.png w1xp-10-hunter-open.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:LL {c k-ll s-a whole raptor}
+  pictures w1xp-11-assert-142.png w1xp-12-assert-149.png
+-- squadron on screen: 142TALON
+## step 1 (planted)
+-- signed in: Hunter
+  CHANGES s1 by Item, Week: w1xp-13-s1-item-week.png
+      BUTTON: Wed · Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 17 Jul
+  CHANGES s1 by Item, Wed: w1xp-14-s1-item-wed.png
+      BUTTON: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s1 by Item, Thu: w1xp-15-s1-item-thu.png
+      plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+  CHANGES s1 by Item, Fri: w1xp-16-s1-item-fri.png
+      plain: Input · Ranger · Safety | Ranger · 15/7 09:00 | Safety added · 15 Jul–17 Jul (on the programme)
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 17 Jul
+  LINE s1-tap-week: BUTTON, hover "Go to this change", words "Wed · Input · Ranger · Safety Ranger · 15/7 09:00 Safety added · 15 Jul–17 Jul (on the programme)" → lit ["SPAN.seat chgflash day=2 \"RangerIP\""] scrollY 1553 window now "History on · 2 changes Show ▴ ✕"
+  LINE s1-tap-wed: BUTTON, hover "Go to this change", words "Input · Ranger · Safety Ranger · 15/7 09:00 Safety added · 15 Jul–17 Jul (on the programme)" → lit ["SPAN.seat chgflash day=2 \"RangerIP\""] scrollY 1553 window now "History on · 1 change Show ▴ ✕"
+  LINE s1-tap-thu: plain text, hover "This change has no place on this page to go to", words "Input · Ranger · Safety Ranger · 15/7 09:00 Safety added · 15 Jul–17 Jul (on the programme)" → lit [] scrollY 1553 window now "⠿ Changes · Thursday 16/7 Not yet published Hide ▾ ✕ History"
+  LINE s1-tap-fri: plain text, hover "This change has no place on this page to go to", words "Input · Ranger · Safety Ranger · 15/7 09:00 Safety added · 15 Jul–17 Jul (on the programme)" → lit [] scrollY 1553 window now "⠿ Changes · Friday 17/7 Not yet published Hide ▾ ✕ History o"
+  page errors: none
+
+######## run w1ma
+
+=== w1ma · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k4i0al8"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1ma-01-leave17-0.png w1ma-02-leave17.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+## no meeting; Saber, 149 on screen
+-- squadron on screen: 149TALON
+  press "Ranger" [data-walk="kfbt3js"] .in-open w1ma-03-move-149-open-0.png w1ma-04-move-149-open.png
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 15 → Jul 16" remark "" w1ma-05-move-149-form.png
+  press "Save" #inpEditSave w1ma-06-move-149-0.png w1ma-07-move-149.png
+  note: Blocked: nothing was kept · form still up: true
+  list: ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26","Ranger17 JulLLLATEtill 17 JulBy SabernowNo document"]
+  CHANGES 149 by Item, Week: w1ma-08-149-item-week.png
+      (none) No changes this week yet.
+  CHANGES 149 by Item, Wed: w1ma-09-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES 149 by Item, Thu: w1ma-10-149-item-thu.png
+      (none) No changes on Thursday yet.
+  CHANGES 149 by Item, Fri: w1ma-11-149-item-fri.png
+      (none) No changes on Friday yet.
+  page errors: none
+
+######## run w1mb
+
+=== w1mb · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kgxrn3w"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1mb-01-leave17-0.png w1mb-02-leave17.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+## no meeting; Saber, 142 on screen
+  ! no row on the list for ^Ranger1[567] Jul(1[67] Jul)?LL ["Grit13 Jul17 JulATT CMedically down till 17 Jul12 Jul 26","Cobra15 JulOLOverseas leave — off island till 15 JulBy Saber22 Jun 26No document","Nomad15 Jul17 JulODOverseas duty — exercise, off island till 17 Jul18 Jun 26","Gambit15 JulOILtill 15 Jul1 Jan 26No document","Gambit16 JulOILtill 16 Jul1 Jan 26No document","Vapor20 Jul 10:00–12:00AppointmentMedical / PHA6 Jul 26","ALL22 Jul 15:00–17:00Sports afternoonEventPT kitBy Saber26 Jun 26","Gambit23 JulOMLMedical leave — grounded till 23 Jul6 Jul 26","Drifter, Echo, Ranger, Saber23 Jul 10:00–11:00MeetingFlight safety briefBy Saber25 Jun 26","Tally24 JulLLLATELocal leave till 24 JulBy Saber10 Jul 26No document","ALL AVAIL25 Jul 09:00–12:00DutyHangar clean-upBy Saber26 Jun 26OIL"]
+  list: []
+-- squadron on screen: 149TALON
+  CHANGES 149 by Item, Week: w1mb-03-149-item-week.png
+      (none) No changes this week yet.
+  CHANGES 149 by Item, Wed: w1mb-04-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES 149 by Item, Thu: w1mb-05-149-item-thu.png
+      (none) No changes on Thursday yet.
+  CHANGES 149 by Item, Fri: w1mb-06-149-item-fri.png
+      (none) No changes on Friday yet.
+  page errors: none
+
+######## run w1mc
+
+=== w1mc · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kp2weak"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1mc-01-leave17-0.png w1mc-02-leave17.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+## Saber, 149 on screen, step by step: to the 16th alone, then the 15th-16th, then 15th-17th
+-- squadron on screen: 149TALON
+  press "Ranger" [data-walk="kv8tq5e"] .in-open w1mc-03-to16-open-0.png w1mc-04-to16-open.png
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 16" remark "" w1mc-05-to16-form.png
+  press "Save" #inpEditSave w1mc-06-to16-0.png w1mc-07-to16.png
+  note: Blocked: nothing was kept · form still up: true
+  press "Ranger" [data-walk="k6wdi4a"] .in-open w1mc-08-to1516-open-0.png w1mc-09-to1516-open.png
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 15 → Jul 16" remark "" w1mc-10-to1516-form.png
+  press "Save" #inpEditSave w1mc-11-to1516-0.png w1mc-12-to1516.png
+  note: Blocked: nothing was kept · form still up: true
+  list: ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26","Ranger17 JulLLLATEtill 17 JulBy SabernowNo document"]
+  CHANGES 149 by Item, Week: w1mc-13-149-item-week.png
+      (none) No changes this week yet.
+  CHANGES 149 by Item, Wed: w1mc-14-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES 149 by Item, Thu: w1mc-15-149-item-thu.png
+      (none) No changes on Thursday yet.
+  CHANGES 149 by Item, Fri: w1mc-16-149-item-fri.png
+      (none) No changes on Friday yet.
+  page errors: none
+
+######## run w1mr
+
+=== w1mr · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k74txbd"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1mr-01-leave17-0.png w1mr-02-leave17.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Ranger
+## Ranger himself
+  press "Ranger" [data-walk="kw7u5ya"] .in-open w1mr-03-ranger-move-open-0.png w1mr-04-ranger-move-open.png
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 15 → Jul 16" remark "" w1mr-05-ranger-move-form.png
+  press "Save" #inpEditSave w1mr-06-ranger-move-0.png w1mr-07-ranger-move.png
+  note:  · form still up: false
+  list: ["Ranger15 Jul16 JulLLLATEtill 16 JulBy SabernowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"]
+  page errors: none
+
+######## run w1na
+
+=== w1na · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kpazfe5"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1na-01-leave17-0.png w1na-02-leave17.png
+## NO plant: Saber in 142 moves it 17 → 16
+  press "Ranger" [data-walk="kzzf89k"] .in-open 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 16" remark "" w1na-03-noplant-form.png
+  press "Save" #inpEditSave w1na-04-noplant-0.png w1na-05-noplant.png
+  note:  · form still up: false
+  list: ["Ranger16 JulLLLATEtill 16 JulBy SabernowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"]
+  page errors: none
+
+######## run w1nb
+
+=== w1nb · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="km8sl7c"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1nb-01-leave17-0.png w1nb-02-leave17.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Kestrel
+## Kestrel moves it 17 → 16, wholly 149's
+  press "Ranger" [data-walk="kh6zrxs"] .in-open 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 16" remark "" w1nb-03-kes16-form.png
+  press "Save" #inpEditSave w1nb-04-kes16-0.png w1nb-05-kes16.png
+  note: Blocked: nothing was kept · form still up: true
+## Kestrel changes the remark only
+  press "Ranger" [data-walk="k9142r7"] .in-open 
+  form: type LL dates "Jul 17" remark "Hello" w1nb-06-kesrmk-form.png
+  press "Save" #inpEditSave w1nb-07-kesrmk-0.png w1nb-08-kesrmk.png
+  note: Blocked: nothing was kept · form still up: false
+  list: ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26","Heron17 JulLLLocal leave till 17 Jul24 Jun 26No document","Ranger17 JulLLLATEHello till 17 JulBy SabernowNo document"]
+  page errors: none
+
+######## run w1nc
+
+=== w1nc · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k436jfh"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1nc-01-leave17-0.png w1nc-02-leave17.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+-- squadron on screen: 149TALON
+## Saber, 149: remark only
+  press "Ranger" [data-walk="kgc8ma8"] .in-open 
+  form: type LL dates "Jul 17" remark "Hello" w1nc-03-sabrmk-form.png
+  press "Save" #inpEditSave w1nc-04-sabrmk-0.png w1nc-05-sabrmk.png
+  note:  · form still up: false
+## Saber, 149: Heron's LL 17 → 16 (a man always 149's)
+  press "Heron" [data-walk="kqi7h3s"] .in-open 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 16" remark "Local leave" w1nc-06-heron-form.png
+  press "Save" #inpEditSave w1nc-07-heron-0.png w1nc-08-heron.png
+  note:  · form still up: false
+  list: ["Heron16 JulLLLATELocal leave till 16 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26","Ranger17 JulLLLATEHello till 17 JulBy SabernowNo document"]
+  page errors: none
+
+######## run w1nd
+
+=== w1nd · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="ktoo0ij"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1nd-01-leave17-0.png w1nd-02-leave17.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+-- squadron on screen: 149TALON
+## Saber, 149, on the Leave War: the leave's own Move
+  press "" [data-testid="cell-bane-2026-07-17"] w1nd-03-open-0.png w1nd-04-open.png
+  buttons: ["bid-approve-tick=Auto-approve","bid-cancel=✕","undefined=Document","portion-full=Whole day","portion-am=AM","portion-pm=PM","span-range=Pick a range","bid-LL=LL–","bid-OL=OL–","bid-OIL=OIL0","bid-CCL=CCL–","bid-FCL=FCL–","bid-PL=PL–","bid-EL=EL–","bid-CL=CL–","bid-file-CSE=CSE","bid-file-OD=OD","bid-oil=Grant OIL","bid-more=⋯"]
+  list: []
+  page errors: none
+
+######## run w1qa
+
+=== w1qa · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kxksx2r"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 17" remark "" w1qa-01-file-ll-form.png
+  press "Add" #inpEditSave w1qa-02-file-ll-0.png w1qa-03-file-ll.png
+  press "No document" [data-testid="docconf-nodoc"] w1qa-04-file-ll-nodoc-0.png w1qa-05-file-ll-nodoc.png
+  note:  · form still up: false
+  142 grid before the plant 15:- { act}  16:- { act}  17:LL {c k-ll s-a whole raptor}
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:LL {c k-ll s-a whole raptor}
+  pictures w1qa-06-assert-142.png w1qa-07-assert-149.png
+-- squadron on screen: 142TALON
+-- squadron on screen: 149TALON
+  149 Inputs: ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26","Ranger17 JulLLLATEtill 17 JulBy SabernowNo document"]
+-- squadron on screen: 142TALON
+  press "Approvals13" [data-testid="lw-tab-approvals"] w1qa-09-approvals-142-0.png w1qa-10-approvals-142.png
+  142 Approvals: ["StaticIWLLThu 8 Jan ›1 day19W17—ApproveRefuse","GambitCLLFri 23 Jan, AM ›0.5 day17.5P27.5—ApproveRefuse","RangerIPLLThu 29 Jan, AM ›0.5 day12.5P27.5—ApproveRefuse","BladeIPLLMon 2 Feb ›1 day31.5P27—ApproveRefuse","BladeIPLLTue 3 Feb, PM ›0.5 day31.5P27.5—ApproveRefuse","DrifterAOILTue 10 Feb, AM ›0.5 dayOIL 4P27.5—ApproveRefuse","RangerIPLLThu 12 – Fri 13 Feb ›2 days12.5P27—ApproveRefuse","GambitCOILTue 24 Feb ›1 dayOIL 3.5P27—ApproveRefuse","RangerIPCCLMon 2 Mar ›1 dayCCL 2P26—ApproveRefuse","RangerIPPLMon 16 Mar, AM ›0.5 dayPL 1.5P27.5—ApproveRefuse","RangerIPCLTue 17 Mar ›1 dayCL 0P27—ApproveRefuse"]
+-- squadron on screen: 149TALON
+  press "Approvals" [data-testid="lw-tab-approvals"] w1qa-11-approvals-149-0.png w1qa-12-approvals-149.png
+  149 Approvals: []
+## Saber, 149 on screen, moves it to the 15th-16th
+  press "Ranger" [data-walk="kvenvtc"] .in-open w1qa-13-move-open-0.png w1qa-14-move-open.png
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type LL dates "Jul 15 → Jul 16" remark "" w1qa-15-move-form.png
+  press "Save" #inpEditSave w1qa-16-move-0.png w1qa-17-move.png
+  note:  · form still up: false
+-- signed in: Kestrel
+  CHANGES 149 by Item, Week: w1qa-18-149-item-week.png
+      BUTTON: Thu · Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 17 Jul → 15 Jul–16 Jul
+  CHANGES 149 by Item, Wed: w1qa-19-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES 149 by Item, Thu: w1qa-20-149-item-thu.png
+      BUTTON: Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 17 Jul → 15 Jul–16 Jul
+  CHANGES 149 by Item, Fri: w1qa-21-149-item-fri.png
+      BUTTON: Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 17 Jul → 15 Jul–16 Jul
+  page errors: none
+
+######## run w1qb
+
+=== w1qb · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k98wtf3"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] w1qb-01-grid-open-0.png w1qb-02-grid-open.png
+  press "Auto-approve" [data-testid="bid-approve-tick"] 
+  press "LL11.5" [data-testid="bid-LL"] w1qb-03-grid-wait-0.png w1qb-04-grid-wait.png
+  142 grid before the plant 15:- { act}  16:- { act}  17:LL {c k-ll s-w whole}
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone act}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w1qb-05-assert-142.png w1qb-06-assert-149.png
+-- squadron on screen: 142TALON
+-- squadron on screen: 149TALON
+  149 Inputs: ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"]
+-- squadron on screen: 142TALON
+  press "Approvals14" [data-testid="lw-tab-approvals"] w1qb-08-approvals-142-0.png w1qb-09-approvals-142.png
+  142 Approvals: ["StaticIWLLThu 8 Jan ›1 day19W17—ApproveRefuse","GambitCLLFri 23 Jan, AM ›0.5 day17.5P27.5—ApproveRefuse","RangerIPLLThu 29 Jan, AM ›0.5 day11.5P27.5—ApproveRefuse","BladeIPLLMon 2 Feb ›1 day31.5P27—ApproveRefuse","BladeIPLLTue 3 Feb, PM ›0.5 day31.5P27.5—ApproveRefuse","DrifterAOILTue 10 Feb, AM ›0.5 dayOIL 4P27.5—ApproveRefuse","RangerIPLLThu 12 – Fri 13 Feb ›2 days11.5P27—ApproveRefuse","GambitCOILTue 24 Feb ›1 dayOIL 3.5P27—ApproveRefuse","RangerIPCCLMon 2 Mar ›1 dayCCL 2P26—ApproveRefuse","RangerIPPLMon 16 Mar, AM ›0.5 dayPL 1.5P27.5—ApproveRefuse","RangerIPCLTue 17 Mar ›1 dayCL 0P27—ApproveRefuse","RangerIPLLFri 17 Jul ›1 day11.515 Jul 09:00 · by SaberApproveRefuse"]
+-- squadron on screen: 149TALON
+  press "Approvals" [data-testid="lw-tab-approvals"] w1qb-10-approvals-149-0.png w1qb-11-approvals-149.png
+  149 Approvals: []
+  page errors: none
+
+######## run w1qc
+
+=== w1qc · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k0a6y37"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w1qc-01-grid-appr-0.png w1qc-02-grid-appr.png
+  142 grid before the plant 15:- { act}  16:- { act}  17:LL {c k-ll s-a whole}
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w1qc-03-assert-142.png w1qc-04-assert-149.png
+-- squadron on screen: 142TALON
+-- squadron on screen: 149TALON
+  149 Inputs: ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26","Ranger17 JulLLLATEtill 17 JulBy SabernowNo document"]
+-- squadron on screen: 142TALON
+  press "Approvals13" [data-testid="lw-tab-approvals"] w1qc-06-approvals-142-0.png w1qc-07-approvals-142.png
+  142 Approvals: ["StaticIWLLThu 8 Jan ›1 day19W17—ApproveRefuse","GambitCLLFri 23 Jan, AM ›0.5 day17.5P27.5—ApproveRefuse","RangerIPLLThu 29 Jan, AM ›0.5 day11.5P27.5—ApproveRefuse","BladeIPLLMon 2 Feb ›1 day31.5P27—ApproveRefuse","BladeIPLLTue 3 Feb, PM ›0.5 day31.5P27.5—ApproveRefuse","DrifterAOILTue 10 Feb, AM ›0.5 dayOIL 4P27.5—ApproveRefuse","RangerIPLLThu 12 – Fri 13 Feb ›2 days11.5P27—ApproveRefuse","GambitCOILTue 24 Feb ›1 dayOIL 3.5P27—ApproveRefuse","RangerIPCCLMon 2 Mar ›1 dayCCL 2P26—ApproveRefuse","RangerIPPLMon 16 Mar, AM ›0.5 dayPL 1.5P27.5—ApproveRefuse","RangerIPCLTue 17 Mar ›1 dayCL 0P27—ApproveRefuse"]
+-- squadron on screen: 149TALON
+  press "Approvals" [data-testid="lw-tab-approvals"] w1qc-08-approvals-149-0.png w1qc-09-approvals-149.png
+  149 Approvals: []
+  page errors: none
+
+######## run w2a
+
+=== w2a · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="krvl8mc"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  ! #eWeek [data-sbday="4"] drawn but off the screen at 2360,232
+    (moved to it)
+  press "Jul 17" #eWeek [data-sbday="4"] 
+  press "Publish day" #schedBoard [data-beak="4"] w2a-01-publish-0.png w2a-02-publish.png
+  after Publish: version chip ["ORIG","ORIG"] note Friday published and approved
+  press "✓ Done" #sbDone 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 17" remark "" w2a-03-ll17-form.png
+  press "Add" #inpEditSave w2a-04-ll17-0.png w2a-05-ll17.png
+  press "No document" [data-testid="docconf-nodoc"] w2a-06-ll17-nodoc-0.png w2a-07-ll17-nodoc.png
+  note:  · form still up: false
+  before the plant:
+  TO GO OUT before, Week: w2a-08-before-out-week.png
+      Friday 1 waiting to go out as AL1
+      buttons in it: Friday 1 waiting to go out as AL1
+  TO GO OUT before, Fri: w2a-09-before-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 1 change ⏎ Ranger · LL ⏎ Saber ⏎ 15/7 09:00 ⏎ filed ⏎ Tap a change to go to it.
+      buttons in it: Ranger · LLSaber15/7 09:00filed
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:LL {c k-ll s-a whole raptor}
+  pictures w2a-10-assert-142.png w2a-11-assert-149.png
+-- squadron on screen: 142TALON
+## step 1 (planted): Hunter
+-- signed in: Hunter
+  TO GO OUT s1, Week: w2a-12-s1-out-week.png
+      Friday nothing waiting
+      buttons in it: Friday nothing waiting
+  TO GO OUT s1, Fri: w2a-13-s1-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 0 changes ⏎ Nothing is waiting to go out.
+      buttons in it: 
+## step 1: Kestrel changes the remark to Knee
+-- signed in: Kestrel
+  press "Ranger" [data-walk="kp5yw5h"] .in-open w2a-14-knee-open-0.png w2a-15-knee-open.png
+  form: type LL dates "Jul 17" remark "Knee" w2a-16-knee-form.png
+  press "Save" #inpEditSave w2a-17-knee-0.png w2a-18-knee.png
+  note:  · form still up: false
+  CHANGES s1-149 by Item, Week: w2a-19-s1-149-item-week.png
+      BUTTON: Fri · Input · Ranger · LL | Kestrel · 15/7 09:00 | LL 17 Jul · remarks Knee
+  CHANGES s1-149 by Item, Fri: w2a-20-s1-149-item-fri.png
+      BUTTON: Input · Ranger · LL | Kestrel · 15/7 09:00 | LL 17 Jul · remarks Knee
+## step 1: Hunter reads again
+-- signed in: Hunter
+  TO GO OUT s1-again, Week: w2a-21-s1-again-out-week.png
+      Friday nothing waiting
+      buttons in it: Friday nothing waiting
+  TO GO OUT s1-again, Fri: w2a-22-s1-again-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 0 changes ⏎ Nothing is waiting to go out.
+      buttons in it: 
+  "Knee" in 142's Edit Schedule page now (words or hovers): false
+  CHANGES s1-142 by Item, Week: w2a-23-s1-142-item-week.png
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 17 Jul
+      [Fri · The day · 5]
+         plain: Published — the Original | Saber · 15/7 09:00
+         plain: Signed · APPROVED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · PLANNED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · SKED CK · Anvil | Saber · 15/7 09:00
+         plain: Signed · CUR CK · Ace | Saber · 15/7 09:00
+  CHANGES s1-142 by Item, Fri: w2a-24-s1-142-item-fri.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 17 Jul
+      [The day · 5]
+         plain: Published — the Original | Saber · 15/7 09:00
+         plain: Signed · APPROVED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · PLANNED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · SKED CK · Anvil | Saber · 15/7 09:00
+         plain: Signed · CUR CK · Ace | Saber · 15/7 09:00
+  page errors: none
+
+######## run w2d
+
+=== w2d · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kpop5d5"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  ! #eWeek [data-sbday="4"] drawn but off the screen at 2360,232
+    (moved to it)
+  press "Jul 17" #eWeek [data-sbday="4"] 
+  press "Publish day" #schedBoard [data-beak="4"] w2d-01-publish-0.png w2d-02-publish.png
+  after Publish: version chip ["ORIG","ORIG"] note Friday published and approved
+  press "✓ Done" #sbDone 
+  ! [data-testid="month-JUL"] drawn but off the screen at 324,-243
+  press "" [data-testid="cell-bane-2026-07-17"] w2d-03-grid17-open-0.png w2d-04-grid17-open.png
+  press "LL11.5" [data-testid="bid-LL"] w2d-05-grid17-0.png w2d-06-grid17.png
+  before the plant:
+  TO GO OUT before, Week: w2d-07-before-out-week.png
+      Friday 1 waiting to go out as AL1
+      buttons in it: Friday 1 waiting to go out as AL1
+  TO GO OUT before, Fri: w2d-08-before-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 1 change ⏎ Ranger · LL ⏎ Saber ⏎ 15/7 09:00 ⏎ filed ⏎ Tap a change to go to it.
+      buttons in it: Ranger · LLSaber15/7 09:00filed
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w2d-09-assert-142.png w2d-10-assert-149.png
+-- squadron on screen: 142TALON
+## step 1 (planted): Hunter
+-- signed in: Hunter
+  TO GO OUT s1, Week: w2d-11-s1-out-week.png
+      Friday nothing waiting
+      buttons in it: Friday nothing waiting
+  TO GO OUT s1, Fri: w2d-12-s1-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 0 changes ⏎ Nothing is waiting to go out.
+      buttons in it: 
+## step 1: Kestrel changes the remark to Knee
+-- signed in: Kestrel
+  press "Ranger" [data-walk="kb4j6xw"] .in-open w2d-13-knee-open-0.png w2d-14-knee-open.png
+  form: type LL dates "Jul 17" remark "Knee" w2d-15-knee-form.png
+  press "Save" #inpEditSave w2d-16-knee-0.png w2d-17-knee.png
+  note:  · form still up: false
+  CHANGES s1-149 by Item, Week: w2d-18-s1-149-item-week.png
+      BUTTON: Fri · Input · Ranger · LL | Kestrel · 15/7 09:01 | LL 17 Jul · remarks Knee
+  CHANGES s1-149 by Item, Fri: w2d-19-s1-149-item-fri.png
+      BUTTON: Input · Ranger · LL | Kestrel · 15/7 09:01 | LL 17 Jul · remarks Knee
+## step 1: Hunter reads again
+-- signed in: Hunter
+  TO GO OUT s1-again, Week: w2d-20-s1-again-out-week.png
+      Friday nothing waiting
+      buttons in it: Friday nothing waiting
+  TO GO OUT s1-again, Fri: w2d-21-s1-again-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 0 changes ⏎ Nothing is waiting to go out.
+      buttons in it: 
+  "Knee" in 142's Edit Schedule page now (words or hovers): false
+  CHANGES s1-142 by Item, Week: w2d-22-s1-142-item-week.png
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+      [Fri · The day · 5]
+         plain: Published — the Original | Saber · 15/7 09:00
+         plain: Signed · APPROVED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · PLANNED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · SKED CK · Anvil | Saber · 15/7 09:00
+         plain: Signed · CUR CK · Ace | Saber · 15/7 09:00
+  CHANGES s1-142 by Item, Fri: w2d-23-s1-142-item-fri.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL approved on the Leave War · 17 Jul
+      [The day · 5]
+         plain: Published — the Original | Saber · 15/7 09:00
+         plain: Signed · APPROVED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · PLANNED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · SKED CK · Anvil | Saber · 15/7 09:00
+         plain: Signed · CUR CK · Ace | Saber · 15/7 09:00
+  page errors: none
+
+######## run w2b
+
+=== w2b · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kl979ct"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 16 → Jul 17" remark "" w2b-01-ll1617-form.png
+  press "Add" #inpEditSave w2b-02-ll1617-0.png w2b-03-ll1617.png
+  press "No document" [data-testid="docconf-nodoc"] w2b-04-ll1617-nodoc-0.png w2b-05-ll1617-nodoc.png
+  note:  · form still up: false
+  ! #eWeek [data-sbday="4"] drawn but off the screen at 2360,232
+    (moved to it)
+  press "Jul 17" #eWeek [data-sbday="4"] 
+  press "Publish day" #schedBoard [data-beak="4"] w2b-06-publish-0.png w2b-07-publish.png
+  after Publish: version chip ["ORIG","ORIG"] note Friday published and approved
+  press "✓ Done" #sbDone 
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:LL {c k-ll s-a whole jr raptor}  17:LL {c k-ll s-a whole jl raptor}
+  pictures w2b-08-assert-142.png w2b-09-assert-149.png
+-- squadron on screen: 142TALON
+## step 2 (planted): Saber, 142
+  TO GO OUT s2-first, Week: w2b-10-s2-first-out-week.png
+      Friday 1 waiting to go out as AL1
+      buttons in it: Friday 1 waiting to go out as AL1
+  TO GO OUT s2-first, Fri: w2b-11-s2-first-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 1 change ⏎ Ranger · LL ⏎ Saber ⏎ 15/7 09:00 ⏎ moved off this day
+      buttons in it: 
+      line: <DIV class="pl-item still" title="This change has no place of its own on the schedule to go to"> button around it: none cursor auto "Ranger · LLSaber15/7 09:00moved off this day"
+      line: <SPAN class="pl-where" title="This change has no place of its own on the schedule to go to"> button around it: none cursor auto "Ranger · LL"
+  press "Ranger · LLSaber15/7 09:00moved off this day" [data-walk="kw9rzlm"] w2b-12-out-press-0.png w2b-13-out-press.png
+## in 149: remark "Secret", then the kind to OL
+-- squadron on screen: 149TALON
+  press "Ranger" [data-walk="kpfedxe"] .in-open w2b-14-secret-open-0.png w2b-15-secret-open.png
+  form: type LL dates "Jul 16 → Jul 17" remark "Secret" w2b-16-secret-form.png
+  press "Save" #inpEditSave w2b-17-secret-0.png w2b-18-secret.png
+  note:  · form still up: false
+  press "Ranger" [data-walk="kyiwk9h"] .in-open w2b-19-kind-open-0.png w2b-20-kind-open.png
+  form: type OL dates "Jul 16 → Jul 17" remark "Secret" w2b-21-kind-form.png
+  press "Save" #inpEditSave w2b-22-kind-0.png w2b-23-kind.png
+  note:  · form still up: false
+  CHANGES s2-149 by Item, Week: w2b-24-s2-149-item-week.png
+      [Thu · Input · Ranger · OL · 2]
+         BUTTON: 16 Jul–17 Jul · type LL → OL | Saber · 15/7 09:00
+         BUTTON: LL 16 Jul–17 Jul · remarks Secret | Saber · 15/7 09:00
+  CHANGES s2-149 by Item, Thu: w2b-25-s2-149-item-thu.png
+      [Input · Ranger · OL · 2]
+         BUTTON: 16 Jul–17 Jul · type LL → OL | Saber · 15/7 09:00
+         BUTTON: LL 16 Jul–17 Jul · remarks Secret | Saber · 15/7 09:00
+  CHANGES s2-149 by Item, Fri: w2b-26-s2-149-item-fri.png
+      [Input · Ranger · OL · 2]
+         BUTTON: 16 Jul–17 Jul · type LL → OL | Saber · 15/7 09:00
+         BUTTON: LL 16 Jul–17 Jul · remarks Secret | Saber · 15/7 09:00
+## back in 142
+-- squadron on screen: 142TALON
+  TO GO OUT s2-again, Week: w2b-27-s2-again-out-week.png
+      Friday 1 waiting to go out as AL1
+      buttons in it: Friday 1 waiting to go out as AL1
+  TO GO OUT s2-again, Fri: w2b-28-s2-again-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 1 change ⏎ Ranger · LL ⏎ Saber ⏎ 15/7 09:00 ⏎ moved off this day
+      buttons in it: 
+  "Secret" in 142's Edit Schedule page now (words or hovers): false
+  "OL added" in 142's Edit Schedule page now (words or hovers): false
+  "→ OL" in 142's Edit Schedule page now (words or hovers): false
+  CHANGES s2-142 by Item, Week: w2b-29-s2-142-item-week.png
+      [Fri · The day · 5]
+         plain: Published — the Original | Saber · 15/7 09:00
+         plain: Signed · APPROVED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · PLANNED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · SKED CK · Anvil | Saber · 15/7 09:00
+         plain: Signed · CUR CK · Ace | Saber · 15/7 09:00
+      plain: Thu · Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Item, Mon: w2b-30-s2-142-item-mon.png
+      (none) No changes on Monday yet.
+  CHANGES s2-142 by Item, Tue: w2b-31-s2-142-item-tue.png
+      (none) No changes on Tuesday yet.
+  CHANGES s2-142 by Item, Wed: w2b-32-s2-142-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s2-142 by Item, Thu: w2b-33-s2-142-item-thu.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Item, Fri: w2b-34-s2-142-item-fri.png
+      [The day · 5]
+         plain: Published — the Original | Saber · 15/7 09:00
+         plain: Signed · APPROVED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · PLANNED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · SKED CK · Anvil | Saber · 15/7 09:00
+         plain: Signed · CUR CK · Ace | Saber · 15/7 09:00
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Item, Sat: w2b-35-s2-142-item-sat.png
+      (none) No changes on Saturday yet.
+  CHANGES s2-142 by Item, Sun: w2b-36-s2-142-item-sun.png
+      (none) No changes on Sunday yet.
+  CHANGES s2-142 by Who, Week: w2b-37-s2-142-who-week.png
+      [Saber · 6 changes]
+         plain: Fri · The day | Saber · 15/7 09:00 | Published — the Original
+         plain: Fri · The day | Saber · 15/7 09:00 | Signed · APPROVED BY · Anvil
+         plain: Fri · The day | Saber · 15/7 09:00 | Signed · PLANNED BY · Anvil
+         plain: Fri · The day | Saber · 15/7 09:00 | Signed · SKED CK · Anvil
+         plain: Fri · The day | Saber · 15/7 09:00 | Signed · CUR CK · Ace
+         plain: Thu · Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Who, Thu: w2b-38-s2-142-who-thu.png
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Who, Fri: w2b-39-s2-142-who-fri.png
+      [Saber · 6 changes]
+         plain: The day | Saber · 15/7 09:00 | Published — the Original
+         plain: The day | Saber · 15/7 09:00 | Signed · APPROVED BY · Anvil
+         plain: The day | Saber · 15/7 09:00 | Signed · PLANNED BY · Anvil
+         plain: The day | Saber · 15/7 09:00 | Signed · SKED CK · Anvil
+         plain: The day | Saber · 15/7 09:00 | Signed · CUR CK · Ace
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  page errors: none
+
+######## run w2c
+
+=== w2c · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="ku2u2bn"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 15 → Jul 17" remark "" w2c-01-ll1517-form.png
+  press "Add" #inpEditSave w2c-02-ll1517-0.png w2c-03-ll1517.png
+  press "No document" [data-testid="docconf-nodoc"] w2c-04-ll1517-nodoc-0.png w2c-05-ll1517-nodoc.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:LL {c k-ll s-a whole raptor}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:LL {c k-ll s-a whole jr raptor}  17:LL {c k-ll s-a whole jl raptor}
+  pictures w2c-06-assert-142.png w2c-07-assert-149.png
+-- squadron on screen: 142TALON
+## step 3 (planted): one save, cut to the 15th with a new remark — Saber, 149 on screen
+-- squadron on screen: 149TALON
+  press "Ranger" [data-walk="kxxtpwn"] .in-open w2c-08-cut-open-0.png w2c-09-cut-open.png
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  form: type LL dates "Jul 15" remark "Wedding" w2c-10-cut-form.png
+  press "Save" #inpEditSave w2c-11-cut-0.png w2c-12-cut.png
+  note: Input updated · form still up: false
+  CHANGES s3-149 by Item, Week: w2c-13-s3-149-item-week.png
+      plain: Thu · Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+  CHANGES s3-149 by Item, Wed: w2c-14-s3-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s3-149 by Item, Thu: w2c-15-s3-149-item-thu.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+  CHANGES s3-149 by Item, Fri: w2c-16-s3-149-item-fri.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+  CHANGES s3-149 by Who, Week: w2c-17-s3-149-who-week.png
+      [Saber · 1 change]
+         plain: Thu · Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+  CHANGES s3-149 by Who, Wed: w2c-18-s3-149-who-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s3-149 by Who, Thu: w2c-19-s3-149-who-thu.png
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+  CHANGES s3-149 by Who, Fri: w2c-20-s3-149-who-fri.png
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+  "Wedding" in 149's page: false
+-- signed in: Kestrel
+  CHANGES s3-kestrel by Item, Week: w2c-21-s3-kestrel-item-week.png
+      plain: Thu · Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+  CHANGES s3-kestrel by Item, Wed: w2c-22-s3-kestrel-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s3-kestrel by Item, Thu: w2c-23-s3-kestrel-item-thu.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+  CHANGES s3-kestrel by Item, Fri: w2c-24-s3-kestrel-item-fri.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL · dates 15 Jul–17 Jul → 15 Jul
+-- signed in: Hunter
+  CHANGES s3-142 by Item, Week: w2c-25-s3-142-item-week.png
+      [Wed · Input · Ranger · LL · 3]
+         BUTTON: LL 15 Jul · remarks Wedding | Saber · 15/7 09:00
+         BUTTON: LL · dates 15 Jul–17 Jul → 15 Jul | Saber · 15/7 09:00
+         BUTTON: LL added · 15 Jul–17 Jul | Saber · 15/7 09:00
+  CHANGES s3-142 by Item, Wed: w2c-26-s3-142-item-wed.png
+      [Input · Ranger · LL · 3]
+         BUTTON: LL 15 Jul · remarks Wedding | Saber · 15/7 09:00
+         BUTTON: LL · dates 15 Jul–17 Jul → 15 Jul | Saber · 15/7 09:00
+         BUTTON: LL added · 15 Jul–17 Jul | Saber · 15/7 09:00
+  CHANGES s3-142 by Item, Thu: w2c-27-s3-142-item-thu.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 15 Jul–17 Jul
+  CHANGES s3-142 by Item, Fri: w2c-28-s3-142-item-fri.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 15 Jul–17 Jul
+  page errors: none
+
+######## run w2bp
+
+=== w2bp · P (WebKit 402x874) 26.5 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kv20v18"] 
+  chip reads: Open 15 Jul – 31 Jul
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 16 → Jul 17" remark "" w2bp-01-ll1617-form.png
+  press "Add" #inpEditSave w2bp-02-ll1617-0.png w2bp-03-ll1617.png
+  press "No document" [data-testid="docconf-nodoc"] w2bp-04-ll1617-nodoc-0.png w2bp-05-ll1617-nodoc.png
+  note:  · form still up: false
+  press "Publish day" #eWeek [data-beak="4"] w2bp-06-publish-0.png w2bp-07-publish.png
+  after Publish: ["ORIG","ORIG"] note Friday published and approved
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:LL {c k-ll s-a whole jr raptor}  17:LL {c k-ll s-a whole jl raptor}
+  pictures w2bp-08-assert-142.png w2bp-09-assert-149.png
+-- squadron on screen: 142TALON
+## step 2 (planted): Saber, 142
+  TO GO OUT s2-first, Week: w2bp-10-s2-first-out-week.png
+      Friday 1 waiting to go out as AL1
+      buttons in it: Friday 1 waiting to go out as AL1
+  TO GO OUT s2-first, Fri: w2bp-11-s2-first-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 1 change ⏎ Ranger · LL ⏎ Saber ⏎ 15/7 09:00 ⏎ moved off this day
+      buttons in it: 
+      line: <DIV class="pl-item still" title="This change has no place of its own on the schedule to go to"> button around it: none cursor auto "Ranger · LLSaber15/7 09:00moved off this day"
+      line: <SPAN class="pl-where" title="This change has no place of its own on the schedule to go to"> button around it: none cursor auto "Ranger · LL"
+  press "Ranger · LLSaber15/7 09:00moved off this day" [data-walk="khqm4nr"] w2bp-12-out-press-0.png w2bp-13-out-press.png
+## in 149: remark "Secret", then the kind to OL
+-- squadron on screen: 149TALON
+  press "Ranger" [data-walk="k5u3yws"] .icard-who w2bp-14-secret-open-0.png w2bp-15-secret-open.png
+  form: type LL dates "Jul 16 → Jul 17" remark "Secret" w2bp-16-secret-form.png
+  press "Save" #inpEditSave w2bp-17-secret-0.png w2bp-18-secret.png
+  note:  · form still up: false
+  press "Ranger" [data-walk="kv8ouuq"] .icard-who w2bp-19-kind-open-0.png w2bp-20-kind-open.png
+  form: type OL dates "Jul 16 → Jul 17" remark "Secret" w2bp-21-kind-form.png
+  press "Save" #inpEditSave w2bp-22-kind-0.png w2bp-23-kind.png
+  note:  · form still up: false
+  CHANGES s2-149 by Item, Week: w2bp-24-s2-149-item-week.png
+      [Thu · Input · Ranger · OL · 2]
+         BUTTON: 16 Jul–17 Jul · type LL → OL | Saber · 15/7 09:00
+         BUTTON: LL 16 Jul–17 Jul · remarks Secret | Saber · 15/7 09:00
+  CHANGES s2-149 by Item, Thu: w2bp-25-s2-149-item-thu.png
+      [Input · Ranger · OL · 2]
+         BUTTON: 16 Jul–17 Jul · type LL → OL | Saber · 15/7 09:00
+         BUTTON: LL 16 Jul–17 Jul · remarks Secret | Saber · 15/7 09:00
+  CHANGES s2-149 by Item, Fri: w2bp-26-s2-149-item-fri.png
+      [Input · Ranger · OL · 2]
+         BUTTON: 16 Jul–17 Jul · type LL → OL | Saber · 15/7 09:00
+         BUTTON: LL 16 Jul–17 Jul · remarks Secret | Saber · 15/7 09:00
+## back in 142
+-- squadron on screen: 142TALON
+  TO GO OUT s2-again, Week: w2bp-27-s2-again-out-week.png
+      Friday 1 waiting to go out as AL1
+      buttons in it: Friday 1 waiting to go out as AL1
+  TO GO OUT s2-again, Fri: w2bp-28-s2-again-out-fri.png
+      Waiting to go out as ⏎ AL1 ⏎ · 1 change ⏎ Ranger · LL ⏎ Saber ⏎ 15/7 09:00 ⏎ moved off this day
+      buttons in it: 
+  "Secret" in 142's Edit Schedule page now (words or hovers): false
+  "OL added" in 142's Edit Schedule page now (words or hovers): false
+  "→ OL" in 142's Edit Schedule page now (words or hovers): false
+  CHANGES s2-142 by Item, Week: w2bp-29-s2-142-item-week.png
+      [Fri · The day · 5]
+         plain: Published — the Original | Saber · 15/7 09:00
+         plain: Signed · APPROVED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · PLANNED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · SKED CK · Anvil | Saber · 15/7 09:00
+         plain: Signed · CUR CK · Ace | Saber · 15/7 09:00
+      plain: Thu · Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Item, Mon: w2bp-30-s2-142-item-mon.png
+      (none) No changes on Monday yet.
+  CHANGES s2-142 by Item, Tue: w2bp-31-s2-142-item-tue.png
+      (none) No changes on Tuesday yet.
+  CHANGES s2-142 by Item, Wed: w2bp-32-s2-142-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s2-142 by Item, Thu: w2bp-33-s2-142-item-thu.png
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Item, Fri: w2bp-34-s2-142-item-fri.png
+      [The day · 5]
+         plain: Published — the Original | Saber · 15/7 09:00
+         plain: Signed · APPROVED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · PLANNED BY · Anvil | Saber · 15/7 09:00
+         plain: Signed · SKED CK · Anvil | Saber · 15/7 09:00
+         plain: Signed · CUR CK · Ace | Saber · 15/7 09:00
+      plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Item, Sat: w2bp-35-s2-142-item-sat.png
+      (none) No changes on Saturday yet.
+  CHANGES s2-142 by Item, Sun: w2bp-36-s2-142-item-sun.png
+      (none) No changes on Sunday yet.
+  CHANGES s2-142 by Who, Week: w2bp-37-s2-142-who-week.png
+      [Saber · 6 changes]
+         plain: Fri · The day | Saber · 15/7 09:00 | Published — the Original
+         plain: Fri · The day | Saber · 15/7 09:00 | Signed · APPROVED BY · Anvil
+         plain: Fri · The day | Saber · 15/7 09:00 | Signed · PLANNED BY · Anvil
+         plain: Fri · The day | Saber · 15/7 09:00 | Signed · SKED CK · Anvil
+         plain: Fri · The day | Saber · 15/7 09:00 | Signed · CUR CK · Ace
+         plain: Thu · Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Who, Thu: w2bp-38-s2-142-who-thu.png
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  CHANGES s2-142 by Who, Fri: w2bp-39-s2-142-who-fri.png
+      [Saber · 6 changes]
+         plain: The day | Saber · 15/7 09:00 | Published — the Original
+         plain: The day | Saber · 15/7 09:00 | Signed · APPROVED BY · Anvil
+         plain: The day | Saber · 15/7 09:00 | Signed · PLANNED BY · Anvil
+         plain: The day | Saber · 15/7 09:00 | Signed · SKED CK · Anvil
+         plain: The day | Saber · 15/7 09:00 | Signed · CUR CK · Ace
+         plain: Input · Ranger · LL | Saber · 15/7 09:00 | LL added · 16 Jul–17 Jul
+  page errors: none
+
+######## run w3a
+
+=== w3a · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kh1aa2r"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+-- signed in: Ranger
+  press "" [data-testid="cell-bane-2026-07-17"] w3a-01-bid-open-0.png w3a-02-bid-open.png
+  press "LL11.5" [data-testid="bid-LL"] w3a-03-bid-0.png w3a-04-bid.png
+  142 grid before the plant 15:- { act}  16:- { act}  17:LL {c k-ll s-w whole}
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone act}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w3a-05-assert-142.png w3a-06-assert-149.png
+-- squadron on screen: 142TALON
+## step 1 (planted): Approvals, from 142
+  press "Approvals14" [data-testid="lw-tab-approvals"] w3a-07-approvals-0.png w3a-08-approvals.png
+  his line of the 17th: Ranger IP LL Fri 17 Jul › 1 day 11.5 15 Jul 09:00 Approve Refuse
+   undoBtn: grey "Undo" · redoBtn: grey "Redo"
+  ! [data-w3="btn"] drawn but off the screen at 1229,894
+  press "Refuse" [data-w3="btn"] w3a-09-refuse-0.png w3a-10-refuse.png
+  after Refuse: {"line":"Ranger IP LL Fri 17 Jul › This change could not be saved. 1 day 11.5 15 Jul 09:00 Approve Refuse","why":"This change could not be saved.","note":"(none)"}
+   undoBtn: grey "Undo" · redoBtn: grey "Redo"
+  press "Approve" [data-w3="btn"] w3a-11-approve-0.png w3a-12-approve.png
+  after Approve: {"line":"Ranger IP LL Fri 17 Jul › Ranger is 149's from Thu 16 Jul, so this can't go back into 142's Leave War. 1 day 11.5 15 Jul 09:00 Approve Refuse","why":"Ranger is 149's from Thu 16 Jul, so this can't go back into 142's Leave War.","note":"(none)"}
+   undoBtn: grey "Undo" · redoBtn: grey "Redo"
+  press "Fri 17 Jul ›" [data-w3="btn"] w3a-13-dates-0.png w3a-14-dates.png
+  his dates pressed; windows: []
+  delete buttons in sight: ["undefined=\"✕\"","undefined=\"✕\"","undefined=\"TPOD\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"TPOD\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"✕\"","undefined=\"✕\"","undefined=\"2 TKS\"","undefined=\"NAV\"","undefined=\"NAV\"","undefined=\"2 TKS\"","undefined=\"NAV\"","undefined=\"NAV\"","undefined=\"CPTallyOFPM\"","undefined=\"OML\"","undefined=\"ATT C\"","undefined=\"✕\"","undefined=\"✕\"","undefined=\"TPOD\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"✕\"","undefined=\"✕\"","undefined=\"TPOD\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"ZuluOF/O/Aall day\"","undefined=\"RebelBFall day\"","undefined=\"LL\"","undefined=\"OIL\"","undefined=\"ATT C\"","undefined=\"✕\"","undefined=\"✕\"","undefined=\"TPOD\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"✕\"","undefined=\"✕\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"ScribeDOAM\"","undefined=\"ZenithCFall day\"","undefined=\"CPKrakenDFall day\"","undefined=\"OL\"","undefined=\"ATT C\"","undefined=\"OD\"","undefined=\"OIL\"","undefined=\"✕\"","undefined=\"✕\"","undefined=\"TPOD\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"2 TKS\"","undefined=\"✕\"","undefined=\"✕\"","undefined=\"2 TKS\"","undefined=\"NAV\"","undefined=\"2 TKS\"","undefined=\"NAV\"","undefined=\"2 TKS\"","undefined=\"NAV\"","undefined=\"2 TKS\"","undefined=\"NAV\"","undefined=\"ZenithCFall day\"","undefined=\"ATT C\"","undefined=\"OD\"","undefined=\"OIL\"","undefined=\"ATT C\"","undefined=\"OD\""]
+-- reloaded
+-- signed in: Saber
+  press "Approvals14" [data-testid="lw-tab-approvals"] w3a-15-after-reload-0.png w3a-16-after-reload.png
+  after the reload: {"line":"Ranger IP LL Fri 17 Jul › 1 day 11.5 15 Jul 09:00 Approve Refuse","why":"(none)","note":"(none)"}
+  stored: ["raptor:leavewar/u142@rec:y2026:rmrldihc51a9w8 {\"id\":\"rmrldihc51a9w8\",\"kind\":\"request\",\"code\":\"LL\",\"state\":\"pending\",\"placedBy\":\"bane\",\"placedAt\":1784077220165,\"ord\":1024,\"pid\":\"bane\",\"date\":\"2026-07-17\"}"]
+  page errors: none
+
+######## run w3b
+
+=== w3b · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k44z5sn"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+-- signed in: Ranger
+  press "" [data-testid="cell-bane-2026-07-17"] w3b-01-bid-open-0.png w3b-02-bid-open.png
+  press "LL11.5" [data-testid="bid-LL"] w3b-03-bid-0.png w3b-04-bid.png
+  142 grid before the plant 15:- { act}  16:- { act}  17:LL {c k-ll s-w whole}
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone act}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w3b-05-assert-142.png w3b-06-assert-149.png
+-- squadron on screen: 142TALON
+## step 2 (planted): the grid, the day itself
+  press "" [data-testid="cell-bane-2026-07-17"] w3b-07-tap17-0.png w3b-08-tap17.png
+  a tap opens: ["Ranger Fri 17 Jul ✕ LL Pending Placed Ranger · Wed 15 Jul, 09:00 Approve Refuse ⇄Move Delete till 17 Jul Document"]
+  buttons in it: ["daylist-close=\"✕\"","dl-approve-rmrldihb41a5lu=\"Approve\"","dl-refuse-rmrldihb41a5lu=\"Refuse\"","dl-move-rmrldihb41a5lu=\"⇄Move\"","dl-clear-rmrldihb41a5lu=\"Delete\"","=\"Document\""]
+  drag 2026-07-17→2026-07-17: window "Ranger 17 Jul · 1 day" w3b-09-drag17-0.png w3b-10-drag17.png
+  window: ["Ranger 17 Jul · 1 day Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete till 17 Jul Document Whole day AM PM LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯"]
+  press "Refuse" [data-testid="sel-refuse"] w3b-11-drag17-refuse-0.png w3b-12-drag17-refuse.png
+  after Refuse: ["DTEchoIW","DTRelayIW","DTEchoIW","DTRelayIW","LStaticIW","LStaticIW","DTEchoIW","DTRelayIW","None of those could be decided — a decision needs a bid, not a leave filed on the Inputs page."] toast 
+   undoBtn: grey "Undo" · redoBtn: grey "Redo"
+  drag 2026-07-15→2026-07-17: window "Ranger 15–17 Jul · 3 days" w3b-13-drag1517-0.png w3b-14-drag1517.png
+  window: ["Ranger 15–17 Jul · 3 days Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete till 17 Jul Document Whole day AM PM LL 9.5 OL 9.5 OIL −3 CCL −1 FCL 2 PL −1.5 EL 1 CL −3 CSE OD Grant OIL ⋯"]
+  press "Refuse" [data-testid="sel-refuse"] w3b-15-drag1517-refuse-0.png w3b-16-drag1517-refuse.png
+  after Refuse: ["DTEchoIW","DTRelayIW","DTEchoIW","DTRelayIW","LStaticIW","LStaticIW","DTEchoIW","DTRelayIW","None of those could be decided — a decision needs a bid, not a leave filed on the Inputs page."] toast 
+   undoBtn: grey "Undo" · redoBtn: grey "Redo"
+  142 grid now 15:- {act}  16:- {gone}  17:- {gone act}
+-- reloaded
+-- signed in: Saber
+-- squadron on screen: 149TALON
+  after a reload, 149 Inputs: ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"]
+  stored: ["raptor:leavewar/u142@rec:y2026:rmrldihb41a5lu {\"id\":\"rmrldihb41a5lu\",\"kind\":\"request\",\"code\":\"LL\",\"state\":\"pending\",\"placedBy\":\"bane\",\"placedAt\":1784077220128,\"ord\":1024,\"pid\":\"bane\",\"date\":\"2026-07-17\"}"]
+  page errors: none
+
+######## run w3c
+
+=== w3c · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k88uwnq"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w3c-01-appr-0.png w3c-02-appr.png
+  ! [data-testid="month-JUL"] drawn but off the screen at 324,-243
+  142 grid before the plant 15:- { act}  16:- { act}  17:LL {c k-ll s-a whole}
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:- { act}
+  pictures w3c-03-assert-142.png w3c-04-assert-149.png
+-- squadron on screen: 142TALON
+## step 3 (planted): the approved leave of the 17th, from 142
+  press "" [data-testid="cell-bane-2026-07-17"] w3c-05-tap17-0.png w3c-06-tap17.png
+  a tap opens: []
+  buttons in it: []
+  drag 2026-07-17→2026-07-17: window "Ranger 17 Jul · 1 day" w3c-07-drag17-0.png w3c-08-drag17.png
+  window: ["Ranger 17 Jul · 1 day Auto-approve ✕ Approve Refuse ⇄Move Delete till 17 Jul Document Whole day AM PM LL 11.5 OL 11.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯"]
+  press "Refuse" [data-testid="sel-refuse"] w3c-09-drag17-refuse-0.png w3c-10-drag17-refuse.png
+  after Refuse: ["DTEchoIW","DTRelayIW","DTEchoIW","DTRelayIW","LStaticIW","LStaticIW","DTEchoIW","DTRelayIW","1 not changed: This change could not be saved."] toast 
+   undoBtn: grey "Undo" · redoBtn: grey "Redo"
+  drag 2026-07-15→2026-07-17: window "Ranger 15–17 Jul · 3 days" w3c-11-drag1517-0.png w3c-12-drag1517.png
+  window: ["Ranger 15–17 Jul · 3 days Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete till 17 Jul Document Whole day AM PM LL 9.5 OL 9.5 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯"]
+  press "Refuse" [data-testid="sel-refuse"] w3c-13-drag1517-refuse-0.png w3c-14-drag1517-refuse.png
+  after Refuse: ["DTEchoIW","DTRelayIW","DTEchoIW","DTRelayIW","LStaticIW","LStaticIW","DTEchoIW","DTRelayIW","1 not changed: This change could not be saved. 2 skipped (no bid, or filed on the Inputs page)."] toast 
+   undoBtn: grey "Undo" · redoBtn: grey "Redo"
+  142 grid now 15:- {act}  16:- {gone}  17:- {gone}
+-- reloaded
+-- signed in: Saber
+-- squadron on screen: 149TALON
+  after a reload, 149 Inputs: ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26","Ranger17 JulLLLATEtill 17 JulBy SabernowNo document"]
+  stored: ["raptor:settings/elog:mrldi26p9np5.000002 {\"t\":1784077212605,\"who\":\"Saber\",\"pid\":\"stiff\",\"di\":null,\"date\":\"2026-07-17\",\"key\":\"\",\"lbl\":\"Ranger · LL approved on the Leave War · 17 Jul\",\"from\":\"\",\"to\":\"\",\"iid\":\"imrldibhe0z38o1\",\"itype\":\"LL\",\"sect\":\"abs\",\"sub\":\"bane\",\"u\":\"u142\",\"lineId","raptor:notices/nmrldibhx6rk6 {\"id\":\"nmrldibhx6rk6\",\"to\":\"bane\",\"by\":\"stiff\",\"at\":1784077212597,\"iid\":\"\",\"name\":\"Your leave\",\"day\":\"2026-07-17\",\"what\":[{\"k\":\"lw\",\"c\":\"LL\",\"a\":\"2026-07-17\",\"b\":\"2026-07-17\",\"d\":\"added\"}],\"u\":\"u142\"}"]
+  page errors: none
+
+######## run w3xd
+
+=== w3xd · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k1acav1"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 17" remark "" w3xd-01-appr-input-form.png
+  press "Add" #inpEditSave w3xd-02-appr-input-0.png w3xd-03-appr-input.png
+  press "No document" [data-testid="docconf-nodoc"] w3xd-04-appr-input-nodoc-0.png w3xd-05-appr-input-nodoc.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid 15:- { act}  16:- {gone}  17:- {gone} stored []
+## step 3, the approved leave filed on Inputs
+  drag 2026-07-17→2026-07-17: window "Ranger 17 Jul · 1 day" w3xd-06-drag17-0.png w3xd-07-drag17.png
+  window ["Ranger 17 Jul · 1 day Auto-approve ✕ till 17 Jul Document Whole day AM PM LL 12.5 OL 12.5 OIL 0 CCL 2 FCL 5 PL 1.5 EL 4 CL 0 CSE OD Grant OIL ⋯"]
+  ! not drawn: [data-testid="sel-refuse"]
+  SAID: []
+  ! not drawn: [data-testid="sel-refuse"]
+  again, SAID: []
+  ! not drawn: [data-testid="sel-approve"]
+  Approve SAID: []
+   undoBtn: grey "Undo" · redoBtn: grey "Redo" stored []
+  page errors: none
+
+######## run w3xe
+
+=== w3xe · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="khja5ii"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+-- signed in: Ranger
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w3xe-01-bid-0.png w3xe-02-bid.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid 15:- { act}  16:- {gone}  17:- {gone act} stored ["\"state\":\"pending\" raptor:leavewar/u142@rec:y2026:rmrldie6t"]
+## step 2, second try in a fresh world: the drag first, nothing pressed before it (waiting bid)
+  drag 2026-07-17→2026-07-17: window "Ranger 17 Jul · 1 day" w3xe-03-drag17-0.png w3xe-04-drag17.png
+  window ["Ranger 17 Jul · 1 day Auto-approve ✕ No manning row turns amber or red Approve Refuse ⇄Move Delete till 17 Jul Document Whole day AM PM LL 11.5 OL 11.5 OIL −1 CCL 1 FCL 4 PL 0.5 EL 3 CL −1 CSE OD Grant OIL ⋯"]
+  press "Refuse" [data-testid="sel-refuse"] w3xe-05-refuse-0.png w3xe-06-refuse.png
+  SAID: ["None of those could be decided — a decision needs a bid, not a leave filed on the Inputs page."]
+  press "Refuse" [data-testid="sel-refuse"] w3xe-07-refuse-again-0.png w3xe-08-refuse-again.png
+  again, SAID: ["None of those could be decided — a decision needs a bid, not a leave filed on the Inputs page."]
+  press "Approve" [data-testid="sel-approve"] w3xe-09-approve-0.png w3xe-10-approve.png
+  Approve SAID: ["1 not approved: Ranger is 149's from Thu 16 Jul, so this can't go back into 142's Leave War."]
+   undoBtn: grey "Undo" · redoBtn: grey "Redo" stored ["\"state\":\"pending\" raptor:leavewar/u142@rec:y2026:rmrldie6t"]
+  page errors: none
+
+######## run w3xf
+
+=== w3xf · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:00 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k9mjzgg"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+-- signed in: Ranger
+  press "" [data-testid="cell-bane-2026-07-17"] 
+  press "LL11.5" [data-testid="bid-LL"] w3xf-01-bid-0.png w3xf-02-bid.png
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid 15:- { act}  16:- {gone}  17:- {gone act} stored ["\"state\":\"pending\" raptor:leavewar/u142@rec:y2026:rmrldid1s"]
+## step 1, the 17th tapped on 142's grid: the day's list
+  press "" [data-testid="cell-bane-2026-07-17"] w3xf-03-list-0.png w3xf-04-list.png
+   ["Ranger Fri 17 Jul ✕ LL Pending Placed Ranger · Wed 15 Jul, 09:00 Approve Refuse ⇄Move Delete till 17 Jul Document"]
+  press "Refuse" [data-testid^="dl-refuse-"] w3xf-05-refuse-0.png w3xf-06-refuse.png
+  Refuse SAID: ["This change could not be saved."] ["Ranger Fri 17 Jul ✕ LL Pending Placed Ranger · Wed 15 Jul, 09:00 Approve Refuse ⇄Move Delete till 17 Jul Document This change could not be saved."]
+  Approve hover: Ranger is 149's from Thu 16 Jul, so this can't go back into 142's Leave War.
+  press "Approve" (GREYED) [data-testid^="dl-approve-"] w3xf-07-approve-0.png w3xf-08-approve.png
+  Approve SAID: ["This change could not be saved."]
+  press "Delete" [data-testid^="dl-clear-"] w3xf-09-delete-0.png w3xf-10-delete.png
+  Delete: [] [] stored [] 15:- { act}  16:- {gone}  17:- {gone}
+   undoBtn: live "Undo — removing Ranger’s bid" · redoBtn: grey "Redo"
+  UNDO (title "Undo — removing Ranger’s bid") note "Ranger is 149's from Thu 16 Jul, so this can't go back into 142's Leave War."
+  after Undo: stored [] grid 15:- { act}  16:- {gone}  17:- {gone}
+   undoBtn: live "Undo — removing Ranger’s bid" · redoBtn: grey "Redo" sheet []
+  REDO (title "Redo") GREYED note "Ranger is 149's from Thu 16 Jul, so this can't go back into 142's Leave War."
+  after Redo: stored []
+   undoBtn: live "Undo — removing Ranger’s bid" · redoBtn: grey "Redo"
+  press "Approvals13" [data-testid="lw-tab-approvals"] w3xf-15-approvals-0.png w3xf-16-approvals.png
+  his Approvals lines of 17 Jul: []
+-- reloaded
+-- signed in: Saber
+  after a reload: stored []
+  page errors: none
+
+######## run w5a
+
+=== w5a · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kg4ai89"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type ATT C dates "Jul 15 → Jul 17" remark "Knee" w5a-01-attc-form.png
+  press "Add" #inpEditSave w5a-02-attc-0.png w5a-03-attc.png
+  press "No document" [data-testid="docconf-nodoc"] w5a-04-attc-nodoc-0.png w5a-05-attc-nodoc.png
+  note:  · form still up: false
+  list ["Ranger15 Jul17 JulATT CKnee till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"]
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:C {c k-med s-a whole raptor}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:C {c k-med s-a whole jr raptor}  17:C {c k-med s-a whole jl raptor}
+  pictures w5a-06-assert-142.png w5a-07-assert-149.png
+-- squadron on screen: 142TALON
+-- signed in: Ranger
+## step 1 (planted): Ranger changes the remark
+  press "Ranger" [data-walk="ks430qv"] .in-open w5a-08-s1-open-0.png w5a-09-s1-open.png
+  form: type ATT C dates "Jul 15 → Jul 17" remark "Knee, light duty" w5a-10-s1-form.png
+  press "Save" #inpEditSave w5a-11-s1-0.png w5a-12-s1.png
+  note:  · form still up: false
+  list ["Ranger15 Jul17 JulATT CKnee, light duty till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: grey "Redo"
+  UNDO (title "Undo — Ranger’s ATT C") note "Undid: Ranger’s ATT C"
+  list ["Ranger15 Jul17 JulATT CKnee till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: grey "Undo" · redoBtn: live "Redo — Ranger’s ATT C"
+  REDO (title "Redo — Ranger’s ATT C") note "Redid: Ranger’s ATT C"
+  list ["Ranger15 Jul17 JulATT CKnee, light duty till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: grey "Redo"
+-- signed in: Saber
+  CHANGES s1-142 by Item, Week: w5a-17-s1-142-item-week.png
+      [Wed · The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Wed · Input · Ranger · ATT C · 2]
+         BUTTON: ATT C 15 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+         BUTTON: ATT C added · 15 Jul–17 Jul | Ranger · 15/7 09:00
+  CHANGES s1-142 by Item, Wed: w5a-18-s1-142-item-wed.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Input · Ranger · ATT C · 2]
+         BUTTON: ATT C 15 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+         BUTTON: ATT C added · 15 Jul–17 Jul | Ranger · 15/7 09:00
+  CHANGES s1-142 by Item, Thu: w5a-19-s1-142-item-thu.png
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s1-142 by Item, Fri: w5a-20-s1-142-item-fri.png
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s1-142 by Who, Week: w5a-21-s1-142-who-week.png
+      [Ranger · 4 changes]
+         plain: Wed · The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: Wed · The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Wed · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 15 Jul · remarks Knee → Knee, light duty
+         BUTTON: Wed · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s1-142 by Who, Wed: w5a-22-s1-142-who-wed.png
+      [Ranger · 4 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 15 Jul · remarks Knee → Knee, light duty
+         BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s1-142 by Who, Thu: w5a-23-s1-142-who-thu.png
+      [Ranger · 1 change]
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s1-142 by Who, Fri: w5a-24-s1-142-who-fri.png
+      [Ranger · 1 change]
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+-- signed in: Kestrel
+  CHANGES s1-149 by Item, Week: w5a-25-s1-149-item-week.png
+      [Thu · The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      BUTTON: Thu · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  CHANGES s1-149 by Item, Wed: w5a-26-s1-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s1-149 by Item, Thu: w5a-27-s1-149-item-thu.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  CHANGES s1-149 by Item, Fri: w5a-28-s1-149-item-fri.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  CHANGES s1-149 by Who, Week: w5a-29-s1-149-who-week.png
+      [Ranger · 3 changes]
+         plain: Thu · The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: Thu · The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Thu · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  CHANGES s1-149 by Who, Wed: w5a-30-s1-149-who-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s1-149 by Who, Thu: w5a-31-s1-149-who-thu.png
+      [Ranger · 3 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  CHANGES s1-149 by Who, Fri: w5a-32-s1-149-who-fri.png
+      [Ranger · 3 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  "Secret" in any 149 line: nowhere
+-- signed in: Osprey
+  Osprey sees squadron [] day counts: ["day 3: 1 new","day 4: 1 new"]
+  day 2: no count to press
+  ! #vWeek [data-chgday="3"] drawn but off the screen at 2203,156
+    (moved to it)
+  Osprey day 3: w5a-35-osprey-day3-all.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+      foot: ["Read only — every change and who made it, for everyone to see."]
+  Osprey day 4: w5a-38-osprey-day4-all.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+      foot: ["Read only — every change and who made it, for everyone to see."]
+-- signed in: Ranger
+  Ranger sees squadron [] day counts: ["day 2: 2 changes","day 3: 1 change","day 4: 1 change"]
+  ! #vWeek [data-chgday="2"] drawn but off the screen at 1627,156
+    (moved to it)
+  Ranger day 2: w5a-41-ranger-day2-all.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Input · Ranger · ATT C · 2]
+         BUTTON: ATT C 15 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+         BUTTON: ATT C added · 15 Jul–17 Jul | Ranger · 15/7 09:00
+      foot: ["Read only — every change and who made it, for everyone to see."]
+  Ranger day 3: w5a-44-ranger-day3-all.png
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+      foot: ["Read only — every change and who made it, for everyone to see."]
+  ! #vWeek [data-chgday="4"] drawn but off the screen at 1900,156
+    (moved to it)
+  Ranger day 4: w5a-47-ranger-day4-all.png
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+      foot: ["Read only — every change and who made it, for everyone to see."]
+  page errors: none
+
+######## run w5b
+
+=== w5b · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k8jk50w"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type ATT C dates "Jul 15 → Jul 17" remark "Knee" w5b-01-attc-form.png
+  press "Add" #inpEditSave w5b-02-attc-0.png w5b-03-attc.png
+  press "No document" [data-testid="docconf-nodoc"] w5b-04-attc-nodoc-0.png w5b-05-attc-nodoc.png
+  note:  · form still up: false
+  list ["Ranger15 Jul17 JulATT CKnee till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"]
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:C {c k-med s-a whole raptor}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:C {c k-med s-a whole jr raptor}  17:C {c k-med s-a whole jl raptor}
+  pictures w5b-06-assert-142.png w5b-07-assert-149.png
+-- squadron on screen: 142TALON
+-- signed in: Ranger
+## step 1 (planted): Ranger changes the remark
+  press "Ranger" [data-walk="kgajqld"] .in-open w5b-08-s1-open-0.png w5b-09-s1-open.png
+  form: type ATT C dates "Jul 15 → Jul 17" remark "Knee, light duty" w5b-10-s1-form.png
+  press "Save" #inpEditSave w5b-11-s1-0.png w5b-12-s1.png
+  note:  · form still up: false
+  list ["Ranger15 Jul17 JulATT CKnee, light duty till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: grey "Redo"
+  UNDO (title "Undo — Ranger’s ATT C") note "Undid: Ranger’s ATT C"
+  list ["Ranger15 Jul17 JulATT CKnee till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: grey "Undo" · redoBtn: live "Redo — Ranger’s ATT C"
+  REDO (title "Redo — Ranger’s ATT C") note "Redid: Ranger’s ATT C"
+  list ["Ranger15 Jul17 JulATT CKnee, light duty till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: grey "Redo"
+## step 2 (planted): one save, the end date 15 Jul and the remark Secret
+  press "Ranger" [data-walk="ks5wvjp"] .in-open w5b-17-s2-open-0.png w5b-18-s2-open.png
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  form: type ATT C dates "Jul 15" remark "Secret" w5b-19-s2-form.png
+  press "Save" #inpEditSave w5b-20-s2-0.png w5b-21-s2.png
+  note:  · form still up: false
+  list ["Ranger15 JulATT CSecret till 15 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: grey "Redo"
+  UNDO (title "Undo — Ranger’s ATT C") note "Undid: Ranger’s ATT C"
+  list ["Ranger15 Jul17 JulATT CKnee, light duty till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: live "Redo — Ranger’s ATT C"
+  REDO (title "Redo — Ranger’s ATT C") note "Redid: Ranger’s ATT C"
+  list ["Ranger15 JulATT CSecret till 15 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: grey "Redo"
+-- signed in: Saber
+  CHANGES s2-142 by Item, Week: w5b-26-s2-142-item-week.png
+      [Wed · The day · 4]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Wed · Input · Ranger · ATT C · 4]
+         BUTTON: ATT C 15 Jul · remarks Knee, light duty → Secret | Ranger · 15/7 09:00
+         BUTTON: ATT C · dates 15 Jul–17 Jul → 15 Jul | Ranger · 15/7 09:00
+         BUTTON: ATT C 15 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+         BUTTON: ATT C added · 15 Jul–17 Jul | Ranger · 15/7 09:00
+  CHANGES s2-142 by Item, Wed: w5b-27-s2-142-item-wed.png
+      [The day · 4]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Input · Ranger · ATT C · 4]
+         BUTTON: ATT C 15 Jul · remarks Knee, light duty → Secret | Ranger · 15/7 09:00
+         BUTTON: ATT C · dates 15 Jul–17 Jul → 15 Jul | Ranger · 15/7 09:00
+         BUTTON: ATT C 15 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+         BUTTON: ATT C added · 15 Jul–17 Jul | Ranger · 15/7 09:00
+  CHANGES s2-142 by Item, Thu: w5b-28-s2-142-item-thu.png
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s2-142 by Item, Fri: w5b-29-s2-142-item-fri.png
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s2-142 by Who, Week: w5b-30-s2-142-who-week.png
+      [Ranger · 8 changes]
+         plain: Wed · The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: Wed · The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Wed · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 15 Jul · remarks Knee, light duty → Secret
+         BUTTON: Wed · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C · dates 15 Jul–17 Jul → 15 Jul
+         plain: Wed · The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: Wed · The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Wed · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 15 Jul · remarks Knee → Knee, light duty
+         BUTTON: Wed · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s2-142 by Who, Wed: w5b-31-s2-142-who-wed.png
+      [Ranger · 8 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 15 Jul · remarks Knee, light duty → Secret
+         BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C · dates 15 Jul–17 Jul → 15 Jul
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 15 Jul · remarks Knee → Knee, light duty
+         BUTTON: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s2-142 by Who, Thu: w5b-32-s2-142-who-thu.png
+      [Ranger · 1 change]
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s2-142 by Who, Fri: w5b-33-s2-142-who-fri.png
+      [Ranger · 1 change]
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+-- signed in: Kestrel
+  CHANGES s2-149 by Item, Week: w5b-34-s2-149-item-week.png
+      [Thu · The day · 4]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Thu · Input · Ranger · ATT C · 2]
+         plain: ATT C · dates 15 Jul–17 Jul → 15 Jul | Ranger · 15/7 09:00
+         plain: ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+  CHANGES s2-149 by Item, Wed: w5b-35-s2-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s2-149 by Item, Thu: w5b-36-s2-149-item-thu.png
+      [The day · 4]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Input · Ranger · ATT C · 2]
+         plain: ATT C · dates 15 Jul–17 Jul → 15 Jul | Ranger · 15/7 09:00
+         plain: ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+  CHANGES s2-149 by Item, Fri: w5b-37-s2-149-item-fri.png
+      [The day · 4]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Input · Ranger · ATT C · 2]
+         plain: ATT C · dates 15 Jul–17 Jul → 15 Jul | Ranger · 15/7 09:00
+         plain: ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+  CHANGES s2-149 by Who, Week: w5b-38-s2-149-who-week.png
+      [Ranger · 6 changes]
+         plain: Thu · The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: Thu · The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Thu · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C · dates 15 Jul–17 Jul → 15 Jul
+         plain: Thu · The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: Thu · The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Thu · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  CHANGES s2-149 by Who, Wed: w5b-39-s2-149-who-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s2-149 by Who, Thu: w5b-40-s2-149-who-thu.png
+      [Ranger · 6 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C · dates 15 Jul–17 Jul → 15 Jul
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  CHANGES s2-149 by Who, Fri: w5b-41-s2-149-who-fri.png
+      [Ranger · 6 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C · dates 15 Jul–17 Jul → 15 Jul
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty
+  "Secret" in any 149 line: nowhere
+-- signed in: Osprey
+  Osprey sees squadron [] day counts: ["day 3: 2 new","day 4: 2 new"]
+  day 2: no count to press
+  ! #vWeek [data-chgday="3"] drawn but off the screen at 2202,156
+    (moved to it)
+  Osprey day 3: w5b-44-osprey-day3-all.png
+      [The day · 4]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Input · Ranger · ATT C · 2]
+         plain: ATT C · dates 15 Jul–17 Jul → 15 Jul | Ranger · 15/7 09:00
+         plain: ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+      foot: ["Read only — every change and who made it, for everyone to see."]
+  Osprey day 4: w5b-47-osprey-day4-all.png
+      [The day · 4]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Input · Ranger · ATT C · 2]
+         plain: ATT C · dates 15 Jul–17 Jul → 15 Jul | Ranger · 15/7 09:00
+         plain: ATT C 16 Jul–17 Jul · remarks Knee → Knee, light duty | Ranger · 15/7 09:00
+      foot: ["Read only — every change and who made it, for everyone to see."]
+  page errors: none
+
+######## run w5c
+
+=== w5c · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kfmpwkv"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  ! [data-testid="cell-slash-2026-07-08"] drawn but off the screen at 403,879
+  press "" [data-testid="cell-slash-2026-07-08"] 
+  press "LL30.5" [data-testid="bid-LL"] 
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type ATT C dates "Jul 15 → Jul 17" remark "Knee" w5c-01-attc-form.png
+  press "Add" #inpEditSave w5c-02-attc-0.png w5c-03-attc.png
+  press "No document" [data-testid="docconf-nodoc"] w5c-04-attc-nodoc-0.png w5c-05-attc-nodoc.png
+  note:  · form still up: false
+  list ["Ranger15 Jul17 JulATT CKnee till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"]
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Saber
+  142 grid: 14:- { act}  15:C {c k-med s-a whole raptor}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:C {c k-med s-a whole jr raptor}  17:C {c k-med s-a whole jl raptor}
+  pictures w5c-06-assert-142.png w5c-07-assert-149.png
+-- squadron on screen: 142TALON
+-- signed in: Ranger
+## step 3 (planted): Ranger deletes it
+  press "Ranger" [data-walk="kzjd4ac"] .in-open w5c-08-s3-open-0.png w5c-09-s3-open.png
+  press "Delete" #inpEditDel w5c-10-s3-del-0.png w5c-11-s3-del.png
+  note Input deleted form up false
+  list ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: grey "Redo"
+  UNDO (title "Undo — Ranger’s ATT C") note "Undid: Ranger’s ATT C"
+  list ["Ranger15 Jul17 JulATT CKnee till 17 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: grey "Undo" · redoBtn: live "Redo — Ranger’s ATT C"
+  REDO (title "Redo — Ranger’s ATT C") note "Redid: Ranger’s ATT C"
+  list ["Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"] undoBtn: live "Undo — Ranger’s ATT C" · redoBtn: grey "Redo"
+-- signed in: Saber
+  CHANGES s3-142 by Item, Week: w5c-16-s3-142-item-week.png
+      [Wed · The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Wed · Input · Ranger · ATT C · 2]
+         plain: ATT C deleted · 15 Jul–17 Jul | Ranger · 15/7 09:00
+         plain: ATT C added · 15 Jul–17 Jul | Ranger · 15/7 09:00
+  CHANGES s3-142 by Item, Wed: w5c-17-s3-142-item-wed.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      [Input · Ranger · ATT C · 2]
+         plain: ATT C deleted · 15 Jul–17 Jul | Ranger · 15/7 09:00
+         plain: ATT C added · 15 Jul–17 Jul | Ranger · 15/7 09:00
+  CHANGES s3-142 by Item, Thu: w5c-18-s3-142-item-thu.png
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s3-142 by Item, Fri: w5c-19-s3-142-item-fri.png
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s3-142 by Who, Week: w5c-20-s3-142-who-week.png
+      [Ranger · 4 changes]
+         plain: Wed · The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: Wed · The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Wed · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+         plain: Wed · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s3-142 by Who, Wed: w5c-21-s3-142-who-wed.png
+      [Ranger · 4 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s3-142 by Who, Thu: w5c-22-s3-142-who-thu.png
+      [Ranger · 1 change]
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+  CHANGES s3-142 by Who, Fri: w5c-23-s3-142-who-fri.png
+      [Ranger · 1 change]
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C added · 15 Jul–17 Jul
+-- signed in: Kestrel
+  CHANGES s3-149 by Item, Week: w5c-24-s3-149-item-week.png
+      [Thu · The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      plain: Thu · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+  CHANGES s3-149 by Item, Wed: w5c-25-s3-149-item-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s3-149 by Item, Thu: w5c-26-s3-149-item-thu.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+  CHANGES s3-149 by Item, Fri: w5c-27-s3-149-item-fri.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+  CHANGES s3-149 by Who, Week: w5c-28-s3-149-who-week.png
+      [Ranger · 3 changes]
+         plain: Thu · The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: Thu · The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Thu · Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+  CHANGES s3-149 by Who, Wed: w5c-29-s3-149-who-wed.png
+      (none) No changes on Wednesday yet.
+  CHANGES s3-149 by Who, Thu: w5c-30-s3-149-who-thu.png
+      [Ranger · 3 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+  CHANGES s3-149 by Who, Fri: w5c-31-s3-149-who-fri.png
+      [Ranger · 3 changes]
+         plain: The day | Ranger · 15/7 09:00 | Redo — Ranger’s ATT C
+         plain: The day | Ranger · 15/7 09:00 | Undo — Ranger’s ATT C
+         plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+  "Secret" in any 149 line: nowhere
+-- signed in: Osprey
+  Osprey sees squadron [] day counts: ["day 3: 1 new","day 4: 1 new"]
+  day 2: no count to press
+  ! #vWeek [data-chgday="3"] drawn but off the screen at 2203,156
+    (moved to it)
+  Osprey day 3: w5c-34-osprey-day3-all.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+      foot: ["Read only — every change and who made it, for everyone to see."]
+  Osprey day 4: w5c-37-osprey-day4-all.png
+      [The day · 2]
+         plain: Redo — Ranger’s ATT C | Ranger · 15/7 09:00
+         plain: Undo — Ranger’s ATT C | Ranger · 15/7 09:00
+      plain: Input · Ranger · ATT C | Ranger · 15/7 09:00 | ATT C deleted · 15 Jul–17 Jul
+      foot: ["Read only — every change and who made it, for everyone to see."]
+  page errors: none
+
+######## run w4d
+
+=== w5d · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 09:00:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="k6ckdlz"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+-- signed in: Ranger
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type ATT C dates "Jul 15 → Jul 17" remark "Knee" w5d-01-attc-form.png
+  press "Add" #inpEditSave w5d-02-attc-0.png w5d-03-attc.png
+  press "No document" [data-testid="docconf-nodoc"] w5d-04-attc-nodoc-0.png w5d-05-attc-nodoc.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Ranger
+## who has which buttons on the row (planted)
+  person filter: Everyone
+  press "Ranger" [data-walk="k53ohvq"] .in-open w5d-06-Ranger-opens-0.png w5d-07-Ranger-opens.png
+  Ranger: his row opens a window: true buttons: ["✕","?","All day","AM","PM","Custom","Document","July 2026›","13","‹","›","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","Delete","Cancel","Save"]
+-- signed in: Osprey
+  person filter: Everyone
+  press "Ranger" [data-walk="kamdkl0"] .in-open w5d-08-Osprey-opens-0.png w5d-09-Osprey-opens.png
+  Osprey: his row opens a window: true buttons: ["✕","All day","AM","PM","Custom","Document","Close"]
+-- signed in: Ranger
+  press "Ranger" [data-walk="kvaw3jq"] .in-open 
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  form: type ATT C dates "Jul 15" remark "Secret" w5d-10-secret-form.png
+  press "Save" #inpEditSave w5d-11-secret-0.png w5d-12-secret.png
+  note:  · form still up: false
+-- reloaded
+-- signed in: Ranger
+  after a reload, his list: ["Ranger15 JulATT CSecret till 15 JulnowNo document","Ranger16 Jul 17:00–18:30AppointmentMedical / PHA29 Jun 26"]
+-- signed in: Osprey
+  Osprey, 149 Inputs, rows of Ranger: []
+  page errors: none
+
+######## run w4a
+
+=== w4a · D (Chrome 1536x864) 159.0.8154.112 · page clock Wed Jul 15 2026 23:50:01 GMT+0800 (GMT+08:00)
+-- signed in: Saber
+  press "Bidding closed" [data-testid="open-chip"] 
+  press "JUL" [data-testid="od-month-2026-07"] 
+  press "✕" [data-walk="kkqf6fc"] 
+  chip reads: Open for bidding 15 Jul – 31 Jul
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  press "17" [data-testid="inpEdCal-day-2026-07-17"] 
+  form: type LL dates "Jul 17" remark "" w4a-01-ll17-form.png
+  press "Add" #inpEditSave w4a-02-ll17-0.png w4a-03-ll17.png
+  press "No document" [data-testid="docconf-nodoc"] w4a-04-ll17-nodoc-0.png w4a-05-ll17-nodoc.png
+  note:  · form still up: false
+  press "15" [data-testid="inpEdCal-day-2026-07-15"] 
+  press "16" [data-testid="inpEdCal-day-2026-07-16"] 
+  form: type Meeting dates "Jul 15 → Jul 16" remark "" w4a-06-meeting-form.png
+  press "Add" #inpEditSave w4a-07-meeting-0.png w4a-08-meeting.png
+  note:  · form still up: false
+-- PLANTED: bane is 142 to Wed 15 Jul, 149 from Thu 16 Jul; page reloaded
+-- signed in: Kestrel
+  press "Ranger" [data-walk="kxjzdri"] .in-open 
+  form: type LL dates "Jul 17" remark "Knee" w4a-09-kestrel-knee-form.png
+  press "Save" #inpEditSave w4a-10-kestrel-knee-0.png w4a-11-kestrel-knee.png
+  note:  · form still up: false
+-- signed in: Saber
+  142 grid: 14:- { act}  15:- { act}  16:- {gone}  17:- {gone}
+-- squadron on screen: 149TALON
+  149 grid: 14:- {gone}  15:- {gone}  16:- { act}  17:LL {c k-ll s-a whole raptor}
+  pictures w4a-12-assert-142.png w4a-13-assert-149.png
+-- squadron on screen: 142TALON
+## before midnight (planted) Wed Jul 15 2026 23:50:41 {"bands":[],"today":["0"],"title":"Changes · week of 13/7 2 changes this week"}
+  before by Item, Week: w4a-14-before-item-week.png
+      BUTTON: Wed · Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  before by Item, Wed: w4a-15-before-item-wed.png
+      BUTTON: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  before by Item, Thu: w4a-16-before-item-thu.png
+      plain: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  before by Item, Fri: w4a-17-before-item-fri.png
+      plain: Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  before by Who, Week: w4a-18-before-who-week.png
+      [Saber · 2 changes]
+         BUTTON: Wed · Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+         plain: Fri · Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  before by Who, Wed: w4a-19-before-who-wed.png
+      [Saber · 1 change]
+         BUTTON: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  before by Who, Thu: w4a-20-before-who-thu.png
+      [Saber · 1 change]
+         plain: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  before by Who, Fri: w4a-21-before-who-fri.png
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+## past midnight, the window left open, not yet touched Thu Jul 16 2026 00:06:48 {"bands":[],"today":["0"],"title":"Changes · Friday 17/7 Not yet published"}
+  as it stands untouched: ["[Saber · 1 change]","   plain: Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul"]
+  the page touched {"bands":[],"today":["0"],"title":"Changes · Friday 17/7 Not yet published"} note  dialogs []
+  after by Item, Week: w4a-24-after-item-week.png
+      BUTTON: Wed · Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  after by Item, Wed: w4a-25-after-item-wed.png
+      BUTTON: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  after by Item, Thu: w4a-26-after-item-thu.png
+      plain: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  after by Item, Fri: w4a-27-after-item-fri.png
+      plain: Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  after by Who, Week: w4a-28-after-who-week.png
+      [Saber · 2 changes]
+         BUTTON: Wed · Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+         plain: Fri · Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  after by Who, Wed: w4a-29-after-who-wed.png
+      [Saber · 1 change]
+         BUTTON: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  after by Who, Thu: w4a-30-after-who-thu.png
+      [Saber · 1 change]
+         plain: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  after by Who, Fri: w4a-31-after-who-fri.png
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  Leave War today: []
+-- reloaded
+-- signed in: Saber
+## after the reload Thu Jul 16 2026 00:07:02 {"bands":[],"today":["0"],"title":"Changes · week of 13/7 2 changes this week"}
+  reload by Item, Week: w4a-33-reload-item-week.png
+      BUTTON: Wed · Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+      plain: Fri · Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  reload by Item, Wed: w4a-34-reload-item-wed.png
+      BUTTON: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  reload by Item, Thu: w4a-35-reload-item-thu.png
+      plain: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  reload by Item, Fri: w4a-36-reload-item-fri.png
+      plain: Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  reload by Who, Week: w4a-37-reload-who-week.png
+      [Saber · 2 changes]
+         BUTTON: Wed · Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+         plain: Fri · Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  reload by Who, Wed: w4a-38-reload-who-wed.png
+      [Saber · 1 change]
+         BUTTON: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  reload by Who, Thu: w4a-39-reload-who-thu.png
+      [Saber · 1 change]
+         plain: Input · Ranger · Safety | Saber · 15/7 23:50 | Safety added · 15 Jul–16 Jul (on the programme)
+  reload by Who, Fri: w4a-40-reload-who-fri.png
+      [Saber · 1 change]
+         plain: Input · Ranger · LL | Saber · 15/7 23:50 | LL added · 17 Jul
+  Leave War today: []
+  readings that differ, before → after midnight: []  after midnight → after the reload: []
+  "Knee" in any 142 reading: false
+  page errors: none
