@@ -152,16 +152,23 @@ if (typeof window !== 'undefined') {
    a pointer, the next press is eaten whole (`swallowRest`) when it comes within ANSWER_TWIN_MS of that press's let-go,
    within DOUBLE_PX of where it went down, by the same kind of pointer and button — the twin rule above, for the card's
    answers. Any other press ends it and goes through, one made after that time too: the time is asked of the press, never kept by a
-   timer, which would run out while the page is busy. A key's answer has no twin. */
+   timer, which would run out while the page is busy. A key's answer has no twin.
+   `arrived`: SOMETHING CAME UNDER THE FINGER IN PLACE OF WHAT HE PRESSED (a Leave War window in another's place, the next entry of the day's
+   list). Then the time runs from when he can see it: the page had spent the press's own half second drawing it, and "Delete" pressed twice in
+   the day's list placed a leave (the walk of 25 Dec 26) */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
 // eslint-disable-next-line react-doctor/only-export-components -- it reads the press this file's own twin rule keeps (lastPress, live); moved out, that press record would have to leave its one home and be shared by two files
-export function eatAnswerTwin(): void {
+export function eatAnswerTwin(arrived = false): void {
   /* (asked again for the same answer, or after its press is over: nothing changes) */
   const p = lastPress
   if (!p || p.end === null || live !== p) return
   answerOff?.()
-  const until = p.end + ANSWER_TWIN_MS
+  let until = p.end + ANSWER_TWIN_MS
+  if (arrived) {
+    const seen = () => { until = performance.now() + ANSWER_TWIN_MS }
+    seen(); requestAnimationFrame(seen)
+  }
   const down = (e: PointerEvent) => {
     off()
     if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button) return
@@ -187,7 +194,7 @@ export function eatAnswerTwin(): void {
 /* EVERY QUESTION'S ANSWER, NOT "DISCARD"'S ALONE (walks W2 and W3, 23 Dec 26: "Keep editing" twice switched on what stood under it, "Back" twice
    changed the day behind): the app's one list says when a thing that took the page away was closed by a press in it, a card, a question
    sheet, a window with a shade */
-onAnswered(eatAnswerTwin)
+onAnswered(() => eatAnswerTwin())
 /** the eater above ended now, whatever is left of its half second — module state that outlives a page, so the test
  *  set-ups end it between tests (test-support/msq-guard-testkit.ts guardTeardown; the OIL test file's afterEach): a test
  *  ending on an answer must never eat the next test's first press (G1-fix3 item 5 — the third reads' Opus F3) */

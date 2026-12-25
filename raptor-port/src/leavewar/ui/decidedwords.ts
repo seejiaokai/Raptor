@@ -21,6 +21,7 @@ export function decidedWords(res: ReturnType<typeof setBidStates>, bid: BidState
   const because = () => reasons([...new Set(why.map(bare))], res.whyBy.map(w => ({ ...w, why: bare(w.why) })))
   /* an already-approved leave is said as such, never counted as a decision (AB7) */
   const was = already ? ` ${already} already approved.` : ''
+  /* (what is left without a reason holds no bid to decide: a bid that stayed as it was always brings its own — store.ts stopWhy) */
   /* …the days the rules refused, with their reason — "He posted out on 1 Mar: refuse or delete it" — as Approvals says it
      (the fixes' M5, D1436); and the rest, skipped for having no bid to decide, counted apart (round 2, R2-5: the reason
      stood against every skipped day, an empty one too) */

@@ -58,7 +58,7 @@ import { DayListSheet } from './DayList'
 import { PersonRow, type RowApi } from './MatrixRows'
 import { GROUP_DRAG, GROUP_PRIO_DRAG, MANNING_DRAG, NO_QUALS, type QualPill, type RowDragCfg, freeHalfBeside, inputsFilledDay, nameLines, ownAwardAlone, setPhWidth } from './matrixrowparts'
 import { rowInWindow } from './rowinwindow'
-import { keyCount, setGridGuard, useGuardOnClose, WINDOW_PRESS } from './gridguard'
+import { keyCount, setGridGuard, useGuardOnClose, useSwapGuard, WINDOW_PRESS } from './gridguard'
 import { bubbleParts, bubbleWords, worsenedRows, type BubbleFlags, type FiledKind } from './bubblewords'
 import { warInputs, type WarInput } from '../absences'
 import { ReorderIcon } from '../../ui/icons'
@@ -3981,6 +3981,16 @@ export function Matrix() {
     && bidOpenOn(open.id, open.date)
     ? freeHalfBeside(openView)
     : null
+  /* WHICH WINDOW THE OPEN CELL SHOWS (the conditions of the windows drawn below), and the others whose state lives here: one that takes
+     another's place takes nothing from the second tap of a double tap (gridguard.ts useSwapGuard) */
+  const cellWindow = !open ? '' : listOpen ? 'list' : canRemark ? 'remarks'
+    : lockedOnWar(openView) && !openFreeHalf && !openWorkOnly && !openHeld ? 'filed'
+      : role === 'admin' && !openPerson?.gone && (openPostedOut || openNotYetArrived) ? 'posting'
+        : bidOpenOn(open.id, open.date) ? 'bid' : 'note'
+  useSwapGuard([
+    cellWindow && `${cellWindow}:${openKey}`, sel && 'drag', who && 'man', settings && 'settings', eventEdit && 'event', eventsOpen && !eventEdit && 'events',
+    manningInfo && 'manning', counterEdit !== false && 'counter', oilTracker && 'oil', evPeek && 'eventbox',
+  ].filter(Boolean).join(' '))
 
   // Which sheet a click opens follows from three things: whether the day is open for this person, the role, and what
   // the cell already holds.

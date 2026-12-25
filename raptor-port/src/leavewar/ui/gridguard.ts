@@ -5,7 +5,8 @@
    window, wherever its open state lives (`Matrix` itself, `FlyRows`, the day panel's host, `StageBar`, `Topbar`), tells
    it when one of its windows goes, through `useGuardOnClose`. Kept in a file of its own so those files reach it without
    importing `Matrix` (which draws them). */
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { eatAnswerTwin } from '../../ui/AskCard'
 
 /* WHERE A PRESS COUNTS AS INSIDE A WINDOW — read by `Matrix`'s press listener. The guard arms only for a window closed
    by a press inside it (a tap beside it, on the grid, is the grid's own — the built guard's N1): every Leave War window
@@ -34,5 +35,17 @@ export function useGuardOnClose(up: number): void {
   useEffect(() => {
     if (was.current & ~up) arm?.()
     was.current = up
+  }, [up])
+}
+
+/** ONE WINDOW COME IN ANOTHER'S PLACE AT A PRESS: the second tap of a double tap presses nothing in it (his design lesson 51; the one rule and
+ *  code of the question cards, `eatAnswerTwin`). The grid's guard never touches a window, so "Delete" pressed twice in the day's list placed
+ *  a leave from the one-day window that followed (the walk of 25 Dec 26). `up`: the names of the windows open now, a space between. */
+export function useSwapGuard(up: string): void {
+  const was = useRef(up)
+  useLayoutEffect(() => {
+    const before = was.current.split(' '), now = up.split(' ')
+    was.current = up
+    if (before.some(x => x && !now.includes(x)) && now.some(x => x && !before.includes(x))) eatAnswerTwin(true)
   }, [up])
 }

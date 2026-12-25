@@ -18,6 +18,7 @@ import { creditWorthText } from '../engine/credit'
 import { creditGiver, type Half, type NoticeRec, type RequestRec } from '../engine/warrecs'
 import { ackReplacement, getState, canBidOn,ownPendingOnClosedDay, changeAbsenceById, clearRecordById, decideRequestById, defaultAwardHalf, editAward, movableRecords, oilOnDay, recordsAt, setRequestWords, type OilShown } from '../state/store'
 import { bidHeldWhy, docGet, openInputDocs, openRequestDocs, replacedCarry, rowDocIds } from '../sync'
+import { eatAnswerTwin } from '../../ui/AskCard'
 import { setLeaveRemarks } from '../../ui/inputedit'
 import { EntryBox } from './BidBits'
 import { LEAVE_WORDS_REFUSED, LeaveWords, ReqWordsRows, type FlushRef } from './ReqWords'
@@ -79,6 +80,25 @@ const fillOf = (c: Contrib): 'a' | 'w' | 'r' => (c.kind === 'request' ? (c.state
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 /** "Morning · approved", "Pending", "09:00–12:00 · change it on the Inputs page" */
 const said = (part: string, state: string) => cap([part, state].filter(Boolean).join(' · '))
+
+/* EACH ENTRY KEEPS ITS PLACE WHILE THE LIST IS OPEN. A place: the entry standing in it, or the last that did */
+interface Place { entry: Contrib; here: boolean }
+/** The places after a change: an entry still there keeps its own, one that Undo or Redo brings back takes its old one, and what comes as another
+ *  goes takes the place left (a leave refused, sent back or approved is another record under a new id). Anything else that joins goes last,
+ *  so nothing moves under a finger. */
+function keepPlaces(was: readonly Place[], now: readonly Contrib[]): readonly Place[] {
+  const next = was.map((p): Place => {
+    const c = now.find(x => x.id === p.entry.id)
+    return !c ? (p.here ? { ...p, here: false } : p) : p.here && p.entry === c ? p : { entry: c, here: true }
+  })
+  const left = next.filter((p, i) => was[i]!.here && !p.here)
+  for (const entry of now.filter(c => !was.some(p => p.entry.id === c.id))) {
+    const p = left.shift()
+    if (p) next[next.indexOf(p)] = { entry, here: true }
+    else next.push({ entry, here: true })
+  }
+  return next.length === was.length && next.every((p, i) => p === was[i]) ? was : next
+}
 
 /** A pending or refused bid's own Remarks and Document row in the list — the bid windows' one row, saved onto the bid as it
  *  changes (the box when it is left or Enter pressed), one `lw.reqmeta` each (setRequestWords) */
@@ -273,6 +293,9 @@ export function DayListSheet({
     else if (typeof r === 'string') setMsg(aloneWhy(r))
     else setMsg('')
   }
+  /* A PRESS THAT TAKES ITS ENTRY OR ITS OWN BUTTON AWAY: what comes under the finger, the next entry's "Delete" or "OK, seen", is not pressed
+     by the second tap of a double tap (ui/AskCard.tsx eatAnswerTwin; a window in the list's place: gridguard.ts useSwapGuard) */
+  const actAway: typeof act = (fn, fail) => { act(fn, fail); eatAnswerTwin(true) }
 
   /* EVERY credit on this day, read back one block each (N16, 21 Sep 26) — the schedule's own and every award, however
      many (a day may hold several awards since they are ledger entries — [OIL-AWARD-IS-A-GRANT]). `oilOnDay` is the
@@ -280,15 +303,20 @@ export function DayListSheet({
   const oilRecs: OilShown[] = oilOnDay(personId, date)
   /* EACH ENTRY KEEPS ITS PLACE (round 3's FULL check — a quick double tap on the list's lit Approve sent BOTH leaves back:
      the first tap turned the morning leave into a bid, the list re-ordered approved leave before bids, and the second tap
-     landed on the afternoon's Approve). The list reads by the day's own order — the morning before the afternoon — so an
-     action changes an entry's words, never where it stands; the store's own order breaks a tie. */
-  /* …by the window's start, then the longer first (a whole day before a half that starts with it), then the code — none of
-     which an action changes; the store's order (which ranks by kind and state) last. The fresh read's R3: with a tie on the
+     landed on the afternoon's Approve). The list opens in the day's own order, the morning before the afternoon, and keeps
+     it while it is open (`keepPlaces`): read again at each change it still moved one, for a refused leave forgets its hours and counts from
+     the start of its half (the walk of 25 Dec 26, W1-4). */
+  /* …by the window's start, then the longer first (a whole day before a half that starts with it), then the code; the store's
+     order (which ranks by kind and state) last. The fresh read's R3: with a tie on the
      start alone, a leave refused beside a half-day award dropped below it, and a quick second tap deleted the award. */
   /* (a leave by its TYPED hours — the fix round of pull request 875, Fable F3 / Opus 5 / Astra 2: by the half it counts in,
      a leave of 09:00–13:00 stood above one of 08:00–09:00) */
-  const ordered = view.all.map((c, i) => ({ c, i, w: c.win ? typedOf(c) : undefined })).sort((a, b) => ((a.w?.[0] ?? 0) - (b.w?.[0] ?? 0))
+  const byDay = view.all.map((c, i) => ({ c, i, w: c.win ? typedOf(c) : undefined })).sort((a, b) => ((a.w?.[0] ?? 0) - (b.w?.[0] ?? 0))
     || ((b.w?.[1] ?? 0) - (a.w?.[1] ?? 0)) || String(a.c.code).localeCompare(String(b.c.code)) || a.i - b.i).map(x => x.c)
+  const [places, setPlaces] = useState(() => keepPlaces([], byDay))
+  const standing = keepPlaces(places, byDay)
+  if (standing !== places) setPlaces(standing)
+  const ordered = standing.filter(p => p.here).map(p => p.entry)
   const lines = ordered.map(c => {
     const row0 = c.kind === 'absence' ? inputRows().find(r => String(r.iid) === c.id) : null
     /* PRINTED AS FILED (the absence-record re-test, W1-F4, 26 Sep 26): N1 starts a window filed at exactly 12:00 at
@@ -323,7 +351,7 @@ export function DayListSheet({
             data-testid={`dl-approve-${c.id}`} onClick={() => { flushOf(c.id); act(() => changeAbsenceById(personId, date, c.id, 'pending')) }}><DecideMark kind="approve" />Approved</button>,
           <button key="r" className={`dchip dec refuse${decideLook('approved', 'refused')}`} data-testid={`dl-refuse-${c.id}`} onClick={() => { flushOf(c.id); act(() => changeAbsenceById(personId, date, c.id, 'refused')) }}><DecideMark kind="refuse" />Refuse</button>,
           ...moveBtn(c.id),
-          <DeleteChip key="d" testid={`dl-remove-${c.id}`} onClick={() => { flushOf(c.id); act(() => changeAbsenceById(personId, date, c.id, 'removed')) }} />,
+          <DeleteChip key="d" testid={`dl-remove-${c.id}`} onClick={() => { flushOf(c.id); actAway(() => changeAbsenceById(personId, date, c.id, 'removed')) }} />,
         )
       }
       /* ITS REMARKS AND DOCUMENT (his D1315, D1307 — "Note" went): a leave the war approved, for whoever may change its words
@@ -364,7 +392,7 @@ export function DayListSheet({
           data-testid={`dl-refuse-${c.id}`} onClick={() => { flushOf(c.id); act(() => decideRequestById(personId, date, c.id, refused ? 'pending' : 'refused')) }}><DecideMark kind="refuse" />{refused ? 'Refused' : 'Refuse'}</button>)
       }
       actions.push(...moveBtn(c.id))
-      if (editable || pendingHere.has(c.id)) actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => act(() => clearRecordById(personId, date, c.id))} />)
+      if (editable || pendingHere.has(c.id)) actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => actAway(() => clearRecordById(personId, date, c.id))} />)
       /* ITS REMARKS AND DOCUMENT (M3 7.3 — D1150, D1159; round 3 — D1315): the window's one row, for whoever may change this
          bid (his own, an admin any), on a closed day too; a pick, a ✕ or the tick is saved to the bid at once, the words when
          the box is left (`lw.reqmeta`, one Undo) — only where the save can land (the fresh read's 6): an admin, an open day,
@@ -406,7 +434,7 @@ export function DayListSheet({
            N16 creates. One door: `editAward` writes all three fields as a
            single step, so one undo takes the whole change back. */
         actions.push(<button key="ed" className="dchip" data-testid={`dl-oil-edit-${c.id}`} onClick={e => editPress(e.currentTarget, c.id)}>Edit…</button>)
-        actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => act(() => clearRecordById(personId, date, c.id))} />)
+        actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => actAway(() => clearRecordById(personId, date, c.id))} />)
       }
       const from = !rec || rec.award ? ''
         : rec.via === 'input' ? 'From a duty input that was accepted.'
@@ -421,8 +449,8 @@ export function DayListSheet({
     /* WHAT THE BID CARRIED (M4 9.3a — M3's leftover (7)): its remarks and its documents, kept on the notice, each document
        opening read only; and, where the leave that replaced it is his and still stands, one tap puts them onto it */
     const carry = n && (role === 'admin' || own) ? replacedCarry(personId, n) : null
-    if (carry) actions.push(<button key="carry" className="dchip" data-testid={`dl-carry-${c.id}`} onClick={() => act(() => setLeaveRemarks(carry.row, carry.remarks, personId, carry.docIds), LEAVE_WORDS_REFUSED)}>Add to the {String(carry.row.type)}</button>)
-    if (n && (role === 'admin' || own)) actions.push(<button key="ok" className="dchip ack" data-testid={`dl-seen-${c.id}`} onClick={() => act(() => ackReplacement(personId, n.id))}>OK, seen</button>)
+    if (carry) actions.push(<button key="carry" className="dchip" data-testid={`dl-carry-${c.id}`} onClick={() => actAway(() => setLeaveRemarks(carry.row, carry.remarks, personId, carry.docIds), LEAVE_WORDS_REFUSED)}>Add to the {String(carry.row.type)}</button>)
+    if (n && (role === 'admin' || own)) actions.push(<button key="ok" className="dchip ack" data-testid={`dl-seen-${c.id}`} onClick={() => actAway(() => ackReplacement(personId, n.id))}>OK, seen</button>)
     const kept = n && (n.remarks || n.docIds?.length) ? (
       <span className="dl-ro" data-testid={`dl-kept-${c.id}`}>
         {n.remarks && <span className="dl-ro-words">“{n.remarks}”</span>}
