@@ -64,7 +64,7 @@ before(() => {
   mkdirSync(join(seed, 'raptor-port/src'))
   write(src, 'export const n = 1\n')
   write('raptor-port/docs/file-map.md', '## File map\n### `raptor-port/src/` — the app\n| `example.ts` | example |\n')
-  for (const name of ['docsize', 'docsize-stale', 'docsize-rulings', 'readings', 'held-by-tests'])
+  for (const name of ['docsize', 'docsize-stale', 'docsize-rulings', 'readings', 'held-by-tests', 'ask-gate-lib'])
     copyFileSync(new URL('./' + name + '.mjs', import.meta.url), join(seed, 'raptor-port/scripts', name + '.mjs'))
   write('raptor-port/docs/held-by-tests.md', '# Built rules held by tests\n')
   write('HANDOFF.md', '## Now\n## Next, in order\n## Gate baseline\n')
@@ -174,7 +174,7 @@ test('on GitHub a part is ended well before the job is, so the log can say which
 
 function copyTools() {
   for (const name of ['docsize-reads.mjs', 'docsize-rulings.mjs', 'docsize.mjs', 'docsize-stale.mjs',
-    'readings.mjs', 'held-by-tests.mjs', 'backlog-archive.mjs'])
+    'readings.mjs', 'held-by-tests.mjs', 'ask-gate-lib.mjs', 'backlog-archive.mjs'])
     copyFileSync(new URL('./' + name, import.meta.url), join(root, name))
 }
 

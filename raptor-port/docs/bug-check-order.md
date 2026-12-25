@@ -152,6 +152,12 @@ everything-case once and reuses it forever** — that is the same investment, no
 
 ## 2b. WHAT IS NOT A FINDING — the demo-data test (owner, D56, 23 Sep 26)
 
+**Nor is a fault that needs something nobody can do in the app today** (his D4568, D4573). The list, with the step that
+ends each line: `cannot-happen-today.md`. The agent's readings: a reader still writes its line, `NOT TODAY <name>`, and the
+chat files it at that step; it is not worked on, not reported as a fault and not put to him now, and never dropped. If any
+one road to it can be met today, it is a real finding. One that a ruling not built yet explains (the list's second part)
+is cured by building the ruling, never by a patch.
+
 **Owner:** *"Make sure the bug checks dont waste time catching these bugs in the
 future. It will not happen because ill clear all the demo data anyway before
 shiping this app into a real database."*
