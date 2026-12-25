@@ -4,7 +4,7 @@
 
 ---
 
-**Rules.** After the accounts' parts 1 to 4. Tests first, in part order; each part goes green by itself. Paths are in `raptor-port/scripts/limits/`. Everything a first look, `bind` or `signin` does stays byte for byte: lines, notes, questions, clocks. Nothing is built before his yes (D4310). His mark is written only after all four readers have read parts 1 to 6 as one change. **Where parts 1 to 6 differ from "Mended after the first two readers", "What is ours, by counting", "Mended after the readers of the counting", "The last round" or "The close", the later part holds.**
+**Rules.** After the accounts' parts 1 to 4. Tests first, in part order; each part goes green by itself. Paths are in `raptor-port/scripts/limits/`. Everything a first look, `bind` or `signin` does stays byte for byte: lines, notes, questions, clocks. Nothing is built before his yes (D4310). His mark is written only after all four readers have read parts 1 to 6 as one change. **Where parts 1 to 6 differ from "Mended after the first two readers", "What is ours, by counting", "Mended after the readers of the counting", "The last round", "The close" or "Astra's first seat", the later part holds.**
 
 ### Approved entries
 
@@ -327,3 +327,28 @@ The findings: `D:/raptor-work/592/reads/tables-last/out/` (`fable.md`, `papers.m
 | H6 | after a busy delete the journal is as it was | the same, and `removing` |
 
 **How it was tried:** 6,000 fresh histories (seeds 410001 to 416000), 0 wrong. The taught judge on the program before: seed 301217 shows all three kinds, and of 6,000 histories (301001 to 307000) 87 are wrong. 16 checks taken out one at a time, each seen red (`D:/raptor-work/592/tables-close/cuts.mjs`). Nothing was tried on Microsoft's side.
+
+## Astra's first seat (chat 592, 25 Dec 26)
+
+The findings: `D:/raptor-work/592/reads/astra-b40fcbb6ad/tables/out/astra1.md`, "hold for correction"; the host ran its proof. Program: `limits-live.mjs` and `limits-shapes.mjs`. The safety stop's files are byte for byte as they were, and no approved entry changed. What is ours, `shown` and `removing` are unchanged.
+1. **The one cause of its first finding:** a making looked for a thing by its id only on that thing's own turn; on every other list it went by the name, or did not look. **The one rule:** everything on record stands there by its own id, alone, on every list that a making reads (the design, section 2b, "How a making knows its things"). It takes away: the comparison's own search by names, its own "not known", the separate "gone" of a made step and of a sent one's table.
+2. **New readings, nine in the first list and 45 in the second:** the folder before each step from 3 on, and the tables before each column or link. Without them the rule cannot cure the finding: the lists of links and columns do not show whose table it is, so a table replaced after its last list still got our link, and the run stopped only at the comparison.
+3. **A publisher whose prefix the first answer leaves out, or gives as no text, is "not known"** (2). `null` and empty text mean that it has none: Microsoft's own publisher may be so, and a stricter check would then shut `tables make` for good. Not tried.
+4. **The four typed lists say what is compared, or the run ends `STOPPED FORM`** (3).
+5. **The change log is written down for each column too, and never called off when it is not known** (4): the note's `audit`.
+6. **"Not done" also after a trip that comes just as `OK` is saved** (5).
+7. **What changes while it closes:** no reading was moved. The last word, and why nothing after it does harm: the design, section 3, step 8.
+
+**Tests.** New in `limits-tables-ours`: O26 (each thing on record replaced, taken away or doubled after any reading; every fifth way of the first list and every 101st of the second; all of the first were tried once), O27 (a list a little behind), O28 to O31. Each is red on the program before, for its own reason. The histories now also have somebody replace or take away a thing of ours in mid-making; the judge asks of all steps, not five; U2 takes out three parts more.
+
+| Standing test | Said | Says now, and why |
+|---|---|---|
+| P15 | a making reads 40 lists | 49: point 2 |
+| P18 | the running number, or a table, that the comparison's list lacks: "talon_event talon_serial missing", "talon_item missing" | "gone 8", "gone 4", 10 minutes after its sending: both are on record. The code is the same |
+| T6 | a list that was not read: "talon_day unread", a difference | `FORM`: not known is no difference |
+| T6, no value of an answer in the words | a length given as text is a wrong length | the text stands in a number's format: a length that is no number is now `FORM` |
+| `standin2-alarm-528-window` | its race was left to a busy PC | made on purpose: the stop's answers to the page's files are held back, for the old stop and the built one alike |
+
+**The alarm test.** In every green run before, nothing had got past the built stop, so its claim had never been tried. Made on purpose, the race takes files out past the old stop; the built stop gets them too, in every run, and its hold (D4382) refuses them: nothing leaves. The browser never announces those files, so the alarm that listens would not hear them: with the hold taken away in a scratch copy, up to 20 files left and the run said `DONE`. So the hold alone keeps them in. The alarm's own claim is now tried in six runs with a file that the browser announces and that is let past the stop: it trips every time.
+
+**How it was tried:** 6,000 fresh histories (seeds 530001 to 536000), 0 wrong; the same on the program before, under today's judge: 7 times something built on another's thing, 5 times `DONE` on one, and in about 30 of 100 it had not looked just before. 27 parts taken out one at a time, each seen red (`D:/raptor-work/592/tables-astra/cuts.mjs`). Nothing was tried on Microsoft's side.
