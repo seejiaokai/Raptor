@@ -466,3 +466,128 @@ another week, Tuesday: no door on Tue
    [9] Sim · OFT EP-5 | CX DUE SIM U/S → nothing lit · note "That detail is no longer on this day" [m-gone-09]
    [10] Duty · SDO | CX DUE MX → nothing lit · note "That detail is no longer on this day" [m-gone-10]
    [11] Flying · VL BFM | #1CX DUE WX → nothing lit · note "That detail is no longer on this day" [m-gone-11]
+live app not reached: page.goto: net::ERR_TUNNEL_CONNECTION_FAILED at https://seejiaokai.github.io/Raptor/
+the duty note private again: Note now shows on the view-only schedule
+traffic controls ["BUTTON#airClose.x||✕","BUTTON#airAdd.abtn||Add row","BUTTON#airDone.abtn primary||Done"]
+   ranger, DAY Thu: hover card 0, typing box false, ZZZ on the page false, carried 3, page same true, saved the same true, rings left 0 [t-ranger-thu]
+   ranger, VERY LONG: hover card 0, typing box false, ZZZ on the page false, carried 3, page same true, saved the same true, rings left 0 [t-ranger-long]
+   ranger, CX DUE MX: hover card 0, typing box false, ZZZ on the page false, carried 3, page same true, saved the same true, rings left 0 [t-ranger-due]
+   saber, DAY Thu: hover card 0, typing box false, ZZZ on the page false, carried 3, page same true, saved the same true, rings left 0 [t-saber-thu]
+   saber, VERY LONG: hover card 0, typing box false, ZZZ on the page false, carried 3, page same true, saved the same true, rings left 0 [t-saber-long]
+   saber, CX DUE MX: hover card 0, typing box false, ZZZ on the page false, carried 3, page same true, saved the same true, rings left 0 [t-saber-due]
+the odd page: {"n":422,"bytes":206575,"rux":["raptor:settings/elog:mriimckdg6im.00000m","raptor:settings/elog:mriimckdg6im.000002","raptor:settings/elog:mriimckdg6im.00000k","raptor:settings/elog:mriimckdg6im.000004","raptor:settings/elog:mriimckdg6im.000005","raptor:settings/elog:mriimckdg6im.000003"]} 422
+0 RUX on the week true {"n":424,"bytes":207715,"rux":["raptor:settings/elog:mriimckdg6im.00000m","raptor:settings/elog:mriimckdg6im.000002","raptor:settings/elog:mriimckdg6im.00000k","raptor:settings/elog:mriimckdg6im.000004","raptor:settings/elog:mriimckdg6im.000005","raptor:settings/elog:mriimckdg6im.000003"]}
+1 RUX on the week true {"n":424,"bytes":207715,"rux":["raptor:settings/elog:mriimckdg6im.00000m","raptor:settings/elog:mriimckdg6im.000002","raptor:settings/elog:mriimckdg6im.00000k","raptor:settings/elog:mriimckdg6im.000004","raptor:settings/elog:mriimckdg6im.000005","raptor:settings/elog:mriimckdg6im.000003"]}
+2 RUX on the week true {"n":424,"bytes":207715,"rux":["raptor:settings/elog:mriimckdg6im.00000m","raptor:settings/elog:mriimckdg6im.000002","raptor:settings/elog:mriimckdg6im.00000k","raptor:settings/elog:mriimckdg6im.000004","raptor:settings/elog:mriimckdg6im.000005","raptor:settings/elog:mriimckdg6im.000003"]}
+3 RUX on the week true {"n":424,"bytes":207715,"rux":["raptor:settings/elog:mriimckdg6im.00000m","raptor:settings/elog:mriimckdg6im.000002","raptor:settings/elog:mriimckdg6im.00000k","raptor:settings/elog:mriimckdg6im.000004","raptor:settings/elog:mriimckdg6im.000005","raptor:settings/elog:mriimckdg6im.000003"]}
+0: WITHOUT THE CHANGES week false board false [odd-lost-okvp]
+0: week has RUX false, board false, keys 265, 3463 ms 
+1: WITHOUT THE CHANGES week true board false [odd-lost-b83a]
+1: week has RUX true, board false, keys 424, 3585 ms 
+2: WITHOUT THE CHANGES week true board false [odd-lost-eptx]
+2: week has RUX true, board false, keys 424, 3473 ms 
+3: WITHOUT THE CHANGES week true board false [odd-lost-vs9w]
+3: week has RUX true, board false, keys 424, 3514 ms 
+4: WITHOUT THE CHANGES week true board false [odd-lost-s4ll]
+4: week has RUX true, board false, keys 424, 3521 ms 
+5: WITHOUT THE CHANGES week true board false [odd-lost-1122]
+5: week has RUX true, board false, keys 424, 3408 ms 
+6: WITHOUT THE CHANGES week true board false [odd-lost-u6ud]
+6: week has RUX true, board false, keys 424, 3435 ms 
+7: WITHOUT THE CHANGES week true board false [odd-lost-rbal]
+7: week has RUX true, board false, keys 424, 3393 ms 
+0: WITHOUT THE CHANGES week true board false [odd-lost-ysg3]
+0: week has RUX true, board false, keys 424, 3717 ms 
+1: WITHOUT THE CHANGES week true board false [odd-lost-tbc2]
+1: week has RUX true, board false, keys 424, 3537 ms 
+2: WITHOUT THE CHANGES week true board false [odd-lost-pa3f]
+2: week has RUX true, board false, keys 424, 3556 ms 
+3: WITHOUT THE CHANGES week true board false [odd-lost-16is]
+3: week has RUX true, board false, keys 424, 3401 ms 
+4: WITHOUT THE CHANGES week true board false [odd-lost-0c6b]
+4: week has RUX true, board false, keys 424, 3529 ms 
+5: WITHOUT THE CHANGES week true board false [odd-lost-shtd]
+5: week has RUX true, board false, keys 424, 3593 ms 
+6: WITHOUT THE CHANGES week true board false [odd-lost-gwe3]
+6: week has RUX true, board false, keys 424, 3594 ms 
+7: WITHOUT THE CHANGES week true board false [odd-lost-3ma4]
+7: week has RUX true, board false, keys 424, 3456 ms 
+0: WITHOUT THE CHANGES week true board false [odd-lost-e5b4]
+0: week has RUX true, board false, keys 424, 3614 ms 
+1: WITHOUT THE CHANGES week true board false [odd-lost-2xwj]
+1: week has RUX true, board false, keys 424, 3578 ms 
+2: WITHOUT THE CHANGES week false board false [odd-lost-672f]
+2: week has RUX false, board false, keys 386, 3556 ms 
+3: WITHOUT THE CHANGES week true board false [odd-lost-rm5p]
+3: week has RUX true, board false, keys 424, 3629 ms 
+4: WITHOUT THE CHANGES week true board false [odd-lost-kpwm]
+4: week has RUX true, board false, keys 424, 3480 ms 
+5: WITHOUT THE CHANGES week true board false [odd-lost-pc6k]
+5: week has RUX true, board false, keys 424, 3433 ms 
+6: WITHOUT THE CHANGES week true board false [odd-lost-hih6]
+6: week has RUX true, board false, keys 424, 3654 ms 
+7: STUCK after 20923 ms: TALON Your access is suspended Signed in as ad2 Ask an admin to enable it when you’re back. Sign out keys 238 [odd-stuck-80li] 
+keys before the app has run: [424,424,239,246,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424]
+keys before the app has run: [424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,281]
+keys before the app has run: [424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424,424]
+Chrome 159.0.8154.112
+WebKit 26.5
+at rest on View-only 3
+## repeat, desktop 1229, ranger, View-only Sched, Tuesday in the second column
+the duty note private again: Note is scheduler-only again
+on the board at rest 3 carrying a man 4
+traffic boxes 1
+## desktop, Ranger, draft Tuesday, every kind
+## desktop, Ranger, Traffic and a note taken back
+
+   [0] Programme · MASS BRIEF Q · 4 | Blade put on → day 1 "BladeIP" <seat> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view UNDER the window [d-ranger-k-00]
+## repeat, phone 402, ranger, view
+   [4] Duty notes · 3 | scheduler-only → public → nothing lit · note "That detail is not shown on this page" [x-04]
+   [3] Programme · MASS BRIEF Q · 4 | ItemMASS BRIEF → MASS BRIEF Q → day 1 "MASS BRIEF Q" <ntx> row "MASS BRIEF Q06:0006:35BladeIPPROG REMARK Q" in view [d-ranger-k-03]
+   BRING FORM: ring cut at left (0 of 3 px), right (0 of 3 px), top (2 of 3 px), foot (0 of 3 px) [r-phone-view-form-10]
+   [6] Wave · WAVE 5 | Label2nd wave → 5th wave → day 1 "WAVE 5" <ntx> row "WAVE 5 Traffic12:00H: SECOND WAVE VL IN TIME + WX/NOTAMS11:4" in view [d-ranger-k-06]
+   [5] Duty notes · 3 | — → PUBLIC NOTE Q → nothing lit · note "That detail is not shown on this page" [x-05]
+   A LONG REMARK: ring cut at left (0 of 3 px), right (0 of 3 px), top (2 of 3 px), foot (0 of 3 px) [r-phone-view-remark-13]
+   [9] Flying · RUX BFMX · 7 | AreaEAST · SOUTH → WESTQ → day 1 "WESTQ" <areacell> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [d-ranger-k-09]
+   [6] Duty notes · 3 | public → scheduler-only → nothing lit · note "That detail is not shown on this page" [x-06]
+   29 landed; wholly under the window 6, partly 6
+   wholly hidden: ["Flying · VL BFM #1 storesTPOD, 2 TKS → 2 TKS","Flying · RUX BFMX · 7 #1 stores2 TKS → 2 TKS, 2 GBU ","Flying · RUX BFMX · 7 AreaEAST · SOUTH → WESTQ","Flying · RUX BFMX · 7 #2 remarksPRI LSR → JET REMARK","Sim · OFT SIMS (EXT SQN) Remarks— → SIM REMARK Q","Duty · OPS-O Remarks— → DUTY REMARK Q"]
+   JET REMARK: ring whole [r-phone-view-remark-10]
+   [12] Flying · RUX BFMX · 7 | Take-off09:40 → 09:45 → day 1 "09:45" <tox> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [d-ranger-k-12]
+   [17] Wave · WAVE 1 · 3 | Traffic1 X … / … / … / … → 1 X … / … / … / …09:10 (no button) → nothing lit · note "That detail is not shown on this page" [x-17]
+## repeat, phone 402, saber, edit
+## repeat, desktop 1229, saber, View-only Sched, Tuesday in the second column
+   [18] Wave · WAVE 1 · 3 | Traffic— → 1 X … / … / … / … (no button) → nothing lit [x-18]
+   [15] Wave · WAVE 1 | In-time0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 0700H: FIRST WAVE RU IN TIME + WX/NOTAMS → 0600H: FIRST WAVE VL IN TIME + WX/NOTAMS / 07:05H: RU IN TIME Q → day 1 "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME Q" <intimes> row "06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS07:05H: RU IN TIME " in view UNDER the window [d-ranger-k-15]
+the private note on the page, window shut: 0
+   [18] Ground · FLY W EXT Q · 3 | Remarks— → GROUND REMARK Q → day 1 "GROUND REMARK Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view UNDER the window [d-ranger-k-18]
+   BRING FORM: ring cut at left (0 of 3 px), right (0 of 3 px), top (1 of 3 px), foot (1 of 3 px) [r-phone-edit-form-10]
+   [21] Sim · OFT SIMS (EXT SQN) | Remarks— → SIM REMARK Q → day 1 "SIM REMARK Q" <ntx> row "SIMS (EXT SQN)12:0013:30EXT SQNSIM REMARK Q" in view UNDER the window [d-ranger-k-21]
+   A LONG REMARK: ring cut at left (0 of 3 px), right (0 of 3 px), top (1 of 3 px), foot (1 of 3 px) [r-phone-edit-remark-13]
+   [24] Duty · OPS-O | Remarks— → DUTY REMARK Q → day 1 "DUTY REMARK Q" <ntx> row "OPS-O05:0012:00LStaticIWDUTY REMARK Q" in view UNDER the window [d-ranger-k-24]
+   JET REMARK: ring whole [r-phone-edit-remark-10]
+   [27] Input · Saint · Appointment | Appointment 14 Jul · remarks Dental appt → INPUT REMARK Q → day 1 "CSaintB" <seat> row "APPOINTMENT14:0016:00CSaintBLATEINPUT REMARK Q" in view UNDER the window [d-ranger-k-27]
+plan now: Plan B
+▾
+   29 landed; wholly under the window 6, partly 5
+   wholly hidden: ["Flying · VL BFM #1 storesTPOD, 2 TKS → 2 TKS","Flying · RUX BFMX · 7 #1 stores2 TKS → 2 TKS, 2 GBU ","Flying · RUX BFMX · 7 AreaEAST · SOUTH → WESTQ","Flying · RUX BFMX · 7 #2 remarksPRI LSR → JET REMARK","Sim · OFT SIMS (EXT SQN) Remarks— → SIM REMARK Q","Duty · OPS-O Remarks— → DUTY REMARK Q"]
+## desktop, Ranger, the day on Plan B
+
+ordinary week, one remark: {"day":"1","own":"BRING FORM","cls":"ntx","row":"OPS BRIEFER / EP SUP05:0006:00ReaperIRBRING FORM","inside":true,"over":"the window","box":"991,393,128,14","ringNow":true}
+   [0] Duty · SDO · 2 | CX DUE PLANB → day 1 "SDO" <ntx> row "CX DUE PLANBSDO05:3012:00" in view [x-planb-00]
+   [6] Ground · MEDICAL APPT | Remarks— → ON PLAN B Q → day 1 "ON PLAN B Q" <ntx> row "MEDICAL APPT13:3015:00BoltCON PLAN B Q" in view UNDER the window [x-planb-06]
+   [22] The day | Plan "Plan B" created — a copy of the day as it stood (no button) → nothing lit [x-planb-22]
+   [25] Ground · FLY W EXT Q · 3 | Remarks— → GROUND REMARK Q → day 1 "GROUND REMARK Q" <ntx> row "FLY W EXT Q08:5009:45JesterBGROUND REMARK Q" in view UNDER the window [x-planb-25]
+menu ["Plan Atap to make it the live day|data-plansel=dr1"]
+back to Plan A
+▾ Tuesday is now "Plan A".
+## desktop, Ranger, Plan A live again, changes made on Plan B
+
+   [0] Duty · SDO · 2 | CX DUE PLANB → day 1 "SDO" <ntx> row "DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00SXO Q05:101" in view [x-plana-00]
+   [6] Ground · MEDICAL APPT | Remarks— → ON PLAN B Q → day 1 "MEDICAL APPT13:3015:00BoltC" <pl-row> row "MEDICAL APPT13:3015:00BoltC" in view UNDER the window [x-plana-06]
+   [18] Flying · RUX BFMX · 7 | CallsignRU → RUX → day 1 "RUX" <ntx> row "RUXBFMX 07:25 09:4511:15DrifterAVectorC 1A: NO AAR2 TKS◈ 2 G" in view [x-plana-18]
+## desktop, Ranger, the window left open, the week changed by the bar
+week now Monday Jul 20 DRAFT 4 X 2 i window 0 null
+back on this week, lines 0
+   Ranger, 1229 wide, Tuesday second: ring wholly under the window 7, partly 6, clear 15 ["Programme MASS BRIEF Q: Remarks— → PROG REMARK Q","Flying VL BFM: #1 storesTPOD, 2 TKS → 2","Flying RUX BFMX: #1 stores2 TKS → 2 TKS, ","Flying RUX BFMX: #2 remarksPRI LSR → JET ","Ground FLY W EXT Q: Remarks— → GROUND REMARK","Sim OFT SIMS (EXT SQN): Remarks— → SIM REMARK Q","Duty OPS-O: Remarks— → DUTY REMARK Q"]
+   1536 wide, the ground remark: {"day":"1","own":"GROUND REMARK Q","cls":"ntx","row":"FLY W EXT Q08:5009:45JesterBGROUND REMARK Q","inside":true,"over":"","box":"991,425,128,14","ringNow":true}
