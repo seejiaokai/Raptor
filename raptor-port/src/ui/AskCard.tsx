@@ -153,25 +153,26 @@ if (typeof window !== 'undefined') {
    within DOUBLE_PX of where it went down, by the same kind of pointer and button — the twin rule above, for the card's
    answers. Any other press ends it and goes through, one made after that time too: the time is asked of the press, never kept by a
    timer, which would run out while the page is busy. A key's answer has no twin.
-   `arrived`: SOMETHING CAME UNDER THE FINGER IN PLACE OF WHAT HE PRESSED (a Leave War window in another's place, the next entry of the day's
-   list). Then the time runs from when he can see it: the page had spent the press's own half second drawing it, and "Delete" pressed twice in
-   the day's list placed a leave (the walk of 25 Dec 26) */
+   `stood`: SOMETHING CAME UNDER THE FINGER IN PLACE OF WHAT HE PRESSED (a Leave War window in another's place, the next entry of the day's
+   list: leavewar/ui/gridguard.ts eatSecondTap). Then the time runs from when he can see it: the page had spent the press's own half second
+   drawing it, and "Delete" pressed twice in the day's list placed a leave (the walk of 25 Dec 26). And only what came is spared the press: it
+   answers whether the thing pressed next stood there all along */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
 // eslint-disable-next-line react-doctor/only-export-components -- it reads the press this file's own twin rule keeps (lastPress, live); moved out, that press record would have to leave its one home and be shared by two files
-export function eatAnswerTwin(arrived = false): void {
+export function eatAnswerTwin(stood?: (e: PointerEvent) => boolean): void {
   /* (asked again for the same answer, or after its press is over: nothing changes) */
   const p = lastPress
   if (!p || p.end === null || live !== p) return
   answerOff?.()
   let until = p.end + ANSWER_TWIN_MS
-  if (arrived) {
+  if (stood) {
     const seen = () => { until = performance.now() + ANSWER_TWIN_MS }
     seen(); requestAnimationFrame(seen)
   }
   const down = (e: PointerEvent) => {
     off()
-    if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button) return
+    if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button || stood?.(e)) return
     if (madeAt(e) > until || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_PX) return
     /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
     e.stopImmediatePropagation()

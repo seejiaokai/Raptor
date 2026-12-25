@@ -38,14 +38,43 @@ export function useGuardOnClose(up: number): void {
   }, [up])
 }
 
-/** ONE WINDOW COME IN ANOTHER'S PLACE AT A PRESS: the second tap of a double tap presses nothing in it (his design lesson 51; the one rule and
- *  code of the question cards, `eatAnswerTwin`). The grid's guard never touches a window, so "Delete" pressed twice in the day's list placed
- *  a leave from the one-day window that followed (the walk of 25 Dec 26). `up`: the names of the windows open now, a space between. */
+/* WHAT STOOD UNDER HIS FINGER BEFORE THE PRESS: the control he pressed, and every control within reach of a second tap with the place it had. Undo
+   pressed twice, a window changing at the first, took back one step only (a blind read, 25 Dec 26): Undo had not come, it stood there */
+const controlAt = (n: EventTarget | null): Element | null => (n instanceof Element ? n.closest('button, a, input, select, textarea, label, td, th') ?? n : null)
+const REACH = [-24, -16, -8, 0, 8, 16, 24]
+let pressedOn: Element | null = null
+let around = new Map<Element, DOMRect>()
+const look = (e: PointerEvent): void => {
+  if (e.isPrimary === false) return
+  pressedOn = controlAt(e.target)
+  around = new Map()
+  if (typeof document.elementFromPoint !== 'function') return
+  for (const dx of REACH) for (const dy of REACH) {
+    const c = controlAt(document.elementFromPoint(e.clientX + dx, e.clientY + dy))
+    if (c && !around.has(c)) around.set(c, c.getBoundingClientRect())
+  }
+}
+const stoodThere = (e: PointerEvent): boolean => {
+  const c = controlAt(e.target), was = c && around.get(c)
+  return !!c && (c === pressedOn || (!!was && e.clientX >= was.left && e.clientX <= was.right && e.clientY >= was.top && e.clientY <= was.bottom))
+}
+/** The second tap of a double tap presses nothing in what CAME under the finger (his design lesson 51; the one rule and code of the question
+ *  cards, `eatAnswerTwin`). What stood there before the first press, unmoved, is pressed as ever. */
+export const eatSecondTap = (): void => eatAnswerTwin(stoodThere)
+
+/** ONE WINDOW COME IN ANOTHER'S PLACE AT A PRESS. The grid's guard never touches a window, so "Delete" pressed twice in the day's list placed a
+ *  leave from the one-day window that followed (the walk of 25 Dec 26). `up`: the names of the windows open now, a space between. */
 export function useSwapGuard(up: string): void {
-  const was = useRef(up)
+  const was = useRef(up), any = up !== ''
+  /* (heard after the question of the second tap, which is asked on the window) */
+  useEffect(() => {
+    if (!any) return
+    document.addEventListener('pointerdown', look, true)
+    return () => document.removeEventListener('pointerdown', look, true)
+  }, [any])
   useLayoutEffect(() => {
-    const before = was.current.split(' '), now = up.split(' ')
+    const before = new Set(was.current.split(' ').filter(Boolean)), now = new Set(up.split(' ').filter(Boolean))
     was.current = up
-    if (before.some(x => x && !now.includes(x)) && now.some(x => x && !before.includes(x))) eatAnswerTwin(true)
+    if ([...before].some(x => !now.has(x)) && [...now].some(x => !before.has(x))) eatSecondTap()
   }, [up])
 }
