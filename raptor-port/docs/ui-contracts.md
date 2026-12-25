@@ -1417,14 +1417,14 @@ history).
   never the old count of touched details (D118; Fable P7). A published day keeps its "N unpublished edits" (the same
   number as "N pending").
 - **HOW "N NEW" IS COUNTED — since 12 Dec 26 ([DRAFT-COUNT-HANDOVER] step (2); D3466, D3462, D3461, D170, D118, D3954,
-  D4568, D3956, D3957; the design `docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md`).** What you
+  D4569, D3956, D3957; the design `docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md`).** What you
   last knew against what stands now, place by place (`changesmodel.ts newPlaces`, `unitsOf`): a place is a cell, a row,
   a cancel, a hidden warning, an input (its details, each of its people), a sign-off box as it shows, the day's issued
   version; the value you last knew is where the last line that is yours, or that you marked seen, left it; the place is
   new only when that differs from now. So: a change you saw, put back by someone else by Undo or by hand, is 1; a change
   and its put-back you never saw is nothing; your own put-back is nothing; your own change that someone else puts back
   or changes further is 1 (D3954); a place someone changed that you then set yourself is not new and wears no OG tag,
-  the place their change left still counts (D4568). Sign-off
+  the place their change left still counts (D4569). Sign-off
   boxes and publishing add nothing (D4192, D4296; D3957 and D4076 are replaced); someone else's withdrawal of the newest issue you marked seen, or issued
   yourself, is 1 until you mark it seen or it goes out again (D4292). Their lines stay in "All changes". This simple count
   is the one released; the exact one is parked behind its switch (D4567). Units as
