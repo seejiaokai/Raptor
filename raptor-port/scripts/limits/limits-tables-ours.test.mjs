@@ -976,3 +976,15 @@ test('O37 a removal calls a thing of ours absent only when two readings in a row
   const plain=standing(new Microsoft(),upTo(8)),p=await plain.run('remove')
   assert.deepEqual([p.said,plain.waits,p.took<2.5*minute],[done,5,true])
 })
+test('O38 a removal: a thing that was absent at its turn, and that a later list shows, has its turn again before the next: DONE, everything gone, each delete once',async()=>{
+  for(const upto of [5,8]) for(const [n,name,sent] of [[4,'talon_item',[5,4,3,2,1]],[5,'talon_event',[4,3,5,2,1]]]) {
+    // It is on record, and lands only once its row has been marked: too late for its turn.
+    const m=standing(new Microsoft(),upTo(upto)),its=m.things.find(x=>x.name===name),row=()=>m.ledger.find(x=>x.id===its.id),why=name+' '+upto
+    const links=m.things.filter(x=>x.table===name)
+    for(const x of [its,...links]) x.from=Infinity
+    // With its link it would hold the day, so it lands while the event's own turn goes on; the event has no link here.
+    const x=await m.run('remove',{at:{read() {if(row().removed) for(const y of [its,...n===4||upto===5?links:[]]) y.from=Math.min(y.from,Date.now())}}})
+    assert.deepEqual([x.said,x.sent,x.told],[done,sent,['on record, and not there '+n]],why)
+    assert.deepEqual([live(m).length,m.ledger.every(y=>y.removed),m.journal.closed!==null],[0,true,true],why)
+  }
+})

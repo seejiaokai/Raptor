@@ -1322,9 +1322,13 @@ async function removeTables({store},bench) {
   // It waits as long for a second thing that a sending still open may bring under a name.
   const landing=Math.max(0,...bench.journal().stages.filter(x=>x.sentAt!==null&&(x.n>deletable.length||x.open)).map(x=>momentOf(x.sentAt)))
   while(Date.now()-landing<tableWait) await bench.rest()
-  const asked=new Set()
-  for(const place of removalOrder) {
-    const step=deletable.find(x=>place===(x.kind==='table'?'table:'+x.name:x.kind)),{n,kind}=step
+  // Each has its turn, in order. One that was absent then, and that a later list shows, landed late: its row is no longer
+  // marked removed, and it has its turn again before the next.
+  const asked=new Set(),had=new Set(),turns=removalOrder.map(place=>deletable.find(x=>place===(x.kind==='table'?'table:'+x.name:x.kind)))
+  const next=()=>turns.find(({n})=>!had.has(n)||at(n).ids.some(id=>!bench.ledger().some(x=>alike(x.id,id)&&x.removed)))
+  for(let step=next();step;step=next()) {
+    const {n,kind}=step
+    had.add(n)
     let named=false
     for(;;) {
       const seen=await bench.find(step)
