@@ -1398,7 +1398,8 @@ history).
   that day has anything new to you, else on All changes; it looks the same either way.
   **No count and no clock opens on an empty New to you** (D4290, `[DRAFT-COUNT-HANDOVER]` step 5a part 1, 25 Dec 26). One
   function, `ui/changesopen.ts doorTab(door, day)`, chooses every first tab, by the very number the heading, its dot and the
-  top clock show; a number that cannot be worked out reads as nothing new. A day's own clock always opens All changes, View-only
+  top clock show, and by the window's own list holding a new line beside it; a number that cannot be worked out, or one left
+  on a line the list leaves out (an unseen change to an input whose man was posted since), reads as nothing new. A day's own clock always opens All changes, View-only
   Sched's issued face too, even while the working copy holds something new. Opening marks nothing seen (D4202). A NEW door
   gets a name in `ChgDoor` and asks `doorTab`. Pins: `ui/changes-doors.test.tsx`, `e2e/changeswin.spec.ts`.
 - **History mode is the window open** (D116, D168): the bubbles on a changed detail — hover on a desktop, tap on a phone

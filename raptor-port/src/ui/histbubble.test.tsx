@@ -315,6 +315,8 @@ describe('the lists in the window', () => {
   it('closes on ✕, and a window opened again starts from its door', async () => {
     await editedSeat()
     await openAll()
+    /* left on another tab than its door's, so a window that kept its last one would show */
+    await click(winTab(/New to you/)); expect($('.chgwin .win-tab.on')!.textContent).toMatch(/New to you/)
     await click($('.chgwin .win-x'))
     expect($('.chgwin:not([hidden])')).toBeFalsy()
     await click($('#sbHist'))

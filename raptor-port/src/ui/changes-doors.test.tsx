@@ -9,22 +9,24 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
-import { mem, useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { mem, moveMan, useMsqWorld, signInAs, PID } from '../test-support/msq-world'
 import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
 import { SCHED, dayApproved } from '../engine/publish'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
-import { weekDates } from '../engine/editlog'
+import { ELOG, weekDates } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { CHGWIN, DPREV, VWORK, setPage } from '../state/view'
 import { notify, writeText } from '../state/store'
 import { commitSetDayApproved } from '../state/sched-commit'
+import { markSeen } from '../state/changes'
 import { setPersonGrade } from '../leavewar/state/store'
 import { globalUndo } from '../undo/timeline'
 import { applyDrop, setDrag } from './drag'
 import { closeScheduler, openScheduler } from './board'
 import { writeSign } from './oilsign'
-import { commitNewInput, draftOf } from './inputedit'
+import { commitInput, commitNewInput, draftOf } from './inputedit'
 import { closeChanges, doorTab } from './changesopen'
 import { dayFresh } from './changesmodel'
 
@@ -243,6 +245,48 @@ describe.each([['desktop', false], ['phone', true]] as const)('%s', (_w, narrow)
     })
   })
 
+  /* THE LIST DECIDES BESIDE THE NUMBER (the read of 25 Dec 26). An input's unseen change follows it to the day it now stands
+     on in the count, and in the list only while its man is this squadron's that day — so once he is posted the number, or the
+     dot, stands on a line the list leaves out */
+  const movedThenPosted = async (out: boolean) => {
+    const zed = () => (INPUTS as any[]).find(r => r.title === 'Zed')
+    if (out) await by('saber', publish)
+    await by('hunter', () => {
+      const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zed', date: 'Jul 14', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+      expect(commitNewInput(d)).toBe(true)
+    })
+    await by('saber', () => { markSeen(ELOG.rows.slice()) })
+    await by('hunter', () => { expect(commitInput(zed(), { ...draftOf(zed()), remarks: 'Bring the file' }, [PID.ranger])).toBe(true) })
+    await by('saber', () => { expect(commitInput(zed(), { ...draftOf(zed()), start: iso(FRI) }, [PID.ranger])).toBe(true); start(0, '07:21') })
+    await act(async () => { moveMan(PID.ranger, 'u149'); notify() }); await looks('saber')
+  }
+  it('RED FIRST — "N pending" whose dot stands on an input of a man posted away since opens "To go out", never an empty "New to you"', async () => {
+    await movedThenPosted(true)
+    expect([/^\d+ pending$/.test(said(chipOn('#eWeek'))), dot(chipOn('#eWeek'))], said(chipOn('#eWeek'))).toEqual([true, true])
+    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), outLines() > 0]).toEqual([OUT, 0, true]); await shut()
+    await board(); await click($('#sbHist')); expect([tabOn(), lines() > 0]).toEqual([ALL, true])
+  })
+  it('RED FIRST — …and a draft day\'s "1 new" left on it opens "All changes"', async () => {
+    await movedThenPosted(false)
+    expect(said(chipOn('#eWeek'))).toBe('1 new')
+    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), lines() > 0]).toEqual([ALL, 0, true])
+  })
+  it('the window already open, on another day and another tab: a day\'s count or clock takes it to that day\'s own list', async () => {
+    await twoOfHis(); await by('saber', () => { writeText('ap:1.1.str', '08:11') })
+    const tue = () => $('#eWeek .day[data-day="1"] .day-head .dpend')
+    await click(chipOn('#eWeek')); expect([tabOn(), CHGWIN!.day]).toEqual([NEW, iso(FRI)])
+    await click(tue()); expect([tabOn(), CHGWIN!.day], 'Tuesday\'s clock').toEqual([ALL, iso(1)])
+    await click(chipOn('#eWeek')); expect([tabOn(), CHGWIN!.day], 'and back').toEqual([NEW, iso(FRI)])
+  })
+  it('"N new" still drawn with nothing new left opens "All changes"', async () => {
+    await twoOfHis(); await looks('saber')
+    const box = document.createElement('div'); box.innerHTML = chipOn('#eWeek')!.outerHTML; host.append(box)
+    const drawn = box.firstElementChild as HTMLElement
+    expect(said(drawn)).toBe('2 new')
+    await act(async () => { markSeen(ELOG.rows.slice()); notify() })
+    await click(drawn); expect([tabOn(), lines()]).toEqual([ALL, 2])
+  })
+
   it('a number that cannot be worked out: every door behaves as with nothing new, never counting for itself', async () => {
     await pendingMixed(); lost.on = true; await looks('saber')
     expect($('#histBtn .chgnum'), 'the clock has no number').toBeNull()
@@ -329,5 +373,10 @@ describe('the one place a first tab is chosen — doorTab itself', () => {
       .flatMap(([f, t]) => [...t.matchAll(/(?:open|toggle)Changes\((?!\)).*/g)].map(m => [f, m[0]] as const))
     expect(calls.map(([f]) => f.split('/').pop()).sort(), 'the three doors').toEqual(['SchedBoard.tsx', 'Shell.tsx', 'interactions.ts'])
     for (const [f, c] of calls) expect(c, f).toContain('doorTab(')
+    /* …nor past the opener: `setChgWin` elsewhere only closes the window, or changes what the open one shows (`{ ...w, … }`) */
+    const past = (from: Record<string, string>) => Object.entries(from).filter(([f]) => !f.endsWith('changesopen.ts'))
+      .flatMap(([f, t]) => [...t.matchAll(/(?<!function )\bsetChgWin\(\s*(?!null\s*\)|\{\s*\.\.\.w,)[^\n]*/g)].map(m => `${f.split('/').pop()}: ${m[0]}`))
+    expect(past(src)).toEqual([])
+    expect(past({ 'made-up.ts': "setChgWin({ day, tab: 'new', group: 'item' })\nsetChgWin(null)\nsetChgWin({ ...w, bar: true })" }), 'the scan sees one').toHaveLength(1)
   })
 })
