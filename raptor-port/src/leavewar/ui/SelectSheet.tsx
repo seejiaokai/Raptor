@@ -52,6 +52,7 @@ import { DateBox } from '../../ui/DateBox'
 import { AskCard } from '../../ui/AskCard'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
 import { useCloseOnCellClick } from './gridclick'
+import { useFootNoteGuard } from './gridguard'
 import type { Selection } from './select'
 import './bidpicker.css'
 import { worstWhatIf, type DayWhatIf } from '../engine/whatif'
@@ -653,6 +654,8 @@ export function SelectSheet({
   const durRow = useRef<HTMLDivElement>(null)
   useKeepBelowStill(durRow, topLine)
   const holdRow = useKeepRowStill(blocked ?? note)
+  const footNote = noteAt === 'end' ? note : ''
+  useFootNoteGuard(footNote)
   /* THE REFUSED BIDS ON THE PICKED DAYS, ONE LINE EACH UNDER THE NAMES (his D4120): only a picked man with a refused bid
      gets a line — his name first where several are picked, then its leave and half and who placed and refused it, in the
      one-day window's form (D4113, D4114, D4119); nothing for the others. A refused leave of several days is one line. */
@@ -906,7 +909,7 @@ export function SelectSheet({
         </div>
       )}
 
-      {note && noteAt === 'end' && <div className="bidsheet-row"><span className="note warn" data-testid="sel-note">{note}</span></div>}
+      {footNote && <div className="bidsheet-row"><span className="note warn" data-testid="sel-note">{footNote}</span></div>}
     </Sheet>
   )
 }

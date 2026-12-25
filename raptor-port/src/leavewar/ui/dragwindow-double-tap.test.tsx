@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+/* "REFUSE" OR "APPROVE" PRESSED TWICE IN THE DRAG WINDOW (the fit walk of 25 Dec 26, on a phone). A note came at the window's foot and lifted every
+   button, so the second tap fell on "OL" and leave was placed and approved for both men on the empty day beside the one he was deciding. A note
+   there that comes, goes or changes its length moves the buttons, so what it brings under the finger takes nothing from the same double tap. */
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { signInAs, useMsqWorld } from '../../test-support/msq-world'
+import { notify, writeInputs } from '../../state/store'
+import { resetAnswerTwin } from '../../ui/AskCard'
+import { changeAbsenceById, openDates, placeApproved, recordsAt, setTypedBalance } from '../state/store'
+import { leaveInputsAt } from '../sync'
+import { Matrix } from './Matrix'
+
+useMsqWorld()
+const pointed = document.elementFromPoint
+afterEach(() => { resetAnswerTwin(); cleanup(); document.elementFromPoint = pointed })
+const MEN = ['bane', 'pump'] as const, THU = '2026-07-23', FRI = '2026-07-24'
+const el = (id: string) => screen.getByTestId(id)
+const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+const find = (pid: string, name: string) => leaveInputsAt(pid, FRI).find(r => String(r.remarks) === name) as any
+const thu = () => MEN.map(pid => [leaveInputsAt(pid, THU).map(r => String(r.code ?? r.type)).length, recordsAt(pid, THU).length])
+const EMPTY = [[0, 0], [0, 0]]
+/* a press as a browser sends it, all at one spot unless told */
+const tap = (id: string, kind = 'mouse', y = 700) => {
+  const at = el(id), ev = { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind, isPrimary: true, button: 0, clientX: 300, clientY: y }
+  document.elementFromPoint = () => at
+  act(() => { at.dispatchEvent(new PointerEvent('pointerdown', ev)) })
+  act(() => { at.dispatchEvent(new PointerEvent('pointerup', ev)) })
+  act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: 300, clientY: y })) })
+}
+/* Ranger and Piston each hold 8 to 9 and 10 to 11 on the Friday, the Thursday empty, and both days of both are dragged */
+function dragged(state?: 'pending', noCl = false) {
+  signInAs('saber'); expect(openDates('2026-07-01', '2026-07-31')).toBe('set')
+  for (const pid of MEN) {
+    if (noCl) expect(setTypedBalance(pid, 'CL', 0)).toBe(true)
+    for (const [name, s, e] of [['Dentist', 480, 540], ['Bank', 600, 660]] as const) {
+      expect(placeApproved([{ personId: pid, date: '2026-07-29' }], 'LL', { remarks: name }).approved).toBe(1)
+      expect(writeInputs(() => { const r = leaveInputsAt(pid, '2026-07-29').find(x => String(x.remarks) === name) as any; delete r.half; delete r.endDate; r.date = 'Jul 24'; r.allday = false; r.s = s; r.e = e })).toBe(true)
+    }
+    if (state) expect(changeAbsenceById(pid, FRI, String(find(pid, 'Dentist').iid), state)).toBeNull()
+  }
+  act(() => { notify() }); render(<Matrix />)
+  const a = el(`cell-${MEN[0]}-${THU}`), b = el(`cell-${MEN[1]}-${FRI}`), at = { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: 5, clientY: 5 }
+  document.elementFromPoint = () => b
+  act(() => { a.dispatchEvent(new PointerEvent('pointerdown', { ...at, bubbles: true })) })
+  act(() => { window.dispatchEvent(new PointerEvent('pointermove', { ...at, clientX: 40 })) })
+  act(() => { window.dispatchEvent(new PointerEvent('pointerup', { ...at, clientX: 40 })) })
+  fireEvent.click(b)
+  expect(el('sel-who').textContent).toMatch(/Ranger.*Piston|Piston.*Ranger|2 people/)
+  expect(thu()).toEqual(EMPTY)
+}
+const note = () => el('sel-note').textContent!
+
+describe('a second tap at the same spot, a leave button come under it', () => {
+  it.each([['mouse', 150], ['touch', 150], ['touch', 350]] as const)('"Refuse" (%s, %i ms): nothing is placed, and the reasons stand', async (kind, ms) => {
+    dragged(); tap('sel-refuse', kind)
+    const said = note()
+    expect(said).toContain('delete the refused LL (AM)'); expect(said).toContain('Ranger: '); expect(said).toContain('Piston: ')
+    await wait(ms); tap('sel-OL', kind)
+    expect(thu()).toEqual(EMPTY)
+    expect(note()).toBe(said)
+  })
+  it.each([['mouse', 150], ['touch', 350]] as const)('"Approve" over waiting bids (%s, %i ms): the same', async (kind, ms) => {
+    dragged('pending'); tap('sel-approve', kind)
+    const said = note()
+    expect(said).toContain('so the bid can’t be approved')
+    await wait(ms); tap('sel-LL', kind)
+    expect(thu()).toEqual(EMPTY)
+    expect(note()).toBe(said)
+  })
+  it('a note that goes moves them too: "CL" asks below zero in its own place, and the "LL" that comes under the finger is not pressed', async () => {
+    dragged(undefined, true); tap('sel-refuse'); await wait(700)
+    tap('sel-CL'); expect(note()).toContain('Tap the same leave again to go ahead')
+    await wait(150); tap('sel-LL')
+    expect(thu()).toEqual(EMPTY)
+  })
+})
+
+describe('what he means is pressed', () => {
+  it('the same spot after the half second', async () => {
+    dragged(); tap('sel-refuse'); await wait(700); tap('sel-OL')
+    expect(thu()).not.toEqual(EMPTY)
+  })
+  it('a press somewhere else in the window, at once', async () => {
+    dragged(); tap('sel-refuse'); await wait(150); tap('sel-OL', 'mouse', 500)
+    expect(thu()).not.toEqual(EMPTY)
+  })
+  it('the same leave tapped twice to go ahead, though the first tap took the note at the foot away', async () => {
+    dragged(undefined, true); tap('sel-refuse'); await wait(700)
+    tap('sel-CL'); expect(note()).toContain('Tap the same leave again to go ahead'); expect(thu()).toEqual(EMPTY)
+    await wait(150); tap('sel-CL')
+    expect(thu()).not.toEqual(EMPTY)
+  })
+  it('"Delete", then "Delete" again after its own half second', async () => {
+    dragged(); tap('sel-refuse'); await wait(700)
+    tap('sel-delete'); expect(note()).toContain('Tap Delete again')
+    await wait(560); tap('sel-delete')
+    expect(MEN.map(pid => leaveInputsAt(pid, FRI).length)).toEqual([0, 0])
+  })
+})

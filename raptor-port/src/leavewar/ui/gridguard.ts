@@ -62,6 +62,17 @@ const stoodThere = (e: PointerEvent): boolean => {
  *  cards, `eatAnswerTwin`). What stood there before the first press, unmoved, is pressed as ever. */
 export const eatSecondTap = (): void => eatAnswerTwin(stoodThere)
 
+/** A NOTE AT THE FOOT OF A WINDOW COME, GONE OR CHANGED AT A PRESS. The window stands on the screen's foot, so its buttons moved by the note's
+ *  height: "Refuse" pressed twice on a phone fell on "OL" and placed leave (the fit walk of 25 Dec 26). `line`: what the note says, '' for none. */
+export function useFootNoteGuard(line: string): void {
+  const was = useRef(line)
+  useLayoutEffect(() => {
+    if (was.current === line) return
+    was.current = line
+    eatSecondTap()
+  }, [line])
+}
+
 /** ONE WINDOW COME IN ANOTHER'S PLACE AT A PRESS. The grid's guard never touches a window, so "Delete" pressed twice in the day's list placed a
  *  leave from the one-day window that followed (the walk of 25 Dec 26). `up`: the names of the windows open now, a space between. */
 export function useSwapGuard(up: string): void {
