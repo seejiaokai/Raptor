@@ -1071,6 +1071,15 @@ button. Pinned: `ui/intimepress.test.tsx`, `ui/timeguard-screens.test.tsx` (N3, 
 `e2e/schedule-tab.spec.ts` "one press…"; in Chromium and WebKit by hand,
 `scripts/handpass/itr-oneturn.mjs`.
 
+**The week changed with the caret in a schedule box: the box is left first, then the week changes (`[INTIME-WEEK-STEP-CARET]`,
+26 Dec 26).** A box names a day and a place, never a week. A phone's swipe past Sunday or Monday, Safari's pull past an end
+and a finger's tap on the next-week preview are no button's press and move the caret nowhere, so the words were saved over
+the same place of the week come to, and a box only entered wrote its old words there too. `store.ts loadWeek` asks for the box
+to be left before anything changes (`HOOKS.weekLeaving`, `textedit.ts leaveBox`), so every road is covered and a new one
+needs nothing of its own. Any text box of `#eWeek` or `#schedBoard`; a box of any other page keeps its caret. `switchUnit` does
+not ask: at midnight of his own move the words go into neither squadron (below). Pinned: `ui/weekleave.test.tsx`,
+`ui/weekleave-reload.test.tsx`, `ui/board-heldpanel.test.tsx` (D4408).
+
 **A small thing a finger presses is a real `<button>` (`[STORE-CHIP-FINGER]`, his iPhone, 23 Dec 26).** An iPhone gives a tap
 to the nearest thing it knows takes a press; a span the page listens for from above is not one, so a tap on a jet's lit
 store went to the remark beside it, and one on a sim row's empty "+" to the name beside it. Both are buttons now
@@ -1735,7 +1744,7 @@ deliberate 4-digit survivor is the AREA window token (`0800-0900`,
 `atimeText`) — the reference app prints it compact and `tfin.js` pins that.
 Don't add a second display formatter — `fmtHM` is the one.
 **The day-step commit compares the box to the model's DISPLAY** (owner
-adversarial pass, 30 Aug 26): `board.ts boardTab` commits a still-focused time
+adversarial pass, 30 Aug 26): `textedit.ts leaveBox` (a day step's and a week change's one way out) commits a still-focused time
 box when you navigate away, and it used to synthesise that `change` whenever the
 field text differed from the raw model. A folded box shows `09:00` over a legacy
 compact `0900`, so an *untouched* box then looked changed and minted a phantom
@@ -2285,7 +2294,7 @@ edit week now:
   now drops the gesture the moment a mouse moves with no primary button
   down. Touch is untouched — implicit capture already delivers its up.
   **A day change commits and closes what belongs to the day being left**
-  (audit, 12 Aug 26; `boardTab`). A focused `data-bfld`/`data-ifld` input is
+  (audit, 12 Aug 26; `boardTab`, by `textedit.ts leaveBox`). A focused `data-bfld`/`data-ifld` input is
   blurred — and its `change` said by hand where the engine does not fire it
   on teardown (jsdom, historically WebKit) — so a half-typed value lands on
   the day it was typed on instead of nowhere; the stores popup and a pinned
