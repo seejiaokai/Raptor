@@ -162,6 +162,9 @@ Saber on Edit Schedule: AS holds Tue · The day | Redo — Ranger’s bid | Rang
       picture s03-saber-AS.png
 ok   S12 reload after s4: same lines in each view, AS 13 EV 36 same order true item grouping same true [[],[],[],[]]
       picture s12-reload-s4.png
+ok   S12 after S3-S5 as the member: AS 13 EV 36 [[],[],[],[]]
+      picture s12-member-s4.png
+View-only Sched starts on: Everything
 
 == browser s4702 ==
 BAD  S1 seat (board, Tue): WISP into VL-1 RCP [want both] AS 0 EV 0
@@ -339,6 +342,58 @@ ok   S8 Blue answered beside the line (Thu, VL DS BFM) · UNDO [want both] AS 53
 ok   S8 Blue answered beside the line (Thu, VL DS BFM) · REDO [want both] AS 54 EV 57
       both    Thu · The day | Redo — the mission role for VL — Blue | Saber · 13/7 09:23
       picture s08-role-line-redo.png
+ERR  S8 S8 area typed (Edit Schedule, Thu) :: locator.scrollIntoViewIfNeeded: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#eWeek [data-area="3.0.0"]').filter({ visible: true }).first()[22m | 
+0.0.0+NORTH  ·  SOUTH 0.0.1+NORTH  ·  SOUTH 0.1.0+WEST  ·  SOUTH 0.1.1+WEST  ·  SOUTH 1.0.0+EAST  ·  SOUTH 1.0.1+EAST  ·  SOUTH 1.1.0+NORTH+EAST  ·  SOUTH 1.1.1+NORTH+EAST  ·  SOUTH 2.0.0+EAST  ·  SOUTH 2.0.1+EAST  ·  SOUTH 2.0.2+ 2.1.0+NORTH+EAST  ·  SOUTH 2.1.1+NORTH+EAST  ·  SOUTH 2.2.0+ 3.0.0+WEST  ·  SOUTH 3.0.1+WEST  ·  SOUTH 3.1.0+WEST  ·  SOUTH 3.1.1+WEST  ·  SOUTH
+ok   S8 area typed (Edit Schedule, Thu) [want both] AS 55 EV 58
+      both    Thu · Flying · VL DS BFM | AreaWEST · SOUTH → AREA 9 | Saber · 13/7 09:29
+      picture s08-area.png
+ok   S8 area typed (Edit Schedule, Thu) · UNDO [want both] AS 56 EV 59
+      both    Thu · The day | Undo — an area | Saber · 13/7 09:29
+ok   S8 area typed (Edit Schedule, Thu) · REDO [want both] AS 57 EV 60
+      both    Thu · The day | Redo — an area | Saber · 13/7 09:29
+      picture s08-area-redo.png
+Board starts on: Affects schedule
+Board v Edit, Thu: AS 20/20 EV 20/20 same true
+after another tab and back: Everything
+      picture s08-board-window.png
+closed and opened again: Affects schedule
+{"sign":"cur","signday":"4"}— name —AceAnvilBasherBladeBoltCinchCinderCobraCometCotterCu
+{"sign":"sked","signday":"4"}— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReap
+{"sign":"plan","signday":"4"}— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReap
+{"sign":"appr","signday":"4"}— name —AnvilBasherBoltCinchDrifterEchoForgePistonRangerReap
+ok   S11 Fri one signature [want both] AS 58 EV 61
+      both    Fri · The day | Signed · CUR CK · Basher | Saber · 13/7 09:32
+ok   S11 Fri sign-offs cleared by the Clear button [want both] AS 59 EV 62
+      both    Fri · The day | Sign-offs cleared | Saber · 13/7 09:32
+      picture s11-clear.png
+ok   S11 Fri sign-offs cleared by the Clear button · UNDO [want both] AS 60 EV 63
+      both    Fri · The day | Undo — clearing a sign-off | Saber · 13/7 09:32
+ok   S11 Fri sign-offs cleared by the Clear button · REDO [want both] AS 61 EV 64
+      both    Fri · The day | Redo — clearing a sign-off | Saber · 13/7 09:32
+      picture s11-clear-redo.png
+dbeak locked{"beak":"0"}Publish daytrue
+dbeak locked{"beak":"1"}Publish daytrue
+dbeak locked{"beak":"2"}Publish daytrue
+dbeak locked{"beak":"3"}Publish daytrue
+dbeak {"beak":"4"}Publish dayfalse
+dbeak locked{"beak":"5"}Publish daytrue
+dbeak locked{"beak":"6"}Publish daytrue
+dbeak {"beak":"4"}Publish dayfalse
+
+["Friday published and approved"]
+ok   S11 publish Friday (Original) [want both] AS 66 EV 69
+      both    Fri · The day | Published — the Original | Saber · 13/7 09:32
+Undo button: Undo — publishing a day / disabled false
+ok   S11 Undo pressed after a publish [want x] AS 67 EV 70
+      both    Fri · The day | Undo — publishing a day | Saber · 13/7 09:32
+      picture s11-undo-publish.png
+["Undid: publishing a day"]
+ok   S12 reload: AS 67 EV 70 same order true item view same true [[],[],[],[]]
+signed in as HUNTER · ADMIN
+ok   S12 second admin (seeded Hunter): AS 67 EV 70 new to him 70 [[],[],[],[]]
+      picture s12-admin2-s4702.png
+ok   S12 member (Ranger, View-only Sched): AS 67 EV 70 [[],[],[],[]]
+      picture s12-member-s4702.png
 
 == browser s4703 ==
 ["2026-07-01","2026-07-02","2026-07-03"]
@@ -629,6 +684,57 @@ ok   S10 it is cancelled by CX on its ground row (Thu) · UNDO [want both] AS 47
 ok   S10 it is cancelled by CX on its ground row (Thu) · REDO [want both] AS 48 EV 86
       both    Thu · The day | Redo — Anvil’s Meeting | Saber · 13/7 09:24
       picture s10-cancel-redo.png
+Blade given a sign-in as an admin: Blade blade · Pilot · CAT IP ADMIN
+signed in: BLADE · ADMIN
+ok   S12 an admin added on Admin, Users (Blade): the same lines, AS 48 EV 86 [[],[],[],[]]
+      picture s12-added-admin.png
+this week AS 48 EV 86
+06/07/2026:Jul 06 13/07/2026:Jul 13 20/07/2026:Jul 20 27/07/2026:Jul 27
+week 20 Jul: AS 0 EV 0 on Affects schedule
+ok   S16c next week: LL approved for Cutter 21 Jul [want both] AS 1 EV 1
+      both    Tue · Input · Cutter · LL | LL approved on the Leave War · 21 Jul | Blade · 13/7 09:30
+ok   S16c next week: a bid 22 Jul refused [want ev] AS 1 EV 2
+      EV only Wed · Leave War · Cutter | LL 22 Jul: refused | Blade · 13/7 09:31
+      picture s16c-next-week.png
+back on this week AS 48 EV 86 same as before true
+      picture s16c-back.png
+Undo pressed on this week, for a change made on the next one
+BAD  S16c Undo pressed while this week shows [want x] AS 48 EV 86
+      (no new line)
+      picture s16c-undo-this-week.png
+next week AS 1 EV 3
+   EV only Wed · The day | Undo — a decision on a bid | Blade · 13/7 09:31
+   EV only Wed · Leave War · Cutter | LL 22 Jul: refused | Blade · 13/7 09:31
+   both Tue · Input · Cutter · LL | LL approved on the Leave War · 21 Jul | Blade · 13/7 09:30
+      picture s16c-undo-next-week.png
+after Redo AS 1 EV 4 :: EV only Wed · The day | Redo — a decision on a bid | Blade · 13/7 09:31
+this week AS 48 EV 86
+Undo — a decision on a bid
+ERR  S16e remark of an existing input turned into the app’s own words :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('[data-testid="idy-row-undefined"] [data-testid="idy-open"]').filter({ visible: true }).first()[22m | 
+06/07/2026,13/07/2026,20/07/2026,27/07/2026
+4
+      picture s16c-undo-next-week-EV.png
+
+== browser s4704 ==
+      picture phone-edit.png
+in
+edit 1
+still 1
+      picture phone-win-empty.png
+{"all":"0","neu":"0","out":"","small":"0 entries this week","on":"","rows":[],"groups":[],"none":"Nothing new to you this week."}
+phone AS 1 1 entry this week EV 3 3 entries this week
+      picture phone-AS.png
+      picture phone-EV.png
+EV bar: History on
+· 3 entries
+Show ▴
+      picture phone-bar-EV.png
+back on Everything
+AS bar: History on
+· 1 entry
+Show ▴
+      picture phone-bar-AS.png
+back on Affects schedule
 
 == browser s4705 ==
 []
@@ -767,6 +873,49 @@ ok   S12 second admin (seeded Hunter): AS 24 EV 27 new to him 27 [[],[],[],[]]
       picture s12-admin2-s4705.png
 ok   S12 member (Ranger, View-only Sched): AS 24 EV 27 [[],[],[],[]]
       picture s12-member-s4705.png
+ok   S16d LL with Auto-approve on (Vector Wed) [want both] AS 1 EV 1
+      both    Wed · Input · Vector · LL | LL approved on the Leave War · 15 Jul | Saber · 13/7 09:00
+ok   S16d LL with Auto-approve on (Vector Wed) · UNDO [want both] AS 2 EV 2
+      both    Wed · The day | Undo — placing and approving leave | Saber · 13/7 09:00
+ok   S16d LL with Auto-approve on (Vector Wed) · REDO [want both] AS 3 EV 3
+      both    Wed · The day | Redo — placing and approving leave | Saber · 13/7 09:00
+ERR  S16d approved LL changed to OL :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#topnav [data-page="editsched"]').filter({ visible: true }).first()[22m | [2m    - locator resolved to <a class="" tabindex="0" data-admin="" role="button" data-page="editsched">Edit Schedule</a>[22m
+ok   S16e a bid refused (Fable Thu) [want ev] AS 3 EV 4
+      EV only Thu · Leave War · Fable | LL 16 Jul: refused | Saber · 13/7 09:00
+ok   S16e a bid refused (Fable Thu) · UNDO [want ev] AS 3 EV 5
+      EV only Thu · The day | Undo — a decision on a bid | Saber · 13/7 09:00
+ok   S16e a bid refused (Fable Thu) · REDO [want ev] AS 3 EV 6
+      EV only Thu · The day | Redo — a decision on a bid | Saber · 13/7 09:00
+ok   S16e an OIL bid refused (Drifter Fri) [want ev] AS 3 EV 7
+      EV only Fri · Leave War · Drifter | OIL 17 Jul: refused | Saber · 13/7 09:01
+ok   S16e an OIL bid refused (Drifter Fri) · UNDO [want ev] AS 3 EV 8
+      EV only Fri · The day | Undo — a decision on a bid | Saber · 13/7 09:01
+ok   S16e an OIL bid refused (Drifter Fri) · REDO [want ev] AS 3 EV 9
+      EV only Fri · The day | Redo — a decision on a bid | Saber · 13/7 09:01
+INFO S16i ATT C Tue to Thu over a bid on Wed (Cutter) AS 4 EV 11
+      EV only Wed · Leave War · Cutter | LL 15 Jul: bid taken away — an input covers it | Saber · 13/7 09:01
+      both    Tue · Input · Cutter · ATT C | ATT C added · 14 Jul–16 Jul | Saber · 13/7 09:01
+      picture s16i.png
+INFO S16i ATT C Tue to Thu over a bid on Wed (Cutter) · UNDO AS 5 EV 12
+      both    Tue · The day | Undo — Cutter’s ATT C | Saber · 13/7 09:01
+INFO S16i ATT C Tue to Thu over a bid on Wed (Cutter) · REDO AS 6 EV 13
+      both    Tue · The day | Redo — Cutter’s ATT C | Saber · 13/7 09:01
+      picture s16i-redo.png
+clock 23:59:44
+changed at 23:59:44
+clock 00:01:00
+dj,shaft,slash,yeti,snap,taipan,beams,fantom
+changed at 00:01:08
+ok   S15 23:59 and 00:01 [want both] AS 1 EV 1
+      both    Mon · Quals · Ace | CATA → B | Saber · 13/7 23:59
+      picture s15-exact.png
+at 00:01:35
+ok   S15 a CAT at 00:01 [want both] AS 2 EV 2
+      both    Tue · Quals · Anvil | CATIP → B | Saber · 14/7 00:01
+Mon AS 1 EV 1; Tue AS 1 EV 1
+      picture s15-exact.png
+S.sign: async d=>{for(const r of ['cur','sked','plan','appr']){await vis('#schedBoard [data-sign="'+r+'"]').selectOption({index:S.names[r]});await wait(200)}}
+S.out: async l=>{await openWin();const o={};for(const v of ['EV','AS']){await page.locator('.chgwin .win-tab').nth(1).click();await wait(100);await day(0);await view(v);await page.locator('.chgwin .win-tab').nth(2).click();await wait(150);o[v]=(await vis('.chgwin .cw-out').innerText()).replace(/\n+/g,' / '
 
 == browser s4706 ==
 ok   S13 fill 1 CAT [want both] AS 1 EV 1
@@ -850,3 +999,114 @@ ok   S12 reload: AS 12 EV 17 same order true item view same true [[],[],[],[]]
 signed in as HUNTER · ADMIN
 ok   S12 second admin (seeded Hunter): AS 12 EV 17 new to him 17 [[],[],[],[]]
       picture s12-admin2-s4706.png
+ok   S16a do seat [want both] AS 1 EV 1
+      both    Tue · Programme · MASS BRIEF | Hunter put on | Saber · 13/7 09:00
+ok   S16a do NVG [want ev] AS 1 EV 2
+      EV only Mon · Quals · Ace | NVGyes → no | Saber · 13/7 09:00
+ok   S16a do CAT [want both] AS 2 EV 3
+      both    Mon · Quals · Ace | CATA → B | Saber · 13/7 09:00
+ok   S16a do calendar note [want ev] AS 2 EV 4
+      EV only Wed · The day | Note “Room 4” · added | Saber · 13/7 09:00
+ok   S16a do + Alt Plan (Wed) [want ev] AS 2 EV 5
+      EV only Wed · The day | Plan "Plan B" created — a copy of the day as it stood | Saber · 13/7 09:00
+ok   S16a do an edit in that plan [want both] AS 3 EV 6
+      both    Wed · Flying · VL ACM | Take-off10:35 → 10:45 | Saber · 13/7 09:00
+ok   S16a undo an edit in that plan [want both] AS 4 EV 7
+      both    Wed · The day | Undo — a take-off time | Saber · 13/7 09:00
+ok   S16a undo + Alt Plan (Wed) [want ev] AS 4 EV 8
+      EV only Wed · The day | Undo — a change to the schedule | Saber · 13/7 09:00
+ok   S16a undo calendar note [want ev] AS 4 EV 9
+      EV only Wed · The day | Undo — a note on the calendar | Saber · 13/7 09:00
+ok   S16a undo CAT [want both] AS 5 EV 10
+      both    Mon · The day | Undo — Ace’s CAT | Saber · 13/7 09:00
+ok   S16a undo NVG [want ev] AS 5 EV 11
+      EV only Mon · The day | Undo — Ace’s quals | Saber · 13/7 09:00
+ok   S16a undo seat [want both] AS 6 EV 12
+      both    Tue · The day | Undo — a change to the schedule | Saber · 13/7 09:00
+ok   S16a redo seat [want both] AS 7 EV 13
+      both    Tue · The day | Redo — a change to the schedule | Saber · 13/7 09:00
+ok   S16a redo NVG [want ev] AS 7 EV 14
+      EV only Mon · The day | Redo — Ace’s quals | Saber · 13/7 09:00
+ok   S16a redo CAT [want both] AS 8 EV 15
+      both    Mon · The day | Redo — Ace’s CAT | Saber · 13/7 09:00
+ok   S16a redo calendar note [want ev] AS 8 EV 16
+      EV only Wed · The day | Redo — a note on the calendar | Saber · 13/7 09:00
+ok   S16a redo + Alt Plan (Wed) [want ev] AS 8 EV 17
+      EV only Wed · The day | Redo — a change to the schedule | Saber · 13/7 09:00
+ok   S16a redo an edit in that plan [want both] AS 9 EV 18
+      both    Wed · The day | Redo — a take-off time | Saber · 13/7 09:00
+ok   S16a second undo an edit in that plan [want both] AS 10 EV 19
+      both    Wed · The day | Undo — a take-off time | Saber · 13/7 09:01
+ok   S16a second undo + Alt Plan (Wed) [want ev] AS 10 EV 20
+      EV only Wed · The day | Undo — a change to the schedule | Saber · 13/7 09:01
+ok   S16a second undo calendar note [want ev] AS 10 EV 21
+      EV only Wed · The day | Undo — a note on the calendar | Saber · 13/7 09:01
+last press back to Affects schedule, 10 entries
+      picture s16a-end.png
+ok   S16b Thursday take-off changed [want both] AS 1 EV 1
+      both    Thu · Flying · VL SAT | Take-off12:45 → 10:05 | Saber · 13/7 09:00
+"button"
+BAD  S16b the same line dragged or its row deleted [want both] AS 1 EV 1
+      (no new line)
+ok   S16b its row dragged out: person moved, then the row deleted [want both] AS 2 EV 2
+      both    Thu · The day | Item removed — SODB, 0745–0800 | Saber · 13/7 09:01
+
+ok   S16b a calendar note added Thu [want ev] AS 2 EV 3
+      EV only Thu · The day | Note “Store count” · added | Saber · 13/7 09:01
+ok   S16b Mamba NVG [want ev] AS 2 EV 4
+      EV only Mon · Quals · Ace | NVGyes → no | Saber · 13/7 09:01
+ok   S16b Ace CAT [want both] AS 3 EV 5
+      both    Mon · Quals · Ace | CATA → B | Saber · 13/7 09:01
+page admin
+BAD  S16b Ace, whose NVG and CAT changed, archived [want both] AS 3 EV 5
+      (no new line)
+ok   S16b Ace, whose NVG and CAT changed, archived [want both] AS 4 EV 6
+      both    Mon · Quals · Ace | archived— → yes | Saber · 13/7 09:02
+ok   S16b + Alt Plan Wed [want ev] AS 4 EV 7
+      EV only Wed · The day | Plan "Plan B" created — a copy of the day as it stood | Saber · 13/7 09:02
+{}NameStartEndPeopleRmks {}1st wave {}SDO07:0013:00SidewinderIP+ add {}SXO06:0013:00RidgeC+ add {}OPS-O06:0014:00BasherIW+ add {}2nd wave {}SDO13:0021:30ForgeIP+ add {}SXO13:0021:30BoltC+ add {}OPS-O14:0021:30ScopeIW+ add {}NameStartEndPeopleRmks {}AMT {}BRIEF11:00+ addALL 8 PAX @ AMT BLDG {}BOX11:3012:30HunterIPLedgerIWCobraIPQuil {}DEBRIEF12:30+ add {}OFT {}EP-408:0009:30TalismanOCSaberIP+ addA: I {}EP-412:0013:30CRangerIPCinchIP+ addA: SA {}SIMS (EXT SQN)13:3015:00EXT SQN+ addEXT  {}EP-615:0016:30ReconO+ addB: SEFE {}EP-6N17:0018:30AnvilIPGhostCCGritC+ addN {}To take an input off, press Reject on it {}NameStartEndPeopleRmks {}HQ ENGAGEMENT08:4516:30AceB+ add {}MEETING09:0017:00ZenithC+ addDesk / staf {}STAFF MTG @ HQ09:3011:00VaporD+ add {}APPOINTMENT10:0011:00BoltC+ addLATEHSP b {}MEDICAL APPT10:3012:30DieselD+ add {}DENTAL APPT12:0013:30KrakenD+ add {}OPS/LOGS @ EXT SQN14:0015:30Bla
+~sanscard~{"inpedit":"imriimcjqmpup47"}~CPKrakenDFall day~Edit this input — times, type,
+~sbi-ty inpty ty-lv inpedit~{"inpedit":"imriimcjqt4avlz"}~OL~Edit this input — times, type,
+~sbi-ty inpty ty-dn inpedit~{"inpedit":"imriimcjq4nyc9e"}~ATT C~Edit this input — times, type,
+~sbi-ty inpty ty-dt inpedit~{"inpedit":"imriimcjqcfoulf"}~OD~Edit this input — times, type,
+~sbi-ty inpty ty-lv inpedit~{"inpedit":"imriimcl1x1epsh"}~OIL~Edit this input — times, type,
+~tpl-tab on~{}~Plan A~
+~tpl-tab~{}~Plan B ●~
+~abtn danger~{}~Delete plan~Delete this plan
+~abtn~{}~Select~Make this plan the live day
+["Delete plan"]
+["Delete plan"]
+BAD  S16b the plan deleted [want x] AS 4 EV 7
+      (no new line)
+      picture s16b-end.png
+Undo — deleting a saved plan
+BAD  S16b Undo of the delete [want x] AS 4 EV 7
+      (no new line)
+BAD  S16b Redo [want x] AS 4 EV 7
+      (no new line)
+ok   S12 reload: AS 4 EV 7 same order true item view same true [[],[],[],[]]
+signed in as HUNTER · ADMIN
+ok   S12 second admin (seeded Hunter): AS 4 EV 7 new to him 7 [[],[],[],[]]
+      picture s12-admin2-s4706.png
+ok   S12 member (Ranger, View-only Sched): AS 4 EV 7 [[],[],[],[]]
+      picture s12-member-s4706.png
+ok   S16f + Alt Plan Sat [want ev] AS 4 EV 8
+      EV only Sat · The day | Plan "Plan B" created — a copy of the day as it stood | Saber · 13/7 09:05
+plans: Plan B ▾ Plan Atap to make it the live day
+["VL: in-time 09:45 is later than suggested brief 07:45.","\"Plan A\" plan deleted"]
+      picture s16f-plan-deleted.png
+BAD  S16f plan deleted [want x] AS 4 EV 8
+      (no new line)
+plans after the delete: Live working copy ▾
+["VL: in-time 09:45 is later than suggested brief 07:45.","Undid: deleting a saved plan"]
+BAD  S16f Undo [want x] AS 4 EV 8
+      (no new line)
+      picture s16f-undo.png
+plans after the Undo: Plan B ▾ Plan Atap to make it the live day
+["Delete plan This plan is the live day — switch to another plan first disabled=true"]
+      picture s16g-live-plan.png
+BAD  S16g the live plan deleted [want x] AS 4 EV 8
+      (no new line)
+ERR  S16g an edit on that day :: locator.click: Timeout 8000ms exceeded. | Call log: | [2m  - waiting for locator('#sbBoard [data-pdel="5.0"]').filter({ visible: true }).first()[22m | 
+after a posting, Undo says: Undo — a note on the calendar / greyed false
+      picture older-posting-undo.png
