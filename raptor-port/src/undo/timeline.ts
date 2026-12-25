@@ -973,6 +973,8 @@ function undoConflictOf(entry: UndoEntry): Conflict | null {
       /* the newer step is one Undo never takes (D350): say which act, and that the way back is by hand (plan B3; Fable's
          final read, F3 — the generic sentence left a suspension behind an added person with no way forward) */
       if (NOT_UNDONE_TYPES.has(o.type)) return { text: 'A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.', sticky: stands }
+      /* (…and work on the squadron it added that no Undo takes, a student added on its Tracker: said once, and passed over) */
+      if (stands) return { text: 'A later change touches the same thing and can’t be undone.', sticky: true }
       return { text: isEligible(o) ? 'A later change touches the same thing and can’t be undone.' : 'A later change touches the same thing and can’t be undone yet.', sticky: false }
     }
   }

@@ -11,11 +11,12 @@ import { Whiteboard } from '../storage/whiteboard'
 import { trackerTarget } from '../storage/adapters'
 import { sessionFor, signIn } from '../state/accounts'
 import { SESSION, setSession } from '../state/auth'
-import { setGrant, todayIso } from '../state/units'
+import { addUnit, setGrant, todayIso, unitById } from '../state/units'
 import { pageUnit, setTrkUnitProbe } from '../state/perms'
 import { notify, switchRoleView } from '../state/store'
 import { pickSquadron } from '../state/pick'
 import { HOOKS } from '../engine/hooks'
+import { globalUndo } from '../undo'
 import { trackerUndoEngine } from '../ui/topstate'
 import { UndoPair } from '../ui/topbits'
 import { wireTrackerPeople } from './peoplewire'
@@ -30,14 +31,19 @@ let clock = 0
 /* every press a minute after the last (the world's clock stands still) */
 const later = () => on(15, 10, ++clock)
 const pick = async (u: string) => { later(); await act(async () => { await pickSquadron(u); await settle() }); expect(S.storageUnit(), 'the Tracker follows the pick').toBe(u) }
+const student = async () => { const p = C.addStudent(); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); C.dlgClose('GREY STU'); await p; await C.whenLoaded() }
+const gone = async (id: string) => { const p = C.removeStudent(id); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); if (C.dlg) C.dlgClose(true); await p; await C.whenLoaded() }
 /* a squadron newly made has a course and no students: one is added */
 const grade = async (n: number) => {
   later()
-  if (!C.active) { const p = C.addStudent(); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); C.dlgClose('GREY STU'); await p; await C.whenLoaded() }
+  if (!C.active) await student()
   const ev = C.SYL[n].id, g = C.gradeOf(C.active, ev) === 'dco' ? 'marg' : 'dco'
   C.openPop(ev, { clientX: 5, clientY: 5 }); await C.popGrade(g); await C.whenLoaded()
   expect(C.canUndo(), 'the premise: a step made').toBe(true)
 }
+/* a chart step, saved, so that no pick asks about it */
+const kept = async () => { if (C.sylDirty) await C.saveChangesClick(); await C.whenLoaded() }
+const chartEdit = async () => { C.setFont(10); await kept() }
 const says = () => { const e = trackerUndoEngine(); return [e.canUndo ? 'lit' : e.undoTitle, e.canRedo ? 'lit' : e.redoTitle] }
 const on149 = 'Pick 149 to undo your last change there.', on142 = 'Pick 142 to undo your last change there.'
 const none = ['Nothing to undo.', 'Nothing to redo.']
@@ -142,5 +148,33 @@ describe('does a squadron still hold Tracker work he can undo (undo-bridge.js tr
     expect(held(), 'undone').toEqual([false, false, false])
     await pick('u142')
     expect(held(), 'undone, and only its Redo waits').toEqual([false, false, false])
+  })
+})
+
+/* the real Tracker's saves enter the one Undo's list too, as steps it never takes: they must not speak before the Tracker's own answer (the words' read, 25 Dec 26) */
+describe('"+ New squadron" with a real change on its Tracker (his D4249)', () => {
+  const said = () => { const r: any = globalUndo(); return r.ok ? 'goes' : String(r.reason) }
+  const fresh = async (first = () => {}) => {
+    await start('saber'); later(); first(); later(); const r: any = addUnit('151', 'p1', ACCT.kestrel); expect(r.ok, JSON.stringify(r)).toBe(true)
+    return String(r.id)
+  }
+  it('only looked at: 151 goes', async () => {
+    const u = await fresh(); await pick(u); await pick('u142')
+    expect([said(), !!unitById(u)]).toEqual(['goes', false])
+  })
+  it('a mark made there: Undo on 142 sends him to 151; undone there, 151 goes', async () => {
+    const u = await fresh(); await pick(u); await grade(1); await pick('u142')
+    expect([said(), said(), !!unitById(u)]).toEqual(['Undo your changes on 151 first.', 'Undo your changes on 151 first.', true])
+    await pick(u); later(); await C.doUndo(); expect(C.canUndo()).toBe(false); await pick('u142')
+    expect([said(), !!unitById(u)]).toEqual(['goes', false])
+  })
+  it('a student added there and taken off again: 151 goes', async () => {
+    const u = await fresh(); await pick(u); later(); await student(); later(); await gone(C.active); await pick('u142')
+    expect([said(), !!unitById(u)]).toEqual(['goes', false])
+  })
+  it.each([['a student added', student], ['a chart saved', chartEdit]] as const)('%s there, which no Undo takes back: said once, 151 stays, and the step before it is reached', async (_n, act151) => {
+    const u = await fresh(() => { const w: any = setGrant(ACCT.osprey, 'u142', 'view', PID.osprey); expect(w.ok, JSON.stringify(w)).toBe(true) }); await pick(u); later(); await act151(); await pick('u142')
+    expect([said(), !!unitById(u)]).toEqual([expect.stringMatching(/^A later change touches the same thing and can’t be undone[.] Press Undo again for: /), true])
+    expect([said(), !!unitById(u)]).toEqual(['goes', true])
   })
 })

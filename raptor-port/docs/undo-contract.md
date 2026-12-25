@@ -355,7 +355,9 @@ itself is (D2621).
   any step on the squadron it added. Within one squadron the newest goes first anyway.
 - "Not saved" stops the Undo that removes a squadron, wherever it is pressed (D4249, D2825).
 - The Tracker's steps are in a list of their own (D349), kept for each squadron: its arrow says the same words by the same rule
-  (`ui/topstate.ts trackerWhy`), and work left on a new squadron's Tracker stops the Undo that would remove it (`undo-bridge.js trackerWaitsOn`).
+  (`ui/topstate.ts trackerWhy`), and work left on a new squadron's Tracker
+  stops the Undo that would remove it: "Undo your changes on 151 first." while its own Undo can take it back (`undo-bridge.js trackerWaitsOn`), else
+  said once and passed over (a student added, a chart saved: `state/undo-wire.ts trackerWork`).
 - On a screen that cannot hover, a grey arrow hears the tap and says its reason in a passing note (`ui/topbits.tsx PairButton`, `greyTap`; D4252).
 - Undo never changes the squadron picked. Held by `state/msq-undo-by-squadron.test.ts` and `state/units-switch.test.ts`.
 

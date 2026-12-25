@@ -706,11 +706,24 @@ const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
   const was = accountImage(String(c.id).slice(ACCOUNT_PFX.length), c.before), is: any = c.after
   return !was || was.role !== is.role || !!was.master !== !!is.master || String(was.pid) !== String(is.pid)
 }).map(c => String(c.id)))
+/* A NEW SQUADRON'S TRACKER HOLDS WORK while a record he changed there is not again what it was (a mark undone, a student added and taken off, leave
+   nothing). The Tracker's saves enter this list too, as steps it never takes; its own Undo's do not, so what a record is now is read from the
+   stream. A student's own records are left out while the Tracker's own Undo can
+   still take something back: squadronRefusal sends him there. */
+const TRK_STUDENT = new Set(['trk.marks', 'trk.dates', 'trk.pace', 'trk.lulls'])
+function trackerWork(e: UndoEntry): boolean {
+  const bare = (v: unknown) => (v === '' || v === '{}' || v === '[]' ? null : v ?? null), waits = trackerWaitsOn(e.madeOn)
+  return e.forward.some(c => {
+    if (waits && TRK_STUDENT.has(c.collection)) return false
+    const his = commandStream().flatMap(o => o.changes.filter(x => x.collection === c.collection && x.id === c.id))
+    return !sameImage(bare(his[0]?.before), bare(his[his.length - 1]?.after))
+  })
+}
 function standsOn(later: UndoEntry, earlier: UndoEntry): boolean {
   if (sameThing(earlier, later)) return true
   const made = madeRows(earlier)
   if (!made.size) return false
-  if (made.has(UNIT_PFX + later.madeOn)) return true
+  if (made.has(UNIT_PFX + later.madeOn)) return !later.forward.some(c => c.collection.startsWith('trk.')) || trackerWork(later)
   return later.forward.some(c => {
     const r: any = c.collection === 'settings' ? c.after ?? c.before : null
     if (!r) return false
