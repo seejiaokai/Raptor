@@ -130,6 +130,14 @@ describe('Refuse over a bid that stays as it was: never that there is no bid', (
     expect(dragRefuse(14, 17)).toBe('1 decided. 1 not changed: This change could not be saved. 2 skipped (no bid, or filed on the Inputs page).')
     expect([state(14), state(17)]).toEqual(['refused', 'pending'])
   })
+  it('a bid already refused, alone and beside one that is refused now: said as Approvals says it, over a picked range too', () => {
+    world(); bid(22); bid(23, 'OL')
+    expect(setBidStates([{ personId: R, date: D(23) }], 'refused').decided).toBe(1)
+    expect(dragRefuse(23, 23)).toBe('1 not changed: Already refused by Saber.')
+    render(<Matrix />); fireEvent.click(cell(D(23))); click('span-range'); click(`span-day-${D(24)}`); click('decide-refuse')
+    expect(el('shift-problem').textContent).toBe('Already refused by Saber'); cleanup()
+    expect(dragRefuse(22, 23)).toBe('1 decided. 1 not changed: Already refused by Saber.')
+  })
   it('days that hold no bid at all still say so', () => {
     world(); bid(22)
     expect(dragRefuse(22, 23)).toBe('1 decided. 1 skipped (no bid, or filed on the Inputs page).')

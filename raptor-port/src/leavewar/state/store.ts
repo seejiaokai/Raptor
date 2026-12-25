@@ -4436,7 +4436,7 @@ function backWhy(personId: string, date: string, r: RequestRec): string | null {
  *  one answer of Approvals, the day's list, the one-day window and the drag window. The last two had none, and told him of a waiting bid
  *  that "a decision needs a bid" (the walk of 25 Dec 26, W6b-3) */
 function stopWhy(personId: string, date: string, r: RequestRec, to: BidState): string | null {
-  if (r.state === to) return null
+  if (r.state === to) return to === 'refused' ? alreadyRefused(r) : null
   /* A DAY NOW ANOTHER SQUADRON'S TAKES ONLY REMOVALS (A7, his D2243 Q3), said in the app's generic words (no ruling gives others) */
   if (notThisWarsDay(personId, date)) return NOT_SAVED
   return to === 'pending' ? backWhy(personId, date, r) : null
