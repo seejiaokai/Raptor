@@ -1,0 +1,418 @@
+   (hunter marks the week as seen)
+g MEDICAL APPT 13:30 OPS BRIEFER / EP SUP 05:00 FLY W EXT SQN 08:45 APPOINTMENT 14:00
+d SDO 05:30 SXO 05:00 OPS-O 05:00
+p MASS BRIEF 06:00 SODB 05:45
+w RU 09:40 RU 09:40 VL 08:40 VL 08:40
+s SIMS (EXT SQN) 12:00 EP-5 09:30
+note Note moved
+lines after the drags []
+PASS 5 desk: a note moved by drag reads "Mon 13 Jul → Wed 15 Jul" — [{"i":0,"head":"Wed · The day","txt":"Note “RANGE CLOSED” · moved Mon 13 Jul → Wed 15 Jul","press":false},{"i":1,"head":"Mon · The day","txt":"Note “RANGE CLOSED” · added","press":false}] [s5-desk-line.png]
+PASS 5 desk: no bare date like 2026-07-15 in any line — []
+   (hunter marks the week as seen)
+   Hunter reads [{"i":0,"head":"Wed · The day","txt":"Note “RANGE CLOSED” · moved Mon 13 Jul → Wed 15 Jul","press":false},{"i":1,"head":"Mon · The day","txt":"Note “RANGE CLOSED” · added","press":false}]
+line CX DUE WX
+Undo: Undid: a note on the calendar
+duty CX DUE MX
+   (saber marks the week as seen)
+sim CX DUE SIM U/S
+   after Undo [{"i":0,"head":"Wed · The day · 2","txt":"Undo — a note on the calendar","press":false},{"i":1,"head":"Wed · The day · 2","txt":"Note “RANGE CLOSED” · moved Mon 13 Jul → Wed 15 Jul","press":false},{"i":2,"head":"Mon · The day · 2","txt":"Undo — a note on the calendar","press":false}]
+hunter after marking {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+hunter sees g MEDICAL APPT 13:30 OPS BRIEFER / EP SUP 05:00 FLY W EXT SQN 08:45 APPOINTMENT 14:00
+hunter sees d SDO 05:30 SXO 05:00 OPS-O 05:00
+hunter sees p MASS BRIEF 06:00 SODB 05:45
+hunter sees w RU 09:40 RU 09:40 VL 08:40 VL 08:40
+hunter sees s SIMS (EXT SQN) 12:00 EP-5 09:30
+ground CX DUE CREW
+programme CX DUE NO ROOM
+input CX DUE MOVED
+   saber files an input on 14 Jul: {"type":"Meeting","start":"10:00","end":"11:00","title":"BUDGET"} → saved · note: Input added
+restored line Restored
+restored duty Restored
+   saber changes "BUDGET" (14 Jul): {"from":16} → saved · note: Input updated
+restored sim Restored
+   an input moved in its window [{"i":0,"head":"Tue · Input · Saber · BUDGET · 2","txt":"BUDGET · dates 14 Jul → 16 Jul","press":true},{"i":1,"head":"Tue · Input · Saber · BUDGET · 2","txt":"BUDGET added · 14 Jul (on the programme)","press":true}]
+restored ground Restored
+restored programme Restored
+note Note moved
+PASS 5 phone: a note moved by drag reads "Mon 13 Jul → Wed 15 Jul" — [{"i":0,"head":"Wed · The day","txt":"Note “RANGE CLOSED” · moved Mon 13 Jul → Wed 15 Jul","press":false},{"i":1,"head":"Mon · The day","txt":"Note “RANGE CLOSED” · added","press":false}] [s5-phone-line.png]
+PASS 5 phone: no bare date like 2026-07-15 in any line — []
+restored input Restored
+   Hunter reads [{"i":0,"head":"Wed · The day","txt":"Note “RANGE CLOSED” · moved Mon 13 Jul → Wed 15 Jul","press":false},{"i":1,"head":"Mon · The day","txt":"Note “RANGE CLOSED” · added","press":false}]
+Undo: Undid: a note on the calendar
+   after Undo [{"i":0,"head":"Wed · The day · 2","txt":"Undo — a note on the calendar","press":false},{"i":1,"head":"Wed · The day · 2","txt":"Note “RANGE CLOSED” · moved Mon 13 Jul → Wed 15 Jul","press":false},{"i":2,"head":"Mon · The day · 2","txt":"Undo — a note on the calendar","press":false}]
+["{▾Input · Saint · Appointment · 209:01} Appointment 14 Jul · CX cancelled — MOVED → not cancelled | Saber · 13/7 09:01 // Appointment 14 Jul · CX not cancelled → cancelled — MOVED | Saber · 13/7 09:00","{▾Programme · SODB · 209:01} Restored | Saber · 13/7 09:01 // CX DUE NO ROOM | Saber · 13/7 09:00","{▾Ground · OPS BRIEFER / EP SUP · 209:01} Restored | Saber · 13/7 09:01 // CX DUE CREW | Saber · 13/7 09:00","{▾Sim · OFT EP-5 · 209:01} Restored | Saber · 13/7 09:01 // CX DUE SIM U/S | Saber · 13/7 09:00","{▾Duty · SDO · 209:01} Restored | Saber · 13/7 09:01 // CX DUE MX | Saber · 13/7 09:00","{▾Flying · VL BFM · 209:00} #1Restored | Saber · 13/7 09:00 // #1CX DUE WX | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+   cancelled lines: ["Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED","Programme · SODB | CX DUE NO ROOM","Ground · OPS BRIEFER / EP SUP | CX DUE CREW","Sim · OFT EP-5 | CX DUE SIM U/S","Duty · SDO | CX DUE MX","Flying · VL BFM | #1CX DUE WX"]
+PASS 2 cancelled line: stands under its own name with its reason — Flying · VL BFM | #1CX DUE WX [s2-cancelled-list.png]
+PASS 2 cancelled line: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=fr:1.0.0.0 data-ph=Remarks data-histdot=","own":"1B: BFM-3","row":"VLBFM 08:4010:05WardenIPBasherIW CX DUE WX1B: BFM-3TPOD2 TKSCROutlawCHexC 2A: BFM-62 TKSCAREAEAST · SOUTH0840-1005 ","seen":true,"box":"377,393,177,13"}],"note":""} [s2-cancelled-line.png]
+PASS 2 cancelled duty: stands under its own name with its reason — Duty · SDO | CX DUE MX [s2-cancelled-list.png]
+PASS 2 cancelled duty: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=dr:1.0.0.role data-histdot=","own":"SDO","row":"⠿DutiesNameStartEndPeopleRmks1st waveCX DUE MXSDO05:3012:00HavocIP+ addSXO05:0012:00CinchIP+ addOPS-O05:0012:00LStaticIW+ add2nd waveSDO12:0017:00CometIP+ addSXO12:0017:00RidgeC+ addOPS-O12:0017:00Sco","seen":true,"box":"111,392,30,15"}],"note":""} [s2-cancelled-duty.png]
+PASS 2 cancelled sim: stands under its own name with its reason — Sim · OFT EP-5 | CX DUE SIM U/S [s2-cancelled-list.png]
+PASS 2 cancelled sim: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=sr:1.oft.0.label data-histdot=","own":"EP-5","row":"⠿SimsNameStartEndPeopleRmksAMTBRIEF14:00+ addBOX14:3015:30+ addDEBRIEF15:30+ addOFTCX DUE SIM U/SEP-509:3011:00TalismanOEchoIW+ addSIMS (EXT SQN)12:0013:30EXT SQN+ addScheduler notesMake public ","seen":true,"box":"46,392,30,15"}],"note":""} [s2-cancelled-sim.png]
+PASS 2 cancelled ground: stands under its own name with its reason — Ground · OPS BRIEFER / EP SUP | CX DUE CREW [s2-cancelled-list.png]
+PASS 2 cancelled ground: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=gr:1.0.prog data-histdot=","own":"OPS BRIEFER / EP SUP","row":"CX DUE CREWOPS BRIEFER / EP SUP05:0006:00ReaperIR+ add ","seen":true,"box":"46,385,103,30"}],"note":""} [s2-cancelled-ground.png]
+PASS 2 cancelled programme: stands under its own name with its reason — Programme · SODB | CX DUE NO ROOM [s2-cancelled-list.png]
+PASS 2 cancelled programme: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=ap:1.0.prog data-histdot=","own":"SODB","row":"⠿Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksCX DUE NO ROOMSODB05:4506:00+ addMASS BRIEF06:0006:30+ addScheduler notesMake public ","seen":true,"box":"50,392,33,15"}],"note":""} [s2-cancelled-programme.png]
+PASS 2 cancelled input: stands under its own name with its reason — Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED [s2-cancelled-list.png]
+PASS 2 cancelled input: the press lands on its row — {"canPress":true,"lit":[{"at":"data-slot=g:1.3 data-drag=1","own":"SaintB","row":"CX DUE MOVEDAPPOINTMENT14:0016:00SaintB+ addLATEDental appt ","seen":true,"box":"261,393,74,15"}],"note":""} [s2-cancelled-input.png]
+   Hunter counts {"head":"6 new","dot":false,"clock":"6","tab":"New to you 6","lines":["*Tue · Input · Saint · Appointment | Saber · 13/7 09:00 | Appointment 14 Jul · CX not cancelled → cancelled — MOVED","*Tue · Programme · SODB | Saber · 13/7 09:00 | CX DUE NO ROOM","*Tue · Ground · OPS BRIEFER / EP SUP | Saber · 13/7 09:00 | CX DUE CREW","*Tue · Sim · OFT EP-5 | Saber · 13/7 09:00 | CX DUE SIM U/S","*Tue · Duty · SDO | Saber · 13/7 09:00 | CX DUE MX","*Tue · Flying · VL BFM | Saber · 13/7 09:00 | #1CX DUE WX"]}
+PASS 2 s2: Hunter's count, heading = tab = clock — {"head":"6 new","clock":"6","tab":"New to you 6"}
+   restored lines: ["Input · Saint · Appointment · 2 | Appointment 14 Jul · CX cancelled — MOVED → not cancelled","Input · Saint · Appointment · 2 | Appointment 14 Jul · CX not cancelled → cancelled — MOVED","Programme · SODB · 2 | Restored","Programme · SODB · 2 | CX DUE NO ROOM","Ground · OPS BRIEFER / EP SUP · 2 | Restored","Ground · OPS BRIEFER / EP SUP · 2 | CX DUE CREW","Sim · OFT EP-5 · 2 | Restored","Sim · OFT EP-5 · 2 | CX DUE SIM U/S","Duty · SDO · 2 | Restored","Duty · SDO · 2 | CX DUE MX","Flying · VL BFM · 2 | #1Restored","Flying · VL BFM · 2 | #1CX DUE WX"]
+PASS 2 restored line: stands under its own name — Flying · VL BFM · 2 | #1Restored [s2-restored-list.png]
+PASS 2 restored line: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=fr:1.0.0.0 data-ph=Remarks data-histdot=","own":"1B: BFM-3","row":"VLBFM 08:4010:05WardenIPBasherIW 1B: BFM-3TPOD2 TKSCROutlawCHexC 2A: BFM-62 TKSCAREAEAST · SOUTH0840-1005 ","seen":true,"box":"377,394,177,13"}],"note":""} [s2-restored-line.png]
+PASS 2 restored duty: stands under its own name — Duty · SDO · 2 | Restored [s2-restored-list.png]
+PASS 2 restored duty: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=dr:1.0.0.role data-histdot=","own":"SDO","row":"⠿DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIP+ addSXO05:0012:00CinchIP+ addOPS-O05:0012:00LStaticIW+ add2nd waveSDO12:0017:00CometIP+ addSXO12:0017:00RidgeC+ addOPS-O12:0017:00ScopeIW+ add","seen":true,"box":"46,393,30,15"}],"note":""} [s2-restored-duty.png]
+PASS 2 restored sim: stands under its own name — Sim · OFT EP-5 · 2 | Restored [s2-restored-list.png]
+PASS 2 restored sim: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=sr:1.oft.0.label data-histdot=","own":"EP-5","row":"⠿SimsNameStartEndPeopleRmksAMTBRIEF14:00+ addBOX14:3015:30+ addDEBRIEF15:30+ addOFTEP-509:3011:00TalismanOEchoIW+ addSIMS (EXT SQN)12:0013:30EXT SQN+ addScheduler notesMake public ","seen":true,"box":"46,392,30,15"}],"note":""} [s2-restored-sim.png]
+PASS 2 restored ground: stands under its own name — Ground · OPS BRIEFER / EP SUP · 2 | Restored [s2-restored-list.png]
+   Sim: SIMS (EXT SQN) 12:00 EP-5 09:30 → EP-5 09:30 SIMS (EXT SQN) 12:00 · note ""
+   Ground: MEDICAL APPT 13:30 OPS BRIEFER / EP SUP 05:00 FLY W EXT SQN 08:45 APPOINTMENT 14:00 → OPS BRIEFER / EP SUP 05:00 FLY W EXT SQN 08:45 MEDICAL APPT 13:30 APPOINTMENT 14:00 · note ""
+PASS 2 restored ground: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=gr:1.0.prog data-histdot=","own":"OPS BRIEFER / EP SUP","row":"OPS BRIEFER / EP SUP05:0006:00ReaperIR+ add ","seen":true,"box":"46,385,103,30"}],"note":""} [s2-restored-ground.png]
+PASS 2 restored programme: stands under its own name — Programme · SODB · 2 | Restored [s2-restored-list.png]
+PASS 2 restored programme: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=ap:1.0.prog data-histdot=","own":"SODB","row":"⠿Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksSODB05:4506:00+ addMASS BRIEF06:0006:30+ addScheduler notesMake public ","seen":true,"box":"50,392,33,15"}],"note":""} [s2-restored-programme.png]
+PASS 2 restored input: stands under its own name — Input · Saint · Appointment · 2 | Appointment 14 Jul · CX cancelled — MOVED → not cancelled [s2-restored-list.png]
+PASS 2 restored input: the press lands on its row — {"canPress":true,"lit":[{"at":"data-slot=g:1.3 data-drag=1","own":"CSaintB","row":"APPOINTMENT14:0016:00CSaintB+ addLATEDental appt ","seen":true,"box":"261,392,74,15"}],"note":""} [s2-restored-input.png]
+   Hunter counts {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 2 s2r: Hunter's count, heading = tab = clock — {"head":"-","clock":"-","tab":"New to you 0"}
+PASS 1 Sim: one line "‹list› · Auto sorted" — {"newLines":1,"line":"The day | Saber · 13/7 09:00 | Sim · OFT · Auto sorted","top":"The day | Saber · 13/7 09:00 | Sim · OFT · Auto sorted"} [s1-s-all.png]
+PASS 1 Ground: one line "‹list› · Auto sorted" — {"newLines":1,"line":"The day | Saber · 13/7 09:00 | Ground · Auto sorted","top":"The day | Saber · 13/7 09:00 | Ground · Auto sorted"} [s1-g-all.png]
+PASS 1 Sim: nothing new for Saber who pressed it — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1 Ground: nothing new for Saber who pressed it — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1 Sim: Hunter reads 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Sim · OFT · Auto sorted"],"pic":"s1-s-hunter.png"} [s1-s-hunter.png]
+PASS 1 Ground: Hunter reads 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Ground · Auto sorted"],"pic":"s1-g-hunter.png"} [s1-g-hunter.png]
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+PASS 1 Sim: Undo puts the order back — SIMS (EXT SQN) 12:00 EP-5 09:30 · note Undid: a change to the schedule
+PASS 1 Sim: after Undo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Undo — a change to the schedule"],"pic":"s1-s-hunter-undo.png"} [s1-s-hunter-undo.png]
+   after Undo, lines with sorted: ["{▾The day · 209:00} Undo — a change to the schedule | Saber · 13/7 09:00 // Sim · OFT · Auto sorted | Saber · 13/7 09:00"]
+PASS 1 Ground: Undo puts the order back — MEDICAL APPT 13:30 OPS BRIEFER / EP SUP 05:00 FLY W EXT SQN 08:45 APPOINTMENT 14:00 · note Undid: a change to the schedule
+PASS 1 Ground: after Undo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Undo — a change to the schedule"],"pic":"s1-g-hunter-undo.png"} [s1-g-hunter-undo.png]
+   after Undo, lines with sorted: ["{▾The day · 209:00} Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+PASS 1 Sim: Redo sorts again — EP-5 09:30 SIMS (EXT SQN) 12:00 · note Redid: a change to the schedule
+PASS 1 Sim: after Redo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:01 | Redo — a change to the schedule"]}
+   after Redo, lines with sorted: ["{▾The day · 309:01} Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Sim · OFT · Auto sorted | Saber · 13/7 09:00"]
+PASS 1 Ground: Redo sorts again — OPS BRIEFER / EP SUP 05:00 FLY W EXT SQN 08:45 MEDICAL APPT 13:30 APPOINTMENT 14:00 · note Redid: a change to the schedule
+PASS 1 Ground: after Redo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:01 | Redo — a change to the schedule"]}
+   after Redo, lines with sorted: ["{▾The day · 309:01} Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+moved g FLY W EXT SQN 08:45 MEDICAL APPT 13:30 OPS BRIEFER / EP SUP 05:00 APPOINTMENT 14:00
+moved d SXO 05:00 OPS-O 05:00 SDO 05:30
+moved p MASS BRIEF 06:00 SODB 05:45
+moved w RU 09:40 RU 09:40 VL 08:40 VL 08:40
+moved s SIMS (EXT SQN) 12:00 EP-5 09:30
+PASS 1 Sim: pressed again with nothing to move, no line — 1 → 1 · note "Already in order" [s1-s-again.png]
+   (week shown: Monday Jul 20 DRAFT 4 X 2 i)
+PASS 1 Ground: pressed again with nothing to move, no line — 1 → 1 · note "Already in order" [s1-g-again.png]
+   (week shown: Monday Jul 13 · Today DRAFT 4 X 4 i)
+   moved lines: ["Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED","Programme · SODB | CX DUE NO ROOM","Ground · OPS BRIEFER / EP SUP | CX DUE CREW","Sim · OFT EP-5 | CX DUE SIM U/S","Duty · SDO | CX DUE MX","Flying · VL BFM | #1CX DUE WX"]
+PASS 2 moved line: stands under its own name with its reason — Flying · VL BFM | #1CX DUE WX [s2-moved-list.png]
+PASS 2 moved line: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=fr:1.0.1.0 data-ph=Remarks data-histdot=","own":"1B: BFM-3","row":"VLBFM 08:4010:05WardenIPBasherIW CX DUE WX1B: BFM-3TPOD2 TKSCROutlawCHexC 2A: BFM-62 TKSCAREAEAST · SOUTH0840-1005 ","seen":true,"box":"377,394,177,13"}],"note":""} [s2-moved-line.png]
+PASS 2 moved duty: stands under its own name with its reason — Duty · SDO | CX DUE MX [s2-moved-list.png]
+PASS 2 moved duty: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=dr:1.0.2.role data-histdot=","own":"SDO","row":"⠿DutiesNameStartEndPeopleRmks1st waveSXO05:0012:00CinchIP+ addOPS-O05:0012:00LStaticIW+ addCX DUE MXSDO05:3012:00HavocIP+ add2nd waveSDO12:0017:00CometIP+ addSXO12:0017:00RidgeC+ addOPS-O12:0017:00Sco","seen":true,"box":"111,392,30,15"}],"note":""} [s2-moved-duty.png]
+PASS 2 moved sim: stands under its own name with its reason — Sim · OFT EP-5 | CX DUE SIM U/S [s2-moved-list.png]
+PASS 2 moved sim: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=sr:1.oft.1.label data-histdot=","own":"EP-5","row":"⠿SimsNameStartEndPeopleRmksAMTBRIEF14:00+ addBOX14:3015:30+ addDEBRIEF15:30+ addOFTSIMS (EXT SQN)12:0013:30EXT SQN+ addCX DUE SIM U/SEP-509:3011:00TalismanOEchoIW+ addScheduler notesMake public ","seen":true,"box":"46,392,30,15"}],"note":""} [s2-moved-sim.png]
+PASS 2 moved ground: stands under its own name with its reason — Ground · OPS BRIEFER / EP SUP | CX DUE CREW [s2-moved-list.png]
+PASS 2 moved ground: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=gr:1.2.prog data-histdot=","own":"OPS BRIEFER / EP SUP","row":"CX DUE CREWOPS BRIEFER / EP SUP05:0006:00ReaperIR+ add ","seen":true,"box":"46,385,103,30"}],"note":""} [s2-moved-ground.png]
+PASS 2 moved programme: stands under its own name with its reason — Programme · SODB | CX DUE NO ROOM [s2-moved-list.png]
+PASS 2 moved programme: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=ap:1.1.prog data-histdot=","own":"SODB","row":"⠿Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksMASS BRIEF06:0006:30+ addCX DUE NO ROOMSODB05:4506:00+ addScheduler notesMake public ","seen":true,"box":"50,392,33,15"}],"note":""} [s2-moved-programme.png]
+PASS 2 moved input: stands under its own name with its reason — Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED [s2-moved-list.png]
+PASS 2 moved input: the press lands on its row — {"canPress":true,"lit":[{"at":"data-slot=g:1.3 data-drag=1","own":"SaintB","row":"CX DUE MOVEDAPPOINTMENT14:0016:00SaintB+ addLATEDental appt ","seen":true,"box":"261,393,74,15"}],"note":""} [s2-moved-input.png]
+   Flying: RU 09:40 RU 09:40 VL 08:40 VL 08:40 → VL 08:40 VL 08:40 RU 09:40 RU 09:40 · note ""
+   Programme: MASS BRIEF 06:00 SODB 05:45 → SODB 05:45 MASS BRIEF 06:00 · note ""
+FAIL 1 Programme: one line "‹list› · Auto sorted" — {"newLines":0,"line":"{▾The day · 409:02} Programme · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00","top":"{▾The day · 409:02} Programme · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00"} [s1-p-all.png]
+FAIL 1 Flying: one line "‹list› · Auto sorted" — {"newLines":0,"line":"{▾The day · 409:02} WAVE 1 · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Sim · OFT · Auto sorted | Saber · 13/7 09:00","top":"{▾The day · 409:02} WAVE 1 · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Sim · OFT · Auto sorted | Saber · 13/7 09:00"} [s1-w-all.png]
+PASS 1 Programme: nothing new for Saber who pressed it — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1 Flying: nothing new for Saber who pressed it — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1 Programme: Hunter reads 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:02 | Programme · Auto sorted"],"pic":"s1-p-hunter.png"} [s1-p-hunter.png]
+PASS 1 Flying: Hunter reads 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:02 | WAVE 1 · Auto sorted"],"pic":"s1-w-hunter.png"} [s1-w-hunter.png]
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+PASS 1 Programme: Undo puts the order back — MASS BRIEF 06:00 SODB 05:45 · note Undid: a change to the schedule
+PASS 1 Programme: after Undo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:02 | Undo — a change to the schedule"],"pic":"s1-p-hunter-undo.png"} [s1-p-hunter-undo.png]
+   after Undo, lines with sorted: ["{▾The day · 509:02} Undo — a change to the schedule | Saber · 13/7 09:02 // Programme · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00"]
+PASS 1 Flying: Undo puts the order back — RU 09:40 RU 09:40 VL 08:40 VL 08:40 · note Undid: a change to the schedule
+PASS 1 Flying: after Undo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:02 | Undo — a change to the schedule"],"pic":"s1-w-hunter-undo.png"} [s1-w-hunter-undo.png]
+   after Undo, lines with sorted: ["{▾The day · 509:02} Undo — a change to the schedule | Saber · 13/7 09:02 // WAVE 1 · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Sim · OFT · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+   deleted line Line removed — VL · BFM, 08:40–10:05, Warden/Basher
+   deleted duty Duty row removed — SDO, Havoc, 0530–1200
+   deleted sim Sim row removed — OFT · EP-5, 0930–1100
+   deleted ground Ground item removed — OPS BRIEFER / EP SUP, 0500–0600, Reaper
+   deleted programme Item removed — SODB, 0545–0600
+left g FLY W EXT SQN 08:45 MEDICAL APPT 13:30 APPOINTMENT 14:00
+left d SXO 05:00 OPS-O 05:00
+left p MASS BRIEF 06:00
+left w VL 08:40 RU 09:40 RU 09:40
+left s SIMS (EXT SQN) 12:00
+   deleted lines: ["Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED","Programme · SODB | CX DUE NO ROOM","Ground · OPS BRIEFER / EP SUP | CX DUE CREW","Sim · OFT EP-5 | CX DUE SIM U/S","Duty · SDO | CX DUE MX","Flying · VL BFM | #1CX DUE WX","The day · 5 | Item removed — SODB, 0545–0600 (no press)","The day · 5 | Ground item removed — OPS BRIEFER / EP SUP, 0500–0600, Reaper (no press)","The day · 5 | Sim row removed — OFT · EP-5, 0930–1100 (no press)","The day · 5 | Duty row removed — SDO, Havoc, 0530–1200 (no press)","The day · 5 | Line removed — VL · BFM, 08:40–10:05, Warden/Basher (no press)"]
+PASS 2 deleted line: stands under its own name with its reason — Flying · VL BFM | #1CX DUE WX [s2-deleted-list.png]
+   deleted line (its row is gone): can be pressed true → {"lit":[],"note":"That detail is no longer on this day","pic":"s2-deleted-line.png"}
+PASS 2 deleted duty: stands under its own name with its reason — Duty · SDO | CX DUE MX [s2-deleted-list.png]
+PASS 1 Flying: Redo sorts again — VL 08:40 VL 08:40 RU 09:40 RU 09:40 · note Redid: a change to the schedule
+PASS 1 Flying: after Redo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:03 | Redo — a change to the schedule"]}
+   after Redo, lines with sorted: ["{▾The day · 609:03} Redo — a change to the schedule | Saber · 13/7 09:03 // Undo — a change to the schedule | Saber · 13/7 09:02 // WAVE 1 · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Sim · OFT · Auto sorted | Saber · 13/7 09:00"]
+PASS 1 Programme: Redo sorts again — SODB 05:45 MASS BRIEF 06:00 · note Redid: a change to the schedule
+PASS 1 Programme: after Redo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:03 | Redo — a change to the schedule"]}
+   after Redo, lines with sorted: ["{▾The day · 609:03} Redo — a change to the schedule | Saber · 13/7 09:03 // Undo — a change to the schedule | Saber · 13/7 09:02 // Programme · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00"]
+   deleted duty (its row is gone): can be pressed true → {"lit":[],"note":"That detail is no longer on this day","pic":"s2-deleted-duty.png"}
+PASS 2 deleted sim: stands under its own name with its reason — Sim · OFT EP-5 | CX DUE SIM U/S [s2-deleted-list.png]
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+   deleted sim (its row is gone): can be pressed true → {"lit":[],"note":"That detail is no longer on this day","pic":"s2-deleted-sim.png"}
+PASS 2 deleted ground: stands under its own name with its reason — Ground · OPS BRIEFER / EP SUP | CX DUE CREW [s2-deleted-list.png]
+   deleted ground (its row is gone): can be pressed true → {"lit":[],"note":"That detail is no longer on this day","pic":"s2-deleted-ground.png"}
+PASS 2 deleted programme: stands under its own name with its reason — Programme · SODB | CX DUE NO ROOM [s2-deleted-list.png]
+   deleted programme (its row is gone): can be pressed true → {"lit":[],"note":"That detail is no longer on this day","pic":"s2-deleted-programme.png"}
+data-move=mv:n.1.0 | data-sortsec=p.1 | data-move=mv:p.1.0 | data-move=mv:p.1.1 | data-move=mv:w.1.0 | data-sortsec=w.1.0 | data-move=mv:it.1.0.0 | data-move=mv:it.1.0.1 | data-move=mv:ac.1.0.0.0 | data-lcx=1.0.0.0 | data-move=mv:ac.1.0.0.1 | data-lcx=1.0.0.1 | data-move=mv:ac.1.0.1.0 | data-lcx=1.0.1.0 | data-move=mv:ac.1.0.1.1 | data-lcx=1.0.1.1 | data-move=mv:w.1.1 | data-sortsec=w.1.1 | data-move=mv:it.1.1.0 | data-move=mv:it.1.1.1 | data-move=mv:ac.1.1.0.0 | data-lcx=1.1.0.0 | data-move=mv:ac.1.1.0.1 | data-lcx=1.1.0.1 | data-move=mv:ac.1.1.1.0 | data-lcx=1.1.1.0 | data-move=mv:ac.1.1.1.1 | data-lcx=1.1.1.1 | data-sortsec=d.1.0 | data-move=mv:d.1.0.0 | data-drcx=1.0.0 | data-move=mv:d.1.0.1 | data-drcx=1.0.1 | data-move=mv:d.1.0.2 | data-drcx=1.0.2 | data-sortsec=d.1.1 | data-move=mv:d.1.1.0 | data-drcx=1.1.0 | data-move=mv:d.1.1.1 | data-drcx=1.1.1 | data-move=mv:d.1.1.2 | data-drcx=1.1.2 | data-sortsec=s.1.amt | data-move=mv:s.1.amt.0 | data-srcx=1.amt.0 | data-move=mv:s.1.amt.1 | data-srcx=1.amt.1 | data-move=mv:s.1.amt.2 | data-srcx=1.amt.2 | data-sortsec=s.1.oft | data-move=mv:s.1.oft.0 | data-srcx=1.oft.0 | data-move=mv:s.1.oft.1 | data-srcx=1.oft.1 | data-sortsec=g.1 | data-move=mv:g.1.0 | data-move=mv:g.1.1 | data-move=mv:g.1.2 | data-move=mv:g.1.3
+[["ff:1.0.0.cs","RU"],["ff:1.0.0.msn","BFM"],["ff:1.0.0.rl",""],["ff:1.0.0.br",""],["ff:1.0.0.to","09:40"],["ff:1.0.0.ld","11:05"],["ff:1.0.0.cs","RU"],["ff:1.0.0.msn","BFM"],["ff:1.0.0.rl",""],["ff:1.0.0.br",""],["ff:1.0.0.to","09:40"],["ff:1.0.0.ld","11:05"],["ff:1.0.1.cs","VL"],["ff:1.0.1.msn","BFM"],["ff:1.0.1.rl",""],["ff:1.0.1.br",""],["ff:1.0.1.to","08:40"],["ff:1.0.1.ld","10:05"],["ff:1.0.1.cs","VL"],["ff:1.0.1.msn","BFM"],["ff:1.0.1.rl",""],["ff:1.0.1.br",""],["ff:1.0.1.to","08:40"],["ff:1.0.1.ld","10:05"],["ff:1.1.0.cs","VL"],["ff:1.1.0.msn","SAT"],["ff:1.1.0.rl",""],["ff:1.1.0.br",""],["ff:1.1.0.to","14:40"],["ff:1.1.0.ld","16:05"],["ff:1.1.0.cs","VL"],["ff:1.1.0.msn","SAT"],["ff:1.1.0.rl",""],["ff:1.1.0.br",""],["ff:1.1.0.to","14:40"],["ff:1.1.0.ld","16:05"],["ff:1.1.1.cs","RU"],["ff:1.1.1.msn","ACM"],["ff:1.1.1.rl",""],["ff:1.1.1.br",""],["ff:1.1.1.to","14:40"],["ff:1.1.1.ld","16:05"],["ff:1.1.1.cs","RU"],["ff:1.1.1.msn","ACM"],["ff:1.1.1.rl",""],["ff:1.1.1.br",""],["ff:1.1.1.to","14:40"],["ff:1.1.1.ld","16:05"]]
+[["dr:1.0.0.role","SDO"],["dr:1.0.0.str","05:30"],["dr:1.0.0.end","12:00"],["dr:1.0.0.rmks",""],["dr:1.0.1.role","SXO"],["dr:1.0.1.str","05:00"],["dr:1.0.1.end","12:00"],["dr:1.0.1.rmks",""],["dr:1.0.2.role","OPS-O"],["dr:1.0.2.str","05:00"],["dr:1.0.2.end","12:00"],["dr:1.0.2.rmks",""],["dr:1.1.0.role","SDO"],["dr:1.1.0.str","12:00"],["dr:1.1.0.end","17:00"],["dr:1.1.0.rmks",""],["dr:1.1.1.role","SXO"],["dr:1.1.1.str","12:00"],["dr:1.1.1.end","17:00"],["dr:1.1.1.rmks",""],["dr:1.1.2.role","OPS-O"],["dr:1.1.2.str","12:00"],["dr:1.1.2.end","17:00"],["dr:1.1.2.rmks",""]]
+[["sr:1.amt.0.label","BRIEF"],["sr:1.amt.0.str","14:00"],["sr:1.amt.0.end",""],["sr:1.amt.0.rmks",""],["sr:1.amt.1.label","BOX"],["sr:1.amt.1.str","14:30"],["sr:1.amt.1.end","15:30"],["sr:1.amt.1.rmks",""],["sr:1.amt.2.label","DEBRIEF"],["sr:1.amt.2.str","15:30"],["sr:1.amt.2.end",""],["sr:1.amt.2.rmks",""],["sr:1.oft.0.label","SIMS (EXT SQN)"],["sr:1.oft.0.str","12:00"],["sr:1.oft.0.end","13:30"],["sr:1.oft.0.rmks",""],["sr:1.oft.1.label","EP-5"],["sr:1.oft.1.str","09:30"],["sr:1.oft.1.end","11:00"],["sr:1.oft.1.rmks",""]]
+   phone-cancelled lines: ["Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED","Programme · SODB | CX DUE NO ROOM","Ground · OPS BRIEFER / EP SUP | CX DUE CREW","Sim · OFT EP-5 | CX DUE SIM U/S","Duty · SDO | CX DUE MX","Flying · VL BFM | #1CX DUE WX"]
+PASS 2 phone-cancelled line: stands under its own name with its reason — Flying · VL BFM | #1CX DUE WX [s2-phone-cancelled-list.png]
+PASS 2 phone-cancelled line: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=fr:1.0.0.0 data-ph=Remarks data-histdot=","own":"1B: BFM-3","row":"VLBFM 08:4010:05WardenIPBasherIW CX DUE WX1B: BFM-3TPOD2 TKSCROutlawCHexC 2A: BFM-62 TKSCAREAEAST · SOUTH0840-1005 ","seen":true,"box":"298,431,64,11"}],"note":""} [s2-phone-cancelled-line.png]
+PASS 2 phone-cancelled duty: stands under its own name with its reason — Duty · SDO | CX DUE MX [s2-phone-cancelled-list.png]
+PASS 2 phone-cancelled duty: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=dr:1.0.0.role data-histdot=","own":"SDO","row":"⠿DutiesNameStartEndPeopleRmks1st waveCX DUE MXSDO05:3012:00HavocIP+ addSXO05:0012:00CinchIP+ addOPS-O05:0012:00LStaticIW+ add2nd waveSDO12:0017:00CometIP+ addSXO12:0017:00RidgeC+ addOPS-O12:0017:00Sco","seen":true,"box":"26,430,30,14"}],"note":""} [s2-phone-cancelled-duty.png]
+PASS 2 phone-cancelled sim: stands under its own name with its reason — Sim · OFT EP-5 | CX DUE SIM U/S [s2-phone-cancelled-list.png]
+PASS 1 Flying: pressed again with nothing to move, no line — 1 → 1 · note "Already in order" [s1-w-again.png]
+PASS 2 phone-cancelled sim: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=sr:1.oft.0.label data-histdot=","own":"EP-5","row":"⠿SimsNameStartEndPeopleRmksAMTBRIEF14:00+ addBOX14:3015:30+ addDEBRIEF15:30+ addOFTCX DUE SIM U/SEP-509:3011:00TalismanOEchoIW+ addSIMS (EXT SQN)12:0013:30EXT SQN+ addScheduler notesMake public ","seen":true,"box":"26,430,30,14"}],"note":""} [s2-phone-cancelled-sim.png]
+PASS 1 Programme: pressed again with nothing to move, no line — 1 → 1 · note "Already in order" [s1-p-again.png]
+PASS 2 phone-cancelled ground: stands under its own name with its reason — Ground · OPS BRIEFER / EP SUP | CX DUE CREW [s2-phone-cancelled-list.png]
+PASS 2 phone-cancelled ground: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=gr:1.0.prog data-histdot=","own":"OPS BRIEFER / EP SUP","row":"CX DUE CREWOPS BRIEFER / EP SUP05:0006:00ReaperIR+ add ","seen":true,"box":"26,430,117,14"}],"note":""} [s2-phone-cancelled-ground.png]
+PASS 2 phone-cancelled programme: stands under its own name with its reason — Programme · SODB | CX DUE NO ROOM [s2-phone-cancelled-list.png]
+PASS 2 phone-cancelled programme: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=ap:1.0.prog data-histdot=","own":"SODB","row":"⠿Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksCX DUE NO ROOMSODB05:4506:00+ addMASS BRIEF06:0006:30+ addScheduler notesMake public ","seen":true,"box":"122,430,30,14"}],"note":""} [s2-phone-cancelled-programme.png]
+   saber publishes Tue: ORIG · note Tuesday published and approved
+   [new] just published: board "-" · note "Tuesday published and approved"
+PASS 2 phone-cancelled input: stands under its own name with its reason — Input · Saint · Appointment | Appointment 14 Jul · CX not cancelled → cancelled — MOVED [s2-phone-cancelled-list.png]
+   [new] duty Auto sort: board "1 pending" · note "Tuesday published and approved"
+PASS 2 phone-cancelled input: the press lands on its row — {"canPress":true,"lit":[{"at":"data-slot=g:1.3 data-drag=1","own":"SaintB","row":"CX DUE MOVEDAPPOINTMENT14:0016:00SaintB+ addLATEDental appt ","seen":true,"box":"204,429,74,15"}],"note":""} [s2-phone-cancelled-input.png]
+   [new] programme dragged out of order: board "2 pending" · note ""
+   [new] programme Auto sort: board "1 pending" · note ""
+   [new] sims dragged: board "2 pending" · note ""
+   [new] sims Auto sort: board "1 pending" · note ""
+   [new] flying dragged: board "2 pending" · note ""
+   [new] flying Auto sort: board "1 pending" · note ""
+   phone-restored lines: ["Input · Saint · Appointment · 2 | Appointment 14 Jul · CX cancelled — MOVED → not cancelled","Input · Saint · Appointment · 2 | Appointment 14 Jul · CX not cancelled → cancelled — MOVED","Programme · SODB · 2 | Restored","Programme · SODB · 2 | CX DUE NO ROOM","Ground · OPS BRIEFER / EP SUP · 2 | Restored","Ground · OPS BRIEFER / EP SUP · 2 | CX DUE CREW","Sim · OFT EP-5 · 2 | Restored","Sim · OFT EP-5 · 2 | CX DUE SIM U/S","Duty · SDO · 2 | Restored","Duty · SDO · 2 | CX DUE MX","Flying · VL BFM · 2 | #1Restored","Flying · VL BFM · 2 | #1CX DUE WX"]
+PASS 2 phone-restored line: stands under its own name — Flying · VL BFM · 2 | #1Restored [s2-phone-restored-list.png]
+   [new] ground dragged: board "2 pending" · note ""
+PASS 2 phone-restored line: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=fr:1.0.0.0 data-ph=Remarks data-histdot=","own":"1B: BFM-3","row":"VLBFM 08:4010:05WardenIPBasherIW 1B: BFM-3TPOD2 TKSCROutlawCHexC 2A: BFM-62 TKSCAREAEAST · SOUTH0840-1005 ","seen":true,"box":"298,431,64,11"}],"note":""} [s2-phone-restored-line.png]
+   [new] ground Auto sort: board "1 pending" · note ""
+PASS 2 phone-restored duty: stands under its own name — Duty · SDO · 2 | Restored [s2-phone-restored-list.png]
+PASS 2 phone-restored duty: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=dr:1.0.0.role data-histdot=","own":"SDO","row":"⠿DutiesNameStartEndPeopleRmks1st waveSDO05:3012:00HavocIP+ addSXO05:0012:00CinchIP+ addOPS-O05:0012:00LStaticIW+ add2nd waveSDO12:0017:00CometIP+ addSXO12:0017:00RidgeC+ addOPS-O12:0017:00ScopeIW+ add","seen":true,"box":"26,430,30,14"}],"note":""} [s2-phone-restored-duty.png]
+PASS 2 phone-restored sim: stands under its own name — Sim · OFT EP-5 · 2 | Restored [s2-phone-restored-list.png]
+   [new] programme dragged, Sort all: board "2 pending" · note "Every section on Tuesday sorted"
+PASS 2 phone-restored sim: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=sr:1.oft.0.label data-histdot=","own":"EP-5","row":"⠿SimsNameStartEndPeopleRmksAMTBRIEF14:00+ addBOX14:3015:30+ addDEBRIEF15:30+ addOFTEP-509:3011:00TalismanOEchoIW+ addSIMS (EXT SQN)12:0013:30EXT SQN+ addScheduler notesMake public ","seen":true,"box":"26,430,30,14"}],"note":""} [s2-phone-restored-sim.png]
+PASS 2 phone-restored ground: stands under its own name — Ground · OPS BRIEFER / EP SUP · 2 | Restored [s2-phone-restored-list.png]
+   [new] To go out: []
+   [new] ["just published: -","duty Auto sort: 1 pending","programme dragged out of order: 2 pending","programme Auto sort: 1 pending","sims dragged: 2 pending","sims Auto sort: 1 pending","flying dragged: 2 pending","flying Auto sort: 1 pending","ground dragged: 2 pending","ground Auto sort: 1 pending","programme dragged, Sort all: 2 pending"] s1-published-new.png s1-published-week-new.png
+PASS 2 phone-restored ground: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=gr:1.0.prog data-histdot=","own":"OPS BRIEFER / EP SUP","row":"OPS BRIEFER / EP SUP05:0006:00ReaperIR+ add ","seen":true,"box":"26,430,117,14"}],"note":""} [s2-phone-restored-ground.png]
+PASS 2 phone-restored programme: stands under its own name — Programme · SODB · 2 | Restored [s2-phone-restored-list.png]
+PASS 2 phone-restored programme: the press lands on its row — {"canPress":true,"lit":[{"at":"data-txt=ap:1.0.prog data-histdot=","own":"SODB","row":"⠿Common ProgrammeORDERS: FLYING ORDERS SECTION 3NameStartEndPeopleRmksSODB05:4506:00+ addMASS BRIEF06:0006:30+ addScheduler notesMake public ","seen":true,"box":"26,430,30,14"}],"note":""} [s2-phone-restored-programme.png]
+PASS 2 phone-restored input: stands under its own name — Input · Saint · Appointment · 2 | Appointment 14 Jul · CX cancelled — MOVED → not cancelled [s2-phone-restored-list.png]
+   Duty: SDO 05:30 SXO 05:00 OPS-O 05:00 → SXO 05:00 OPS-O 05:00 SDO 05:30 · note ""
+   saber publishes Tue: ORIG · note Tuesday published and approved
+   [live] just published: board "-" · note "Tuesday published and approved"
+wave 2 VL 14:40 VL 14:40 RU 13:40 RU 13:40
+block 2 SDO 12:00 SXO 12:00 OPS-O 11:00
+AMT BRIEF 14:00 BOX 14:30 DEBRIEF 15:30
+OFT EP-5 09:30 SIMS (EXT SQN) 12:00
+PASS 2 phone-restored input: the press lands on its row — {"canPress":true,"lit":[{"at":"data-slot=g:1.3 data-drag=1","own":"CSaintB","row":"APPOINTMENT14:0016:00CSaintB+ addLATEDental appt ","seen":true,"box":"204,429,74,15"}],"note":""} [s2-phone-restored-input.png]
+   [live] duty Auto sort: board "1 pending" · note "Tuesday published and approved"
+   [live] programme dragged out of order: board "2 pending" · note ""
+   [live] programme Auto sort: board "1 pending" · note ""
+   [live] sims dragged: board "2 pending" · note ""
+   [live] sims Auto sort: board "1 pending" · note ""
+   (hunter marks the week as seen)
+   [live] flying dragged: board "2 pending" · note ""
+   [live] flying Auto sort: board "1 pending" · note ""
+   [live] ground dragged: board "2 pending" · note ""
+FAIL 1 Duty: one line "‹list› · Auto sorted" — {"newLines":0,"line":"{▾The day · 709:04} Duty block · 1st wave · Auto sorted | Saber · 13/7 09:04 // Redo — a change to the schedule | Saber · 13/7 09:03 // Undo — a change to the schedule | Saber · 13/7 09:02 // Programme · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00","top":"{▾The day · 709:04} Duty block · 1st wave · Auto sorted | Saber · 13/7 09:04 // Redo — a change to the schedule | Saber · 13/7 09:03 // Undo — a change to the schedule | Saber · 13/7 09:02 // Programme · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00"} [s1-d-all.png]
+   [live] ground Auto sort: board "1 pending" · note ""
+   [live] programme dragged, Sort all: board "2 pending" · note "Every section on Tuesday sorted"
+   [live] To go out: []
+   [live] ["just published: -","duty Auto sort: 1 pending","programme dragged out of order: 2 pending","programme Auto sort: 1 pending","sims dragged: 2 pending","sims Auto sort: 1 pending","flying dragged: 2 pending","flying Auto sort: 1 pending","ground dragged: 2 pending","ground Auto sort: 1 pending","programme dragged, Sort all: 2 pending"] s1-published-live.png s1-published-week-live.png
+PASS 1 published: "N pending" as on the live app after the same presses — {"here":["just published: -","duty Auto sort: 1 pending","programme dragged out of order: 2 pending","programme Auto sort: 1 pending","sims dragged: 2 pending","sims Auto sort: 1 pending","flying dragged: 2 pending","flying Auto sort: 1 pending","ground dragged: 2 pending","ground Auto sort: 1 pending","programme dragged, Sort all: 2 pending"],"live":["just published: -","duty Auto sort: 1 pending","programme dragged out of order: 2 pending","programme Auto sort: 1 pending","sims dragged: 2 pending","sims Auto sort: 1 pending","flying dragged: 2 pending","flying Auto sort: 1 pending","ground dragged: 2 pending","ground Auto sort: 1 pending","programme dragged, Sort all: 2 pending"]} [s1-published-new.png / s1-published-live.png]
+PASS 1 Duty: nothing new for Saber who pressed it — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+   (saber marks the week as seen)
+PASS 1 Duty: Hunter reads 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:04 | Duty block · 1st wave · Auto sorted"],"pic":"s1-d-hunter.png"} [s1-d-hunter.png]
+   (hunter marks the week as seen)
+PASS 1 finger: a row dragged out of order by finger — SODB 05:45 MASS BRIEF 06:00 → MASS BRIEF 06:00 SODB 05:45 · note "" [e2-finger-dragged.png]
+PASS 1 finger: Auto sort tapped by finger sorts — MASS BRIEF 06:00 SODB 05:45 → SODB 05:45 MASS BRIEF 06:00 · note "" [e2-finger-tap.png]
+PASS 1 finger: one line "Programme · Auto sorted" — ["The day | Saber · 13/7 09:00 | Programme · Auto sorted"] [e2-finger-all.png]
+PASS 1 finger: Hunter heading = tab = clock — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Programme · Auto sorted"],"pic":"e2-finger-hunter.png"} [e2-finger-hunter.png]
+PASS 1 Duty: Undo puts the order back — SDO 05:30 SXO 05:00 OPS-O 05:00 · note Undid: a change to the schedule
+PASS 1 Duty: after Undo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:04 | Undo — a change to the schedule"],"pic":"s1-d-hunter-undo.png"} [s1-d-hunter-undo.png]
+   after Undo, lines with sorted: ["{▾The day · 809:04} Undo — a change to the schedule | Saber · 13/7 09:04 // Duty block · 1st wave · Auto sorted | Saber · 13/7 09:04 // Redo — a change to the schedule | Saber · 13/7 09:03 // Undo — a change to the schedule | Saber · 13/7 09:02 // Programme · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+note: Note moved
+PASS 5 finger: "Mon 13 Jul → Wed 15 Jul" — [{"i":0,"head":"Wed · The day","txt":"Note “RANGE CLOSED” · moved Mon 13 Jul → Wed 15 Jul","press":false},{"i":1,"head":"Mon · The day","txt":"Note “RANGE CLOSED” · added","press":false}] [e2-note-line.png]
+PASS 1x second wave: Hunter starts at nothing — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1x second wave: the press moved rows — VL 14:40 VL 14:40 RU 13:40 RU 13:40 → RU 13:40 RU 13:40 VL 14:40 VL 14:40 · note "RU: in-time 11:40 is later than suggested brief 11:20. / RU: in-time 11:40 is later than suggested brief 11:20." [e1-w2-sorted.png]
+PASS 1 Duty: Redo sorts again — SXO 05:00 OPS-O 05:00 SDO 05:30 · note Redid: a change to the schedule
+PASS 1 Duty: after Redo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:05 | Redo — a change to the schedule"]}
+   after Redo, lines with sorted: ["{▾The day · 909:05} Redo — a change to the schedule | Saber · 13/7 09:05 // Undo — a change to the schedule | Saber · 13/7 09:04 // Duty block · 1st wave · Auto sorted | Saber · 13/7 09:04 // Redo — a change to the schedule | Saber · 13/7 09:03 // Undo — a change to the schedule | Saber · 13/7 09:02 // Programme · Auto sorted | Saber · 13/7 09:02 // Redo — a change to the schedule | Saber · 13/7 09:01 // Undo — a change to the schedule | Saber · 13/7 09:00 // Ground · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+PASS 1x second wave: one line "‹list› · Auto sorted" — ["The day | Saber · 13/7 09:00 | WAVE 2 · Auto sorted","Duty · OPS-O | Saber · 13/7 09:00 | Start1200 → 11:00","Flying · RU ACM | Saber · 13/7 09:00 | Take-off14:40 → 13:40"] [e1-w2-all.png]
+PASS 1x second wave: nothing for Saber — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1x second wave: Hunter 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | WAVE 2 · Auto sorted"],"pic":"e1-w2-hunter.png"} [e1-w2-hunter.png]
+the note open in its window offers: ["+ Note","Close Fri 31 Jul","Day title","+ Input","Edit planning note","Add people to this note","Edit note","Delete note"]
+no 2026-08-01 on this month
+Undo: RU: in-time 11:40 is later than suggested brief 11:20. / Undid: a change to the schedule
+   (hunter marks the week as seen)
+to 2026-07-29: Note moved
+PASS 1 Duty: pressed again with nothing to move, no line — 1 → 1 · note "Already in order" [s1-d-again.png]
+PASS 1x second wave: Undo before Hunter marks, heading = tab = clock — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[],"pic":"e1-w2-hunter-undo.png"} [e1-w2-hunter-undo.png]
+   (week shown: Monday Jul 27 DRAFT 0 X 0 X 0 i)
+Redo: RU: in-time 11:40 is later than suggested brief 11:20. / Redid: a change to the schedule
+week of 27 Jul [{"i":0,"head":"Wed · The day","txt":"Note “RUNWAY WORKS” · moved Fri 31 Jul → Wed 29 Jul","press":false},{"i":1,"head":"Fri · The day","txt":"Note “RUNWAY WORKS” · added","press":false}]
+FAIL 5x over the month end and back: named days, no bare date — ["Note “RUNWAY WORKS” · moved Fri 31 Jul → Wed 29 Jul","Note “RUNWAY WORKS” · added"] [e5-lines.png]
+   (week shown: Monday Jul 27 DRAFT 0 X 0 X 0 i)
+PASS 1x second wave: Redo before Hunter marks, heading = tab = clock — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["{▾Tue · The day · 3NEW09:00} *Redo — a change to the schedule | Saber · 13/7 09:00 // *Undo — a change to the schedule | Saber · 13/7 09:00 // *WAVE 2 · Auto sorted | Saber · 13/7 09:00"],"pic":"e1-w2-hunter-redo.png"} [e1-w2-hunter-redo.png]
+PASS 5x Hunter reads the same — ["Note “RUNWAY WORKS” · moved Fri 31 Jul → Wed 29 Jul","Note “RUNWAY WORKS” · added"] [e5-hunter.png]
+PASS 1x second wave: after a reload the sorted order is kept — RU 13:40 RU 13:40 VL 14:40 VL 14:40
+board note CX
+PASS 1x second duty block: Hunter starts at nothing — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1x second duty block: the press moved rows — SDO 12:00 SXO 12:00 OPS-O 11:00 → OPS-O 11:00 SDO 12:00 SXO 12:00 · note "RU: in-time 11:40 is later than suggested brief 11:20. / RU: in-time 11:40 is later than suggested brief 11:20." [e1-d2-sorted.png]
+lines ["Duty · SDO | CX","Flying · RU ACM | #2CX DUE WEATHER BELOW MINIMA ALL MORNING AND THE CROSS COUNTRY SLOT WAS GIVEN AWAY TO ANOTHER UNIT","Flying · VL BFM · 2 | #2CX DUE WX B","Flying · VL BFM · 2 | #1CX DUE WX A"]
+PASS 1x second duty block: one line "‹list› · Auto sorted" — ["The day | Saber · 13/7 09:00 | Duty block · 2nd wave · Auto sorted","Duty · OPS-O | Saber · 13/7 09:00 | Start1200 → 11:00","Flying · RU ACM | Saber · 13/7 09:00 | Take-off14:40 → 13:40"] [e1-d2-all.png]
+PASS 1x second duty block: nothing for Saber — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 2x first jet of a line wholly cancelled — {"line":"Flying · VL BFM · 2 | #1CX DUE WX A","press":true,"lit":["data-txt=fr:1.0.0.0 data-ph=Remarks data-histdot= \"1B: BFM-3\" seen true"],"note":""} [e3-jet1.png]
+PASS 1x second duty block: Hunter 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Duty block · 2nd wave · Auto sorted"],"pic":"e1-d2-hunter.png"} [e1-d2-hunter.png]
+Undo: RU: in-time 11:40 is later than suggested brief 11:20. / Undid: a change to the schedule
+PASS 1x second duty block: Undo before Hunter marks, heading = tab = clock — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[],"pic":"e1-d2-hunter-undo.png"} [e1-d2-hunter-undo.png]
+Redo: RU: in-time 11:40 is later than suggested brief 11:20. / Redid: a change to the schedule
+PASS 1x second duty block: Redo before Hunter marks, heading = tab = clock — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["{▾Tue · The day · 3NEW09:00} *Redo — a change to the schedule | Saber · 13/7 09:00 // *Undo — a change to the schedule | Saber · 13/7 09:00 // *Duty block · 2nd wave · Auto sorted | Saber · 13/7 09:00"],"pic":"e1-d2-hunter-redo.png"} [e1-d2-hunter-redo.png]
+PASS 2x second jet of it — {"line":"Flying · VL BFM · 2 | #2CX DUE WX B","press":true,"lit":["data-txt=fr:1.0.0.1 data-ph=Remarks data-histdot= \"2A: BFM-6\" seen true"],"note":""} [e3-jet2.png]
+PASS 1x second duty block: after a reload the sorted order is kept — OPS-O 11:00 SDO 12:00 SXO 12:00
+AMT after a drag of BRIEF below BOX: BOX 14:30 BRIEF 14:00 DEBRIEF 15:30 note 
+AMT BOX 14:30 BRIEF 14:00 DEBRIEF 13:00
+OFT EP-5 09:30 SIMS (EXT SQN) 08:00
+PASS 2x second wave, jet 2, a very long reason — {"line":"Flying · RU ACM | #2CX DUE WEATHER BELOW MINIMA ALL MORNING AND THE CROSS COUNTRY SLOT WAS GIVEN AWAY TO ANOTHER UNIT","press":true,"lit":["data-txt=fr:1.1.1.1 data-ph=Remarks data-histdot= \"2A: ACM-2\" seen true"],"note":""} [e3-long.png]
+   (hunter marks the week as seen)
+   (saber marks the week as seen)
+PASS 2x a duty of the second block, no reason — {"line":"Duty · SDO | CX","press":true,"lit":["data-txt=dr:1.1.0.role data-histdot= \"SDO\" seen true"],"note":""} [e3-noreason.png]
+PASS 1x AMT: Hunter starts at nothing — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 2x Hunter: heading = tab = clock — {"head":"4 new","dot":false,"clock":"4","tab":"New to you 4","lines":["*Tue · Duty · SDO | Saber · 13/7 09:00 | CX","*Tue · Flying · RU ACM | Saber · 13/7 09:00 | #2CX DUE WEATHER BELOW MINIMA ALL MORNING AND THE CROSS COUNTRY SLOT WAS GIVEN AWAY TO ANOTHER UNIT","{▾Tue · Flying · VL BFM · 2NEW09:00} *#2CX DUE WX B | Saber · 13/7 09:00 // *#1CX DUE WX A | Saber · 13/7 09:00"],"pic":"e3-hunter.png"} [e3-hunter.png]
+PASS 1x AMT: the press moved rows — BOX 14:30 BRIEF 14:00 DEBRIEF 13:00 → DEBRIEF 13:00 BRIEF 14:00 BOX 14:30 · note "" [e1-amt-sorted.png]
+undo a cancel: Undid: a change to the schedule
+PASS 1x AMT: one line "‹list› · Auto sorted" — ["The day | Saber · 13/7 09:00 | Sim · AMT · Auto sorted","Sim · OFT SIMS (EXT SQN) | Saber · 13/7 09:00 | Start1200 → 08:00","Sim · AMT DEBRIEF | Saber · 13/7 09:00 | Start1530 → 13:00"] [e1-amt-all.png]
+PASS 1x AMT: nothing for Saber — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+after the Undo [{"i":0,"head":"The day","txt":"Undo — a change to the schedule","press":false},{"i":1,"head":"Sim · OFT SIMS (EXT SQN)","txt":"CX DUE SIM DOWN","press":true},{"i":2,"head":"Duty · SDO","txt":"CX","press":true},{"i":3,"head":"Flying · RU ACM","txt":"#2CX DUE WEATHER BELOW MINIMA ALL MORNING AND THE CROSS COUNTRY SLOT WAS GIVEN AWAY TO ANOTHER UNIT","press":true}]
+PASS 1x AMT: Hunter 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Sim · AMT · Auto sorted"],"pic":"e1-amt-hunter.png"} [e1-amt-hunter.png]
+Undo: Undid: a change to the schedule
+PASS 1x AMT: Undo before Hunter marks, heading = tab = clock — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[],"pic":"e1-amt-hunter-undo.png"} [e1-amt-hunter-undo.png]
+Redo: Redid: a change to the schedule
+PASS 1x AMT: Redo before Hunter marks, heading = tab = clock — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["{▾Tue · The day · 3NEW09:00} *Redo — a change to the schedule | Saber · 13/7 09:00 // *Undo — a change to the schedule | Saber · 13/7 09:00 // *Sim · AMT · Auto sorted | Saber · 13/7 09:00"],"pic":"e1-amt-hunter-redo.png"} [e1-amt-hunter-redo.png]
+PASS 1x AMT: after a reload the sorted order is kept — DEBRIEF 13:00 BRIEF 14:00 BOX 14:30
+PASS 1x OFT: Hunter starts at nothing — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+board history [{"i":0,"head":"Flying · VL BFM · 4","txt":"#2Restored","press":true},{"i":1,"head":"Flying · VL BFM · 4","txt":"#1Restored","press":true},{"i":2,"head":"Flying · VL BFM · 4","txt":"#2CX DUE WX B","press":true},{"i":3,"head":"Flying · VL BFM · 4","txt":"#1CX DUE WX A","press":true},{"i":4,"head":"The day","txt":"Undo — a change to the schedule","press":false},{"i":5,"head":"Sim · OFT SIMS (EXT SQN)","txt":"CX DUE SIM DOWN","press":true},{"i":6,"head":"Duty · SDO","txt":"CX","press":true},{"i":7,"head":"Flying · RU ACM","txt":"#2CX DUE WEATHER BELOW MINIMA ALL MORNING AND THE CROSS COUNTRY SLOT WAS GIVEN AWAY TO ANOTHER UNIT","press":true}]
+PASS 1x OFT: the press moved rows — EP-5 09:30 SIMS (EXT SQN) 08:00 → SIMS (EXT SQN) 08:00 EP-5 09:30 · note "" [e1-oft-sorted.png]
+PASS 2x from the Board: a restored, moved line lands — {"line":"Flying · VL BFM · 4 | #2Restored","lit":["data-bfld=fr:1.0.1.1 data-histdot= \"⠿ VL BFM ROutlawCHexC 2A: BFM-6 2 TKSC CX ■ + ✕   08:40 10:0\" seen true"],"note":" / VL BFM · #2 RestoredVL BFM · #2 CX DUE WX BSaber · 13/7 09:00VL BFM · #2 RestoredSaber · 13/7 09:02"} [e3-board-land.png]
+PASS 1x OFT: one line "‹list› · Auto sorted" — ["The day | Saber · 13/7 09:00 | Sim · OFT · Auto sorted","Sim · OFT SIMS (EXT SQN) | Saber · 13/7 09:00 | Start1200 → 08:00","Sim · AMT DEBRIEF | Saber · 13/7 09:00 | Start1530 → 13:00"] [e1-oft-all.png]
+PASS 1x OFT: nothing for Saber — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+   Flying: RU 09:40 RU 09:40 VL 08:40 VL 08:40 → VL 08:40 VL 08:40 RU 09:40 RU 09:40 · note ""
+   Duty: SDO 05:30 SXO 05:00 OPS-O 05:00 → SXO 05:00 OPS-O 05:00 SDO 05:30 · note ""
+PASS 1x OFT: Hunter 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Sim · OFT · Auto sorted"],"pic":"e1-oft-hunter.png"} [e1-oft-hunter.png]
+Undo: Undid: a change to the schedule
+PASS 1x OFT: Undo before Hunter marks, heading = tab = clock — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[],"pic":"e1-oft-hunter-undo.png"} [e1-oft-hunter-undo.png]
+PASS 1 (repeat) Flying: one line "‹list› · Auto sorted" — {"newLines":1,"line":"The day | Saber · 13/7 09:00 | WAVE 1 · Auto sorted","top":"The day | Saber · 13/7 09:00 | WAVE 1 · Auto sorted"} [s1r-w-all.png]
+Redo: Redid: a change to the schedule
+PASS 1 (repeat) Duty: one line "‹list› · Auto sorted" — {"newLines":1,"line":"The day | Saber · 13/7 09:00 | Duty block · 1st wave · Auto sorted","top":"The day | Saber · 13/7 09:00 | Duty block · 1st wave · Auto sorted"} [s1r-d-all.png]
+PASS 1 (repeat) Flying: nothing new for Saber who pressed it — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1x OFT: Redo before Hunter marks, heading = tab = clock — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["{▾Tue · The day · 3NEW09:00} *Redo — a change to the schedule | Saber · 13/7 09:00 // *Undo — a change to the schedule | Saber · 13/7 09:00 // *Sim · OFT · Auto sorted | Saber · 13/7 09:00"],"pic":"e1-oft-hunter-redo.png"} [e1-oft-hunter-redo.png]
+PASS 1 (repeat) Duty: nothing new for Saber who pressed it — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1 (repeat) Flying: Hunter reads 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | WAVE 1 · Auto sorted"],"pic":"s1r-w-hunter.png"} [s1r-w-hunter.png]
+PASS 1x OFT: after a reload the sorted order is kept — SIMS (EXT SQN) 08:00 EP-5 09:30
+   (hunter marks the week as seen)
+PASS 1 (repeat) Duty: Hunter reads 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Duty block · 1st wave · Auto sorted"],"pic":"s1r-d-hunter.png"} [s1r-d-hunter.png]
+   (hunter marks the week as seen)
+PASS 1 (repeat) Flying: Undo puts the order back — RU 09:40 RU 09:40 VL 08:40 VL 08:40 · note Undid: a change to the schedule
+PASS 1 (repeat) Flying: after Undo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Undo — a change to the schedule"],"pic":"s1r-w-hunter-undo.png"} [s1r-w-hunter-undo.png]
+   after Undo, lines with sorted: ["WAVE 1 · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+PASS 1 (repeat) Duty: Undo puts the order back — SDO 05:30 SXO 05:00 OPS-O 05:00 · note Undid: a change to the schedule
+PASS 1 (repeat) Duty: after Undo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Undo — a change to the schedule"],"pic":"s1r-d-hunter-undo.png"} [s1r-d-hunter-undo.png]
+   after Undo, lines with sorted: ["Duty block · 1st wave · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+PASS 1 (repeat) Flying: Redo sorts again — VL 08:40 VL 08:40 RU 09:40 RU 09:40 · note Redid: a change to the schedule
+PASS 1 (repeat) Flying: after Redo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:01 | Redo — a change to the schedule"]}
+   after Redo, lines with sorted: ["WAVE 1 · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+PASS 1 (repeat) Duty: Redo sorts again — SXO 05:00 OPS-O 05:00 SDO 05:30 · note Redid: a change to the schedule
+PASS 1 (repeat) Duty: after Redo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:01 | Redo — a change to the schedule"]}
+   after Redo, lines with sorted: ["Duty block · 1st wave · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+   (hunter marks the week as seen)
+g OPS BRIEFER / EP SUP 05:00 FLY W EXT SQN 08:45 MEDICAL APPT 13:30 APPOINTMENT 14:00
+d SXO 05:00 OPS-O 05:00 SDO 05:30
+p SODB 05:45 MASS BRIEF 06:00
+w VL 08:40 VL 08:40 RU 09:40 RU 09:40
+s EP-5 09:30 SIMS (EXT SQN) 12:00
+   saber publishes Tue: ORIG · note Tuesday published and approved
+PASS 1 (repeat) Flying: pressed again with nothing to move, no line — 1 → 1 · note "Already in order" [s1r-w-again.png]
+Undo: Undid: a change to the schedule
+PASS 1 (repeat) Duty: pressed again with nothing to move, no line — 1 → 1 · note "Already in order" [s1r-d-again.png]
+PASS 1 Sort all: its one line only — {"lines":["The day | Saber · 13/7 09:00 | Every section on Tuesday sorted"],"note":"Every section on Tuesday sorted"} [s1-sortall.png]
+   (hunter marks the week as seen)
+PASS 2u a cancel and its Undo, unseen: nothing new, the places agree — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[],"pic":"e6-undo-unseen.png"} [e6-undo-unseen.png]
+   (hunter marks the week as seen)
+Redo: Redid: a change to the schedule
+PASS 1 Sort all: nothing for Saber — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 2u its Redo: heading = tab = clock — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["{▾Tue · The day · 2NEW09:00} *Redo — a change to the schedule | Saber · 13/7 09:00 // *Undo — a change to the schedule | Saber · 13/7 09:00","*Tue · Duty · SXO | Saber · 13/7 09:00 | CX DUE NO ROOM"],"pic":"e6-redo.png"} [e6-redo.png]
+PASS 1 Sort all: Hunter 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Every section on Tuesday sorted"],"pic":"s1-sortall-hunter.png"} [s1-sortall-hunter.png]
+PASS 1 published: "N pending" as on the live app after the same presses — {"here":["just published: -","duty Auto sort: 1 pending","programme dragged out of order: 2 pending","programme Auto sort: 1 pending","sims dragged: 2 pending","sims Auto sort: 1 pending","flying dragged: 2 pending","flying Auto sort: 1 pending","ground dragged: 2 pending","ground Auto sort: 1 pending","programme dragged, Sort all: 2 pending"],"live":["just published: -","duty Auto sort: 1 pending","programme dragged out of order: 2 pending","programme Auto sort: 1 pending","sims dragged: 2 pending","sims Auto sort: 1 pending","flying dragged: 2 pending","flying Auto sort: 1 pending","ground dragged: 2 pending","ground Auto sort: 1 pending","programme dragged, Sort all: 2 pending"]} [s1-published-new.png / s1-published-live.png]
+all ["{▾The day · 2NEW09:00} *Redo — a change to the schedule | Saber · 13/7 09:00 // *Undo — a change to the schedule | Saber · 13/7 09:00","*Duty · SXO | Saber · 13/7 09:00 | CX DUE NO ROOM"]
+   (hunter marks the week as seen)
+Undo: Undid: a change to the schedule
+PASS 2u marked, then its Undo: heading = tab = clock — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Undo — a change to the schedule"],"pic":"e6-undo-seen.png"} [e6-undo-seen.png]
+   Programme: MASS BRIEF 06:00 SODB 05:45 → SODB 05:45 MASS BRIEF 06:00 · note ""
+sorted; duty: SXO 05:00 OPS-O 05:00 SDO 05:30
+To go out, Hunter: [] ["New to you 4","All changes 9","To go out · AL1 4"]
+FAIL 2p To go out names the cancelled line — [] [e4-togoout.png]
+FAIL 2p To go out names the cancelled duty — [] [e4-togoout.png]
+FAIL 2p To go out names the cancelled ground — [] [e4-togoout.png]
+grouped by Who: ["The day | Duty block · 1st wave · Auto sorted","Ground · OPS BRIEFER / EP SUP | CX DUE CREW","Duty · SDO | CX DUE MX","Flying · VL BFM | #1CX DUE WX","The day | Published — the Original","The day | Signed · APPROVED BY · Piston","The day | Signed · PLANNED BY · Saber","The day | Signed · SKED CK · Ranger","The day | Signed · CUR CK · Torch"]
+PASS 2p grouped by Who: each cancelled item is named — ["The day | Duty block · 1st wave · Auto sorted","Ground · OPS BRIEFER / EP SUP | CX DUE CREW","Duty · SDO | CX DUE MX","Flying · VL BFM | #1CX DUE WX","The day | Published — the Original","The day | Signed · APPROVED BY · Piston","The day | Signed · PLANNED BY · Saber","The day | Signed · SKED CK · Ranger"] [e4-who.png]
+PASS 2p by Who, a press lands — ["data-txt=fr:1.0.0.0 data-alp=1 data-aln=1 data-ph=Remarks data-histdot="] [e4-who-land.png]
+PASS 1 (repeat) Programme: one line "‹list› · Auto sorted" — {"newLines":1,"line":"The day | Saber · 13/7 09:00 | Programme · Auto sorted","top":"The day | Saber · 13/7 09:00 | Programme · Auto sorted"} [s1r-p-all.png]
+Hunter, published: {"head":"4 pending","dot":true,"clock":"4","tab":"New to you 4","lines":["*Tue · The day | Saber · 13/7 09:00 | Duty block · 1st wave · Auto sorted","*Tue · Ground · OPS BRIEFER / EP SUP | Saber · 13/7 09:00 | CX DUE CREW","*Tue · Duty · SDO | Saber · 13/7 09:00 | CX DUE MX","*Tue · Flying · VL BFM | Saber · 13/7 09:00 | #1CX DUE WX"],"pic":"e4-hunter.png"}
+PASS 1 (repeat) Programme: nothing new for Saber who pressed it — {"head":"-","dot":false,"clock":"-","tab":"New to you 0","lines":[]}
+PASS 1 (repeat) Programme: Hunter reads 1 new — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Programme · Auto sorted"],"pic":"s1r-p-hunter.png"} [s1r-p-hunter.png]
+   (hunter marks the week as seen)
+To go out after all three are restored: [] ["New to you 1","All changes 12","To go out · AL1 1"]
+PASS 1 (repeat) Programme: Undo puts the order back — MASS BRIEF 06:00 SODB 05:45 · note Undid: a change to the schedule
+PASS 1 (repeat) Programme: after Undo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:00 | Undo — a change to the schedule"],"pic":"s1r-p-hunter-undo.png"} [s1r-p-hunter-undo.png]
+   after Undo, lines with sorted: ["Programme · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+PASS 1 (repeat) Programme: Redo sorts again — SODB 05:45 MASS BRIEF 06:00 · note Redid: a change to the schedule
+PASS 1 (repeat) Programme: after Redo Hunter's numbers agree — {"head":"1 new","dot":false,"clock":"1","tab":"New to you 1","lines":["*Tue · The day | Saber · 13/7 09:01 | Redo — a change to the schedule"]}
+   after Redo, lines with sorted: ["Programme · Auto sorted | Saber · 13/7 09:00"]
+   (hunter marks the week as seen)
+PASS 1 (repeat) Programme: pressed again with nothing to move, no line — 1 → 1 · note "Already in order" [s1r-p-again.png]
+new the card reads:  / VL BFM · #2 RestoredVL BFM · #2 CX DUE WX BSaber · 13/7 09:00VL BFM · #2 RestoredSaber · 13/7 09:00 | ["histbub open: VL BFM · #2 RESTORED / VL BFM · #2 CX DUE WX B / Saber · 13/7 09:00 / VL BFM · #2 Restored / Saber · 13/7 09:00"]
+   saber publishes Tue: ORIG · note Tuesday published and approved
+main the card reads:  | []
+the list reads: Waiting to go out as AL1 · 4 changes Ground · OPS BRIEFER / EP SUP · item Saber 13/7 09:00 OPS BRIEFER / EP SUP → OPS BRIEFER / EP SUP · CX (CREW) Duty · SDO · role Saber 13/7 09:00 SDO → SDO · CX (MX) VL · #1 remarks Saber 13/7 09:00 1B: BFM-3 → 1B: BFM-3 · CX (WX) Order changed duty rows Tap a change to go to it.
+PASS 2p (repeat) To go out names the cancelled line and its press lands (after the sort) — {"line":"VL · #1 remarks Saber 13/7 09:00 1B: BFM-3 → 1B: BFM-3 · CX (WX)","lit":[{"at":"data-txt=fr:1.0.0.0 data-alp=1 data-aln=1 data-ph=Remarks data-histdot=","t":"1B: BFM-3","row":"\n          VLBFM\n          \n          08:4010:05WardenIPBasherIW\n              CX DUE WX1B: BFM-3TPOD2 TKSCROutlawCHexC\n              2A: BFM-62 TKSCAREAEAST  ·","seen":true}]} [e7-out-line.png]
+PASS 2p (repeat) To go out names the cancelled duty and its press lands (after the sort) — {"line":"Duty · SDO · role Saber 13/7 09:00 SDO → SDO · CX (MX)","lit":[{"at":"data-txt=dr:1.0.2.role data-alp=1 data-aln=1 data-histdot=","t":"SDO","row":"CX DUE MXSDO05:3012:00HavocIP+ add","seen":true}]} [e7-out-duty.png]
+PASS 2p (repeat) To go out names the cancelled ground and its press lands (after the sort) — {"line":"Ground · OPS BRIEFER / EP SUP · item Saber 13/7 09:00 OPS BRIEFER / EP SUP → OPS BRIEFER / EP SUP · CX (CREW)","lit":[{"at":"data-txt=gr:1.0.prog data-alp=1 data-aln=1 data-histdot=","t":"OPS BRIEFER / EP SUP","row":"CX DUE CREWOPS BRIEFER / EP SUP05:0006:00ReaperIR+ add","seen":true}]} [e7-out-ground.png]
+   saber publishes Tue: ORIG · note Tuesday published and approved
+FAIL 1p published: a sort then its Undo — 1 pending → none · note Undid: a change to the schedule [e7-sort-undo.png]
+   saber publishes Tue: ORIG · note Tuesday published and approved
+PASS 1p (repeat) published: a sort then its Undo — 1 pending → none · note Undid: a change to the schedule [e9-sort-undo.png]
+card on line cancelled: 
+card on duty cancelled: 
+card on duty renamed: 
+card on ground restored: GROUND · OPS BRIEFER / EP SUP · RESTORED / Ground · OPS BRIEFER / EP SUP · CX DUE CREW / Saber · 13/7 09:00 / Ground · OPS BRIEFER / EP SUP · Restored / Saber · 13/7 09:00
+new, ordinary time change: no card
+new, cancelled duty: no card
+new, restored ground: GROUND · OPS BRIEFER / EP SUP · RESTORED / Ground · OPS BRIEFER / EP SUP · CX DUE CREW / Saber · 13/7 09:00 / Ground · OPS BRIEFER / EP SUP · Restored / Saber · 13/7 09:00
+main, ordinary time change: no card
+main, cancelled duty: no card
+main, restored ground: no card
