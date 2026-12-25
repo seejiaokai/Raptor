@@ -2068,7 +2068,10 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   else: `drag.ts dropDragInHand`, `rowdrag.ts cancelRowDrags`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
-  not by when a busy page heard it.
+  not by when a busy page heard it. Where something else comes under his finger in its place, the half second runs from when he can see it:
+  one Leave War window in another's place at a press (`leavewar/ui/gridguard.ts useSwapGuard`: the day's list to the one-day window,
+  the one-day window to the list, and the others whose state lives in `Matrix.tsx`), and the next entry of the day's list after "Delete",
+  "OK, seen" or "Add to the …" took its own away (`daylist-double-tap.test.tsx`).
 - **The layer (`ui/layers.ts`).** `STANDS` holds each thing's own number in the stylesheets. It keeps that number until something older stands at
   or above it, and then stands one higher, its shade with it; worked out from the list alone, never from what is in sight, and written on
   the box itself. Windows count up from 411. What is not in the list keeps its place over them all: the phone's slim Changes bar 437, a note with a

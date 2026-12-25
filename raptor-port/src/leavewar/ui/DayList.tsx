@@ -18,6 +18,7 @@ import { creditWorthText } from '../engine/credit'
 import { creditGiver, type Half, type NoticeRec, type RequestRec } from '../engine/warrecs'
 import { ackReplacement, getState, canBidOn,ownPendingOnClosedDay, changeAbsenceById, clearRecordById, decideRequestById, defaultAwardHalf, editAward, movableRecords, oilOnDay, recordsAt, setRequestWords, type OilShown } from '../state/store'
 import { bidHeldWhy, docGet, openInputDocs, openRequestDocs, replacedCarry, rowDocIds } from '../sync'
+import { eatAnswerTwin } from '../../ui/AskCard'
 import { setLeaveRemarks } from '../../ui/inputedit'
 import { EntryBox } from './BidBits'
 import { LEAVE_WORDS_REFUSED, LeaveWords, ReqWordsRows, type FlushRef } from './ReqWords'
@@ -292,6 +293,9 @@ export function DayListSheet({
     else if (typeof r === 'string') setMsg(aloneWhy(r))
     else setMsg('')
   }
+  /* A PRESS THAT TAKES ITS ENTRY OR ITS OWN BUTTON AWAY: what comes under the finger, the next entry's "Delete" or "OK, seen", is not pressed
+     by the second tap of a double tap (ui/AskCard.tsx eatAnswerTwin; a window in the list's place: gridguard.ts useSwapGuard) */
+  const actAway: typeof act = (fn, fail) => { act(fn, fail); eatAnswerTwin(true) }
 
   /* EVERY credit on this day, read back one block each (N16, 21 Sep 26) — the schedule's own and every award, however
      many (a day may hold several awards since they are ledger entries — [OIL-AWARD-IS-A-GRANT]). `oilOnDay` is the
@@ -347,7 +351,7 @@ export function DayListSheet({
             data-testid={`dl-approve-${c.id}`} onClick={() => { flushOf(c.id); act(() => changeAbsenceById(personId, date, c.id, 'pending')) }}><DecideMark kind="approve" />Approved</button>,
           <button key="r" className={`dchip dec refuse${decideLook('approved', 'refused')}`} data-testid={`dl-refuse-${c.id}`} onClick={() => { flushOf(c.id); act(() => changeAbsenceById(personId, date, c.id, 'refused')) }}><DecideMark kind="refuse" />Refuse</button>,
           ...moveBtn(c.id),
-          <DeleteChip key="d" testid={`dl-remove-${c.id}`} onClick={() => { flushOf(c.id); act(() => changeAbsenceById(personId, date, c.id, 'removed')) }} />,
+          <DeleteChip key="d" testid={`dl-remove-${c.id}`} onClick={() => { flushOf(c.id); actAway(() => changeAbsenceById(personId, date, c.id, 'removed')) }} />,
         )
       }
       /* ITS REMARKS AND DOCUMENT (his D1315, D1307 — "Note" went): a leave the war approved, for whoever may change its words
@@ -388,7 +392,7 @@ export function DayListSheet({
           data-testid={`dl-refuse-${c.id}`} onClick={() => { flushOf(c.id); act(() => decideRequestById(personId, date, c.id, refused ? 'pending' : 'refused')) }}><DecideMark kind="refuse" />{refused ? 'Refused' : 'Refuse'}</button>)
       }
       actions.push(...moveBtn(c.id))
-      if (editable || pendingHere.has(c.id)) actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => act(() => clearRecordById(personId, date, c.id))} />)
+      if (editable || pendingHere.has(c.id)) actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => actAway(() => clearRecordById(personId, date, c.id))} />)
       /* ITS REMARKS AND DOCUMENT (M3 7.3 — D1150, D1159; round 3 — D1315): the window's one row, for whoever may change this
          bid (his own, an admin any), on a closed day too; a pick, a ✕ or the tick is saved to the bid at once, the words when
          the box is left (`lw.reqmeta`, one Undo) — only where the save can land (the fresh read's 6): an admin, an open day,
@@ -430,7 +434,7 @@ export function DayListSheet({
            N16 creates. One door: `editAward` writes all three fields as a
            single step, so one undo takes the whole change back. */
         actions.push(<button key="ed" className="dchip" data-testid={`dl-oil-edit-${c.id}`} onClick={e => editPress(e.currentTarget, c.id)}>Edit…</button>)
-        actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => act(() => clearRecordById(personId, date, c.id))} />)
+        actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => actAway(() => clearRecordById(personId, date, c.id))} />)
       }
       const from = !rec || rec.award ? ''
         : rec.via === 'input' ? 'From a duty input that was accepted.'
@@ -445,8 +449,8 @@ export function DayListSheet({
     /* WHAT THE BID CARRIED (M4 9.3a — M3's leftover (7)): its remarks and its documents, kept on the notice, each document
        opening read only; and, where the leave that replaced it is his and still stands, one tap puts them onto it */
     const carry = n && (role === 'admin' || own) ? replacedCarry(personId, n) : null
-    if (carry) actions.push(<button key="carry" className="dchip" data-testid={`dl-carry-${c.id}`} onClick={() => act(() => setLeaveRemarks(carry.row, carry.remarks, personId, carry.docIds), LEAVE_WORDS_REFUSED)}>Add to the {String(carry.row.type)}</button>)
-    if (n && (role === 'admin' || own)) actions.push(<button key="ok" className="dchip ack" data-testid={`dl-seen-${c.id}`} onClick={() => act(() => ackReplacement(personId, n.id))}>OK, seen</button>)
+    if (carry) actions.push(<button key="carry" className="dchip" data-testid={`dl-carry-${c.id}`} onClick={() => actAway(() => setLeaveRemarks(carry.row, carry.remarks, personId, carry.docIds), LEAVE_WORDS_REFUSED)}>Add to the {String(carry.row.type)}</button>)
+    if (n && (role === 'admin' || own)) actions.push(<button key="ok" className="dchip ack" data-testid={`dl-seen-${c.id}`} onClick={() => actAway(() => ackReplacement(personId, n.id))}>OK, seen</button>)
     const kept = n && (n.remarks || n.docIds?.length) ? (
       <span className="dl-ro" data-testid={`dl-kept-${c.id}`}>
         {n.remarks && <span className="dl-ro-words">“{n.remarks}”</span>}

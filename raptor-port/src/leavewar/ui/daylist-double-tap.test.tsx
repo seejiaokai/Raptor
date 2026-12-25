@@ -95,3 +95,106 @@ describe('an entry keeps its place while the list is open', () => {
     expect(names()).toEqual(['Bank', 'Dentist'])
   })
 })
+
+describe('the second tap of a double tap presses nothing on what took the list’s place', () => {
+  const beside = () => { world(); leave('Dentist', 480, 540); leave('Bank', 600, 660); refuse('Dentist'); open(); expect(names()).toEqual(['Dentist', 'Bank']) }
+  const onDay = () => [...leaveInputsAt(R, D).map(r => `${r.type} ${r.remarks}`), ...recordsAt(R, D).map(r => `${(r as any).state} ${(r as any).remarks}`)]
+  it.each([['at once', 0, 'mouse'], ['on a page that took 0.3 s to draw it', 300, 'mouse'], ['on a slow phone', 300, 'touch']] as const)('"Delete", again 0.35 s later, %s: no leave is placed', async (_how, ms, kind) => {
+    beside()
+    busy = ms
+    tap(button('Bank', 'delete'), 300, 700, kind)
+    busy = 0
+    expect([has('daylist'), has('bid-picker')], 'the one-day window came in its place').toEqual([false, true])
+    await wait(350)
+    tap(el('bid-CCL'), 302, 701, kind)
+    expect(onDay()).toEqual(['refused Dentist'])
+    expect(has('bid-picker'), 'and the window is still there').toBe(true)
+  })
+  it('a slower press, or one elsewhere in the window, places it as ever', async () => {
+    beside()
+    tap(button('Bank', 'delete'))
+    await wait(650)
+    tap(el('bid-CCL'))
+    expect(onDay().some(x => x.startsWith('CCL'))).toBe(true)
+    cleanup()
+  })
+  it('…one elsewhere at once', () => {
+    beside()
+    tap(button('Bank', 'delete'))
+    tap(el('bid-CCL'), 420, 640)
+    expect(onDay().some(x => x.startsWith('CCL'))).toBe(true)
+  })
+  it('"Delete" on one of three: the next entry, come under the finger, is not deleted too', async () => {
+    world(); leave('Early', 420, 480); leave('Bank', 600, 660); leave('Trip', 780, 1020); open()
+    tap(button('Bank', 'delete'))
+    await wait(150)
+    tap(button('Trip', 'delete'))
+    expect(names()).toEqual(['Early', 'Trip'])
+    await wait(650)
+    tap(button('Trip', 'delete'))
+    expect(find('Trip'), 'a press of its own takes it').toBeUndefined()
+  })
+  it('…nor is the approved leave under a refused bid', async () => {
+    world(); leave('Dentist', 480, 540); leave('Bank', 600, 660); leave('Trip', 780, 1020); refuse('Dentist'); open()
+    tap(button('Dentist', 'delete'))
+    await wait(150)
+    tap(button('Bank', 'delete'))
+    expect(names()).toEqual(['Bank', 'Trip'])
+  })
+  it('"OK, seen" on one of two notices: the other is not read for him', async () => {
+    world()
+    const notice = (id: string, seq: number) => ({ id, kind: 'notice', code: 'LL', was: 'pending', byType: 'ATT C', seq, at: '2026-07-14' }) as any
+    act(() => { lwEditLists([{ personId: R, date: D, drop: [], add: [notice('n1', 7), notice('n2', 8)] }]) })
+    open()
+    tap(el('dl-seen-n1'))
+    await wait(150)
+    tap(el('dl-seen-n2'))
+    expect(recordsAt(R, D).map(r => r.id)).toEqual(['n2'])
+  })
+  it('the one-day window become the list, a bid kept pending: the second tap presses nothing in the list', async () => {
+    world()
+    expect(placeApproved([{ personId: R, date: D }], '*LL', { remarks: 'Bank' }).approved).toBe(1)
+    stashPut(BAD, '{"unreadable":true}')
+    open()
+    fireEvent.click(el('portion-pm'))
+    if (el('bid-approve-tick').getAttribute('aria-checked') !== 'true') fireEvent.click(el('bid-approve-tick'))
+    busy = 300
+    tap(el('bid-LL'))
+    busy = 0
+    expect(has('daylist'), 'the list came').toBe(true)
+    const bid = recordsAt(R, D).find(r => r.kind === 'request')!
+    await wait(350)
+    tap(el(`dl-clear-${bid.id}`))
+    expect(recordsAt(R, D)).toContainEqual(bid)
+  })
+  it('another day tapped while the list is up: its window comes under the finger, and the second tap places nothing from it', async () => {
+    beside()
+    const day = el(`cell-${R}-2026-07-22`)
+    tap(day, 300, 700, 'touch')
+    expect([has('daylist'), has('bid-picker')], 'the 22nd’s own window').toEqual([false, true])
+    await wait(200)
+    tap(el('bid-CCL'), 300, 700, 'touch')
+    expect(leaveInputsAt(R, '2026-07-22')).toEqual([])
+  })
+  it('a window that closes with none in its place holds nothing but the grid (the grid’s own guard): another button there is pressed', () => {
+    world(); act(() => { notify() }); render(<Matrix />)
+    const a = el(`cell-${R}-2026-07-22`), b = el(`cell-${R}-2026-07-23`), at = { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: 5, clientY: 5 }
+    const pointed = document.elementFromPoint
+    document.elementFromPoint = () => b
+    act(() => { a.dispatchEvent(new PointerEvent('pointerdown', { ...at, bubbles: true })) })
+    act(() => { window.dispatchEvent(new PointerEvent('pointermove', { ...at, clientX: 40 })) })
+    act(() => { window.dispatchEvent(new PointerEvent('pointerup', { ...at, clientX: 40 })) })
+    fireEvent.click(b)
+    document.elementFromPoint = pointed
+    tap(el('sel-cancel'))
+    expect(has('select-sheet')).toBe(false)
+    tap(el('open-chip'))
+    expect(has('open-dates')).toBe(true)
+  })
+  it('a window opened where none stood is as ever: his next press is his own', () => {
+    world(); act(() => { notify() }); render(<Matrix />)
+    tap(el(`cell-${R}-${D}`))
+    tap(el('bid-CCL'))
+    expect(onDay()).toEqual(['CCL '])
+  })
+})
