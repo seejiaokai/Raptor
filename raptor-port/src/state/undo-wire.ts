@@ -21,7 +21,7 @@ import { roleStore, invalidateRoleTargets } from './mission-roles'
 import { decodeRoleId } from '../engine/mission-role'
 import { peopleStore, settingsStore } from './people-settings-commit'
 import { rosterRestoreProblem } from './roster-restore'
-import { seedAccounts, levelIn, accountById, ACCOUNT_PFX, signedInAccount, adminNow, masterRightLeft, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
+import { seedAccounts, levelIn, accountById, ACCOUNT_PFX, signedInAccount, adminNow, masterRightLeft, plansOnMembers, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
 import { unitRows, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds } from './units'
 import { trackerWaitsOn } from '../tracker/undo-bridge.js'
 import { setDescribeUnits } from '../undo/describe'
@@ -712,21 +712,15 @@ const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
   const was = accountImage(String(c.id).slice(ACCOUNT_PFX.length), c.before)
   return !was || String(was.pid) !== String((c.after as any).pid)
 }).map(c => String(c.id)))
-/* CAN THIS SIGN-IN BEAR THIS RIGHT: a master admin holds none beside his mark, and a Plan is an admin's alone (his D2250); a View is anyone's */
-const bears = (acct: any, right: any): boolean => !!acct && !acct.master && (right.level !== 'admin' || acct.role === 'admin')
-/* WOULD A RIGHT STAND ON A SIGN-IN THAT CANNOT BEAR IT, were these changes made now? Read of what would stand, not of who did what when: an admin of
-   142 may hold View of 149, so making him one is in nobody's way. A right already so before (a man who has moved) is not this change's doing. */
+/* WOULD A PLAN STAND ON A MEMBER'S SIGN-IN, were these changes made now (accounts.ts plansOnMembers; a right under the master mark is masterRightRefusal's,
+   below)? Read of what would stand, not of who did what when: an admin of 142 may hold View of 149, so making him one is in nobody's way. One that
+   stands so already is not this change's doing. */
 function unborne(changes: Change[]): boolean {
-  const accts = new Map<string, any>(), rights = new Map<string, any>()
-  for (const c of changes) {
-    const v = c.op === 'delete' ? null : c.after
-    if (isAccountRow(c)) { const id = String(c.id).slice(ACCOUNT_PFX.length); accts.set(id, accountImage(id, v)) }   // (its first change undone: the sign-in as it came)
-    else if (isGrantRow(c)) rights.set(String(c.id), v ?? null)
-  }
-  if (!accts.size && !rights.size) return false
-  const then = (id: string) => (accts.has(id) ? accts.get(id) : accountById(id))
-  return [...rights.values()].some(r => r && !bears(then(r.account), r))
-    || unitRows().grants.some(g => accts.has(g.account) && !rights.has(GRANT_PFX + g.id) && bears(accountById(g.account), g) && !bears(then(g.account), g))
+  if (!changes.some(c => isAccountRow(c) || isGrantRow(c))) return false
+  const then = plansOnMembers(accountsAfter(changes) ?? ACCOUNTS_LIST, unitRowsAfter(changes as any))
+  if (!then.size) return false
+  const now = plansOnMembers(ACCOUNTS_LIST, unitRows())
+  return [...then].some(g => !now.has(g))
 }
 /* A NEW SQUADRON'S TRACKER HOLDS WORK while a record he changed there is not again what it was, and the Tracker's own Undo has not taken back every
    write of it (it goes back ONE step: a chart saved, changed again and undone once is still the saved chart). In doubt it is work: 151 stays, said

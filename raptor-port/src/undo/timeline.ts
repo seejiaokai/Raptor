@@ -163,7 +163,7 @@ export interface UndoHooks {
   restsOnMade?(later: UndoEntry, earlier: UndoEntry): boolean
   /* is this the step that added that squadron? */
   adds?(e: UndoEntry, unit: string): boolean
-  /* would a right stand on a sign-in that cannot bear it, were these changes made now (a Plan on a member, any right on a master admin)? */
+  /* would a right stand on a sign-in that cannot bear it, were these changes made now (a Plan on a member)? */
   unborne?(changes: Change[]): boolean
   /* DOES A NEW STEP END THE REDO OF AN UNDONE ONE, no record shared: only where it is of the same thing under a new id (a right given again, a
      squadron of the same number added again). As a new change to the same record does. None installed: never. */
@@ -1305,9 +1305,9 @@ const netOf = (changes: Change[]): Change[] => {
   return [...net.values()]
 }
 /* (does this step wait on another of the list, beyond those already pressed: a later one standing on it, or for a Redo an earlier one still undone) */
-const waitsOnAnother = (o: UndoEntry, undo: boolean, done: UndoEntry[]): boolean => {
+const waitsOnAnother = (o: UndoEntry, undo: boolean, done: ReadonlySet<UndoEntry>): boolean => {
   const keys = keySet(o)
-  return entries.some(x => x !== o && !done.includes(x) && (undo ? !x.undone && x.seq > o.seq : x.undone && !x.abandoned && x.seq < o.seq)
+  return entries.some(x => x !== o && !done.has(x) && (undo ? !x.undone && x.seq > o.seq : x.undone && !x.abandoned && x.seq < o.seq)
     && (sharesKeys(keySet(x), keys) || (undo ? standsOn(x, o) : standsOn(o, x))))
 }
 function elsewhereFirst(entry: UndoEntry, dir: 'undo' | 'redo'): { text: string; way: 'undo' | 'redo' } | null {
@@ -1317,12 +1317,12 @@ function elsewhereFirst(entry: UndoEntry, dir: 'undo' | 'redo'): { text: string;
     const his = entries.filter(o => isOwn(o, cur) && isEligible(o) && !!waitsOn(o) && (undo ? !o.undone : o.undone && !o.abandoned) && !stillBlocked(o, way))
     if (undo) his.reverse(); else his.sort((a, b) => (b.undoneAt ?? 0) - (a.undoneAt ?? 0))
     const opens = (steps: UndoEntry[]): boolean => {
-      let first: Change[] = []; const done: UndoEntry[] = []
+      let first: Change[] = []; const done = new Set<UndoEntry>()
       return steps.some(o => {
         if (waitsOnAnother(o, undo, done)) return false
         const next = netOf([...first, ...keptOf(o, undo ? o.inverse : o.forward, way)])
         if (breaks(next, way, o)) return false
-        first = next; done.push(o)
+        first = next; done.add(o)
         return !breaks(netOf([...first, ...mine]), dir, entry)
       })
     }

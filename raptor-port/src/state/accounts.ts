@@ -1342,6 +1342,18 @@ export function masterRightLeft(list: readonly any[], rows: UnitRows): { account
   return null
 }
 
+/* …AND NO PLAN STANDS ON A MEMBER'S SIGN-IN (his D2250: a Plan is an admin's): the Plans held today by one who is no admin. A View is anyone's. Read by
+   the Undo (state/undo-wire.ts unborne), so a refusal the commit gate would make is known before the page moves. */
+export function plansOnMembers(list: readonly any[], rows: UnitRows): Set<string> {
+  const today = todayIso(), left = new Set<string>()
+  for (const a of list) {
+    if (!a || a.role === 'admin') continue
+    const h = { id: String(a.id), pid: String(a.pid), pidFrom: a.pidFrom }
+    for (const g of rows.grants) if (g.account === a.id && g.level === 'admin' && grantRowHolds(h, g, today, rows)) left.add(String(g.id))
+  }
+  return left
+}
+
 /* ---- WHAT AN UNDO OR REDO MAY PUT BACK ON THE ACCOUNTS (the change-recording re-test B5, 28 Sep 26) ----
    Once the one Undo takes settings steps ([UNDO-ROSTER-SETTINGS]), an account change taken back or redone must obey the
    SAME guards the write path does — never accountsLoad's forgiving repair, which would quietly drop a duplicate or re-add

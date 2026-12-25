@@ -354,8 +354,8 @@ itself is (D2621).
   Redo the other way round: the same record; the same right, place or squadron number under a new id; a right on a sign-in or a squadron it created;
   a place it created; any step on the squadron it added.
 - **Whatever else one step needs of another is not listed: the rules are asked of what would stand** (`undo/timeline.ts ruledOut`): one name and one
-  callsign each, a squadron's last admin, and no right on a sign-in that cannot bear it (`state/undo-wire.ts unborne`: a Plan on a member, any
-  right on a master admin). An admin may hold a View, so making him one is in nobody's way. Refused, the same rules are asked again as if he had
+  callsign each, a squadron's last admin, and no right on a sign-in that cannot bear it (a Plan on a member: `state/undo-wire.ts unborne`; any
+  right on a master admin: `masterRightRefusal`). An admin may hold a View, so making him one is in nobody's way. Refused, the same rules are asked again as if he had
   pressed on another squadron already (`elsewhereFirst`): his Undo there, newest first, or his Redo there, last undone first, the direction of this
   press before the other. Where this step would then go he is told so: "Undo your changes on 149 first." or "Redo your changes on 149 first.",
   whichever press clears the way. A step there that is itself stuck or waiting is left out, so the words never send him round in a circle.
