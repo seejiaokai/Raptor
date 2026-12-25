@@ -36,6 +36,7 @@ import { oilEvidence, oilKeptVals, oilRuleShift } from '../engine/oilev'
 import { oilRuleValsNow } from '../engine/oil'
 import { RULE_SPEC, ruleFmt } from '../engine/rules'
 import { standsOn } from '../engine/overlay'
+import { rowPlaces, slotVal } from '../engine/slots'
 import { esc, CURPAGE, SBDAY } from '../state/view'
 
 let items: PendItem[] = []
@@ -608,6 +609,16 @@ function crowdChange(di: number): CrowdRow[] | null {
       to: x.on.length ? names(x.on) : 'no longer free', keys: row ? row.keys : [] }
   })
 }
+/* a place of a row nobody stands in: a tap sent there lands on the row's people box and says the seat is empty
+   (interactions.ts jumpToChange) — for a line about somebody the row no longer holds, whose place the others have closed over */
+function emptyPlace(row: string): string {
+  let n = 0; const at = () => row.startsWith('a:') ? `${row}.${n}` : `${row}.x${n}`
+  while (slotVal(at())) n++
+  return at()
+}
+/* the places a line about the men behind a row's PLACEHOLDER goes to: the puck, wherever on the row it stands — its first
+   place may be a named man's (chat 593, 25 Dec 26) — else no man's; then the row's name */
+const puckPlaces = (row: string, name: string): string[] => [rowPlaces(row).find(p => isSpecial(p.id))?.key ?? emptyPlace(row), name]
 /* an OIL item key (`r:<row id>`) back to its row on the live day: the row's name and its cells, puck first */
 function rowByItem(d: any, di: number, item: string): { name: string, keys: string[] } | null {
   /* A REQUEST's row is addressed by its request (`i:<request id>`), not by a row id ([DB-READINESS] phase 7, Fable's final
@@ -616,21 +627,21 @@ function rowByItem(d: any, di: number, item: string): { name: string, keys: stri
   if (d && String(item).startsWith('i:')) {
     const src = String(item).slice(2)
     const gi = (d.ground || []).findIndex((r: any) => r && String(r.src || '') === src && !r.kept)
-    return gi >= 0 ? { name: d.ground[gi].prog || 'request', keys: [`g:${di}.${gi}`, `gr:${di}.${gi}.prog`] } : null
+    return gi >= 0 ? { name: d.ground[gi].prog || 'request', keys: puckPlaces(`g:${di}.${gi}`, `gr:${di}.${gi}.prog`) } : null
   }
   const rid = String(item).startsWith('r:') ? String(item).slice(2) : ''
   if (!rid || !d) return null
   let i = (d.ground || []).findIndex((r: any) => r && r.rid === rid)
-  if (i >= 0) return { name: d.ground[i].prog || 'ground item', keys: [`g:${di}.${i}`, `gr:${di}.${i}.prog`] }
+  if (i >= 0) return { name: d.ground[i].prog || 'ground item', keys: puckPlaces(`g:${di}.${i}`, `gr:${di}.${i}.prog`) }
   i = (d.allhands || []).findIndex((r: any) => r && r.rid === rid)
-  if (i >= 0) return { name: d.allhands[i].prog || 'programme item', keys: [`a:${di}.${i}.0`, `ap:${di}.${i}.prog`] }
+  if (i >= 0) return { name: d.allhands[i].prog || 'programme item', keys: puckPlaces(`a:${di}.${i}`, `ap:${di}.${i}.prog`) }
   for (const [wi, b] of ((d.dutywaves || []) as any[]).entries()) {
     const ri = (b.rows || []).findIndex((r: any) => r && r.rid === rid)
-    if (ri >= 0) return { name: b.rows[ri].role || 'duty row', keys: [`d:${di}.${wi}.${ri}`, `dr:${di}.${wi}.${ri}.role`] }
+    if (ri >= 0) return { name: b.rows[ri].role || 'duty row', keys: puckPlaces(`d:${di}.${wi}.${ri}`, `dr:${di}.${wi}.${ri}.role`) }
   }
   for (const k of Object.keys(d.sims || {})) {
     const si = (d.sims[k] || []).findIndex((r: any) => r && r.rid === rid)
-    if (si >= 0) return { name: `${k.toUpperCase()} ${d.sims[k][si].label || ''}`.trim(), keys: [`s:${di}.${k}.${si}.x0`, `sr:${di}.${k}.${si}.label`] }
+    if (si >= 0) return { name: `${k.toUpperCase()} ${d.sims[k][si].label || ''}`.trim(), keys: puckPlaces(`s:${di}.${k}.${si}`, `sr:${di}.${k}.${si}.label`) }
   }
   return null
 }
@@ -664,6 +675,9 @@ export function pendListHTML(di: number): string {
        would land on the first man still in it (the narrow re-read of the fixes, 8 Nov 26 — Sol 6.1 and Astra, the same
        finding). A man split out to his own record has `lead`, and goes there. */
     const takenOut = !!it.pp && it.pp.role === 'off' && !(w.lead && w.lead.length)
+    /* …nor, on the programme, on the first man still on the input's row: the row itself (chat 593, 25 Dec 26) */
+    const onRow = it.pp?.role === 'off' && /^g:\d+\.\d+$/.test(it.jump[0] || '') ? it.jump[0]! : ''
+    if (onRow) items[i] = { ...it, jump: [emptyPlace(onRow), ...it.jump] }
     if (!w.jump && !(w as any).rows && !(it.jump && it.jump.length) && !takenOut) {
       const k = drawnRowKeys(di, it)
       if (k) w = { ...w, jump: true, keys: [...(w.lead || []), ...k] } as Words

@@ -193,7 +193,7 @@ Whether they fit is MEASURED on the screen in use, never set at a width: an iPho
 wide the PC measured 695 needed of 706, and his iPhone wrapped). **D1643 — a phone held sideways is always ☰ and one row,**
 for everyone, even where a member's names would fit; an iPad keeps the measure. The side menu scrolls to its Account part.
 It closes `[SHELL-SIDEWAYS-BAR]` (28 Sep 26): at 844 × 390 the bar wrapped onto two rows, 149 of 390px; it is one row now.
-How it is built: `ui/navfold.ts`; the menu closes on Escape and at a click beside it, the keys back on ☰ (`ui/Drawer.tsx`); pinned by
+How it is built: `ui/navfold.ts`; the menu closes on Escape, at a click beside it and at a page chosen in it, the keys back on ☰ (`ui/Drawer.tsx`); pinned by
 `navfold.test.tsx`, `drawer-keys.test.tsx`, `e2e/topbar-names.spec.ts`; its check `docs/handpass/2026-11-04-topbar-names.md`.
 
 ## The Schedules menu — "142 ▾" (his D2301, D2304, D2132, D2253, 22 Nov 26 — batch 1's second half §3, built chat 149)
@@ -1658,6 +1658,13 @@ left. As built (`interactions.ts jumpToChange`, `histbubble.ts findSeatRow` / `i
 - **Each place of a line in turn, its own row before the next place.** A To go out line carries several
   (`canonical.ts placeJump`); tried all as cells first, an extra man's removal landed on the desk's own man with his
   History pinned open.
+- **On a row that lists its men, a To go out line goes to the man it NAMES** (chat 593's walk, 25 Dec 26: "SODB ·
+  Ranger", put on beside Blade, rang Blade — the list's first place came first, whoever the line was about). A man put
+  on, or moved there, is found where he stands; a man taken off, where he stood — empty: the row's people box and the
+  sentence; taken since: whoever stands there (D733) — `canonical.ts manAt`. "Order changed" goes to the first man
+  standing. The men behind an ALL / ALL AVAIL puck: the puck, wherever on the row it stands; the puck gone, the row's
+  people box. A man taken out of an input of several on the programme: its row's people box, never the first man still
+  in it (`pendlist.ts puckPlaces`, `emptyPlace`). The loop: `histjump.test.tsx`, its `LISTS` and `SEATS`.
 - **A look at an older version is left first, on the board as on the week** — only the look; nothing is loaded.
 - **"Shown on the week, not on the board" / "shown on the scheduler board" are said only where they are TRUE** —
   of a box the other page alone draws (`onlyOn`: the programme's second line is the week's; a standby line's B box was

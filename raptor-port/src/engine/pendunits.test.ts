@@ -199,3 +199,31 @@ describe('a move counts as ONE pending change (D109, AM23)', () => {
     }
   })
 })
+
+/* WHERE EACH LINE'S TAP GOES FIRST (chat 593's walk, 25 Dec 26: "SODB · Ranger" rang Blade, the row's first man) */
+describe('a change to a list goes to the place of the man it names, first', () => {
+  const whoAt = (u: any) => [u.token || (u.on && u.on[0]) || (u.off && u.off[0]), u.jump[0]]
+  it('a man and two of the same placeholder put on: a place each', () => {
+    const was = day({ allhands: [prog('SODB', ['blade'], 'P1')] }), now = clone(was)
+    now.allhands[0].who = ['blade', 'ALL AVAIL', 'ranger', 'ALL AVAIL']
+    const u = units(was, now)
+    expect(u.map(x => x.jump[0]).sort()).toEqual(['a:0.0.1', 'a:0.0.2', 'a:0.0.3'])
+    expect(u.map(whoAt)).toContainEqual([whoId('ranger') || 'ranger', 'a:0.0.2'])
+  })
+  it('a second ALL AVAIL taken off: the place that emptied, not the one still standing', () => {
+    const was = day({ allhands: [prog('SODB', ['ALL AVAIL', 'blade', 'ALL AVAIL'], 'P1')] }), now = clone(was)
+    now.allhands[0].who = ['ALL AVAIL', 'blade']
+    expect(units(was, now).map(u => u.jump[0])).toEqual(['a:0.0.2'])
+  })
+  it('the row dragged up since: his place where the row stands now', () => {
+    const was = day({ allhands: [prog('MET', ['x1'], 'P0'), prog('SODB', ['blade'], 'P1')] }), now = clone(was)
+    now.allhands.reverse(); now.allhands[0].who = ['blade', 'ranger']
+    expect(units(was, now).find(u => u.kind === 'people')!.jump).toEqual(['a:0.0.1', 'a:0.0.0', 'ap:0.0.prog'])
+  })
+  it('the place it NAMES stays the row’s: only where the tap goes is his', () => {
+    const was = day({ dutywaves: [block('D', [duty('SOF', 'lead', ['a1'], 'R1')], 'B1')] }), now = clone(was)
+    now.dutywaves[0].rows[0].more = ['a1', 'b2']
+    const u = units(was, now)[0]!
+    expect([u.place, u.addr, u.jump[0]]).toEqual(['d:0.0.0.x0', 'd:0.0.0.x0', 'd:0.0.0.x1'])
+  })
+})

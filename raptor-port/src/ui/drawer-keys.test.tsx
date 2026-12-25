@@ -7,7 +7,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { initStore, notify, setSession } from '../state/store'
-import { setPage } from '../state/view'
+import { CURPAGE, setPage } from '../state/view'
 import { DRAWER, setDrawer } from './pops'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 
@@ -76,9 +76,48 @@ it('...but a control that has the keyboard by then keeps it', async () => {
   expect([DRAWER, document.activeElement === other]).toEqual([false, true])
   other.remove()
 })
-it('a line of the menu chosen: as before, the keyboard is not sent back to ☰', async () => {
+/* A PAGE CHOSEN IN THE MENU IS A WAY OUT TOO (the walk of 25 Dec 26, on a desktop and by touch): the keys stood on the line pressed, which goes with
+   the menu, so they were on nothing and the first Tab reached nothing either. They go to ☰, unless something has taken them for itself. */
+const line = (p: string) => $(`#drawerNav a[data-page="${p}"]`)!
+/* (what a browser does as the menu goes: a control no longer drawn loses the keys. jsdom draws nothing, so it is asked of the keys: never on a
+   line of the closed menu) */
+const keysOn = () => [DRAWER, document.activeElement === $('#burger')]
+it('a page of the menu pressed: the menu closes and the keyboard goes back to ☰', async () => {
+  await openMenu()
+  await act(async () => { line('inputs').focus(); line('inputs').click() })
+  expect([CURPAGE, ...keysOn()]).toEqual(['inputs', false, true])
+})
+it('...where the press left the keyboard on nothing, too', async () => {
   await openMenu()
   await act(async () => { (document.activeElement as HTMLElement).blur() })
-  await act(async () => { $('#drawerNav a[data-page="inputs"]')!.click() })
-  expect([DRAWER, document.activeElement === $('#burger')]).toEqual([false, false])
+  await act(async () => { line('quals').click() })
+  expect([CURPAGE, ...keysOn()]).toEqual(['quals', false, true])
+})
+it.each(['Enter', ' '])('...chosen by the keyboard (%j), and that key presses nothing on ☰: the menu stays closed', async key => {
+  await openMenu()
+  const p = key === ' ' ? 'inputs' : 'viewsched'
+  let mine = false
+  await act(async () => { line(p).focus(); mine = !line(p).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })) })
+  expect(mine, 'the key is spent on the line').toBe(true)
+  expect([CURPAGE, ...keysOn()]).toEqual([p, false, true])
+})
+it('...and the page already shown', async () => {
+  await openMenu()
+  const on = CURPAGE
+  await act(async () => { line(on).focus(); line(on).click() })
+  expect([CURPAGE, ...keysOn()]).toEqual([on, false, true])
+})
+it('...and nothing scrolls for it', async () => {
+  await openMenu()
+  const how: any[] = [], b = $('#burger')!, real = b.focus
+  b.focus = function (o?: FocusOptions) { how.push(o); real.call(b, o) }
+  try { await act(async () => { line('quals').focus(); line('quals').click() }) } finally { b.focus = real }
+  expect(how).toEqual([{ preventScroll: true }])
+})
+it('...but a control that has the keyboard by then keeps it', async () => {
+  const other = document.body.appendChild(document.createElement('button'))
+  await openMenu()
+  await act(async () => { other.focus(); line('inputs').click() })
+  expect([CURPAGE, DRAWER, document.activeElement === other]).toEqual(['inputs', false, true])
+  other.remove()
 })

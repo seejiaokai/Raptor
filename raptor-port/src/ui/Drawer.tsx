@@ -43,10 +43,11 @@ export function Drawer() {
     ['help', 'Help', true],
     ['admin', 'Admin', !!admin],
   ]
-  /* A CLICK BESIDE THE MENU GIVES THE KEYS BACK TO WHAT OPENED IT, AS ESCAPE DOES (the walk of 25 Dec 26): the grey takes none, so they were on
-     nothing. It covers the whole screen, so the click presses no control under it; a control that has the keys by then keeps them (keysBack) */
+  /* A CLICK BESIDE THE MENU, OR A PAGE CHOSEN IN IT, GIVES THE KEYS BACK TO WHAT OPENED IT, AS ESCAPE DOES (the walks of 25 Dec 26): the grey takes
+     none, and the line chosen goes with the menu, so they were on nothing. The grey covers the whole screen, so the click presses no control under
+     it; a control that has the keys by then keeps them (keysBack), and a new page that takes them for itself does so after, as it is drawn */
   const opener = useRef<HTMLElement | null>(null)
-  const closeBeside = (shade: HTMLElement) => { setDrawer(false); notify(); keysBack(() => opener.current, shade) }
+  const closeToOpener = () => { setDrawer(false); notify(); keysBack(() => opener.current, document.getElementById('drawer')) }
   /* THE SWITCH LINE (G1-2b — his D3349; card 154, picture 02; the Fable check F7): the door is pressed before the menu closes,
      so "Discard what you typed?" hangs from the line inside the open menu — closed once he answers, either way (after Discard
      the switch's own notes and the Tracker's question need it gone, D2627 A16); with no card it closes at once */
@@ -111,7 +112,7 @@ export function Drawer() {
          detail 0) reads the note away and acts, so a press that closed the list and never clicked (a right press, a finger
          that slid) cannot swallow the next key (the read of that fix, 23 Nov 26, the fresh Opus reader and Astra) */
       onClickCapture={e => { if (pressClosedList() && e.detail > 0) { e.stopPropagation(); e.preventDefault() } }}
-      onClick={e => { if (clickedOutside(e, 'drawer')) closeBeside(e.currentTarget) }}>
+      onClick={e => { if (clickedOutside(e, 'drawer')) closeToOpener() }}>
       <div className="drawer-panel">
         <DrawerSquadron />
         <h4>Menu</h4>
@@ -126,7 +127,7 @@ export function Drawer() {
                door raises "Discard what you typed?" hanging from this link, inside the menu, which stays open under it —
                closed once the card is answered, either way (Keep editing closes the menu it was asked from: ruled D3442,
                card 154's reading 2); where no card stands the menu closes at once, as before (the Fable check's F2) */
-            const go = () => { const r = setPage(p); const card = r === 'asked' ? discardStanding() : null; if (card) { void card.done.then(() => { setDrawer(false); notify() }); notify(); return } setDrawer(false); notify() }
+            const go = () => { const r = setPage(p); const card = r === 'asked' ? discardStanding() : null; if (card) { void card.done.then(closeToOpener); notify(); return } closeToOpener() }
             // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a page tab of the phone's menu, drawn by its rule for links (`.drawer-nav a`) as the top bar's tabs are; tests and walks find them as #drawerNav a[data-page]
             return <a key={p} data-page={p} role="button" tabIndex={0} className={p === CURPAGE ? 'on' : ''}
               onClick={go} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } }}>{label}{p === 'admin' && waiting > 0 && <span className="navbadge" id="drawerWaitBadge">{waiting}</span>}</a>

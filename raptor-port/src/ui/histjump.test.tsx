@@ -18,7 +18,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { initStore, setSession, notify } from '../state/store'
-import { setSlotVal, slotVal, fillSlot, lastFilled, txtSet } from '../engine/slots'
+import { setSlotVal, slotVal, fillSlot, lastFilled, rowPlaces, txtSet } from '../engine/slots'
 import { DAYS } from '../engine/data'
 import { makeStandalone } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
@@ -32,6 +32,7 @@ import { openScheduler, closeScheduler } from './board'
 import { hideHistBub, HIST_CELLS, histKeyOf, onlyOn, refreshHistDots } from './histbubble'
 import { jumpToChange } from './interactions'
 import { jumpOf } from './changesjump'
+import { rowTake } from './reqdoor'
 import { toggleOilMode, oilModeOn } from './oilmode'
 import { INPUTS, leadOf } from '../engine/inputs'
 import { acceptInput } from '../engine/slots'
@@ -641,5 +642,180 @@ describe.each(SURFS)('an input of several — a tap on its line in the changes w
       refreshHistDots(rootOf(s))
       expect(dotted(), 'its one line').toHaveLength(1)
     } finally { elogClear(); await act(async () => { view.setHistMode(false); notify() }); await drop(inp) }
+  })
+})
+
+/* ---- THE MAN A TO GO OUT LINE NAMES (chat 593's walk, 25 Dec 26: Wednesday's SODB held Blade when it was published, Ranger
+   was put on beside him, and a tap on "SODB · Ranger" under To go out rang Blade — the row's FIRST place, whoever the
+   line was about; the same change under All changes rang Ranger). Every kind of row and seat that holds a man, put on,
+   taken off and swapped, from To go out, on the board and on the week: the tap lands on the place of the man the line
+   names; a man taken off lands where he stood, never on somebody who was there all along. ---- */
+const csOf = (p: string) => String((PEOPLE as any)[p].cs)
+/* the lines of To go out, each with what it says changed */
+const outLines = () => $$('.chgwin .pl-item').map(e => ({ e, chg: (e.querySelector('.pl-chg')?.textContent || '').trim(), where: (e.querySelector('.pl-where')?.textContent || '').trim() }))
+const outOne = (say: string, where = '') => {
+  const l = outLines().filter(x => x.chg === say && (!where || x.where.includes(where)))
+  expect(l.map(x => `${x.where} | ${x.chg}`), `one line says "${say}" (all: ${outLines().map(x => `${x.where} | ${x.chg}`).join(' // ')})`).toHaveLength(1)
+  expect(l[0]!.e.tagName, 'it can be tapped').toBe('BUTTON')
+  return l[0]!.e
+}
+const tapOut = async (say: string, where = '') => {
+  hideHistBub()
+  $$('.chgflash').forEach(e => e.classList.remove('chgflash'))
+  return tapped(() => click(outOne(say, where)))
+}
+const newRow = (): string => { day().allhands.push({ prog: 'WALK ROUND', sub: '', str: '', end: '', who: [], rmks: '' }); ensureRowIds(DAYS); return `a:${DI}.${day().allhands.length - 1}` }
+const standby = (): string => { day().waves.push(makeStandalone('sc')); ensureRowIds(DAYS); return `${DI}.${day().waves.length - 1}.0.0` }
+
+/* a row that LISTS its men: `base` puts the row ready (its own seat or seats filled), `add` puts one more man on its list */
+type ListKind = { name: string; base: () => string; add: (base: string) => { key: string; man: string }; emptyDrawn?: Surf[] }
+const kind = (n: string) => KINDS.find(k => k.name === n)!
+const LISTS: ListKind[] = [
+  { name: 'a Common Programme row', base: () => kind('a Common Programme row').base()!, add: addTo },
+  { name: 'a row added with + Add', base: newRow, add: addTo },
+  { name: "a duty desk's extra people", base: () => { const b = `d:${DI}.0.0`; if (!slotVal(b)) seat(b); return b }, add: addTo },
+  { name: "a sim seat's extra people", base: () => { const b = twoSeat()!; fillBoth(b); return b }, add: addTo, emptyDrawn: ['board'] },
+  { name: "a sim's passengers", base: () => `s:${DI}.oft.${first(day().sims.oft, r => Array.isArray(r.pax))}`, add: b => addTo(b + '.pax'), emptyDrawn: ['board'] },
+  { name: 'the AMT box', base: () => `s:${DI}.amt.${first(day().sims.amt, r => Array.isArray(r.pax))}`, add: b => addTo(b + '.pax'), emptyDrawn: ['board'] },
+  { name: "a ground row's extra people", base: () => { const b = kind("a ground row's extra people").base()!; if (!slotVal(b)) seat(b); return b }, add: addTo },
+]
+describe.each(SURFS)('To go out, a row that lists its men — tapped on the %s', s => {
+  /* the row as it goes out, two men on its list */
+  const issued = async (k: ListKind) => {
+    let base = '', a = { key: '', man: '' }, b = a
+    await act(async () => { base = k.base(); a = k.add(base); b = k.add(base); publishMon(); notify() })
+    return { base, a, b }
+  }
+  const see = async () => { await act(async () => { notify() }); await goto(s); await toGoOut(s) }
+  const onHim = (r: { said: string; lit: HTMLElement | null }, key: string, man: string) => {
+    expect(r.said, 'nothing to say: he is there').toBe('')
+    expect(r.lit && r.lit.dataset.slot, 'his own place').toBe(key)
+    expect(r.lit!.querySelector('[data-person]')?.getAttribute('data-person'), 'and he is the one marked').toBe(man)
+    if (s === 'board') expect(bubble(), 'his History, on the board').toBeTruthy()
+  }
+  it.each(LISTS.map(k => [k.name, k] as const))('%s: a man PUT ON beside others — his own puck', async (_n, k) => {
+    const { base } = await issued(k)
+    let c = { key: '', man: '' }
+    await act(async () => { c = k.add(base) })
+    await see()
+    onHim(await tapOut(csOf(c.man)), c.key, c.man)
+  })
+  it.each(LISTS.map(k => [k.name, k] as const))('%s: TWO men put on — each line his own puck', async (_n, k) => {
+    const { base } = await issued(k)
+    let c = { key: '', man: '' }, d = c
+    await act(async () => { c = k.add(base); d = k.add(base) })
+    await see()
+    onHim(await tapOut(csOf(d.man)), d.key, d.man)
+    onHim(await tapOut(csOf(c.man)), c.key, c.man)
+  })
+  it.each(LISTS.map(k => [k.name, k] as const))('%s: a man TAKEN OFF from behind another — where he stood, never the man still there', async (_n, k) => {
+    const { base, a, b } = await issued(k)
+    await act(async () => { setSlotVal(b.key, '') })
+    expect(slotVal(a.key), 'the other still stands').toBe(a.man)
+    await see()
+    const { said, lit } = await tapOut(`${csOf(b.man)} → taken off`)
+    expect(lit, 'something is marked').toBeTruthy()
+    if (k.emptyDrawn && k.emptyDrawn.includes(s)) { expect(lit!.dataset.slot, 'his seat, drawn empty').toBe(b.key); expect(said).toBe(''); return }
+    expect(lit!.dataset.fill, 'the people box of the row').toBe(base + '.+')
+    expect(said).toBe(EMPTY)
+    expect(bubble(), 'nobody else’s History').toBeNull()
+  })
+  it.each(LISTS.map(k => [k.name, k] as const))('%s: a man SWAPPED for another — both lines go to that one place (D733)', async (_n, k) => {
+    const { b } = await issued(k)
+    let c = ''
+    await act(async () => { const row = rowOf(b.key); c = men().find(m => !rowPlaces(row).some(p => p.id === m))!; setSlotVal(b.key, c) })
+    await see()
+    onHim(await tapOut(csOf(c)), b.key, c)
+    onHim(await tapOut(`${csOf(b.man)} → taken off`), b.key, c)
+  })
+  it.each(LISTS.map(k => [k.name, k] as const))('%s: a man MOVED onto it from a desk — his own puck there', async (_n, k) => {
+    const desk = `d:${DI}.1.0`
+    let base = '', key = '', man = ''
+    await act(async () => { base = k.base(); k.add(base); const used = new Set(rowPlaces(base).map(p => p.id)); man = men().filter(m => !used.has(m)).pop()!; setSlotVal(desk, man); publishMon(); notify() })
+    await act(async () => { setSlotVal(desk, ''); expect(fillSlot(base + '.+', man)).toBe(true); key = String(lastFilled()) })
+    await see()
+    const line = outLines().filter(x => x.where === csOf(man))
+    expect(line, 'one line: the man, from → to').toHaveLength(1)
+    onHim(await tapOut(line[0]!.chg, csOf(man)), key, man)
+  })
+})
+
+/* a SEAT holds one man, so its line names the seat, and a swap names two men on one line (D113) */
+const SEATS: Array<{ name: string; key: () => string; nameOnly?: Surf[] }> = [
+  { name: 'a flying seat', key: () => `${DI}.0.0.0.w` },
+  { name: 'a standby seat', key: () => `${standby()}.p` },
+  { name: 'a duty desk', key: () => `d:${DI}.0.0` },
+  { name: "a sim's second seat", key: () => twoSeat()! + '.w' },
+  { name: "an AMT brief row's second seat", key: () => { const b = kind('an AMT brief row').base()!; if (!slotVal(b + '.p')) seat(b + '.p'); return b + '.w' }, nameOnly: ['board'] },
+  { name: 'a ground row', key: () => kind('a ground row').base()! },
+]
+describe.each(SURFS)('To go out, a seat of one man — tapped on the %s', s => {
+  const see = async () => { await act(async () => { notify() }); await goto(s); await toGoOut(s) }
+  const lands = (lit: HTMLElement | null, key: string, nameOnly?: Surf[]) => {
+    if (nameOnly && nameOnly.includes(s)) expect(lit && histKeyOf(lit), 'the row’s name').toBe(nameOf(rowOf(key)))
+    else expect(lit && lit.dataset.slot, 'the seat').toBe(key)
+  }
+  it.each(SEATS.map(k => [k.name, k] as const))('%s: a man put on it', async (_n, k) => {
+    let key = '', a = ''
+    await act(async () => { key = k.key(); setSlotVal(key, ''); publishMon(); notify() })
+    await act(async () => { a = seat(key).man })
+    await see()
+    const { said, lit } = await tapOut(csOf(a))
+    expect(said).toBe(''); lands(lit, key, k.nameOnly)
+  })
+  it.each(SEATS.map(k => [k.name, k] as const))('%s: swapped — one line, two men, the one seat', async (_n, k) => {
+    let key = '', a = '', b = ''
+    await act(async () => { key = k.key(); a = seat(key).man; publishMon(); notify() })
+    await act(async () => { b = seat(key).man })
+    expect(b).not.toBe(a)
+    await see()
+    const { said, lit } = await tapOut(`${csOf(a)} → ${csOf(b)}`)
+    expect(said).toBe(''); lands(lit, key, k.nameOnly)
+  })
+})
+
+describe.each(SURFS)('To go out, a placeholder beside a man on a programme row — tapped on the %s', s => {
+  it('ALL AVAIL put on after him: its own puck, not his', async () => {
+    const base = kind('a Common Programme row').base()!
+    let a = { key: '', man: '' }, key = ''
+    await act(async () => { a = addTo(base); publishMon(); notify() })
+    await act(async () => { expect(fillSlot(base + '.+', 'allavail')).toBe(true); key = String(lastFilled()); notify() })
+    expect(key).not.toBe(a.key)
+    await goto(s); await toGoOut(s)
+    const { said, lit } = await tapOut(csOf('allavail'))
+    expect(said).toBe('')
+    expect(lit && lit.dataset.slot).toBe(key)
+  })
+})
+
+describe.each(SURFS)('To go out, a man dragged to the end of his own row — tapped on the %s', s => {
+  it('"order changed" lands on the first man standing there; no seat is called empty', async () => {
+    const base = kind('a Common Programme row').base()!
+    let a = { key: '', man: '' }, b = a
+    await act(async () => { a = addTo(base); b = addTo(base); publishMon(); notify() })
+    await act(async () => { setSlotVal(a.key, ''); expect(fillSlot(base + '.+', a.man)).toBe(true); notify() })
+    await goto(s); await toGoOut(s)
+    const { said, lit } = await tapOut('order changed')
+    expect(said).toBe('')
+    expect(lit && lit.dataset.slot).toBe(b.key)
+  })
+})
+
+describe.each(SURFS)('To go out, a man taken out of an input of several on the programme — tapped on the %s', s => {
+  it('lands on the people box of the input’s row, never on the first man still in it', async () => {
+    const inp: any = { iid: 'hjOut', type: 'Meeting', title: 'Range safety brief', date: day().dt, yr: 2026, allday: false, s: 840, e: 900, remarks: '',
+      by: 'stiff', at: 1, people: ['split', 'bane', 'pike'].map(p => ({ p, by: 'stiff', at: 1 })) }
+    try {
+      await act(async () => { INPUTS.push(inp); expect(acceptInput(DI, inp, 'g')).toBe(true); ensureRowIds(DAYS); publishMon(); notify() })
+      const row = () => (day().ground as any[]).find(g => g.src === inp.iid), rk = () => `g:${DI}.${day().ground.indexOf(row())}`
+      const n = row().more.indexOf('pike')
+      await act(async () => { expect(rowTake(`${rk()}.x${n}`)).toBe('done'); notify() })
+      expect([row().who, ...row().more], 'the other two still on it').toEqual(['split', 'bane'])
+      await goto(s); await toGoOut(s)
+      const { said, lit } = await tapOut('taken out', csOf('pike'))
+      expect(lit && lit.dataset.fill, 'the row’s people box').toBe(rk() + '.+')
+      expect(said).toBe(EMPTY)
+      expect(bubble()).toBeNull()
+    } finally { await act(async () => { const live = INPUTS.findIndex((x: any) => x.iid === 'hjOut'); if (live >= 0) INPUTS.splice(live, 1); notify() }) }
   })
 })
