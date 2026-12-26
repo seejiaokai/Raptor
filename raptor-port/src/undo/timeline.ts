@@ -441,6 +441,7 @@ const read = (changes: readonly Change[]): Change[] => (hooks.asRead ? hooks.asR
    they arrive, later in the same synchronous drain). */
 function recordEntry(env: CommitEnvelope): void {
   const forward = read(env.changes)
+  if (!forward.length) { trackExpectation(env); return }   // (a save that changed nothing as the app reads it is no change: his D4590)
   const entry: UndoEntry = {
     seq: env.seq,
     scope: env.scope,

@@ -755,14 +755,14 @@ function restsOn(later: UndoEntry, ended: UndoEntry): boolean {
   }))
 }
 /* A ROW NEVER STORED YET IS ITS SEED, not nothing: the first change of the demo's sign-ins stores every one of them, and the first of its place has no row
-   before it. Read as nothing, that step's Undo took them all away, and any later change of another man's was "the same record". */
+   before it. Read as nothing, that step's Undo took them all away, and any later change of another man's was "the same record". A row stored as it already read is no
+   change, and a save of such rows alone is no step (timeline.ts recordEntry; his D4590). */
 function asRead(changes: readonly Change[]): Change[] {
-  const out = changes.flatMap(c => {
+  return changes.flatMap(c => {
     if (c.collection !== 'settings' || c.before != null || c.after == null) return [c]
     const id = String(c.id), seed = isAccountRow(c) ? seedAccountRow(id.slice(ACCOUNT_PFX.length)) : seedUnitRow(id)
     return !seed ? [c] : sameImage(seed, c.after) ? [] : [{ ...c, before: seed }]
   })
-  return out.length ? out : changes.slice()
 }
 /* does this change put the account on another man — a re-link, its Undo, its Redo (guardrail 1). A row the restore takes
    away is the account gone — unless the restore takes away every stored account row, when the list reads its seeds again
