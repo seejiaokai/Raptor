@@ -286,7 +286,8 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
       const x=new Set<string>((wasSent[k]||[]).map(String)), y=new Set<string>((nowSent[k]||[]).map(String));
       const ch=[...x].filter(p=>!y.has(p)).concat([...y].filter(p=>!x.has(p)));
       if(!ch.length)return true;
-      if(k.indexOf('i:')===0&&(!y.size||!x.size)&&changes.has(k.slice(2))){via=via||k.slice(2);return true;}
+      /* (one filed again carries its crowd to its new id: gone with the one and here with the other) */
+      if(k.indexOf('i:')===0&&(!y.size||!x.size)&&(changes.has(k.slice(2))||byAnother.has(k.slice(2)))){via=via||k.slice(2);return true;}
       return ch.every(p=>who.has(p));});
     const fold=!!moved&&crowdOK&&moved.iids.every((id:string)=>{const c=changes.get(id); return !!(c&&(c.val||(via&&c.fil)))||byAnother.has(id);});
     /* said on the line of a person whose part moved it, before the line of an input that did */

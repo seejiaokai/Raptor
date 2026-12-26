@@ -1503,14 +1503,14 @@ amendment). It opens `ui/pendlist.ts`: a body-level popover (z 440, over the boa
 same items the count counts, so the list and the number cannot disagree; a change with a place to go is a button, one
 without (a removal, a reorder, a filing, what the day earns) is listed but not tappable.
 
-**The counting unit (D109).** Every count of a day's waiting changes — the day head, the board strip, the ⓘ panel,
+**The counting unit.** Which unit is counted in turns on one switch, `engine/unitswitch.ts` (`engine-rules.md` "The pending count's unit"). ON (D4165, D4166, D4308, D4540, D4205): an item's times are one change, its words another, a replacement in a crowd one, each printed thing of the day one. OFF (D109) is this paragraph; where it reads and what it leaves unchanged hold for both. Every count of a day's waiting changes — the day head, the board strip, the ⓘ panel,
 the sign-off line's "N changes to publish", the Amendments panel, the plan-switch message, "Discard N edits", the
 publish message and an issued AL's "N items" — reads `dayPendingItems`: a man (or a placeholder) taken off one place
 and put on another of the SAME day is ONE ("Warden: MET + NOTAM BRIEF → SODB"), a swap two, a man only taken off or
 only added one, times / areas / remarks one per box, a crowd re-ordered one, a man taken off while the rest are
 re-ordered two. When the crowds behind SEVERAL placeholders changed it is still one change (what the day earns), and
 its line lists each row on its own, each its own tap (Astra's code read, 25 Sep 26). A desk's holder and its extras are two
-places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113; restated in D4166 and D4165, 16 Dec 26, which make a replacement in a crowd one too and count an item's times and words apart — not built). Taking an accepted request off a published day (✕ on its row) — or
+places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113). Taking an accepted request off a published day (✕ on its row) — or
 accepting one onto it — is one change, one line naming the request ("Bane · Meeting: on the programme → taken off"),
 and the issued AL's line reads "1 item · 1 removal" (D114). A request DELETED on the Inputs page is named from its row
 (whose and what — the landing minted the row from the request) and reads "on the programme → deleted"; after a load puts its

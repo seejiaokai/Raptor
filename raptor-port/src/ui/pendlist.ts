@@ -545,8 +545,8 @@ function ofInput(di: number, it: PendItem, by: By): Words {
   const { was, now } = it, u = it.unit!, live = INPUTS.find((r: any) => inpId(r) === inputIdOf(it))
   const filing = it.inp || (String(it.entry?.addr || '').startsWith('inp:') ? it.entry : null), stood = filing && requestWords(filing, undefined, was)
   const from = !was && stood ? FIL[''] : stood ? stood.from : it.kind === 'delete' ? FIL.g : ''
-  /* where its row now stands, when it is another day's */
-  const other = DAYS.findIndex((d: any, j: number) => j !== di && !!standsOn(d, inputIdOf(it)))
+  /* where its row now stands, when it is another day's (by the id it has now: it may have been filed again) */
+  const other = DAYS.findIndex((d: any, j: number) => j !== di && !!standsOn(d, now?.iid ?? inputIdOf(it)))
   const lines: Line[] = []
   if (!offDay(was) && offDay(now)) lines.push({ from, to: now ? FIL.r : live ? 'no longer on this day' : 'deleted' })
   else if (stood) lines.push({ from, to: stood.to })
