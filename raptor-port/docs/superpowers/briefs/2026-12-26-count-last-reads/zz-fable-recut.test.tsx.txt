@@ -1,0 +1,126 @@
+// @vitest-environment jsdom
+/* A fresh Fable's trial (chat 600, 26 Dec 26): a wave's In-time line cut or joined at its own " / " in TWO steps read
+   "0 new". The mend tried here is in the READER alone (ui/changesmodel.ts newPlaces, the lines marked zz-fable): nothing the
+   app saves changes. The harness is the host's own (fable-in/zz600-slash.test.tsx): the typed box's door, "Mark all as
+   seen" as the window presses it, the count read where a person reads it, with the invariant that a day reads new only
+   where "New to you" lists a line. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ELOG, weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { ensureRowIds } from '../engine/rowids'
+import { afterSchedMutate } from '../state/store'
+import { globalUndo } from '../undo/timeline'
+import './interactions'
+import './board'
+import './html'
+import { setPage, setBoardDay, VWORK, DPREV } from '../state/view'
+import { isNewToMe, markSeen } from '../state/changes'
+import { chgDayNew, dayCounts, linesFor, weekNew, weekRows } from './changesmodel'
+import { SCHED, markInTimes } from '../engine/publish'
+import { schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const news = (di = FRI) => linesFor([weekDates(CURWEEK)[di]!]).filter(l => l.fresh)
+const fresh = (di = FRI): number => {
+  const wk = weekDates(CURWEEK)
+  wk.forEach((d, i) => {
+    if (chgDayNew(i) > 0) {
+      expect(news(i).every(l => l.rows.some(r => isNewToMe(r))), `${d} reads new, and every line it lists as NEW is new to you`).toBe(true)
+      expect(news(i).length, `${d} reads new, so "New to you" is not empty`).toBeGreaterThan(0)
+    } else expect(news(i).map(l => l.title), `${d} reads nothing new`).toEqual([])
+  })
+  expect(dayCounts()[wk[di]!]!.fresh, 'the window\'s day picker reads the same number').toBe(chgDayNew(di))
+  return chgDayNew(di)
+}
+const markAll = () => markSeen(weekRows())
+
+describe('zz-fable — an In-time line cut or joined at its own " / " in two steps (finding 1 of the walk)', () => {
+  const wave = () => (DAYS[FRI] as any).waves[0]
+  const put = async (lines: string[]) => {
+    schedWriteValue(SCHED_TYPES.text, () => { const was = wave().intimes.slice(); wave().intimes = lines; markInTimes(FRI, 0, was); afterSchedMutate(); return true }, { key: `it:${FRI}.0` })
+    await settle(); expect(wave().intimes).toEqual(lines)
+  }
+  const start = async (own: string[]) => {
+    as('saber')
+    ;(DAYS[FRI] as any).waves = [{ label: 'AM', night: false, intimes: ['X'], traffic: [], formations: [{ cs: 'RU', msn: 'ACM', to: '14:00', ld: '15:00', aircraft: [{ p: '', w: '', area: '', rmks: '', opts: {} }] }] }]
+    ensureRowIds(DAYS); afterSchedMutate(); await settle(); ELOG.rows.length = 0
+    await put(own); markAll(); expect(fresh()).toBe(0)
+  }
+  /* Saber leaves `was` and marks; Hunter makes each of `steps`; what Saber then reads: the day, its NEW lines, the clock */
+  const say = async (was: string[], steps: string[][]) => {
+    await start(was); as('hunter'); for (const v of steps) await put(v)
+    as('saber'); return [fresh(), news().length, weekNew()]
+  }
+  const A = 'IN TIME 09:00', B = 'RU ACM 10:00', ONE = [`${A} / ${B}`], TWO = [A, B], MINT = '08:00H: IN TIME'
+
+  describe('the hidden changes now read 1, list their lines, and clear on the mark', () => {
+    it('one line, shortened, then the rest typed on a new line (the walker\'s presses: shorten, "+ In-time", type over it)', async () => {
+      expect(await say(ONE, [[A], [A, MINT], TWO])).toEqual([1, 3, 1])
+      markAll(); expect(fresh()).toBe(0); expect(weekNew()).toBe(0)
+    })
+    it('the same in two steps', async () => { expect(await say(ONE, [[A], TWO])).toEqual([1, 2, 1]) })
+    it('two lines joined with " / ": the second taken off, both typed on the first', async () => { expect(await say(TWO, [[A], ONE])).toEqual([1, 2, 1]) })
+    it('a line added, the first cut at its " / " with Shift+Enter, the added line taken off', async () => {
+      expect(await say(ONE, [[...ONE, 'C'], [A, B, 'C'], TWO])).toEqual([1, 3, 1])
+    })
+    it('cut in one step, then a line changed and changed back by hand (met in this trial: it reads nothing today too)', async () => {
+      expect(await say(ONE, [TWO, [A, 'RU ACM 11:00'], TWO])).toEqual([1, 3, 1])
+    })
+    it('what already read 1 still does: cut in one step, and the comma', async () => {
+      expect((await say(ONE, [TWO]))[0]).toBe(1)
+      expect((await say([`${A}, ${B}`], [[A], TWO]))[0]).toBe(1)
+      expect((await say(TWO, [[A], [`${A}, ${B}`]]))[0]).toBe(1)
+    })
+    it('her own later change of the box settles it (D4569)', async () => {
+      expect((await say(ONE, [[A], TWO]))[0]).toBe(1)
+      await put([A, B, 'HERS']); expect(fresh()).toBe(0)
+    })
+  })
+
+  describe('what read nothing still reads nothing', () => {
+    it('one of two lines changed and put back by hand (D4583 as built)', async () => { expect(await say(TWO, [[A, 'RU ACM 11:00'], TWO])).toEqual([0, 0, 0]) })
+    it('a line added and taken off again', async () => { expect(await say(TWO, [[...TWO, MINT], TWO])).toEqual([0, 0, 0]) })
+    it('a line added, typed over, and taken off again', async () => { expect(await say(TWO, [[...TWO, MINT], [...TWO, 'WX 11:00'], TWO])).toEqual([0, 0, 0]) })
+    it('one line with a " / " in it, changed and put back by hand', async () => { expect(await say(ONE, [[`${A} / RU ACM 11:00`], ONE])).toEqual([0, 0, 0]) })
+    it('a plain line, changed and put back by hand', async () => { expect(await say([A], [['IN TIME 09:30'], [A]])).toEqual([0, 0, 0]) })
+    it('his shortening taken back with Undo', async () => {
+      await start(ONE); as('hunter'); await put([A])
+      globalUndo(); await settle(); expect(wave().intimes).toEqual(ONE)
+      as('saber'); expect(fresh()).toBe(0)
+    })
+  })
+
+  describe('WITHOUT the mend (its switch off): what commit 8066c4cb41 reads', () => {
+    const off = async (was: string[], steps: string[][]) => {
+      (globalThis as any).__zzFableOff = true
+      try { return await say(was, steps) } finally { (globalThis as any).__zzFableOff = false }
+    }
+    it('shorten, "+ In-time", type over it: 0', async () => { expect(await off(ONE, [[A], [A, MINT], TWO])).toEqual([0, 0, 0]) })
+    it('joined in two steps: 0', async () => { expect(await off(TWO, [[A], ONE])).toEqual([0, 0, 0]) })
+    it('a line added, the first cut with Shift+Enter, the added line taken off: 0', async () => { expect(await off(ONE, [[...ONE, 'C'], [A, B, 'C'], TWO])).toEqual([0, 0, 0]) })
+    it('cut in one step, then a line changed and changed back: 0', async () => { expect(await off(ONE, [TWO, [A, 'RU ACM 11:00'], TWO])).toEqual([0, 0, 0]) })
+    it('one line "A, B": its comma made " / ", then cut there with Shift+Enter: 0', async () => { expect(await off([`${A}, ${B}`], [ONE, TWO])).toEqual([0, 0, 0]) })
+  })
+  it('one line "A, B": its comma made " / ", then cut there with Shift+Enter, reads 1 with the mend', async () => {
+    expect(await say([`${A}, ${B}`], [ONE, TWO])).toEqual([1, 2, 1])
+  })
+
+  describe('the price of the mend: a too-high 1, never a hidden change', () => {
+    it('a whole line taken off and typed back by hand, word for word, reads 1 (the history cannot tell it from a join)', async () => {
+      expect(await say(TWO, [[A], TWO])).toEqual([1, 2, 1])
+    })
+    it('a line cut at its " / " in one step and joined back in one step reads 1', async () => { expect(await say(ONE, [TWO, ONE])).toEqual([1, 2, 1]) })
+  })
+})
