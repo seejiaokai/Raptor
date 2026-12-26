@@ -1,0 +1,6 @@
+P4 steps oil 1
+P5 1 [[],[],[]]
+N1 bid placed true counts [{"boxes":0}]
+N1 after Undo: card false panel false step undone true bid [["LL","Old",null]] stored []
+N1 bid placed true counts [{"boxes":0}]
+N1 after Undo: card false panel false step undone true bid [["LL","Old",null]] stored []

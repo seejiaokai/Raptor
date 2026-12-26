@@ -50,12 +50,13 @@
 // `req-p-<iso>` / `req-w-<iso>` / `avail-p-<iso>` / `avail-w-<iso>` — never an `event-`, `cell-` or `count-` prefix:
 // the grid's drag code hit-tests those.
 
+import { lwEscCloses } from './lwescape'
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode, type RefCallback } from 'react'
 import { createPortal } from 'react-dom'
 import { FIXED_ROWS, REQ_NAMES_ORIGINAL, availPointsOf, availVerdict, type AvailPoints, type DayInfo } from '../engine'
 import { availRules } from '../state/store'
 import {
-  availRowNames, dayFacts, flyAnswer, flyMonth, reqRowNames, sansFly, usePlanVersion, useWarFacts,
+  availRowNames, dayFacts, flyAnswer, flyMonth, reqRowNames, sansFlyOwn, usePlanVersion, useWarFacts,
   type DayAnswer,
 } from '../sync'
 import { dayLabel } from './dates'
@@ -273,24 +274,17 @@ export const FlyRows = memo(function FlyRows({ days, admin, padL, padR, phL, phR
       if (t.closest(`[data-testid="${work.tid}"]`)) return   // its own cell: the click that follows toggles it
       setWork(null)
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      e.stopPropagation()
-      setWork(null)
-    }
+    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.flywork'), close)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     window.addEventListener('lw-zoomstart', close)   // a pinch or Ctrl+scroll begins (Matrix.tsx)
     document.addEventListener('pointerdown', onDown, true)
-    window.addEventListener('keydown', onKey, true)
     return () => {
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
       window.removeEventListener('lw-zoomstart', close)
       document.removeEventListener('pointerdown', onDown, true)
-      window.removeEventListener('keydown', onKey, true)
+      offEsc()
     }
   }, [work])
 
@@ -397,7 +391,7 @@ function Working({ row, iso, x, y }: { row: RowId; iso: string; x: number; y: nu
       <div className="flywork-hd">{s === 'p' ? 'Pilots' : 'WSOs'} <span>{dayLabel(iso)}</span></div>
       <div className="flywork-ln" data-testid="fly-working-req"><span>Required</span><b>{a.reqFrom[s] === 'nf' ? 'NF' : dash(a.req[s])}</b></div>
       <div className="flywork-ln" data-testid="fly-working-avail"><span>Available</span><b>{dash(avail)}</b></div>
-      <div className="flywork-ln" data-testid="fly-working-sans"><span>SANS committed to fly</span><b>{show(sansFly(iso)[s] || 0)}</b></div>
+      <div className="flywork-ln" data-testid="fly-working-sans"><span>SANS committed to fly</span><b>{show(sansFlyOwn(iso)[s] || 0)}</b></div>
       <div className={`flywork-ln need${(a.need[s] ?? 0) > 0 ? ' short' : ''}`} data-testid="fly-working-need"><span>Still needed</span><b>{dash(a.need[s])}</b></div>
     </div>
   )

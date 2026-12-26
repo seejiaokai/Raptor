@@ -1,0 +1,42 @@
+c-lib v1 (29 Nov 26) out C:\Users\User\projects\Raptor\raptor-port\docs\img\handpass\2026-11-29-msq-s2-d2826\c
+c-form v1
+=== A-S21 {"phone":false}
+  signed in ad Saber
+ROW PASS | A-S21 (Alfad: no sign-in) | d | button "Add person"; said ["Alfad added to the roster — set flight and quals on the Quals page"]; saved [{"unit":"u142","pid":"pmrm383hx4n6q3d","from":"2026-07-15","seat":"pilot","q":"C"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Alfad-add-tap-d.png, A-S21-Alfad-add-d.png
+ROW PASS | A-S21 (Bravod: with sign-in member, no initials) | d | button "Add person and sign-in"; said ["Bravod added — bravod can sign in now"]; saved [{"unit":"u142","pid":"pmrm384zvtyyxqd","from":"2026-07-15","seat":"wso","q":"B"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Bravod-add-tap-d.png, A-S21-Bravod-add-d.png
+ROW PASS | A-S21 (Charld: no sign-in, no CAT) | d | button "Add person"; said ["Charld added to the roster — set flight and quals on the Quals page"]; saved [{"unit":"u142","pid":"pmrm38639jhr0f5","from":"2026-07-15","seat":"gnd"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Charld-add-tap-d.png, A-S21-Charld-add-d.png
+ROW PASS | A-S21 (Deltad: with sign-in admin) | d | button "Add person and sign-in"; said ["Deltad added — deltad can sign in now"]; saved [{"unit":"u142","pid":"pmrm387mg8dm33y","from":"2026-07-15","seat":"pilot","q":"A"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Deltad-add-tap-d.png, A-S21-Deltad-add-d.png
+ROW PASS | A-S21 (the four on the list) | d | ["Alfad no sign-in · Pilot · CAT C","Bravod bravod · WSO · CAT B MEMBER","Charld no sign-in · Personnel","Deltad deltad · Pilot · CAT A ADMIN"] | A-S21-list-d.png
+  signed out ad
+  signed in bravod 
+ROW PASS | A-S21 (the new member signs in) | d | badge "Bravod · Member" | A-S21-bravo-signed-in-d.png
+=== A-S21 {"phone":true}
+  signed in ad Saber
+ROW PASS | A-S21 (Alfap: no sign-in) | p | button "Add person"; said ["Alfap added to the roster — set flight and quals on the Quals page"]; saved [{"unit":"u142","pid":"pmrm384zghzwiz1","from":"2026-07-15","seat":"pilot","q":"C"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Alfap-add-tap-p.png, A-S21-Alfap-add-p.png
+ROW PASS | A-S21 (Bravop: with sign-in member, no initials) | p | button "Add person and sign-in"; said ["Bravop added — bravop can sign in now"]; saved [{"unit":"u142","pid":"pmrm386vzrv5bcm","from":"2026-07-15","seat":"wso","q":"B"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Bravop-add-tap-p.png, A-S21-Bravop-add-p.png
+ROW PASS | A-S21 (Charlp: no sign-in, no CAT) | p | button "Add person"; said ["Charlp added to the roster — set flight and quals on the Quals page"]; saved [{"unit":"u142","pid":"pmrm388bww0tylj","from":"2026-07-15","seat":"gnd"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Charlp-add-tap-p.png, A-S21-Charlp-add-p.png
+ROW PASS | A-S21 (Deltap: with sign-in admin) | p | button "Add person and sign-in"; said ["Deltap added — deltap can sign in now"]; saved [{"unit":"u142","pid":"pmrm38a8lfp2m28","from":"2026-07-15","seat":"pilot","q":"A"}]; form after {"open":true,"opener":false,"cs":"","ini":"","seat":"","cat":"","sign":"","role":"(hidden)","postIn":"2026-07-15","postInText":"Wed 15 Jul 26 ▾","btn":"Add person"} | A-S21-Deltap-add-tap-p.png, A-S21-Deltap-add-p.png
+ROW PASS | A-S21 (the four on the list) | p | ["Alfap no sign-in · Pilot · CAT C","Bravop bravop · Member · WSO · CAT B","Charlp no sign-in · Personnel","Deltap deltap · Admin · Pilot · CAT A"] | A-S21-list-p.png
+  signed out ad
+  signed in bravop 
+ROW PASS | A-S21 (the new member signs in) | p | badge "Bravop · Member" | A-S21-bravo-signed-in-p.png
+=== A-S28 {"phone":false}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  signed in ad Saber
+  signed out ad
+  signed in ad2 Hunter
+  signed out ad2
+  signed in us Ranger
+  signed out us
+  signed in ad Saber
+ROW PASS | A-S28 (sign-out with three pieces open and a note up) | d | note before sign-out "Zulu is already taken — callsigns must be unique"; on the card ""; Hunter: form open false, note ""; Ranger: Admin links 0, note ""; Saber again: form open false, Ranger "Ranger us · Pilot · CAT IP MEMBER", waiting "newface asked as Newface · Pilot · CAT C · 15/7 21:00 Give a"; Bandit saved 1 (one Add was pressed before the sign-out) | A-S28-card-d.png, A-S28-hunter-d.png, A-S28-ranger-d.png, A-S28-saber-again-d.png
+=== A-S28 {"phone":true}
+  SETUP request access newface Newface -> TALON Waiting for an admin NEWFACE SEAT Pilot CAT C Request sent An admin approves You're on the schedule Sign out Signe
+  signed in ad Saber
+  signed out ad
+  signed in ad2 Hunter
+  signed out ad2
+  signed in us Ranger
+  ERROR TimeoutError: locator.tap: Timeout 30000ms exceeded.
+ROW NOT EXERCISED | A-S28 | p | script stopped: TimeoutError: locator.tap: Timeout 30000ms exceeded. | 
+c-form done

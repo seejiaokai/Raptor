@@ -1,0 +1,26 @@
+{
+ "world": "jump142",
+ "who": "Hunter",
+ "size": "the 375-wide iPhone at 200%: a 188x334 screen at 4x (a stand-in)",
+ "measured": {
+  "vh": 334,
+  "vw": 188,
+  "bar": {
+   "top": 0,
+   "bottom": 49
+  },
+  "top": {
+   "top": 0,
+   "bottom": 0
+  },
+  "jumps": {
+   "top": 103,
+   "bottom": 233
+  },
+  "stuck": true,
+  "look": "one"
+ },
+ "pinFoot": 243,
+ "listLeft": 91,
+ "errs": []
+}

@@ -1,0 +1,28 @@
+{
+ "lot": "judge-C25",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:42:57.638Z",
+ "results": [
+  {
+   "id": "C25j under the switch: the note after Give sign-in, and the band",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [
+     "Merlin can sign in now"
+    ],
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

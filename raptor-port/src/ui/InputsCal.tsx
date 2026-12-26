@@ -31,6 +31,7 @@
    THE FIRST CALENDAR WAS A LAYER OVER THE WHOLE SCREEN (22 Aug 26); since the calendar-first Inputs (D574 / D580) it
    has only ever been part of the Inputs page. Its overlay half went with this re-make — the page's scroll lock, its
    own close cross, its failed-save band, and an Escape that left the calendar "back to the list". */
+import { escHeld, useStands } from './sheetfocus'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import { INPUTS, inputsListed, inputCoversDate, sansShownOn, isSansAvail, sansLetters, idsOf, isPlaceholderInput, typeMatches } from '../engine/inputs'
 import { flyAnswer, flyMonth, unitDayFacts, useWarFacts } from '../leavewar/sync'
@@ -42,13 +43,14 @@ import { notify } from '../state/store'
 import { calNow, calUnit, writeCal } from './owncal'
 import { CALMONTH, setCalMonth, matchesHiSet, INPREVEAL, clearInpReveal, PLANREVEAL, clearPlanReveal } from '../state/view'
 import { HL_GROUPS } from './hlchips-model'
-import { canEditSched } from '../state/auth'
+import { canEditOwn } from '../state/auth'
 import { isMe, mayDeleteInput, viewerId, me, pageUnit } from '../state/perms'
+import { listReach } from '../state/inputsqn'
 import { rosterOf } from '../engine/roster'
 import { addDays } from '../state/flyplan-model'
 import { HOOKS } from '../engine/hooks'
 import { inputsInMode } from './sans-calendar-model'
-import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, commitInput, draftOf, oilSignDay, oilSignNote } from './inputedit'
+import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, commitInput, draftOf, oilSignWords } from './inputedit'
 import { INPEDIT, setDocView, setInpEdit, setMedMove } from './pops'
 import { initCalDrag } from './caldrag'
 import { initCalPick, SWIPE_MIN } from './calpick'
@@ -59,7 +61,7 @@ import { AskCard } from './AskCard'
 import { cardOf, cardWhen, cxSays, lateNoteOf } from './inputcard-model'
 import { cutParts, dayWord, lateWord } from './sanscal-model'
 import { FloatWin } from './FloatWindow'
-import { frontWin } from './floatwin'
+import { bringForward, showInputWin } from './winorder'
 import { WD } from './daysfmt'
 import { landOn, markLand, paintLand } from './lift'
 import { edgeAutoScroll, findScroller } from './edgescroll'
@@ -67,6 +69,7 @@ import { bringRowOnScreen, rowOnScreen } from './onscreen'
 import { useVersion } from './useStore'
 import { PenIcon, ExpandIcon, CompactIcon } from './icons'
 import { useMedia } from './usemedia'
+import { useGuardOpen } from './guard'
 import { MonthJump } from './MonthJump'
 import { KEYBOARD_MIN, screenBox } from './kbscroll'
 
@@ -97,7 +100,7 @@ const isoToday = () => {
    chip tests can drive a day directly instead of steering the whole page
    through the DOM to get there. */
 /* the calendar's rows, before its filters — the List's own (one body, so the two can never disagree) */
-const calRows = (): any[] => inputsListed(pageUnit('own'), me())
+const calRows = (): any[] => inputsListed(pageUnit('own'), me(), undefined, listReach())
 // eslint-disable-next-line react-doctor/only-export-components -- one day's inputs as the month and the List both filter them, read with the page's own window helpers (ui/inputedit.tsx); a model file importing those would draw the input window's whole module graph into the pure models, and the tests that drive a day directly import it from here
 export function dayEntries(iso: string, f: { fPerson: string, fType: string, fSearch: string }, mode?: 'member') {
   const label = fmt(iso)
@@ -190,25 +193,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
   const [delAsk, setDelAsk] = useState<string | null>(null)
   /* the card the Delete key acted on: its question hangs from it (owner D1628) */
   const delAt = useRef<HTMLElement | null>(null)
-  /* ESCAPE ON "DELETE THIS INPUT?" IS KEEP, WHEREVER THE KEYS ARE (F6 of the 3 Nov 26 re-check): the question answered
-     Escape only while the keyboard was on it — after a press on the page behind, Escape reached the month, which closed
-     the day and the question with it. While it is up it hears Escape first (the window, capture), puts the question
-     away, deletes nothing and leaves the day open; the next Escape is the day's. */
-  useEffect(() => {
-    if (delAsk == null) return
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.defaultPrevented) return
-      /* …only while the day is the window in front (K9's twin, the code read of 3 Nov 26: an Escape meant for the settings
-         or an input's window in front put the question behind away instead), and only while the question is on screen —
-         its row gone another way (an Undo) leaves nothing here to eat the next Escape */
-      if (frontWin() && frontWin() !== 'inputsday') return
-      if (!document.querySelector('[data-testid="idy-ask"]')) { setDelAsk(null); return }
-      e.preventDefault(); e.stopImmediatePropagation()
-      setDelAsk(null)
-    }
-    window.addEventListener('keydown', esc, true)
-    return () => window.removeEventListener('keydown', esc, true)
-  }, [delAsk])
+  /* (Escape on it is Keep, wherever the keys are — every question card's own, AskCard.tsx useQuestion) */
   /* …and a question whose row went another way — taken by an Undo — is put away with it, so a Redo that brings the row
      back does not bring the question back unasked (the fix round's read, 3 Nov 26). Read after every change of the store. */
   useEffect(() => {
@@ -292,7 +277,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
   }
   const settlePick=useRef<(()=>void)|null>(null)
   useEffect(()=>()=>spendReveal(),[])
-  const pickDate=(iso:string)=>{ showDay(iso);setPopPuckEdit(null);setDelAsk(null) }
+  const pickDate=(iso:string)=>{ showDay(iso);setPopPuckEdit(null);setDelAsk(null);bringForward('inputsday') }
   const [popPuckEdit, setPopPuckEdit] = useState<string | null>(null)
   /* ESCAPE WHILE A NOTE IS TYPED LEAVES THE NOTE BOX ONLY (owner D731 (9), 10 Oct 26). The shell's rule is "Escape closes
      the window in front", and the note box is IN the day's window: Escape to give up on a note closed the whole day.
@@ -302,19 +287,15 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
      box is taken off the page — that blur is this Escape's, and writes nothing. It is cleared when a box next opens. */
   const noteGone = useRef(false)
   useEffect(() => { if (popPuckEdit != null) noteGone.current = false }, [popPuckEdit])
-  const noteEsc = (e: ReactKeyboardEvent) => {
-    if (e.key !== 'Escape') return
-    e.preventDefault(); e.stopPropagation()
+  /* the box is a thing opened, newer than the day it is in: it stands in the app's one list (ui/sheetfocus.ts) */
+  useStands(() => document.querySelector<HTMLElement>('.ic-poppuck-edit'), popPuckEdit, () => {
     noteGone.current = true
     setPopPuckEdit(null); setPuckDraft('')
-  }
+  }, { inPlace: true })
   /* the words' own box: Enter finishes the note (its blur saves it), Escape gives it up. A new note's "+ people"
-     button beside the box is part of the same thing being made (a Tab between the two saves nothing — below), so it
-     takes Escape the same way (`noteEsc` alone: Enter on a button is the button's — Astra's scenario 16). */
-  const noteKey = (e: ReactKeyboardEvent) => {
-    if (e.key === 'Enter') { (e.target as HTMLElement).blur(); return }
-    noteEsc(e)
-  }
+     button beside the box is part of the same thing being made (a Tab between the two saves nothing — below), so
+     Escape there gives it up the same way (Enter on a button is the button's — Astra's scenario 16). */
+  const noteKey = (e: ReactKeyboardEvent) => { if (e.key === 'Enter') (e.target as HTMLElement).blur() }
   /* "How this works" — folded away each time the calendar is opened: it is read once, not looked at daily */
   const [how, setHow] = useState(false)
   /* EVERY INPUT IN THE MONTH ITSELF (his D1386, D1396 — 26 Oct 26: "an expand icon or button to show all inputs at the calendar
@@ -408,26 +389,11 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
   /* ESCAPE peels one layer: the people picker (a blocking chooser over the day's window — this handler, which stops the
      key there), then the day's window (the shell's own rule, ui/FloatWindow.tsx: the front window, when the keyboard
      is in a window or nowhere). It never leaves the calendar: the month is a tab's screen, not a layer to close.
-     THE PICKER HAS THE KEY FIRST, WHATEVER WINDOW IS ALSO UP (Sol's read of the second batch, 10 Oct 26 — finding 3;
-     Astra's scenario 18). This handler used to stand down whenever an input's editor was open — written when that
-     editor was a blocking pop-up over everything. Since D641 it is a window beside the day, and with both up Escape
-     in the picker did NOTHING: the picker stood down for the window, the window declined (the day was in front), the
-     shell declined (the keyboard was in the picker) — and with the window in front it closed the WINDOW, typing and
-     all, and left the picker up. So the picker listens only while it is open, on the way in (the window, capture —
-     before the editor's own listener), and stops the key. It still gives way to a blocking pop-up in front of it (a
-     question of the editor's: any `.airpop` not `hidden`) — that is the layer the person is looking at. */
-  useEffect(() => {
-    if (pickFor == null) return
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      if ([...document.querySelectorAll('.airpop')].some(p => !(p as HTMLElement).hidden && !p.closest('[hidden]'))) return
-      /* Escape ends the picker exactly as Cancel does (a new note keeps its words — cancelPick) */
-      e.preventDefault(); e.stopPropagation(); cancelPick()
-    }
-    window.addEventListener('keydown', esc, true)
-    return () => window.removeEventListener('keydown', esc, true)
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- cancelPick reads only pickFor, pickWords and pickIso (named here) and setters; re-arming per render would reorder the window's Escape listeners
-  }, [pickFor, pickWords, pickIso])
+     THE PICKER IS NEWER THAN THE DAY IT HANGS IN, whichever window the keys are in (Sol's read of the second batch, 10 Oct 26 —
+     finding 3; Astra's scenario 18: with an input's window beside the day, Escape did nothing, or closed that window, typing and
+     all). The app's one list says so (ui/sheetfocus.ts). Escape ends it exactly as Cancel
+     does (a new note keeps its words — cancelPick). */
+  useStands(() => document.querySelector<HTMLElement>('.ic-pick'), pickFor != null, () => cancelPick(), { holds: true })
 
   /* THE PICKER'S THREE ENDS, one body each — its Cancel, Escape and OK all come here. A note being WRITTEN is finished
      by its picker whichever way that closes: with the people ticked, or — with none — as its words alone, exactly as
@@ -454,22 +420,12 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
      effect below, which may close the day through showDay() and so read it in the same commit */
   useLayoutEffect(() => { settlePick.current = pickFor != null ? cancelPick : null })
   /* THE KEYBOARD STAYS IN THE PICKER while it is up (Sol S1): it is a blocking chooser, and Tab used to walk out of it
-     onto the notes beneath. It takes the focus as it opens; Tab and Shift+Tab turn round at its ends. */
+     onto the notes beneath. It takes the focus as it opens; Tab and Shift+Tab turn round at its ends, by the app's one list, since it
+     draws a shade (ui/sheetfocus.ts). */
   useEffect(() => {
     if (pickFor == null) return
     const box = document.querySelector('.ic-pick') as HTMLElement | null
     if (box && !box.contains(document.activeElement)) box.focus()
-    const tab = (e: KeyboardEvent) => {
-      if (e.key !== 'Tab' || !box) return
-      const stops = [...box.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input, select, [tabindex]:not([tabindex="-1"])')].filter(n => n.offsetParent !== null || n === document.activeElement)
-      if (!stops.length) { e.preventDefault(); return }
-      const first = stops[0], last = stops[stops.length - 1], at = document.activeElement as HTMLElement | null
-      if (!at || !box.contains(at) || at === box) { e.preventDefault(); (e.shiftKey ? last : first).focus() }
-      else if (e.shiftKey && at === first) { e.preventDefault(); last.focus() }
-      else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus() }
-    }
-    document.addEventListener('keydown', tab, true)
-    return () => document.removeEventListener('keydown', tab, true)
   }, [pickFor])
   /* A NOTE CHANGED BY UNDO OR REDO (state/undo-wire.ts → PLANREVEAL; D672, Sol S3): the month has been turned to it; a
      day window open on ANOTHER day is brought to its day — it stood over the change. With no day open, or its own day
@@ -504,12 +460,17 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
     notify()
   }
   const closePop = () => { showDay(null); setPopPuckEdit(null); setDelAsk(null) }
+  /* THE GUARD RAIL'S CLOSE OF THE OPENED DAY (step KR — his D2825; the plan §3's `inputsday` row): its ✕, Escape's own
+     path — a picker up is settled as its Cancel settles it, so a new note whose words passed to the people picker is
+     written with no people, as the ✕ keeps it; the delete question goes with it. Counted by its place in the order of
+     windows up, as before (ui/guard.ts) */
+  useGuardOpen('inputsday', popIso != null, closePop)
 
   /* ---- the pointer: two machines on the one grid, wired once; they read the latest handlers through a ref -------- */
   const tapEntry = (entry: any) => {
     if (entry.kind === 'input') {
       const r = INPUTS.find((x: any) => x.iid === entry.iid)
-      if (r) { setInpEdit(r); notify() } // object resolve — never index
+      if (r) showInputWin(r) // object resolve — never index
       return
     }
     showDay(entry.fromIso)
@@ -601,16 +562,10 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       e.preventDefault()
       if (kb) { const [a, b] = kb.anchor <= kb.end ? [kb.anchor, kb.end] : [kb.end, kb.anchor]; setKb(null); openAdd(a, b) }
       else pickDate(iso)
-    } else if (e.key === 'Escape') {
-      /* the front window first, then the run (the plan §3.6). The keyboard is on a date — the page BEHIND the window —
-         where the shell leaves Escape to whatever has it (ui/FloatWindow.tsx), so the date itself closes its day. */
-      /* …BUT ONLY WHILE THE DAY IS THE WINDOW IN FRONT (the bug check of 3 Nov 26, walker W1 S01): with the settings or the
-         Calendar window in front of it, the date closed the day BEHIND them and left the front one up. Then the key is the
-         shell's, which closes the front window ("one Escape, the newest window" — F2, F7). */
-      if (popIso) { if (frontWin() && frontWin() !== 'inputsday') return; e.preventDefault(); e.stopPropagation(); closePop() }
-      else if (kb) { e.preventDefault(); e.stopPropagation(); setKb(null) }
     }
   }
+  /* a run of dates picked by the keys is let go by Escape too, after every window: the front window first, then the run (the plan §3.6) */
+  useStands(gridRef, !!kb, () => setKb(null), { inPlace: true, at: 0 })
 
   /* THE SLIDE. After the month's DOM is in place, run the new grid in from the
      side the page turned: next (finger swept left, or ›) enters from the right,
@@ -726,7 +681,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
     const revealed=!!saved&&!itemsOn(iso,items).some(it=>it.rows.includes(saved))
     const titles = calNow().titles
     const hasRmk = !!titles[iso]
-    const sched = canEditSched()
+    const sched = canEditOwn()
     /* Enter commits by handing off to the SAME blur handler that already
        commits (rather than a second copy of the write), so there is exactly
        one place per field that decides what "commit" means. */
@@ -792,7 +747,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
         window.removeEventListener('pointermove', move)
         window.removeEventListener('pointerup', up)
         window.removeEventListener('pointercancel', cancel)
-        window.removeEventListener('keydown', esc, true)
+        letGo()
         if (dragCancelRef.current === cancel) dragCancelRef.current = null
         setSecDrag(null); setSecOver(null)
         /* A COMMITTED DROP WITH A TARGET FLASHES WHERE THE THING ENDED UP,
@@ -826,13 +781,12 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       const cancel = () => end(false)
       /* ESCAPE WHILE A NOTE IS CARRIED PUTS IT BACK (as a bar carried on the month — D1581; the bug check of 3 Nov 26,
          walker W1 S23c: Escape closed the whole day window with the note still in the hand). The carry is the newest
-         thing on screen: heard first (the window, capture) and kept, so the day stays open; the release after it finds
+         thing on screen (ui/sheetfocus.ts escHeld), so the day stays open; the release after it finds
          no carry, and nothing moves. */
-      const esc = (ev: KeyboardEvent) => { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopImmediatePropagation(); end(false) }
+      const letGo = escHeld(() => end(false))
       window.addEventListener('pointermove', move)
       window.addEventListener('pointerup', up)
       window.addEventListener('pointercancel', cancel)
-      window.addEventListener('keydown', esc, true)
       dragCancelRef.current = cancel        // popover close → cancel, don't reorder
     }
     /* DRAG A SEATED PUCK — reorder it, swap it, or lift it off the row (owner,
@@ -885,6 +839,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
         if (!dragging && Math.abs(ev.clientX - x0) < 6 && Math.abs(ev.clientY - y0) < 6) return
         if (!dragging) {
           dragging = true; chip.classList.add('pk-drag'); document.body.classList.add('ic-dragging')
+          letGo = escHeld(() => done(null))
           // the edge scroll starts with the drag itself — a press that never drifts is a tap and scrolls nothing
           auto = edgeAutoScroll({ from: chip, axis: 'y', touch: e.pointerType === 'touch', x: x0, y: y0, onScroll: follow })
         }
@@ -897,7 +852,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
         window.removeEventListener('pointermove', move)
         window.removeEventListener('pointerup', up)
         window.removeEventListener('pointercancel', cancel)
-        window.removeEventListener('keydown', esc, true)
+        letGo()
         if (dragCancelRef.current === cancel) dragCancelRef.current = null
         clearLit()
         chip.classList.remove('pk-drag'); chip.style.transform = ''
@@ -926,11 +881,10 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       const cancel = () => done(null)
       /* …and a puck carried off its note the same (W1 S23c's twin): once it is lifted, Escape seats it back; a press that
          never drifted is no carry and leaves Escape alone */
-      const esc = (ev: KeyboardEvent) => { if (ev.key !== 'Escape' || !dragging) return; ev.preventDefault(); ev.stopImmediatePropagation(); done(null) }
+      let letGo = () => {}
       window.addEventListener('pointermove', move)
       window.addEventListener('pointerup', up)
       window.addEventListener('pointercancel', cancel)
-      window.addEventListener('keydown', esc, true)
       dragCancelRef.current = cancel        // popover close → cancel, don't drop/swap
     }
     /* what the day lists: every input covering it, as the month's own items (one a record — ui/inputscal-model.ts),
@@ -948,7 +902,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
     const kindWord = !kind ? undefined
       : kind.kind === 'nf' ? 'No fly'
         : (kind.kind === 'ph' ? 'Public holiday' : 'Off day') + (name && !/^(ph|off day|off)$/i.test(name.trim()) ? ' · ' + name : '')
-    const openInput = (r: any) => { setInpEdit(r); notify() }
+    const openInput = showInputWin
     /* DELETE on a line removes that input — ASKING FIRST (D621): a key pressed by a slip must not take a man's leave
        away. Only where its reader may delete it (the write path's own rule, perms.ts — the screen mirrors it and says
        who can); the question is put under the line, and Escape puts it away without closing the day. */
@@ -1156,7 +1110,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
                     placeholder="e.g. brief the new guy"
                     onChange={e => setPuckDraft(e.target.value)} onBlur={leave} onKeyDown={noteKey} />
                   <button type="button" className="ic-pkadd ic-newnote-ppl" id="icNewNotePpl" aria-label="Add people to this note"
-                    onPointerDown={e => e.preventDefault()} onBlur={leave} onKeyDown={noteEsc}
+                    onPointerDown={e => e.preventDefault()} onBlur={leave}
                     onClick={() => { if (!openPick('', iso, puckDraft.trim())) return; pickingNew.current = true; setPopPuckEdit(null); setPuckDraft('') }}>+ people</button>
                 </div>
               )
@@ -1189,16 +1143,15 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
                   const when = cardWhen(r, it.b, iso)
                   return (
                     <InputCard key={it.key} id={it.key} tid="idy" facts={cardOf(it.rows, undefined, when)} when={when} flash={litOn.has(it.key)}
-                      late={lateNoteOf(it.rows, lateWord)} oil={oilSignNote(oilSignDay(r))} onOpen={() => openInput(r)} onKey={onLineKey(it)}
+                      late={lateNoteOf(it.rows, lateWord)} oil={oilSignWords(r)} onOpen={() => openInput(r)} onKey={onLineKey(it)}
                       onDoc={() => { setDocView({ row: r }); notify() }}>
                       {/* HANGS FROM THE CARD THE DELETE KEY ACTED ON (owner D1628, 4 Nov 26): the input window's Delete question
                           and this one are one question, so they look the same — a card at the control (ui/AskCard.tsx) */}
                       {delAsk === it.key && (
-                        <AskCard at={delAt.current} testid="idy-ask" label="Delete this input?"
-                          onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDelAsk(null) } }}
+                        <AskCard at={delAt.current} onCancel={() => setDelAsk(null)} testid="idy-ask" label="Delete this input?"
                           question={!team ? 'Delete this input?' : forAll ? `Delete this input for ${it.ph ? '' : 'all '}${everyoneIn(it)}?` : 'Take yourself out of this input?'}>
                           <button type="button" className="abtn danger" data-testid="idy-del-yes" onClick={() => doDelete(it)}>{team && !forAll ? 'Take me out' : 'Delete'}</button>
-                          <button type="button" className="abtn primary" data-testid="idy-del-no" autoFocus onClick={() => setDelAsk(null)}>{team && !forAll ? 'Stay in' : 'Keep'}</button>
+                          <button type="button" className="abtn primary" data-testid="idy-del-no" onClick={() => setDelAsk(null)}>{team && !forAll ? 'Stay in' : 'Keep'}</button>
                         </AskCard>
                       )}
                     </InputCard>

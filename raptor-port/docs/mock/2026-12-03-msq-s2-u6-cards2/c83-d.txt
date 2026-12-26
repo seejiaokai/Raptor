@@ -1,0 +1,20 @@
+{
+ "world": "cards",
+ "who": "Hunter",
+ "heron": {
+  "x": 606.7999877929688,
+  "y": 300.1000061035156,
+  "w": 584.4000244140625,
+  "h": 51.20000076293945,
+  "pid": "her9"
+ },
+ "gap": {
+  "wordsRight": 671,
+  "tagLeft": 679,
+  "gap": 8,
+  "tagTop": 328,
+  "wordsTop": 327,
+  "marginLeft": "8px"
+ },
+ "errs": []
+}

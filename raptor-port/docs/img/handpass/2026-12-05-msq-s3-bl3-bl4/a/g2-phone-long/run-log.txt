@@ -1,0 +1,16 @@
+a283-a-g2p3 v1 · lot g2-phone-long · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\a\g2-phone-long · 2026-12-05T03:25:40.498Z
+  signed in ad 
+SETUP {"Sidewinder-signin":["Sidewinder can sign in now"],"Sidewinder-plan":["Saved"],"Talisman-signin":["Talisman can sign in now"],"Talisman-plan":["Saved"],"Wildcard-signin":["Wildcard can sign in now"],"Wildcard-plan":["Saved"],"Sidewinder-tick":{"before":true,"after":true,"saved":true},"Talisman-tick":{"before":false,"after":true,"saved":true},"Wildcard-tick":{"before":false,"after":true,"saved":true}}
+  [RECORD] set-up (phone): Sidewinder, Talisman, Wildcard given a sign-in as admins, Plan of 149, the Scheduler tick — on the phone :: {"Sidewinder-signin":["Sidewinder can sign in now"],"Sidewinder-plan":["Saved"],"Talisman-signin":["Talisman can sign in now"],"Talisman-plan":["Saved"],"Wildcard-signin":["Wildcard can sign in now"],"Wildcard-plan":["Saved"],"Sidewinder-tick":{"before":true,"after":true,"saved":true},"Talisman-tick":{"before":false,"after":true,"saved":true},"Wildcard-tick":{"before":false,"after":true,"saved":tr
+  signed in ad9 
+Fri lists ["cur=Condor|Falcon|Gannet|Harrier|Heron|Kestrel|Merlin|Osprey|Raven|Shrike","sked=Kestrel|Saber · 142|Sidewinder · 142|Talisman · 142|Wildcard · 142","plan=Kestrel|Saber · 142|Sidewinder · 142|Talisman · 142|Wildcard · 142","appr=Kestrel|Saber · 142|Sidewinder · 142|Talisman · 142|Wildcard · 142"]
+  [PASS] W6 F-S8 phone (Kestrel's edit week, 402): the closed boxes and the Signed line hold each long name whole with its number :: {"closed":["Merlin","Sidewinder · 142","Talisman · 142","Wildcard · 142"],"line":["Merlin","Sidewinder · 142","Talisman · 142","Wildcard · 142"],"rows":[["Merlin",1,128,160,235],["Sidewinder · 142",1,167,253,235],["Talisman · 142",1,260,334,235],["Wildcard · 142",1,16,90,253]],"box":{"left":1,"top":230,"w":376,"h":44,"right":377},"docW":402,"vw":402}
+  signed in us9 
+  viewOnly: line waited 4 ms
+  [PASS] W6 F-S8/A-S2 phone 402 (Osprey, View-only Sched): the four names readable, each long outside name whole with its number on one row, the line wraps, nothing wider than the screen :: {"width":402,"names":["Merlin","Sidewinder · 142","Talisman · 142","Wildcard · 142"],"rows":[["Merlin",1,128,160,215],["Sidewinder · 142",1,167,253,215],["Talisman · 142",1,260,334,215],["Wildcard · 142",1,16,90,233]],"box":{"left":1,"top":210,"w":376,"h":44,"right":377},"docW":402}
+  signed in us9 
+  viewOnly: line waited 3 ms
+  [PASS] W6 F-S8/A-S2 phone 375 (Osprey, View-only Sched): the four names readable, each long outside name whole with its number on one row, the line wraps, nothing wider than the screen :: {"width":375,"names":["Merlin","Sidewinder · 142","Talisman · 142","Wildcard · 142"],"rows":[["Merlin",1,128,160,215],["Sidewinder · 142",1,167,253,215],["Talisman · 142",1,260,334,215],["Wildcard · 142",1,16,90,233]],"box":{"left":1,"top":210,"w":349,"h":44,"right":350},"docW":375}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+g2-phone-long: 4 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

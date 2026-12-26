@@ -1,0 +1,472 @@
+{
+ "lot": "L2-savefail",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:27:20.323Z",
+ "results": [
+  {
+   "id": "C16d the card shows no \"Not saved\" band before anyone has done anything (D1666: the switch is for seeing a person's refused save)",
+   "verdict": "PASS",
+   "saw": {
+    "band": null
+   },
+   "pics": [
+    "C16d-card-before-typing.png"
+   ]
+  },
+  {
+   "id": "C16d the first sign-in completes — never left at \"Signing in…\", no line under the button (D1666: \"can be seen on his own iPhone\" — he must get in)",
+   "verdict": "PASS",
+   "saw": {
+    "ok": true,
+    "ms": 1121,
+    "card": {
+     "card": false,
+     "button": null,
+     "disabled": null,
+     "held": null,
+     "err": null,
+     "inApp": true
+    }
+   },
+   "pics": [
+    "C16d-after-sign-in.png"
+   ]
+  },
+  {
+   "id": "C16d RECORD (reading (e), the reading's case — shown to him; the other side C17, a person's change refused): once in, with no change made, 30 s idle and four pages — did the band ever appear by itself",
+   "verdict": "RECORD",
+   "saw": {
+    "appeared": false,
+    "first": []
+   },
+   "pics": [
+    "C16d-idle-and-pages.png"
+   ]
+  },
+  {
+   "id": "C16p the card shows no \"Not saved\" band before anyone has done anything (D1666: the switch is for seeing a person's refused save)",
+   "verdict": "PASS",
+   "saw": {
+    "band": null
+   },
+   "pics": [
+    "C16p-card-before-typing.png"
+   ]
+  },
+  {
+   "id": "C16p the first sign-in completes — never left at \"Signing in…\", no line under the button (D1666: \"can be seen on his own iPhone\" — he must get in)",
+   "verdict": "PASS",
+   "saw": {
+    "ok": true,
+    "ms": 1127,
+    "card": {
+     "card": false,
+     "button": null,
+     "disabled": null,
+     "held": null,
+     "err": null,
+     "inApp": true
+    }
+   },
+   "pics": [
+    "C16p-after-sign-in.png"
+   ]
+  },
+  {
+   "id": "C16p RECORD (reading (e), the reading's case — shown to him; the other side C17, a person's change refused): once in, with no change made, 30 s idle and four pages — did the band ever appear by itself",
+   "verdict": "RECORD",
+   "saw": {
+    "appeared": false,
+    "first": []
+   },
+   "pics": [
+    "C16p-idle-and-pages.png"
+   ]
+  },
+  {
+   "id": "C17 the top bar reads \"Not saved — keep this page open\" with Retry (D1666; the failed-save contract)",
+   "verdict": "PASS",
+   "saw": {
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "C17-change-osprey-admin.png"
+   ]
+  },
+  {
+   "id": "C17 Retry is refused again while the switch is on: the band stays (D1666's recorded reading)",
+   "verdict": "PASS",
+   "saw": {
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "C17-retry.png"
+   ]
+  },
+  {
+   "id": "C17 the band stands on every page",
+   "verdict": "PASS",
+   "saw": {
+    "viewsched": "Not saved — keep this page openRetry",
+    "inputs": "Not saved — keep this page openRetry",
+    "leavewar": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "C17-band-on-leavewar.png"
+   ]
+  },
+  {
+   "id": "C17 after the reload the refused change is gone (Osprey a member), the sign-in works at once (D1666: \"reading what is saved still works\")",
+   "verdict": "PASS",
+   "saw": {
+    "r": {
+     "ok": true,
+     "ms": 1058,
+     "card": {
+      "card": false,
+      "button": null,
+      "disabled": null,
+      "held": null,
+      "err": null,
+      "inApp": true
+     }
+    },
+    "os": "Ospreyus9 · Member · Pilot · CAT AMemberSign-in (defence mail)RoleMemberAdminMaster admin142NoneViewPlanPlan is for admins only.149Home squadronWhat each role allowsView and Plan give access to another squadron.MemberAdminViewPlanMaster adminEdit Schedule—✓—✓✓View-only SchedreadreadreadreadreadLogicread✓—✓✓Inputs✓1✓—✓✓Quals✓2✓—✓✓Leave War✓3✓—✓✓Tracker✓4✓—✓✓Admin—✓5—✓5✓✓ can change · read: can see, not change · — cannot openOwn inputs, and duties and commitments for others while the admin allows it. Sees everyone's.Own row only: not the callsign, Management or Scheduler tick.Bids for own leave. Sees everyone's leave.Everything but the flex settings.Only a master admin makes squadrons or master admins. Only a squadron's own admins or a master admin can give Plan of it or make its admins.SaveSuspendArchiveDeleteCancel"
+   },
+   "pics": [
+    "C17-after-reload-osprey.png"
+   ]
+  },
+  {
+   "id": "C18 the change kept before is there; the sign-in at once",
+   "verdict": "PASS",
+   "saw": {
+    "r": {
+     "ok": true,
+     "ms": 1062,
+     "card": {
+      "card": false,
+      "button": null,
+      "disabled": null,
+      "held": null,
+      "err": null,
+      "inApp": true
+     }
+    },
+    "kept": true
+   },
+   "pics": [
+    "C18-kept-change-there.png"
+   ]
+  },
+  {
+   "id": "C18 a change under the switch: the band and Retry, as C17",
+   "verdict": "PASS",
+   "saw": {
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "C18-change-under-switch.png"
+   ]
+  },
+  {
+   "id": "C19b (opened before) the pass reads \"Not sent yet\", never \"Waiting for an admin\" (D1657/D1664)",
+   "verdict": "PASS",
+   "saw": {
+    "pass": "Not sent yetNobodytwoInitialsNTSeatWSOCATOCU!Not sent yetAn admin approvesYou're on the scheduleSign outSigned in as nobody2@mail"
+   },
+   "pics": [
+    "C19b-request-opened-before.png"
+   ]
+  },
+  {
+   "id": "C19 the pass reads \"Not sent yet\" (never \"Waiting for an admin\" / \"Request sent\"), with the band and Retry on that screen",
+   "verdict": "PASS",
+   "saw": {
+    "pass": "Not sent yetNobodyInitialsNBSeatWSOCATOCU!Not sent yetAn admin approvesYou're on the scheduleSign outSigned in as nobody@mail",
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "C19-request-under-switch.png"
+   ]
+  },
+  {
+   "id": "C19 Retry (twice) changes nothing: still \"Not sent yet\"",
+   "verdict": "PASS",
+   "saw": {
+    "pass2": "Not sent yetNobodyInitialsNBSeatWSOCATOCU!Not sent yetAn admin approvesYou're on the scheduleSign outSigned in as nobody@mail"
+   },
+   "pics": [
+    "C19-retry.png"
+   ]
+  },
+  {
+   "id": "C19 in a plain window: nobody is waiting for access and Kestrel's bell is dark (D1666: \"nobody else is touched\")",
+   "verdict": "PASS",
+   "saw": {
+    "none": {
+     "noWaiting": "Nobody is waiting for access.",
+     "waiting": false
+    },
+    "lit": false
+   },
+   "pics": [
+    "C19-plain-window-kestrel.png"
+   ]
+  },
+  {
+   "id": "C20 (a) signed in, nothing changed, signed out: the second sign-in goes straight through",
+   "verdict": "PASS",
+   "saw": {
+    "ok": true,
+    "ms": 1121,
+    "card": {
+     "card": false,
+     "button": null,
+     "disabled": null,
+     "held": null,
+     "err": null,
+     "inApp": true
+    }
+   },
+   "pics": [
+    "C20a-second-sign-in-no-change.png"
+   ]
+  },
+  {
+   "id": "C20 (b) RECORD (D2205 M2: \"a sign-in … whose last person's save is still waiting is held until that save lands\"; under the switch it never lands — the reading's case, shown to him): the card, its button and the line under it, and the band",
+   "verdict": "RECORD",
+   "saw": {
+    "beforePress": {
+     "c0": {
+      "card": true,
+      "button": "Sign in",
+      "disabled": false,
+      "held": null,
+      "err": null,
+      "inApp": false
+     },
+     "b0": "Not saved — keep this page openRetry"
+    },
+    "afterPress": {
+     "c1": {
+      "card": true,
+      "button": "Signing in…",
+      "disabled": true,
+      "held": "The last change has not saved yet — check the connection. Sign in waits until it saves.",
+      "err": null,
+      "inApp": false
+     },
+     "b1": "Not saved — keep this page openRetry | The last change has not saved yet — check the connection. Sign in waits until it saves."
+    }
+   },
+   "pics": [
+    "C20b-card-after-sign-out.png",
+    "C20b-sign-in-pressed.png"
+   ]
+  },
+  {
+   "id": "C20 (b) Ranger is not let in while Saber's save waits (D2205 M2)",
+   "verdict": "PASS",
+   "saw": {
+    "card": true,
+    "button": "Signing in…",
+    "disabled": true,
+    "held": "The last change has not saved yet — check the connection. Sign in waits until it saves.",
+    "err": null,
+    "inApp": false
+   },
+   "pics": []
+  },
+  {
+   "id": "C20 opening the link again gets him back in",
+   "verdict": "PASS",
+   "saw": {
+    "ok": true,
+    "ms": 1056,
+    "card": {
+     "card": false,
+     "button": null,
+     "disabled": null,
+     "held": null,
+     "err": null,
+     "inApp": true
+    }
+   },
+   "pics": [
+    "C20-reload-gets-back-in.png"
+   ]
+  },
+  {
+   "id": "C21 the plain address: no band at any moment; the change kept after a reload; sign-out and sign-in immediate; the pass \"Waiting for an admin\" (D1666: \"without it the app saves as always\")",
+   "verdict": "PASS",
+   "saw": {
+    "r": {
+     "ok": true,
+     "ms": 1201,
+     "card": {
+      "card": false,
+      "button": null,
+      "disabled": null,
+      "held": null,
+      "err": null,
+      "inApp": true
+     }
+    },
+    "r2": {
+     "ok": true,
+     "ms": 1121,
+     "card": {
+      "card": false,
+      "button": null,
+      "disabled": null,
+      "held": null,
+      "err": null,
+      "inApp": true
+     }
+    },
+    "r3": {
+     "ok": true,
+     "ms": 998,
+     "card": {
+      "card": false,
+      "button": null,
+      "disabled": null,
+      "held": null,
+      "err": null,
+      "inApp": true
+     }
+    },
+    "kept": true,
+    "band": [],
+    "pass": "Waiting for an adminPlainreqInitialsPRSeatWSOCATOCURequest sentAn admin approvesYou're on the scheduleSign outSigned in as plainreq@mail"
+   },
+   "pics": [
+    "C21-plain-change.png",
+    "C21-plain-pass.png"
+   ]
+  },
+  {
+   "id": "C21 RECORD (Fable 16: \"?savefailx\" and \"?nosavefail\" must save; \"?savefail=1\" and \"?x=1&savefail\" must refuse): the band after one change at each address",
+   "verdict": "RECORD",
+   "saw": {
+    "?savefailx": null,
+    "?nosavefail": null,
+    "?savefail=1": "Not saved — keep this page openRetry",
+    "?x=1&savefail": "Not saved — keep this page openRetry"
+   },
+   "pics": []
+  },
+  {
+   "id": "C21 the near misses that are not the switch save as plain",
+   "verdict": "PASS",
+   "saw": {
+    "?savefailx": null,
+    "?nosavefail": null,
+    "?savefail=1": "Not saved — keep this page openRetry",
+    "?x=1&savefail": "Not saved — keep this page openRetry"
+   },
+   "pics": []
+  },
+  {
+   "id": "C22 a sign-in pressed the instant the card appears (fresh profile, the switch on) does not hang at \"Signing in…\"",
+   "verdict": "PASS",
+   "saw": {
+    "card": false,
+    "button": null,
+    "disabled": null,
+    "held": null,
+    "err": null,
+    "inApp": true
+   },
+   "pics": [
+    "C22-instant-sign-in.png"
+   ]
+  },
+  {
+   "id": "C23 the switch tab refuses (band); the plain tab saves and keeps after a reload (D1666: \"in the one tab opened with it\")",
+   "verdict": "PASS",
+   "saw": {
+    "bf": "Not saved — keep this page openRetry",
+    "bp": null,
+    "kept": [
+     "Plaintwo",
+     "Seedone"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C23 RECORD: whether the switch tab's refused person shows in the plain tab after its reload (expected not)",
+   "verdict": "RECORD",
+   "saw": {
+    "kept": [
+     "Plaintwo",
+     "Seedone"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C24 RECORD: under the switch, does a Show press, and Mark all read, bring the band",
+   "verdict": "RECORD",
+   "saw": {
+    "afterShow": "Not saved — keep this page openRetry",
+    "afterMark": "Not saved — keep this page openRetry",
+    "lines": [
+     [
+      "Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel",
+      true
+     ]
+    ]
+   },
+   "pics": [
+    "C24-show-149-under-switch.png",
+    "C24-mark-all-under-switch.png"
+   ]
+  },
+  {
+   "id": "C24 RECORD: after a reload — the lines unread again? the 149 switch back as saved?",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     [
+      "142",
+      true
+     ],
+     [
+      "149",
+      false
+     ]
+    ],
+    "lines": []
+   },
+   "pics": [
+    "C24-after-reload.png"
+   ]
+  },
+  {
+   "id": "C25 RECORD: under the switch, does the screen claim \"can sign in now\" for a save that was refused; the band",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [
+     "Merlin can sign in now"
+    ],
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "C25-give-under-switch.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

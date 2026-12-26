@@ -157,18 +157,23 @@ describe('[VEILED-WINDOWS-BAR] the Traffic and day-details windows close on Esca
     expect(keysOn(b), 'the keys are back on the Traffic button').toBe(true)
   })
 
-  it('a line being typed, then Escape: kept, as a press on ✕ keeps it, and the window closes', async () => {
+  /* it expected the line kept and the window closed until his D4436 (23 Dec 26): the first Escape is the line's now
+     (every way of it: traffic-escape.test.tsx) */
+  it('a line being typed, then Escape: put back as it was, the window staying; the next Escape closes it', async () => {
     const gi = flyWave(1)
     await pressKeyed($(`#eWeek [data-air="1|${gi}"]`))
     await click($('#airAdd'))
     const boxes = $$('#airBody [data-airi]') as HTMLInputElement[]
-    const line = boxes[boxes.length - 1]!
+    const line = boxes[boxes.length - 1]!, was = [...DAYS[1].waves[gi].traffic]
     line.focus()
     line.value = 'TYPED BY KEYS'
     await act(async () => { line.dispatchEvent(new Event('input', { bubbles: true })) })
     await key('Escape')
-    expect(($('#airpop') as any).hidden).toBe(true)
-    expect(DAYS[1].waves[gi].traffic, 'the line typed is kept').toContain('TYPED BY KEYS')
+    expect(($('#airpop') as any).hidden, 'the window stays').toBe(false)
+    expect(DAYS[1].waves[gi].traffic, 'the line is as it was').toEqual(was)
+    await key('Escape')
+    expect(($('#airpop') as any).hidden, 'the next Escape closes the window').toBe(true)
+    expect(DAYS[1].waves[gi].traffic).toEqual(was)
   })
 
   it('the Traffic window over the board: Escape closes it and only it, the keys on the board\'s Traffic button', async () => {

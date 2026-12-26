@@ -1,0 +1,3 @@
+a289-help-look v1 · lot phone-us · base http://localhost:4749 · dist C:/Users/User/projects/Raptor/.claude/worktrees/msq-s3-bell-next-cfd085/raptor-port/dist · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-a289-d3339-look\phone-us · 2026-12-05T06:18:47.372Z
+  signed in us 
+  [PASS] D3339-phone-us :: {"text":"Spotted something wrong, or something that could work better? Only the master admins see your report.","inside":true,"w":328,"h":30}

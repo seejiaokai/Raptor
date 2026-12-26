@@ -1,0 +1,9 @@
+v1 · lot explore4 · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\explore4 · 2026-12-05T17:21:29.855Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  signed in ad2 
+  [RECORD] els :: [{"tag":"INPUT","id":"searchE","cls":"","ph":"name / callsign","tk":"","k":""}]
+  [RECORD] undo :: {"u":{"title":"Undo","disabled":true},"r":{"title":"Redo","disabled":true}}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+explore4: 1 PASS · 0 FAIL · 2 RECORD · 0 NOT WALKED

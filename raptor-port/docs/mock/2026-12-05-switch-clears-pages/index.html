@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every page: picking another squadron clears its filter and search</title>
+<style>
+/* VOICE: a plain working note to one man, in the app's own dark look
+   IDEA: the Users page's shape, one section a page — the pictures are the page
+   PICTURE: real screenshots, before on 142, today and proposed on 149, the changed places ringed in amber
+   COLOUR and TYPE: the app's night ground, its cyan for links, amber only for the rings' key
+   LAYOUT: questions first, then each page: when it happens, desktop row, phone row, its question */
+:root{color-scheme:dark;--bg:#0b0d10;--card:#14181d;--line:#262c33;--ink:#e8edf2;--dim:#9aa6b2;--cy:#3cc8e6;--am:#ffb020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px)}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h2{font-size:24px;margin:56px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+h3.dev{font-size:18px;margin:22px 0 6px;color:var(--dim)}
+p{margin:0 0 12px;max-width:70ch}
+.dim{color:var(--dim)}
+.now{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:20px 0 8px}
+.now h2{margin:0 0 10px;font-size:18px;border:0;padding:0}
+.now ol{margin:0;padding-left:0;list-style:none}
+.now li{margin:8px 0}
+.qn{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:8px;background:var(--cy);color:#05202a;font-weight:700;margin-right:8px}
+a{color:var(--cy)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:10px 0 6px}
+.row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.row.ph{max-width:900px}
+.row.ph.four{max-width:1200px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{padding:10px 12px 12px;font-size:14px;color:var(--dim)}
+figcaption b{color:var(--ink)}
+.n{display:inline-block;background:#232a32;color:var(--ink);border-radius:6px;padding:0 7px;margin-right:6px;font-weight:700}
+.key{display:inline-block;width:14px;height:14px;border:3px solid var(--am);border-radius:3px;vertical-align:-2px;margin-right:6px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0}
+.q h3{margin:0 0 8px;font-size:19px}
+.choice{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#10141a}
+.choice h4{margin:0 0 4px;font-size:16px}
+.rec{color:var(--cy);font-weight:600}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:52px 10px 10px;z-index:9}
+#zoom.on{display:flex}
+#zoom img{max-width:100%;max-height:100%;object-fit:contain}
+#zoom button{position:fixed;top:10px;right:10px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 inherit}
+@media(max-width:900px){.row.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.row,.row.ph,.row.four{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Every page: picking another squadron clears its filter and search</h1>
+<p class="dim">Your ruling of 5 Dec ("each squadron is separated"): every page does what Admin → Users now does. Drawn on the real app, page by page, before I build any of it. Say yes or no to each. Tap any picture to see it full size.</p>
+
+<section class="now">
+<h2>What to look at now</h2>
+<ol>
+<li><span class="qn">A</span>Inputs list: clear Person, Type and the search at a change of squadron? <span class="rec">Recommended: yes</span>, and the dates go back to the new squadron's own window. <a href="#qa">Question A</a></li>
+<li><span class="qn">B</span>Quals: clear the filter box at a change of squadron? <span class="rec">Recommended: yes.</span> <a href="#qb">Question B</a></li>
+<li><span class="qn">C</span>Logic: clear the search and the Filter at a change of squadron? <span class="rec">Recommended: yes.</span> <a href="#qc">Question C</a></li>
+<li><span class="qn">D</span>Leave War → Balances: clear "Find a person" at a change of squadron? <span class="rec">Recommended: yes.</span> <a href="#qd">Question D</a></li>
+<li><span class="qn">E</span>Edit Schedule's week: empty the search box at a change of squadron? <span class="rec">Recommended: yes.</span> <a href="#qe">Question E</a></li>
+<li><span class="qn">F</span>Leave War → Balances: keep Balances / Days taken as it is? <span class="rec">Recommended: yes, it is a view, not a filter.</span> <a href="#qf">Question F</a></li>
+<li><span class="qn">G</span>Quals' Pilots / WSOs / Personnel / All switch: reset it too? <span class="rec">Recommended: yes, it narrows the list.</span> <a href="#qg">Question G</a></li>
+</ol>
+</section>
+
+<p class="dim"><span class="key"></span>The amber rings mark the squadron number at the top left and the controls that change. Every picture is the real app. In each "proposed" picture I put the filter and search back by hand with the page's own controls (emptied the box, pressed the page's own Clear, pressed the switch back), to show what the pick will do by itself once it is built. Nothing is drawn in.</p>
+<p class="dim">The phone pictures come from a test browser at your iPhone's size. Its letters are not Apple's (on the Leave War they come out in a serif type); on your iPhone the app shows its usual letters.</p>
+
+<!-- ============ A. Inputs ============ -->
+<h2 id="pa"><span class="qn">A</span>Inputs, the List</h2>
+<p><b>When it happens:</b> Saber, a master admin, is on 142's Inputs list checking Ranger's January leave: <b>Ranger</b> in Person, <b>All leave</b> in Type, <b>Jan</b> in the search, and the dates set to <b>All dates</b>. Then he picks <b>149</b> from the squadron menu to look at 149's inputs. It happens whenever an admin who works more than one squadron moves between them with a filter still set.</p>
+<p class="dim">The same three boxes narrow the Inputs calendar too, so clearing them covers the Calendar as well. Drawn on the List only.</p>
+<h3 class="dev">On a desktop</h3>
+<div class="row four">
+<figure><img src="d-a1-142.png" alt="142's Inputs list narrowed to Ranger, All leave, Jan"><figcaption><span class="n">1</span><b>Before the pick, on 142.</b> Ranger · All leave · Jan: Ranger's two January leaves.</figcaption></figure>
+<figure><img src="d-a2-149-today.png" alt="149's Inputs list empty, filters carried over"><figcaption><span class="n">2</span><b>Today, after picking 149.</b> The filters carry over. The Person box now reads "Everyone", but the line under it still says "Ranger", and the list is still filtered by him: "No inputs match."</figcaption></figure>
+<figure><img src="d-a3-149-cleared-dates-kept.png" alt="149's Inputs list, filters cleared, All dates kept"><figcaption><span class="n">3</span><b>Proposed, dates kept (A2).</b> Everyone, All types, the search empty; "All dates" stays: 149's two inputs, Gannet and Heron.</figcaption></figure>
+<figure><img src="d-a4-149-cleared-dates-reset.png" alt="149's Inputs list, filters cleared, dates back to 149's window"><figcaption><span class="n">4</span><b>Proposed, dates reset too (A1).</b> As 3, and the dates go back to 149's own window, 5 → 19 Dec. The list is empty only because this practice data has no inputs in the next two weeks.</figcaption></figure>
+</div>
+<h3 class="dev">On your iPhone</h3>
+<div class="row ph four">
+<figure><img src="p-a1-142.png" alt="phone: 142 narrowed"><figcaption><span class="n">5</span><b>Before the pick, on 142.</b> The Filters button shows 3.</figcaption></figure>
+<figure><img src="p-a2-149-today.png" alt="phone: 149 still narrowed"><figcaption><span class="n">6</span><b>Today, after picking 149.</b> Still 3 filters; "No inputs match."</figcaption></figure>
+<figure><img src="p-a3-149-cleared-dates-kept.png" alt="phone: 149 cleared, all dates"><figcaption><span class="n">7</span><b>Proposed, dates kept (A2).</b> Gannet and Heron.</figcaption></figure>
+<figure><img src="p-a4-149-cleared-dates-reset.png" alt="phone: 149 cleared, dates reset"><figcaption><span class="n">8</span><b>Proposed, dates reset too (A1).</b> 5 → 19 Dec.</figcaption></figure>
+</div>
+<section class="q" id="qa">
+<h3><span class="qn">A</span>Inputs list: what happens to Person, Type, the search and the dates when he picks another squadron?</h3>
+<div class="choice"><h4>A1 <span class="rec">(recommended)</span>: all three cleared, and the dates go back to the new squadron's own window</h4>
+<p>Pictures 4 and 8. 149 opens exactly as it would if he came to the page fresh: Everyone, All types, no search, 149's own look-ahead (the "two weeks" window each squadron sets for itself). The same "a new page" reason as Users.</p></div>
+<div class="choice"><h4>A2: all three cleared, the dates kept as he set them</h4>
+<p>Pictures 3 and 7. He keeps "All dates" (or whatever window he chose) across the pick.</p></div>
+<div class="choice"><h4>A3: leave it as today</h4>
+<p>Pictures 2 and 6: a 142 man stays in the filter, the box reads "Everyone", and 149's list comes up empty.</p></div>
+</section>
+
+<!-- ============ B. Quals ============ -->
+<h2 id="pb"><span class="qn">B</span>Quals</h2>
+<p><b>When it happens:</b> Saber is on 142's Quals looking at WSOs: <b>WSOs</b> pressed, <b>er</b> typed in the filter box. Then he picks <b>149</b>.</p>
+<h3 class="dev">On a desktop</h3>
+<div class="row">
+<figure><img src="d-b1-142.png" alt="142 Quals, WSOs, er"><figcaption><span class="n">9</span><b>Before the pick, on 142.</b> WSOs, "er": 6 of 142's 24 WSOs.</figcaption></figure>
+<figure><img src="d-b2-149-today.png" alt="149 Quals, WSOs, er carried"><figcaption><span class="n">10</span><b>Today, after picking 149.</b> WSOs and "er" carry over: Heron only, 1 of 149's 5 WSOs.</figcaption></figure>
+<figure><img src="d-b3-149-proposed.png" alt="149 Quals, Pilots, box empty"><figcaption><span class="n">11</span><b>Proposed, after picking 149.</b> The box empty, back on Pilots (where the page opens): all 5 of 149's pilots.</figcaption></figure>
+</div>
+<h3 class="dev">On your iPhone</h3>
+<div class="row ph">
+<figure><img src="p-b1-142.png" alt="phone: 142 Quals narrowed"><figcaption><span class="n">12</span><b>Before the pick, on 142.</b></figcaption></figure>
+<figure><img src="p-b2-149-today.png" alt="phone: 149 Quals still narrowed"><figcaption><span class="n">13</span><b>Today, after picking 149.</b> Heron only.</figcaption></figure>
+<figure><img src="p-b3-149-proposed.png" alt="phone: 149 Quals whole"><figcaption><span class="n">14</span><b>Proposed, after picking 149.</b> Pilots, all 5.</figcaption></figure>
+</div>
+<section class="q" id="qb">
+<h3><span class="qn">B</span>Quals: clear the filter box when he picks another squadron?</h3>
+<div class="choice"><h4>B1 <span class="rec">(recommended)</span>: yes, the box empties</h4><p>Picture 11 and 14 (with G1).</p></div>
+<div class="choice"><h4>B2: no, leave it as today</h4><p>Pictures 10 and 13.</p></div>
+</section>
+<section class="q" id="qg">
+<h3><span class="qn">G</span>Quals: put Pilots / WSOs / Personnel / All back to Pilots too?</h3>
+<p>It is a switch, not a box you type in, but it narrows the list the same way a filter does.</p>
+<div class="choice"><h4>G1 <span class="rec">(recommended)</span>: yes, back to Pilots, where the page opens</h4><p>Pictures 11 and 14.</p></div>
+<div class="choice"><h4>G2: no, keep WSOs (or whichever he pressed)</h4><p>149 would open on its WSOs, with the box empty.</p></div>
+</section>
+
+<!-- ============ C. Logic ============ -->
+<h2 id="pc"><span class="qn">C</span>Logic</h2>
+<p><b>When it happens:</b> Saber is on 142's Logic looking up the crew-rest rules: <b>rest</b> typed in the search, the Filter set to <b>Warnings</b>. Then he picks <b>149</b> to compare its rules.</p>
+<h3 class="dev">On a desktop</h3>
+<div class="row">
+<figure><img src="d-c1-142.png" alt="142 Logic, rest, Warnings"><figcaption><span class="n">15</span><b>Before the pick, on 142.</b> "rest", Warnings: 2 checks.</figcaption></figure>
+<figure><img src="d-c2-149-today.png" alt="149 Logic still narrowed"><figcaption><span class="n">16</span><b>Today, after picking 149.</b> "rest" and Warnings carry over: the same 2 checks, now 149's.</figcaption></figure>
+<figure><img src="d-c3-149-proposed.png" alt="149 Logic whole"><figcaption><span class="n">17</span><b>Proposed, after picking 149.</b> The search empty, the button back to "Filter" (All): every setting and check of 149.</figcaption></figure>
+</div>
+<h3 class="dev">On your iPhone</h3>
+<div class="row ph">
+<figure><img src="p-c1-142.png" alt="phone: 142 Logic narrowed"><figcaption><span class="n">18</span><b>Before the pick, on 142.</b></figcaption></figure>
+<figure><img src="p-c2-149-today.png" alt="phone: 149 Logic still narrowed"><figcaption><span class="n">19</span><b>Today, after picking 149.</b></figcaption></figure>
+<figure><img src="p-c3-149-proposed.png" alt="phone: 149 Logic whole"><figcaption><span class="n">20</span><b>Proposed, after picking 149.</b></figcaption></figure>
+</div>
+<section class="q" id="qc">
+<h3><span class="qn">C</span>Logic: clear the search and put the Filter back to All when he picks another squadron?</h3>
+<div class="choice"><h4>C1 <span class="rec">(recommended)</span>: yes, both</h4><p>Pictures 17 and 20.</p></div>
+<div class="choice"><h4>C2: no, leave them as today</h4><p>Pictures 16 and 19. Handy only if he means to compare one rule across squadrons; otherwise 149 opens narrowed with no sign it is a new squadron's page.</p></div>
+</section>
+
+<!-- ============ D. Leave War → Balances ============ -->
+<h2 id="pd"><span class="qn">D</span>Leave War → Balances</h2>
+<p><b>When it happens:</b> Saber is on 142's Leave War, on Balances, looking up Ranger's days taken: <b>Days taken</b> pressed, <b>Ran</b> typed in "Find a person". Then, with Balances still up, he picks <b>149</b>.</p>
+<h3 class="dev">On a desktop</h3>
+<div class="row">
+<figure><img src="d-d1-142.png" alt="142 Balances, Days taken, Ran"><figcaption><span class="n">21</span><b>Before the pick, on 142.</b> Days taken, "Ran": Ranger alone.</figcaption></figure>
+<figure><img src="d-d2-149-today.png" alt="149 Balances, Ran carried, no one"><figcaption><span class="n">22</span><b>Today, after picking 149.</b> "Ran" carries over: "No one by that name on the Leave War."</figcaption></figure>
+<figure><img src="d-d3-149-proposed.png" alt="149 Balances, search empty, Days taken kept"><figcaption><span class="n">23</span><b>Proposed, after picking 149.</b> The search empty: all 10 of 149's people. Days taken stays pressed (question F).</figcaption></figure>
+</div>
+<h3 class="dev">On your iPhone</h3>
+<div class="row ph">
+<figure><img src="p-d1-142.png" alt="phone: 142 Balances narrowed"><figcaption><span class="n">24</span><b>Before the pick, on 142.</b> The magnifier lit, the box open under the bar.</figcaption></figure>
+<figure><img src="p-d2-149-today.png" alt="phone: 149 Balances no one"><figcaption><span class="n">25</span><b>Today, after picking 149.</b> "Ran" still in the box: no one.</figcaption></figure>
+<figure><img src="p-d3-149-proposed.png" alt="phone: 149 Balances whole"><figcaption><span class="n">26</span><b>Proposed, after picking 149.</b> The box empty and folded away, as the magnifier does when pressed again; Days taken kept.</figcaption></figure>
+</div>
+<section class="q" id="qd">
+<h3><span class="qn">D</span>Balances: clear "Find a person" when he picks another squadron?</h3>
+<div class="choice"><h4>D1 <span class="rec">(recommended)</span>: yes, the box empties (and on a phone folds away)</h4><p>Pictures 23 and 26.</p></div>
+<div class="choice"><h4>D2: no, leave it as today</h4><p>Pictures 22 and 25.</p></div>
+</section>
+<section class="q" id="qf">
+<h3><span class="qn">F</span>Balances: keep Balances / Days taken as it is when he picks another squadron?</h3>
+<p>My reading, not settled by your words: Balances and Days taken show the same people two ways, so it is a way of looking, not a filter. It hides no one.</p>
+<div class="choice"><h4>F1 <span class="rec">(recommended)</span>: yes, keep it</h4><p>Pictures 23 and 26: 149 opens on Days taken, as he left it.</p></div>
+<div class="choice"><h4>F2: no, back to Balances, where the page opens</h4><p>Every change of squadron would show Balances first.</p></div>
+</section>
+
+<!-- ============ E. Edit Schedule ============ -->
+<h2 id="pe"><span class="qn">E</span>Edit Schedule's week</h2>
+<p><b>When it happens:</b> Saber is on 142's Edit Schedule and types <b>ra</b> in the "name / callsign" box: Ranger, Ratchet, Kraken and the rest light up. Then he picks <b>149</b>.</p>
+<p class="dim">View-only Sched and the Scheduler Board have the same box and behave the same way today; the change would empty all three. Drawn on Edit Schedule only.</p>
+<h3 class="dev">On a desktop</h3>
+<div class="row">
+<figure><img src="d-e1-142.png" alt="142 week, ra typed, pucks lit"><figcaption><span class="n">27</span><b>Before the pick, on 142.</b> "ra" in the box; the matching pucks lit.</figcaption></figure>
+<figure><img src="d-e2-149-today.png" alt="149 week, ra still in the box, nothing lit"><figcaption><span class="n">28</span><b>Today, after picking 149.</b> The lighting goes, but "ra" stays in the box. Raven (Tuesday's first wave) matches "ra" and is not lit: the box says one thing, the week another.</figcaption></figure>
+<figure><img src="d-e3-149-proposed.png" alt="149 week, box empty"><figcaption><span class="n">29</span><b>Proposed, after picking 149.</b> The box empty too, so it matches the week.</figcaption></figure>
+</div>
+<h3 class="dev">On your iPhone</h3>
+<div class="row ph">
+<figure><img src="p-e1-142.png" alt="phone: 142 week, ra"><figcaption><span class="n">30</span><b>Before the pick, on 142.</b> Ranger lit, the others dimmed; the highlighter button lit.</figcaption></figure>
+<figure><img src="p-e2-149-today.png" alt="phone: 149 week, ra in box, nothing lit"><figcaption><span class="n">31</span><b>Today, after picking 149.</b> "ra" in the box, nothing lit, the highlighter button no longer lit.</figcaption></figure>
+<figure><img src="p-e3-149-proposed.png" alt="phone: 149 week, box empty"><figcaption><span class="n">32</span><b>Proposed, after picking 149.</b> The box empty.</figcaption></figure>
+</div>
+<section class="q" id="qe">
+<h3><span class="qn">E</span>The week: empty the search box when he picks another squadron?</h3>
+<div class="choice"><h4>E1 <span class="rec">(recommended)</span>: yes, the box empties with the lighting</h4><p>Pictures 29 and 32. On all three schedule pages.</p></div>
+<div class="choice"><h4>E2: no, leave it as today</h4><p>Pictures 28 and 31: words in the box with nothing lit.</p></div>
+</section>
+</main>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture"><button type="button" id="zc">Close</button></div>
+<script>
+{
+  const z = document.getElementById('zoom'), zi = z.appendChild(document.createElement('img'))
+  const shut = () => { z.classList.remove('on'); zi.removeAttribute('src') }
+  for (const im of document.querySelectorAll('figure img')) im.addEventListener('click', () => { zi.src = im.src; zi.alt = im.alt; z.classList.add('on'); document.getElementById('zc').focus() })
+  document.getElementById('zc').addEventListener('click', shut)
+  z.addEventListener('click', e => { if (e.target === z) shut() })
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut() })
+}
+</script>
+</body>
+</html>

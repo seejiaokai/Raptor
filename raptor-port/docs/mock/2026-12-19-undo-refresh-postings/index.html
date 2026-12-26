@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Undo, Refresh and postings</title>
+<meta name="claude:search" content="Five questions cover Undo, Refresh and a posting that waits for another admin. Pictures show what people see now and how each choice would change it.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4f6fa;--sub:#bbc6d2;--cyan:#66daf2;--rule:#36424f;--card:#161c23;font:16px/1.48 system-ui,sans-serif}
+body{margin:0;color:var(--ink);background:#0c1015}
+main{margin:auto;max-width:820px;padding:24px 18px 64px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{line-height:1.19;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:1.8rem;margin:0 0 12px}
+nav{margin-bottom:28px}
+nav a{display:flex;align-items:center;padding:8px 0;min-height:46px;text-decoration:none;border-top:1px solid var(--rule);color:var(--ink)}
+nav a:last-of-type{border-bottom:1px solid var(--rule)}
+nav b,.id,h3 span{color:var(--cyan);font-weight:730;font-variant-numeric:tabular-nums}
+
+nav strong{font-weight:600}
+nav em{color:var(--cyan);font-style:normal}
+nav a:hover strong{text-decoration:underline}
+nav p{font-size:.92rem;color:var(--sub);margin-top:14px}
+article{scroll-margin-top:12px;background:var(--card);border:1px solid #303b46;border-radius:16px;padding:24px;margin-top:20px}
+h2{display:flex;align-items:baseline;gap:12px;font-size:1.54rem}
+.id{font-size:1rem;letter-spacing:0}
+.example{margin:14px 0 18px;color:#d1dae3}
+.example b{color:var(--ink);margin-right:6px}
+figure{max-width:540px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+.pic{display:block;background:#090c10;padding:0;width:100%;border:1px solid #404c59;border-radius:9px;overflow:hidden;cursor:zoom-in}
+.pic img{width:100%;height:auto;display:block}
+figcaption{color:var(--sub);font-size:.91rem;margin-top:6px;line-height:1.4}
+.tall{max-width:328px}
+.pair{display:grid;gap:12px}
+section{padding:17px;margin-top:16px;border:1px solid #414c58;border-radius:12px;background:#11171e}
+section.a{background:#10242c;border-color:#377986}
+h3{font-size:1.05rem;line-height:1.36}
+section p{margin:8px 0 0;color:#dae3ed}
+section figure{margin-top:14px;margin-bottom:12px}
+section.b h3 span{color:#c6d0dc}
+:focus-visible{outline:3px solid #f6c273;outline-offset:3px}
+dialog{background:#090c11;color:var(--ink);position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#090c11}
+body:has(dialog[open]){overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;gap:16px;border-bottom:1px solid var(--rule)}
+#close{font-weight:700;min-height:48px;min-width:105px;border:0;border-radius:10px;background:var(--cyan);color:#0b1b24}
+#pane{overflow:auto;overscroll-behavior:contain;flex:1;display:flex;touch-action:pan-x pan-y pinch-zoom}
+#large{flex:none;display:block;height:auto;align-self:flex-start;max-width:100%;margin:auto;cursor:zoom-in}
+#large.zoom{max-width:none;cursor:zoom-out}
+@media(min-width:700px){.pair{grid-template-columns:1fr 1fr}article{padding:28px 36px}.tall{max-width:360px}}
+@media(max-width:580px){main{padding:20px 10px 48px}nav{padding:0 5px}nav a{font-size:clamp(.79rem,3.61vw,1rem)}article{padding:17px 13px}h2{font-size:1.31rem;gap:9px}section{padding:13px 11px}figcaption{font-size:.87rem}nav p{font-size:.87rem}}
+figure{width:100%;min-width:0;max-width:460px}.pair{align-items:start}.pair figure{margin:0}#c4 .pair{margin-top:16px}h3 span{margin-right:5px}nav em{white-space:normal}#c1 .pair{align-items:center}@media(min-width:700px){nav a{font-size:1rem}}
+
+nav a:last-of-type{color:var(--cyan)}
+nav a span{text-wrap:pretty}
+@media(max-width:700px){nav em{display:block}}
+#b7 section .pair{margin-top:14px}
+#large:not(.zoom){max-height:100%;width:auto}
+nav a:hover em{text-decoration:underline}
+.pair{grid-template-columns:minmax(0,1fr)}
+.pair+.pair,.pair+figure{margin-top:16px}
+.pair figure{margin-inline:auto}
+figure.list{max-width:294px}
+figure.short{max-width:330px}
+figure.confirm{max-width:270px}
+figure.tall{max-width:290px}
+#part2{scroll-margin-top:14px;margin-top:46px}
+#part2 h2{display:block}
+#part2>p{color:var(--sub);margin-top:10px}
+#part2 article{padding-block:18px;margin-top:14px}
+#part2 h3{display:flex;gap:8px}
+#part2 p{margin-top:7px}
+#part2 figure{margin-top:12px}
+#part2 .id{flex:none}
+#c1 .pair{align-items:start}
+.step{margin:20px 0 12px}
+section figure:last-child{margin-bottom:0}
+@media(min-width:700px){.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}#c1 .pair{align-items:center}
+#part2 article:has(figure){display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:24px}
+#part2 article figure{margin-top:0}
+#b7 .pair{align-items:center}}
+</style>
+</head><body><main>
+<nav aria-label="Questions and recommendations"><h1>Look at now</h1>
+<a href="#c1"><span><b>C1</b> · <strong>While the last admin’s posting waits, is he here or gone?</strong> <em>I’d pick A · Gone from his posting date. ↓</em></span></a>
+<a href="#b6"><span><b>B6</b> · <strong>Which squadron should a grey Undo name?</strong> <em>I’d pick A · The last one he changed and can still pick. ↓</em></span></a>
+<a href="#b7"><span><b>B7</b> · <strong>Where should he undo adding 150?</strong> <em>I’d pick A · Only on 142, where he added it. ↓</em></span></a>
+<a href="#b9"><span><b>B9</b> · <strong>Should the Refresh card show even with no window open?</strong> <em>I’d pick A · Yes, for a move or a lost right. ↓</em></span></a>
+<a href="#b10"><span><b>B10</b> · <strong>Should the card give the date of the move?</strong> <em>I’d pick A · Yes, so it still makes sense days later. ↓</em></span></a>
+<a href="#part2"><span>Part 2 · <strong>Your rules already answer these</strong> ↓</span></a>
+</nav>
+<article id="c1"><h2><span class="id">C1</span><span>While the last admin’s posting waits, is he here or gone?</span></h2>
+<p class="example"><b>Example</b> Kestrel (149’s only admin) is posted overseas from Mon 21 Dec. Nobody else is an admin by then. This is rare. It happens only when the last admin leaves before another takes over.</p>
+<div class="pair">
+<figure class=""><button class="pic" type="button" data-name="Today · Users" aria-label="Enlarge picture · Today · Users"><img src="img/c1-wait.png" width="696" height="188" alt="Real app · Admin → Users says the posting has to wait."></button><figcaption>Real app · Admin → Users says the posting has to wait.</figcaption></figure>
+<figure class=""><button class="pic" type="button" data-name="Today · Leave War" aria-label="Enlarge picture · Today · Leave War"><img src="img/c1-now.png" width="594" height="218" alt="Real app · The Leave War shows PO from Monday and counts 4 pilots."></button><figcaption>Real app · The Leave War shows PO from Monday and counts 4 pilots.</figcaption></figure>
+</div>
+<p class="step">On Monday, a scheduler checks who’s free before putting a pilot on a flight. The two lists disagree.</p>
+<div class="pair">
+<figure class="list"><button class="pic" type="button" data-name="Today · Briefing" aria-label="Enlarge picture · Today · Briefing"><img src="img/c1-all.png" width="424" height="420" alt="Real app · “Who’s available” lists 4 pilots for the briefing. He’s left out."></button><figcaption>Real app · “Who’s available” lists 4 pilots for the briefing. He’s left out.</figcaption></figure>
+<figure class="list"><button class="pic" type="button" data-name="Today · Crew list" aria-label="Enlarge picture · Today · Crew list"><img src="img/c1-crew.png" width="340" height="260" alt="Real app · Edit Schedule lists 5 free pilots. He’s the third."></button><figcaption>Real app · Edit Schedule lists 5 free pilots. He’s the third.</figcaption></figure>
+</div>
+<figure class=""><button class="pic" type="button" data-name="Today · Flight" aria-label="Enlarge picture · Today · Flight"><img src="img/c1-flight.png" width="676" height="242" alt="Real app · The scheduler can put him on the 15:00 flight."></button><figcaption>Real app · The scheduler can put him on the 15:00 flight.</figcaption></figure>
+<section class="a"><h3><span>A (recommended)</span> Count him as gone everywhere from 21 Dec.</h3>
+<p>Edit Schedule stops offering him for flights. Only his sign-in and his place on Quals stay until another admin takes over, so 149 keeps an admin.</p>
+<figure class="list"><button class="pic" type="button" data-name="A · Crew list" aria-label="Enlarge picture · A · Crew list"><img src="img/c1-a.png" width="340" height="260" alt="Real app with a drawn change · Edit Schedule offers the same 4 pilots as “Who’s available”."></button><figcaption>Real app with a drawn change · Edit Schedule offers the same 4 pilots as “Who’s available”.</figcaption></figure>
+</section>
+<section class="b"><h3><span>B</span> Count him as here everywhere until 149 has another admin.</h3>
+<p>He stays on the crew list. Once another admin takes over, the Leave War marks the days he waited as PO, back to 21 Dec.</p>
+<figure class=""><button class="pic" type="button" data-name="B · Leave War" aria-label="Enlarge picture · B · Leave War"><img src="img/c1-b.png" width="578" height="218" alt="Real app with a drawn change · While he waits, the Leave War shows no PO and counts 5 pilots."></button><figcaption>Real app with a drawn change · While he waits, the Leave War shows no PO and counts 5 pilots.</figcaption></figure>
+</section></article>
+<article id="b6"><h2><span class="id">B6</span><span>Which squadron should a grey Undo name?</span></h2>
+<p class="example"><b>Example</b> On 142, Saber (master admin) types “Brief at 9” in Remarks for Drifter (142 member). On 149, he changes “Dental appt” to “Brief at 10” for Gannet (149 member). Then he picks 150.</p>
+<figure class=""><button class="pic" type="button" data-name="Today · Undo on 150" aria-label="Enlarge picture · Today · Undo on 150"><img src="img/b6now.png" width="970" height="248" alt="Real app · Undo on 150 still offers the change on 149. Once that’s fixed, the arrow will be grey."></button><figcaption>Real app · Undo on 150 still offers the change on 149. Once that’s fixed, the arrow will be grey.</figcaption></figure>
+<p class="step">This is rare. He has to switch between three squadrons. Switching alone shows no message. On a computer, he rests the mouse on the grey arrow to see why he can’t undo anything here.</p>
+<section class="a"><h3><span>A (recommended)</span> Name just the last squadron he changed and can still pick.</h3>
+<figure class=""><button class="pic" type="button" data-name="A · Last change" aria-label="Enlarge picture · A · Last change"><img src="img/b6a.png" width="970" height="248" alt="Real app with a drawn change · The hint points him to 149."></button><figcaption>Real app with a drawn change · The hint points him to 149.</figcaption></figure>
+<p>If he can’t pick any of them, it says “Nothing to undo.”</p>
+<p>For Redo, the hint is “Pick 149 to redo what you undid there.”</p></section>
+<section class="b"><h3><span>B</span> Name every squadron he can pick with a change to undo.</h3>
+<figure class=""><button class="pic" type="button" data-name="B · Both squadrons" aria-label="Enlarge picture · B · Both squadrons"><img src="img/b6b.png" width="970" height="248" alt="Real app with a drawn change · He can see both choices, but the list could grow."></button><figcaption>Real app with a drawn change · He can see both choices, but the list could grow.</figcaption></figure>
+</section></article>
+<article id="b7"><h2><span class="id">B7</span><span>Where should he undo adding 150?</span></h2>
+<p class="example"><b>Example</b> Saber (master admin) picks “+ New squadron” on 142, adds 150 and switches to it. He opens Edit Schedule and presses Undo. This comes up only when someone adds a squadron.</p>
+<figure class="tall"><button class="pic" type="button" data-name="Today · Back on 142" aria-label="Enlarge picture · Today · Back on 142"><img src="img/b7now.png" width="804" height="1748" alt="Real app · 150 disappears. He’s back on 142 with “Undid: adding a squadron”."></button><figcaption>Real app · 150 disappears. He’s back on 142 with “Undid: adding a squadron”.</figcaption></figure>
+<p class="step">Suppose he adds a flying wave on 150. If he stays there, Undo removes the wave first. If he switches to 142 instead, one press removes 150 straight away. Redo brings it back with the wave.</p>
+<section class="a"><h3><span>A (recommended)</span> Only on 142, where he added it.</h3>
+<figure class=""><button class="pic" type="button" data-name="A · On 150" aria-label="Enlarge picture · A · On 150"><img src="img/b7a.png" width="970" height="248" alt="Real app with a drawn change · With nothing left to undo on 150, the grey arrow points him back to 142."></button><figcaption>Real app with a drawn change · With nothing left to undo on 150, the grey arrow points him back to 142.</figcaption></figure>
+<p>If 150 has work on it, Undo says no: “Undo your changes on 150 first.”</p>
+<div class="pair">
+<figure class="short"><button class="pic" type="button" data-name="A · Work on 150" aria-label="Enlarge picture · A · Work on 150"><img src="img/b7stop.png" width="516" height="166" alt="Real app with a drawn change · On 142, the warning keeps 150 and its work in place."></button><figcaption>Real app with a drawn change · On 142, the warning keeps 150 and its work in place.</figcaption></figure>
+<figure class="confirm"><button class="pic" type="button" data-name="A · No work left" aria-label="Enlarge picture · A · No work left"><img src="img/b7done.png" width="370" height="166" alt="Real app with a drawn change · Once 150 is empty, he sees “Undid: adding 150”."></button><figcaption>Real app with a drawn change · Once 150 is empty, he sees “Undid: adding 150”.</figcaption></figure>
+</div></section>
+<section class="b"><h3><span>B</span> Keep Undo available on 150 too.</h3>
+<p>He can remove the squadron he’s looking at. That takes him back to 142, as it does today.</p></section></article>
+<article id="b9"><h2><span class="id">B9</span><span>Should the Refresh card show even with no window open?</span></h2>
+<p class="example"><b>Example</b> Hunter (142 admin) leaves the Leave War open on his phone overnight. No window is open over the grid. Imagine he moves to 149 at midnight on Thu 16 Jul.</p>
+<figure class=""><button class="pic" type="button" data-name="Before the move" aria-label="Enlarge picture · Before the move"><img src="img/b9before.png" width="804" height="310" alt="Real app · He’s on 142 on Wed 15 Jul. The app can’t move him to another squadron on screen yet."></button><figcaption>Real app · He’s on 142 on Wed 15 Jul. The app can’t move him to another squadron on screen yet.</figcaption></figure>
+<p class="step">Your rule says the app stops and asks him to refresh if his squadron changes or a right is taken away. Should the new card appear even here?</p>
+<section class="a"><h3><span>A (recommended)</span> Yes. Show the card even with no window open.</h3>
+<p>He sees why he has to sign in again. Being given a right never interrupts him.</p>
+<figure class="tall"><button class="pic" type="button" data-name="A · Refresh" aria-label="Enlarge picture · A · Refresh"><img src="img/b9a.png" width="804" height="1748" alt="Real app with a drawn change · The card appears over the grid as soon as he moves."></button><figcaption>Real app with a drawn change · The card appears over the grid as soon as he moves.</figcaption></figure>
+</section>
+<section class="b"><h3><span>B</span> Show the card only if he had a window open.</h3>
+<p>Here he carries on without signing in again and could miss the change.</p></section></article>
+<article id="b10"><h2><span class="id">B10</span><span>Should the card give the date of the move?</span></h2>
+<p class="example"><b>Example</b> Hunter (149 member after the move) first reads the card on Sat 18 Jul, two days after he moved. A move can’t happen on screen yet. These are two ways the card could read.</p>
+<section class="a"><h3><span>A (recommended)</span> Say “now” and give the date.</h3>
+<figure class=""><button class="pic" type="button" data-name="A · Date of the move" aria-label="Enlarge picture · A · Date of the move"><img src="img/b10a.png" width="804" height="414" alt="Real app with a drawn change · Even on Saturday, he can tell he moved on Thursday."></button><figcaption>Real app with a drawn change · Even on Saturday, he can tell he moved on Thursday.</figcaption></figure>
+<p>The app’s other notes about a move would say it the same way.</p></section>
+<section class="b"><h3><span>B</span> Keep “from today” and “at midnight”, as you approved.</h3>
+<figure class=""><button class="pic" type="button" data-name="B · Approved wording" aria-label="Enlarge picture · B · Approved wording"><img src="img/b10old.png" width="804" height="414" alt="Real app with a drawn change · On Saturday, “from today” could make him think he moved that morning."></button><figcaption>Real app with a drawn change · On Saturday, “from today” could make him think he moved that morning.</figcaption></figure>
+</section></article>
+<div id="part2"><h2>Your rules already answer these</h2>
+<p>These five follow rules you’ve already given, so there’s nothing to answer unless you want one to work differently.</p>
+<article id="b8"><div><h3><span class="id">B8</span> Grey Undo or Redo</h3><p>On a phone, tapping a grey arrow shows the reason at the foot of the screen.</p></div>
+<figure class=""><button class="pic" type="button" data-name="Phone · Undo" aria-label="Enlarge picture · Phone · Undo"><img src="img/b8a.png" width="804" height="264" alt="Real app with a drawn change · A tap before his first change shows “Nothing to undo.”"></button><figcaption>Real app with a drawn change · A tap before his first change shows “Nothing to undo.”</figcaption></figure></article>
+<article id="b11"><div><h3><span class="id">B11</span> A save is waiting</h3><p>Refresh tries to save once more before it reloads the page.</p></div></article>
+<article id="c2"><div><h3><span class="id">C2</span> An OIL award</h3><p>The award leaves out “Given by” if nobody typed a name and “Reason” if it’s blank.</p></div>
+<figure class=""><button class="pic" type="button" data-name="OIL · Award" aria-label="Enlarge picture · OIL · Award"><img src="img/c2-a.png" width="754" height="338" alt="Real app with a drawn change · “Entered by” follows the reason for the day of earned leave."></button><figcaption>Real app with a drawn change · “Entered by” follows the reason for the day of earned leave.</figcaption></figure></article>
+<article id="c3"><div><h3><span class="id">C3</span> Track flex</h3><p>The switch stays as it is. The heading already says only an admin can change it.</p></div>
+<figure class=""><button class="pic" type="button" data-name="Tracker · Flex settings" aria-label="Enlarge picture · Tracker · Flex settings"><img src="img/c3-now.png" width="784" height="286" alt="Real app · A member sees the explanation above the switch."></button><figcaption>Real app · A member sees the explanation above the switch.</figcaption></figure></article>
+<article id="c4"><div><h3><span class="id">C4</span> Post out</h3><p>After Post out, a short message appears only if the PO days are off screen.</p></div>
+<figure class=""><button class="pic" type="button" data-name="Leave War · Post out" aria-label="Enlarge picture · Leave War · Post out"><img src="img/c4-b.png" width="578" height="160" alt="Real app with a drawn change · With November in view, the message gives the December date."></button><figcaption>Real app with a drawn change · With November in view, the message gives the December date.</figcaption></figure></article>
+</div></main>
+<dialog aria-label="Picture viewer"><header><strong></strong><button id="close" type="button">Close</button></header><div id="pane" tabindex="0"><img id="large" alt=""></div></dialog>
+<script>
+const modal=document.querySelector('dialog'), pane=document.querySelector('#pane'),big=document.querySelector('#large'),closeBtn=document.querySelector('#close')
+let trigger
+for(const b of document.querySelectorAll('.pic')){
+ b.addEventListener('click',()=>{
+  trigger=b
+  const i=b.querySelector('img')
+  big.className='';big.src=i.src;big.alt=i.alt
+  modal.querySelector('strong').textContent=b.closest('article').id.toUpperCase()+' · '+b.dataset.name
+  modal.showModal()
+  pane.scrollTo(0,0)
+  closeBtn.focus({preventScroll:true})
+ })
+}
+closeBtn.onclick=()=>modal.close()
+modal.onclose=()=>trigger.focus({preventScroll:true})
+big.onclick=e=>{
+ const r=big.getBoundingClientRect(),x=(e.clientX-r.x)/r.width,y=(e.clientY-r.y)/r.height
+ big.classList.toggle('zoom')
+ pane.scrollTo(big.offsetWidth*x-pane.clientWidth/2,big.offsetHeight*y-pane.clientHeight/2)
+}
+</script></body></html>
+

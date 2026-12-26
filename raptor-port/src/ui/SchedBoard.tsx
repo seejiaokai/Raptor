@@ -3,6 +3,8 @@
    builders in an effect and re-hung on every store change, and the board's
    own delegated handlers are attached to #sbBoard. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { hang, tabEnds } from './hang'
 import { DAYS } from '../engine/data'
 import { shortYear } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
@@ -23,7 +25,8 @@ import { versionFaceWarn } from '../engine/validate'
 import { isDraftVer, draftVerLabel } from '../engine/drafts'
 import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
 import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, type PanelKids } from './dayswap'
-import { useSheetFocus, useEscClose, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
+import { useSheet, keysNow, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
+import { cxDrawn, sortAllDrawn } from './windrawn'
 import { wireBoardEscape } from './boardescape'
 import { reconcileMissionRoleOffer } from './mission-role-offer'
 import { notify } from '../state/store'
@@ -38,6 +41,7 @@ import { useBoardVersion, useVersion, useUndoVersion } from './useStore'
 import { UndoPair, SyncChip, BellButton } from './topbits'
 import { globalUndoEngine } from './topstate'
 import { SaveBand } from './SaveStatus'
+import { sqnNum } from './export'
 import { OilBand } from './OilWaitSheet'
 import { clickedOutside } from './outside'
 import { wirePinch } from './pinchzoom'
@@ -90,6 +94,9 @@ export function SchedBoard() {
      then does not also close the board. Closed with the board. */
   const [moreOpen, setMoreOpen] = useState(false)
   const moreRef = useRef<HTMLSpanElement | null>(null)
+  /* THE MENU IS DRAWN ON THE PAGE, NOT IN THE BOARD (chat 530, 23 Dec 26; ui/hang.ts): the board is the ground and never rises, so a menu
+     inside it was covered by a window opened before it (Changes, ALL AVAIL), and pressing ⋯ seemed to do nothing */
+  const moreMenu = useRef<HTMLDivElement | null>(null)
   /* THE ⋯ MENU BY THE KEYS (owner D1646, 5 Nov 26 — the board's small menus by the keyboard; [BOARD-KEYS-LEFT]'s roll-call of
      7 Nov 26 found this one, drawn only at a phone's width — a narrow window at a desk, a tablet with a keyboard — not yet
      reached): opened by Enter, Space or ↓ on ⋯ the keys go onto its first item and ↑ ↓ move round it, as in the board's other
@@ -98,7 +105,7 @@ export function SchedBoard() {
      week's ⋯ does (ScheduleInsightsMenu.tsx). Opened or picked by the mouse or a finger, nothing of this happens. */
   const moreKeys = useRef(false)
   /* the one list-maker the board's other menus use (sheetfocus.ts menuItems — the tidy-up filed with [BOARD-KEYS-LOOKS]) */
-  const moreItems = () => { const m = moreRef.current?.querySelector<HTMLElement>('.sb-moremenu'); return m ? menuItems(m) : [] }
+  const moreItems = () => (moreMenu.current ? menuItems(moreMenu.current) : [])
   const moreBack = () => moreRef.current?.querySelector<HTMLElement>('#sbMore')?.focus({ preventScroll: true })
   useLayoutEffect(() => {
     if (!moreOpen || !moreKeys.current) return
@@ -110,11 +117,11 @@ export function SchedBoard() {
   useEffect(() => { if (!open) setMoreOpen(false) }, [open])
   useEffect(() => {
     if (!moreOpen) return
-    const down = (e: Event) => { if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false) }
+    const down = (e: Event) => { if (moreRef.current && !moreRef.current.contains(e.target as Node) && !moreMenu.current?.contains(e.target as Node)) setMoreOpen(false) }
     /* Escape in the one list, so it closes this menu alone, never the ALL AVAIL or changes window under it too (the code
        reads of 17 Nov 26, A — Drawer.tsx) */
-    const off = escCloses(() => moreRef.current?.querySelector<HTMLElement>('.sb-moremenu') ?? null, () => {
-      const inMenu = !!moreRef.current?.querySelector('.sb-moremenu')?.contains(document.activeElement)
+    const off = escCloses(() => moreMenu.current, () => {
+      const inMenu = !!moreMenu.current?.contains(document.activeElement)
       setMoreOpen(false)
       if (inMenu) moreBack()
     }, moreRef.current?.querySelector<HTMLElement>('#sbMore') ?? null)
@@ -132,20 +139,9 @@ export function SchedBoard() {
     else mq.addListener?.(wide)
     return () => { if (mq.removeEventListener) mq.removeEventListener('change', wide); else mq.removeListener?.(wide) }
   }, [moreOpen])
-  /* THE MENU OPENS WHOLE ON SCREEN (W18, 5 Oct 26). It hangs from the button's left edge; in the phone's Desktop layout
-     the board pans, and with the button near the right edge of the screen the menu ran off it. Measured as it opens,
-     before the first paint: if its right edge would pass the screen's, hang it from the button's right edge instead
-     (and back, should that side not fit either). The class lives on the menu's own node, which goes when it closes. */
-  useLayoutEffect(() => {
-    if (!moreOpen) return
-    const menu = moreRef.current?.querySelector<HTMLElement>('.sb-moremenu')
-    if (!menu) return
-    menu.classList.remove('end')
-    if (menu.getBoundingClientRect().right > window.innerWidth - 4) {
-      menu.classList.add('end')
-      if (menu.getBoundingClientRect().left < 4) menu.classList.remove('end')
-    }
-  }, [moreOpen])
+  /* THE MENU OPENS WHOLE ON SCREEN (W18, 5 Oct 26): from the button's left edge, or its right edge at the screen's side; and it follows the
+     button while the board scrolls or pans */
+  useLayoutEffect(() => (moreOpen && moreMenu.current && moreRef.current ? hang(moreMenu.current, moreRef.current) : undefined), [moreOpen])
 
   /* ESCAPE CLOSES THE BOARD AS ✓ DONE DOES, with the keyboard nowhere or on a button and nothing over the board
      ([BOARD-ESCAPE-CLOSE], 30 Oct 26 — the rules and why: ui/boardescape.ts). Listening only while the board is open.
@@ -161,8 +157,8 @@ export function SchedBoard() {
     const off = wireBoardEscape()
     /* the board's own box, held for the close below (it is one box for the board's life — `hidden`, never re-made) */
     const root = rootRef.current
-    const was = document.activeElement as HTMLElement | null
-    const back = was && was !== document.body && was.isConnected && !root?.contains(was) ? locate(was) : null
+    const was = keysNow()
+    const back = was && was.isConnected && !root?.contains(was) ? locate(was) : null
     /* OPENED BY THE KEYS — Enter or Space on the week's date ([BOARD-OPEN-BY-KEYS], board.ts openSchedulerByKeys): the
        keys go onto the board's own box (no ring of its own: a place for them to land, as a question sheet's box is), so
        the next Tab reaches the board's first button and not the week hidden behind it. The way back above is read first,
@@ -592,6 +588,11 @@ export function SchedBoard() {
           <b id="sbDay">{d ? d.dow.slice(0, 3) : ''}<span className="bl">{d ? d.dow.slice(3) : ''}</span></b> <span className="mono" id="sbDate">{d ? shortYear(d.dt) : ''}</span>
           {d && d.today ? <i className="sb-today" title="today" /> : null}
           <span className="bl"> · scheduler board</span>
+          {/* THE SQUADRON IN VIEW'S NUMBER (batch 1's second half §3 item 8, the approved drawing b1-2 —
+              docs/mock/2026-11-22-msq-b1-screens/img/b1-2-d.png, -p.png): a small grey number after the day title, the
+              schedule in view's (ui/export.ts sqnNum — never a written-in "142"), shown for every squadron as drawn.
+              Inside the title, so the bar's buttons do not move; on a phone it rides the title's ellipsis. */}
+          <span className="sb-sqn">{sqnNum('schedule')}</span>
         </div>
         {/* ARROWS AT THE EDGES, AND NO SWIPE (owner, 12 Aug 26 — "remove the
             swipe for the mobile scheduler board too. Just put arrows at the
@@ -653,9 +654,9 @@ export function SchedBoard() {
           <button className={'abtn sb-hltog' + ((HLSET.size || SEARCH) && !HLOPEN ? ' on' : '')} id="sbHl"
             aria-expanded={HLOPEN} aria-label="Highlight filters" title="Highlight by category / quals"
             onClick={() => { toggleHlOpen(); notify() }}><HlIcon /></button>
-          {/* the keys leaving the menu (a Tab out of its end, onto the search) close it, as the week's ⋯ does */}
+          {/* the keys leaving the button or the menu close it, as the week's ⋯ does */}
           <span className="sb-morewrap" ref={moreRef}
-            onBlur={e => { if (moreOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setMoreOpen(false) }}>
+            onBlur={e => { if (moreOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node) && !moreMenu.current?.contains(e.relatedTarget as Node)) setMoreOpen(false) }}>
             <button className={'abtn sb-more' + (moreOpen ? ' on' : '')} id="sbMore" aria-haspopup="menu" aria-expanded={moreOpen}
               aria-label="More — Sort all and the layout" title="Sort all · Phone / Desktop layout"
               onKeyDown={e => {
@@ -669,13 +670,14 @@ export function SchedBoard() {
               }}
               onClick={e => { const keys = pressedByKeys(e.currentTarget); if (!moreOpen) moreKeys.current = keys; setMoreOpen(!moreOpen) }}>⋯</button>
             {/* eslint-disable-next-line react-doctor/no-static-element-interactions -- the menu's own ↑ ↓, moving the keys between its items, which are the controls (each a button with role="menuitem") */}
-            {moreOpen && <div className="sb-moremenu" id="sbMoreMenu" role="menu"
+            {moreOpen && createPortal(<div className="sb-moremenu onpage" id="sbMoreMenu" role="menu" ref={moreMenu}
               onKeyDown={e => {
                 /* a held Enter opens the menu and picks nothing: its repeat lands on the first item the keys were put on
                    (the Opus read's question 2, 8 Nov 26 — as in the board's other menus, sheetfocus.ts menuKeys) */
                 if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return }
-                if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey) return
                 const list = moreItems(), i = list.indexOf(document.activeElement as HTMLButtonElement)
+                if (tabEnds(e, list, () => { setMoreOpen(false); moreBack() })) return
+                if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey) return
                 if (i < 0) return
                 e.preventDefault()
                 list[(i + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]!.focus({ preventScroll: true })
@@ -687,7 +689,7 @@ export function SchedBoard() {
               <button className="sb-moreitem" id="sbMoreWide" role="menuitem"
                 onClick={e => { morePick(e); toggleWide(); notify() }}>{/* the layout switch drawn, a phone or a screen — an iPhone drew 📱 / 🖥 in colour (owner D1703, 5 Nov 26) */}
                 <span className="bi">{SBWIDE ? <PhoneIcon /> : <DesktopIcon />}</span> {SBWIDE ? 'Phone layout' : 'Desktop layout'}</button>
-            </div>}
+            </div>, document.body)}
           </span>
           <div className="searchbox sb-search"><SrchIcon /><input id="searchB" placeholder="name / callsign" aria-label="Search by name or callsign"
             onInput={e => { setSearch((e.target as HTMLInputElement).value); notify() }} /></div>
@@ -914,7 +916,7 @@ export function CxDialog() {
   const addRef = useRef<HTMLInputElement>(null)
   const [editing, setEditing] = useState(false)
   const [armReset, setArmReset] = useState(false)
-  const open = CXT != null
+  const open = cxDrawn()   // CXT != null — the one predicate the guard reads too (ui/windrawn.ts)
   const on = open && !!CXT.o.cx
   const what = open ? (CXT.label || 'this line') : ''
   const canEdit = canEditSched()
@@ -923,7 +925,7 @@ export function CxDialog() {
      dialog closes (the walk of 24 Oct 26, D13: with the box focused first, the helper saw the keys already inside and
      left them on the page when the dialog went) */
   const cxBox = useRef<HTMLDivElement>(null)
-  useSheetFocus(cxBox, open, () => inRef.current)
+  useSheet(cxBox, open, () => { setCxt(null); notify() }, () => inRef.current)
   useEffect(() => { if (open) unit.current = UNIT }, [open])
   useEffect(() => { if (open && inRef.current) { inRef.current.value = (CXT.o.cxr || ''); inRef.current.focus() } }, [open])
   /* dropping edit mode when the dialog closes so it never reopens mid-edit */
@@ -952,7 +954,7 @@ export function CxDialog() {
         <div className="cxbody">
           <label className="cxlead" htmlFor="cxReason">CX DUE</label>
           <input id="cxReason" ref={inRef} placeholder="" autoComplete="off" aria-label="Reason for cancellation"
-            onKeyDown={e => { if (e.key === 'Enter') cxCommit(true, (e.target as HTMLInputElement).value); if (e.key === 'Escape') close() }} />
+            onKeyDown={e => { if (e.key === 'Enter') cxCommit(true, (e.target as HTMLInputElement).value) }} />
           <div className="cxhint">Reads <b>CX DUE &lt;reason&gt;</b> on the line. Leave it blank for a plain CX.</div>
           {!editing
             ? <div className="cxquick" id="cxQuick">
@@ -965,7 +967,11 @@ export function CxDialog() {
                   {CXR_CFG.map((q, i) => (
                     <div className="cxedit-row" key={i + ':' + q}>
                       <input className="cxedit-name" defaultValue={q} aria-label={'Cancel reason ' + (i + 1)} maxLength={24}
-                        onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
+                        onKeyDown={e => {
+                          const b = e.target as HTMLInputElement
+                          if (e.key === 'Enter') b.blur()
+                          else if (e.key === 'Escape') b.value = q   // the old name back first (D550, D1011); closing the window would leave the box, and leaving it saves
+                        }}
                         onBlur={e => {
                           if (unit.current !== UNIT) return
                           const v = e.target.value.trim()
@@ -1010,15 +1016,14 @@ export function CxDialog() {
 export function SortAllDialog() {
   useVersion()
   const di = SORTALL
-  const open = di != null
-  const d = open ? DAYS[di] : null
+  const open = sortAllDrawn()   // SORTALL != null — the one predicate the guard reads too (ui/windrawn.ts)
+  const d = open && di != null ? DAYS[di] : null
   const close = () => cancelSortAll()
   /* the dialog takes the keyboard when it opens and keeps it (RF2 — ui/sheetfocus.ts) — and Escape closes it, as Cancel, ✕
-     and a press outside do (owner D1646, 5 Nov 26 — [BOARD-KEYS-LEFT] (5); heard before the board's own Escape, which waits
-     for it — boardescape.ts) */
+     and a press outside do (owner D1646, 5 Nov 26 — [BOARD-KEYS-LEFT] (5); in the app's one list, so before the board, the
+     ground it stands on — boardescape.ts) */
   const sortBox = useRef<HTMLDivElement>(null)
-  useSheetFocus(sortBox, open)
-  useEscClose(sortBox, open, close)
+  useSheet(sortBox, open, close)
   return (
     /* the shade behind the box, as the cancel dialog's above (role="presentation") */
     <div className="airpop" id="sortAllPop" role="presentation" hidden={!open}

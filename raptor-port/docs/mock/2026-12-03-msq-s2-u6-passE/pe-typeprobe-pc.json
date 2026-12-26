@@ -1,0 +1,36 @@
+{
+ "start": 1500,
+ "tap": {
+  "ys": [
+   1500,
+   1163
+  ],
+  "calls": [],
+  "pad": "118.2px",
+  "boxTop": 79
+ },
+ "key1": {
+  "ys": [
+   475
+  ],
+  "calls": [],
+  "pad": "118.2px",
+  "boxTop": 79
+ },
+ "key2": {
+  "ys": [
+   0
+  ],
+  "calls": [],
+  "pad": "118.2px",
+  "boxTop": 146
+ },
+ "emptied": {
+  "ys": [
+   0
+  ],
+  "calls": [],
+  "pad": "118.2px",
+  "boxTop": 146
+ }
+}

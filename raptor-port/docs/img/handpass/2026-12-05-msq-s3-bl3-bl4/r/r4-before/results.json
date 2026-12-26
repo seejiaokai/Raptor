@@ -1,0 +1,55 @@
+{
+ "lot": "r4-before",
+ "base": "http://localhost:4788",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T05:19:08.155Z",
+ "results": [
+  {
+   "id": "R4a AS IT WAS (build a283): Saber sends a report from Help — listed? the bell lit?",
+   "verdict": "RECORD",
+   "saw": {
+    "before": {
+     "lit": false,
+     "log": []
+    },
+    "send": {
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "cat": "Inputs & calendar"
+    },
+    "listed": true,
+    "lit": [
+     true,
+     true
+    ],
+    "list": {
+     "head": "1 report, newest first.",
+     "rows": [
+      {
+       "id": "bmrifeojzxbtqsf",
+       "t": "142Inputs & calendar13/7 07:30 · SaberWalk R4a: Saber's own report from Help.",
+       "isNew": false
+      }
+     ]
+    }
+   },
+   "pics": [
+    "R4a-saber-send-0.png",
+    "R4a-saber-send.png",
+    "04-R4a-saber-bar-after.png",
+    "05-R4a-saber-bell-after.png",
+    "06-R4a-saber-bug-reports.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

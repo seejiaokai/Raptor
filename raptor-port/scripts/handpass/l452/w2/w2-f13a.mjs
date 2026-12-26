@@ -1,0 +1,15 @@
+// w2-f13a v1 - explore: Ranger files inputs; Hunter on Edit Schedule: where is "→ Unavail"
+import { mk, done, closeAll, say, shot, signIn, signOut, go, sleep, J, vis, hit, press, noteNow } from './w2-lib.mjs'
+say('w2-f13a v1')
+const s = await mk({ phone: false })
+await signIn(s, 'us'); await go(s, 'inputs'); await sleep(900); if (await vis(s, '#inListBtn').count()) await hit(s, '#inListBtn', 700)
+await hit(s, '#inNew', 800)
+say('TYPES', J(await s.page.evaluate(() => [...document.querySelectorAll('#inpEditType option')].map(o => o.textContent.trim()))))
+say('GOES TO present', await s.page.evaluate(() => [...document.querySelectorAll('#inpEditWin label, .inpedwin label, .inpedwin [data-testid]')].map(e => (e.dataset.testid || '') + '|' + e.textContent.trim().slice(0, 30)).slice(0, 30).join(' ; ')))
+await s.page.keyboard.press('Escape'); await sleep(300)
+await signOut(s)
+await signIn(s, 'ad2'); await go(s, 'editsched'); await sleep(1500)
+await shot(s, 'f13a-editsched')
+say('ACCB', J(await s.page.evaluate(() => [...document.querySelectorAll('button.accb')].map(b => b.dataset.acc + '|' + b.textContent + '|' + (b.getBoundingClientRect().width > 1)))))
+say('TOP', await s.page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.getBoundingClientRect().width > 1 && /inputs|personal|unavail/i.test(b.textContent + b.id)).slice(0, 20).map(b => b.id + '|' + b.textContent.trim().slice(0, 30)).join(' ; ')))
+await done(s); await closeAll()

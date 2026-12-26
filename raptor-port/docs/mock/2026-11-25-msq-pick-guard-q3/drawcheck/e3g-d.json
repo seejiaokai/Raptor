@@ -1,0 +1,1167 @@
+{
+ "state": "e3g-d",
+ "drawing": {
+  "script": "scripts/drawcheck/msq-s3-display-redraw.mjs",
+  "shot": "e3g-d-display-crop"
+ },
+ "recorded": "2026-12-05T15:52:22.232Z",
+ "drawnOn": "redrawn by msq-s3-display-redraw.mjs on claude/msq-s3-bell-next at 53854a6e4 plus its uncommitted BL2 changes (bundle index-D6ffHggB.js)",
+ "checkout": "53854a6e4",
+ "viewport": {
+  "w": 1536,
+  "h": 864
+ },
+ "dpr": 2,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "rail-data": {
+   "found": true,
+   "count": 5,
+   "box": {
+    "x": 328,
+    "y": 375,
+    "w": 244,
+    "h": 58
+   },
+   "ink": {
+    "x": 389,
+    "y": 388.3,
+    "w": 90.5,
+    "h": 30
+   },
+   "text": "Data Storage & cleanup",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(20, 24, 29)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "3px solid rgba(0, 0, 0, 0)"
+    ],
+    "corners": [
+     "11px",
+     "11px",
+     "11px",
+     "11px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13.3333px",
+    "spacing": "normal"
+   },
+   "tag": "button.adm-cat"
+  },
+  "rail-display": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 328,
+    "y": 441,
+    "w": 244,
+    "h": 58
+   },
+   "ink": {
+    "x": 389,
+    "y": 454.3,
+    "w": 86.2,
+    "h": 30
+   },
+   "text": "Display Squadron colours",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(32, 38, 46)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "3px solid rgb(59, 198, 232)"
+    ],
+    "corners": [
+     "11px",
+     "11px",
+     "11px",
+     "11px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13.3333px",
+    "spacing": "normal"
+   },
+   "tag": "button.adm-cat.on"
+  },
+  "rail-display-name": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 389,
+    "y": 454.3,
+    "w": 86.2,
+    "h": 15
+   },
+   "ink": {
+    "x": 389,
+    "y": 454.3,
+    "w": 47.1,
+    "h": 15
+   },
+   "text": "Display",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "650 13.5px",
+    "spacing": "-0.135px"
+   },
+   "tag": "span.adm-cat-l"
+  },
+  "rail-display-sub": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 389,
+    "y": 471.3,
+    "w": 86.2,
+    "h": 14.3
+   },
+   "ink": {
+    "x": 389,
+    "y": 472.3,
+    "w": 86.2,
+    "h": 12
+   },
+   "text": "Squadron colours",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 11px",
+    "spacing": "normal"
+   },
+   "tag": "span.adm-cat-s"
+  },
+  "pane": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 590,
+    "y": 75,
+    "w": 618,
+    "h": 453
+   },
+   "ink": {
+    "x": 607,
+    "y": 89,
+    "w": 439.4,
+    "h": 403.3
+   },
+   "text": "Display Squadron colours How each squadron looks on your bell. Only you see your colours. 142 149 Colour Brightness Save Reset 150 Preview Nothing new Show 142 149 150",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(20, 24, 29)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "12px",
+     "12px",
+     "12px",
+     "12px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.adm-pane"
+  },
+  "pane-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 89,
+    "w": 64.7,
+    "h": 17
+   },
+   "ink": {
+    "x": 607,
+    "y": 89,
+    "w": 64.7,
+    "h": 17
+   },
+   "text": "Display",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(59, 198, 232)",
+     "0px none rgb(59, 198, 232)",
+     "0px none rgb(59, 198, 232)",
+     "0px none rgb(59, 198, 232)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(59, 198, 232)",
+    "align": "start",
+    "justify": "normal",
+    "font": "700 13px",
+    "spacing": "1.82px"
+   },
+   "tag": "h3"
+  },
+  "grid": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 136,
+    "w": 584,
+    "h": 375
+   },
+   "ink": {
+    "x": 607,
+    "y": 136,
+    "w": 439.4,
+    "h": 356.3
+   },
+   "text": "Squadron colours How each squadron looks on your bell. Only you see your colours. 142 149 Colour Brightness Save Reset 150 Preview Nothing new Show 142 149 150",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "colours-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 136,
+    "w": 196,
+    "h": 14
+   },
+   "ink": {
+    "x": 607,
+    "y": 136,
+    "w": 137.1,
+    "h": 14
+   },
+   "text": "Squadron colours",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "lead": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 160,
+    "w": 196,
+    "h": 33
+   },
+   "ink": {
+    "x": 607,
+    "y": 160,
+    "w": 186.6,
+    "h": 31.5
+   },
+   "text": "How each squadron looks on your bell. Only you see your colours.",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 11px",
+    "spacing": "-0.065px"
+   },
+   "tag": "p.adm-note"
+  },
+  "row-142": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 205,
+    "w": 196,
+    "h": 47
+   },
+   "ink": {
+    "x": 613,
+    "y": 221.3,
+    "w": 19.1,
+    "h": 12
+   },
+   "text": "142",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "box-142": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 221.3,
+    "w": 31.1,
+    "h": 13.5
+   },
+   "ink": {
+    "x": 613,
+    "y": 221.3,
+    "w": 19.1,
+    "h": 12
+   },
+   "text": "142",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(242, 140, 40, 0.16)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(242, 140, 40, 0.6)",
+     "1px solid rgba(242, 140, 40, 0.6)",
+     "1px solid rgba(242, 140, 40, 0.6)",
+     "1px solid rgba(242, 140, 40, 0.6)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(242, 140, 40)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 8.5px",
+    "spacing": "0.68px"
+   },
+   "tag": "span.bl-sqn"
+  },
+  "swatch-142": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 650.1,
+    "y": 217,
+    "w": 22,
+    "h": 22
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(242, 140, 40)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "50%",
+     "50%",
+     "50%",
+     "50%"
+    ],
+    "shadow": "rgba(255, 255, 255, 0.18) 0px 0px 0px 1px inset",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "row-149": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 593,
+    "y": 252,
+    "w": 224,
+    "h": 212
+   },
+   "ink": {
+    "x": 607,
+    "y": 268.3,
+    "w": 105.7,
+    "h": 174.7
+   },
+   "text": "149 Colour Brightness Save Reset",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "12px",
+     "12px",
+     "12px",
+     "12px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "box-149": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 268.3,
+    "w": 31.1,
+    "h": 13.5
+   },
+   "ink": {
+    "x": 613,
+    "y": 268.3,
+    "w": 19.1,
+    "h": 12
+   },
+   "text": "149",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(212, 175, 55, 0.16)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(212, 175, 55, 0.6)",
+     "1px solid rgba(212, 175, 55, 0.6)",
+     "1px solid rgba(212, 175, 55, 0.6)",
+     "1px solid rgba(212, 175, 55, 0.6)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(212, 175, 55)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 8.5px",
+    "spacing": "0.68px"
+   },
+   "tag": "span.bl-sqn"
+  },
+  "swatch-149": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 650.1,
+    "y": 264,
+    "w": 22,
+    "h": 22
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(212, 175, 55)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "50%",
+     "50%",
+     "50%",
+     "50%"
+    ],
+    "shadow": "rgba(255, 255, 255, 0.18) 0px 0px 0px 1px inset",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "row-150": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 464,
+    "w": 196,
+    "h": 47
+   },
+   "ink": {
+    "x": 613,
+    "y": 480.3,
+    "w": 19.1,
+    "h": 12
+   },
+   "text": "150",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "box-150": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 480.3,
+    "w": 31.1,
+    "h": 13.5
+   },
+   "ink": {
+    "x": 613,
+    "y": 480.3,
+    "w": 19.1,
+    "h": 12
+   },
+   "text": "150",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(59, 130, 246, 0.16)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(59, 130, 246, 0.6)",
+     "1px solid rgba(59, 130, 246, 0.6)",
+     "1px solid rgba(59, 130, 246, 0.6)",
+     "1px solid rgba(59, 130, 246, 0.6)"
+    ],
+    "corners": [
+     "3px",
+     "3px",
+     "3px",
+     "3px"
+    ],
+    "shadow": "none",
+    "color": "rgb(59, 130, 246)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 8.5px",
+    "spacing": "0.68px"
+   },
+   "tag": "span.bl-sqn"
+  },
+  "swatch-150": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 650.1,
+    "y": 476,
+    "w": 22,
+    "h": 22
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(59, 130, 246)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "50%",
+     "50%",
+     "50%",
+     "50%"
+    ],
+    "shadow": "rgba(255, 255, 255, 0.18) 0px 0px 0px 1px inset",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span"
+  },
+  "colour-label": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 607,
+    "y": 298,
+    "w": 196,
+    "h": 14
+   },
+   "ink": {
+    "x": 607,
+    "y": 298,
+    "w": 45.1,
+    "h": 14
+   },
+   "text": "Colour",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 10px",
+    "spacing": "1px"
+   },
+   "tag": "label"
+  },
+  "hue": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 616,
+    "y": 321,
+    "w": 178,
+    "h": 14
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "linear-gradient(90deg, rgb(255, 0, 0), rgb(255, 255, 0) 16.7%, rgb(0, 255, 0) 33.3%, rgb(0, 255, 255) 50%, rgb(0, 0, 255",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "hue-handle": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 628.7,
+    "y": 318,
+    "w": 20,
+    "h": 20
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(212, 175, 55)",
+    "image": "",
+    "edge": [
+     "2px solid rgb(255, 255, 255)",
+     "2px solid rgb(255, 255, 255)",
+     "2px solid rgb(255, 255, 255)",
+     "2px solid rgb(255, 255, 255)"
+    ],
+    "corners": [
+     "50%",
+     "50%",
+     "50%",
+     "50%"
+    ],
+    "shadow": "rgba(0, 0, 0, 0.6) 0px 1px 4px 0px",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "bright-label": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 607,
+    "y": 360,
+    "w": 196,
+    "h": 14
+   },
+   "ink": {
+    "x": 607,
+    "y": 360,
+    "w": 68.8,
+    "h": 14
+   },
+   "text": "Brightness",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 10px",
+    "spacing": "1px"
+   },
+   "tag": "label"
+  },
+  "bright": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 616,
+    "y": 383,
+    "w": 178,
+    "h": 14
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "linear-gradient(90deg, rgb(32, 26, 9), rgb(212, 175, 55), rgb(246, 241, 223))",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "bright-handle": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 695,
+    "y": 380,
+    "w": 20,
+    "h": 20
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(212, 175, 55)",
+    "image": "",
+    "edge": [
+     "2px solid rgb(255, 255, 255)",
+     "2px solid rgb(255, 255, 255)",
+     "2px solid rgb(255, 255, 255)",
+     "2px solid rgb(255, 255, 255)"
+    ],
+    "corners": [
+     "50%",
+     "50%",
+     "50%",
+     "50%"
+    ],
+    "shadow": "rgba(0, 0, 0, 0.6) 0px 1px 4px 0px",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "save": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 422,
+    "w": 54,
+    "h": 28
+   },
+   "ink": {
+    "x": 620,
+    "y": 429,
+    "w": 28,
+    "h": 14
+   },
+   "text": "Save",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(59, 198, 232)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(59, 198, 232)",
+     "1px solid rgb(59, 198, 232)",
+     "1px solid rgb(59, 198, 232)",
+     "1px solid rgb(59, 198, 232)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(5, 42, 52)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.primary"
+  },
+  "reset": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 667,
+    "y": 422,
+    "w": 58.7,
+    "h": 28
+   },
+   "ink": {
+    "x": 680,
+    "y": 429,
+    "w": 32.7,
+    "h": 14
+   },
+   "text": "Reset",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  },
+  "preview-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 831,
+    "y": 136,
+    "w": 360,
+    "h": 14
+   },
+   "ink": {
+    "x": 831,
+    "y": 136,
+    "w": 58,
+    "h": 14
+   },
+   "text": "Preview",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "preview": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 831,
+    "y": 160,
+    "w": 360,
+    "h": 104
+   },
+   "ink": {
+    "x": 847,
+    "y": 183,
+    "w": 199.4,
+    "h": 67
+   },
+   "text": "Nothing new Show 142 149 150",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(20, 24, 29)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)"
+    ],
+    "corners": [
+     "10px",
+     "10px",
+     "10px",
+     "10px"
+    ],
+    "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.bell-list"
+  }
+ },
+ "approved": {
+  "picture": "e3g-d-display-crop.png",
+  "identical": false,
+  "differs": "sizes differ: 1816×960 and 1824×968"
+ }
+}

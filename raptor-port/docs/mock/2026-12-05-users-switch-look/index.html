@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin → Users: changing squadron opens its whole list — your look (draft)</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d1117; color: #e6edf3; font: 16px/1.5 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+  /* four sizes, each step at least 1.25 (as the drawing page of 4 Dec): title 28–38, section 22, body 16, small 14 */
+  h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 22px; margin: 34px 0 8px; }
+  p { margin: 6px 0; }
+  .now { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px 16px; }
+  .now ol { margin: 6px 0 0; padding-left: 22px; }
+  .now li { margin: 4px 0; }
+  .q { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 12px 16px; margin: 16px 0; }
+  .q h3 { margin: 0 0 6px; font-size: 16px; }
+  .letter { display: inline-block; min-width: 26px; padding: 0 6px; margin-right: 6px; border-radius: 6px; background: #1f6feb; color: #fff; text-align: center; font-weight: 700; }
+  .rec { color: #7ee787; font-weight: 600; }
+  figure { margin: 10px 0; }
+  figure img { width: 100%; height: auto; border: 1px solid #30363d; border-radius: 6px; cursor: zoom-in; }
+  figcaption { color: #9da7b3; font-size: 14px; margin-top: 4px; }
+  .num { font-weight: 700; color: #e6edf3; }
+  .note { color: #9da7b3; font-size: 14px; }
+  #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 9; }
+  #zoom.on { display: flex; }
+  #zoom img { max-width: 96vw; max-height: 86vh; }
+  #zoom button { margin-top: 12px; font: inherit; padding: 8px 22px; border-radius: 8px; border: 1px solid #30363d; background: #21262d; color: #e6edf3; }
+</style>
+</head>
+<body>
+<main>
+<h1>Admin → Users: changing squadron now opens its whole list</h1>
+<p class="note">Draft for your look. Every picture is the real app, on the build that was checked. Left is before, right is after, in each pair.</p>
+
+<div class="now">
+  <strong>What to look at now</strong>
+  <ol>
+    <li>Pictures 1 to 3: what you asked for, working. Nothing to answer.</li>
+    <li><span class="letter">A</span> The Filter's panel shuts when the squadron changes. <span class="rec">Recommend: keep.</span> <a href="#qa">Picture 4</a></li>
+    <li><span class="letter">B</span> Groups you folded or opened by hand stay as you left them. <span class="rec">Recommend: keep.</span> <a href="#qb">Picture 5</a></li>
+    <li><span class="letter">C</span> A half-typed new person stops the squadron change. <span class="rec">Recommend: keep.</span> <a href="#qc">Picture 6</a></li>
+    <li><span class="letter">D</span> Coming back to Users after a change made on another Admin card, it opens at the top. <span class="rec">Recommend: keep.</span> <a href="#qd">Picture 7</a></li>
+    <li><span class="letter">E</span> Going 142 → 149 → 142 on another card still clears 142's ticks and search. <span class="rec">Recommend: keep.</span> <a href="#qe">Picture 8</a></li>
+    <li><span class="letter">F</span> An Undo that takes the squadron you are on away lands on your own squadron, whole. <span class="rec">Recommend: keep.</span> <a href="#qf">Picture 9</a></li>
+  </ol>
+  <p class="note">If all six are fine as they are, "all as recommended" answers them.</p>
+</div>
+
+<h2>What changed</h2>
+<p>You are on 142's Users with WSOs ticked and "r" in the search. You pick 149 at TALON.</p>
+<figure><img src="1-pick.png" alt="Left: 142's Users narrowed, Filter · 1 lit, r in the search, Showing 12 of 32. Right: 149's Users after the pick, Filter plain, the search empty, People 10 whole."><figcaption><span class="num">1.</span> Left: 142, narrowed. Right: 149 after the pick: Filter plain, the search empty, all 10 people.</figcaption></figure>
+<p>The same when a bell line brings you to another squadron. Here Saber taps the line about Raven, a 149 WSO.</p>
+<figure><img src="2-bell.png" alt="Left: 142 narrowed. Right: 149's Users whole, Raven ringed in blue."><figcaption><span class="num">2.</span> Left: 142, narrowed. Right: 149, whole, with Raven ringed.</figcaption></figure>
+<p>Within one squadron nothing changed. Kestrel on 149 has Pilots ticked and "e" typed; pressing Others, then People, keeps both.</p>
+<figure><img src="3-within.png" alt="Left and right: 149's Users, Filter · 1 and e kept, Showing 4 of 8, on Others and on People."><figcaption><span class="num">3.</span> Others, then People: Filter · 1 and "e" stay, "Showing 4 of 8".</figcaption></figure>
+
+<h2>Six small points, each as it works now</h2>
+
+<div class="q" id="qa">
+  <h3><span class="letter">A</span>The Filter's panel, if open, shuts when the squadron changes</h3>
+  <p>When: you have the Filter open on 142 with WSOs ticked, and you pick 149. On 149 the panel is shut and nothing is ticked. <span class="rec">Recommend: keep.</span> The list is whole, so an open, empty panel would only cover it.</p>
+  <figure><img src="4-ra-panel.png" alt="Left: 142 with the Filter panel open, WSOs ticked. Right: 149 after the pick, the panel shut, Filter plain."><figcaption><span class="num">4.</span> Left: the panel open on 142. Right: 149 after the pick, the panel shut.</figcaption></figure>
+</div>
+
+<div class="q" id="qb">
+  <h3><span class="letter">B</span>Groups you fold or open by hand stay as you left them</h3>
+  <p>When: on 142 you open the "149 · 10 people" group lower down the page, pick 149, then pick 142 again. The group is still open. A group you shut ("Outgoing", say) stays shut on the other squadron too. Only the Filter's ticks and the search clear. <span class="rec">Recommend: keep.</span> A folded group hides nobody: its count still shows. Say if you would rather every squadron change put the groups back as a fresh page opens them.</p>
+  <figure><img src="5-rb-folds.png" alt="142's Users with the 149 · 10 people group opened by hand."><figcaption><span class="num">5.</span> 142, the "149 · 10 people" group opened by hand. After 149 and back to 142 it is still open.</figcaption></figure>
+</div>
+
+<div class="q" id="qc">
+  <h3><span class="letter">C</span>A half-typed new person stops the squadron change</h3>
+  <p>When: you are adding a person on 142, "Bandit" typed, and you pick 149. The pick is refused: "Blocked: add or cancel the new person, then pick 149." With nothing typed in the form, the pick goes through and the form closes. <span class="rec">Recommend: keep.</span> It matches an open row with a change, which already refuses the pick.</p>
+  <figure><img src="6-rc-form.png" alt="Left: the Add a person form with Bandit typed on 142. Right: the grey note Blocked: add or cancel the new person, then pick 149; still on 142."><figcaption><span class="num">6.</span> Left: Bandit typed. Right: the pick refused, still on 142. (The grey note sits over the page title while it shows, as it always has.)</figcaption></figure>
+</div>
+
+<div class="q" id="qd">
+  <h3><span class="letter">D</span>After a change made on another Admin card, Users opens at the top</h3>
+  <p>When: you narrow 142's Users, open Squadrons, pick 149 there, and go back to Users. It shows 149 from the top, People lit, the whole list. <span class="rec">Recommend: keep.</span></p>
+  <figure><img src="7-rd-card.png" alt="Left: the Squadrons card. Right: back on Users, 149 whole, at the top, People lit."><figcaption><span class="num">7.</span> Left: Squadrons, where 149 is picked. Right: back on Users, 149 whole, at the top.</figcaption></figure>
+</div>
+
+<div class="q" id="qe">
+  <h3><span class="letter">E</span>Going 142 → 149 → 142 on another card still clears 142</h3>
+  <p>When: 142's Users is narrowed, you go to Squadrons, pick 149 and then 142 again, and come back to Users. 142 opens whole, though you never saw 149's Users. <span class="rec">Recommend: keep.</span> It is what "every change of squadron" says.</p>
+  <figure><img src="8-re-roundtrip.png" alt="Left: the Squadrons card. Right: back on Users, 142 whole."><figcaption><span class="num">8.</span> Left: Squadrons, 149 then 142 picked. Right: 142's Users, whole.</figcaption></figure>
+</div>
+
+<div class="q" id="qf">
+  <h3><span class="letter">F</span>An Undo that takes the squadron away lands on your own, whole</h3>
+  <p>When: you make a squadron "150", pick it, type "r", then press Undo. 150 is gone; you land on 142's Users, whole, with "Undid: adding a squadron". <span class="rec">Recommend: keep.</span></p>
+  <figure><img src="9-rf-undo.png" alt="Left: 150's Users with r typed. Right: after Undo, 142's Users whole."><figcaption><span class="num">9.</span> Left: on 150, "r" typed. Right: after Undo, 142 whole.</figcaption></figure>
+</div>
+
+<p class="note">Not checked by pressing, because it cannot be pressed yet: your own move to another squadron at midnight. "Transfer to Sqn" is not built; a test checks that such a change clears the list too.</p>
+</main>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, larger"><button type="button">Close</button></div>
+<script>
+  const z = document.getElementById('zoom'), zb = z.querySelector('button'), zi = document.createElement('img')
+  z.insertBefore(zi, zb)
+  let from = null
+  document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => { from = im; zi.src = im.src; zi.alt = im.alt; z.classList.add('on'); zb.focus() }))
+  const shut = () => { z.classList.remove('on'); if (from) from.focus() }
+  zb.addEventListener('click', shut)
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) shut() })
+</script>
+</body>
+</html>

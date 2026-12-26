@@ -1056,7 +1056,7 @@ describe('an OIL question nobody has answered is said in the input’s window, a
     await openOn(g)
     const line = tid('oil-unanswered')
     expect(line).toBeTruthy()
-    expect(line!.textContent).toMatch(/Not answered yet — 17 Oct/)
+    expect(line!.textContent).toMatch(/Not answered yet: 17 Oct/)
     expect(line!.textContent, 'no man is named: the answer is the input’s').not.toContain(cs(a))
     expect(line!.textContent).not.toContain(cs(b))
     expect($('#inpEditPop')!.textContent, 'and "Your OIL" is gone from the window').not.toMatch(/Your OIL/i)
@@ -1078,7 +1078,7 @@ describe('an OIL question nobody has answered is said in the input’s window, a
     const h = await shared([a, member], { type: 'Duty', date: 'Oct 17', allday: true, s: 0, e: 1439, oil: { '2026-10-17': 1 }, remarks: 'answered' })
     await as('member')
     await openOn(g)
-    expect(tid('oil-unanswered')!.textContent).toMatch(/Not answered yet — 17 Oct/)
+    expect(tid('oil-unanswered')!.textContent).toMatch(/Not answered yet: 17 Oct/)
     expect(tid('oil-answer')).toBeNull()
     expect(tid('inped-takeout')).toBeTruthy()
     await act(async () => { setInpEdit(null); notify() })
@@ -1088,12 +1088,18 @@ describe('an OIL question nobody has answered is said in the input’s window, a
     expect($('#inpEditPop')!.textContent).not.toMatch(/Your OIL/i)
     expect(tid('inped-takeout')).toBeTruthy()
   })
-  it('one record with one day answered and another not: the answered line AND the unanswered one', async () => {
+  /* TURNED OVER BY D4356 (22 Dec 26 — "1A with 1 button"). It said "ONE button opens the question — not two that do the same":
+     they do not do the same any more. "Answer…" asks the unanswered day alone, "Change…" every day. */
+  it('one record with one day answered and another not: the answered line AND the unanswered one, each with its own button (D4356)', async () => {
     const r = await single({ type: 'Duty', date: 'Oct 17', endDate: 'Oct 18', allday: true, s: 0, e: 1439, oil: { '2026-10-17': 1 } })
     await openOn(r)
     expect(tid('oil-revise'), 'the answered day: Change…').toBeTruthy()
-    expect(tid('oil-unanswered')!.textContent).toMatch(/Not answered yet — 18 Oct/)
-    expect($$('#inpEditPop [data-testid="oil-answer"], #inpEditPop [data-testid="oil-revise"]'), 'ONE button opens the question — not two that do the same').toHaveLength(1)
+    expect(tid('oil-unanswered')!.textContent).toMatch(/Not answered yet: 18 Oct/)
+    await click(tid('oil-answer'))
+    expect(tid('oilconf-ask')!.textContent, 'the unanswered day alone').toMatch(/falls on Sun 18 Oct/)
+    await click(tid('oilconf-cancel'))
+    await click(tid('oil-revise'))
+    expect($('[data-testid="oilconf"] .upconf-h')!.textContent, 'every day').toMatch(/covers 2 non-working days/)
   })
   it('a reader who may not change the input is offered no "Answer…"', async () => {
     const r = await single({ type: 'Duty', date: 'Oct 17', allday: true, s: 0, e: 1439 })

@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+
+function Live() {
+  useVersion()
+  return <UsersPanel shown />
+}
+
+it.each(['hunter', 'ranger'] as const)(
+  'Escape returns to 142 after search opened %s and clearing search kept its editor open',
+  async who => {
+    signInAs('kestrel')
+
+    const page = render(<Live />)
+    const query = (selector: string) =>
+      page.container.querySelector<HTMLElement>(selector)
+
+    const need = (selector: string): HTMLElement => {
+      const element = query(selector)
+      if (!element) throw new Error(`Missing control: ${selector}`)
+      return element
+    }
+
+    const click = async (selector: string) => {
+      await act(async () => {
+        fireEvent.click(need(selector))
+      })
+    }
+
+    const find = async (value: string) => {
+      await act(async () => {
+        fireEvent.change(need('#accFind'), { target: { value } })
+      })
+    }
+
+    const heading =
+      '[data-testid="acc-folds"] [data-fold="u142"]'
+    const row =
+      '[data-testid="acc-folds"] .acc-list[data-unit="u142"] ' +
+      `.acc-row[data-person="${PID[who]}"]`
+
+    expect(need(heading).getAttribute('aria-expanded')).toBe('false')
+
+    await find(who === 'hunter' ? 'Hunter' : 'Ranger')
+    expect(need(heading).getAttribute('aria-expanded')).toBe('true')
+
+    await click(`${row} .acc-tap`)
+    await find('')
+
+    expect(query(`${row} .acc-edit`)).not.toBeNull()
+    expect(need(heading).getAttribute('aria-expanded')).toBe('true')
+
+    const cancel = need(`${row} #accEdCancel`)
+    cancel.focus()
+    expect(document.activeElement).toBe(cancel)
+
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    })
+
+    expect(query('.acc-edit')).toBeNull()
+    expect(need(heading).getAttribute('aria-expanded')).toBe('false')
+    expect(query(row)).toBeNull()
+    expect(document.activeElement).toBe(need(heading))
+  },
+)

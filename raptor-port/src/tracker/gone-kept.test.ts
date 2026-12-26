@@ -1,0 +1,289 @@
+// @vitest-environment jsdom
+/* A MAN DELETED ON ADMIN → USERS, ON THE TRACKER (owner D981, D299) — chat 599, 26 Dec 26, the second redesign.
+   The rule in one sentence: he stays on a course only if all his events there were done when that Tracker first found him
+   on it as a deleted man; from then on only a hand on the Tracker changes his place or his record there, and a file that
+   brings him in anew is judged the same way.
+   How: where he stays his own entry on that chart's list is marked (`goneKept`), and an import passes a marked entry by,
+   with his marks, dates, pace and lull periods (core.js leaveRunningCoursesNow, applyStudents). That he LEFT is not kept.
+   One file: `npx vitest run src/tracker/gone-kept.test.ts`. Its random companion: gone-random.test.ts.
+   KEEP = right at 5fa39c9966 too, and must stay so. FAULT = red there, for the reason its title says (the two of a file
+   opened where he is LIVING: red at cf01ad1795). */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import * as core from './app/core.js'
+import * as FMT from './app/fileFormat.js'
+import { setStorageImpl, setSaveHealth } from './storage.js'
+import { setPeople, setGonePeople, getGonePeople } from './people.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+import { wireRows } from '../state/persist'
+const C: any = core, F: any = FMT
+let board: HTMLDivElement, shipped = { c: '', s: '' }   /* the course and chart the app opens on, its students linked to nobody */
+const tick = () => new Promise(r => setTimeout(r, 0))
+const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
+const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
+const raw = (k: string) => C.storedRecordForTests(k)
+const listOf = async (c: string, s: string) => JSON.parse((await raw(`v3:${c}:${s}:roster`)) || '[]')
+const namesOn = async (c: string, s: string) => (await listOf(c, s)).map((r: any) => r.name).sort()
+async function addMember(pid: string) { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose({ pick: pid }); await p; await settle() }
+async function newCourse(name: string, ...on: string[]) { const p = C.addCourse(); await until(() => C.dlg); C.dlgClose(name); await p; await settle(); for (const x of on) await addMember(x); return C.course as string }
+const idOf = (pid: string) => C.roster.find((r: any) => r.pid === pid).id
+const allDone = () => { const all: any = {}; C.SYL.forEach((e: any) => { all[e.id] = { g: 'dco', f: 0, d: '2026-11-03' } }); return all }
+async function finish(pid: string) { const id = idOf(pid), all = allDone(); C.marks[id] = all; await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${id}`, JSON.stringify(all)); await tick() }
+async function chart(s: string) { await C.switchSyllabus(s); await settle(); expect(C.curSylId()).toBe(s) }
+const otherChart = (s: string) => C.orderedSylIds().find((x: string) => x !== s) as string
+const del = async (...m: string[]) => { setGonePeople([...getGonePeople(), ...m]); await settle() }
+const restart = async () => { C.resetInitForTests(); await C.init(); await settle() }
+async function yes(go: () => Promise<any>, answer: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(answer); await p; await settle() }
+const remove = (pid: string) => yes(() => C.removeStudent(idOf(pid)))
+const delChart = () => yes(() => C.delSyl())
+async function dup(name: string) { await yes(() => C.dupSyl(), name); return C.curSylId() as string }
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file: what comes back is exactly its JSON text
+const backup = async (ids?: string[]) => JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-26T00:00:00Z', charts: await C.collectCharts(ids || [C.curSylId()], ids ? { deleted: true } : {}), students: ids ? undefined : await C.collectStudents() })))
+/* the same file as another Tracker holds it: the course under an id and a name of its own, with no list of it here */
+let copies = 0
+const asNewCourse = (file: any, c: string, name: string, id = 'c' + Date.now().toString(36) + 'copy' + copies++) => {
+  const f = structuredClone(file); f.students.courses = [{ id, name }]; f.students.byCourse = { [id]: f.students.byCourse[c] }; return { id, f }
+}
+/* a chart gains an event, through the chart's own list editor and ✓ Save changes (D474) */
+async function addBall(id: string) {
+  const arr = structuredClone(C.SYL); arr.push({ id, type: 'sim', seq: 999, prereqs: [], phase: arr[0].phase })
+  expect(await C.saveSylText(JSON.stringify(arr))).toBeNull(); await C.persistSyl(); await settle()
+}
+/* the File menu's own Import; how = the answer to "already exists" (true = Replace it, '__alt__' = Add as new) */
+async function imp(file: any, how: any = true, newName = '') {
+  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(file) })
+  const said: string[] = []
+  try {
+    let over = false; const p = C.importClick().then(() => { over = true })
+    while (!over) { await until(() => C.dlg || over); if (over) break
+      const m = String(C.dlg.msg); said.push(m)
+      if (/already exists/.test(m)) C.dlgClose(how); else if (/^Name for/.test(m)) C.dlgClose(newName); else C.dlgClose(true)
+      await tick() }
+    await p
+  } finally { delete (window as any).__pickOpenForTests }
+  await settle(); return said
+}
+/* built-in chart 2024 put away by a backup that names it deleted, its lists kept; `on` puts the men on it first */
+async function putAway(on: () => Promise<void>) {
+  const id = C.sylIdOf('2024') as string; await chart(id); await delChart()
+  const file = await backup(C.orderedSylIds()); expect(file.charts.deleted).toContain(id)
+  await C.restoreHiddenSyl(id); await chart(id); await on()
+  await imp(file); expect(C.orderedSylIds(), 'put away by the import').not.toContain(id)
+  return id
+}
+beforeAll(async () => {
+  const wb = new Whiteboard(); wireRows(wb); setStorageImpl(trackerTarget(wb))
+  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  setPeople(Array.from({ length: 50 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })) as any)
+  await C.init(); await settle(); shipped = { c: C.course, s: C.curSylId() }
+})
+afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
+
+describe('a deleted man who had FINISHED is never lost (D981, D299)', () => {
+  it('KEEP — a backup from before he finished, a restart, the backup again: he stays; the man with events to do is gone', async () => {
+    const c = await newCourse('ONE', 'p0', 'p1', 'p2'), s = C.curSylId(), file = await backup()
+    await finish('p0'); await del('p0', 'p1')
+    expect(await namesOn(c, s)).toEqual(['MAN0', 'MAN2'])
+    await imp(file); expect(await namesOn(c, s), 'after the import').toEqual(['MAN0', 'MAN2'])
+    await restart(); await imp(file); await restart()
+    expect(await namesOn(c, s), 'after a restart, the import again and a restart').toEqual(['MAN0', 'MAN2'])
+  })
+
+  it('KEEP — judged once: his chart gains an event after his delete, the app restarts, a backup comes in: he stays', async () => {
+    const c = await newCourse('TWO', 'p3'), s = C.curSylId(); await finish('p3'); const file = await backup(); await del('p3')
+    await addBall('ZZ-2'); await restart(); expect(await namesOn(c, s)).toEqual(['MAN3'])
+    await imp(file); await restart(); expect(await namesOn(c, s)).toEqual(['MAN3'])
+  })
+
+  it('FAULT — his record is closed with his place: a backup from before he finished changes no mark, date, pace or lull period of his, and does of the man beside him', async () => {
+    const c = await newCourse('THREE', 'p4', 'p5'), s = C.curSylId(), a = idOf('p4'), b = idOf('p5')
+    const his = async (id: string) => [await raw(`v3:${c}:${s}:m:${id}`), await raw(`v3:${c}:${s}:d:${id}`), await raw(`v3:${c}:pace:${id}`), await raw(`v3:${c}:lulls:${id}`)]
+    const put = async (id: string, epw: number) => { await C.storeRecordForTests(`v3:${c}:${s}:d:${id}`, JSON.stringify({ lastSyll: `2026-11-0${epw}`, lastCurr: null })); await C.storeRecordForTests(`v3:${c}:pace:${id}`, JSON.stringify({ epw, target: null, target2: null, courseStart: '2026-10-01' })); await C.storeRecordForTests(`v3:${c}:lulls:${id}`, JSON.stringify([{ a: `2026-10-0${epw}`, b: `2026-10-0${epw}` }])) }
+    await put(a, 2); await put(b, 2); const file = await backup()
+    await finish('p4'); await finish('p5'); await put(a, 5); await put(b, 5)
+    const was = await his(a), other = await his(b); expect(was.every(Boolean), 'the premise: all four are stored').toBe(true)
+    await del('p4'); await imp(file)
+    expect(await his(a), 'the closed man').toEqual(was)
+    expect(await his(b), 'a living man takes the file’s, as the question says').not.toEqual(other)
+    await restart(); expect(await his(a)).toEqual(was); expect(await namesOn(c, s)).toEqual(['MAN4', 'MAN5'])
+  })
+
+  it('FAULT — a backup from after he finished comes in "Add as new" and the old chart is then deleted: he is on the new one', async () => {
+    const c = await newCourse('FOUR'), s = await dup('CHART 4'); await addMember('p6'); await addMember('p7'); await finish('p6')
+    const file = await backup(); await del('p6'); await imp(file, '__alt__', 'CHART 4 NEW')
+    const n = C.sylIdOf('CHART 4 NEW'); expect(await namesOn(c, s)).toEqual(['MAN6', 'MAN7']); expect(await namesOn(c, n)).toEqual(['MAN6', 'MAN7'])
+    await C.switchCourse(c); await chart(s); await delChart(); await restart()
+    expect(await namesOn(c, n)).toEqual(['MAN6', 'MAN7'])
+  })
+
+  it('FAULT — he had finished the course; a backup then brings him on two charts new to him, one all done and one not: on the first, not on the second', async () => {
+    const c = await newCourse('FOUR B', 'p36', 'p37'), s = C.curSylId(), y = otherChart(s)
+    await finish('p36'); await chart(y); await addMember('p36'); await addMember('p37'); await chart(s); const file = await backup()
+    await chart(y); await remove('p36'); await chart(s); await del('p36'); expect(await namesOn(c, s)).toEqual(['MAN36', 'MAN37'])
+    await imp(file, '__alt__', 'CHART 4B NEW')
+    expect(await namesOn(c, C.sylIdOf('CHART 4B NEW')), 'the new chart, all done by the file').toEqual(['MAN36', 'MAN37'])
+    expect(await namesOn(c, y), 'the chart he was taken off, with events to do').toEqual(['MAN37']); expect(await namesOn(c, s)).toEqual(['MAN36', 'MAN37'])
+  })
+
+  it('FAULT — his chart is deleted and made again under its name, then the backup from after he finished: he is on it', async () => {
+    const c = await newCourse('FIVE'), s = await dup('CHART 5'); await addMember('p8'); await addMember('p9'); await finish('p8')
+    const file = await backup(); await del('p8'); await delChart(); expect(await dup('CHART 5')).not.toBe(s)
+    await imp(file); expect(await namesOn(c, C.sylIdOf('CHART 5'))).toEqual(['MAN8', 'MAN9'])
+  })
+
+  it('FAULT — he had finished a built-in chart that a backup put away; deleted; the chart restored: he is on it', async () => {
+    const c = await newCourse('SIX'), id = await putAway(async () => { await addMember('p10'); await addMember('p11'); await finish('p10') })
+    await del('p10'); await C.restoreHiddenSyl(id); await settle(); expect(await namesOn(c, id)).toEqual(['MAN10', 'MAN11'])
+    await restart(); expect(await namesOn(c, id)).toEqual(['MAN10', 'MAN11'])
+  })
+
+  it('FAULT — he stays, his chart then gains an event, and the course goes by file to a Tracker that has not met it: he is on it there', async () => {
+    const c = await newCourse('SEVEN', 'p12', 'p13'), s = C.curSylId(); await finish('p12'); await del('p12'); await addBall('ZZ-7')
+    const { id, f } = asNewCourse(await backup(), c, 'SEVEN ON 149')
+    await imp(f); expect(await namesOn(id, s)).toEqual(['MAN12', 'MAN13']); await restart(); expect(await namesOn(id, s)).toEqual(['MAN12', 'MAN13'])
+  })
+
+  it('FAULT — a course new here by its older file, in which he had events to do, then by its newer one, in which he had finished: he is on it', async () => {
+    const c = await newCourse('EIGHT', 'p14', 'p15'), s = C.curSylId(), old = asNewCourse(await backup(), c, 'EIGHT ON 149')
+    await finish('p14'); const newer = asNewCourse(await backup(), c, 'EIGHT ON 149', old.id); await del('p14')
+    await imp(old.f); expect(await namesOn(old.id, s), 'the older file').toEqual(['MAN15'])
+    await imp(newer.f); expect(await namesOn(old.id, s), 'the newer file').toEqual(['MAN14', 'MAN15'])
+  })
+
+  it('FAULT — a student given his callsign with the pencil on one chart, then picked from the list on another, both finished: he stays on both, and both name him', async () => {
+    const { c: c0, s } = shipped; await C.switchCourse(c0); await settle(); await chart(s)
+    const y = otherChart(s), st = C.roster.find((r: any) => !r.pid); await yes(() => C.renameStudent(st.id), 'MAN38')
+    await chart(y); await addMember('p38')
+    /* he ships on more charts than these two: done on every one he is on */
+    for (const n of C.orderedSylIds()) if ((await listOf(c0, n)).some((r: any) => r.id === st.id)) { await chart(n); const all = allDone(); C.marks[st.id] = all; await C.storeRecordForTests(`v3:${c0}:${n}:m:${st.id}`, JSON.stringify(all)) }
+    expect((await listOf(c0, s)).find((r: any) => r.id === st.id).pid, 'the premise: the first chart names nobody').toBeUndefined()
+    await del('p38')
+    for (const n of [s, y]) expect((await listOf(c0, n)).find((r: any) => r.id === st.id)).toMatchObject({ name: 'MAN38', pid: 'p38', goneKept: true })
+  })
+
+  it('KEEP — his label is the course’s: a backup from before he was relabelled brings its own, and he stays', async () => {
+    const c = await newCourse('NINE B', 'p39', 'p40'), s = C.curSylId(); await finish('p39'); const file = await backup(); await del('p39')
+    await yes(() => C.renameStudent(idOf('p39')), 'OLD39'); expect(await namesOn(c, s)).toEqual(['MAN40', 'OLD39'])
+    await imp(file); expect(await namesOn(c, s)).toEqual(['MAN39', 'MAN40']); await restart(); expect(await namesOn(c, s)).toEqual(['MAN39', 'MAN40'])
+  })
+
+  it('KEEP — a chart put away, with events to do on it, does not take him off the chart he finished', async () => {
+    const c = await newCourse('NINE', 'p16', 'p17'), s = C.curSylId(); await finish('p16')
+    const id = await putAway(async () => { await addMember('p16'); await addMember('p17') })
+    const him = (await listOf(c, s)).find((r: any) => r.pid === 'p16').id; await C.storeRecordForTests(`v3:${c}:lastStudent`, him)
+    await del('p16'); expect(await namesOn(c, s)).toEqual(['MAN16', 'MAN17'])
+    expect(await raw(`v3:${c}:lastStudent`), 'the last man graded: he is still on a list of the course').toBe(him)
+    await C.restoreHiddenSyl(id); await settle(); expect(await namesOn(c, id), 'the chart that came back').toEqual(['MAN17'])
+    await restart(); expect(await namesOn(c, s)).toEqual(['MAN16', 'MAN17'])
+  })
+})
+
+describe('a deleted man with EVENTS TO DO never stays and never comes back (D981, D299)', () => {
+  it('KEEP — Import, "Add as new", a backup from before he finished: on the chart he finished, not on the new one', async () => {
+    const c = await newCourse('TEN', 'p18', 'p19'), s = C.curSylId(), file = await backup(); await finish('p18'); await del('p18')
+    await imp(file, '__alt__', 'INCOMING 10'); const n = C.sylIdOf('INCOMING 10')
+    expect(await namesOn(c, s)).toEqual(['MAN18', 'MAN19']); expect(await namesOn(c, n)).toEqual(['MAN19'])
+    await restart(); expect(await namesOn(c, n)).toEqual(['MAN19'])
+  })
+
+  it('KEEP — taken off a second chart by Remove before his delete: an older backup does not put him back on it', async () => {
+    const c = await newCourse('ELEVEN', 'p20', 'p21'), s = C.curSylId(), y = otherChart(s)
+    await chart(y); await addMember('p20'); await addMember('p21'); const file = await backup(); await remove('p20')
+    await chart(s); await finish('p20'); await del('p20'); await imp(file)
+    expect(await namesOn(c, s)).toEqual(['MAN20', 'MAN21']); expect(await namesOn(c, y)).toEqual(['MAN21'])
+    await restart(); expect(await namesOn(c, y)).toEqual(['MAN21'])
+  })
+
+  it('FAULT — he had finished and stayed, and is then taken off by Remove: a backup from before he finished does not bring him back with events to do', async () => {
+    const c = await newCourse('TWELVE', 'p22', 'p23'), s = C.curSylId(), file = await backup(); await finish('p22'); await del('p22')
+    await remove('p22'); await imp(file); await restart(); expect(await namesOn(c, s)).toEqual(['MAN23'])
+  })
+
+  it('KEEP — a built-in chart put away by a backup, the man deleted, the chart restored: he is not on it', async () => {
+    const c = await newCourse('THIRTEEN'), id = await putAway(() => addMember('p24'))
+    await del('p24'); await C.restoreHiddenSyl(id); await settle(); expect(await namesOn(c, id)).toEqual([])
+    await restart(); expect(await namesOn(c, id)).toEqual([])
+  })
+
+  it('FAULT — a built-in chart is put away with an event added to it: it is judged with that event, and only the man who had done it too is on it when it comes back', async () => {
+    const c = await newCourse('THIRTEEN B'), id = await putAway(async () => {
+      await addMember('p41'); await addMember('p42'); await finish('p41'); await addBall('ZZ-13'); await finish('p42')
+    })
+    await del('p41', 'p42'); await C.restoreHiddenSyl(id); await settle(); await chart(id)
+    expect(C.SYL.some((e: any) => e.id === 'ZZ-13'), 'the premise: its saved edits came back with it').toBe(true)
+    expect(await namesOn(c, id)).toEqual(['MAN42'])
+  })
+
+  it('KEEP — BY COURSE: on two charts of one course, one finished and one not, he leaves both', async () => {
+    const c = await newCourse('FOURTEEN', 'p25', 'p26'), s = C.curSylId(), y = otherChart(s)
+    await finish('p25'); await chart(y); await addMember('p25'); await addMember('p26'); await del('p25')
+    expect(await namesOn(c, s)).toEqual(['MAN26']); expect(await namesOn(c, y)).toEqual(['MAN26'])
+    await restart(); expect(await namesOn(c, s)).toEqual(['MAN26'])
+  })
+
+  it('FAULT — a student given his callsign with the pencil on one chart, then picked from the list on another: one student, and he leaves both', async () => {
+    const { c: c0, s } = shipped; await C.switchCourse(c0); await settle(); await chart(s)
+    const y = otherChart(s), st = C.roster.find((r: any) => !r.pid); expect(st, 'the course as it ships has students with no link').toBeTruthy()
+    await yes(() => C.renameStudent(st.id), 'MAN27'); await chart(y); await addMember('p27')
+    expect((await listOf(c0, s)).find((r: any) => r.name === 'MAN27').id, 'one student').toBe(idOf('p27'))
+    await del('p27'); expect(await namesOn(c0, y)).not.toContain('MAN27'); expect(await namesOn(c0, s)).not.toContain('MAN27')
+  })
+
+  it('KEEP — a course new here, by a file from before his delete: judged by the file’s marks as it lands', async () => {
+    const c = await newCourse('SIXTEEN', 'p28', 'p29'), s = C.curSylId(); await finish('p28')
+    const { id, f } = asNewCourse(await backup(), c, 'SIXTEEN ON 149'); await del('p28', 'p29'); await imp(f)
+    expect(await namesOn(id, s)).toEqual(['MAN28']); await restart(); expect(await namesOn(id, s)).toEqual(['MAN28'])
+  })
+})
+
+/* A FILE THAT CARRIES HIS MARK, OPENED WHERE HE IS STILL ON THE ROSTER (another browser, another PC): the course is new
+   there, and the deleted men told to the Tracker are without him. */
+describe('a file made after his delete: its mark counts only where he is deleted (D981)', () => {
+  const living = async (pid: string) => { setGonePeople(getGonePeople().filter((x: string) => x !== pid)); await settle() }
+  const butThree = async (pid: string) => { const id = idOf(pid), m = allDone(); C.SYL.slice(0, 3).forEach((e: any) => { delete m[e.id] }); C.marks[id] = m; await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${id}`, JSON.stringify(m)); await tick() }
+  const marked = async (name: string, a: string, b: string) => {
+    const c = await newCourse(name, a, b), s = C.curSylId(); await finish(a); await del(a)
+    expect((await listOf(c, s)).find((r: any) => r.pid === a).goneKept, 'the premise: finished, deleted, marked').toBe(true)
+    return { s, ...asNewCourse(await backup(), c, name + ' THERE') }
+  }
+  const open = async (id: string, s: string) => { await C.switchCourse(id); await settle(); await chart(s) }
+
+  it('FAULT — living there: a later import gives him the file’s marks, as the Import question says', async () => {
+    const { s, id, f } = await marked('NINETEEN', 'p44', 'p45'); await living('p44'); await imp(f); await open(id, s)
+    await butThree('p44'); const later = await backup(), him = idOf('p44'); await finish('p44'); await imp(later)
+    expect(Object.keys(JSON.parse(await raw(`v3:${id}:${s}:m:${him}`))).length).toBe(C.SYL.length - 3)
+  })
+
+  it('FAULT — living there, then deleted there with events to do: he leaves', async () => {
+    const { s, id, f } = await marked('TWENTY', 'p46', 'p47'); await living('p46'); await imp(f); await open(id, s)
+    await butThree('p46'); await del('p46'); expect(await namesOn(id, s)).toEqual(['MAN47'])
+    await restart(); expect(await namesOn(id, s)).toEqual(['MAN47'])
+  })
+
+  it('FAULT — deleted there too, his chart one event longer in the file: he stays', async () => {
+    const c = await newCourse('TWENTY-ONE', 'p48', 'p49'), s = C.curSylId(); await finish('p48'); await del('p48'); await addBall('ZZ-21')
+    const { id, f } = asNewCourse(await backup(), c, 'TWENTY-ONE THERE'); await imp(f)
+    expect(await namesOn(id, s)).toEqual(['MAN48', 'MAN49']); await restart(); expect(await namesOn(id, s)).toEqual(['MAN48', 'MAN49'])
+  })
+})
+
+describe('what stands on screen, and who is not touched', () => {
+  it('KEEP — two men deleted together on the chart on screen, one finished and one not: only the one with events to do goes', async () => {
+    const c = await newCourse('SEVENTEEN', 'p30', 'p31', 'p32'), s = C.curSylId(); await finish('p30'); const r = idOf('p30'), gone = idOf('p31'), t = idOf('p32')
+    C.setActive(gone); await settle(); await del('p30', 'p31')
+    expect(C.roster.map((e: any) => e.id).sort()).toEqual([r, t].sort()); expect(Object.keys(C.marks[r]).length, 'his marks still on screen').toBe(C.SYL.length)
+    expect(C.marks[gone]).toBeUndefined(); expect(C.active).not.toBe(gone); expect(await namesOn(c, s)).toEqual(['MAN30', 'MAN32'])
+  })
+
+  it('FAULT — a list whose chart cannot be found is left as it is, and nobody on it is marked as finished', async () => {
+    const c = await newCourse('EIGHTEEN B', 'p43'), s = C.curSylId(), lost = 'sclostchart'; await finish('p43')
+    const { id, name, pid } = (await listOf(c, s))[0]; await C.storeRecordForTests(`v3:${c}:${lost}:roster`, JSON.stringify([{ id, name, pid }]))
+    await del('p43'); expect((await listOf(c, s))[0].goneKept).toBe(true); expect(await listOf(c, lost)).toEqual([{ id, name, pid }])
+  })
+
+  it('FAULT — where he stays is said on his own entry, and nowhere else: no record of its own, nothing that he left', async () => {
+    const c = await newCourse('EIGHTEEN', 'p33', 'p34', 'p35'), s = C.curSylId(); await finish('p33'); await del('p33', 'p34')
+    expect((await listOf(c, s)).map((e: any) => [e.name, !!e.goneKept])).toEqual([['MAN33', true], ['MAN35', false]])
+    expect(await raw(`v3:${c}:gone`)).toBeNull()
+  })
+})

@@ -1,0 +1,38 @@
+{
+ "world": "cards",
+ "day": "16 Jul 27 (the clock moved - a stand-in)",
+ "posting": {
+  "cs": "Kestrel",
+  "outcome": "overseas",
+  "d0": "2026-12-03",
+  "d1": "2027-07-16",
+  "ok": true,
+  "line": "On 16 Jul: archived, account suspended.",
+  "note": ""
+ },
+ "own149": {
+  "x": 606.7999877929688,
+  "y": 564.1000366210938,
+  "w": 584.4000244140625,
+  "h": 81.20000457763672,
+  "pid": "kes9",
+  "text": "Kestrelad9 · Admin · Pilot · CAT IP · also plans 150youAdminKestrel is 149's last admin. The posting waits until 149 has another admin."
+ },
+ "squadrons": "142 | Home base · 59 people | 149 | Home base · 10 people | 150 | Home base · 1 person",
+ "heads142": [
+  "Waiting for access",
+  "People · 60",
+  "▾ From other squadrons · 1",
+  "▸ 149 · 10 people",
+  "▸ 150 · 1 person"
+ ],
+ "kestrelInFold": {
+  "x": 606.7999877929688,
+  "y": 799.7000122070312,
+  "w": 584.4000244140625,
+  "h": 51.20000076293945,
+  "pid": "kes9",
+  "text": "KestrelPilot · CAT IP · admin · also views 142"
+ },
+ "errs": []
+}

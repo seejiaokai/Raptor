@@ -1,0 +1,33 @@
+{
+ "world": "jump142",
+ "who": "Hunter",
+ "day": "14 Dec 26 (the clock moved - a stand-in)",
+ "before": {
+  "x": 328,
+  "y": 302.8000183105469,
+  "w": 244,
+  "h": 188.79998397827148
+ },
+ "after": {
+  "x": 328,
+  "y": 272.8000183105469,
+  "w": 244,
+  "h": 188.79998397827148
+ },
+ "moved": 30,
+ "col": {
+  "x": 324,
+  "y": 71.20000457763672,
+  "w": 252,
+  "h": 432.3999938964844
+ },
+ "heads": [
+  "Waiting for access",
+  "People · 60",
+  "▾ Outgoing · 1",
+  "▾ From other squadrons · 1",
+  "▸ 149 · 10 people",
+  "▸ 150 · 1 person"
+ ],
+ "errs": []
+}

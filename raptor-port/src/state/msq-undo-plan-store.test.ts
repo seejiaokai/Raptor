@@ -53,6 +53,8 @@ const savedRow = (unit: string, id: string): any => { const v = persistWb()!.get
 const kept = (unit: string, id: string): any => keptPlan(unit)?.pucks.find((p: any) => String(p.id) === id) ?? null
 const loaded = (id: string): any => PLANPUCKS.find((p: any) => String(p.id) === id) ?? null
 
+/* (no press reaches a 142 note while 149 is picked: a squadron he only views offers no Inputs page, D2381, and with any other pick the page is 149's own.
+   Turned by his D2593: such a step was taken back with 142 loaded; it waits on 149, where it was made, and what 142 then loads must agree) */
 describe('one direction — a 142 note edited while 149 is picked, then 142 loaded', () => {
   it('then a newer edit by someone else, then Undo: refused as a later change', () => {
     signInAs('saber')
@@ -75,20 +77,34 @@ describe('one direction — a 142 note edited while 149 is picked, then 142 load
     expect(u.ok, 'his step on the stored calendar and the newer edit on the loaded one are one record').toBe(false)
     expect(u.reason).toMatch(/changed this after your action — it can’t be undone now\./)
     expect(loaded(id).text, 'the newer edit stands').toBe('Range day — Hunter')
+    /* …and on 149, where his edit was made: the same answer, about that very step */
+    switchUnit('u149')
+    expect(kept('u142', id).text, 'the premise: the calendar put away holds the newer edit').toBe('Range day — Hunter')
+    const there = globalUndo()
+    expect(there.ok).toBe(false)
+    expect(there.reason).toMatch(/changed this after your action — it can’t be undone now\./)
+    expect(kept('u142', id).text, 'the newer edit stands there too').toBe('Range day — Hunter')
   })
 
-  it('edit, load, Undo, Redo, reload: the stored copy, the loaded calendar and the screen agree', () => {
+  it('edit, load (it waits on 149), Undo and Redo there, each loaded again, reload: the stored copy, the loaded calendar and the screen agree', () => {
     signInAs('saber')
     const id = noteOn142('Range day')
     switchUnit('u149')
     expect((editStored('u142', id, 'Range day — moved') as any).ok).not.toBe(false)
     switchUnit('u142')
     setPage('inputs')
+    const waits = globalUndo()   /* (his filing of the note, made here, is what comes next on 142: the edit stands on it) */
+    expect([waits.ok, waits.reason]).toEqual([false, 'Undo your changes on 149 first.'])
+    expect([loaded(id).text, savedRow('u142', id).text]).toEqual(['Range day — moved', 'Range day — moved'])
+    switchUnit('u149')
     const u = globalUndo()
     expect(u.ok, JSON.stringify(u.reason)).toBe(true)
+    switchUnit('u142')
     expect([loaded(id).text, savedRow('u142', id).text]).toEqual(['Range day', 'Range day'])
+    switchUnit('u149')
     const r = globalRedo()
     expect(r.ok, JSON.stringify(r.reason)).toBe(true)
+    switchUnit('u142')
     expect([loaded(id).text, savedRow('u142', id).text]).toEqual(['Range day — moved', 'Range day — moved'])
     /* reload: the calendar read again from its saved rows */
     switchUnit('u149'); forgetUnitPlans(); switchUnit('u142')

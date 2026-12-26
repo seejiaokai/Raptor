@@ -11,7 +11,8 @@ import { useState } from 'react'
 import { REQ_NAME_MAX } from '../engine'
 import { setReqName } from '../state/store'
 import { reqRowNames } from '../sync'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes, LW_SETTINGS_RECORD } from './sheetcount'
 import './bidpicker.css'
 
 export function ReqNameForm({ seat, onClose }: { seat: 'p' | 'w'; onClose: () => void }) {
@@ -19,10 +20,10 @@ export function ReqNameForm({ seat, onClose }: { seat: 'p' | 'w'; onClose: () =>
   const [name, setName] = useState(now)
   const save = () => { if (setReqName(seat, name)) onClose() }
   return (
-    <Sheet testid="req-name-form" label={`Rename ${now}`} onClose={onClose}>
+    <Sheet testid="req-name-form" label={`Rename ${now}`} onClose={onClose} count={{ boxes: changedBoxes([name], [now]), record: LW_SETTINGS_RECORD }}>
       <div className="bidsheet-hd">
         <span className="who">{now}</span>
-        <button className="x" data-testid="reqname-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="reqname-close" label="Close" />
       </div>
       <div className="bidsheet-row cf-row">
         <span className="lab">Name</span>

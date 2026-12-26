@@ -49,12 +49,13 @@ beforeEach(() => {
   vi.spyOn(HOOKS, 'toast').mockImplementation(() => {})
 })
 
-/* Kestrel (149's admin) posts Osprey out on 1 Sep 26 (no outcome — he stays on the roster); with `move`, the master then
+/* Kestrel (149's admin) posts Osprey out on 1 Sep 26, Overseas Sqn (a date still to come — nothing runs, he stays on the
+   roster; it was "no outcome" until his D3164 refused a posting with none); with `move`, the master then
    moves Osprey to 142 from tomorrow; two days on Kestrel signs in again on 149's war */
 function setup(move: boolean) {
   signInAs('ad9', 'a9')
   expect(worldUnit()).toBe('u149')
-  expect(postOut('osp9', '2026-09-01', false)).toBe(true)
+  expect(postOut('osp9', '2026-09-01', 'overseas')).toBe(true)
   if (move) {
     signInAs('ad', 'a')
     expect(setHome('osp9', 'u142').ok).toBe(true)

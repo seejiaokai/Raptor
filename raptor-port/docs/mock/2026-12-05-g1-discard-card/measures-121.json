@@ -1,0 +1,209 @@
+{
+  "121-A-sheet-phone": {
+    "screen": {
+      "width": 402,
+      "height": 874
+    },
+    "topPanel": {
+      "left": 8,
+      "top": 653.3,
+      "width": 386,
+      "height": 120.7
+    },
+    "bottomPanel": {
+      "left": 8,
+      "top": 782,
+      "width": 386,
+      "height": 58
+    },
+    "titleArea": {
+      "height": 62.7
+    },
+    "discardRow": {
+      "height": 56
+    },
+    "keepTypingRow": {
+      "height": 56
+    },
+    "gapBetweenPanels": 8,
+    "sides": {
+      "left": 8,
+      "right": 8
+    },
+    "bottomPanelToScreenFoot": 34,
+    "question": {
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "color": "rgb(182, 192, 203)",
+      "text": "Discard what you typed?"
+    },
+    "sub": {
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "text": "New leave war"
+    },
+    "discard": {
+      "fontSize": "16px",
+      "fontWeight": "600",
+      "color": "rgb(251, 180, 185)",
+      "fontFamily": "Inter Tight, system-ui, sans-serif"
+    },
+    "keepTyping": {
+      "fontSize": "16px",
+      "fontWeight": "700",
+      "color": "rgb(241, 244, 247)"
+    },
+    "surface": "color(srgb 0.147765 0.163137 0.182118)",
+    "edge": "color(srgb 0.269098 0.283922 0.301804)",
+    "dim": "rgba(4, 7, 10, 0.55)",
+    "appDangerWords": "rgb(251, 180, 185)"
+  },
+  "121-B-card-phone": {
+    "card": {
+      "left": 54,
+      "top": 47,
+      "width": 300,
+      "height": 118.4
+    },
+    "control": {
+      "left": 54,
+      "top": 10.8,
+      "right": 151.2,
+      "bottom": 37.3
+    },
+    "gapControlToCard": 9.8,
+    "cardRightMinusControlRight": 202.8,
+    "cardLeftMinusControlLeft": 0,
+    "question": {
+      "fontSize": "12.5px",
+      "fontWeight": "700",
+      "lines": 1,
+      "text": "Discard what you typed?"
+    },
+    "sub": {
+      "fontSize": "11.5px",
+      "fontWeight": "500",
+      "color": "rgb(182, 192, 203)",
+      "text": "New leave war"
+    },
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 44
+    },
+    "buttonsRightToCardRight": 13,
+    "cardInsideScreen": true
+  },
+  "121-A-sheet-pick-phone": {
+    "screen": {
+      "width": 402,
+      "height": 874
+    },
+    "topPanel": {
+      "left": 8,
+      "top": 653.3,
+      "width": 386,
+      "height": 120.7
+    },
+    "bottomPanel": {
+      "left": 8,
+      "top": 782,
+      "width": 386,
+      "height": 58
+    },
+    "titleArea": {
+      "height": 62.7
+    },
+    "discardRow": {
+      "height": 56
+    },
+    "keepTypingRow": {
+      "height": 56
+    },
+    "gapBetweenPanels": 8,
+    "sides": {
+      "left": 8,
+      "right": 8
+    },
+    "bottomPanelToScreenFoot": 34,
+    "question": {
+      "fontSize": "13px",
+      "fontWeight": "600",
+      "color": "rgb(182, 192, 203)",
+      "text": "Discard what you typed?"
+    },
+    "sub": {
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "text": "Add a person"
+    },
+    "discard": {
+      "fontSize": "16px",
+      "fontWeight": "600",
+      "color": "rgb(251, 180, 185)",
+      "fontFamily": "Inter Tight, system-ui, sans-serif"
+    },
+    "keepTyping": {
+      "fontSize": "16px",
+      "fontWeight": "700",
+      "color": "rgb(241, 244, 247)"
+    },
+    "surface": "color(srgb 0.147765 0.163137 0.182118)",
+    "edge": "color(srgb 0.269098 0.283922 0.301804)",
+    "dim": "rgba(4, 7, 10, 0.55)",
+    "appDangerWords": "rgb(251, 180, 185)"
+  },
+  "121-desktop-keys": "direct",
+  "121-desktop": {
+    "card": {
+      "left": 735,
+      "top": 384,
+      "width": 300,
+      "height": 110.4
+    },
+    "control": {
+      "left": 1016.4,
+      "top": 358.1,
+      "right": 1035,
+      "bottom": 375.1
+    },
+    "gapControlToCard": 8.9,
+    "cardRightMinusControlRight": 0,
+    "cardLeftMinusControlLeft": -281.4,
+    "question": {
+      "fontSize": "12.5px",
+      "fontWeight": "700",
+      "lines": 1,
+      "text": "Discard what you typed?"
+    },
+    "sub": {
+      "fontSize": "11.5px",
+      "fontWeight": "500",
+      "color": "rgb(182, 192, 203)",
+      "text": "New leave war"
+    },
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 36
+    },
+    "buttonsRightToCardRight": 13,
+    "cardInsideScreen": true
+  },
+  "hashes": {
+    "121-A-sheet-phone-crop.png": "1c9cc6e429aa9c6c",
+    "121-A-sheet-phone.png": "ada48c1e67ab1998",
+    "121-A-sheet-pick-phone-crop.png": "7e42e7f69e07125b",
+    "121-A-sheet-pick-phone.png": "04ebbc49bec26aaf",
+    "121-B-card-phone-crop.png": "65474d29b7987962",
+    "121-B-card-phone.png": "61389854fd3a3f40",
+    "121-desktop-crop.png": "739e608e54f09987",
+    "121-desktop.png": "0a7ddf7ae6f99537"
+  }
+}

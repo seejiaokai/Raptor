@@ -14,7 +14,7 @@
    · GROUP BY WHO — by person, then by SITTING: one person's changes with no gap over 30 minutes; its lines item-first.
    · THE COUNTS — per calendar day of the loaded week, what is new to you and what changed, in LINES (a move counts one);
      the admin's icon counts the week, a line once however many of its days it covers. */
-import { ELOG, elogWeekRows, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
+import { ELOG, elogWeekRows, rowTouches, undoneSteps, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { isNewToMe, SEEN_VER } from '../state/changes'
@@ -24,6 +24,7 @@ import { DAYS } from '../engine/data'
 import { ridKey, posKey } from '../engine/rowids'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
+import { lineItem } from '../engine/lineinput'
 import { namesOf } from './inputscal-model'
 import { dayApproved, approvedDays, signShown, SIGN_ROLES, SCHED } from '../engine/publish'
 import { inVersionLook } from './html'
@@ -126,8 +127,7 @@ const WAVE: Record<string, string> = { wl: 'Label', it: REPORTING_LABEL, tr: 'Tr
 const SEAT: Record<string, string> = { p: 'FCP', w: 'RCP', pax: 'Pax' }
 const AIR: Record<string, string> = { ar: 'Area', at: 'Area time', fa: 'Area', ft: 'Area time', fx: '' }
 
-function inputItem(date: string, iid: string, r: ELogRow): Item {
-  const inp: any = inpById(iid)
+function inputItem(date: string, iid: string, inp: any, r: ELogRow): Item {
   /* (whose a GONE input was is what its line recorded — `sub`, the first of its people; a live one is read below) */
   const who = inp ? leadOf(inp) : (r.sub || ((r.to && (PEOPLE as any)[r.to]) ? r.to : ''))
   /* gone, it keeps the type its line recorded (`itype` — Astra's final read, FR-04) */
@@ -195,7 +195,7 @@ export function itemOf(r: ELogRow, day?: string | null): Item {
   const k = String(r.key || '')
   if (k) {
     const c = k.indexOf(':'), pfx = c < 0 ? '' : k.slice(0, c), parts = (c < 0 ? k : k.slice(c + 1)).split('.')
-    if (pfx === 'iu') return inputItem(date, k.slice(3), r)
+    if (pfx === 'iu') return inputItem(date, k.slice(3), inpById(k.slice(3)), r)
     if (NOTE_LBL[pfx]) return { id: `${date}|N|${k}`, title: NOTE_LBL[pfx], detail: '' }
     /* the row's live place — its positional address now (null when the row has gone) */
     const pk = posKey(k, DAYS)
@@ -259,7 +259,9 @@ export function itemOf(r: ELogRow, day?: string | null): Item {
   }
   /* no key — in this order, the first that fits (Fable F3): the input; the man (his Quals, or his Leave War — a decision,
      an award, a posting, by the line's own `sect`, never its words); the day; else the line itself */
-  if (r.iid) return inputItem(date, r.iid, r)
+  /* (whose and what it was ON THIS DAY — engine/lineinput.ts lineItem: one line may name the days of two leaves, each with an
+     item of its own, and an input since handed to another man is that man's item, not this line's) */
+  if (r.iid) { const it = lineItem(r, date); return inputItem(date, it.id, it.inp, r) }
   if (r.fld === 'mission-role') return roleItem(date, r)
   if (r.sub) return r.sect === 'quals'
     ? { id: `${date}|Q|${r.sub}`, title: `Quals · ${csOf(r.sub)}`, detail: r.fld && r.fld !== 'roster' ? tail(r.lbl) : '' }
@@ -281,14 +283,14 @@ const shortTitle = (other: string, mine: string) => {
   return a > 0 && b > 0 && other.slice(0, a) === mine.slice(0, b) ? other.slice(a + 3) : other
 }
 /* a keyless line's words without its item's name in front ("Ranger · LL added" under "Input · Ranger · LL") */
-function ownWords(r: ELogRow, item: Item): string {
+function ownWords(r: ELogRow, item: Item, day?: string | null): string {
   const lbl = r.lbl || ''
   /* a Blue/Red answer's own words are where it was given ("Working copy", "Published · AL1", "copied with the day
      template") — its formation and "mission role" are already its heading (W7) */
   if (r.fld === 'mission-role') { const i = lbl.indexOf(' · mission role · '); return i < 0 ? lbl : lbl.slice(i + ' · mission role · '.length) }
   /* under a group filing's item every line NAMES its man — the heading is the kind and how many (D663) */
   if (r.grp) return lbl
-  const inp: any = r.iid ? inpById(r.iid) : null
+  const inp: any = r.iid ? lineItem(r, day || r.date).inp : null
   /* a line about ONE person put into or taken out of an input (state/changelines.ts marks it `one`, filed under him:
      "Ranger · Meeting 15 Jul · added") keeps his name — under an item headed by everyone in it, the name IS the news */
   if ((r as any).one) return lbl
@@ -311,7 +313,7 @@ function entryOf(l: CLine, r: ELogRow, day?: string | null): Entry {
   if (r.key) return { ...base, text: '', from, to }
   /* a Quals detail says its field and from → to; any other keyless line (a roster add too) its own words */
   if (r.sect === 'quals' && r.sub && r.fld && r.fld !== 'roster') return { ...base, text: '', from, to }
-  return { ...base, text: ownWords(r, item), from: from === '—' ? '' : from, to }
+  return { ...base, text: ownWords(r, item, day), from: from === '—' ? '' : from, to }
 }
 /* the day an entry is filed under: the first of the window's days its line touches (a line spanning days — a leave begun
    the week before — leads with its first day in this week; Fable F9), else its own day */
@@ -420,15 +422,7 @@ export function whoEntry(l: CLine, week: boolean, days?: string[]): Entry {
    seen in between, leaves nothing new — no "N new", no gold dot (D3462). A line kept before these marks existed (demo
    data only, D56) counts as it always did. */
 const EMPTY = (v: string) => (v === '—' ? '' : v || '')
-/* the steps undone now */
-function undoneSteps(): Set<string> {
-  const out = new Set<string>()
-  for (const r of ELOG.rows) {
-    if (r.rv === 'undo') for (const s of r.steps || []) out.add(s)
-    else if (r.rv === 'redo') for (const s of r.steps || []) out.delete(s)
-  }
-  return out
-}
+
 /* a sign-off box's own line on a day of the loaded week, after the day's netting point (ui/oilsign.ts writeSign — "Signed ·
    CUR CK · Ace", "Sign-off cleared · CUR CK"; ui/interactions.ts — "Sign-offs cleared", every box): its day, its box ('' for
    every box) and whether it signs. Any other line, or a box the app does not know, is null — it counts as it always did */

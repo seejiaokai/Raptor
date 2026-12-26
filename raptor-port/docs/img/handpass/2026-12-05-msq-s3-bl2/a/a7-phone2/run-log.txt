@@ -1,0 +1,11 @@
+v1 · lot a7-phone2 · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\a\a7-phone2 · 2026-12-05T17:27:30.410Z
+  signed in ad 
+  [PASS] C2(P) 150 untouched is the approved blue and nothing written by open/close :: {"sw":"rgb(59, 130, 246)","save":{"lit":false}}
+  [RECORD] C2P-small-tap-right :: {"sw":"rgb(114, 150, 249)","hue":224,"save":{"lit":true}}
+  [PASS] C2(P) Reset: 150 back on the approved blue, kept, on his bell :: {"sw":"rgb(59, 130, 246)","real":"150+ rgb(59, 130, 246)"}
+  [RECORD] C12P-yellow-min :: {"letters":"rgb(160, 160, 34)","light":{"v":38,"min":38,"max":88},"contrastOnBox":5.04,"preview":"rgb(160, 160, 34)"}
+  [RECORD] C12P-yellow-max :: {"letters":"rgb(244, 244, 205)","light":{"v":88,"min":38,"max":88},"contrastOnBox":12.48,"preview":"rgb(244, 244, 205)"}
+  [RECORD] C13P-no-words :: {"notes":[],"band":null,"sw149":"rgb(244, 224, 205)","sw142":"rgb(242, 140, 40)"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+a7-phone2: 3 PASS · 0 FAIL · 4 RECORD · 0 NOT WALKED

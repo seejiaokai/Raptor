@@ -116,6 +116,15 @@
         ],
         "createdAt": "2026-12-02T18:06:32.803Z",
         "reason": "agent: the tap-to-zoom overlay's picture, filled by its script when a picture is tapped and hidden until then"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "docs/mock/2026-12-08-display-r5/index.html"
+        ],
+        "createdAt": "2026-12-08T10:29:37.383Z",
+        "reason": "Claude (chat 322): the zoom overlay's img is given its src when a picture is tapped; same markup as the live questions page"
       }
     ]
   },

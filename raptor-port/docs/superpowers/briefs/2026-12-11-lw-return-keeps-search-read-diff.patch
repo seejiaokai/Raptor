@@ -1,0 +1,171 @@
+diff --git a/raptor-port/src/leavewar/LeaveWarPage.tsx b/raptor-port/src/leavewar/LeaveWarPage.tsx
+index 20054e9b1..61bfe3a50 100644
+--- a/raptor-port/src/leavewar/LeaveWarPage.tsx
++++ b/raptor-port/src/leavewar/LeaveWarPage.tsx
+@@ -36,7 +36,7 @@ import { focusDay, getState, rawState, subscribe } from './state/store'
+ import { focusDateOf, memberToday } from './engine'
+ import { installDayClock } from './ui/dayclock'
+ import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
+-import { apprMode, lwNavVersion, lwPage, setApprMode, setBalancesUp, subscribeLwNav, takeRingAsk } from './ui/lwnav'
++import { apprMode, lwNavVersion, lwPage, setApprMode, subscribeLwNav, takeRingAsk } from './ui/lwnav'
+ import { BalancesPage } from './ui/BalancesPage'
+ import { ringCell } from './ui/cellring'
+ import { useGuardOnClose } from './ui/gridguard'
+@@ -185,15 +185,20 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
+   useEffect(() => {
+     if (!active) return
+     pageOn = true
++    /* BACK ON BALANCES, IF HE LEFT FROM IT (his D3605, D3606, 11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): the page stayed up
++       while he was away (the cleanup below no longer puts it down), so it comes back as he left it — its view, the words in
++       "Find a person", its own scroll — the grid behind it still hidden and still off screen, and the window at its top, as
++       Body puts it when Balances comes up (Balances scrolls inside itself). */
++    const onBal = lwPage() === 'balances'
+     /* Tell the Matrix the tab is on screen BEFORE the resize kick, so its
+        background fill switches from the small hidden window to filling the whole
+        year (desktop) and the fill kick below finds the flag already true. The
+        signal is a plain listener set, NOT the store — see state/screen.ts for
+        why flipping it must not re-render the grid. */
+-    setLwOnScreen(true)
++    setLwOnScreen(!onBal)
+     /* Restore before the resize kick, so the re-measure reads the grid at
+        the position the reader is actually returned to. */
+-    window.scrollTo(0, savedY.current)
++    window.scrollTo(0, onBal ? 0 : savedY.current)
+     window.dispatchEvent(new Event('resize'))
+     /* The default landing, once. AFTER the resize kick, so the jump reads a
+        freshly measured grid (the frozen columns and the strip re-measure on
+@@ -223,10 +228,11 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
+          return lands on the grid where he was on it, not at the page's scroll */
+       pageOn = false
+       if (lwPage() !== 'grid') savedY.current = gridYNow
+-      /* another page: he has left Approvals (M4 8.3 — the visit ends), and the Balances page with it (M5a) — the next
+-         return lands on the grid */
++      /* another page: he has left Approvals (M4 8.3 — the visit ends), so a return from there lands on the grid. The
++         Balances page is NOT put down (his D3606, 11 Dec 26 — it was, M5a): left from Balances, he comes back to it as he
++         left it; a change of squadron meanwhile still empties its search (BalancesPage.tsx, D3318), and the bell's
++         Leave War line still opens the grid (sync.ts openWarAt) */
+       setApprMode('off')
+-      setBalancesUp(false)
+       /* Off screen now: BEFORE the resize kick, so the Matrix sees the flag
+          false and shrinks its drawn window back to a few months around the
+          current view. That is what keeps the NEXT return cheap — the browser
+diff --git a/raptor-port/src/leavewar/ui/balances.test.tsx b/raptor-port/src/leavewar/ui/balances.test.tsx
+index 19dd7c2c8..9ba973195 100644
+--- a/raptor-port/src/leavewar/ui/balances.test.tsx
++++ b/raptor-port/src/leavewar/ui/balances.test.tsx
+@@ -440,9 +440,10 @@ describe('the lock (D1220, D1247, D1488)', () => {
+ })
+ 
+ /* THE PAGE IN THE GRID CARD'S PLACE (LeaveWarPage.tsx Body, as Approvals' — M4): the grid stays mounted and hidden, flagged
+-   off screen so it fills nothing in the background; leaving the Leave War ends it, the grid kept off screen. */
++   off screen so it fills nothing in the background. Since his D3606 (11 Dec 26) leaving the Leave War from Balances no
++   longer ends it: the page stays up, the grid kept off screen, and the return lands on Balances (the test after this). */
+ describe('the page takes the grid card\'s place', () => {
+-  it('the grid hidden but mounted, off screen; back to the grid on Grid; leaving the Leave War ends it', async () => {
++  it('the grid hidden but mounted, off screen; back to the grid on Grid; leaving the Leave War keeps it (D3606)', async () => {
+     const { LeaveWarPage } = await import('../LeaveWarPage')
+     const { isLwOnScreen } = await import('../state/screen')
+     const { container, rerender } = render(<LeaveWarPage active={true} />)
+@@ -463,13 +464,55 @@ describe('the page takes the grid card\'s place', () => {
+     window.scrollTo = ((x: number, y: number) => { calls.push([x, y]) }) as any
+     try {
+       act(() => rerender(<LeaveWarPage active={false} />))
+-      expect(lwPage()).toBe('grid')
++      expect(lwPage()).toBe('balances')
+       expect(isLwOnScreen()).toBe(false)
+       expect(calls).toEqual([])
+     } finally { window.scrollTo = was }
+   })
+ })
+ 
++/* HIS D3605 AND D3606 (11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): within one squadron, a man who leaves the Leave War from
++   Balances and comes back finds it as he left it — on Balances, in its Balances / Days taken view, his words still in
++   "Find a person" — the grid still hidden and off screen, the window at its top (Balances scrolls inside itself). Leaving
++   from the grid still comes back to the grid, as before this change. A change of squadron still empties the
++   box (D3318) — held by the squadron-switch tests. */
++describe('coming back to the Leave War keeps Balances as he left it (D3605, D3606)', () => {
++  it('left from Balances with "Reaper" typed in Days taken: back on Balances, Days taken, "Reaper" in the box', async () => {
++    const { LeaveWarPage } = await import('../LeaveWarPage')
++    const { isLwOnScreen } = await import('../state/screen')
++    const { container, rerender } = render(<LeaveWarPage active={true} />)
++    fireEvent.click(screen.getByTestId('lw-tab-balances'))
++    fireEvent.click(screen.getByTestId('bal-view-taken'))
++    fireEvent.change(screen.getByTestId('bal-search'), { target: { value: 'Reaper' } })
++    act(() => rerender(<LeaveWarPage active={false} />))
++    const calls: number[][] = []
++    const was = window.scrollTo
++    window.scrollTo = ((x: number, y: number) => { calls.push([x, y]) }) as any
++    try {
++      act(() => rerender(<LeaveWarPage active={true} />))
++      expect(lwPage()).toBe('balances')
++      expect(screen.getByTestId('balances-page')).toBeTruthy()
++      expect(screen.getByTestId('bal-view-taken').getAttribute('aria-pressed')).toBe('true')
++      expect((screen.getByTestId('bal-search') as HTMLInputElement).value).toBe('Reaper')
++      expect(container.querySelector<HTMLElement>('.lw-gridhost')!.hidden).toBe(true)
++      expect(isLwOnScreen(), 'the hidden grid fills nothing in the background').toBe(false)
++      expect(calls.at(-1), 'the window at its top: Balances scrolls inside itself').toEqual([0, 0])
++    } finally { window.scrollTo = was }
++  })
++  it('left from the grid: back on the grid, as today', async () => {
++    const { LeaveWarPage } = await import('../LeaveWarPage')
++    const { isLwOnScreen } = await import('../state/screen')
++    const { rerender } = render(<LeaveWarPage active={true} />)
++    fireEvent.click(screen.getByTestId('lw-tab-balances'))
++    fireEvent.click(screen.getByTestId('lw-tab-grid'))
++    act(() => rerender(<LeaveWarPage active={false} />))
++    act(() => rerender(<LeaveWarPage active={true} />))
++    expect(lwPage()).toBe('grid')
++    expect(screen.queryByTestId('balances-page')).toBeNull()
++    expect(isLwOnScreen()).toBe(true)
++  })
++})
++
+ /* THE M5a WALK'S FAULTS (29 Oct 26 — the host's triage, `docs/handpass/parts/lw-m5a/walk-triage.md` "To fix, red-first").
+    jsdom has no layout, so where a fault is one of measure the test stands in the browser's measures (a rect, a width) and
+    pins what the page does with them; the browser tests (e2e/leavewar.spec.ts "M5a walk") prove the same on the built app. */
+diff --git a/raptor-port/src/leavewar/ui/lwnav.ts b/raptor-port/src/leavewar/ui/lwnav.ts
+index 5aac48b67..80db603f0 100644
+--- a/raptor-port/src/leavewar/ui/lwnav.ts
++++ b/raptor-port/src/leavewar/ui/lwnav.ts
+@@ -44,8 +44,8 @@ export function setApprMode(m: ApprMode) { if (appr !== m) { appr = m; if (m !==
+ /* THE PAGE IN THE GRID CARD'S PLACE, MADE GENERAL (the overhaul's M5a — D1254, D1483): the grid, Approvals' page or the
+    Balances page. Approvals keeps its own three modes above (its slim bar, its visit); Balances is a page and nothing more —
+    for everyone, a member included, since D1242 (the member guard in the tab row switches only Approvals off). Leaving the
+-   Leave War ends it as it ends Approvals' visit, so a return lands on the grid (LeaveWarPage.tsx). View state only — not
+-   saved, not undone, repaints no grid. */
++   Leave War ends Approvals' visit but no longer Balances: since his D3606 (11 Dec 26) a return lands back on Balances as
++   he left it (LeaveWarPage.tsx). View state only — not saved, not undone, repaints no grid. */
+ export type LwPage = 'grid' | 'approvals' | 'balances'
+ let bal = false
+ export const balancesUp = () => bal
+diff --git a/raptor-port/src/ui/msq-switch-clears-pages.test.tsx b/raptor-port/src/ui/msq-switch-clears-pages.test.tsx
+index 9b506e2cf..aaba2b6db 100644
+--- a/raptor-port/src/ui/msq-switch-clears-pages.test.tsx
++++ b/raptor-port/src/ui/msq-switch-clears-pages.test.tsx
+@@ -154,6 +154,26 @@ describe('his D3316 / D3318 — the Leave War\'s Balances (D, F): "Find a person
+     expect(val(v.getByTestId('bal-search'))).toBe('')
+     expect(v.getByTestId('bal-view-taken').getAttribute('aria-pressed'), 'Days taken kept').toBe('true')
+   })
++  /* HIS D3606 (11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): left from Balances, the page stays up while he is away, so a change of
++     squadron made on another page must still empty its box — and the return keeps the page and its view (D3318) */
++  it('left from Balances, the squadron changed on another page: back on Balances, Days taken, the box empty', async () => {
++    signInAs('saber')
++    const { LeaveWarPage } = await import('../leavewar/LeaveWarPage')
++    const { lwPage, setBalancesUp } = await import('../leavewar/ui/lwnav')
++    try {
++      const v = render(<LeaveWarPage active={true} />)
++      await press(v.getByTestId('lw-tab-balances'))
++      await press(v.getByTestId('bal-view-taken'))
++      await change(v.getByTestId('bal-search'), 'Ran')
++      await act(async () => { v.rerender(<LeaveWarPage active={false} />) })
++      await pick('u149')
++      expect(worldUnit(), 'the war swapped to 149').toBe('u149')
++      await act(async () => { v.rerender(<LeaveWarPage active={true} />) })
++      expect(lwPage(), 'the page kept').toBe('balances')
++      expect(val(v.getByTestId('bal-search')), 'the box emptied').toBe('')
++      expect(v.getByTestId('bal-view-taken').getAttribute('aria-pressed'), 'Days taken kept').toBe('true')
++    } finally { setBalancesUp(false) }
++  })
+   /* THE GRADE LIST GOES WITH THE SEARCH (the code reads of 11 Dec 26, chat 344's helper — the fresh Opus reader's F2): a war
+      swapped by a change nobody pressed (his own move at midnight, `enterSquadron(u, false, false)`) left the grade list open
+      on 142's man, anchored to a row that is gone, and its pick wrote that man's grade into 149's war. A press anywhere else

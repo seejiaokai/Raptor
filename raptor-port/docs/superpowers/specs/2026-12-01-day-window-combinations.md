@@ -191,7 +191,7 @@ The add part is headed "Add"; on a half-taken day Whole day and AM stay pressabl
 - **C06 — a member on another man's day.** Read-only cards, no icons, no add part (D3029). Every cell of Parts A and B: NOT OFFERED.
 - **C07 — a published day** (an admin; or a member where C02 lets him). Every allowed change still goes through, onto the working copy: the published version does not change until the scheduler publishes again, the pending mark showing it (D44, D45, D1724). OIL the published day earned (FO*, HO*) stays as published until then; leave or a medical put on those hours raises the "!" (B12, D2979).
 - **C08 — a locked week.** REFUSED with the Inputs page's own locked-week note, word for word — no new sentence (D1724; the plan's w12).
-- **C09 — days from a posting with the Delete outcome.** Leave there cannot be approved: an admin's add with Auto-approve on, or an approval, is refused with the reason the app already gives (D1541, D1545, D1555). A course, OD, Other or award is not touched by that rule.
+- **C09 — days from a posting with the Delete outcome.** *[Changed 20 Dec 26 by his D4242: until the delete has run, such a day is like any other — nothing is refused for the posting. What follows holds only for a man already deleted.]* Leave there cannot be approved: an admin's add with Auto-approve on, or an approval, is refused with the reason the app already gives (D1541, D1545, D1555). A course, OD, Other or award is not touched by that rule.
 - **C10 — a posted-out or not-yet-arrived day, another squadron's day, the drag window.** Not part of the day window: each opens what it opens today (D1722; the plan's R1).
 
 ---

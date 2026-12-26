@@ -1,0 +1,8 @@
+v2 · lot c35-c23-D · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c35-c23-D · 2026-12-05T17:31:33.983Z
+  signed in us9 
+  [RECORD] C23-D-osprey-files :: {"bugBox":true,"notes":["Report sent — thank you"]}
+  signed in ad 
+  [RECORD] C23-D-report-rings-saber-149-off :: {"lines":null,"show":null}
+  [RECORD] C23-D-with-149-on :: {"lines":null,"show":null}
+  [PASS] C23-D-help-number-grey-not-colour :: {"helpNumbers":[["149","rgb(182, 192, 203)","rgba(255, 255, 255, 0.08)"]],"saber149":"rgb(54, 212, 54) is the saved green"}
+  lot end

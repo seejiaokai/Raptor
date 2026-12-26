@@ -1,0 +1,76 @@
+// @vitest-environment jsdom
+/* Fable's probe 2 (fix round 2 read): the UNDO arm of his own account's lines by the app's controls — one Save makes
+   Hunter an admin AND gives Plan of 149; Undo; the presser loses the master mark; Redo (the Plan and its lines left
+   out); Undo again. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, SIGN, on, mem } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, updateAccount, setMaster, accountsLoad, levelIn, accountById, signIn, sessionFor } from './accounts'
+import { setSession, setMe } from './auth'
+import { unitsLoad, todayIso } from './units'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { globalUndo, globalRedo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const all = (): string[] => NOTICES.map(n => { const w = noticeWords(n as Notice); return `${cs(String(n.to))} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}${(n as any).ref ? ' [answer]' : ''}` }).sort()
+const readAll = (): void => { for (const p of [PID.hunter, PID.kestrel, PID.mako, PID.saber]) mem[`sqn142_${NOTICESEEN_PFX}${p}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(String(r)); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+function saberUnmastersRanger(): void {
+  const [n, p] = SIGN.saber
+  setSession(sessionFor(signIn(n, p))); setMe(PID.saber)
+  try { expect(setMaster(ACCT.ranger, false).ok, 'Saber takes Ranger\'s master mark off').toBe(true) }
+  finally { const [n2, p2] = SIGN.ranger; setSession(sessionFor(signIn(n2, p2))); setMe(PID.ranger); reload() }
+}
+const step = (label: string, fn: () => { ok: boolean; reason?: string }): void => {
+  let r: any
+  const said = gateSays(() => { r = fn() })
+  reload()
+  console.log(`${label} ${JSON.stringify(r)} gate: ${JSON.stringify(said)} | role ${accountById(ACCT.hunter)!.role} plan149 ${levelIn(ACCT.hunter, 'u149', todayIso())}`)
+  console.log(all().join(' || '))
+  expect(said, `${label}: the gate`).toEqual([])
+  expect(r.ok, label).toBe(true)
+}
+
+describe('probe 2 — made an admin with Plan of 149 in one Save; the Undo arm after a Redo that left the Plan out', () => {
+  it('every Undo and Redo goes through, and no answer about a Plan the restore did not change', () => {
+    signInAs('saber')
+    expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
+    expect(setMaster(ACCT.ranger, true).ok).toBe(true)
+    expect(saveAccess(ACCT.hunter, { role: 'main' }), 'setup: Hunter a member (his Plan goes)').toBeNull()
+    signInAs('ranger')
+    NOTICES.length = 0
+    on(15, 9, 5)
+    expect(saveAccess(ACCT.hunter, { role: 'admin', grants: { u149: 'plan' } }), 'Ranger: admin with Plan of 149, one Save').toBeNull()
+    reload()
+    console.log(`the step: ${all().join(' || ')}`)
+    on(15, 10); readAll()
+    on(15, 10, 10); step('undo 1', globalUndo)
+    on(15, 10, 20); readAll()
+    on(15, 10, 30); saberUnmastersRanger()
+    on(15, 10, 40); step('redo 1', globalRedo)
+    on(15, 10, 50); readAll()
+    on(15, 11); step('undo 2', globalUndo)
+    on(15, 11, 10); readAll()
+    on(15, 11, 20); step('redo 2', globalRedo)
+  })
+})

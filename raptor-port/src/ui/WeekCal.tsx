@@ -29,7 +29,7 @@ import { useVersion } from './useStore'
 import { mondayOf, keyToIso, dayIndexInWeek, TODAY } from './weeknav'
 import { clickedOutside } from './outside'
 import { DateCal } from './DateCal'
-import { useEscWindow } from './sheetfocus'
+import { keysNow, useEscWindow } from './sheetfocus'
 import { useBarFree } from './barfree'
 
 /** The day the user is currently looking at, as `yyyy-mm-dd`: the board's open
@@ -76,7 +76,7 @@ export function WeekCal() {
      re-measured all seven day boxes per drop). */
   useEffect(() => {
     if (!open) return
-    openerRef.current = document.activeElement
+    openerRef.current = keysNow()
     const t = setTimeout(() => boxRef.current?.querySelector<HTMLElement>('.dcal-nav')?.focus(), 0)
     return () => clearTimeout(t)
   }, [open])

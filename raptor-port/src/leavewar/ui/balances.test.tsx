@@ -26,7 +26,7 @@ import { BalancesPage, FigBox } from './BalancesPage'
 import { BLOCKED, figWords, saveTypedFigure } from './balancefigs'
 import { deleteAsk } from './gradeswords'
 import { Topbar } from './Chrome'
-import { lwPage, setApprMode, setBalancesUp, takeLwAsk } from './lwnav'
+import { forgetBal, lwPage, setApprMode, setBalancesUp, takeLwAsk } from './lwnav'
 import { readFileSync } from 'node:fs'
 import { GEAR_INNER, TICKET_INNER } from '../../ui/glyphs'
 import { drawnAs } from '../../testing/drawn'
@@ -51,6 +51,16 @@ const lve = (pid: string) => leaveFiguresOf(pid).kinds.LVE
 const box = (id: string) => screen.getByTestId(id) as HTMLInputElement
 /* type into a box the way a person does: a change, then leaving it (or Enter) */
 const typeIn = (id: string, v: string) => { const b = box(id); fireEvent.focus(b); fireEvent.change(b, { target: { value: v } }); return b }
+
+/* TAB, AS A BROWSER TAKES THE STEP: the key goes down; nobody kept it, so the next stop is found and the keys move to it, the box left behind
+   saving on the way (its blur) */
+const tabFrom = (b: HTMLElement): HTMLElement => {
+  expect(fireEvent.keyDown(b, { key: 'Tab' }), 'the page leaves Tab to the browser').toBe(true)
+  const stops = [...document.querySelectorAll<HTMLElement>('button, input')].filter(n => !(n as HTMLButtonElement).disabled && n.tabIndex >= 0)
+  const next = stops[stops.indexOf(b) + 1]!
+  act(() => { next.focus() })
+  return next
+}
 
 beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); PEOPLE0 = JSON.stringify(PEOPLE) })
 afterAll(() => { vi.useRealTimers(); storeBackend.impl = null })
@@ -79,7 +89,7 @@ beforeEach(() => {
   for (const k of BAL_KINDS) setTypedBalance('bane', k, 0, k === 'LVE' ? 0 : undefined)
   _resetTimeline(); lwHistInit(); installGlobalUndo()
 })
-afterEach(() => { HOOKS.toast = toast; _resetTimeline(); resetSession(null); setMemberTodayForTests('2000-01-01'); setBalancesUp(false); setApprMode('off') })
+afterEach(() => { HOOKS.toast = toast; _resetTimeline(); resetSession(null); setMemberTodayForTests('2000-01-01'); setBalancesUp(false); setApprMode('off'); forgetBal() })
 
 describe('the tab row (D1254, D1483)', () => {
   const tabs = () => [...document.querySelectorAll('[role="tab"]')].map(t => t.querySelector('.intab-t')!.textContent)
@@ -155,6 +165,23 @@ describe('the page for an admin (D1482)', () => {
     expect(box('bal-LVE-bane').value).toBe(figWords(was))
     fireEvent.blur(box('bal-LVE-bane'))
     expect(lve('bane').app).toBe(was)
+  })
+  /* [LW-BAL-TAB-NEXT] (the re-walk of 17 Nov 26 read the keys on the Balances tab button after a figure and Tab): the save draws the row
+     again, and the box the keys go to is still the same box */
+  it('a figure typed, then Tab: it saves, and the keys are in the next box, ready to type in; and so along the row', () => {
+    render(<BalancesPage />)
+    for (const [from, to, n] of [['LVE', 'cf', '20'], ['CCL', 'FCL', '7'], ['FCL', 'PL', '3'], ['PL', 'EL', '2']]) {
+      const b = box(`bal-${from}-bane`)
+      act(() => { b.focus() })
+      fireEvent.change(b, { target: { value: n } })
+      const next = tabFrom(b)
+      expect(next.dataset.testid, 'the next stop').toBe(`bal-${to}-bane`)
+      expect([document.activeElement === next, next.isConnected, box(`bal-${to}-bane`) === next], 'the keys are in it, and it is the box on the page').toEqual([true, true, true])
+      expect(box(`bal-${from}-bane`).value, 'the figure is saved').toBe(n)
+      fireEvent.change(next, { target: { value: '1' } })
+      expect(box(`bal-${to}-bane`).value, 'and it takes what he types').toBe('1')
+      fireEvent.keyDown(next, { key: 'Escape' })
+    }
   })
   it('a correction of only "incl. carried fwd" writes the whole row afresh, App bal as it shows (narrow read 2)', () => {
     render(<BalancesPage />)
@@ -440,9 +467,10 @@ describe('the lock (D1220, D1247, D1488)', () => {
 })
 
 /* THE PAGE IN THE GRID CARD'S PLACE (LeaveWarPage.tsx Body, as Approvals' — M4): the grid stays mounted and hidden, flagged
-   off screen so it fills nothing in the background; leaving the Leave War ends it, the grid kept off screen. */
+   off screen so it fills nothing in the background. Since his D3606 (11 Dec 26) leaving the Leave War from Balances no
+   longer ends it: the page stays up, the grid kept off screen, and the return lands on Balances (the test after this). */
 describe('the page takes the grid card\'s place', () => {
-  it('the grid hidden but mounted, off screen; back to the grid on Grid; leaving the Leave War ends it', async () => {
+  it('the grid hidden but mounted, off screen; back to the grid on Grid; leaving the Leave War keeps it (D3606)', async () => {
     const { LeaveWarPage } = await import('../LeaveWarPage')
     const { isLwOnScreen } = await import('../state/screen')
     const { container, rerender } = render(<LeaveWarPage active={true} />)
@@ -463,10 +491,124 @@ describe('the page takes the grid card\'s place', () => {
     window.scrollTo = ((x: number, y: number) => { calls.push([x, y]) }) as any
     try {
       act(() => rerender(<LeaveWarPage active={false} />))
-      expect(lwPage()).toBe('grid')
+      expect(lwPage()).toBe('balances')
       expect(isLwOnScreen()).toBe(false)
       expect(calls).toEqual([])
     } finally { window.scrollTo = was }
+  })
+})
+
+/* HIS D3605 AND D3606 (11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): within one squadron, a man who leaves the Leave War from
+   Balances and comes back finds it as he left it — on Balances, in its Balances / Days taken view, his words still in
+   "Find a person" — the grid still hidden and off screen, the window at its top (Balances scrolls inside itself). Leaving
+   from the grid still comes back to the grid, as before this change. A change of squadron still empties the
+   box (D3318) — held by the squadron-switch tests. */
+describe('coming back to the Leave War keeps Balances as he left it (D3605, D3606)', () => {
+  it('left from Balances with "Reaper" typed in Days taken: back on Balances, Days taken, "Reaper" in the box', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const { isLwOnScreen } = await import('../state/screen')
+    const { container, rerender } = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    fireEvent.click(screen.getByTestId('bal-view-taken'))
+    fireEvent.change(screen.getByTestId('bal-search'), { target: { value: 'Reaper' } })
+    act(() => rerender(<LeaveWarPage active={false} />))
+    const calls: number[][] = []
+    const was = window.scrollTo
+    window.scrollTo = ((x: number, y: number) => { calls.push([x, y]) }) as any
+    try {
+      act(() => rerender(<LeaveWarPage active={true} />))
+      expect(lwPage()).toBe('balances')
+      expect(screen.getByTestId('balances-page')).toBeTruthy()
+      expect(screen.getByTestId('bal-view-taken').getAttribute('aria-pressed')).toBe('true')
+      expect((screen.getByTestId('bal-search') as HTMLInputElement).value).toBe('Reaper')
+      expect(container.querySelector<HTMLElement>('.lw-gridhost')!.hidden).toBe(true)
+      expect(isLwOnScreen(), 'the hidden grid fills nothing in the background').toBe(false)
+      expect(calls.at(-1), 'the window at its top: Balances scrolls inside itself').toEqual([0, 0])
+    } finally { window.scrollTo = was }
+  })
+  /* THE WINDOW'S BOTTOM PAD GOES WITH THE PAGE ON SCREEN, NOT WITH THE PAGE MOUNTED (the fresh Opus read, F1, 11 Dec 26):
+     `body.lw-bal-on` drops Raptor's 120px bottom pad while Balances is up (balances.css). It was set and taken off by the
+     page's mounting — and the page now stays mounted while he is away, so every other page ended flush against the screen's
+     foot, the week's pinned scroll bar over its last line. */
+  it('left from Balances, the window keeps its bottom pad on the other page; back on Balances, the pad goes again', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const { rerender } = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    expect(document.body.classList.contains('lw-bal-on')).toBe(true)
+    act(() => rerender(<LeaveWarPage active={false} />))
+    expect(document.body.classList.contains('lw-bal-on'), 'away: the other page keeps its 120px pad').toBe(false)
+    act(() => rerender(<LeaveWarPage active={true} />))
+    expect(document.body.classList.contains('lw-bal-on'), 'back on Balances: no pad under it').toBe(true)
+  })
+  /* A SIGN-OUT THAT CANNOT RELOAD (a save still waiting — state/logout.ts) takes the page away without a reload, and the
+     flag that Balances is up lived on: the next person signed in at that browser opened the Leave War on Balances (the fresh
+     Opus read, Q5). His D3606 is a return for the man who left it; the page going away ends it. */
+  it('the Leave War taken away (a sign-out that cannot reload): the next opening lands on the grid', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const { unmount } = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    expect(lwPage()).toBe('balances')
+    unmount()
+    expect(lwPage()).toBe('grid')
+    expect(document.body.classList.contains('lw-bal-on')).toBe(false)
+  })
+  /* HIS D3610 (11 Dec 26, his Q9 A): his words and his view are kept until he picks another squadron or signs out,
+     whichever way he goes — the war's own tabs too. Balances, then Grid, then Balances again emptied the box: the
+     page's words lived in the page, and the Grid tab takes the page away. Red first. */
+  it('Balances, then the Grid tab, then Balances again: Days taken and "Reaper" kept (D3610)', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    fireEvent.click(screen.getByTestId('bal-view-taken'))
+    fireEvent.change(screen.getByTestId('bal-search'), { target: { value: 'Reaper' } })
+    fireEvent.click(screen.getByTestId('lw-tab-grid'))
+    expect(screen.queryByTestId('balances-page'), 'setup: the grid in its place').toBeNull()
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    expect((screen.getByTestId('bal-search') as HTMLInputElement).value).toBe('Reaper')
+    expect(screen.getByTestId('bal-view-taken').getAttribute('aria-pressed')).toBe('true')
+  })
+  /* THE FRESH OPUS READ OF THE Q9 BUILD, F1 (11 Dec 26): on a phone the box is drawn only once opened, and it took the
+     keys whenever it was first drawn — so the kept words, drawing it at once on the Balances tab, put the cursor in it and
+     could open the phone's keys over the list he came back to read. It takes them only when the magnifier opens it. */
+  it('on a phone, Balances → Grid → Balances: "Reaper" kept, the keys not in the box (D3610)', async () => {
+    const back = asPhone()
+    let v: ReturnType<typeof render> | null = null
+    try {
+      const { LeaveWarPage } = await import('../LeaveWarPage')
+      v = render(<LeaveWarPage active={true} />)
+      fireEvent.click(screen.getByTestId('lw-tab-balances'))
+      fireEvent.click(screen.getByTestId('bal-search-open'))
+      expect(document.activeElement, 'the magnifier gives the box the keys').toBe(screen.getByTestId('bal-search'))
+      fireEvent.change(screen.getByTestId('bal-search'), { target: { value: 'Reaper' } })
+      fireEvent.click(screen.getByTestId('lw-tab-grid'))
+      fireEvent.click(screen.getByTestId('lw-tab-balances'))
+      expect((screen.getByTestId('bal-search') as HTMLInputElement).value).toBe('Reaper')
+      expect(document.activeElement, 'no keys on the way back').not.toBe(screen.getByTestId('bal-search'))
+    } finally { v?.unmount(); back() }
+  }, 120_000) /* the whole war drawn at a phone's width in jsdom: about 45 s on his PC */
+  it('the Leave War taken away (a sign-out that cannot reload): the next Balances opens on Balances view, the box empty (D3610)', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const first = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    fireEvent.click(screen.getByTestId('bal-view-taken'))
+    fireEvent.change(screen.getByTestId('bal-search'), { target: { value: 'Reaper' } })
+    first.unmount()
+    render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    expect((screen.getByTestId('bal-search') as HTMLInputElement | null)?.value ?? '').toBe('')
+    expect(screen.getByTestId('bal-view-bal').getAttribute('aria-pressed')).toBe('true')
+  })
+  it('left from the grid: back on the grid, as today', async () => {
+    const { LeaveWarPage } = await import('../LeaveWarPage')
+    const { isLwOnScreen } = await import('../state/screen')
+    const { rerender } = render(<LeaveWarPage active={true} />)
+    fireEvent.click(screen.getByTestId('lw-tab-balances'))
+    fireEvent.click(screen.getByTestId('lw-tab-grid'))
+    act(() => rerender(<LeaveWarPage active={false} />))
+    act(() => rerender(<LeaveWarPage active={true} />))
+    expect(lwPage()).toBe('grid')
+    expect(screen.queryByTestId('balances-page')).toBeNull()
+    expect(isLwOnScreen()).toBe(true)
   })
 })
 
@@ -715,7 +857,7 @@ describe('the fresh read of the M5a fixes', () => {
       return R(0, 0, 0, 0)
     })
     try {
-      render(<div className="bidsheet"><FigBox value={3} label="CCL" testid="w-box" save={() => 'Type a whole number or a half, like 17 or 17.5'} /></div>)
+      render(<div className="bidsheet" data-stand-in=""><FigBox value={3} label="CCL" testid="w-box" save={() => 'Type a whole number or a half, like 17 or 17.5'} /></div>)
       fireEvent.keyDown(typeIn('w-box', '17.3'), { key: 'Enter' })
       expect(screen.getByTestId('w-box-err').style.transform).toBe('translateX(-64px)')   // its right 4 inside the window's 860
     } finally { spy.mockRestore() }

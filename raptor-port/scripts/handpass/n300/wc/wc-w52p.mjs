@@ -1,0 +1,15 @@
+import { say, sleep, tapAt, ptap, pstate, pbell, pline, lsHas, popenInputsList, P } from './wc-plib.mjs'
+say('wc-w52p v2 (no window: the phone input window covers the bell) ' + new Date().toString())
+const s = await P.open('wc-w52'); const { page } = s
+await P.signIn(s, 'ad2')
+await P.pick(s, 149); await sleep(900)
+await popenInputsList(s)
+say('before', JSON.stringify(await pstate(s)))
+await tapAt(s, '#notifyBell', 'w52p-4-bell', 900)
+say('bell', JSON.stringify(await pbell(s)))
+await pline(s, 'Deleted', 'w52p-5-line', 1800)
+await sleep(1200)
+say('AFTER LINE', JSON.stringify(await pstate(s)), JSON.stringify(await pbell(s)))
+await P.shot(s, 'w52p-6-after-line')
+say('errs', JSON.stringify(s.errs))
+await P.done(s); await P.closeAll(); process.exit(0)

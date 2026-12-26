@@ -7,15 +7,22 @@
    Reset while editing (the mock-up's per-setting Reset). The RULES MODIFIED stamp on the schedule pages went in D1098 (21 Oct 26); the strip here is the only mark. */
 import { PenIcon, SrchIcon } from './icons'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { hang, tabEnds, underRight } from './hang'
 import { VCONF, SHIFT_HARD, RULE_SPEC, RULE_STD, KIND_LABEL, ruleFmt, ruleParse, ruleOff, kindOff, rulesOffCount, rulesCheckedOffCount, rulesSave, rulesReset } from '../engine/rules'
 import { WARN, validate, lgFired } from '../engine/validate'
 import { LINE_NOTES } from '../engine/reporting'
 import { HOOKS } from '../engine/hooks'
-import { setLgEdit, lgCanEdit } from '../state/auth'
-import { isAdmin } from '../state/perms'
+import { setLgEdit, lgCanEdit, canEditSched, LGEDIT } from '../state/auth'
+import { useGuardCloses } from './guard'
+import { useSquadronChanged } from './squadronchange'
+import { pageUnit } from '../state/perms'
+import { bringForward } from './winorder'
+import { openWinFor } from '../state/cutoff'
 import { esc } from '../state/view'
 import { notify } from '../state/store'
 import { useVersion } from './useStore'
+import { useStands } from './sheetfocus'
 import { lgSettings, lgChecks, lgChkName, lgKinds, LG_TIER, type LgSet, type LgChk } from './logic-html'
 import { setInpSet, setSansSet } from './pops'
 import { missionTracking, setMissionTracking } from '../engine/insights-config'
@@ -167,7 +174,7 @@ function logicBody(LGQ: string, LGF: LgFilter) {
   if (!WARN.byDay.length) validate()
   const fired = lgFired()
   const q = LGQ.trim().toLowerCase()
-  const edit = lgCanEdit(), admin = isAdmin()
+  const edit = lgCanEdit(), admin = canEditSched()
   /* only schedulers are told of the three notes about how an In-time line is typed (D4476): the list and its count, as on View-only Sched */
   if (!admin) LINE_NOTES.forEach(c => { delete fired[c] })
   /* the settings are all one kind of thing — they show with All only; a filter is a question about the checks */
@@ -180,15 +187,22 @@ function logicBody(LGQ: string, LGF: LgFilter) {
   return { html, firedN }
 }
 
+// eslint-disable-next-line react-doctor/no-giant-component -- the page's bar, its Filter, its search and the settings being edited share one set of state and refs; split, its hooks and the order its effects run in would move
 export function LogicPage() {
   useVersion()
   const [LGQ, setLGQ] = useState('')
   const [LGF, setLGF] = useState<LgFilter>('all')
   const [menu, setMenu] = useState(false)
+  /* the squadron picked changed: the search and the Filter go, as a fresh page (his D3316, D3317; D3318's C — ui/squadronchange.ts) */
+  if (useSquadronChanged(pageUnit('schedule'))) { setLGQ(''); setLGF('all'); setMenu(false) }
   const bodyRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const fBtnRef = useRef<HTMLButtonElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  /* THE MENU IS DRAWN ON THE PAGE, NOT IN THE BAR (chat 530, 23 Dec 26; ui/hang.ts): the bar is pinned and frosted, so it has a layer of its
+     own, and a menu inside it opened behind a window that was up already: the press seemed to do nothing */
+  const filtRef = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => (menu && menuRef.current && filtRef.current ? hang(menuRef.current, filtRef.current, underRight()) : undefined), [menu])
 
   /* D561: the page scrolls under Shell's sticky bar. Measure only its size,
      on mount/resize, without repainting the rules or following each scroll. */
@@ -203,8 +217,12 @@ export function LogicPage() {
     return () => { observer?.disconnect(); window.removeEventListener('resize', place) }
   }, [])
 
-  const admin = isAdmin()
+  const admin = canEditSched()
   const editing = lgCanEdit()
+  /* THE EDIT MODE'S END AT A DOOR (the guard rail, ui/guard.ts — D2627 A4, §18.1): a value still waiting its beat is written
+     first, to the squadron it was typed for, before the door loads the next one's; then the mode is off. No toast: that
+     is Done's own. Handed over while the mode is on. */
+  useGuardCloses('lgedit', !!LGEDIT, () => { flushRuleApply(); setLgEdit(false); notify() })
   const b = logicBody(LGQ, LGF)
   /* THE RULE LIST IS DRAWN AGAIN ONLY WHEN ITS WORDS CHANGE ([LOGIC-REDRAW-DROPS-TYPING], 21 Oct 26). React sets a
      `dangerouslySetInnerHTML` again whenever its OBJECT is a new one, not only when the markup differs (as Quals found,
@@ -225,16 +243,16 @@ export function LogicPage() {
   useEffect(() => {
     if (!menu) return
     const onDown = (e: PointerEvent) => { const t = e.target as Node; if (!menuRef.current?.contains(t) && !fBtnRef.current?.contains(t)) setMenu(false) }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMenu(false); fBtnRef.current?.focus() } }
     document.addEventListener('pointerdown', onDown, true)
-    document.addEventListener('keydown', onKey, true)
     ;(menuRef.current?.querySelector('[aria-checked="true"]') as HTMLElement | null)?.focus()
-    return () => { document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('keydown', onKey, true) }
+    return () => document.removeEventListener('pointerdown', onDown, true)
   }, [menu])
+  useStands(menuRef, menu, () => { setMenu(false); fBtnRef.current?.focus() })
   const menuKeys = (e: React.KeyboardEvent) => {
+    const items = [...(menuRef.current?.querySelectorAll('[role="menuitemradio"]') || [])] as HTMLElement[]
+    if (tabEnds(e, items, () => { setMenu(false); fBtnRef.current?.focus() })) return
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
     e.preventDefault()
-    const items = [...(menuRef.current?.querySelectorAll('[role="menuitemradio"]') || [])] as HTMLElement[]
     const i = items.indexOf(document.activeElement as HTMLElement)
     items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus()
   }
@@ -329,7 +347,7 @@ export function LogicPage() {
       const t = e.target as HTMLElement
       const i = t.closest('[data-lgset]') as HTMLInputElement | null
       if (i) {
-        if (!isAdmin()) return
+        if (!canEditSched()) return
         if (rebuilding.current) return   // taken off the page by a rebuild, not left — the keeper carries the typing
         const k = i.dataset.lgset!, spec = RULE_SPEC[k], v = ruleParse(k, i.value)
         if (v == null || (spec.kind!=='text' && (v < spec.lo || v > spec.hi))) {
@@ -351,7 +369,7 @@ export function LogicPage() {
       }
       const c = t.closest('[data-lgkind]') as HTMLInputElement | null
       if (c) {
-        if (!isAdmin()) return
+        if (!canEditSched()) return
         const k = c.dataset.lgkind!
         SHIFT_HARD[k] = c.checked; ruleApply()   // a toggle keeps the keyboard where it is; the page puts it back after the redraw
         HOOKS.toast(`A shift against ${KIND_LABEL[k]} is now ${c.checked ? 'a Warning' : 'an Advisory'}`)
@@ -371,15 +389,16 @@ export function LogicPage() {
       /* a row's door to its calendar's settings window (D639) */
       const b = el.closest('[data-lgopen]') as HTMLElement | null
       if (b) {
-        if (!isAdmin()) return
-        if (b.dataset.lgopen === 'sans') setSansSet(true); else setInpSet(true)
-        notify()
+        if (!canEditSched()) return
+        /* stamped with the squadron in view as it opens (step A, R-O5) */
+        if (b.dataset.lgopen === 'sans') { openWinFor('sans', null); setSansSet(true) } else { openWinFor('inputs', null); setInpSet(true) }
+        notify(); bringForward(b.dataset.lgopen === 'sans' ? 'sansset' : 'inputsset')
         return
       }
       /* one setting back to the squadron standard — the changed value shows changed, so no note says it (D850) */
       const r = el.closest('[data-lgreset]') as HTMLElement | null
       if (r) {
-        if (!isAdmin() || !lgCanEdit()) return
+        if (!canEditSched() || !lgCanEdit()) return
         flushRuleApply()
         /* what is half typed in this row's own box goes with the Reset (the press keeps the keyboard in the box, so its
            change never came) — the row shows its standard, not the typing (F2) */
@@ -429,16 +448,16 @@ export function LogicPage() {
         <h1 className="lgttl">Logic</h1>
         <div className="searchbox"><SrchIcon /><input id="lgSearch" placeholder="Search" aria-label="Search the rules"
           value={LGQ} onChange={e => setLGQ(e.target.value)} /></div>
-        <span className="lgfilt">
+        <span className="lgfilt" ref={filtRef}>
           <button type="button" ref={fBtnRef} className={'abtn' + (LGF !== 'all' ? ' on' : '')} id="lgFilterBtn"
             aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(m => !m)}>{LGF === 'all' ? 'Filter' : FILTER_WORD[LGF]}</button>
-          {menu && <div className="lgmenu" id="lgFilters" role="menu" aria-label="Show" ref={menuRef} onKeyDown={menuKeys}>
+          {menu && createPortal(<div className="lgmenu onpage" id="lgFilters" role="menu" aria-label="Show" ref={menuRef} onKeyDown={menuKeys}>
             {FILTERS.map(f =>
               <button key={f} type="button" role="menuitemradio" aria-checked={LGF === f} className={'lgmi' + (LGF === f ? ' on' : '')} data-lgf={f}
                 onClick={() => { setLGF(f); setMenu(false); fBtnRef.current?.focus() }}>
                 {FILTER_WORD[f]}{f === 'fired' ? ` (${b.firedN})` : ''}
               </button>)}
-          </div>}
+          </div>, document.body)}
         </span>
         <button type="button" className="abtn" id="lgEdit" hidden={!admin || editing}
           onClick={() => { setLgEdit(true); notify(); HOOKS.toast('Editing rules — the schedule rechecks as you type') }}><PenIcon />Edit</button>
@@ -447,7 +466,7 @@ export function LogicPage() {
           onClick={() => { finishBox(); setLgEdit(false); notify() }}>Done</button>
         <button type="button" className="abtn ghost" id="lgReset" hidden={!admin || !off}
           onClick={() => {
-            if (!isAdmin()) return
+            if (!canEditSched()) return
             flushRuleApply()   // a value still waiting is applied first, then everything is reset (F1)
             const n = rulesOffCount(); if (!n) return
             rulesReset(); ruleApply()

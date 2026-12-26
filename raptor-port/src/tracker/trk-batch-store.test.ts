@@ -10,7 +10,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as core from './app/core.js'
 import { setStorageImpl, setSaveHealth, setStorageKept } from './storage.js'
-import { setPeople, setGonePeople } from './people.js'
+import { setPeople, setGonePeople, getGonePeople } from './people.js'
 import { deletedForTracker } from './peoplewire'
 import { Whiteboard } from '../storage/whiteboard'
 import { trackerTarget } from '../storage/adapters'
@@ -118,6 +118,105 @@ describe('D981 — a man deleted through Post out leaves the courses still runni
     setGonePeople(['pgoLATER', 'pgoD', 'pgoC', 'pgoA'])   /* the same ids, another order */
     await C.whenLoaded(); await settle(); off()
     expect(n, 'nothing saved').toBe(0)
+  })
+})
+
+/* THE DOORS THAT BRING A COURSE'S LIST BACK ([C389-MSQ-FAULTS] R3-4, 26 Dec 26): a deleted course is restored with its
+   students and marks (D128), and a file brings its students in — neither may bring back a man deleted since, who had
+   events to do there. He showed as a student again until the app was next started. */
+describe('D981, D299 — a man deleted through Post out is not brought back by a restored course or an import', () => {
+  const pids = () => C.roster.map((r: any) => r.pid).sort()
+  const idOf = (pid: string) => C.roster.find((r: any) => r.pid === pid).id
+  const go = async (c: string) => { await C.switchCourse(c); await C.whenLoaded(); await settle(); expect(C.course).toBe(c) }
+  /* a new course with these men on it, on screen */
+  async function courseWith(name: string, ...on: string[]) {
+    const pc = C.addCourse(); await until(() => C.dlg); C.dlgClose(name); await pc; await C.whenLoaded(); await settle()
+    for (const pid of on) await addMember(pid)
+    return { c: C.course as string, syl: C.curSylId() as string }
+  }
+  async function finish(c: string, syl: string, id: string) {
+    const all: any = {}; C.SYL.forEach((e: any) => { all[e.id] = { g: 'dco', f: 0 } })
+    C.marks[id] = all; await C.storeRecordForTests(`v3:${c}:${syl}:m:${id}`, JSON.stringify(all)); await settle()
+  }
+  async function deleteCourseOnScreen() {
+    const p = C.delCourse(); await until(() => C.dlg); C.dlgClose(true); await p; await C.whenLoaded(); await settle()
+  }
+  /* the men deleted so far, these with them (the bridge hands the whole list each time) */
+  const deleteMen = async (...more: string[]) => { setGonePeople([...getGonePeople(), ...more]); await C.whenLoaded(); await settle() }
+
+  beforeAll(() => {
+    setPeople(['E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M'].map(x => ({ id: 'pgo' + x, cs: 'GO' + x, seat: 'FCP', q: 'OCU', sxo: false })))
+  })
+
+  it('D981, D128 — a course deleted, then the men: restored, the man with events to do is off it at once, his marks kept; the finished man is on it', async () => {
+    const home = C.course
+    const { c, syl } = await courseWith('BACKCRS', 'pgoE', 'pgoF')
+    const e = idOf('pgoE'), f = idOf('pgoF')
+    C.setActive(e, { land: false }); C.openPop(C.SYL[0].id, { clientX: 1, clientY: 1 }); await C.popGrade('dco'); await settle()
+    await finish(c, syl, f)
+    await deleteCourseOnScreen()
+    await deleteMen('pgoE', 'pgoF')
+    await C.restoreCourse(c); await go(c)
+    expect(pids(), 'restored: the finished man alone').toEqual(['pgoF'])
+    expect((await storedList(c, syl)).map((r: any) => r.pid), 'and as stored').toEqual(['pgoF'])
+    expect(stored(`v3:${c}:${syl}:m:${e}`), 'the marks of the man who left are kept, out of sight').toBe(true)
+    await go(home)
+  })
+
+  it('D981 — tested at the delete, a deleted course too: a finished man is on the course restored, though he has an event to do since', async () => {
+    const home = C.course
+    const { c, syl } = await courseWith('LATERCRS', 'pgoG')
+    const g = idOf('pgoG'); await finish(c, syl, g)
+    await deleteCourseOnScreen()
+    await deleteMen('pgoG')
+    /* one of his events to do again (as his chart gaining an event would leave him one) */
+    const m = JSON.parse(await C.storedRecordForTests(`v3:${c}:${syl}:m:${g}`)); delete m[C.SYL[4].id]
+    await C.storeRecordForTests(`v3:${c}:${syl}:m:${g}`, JSON.stringify(m)); await settle()
+    await C.restoreCourse(c); await go(c)
+    expect(pids(), 'he is still on the course he had finished').toEqual(['pgoG'])
+    await deleteMen('pgoLATER2')   /* and no later delete takes him off it */
+    expect(pids()).toEqual(['pgoG'])
+    await go(home)
+  })
+
+  it('D981 — a man deleted while the Tracker was closed: its start takes him off a deleted course too', async () => {
+    const home = C.course
+    const { c } = await courseWith('SHUTCRS', 'pgoH')
+    await deleteCourseOnScreen()
+    C.resetInitForTests()   /* the Tracker closed */
+    await deleteMen('pgoH')
+    await C.init(); await C.whenLoaded(); await settle()
+    await C.restoreCourse(c); await go(c)
+    expect(pids(), 'restored without him').toEqual([])
+    await go(home)
+  })
+
+  it('D981, D132 — a backup made before the delete, imported after it: the man with events to do is not on the list again; the finished man and a man not deleted are', async () => {
+    const home = C.course
+    const { c, syl } = await courseWith('FILECRS', 'pgoI', 'pgoJ', 'pgoK')
+    const i = idOf('pgoI'); await finish(c, syl, idOf('pgoJ'))
+    const file = structuredClone(await C.collectStudents())
+    await deleteMen('pgoI', 'pgoJ')
+    expect(pids(), 'he left at the delete').toEqual(['pgoJ', 'pgoK'])
+    await C.applyStudents(file, null, 3); await C.whenLoaded(); await settle()
+    expect(C.course).toBe(c)
+    expect(pids(), 'and the import does not bring him back').toEqual(['pgoJ', 'pgoK'])
+    expect((await storedList(c, syl)).map((r: any) => r.pid).sort(), 'nor on the stored list').toEqual(['pgoJ', 'pgoK'])
+    expect(stored(`v3:${c}:${syl}:m:${i}`), 'his marks are kept, out of sight').toBe(true)
+    await go(home)
+  })
+  it('D981, D299 — a backup made while he still had an event to do, imported after he finished and was deleted: he is not tested again, and stays', async () => {
+    const home = C.course
+    const { c, syl } = await courseWith('OLDFILE', 'pgoL', 'pgoM')
+    const file = structuredClone(await C.collectStudents())
+    await finish(c, syl, idOf('pgoL'))
+    await deleteMen('pgoL')
+    expect(pids(), 'the premise: he had finished, so he stayed at the delete').toEqual(['pgoL', 'pgoM'])
+    await C.applyStudents(file, null, 3); await C.whenLoaded(); await settle()
+    expect(C.course).toBe(c)
+    expect(pids(), 'on the chart after the import').toEqual(['pgoL', 'pgoM'])
+    expect((await storedList(c, syl)).map((r: any) => r.pid).sort(), 'and on the stored list').toEqual(['pgoL', 'pgoM'])
+    await go(home)
   })
 })
 

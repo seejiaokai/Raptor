@@ -1,0 +1,613 @@
+{
+ "lot": "a6-widths",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:27:03.669Z",
+ "results": [
+  {
+   "id": "C11-widths",
+   "verdict": "RECORD",
+   "saw": {
+    "out": [
+     {
+      "w": 820,
+      "order": "up",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       23,
+       797
+      ],
+      "rowW": 774,
+      "sliders": [
+       728,
+       728
+      ],
+      "preview": [
+       37,
+       469,
+       746
+      ],
+      "previewBeside": false,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 821,
+      "order": "up",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       285,
+       798
+      ],
+      "rowW": 513,
+      "sliders": [
+       467,
+       467
+      ],
+      "preview": [
+       299,
+       472,
+       485
+      ],
+      "previewBeside": false,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1099,
+      "order": "up",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       375,
+       987
+      ],
+      "rowW": 612,
+      "sliders": [
+       566,
+       566
+      ],
+      "preview": [
+       389,
+       516,
+       584
+      ],
+      "previewBeside": false,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1100,
+      "order": "up",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       375,
+       599
+      ],
+      "rowW": 224,
+      "sliders": [
+       178,
+       178
+      ],
+      "preview": [
+       613,
+       182,
+       360
+      ],
+      "previewBeside": true,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1101,
+      "order": "up",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       376,
+       600
+      ],
+      "rowW": 224,
+      "sliders": [
+       178,
+       178
+      ],
+      "preview": [
+       614,
+       182,
+       360
+      ],
+      "previewBeside": true,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1536,
+      "order": "up",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       593,
+       817
+      ],
+      "rowW": 224,
+      "sliders": [
+       178,
+       178
+      ],
+      "preview": [
+       831,
+       136,
+       360
+      ],
+      "previewBeside": true,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1920,
+      "order": "up",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       785,
+       1009
+      ],
+      "rowW": 224,
+      "sliders": [
+       178,
+       178
+      ],
+      "preview": [
+       1023,
+       136,
+       360
+      ],
+      "previewBeside": true,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1920,
+      "order": "down",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       785,
+       1009
+      ],
+      "rowW": 224,
+      "sliders": [
+       178,
+       178
+      ],
+      "preview": [
+       1023,
+       136,
+       360
+      ],
+      "previewBeside": true,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1536,
+      "order": "down",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       593,
+       817
+      ],
+      "rowW": 224,
+      "sliders": [
+       178,
+       178
+      ],
+      "preview": [
+       831,
+       136,
+       360
+      ],
+      "previewBeside": true,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1101,
+      "order": "down",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       376,
+       600
+      ],
+      "rowW": 224,
+      "sliders": [
+       178,
+       178
+      ],
+      "preview": [
+       614,
+       182,
+       360
+      ],
+      "previewBeside": true,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1100,
+      "order": "down",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       375,
+       599
+      ],
+      "rowW": 224,
+      "sliders": [
+       178,
+       178
+      ],
+      "preview": [
+       613,
+       182,
+       360
+      ],
+      "previewBeside": true,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 1099,
+      "order": "down",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       375,
+       987
+      ],
+      "rowW": 612,
+      "sliders": [
+       566,
+       566
+      ],
+      "preview": [
+       389,
+       516,
+       584
+      ],
+      "previewBeside": false,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 821,
+      "order": "down",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       285,
+       798
+      ],
+      "rowW": 513,
+      "sliders": [
+       467,
+       467
+      ],
+      "preview": [
+       299,
+       472,
+       485
+      ],
+      "previewBeside": false,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     },
+     {
+      "w": 820,
+      "order": "down",
+      "rowOpen": "149",
+      "slideKept": true,
+      "rowX": [
+       23,
+       797
+      ],
+      "rowW": 774,
+      "sliders": [
+       728,
+       728
+      ],
+      "preview": [
+       37,
+       469,
+       746
+      ],
+      "previewBeside": false,
+      "sideways": false,
+      "clipped": [],
+      "cardUnderLeftColumn": false
+     }
+    ],
+    "note": "reading (f): the break at 1100"
+   },
+   "pics": []
+  },
+  {
+   "id": "C11-break",
+   "verdict": "RECORD",
+   "saw": {
+    "up": [
+     "820:below",
+     "821:below",
+     "1099:below",
+     "1100:beside",
+     "1101:beside",
+     "1536:beside",
+     "1920:beside"
+    ],
+    "down": [
+     "1920:beside",
+     "1536:beside",
+     "1101:beside",
+     "1100:beside",
+     "1099:below",
+     "821:below",
+     "820:below"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C11 usable at every width: no sideways scroll, no clipped text, card never under Admin's left column",
+   "verdict": "PASS",
+   "saw": {
+    "bad": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C11 the slide survives the resize and the saved colours are kept",
+   "verdict": "PASS",
+   "saw": {
+    "bad": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C11-phone-sideways",
+   "verdict": "RECORD",
+   "saw": {
+    "m": {
+     "iw": 874,
+     "ih": 402,
+     "row": {
+      "x": 285,
+      "y": 237,
+      "w": 566,
+      "h": 206,
+      "r": 851,
+      "b": 443
+     },
+     "preview": {
+      "x": 299,
+      "y": 465,
+      "w": 538,
+      "h": 127,
+      "r": 837,
+      "b": 592
+     },
+     "hue": {
+      "x": 308,
+      "y": 303,
+      "w": 520,
+      "h": 14,
+      "r": 828,
+      "b": 317
+     },
+     "light": {
+      "x": 308,
+      "y": 362,
+      "w": 520,
+      "h": 14,
+      "r": 828,
+      "b": 376
+     },
+     "save": {
+      "x": 299,
+      "y": 401,
+      "w": 54,
+      "h": 28,
+      "r": 353,
+      "b": 429
+     },
+     "reset": {
+      "x": 359,
+      "y": 401,
+      "w": 59,
+      "h": 28,
+      "r": 418,
+      "b": 429
+     },
+     "catColumn": {
+      "x": 20,
+      "y": 198,
+      "w": 244,
+      "h": 58,
+      "r": 264,
+      "b": 256
+     },
+     "sideways": false,
+     "clipped": []
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C11 phone on its side: no sideways scroll, no clipped text",
+   "verdict": "PASS",
+   "saw": {
+    "sideways": false,
+    "clipped": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C11-at-125",
+   "verdict": "RECORD",
+   "saw": {
+    "dpr": 1.25,
+    "m": {
+     "iw": 1230,
+     "ih": 691,
+     "row": {
+      "x": 440,
+      "y": 298,
+      "w": 224,
+      "h": 209,
+      "r": 664,
+      "b": 507
+     },
+     "preview": {
+      "x": 678,
+      "y": 182,
+      "w": 360,
+      "h": 127,
+      "r": 1038,
+      "b": 309
+     },
+     "hue": {
+      "x": 463,
+      "y": 366,
+      "w": 178,
+      "h": 14,
+      "r": 641,
+      "b": 380
+     },
+     "light": {
+      "x": 463,
+      "y": 426,
+      "w": 178,
+      "h": 14,
+      "r": 641,
+      "b": 440
+     },
+     "save": {
+      "x": 454,
+      "y": 465,
+      "w": 54,
+      "h": 27,
+      "r": 507,
+      "b": 493
+     },
+     "reset": {
+      "x": 513,
+      "y": 465,
+      "w": 58,
+      "h": 27,
+      "r": 572,
+      "b": 493
+     },
+     "catColumn": {
+      "x": 175,
+      "y": 486,
+      "w": 244,
+      "h": 58,
+      "r": 419,
+      "b": 543
+     },
+     "sideways": false,
+     "clipped": []
+    },
+    "snap": {
+     "st": {
+      "open": "149",
+      "hue": {
+       "v": 76,
+       "min": 0,
+       "max": 359
+      },
+      "light": {
+       "v": 52,
+       "min": 40,
+       "max": 88
+      },
+      "save": {
+       "lit": true
+      },
+      "reset": {
+       "lit": true
+      },
+      "focus": "display-hue"
+     },
+     "rows": [
+      "142 box rgba(242, 140, 40, 0.16) text rgb(242, 140, 40) sw rgb(242, 140, 40)",
+      "149* box rgba(170, 212, 54, 0.16) text rgb(170, 212, 54) sw rgb(170, 212, 54)"
+     ],
+     "pvShow": [
+      "142+ rgb(242, 140, 40)",
+      "149+ rgb(170, 212, 54)"
+     ],
+     "pvBoxes": [],
+     "th": {
+      "hueThumb": "#AAD436",
+      "lightThumb": "#AAD436",
+      "lightTrack": "linear-gradient(90deg,#85A824,#BFDF68,#EAF4CD)"
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C11 at his PC's 125%: no sideways scroll, no clipped text, preview beside the card",
+   "verdict": "PASS",
+   "saw": {
+    "dpr": 1.25,
+    "iw": 1230,
+    "preview": {
+     "x": 678,
+     "y": 182,
+     "w": 360,
+     "h": 127,
+     "r": 1038,
+     "b": 309
+    },
+    "row": {
+     "x": 440,
+     "y": 298,
+     "w": 224,
+     "h": 209,
+     "r": 664,
+     "b": 507
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

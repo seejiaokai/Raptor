@@ -1,0 +1,200 @@
+{
+  "C-desktop": {
+    "reached": true,
+    "input": "New input · Dec 15",
+    "holiday": "Add a holiday",
+    "zInput": "410",
+    "zHoliday": "411",
+    "remark": "Dental check",
+    "type": "LL",
+    "name": "Founders Day",
+    "secondLine": "Add a holiday · New input, Dec 15"
+  },
+  "C-phone": {
+    "reached": false,
+    "why": "the Input window stands over the whole phone screen, the ☰ button under its bar; Logout is only in the ☰ menu on the phone",
+    "read": {
+      "burger": "under .win-bar",
+      "logoutOnBar": false,
+      "windows": [
+        [
+          "win-inputsday",
+          0,
+          8,
+          402,
+          854,
+          "410"
+        ],
+        [
+          "win-inputedit",
+          12,
+          12,
+          378,
+          850,
+          "411"
+        ]
+      ]
+    }
+  },
+  "D-desktop": {
+    "bell": {
+      "lit": true,
+      "label": "Notifications"
+    },
+    "afterPress": {
+      "page": "page-help",
+      "note": "1 new bug report",
+      "listOpen": false
+    }
+  },
+  "D-phone": {
+    "bell": {
+      "lit": true,
+      "label": "Notifications"
+    },
+    "afterPress": {
+      "page": "page-help",
+      "note": "1 new bug report",
+      "listOpen": false
+    }
+  },
+  "E": {
+    "roleChange": "Member → Admin",
+    "redo": {
+      "disabled": false,
+      "title": "Redo — Bandit’s role"
+    },
+    "rowHead": "Bandit"
+  },
+  "F": {
+    "undo": {
+      "disabled": false,
+      "title": "Undo — giving a sign-in"
+    },
+    "rowHead": "Bandit"
+  },
+  "G": {
+    "bar": "249TALON",
+    "holiday": true,
+    "name": "Founders Day",
+    "sbUndo": {
+      "disabled": false,
+      "title": "Undo — adding a squadron"
+    },
+    "sbUndoFree": "free"
+  },
+  "H": {
+    "panelHead": "Cinch 14–16 Dec · 3 days Auto-approve ✕",
+    "remarks": "Family trip",
+    "duration": "AM",
+    "undo": {
+      "disabled": false,
+      "title": "Undo — placing and approving leave"
+    }
+  },
+  "I-x": {
+    "title": "Quill · 14 Jul",
+    "remarks": "\"Local leave\" → \"Overseas leave, Bali\"",
+    "type": "LL → OL",
+    "xFree": "free"
+  },
+  "I-surround": {
+    "title": "Quill · 14 Jul",
+    "remarks": "\"Local leave\" → \"Overseas leave, Bali\"",
+    "type": "LL → OL",
+    "xFree": "free"
+  },
+  "J": {
+    "title": "ST-02 — details",
+    "role": null,
+    "aFrameOfAskCard": false,
+    "aCross": false,
+    "buttons": [
+      "Reset to doc",
+      "Cancel",
+      "Save"
+    ],
+    "changed": {
+      "hours": "\"0.5 Hrs\" → \"2.0 Hrs\"",
+      "crew": "\"\" → \"UP/UW\""
+    }
+  },
+  "K-phone": {
+    "bar": {
+      "who": "OIL credits · Cinch",
+      "controls": [
+        "oil-credit-who",
+        "oil-sign",
+        "oil-amt",
+        "oil-date",
+        "oil-reason",
+        "oil-given",
+        "oil-credit-save"
+      ],
+      "aCross": false
+    },
+    "typed": {
+      "days": "1",
+      "reason": "Weekend recovery"
+    }
+  },
+  "K-desktop": {
+    "bar": {
+      "who": "OIL credits · Cinch",
+      "controls": [
+        "oil-credit-who",
+        "oil-sign",
+        "oil-amt",
+        "oil-date",
+        "oil-reason",
+        "oil-given",
+        "oil-credit-save"
+      ],
+      "aCross": false
+    },
+    "typed": {
+      "days": "1",
+      "reason": "Weekend recovery"
+    }
+  },
+  "L-award": {
+    "award": "+1 3 Jan Weekend recovery 1 left",
+    "reason": "\"Weekend recovery\" → \"Weekend recovery, Sat 3 Jan\"",
+    "given": "\"\" → \"OC Ops\"",
+    "editorButtons": [
+      "AM",
+      "PM",
+      "Save",
+      "Cancel",
+      "Delete"
+    ]
+  },
+  "L-bare": {
+    "award": "+1 3 Jan Weekend recovery 1 left",
+    "reason": "\"Weekend recovery\" → \"Weekend recovery, Sat 3 Jan\"",
+    "given": "\"\" → \"OC Ops\"",
+    "editorButtons": [
+      "AM",
+      "PM",
+      "Save",
+      "Cancel",
+      "Delete"
+    ]
+  },
+  "M": {
+    "title": "Add a holiday",
+    "name": "Founders Day",
+    "xFree": "free"
+  },
+  "N": {
+    "sheetHead": {
+      "who": "Cinch",
+      "dt": "Sun 13 Dec"
+    },
+    "remarks": "Family trip",
+    "am": "true",
+    "dayTapped": "Ranger, Wed 16 Dec",
+    "dayShown": true,
+    "whatTheTapMeets": "the day"
+  }
+}

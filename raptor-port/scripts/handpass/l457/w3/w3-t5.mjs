@@ -1,0 +1,25 @@
+// w3-t5 v1: A40 - Hunter: Edit chart layout, drag a node (unsaved), then pick 149 -> the question
+import { mk, done, closeAll, signIn, signOut, as, go, pick, vis, sleep, say, J, shot, hit, users, noteNow, curPage, save, load, barSq, badge, offered, openPicker, pickRow } from './w3-h.mjs'
+say('w3-t5 v1')
+const s = await mk({ state: load() })
+const modals = async () => J(await s.page.evaluate(() => [...document.querySelectorAll('.modal, #pop, [role=dialog], .askcard, [class*=ask]')].filter(e => e.getBoundingClientRect().width > 1).map(e => e.id + '|' + e.innerText.replace(/\s+/g, ' ').slice(0, 400))))
+try {
+  await signIn(s, 'ad2'); await go(s, 'tracker'); await sleep(1800)
+  await hit(s, '#sylMenuBtn', 600)
+  await s.page.getByText('Edit chart layout').click(); await sleep(900)
+  await shot(s, 't5-01-edit-layout')
+  const n = s.page.locator('g[data-id="ACG-03"]').first()
+  const b = await n.boundingBox(); say('ACG-03 box', J(b))
+  await s.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await s.page.mouse.down()
+  await s.page.mouse.move(b.x + b.width / 2 - 60, b.y + b.height / 2 + 20, { steps: 8 }); await s.page.mouse.up(); await sleep(700)
+  await shot(s, 't5-02-after-drag')
+  say('buttons now:', J(await s.page.evaluate(() => [...document.querySelectorAll('button')].filter(e => e.getBoundingClientRect().width > 1 && e.getBoundingClientRect().top < 140).map(e => e.id + '|' + (e.title || e.textContent).trim().slice(0, 30)))))
+  say('modals:', await modals())
+  const how = await openPicker(s); say('picker via', how, J(await offered(s)))
+  await hit(s, pickRow(s, '149'), 900)
+  await shot(s, 't5-03-pick149')
+  say('bar', await barSq(s), 'modals:', await modals())
+  say('dialog buttons:', J(await s.page.evaluate(() => [...document.querySelectorAll('button')].filter(e => e.getBoundingClientRect().width > 1 && /Stay|Discard|Save|Keep|Leave/i.test(e.textContent)).map(e => e.id + '|' + e.textContent.trim()))))
+} catch (e) { say('ERROR', e.message.split('\n')[0]); await shot(s, 't5-error').catch(() => {}) }
+say('errs', J(s.errs))
+await done(s); await closeAll()

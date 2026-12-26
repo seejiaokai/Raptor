@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+/* SECURITY READER (D1411), U5 — probe 3: does "From other squadrons" list exactly who holds a right in the page's squadron
+   today — no more, no fewer? Ground truth: the app's own level reader (state/accounts.ts levelIn — the reader every door
+   and the page's own admission ask), over every account whose man is live, not archived, and of another squadron today.
+   Every change through the real doors, on 142's, 149's and 150's pages, after each step. */
+import { describe, it, expect } from 'vitest'
+import { withThird, third, signInAs, pastMidnight, moveMan, PID, ACCT } from '../test-support/msq-world'
+import { ACCOUNTS_LIST, accountsLoad, levelIn, saveAccess, updateAccount, addPersonAndAccount, accountByName } from '../state/accounts'
+import { unitsLoad, homeOn, todayIso } from '../state/units'
+import { usersView } from './usersfilter-model'
+import { NO_FILTER } from './usersfilter-model'
+import { PEOPLE } from '../engine/people'
+import { archivePerson, postOut } from '../leavewar/sync'
+
+withThird()
+const reload = () => { unitsLoad(); accountsLoad() }
+const P = (pid: string): any => (PEOPLE as any)[pid]
+
+/* the truth for one page: named = Plan holders and master admins of another squadron; view = View holders */
+function truth(unit: string) {
+  const named: string[] = [], view: string[] = []
+  for (const a of ACCOUNTS_LIST) {
+    const pid = String(a.pid), p = P(pid)
+    if (!p || p.special || p.deleted || p.archived) continue
+    const h = homeOn(pid, todayIso())
+    if (!h || h === unit) continue
+    const l = levelIn(a.id, unit, todayIso())
+    if (l === 'admin') named.push(pid)
+    else if (l === 'view') view.push(pid)
+  }
+  const by = (x: string, y: string) => String(P(x).cs).localeCompare(String(P(y).cs))
+  return { named: [...new Set(named)].sort(by), view: [...new Set(view)].sort(by) }
+}
+function drawn(unit: string) {
+  const v = usersView(unit, todayIso(), '', NO_FILTER)
+  return { named: v.others.rows, view: v.viewOnly.rows }
+}
+function everyPage(step: string) {
+  for (const u of ['u142', 'u149', third.u150]) expect(drawn(u), `${step} — page ${u}`).toEqual(truth(u))
+}
+
+describe('the block lists exactly the holders of a right today (D2641, D2652 N3)', () => {
+  it('through a run of changes made with the doors', () => {
+    everyPage('the world as made')
+    signInAs('kestrel'); expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } })).toBeNull(); reload()
+    everyPage('Mako given Plan of 149')
+    signInAs('saber'); expect(saveAccess(ACCT.mako, { role: 'admin', master: true })).toBeNull(); reload()
+    everyPage('Mako made a master admin')
+    signInAs('saber'); expect(updateAccount(ACCT.hunter, { on: false })).toBeNull(); reload()
+    everyPage('Hunter suspended')
+    signInAs('saber'); const ar = archivePerson(PID.ranger); reload()
+    expect(ar.bad).toBeNull(); everyPage('Ranger archived')
+    signInAs('saber')
+    expect(addPersonAndAccount('qxv', { cs: 'Qwopa', ini: 'QA', seat: 'FCP', cat: 'C' }, 'main')).toBeFalsy(); reload()
+    const q = accountByName('qxv')!
+    signInAs('kestrel'); expect(saveAccess(q.id, { grants: { u149: 'view' } })).toBeNull(); reload()
+    everyPage('Qwopa (142 member) given View of 149')
+    signInAs('saber'); const po = postOut(String(q.pid), '2026-07-17', true); reload()
+    expect(po).toBe(true); everyPage('posting out set')
+    signInAs('saber'); const mv = moveMan(String(q.pid), third.u150); reload()
+    everyPage(`Qwopa moved to 150 from tomorrow (${JSON.stringify(mv).slice(0, 40)})`)
+    pastMidnight(); reload()
+    everyPage('past midnight: Qwopa 150\'s')
+    pastMidnight(); pastMidnight(); reload()
+    everyPage('past Qwopa\'s posting-out day')
+  })
+})

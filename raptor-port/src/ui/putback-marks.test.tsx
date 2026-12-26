@@ -115,7 +115,7 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
       await type(sel(), a); expect.soft([waiting(r), Object.keys(SCHED.pending), dayShownPendCount(0), daySigned(0)], `${name} typed back`).toEqual([[], [], 0, true])
       SCHED.pending = {}
     }
-  })
+  }, 60_000)   // the two longest: the board drawn some thirty times each, 21 s on a slow GitHub machine (23 Dec 26)
   it('changed and put back after AL1: AL1\'s colour comes back; the Original\'s words typed instead wait for AL2', async () => {
     await start(r, made); await dress(); await publish()
     for (const [, sel, , b] of boxes) await type(sel(), b)
@@ -127,7 +127,7 @@ for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD
       await type(sel(), b); clean(r, `${name} typed back to AL1's words`)
       expect(issued(r), name).toEqual(was)
     }
-  })
+  }, 60_000)
   it('two lines changed, one put back: only the other is marked', async () => {
     await start(r, made); await addLine(r, A); await addLine(r, '10:00 WX'); await publish()
     await type(LINE(r, 0), B); await type(LINE(r, 1), '10:30 WX')

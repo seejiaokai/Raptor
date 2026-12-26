@@ -1,0 +1,597 @@
+{
+ "lot": "c39-c39-P",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:39:46.220Z",
+ "results": [
+  {
+   "id": "C30-two-tabs-open",
+   "verdict": "RECORD",
+   "saw": {
+    "tab1": {
+     "142": {
+      "text": "rgb(242, 140, 40)",
+      "sw": "rgb(242, 140, 40)",
+      "box": "rgba(242, 140, 40, 0.16)"
+     },
+     "149": {
+      "text": "rgb(212, 175, 55)",
+      "sw": "rgb(212, 175, 55)",
+      "box": "rgba(212, 175, 55, 0.16)"
+     }
+    },
+    "tab2": {
+     "142": {
+      "text": "rgb(242, 140, 40)",
+      "sw": "rgb(242, 140, 40)",
+      "box": "rgba(242, 140, 40, 0.16)"
+     },
+     "149": {
+      "text": "rgb(212, 175, 55)",
+      "sw": "rgb(212, 175, 55)",
+      "box": "rgba(212, 175, 55, 0.16)"
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C30-before-reload",
+   "verdict": "RECORD",
+   "saw": {
+    "tab1": {
+     "142": {
+      "text": "rgb(242, 140, 40)",
+      "sw": "rgb(242, 140, 40)",
+      "box": "rgba(242, 140, 40, 0.16)"
+     },
+     "149": {
+      "text": "rgb(54, 212, 54)",
+      "sw": "rgb(54, 212, 54)",
+      "box": "rgba(54, 212, 54, 0.16)"
+     }
+    },
+    "tab2": {
+     "142": {
+      "text": "rgb(203, 116, 247)",
+      "sw": "rgb(203, 116, 247)",
+      "box": "rgba(203, 116, 247, 0.16)"
+     },
+     "149": {
+      "text": "rgb(212, 175, 55)",
+      "sw": "rgb(212, 175, 55)",
+      "box": "rgba(212, 175, 55, 0.16)"
+     }
+    },
+    "note": "no live sync between tabs on this build"
+   },
+   "pics": []
+  },
+  {
+   "id": "C30-each-save-writes-only-his-own-row",
+   "verdict": "FAIL",
+   "saw": {
+    "tab1": {
+     "142": "rgb(203, 116, 247)",
+     "149": "rgb(212, 175, 55)"
+    },
+    "tab2": {
+     "142": "rgb(203, 116, 247)",
+     "149": "rgb(212, 175, 55)"
+    },
+    "green": "rgb(62, 214, 62)"
+   },
+   "pics": [
+    "c30-tab1-after-reload.png",
+    "c30-tab2-after-reload.png"
+   ]
+  },
+  {
+   "id": "C38-D-no-new-bell-line",
+   "verdict": "PASS",
+   "saw": {
+    "saberBefore": 0,
+    "saberAfter": 0,
+    "hunterBefore": 1,
+    "hunterAfter": 1,
+    "saberLines": [],
+    "notesWhileSaving": [],
+    "changesButton": "histBtn"
+   },
+   "pics": [
+    "c38D-hunter-bell-list.png"
+   ]
+  },
+  {
+   "id": "C38-D-changes-window",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "reason": "the changes window (All changes / New to you) not opened by this script; bell counts and notes only",
+    "changesButtonFound": "histBtn"
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-D-band-shows-nothing-covered",
+   "verdict": "PASS",
+   "saw": {
+    "band": "Not saved — keep this page openRetry",
+    "lay0": {
+     "sliderTop": 274,
+     "topbarBottom": null
+    },
+    "lay1": {
+     "sliderTop": 310,
+     "bandTop": 56,
+     "bandBottom": 92,
+     "overSlider": false
+    }
+   },
+   "pics": [
+    "c39D-band.png"
+   ]
+  },
+  {
+   "id": "C39-D-row-after-failed-save",
+   "verdict": "RECORD",
+   "saw": {
+    "st": {
+     "open": "142",
+     "hue": {
+      "v": 280,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 71,
+      "min": 71,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "BODY"
+    },
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "bellShow": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-D-second-save",
+   "verdict": "RECORD",
+   "saw": {
+    "band": "Not saved — keep this page openRetry",
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 120,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 42,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "BODY"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-D-reset",
+   "verdict": "RECORD",
+   "saw": {
+    "band": "Not saved — keep this page openRetry",
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 46,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 44,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "BODY"
+    },
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "note": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-D-pick-149",
+   "verdict": "RECORD",
+   "saw": {
+    "picked": "142",
+    "ok": true,
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "notes": [
+     "Blocked: press Retry to save your changes, then pick 149."
+    ],
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-D-member-view-switch",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "notes": [
+     "Blocked: press Retry to save your changes, then switch to the member view."
+    ],
+    "band": "Not saved — keep this page openRetry",
+    "badgeText": "Saber · Admin"
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-D-bell-line-to-another-squadron",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "reason": "no bell line of another squadron can be made under ?savefail (every account change save is refused)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-D-after-reload",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [
+     [
+      "142",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "band": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-data-controls",
+   "verdict": "RECORD",
+   "saw": {
+    "clearControls": [
+     "DataStorage & cleanup›",
+     "Clear old clutter…",
+     "Clear edit history…"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-pressed-1",
+   "verdict": "RECORD",
+   "saw": {
+    "label": "DataStorage & cleanup›",
+    "dialog": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-pressed-2",
+   "verdict": "RECORD",
+   "saw": {
+    "label": "Clear old clutter…",
+    "dialog": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-pressed-3",
+   "verdict": "RECORD",
+   "saw": {
+    "label": "Clear edit history…",
+    "dialog": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-colours-after-clean-ups",
+   "verdict": "RECORD",
+   "saw": {
+    "survived": true,
+    "before149": "rgb(54, 212, 54)",
+    "after149": "rgb(54, 212, 54)",
+    "pressed": [
+     "DataStorage & cleanup›",
+     "Clear old clutter…",
+     "Clear edit history…"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C38-P-no-new-bell-line",
+   "verdict": "PASS",
+   "saw": {
+    "saberBefore": 0,
+    "saberAfter": 0,
+    "hunterBefore": 1,
+    "hunterAfter": 1,
+    "saberLines": [],
+    "notesWhileSaving": [],
+    "changesButton": "histBtn"
+   },
+   "pics": [
+    "c38P-hunter-bell-list.png"
+   ]
+  },
+  {
+   "id": "C38-P-changes-window",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "reason": "the changes window (All changes / New to you) not opened by this script; bell counts and notes only",
+    "changesButtonFound": "histBtn"
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-P-band-shows-nothing-covered",
+   "verdict": "PASS",
+   "saw": {
+    "band": "Not saved — keep this page openRetry",
+    "lay0": {
+     "sliderTop": 255,
+     "topbarBottom": null
+    },
+    "lay1": {
+     "sliderTop": 291,
+     "bandTop": 48,
+     "bandBottom": 84,
+     "overSlider": false
+    }
+   },
+   "pics": [
+    "c39P-band.png"
+   ]
+  },
+  {
+   "id": "C39-P-row-after-failed-save",
+   "verdict": "RECORD",
+   "saw": {
+    "st": {
+     "open": "142",
+     "hue": {
+      "v": 280,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 71,
+      "min": 71,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "BODY"
+    },
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "bellShow": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-P-second-save",
+   "verdict": "RECORD",
+   "saw": {
+    "band": "Not saved — keep this page openRetry",
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 120,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 42,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "BODY"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-P-reset",
+   "verdict": "RECORD",
+   "saw": {
+    "band": "Not saved — keep this page openRetry",
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 46,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 44,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "BODY"
+    },
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "note": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-P-pick-149",
+   "verdict": "RECORD",
+   "saw": {
+    "picked": "142",
+    "ok": true,
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "notes": [
+     "Blocked: press Retry to save your changes, then pick 149."
+    ],
+    "band": "Not saved — keep this page openRetry"
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-P-member-view-switch",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "reason": "no role badge drawn on this size"
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-P-bell-line-to-another-squadron",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "reason": "no bell line of another squadron can be made under ?savefail (every account change save is refused)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C39-P-after-reload",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [
+     [
+      "142",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "band": null
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

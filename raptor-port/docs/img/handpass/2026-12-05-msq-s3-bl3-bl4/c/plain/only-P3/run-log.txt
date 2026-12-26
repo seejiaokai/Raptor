@@ -1,0 +1,14 @@
+a283-c-plain v2 · lot plain · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\plain\only-P3 · 2026-12-05T03:24:01.558Z
+  signed in ad9 
+  jumped to the week of 7 Dec true
+  [PASS] P3 (d) Kestrel signs 149's Monday: each box shows the name chosen, PLANNED BY "Hunter · 142" :: {"signed":[{"k":"cur","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]},{"k":"sked","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]},{"k":"plan","who":"Hunter · 142","ok":true,"shown":"Hunter · 142","win":[]},{"k":"appr","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]}]}
+  [PASS] P3 (d) Publish day: the Signed line on Edit Schedule reads "… PLANNED Hunter · 142 …" :: {"pub":{"at":{"x":187,"y":265},"confirmed":null,"win":[]},"sl":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"]}
+  [PASS] P3 (d) View-only Sched draws the same Signed line :: {"sv":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel","SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"]}
+  [PASS] P3 (d) the Scheduler Board draws the same Signed line, and ✓ Done closes it :: {"sb":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"],"done":true,"closed":true}
+  signed in us9 
+  [PASS] P3 (p) Osprey (149's member) on his phone: View-only Sched's Signed line names "Hunter · 142" (names only on a phone) :: {"so":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"]}
+  signed in ad9 
+  [PASS] P3 (p) Kestrel on the phone signs 149's Tuesday (PLANNED BY "Hunter · 142") and publishes it; the Signed line names him :: {"sp":[{"k":"cur","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]},{"k":"sked","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]},{"k":"plan","who":"Hunter · 142","ok":true,"shown":"Hunter · 142","win":[]},{"k":"appr","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]}],"pubp":{"at":{"x":62,"y":206},"confirmed":null,"win":[]},"slp":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 1
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+plain: 7 PASS · 0 FAIL · 0 RECORD · 0 NOT WALKED

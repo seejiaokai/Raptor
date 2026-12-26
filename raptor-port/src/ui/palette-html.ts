@@ -8,13 +8,13 @@ import { hm24 } from '../engine/time'
 import { dayTasked, dayOff, dayStandby, slotBar, slotRules, sansNoneWhy } from '../engine/avail'
 import { esc, ARM, ROSDAY, slotTitle } from '../state/view'
 import { puck, puckMarks } from './html'
-import { rosterOf } from '../engine/roster'
+import { crewOf } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { dayIso } from '../engine/verid'
 import { CURWEEK } from '../engine/waves'
 /* the crew list is the schedule in view's own people on the day it lists (multi-squadron step 3 — engine/roster.ts);
    another squadron's free men are batch 3's group of their own (D2133) */
-const rosOn=(di:any)=>rosterOf(UNIT,dayIso(String(CURWEEK),+di||0));
+const rosOn = (di: any) => crewOf(UNIT, dayIso(String(CURWEEK), +di || 0))
 /* WHO IS SANS ON THE DAY THE LIST IS FOR (owner D2313, 22 Nov 26 — "the board's crew list follows the posting's date as
    the ALL AVAIL window does"): a man posted out as SANS, or ticked SANS by hand, stands among the pilots or WSOs on every
    day before his SANS date and under SANS Avail from it; one whose SANS ended stays under SANS Avail on the days he was

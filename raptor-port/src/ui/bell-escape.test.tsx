@@ -663,21 +663,48 @@ it('first the list, then the Leave War person window', () => {
   checkOrder('[data-testid="person-window"]')
 })
 
+/* D2112, D4258: "N inputs need an OIL answer" pressed in the bell opens the movable OIL list over a person's window. Escape
+   closed the person's window behind it and left the OIL list up (chat 488's walk, 20 Dec 26). */
+it.each(['the person window', 'neither'])('the OIL list opened from the bell closes before the person window, the keys in %s', where => {
+  setPage('leavewar')
+  render(<><Person /><OilDayList /></>)
+  ring()
+  act(() => { closeBellList(); setOilList({ from: '2026-07-14', to: '2026-07-14', name: 'Test Day' }); notify() })
+  const up = () => [!!find('[data-testid="win-oilday"]'), !!find('[data-testid="person-window"]')]
+  expect(up()).toEqual([true, true])
+  act(() => {
+    (document.activeElement as HTMLElement).blur()
+    if (where !== 'neither') find('[data-testid="person-window"] button')!.focus()
+  })
+  esc()
+  expect(up()).toEqual([false, true])
+  esc()
+  expect(up()).toEqual([false, false])
+})
+
 /* D4258 — his ruling — ask him before changing (chat 481, 20 Dec 26).
    The board never hears the list's Escape. Check the press stops before any later window listener. */
 it('first the list, then the board', () => {
   render(<SchedBoard />)
   act(() => openScheduler(1))
-  const heard = vi.fn()
+  const heard = vi.fn(), page = vi.fn()
   window.addEventListener('keydown', heard, true)
+  /* every other place a listener can stand: the document on the way down and up, and the window on the way up */
+  document.addEventListener('keydown', page, true); document.addEventListener('keydown', page); window.addEventListener('keydown', page)
   try {
     ring()
     expect(esc()).toBe(false)
-    expect(heard).not.toHaveBeenCalled()
+    expect(page, 'nothing of the page hears it').not.toHaveBeenCalled()
+    /* one place still does, the window on the way down, and only as a press already answered: a double tap's two halves are told apart by the
+       keys counted there (his design lesson 51, D2112: one press, one thing; ui/sheetfocus.ts take) */
+    expect(heard.mock.calls.map(([e]) => (e as Event).defaultPrevented)).toEqual([true])
     expect(list()).toBeNull()
     expect(SBDAY).toBe(1)
     expect(find('#schedBoard:not([hidden])')).toBeTruthy()
-  } finally { window.removeEventListener('keydown', heard, true) }
+  } finally {
+    window.removeEventListener('keydown', heard, true)
+    document.removeEventListener('keydown', page, true); document.removeEventListener('keydown', page); window.removeEventListener('keydown', page)
+  }
   esc()
   expect(SBDAY).toBeNull()
   expect(find('#schedBoard:not([hidden])')).toBeNull()

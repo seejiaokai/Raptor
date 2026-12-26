@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+/* THE FRESH FABLE READER — PROOF 1 (U4's read, 1 Dec 26). R9: "Landings clear the search first — so no group is hidden
+   over the ringed row." One landing does not: a bell line about the man whose row is open, while a Filter tick hides
+   him. UsersPanel's landingSearch then WRITES HIS CALLSIGN INTO THE SEARCH BOX (its last branch, `cs(pid)`), and since
+   U4 a typed search hides every group with no match — the tick still hides him, so the whole page under the top row
+   becomes "Nobody matches." alone: People, its "Showing n of m · Clear" line and every fold gone, over a row he still
+   holds open with a change in it, behind a search he never typed. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { workOn } from './guard'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+
+type RingIn = { seq: number; pid: string; on: boolean } | null
+function Live(p: { ring?: RingIn }) { useVersion(); return <UsersPanel shown ring={p.ring} /> }
+function panel() {
+  const page = render(<Live />)
+  const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+  const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
+  const press = async (el: HTMLElement | null) => { await act(async () => { fireEvent.click(el!) }) }
+  const typeIn = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
+  const ring = async (r: RingIn) => { await act(async () => { page.rerender(<Live ring={r} />) }) }
+  const tick = async (k: string) => {
+    await press($('#accFilter'))
+    await press($(`#accFilterPanel [data-ftick="${k}"]`))
+    await press($('#accFilter'))
+  }
+  const at = () => ({
+    search: ($('#accFind') as HTMLInputElement).value, people: !!$('.od-head'), showing: !!$('#accShowing'),
+    folds: $$('[data-fold]').length, alone: !!$('#accNoMatch') && !$('#accList'),
+  })
+  return { $, press, typeIn, ring, tick, at }
+}
+
+describe('R9 — a landing never leaves a group hidden behind a search (the fresh Fable reader, proof 1)', () => {
+  it('control: Kestrel has Osprey\'s row open with a sign-in typed, no tick; a bell line about Osprey lands — the search stays empty, every group drawn', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.$(`[data-testid="acc-groups"] .acc-row[data-person="${PID.osprey}"] .acc-tap`))
+    await p.typeIn('#accEdName', 'typed@mail')
+    await p.ring({ seq: 1, pid: PID.osprey, on: true })
+    expect(p.at()).toEqual({ search: '', people: true, showing: false, folds: 2, alone: false })
+  })
+  it('Kestrel has Osprey\'s row open with a sign-in typed and ticks Personnel (the tick hides him, the row held); a bell line about Osprey lands — the search is not filled for him and no group is hidden: People, its Showing line and both folds still drawn', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.$(`[data-testid="acc-groups"] .acc-row[data-person="${PID.osprey}"] .acc-tap`))
+    await p.typeIn('#accEdName', 'typed@mail')
+    await p.tick('seat:Personnel')
+    expect({ ...p.at(), counted: workOn('userrow') }, 'the premise: no search, People with its Showing line, both folds, the row held and counted')
+      .toEqual({ search: '', people: true, showing: true, folds: 2, alone: false, counted: true })
+    await p.ring({ seq: 1, pid: PID.osprey, on: true })
+    expect({ ...p.at(), counted: workOn('userrow') })
+      .toEqual({ search: '', people: true, showing: true, folds: 2, alone: false, counted: true })
+  })
+})

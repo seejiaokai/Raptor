@@ -65,6 +65,24 @@ describe('wireRowDrag', () => {
     expect(host.querySelectorAll('.rowdrag,.rowdrop').length).toBe(0)
   })
 
+  it('Escape while a row is carried puts it back, and letting go moves nothing (his D1581)', () => {
+    const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
+    const was = JSON.stringify(DAYS[di].allhands)
+    host.innerHTML = rowsHTML([`mv:p.${di}.0`, `mv:p.${di}.1`])
+    const [a, b] = [...host.querySelectorAll('.sb-grip')]
+    down(a); over(b)
+    const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    document.body.dispatchEvent(e)
+    expect([e.defaultPrevented, host.querySelectorAll('.rowdrag,.rowdrop').length]).toEqual([true, 0])
+    over(b); up()
+    expect(JSON.stringify(DAYS[di].allhands)).toBe(was)
+    /* …and once put down, dropped or back, it holds no press */
+    down(a); up()
+    const after = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    document.body.dispatchEvent(after)
+    expect(after.defaultPrevented).toBe(false)
+  })
+
   it('a drag that starts anywhere but the grip is ignored', () => {
     const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
     const was = JSON.stringify(DAYS[di].allhands)

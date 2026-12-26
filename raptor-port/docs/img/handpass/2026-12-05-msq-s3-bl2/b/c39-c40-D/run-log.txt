@@ -1,0 +1,10 @@
+v1 · lot c39-c40-D · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c39-c40-D · 2026-12-05T17:38:36.167Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  [RECORD] C40-data-controls :: {"clearControls":["DataStorage & cleanup›","Clear old clutter…","Clear edit history…"]}
+  [RECORD] C40-pressed-1 :: {"label":"DataStorage & cleanup›","dialog":[]}
+  [RECORD] C40-pressed-2 :: {"label":"Clear old clutter…","dialog":[]}
+  [RECORD] C40-pressed-3 :: {"label":"Clear edit history…","dialog":[]}
+  signed in ad 
+  [RECORD] C40-colours-after-clean-ups :: {"survived":true,"before149":"rgb(54, 212, 54)","after149":"rgb(54, 212, 54)","pressed":["DataStorage & cleanup›","Clear old clutter…","Clear edit history…"]}
+  lot end

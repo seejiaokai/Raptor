@@ -1,0 +1,14 @@
+c-lib v1 (29 Nov 26) out C:\Users\User\projects\Raptor\raptor-port\docs\img\handpass\2026-11-29-msq-s2-d2826\c
+c-fix v1
+=== A-S32
+  signed in ad Saber
+  step: Disposo added [{"unit":"u142","pid":"pmrm3838m1dpnb2","from":"2026-07-15","seat":"pilot","q":"C"}]
+  step: archive said ["Disposo archived"] Archive still shown false
+  step: new Disposo said ["Disposo added to the roster — set flight and quals on the Quals page"] [{"unit":"u142","pid":"pmrm3838m1dpnb2","from":"2026-07-15","seat":"pilot","q":"C"},{"unit":"u142","pid":"pmrm386t9gnriey","from":"2026-07-15","seat":"pilot","q":"C"}]
+  step: archived fold ["BUTTON#accArchToggle|▾ Archived · 1","BUTTON#|Disposono sign-in · Pilot · CA"]
+  step: archived row opened {"box":"Disposo 2","lines":"▾ Archived · 1 SIGN-IN ROSTER Disposo no sign-in · Pilot · CAT C Archived 15 Jul 26 by Saber CALLSIGN/NAME POST IN Wed 15 Jul 26 ▾ Disposo is taken on the roster — give him another callsign. The Leave War counts him from the post-in date. Restore as Disposo 2 Save name Delete Cancel"}
+ROW RECORD | A-S32 (the archived row opened while a new man holds his callsign) | d | callsign box "Disposo 2"; the row reads "▾ Archived · 1 SIGN-IN ROSTER Disposo no sign-in · Pilot · CAT C Archived 15 Jul 26 by Saber CALLSIGN/NAME POST IN Wed 15 Jul 26 ▾ Disposo is taken on the roster — give him another callsign. The Leave War counts him from the post-in date. Restore as Disposo 2 Save name Delete Cancel" | A-S32-archived-row-opened-d.png
+  ERROR TimeoutError: locator.fill: Timeout 30000ms exceeded.
+ROW NOT EXERCISED | A-S32 | d | script stopped: TimeoutError: locator.fill: Timeout 30000ms exceeded. | 
+  errs []
+c-fix done

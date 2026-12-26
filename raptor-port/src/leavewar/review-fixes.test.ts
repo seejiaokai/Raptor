@@ -136,18 +136,30 @@ describe('Opus scenario — overnight leave and back-to-back leave', () => {
   })
 })
 
-describe('Codex AS4-002 — un-approving never overwrites a stored request', () => {
-  it('a refused request on that time blocks "back to bid" and "refuse", naming it', () => {
+describe('Codex AS4-002 — un-approving never overwrites a stored request, waiting or refused (D4510)', () => {
+  function prepare(state: 'pending' | 'refused') {
     setRole('admin'); setCell('ammo', '2026-02-10', 'LL'); closeBidding()
     setBidState('ammo', '2026-02-10', 'approved')
     const iid = String(lwRows('ammo')[0].iid)
-    lwEditLists([{ personId: 'ammo', date: '2026-02-10', drop: [], add: [{ id: 'old-ref', kind: 'request', code: 'OIL', state: 'refused' } as any] }])
+    lwEditLists([{ personId: 'ammo', date: '2026-02-10', drop: [], add: [{ id: 'old-ref', kind: 'request', code: 'OIL', state }] }])
+    expect(recsAt('ammo', '2026-02-10')).toMatchObject([{ id: 'old-ref', state }])
+    return iid
+  }
+  it('a pending request on that time blocks "back to bid" and "refuse", naming it', () => {
+    const iid = prepare('pending')
     for (const to of ['pending', 'refused'] as const) {
       const r = changeAbsenceById('ammo', '2026-02-10', iid, to)
       expect(r).toMatch(/OIL request on 10 Feb 26/)   // day-first ([LW-ISO-DATES])
       expect(recsAt('ammo', '2026-02-10').find(x => x.id === 'old-ref')).toBeTruthy()
       expect(lwRows('ammo')).toHaveLength(1)
     }
+  })
+  /* (his D4510: until a refused bid keeps its hours, a second one of the same half is stopped, as in the live app) */
+  it.each([['pending', 'go back to pending'], ['refused', 'be refused']] as const)('a refused request on that time blocks "%s" too, and stands', (to, words) => {
+    const iid = prepare('refused')
+    expect(changeAbsenceById('ammo', '2026-02-10', iid, to)).toBe(`Delete the refused OIL first. Then this LL can ${words}`)
+    expect(lwRows('ammo')).toHaveLength(1)
+    expect(recsAt('ammo', '2026-02-10')).toMatchObject([{ id: 'old-ref', state: 'refused' }])
   })
 })
 

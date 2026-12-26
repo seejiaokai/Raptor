@@ -1,0 +1,363 @@
+{
+ "lot": "a3-reset",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:23:02.455Z",
+ "results": [
+  {
+   "id": "C15a-no-lines",
+   "verdict": "RECORD",
+   "saw": {
+    "before": "PreviewNothing newShow142149150",
+    "after": "PreviewNothing newShow142149150",
+    "showBefore": [
+     "142+ rgb(242, 140, 40)",
+     "149+ rgb(212, 175, 55)",
+     "150+ rgb(59, 130, 246)"
+    ],
+    "showAfter": [
+     "142+ rgb(242, 140, 40)",
+     "149+ rgb(90, 212, 54)",
+     "150+ rgb(59, 130, 246)"
+    ],
+    "note": "the slide shows only on the Show buttons; no line to wear it"
+   },
+   "pics": []
+  },
+  {
+   "id": "C15-setup",
+   "verdict": "RECORD",
+   "saw": {
+    "kestrel": [
+     "Saved"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C15c-only-his-own-account-line",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [
+     "Kestrel / Sun 6 Dec / Given Plan of 142: full access to 142 · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 150 · Saber",
+     "Hunter / Sun 6 Dec / Plan of 150 ended · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 150 · Saber",
+     "Hunter / Sun 6 Dec / Plan of 150 ended · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 150 · Saber",
+     "Hunter / Sun 6 Dec / Plan of 150 ended · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 150 · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 149 · Saber",
+     "Kestrel / Sun 6 Dec / Given Plan of 150: full access to 150 · Saber"
+    ],
+    "show": [
+     "150KestrelSun 6 DecGiven Plan of 142: full access to 142 · Sabernow-",
+     "150150Hunter142Sun 6 DecGiven Plan of 150 · Sabernow-",
+     "150150Hunter142Sun 6 DecPlan of 150 ended · Sabernow-",
+     "150150Hunter142Sun 6 DecGiven Plan of 150 · Sabernow-",
+     "150150Hunter142Sun 6 DecPlan of 150 ended · Sabernow-",
+     "149+",
+     "142+",
+     "150+"
+    ],
+    "words": "Preview150KestrelSun 6 DecGiven Plan of 142: full access to 142 · Sabernow150150Hunter142Sun 6 DecGiven Plan of 150 · Sabernow150150Hunter142Sun 6 DecPlan of 150 ended · Sabernow150150Hunter142Sun 6 D",
+    "boxes": [
+     {
+      "t": "150",
+      "bg": "rgba(59, 130, 246, 0.16)",
+      "c": "rgb(59, 130, 246)"
+     },
+     {
+      "t": "142",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "c": "rgb(242, 140, 40)"
+     },
+     {
+      "t": "150",
+      "bg": "rgba(59, 130, 246, 0.16)",
+      "c": "rgb(59, 130, 246)"
+     },
+     {
+      "t": "142",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "c": "rgb(242, 140, 40)"
+     },
+     {
+      "t": "150",
+      "bg": "rgba(59, 130, 246, 0.16)",
+      "c": "rgb(59, 130, 246)"
+     },
+     {
+      "t": "142",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "c": "rgb(242, 140, 40)"
+     },
+     {
+      "t": "150",
+      "bg": "rgba(59, 130, 246, 0.16)",
+      "c": "rgb(59, 130, 246)"
+     },
+     {
+      "t": "142",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "c": "rgb(242, 140, 40)"
+     }
+    ],
+    "slid": [
+     "150KestrelSun 6 DecGiven Plan of 142: full access to 142 · Sabernow rgb(241, 244, 247)",
+     "150150Hunter142Sun 6 DecGiven Plan of 150 · Sabernow rgb(241, 244, 247)",
+     "150150Hunter142Sun 6 DecPlan of 150 ended · Sabernow rgb(241, 244, 247)",
+     "150150Hunter142Sun 6 DecGiven Plan of 150 · Sabernow rgb(241, 244, 247)",
+     "150150Hunter142Sun 6 DecPlan of 150 ended · Sabernow rgb(241, 244, 247)",
+     "149 rgb(90, 212, 54)",
+     "142 rgb(242, 140, 40)",
+     "150 rgb(59, 130, 246)"
+    ],
+    "rows": [
+     "149",
+     "142",
+     "150"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C15d-newest-five-all-another-squadron",
+   "verdict": "RECORD",
+   "saw": {
+    "bellLinesTotal": 12,
+    "bellLines": [
+     "Kestrel / Sun 6 Dec / Given Plan of 142 · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 ·",
+     "Hunter / Sun 6 Dec / Given View of 150 · Saber",
+     "Hunter / Sun 6 Dec / Plan of 150 ended · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 ·",
+     "Hunter / Sun 6 Dec / Given View of 150 · Saber",
+     "Hunter / Sun 6 Dec / Plan of 150 ended · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 ·",
+     "Hunter / Sun 6 Dec / Given View of 150 · Saber",
+     "Hunter / Sun 6 Dec / Plan of 150 ended · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 ·",
+     "Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 ·"
+    ],
+    "previewLines": [
+     "142142Kestrel149Sun 6 DecGiven Plan of 142 · Sabernow",
+     "142HunterSun 6 DecGiven Plan of 150: full access to 150 · Sabernow",
+     "142HunterSun 6 DecGiven View of 150 · Sabernow",
+     "142HunterSun 6 DecPlan of 150 ended · Sabernow",
+     "142HunterSun 6 DecGiven Plan of 150: full access to 150 · Sabernow"
+    ],
+    "showButtons": [
+     "142142Kestrel149Sun 6 DecGiven Plan of 142 · Sabernow rgb(241, 244, 247)",
+     "142HunterSun 6 DecGiven Plan of 150: full access to 150 · Sabernow rgb(241, 244, 247)",
+     "142HunterSun 6 DecGiven View of 150 · Sabernow rgb(241, 244, 247)",
+     "142HunterSun 6 DecPlan of 150 ended · Sabernow rgb(241, 244, 247)",
+     "142HunterSun 6 DecGiven Plan of 150: full access to 150 · Sabernow rgb(241, 244, 247)",
+     "142 rgb(242, 140, 40)",
+     "149 rgb(90, 212, 54)",
+     "150 rgb(59, 130, 246)"
+    ],
+    "note": "does the preview show the slid 149 anywhere but its Show button? (the newest-five reading is the owner's)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C18-1-never-changed",
+   "verdict": "RECORD",
+   "saw": {
+    "reset": {
+     "lit": false
+    },
+    "save": {
+     "lit": false
+    },
+    "note": "the reading's case — Reset greyed while the row shows its starting colour — shown to him"
+   },
+   "pics": []
+  },
+  {
+   "id": "C18-2-slid-before-reset",
+   "verdict": "RECORD",
+   "saw": {
+    "reset": {
+     "lit": true
+    },
+    "save": {
+     "lit": true
+    },
+    "sw": "rgb(170, 212, 54)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C18-2 Reset drops the slide, starting colour kept at once, row open on it",
+   "verdict": "PASS",
+   "saw": {
+    "sw": "rgb(212, 175, 55)",
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 46,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 44,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "BODY"
+    },
+    "real": "149+ rgb(212, 175, 55)",
+    "resetBoxBefore": {
+     "x": 667,
+     "y": 422,
+     "w": 58.7,
+     "h": 28
+    },
+    "resetBoxAfter": {
+     "x": 667,
+     "y": 422,
+     "w": 58.7,
+     "h": 28
+    },
+    "saveBoxBefore": {
+     "x": 607,
+     "y": 422,
+     "w": 54,
+     "h": 28
+    },
+    "saveBoxAfter": {
+     "x": 607,
+     "y": 422,
+     "w": 54,
+     "h": 28
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C18-4-state-after-reset",
+   "verdict": "RECORD",
+   "saw": {
+    "reset": {
+     "lit": false
+    },
+    "save": {
+     "lit": false
+    },
+    "focus": "BODY"
+   },
+   "pics": []
+  },
+  {
+   "id": "C18-3 Reset goes to the starting colour, not the saved green",
+   "verdict": "PASS",
+   "saw": {
+    "green": "rgb(54, 212, 80)",
+    "slidOnTop": "rgb(53, 212, 185)",
+    "after": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C17-saved-green",
+   "verdict": "RECORD",
+   "saw": {
+    "swatch": "rgb(54, 212, 80)",
+    "real": "149+ rgb(54, 212, 80)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C17 Reset once: 149 gold at the press, kept; row open; preview and real bell gold; 142 untouched",
+   "verdict": "PASS",
+   "saw": {
+    "sw": "rgb(212, 175, 55)",
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 46,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 44,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "BODY"
+    },
+    "realNow": "149+ rgb(212, 175, 55)",
+    "preview149": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C17 Reset is never an Undo step (the top bar's Undo not lit by it)",
+   "verdict": "PASS",
+   "saw": {
+    "u0": {
+     "undo": {
+      "title": "Undo",
+      "disabled": true
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "u1": {
+     "undo": {
+      "title": "Undo",
+      "disabled": true
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C17-bell-from-view-only-sched",
+   "verdict": "RECORD",
+   "saw": {
+    "real": "149+ rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C17 gold after leave and return, reload, Logout and sign in",
+   "verdict": "PASS",
+   "saw": {
+    "back1": "rgb(212, 175, 55)",
+    "back2": "rgb(212, 175, 55)",
+    "back3": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

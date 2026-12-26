@@ -1,7 +1,6 @@
 # How we work — the finished jobs' lines moved out, 24 Dec 26
 
-Moved byte for byte on 24 Dec 26 ([WHEN-NEEDED-GUIDE-SIZE] way 2, [HOW-WE-WORK-MOVE-REST]) from §Order of work of
-`raptor-port/docs/how-we-work-when-needed.md`, and one line from `.claude/rules/decisions/how-we-work.md`. Each is only the
+Moved byte for byte on 24 Dec 26 ([WHEN-NEEDED-GUIDE-SIZE] way 2, [HOW-WE-WORK-MOVE-REST]) from §Order of work and §Multi-squadron reads and one-offs of `raptor-port/docs/how-we-work-when-needed.md`, and two lines from `.claude/rules/decisions/how-we-work.md`, the second in part. Each is only the
 story of a job that is done. What is still in force stayed where it was. Most are parts cut out of a longer line, so some
 start or end mid-sentence. The rulings they cite that ask nothing more are in `DECISIONS-ARCHIVE.md`. Read for history only.
 
@@ -48,3 +47,16 @@ one job, first the break tests, started by hand
 ; for [PC-PLACES] step 4 only, ask him before using his PC for the check, count that check as the walk, keep screenshots and logs for every step and the usual walk record, and skip only the separate walk of the app’s unchanged screens [D4081]; for [PC-PLACES] step 4 alone, don’t reread fixes unless his PC check finds a real fault. Prove each finding from both blind reads with a failing test. Fix faults in normal use. Show him a list of very rare faults and why each is accepted. The Fable planner looks for design cuts to prevent faults. Read fixes in one round, then check on his PC. [D4184].
 
  The only extra read before his PC check is one blind read by a fresh Fable standing in for Astra of piece B alone, after Astra builds the fix that keeps a walk's adopted preview port on its booking so no one can release or take it mid-walk [D4224]. Only after its own open read is Fable asked to check that the reservation expires 12 hours after it was made even while a walk uses the port [D4225].
+
+## From §Multi-squadron reads and one-offs, 24 Dec 26 (chat 570)
+
+Four one-offs whose jobs are done; each ruling is in `DECISIONS-ARCHIVE.md`, marked SPENT. Moved whole.
+
+- Talon's rehearsal 2: two Opus chats at once, no Sonnet [D3422].
+- One-off, the amendment look's check of the request line and the emptied boxes' line only: Astra and a fresh Opus design its scenarios, a Sonnet walker runs them, the code read unchanged [D3070].
+- The batch's bring-in of `main` on 30 Nov: the full tests, GitHub's run and one fresh, blind Opus reader of the eight screen files both sides changed and the renumbered rulings; no Fable [D2999].
+- One-off, for [INTIME-GLUED-TIME] only: a fresh Fable reads the design in Astra's place, then one Astra and one Fable, instead of two Astras and one Opus, check the code [D4403].
+
+And from the general page, the line that named them:
+
+- …; six one-offs hold for their own job only, each opened there first: Talon's rehearsal 2, the amendment look's check, the batch's bring-in of `main` on 30 Nov, the readers of [INTIME-GLUED-TIME], the Leave War Undo landing's round 15, who redesigns the two faults split off from it [D3422, D3070, D2999, D4403, D4026, D4067, D4340, D4335, D4336, D4485, D4515].

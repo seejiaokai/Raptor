@@ -1,0 +1,52 @@
+// @vitest-environment jsdom
+/* Fable's probe 2 on fix round 4 — step 2 ("where he stands today") for a man no group holds any more */
+import { describe, it, expect, afterEach } from 'vitest'
+import { appendFileSync } from 'node:fs'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { unitsLoad, todayIso } from '../state/units'
+import { archivePerson } from '../leavewar/sync'
+import { deletePerson } from '../state/person-delete'
+import { usersListOf } from './userslist-model'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+const say = (...a: unknown[]) => appendFileSync('zz-fable-say.txt', a.join(' ') + String.fromCharCode(10))
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+function Live() { useVersion(); return <UsersPanel shown /> }
+const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+
+describe('Fable — round 4, probe 2', () => {
+  it('Kestrel opens Hunter (142\'s, Plan of 149) on People; Saber archives Hunter with nothing redrawn; Escape', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+    const own = () => $(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"]`)
+    await act(async () => { fireEvent.click(own()!.querySelector('.acc-tap')!) })
+    const c = [...own()!.querySelectorAll<HTMLButtonElement>('.acc-edit button')].find(x => !x.disabled)!
+    c.focus(); expect(document.activeElement).toBe(c)
+    const r = as('saber', () => archivePerson(PID.hunter)); reload()
+    say('Q1 archive said:', JSON.stringify(r))
+    if (r.bad) return
+    const d = as('saber', () => deletePerson(PID.hunter)); reload()
+    say('Q1 delete said:', JSON.stringify(d))
+    expect(own(), 'premise: still shown on People').not.toBeNull()
+    await esc()
+    const a = document.activeElement as HTMLElement
+    say('Q1 keys on:', a === document.body ? 'NOTHING' : (a.id || a.dataset.fold || a.className), '"' + a.textContent + '"',
+      '| 142 holds him:', usersListOf('u142', todayIso(), '').own.includes(PID.hunter), '| any row of his:', !!$(`.acc-row[data-person="${PID.hunter}"]`))
+    expect(a).not.toBe(document.body)
+  })
+})

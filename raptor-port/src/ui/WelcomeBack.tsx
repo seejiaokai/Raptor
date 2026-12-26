@@ -10,8 +10,10 @@ import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { me, roleOf } from '../state/perms'
 import { markBackSeen } from '../state/accounts'
-import { focusQualsRow, setPage } from '../state/view'
-import { notify } from '../state/store'
+import { focusQualsRow } from '../state/view'
+import { notify, setPage } from '../state/store'
+import { UNIT } from '../engine/unitview'
+import { homeOn, todayIso } from '../state/units'
 import './postout.css'
 
 export function WelcomeBack() {
@@ -20,6 +22,11 @@ export function WelcomeBack() {
   if (!id || (who !== 'admin' && who !== 'member')) return null
   const p = (PEOPLE as any)[id]
   if (!p || !p.back || p.archived || p.deleted) return null
+  /* ONLY ON HIS OWN SQUADRON (D2628 C4, D2627 A18 — the guard rail's plan §18.5, step K6): with another squadron in view
+     the card waits, his `back` mark kept — so "Check my quals" never brings his own squadron back without a word (a View
+     holder) nor opens another squadron's Quals where his row is not (a Plan holder); it is drawn again once his own
+     squadron is in view. The page door below is its belt (§4.1 row 12). */
+  if (UNIT !== homeOn(id, todayIso())) return null
   const seen = (then?: () => void) => {
     const bad = markBackSeen()
     if (bad) { HOOKS.toast(bad, 'warn'); return }
@@ -29,7 +36,11 @@ export function WelcomeBack() {
   return (
     <div className="back-prompt welcome-back" id="welcomeBack">
       <span><b>Welcome back, {p.cs}</b> — check your quals and CAT.</span>
-      <button className="abtn primary" id="welcomeCheck" onClick={() => seen(() => { focusQualsRow(id); setPage('quals') })}>Check my quals</button>
+      {/* ("Discard what you typed?" first where Quals' page change loses a form of two boxes — his D3446, card 156 part 1, round
+          four's picture 04. What the press sets — his card seen, his row outlined — goes on the door's `then` (the KR-4 rule), so
+          Keep editing writes nothing; a mark the app refuses now warns on Quals, not on the page he was on — named for his look in
+          the G1-5 report: R4) */}
+      <button className="abtn primary" id="welcomeCheck" onClick={() => { setPage('quals', {}, () => seen(() => focusQualsRow(id))) }}>Check my quals</button>
       <button className="abtn" id="welcomeLater" onClick={() => seen()}>Later</button>
     </div>
   )

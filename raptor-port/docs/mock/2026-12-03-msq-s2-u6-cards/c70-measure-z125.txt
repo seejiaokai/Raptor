@@ -1,0 +1,9 @@
+{
+ "zoom": 1.25,
+ "rowW": 248,
+ "equalWithCounts": false,
+ "wordsOnlyEnd": 262,
+ "rowEnd": 285,
+ "wordsOnlyFit": true,
+ "errs": []
+}

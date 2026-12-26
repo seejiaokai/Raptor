@@ -1,0 +1,58 @@
+{
+ "lot": "g-d",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:40:32.264Z",
+ "results": [
+  {
+   "id": "C48 D (a) Redo: 150's colour read on Display",
+   "verdict": "RECORD",
+   "saw": {
+    "savedBeforeUndo": "rgb(60, 246, 60)",
+    "now150": "rgb(60, 246, 60)",
+    "startBlue": "rgb(59, 130, 246)",
+    "rows": [
+     [
+      "142",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ],
+     [
+      "150",
+      "rgb(60, 246, 60)"
+     ]
+    ],
+    "bell": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)"
+     ],
+     [
+      "150",
+      false,
+      "rgb(182, 192, 203)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

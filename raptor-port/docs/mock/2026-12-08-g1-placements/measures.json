@@ -1,0 +1,563 @@
+{
+  "P1-menu-sqn-row-phone": {
+    "card": {
+      "left": 21,
+      "top": 147,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 21,
+      "top": 99.3,
+      "right": 318,
+      "bottom": 137.3,
+      "text": "149Full access"
+    },
+    "side": "below",
+    "gapControlToCard": 9.8,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": 3,
+    "layer": "445",
+    "wrap": "drawer",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "P2-menu-switch-phone": {
+    "card": {
+      "left": 16,
+      "top": 518,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 16,
+      "top": 480.3,
+      "right": 196,
+      "bottom": 508.3,
+      "text": "Switch to the member view"
+    },
+    "side": "below",
+    "gapControlToCard": 9.8,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": 120,
+    "layer": "445",
+    "wrap": "drawer",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "P3-badge-desktop": {
+    "card": {
+      "left": 1216,
+      "top": 51,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 1389.1,
+      "top": 14,
+      "right": 1516,
+      "bottom": 42,
+      "text": "Saber · Admin"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -173.1,
+    "cardRightMinusControlRight": 0,
+    "layer": "65",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "P4-bell-line-desktop": {
+    "card": {
+      "left": 921,
+      "top": 116,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 883,
+      "top": 55,
+      "right": 1221,
+      "bottom": 106.8,
+      "text": "149149Hunter142Tue 8 DecGiven Plan of 149 · Kestrelnow"
+    },
+    "side": "below",
+    "gapControlToCard": 9.2,
+    "cardLeftMinusControlLeft": 38,
+    "cardRightMinusControlRight": 0,
+    "layer": "505",
+    "wrap": "bell-list",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "P4-lit-bell-desktop": {
+    "card": {
+      "left": 927,
+      "top": 53,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 1192.4,
+      "top": 12,
+      "right": 1226.4,
+      "bottom": 44,
+      "text": ""
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -265.4,
+    "cardRightMinusControlRight": 0.6,
+    "layer": "65",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "P4-bell-line-phone": {
+    "card": {
+      "left": 13,
+      "top": 112,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 13,
+      "top": 51,
+      "right": 389,
+      "bottom": 102.8,
+      "text": "149149Hunter142Tue 8 DecGiven Plan of 149 · Kestrelnow"
+    },
+    "side": "below",
+    "gapControlToCard": 9.2,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": -76,
+    "layer": "505",
+    "wrap": "bell-list",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "P4-lit-bell-phone": {
+    "card": {
+      "left": 88,
+      "top": 49,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 354,
+      "top": 8,
+      "right": 388,
+      "bottom": 40,
+      "text": ""
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -266,
+    "cardRightMinusControlRight": 0,
+    "layer": "65",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "P6-editon-desktop": {
+    "card": {
+      "left": 891,
+      "top": 514,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 1113.3,
+      "top": 477,
+      "right": 1191,
+      "bottom": 505,
+      "text": "Edit on 142 →"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -222.3,
+    "cardRightMinusControlRight": 0,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "P6-editon-phone": {
+    "card": {
+      "left": 65,
+      "top": 530,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 281.6,
+      "top": 495,
+      "right": 365,
+      "bottom": 521,
+      "text": "Edit on 142 →"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -216.6,
+    "cardRightMinusControlRight": 0,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "P8-other-section-card-desktop": {
+    "card": {
+      "left": 25,
+      "top": 183,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 25,
+      "top": 136,
+      "right": 283,
+      "bottom": 174,
+      "text": "149Full access"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": 42,
+    "layer": "495",
+    "wrap": "sqm-wrap",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "P8-other-section-card-phone": {
+    "card": {
+      "left": 9,
+      "top": 166,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 9,
+      "top": 119,
+      "right": 393,
+      "bottom": 157,
+      "text": "149Full access"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": -84,
+    "layer": "495",
+    "wrap": "sqm-wrap",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  }
+}

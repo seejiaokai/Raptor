@@ -128,6 +128,8 @@ describe('the board’s bar (D349 (3)): Undo · Redo · History · Sync · the b
       expect($(id)!.getAttribute('aria-label'), id + ' is named').toBe(name)
   })
   it('the ⋯ menu opens, offers Sort all and the layout switch, and closes on a tap outside', async () => {
+    /* (it is drawn on the page, not in the board: ui/hang.ts) */
+    const $ = (sel: string) => document.querySelector<HTMLElement>(sel)
     await act(async () => { openScheduler(0) })
     expect($('#sbMoreMenu')).toBeFalsy()
     await click($('#sbMore'))

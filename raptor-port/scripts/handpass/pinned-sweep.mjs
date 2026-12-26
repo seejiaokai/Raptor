@@ -13,11 +13,19 @@
 //
 //   node scripts/handpass/pinned-sweep.mjs <dist> <out-dir> [config,…] [state,…]
 //   configs: phone (WebKit 402×874 ×3), desk (Chromium 1536×730 ×1.25 — his PC), deskin (his PC zoomed to 150%:
-//            1024×487 ×1.875), deskout (zoomed to 67%: 2293×1090 ×0.8375)
+//            1024×487 ×1.875), deskout (zoomed to 67%: 2293×1090 ×0.8375);
+//            and (S2's step U6, Pass C2) his iPhone and the shortest phone page-zoomed — phone150, phone200 (WebKit
+//            268×583 ×4.5, 201×437 ×6), se, se150, se200 (WebKit 375×667 ×2, 250×445 ×3, 188×334 ×4: a page zoom Z drawn
+//            as the window divided by Z at Z times the density) — and his PC as it truly runs, Chromium STARTED at its
+//            scale with no emulation: pc (1.25, 1536×730), pc150 (1.875, 1024×487), pc200 (2.5, 768×365 — the phone's
+//            layout). Configs with no state named run only the states written for them.
+//   states that need a world of their own (U6 Pass C2's Admin → Users on 142) carry it as a third item: the saved
+//   world (a storage file staged first by docs/mock/2026-12-02-msq-s2-u6-questions/u6-stage.mjs, re-pointed to this
+//   origin), who signs in, and the scroll places to check.
 import { createRequire } from 'node:module'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { serveDist, LAUNCH } from '../drawcheck/lib.mjs'
+import { serveDist, layWorld, LAUNCH } from '../drawcheck/lib.mjs'
 const require = createRequire(import.meta.url)
 const { webkit, chromium } = require('@playwright/test')
 const [, , DIST = 'dist', OUT = 'C:/pinned-sweep', ONLYC, ONLYS] = process.argv
@@ -27,7 +35,19 @@ const CONFIGS = {
   desk: { eng: 'chromium', ctx: { viewport: { width: 1536, height: 730 }, deviceScaleFactor: 1.25 } },
   deskin: { eng: 'chromium', ctx: { viewport: { width: 1024, height: 487 }, deviceScaleFactor: 1.875 } },
   deskout: { eng: 'chromium', ctx: { viewport: { width: 2293, height: 1090 }, deviceScaleFactor: 0.8375 } },
+  phone150: { eng: 'webkit', ctx: { viewport: { width: 268, height: 583 }, deviceScaleFactor: 4.5, hasTouch: true } },
+  phone200: { eng: 'webkit', ctx: { viewport: { width: 201, height: 437 }, deviceScaleFactor: 6, hasTouch: true } },
+  se: { eng: 'webkit', ctx: { viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, hasTouch: true } },
+  se150: { eng: 'webkit', ctx: { viewport: { width: 250, height: 445 }, deviceScaleFactor: 3, hasTouch: true } },
+  se200: { eng: 'webkit', ctx: { viewport: { width: 188, height: 334 }, deviceScaleFactor: 4, hasTouch: true } },
+  pc: { eng: 'chromium', args: ['--force-device-scale-factor=1.25', '--window-size=1536,730'], ctx: { viewport: null } },
+  pc150: { eng: 'chromium', args: ['--force-device-scale-factor=1.875', '--window-size=1024,487'], ctx: { viewport: null } },
+  pc200: { eng: 'chromium', args: ['--force-device-scale-factor=2.5', '--window-size=768,365'], ctx: { viewport: null } },
 }
+/* the configs the sweep has always run when none is named — the ones added for U6 Pass C2 run only when named */
+const FIRST = ['phone', 'desk', 'deskin', 'deskout']
+/* a state's own world (U6 Pass C2): the saved storage, staged on the kit's origin, and who signs in */
+const U6 = { world: '.tmp/u6-draw/jump142.json', user: 'ad2', pass: 'a2' }
 /* each state: how to reach it from a signed-in admin, then the page it stands on */
 const STATES = [
   ['viewsched', async p => { await go(p, 'viewsched') }],
@@ -53,7 +73,23 @@ const STATES = [
   ['lw-grid-m', async p => { await go(p, 'leavewar'); await p.waitForSelector('[data-testid="lw-tab-grid"]'); await p.waitForTimeout(800) }],
   ['quals-m', async p => { await go(p, 'quals') }],
   ['viewsched-m', async p => { await go(p, 'viewsched') }],
+  /* S2'S STEP U6, PASS C2 — ADMIN → USERS ON 142 (the brief's §5 Pass C2: the first leak check), the questions kit's staged
+     world jump142 (Hunter, 142's admin: People 59, Outgoing 1, Incoming 1, "From other squadrons" 1), drilled in on a phone:
+     at rest at the page's top, the "‹ USERS" head whole; scrolled mid-list, the search and the row of jumps stuck under the
+     bar (on a desktop the top row); the same with the Filter panel open, at the top and mid-list. No fixed waits: each
+     step waits on what it needs. */
+  ['users142-top', p => users142(p, false), { ...U6, places: () => [0] }],
+  ['users142-mid', p => users142(p, false), { ...U6, places: max => [Math.round(max * 0.5)] }],
+  ['users142-filter', p => users142(p, true), { ...U6, places: max => [0, Math.round(max * 0.5)] }],
 ]
+async function users142(p, filter) {
+  await p.evaluate(() => window.go('admin'))
+  await p.waitForFunction(() => window.CURPAGE === 'admin')
+  await tap(p, '#page-admin button.adm-cat:has-text("Users")')
+  await p.waitForSelector('#accFind', { state: 'visible' })
+  await p.waitForFunction(() => (document.getElementById('accOtherHead')?.getBoundingClientRect().height || 0) > 0)
+  if (filter) { await tap(p, '#accFilter'); await p.waitForSelector('#accFilterPanel', { state: 'visible' }) }
+}
 async function go(p, page) {
   await p.evaluate(pg => window.go(pg), page)
   await p.waitForFunction(pg => window.CURPAGE === pg, page)
@@ -69,12 +105,16 @@ import { PROBE, MARK } from './pinned-probe.mjs'
 
 const results = []
 for (const [cname, cfg] of Object.entries(CONFIGS)) {
-  if (ONLYC && !ONLYC.split(',').includes(cname)) continue
-  const b = await (cfg.eng === 'webkit' ? webkit : chromium).launch(cfg.eng === 'chromium' ? LAUNCH : {})
-  for (const [sname, reach] of STATES) {
+  if (ONLYC ? !ONLYC.split(',').includes(cname) : !FIRST.includes(cname)) continue
+  const b = await (cfg.eng === 'webkit' ? webkit : chromium).launch(cfg.eng === 'chromium' ? { ...LAUNCH, ...(cfg.args ? { args: cfg.args } : {}) } : {})
+  for (const [sname, reach, own] of STATES) {
     if (ONLYS && !ONLYS.split(',').includes(sname)) continue
-    const ctx = await b.newContext({ ...cfg.ctx, timezoneId: 'Asia/Singapore' })
     const ORIGIN = 'http://localhost:4199'
+    /* a state's own world, re-pointed to this origin (U6 Pass C2) */
+    if (own && !existsSync(own.world)) { results.push({ config: cname, state: sname, place: 'ERR', error: `no staged world ${own.world} — stage it first (u6-stage.mjs)`, leaks: [], seen: [] }); continue }
+    const ctx = await b.newContext({ ...cfg.ctx, timezoneId: 'Asia/Singapore' })
+    /* (laid in before the app's first script — never `storageState`: WebKit's first context got only part of it, lib.mjs layWorld) */
+    const laid = own ? await layWorld(ctx, JSON.parse(readFileSync(own.world, 'utf8')), ORIGIN) : 0
     await serveDist(ctx, ORIGIN, DIST)
     const p = await ctx.newPage()
     p.__touch = !!cfg.ctx.hasTouch
@@ -82,12 +122,19 @@ for (const [cname, cfg] of Object.entries(CONFIGS)) {
     p.on('pageerror', e => errors.push(String(e).slice(0, 160)))
     try {
       await p.goto(ORIGIN + '/')
+      if (own) { const n = await p.evaluate(() => localStorage.length); if (n !== laid) throw new Error(`the world laid ${n} of ${laid} keys`) }
       const member = sname.endsWith('-m')
-      await p.fill('#luser', member ? 'us' : 'ad'); await p.fill('#lpass', member ? 'us' : 'a'); await p.click('#loginForm button[type=submit]')
-      await p.waitForSelector('#vWeek .day', { timeout: 20000 })
+      await p.fill('#luser', own ? own.user : member ? 'us' : 'ad'); await p.fill('#lpass', own ? own.pass : member ? 'us' : 'a'); await p.click('#loginForm button[type=submit]')
+      if (own) {
+        /* (U6 Pass C2: signed in once the app's page switch is wired — a press made before the app was ready is sent again) */
+        const signedIn = () => p.waitForFunction(() => typeof window.go === 'function' && !!document.querySelector('#vWeek .day, #page-viewsched, #page-admin'), null, { timeout: 15000 }).then(() => true, () => false)
+        if (!(await signedIn())) { await p.click('#loginForm button[type=submit]'); if (!(await signedIn())) throw new Error('not signed in') }
+      } else await p.waitForSelector('#vWeek .day', { timeout: 20000 })
       await reach(p)
+      /* the window's size in CSS px — a Chromium started at its scale has no emulated viewport (U6 Pass C2's pc configs) */
+      const VP = cfg.ctx.viewport || await p.evaluate(() => ({ width: innerWidth, height: innerHeight }))
       const max = await p.evaluate(() => document.scrollingElement.scrollHeight - innerHeight)
-      const places = max > 40 ? [0, 0.3, 0.6, 0.97].map(f => Math.round(max * f)) : [0]
+      const places = own ? own.places(max) : max > 40 ? [0, 0.3, 0.6, 0.97].map(f => Math.round(max * f)) : [0]
       for (const [i, y] of places.entries()) {
         if (process.env.SWEEP_LOG) console.log("..", cname, sname, y)
         await p.evaluate(yy => window.scrollTo(0, yy), y)
@@ -114,7 +161,7 @@ for (const [cname, cfg] of Object.entries(CONFIGS)) {
             const s = await p.evaluate(PROBE, { spill: k, keep: true })
             /* a spill that showed is pictured while it stands: the band above the box, where the leak was read */
             if (s.leaks.length && s.spillBox) {
-              const vp = cfg.ctx.viewport, q = s.spillBox
+              const vp = VP, q = s.spillBox
               const x = Math.max(0, q.x - 8), yy = Math.max(0, q.y - 130), w = Math.min(vp.width - x, q.w + 16), h = Math.min(vp.height - yy, 180)
               if (w > 4 && h > 4) await p.screenshot({ path: join(OUT, `${cname}-${sname}-spill${k}.png`), clip: { x, y: yy, width: w, height: h } }).catch(() => {})
             }
@@ -124,7 +171,7 @@ for (const [cname, cfg] of Object.entries(CONFIGS)) {
           let n = 0
           for (const s of mid.seen) {
             if (n++ >= 10) break
-            const vp = cfg.ctx.viewport
+            const vp = VP
             const x = Math.max(0, s.x - 8), yy = Math.max(0, s.y - 8)
             const w = Math.min(vp.width - x, s.w + 16), h = Math.min(vp.height - yy, Math.min(s.h, 220) + 16)
             if (w > 4 && h > 4) await p.screenshot({ path: join(OUT, `${cname}-${sname}-${n}.png`), clip: { x, y: yy, width: w, height: h } }).catch(() => {})

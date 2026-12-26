@@ -1,0 +1,26 @@
+// g2-probe8 v1 (walker G2) — a medical on a waiting line's day: is Approve refused?
+import * as G from './g2-lib.mjs'
+const { sleep, say, shot, press } = G
+console.log('g2-probe8 v1')
+G.lot('probe8', 'g2-probe8 v1')
+const s = await G.start(G.DESK14, { tabApprovals: false })
+await G.go(s, 'inputs'); await sleep(800)
+await press(s, '[data-icday="2026-01-08"]', null, 600)
+await press(s, '#icPopAdd', null, 700)
+say('types', await s.page.evaluate(() => [...document.querySelectorAll('#inpEditType option')].map(o => o.value + '|' + o.textContent.trim())))
+say('persons has wolf', await s.page.evaluate(() => [...document.querySelectorAll('#inpEditPerson option')].some(o => o.value === 'wolf')))
+await G.selectIn(s, '#inpEditPerson', 'wolf')
+const ok = await G.selectIn(s, '#inpEditType', process.argv[2] || 'Upchit')
+say('select medical', ok)
+await shot(s, 'form')
+await press(s, '#inpEditSave', 'saved', 900); { const nd = s.page.getByRole('button', { name: 'No document' }); if (await nd.count()) { await nd.first().click(); await sleep(900) } }
+say('notes', await G.note(s))
+if (await G.shown(s, '.floatwin.inpedwin .win-x')) await press(s, '.floatwin.inpedwin .win-x', null, 400)
+await G.goTo(s, 'leavewar'); await sleep(1500)
+await G.openAppr(s)
+let ls = await G.lines(s)
+say('first', ls[0].text)
+await G.tap(s, ls[0].a, 'ap', 900)
+ls = await G.lines(s)
+say('after', ls.map(l => l.text.slice(0, 160)).slice(0, 3)); say('note', await G.apprNote(s)); say('counts', await G.counts(s))
+await G.finish()

@@ -17,7 +17,7 @@
 // labelled Document and Remarks rows, the light box and its own Save; words typed and not yet saved go with the closing.
 import type { WarInput } from '../absences'
 import { codeInWords } from '../engine'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { inputDayLabel } from './dates'
 import { LeaveWords } from './ReqWords'
 
@@ -50,7 +50,7 @@ export function RemarksSheet({
         <span className="dt when">{span}</span>
         {/* its code, its half after it as AM / PM (his D1525) — "LL (AM)", never the box's "<LL" */}
         <span className="cur">{codeInWords(code)}</span>
-        <button className="x" data-testid="remarks-cancel" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="remarks-cancel" label="Close" />
       </div>
       <LeaveWords row={row} personId={personId} testPrefix="remarks" />
     </Sheet>

@@ -1,0 +1,165 @@
+{
+ "lot": "probe",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T02:54:43.732Z",
+ "results": [
+  {
+   "id": "world ad",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Saber · Admin",
+    "badgeTag": "BUTTON",
+    "picker": "142TALON",
+    "mark": "142TALON",
+    "page": "viewsched",
+    "menu": [
+     "142",
+     "149"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "world ad2",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Hunter · Admin",
+    "badgeTag": "BUTTON",
+    "picker": null,
+    "mark": "142TALON",
+    "page": "viewsched",
+    "menu": null
+   },
+   "pics": []
+  },
+  {
+   "id": "world ad9",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Kestrel · Admin",
+    "badgeTag": "BUTTON",
+    "picker": null,
+    "mark": "149TALON",
+    "page": "viewsched",
+    "menu": null
+   },
+   "pics": []
+  },
+  {
+   "id": "world us",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Ranger · Member",
+    "badgeTag": "SPAN",
+    "picker": null,
+    "mark": "142TALON",
+    "page": "viewsched",
+    "menu": null
+   },
+   "pics": []
+  },
+  {
+   "id": "world us9",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Osprey · Member",
+    "badgeTag": "SPAN",
+    "picker": null,
+    "mark": "149TALON",
+    "page": "viewsched",
+    "menu": null
+   },
+   "pics": []
+  },
+  {
+   "id": "Saber Users rows",
+   "verdict": "RECORD",
+   "saw": {
+    "n": 61,
+    "rows": [
+     "Aceno sign-in · Pilot · CAT A",
+     "Anvilno sign-in · Pilot · CAT IP",
+     "Basherno sign-in · WSO · CAT IW",
+     "Bladeno sign-in · Pilot · CAT IP",
+     "Boltno sign-in · Pilot · CAT C",
+     "Cinchno sign-in · Pilot · CAT IP",
+     "Cinderno sign-in · WSO · CAT B",
+     "Cobrano sign-in · Pilot · CAT IP",
+     "Cometno sign-in · Pilot · CAT IP",
+     "Cotterno sign-in · Personnel",
+     "Cutterno sign-in · WSO · CAT C",
+     "Dashno sign-in · WSO · CAT C",
+     "Dieselno sign-in · Pilot · CAT D",
+     "Drifterno sign-in · Pilot · CAT A",
+     "Echono sign-in · WSO · CAT IW",
+     "Fableno sign-in · WSO · CAT C",
+     "Forgeno sign-in · Pilot · CAT IP",
+     "Gambitno sign-in · Pilot · CAT C",
+     "Ghostno sign-in · WSO · CAT C",
+     "Gritno sign-in · WSO · CAT C",
+     "Havocno sign-in · Pilot · CAT IP",
+     "Hexhex · Member · WSO · CAT CMember",
+     "Hunterad2 · Admin · Pilot · CAT IPAdmin",
+     "Jesterno sign-in · Pilot · CAT B",
+     "Krakenno sign-in · Pilot · CAT D",
+     "Ledgerno sign-in · WSO · CAT IW",
+     "Marlinno sign-in · WSO · CAT A",
+     "Nomadno sign-in · Pilot · CAT C",
+     "Otterno sign-in · WSO · CAT D",
+     "Outlawoutlaw · Member · Pilot · CAT CMember",
+     "Pistonno sign-in · Pilot · CAT IP",
+     "Pixelno sign-in · WSO · CAT D",
+     "Quillno sign-in · WSO · CAT IW",
+     "Rangerus · Member · Pilot · CAT IPMember",
+     "Ratchetno sign-in · Personnel",
+     "Reaperno sign-in · Pilot · CAT IR",
+     "Rebelno sign-in · Pilot · CAT B",
+     "Reconno sign-in · Pilot · CAT OCU",
+     "Relayno sign-in · WSO · CAT IW",
+     "Ridgeno sign-in · Pilot · CAT C",
+     "Runeno sign-in · WSO · CAT B",
+     "Ryderno sign-in · WSO · CAT C",
+     "Saberad · Admin · Pilot · CAT IPyouAdmin",
+     "Saintno sign-in · Pilot · CAT B",
+     "Scopeno sign-in · WSO · CAT IW",
+     "Scribeno sign-in · WSO · CAT D",
+     "Sidewinderno sign-in · Pilot · CAT IP",
+     "Staticno sign-in · WSO · CAT IW",
+     "Talismanno sign-in · Pilot · CAT OCU",
+     "Tallyno sign-in · WSO · CAT OCU",
+     "Torchno sign-in · Pilot · CAT Cposted out 13 Jan",
+     "Tridentno sign-in · Pilot · CAT IP",
+     "Vandalno sign-in · Pilot · CAT IP",
+     "Vaporno sign-in · Pilot · CAT D",
+     "Vectorno sign-in · WSO · CAT C",
+     "Wardenno sign-in · Pilot · CAT IP",
+     "Widgetno sign-in · Personnel",
+     "Wildcardno sign-in · Pilot · CAT OCU",
+     "Wispno sign-in · WSO · CAT C",
+     "Zenithno sign-in · Pilot · CAT C"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "Hunter access lines",
+   "verdict": "RECORD",
+   "saw": {
+    "hr": [
+     "142Home squadron149NoneViewPlan"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

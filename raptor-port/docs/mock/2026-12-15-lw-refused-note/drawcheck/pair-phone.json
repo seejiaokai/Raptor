@@ -1,0 +1,235 @@
+{
+ "state": "pair-phone",
+ "drawing": {
+  "script": "docs/mock/2026-12-15-lw-refused-note/r9/capture.mjs",
+  "shot": "now-pair-phone"
+ },
+ "recorded": "2026-12-16T05:53:57.594Z",
+ "drawnOn": "claude/msq-s1-guard-340 at f41291f6de",
+ "checkout": "387fa88641",
+ "viewport": {
+  "w": 402,
+  "h": 874
+ },
+ "dpr": 2,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "window": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 12,
+    "y": 517.1,
+    "w": 378,
+    "h": 342.9
+   },
+   "ink": {
+    "x": 25,
+    "y": 538.1,
+    "w": 348,
+    "h": 303.4
+   },
+   "text": "Piston, Ranger 10 Feb · 1 day Auto-approve ✕ Ranger · LL · Placed Ranger · Mon 5 Jan, 09:15 · Refused Saber · Mon 5 Jan, 09:15 Piston No manning row turns amber or red Approve Refuse ⇄ Move Delete Placing leave replaces Ranger's refused LL Whole day AM PM LL OL OIL CCL FCL PL EL CL CSE OD Grant OIL ⋯",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(20, 24, 29)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "16px",
+     "16px",
+     "16px",
+     "16px"
+    ],
+    "shadow": "rgba(0, 0, 0, 0.55) 0px 18px 48px 0px",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.bidsheet.nonmodal"
+  },
+  "placed": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 591.1,
+    "w": 352,
+    "h": 28
+   },
+   "ink": {
+    "x": 25,
+    "y": 591.1,
+    "w": 273.1,
+    "h": 28
+   },
+   "text": "Ranger · LL · Placed Ranger · Mon 5 Jan, 09:15 · Refused Saber · Mon 5 Jan, 09:15",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 12px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.bp-placedline"
+  },
+  "note": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 694.3,
+    "w": 352,
+    "h": 16.7
+   },
+   "ink": {
+    "x": 25,
+    "y": 696.7,
+    "w": 218.7,
+    "h": 12
+   },
+   "text": "Placing leave replaces Ranger's refused LL",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(242, 200, 121)",
+     "0px none rgb(242, 200, 121)",
+     "0px none rgb(242, 200, 121)",
+     "0px none rgb(242, 200, 121)"
+    ],
+    "corners": [
+     "4px",
+     "4px",
+     "4px",
+     "4px"
+    ],
+    "shadow": "none",
+    "color": "rgb(242, 200, 121)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 11.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "span.note.warn"
+  },
+  "dur": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 717,
+    "w": 352,
+    "h": 28
+   },
+   "ink": {
+    "x": 37,
+    "y": 724,
+    "w": 156.7,
+    "h": 14
+   },
+   "text": "Whole day AM PM",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.bidsheet-row.bp-dur"
+  },
+  "ll": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 25,
+    "y": 751,
+    "w": 83.5,
+    "h": 28
+   },
+   "ink": {
+    "x": 59.4,
+    "y": 758,
+    "w": 14.7,
+    "h": 14
+   },
+   "text": "LL",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(242, 200, 110, 0.22)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "rgba(242, 200, 110, 0.85) 0px 0px 0px 1px inset",
+    "color": "rgb(255, 241, 207)",
+    "align": "center",
+    "justify": "center",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.tchip.lv.k-ll.s-a"
+  }
+ },
+ "approved": {
+  "picture": "now-pair-phone.png",
+  "identical": true
+ }
+}

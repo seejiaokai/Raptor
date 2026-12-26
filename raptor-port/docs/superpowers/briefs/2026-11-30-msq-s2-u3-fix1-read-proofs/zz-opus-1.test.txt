@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+/* opus reader's proof 1 (fix round 1 of U3): a short row PUT AWAY under "▾ 142" whose man is GIVEN Plan of the page's
+   squadron while it is out of sight is brought back OPEN with the pick, and its Save lowers the Plan nobody on this
+   screen chose to lower. The fix's listedNow refuses this "either way round" for a row on the screen; stillListed only
+   one way (`seen.at.people && !onPeople`). */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { useState } from 'react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { changedWhileOpenWords } from './useraccess-model'
+import { accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { todayIso, unitsLoad } from '../state/units'
+import { notify } from '../state/store'
+import { HOOKS } from '../engine/hooks'
+import { clearToast } from './toast'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+withThird()
+afterEach(() => { cleanup(); clearToast() })
+function Live() { useVersion(); const [s] = useState(true); return <UsersPanel shown={s} /> }
+const reload = () => { unitsLoad(); accountsLoad() }
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+
+describe('opus 1 — put away under the heading, his Plan GIVEN unseen, brought back', () => {
+  it('Kestrel opens Hunter (no Plan of 149) under "▾ 142", picks View, puts it away by the search; Saber gives Hunter Plan of 149; search cleared — the row should come back closed and Save must not lower the Plan', async () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } }), 'setup: Kestrel ends Hunter\'s Plan of 149').toBeNull(); reload()
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    const click = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
+    const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+    expect($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"]`), 'premise: not on People').toBeNull()
+    await click('[data-testid="acc-folds"] [data-fold="u142"]')
+    await click(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)
+    await click('.acc-edit[data-short="1"] [data-line="view"]')
+    expect($('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), 'premise: View picked').toBe('true')
+    await find('zzzz')
+    expect($('.acc-edit'), 'premise: put away').toBeNull()
+    expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })), 'Saber gives Hunter Plan of 149').toBeNull()
+    await act(async () => { reload(); notify() })
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: Plan now held').toBe('admin')
+    vi.mocked(HOOKS.toast).mockClear()
+    await find('')
+    const reopened = !!$('.acc-edit[data-short="1"]')
+    const onPeopleNow = !!$(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"]`)
+    if ($('#accEdSave')) await click('#accEdSave')
+    reload()
+    const after = levelIn(ACCT.hunter, 'u149', todayIso())
+    console.log('OPUS1', JSON.stringify({ reopened, onPeopleNow, after, note: notes('Hunter') }))
+    expect({ reopened, after }).toEqual({ reopened: false, after: 'admin' })
+  })
+})

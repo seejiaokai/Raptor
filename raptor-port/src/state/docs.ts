@@ -196,11 +196,21 @@ function newDocId(): string {
 /* `onLost` and `track` are one pick's (docPick, below): `onLost` stands in for the boot's warning for this upload, and
    `track` is handed this upload's wait, so the pick can say every file of it in one note */
 export type DocUpload = { id: string, name: string, unsure: () => boolean, hush: () => void, onSettle: (cb: () => void) => void }
-export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts?: { quiet?: boolean, onLost?: (rec: DocRec, why?: 'late' | 'refused') => void, track?: (u: DocUpload) => void }): { id: string, why: string } {
-  if (!file) return { id: '', why: 'No file was chosen' }
-  if (!docAccepts(file.type)) return { id: '', why: 'That file is not a photo or a PDF' }
-  if (+file.size > DOC_MAX) return { id: '', why: 'That file is over 8 MB — attach a smaller photo or PDF' }
-  const id = newDocId()
+type DocFile = Blob & { name?: string }
+type AddOptions = { quiet?: boolean, onLost?: (rec: DocRec, why?: 'late' | 'refused') => void, track?: (u: DocUpload) => void }
+function fileProblem(file: DocFile): string {
+  if (!file) return 'No file was chosen'
+  if (!docAccepts(file.type)) return 'That file is not a photo or a PDF'
+  if (+file.size > DOC_MAX) return 'That file is over 8 MB — attach a smaller photo or PDF'
+  return ''
+}
+export function docAdd(file: DocFile, opts?: AddOptions): { id: string, why: string } {
+  return saveFile(file, opts)
+}
+function saveFile(file: DocFile, opts?: AddOptions, previewId?: string): { id: string, why: string } {
+  const why = fileProblem(file)
+  if (why) return { id: '', why }
+  const id = previewId ?? newDocId()
   const rec = { name: String(file.name || 'document'), mime: String(file.type), size: +file.size, blob: file as Blob }
   docBackend.impl.set(id, rec)
   const quiet = !!(opts && opts.quiet)
@@ -316,7 +326,11 @@ const namedWhy = (name: string, why: string) => (why.startsWith('That file ') ? 
    limit, up to DOC_PUT_LIMIT_MS later. Said inside the write's own warning, before the write is let go: a sign-out waiting on it reads
    the note's time on screen as it wakes (ui/logout.ts, D3459). A pick with nothing lost says each refusal as it always did.
    Returns the ids stored, in the pick's order. */
-export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked' | 'warn') => void): string[] {
+type Say = (msg: string, kind: 'blocked' | 'warn') => void
+export function docPick(files: readonly File[], say: Say): string[] {
+  return savePick(files, say)
+}
+function savePick(files: readonly File[], say: Say, previewIds?: readonly string[]): string[] {
   const ids: string[] = [], bare: string[] = [], refused: string[] = []
   const ups: DocUpload[] = []
   let picking = true
@@ -371,8 +385,8 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
     sayNames()
   }
   try {
-    for (const f of files) {
-      const { id, why } = docAdd(f, { onLost, track: u => { ups.push(u) } })
+    for (const [i, f] of files.entries()) {
+      const { id, why } = saveFile(f, { onLost, track: u => { ups.push(u) } }, previewIds?.[i])
       if (!id) { bare.push(why); refused.push(namedWhy(String((f && f.name) || 'document'), why)); continue }
       ids.push(id)
     }
@@ -387,7 +401,45 @@ export function docPick(files: readonly any[], say: (msg: string, kind: 'blocked
   else bare.forEach(m => say(m, 'warn'))
   return ids
 }
-export function docGet(id: any) { return (id && docBackend.impl.get(String(id))) || null }
+// A refused bid's window can show a picked file before it knows which record
+// will use it. Only files actually attached go to the append-only Undo store.
+const previews = new Map<string, DocRec & { blob: File }>()
+export function draftDocuments() {
+  const picks = new Map<string[], Say>()
+  function pick(files: readonly File[], say: Say): string[] {
+    const ids: string[] = []
+    for (const file of files) {
+      const why = fileProblem(file)
+      if (why) { say(why, 'warn'); continue }
+      const id = newDocId()
+      previews.set(id, { id, name: file.name || 'document', mime: file.type, size: file.size, blob: file })
+      ids.push(id)
+    }
+    if (ids.length) picks.set(ids, say)
+    return ids
+  }
+  function keep(used: readonly string[]) {
+    const attached = new Set(used)
+    for (const [ids, say] of picks) {
+      const saved: string[] = [], files: File[] = []
+      for (const id of ids) {
+        const preview = previews.get(id)
+        if (!preview || !attached.has(id)) continue
+        saved.push(id)
+        files.push(preview.blob)
+      }
+      if (!saved.length) continue
+      savePick(files, say, saved)
+      for (const id of saved) previews.delete(id)
+    }
+  }
+  function discard() {
+    for (const ids of picks.keys()) for (const id of ids) previews.delete(id)
+    picks.clear()
+  }
+  return { pick, keep, discard }
+}
+export function docGet(id: any) { return (id && (docBackend.impl.get(String(id)) || previews.get(String(id)))) || null }
 export function docHas(id: any) { return !!docGet(id) }
 
 /* ---- SEVERAL FILES ON ONE ENTRY (owner, 1 Sep 26 — "upload several files

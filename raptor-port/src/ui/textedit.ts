@@ -3,6 +3,8 @@
    funnel), Enter commits everywhere (including sim notes), Escape restores
    the model value, and contenteditable drift is healed in place from the
    model rather than by a rebuild. */
+import './armescape'
+import { pressActs } from './sheetfocus'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a turned wave is drawn whole before a next press can begin, as Tab's redraw is (drawTurned, below); no view transition is used here
 import { flushSync } from 'react-dom'
 import { DAYS } from '../engine/data'
@@ -259,7 +261,10 @@ if (typeof document !== 'undefined') {
     if (!a) return
     e.stopImmediatePropagation(); e.preventDefault()
     again = true
-    try { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) } finally { again = false }
+    /* (what it opens gives the keys back to it: nothing has them by then, sheetfocus.ts keysNow) */
+    try {
+      pressActs((e.target as HTMLElement).closest<HTMLElement>(CONTROL), () => { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) })
+    } finally { again = false }
   }, true)
 }
 
@@ -746,15 +751,8 @@ export function routeKeyDown(e: KeyboardEvent) {
     return
   }
   const tx = t && t.closest && t.closest('[data-txt]') as HTMLElement | null
-  /* Escape outside a text field puts an armed slot down — the reference's
-     global escape hatch (ref 4201), lost in the port. Inside a text field
-     Escape keeps its restore-the-text meaning below. */
-  if (!tx) {
-    if (e.key === 'Escape' && view.ARM) {
-      view.disarmSlot(); notify()
-    }
-    return
-  }
+  /* (Escape puts an armed slot down through the app's one Escape list — ui/armescape.ts, loaded above) */
+  if (!tx) return
   /* Enter commits a one-line text field instead of inserting a line break;
      Escape abandons the edit and puts the model value back. Enter commits in
      the sim-notes block too — txtSet collapses the break anyway. */

@@ -1,7 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as core from '../app/core.js';
 import { fixedOrigin } from '../../ui/kbscroll';
+import { useStands } from '../../ui/sheetfocus';
 import { GearGlyph } from './Glyphs.jsx';
+import { useTrkFormCount } from './formcount.js';
 
 /* THE TRACKER'S FLEX SETTINGS (owner D1006, D1014, D1018 — 18 Oct 26, approved "as recommended" on the pictures
    docs/img/handpass/2026-10-18-trk-flex-legend/02-topbar-proposed-*, 03-flex-settings-admin-*, 04-flex-settings-member-*).
@@ -13,7 +15,9 @@ import { GearGlyph } from './Glyphs.jsx';
      read-only (D1018): the figures as plain numbers, the switch as it stands, no Save.
    - Nothing is saved until Save (the Inputs calendar's settings window, which this one copies): what is typed is a
      draft; Cancel, ✕, Escape and a tap outside throw it away. Save checks the six days first and writes nothing on a
-     bad figure, saying why on the line above the buttons.
+     bad figure, saying why on the line above the buttons. With two boxes changed, its ✕, Escape and a tap outside ask
+     "Discard what you typed?" first, the card hanging from its ✕; Cancel never asks (his D3413 140 A, D3613 121 A, D1626 —
+     G1-6b, core.js closeAsking).
    - It is not a dragged window: it opens under its button, as the Legend does, so a tap outside can close it (design
      guide §2) — the picture's six-dot grip, which says "drag me", is left out for that reason.
    - The keyboard goes in when it opens, Tab stays inside, and it comes back to the gear however it closed. */
@@ -29,7 +33,14 @@ function Body({ btn, close }) {
   const [from, setFrom] = useState(() => saved.from.map(String));
   const [err, setErr] = useState('');
   const [at, setAt] = useState(null);
+  /* G1-1 (his D3349; D3613 Q-A, Q-B): the switch and each From day a box, as the Inputs calendar's settings window it
+     copies counts; a member's window is read only, with no box to type in, so it counts none */
+  const [opened] = useState(() => [saved.on, ...saved.from.map(String)]);
+  useTrkFormCount('flexWinOpen', admin ? [on, ...from] : opened, opened);
   const box = useRef(null);
+  /* its ✕ — the control the card hangs from: the ✕ pressed (his D1626), and at the scrim and Escape that same ✕ (G1-6b) */
+  const xBtn = useRef(null);
+  const leave = () => core.closeAsking('flexWinOpen', xBtn.current, close);
   /* each band's words and colour are fixed (D1018): read off the bar's own rule, at the defaults' days */
   const bands = core.flexBands(core.FLEX_DEFAULT_FROM);
   /* Fixed and placed by hand under its button, its right edge on the button's where the screen allows — the bar on a
@@ -53,29 +64,9 @@ function Body({ btn, close }) {
     if (first) first.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the keyboard goes in once, when the window opens; a later change of who may edit must not pull it back to the first box
   }, []);
-  /* Escape closes it — and only it: caught on the way down and stopped, so the Tracker's own Escape (the marking
-     pop-up, the search) never fires behind it. Not while another tab is up: the page is kept mounted (the Legend's
-     guard). */
-  useEffect(() => {
-    const esc = e => {
-      if (e.key !== 'Escape') return;
-      const pg = document.getElementById('page-tracker');
-      if (pg && !pg.classList.contains('on')) return;
-      e.stopPropagation(); e.preventDefault();
-      close();
-    };
-    document.addEventListener('keydown', esc, true);
-    return () => document.removeEventListener('keydown', esc, true);
-  }, [close]);
-  /* Tab stays inside (design guide §2): round from the last stop to the first, and back */
-  const trap = e => {
-    if (e.key !== 'Tab' || !box.current) return;
-    const stops = [...box.current.querySelectorAll('button, input, [tabindex="0"]')].filter(x => !x.disabled);
-    if (!stops.length) return;
-    const i = stops.indexOf(document.activeElement);
-    if (e.shiftKey && i <= 0) { e.preventDefault(); stops[stops.length - 1].focus(); }
-    else if (!e.shiftKey && i === stops.length - 1) { e.preventDefault(); stops[0].focus(); }
-  };
+  /* Escape leaves it as its ✕ does, in its turn (ui/sheetfocus.ts); the question it may ask is the newer */
+  useStands(box, true, leave);
+  /* (Tab stays inside, design guide §2: the same list sees to it, since a scrim takes the page's presses) */
   const save = async () => {
     const nums = from.map(digits);
     const bad = core.flexProblem(nums);
@@ -92,12 +83,13 @@ function Body({ btn, close }) {
   return (
     <>
       {/* A tap outside closes it and does nothing else — the scrim takes it (the Legend's scrim), the ⚙ included */}
-      <div className="tflexscrim" data-testid="trk-flex-scrim" role="presentation" onClick={close} />
+      <div className="tflexscrim" data-testid="trk-flex-scrim" role="presentation" onClick={leave} />
+      {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's one order of windows (ui/layers.ts), with its own backdrop and focus rules; this one hangs off its button over the Tracker's own scrim, layered on purpose */}
       <div className="tflexwin" id="trkFlexWin" data-testid="trk-flex" role="dialog" aria-modal="true" aria-label="Flex settings"
-        ref={box} style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined} onKeyDown={trap}>
+        ref={box} style={at ? { left: at.left + 'px', top: at.top + 'px' } : undefined}>
         <div className="tflex-hd">
           <span className="tflex-ttl">Flex settings<small>{admin ? 'admins only' : 'only an admin can change these'}</small></span>
-          <button type="button" className="tflex-x" data-testid="trk-flex-x" title="Close" aria-label="Close Flex settings" onClick={close}>✕</button>
+          <button type="button" className="tflex-x" ref={xBtn} data-testid="trk-flex-x" title="Close" aria-label="Close Flex settings" onClick={leave}>✕</button>
         </div>
         <form className="tflex-body" tabIndex={admin ? undefined : 0} onSubmit={e => { e.preventDefault(); save(); }}>
           {admin

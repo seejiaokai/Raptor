@@ -19,14 +19,17 @@
 //
 // Every write is the store's (`openDates`, `closeDates`, `setStretch` — admin only, re-checked there).
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lwEscCloses } from './lwescape'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import {
   memberToday, monthSpan, monthState, openFrom, periodMonths, stretchDays, stretchLabel, type OpenStretch,
 } from '../engine'
 import { closeDates, getState, openDates, setStretch, type OpenResult } from '../state/store'
 import { CalIcon } from '../../ui/icons'
+import { escHeld } from '../../ui/sheetfocus'
 import { RangePicker, type Range } from './RangePicker'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes } from './sheetcount'
 import { shortSpan } from './dates'
 import { usePhone } from './phone'
 import { useVersion } from './useStore'
@@ -34,6 +37,16 @@ import { useVersion } from './useStore'
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 /** How long a finger must rest on a month before a drag across months arms (a phone) — the grid's own hold. */
 const HOLD_MS = 180
+
+/* G1-1 — the sheet's count (the comment at its `<Sheet>` says what it covers): none while no exact-days calendar is
+   drawn or its stretch has gone; else the picked days, one box, against the stretch it opened on, with the war's record
+   for a stretch being changed. Kept out of the component so its branches add nothing to the sheet's own. */
+function daysCount(editing: OpenStretch | 'new' | null, draft: Range | null, open: OpenStretch[], warId: string) {
+  if (editing === null) return { boxes: 0 }
+  if (editing !== 'new' && !open.some(s => s.from === editing.from && s.to === editing.to)) return { boxes: 0 }
+  const boxes = changedBoxes([draft && { from: draft.from, to: draft.to }], [editing === 'new' ? null : { from: editing.from, to: editing.to }])
+  return editing === 'new' ? { boxes } : { boxes, record: { coll: 'lw.war', id: warId } }
+}
 
 export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   useVersion()
@@ -72,12 +85,20 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     const el = document.elementFromPoint(x, y)?.closest('[data-month-ix]') as HTMLElement | null
     return el && stripRef.current?.contains(el) ? Number(el.dataset.monthIx) : null
   }
+  /* MONTHS BEING SWEPT ARE IN THE HAND (D1581, D2112): Escape lets them go before the window closes, and letting go then opens or closes none */
+  const letGo = useRef<(() => void) | null>(null)
   const endDrag = () => {
     const d = drag.current
     if (d?.timer) window.clearTimeout(d.timer)
     drag.current = null
+    letGo.current?.(); letGo.current = null
     setSpan(null)
   }
+  const sweep = (d: NonNullable<typeof drag.current>, ix: number) => {
+    letGo.current ??= escHeld(endDrag)
+    setSpan({ lo: Math.min(d.start, ix), hi: Math.max(d.start, ix), closing: d.closing })
+  }
+  useEffect(() => () => letGo.current?.(), [])
   /* an armed drag owns the finger: the page must not scroll under it (a listener that can cancel, so not React's) */
   useEffect(() => {
     const el = stripRef.current
@@ -95,7 +116,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     const closing = monthState(shown, live(months[ix]!)) === 'open'
     const touch = e.pointerType === 'touch'
     const d = { start: ix, cur: ix, closing, armed: !touch, moved: false, x: e.clientX, y: e.clientY, timer: null as number | null }
-    if (touch) d.timer = window.setTimeout(() => { if (drag.current === d && !d.moved) { d.armed = true; setSpan({ lo: ix, hi: ix, closing }) } }, HOLD_MS)
+    if (touch) d.timer = window.setTimeout(() => { if (drag.current === d && !d.moved) { d.armed = true; sweep(d, ix) } }, HOLD_MS)
     drag.current = d
     /* NO POINTER CAPTURE: captured, a mouse's click went to the strip and never reached the month pressed (the test
        helper's read, 22 Oct 26). The moves bubble to the strip; a release anywhere ends the drag. */
@@ -114,13 +135,13 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
       if (dy >= dx) { endDrag(); return }
       if (d.timer) window.clearTimeout(d.timer)
       d.armed = true
-      setSpan({ lo: d.start, hi: d.start, closing: d.closing })
+      sweep(d, d.start)
     }
     const ix = idxAt(e.clientX, e.clientY)
     if (ix === null || ix === d.cur) return
     d.cur = ix
     d.moved = d.moved || ix !== d.start
-    setSpan({ lo: Math.min(d.start, ix), hi: Math.max(d.start, ix), closing: d.closing })
+    sweep(d, ix)
   }
   const onUp = () => {
     const d = drag.current
@@ -156,25 +177,9 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     if (editing && say(setStretch(editing, draft.from, draft.to))) startEdit(null)
   }
   /* ESCAPE PEELS ONE LAYER (M1's walk, A-F2): with the calendar for exact days open, Escape closes the calendar only,
-     and the window stays. Listened on the WINDOW in its capture phase, so it runs before the Sheet's own Escape (on the
-     document) and can stop it; only while the Leave War is the page showing, as the Sheet's. */
-  const editingRef = useRef(editing)
-  useLayoutEffect(() => { editingRef.current = editing })
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || !editingRef.current) return
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      /* the calendar's own month-and-year lists shut first (D1012): its listener takes this press (the re-walk, S20) */
-      if (document.querySelector('[data-testid="open-dates"] .dcal-title[aria-expanded="true"]')) return
-      e.stopPropagation()
-      startEditRef.current(null)
-    }
-    window.addEventListener('keydown', esc, true)
-    return () => window.removeEventListener('keydown', esc, true)
-  }, [])
-  const startEditRef = useRef(startEdit)
-  useLayoutEffect(() => { startEditRef.current = startEdit })
+     and the window stays: it stands in the app's one Escape list by itself, so opened again it is the newest. The calendar's own month-and-year lists shut first (D1012, ui/DateCal.tsx). */
+  const putAway = useEffectEvent(() => startEdit(null))
+  useLayoutEffect(() => (editing ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="open-dates"] .od-apply'), () => putAway(), null, { inPlace: true }) : undefined), [editing])
   const closeExact = () => { if (editing && editing !== 'new' && say(closeDates(editing.from, editing.to))) startEdit(null) }
   const exactFoot = (forNew: boolean) => (
     <div className="od-apply">
@@ -192,11 +197,18 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   const closedBy = last ? people.find(p => p.id === last.by)?.callsign ?? '' : ''
 
   return (
-    <Sheet testid="open-dates" label="Open for bidding" onClose={onClose} page>
+    /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3613 Q-A, Q-B; the survey
+       docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 12): only the exact-days calendar's
+       picked days, one box, against the stretch it opened on (none for a new one), while the calendar is drawn (its
+       stretch still open) — a month's tap saves at once (Q-G).
+       Its record, a stretch being changed: the one its Save writes in the change stream — the war's own record,
+       `lw.war/<id>`, which holds its open dates (state/store.ts lwDecompose, setStretch); none for a new stretch */
+    <Sheet testid="open-dates" label="Open for bidding" onClose={onClose} page
+      count={daysCount(editing, draft, open, period.id)}>
       <div className="bidsheet-hd">
         <span className="who">Open for bidding</span>
         <span className="dt">{period.name}</span>
-        <button className="x" data-testid="open-dates-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="open-dates-close" label="Close" />
       </div>
       <div
         ref={stripRef}

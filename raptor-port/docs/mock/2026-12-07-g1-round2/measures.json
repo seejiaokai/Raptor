@@ -1,0 +1,335 @@
+{
+  "P1-undo-desktop": {
+    "card": {
+      "left": 806,
+      "top": 51,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 1071.4,
+      "top": 13.5,
+      "right": 1105.4,
+      "bottom": 42.5
+    },
+    "side": "below",
+    "gapControlToCard": 8.5,
+    "cardLeftMinusControlLeft": -265.4,
+    "cardRightMinusControlRight": 0.6,
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px",
+      "menuBackgroundForComparison": null
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700",
+      "lines": 1
+    },
+    "second": {
+      "text": "Bandit",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "P2-logout-phone": {
+    "card": {
+      "left": 16,
+      "top": 546,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 16,
+      "top": 508.3,
+      "right": 82.7,
+      "bottom": 536.3
+    },
+    "side": "below",
+    "gapControlToCard": 9.8,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": 233.3,
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px",
+      "menuBackgroundForComparison": null
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700",
+      "lines": 1
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "P2-logout-desktop": {
+    "card": {
+      "left": 1081,
+      "top": 51,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 1314.4,
+      "top": 14,
+      "right": 1381.1,
+      "bottom": 42
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -233.4,
+    "cardRightMinusControlRight": -0.1,
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px",
+      "menuBackgroundForComparison": null
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700",
+      "lines": 1
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "P3-otherrow-desktop": {
+    "card": {
+      "left": 695,
+      "top": 660,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 607,
+      "top": 617,
+      "right": 995,
+      "bottom": 651
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 88,
+    "cardRightMinusControlRight": 0,
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px",
+      "menuBackgroundForComparison": null
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700",
+      "lines": 1
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "P4-newleavewar-x-phone": {
+    "card": {
+      "left": 77,
+      "top": 358.5,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 358.4,
+      "top": 332.5,
+      "right": 377,
+      "bottom": 349.5
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -281.4,
+    "cardRightMinusControlRight": 0,
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px",
+      "menuBackgroundForComparison": null
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700",
+      "lines": 1
+    },
+    "second": {
+      "text": "New leave war",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "P5-real-card-phone": {
+    "card": [
+      80,
+      76,
+      300,
+      113.8
+    ],
+    "background": "color(srgb 0.147765 0.163137 0.182118)",
+    "border": "color(srgb 0.269098 0.283922 0.301804)",
+    "words": "This input has unsaved changes. Close it and lose them?Discard and closeKeep editing"
+  },
+  "P6-outofsight-card-phone": {
+    "card": {
+      "left": 9,
+      "top": 166,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 9,
+      "top": 119,
+      "right": 393,
+      "bottom": 157
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": -84,
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px",
+      "menuBackgroundForComparison": "rgb(20, 24, 29)"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700",
+      "lines": 1
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "P7-drawn-at-149-desktop": {
+    "card": {
+      "left": 25,
+      "top": 183,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 25,
+      "top": 136,
+      "right": 283,
+      "bottom": 174
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": 42,
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px",
+      "menuBackgroundForComparison": "rgb(20, 24, 29)"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700",
+      "lines": 1
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepTyping": {
+      "w": 94.7,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  }
+}

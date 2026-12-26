@@ -11,6 +11,8 @@ import { globalUndo } from '../../undo'
 import { _resetTimeline, _timelineEntries } from '../../undo/timeline'
 import { installGlobalUndo } from '../../state/undo-wire'
 import { Matrix } from './Matrix'
+import { escCloses } from '../../ui/sheetfocus'
+import { standsAt } from '../../ui/layers'
 
 /* THE "OPEN FOR BIDDING" WINDOW (owner, D1177, D1168, D1169, D1172 — 21 Oct 26). It replaces the one-window "Open
    bidding on" sheet of the stages: the admin opens the days the squadron may bid on — whole months by their buttons,
@@ -64,13 +66,15 @@ describe('the open chip', () => {
    under it, unseen. A blocking window is raised over a non-blocking panel, as over the scheduler's floating windows. */
 describe('over the selection panel', () => {
   it('the window is raised above a non-blocking panel that is up', () => {
+    /* (the layer comes from the app's one Escape list since 22 Dec 26, so the panel stands in it, as the app's own does) */
     const panel = document.createElement('div'); panel.className = 'bidsheet nonmodal'; document.body.append(panel)
+    const off = escCloses(() => panel, () => {})
     try {
-      expect(openWindow().className.split(' ')).toContain('raised')
-    } finally { panel.remove() }
+      expect(standsAt(openWindow())!).toBeGreaterThan(standsAt(panel)!)
+    } finally { off(); panel.remove() }
   })
   it('and stays at its own layer when none is', () => {
-    expect(openWindow().className.split(' ')).not.toContain('raised')
+    expect(openWindow().style.zIndex).toBe('')
   })
 })
 

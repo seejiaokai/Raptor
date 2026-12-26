@@ -18,6 +18,7 @@
    order"); the "Who wins" list is tucked behind a disclosure, opened only when
    someone wants a different order. */
 
+import { lwEscCloses } from './lwescape'
 import { Fragment, useEffect, useState } from 'react'
 import {
   assignGroup,
@@ -50,7 +51,7 @@ import {
   setShowSans,
 } from '../state/store'
 import { subLwScreen, isLwOnScreen } from '../state/screen'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { PALETTE, groupColorOf, isColourable } from './groupColor'
 import { ReorderIcon, ResetIcon } from '../../ui/icons'
 import './bidpicker.css'
@@ -175,31 +176,19 @@ export function SettingsSheet({
     const onClick = () => finish()
     const onUp = () => { if (pending) { if (timer) clearTimeout(timer); timer = setTimeout(finish, 450) } }
     const onCancel = () => finish()
-    /* Escape peels the palette first, not the whole sheet: the Sheet's own
-       Escape listens on `document` (capture), and a `window` capture listener
-       runs ahead of it, so stopping the event here leaves the sheet up. */
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      // Kept-mounted guard (as Sheet.tsx): act only while Leave War is showing.
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      e.stopPropagation()
-      pending = false
-      setClosingFor(null)
-      setColorFor(null)
-    }
+    /* Escape peels the palette first, not the whole sheet; one an outside press has hidden is closed already to him */
+    const offEsc = lwEscCloses(() => document.querySelector<HTMLElement>('.set-palette:not(.closing)'), () => { pending = false; setClosingFor(null); setColorFor(null) }, null, { inPlace: true })
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('click', onClick, true)
     document.addEventListener('pointerup', onUp, true)
     document.addEventListener('pointercancel', onCancel, true)
-    window.addEventListener('keydown', onKey, true)
     return () => {
       if (timer) clearTimeout(timer)
       document.removeEventListener('pointerdown', onDown, true)
       document.removeEventListener('click', onClick, true)
       document.removeEventListener('pointerup', onUp, true)
       document.removeEventListener('pointercancel', onCancel, true)
-      window.removeEventListener('keydown', onKey, true)
+      offEsc()
       // a palette closed or replaced while its press was still down never stays hidden for the next one
       setClosingFor(null)
     }
@@ -228,7 +217,7 @@ export function SettingsSheet({
           does still rides its title, read on a hover and by a screen reader. */}
       <div className="bidsheet-hd">
         <span className="who">SETTINGS</span>
-        <button className="x" data-testid="settings-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="settings-close" label="Close" />
       </div>
 
       <div className="set-rows">

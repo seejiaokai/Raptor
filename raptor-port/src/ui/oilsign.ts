@@ -25,14 +25,14 @@ import { curDraftId } from '../engine/drafts'
 import { logAction } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
-import { setSign, signShown, signRoleOk, currentBind, daySigned, dayApproved, dayHasChanges, SIGN_ROLES, protectedWeek } from '../engine/publish'
+import { setSign, signShown, signPeople, signRoleOk, currentBind, daySigned, dayApproved, dayHasChanges, SIGN_ROLES, protectedWeek, signWords } from '../engine/publish'
 import { UNIT } from '../engine/unitview'
 import { dayIso } from '../engine/verid'
 import { CURWEEK } from '../engine/waves'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { refuseForTime, timeRefusal } from '../state/timeguard'
 import { oilOpenOn, unitDayFacts, holidayOwnNameOf } from '../leavewar/sync'
-import { adminOfList, saveOilDay, type OilPick } from './oilday'
+import { adminOfList, saveOilDay, type OilPicked } from './oilday'
 import { setOilList } from './pops'
 
 export type SignHold = { di: number; role: string; who: string; plan?: string }
@@ -87,7 +87,10 @@ export function signPick(di: number, role: string, who: string): 'held' | 'signe
 
 /** MUST THIS DAY'S SIGN-OFF ASK FIRST? — the day in view's date and squadron where it must, else null. It asks wherever the
  *  day's list would list anything (his D2800: every press, until someone answers), and only of someone the list is for:
- *  the list's own gate (ui/oilday.ts adminOfList) would otherwise close it at once and the press would do nothing at all. */
+ *  the list's own gate (ui/oilday.ts adminOfList) would otherwise close it at once and the press would do nothing at all.
+ *  …BUT NEVER ONLY OF SOMEONE WHO MAY ANSWER WHAT IS ON IT (row 9, 22 Dec 26): a duty naming a man of each squadron is a
+ *  master admin's to answer, and a press that asked by the reader's own right signed past it in silence. The question is
+ *  the day's; the signer to whom it is "not my call" has Later (D2294, D2800). */
 function signAsks(di: number): { iso: string; unit: string } | null {
   if (!DAYS[di]) return null
   const iso = dayIso(String(CURWEEK), di), unit = UNIT
@@ -103,7 +106,9 @@ function signAsks(di: number): { iso: string; unit: string } | null {
  *  the next press on the plan now live asks again. */
 const planOf = (di: number): string => String(curDraftId(di) ?? '')
 export const holdStands = (hold: SignHold, iso: string, unit: string): boolean =>
-  unit === UNIT && !!DAYS[hold.di] && dayIso(String(CURWEEK), hold.di) === iso && (hold.plan ?? '') === planOf(hold.di)
+  unit === UNIT && !!DAYS[hold.di] && dayIso(String(CURWEEK), hold.di) === iso && (hold.plan ?? '') === planOf(hold.di) &&
+  // D4281. A held name is still a new choice, so never pass it as an existing signature.
+  signPeople(!!SIGN_ROLES.find(r => r[0] === hold.role)?.[2], undefined, hold.di).includes(hold.who)
 
 /** LATER, with a sign-off held: the name is written, with no answer, and the next press of any box asks again (his
  *  D2800). An input still unanswered when the day is published earns nobody on it OIL, and the publish note says so
@@ -115,15 +120,16 @@ export function holdLater(hold: SignHold, iso: string, unit: string): void {
   HOOKS.reflow()      // the box is drawn by the schedule's own builders: it reads the name on their next draw
 }
 
-/** SAVE, with a sign-off held: THE ANSWERS FIRST, THEN THE NAME (D2294). KEEP THIS ORDER: the name is then signed OVER the
+/** SAVE, with a sign-off held (Save is there only while an answer is picked): THE ANSWERS FIRST, THEN THE NAME (D2294). KEEP THIS ORDER: the name is then signed OVER the
  *  answers its signer gave, so if one of them is changed later this name falls with the rest (his D2869); written the
  *  other way round, the signer's own answers would read as "open when he signed" and a later change would leave his name.
  *  Undo takes two steps, the name's first (the agent's reading, told to him: the answer is a change to the inputs, the
  *  name a change to the schedule's own record). What this Save leaves
- *  unpicked is left as Later leaves it: the next press asks the rest (his D2800). False where the answers were refused:
- *  nothing is signed, and the list stays up. */
-export function holdSave(hold: SignHold, iso: string, unit: string, picks: Readonly<Record<string, OilPick | undefined>>): boolean {
-  if (saveOilDay(iso, iso, picks, unit) < 0) return false
+ *  unpicked is left as Later leaves it: the next press asks the rest (his D2800). False where the answers were refused, OR
+ *  WHERE NONE WAS WRITTEN — the input answered, taken away or for other people since they were picked (22 Dec 26): the name
+ *  was to be signed over his answers, so nothing is signed, and the list stays up to be answered or left for Later. */
+export function holdSave(hold: SignHold, iso: string, unit: string, picks: Readonly<Record<string, OilPicked | undefined>>): boolean {
+  if (saveOilDay(iso, iso, picks, unit) <= 0) return false
   if (holdStands(hold, iso, unit)) { writeSign(hold.di, hold.role, hold.who); HOOKS.reflow() }
   return true
 }
@@ -146,7 +152,9 @@ export function holdIsLast(hold: SignHold): boolean {
  *  (the ✦ the board's box wears) and the name held in it */
 export function holdSaid(hold: SignHold): { label: string; sch: boolean; cs: string } {
   const r = SIGN_ROLES.find((x: any) => x[0] === hold.role) || []
-  return { label: String(r[1] || 'Sign-off'), sch: !!r[2], cs: String((PEOPLE as any)[hold.who]?.cs || hold.who) }
+  /* the name as the box itself reads it — another squadron's man with his number, "Hunter · 142" (his D2655 D12; Astra's
+     code read of BL3, chat A288, finding 1: the bare callsign here left the held box and its "Later:" words plain) */
+  return { label: String(r[1] || 'Sign-off'), sch: !!r[2], cs: String(signWords(hold.who, hold.di) || hold.who) }
 }
 
 /** what the box shows now — the handler puts a held pick's `<select>` back to it, so the box never reads a name not written.

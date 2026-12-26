@@ -11,7 +11,8 @@
 
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { setLwOnScreen } from '../state/screen'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { tapClock } from './secondtap'
 import { awardsIn, awardsOnDay, getState, initStore, lwHistInit, lwUndo, rawState, setCell, setDayAward, setRole, setViewer } from '../state/store'
 import { memoryBackend } from '../state/storage'
 import { Matrix } from './Matrix'
@@ -57,12 +58,14 @@ describe('a dragged block’s Delete names the awards and takes them (D260)', ()
     setLwOnScreen(true)
     setDayAward('ramp', '2026-01-06', 1)
     mount()
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValueOnce(0).mockReturnValueOnce(600)
     fireEvent.click(screen.getByTestId('sel-delete'))
     expect(screen.getByTestId('sel-note').textContent).toMatch(/OIL award/)
     act(() => setLwOnScreen(false))                                  // another page in front
     act(() => setLwOnScreen(true))                                   // and back
     expect(screen.queryByTestId('sel-note')?.textContent ?? '', "the question's words go with it (the code read's F2)").not.toMatch(/OIL award/)
     fireEvent.click(screen.getByTestId('sel-delete'))
+    clock.mockRestore()
     expect(awardOn('ramp', '2026-01-06'), 'asked again, nothing gone').toBeTruthy()
   })
   it('the confirm names each award BEFORE anything goes; the second tap takes them all', () => {
@@ -70,11 +73,13 @@ describe('a dragged block’s Delete names the awards and takes them (D260)', ()
     setDayAward('ramp', '2026-01-06', 1)
     setDayAward('dusk', '2026-01-07', 3)
     mount()
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValueOnce(0).mockReturnValueOnce(600)
     fireEvent.click(screen.getByTestId('sel-delete'))
     const note = screen.getByTestId('sel-note').textContent!
     expect(note).toContain('including 2 OIL awards (RAMP 1 day, DUSK 3 days)')
     expect(awardOn('ramp', '2026-01-06')).toBeTruthy()          // nothing gone yet
     fireEvent.click(screen.getByTestId('sel-delete'))
+    clock.mockRestore()
     expect(awardOn('ramp', '2026-01-06')).toBeUndefined()
     expect(awardOn('dusk', '2026-01-07')).toBeUndefined()
     expect(getState().grid.ramp?.['2026-01-08']).toBeFalsy()
@@ -84,8 +89,10 @@ describe('a dragged block’s Delete names the awards and takes them (D260)', ()
     setDayAward('ramp', '2026-01-06', 1)
     setDayAward('dusk', '2026-01-07', 0.5)
     mount()
+    const clock = vi.spyOn(tapClock, 'now').mockReturnValueOnce(0).mockReturnValueOnce(600)
     fireEvent.click(screen.getByTestId('sel-delete'))
     fireEvent.click(screen.getByTestId('sel-delete'))
+    clock.mockRestore()
     expect(awardOn('ramp', '2026-01-06')).toBeUndefined()
     act(() => lwUndo())
     expect(awardOn('ramp', '2026-01-06')).toBeTruthy()

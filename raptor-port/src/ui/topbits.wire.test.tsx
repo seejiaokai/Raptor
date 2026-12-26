@@ -33,7 +33,7 @@ import { setPage, setBoardDay } from '../state/view'
 import * as view from '../state/view'
 import { me } from '../state/perms'
 import { signIn, sessionFor, requestAccess, accessAlert, waitingCount } from '../state/accounts'
-import { REPORTS, BUG_CATS, fileReport, bugAlert } from '../state/reports'
+import { BUG_CATS, fileReport, bugAlert } from '../state/reports'
 import { commitInput, draftOf } from './inputedit'
 import * as pops from './pops'
 import { NOTICES } from '../state/notices'
@@ -55,7 +55,7 @@ function resetWorld() {
   for (const k of Object.keys(ID_BY_CS)) delete ID_BY_CS[k]
   indexCallsigns()
   PLANPUCKS.length = 0; for (const k of Object.keys(DAYRMK)) delete DAYRMK[k]
-  NOTICES.length = 0; REPORTS.length = 0
+  NOTICES.length = 0   // (bug reports are saved rows since step BL4: each test's boot() starts a fresh store)
   DAYS.length = 0; JSON.parse(DSNAP).forEach((d: any) => DAYS.push(d))
   view.WARNOFF.clear(); view.disarmSlot(); view.clearBell()
   pops.setInpEdit(null); pops.setOilAsk(null); closeBellList()
@@ -123,7 +123,13 @@ describe('D769 — what waits on him comes before the list (OR46)', () => {
     await boot()
     saber(); setPage('editsched'); setBoardDay(2)
     noticeForSaber()
-    asMember(RANGER, () => expect(fileReport(BUG_CATS[0]!, 'the board jumped'), 'a member files a report').toBeTruthy())
+    /* (a report is a saved record filed as himself since step BL4: the member files it under his own seeded sign-in —
+       a session with no account behind it is refused at the gate — and only a master admin, Saber, is rung: D3329) */
+    {
+      const s = SESSION, m = ME
+      setSession({ user: 'acus', role: 'main', pid: RANGER, name: 'us', acct: 'main' }); setMe(RANGER)
+      try { expect(fileReport(BUG_CATS[0]!, 'the board jumped'), 'a member files a report').toBeTruthy() } finally { setSession(s); setMe(m) }
+    }
     expect(accessAlert(), 'nobody waits for access').toBe(false)
     expect(bugAlert(), 'a report he has not seen').toBe(true)
     SAID = []

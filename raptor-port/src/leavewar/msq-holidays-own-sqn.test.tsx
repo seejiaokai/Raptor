@@ -20,7 +20,8 @@ import { NOTICES, noticeLeft, noticeLive, noticeSpan, holidayLineAny, holidayLin
 import { commitInput, draftOf } from '../ui/inputedit'
 import { saveOilDay } from '../ui/oilday'
 import { OilDayList } from '../ui/OilDayList'
-import { setOilList } from '../ui/pops'
+import { OILLIST, setOilList } from '../ui/pops'
+import { openNotice } from '../ui/topstate'
 import { holidayAdd, setRole, worldUnit } from './state/store'
 import { flyAnswer, oilOpenOn, swapWarWorld } from './sync'
 import { useMsqWorld, signInAs } from '../test-support/msq-world'
@@ -69,11 +70,14 @@ describe('A4 (bell) — 142’s holiday tells only 142’s schedulers', () => {
 })
 
 describe('PB3 — a holiday’s OIL question reaches that squadron’s admins, a plain admin holding Plan of it among them (D2202)', () => {
-  it('Kestrel makes 17 Jul a holiday in 149’s war: Kestrel and Hunter (Plan of 149) are told; Saber (a master, home 142) and Hunter’s 142 squadron-mates are not', () => {
+  /* REWRITTEN TO §7 ITEM 2 (batch 1's second half — R-O2; D2198): it asserted Saber (a master, home 142) not told. The one
+     audience (accounts.ts adminLineAudience) now holds every master admin who can sign in; whether he SEES the 149 line
+     is his bell's switch, off by default (D2198). Hunter's 142 squadron-mates are still never told. */
+  it('Kestrel makes 17 Jul a holiday in 149’s war: Kestrel, Hunter (Plan of 149) and Saber (a master, home 142) are told; Hunter’s 142 squadron-mates are not', () => {
     huntPlans149()
     kestrelsHoliday(false)                                              // nothing of 142's on the day: Hunter is told by Plan alone
     const told = NOTICES.filter(x => x.name === 'National Day' && (x.what[0] as any)?.k === 'oilhol').map(x => x.to).sort()
-    expect(told).toEqual(['kes9', 'prowler'])
+    expect(told).toEqual(['kes9', 'prowler', 'stiff'])
   })
 })
 
@@ -84,7 +88,7 @@ describe('PB4 + R3 + R4 — the line carries its squadron: its count, its span, 
     signInAs('hunter'); warOf('u142')
     const n = lineOf('prowler', 'National Day')
     expect(n, 'Hunter’s line').toBeTruthy()
-    expect({ span: noticeSpan(n!), left: noticeLeft(n!), live: noticeLive(n!) }).toEqual({ span: { a: FRI, b: FRI, name: 'National Day', u: 'u149' }, left: 1, live: true })
+    expect({ span: noticeSpan(n!), left: noticeLeft(n!), live: noticeLive(n!) }).toEqual({ span: { a: FRI, b: FRI, days: [FRI], name: 'National Day', u: 'u149' }, left: 1, live: true })
     expect(holidayLineOn('prowler', FRI), 'the bell’s tap finds it').toBe(n)
   })
   it('the one list opened from it lists 149’s input, not 142’s, and its Save answers it', async () => {
@@ -103,14 +107,16 @@ describe('PB4 + R3 + R4 — the line carries its squadron: its count, its span, 
       expect(rec?.oil, '149’s input answered').toEqual({ [FRI]: 0.5 })
     } finally { await act(async () => { root.unmount() }); host.remove(); setOilList(null) }
   })
-  it('the list the bell’s tap opens (its dates only — ui/topstate.ts openNotice) finds the line’s squadron: 149’s input', async () => {
+  it('D2195 — the list the bell’s tap opens carries the line’s squadron: 149’s input', async () => {
     huntPlans149()
     kestrelsHoliday()
     signInAs('hunter'); warOf('u142')
     const host = document.createElement('div'); document.body.appendChild(host)
     const root = createRoot(host)
     try {
-      await act(async () => { setOilList({ from: FRI, to: FRI, name: 'National Day', fresh: false } as any); root.render(<OilDayList />) })
+      setOilList(null)
+      await act(async () => { openNotice(lineOf('prowler', 'National Day')!); root.render(<OilDayList />) })
+      expect(OILLIST?.unit).toBe('u149')
       const tid = (t: string) => document.querySelector(`[data-testid="${t}"]`) as HTMLElement | null
       expect({ y149: !!tid(`odl-yes-${iidOf('Range 149')}`), y142: !!tid(`odl-yes-${iidOf('Range 142')}`) }).toEqual({ y149: true, y142: false })
     } finally { await act(async () => { root.unmount() }); host.remove(); setOilList(null) }

@@ -1,0 +1,117 @@
+// @vitest-environment jsdom
+import { it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { useMsqWorld, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from '../ui/UsersPanel'
+import { SquadronsPanel } from '../ui/SquadronsPanel'
+import { BellList } from '../ui/topbits'
+import { setBellList } from '../ui/pops'
+import { useVersion } from '../ui/useStore'
+import { pickSquadron } from '../state/pick'
+import { accountById, accountsLoad, requestAccess, requestByName, saveAccess } from '../state/accounts'
+import { unitsLoad, units, homeOn, todayIso } from '../state/units'
+import { noticesFor, NOTICES } from '../state/notices'
+import { pageUnit } from '../state/perms'
+import { commandStream } from '../command'
+import { PEOPLE, nameToId } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+import { archivePerson } from '../leavewar/sync'
+
+useMsqWorld()
+afterEach(() => { cleanup(); setBellList(false); vi.restoreAllMocks() })
+function Live() { useVersion(); return <UsersPanel shown /> }
+const $ = (sel:string) => document.querySelector<HTMLElement>(sel)!
+const click = async (s:string) => { expect($(s), s).toBeTruthy(); await act(async()=>{ fireEvent.click($(s)) }) }
+const type = async (s:string, value:string) => { await act(async()=>{ fireEvent.change($(s), {target:{value}}) }) }
+const open = async (id:string) => click('[data-testid="acc-groups"] .acc-row[data-person="'+id+'"] .acc-tap')
+const pick = async (u:string) => { await act(async()=>{ await pickSquadron(u) }); expect(pageUnit('own')).toBe(u) }
+
+import { globalUndoEngine } from '../ui/topstate'
+import { QualsPage } from '../ui/QualsPage'
+import { App } from '../ui/App'
+import { notify, setPage } from '../state/store'
+import { CURPAGE } from '../state/view'
+import { levelIn } from '../state/accounts'
+import { INPUTS } from '../engine/inputs'
+import { commitNewInput } from '../ui/inputedit'
+import { schedWrite } from '../state/sched-commit'
+import { txtSet } from '../engine/slots'
+import { HOOKS } from '../engine/hooks'
+
+async function app(page:string) {
+  signInAs('saber')
+  render(<App />)
+  await act(async()=>{setPage(page); notify()})
+  expect(CURPAGE).toBe(page)
+}
+const action = async (kind:'undo'|'redo',key=false)=>{
+  const btn=$('#'+kind+'Btn') as HTMLButtonElement
+  expect(btn).toBeTruthy()
+  const offered=!btn.disabled
+  const title=btn.title
+  const start=commandStream().length
+  await act(async()=>{
+    if (key) fireEvent.keyDown(document.body,{key:kind==='undo'?'z':'y',ctrlKey:true})
+    else btn.click()
+    await new Promise(r=>setTimeout(r,20))
+  })
+  return {offered,title,writes:commandStream().slice(start).map(e=>e.type)}
+}
+it('D2593 a View change saved on 142 waits for 142 Undo',async()=>{
+  await app('admin')
+  await open(PID.ranger)
+  await click('[data-unit="u149"].acc-sq-n + div [data-line="view"]')
+  await click('#accEdSave')
+  const read=()=>levelIn(ACCT.ranger,'u149',todayIso())
+  expect(read()).toBe('view')
+  expect(globalUndoEngine().canUndo).toBe(true)
+  await pick('u149')
+  const before=noticesFor(PID.ranger).length
+  const result=await action('undo')
+  expect({...result,right:read(),bell: noticesFor(PID.ranger).length-before}).toMatchObject({offered:false,writes:[],right:'view',bell:0})
+})
+it('D2593 Quals Undo waits for the squadron edited',async()=>{
+  await app('quals')
+  await click('#qViewA')
+  await click('#qEdit')
+  const read=()=>(PEOPLE as any)[PID.ranger].initials
+  await type('#qtbl [data-init="'+PID.ranger+'"]','ZZ')
+  expect(read()).toBe('ZZ')
+  await click('#qSave')
+  await pick('u149')
+  const result=await action('undo')
+  expect({...result,initials:read()}).toMatchObject({offered:false,writes:[],initials:'ZZ'})
+})
+it('D2593 Quals Redo by key waits for the squadron edited',async()=>{
+  await app('quals')
+  await click('#qViewA')
+  await click('#qEdit')
+  const read=()=>(PEOPLE as any)[PID.ranger].initials
+  const original=read()
+  await type('#qtbl [data-init="'+PID.ranger+'"]','ZZ')
+  expect(read()).toBe('ZZ')
+  await click('#qSave')
+  await action('undo')
+  expect(read()).toBe(original)
+  await pick('u149')
+  const result=await action('redo',true)
+  expect({...result,initials:read()}).toMatchObject({offered:false,writes:[],initials:original})
+})
+it('D2593 a 142 duty waits for 142 even with Ctrl Z on 149',async()=>{
+  await app('inputs')
+  const read=()=>INPUTS.some((r:any)=>r.remarks==='check142')
+  await act(async()=>{expect(commitNewInput({person:PID.ranger,type:'Duty',allday:true,start:'2026-07-21',remarks:'check142'})).toBe(true); notify()})
+  expect(read()).toBe(true)
+  expect(globalUndoEngine().canUndo).toBe(true)
+  await pick('u149')
+  const result=await action('undo',true)
+  expect({...result,kept:read()}).toMatchObject({offered:false,writes:[],kept:true})
+})
+it('D2593 grey Undo gives the squadron for a waiting schedule edit',async()=>{
+  await app('editsched')
+  await act(async()=>{schedWrite('sched.text',()=>{expect(txtSet('pn:2','Home note')).not.toBe(false); HOOKS.histPush()}); notify()})
+  expect(globalUndoEngine().canUndo).toBe(true)
+  await pick('u149')
+  expect(globalUndoEngine().canUndo).toBe(false)
+  expect($('#undoBtn').title).toContain('142')
+})

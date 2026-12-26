@@ -1,0 +1,13 @@
+v1 · lot c39-c39-D · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c39-c39-D · 2026-12-05T17:38:19.342Z
+  signed in ad 
+  [PASS] C39-D-band-shows-nothing-covered :: {"band":"Not saved — keep this page openRetry","lay0":{"sliderTop":274,"topbarBottom":null},"lay1":{"sliderTop":310,"bandTop":56,"bandBottom":92,"overSlider":false}}
+  [RECORD] C39-D-row-after-failed-save :: {"st":{"open":"142","hue":{"v":280,"min":0,"max":359},"light":{"v":71,"min":71,"max":88},"save":{"lit":false},"reset":{"lit":true},"focus":"BODY"},"rows":[["142","rgb(203, 116, 247)"],["149","rgb(212, 175, 55)"]],"bellShow":[["142",true,"rgb(59, 198, 232)"],["149",false,"rgb(182, 192, 203)"]]}
+  [RECORD] C39-D-second-save :: {"band":"Not saved — keep this page openRetry","st":{"open":"149","hue":{"v":120,"min":0,"max":359},"light":{"v":52,"min":42,"max":88},"save":{"lit":false},"reset":{"lit":true},"focus":"BODY"}}
+  [RECORD] C39-D-reset :: {"band":"Not saved — keep this page openRetry","st":{"open":"149","hue":{"v":46,"min":0,"max":359},"light":{"v":52,"min":44,"max":88},"save":{"lit":false},"reset":{"lit":false},"focus":"BODY"},"rows":[["142","rgb(203, 116, 247)"],["149","rgb(212, 175, 55)"]],"note":null}
+  [RECORD] C39-D-pick-149 :: {"picked":"142","ok":true,"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"notes":["Blocked: press Retry to save your changes, then pick 149."],"band":"Not saved — keep this page openRetry"}
+  [RECORD] C39-D-member-view-switch :: {"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"notes":["Blocked: press Retry to save your changes, then switch to the member view."],"band":"Not saved — keep this page openRetry","badgeText":"Saber · Admin"}
+  [NOT WALKED] C39-D-bell-line-to-another-squadron :: {"reason":"no bell line of another squadron can be made under ?savefail (every account change save is refused)"}
+  DIALOG beforeunload: 
+  signed in ad 
+  [RECORD] C39-D-after-reload :: {"rows":[["142","rgb(242, 140, 40)"],["149","rgb(212, 175, 55)"]],"band":null}
+  lot end

@@ -1,0 +1,1156 @@
+{
+ "lot": "badge",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:02:16.487Z",
+ "results": [
+  {
+   "id": "W29 ad2 (desktop) on 142: reads \"Hunter · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "142",
+    "role": "Hunter · Admin",
+    "badgeTag": "BUTTON",
+    "focusable": true,
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "01-W29-ad2-d-142-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad2 (desktop) on 149: reads \"Hunter · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "149",
+    "role": "Hunter · Admin",
+    "badgeTag": "BUTTON",
+    "focusable": true,
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "02-W29-ad2-d-149-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad2 (desktop) on 150: reads \"Hunter · View only\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "150",
+    "role": "Hunter · View only",
+    "badgeTag": "SPAN",
+    "focusable": false,
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "03-W29-ad2-d-150-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad2 (phone) on 142: reads \"Hunter · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "142",
+    "role": "Hunter · Admin",
+    "switch": "Switch to the member view",
+    "acct": "Signed in as Hunter · Admin",
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "06-W29-ad2-p-142-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 ad2 (phone) on 149: reads \"Hunter · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "149",
+    "role": "Hunter · Admin",
+    "switch": "Switch to the member view",
+    "acct": "Signed in as Hunter · Admin",
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "09-W29-ad2-p-149-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 ad2 (phone) on 150: reads \"Hunter · View only\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "150",
+    "role": "Hunter · View only",
+    "switch": null,
+    "acct": "Signed in as Hunter · View only",
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "12-W29-ad2-p-150-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 ad2 (phone) back on 142: the ☰ line follows the pick back (no word left from the squadron just left)",
+   "verdict": "PASS",
+   "saw": {
+    "role": "Hunter · Admin",
+    "acct": {
+     "line": "Signed in as Hunter · Admin",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": true,
+     "switchBtn": "Switch to the member view",
+     "buttons": [
+      "Switch to the member view",
+      "Logout"
+     ],
+     "sqnLine": "142 · Your squadron",
+     "pages": [
+      "editsched",
+      "viewsched",
+      "inputs",
+      "quals",
+      "logic",
+      "leavewar",
+      "tracker",
+      "help",
+      "admin"
+     ]
+    }
+   },
+   "pics": [
+    "15-W29-ad2-p-back-142-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 us (phone) on 142: reads \"Ranger · Member\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "142",
+    "role": "Ranger · Member",
+    "switch": null,
+    "acct": "Signed in as Ranger · Member",
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help"
+    ]
+   },
+   "pics": [
+    "18-W29-us-p-142-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 us (phone) on 149: reads \"Ranger · View only\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "149",
+    "role": "Ranger · View only",
+    "switch": null,
+    "acct": "Signed in as Ranger · View only",
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "21-W29-us-p-149-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 us (phone) on 150: reads \"Ranger · View only\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "150",
+    "role": "Ranger · View only",
+    "switch": null,
+    "acct": "Signed in as Ranger · View only",
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "24-W29-us-p-150-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 us (phone) back on 142: the ☰ line follows the pick back (no word left from the squadron just left)",
+   "verdict": "PASS",
+   "saw": {
+    "role": "Ranger · Member",
+    "acct": {
+     "line": "Signed in as Ranger · Member",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": true,
+     "switchBtn": null,
+     "buttons": [
+      "Logout"
+     ],
+     "sqnLine": "142 · Your squadron",
+     "pages": [
+      "viewsched",
+      "inputs",
+      "quals",
+      "logic",
+      "leavewar",
+      "tracker",
+      "help"
+     ]
+    }
+   },
+   "pics": [
+    "27-W29-us-p-back-142-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 Ranger (phone) after a reload: home 142 reads \"Ranger · Member\", no switch",
+   "verdict": "PASS",
+   "saw": {
+    "inView": "142",
+    "role": "Ranger · Member",
+    "acct": {
+     "line": "Signed in as Ranger · Member",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": true,
+     "switchBtn": null,
+     "buttons": [
+      "Logout"
+     ],
+     "sqnLine": "142 · Your squadron",
+     "pages": [
+      "viewsched",
+      "inputs",
+      "quals",
+      "logic",
+      "leavewar",
+      "tracker",
+      "help"
+     ]
+    }
+   },
+   "pics": [
+    "30-W29-us-p-reload-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W29 us (desktop) on 142: reads \"Ranger · Member\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "142",
+    "role": "Ranger · Member",
+    "badgeTag": "SPAN",
+    "focusable": false,
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help"
+    ]
+   },
+   "pics": [
+    "31-W29-us-d-142-bar.png"
+   ]
+  },
+  {
+   "id": "W29 us (desktop) on 149: reads \"Ranger · View only\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "149",
+    "role": "Ranger · View only",
+    "badgeTag": "SPAN",
+    "focusable": false,
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "32-W29-us-d-149-bar.png"
+   ]
+  },
+  {
+   "id": "W29 us (desktop) on 150: reads \"Ranger · View only\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "150",
+    "role": "Ranger · View only",
+    "badgeTag": "SPAN",
+    "focusable": false,
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "33-W29-us-d-150-bar.png"
+   ]
+  },
+  {
+   "id": "W29 Ranger (desktop) after a reload: home 142 reads \"Ranger · Member\", no switch",
+   "verdict": "PASS",
+   "saw": {
+    "inView": "142",
+    "role": "Ranger · Member"
+   },
+   "pics": [
+    "34-W29-us-d-reload-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad (desktop) on 142: reads \"Saber · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "142",
+    "role": "Saber · Admin",
+    "badgeTag": "BUTTON",
+    "focusable": true,
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "35-W29-ad-d-142-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad (desktop) on 149: reads \"Saber · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "149",
+    "role": "Saber · Admin",
+    "badgeTag": "BUTTON",
+    "focusable": true,
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "36-W29-ad-d-149-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad (desktop) on 150: reads \"Saber · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "150",
+    "role": "Saber · Admin",
+    "badgeTag": "BUTTON",
+    "focusable": true,
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "37-W29-ad-d-150-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad9 (desktop) on 149: reads \"Kestrel · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "149",
+    "role": "Kestrel · Admin",
+    "badgeTag": "BUTTON",
+    "focusable": true,
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "38-W29-ad9-d-149-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad9 (desktop) on 142: reads \"Kestrel · View only\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "142",
+    "role": "Kestrel · View only",
+    "badgeTag": "SPAN",
+    "focusable": false,
+    "agree": true,
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "39-W29-ad9-d-142-bar.png"
+   ]
+  },
+  {
+   "id": "W29 ad9 (desktop) on 150: reads \"Kestrel · Admin\"; the bar and the ☰ line agree; where it reads View only no switch",
+   "verdict": "PASS",
+   "saw": {
+    "picked": true,
+    "inView": "150",
+    "role": "Kestrel · Admin",
+    "badgeTag": "BUTTON",
+    "focusable": true,
+    "agree": true,
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "40-W29-ad9-d-150-bar.png"
+   ]
+  },
+  {
+   "id": "W30 Hunter on 150: a click and a double-click on \"Hunter · View only\" change nothing — the words, the page, the pages offered, no window",
+   "verdict": "PASS",
+   "saw": {
+    "b0": "Hunter · View only",
+    "b1": "Hunter · View only",
+    "b2": "Hunter · View only",
+    "w0": {
+     "page": "viewsched",
+     "picked": "150",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "w2": {
+     "page": "viewsched",
+     "picked": "150",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "pg0": [
+     "viewsched",
+     "help"
+    ],
+    "pg2": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "W30-150-badge-click-0.png",
+    "W30-150-badge-click.png",
+    "43-W30-150-badge-dblclick.png"
+   ]
+  },
+  {
+   "id": "W30 Hunter on 150: hovering shows no pointer hand and the badge does not light as a button would (no edge, no fill)",
+   "verdict": "FAIL",
+   "saw": {
+    "cursor": "pointer",
+    "bg": "rgba(0, 0, 0, 0)",
+    "border": "rgb(57, 66, 77)",
+    "color": "rgb(182, 192, 203)",
+    "title": "Signed in as Hunter"
+   },
+   "pics": [
+    "44-W30-150-badge-hover.png"
+   ]
+  },
+  {
+   "id": "W30 RECORD: the badge's hover words on 150 (its title, a browser tooltip)",
+   "verdict": "RECORD",
+   "saw": {
+    "title": "Signed in as Hunter"
+   },
+   "pics": [
+    "44-W30-150-badge-hover.png"
+   ]
+  },
+  {
+   "id": "W30 Hunter on 150: the Tab key walks the top bar's controls and never stops on the badge",
+   "verdict": "PASS",
+   "saw": {
+    "onBadge": false,
+    "stops": [
+     "BUTTON:Jump to a date",
+     "BUTTON:Jul 06",
+     "BUTTON:Jul 13",
+     "BUTTON:Jul 20",
+     "BUTTON:Jul 27",
+     "BUTTON:CAT",
+     "BUTTON:Type",
+     "BUTTON:Quals",
+     "searchV:Search by name or callsign"
+    ]
+   },
+   "pics": [
+    "45-W30-150-tab-walk.png"
+   ]
+  },
+  {
+   "id": "W30 Hunter on 149: \"Hunter · Admin\" is a button; a press switches it (member view), a second press brings the admin view back with Edit Schedule",
+   "verdict": "PASS",
+   "saw": {
+    "a": "Hunter · Admin",
+    "member": "Hunter · View only",
+    "memberPages": [
+     "viewsched",
+     "help"
+    ],
+    "back": "Hunter · Admin",
+    "backPages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "W30-149-badge-click.png",
+    "W30-149-badge-click-back.png"
+   ]
+  },
+  {
+   "id": "W30 Hunter on 142: \"Hunter · Admin\" is a button; a press switches it (member view), a second press brings the admin view back with Edit Schedule",
+   "verdict": "PASS",
+   "saw": {
+    "a": "Hunter · Admin",
+    "member": "Hunter · Member",
+    "memberPages": [
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help"
+    ],
+    "back": "Hunter · Admin",
+    "backPages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "W30-142-badge-click.png",
+    "W30-142-badge-click-back.png"
+   ]
+  },
+  {
+   "id": "W30 after pressing the badge on 150 then picking 142: \"Hunter · Admin\" with Edit Schedule (no page vanished)",
+   "verdict": "PASS",
+   "saw": {
+    "h": "Hunter · Admin",
+    "hp": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "54-W30-142-after-150-press.png"
+   ]
+  },
+  {
+   "id": "W30 Ranger on 149: \"Ranger · View only\" is plain words; a press changes nothing",
+   "verdict": "PASS",
+   "saw": {
+    "r0": "Ranger · View only",
+    "tag": "SPAN",
+    "r1": "Ranger · View only"
+   },
+   "pics": [
+    "W30-ranger-149-badge-click.png"
+   ]
+  },
+  {
+   "id": "W31 (d) F-S34: on 150 after the member view on 142 — \"Hunter · View only\", no switch line",
+   "verdict": "PASS",
+   "saw": {
+    "t142": {
+     "role": "Hunter · Member"
+    },
+    "t150": {
+     "role": "Hunter · View only",
+     "pages": [
+      "viewsched",
+      "help"
+     ]
+    }
+   },
+   "pics": [
+    "60-W31d-150-after-member-bar.png"
+   ]
+  },
+  {
+   "id": "W31 (d) RECORD (F12): is \"Back to the admin view\" offered on 150? The ☰ buttons and the badge",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": [
+     "Hunter · View only",
+     "SPAN",
+     "Signed in as Hunter"
+    ],
+    "switchBtn": null
+   },
+   "pics": [
+    "60-W31d-150-after-member-bar.png"
+   ]
+  },
+  {
+   "id": "W31 (d) F-S34: back on 142 he is where he left — the member view — \"Back to the admin view\" offered, and it works (Admin, Edit Schedule back)",
+   "verdict": "PASS",
+   "saw": {
+    "back": "Hunter · Member",
+    "offered": "Back to the admin view",
+    "after": "Hunter · Admin",
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "61-W31d-142-back-bar.png",
+    "64-W31d-142-admin-again-bar.png"
+   ]
+  },
+  {
+   "id": "W31 (d) RECORD (A-S35 / the brief's reading): Hunter on 149 (Plan) in the member view — the words, and the switch kept",
+   "verdict": "RECORD",
+   "saw": {
+    "role": "Hunter · View only",
+    "badgeTag": "BUTTON",
+    "badgeTitle": "Back to the admin view",
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "67-W31d-149-member-bar.png"
+   ]
+  },
+  {
+   "id": "W31 (d) A-S35: 150 stays View only — its View-only Sched and Help alone, no switch",
+   "verdict": "PASS",
+   "saw": {
+    "role": "Hunter · View only",
+    "pages150": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "68-W31d-150-from-149-member-bar.png"
+   ]
+  },
+  {
+   "id": "W31 (d) RECORD (A-S35): what 150 says about \"Back to the admin view\" while away from home",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": [
+     "Hunter · View only",
+     "SPAN",
+     "Signed in as Hunter"
+    ]
+   },
+   "pics": [
+    "68-W31d-150-from-149-member-bar.png"
+   ]
+  },
+  {
+   "id": "W31 (d) A-S35: home again, the admin view comes back through the offered control",
+   "verdict": "PASS",
+   "saw": {
+    "home": "Hunter · Member",
+    "restored": "Hunter · Admin"
+   },
+   "pics": [
+    "69-W31d-142-home-from-150-bar.png",
+    "72-W31d-142-restored-bar.png"
+   ]
+  },
+  {
+   "id": "W31 (p) F-S34: on 150 after the member view on 142 — \"Hunter · View only\", no switch line",
+   "verdict": "PASS",
+   "saw": {
+    "t142": {
+     "role": "Hunter · Member",
+     "acct": {
+      "line": "Signed in as Hunter · Member",
+      "lineColor": "rgb(138, 150, 163)",
+      "nameBold": true,
+      "switchBtn": "Back to the admin view",
+      "buttons": [
+       "Back to the admin view",
+       "Logout"
+      ],
+      "sqnLine": "142 · Your squadron",
+      "pages": [
+       "viewsched",
+       "inputs",
+       "quals",
+       "logic",
+       "leavewar",
+       "tracker",
+       "help"
+      ]
+     }
+    },
+    "t150": {
+     "role": "Hunter · View only",
+     "acct": {
+      "line": "Signed in as Hunter · View only",
+      "lineColor": "rgb(138, 150, 163)",
+      "nameBold": false,
+      "switchBtn": null,
+      "buttons": [
+       "Logout"
+      ],
+      "sqnLine": "150 · View only",
+      "pages": [
+       "viewsched",
+       "help"
+      ]
+     },
+     "pages": [
+      "viewsched",
+      "help"
+     ]
+    }
+   },
+   "pics": [
+    "80-W31p-150-after-member-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W31 (p) RECORD (F12): is \"Back to the admin view\" offered on 150? The ☰ buttons and the badge",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": null,
+    "menuButtons": [
+     "Logout"
+    ],
+    "switchBtn": null
+   },
+   "pics": [
+    "80-W31p-150-after-member-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W31 (p) F-S34: back on 142 he is where he left — the member view — \"Back to the admin view\" offered, and it works (Admin, Edit Schedule back)",
+   "verdict": "PASS",
+   "saw": {
+    "back": "Hunter · Member",
+    "offered": "Back to the admin view",
+    "after": "Hunter · Admin",
+    "pages": [
+     "editsched",
+     "viewsched",
+     "inputs",
+     "quals",
+     "logic",
+     "leavewar",
+     "tracker",
+     "help",
+     "admin"
+    ]
+   },
+   "pics": [
+    "83-W31p-142-back-menu-acct.png",
+    "88-W31p-142-admin-again-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W31 (p) RECORD (A-S35 / the brief's reading): Hunter on 149 (Plan) in the member view — the words, and the switch kept",
+   "verdict": "RECORD",
+   "saw": {
+    "role": "Hunter · View only",
+    "acct": {
+     "line": "Signed in as Hunter · View only",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": false,
+     "switchBtn": "Back to the admin view",
+     "buttons": [
+      "Back to the admin view",
+      "Logout"
+     ],
+     "sqnLine": "149 · View only",
+     "pages": [
+      "viewsched",
+      "help"
+     ]
+    },
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "93-W31p-149-member-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W31 (p) A-S35: 150 stays View only — its View-only Sched and Help alone, no switch",
+   "verdict": "PASS",
+   "saw": {
+    "role": "Hunter · View only",
+    "pages150": [
+     "viewsched",
+     "help"
+    ],
+    "acct": {
+     "line": "Signed in as Hunter · View only",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": false,
+     "switchBtn": null,
+     "buttons": [
+      "Logout"
+     ],
+     "sqnLine": "150 · View only",
+     "pages": [
+      "viewsched",
+      "help"
+     ]
+    }
+   },
+   "pics": [
+    "96-W31p-150-from-149-member-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W31 (p) RECORD (A-S35): what 150 says about \"Back to the admin view\" while away from home",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": null,
+    "menuButtons": [
+     "Logout"
+    ]
+   },
+   "pics": [
+    "96-W31p-150-from-149-member-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W31 (p) A-S35: home again, the admin view comes back through the offered control",
+   "verdict": "PASS",
+   "saw": {
+    "home": "Hunter · Member",
+    "restored": "Hunter · Admin",
+    "homeAcct": {
+     "line": "Signed in as Hunter · Member",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": true,
+     "switchBtn": "Back to the admin view",
+     "buttons": [
+      "Back to the admin view",
+      "Logout"
+     ],
+     "sqnLine": "142 · Your squadron",
+     "pages": [
+      "viewsched",
+      "inputs",
+      "quals",
+      "logic",
+      "leavewar",
+      "tracker",
+      "help"
+     ]
+    }
+   },
+   "pics": [
+    "99-W31p-142-home-from-150-menu-acct.png",
+    "104-W31p-142-restored-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W32 F-S37: Hunter on 149 (Plan) reads \"Hunter · Admin\" first",
+   "verdict": "PASS",
+   "saw": {
+    "role": "Hunter · Admin"
+   },
+   "pics": [
+    "105-W32-hunter-149-plan-bar.png"
+   ]
+  },
+  {
+   "id": "W32 F-S37 / A-S36: after his access to 149 became View — on 149 \"Hunter · View only\", plain words, no switch",
+   "verdict": "PASS",
+   "saw": {
+    "kn": [
+     "Saved"
+    ],
+    "inView": "149",
+    "role": "Hunter · View only",
+    "tag": "SPAN",
+    "pages": [
+     "viewsched",
+     "help"
+    ]
+   },
+   "pics": [
+    "108-W32-hunter-149-after-view-bar.png",
+    "W32-kestrel-sets-view.png"
+   ]
+  },
+  {
+   "id": "W32 A-S36: signed in afresh, 149 still \"Hunter · View only\", no switch",
+   "verdict": "PASS",
+   "saw": {
+    "role": "Hunter · View only"
+   },
+   "pics": [
+    "109-W32-hunter-149-fresh-signin-bar.png"
+   ]
+  },
+  {
+   "id": "W32 F-S37: given back — \"Hunter · Admin\" and the switch returns (a press switches)",
+   "verdict": "PASS",
+   "saw": {
+    "sn": [
+     "Saved"
+    ],
+    "role": "Hunter · Admin",
+    "switched": "Hunter · View only"
+   },
+   "pics": [
+    "112-W32-hunter-149-plan-again-bar.png",
+    "W32-hunter-149-switch-works.png"
+   ]
+  },
+  {
+   "id": "W32 F-S38 (phone): after a reload on 150, the ☰ line and the squadron number agree (still \"Hunter · View only\" if it stays on 150)",
+   "verdict": "PASS",
+   "saw": {
+    "before": [
+     "150",
+     "Hunter · View only"
+    ],
+    "after": [
+     "142",
+     "Hunter · Admin"
+    ],
+    "acct": {
+     "line": "Signed in as Hunter · Admin",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": true,
+     "switchBtn": "Switch to the member view",
+     "buttons": [
+      "Switch to the member view",
+      "Logout"
+     ],
+     "sqnLine": "142 · Your squadron",
+     "pages": [
+      "editsched",
+      "viewsched",
+      "inputs",
+      "quals",
+      "logic",
+      "leavewar",
+      "tracker",
+      "help",
+      "admin"
+     ]
+    }
+   },
+   "pics": [
+    "117-W32p-150-menu-acct.png",
+    "120-W32p-150-after-reload-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W32 F-S38 (phone): Logout from 150 and sign in again — whatever squadron opens, the ☰ line matches it",
+   "verdict": "PASS",
+   "saw": {
+    "inView": "142",
+    "role": "Hunter · Admin",
+    "acct": {
+     "line": "Signed in as Hunter · Admin",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": true,
+     "switchBtn": "Switch to the member view",
+     "buttons": [
+      "Switch to the member view",
+      "Logout"
+     ],
+     "sqnLine": "142 · Your squadron",
+     "pages": [
+      "editsched",
+      "viewsched",
+      "inputs",
+      "quals",
+      "logic",
+      "leavewar",
+      "tracker",
+      "help",
+      "admin"
+     ]
+    }
+   },
+   "pics": [
+    "123-W32p-signin-again-menu-acct.png"
+   ]
+  },
+  {
+   "id": "W32 F-S38 RECORD: which squadron opens after signing in again from 150",
+   "verdict": "RECORD",
+   "saw": {
+    "inView": "142"
+   },
+   "pics": [
+    "123-W32p-signin-again-menu-acct.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

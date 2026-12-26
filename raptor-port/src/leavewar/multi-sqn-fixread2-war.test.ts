@@ -65,7 +65,8 @@ describe('Astra 4 — a new 149 man keeps his post-in date on 149’s war', () =
   })
   it('approving an access request as New person', () => {
     signInAs('joinreq@mail')
-    expect(requestAccess(NP('FixReq'))).toBeNull()
+    /* (since batch 1's second half §5, D2111: the request names 149, the squadron whose admin answers it) */
+    expect(requestAccess(NP('FixReq'), 'u149')).toBeNull()
     signInAs('ad9', 'a9')
     const rq = ACCESS_REQS.find(r => r.name === 'joinreq@mail')
     expect(rq).toBeTruthy()
@@ -126,7 +127,7 @@ describe('Security H2 — a squadron’s Leave War by its own people only', () =
   it('control: Hunter in his own war posts out a 142 man', () => {
     hunter()
     const pid = pidOf('Ranger')
-    expect(postOut(pid, '2026-07-16', 'none')).toBe(true)
+    expect(postOut(pid, '2026-07-16', 'overseas')).toBe(true)   // (was 'none' — refused since D3164; Overseas Sqn, still to come, runs nothing here either)
     expect(getState().postOuts[pid]?.to).toBeTruthy()
   })
   /* the war keeps no posting for a man off its roster (setPostOut refuses one), so this is the gate's own backstop, asked

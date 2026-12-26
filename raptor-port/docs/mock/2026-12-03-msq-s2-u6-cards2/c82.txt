@@ -1,0 +1,12 @@
+{
+ "world": "jump142",
+ "who": "Hunter",
+ "search": "cinc",
+ "jumpsOnSquadrons": [
+  "people(grey)",
+  "outgoing",
+  "incoming(grey)",
+  "others(grey)"
+ ],
+ "errs": []
+}

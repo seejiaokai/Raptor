@@ -1,0 +1,127 @@
+{
+ "lot": "world",
+ "base": "http://localhost:4788",
+ "dist": "D:/wt/a288-dist-1331cc2ef",
+ "at": "2026-12-05T05:06:59.006Z",
+ "results": [
+  {
+   "id": "world: 150 made by \"+ New squadron\", in the Schedules menu",
+   "verdict": "PASS",
+   "saw": {
+    "first": "Kestrel · 149",
+    "n150": [],
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ]
+   },
+   "pics": [
+    "w-new-150.png"
+   ]
+  },
+  {
+   "id": "world: Hunter Plan of 149, View of 150 (read back on his row)",
+   "verdict": "PASS",
+   "saw": {
+    "hr": [
+     "Access to 149: plan",
+     "Access to 150: view"
+    ]
+   },
+   "pics": [
+    "w-hunter-row.png"
+   ]
+  },
+  {
+   "id": "world: Hunter's Scheduler tick on (142's Quals)",
+   "verdict": "PASS",
+   "saw": {
+    "hid": {
+     "q": "prowler|sched",
+     "on": false
+    },
+    "tick": {
+     "q": "prowler|sched",
+     "on": true
+    }
+   },
+   "pics": [
+    "w-quals-hunter-sched.png"
+   ]
+  },
+  {
+   "id": "world: Osprey's Training filed on Fri 17 Jul by Kestrel (a weekday: no OIL question)",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [],
+    "asked": false,
+    "dayCell": [
+     ""
+    ]
+   },
+   "pics": [
+    "w-osprey-training.png"
+   ]
+  },
+  {
+   "id": "world: Fri 17 Jul saved as a public holiday; the OIL list opens by itself holding Osprey's Training (no held box)",
+   "verdict": "PASS",
+   "saw": {
+    "list": {
+     "text": "⠿OIL — Fri 17 JulPublic holiday · Walk Day✕Walk Day is now a public holiday.1 to answerYes to allNo to all06:00–18:00OspreyTrainingBy KestrelYes · FONoWhat is left goes to the schedulers’ bellsLaterSave",
+     "held": false,
+     "count": "1 to answer",
+     "foot": "What is left goes to the schedulers’ bells"
+    },
+    "hsaved": []
+   },
+   "pics": [
+    "w-hol-save.png",
+    "w-oil-list-opened.png"
+   ]
+  },
+  {
+   "id": "world: Edit Schedule week heads on 149 (Kestrel)",
+   "verdict": "RECORD",
+   "saw": {
+    "friHead": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "inView": "149"
+   },
+   "pics": [
+    "w-editsched-week.png"
+   ]
+  },
+  {
+   "id": "world saved",
+   "verdict": "RECORD",
+   "saw": {
+    "file": "C:/Users/User/AppData/Local/Temp/claude/s/551298434042/scratchpad/r/world.json",
+    "keys": [
+     [
+      "http://localhost:4788",
+      385
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

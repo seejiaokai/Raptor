@@ -79,8 +79,8 @@ async function section1(w, tagPre) {
   /* (the window is a movable window on a desktop and the phone's own shape there: `#inpEditPop` stands in both, visible) */
   await check(w, 'R8 the Inputs page’s input window, its paperclip — Close', '#inpEditPop button[aria-label="View the document"]', '#inpEditPop', 'Close', `${tagPre}-r8`)
   await putAway(w)
-  /* R9 the RAISED bid window (the fresh read's finding 1): with a window that leaves the grid working up — the person window —
-     a bid window opens raised over it (Sheet.tsx `over`), at 481, and the viewer it opens was drawn at 460, UNDER it. Asked:
+  /* R9 a bid window OVER ANOTHER (the fresh read's finding 1): with a window that leaves the grid working up — the person window —
+     a bid window opens over it (its layer: src/ui/layers.ts), and the viewer it opens was once drawn UNDER it. Asked:
      is the viewer's Close the thing under the finger, and does one press close the viewer only */
   await P.evaluate(() => window.go('leavewar')); await P.waitForTimeout(900)
   await L.reachCell(w, id.Gambit, '2026-07-23')   // July in view first: the month strip may stand under the window once it is up
@@ -90,7 +90,7 @@ async function section1(w, tagPre) {
   const reach = await P.evaluate(sel => { const c = document.querySelector(sel); if (!c) return 'no cell drawn'; c.scrollIntoView({ block: 'center', inline: 'center' }); const r = c.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && (e === c || c.contains(e)) ? 'ok' : `covered by ${e?.closest('[data-testid]')?.getAttribute('data-testid') || e?.tagName}` }, `[data-testid="cell-${id.Gambit}-2026-07-23"]`).catch(e => String(e))
   if (reach !== 'ok') { rec('R9 a raised bid window', w.phone ? `phone/${w.engine}` : `desk ${w.page.viewportSize().width}/${w.engine}`, true, `not reachable here — Gambit's 23 Jul ${reach} with the person window up (person window up ${pwUp}); nothing can be raised`, [await shot(w, `${tagPre}-r9-unreachable`)]); await putAway(w); return }
   await L.openCellR(w, id.Gambit, '2026-07-23'); await P.waitForTimeout(400)
-  const raised = await P.evaluate(() => !!document.querySelector('[data-testid="bid-picker"].raised'))
+  const raised = await P.evaluate(() => { const z = s => +getComputedStyle(document.querySelector(s) || document.body).zIndex || 0; return z('[data-testid="bid-picker"]') > z('[data-testid="person-window"]') })
   if (await up(P, HELD)) {
     await tap(w, HELD, `${tagPre}-r9-open`)
     const onTop = await P.evaluate(() => { const b = document.getElementById('docViewDone'); if (!b) return 'no Close'; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === b || b.contains(e) ? 'the Close' : (e?.closest('[data-testid]')?.getAttribute('data-testid') || e?.className || e?.tagName) })

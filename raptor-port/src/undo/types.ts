@@ -26,6 +26,7 @@ export interface RecordOwner {
   person: string | null
 }
 
+export interface Told { text: string; at: number; once?: boolean; gate?: boolean; final?: boolean }
 /* One timeline entry (design §3.1). Built incrementally from the stream as the
    closure's envelopes arrive (the user root first, its projection children
    after, all within one synchronous commit drain). */
@@ -44,6 +45,7 @@ export interface UndoEntry {
   eligible: boolean         // false until the entry's module(s) are cut over (§7)
   undone: boolean
   undoneAt?: number         // monotonic stamp for the redo LIFO pick (R3-06)
+  since?: number            // the same clock: when it was made, or last brought back by a Redo (timeline.ts lastFirst)
   /* the seq of the restore that undid it — Redo's out-of-band barrier counts from here (D148; the change-recording plan
      B6.4: a change someone else made while the step stood undone refuses its redo, naming who) */
   undoneSeq?: number
@@ -66,6 +68,9 @@ export interface UndoEntry {
      E's undo shares a key" — permanently, not only while that newer entry stands). It is never
      redone and never blocks a redo (walk W3 F-w3-2, 24 Sep 26). Still `undone` for every other reader. */
   abandoned?: boolean
+  /* what he was told of it, the one thing kept of a refusal: said once, it is passed over while it stands (timeline.ts passedOver). `at`: how long the change
+     stream was then. */
+  told?: { undo?: Told; redo?: Told }
   /* D1263 — the record keys this step changed on a Leave War day already closed for its maker when he made it (the
      `closedAtStep` hook, asked as the step was recorded). Only an Undo of such a step may put a bid back there. */
   closedAt?: string[]
@@ -73,10 +78,17 @@ export interface UndoEntry {
      children's added): its Leave War and Tracker records are keyed by it (derive.ts recordKey), and it is eligible only
      while each of those worlds holds that squadron again. Absent: no world door, or a step that wrote neither world. */
   stamp?: Record<string, string>
+  /* D2593 — THE SQUADRON HE HAD PICKED WHEN HE MADE IT (engine/unitview.ts UNIT). The step is that squadron's: Undo and Redo reach it only
+     with that squadron picked (timeline.ts inUnitView). */
+  madeOn: string
   /* Piece B (the reshape plan §4.3 "At the restore") — the man and the link day of each grant row's account the step
      touched, by account id, as they stood when the step was recorded (the `holdersAtStep` hook, asked once, as
      `closedAt` is). The restore's leave-out reads them: a right put back only on the man it named then. */
   holders?: Record<string, { id: string; pid: string; pidFrom: string | undefined }>
+  /* D148, D4093 — what stood on the step's Leave War days beside its own records when he pressed: read as the step is made, and
+     again as it is undone and as it is redone (the `beside` hook). His next Undo or Redo is judged against it: what has come
+     there since is somebody's newer work. By the day, in memory with the step, never saved. */
+  beside?: ReadonlyMap<string, unknown>
 }
 
 export type { Actor, Boundary, Change, Scope, Module }

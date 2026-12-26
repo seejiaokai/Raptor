@@ -1,5 +1,6 @@
 import { HOOKS } from '../engine/hooks'
 import { elogAllFor, elogWhen, elogWho, elogVal, elogKeySet, ELOG, rowTouches, dateOfDi } from '../engine/editlog'
+import { lineIds, lineIsOneMans, lineNames } from '../engine/lineinput'
 import { ridKey } from '../engine/rowids'
 import { seatRow, iuParts } from '../engine/keys'
 import { rowPlaces, rowRef, slotVal } from '../engine/slots'
@@ -298,6 +299,10 @@ function dayOfCell(el: HTMLElement): string | null {
   const di = d ? +d.dataset.day! : SBDAY
   return di == null || !Number.isFinite(+di) ? null : dateOfDi(+di)
 }
+/* is the line on THIS row of the input: a line about one man's part (engine/lineinput.ts lineIsOneMans) is on his row alone,
+   where each man has a row of his own; every other line is on everybody's */
+const onHisRow = (r: ELogRow, iid: string, person: string | null | undefined): boolean =>
+  !person || !lineIsOneMans(r) || !oneMansRow(iid) || String(r.sub || '') === person
 export function storyOf(el: HTMLElement): ELogRow[] {
   const key = keyOf(el)
   if (!key) return []
@@ -306,9 +311,7 @@ export function storyOf(el: HTMLElement): ELogRow[] {
        one person put in or taken out (`one`) is on that person's row alone; a line written before the build, which
        says `iu:<iid>` with its man in `sub`, lands on his row the same way (Fable's read of the one-rule plan, F16) */
     const at = iuParts(key)!, iid = at.iid, day = dayOfCell(el)
-    // eslint-disable-next-line react-doctor/js-set-map-lookups -- each history line's own short list of the inputs it was filed under (a move re-files one), asked once for one input: a different list for every line, so a Set would be built for a single look-up
-    return ELOG.rows.filter(r => (r.iid === iid || (r.iids || []).includes(iid)) && (!day || rowTouches(r, day))
-      && (!at.person || !(r as any).one || !oneMansRow(iid) || String(r.sub || '') === at.person))
+    return ELOG.rows.filter(r => lineNames(r, iid) && (!day || rowTouches(r, day)) && onHisRow(r, iid, at.person))
   }
   /* …and a seat of a row that CAME from an input tells the input's lines about the man standing on it too, in the
      order they were written (seatInputLines, below) */
@@ -333,8 +336,7 @@ function seatInputLines(key: string, el: HTMLElement, rows?: (iid: string) => EL
   const v = slotVal(key), who = String(whoId(v) || v || '')
   if (!who) return []
   const day = dayOfCell(el)
-  // eslint-disable-next-line react-doctor/js-set-map-lookups -- each history line's own short list of the inputs it was filed under (a move re-files one), asked once for one input: a different list for every line, so a Set would be built for a single look-up
-  const of = rows ? rows(iid) : ELOG.rows.filter(r => r.iid === iid || (r.iids || []).includes(iid))
+  const of = rows ? rows(iid) : ELOG.rows.filter(r => lineNames(r, iid))
   /* (`one` — put in or taken out; `whose` — the hand-over line of a man dropped on the input's ONLY person, who
      replaces him: the other way onto the row, and it carries the new man in `sub` — the Opus read, F3) */
   return of.filter(r => (!!(r as any).one || r.fld === 'whose') && String(r.sub || '') === who && (!day || rowTouches(r, day)))
@@ -482,21 +484,25 @@ function place(b: HTMLDivElement, el: HTMLElement) {
    (no style churn); History off takes every dot down. A version or saved-plan LOOK wears none (`.pv-frozen` on the
    board, `.preview` on the week — a document, not your history; the OG tag's P4 rule). The paint is scheduler.css
    `[data-histdot]`. */
-let DOTS_UP = false
+let DOTS_UP = false, WAS_ON = false
 export function refreshHistDots(root: ParentNode | null | undefined) {
   if (!root) return
   /* History off takes EVERY dot down at once, on every surface — the board, shut, does not repaint, and its cells kept
      theirs until it opened again (the walk, H18) */
   if (!HISTMODE) {
+    /* …and the bubble as History is turned off: it stayed up, on a phone till its own time ran out (walk W1, 23 Dec 26). One pinned from the list
+       of changes while History is off is not this one's to take down */
+    if (WAS_ON) { WAS_ON = false; hideHistBub() }
     if (!DOTS_UP) return
     document.querySelectorAll('[data-histdot]').forEach(el => el.removeAttribute('data-histdot'))
     DOTS_UP = false
     return
   }
+  WAS_ON = true
   const set = elogKeySet()
   /* an input's lines, by the input (a row's `iu:` key finds them — storyOf's rule, as a lookup) */
   const byInp = new Map<string, ELogRow[]>()
-  for (const r of ELOG.rows) for (const id of r.iids || (r.iid ? [r.iid] : [])) byInp.set(id, [...(byInp.get(id) || []), r])
+  for (const r of ELOG.rows) for (const id of lineIds(r)) byInp.set(id, [...(byInp.get(id) || []), r])
   /* ONE dot per detail in a day: a jet's store chips and its bombs box all answer for its one `st:` line (Fable F8) —
      the first of them wears it */
   const seen = new Set<string>()
@@ -510,7 +516,7 @@ export function refreshHistDots(root: ParentNode | null | undefined) {
          — engine/keys.ts iuParts — and looked up whole it found no line, so no row of an absence filed for several ever
          wore a dot; the one parse site Fable's F16 list missed, found by the one-rule job's walk, share J, J2 — 12 Oct
          26. A line about ONE man put in or taken out is on HIS row alone, as his bubble tells it — storyOf, above.) */
-      ? (() => { const at = iuParts(k), day = dayOfCell(el); return (byInp.get(at ? at.iid : k.slice(3)) || []).some(r => (!day || rowTouches(r, day)) && (!at || !at.person || !(r as any).one || !oneMansRow(at.iid) || String(r.sub || '') === at.person)) })()
+      ? (() => { const at = iuParts(k), day = dayOfCell(el); return (byInp.get(at ? at.iid : k.slice(3)) || []).some(r => (!day || rowTouches(r, day)) && (!at || onHisRow(r, at.iid, at.person))) })()
       : set.has(rk) || seatInputLines(k, el, id => byInp.get(id) || []).length > 0
     const want = has && !seen.has(`${sec}|${rk}`)
     if (want) seen.add(`${sec}|${rk}`)

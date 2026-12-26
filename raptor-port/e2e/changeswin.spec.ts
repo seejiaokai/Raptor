@@ -134,11 +134,11 @@ test.describe('two windows — the one pressed last is in front (Astra DP-10)', 
     await expect(page.locator('.availwin:not([hidden])')).toBeVisible()
     /* both sit in the top-right corner: the one opened or pressed last is on top */
     const z = () => page.evaluate(() => [getComputedStyle(document.querySelector('.chgwin')!).zIndex, getComputedStyle(document.querySelector('.availwin')!).zIndex])
-    expect(await z(), 'the ALL AVAIL window, just opened, is in front').toEqual(['410', '411'])
+    expect(await z(), 'the ALL AVAIL window, just opened, is in front').toEqual(['411', '412'])
     /* a press on the part of the changes window the narrower one does not cover brings it forward */
     const cb = (await page.locator('.chgwin').boundingBox())!
     await page.mouse.click(cb.x + 30, cb.y + cb.height - 30)
-    expect(await z(), 'the changes window pressed — in front').toEqual(['411', '410'])
+    expect(await z(), 'the changes window pressed — in front').toEqual(['412', '411'])
     const top = await page.evaluate(() => { const r = document.querySelector('.availwin')!.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + 20); return !!h && !!(h as HTMLElement).closest('.chgwin') })
     expect(top, 'and a finger over the overlap now lands on it').toBe(true)
     /* …and a modal still sits over both (470) */

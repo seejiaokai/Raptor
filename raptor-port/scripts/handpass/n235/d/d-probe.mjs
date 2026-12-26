@@ -1,0 +1,22 @@
+// d-probe v1 - walker D's first read of the frozen build at his PC: jump142, Hunter, Admin -> Users; every instrument
+// of d-lib read once at the top, mid-list and the foot, so the walk's reads are proved on the present screen.
+import { open, signIn, users, go, jumps, jstr, line, topRow, column, map, compact, shot, say, J, closeAll, done, toFoot, toY, settle, assertWhole, curPage, sleep } from './d-lib.mjs'
+say('d-probe v1')
+const s = await open('jump142')
+await signIn(s, 'ad2')
+say('page', await curPage(s), 'nav', await s.page.evaluate(() => [...document.querySelectorAll('#topnav a[data-page]')].filter(a => a.getBoundingClientRect().width > 1).map(a => a.dataset.page)))
+await users(s)
+await assertWhole(s)
+say('TOP', J(await line(s)), J(await topRow(s)))
+say('COL', J(await column(s)))
+say('MAP', compact(await map(s)))
+await shot(s, 'probe-top')
+await toY(s, 1200)
+say('MID', J(await line(s)), jstr(await jumps(s)), J(await topRow(s)))
+await shot(s, 'probe-mid')
+await toFoot(s)
+say('FOOT', J(await line(s)), jstr(await jumps(s)), J(await column(s)))
+await shot(s, 'probe-foot')
+say('errs', s.errs)
+say('ids', await s.page.evaluate(() => ({ logout: !!document.querySelector('#logout'), badge: document.querySelector('#roleBadge')?.outerHTML.slice(0, 200), undo: !!document.querySelector('#undoBtn'), bell: document.querySelector('#bellBtn, .bell, [data-bell]')?.outerHTML.slice(0, 160), filt: document.querySelector('#accFilter')?.outerHTML.slice(0, 160), add: document.querySelector('#accAddOpen')?.outerHTML.slice(0, 160), nav: document.querySelector('#page-admin .adm-jumps')?.parentElement?.outerHTML.slice(0, 400) })))
+await done(s); await closeAll()

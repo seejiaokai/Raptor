@@ -17,7 +17,8 @@
      page", "suspending Outlaw's sign-in" (Fable 3e, S23).
 
    The bubble prepends "Undid: " / "Redid: "; this returns the bare label. */
-import { leadOf, idsOf, inpLabel } from '../engine/inputs'
+import { leadOf, idsOf, inputTouches } from '../engine/inputs'
+import { labelWithHalf, leavePart, withPart } from '../leavewar/leavewords'
 import type { UndoEntry } from './types'
 import type { Change } from '../command'
 import { parseHideDetail } from '../engine/hidedetail'
@@ -35,6 +36,11 @@ import { localOf } from '../storage/unitid'
 let nameOf: (pid: string) => string | null = () => null
 let defaultOf: (settingId: string) => any = () => null
 export function setDescribeNames(fn: (pid: string) => string | null, dflt?: (settingId: string) => any): void { nameOf = fn; if (dflt) defaultOf = dflt }
+/* a squadron's number by its id and an account's callsign by its id, for Admin → Users' one Save (batch 1's second half,
+   D2326 — "Plan of 149 given · Hunter"): installed by the app (state/undo-wire.ts), read LIVE when the entry is recorded */
+let unitNumOf: (unit: string) => string | null = () => null
+let accountCsOf: (account: string) => string | null = () => null
+export function setDescribeUnits(num: (unit: string) => string | null, cs: (account: string) => string | null): void { unitNumOf = num; accountCsOf = cs }
 const poss = (cs: string | null | undefined) => (cs ? `${cs}’s ` : '')
 
 /* known command types → a specific plain phrase. Optional: any type absent here
@@ -316,7 +322,9 @@ function lwLabel(entry: UndoEntry): string {
     /* (its one person, read from the record's own list — a record in either shape: engine/inputs.ts leadOf) */
     const one = leadOf(r)
     const who = one != null && rows.every(c => String(leadOf((c.before || c.after || {}) as any)) === String(one)) ? nameOf(String(one)) : null
-    const what = r.type ? String(r.type) : 'leave'
+    /* (its half, or its set hours, where every record of the step has the same: D4419, D4434) */
+    const parts = new Set(rows.map(c => leavePart((c.before || c.after) as any)))
+    const what = !r.type ? 'leave' : parts.size === 1 ? withPart(String(r.type), leavePart(r)) : String(r.type)
     const gone = rows.every(c => c.before && !c.after)
     return who ? `${gone ? 'removing ' : ''}${who}’s ${what}` : gone ? 'removing leave on the Leave War' : 'leave on the Leave War'
   }
@@ -383,6 +391,54 @@ function accountLabel(entry: UndoEntry): string | null {
   }
   return 'an account'
 }
+/* ADMIN → USERS' ONE SAVE, AND THE MASTER ADMIN MARK'S OWN DOOR (batch 1's second half, plan §4 item 5; his D2326, picture
+   10 — "Undid: Plan of 149 given · Hunter"; his D2396 (l), (o), D2400 — the drawings docs/mock/2026-11-24-msq-new-words/
+   img/l*.png, o1-*.png): each thing the Save changed, in his drawn words, a comma between, then " · " and the man — the
+   mark in the bell's words, which say which way ("Made a master admin", "Master admin taken off"), each squadron line
+   ("<View|Plan> of <num> given", "… ended", the Plan a master admin's mark ended among them, since the one Undo brings it
+   back), "sign-in name changed". Undo should never take back something it does not name.
+   The Role box's Member or Admin picked for or from a master admin IS the mark's change (D2303), so it is not named
+   again. A role changed with no mark moved keeps today's "Hunter’s role", beside another change as well, and a sign-in
+   name changed alone keeps today's words: no drawing gives either (named in the build's report for his word). */
+function accessLabel(entry: UndoEntry): string | null {
+  if (entry.type !== 'account.access' && entry.type !== 'account.master') return null
+  const seeded = listOf(defaultOf('accounts'))
+  let acct = '', roleCh = false, nameCh = false
+  let mark: boolean | null = null
+  for (const ch of entry.forward) {
+    if (ch.collection !== 'settings' || !ch.id.startsWith('account:')) continue
+    const x: any = ch.after, id = ch.id.slice('account:'.length)
+    const y: any = ch.before ?? seeded.find((z: any) => z && z.id === id)
+    if (!x || !y) continue
+    /* (only the account the Save changed names the man: a first save of the seeded list writes every account's row) */
+    const markMoved = (y.master === true) !== (x.master === true)
+    if (y.role === x.role && y.name === x.name && !markMoved) continue
+    acct = nameOf(x.pid) || x.name
+    if (y.role !== x.role) roleCh = true
+    if (y.name !== x.name) nameCh = true
+    if (markMoved) mark = x.master === true
+  }
+  if (roleCh && mark === null) return `${poss(acct)}role`
+  const word = (l: unknown) => (l === 'admin' ? 'Plan' : 'View')
+  const parts: string[] = []
+  let who = ''
+  for (const ch of entry.forward) {
+    if (ch.collection !== 'settings' || !/(^|_)grant:/.test(ch.id)) continue
+    const b: any = ch.before, a: any = ch.after
+    const g = a ?? b
+    if (!g) continue
+    who = who || accountCsOf(String(g.account)) || ''
+    const num = unitNumOf(String(g.unit)) || String(g.unit)
+    if (b && a && b.level !== a.level) parts.push(`${word(a.level)} of ${num} given`)
+    else if (a && !b) parts.push(`${word(a.level)} of ${num} given`)
+    else if (b && !a) parts.push(`${word(b.level)} of ${num} ended`)
+  }
+  if (mark === null && !parts.length) return null
+  if (mark !== null) parts.unshift(mark ? 'Made a master admin' : 'Master admin taken off')
+  if (nameCh) parts.push('sign-in name changed')
+  who = acct || who
+  return who ? `${parts.join(', ')} · ${who}` : parts.join(', ')
+}
 
 function oneInputWords(entry: UndoEntry): string | null {
   const ch = entry.forward.filter((c: Change) => c.collection === 'inputs' && c.id !== '__order')
@@ -402,12 +458,14 @@ function oneInputWords(entry: UndoEntry): string | null {
 /* ONE INPUT NAMED BY ITS PERSON AND KIND (owner D1582, 3 Nov 26): "Undid: Drifter’s ISR brief", "Undo — Ranger’s OL" —
    never "a personal input". Where it has its own title the title stands for its kind, as on its card (D716 — inpLabel); an
    input of several people is named by its kind and how many are in it. Read off the step's own record. */
-function oneInputNamed(entry: UndoEntry): string | null {
+/* …`side`: by what it is after the step ('now'), or by what it was before it */
+type Side = 'now' | 'was'
+function oneInputNamed(entry: UndoEntry, side: Side): string | null {
   const ch = entry.forward.filter((c: Change) => c.collection === 'inputs' && c.id !== '__order')
   if (ch.length !== 1) return null
-  const rec: any = ch[0]!.after || ch[0]!.before
+  const rec: any = side === 'was' ? ch[0]!.before || ch[0]!.after : ch[0]!.after || ch[0]!.before
   if (!rec) return null
-  const label = inpLabel(rec), ids = idsOf(rec).map(String)
+  const label = labelWithHalf(rec), ids = idsOf(rec).map(String)     // (a half-day leave by its half: this names its line in Changes, D4419)
   if (!label) return null
   if (ids.length === 1) { const who = nameOf(ids[0]!); return who ? `${who}’s ${label}` : label }
   return ids.length > 1 ? `${label} for ${ids.length} people` : label
@@ -454,7 +512,13 @@ function describeFly(entry: UndoEntry): string | null {
   return null
 }
 
-export function describeEntry(entry: UndoEntry): string {
+/** THE STEP AS ONE SQUADRON'S HISTORY NAMES IT: its label; but where it is about one input that had a day in that squadron and has none
+ *  since, by what the input was there (D4432) */
+export function describeFor(entry: { label?: string; forward?: Change[] }, unit: string | undefined): string | undefined {
+  const ch = (entry.forward ?? []).filter(c => c.collection === 'inputs' && c.id !== '__order'), c: any = ch[0]
+  return unit && ch.length === 1 && c.before && c.after && inputTouches(c.before, unit) && !inputTouches(c.after, unit) ? describeEntry(entry as UndoEntry, 'was') : entry.label
+}
+export function describeEntry(entry: UndoEntry, side: Side = 'now'): string {
   if (typeof entry.type === 'string' && entry.type.startsWith('fly.')) { const s = describeFly(entry); if (s) return s }
   /* read only what the entry holds — a partial one (no closure yet, a test's) is still described */
   if (!Array.isArray(entry.forward)) entry = { ...entry, forward: [] }
@@ -466,6 +530,11 @@ export function describeEntry(entry: UndoEntry): string {
     return `the mission role${name ? ' for '+name : ''}${word ? ' — '+word : ''}`
   }
   if (entry.type === 'sched.text') return textLabel(entry.detail) || TYPE_PHRASE['sched.text']
+  /* a squadron added is named, so its Undo says which one went (his D4249: "Undid: adding 150") */
+  if (entry.type === 'unit.add') {
+    const num = entry.forward.map((c: Change) => (c.after as any)?.num).find(Boolean)
+    return num ? `adding ${num}` : TYPE_PHRASE['unit.add']!
+  }
   /* a warning hidden, or flagged again — which of the two, from the command's own detail ([WARN-HIDE-KEPT], D469) */
   /* a note made scheduler-only again is not "making a note public" (the bug check of 3 Nov 26): the step's own note says
      which way it went (ui/interactions.ts) */
@@ -488,20 +557,21 @@ export function describeEntry(entry: UndoEntry): string {
   /* a LATE mark dropped or brought back names its input too (D1582's own words: "name the input they take back by its
      person and kind"; the bug check of 3 Nov 26) — "the LATE mark on Nasty’s LL"; a shared input's several records, one */
   if (entry.type === 'inputs.lateOff') {
-    const named = inputsCount(entry) === 1 ? oneInputNamed(entry) : null
+    const named = inputsCount(entry) === 1 ? oneInputNamed(entry, side) : null
     return named ? `the LATE mark on ${named}` : TYPE_PHRASE['inputs.lateOff']!
   }
   if (entry.type === 'inputs.batch' || entry.type === 'inputs.write') {
     const w = oneInputWords(entry); if (w) return w
     /* one input: whose and what (D1582); several at once: their count — "Undid: 3 inputs" */
     const n = inputsCount(entry)
-    if (n === 1) { const named = oneInputNamed(entry); if (named) return named }
+    if (n === 1) { const named = oneInputNamed(entry, side); if (named) return named }
     if (n > 1) return `${n} inputs`
   }
   /* one input filed through the Inputs page's batch door is one input (walker A2-F2) */
   if (entry.type === 'inputs.batch') { const n = inputsCount(entry); return n === 1 ? 'a personal input' : n > 1 ? `${n} inputs` : TYPE_PHRASE['inputs.batch'] }
   if ((entry.scope && entry.scope.module) === 'lw' || entry.type.startsWith('lw.')) return lwLabel(entry)
   const acct = accountLabel(entry); if (acct) return acct
+  const access = accessLabel(entry); if (access) return access
   if (TYPE_PHRASE[entry.type]) return TYPE_PHRASE[entry.type]
   if (entry.type === 'people.edit') return peopleLabel(entry) || genericLabel(entry)
   if (entry.type.startsWith('settings.')) {

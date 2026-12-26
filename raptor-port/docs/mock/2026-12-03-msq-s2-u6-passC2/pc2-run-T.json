@@ -1,0 +1,161 @@
+{
+ "phone": {
+  "engine": "webkit",
+  "phone": true,
+  "people from the top": {
+   "ms": 217,
+   "scrolls": 13,
+   "frames": 25,
+   "heading": 149.5,
+   "line": 150,
+   "y": 194,
+   "max": 2848,
+   "lit": "people",
+   "litFromMs": 9,
+   "heldEveryFrameAfter": true
+  },
+  "incoming from the top": {
+   "ms": 216,
+   "scrolls": 13,
+   "frames": 24,
+   "heading": 429.5,
+   "line": 150,
+   "y": 2848,
+   "max": 2848,
+   "lit": "incoming",
+   "litFromMs": 16,
+   "heldEveryFrameAfter": true
+  },
+  "others from the top": {
+   "ms": 218,
+   "scrolls": 13,
+   "frames": 24,
+   "heading": 547.5,
+   "line": 150,
+   "y": 2848,
+   "max": 2848,
+   "lit": "others",
+   "litFromMs": 18,
+   "heldEveryFrameAfter": true
+  },
+  "people from the end": {
+   "ms": 218,
+   "scrolls": 12,
+   "frames": 23,
+   "heading": 149.5,
+   "line": 150,
+   "y": 194,
+   "max": 2848,
+   "lit": "people",
+   "litFromMs": 18,
+   "heldEveryFrameAfter": true
+  },
+  "errors": []
+ },
+ "pc": {
+  "engine": "chromium",
+  "phone": false,
+  "people from the top": {
+   "ms": 218,
+   "scrolls": 12,
+   "frames": 23,
+   "heading": 126.5,
+   "line": 126.2,
+   "y": 137,
+   "max": 3229,
+   "lit": "people",
+   "litFromMs": 19,
+   "heldEveryFrameAfter": true
+  },
+  "incoming from the top": {
+   "ms": 1068,
+   "scrolls": 63,
+   "frames": 74,
+   "heading": 301.3,
+   "line": 126.2,
+   "y": 3229,
+   "max": 3229,
+   "lit": "incoming",
+   "litFromMs": 16,
+   "heldEveryFrameAfter": true
+  },
+  "others from the top": {
+   "ms": 1066,
+   "scrolls": 63,
+   "frames": 74,
+   "heading": 408.5,
+   "line": 126.2,
+   "y": 3229,
+   "max": 3229,
+   "lit": "others",
+   "litFromMs": 16,
+   "heldEveryFrameAfter": true
+  },
+  "people from the end": {
+   "ms": 1050,
+   "scrolls": 62,
+   "frames": 73,
+   "heading": 126.5,
+   "line": 126.2,
+   "y": 137,
+   "max": 3229,
+   "lit": "people",
+   "litFromMs": 17,
+   "heldEveryFrameAfter": true
+  },
+  "errors": []
+ },
+ "pc200": {
+  "engine": "chromium",
+  "phone": true,
+  "people from the top": {
+   "ms": 384,
+   "scrolls": 22,
+   "frames": 33,
+   "heading": 149.7,
+   "line": 149.8,
+   "y": 192,
+   "max": 3599,
+   "lit": "people",
+   "litFromMs": 17,
+   "heldEveryFrameAfter": true
+  },
+  "incoming from the top": {
+   "ms": 1516,
+   "scrolls": 90,
+   "frames": 101,
+   "heading": 149.7,
+   "line": 149.8,
+   "y": 3388,
+   "max": 3599,
+   "lit": "incoming",
+   "litFromMs": 17,
+   "heldEveryFrameAfter": true
+  },
+  "others from the top": {
+   "ms": 1516,
+   "scrolls": 90,
+   "frames": 101,
+   "heading": 149.7,
+   "line": 149.8,
+   "y": 3494,
+   "max": 3599,
+   "lit": "others",
+   "litFromMs": 18,
+   "heldEveryFrameAfter": true
+  },
+  "people from the end": {
+   "ms": 1500,
+   "scrolls": 89,
+   "frames": 100,
+   "heading": 149.7,
+   "line": 149.8,
+   "y": 192,
+   "max": 3599,
+   "lit": "people",
+   "litFromMs": 18,
+   "heldEveryFrameAfter": true
+  },
+  "errors": []
+ }
+}

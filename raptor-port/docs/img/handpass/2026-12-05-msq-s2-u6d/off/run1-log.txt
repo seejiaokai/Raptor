@@ -1,0 +1,57 @@
+PASS C6 desktop a-neighbour: a press off the card at {"x":1379,"y":844} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway","nact"],"neighbourDid":false}
+PASS C6 desktop b-empty: a press off the card at {"x":1020,"y":113,"at":"div.win-bar"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway","nact"],"neighbourDid":false}
+PASS C6 desktop c-behind: a press off the card at {"x":420,"y":75,"at":"div.ic-nav"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway","nact"],"neighbourDid":false}
+PASS C6 phone a-neighbour: a press off the card at {"x":345,"y":830} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway","nact"],"neighbourDid":false}
+PASS C6 phone b-empty: a press off the card at {"x":17,"y":36,"at":"div.win-bar"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway","nact"],"neighbourDid":false}
+NOT WALKED C6 — phone c-behind: no free place to press found
+PASS C8 desktop a-neighbour: a press off the card at {"x":1381,"y":851} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":"typed, not saved","neighbourDid":false}
+PASS C8 desktop b-empty: a press off the card at {"x":1020,"y":113,"at":"div.win-bar"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":"typed, not saved","neighbourDid":false}
+PASS C8 desktop c-behind: a press off the card at {"x":420,"y":75,"at":"div.ic-nav"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":"typed, not saved","neighbourDid":false}
+PASS C8 phone a-neighbour: a press off the card at {"x":347,"y":837} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":"typed, not saved","neighbourDid":false}
+PASS C8 phone b-empty: a press off the card at {"x":17,"y":36,"at":"div.win-bar"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":"typed, not saved","neighbourDid":false}
+NOT WALKED C8 — phone c-behind: no free place to press found
+PASS C4 desktop a-neighbour: a press off the card at {"x":1075,"y":507} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway"],"neighbourDid":false}
+PASS C4 desktop b-empty: a press off the card at {"x":1020,"y":113,"at":"div.win-bar"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway"],"neighbourDid":false}
+PASS C4 desktop c-behind: a press off the card at {"x":420,"y":75,"at":"div.ic-nav"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway"],"neighbourDid":false}
+PASS C4 phone a-neighbour: a press off the card at {"x":76,"y":431} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway"],"neighbourDid":false}
+PASS C4 phone b-empty: a press off the card at {"x":17,"y":36,"at":"span.win-grip"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":["bane","slipway"],"neighbourDid":false}
+NOT WALKED C4 — phone c-behind: no free place to press found
+PASS C7 desktop a-neighbour: a press off the card at {"x":1313,"y":851} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":"typed, not saved","neighbourDid":false}
+PASS C7 desktop b-empty: a press off the card at {"x":1020,"y":113,"at":"div.win-bar"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":"typed, not saved","neighbourDid":false}
+PASS C7 desktop c-behind: a press off the card at {"x":420,"y":75,"at":"div.ic-nav"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":"typed, not saved","neighbourDid":false}
+PASS C1 desktop a-neighbour: a press off the card at {"x":900,"y":699} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C1 desktop b-empty: a press off the card at {"x":480,"y":638,"at":"span.who"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C1 desktop c-behind: a press off the card at {"x":60,"y":38,"at":"div.sheetscrim"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C1 phone a-neighbour: a press off the card at {"x":112,"y":657} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C1 phone b-empty: a press off the card at {"x":17,"y":546,"at":"div.bidsheet"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C1 phone c-behind: a press off the card at {"x":17,"y":73,"at":"th.who"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C3 desktop a-neighbour: a press off the card at {"x":900,"y":699} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C3 desktop b-empty: a press off the card at {"x":480,"y":638,"at":"span.who"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C3 desktop c-behind: a press off the card at {"x":60,"y":75,"at":"span.lw-yr"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C3 phone a-neighbour: a press off the card at {"x":112,"y":657} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C3 phone b-empty: a press off the card at {"x":17,"y":546,"at":"div.bidsheet.nonmodal"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+PASS C3 phone c-behind: a press off the card at {"x":17,"y":73,"at":"th.who"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":{"p":null,"deleteStillPicked":"true"},"neighbourDid":false}
+NOTE C2 — desktop: the posting set: null
+PASS C2 desktop a-neighbour: a press off the card at {"x":900,"y":699} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":null,"neighbourDid":false}
+PASS C2 desktop b-empty: a press off the card at {"x":480,"y":638,"at":"span.who"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":null,"neighbourDid":false}
+PASS C2 desktop c-behind: a press off the card at {"x":60,"y":38,"at":"div.sheetscrim"} — the card gone, the window or sheet still up, its Cancel's effect, nothing else pressed — saw {"gone":true,"stays":true,"saw":null,"neighbourDid":false}
+NOTE C2 — desktop: now a Delete posting: null
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="postout-sheet"]') to be visible[22m
+
+    at sheet (C:\Users\User\projects\Raptor\.claude\worktrees\chat-247-handoff-1cb07c\raptor-port\scripts\handpass\n253\off-walk.mjs:236:118)
+    at async raise (C:\Users\User\projects\Raptor\.claude\worktrees\chat-247-handoff-1cb07c\raptor-port\scripts\handpass\n253\off-walk.mjs:250:26)
+    at async offThree (C:\Users\User\projects\Raptor\.claude\worktrees\chat-247-handoff-1cb07c\raptor-port\scripts\handpass\n253\off-walk.mjs:53:5)
+    at async file:///C:/Users/User/projects/Raptor/.claude/worktrees/chat-247-handoff-1cb07c/raptor-port/scripts/handpass/n253/off-walk.mjs:249:3 {
+  log: [
+    `  - waiting for locator('[data-testid="postout-sheet"]') to be visible`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.21.0

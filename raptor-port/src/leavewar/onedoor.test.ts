@@ -396,8 +396,10 @@ describe('his look — D326, D327, D329', () => {
     expect(availableFor('2026-07-17', win), 'a day after it: out').not.toContain('rocky')
   })
 
-  it('D326: a posting that has run and left him on the roster — "posted out 10 Jul" on his row; a SANS one says so', () => {
-    expect(postOut('rocky', '2026-07-10', 'none')).toBe(true)
+  /* (rocky's posting is one stored with no choice: no door makes one since his D3164 — it is practice data, D56, whose
+     tag the row still reads — so it is written with the store; the SANS one goes through the door) */
+  it('D326: a posting that has run and left him on the roster — "posted out 10 Jul" on his row (one stored with no choice, practice data); a SANS one says so', () => {
+    expect(setPostOut('rocky', '2026-07-10', 'none')).toBe(true)
     raptorNotify()
     expect(postingPendingTag('rocky')).toBe('posted out 10 Jul')
     expect(postOut('bane', '2026-07-12', 'sans')).toBe(true)

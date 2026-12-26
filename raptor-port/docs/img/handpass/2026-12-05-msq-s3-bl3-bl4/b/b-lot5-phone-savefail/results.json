@@ -1,0 +1,99 @@
+{
+ "lot": "b-lot5-phone-savefail",
+ "base": "http://localhost:4765",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:03:43.864Z",
+ "results": [
+  {
+   "id": "W28/A-S31 RECORD: what the report's submission said under the switch, and Help's \"Your reports\" after it",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [
+     "Report sent — thank you"
+    ],
+    "band": "Not saved — keep this page openRetry",
+    "mine": [
+     "SF-1 Osprey under the savefail switch"
+    ],
+    "boxValueAfter": ""
+   },
+   "pics": [
+    "w28-send-under-switch-0",
+    "w28-send-under-switch",
+    "w28-after-send"
+   ]
+  },
+  {
+   "id": "W28/A-S31 the failed write shows the failed-save band (\"Not saved — keep this page open\", Retry)",
+   "verdict": "PASS",
+   "saw": {
+    "band0": null,
+    "band1": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "w28-after-send"
+   ]
+  },
+  {
+   "id": "W28/A-S31 Retry tries again and the band stays while the switch is on",
+   "verdict": "PASS",
+   "saw": {
+    "band2": "Not saved — keep this page openRetry"
+   },
+   "pics": [
+    "w28-retry"
+   ]
+  },
+  {
+   "id": "W28/A-S31 RECORD: Logout pressed with the report unsaved — any warning about losing it, what the screen shows",
+   "verdict": "RECORD",
+   "saw": {
+    "dialogs": [],
+    "notes": [],
+    "signInCard": true,
+    "band": "Not saved — keep this page openRetry",
+    "cards": []
+   },
+   "pics": [
+    "w28-logout-press-0",
+    "w28-logout-press",
+    "w28-after-logout-press"
+   ]
+  },
+  {
+   "id": "W28/A-S31 Logout warns about losing unsaved work before signing out (a warning shown, or he is kept in)",
+   "verdict": "FAIL",
+   "saw": {
+    "dialogs": [],
+    "notes": [],
+    "signInCard": true,
+    "band": "Not saved — keep this page openRetry",
+    "cards": []
+   },
+   "pics": [
+    "w28-logout-press",
+    "w28-after-logout-press"
+   ]
+  },
+  {
+   "id": "W28/A-S31 RECORD: in a plain window of the same browser, does Saber's list hold the report filed under the switch?",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [],
+    "count": "No reports yet."
+   },
+   "pics": [
+    "w28-saber-plain-window"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

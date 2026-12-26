@@ -1,0 +1,57 @@
+n244 f-lib v1 (4 Dec 26, S2 U6c walk F, his PC + sizes, bundle index-CpyGjJhq.js served in-browser at http://localhost:4794) 2026-12-04T05:08:14.694Z
+w260 gaps-jumps v1 D:/wt/u6d-dist-4710d615a index-CpyGjJhq.js
+  laid cards 429 keys
+  opened cards bundle ok, started {"scale":1.25,"w":1536,"h":730} window [1536,730,1.25]
+  signed in ad2 Hunter 
+ROW PASS | G1 premise: Personnel alone and CAT IP alone each leave People someone; Personnel + IP (+ Member) leave nobody | {"personnelEmpties":false,"ipEmpties":false,"togetherEmpties":true} | 
+ROW PASS | G1 three ticks that together hide all of People → People pressed from Squadrons: EVERY tick goes (the harmless Member one too), People shows | {"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null} | G1-three-ticks-people-jumped.png
+ROW PASS | G1 Pilots + WSOs (either seat) leave People its aircrew → People pressed from Squadrons: the ticks stay | {"pre":false,"cur":"admin","filterLit":true,"button":"Filter · 2","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":"Showing 56 of 59 · Clear"} | G1-two-seats-people-jumped.png
+  laid cards 429 keys
+  opened cards bundle ok, started {"scale":1.25,"w":1536,"h":730} window [1536,730,1.25]
+  signed in ad2 Hunter 
+  View only holds []
+  keeps null hides seat:Pilots
+ROW NOT WALKED | G2 | {"why":"no View-only man, or no seat that keeps / hides him","vo":[],"keep":null,"hide":"seat:Pilots"} | 
+  laid cards 429 keys
+  opened cards bundle ok, started {"scale":1.25,"w":1536,"h":730} window [1536,730,1.25]
+  signed in ad2 Hunter 
+ROW PASS | G3 premise: WSOs empties Outgoing, not People | {"people":false,"outgoing":true,"incoming":false,"others":true} | 
+ROW PASS | G3 order 1: People pressed (ticks stay), then Squadrons → Outgoing pressed (ticks go) | {"p1":{"cur":"admin","filterLit":true,"button":"Filter · 1","find":"","lit":["people"],"emptied":{"people":false,"outgoing":true,"incoming":false,"others":true},"showing":"Showing 23 of 59 · Clear"},"o1":{"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["outgoing"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null}} | G3-people-then-outgoing.png
+ROW PASS | G3 order 2: Outgoing pressed (ticks go), then Squadrons → People pressed (they stay gone, not put back) | {"o2":{"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["outgoing"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null},"p2":{"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null}} | G3-outgoing-then-people.png
+ROW PASS | G3 Incoming: Pilots empties Incoming only; People (stay) → Incoming (go) → People (still gone) | {"preI":{"people":false,"outgoing":false,"incoming":true,"others":false},"p3":{"cur":"admin","filterLit":true,"button":"Filter · 1","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":true,"others":false},"showing":"Showing 33 of 59 · Clear"},"i3":{"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["incoming"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null},"p4":{"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null}} | G3-incoming-chain.png
+  laid cards 429 keys
+  opened cards bundle ok, started {"scale":1.25,"w":1536,"h":730} window [1536,730,1.25]
+  signed in ad2 Hunter 
+ROW PASS | G4 a hiding tick → Squadrons → the "Users" entry pressed (not a jump): the tick untouched, Outgoing still "Nobody matches." | {"cur":"admin","filterLit":true,"button":"Filter · 1","find":"","lit":["people"],"emptied":{"people":false,"outgoing":true,"incoming":false,"others":true},"showing":"Showing 23 of 59 · Clear"} | G4-back-by-users-entry.png
+ROW PASS | G4 …then Squadrons → Outgoing pressed: the tick goes | {"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["outgoing"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null} | G4-then-outgoing-jumped.png
+ROW RECORD | G4 RECORD (Fable 57 a): what the page says after the ticks went — the "Showing…" line, a passing note | {"showing":null,"note":""} | G4-then-outgoing-jumped.png
+ROW PASS | G4 (Fable 57 b) Squadrons and back by the "Users" entry: the ticks stay gone | {"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null} | 
+ROW PASS | G4 (Fable 57 d) the ticks' going is no Undo step: Undo is as it was before the jump | {"undo0":{"disabled":true,"title":"Undo"},"undo1":{"disabled":true,"title":"Undo"}} | 
+  signed in ad2 Hunter 
+ROW RECORD | G4 RECORD (Fable 57 c): after a reload, the Filter | {"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null} | G4-after-reload.png
+ROW PASS | G4 (Fable 57 c) after a reload the ticks are not back | {"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null} | 
+  laid world 411 keys
+  opened world bundle ok, started {"scale":1.25,"w":1536,"h":730} window [1536,730,1.25]
+  signed in ad2 Hunter 
+ROW PASS | G5 with nobody leaving or joining, Squadrons' column has no Outgoing or Incoming jump (no false destination) | {"col":"people:People 61 | others:From other squadrons 0"} | 
+ROW PASS | G5 "From other squadrons" empty (0) → its jump pressed with a tick on: the tick stays (a group with nobody in it keeps them); Users open there | {"jump":{"k":"others","t":"From other squadrons 0","on":false,"cur":null,"off":false,"dis":null,"y":198,"x":380.4,"w":182,"h":28},"cur":"admin","filterLit":true,"button":"Filter · 1","find":"","lit":["others"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":"Showing 24 of 61 · Clear"} | G5-empty-others-jumped.png
+ROW PASS | G5 People hidden whole by Personnel + IP → People pressed from Squadrons: the ticks go | {"pre":true,"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null} | 
+  laid cards 429 keys
+  opened cards bundle ok, started {"scale":1.25,"w":1536,"h":730} window [1536,730,1.25]
+  signed in ad2 Hunter 
+ROW FAIL | G6 (b) Outgoing folded shut, a tick hiding it whole → its jump from Squadrons: the ticks go AND Outgoing opens on its man | {"exp0":"true","exp1":"false","exp2":"true","out":[],"cur":"admin","filterLit":false,"button":"Filter","find":"","lit":["outgoing"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":false},"showing":null} | G6-b-folded-outgoing-jumped.png
+ROW RECORD | G6 (a) RECORD: 142's ticks, 149 picked on Squadrons, People pressed — the squadron shown and the ticks | {"column":"people:People 9 | incoming:Incoming 1 | others:From other squadrons 3","unitNow":"149TALON","cur":"admin","filterLit":true,"button":"Filter · 1","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":true},"showing":"Showing 4 of 9 · Clear"} | G6-a-149-people-jumped.png
+ROW PASS | G6 (a) the page that opens is 149's, at People, the search empty | {"unitNow":"149TALON","cur":"admin","filterLit":true,"button":"Filter · 1","find":"","lit":["people"],"emptied":{"people":false,"outgoing":false,"incoming":false,"others":true},"showing":"Showing 4 of 9 · Clear"} | 
+  laid cards 429 keys
+  opened cards bundle ok, started {"scale":3,"w":402,"h":874} window [402,874,3]
+  signed in ad2 Hunter 
+ROW PASS | G7 phone: on Users the row of jumps, each pressed with a tick hiding Outgoing whole — the tick never goes, the search untouched | {"row4":["people","outgoing","incoming","others"],"outs":[{"k":"people","filterLit":true,"find":""},{"k":"outgoing","filterLit":true,"find":""},{"k":"incoming","filterLit":true,"find":""},{"k":"others","filterLit":true,"find":""}]} | 
+  pressAt: off screen .adm-back -1202
+  adminCat: none Squadrons
+ROW FAIL | G7 phone: another Admin page (Squadrons) shows no jumps | {"col":0,"row":4} | G7-phone-squadrons.png
+  pressAt: off screen .adm-back -1202
+  adminCat: none Users
+ROW PASS | G7 phone: back by the "Users" entry — the tick still on | {"cur":"admin","filterLit":true,"button":"Filter · 1","find":"","lit":["others"],"emptied":{"people":false,"outgoing":true,"incoming":false,"others":true},"showing":"Showing 23 of 59 · Clear"} | 
+
+18 PASS · 2 FAIL · 3 RECORD · 1 NOT WALKED
+exit 0

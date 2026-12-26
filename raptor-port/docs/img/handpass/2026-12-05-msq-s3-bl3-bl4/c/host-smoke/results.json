@@ -1,0 +1,123 @@
+{
+ "lot": "host-smoke",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T02:54:17.216Z",
+ "results": [
+  {
+   "id": "help-headings",
+   "verdict": "RECORD",
+   "saw": {
+    "help": [
+     "Report a problem",
+     "Spotted something wrong, or something that could work better? The schedulers see every report.",
+     "Bug reports",
+     "No reports yet."
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "badge-149",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Saber · Admin"
+   },
+   "pics": []
+  },
+  {
+   "id": "boxes-149",
+   "verdict": "RECORD",
+   "saw": {
+    "boxes": [
+     {
+      "k": "cur",
+      "d": "0",
+      "opts": [
+       "— name —",
+       "Condor",
+       "Falcon",
+       "Gannet",
+       "Harrier",
+       "Heron",
+       "Kestrel",
+       "Merlin",
+       "Osprey",
+       "Raven",
+       "Shrike"
+      ]
+     },
+     {
+      "k": "sked",
+      "d": "0",
+      "opts": [
+       "— name —",
+       "Kestrel",
+       "Saber · 142"
+      ]
+     },
+     {
+      "k": "plan",
+      "d": "0",
+      "opts": [
+       "— name —",
+       "Kestrel",
+       "Saber · 142"
+      ]
+     },
+     {
+      "k": "appr",
+      "d": "0",
+      "opts": [
+       "— name —",
+       "Kestrel",
+       "Saber · 142"
+      ]
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "signin-ad9",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Kestrel · Admin"
+   },
+   "pics": []
+  },
+  {
+   "id": "signin-us",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Ranger · Member"
+   },
+   "pics": []
+  },
+  {
+   "id": "signin-us9",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Osprey · Member"
+   },
+   "pics": []
+  },
+  {
+   "id": "signin-ad2",
+   "verdict": "RECORD",
+   "saw": {
+    "badge": "Hunter · Admin"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}
