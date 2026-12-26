@@ -20,6 +20,18 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/nice-pascal-b612fe -->
+### CHAT 610: THE PLAN FOR "N NEW" ([DRAFT-COUNT-HANDOVER]), taking over from chat 606: THE NIGHT OF 27 Dec 26 — verify before use
+- **After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).** Compactions so far: none.
+- **His go, 27 Dec, 02:33:** "Go medium", to jobs 1 to 4; his `/overnight 10` was typed at 02:28, so the night ends about 12:28, the last hour for the report. Nothing merges; no app file changes; "new" stays out (D4585).
+- **The jobs, in order.** (1) The plan, by this chat: `raptor-port/docs/superpowers/plans/2026-12-27-n-new-plan.md`. (2) A trial of its hardest parts in a private copy, `D:/raptor-work/610/trial` (the release's code at 340ee7b0d9), tests only, by a fresh Opus. (3) Two readers, blind to each other: Astra, not session 01a2b2e7-0b4e-7120-b901-9f81307d9c54, and a fresh Opus; one round; the host checks each find. (4) Pictures of anything he would see and one page of his choices, by a fresh Opus, reviewed by another before he sees it. All on high.
+- **His answers:** the two-day try on the practice database, "1 yes" (`raptor-port/docs/superpowers/briefs/2026-12-26-new-by-saved-copy/chat-610-his-words.md`); chat 609 builds it, a fresh chat runs it in his next sitting and sends the result here.
+- **Read first:** `chat-606-where-it-stands.md` and `chat-606-astra-design.md` in that folder; his parked rules, `rules-parked.md` in the same folder on branch `claude/draft-count-handover-360`; the two code surveys and the running notes in `D:/raptor-work/610/` (`report-comparison.md`, `report-recording.md`, `state.md`).
+- **Keep off:** the release (chat 601), the multi-squadron build (chat 603).
+- **Questions waiting for him:** none yet.
+- **Rulings:** none new · **Reads owed:** none · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/ask-gate-594 -->
 ### CHAT 597: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4573): LIVE since 26 Dec 26; the judge failed its last try and is dropped — written 26 Dec 26 — verify before use
 - **State:** live with pull request 1068, in force in every chat on his PC, those already open too (its log: refused in chat 592 at 02:16, in 598 at 02:19). Sheet: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`; design and trials: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`, `2026-12-25-ask-gate-trials.md`.
@@ -27,13 +39,6 @@ the later merge keeps both (D78).
 - **Left, all in the backlog item:** Astra's reads of the design and the code (back 27 Dec, 05:58); `score` on 8 Jan 27, then his yes or no that the checker replaces the by-hand check (D4235), which stands until then.
 - **Others:** chat 599 (the multi-squadron guard, from 596) is told to bring `main` in and join the list's `undo-inputs` line with `undo-contract.md` §4.
 - **Rulings:** none new; next free D4574 (check every branch) · **Next chat number:** 600 · **Model:** Opus 5.6, high. The running log: `D:/raptor-work/597/state.md`.
-<!-- /now -->
-
-<!-- now:claude/serene-vaughan-8e6637 -->
-### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished 25 Dec 26, its records live on his "merge live" of that day (pull request 1066) — verify before use
-- **State:** done. A helper type that starts at 53,000 tokens, not 96,000, was tried on one real build beside the usual one: 3% dearer, and one small fault the other lacked. Dropped; its file is not in the project or in his personal Claude folder. All of it: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.
-- **Left by it:** a written fix for [BOARD-COUNT-HELD], on `claude/board-count-held-591` and `claude/count-in-place-591`, neither checked nor merged; the item says which part of each to take.
-- **Rulings:** none; his one-off yeses are in the plan · **Limit raised (D3601):** the backlog 4168 to 4171, three lines added to two open items · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 594 (check the titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/peaceful-bose-1ec8c8 -->
