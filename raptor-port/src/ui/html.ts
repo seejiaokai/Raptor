@@ -875,8 +875,8 @@ export function moreSeats(di:any,base:any,ed:any){
 export const ADDZ=`<span class="addz" aria-hidden="true">+ add</span>`;
 /* [AL-LOOK] step 3a — A PLACE AN AMENDMENT EMPTIED KEEPS ITS MARK (his D2975, D2980, D3010; the fresh Fable's table,
    docs/superpowers/briefs/2026-12-01-al-look-step3a-table-fable.md). The mark of the emptied place's own key — published
-   (data-alc, older data-alo) or waiting (data-aln) — or '' when the place carries none: never the "OG" tag (a draft
-   day's, not an amendment's) and nothing on a draft day or a saved plan (alAttr's own rules), so a place never emptied
+   (data-alc, older data-alo) or waiting (data-aln) — or '' when the place carries none: nothing on
+   a draft day or a saved plan (alAttr's own rules), so a place never emptied
    on a published day draws byte-for-byte what it drew before. */
 export function goneAttr(key:any){const a=alAttr(key);return / data-al[cn]=/.test(a)?a:'';}
 /* [AL-LOOK] HIS D3066 (1 Dec 26, answering D3064's reading) — WHAT A SCREEN READER HEARS FOR A MARKED PUCK OR PLACE.
@@ -885,7 +885,7 @@ export function goneAttr(key:any){const a=alAttr(key);return / data-al[cn]=/.tes
    or the place carries, read from the mark it DRAWS — the attribute string alAttr / goneAttr gave it — so only the mark
    on screen is spoken: "changed in AL10" (newest or older alike: the number is spoken though the screen shows a dot),
    "changed, waiting to go out as AL11"; an emptied place "Empty, …" before it, never naming the man taken off. After
-   the name behind a comma. No mark — an untouched seat, a draft day's "OG" tag, an OIL-mode seat — gives '', so an
+   the name behind a comma. No mark — an untouched seat, a draft day's, an OIL-mode seat — gives '', so an
    unmarked week draws byte for byte what it drew. */
 export function alSaid(al:string,empty?:boolean):string{
   const w=/ data-aln="(\d+)"/.exec(al||''), c=/ data-alc="(\d+)"/.exec(al||'')
@@ -1546,8 +1546,7 @@ export function intimeLineHTML(t:any,css:readonly string[]){
    ALn for a published mark (that face's own book, inside a look back too), the issued version on screen for a waiting
    one — carries the key's mark; a line found there (once each, by its shown form, so a legacy "1200H" matches "12:00H")
    carries none. Where no line's words differ — a line deleted, or the lines only put in another order — every line left
-   carries it, so the change still shows (a choice put to him with the fix). The block keeps only a mark that is no amendment's (a
-   draft day's "OG" tag, as before). `block` is the block's attributes, `lines` each line's. */
+   carries it, so the change still shows (a choice put to him with the fix). The block keeps only a mark that is no amendment's. `block` is the block's attributes, `lines` each line's. */
 export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   const lines:any[]=(w&&w.intimes)||[], a=alAttr(`it:${di}.${gi}`), css=callsignsOf(w)
   if(!/ data-al[cn]=/.test(a))return {block:a,lines:lines.map(()=>'')}

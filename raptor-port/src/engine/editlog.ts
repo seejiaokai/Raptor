@@ -87,8 +87,8 @@ export type ELogRow = {
                       //   with none is the boot unit's (only the demo's stored data has none — D56)
   /* WHICH STEP, AND WHICH STEPS AN UNDO TOOK BACK ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; the plan
      docs/superpowers/plans/2026-12-11-draft-count-after-undo.md, its stored part read by a fresh Fable first, whose simpler
-     shape this is). A day's count is the NET change: a change and its Undo count nothing, and nothing else ties an Undo's
-     line to the lines it took back (ui/changesmodel.ts netLines reads these; the window still lists every line, D338) */
+     shape this is). Nothing else ties an Undo's line to the lines it took back: by it the Undo stands on the days,
+     and in the view, of what it plays (elogRowsForDates; histclass.ts; ui/changesmodel.ts linesFor). Every line is listed (D338) */
   step?: string       // the step (one person's command, as Undo knows it) whose line this is — elogStepId, given as the line is kept
   rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
   steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)

@@ -30,6 +30,7 @@ export type CLine = {
   title: string; text: string; from: string; to: string
   date: string | null
   key: string; iid?: string      // where a tap takes the schedule: the cell (a move — the place he reached), or the input
+  on?: string                    // a detail of an input, or its Undo made on no listed day: the first listed day the input stands on now
 }
 
 /* one row in words */
@@ -46,7 +47,16 @@ const onOf = (r: ELogRow) => (r.key && isPersonKey(r.key) && r.to && r.to !== '�
 const PAIR_MS = 1500
 
 /* the lines on any of `dates`, NEWEST FIRST, a move paired into one */
-export function linesFor(dates: string[]): CLine[] { return linesOf(elogRowsForDates(dates)) }
+export function linesFor(dates: string[]): CLine[] {
+  const live = elogInputDays(dates), rows = elogRowsForDates(dates), byStep = new Map<string, string>()
+  const standsOn = (r: ELogRow) => { const input = inputDetail(r); return input ? live.get(input)?.[0] : undefined }
+  for (const r of rows) { const on = r.step && standsOn(r); if (on) byStep.set(r.step!, on) }
+  return linesOf(rows).map(l => {
+    const r = l.rows[0]!, elsewhere = () => !dates.some(d => rowTouches(r, d))
+    const on = standsOn(r) || (r.steps && elsewhere() ? r.steps.map(s => byStep.get(s)).find(Boolean) : undefined)
+    return on ? { ...l, on } : l
+  })
+}
 function linesOf(rows: ELogRow[]): CLine[] {
   const out: CLine[] = []
   for (let i = 0; i < rows.length; i++) {
@@ -319,8 +329,9 @@ function entryOf(l: CLine, r: ELogRow, day?: string | null): Entry {
   return { ...base, text: ownWords(r, item), from: from === '—' ? '' : from, to }
 }
 /* the day an entry is filed under: the first of the window's days its line touches (a line spanning days — a leave begun
-   the week before — leads with its first day in this week; Fable F9), else its own day */
-const anchorOf = (r: ELogRow, days?: string[]) => (days && days.find(d => rowTouches(r, d))) || r.date
+   the week before — leads with its first day in this week; Fable F9), else its own day. A detail of an input is filed where the
+   input stands now (`on`), whatever day it was made on: moved since, its lines stood under two headings of one name (D345) */
+const anchorOf = (l: CLine, r: ELogRow, days?: string[]) => l.on || (days && days.find(d => rowTouches(r, d))) || r.date
 /* where in its item a man stood, by what his key says (Astra's final read, FR-03) — a seat ("#1 FCP", "Pax 2"); a crowd's
    place ("place 3", its crew index); a desk's or a ground row's main place ("place 1") and its extras (`.x0` → "place 2");
    never the row's own number */
@@ -336,8 +347,8 @@ export function entriesOf(l: CLine, days?: string[]): Entry[] {
   if (l.rows.length === 2) {
     /* a paired move: the row that put him on, and the row that took him off */
     const on = l.rows.find(r => r.key === l.key) || l.rows[1]!, off = l.rows.find(r => r !== on)!
-    const iOn = itemOf(on, anchorOf(on, days)), iOff = itemOf(off, anchorOf(off, days)), man = elogVal(on, 'to')
-    const at = (r: ELogRow, item: Item) => ({ line: l, row: r, item, title: item.title, detail: item.detail, from: '', to: '', key: r.key, t: l.t, seq: r.seq, date: anchorOf(r, days) })
+    const iOn = itemOf(on, anchorOf(l, on, days)), iOff = itemOf(off, anchorOf(l, off, days)), man = elogVal(on, 'to')
+    const at = (r: ELogRow, item: Item) => ({ line: l, row: r, item, title: item.title, detail: item.detail, from: '', to: '', key: r.key, t: l.t, seq: r.seq, date: anchorOf(l, r, days) })
     /* moved WITHIN one item (a seat to another seat of the same jet, a place to another in one crowd) is ONE entry —
        "Echo moved", its two places as from → to (Fable F2) */
     if (iOn.id === iOff.id) return [{ ...at(on, iOn), detail: '', text: `${man} moved`, from: placeOf(off, iOff), to: placeOf(on, iOn) }]
@@ -346,7 +357,7 @@ export function entriesOf(l: CLine, days?: string[]): Entry[] {
       { ...at(off, iOff), text: `${man} moved out to ${shortTitle(iOn.title, iOff.title)}`, move: 'out' },
     ]
   }
-  const r = l.rows[0]!, date = anchorOf(r, days)
+  const r = l.rows[0]!, date = anchorOf(l, r, days)
   return [{ ...entryOf(l, r, date), date }]
 }
 /* in the week view the day leads every item ("Mon · Programme · SODB") */

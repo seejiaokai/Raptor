@@ -83,6 +83,16 @@
 
 ## The reads
 
+**"New" out, before the join (d4de85754f), three fresh, blind readers, all on high.** Reports: `D:/raptor-work/601/reports/read-out-1.md` to `-3.md`.
+
+| Seat | Reader | Found | Reproduced |
+|---|---|---|---|
+| 1, the saved record | Opus | an input changed, then moved, listed under a day it has left, or under two headings; its Undo too | yes; mended, `changes-moved-input.test.tsx` |
+| 2, from press to result | Fable | the same fault, blind to seat 1; words and test selectors of "new" left behind | yes; mended; tidied |
+| 3, who may act, his rulings, the tests | Opus | no fault in the app; one rule left without a test (D4190) | the test added, seen to fail |
+
+**The better "pending"** (4368f89d33): one Astra, one Fable, one Opus, in chat 604, still reading. Astra's: three finds, one filed as a known limit ([DRAFT-COUNT-PREEXISTING] 10), two being mended.
+
 ## What was not walked, and why
 
 ## Gates

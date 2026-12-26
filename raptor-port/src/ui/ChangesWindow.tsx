@@ -137,7 +137,7 @@ function useLayoutWatch(open: boolean) {
    out" gives way to that day's list, Hide and Show trade places — and the keys on it were left nowhere, so the next Tab
    started again from the page's top, or on the Scheduler Board from the board's first button. They go to the tab that is on
    (the phone bar's one button), where the press has just shown its result. Only when the control the keys were on is gone
-   or greyed and the keys went nowhere else: a press elsewhere, or a control that sent them on itself, is left alone. */
+   and the keys went nowhere else: a press elsewhere, or a control that sent them on itself, is left alone. */
 function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
   const on = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {

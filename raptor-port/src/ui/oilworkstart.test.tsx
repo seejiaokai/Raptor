@@ -29,7 +29,7 @@ import { boardSignHTML } from './board'
 import { pendListHTML, oilShiftNote } from './pendlist'
 import { oilDayFigures, oilEligible } from './oilmode'
 
-const PEND_CHIP = '.dpend:not(.dnew):not(.dchg)'
+const PEND_CHIP = '.dpend:not(.dchg)'
 const SAT = 5
 const RULES0 = { reportLead: VCONF.reportLead, debrief: VCONF.debrief, oilFullMin: VCONF.oilFullMin }
 const hooks0 = { earn: HOOKS.oilEarningDay, iso: HOOKS.oilDayISO, sent: HOOKS.oilSentinel }

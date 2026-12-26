@@ -486,7 +486,7 @@ function place(b: HTMLDivElement, el: HTMLElement) {
    string is written, never in the string: the dense surfaces are string-diffed and parity-gated, and a per-cell marker
    in the builders would be one more place a new builder could forget (the roll-call's lesson). Only where it differs
    (no style churn); History off takes every dot down. A version or saved-plan LOOK wears none (`.pv-frozen` on the
-   board, `.preview` on the week — a document, not your history; the OG tag's P4 rule). The paint is scheduler.css
+   board, `.preview` on the week — a document, not your history). The paint is scheduler.css
    `[data-histdot]`. */
 let DOTS_UP = false
 export function refreshHistDots(root: ParentNode | null | undefined) {
