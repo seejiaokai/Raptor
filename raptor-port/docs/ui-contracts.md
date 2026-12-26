@@ -1557,12 +1557,18 @@ where a day arrow lands one (D2295); then a strip above or below the window; the
 day; then a place that only just holds it. **Where none of these shows the box whole, the same steps bring its START in sight:
 its first 240 pixels, the ring's leading corner and the words' beginning** (26 Dec 26, redesigned after the walk: a wave's
 In-time line, as wide as the board, went flush under the top bar, its ring cut, to show 1.3% more of itself). Not even its start
-can be clear: the middle, its day resting, unless another place shows a fifth more of it. The top and foot bars, the ALL AVAIL
-window, the CREW / AIRCREW tab, the week's side arrows and a passing note count as covering. What scrolls is found by what
-scrolls, never by name: in a phone's Desktop layout the board itself goes sideways. The window never moves or changes size. A
+can be clear: the middle, its day resting, unless another place shows a fifth more of the whole box. **The landing looks** (26 Dec
+26, the last redesign): once the box has stood still the same rule is asked again of the page as it then is, and the page itself is
+asked what is drawn over the box; it moves on only if that shows more, the ring made afresh, four looks at most, and ends the moment
+he takes the page or presses another line. So a press while the last one's glide still runs, or a panel no list names, cannot leave
+a change out of sight. The top and foot bars, the ALL AVAIL window, the CREW / AIRCREW tab, the week's side arrows and a passing
+note are known to cover before the first move. A phone's crew list, pulled out, goes back to its tab for the landing. What scrolls
+is found by what scrolls, never by name, and what bounds the sight is the screen and the box that scrolls, never a box that moves
+with the change: in a phone's Desktop layout the board itself goes sideways. The window never moves or changes size. A
 warning's own jump keeps `highlights.ts bringIntoView`. What still lands under the window: the far end of a line no place shows
-whole, and a hidden warning's own line in Live Checks. The ring is an outline, over whatever stands in the box, and a cell that
-would cut it lets it out while it shows (`.chgroom`, `interactions.ts cutting`). Pins: `changeland-dom.test.ts`; `changeland.test.ts`; `e2e/changeswin.spec.ts` ("lands clear of the window", "the ring … is whole").
+whole, a hidden warning's own line in Live Checks on a desktop's board, and the board's very last row on a phone, whose list ends
+under the window's bar. The ring is an outline, over whatever stands in the box, and a cell that
+would cut it lets it out while it shows (`.chgroom`, `interactions.ts cutting`). Pins: `changeland-dom.test.ts`; `changeland.test.ts`; `e2e/changeswin.spec.ts` ("lands clear of the window", "comes in sight wherever the board stands", "still glides from the last one", "the ring … is whole").
 
 **On View-only Sched the same press lands too (`[VIEWONLY-CHANGE-JUMP]`, 25 Dec 26 — D99, D107, D4572).** Its boxes print no address,
 and still print none: at the press `viewland.ts readOnlyDay` has the page's own builder draw the day once more, off screen, with

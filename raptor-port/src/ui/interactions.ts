@@ -114,7 +114,7 @@ function jumpToWarnLine(k: string, di: any) {
     if (board && root && /^(auto|scroll|overlay)$/.test(getComputedStyle(board).overflowY)) {
       const r = row.getBoundingClientRect(), b = root.getBoundingClientRect()
       root.scrollTo({ top: root.scrollTop + (r.top - b.top) - (b.height - r.height) / 2, behavior: 'smooth' })
-    } else landChange(row, onBoard ? null : document.getElementById(warnWeekId()))
+    } else landChange(row, onBoard ? null : document.getElementById(warnWeekId()), () => flashChange(row, di))
     flashChange(row, di)
   }, 0)
 }
@@ -327,16 +327,17 @@ export function jumpToChange(key: string | string[], di: any) {
     /* the bubble is up first, so the smooth scroll's own events re-anchor it
        the whole way in (histbubble's document-level scroll listener) */
     if (onBoard && !onRow) pinHistBubAt(el)
-    landChange(el, onBoard ? null : document.getElementById(warnWeekId()))
+    landChange(el, onBoard ? null : document.getElementById(warnWeekId()), () => flashChange(el, di))
     flashChange(el, di)
   }, 0)
 }
 /* THE CELLS THAT WOULD CUT THE RING (25 Dec 26): it is drawn just outside the box, and some cells of the week hide what
    passes their edge — a remark's cell is exactly its box, a wave's frame exactly its In-time lines — so a phone's ring
    lost its sides. Those cells let it out while it shows (03-week.css .chgroom); nothing in them moves or changes size.
-   Never the day itself, nor a frame that scrolls and has something to scroll: let out, it would jump back to its start. */
+   Never the day itself, nor a frame that scrolls and has something to scroll: let out, it would jump back to its start. On
+   the board too, whose wave cuts its In-time line's left and right the same way (the walk of 26 Dec 26). */
 function cutting(el: HTMLElement): HTMLElement[] {
-  const out: HTMLElement[] = [], b = el.getBoundingClientRect(), day = el.closest('.day')
+  const out: HTMLElement[] = [], b = el.getBoundingClientRect(), day = el.closest('.day, .sb-board')
   for (let p = el.parentElement; day && p && p !== day; p = p.parentElement) {
     const s = getComputedStyle(p), q = p.getBoundingClientRect()
     if (s.overflowX === 'visible' && s.overflowY === 'visible') continue

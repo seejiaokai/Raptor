@@ -2,7 +2,7 @@
    real page's own measures at 1229 × 800: days 564 apart, the changes window at 833–1213 by 111–671, the bars' edges at 57
    and 765. Where the box stands on a real page is e2e/changeswin.spec.ts. */
 import { describe, expect, it } from 'vitest'
-import { placeClear, type Box, type Room } from './changeland'
+import { inSight, placeClear, type Box, type Room } from './changeland'
 
 const at = (left: number, top: number, width: number, height: number): Box => ({ left, top, right: left + width, bottom: top + height })
 const WIN = at(833, 111, 380, 560)
@@ -116,6 +116,63 @@ describe('a pressed change lands in sight', () => {
        the list goes, which here is where it stands */
     const tall = at(900, 300, 120, 60)
     expect(rest(tall, room({ ...BOARD, view: { ...BOARD.view, right: 1229 }, up: 0, down: 2000 }))).toEqual(tall)
+  })
+  /* THE SECOND WALK (26 Dec 26, its step 4): the window at the Board's left edge, under the bar, lies over the start of a day
+     note wherever the note can stand. It was sent flush under the top bar for a sliver of that start, 23% of it in sight */
+  it('its start under the window whatever is done: it stays where the most of the whole box is read, not where a sliver of its start is', () => {
+    const note = at(82, 295, 732, 24), covers = [at(10, 120, 380, 560)]
+    expect(rest(note, room({ ...BOARD, covers, up: 0, down: 2184 }))).toEqual(note)
+    expect(rest(at(82, -500, 732, 24), room({ ...BOARD, covers, up: 795, down: 1389 })).top).toBe(295)
+  })
+  it('…and where another place leaves no less of it to read, a good deal more in sight decides: the window made large there', () => {
+    /* its right end is read at any height; just under the bar the window leaves 9 pixels of the rest and its ring as well */
+    const win = at(10, 115, 640, 675), q = rest(at(82, 295, 732, 24), room({ ...BOARD, covers: [win], up: 0, down: 2184 }))
+    expect([q.left, q.top - 3]).toEqual([82, 106])
+  })
+  /* THE READ OF THE SECOND BUILD (26 Dec 26): 175 of 38,958 weeks drawn at random held a place only 5 to 15 pixels wider than
+     the box, and it was missed: only the heights were tried with no air */
+  it('a gap that only just holds the box and its ring sideways is found, and one that holds the box alone', () => {
+    const b = at(900, 393, 128, 14), r = (gap: number) => room({ covers: [at(0, 57, 500, 708), at(500 + gap, 57, 729 - gap, 708)], stops: [564, 0], free: [0, 3384] })
+    expect(rest(b, r(136)).left).toBeCloseTo(505, 5)
+    expect(inSight(rest(b, r(136)), r(136))).toBe(4)
+    expect(inSight(rest(b, r(130)), r(130))).toBe(3)
+  })
+  it('the ring counts at the screen’s side too: a day on, where the week can pan; not where it cannot', () => {
+    const b = at(1100, 200, 128, 14), r = room({ covers: [], stops: [564, 0] })
+    expect(placeClear(b, r)).toEqual({ dx: 564, dy: 200 - (57 + 765 - 14) / 2 })
+    /* a phone's day from edge to edge */
+    expect(placeClear(at(1, 200, 400, 14), room({ view: at(0, 57, 402, 700), covers: [], stops: [0], free: null }))).toEqual({ dx: 0, dy: 0 })
+  })
+  it('what is in sight is told in five steps: the whole and its ring, the whole, the start and the ring’s, the start, nothing', () => {
+    const r = room({ covers: [at(500, 57, 729, 708)] })
+    expect([at(100, 200, 300, 14), at(198, 200, 301, 14), at(100, 200, 600, 14), at(259, 200, 600, 14), at(480, 900, 600, 14)].map(b => inSight(b, r))).toEqual([4, 3, 2, 1, 0])
+    /* and of a box whose start is under something, half the share of it that shows: never as much as a start */
+    expect(inSight(at(260, 200, 480, 14), room({ covers: [at(0, 57, 500, 708)] }))).toBeCloseTo((743 - 500) / 486 / 2, 5)
+  })
+  it('no place is missed: over 3,000 pages drawn at random, wherever some place shows the box or its start, the rule rests it in one as good', () => {
+    let seed = 598, found = 0
+    const rnd = (lo: number, hi: number) => {
+      seed = (seed + 0x6D2B79F5) | 0
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+      return lo + Math.floor(((t ^ (t >>> 14)) >>> 0) / 4294967296 * (hi - lo + 1))
+    }
+    for (let n = 0; n < 3000; n++) {
+      const day = rnd(0, 6), front = rnd(0, 6), stops = [day, ...[0, 1, 2, 3, 4, 5, 6].filter(d => d !== day)].map(d => (d - front) * 564)
+      const b = at(20 + (day - front) * 564 + rnd(0, 300), rnd(-900, 1600), rnd(0, 3) ? rnd(20, 240) : rnd(241, 540), rnd(12, 60))
+      const covers = Array.from({ length: rnd(1, 3) }, () => at(rnd(-50, 1100), rnd(0, 700), rnd(40, 900), rnd(40, 700)))
+      const r = room({ covers, up: rnd(0, 1200), down: rnd(0, 1200), stops, free: rnd(0, 1) ? [-front * 564, (6 - front) * 564] : null })
+      const p = placeClear(b, r), got = inSight(rest(b, r), r)
+      expect(p.dy >= -r.up && p.dy <= r.down, `page ${n}: within what scrolls`).toBe(true)
+      if (inSight(b, r) === 4) expect(p, `page ${n}: in sight, so it stays`).toEqual({ dx: 0, dy: 0 })
+      let best = 0
+      for (let k = 0; k < 250; k++) {
+        const dx = r.free && rnd(0, 1) ? rnd(r.free[0], r.free[1]) : stops[rnd(0, 6)]!, dy = rnd(-r.up, r.down)
+        best = Math.max(best, Math.floor(inSight({ left: b.left - dx, right: b.right - dx, top: b.top - dy, bottom: b.bottom - dy }, r)))
+      }
+      if (best) found++
+      expect(got, `page ${n}`).toBeGreaterThanOrEqual(best)
+    }
+    expect(found, 'pages with a place to find').toBeGreaterThan(2000)
   })
   it('a box taller than the screen comes to the middle, as before', () => {
     const b = at(40, 900, 400, 2000)

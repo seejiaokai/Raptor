@@ -967,7 +967,8 @@ for (const [w, h] of [[1229, 800], [1536, 730]] as const) for (const on of ['vie
     await changeEachKind(page)
     await openAllChanges(page, on)
     for (const key of LANDS) {
-      /* the board cannot pan, and an In-time box is as wide as the board: its right end stays under a window as tall as the screen */
+      /* the board cannot pan, and an In-time box is as wide as the board: its right end stays under a window as tall as the
+         screen. Its start is what is brought in sight — the case after this one */
       if (on === 'board' && key.startsWith('it:')) continue
       const at = await pressAndRest(page, key)
       expect(at, `${key} landed`).toBeTruthy()
@@ -979,6 +980,87 @@ for (const [w, h] of [[1229, 800], [1536, 730]] as const) for (const on of ['vie
     }
   })
 }
+/* THE LANDING LOOKS (26 Dec 26, the last redesign). A walk and a read had found presses that came to rest out of sight, and
+   each time because the move was worked out once from a picture of the page that was wrong. So these ask only what he would:
+   once the page has stood still a second, is the box — or its first 240 pixels, where it is wider than its room — on the
+   screen with its ring, and does a press at any point of it land on the schedule and not on something over it? */
+async function inSight(page: Page, key: string, then: { key: string; after: number } | null = null) {
+  return page.evaluate(async ([key, then]) => {
+    const wait = (ms: number) => new Promise(r => setTimeout(r, ms)), w = window as any
+    const press = async (key: string) => {
+      const show = document.querySelector('.cw-show'); if (show) { (show.closest('button') as HTMLElement).click(); await wait(60) }
+      const line = [...document.querySelectorAll<HTMLElement>('.chgwin button.cw-l')].find(e => w.posKey(e.dataset.cwkey || '') === key)
+      if (!line) throw new Error('no line for ' + key)
+      document.querySelectorAll('.chgflash').forEach(e => e.classList.remove('chgflash'))
+      line.click()
+      for (let i = 0; i < 60; i++) { await wait(10); const el = document.querySelector<HTMLElement>('.chgflash'); if (el) return el }
+      throw new Error('nothing marked for ' + key)
+    }
+    let el = await press(key)
+    if (then) { await wait(then.after); el = await press(then.key) }
+    let last = '', same = 0
+    for (let i = 0; i < 120 && same < 20; i++) { const q = el.getBoundingClientRect(), s = q.left + ',' + q.top; same = s === last ? same + 1 : 0; last = s; await wait(50) }
+    const q = el.getBoundingClientRect(), l = q.left - 2.5, t = q.top - 2.5, r = Math.min(q.right, q.left + 240) + 2.5, b = q.bottom + 2.5, over = new Set<string>()
+    for (let i = 0; i <= 30; i++) for (let j = 0; j <= 4; j++) {
+      const hit = document.elementFromPoint(l + (r - l) * i / 30, t + (b - t) * j / 4), sheet = el.closest('.sb-board, .week')!
+      if (!hit) over.add('the edge of the screen'); else if (!sheet.contains(hit)) over.add(String(hit.closest('[id]')?.id || hit.className))
+    }
+    return [...over]
+  }, [key, then] as const)
+}
+for (const [w, h] of [[1229, 800], [1536, 730]] as const) test(`the board's In-time line, wider than its room: its start is in sight, from the board's top and from its foot, and the wave lets its ring out — ${w} wide`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h })
+  await changeEachKind(page)
+  await openAllChanges(page, 'board')
+  for (const foot of [false, true]) {
+    await page.evaluate(foot => { const b = document.querySelector('.sb-boardwrap')!; b.scrollTo({ top: foot ? b.scrollHeight : 0, behavior: 'instant' }) }, foot)
+    expect(await inSight(page, 'it:1.0'), foot ? 'from the foot' : 'from the top').toEqual([])
+  }
+  /* the wave's frame cut the ring's left side off (the walk of 26 Dec 26); let out while the ring shows, it moves no box */
+  await pressAndRest(page, 'it:1.0', false)
+  const r = await page.evaluate(() => {
+    const el = document.querySelector('.chgflash')!, wave = document.querySelector('.chgroom')!, boxes = [...document.querySelectorAll('.sb-board *')]
+    const read = () => boxes.map(e => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.width, q.height].join() })
+    const out = getComputedStyle(wave).overflowX, let_ = read(); wave.classList.remove('chgroom'); const cut = read(); wave.classList.add('chgroom')
+    return { holds: wave.contains(el), out, moved: let_.filter((v, i) => v !== cut[i]).length }
+  })
+  expect(r).toEqual({ holds: true, out: 'visible', moved: 0 })
+})
+for (const size of ['at its own size', 'pinched to 1.3'] as const) test(`a phone, the board in its Desktop layout ${size}: a change comes in sight wherever the board stands — its left, its middle, the crew list at its far right`, async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, viewport: { width: 402, height: 874 }, hasTouch: true, deviceScaleFactor: 2 })
+  const page = await context.newPage()
+  await changeEachKind(page)
+  await page.evaluate(() => (window as any).openScheduler(1))
+  await page.locator('#sbMore').tap(); await page.locator('button:visible', { hasText: 'Desktop layout' }).first().tap()
+  await expect(page.locator('#schedBoard')).toHaveClass(/sb-wide/)
+  await page.locator('#sbHist').tap()
+  await page.locator('.chgwin .win-tab', { hasText: 'All changes' }).tap()
+  await page.locator('.chgwin .cw-view button', { hasText: 'Everything' }).tap()
+  if (size !== 'at its own size') expect(await page.evaluate(async () => {
+    const m = document.querySelector('.sb-main')!
+    const fire = (type: string, d: number | null) => { const ts = d == null ? [] : [-1, 1].map((k, i) => new Touch({ identifier: i, target: m, clientX: 201 + k * d / 2, clientY: 300 })); m.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: ts, targetTouches: ts, changedTouches: ts })) }
+    fire('touchstart', 100); for (const d of [110, 120, 130]) { fire('touchmove', d); await new Promise(r => requestAnimationFrame(r)) } fire('touchend', null)
+    await new Promise(r => setTimeout(r, 300)); return +(+(getComputedStyle(m) as any).zoom).toFixed(2)
+  }), 'the day is pinched larger').toBe(1.3)
+  for (const at of [0, .5, 1]) for (const key of ['fr:1.0.0.0', 'gr:1.0.rmks', 'it:1.0', 'dn:1.0']) {
+    await page.evaluate(at => { const b = document.getElementById('schedBoard')!; b.scrollTo({ left: at * (b.scrollWidth - b.clientWidth), behavior: 'instant' }) }, at)
+    expect(await inSight(page, key), `${key}, the board ${at * 100}% across`).toEqual([])
+  }
+  await context.close()
+})
+test('a line pressed while the page still glides from the last one: the second change is in sight at the end, on the board and on Edit Schedule', async ({ page }) => {
+  await page.setViewportSize({ width: 1229, height: 800 })
+  await changeEachKind(page)
+  for (const on of ['board', 'editsched'] as const) {
+    await openAllChanges(page, on)
+    for (const after of [40, 110, 200]) {
+      await page.evaluate(() => { document.querySelector('.sb-boardwrap')?.scrollTo({ top: 0, behavior: 'instant' }); scrollTo({ top: 0, behavior: 'instant' }) })
+      /* the ground programme stands far down the day; the common programme is in sight at its top */
+      expect(await inSight(page, 'gr:1.0.rmks', { key: 'ap:1.1.rmks', after }), `${on}, ${after} ms after`).toEqual([])
+    }
+    if (on === 'board') { await page.locator('.chgwin .win-x').click(); await page.locator('#sbDone').click() }
+  }
+})
 test('the window dragged to the left, and made large: a change still lands clear of it, a day resting where an arrow lands one', async ({ page }) => {
   await page.setViewportSize({ width: 1229, height: 800 })
   await changeEachKind(page)
