@@ -1258,3 +1258,16 @@ is always read from this file (the 16 Dec 26 review, chat 431).
 **Issue:** Each helper had its own copy of the project, but the scratch folder belonged to the session, so both wrote there. One emptied the other's output file and read lines of its results while finding out whose it was. The comparison held only because its fix was already written.
 **Suggested improvement:** In the section on writing the orders, say: name a scratch folder of its own for each helper, inside its own copy, above all where the helpers must not see each other's work.
 **Principle:** Helpers are independent only if everything they write to is separate, temporary folders included.
+
+### Observation 1662: A question lost its own example between the record and the page
+
+**Status:** OPEN
+**Date:** 27 Dec 26
+**Session context:** a page with one question for the owner, made overnight from an open point in a ruling's full row (numbered past 1661, on another branch)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** parked questions in the handoff block
+
+**Issue:** The full row's open point named one case (leave and a job at one hour). The handoff block restated it from memory as two cases, and the page's maker drew the second, which an older ruling had already settled. The page was well made and its pictures were real, so the chat's own look passed it. Only the second helper, who opened a ruling not on its list, caught it.
+**Suggested improvement:** Where the block parks a question, copy the open point word for word from the row that holds it and name the row. Before a page is drawn from it, run the example with each cause alone: if one of the two changes nothing by itself, the question is not the open one.
+**Principle:** A question is copied from its source, never retold; and an example with two causes is tried with each cause alone before it is asked.
