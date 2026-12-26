@@ -94,7 +94,15 @@ On 4368f89d33, all blind, on high, one brief: `D:/raptor-work/604/read-brief.md`
 
 - **Who reads, his word in this chat, 26 Dec 26, about 23:25:** *"we can remove 1 fable and use 1 astra instead of fable now."* Two Fables had been started in Astra's seats, since he had told chat 602 to ask him before any Astra run. So: **one Astra** on the arithmetic (his yes for this one read; any other needs a new one), **one Fable** on the printed day and the lines, **one Opus** on signatures, stored numbers, the switch off and security. The other Fable was stopped about 10 minutes in, before any report.
 - **Then, about 23:45, his word here:** *"u can use astra like whatt 601 is using"* (601: one Astra read of the finished count, after the readers' fixes). The agent's reading, told to him: the read running goes on, and one more after the fixes, run once between the two chats, by 601 on the joined code.
-- Reports and finds: to come.
+- **Astra** (`raptor-port/docs/superpowers/briefs/2026-12-26-release-b/read-1-astra.md`; its tests, run by the host: `D:/raptor-work/604/proof/zz-a1-1..3.test.ts`):
+
+| Find | Switch | Reproduced | What a person meets | Where it goes |
+|---|---|---|---|---|
+| 1 Two shared leaves, each with someone on his own hours, both deleted and filed again with people swapped between them: 5 for 4, by hidden ids. Or one such leave beside an ordinary one, the new leave's first person changed: 4 for 3 | ON | yes, 2 of its 4 cases | one too many; nothing hidden; rare | the third design of `ownparts.ts` to miss (Fable, then Opus on extra thinking): by D4551 stopped, and put to him |
+| 2 Someone leaves an ALL AVAIL crowd for a reason of its own, and a remark of his meeting is edited too: 2 for 3, the crowd's change rides on the remark | ON and OFF (in the live app) | yes, both | one change not said | to fix with the switch ON; OFF stays as it is, and leaves with the switch |
+| 3 A meeting filed again the same, but flagged red, beside someone's own part: counted, the line says only "changed" | ON | yes | a line that does not say what changed | to fix |
+
+- The Fable's and the Opus's reports: to come.
 
 ## Tests, breaks and gates
 
