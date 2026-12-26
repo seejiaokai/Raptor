@@ -309,7 +309,7 @@ R12–R23. Open for its page: Round 6's "does a late DET read LATE".
 picked freely where both are at one place, its SANS people included (D2091, D2145); the automatic
 "ACADEMICS · 149 / ATTACH" row at home once that squadron publishes, never pending there, a later change faint beside
 it, the home bell (D2149, D2160); the man's own bell and his read-only view; "Take him off …" from home (D2114); the
-cross-squadron people and sim checks, sims shown with the badge (D2108, D2181; `[SIM-OVERLAP-WARN]`'s other half); a
+cross-squadron checks of people, those on sims too, never of the sim itself; sims shown with the badge (D2108, D4582); a
 line judged by its own schedule's Logic, the stricter crew rest across two (D2109, D2161); days in a row and Insights'
 hours by his own squadron's (D2165); OIL for a day worked for both, one credit, his own squadron's values kept until it
 publishes again, its card showing old and new (D2183); the count "2 (142) 6 (149)" (D2096); the hand-filed Attach as

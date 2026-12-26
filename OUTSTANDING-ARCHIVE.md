@@ -9423,3 +9423,16 @@ By his D4314 a height is never a time. "FL240", "A200" and "A22" are safe; the T
 **DONE 26 Dec 26, pull request 965, live on his "merge live" (chats 595 and 598).** Every kind of change lands, a member and an admin, desktop and phone.
 **What:** on View-only Sched pick "Working draft — not issued", tap "1 pending", tap a changed In-time line: "That detail is not shown on this page", the page not moving, though the line is drawn further down; an admin and a member alike. By D99 and D107 a tap takes the view to the change. **Seen** by a walker with an In-time line (both sizes) and a formation's MSN box (desktop); Edit Schedule and the board go there. **Where:** `raptor-port/src/ui/interactions.ts jumpToChange` looks for the cell through `histbubble.ts findHistCell`, by the address an editable box carries; the read-only drawing prints none. **Repeated by the host** 22 Dec 26 (chat 532), an ordinary In-time line, desktop. **Met again** 25 Dec 26 (chat 590's walk): a "Day note" line too, a member, phone and desktop. **To do:** which kinds of change it covers, a failing test, the fix. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).**
 
+
+*Moved here 2026-12-26 by backlog-archive.mjs ([SIM-OVERLAP-WARN]). Forward facts: `raptor-port/docs/superpowers/specs/2026-11-16-multi-sqn-detachment-design.md`.*
+
+### [SIM-OVERLAP-WARN] Two sessions overlapping on one sim raise no warning (his D2181, 17 Nov 26, chat 103)
+**What:** on a day's schedule, two sessions on the same sim (AMT or OFT) at overlapping times — e.g. OFT 09:00–10:30
+and 10:00–11:00 — raise nothing: the checks compare people, never the device (host-checked in
+`raptor-port/src/engine/validate.ts`, 17 Nov 26). His D2181: overlapping sessions on one sim are warned, from one
+squadron or two. **Steps:** tests first; the warning's words and look drawn and shown to him before the build (D1625,
+something new he will see); a short walk. The cross-squadron half waits for the multi-squadron build ([MULTI-SQN-DESIGN]).
+**Place:** the schedule's next batch.
+**DRAWN 26 Dec 26 (chat 598), waiting for his yes to the look:** drawing 1 on https://claude.ai/artifact/Q5vrA7cvDZkFJiUtZEfiPS (private to him), branch `claude/drawings-598`, `raptor-port/docs/mock/2026-12-26-sim-overlap-insights-key/`, no pull request: it joins the branch that builds it.
+**CLOSED 26 Dec 26 by his D4582 (chat 600): no such warning, nothing to build; the drawing is not used.** The half that stays, the other squadron's sessions showing on yours, is under [MULTI-SQN-DESIGN].
+
