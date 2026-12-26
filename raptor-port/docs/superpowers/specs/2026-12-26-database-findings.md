@@ -3,14 +3,14 @@
 
 27 Dec 26. For the owner and every chat that designs a feature.
 
-**How far to trust this:** seen once or a few times, on a Microsoft trial account, with made-up data, on practice pages or a throwaway copy of Raptor. The workplace has its own rules and speed. Raptor's real database part is not built.
+**How far to trust this:** seen once or a few times, on a Microsoft trial account, with made-up data, on practice pages or a throwaway copy of TALON. The workplace has its own rules and speed. TALON's real database part is not built.
 
 ## 1. The answer
-So far, Raptor's plan works with Microsoft's database: nothing we tried was impossible, though some things work only in a certain way. Still open: people's rights at Microsoft, signing out, the Teams choices, what your IT side allows, and what can only be tried once built.
+So far, TALON's plan works with Microsoft's database: nothing we tried was impossible, though some things work only in a certain way. Still open: people's rights at Microsoft, signing out, the Teams choices, what your IT side allows, and what can only be tried once built.
 
 ## 2. By feature
 
-**Saving an edit: Works.** All 25 saves in the Raptor copy arrived whole, usually in 0.4 seconds. Typing and dragging did not wait.
+**Saving an edit: Works.** All 25 saves in the TALON copy arrived whole, usually in 0.4 seconds. Typing and dragging did not wait.
 *So when we build it:* save each edit at once, behind the screen, one after another, each all or nothing. A big save, such as a chart import (4.7 seconds), shows "still saving".
 
 **Two people at once: Works in this way.** Of two saves 0.001 seconds apart, one went in whole, the other was refused whole. Six of six saves from an old screen were refused. The practice page showed who was editing.
@@ -22,11 +22,11 @@ So far, Raptor's plan works with Microsoft's database: nothing we tried was impo
 **Postings on their date: Works.** With every page closed, a job at Microsoft posted out the man due that day and one overdue, not tomorrow's. One made to fail did not stop the others.
 *So when we build it:* one job for all that is due, never one for each posting. Every step can safely run twice; "done" is marked last. The job must tell somebody when it fails: Microsoft mostly sends only a weekly email.
 
-**Teams messages: Works in this way.** Each message our practice page saved was sent by one job within 3 to 23 seconds: to one person and to a group chat, by Microsoft's robot and by an ordinary account. Your locked iPhone showed all the words, and "Open Raptor" at the end opened Raptor. A message muted in the app was never sent; the others still came. Thirty at once all arrived: by the account in 33 seconds, by the robot in 5 minutes 24. The robot's messages come from "Workflows", the account's from the account's own name. A Yes/No question in Teams, started by hand, worked too, but the phone said only "Card".
-*So when we build it (your lean):* Raptor decides who is told and saves the finished sentence, ending with the link; one job sends it. Recommended: the unit's own account sends, named "Raptor". A muted message stays in Raptor's bell and never reaches the job. The first tap on a link asks each person which browser to use, and may ask which Microsoft account. A link to the exact question is not tried.
+**Teams messages: Works in this way.** Each message our practice page saved was sent by one job within 3 to 23 seconds: to one person and to a group chat, by Microsoft's robot and by an ordinary account. Your locked iPhone showed all the words, and the link at the end opened the app. A message muted in the app was never sent; the others still came. Thirty at once all arrived: by the account in 33 seconds, by the robot in 5 minutes 24. The robot's messages come from "Workflows", the account's from the account's own name. A Yes/No question in Teams, started by hand, worked too, but the phone said only "Card".
+*So when we build it (your lean):* TALON decides who is told and saves the finished sentence, ending with the link; one job sends it. Recommended: the unit's own account sends, named "TALON". A muted message stays in TALON's bell and never reaches the job. The first tap on a link asks each person which browser to use, and may ask which Microsoft account. A link to the exact question is not tried.
 
 **Photos and PDFs: Works in this way.** Six of six files, up to 8 MB, came back exactly the same, in 1.4 seconds at most. Microsoft still calls this "preview": not finished. A 3.8 MB test photo shrank to a readable 0.26 MB.
-*So when we build it:* shrink photos first. Show files a new way: Microsoft's usual safety rules blocked Raptor's present one.
+*So when we build it:* shrink photos first. Show files a new way: Microsoft's usual safety rules blocked TALON's present one.
 
 **The Tracker's charts: Works.** All 16 saves whole, Undo and Redo too. Export, delete and import brought every chart back (Chrome, PC).
 *So when we build it:* keep Export and Import exact; your charts move that way.
@@ -37,17 +37,17 @@ So far, Raptor's plan works with Microsoft's database: nothing we tried was impo
 **A logbook for "3 new": Works in this way.** One small line for every change, written in the same save, and a bookmark for each person. With the line inside the save, an edit took 0.34 seconds, without it 0.32; as a record of its own, 0.39. A week still showed after 0.15 seconds. The lines after the bookmark came later: 200 of them after 0.31 seconds, 2,000 after 0.93. 20,000 older lines, about 12 weeks of one squadron, changed almost nothing.
 *So if "new" is ever built (it is out until you say so, D4585):* put the line inside the save. Show the week first, the number when it comes. Count each day's changes by the day's own number, which only one save can take (5 of 5 right); the bookmark then holds a number for each day. Do not trust Microsoft's own running number: our test did not settle it.
 
-**Who may do what, and adding a new person: Works in this way.** An account that may only look was refused when it changed something. One button in Raptor gave a person that right; to press it, a Raptor admin needs an extra Microsoft right, which IT may refuse. IT says its basic right already allows almost everything.
-*So when we build it:* Raptor checks every rule at every save, against the person's rights then. Microsoft can lock whole tables or single columns, not "this day is published". Keeping squadrons apart is Raptor's job (D2209). A refused change leaves the screen, with Raptor's own words. Licences stay with IT.
+**Who may do what, and adding a new person: Works in this way.** An account that may only look was refused when it changed something. One button in TALON gave a person that right; to press it, a TALON admin needs an extra Microsoft right, which IT may refuse. IT says its basic right already allows almost everything.
+*So when we build it:* TALON checks every rule at every save, against the person's rights then. Microsoft can lock whole tables or single columns, not "this day is published". Keeping squadrons apart is TALON's job (D2209). A refused change leaves the screen, with TALON's own words. Licences stay with IT.
 
-**Signing in and out: Works in this way.** Only Sign out in Microsoft's purple bar signed you out. After Microsoft's general sign-out page, Raptor still opened without asking.
-*So when we build it:* Raptor's Logout must really sign out, above all on shared PCs. The best idea, a tiny "Sign out" app, is not tried.
+**Signing in and out: Works in this way.** Only Sign out in Microsoft's purple bar signed you out. After Microsoft's general sign-out page, TALON still opened without asking.
+*So when we build it:* TALON's Logout must really sign out, above all on shared PCs. The best idea, a tiny "Sign out" app, is not tried.
 
 **The purple bar: Works in this way.** An addition to the address hid it on your iPhone. The setting for everyone is not tried.
-*So when we build it:* hide it only once Raptor has its own way to sign out or change account.
+*So when we build it:* hide it only once TALON has its own way to sign out or change account.
 
 **A screen left on the wall: Not tried as such.** One page left open for 8 hours 45 minutes never showed Microsoft's "Sign in required" box; another, open from 9 to 11 Dec, did.
-*So when we build it:* Raptor cannot stop it. Show "Not up to date since 14:20" in large letters.
+*So when we build it:* TALON cannot stop it. Show "Not up to date since 14:20" in large letters.
 
 **Clearing old data: Works, slowly.** 6,909 records took 10 minutes 25 seconds. When Microsoft frees the room is not known.
 *So when we build it:* in the background, confirmed first, no Undo.
@@ -55,9 +55,9 @@ So far, Raptor's plan works with Microsoft's database: nothing we tried was impo
 **The internet dropping: Not tried at Microsoft.** On our imitation of Microsoft, three waiting saves went by themselves later, each once.
 *So when we build it:* saves wait, and the screen says so. Closing the page must not lose them, as it does in the copy. On an iPhone, Power Apps may wipe what the browser keeps.
 
-## 3. What changes in Raptor
+## 3. What changes in TALON
 
-Most of this is built when Raptor moves to the database. Each new screen or button is drawn for you first. A star (*) means the agent's reading or plan, not your own words.
+Most of this is built when TALON moves to the database. Each new screen or button is drawn for you first. A star (*) means the agent's reading or plan, not your own words.
 
 ### How often others' changes arrive
 
@@ -86,27 +86,27 @@ Most of this is built when Raptor moves to the database. Each new screen or butt
 | Start "Show on a screen" | Not decided | Not decided | Not decided |
 | Clear the change history (today an admin can; D1752) | No | No | No |
 
-### What is different from Raptor today
+### What is different from TALON today
 
 | Feature | Today | After the move | Where it stands |
 |---|---|---|---|
 | Saving | In this browser only | Each edit goes to Microsoft at once. "Not saved" says what to do next* | Decided |
 | Two people on one day | Nothing holds a day | One edits, the others read. Freed after 30 minutes with no change, by Done editing or sign-out | Decided |
-| Postings out | Happen when somebody opens Raptor | A job at Microsoft does them on the day, and any overdue* | Tried with a practice job, works |
-| Notifications | The bell in Raptor | The bell, and Teams messages with a link to Raptor | Your lean; tried, works |
+| Postings out | Happen when somebody opens TALON | A job at Microsoft does them on the day, and any overdue* | Tried with a practice job, works |
+| Notifications | The bell in TALON | The bell, and Teams messages with a link to TALON | Your lean; tried, works |
 | Day published or amended | The bell says nothing | One message in the squadron's group chat | Your lean; tried, works |
 | Photos | Kept as they are, up to 8 MB | Saved as a medium JPEG, longer side at most 2,000 pixels | Decided; needs no database* |
 | Word search | Looks through everything | Recent months first, then "Search older" | Decided |
 | Old data and files | Stay, but an admin can clear old calendar pucks and day notes | Archived by period; deleted up to a chosen date*. No Undo for a delete | Decided |
-| Signing in | Raptor's own username and password | Microsoft's sign-in, matched once by work email | Decided |
-| Logout | Leaves Raptor | Must also sign out of Microsoft | You asked for it; no way proven yet |
+| Signing in | TALON's own username and password | Microsoft's sign-in, matched once by work email | Decided |
+| Logout | Leaves TALON | Must also sign out of Microsoft | You asked for it; no way proven yet |
 | Purple bar | Not there | Hidden, once Logout works* | Decided |
 | No internet | An open page carries on | Changes wait, and the screen says so* | Not tried at Microsoft |
 
 ## 4. Microsoft's limits that matter
 From Microsoft's pages; the 2,000 is from your IT side.
 
-| Limit | Counted on | For Raptor |
+| Limit | Counted on | For TALON |
 |---|---|---|
 | 40,000 requests a day | each person (Premium licence) | 8 hours of looking: 2% at 30 seconds, 14% at 5, 36% at 2 |
 | 6,000 requests in 5 minutes, 52 at once | each person | Big imports and deletes go slowly |
@@ -127,19 +127,19 @@ From Microsoft's pages; the 2,000 is from your IT side.
 - Each person chooses his bell lines, except a few that need him to act (D2200).
 
 **Leaning, not settled**
-- Phone alerts are Teams messages, sent by one job (D2602): text, a link, questions answered in Raptor (D4578).
+- Phone alerts are Teams messages, sent by one job (D2602): text, a link, questions answered in TALON (D4578).
 - Squadron news goes to a group chat, personal lines to the person (D4600).
 
 **Waiting for you**
-1. How people get their right at Microsoft. Recommended: members by the group that opens Raptor, a few admins in a second team; if IT refuses, Raptor alone.
-2. The Teams leanings, now tried: whether they stand; who sends (recommended: the unit's own account, named "Raptor"); and whether a person affected by an amendment also gets his own message (recommended: yes).
+1. How people get their right at Microsoft. Recommended: members by the group that opens TALON, a few admins in a second team; if IT refuses, TALON alone.
+2. The Teams leanings, now tried: whether they stand; who sends (recommended: the unit's own account, named "TALON"); and whether a person affected by an amendment also gets his own message (recommended: yes).
 3. The wall screen: which account, who may start it, which schedule.
-4. Whether a document opens inside Raptor or in SharePoint.
+4. Whether a document opens inside TALON or in SharePoint.
 
 **Waiting for IT:** how they take the jobs (one IT person refuses a file he cannot look inside), which account owns them, and its licence.
 
 ## 6. Not tried
-- **Needs Raptor's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
+- **Needs TALON's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
 - **Teams:** a link to the exact question, 60 or more messages at once, a group chat the sending account is not in, Android, the job switched off for a while (a message saved then is not expected to go later).
 - **The logbook for "new":** two years of lines (about 177,000 for one squadron), a phone, a change that touches several days.
 - **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
