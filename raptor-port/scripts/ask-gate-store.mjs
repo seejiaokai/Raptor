@@ -68,39 +68,42 @@ export function store({ home, now, dry }) {
     const p = `${home}/${name}`
     mkdirSync(dirname(p), { recursive: true })
     // half a line left by a full disk must not swallow this one
-    let cut = false
-    try { const f = openSync(p, 'r'); try { const at = statSync(p).size - 1, b = Buffer.alloc(1); cut = at >= 0 && readSync(f, b, 0, 1, at) === 1 && b[0] !== 10 } finally { closeSync(f) } } catch { /* a new file */ }
-    appendFileSync(p, (cut ? '\n' : '') + lines.map((l) => JSON.stringify(l) + '\n').join(''))
+    let cut = existsSync(p)
+    try { const f = openSync(p, 'r'); try { const at = statSync(p).size - 1, b = Buffer.alloc(1); cut = at >= 0 && readSync(f, b, 0, 1, at) === 1 && b[0] !== 10 } finally { closeSync(f) } } catch { /* a new file, or one whose end cannot be seen: an empty line too many does no harm */ }
+    patient(() => appendFileSync(p, (cut ? '\n' : '') + lines.map((l) => JSON.stringify(l) + '\n').join('')))
   }
   const parsed = (t) => t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }), lines = (name) => parsed(readText(`${home}/${name}`) ?? '')
   const names = (dir) => { try { return readdirSync(`${home}/${dir}`) } catch { return [] } }
   return {
     home, read, write, append, lines, names,
+    /** What was noted of a helper's last report: throws where it is there and cannot be read, or it would be sent back for ever. */
+    handed: (id) => JSON.parse(sure(() => readFileSync(`${home}/handback/${id}.json`, 'utf8'), '{"refused":0}')),
     log: (entry) => append(`log-${MONTH(now)}.jsonl`, [{ at: now, ...entry }]),
     logged: () => names('.').filter((n) => /^log-.*\.jsonl$/.test(n)).flatMap((n) => lines(n)),
     /** What this chat was shown the look for, and that a page went up in it: { at, kind, h, keys } and { at, kind: 'page' }. */
     looked: (session) => lines(`looked/${session}.jsonl`),
     note: (session, entries) => append(`looked/${session}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** Every page whose list was whole ({ want }), each time a chat was refused one ({ asked }) and what helpers said of it ({ says }), of
-     *  every chat, in the order they came (D4596). Throws where they are there and cannot be read: taken for none, they would hold a cleared page. */
+     *  every chat, in the order they came (D4599); and the files a version was read from before its list was whole ({ seen }). Throws where they are there and cannot be read: taken for none, they would hold a cleared page. */
     pages: () => sure(() => readdirSync(home), []).filter((n) => /^pages-.*\.jsonl$/.test(n)).sort().flatMap((n) => parsed(sure(() => readFileSync(`${home}/${n}`, 'utf8'), ''))),
     page: (entries) => append(`pages-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** An order for a reviewer, or a picture of it; one that stands there already is left alone. */
     put: (name, data) => { let was = null; try { was = readFileSync(`${home}/${name}`) } catch { /* not yet */ } if (!was || !was.equals(Buffer.from(data))) raw(name, data); return `${slashed(home)}/${name}` },
     /** A helper's report that holds a version, behind what it said of it before: nothing it said is written over. */
     add: (name, text) => { const was = sure(() => readFileSync(`${home}/${name}`, 'utf8'), ''); if (!was.includes(text)) raw(name, was ? `${was}\n\n===== The same helper, later =====\n\n${text}` : text) },
-    /** A sending as he gets it: each file, byte for byte, under the name it is sent by, together in one folder: { name, path or text, mark }.
-     *  Gives where each stands, or null for a name that cannot stand there. A folder is one version's: a file that is there is the right one. */
+    /** A sending as he gets it: each file, byte for byte, under the name it is sent by, together in one folder: { name, path or text, mark, same },
+     *  `same(path)`, is that file what was read of it. Gives where each stands, or null for a name that cannot stand there; throws `MOVED` when a
+     *  file was written over since. One that is there already is looked at too: a helper may have tried its cure on it. */
     lay: (folder, files) => {
       const root = resolve(home, folder), own = files.map((f) => resolve(root, f.name).toLowerCase())
-      return files.map(({ name, path, text, mark }, i) => {
+      return files.map(({ name, path, text, mark, same }, i) => {
         // of two by one name, sent from two folders, he gets both: each then stands in a folder of its own
         const p = own.indexOf(own[i]) === own.lastIndexOf(own[i]) ? resolve(root, name) : resolve(root, mark.slice(0, 8), name)
         if (!p.startsWith(root + sep)) return null
-        try {
-          if (!dry && !existsSync(p)) place(p, (t) => path ? copyFileSync(path, t) : writeFileSync(t, text))
-          return slashed(p)
-        } catch (e) { if (existsSync(p)) return slashed(p); if (/^(?:EINVAL|ENOENT|ENOTDIR|EEXIST|EISDIR|ENAMETOOLONG)$/.test(e.code)) return null; throw e }
+        if (dry) return slashed(p)
+        try { if (!existsSync(p) || !same(p)) place(p, (t) => path ? copyFileSync(path, t) : writeFileSync(t, text)) } catch (e) { if (/^(?:EINVAL|ENOENT|ENOTDIR|EEXIST|EISDIR|ENAMETOOLONG)$/.test(e.code)) return null; throw e }
+        if (!same(p)) { rmSync(p, { force: true }); throw Object.assign(new Error('a file was written over while it was read'), { code: 'MOVED' }) }
+        return slashed(p)
       })
     },
     /** Every helper's reports of the last 14 days, the newest first; a clean one is a report too. */
@@ -139,7 +142,7 @@ export const chatLog = ({ projects, session, transcript: given }) => {
 export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } catch { return null } }
 
 /** One name for a file, however a tool writes it. */
-export const pathKey = (p) => { const s = slashed(p); return process.platform === 'win32' ? s.toLowerCase() : s }
+export const pathKey = (p) => { const s = slashed(resolve(String(p))); return process.platform === 'win32' ? s.toLowerCase() : s }
 /** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction is to do, or null; `read`, the marks of
  *  those that came before its eyes, one after the other; `fork`, is it a copy of the chat; `wrote`, the files it wrote with the file tools (few
  *  pages are: most are made by a script). Null where there is no log. */

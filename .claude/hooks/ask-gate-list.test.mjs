@@ -134,7 +134,7 @@ inWorld('p9 a list he would see, or with something he sees after it, is none; mo
 inWorld('p10 white space in what he sees is a change (a drawing made of letters), at the file\'s end it is none', async (w, g) => {
   const p = '<pre>[ ]--[x]\n 08:00</pre>', y = refused(await g.put(p)), l = listFor(y); passes(await g.put(`${p}\n\n\n${l}`)); for (const other of [p.replace('[ ]', '[  ]'), p.replace('\n ', '\n  '), p.replace('\n', '\n\n')]) refused(await g.put(other + l), /another version/)
 })
-inWorld('p11 rulings recorded between the refusal and the second sending ask for no mark more; in another chat they do, until a second helper has cleared that version (D4596)', async (w, g) => {
+inWorld('p11 rulings recorded between the refusal and the second sending ask for no mark more; in another chat they do, until a second helper has cleared that version (D4599)', async (w, g) => {
   const y = refused(await g.put(PAGE)), full = PAGE + listFor(y); recorded(w); const other = (await answer({ ...w.input(PV, { slug: 's', content: full }), session_id: 'another' }, w.where)).hookSpecificOutput.permissionDecisionReason; assert.ok(wants(refused(other)).some((d) => /^D70/.test(d))); passes(await g.put(full)); passes(await g(PV, { slug: 's', content: full }, { session_id: 'another' }))
   const z = refused(await g.put(full.replace('night', 'noon')), /another version/); assert.ok(wants(z).some((d) => /^D70/.test(d)), 'a changed page is looked up anew')
 })

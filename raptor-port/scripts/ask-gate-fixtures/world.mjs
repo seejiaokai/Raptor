@@ -44,7 +44,7 @@ export function world({ more } = {}) {
   }
   /** Its report, handed back by the door the guard reads: what the guard refuses it for, or null. `FINDS: none` is added. */
   w.back = async (answer, id, message) => (await answer(w.input('SubagentHandback', { message: `${message}\nFINDS: none` }, { agent_id: id, agent_type: 'general-purpose' }), w.where))?.hookSpecificOutput?.permissionDecisionReason ?? null
-  /** For the tests of what comes before it: a page stopped only for want of a second helper (D4596) is cleared by a fresh one, as a chat
+  /** For the tests of what comes before it: a page stopped only for want of a second helper (D4599) is cleared by a fresh one, as a chat
    *  would have it done, and sent again. `send` gives what the hook answers. The clearance's own tests: ask-gate-clear.test.mjs. */
   let fresh = 0
   w.cleared = async (answer, send) => {

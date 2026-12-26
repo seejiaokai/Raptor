@@ -337,7 +337,7 @@ inWorld('find 3.7: old files go when the list is read anew, new ones and what is
   for (const n of gone) assert.equal(existsSync(`${w.home}/${n}`), false, n)
   for (const n of stay) assert.equal(existsSync(`${w.home}/${n}`), true, n)
 })
-inWorld('D4596: a sending laid out for its reviewer goes with its order after a fortnight, the whole folder; a newer one, and a folder that is not the gate\'s, stay', async (w) => {
+inWorld('D4599: a sending laid out for its reviewer goes with its order after a fortnight, the whole folder; a newer one, and a folder that is not the gate\'s, stay', async (w) => {
   project(w); const old = (n, days) => { w.put(`${w.home}/orders/${n}/img/a.png`, 'x'); const t = (Date.now() - days * DAY) / 1000; utimesSync(`${w.home}/orders/${n}`, t, t); return `${w.home}/orders/${n}` }, gone = old('P-0123abcd-page', 15), stay = [old('P-1123abcd-page', 13), old('mine-page', 400)]
   await go(w, 'list', '--refresh'); assert.equal(existsSync(gone), false); for (const p of stay) assert.ok(existsSync(`${p}/img/a.png`), p)
 })
