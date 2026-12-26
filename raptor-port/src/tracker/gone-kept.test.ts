@@ -6,7 +6,8 @@
    How: where he stays his own entry on that chart's list is marked (`goneKept`), and an import passes a marked entry by,
    with his marks, dates, pace and lull periods (core.js leaveRunningCoursesNow, applyStudents). That he LEFT is not kept.
    One file: `npx vitest run src/tracker/gone-kept.test.ts`. Its random companion: gone-random.test.ts.
-   KEEP = right at 5fa39c9966 too, and must stay so. FAULT = red there, for the reason its title says. */
+   KEEP = right at 5fa39c9966 too, and must stay so. FAULT = red there, for the reason its title says (the two of a file
+   opened where he is LIVING: red at cf01ad1795). */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as core from './app/core.js'
 import * as FMT from './app/fileFormat.js'
@@ -232,6 +233,37 @@ describe('a deleted man with EVENTS TO DO never stays and never comes back (D981
     const c = await newCourse('SIXTEEN', 'p28', 'p29'), s = C.curSylId(); await finish('p28')
     const { id, f } = asNewCourse(await backup(), c, 'SIXTEEN ON 149'); await del('p28', 'p29'); await imp(f)
     expect(await namesOn(id, s)).toEqual(['MAN28']); await restart(); expect(await namesOn(id, s)).toEqual(['MAN28'])
+  })
+})
+
+/* A FILE THAT CARRIES HIS MARK, OPENED WHERE HE IS STILL ON THE ROSTER (another browser, another PC): the course is new
+   there, and the deleted men told to the Tracker are without him. */
+describe('a file made after his delete: its mark counts only where he is deleted (D981)', () => {
+  const living = async (pid: string) => { setGonePeople(getGonePeople().filter((x: string) => x !== pid)); await settle() }
+  const butThree = async (pid: string) => { const id = idOf(pid), m = allDone(); C.SYL.slice(0, 3).forEach((e: any) => { delete m[e.id] }); C.marks[id] = m; await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${id}`, JSON.stringify(m)); await tick() }
+  const marked = async (name: string, a: string, b: string) => {
+    const c = await newCourse(name, a, b), s = C.curSylId(); await finish(a); await del(a)
+    expect((await listOf(c, s)).find((r: any) => r.pid === a).goneKept, 'the premise: finished, deleted, marked').toBe(true)
+    return { s, ...asNewCourse(await backup(), c, name + ' THERE') }
+  }
+  const open = async (id: string, s: string) => { await C.switchCourse(id); await settle(); await chart(s) }
+
+  it('FAULT — living there: a later import gives him the file’s marks, as the Import question says', async () => {
+    const { s, id, f } = await marked('NINETEEN', 'p44', 'p45'); await living('p44'); await imp(f); await open(id, s)
+    await butThree('p44'); const later = await backup(), him = idOf('p44'); await finish('p44'); await imp(later)
+    expect(Object.keys(JSON.parse(await raw(`v3:${id}:${s}:m:${him}`))).length).toBe(C.SYL.length - 3)
+  })
+
+  it('FAULT — living there, then deleted there with events to do: he leaves', async () => {
+    const { s, id, f } = await marked('TWENTY', 'p46', 'p47'); await living('p46'); await imp(f); await open(id, s)
+    await butThree('p46'); await del('p46'); expect(await namesOn(id, s)).toEqual(['MAN47'])
+    await restart(); expect(await namesOn(id, s)).toEqual(['MAN47'])
+  })
+
+  it('FAULT — deleted there too, his chart one event longer in the file: he stays', async () => {
+    const c = await newCourse('TWENTY-ONE', 'p48', 'p49'), s = C.curSylId(); await finish('p48'); await del('p48'); await addBall('ZZ-21')
+    const { id, f } = asNewCourse(await backup(), c, 'TWENTY-ONE THERE'); await imp(f)
+    expect(await namesOn(id, s)).toEqual(['MAN48', 'MAN49']); await restart(); expect(await namesOn(id, s)).toEqual(['MAN48', 'MAN49'])
   })
 })
 

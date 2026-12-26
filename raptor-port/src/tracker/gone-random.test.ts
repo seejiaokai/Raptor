@@ -65,7 +65,7 @@ function storedMarks(unit: string) {
 const owes = (events: string[], m: Marks) => events.some(id => !(m[id] && DONE.includes(m[id].g)))
 type FileRow = { c: string; n: string; p: string; id: string; marks: Marks | null; kept: boolean }
 type Op = { say: string; file?: FileRow[]; off?: (c: string, n: string, p: string) => boolean }
-const count = { runs: 0, presses: 0, deletes: 0, kept: 0, left: 0, imports: 0, overKept: 0, broughtBack: 0, filed: 0, away: 0, picks: 0, linked: 0 }
+const count = { runs: 0, presses: 0, deletes: 0, kept: 0, left: 0, imports: 0, overKept: 0, broughtBack: 0, filed: 0, away: 0, picks: 0, linked: 0, elsewhere: 0 }
 
 function judge(unit: string, dead: Set<string>, op: Op, log: string[]) {
   const b = books[unit], was = b.lists, now = read(unit), bad: string[] = []
@@ -250,6 +250,14 @@ async function run(seed: number) {
   for (let i = 0; i < LEN; i++) { let w = rnd() * total; const t = table.find(x => (w -= x[0]) < 0) || table[0]; await t[1]() }
   /* and to end: whoever is left alive half the time goes, a backup comes in, a restart */
   if (chance(0.5)) await del(one(men)); await imp(); await reload()
+  /* ANOTHER BROWSER, where nobody is deleted: a file comes in, one that carries a mark if there is one; a man it names goes
+     there, sometimes with an event put back to do; the file again, and a restart */
+  wb = new Whiteboard(); dead.clear(); setGonePeople([]); setPeople(men.map(p => ({ id: p, cs: callsign[p], seat: 'FCP', q: 'OCU', sxo: false })) as any)
+  units.push(`u${9000 + seed}`); log.push('another browser'); await pick(units[2])
+  const carrying = files.findIndex(x => x.students && x.kept.size); await imp(carrying)
+  const spots = Object.entries(books[unit].lists).flatMap(([c, l]) => Object.entries(l).flatMap(([s, m]) => Object.keys(m).map(p => ({ c, s, p })))).filter(x => (C.allSylIds() as string[]).includes(x.s))
+  const named = spots.filter(x => carrying >= 0 && files[carrying].kept.has(at(x.c, x.s, x.p))), spot = named.length ? one(named) : spots.length ? one(spots) : null
+  if (spot) { count.elsewhere++; await go(spot.c); await chart(spot.s); if (chance(0.6)) await setMarks(spot.p, 'undone'); await del(spot.p); await imp(carrying); await reload() }
   count.runs++
   for (const u of units) delete books[u]
 }

@@ -6001,7 +6001,7 @@ async function removeStudentNow(v) {
    (reloadFromStore).
    HE STAYS: his own entry on that chart's list is marked (`goneKept`). He is not tested there again, whatever the chart
    gains (D474), and an import passes him by (applyStudents). The mark goes with his entry: with Remove or the chart's
-   delete, and into a file beside his marks.
+   delete, and into a file beside his marks; read from a file, it counts only for a man deleted here too.
    HE LEAVES: his place on the lists, nothing more. His marks, dates, pace and lull periods stay stored, out of sight (D132,
    D290). That he left is not kept: a newer file in which he had finished puts him on.
    TESTED TOO: a deleted course, whose lists wait for its Restore (D128); and a built-in chart an import put away, by its
@@ -7474,6 +7474,11 @@ export async function applyStudents(students, links, version) {
   const rec = reconcileCourseIds(up0.students, up0.links, COURSES);
   if (rec.conflicts.length) { const x = rec.conflicts[0]; throw new Error('The courses could not be brought in: “' + x.name + '” in the file is a different course than the one already here. Rename one of them, then import again — nothing has been changed.'); }
   students = rec.students; links = rec.links || {};
+  /* a mark in the file counts only for a man deleted HERE (D981 — leaveRunningCourses): the file may come from another
+     browser, and he may still be on the roster of this one */
+  const goneHere = new Set(getGonePeople());
+  for (const cv of Object.values(students.byCourse || {})) for (const b of Object.values((cv && cv.bySyllabus) || {}))
+    for (const e of ((b && b.roster) || [])) if (isEntry(e) && !goneHere.has(e.pid)) delete e.goneKept;
   const courseEntries = students.courses || [];       /* {id,name}[] */
   const courses = courseEntries.map(e => e.id);        /* course IDS to write */
   const cName = id => { const e = courseEntries.find(x => x.id === id); return (e && e.name) || courseName(id) || id; };

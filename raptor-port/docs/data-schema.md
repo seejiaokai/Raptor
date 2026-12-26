@@ -1055,7 +1055,7 @@ refuses a reserved name or a non-matching id at the file boundary.
 **Where a deleted man stays (D981).** `goneKept: true` on his own entry of a chart's student list
 (`v3:<course>:<syl>:enr:<id>`): all his events there were done when the Tracker first found him on it as a deleted man. Set by
 `core.js leaveRunningCoursesNow` alone; an import passes a marked entry by, with his marks, dates, pace and lull periods
-(`applyStudents`); a backup carries it. Nothing stored says that he left.
+(`applyStudents`); a backup carries it, and an import drops it from a man not deleted here. Nothing stored says that he left.
 
 A mark record is `{ g, f, fd, d, by?, at? }` — grade code, failure count,
 one ISO date per failure (oldest first, null when undated), the done date,

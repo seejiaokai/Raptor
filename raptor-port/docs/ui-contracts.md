@@ -11754,7 +11754,8 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   Where he stays, his entry on that chart's list is marked (`goneKept`). A chart that later gains an event never takes him
   off, and an import passes him by: "Replace it" leaves his marks, dates, pace and lull periods as they are, though the
   Import question says a student already here takes the file's. The mark goes with his entry: with Remove or the chart's
-  delete, and into a backup. That he left is not kept: a newer file in which he had finished puts him on, "+ Add" never does.
+  delete, and into a backup; brought in from one, it counts only where he is deleted too. That he left is not kept: a newer
+  file in which he had finished puts him on, "+ Add" never does.
   A built-in chart an import put away holds him after its Restore only if he had finished it, and takes him off no other
   chart. A student given his callsign with the pencil on one chart and picked from the list on another is one man, and leaves
   both. (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`, `src/tracker/gone-random.test.ts`.) One road is left,
