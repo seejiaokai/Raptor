@@ -3,6 +3,7 @@
    view holds, where each page starts), D4293 T1 (the Board starts as Edit Schedule does), T8 (kept until the window
    closes; the tab counts the view shown), T9 (a callsign, a man added, a man deleted), and the approved drawing D4295
    (DR2 — docs/superpowers/briefs/2026-12-15-c406-by-detail/design-v6/drawings-list.md 2).
+   What this file held of "New to you" went with it (his D4585); every line it told new from old is still listed.
    Every line here is written by the app's own doors — a drop, a sign-off, an input's save, a decision on the Leave War, a
    tick on Quals — and read off the window as a person reads it. The table on made-up lines: engine/histclass.test.ts. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -15,7 +16,7 @@ import { INPUTS, inpId } from '../engine/inputs'
 import { ELOG, elogStepUnitsClear, weekDates } from '../engine/editlog'
 import { store } from '../engine/hooks'
 import { CURWEEK } from '../engine/waves'
-import { SCHED, dayApproved } from '../engine/publish'
+import { SCHED, dayApproved, dayPendingItems } from '../engine/publish'
 import { draftDup, dayDrafts } from '../engine/drafts'
 import { DAYTPL_CFG, addDayTpl, dayTplReset } from '../engine/daytpl'
 import { hideDetail, hideKey } from '../engine/warnhide'
@@ -23,7 +24,6 @@ import { qualCols, setQualCols } from '../engine/qualcols'
 import { setPage, setBoardDay, setLateOff, setChgWin, toggleWarnOff, CHGWIN, VWORK, DPREV } from '../state/view'
 import { notify, writeInputs, writeInputsBatch, writeText } from '../state/store'
 import { commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
-import { setMe } from '../state/auth'
 import { updatePersonField } from '../state/quals-write'
 import { addRosterPerson } from '../state/roster-add'
 import { deletePerson } from '../state/person-delete'
@@ -37,8 +37,7 @@ import { boardMbtn, dayTplMenu, planMenu, switchDraft } from './board'
 import { routeClick } from './interactions'
 import { writeSign } from './oilsign'
 import { commitNewInput, draftOf } from './inputedit'
-import { chgDayNew, dayFresh, linesFor, weekNew } from './changesmodel'
-import { isNewToMe, markSeen } from '../state/changes'
+import { dayStatHTML } from './html'
 import { ChangesWindow } from './ChangesWindow'
 import { openChanges, closeChanges } from './changesopen'
 
@@ -81,7 +80,7 @@ afterEach(async () => {
 })
 const $ = (s: string) => host!.querySelector<HTMLElement>(s)
 const $$ = (s: string) => [...host!.querySelectorAll<HTMLElement>(s)]
-const draw = async (day = 'week', tab: 'new' | 'all' | 'out' = 'all') => {
+const draw = async (day = 'week', tab: 'all' | 'out' = 'all') => {
   await act(async () => { openChanges(day, tab) })
   if (!root) { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host) }
   await act(async () => { root!.render(<ChangesWindow />) })
@@ -91,7 +90,11 @@ const on = () => choices().filter(b => b.getAttribute('aria-checked') === 'true'
 const click = async (el: HTMLElement | null) => { expect(el, 'there to press').toBeTruthy(); await act(async () => { el!.click() }) }
 const pick = (label: string) => click(choices().find(b => b.textContent === label) || null)
 const body = () => ($('.cw-body')!.textContent || '').replace(/\s+/g, ' ')
-const tabNo = (label: string) => Number($$('.win-tab').find(b => b.textContent!.startsWith(label))!.querySelector('.c')!.textContent)
+/* a tab by its words, never by where it stands: "To go out" is there only with a day published */
+const tab = (label: string) => $$('.win-tab').find(b => b.textContent!.trim().startsWith(label)) || null
+const tabNo = (label: string) => { expect(tab(label), label).toBeTruthy(); return Number(tab(label)!.querySelector('.c')!.textContent) }
+/* the lines "All changes" lists, on the view shown */
+const listed = () => $$('.cw-l').map(e => e.textContent!.replace(/\s+/g, ' '))
 const key = async (el: HTMLElement, k: string) => { await act(async () => { el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })) }) }
 
 /* ---- his table, one test a row ---- */
@@ -246,10 +249,13 @@ describe('D4204 — the Undo and the Redo of a change that wrote no line go with
     const l = ELOG.rows.slice(n)
     expect(l.map(r => [r.rv, r.page, r.affects])).toEqual([['undo', page, false], ['redo', page, false]])
     expect(l.some(r => 'was' in r) || store.keys('elog:').some(k => 'was' in (store.get(k, null) as object)), 'what it was told is not kept').toBe(false)
-    await draw(l[0]!.date!)
-    expect(body(), 'not under "Affects schedule"').not.toMatch(/Undo —|Redo —/)
-    await pick('Everything')
-    expect(body()).toMatch(/Undo —/); expect(body()).toMatch(/Redo —/)
+    for (const who of ['saber', 'hunter'] as const) {
+      as(who); await draw(l[0]!.date!)
+      expect(body(), `${who}: not under "Affects schedule"`).not.toMatch(/Undo —|Redo —/)
+      await pick('Everything')
+      expect(body(), who).toMatch(/Undo —/); expect(body(), who).toMatch(/Redo —/)
+      await act(async () => { closeChanges() })
+    }
   })
   it('…a member’s own bid, undone by him', async () => {
     as('saber'); expect(openDates(iso(3), iso(3))).toBe('set')
@@ -284,11 +290,11 @@ describe('D4204, D4293 T1, T8 — where each page starts, how long the choice ho
     expect(choices().map(b => b.textContent)).toEqual(['Affects schedule', 'Everything'])
     expect($('.cw-view')!.textContent).toBe('Affects scheduleEverything')
   })
-  it('it is in "All changes" alone — not on "New to you", nor "To go out"', async () => {
-    await mixed(); as('saber'); publish(); await draw('week', 'new')
-    expect(choices()).toEqual([])
-    await click($$('.win-tab')[2]!)
-    expect(choices()).toEqual([])
+  it('it is in "All changes" alone — not on "To go out"', async () => {
+    await mixed(); as('saber'); publish(); await draw('week', 'out')
+    expect($('.win-tab.on')!.textContent).toMatch(/^To go out/); expect(choices()).toEqual([])
+    await click(tab('All changes')); expect(choices()).toHaveLength(2)
+    await click(tab('To go out')); expect(choices()).toEqual([])
   })
   it('Edit Schedule and the Scheduler Board start on "Affects schedule"; View-only Sched on "Everything"', async () => {
     await mixed(); as('saber'); await draw()
@@ -310,11 +316,11 @@ describe('D4204, D4293 T1, T8 — where each page starts, how long the choice ho
     expect($('.chgwin')!.textContent).not.toMatch(/Read only|Tap a change/)
   })
   it('the choice holds while the window is open — another day, another tab, a day’s own History — and goes back to the page’s start when it is opened again', async () => {
-    await mixed(); as('saber'); await draw()
+    await mixed(); as('saber'); publish(); await draw()
     await pick('Everything')
     await click($$('.cw-day')[1 + FRI]!)
     expect(on()).toEqual(['Everything'])
-    await click($$('.win-tab')[0]!); await click($$('.win-tab')[1]!)
+    await click(tab('To go out')); await click(tab('All changes'))
     expect(on()).toEqual(['Everything'])
     await draw(iso(1))
     expect(on(), 'a day’s History pressed with it open').toEqual(['Everything'])
@@ -349,8 +355,13 @@ describe('D4204, D4293 T1, T8 — where each page starts, how long the choice ho
     expect([tabNo('All changes'), $('.win-ttl small')!.textContent]).toEqual([3, '3 entries this week'])
     await pick('Everything')
     expect([tabNo('All changes'), $('.win-ttl small')!.textContent]).toEqual([5, '5 entries this week'])
-    await click($$('.win-tab')[0]!)
-    expect(tabNo('All changes'), 'and says the same from another tab').toBe(5)
+    /* four signings and the publish: "To go out" is there to stand on */
+    await act(async () => { publish(); notify() })
+    expect([tabNo('All changes'), listed().length]).toEqual([10, 10])
+    await click(tab('To go out'))
+    expect(tabNo('All changes'), 'and says the same from another tab').toBe(10)
+    await click(tab('All changes')); await pick('Affects schedule'); await click(tab('To go out'))
+    expect(tabNo('All changes'), 'of the view chosen').toBe(8)
   })
   it('…and on a phone the slim bar', async () => {
     await mixed(); as('saber'); await draw()
@@ -384,17 +395,11 @@ describe('D4204 — the keyboard: one Tab stop, the arrows switch it', () => {
   })
 })
 
-/* a control that goes, or greys, with its own press left the keys nowhere: the next Tab began again from the page's top, or
+/* a control that goes with its own press left the keys nowhere: the next Tab began again from the page's top, or
    on the Scheduler Board from the board's first button. Tab itself, on the Board: e2e/changeswin.spec.ts */
 describe('D4204 — a press that takes its own button away leaves the keys in the window', () => {
   const press = async (el: HTMLElement | null) => { expect(el, 'there to press').toBeTruthy(); el!.focus(); expect(document.activeElement).toBe(el); await click(el) }
   const lit = () => $('.win-tab.on')!
-  it('"✓ Mark all as seen" greys: the keys are on "New to you"', async () => {
-    await mixed(); as('saber'); await draw('week', 'new')
-    await press($('.cw-seen'))
-    expect(($('.cw-seen') as HTMLButtonElement).disabled).toBe(true)
-    expect(document.activeElement).toBe(lit()); expect(lit().textContent).toMatch(/^New to you/)
-  })
   it('a day’s button on the week’s "To go out" gives way to that day’s list: the keys are on "To go out"', async () => {
     as('saber'); publish(); await settle(); await draw('week', 'out')
     const day = $(`[data-cwday="${iso(FRI)}"]`)
@@ -423,9 +428,11 @@ describe('D4204 — a press that takes its own button away leaves the keys in th
     expect(document.activeElement!.textContent).toBe('Who')
     const out = document.createElement('input'); document.body.append(out)
     try {
-      await press($$('.win-tab')[0]!); out.focus()
-      await click($('.cw-seen'))
-      expect(document.activeElement, 'marked with the mouse while he types elsewhere').toBe(out)
+      await act(async () => { publish(); notify() }); await click($$('.cw-day')[0]!); await click(tab('To go out'))
+      const day = $(`[data-cwday="${iso(FRI)}"]`)
+      day!.focus(); out.focus(); await click(day)
+      expect(day!.isConnected, 'the button went').toBe(false)
+      expect(document.activeElement, 'pressed with the mouse while he types elsewhere').toBe(out)
       ;(document.activeElement as HTMLElement).blur(); await act(async () => { notify() })
       expect(document.activeElement).toBe(document.body)
     } finally { out.remove() }
@@ -452,262 +459,153 @@ describe('DR2 (D4295) — nothing on the day affects the schedule', () => {
   })
 })
 
-describe('D4192, D4296, D4292, D4202 — signings, publishes and withdrawals in the window', () => {
-  const lit = () => $$('.cw-l.fresh').map(e => e.textContent!.replace(/\s+/g, ' '))
+describe('D4192, D4296 — signings, publishes and withdrawals are listed in "All changes", and wait nowhere', () => {
   const start = (di: number, at: string) => { expect(writeText(`ap:${di}.0.str`, at)).toBe(true) }
   const out = (di: number) => {
     for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(di, r, PID.saber)
     expect((commitSetDayApproved(di, true) as { ok?: boolean }).ok).toBe(true)
   }
-  const unread = () => ELOG.rows.filter(r => isNewToMe(r)).map(r => r.lbl)
-  it.each(['her day', 'her week'])('a start, four signings and a publish: one line in "New to you", all six in "All changes"; the press on %s marks the six; withdrawn, that line alone is NEW in both', async which => {
+  it.each(['her day', 'her week'])('a start, four signings and a publish: all six on %s, nothing to go out; withdrawn, that line too', async which => {
     const day = which === 'her day' ? iso(FRI) : 'week'
     as('hunter'); start(FRI, '07:11'); out(FRI); await settle()
-    as('saber'); await draw(day, 'new')
-    expect([tabNo('New to you'), tabNo('All changes'), $$('.cw-l').length]).toEqual([1, 6, 1])
-    expect(body()).not.toMatch(/Signed|Published/)
-    await click($$('.win-tab')[1]!)
+    as('saber'); await draw(day)
+    expect([tabNo('All changes'), listed().length, tabNo('To go out')]).toEqual([6, 6, 0])
     expect(body()).toMatch(/Signed · CUR CK/); expect(body()).toMatch(/Published — the Original/)
-    expect(lit()).toHaveLength(1)
-    await click($$('.win-tab')[0]!); await click($('.cw-seen'))
-    expect(unread(), 'the signings and the publish were marked with the start').toEqual([])
+    expect(listed().every(l => l.includes('Hunter')), 'each says who').toBe(true)
     as('hunter'); expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true); await settle()
-    as('saber'); await draw(day, 'new')
-    expect([tabNo('New to you'), chgDayNew(FRI), weekNew()]).toEqual([1, 1, 1])
-    expect(lit()).toEqual([expect.stringMatching(/The Original withdrawn/)])
-    await click($$('.win-tab')[1]!)
-    expect(lit()).toEqual([expect.stringMatching(/The Original withdrawn/)])
-    await click($$('.win-tab')[0]!); await click($('.cw-seen'))
-    expect([tabNo('New to you'), chgDayNew(FRI), unread()]).toEqual([0, 0, []])
+    as('saber'); await draw(day)
+    expect([tabNo('All changes'), listed().length, tab('To go out')], 'back in draft').toEqual([7, 7, null])
+    expect(listed().filter(l => /The Original withdrawn/.test(l))).toHaveLength(1)
   })
-  it('with nothing new there is no press, so a signed and published day marks nothing (T4); a day marked leaves another day’s issue unmarked', async () => {
-    as('hunter'); out(FRI); await settle()
-    as('saber'); await draw(iso(FRI), 'new')
-    expect(($('.cw-seen') as HTMLButtonElement).disabled).toBe(true)
-    expect(body()).toBe('Nothing new to you on Friday.')
-    expect(unread()).toHaveLength(5)
-    as('hunter'); start(1, '07:31'); out(1); await settle()
-    as('saber'); await draw(iso(1), 'new'); await click($('.cw-seen'))
-    expect(unread(), 'Friday’s are not marked from Tuesday').toHaveLength(5)
-    as('hunter'); for (const di of [1, FRI]) expect((commitUnpublish(di) as { ok?: boolean }).ok).toBe(true); await settle()
-    as('saber'); await draw('week', 'new')
-    expect([tabNo('New to you'), chgDayNew(1), chgDayNew(FRI)]).toEqual([1, 1, 0])
-    expect($$('.cw-day.nd').map(e => e.textContent)).toEqual(['Tue'])
+  it('two days out: each day lists its own, the week both', async () => {
+    as('hunter'); out(FRI); start(1, '07:31'); out(1); await settle()
+    as('saber')
+    for (const [day, n] of [[iso(FRI), 5], [iso(1), 6], ['week', 11]] as const) { await draw(day); expect([tabNo('All changes'), listed().length], day).toEqual([n, n]) }
   })
 })
 
-/* D4296, D4567: they stay in "All changes", under "Everything", are never NEW, and the press marks them with the rest */
+/* D4296, D4567: they stay in "All changes", under "Everything" */
 describe('D4296 — calendar notes, documents and the LATE mark in the window', () => {
-  const lit = () => $$('.cw-l.fresh').map(e => e.textContent!.replace(/\s+/g, ' '))
-  const unread = () => ELOG.rows.filter(r => isNewToMe(r)).map(r => r.lbl)
-  /* a note on Thursday, and a document and the LATE mark on the sick man's Thursday input */
-  const three = (r: any) => {
+  it.each(['the day', 'the week'])('someone else\'s, on %s: "Everything" lists all three, "Affects schedule" none', async which => {
+    as('saber'); const r = mc(); await settle()
+    as('hunter')
     expect(writeInputsBatch(() => addPlanPuck(iso(3), 'Room 2'))).toBeTruthy()
     expect(writeInputs(() => { r.docIds = ['d1', 'd2'] })).toBeTruthy()
     expect(writeInputs(() => { setLateOff(r, true) })).toBeTruthy()
-  }
-  it.each(['the day', 'the week'])('alone, on %s: "New to you" is empty with nothing to press, "Everything" lists all three, none NEW, no gold dot in the day picker', async which => {
-    as('saber'); const r = mc(); await settle()
-    as('hunter'); three(r); await settle()
-    as('saber'); await draw(which === 'the day' ? iso(3) : 'week', 'new')
-    expect([tabNo('New to you'), chgDayNew(3), weekNew(), Object.values(dayFresh()).filter(Boolean)]).toEqual([0, 0, 0, []])
-    expect(body()).toMatch(/^Nothing new to you/)
-    expect(($('.cw-seen') as HTMLButtonElement).disabled).toBe(true)
-    expect($$('.cw-day.nd')).toEqual([])
-    await click($$('.win-tab')[1]!)
+    await settle()
+    as('saber'); await draw(which === 'the day' ? iso(3) : 'week')
+    expect(tabNo('All changes'), 'the input she filed, alone').toBe(1)
     expect(body(), 'under "Affects schedule"').not.toMatch(/Room 2|documents|LATE mark/)
     await pick('Everything')
+    expect([tabNo('All changes'), listed().length]).toEqual([4, 4])
     for (const words of [/Note “Room 2” · added/, /documents/, /LATE mark/]) expect(body()).toMatch(words)
-    expect(lit()).toEqual([])
-  })
-  it.each(['the day', 'the week'])('beside a start: the start alone is NEW, and "Mark 1 as seen" on %s marks all four', async which => {
-    as('saber'); const r = mc(); await settle()
-    as('hunter'); three(r); writeText('ap:3.0.str', '07:11'); await settle()
-    as('saber'); await draw(which === 'the day' ? iso(3) : 'week', 'new')
-    expect([tabNo('New to you'), chgDayNew(3), weekNew(), $$('.cw-l').length]).toEqual([1, 1, 1, 1])
-    expect(unread()).toHaveLength(4)
-    await click($('.cw-seen'))
-    expect([tabNo('New to you'), unread()]).toEqual([0, []])
-  })
-  it('the Undo and the Redo of a note put above another are never NEW', async () => {
-    as('hunter'); inOrder(); await settle()
-    as('saber'); await draw('week', 'all'); expect(markSeen(ELOG.rows.slice())).toBe(true); await act(async () => { closeChanges() })
-    as('hunter'); expect(writeInputsBatch(() => movePlanSection(PLANPUCKS[1]!.id, PLANPUCKS[0]!.id))).toBeTruthy()
-    expect(globalUndo().ok).toBe(true); expect(globalRedo().ok).toBe(true); await settle()
-    as('saber'); await draw('week', 'new')
-    expect([tabNo('New to you'), weekNew(), unread().length]).toEqual([0, 0, 2])
-    await click($$('.win-tab')[1]!); await pick('Everything')
-    expect(body()).toMatch(/Undo —/); expect(lit()).toEqual([])
   })
 })
 
-/* HIS ANSWER 4 OF 25 DEC 26 (docs/superpowers/briefs/2026-12-25-draft-count-release-answers.md; D4296, D4130): the tab says
-   the number the day's heading and the top clock say, and lists the lines behind it — no more and no fewer */
-describe('answer 4 (D4296, D4130) — "New to you" says the same number as the day', () => {
-  const lit = () => $$('.cw-l.fresh').map(e => e.textContent!.replace(/\s+/g, ' '))
+/* EVERY LINE BEHIND A CHANGE IS LISTED, a change and what put it back among them (D338, D3461, D4585). Until D4585 these
+   worlds said which of the lines were new to her (his answer 4 of 25 Dec 26) */
+describe('"All changes" lists every line behind a change, whoever made it', () => {
   const start = (at: string) => { expect(writeText(`ap:${FRI}.0.str`, at)).toBe(true) }
-  /* the window, on Friday and on the week: its number, the lines it lists, whether its button can be pressed, the days dotted;
-     then every line marked NEW under "Everything", an item's own NEW among them */
-  const reads = async (day: string) => {
-    await draw(day, 'new')
-    const said = { tab: tabNo('New to you'), lines: $$('.cw-l').length, press: !($('.cw-seen') as HTMLButtonElement).disabled, dots: $$('.cw-day.nd').map(e => e.textContent) }
-    await click($$('.win-tab')[1]!); await pick('Everything')
-    const all = { lit: lit().length, marks: $$('.cw-new').length > 0, listed: $$('.cw-l').length }
-    await act(async () => { closeChanges() })
-    return { ...said, ...all }
-  }
-  const agree = async (number: number, lines: number, listed: number) => {
-    expect([chgDayNew(FRI), weekNew()], 'the heading, the clock').toEqual([number, number])
+  /* on Friday and on the week, under "Everything" */
+  const lists = async (n: number, words?: RegExp) => {
     for (const day of [iso(FRI), 'week']) {
-      const r = await reads(day)
-      expect([r.tab, r.press, r.dots, r.lit > 0], day).toEqual([number, number > 0, number ? ['Fri'] : [], number > 0])
-      expect([r.lines, r.lit, r.listed], day).toEqual([lines, lines, listed])
-      if (!number) expect(r.marks, `${day}: no NEW`).toBe(false)
+      await draw(day); await pick('Everything')
+      expect([tabNo('All changes'), listed().length], day).toEqual([n, n])
+      if (words) expect(body(), day).toMatch(words)
+      await act(async () => { closeChanges() })
     }
   }
-  it('a new item with five entries: 1, all five listed; the press clears the five and the number', async () => {
+  /* a Ground row of his, by the Board's own button */
+  const newRow = async () => {
     as('hunter'); setBoardDay(FRI)
     const b = document.createElement('button'); b.className = 'mbtn'; b.dataset.gradd = String(FRI); document.body.append(b); boardMbtn({ target: b } as any); b.remove(); await settle()
-    const r = (DAYS[FRI] as any).ground.length - 1
+    return (DAYS[FRI] as any).ground.length - 1
+  }
+  it('a new item with four boxes typed: five', async () => {
+    const r = await newRow()
     for (const [f, v] of [['prog', 'PLANNING'], ['str', '11:00'], ['end', '12:00'], ['rmks', 'Room 2']] as const) { writeText(`gr:${FRI}.${r}.${f}`, v); await settle() }
-    as('saber'); await agree(1, 5, 5)
-    await draw(iso(FRI), 'new'); await click($('.cw-seen'))
-    expect(ELOG.rows.filter(x => isNewToMe(x))).toEqual([])
-    await agree(0, 0, 5)
+    as('saber'); await lists(5)
   })
-  it('a start changed and put back by hand before she looks: nothing new, both lines still under "All changes"', async () => {
+  it('a start changed and put back by hand: both, beside the first', async () => {
     as('saber'); start('07:10'); await settle(); as('hunter'); start('07:11'); start('07:10'); await settle()
-    as('saber'); await agree(0, 0, 3)
-    await draw(iso(FRI), 'new'); expect(body()).toBe('Nothing new to you on Friday.')
+    as('saber'); await lists(3)
   })
-  it('…or put back by Undo: neither the change nor its Undo is NEW; seen first, the Undo is, alone', async () => {
+  it('…or put back by Undo: the change and its Undo; and again', async () => {
     as('hunter'); start('07:11'); expect(globalUndo().ok).toBe(true); await settle()
-    as('saber'); await agree(0, 0, 2)
-    as('hunter'); start('07:12'); await settle()
-    setMe(PID.saber); markSeen(ELOG.rows.slice()); setMe(PID.hunter)   // a sign-in would empty Hunter's Undo list
-    expect(globalUndo().ok).toBe(true); await settle()
-    as('saber'); await agree(1, 1, 4)
-    await draw(iso(FRI), 'new'); expect(body()).toMatch(/Undo —/)
+    as('saber'); await lists(2, /Undo —/)
+    as('hunter'); start('07:12'); expect(globalUndo().ok).toBe(true); await settle()
+    as('saber'); await lists(4, /Undo —/)
   })
-  it('a start she has since set herself (D4569): his line is not NEW; his next one is, alone', async () => {
+  it('a start he set, she set, he set again: one, two, three', async () => {
     as('hunter'); start('07:11'); await settle()
-    as('saber'); await agree(1, 1, 1); start('07:20'); await settle(); await agree(0, 0, 2)
+    as('saber'); await lists(1); start('07:20'); await settle(); await lists(2)
     as('hunter'); start('07:30'); await settle()
-    as('saber'); await agree(1, 1, 3)
-    await draw(iso(FRI), 'new'); expect(body()).toMatch(/07:20 → 07:30/)
+    as('saber'); await lists(3, /07:20 → 07:30/)
   })
-  it('two boxes of one new item, one of them hers since: 1, his other lines listed', async () => {
-    as('hunter'); setBoardDay(FRI)
-    const b = document.createElement('button'); b.className = 'mbtn'; b.dataset.gradd = String(FRI); document.body.append(b); boardMbtn({ target: b } as any); b.remove(); await settle()
-    const r = (DAYS[FRI] as any).ground.length - 1
+  it('two boxes of one new item, one of them hers since: four', async () => {
+    const r = await newRow()
     writeText(`gr:${FRI}.${r}.prog`, 'PLANNING'); writeText(`gr:${FRI}.${r}.end`, '12:00'); await settle()
     as('saber'); writeText(`gr:${FRI}.${r}.end`, '12:30'); await settle()
-    await agree(1, 2, 4)
+    await lists(4)
   })
-  it('a published day: "New to you" keeps its own number behind "N pending"', async () => {
+  it('a published day: "To go out" says what differs, "All changes" every line', async () => {
     as('saber'); publish(); await settle()
+    const was = ELOG.rows.length
     writeText(`ap:${FRI}.1.str`, '07:22'); await settle()
     as('hunter'); start('07:11'); start('07:12'); writeText(`ap:${FRI}.1.end`, '09:15'); await settle()
-    as('saber'); await draw(iso(FRI), 'new')
-    expect([chgDayNew(FRI), tabNo('New to you'), tabNo('To go out')]).toEqual([2, 2, 3])
-    expect($$('.cw-l').length, 'the three lines behind the two').toBe(3)
-  })
-  /* finding 2: the Undo of a change that wrote no line names nothing that differs */
-  it.each(QUIET)('%s, taken back by Undo and again by Redo: no number, neither line NEW', async (_name, _page, setUp, change) => {
-    as('hunter'); setUp(); await settle()
-    as('saber'); markSeen(ELOG.rows.slice())
-    as('hunter'); change(); await settle()
-    expect(globalUndo().ok).toBe(true); expect(globalRedo().ok).toBe(true); await settle()
-    as('saber'); await draw('week', 'new')
-    expect([tabNo('New to you'), weekNew(), Object.values(dayFresh()).filter(Boolean)]).toEqual([0, 0, []])
-    expect(body()).toMatch(/^Nothing new to you/)
-    await click($$('.win-tab')[1]!); await pick('Everything')
-    expect(body()).toMatch(/Undo —/); expect(lit()).toEqual([])
+    as('saber'); await draw(iso(FRI), 'out')
+    expect([tabNo('To go out'), $$('.pl-item').length], 'his start twice is one').toEqual([3, 3])
+    await click(tab('All changes')); await pick('Everything')
+    expect([tabNo('All changes'), listed().length]).toEqual([ELOG.rows.length, ELOG.rows.length])
+    expect(listed().filter(l => /07:11|07:12|07:22|09:15/.test(l)), 'the four lines').toHaveLength(4)
+    expect(ELOG.rows.length).toBeGreaterThanOrEqual(was + 4)
   })
 })
 
-/* HIS ANSWER 5 OF 25 DEC 26 (D4195, and the kinds D4204 and D4293 keep under "Everything" only): a change no schedule shows
-   adds nothing and is never NEW, nor its Undo nor its Redo — through the app's own doors, his own table above */
-describe('answer 5 (D4195) — changes no schedule shows add nothing', () => {
-  const lit = () => $$('.cw-l.fresh').map(e => e.textContent!.replace(/\s+/g, ' '))
+/* THE KINDS NO SCHEDULE SHOWS (his D4195, D4204, D4293): under "Everything" alone, for an admin and a member alike, and so are
+   their Undo and Redo — through the app's own doors, his own table above */
+describe('D4195 — changes no schedule shows are under "Everything" only, whoever looks', () => {
   const kind = (name: string) => ROWS.find(r => r[0] === name)!
   const nvg = () => personPut(PID.ranger, { quals: { ...(PEOPLE as any)[PID.ranger].quals, nvg: !(PEOPLE as any)[PID.ranger].quals.nvg } })
-  const NOTHING: [string, () => void | Promise<void>, RegExp][] = [
+  const KINDS: [string, () => void | Promise<void>, RegExp][] = [
     ...['a leave balance', 'a grade', 'the grades list', 'the balances lock', 'OIL given by hand', 'a bid refused that was never approved', 'a plan merely created'].map(n => [n, kind(n)[1], kind(n)[2]] as [string, () => void, RegExp]),
     ['a balance and its carried-forward part', () => { expect(setTypedBalance(PID.ranger, 'LVE', 18, 2)).toBe(true) }, /carried fwd/],
     ['the NVG tick', nvg, /Quals · Ranger/],
   ]
-  const nothing = async (words: RegExp) => {
-    expect([[0, 1, 2, 3, 4, 5, 6].map(chgDayNew), weekNew()]).toEqual([[0, 0, 0, 0, 0, 0, 0], 0])
-    await draw('week', 'new')
-    expect([tabNo('New to you'), body()]).toEqual([0, 'Nothing new to you this week.'])
-    await click($$('.win-tab')[1]!); await pick('Everything')
-    expect(body(), 'still listed').toMatch(words); expect([lit(), $$('.cw-new')]).toEqual([[], []])
+  const under = async (words: RegExp) => {
+    await draw('week'); await pick('Affects schedule')
+    expect([tabNo('All changes'), listed()], 'under "Affects schedule"').toEqual([0, []])
+    await pick('Everything'); expect(body()).toMatch(words)
     await act(async () => { closeChanges() })
   }
-  it.each(NOTHING)('%s: no number, no line NEW, still under "Everything" — for an admin and a member', async (_n, make, words) => {
+  it.each(KINDS)('%s', async (_n, make, words) => {
     as('hunter'); await make(); await settle()
-    as('saber'); await nothing(words)
-    as('ranger', 'viewsched'); await nothing(words)
+    as('saber'); await under(words)
+    as('ranger', 'viewsched'); await under(words)
   })
-  it.each(NOTHING.filter(([n]) => n !== 'the NVG tick'))('%s: nor its Undo and its Redo, the change seen or not', async (_n, make, words) => {
+  it.each(KINDS.filter(([n]) => n !== 'the NVG tick'))('%s: its Undo and its Redo', async (_n, make, words) => {
     as('hunter'); await make(); await settle()
-    for (const mark of [false, true]) {
-      if (mark) { setMe(PID.saber); markSeen(ELOG.rows.slice()); setMe(PID.hunter) }
-      expect(globalUndo().ok).toBe(true); await settle(); setMe(PID.saber); await nothing(words); setMe(PID.hunter)
-      expect(globalRedo().ok).toBe(true); await settle(); setMe(PID.saber); await nothing(words); setMe(PID.hunter)
-    }
-  })
-  /* what the schedule does show, or reads, still counts — true before the change and after */
-  it.each(['an OIL day off approved', 'leave approved on the war', 'CAT', 'the seat', 'a man added to the roster', 'a plan switched to', 'the day’s earn switch', 'a posting'])('%s still counts, its line NEW', async name => {
-    as('hunter'); await kind(name)[1](); await settle()
-    as('saber'); expect(weekNew()).toBeGreaterThan(0)
-    await draw('week', 'new'); expect(tabNo('New to you')).toBe(weekNew()); expect(body()).toMatch(kind(name)[2])
-  })
-  it.each(['daar', 'naar', 'scDay', 'scNight'])('the Quals tick %s still counts', async tick => {
-    as('hunter'); personPut(PID.ranger, { quals: { ...(PEOPLE as any)[PID.ranger].quals, [tick]: !(PEOPLE as any)[PID.ranger].quals[tick] } }); await settle()
-    as('saber'); expect(weekNew()).toBe(1)
-  })
-  it('an approval taken back, the approval seen, still counts', async () => {
-    as('hunter'); setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'approved'); await settle()
-    as('saber'); expect(weekNew()).toBeGreaterThan(0); markSeen(ELOG.rows.slice()); expect(weekNew()).toBe(0)
-    as('hunter'); setBidState(PID.ranger, iso(3), 'pending'); await settle()
-    as('saber'); expect(chgDayNew(3)).toBeGreaterThan(0)
-    await draw('week', 'new'); expect(body()).toMatch(/approval taken back/)
+    expect(globalUndo().ok).toBe(true); await settle(); await under(words); await under(/Undo —/)
+    expect(globalRedo().ok).toBe(true); await settle(); await under(words); await under(/Redo —/)
   })
 })
 
 /* SAFEGUARD — it passes before the change and must after: the choice filters "All changes" and nothing else */
 describe('nothing else moves with the choice', () => {
-  it('"N new", the clock, the gold dots, "New to you" and what its press marks, "To go out" and the record are the same under either view', async () => {
+  it('every day\'s heading, "To go out" and the record are the same under either view', async () => {
     as('saber'); publish(); await settle()
     await mixed(); as('saber'); await draw()
     const all = () => ({
-      news: [0, 1, 2, 3, 4, 5, 6].map(chgDayNew), clock: weekNew(), dots: { ...dayFresh() }, tabs: [tabNo('New to you'), tabNo('To go out')],
-      marks: linesFor(weekDates(CURWEEK)).filter(l => l.fresh).flatMap(l => l.seqs), record: JSON.stringify(ELOG.rows),
+      heads: DAYS.map((_: any, di: number) => dayStatHTML(di, true)), waits: DAYS.map((_: any, di: number) => dayPendingItems(di).length),
+      out: tabNo('To go out'), record: JSON.stringify(ELOG.rows),
     })
-    const list = async () => { await click($$('.win-tab')[0]!); const t = body(); await click($$('.win-tab')[2]!); const o = body(); await click($$('.win-tab')[1]!); return [t, o] }
-    const before = all(), lists = await list()
-    expect(before.tabs[0], 'neither the calendar note (D4296) nor the grade (D4195, answer 5) is new to him').toBe(3)
-    if (choices().length) await pick('Everything')
+    const outList = async () => { await click(tab('To go out')); const week = body(); await click($(`[data-cwday="${iso(FRI)}"]`)); const day = body(); await click($$('.cw-day')[0]!); await click(tab('All changes')); return [week, day] }
+    const before = all(), lists = await outList()
+    expect(before.out, 'something waits').toBeGreaterThan(0)
+    expect(before.heads[FRI]).toMatch(/pending/)
+    expect(on()).toEqual(['Affects schedule'])
+    await pick('Everything')
     expect(all()).toEqual(before)
-    expect(await list()).toEqual(lists)
-  })
-  /* a real press: it marks the lines of the day or week, whatever view is shown */
-  it.each(['Affects schedule', 'Everything'])('"✓ Mark all as seen", pressed with All changes on "%s", marks every line listed — the grade and the calendar note, which are never new, among them (D4296, D4195)', async view => {
-    await mixed(); as('saber'); await draw()
-    if (!on().includes(view)) await pick(view)
-    expect(on()).toEqual([view])
-    const news = ELOG.rows.map(r => r.lbl)
-    expect(news.some(l => /Grade/.test(l)) && news.some(l => /^Note “Room 2”/.test(l)), 'a grade and a note among them').toBe(true)
-    await click($$('.win-tab')[0]!)
-    expect([tabNo('New to you'), linesFor(weekDates(CURWEEK)).filter(l => l.fresh).length]).toEqual([3, 3])
-    expect(ELOG.rows.filter(r => isNewToMe(r)), 'not marked seen yet').toHaveLength(5)
-    await click($('.cw-seen'))
-    expect(ELOG.rows.filter(r => isNewToMe(r)), 'every line, the grade and the note too').toEqual([])
-    expect(tabNo('New to you')).toBe(0)
-    expect(linesFor(weekDates(CURWEEK)).filter(l => l.fresh)).toEqual([])
-    expect(weekNew(), 'nor the top clock').toBe(0)
-    expect(Object.values(dayFresh()).filter(Boolean), 'nor a gold dot').toEqual([])
+    expect(await outList()).toEqual(lists)
   })
 })

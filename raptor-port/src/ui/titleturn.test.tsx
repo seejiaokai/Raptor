@@ -6,15 +6,14 @@
    titleturn-reload.test.ts. */
 import { describe, expect, it } from 'vitest'
 import { act } from 'react'
-import { ELOG, elogRows } from '../engine/editlog'
-import { dayCount } from '../engine/waves'
+import { ELOG, elogRows, weekDates } from '../engine/editlog'
+import { CURWEEK, dayCount } from '../engine/waves'
 import { DAYS } from '../engine/data'
 import { dayPendingItems } from '../engine/publish'
 import { validate, workingWarn, dayEvents } from '../engine/validate'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
-import { DEFAULT_ME, setMe } from '../state/auth'
 import { notify, writeText } from '../state/store'
-import { chgDayNew } from './changesmodel'
+import { linesFor } from './changesmodel'
 import { pendItemWords } from './pendlist'
 import { $, BOARD, L, W, WEEK, board, click, focus, key, lines, publish, schedPage, tick } from './schedpage-testkit'
 
@@ -109,18 +108,20 @@ describe('D4459 what each title does', () => {
       await click($('#undoBtn')); expect(dayPendingItems(0)).toEqual([])
     } finally { setUnitsV2ForTest(null) }
   })
-  /* "N new" is told by the whole wave before and after, as from the board's title list (B1 of D3466): by its name alone, a wave turned and
-     turned back stayed "1 new" to everyone else, and one turned under its own name was new to nobody */
-  it.each([['WAVE 1', 'sc'], ['SC', 'sc'], ['WAVE 1', 'SC 1']])('what is new to someone else: %s, typed "%s", is one, and nothing once it is as it was', async (label, v) => {
+  /* a turn and its way back typed are a line each in the history, and the wave is as it was after the two (D3461, D3501; "N new",
+     which this held for someone else, is out: his D4585) */
+  it.each([['WAVE 1', 'sc'], ['SC', 'sc'], ['WAVE 1', 'SC 1']])('the history of a turn: %s, typed "%s", is one line of the day, typed back another, and the wave is as it was', async (label, v) => {
     /* named through the app's own write, so Undo knows the name */
     if (W().label !== label) { await act(async () => { expect(writeText('wl:0.0', label)).toBe(true) }); await tick() }
     ELOG.rows.length = 0; await act(async () => { notify() })
-    const fresh = () => { setMe('stiff'); try { return chgDayNew(0) } finally { setMe(DEFAULT_ME) } }
-    expect(fresh()).toBe(0)
-    await type(v); expect(fresh(), 'typed').toBe(1); expect(chgDayNew(0), 'to the one who typed it').toBe(0)
+    const said = () => linesFor([weekDates(CURWEEK)[0]!]), was = JSON.stringify(W())
+    expect(said()).toEqual([])
+    await type(v); expect(said().map(l => [l.who, l.from])).toEqual([['Ranger', label]]); expect(JSON.stringify(W())).not.toBe(was)
     /* a wave only NAMED SC cannot be typed back, for SC typed over a flying wave turns it: Undo */
     if (label === 'SC') await click($('#undoBtn')); else await type(label)
-    expect([W().label, !!W().standalone]).toEqual([label, false]); expect(fresh(), 'as it was').toBe(0)
+    expect([W().label, !!W().standalone]).toEqual([label, false]); expect(JSON.stringify(W()), 'as it was').toBe(was)
+    /* this page's kit wires no history to its Undo, whose own line is changes-kept.test.tsx's: the turn's line stays */
+    expect(said().map(l => l.from).at(-1), 'the turn is still told').toBe(label); expect(said()).toHaveLength(label === 'SC' ? 1 : 2)
   })
   it('a wave turned by another name says the two names, as before', async () => {
     await publish(); await type('sc'); const said = pendItemWords(0, dayPendingItems(0)[0]!); expect([said.from, said.to]).toEqual(['WAVE 1', 'SC'])

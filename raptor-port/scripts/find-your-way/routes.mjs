@@ -252,7 +252,6 @@ export const ROUTES = [
     id: 'changes', area: 'schedule', task: 'See what changed on the schedule, and who changed it', who: 'admin', start: 'editsched',
     steps: [{ tap: '#histBtn', say: 'Press the **clock** in the top bar' }],
     shows: { see: '.chgwin .win-tab.on', text: 'All changes', say: 'The week\'s changes that affect the schedule, in the **Changes** window' },
-    trap: 'With a number on the clock it opens on **New to you** instead, which leaves out your own changes, so a change you just made looks missing: press **All changes**.',
   },
   {
     id: 'changes-everything', area: 'schedule', task: 'See every other change too: a leave balance, a grade, a calendar note', who: 'admin', start: 'editsched', after: 'changes',

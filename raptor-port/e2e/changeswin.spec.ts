@@ -4,9 +4,9 @@ import { go } from './app'
 
 /* [DRAFT-PENDING] — the ONE CHANGES WINDOW, in a real browser (the owner's D167, D168, D170, D171, D172; the design of
    record docs/mock/changes-window.html, option A). What only a real browser can prove: the window floats ABOVE the edit
-   week and the board (a finger pressing it lands on it — bug-check order §6), the OG tag is PAINTED on the changed puck
-   (anti-pattern 21 — a class switched on is not a tag seen; the first look found the tag drawn off its puck), the phone
-   panel and its bar after a tap, which of two windows is in front (Astra DP-10), and no sideways page scroll. */
+   week and the board (a finger pressing it lands on it — bug-check order §6), nothing is PAINTED on a changed puck of a
+   day not yet published (his D4585 took "new" out: no number, no gold dot, no OG tag), the phone panel and its bar after a
+   tap, which of two windows is in front (Astra DP-10), and no sideways page scroll. */
 
 const PHONE = { width: 390, height: 844 }
 const DESK = { width: 1440, height: 900 }
@@ -28,7 +28,7 @@ async function signOut(page: Page) {
 }
 /* Hex (a seeded member account) is given the admin role in place through the localhost bridge — the role only, not
    the world (bug-check order §7.7) — and puts two men on Tuesday's first line; then Saber signs in. So the two changes
-   are ANOTHER person's, new to Saber (D170). */
+   are ANOTHER person's, and Saber has never looked at them. */
 async function hexEditsThenSaber(page: Page) {
   await page.goto('/')
   await signIn(page, 'hex', 'x')
@@ -58,21 +58,18 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
   test.describe(`the changes window — ${label}`, () => {
     test.use({ viewport: size })
 
-    test('another person\'s changes: the day reads "N new", the OG tag is painted on the changed pucks, the window floats above the week', async ({ page }) => {
+    test('another person\'s changes: the day shows the History clock, no number and no tag on the changed pucks, and the window floats above the week', async ({ page }) => {
       await hexEditsThenSaber(page)
-      const chip = page.locator('#eWeek .day[data-day="1"] .day-head .dpend.dnew').first()
-      await expect(chip).toHaveText(/2\s*new/)
-      /* the OG tag, as PAINTED — its seat positioned so the tag sits on the puck's own corner */
-      const og = await page.$eval('#eWeek [data-slot="1.0.0.0.p"]', e => {
-        const s = getComputedStyle(e, '::after')
-        return { content: s.content, pos: s.position, border: s.borderTopStyle, seat: getComputedStyle(e).position }
-      })
-      expect(og.content).toBe('"OG"')
-      expect(og.pos).toBe('absolute')
-      expect(og.border).toBe('dotted')
-      expect(og.seat, 'the tag is placed on its own puck').toBe('relative')
-      /* a published day's pucks never wear it */
-      expect(await page.locator('#eWeek .day[data-day="0"] [data-og]').count()).toBe(0)
+      const head = page.locator('#eWeek .day[data-day="1"] .day-head'), chip = head.locator('.dhist').first()
+      /* D4585: before, "2 new" on the heading, 2 on the top clock and a dotted "OG" on each puck (D170, D172) */
+      const quiet = async () => {
+        await expect(chip).toBeVisible()
+        await expect(chip).toHaveText('')
+        await expect(head.locator('.dpend:not(.dhist)'), 'no count on the heading').toHaveCount(0)
+        await expect(page.locator('#histBtn')).toHaveText('')
+      }
+      await quiet()
+      for (const k of ['1.0.0.0.p', '1.0.0.0.w']) expect(await page.$eval(`#eWeek [data-slot="${k}"]`, e => getComputedStyle(e, '::after').content), `${k}: no tag painted`).toBe('none')
 
       await chip.click()
       await expect(page.locator('.chgwin:not([hidden])')).toBeVisible()
@@ -96,19 +93,12 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       if (label === 'phone') {
         await expect(page.locator('.chgwin.bar')).toBeVisible()
         await page.click('.chgwin.bar .cw-barbtn')
-        await expect(page.locator('.chgwin .cw-seen')).toBeVisible()
+        await expect(page.locator('.chgwin:not(.bar) .cw-l').first()).toBeVisible()
       }
-
-      /* Mark all as seen: the chip becomes the History button — no number, the plain "N changes" gone (his D3501, D3502,
-         [DRAFT-COUNT-HANDOVER]; this line read "2 changes" before it) — the tags go, the icon's number goes */
-      await page.click('.chgwin .cw-seen')
-      await page.waitForTimeout(300)
-      const head = page.locator('#eWeek .day[data-day="1"] .day-head')
-      await expect(head.locator('.dhist').first()).toBeVisible()
-      await expect(head.locator('.dhist').first()).toHaveText('')
-      await expect(head.locator('.dpend:not(.dhist)'), 'no count left on the heading').toHaveCount(0)
-      expect(await page.locator('#eWeek [data-og]').count()).toBe(0)
-      expect(await page.locator('#histBtn .chgnum').count()).toBe(0)
+      /* looked at and closed, the day reads as it did */
+      await page.click('.chgwin .win-x')
+      await expect(page.locator('.chgwin:not([hidden])')).toHaveCount(0)
+      await quiet()
     })
 
     test('the window floats above the scheduler board too', async ({ page }) => {
@@ -121,57 +111,47 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       expect(hit.bar && hit.body, 'over the board, a press lands on the window').toBe(true)
     })
 
-    /* WHICH LIST EACH COUNT AND CLOCK OPENS (his D4290, [DRAFT-COUNT-HANDOVER] step 5a part 1; the drawing D4295, DR1): the
-       three doors that changed, pressed for real. Every row and state: src/ui/changes-doors.test.tsx */
-    test('"N pending" opens "New to you" while its gold dot shows, else "To go out"; a clock with nothing new opens "All changes"', async ({ page }) => {
+    /* WHICH LIST EACH COUNT AND CLOCK OPENS (his D4290 as D4585 leaves it: a count what goes out, a clock everything), the
+       doors pressed for real. Every row and state: src/ui/changes-doors.test.tsx */
+    test('"N pending" opens "To go out", a clock "All changes", with someone else\'s changes never looked at', async ({ page }) => {
       await hexEditsThenSaber(page)
       const on = page.locator('.chgwin .win-tab.on'), shut = () => page.click('.chgwin .win-x')
       const chip = page.locator('#eWeek .day[data-day="1"] .day-head [data-pendlist]').first()
-      await expect(page.locator('#histBtn .chgnum')).toHaveText('2')
-      await page.click('#histBtn'); await expect(on, 'a number on the clock').toHaveText(/^\s*New to you/); await shut()
+      await page.click('#histBtn'); await expect(on, 'the top clock').toHaveText(/^\s*All changes/)
+      await expect(page.locator('.chgwin .cw-l'), 'Hex\'s two').toHaveCount(2)
+      await expect(page.locator('.chgwin .cw-view [aria-checked="true"]')).toHaveText('Affects schedule'); await shut()
       /* Tuesday goes out with Hex's two in it, then two changes of Saber's wait */
       await page.evaluate(() => {
         const w = window as any, g = w.signOf(1); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
         w.setDayApproved(1, true); w.txtSet('ap:1.0.str', '06:10'); w.txtSet('ap:1.1.str', '06:20'); w.afterSchedMutate()
       })
       await expect(chip).toHaveText(/^2\s*pending$/)
-      await expect(chip.locator('.dnewdot')).toHaveCount(1)
+      expect(await chip.evaluate(e => e.children.length), 'nothing drawn beside the number').toBe(0)
       await chip.click()
-      await expect(on, 'the gold dot shows').toHaveText(/^\s*New to you/)
-      await expect(page.locator('.chgwin .cw-l')).toHaveCount(2)
-      await page.click('.chgwin .cw-seen'); await shut()
-      await expect(chip).toHaveText(/^2\s*pending$/)
-      await expect(chip.locator('.dnewdot')).toHaveCount(0)
-      await chip.click()
-      await expect(on, 'no dot').toHaveText(/^\s*To go out/)
+      await expect(on, 'the count').toHaveText(/^\s*To go out/)
       await expect(page.locator('.chgwin .pl-item')).toHaveCount(2)
       await shut()
-      await expect(page.locator('#histBtn .chgnum')).toHaveCount(0)
+      await expect(chip, 'looking at it changes nothing').toHaveText(/^2\s*pending$/)
       await page.click('#histBtn')
-      await expect(on, 'no number on the clock').toHaveText(/^\s*All changes/)
-      await expect(page.locator('.chgwin .cw-view [aria-checked="true"]')).toHaveText('Affects schedule')
+      await expect(on, 'the top clock, with a day out').toHaveText(/^\s*All changes/)
       await page.click('#histBtn')
       await expect(page.locator('.chgwin:not([hidden])'), 'a second press closes it').toHaveCount(0)
     })
 
-    test('the Scheduler Board\'s History opens "New to you" or "All changes" by its day, and its button looks the same either way', async ({ page }) => {
-      await hexEditsThenSaber(page)
+    test('the Scheduler Board\'s History opens its day\'s "All changes", and its button looks the same with someone else\'s changes there as with none', async ({ page }) => {
       /* the button at rest: no pointer over it, no keys on it */
       const look = async () => {
         await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
         await page.mouse.move(2, size.height - 2); await page.waitForTimeout(400)
         return (await page.locator('#sbHist').screenshot()).toString('base64')
       }
+      const board = async () => { await page.evaluate(() => (window as any).openScheduler(1)); await page.waitForSelector('#sbHist') }
       const on = page.locator('.chgwin .win-tab.on')
-      await page.evaluate(() => (window as any).openScheduler(1))
-      await page.waitForSelector('#sbHist')
-      await expect(page.locator('#schedBoard .dnew')).toHaveText(/^2\s*new$/)
-      const withNew = await look()
-      await page.click('#sbHist')
-      await expect(on, 'two new to you that day').toHaveText(/^\s*New to you/)
-      await page.click('.chgwin .cw-seen'); await page.click('#sbHist')
-      await expect(page.locator('.chgwin:not([hidden])'), 'a second press closes it').toHaveCount(0)
-      await expect(page.locator('#schedBoard .dnew')).toHaveCount(0)
+      await page.goto('/'); await signIn(page, 'ad', 'a'); await go(page, 'editsched'); await board()
+      const untouched = await look()
+      await hexEditsThenSaber(page); await board()
+      await expect(page.locator('#schedBoard .dhist').first(), 'the day has history').toBeAttached()
+      await expect(page.locator('#schedBoard .dpend:not(.dhist)'), 'and no count').toHaveCount(0)
       /* pixel by pixel: a press alone redraws the clock's soft edge one shade in 255 off, so up to 2 is the same picture;
          a number, a dot or another colour is far past it */
       const far = await page.evaluate(async two => {
@@ -182,11 +162,14 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
           return [i.width, i.height, ...g.getImageData(0, 0, i.width, i.height).data]
         }))
         return a!.length !== b!.length ? 999 : a!.reduce((most, v, i) => Math.max(most, Math.abs(v - b![i]!)), 0)
-      }, [withNew, await look()])
-      expect(far, 'the same day with two new and with none: one picture of the button').toBeLessThanOrEqual(2)
+      }, [untouched, await look()])
+      expect(far, 'the same day with none and with two of someone else\'s: one picture of the button').toBeLessThanOrEqual(2)
       await page.click('#sbHist')
-      await expect(on, 'nothing new to you that day').toHaveText(/^\s*All changes/)
+      await expect(on).toHaveText(/^\s*All changes/)
+      await expect(page.locator('.chgwin .cw-l')).toHaveCount(2)
       await expect(page.locator('.chgwin .cw-view [aria-checked="true"]')).toHaveText('Affects schedule')
+      await page.click('#sbHist')
+      await expect(page.locator('.chgwin:not([hidden])'), 'a second press closes it').toHaveCount(0)
     })
   })
 }
@@ -285,18 +268,25 @@ test.describe('the changes and ALL AVAIL windows beside the Scheduler Board, by 
     expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.last), 'and back').toBe('1')
   })
 
-  for (const on of ['board', 'week'] as const) test(`"✓ Mark all as seen", pressed by Enter, greys itself: the next Tab stays in the window — on the ${on}`, async ({ page }) => {
-    if (on === 'board') await board(page)
-    else { await hexEditsThenSaber(page); await page.locator('#histBtn').focus() }
+  /* a control that goes with its own press (it was "✓ Mark all as seen", out with D4585; the same rule, on what is left) */
+  for (const on of ['board', 'week'] as const) test(`a day's button on the week's "To go out", pressed by Enter, gives way to that day's list: the next Tab stays in the window — on the ${on}`, async ({ page }) => {
+    await hexEditsThenSaber(page)
+    await page.evaluate(() => {
+      const w = window as any, g = w.signOf(1); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+      w.setDayApproved(1, true); w.txtSet('ap:1.0.str', '06:10'); w.afterSchedMutate()
+    })
+    if (on === 'board') { await page.evaluate(() => (window as any).openScheduler(1)); await page.waitForSelector('#sbHist') }
+    await page.locator(on === 'board' ? '#sbHist' : '#histBtn').focus()
     await page.keyboard.press('Enter')
-    await expect(page.locator('.chgwin .win-tab.on')).toHaveText(/^\s*New to you/)
-    await page.locator('.chgwin .cw-seen').focus()
+    await page.locator('.chgwin .cw-day', { hasText: 'Week' }).click()
+    await page.locator('.chgwin .win-tab', { hasText: 'To go out' }).click()
+    await page.locator('.chgwin .cw-outday', { hasText: 'Tue' }).focus()
     await page.keyboard.press('Enter')
-    await expect(page.locator('.chgwin .cw-seen')).toBeDisabled()
-    await expect.poll(async () => (await at(page)).words).toMatch(/^New to you/)
+    await expect(page.locator('.chgwin .cw-outday')).toHaveCount(0)
+    await expect(page.locator('.chgwin .pl-item')).toHaveCount(1)
+    await expect.poll(async () => (await at(page)).words).toMatch(/^To go out/)
     await page.keyboard.press('Tab')
-    expect(await at(page)).toMatchObject({ where: 'changes' })
-    expect((await at(page)).words).toMatch(/^All changes/)
+    expect(await at(page)).toMatchObject({ where: 'changes', words: 'Week' })
   })
 
   test('the ALL AVAIL window, opened from its count on the board: Tab goes into it, and out onto the board', async ({ page }) => {
@@ -356,13 +346,13 @@ test.describe('the changes and ALL AVAIL windows beside the Scheduler Board, by 
     }
     expect(await end(true)).toBe('last')
     expect(await round('Tab', 'board, first')).toEqual(['avail', 'changes', 'board, first'])
-    await page.locator('.chgwin .win-tab').nth(1).focus()
+    await page.locator('.chgwin .win-tab', { hasText: 'All changes' }).focus()
     expect(await round('Shift+Tab', 'board, last')).toEqual(['changes', 'avail', 'board, last'])
   })
 })
 
 /* ANOTHER LIST STARTS AT ITS TOP (the walk of 25 Dec 26, scenario 12): Monday's list scrolled to its foot, then Tuesday's count
-   pressed, showed Tuesday's still at its foot — its newest changes out of sight, and "Mark all as seen" a press away. */
+   pressed, showed Tuesday's still at its foot — its newest changes out of sight. */
 for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
   test.describe(`the changes window's list and where it stands — ${label}`, () => {
     test.use({ viewport: size })
@@ -378,13 +368,15 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       expect(await top(page), 'scrolled').toBeGreaterThan(50)
       return top(page)
     }
-    async function many(page: Page) {
+    /* `out`: Monday is published before its rows are changed, so they wait to go out */
+    async function many(page: Page, out = false) {
       await page.goto('/')
       await signIn(page, 'hex', 'x')
       await page.evaluate(() => { (window as any).raptorRole('admin') })
       await go(page, 'editsched')
-      await page.evaluate(() => {
+      await page.evaluate(out => {
         const w = window as any
+        if (out) { const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(0, true) }
         /* enough lines on each day to scroll in the tallest window: every programme row's times and every jet's remarks */
         for (const d of [0, 1]) {
           const on = [...document.querySelectorAll<HTMLElement>(`#eWeek .day[data-day="${d}"] [data-txt]`)].map(e => e.dataset.txt!)
@@ -392,7 +384,7 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
           for (const k of on.filter(k => /^fr:/.test(k)).slice(0, 16)) w.txtSet(k, 'NEW REMARK')
         }
         w.afterSchedMutate()
-      })
+      }, out)
       await page.waitForTimeout(300)
       await signOut(page)
       await signIn(page, 'ad', 'a')
@@ -401,7 +393,7 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       await expect(page.locator('.chgwin .win-ttl')).toContainText('Monday')
     }
     test('another day, tab, view or grouping starts at its first line', async ({ page }) => {
-      await many(page)
+      await many(page, true)
       const starts = async (what: string, press: () => Promise<unknown>) => {
         await scrolled(page, 1e6); await press()
         await expect.poll(() => top(page), { message: what }).toBe(0)
@@ -409,8 +401,10 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       await starts('the count of another day, behind the window', () => count(page, 1))
       await expect(page.locator('.chgwin .win-ttl')).toContainText('Tuesday')
       await starts('the window\'s own day button', () => day(page, 'Mon'))
+      await starts('a tab', () => tab(page, 'To go out'))
+      await expect(page.locator('.chgwin .win-tab.on')).toHaveText(/^\s*To go out/)
+      await starts('the other tab', () => tab(page, 'All changes'))
       await starts('the week', () => day(page, 'Week'))
-      await starts('a tab', () => tab(page, 'All changes'))
       await starts('a view', () => page.locator('.chgwin .cw-view button', { hasText: 'Everything' }).click())
       await starts('Who', () => page.locator('.chgwin .cw-g-btn', { hasText: 'Who' }).click())
       await starts('Item', () => page.locator('.chgwin .cw-g-btn', { hasText: 'Item' }).click())
@@ -470,7 +464,7 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) test
 
 /* AT ITS SMALLEST (the walk of 25 Dec 26, scenario 3): the row "Affects schedule · Everything" left the list 16px of a
    window dragged to its smallest, and its foot below the window's own edge. Measured on the tallest head there is — the days
-   in two rows, "To go out · AL1" in two lines — and on the list that needs the most room, a group's heading over its first
+   in two rows, both tabs up — and on the list that needs the most room, a group's heading over its first
    change, that change wrapped onto two lines. */
 test.describe('the changes window dragged to its smallest shows one whole change on every tab, and its foot clear of the corner', () => {
   test.use({ viewport: { width: 1229, height: 800 } })
@@ -517,7 +511,7 @@ test.describe('the changes window dragged to its smallest shows one whole change
   })
   for (const who of ['ad', 'us'] as const) test(who === 'ad' ? 'an admin on Edit Schedule' : 'a member on View-only Sched', async ({ page }) => {
     await drawn(page, who)
-    const tabs: [string, string][] = [['New to you', ''], ['All changes', 'Affects schedule'], ['All changes', 'Everything'], ['To go out', '']]
+    const tabs: [string, string][] = [['All changes', 'Affects schedule'], ['All changes', 'Everything'], ['To go out', '']]
     const found: any[] = []
     for (const day of ['Thu', 'Week']) {
       await page.locator('.chgwin .cw-day', { hasText: day }).click()
@@ -532,7 +526,7 @@ test.describe('the changes window dragged to its smallest shows one whole change
     for (const f of found) expect.soft(f.whole, `a whole change: ${JSON.stringify(f)}`).toBeGreaterThan(0)
     expect(found.some(f => f.tab === 'All changes' && f.two > 40), 'one was a change on two lines').toBe(true)
     /* a member's window has no line of words at its own foot, on any tab — "To go out"'s list keeps its last line ("Read only — every change…" went: his D4561) */
-    if (who === 'us') for (const f of found) expect.soft(f.words, `D4561: ${f.day} ${f.tab} ${f.view}`).toBe(f.tab === 'New to you' ? '✓ Mark all as seen' : '')
+    if (who === 'us') for (const f of found) expect.soft(f.words, `D4561: ${f.day} ${f.tab} ${f.view}`).toBe('')
   })
   test('on a screen too short for it the smallest is what it was, never pushed further off the screen', async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 })
@@ -569,8 +563,8 @@ for (const [label, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
       const d = await seatDot(page, '#eWeek [data-slot="1.0.0.0.p"]')
       expect(d.on, 'the changed seat is marked').toBe(true)
       expect([d.content, d.bg, d.pos, d.w, d.right, d.bottom], 'a gold 8px dot just outside its bottom-right corner').toEqual(['""', GOLD, 'absolute', '8px', '-4px', '-4px'])
-      /* its OG tag still paints at the top right (D172) — the two never share a corner */
-      expect(await page.$eval('#eWeek [data-slot="1.0.0.0.p"]', e => getComputedStyle(e, '::after').content)).toBe('"OG"')
+      /* and nothing else on it: a day not yet published draws no corner tag (D4585; "OG" before, D172) */
+      expect(await page.$eval('#eWeek [data-slot="1.0.0.0.p"]', e => getComputedStyle(e, '::after').content)).toBe('none')
       /* a text detail with text: the dot just OUTSIDE its bottom-right corner too — inside it sat on the last character */
       const t = page.locator('#eWeek [data-txt="ap:1.0.str"]')
       await expect(t).toHaveAttribute('data-histdot', '')

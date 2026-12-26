@@ -1297,7 +1297,7 @@ unchanged. The approved mock-up: `docs/mock/amend-seat-marks.html` (its `C_CSS`)
 issued ALn alike — on the PUCK's own corner, its right edge 3px past the puck's (`left: calc(var(--puck-w) + 3px)` and a
 shift back by its own width), not the seat's: the seat's corner there is the count's, and the tag lay over the count's
 top edge (`[OG-TAG-OVER-COUNT]`, 21 Oct 26 — D588's Sonnet building trial; `scheduler/20-changes-quals.css`; pin
-`e2e/og-tag-count.spec.ts`, waiting / issued at 1440 and 390; the check `docs/handpass/2026-10-21-look-keys.md`).
+`e2e/corner-tag-count.spec.ts`, waiting / issued at 1440 and 390; the check `docs/handpass/2026-10-21-look-keys.md`).
 
 **Words and lines the D994 batch put right (19 Oct 26):** an SC line's B box is named "in-time" — in the change
 history's label, so "To go out", in the window's detail and in Undo ("an in-time"); a flying, AVALON or BB line keeps

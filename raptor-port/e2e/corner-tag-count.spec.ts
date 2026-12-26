@@ -1,8 +1,8 @@
-/* THE CORNER TAG OF A SEAT THAT HOLDS A COUNT ([OG-TAG-OVER-COUNT], 21 Oct 26 — the walk find of 1 Oct 26).
+/* THE CORNER TAG OF A SEAT THAT HOLDS A COUNT ([OG-TAG-OVER-COUNT], 21 Oct 26 — the walk find of 1 Oct 26; this file was
+   og-tag-count.spec.ts until the "OG" tag, a change new to you on a day not yet published, went with "new": his D4585).
 
-   A changed seat wears a small tag in its top-right corner, drawn as the seat's ::after: the hollow dotted "OG" (a change
-   new to you on a day not yet published), the hollow dotted number (a change waiting on a published day) and the solid
-   number (once issued, while it is the day's newest) — the "ALn" words before [AL-LOOK] (his D2619), the bare number
+   A changed seat on a published day wears a small tag in its top-right corner, drawn as the seat's ::after: the hollow
+   dotted number (a change waiting) and the solid number (once issued, while it is the day's newest) — the "ALn" words before [AL-LOOK] (his D2619), the bare number
    now; an older amendment's small dot is held by amendbatch.spec.ts. On a lone puck the seat is as wide as the puck, so that corner is the puck's own. A placeholder
    puck — ALL AVAIL — also holds its count chip after the puck, which makes the seat wider; the corner then belonged to
    the count, and on a desktop the tag lay over the chip's top edge (measured: tag x 753–772, y 260–270; chip x 749–769,
@@ -19,22 +19,6 @@ const SIZES = [
   { label: 'desktop', size: { width: 1440, height: 900 } },
   { label: 'phone', size: { width: 390, height: 844 } },
 ] as const
-
-async function signIn(page: Page, u: string, p: string) {
-  await page.waitForSelector('#luser')
-  await page.fill('#luser', u)
-  await page.fill('#lpass', p)
-  await page.click('#loginForm button[type=submit]')
-  await page.waitForSelector('#vWeek .day', { state: 'attached' })
-  await page.waitForTimeout(400)
-}
-async function signOut(page: Page) {
-  await page.evaluate(() => {
-    const b = [...document.querySelectorAll('button')].find(x => /Logout/.test(x.textContent || '')) as HTMLElement | undefined
-    if (b) b.click(); else (window as any).logout?.()
-  })
-  await page.waitForSelector('#luser')
-}
 
 /* A day carrying a Common Programme row, by publication: the page's own state says which. `published` picks the kind. */
 async function pickDay(page: Page, published: boolean) {
@@ -65,7 +49,7 @@ async function changeDay(page: Page, d: number) {
 
 /* The seat that holds a count (and one that does not) of one kind of tag, under `root`: the tag's box as painted, the
    chip's, the puck's, and the tag's look. Only elements with a box count (the board is drawn twice). */
-async function measure(page: Page, root: string, attr: 'data-og' | 'data-aln' | 'data-alc') {
+async function measure(page: Page, root: string, attr: 'data-aln' | 'data-alc') {
   return page.evaluate(({ root, attr }) => {
     const seats = [...document.querySelectorAll(`${root} .seat[${attr}]`)] as HTMLElement[]
     const shown = seats.filter(s => { const r = s.getBoundingClientRect(); return r.width > 0 && r.height > 0 })
@@ -110,11 +94,11 @@ async function measure(page: Page, root: string, attr: 'data-og' | 'data-aln' | 
 type M = Awaited<ReturnType<typeof measure>>
 const fmt = (b: { x: number; y: number; w: number; h: number }) => `x ${b.x.toFixed(1)}–${(b.x + b.w).toFixed(1)}, y ${b.y.toFixed(1)}–${(b.y + b.h).toFixed(1)}`
 
-function check(where: string, m: M, kind: 'OG' | 'ALn', dotted: boolean, phone: boolean) {
+function check(where: string, m: M, dotted: boolean, phone: boolean) {
   expect(m.found, `${where}: a seat holding a count and wearing the tag exists`).toBe(true)
   /* [AL-LOOK] (D2619): an amendment's corner mark says its number, "6", never "AL6"; D3066: silent to a screen reader
-     (`/ ""`), the seat's hidden words saying it; OG unchanged */
-  expect(m.look.content, `${where}: the tag is painted`).toMatch(kind === 'OG' ? /^"OG"$/ : /^"\d+" \/ ""$/)
+     (`/ ""`), the seat's hidden words saying it */
+  expect(m.look.content, `${where}: the tag is painted`).toMatch(/^"\d+" \/ ""$/)
   const t = m.tag, c = m.chip, p = m.puck, s = m.seat
   expect(c.w, `${where}: the count chip is there`).toBeGreaterThan(0)
   const apart = t.x + t.w <= c.x + 0.5 || t.y + t.h <= c.y + 0.5 || c.x + c.w <= t.x + 0.5 || c.y + c.h <= t.y + 0.5
@@ -140,21 +124,6 @@ for (const { label, size } of SIZES) {
     test.use({ viewport: size })
     const phone = label === 'phone'
 
-    test('OG, on a member\'s View-only Sched', async ({ page }) => {
-      await login(page)
-      await go(page, 'editsched')
-      const d = await pickDay(page, false)
-      expect(d, 'a day not yet published with a Common Programme row').toBeGreaterThanOrEqual(0)
-      await changeDay(page, d)
-      await signOut(page)
-      await signIn(page, 'us', 'us')
-      await go(page, 'viewsched')
-      const root = `#vWeek .day[data-day="${d}"]`
-      const seat = page.locator(`${root} .seat:has(.oilcount)`).first()
-      await expect(seat).toBeVisible()
-      check('the member\'s View-only Sched, OG', await measure(page, root, 'data-og'), 'OG', true, phone)
-    })
-
     test('the waiting ALn on the edit week and the board, then the issued ALn on View-only Sched', async ({ page }) => {
       await login(page)
       await go(page, 'editsched')
@@ -172,12 +141,12 @@ for (const { label, size } of SIZES) {
       await changeDay(page, d)
       const week = `#eWeek .day[data-day="${d}"]`
       await expect(page.locator(`${week} .seat[data-aln]:has(.oilcount)`).first()).toBeVisible()
-      check('the edit week, waiting ALn', await measure(page, week, 'data-aln'), 'ALn', true, phone)
+      check('the edit week, waiting ALn', await measure(page, week, 'data-aln'), true, phone)
 
       await page.click(`#eWeek [data-sbday="${d}"]:visible`)
       await page.waitForSelector('#schedBoard:not([hidden])')
       await page.waitForTimeout(700)
-      check('the board, waiting ALn', await measure(page, '#schedBoard', 'data-aln'), 'ALn', true, phone)
+      check('the board, waiting ALn', await measure(page, '#schedBoard', 'data-aln'), true, phone)
       await page.click('#sbDone')
       await page.waitForSelector('#schedBoard', { state: 'hidden' })
 
@@ -190,7 +159,7 @@ for (const { label, size } of SIZES) {
       await go(page, 'viewsched')
       const root = `#vWeek .day[data-day="${d}"]`
       await expect(page.locator(`${root} .seat[data-alc]:has(.oilcount)`).first()).toBeVisible()
-      check('View-only Sched, issued ALn', await measure(page, root, 'data-alc'), 'ALn', false, phone)
+      check('View-only Sched, issued ALn', await measure(page, root, 'data-alc'), false, phone)
     })
   })
 }

@@ -42,7 +42,7 @@ paths:
   - raptor-port/e2e/look-keys.spec.ts
   - raptor-port/e2e/medical.spec.ts
   - raptor-port/e2e/nopagezoom.spec.ts
-  - raptor-port/e2e/og-tag-count.spec.ts
+  - raptor-port/e2e/corner-tag-count.spec.ts
   - raptor-port/e2e/oil-someday-cal.spec.ts
   - raptor-port/e2e/oil-uncancel-load.spec.ts
   - raptor-port/e2e/oilwait.spec.ts
