@@ -17,8 +17,8 @@
 // alone. ANY ERROR, missing file or time-out lets the call through, logged `open`: it must never be what stops work. It never
 // builds the list of rulings, it starts that behind itself, and it never asks the network.
 // The rules: raptor-port/scripts/ask-gate-lib.mjs; its store (~/.claude/ask-gate) and the logs: ask-gate-store.mjs there. The
-// design, with what it does not catch: raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md, the list's 2026-12-26-ask-gate-list-design.md.
-// Tests: `node --test .claude/hooks/ask-gate.test.mjs`, the list's `ask-gate-list.test.mjs` beside it.
+// design, with what it does not catch: raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md, the list's 2026-12-26-ask-gate-list-design.md, the clearance's 2026-12-27-ask-gate-clearance-design.md.
+// Tests: `node --test .claude/hooks/ask-gate.test.mjs`, which runs the list's and the clearance's beside it too.
 import { createHash } from 'node:crypto'
 import { closeSync, existsSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, posix, resolve } from 'node:path'
