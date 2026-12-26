@@ -5,7 +5,7 @@
    - one that moved for a reason of its own on the schedule, a desk or a ground job, as a change of its own that names who left
      or came (D44, D45, D99), whatever else that person filed;
    - the crowd that comes, goes or differs with its own item, added, taken off, moved or re-timed, as part of that one change
-     (D109, D4165; the agent's reading, told to him 27 Dec 26).
+     (D109, D4165; until he answers, READING D4165, as is leave beside a job, below).
    Through the app's own doors, the crowd worked out by the app's own availableFor, on a day that earns OIL and one that does not. */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { INPUTS, inpId, idsOf } from '../engine/inputs'
