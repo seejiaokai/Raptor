@@ -1,6 +1,6 @@
 // [ASK-GATE], his D4568 and D4573. The guard on the real calls of 25 Dec 26 (raptor-port/scripts/ask-gate-fixtures/), in a throwaway
 // store: nothing here reads or writes the real one. A test that names a find holds a fault the three code readers of that evening
-// found. The rules and the commands: raptor-port/scripts/ask-gate.test.mjs.
+// found. The rules and the commands: raptor-port/scripts/ask-gate.test.mjs. The list of his D4594: ask-gate-list.test.mjs.
 // Run: node --test .claude/hooks/ask-gate.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -402,7 +402,7 @@ nNew('chat 600\'s miss, the order: sent again with a sentence added it is refuse
 nNew('chat 600\'s miss, the page and its update: a list, and for the update the list gone through again', async (w, g) => {
   const page = fixture('n-new-page.html'), why = refused(await g.put(page), /stopped\. It asks him: "question 1: which one, a, b or c\?"/), ids = wants(why); assert.ok(why.length < 9500, String(why.length))
   for (const d of ['D3964', 'D4290', 'D3462']) assert.ok(ids.includes(d), `${d} is asked for`)   // D3462 by the page's words, not by its question
-  assert.match(why, /hold </); assert.match(refused(await g.put(page)), /not sent yet/); assert.ok(wants(refused(await g.put(page.replace('at 9 am', 'at ten')))).includes('D3964'))
+  assert.match(why, /hold index\.html=\S+index\.html`/); assert.match(refused(await g.put(page)), /not sent yet/); assert.ok(wants(refused(await g.put(page.replace('at 9 am', 'at ten')))).includes('D3964'))
   const rest = TOUCH(ids.filter((d) => d !== 'D3964' && d !== 'D3462')), with_ = (says) => onPage(page, rest, 'D3964: follows', `D3462: differs${says}`, FOR(why))
   assert.match(refused(await g.put(with_(': nine purple kettles stand here'))), /D3462 \("nine purple kettles stand here"\)/); assert.match(refused(await g.put(with_(''))), /D3462/)
   const good = with_(': “Our new version of that number can hide an everyday change”'); passes(await g.put(good)); passes(await g.put(good)); assert.equal(lane(w), 'looked'); passes(await g.put(with_(': picture: no dot here')))
@@ -417,7 +417,7 @@ const version_ = (g, more = {}) => (html) => g('mcp__claude-artifacts__publish_v
 inWorld('D4594: publish_version, publish_files and a file sent each need the list; so does any page with a picture or that says it is a drawing', async (w, g) => {
   await listed(version_(g), some(1)); await listed(g.put, some(2)); await listed((html) => g('SendUserFile', { files: [w.put(`${w.dir}/s.html`, html)] }), some(3)); await listed((html) => g('SendUserFile', { files: [w.put(`${w.dir}/s.md`, html)] }), 'Shall the roof be tiled?\n\nRecommended: yes.</body>')
   const silent = '<html><title>Before and after</title><body><h1>New heading</h1><p>Left: before. Right: after.</p><img src="a.png"></body></html>'
-  assert.match(refused(await g.put(silent)), /stopped\. It shows him a picture or a drawing\./); refused(await g.put(silent), /not sent yet/); await listed(g.put, silent); await listed(g.put, '<html><body><h1>A mock-up of the bell</h1><div class="bell">3</div></body></html>')
+  assert.match(refused(await g.put(silent)), /stopped\. No question stands in its words;/); refused(await g.put(silent), /not sent yet/); await listed(g.put, silent); await listed(g.put, '<html><body><h1>A mock-up of the bell</h1><div class="bell">3</div></body></html>')
   await listed(g.put, '<html><title>The night</title><body><h1>What was built</h1><p>The bell rings.</p></body></html>')   // every page: nothing guesses what it shows
 })
 inWorld('D4594: a page already up: an edit of a piece is refused, a picture or a style alone too; the whole page goes with its list', async (w, g) => {
@@ -516,7 +516,7 @@ inWorld('the list\'s read, 3.4 and 3.6: a picture taken away needs its page alon
 /* ---------- a fresh Fable's redesign (D4340): nothing guessed where a list stands, what a version is or how a mark reads ---------- */
 inWorld('the redesign of the list, A: every file an order names is read for the rulings it names, and none for marks', async (w, g) => {
   const brief = w.put(`${w.app}/raptor-port/docs/superpowers/briefs/now.md`, `${DRAWS} Follow D4185.`), note = w.put(`${w.dir}/note.md`, 'Beside it: D9001.'), send = (more) => g('Agent', { description: 'Draw the amber line', prompt: `You draw a mock-up of the amber line. Your whole order: read ${brief}. A note: ${note}${more}` })
-  const { why } = await drawnBy(send); for (const d of ['D4185', 'D9001']) assert.ok(wants(why).includes(d), d); assert.ok(wants(refused(await send('\nD2030 says the count stays'))).includes('D2030'))
+  const { why } = await drawnBy(send); for (const d of ['D4185', 'D9001']) assert.ok(wants(why).includes(d), d); passes(await send(`\nD2030 says the count stays\n${TOUCH(wants(why))}`)); assert.ok(wants(refused(await g('Agent', { description: 'Draw it on a phone', prompt: `${DRAWS}\nD2030 says the count stays` }))).includes('D2030'))
 })
 inWorld('the redesign of the list, B: a version is every file by the name it is sent under, and every name taken away', async (w, g) => {
   const page = '<body><p><b>3</b> pending</p><img src="before/1.png"><img src="after/1.png"></body>', send = (a, b, remove = []) => (html) => sendAll(w, g, { slug: 's', remove })({ 'index.html': html, 'before/1.png': a, 'after/1.png': b }), full = await listed(send('grey', 'gold'), page)
@@ -528,7 +528,7 @@ inWorld('the redesign of the list, B: hold takes the names files are sent under,
   assert.match(await hold(onPage(html, TOUCH(wants(y)), FOR(y))), /^Its list is whole/); passes(await g('mcp__claude-artifacts__publish_files', { title: 't', files: [{ path: p, as: 'index.html' }, { path: x, as: './a.png' }] }))
 })
 inWorld('the redesign of the list, C: only the comment that ends the file is its list; a list elsewhere is said to stand elsewhere', async (w, g) => {
-  const html = some(), why = refused(await g.put(html)), list = comment(TOUCH(wants(why)), FOR(why)); for (const bad of [html.replace('</body>', () => list + '</body>'), html.replace('</body>', () => `<textarea>${list}</textarea></body>`), html + list.replace(/^/gm, '    ')]) assert.match(refused(await g.put(bad)), /move the list to the very end of the file/)
+  const html = some(), why = refused(await g.put(html)), list = comment(TOUCH(wants(why)), FOR(why)); for (const good of [html.replace('</body>', () => list + '</body>'), html + list.replace(/^/gm, '    ')]) passes(await g.put(good)); for (const bad of [html.replace('</body>', () => `<textarea>${list}</textarea></body>`), html.replace('<p>Rec', () => `${list}<p>Rec`)]) assert.match(refused(await g.put(bad)), /move the list to the very end of the file/)
   await listed(g.put, '<!-- see the <style> below --><style>p{}</style><script>const open = "<!--"</script><body><p>The dot stays gold</p></body>', 'D3964: differs: the dot stays gold'); await listed((t) => g.put(t, 'p.md'), 'The [gold dot](today.png) stays here.\n', 'D3964: differs: The gold dot stays here')
 })
 inWorld('the redesign of the list, D: three shapes and no fourth', async (w, g) => {

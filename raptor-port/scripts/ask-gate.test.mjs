@@ -561,7 +561,7 @@ test('D4594: a page is its body and the comment that ends it; a version is every
   const page = '<p><b>3</b> pending</p><img src="data:image/png;base64,AAAA">', list = '\n<!--\nD1: follows\n-->\n', v = (t, others = [], removed) => L.versionOf([{ name: 'index.html', mark: L.bodyMark(L.tailOf(t).body) }, ...others], removed)
   assert.match(v(page), /^[0-9a-f]{8}$/); assert.equal(v(page + list), v(page)); assert.equal(v((page.replace('><', '>\r\n<') + list)), v(page.replace('><', '>\n<'))); assert.equal(L.tailOf(page + list).lines.length, 3)
   for (const other of [v(page.replace('AAAA', 'AAAB')), v(page.replace('</b> ', '</b>')), v(page, [{ name: 'a.png', mark: '1' }]), v(page, [], ['a.png'])]) assert.notEqual(other, v(page))
-  assert.equal(L.seenOf('a<!-->b<!-- <style> c -->d<script>"<!--"</script>e<svg><text>f</text></svg>g<style>h').replace(/ /g, ''), 'abdeg')
+  assert.equal(L.seenOf('a<!-->b<!-- <style> c -->d<script>"<!--"</script>e<svg><text>f</text></svg>g<style>h').replace(/ /g, ''), 'abdeg<style>h')
 })
 test('D4594: thousands of comments and styles never closed do not hold a page up', () => { const at = Date.now(); for (const x of ['<!--', '<style', '<script>', '<!-- a -->']) L.seenOf(x.repeat(50000)); L.tailOf('<!--'.repeat(50000)); assert.ok(Date.now() - at < 2000, String(Date.now() - at)) })
 inWorld('D4594: hold says what a page lacks, then prints the whole list, and leaves no look to use up', async (w) => {
@@ -570,5 +570,5 @@ inWorld('D4594: hold says what a page lacks, then prints the whole list, and lea
   assert.match((await go(w, 'hold', p)).out, /not sent yet/)
   w.put(p, readFileSync(p, 'utf8') + `\n<!--\n${ids}: does not touch this\nGone through for ${v}: first version\n-->`); const whole = (await go(w, 'hold', p)).out
   assert.match(whole, /^Its list is whole/); assert.equal(whole.match(/^ {2}does not touch this \| D\d+ /gm).length, ids.split(', ').length)
-  assert.match((await go(w, 'hold', w.put(`${w.app}/q.html`, '<p>Built.</p>'))).out, /stopped\. It shows him/); assert.match((await go(w, 'hold', w.put(`${w.app}/a.png`, 'x'))).out, /none of these files is a page/); assert.equal((await go(w, 'hold')).code, 2); assert.match((await go(w, 'hold', 'gone.html')).out, /not read, unchecked/)
+  assert.match((await go(w, 'hold', w.put(`${w.app}/q.html`, '<p>Built.</p>'))).out, /stopped\. No question stands in its words/); assert.match((await go(w, 'hold', w.put(`${w.app}/a.png`, 'x'))).out, /none of these files is a page/); assert.equal((await go(w, 'hold')).code, 2); assert.match((await go(w, 'hold', 'gone.html')).out, /not read, unchecked/)
 })

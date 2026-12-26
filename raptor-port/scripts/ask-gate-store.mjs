@@ -8,7 +8,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DAY, LIST_FILE, hisLines, lastOf, marked, orderLines, plain, readList, ruleOf, search, shortList, cut } from './ask-gate-lib.mjs'
+import { DAY, FILED, LIST_FILE, hisLines, lastOf, marked, orderLines, plain, readList, ruleOf, search, shortList, cut } from './ask-gate-lib.mjs'
 
 export const SCRIPT = fileURLToPath(new URL('./ask-gate.mjs', import.meta.url)).replace(/\\/g, '/')
 export const STALE = 10 * 60e3
@@ -268,9 +268,12 @@ export function refresh(s, root, now) {
 
 /* ---------- the look: what a chat is shown before it asks or draws ---------- */
 export const rulingLine = (r, id) => `${id} ${ruleOf(r.rows(id)[0] ?? '(its row was not found)')}`
-/** `texts`: the words of each question, or of the one order; `least` and `most`, how many rulings; `named`, those an order names itself. */
-export function near({ s, r, list, texts, log, session, now, least = 12, most = 36, named = [] }) {
-  const own = [...new Set(named)].filter((id) => r.rows(id).length), ids = [...new Set([...own, ...shortList(r, texts, Math.min(most, Math.max(least, 4 * texts.length)))])], typed = (his(log) ?? []).filter((h) => now - h.at < DAY).slice(-3)
+/** `texts`: the words of each question, or of the one order; `least` and `most`, how many rulings; `named`, those an order names itself; `filed`, those its files
+ *  name, the nearest where they are many; `shown`, those this very thing was shown before, and then no others. */
+export function near({ s, r, list, texts, log, session, now, least = 12, most = 36, named = [], filed = [], shown = null }) {
+  const live = (xs) => [...new Set(xs)].filter((id) => r.rows(id).length), ask = shown ?? [...new Set([...live(named), ...shortList(r, texts, Math.min(most, Math.max(least, 4 * texts.length)))])]
+  const rest = shown ? [] : live(filed).filter((id) => !ask.includes(id)), over = Math.max(0, rest.length - FILED), place = over ? new Map(r.rulings(texts.join(' ')).map((id, i) => [id, i])) : null
+  const ids = [...ask, ...(over ? rest.sort((a, z) => (place.get(a) ?? 1e9) - (place.get(z) ?? 1e9)).slice(0, FILED) : rest)], typed = (his(log) ?? []).filter((h) => now - h.at < DAY).slice(-3)
   const helpers = s.finds(session, now - DAY / 2).filter((f) => f.state === 'HIS TO DECIDE' || marked(f)).slice(-4)
-  return { ids, rulings: ids.map((id) => rulingLine(r, id)), order: orderLines(r, ids, texts.join(' ')), helpers: helpers.map((f) => (f.state === 'HIS TO DECIDE' ? 'HIS TO DECIDE: ' : '') + f.line), his: typed.map((h) => cut(h.text)), list, note: r.saved && now - r.saved.at <= STALE ? '' : r.about }
+  return { ids, over, rulings: ids.map((id) => rulingLine(r, id)), order: orderLines(r, ids, texts.join(' ')), helpers: helpers.map((f) => (f.state === 'HIS TO DECIDE' ? 'HIS TO DECIDE: ' : '') + f.line), his: typed.map((h) => cut(h.text)), list, note: r.saved && now - r.saved.at <= STALE ? '' : r.about }
 }

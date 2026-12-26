@@ -17,7 +17,7 @@
 // builds the list of rulings, it starts that behind itself, and it never asks the network.
 // The rules: raptor-port/scripts/ask-gate-lib.mjs; its store (~/.claude/ask-gate) and the logs: ask-gate-store.mjs there. The
 // design, with what it does not catch: raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md, the list's 2026-12-26-ask-gate-list-design.md.
-// Tests: `node --test .claude/hooks/ask-gate.test.mjs`.
+// Tests: `node --test .claude/hooks/ask-gate.test.mjs`, the list's `ask-gate-list.test.mjs` beside it.
 import { createHash } from 'node:crypto'
 import { closeSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
@@ -89,7 +89,7 @@ function box(w) {
 }
 const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:png|jpe?g|gif|webp|avif|svg|css|m?js)$/i
 /** Pages, whole: each goes through only with its list, and the list decides alone, whatever
- *  was sent before: nothing kept in the store lets a page by. */
+ *  was sent before; the store keeps only which rulings were shown for a version, so that those are the ones asked for. */
 function page(w, tool) {
   const g = w.given, whole = tool === PAGES + 'publish_version', at = (p) => resolve(w.input.cwd ?? '.', String(p))   // a path may be given from the chat's own folder
   if (tool === PAGES + 'edit_version') return { lane: 'refused', rule: 'R8', deny: L.R8(true) }
@@ -104,18 +104,18 @@ function page(w, tool) {
   if (!pages.length) { const r = asking(w, caption); return r.lane === 'free' && sent.some((f) => f.page && f.text === null) ? { lane: 'open' } : r }
   for (const f of sent) f.mark = f.page ? 'unread' : markOf(at(f.path))
   for (const p of pages) p.f.mark = L.bodyMark(p.body)
-  const seen = pages.map((p) => L.seenOf(p.body)), list = L.listOf(pages.flatMap((p) => p.lines))
+  const seen = pages.map((p) => L.seenOf(p.body)), list = { ...L.listOf(pages.flatMap((p) => p.lines)), arrow: pages.some((p) => p.arrow) }, key = { of: [L.versionOf(sent, removed)], n: 0 }, shown = L.shownFor(w.looked, key)
   const parts = seen.filter(L.pageAsks).flatMap((t) => L.pageParts(t)).filter((p) => !L.quick(p.ask)), known = parts.length ? parts : [L.sheetPart(pages.map((p) => p.body))]
   if (w.hold) w.hold.list = list
   // looked up by its questions, and once more by all its words: a picture's ruling is seldom in the question
-  const near = look(w, [...(parts.length ? searches(parts) : []), L.plain(seen.join('\n<p>'))], { least: 16, most: 30 })
-  const lack = L.lacksOf(near.ids, list, { within: L.wordsIn(seen), version: L.versionOf(sent, removed) })
-  if (lack) Object.assign(lack, { stray: pages.some((p) => L.strayIn(p.body)), names: [...sent.map((f) => f.name), ...removed.map((n) => `${n} taken away`)].slice(0, 20).join(', ') })
+  const near = look(w, [...(parts.length ? searches(parts) : []), L.plain(seen.join('\n<p>'))], { least: 16, most: 30, shown })
+  const lack = L.lacksOf(near.ids, list, { within: L.wordsIn(seen), version: key.of[0] })
+  if (lack) Object.assign(lack, { stray: pages.some((p) => L.strayIn(p.body)), removed, files: sent.map((f) => ({ name: f.name, path: f.path && at(f.path).replace(/\\/g, '/') })), names: L.cut([...sent.map((f) => f.name), ...removed.map((n) => `${n} taken away`)].join(', '), 600) })
   // `hold` may be run by the page's reviewer, whose shell carries the chat's own number: what it showed lets no box of the chat by
   const told = ['ask', 'hold'].some((kind) => !L.unseen(known, w.looked, kind, w.now).length)
   // for its boxes, and for how much is said the next time: a store that cannot be written holds nothing up
   const note = (es) => { try { w.s.note(w.session, es) } catch { /* said whole again */ } }
-  note(known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })))
+  note([...known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })), ...(shown ? [] : [{ kind: 'list', ...key, ids: near.ids }])])
   if (!lack) {
     // a caption that asks is a question of its own, stopped once; only then has the page gone up
     const r = asking(w, caption)
@@ -135,16 +135,18 @@ function order(w, tool) {
   const said = (words, ids) => L.heSaid(words, his, ids.length ? S.rulings(w).units.filter((u) => u.kind === 'ruling' && ids.includes(u.id)).map((u) => u.body.split(' | ')[2] ?? '') : [])
   const left = L.unanswered(prompt, named.finds, S.todayList(w.root), said), answers = L.saysIn(prompt), says = []
   if (left.length) says.push(L.R5(left, answers.filter((a) => !a.names.length).map((a) => a.line)))
-  // the lines that open with a ruling are its list, the rest its own words; every file it names is read for the rulings it names
-  const { own, list: lines } = L.orderOf(prompt), files = L.orderFiles(own).map((path) => ({ path, text: read(path) })).filter((f) => f.text !== null), file = (files.find((f) => /\.md$/i.test(f.path)) ?? files[0])?.text ?? null, title = message ? '' : String(w.given.description ?? '')
+  // its marks out, whether it orders a drawing is asked as it was before there was a list, by the one file read for that; one this chat
+  // was shown the look for stays a drawing. Every file it names is read for the rulings it names, and for nothing else
+  const own = L.orderOf(prompt), title = message ? '' : String(w.given.description ?? ''), first = L.orderFile(own), file = first ? read(first) : null
+  const files = L.orderFiles(own).map((path) => ({ path, text: read(path) })).filter((f) => f.text !== null), key = L.orderKey(message ? `to ${to}` : title, own, files), shown = L.shownFor(w.looked, key)
   let seen = false, rule = null
-  if (L.drawing(own, file, message, title)) {
-    const part = L.orderPart(own, file, title), list = L.listOf(lines), near = look(w, [part.text], { named: L.namedIn([title, own, ...list.tried, ...files.map((f) => f.text)].join('\n')) }), lack = L.lacksOf(near.ids, list)
-    if (lack) lack.stray = files.find((f) => L.strayIn(f.text))?.path
+  if (shown || L.drawing(own, file, message, title)) {
+    const part = L.orderPart(own, file, title), near = look(w, [part.text], { shown, named: L.namedIn(`${title}\n${own}`), filed: L.namedIn(files.map((f) => f.text).join('\n')) }), lack = L.lacksOf(near.ids, L.listOf(prompt.split(/\r?\n/)))
+    if (lack) Object.assign(lack, { over: near.over, stray: files.find((f) => L.strayIn(f.text))?.path })
     if (lack) {
       const told = !L.unseen([part], w.looked, 'draw', w.now).length, room = L.ROOM - says.join('').length
       rule = told ? 'R7' : 'R6'; says.push(told ? L.R7(near, lack, false, S.SCRIPT, room) : L.R6(near, S.SCRIPT, room, L.listWords(lack, false, S.SCRIPT)))
-      try { w.s.note(w.session, [{ kind: 'draw', ...L.noted(part) }]) } catch { /* said whole again */ }
+      try { w.s.note(w.session, [{ kind: 'draw', ...L.noted(part), ...(shown ? {} : { ...key, ids: near.ids }) }]) } catch { /* said whole again */ }
     } else seen = true
   }
   const about = { ...(named.known ? { named: true } : {}), ...(unread ? { unread } : {}) }

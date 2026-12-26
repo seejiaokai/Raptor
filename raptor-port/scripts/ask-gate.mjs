@@ -142,7 +142,7 @@ const COMMANDS = {
     const { answer } = await import('../../.claude/hooks/ask-gate.mjs'), { home, projects, now, session, refresh } = w.where, hold = {}
     const files = words.map((x) => { const i = x.indexOf('='); return i > 0 ? { as: x.slice(0, i), path: resolve(w.cwd, x.slice(i + 1)) } : { path: resolve(w.cwd, x) } })
     const no = (await answer({ hook_event_name: 'PreToolUse', session_id: session, cwd: w.cwd, tool_name: 'mcp__claude-artifacts__publish_files', tool_input: { files, ...(o.remove ? { remove: o.remove } : {}) } }, { home, projects, now, refresh, hold }))?.hookSpecificOutput.permissionDecisionReason
-    if (!no && !hold.list) refuse(hold.lane === 'free' ? 'none of these files is a page' : 'not read, unchecked: a page here cannot be read')
+    if (!no && hold.lane !== 'looked') refuse(hold.lane === 'free' ? 'none of these files is a page' : 'not read, unchecked: a page here cannot be read')
     const r = w.rulings(), list = (hold.list?.marks ?? []).flatMap((m) => m.ids.map((id) => `  ${m.says}${m.words ? `: ${m.words}` : ''} | ${S.rulingLine(r, id)}`))
     return [no ?? 'Its list is whole, for this version of the page. Whether each mark is true, the checker cannot tell: hold each against the pictures and the full row.', ...(list.length ? ['Its list as it stands, each with its ruling:', ...list] : [])].join('\n')
   },
