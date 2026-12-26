@@ -408,7 +408,7 @@ moves the fault instead of curing it.
    back after a Fable's redesign, the pair: a fresh Opus and a fresh Astra, both on extra
    thinking and blind to each other, neither having built or read this piece,
    D4597) with the brief path, the report-file path, the failed
-   fix's diff if there is one and the finding lines: at high thinking, after one
+   fix's diff if there is one (for the pair, the Fable's failed redesign too) and the finding lines: at high thinking, after one
    failed fix too (the agent's reading); extra when a reader called the design
    wrong, the job is very hard and high-risk, the last Fable's work came back thin
    or wrong, or the fault has returned after a different model took it on; never

@@ -321,14 +321,13 @@ You MUST complete each phase before proceeding to the next.
 
    Anything new a person will see in the redesign goes to your human partner
    first, as a mock-up (D1625). If the same fault
-   is still there or comes back after a Fable's redesign (except on a device you
-   cannot run, below), a fresh Opus and a fresh Astra, both on extra thinking,
+   is still there or comes back after a Fable's redesign, a fresh Opus and a fresh Astra, both on extra thinking,
    each redesign it, blind to each other; the chat takes the better design and
    Opus builds it (D4597). If that fails too, stop and tell them plainly what was
    tried and what you recommend.
 
-   **On a device you cannot run, a second miss means the stand-in is wrong.** When
-   the fix and then the redesign both pass a stand-in (an emulated phone, a
+   **On a device you cannot run, a second miss means the stand-in is wrong.** Say
+   so to the pair (D4597). When the fix, the Fable's redesign and the pair's all pass a stand-in (an emulated phone, a
    model of its keyboard) and fail on the real device, stop before another round
    and put three options to your human partner: go back to the
    last build they called better; a guardrail that hides the symptom
