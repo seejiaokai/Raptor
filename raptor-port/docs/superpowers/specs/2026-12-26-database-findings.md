@@ -52,7 +52,55 @@ So far, Raptor's plan works with Microsoft's database: nothing we tried was impo
 **The internet dropping: Not tried at Microsoft.** On our imitation of Microsoft, three waiting saves went by themselves later, each once.
 *So when we build it:* saves wait, and the screen says so. Closing the page must not lose them, as it does in the copy. On an iPhone, Power Apps may wipe what the browser keeps.
 
-## 3. Microsoft's limits that matter
+## 3. What changes in Raptor
+
+Most of this is built when Raptor moves to the database. Each new screen or button is drawn for you first. A star (*) means the agent's reading or plan, not your own words.
+
+### How often others' changes arrive
+
+| | Members | Admins |
+|---|---|---|
+| Normal speed at the start | Every 30 seconds | Every 30 seconds |
+| Faster, switched on by themselves | None, unless a master admin allows it | 5 or 2 seconds. Back to normal after 20 minutes, or on leaving the page |
+| Page untouched for 30 minutes | Every 60 seconds, until the next touch | The same |
+| Refresh now | Yes | Yes |
+
+**Who can change these numbers:** only a master admin, for members and admins apart, at any time. Any number of seconds, 2 the fastest. Beside each stands its share of a person's daily limit: for 8 hours*, about 1% at 60 seconds, 2% at 30, 14% at 5, 36% at 2 (D4548, D4549).
+
+**On a wall screen:** its own speed, set by a master admin*, 30 seconds at the start*, not slowed when untouched. Only for looking (D4549).
+
+### Who may do what
+
+| | Member | Admin | Master admin |
+|---|---|---|---|
+| Take a day to edit; one person at a time (D2212) | No | Yes | Yes |
+| Ask to take a day over from someone (D454) | No | Yes | Yes |
+| Set the speeds and the faster choices | No | No | Yes |
+| Add a person and choose their rights (D1971) | No | Yes, but not a master admin's (D2205) | Yes |
+| Archive old data, delete old data and files (D4576) | No* | No* | Yes* |
+| Choose their own bell notifications, but for a few that need action (D2200) | Yes | Yes | Yes |
+| Turn a kind of Teams message off for a squadron | Not decided | Not decided | The agent suggests yes |
+| Start "Show on a screen" | Not decided | Not decided | Not decided |
+| Clear the change history (today an admin can; D1752) | No | No | No |
+
+### What is different from Raptor today
+
+| Feature | Today | After the move | Where it stands |
+|---|---|---|---|
+| Saving | In this browser only | Each edit goes to Microsoft at once. "Not saved" says what to do next* | Decided |
+| Two people on one day | Nothing holds a day | One edits, the others read. Freed after 30 minutes with no change, by Done editing or sign-out | Decided |
+| Postings out | Happen when somebody opens Raptor | A job at Microsoft does them on the day, and any overdue* | Tried with a practice job, works |
+| Notifications | The bell in Raptor | The bell, and Teams messages with a link to Raptor | Your lean; being tested |
+| Day published or amended | The bell says nothing | One message in the squadron's group chat | Your lean; being tested |
+| Photos | Kept as they are, up to 8 MB | Saved as a medium JPEG, longer side at most 2,000 pixels | Decided; needs no database* |
+| Word search | Looks through everything | Recent months first, then "Search older" | Decided |
+| Old data and files | Stay, but an admin can clear old calendar pucks and day notes | Archived by period; deleted up to a chosen date*. No Undo for a delete | Decided |
+| Signing in | Raptor's own username and password | Microsoft's sign-in, matched once by work email | Decided |
+| Logout | Leaves Raptor | Must also sign out of Microsoft | You asked for it; no way proven yet |
+| Purple bar | Not there | Hidden, once Logout works* | Decided |
+| No internet | An open page carries on | Changes wait, and the screen says so* | Not tried at Microsoft |
+
+## 4. Microsoft's limits that matter
 From Microsoft's pages; the 2,000 is from your IT side.
 
 | Limit | Counted on | For Raptor |
@@ -63,7 +111,7 @@ From Microsoft's pages; the 2,000 is from your IT side.
 | Teams, in 5 minutes: 25 messages by Microsoft's robot, 300 by an ordinary account (not tried) | the job's own account, not the scheduler or receiver | 60 people one by one: about 10 minutes by robot. A group message counts as one |
 | 20 GB for records, 20 GB for files, plus 250 MB and 2 GB for each Premium licence | the whole organisation, shared | Files fill it, not schedules |
 
-## 4. Decided, leaning, not decided
+## 5. Decided, leaning, not decided
 
 **Decided by you**
 - The database comes last, tested in full on a new trial account; IT then gets the same table list (D473, D4525).
@@ -87,7 +135,7 @@ From Microsoft's pages; the 2,000 is from your IT side.
 
 **Waiting for IT:** how they take the jobs (one IT person refuses a file he cannot look inside), which account owns them, and its licence.
 
-## 5. Not tried
+## 6. Not tried
 - **Needs Raptor's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
 - **Teams (a test is being built):** group chat, muting, sending from an ordinary account, a message sent by a change.
 - **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
