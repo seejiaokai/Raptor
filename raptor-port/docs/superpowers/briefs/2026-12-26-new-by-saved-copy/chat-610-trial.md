@@ -1,4 +1,4 @@
-# [DRAFT-COUNT-HANDOVER] The trial of the "N new" plan (chat 610, 27 Dec 26): the helper's two reports, word for word
+# [DRAFT-COUNT-HANDOVER] The trial of the "N new" plan (chat 610, 27 Dec 26): the helpers' three reports, word for word
 
 Tests only, by a fresh Opus in a private copy of the release's code (340ee7b0d9); no app file changed. Its files are beside this one as `zz-plan-*.txt`. The host's own
 runs, and what the plan took from it: `../../plans/2026-12-27-n-new-plan.md`, section 11.
@@ -93,3 +93,94 @@ HIS TO DECIDE: when someone withdraws a day and a waiting input lands on the pro
 FIND 1 | NOT THE APP | zz-plan-book.ts: an Undo after a Mark hides another person's change it carries
 FIND 2 | NOT THE APP | zz-plan-ref.ts: 930708, the place of a deleted meeting's row
 FIND 3 | NOT TODAY others-change | D148: breaks it
+
+## Third report, by another fresh Opus: the cures of the first reader's finds, and what a save hands over
+
+**All six points are tried, and each has a cure that passes.** The last run on unused seeds was clean. Two sessions from the first new-seed run still differ, and I think the reference is at fault in both. About 60 minutes. Nothing committed; only `zz-plan-*` files changed in the trial.
+
+**1. What an Undo carries**
+- **Cause:** an Undo of a Duplicate was counted as her own change to Plan A.
+- **Cure:** Plan A takes what each person knew of the copy. A Redo hands it across again and puts Plan A back as each knew it before.
+- **Result:** every order the app lets through leaves all three people's numbers unmoved (11 orders for each kind of typing).
+- **A second road, found by the random run (980705):** undoing a pick between two identical plans carries his typing too. Same cure.
+- **The app refuses her Undo after:**
+  - he changed Plan A's rows;
+  - he edited the same input;
+  - he typed after a day template or a pick of a differing plan.
+- An input edit undone after he typed on the day carries nothing of his.
+- **Plan must say:** her Undo takes a step away only on the plan where she pressed it.
+
+**2. A man deleted**
+- Friday (published) reads 1, as "pending" does. The draft day reads 1. The man who deleted him reads 0. In a parked plan it reads 1 when she picks it.
+- **Hidden change found:** in a week not open it read 0. It now reads 1.
+- **Plan must say:** the delete itself writes a step for each day still to come, in every saved week.
+
+**3. Printed marks**
+- There is now one bookmark per mark, moved only for marks the list showed. Saturday, standing in for Thursday, stays 1 (it was 0). D4306's Monday reads 1.
+- **Hidden change found:** a SANS posting saved ahead read 0 while "pending" read 1. The change sits in the Leave War's posting, not in the man's record. The man's step must hold it. Mended.
+
+**4. What a save hands over**
+
+"Worked out inside the command" is false if it means the command's own changes.
+
+| Way of recording | Saves whose steps differ | Wrong numbers |
+|---|---|---|
+| Command's bare changes | 145 of 863 | 650 of 11,752 (55 too low) |
+| Plus the app's own working-out of the week | 0 of 860 | 0 of 11,716 |
+
+An earlier run of the second way had 33 saves differing, all in people's list places and mark numbers, with no wrong number.
+
+Kinds that differ, and what to record instead:
+- **A meeting retimed, moved or deleted, a member's own filing, and their Undos:** the row's place, and whether the meeting is on the programme, are missing.
+- **A plan pick or day template where a meeting was filed since:** the command says the row went, then the app puts it back. That gives a false "new".
+- **A man deleted:** nothing of the day is handed over. After her next save there it reads 0 instead of 1.
+- **A SANS posting ahead:** see point 3.
+- **A posting that runs on its date:** recorded under "system", so it is new to everybody.
+- **Opening a week:** no command, no step.
+- **The same either way:** typing, seats, jets, plan duplicate, delete or plain pick, publish, amendment, withdraw (a waiting input included), CAT, archive, posting out, leave approved or moved, a medical over leave.
+
+**Plan must say:** steps are worked out where the stored rows are written (`state/rowmap.ts`), by comparing the settled week with the last one recorded. That is still inside the one saved group. The week was settled there in 776 of 776 saves.
+
+A member's filing therefore writes a step on the day. Leaving that out gave 68 wrong numbers in 9,184.
+
+**5. The two sessions**
+- **951904, the record's fault:** he undid his own man on her copy, and the step vanished from Plan A too.
+- **951710, the record's fault:** a deleted meeting's leftover row lost its other person and changed words. "Pending" itself says 2 in the cut-down case (D4163, D4210). The plan's section 11 ("1 looks right") is wrong.
+
+**6. The week's number**
+- An input counts as many as the day that says most of it. Marks count per published day.
+- **Case 1:** a meeting over three days, with a remark, a new time and a Friday take-off. Days 2, 3, 2; week 3.
+- **Case 2:** a CAT on three published days gives 3; one mark clears all.
+- D4149's own case gives 1. A meeting moved between days gives 1 on each and 1 for the week, which is my reading.
+
+**Last runs** (162 sessions each)
+
+| Seeds | Readings | Numbers wrong | Days wrong | Sessions |
+|---|---|---|---|---|
+| 970101 on | 54,756 | 22 | 28 | 3 |
+| 980101 on, after mending | 54,928 | 38 | 32 | 3 |
+| 990101 on, after mending; nothing touched since | 54,872 | 0 | 0 | 0 |
+
+Files a, b, c1, c2, d0, e and f pass. A week's numbers take 57 to 68 ms with 2,000 steps.
+
+**Changes to the reference**
+- Duplicate or identical pick undone: she marked (0), then her Undo made it 1 though nothing moved on screen; now 0 (D4209, D4163).
+- One copy per printed mark (D4291).
+- A deleted man is never compared (D297).
+- Its made-up line ids now follow a copied line. The record's stand-in ids had the same kind of fault (970615, 980705); real saved ids remove it.
+- The day comparison now writes a leftover row alike on both sides.
+
+**Still differing, left alone**
+- **q_meet 970801:** record 7, reference 6. The reference loses Hunter's unseen reorder after her Undo and Redo. I think 7 is right.
+- **q_meet 970818:** same number; two deleted meetings' rows swap places.
+
+**Not checked**
+- Two devices.
+- Deletions, postings, Leave War moves and the week's number in random sessions.
+- Weeks saved but never opened by the recorder.
+- Step size with the new fields.
+
+**Files:** `D:/raptor-work/610/trial/raptor-port/src/ui/` — method `zz-plan-book.ts`, second way `zz-plan-stream.ts`, new tests `zz-plan-g1`, `g3` (points 2, 3, 6), `g4`, `g4r`, `g5`. Outputs are in `D:/raptor-work/610/round3/`, and the files as they stood before in `D:/raptor-work/610/before3/`.
+
+FIND 1-2 | NOT THE APP | zz-plan-ref.ts: q_meet 970801 and 970818
+HIS TO DECIDE: when a posting runs by itself on its date and changes a published day, is that "new" to the admin who set it?

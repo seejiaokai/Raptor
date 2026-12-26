@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+/* TRIAL G2, G3 and G6 (chat 610, round 3). A man deleted; printed marks one by one; the week's number. Exact numbers. */
+import { describe, expect, it } from 'vitest'
+import { PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { PEOPLE } from '../engine/people'
+import { CURWEEK } from '../engine/waves'
+import { dayPendingItems } from '../engine/publish'
+import { dayDrafts, draftDup } from '../engine/drafts'
+import { afterSchedMutate, loadWeek } from '../state/store'
+import { schedWrite, SCHED_TYPES, commitUnpublish } from '../state/sched-commit'
+import { updatePersonField } from '../state/quals-write'
+import { deletePerson } from '../state/person-delete'
+import { postOut } from '../leavewar/sync'
+import { setCell, recordsAt, decideRequestById, moveCells } from '../leavewar/state/store'
+import { INPUTS, holds } from '../engine/inputs'
+import { switchDraft } from './board'
+import { commitInput, draftOf, removeInput } from './inputedit'
+import { Ref } from './zz-plan-ref'
+import type { Any } from './zz-plan-boxes'
+import { W, useCaseWorld, THU, FRI, day, settle, put, sit, his, hers, act, MEN, type, seat, TO, m, file, save, publish, begin, now, mark, press, go } from './zz-plan-world'
+useCaseWorld()
+const say = (s: string) => process.stderr.write(s + '\n')
+const P = () => MEN()[1]!, TUE = 5, WED = 6          // two more days still to come (the test's today is Wednesday 15 July): Saturday and Sunday, made plain
+const plain = (d: number) => { Object.assign(DAYS[d] as Any, { waves: [], dutywaves: [], sims: { amt: [], oft: [] }, notes: [], allhands: [], ground: [{ prog: 'X', str: '09:00', end: '10:00', who: '' }], gman: true }); afterSchedMutate() }
+const before = async (...f: (() => unknown)[]) => { sit('saber'); put(FRI); for (const x of f) { await x(); await settle() } }
+const dup = () => { schedWrite(SCHED_TYPES.mutate, () => { draftDup(FRI); afterSchedMutate() }) }
+const kill = () => { expect(deletePerson(P())).toBe(null) }
+const NEXT = '20/07/2026', THIS = '13/07/2026', week = async (w: string) => { sit('saber'); loadWeek(w); await settle(); W.book.look() }
+
+describe('G2 · a man deleted is off every day still to come', () => {
+  it('a published day and a draft day: "new" reads what "pending" reads, and 1; nothing to the one who deleted him', async () => {
+    await before(() => plain(TUE), () => seat(`${FRI}.0.0.0.p`, P())(), () => seat(`g:${TUE}.0`, P())(), () => publish(FRI)); await begin(); expect(dayPendingItems(FRI).length).toBe(0)
+    await his(kill); expect((DAYS[FRI] as Any).waves[0].formations[0].aircraft[0].p).toBe('')
+    const x = W.book.news('saber', FRI); say(`G2 deleted: Friday pending ${dayPendingItems(FRI).length}, new ${x.n} [${x.items.map((i: Any) => i.kind + ' ' + i.unit?.aspect)}; ${x.extra}]; the draft day new ${now(TUE)}; to the one who deleted him ${now(FRI, 'hunter')}, ${now(TUE, 'hunter')}`)
+    expect(dayPendingItems(FRI).length).toBe(1); expect(now(FRI)).toBe(1); expect(now(TUE)).toBe(1); expect([now(FRI, 'hunter'), now(TUE, 'hunter')]).toEqual([0, 0])
+    /* the next save on the day, by her or anyone, takes nothing of it away */
+    await his(type(TO, '14:10')); expect(now(FRI)).toBe(2); await hers(() => press({ gradd: `${FRI}` })); expect(now(FRI)).toBe(2); mark(FRI); expect(now(FRI)).toBe(0); expect(now(TUE)).toBe(1)
+  })
+  it('his CAT changed and seen, then he is deleted: the seat alone is new', async () => {
+    await before(() => seat(`${FRI}.0.0.0.p`, P())(), () => publish(FRI)); await begin(); await his(() => { updatePersonField(P(), { cat: (PEOPLE as Any)[P()].q === 'B' ? 'C' : 'B' }) }); expect(now(FRI)).toBe(1); mark(FRI)
+    await his(kill); expect(dayPendingItems(FRI).length).toBe(1); expect(now(FRI)).toBe(1)
+  })
+  it('in a parked plan: 1 when she picks it', async () => {
+    await before(() => seat(`${FRI}.0.0.0.p`, P())(), dup, () => seat(`${FRI}.0.0.0.p`, '')()); await begin(); await his(kill); expect(now(FRI)).toBe(0)
+    await go('saber', FRI); await hers(() => { expect(switchDraft(FRI, dayDrafts(FRI)[0].id)).not.toBe(false) }); say('G2 a parked plan he sat in, picked by her: ' + now(FRI)); expect(now(FRI)).toBe(1); expect(now(FRI, 'hunter')).toBe(0)
+  })
+  it('in a week that is not open: 1 when it is opened', async () => {
+    await before(); await begin(); await week(NEXT); expect(CURWEEK).toBe(NEXT)
+    await hers(() => { plain(1); afterSchedMutate() }); await hers(seat('g:1.0', P())); mark([0, 1, 2, 3, 4, 5, 6]); mark([0, 1, 2, 3, 4, 5, 6], 'hunter'); await week(THIS); await his(kill); await week(NEXT)
+    say(`G2 a week not open: the row now holds "${(DAYS[1] as Any).ground[0].who}", new ${now(1)}, to the one who deleted him ${now(1, 'hunter')}`); expect((DAYS[1] as Any).ground[0].who).toBe(''); expect(now(1)).toBe(1); expect(now(1, 'hunter')).toBe(0)
+  })
+  it('a meeting of his alone, and one he shared', async () => {
+    const meet = (d: number, who: string[]) => () => { expect(commitInput(null, { ...draftOf({ person: who[0], type: 'Meeting', title: 'RANGE BRIEF', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any), start: day(d), end: day(d) } as Any, who)).toBe(true) }
+    await before(meet(FRI, [P()]), () => plain(TUE), meet(TUE, [PID.ranger, P()])); await begin(); const had = (INPUTS as Any[]).filter(x => x.title === 'RANGE BRIEF').map(x => [x.date, JSON.stringify(x.people)]); await his(kill); say('   ' + JSON.stringify(had) + ' => ' + JSON.stringify((INPUTS as Any[]).filter(x => x.title === 'RANGE BRIEF').map(x => [x.date, JSON.stringify(x.people)]))); say(`G2 his own meeting ${now(FRI)}, one shared with another ${now(TUE)}`); expect(now(FRI)).toBe(1); expect(now(TUE)).toBe(1)
+  })
+})
+
+describe('G3 · printed marks, one by one', () => {
+  const cat = (c: string) => () => { expect(updatePersonField(P(), { cat: c })).toBe(null) }, sxo = () => { updatePersonField(P(), { tick: 'sxo' }) }
+  const other = () => (PEOPLE as Any)[P()].q === 'B' ? 'C' : 'B', set = (...d: number[]) => d.map(x => () => seat(`g:${x}.0`, P())())
+  let r: Ref
+  const open = async () => { await begin(); r = new Ref(['saber', 'hunter'], [2, 3, 4, 5, 6]) }
+  const by = async (f: () => unknown) => { await his(f); r.step('hunter', W.op, 'do') }, seen = (d: number) => { mark(d); r.mark('saber', [d]) }
+  const both = (...d: number[]) => { const a = d.map(x => now(x)), b = d.map(x => r.read('saber', x).n); expect(a, 'the reference').toEqual(b); return a }
+  it('CAT changed and SXO ticked: Friday\'s list shows the CAT alone, Saturday\'s both; marked on Friday, Saturday still reads 1 (D4291)', async () => {
+    await before(() => plain(TUE), ...set(FRI, TUE), () => publish(TUE)); await open()
+    await by(sxo); await by(() => publish(FRI)); await by(cat(other())); expect(both(FRI, TUE)).toEqual([1, 1])
+    seen(FRI); expect(both(FRI, TUE)).toEqual([0, 1]); seen(TUE); expect(both(FRI, TUE)).toEqual([0, 0])
+  })
+  it('…marked on Saturday, whose list shows both: nothing left on either', async () => {
+    await before(() => plain(TUE), ...set(FRI, TUE), () => publish(TUE)); await open()
+    await by(sxo); await by(() => publish(FRI)); await by(cat(other())); seen(TUE); expect(both(FRI, TUE)).toEqual([0, 0])
+  })
+  it('a CAT changed after her list was drawn and before she pressed: still 1', async () => {
+    await before(...set(FRI), () => publish(FRI)); await open(); await by(sxo); const press1 = W.book.ticket('saber', [FRI]); await by(cat(other())); press1(); expect(now(FRI)).toBe(1)
+  })
+  it('Monday out with him as CAT C and seen; taken back, CAT B, out again: 1; in draft 1 for the withdrawal alone (D4306, D4292)', async () => {
+    await before(...set(FRI)); await open(); const was = (PEOPLE as Any)[P()].q; await by(() => publish(FRI)); seen(FRI); expect(both(FRI)).toEqual([0])
+    await by(() => { commitUnpublish(FRI) }); expect(both(FRI)).toEqual([1]); await by(cat(other())); expect(both(FRI)).toEqual([1])
+    await by(() => publish(FRI)); expect(both(FRI)).toEqual([1]); seen(FRI); expect(both(FRI)).toEqual([0])
+    await by(() => { commitUnpublish(FRI) }); await by(cat(was)); await by(cat(other())); await by(() => publish(FRI)); expect(both(FRI), 'changed and changed back in draft').toEqual([0])
+  })
+  it('…she marks the draft in between: its list says nothing of the CAT, so it is still 1 when the day goes out', async () => {
+    await before(...set(FRI)); await open(); await by(() => publish(FRI)); seen(FRI); await by(() => { commitUnpublish(FRI) }); await by(cat(other())); seen(FRI); expect(both(FRI)).toEqual([0])
+    await by(() => publish(FRI)); expect(both(FRI)).toEqual([1])
+  })
+  it('a SANS posting saved for a date ahead prints on the days from it: "new" reads what "pending" reads', async () => {
+    await before(() => plain(TUE), ...set(FRI, TUE), () => publish(FRI), () => publish(TUE)); await begin(); const p0 = [dayPendingItems(FRI).length, dayPendingItems(TUE).length]
+    await his(() => { expect(postOut(P(), day(TUE), 'sans')).toBe(true) }); const p = [dayPendingItems(FRI).length, dayPendingItems(TUE).length]
+    say(`G3 SANS from Saturday, posted ahead: pending ${p0} => ${p}, new ${[now(FRI), now(TUE)]}, to the one who posted him ${[now(FRI, 'hunter'), now(TUE, 'hunter')]}`); expect([now(FRI), now(TUE)]).toEqual(p); expect(p).toEqual([0, 1]); expect(now(TUE, 'hunter')).toBe(0)
+    mark(TUE); expect(now(TUE)).toBe(0)
+  })
+})
+
+describe('G6 · the week\'s number', () => {
+  it('a remark and a time on a meeting of three days, and one row on Friday: each day says its own, the week 3 (D4149)', async () => {
+    await before(() => plain(TUE), file(THU, TUE)); await begin(); await his(save({ remarks: 'Room 2' })); const one = W.book.week('saber'); await his(save({ sTime: '10:00', eTime: '11:00', s: 600, e: 660 })); await his(type(TO, '14:10'))
+    const l = [THU, FRI, TUE].map(d => now(d)), w = W.book.week('saber'); say(`G6 a meeting over three days: the remark alone ${one} for the week; with a time and Friday's take-off, days ${l}, week ${w}`); expect(one).toBe(1); expect(l).toEqual([2, 3, 2]); expect(w).toBe(3)
+  })
+  it('a CAT that three published days print: 3; one mark clears them all (D4293 T2)', async () => {
+    await before(() => plain(TUE), () => plain(WED), ...[FRI, TUE, WED].map(d => () => seat(`g:${d}.0`, P())()), () => publish(FRI), () => publish(TUE), () => publish(WED)); await begin()
+    await his(() => { updatePersonField(P(), { cat: (PEOPLE as Any)[P()].q === 'B' ? 'C' : 'B' }) }); say(`G6 a CAT on three published days: ${[FRI, TUE, WED].map(d => now(d))}, week ${W.book.week('saber')}`); expect(W.book.week('saber')).toBe(3); mark(FRI); expect(W.book.week('saber')).toBe(0)
+  })
+  it('his remark on a leave of three days, then SHE moves the last day: the remark once for the week (D4149\'s own case)', async () => {
+    const T = MEN()[0]!, leave = () => (INPUTS as Any[]).filter(x => x.lw && holds(x, T))
+    await before(() => { for (const i of [2, 3, 4]) { expect(setCell(T, day(i), 'LL')).toBe(true); const q = recordsAt(T, day(i)).find((x: Any) => x.kind === 'request')!; expect(decideRequestById(T, day(i), q.id, 'approved')).toBe(true) } }); await begin()
+    await his(() => { const x = leave()[0]; expect(commitInput(x, { ...draftOf(x), remarks: 'Family trip' } as Any, [T])).toBe(true) }); await hers(() => { expect(moveCells([{ personId: T, date: day(FRI) }], 1)).toBe('moved') })
+    say(`G6 his remark, her move of the last day: days Wed to Sat ${[2, 3, 4, 5].map(d => now(d))}, week ${W.book.week('saber')}`); expect(W.book.week('saber')).toBe(1); expect([2, 3, 4, 5].map(d => now(d))).toEqual([1, 1, 0, 1])
+  })
+  it('a meeting he moves from Thursday to Friday: 1 on each day, 1 for the week', async () => {
+    await before(file(THU)); await begin(); await his(save({ start: day(FRI), end: day(FRI) })); expect([now(THU), now(FRI)]).toEqual([1, 1]); expect(W.book.week('saber')).toBe(1)
+  })
+})
+void act; void removeInput; void m

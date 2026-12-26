@@ -5,8 +5,8 @@ import { Ref, plainly } from './zz-plan-ref'
 import { LOOK, run } from './zz-plan-gen'
 
 export const T = { read: 0, news: 0, max: 0, sum: 0, day: 0, inputs: 0, number: 0, bytes: [] as number[], shown: [] as string[], seeds: new Set<string>() }
-const bookDay = (known: Any) => {
-  const d = structuredClone(known); d.ground = (d.ground || []).map((r: Any) => r.src && !r.kept ? { landed: String(r.src) } : r)
+const bookDay = (known: Any, knows: Set<string>) => {
+  const d = structuredClone(known); d.ground = (d.ground || []).map((r: Any) => r.src && (!r.kept || knows.has(String(r.src))) ? { landed: String(r.src) } : r)
   for (const r of d.allhands || []) if (Array.isArray(r.who)) { const w = r.who.filter(Boolean); r.who = w.length < 2 ? w[0] || '' : w }
   return plainly(d)
 }
@@ -20,7 +20,7 @@ export async function session(fam: string, seed: number, len = 24) {
     read: (who, di, log) => {
       const b = book.news(who, di), r = ref.read(who, di)
       T.read++; if (r.n) T.news++; T.sum += r.n; T.max = Math.max(T.max, r.n)
-      const bd = bookDay(b.known), bi = JSON.stringify(b.inputs.map((x: Any) => x.id).sort()), ri = JSON.stringify((JSON.parse(r.inputs) as Any[]).map(x => x[0]))
+      const bd = bookDay(b.known, new Set(b.inputs.map((x: Any) => String(x.id)))), bi = JSON.stringify(b.inputs.map((x: Any) => x.id).sort()), ri = JSON.stringify((JSON.parse(r.inputs) as Any[]).map(x => x[0]))
       const bad = [bd !== r.day && 'DAY', bi !== ri && 'INPUTS', b.n !== r.n && 'NUMBER'].filter(Boolean)
       if (bad[0] === 'DAY') T.day++; if (bad.includes('INPUTS')) T.inputs++; if (bad.includes('NUMBER')) T.number++
       if (!bad.length) return
