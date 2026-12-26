@@ -2,13 +2,13 @@
 // The guard (.claude/hooks/ask-gate.mjs) and the commands (ask-gate.mjs) share it; the rules are in ask-gate-lib.mjs.
 // The store is ~/.claude/ask-gate/, one for every chat on this PC. Several chats write at once, and Windows refuses to replace a
 // file that another one is reading, so what they share is only ever added to; the few files that are replaced are written under
-// a temporary name and renamed, again for a second if need be. His typed words are never written here. No packages.
+// a temporary name and renamed, again for a second if need be. His typed words are never written here, but where a page quotes them: `orders/` holds a copy of it. No packages.
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DAY, FILED, LIST_FILE, hisLines, lastOf, marked, orderLines, plain, readList, ruleOf, search, shortList, cut } from './ask-gate-lib.mjs'
+import { DAY, DOES, FILED, LIST_FILE, hisLines, lastOf, marked, orderLines, plain, readList, ruleOf, search, shortList, cut } from './ask-gate-lib.mjs'
 
 export const SCRIPT = fileURLToPath(new URL('./ask-gate.mjs', import.meta.url)).replace(/\\/g, '/')
 export const STALE = 10 * 60e3
@@ -80,7 +80,8 @@ export function store({ home, now, dry }) {
     /** What this chat was shown the look for, and that a page went up in it: { at, kind, h, keys } and { at, kind: 'page' }. */
     looked: (session) => lines(`looked/${session}.jsonl`),
     note: (session, entries) => append(`looked/${session}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
-    /** Every page whose list was whole ({ want }) and what helpers said of it ({ says }), of every chat, oldest first (D4596). */
+    /** Every page whose list was whole ({ want }), each time a chat was refused one ({ asked }) and what helpers said of it ({ says }), of
+     *  every chat, oldest first (D4596). */
     pages: () => names('.').filter((n) => /^pages-.*\.jsonl$/.test(n)).sort().flatMap((n) => lines(n)),
     page: (entries) => append(`pages-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** An order for a reviewer, or a picture of it; one that stands there already is left alone. */
@@ -106,12 +107,13 @@ export function store({ home, now, dry }) {
 function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`) } catch { /* another chat was quicker */ } }
   for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
-  gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|svg|bin|tmp)$/, 14)
+  gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|bmp|svg|bin|tmp)$/, 14)
   gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
 }
 
 /* ---------- the chats' logs ---------- */
-export const chatLog = ({ projects, session, transcript }) => {
+export const chatLog = ({ projects, session, transcript: given }) => {
+  const transcript = given?.replace(/[\\/]subagents[\\/]agent-[^\\/]*\.jsonl$/, '.jsonl')   // a helper's own log lies in its chat's folder
   if (transcript && existsSync(transcript)) return slashed(transcript)
   try { for (const d of readdirSync(projects)) if (existsSync(`${projects}/${d}/${session}.jsonl`)) return slashed(`${projects}/${d}/${session}.jsonl`) } catch { /* no logs here */ }
   return null
@@ -121,7 +123,7 @@ export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } c
 
 /** One name for a file, however a tool writes it. */
 export const pathKey = (p) => { const s = slashed(p); return process.platform === 'win32' ? s.toLowerCase() : s }
-/** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction names, or null; `fork`, is it a copy
+/** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction is to do, or null; `fork`, is it a copy
  *  of the chat; `wrote`, the files it wrote with the file tools (few pages are: most are made by a script). Null where there is no log. */
 export function helperRun(log, id) {
   try {
@@ -138,7 +140,7 @@ export function helperRun(log, id) {
     if (first === null) return null
     let meta = {}
     try { meta = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')) } catch { /* none kept */ }
-    return { order: /orders[\\/](P-[0-9a-f]{8})\.md/.exec(first)?.[1] ?? null, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
+    return { order: DOES.exec(first)?.[1] ?? null, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
   } catch { return null }
 }
 

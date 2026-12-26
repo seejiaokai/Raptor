@@ -30,11 +30,11 @@ export function world({ more } = {}) {
   w.where = { home: w.home, projects: w.projects, get now() { return w.now }, session: SESSION, cwd: w.app, refresh: false }
   w.input = (tool_name, tool_input, more = {}) => ({ hook_event_name: 'PreToolUse', session_id: SESSION, transcript_path: log, cwd: w.app, tool_name, tool_input, ...more })
   /** A helper set to work now: its log opens with its first instruction, or takes one message more from its chat; `order`, the mark of the
-   *  checker's order that names; `wrote`, files it writes with the file tools; `type`, its kind. */
-  w.helper = (id, { wrote = [], session = SESSION, order = null, type = 'general-purpose' } = {}) => {
+   *  checker's order that names, or `words`, all of it; `wrote`, files it writes with the file tools; `type`, its kind. */
+  w.helper = (id, { wrote = [], session = SESSION, order = null, words = null, type = 'general-purpose' } = {}) => {
     const p = `${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, on = existsSync(p), at = new Date(w.now).toISOString()
     mkdirSync(dirname(p), { recursive: true })
-    const lines = [{ type: 'user', ...(on ? { isMeta: true, origin: { kind: 'coordinator' } } : {}), message: { role: 'user', content: on ? 'The coordinator sent a message while you were working: go on.' : order ? `Your whole order is the file ${w.home}/orders/${order}.md: read it whole and do it.` : 'Your order: draw the page.' } }, ...(on ? [] : [{ type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>' } }]),
+    const lines = [{ type: 'user', ...(on ? { isMeta: true, origin: { kind: 'coordinator' } } : {}), message: { role: 'user', content: on ? 'The coordinator sent a message while you were working: go on.' : words ?? (order ? `Your whole order is the file ${w.home}/orders/${order}.md: read it whole and do it.` : 'Your order: draw the page.') } }, ...(on ? [] : [{ type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>' } }]),
       ...wrote.map((file_path, i) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: `t${i}`, name: 'Write', input: { file_path, content: 'x' } }] } }))]
     if (!on) writeFileSync(p.replace('.jsonl', '.meta.json'), JSON.stringify({ agentType: type, description: 'a helper' }))
     appendFileSync(p, lines.map((l) => JSON.stringify({ timestamp: at, isSidechain: true, agentId: id, ...l }) + '\n').join(''))
