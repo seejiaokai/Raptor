@@ -233,7 +233,7 @@ describe('where the step was told, though its man has changed squadron since', (
   it('an Undo that is refused leaves no line', () => {
     hisOwn()
     pastMidnight()
-    setConflictChecker(() => 'Changed by somebody else')
+    setConflictChecker(() => (_asking() ? null : 'Changed by somebody else'))   // (refused at the restore itself, not when the save gate is asked before it)
     expect(globalUndo().ok).toBe(false)
     setConflictChecker(null)
     elogFlush()

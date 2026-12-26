@@ -27,7 +27,7 @@ import { EventSheet } from '../leavewar/ui/EventSheet'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
 import { OpenDatesSheet } from '../leavewar/ui/OpenDatesSheet'
 import { ReqNameForm } from '../leavewar/ui/ReqNameForm'
-import { _timelineEntries, globalUndo, globalRedo } from '../undo/timeline'
+import { _asking, _timelineEntries, globalUndo, globalRedo } from '../undo/timeline'
 import { rowDocIds } from '../state/docs'
 import type { UndoEntry } from '../undo/types'
 import { _snapView } from '../state/undo-wire'
@@ -1301,10 +1301,11 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       expect([card(), war(), hasBid()]).toEqual([null, 'y2026', true])
     } finally { setWarSheetsProbe(was) }
   })
+  /* (late: the save gate, asked before anything moves, had let it through; so the checker waits for the restore itself) */
   it.each([false, true])('a late refusal keeps Required work and its period (two boxes %s)', async both => {
     await typedReq(both, bidInJanuary)
     const conflict = vi.fn((changes: { collection: string }[]) =>
-      changes.some(c => c.collection === 'lw.cell') ? 'refuse restore' : null)
+      !_asking() && changes.some(c => c.collection === 'lw.cell') ? 'refuse restore' : null)
     setConflictChecker(conflict)
     try {
       await press($('#undoBtn'))
@@ -1318,7 +1319,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
       await doing(() => { expect(setCell(PID.ranger, '2026-02-12', 'LL')).toBe(true) })
     })
     const conflict = vi.fn((changes: { collection: string }[]) =>
-      changes.some(c => c.collection === 'lw.cell') ? 'refuse restore' : null)
+      !_asking() && changes.some(c => c.collection === 'lw.cell') ? 'refuse restore' : null)
     setConflictChecker(conflict)
     try {
       await press($('#undoBtn'))
@@ -1332,7 +1333,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     await bidInJanuary()
     await pickDays(man())
     await twoBoxes()
-    setConflictChecker(changes => changes.some(c => c.collection === 'lw.cell') ? 'refuse restore' : null)
+    setConflictChecker(changes => !_asking() && changes.some(c => c.collection === 'lw.cell') ? 'refuse restore' : null)
     try {
       await press($('#undoBtn'))
       await press(tid('discard-go'))

@@ -12,6 +12,7 @@ import { absenceDoor, clearCells, gradesList, moveCells, openDates, placeApprove
 import { leaveInputsAt, postOut } from '../leavewar/sync'
 import { commitInput, draftOf, setInpField, setLeaveRemarks } from '../ui/inputedit'
 import { globalUndo } from '../undo'
+import { _asking } from '../undo/timeline'
 import { stashDrop } from '../engine/weekstash'
 import { deletePerson } from '../state/person-delete'
 import { enterSquadron, loadWeek, writeInputs } from '../state/store'
@@ -166,8 +167,8 @@ describe('a waiting bid re-typed from LL to OL', () => {
     expect(rules(), 'the bid itself').toEqual([])
   }
   const retype = () => expect(setCell(P, D(20), 'OL')).toBe(true)
-  /* a line of somebody's making, given inside the next command */
-  const slip = (lbl: string, at: LineAt) => { let done = false; setConflictChecker(() => { if (!done && activeEnvelope()?.type.startsWith('elog') === false) { done = true; logAction(null, lbl, at) } return null }) }
+  /* a line of somebody's making, given inside the next command (an Undo asks the save gate first, and puts that back: the line waits for the restore itself) */
+  const slip = (lbl: string, at: LineAt) => { let done = false; setConflictChecker(() => { if (!done && !_asking() && activeEnvelope()?.type.startsWith('elog') === false) { done = true; logAction(null, lbl, at) } return null }) }
   afterEach(() => setConflictChecker(null))
   it.each(['saber', 'ranger'] as const)('by %s, told as it is, its Undo too: nothing found', by => { bid(by); retype(); expect(globalUndo().ok).toBe(true); expect(rules()).toEqual([]) })
   it('by an admin, and not told', () => { bid('saber'); spoil(() => []); retype(); expect(rules()).toContain(5) })
