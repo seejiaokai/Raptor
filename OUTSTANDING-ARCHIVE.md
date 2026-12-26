@@ -9416,3 +9416,10 @@ By his D4314 a height is never a time. "FL240", "A200" and "A22" are safe; the T
 ### [INTIME-NOTE-LINES] Two red notes under a wave's In-time lines get a line each (his D4552, 25 Dec 26, chat 577) — OPEN, built, his look next
 **Low risk, LOOK.** Each note starts on a line of its own, not one paragraph: `onceEach` in `raptor-port/src/ui/html.ts` joins with a line break, the style keeps it (`.reporting-feedback`, `white-space:pre-line`). Tests: `raptor-port/src/ui/reportnote.test.tsx`, two failing first; `intimequiet.test.tsx` (also while typing) and `intimehide.test.tsx` now expect the line break where they expected a space (D4552).
 
+
+*Moved here 2026-12-26 by backlog-archive.mjs ([VIEWONLY-CHANGE-JUMP]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [VIEWONLY-CHANGE-JUMP] View-only Sched cannot go to a change its own list names (found 22 Dec 26, chat 527, by the In-time heights walk) — OPEN
+**DONE 26 Dec 26, pull request 965, live on his "merge live" (chats 595 and 598).** Every kind of change lands, a member and an admin, desktop and phone.
+**What:** on View-only Sched pick "Working draft — not issued", tap "1 pending", tap a changed In-time line: "That detail is not shown on this page", the page not moving, though the line is drawn further down; an admin and a member alike. By D99 and D107 a tap takes the view to the change. **Seen** by a walker with an In-time line (both sizes) and a formation's MSN box (desktop); Edit Schedule and the board go there. **Where:** `raptor-port/src/ui/interactions.ts jumpToChange` looks for the cell through `histbubble.ts findHistCell`, by the address an editable box carries; the read-only drawing prints none. **Repeated by the host** 22 Dec 26 (chat 532), an ordinary In-time line, desktop. **Met again** 25 Dec 26 (chat 590's walk): a "Day note" line too, a member, phone and desktop. **To do:** which kinds of change it covers, a failing test, the fix. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).**
+

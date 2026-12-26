@@ -19,36 +19,36 @@ Branch `claude/draft-count-handover-360`, pull request 965, the exact count's sw
 
 | Ruling | In the app's words | Carried by | Result |
 |---|---|---|---|
-| D3466, D3462, D3461, D3954 | What you saw and another put back is 1; what you never saw and is put back, nothing; your own put back by another, 1 | walker 1: 1, 4 | |
-| D4569 | You change the same place: theirs is settled; the place it left still counts | walker 1: 3 | |
-| D109, D113, D118, D170 | A move 1, a swap 2, one seat's replacement 1; only "Mark" clears, for you alone | walker 1: 2, 12 | |
-| D3956, D736 | One input 1, its row included; on a known one, 1 a person in or out | walker 2: 5, 6 | |
-| D4192, D4296 | No sign-off counts; publishing adds nothing | walker 3: 1 | |
-| D4292, D4202 | Another's withdrawal of the issue you marked seen, or issued: 1 while it stands | walker 3: 2 to 5 | |
-| D4296 | Inputs calendar notes, documents, the LATE mark and day titles add nothing, never NEW | walker 2: 1 to 4, 9 | |
-| D338, D3501, D3964, D3502 | One place for the count: pending, else new, else the clock alone; "N new" in "N pending"'s look | walker 4: 8 | |
-| D4290 | Which list each count and clock opens | walker 4: 2, 3 | |
-| D3959, D3962, D171, D4561 | The member's doors; the issued face has the clock alone; no "Read only" foot | walker 4: 1 | |
-| D3494 to D3498, D3493 | Fixed places, one height; "To sign" / "To publish" on the line of amendments | walker 4: 8; walker 3: 7; the host's fit look | |
-| D4204, D4293, D4295 | "Affects schedule · Everything" | walked 25 Dec; walker 4: 6 | |
-| D4567 | "N pending" counts as in the live app | walker 3: 8 | |
+| D3466, D3462, D3461, D3954 | What you saw and another put back is 1; what you never saw and is put back, nothing; your own put back by another, 1 | walker 1: 1, 4 | held; walked again with the fixes (part 2) |
+| D4569 | You change the same place: theirs is settled; the place it left still counts | walker 1: 3 | held for what she changes herself; **finding 24 breaks it after her own Undo: open** |
+| D109, D113, D118, D170 | A move 1, a swap 2, one seat's replacement 1; only "Mark" clears, for you alone | walker 1: 2, 12 | held |
+| D3956, D736 | One input 1, its row included; on a known one, 1 a person in or out | walker 2: 5, 6 | held; findings 17 and 18 mended |
+| D4192, D4296 | No sign-off counts; publishing adds nothing | walker 3: 1 | held |
+| D4292, D4202 | Another's withdrawal of the issue you marked seen, or issued: 1 while it stands | walker 3: 2 to 5 | held |
+| D4296 | Inputs calendar notes, documents, the LATE mark and day titles add nothing, never NEW | walker 2: 1 to 4, 9 | held |
+| D338, D3501, D3964, D3502 | One place for the count: pending, else new, else the clock alone; "N new" in "N pending"'s look | walker 4: 8 | held |
+| D4290 | Which list each count and clock opens | walker 4: 2, 3 | held |
+| D3959, D3962, D171, D4561 | The member's doors; the issued face has the clock alone; no "Read only" foot | walker 4: 1 | held; findings 22, 28 |
+| D3494 to D3498, D3493 | Fixed places, one height; "To sign" / "To publish" on the line of amendments | walker 4: 8; walker 3: 7; the host's fit look | held after finding 11's mend |
+| D4204, D4293, D4295 | "Affects schedule · Everything" | walked 25 Dec; walker 4: 6 | held |
+| D4567 | "N pending" counts as in the live app | walker 3: 8 | held: 61 readings, then 11 more, the same as `main` |
 
 ## Roll-call: every place that shows the count, the History button or "new"
 
 | Place | Must show | Walked |
 |---|---|---|
-| Edit Schedule's heading, desktop, phone | one count or the clock | |
-| View-only Sched, draft day; published day's working draft, desktop (count on the line of amendments), phone | one count in sight | |
-| View-only Sched, issued face | the clock alone | |
-| Scheduler Board's strip, desktop, phone; its History button | the week's count; the button never a number | |
-| Edit Schedule's top clock, admin only | the week's number | |
-| ⓘ Day details | "N new" when nothing is pending; what is pending otherwise (reading below) | |
-| The window: day dots, three tabs, NEW, Mark | as ruled | |
-| OG tag on a draft day's puck, three pages | on what is new | |
-| History bubble and its dots | while the window is open | |
-| Amendments box, "To go out", "Discard N edits", the plan-switch note | "N pending" as live | |
-| A look at an older version or a saved plan; the next-week preview; the printed page | must not have a count: a look reads a kept version | |
-| The bell, the hints | must not have it: they open no changes window | |
+| Edit Schedule's heading, desktop, phone | one count or the clock | has it: walkers 1 to 4, the fit look |
+| View-only Sched, draft day; published day's working draft, desktop (count on the line of amendments), phone | one count in sight | has it: walker 4 |
+| View-only Sched, issued face | the clock alone | has it, the clock alone: walkers 3, 4 |
+| Scheduler Board's strip, desktop, phone; its History button | the week's count; the button never a number | has it: walker 4, the fit look |
+| Edit Schedule's top clock, admin only | the week's number | has it: walkers 1, 2, 4 |
+| ⓘ Day details | "N new" when nothing is pending; what is pending otherwise (reading below) | has it: walkers 2, 4; "For him" 2 |
+| The window: day dots, three tabs, NEW, Mark | as ruled | has it; finding 27 open |
+| OG tag on a draft day's puck, three pages | on what is new | has it: walkers 1, 2 |
+| History bubble and its dots | while the window is open | has it: walkers 1, 4; finding 23 mended |
+| Amendments box, "To go out", "Discard N edits", the plan-switch note | "N pending" as live | has it: walker 3, beside `main` |
+| A look at an older version or a saved plan; the next-week preview; the printed page | must not have a count: a look reads a kept version | has none: walker 4 |
+| The bell, the hints | must not have it: they open no changes window | has none: walkers 4, 5 |
 
 ## Sizing (D607)
 
@@ -91,14 +91,15 @@ Finding 7 seen by walkers 1 and 5 alike: every cancelled or restored row says "t
 19. **An input someone else filed loses its "1 new" when you edit it or cancel its row, unmarked** (D4571 makes it stay 1). ORDINARY. The host saw it before the read and the reader too; shown failing on ce5d65f562 (`D:/raptor-work/595/reader/reader-claims.test.tsx`, 1a and 1b); a change that passes both is in hand.
 20. **Your own delete and its Undo break "stays 1 new"**: a filled item 1 to 4, a new empty wave 1 to nothing (the live app: 5, and 1). ORDINARY. The reader; shown failing by the host (2a, 2b). The first fix did not hold whole, so a fresh Fable finds the cause and redesigns the piece: `raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-own-edit-redesign-brief.md`.
 21. **A change undone before you look is marked NEW beside the same person's next change of that box**: the number is right (1), three lines are NEW, not one. RARE, older than this branch's fixes. The reader; shown by the host (3).
-22. **On View-only Sched a press on a cancelled line, or on most other changes, says "That detail is not shown on this page"**, the row in plain sight; a member and an admin, desktop and phone. ORDINARY, older: [VIEWONLY-CHANGE-JUMP], pressed by the host of chat 532. The breaker in the cloud (its check 13); the host opened its picture. D4572 promises the press lands, so it is built in this job: `raptor-port/docs/superpowers/briefs/2026-12-25-viewonly-change-jump-order.md`.
-23. **The small History card on a cancelled or restored row said its words twice** ("DUTY · SDO · CX DUE MX", then the same). ORDINARY, small, from the fix of finding 7. Part 4 in the cloud (its check 18), the picture opened by the host. Mended in e131394f32 (the row's name, then "CX DUE MX"); not walked yet.
+22. **On View-only Sched a press on a cancelled line, or on most other changes, says "That detail is not shown on this page"**, the row in plain sight; a member and an admin, desktop and phone. ORDINARY, older: [VIEWONLY-CHANGE-JUMP], pressed by the host of chat 532. The breaker in the cloud (its check 13); the host opened its picture. D4572 promises the press lands, so it is built in this job: `raptor-port/docs/superpowers/briefs/2026-12-25-viewonly-change-jump-order.md`. **Mended and walked:** last walk B, every kind.
+23. **The small History card on a cancelled or restored row said its words twice** ("DUTY · SDO · CX DUE MX", then the same). ORDINARY, small, from the fix of finding 7. Part 4 in the cloud (its check 18), the picture opened by the host. Mended in e131394f32 (the row's name, then "CX DUE MX"); not walked yet. **Walked: held** (last walk B).
 24. **Your own edit (or delete) and its Undo hide someone's unseen move of an input to another day**: Hunter moves Ranger's Meeting from Thursday to Friday, "1 new" on both; Saber types a remark and presses Undo; Friday reads nothing. ORDINARY, a hidden change. The second read; shown failing by the host (`D:/raptor-work/595/reader3/raptor-port/src/ui/r3claims.test.tsx`, A1, A2, A4). Finding 20's fault again after Fable's redesign, so a fresh Opus on extra thinking redesigns the piece (D4551): `raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-undone-redesign2-brief.md`.
-25. **Rare, of the same piece:** her change, his change and his Undo on top, then her Undo: a number for a thing that is gone, or his standing cancel hidden (B1 to B3; needs both people's Undo alive, not possible in one browser today); "1 new" on a day an input reached only by her own undone move (C1). Shown failing by the host.
-26. **His unmarked new item, deleted by her on a second plan of her own, reads "4 new" once she goes back to the first plan**, 1 expected; a flying line too. RARE. Last walk A (its FAIL B), the picture opened by the host. Given to the redesign of finding 24.
-27. **An unseen input moved to another day stands in the week's list under its old day, NEW**, while the number and the gold dot are on the new day. ORDINARY, small. Last walk A (its FAIL A), the picture opened by the host. Given to the same redesign.
-28. **The changes window can hide the item a press lands on (desktop)**: at 1229 wide 7 of 28 landings wholly hidden, 6 partly; Edit Schedule too. ORDINARY: the press seems to do nothing. At 1536 the one tried was clear. Last walk B (5), the picture opened by the host. In hand: `raptor-port/docs/superpowers/briefs/2026-12-25-change-landing-in-sight-order.md`.
-29. **On a phone the ring round a remark is cut at its sides**, View-only Sched and Edit Schedule alike; a jet's remark is whole. ORDINARY, small, older. Last walk B (9), the picture opened by the host. In the same order.
+    **STOPPED for his word, 26 Dec 26 (D4551).** That second redesign was built apart (`claude/count-redesign2-598`, never joined here) and cures this, but a fresh blind reader showed it hides another everyday change, reproduced by the host: a meeting she knows, moved from Thursday to Friday with a man added in the same Save, the man then taken off: Friday reads nothing, 1 expected. This branch keeps the code from before. A two-line trial cure passes the reader's 3 tests, 298 others and 310 random runs; not built, no third patch without his word.
+25. **Rare, of the same piece:** her change, his change and his Undo on top, then her Undo: a number for a thing that is gone, or his standing cancel hidden (B1 to B3; needs both people's Undo alive, not possible in one browser today); "1 new" on a day an input reached only by her own undone move (C1). Shown failing by the host. **Open, with 24.**
+26. **His unmarked new item, deleted by her on a second plan of her own, reads "4 new" once she goes back to the first plan**, 1 expected; a flying line too. RARE. Last walk A (its FAIL B), the picture opened by the host. Given to the redesign of finding 24. **Open, with 24.**
+27. **An unseen input moved to another day stands in the week's list under its old day, NEW**, while the number and the gold dot are on the new day. ORDINARY, small. Last walk A (its FAIL A), the picture opened by the host. Given to the same redesign. **Open, with 24.**
+28. **The changes window can hide the item a press lands on (desktop)**: at 1229 wide 7 of 28 landings wholly hidden, 6 partly; Edit Schedule too. ORDINARY: the press seems to do nothing. At 1536 the one tried was clear. Last walk B (5), the picture opened by the host. In hand: `raptor-port/docs/superpowers/briefs/2026-12-25-change-landing-in-sight-order.md`. **Three builds; the landing's own part below.**
+29. **On a phone the ring round a remark is cut at its sides**, View-only Sched and Edit Schedule alike; a jet's remark is whole. ORDINARY, small, older. Last walk B (9), the picture opened by the host. In the same order. **Mended and walked:** whole on both pages, phone and desktop.
 
 **The eight questions against his rulings** (he asked, 25 Dec about 19:45; the host had not searched for 2 and 6 before): 1 is answered by D4130 and D4296 (a new item is 1) with D4569 and D4297 (your edit settles that box alone). 2: "a long list scrolls inside the window" (the scheduler page). 3: the words, D4078; a reorder counts once a list, D4293 T3 and D4210 P2. 4: D4296. 5: D4195, and D4204 with D4293 name the same kinds as "Everything" only. **6 goes against D346 (1), his answer of 28 Sep: a cancelled line's reason sits under "The day"; the page now says so.** 7: D3498, where D3494 asks for lesser height; D3962's drawing is the taller one. 8: D3461, D3462, D4297; only whether to mend it now is open. And finding 18's raw dates are ruled: "Mon 13 Jul → Wed 15 Jul" (D4293 T14), so mended with this release if he agrees.
 
@@ -143,6 +144,29 @@ Order: `raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-release-walk3
 | A "1 new" through your own changes | 27 of 27 | 300 | findings 19 to 21 held on every kind of item, an input too, desktop, parts on the phone; findings 26, 27. It did not try finding 24's case (an input she knew, moved by him) |
 | B the press on View-only, the History card | 15 of 16 | 363 | finding 22 held: every kind lands, a member and an admin, draft, published, issued and Plan B, desktop and phone; nothing given away or editable; finding 23 held; findings 28, 29 |
 
+### The landing of a pressed change (findings 28, 29), 26 Dec 26, chat 598
+
+Rule and its story: `raptor-port/docs/ui-contracts.md`, "Where it comes to rest"; code `src/ui/changeland.ts`. All walks by fresh Opuses in Claude's cloud, beside a build of `main`.
+
+| Build | Walked | What came of it |
+|---|---|---|
+| 1, 0541e98726 | 8 of 8, 352 pictures kept, about 1,500 presses | findings 28 and 29 cured; **new:** an In-time line on the Board flush under the top bar, its ring cut (ordinary); a phone's Desktop layout never goes sideways (rare); three rare ones more. Pictures opened by the host. One failed fix, so a fresh Fable measured the cause and redesigned it (D4340) |
+| 2, a3f305994e | 9 of 9, 1,728 pictures, 1,100 presses | both cured, nothing worse than `main` in the everyday pages. **Left:** a phone's Desktop layout swiped across to the crew list, a press stays off the left side (ordinary there; the blind reader's failing test, the walk and the host's reading of the code agree); a hidden warning's line there never goes across; two quick presses, and the window at the left edge over a day note (rare). The same kind of fault after a Fable's redesign, so a fresh Opus on extra thinking redesigned it (D4551) |
+
+**Build 3, 6b0c4572ff: it holds.** After each press the page now looks where the change came to rest and puts it right if more of it could show; the redesign: `raptor-port/docs/superpowers/briefs/2026-12-26-draft-count-landing-redesign3.md`.
+
+- **Walked:** 11 of 11, 759 pictures, about 2,190 presses, desktop at 1229 and 1536 and phone in Chrome and Safari's engine. Every ordinary press lands in sight, quick pairs, day arrows, the crew list and the phone's Desktop layout from every side included; most rare ones better than `main`. The page never pulled back against the walker's own hand. A scroll in the first 0.6 seconds, while the page still glides, is ignored, on `main` too: the browser's own doing.
+- **Read:** one fresh, blind Opus, about 1,900 real presses and 80,000 random layouts: nothing left out of sight that could be shown, nothing left behind. Two low finds, filed.
+- **One rare case is worse than `main`,** its pictures opened by the host: on the Board, the window dragged to the middle and stretched to about 640 by 675 over the remarks, a remark pressed. No place can show it; `main` keeps its row in the middle, the new page slides the row to the screen's foot for a sliver. Not patched (D4551: no further round without his word), filed with its likely cure in [LANDING-LEFTOVERS]; told to him.
+- **New for him to see:** on a phone a crew list pulled out goes back to its tab when a change is pressed, as the changes window goes to its bar (the agent's reading of D167).
+
+| Picture, in `kept/2026-12-25-draft-count-release/` | What it shows |
+|---|---|
+| `1-first-build-in-time-under-the-bar.jpg` | build 1: the In-time line flush under the top bar |
+| `2-third-build-in-time.jpg` | build 3: the same press, the line at rest in the middle, its ring already faded; also the everyday picture |
+| `3-phone-crew-list-out.jpg`, `4-phone-crew-list-back.jpg` | a phone: the crew list out, and after the press |
+| `5-large-window-remark-new.jpg`, `6-large-window-remark-main.jpg` | the one rare case, beside `main` |
+
 ## Reads
 
 080b750432 and ee2b1a3723 together: one fresh, blind Opus (`raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-simple-new-read-opus.md`), the security side with it: no fault on an ordinary day, findings 2 to 5. Astra's two seats owed from 27 Dec.
@@ -151,10 +175,24 @@ The seven fixes, ba344d1a8c to ce5d65f562: one fresh, blind Opus (`raptor-port/d
 
 What came after, ce5d65f562 to 2a4f82c49e: one fresh, blind Opus, code and security (`raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-release-read3-brief.md`): findings 24 and 25. **Security: no fault.** The day drawn a second time for a press on View-only never joins the page, holds no scheduler-only note, and its addresses go off again even after a failure; nothing there becomes editable or draggable; about 2 ms a press.
 
+The second redesign of finding 24, apart: one fresh, blind Opus: the hidden change above. The landing, builds 2 and 3: a fresh, blind Opus each, above. Astra's seats on all of it: owed, [NO-ASTRA-LIST].
+
 ## Fit, on the PC (a fresh Opus helper, browsers started at 125%, and WebKit 402)
 
 Edit Schedule's heading one height in every state asked for: 69.8 on a PC, 97 on a phone, the same at 1229, 1536 and 2560. Nothing overlaps or runs past the side. The changes window's list of 40 to 45 lines passes at every height from 420 to 1000. Departures: findings 10 to 12. Not reached: "· Today" on another day than Monday, Unpublish's confirm, a look at an older version, a finger's scroll, a real iPhone. Figures and pictures: `D:/raptor-work/595/walks/2026-12-25-release-fit/`.
 
 ## Checks
 
+GitHub's full run on 6b0c4572ff, the last commit with app code: green, every check. On this PC: the build; `changeland.test.ts` 23, `changeland-dom.test.ts` 31, `histjump.test.tsx` 69, `warnjump.test.tsx` 26, all pass; the rule check, the code check and the document check pass. The designer's own: the changes window's browser file, 56 of 56.
+
+**Reversed expectations (D4503):** seven of D4531, four of "ORIG AL1", D4290's and D4191's, and those named in the messages of 080b750432, ee2b1a3723, ce5d65f562 and e131394f32, each with its ruling. In tests of the landing's own first build, never live and no ruling behind them: two cases of `changeland.test.ts`.
+
+**Walk:** 18 walks by fresh Opuses and one fit look, desktop and phone: the release in five parts, the fixes in six, the last two, the landing's; the places of the roll-call above, all filled. MISSING: findings 24 to 27 open, waiting for his word.
+**Guide:** `docs/find-your-way.md`: "See what changed on the schedule, and who changed it" corrected, and "See every other change too" added; GitHub's run presses both.
+
 ## Not checked
+
+- A real iPhone: the pages were pressed in test browsers, Chrome's and Safari's engine; on a phone the page behind "To go out" moves in the test browser, before and after alike.
+- The live app beside it: the cloud cannot open it; `main`, built there, stood in.
+- "· Today" on another day than Monday, Unpublish's confirm and a look at an older version at 125%.
+- Astra's reads and her scenario seat: she is out of allowance until 27 Dec 26, 5:58 am. Nothing of this job goes live before them.
