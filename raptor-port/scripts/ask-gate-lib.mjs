@@ -607,7 +607,8 @@ export function reviewOrder({ mark: v, files, copies, was, pictures, marks, row,
   return [
     `# Check one page before he sees it (version ${v})`, '',
     'He is the owner: a fighter squadron scheduler, not technical, who reads this page next, often on a phone. By his rule (D4596) it goes to him only once a helper that did not make it has cleared this very version: the page, its pictures and its list. **You are that helper.** The chat that made the page has marked each of his rulings as followed or not: those marks stand at the end of this order, and they are claims, not findings. Such marks have said "follows" of a drawing that plainly did not, and he found it himself. Read this order to its last line.', '',
-    'Thinking level: high. Change nothing, not the page nor a file of it: what must change you write in your report, word for word. Start no helper, publish nothing. Never hold one step longer than 4 minutes.', '',
+    'Thinking level: high. Change nothing, not the page nor a file of it: what must change you write in your report, word for word. Start no helper, publish nothing. Never hold one step longer than 4 minutes.',
+    'All you need is named here: the files, and the two search commands. Leave the project\'s notes, its branches and other chats\' folders alone: what a chat wrote there would make its opinion yours. A fact on the page that its pictures do not bear out, say so, and do not go looking for it.', '',
     ...(state.standing.length || state.judged ? ['## What was said of an earlier version', ...state.standing.map((l) => `- Helper ${l.agent.slice(0, 7)} held it back, and nobody has answered it: ${l.why || '(it gave no reason)'}`), `The chat says of this version: ${changed || 'nothing'}.`,
       'If you judged the earlier version yourself, look at every picture again, compare the page with the version before it, check what has changed and whatever that touches, mark every ruling of part 2 your earlier report did not speak of, and go to the end. If you did not, do all of this order.', ''] : [`The chat says of this version: ${changed || 'nothing'}.`, '']),
     '## 1. Look first, before you read any ruling',
@@ -637,7 +638,7 @@ export function reviewOrder({ mark: v, files, copies, was, pictures, marks, row,
     ...state.standing.map((l) => `If what helper ${l.agent.slice(0, 7)} objected to is put right, or was mistaken, say so on a line of its own: \`ANSWERED ${l.agent.slice(0, 7)}: <how>\`. If it is not, HOLDS.`),
     'Then one of these two, alone on its line, exactly so:', '',
     `    CLEARS ${v}`, `    HOLDS ${v}: <what must change before he sees it>`, '',
-    'HOLDS for a ruling marked wrongly, a broken ruling the page does not own up to, a false fact, or words he would not understand. CLEARS has no conditions: if anything must change first, it is HOLDS. A small matter of taste holds nothing up: say it, and clear.', '',
+    'HOLDS for a broken ruling the page does not own up to, whatever the chat marked it, a false fact, or words he would not understand. A mark of the chat\'s that is wrong and hides no broken ruling ("follows" where nothing on the page is touched) holds nothing up: name it. CLEARS has no conditions: if anything must change first, it is HOLDS. A small matter of taste holds nothing up: say it, and clear.', '',
   ].join('\n')
 }
 const askHelper = (path) => `You check one page before he sees it. Your whole order is the file ${path}: read it whole and do it. Thinking level high.`
