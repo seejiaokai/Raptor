@@ -1,0 +1,163 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ELOG, elogLoad, rowTouches, weekDates, logAction, elogFlush } from '../engine/editlog'
+import { CURWEEK, makeStandalone } from '../engine/waves'
+import { PEOPLE } from '../engine/people'
+import { ensureRowIds } from '../engine/rowids'
+import { draftDup, dayDrafts, curDraftId } from '../engine/drafts'
+import { hideDetail, hideKey } from '../engine/warnhide'
+import { setMissionTracking } from '../engine/insights-config'
+import { roleTarget, setMissionRole } from '../state/mission-roles'
+import { changeLinesFor } from '../state/changelines'
+import { afterSchedMutate, writeText, writeSlot, writeInputsAs, writeInputsBatch } from '../state/store'
+import { PLANPUCKS, DAYRMK, addPlanPuck, addPuckPeople, editPlanPuck, movePlanPuck, movePlanSection, movePuckPerson, removePlanPuck, setDayRemark, togglePuckPerson } from '../state/plan'
+import { rowDocIds } from '../state/docs'
+import { globalUndo, globalRedo } from '../undo/timeline'
+import { placeOnRow, rowPut } from './reqdoor'
+import { routeClick } from './interactions'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { DayPop } from './Modals'
+import { setDayPop } from './pops'
+import { INPUTS, idsOf } from '../engine/inputs'
+import { HOOKS } from '../engine/hooks'
+import { setPage, setBoardDay, setLateOff, VWORK, DPREV, toggleWarnOff, setHistMode } from '../state/view'
+import { isNewToMe, markSeen } from '../state/changes'
+import { applyDrop, setDrag } from './drag'
+import { addWave, askSortAll, boardMbtn, cxCommit, sortAllCommit, switchDraft } from './board'
+import { byItem, chgDayCounts, chgDayNew, dayCounts, linesFor, weekNew, weekRows, type Entry } from './changesmodel'
+import { jumpOf } from './changesjump'
+import { hideHistBub, pinHistBubAt, refreshHistDots } from './histbubble'
+import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
+import { writeSign, signNow } from './oilsign'
+import { commitNewInput, commitInput, draftOf, clearHistoryData, removeInput } from './inputedit'
+import { SCHED, dayApproved, dayShownPendCount, dayPendingItems, signShown } from '../engine/publish'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
+import { commitPublishALDay, commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { setMe } from '../state/auth'
+import { histKind } from '../engine/histclass'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+
+const FRI = 4
+const fri = () => weekDates(CURWEEK)[FRI]!
+const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
+const cellOn = (row: number): HTMLElement => {
+  const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`
+  document.body.append(cell)
+  return cell
+}
+const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0), `${pid} lands on row ${row}`).toBe(true) }
+const fromRow = (from: number, to: number) => { setDrag({ kind: 'slot', key: `a:${FRI}.${from}.0` }); expect(applyDrop(cellOn(to), 0, 0), `row ${from} → row ${to}`).toBe(true) }
+const as = (who: 'saber' | 'hunter' | 'ranger', page: 'editsched' | 'viewsched' = 'editsched') => { signInAs(who); setPage(page); if (page === 'editsched') setBoardDay(FRI) }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as any); b.remove() }
+/* a line given just after its command is kept at the end of the turn (engine/editlog.ts flushHeld) */
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+/* what the window lists as NEW on a day, for whoever is signed in */
+const news = (di = FRI) => linesFor([weekDates(CURWEEK)[di]!]).filter(l => l.fresh)
+/* the day's "N new" for whoever is signed in — and, each time it is read, the invariant: a day reads new only where
+   "New to you" lists a line, each of them new to you (an input you moved brings its filing to its new day, D4571); one that reads nothing lists nothing (D4296, his answer 4 of 25 Dec 26) */
+const fresh = (di = FRI): number => {
+  const wk = weekDates(CURWEEK)
+  wk.forEach((d, i) => {
+    if (chgDayNew(i) > 0) {
+      expect(news(i).every(l => l.rows.some(r => isNewToMe(r))), `${d} reads new, and every line it lists as NEW is new to you`).toBe(true)
+      expect(news(i).length, `${d} reads new, so "New to you" is not empty`).toBeGreaterThan(0)
+    } else expect(news(i).map(l => l.title), `${d} reads nothing new`).toEqual([])
+  })
+  expect(dayCounts()[wk[di]!]!.fresh, 'the window\'s day picker reads the same number').toBe(chgDayNew(di))
+  return chgDayNew(di)
+}
+const markAll = () => markSeen(weekRows())
+const signAll = (who: string) => { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, who) }
+const publish = () => { signAll(PID.saber); expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok, 'Publish day').toBe(true); expect(dayApproved(FRI)).toBe(true) }
+const signShownNow = () => signShown(FRI) as Record<string, string>
+const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const words = (root: HTMLElement, sel: string) => [...root.querySelectorAll(sel)].filter(e => (e as HTMLElement).style.visibility !== 'hidden').map(e => e.textContent!.replace(/\s+/g, ' ').trim()).filter(Boolean)
+const headWords = (ed: boolean) => words(el(dayStatHTML(FRI, ed)), '.dpend')
+const panelWords = () => words(el(dayInfoHTML(FRI)), '.dip-chg, .dip-pend')
+const day = (i: number) => weekDates(CURWEEK)[i]!
+const zz = () => (INPUTS as any[]).find(r => r.title === 'Zz')
+const file = async (a: number) => { as('hunter'); expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zz', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), start: day(a), end: day(a) })).toBe(true); await settle(); as('saber'); markAll(); as('hunter') }
+const save = async (patch: object, people?: string[]) => { expect(commitInput(zz(), { ...draftOf(zz()), ...patch } as any, people ?? idsOf(zz()).map(String))).toBe(true); await settle() }
+const reads = () => { as('saber'); return [2, 3, 4, 5].map(i => chgDayNew(i)) }
+const on = () => [2, 3, 4, 5].map(i => (DAYS[i] as any).ground.some((r: any) => r.src === zz()?.iid))
+/* Saber's reading without a sign-out (so the other's Undo list lives): the numbers, and a '!' where the number and the NEW list disagree */
+const peek = (back: string = PID.hunter) => { setMe(PID.saber); const v = [2, 3, 4, 5].map(i => chgDayNew(i) + ((chgDayNew(i) > 0) !== (news(i).length > 0) ? '!' : '')).join(' '); setMe(back); return v }
+const fileUnseen = async (a: number) => { as('hunter'); expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zz', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), start: day(a), end: day(a) })).toBe(true); await settle() }
+const FRI_ = () => ({ start: day(4), end: day(4) }), THU_ = () => ({ start: day(3), end: day(3) }), SAT_ = () => ({ start: day(5), end: day(5) })
+const LATER = { s: 600, e: 660, sTime: '10:00', eTime: '11:00' }, EARLY = { s: 540, e: 600, sTime: '09:00', eTime: '10:00' }
+const TWO = () => [PID.ranger, PID.hunter], ONE = () => [PID.ranger]
+describe('F: everyday edits of a meeting Saber knows (Thursday), read as Saber: Wed Thu Fri Sat', () => {
+  it('S1 he moves it to Friday', async () => { await file(3); await save(FRI_()); expect(peek()).toBe('0 1 1 0') })
+  it('S2 he moves it and adds a man in one Save; then takes the man off', async () => { await file(3); await save(FRI_(), TWO()); expect(peek()).toBe('0 1 1 0'); await save({}, ONE()); expect(peek()).toBe('0 1 1 0') })
+  it('S3 he moves it and retimes it in one Save; then puts the time back', async () => { await file(3); await save({ ...FRI_(), ...LATER }); expect(peek()).toBe('0 1 1 0'); await save(EARLY); expect(peek()).toBe('0 1 1 0') })
+  it('S4 he moves it with a man; she saves a remark; she presses Undo', async () => {
+    await file(3); await save(FRI_(), TWO()); as('saber'); await save({ remarks: 'mine' }); expect(peek(PID.saber), 'her saved edit settles Friday (D4569 as built)').toBe('0 1 0 0')
+    expect((globalUndo() as any).ok).toBe(true); await settle(); expect(peek(PID.saber), 'her Undo: Friday new again').toBe('0 1 1 0')
+  })
+  it('S5 he moves it with a man; he moves it back and takes the man off in one Save', async () => { await file(3); await save(FRI_(), TWO()); await save(THU_(), ONE()); expect(peek()).toBe('0 0 0 0') })
+  it('S6 he moves it with a man; he moves it back, the man stays', async () => { await file(3); await save(FRI_(), TWO()); await save(THU_()); expect(peek()).toBe('0 1 0 0') })
+  it('S7 he lengthens it to Thursday and Friday with a man; then takes the man off', async () => { await file(3); await save({ start: day(3), end: day(4) }, TWO()); const a = peek(); await save({}, ONE()); expect([a, peek()]).toEqual(['0 2 1 0', '0 1 1 0']) })
+  it('S8 he moves it with a man; Undo; Redo', async () => {
+    await file(3); await save(FRI_(), TWO()); expect((globalUndo() as any).ok).toBe(true); await settle(); const a = peek()
+    expect((globalRedo() as any).ok).toBe(true); await settle(); expect([a, peek()]).toEqual(['0 0 0 0', '0 1 1 0'])
+  })
+  it('S9 he moves it with a man; she marks all seen; he takes the man off', async () => { await file(3); await save(FRI_(), TWO()); as('saber'); markAll(); as('hunter'); await save({}, ONE()); expect(peek()).toBe('0 0 1 0') })
+  it('S10 he moves it to Friday; then to Saturday with a man; then the man off', async () => { await file(3); await save(FRI_()); await save(SAT_(), TWO()); await save({}, ONE()); expect(peek()).toBe('0 1 0 1') })
+  it('S11 he moves it with a man; she moves it back herself', async () => { await file(3); await save(FRI_(), TWO()); as('saber'); await save(THU_()); expect(peek(PID.saber), 'his man is still new, on Thursday').toBe('0 1 0 0') })
+  it('S12 his new meeting she has not seen; he moves it with a man', async () => { await fileUnseen(3); await save(FRI_(), TWO()); expect(peek()).toBe('0 0 1 0') })
+  it('S13 his new meeting she has not seen; she moves it with a man herself; she presses Undo', async () => {
+    await fileUnseen(3); as('saber'); await save(FRI_(), [PID.ranger, PID.saber]); const a = peek(PID.saber)
+    expect((globalUndo() as any).ok).toBe(true); await settle(); expect([a, peek(PID.saber)]).toEqual(['0 0 1 0', '0 1 0 0'])
+  })
+  it('S16 he moves it; she adds a man herself, then takes him off', async () => { await file(3); await save(FRI_()); as('saber'); await save({}, [PID.ranger, PID.saber]); await save({}, ONE()); expect(peek(PID.saber)).toBe('0 1 0 0') })
+  it('S17 he retimes it; she moves it with a man in one Save; she presses Undo', async () => {
+    await file(3); await save(LATER); as('saber'); await save(FRI_(), [PID.ranger, PID.saber]); const a = peek(PID.saber)
+    expect((globalUndo() as any).ok).toBe(true); await settle(); expect([a, peek(PID.saber)]).toEqual(['0 0 1 0', '0 1 0 0'])
+  })
+  it('S18 he adds a man; she moves it; she presses Undo', async () => {
+    await file(3); await save({}, TWO()); as('saber'); await save(FRI_()); const a = peek(PID.saber)
+    expect((globalUndo() as any).ok).toBe(true); await settle(); expect([a, peek(PID.saber)]).toEqual(['0 0 1 0', '0 1 0 0'])
+  })
+  it('S19 he moves it with a man; she deletes it; she presses Undo', async () => {
+    await file(3); await save(FRI_(), TWO()); as('saber'); removeInput(zz()); await settle(); const a = peek(PID.saber)
+    expect((globalUndo() as any).ok).toBe(true); await settle(); expect([a, peek(PID.saber)]).toEqual(['0 0 0 0', '0 1 1 0'])
+  })
+  it('S20 he moves it with a man; he deletes it', async () => { await file(3); await save(FRI_(), TWO()); removeInput(zz()); await settle(); expect(peek()).toBe('0 1 0 0') })
+  it('S21 he moves it with a man; she retimes it and moves it on to Saturday in one Save; she presses Undo', async () => {
+    await file(3); await save(FRI_(), TWO()); as('saber'); await save({ ...SAT_(), ...LATER }); const a = peek(PID.saber)
+    expect((globalUndo() as any).ok).toBe(true); await settle(); expect([a, peek(PID.saber)]).toEqual(['0 1 0 1', '0 1 1 0'])
+  })
+  it('S22 he moves it with a man and a retime; he Undoes; he moves it alone', async () => {
+    await file(3); await save({ ...FRI_(), ...LATER }, TWO()); expect((globalUndo() as any).ok).toBe(true); await settle(); await save(FRI_()); expect(peek()).toBe('0 1 1 0')
+  })
+  it('S23 he moves it (alone); she deletes it', async () => { await file(3); await save(FRI_()); as('saber'); removeInput(zz()); await settle(); expect(peek(PID.saber)).toBe('0 0 0 0') })
+})
+describe('F: a man dragged between rows of Friday, read as Saber', () => {
+  const pk = (back: string) => { setMe(PID.saber); const v = chgDayNew(FRI) + ((chgDayNew(FRI) > 0) !== (news().length > 0) ? '!' : ''); setMe(back); return v }
+  const undo = async () => { expect((globalUndo() as any).ok).toBe(true); await settle() }
+  it('M1 he puts a man on; she drags him to another row; she presses Undo', async () => {
+    as('hunter'); const [x, y] = freeRows(); fromCrewList(PID.ranger, x!); await settle(); as('saber'); const a = pk(PID.saber)
+    fromRow(x!, y!); await settle(); const b = pk(PID.saber); await undo(); expect([a, b, pk(PID.saber)]).toEqual(['1', '0', '1'])
+  })
+  it('M2 she puts a man on; he drags him to another row; she drags him back; she presses Undo', async () => {
+    as('saber'); const [x, y] = freeRows(); fromCrewList(PID.ranger, x!); await settle(); as('hunter'); fromRow(x!, y!); await settle(); as('saber'); const a = pk(PID.saber)
+    fromRow(y!, x!); await settle(); const b = pk(PID.saber); await undo(); expect([a, b, pk(PID.saber)]).toEqual(['1', '0', '1'])
+  })
+  it('M3 she puts a man on; he drags him on, and on again; he presses Undo twice', async () => {
+    as('saber'); const [x, y, z] = freeRows(); fromCrewList(PID.ranger, x!); await settle(); as('hunter'); fromRow(x!, y!); await settle(); fromRow(y!, z!); await settle(); const a = pk(PID.hunter)
+    await undo(); const b = pk(PID.hunter); await undo(); expect([a, b, pk(PID.hunter)]).toEqual(['1', '1', '0'])
+  })
+  it('M4 she puts a man on; he drags him to another row; she puts another man where he was; she presses Undo', async () => {
+    as('saber'); const [x, y] = freeRows(); fromCrewList(PID.ranger, x!); await settle(); as('hunter'); fromRow(x!, y!); await settle(); as('saber'); const a = pk(PID.saber)
+    fromCrewList(PID.hunter, x!); await settle(); const b = pk(PID.saber); await undo(); expect([a, b, pk(PID.saber)]).toEqual(['1', '1', '1'])
+  })
+})
