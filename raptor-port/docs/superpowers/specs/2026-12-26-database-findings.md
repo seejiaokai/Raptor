@@ -1,7 +1,7 @@
 # What we found out about the database
 <!-- D4601: kept up to date; a try's result, or a feature that needs something at Microsoft, changes this page in the same job. The measurements: ../briefs/2026-12-25-db-limits-report.md -->
 
-26 Dec 26. For the owner and every chat that designs a feature.
+27 Dec 26. For the owner and every chat that designs a feature.
 
 **How far to trust this:** seen once or a few times, on a Microsoft trial account, with made-up data, on practice pages or a throwaway copy of Raptor. The workplace has its own rules and speed. Raptor's real database part is not built.
 
@@ -22,8 +22,8 @@ So far, Raptor's plan works with Microsoft's database: nothing we tried was impo
 **Postings on their date: Works.** With every page closed, a job at Microsoft posted out the man due that day and one overdue, not tomorrow's. One made to fail did not stop the others.
 *So when we build it:* one job for all that is due, never one for each posting. Every step can safely run twice; "done" is marked last. The job must tell somebody when it fails: Microsoft mostly sends only a weekly email.
 
-**Teams messages: Works in this way.** A text message showed all its words on your locked iPhone, and its link opened Raptor. A Yes/No question in Teams worked too, but the phone said only "Card". Both were started by hand.
-*So when we build it (your lean):* Raptor decides who is told and saves the finished sentence; one job sends it. A message muted in Raptor never reaches the job. That, and a link to the exact question, are not tried.
+**Teams messages: Works in this way.** Each message our practice page saved was sent by one job within 3 to 23 seconds: to one person and to a group chat, by Microsoft's robot and by an ordinary account. Your locked iPhone showed all the words, and "Open Raptor" at the end opened Raptor. A message muted in the app was never sent; the others still came. Thirty at once all arrived: by the account in 33 seconds, by the robot in 5 minutes 24. The robot's messages come from "Workflows", the account's from the account's own name. A Yes/No question in Teams, started by hand, worked too, but the phone said only "Card".
+*So when we build it (your lean):* Raptor decides who is told and saves the finished sentence, ending with the link; one job sends it. Recommended: the unit's own account sends, named "Raptor". A muted message stays in Raptor's bell and never reaches the job. The first tap on a link asks each person which browser to use, and may ask which Microsoft account. A link to the exact question is not tried.
 
 **Photos and PDFs: Works in this way.** Six of six files, up to 8 MB, came back exactly the same, in 1.4 seconds at most. Microsoft still calls this "preview": not finished. A 3.8 MB test photo shrank to a readable 0.26 MB.
 *So when we build it:* shrink photos first. Show files a new way: Microsoft's usual safety rules blocked Raptor's present one.
@@ -90,8 +90,8 @@ Most of this is built when Raptor moves to the database. Each new screen or butt
 | Saving | In this browser only | Each edit goes to Microsoft at once. "Not saved" says what to do next* | Decided |
 | Two people on one day | Nothing holds a day | One edits, the others read. Freed after 30 minutes with no change, by Done editing or sign-out | Decided |
 | Postings out | Happen when somebody opens Raptor | A job at Microsoft does them on the day, and any overdue* | Tried with a practice job, works |
-| Notifications | The bell in Raptor | The bell, and Teams messages with a link to Raptor | Your lean; being tested |
-| Day published or amended | The bell says nothing | One message in the squadron's group chat | Your lean; being tested |
+| Notifications | The bell in Raptor | The bell, and Teams messages with a link to Raptor | Your lean; tried, works |
+| Day published or amended | The bell says nothing | One message in the squadron's group chat | Your lean; tried, works |
 | Photos | Kept as they are, up to 8 MB | Saved as a medium JPEG, longer side at most 2,000 pixels | Decided; needs no database* |
 | Word search | Looks through everything | Recent months first, then "Search older" | Decided |
 | Old data and files | Stay, but an admin can clear old calendar pucks and day notes | Archived by period; deleted up to a chosen date*. No Undo for a delete | Decided |
@@ -108,7 +108,7 @@ From Microsoft's pages; the 2,000 is from your IT side.
 | 40,000 requests a day | each person (Premium licence) | 8 hours of looking: 2% at 30 seconds, 14% at 5, 36% at 2 |
 | 6,000 requests in 5 minutes, 52 at once | each person | Big imports and deletes go slowly |
 | 2,000 records in one answer | each request | Ask page by page |
-| Teams, in 5 minutes: 25 messages by Microsoft's robot, 300 by an ordinary account (not tried) | the job's own account, not the scheduler or receiver | 60 people one by one: about 10 minutes by robot. A group message counts as one |
+| Teams, in 5 minutes: 25 messages by Microsoft's robot (seen), 300 by an ordinary account (only 30 tried) | the job's own account, not the scheduler or receiver | 60 people one by one: about 10 minutes by robot, 1 to 2 by the account (worked out, not tried). A group message counts as one |
 | 20 GB for records, 20 GB for files, plus 250 MB and 2 GB for each Premium licence | the whole organisation, shared | Files fill it, not schedules |
 
 ## 5. Decided, leaning, not decided
@@ -129,7 +129,7 @@ From Microsoft's pages; the 2,000 is from your IT side.
 
 **Waiting for you**
 1. How people get their right at Microsoft. Recommended: members by the group that opens Raptor, a few admins in a second team; if IT refuses, Raptor alone.
-2. The Teams leanings, after the next test; and whether a person affected by an amendment also gets his own message (recommended: yes).
+2. The Teams leanings, now tried: whether they stand; who sends (recommended: the unit's own account, named "Raptor"); and whether a person affected by an amendment also gets his own message (recommended: yes).
 3. The wall screen: which account, who may start it, which schedule.
 4. Whether a document opens inside Raptor or in SharePoint.
 
@@ -137,6 +137,6 @@ From Microsoft's pages; the 2,000 is from your IT side.
 
 ## 6. Not tried
 - **Needs Raptor's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
-- **Teams (a test is being built):** group chat, muting, sending from an ordinary account, a message sent by a change.
+- **Teams:** a link to the exact question, 60 or more messages at once, a group chat the sending account is not in, Android, the job switched off for a while (a message saved then is not expected to go later).
 - **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
 - **Also:** someone Microsoft's database has never seen, 60 real people at once, editing on a phone, and the workplace's real rights, limits and speed.
