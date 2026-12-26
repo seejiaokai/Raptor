@@ -485,9 +485,15 @@ function recordEntry(env: CommitEnvelope): void {
    3. An undone step of the same record ends too, whoever's it is and wherever it was made; and, with a step whose Redo ends, every later one built on its records:
       redone alone it would bring half of that step back (walk W3 F-w3-2, 24 Sep 26).
    The Tracker's steps are a list of their own (D349): one that wrote nothing else ends nothing here. Called again as a projection child widens the step. */
+let FALLBACK = false
+/** tests only: his D4613's fallback (newChange) */
+export const _accessFallback = (on: boolean): void => { FALLBACK = on }
 function newChange(fresh: UndoEntry): void {
   if (fresh.forward.every(c => c.collection.startsWith('trk.'))) return
   fresh.access = !!hooks.isAccess?.(fresh.forward)
+  /* THE FALLBACK, OFF (his D4613: used only if Undo on one squadron at a time fails its one try): an access change ends itself as it is made, so none is ever undone;
+     every other Undo works, and the rest of this rule stands. Turned on by this one switch. */
+  if (FALLBACK && fresh.access) fresh.endedBy = fresh
   const gone = [fresh]
   for (const o of entries) {
     if (o === fresh || o.abandoned || !isOwn(o, fresh.actor)) continue

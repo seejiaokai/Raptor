@@ -9,15 +9,15 @@ export interface NoteThing { kind: string; who: string | null; of: string | null
 export interface EndedNote {
   dir: Way
   things: NoteThing[]
-  /* the later change that ended it: its kind, and the number of the squadron it was made on (null: that squadron is gone) */
-  later: 'squadron' | 'place' | 'roster' | 'access'
+  /* the later change that ended it ('none': no access change is undone at all, his D4613's fallback, whose words he has not seen): its kind, and the number of the squadron it was made on (null: that squadron is gone) */
+  later: 'squadron' | 'place' | 'roster' | 'access' | 'none'
   on: string | null
   /* what has become of the man it is about */
   man: 'archived' | 'deleted' | 'master' | null
 }
 
 const LEVEL: Record<string, string> = { view: 'View', admin: 'Plan' }
-const LATER: Record<EndedNote['later'], string> = { access: 'changed access', squadron: '…', place: '…', roster: '…' }
+const LATER: Record<EndedNote['later'], string> = { access: 'changed access', squadron: '…', place: '…', roster: '…', none: '…' }
 
 /* "Ranger still has View of 149." "Hunter no longer has Plan of 149." "Hunter has View of 149 now."; the page only after "still", and only where a button there does it */
 function rightWords(t: NoteThing, man: EndedNote['man']): string {
@@ -29,6 +29,7 @@ function rightWords(t: NoteThing, man: EndedNote['man']): string {
 }
 
 export function endedNote(n: EndedNote): string {
+  if (n.later === 'none') return '…'
   const one = n.things.length === 1 ? n.things[0]! : null, middle = one?.kind === 'right' && one.who && n.dir === 'undo' ? rightWords(one, n.man) : '…'
   /* (all of it as he would have it: there is nothing left to take back) */
   if (n.things.every(t => t.now === t.want) && n.man !== 'master') return `Already ${n.dir === 'undo' ? 'undone' : 'redone'}. ${middle}`

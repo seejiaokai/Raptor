@@ -115,5 +115,5 @@ export function endedOf(e: UndoEntry, by: UndoEntry, dir: Way): EndedNote {
   })
   const men = [...pids].map(p => (PEOPLE as any)[p]), rights = facts.length > 0 && facts.every(f => f.kind === 'right')
   const man = men.some(p => !p || p.deleted) ? 'deleted' : men.some(p => p.archived) ? 'archived' : rights && facts.some(f => accountById(f.of)?.master) ? 'master' : null
-  return { dir, things, later: laterOf(by), on: unitById(by.madeOn)?.num ?? null, man }
+  return { dir, things, later: by === e ? 'none' : laterOf(by), on: unitById(by.madeOn)?.num ?? null, man }
 }
