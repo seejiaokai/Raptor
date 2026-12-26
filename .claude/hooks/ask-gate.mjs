@@ -113,10 +113,10 @@ function page(w, tool) {
   const parts = seen.filter(L.pageAsks).flatMap((t) => L.pageParts(t)).filter((p) => !L.quick(p.ask)), known = parts.length ? parts : [L.sheetPart(pages.map((p) => p.body))]
   if (w.hold) w.hold.list = list
   // a version a second helper has cleared, in whatever chat, had its list whole there: a ruling recorded since asks for nothing more
-  const done = standing(w, L.clearMark(key.of[0], list))
+  const within = L.wordsIn(seen), done = !L.lacksOf([], list, { within, version: key.of[0] }) && standing(w, L.clearMark(key.of[0], list))
   // looked up by its questions, and once more by all its words: a picture's ruling is seldom in the question
   const near = done ? null : look(w, [...(parts.length ? searches(parts) : []), L.plain(seen.join('\n<p>'))], { least: 16, most: 30, shown })
-  const lack = done ? null : L.lacksOf(near.ids, list, { within: L.wordsIn(seen), version: key.of[0] })
+  const lack = done ? null : L.lacksOf(near.ids, list, { within, version: key.of[0] })
   if (lack) Object.assign(lack, { stray: pages.some((p) => L.strayIn(p.body)), removed, files: sent.map((f) => ({ name: f.name, path: f.path && at(f.path).replace(/\\/g, '/') })), names: L.cut([...sent.map((f) => f.name), ...removed.map((n) => `${n} taken away`)].join(', '), 600) })
   // `hold` may be run by the page's reviewer, whose shell carries the chat's own number: what it showed lets no box of the chat by
   const told = ['ask', 'hold'].some((kind) => !L.unseen(known, w.looked, kind, w.now).length)
