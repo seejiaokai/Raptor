@@ -133,5 +133,14 @@ On 4368f89d33, all blind, on high, one brief: `D:/raptor-work/604/read-brief.md`
 - `unitswitch.test.ts` (the switch-off safeguards) 122 of 122, rerun by the host. `pendprint` 57, `faceparts` 9, `unitswitch-words` 78, `-lines` 31, `-doors` 28.
 - Break: the old single entry put back, 27 of `pendprint`'s 56 fail and its 29 safeguards pass.
 - Wording expectations changed, none a number: the two headings (D4295) and the reviewed words (D4345).
+- **On the last code, 4db0c37713, by the host:** `unitswitch` 122, `ownparts` 136, `pendprint` 62, `unitswitch-words` 88, `-lines` 31, `-doors` 28, `inputcount` 72, `faceparts` 11, the guards on reading inputs and people 3, 7, 3 and 16; types and style clean. (`unitswitch`, `ownparts`, `-lines`, `-doors`, `inputcount` ran just before the look-up by id, which moves no answer; GitHub's run on this commit runs them again.)
+- **One number a test expected did change:** a kept warning that a person joins or leaves on the same row was two, "cleared" and "appeared", and is now one, "changed": D4205's eighth case.
+- GitHub on af870c52f4 (51971454624): `code check` red for a style finding, `unit (raptor 5/6)` for a read of the whole inputs list; both mended in 4db0c37713.
 
 ## Not checked
+
+- **The readers' fixes have had no reader of their own yet.** Chat 601's last read takes them, joined and switched on.
+- **Not pressed on the screen, tests only:** a leave with someone's own hours deleted and filed again; a crowd's change beside a remark; two "Dentist" on one day. They are in the orders of 601's walkers.
+- **Not opened on a real iPhone:** the phone was a 402-wide window on this PC. The phone's day heading and the sign-off line were not pressed.
+- **The amendment was published by the app's own function**, not by pressing Publish AL1.
+- **Left as known limits, one too many, nothing hidden:** two shared leaves with own hours deleted and filed again with people swapped; a warning hidden as the day went out and cleared since; a request taken off before the day went out (the last two are in the live app today).
