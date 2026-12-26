@@ -21,8 +21,9 @@ const decode = (t) => t.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (m, hex
 const isPage = (t) => /<(?:!doctype|html|head|body|main|section|div|p|h[1-6])\b/i.test(t)
 const BLOCK = /<\/?(?:p|div|h[1-6]|li|ul|ol|section|article|main|header|footer|tr|table|thead|tbody|dl|dt|dd|blockquote|pre|hr|br|title|body|html|head|dialog|figure|figcaption|summary|details)\b[^>]*>/gi
 // a picture held inside a page as data can be 24 MB of letters, and is no word of it
-// its letters may be broken over lines: a break counts only behind a full line of them, so one word after it at most is taken along
-const DATA = /data:([a-z]+)\/([\w.+-]+)(?:;[\w.=-]+)*?;base64,([A-Za-z0-9+/=]+(?:(?<=[A-Za-z0-9+/]{60})\s+[A-Za-z0-9+/=]+)*)/gi
+// its letters may be broken over lines: a break counts only behind a full line of them, before one, or before the last of them and its closing
+// quote (the tag itself may be wrapped, its first line short), so one word after it at most is taken along
+const DATA = /data:([a-z]+)\/([\w.+-]+)(?:;[\w.=-]+)*?;base64,([A-Za-z0-9+/=]+(?:(?:(?<=[A-Za-z0-9+/]{60})\s+|\s+(?=[A-Za-z0-9+/=]{60}|[A-Za-z0-9+/=]{1,59}["']))[A-Za-z0-9+/=]+)*)/gi
 /** A text without the data in it. What stands behind the last break may be a word of the page ("… Shall the bell ring?"), and is left. */
 const noData = (t) => t.replace(DATA, (all, kind, type, data) => /\s(\S+)$/.exec(data.slice(-60))?.[1] ?? '')
 /** A page's words by line: scripts, styles, pictures and tags out, block tags as new lines, entities decoded. A sentence parted
@@ -590,9 +591,10 @@ export function pageOf(lines, mark) {
   for (const l of said) if (l.says === 'CLEARS') l.no = notCounted(l, { versions, files, said })
   return { versions, said }
 }
-/** A copy of a version that its order shows the reviewer: the page's words, or a picture taken out of it. The files of the sending laid out are
- *  among the page's own (`paths`); a script that a reviewer wrote beside them to serve the folder is not. */
-const LAID = /\/orders\/p-([0-9a-f]{8})-(?:page)?\d+\./i
+/** A copy of a version that its order shows the reviewer: the page's words, a picture taken out of it, or a page or a style in the
+ *  folder of the sending, also one that was not sent: a cure tried there. What was sent, a script too, is among the page's own files (`paths`);
+ *  a script that a reviewer wrote there to serve the folder is not. */
+const LAID = /\/orders\/p-([0-9a-f]{8})-(?:(?:page)?\d+\.|page\/.*\.(?:html?|md|css|svg)$)/i
 const UNREAD = 'it has not read the order of this version', UNSAID = 'it has said nothing of '
 /** Why a CLEARS does not count, or null. It counts from a reviewer alone: a helper whose first instruction was to do an order this checker
  *  wrote for this page (whoever drew it, or drew it again, had another), that has written no file the page was ever seen in, nor a copy of it that
@@ -849,7 +851,7 @@ const BY = 'his D4568, D4573, D4594', FOUR = 'his D4594, D4599'
 export const listWords = (l, page, script) => {
   // the command whole, so that no name is left out or written another way; of a very long one, its shape
   const quote = (x) => /[^\w./:=+-]/.test(x) ? `"${x}"` : x, row = (xs, shape) => { const t = xs.join(' '); return t.length > 1000 ? shape : t }
-  const hold = `node "${script}" hold ${row((l.files ?? []).map((f) => quote(`${f.name}=${f.path ?? '<the file it is made from>'}`)), '<name>=<path of each file>')} ${row((l.removed ?? []).map((n) => `--remove ${quote(n)}`), '--remove <each name taken away>')}`.trim()
+  const hold = `node "${script}" hold ${row((l.files ?? []).map((f) => quote(`${f.name}=${f.path ?? '<the file it is made from>'}`)), '<name>=<path of each file>')} ${row((l.removed ?? []).map((n) => `--remove ${quote(n)}`), '--remove <each name taken away>')}`.trim() + (l.to ? ` --to ${quote(l.to)}` : '')
   const what = page ? 'page' : 'order', said = l.unsaid.slice(0, 8).map((m) => `${m.ids.join(', ')}${m.words ? ` ("${cut(m.words, 90)}")` : ''}`)
   return [
     `Its list (D4594): it goes through once each ruling shown is held against ${page ? 'the page and its pictures' : 'the order'} and marked, ${page ? 'in a comment at the very end of the page\'s file, which he does not see (after it only </body>, </html> or another comment; no --> inside it)' : 'in the prompt itself, never in a file, so that whoever draws has it'}, several rulings on a line if marked alike:`,

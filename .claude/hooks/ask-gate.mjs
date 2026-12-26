@@ -93,7 +93,7 @@ function box(w) {
 /** A list that came as text (one real call of 129, 21 days to 26 Dec 26): read as one, or the call would go by unchecked. */
 const listed = (x) => { if (typeof x !== 'string') return x; try { const v = JSON.parse(x); return Array.isArray(v) ? v : [v] } catch { return [x] } }
 const named = (n) => String(n).replace(/\\/g, '/').replace(/^(?:\.?\/)+/, '')
-const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:a?png|jpe?g|jfif|gif|webp|avif|bmp|svg|css|m?js)$/i
+const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:a?png|jpe?g|jfif|gif|webp|avif|bmp|ico|svg|css|m?js)$/i
 /** Pages, whole: each goes through only with its list, and the list decides alone, whatever
  *  was sent before; the store keeps only which rulings were shown for a version, so that those are the ones asked for. */
 function page(w, tool) {
@@ -120,7 +120,7 @@ function page(w, tool) {
   const lack = done ? null : L.lacksOf(near.ids, list, { within, version: key.of[0] })
   // what it is known by now: once its list is whole it may be sent as words, or looked at by `hold`, which knows no address
   if (lack) { const its = { of: knownBy(w, pages, at), paths: sent.filter((f) => f.path).map((f) => S.pathKey(at(f.path))) }; try { if (!w.s.pages().some((l) => l.seen === key.of[0] && its.of.every((x) => l.of.includes(x)) && its.paths.every((p) => l.paths.includes(p)))) w.s.page([{ seen: key.of[0], ...its }]) } catch { /* it is stopped all the same */ } }
-  if (lack) Object.assign(lack, { stray: pages.some((p) => L.strayIn(p.body)), removed, files: sent.map((f) => ({ name: f.name, path: f.path && at(f.path).replace(/\\/g, '/') })), names: L.cut([...sent.map((f) => f.name), ...removed.map((n) => `${n} taken away`)].join(', '), 600) })
+  if (lack) Object.assign(lack, { stray: pages.some((p) => L.strayIn(p.body)), removed, to: g.slug, files: sent.map((f) => ({ name: f.name, path: f.path && at(f.path).replace(/\\/g, '/') })), names: L.cut([...sent.map((f) => f.name), ...removed.map((n) => `${n} taken away`)].join(', '), 600) })
   // `hold` may be run by the page's reviewer, whose shell carries the chat's own number: what it showed lets no box of the chat by
   const told = ['ask', 'hold'].some((kind) => !L.unseen(known, w.looked, kind, w.now).length)
   // for its boxes, and for how much is said the next time: a store that cannot be written holds nothing up
@@ -145,7 +145,7 @@ const reports = (w) => { const kept = new Set(w.s.names('orders')); return (l) =
 /** What ties a version to the others of its page: its file, its address and, in one chat, its titles (as a mark: a title may quote him). */
 const knownBy = (w, pages, at) => {
   const plain = (t) => String(t ?? '').replace(/\s+/g, ' ').trim(), titles = [...pages.map((p) => /<title[^>]*>([^<]*)/i.exec(p.f.text)?.[1]), w.given.title].map(plain).filter(Boolean)
-  return [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${S.pathKey(at(p.f.path))}`), ...(w.given.slug ? [`address ${w.given.slug}`] : []), ...titles.map((t) => `title ${w.session} ${createHash('sha256').update(t).digest('hex').slice(0, 12)}`)])]
+  return [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${S.pathKey(at(p.f.path))}`), ...(w.given.slug ? [`address ${String(w.given.slug).trim().replace(/\/+$/, '').split('/').pop().toLowerCase()}`] : []), ...titles.map((t) => `title ${w.session} ${createHash('sha256').update(t).digest('hex').slice(0, 12)}`)])]
 }
 /** The sending laid out, or null when a file of it was written over meanwhile. */
 const laid = (w, folder, files) => { try { return w.s.lay(folder, files) } catch (e) { if (e.code === 'MOVED') return null; throw e } }
@@ -186,10 +186,11 @@ function verdicts(w, id, before = null) {
   const has = (mark) => lines.some((l) => l.want === mark), spoken = lines.filter((l) => l.agent === id && l.says).map((l) => l.mark)
   // a reviewer owes a word on the newest version it was given: of those whose order it was started with or has read, the one seen last
   const seen = run?.order && !run.fork && has(run.order) ? L.pageOf(lines, run.order).versions : new Map(), due = [run?.order, ...(run?.read ?? [])].filter((m) => seen.has(m)).sort((a, z) => seen.get(z).n - seen.get(a).n)[0]
+  const alone = new Set([run?.order, ...(run?.read ?? [])].filter((m) => seen.has(m))).size === 1
   if (due && ![...spoken, ...v.said.map((x) => x.mark)].includes(due)) problems.push(`Your order was to clear a page, and your report does not say it: \`CLEARS ${due}\` or \`HOLDS ${due}: <why>\`, alone on its line`)
   // a mark no page has is told once; an objection under it is then taken to be to the version its helper owes a word on, or it would be lost. Until
   // it is handed in again that is a `guess`, which holds nothing: the helper is about to put the mark right. It stands where the next report names no page
-  const recalled = !v.said.length && before?.guess?.length > 0, judged = recalled ? before.guess.filter((x) => has(x.mark)) : v.said.flatMap((x) => {
+  const judged = !v.said.length && before?.guess?.length ? before.guess.filter((x) => has(x.mark)) : v.said.flatMap((x) => {
     if (has(x.mark)) return [x]
     problems.push(`"${x.says} ${x.mark}": no page has that mark; copy it from your order`)
     return x.says === 'HOLDS' && due ? [{ ...x, mark: due, guess: true }] : []
@@ -202,8 +203,8 @@ function verdicts(w, id, before = null) {
     const how = L.amend(L.pageOf(all, mark).said.findLast((l) => l.agent === id && l.mark === mark && l.says === 'CLEARS').no, `${w.s.home}/orders/${mark}.md`.replace(/\\/g, '/'))
     if (how) problems.push(`"CLEARS ${mark}": ${how}`)
   }
-  const sure = said.filter((x) => !x.guess), of = said.length ? sure.map((x) => x.mark) : due ? [due] : []
-  return { said, problems, of, recalled, names: [...new Set([...v.ids, ...(of.some((m) => before?.of?.includes(m)) ? before.names : [])])] }
+  const sure = said.filter((x) => !x.guess), of = sure.length ? sure.map((x) => x.mark) : due && (alone || !v.said.length) ? [due] : []   // named under a number no page has, they are lent to no version by guess
+  return { said, problems, of, names: [...new Set([...v.ids, ...(of.some((m) => before?.of?.includes(m)) ? before.names : [])])] }
 }
 
 /* ---------- 2 and 4. an order to a helper ---------- */
@@ -249,14 +250,14 @@ function report(w) {
   const list = S.todayList(w.root), r = L.readReport(String(w.given.message ?? ''), list), wrong = [...r.problems, ...v.problems], sent = was.refused
   // what holds a version back is kept at once, whatever else its report lacks: another helper may clear that version meanwhile. It is its helper's
   // whole report, behind any it made of this version before: the line behind HOLDS is only its name
-  const text = [v.recalled && was.text, String(w.given.message ?? '').slice(0, 2e5)].filter(Boolean).join('\n\n'), guess = sent ? [] : v.said.filter((x) => x.guess)
+  const now = String(w.given.message ?? '').slice(0, 2e5), text = was.text && !now.includes(was.text) ? `${was.text}\n\n===== And once it was sent back =====\n\n${now}` : now, guess = sent ? [] : v.said.filter((x) => x.guess)
   const store = (said) => {
     keep(() => w.s.page(said.map(({ guess: _, ...x }) => x)))
     for (const x of said) if (x.says === 'HOLDS') keep(() => w.s.add(`orders/${x.mark}-held-${id.slice(0, 7)}.md`, text))
   }
   const held = v.said.filter((x) => x.says === 'HOLDS' && !guess.includes(x))
   store(held)
-  if (wrong.length && !sent && keep(() => w.s.write(`handback/${id}.json`, { refused: 1, at, names: v.names, of: v.of, ...(guess.length ? { guess: guess.map(({ mark, says, why }) => ({ mark, says, why })), text } : {}) }))) return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: wrong, list }) }
+  if (wrong.length && !sent && keep(() => w.s.write(`handback/${id}.json`, { refused: 1, at, names: v.names, of: v.of, ...(guess.length ? { guess: guess.map(({ mark, says, why }) => ({ mark, says, why })) } : {}), ...(held.length ? {} : { text }) }))) return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: wrong, list }) }
   store(v.said.filter((x) => !held.includes(x)))
   const line = (f) => ({ at, agent: id, ...f }), none = r.finds.length ? [] : [line(r.problems.length ? { n: '?', state: 'UNSORTED', line: '' } : { state: 'NONE', line: '' })]
   keep(() => w.s.append(`finds/${w.session}.jsonl`, [...r.finds.map(line), ...none, ...r.decide.map((d) => line({ state: 'HIS TO DECIDE', line: d }))]))

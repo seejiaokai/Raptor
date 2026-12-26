@@ -674,3 +674,28 @@ inWorld('c122 the rulings named under a mark no page has are not lent to the new
   refused(await hold(version(x.full)), /no page has that mark/); passes(await hold(x.mark)); refused(await w.back(answer, A, `CLEARS ${y.mark}`), /it has said nothing of/); passes(await w.back(answer, A, `CLEARS ${y.mark}`)); refused(await g.put(y.full), /it has said nothing of/)
   for (const n of ['swipe.apng', 'phone.jfif']) refused(await g(PF, { slug: 'bell', files: [w.put(`${w.dir}/${n}`, 'new')] }), /send the page itself along/)
 })
+inWorld('c123 a number no page has lends no rulings to a version by guess: with two versions before it, the helper says of the newer what it saw there; with one alone, the number put right is enough', async (w, g) => {
+  const x = await whole(g, PAGE), y = await whole(g, noon); w.helper(A, { order: x.mark, read: [x.mark, y.mark] }); refused(await w.back(answer, A, `${names(x.ids)}\nCLEARS ${version(x.full)}`), /no page has that mark/); passes(await w.back(answer, A, `CLEARS ${y.mark}`)); refused(await g.put(y.full), /it has said nothing of/)
+  w.helper(B, { order: y.mark }); refused(await w.back(answer, B, `${names(y.ids)}\nCLEARS ${version(y.full)}`), /no page has that mark/); passes(await w.back(answer, B, `CLEARS ${y.mark}`)); passes(await g.put(y.full))
+})
+inWorld('c124 an objection keeps its reasons though only its last line was handed in again', async (w, g) => {
+  const x = await whole(g, PAGE); let n = 0
+  for (const [who, first] of [[A, `The clock is grey.\nHOLDS ${version(x.full)}: see above`], [B, 'The dot is gone.']]) { w.helper(who, { order: x.mark }); refused(await w.back(answer, who, first)); passes(await w.back(answer, who, `HOLDS ${x.mark}: see above`)); const kept = readFileSync(`${w.home}/orders/${x.mark}-held-${who.slice(0, 7)}.md`, 'utf8'); assert.ok(kept.includes(first.split('\n')[0]) && kept.includes(`HOLDS ${x.mark}`)); n++ }
+  assert.equal(n, 2)
+})
+inWorld('c125 hold told the address knows the page he has, by its link too, and the command a refusal prints carries it; without it, it asks', async (w, g) => {
+  const send = (content) => g(PV, { slug: 'bell', content }), x = await whole(g, PAGE, 'does not touch this', send); passes(await reports(w, g, A, `HOLDS ${x.mark}: the bell is grey`)); const h = noon.replace('<title>The bell', '<title>Noon')
+  const look = (...to) => async (t) => (await run(['hold', `index.html=${w.put(`${w.dir}/new.html`, t)}`, ...to], w.where)).out, blind = await whole(g, h, 'does not touch this', look()); assert.doesNotMatch(blind.why, /the bell is grey/); assert.match(blind.why, /--to <that page's address>/)
+  const y = await whole(g, h.replace('noon', 'dusk'), 'does not touch this', look('--to', 'https://claude.ai/artifact/bell')); assert.match(y.why, /the bell is grey/); assert.match(orderOf(w, y.why), /the bell is grey/); assert.doesNotMatch(y.why, /--to </)
+  assert.match(refused(await g(PF, { slug: 'bell', files: [w.put(`${w.dir}/index.html`, dawn)] })), /hold \S+ --to bell/)
+})
+inWorld('c126 a picture held in the page is taken out whole, wherever the tag was broken over lines; the words behind one are left; an icon taken away alone needs the page', async (w, g) => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6"/></svg>', src = `<img src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, x = await whole(g, PAGE.replace('</body>', `${src.slice(0, 76)}\n${src.slice(76)}"></body>`)); assert.equal(readFileSync(`${w.home}/orders/${x.mark}-1.svg`, 'utf8'), svg)
+  assert.equal(L.picturesIn('data:image/png;base64,QUJD Shall the bell ring at noon?')[0].data, 'QUJD'); const long = Array.from({ length: 200000 }, () => 'QUJD'.repeat(12)).join('\n'), t = Date.now(); L.picturesIn(`<img src="data:image/png;base64,${long}">`); assert.ok(Date.now() - t < 5000)
+  refused(await g(PF, { slug: 'bell', files: [], remove: ['bell.ico'] }), /send the page itself along/)
+})
+inWorld('c127 a mended page, or a style the chat forgot, that a reviewer wrote into the folder of the sending is its own work once it is sent', async (w, g) => {
+  const x = await whole(g, PAGE), at = w.put(`${w.home}/orders/${x.mark}-page/index-mended.html`, noon); w.helper(A, { order: x.mark, wrote: [at] }); passes(await w.back(answer, A, `HOLDS ${x.mark}: night is wrong`)); const y = await whole(g, readFileSync(at, 'utf8')); passes(await reports(w, g, A, names(y.ids), `CLEARS ${y.mark}`)); refused(await g.put(y.full), /it wrote the page itself/)
+  const h = PAGE.replace('night', 'dusk').replace('</head>', '<link rel="stylesheet" href="bell.css"></head>'), one = await whole(g, h); w.helper(B, { order: one.mark, wrote: [`${w.home}/orders/${one.mark}-page/bell.css`] }); passes(await w.back(answer, B, `HOLDS ${one.mark}: the style is missing`))
+  const css = w.put(`${w.dir}/bell.css`, 'h1{color:orange}'), send = (t) => g(PF, { files: [w.put(`${w.dir}/index.html`, t), css] }), two = await whole(g, h, 'does not touch this', send); passes(await reports(w, g, B, names(two.ids), `CLEARS ${two.mark}`)); refused(await send(two.full), /it wrote the page itself/)
+})

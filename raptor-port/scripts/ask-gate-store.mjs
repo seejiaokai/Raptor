@@ -2,7 +2,7 @@
 // The guard (.claude/hooks/ask-gate.mjs) and the commands (ask-gate.mjs) share it; the rules are in ask-gate-lib.mjs.
 // The store is ~/.claude/ask-gate/, one for every chat on this PC. Several chats write at once, and Windows refuses to replace a
 // file that another one is reading, so what they share is only ever added to; the few files that are replaced are written under
-// a temporary name and renamed, again for a second if need be. His typed words are never written here, but where a page quotes them: `orders/` holds a copy of it. No packages.
+// a temporary name and renamed, again for a second if need be. His typed words are never written here, but where a page quotes them: `orders/` holds a copy of it, and `handback/` a report that was sent back, until the next one. No packages.
 import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
