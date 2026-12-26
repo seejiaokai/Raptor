@@ -11,6 +11,7 @@
 //     item <NAME>                                an open to-do item
 //     today                                      what nobody can do today, and what is ruled and not built
 //     list [--refresh]                           the list of every branch's rulings: its age, or read anew
+//     hold [<name>=]<path>... [--remove <name>]  what the list of these files lacks (D4594), and the list with each ruling's rule
 //     check <file | ->                           what the guard would do with a hook's JSON; writes nothing
 //     score [--days 14] [--allowance <percent>]  what it stopped and what it cost; typed questions, counted
 // Exit 0 done, 2 refused, 1 its own failure. The rules: ask-gate-lib.mjs; the disk: ask-gate-store.mjs. Tests: ask-gate.test.mjs.
@@ -29,7 +30,7 @@ function parse(argv) {
     const m = /^--([a-z-]+)$/.exec(argv[i])
     if (!m) words.push(argv[i])
     else if (m[1] === 'refresh') o.refresh = true
-    else { if (argv[i + 1] === undefined || /^--/.test(argv[i + 1])) refuse(`${argv[i]} needs a value`); o[m[1]] = argv[++i] }
+    else { if (argv[i + 1] === undefined || /^--/.test(argv[i + 1])) refuse(`${argv[i]} needs a value`); const v = argv[++i]; if (m[1] === 'remove') (o.remove ??= []).push(v); else o[m[1]] = v }
   }
   return { words, o }
 }
@@ -59,7 +60,7 @@ function score(w, { o }) {
         if (helper && !handed && l.includes('End your final report with')) handed = true
         // only what follows a call the gate itself refused: a helper may also be sent on after a good report
         const said = j.type === 'user' && Array.isArray(j.message?.content) ? JSON.stringify(j.message.content.filter((x) => x?.type === 'tool_result' && x.is_error && watched.has(x.tool_use_id))) : ''
-        if (/ASK GATE \(his D\d+(?:, D\d+)*\): (?:stopped once|not started|your report is not delivered yet)/.test(said)) again = true
+        if (/ASK GATE \(his D\d+(?:, D\d+)*\): (?:stopped\b|not started|not sent|your report is not delivered yet)/.test(said)) again = true
         continue
       }
       const calls = L.toolCalls(j)
@@ -135,6 +136,15 @@ const COMMANDS = {
     const { answer } = await import('../../.claude/hooks/ask-gate.mjs'), text = S.readText(!words[0] || words[0] === '-' ? 0 : resolve(w.cwd, words[0])) ?? refuse('check <file | ->')
     const { home, projects, now, session } = w.where, out = (await answer(JSON.parse(text), { home, projects, now, session, dry: true, refresh: false }))?.hookSpecificOutput
     return out?.permissionDecision === 'deny' ? `Refused:\n${out.permissionDecisionReason}` : out?.additionalContext ? `Passes, with these words:\n${out.additionalContext}` : 'Passes.'
+  },
+  async hold(w, { words, o }) {
+    if (!words.length) refuse('hold [<name>=]<path>... : the page, and every other file sent with it, under the names they are sent by')
+    const { answer } = await import('../../.claude/hooks/ask-gate.mjs'), { home, projects, now, session, refresh } = w.where, hold = {}
+    const files = words.map((x) => { const i = x.indexOf('='); return i > 0 ? { as: x.slice(0, i), path: resolve(w.cwd, x.slice(i + 1)) } : { path: resolve(w.cwd, x) } })
+    const no = (await answer({ hook_event_name: 'PreToolUse', session_id: session, cwd: w.cwd, tool_name: 'mcp__claude-artifacts__publish_files', tool_input: { files, ...(o.remove ? { remove: o.remove } : {}) } }, { home, projects, now, refresh, hold }))?.hookSpecificOutput.permissionDecisionReason
+    if (!no && hold.lane !== 'looked') refuse(hold.lane === 'free' ? 'none of these files is a page' : 'not read, unchecked: a page here cannot be read')
+    const r = w.rulings(), list = (hold.list?.marks ?? []).flatMap((m) => m.ids.map((id) => `  ${m.says}${m.words ? `: ${m.words}` : ''} | ${S.rulingLine(r, id)}`))
+    return [no ?? 'Its list is whole, for this version of the page. Whether each mark is true, the checker cannot tell: hold each against the pictures and the full row.', ...(list.length ? ['Its list as it stands, each with its ruling:', ...list] : [])].join('\n')
   },
   score,
 }

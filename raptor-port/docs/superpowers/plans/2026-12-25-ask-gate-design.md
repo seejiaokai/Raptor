@@ -46,6 +46,8 @@ It runs as a hook only when it is the very file that was started (whole paths co
 | `SubagentHandback` | `tool_input.message` | §2.4 |
 
 ### 2.2 The look before a question
+**Since his D4594 (26 Dec 26) a page, and an order to draw (§2.3), no longer go through by being sent again: they need a list of the rulings shown. `2026-12-26-ask-gate-list-design.md` beside this file says how; what follows holds for boxes and cards, and for how a question is read.**
+
 **A question is a sentence that asks.** It ends in "?", or says "say if", "tell me which", "let me know" and the like. **A quotation** that words lead into or run on from ("asks “REMOVE?” before it goes") is spoken of: it asks nothing and ends nothing. Any other stands by itself and is read as if it had no marks, so no real question hides in one; an inch mark is no quotation. A page asks when a sentence of it asks and it holds one of decide, decision, recommend, suggest, reply, pick, choose, choice, which, option (any ending). Its parts are its asking sentences, each once; a caption's and an edit's too. A box is one part, a card's question one each.
 
 **A call passes** when each of its parts passes, in this order:

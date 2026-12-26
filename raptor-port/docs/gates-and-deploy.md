@@ -539,7 +539,8 @@ and confirm the exclusive has ended before building.
 
 **The ask gate** ([ASK-GATE], D4568, D4573; `.claude/hooks/ask-gate.mjs`, design `docs/superpowers/plans/2026-12-25-ask-gate-design.md`)
 stops the main chat's questions on a page, card or next-step box, its drawing orders and its orders on marked finds, and a
-helper's report without its lines, once each (an order on a marked find, until it answers). It lets a call through on any
+helper's report without its lines, once each (an order on a marked find, until it answers; a drawing's order and
+a page, until its list holds every ruling shown, D4594: `ask-gate.mjs hold <each file to be sent>` says what it lacks). It lets a call through on any
 error of its own; most are noted in its log, a missing file or a time-out nowhere: silence is no proof that it ran. The
 proof is its own log in the store, once the main folder is level with `main`: a real question `refused`, then `looked`. Its store is
 `~/.claude/ask-gate/` on his PC; `node raptor-port/scripts/ask-gate.mjs score` counts what it did, `check <file>` tries it on

@@ -9,7 +9,8 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 export const fixture = (name) => readFileSync(join(HERE, name), 'utf8').replace(/\r\n/g, '\n')
 export const NOW = Date.parse('2026-12-25T08:00:00Z'), MIN = 60e3, SESSION = 'sess-594'
 
-export function world() {
+/** `more`: a further file of rulings, for the tests of one job. */
+export function world({ more } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'askgate-')).replace(/\\/g, '/')
   const put = (p, t) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, t); return p }
   const w = { dir, app: `${dir}/app`, home: `${dir}/store`, projects: `${dir}/projects`, now: NOW, put }
@@ -18,7 +19,7 @@ export function world() {
   put(`${w.app}/.claude/rules/decisions/here.md`, '# Here\n\n## The kettle\n- The kettle goes on before every brief [D9001].\n- Once the kettle is built, build the teapot [D9001].\n')
   put(`${w.app}/OUTSTANDING.md`, '# Outstanding\n\n**His order, as it stands:**\n- **First:** the checker.\n- **Then:** the multi-squadron build.\n\n**Schedule**\n- a line of the list\n\n### [KETTLE-JOB] The kettle and its brief — OPEN\n\nPut the kettle on.\n')
   // D4343 stands in some branch's archive with his same words: not in force
-  const units = JSON.parse(fixture('list.json')), gone = units.filter((u) => u.kind === 'ruling' && u.id === 'D4343').map((u) => u.body.replace('| **', '| **— REPLACED.** **'))
+  const units = [...JSON.parse(fixture('list.json')), ...(more ? JSON.parse(fixture(more)) : [])], gone = units.filter((u) => u.kind === 'ruling' && u.id === 'D4343').map((u) => u.body.replace('| **', '| **— REPLACED.** **'))
   put(`${w.home}/list-app.json`, JSON.stringify({ at: NOW - MIN, branches: 194, deadRows: { D4343: gone }, units }))
   const log = `${w.projects}/p/${SESSION}.jsonl`
   put(log, '')

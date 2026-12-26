@@ -20,13 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/ask-gate-594 -->
-### CHAT 597: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4573): LIVE since 26 Dec 26; the judge failed its last try and is dropped — written 26 Dec 26 — verify before use
-- **State:** live with pull request 1068, in force in every chat on his PC, those already open too (its log: refused in chat 592 at 02:16, in 598 at 02:19). Sheet: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`; design and trials: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`, `2026-12-25-ask-gate-trials.md`.
-- **This change:** notes and guide lines alone: the judge's end, and that an open chat meets a new guard once the main folder is level. It waits for his "merge live" (guide lines).
-- **Left, all in the backlog item:** Astra's reads of the design and the code (back 27 Dec, 05:58); `score` on 8 Jan 27, then his yes or no that the checker replaces the by-hand check (D4235), which stands until then.
-- **Others:** chat 599 (the multi-squadron guard, from 596) is told to bring `main` in and join the list's `undo-inputs` line with `undo-contract.md` §4.
-- **Rulings:** none new; next free D4574 (check every branch) · **Next chat number:** 600 · **Model:** Opus 5.6, high. The running log: `D:/raptor-work/597/state.md`.
+<!-- now:claude/ask-gate-list-602 -->
+### CHAT 602: A LIST WITH EVERY DRAWING AND PAGE ([ASK-GATE], D4594) — written 26 Dec 26 — verify before use
+- **Where it stands: STOPPED, waiting for him (his D4551).** Built, pull request 1073 into `main` open, tests pass. Pages: three last readers found no way round. Orders to draw: a few wordings still get by, the same kind of fault after a Fable's and an Opus's redesign, so no third was made. Each of them gets by the checker live today too, none was met in 1,666 real orders, and the page is stopped all the same.
+- **His choice:** A, "merge live" as it is (recommended); B, the list for pages only, orders to draw as live today: code taken out, then one more read; C, leave the checker as it is today, the branch unmerged.
+- **What it is:** a drawing's order, and every page sent to him, get through the checker only with a list of the rulings it showed, each marked follows, differs or does not touch this, a page's signed for that very version. Design, its limits in §6: `raptor-port/docs/superpowers/plans/2026-12-26-ask-gate-list-design.md`; sheet: `raptor-port/docs/handpass/2026-12-26-ask-gate-list.md`; reports and scripts: `D:/raptor-work/602/` (`state.md` first).
+- **Once live:** bring the main folder level (`gates-and-deploy.md`), then one line to every running chat (D4401): run `ask-gate.mjs hold <name>=<path>` for each file before a page goes to him, send whole pages, never edits. Delete `D:/raptor-work/602`'s copies.
+- **Owed:** Astra's late read of the guide lines ([ASTRA-LATE-READS]); its allowance is back 27 Dec 00:55.
+- **Notes clash to expect:** chat 601's branch `claude/draft-count-handover-360` (taken over from 600; tell 601 before merging 1073, it changes a hook) has its own lines under [ASK-GATE] in `OUTSTANDING.md` and design lesson 183: keep both; its "D4584 kept for it" is out of date, the ruling is D4594 (D4584 is chat 592's, the Power Apps bar).
+- **Astra's answer to his question, 26 Dec 23:00** (`D:/raptor-work/602/astra-question-report.md`): the list fixes lapses only partly; every ruling marked "follows" in one line gets through. Its one change: a page goes only once a second helper has cleared that very version. Put to him: go live, then build it (recommended), or build it first. **Waits for his choice.**
+- **Rulings:** D4594; D4595, ask him before any use of Astra (every running chat told 26 Dec). **Next free:** D4596, after checking every branch (D4600, D4610 on are taken). **Next chat number:** 603 (601 takes over 600). **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/serene-vaughan-8e6637 -->

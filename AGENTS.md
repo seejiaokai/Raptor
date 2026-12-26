@@ -30,7 +30,8 @@ or change anything.**
 
 - **Before a question or a drawing for him, look** (D4568, D4573): `node raptor-port/scripts/ask-gate.mjs look "<question>"`
   shows his nearest rulings and what nobody can do today, `near "<words>"` searches on, `row D<n>` opens one. Hold a
-  fault the same way before you report or work on it: `today` prints the list. A Claude chat is stopped once and shown it. Your order from `astra-rules.mjs` holds the lines your report ends with.
+  fault the same way before you report or work on it: `today` prints the list. A Claude chat is stopped and shown it.
+  A drawing, or a page that shows him a drawing or a question, also needs a list, in a comment at the end of the page's file: each ruling the look shows, marked follows, differs (the page says so) or does not touch this; its fresh reviewer checks it (D4594): `hold <each file to be sent>`. Your order from `astra-rules.mjs` holds the lines your report ends with.
 - **Record his rulings the moment he makes them, BEFORE the work they imply** — the three steps at the head of
   `DECISIONS.md` (for a file converted to a page, the steps for a converted area just below them), then `node raptor-port/scripts/backlog-archive.mjs --rulings`. Ask yourself on EVERY message of his:
   is this a decision, a preference, a correction, a "leave it", a no? Every closing report carries a `Rulings:` line and a `Not checked:` line (D4301).
