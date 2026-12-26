@@ -2,7 +2,7 @@
 /* "N new" (ui/changesmodel.ts) OVER EVERY KIND OF BOX A DAY HAS, each through seven short orders of two people, on a draft
    day and a published one. The random sessions (new-to-you.random.test.tsx) mix many changes over a few kinds; this takes every
    kind through the same few, because the count reads the day itself beside the history: where a kind's line and the day's own
-   reading are not spelled alike, the change is lost or never settles, as a wave's In-time lines were (D4580, 26 Dec 26). A new
+   reading are not spelled alike, the change is lost or never settles, as a wave's In-time lines were (D4583). A new
    kind of box on the schedule adds its line to KINDS. */
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'

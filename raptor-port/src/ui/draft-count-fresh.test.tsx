@@ -1658,8 +1658,8 @@ describe('D4580 — a published day with no second plan: edits thrown away, then
 
 /* A wave's In-time lines are one place with several lines in it. The history joins them with " / ", or ", " where " / " would
    read the same before and after (engine/publish.ts markInTimes); the day was read back joined with ", ", so a line cut at its
-   comma read as if nothing had changed (found 26 Dec 26 by the last try's two scenario designers; his "A" the same day). */
-describe('D4580 — a wave\'s In-time lines are read back as the history wrote them', () => {
+   comma read as if nothing had changed (found 26 Dec 26 by the last try's two scenario designers; his D4583). */
+describe('D4583 — a wave\'s In-time lines are read back as the history wrote them', () => {
   const wave = () => (DAYS[FRI] as any).waves[0]
   /* the typed box's own door: the lines set, then its one body for the history */
   const put = async (lines: string[]) => {
