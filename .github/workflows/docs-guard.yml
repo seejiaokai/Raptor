@@ -112,8 +112,6 @@ jobs:
         run: node --test raptor-port/scripts/ask-gate.test.mjs
       - name: The ask gate's guard's tests
         run: node --test .claude/hooks/ask-gate.test.mjs
-      - name: The ask gate's list's tests
-        run: node --test .claude/hooks/ask-gate-list.test.mjs
       - name: The history download and proof tests
         run: node --test raptor-port/scripts/docsize-history.test.mjs
       - name: Download the old document versions together

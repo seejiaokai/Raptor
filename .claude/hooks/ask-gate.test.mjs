@@ -8,6 +8,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { answer } from './ask-gate.mjs'
+import './ask-gate-list.test.mjs'   // the list's own tests, run with these: GitHub's step names this file alone, and its workflow is a held one (D4270)
 import { world, fixture, MIN, SESSION } from '../../raptor-port/scripts/ask-gate-fixtures/world.mjs'
 
 const hook = fileURLToPath(new URL('./ask-gate.mjs', import.meta.url)), boxes = JSON.parse(fixture('boxes.json'))
