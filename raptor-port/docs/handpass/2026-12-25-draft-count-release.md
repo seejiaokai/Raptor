@@ -202,6 +202,8 @@ What came after, ce5d65f562 to 2a4f82c49e: one fresh, blind Opus, code and secur
 
 The second redesign of finding 24, apart: one fresh, blind Opus: the hidden change above. The landing, builds 2 and 3: a fresh, blind Opus each, above. Astra's seats on all of it: owed, [NO-ASTRA-LIST].
 
+"N new", the last try, 26 Dec 26 (`raptor-port/docs/superpowers/briefs/2026-12-26-count-last-reads/`): Seat 1 a fresh Opus, the security side with it (**security: no fault**), Seats 2 and 3 Astra (GPT-6.3 Astra, high) on his second ChatGPT account, all blind; then a fresh Fable at his ask. **It does not pass: an In-time line put in order by Auto sort, then taken off by someone else, reads nothing.** Pressed on both builds. The number comes out (D4580).
+
 ## Fit, on the PC (a fresh Opus helper, browsers started at 125%, and WebKit 402)
 
 Edit Schedule's heading one height in every state asked for: 69.8 on a PC, 97 on a phone, the same at 1229, 1536 and 2560. Nothing overlaps or runs past the side. The changes window's list of 40 to 45 lines passes at every height from 420 to 1000. Departures: findings 10 to 12. Not reached: "· Today" on another day than Monday, Unpublish's confirm, a look at an older version, a finger's scroll, a real iPhone. Figures and pictures: `D:/raptor-work/595/walks/2026-12-25-release-fit/`.
