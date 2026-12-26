@@ -341,6 +341,8 @@ of the two. His own later step that holds the entry in the way is undone first; 
 over. Where another person's entry stands in the way too, that one is said, since his own can still go. Held by the tables
 (`state/undo-leave-table*.test.ts`), by one person's presses alone (`state/undo-leave-own-redo.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
 
+**Changed by his D4590 (26 Dec 26), NOT BUILT; what follows is what stands in the code until it is.** Changes to who may do what (sign-ins, roles, View and Plan, squadrons, places, callsigns) are undone on one squadron at a time: the first such change on another squadron ends the Undo and Redo of the earlier squadron's for good, said once; an ended "+ New squadron" too; the grey arrow never points to an ended change; a look ends nothing. A real new change on a squadron ends Redo there, for every kind of change, and publishing a day, by anyone, ends the Redo of changes to that day. His words: `docs/superpowers/briefs/2026-12-26-undo-students-takeover-answers.md`.
+
 **Undo and Redo reach only the squadron picked (his D2593, 24 Nov 26; D4248, D4249; whole since chat 596, 25 Dec 26).** There is ONE change
 stream and one timeline, never a list per squadron. A step belongs to the squadron he had PICKED when he made it (`UndoEntry.madeOn`), whatever
 its records name: an input, a sign-in, a right and "+ New squadron" as much as a week or a plan. His Undo or Redo takes only steps of the

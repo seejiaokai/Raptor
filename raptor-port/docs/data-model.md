@@ -276,7 +276,7 @@ branch.**
 | `upchitDate` | date | no | **GONE 18 Oct 26 (D1002) — not needed:** the Info panel's Upchit box went; an upchit is an `Input`. *As it was:* `dates[student].upchit` |
 | `lastEditedBy`, `lastEditedAt` | ref User / datetime | no | the `by`/`at` stamps already written on this branch |
 | `isDeleted` | bool | yes | soft delete — removing a student must not lose their attempts |
-| `finishedAtDelete` | bool | no | today `goneKept`: the person was deleted and all his events on this chart's course were done, so he stays on it (D981); an import passes him by |
+| `finishedAtDelete` | bool | no | today `goneKept`: the person was deleted and all his events on this chart's course were done, so he stays on it (D981; never on a chart with no events yet, D4591, not built); an import passes him by |
 
 Relationships: n–1 `Person`, `Course`, `Syllabus`; 1–n `Attempt`; 0–1
 `CoursePlan`. Unique on (`courseId`, `syllabusId`, `personId`).
