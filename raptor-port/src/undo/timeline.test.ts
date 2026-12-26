@@ -225,7 +225,7 @@ describe('redo LIFO (R3-06) + eligibility gate (§7)', () => {
     expect(s.get('x')).toEqual({ v: 2 })                                 // the new change comes back
     expect(undoState().canRedo).toBe(false)                              // e1 is gone for good
   })
-  it('…and so is an undone step built on top of the dropped one; a step touching other records stays (AM39b)', () => {
+  it('…and so is an undone step built on top of the dropped one, and one touching other records (AM39b as his D4590 changes it)', () => {
     const s = makeStore('S', 'settings')
     registerUndoStore(s.store, ['settings']); setCutoverModules(['settings'])
     edit(s.store, { module: 'settings' }, () => { s.set('a', { v: 1 }); s.set('b', { v: 1 }) })   // e1: a + b
@@ -233,9 +233,9 @@ describe('redo LIFO (R3-06) + eligibility gate (§7)', () => {
     edit(s.store, { module: 'settings' }, () => s.set('c', { v: 1 }))                            // e3: c, independent
     globalUndo(); globalUndo(); globalUndo()                                                        // all three undone
     edit(s.store, { module: 'settings' }, () => s.set('a', { v: 9 }))                            // new change on a
-    // e1 shares a → dropped; e2 was built on e1's b → dropped with it; e3 (c) stays redoable
-    expect(globalRedo().ok).toBe(true)
-    expect(s.get('c')).toEqual({ v: 1 })
+    // e1 shares a; e2 was built on e1's b; e3 (c) shares nothing with it: a new change of his ends every Redo he had there
+    expect(globalRedo().ok).toBe(false)
+    expect(s.get('c')).toBeUndefined()
     expect(s.get('b')).toBeUndefined()                                   // e2's b never resurrected half of e1
     expect(undoState().canRedo).toBe(false)
   })

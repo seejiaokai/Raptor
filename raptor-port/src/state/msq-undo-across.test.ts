@@ -53,14 +53,14 @@ describe('a name let go on 142 and taken on 149', () => {
   })
 })
 
-describe('undone, then the same made again: no Redo left that can never go', () => {
+describe('undone, then the same made again: no Redo is left (his D4590)', () => {
   it('151 added, View of it given on 142, both undone, 151 added again: Redo', () => {
     saber(); const u = add(); give(ACCT.ranger, u, 'view'); expect([undo(), undo()]).toEqual(['goes', 'goes'])
     add(); const s = undoState(); expect([s.canRedo ? `lit: ${s.redoLabel}` : s.redoWhy, s.canRedo ? redo() : '', s.canRedo ? redo() : ''].join(' | ')).toBe('Nothing to redo. |  | ')
   })
-  it('…and an older undone step behind it is still redone', () => {
+  it('…nor of an older undone step behind it', () => {
     saber(); const u = add(); give(ACCT.ranger, u, 'view'); file(PID.ranger, 'Late'); expect([undo(), undo(), undo()]).toEqual(['goes', 'goes', 'goes'])
-    add(); expect([redo(), redo(), redo(), has('Late')].join(' | ')).toBe('goes | Nothing to redo. | Nothing to redo. | true')
+    add(); expect([redo(), redo(), redo(), has('Late')].join(' | ')).toBe('Nothing to redo. | Nothing to redo. | Nothing to redo. | false')
   })
   it('a sign-in given, undone, given again: Redo', () => {
     saber(); const v = linkablePeople()[0]!; ok(addAccount('newman', v, 'main')); expect(undo()).toBe('goes'); ok(addAccount('newman', v, 'main'))
@@ -70,10 +70,10 @@ describe('undone, then the same made again: no Redo left that can never go', () 
     saber(); const v = linkablePeople()[0]!; ok(addAccount('newman', v, 'main')); expect(undo()).toBe('goes')
     rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'newman' })); rawEnter('u142'); expect(redo()).toBe('Nothing to redo.')
   })
-  it('151 added and undone, then 152 added in its colour slot: the older Redo behind it still goes', () => {
+  it('151 added and undone, then 152 added in its colour slot: the older Redo behind it has ended too', () => {
     saber(); file(PID.ranger, 'Old'); add(); expect([undo(), undo()]).toEqual(['goes', 'goes'])
     const r: any = addUnit('152', 'p1', ACCT.kestrel); expect(r.ok, JSON.stringify(r)).toBe(true)
-    expect([redo(), redo(), has('Old'), units().some(u => u.num === '151')]).toEqual(['goes', 'Nothing to redo.', true, false])
+    expect([redo(), redo(), has('Old'), units().some(u => u.num === '151')]).toEqual(['Nothing to redo.', 'Nothing to redo.', false, false])
   })
 })
 
@@ -110,30 +110,31 @@ describe('…read exactly: what his sign-in can still bear stands in nobody’s 
   })
 })
 
-describe('a new step ends only the Redo that is of the same thing', () => {
+describe('a new step of his ends his Redo on that squadron, whatever it is of (his D4590)', () => {
+  const NONE = 'Nothing to redo.'
   const role = (a: string) => accountById(a)!.role
-  it.each([['on one squadron', 'u142'], ['from two picks', 'u149']] as const)('%s: View given and undone, the man made an admin: its Redo goes', (_n, on) => {
+  it.each([['on one squadron', 'u142', [NONE, null]], ['from two picks', 'u149', ['goes', 'view']]] as const)('%s: View given and undone, the man made an admin: its Redo', (_n, on, left) => {
     saber(); rawEnter(on); give(ACCT.ranger, 'u149', 'none'); give(ACCT.ranger, 'u149', 'view'); expect(undo()).toBe('goes')
     rawEnter('u142'); ok(updateAccount(ACCT.ranger, { role: 'admin' })); rawEnter(on)
-    expect([redo(), right(ACCT.ranger, 'u149')]).toEqual(['goes', 'view'])
+    expect([redo(), right(ACCT.ranger, 'u149')]).toEqual(left)
   })
-  it('made an admin, then given View; both undone; his sign-in name changed: the View’s Redo goes', () => {
+  it('made an admin, then given View; both undone; his sign-in name changed: both Redos have ended', () => {
     saber(); give(ACCT.ranger, 'u149', 'none'); ok(updateAccount(ACCT.ranger, { role: 'admin' })); give(ACCT.ranger, 'u149', 'view')
     expect([undo(), undo()]).toEqual(['goes', 'goes']); ok(saveAccess(ACCT.ranger, { name: 'ranger7' }))
-    expect([redo(), right(ACCT.ranger, 'u149'), role(ACCT.ranger)]).toEqual(['goes', 'view', 'main'])
+    expect([redo(), right(ACCT.ranger, 'u149'), role(ACCT.ranger)]).toEqual([NONE, null, 'main'])
   })
-  it.each([['on one squadron', 'u142'], ['from two picks', 'u149']] as const)('%s: View taken off, then made an admin; both undone; the View taken off again: the admin’s Redo goes', (_n, on) => {
+  it.each([['on one squadron', 'u142', [NONE, 'main']], ['from two picks', 'u149', ['goes', 'admin']]] as const)('%s: View taken off, then made an admin; both undone; the View taken off again: the admin’s Redo', (_n, on, left) => {
     saber(); rawEnter(on); give(ACCT.ranger, 'u149', 'none'); rawEnter('u142'); ok(updateAccount(ACCT.ranger, { role: 'admin' }))
     expect(undo()).toBe('goes'); rawEnter(on); expect(undo()).toBe('goes'); give(ACCT.ranger, 'u149', 'none'); rawEnter('u142')
-    expect([redo(), role(ACCT.ranger)]).toEqual(['goes', 'admin'])
+    expect([redo(), role(ACCT.ranger)]).toEqual(left)
   })
-  const planThenMember = (on: string) => {
+  const planThenMember = (on: string, first = 'goes') => {
     saber(); give(ACCT.hunter, 'u149', 'none'); rawEnter(on); give(ACCT.osprey, 'u142', 'view'); give(ACCT.hunter, 'u149', 'plan'); expect([undo(), undo()]).toEqual(['goes', 'goes'])
-    rawEnter('u142'); ok(updateAccount(ACCT.hunter, { role: 'main' })); rawEnter(on); expect(redo()).toBe('goes')
+    rawEnter('u142'); ok(updateAccount(ACCT.hunter, { role: 'main' })); rawEnter(on); expect(redo()).toBe(first)
   }
-  it('on one squadron: Plan given and undone, then the man made a member: its Redo is said once and passed over, never lit for good', () => {
-    planThenMember('u142'); expect(redo()).toMatch(/^Something else changed this/)
-    expect([undoState().canRedo, right(ACCT.osprey, 'u142'), right(ACCT.hunter, 'u149')]).toEqual([false, 'view', null])
+  it('on one squadron: Plan given and undone, then the man made a member: its Redo has ended, and the one behind it, never lit for good', () => {
+    planThenMember('u142', NONE); expect(redo()).toBe(NONE)
+    expect([undoState().canRedo, right(ACCT.osprey, 'u142'), right(ACCT.hunter, 'u149')]).toEqual([false, null, null])
   })
   it('newer work of his on 142 in the way of a Redo on 149: said once, the older Redo behind it goes, and it comes back once that is undone', () => {
     saber(); rawEnter('u149'); give(ACCT.hunter, 'u149', 'none'); expect(undo()).toBe('goes'); give(ACCT.osprey, 'u142', 'view')

@@ -42,11 +42,11 @@ describe('one step needs an Undo on one squadron and a Redo on another', () => {
 })
 
 describe('a Redo said once on 150, put right by hand on 142: what 142’s own Redo says of it', () => {
-  it('it names 150, and by way of 150 both come back', () => {
+  it('142’s own has ended (his D4590), its grey arrow names 150, and there it comes back', () => {
     signInAs('saber'); rawEnter(third.u150); give(ACCT.hunter, third.u150, 'plan'); rawEnter('u142'); give(ACCT.hunter, third.u150, 'none')
     expect(undo()).toBe('goes'); rawEnter(third.u150); expect(undo()).toBe('goes')
     rawEnter('u142'); role(ACCT.hunter, 'main'); rawEnter(third.u150); expect(redo()).toBe('Undo your changes on 142 first.')
     rawEnter('u142'); role(ACCT.hunter, 'admin'); const a = redo(); rawEnter(third.u150); const b = redo(); rawEnter('u142'); const c = redo()
-    same([a, b, c, undoState().redoWhy, right(ACCT.hunter, third.u150)], ['Redo your changes on 150 first.', 'goes', 'goes', 'Nothing to redo.', null])
+    same([a, b, c, undoState().redoWhy, right(ACCT.hunter, third.u150)], ['Pick 150 to redo what you undid there.', 'goes', 'Nothing to redo.', 'Nothing to redo.', 'admin'])
   })
 })

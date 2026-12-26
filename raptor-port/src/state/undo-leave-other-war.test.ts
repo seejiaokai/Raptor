@@ -15,7 +15,6 @@ import { saveAccess } from './accounts'
 
 useMsqWorld()
 const pick = (unit: 'u142' | 'u149') => { rawEnter(unit); expect(warUnit(), 'the war on screen').toBe(unit) }
-const ELSEWHERE = /^You changed this somewhere else after this action/
 /** the other squadron picked, the press made there twice, and his own picked again: it waited, and every record is as it was */
 function waits(dir: 'undo' | 'redo' = 'undo', his: 'u142' | 'u149' = 'u142') {
   const was = kept(), words = `Pick ${his.slice(1)} to ${dir === 'undo' ? 'undo your last change' : 'redo what you undid'} there.`
@@ -53,9 +52,9 @@ describe('a step of leave made on 142, looked for from 149', () => {
     morning('Bank'); press('delete Bank'); press('bid New *LL@tue'); waits()
     for (const left of ['', 'Bank 10:00-11:00']) { expect(said(globalUndo())).toBe('goes'); expect([day(), day(TUE)]).toEqual([left, '']) }
   })
-  it('Redo the same: leave filed and undone, his own bid placed on its hours since', () => {
-    morning(''); press('file Later 10:30-11:30'); expect(said(globalUndo())).toBe('goes'); press('bid New *LL'); waits('redo')
-    for (let i = 0; i < 2; i++) expect(said(globalRedo())).toMatch(ELSEWHERE)
+  it('Redo: leave filed and undone, his own bid placed on its hours since: it has ended the Redo, and neither squadron offers one (D4590)', () => {
+    morning(''); press('file Later 10:30-11:30'); expect(said(globalUndo())).toBe('goes'); press('bid New *LL')
+    for (const u of ['u149', 'u142']) { rawEnter(u); expect([undoState().canRedo, undoState().redoWhy, said(globalRedo())]).toEqual([false, 'Nothing to redo.', 'Nothing to redo.']) }
     expect(day()).toBe('New pending *LL')
   })
   it('…by Hunter: refused by name', () => {

@@ -18,6 +18,7 @@ import { Whiteboard } from '../storage/whiteboard'
 import { makeSchema } from '../storage/schema'
 import { SCHEMA_VERSION } from '../storage/reset'
 import { globalUndo, globalRedo } from '../undo'
+import { WHOM, act, redoOver } from '../test-support/by-whom'
 import { activeEnvelope, setConflictChecker } from '../command'
 import { _resetTimeline } from '../undo/timeline'
 import { NOTICES, noticePass, noticesFor, noticeWords } from '../state/notices'
@@ -195,12 +196,12 @@ describe('D1142 — approved leave moved onto its own old days', () => {
     return { prior, first, target: target.date }
   }
 
-  it.each([true, false])('D1142 D4069: a move over a refused bid tells him where it went and again after Redo (gap %s)', gap => {
+  it.each(WHOM.flatMap(w => [[true, w], [false, w]] as const))('D1142 D4069: a move over a refused bid tells him where it went and again after Redo (gap %s), the posting set %s', (gap, who) => {
     const { prior, first, target } = move(gap ? [20, 21, 22, 23] : [20, 21], 1, gap, true)
     expect(globalUndo().ok).toBe(true)
     expect(bells()).toEqual(prior)
-    expect(postOut(personId, '2026-07-18', 'delete')).toBe(true)
-    raptorNotify()
+    act(who, () => { expect(postOut(personId, '2026-07-18', 'delete')).toBe(true); raptorNotify() })
+    if (redoOver(who)) return
     const beforeRedo = bells()
     expect(globalRedo().ok).toBe(true)
     expect(leaveInputAt(personId, target)?.type).toBe('LL')

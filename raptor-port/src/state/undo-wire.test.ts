@@ -280,8 +280,8 @@ describe('Undo and the sign-offs a publish spent (walk W3 — F-w3-1, F-w3-2)', 
   })
 
   /* The sign-offs are one record PER DAY since [DB-READINESS] group A, phase 1 (plan §2.9): a new change REPLACES an
-     undone step only on the same day's record. So the walk's W3 case is replayed on one day (Friday's CUR CK undone, then
-     a NEW change to Friday's sign-offs), and a change on another day now leaves the undone step redoable. */
+     undone step on the same day's record. So the walk's W3 case is replayed on one day (Friday's CUR CK undone, then
+     a NEW change to Friday's sign-offs). Since his D4590 a new change on another day ends the undone step's Redo too. */
   it('Redo is never stuck behind a step a new change replaced (F-w3-2, AM39b)', () => {
     signCmd(4, 'cur', 'ignite')                         // Friday CUR CK
     expect(globalUndo().ok).toBe(true)                  // …undone
@@ -296,17 +296,16 @@ describe('Undo and the sign-offs a publish spent (walk W3 — F-w3-1, F-w3-2)', 
     expect(undoState().canRedo).toBe(false)             // nothing left to redo
   })
 
-  it('a change on ANOTHER day replaces nothing: the undone step stays redoable, in its turn', () => {
+  it('a change on ANOTHER day ends the undone step’s Redo as well (D4590)', () => {
     signCmd(4, 'cur', 'ignite')                         // Friday CUR CK
     expect(globalUndo().ok).toBe(true)                  // …undone
     signCmd(5, 'cur', 'ignite')                         // Saturday CUR CK — another day's record
     expect(globalUndo().ok).toBe(true)                  // …undone
     expect(globalRedo().ok).toBe(true)                  // the most recently undone first: Saturday's
     expect(signOf(5).cur).toBe('ignite')
-    expect(undoState().canRedo, "Friday's was never replaced").toBe(true)
-    expect(globalRedo().ok).toBe(true)
-    expect(signOf(4).cur).toBe('ignite')
-    expect(undoState().canRedo).toBe(false)
+    expect(undoState().canRedo, "Friday's ended when Saturday was signed").toBe(false)
+    expect(globalRedo().ok).toBe(false)
+    expect(signOf(4).cur).toBe('')
   })
 })
 

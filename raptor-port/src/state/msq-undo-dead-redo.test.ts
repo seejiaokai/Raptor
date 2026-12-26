@@ -32,11 +32,11 @@ describe('C4 in words', () => {
     const a = lit(), seen = [a, a === NONE ? '' : redo(), lit(), undoState().canRedo ? redo() : '', lit(), `rows ${rowsOf(ACCT.ranger, 'u149')}`].join(' | ')
     expect(a, `seen, press by press: ${seen}`).toBe(NONE)
   })
-  it('the Redo behind it is still reached: Osprey’s View of 142, given last and undone first', () => {
+  it('the Redo behind it has ended too (his D4590): Osprey’s View of 142, given last and undone first', () => {
     saber(); ok(saveAccess(ACCT.ranger, { grants: { u149: 'none', [third.u150]: 'none' } })); give(ACCT.ranger, 'u149', 'view'); give(ACCT.osprey, 'u142', 'view')
     expect([undo(), undo(), undo(), right(ACCT.osprey, 'u142')]).toEqual(['goes', 'goes', 'goes', null]); give(ACCT.ranger, third.u150, 'none')
     const pressed = [redo(), redo(), redo(), redo()]
-    expect([right(ACCT.osprey, 'u142'), rowsOf(ACCT.ranger, 'u149')], `Redo said: ${pressed.join(' | ')}; then ${lit()}`).toEqual(['view', 1])
+    expect([right(ACCT.osprey, 'u142'), rowsOf(ACCT.ranger, 'u149')], `Redo said: ${pressed.join(' | ')}; then ${lit()}`).toEqual([null, 1])
   })
   it('from two picks: the View given again on 149, the Save and its Undo on 142: no Redo is left lit on 149', () => {
     saber(); ok(saveAccess(ACCT.ranger, { grants: { u149: 'none', [third.u150]: 'none' } })); rawEnter('u149'); give(ACCT.ranger, 'u149', 'view')

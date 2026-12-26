@@ -6,6 +6,7 @@ import { rawEnter } from '../test-support/raw-entry'
 import { globalRedo, globalUndo, undoState } from '../undo'
 import { accountById, saveAccess, updateAccount } from './accounts'
 import { addUnit, grantOfOn, unitRows, units } from './units'
+import { WHOM, act, redoOver } from '../test-support/by-whom'
 
 withThird()
 const said = (r: any) => (r.ok ? 'goes' : String(r.reason))
@@ -28,13 +29,13 @@ describe('C1: a Redo said once and passed over comes back, and so must the Redo 
     rawEnter('u142'); expect(undo()).toBe('goes'); rawEnter('u149')
     expect([redo(), redo(), right(ACCT.hunter, 'u149')], `the second press said: ${second}; Redo now: ${JSON.stringify(undoState())}`).toEqual(['goes', 'goes', 'view'])
   })
-  it('on one squadron, put right by hand: he is made an admin again', () => {
-    saber(); give(ACCT.hunter, 'u149', 'none'); give(ACCT.hunter, 'u149', 'plan'); give(ACCT.hunter, 'u149', 'view')
+  it.each(WHOM)('on one squadron, made a member %s and put right by hand: he is made an admin again; or his own change has ended both Redos (D4590)', who => {
+    signInAs('saber'); ok(saveAccess(ACCT.kestrel, { role: 'admin', master: true })); signInAs('saber'); rawEnter('u142'); give(ACCT.hunter, 'u149', 'none'); give(ACCT.hunter, 'u149', 'plan'); give(ACCT.hunter, 'u149', 'view')
     expect([undo(), undo(), right(ACCT.hunter, 'u149')]).toEqual(['goes', 'goes', null])
-    ok(updateAccount(ACCT.hunter, { role: 'main' }))
+    act(who, () => ok(updateAccount(ACCT.hunter, { role: 'main' })), 'kestrel'); if (redoOver(who)) return
     const first = redo(); expect(first, 'the premise: said once, the Redo behind it named').toMatch(/Press Redo again for: /)
     const second = redo()
-    ok(updateAccount(ACCT.hunter, { role: 'admin' }))
+    act(who, () => ok(updateAccount(ACCT.hunter, { role: 'admin' })), 'kestrel')
     expect([redo(), redo(), right(ACCT.hunter, 'u149')], `the second press said: ${second}; Redo now: ${JSON.stringify(undoState())}`).toEqual(['goes', 'goes', 'view'])
   })
 })

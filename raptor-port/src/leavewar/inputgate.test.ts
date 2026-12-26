@@ -19,6 +19,7 @@ import { memoryBackend } from './state/storage'
 import { MAX_CARRIED_REMARK } from './engine/warrecs'
 import { bidHeldWhy, closedDayBase, wireLeaveWarSync, sliceInput, syncAbsences } from './sync'
 import { globalRedo, globalUndo } from '../undo'
+import { WHOM, act, redoOver } from '../test-support/by-whom'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 
@@ -519,13 +520,14 @@ describe('a carried remark is stored at the length a reload keeps', () => {
    change to the Inputs and the bid a change to the war, so the timeline's own "touches the same thing" test never met
    them; B7 says the rules hold at every door, undo and redo included. The restore now asks the war first. */
 describe('undo and redo do not put a bid back over a medical (B7, W3-F8)', () => {
-  it('Redo of a bid, after a medical was filed on its day, is refused by name — the bid stays gone', () => {
+  it.each(WHOM)('Redo of a bid, after a medical was filed on its day %s, is refused by name (by himself: ended, D4590) — the bid stays gone', who => {
     setRole('admin')
     setCells([{ personId: 'ammo', date: '2026-02-10' }], 'LL')
     expect(recsAt('ammo', '2026-02-10').some((r: any) => r.kind === 'request')).toBe(true)
     expect(globalUndo().ok).toBe(true)
     expect(recsAt('ammo', '2026-02-10').some((r: any) => r.kind === 'request')).toBe(false)
-    expect(file('ammo', 'ATT C', 'Feb 10')).toBe(true)
+    expect(act(who, () => file('ammo', 'ATT C', 'Feb 10'))).toBe(true)
+    if (redoOver(who)) return expect(recsAt('ammo', '2026-02-10').some((x: any) => x.kind === 'request')).toBe(false)
     const r = globalRedo()
     expect(r.ok).toBe(false)
     expect(r.reason).toMatch(/ATT C now holds 10 Feb/)
@@ -562,7 +564,7 @@ describe('undo and redo do not put a bid back over a medical (B7, W3-F8)', () =>
   /* THE SAME BID, A DIFFERENT STATE (Astra's final code read, finding 1, 26 Sep 26): a refused bid is history and a
      medical filed beside it leaves it be — but a Redo that turns it back into an acknowledged bid made it live again on
      the sick day. The first fix only asked about a bid that was not there at all. */
-  it('Redo that turns a refused bid back into a live one, after a medical was filed on its day, is refused by name', () => {
+  it.each(WHOM)('Redo that turns a refused bid back into a live one, after a medical was filed on its day %s, is refused by name (by himself: ended, D4590)', who => {
     setRole('admin')
     setCells([{ personId: 'ammo', date: '2026-02-12' }], 'LL')
     closeBidding()
@@ -573,8 +575,9 @@ describe('undo and redo do not put a bid back over a medical (B7, W3-F8)', () =>
     expect(st()).toBe('pending')
     expect(globalUndo().ok).toBe(true)
     expect(st()).toBe('refused')
-    expect(file('ammo', 'ATT C', 'Feb 12')).toBe(true)
+    expect(act(who, () => file('ammo', 'ATT C', 'Feb 12'))).toBe(true)
     expect(st()).toBe('refused')
+    if (redoOver(who)) return expect(st()).toBe('refused')
     const r = globalRedo()
     expect(r.ok).toBe(false)
     expect(r.reason).toMatch(/ATT C now holds 12 Feb/)

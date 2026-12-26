@@ -468,34 +468,24 @@ function recordEntry(env: CommitEnvelope): void {
   entry.label = describeEntry(entry)
   entries.push(entry)
   bySeq.set(entry.seq, entry)
-  abandonForkedRedo(entry)
+  newChange(entry)
   trackExpectation(env)
   bumpUndo()
 }
 
-/* §4.3 — "refuse redo of E if … any newer entry committed after E's undo shares a key". That makes E
-   dead for good the moment such a change is committed, but the code only refused E while the newer
-   entry stood; E stayed an "earlier undone change" and, once the newer entry was undone too, refused
-   ITS redo with "redo that first" — which no control can do, since Redo only ever offers the most
-   recently undone (walk W3 F-w3-2, 24 Sep 26: sign Friday, undo, sign Saturday, undo, Redo → stuck).
-   So a NEW change ABANDONS every undone entry it shares a record with — the redo tail a classic undo
-   stack drops — and, transitively, every undone entry NEWER than an abandoned one that shares a record
-   with it (its images were built on top of it: redoing it would bring half of the abandoned step
-   back). An undone entry touching none of those records stays redoable, as before. Called again as a
-   projection child widens the entry's closure. */
-function abandonForkedRedo(fresh: UndoEntry): void {
-  const freshKeys = keySet(fresh)
-  const dead: UndoEntry[] = []
-  for (const o of entries) {
+/* WHAT A NEW CHANGE ENDS (his D4590), marked as it is made and for good: the Redo of everything he has undone on the squadron he makes it on, whatever its kind. So
+   nothing older is ever put back there over newer work, and a step brought back there is never older than one that stands.
+   An undone step of the same record or the same thing (endsRedo) ends too, whoever's it is and wherever it was made; and, with a step whose Redo ends, every later one
+   built on it: redone alone it would bring half of that step back (walk W3 F-w3-2, 24 Sep 26).
+   The Tracker's steps are a list of their own (D349): one that wrote nothing else ends nothing here. Called again as a projection child widens the step. */
+function newChange(fresh: UndoEntry): void {
+  if (fresh.forward.every(c => c.collection.startsWith('trk.'))) return
+  const gone = [fresh]
+  for (const d of gone) for (const o of entries) {
     if (o === fresh || !o.undone || o.abandoned) continue
-    if (sharesKeys(keySet(o), freshKeys) || hooks.endsRedo?.(o, fresh)) { o.abandoned = true; dead.push(o) }
-  }
-  for (let i = 0; i < dead.length; i++) {
-    const d = dead[i], dk = keySet(d)
-    for (const o of entries) {
-      if (o === fresh || !o.undone || o.abandoned || o.seq <= d.seq) continue
-      if (sharesKeys(keySet(o), dk) || hooks.restsOn?.(o, d)) { o.abandoned = true; dead.push(o) }
-    }
+    const same = sharesKeys(keySet(o), keySet(d))
+    if (d === fresh ? same || (isOwn(o, fresh.actor) && (o.madeOn === fresh.madeOn || inUnitView(o))) || hooks.endsRedo?.(o, fresh)
+      : o.seq > d.seq && (same || hooks.restsOn?.(o, d))) { o.abandoned = true; gone.push(o) }
   }
 }
 
@@ -518,7 +508,7 @@ function foldProjection(rootSeq: number, env: CommitEnvelope): void {
   entry.beside = hooks.beside?.(entry.forward)
   Object.assign(entry.revs, env.revs || {})
   entry.label = describeEntry(entry)
-  abandonForkedRedo(entry)   // the child's records fork the timeline too (F-w3-2)
+  newChange(entry)   // the child's records count too (F-w3-2)
   trackExpectation(env)
   bumpUndo()
 }
@@ -1386,7 +1376,7 @@ function tell(e: UndoEntry, dir: Dir, r: Refusal): string {
   return next ? `${r.text} Press ${dir === 'undo' ? 'Undo' : 'Redo'} again for: ${next.label}.` : r.text
 }
 
-/* the step the next press takes: Undo what he did last (made, or brought back by a Redo), Redo the one he undid last. Only his own (D148: another person's is passed over silently, never
+/* the step the next press takes: Undo what he did last, Redo the one he undid last. Only his own (D148: another person's is passed over silently, never
    refused on), of the squadron he has picked. */
 let LAST_TOLD: UndoEntry | null = null
 function nextStep(dir: Dir): UndoEntry | null {

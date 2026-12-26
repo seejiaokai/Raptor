@@ -64,8 +64,7 @@ export interface UndoEntry {
   stoodBefore?: { undo?: Record<string, unknown>; redo?: Record<string, unknown> }
   /* the text box a `sched.text` wrote (the envelope's `detail`) — Undo's words read it (describe.ts; B8) */
   detail?: string
-  /* an undone entry a later NEW change forked away from (§4.3: "any newer entry committed after
-     E's undo shares a key" — permanently, not only while that newer entry stands). It is never
+  /* an undone entry whose Redo a later NEW change ended, for good and not only while that change stands (his D4590; timeline.ts newChange). It is never
      redone and never blocks a redo (walk W3 F-w3-2, 24 Sep 26). Still `undone` for every other reader. */
   abandoned?: boolean
   /* what he was told of it, the one thing kept of a refusal: said once, it is passed over while it stands (timeline.ts passedOver). `at`: how long the change

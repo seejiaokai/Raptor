@@ -422,17 +422,35 @@ describe('D4093 — FR3 and S32, one timeline across the Inputs page and the war
       expect(leaves()).toEqual(['OL'])
     })
 
-    it('retries Redo after he clears his own later refusal', () => {
+    /* (made here, his own later refusal has ended the Redo, D4590; made on another device of his it is met only at the press, as an Undo meets one: the next test) */
+    it('his own later refusal here ends the Redo', () => {
       hex()
       filed()
       expect(globalUndo().ok).toBe(true)
       ranger()
       const id = bid()
+      hex(); expect(undoState().canRedo, 'the bid was Ranger’s').toBe(true)
       refuse(id)
+      expect([undoState().canRedo, undoState().redoWhy, globalRedo().ok]).toEqual([false, 'Nothing to redo.', false])
+      refusedAlone()
+    })
+    it('retries Redo after he clears his own later refusal on another device', () => {
+      hex()
+      filed()
+      expect(globalUndo().ok).toBe(true)
+      ranger()
+      const id = bid()
+      hex()
+      const elsewhere = (apply: () => void) => {
+        expect(commitAs({ type: 'lw.decide', scope: { module: 'lw', warId: getState().period.id }, apply: txn => { txn.enlist(lwStore); apply() } },
+          { actor: deriveActor(), origin: 'remote' })).toMatchObject({ ok: true })
+      }
+      /* (the other device stamps its own refusal: what arrives from it is not stamped again here) */
+      elsewhere(() => { refuse(id); (bids()[0] as any).decidedBy ??= 'rocky' })
       expect.soft(globalRedo()).toMatchObject({ ok: false, reason: own })
       expect.soft(undoState().canRedo).toBe(true)
       refusedAlone()
-      expect(clearRecordById(p, tue, id)).toBe(true)
+      elsewhere(() => { expect(clearRecordById(p, tue, id)).toBe(true) })
       expect(globalRedo().ok).toBe(true)
       expect(leaves()).toEqual(['OL'])
       expect(bids()).toEqual([])

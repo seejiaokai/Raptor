@@ -12,6 +12,7 @@ import { accountById, saveAccess, updateAccount } from './accounts'
 import { addUnit, grantOfOn, moveUnit, placeById, places, setPlace, unitRows, units } from './units'
 import { updatePersonField } from './quals-write'
 import { commitNewInput } from '../ui/inputedit'
+import { WHOM, act, redoOver } from '../test-support/by-whom'
 
 withThird()
 const said = (r: any) => (r.ok ? 'goes' : String(r.reason))
@@ -51,9 +52,10 @@ describe('rules only the save gate knows, across two squadrons: it is asked, so 
     rawEnter('u142'); same(undo(), 'goes'); rawEnter('u149'); const a = [redo(), redo()]; rawEnter('u142'); const b = redo(); rawEnter('u149')
     same([...a, b, redo(), right(ACCT.osprey, u)], ['Redo your changes on 142 first.', 'Redo your changes on 142 first.', 'goes', 'goes', 'view'])
   })
-  it('one only the gate knows with no way on (all on 149, by Hunter): said once, the older Undo or Redo behind it is reached', () => {
+  it.each(WHOM)('one only the gate knows with no way on (all on 149, by Hunter), 149 moved on %s: said once, the older Redo behind it is reached; or both have ended (his D4590)', who => {
     signInAs('hunter'); rawEnter('u149'); file(PID.osprey, 'Old'); done(moveUnit('u149', { name: 'Bravo', tz: TZ })); const p = idOf('Bravo'); done(setPlace({ id: p, name: 'Charlie', tz: TZ }))
-    file(PID.osprey, 'Late'); same([undo(), undo()], ['goes', 'goes']); done(moveUnit('u149', { name: 'Delta', tz: TZ }))
+    file(PID.osprey, 'Late'); same([undo(), undo()], ['goes', 'goes']); act(who, () => done(moveUnit('u149', { name: 'Delta', tz: TZ })), 'kestrel')
+    if (redoOver(who)) return expect(has('Late')).toBe(false)
     const a = redo(), b = redo()
     same([a.replace(/for: .*/, ''), b, has('Late')], ['That couldn’t be completed just now. Press Redo again ', 'goes', true])
   })
@@ -104,15 +106,16 @@ describe('asking the gate writes nothing', () => {
 })
 
 describe('Undo takes back the last thing he did there, a Redo too', () => {
-  it('two squadrons never each send him to the other, after everything was undone and brought back', () => {
+  it('two squadrons never each send him to the other (the mark’s Redo ended by the View given since, D4590)', () => {
     saber(); rawEnter('u149'); ok(saveAccess(ACCT.kestrel, { master: true })); same(undo(), 'goes'); give(ACCT.kestrel, third.u150, 'view'); rawEnter('u142'); give(ACCT.kestrel, third.u150, 'none')
     rawEnter('u149'); const first = redo()
     const seen: string[] = [first], went = () => seen.filter(x => x === 'goes').length
     for (let i = 0; i < 14; i++) { const s = undo(); seen.push(s); if (s === 'goes') continue; const m = /^(?:(?:Undo|Redo) your changes on|Pick) (142|149)/.exec(s); if (!m) break; rawEnter('u' + m[1]) }
-    same([went(), seen.filter(x => /first/.test(x)).length < 3, !!accountById(ACCT.kestrel)!.master, right(ACCT.kestrel, third.u150), seen.at(-1)], [4, true, false, null, 'Nothing to undo.'])
+    same([went(), seen.filter(x => /first/.test(x)).length < 3, !!accountById(ACCT.kestrel)!.master, right(ACCT.kestrel, third.u150), seen.at(-1)], [2, true, false, null, 'Nothing to undo.'])
   })
-  it('an input brought back by a Redo over a newer role is what Undo takes', () => {
-    saber(); file(PID.ranger, 'Back'); same(undo(), 'goes'); ok(updateAccount(ACCT.ranger, { role: 'admin' })); same([redo(), has('Back')], ['goes', true])
-    same([undo(), has('Back'), accountById(ACCT.ranger)!.role, undo(), accountById(ACCT.ranger)!.role], ['goes', false, 'admin', 'goes', 'main'])
+  it.each(WHOM)('an input undone, then a newer role given %s: brought back by its Redo it is what Undo takes, the other man’s role left; his own role has ended the Redo (D4590), and is what Undo takes', who => {
+    saber(); file(PID.ranger, 'Back'); same(undo(), 'goes'); act(who, () => ok(updateAccount(ACCT.ranger, { role: 'admin' })))
+    if (redoOver(who)) return same([has('Back'), undo(), accountById(ACCT.ranger)!.role, undo()], [false, 'goes', 'main', 'Nothing to undo.'])
+    same([redo(), has('Back')], ['goes', true]); same([undo(), has('Back'), accountById(ACCT.ranger)!.role, undo()], ['goes', false, 'admin', 'Nothing to undo.'])
   })
 })

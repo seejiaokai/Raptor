@@ -2,10 +2,11 @@
 /* fable2 — the Undo of a right GIVEN is a right taken away: does it say the lock's words, and does it jam the list? */
 import { describe, expect, it } from 'vitest'
 import { useMsqWorld, signInAs, PID, ACCT, on } from '../test-support/msq-world'
-import { updateAccount, levelIn, accountsLoad } from './accounts'
+import { updateAccount, levelIn, accountsLoad, saveAccess } from './accounts'
 import { addUnit, setGrant, removeGrant, setHome, unitRows, unitsLoad, todayIso } from './units'
 import { archivePerson } from '../leavewar/sync'
 import { globalUndo, globalRedo, undoState } from '../undo/timeline'
+import { WHOM, act, redoOver } from '../test-support/by-whom'
 
 useMsqWorld()
 
@@ -31,16 +32,18 @@ describe('fable2 — Undo of a giving that would leave a squadron no admin', () 
     console.log('STATE', JSON.stringify(undoState()))
     expect(und1.reason, 'the lock’s words').toMatch(/Kestrel is 150's last admin/)
   })
-  it('Redo of a removal that has since become the last: Saber removes Hunter’s Plan (Kestrel holds one), Undo, archives Kestrel… Redo', () => {
-    signInAs('saber')
+  it.each(WHOM)('Redo of a removal that has since become the last: Saber removes Hunter’s Plan (Kestrel holds one), Undo, Kestrel’s taken off %s, Redo; or his own change has ended it (D4590)', who => {
+    /* (Osprey a second master admin: only 150's own, or a master, may end a Plan of 150) */
+    signInAs('saber'); expect(saveAccess(ACCT.osprey, { role: 'admin', master: true })).toBeNull(); signInAs('saber')
     const r = addUnit('150', 'p1', ACCT.hunter)
     const u = r.id!
     expect(setGrant(ACCT.kestrel, u, 'admin', PID.kestrel).ok).toBe(true)
     expect(removeGrant(ACCT.hunter, u).ok).toBe(true)
     expect((globalUndo() as any).ok).toBe(true)
     unitsLoad()
-    /* Kestrel's Plan taken (Hunter holds one again) — a new step, on another record */
-    expect(removeGrant(ACCT.kestrel, u).ok).toBe(true)
+    /* Kestrel's Plan taken (Hunter holds one again) — on another record */
+    act(who, () => { const g = removeGrant(ACCT.kestrel, u); expect(g.ok, JSON.stringify(g)).toBe(true) }, 'osprey')
+    if (redoOver(who)) return expect(levelIn(ACCT.hunter, u, todayIso())).toBe('admin')
     const red = globalRedo() as any
     console.log('REDO', JSON.stringify({ ok: red.ok, reason: red.reason }))
     unitsLoad()

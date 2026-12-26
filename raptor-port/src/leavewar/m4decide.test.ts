@@ -19,6 +19,7 @@ import { hydrate, wireRows, writeSeedRows } from '../state/persist'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
+import { WHOM, act, redoOver } from '../test-support/by-whom'
 import { _resetTimeline } from '../undo/timeline'
 import {
   absenceDoor, changeAbsenceById, closeDates, decideRequestById, decideRequests, forgetPersonFrom, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates,
@@ -248,12 +249,13 @@ describe('Approvals’ one writer (8.3, 8.5)', () => {
       const r = placeApproved([{ personId: 'bane', date: '2026-02-09' }], 'OL')
       expect(r.pending, 'Auto-approve keeps nothing pending').toEqual([])
     })
-    it('Undo and Redo agree: an approval undone before the posting was set comes back on Redo', () => {
+    it.each(WHOM)('Undo and Redo agree: an approval undone before the posting was set %s comes back on Redo, unless it was his own change (D4590)', who => {
       setMemberTodayForTests('2026-01-20')
       setCell('bane', DAYS[2]!, 'LL')
       expect(decideRequests([lineOf('bane', [DAYS[2]!], 'approved')])[0]!.kind).toBe('done')
       expect(globalUndo().ok).toBe(true)
-      expect(setPostOut('bane', DAYS[1]!, 'overseas')).toBe(true)
+      act(who, () => expect(setPostOut('bane', DAYS[1]!, 'overseas')).toBe(true))
+      if (redoOver(who)) return
       expect(globalRedo().ok, 'the Redo of the approval goes back, as Approve now would').toBe(true)
       expect(leaveOf('bane')).toHaveLength(1)
     })
