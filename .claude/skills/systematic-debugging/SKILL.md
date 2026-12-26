@@ -297,7 +297,8 @@ You MUST complete each phase before proceeding to the next.
      the box to the centre first) can pass a fix that does not cure. Instrument
      the events — every pointer, focus and change event on the elements
      involved, with their values — rather than re-reasoning the cause
-   - Hand it to a fresh Fable, at high thinking, after one failed fix too (the
+   - Hand it to a fresh Fable (after a Fable's redesign of this same fault, to the
+     pair in step 5 instead, D4597), at high thinking, after one failed fix too (the
      agent's reading); extra when a reader called the design wrong, the job is very
      hard and high-risk, the last Fable's work came back thin or wrong, or the fault
      has returned after a different model took it on; never max (D4486): the symptom,
@@ -320,8 +321,10 @@ You MUST complete each phase before proceeding to the next.
 
    Anything new a person will see in the redesign goes to your human partner
    first, as a mock-up (D1625). If the same fault
-   is still there or comes back after a Fable's redesign, a fresh Opus and a fresh Astra, both on extra
-   thinking, each redesign it, blind to each other, and Opus builds the better design (D4597). If that fails too, stop and tell them plainly what was
+   is still there or comes back after a Fable's redesign (except on a device you
+   cannot run, below), a fresh Opus and a fresh Astra, both on extra thinking,
+   each redesign it, blind to each other; the chat takes the better design and
+   Opus builds it (D4597). If that fails too, stop and tell them plainly what was
    tried and what you recommend.
 
    **On a device you cannot run, a second miss means the stand-in is wrong.** When

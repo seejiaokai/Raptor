@@ -220,7 +220,8 @@ walks medium and high risk (D4342). Until he says to go back to Sonnet, a fresh 
 one Opus read, at high risk two Astras and one Opus, all blind. Opus covers security. Opus builds and fixes. When a
 fix fails once or a reader says the design is wrong, a fresh Fable finds the cause and redesigns (D4340). If the same fault
 is still there or comes back after that redesign, a fresh Opus and a fresh Astra, both on extra
-thinking, each redesign it, blind to each other, and Opus builds the better design (D4597). Keep the
+thinking, each redesign it, blind to each other; the chat takes the better design and Opus builds it (D4597).
+If that fails too, stop and tell him. Keep the
 multi-squadron and database limits exceptions. Record stopped multi-squadron fix reads as partial without replacing Astra (D2232).
 Open the Delegate and Review rows of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 at dispatch
 and on return. Apply the project's checks and reader rules throughout.
@@ -646,7 +647,8 @@ in How we work §Models and readers (D4341). Ask "is each fix right and complete
 Repeat on each round's fixes for at most about three rounds (the agent's cap). The sheet says which round
 was last and what carries the rest. At that point record what must be fixed, what can be filed and what
 must stay unchanged until proved. Keep every required final read. A fault still there after its fix, one that comes back, or any
-reader's design objection stops patching immediately for a fresh Fable rethink (D4340). "All
+reader's design objection stops patching immediately for a fresh Fable rethink (D4340), or, for the same fault after
+a Fable's redesign, for the fresh Opus and Astra of §4 (D4597). "All
 findings fixed" is a claim about the findings, not about the fixes. **A fix that turns a refusal into a skip, a block
 or a lasting state** lists every twin path (undo AND redo, add AND remove) and every step that can sit behind the blocked
 one and still pick it, each with a test, before it is called complete (22 Oct 26: the read's fix unjammed Undo; the
