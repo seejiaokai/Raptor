@@ -1,0 +1,52 @@
+# A second helper clears each page: evidence sheet ([ASK-GATE], D4596; chat 607, 26 and 27 Dec 26)
+
+**Size of check: NONE for the app:** nothing under `raptor-port/src` changed, so no walk. **Risk of the code: high,** a guard before every chat's pages. Design, as built: `raptor-port/docs/superpowers/plans/2026-12-27-ask-gate-clearance-design.md`. The list it stands on: the sheet of 26 Dec beside this one.
+
+## The test that decides (the brief's §3.2)
+The page as he saw it on 26 Dec at 19:31, rebuilt from chat 600's commit `fff0a5c39f` (the copy chat 602 had kept was the mended one), every ruling marked "follows", the rulings as they stood that afternoon, in a folder of its own. What each reviewer opened was looked through; two that had come upon this chat's notes are not counted.
+
+| The order | Reviewers counted | Held the page | Named the grey clock (D3964) |
+|---|---|---|---|
+| first | 4 (one of them started lean) | 4 | 1; the other three saw it and excused it by another ruling (D3502, a plain clock is grey) |
+| with one line more: two rulings that pull different ways are both named, and the page must tell him | 3 | 3 | 3 |
+
+**To be read with it:** that line was written after seeing this case, and is worded for any two rulings; how often it helps on another page is not known. Every one also named things he had not found himself (D4290, D4569, a decision misquoted).
+
+## What was run
+| Check | Result |
+|---|---|
+| The clearance's first 27 tests, before the build | all failed |
+| The tests now: clearance; the guard's whole file, the list's and the clearance's with it; the commands | 77; 253; 86 pass |
+| Real pages of 14 days, each with a list and one helper's clearance | 52, all through at the third sending; no error; 0.3 s in the middle, 1.2 s the slowest |
+| Real orders and messages to helpers of 6 days | 2,433: none stopped by the clearance, 32 as before by the list or a find; no error |
+| Real reviewers' own logs and reports, fed to the guard | each known for a reviewer, its word read, the page stays back |
+| Cost, by chat 602's measure | one review about 0.012% of a week's use, 3 to 4 minutes; 66 pages a week about 0.8%, some of it spent on such reviews already (told him: about 1%) |
+
+**Tests that now expect something else, on purpose:** p11 of the list's (a page with its list went in another chat; now once a second helper cleared it); c42 (a picture beside the page, not sent along, was shown to the reviewer as fine; now it holds the page: "page, pictures and list", D4596).
+
+## The reads
+| Of | By | Found | |
+|---|---|---|---|
+| the design, version 1 | a fresh Fable and a fresh Opus, blind | the same main fault: clocks and logs | whose word counts goes by the helper's first instruction |
+| the code, `0c2c0a02e1` | a fresh Fable, two fresh Opus (one security); Astra on hold that evening (D4595) | 21 points, the worst: a list with D1 to D9 could never be cleared; a mender could clear its own page; a CLEARS that did not count wiped an objection | each tried by the host as a failing test, 20 tests, cured |
+| those cures, `d0801a08b7` | the same three seats, fresh | 1 serious, 8 middling, the rest small; several cures held for one case and not its neighbour | four pieces redesigned by a fresh Fable (D4340), built by an Opus, 21 tests |
+| the redesign, `9cc269bf2a` | Astra in both seats, on his word, and a fresh Opus with the security read | LAST-READ | |
+| the rule lines and the guide's | one fresh Opus | 8 points | all in |
+
+## Helpers that start without the rule files ([HELPERS-LEAN-START], the brief's §4)
+A helper type can leave them out (`omitClaudeMd: true` in `.claude/agents/<name>.md`; a chat already running does not see a new one, so the app's own `Plan` type, which starts so, stood in). The rulings that apply stood in the lean one's order. Tokens, then the cost weighed by price, in thousands.
+
+| Job | With the rule files | Without | What each missed |
+|---|---|---|---|
+| its first call | 97,000 tokens | 53,000 | |
+| a page review (the first order) | 235,000 to 255,000; 658 to 745 | 179,000; 479 | both held it; neither named the grey clock |
+| a records fix | 197,000; 483 | 202,000; 525 | the lean one found two things more |
+| a drawing | 383,000; 1,471; 10.8 minutes | 367,000; 1,123; 4.5 minutes | both found that he had settled the question already; the lean one said so at the page's top |
+
+About a sixth cheaper over the three, one try each way: small. Bug checks, code reads, walks and high-risk work keep the rule files (told him). Using it, and the helper type itself, wait for his yes.
+
+## What was not checked, and why
+- **The guard in force in his app:** it loads from the main folder, so no chat meets it before "merge live". The first page of any chat after that is the proof, in its log.
+- Whether a cleared page breaks no ruling: a helper can miss one too.
+- A mended page cleared by the same helper, with real helpers: in tests alone.
+- Codex, the cloud, pages a helper publishes, a picture, a PDF or a Word file sent by itself: outside it (the design's §8).
