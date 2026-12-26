@@ -20,6 +20,7 @@ The page as he saw it on 26 Dec at 19:31, rebuilt from chat 600's commit `fff0a5
 | Real pages of 14 days, each with a list and one helper's clearance | 52, all through at the third sending; no error; 0.3 s in the middle, 1.2 s the slowest |
 | Real orders and messages to helpers of 6 days | 2,433: none stopped by the clearance, 32 as before by the list or a find; no error |
 | Real reviewers' own logs and reports, fed to the guard | each known for a reviewer, its word read, the page stays back |
+| The whole round with a real helper: that page mended by the words of the third reviewer, the same helper sent on with the new order | its objection still stood on the new version; it looked again (about a minute, 20 steps), answered it and cleared it; the page then went through; one word changed after that, and it was stopped again |
 | Cost, by chat 602's measure | one review about 0.012% of a week's use, 3 to 4 minutes; 66 pages a week about 0.8%, some of it spent on such reviews already (told him: about 1%) |
 
 **Tests that now expect something else, on purpose:** p11 of the list's (a page with its list went in another chat; now once a second helper cleared it); c42 (a picture beside the page, not sent along, was shown to the reviewer as fine; now it holds the page: "page, pictures and list", D4596).
@@ -48,5 +49,5 @@ About a sixth cheaper over the three, one try each way: small. Bug checks, code 
 ## What was not checked, and why
 - **The guard in force in his app:** it loads from the main folder, so no chat meets it before "merge live". The first page of any chat after that is the proof, in its log.
 - Whether a cleared page breaks no ruling: a helper can miss one too.
-- A mended page cleared by the same helper, with real helpers: in tests alone.
+- An objection answered by another helper than the one that made it: in tests alone.
 - Codex, the cloud, pages a helper publishes, a picture, a PDF or a Word file sent by itself: outside it (the design's §8).
