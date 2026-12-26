@@ -2052,6 +2052,10 @@ squadron change, so G1 ("Discard what you typed?") does not reach them. (1) In a
 back to the event loses a half-typed new preset (its name, short form and kind). (2) In the presets view, Done keeps a
 half-typed new preset only if ＋ or Enter was pressed first; otherwise it is gone. (3) In the OIL tracker, ⚙ (its
 settings) and back loses a half-typed credit bar (amount, date, reason, given by); the people picked stay.
+**27 Dec 26 (chat 603), pressed on the multi-squadron build, phone and desktop:** (1)'s "‹" and (3) now ask "Discard what you
+typed?" at two boxes; only (2), Done, still drops the new preset. Drawn: `raptor-port/docs/mock/2026-12-27-lw-presets-done/`,
+one question for him (Done adds it, recommended, or asks first), and "Reset to standard" there, a bare browser button on
+`main` too, takes the app's quiet look with it.
 **To do:** for his look, with pictures of the real app, the place marked, each with a recommendation — keep the words
 across the step (the likely one), or ask "Discard what you typed?" as G1 does; nothing built before his answer. G1-6's
 brief asks him separately whether the credit bar counts as a form at the doors (its question 18).
