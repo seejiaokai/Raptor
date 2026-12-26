@@ -89,7 +89,9 @@ Each: the day's heading, the details panel, "To go out", its lines, PC and phone
 
 12 of 12 runs as asked. A brief change over eight flights: one line, "and 5 more", opened by the keyboard to all eight; the Board's heading agrees.
 
-**Still to walk:** D4205's cases once more on the last code, after the readers' fixes; the leave filed again, pressed.
+**Again on af870c52f4, after the readers' fixes, the new count only (the fixes do not touch today's):** D4205's nine cases and the eight flights, the two everyday cases with people, own hours: 13 of 13 as asked. New: two trainees with no instructor, one made CAT D on Quals: 2, "Gambit · CAT, OCU → D" and "OCU with no IP … · changed".
+
+**Not pressed here, tests only:** a leave with someone's own hours deleted and filed again; a crowd's change beside a remark; a titled input under Unavailable re-timed. Chat 601's walk of the joined app can take them.
 
 ## The reads
 
