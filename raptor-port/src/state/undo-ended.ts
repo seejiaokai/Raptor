@@ -24,7 +24,7 @@ const rosterRow = (c: Change): boolean => {
   return c.collection === 'lw.postouts' || c.collection === 'lwx.profile' || (c.collection === 'people' && (!b || !a || !!b.archived !== !!a.archived || !!b.deleted !== !!a.deleted))
 }
 function laterOf(by: UndoEntry): EndedNote['later'] {
-  const facts = accessFacts(by.forward), has = (...k: FactKind[]) => facts.some(f => k.includes(f.kind))
+  const kinds = new Set(accessFacts(by.forward).map(f => f.kind)), has = (...k: FactKind[]) => k.some(x => kinds.has(x))
   return has('squadron') ? 'squadron' : has('at', 'place', 'placeName', 'placeTz') ? 'place' : has('callsign') || by.forward.some(rosterRow) ? 'roster' : 'access'
 }
 

@@ -125,6 +125,7 @@ function walk(seed: number, who: Walker, len: number, tally: Record<string, numb
       if (m) {
         tally.ways = (tally.ways ?? 0) + 1
         const from = UNIT, to = units().find(u => u.num === m[2])?.id, d = m[1]!.toLowerCase() as 'undo' | 'redo'
+        // eslint-disable-next-line react-doctor/js-set-map-lookups -- the squadrons of a walk, two or three
         if (!to || to === from || !sq().includes(to)) bad(`B: the way leads nowhere: ${r}`)
         if (depth > 6) bad(`B: the way never ends: ${r}`)
         rawEnter(to!); const got = settle(d, depth + 1); if (got === 'held') { rawEnter(from); return got } if (got !== 'goes') bad(`B: sent to ${n(to!)}, and there it is ${got}`); rawEnter(from); last = ''; continue
