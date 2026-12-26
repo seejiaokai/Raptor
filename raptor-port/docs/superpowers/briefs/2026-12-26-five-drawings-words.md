@@ -1,6 +1,6 @@
 # The words of the five drawings, for the builder (26 Dec 26, chat 599)
 
-The drawings: `raptor-port/docs/mock/2026-12-26-five-drawings/`, put to him as Question A, not approved yet. Drafted by one Opus, reviewed by two others, then read by a fresh Fable on his *"yes, have fable review the wording"* (one read only). The host checked its three main points in the code and took them all.
+The drawings: `raptor-port/docs/mock/2026-12-26-five-drawings/`, APPROVED by him 26 Dec 26, all five as drawn, *"A yes"* (D4611). Drafted by one Opus, reviewed by two others, then read by a fresh Fable on his *"yes, have fable review the wording"* (one read only). The host checked its three main points in the code and took them all.
 
 **The words as drawn now**
 - 1a: "Can't undo that, because you've changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note."
