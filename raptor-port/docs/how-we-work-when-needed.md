@@ -199,7 +199,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Choosing and comparing models
 
-- A helper for a records fix, drawing or page check starts as type `lean-helper`: no rule files, the rules that apply in its order; all other helpers start with them. The agent's readings: the ordering chat writes those rules in (a page check's, the checker); never for a line stating a ruling or a rule [D4618].
+- A helper for a records fix, drawing or page check starts as type `lean-helper`: no rule files, the rules that apply in its order. Others start as before. The agent's readings: the chat writes them in (a page check's, the checker); never for a ruling's or rule's words; type unknown, an ordinary one [D4618].
 - A piece already handed to Astra or Fable when a chat learns of Model C finishes as ordered. The next piece starts on Model C, and an order written but not started goes to Opus (the agent's readings). Look at the Claude cost again when the doubled usage ends, 4 Jan 27, about 8 am his time [D4340, D4597].
 - Keep a running score of the best model mix for each kind of job, from history. Adjust the mix to it, and test again when new models come out [D4125, D4340, D4597].
 - The next suitable new medium-risk job is built twice, by Opus 5.6 and by Astra, from one work order, apart and blind, with the same readers and walk for both. Only the better build ships, and later faults count against it [D4124, D4340, D4597].
