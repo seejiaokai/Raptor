@@ -362,8 +362,9 @@ describe('where a tap goes', () => {
     after(() => put('many', 'yeti')); expect(taps()).toEqual({ 'Safety brief': `g:${WED}.${row()}.x2` })
     after(() => setPeople(rec('many'), ['pike', 'yeti', 'rocky'])); expect(taps()).toEqual({ 'Safety brief': [`g:${WED}.${row()}.x0`, `g:${WED}.${row()}.x1`][wed().ground[row()].more.indexOf('yeti')] })
     after(() => setPeople(rec('one'), ['yeti'])); expect((dayPendingItems(WED)[0] as any).jump, 'the one in the name box: his cell and no more').toEqual([`g:${WED}.${wed().ground.findIndex((g: any) => g.src === 'one')}`])
-    /* one who has left: the row's name box */
-    after(() => take('many', 'pike')); expect((dayPendingItems(WED)[0] as any).jump).toEqual([`g:${WED}.${row()}`, `gr:${WED}.${row()}.prog`])
+    /* one who has left: a place of the row nobody holds, so its people box, before the row's name box, where the first man still on it
+       stands (27 Dec 26, as the count joined the two-squadron work: the find of chat 593's walk, D733) */
+    after(() => take('many', 'pike')); expect((dayPendingItems(WED)[0] as any).jump).toEqual([`g:${WED}.${row()}.x${wed().ground[row()].more.length}`, `g:${WED}.${row()}`, `gr:${WED}.${row()}.prog`])
     after(() => put('un', 'yeti')); expect(taps()).toEqual({ 'Unav meet': 'iu:un~yeti' })
     after(() => take('un', 'wolf')); expect(taps(), 'gone from the list: the first man still there is not him').toEqual({ 'Static · Unav meet': undefined })
     after(() => { take('un', 'wolf'); flight().aircraft[0].w = 'wolf' }); expect(taps()).toEqual({ Static: `${WED}.0.0.0.w` })
