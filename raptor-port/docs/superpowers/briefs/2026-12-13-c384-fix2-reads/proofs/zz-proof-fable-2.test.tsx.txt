@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+// Proofs 2 and 3 (fix round 2, B2's kind): an input someone else moves to another day and back, never seen.
+// A detail's line is kept per DAY, as the days stood when the line was written — so the day the input comes back to
+// reads a detail it never carried there (proof 2: a count for nothing), and misses one changed while the input was
+// away (proof 3: no count for a real change).
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, weekNew } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const TUE = 1, THU = 3
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const meeting = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const week = () => [0, 1, 2, 3, 4, 5, 6].map(d => chgDayNew(d))
+const file = async () => {
+  const wk = weekDates(CURWEEK)
+  const draft = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...draft, start: wk[THU]! })).toBe(true); await settle()
+  return wk
+}
+const save = async (change: Record<string, unknown>) => {
+  expect(commitInput(meeting(), { ...draftOf(meeting()), ...change }, [PID.ranger])).toBe(true); await settle()
+}
+
+describe('an input moved away and back by someone else, never seen', () => {
+  it('proof 2 — moved with a remark (one save), the remark taken out there, moved back: all as Saber left it, nothing new', async () => {
+    as('saber'); const wk = await file()
+    expect(week(), 'his own filing').toEqual([0, 0, 0, 0, 0, 0, 0])
+    as('hunter')
+    await save({ start: wk[TUE]!, remarks: 'Moved for the visit' })   // ONE save: the day and the remark
+    await save({ remarks: '' })                                       // on Tuesday: the remark taken out again
+    await save({ start: wk[THU]! })                                   // back to Thursday
+    as('saber')
+    expect(draftOf(meeting()), 'the input is exactly as Saber filed it').toMatchObject({ start: wk[THU]!, remarks: '', sTime: '09:00', eTime: '10:00' })
+    expect(week(), 'a change and its put-back Saber never saw (D3466, D3462)').toEqual([0, 0, 0, 0, 0, 0, 0])
+    expect(weekNew(), 'and the clock').toBe(0)
+  })
+  it('proof 3 — moved, a remark added there, moved back: Thursday\'s input is not as Saber left it, "1 new"', async () => {
+    as('saber'); const wk = await file()
+    as('hunter')
+    await save({ start: wk[TUE]! })                    // to Tuesday
+    await save({ remarks: 'Bring the folder' })        // on Tuesday: a remark
+    await save({ start: wk[THU]! })                    // back to Thursday
+    as('saber')
+    expect(draftOf(meeting()), 'back on Thursday, with a remark Saber never saw').toMatchObject({ start: wk[THU]!, remarks: 'Bring the folder' })
+    expect(chgDayNew(THU), 'the input on Thursday differs from what Saber last knew (D3466, D3956)').toBe(1)
+    expect(weekNew(), 'and the clock').toBe(1)
+  })
+  it('the control — the same remark added without the two moves reads "1 new"', async () => {
+    as('saber'); await file()
+    as('hunter')
+    await save({ remarks: 'Bring the folder' })
+    as('saber')
+    expect(chgDayNew(THU)).toBe(1)
+  })
+})

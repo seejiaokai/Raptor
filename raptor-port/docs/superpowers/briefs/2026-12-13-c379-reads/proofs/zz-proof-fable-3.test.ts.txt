@@ -1,0 +1,26 @@
+/* PROOF (fable, 3): an input's OIL answer changed by someone else from one part-answer to another (Tue earns → Wed earns)
+   writes its line with `from` and `to` BOTH "earns part OIL" (state/changelines.ts oilWords) and no `pv`. The count's
+   place `inp:<id>:oil` then reads "from === to" (ui/changesmodel.ts newPlaces) and the change counts NOTHING — where
+   main counted the line (1 new). The documents line was given a `pv` for exactly this ("1 document → 1 document"). */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ELOG, elogClear, elogFlush, type ELogRow } from './engine/editlog'
+import { setCurWeek } from './engine/waves'
+import { dayCounts } from './ui/changesmodel'
+import { changeLinesFor } from './state/changelines'
+
+const ME = 'stiff', TUE = '2026-07-14'
+const isNew = (r: ELogRow) => r.pid !== ME
+beforeEach(() => { elogClear(); setCurWeek('13/07/2026') })
+
+describe('an input\'s OIL answer changed from one part-answer to another, by someone else, unseen', () => {
+  it('the real writer: the line is written, and it must count 1 new', () => {
+    const b = { iid: 'i1', p: 'ranger', type: 'Duty', date: 'Jul 14', endDate: 'Jul 15', yr: 2026, allday: true, oil: { '2026-07-14': 1, '2026-07-15': 0 } }
+    const a = { ...b, oil: { '2026-07-14': 0, '2026-07-15': 1 } }
+    changeLinesFor({ origin: 'user', type: 'inputs.save', seq: 7, changes: [{ collection: 'inputs', id: 'i1', before: b, after: a }] } as any)
+    elogFlush()
+    const lines = ELOG.rows.filter(r => r.pl === 'inp:i1:oil')
+    console.log(JSON.stringify(ELOG.rows.map(r => ({ lbl: r.lbl, pl: r.pl, pv: r.pv, from: r.from, to: r.to, date: r.date, end: r.end, pid: r.pid }))))
+    expect(lines.length, 'the OIL line was written').toBe(1)
+    expect(dayCounts(isNew)[TUE]?.fresh, 'someone else changed which day earns OIL: 1 new').toBe(1)
+  })
+})

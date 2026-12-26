@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+/* PROOF (fable 5): Saber signs CUR CK. Hunter changes the day (unseen), which empties the box with no line — the count
+   rightly reads 1 (the change; "a box emptied this way never counts by itself"). Hunter then signs the box himself and
+   clears it again, never seen: the box shows exactly what it showed before those two presses (empty), yet the day now
+   reads 2. D3462 / D3461: a change and its put-back you never saw show nothing.
+   Cause: changesmodel.ts newPlaces — the box's "what you last knew" stays Saber's own name through the silent emptying
+   (A23's catch-up runs only for a content edit that is KNOWN to the reader), so any unseen line on the box afterwards
+   makes it differ from the empty box on screen. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew } from './ui/changesmodel'
+import { SCHED, signShown } from './engine/publish'
+import { applyDrop, setDrag } from './ui/drag'
+import { writeSign } from './ui/oilsign'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
+const cellOn = (row: number): HTMLElement => { const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`; document.body.append(cell); return cell }
+const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0)).toBe(true) }
+
+describe('a sign-off box signed and cleared by someone else, never seen, after the day moved out from under your name', () => {
+  it('counts nothing more than the day\'s change', async () => {
+    as('saber')
+    writeSign(FRI, 'cur', PID.saber); await settle()
+    as('hunter')
+    fromCrewList(PID.ranger, freeRows()[0]!); await settle()
+    expect((signShown(FRI) as any).cur || '', 'the change emptied Saber\'s box').toBe('')
+    as('saber')
+    const before = chgDayNew(FRI)
+    expect(before, 'the man put on, unseen — the emptied box does not count by itself').toBe(1)
+    as('hunter')
+    writeSign(FRI, 'cur', PID.hunter); await settle()
+    writeSign(FRI, 'cur', ''); await settle()
+    expect((signShown(FRI) as any).cur || '', 'the box is empty again, as before the two presses').toBe('')
+    as('saber')
+    expect(chgDayNew(FRI), 'a sign-off and its clearing Saber never saw').toBe(before)
+  })
+})

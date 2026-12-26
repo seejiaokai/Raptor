@@ -9357,6 +9357,13 @@ In Edit quals with the page scrolled down, each heading in the pinned row under 
 **What came before:** the heights job it follows ([INTIME-BOX-HEIGHTS], D4315, D4316: `500 FT` kept a height in these lines) was stopped by him before it went live, as nobody types heights there; its work and records stay on the branch `claude/intime-heights-521` (pull request 1027, closed unmerged). **The draft count's branch** (`claude/draft-count-handover-360`) still carries an item [INTIME-BOX-HEIGHTS] and names D4315 in D4314's row: when it next takes `main` in, that item goes, D4314's row points to D4317, its page line's last words on the In-time box ("to be fixed [INTIME-BOX-HEIGHTS]") become "left as it is (D4317)", and its own `noClock` stays.
 
 
+*Moved here 2026-12-23 by backlog-archive.mjs ([INTIME-BOX-HEIGHTS]). Forward facts: `.claude/decisions-full/scheduler.md`.*
+
+### [INTIME-BOX-HEIGHTS] A height typed in a wave's In-time line turns into a time (found 22 Dec 26, chat 519) — DONE: STOPPED by him, 22 Dec 26, never live (D4317)
+**STOPPED by him, 22 Dec 26, never live** (recorded on `claude/intime-glued-time-532`, pull request 1031): nobody types heights in an In-time line. Nothing is built here. This item goes, and D4314's row and page line point to that ruling, once that branch is on `main`.
+**What:** the In-time box rewrites any three or four digits it takes for a time, before it saves them: "500 FT" becomes "05:00 FT", "FL 240" "FL 02:40", "FL100-250" "FL100-02:50", "500-1000 FT" "05:00-10:00 FT", "121.500" "01:21.05:00". Where no real time stands before it in the line, the app also takes it as that formation's in-time, which crew rest reads.
+By his D4314 a height is never a time. "FL240", "A200" and "A22" are safe; the Traffic box rewrites nothing. **Seen** by running the app's own reader on each, and read in the code; not tried on screen. **Where:** `raptor-port/src/engine/reporting.ts` (`intimeFold`, `intimeTime`), called by `src/ui/textedit.ts` and `src/ui/html.ts`; `noClock` beside them already knows a height (the draft count's branch).
+**Weight:** the rules engine reads it (crew rest), so high risk: its own check. The draft count's in-time lines hold D4314 fully only once this is done. **Older than the draft count's work.** Asked of him 22 Dec 26, the agent recommending the fix.
 *Moved here 2026-12-24 by backlog-archive.mjs ([CLOUD-WALK-THINKING]). Forward facts: `.claude/decisions-full/how-we-work.md`, `raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md`.*
 
 ### [CLOUD-WALK-THINKING] High thinking by default: the chats he opens, and walks in Claude's cloud (his D4486, filed 23 Dec 26) — OPEN
@@ -9429,4 +9436,23 @@ In Edit quals with the page scrolled down, each heading in the pinned row under 
 ### [PINCH-PAGE-LEFT] A page left in the middle of a zoom (from a code read, 23 Dec 26; not reproduced)
 **DONE 26 Dec 26, pull request 1072, live on his "merge live" (chat 598).** Real on the Leave War grid only.
 Ctrl+scroll on the Leave War and press another tab within about 0.2 seconds, or put a third finger on a tab: `finish()` in `src/ui/pinchzoom.ts` still writes the zoom, measured off a page no longer drawn, and hands what is left of the scroll to the page he went to. The Leave War's month lines and outline right themselves on return (a browser test holds it). The design is ready: `finish()` returns when its page is not drawn, so he comes back to the grid as it was; its tests first, and nothing fixed if none fails. Shared by the Leave War, Quals, the board, the OIL tab and Balances. **Place:** low; its own small check across the five.
+
+*Moved here 2026-12-26 by backlog-archive.mjs ([VIEWONLY-CHANGE-JUMP]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [VIEWONLY-CHANGE-JUMP] View-only Sched cannot go to a change its own list names (found 22 Dec 26, chat 527, by the In-time heights walk) — OPEN
+**DONE 26 Dec 26, pull request 965, live on his "merge live" (chats 595 and 598).** Every kind of change lands, a member and an admin, desktop and phone.
+**What:** on View-only Sched pick "Working draft — not issued", tap "1 pending", tap a changed In-time line: "That detail is not shown on this page", the page not moving, though the line is drawn further down; an admin and a member alike. By D99 and D107 a tap takes the view to the change. **Seen** by a walker with an In-time line (both sizes) and a formation's MSN box (desktop); Edit Schedule and the board go there. **Where:** `raptor-port/src/ui/interactions.ts jumpToChange` looks for the cell through `histbubble.ts findHistCell`, by the address an editable box carries; the read-only drawing prints none. **Repeated by the host** 22 Dec 26 (chat 532), an ordinary In-time line, desktop. **Met again** 25 Dec 26 (chat 590's walk): a "Day note" line too, a member, phone and desktop. **To do:** which kinds of change it covers, a failing test, the fix. **Met with ordinary lines, so it stays though the heights job was stopped (D4317).**
+
+
+*Moved here 2026-12-26 by backlog-archive.mjs ([SIM-OVERLAP-WARN]). Forward facts: `raptor-port/docs/superpowers/specs/2026-11-16-multi-sqn-detachment-design.md`.*
+
+### [SIM-OVERLAP-WARN] Two sessions overlapping on one sim raise no warning (his D2181, 17 Nov 26, chat 103)
+**What:** on a day's schedule, two sessions on the same sim (AMT or OFT) at overlapping times — e.g. OFT 09:00–10:30
+and 10:00–11:00 — raise nothing: the checks compare people, never the device (host-checked in
+`raptor-port/src/engine/validate.ts`, 17 Nov 26). His D2181: overlapping sessions on one sim are warned, from one
+squadron or two. **Steps:** tests first; the warning's words and look drawn and shown to him before the build (D1625,
+something new he will see); a short walk. The cross-squadron half waits for the multi-squadron build ([MULTI-SQN-DESIGN]).
+**Place:** the schedule's next batch.
+**DRAWN 26 Dec 26 (chat 598), waiting for his yes to the look:** drawing 1 on https://claude.ai/artifact/Q5vrA7cvDZkFJiUtZEfiPS (private to him), branch `claude/drawings-598`, `raptor-port/docs/mock/2026-12-26-sim-overlap-insights-key/`, no pull request: it joins the branch that builds it.
+**CLOSED 26 Dec 26 by his D4582 (chat 600): no such warning, nothing to build; the drawing is not used.** The half that stays, the other squadron's sessions showing on yours, is under [MULTI-SQN-DESIGN].
 

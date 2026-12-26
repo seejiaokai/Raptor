@@ -1,0 +1,30 @@
+// @vitest-environment jsdom
+/* the finding by pressed buttons alone: "+ In-time", the wave's Auto sort, the line's x */
+import { it, expect } from 'vitest'
+import { useMsqWorld, signInAs } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ELOG } from '../engine/editlog'
+import { ensureRowIds } from '../engine/rowids'
+import { afterSchedMutate } from '../state/store'
+import { routeClick } from './interactions'
+import { setPage, setBoardDay } from '../state/view'
+import { markSeen } from '../state/changes'
+import { boardMbtn } from './board'
+import { chgDayNew, weekRows } from './changesmodel'
+import { chgDayNew as oldNew } from './zz-seat1-oldmodel'
+
+useMsqWorld()
+const F = 4, w = () => (DAYS[F] as any).waves[0]
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(F) }
+const press = (data: Record<string, string>, go: (e: any) => void) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); go({ target: b, stopPropagation() {}, preventDefault() {}, detail: 1 }); b.remove() }
+it.each([true, false])('S1h: by buttons alone, Auto sort pressed %s', async sorts => {
+  as('saber')
+  ;(DAYS[F] as any).waves = [{ label: 'AM', night: false, intimes: ['VL IN TIME 14:20'], traffic: [], formations: [{ cs: 'RU', msn: 'ACM', to: '14:00', ld: '15:00', aircraft: [{ p: '', w: '', area: '', rmks: '', opts: {} }] }, { cs: 'VL', msn: 'BFM', to: '15:00', ld: '16:00', aircraft: [{ p: '', w: '', area: '', rmks: '', opts: {} }] }] }]
+  ensureRowIds(DAYS); afterSchedMutate(); await settle(); markSeen(weekRows()); expect(chgDayNew(F)).toBe(0)
+  press({ itadd: `${F}|0` }, routeClick); await settle(); expect(w().intimes.length).toBe(2); const hers = w().intimes[1]
+  if (sorts) { press({ sortsec: `w.${F}.0` }, boardMbtn); await settle(); expect(w().intimes[0]).toBe(hers) }
+  as('hunter'); press({ itdel: `${F}|0|${w().intimes.indexOf(hers)}` }, routeClick); await settle(); expect(w().intimes).toEqual(['VL IN TIME 14:20'])
+  as('saber'); console.log('LINES', ELOG.rows.slice(-3).map(r => `${r.lbl}: ${r.from} > ${r.to}`), 'NEW', chgDayNew(F), 'BEFORE THIS CHANGE', oldNew(F))
+  expect(chgDayNew(F)).toBe(1)
+})

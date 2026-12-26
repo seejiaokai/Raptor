@@ -1,0 +1,154 @@
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, afterSchedMutate } from './state/view'
+import { INPUTS, placeOf } from './engine/inputs'
+import { removeInput, commitInput, commitNewInput, draftOf } from './ui/inputedit'
+import { chgDayNew, linesFor, weekNew, byItem, whoEntry } from './ui/changesmodel'
+import { weekDates, elogLoad } from './engine/editlog'
+import { acceptInput, unacceptInput } from './engine/slots'
+import { markSeen } from './state/changes'
+
+import { writeSign } from './ui/oilsign'
+import { signShown } from './engine/publish'
+import { loadWeek } from './state/store'
+import { globalUndo } from './undo/timeline'
+
+useMsqWorld()
+const thu = '2026-07-16', tue = '2026-07-14'
+const as = (who: string) => { signInAs(who); setPage('editsched') }
+const row = () => INPUTS.find(r => r.title === 'Review')!
+async function file() {
+  as('saber')
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review',
+    date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: thu })).toBe(true)
+  await Promise.resolve()
+}
+async function edit(patch: object, people: string[] = [PID.ranger]) {
+  expect(commitInput(row(), { ...draftOf(row()), ...patch }, people)).toBe(true)
+  await Promise.resolve()
+}
+
+it.each([false, true])('a restored name is new, other week open = %s', async away => {
+  await file()
+  writeSign(3, 'cur', PID.saber)
+  expect(signShown(3).cur).toBe(PID.saber)
+  if (away) loadWeek('20/07/2026')
+  await edit({ sTime: '09:30' })
+  if (away) loadWeek('13/07/2026')
+  expect(signShown(3).cur || '').toBe('')
+  expect(chgDayNew(3)).toBe(0)
+  as('hunter')
+  writeSign(3, 'cur', PID.saber)
+  await Promise.resolve()
+  as('saber')
+  elogLoad()
+  expect(signShown(3).cur).toBe(PID.saber)
+  expect(linesFor([thu]).filter(l => l.fresh)).toHaveLength(1)
+  const n = chgDayNew(3)
+  expect(markSeen(linesFor([thu]).flatMap(l => l.rows))).toBe(true)
+  expect(chgDayNew(3)).toBe(0)
+  expect(n).toBe(1)
+})
+
+it('moving a rejected meeting cannot strand a new remark on Tuesday', async () => {
+  await file()
+  as('hunter')
+  await edit({ remarks: 'Room 1' })
+  as('saber')
+  expect(unacceptInput(3, row())).toBe(true)
+  afterSchedMutate()
+  await Promise.resolve()
+  expect(chgDayNew(3)).toBe(0)
+  await edit({ start: tue })
+  expect(row().acc).toBe('r')
+  elogLoad()
+  expect(linesFor([tue]).filter(l => l.fresh)).toHaveLength(0)
+  expect(chgDayNew(1)).toBe(0)
+})
+
+it('unseen deletion and Undo of a rejected input change nothing', async () => {
+  await file()
+  expect(unacceptInput(3, row())).toBe(true)
+  afterSchedMutate()
+  await Promise.resolve()
+  as('hunter')
+  expect(removeInput(row())).toBe(true)
+  await Promise.resolve()
+  expect(globalUndo().ok).toBe(true)
+  await Promise.resolve()
+  as('saber')
+  elogLoad()
+  expect(row().acc).toBe('r')
+  const n = chgDayNew(3)
+  const fresh = linesFor([thu]).filter(l => l.fresh)
+  expect(fresh).toHaveLength(2)
+  expect(markSeen(fresh.flatMap(l => l.rows))).toBe(true)
+  expect(chgDayNew(3)).toBe(0)
+  expect(n).toBe(0)
+})
+
+it('an overseas duty put back under Unavailable is unchanged', async () => {
+  as('saber')
+  const d = draftOf({ person: PID.ranger, type: 'OD', date: 'Jul 16',
+    yr: 2026, allday: true, remarks: 'Exercise' })
+  let duty: any
+  expect(commitNewInput({ ...d, start: thu }, false, undefined, undefined,
+    r => { duty = r })).toBe(true)
+  await Promise.resolve()
+  const current = () => INPUTS.find(r => r.iid === duty.iid)!
+  expect(placeOf(current())).toBe('u')
+  as('hunter')
+  expect(unacceptInput(3, current())).toBe(true)
+  afterSchedMutate()
+  await Promise.resolve()
+  expect(placeOf(current())).toBe('r')
+  expect(acceptInput(3, current(), 'u')).toBe(true)
+  afterSchedMutate()
+  await Promise.resolve()
+  as('saber')
+  elogLoad()
+  expect(placeOf(current())).toBe('u')
+  const fresh = linesFor([thu]).filter(l => l.fresh)
+  expect(fresh).toHaveLength(2)
+  const n = chgDayNew(3)
+  expect(markSeen(fresh.flatMap(l => l.rows))).toBe(true)
+  expect(chgDayNew(3)).toBe(0)
+  expect(n).toBe(0)
+})
+
+it('extending a shared meeting must not erase the new person from the clock', async () => {
+  await file()
+  const group = [PID.ranger, PID.saber]
+  expect(commitInput(row(), draftOf(row()), group)).toBe(true)
+  await Promise.resolve()
+  as('hunter')
+  await edit({ end: '2026-07-17' }, [...group, PID.hunter])
+  as('saber')
+  elogLoad()
+  const counts = [chgDayNew(3), chgDayNew(4), weekNew()]
+  const fresh = linesFor(weekDates()).filter(l => l.fresh)
+  expect(markSeen(fresh.flatMap(l => l.rows))).toBe(true)
+  expect([chgDayNew(3), chgDayNew(4), weekNew()]).toEqual([0, 0, 0])
+  expect(counts).toEqual([2, 1, 2])
+})
+
+it('a remark brought back from next week is listed under Thursday in both views', async () => {
+  await file()
+  await edit({ start: '2026-07-21' })
+  as('hunter')
+  await edit({ remarks: 'Room 1' })
+  as('saber')
+  await edit({ start: thu })
+  elogLoad()
+  const days = weekDates()
+  const fresh = linesFor(days).filter(l => l.fresh)
+  expect(fresh).toHaveLength(1)
+  expect(chgDayNew(3)).toBe(1)
+  const item = byItem(fresh, true, days)[0]!
+  const who = whoEntry(fresh[0]!, true, days)
+  expect(markSeen(fresh.flatMap(l => l.rows))).toBe(true)
+  expect(weekNew()).toBe(0)
+  expect([item.title.split(' · ')[0], who.title.split(' · ')[0]]).toEqual(['Thu', 'Thu'])
+})

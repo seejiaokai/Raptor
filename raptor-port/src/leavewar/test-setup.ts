@@ -7,6 +7,7 @@
 // second initStore, exactly as the app's persisted Inputs do.
 import { beforeEach } from 'vitest'
 import '../testing/marks-guard'   // every validate() this suite runs is checked too ([WARN-HIDE-KEPT])
+import '../testing/histstamp-guard'   // …and every line the change history keeps is of a kind its table holds (D4204)
 import { INPUTS, filingOf, inpId } from '../engine/inputs'
 import { SEED_ABSENCES, seedWars, setMemberTodayForTests, warHolding } from './engine'
 import { inputRowFor } from './absences'

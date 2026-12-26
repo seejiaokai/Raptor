@@ -1,0 +1,52 @@
+// @vitest-environment jsdom
+/* PROOF 4 (D1, D340) — the line the patch now lists on the day the input stands on is filed under the day it was WRITTEN
+   on. In Thursday's window the input has two groups with the same heading; in the week's window a remark written while
+   the meeting stood on Tuesday of NEXT week is headed "Tue · Input · …", a day of this week the meeting never stood on.
+   (itemOf / anchorOf in ui/changesmodel.ts still take the line's own date.) */
+import { it, expect, describe, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { linesFor, byItem } from './ui/changesmodel'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+import { DAYS } from './engine/data'
+import { SCHED } from './engine/publish'
+import { weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const THU = 3, thu = '2026-07-16'
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const row = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const save = async (patch: object) => { expect(commitInput(row(), { ...draftOf(row()), ...patch }, [PID.ranger])).toBe(true); await settle() }
+const story = async () => {
+  as('saber')
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: thu })).toBe(true); await settle()
+  as('hunter')
+  await save({ start: '2026-07-21' }); await save({ remarks: 'Bring the folder' }); await save({ start: thu })
+  as('saber')
+}
+
+describe('PROOF 4 — where the window files the remark written while the meeting stood in next week', () => {
+  it('Thursday\'s window: the meeting is ONE item (D340), the remark under it', async () => {
+    await story()
+    const groups = byItem(linesFor([thu]), false, [thu])
+    const mine = groups.filter(g => g.title === 'Input · Ranger · Review')
+    expect(mine.flatMap(g => g.entries).some(e => e.to === 'Bring the folder'), 'the remark is listed on Thursday').toBe(true)
+    expect(mine.length, 'groups headed "Input · Ranger · Review" in Thursday\'s window').toBe(1)
+  })
+  it('the week\'s window: no heading names Tuesday — the meeting never stood on this week\'s Tuesday', async () => {
+    await story()
+    const wk = weekDates(CURWEEK)
+    const titles = byItem(linesFor(wk), true, wk).map(g => g.title)
+    expect(titles.filter(t => t.startsWith('Tue · ')), 'headings that say Tuesday').toEqual([])
+  })
+})

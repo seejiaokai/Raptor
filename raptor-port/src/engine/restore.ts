@@ -1,6 +1,12 @@
 import { whoId } from './people'
 import { parseHM, hhmm } from './time'
 import { noteText } from './note'
+import type { Wave } from './schema'
+
+/* The week's label and the Board's kind picker edit the same place. History and pending compare it alike. */
+export function waveValue(w:Wave,label=w.label){
+  return String(label??'')+'␟'+(w.night?1:0)+'␟'+String(w.kind??'')+'␟'+(w.standalone?1:0)+'␟'+(w.noconf?1:0);
+}
 /* =====================================================================
    THE SLOT-KEY GRAMMAR WALKER (dayKeys)
    Phase 2 removed restoreDayVersion (the in-place rollback take-back): the
@@ -72,7 +78,7 @@ export function dayKeys(d:any,di:any){
        header, and no longer needs a canonicalContent-only wx: synthetic.
        `wasNight` (D4459: a night wave turned SC, AVALON or BB, kept so it can turn back) stays OUT: no page shows it,
        so by itself it is no change to what went out. Turned back, it is the night flag here that says so. */
-    m.set(`wl:${di}.${gi}`,S(w.label)+'␟'+(w.night?1:0)+'␟'+S(w.kind)+'␟'+(w.standalone?1:0)+'␟'+(w.noconf?1:0));
+    m.set(`wl:${di}.${gi}`,waveValue(w));
     m.set(`it:${di}.${gi}`,J(w.intimes||[]));
     m.set(`tr:${di}.${gi}`,J(w.traffic||[]));
     (w.formations||[]).forEach((f:any,li:any)=>{

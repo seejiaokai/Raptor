@@ -361,9 +361,9 @@ describe('Decision #1 — a request filed on a published day is a working-copy p
     expect(dayHasChanges(0), 'it registers as a pending change — the count goes up').toBe(true)
     expect(notYetSigned(0), 'the working copy is now Not Yet Signed').toBe(true)
     expect(dayHTML(0, false), 'the working face carries the new request').toContain('LATEASK42')
-    expect(dayHTML(0, false), 'and the working-copy marker').toContain('Not yet signed')
+    expect(dayHTML(0, false), 'and the working-copy marker').toContain('>To sign</span>')
     expect(dayIssuedHTML(0), 'the issued face is FROZEN — the new request is not on it').not.toContain('LATEASK42')
-    expect(dayIssuedHTML(0), 'and no marker on the published face').not.toContain('Not yet signed')
+    expect(dayIssuedHTML(0), 'and no marker on the published face').not.toContain('class="nysmark')
   })
 })
 
@@ -405,12 +405,12 @@ describe('Phase 6 — "Not Yet Signed" marker (working copy only)', () => {
     flyMonday('waldo', '14:00', '15:25')
     validate()
     sign(0); setDayApproved(0, true)                     // published, clean
-    expect(dayHTML(0, false), 'clean published day: no marker on the working copy').not.toContain('Not yet signed')
-    expect(dayIssuedHTML(0), 'clean published day: no marker on the issued face').not.toContain('Not yet signed')
+    expect(dayHTML(0, false), 'clean published day: no marker on the working copy').not.toContain('class="nysmark')
+    expect(dayIssuedHTML(0), 'clean published day: no marker on the issued face').not.toContain('class="nysmark')
     ;(DAYS[0] as any).waves[0].formations[0].to = '06:00'  // unpublished amendment
     validate()
-    expect(dayHTML(0, false), 'the working copy warns that newer unsigned edits exist').toContain('Not yet signed')
-    expect(dayIssuedHTML(0), 'the published/issued face stays TRUE — no marker').not.toContain('Not yet signed')
+    expect(dayHTML(0, false), 'the working copy warns that newer unsigned edits exist').toContain('>To sign</span>')
+    expect(dayIssuedHTML(0), 'the published/issued face stays TRUE — no marker').not.toContain('class="nysmark')
   })
 
   it('is absent on a never-published (draft) day', () => {
@@ -418,7 +418,7 @@ describe('Phase 6 — "Not Yet Signed" marker (working copy only)', () => {
     setCurWeek(WK)
     flyMonday('waldo', '06:00', '07:25')
     validate()
-    expect(dayHTML(0, true), 'a draft day has no signed version to diverge from').not.toContain('Not yet signed')
+    expect(dayHTML(0, true), 'a draft day has no signed version to diverge from').not.toContain('class="nysmark')
   })
 })
 

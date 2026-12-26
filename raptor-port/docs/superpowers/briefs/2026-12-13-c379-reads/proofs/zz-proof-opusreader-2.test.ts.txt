@@ -1,0 +1,27 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ELOG, elogClear, type ELogRow } from './engine/editlog'
+import { setCurWeek } from './engine/waves'
+import { dayCounts } from './ui/changesmodel'
+
+const ME = 'stiff', HEX = 'rocky'
+const TUE = '2026-07-14'
+let n = 0
+const row = (x: Partial<ELogRow>): ELogRow => ({ seq: ++n, lineId: 'p.' + String(n).padStart(6, '0'), t: 1_000_000 + n * 1000, who: 'Hex', pid: HEX, di: 1, date: TUE, key: '', lbl: '', from: '', to: '', ...x } as ELogRow)
+const put = (...rows: ELogRow[]) => { rows.forEach(r => ELOG.rows.push(r)); ELOG.next = n + 1 }
+const isNew = (r: ELogRow) => !!r.pid && r.pid !== ME
+const fresh = () => dayCounts(isNew)[TUE]!.fresh
+beforeEach(() => { elogClear(); n = 0; setCurWeek('13/07/2026') })
+
+describe('proof 2: a Blue/Red answer on a line that is then removed', () => {
+  it('Hex adds a line, answers its mission role, removes the line — never seen: nothing new', () => {
+    put(row({ lbl: 'Line added', sect: 'day', pl: 'row:W.F|row:W.F.A', pv: ['', '1'] }))
+    put(row({ lbl: 'VIPER · mission role · x', sect: 'day', sub: 'F', fld: 'mission-role', from: 'Unresolved', to: 'Red' }))
+    put(row({ lbl: 'Line removed', sect: 'day', pl: 'row:W.F.A|row:W.F', pv: ['1', ''] }))
+    expect(fresh()).toBe(0)
+  })
+  it('Hex answers the role on an existing line, then removes the line: one thing new (the line gone), not two', () => {
+    put(row({ lbl: 'VIPER · mission role · x', sect: 'day', sub: 'F', fld: 'mission-role', from: 'Unresolved', to: 'Red' }))
+    put(row({ lbl: 'Line removed', sect: 'day', pl: 'row:W.F.A|row:W.F', pv: ['1', ''] }))
+    expect(fresh()).toBe(1)
+  })
+})

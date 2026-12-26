@@ -102,6 +102,7 @@ can do the work, Claude only where it cannot or a standing rule needs a Claude r
 | Skill-notes review, all Astra's work (chat 431, 16 Dec 26, his D4170): Astra sorted 213 notes and drafted 14 guides; a fresh Astra session and a fresh Opus read blind; Astra fixed | Astra for the work, its blind read beside a fresh Opus — each read found what the other missed | — | `D:/raptor-work/431-skill-review/read-astra.md`, `read-opus.md`, the fix round's `fixes.md` (pull request 993) | found by both: the lost round cap, the install base, question 1's unfair choice; only Astra: the installer losing work on a failed or concurrent write, earlier conclusions reaching a blind reader, six guide gaps; only Opus: the handoff guide losing "waiting for merge live is normal", the branch switch's wait step, three notes misread, a wrong close reason. 32 of 33 fixed by Astra, the host checking the fixes and the installer's 9 tests (each finding not reproduced one by one) |
 | Finding every open leftover in finished handoff notes (chat 466, [HANDOFF-TRIM], 18 Dec 26: 13 blocks, 95,000 characters) | Astra and a fresh Fable, each blind, both high, the host combining and checking every item in the files; a fresh Astra reading the finished change | — | `D:/raptor-work/466/` (`astra/report.md`, `fable/report.md`, `final/report.md`) | Both found the fourteen unanswered day-window questions and the post-in choice (d). Fable alone (389k tokens): 52 of his rulings on three branches never merged, which Astra had counted as filed on those branches or left unclear; a dead launch entry; a parked choice his D3071 had overtaken; the talon move's opening line pointing at a block about to move. Astra alone (337k): the full list of copies still on disk awaiting deletion. The fresh Astra (362k): six wrong or overstated facts in the host's new backlog text, among them a case called walked that only an automated check covered. Lesson: for "find everything" reads two blind finders beat one; each must be told a home on an unmerged branch is not "filed" |
 | Writing rule lines (22 Dec 26, his ask) | Opus 5.6 and Astra 6.3 level, a slight lean to Opus | 9.13 / 9.06 | `raptor-port/docs/superpowers/briefs/2026-12-22-rule-writing-test.md` | eight pieces, three blind judges, 40 use cases (79 of 80 right for each). Each contestant's judge preferred its own model; the neutral Fable judge picked Opus 5, Astra 1, ties 2. Each writer made slips the other's judge caught, so a cross-read is worth more than the choice of writer |
+| Judging a design question before it reaches him (Q6 of the draft count, chat 516, 22 Dec 26) | Astra and Fable, each blind, over the hosting Opus | — | `raptor-port/docs/superpowers/briefs/2026-12-22-draft-count-step1-q6-advice.md`; his D4313 | Opus (chats 510 and 516) put two answers to him and recommended A, telling him the app could not tell the two cases apart, though it reads each line's formation for crew rest and OIL. Astra and Fable, given that fact and asked for something better, each found the third answer he took. His word on it: *"seems like opus is not very bright so far. Making quite a few decision mistakes"*. For the rest of this job Astra answers each counting question blind before it reaches him. Astra 30,332 tokens, Fable 163,567 |
 
 ## Twin builds — Opus against Astra on the same new job (his D4124, 15 Dec 26)
 
@@ -113,6 +114,22 @@ against the one that shipped. No deadline — the chat that meets a suitable job
 
 | Date | Chat | Job (item) | X / Y | Faults found (serious) | Fix rounds | Time | Claude · Codex tokens | Shipped |
 |---|---|---|---|---|---|---|---|---|
+
+## The draft day's "N new" count — Astra and Fable side by side (D4075)
+
+Record here the fresh Opus reader's one-off comparison, against the same checklist for each revision — which findings of the three reads it closed, whether it left any change hidden and whether it left the branch broken between build steps. The result gives a lean only — one job, a revision with a list of fixes rather than a design from scratch, and ten of the findings being scored were Astra's own.
+
+**Result (15 Dec 26, chat 414): Fable's clearly better** — a fresh Opus, the two labelled X and Y with their names taken
+out, both as they stood before any further read. Both closed or rightly dropped every finding (0 left open each); both
+held D4074; neither left a stuck count; both missed one hidden change (a Logic-page change that empties a day's sign-off
+boxes — found by the blind read of Fable's). Fable's ahead on: a step-by-step build order, each step green (Astra's one
+large changeover); a plan another model can build from alone (Astra's terse, its tests unlisted); its readings kept
+apart from his rulings, and fairer questions (6, each with both choices' cost; Astra's 12, three with no other choice).
+Astra's ahead on the hidden-change net: its whole-suite check covered a day's sign-off book and calendar title, and it
+found three more changes that write no line (a calendar day remark, a note's people reordered, a day's notes reordered)
+— taken into Fable's design. Cost: Fable ~476k tokens (all models 51%→52%, Fable 60%→61%, other chats working); Astra
+output ~32k, input ~13.4M (nearly all cached), ~23 min; the comparison ~271k. The comparison:
+`raptor-port/docs/superpowers/briefs/2026-12-15-c406-by-detail/design-v2/compare.md`. A lean, not proof.
 
 ## Faults he found, and changes undone or redone
 

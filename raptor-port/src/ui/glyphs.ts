@@ -38,6 +38,10 @@ export const TICKET_INNER = '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 
  *  which his iPhone draws as a coloured emoji. */
 export const EYE_INNER = '<path d="M1.5 12S5 5 12 5s10.5 7 10.5 7S19 19 12 19 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/>'
 
+/** History — a clock with a counter-clockwise arrow: the top bar's and the board's History button (ui/icons.tsx HistIcon)
+ *  and, since his D3502 (11 Dec 26, [DRAFT-COUNT-HANDOVER]), a day heading's History button, the clock alone — one
+ *  drawing, so the two can never differ. A clock means History only (D1793). */
+export const HIST_INNER = '<path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3.5 2"/>'
 /** A drawing as markup, for the HTML-string builders. `cls` sizes it where it stands. */
 export function glyphSvg(inner: string, cls = 'btnglyph'): string {
   return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"`

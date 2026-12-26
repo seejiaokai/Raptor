@@ -89,8 +89,8 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   (the harness's figure): a reading of his allowance needs the host silent for the whole window, so promise one only
   when it can be.
 - **A window that opens on a filtered view** names, in the brief, the view it opens on and the one to press to see
-  the walk's own changes (8 Nov 26: the change history opens on "New to you", and the walker's own changes were not new
-  to it — "All changes" showed them).
+  the walk's own changes (from Edit Schedule the changes window opens on "Affects schedule", which leaves out a leave
+  balance or a grade the walk changed: "Everything" shows them).
 - **A scenario with an EXPECTED line is PASS or FAIL** (the order's §4), and its EXPECTED line was checked against the
   rulings before the brief left (the order's §4, "Before a brief leaves").
 - **A helper's own copy holds no old walk pictures** (his D2290, D2292, 22 Nov 26 — `scripts/lean-copy.mjs`, which

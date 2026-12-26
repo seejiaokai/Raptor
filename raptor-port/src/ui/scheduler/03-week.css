@@ -482,7 +482,8 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
    "To go out" tab ([DRAFT-PENDING], D168 — the pop-up under the chip is gone; its lines are the same). */
 .cw-out .pl-head{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);margin:0 2px 8px;flex:0 0 auto}
 .cw-out .pl-head .verchip{font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:5px}
-.cw-out .pl-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto}
+/* .pl-list is no scroll box of its own: the window's list (.cw-body) scrolls it. Given overflow and overscroll-behavior here
+   it had nothing to scroll, yet kept the mouse wheel over every line (the fit check of 25 Dec 26, his answer 2). */
 .cw-out .pl-item{display:grid;grid-template-columns:1fr auto;gap:1px 10px;width:100%;text-align:left;
   padding:7px 8px;border-radius:7px;background:none;border:0;font:inherit;color:inherit}
 .cw-out button.pl-item{cursor:pointer}
@@ -511,9 +512,17 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 .cw-out .pl-foot:empty{display:none}
 /* THE BRIEF MARK a jump leaves on the change it lands on (D99, D107 — the one "take me to this change",
    interactions.ts): a ring in the colour of the AL the day's changes go out as, fading, then gone. */
-.chgflash{animation:chgflash 1.4s ease-out 1;border-radius:5px}
-@keyframes chgflash{0%{box-shadow:0 0 0 3px var(--chgc,#E5C24A)}70%{box-shadow:0 0 0 3px var(--chgc,#E5C24A)}100%{box-shadow:0 0 0 3px transparent}}
-@media (prefers-reduced-motion:reduce){.chgflash{animation-duration:1.4s;animation-timing-function:steps(1,end)}}
+/* AN OUTLINE OVER THE SHADOW, SO NOTHING IN THE BOX OR BESIDE IT HIDES IT (25 Dec 26): an outline is painted over what
+   stands in the box — a puck's own warning ring was drawn over the shadow. The shadow stays under it for the width: at his
+   PC's 125% the browser rounds an outline down to whole dots, a shadow not. The z-index lifts it over the row that
+   follows, whose ground covered an In-time box's foot; :where keeps any place of the box's own. .chgroom: a cell that
+   would cut it lets it out while it shows (interactions.ts cutting). */
+.chgflash{animation:chgflash 1.4s ease-out 1;border-radius:5px;z-index:5}
+:where(.chgflash){position:relative}
+.chgroom{overflow:visible!important}
+@keyframes chgflash{0%,70%{outline:3px solid var(--chgc,#E5C24A);outline-offset:0;box-shadow:0 0 0 3px var(--chgc,#E5C24A)}100%{outline:3px solid transparent;outline-offset:0;box-shadow:0 0 0 3px transparent}}
+/* less motion: no animation runs at all (09-week-responsive.css), so the ring stands steady and goes with its class */
+@media (prefers-reduced-motion:reduce){.chgflash{outline:3px solid var(--chgc,#E5C24A)!important;box-shadow:0 0 0 3px var(--chgc,#E5C24A)!important}}
 /* PUBLISH DAY is the primary action on a day, so it wears the same blue as the
    banner buttons rather than looking like one more grey chip. Published flips it
    green (and it is then the reopen control); unsigned darkens it — see the
@@ -526,7 +535,7 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 /* .dstat .dver is the VIEW page's own select (viewDraftSelHTML / viewVerSelHTML);
    the edit surfaces no longer carry a select (the plans selector replaced it,
    15 Sep 26). */
-.dstat .dver{font-family:inherit;font-size:11px;font-weight:600;color:var(--ink);
+.dstat .dver,.dhver .dverroom{font-family:inherit;font-size:11px;font-weight:600;color:var(--ink);
   background:var(--panel-2);border:1px solid var(--edge-2);border-radius:8px;padding:3px 6px;cursor:pointer}
 /* the whole day wears the version's colour while previewing, dashed — the same
    dashed-vs-solid grammar the pending marks use: dashed means "not the issued

@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+/* PROOF (fable 4): a Blue/Red answer's place is owned by its LINE alone (changesmodel.ts owners — `role` → [the line's
+   id]), so a removed line takes it away (A12) but a removed WAVE does not: the wave's removal names the wave's id only,
+   the answer's line is never "covered", and the day counts the answer beside the wave that took it away.
+   Saber knows the wave and its line. Hunter answers Red, then removes the whole wave, never seen: one thing is new
+   (the wave is gone) — "a removed row takes its details with it" (the count's own rule, A21d / A12). */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { ensureRowIds } from './engine/rowids'
+import { setMissionTracking } from './engine/insights-config'
+import { roleTarget, setMissionRole } from './state/mission-roles'
+import { writeText } from './state/store'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { boardMbtn } from './ui/board'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as any); b.remove() }
+
+describe('a removed wave takes its lines\' Blue/Red answers with it', () => {
+  it('Hunter answers Red on a line Saber knows, then removes its wave: "1 new", not 2', async () => {
+    as('saber')
+    setMissionTracking(true)
+    ;(DAYS[FRI] as any).waves.push({ label: '1', night: false, intimes: [], formations: [] })
+    ensureRowIds(DAYS)
+    const gi = (DAYS[FRI] as any).waves.length - 1
+    press({ gline: `${FRI}.${gi}` })
+    const fs = (DAYS[FRI] as any).waves[gi].formations, i = fs.length - 1
+    writeText(`ff:${FRI}.${gi}.${i}.msn`, 'ACM')
+    writeText(`fr:${FRI}.${gi}.${i}.0`, 'DS for EAGLE')
+    await settle()
+    expect(chgDayNew(FRI), 'all his own work').toBe(0)
+    as('hunter')
+    expect(setMissionRole(roleTarget(FRI, fs[i].rid)!, 'red')).toMatchObject({ ok: true }); await settle()
+    as('saber')
+    expect(chgDayNew(FRI), 'the answer, unseen').toBe(1)
+    as('hunter')
+    press({ gdel: `${FRI}.${gi}` }); await settle()
+    expect((DAYS[FRI] as any).waves.length, 'the wave is gone').toBe(gi)
+    as('saber')
+    expect(chgDayNew(FRI), 'the wave is gone, and its line\'s answer with it').toBe(1)
+  })
+})

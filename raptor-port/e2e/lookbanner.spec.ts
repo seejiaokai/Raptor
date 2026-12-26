@@ -405,19 +405,23 @@ for (const hidden of [true, false]) {
     await lookAtOtherPlan(page, false)
     const button = page.locator(`${WEEK_BAR} [data-draftgo]`)
     await button.focus()
+    // D3498 puts the selector at the right end. Focus Switch in sight before scrolling both out together.
+    await expect(button).toBeInViewport({ ratio: 1 })
     const before = await button.evaluate((button, hidden) => {
       const week = document.querySelector('#eWeek')!
       const selector = week.querySelector('[data-planmenu="0"]')!
       const box = week.getBoundingClientRect()
-      const r = selector.getBoundingClientRect()
+      const r = selector.getBoundingClientRect(), sw = button.getBoundingClientRect()
       // Even in the clear case, slide the day's front edge off screen to catch an unnecessary day jump.
-      week.scrollBy({ left: Math.ceil((hidden ? r.right + 12 : r.left - 20) - box.left), behavior: 'instant' })
+      const edge = hidden ? Math.max(r.right, sw.right) + 12 : Math.min(r.left, sw.left) - 20
+      week.scrollBy({ left: Math.ceil(edge - box.left), behavior: 'instant' })
       const s = selector.getBoundingClientRect(), b = button.getBoundingClientRect()
       return { x: week.scrollLeft, past: s.right <= box.left, clear: s.left >= box.left + 4,
-        switchVisible: b.left >= box.left && b.right <= box.right }
+        switchPast: b.right <= box.left, switchVisible: b.left >= box.left && b.right <= box.right }
     }, hidden)
     expect(before.x).toBeGreaterThan(20)
-    expect(before).toMatchObject({ past: hidden, clear: !hidden, switchVisible: true })
+    expect(before).toMatchObject({ past: hidden, clear: !hidden, switchPast: hidden, switchVisible: !hidden })
+    await expect(button).toBeFocused()
     await page.keyboard.press('Enter')
     await selectorInSight(page, '#eWeek', 0)
     const x = await page.locator('#eWeek').evaluate(week => week.scrollLeft)

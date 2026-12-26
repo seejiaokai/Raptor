@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { ELOG, weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { boardMbtn } from './ui/board'
+import { chgDayNew } from './ui/changesmodel'
+import { writeText } from './state/store'
+import { SCHED } from './engine/publish'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as any); b.remove() }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+
+describe('proof 1: a note added, typed and removed by someone else, never seen', () => {
+  it('reads nothing new', async () => {
+    as('hunter')
+    press({ nadd: `${FRI}` }); await settle()
+    const ni = (DAYS[FRI] as any).notes.length - 1
+    writeText(`dn:${FRI}.${ni}`, 'BRING THE KEYS'); await settle()
+    as('saber')
+    const mid = chgDayNew(FRI)
+    as('hunter')
+    press({ ndel: `${FRI}.${ni}` }); await settle()
+    as('saber')
+    console.log('before removal', mid, 'after removal', chgDayNew(FRI), ELOG.rows.slice(-3).map(r => [r.lbl, r.key, r.pl, r.pv]))
+    expect(chgDayNew(FRI), 'a note added, typed, removed — never seen').toBe(0)
+  })
+})

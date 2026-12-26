@@ -130,7 +130,8 @@ export function saveCut(set: CutSet, r: CutRule, unit: string = UNIT): CutSave {
 /* ANOTHER SQUADRON'S CUT-OFF: one write of THAT squadron's whole `rules` record — every other value and hard kind it holds
    kept as stored, a value back at the standard taken out of it, as rulesSave stores only what differs — so it is one
    `settings.rules` command and one Undo step, judged as an admin of that squadron by the gate. VCONF and the checks are
-   the loaded squadron's and are left alone. */
+   the loaded squadron's and are left alone. Who last changed that squadron's brief setting and OIL settings (`by`) is not
+   handed over here: the command keeps it (people-settings-commit.ts). */
 function saveCutOf(unit: string, next: Record<string, number>): CutSave {
   const cur = rulesOf(unit)
   const keys = Object.keys(next).filter(key => cur[key] !== next[key])

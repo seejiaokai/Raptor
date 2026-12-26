@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage } from './state/view'
+import { chgDayNew, weekNew, linesFor } from './ui/changesmodel'
+import { markSeen } from './state/changes'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+
+useMsqWorld()
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched') }
+const row = () => INPUTS.find(r => r.title === 'Review')!
+const save = async (patch: object) => {
+  expect(commitInput(row(), { ...draftOf(row()), ...patch }, [PID.ranger])).toBe(true)
+  await Promise.resolve()
+}
+const thu = '2026-07-16'
+const file = async () => {
+  as('saber')
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review',
+    date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: thu })).toBe(true)
+  await Promise.resolve()
+}
+
+it('Mark all as seen clears the week after a meeting returns with a remark', async () => {
+  await file()
+  as('hunter')
+  await save({ start: '2026-07-21' })
+  await save({ remarks: 'Bring the folder' })
+  await save({ start: thu })
+  as('saber')
+  const dates = Array.from({ length: 7 }, (_, i) => '2026-07-' + (13 + i))
+  const fresh = () => linesFor(dates).filter(l => l.fresh)
+  expect(chgDayNew(3)).toBe(1)
+  expect(markSeen(fresh().flatMap(l => l.rows))).toBe(true)
+  await Promise.resolve()
+  expect(fresh()).toHaveLength(0)
+  expect([chgDayNew(3), weekNew()]).toEqual([0, 0])
+})

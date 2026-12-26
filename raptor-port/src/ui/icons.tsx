@@ -6,7 +6,7 @@
    Lucide-style line glyphs sized by `.btnglyph`. */
 
 import { PEN_INNER } from './pen'
-import { GEAR_INNER, REORDER_INNER, TEMPLATES_INNER, RESET_INNER, PHONE_INNER, DESKTOP_INNER, TICKET_INNER, EXPAND_INNER, COMPACT_INNER } from './glyphs'
+import { GEAR_INNER, REORDER_INNER, TEMPLATES_INNER, RESET_INNER, PHONE_INNER, DESKTOP_INNER, TICKET_INNER, EXPAND_INNER, COMPACT_INNER, HIST_INNER } from './glyphs'
 
 /* ROUND 4'S DRAWN MARKS (owner D1703, D1704, D1707, 5 Nov 26): each drawn from its one source, `ui/glyphs.ts`, which the
    builders that print a button as text share. Sized and coloured where each stands — `.btnglyph`'s own grey is for a bare
@@ -129,17 +129,9 @@ export function SrchIcon({ className = 'btnglyph' }: Cls = {}) {
 }
 
 /** The standard "history" glyph — a clock with a counter-clockwise arrow — so
- *  the board's History toggle no longer reads as a plain clock. */
-export function HistIcon() {
-  return (
-    <svg className="btnglyph" viewBox="0 0 24 24" aria-hidden="true" fill="none"
-      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 3v5h5" />
-      <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
-      <path d="M12 7v5l3.5 2" />
-    </svg>
-  )
-}
+ *  the board's History toggle no longer reads as a plain clock. Its shapes are ui/glyphs.ts HIST_INNER, which a day
+ *  heading's History button draws too (his D3502). */
+export const HistIcon = () => <Drawn inner={HIST_INNER} />
 
 /* ---- Admin category-rail glyphs (owner, 25 Aug 26) — the same Lucide-style
    line family as the toolbar icons above, so the settings rail reads as one

@@ -2,7 +2,7 @@
    Publishing and warnings read this same pure judgment; no validate/publish cycle. */
 import { VCONF } from './rules'
 import { hm24, parseHM } from './time'
-import { TRIED, callsignsOf, endsInTime, halfTyped, doubts, hourRow, intimeFold, lineClocks, pieces, readLine, readRow, type Activity, type ReportingLine } from './intimeread'
+import { TRIED, callsignsOf, endsInTime, halfTyped, doubts, hourRow, intimeFold, lineClocks, pieces, readLine, readRow, type Activity, type LineClock, type ReportingLine } from './intimeread'
 /* one line is read there, a wave's lines together here; the callers find both here */
 export { callsignsOf, intimeFold, lineClocks, readLine }
 export type { LineClock, ReportingLine } from './intimeread'
@@ -26,6 +26,81 @@ export function scReport(f:any,toM:number,lead?:number|null){
   const c=[scIntime(f&&f.br,toM,lead),scIntime(f&&f.rl,toM,lead)].filter((v):v is number=>v!=null);
   return c.length?Math.min(...c):null;
 }
+/* WHERE THE ALTITUDES OF A LINE STAND (D4314): [from, to) of each number that is one. An altitude is known by its mark and
+   by nothing else: FT after the number, FL before it, or an A typed against it. The A counts only against the number,
+   since PLAN A 0900 ends in a time. The mark covers both numbers of a range, whichever way the range is joined: a dash of
+   any kind, a slash typed tight, or TO. The other number could also be a time standing beside a height (0900 - 500 FT,
+   FL240 - 1300), so it is a height only where it can be one:
+     - under FT, the foot of the range: written with a comma for its thousands (1,500), or smaller than the top, with no
+       leading nought, and not four bare figures set off from the joiner by a space (1000 - 1500 FT is a time and a height,
+       1000-1500 FT and 500 - 1000 FT are ranges);
+     - after FL or A, the top of the block: at most three figures.
+   A number with a comma for its thousands is one number, and counts only here, under FT.
+   WHETHER A NUMBER IS TYPED AS A TIME IS NOT ASKED HERE. That is the clock reader's to say, and clocklessWords below asks
+   it of every number before it asks for a height. Asked here a second time, by what stands behind the number, it was
+   asked wrongly: a colon behind the top of a block ("FL200-250: 0900") made the top a clock time. */
+const DASH='-\u2010\u2011\u2013\u2014\u2212';
+const JOIN='\\s*['+DASH+']\\s*|\\/|\\s+TO\\s+', NUM='\\d{1,3}(?:,\\d{3})+|\\d+';
+const FEET=new RegExp('(^|[^A-Za-z0-9])(?:('+NUM+')('+JOIN+'))?('+NUM+')\\s*FT(?![A-Za-z0-9])','gi');
+const LEVELS=new RegExp('(^|[^A-Za-z0-9])(FL\\s*|A)(\\d+)(?:('+JOIN+')(\\d{1,3})(?!\\d))?','gi');
+function heights(s:string):[number,number][]{
+  const out:[number,number][]=[], feet=(n:string)=>+n.replace(/,/g,'');
+  for(const m of s.matchAll(FEET)){
+    const [,edge,foot,join,top]=m, at=m.index+edge.length, topAt=at+(foot??'').length+(join??'').length;
+    out.push([topAt,topAt+top.length]);
+    if(foot!=null&&(foot.includes(',')||(feet(foot)<feet(top)&&!/^0/.test(foot)&&!(/^\d{4}$/.test(foot)&&/\s/.test(join)))))out.push([at,at+foot.length]);
+  }
+  for(const m of s.matchAll(LEVELS)){
+    const [all,edge,mark,level,,top]=m, at=m.index+edge.length+mark.length, end=m.index+all.length;
+    out.push([at,at+level.length]);
+    if(top!=null)out.push([end-top.length,end]);
+  }
+  return out;
+}
+/* THE WORDS OF A LINE AND ITS CLOCK TIMES, APART (D4531) — how the count of changes knows a wave's line again once it is
+   retimed, and by how much it was. A clock goes with its H or L, and the spaces it leaves behind say nothing, so a time
+   typed at the other end of the line, or taken off it, leaves the same words. What the reader above takes for a clock is
+   asked these questions, in this order, so that no answer hides another:
+     0. it stands inside one of the wave's own callsigns (`names`; D4531): part of the name and no time, whatever it is
+        typed with. VIPER 101 0600 is VIPER 101 at 0600, and VIPER 101 and VIPER 102 are two wordings. Only where the
+        callsign stands whole, as the in-time reader asks it (D500): in either letter case, no letter or figure against it.
+        A lone H or L typed after the callsign (VIPER 101 L, VIPER 101 H/O) is taken by the reader above for the clock's own
+        letter; it is no part of the name and does not make the figures a time: only the figures are asked for.
+        FOR THIS MATCHING ONLY: lineClocks, the box's fold, crew rest and OIL read the line as before;
+     1. it is typed with a colon: a time, wherever it stands. No level is typed with one, and a formation may be called
+        FL (D4317): FL 06:10 is that formation in at 06:10;
+     2. it stands straight after FL: a level, with an H or L behind it too (FL 240, FL 240 L TURN, D4314);
+     3. it is typed with its H or L: a time, whatever stands beside it (1.0900H TANKER, 0900H - 500 FT, FL240 - 1300H);
+     4. a point joins it to a digit: a decimal, no time (123.450 MHZ, HELO 5.540 MHZ, 121.5). Only one or two figures that
+        open the line number it (1.0900 TANKER is line 1 at 0900, D4471);
+     5. it is one of the line's altitudes (heights, above): no time;
+     6. anything else: a time. A number with no mark is no altitude (D4314), so BLOCK 150-200 is read as the reader
+        above reads it, and so are a heading and a squawk: each would need a list of words nobody sees. */
+/* `apart` (D4531, D4532; 24 Dec 26): the same words with a mark where each clock stood. In `words` a clock leaves nothing
+   behind, so "C130 0900H - 1000H 20 PAX" reads "C130 - 20 PAX", and the dash that joined the two times was taken to join
+   C130 and 20 into one number: a range of two figures that never stood side by side. So the one reader that asks which
+   figures stand side by side (listmatch.ts, `spoken`) is handed `apart`. `words` is not changed: a time typed at the other
+   end of the line must still leave the same words. */
+export function lineRead(s:string,names:string[]=[]):{words:string; times:number[]; apart:string}{
+  const bare=(x:string)=>x.split(/\s+/).filter(Boolean).join(' ');
+  if(!/\d\d/.test(s))return {words:bare(s),times:[],apart:bare(s)};   // no time is written without two figures together
+  const high=heights(s), named:[number,number][]=[];
+  for(const cs of names)if(/\d\d/.test(cs))for(const m of s.matchAll(new RegExp('(^|[^A-Za-z0-9])'+cs.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z0-9])','gi')))named.push([m.index+m[1].length,m.index+m[0].length]);
+  const inside=(spans:[number,number][],at:number,end:number)=>spans.some(([from,to])=>from<=at&&end<=to);
+  const isTime=({at,end,min,suf}:LineClock)=>{
+    if(min==null||inside(named,at,end-suf.length))return false;   // its H or L aside: the letter after a callsign is no part of the name (D4531)
+    const before=s.slice(0,at);
+    if(s.slice(at,end).includes(':'))return true;
+    if(/(^|[^A-Za-z0-9])FL\s*$/i.test(before))return false;
+    if(suf)return true;
+    if((/\d\.$/.test(before)&&!/^\s*\d{1,2}\.$/.test(before))||/^\.\d/.test(s.slice(end)))return false;
+    return !inside(high,at,end);
+  };
+  const clocks=lineClocks(s).filter(isTime), without=(mark:string)=>bare(clocks.reduceRight((x,{at,end})=>x.slice(0,at)+mark+x.slice(end),s));
+  return {words:without(''),times:clocks.map(c=>c.min!),apart:without(' | ')};
+}
+export function lineWords(s:string,names:string[]=[]):{words:string; times:number[]}{const {words,times}=lineRead(s,names);return {words,times};}
+export const clocklessWords=(s:string)=>lineWords(s).words;
 /* W6 (D498, D504; the Codex stack check, 5 Oct 26): the ONE name of the wave's reporting box, wherever it is drawn —
    the box's button and ✕, the wave header, the changes window, the pending list, the change record, the toasts, Undo.
    The rename reached four of them and left the old plural name on the other four; ui/intimesadd.test.tsx draws every place.

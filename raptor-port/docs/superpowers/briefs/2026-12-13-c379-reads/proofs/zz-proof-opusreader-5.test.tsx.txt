@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { boardMbtn } from './ui/board'
+import { chgDayNew } from './ui/changesmodel'
+import { SCHED, dayApproved, dayShownPendCount } from './engine/publish'
+import { writeSign } from './ui/oilsign'
+import { commitSetDayApproved } from './state/sched-commit'
+import { writeText } from './state/store'
+
+const WEEK0 = JSON.stringify(DAYS)
+const reset = () => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+}
+beforeEach(reset)
+useMsqWorld()
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as any); b.remove() }
+const addTyped = async () => {
+  press({ gradd: `${FRI}` }); await settle()
+  const ri = (DAYS[FRI] as any).ground.length - 1
+  writeText(`gr:${FRI}.${ri}.prog`, 'SIM BRIEF'); await settle()
+  writeText(`gr:${FRI}.${ri}.str`, '10:00'); await settle()
+  writeText(`gr:${FRI}.${ri}.end`, '11:00'); await settle()
+}
+
+describe('reading (d): a new row and the cells typed on it', () => {
+  it('N new on a day not yet published, against N pending for the same act on a published day', async () => {
+    as('hunter'); await addTyped()
+    as('saber'); const nw = chgDayNew(FRI)
+    reset()
+    as('saber')
+    for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber)
+    expect((commitSetDayApproved(FRI, true) as any).ok).toBe(true); await settle()
+    expect(dayApproved(FRI)).toBe(true)
+    as('hunter'); await addTyped()
+    const pend = dayShownPendCount(FRI)
+    console.log('NEWDRAFT', nw, 'PENDPUB', pend)
+    expect(nw).toBe(pend)
+  })
+})

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A day's History button — for your look</title>
+<meta name="claude:search" content="A look page for a scheduling app: one question with pictures of the real app on a phone and a desktop, showing where a History clock button would sit on the published face of a day, what it opens, and a recommended answer.">
+<style>
+/* VOICE: plain, calm, short cards — the question, an example, the pictures, A and B
+   COLOUR and TYPE: the app's dark ground, cyan for what a picture marks, gold for "recommended"; system font
+   LAYOUT: one column; what to answer at the top; one card */
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#2b3440;--ink:#e6edf3;--soft:#9aa7b4;--cyan:#22d3ee;--gold:#e3c14a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px;text-wrap:balance}
+h4{font-size:16px;margin:18px 0 0}
+p{margin:6px 0}
+.soft{color:var(--soft)}
+.now{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 26px}
+.now ol{margin:6px 0 0;padding-left:0;list-style:none}
+.qn{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;border-radius:6px;padding:0 8px;margin-right:6px}
+.q{margin:22px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ex{margin:8px 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.choice{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+.choice.rec{border-color:var(--gold)}
+.letter{font-weight:800;color:var(--cyan);margin-right:4px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#1a1400;background:var(--gold);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:2px}
+figure{margin:10px 0 0}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+.tall img{max-width:340px}
+figcaption{font-size:14px;color:var(--soft);margin-top:4px}
+.new{color:var(--cyan);font-weight:700}
+ul.facts{margin:14px 0 0;padding-left:20px}
+ul.facts li{margin:6px 0}
+a{color:var(--cyan)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:9}
+#zoom.on{display:flex}
+#zoom .bar{display:flex;justify-content:flex-end;padding:10px}
+#zoom button{font:600 16px system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+#zoom .wrap{flex:1;overflow:auto;padding:0 10px 20px}
+#zoom img{display:block;max-width:none;width:min(100%,1600px);margin:0 auto}
+@media(max-width:600px){h1{font-size:24px}#zoom img{width:auto;max-width:200%}}
+</style>
+</head>
+<body>
+<main>
+<h1>View-only Sched: the History button on a published day</h1>
+<p class="soft">Round 5 · 12 Dec 26 · pictures of the real app. The clock inside the dashed cyan line is drawn in; everything else is the app as built.</p>
+
+<div class="now">
+<strong>What to answer now: one question</strong>
+<ol>
+<li><span class="qn">R1</span>Build the History button on View-only's published face as drawn? <b>Recommend A</b>, yes. <a href="#r1">Card</a></li>
+</ol>
+</div>
+
+<div class="q" id="r1">
+<h3><span class="qn">R1</span>Build the History button on View-only Sched's published face as drawn?</h3>
+<p class="ex"><b>When it happens:</b> a member checks a published day on View-only Sched, usually on his phone, most days. You ruled that this face shows the History button too: the clock alone, no count.</p>
+<p class="ex"><b>Example:</b> Ranger (member) opens View-only Sched on Wednesday, published as AL6, with one change waiting to go out as AL7.</p>
+
+<h4>On your iPhone</h4>
+<div class="pair">
+<figure><img src="img/r5/P-wed-1-issued-today.png" alt="Wednesday's heading on a phone, published face, no History button"><figcaption>1 · Today: no way into Wednesday's history from here.</figcaption></figure>
+<figure><img src="img/r5/P-wed-3-issued-with-history.png" alt="The same heading with the History clock drawn in, marked"><figcaption>2 · <span class="new">Drawn:</span> the clock where the working draft shows "1 pending".</figcaption></figure>
+</div>
+
+<h4>On your PC</h4>
+<figure><img src="img/r5/D-wed-1-issued-today.png" alt="Wednesday's heading on a PC, published face, no History button"><figcaption>3 · Today.</figcaption></figure>
+<figure><img src="img/r5/D-wed-3-issued-with-history.png" alt="The same heading on a PC with the History clock drawn in, marked"><figcaption>4 · <span class="new">Drawn:</span> the clock before the AL6 tag, where View-only's other days already show it.</figcaption></figure>
+
+<h4>What pressing it opens</h4>
+<figure class="tall"><img src="img/r5/P-wed-4-pressed.png" alt="The changes window for Wednesday, open on All changes"><figcaption>5 · Pressed on the drawing: Wednesday's changes open on "All changes", as the clock does on every other day. Ranger can also see the "To go out · AL7" tab, read only.</figcaption></figure>
+
+<h4>No count on the published face, even when something is new to him</h4>
+<p class="ex">Monday: on the working draft Ranger sees "7 new". On the published face he sees the clock alone, as you ruled.</p>
+<div class="pair">
+<figure><img src="img/r5/P-mon-2-working-built.png" alt="Monday's working draft on a phone with 7 new marked"><figcaption>6 · Monday, working draft: "7 new" (built today).</figcaption></figure>
+<figure><img src="img/r5/P-mon-3-issued-with-history.png" alt="Monday's published face on a phone with the History clock drawn in"><figcaption>7 · <span class="new">Drawn:</span> Monday as issued, the clock alone.</figcaption></figure>
+</div>
+
+<ul class="facts">
+<li>The heading stays the same height with the clock: 73 on your iPhone, 42 on your PC (measured, both days).</li>
+<li>The grey version box with the big triangle on your iPhone is how it looks today. Its dark redesign is a job of its own, not part of this.</li>
+</ul>
+
+<div class="choice rec"><span class="letter">A</span><b>Build it as drawn.</b> <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Change something first.</b> Tell me what.</div>
+</div>
+</main>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><div class="bar"><button type="button" id="zclose">Close</button></div><div class="wrap"><img id="zimg" alt=""></div></div>
+<script>
+{
+const z = document.getElementById('zoom'), zi = document.getElementById('zimg'), zc = document.getElementById('zclose')
+let opener = null
+document.querySelectorAll('figure img').forEach(img => img.addEventListener('click', () => { opener = img; zi.src = img.src; zi.alt = img.alt; z.classList.add('on'); zc.focus() }))
+const shut = () => { z.classList.remove('on'); if (opener) opener.focus() }
+zc.addEventListener('click', shut)
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) shut() })
+}
+</script>
+</body>
+</html>

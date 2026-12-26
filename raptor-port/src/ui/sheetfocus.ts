@@ -177,7 +177,7 @@ export function locate(el: HTMLElement): () => HTMLElement | null {
    made by `makeWaits` as the entry joins, and made AGAIN each time it comes forward (escToTop): what was opened before it
    came forward is older than it, and waits (the code reads of 17 Nov 26, B — a seat armed, then the window pressed,
    still took the Escape the window should have). */
-type EscEntry = { box: () => HTMLElement | null; close: () => void; from: HTMLElement | null; id?: string
+type EscEntry = { box: () => HTMLElement | null; close: () => void; from: HTMLElement | null; id?: string; back?: (() => HTMLElement | null) | null
   makeWaits?: () => () => boolean; waits?: () => boolean }
 const OWN_ESC = '[data-txt],[data-inp],[data-ifld],textarea[data-bfld],[data-itline],[data-bombs],[data-area],[data-atime]'
 function ownEscape(at: HTMLElement): boolean {
@@ -206,7 +206,7 @@ function escTop(e: KeyboardEvent): void {
 /** Escape closes this until the returned function is called (or `box` is off the page). `close` does the closing and
     gives the keys back. */
 export function escCloses(box: () => HTMLElement | null, close: () => void, from: HTMLElement | null = null,
-  more: { id?: string; makeWaits?: () => () => boolean } = {}): () => void {
+  more: { id?: string; makeWaits?: () => () => boolean; back?: (() => HTMLElement | null) | null } = {}): () => void {
   const entry: EscEntry = { box, close, from, ...more, waits: more.makeWaits ? more.makeWaits() : undefined }
   if (!escs.length) document.addEventListener('keydown', escTop, true)
   escs.push(entry)
@@ -225,6 +225,13 @@ export function escToTop(id: string): void {
   const e = escs[i]!
   if (e.makeWaits) e.waits = e.makeWaits()
   if (i < escs.length - 1) escs.push(escs.splice(i, 1)[0]!)
+}
+/** The control a window that does not hold the keys was opened from, found again if a redraw replaced it — where Escape would
+    give them back, and where Tab goes into the window and comes out of it on the Scheduler Board (boardescape.ts); null
+    where none is known. */
+export function openedFrom(box: HTMLElement): HTMLElement | null {
+  const e = escs.find(x => x.back && x.box() === box)
+  return e ? e.back!() : null
 }
 /** The keys back on `to`, if they are nowhere or inside what just closed — never taken from where they went meanwhile. */
 export function keysBack(to: (() => HTMLElement | null) | null, from?: HTMLElement | null): void {
@@ -256,7 +263,7 @@ export function useEscWindow(box: RefObject<HTMLElement | null>, open: boolean |
       const a = document.activeElement as HTMLElement | null
       if (a && el && el.contains(a)) a.blur()
       close()
-    }, was && was !== document.body ? was : null, { id: opts.id, makeWaits: opts.makeWaits })
+    }, was && was !== document.body ? was : null, { id: opts.id, makeWaits: opts.makeWaits, back })
     return () => { off(); keysBack(back, el) }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- on opening and closing only: re-joining the list on a repaint would make this window the newest over a menu opened after it; `close` and `box` are the window's own, fixed for its life
   }, [open])

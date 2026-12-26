@@ -1,0 +1,67 @@
+diff --git a/raptor-port/src/ui/ChangesWindow.tsx b/raptor-port/src/ui/ChangesWindow.tsx
+index cc544718f0..b79df42198 100644
+--- a/raptor-port/src/ui/ChangesWindow.tsx
++++ b/raptor-port/src/ui/ChangesWindow.tsx
+@@ -28,7 +28,7 @@ import { useVersion } from './useStore'
+ import { HOOKS } from '../engine/hooks'
+ import { notify } from '../state/store'
+ import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
+-import { linesFor, byWho, byItem, whoEntry, dayFresh, weekNew, weekRows, type CLine, type Entry } from './changesmodel'
++import { linesFor, byWho, byItem, whoEntry, dayFresh, weekRows, type CLine, type Entry } from './changesmodel'
+ import { weekDates, elogWhen } from '../engine/editlog'
+ import { affectsSchedule } from '../engine/histclass'
+ import { CURWEEK } from '../engine/waves'
+@@ -220,7 +220,7 @@ export function ChangesWindow() {
+   const dots = dayFresh()   // the picker's gold dots: each day's "N new", the heading's own number (one pass a week, kept — Fable F6)
+   /* the tab says the number the day's heading, or the top clock, says — a new item of five entries is 1 and lists its five
+      (D4296, D4130; his answer 4 of 25 Dec 26). The lines themselves only where that number cannot be worked out */
+-  const newNo = (one ? dots[w.day] : weekNew()) ?? fresh.length
++  const newNo = fresh.length
+   const published = one && dayApproved(di)
+   const pend = published ? dayPendingItems(di).length : 0
+   const outDays = days.map((d, i) => ({ d, i, n: dayApproved(i) ? dayPendingItems(i).length : 0 })).filter(x => dayApproved(x.i))
+diff --git a/raptor-port/src/ui/changesmodel.ts b/raptor-port/src/ui/changesmodel.ts
+index e0d0f00ff5..fb0deb9d38 100644
+--- a/raptor-port/src/ui/changesmodel.ts
++++ b/raptor-port/src/ui/changesmodel.ts
+@@ -483,8 +483,8 @@ const withdrawVer = (r: ELogRow) => (!r.key && r.sect === 'day' && /^(The Origin
+ /* a note's public / scheduler-only switch (state/changelines.ts, sched.notePub): "<note> · view-only", public ↔ scheduler-only */
+ const PUB_VALS = ['public', 'scheduler-only']
+ const isPubSwitch = (r: ELogRow) => !!r.key && !isPersonKey(r.key) && r.lbl.endsWith(' · view-only') && PUB_VALS.includes(r.from) && PUB_VALS.includes(r.to)
+-function netRows(dates: string[], undone: Set<string>): ELogRow[] {
+-  const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)))
++function netRows(dates: string[], undone: Set<string>, keep: IsNew = () => true): ELogRow[] {
++  const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)) && keep(r))
+   const want = new Set(dates)
+   /* THE NETTING POINT: the day's newest publish still standing. A publish taken back by Undo is no cut — the day is not
+      published again (chat 345's walk, W2-1; Fable's M1); nor is one withdrawn by the day's Unpublish button (R1 of chat
+@@ -1030,6 +1030,22 @@ function unitsOf(set: NewPlace[]): number {
+ }
+ type Fresh = { byDay: Record<string, number>; news: Map<string, Set<ELogRow>>; week: number; og: Map<string, { date: string; person: string }> }
+ function freshOf(isNew: IsNew): Fresh {
++  const wk0 = weekDates(CURWEEK), undone = undoneSteps(), keep: IsNew = r => isNew(r)
++  const net = (dates: string[]) => linesOf(netRows(dates, undone, keep), keep)
++  const took = new Map<string, ELogRow>()
++  const news0: Fresh['news'] = new Map(), byDay0: Record<string, number> = {}
++  for (const d of wk0) {
++    const left = net([d])
++    byDay0[d] = left.length + (took.has(d) ? 1 : 0)
++    news0.set(d, new Set(ELOG.rows.filter(r => keep(r) && rowTouches(r, d))))
++    if (took.has(d)) news0.get(d)!.add(took.get(d)!)
++  }
++  const og0: Fresh['og'] = new Map()
++  for (const l of net(wk0)) {
++    const on = l.rows.find(r => r.key === l.key)
++    if (l.date && l.key && isPersonKey(l.key) && on && on.to && on.to !== '—') og0.set(l.key, { date: l.date, person: '' })
++  }
++  if (wk0.length) return { byDay: byDay0, news: news0, week: net(wk0).length + took.size, og: og0 }
+   const wk = weekDates(CURWEEK), np = newPlaces(isNew), taken = issueNews(isNew)
+   const counted = np.filter(x => !x.coveredByRow)
+   const news: Fresh['news'] = new Map(wk.map(d => [d, new Set(taken.has(d) ? [taken.get(d)!] : [])]))
+@@ -1191,5 +1207,5 @@ HOOKS.newToMe = (key: any) => {
+   const og = ogPlaces()
+   if (!og.size) return false
+   const cell = og.get(ridKey(key, DAYS))
+-  return !!cell && cell.person === slotVal(key) && !dayApproved(weekDates(CURWEEK).indexOf(cell.date))
++  return !!cell && (!cell.person || cell.person === slotVal(key)) && !dayApproved(weekDates(CURWEEK).indexOf(cell.date))
+ }

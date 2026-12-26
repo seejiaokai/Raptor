@@ -1,0 +1,154 @@
+diff --git a/raptor-port/src/ui/ChangesWindow.tsx b/raptor-port/src/ui/ChangesWindow.tsx
+index cc544718f0..397d9dd807 100644
+--- a/raptor-port/src/ui/ChangesWindow.tsx
++++ b/raptor-port/src/ui/ChangesWindow.tsx
+@@ -28,7 +28,7 @@ import { useVersion } from './useStore'
+ import { HOOKS } from '../engine/hooks'
+ import { notify } from '../state/store'
+ import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
+-import { linesFor, byWho, byItem, whoEntry, dayFresh, weekNew, weekRows, type CLine, type Entry } from './changesmodel'
++import { linesFor, byWho, byItem, whoEntry, dayFresh, weekRows, type CLine, type Entry } from './changesmodel'
+ import { weekDates, elogWhen } from '../engine/editlog'
+ import { affectsSchedule } from '../engine/histclass'
+ import { CURWEEK } from '../engine/waves'
+@@ -220,8 +220,7 @@ export function ChangesWindow() {
+   const dots = dayFresh()   // the picker's gold dots: each day's "N new", the heading's own number (one pass a week, kept — Fable F6)
+   /* the tab says the number the day's heading, or the top clock, says — a new item of five entries is 1 and lists its five
+      (D4296, D4130; his answer 4 of 25 Dec 26). The lines themselves only where that number cannot be worked out */
+-  const newNo = (one ? dots[w.day] : weekNew()) ?? fresh.length
+-  const published = one && dayApproved(di)
++    const published = one && dayApproved(di)
+   const pend = published ? dayPendingItems(di).length : 0
+   const outDays = days.map((d, i) => ({ d, i, n: dayApproved(i) ? dayPendingItems(i).length : 0 })).filter(x => dayApproved(x.i))
+   const hasOut = one ? published : outDays.length > 0
+@@ -329,7 +328,7 @@ export function ChangesWindow() {
+ 
+       <div className="win-tabs" role="tablist">
+         <button className={'win-tab' + (tab === 'new' ? ' on' : '')} role="tab" aria-selected={tab === 'new'} onClick={() => set({ tab: 'new' })}>
+-          New to you <span className="c">{newNo}</span>
++          New to you
+         </button>
+         <button className={'win-tab' + (tab === 'all' ? ' on' : '')} role="tab" aria-selected={tab === 'all'} onClick={() => set({ tab: 'all' })}>
+           All changes <span className="c">{inView.length}</span>
+diff --git a/raptor-port/src/ui/SchedBoard.tsx b/raptor-port/src/ui/SchedBoard.tsx
+index adecfb1a0f..dff2255941 100644
+--- a/raptor-port/src/ui/SchedBoard.tsx
++++ b/raptor-port/src/ui/SchedBoard.tsx
+@@ -21,7 +21,7 @@ import { daySnapOf, alColor, dayDiscardCount } from '../engine/publish'
+ import { verSeq } from '../engine/verid'
+ import { versionFaceWarn } from '../engine/validate'
+ import { isDraftVer, draftVerLabel } from '../engine/drafts'
+-import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
++import { dayNewToYou, withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
+ import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, type PanelKids } from './dayswap'
+ import { useSheetFocus, useEscClose, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
+ import { wireBoardEscape } from './boardescape'
+@@ -799,7 +799,7 @@ export function SchedBoard() {
+             aria-pressed={HISTMODE}
+             title={HISTMODE ? 'Close the changes — and stop showing who changed each detail' : 'Show the changes, and who changed each detail — hover it, or tap it on a phone'}
+             onClick={() => { hideHistBub(); const day = weekDates(CURWEEK)[SBDAY ?? 0] || 'week'; toggleChanges(day, doorTab('board', day)) }}>
+-            <span className="bi"><HistIcon /></span><span className="bl"> History</span></button>
++            <span className="bi"><HistIcon /></span><span className="bl"> History</span>{dayNewToYou(SBDAY ?? 0, false) ? <span className="chgdot" /> : null}</button>
+           {/* SYNC AND THE BELL ON THE BOARD ([UNDO-TOPBAR] — owner D349 (3), 28 Sep 26): the board covers the top bar, so its
+               bar carries the same group — Undo · Redo · History · Sync · the bell — then ✓ Done. One component each with
+               the top bar's (ui/topbits.tsx): one Sync state, one bell tap (which closes the board as it navigates — setPage
+diff --git a/raptor-port/src/ui/Shell.tsx b/raptor-port/src/ui/Shell.tsx
+index 07c79abc8d..44c1b0e2fa 100644
+--- a/raptor-port/src/ui/Shell.tsx
++++ b/raptor-port/src/ui/Shell.tsx
+@@ -454,9 +454,9 @@ export function Shell() {
+                 Edit Schedule is the admin's page, so the door is his by where it sits; isAdmin() says so outright. */}
+             {page === 'editsched' && isAdmin() ? (() => { const wn = weekNew(); return (
+               <button className={'abtn chgbtn' + (chgOpen ? ' on' : '')} id="histBtn" aria-pressed={chgOpen}
+-                title={wn ? `Changes — ${wn} new to you this week` : 'Changes this week, and who made them'}
+-                aria-label={wn ? `Changes, ${wn} new to you this week` : 'Changes'}
+-                onClick={() => { toggleChanges('week', doorTab('top', 'week')) }}><span className="bi"><HistIcon /></span>{wn ? <span className="chgnum">{wn}</span> : null}</button>
++                title={wn ? 'Changes: something this week is new to you' : 'Changes this week, and who made them'}
++                aria-label={wn ? 'Changes, something this week is new to you' : 'Changes'}
++                onClick={() => { toggleChanges('week', doorTab('top', 'week')) }}><span className="bi"><HistIcon /></span>{wn ? <span className="chgdot" /> : null}</button>
+             ) })() : null}
+           </div>}
+           {/* THE "VIEW AS" PICKER IS GONE ([ACCOUNTS], D166 (3), 26 Sep 26): signing in
+diff --git a/raptor-port/src/ui/changesmodel.ts b/raptor-port/src/ui/changesmodel.ts
+index e0d0f00ff5..f9c15e0e60 100644
+--- a/raptor-port/src/ui/changesmodel.ts
++++ b/raptor-port/src/ui/changesmodel.ts
+@@ -483,8 +483,8 @@ const withdrawVer = (r: ELogRow) => (!r.key && r.sect === 'day' && /^(The Origin
+ /* a note's public / scheduler-only switch (state/changelines.ts, sched.notePub): "<note> · view-only", public ↔ scheduler-only */
+ const PUB_VALS = ['public', 'scheduler-only']
+ const isPubSwitch = (r: ELogRow) => !!r.key && !isPersonKey(r.key) && r.lbl.endsWith(' · view-only') && PUB_VALS.includes(r.from) && PUB_VALS.includes(r.to)
+-function netRows(dates: string[], undone: Set<string>): ELogRow[] {
+-  const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)))
++function netRows(dates: string[], undone: Set<string>, keep: IsNew = () => true): ELogRow[] {
++  const rows = ELOG.rows.filter(r => dates.some(d => rowTouches(r, d)) && !r.rv && !(r.step && undone.has(r.step)) && keep(r))
+   const want = new Set(dates)
+   /* THE NETTING POINT: the day's newest publish still standing. A publish taken back by Undo is no cut — the day is not
+      published again (chat 345's walk, W2-1; Fable's M1); nor is one withdrawn by the day's Unpublish button (R1 of chat
+@@ -1030,6 +1030,22 @@ function unitsOf(set: NewPlace[]): number {
+ }
+ type Fresh = { byDay: Record<string, number>; news: Map<string, Set<ELogRow>>; week: number; og: Map<string, { date: string; person: string }> }
+ function freshOf(isNew: IsNew): Fresh {
++  const wk0 = weekDates(CURWEEK), undone = undoneSteps(), keep: IsNew = r => isNew(r) && !isQuiet(r)
++  const net = (dates: string[]) => linesOf(netRows(dates, undone, keep), keep)
++  const took = issueNews(isNew)
++  const news0: Fresh['news'] = new Map(), byDay0: Record<string, number> = {}
++  for (const d of wk0) {
++    const left = net([d])
++    news0.set(d, new Set(ELOG.rows.filter(r => keep(r) && !r.rv && !(r.step && undone.has(r.step)) && rowTouches(r, d))))
++    byDay0[d] = news0.get(d)!.size + (took.has(d) ? 1 : 0)
++    if (took.has(d)) news0.get(d)!.add(took.get(d)!)
++  }
++  const og0: Fresh['og'] = new Map()
++  for (const l of net(wk0)) {
++    const on = l.rows.find(r => r.key === l.key)
++    if (l.date && l.key && isPersonKey(l.key) && on && on.to && on.to !== '—') og0.set(l.key, { date: l.date, person: '' })
++  }
++  if (wk0.length) return { byDay: byDay0, news: news0, week: wk0.reduce((n, d) => n + news0.get(d)!.size, 0) + took.size, og: og0 }
+   const wk = weekDates(CURWEEK), np = newPlaces(isNew), taken = issueNews(isNew)
+   const counted = np.filter(x => !x.coveredByRow)
+   const news: Fresh['news'] = new Map(wk.map(d => [d, new Set(taken.has(d) ? [taken.get(d)!] : [])]))
+@@ -1191,5 +1207,5 @@ HOOKS.newToMe = (key: any) => {
+   const og = ogPlaces()
+   if (!og.size) return false
+   const cell = og.get(ridKey(key, DAYS))
+-  return !!cell && cell.person === slotVal(key) && !dayApproved(weekDates(CURWEEK).indexOf(cell.date))
++  return !!cell && (!cell.person || cell.person === slotVal(key)) && !dayApproved(weekDates(CURWEEK).indexOf(cell.date))
+ }
+diff --git a/raptor-port/src/ui/html.ts b/raptor-port/src/ui/html.ts
+index 48c3eae029..f3a32f0f9a 100644
+--- a/raptor-port/src/ui/html.ts
++++ b/raptor-port/src/ui/html.ts
+@@ -1995,7 +1995,7 @@ export function dayStatParts(di:any,ed:any){
+         ? `<button class="dpend dpendbtn" data-pendlist="${di}" aria-haspopup="dialog" title="${cc.fresh?`${nd} change${nd>1?'s are':' is'} waiting to go out as AL${nextSeq(di)} on ${d.dow}. See what is new to you.`:`See the ${nd} change${nd>1?'s':''} waiting to go out as AL${nextSeq(di)} on ${d.dow}, and go to each`}">${nd}&nbsp;pending${dot}</button>`
+         : `<span class="dpend" title="${nd} change${nd>1?'s':''} on this day — ahead of the issued schedule until you publish an AL">${nd}&nbsp;pending</span>`)
+       : cc.fresh
+-        ? `<button class="dpend dpendbtn dnew" data-chgday="${di}" data-chgtab="new" aria-haspopup="dialog" title="${cc.fresh} change${cc.fresh>1?'s':''} on ${d.dow} new to you — see who made ${cc.fresh>1?'them':'it'}, and go to each">${cc.fresh}&nbsp;new</button>`
++        ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="new" aria-haspopup="dialog" title="History: something on ${d.dow} is new to you">${glyphSvg(HIST_INNER)}${dot}</button>`
+         /* THE HISTORY BUTTON TAKES THE PLAIN COUNT'S PLACE (his D3501 + D3502, 11 Dec 26, [DRAFT-COUNT-HANDOVER]): with nothing
+            waiting and nothing new to you, a day with any line in its history — a change and its put-back included (D3461:
+            those count nothing, but the window still lists both) — shows the top bar's History clock alone, in the quiet
+@@ -2991,7 +2991,7 @@ export function dayInfoHTML(di:any){
+      with no count (the real-browser check of 12 Dec 26). It reads the heading's own function now — shown, as there, only
+      where nothing waits (the line below), never beside the issued face or a look at a version */
+   const nw=dayNewToYou(di,issuedFace||PV);
+-  const chg=nw?`${nw}&nbsp;new`:'';
++  const chg=nw?`New to you`:'';
+   let ac=0,forms=0,cxn=0;
+   (d.waves||[]).forEach((w:any)=>(w.formations||[]).forEach((f:any)=>{forms++;(f.aircraft||[]).forEach((a:any)=>{ac++; if(a.cx||f.cx)cxn++;});}));
+   const sims=['amt','oft'].reduce((n:any,k:any)=>n+((((d.sims||{})[k])||[]).filter((r:any)=>!r.cx).length),0);
+diff --git a/raptor-port/src/ui/scheduler/20-changes-quals.css b/raptor-port/src/ui/scheduler/20-changes-quals.css
+index e737a5a3c6..4269603df6 100644
+--- a/raptor-port/src/ui/scheduler/20-changes-quals.css
++++ b/raptor-port/src/ui/scheduler/20-changes-quals.css
+@@ -143,6 +143,11 @@
+ .chgbtn .chgnum{margin-left:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#E5C24A;color:#1A1405;
+   font-size:10px;font-weight:800;line-height:16px;display:inline-block;text-align:center}
+ .chgbtn.on{border-color:var(--accent)}
++.chgdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E5C24A;margin-left:5px;flex:none}
++#sbHist{position:relative}
++#sbHist .chgdot{position:absolute;top:-2px;right:-2px;margin:0;box-shadow:0 0 0 1.5px var(--panel);pointer-events:none}
++@media (max-width:820px){.tb-hist .chgbtn .chgdot{position:absolute;top:-2px;right:-2px;margin:0;box-shadow:0 0 0 1.5px var(--panel);pointer-events:none}}
++
+ /* on the phone bar the trio's buttons are 30px squares (.tb-hist .abtn): the number rides the icon's top-right corner
+    as a small badge instead of sitting beside it, where it spilled past the button ([DRAFT-PENDING], Fable P2) */
+ @media (max-width:820px){

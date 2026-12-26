@@ -953,7 +953,6 @@ export const UNIT_TIMES: Readonly<Record<string, number>> = {
   'src/ui/docwarning-words.test.tsx': 160,
   'src/ui/dotring.test.ts': 10,
   'src/ui/dpfixes.test.tsx': 790,
-  'src/ui/draft-count-after-undo.test.tsx': 1280,
   'src/ui/draftsui.test.tsx': 29030,
   'src/ui/drag.test.tsx': 29340,
   'src/ui/dragdbg.test.tsx': 140,

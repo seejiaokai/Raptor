@@ -24,6 +24,7 @@ import { notify } from '../state/store'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { canEditSched } from '../state/auth'
 import { isStandalone } from '../engine/waves'
+import { waveValue } from '../engine/restore'
 import { UNIT } from '../engine/unitview'
 import { HOOKS } from '../engine/hooks'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
@@ -390,7 +391,8 @@ function boxLeft(e: FocusEvent) {
       return
     }
     /* A WAVE'S TITLE CAN TURN THE WAVE (owner D4459; ui/turnwave.ts), so it is asked before the funnel, which only renames.
-       The mark and the history line are the funnel's own, by the names before and after. The window left with such a title
+       The mark and the history line are the funnel's own, by the names before and after, and the whole wave before the turn
+       goes with them, as from the board's list: the history line says it (changesmodel.ts). The window left with such a title
        half typed (SC, on the way to SC 1) turns nothing yet: it waits, as two In-time lines do (AWAY, above). */
     if (p.startsWith('wl:')) {
       const [di, gi] = p.slice(3).split('.'), w = DAYS[+di!]?.waves?.[+gi!]
@@ -398,11 +400,11 @@ function boxLeft(e: FocusEvent) {
       if (does === 'turn' && document.activeElement === tx) { AWAY = { el: tx, saved: false }; return }
       if (does !== 'name') {
         if (does === 'turn') {
-          const was = txtGet(p)
+          const was = txtGet(p), waveBefore = waveValue(w)
           turnWave(w, title, true)
           /* a flying wave already named SC: the name is the same before and after, and what he sees come is the tag beside it
              (html.ts satag), so the history says that — it had no line at all */
-          const now = txtGet(p); noteChange(p, was, now === was ? `${now} · standalone` : now)
+          const now = txtGet(p); noteChange(p, was, now === was ? `${now} · standalone` : now, { waveBefore })
           commitText(p, () => markEdit()); txtCommit()
           TURNED = true; turnedSoon()
         }

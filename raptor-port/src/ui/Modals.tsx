@@ -37,7 +37,7 @@ export function DayPop() {
      24 Sep 26). Beside the view page's issued face that is the issued version — its title count and its
      "What this day is tasking" were read from the working copy behind it, so a member saw the shape of
      work nobody had published (AM5, AM24). withChipWorld replays the face exactly as dayIssuedHTML draws
-     it: the issued snapshot, with its official flags. Every other face is the live day, as before. */
+     it: the issued snapshot, with its official flags. */
   const draw = () => {
     const d = DAYS[di], wc = dayCount(d)
     /* resolve the day's warnings in the SAME world the week/view renders them
@@ -47,13 +47,13 @@ export function DayPop() {
     return { title: `${d.dow} · ${shortYear(d.dt)}` + (wc ? ` · ${wc}` : ''), body: dayInfoHTML(di) }
   }
   const face = issuedFaceVer(di)
-  /* …and beside a LOOK at a published version on Edit Schedule or the board, the version on screen — its tasking, its
-     warnings (D187), no pending — never the working copy behind it (Fable's and Astra's reads of D187). A plan's look
-     keeps today's behaviour. */
-  const lv = CURPAGE === 'editsched' && DPREV.has(di) && !isDraftVer(DPREV.get(di)) ? DPREV.get(di) : null
-  const { title, body } = face != null ? withChipWorld(di, face, true, () => draw())
-    : lv != null ? withChipWorld(di, lv, !!versionFaceWarn(di, lv), () => draw())
+  // A31 (D3960, D187): a saved plan, like an issued version, shows its own day without live counts.
+  const lv = CURPAGE === 'editsched' ? DPREV.get(di) : airFaceVer(di)
+  const panel = face != null ? withChipWorld(di, face, true, () => draw())
+    : lv != null ? withChipWorld(di, lv, !isDraftVer(lv) && !!versionFaceWarn(di, lv), ok => ok ? draw() : null)
     : dayDisplaysOfficial(di) ? withOfficialWarn(draw) : draw()
+  if (!panel) return <div className="airpop" id="dayPop" hidden />
+  const { title, body } = panel
   const close = () => { setDayPop(null); notify() }
   return (
     /* role="presentation": the shade behind the box is nothing a screen reader should name; a press on it closes, the

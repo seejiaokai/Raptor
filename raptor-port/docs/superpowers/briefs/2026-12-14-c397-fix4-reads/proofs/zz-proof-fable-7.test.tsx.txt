@@ -1,0 +1,59 @@
+// @vitest-environment jsdom
+/* PROOF 7 (D1 + D5, D170, D3501) — a day counts what its window does not list, and its "Mark all as seen" cannot clear.
+   A meeting taken off the programme (rejected) and then moved to another day:
+   · the move marks it as standing on the day it arrives (ui/changesmodel.ts newPlaces, the dates line's presence), though
+     it is still taken off;
+   · where it is filed is a detail of its own since this patch (D5), so the unseen "taken off the programme" line now
+     counts on the day the count believes it stands on;
+   · but the window lists an input's detail lines on the days it stands on only while it is NOT taken off
+     (engine/editlog.ts elogInputDays skips acc 'r'), so that line is listed only on the day it was written on. */
+import { it, expect, describe, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV, afterSchedMutate } from './state/view'
+import { chgDayNew, linesFor } from './ui/changesmodel'
+import { markSeen } from './state/changes'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+import { DAYS } from './engine/data'
+import { SCHED } from './engine/publish'
+import { unacceptInput } from './engine/slots'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const THU = 3, FRI = 4, thu = '2026-07-16', fri = '2026-07-17'
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const row = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const save = async (patch: object) => { expect(commitInput(row(), { ...draftOf(row()), ...patch }, [PID.ranger])).toBe(true); await settle() }
+const saberFilesOnFriday = async () => {
+  as('saber')
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: fri })).toBe(true); await settle()
+}
+const takeOff = async () => { expect(unacceptInput(FRI, row())).toBe(true); afterSchedMutate(); await settle(); expect(row().acc).toBe('r') }
+/* the window's "Mark all as seen" for one day (ChangesWindow.tsx: linesFor(pick) -> fresh -> markSeen) */
+const markDaySeen = async (d: string) => { const f = linesFor([d]).filter(l => l.fresh); if (f.length) markSeen(f.flatMap(l => l.rows)); await settle(); return f.length }
+
+describe('PROOF 7 — a meeting taken off the programme, then moved to another day', () => {
+  it('Hunter takes it off (unseen); I move it to Thursday myself: Thursday must not count what its window does not list', async () => {
+    await saberFilesOnFriday()
+    as('hunter'); await takeOff()
+    as('saber'); await save({ start: thu })
+    const n = chgDayNew(THU), listed = linesFor([thu]).filter(l => l.fresh).length
+    expect(n > 0 && listed === 0, `Thursday says "${n} new" and its window lists ${listed} new line(s)`).toBe(false)
+  })
+  it('Hunter takes it off and moves it to Thursday (unseen); I press Mark all as seen in Thursday\'s window: Thursday reads nothing new', async () => {
+    await saberFilesOnFriday()
+    as('hunter'); await takeOff(); await save({ start: thu })
+    as('saber')
+    expect(chgDayNew(THU)).toBeGreaterThan(0)
+    expect(await markDaySeen(thu), 'Thursday\'s window listed something new').toBeGreaterThan(0)
+    expect(linesFor([thu]).filter(l => l.fresh).length, 'and lists nothing new now (its button is greyed)').toBe(0)
+    expect(chgDayNew(THU), 'so Thursday must not still say "N new"').toBe(0)
+  })
+})

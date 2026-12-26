@@ -179,7 +179,7 @@ const isLine = (k: string) => k.startsWith(SIGN) || k.startsWith(WARNLINE)
 
 /* what scrolls a box up and down: the first ancestor that does (the board's list on a desktop and an upright phone; the
    whole board on a phone on its side, D1780; the issues list's own column on a desktop) — null when the page itself does */
-function scrollerOf(el: HTMLElement): HTMLElement | null {
+export function scrollerOf(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
     if (p.scrollHeight > p.clientHeight + 1 && /^(auto|scroll|overlay)$/.test(getComputedStyle(p).overflowY)) return p
   }

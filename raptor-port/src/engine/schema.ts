@@ -668,6 +668,9 @@ export type AlRecord = {
   /** Its per-kind split in the same unit (D114, 25 Sep 26 — a request taken off is "1 removal", not a removal and a
    *  filing); absent on a record issued before, which falls back to the diff's split (diffCounts). */
   ukinds?: { total: number, add: number, del: number, chg: number, mov: number, inp: number, oil: number, warn?: number, hide?: number }   // hide: warnings hidden or flagged again (counted inside chg — D471)
+  /** Which unit `units` and `ukinds` were counted in: 2 for the units of engine/units.ts (D4163, D4165, D4166); absent
+   *  for the one before, and on every amendment issued while engine/unitswitch.ts is off. */
+  uv?: number
   /** Signatures at issue, by day index (callsigns) — Phase 3 binds them. */
   sign: Record<number, SignSet>
 }
@@ -712,7 +715,7 @@ export type Sched = {
     stored issuance row can always be told from it ([DB-READINESS] group A, phase 1); the rest is read from it. */
 export type RetiredEntry = {
   id: string; n: number; di: number; iso: string; seq: number
-  snap: any; diff: any[]; units?: number; ukinds?: any; sign: Record<number, SignSet>
+  snap: any; diff: any[]; units?: number; ukinds?: any; uv?: number; sign: Record<number, SignSet>
   at: string; by: string | null; restoreSeq?: number; logged: boolean
   rec: AlRecord | DaySnapshot | null
 }
@@ -893,10 +896,17 @@ export type ShiftKind = (typeof SHIFT_KINDS)[number]
 export const SECTION_KEYS = ['notes', 'prog', 'waves', 'duty', 'sims', 'ground', 'inputs', 'avail', 'sans', 'unav'] as const
 export type SectionKey = (typeof SECTION_KEYS)[number]
 
-/** Overrides only — thresholds off the standard, and which kinds hard-clash a shift — engine (`rulesSave`). */
+/** Who last changed one setting: when (ms), his name as it was then, his person id under it (D1589) — the change
+ *  history's own three fields (`ELogRow`). */
+export type RuleWho = { t: number; who: string; pid: string | null }
+/** Overrides only — thresholds off the standard, and which kinds hard-clash a shift — engine (`rulesSave`). `by`: who last
+ *  changed the brief lead and each value OIL reads, and when (D4293 T7, D4191) — put on by the `settings.rules` command
+ *  itself (`rulesStamped`); absent while nobody has, and a key missing from it reads blank. The record is stored while it
+ *  holds a name, though `v` and `s` are both empty. */
 export type RuleOverrides = {
   v: Partial<Record<Exclude<VConfKey,'reportText'>, number>> & { reportText?: string }
   s: Partial<Record<ShiftKind, boolean>>
+  by?: Partial<Record<'briefLead' | 'reportLead' | 'debrief' | 'oilFullMin' | 'fltLen', RuleWho>>
 }
 /** The stores list, [key, label] pairs; keys are ^[a-z0-9]+$ — engine (stores.ts). */
 export type StoresCfg = [string, string][]

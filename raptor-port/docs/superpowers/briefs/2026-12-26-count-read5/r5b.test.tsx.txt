@@ -1,0 +1,110 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ELOG, elogLoad, rowTouches, weekDates, logAction, elogFlush } from '../engine/editlog'
+import { CURWEEK, makeStandalone } from '../engine/waves'
+import { PEOPLE } from '../engine/people'
+import { ensureRowIds } from '../engine/rowids'
+import { draftDup, dayDrafts, curDraftId } from '../engine/drafts'
+import { hideDetail, hideKey } from '../engine/warnhide'
+import { setMissionTracking } from '../engine/insights-config'
+import { roleTarget, setMissionRole } from '../state/mission-roles'
+import { changeLinesFor } from '../state/changelines'
+import { afterSchedMutate, writeText, writeSlot, writeInputsAs, writeInputsBatch } from '../state/store'
+import { PLANPUCKS, DAYRMK, addPlanPuck, addPuckPeople, editPlanPuck, movePlanPuck, movePlanSection, movePuckPerson, removePlanPuck, setDayRemark, togglePuckPerson } from '../state/plan'
+import { rowDocIds } from '../state/docs'
+import { globalUndo, globalRedo } from '../undo/timeline'
+import { placeOnRow, rowPut } from './reqdoor'
+import { routeClick } from './interactions'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { DayPop } from './Modals'
+import { setDayPop } from './pops'
+import { INPUTS, idsOf } from '../engine/inputs'
+import { HOOKS } from '../engine/hooks'
+import { setPage, setBoardDay, setLateOff, VWORK, DPREV, toggleWarnOff, setHistMode } from '../state/view'
+import { isNewToMe, markSeen } from '../state/changes'
+import { applyDrop, setDrag } from './drag'
+import { addWave, askSortAll, boardMbtn, cxCommit, sortAllCommit, switchDraft } from './board'
+import { byItem, chgDayCounts, chgDayNew, dayCounts, linesFor, weekNew, weekRows, type Entry } from './changesmodel'
+import { jumpOf } from './changesjump'
+import { hideHistBub, pinHistBubAt, refreshHistDots } from './histbubble'
+import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
+import { writeSign, signNow } from './oilsign'
+import { commitNewInput, commitInput, draftOf, clearHistoryData, removeInput } from './inputedit'
+import { SCHED, dayApproved, dayShownPendCount, dayPendingItems, signShown } from '../engine/publish'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
+import { commitPublishALDay, commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { setMe } from '../state/auth'
+import { histKind } from '../engine/histclass'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+
+const FRI = 4
+const fri = () => weekDates(CURWEEK)[FRI]!
+const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
+const cellOn = (row: number): HTMLElement => {
+  const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`
+  document.body.append(cell)
+  return cell
+}
+const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0), `${pid} lands on row ${row}`).toBe(true) }
+const fromRow = (from: number, to: number) => { setDrag({ kind: 'slot', key: `a:${FRI}.${from}.0` }); expect(applyDrop(cellOn(to), 0, 0), `row ${from} → row ${to}`).toBe(true) }
+const as = (who: 'saber' | 'hunter' | 'ranger', page: 'editsched' | 'viewsched' = 'editsched') => { signInAs(who); setPage(page); if (page === 'editsched') setBoardDay(FRI) }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as any); b.remove() }
+/* a line given just after its command is kept at the end of the turn (engine/editlog.ts flushHeld) */
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+/* what the window lists as NEW on a day, for whoever is signed in */
+const news = (di = FRI) => linesFor([weekDates(CURWEEK)[di]!]).filter(l => l.fresh)
+/* the day's "N new" for whoever is signed in — and, each time it is read, the invariant: a day reads new only where
+   "New to you" lists a line, each of them new to you (an input you moved brings its filing to its new day, D4571); one that reads nothing lists nothing (D4296, his answer 4 of 25 Dec 26) */
+const fresh = (di = FRI): number => {
+  const wk = weekDates(CURWEEK)
+  wk.forEach((d, i) => {
+    if (chgDayNew(i) > 0) {
+      expect(news(i).every(l => l.rows.some(r => isNewToMe(r))), `${d} reads new, and every line it lists as NEW is new to you`).toBe(true)
+      expect(news(i).length, `${d} reads new, so "New to you" is not empty`).toBeGreaterThan(0)
+    } else expect(news(i).map(l => l.title), `${d} reads nothing new`).toEqual([])
+  })
+  expect(dayCounts()[wk[di]!]!.fresh, 'the window\'s day picker reads the same number').toBe(chgDayNew(di))
+  return chgDayNew(di)
+}
+const markAll = () => markSeen(weekRows())
+const signAll = (who: string) => { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, who) }
+const publish = () => { signAll(PID.saber); expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok, 'Publish day').toBe(true); expect(dayApproved(FRI)).toBe(true) }
+const signShownNow = () => signShown(FRI) as Record<string, string>
+const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const words = (root: HTMLElement, sel: string) => [...root.querySelectorAll(sel)].filter(e => (e as HTMLElement).style.visibility !== 'hidden').map(e => e.textContent!.replace(/\s+/g, ' ').trim()).filter(Boolean)
+const headWords = (ed: boolean) => words(el(dayStatHTML(FRI, ed)), '.dpend')
+const panelWords = () => words(el(dayInfoHTML(FRI)), '.dip-chg, .dip-pend')
+const day = (i: number) => weekDates(CURWEEK)[i]!
+const zz = () => (INPUTS as any[]).find(r => r.title === 'Zz')
+const file = async (a: number) => { as('hunter'); expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zz', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), start: day(a), end: day(a) })).toBe(true); await settle(); as('saber'); markAll(); as('hunter') }
+const save = async (patch: object, people?: string[]) => { expect(commitInput(zz(), { ...draftOf(zz()), ...patch } as any, people ?? idsOf(zz()).map(String))).toBe(true); await settle() }
+const reads = () => { as('saber'); return [2, 3, 4, 5].map(i => chgDayNew(i)) }
+const on = () => [2, 3, 4, 5].map(i => (DAYS[i] as any).ground.some((r: any) => r.src === zz()?.iid))
+describe('2 a meeting moved to another day AND given another person (or kind) in the one Save', () => {
+  it('filed 2,000 lines ago, so its filing has left the history: moved Thursday to Friday with a man added', async () => {
+    await file(3); for (let i = 0; i < 2000; i++) logAction(0, 'older work ' + i); await settle()
+    expect(ELOG.rows.some(r => r.iid)).toBe(false); as('saber'); markAll(); expect(reads()).toEqual([0, 0, 0, 0])
+    as('hunter'); await save({ start: day(4), end: day(4) }, [PID.ranger, PID.hunter])
+    expect(on()).toEqual([false, false, true, false])
+    expect(reads(), 'Thursday lost it, Friday got it').toEqual([0, 1, 1, 0])
+  })
+  it('nothing has left the history: moved to Friday with a man added; then the man taken off again', async () => {
+    await file(3); await save({ start: day(4), end: day(4) }, [PID.ranger, PID.hunter]); expect(reads()).toEqual([0, 1, 1, 0])
+    as('hunter'); await save({}, [PID.ranger])
+    expect(on()).toEqual([false, false, true, false])
+    expect(reads(), 'it is still new on Friday').toEqual([0, 1, 1, 0])
+  })
+  it('the same, his move marked NEW on Friday', async () => {
+    await file(3); await save({ start: day(4), end: day(4) }, [PID.ranger, PID.hunter]); as('saber')
+    expect(news(4).some(l => / dates$/.test(l.title)), 'the line that says he moved it').toBe(true)
+  })
+})

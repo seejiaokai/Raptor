@@ -135,7 +135,7 @@ function issuedFromRetired(e: any, ver: string): any {
   const s = (e && e.snap) || {}, seq = verSeq(ver)
   return seq === 0
     ? { id: ver, d: s.d, c: s.c, fil: s.fil, inp: s.inp, sign: e.sign, w: s.w, pa: s.pa, rv: s.rv }
-    : { id: ver, di: e.di, iso: e.iso, seq, snap: s, diff: e.diff, units: e.units, ukinds: e.ukinds, sign: e.sign }
+    : { id: ver, di: e.di, iso: e.iso, seq, snap: s, diff: e.diff, units: e.units, ukinds: e.ukinds, sign: e.sign, ...(e.uv != null ? { uv: e.uv } : {}) }
 }
 
 const vnOrder = (x: string, y: string) => {

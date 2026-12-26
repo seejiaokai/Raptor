@@ -1,0 +1,46 @@
+diff --git a/raptor-port/src/ui/ChangesWindow.tsx b/raptor-port/src/ui/ChangesWindow.tsx
+index cc544718f0..e3232dc8bc 100644
+--- a/raptor-port/src/ui/ChangesWindow.tsx
++++ b/raptor-port/src/ui/ChangesWindow.tsx
+@@ -28,7 +28,7 @@ import { useVersion } from './useStore'
+ import { HOOKS } from '../engine/hooks'
+ import { notify } from '../state/store'
+ import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
+-import { linesFor, byWho, byItem, whoEntry, dayFresh, weekNew, weekRows, type CLine, type Entry } from './changesmodel'
++import { linesFor, byWho, byItem, whoEntry, dayFresh, weekRows, type CLine, type Entry } from './changesmodel'
+ import { weekDates, elogWhen } from '../engine/editlog'
+ import { affectsSchedule } from '../engine/histclass'
+ import { CURWEEK } from '../engine/waves'
+@@ -220,8 +220,7 @@ export function ChangesWindow() {
+   const dots = dayFresh()   // the picker's gold dots: each day's "N new", the heading's own number (one pass a week, kept — Fable F6)
+   /* the tab says the number the day's heading, or the top clock, says — a new item of five entries is 1 and lists its five
+      (D4296, D4130; his answer 4 of 25 Dec 26). The lines themselves only where that number cannot be worked out */
+-  const newNo = (one ? dots[w.day] : weekNew()) ?? fresh.length
+-  const published = one && dayApproved(di)
++    const published = one && dayApproved(di)
+   const pend = published ? dayPendingItems(di).length : 0
+   const outDays = days.map((d, i) => ({ d, i, n: dayApproved(i) ? dayPendingItems(i).length : 0 })).filter(x => dayApproved(x.i))
+   const hasOut = one ? published : outDays.length > 0
+@@ -328,9 +327,6 @@ export function ChangesWindow() {
+       {HOOKS.isPhone() && anyDots ? <div className="cw-hint">History on: Tap a gold dot on the schedule</div> : null}
+ 
+       <div className="win-tabs" role="tablist">
+-        <button className={'win-tab' + (tab === 'new' ? ' on' : '')} role="tab" aria-selected={tab === 'new'} onClick={() => set({ tab: 'new' })}>
+-          New to you <span className="c">{newNo}</span>
+-        </button>
+         <button className={'win-tab' + (tab === 'all' ? ' on' : '')} role="tab" aria-selected={tab === 'all'} onClick={() => set({ tab: 'all' })}>
+           All changes <span className="c">{inView.length}</span>
+         </button>
+diff --git a/raptor-port/src/ui/changesmodel.ts b/raptor-port/src/ui/changesmodel.ts
+index e0d0f00ff5..b35ce0e476 100644
+--- a/raptor-port/src/ui/changesmodel.ts
++++ b/raptor-port/src/ui/changesmodel.ts
+@@ -1091,7 +1091,7 @@ let FRESH: { k: string; warnings?: unknown; last?: ELogRow; v: Fresh | null } =
+ function freshMemo(): Fresh {
+   const k = getVersion() + '|' + newsKey()
+   const warnings = workingWarn(), last = ELOG.rows.at(-1)
+-  if (FRESH.k !== k || FRESH.warnings !== warnings || FRESH.last !== last || !FRESH.v) FRESH = { k, warnings, last, v: freshOf(r => isNewToMe(r)) }
++  if (FRESH.k !== k || FRESH.warnings !== warnings || FRESH.last !== last || !FRESH.v) FRESH = { k, warnings, last, v: freshOf(() => false) }
+   return FRESH.v!
+ }
+ /* the day's "N new" — the one number the heading (ui/html.ts dayStatParts) and the ⓘ Day details panel (dayInfoHTML) show */

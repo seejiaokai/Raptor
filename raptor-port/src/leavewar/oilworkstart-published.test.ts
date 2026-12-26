@@ -18,6 +18,7 @@ import { HOOKS } from '../engine/hooks'
 import { DAYS } from '../engine/data'
 import { SCHED, signOf, setSign, setDayApproved, publishALDay, unpublishDay, dayDelta, dayShownPendCount, daySigned, signMissing, daySnapOf, dayCurVer } from '../engine/publish'
 import { VCONF } from '../engine/rules'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { makeStandalone } from '../engine/waves'
 import { validate, workSpan, dayEvents } from '../engine/validate'
 import { stashClear } from '../engine/weekstash'
@@ -466,5 +467,16 @@ describe('OWS10 — a version published before the values were kept still reads,
       expect(oilPending(5), JSON.stringify(bad)).toEqual([])
       expect(cellOf('bane', SAT), `${JSON.stringify(bad)} — today's values, as for a record with none`).toBe('HO')
     }
+  })
+})
+
+/* [DRAFT-COUNT-HANDOVER] step 2 (24 Dec 26): with the new count on (engine/unitswitch.ts, which ships off) the Logic-values
+   line is one change as well. */
+describe('with the new count ON: a Logic value that would move the day\'s OIL is one change, as before', () => {
+  afterEach(() => setUnitsV2ForTest(null))
+  it('one line, in either state', () => {
+    build(5, '10:00', '11:15'); publish(5)
+    VCONF.reportLead = 150; validate()
+    for (const state of [false, true]) { setUnitsV2ForTest(state); expect(dayShownPendCount(5)).toBe(1) }
   })
 })

@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+// PROOF 2 (Fable, blind read of fix round 3) - C1's own case, one step on: the viewer's OWN change that he put back
+// himself, made between the two signings, makes the re-signed box count again.
+// changesmodel.ts newPlaces: `knownEdit` says "a known line on this day came after the box's last line", and the
+// passing-through value is then taken as KNOWN to the viewer. But a known line need not have emptied the box (here the
+// viewer added a ground item and removed it again: the box showed Hunter before, during his look, and after).
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, weekRows } from './ui/changesmodel'
+import { SCHED, signShown } from './engine/publish'
+import { markSeen } from './state/changes'
+import { applyDrop, setDrag } from './ui/drag'
+import { writeSign } from './ui/oilsign'
+import { boardMbtn } from './ui/board'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
+const cellOn = (row: number): HTMLElement => { const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`; document.body.append(cell); return cell }
+const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0)).toBe(true) }
+const press = (data: Record<string, string>) => {
+  const b = document.createElement('button')
+  b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b)
+  boardMbtn({ target: b } as any); b.remove()
+}
+const cur = () => (signShown(FRI) as any).cur || ''
+
+describe('C1, one step on - the viewer adds a ground item and removes it again between the two signings', () => {
+  it('the box reads Hunter, exactly as Saber last knew it: only the man put on is new', async () => {
+    as('hunter'); writeSign(FRI, 'cur', PID.hunter); await settle()
+    as('saber'); expect(markSeen(weekRows())).toBe(true); await settle()
+    expect(chgDayNew(FRI)).toBe(0)
+    // Saber's own change and his own put-back: the box is Hunter's again, and he never saw anything else stand in it
+    press({ gradd: String(FRI) }); await settle()
+    press({ grdel: `${FRI}.${DAYS[FRI].ground.length - 1}` }); await settle()
+    expect(cur(), 'Saber put his own change back: the box shows Hunter again').toBe(PID.hunter)
+    expect(chgDayNew(FRI)).toBe(0)
+    // now exactly C1's own test: Hunter changes the day (the box empties with no line), then signs again
+    as('hunter'); fromCrewList(PID.ranger, freeRows()[0]!); await settle()
+    expect(cur()).toBe('')
+    writeSign(FRI, 'cur', PID.hunter); await settle()
+    expect(cur()).toBe(PID.hunter)
+    as('saber')
+    expect(chgDayNew(FRI), 'the box is as Saber last knew it: only the man put on is new').toBe(1)
+  })
+})

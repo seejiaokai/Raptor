@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+/* PROOF 5 (D4, D3955) — "the day of your own edit is known" holds for the day an input arrived on, not for a day it
+   stayed on. Saber files a two-day meeting, Wednesday–Thursday. Hunter moves it to Thursday–Friday (unseen). Saber then
+   writes a remark on it herself, as it stands. Wednesday (the place their change left) still counts — right. Friday (the
+   day it arrived on) reads nothing — the fix. Thursday (a day of her own edit too) still reads "1 new". */
+import { it, expect, describe, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew } from './ui/changesmodel'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+import { DAYS } from './engine/data'
+import { SCHED } from './engine/publish'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const WED = 2, THU = 3, FRI = 4, wed = '2026-07-15', thu = '2026-07-16', fri = '2026-07-17'
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const row = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const save = async (patch: object) => { expect(commitInput(row(), { ...draftOf(row()), ...patch }, [PID.ranger])).toBe(true); await settle() }
+
+describe('PROOF 5 — a two-day meeting moved on by a day, then my own remark on it', () => {
+  it('Wednesday still counts; Thursday and Friday are both days of my own edit', async () => {
+    as('saber')
+    const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 15', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+    expect(commitNewInput({ ...d, start: wed, end: thu })).toBe(true); await settle()
+    as('hunter'); await save({ start: thu, end: fri })
+    as('saber')
+    expect([chgDayNew(WED), chgDayNew(THU), chgDayNew(FRI)], 'before my own change').toEqual([1, 1, 1])
+    await save({ remarks: 'mine' })
+    expect([chgDayNew(WED), chgDayNew(THU), chgDayNew(FRI)], 'Wed: the place their change left. Thu, Fri: I changed it there myself').toEqual([1, 0, 0])
+  })
+})

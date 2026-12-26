@@ -1,0 +1,103 @@
+/* THE SAME RULE SAID A SECOND TIME, PLAINLY (chat 606's trial). It shares no code and no idea with the count: it never calls
+   the app's comparison and keeps no snapshot of it. It is one person's memory of one day, place by place:
+     · when her memory is refreshed (she left the day, or pressed Mark: `when`), it becomes the day as it stands;
+     · what she does herself she knows, wherever she does it from;
+     · her Undo puts back what she knew before that step, so what someone else had done there is unknown to her again;
+     · what anyone else does she does not know.
+   New to her: every place where the day differs from her memory. She can only miss a thing she knew of: one that came and went
+   without her is nothing; one she did something on, then taken away by someone else, is new (his D3954). */
+import { DAYS } from '../engine/data'
+import { INPUTS, idsOf } from '../engine/inputs'
+import { slotVal } from '../engine/slots'
+import { draftOf } from './inputedit'
+
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+/* `R|thing` it is there; `C|thing|field` what it says; `W|thing|seat` who is on it. A thing is a row of the day or an input */
+export type Day = { at: Map<string, string>; up: Map<string, string[]> }
+const CELLS = ['prog', 'str', 'end', 'rmks', 'role', 'label', 't', 'cs', 'msn', 'to', 'ld']
+
+export function dayOf(di: number, week: string[]): Day {
+  const at = new Map<string, string>(), up = new Map<string, string[]>(), d = DAYS[di] as Any
+  const row = (r: Any, ups: Any[], men: Record<string, unknown> = {}, cx = true) => {
+    at.set('R|' + r.rid, '1'); up.set(r.rid, ups.map(u => u.rid))
+    for (const f of CELLS) if (typeof r[f] === 'string' && r[f]) at.set(`C|${r.rid}|${f}`, r[f])
+    if (cx && r.cx) at.set(`C|${r.rid}|cx`, 'x' + (r.cxr || ''))
+    for (const [f, v] of Object.entries(men)) if (v) at.set(`W|${r.rid}|${f}`, String(v))
+  }
+  ;(d.ground || []).forEach((r: Any, i: number) => { if (!r.src) row(r, [], { who: slotVal(`g:${di}.${i}`) }) })
+  ;(d.allhands || []).forEach((r: Any, i: number) => row(r, [], { crowd: [0, 1, 2, 3, 4, 5, 6, 7].map(k => slotVal(`a:${di}.${i}.${k}`)).filter(Boolean).map(String).sort().join() }))
+  ;(d.notes || []).forEach((r: Any) => row(r, []))
+  ;(d.dutywaves || []).forEach((b: Any, bi: number) => { row(b, []); b.rows.forEach((r: Any, i: number) => row(r, [b], { who: slotVal(`d:${di}.${bi}.${i}`) })) })
+  for (const k of ['amt', 'oft']) (d.sims?.[k] || []).forEach((r: Any) => row(r, []))
+  ;(d.waves || []).forEach((w: Any, wi: number) => {
+    row(w, [])
+    if ((w.intimes || []).length) at.set(`C|${w.rid}|intimes`, [...w.intimes].map(String).sort().join('\n'))
+    w.formations.forEach((f: Any, fi: number) => { row(f, [w], {}, false); f.aircraft.forEach((a: Any, ai: number) => row(a, [w, f], { p: slotVal(`${di}.${wi}.${fi}.${ai}.p`), w: slotVal(`${di}.${wi}.${fi}.${ai}.w`) })) })
+  })
+  for (const x of INPUTS as Any[]) {
+    if (!/^Zz/.test(x.title || '') || x.acc === 'r') continue
+    const q = draftOf(x) as Any, s = week.indexOf(q.start), e = week.indexOf(q.end || q.start)
+    if (di < s || di > e) continue
+    at.set('R|' + x.iid, '1'); up.set(x.iid, [])
+    const f = { rem: x.remarks || '', time: JSON.stringify([x.s, x.e]), cx: x.cx ? 'x' + (x.cxr || '') : '', type: String(x.type), title: String(x.title), dates: JSON.stringify([s, e]), people: idsOf(x).map(String).sort().join() }
+    for (const [k, v] of Object.entries(f)) if (v) at.set(`C|${x.iid}|${k}`, v)
+  }
+  return { at, up }
+}
+
+type When = 'left' | 'marked' | 'nothing new'
+const thing = (k: string) => k.split('|')[1]!
+export class Memory {
+  private pic: Map<string, string>[]
+  private met: Set<string>[]                                    // the things she did something on since, still hers to miss
+  private up = new Map<string, string[]>()
+  private back = new Map<number, { d: number; k: string; v: string | undefined }[]>()
+  private onOpen = new Map<number, Map<string, string>>()       // what was new to her as she opened the day, with its value
+  private zero = new Map<number, boolean>()
+  /* `when` — what refreshes it: 'left' (his idea), 'marked' (his D170), 'nothing new' (the middle way) */
+  constructor(readonly when: When, start: Day[]) { this.pic = start.map(d => new Map(d.at)); this.met = start.map(() => new Set()); this.learn(start) }
+  private learn(days: Day[]): void { for (const d of days) for (const [k, v] of d.up) this.up.set(k, v) }
+  private refresh(d: number, now: Day): void {
+    this.pic[d] = new Map(now.at); this.met[d]!.clear()
+    for (const [op, xs] of this.back) this.back.set(op, xs.filter(x => x.d !== d))
+  }
+  opened(d: number, now: Day): void { const n = this.news(d, now); this.onOpen.set(d, n); this.zero.set(d, n.size === 0) }
+  /* she leaves the day; answered: what someone else did in front of her that no number had told her of */
+  left(d: number, now: Day): string[] {
+    const was = this.onOpen.get(d) ?? new Map<string, string>(), front = [...this.news(d, now)].filter(([k, v]) => was.get(k) !== v).map(([k]) => k)
+    if (this.when === 'left' || (this.when === 'nothing new' && this.zero.get(d))) this.refresh(d, now)
+    this.onOpen.delete(d); this.zero.delete(d)
+    return front
+  }
+  marked(d: number, now: Day): void { this.refresh(d, now); this.onOpen.set(d, new Map()); this.zero.set(d, true) }
+  lost(d: number): void { this.onOpen.delete(d); this.zero.delete(d) }
+  own(before: Day[], after: Day[], op: number, kind: 'do' | 'undo' | 'redo'): void {
+    this.learn(before); this.learn(after)
+    const kept: { d: number; k: string; v: string | undefined }[] = kind === 'do' ? this.back.get(op) ?? [] : []
+    before.forEach((b, d) => {
+      const a = after[d]!, pic = this.pic[d]!
+      for (const k of new Set([...b.at.keys(), ...a.at.keys()])) {
+        if (b.at.get(k) === a.at.get(k)) continue
+        if (kind !== 'undo' && pic.get(k) !== b.at.get(k)) kept.push({ d, k, v: pic.get(k) })
+        const v = a.at.get(k)
+        if (v === undefined) pic.delete(k); else pic.set(k, v)
+        for (const t of [thing(k), ...(this.up.get(thing(k)) ?? [])]) if (a.at.has('R|' + t)) this.met[d]!.add(t); else this.met[d]!.delete(t)
+      }
+    })
+    if (kind === 'undo') { for (const x of (this.back.get(op) ?? []).slice().reverse()) { if (x.v === undefined) this.pic[x.d]!.delete(x.k); else this.pic[x.d]!.set(x.k, x.v) } }
+    else this.back.set(op, kept)
+  }
+  others(before: Day[], after: Day[]): void { this.learn(before); this.learn(after) }
+
+  /* every place that is new to her, with what it says now */
+  news(d: number, now: Day): Map<string, string> {
+    const pic = this.pic[d]!, met = this.met[d]!, out = new Map<string, string>()
+    for (const k of new Set([...pic.keys(), ...now.at.keys(), ...[...met].map(t => 'R|' + t)])) {
+      const a = now.at.get(k), t = thing(k), there = now.at.has('R|' + t), knew = pic.has('R|' + t) || met.has(t)
+      if (k[0] === 'R') { if (there ? !pic.has(k) : knew) out.set(k, a ?? ''); continue }
+      if (!there || !pic.has('R|' + t)) continue                 // it goes with its thing, new or gone
+      if ((pic.get(k) ?? '') !== (a ?? '')) out.set(k, a ?? '')
+    }
+    return out
+  }
+}

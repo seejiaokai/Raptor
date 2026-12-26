@@ -63,6 +63,7 @@ import { answerOilWait } from './oilwait'
 import { boardMbtn, cxCommit, CXT, boardHTML } from './board'
 import * as pops from './pops'
 import { dayHTML } from './html'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
 
 const ISNAP = JSON.stringify(INPUTS)
 const PSNAP = JSON.stringify(PEOPLE)
@@ -307,6 +308,22 @@ describe('a published day: cancelled, republished, brought back — the count ea
     expect(waiting(WED), 'cancelled and re-timed').toBe(1)
     expect(rowPut(`${rowKey()}.+`, 'split')).toBe('done')
     expect(waiting(WED), '…and a person added').toBe(2)
+  })
+
+  /* the twin of the case above with the new count on ([DRAFT-COUNT-HANDOVER] step 2; it ships off) */
+  it('with the new count ON: cancelled and re-timed are TWO, its marks and its times (D4165); a person added makes THREE', async () => {
+    setUnitsV2ForTest(true)
+    try {
+      await boot()
+      file(['bane', 'pike'])
+      publish(WED)
+      cx(WED, 'WX')
+      expect(waiting(WED), 'cancelled').toBe(1)
+      expect(reqRowText(`gr:${WED}.${riOf()}.str`, '1330')).toBe('saved')
+      expect(waiting(WED), 'and re-timed').toBe(2)
+      expect(rowPut(`${rowKey()}.+`, 'split')).toBe('done')
+      expect(waiting(WED), '…and a person added').toBe(3)
+    } finally { setUnitsV2ForTest(null) }
   })
 
   it('the red box on a published day: ONE waiting and the sign-offs fall — the row\'s content moved, though what the input SAYS did not', async () => {

@@ -95,6 +95,9 @@ export const HOOKS = {
   /* `validated` — called with each RAW bundle a validate() builds; set only by the test suite's marks guard
      (src/testing/marks-guard.ts), null in the app. */
   validated: null as null | ((raw: any) => void),
+  /* `elogKept` — called with each line the change history keeps, as it is saved, and the kind the table found for it
+     (engine/histclass.ts); set only by the test suite's stamp guard (src/testing/histstamp-guard.ts), null in the app. */
+  elogKept: null as null | ((row: any, kind: string) => void),
   hiddenKeys: null as null | (() => Set<string>),
   hideNow: null as null | ((di: number) => Array<{ k: string, on: boolean, code: string, who: string[], msg: string, sev: string, key?: string }>),
   setDayHides: null as null | ((di: number, keys: string[]) => void),
@@ -147,11 +150,6 @@ export const HOOKS = {
   /* the step (command number, as Undo knows it) a history line being kept belongs to — the state layer answers from the
      command running (state/store.ts); headless and outside any step: null ([DRAFT-COUNT-AFTER-UNDO]) */
   elogStep: (): number | null => null,
-  /* THE OG TAG ([DRAFT-PENDING], the owner's D172): does the puck at this (positional) key, on a day NOT yet published,
-     hold a change NEW TO the person looking? Per PLACE, never per person (Astra DP-11). The answer is the viewer's
-     (the change history and his seen record live in state/ui), so it arrives as a hook — ui/changesmodel.ts installs
-     it. Headless, and for nobody signed in: false, so the emitted HTML stays byte-identical. */
-  newToMe: (_key: any): boolean => false,
   /* the board's own dialog state (the CX-with-a-reason box, Sort all's
      confirm) lives in ui/board.ts as module `let`s, not here — but
      state/view.ts's closeBoardState() needs to clear them the moment the
@@ -227,7 +225,7 @@ function rawStoreSet(k: any, v: any) {
    its plain name. Two of keyowner's unit prefixes are NOT qualified HERE, each with its reason: `missionrole:` rows are
    never written through store.set (the typed annotation command alone writes them, and its row mapper files each under
    the unit in view since step 4 — state/persist.ts hydrateRolesFor), and `elog:`, the change history, is read by every
-   person across the app (the changes window, the bell's "new to you" marks) and goes per unit with the history's own
+   person across the app (the changes window, the bell's read marks) and goes per unit with the history's own
    step, after batch 1. */
 const QUALIFIED_PREFIXES = UNIT_SETTING_PREFIXES.filter(p => p !== 'missionrole:' && p !== 'elog:')
 export const isUnitSetting = (name: string): boolean =>

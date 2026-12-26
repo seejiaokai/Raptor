@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+/* PROOF (fable 3, low): a man taken off a programme crowd and put straight back on the SAME row comes back at a new
+   index (engine/slots.ts fillSlot appends — `a:di.ri.<length>`), so the window's move pairing (changesmodel.ts linesOf),
+   which the patch's A29 guards only by `off.key !== on.key`, still joins the two lines into one that reads
+   "moved from <row> to <row>". A29's own words: off and back on the same place are two entries, never a move. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { writeSlot } from './state/store'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { linesFor } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { applyDrop, setDrag } from './ui/drag'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
+const cellOn = (row: number): HTMLElement => { const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`; document.body.append(cell); return cell }
+const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0), `${pid} lands on row ${row}`).toBe(true) }
+
+describe('off a programme crowd and back on the same row', () => {
+  it('the window lists two entries, never "moved from X to X"', async () => {
+    as('saber')
+    const x = freeRows()[0]!
+    fromCrewList(PID.ranger, x); fromCrewList(PID.saber, x); await settle()
+    as('hunter')
+    writeSlot(`a:${FRI}.${x}.0`, ''); fromCrewList(PID.ranger, x); await settle()     // Ranger off, and back on the same row
+    const lines = linesFor([weekDates(CURWEEK)[FRI]!]).filter(l => l.pid === PID.hunter)
+    for (const l of lines) { const m = /^moved from (.*) to (.*)$/.exec(l.text); if (m) expect(m[1], `"${l.text}" names one row twice`).not.toBe(m[2]) }
+    expect(lines.length, 'taken off, put on: two entries').toBe(2)
+  })
+})

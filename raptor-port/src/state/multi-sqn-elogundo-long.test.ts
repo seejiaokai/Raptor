@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /* N7 of chat 351's fix read (Astra, reproduced by the host): R6 kept the squadron each step's lines were filed in for the
  newest 500 steps only, while Undo reaches every step of the sign-in — the 501st-oldest Undo / Redo was filed in the
- squadron in view, and the squadron of the change still counted it (D3461, D148). Astra's proof, kept as written. */
+ squadron in view, and the squadron of the change still counted it (D3461, D148). Astra's proof; it ended at that count until
+ "new" went out with it (D4585), and ends now at the lines: 142's list holds the first change and the Undo naming it. */
 import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { storeBackend, store } from '../engine/hooks'
 import {
@@ -12,9 +13,9 @@ import { signIn, sessionFor, accountsLoad } from '../state/accounts'
 import { setSession } from '../state/auth'
 import { installGlobalUndo } from '../state/undo-wire'
 import { _resetTimeline, globalUndo, globalRedo } from '../undo/timeline'
-import { elogFlush } from '../engine/editlog'
+import { ELOG, elogFlush } from '../engine/editlog'
 import { setCurWeek } from '../engine/waves'
-import { dayCounts } from '../ui/changesmodel'
+import { linesFor } from '../ui/changesmodel'
 import { setUnitSeeds } from '../state/units'
 
 const mem: Record<string, string> = {}
@@ -112,10 +113,18 @@ it.each(['undo', 'redo'] as const)(
       setCurWeek(
         `${pad(monday.getDate())}/${pad(monday.getMonth() + 1)}/${monday.getFullYear()}`,
       )
+      const day = linesFor([first.date]).flatMap(l => l.rows)
+      expect(day[0], 'the last Undo heads 142\'s list').toMatchObject({
+        rv: 'undo', steps: [first.step], u: 'u142', pid: 'stiff', t: reversed[0].t,
+      })
       expect(
-        dayCounts(() => false)[first.date]!.all,
-        'all changes were undone: 142 counts nothing',
-      ).toBe(0)
+        day.at(-1),
+        'and the change it took back is at its foot',
+      ).toMatchObject({ lineId: first.lineId ?? expect.any(String), step: first.step, u: 'u142', sub: 'bane' })
+      expect(
+        new Set(ELOG.rows.filter(r => r.rv === 'undo').flatMap(r => r.steps || [])).size,
+        'every change has its own Undo there',
+      ).toBe(501)
     }
   },
   120000,

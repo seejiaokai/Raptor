@@ -1,12 +1,16 @@
+import { inputsOnDay, inputSpanIso } from './inputs'
+import { SCHED } from './publish'
 import { DAYS } from './data'
 import { PEOPLE } from './people'
 import { HOOKS, store } from './hooks'
 import { ridKey, posKey } from './rowids'
+import { waveValue } from './restore'
 import { CURWEEK } from './waves'
 import { dayIso } from './verid'
 import { REPORTING_LABEL } from './reporting'
 import { UNIT, BOOT_UNIT } from './unitview'
 import { homeUnitOf } from './roster'
+import { histKind, histStamp, isHistPage, type HistKind, type HistPage } from './histclass'
 
 /* THE EDIT LOG (owner, 11 Aug 26) — who changed which detail, when, and what
    it was before. The board's History toggle reads it two ways: a bubble on
@@ -88,7 +92,20 @@ export type ELogRow = {
   step?: string       // the step (one person's command, as Undo knows it) whose line this is — elogStepId, given as the line is kept
   rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
   steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)
-  key: string         // the slot key, '' for a structural note
+  /* THE PLACE OF A LINE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954, D3956, D4569; the design
+     docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). A line with a `key` names its place, a line without one — a row
+     added or removed, a cancel, an input's own change, a warning hidden — had none. Read today for a cancelled row's name
+     and reason (ui/changesmodel.ts cxWords, D4572), an input's lines on its present day (elogInputDays) and the stamp below;
+     the rest was read by the count of what is "new", which is out (D4585), and is still kept: it cannot be filled in later. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
+     12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
+  pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>` or `hide-row:<rid>:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`, `wave`
+  /* THE STAMP (step 7 of [DRAFT-COUNT-HANDOVER] — his D4204, D4293 T9): worked out from the line itself as it is kept, in
+     push below and nowhere else (engine/histclass.ts holds the table). A line with none was kept before it; what its fields
+     prove decides (affectsSchedule) */
+  page?: HistPage     // the page the line belongs to
+  affects?: boolean   //   and whether it is under "Affects schedule" in All changes, or under "Everything" alone
+  pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
+  key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
   from: string
   to: string
@@ -124,9 +141,6 @@ const inSpan = (a: string | null | undefined, b: string | null | undefined, iso:
 export function rowTouches(r: { date: string | null; end?: string; wdate?: string; wend?: string; days?: string[]; wdays?: string[] }, iso: string): boolean {
   return (r.days ? r.days.includes(iso) : inSpan(r.date, r.end, iso)) || (r.wdays ? r.wdays.includes(iso) : inSpan(r.wdate, r.wend, iso))
 }
-const spanMeets = (a: string | null | undefined, b: string | null | undefined, lo: string, hi: string) =>
-  !!a && a <= hi && (b && b > a ? b : a) >= lo
-
 /* the seven calendar days of a week key ('dd/mm/yyyy', its Monday) */
 export function weekDates(weekKey: string = CURWEEK): string[] {
   const out: string[] = []
@@ -134,12 +148,40 @@ export function weekDates(weekKey: string = CURWEEK): string[] {
   return out
 }
 
-/* every line on any day of a week, NEWEST FIRST — the changes window's whole data path for a week */
+/* Keep the original calendar dates. A detail also belongs to the live input's days,
+   including the particular Undo or Redo line that plays that detail. */
+export function elogInputDays(days: string[]): Map<string, string[]> {
+  const live = new Map<string, string[]>()
+  for (const day of days) for (const input of inputsOnDay(UNIT, day)) {
+    const span = inputSpanIso(input)
+    if (!span || input.acc === 'r' || !inSpan(span[0], span[1], day)) continue
+    const key = 'inp:' + input.iid, here = live.get(key) || []
+    here.push(day); live.set(key, here)
+  }
+  return live
+}
+export function inputDetail(r: ELogRow): string | undefined {
+  return r.iid && r.pl?.startsWith('inp:' + r.iid + ':') ? 'inp:' + r.iid : undefined
+}
+export function elogRowsForDates(days: string[]): ELogRow[] {
+  const live = elogInputDays(days), steps = new Map<string, ELogRow[]>()
+  return ELOG.rows.filter(r => {
+    const input = inputDetail(r)
+    if (input && live.has(input)) {
+      if (r.step) {
+        const lines = steps.get(r.step) || []
+        lines.push(r); steps.set(r.step, lines)
+      }
+      return true
+    }
+    return days.some(d => rowTouches(r, d)) || !!r.steps?.some(step => steps.get(step)?.some(line => {
+      const d = r.rv === 'undo' ? line.wdate ?? line.date : line.date
+      return d && rowTouches(r, d)
+    }))
+  })
+}
 export function elogWeekRows(weekKey: string = CURWEEK): ELogRow[] {
-  const days = weekDates(weekKey)
-  if (!days.length) return []
-  const lo = days[0]!, hi = days[6]!
-  return ELOG.rows.filter(r => spanMeets(r.date, r.end, lo, hi) || spanMeets(r.wdate, r.wend, lo, hi)).reverse()
+  return elogRowsForDates(weekDates(weekKey)).reverse()
 }
 
 /* ---- saving and loading (D336 (b); one row per line since [DB-READINESS] group A, phase 4.3) ---- */
@@ -152,23 +194,31 @@ const mintLineId = () => `${PAGE}.${(++LINE_N).toString(36).padStart(6, '0')}`
 /* a step's identity on the saved lines: this page life's part and the command's number — `<page>.s<seq>`, never the shape
    of a lineId. An Undo reaches only this page life's steps, so the number needs no more than the page to be unique. */
 export const elogStepId = (seq: number) => `${PAGE}.s${seq.toString(36)}`
-/* WHERE EACH STEP'S LINES WERE FILED, this page life (R6 of chat 346's reads, Fable F2): a step's line about one man is
+/* EACH STEP'S LINES, this page life, as they were kept — for two things its Undo's line cannot say for itself. WHERE THEY
+   WERE FILED (R6 of chat 346's reads, Fable F2): a step's line about one man is
    filed in HIS squadron, whatever squadron is in view (push, below) — so its Undo's line, which names nobody, must go
    there too, or the two never meet in one list and that squadron still counts the change taken back (D3461). Kept for
    every step of the sign-in, as long as the Undo list itself: no cap — capped at 500, the oldest steps' Undo and Redo
    were filed in the squadron in view (N7 of chat 351's fix read, Astra) — and emptied with the Undo list at every sign-in
-   and sign-out (state/store.ts resetSession, elogStepUnitsClear; D148: the list clears when they sign out). */
-const STEP_UNITS = new Map<string, Set<string>>()
-function noteStepUnit(step: string, u: string): void {
-  const s = STEP_UNITS.get(step)
-  if (s) { s.add(u); return }
-  STEP_UNITS.set(step, new Set([u]))
+   and sign-out (state/store.ts resetSession, elogStepUnitsClear; D148: the list clears when they sign out).
+   And WHETHER THE CHANGE AFFECTED THE SCHEDULE: an Undo's line goes with the change it reverses (D4204 — histStamp). */
+const STEP_LINES = new Map<string, ELogRow[]>()
+function noteStepLine(r: ELogRow): void {
+  const s = STEP_LINES.get(r.step!)
+  if (s) { s.push(r); return }
+  STEP_LINES.set(r.step!, [r])
 }
-export function elogStepUnitsClear(): void { STEP_UNITS.clear() }
+export function elogStepUnitsClear(): void { STEP_LINES.clear() }
+/* the lines an Undo's or a Redo's own line takes back or brings back: those filed in its squadron, or, where it had to be
+   filed in another, all of them */
+function linesReversed(r: ELogRow): ELogRow[] {
+  const all = (r.steps || []).flatMap(st => STEP_LINES.get(st) || []), here = all.filter(x => x.u === r.u)
+  return here.length ? here : all
+}
 /* the squadrons the given steps' lines were filed in, this page life — none known: [] */
 export function elogStepUnits(steps: readonly string[]): string[] {
   const out = new Set<string>()
-  for (const st of steps) for (const u of STEP_UNITS.get(st) || []) out.add(u)
+  for (const st of steps) for (const r of STEP_LINES.get(st) || []) out.add(r.u!)
   return [...out]
 }
 /* the history's order: (t, lineId) — a position is the pair */
@@ -232,6 +282,10 @@ export function elogLoad(): void {
     /* …and its step, and an Undo's or a Redo's steps ([DRAFT-COUNT-AFTER-UNDO]): read back, so a reload counts the same */
     if (typeof x.step === 'string' && x.step) r.step = x.step
     if (x.rv === 'undo' || x.rv === 'redo') { r.rv = x.rv; r.steps = strs(x.steps, s => !!s) }
+    /* …and a keyless line's place and its values there ([DRAFT-COUNT-HANDOVER], the count): read back, or a reload loses a cancelled row's name and an input's lines on its new day */
+    if (typeof x.pl === 'string' && x.pl) { r.pl = x.pl; if (Array.isArray(x.pv) && x.pv.length === 2 && typeof x.pv[0] === 'string' && typeof x.pv[1] === 'string') r.pv = [x.pv[0], x.pv[1]] }
+    /* …and its stamp (engine/histclass.ts): a line without one stays without one, and its fields decide each time it is read */
+    if (isHistPage(x.page) && typeof x.affects === 'boolean') { r.page = x.page; r.affects = x.affects }
     rows.push(r)
   }
   rows.sort(lineCmp)
@@ -479,7 +533,7 @@ export function keyLabel(key: any, days: any[] = DAYS): string {
    row deleted in the same write. Held while a command runs (DEFER) — the identity is given when the line is KEPT, so a
    refused command burns none and the order is the order kept; kept with no command running, it goes through the door
    (a saved group of its own, with its batch). */
-function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
+function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, was?: HistKind) {
   /* whose history it is, read now, not when a held line is kept: a line about one man with no schedule place (his Quals,
      his absence, his posting — `sub` with no key) is his own squadron's, wherever it was made from (the master changing a
      149 man from 142's view filed it in 142's history, which 142's members read — the fix's blind read, F2); any other
@@ -503,15 +557,21 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
-    if (r.step) noteStepUnit(r.step, u)
+    /* THE STAMP, from the line itself — the one place it is written, so no writer can forget it (D4204). `was`: what an
+       Undo's line takes back, where that wrote no line to read it from (LineAt) — read here, never saved */
+    Object.assign(r, histStamp(r, r.rv ? linesReversed(r) : [], was))
+    if (r.step) noteStepLine(r)
     /* the list in memory is the unit in view's only (elogLoad); another squadron's line is saved, and read with it */
     if (u === UNIT) ELOG.rows.push(r)
     writeRow(r)
+    HOOKS.elogKept?.(r, r.rv ? 'reversal' : histKind(r))
     while (ELOG.rows.length > ELOG.cap) dropRow(ELOG.rows.shift()!)
   }
   if (DEFER && DEFER(keep)) return
   hold(keep)
 }
+
+export type EditField = 'role' | 'fly' | { waveBefore: string }
 
 /* Record one value change. Called from the two choke points every schedule
    write already passes through — noteChange() in slots.ts and markEdit() in
@@ -520,7 +580,7 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string) {
    fires after EVERY mutation and carries no key, and the structural
    markEdit(key) calls that follow an add carry a key but no values. Neither
    reaches here, so neither leaves a phantom row. */
-export function logEdit(key: any, from: any, to: any) {
+export function logEdit(key: any, from: any, to: any, field?: EditField) {
   if (key == null || from === undefined || to === undefined) return
   /* stored rid-anchored, so a delete or reorder never renumbers the log's
      addresses (keys.ts is inert on a rid key) and elogFor/elogAllFor find the
@@ -533,7 +593,21 @@ export function logEdit(key: any, from: any, to: any) {
   /* a person key compares by person: the same man stored once as his id and once as a legacy callsign is no change */
   if (isPersonKey(store) && elogVal({ key: store, from: a, to: b }, 'from') === elogVal({ key: store, from: a, to: b }, 'to')) return
   const di = dayOf(store)
-  push({ t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b })
+  // A3, A5 (D3466): dn: moves or disappears and three independent edits share fr:. Keep the bubble's address.
+  const note = di != null && store.startsWith('dn:') && DAYS[di]?.notes?.[+store.split('.')[1]!]?.rid
+  const row: Omit<ELogRow, 'seq' | 'lineId'> = { t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b }
+  if (note) row.pl = 'note:' + note
+  else if (typeof field === 'string') row.pl = field
+  else if (di != null && store.startsWith('wl:')) {
+    // B1 (D3466): keep each editor's words for the window. Only the picker can also change the kind.
+    const pos = posKey(store, DAYS)
+    const wave = pos && DAYS[di]?.waves?.[+pos.split('.')[1]!]
+    if (wave) {
+      row.pl = 'wave'
+      row.pv = [field?.waveBefore ?? waveValue(wave, from), waveValue(wave)]
+    }
+  }
+  push(row)
 }
 
 /* Record something that is not a value change — a line, wave, row or note
@@ -550,6 +624,8 @@ export type LineAt = {
   one?: 1 | boolean
   unit?: string       // whose history the line is, where its writer knows it (an Undo / Redo of one man's change) — never stored as such: it becomes the row's `u`
   rv?: 'undo' | 'redo'; steps?: string[]   // an Undo's or a Redo's own line: which, and the steps it reversed ([DRAFT-COUNT-AFTER-UNDO])
+  was?: HistKind      // …and the kind of change it reversed, where that change wrote no line of its own (D4204) — it decides the line's stamp and is never stored
+  pl?: string; pv?: [string, string]       // a keyless line's netting place, and its values there ([DRAFT-COUNT-HANDOVER], the count — ELogRow above)
 }
 export function logAction(di: any, text: string, at?: LineAt) {
   const d = di == null ? null : +di
@@ -577,7 +653,8 @@ export function logAction(di: any, text: string, at?: LineAt) {
   if (at && at.days && at.days.length) row.days = at.days.slice()
   if (at && at.wdays && at.wdays.length) row.wdays = at.wdays.slice()
   if (at && at.rv) { row.rv = at.rv; row.steps = (at.steps || []).slice() }
-  push(row, (at && at.unit) || undefined)
+  if (at && at.pl) { row.pl = at.pl; if (at.pv) row.pv = [String(at.pv[0]), String(at.pv[1])] }
+  push(row, (at && at.unit) || undefined, (at && at.was) || undefined)
 }
 
 /* newest first, optionally narrowed to one day — the listed view's whole

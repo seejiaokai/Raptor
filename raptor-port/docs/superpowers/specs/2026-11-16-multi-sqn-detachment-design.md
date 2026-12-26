@@ -171,7 +171,8 @@ scheduler's page.
   149's wave through "+ Wave" → "Join a 149 wave"; 149's "+ Line" stays as today. *Settles who signs and how a line
   joins.*
 - **D2107** — B4: a pick onto a day the home squadron has published arrives as a pending change. *Settles late picks.*
-- **D2108** — B5: at home people, areas and sims are checked across both squadrons; jets each squadron's own. *Narrows
+- **D2108** — B5: at home people, areas and sims are checked across both squadrons (areas no longer, D2166; of the sims
+  only the people on them, D4582); jets each squadron's own. *Narrows
   D2089's and D2092's cross-checks for jets.*
 - **D2109** — B6: a line is judged by the Logic settings of the schedule it sits in. *Settles whose settings.*
 - **D2110** — C1: Admin gains a "Squadrons" page as drawn. *Settles where places and detachments are kept.*
@@ -504,8 +505,8 @@ day amber or red and raise the manning warning on someone's bid; a weekend he wo
   keeps a detachment day already begun there; crew rest between two places adds the difference; postings and the late
   mark stay on home's date. Narrows D2160's F12. **Owed:** round 7's Admin → Squadrons picture (R7D5a, drawn with an
   "hours from home" box by `draw-r7d.mjs`) redrawn with a time-zone picker, "GMT+X" beside each place. **D2166 — Q11
-  no:** airspace may be shared, never a clash, so no airspace check is built (narrows D2108); **sims not ruled — put
-  back to him** (a sim double booking is not checked today, even inside one squadron). **D2167 — Q12:** 142 and 149
+  no:** airspace may be shared, never a clash, so no airspace check is built (narrows D2108); **sims: no warning,
+  D4582, 26 Dec 26** (a sim double booking is not checked today, even inside one squadron). **D2167 — Q12:** 142 and 149
   each keep their own Tracker, a detachment using its parent squadron's (242 uses 142's), so no chart is shared across
   squadrons and Q12's case does not arise; D474 stands inside each Tracker. **D2168 — Q15, the standby rows:** a man
   on DET is taken off the SC DAY and SC NIGHT counts, and SC, AVALON and BB cannot be planned for him; whether every
@@ -514,9 +515,9 @@ day amber or red and raise the manning warning on someone's bid; a weekend he wo
   window, "Available for all these days". **D2180:** a man on DET sees both his home schedule and the detachment's, the
   whole time (adds to R34). **His question, open:** with "Post out…" on Admin → Users for a SANS man (Q23), should
   Post out be there for everyone? Recommended there: yes, the same sheet from both places for everyone — one rule, an
-  admin finds anyone from Admin → Users — the Leave War's door kept. **D2181 — sims, "yes both parts":** the other
-  squadron's sim sessions at the same place show on yours by themselves, with its grey badge; two sessions overlapping
-  on one sim are warned, from one squadron or two (inside one squadron filed as [SIM-OVERLAP-WARN]). **D2182 — "yes to
+  admin finds anyone from Admin → Users — the Leave War's door kept. **D4582 (26 Dec 26, in place of D2181) — sims:** the other
+  squadron's sim sessions at the same place show on yours by themselves, with its grey badge; two OFT
+  or two AMT sessions at overlapping times are never warned about, from one squadron or two; a person on both still is. **D2182 — "yes to
   all three":** a man on DET still counts on count rows such as Available (only the standby rows leave him out — Q15
   settled, no per-row switch); a SANS man's DET window offers "Available for all these days"; Post out opens from
   Admin → Users for everyone, as well as from the Leave War (Q23 settled, widened). **D2183 — Q9 "A"** (chat 104, asked again in plain words): a day worked for both squadrons keeps the one full-day value his published days carry until his own squadron publishes that day again, its publish card showing "Saber, Sat 28 Nov: full day → half day" before Publish; the other squadron publishing again never moves his OIL. The page's "first fixes the value" wording was unclear and is corrected to this. **D2184 — "all as recommended"** (chat 104, the remaining questions put again as short stories): Q10 a transfer that would leave his squadron with no admin is refused at once, and any later step that would cause it; Q13 a detachment's sign-offs from anyone of its own squadron qualified for each box, wherever he is, those there listed first; Q14 CSE · OD · DET on the Leave War while a detachment is open; Q16 Insights shows "249", never "not flying", plus his weekly hours across every schedule; Q17 posting out on DET as today, the sheet listing what it ends; Q18 the transfer's DET refusal dropped; Q19 a DET column in days taken; Q20 a man may file and lengthen his own DET, not shorten or delete it over a planned day there; Q21 a late joiner leaves the detachment's published day as it is, his home days changed; **Q24** (new, from his question how a 142 man joins 149's detachment) a DET onto the other squadron's detachment is filed by him or his own squadron's schedulers, never by the other squadron alone; and R12–R35 designed as written. Answered from the rulings, no new ruling: a 142 man joins 149's detachment by DET alone and stays 142's (L1, D2146); a move for good to a 149 detachment is a transfer to 149 plus a DET from that date, both set ahead. **Every round 7 question is now answered.**

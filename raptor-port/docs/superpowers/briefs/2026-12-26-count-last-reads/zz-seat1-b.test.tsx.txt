@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { weekDates, logAction } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { ensureRowIds } from '../engine/rowids'
+import { afterSchedMutate, writeText } from '../state/store'
+import { setPage, setBoardDay, VWORK, DPREV } from '../state/view'
+import { markSeen } from '../state/changes'
+import { boardMbtn, pickDayTpl } from './board'
+import { chgDayNew, linesFor, weekRows } from './changesmodel'
+import { SCHED, markInTimes } from '../engine/publish'
+import { schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { DAYTPL_CFG, addDayTpl } from '../engine/daytpl'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  Object.assign(SCHED, { dayOK: {}, orig: {}, cur: {}, sign: {}, signBind: {}, als: [], pending: {}, changes: {}, added: {}, drafts: {}, curDraft: {} })
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const F = 4, D = () => DAYS[F] as any
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(F) }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as any); b.remove() }
+const day = () => weekDates(CURWEEK)[F]!
+const saber = () => { as('saber'); return [chgDayNew(F), linesFor([day()]).filter(l => l.fresh).map(l => l.title + ' ' + l.text + ' ' + l.from + '>' + l.to)] as [number, string[]] }
+const jet = () => ({ p: '', w: '', area: '', rmks: '', opts: {} })
+const A = 'VL IN TIME 09:30', B0 = 'RU IN TIME 10:00', B1 = 'RU IN TIME 08:30'
+const base = async (intimes = [A]) => {
+  as('saber')
+  Object.assign(D(), {
+    waves: [{ label: 'AM', night: false, intimes, traffic: [], formations: [{ cs: 'RU', msn: 'ACM', to: '14:00', ld: '15:00', aircraft: [jet(), jet()] }, { cs: 'VL', msn: 'BFM', to: '15:00', ld: '16:00', aircraft: [jet()] }] }],
+    dutywaves: [{ label: 'SC DAY', rows: [{ role: 'SDO', id: '', str: '13:00', end: '19:00' }] }], sims: { amt: [], oft: [] }, notes: [],
+    allhands: [{ prog: 'SODB', str: '10:00', end: '11:00', who: '' }], ground: [{ prog: 'PLANNING', str: '11:00', end: '12:00', who: '' }], gman: true,
+  })
+  ensureRowIds(DAYS); afterSchedMutate(); await settle()
+  markSeen(weekRows()); expect(chgDayNew(F)).toBe(0)
+}
+const put = async (lines: string[]) => {
+  schedWriteValue(SCHED_TYPES.text, () => { const w = D().waves[0], was = w.intimes.slice(); w.intimes = lines; markInTimes(F, 0, was); afterSchedMutate(); return true }, { key: `it:${F}.0` })
+  await settle()
+}
+const sort = async () => { press({ sortsec: `w.${F}.0` }); await settle() }
+
+describe('Auto sort of In-time lines, a time put back', () => {
+  const start = async () => { await base([A, B0]); await put([A, B1]); await sort(); expect(D().waves[0].intimes).toEqual([B1, A]); expect(saber()[0]).toBe(0) }
+  it('S1e: Hunter puts her time back and sorts: his time change is NEW, not the sort alone', async () => {
+    await start(); as('hunter'); await put([B0, A]); await sort(); expect(D().waves[0].intimes).toEqual([A, B0])
+    const s = saber(); expect(s[1].join(' | ')).toContain('10:00')
+  })
+  it('S1f: Hunter puts her time back; Saber sees 1, presses Auto sort: his change is still new', async () => {
+    await start(); as('hunter'); await put([B0, A]); expect(saber()[0]).toBe(1)
+    await sort(); expect(D().waves[0].intimes).toEqual([A, B0]); expect(saber()[0]).toBe(1)
+  })
+  it('S1g: Hunter changes a time, unseen; Saber sorts: still 1', async () => {
+    await base([A, B0]); as('hunter'); await put([A, B1]); expect(saber()[0]).toBe(1)
+    await sort(); expect(saber()[0]).toBe(1)
+  })
+})
+describe('a day template on a draft day', () => {
+  const tpl = () => { DAYTPL_CFG.length = 0; return addDayTpl(F, 'T')!.id }
+  const apply = async (id: string) => { expect(pickDayTpl(F, id)).toBe('applied'); logAction(F, 'Day template "T" applied'); await settle() }
+  it('S6: Hunter adds five items and then applies a template that has none of them', async () => {
+    await base(); const id = tpl(); as('hunter')
+    for (let i = 0; i < 5; i++) { press({ gradd: '' + F }); await settle() }
+    await apply(id); expect(D().ground.length).toBe(1); expect(saber()).toEqual([1, [expect.any(String)]])
+  })
+  it('S6b: Hunter fills six boxes and then applies a template', async () => {
+    await base(); const id = tpl(); as('hunter')
+    for (const [k, v] of [['gr:4.0.prog', 'X'], ['gr:4.0.rmks', 'R'], ['ap:4.0.prog', 'Y'], ['ap:4.0.rmks', 'R'], ['ff:4.0.0.to', '14:20'], ['ff:4.0.0.msn', 'DCA']]) { expect(writeText(k!, v!)).toBe(true); await settle() }
+    await apply(id); expect(saber()).toEqual([1, [expect.any(String)]])
+  })
+  it('S7: Saber types the Programme notes, then applies a template with its own; Hunter clears them: 1', async () => {
+    await base(); D().prognotes = 'TEMPLATE WORDS'; const id = tpl(); D().prognotes = ''
+    expect(writeText('pn:4', 'HERS')).toBe(true); await settle(); await apply(id); expect(D().prognotes).toBe('TEMPLATE WORDS')
+    as('hunter'); expect(writeText('pn:4', '')).toBe(true); await settle()
+    expect(saber()[0]).toBe(1)
+  })
+  it('S8: Hunter adds three items; Saber applies a template over them herself: nothing of his is left', async () => {
+    await base(); const id = tpl(); as('hunter')
+    for (let i = 0; i < 3; i++) { press({ gradd: '' + F }); await settle() }
+    as('saber'); await apply(id); expect(D().ground.length).toBe(1); expect(saber()).toEqual([0, []])
+  })
+})
+void PID

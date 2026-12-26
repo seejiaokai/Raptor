@@ -165,6 +165,10 @@ export function useFloatWin(opts: {
   const el = useRef<HTMLDivElement | null>(null)
   const drag = useRef<{ dx: number, dy: number, w: number, h: number, x0: number, y0: number, moved: boolean } | null>(null)
 
+  /* THE ROOM UNDER THE BARS, for a stylesheet whose window has a smallest height (.chgwin): a smallest height beats a cap, so
+     on a short screen the changes window's foot hung below the screen under the look banner (the read of 25 Dec 26; 613 on a
+     screen of 600). It is said wherever the app picks the top, and taken back wherever the cap is */
+  const room = (n: HTMLElement, px?: number) => { if (px === undefined) n.style.removeProperty('--win-room'); else n.style.setProperty('--win-room', px + 'px') }
   const place = () => {
     const n = el.current
     if (!n || !open || drag.current) return
@@ -177,20 +181,24 @@ export function useFloatWin(opts: {
     n.toggleAttribute('data-placed', !!b && !b.phone && !phone)
     if (!b || !!b.phone !== phone) {
       n.style.left = n.style.top = n.style.right = n.style.bottom = n.style.width = n.style.height = n.style.maxHeight = ''
+      room(n)
       /* HIS PLACE IS HIS; THE STYLESHEET'S CORNER YIELDS TO THE TOP BAR AND THE PREVIEW BAR. Only a window he has not
          placed, on a desktop: when the top bar lies under the corner (barsUnder, above), or the board's preview bar is
          shown and the corner overlaps it, the window starts just below the lower of the two, and is capped to
-         end on the screen. Only `top` and `max-height` are written — never width or height — so the ResizeObserver
+         end on the screen. Only `top`, `max-height` and the room are written — never width or height — so the ResizeObserver
          below never mistakes this for a size he chose, and the next place() with no bar clears both again. */
       if (phone) return
       const top = clearTop(n, n.getBoundingClientRect(), opts.clear)
       if (top) {
+        const left = Math.max(0, window.innerHeight - top - 12)
         n.style.top = top + 'px'
-        n.style.maxHeight = Math.max(0, window.innerHeight - top - 12) + 'px'
+        n.style.maxHeight = left + 'px'
+        room(n, left)
       }
       return
     }
     n.style.maxHeight = ''
+    room(n)
     /* A title tap or resize lost the cap and Save without a redraw (chat 481, 19 Dec 26).
        Fit on every placement, from the unlifted top even with the phone's keys up. */
     const fit = opts.size === 'content' || (opts.size === 'rests' && !phone)
@@ -230,12 +238,16 @@ export function useFloatWin(opts: {
       const r0 = n.getBoundingClientRect()
       const top = clearTop(n, r0, opts.clear)
       const y0 = top || Math.round(r0.top)
-      const room = Math.max(0, window.innerHeight - y0 - 12)
-      n.style.maxHeight = top && b.h > room ? room + 'px' : ''
+      const left = Math.max(0, window.innerHeight - y0 - 12)
+      n.style.maxHeight = top && b.h > left ? left + 'px' : ''
+      if (top) room(n, left)
       setTop(y0)
       n.style.left = Math.min(Math.max(0, b.x), Math.max(0, window.innerWidth - n.getBoundingClientRect().width)) + 'px'
       return
     }
+    /* The app never grows it past the foot of the screen: let go whole at 346 tall on a short one, its smallest height (371) stood
+       it at 613 of 600 on the next redraw. So that height yields to the room under him, or to the size he left if that is more */
+    room(n, Math.max(b.h, window.innerHeight - movedTop - 12))
     /* measured AFTER the size is written, so the stylesheet's max-width and max-height have had their say */
     const r = n.getBoundingClientRect()
     const x = Math.min(Math.max(0, b.x), Math.max(0, window.innerWidth - r.width))

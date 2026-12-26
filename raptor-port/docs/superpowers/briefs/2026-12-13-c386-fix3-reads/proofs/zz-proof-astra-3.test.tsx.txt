@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay } from './state/view'
+import { DAYS } from './engine/data'
+import { signShown } from './engine/publish'
+import { writeSign } from './ui/oilsign'
+import { applyDrop, setDrag } from './ui/drag'
+import { globalUndo } from './undo/timeline'
+import { chgDayNew } from './ui/changesmodel'
+
+useMsqWorld()
+it('my Undo restored my signature before the unseen edit and re-signing', async () => {
+  const as = (who: 'saber' | 'hunter') => {
+    signInAs(who); setPage('editsched'); setBoardDay(4)
+  }
+  as('saber')
+  const cell = document.createElement('div')
+  cell.dataset.fill = 'a:4.' + DAYS[4].allhands.findIndex((r: any) => !r.who) + '.+'
+  document.body.append(cell)
+  const add = async () => {
+    setDrag({ kind: 'roster', id: PID.ranger })
+    expect(applyDrop(cell, 0, 0)).toBe(true)
+    await Promise.resolve()
+    expect(signShown(4).cur || '').toBe('')
+  }
+  writeSign(4, 'cur', PID.saber)
+  await add()
+  expect(globalUndo().ok).toBe(true)
+  await Promise.resolve()
+  expect(signShown(4).cur).toBe(PID.saber)
+  expect(chgDayNew(4)).toBe(0)
+  as('hunter')
+  await add()
+  writeSign(4, 'cur', PID.saber)
+  await Promise.resolve()
+  as('saber')
+  expect(signShown(4).cur).toBe(PID.saber)
+  expect(chgDayNew(4)).toBe(1)
+})

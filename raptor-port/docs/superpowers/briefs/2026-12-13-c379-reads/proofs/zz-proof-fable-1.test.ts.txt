@@ -1,0 +1,47 @@
+/* PROOF (fable, 1): an Undo of ONE step whose lines sit on two days that are not neighbours writes TWO Undo lines
+   (state/changelines.ts logReversed: "One line per run of neighbouring days"), both carrying the same rv + steps.
+   ui/changesmodel.ts newPlaces plays the step back on the FIRST line and skips the second ("already undone"), so every
+   event is the first line's. Marking the other day's line as seen (the window marks the lines of the day it lists)
+   cannot clear that day's "1 new". */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ELOG, elogClear, rowTouches, type ELogRow } from './engine/editlog'
+import { setCurWeek } from './engine/waves'
+import { dayCounts, linesFor } from './ui/changesmodel'
+
+const ME = 'stiff', HEX = 'rocky'
+const TUE = '2026-07-14', THU = '2026-07-16'
+let n = 0
+const row = (x: Partial<ELogRow>): ELogRow => ({
+  seq: ++n, lineId: 'p.' + String(n).padStart(6, '0'), t: 1_000_000 + n * 1000, who: 'Hex', pid: HEX, di: 1, date: TUE, key: '', lbl: '', from: '', to: '', ...x,
+} as ELogRow)
+const put = (...rows: ELogRow[]) => { rows.forEach(r => ELOG.rows.push(r)); ELOG.next = n + 1 }
+let seen = new Set<number>()
+const isNew = (r: ELogRow) => !!r.pid && r.pid !== ME && !seen.has(r.seq)
+const fresh = (d: string) => dayCounts(isNew)[d]?.fresh || 0
+/* "Mark all as seen" with the window on ONE day: the lines that day lists (ChangesWindow.tsx: linesFor([day]) → fresh → markSeen) */
+const markDay = (d: string) => { for (const l of linesFor([d], isNew)) if (l.fresh) l.rows.forEach(r => seen.add(r.seq)) }
+beforeEach(() => { elogClear(); n = 0; seen = new Set(); setCurWeek('13/07/2026') })
+
+describe('an Undo across two days that are not neighbours', () => {
+  it('a man dragged Tue → Thu by Hex (one step), seen; Hex Undoes it: marking Thursday as seen must clear Thursday', () => {
+    put(row({ key: 'a:1.3.0', lbl: 'Programme · MET', from: 'bane', to: '—', step: 'p.s1', di: 1, date: TUE }),
+        row({ key: 'a:3.5.0', lbl: 'Programme · SODB', from: '—', to: 'bane', step: 'p.s1', di: 3, date: THU }))
+    for (const r of ELOG.rows) seen.add(r.seq)
+    expect(fresh(TUE)).toBe(0); expect(fresh(THU)).toBe(0)
+    /* logReversed: Tue and Thu are not neighbours → two lines */
+    put(row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s1'], di: null as any, date: TUE }),
+        row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s1'], di: null as any, date: THU }))
+    expect(fresh(TUE)).toBe(1); expect(fresh(THU)).toBe(1)
+    markDay(THU)
+    expect(ELOG.rows.some(r => rowTouches(r, THU) && isNew(r)), 'no line on Thursday is new to Saber any more').toBe(false)
+    expect(fresh(THU), 'Thursday: its lines all seen, so nothing new').toBe(0)
+  })
+  it('an input moved Tue → Thu by Hex (one step), seen; Hex Undoes it: Thursday must say 1 new too (the input left it)', () => {
+    put(row({ lbl: 'Ranger · Dentist · dates', iid: 'i1', sect: 'abs', sub: 'ranger', pl: 'inp:i1:dates', from: '14 Jul', to: '16 Jul', step: 'p.s1', di: null as any, date: THU, wdate: TUE } as any))
+    for (const r of ELOG.rows) seen.add(r.seq)
+    put(row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s1'], di: null as any, date: TUE }),
+        row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s1'], di: null as any, date: THU }))
+    expect(fresh(TUE)).toBe(1)
+    expect(fresh(THU), 'the day it was put back off counts as the day it came back to does (the dates line itself counted on both)').toBe(1)
+  })
+})

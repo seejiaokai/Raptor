@@ -1,0 +1,80 @@
+// @vitest-environment jsdom
+// PROOF 1 (Fable, blind read of fix round 3): a "1 new" that "Mark all as seen" cannot clear.
+// C2 counts an input's detail on the day the input stands on NOW, but the detail's history line stays on the day
+// (or the week) the input stood on when it was written. The changes window lists a day's lines (linesFor) and
+// "Mark all as seen" marks exactly the lines listed (ChangesWindow.tsx) - so the line behind the count is never listed.
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, weekNew, linesFor } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { markSeen } from './state/changes'
+import { weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const TUE = 1, THU = 3
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const meeting = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const file = async () => {
+  const wk = weekDates(CURWEEK)
+  const draft = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...draft, start: wk[THU]! })).toBe(true); await settle()
+  return wk
+}
+const save = async (change: Record<string, unknown>) => {
+  expect(commitInput(meeting(), { ...draftOf(meeting()), ...change }, [PID.ranger])).toBe(true); await settle()
+}
+/* what the window's "Mark all as seen" does for the days picked (ChangesWindow.tsx: linesFor(pick) -> fresh -> markSeen) */
+const markAllSeen = async (dates: string[]) => {
+  const fresh = linesFor(dates).filter(l => l.fresh)
+  const did = fresh.length ? markSeen(fresh.flatMap(l => l.rows)) : false
+  await settle()
+  return { listed: fresh.length, did }
+}
+
+describe('a detail changed while the input stood elsewhere, the input then brought back', () => {
+  it('same week: Thursday\'s window, Mark all as seen - Thursday must not keep a count with nothing new listed', async () => {
+    as('saber'); const wk = await file()
+    as('hunter')
+    await save({ start: wk[TUE]! })
+    await save({ remarks: 'Bring the folder' })
+    await save({ start: wk[THU]! })
+    as('saber')
+    expect(chgDayNew(THU)).toBe(1)
+    await markAllSeen([wk[THU]!])
+    const left = linesFor([wk[THU]!]).filter(l => l.fresh).length
+    expect(left, 'Thursday\'s window lists nothing new any more (its button is greyed)').toBe(0)
+    expect(chgDayNew(THU), 'so Thursday must not still say "1 new"').toBe(0)
+  })
+  it('his own move: Hunter\'s unseen remark on Thursday, Saber moves the input to Tuesday - Tuesday counts what only Thursday lists', async () => {
+    as('saber'); const wk = await file()
+    as('hunter'); await save({ remarks: 'Bring the folder' })
+    as('saber'); await save({ start: wk[TUE]! })
+    const tue = chgDayNew(TUE), listed = linesFor([wk[TUE]!]).filter(l => l.fresh).length
+    expect(tue > 0 && listed === 0, `Tuesday says "${tue} new" and its window lists ${listed} new line(s)`).toBe(false)
+  })
+  it('another week: the WEEK\'s window, Mark all as seen - the count and the clock must clear', async () => {
+    as('saber'); const wk = await file()
+    as('hunter')
+    await save({ start: '2026-07-21' })
+    await save({ remarks: 'Bring the folder' })
+    await save({ start: wk[THU]! })
+    as('saber')
+    expect(chgDayNew(THU)).toBe(1)
+    await markAllSeen(wk)
+    expect(linesFor(wk).filter(l => l.fresh).length, 'the whole week\'s window lists nothing new').toBe(0)
+    expect(chgDayNew(THU), 'Thursday').toBe(0)
+    expect(weekNew(), 'the clock').toBe(0)
+  })
+})

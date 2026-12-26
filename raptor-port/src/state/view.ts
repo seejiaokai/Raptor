@@ -577,14 +577,16 @@ export function setAvailWinBox(b: AvailBox | null) { AVAILWIN_BOX = b }
 /* ---- THE ONE CHANGES WINDOW ([DRAFT-PENDING], 28 Sep 26 — the owner's D167, D168, D170) -------------------------
    Where it is and what it shows, kept OUTSIDE React for the ALL AVAIL window's reason: he edits the schedule behind it,
    so every keystroke re-renders, and component state would lose the window's place. `day` — the calendar day the
-   window shows, or 'week'; `tab` — New to you / All changes / To go out (a published day's next ALn); `group` — Item or
+   window shows, or 'week'; `tab` — All changes / To go out (a published day's next ALn); `group` — Item or
    Who (Item first and the default — [CHG-BY-ITEM], D340, D345; it replaced Where); `bar` — on a phone, the panel shrunk
    to the slim bar at the bottom, by Hide ([HIST-PHONE-HIDE], D339, D345) or after a tap took the schedule to a change
    (D167 (2)).
    HISTORY MODE IS THE WINDOW OPEN (D116, D168 — one History mode, its list this window): opening it turns the bubbles
    on on the board AND the edit week; closing it turns them off. It closes on a page change, a week change and a
    sign-in or sign-out (VIEW_RESET below) — never on a tap outside it (the ALL AVAIL window's rule, D38). */
-export type ChgWin = { day: string; tab: 'new' | 'all' | 'out'; group: 'item' | 'who'; bar?: boolean }   // Item / Who — [CHG-BY-ITEM], D345
+/* `view` — "Affects schedule" or "Everything" on All changes (D4204, D4293), only once he has chosen: until then the page
+   he is on decides (ui/ChangesWindow.tsx), and it goes with the window, so a reopened one starts on the page's own again */
+export type ChgWin = { day: string; tab: 'all' | 'out'; group: 'item' | 'who'; view?: 'sched' | 'every'; bar?: boolean }   // Item / Who — [CHG-BY-ITEM], D345
 export let CHGWIN: ChgWin | null = null
 export let CHGWIN_BOX: AvailBox | null = null
 /* the groups he folded or unfolded by hand (by the group's key). Every Item and Who group starts OPEN (D345 — "every
@@ -1087,7 +1089,7 @@ export const VIEW_RESET: { name: string; scopes: ResetScope[]; reset: () => void
      still does not apply to this window: a click on the schedule behind it
      must never close it (D38). */
   { name:'AVAILWIN', scopes:['session','week'], reset:()=>setAvailWin(null) },
-  /* the changes window: a new week is new days, a new person has his own "new to you" ([DRAFT-PENDING]) */
+  /* the changes window: a new week is new days, a new person opens his own ([DRAFT-PENDING]) */
   { name:'CHGWIN', scopes:['session','week'], reset:()=>setChgWin(null) },
   /* its groups' folds go with it (setChgWin(null) clears them too — listed so the registry says so) */
   { name:'CHGFOLD', scopes:['session','week'], reset:()=>CHGFOLD.clear() },

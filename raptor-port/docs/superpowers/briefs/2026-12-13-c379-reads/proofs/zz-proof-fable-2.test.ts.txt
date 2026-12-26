@@ -1,0 +1,45 @@
+/* PROOF (fable, 2): a day NOTE added, typed in, and removed again by someone else, never seen, should read nothing
+   (D3462; the model's own promise: "A row … that is gone takes what was changed on it with it"). A note's key is
+   positional (`dn:<di>.<i>` — engine/rowids.ts NONROW), so removing the note drops the key off its typed line
+   (ui/board.ts ndel → engine/keys.ts shiftKeys → engine/editlog.ts elogRemap: "the entry becomes a plain keyless row").
+   A keyless line with no `pl` is "its own place" in ui/changesmodel.ts newPlaces, and counts 1 while unseen. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { ELOG, elogClear, elogRemap, type ELogRow } from './engine/editlog'
+import { setCurWeek } from './engine/waves'
+import { dayCounts } from './ui/changesmodel'
+
+const ME = 'stiff', HEX = 'rocky', TUE = '2026-07-14'
+let n = 0
+const row = (x: Partial<ELogRow>): ELogRow => ({
+  seq: ++n, lineId: 'p.' + String(n).padStart(6, '0'), t: 1_000_000 + n * 1000, who: 'Hex', pid: HEX, di: 1, date: TUE, key: '', lbl: '', from: '', to: '', ...x,
+} as ELogRow)
+const put = (...rows: ELogRow[]) => { rows.forEach(r => ELOG.rows.push(r)); ELOG.next = n + 1 }
+const isNew = (r: ELogRow) => !!r.pid && r.pid !== ME
+const fresh = () => dayCounts(isNew)[TUE]?.fresh || 0
+beforeEach(() => { elogClear(); n = 0; setCurWeek('13/07/2026') })
+/* exactly engine/keys.ts shiftKeys' own `move`, for head `dn:1.`, pos 0, the note at index ix */
+const shift = (head: string, ix: number) => (k: any) => {
+  if (String(k).indexOf(head) !== 0) return k
+  const a = k.slice(head.length).split('.'), v = +a[0]
+  if (!isFinite(v) || v < ix) return k
+  if (v === ix) return null
+  a[0] = String(v - 1); return head + a.join('.')
+}
+
+describe('a note added, typed in and removed by someone else, never seen', () => {
+  it('reads nothing new', () => {
+    put(row({ lbl: 'Note added', pl: 'row:rNOTE', pv: ['', '1'], step: 'p.s1' }))
+    put(row({ key: 'dn:1.2', lbl: 'Day note', from: '—', to: 'Brief at 0700', step: 'p.s2' }))
+    expect(fresh(), 'added and typed in: the row and its words (the build reads them apart)').toBe(2)
+    elogRemap(shift('dn:1.', 2))                      // the delete's renumbering, as board.ts ndel runs it
+    put(row({ lbl: 'Note removed — "Brief at 0700"', pl: 'row:rNOTE', pv: ['1', ''], step: 'p.s3' }))
+    expect(ELOG.rows[1]!.key, 'the typed line lost its key at the delete').toBe('')
+    expect(fresh(), 'the note is gone again, and Saber never saw it').toBe(0)
+  })
+  it('the same on a ground row (a row with a stable id): nothing — the control', () => {
+    put(row({ lbl: 'Ground item added', pl: 'row:rG1', pv: ['', '1'], step: 'p.s1' }))
+    put(row({ key: 'gr:1.rG1.prog', lbl: 'Ground · prog', from: '—', to: 'PT', step: 'p.s2' }))
+    put(row({ lbl: 'Ground item removed', pl: 'row:rG1', pv: ['1', ''], step: 'p.s3' }))
+    expect(fresh()).toBe(0)
+  })
+})

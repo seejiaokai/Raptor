@@ -4,10 +4,10 @@
    unpublished day's list (D118) and the Edit history list (D116, D117). D167 — "an adjustable window that can be
    resized and moved around and the admin can still work on the schedule while referring to the changes … when the admin
    clicks on the item, it brings the background view to that area of change but keeps the window open … for the phone
-   … see what u can forgo or keep". D170 — no Hand over button: a change someone else made is NEW TO YOU until you press
-   "Mark all as seen"; the app groups changes by person and sitting on its own; every line says who and when. D169 (with
+   … see what u can forgo or keep". D170 — the app groups changes by person and sitting on its own; every line says who and
+   when (its "new to you" is out: D4585). D169 (with
    D211) — members read it too, read only, medical changes in full. D171 — the doors (the day's count for everyone; the
-   admin's top-bar clock with the week's count). D119 — "To go out" newest first. The design of record:
+   admin's top-bar clock, the week). D119 — "To go out" newest first. The design of record:
    docs/mock/changes-window.html, option A.
 
    The ALL AVAIL window's pattern (ui/floatwin.ts — where it sits, the grip, the corner, the phone's bottom panel): a
@@ -28,19 +28,19 @@ import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
-import { linesFor, byWho, byItem, whoEntry, dayCounts, weekRows, type CLine, type Entry } from './changesmodel'
+import { linesFor, byWho, byItem, whoEntry, weekRows, type CLine, type Entry } from './changesmodel'
 import { weekDates, elogWhen } from '../engine/editlog'
+import { affectsSchedule } from '../engine/histclass'
 import { CURWEEK } from '../engine/waves'
 import { DAYS } from '../engine/data'
 import { dayApproved, dayPendingItems, nextSeq } from '../engine/publish'
-import { markSeen } from '../state/changes'
 import { isMember, isAdmin } from '../state/perms'
 import { pendListHTML, pendKeysFor } from './pendlist'
 import { jumpToChange } from './interactions'
 import { jumpOf, partReader } from './changesjump'
 import { histJumpable, weekJumpable } from './histbubble'
 import { SBDAY, CURPAGE, DPREV } from '../state/view'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { placeToast } from './toast'
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -78,16 +78,42 @@ function EntryChange({ e }: { e: Entry }) {
 function EntryLine({ e, title, onGo, go: may }: { e: Entry; title?: string; onGo: (e: Entry) => void; go: boolean }) {
   const who = <span className="cw-who">{e.line.who} · {elogWhen(e.t)}</span>
   const change = <EntryChange e={e} />
-  const dot = e.fresh ? <span className="cw-dot" aria-label="new to you" /> : null
   /* the men of one filing, listed once under its line (D663 — ui/changesmodel.ts mergeFiled) */
   const names = e.names ? <span className="cw-names" data-testid="cw-names">{e.names.join(' · ')}</span> : null
   const body = title != null
-    ? <><span className="cw-top">{dot}<b className="cw-what">{title}</b>{who}</span><span className="cw-txt">{change}</span>{names}</>
-    : <><span className="cw-top cw-sub">{dot}<span className="cw-txt">{change}</span>{who}</span>{names}</>
-  const cls = 'cw-l' + (e.fresh ? ' fresh' : '')
+    ? <><span className="cw-top"><b className="cw-what">{title}</b>{who}</span><span className="cw-txt">{change}</span>{names}</>
+    : <><span className="cw-top cw-sub"><span className="cw-txt">{change}</span>{who}</span>{names}</>
   return may
-    ? <button className={cls} data-cwkey={e.key || undefined} onClick={() => onGo(e)} title="Go to this change">{body}</button>
-    : <div className={cls + ' still'} data-cwkey={e.key || undefined} title="This change has no place on this page to go to">{body}</div>
+    ? <button className="cw-l" data-cwkey={e.key || undefined} onClick={() => onGo(e)} title="Go to this change">{body}</button>
+    : <div className="cw-l still" data-cwkey={e.key || undefined} title="This change has no place on this page to go to">{body}</div>
+}
+
+/* "AFFECTS SCHEDULE · EVERYTHING" — the two views of All changes (his D4204, D4293; the approved drawing D4295, its picture
+   DR2). It filters this one list, its tab's number, "N entries this week" and the phone's bar, and nothing else: "N pending"
+   and "To go out" are the same under either.
+   One Tab stop on the side that is on; the arrows, Home and End move and switch, the keys going with them (the design
+   guide's §2). A member has it too, read only as the whole window is for him. */
+type AllView = NonNullable<ChgWin['view']>
+const ALL_VIEWS: ReadonlyArray<readonly [AllView, string]> = [['sched', 'Affects schedule'], ['every', 'Everything']]
+function ViewChoice({ view, onPick }: { view: AllView; onPick: (v: AllView) => void }) {
+  const at = ALL_VIEWS.findIndex(([v]) => v === view), last = ALL_VIEWS.length - 1
+  const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    const to = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (at === last ? 0 : at + 1)
+      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (at === 0 ? last : at - 1)
+      : e.key === 'Home' ? 0 : e.key === 'End' ? last : null
+    if (to == null) return
+    e.preventDefault()
+    ;(e.currentTarget.parentElement!.children[to] as HTMLElement).focus()
+    onPick(ALL_VIEWS[to]![0])
+  }
+  return (
+    <div className="cw-view" role="radiogroup" aria-label="Which changes">
+      {ALL_VIEWS.map(([v, words]) => (
+        <button key={v} className={'fchip' + (v === view ? ' on' : '')} role="radio" aria-checked={v === view}
+          tabIndex={v === view ? 0 : -1} onKeyDown={onKeyDown} onClick={() => onPick(v)}>{words}</button>
+      ))}
+    </div>
+  )
 }
 
 /* THE LAYOUT FOLLOWS THE SCREEN, NOT ONLY THE DATA. Hide, the phone bar and the hint are read from the screen's width,
@@ -105,6 +131,46 @@ function useLayoutWatch(open: boolean) {
     qs.forEach(m => m.addEventListener ? m.addEventListener('change', on) : (m as any).addListener(on))
     return () => qs.forEach(m => m.removeEventListener ? m.removeEventListener('change', on) : (m as any).removeListener(on))
   }, [open])
+}
+
+/* A CONTROL THAT GOES WITH ITS OWN PRESS LEAVES THE KEYS IN THE WINDOW. A day's button on "To go
+   out" gives way to that day's list, Hide and Show trade places — and the keys on it were left nowhere, so the next Tab
+   started again from the page's top, or on the Scheduler Board from the board's first button. They go to the tab that is on
+   (the phone bar's one button), where the press has just shown its result. Only when the control the keys were on is gone
+   or greyed and the keys went nowhere else: a press elsewhere, or a control that sent them on itself, is left alone. */
+function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
+  const on = useRef<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (!el.current) on.current = null   // closed: whatever took the keys in it is no concern of the next opening
+    const had = on.current, now = document.activeElement
+    if (!had || !el.current || (had.isConnected && !(had as HTMLButtonElement).disabled)) return
+    on.current = null
+    if (now && now !== document.body && now !== had) return
+    el.current.querySelector<HTMLElement>('.win-tab.on, .cw-barbtn')?.focus({ preventScroll: true })
+  })
+  return {
+    onFocusCapture: (e: React.FocusEvent) => { on.current = e.target as HTMLElement },
+    /* the keys taken out of the window by a person: the control he left is still there, and live */
+    onBlurCapture: (e: React.FocusEvent) => { const t = e.target as HTMLButtonElement; if (t.isConnected && !t.disabled) on.current = null },
+  }
+}
+
+/* ANOTHER LIST STARTS AT ITS TOP; THE SAME LIST KEEPS HIS PLACE (the walk of 25 Dec 26, scenario 12). The list's box is one box
+   for every day, tab, view and grouping, so a new list stood where the last one was scrolled to, its newest changes out of
+   sight. `data-list` names what is listed: when that changes the box goes to its top. An update under the reader leaves the name
+   alone, and so the scroll; the phone's slim bar takes the box away, so what comes back on the same list is put where it was. */
+function useListPlace(el: React.RefObject<HTMLDivElement | null>, open: boolean) {
+  const was = useRef<{ list?: string, box: HTMLElement, top: number } | null>(null)
+  useLayoutEffect(() => {
+    if (!open) { was.current = null; return }
+    const box = el.current?.querySelector<HTMLElement>('.cw-body')
+    if (!box) return   // the slim bar is up
+    const w = was.current, list = box.dataset.list
+    if (w && w.list === list && w.box === box) return
+    box.scrollTop = w && w.list === list ? w.top : 0
+    was.current = { list, box, top: box.scrollTop }
+  })
+  return (e: React.UIEvent<HTMLElement>) => { if (was.current) was.current.top = e.currentTarget.scrollTop }
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one window drawn three ways (the phone's slim bar, the item list, the who list) off one set of choices — the day, the tab, the grouping, the phone layout, History's dots — and the float-window hook; split, the hook would have to run above every early return of each part, and the window's keys, its raise over the ALL AVAIL window and its phone bar would be re-wired across parts — a rewrite with nothing for a person to gain, on a window ruled line by line (D167, D339, D345)
@@ -131,6 +197,8 @@ export function ChangesWindow() {
      its ✕. Over the board the board waits for it (boardescape.ts overBoard). */
   const chgUp = !!w && isMember()
   useEscWindow(el, chgUp ? openKey('chg') : false, closeChanges, { id: 'chg', makeWaits: makeEscWaits })
+  const keysStay = useKeysStay(el)
+  const onListScroll = useListPlace(el, chgUp)
   /* every way out hands "in front" back (the code reads of 17 Nov 26, C and E — AvailWindow.tsx) */
   useEffect(() => { if (!chgUp) return; return () => { if (gone('chg')) notify() } }, [chgUp])
   if (!w || !isMember()) return <div className="chgwin" hidden />
@@ -140,8 +208,11 @@ export function ChangesWindow() {
   const di = one ? days.indexOf(w.day) : -1
   const pick = one ? [w.day] : days
   const lines = linesFor(pick)
-  const fresh = lines.filter(l => l.fresh)
-  const dots = dayCounts()   // the picker's gold dots, one pass for the seven days (Fable F6)
+  /* the view of All changes: his choice while the window is open, else the page's own — "Affects schedule" on Edit Schedule
+     and the Scheduler Board, "Everything" on View-only Sched (D4204, D4293 T1, T8). A line of several rows (one box
+     typed in twice) is in it when any of them is */
+  const view = w.view ?? (CURPAGE === 'viewsched' ? 'every' : 'sched')
+  const inView = view === 'every' ? lines : lines.filter(l => l.rows.some(affectsSchedule))
   const published = one && dayApproved(di)
   const pend = published ? dayPendingItems(di).length : 0
   const outDays = days.map((d, i) => ({ d, i, n: dayApproved(i) ? dayPendingItems(i).length : 0 })).filter(x => dayApproved(x.i))
@@ -182,13 +253,13 @@ export function ChangesWindow() {
      Sched), and "Show ▴" — the whole of it one button that brings the panel back; ✕ closes the window, History with it.
      A press on it raises it over the ALL AVAIL window (Astra 07). */
   if (w.bar && phone) {
-    const n = lines.length
+    const n = inView.length
     return (
       // eslint-disable-next-line react-doctor/prefer-html-dialog -- the slim bar of the window below: a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose
-      <div className={'chgwin bar' + (frontWin() === 'chg' ? ' front' : '')} ref={el} role="dialog" aria-label="Changes"
+      <div className={'chgwin bar' + (frontWin() === 'chg' ? ' front' : '')} ref={el} role="dialog" aria-label="Changes" {...keysStay}
         onPointerDownCapture={() => { if (forward('chg')) notify() }}>
-        <button className="cw-barbtn" onClick={() => set({ bar: false })} aria-label={`Show the changes — ${n} change${n === 1 ? '' : 's'}`}>
-          <span className="cw-barl">{histHere ? 'History on' : 'Changes'}</span><span className="cw-barn">{' · '}{n} change{n === 1 ? '' : 's'}</span>
+        <button className="cw-barbtn" onClick={() => set({ bar: false })} aria-label={`Show the changes — ${n} entr${n === 1 ? 'y' : 'ies'}`}>
+          <span className="cw-barl">{histHere ? 'History on' : 'Changes'}</span><span className="cw-barn">{' · '}{n} entr{n === 1 ? 'y' : 'ies'}</span>
           <span className="cw-show">Show ▴</span>
         </button>
         <button className="win-x" onClick={close} title="Close — History off" aria-label="Close">&#10005;</button>
@@ -196,15 +267,19 @@ export function ChangesWindow() {
     )
   }
 
+  /* THE WINDOW'S OWN NUMBERS COUNT ITS LINES, SO THEY SAY "entries" (his H5, Fable's option A; chat 368's words round,
+     docs/superpowers/briefs/2026-12-12-draft-count-words-round.md W3, W5–W7): a change and its put-back are two lines, so
+     "4 changes this week" read wrong beside a net difference of 2 (the walk's F8). A published day's "waiting to go out"
+     stays "changes" — those are counted as "N pending" is (W8); "Not yet published" stays (W9: "To publish" would call an
+     unsigned day ready); "No changes this week yet." stays (W10). */
   const title = one ? `Changes · ${(DAYS as any)[di]?.dow || ''} ${dm(w.day)}` : `Changes · week of ${dm(days[0]!)}`
   const sub = one
     ? (published ? (pend ? `Published · ${pend} change${pend === 1 ? '' : 's'} waiting to go out as AL${nextSeq(di)}` : 'Published · nothing waiting to go out') : 'Not yet published')
-    : `${lines.length} change${lines.length === 1 ? '' : 's'} this week`
+    : `${inView.length} entr${inView.length === 1 ? 'y' : 'ies'} this week`
 
-  const shown = tab === 'new' ? fresh : lines
   const byItems = w.group !== 'who'
-  const items = byItems ? byItem(shown, !one, pick) : []
-  const whos = byItems ? [] : byWho(shown)
+  const items = byItems ? byItem(inView, !one, pick) : []
+  const whos = byItems ? [] : byWho(inView)
   /* EVERY GROUP OPEN until he folds it (D345 — "every group open by default"; the later word over D167 (4)'s "new opens,
      the rest fold", for Item and Who alike — Astra's plan read 06); a fold holds while the window is open */
   const isOpen = (key: string) => CHGFOLD.has(key) ? !!CHGFOLD.get(key) : true
@@ -228,6 +303,7 @@ export function ChangesWindow() {
       /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop, focus and Escape rules; this window floats beside the schedule without blocking it (D167), and raised over or under the ALL AVAIL window by a press (frontWin) — layered on purpose */
       role="dialog"
       aria-label={title}
+      {...keysStay}
       onPointerDownCapture={() => { if (forward('chg')) notify() }}
     >
       <div className="win-bar" onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={onBarUp}>
@@ -243,11 +319,8 @@ export function ChangesWindow() {
       {HOOKS.isPhone() && anyDots ? <div className="cw-hint">History on: Tap a gold dot on the schedule</div> : null}
 
       <div className="win-tabs" role="tablist">
-        <button className={'win-tab' + (tab === 'new' ? ' on' : '')} role="tab" aria-selected={tab === 'new'} onClick={() => set({ tab: 'new' })}>
-          New to you <span className="c">{fresh.length}</span>
-        </button>
         <button className={'win-tab' + (tab === 'all' ? ' on' : '')} role="tab" aria-selected={tab === 'all'} onClick={() => set({ tab: 'all' })}>
-          All changes <span className="c">{lines.length}</span>
+          All changes <span className="c">{inView.length}</span>
         </button>
         {hasOut ? (
           <button className={'win-tab' + (tab === 'out' ? ' on' : '')} role="tab" aria-selected={tab === 'out'} onClick={() => set({ tab: 'out' })}>
@@ -258,11 +331,10 @@ export function ChangesWindow() {
 
       <div className="cw-days" role="group" aria-label="Which day">
         <button className={'cw-day' + (!one ? ' on' : '')} onClick={() => set({ day: 'week' })}>Week</button>
-        {days.map((d, i) => {
-          const n = (dots[d]?.fresh || 0) > 0
-          return <button key={d} className={'cw-day' + (w.day === d ? ' on' : '') + (n ? ' nd' : '')} onClick={() => set({ day: d })} title={n ? 'Something new to you' : undefined}>{DOW[i]}</button>
-        })}
+        {days.map((d, i) => <button key={d} className={'cw-day' + (w.day === d ? ' on' : '')} onClick={() => set({ day: d })}>{DOW[i]}</button>)}
       </div>
+
+      {tab === 'all' ? <ViewChoice view={view} onPick={v => set({ view: v })} /> : null}
 
       {tab !== 'out' ? (
         <div className="cw-grp">
@@ -272,7 +344,7 @@ export function ChangesWindow() {
         </div>
       ) : null}
 
-      <div className="win-body cw-body">
+      <div className="win-body cw-body" data-list={[w.day, tab, view, w.group].join(' ')} onScroll={onListScroll}>
         {tab === 'out' ? (
           one
             /* eslint-disable-next-line react-doctor/click-events-have-key-events, react-doctor/no-static-element-interactions -- a box that hands on the press of a button drawn inside it (each day's button; each waiting change's own button, from the pending list's builder) — those buttons are the controls, each a Tab stop with Enter and Space; the box itself is no control */
@@ -282,9 +354,17 @@ export function ChangesWindow() {
                 {outDays.map(x => <button key={x.d} className="cw-outday" data-cwday={x.d}><b>{(DAYS as any)[x.i]?.dow}</b> {x.n ? `${x.n} waiting to go out as AL${nextSeq(x.i)}` : 'nothing waiting'}</button>)}
               </div>
         ) : !(byItems ? items.length : whos.length) ? (
-          <div className="cw-none">{tab === 'new'
-            ? (one ? `Nothing new to you on ${(DAYS as any)[di]?.dow || 'this day'}.` : 'Nothing new to you this week.')
-            : (one ? `No changes on ${(DAYS as any)[di]?.dow || 'this day'} yet.` : 'No changes this week yet.')}</div>
+          /* changes there are, but none that affects the schedule (DR2): say so and offer the rest — the button goes with
+             its own press, so the keys move to the side it switched to */
+          lines.length ? (
+            <div className="cw-none">
+              {`No changes ${one ? `on ${(DAYS as any)[di]?.dow || 'this day'}` : 'this week'} affect the schedule. `}
+              <button className="cw-g-btn" onClick={e => {
+                (e.currentTarget.closest('.chgwin')!.querySelector('.cw-view')!.lastElementChild as HTMLElement).focus()
+                set({ view: 'every' })
+              }}>Show everything</button>
+            </div>
+          ) : <div className="cw-none">{one ? `No changes on ${(DAYS as any)[di]?.dow || 'this day'} yet.` : 'No changes this week yet.'}</div>
         ) : byItems ? items.map(g => {
           /* an item changed once is ONE line; more, a header and a line per change, newest first (D345) */
           if (g.one) return <div className="cw-g cw-one" key={g.key}><EntryLine e={g.entries[0]!} title={g.title} onGo={go} go={may(g.entries[0]!)} /></div>
@@ -294,7 +374,6 @@ export function ChangesWindow() {
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
                 <span className="cw-ghname">{g.title} <span className="cw-ghn">· {g.entries.length}</span></span>
-                {g.fresh ? <span className="cw-new">NEW</span> : null}
                 <span className="cw-ghwhen">{hm(g.t)}</span>
               </button>
               {open ? <div className="cw-gl">{g.entries.map(e => <EntryLine key={`${e.seq}.${e.move || ''}`} e={e} onGo={go} go={may(e)} />)}</div> : null}
@@ -307,8 +386,7 @@ export function ChangesWindow() {
             <div className="cw-g" key={g.key}>
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
-                <span className="cw-ghname">{g.who} · {g.lines.length} change{g.lines.length === 1 ? '' : 's'}</span>
-                {g.fresh ? <span className="cw-new">NEW</span> : null}
+                <span className="cw-ghname">{g.who} · {g.lines.length} entr{g.lines.length === 1 ? 'y' : 'ies'}</span>
                 <span className="cw-ghwhen">{when}</span>
               </button>
               {/* Who keeps its sittings, its lines item-first — a move once, under the item he reached (D345) */}
@@ -318,15 +396,8 @@ export function ChangesWindow() {
         })}
       </div>
 
-      {tab === 'new' ? (
-        <div className="win-foot cw-foot">
-          <button className="cw-seen" disabled={!fresh.length} onClick={() => { markSeen(fresh.flatMap(l => l.rows)); notify() }}>
-            ✓ Mark all as seen
-          </button>
-        </div>
-      ) : member ? (
-        <div className="win-foot cw-foot"><span className="hint">Read only — every change and who made it, for everyone to see.</span></div>
-      ) : anyGo ? (
+      {anyGo && !member ? (
+        /* a member has no foot here: "Read only — every change…" went, the title being clear enough (his D4561, 25 Dec 26) */
         <div className="win-foot cw-foot"><span className="hint">Tap a change to go to it — the window stays open.</span></div>
       ) : null}
     </div>

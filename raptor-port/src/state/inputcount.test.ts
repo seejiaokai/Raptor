@@ -32,6 +32,7 @@ import { storeBackend, HOOKS } from '../engine/hooks'
 import { stashClear } from '../engine/weekstash'
 import { SCHED, signOf, dayShownPendCount, dayPendingItems, dayDiscardCount, dayDelta, alCount, itemCounts, dayCurVer } from '../engine/publish'
 import { loadVersionToWorkingCopy, inputsLeftSaid } from '../engine/drafts'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { schedWrite, SCHED_TYPES } from './sched-commit'
 import { afterSchedMutate } from './view'
 import { ridKey, ensureRowIds } from '../engine/rowids'
@@ -892,5 +893,96 @@ describe('the tag is on the new man alone, whatever order the others left and ca
     expect(waiting()).toBe(1)
     expect([ground()[riOf()].who, ...(ground()[riOf()].more || [])], 'the two left stand in their issued order').toEqual(['bane', 'pike'])
     expect(pendListHTML(WED)).toContain('taken out')
+  })
+})
+
+/* THE SAME ACTS WITH THE NEW COUNT ON ([DRAFT-COUNT-HANDOVER] step 2, 24 Dec 26; engine/unitswitch.ts, which ships OFF). Each
+   is the twin of a case above that holds the count of before: that case stands as it is while the switch is off, and this
+   one says what the owner's later ruling makes of the same act once it is on. Every other case of this file reads the same
+   in both states. */
+describe('with the new count ON (it ships off): what changes, and the ruling that changes it', () => {
+  const A = 'allavail'
+  beforeEach(() => { setUnitsV2ForTest(true) })
+  afterEach(() => { setUnitsV2ForTest(null) })
+  it('D4166 — one person taken out and another added are ONE, naming both: 2 before', async () => {
+    await boot(); file(FOUR); publish(WED)
+    take('pike')
+    expect(pendListHTML(WED)).toContain(`${cs('pike')} · ${TITLE}`)
+    add('ignite')
+    expect(waiting()).toBe(1)
+    const html = pendListHTML(WED)
+    expect(html).toContain('1 change<')
+    expect(html).toContain(`${cs('ignite')} replaces ${cs('pike')}`)
+  })
+  it('D4166 — and a man taken off with ALL AVAIL put in, or the other way round, the same', async () => {
+    for (const [ppl, out, came] of [[['pike', 'split'], 'split', A], [['pike', A], A, 'split']] as const) {
+      resetWorld(); oilOn([], ['bane', 'stiff']); await boot(); file([...ppl]); publish(WED)
+      add(came); expect(waiting(), 'one put in').toBe(1)
+      take(out); expect(waiting(), 'and one taken off').toBe(1)
+      expect(pendListHTML(WED)).toContain(`${cs(came)} replaces ${cs(out)}`)
+    }
+  })
+  it('on a day that earns, what the day earns rides on the input that moved it, as it did before: never a second line', async () => {
+    /* (taken off the programme, the OIL line has always stood by itself: the input's record says the same, only its filing moved) */
+    for (const [what, act, lines] of [['re-timed', retime, [[false, true]]], ['taken off the programme', takeOffWhole, [[false, false], [true, false]]],
+      ['deleted', deleteWhole, [[false, true]]], ['a person taken out', () => take('pike', SAT), [[false, true]]]] as const) {
+      const run = async (state: boolean) => {
+        resetWorld(); setUnitsV2ForTest(state); await boot(); oilOn([SAT]); file(FOUR, SAT); publish(SAT)
+        act(SAT)
+        expect(dayDelta(SAT).some((e: any) => String(e.addr).startsWith('oil:')), `${what}: the record holds what it earns`).toBe(true)
+        return dayPendingItems(SAT).map(x => [x.axis === 'oil', !!x.oilFold])
+      }
+      expect(await run(false), what + ', before').toEqual(lines)
+      expect(await run(true), what).toEqual(lines)
+    }
+  })
+  it('and where the men behind ALL AVAIL moved for another reason, what the day earns is a line of its own beside the input\'s, as before', async () => {
+    const run = async (state: boolean) => {
+      resetWorld(); setUnitsV2ForTest(state)
+      Object.assign(DAYS[SAT] as any, { waves: [], dutywaves: [], sims: {}, ground: [], allhands: [], oild: undefined })
+      ensureRowIds(DAYS); oilOn([SAT], ['bane', 'stiff']); await boot(); file([...FOUR.slice(1), A], SAT); publish(SAT)
+      retime(SAT)
+      const alone = dayPendingItems(SAT).map(x => x.axis === 'oil')
+      HOOKS.oilSentinel = () => ['bane', 'plasma']
+      return [alone, dayPendingItems(SAT).map(x => x.axis === 'oil')]
+    }
+    const before = await run(false)
+    expect(before).toEqual([[false], [false, true]])
+    expect(await run(true)).toEqual(before)
+  })
+  it('an Unpublish, its Undo and its Redo, by the app\'s own Undo: the amendment and its stamp come back as they were, never counted again', async () => {
+    await boot(); file(FOUR); publish(WED)
+    retime(); take('split'); add('glass')
+    expect(waiting()).toBe(2)
+    sign(WED); commitPublishALDay(WED)
+    const book = JSON.stringify(SCHED.als), stamp = () => (SCHED.als as any[]).map(a => [a.units, a.uv])
+    expect(stamp()).toEqual([[2, 2]])
+    commitUnpublish(WED)
+    const withdrawn = JSON.stringify(SCHED.retired)
+    expect((Object.values(SCHED.retired as any) as any[]).map(e => [e.units, e.uv, e.rec.uv])).toEqual([[2, 2, 2]])
+    expect([stamp(), waiting()]).toEqual([[], 2])
+    /* with the count turned off meanwhile: what comes back is the record, not a new count of it */
+    setUnitsV2ForTest(false)
+    globalUndo()
+    expect(JSON.stringify(SCHED.als)).toBe(book)
+    expect(Object.keys(SCHED.retired as any)).toEqual([])
+    globalRedo()
+    expect([stamp(), JSON.stringify(SCHED.retired)]).toEqual([[], withdrawn])
+    globalUndo()
+    expect(stamp()).toEqual([[2, 2]])
+  })
+  it('D4165 — a re-time and a new remark are two; D4295 — each box says its own old and new time', async () => {
+    await boot(); file(FOUR); publish(WED)
+    retime()
+    expect(waiting()).toBe(1)
+    let html = pendListHTML(WED)
+    expect(html).toContain(`${TITLE} · 4 people`)
+    expect(html).toContain('Start · <s>14:00</s> → <b>14:30</b>')
+    expect(html, 'the end did not move').not.toContain('15:00')
+    expect(html).toContain(`<span class="pl-names">${FOUR.map(cs).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).join(', ')}</span>`)
+    expect(reqRowText(`gr:${WED}.${riOf()}.rmks`, 'Room 4')).toBe('saved')
+    expect(waiting()).toBe(2)
+    html = pendListHTML(WED)
+    expect(html).toContain('Remarks · <s>“Bring your logbook”</s> → <b>“Room 4”</b>')
   })
 })

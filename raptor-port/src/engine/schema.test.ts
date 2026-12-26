@@ -165,13 +165,13 @@ const DAYSNAP: Spec = { d: DAY, c: { $map: 'number' }, fil: { $opt: { $map: 'str
 const ANYV: Spec = { $or: ['string', 'number', 'boolean'] }
 const ALDIFF: Spec = { addr: 'string', kind: { $lit: ['add', 'delete', 'change', 'move', 'input', 'oil', 'warn', 'hide'] }, from: { $opt: ANYV }, to: { $opt: ANYV } }   // hide: a warning hidden / flagged again (D471)
 const UKINDS: Spec = { $opt: { total: 'number', add: 'number', del: 'number', chg: 'number', mov: 'number', inp: 'number', oil: 'number', warn: 'number?', hide: 'number?' } }   // D114; warn: the warnings item (D179)
-const AL: Spec = { id: 'string', di: 'number', iso: 'string', seq: 'number', snap: DAYSNAP, diff: [ALDIFF], units: 'number?', ukinds: UKINDS, sign: { $map: SIGNSET }, added: { $opt: ['string'] } }   // units: the item count as a person counts it (D109)
+const AL: Spec = { id: 'string', di: 'number', iso: 'string', seq: 'number', snap: DAYSNAP, diff: [ALDIFF], units: 'number?', ukinds: UKINDS, uv: 'number?', sign: { $map: SIGNSET }, added: { $opt: ['string'] } }   // units: the item count as a person counts it (D109)
 const ONE: Spec = { $lit: [1] }
 /* [GLOBAL-UNDO] §6.1 — a retired-issuance snapshot (the append-only log, keyed
    `<verId>~<n>`). snap/by may be null when the retracted record was absent. */
 const RETIRED: Spec = { $map: {
   id: 'string', n: 'number', di: 'number', iso: 'string', seq: 'number',
-  snap: { $or: [DAYSNAP, { $lit: [null] }] }, diff: [ALDIFF], units: 'number?', ukinds: UKINDS, sign: { $map: SIGNSET },
+  snap: { $or: [DAYSNAP, { $lit: [null] }] }, diff: [ALDIFF], units: 'number?', ukinds: UKINDS, uv: 'number?', sign: { $map: SIGNSET },
   at: 'string', by: { $or: ['string', { $lit: [null] }] }, restoreSeq: 'number?', logged: 'boolean',
   rec: { $opt: { $or: [AL, DAYSNAP, { $lit: [null] }] } },   // the issued record kept whole ([DB-READINESS] group A, phase 1)
 } }

@@ -42,10 +42,9 @@ never needs his yes.
 
 | What | Bytes |
 |---|---|
-| The page | 50,600 |
+| The page | 50,233 |
 | Held: the multi-squadron work (`claude/msq-guard-496`) | 7,250 |
 | Held: the database limits test (`claude/db-limits-test-398`) | 4,850 |
-| Held: the "N new" count on a draft day's heading (`claude/draft-count-handover-360`) | 500 |
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
 | §The platform and the database | 11,500 |
@@ -55,4 +54,4 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 24 Dec 26 — the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day and a little over. The same day the page's line on §Order of work left it (552 bytes) and the finished jobs' stories left §Order of work for the archive: §Order of work's figure lowered, the page's kept at 50,600 so about 1,000 bytes stay free, none raised. A fresh Opus compared before and after.
+**Last tidied:** 26 Dec 26 (chat 598): `main` came in and the page stood 11 bytes over; the line naming the multi-squadron section's one-offs shortened, no figure raised, 67 bytes left free, a fresh Opus comparing before and after. Before that, 24 Dec 26 — nothing tidied: the "N new" count's lines came in when its branch took `main` (chat 573), 133 bytes on the page of the 500 held, the rest in §Multi-squadron reads and one-offs, so its row is out and the page's figure down by the 367 not used; the look-back's line moved there whole; a fresh Opus that wrote none of it compared before and after (chat 573): no rule dropped. Before that, the same day: the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day and a little over; then the page's line on §Order of work left it (552 bytes) and the finished jobs' stories left §Order of work for the archive: §Order of work's figure lowered, the page's kept at 50,600 so about 1,000 bytes stay free, none raised. A fresh Opus compared before and after.
