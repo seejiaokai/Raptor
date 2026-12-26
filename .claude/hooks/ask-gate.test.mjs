@@ -16,7 +16,7 @@ const inWorld = (name, fn) => test(name, async () => { const w = world(); try { 
 /** The guard on one call: { deny } or { context } or null for a call that goes through untouched. */
 const gate = (w) => {
   const g = async (tool, input, more) => {
-    const o = (await answer(w.input(tool, input, more), w.where))?.hookSpecificOutput
+    const o = (await w.cleared(answer, () => answer(w.input(tool, input, more), w.where)))?.hookSpecificOutput   // a page is cleared by a second helper on the way (D4596)
     return o ? { deny: o.permissionDecision === 'deny' ? o.permissionDecisionReason : null, context: o.additionalContext ?? null } : null
   }
   g.box = (b) => g('mcp__ccd_turn__wrap_up', b)
@@ -457,7 +457,11 @@ inWorld('D4594: an order that is both a drawing and the carrying on of a find: t
 inWorld('D4594: as the app runs it, with Windows line ends and 24 MB of pictures in the page, within a few seconds', async (w) => {
   const big = some().replace('<p>Rec', () => `<img src="data:image/png;base64,${'QUJD'.repeat(6e6)}"><p>Rec`).replace(/<p>/g, '\r\n<p>'), path = `${w.dir}/big.html`, given = process.platform === 'win32' ? path.replace(/\//g, '\\') : path
   const send = (html) => { w.put(path, html); const at = Date.now(), r = asApp(w, JSON.stringify(w.input('mcp__claude-artifacts__publish_files', { title: 't', files: [{ as: 'index.html', path: given }] }))); assert.ok(Date.now() - at < 9000, `${Date.now() - at} ms`); assert.equal(r.status, 0, r.stderr); return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason : null }
-  const why = send(big); assert.match(why, /stopped\. It asks him/); assert.equal(send(big + comment(TOUCH(wants(why)), FOR(why)).replace(/\n/g, '\r\n')), null)
+  const why = send(big); assert.match(why, /stopped\. It asks him/); const full = big + comment(TOUCH(wants(why)), FOR(why)).replace(/\n/g, '\r\n'), no = send(full); assert.match(no, /no second helper has cleared this version/)   // D4596
+  // a fresh helper's report comes in by the app's own way too, and the page goes
+  const mark = /`CLEARS ([0-9a-f]{8})`/.exec(no)[1], id = 'a607607607607607a'; w.now = Date.now() + 1; w.helper(id)
+  const back = asApp(w, JSON.stringify(w.input('SubagentHandback', { message: `${wants(why).join(', ')}: held against the page, true\nCLEARS ${mark}\nFINDS: none` }, { agent_id: id }))); assert.deepEqual([back.status, back.stdout], [0, ''])
+  assert.equal(send(full), null)
 })
 
 /* ---------- the read of the list (D4594): Astra's two seats, seat and number ---------- */

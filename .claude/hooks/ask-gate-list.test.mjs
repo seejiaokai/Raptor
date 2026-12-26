@@ -14,7 +14,7 @@ import { world, SESSION } from '../../raptor-port/scripts/ask-gate-fixtures/worl
 const PF = 'mcp__claude-artifacts__publish_files', PV = 'mcp__claude-artifacts__publish_version'
 const inWorld = (name, fn) => test(name, async () => { const w = world(); try { await fn(w, gate(w)) } finally { w.end() } })
 const gate = (w) => {
-  const g = async (tool, input, more) => { const o = (await answer({ ...w.input(tool, input), ...more }, w.where))?.hookSpecificOutput; return o?.permissionDecision === 'deny' ? o.permissionDecisionReason : null }
+  const g = async (tool, input, more) => { const o = (await w.cleared(answer, () => answer({ ...w.input(tool, input), ...more }, w.where)))?.hookSpecificOutput; return o?.permissionDecision === 'deny' ? o.permissionDecisionReason : null }
   g.put = (html, as = 'index.html', more = {}) => g(PF, { title: 't', files: [{ as, path: w.put(`${w.dir}/page/${as}`, html) }], ...more })
   g.agent = (prompt, description = 'a helper') => g('Agent', { description, prompt })
   return g

@@ -51,16 +51,17 @@ const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0,
 const MONTH = (at) => new Date(at).toISOString().slice(0, 7)
 export function store({ home, now, dry }) {
   const read = (name, none = null) => { try { return JSON.parse(readFileSync(`${home}/${name}`, 'utf8')) } catch { return none } }
-  const write = (name, value) => {
+  const raw = (name, data) => {
     if (dry) return
     const p = `${home}/${name}`, t = `${p}.${process.pid}.tmp`
     mkdirSync(dirname(p), { recursive: true })
     try {
-      writeFileSync(t, JSON.stringify(value))
+      writeFileSync(t, data)
       // another chat that is reading the file lets go of it within moments
       for (let i = 0; ; i++) { try { renameSync(t, p); return } catch (e) { if (i >= 20 || !/^(?:EPERM|EACCES|EBUSY)$/.test(e.code)) throw e; nap(50) } }
     } catch (e) { rmSync(t, { force: true }); throw e }
   }
+  const write = (name, value) => raw(name, JSON.stringify(value))
   const append = (name, lines) => {
     if (dry || !lines.length) return
     const p = `${home}/${name}`
@@ -79,6 +80,11 @@ export function store({ home, now, dry }) {
     /** What this chat was shown the look for, and that a page went up in it: { at, kind, h, keys } and { at, kind: 'page' }. */
     looked: (session) => lines(`looked/${session}.jsonl`),
     note: (session, entries) => append(`looked/${session}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
+    /** Every page whose list was whole ({ want }) and what helpers said of it ({ says }), of every chat, oldest first (D4596). */
+    pages: () => names('.').filter((n) => /^pages-.*\.jsonl$/.test(n)).sort().flatMap((n) => lines(n)),
+    page: (entries) => append(`pages-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
+    /** An order for a reviewer, or a picture of it; one that stands there already is left alone. */
+    put: (name, data) => { let was = null; try { was = readFileSync(`${home}/${name}`) } catch { /* not yet */ } if (!was || !was.equals(Buffer.from(data))) raw(name, data); return `${slashed(home)}/${name}` },
     /** Every helper's reports of the last 14 days, the newest first; a clean one is a report too. */
     reports: () => {
       const by = new Map()
@@ -100,7 +106,8 @@ export function store({ home, now, dry }) {
 function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`) } catch { /* another chat was quicker */ } }
   for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
-  gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^log-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
+  gone(`${home}/orders`, /\.(?:md|png|jpg|gif|webp|avif|svg|bin|tmp)$/, 14)
+  gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
 }
 
 /* ---------- the chats' logs ---------- */
@@ -111,6 +118,26 @@ export const chatLog = ({ projects, session, transcript }) => {
 }
 /** What he typed in this chat, oldest first, or null where its log cannot be read. */
 export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } catch { return null } }
+
+/** One name for a file, however a tool writes it. */
+export const pathKey = (p) => { const s = slashed(p); return process.platform === 'win32' ? s.toLowerCase() : s }
+/** What a helper's own log says of it: when it was started, when it was last set to work (its start, or the last message its chat
+ *  sent it), and the files it wrote with the file tools. Null where there is no log to read. */
+export function helperRun(log, id) {
+  try {
+    let first = null, last = null
+    const wrote = new Set()
+    for (const l of linesOf(`${log.replace(/\.jsonl$/, '')}/subagents/agent-${id}.jsonl`)) {
+      if (first !== null && !/"coordinator"|"(?:Multi)?Edit"|"Write"/.test(l)) continue
+      let j
+      try { j = JSON.parse(l) } catch { continue }
+      const at = Date.parse(j.timestamp)
+      if (j.type === 'user' && at && (first === null || j.origin?.kind === 'coordinator')) { first ??= at; last = at }
+      if (j.type === 'assistant' && Array.isArray(j.message?.content)) for (const u of j.message.content) if (u?.type === 'tool_use' && /^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path))
+    }
+    return first === null ? null : { first, last, wrote }
+  } catch { return null }
+}
 
 /* ---------- the project folder the work stands in, and the list ---------- */
 /** The top of the working folder `cwd` stands in, or null outside the project. */

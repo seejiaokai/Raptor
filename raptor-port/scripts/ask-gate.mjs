@@ -99,6 +99,7 @@ function score(w, { o }) {
     `THE ASK GATE, the last ${days} days`,
     `Calls by lane: ${tally(seen.map((l) => l.lane))}`, `Refusals by rule: ${tally(seen.filter((l) => l.rule).map((l) => l.rule))}`,
     `Refusals by door: ${tally(seen.filter((l) => l.lane === 'refused').map((l) => l.door))}`, `Finds stored: ${tally(finds.map((f) => f.state))}`,
+    `Pages: gone up ${seen.filter((l) => l.lane === 'looked' && l.door !== 'hold' && l.cleared).length} cleared by a second helper, ${seen.filter((l) => l.uncleared).length} on his own word; stopped for want of one ${seen.filter((l) => l.rule === 'R9' && l.door !== 'hold').length}. Helpers' words on them: ${tally(s.pages().filter((l) => l.says && l.at >= since).map((l) => l.no ? `${l.says}, not counted` : l.says))}`,
     `Orders that name no report: ${seen.filter((l) => (l.door === 'Agent' || l.door === 'SendMessage') && l.lane === 'free' && !l.named).length}`,
     `Its share of all tokens (weighted): ${share.toFixed(1)}% (questions and orders sent again ${part(cost.again)}, reports sent again ${part(cost.reports)}, the words handed to helpers ${part(cost.words)})`,
     o.allowance ? `Of his allowance: ${o.allowance}% was used in those days, so about ${(share * o.allowance / 100).toFixed(1)}% went to it` : 'Of his allowance: give --allowance <the percent used in those days> to have its part',
@@ -141,10 +142,12 @@ const COMMANDS = {
     if (!words.length) refuse('hold [<name>=]<path>... : the page, and every other file sent with it, under the names they are sent by')
     const { answer } = await import('../../.claude/hooks/ask-gate.mjs'), { home, projects, now, session, refresh } = w.where, hold = {}
     const files = words.map((x) => { const i = x.indexOf('='); return i > 0 ? { as: x.slice(0, i), path: resolve(w.cwd, x.slice(i + 1)) } : { path: resolve(w.cwd, x) } })
-    const no = (await answer({ hook_event_name: 'PreToolUse', session_id: session, cwd: w.cwd, tool_name: 'mcp__claude-artifacts__publish_files', tool_input: { files, ...(o.remove ? { remove: o.remove } : {}) } }, { home, projects, now, refresh, hold }))?.hookSpecificOutput.permissionDecisionReason
-    if (!no && hold.lane !== 'looked') refuse(hold.lane === 'free' ? 'none of these files is a page' : 'not read, unchecked: a page here cannot be read')
+    const why = (await answer({ hook_event_name: 'PreToolUse', session_id: session, cwd: w.cwd, tool_name: 'mcp__claude-artifacts__publish_files', tool_input: { files, ...(o.remove ? { remove: o.remove } : {}) } }, { home, projects, now, refresh, hold }))?.hookSpecificOutput.permissionDecisionReason
+    // its list whole and no helper's word on it yet: that is said after the list
+    const no = hold.clear ? null : why
+    if (!why && hold.lane !== 'looked') refuse(hold.lane === 'free' ? 'none of these files is a page' : 'not read, unchecked: a page here cannot be read')
     const r = w.rulings(), list = (hold.list?.marks ?? []).flatMap((m) => m.ids.map((id) => `  ${m.says}${m.words ? `: ${m.words}` : ''} | ${S.rulingLine(r, id)}`))
-    return [no ?? 'Its list is whole, for this version of the page. Whether each mark is true, the checker cannot tell: hold each against the pictures and the full row.', ...(list.length ? ['Its list as it stands, each with its ruling:', ...list] : [])].join('\n')
+    return [no ?? `Its list is whole, for this version of the page. ${why ?? hold.by ?? ''}`.trim(), ...(list.length ? ['Its list as it stands, each with its ruling:', ...list] : [])].join('\n')
   },
   score,
 }

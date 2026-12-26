@@ -1,0 +1,62 @@
+# [ASK-GATE] A second helper clears each page (his D4596; chat 607, 26 Dec 26), version 1
+Adds to `2026-12-26-ask-gate-list-design.md` beside this file; nothing of the list changes. The brief: `2026-12-27-ask-gate-clearance-brief.md`. **Where a number comes from:** a run names its file; *estimate* means worked out, not run.
+
+## 1. What went wrong, and what is wanted
+The list proves that a mark is there, not that it is true: with every ruling marked "follows" in one line, three real pages went through. The chat that missed a ruling certified itself. **His rule:** a page goes to him only once a second helper, not the chat that made it, has cleared that exact version: page, pictures and list. An objection not answered holds it back; a change is cleared again.
+
+## 2. How it goes, from the chat's side
+1. The page, then its list, as today. The first time the list is whole (`hold`, or a sending) the checker writes **the reviewer's order** to a file and refuses: "not sent yet: a second helper clears it", with the file's path.
+2. The chat starts a fresh helper with one line: read that file and do it. The main chat retypes no rulings.
+3. The helper ends its report with `CLEARS <mark>` alone on its line, or `HOLDS <mark>: <what must change>`. The checker reads it as the report is handed back, the door it reads already (`SubagentHandback`: 524 of 537 helpers of two days came through it, `D:/raptor-work/607/doors.mjs`; most of the rest were still at work).
+4. The chat sends the page, unchanged. It goes.
+5. Held: the chat mends the page, goes through its list, and sends the same helper on with the new order. It checks what changed, and clears.
+
+## 3. The mark, and what is kept
+**The mark** is eight signs made of the version (every file under its name, as today) and of the list's marks: which rulings, which of the three words, what is said after it. So a mark changed after the clearance makes another. Moving the list, its order or its last line's words do not.
+
+**The store** gets one file a month, `pages-<month>.jsonl`, added to only, shared by all chats, kept 60 days. Two kinds of line: *wanted* (the mark, when the checker first saw it whole, the page's file paths, its address, its title, the rulings on its list) and *said* (the mark, CLEARS or HOLDS, by which helper, when, its words, and why it does not count where it does not). The orders and the page's own pictures, taken out of it as files, stand in `orders/`, 14 days.
+
+## 4. Whose clearance counts
+The checker sees ids, not who drew. It reads the helper's own log (`<chat>/subagents/agent-<id>.jsonl`) for two times and one fact, at the moment of the report:
+- **a. It was set to this after the version was there:** its start, or the last message sent to it, is later than *wanted*. The maker of a version was at work before it existed.
+- **b. It is a reviewer from the start:** it was started after this version was there, or it has said something that counts of an earlier version of the same page. So whoever drew the page, or redrew it, cannot be sent back to clear it.
+- **c. It wrote none of the page's files** with the file tools.
+- **d. Its report names every ruling on the list** (its first word on a page only; for a change it checks the change). Else a "CLEARS" could again be one line that compared nothing.
+
+A clearance that does not count is kept with its reason, and the chat is told it. An objection counts from anyone. In one report HOLDS beats CLEARS. `CLEARS` with a condition behind it ("but the heading…") is none, and the helper is told so once, by the refusal its report's form has already.
+
+## 5. An objection holds
+Each helper's last word on a page stands. A HOLDS is lifted by that helper's own later CLEARS, or by another reviewer whose counted clearance says `ANSWERED <helper's first 7 signs>: <how>`; the order hands it every standing objection. It follows the page to its next version: two versions are the same page when they share a file path or an address, or, in one chat, a title. So a chat that disagrees cannot change a comma and ask somebody else in silence.
+
+## 6. The four things the brief left open
+1. **Drawer, and a reviewer who adjusts.** Neither clears its own work: §4. So the page's reviewer no longer mends the page (D4337's "it adjusts what it finds" was the agent's reading): it writes the exact change in its report, the chat makes it, and the same helper clears it. *Cost:* one message more. The reviewer of the app's own words (D4345) is another job, unchanged.
+2. **Which pages: every one that needs a list,** so every page. Telling the rest apart failed three times (the list design's §3), and 112 of 113 real pages asked or showed something. *Cost, an estimate:* some 66 sendings a week, most reviewed already; well under 1% of a week.
+3. **A side session or an earlier chat:** a clearance is tied to the mark, not to the chat, so it counts anywhere on this PC for 30 days.
+4. **No helper can be started, or none reports:** start another. If that fails too, the chat tells him, and **his own typed words "send it uncleared"**, after the version was there and within a day, let it by. Nothing else he types does, and the checker asks it of the chat's log. In an unattended run the page waits for the morning. **No lock:** any fault inside, a store that cannot be written or a helper's log that cannot be read lets the page by, logged `open` or `unread`.
+
+## 7. The reviewer's order, written by the checker
+The same for every page, so that no chat words it its own way:
+- who it is for, that it made none of this, that it changes nothing and starts nobody;
+- the page's file, the files sent with it, and the pictures held inside the page, taken out, for a reader cannot see one in a page's code;
+- **first look, then read:** open every picture and write what it shows, each thing, its place, its words, its colour, before reading the list;
+- then every ruling on the list, one by one, with its mark: those marked "follows" or "differs" with their **whole rows**, those marked "does not touch this" with their rule and the command for the row. "Follows" is true only where it can point to the picture or the words; "does not touch this" only where the thing is not on the page;
+- then the search for rulings not on the list, by the thing, its place, its colour, the act, and those the rows name;
+- then: does it ask what he has settled, or what nobody can meet; is it clear and short (D4337);
+- standing objections, and what the chat says has changed;
+- how to end: a line for each ruling, saying what was seen; then CLEARS or HOLDS.
+
+## 8. Limits
+1. **Two readers can miss the same ruling.** The search goes by words. The test of §10.2 says how often on the one case known.
+2. The chat can tell a helper what to say, or write in the store itself. This stands against haste, not against bad faith.
+3. A reviewer who mended the page by a script, cleared, and was sent on once more would count; the order forbids it.
+4. Two versions that share neither file, address nor title are two pages: an objection to one does not follow.
+5. As before: a page a helper publishes, a picture sent alone, Codex, the cloud (its helpers and its store are its own), typed questions. Boxes, cards and orders to draw stay as they are.
+6. A page whose looks a script or a style makes is not in the pictures taken out: the order tells the reviewer to open it in a browser and take its picture.
+
+## 9. What changes in the code
+`ask-gate-lib.mjs`: `clearMark`, `verdictsIn` (the lines of a report), `clearance` (whose word stands: pure, over the store's lines), `reviewOrder`, `R9`. `ask-gate-store.mjs`: `pages()`, `page()`, `put()`, `helperRun()` (the two times and the files written), `prune`. `ask-gate.mjs` (the hook): in `page()`, after the list is whole; in `report()`, the verdicts. The commands: `hold` says whether the page is cleared; `score` counts pages cleared, held and sent on his word.
+
+## 10. The tests
+1. Failing first, in a file of their own beside the guard's: each line of §2 to §7, each neighbour a chat that means well may meet (mark changed after clearing, list moved, a picture replaced, the drawer sent back, a redrawer, a reviewer sent on twice, objection shopped around, a condition behind CLEARS, another chat, the next day, Windows line ends, a broken store, no log, his words before and after).
+2. **The one that decides:** chat 600's real page of 26 Dec, every ruling marked "follows", D3964's row as it stood that afternoon, given to three fresh reviewers by the order the checker writes. Does each hold it, and name D3964?
+3. Real pages and orders replayed: sendings, errors, time. 4. The cost of those reviews against 1% of a week. 5. Two readers in Astra's seats and an Opus with the security read, blind (D4341, D4595).

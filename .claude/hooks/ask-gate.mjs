@@ -8,6 +8,7 @@
 //  2. AN ORDER TO DRAW for him, with the same look (R6).
 //     An order to draw, and every page, go through only with a LIST of the rulings shown, each marked follows, differs or does
 //     not touch this (R7), a page's signed for that very version; a piece of a page never does (R8): his D4594, 26 Dec 26.
+//     And a page goes only once a second helper, not its maker, has CLEARED that version, page, pictures and list (R9): his D4596.
 //  3. A HELPER'S REPORT without the form that says who can meet each fault today, once (R4). Only its shape is read.
 //  4. AN ORDER THAT CARRIES ON a find so sorted as "not today" or "ruled, not built", until it says what it does about it (R5).
 // The box that passes hands the chat such finds just before its closing message, and every helper starts with the list of
@@ -58,10 +59,12 @@ export async function answer(input, where = S.realWhere()) {
 }
 
 /* ---------- the look, once ---------- */
+/** The rulings, read once a call. */
+const rulings = (w) => w.r ??= S.rulings(w)
 /** His rulings nearest these words, his order of work, the helpers' lines, his last words. */
 function look(w, texts, more = {}) {
   S.refreshBehind(w.s, w.root, w.now, w.refresh)
-  return S.near({ ...w, r: S.rulings(w), list: S.todayList(w.root), texts, ...more })
+  return S.near({ ...w, r: rulings(w), list: S.todayList(w.root), texts, ...more })
 }
 /** The parts that do not go through yet (`goes`), and `noteLook`, called last of all, just before the refusal: a look that never
  *  reached the chat must not count, and one that cannot be noted must not refuse. */
@@ -117,12 +120,50 @@ function page(w, tool) {
   const note = (es) => { try { w.s.note(w.session, es) } catch { /* said whole again */ } }
   note([...known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })), ...(shown ? [] : [{ kind: 'list', ...key, ids: near.ids }])])
   if (!lack) {
+    const no = uncleared(w, { pages, sent, list, version: key.of[0], at })
+    if (no.deny) return no
     // a caption that asks is a question of its own, stopped once; only then has the page gone up
     const r = asking(w, caption)
     if (!r.deny && !w.hold && parts.length) note([{ kind: 'page' }])
-    return r.deny ? r : { lane: 'looked' }
+    return r.deny ? r : { ...no, lane: 'looked' }
   }
   return { lane: 'refused', rule: told ? 'R7' : 'R1', deny: told ? L.R7(near, lack, true, S.SCRIPT) : L.R1({ parts: parts.map((p) => p.ask), near, script: S.SCRIPT, list: L.listWords(lack, true, S.SCRIPT) }) }
+}
+
+/* ---------- a second helper's word on a page (D4596) ---------- */
+/** A page whose list is whole: the refusal while no second helper has cleared this very version, or one still objects; what let it by
+ *  otherwise. The first time a version is seen it is noted, for only a helper set to work after that can clear it. A store that cannot
+ *  be written throws, and the page goes: nobody could clear it. */
+function uncleared(w, { pages, sent, list, version, at }) {
+  const mark = L.clearMark(version, list), key = (p) => S.pathKey(at(p)), title = (p) => /<title[^>]*>([^<]*)/i.exec(p.f.text)?.[1].replace(/\s+/g, ' ').trim()
+  const lines = w.s.pages(), had = lines.find((l) => l.want === mark)
+  const want = { at: w.now, want: mark, session: w.session, of: [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${key(p.f.path)}`), ...(w.given.slug ? [`address ${w.given.slug}`] : []), ...pages.map(title).filter(Boolean).map((t) => `title ${w.session} ${t}`), ...(had?.of ?? [])])], paths: sent.filter((f) => f.path).map((f) => key(f.path)), ids: [...new Set(list.marks.flatMap((m) => m.ids))], ...(had ? { at: had.at } : {}) }
+  if (!had) w.s.page([want])
+  const state = L.clearance(lines, want), done = state.by && !state.standing.length
+  if (w.hold) Object.assign(w.hold, { clear: !done, by: done ? `It is cleared by helper ${state.by.slice(0, 7)}: send it as it is.` : '' })
+  if (done) return { cleared: state.by.slice(0, 7) }
+  if (L.letBy(S.his(w.log), want, w.now)) return { uncleared: true }
+  const pictures = pages.flatMap((p) => L.picturesIn(p.f.text)).map((x, i) => ({ about: x.about, path: w.s.put(`orders/${mark}-${i + 1}.${x.type}`, Buffer.from(x.data, 'base64')) })), r = rulings(w)
+  const order = L.reviewOrder({
+    mark, pictures, state, marks: list.marks, script: S.SCRIPT, changed: list.signed.find((s) => s.v === version)?.said,
+    files: sent.map((f) => ({ name: f.name, page: f.page, path: f.path && at(f.path).replace(/\\/g, '/') })),
+    row: (id) => r.rows(id).join('\n=== another ruling of the same number, or another version\n'), rule: (id) => S.rulingLine(r, id).slice(id.length + 1),
+  })
+  return { lane: 'refused', rule: 'R9', deny: L.R9({ want, state, path: w.s.put(`orders/${mark}.md`, order) }) }
+}
+/** What a report says of pages, ready for the store, each with why it does not count where it does not; and what is wrong with its shape. */
+function verdicts(w, id) {
+  const v = L.verdictsIn(w.given.message), said = [], problems = [...v.problems]
+  if (!v.said.length) return { said, problems }
+  const lines = w.s.pages(), run = w.log ? S.helperRun(w.log, id) : null
+  for (const x of v.said) {
+    const want = lines.find((l) => l.want === x.mark)
+    if (!want) { problems.push(`"${x.says} ${x.mark}": no page has that mark; copy it from your order`); continue }
+    const no = x.no ?? (x.says === 'CLEARS' ? L.notCounted(want, { run, ids: v.ids, earlier: L.saidOf(lines, want).earlier(id) }) : null)
+    if (/^its report says nothing of/.test(no ?? '')) problems.push(`"CLEARS ${x.mark}": ${no}. Say for each what you saw and whether its mark is true, if you did hold it against the page`)
+    said.push({ ...x, agent: id, session: w.session, ...(v.answered.length ? { answered: v.answered } : {}), ...(no ? { no } : {}), ...(run ? {} : { unread: true }) })
+  }
+  return { said, problems }
 }
 
 /* ---------- 2 and 4. an order to a helper ---------- */
@@ -132,7 +173,7 @@ function order(w, tool) {
   let typed, unread = false
   const his = () => { typed ??= S.his(w.log)?.map((h) => h.text) ?? null; if (typed === null) unread = true; return typed }
   // his quoted words in the rows of the rulings an answer names or rests on, never in any row there is
-  const said = (words, ids) => L.heSaid(words, his, ids.length ? S.rulings(w).units.filter((u) => u.kind === 'ruling' && ids.includes(u.id)).map((u) => u.body.split(' | ')[2] ?? '') : [])
+  const said = (words, ids) => L.heSaid(words, his, ids.length ? rulings(w).units.filter((u) => u.kind === 'ruling' && ids.includes(u.id)).map((u) => u.body.split(' | ')[2] ?? '') : [])
   const left = L.unanswered(prompt, named.finds, S.todayList(w.root), said), answers = L.saysIn(prompt), says = []
   if (left.length) says.push(L.R5(left, answers.filter((a) => !a.names.length).map((a) => a.line)))
   // its marks out, whether it orders a drawing is asked as it was before there was a list, by the one file read for that; one this chat
@@ -158,13 +199,14 @@ function order(w, tool) {
 function report(w) {
   const id = String(w.input.agent_id ?? '').replace(/^agent-/, ''), at = w.now
   if (!id) return { lane: 'open' }
-  const list = S.todayList(w.root), r = L.readReport(String(w.given.message ?? ''), list), sent = w.s.read(`handback/${id}.json`, { refused: 0 }).refused
-  if (r.problems.length && !sent) {
+  const list = S.todayList(w.root), r = L.readReport(String(w.given.message ?? ''), list), v = verdicts(w, id), wrong = [...r.problems, ...v.problems], sent = w.s.read(`handback/${id}.json`, { refused: 0 }).refused
+  if (wrong.length && !sent) {
     w.s.write(`handback/${id}.json`, { refused: 1, at })
-    return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: r.problems, list }) }
+    return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: wrong, list }) }
   }
   const line = (f) => ({ at, agent: id, ...f }), none = r.finds.length ? [] : [line(r.problems.length ? { n: '?', state: 'UNSORTED', line: '' } : { state: 'NONE', line: '' })]
   w.s.append(`finds/${w.session}.jsonl`, [...r.finds.map(line), ...none, ...r.decide.map((d) => line({ state: 'HIS TO DECIDE', line: d }))])
+  w.s.page(v.said)
   if (sent) w.s.write(`handback/${id}.json`, { refused: 0, at })
   return { lane: sent && r.problems.length ? 'unsorted' : 'free' }
 }

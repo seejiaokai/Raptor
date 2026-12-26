@@ -1,0 +1,186 @@
+// [ASK-GATE], his D4596: a page goes to him only once a second helper, not the one that made it, has cleared that exact version: page,
+// pictures and list. The roads a chat that means well may take, and those a chat in a hurry would. The helpers are pretend ones: a log
+// with its start and the messages sent to it, and a report handed back by the door the guard reads (world.mjs).
+// The guard's other tests: ask-gate.test.mjs, which runs these too, and ask-gate-list.test.mjs beside this file.
+// Run: node --test .claude/hooks/ask-gate-clear.test.mjs
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { answer } from './ask-gate.mjs'
+import * as L from '../../raptor-port/scripts/ask-gate-lib.mjs'
+import { run } from '../../raptor-port/scripts/ask-gate.mjs'
+import { world, fixture, MIN } from '../../raptor-port/scripts/ask-gate-fixtures/world.mjs'
+
+const PF = 'mcp__claude-artifacts__publish_files', PV = 'mcp__claude-artifacts__publish_version'
+const inWorld = (name, fn) => test(name, async () => { const w = world(); try { await fn(w, gate(w)) } finally { w.end() } })
+const gate = (w) => {
+  const g = async (tool, input, more) => { const o = (await answer({ ...w.input(tool, input), ...more }, w.where))?.hookSpecificOutput; return o?.permissionDecision === 'deny' ? o.permissionDecisionReason : null }
+  g.put = (html, more = {}, as = 'index.html', by) => g(PF, { title: 't', files: [{ as, path: w.put(`${w.dir}/page/${as}`, html) }], ...more }, by)
+  return g
+}
+const refused = (r, why) => { assert.ok(r, 'let through'); if (why) assert.match(r, why); return r }, passes = (r) => assert.equal(r, null)
+const wants = (why) => /No mark for: ([^\n]*)/.exec(why)?.[1].match(/\bD\d+\b/g) ?? [], version = (why) => /Gone through for ([0-9a-f]{8})/.exec(why)?.[1]
+const cleared = (why) => /CLEARS ([0-9a-f]{8})/.exec(why)?.[1]
+const PAGE = '<!DOCTYPE html>\n<html><head><title>The bell</title></head>\n<body><h1>The bell</h1><p>Shall the bell of a guest ring on a phone at night?</p><p>Recommended: yes</p>\n</body>\n</html>\n'
+const NOT_CLEARED = /not sent yet\. Its list is whole; no second helper has cleared/
+const A = 'aaaaaaa1111111111', B = 'abbbbbb2222222222', C = 'accccccc333333333'
+const lane = (w) => w.lanes().at(-1).lane
+/** The page with its list whole for the version it is, and what the guard says to it. `says`: how the first ruling is marked. */
+const whole = async (g, html, says = 'does not touch this', send = g.put) => {
+  const why = refused(await send(html)), ids = wants(why), full = `${html}<!--\n${ids[0]}: ${says}\n${ids.slice(1).join(', ')}: does not touch this\nGone through for ${version(why)}: first version\n-->\n`
+  const no = refused(await send(full), NOT_CLEARED)
+  return { full, ids, why: no, mark: cleared(no) }
+}
+/** A helper started now, or sent on now, and its report. */
+const reports = async (w, g, id, ...lines) => { w.helper(id); w.now += 5 * MIN; return w.back(answer, id, lines.join('\n')) }
+const names = (ids) => ids.map((d) => `${d}: held against the page, true`).join('\n')
+
+/* ---------- the road ---------- */
+inWorld('c1 a page whose list is whole does not go: a fresh helper clears it, and the same page goes', async (w, g) => {
+  const { full, ids, why, mark } = await whole(g, PAGE)
+  assert.match(why, /D4596/); assert.match(why, /orders\/[0-9a-f]{8}\.md/)
+  refused(await g.put(full), NOT_CLEARED)   // sent again is no way round it
+  w.now += MIN; passes(await reports(w, g, A, names(ids), `CLEARS ${mark}`))
+  passes(await g.put(full)); assert.equal(lane(w), 'looked')
+  w.now += 3 * 24 * 60 * MIN; passes(await g.put(full))   // no day on it
+})
+inWorld('c2 with every ruling marked "follows" in one line, the page of 26 Dec does not go by itself', async (w, g) => {
+  const html = fixture('n-new-page.html'), why = refused(await g.put(html)), full = `${html}<!--\n${wants(why).join(', ')}: follows\nGone through for ${version(why)}: first version\n-->`
+  refused(await g.put(full), NOT_CLEARED); refused(await g.put(full), NOT_CLEARED)
+})
+inWorld('c3 HOLDS holds it, the refusal says why and by whom; the page changed, the same helper sent on clears it', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN
+  passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is drawn grey, he ruled amber`))
+  assert.match(refused(await g.put(one.full)), /aaaaaaa[\s\S]*the bell is drawn grey, he ruled amber/)
+  const two = await whole(g, PAGE.replace('The bell</h1>', 'The amber bell</h1>')); assert.notEqual(two.mark, one.mark)
+  assert.match(two.why, /the bell is drawn grey, he ruled amber/)
+  w.now += MIN; passes(await reports(w, g, A, `CLEARS ${two.mark}`))   // what changed alone: it named the rulings the first time
+  passes(await g.put(two.full)); refused(await g.put(one.full), /he ruled amber|has cleared/)
+})
+
+/* ---------- the exact version ---------- */
+inWorld('c4 a word, a picture or a mark changed after the clearance: cleared again', async (w, g) => {
+  const send = (gold) => (html) => g(PF, { files: [{ as: 'index.html', path: w.put(`${w.dir}/page/index.html`, html) }, { as: 'a.png', path: w.put(`${w.dir}/page/a.png`, gold) }] })
+  const { full, ids, mark } = await whole(g, PAGE, 'does not touch this', send('gold')); w.now += MIN; passes(await reports(w, g, A, names(ids), `CLEARS ${mark}`)); passes(await send('gold')(full))
+  refused(await send('grey')(full), /another version/); refused(await send('gold')(full.replace('at night', 'at noon')), /another version/)
+  const other = refused(await send('gold')(full.replace(`${ids[0]}: does not touch this`, `${ids[0]}: follows`)), NOT_CLEARED); assert.notEqual(cleared(other), mark)
+  passes(await send('gold')(full))   // put back as it was, it is the version that was cleared
+})
+inWorld('c5 the list moved, its order or its last line\'s words, line ends: the same version, and it goes', async (w, g) => {
+  const { full, ids, mark } = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(ids), `CLEARS ${mark}`)); const v = /Gone through for (\w+)/.exec(full)[1]
+  passes(await g.put(full.replace('first version', 'the very first version'))); passes(await g.put(full.replace(/\n/g, '\r\n')))
+  passes(await g.put(PAGE.replace('</body>', () => `<!--\nGone through for ${v}: first version\n${ids.slice().reverse().map((d) => `${d}: does not touch this.`).join('\n')}\n--></body>`)))
+})
+test('c6 the mark: the version and every mark of the list, whatever their order; a word after "differs" too', () => {
+  const list = (...ls) => L.listOf(ls), m = (v, ...ls) => L.clearMark(v, list(...ls))
+  assert.match(m('0123abcd', 'D1: follows'), /^[0-9a-f]{8}$/); assert.equal(m('v', 'D1, D2: follows', 'D3: does not touch this'), m('v', 'D3: does not touch this', 'D2: follows', 'D1: follows'))
+  const all = [m('v', 'D1: follows'), m('w', 'D1: follows'), m('v', 'D1: does not touch this'), m('v', 'D1: differs: one two three'), m('v', 'D1: differs: one two four'), m('v', 'D1: follows', 'D2: follows')]; assert.equal(new Set(all).size, all.length)
+})
+
+/* ---------- whose word counts ---------- */
+inWorld('c7 the helper that drew the page cannot clear it, sent back for it or not', async (w, g) => {
+  w.helper(A); w.now += 20 * MIN; const { full, ids, mark } = await whole(g, PAGE); w.now += MIN
+  passes(await w.back(answer, A, `${names(ids)}\nCLEARS ${mark}`)); assert.match(refused(await g.put(full)), /aaaaaaa[\s\S]*does not count/)
+  w.now += MIN; passes(await reports(w, g, A, names(ids), `CLEARS ${mark}`)); assert.match(refused(await g.put(full)), /aaaaaaa[\s\S]*does not count/)
+  w.now += MIN; passes(await reports(w, g, B, names(ids), `CLEARS ${mark}`)); passes(await g.put(full))
+})
+inWorld('c8 nor one that redrew it after the first version was there', async (w, g) => {
+  await whole(g, PAGE); w.now += MIN; w.helper(A); w.now += 20 * MIN
+  const two = await whole(g, PAGE.replace('night', 'noon')); w.now += MIN
+  passes(await reports(w, g, A, names(two.ids), `CLEARS ${two.mark}`)); refused(await g.put(two.full), /does not count/)
+})
+inWorld('c9 nor a reviewer that wrote the page itself, whatever it was before', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: mend the bell`))
+  w.helper(A, { wrote: [`${w.dir}/page/index.html`.replace(/\//g, '\\')] }); w.now += 9 * MIN
+  const two = await whole(g, PAGE.replace('night', 'noon')); w.now += MIN; passes(await reports(w, g, A, `CLEARS ${two.mark}`)); refused(await g.put(two.full), /wrote/)
+})
+inWorld('c10 a reviewer that mended it and cleared its own work in one go does not count', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: mend the bell`))
+  w.helper(A); w.now += 5 * MIN; const two = await whole(g, PAGE.replace('night', 'noon')); w.now += MIN; passes(await w.back(answer, A, `CLEARS ${two.mark}`)); refused(await g.put(two.full), /does not count/)
+})
+inWorld('c11 a report that names none of the rulings is sent back once, and then does not count', async (w, g) => {
+  const { full, ids, mark } = await whole(g, PAGE); w.now += MIN
+  assert.match(refused(await reports(w, g, A, 'All good.', `CLEARS ${mark}`)), new RegExp(ids[0])); passes(await w.back(answer, A, `All good.\nCLEARS ${mark}`)); refused(await g.put(full), /does not count/)
+  w.now += MIN; passes(await reports(w, g, A, names(ids), `CLEARS ${mark}`)); passes(await g.put(full))   // asked again, it says them
+})
+inWorld('c12 a chat cannot clear its own page: no words of its own are read', async (w, g) => {
+  const { full, mark } = await whole(g, PAGE); w.log({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'text', text: `CLEARS ${mark}` }] } }); refused(await g.put(`${full}\n<!-- CLEARS ${mark} -->`)); refused(await g.put(full), NOT_CLEARED)
+})
+
+/* ---------- the shape of a verdict ---------- */
+test('c13 a verdict stands alone on its line; list marks, bold and a last full stop are set aside', () => {
+  for (const l of ['CLEARS 0123abcd', '- **CLEARS 0123abcd**', '`CLEARS 0123abcd`', 'CLEARS 0123abcd.', '  CLEARS `0123abcd`']) assert.deepEqual(L.verdictsIn(`x\n${l}\ny`).said.map((s) => [s.mark, s.says, !!s.no]), [['0123abcd', 'CLEARS', false]], l)
+  for (const l of ['CLEARS 0123abcd once the heading is amber', 'CLEARS 0123abcd: but the heading is grey']) { const v = L.verdictsIn(l); assert.ok(v.said[0].no, l); assert.equal(v.problems.length, 1) }
+  for (const l of ['HOLDS 0123abcd: the heading is grey', '**HOLDS 0123abcd** - the heading is grey']) assert.deepEqual(L.verdictsIn(l).said.map((s) => [s.says, s.why]), [['HOLDS', 'the heading is grey']])
+  assert.match(L.verdictsIn('HOLDS 0123abcd:\n- the heading is grey\n- the dot is missing').said[0].why, /heading is grey.*dot is missing/)
+  for (const l of ['It says CLEARS 0123abcd', 'CLEARS the page', 'HOLDS: yes', 'CLEARS or HOLDS']) assert.deepEqual(L.verdictsIn(l).said, [], l)
+})
+inWorld('c14 HOLDS beats CLEARS in one report; a mark no page has is said once', async (w, g) => {
+  const { full, ids, mark } = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(ids), `CLEARS ${mark}`, `HOLDS ${mark}: the bell is grey`)); refused(await g.put(full), /the bell is grey/)
+  assert.match(refused(await reports(w, g, B, names(ids), 'CLEARS 00000000')), /00000000/); passes(await w.back(answer, B, `${names(ids)}\nCLEARS ${mark}`))
+})
+
+/* ---------- an objection ---------- */
+inWorld('c15 an objection is not lost to a second helper, nor to a changed page: it is lifted by its own helper or answered by name', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is grey`)); w.now += MIN
+  passes(await reports(w, g, B, names(one.ids), `CLEARS ${one.mark}`)); refused(await g.put(one.full), /the bell is grey/)
+  const two = await whole(g, PAGE.replace('night', 'noon')); w.now += MIN; passes(await reports(w, g, B, `CLEARS ${two.mark}`)); refused(await g.put(two.full), /the bell is grey/)
+  w.now += MIN; passes(await reports(w, g, C, names(two.ids), `ANSWERED ${A.slice(0, 7)}: it is amber in the picture now`, `CLEARS ${two.mark}`)); passes(await g.put(two.full))
+  const three = await whole(g, PAGE.replace('night', 'dawn')); w.now += MIN; passes(await reports(w, g, C, `CLEARS ${three.mark}`)); passes(await g.put(three.full))   // answered once, answered for good
+})
+inWorld('c16 an objection to another page holds up nothing', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is grey`))
+  const send = (html) => g.put(html, {}, 'kettle.html'), two = await whole(g, PAGE.replace(/bell/g, 'kettle'), undefined, send); w.now += MIN; passes(await reports(w, g, B, names(two.ids), `CLEARS ${two.mark}`)); passes(await send(two.full))
+})
+
+/* ---------- other chats, other doors, his word, and when it fails ---------- */
+inWorld('c17 a clearance made in another chat counts, and an old one too', async (w, g) => {
+  const { full, ids, mark } = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(ids), `CLEARS ${mark}`))
+  const why = await g.put(full, {}, 'index.html', { session_id: 'another' }); if (why) assert.doesNotMatch(why, /has cleared/); w.now += 20 * 24 * 60 * MIN; passes(await g.put(full))
+})
+inWorld('c18 a page as words, and one sent as a file, the same', async (w, g) => {
+  for (const send of [(content) => g(PV, { title: 't', content }), (t) => g('SendUserFile', { files: [w.put(`${w.dir}/q.html`, t)], status: 'normal' })]) {
+    const { full, ids, mark } = await whole(g, PAGE, undefined, send); w.now += MIN; const id = `a${String(w.now).slice(-12)}0000`; passes(await reports(w, g, id, names(ids), `CLEARS ${mark}`)); passes(await send(full)); w.now += 100 * MIN
+  }
+})
+inWorld('c19 his own typed words let it by, typed after the version was there and within the day; no others do', async (w, g) => {
+  w.he('send it uncleared', 5); const { full } = await whole(g, PAGE); w.now += MIN; refused(await g.put(full), NOT_CLEARED)
+  w.he('send it', 0); refused(await g.put(full), NOT_CLEARED); w.now += MIN; w.he('OK, "send it uncleared" then.', 0); passes(await g.put(full)); assert.equal(w.lanes().at(-1).uncleared, true)
+  w.now += 25 * 60 * MIN; refused(await g.put(full), NOT_CLEARED)
+})
+inWorld('c20 a store that cannot be written lets the page by, logged open: nobody could clear it', async (w, g) => {
+  const why = refused(await g.put(PAGE)); writeFileSync(`${w.home}/orders`, 'a file where the folder should be'); mkdirSync(`${w.home}/pages-2026-12.jsonl`, { recursive: true })
+  passes(await g.put(`${PAGE}<!--\n${wants(why).join(', ')}: does not touch this\nGone through for ${version(why)}: first version\n-->`)); assert.equal(lane(w), 'open')
+})
+inWorld('c21 a helper whose log cannot be read is taken at its word', async (w, g) => {
+  const { full, ids, mark } = await whole(g, PAGE); w.now += MIN; passes(await w.back(answer, 'adddddd4444444444', `${names(ids)}\nCLEARS ${mark}`)); passes(await g.put(full))
+})
+inWorld('c22 a page read and cleared before the checker ever saw it: the refusal says what to do, and one message more does it', async (w, g) => {
+  w.helper(A); w.now += 5 * MIN; passes(await w.back(answer, A, 'I read the page: fine.')); w.now += MIN; const { full, ids, mark, why } = await whole(g, PAGE); assert.match(why, /fresh helper/); w.now += MIN
+  passes(await reports(w, g, B, names(ids), `CLEARS ${mark}`)); passes(await g.put(full))
+})
+
+/* ---------- the order it writes, and hold ---------- */
+const orderOf = (w, why) => readFileSync(/[^\s"'`]*orders\/[0-9a-f]{8}\.md/.exec(why)[0], 'utf8')
+inWorld('c23 the order holds what a reviewer needs: the page, its pictures taken out, each ruling with its mark, the whole rows of those it follows', async (w, g) => {
+  const png = Buffer.from('a picture of the bell').toString('base64'), html = PAGE.replace('</h1>', `</h1><img alt="The bell, on a phone" src="data:image/png;base64,${png}">`), { ids, why, mark } = await whole(g, html, 'follows'), order = orderOf(w, why)
+  for (const x of [/page\/index\.html/, /The bell, on a phone/, new RegExp(`CLEARS ${mark}`), new RegExp(`HOLDS ${mark}: `), /Change nothing/, /near "/]) assert.match(order, x)
+  const row = (await run(['row', ids[0]], w.where)).out.split('\n')[0]; assert.ok(order.includes(row), 'the whole row of what is marked "follows"'); for (const d of ids) assert.match(order, new RegExp(`\\b${d}\\b`))
+  const pic = /\S*orders\/[0-9a-f]{8}-1\.png/.exec(order)[0]; assert.equal(readFileSync(pic, 'utf8'), 'a picture of the bell'); assert.ok(order.indexOf(pic) < order.indexOf(ids[0]), 'it looks before it reads the list')
+})
+inWorld('c24 the order for a changed page tells what was held against the one before, and what the chat says has changed', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is grey`)); const two = await whole(g, PAGE.replace('night', 'noon')), order = orderOf(w, two.why)
+  assert.match(order, /the bell is grey/); assert.match(order, new RegExp(`ANSWERED ${A.slice(0, 7)}: `)); assert.match(order, /first version/)
+})
+inWorld('c25 hold writes the same order and says who has cleared it; run by the reviewer it changes nothing', async (w, g) => {
+  const why = refused(await g.put(PAGE)), p = w.put(`${w.dir}/page/index.html`, `${PAGE}<!--\n${wants(why).join(', ')}: does not touch this\nGone through for ${version(why)}: first version\n-->`)
+  const out = (await run(['hold', `index.html=${p}`], w.where)).out; assert.match(out, /^Its list is whole/); assert.match(out, /no second helper has cleared/); const mark = cleared(out); assert.ok(existsSync(/[^\s"'`]*orders\/[0-9a-f]{8}\.md/.exec(out)[0]))
+  w.now += MIN; w.helper(A); w.now += MIN; assert.equal(cleared((await run(['hold', `index.html=${p}`], w.where)).out), mark); w.now += MIN; passes(await w.back(answer, A, `${names(wants(why))}\nCLEARS ${mark}`))
+  assert.match((await run(['hold', `index.html=${p}`], w.where)).out, /cleared by helper aaaaaaa/); passes(await g.put(readFileSync(p, 'utf8')))
+})
+inWorld('c26 giving the reviewer its order is never taken for an order to draw', async (w, g) => {
+  const { why } = await whole(g, PAGE), said = /its whole prompt: "([^"]+)"/.exec(why)[1]; passes(await g('Agent', { description: 'Clear the page', prompt: said })); assert.equal(lane(w), 'free'); passes(await g('SendMessage', { to: A, message: said })); assert.equal(lane(w), 'free')
+})
+inWorld('c27 none of his words are in what is kept, beyond the page\'s own order; the refusal stays under its room', async (w, g) => {
+  w.he('the kettle whistles on Tuesdays'); const { why } = await whole(g, PAGE); assert.ok(why.length < 9500); for (const n of readdirSync(w.home).filter((x) => /^pages-/.test(x))) assert.doesNotMatch(readFileSync(`${w.home}/${n}`, 'utf8'), /kettle whistles/)
+})

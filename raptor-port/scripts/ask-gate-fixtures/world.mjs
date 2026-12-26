@@ -1,6 +1,6 @@
 // A pretend PC for the ask gate's tests ([ASK-GATE], his D4568, D4573): a project folder, the gate's store, a chat's log and
 // its helpers' logs, all in one throwaway folder. Nothing here reads or writes the real ones.
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, appendFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, appendFileSync, existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,6 +29,27 @@ export function world({ more } = {}) {
   w.he = (text, ago) => w.log({ type: 'user', origin: { kind: 'human' }, message: { role: 'user', content: text } }, ago)
   w.where = { home: w.home, projects: w.projects, get now() { return w.now }, session: SESSION, cwd: w.app, refresh: false }
   w.input = (tool_name, tool_input, more = {}) => ({ hook_event_name: 'PreToolUse', session_id: SESSION, transcript_path: log, cwd: w.app, tool_name, tool_input, ...more })
+  /** A helper set to work now: its log opens, or takes one message more from its chat; `wrote`, files it writes with the file tools. */
+  w.helper = (id, { wrote = [], session = SESSION } = {}) => {
+    const p = `${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, on = existsSync(p), at = new Date(w.now).toISOString()
+    mkdirSync(dirname(p), { recursive: true })
+    const lines = [{ type: 'user', ...(on ? { isMeta: true, origin: { kind: 'coordinator' } } : {}), message: { role: 'user', content: on ? 'The coordinator sent a message while you were working: go on.' : 'Your order.' } }, ...(on ? [] : [{ type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>' } }]),
+      ...wrote.map((file_path, i) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: `t${i}`, name: 'Write', input: { file_path, content: 'x' } }] } }))]
+    appendFileSync(p, lines.map((l) => JSON.stringify({ timestamp: at, isSidechain: true, agentId: id, ...l }) + '\n').join(''))
+  }
+  /** Its report, handed back by the door the guard reads: what the guard refuses it for, or null. `FINDS: none` is added. */
+  w.back = async (answer, id, message) => (await answer(w.input('SubagentHandback', { message: `${message}\nFINDS: none` }, { agent_id: id, agent_type: 'general-purpose' }), w.where))?.hookSpecificOutput?.permissionDecisionReason ?? null
+  /** For the tests of what comes before it: a page stopped only for want of a second helper (D4596) is cleared by a fresh one, as a chat
+   *  would have it done, and sent again. `send` gives what the hook answers. The clearance's own tests: ask-gate-clear.test.mjs. */
+  let fresh = 0
+  w.cleared = async (answer, send) => {
+    const o = await send(), why = o?.hookSpecificOutput?.permissionDecisionReason ?? '', mark = /not sent yet\. Its list is whole; no second helper[\s\S]*`CLEARS ([0-9a-f]{8})`/.exec(why)?.[1]
+    if (!mark) return o
+    const id = `afe${String(fresh++).padStart(14, '0')}`, ids = readFileSync(/orders\/([0-9a-f]{8}\.md)/.exec(why) && `${w.home}/orders/${mark}.md`, 'utf8').match(/\bD\d+\b/g) ?? []
+    w.now += 1; w.helper(id); const no = await w.back(answer, id, `${[...new Set(ids)].join(', ')}: each held against the page, each mark true\nCLEARS ${mark}`)
+    if (no) throw new Error(`the helper's report was refused: ${no}`)
+    return send()
+  }
   w.lanes = () => { try { return readdirSync(w.home).filter((n) => /^log-/.test(n)).flatMap((n) => readFileSync(`${w.home}/${n}`, 'utf8').trim().split('\n').map((l) => JSON.parse(l))) } catch { return [] } }
   w.end = () => rmSync(dir, { recursive: true, force: true })
   return w
