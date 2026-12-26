@@ -267,9 +267,9 @@ export function refresh(s, root, now) {
 
 /* ---------- the look: what a chat is shown before it asks or draws ---------- */
 export const rulingLine = (r, id) => `${id} ${ruleOf(r.rows(id)[0] ?? '(its row was not found)')}`
-/** `texts`: the words of each question, or of the one order. */
-export function near({ s, r, list, texts, log, session, now }) {
-  const ids = shortList(r, texts, Math.min(36, Math.max(12, 4 * texts.length))), typed = (his(log) ?? []).filter((h) => now - h.at < DAY).slice(-3)
+/** `texts`: the words of each question, or of the one order; `least` and `most`, how many rulings; `named`, those an order names itself. */
+export function near({ s, r, list, texts, log, session, now, least = 12, most = 36, named = [] }) {
+  const own = [...new Set(named)].filter((id) => r.rows(id).length).slice(0, 16), ids = [...new Set([...own, ...shortList(r, texts, Math.min(most, Math.max(least, 4 * texts.length)))])], typed = (his(log) ?? []).filter((h) => now - h.at < DAY).slice(-3)
   const helpers = s.finds(session, now - DAY / 2).filter((f) => f.state === 'HIS TO DECIDE' || marked(f)).slice(-4)
-  return { rulings: ids.map((id) => rulingLine(r, id)), order: orderLines(r, ids, texts.join(' ')), helpers: helpers.map((f) => (f.state === 'HIS TO DECIDE' ? 'HIS TO DECIDE: ' : '') + f.line), his: typed.map((h) => cut(h.text)), list, note: r.saved && now - r.saved.at <= STALE ? '' : r.about }
+  return { ids, rulings: ids.map((id) => rulingLine(r, id)), order: orderLines(r, ids, texts.join(' ')), helpers: helpers.map((f) => (f.state === 'HIS TO DECIDE' ? 'HIS TO DECIDE: ' : '') + f.line), his: typed.map((h) => cut(h.text)), list, note: r.saved && now - r.saved.at <= STALE ? '' : r.about }
 }

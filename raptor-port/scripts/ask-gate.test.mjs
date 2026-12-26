@@ -429,7 +429,9 @@ test('the last read, 1.1: however many questions and rulings, the refusal stays 
     const t = L.R1({ parts: Array(n).fill('Shall the bell keep its count on a phone? '.repeat(8)), near, script: S.SCRIPT })
     assert.ok(t.length < 9500, `${n} questions: ${t.length}`); assert.match(t, /D4000 /); assert.match(t, /5\. It is his alone to decide/); assert.match(t, /man-moved/)
   }
-  assert.ok(L.R6(near, S.SCRIPT).length < 9500); assert.ok(L.R6(near, S.SCRIPT, 7000).length < 7000); assert.match(L.R6(near, S.SCRIPT, 7000), /Then send it again/)
+  // with a list to fill in (D4594) every number stands, whatever rule is left out for room
+  const ids = near.rulings.map((x) => x.slice(0, 5)), lack = L.lacksOf(ids, L.listOf([]), '', 'abcd1234'), order = L.R6(near, S.SCRIPT, 7000, L.listWords(lack, false, S.SCRIPT)), page = L.R1({ parts: Array(40).fill('Shall the bell keep its count on a phone? '), near, script: S.SCRIPT, list: L.listWords(lack, true, S.SCRIPT) })
+  assert.ok(order.length < 7000, String(order.length)); for (const t of [order, page]) assert.match(t, /No mark for: D4000, .*D4035/); assert.ok(page.length < 9500, String(page.length))
   const few = { ...near, rulings: near.rulings.slice(0, 12) }; assert.match(L.R1({ parts: ['Shall it?'], near: few, script: S.SCRIPT }), /D4011 /, 'nothing is dropped that fits')
 })
 inWorld('the last read, 1.4 and 3.2: a file git cannot find stops the reading, the list there is stays', async (w) => {
@@ -534,7 +536,7 @@ test('the second redesign: a real question is never hidden by quotation marks, a
 })
 test('the second redesign: the refusals say in a clause what must stay as it is', () => {
   const near = { rulings: [], order: [], helpers: [], his: [], list, note: '' }
-  assert.match(L.R1({ parts: ['Shall it?'], near, script: S.SCRIPT }), /if each question named here stays word for word/); assert.match(L.R6(near, S.SCRIPT), /under the same title/)
+  assert.match(L.R1({ parts: ['Shall it?'], near, script: S.SCRIPT }), /if each question named here stays word for word/); assert.match(L.listWords({ missing: ['D1'], odd: [], unsaid: [] }, false, S.SCRIPT), /goes through once each ruling shown is held against the order and marked/)
 })
 test('the end read, 3.1: a long run of marks does not hold a call up', () => {
   const at = Date.now(); L.boxParts({ ask: `Shall it stay? ${'─'.repeat(20000)} yes` }); assert.ok(Date.now() - at < 1000, String(Date.now() - at))
@@ -546,4 +548,25 @@ test('the end read, 2.2 and 3.2: a short ask with no "?" counts for an hour, one
 })
 test('the end read: a badge that ends in a number is no part of its question, whatever stands before the number', () => {
   for (const b of ['12', 'C3', 'Decision 4', '#4', '3 of 5']) assert.deepEqual(asks(`<h2><span class="n">${b}</span> Should it stay?</h2>`), ['should it stay?'], b)
+})
+
+/* ---------- the list of his D4594 (26 Dec 26) ---------- */
+test('D4594: a list is read whatever stands round a line; the choice left standing, an empty mark and a sentence are no mark', () => {
+  const of = (t) => L.listOf([t]).marks.map((m) => [m.ids.join(), m.says, m.words])
+  assert.deepEqual(of('- **D3964, D4290 and D12**: Follows.\r\nd5 D6: does not touch this\n> D7 - does not touch it, it is about sims\n1. D8: differs: “the dot still shows”'), [['D3964,D4290,D12', 'follows', ''], ['D5,D6', 'does not touch this', ''], ['D7', 'does not touch it', 'it is about sims'], ['D8', 'differs', '“the dot still shows”']])
+  for (const l of ['D1:', 'D1: follows / differs', 'D1: follows|differs', 'D1: follows or differs', 'D1: the number comes out', 'D1 follows nobody', 'follows: D1', 'D1: followsup']) assert.deepEqual(of(l), [], l)
+  assert.deepEqual(L.listOf(['<p>D1: follows</p>\n<!-- D2: follows\nGone through for ABCD1234: a new dot -->'], true), { marks: [{ ids: ['D2'], says: 'follows', words: '' }], signed: [{ v: 'abcd1234', said: 'a new dot' }], tried: [] }, 'of a page only what he does not see')
+})
+test('D4594: a version is every word, picture and file, and neither the list nor a space', () => {
+  const page = '<p>The bell</p><img src="data:image/png;base64,AAAA">', v = L.versionOf([page], ['one', 'two'])
+  assert.match(v, /^[0-9a-f]{8}$/); assert.equal(L.versionOf([page.replace('<img', '\r\n<!-- D1: follows -->\n<img')], ['two', 'one']), v)
+  for (const other of [[[page.replace('AAAA', 'AAAB')], ['one', 'two']], [[page.replace('bell', 'ball')], ['one', 'two']], [[page], ['one', 'too']], [[page], ['one']]]) assert.notEqual(L.versionOf(...other), v)
+})
+inWorld('D4594: hold says what a page lacks, then prints the whole list, and leaves no look to use up', async (w) => {
+  const p = w.put(`${w.app}/p.html`, '<html><title>The bell</title><body><p>Shall the bell of a guest ring at night?</p><p>Recommended: yes</p></body></html>'), first = (await go(w, 'hold', 'p.html')).out
+  assert.match(first, /stopped\. It asks him/); const ids = /No mark for: (.*)/.exec(first)[1], v = /Gone through for ([0-9a-f]{8})/.exec(first)[1]
+  assert.match((await go(w, 'hold', p)).out, /not sent yet/)
+  w.put(p, readFileSync(p, 'utf8').replace('</body>', `<!--\n${ids}: does not touch this\nGone through for ${v}: first version\n--></body>`)); const whole = (await go(w, 'hold', p)).out
+  assert.match(whole, /^Its list is whole/); assert.equal(whole.match(/^ {2}does not touch this \| D\d+ /gm).length, ids.split(', ').length)
+  assert.match((await go(w, 'hold', w.put(`${w.app}/q.html`, '<p>Built.</p>'))).out, /needs no list/); assert.equal((await go(w, 'hold')).code, 2); assert.equal((await go(w, 'hold', 'gone.html')).code, 2)
 })

@@ -20,6 +20,15 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/ask-gate-list-602 -->
+### CHAT 602: A LIST WITH EVERY DRAWING AND PAGE ([ASK-GATE], D4594) — written 26 Dec 26 — verify before use
+- **Where it stands:** built, its tests pass, its pull request into `main` is open. A drawing's order, and a page that asks him something or holds a picture, get through the checker only with a list of the rulings shown, each marked follows, differs or does not touch this, a page's signed for that very version. Design: `raptor-port/docs/superpowers/plans/2026-12-26-ask-gate-list-design.md`; sheet, with the reads and what is not checked: `raptor-port/docs/handpass/2026-12-26-ask-gate-list.md`.
+- **Waits for:** his "merge live" (it changes how every chat works). Reports and scripts: `D:/raptor-work/602/`.
+- **Once live:** bring the main folder level (`gates-and-deploy.md`), then one line to every running chat (D4401): run `ask-gate.mjs hold <each file to be sent>` before a page goes to him, send whole pages, never edits.
+- **Notes clash to expect:** chat 600's branch `claude/draft-count-handover-360` has its own lines under [ASK-GATE] in `OUTSTANDING.md` and design lesson 183: keep both; its "D4584 kept for it" is out of date, the ruling is D4594 (D4584 is chat 592's, the Power Apps bar).
+- **Rulings:** D4594. **Next free:** D4595, after checking every branch. **Next chat number:** 603 (601 takes over 600). **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/ask-gate-594 -->
 ### CHAT 597: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4573): LIVE since 26 Dec 26; the judge failed its last try and is dropped — written 26 Dec 26 — verify before use
 - **State:** live with pull request 1068, in force in every chat on his PC, those already open too (its log: refused in chat 592 at 02:16, in 598 at 02:19). Sheet: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`; design and trials: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`, `2026-12-25-ask-gate-trials.md`.

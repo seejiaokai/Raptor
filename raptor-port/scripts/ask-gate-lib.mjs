@@ -1,7 +1,7 @@
 // THE ASK GATE'S RULES — [ASK-GATE], his D4568 and D4573 (25 Dec 26). On 25 Dec 26 seven things reached him that he had
 // already settled, or that nobody can meet in the app today, though every chat had the rule "look it up first" loaded. So
 // a guard (.claude/hooks/ask-gate.mjs) stops the chat once and shows it instead. This file holds every rule it and the
-// commands (ask-gate.mjs) share, and nothing else: it reads no file and writes none, so the tests hand it
+// commands (ask-gate.mjs) share, with the list that goes with a drawing or a page since D4594, and nothing else: it reads no file and writes none, so the tests hand it
 // words and the document check (docsize.mjs) can use its reading of the list. What touches the disk is in ask-gate-store.mjs.
 // The design: raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md. Tests: ask-gate.test.mjs.
 
@@ -306,7 +306,7 @@ export const listLines = (list, part) => !list ? ['the list could not be read'] 
 /** What a stored find is known by, when the main chat must answer for it: its list name, or each ruling not built yet. */
 export const marksOf = (f) => f.state === 'NOT TODAY' ? [f.name] : f.state === 'UNSORTED' ? [] : (f.rulings ?? []).filter((r) => r.says === 'ruled, not built').map((r) => r.d)
 export const marked = (f) => marksOf(f).length > 0
-const PATHS = /((?:\b[A-Za-z]:[\\/]|(?<![\w.~:/\\-])\/(?=[\w.]))[^\s"'`<>|*?()]+?\.(?:md|txt)\b)|`([\w.-]+\.(?:md|txt))`/g
+const PATHS = /((?:\b[A-Za-z]:[\\/]|(?<![\w.~:/\\-])\/(?=[\w.]))[^\s"'`<>|*?()]+?\.(?:md|txt|MD|TXT)\b)|`([\w.-]+\.(?:md|txt|MD|TXT))`/g
 /** The .md files a text names by full path, and a bare name in backticks after one, looked for in that one's folder. Each
  *  with the line it stands on. */
 export function namedFiles(text) {
@@ -446,6 +446,60 @@ export const orderWords = (prompt, file = null) => {
 /** The first file an order names that is no guide of the project; a .txt, often only his words or a log, when it names no .md. */
 export const orderFile = (prompt) => { const fs = namedFiles(prompt).filter((f) => !guide(f.path)); return (fs.find((f) => /\.md$/i.test(f.path)) ?? fs[0])?.path ?? null }
 
+/* ---------- the list that goes with a drawing or a page (his D4594) ---------- */
+// On 26 Dec 26 the guard named the colour ruling a drawing broke, twice, and the chat sent it again unread: he found it himself.
+// "D3964, D4290: follows"; "D3462: differs: the dot still shows". The choice left standing ("follows / differs") is no mark.
+const HELD = /^(D\d+(?:(?:[\s,&]|\band\b)+D\d+)*)\s*[:–—-]\s*(follows|differs|does not touch(?: this| it)?)(?![\w/|]|\s*[/|]|\s+or\b)[\s:;,.–—-]*(.*)$/i
+const SIGNED = /^Gone through for ([0-9a-f]{8})\b[\s:;,.–—-]*(.*)$/i
+const COMMENT = /<!--([\s\S]*?)-->/g
+const linesOf = (t) => String(t).split(/\r?\n/)
+/** The list in what is sent: { marks: [{ ids, says, words }], signed: [{ v, said }], tried }. Of a page only its comments count:
+ *  he never sees them. `tried`: its other lines that open with a ruling, to say why one was not taken. */
+export function listOf(texts, page = false) {
+  const lines = texts.flatMap((t) => page ? [...String(t).replace(DATA, '').matchAll(COMMENT)].flatMap((m) => linesOf(m[1])) : linesOf(t)).map(bare), marks = [], signed = [], tried = []
+  for (const l of lines) {
+    const m = HELD.exec(l), s = m ? null : SIGNED.exec(l)
+    if (m) marks.push({ ids: m[1].toUpperCase().match(/D\d+/g), says: m[2].toLowerCase(), words: m[3].trim() })
+    else if (s) signed.push({ v: s[1].toLowerCase(), said: s[2].trim() })
+    else if (/^D\d+\b/i.test(l)) tried.push(l)
+  }
+  return { marks, signed, tried }
+}
+/** An order without its list and its answers about a find, so that they move neither what the order is taken for nor what is looked
+ *  up for it. */
+export const offList = (text) => linesOf(text).filter((l) => !HELD.test(bare(l)) && !/^(?:LEAVE|BUILDS|HIS WORD)\b/.test(bare(l))).join('\n')
+/** The rulings an order names itself. */
+export const namedIn = (text) => offList(text).match(/\bD\d{2,}\b/g) ?? []
+// what the words after "differs" are looked for in: letters and figures alone, so that no mark, tag or line end parts them
+const flat = (t) => ` ${plainLine(t).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+/** A text's words, its list left out; of a page, with what its pictures are said to show. */
+export const wordsIn = (texts, page = false) => flat(texts.map((t) => {
+  if (!page) return offList(t)
+  const raw = String(t).replace(DATA, '').replace(COMMENT, ' ')
+  return `${toLines(raw).join(' ')} ${[...raw.matchAll(/\balt="([^"]*)"/gi)].map((m) => decode(m[1])).join(' ')}`
+}).join(' '))
+const PICTURE = /<(?:img|picture|canvas|svg)\b|\burl\(\s*["']?data:image/i, DRAWN = /\b(?:mock-?ups?|drawn|drawings?|would look)\b/
+/** Does this page need a list? It asks him something that needs a look, or it holds a picture, the built app's too, or says that it
+ *  is a drawing. Told apart by words, a drawing headed "New heading" went by. */
+export const needsList = (raw) => (pageAsks(raw) && pageParts(raw).some((p) => !quick(p.ask))) || (isPage(raw) && (PICTURE.test(raw) || DRAWN.test(plain(raw))))
+/** One version of a page: a mark of it, its comments and every space left out, and of every other file sent with it, in any order. */
+export const versionOf = (pages, others = []) => mark([...pages.map((p) => mark(String(p).replace(COMMENT, '').replace(/\s+/g, ''))), ...others.map(mark)].sort().join(' ')).slice(0, 8)
+/** A page without its comments: what he sees, and what all but its list is read from. */
+export const uncommented = (raw) => String(raw).replace(COMMENT, ' ')
+/** A page that asks nothing, known by its title or its first words, for how much is said the second time. */
+export const sheetPart = (pages) => { const t = words(/<title[^>]*>([^<]*)/i.exec(pages[0])?.[1] ?? '') || words(plain(pages[0]).slice(0, 80)); return { ask: '', text: '', h: mark(pages.join(' ')), keys: [{ k: mark(`page ${t}`), short: false, marked: false, quoted: false, end: '' }], search: [] } }
+/** What a list still lacks, or null: `need`, the rulings shown; `within`, the words of what is sent; `version`, a page's. */
+export function lacksOf(need, list, within, version = null) {
+  const has = new Set(list.marks.flatMap((m) => m.ids)), missing = need.filter((d) => !has.has(d))
+  const odd = list.tried.filter((l) => missing.some((d) => new RegExp(`\\b${d}\\b`, 'i').test(l.split(':')[0])))
+  const there = (words) => /^["“]?picture\b/i.test(words) || [words, quoted(words) ?? ''].some((x) => flat(x).trim().split(' ').length > 2 && within.includes(flat(x)))
+  const unsaid = list.marks.filter((m) => m.says === 'differs' && !there(m.words))
+  const own = version && list.signed.find((s) => s.v === version), stale = version && !own ? (list.signed.length ? 'other' : 'none') : version && !own.said ? 'bare' : null
+  return missing.length || unsaid.length || stale ? { missing, odd, unsaid, stale, version } : null
+}
+/** Where an order's list may stand beside its prompt: the files it names, a brief under the project's docs too, but no guide. */
+export const listFiles = (prompt) => [...new Set(namedFiles(prompt).filter((f) => !guide(f.path) || /\/superpowers\/briefs\//.test(f.path)).map((f) => f.path))].slice(0, 12)
+
 /* ---------- the search: plain BM25, by words only, a help and never the catch ---------- */
 const STOP = new Set(('a an and are as at be been but by can could did do does for from had has have he her him his how i if in into is it its ' +
   'may me my no not of on one or our she so than that the their them then there these they this to too up us was we were what when where which ' +
@@ -530,10 +584,14 @@ const SEARCH = (script) => `The search goes by words only, and the ruling that s
  *  rulings furthest down, never the list or the steps. */
 export const ROOM = 9400
 const fit = (say, near, room) => { let n = near; while (say(n).length > room && n.rulings.length > 1) n = { ...n, rulings: n.rulings.slice(0, -1) }; return say(n) }
+/** With a list to fill in, each ruling asked for is shown if it can be: their rules are cut shorter first, and only then left out. */
+const fitAll = (say, near, room) => { for (const n of [200, 160, 130, 100]) { const s = say({ ...near, rulings: near.rulings.map((r) => cut(r, n)) }); if (s.length <= room) return s } return fit(say, { ...near, rulings: near.rulings.map((r) => cut(r, 100)) }, room) }
 /** Before a question: `parts`, the questions not yet shown the look. The answers stand in the order they are to be tried: on 25 Dec
  *  26 a ruling had settled the amber line AND his order of work made it wait, and its page went up as "a new case". */
-export const R1 = ({ parts, near, script }) => fit((n) => r1(parts, n, script), near, ROOM)
-const r1 = (parts, near, script) => `ASK GATE (his D4568, D4573): stopped once. Send it again within the hour and it goes through, if each question named here stays word for word; its number, what stands beside it, the summary and the buttons may change. It asks him: ${parts.slice(0, 40).map((p) => `"${cut(p, Math.max(60, Math.min(200, Math.floor(2400 / parts.length))))}"`).join(', ')}${parts.length > 40 ? ` and ${parts.length - 40} more` : ''}. Hold it first against what he has ruled and what a person can do today.\n${shown(near)}\n${SEARCH(script)}\nTake the first that fits:\n` + [
+// `list`: what a page's list lacks, in words (D4594): then it does not go through by being sent again
+export const R1 = ({ parts, near, script, list = '' }) => list ? fitAll((n) => `${r1(parts, n, script, `ASK GATE (${BY}): stopped.`)}\n${list}`, near, ROOM) : fit((n) => r1(parts, n, script), near, ROOM)
+const ONCE = 'ASK GATE (his D4568, D4573): stopped once. Send it again within the hour and it goes through, if each question named here stays word for word; its number, what stands beside it, the summary and the buttons may change.'
+const r1 = (parts, near, script, opening = ONCE) => `${opening} ${parts.length ? 'It asks him: ' : 'It shows him a picture or a drawing'}${parts.slice(0, 40).map((p) => `"${cut(p, Math.max(60, Math.min(200, Math.floor(2400 / parts.length))))}"`).join(', ')}${parts.length > 40 ? ` and ${parts.length - 40} more` : ''}. Hold it first against what he has ruled and what a person can do today.\n${shown(near)}\n${SEARCH(script)}\nTake the first that fits:\n` + [
   '1. It needs something nobody can do today, or his order of work makes it wait: file it at that step, stop work on it, do not ask. If he raised it himself just now, tell him so.',
   '2. A ruling answers it, or a rule he gave for such cases: do not ask; do it and tell him in a line by which decision. The same thing in another place (another line, note, button or window) is no new case: his rule covers it.',
   '3. It is yours to decide: decide it and tell him.',
@@ -551,9 +609,31 @@ export const startWords = (list) => `ASK GATE (his D4568, D4573). ${both(list)}\
 export const R5 = (left, unread = []) => `ASK GATE (his D4568, D4573): not started. This order carries on a find already sorted:\n${left.map(({ from, find, mark, unsaid }) => `  ${from}, FIND ${find.n}: ${find.state === 'NOT TODAY' ? `NOT TODAY ${mark}` : `${mark}, ruled, not built`}${unsaid ? ' (the words after its HIS WORD were not found among his)' : ''}`).join('\n')}\n` +
   'Say in the prompt itself, a line for each: `LEAVE <it>` (the helper does no work on it and reports nothing of it as a fault), `BUILDS <it>` (this order designs, tries, builds, reads or walks that step or ruling itself) or `HIS WORD <it>: "<his own words>"` (he raised or ordered it; three words or more, as he typed them here or as a ruling quotes them). `<it>` is the name or number at the end of each line above. Then send it again.' +
   (unread.length ? `\nRead, but it names none of them: ${unread.map((l) => `"${cut(l, 90)}"`).join(', ')}.` : '')
-/** Before a drawing. */
-export const R6 = (near, script, room = ROOM) => fit((n) => r6(n, script), near, room)
-const r6 = (near, script) => `ASK GATE (his D4568, D4573): not started yet. This orders a drawing for him. Look before it is drawn.\n${shown(near)}\n${SEARCH(script)}\nIf a ruling answers it and nothing new is seen on screen, draw nothing: do what it says and tell him. If something new is seen, it is still drawn before it is built (D1625), with nothing to choose: add that to the order. Then send it again within the hour under the same title (a message: with the same first line, what you add below it) and it goes through.`
+/** Before a drawing. `list`: what its list lacks, in words. */
+export const R6 = (near, script, room, list) => fitAll((n) => `${r6(n, script)}\n${list}`, near, room)
+const r6 = (near, script) => `ASK GATE (${BY}): not started yet. This orders a drawing for him. Look before it is drawn.\n${shown(near)}\n${SEARCH(script)}\nIf a ruling answers it and nothing new is seen on screen, draw nothing: do what it says and tell him. If something new is seen, it is still drawn before it is built (D1625), with nothing to choose: add that to the order.`
+const BY = 'his D4568, D4573, D4594'
+/** What a list lacks, and how it is written: the last part of a first refusal, and most of every later one. `l`: what `lacksOf`
+ *  gives; `page`: a page's, not an order's. */
+export const listWords = (l, page, script) => {
+  const what = page ? 'page' : 'order', said = l.unsaid.map((m) => `${m.ids.join(', ')}${m.words ? ` ("${cut(m.words, 90)}")` : ''}`)
+  return [
+    `Its list (D4594): it goes through once each ruling shown is held against ${page ? 'the page and its pictures' : 'the order'} and marked, ${page ? 'in a comment on the page (he does not see it)' : 'in the prompt or in a file it names by its full path, so that whoever draws has it'}, several rulings on a line if marked alike:`,
+    ...(page ? ['  <!--'] : []),
+    '  D<n>, D<n>: follows', `  D<n>: differs: <the words of the ${what} that say so${page ? ', or "picture:" and what it shows' : ''}>`, '  D<n>: does not touch this',
+    ...(page ? [`  Gone through for ${l.version}: <what changed since it was last gone through, or: first version>`, '  -->'] : []),
+    ...(l.missing.length ? [`No mark for: ${l.missing.join(', ')}`] : []),
+    ...(l.odd.length ? [`Read, but it holds none of the three marks: ${l.odd.slice(0, 4).map((x) => `"${cut(x, 90)}"`).join(', ')}`] : []),
+    ...(said.length ? [`"differs" gives the words that say so, three or more; not found in the ${what}: ${said.join('; ')}`] : []),
+    ...(l.stale === 'other' ? [`The list was gone through for another version: go through each mark again, against the pictures as they are now, then write the line above with ${l.version}.`] : l.stale === 'bare' ? [`Say after ${l.version} what changed.`] : []),
+    `Open a ruling's whole row before you write "follows" or "differs"; "differs" is only for what he asked for, or a design put to him beside the agreed one: anything else is corrected first. Add any other ruling you find.`,
+    ...(page ? [`${l.version} is this version, every file sent with it included: a change makes another. After the last one: \`node "${script}" hold <each file you send>\`. The page's fresh reviewer checks each mark against the pictures and the full rows, and again what is changed after that.`] : []),
+  ].join('\n')
+}
+/** Said again, short: the rulings with no mark yet, each with its rule, and what else is lacking. */
+export const R7 = (near, l, page, script, room = ROOM) => fitAll((n) => `ASK GATE (${BY}): not sent yet.${n.rulings.length ? `\n${block('Rulings with no mark', n.rulings)}` : ''}\n${listWords(l, page, script)}`, { rulings: near.rulings.filter((_, i) => l.missing.includes(near.ids[i])) }, room)
+/** A piece of a page he may have: the checker cannot see the page. */
+export const R8 = (edit) => `ASK GATE (${BY}): not sent. ${edit ? 'An edit shows the checker a piece, never the page it changes, so no list can be held against it: send the whole page with publish_files or publish_version' : 'A picture, a style or a script changes a page he has: send the page itself along'}, with its list if it asks him something or holds a picture.`
 /** The words that reach the chat straight before its closing message, when a box passes. `finds`: each helper's last report. */
 export function boxContext({ finds, list }) {
   const last = 'A question you type in your reply is not checked here: hold it against his rulings by hand first (D4568).'
