@@ -1,0 +1,8 @@
+# The last code reads of "N new" (chat 600, 26 Dec 26; D4580, D4583)
+
+[DRAFT-COUNT-HANDOVER]. Brief: `../2026-12-26-draft-count-new-read-brief.md`, on 9540e93caa. Read by Seat 1 (a fresh Opus, `seat1-opus.md`, its tests `zz-seat1-*.txt`) and Seat 3 (Astra, on his second ChatGPT account, `seat3-astra.md`, her tests inside it), blind to each other. Seat 2 (Astra) is added when it comes in. The host ran the tests: every claim below fails as written.
+
+1. **EVERYDAY by both readers and the host, hides a change: an In-time line added or changed, then put in order by Auto sort or Sort all, then taken off or put back by someone else, reads nothing new.** By buttons alone: "+ In-time", the wave's Auto sort, the other person's ✕. Without the sort it reads 1; at 5512390498, before the last try, it read 1. Cause: `reorder.ts` calls `markInTimes(di, gi)` with no "was", so the sort writes no new value for the lines; `changesTo` (`changesmodel.ts`), finding that the day's words do not follow from the last line, drops the earlier changes, and `from` falls back to where the place first stood. NOT MENDED: D4580's stop.
+2. RARE, the same cause: a day template that brings its own Programme notes over hers, then cleared by him; the stores' order.
+3. RARE, Astra's: a meeting's printed end date lost by two saves; an Attach's destination lost by Attach, Course, Attach; a Traffic line cut at a typed " · "; her own issue withdrawn after 2,000 later history lines.
+4. TOO HIGH, ordinary, older than this try: four Ground items added on a published day, then the Original loaded: "5 new" for 1; a day template on a draft the same.
