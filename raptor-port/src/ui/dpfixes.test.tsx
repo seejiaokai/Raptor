@@ -125,23 +125,30 @@ describe('P6 — a Quals change on "To go out" says who and when', () => {
     } finally { updatePersonField(man, { cat: q0 }) }
   })
 
-  it('…and when the item lists several things at once, it still names who', () => {
+  it('…two people\'s CATs are two lines, each naming who; one person\'s CAT and SXO are one line that lists both, and it still names who (D4205)', () => {
     as('ad', 'a')
     const g = signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
     setDayApproved(0, true)
-    /* two men flying Monday have their CAT changed — the day's "what it shows" item lists both (the walk met the same
-       shape with a CAT change and the warning it raised) */
+    /* two men flying Monday have their CAT changed: until D4205 the day's one "what it shows" item listed both */
     const onMon: string[] = []
     ;(DAYS as any)[0].waves.forEach((w: any) => (w.formations || []).forEach((f: any) => (f.aircraft || []).forEach((a: any) => { for (const id of [a.p, a.w]) if (id && !onMon.includes(id)) onMon.push(id) })))
     const two = onMon.filter(id => (PEOPLE as any)[id] && !(PEOPLE as any)[id].special).slice(0, 2)
-    const q0 = two.map(id => (PEOPLE as any)[id].q)
+    const q0 = two.map(id => (PEOPLE as any)[id].q), sxo0 = (PEOPLE as any)[two[0]!].sxo
     try {
       two.forEach((id, i) => expect(updatePersonField(id, { cat: q0[i] === 'C' ? 'B' : 'C' })).toBeNull())
-      const html = el(pendListHTML(0))
-      const multi = html.querySelector('.pl-multi')
-      expect(multi, 'several things on one item').toBeTruthy()
-      expect(multi!.querySelector('.pl-who')?.textContent || '').toContain('Saber')
-    } finally { two.forEach((id, i) => { updatePersonField(id, { cat: q0[i] }) }) }
+      const line = (where: string) => [...el(pendListHTML(0)).querySelectorAll('.pl-item')].filter(l => l.querySelector('.pl-where')!.textContent === where)
+      const cs = (id: string) => (PEOPLE as any)[id].cs
+      for (const id of two) {
+        expect(line(`${cs(id)} · CAT`), 'a line of his own').toHaveLength(1)
+        expect(line(`${cs(id)} · CAT`)[0]!.querySelector('.pl-who')?.textContent || '').toContain('Saber')
+      }
+      expect(updatePersonField(two[0]!, { tick: 'sxo' })).toBeNull()
+      expect(line(`${cs(two[0]!)} · CAT`), 'no longer the CAT alone').toHaveLength(0)
+      const both = line(cs(two[0]!))
+      expect(both, 'several things on one item').toHaveLength(1)
+      expect([...both[0]!.querySelectorAll('.pl-chg')].map(c => c.textContent!.split(' · ')[0])).toEqual(['CAT', 'SXO'])
+      expect(both[0]!.querySelector('.pl-who')?.textContent || '').toContain('Saber')
+    } finally { (PEOPLE as any)[two[0]!].sxo = sxo0; two.forEach((id, i) => { updatePersonField(id, { cat: q0[i] }) }) }
   })
 
   /* [HIST-PHONE-HIDE] + [CHG-BY-ITEM], Astra's final read (FR-01): a man posted out (archived) or made SANS BY A POSTING —

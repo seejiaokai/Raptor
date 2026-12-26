@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-/* "PENDING" ABLE TO COUNT THROUGH THE UNIT FUNCTION, BEHIND THE SWITCH ([DRAFT-COUNT-HANDOVER] step 2, 24 Dec 26; D4207: built
-   and checked now, switched on together with the new "new"). SAFEGUARD: passed before the change too. RED FIRST: failed
-   before it. The switch ships OFF, and with it off nothing seen, stored or signed over moves by one byte: what the count
+/* "PENDING" COUNTED THROUGH THE UNIT FUNCTION, BEHIND THE SWITCH ([DRAFT-COUNT-HANDOVER] step 2, 24 Dec 26). The switch ships ON
+   since 27 Dec 26 (D4585: "new" went out, so "pending" is on alone, D4207). SAFEGUARD: passed before the change too. RED FIRST:
+   failed before it. With it off, which only a test can do, nothing seen, stored or signed over moves by one byte: what the count
    said before is in testing/pendbefore.ts (testing/pendgolden.ts), written from the code as it was.
    The worked cases and their numbers: testing/pendcases.ts. The made-up days: testing/pendworld.ts. The count they are held
    against, written apart from the code: testing/pendcount.ts. */
@@ -39,16 +39,16 @@ beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(Date.UTC(2026, 6, 13, 1,
 afterEach(() => { turn(null); resetPendWorld(); vi.useRealTimers() })
 
 describe('the switch', () => {
-  it('RED FIRST: ships OFF: a build that does not name it counts as today, and only a build made with it on counts anew', () => {
+  it('RED FIRST: ships ON (D4585), and a test that turns it leaves it on', () => {
     expect(sw, 'engine/unitswitch.ts').toBeTruthy()
-    expect(sw.unitsV2()).toBe(false)
-    turn(true); expect(sw.unitsV2()).toBe(true)
+    expect(sw.unitsV2()).toBe(true)
     turn(false); expect(sw.unitsV2()).toBe(false)
+    turn(null); expect(sw.unitsV2()).toBe(true)
   })
-  it('RED FIRST: the mode of the build command alone turns it on: no other mode, no dev server, no test run, no setting of the machine that builds', () => {
-    expect(sw.builtWithUnits({ MODE: 'units-v2', PROD: true })).toBe(true)
-    for (const env of [undefined, {}, { MODE: 'production', PROD: true }, { MODE: 'powerapps', PROD: true }, { MODE: 'units-v2', PROD: false }, { MODE: 'units-v2' }, { MODE: 'development' },
-      { MODE: 'production', PROD: true, VITE_UNITS_V2: '1', VITE_MODE: 'units-v2' }]) expect(sw.builtWithUnits(env), JSON.stringify(env)).toBe(false)
+  it('RED FIRST: nothing of the build, the machine or a setting is asked: it is on in every one', () => {
+    const own = sources().find(s => s.f === 'engine/unitswitch.ts')!.code
+    expect(own).not.toMatch(/import\.meta|process\.env|MODE|localStorage/)
+    expect(own).toMatch(/let on = true/)
   })
   /* what the shipped builds are made with. A checkout may lack any of the second kind: the settings files and the hosting site's own */
   const settings = (dirs: string[]) => dirs.flatMap(d => existsSync(d) ? readdirSync(d).filter(f => /^\.env/.test(f) || f === 'vercel.json' || f === 'package.json').map(f => join(d, f)) : [])
@@ -64,7 +64,7 @@ describe('the switch', () => {
   it('RED FIRST: nothing outside a test sets it, and only the counting body and the amendment\'s stamp read it', () => {
     const naming = (word: RegExp) => sources().filter(s => word.test(s.code)).map(s => s.f)
     expect(naming(/setUnitsV2ForTest/)).toEqual(['engine/unitswitch.ts'])
-    expect(naming(/units[-_]v2|builtWithUnits/i)).toEqual(['engine/unitswitch.ts'])
+    expect(naming(/units[-_]v2|builtWithUnits/i), 'the special build is gone').toEqual([])
     expect(naming(/\bunitsV2\b/).sort()).toEqual(['engine/publish.ts', 'engine/unitswitch.ts'])
     const publish = sources().find(s => s.f === 'engine/publish.ts')!.code
     expect(publish.match(/\bunitsV2\(\)/g), 'the counting body, and the stamp').toHaveLength(2)
@@ -82,7 +82,7 @@ describe('the switch', () => {
   })
 })
 
-describe('OFF, as it ships: today\'s count to the byte', () => {
+describe('OFF, for tests alone: the count of before, to the byte', () => {
   it('SAFEGUARD: every worked case: the items whole, the list drawn, the split, the discard count, what is stored and signed, the amendment and its withdrawal', () => {
     turn(false)
     for (const [name] of CASES) expect(goldenCase(name), name).toEqual(golden.cases[name])

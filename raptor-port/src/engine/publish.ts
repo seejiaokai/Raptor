@@ -249,8 +249,8 @@ export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn
      `own`: the live record of a person's own part of an input (D4540), where the line is that. `face`: the one printed
      thing of the day the line is about (faceparts.ts — D4205); none where nothing names what differs */
   unit?: Unit, own?: any, face?: FacePart };
-/* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). OFF, as every
-   build ships, both are the bodies of before, kept whole; ON, both count through units.ts (penditems.ts). Every reader of
+/* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). ON, as every
+   build ships, both count through units.ts (penditems.ts); OFF, for tests alone, both are the bodies of before, kept whole. Every reader of
    a count comes through here and none asks which one answered. */
 type LoadEdits={di:number,after:any,put:any[],filOf:(p:any)=>any,relands:(id:any)=>boolean};
 const counting=()=>unitsV2()?{items:dayPendingItemsByUnit,load:loadEditsByUnit}:{items:dayPendingItemsBefore,load:loadEditsBefore};

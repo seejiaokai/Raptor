@@ -247,7 +247,8 @@ describe('on a day that earns, with Bolt and Cinder behind ALL AVAIL: what the d
   it('one who stood behind the crowd put in by name is one change, his line, also on a day that does not earn, where only the crowd moved', () => {
     for (const earns of [true, false]) {
       published([HIM, CROWD], () => { earning(); if (!earns) HOOKS.oilEarningDay = () => false }); setPeople(rec('all'), [HIM, CROWD, BOLT])
-      expect(saying(), String(earns)).toEqual([1, ['Brief']])
+      expect(saying(), String(earns)).toEqual([1, earns ? ['Brief'] : []])   // a day that earns nothing says nothing of it
+      expect(lines(), 'headed by the meeting (DR3 of D4295), it names him').toEqual([['Brief', 'Bolt added', ...(earns ? [EARNS] : [])]])
     }
   })
   it('a crowd gone with its meeting is said on that meeting\'s line, before one that was only re-timed', () => {

@@ -454,7 +454,7 @@ describe('the waiting list: a tap on an Unavailable input’s line takes the vie
     expect(keys, 'Rocky’s own row, then the input').toEqual([`iu:${id}~rocky`, `iu:${id}`])
     expect(findInputCell(weekUnav(WED), keys![0]!), 'his row is drawn').toBeTruthy()
   })
-  it('a man split out of a shared input (a remark typed on his own row): the tap goes to his own new row first', () => {
+  it('a man split out of a shared input (a remark typed on his own row): the tap goes to his own new row (D4540)', () => {
     expect(commitInput(null, draftOf({ person: 'bane', type: 'OD', date: 'Jul 15', yr: 2026, allday: true, remarks: 'Exercise S' }), ['bane', 'split', 'rocky'])).toBe(true)
     publishDay(WED)
     const od = INPUTS.find((r: any) => r.remarks === 'Exercise S')!, id = String(inpId(od))
@@ -462,7 +462,8 @@ describe('the waiting list: a tap on an Unavailable input’s line takes the vie
     validate()
     const own = INPUTS.find((r: any) => r.type === 'OD' && idsOf(r).map(String).join() === 'rocky' && /^Exercise S/.test(String(r.remarks || '')))!
     const keys = [...el(pendListHTML(WED)).querySelectorAll('button.pl-item')].map(b => pendKeysFor(b as HTMLElement)).filter(Boolean)
-    expect(keys, 'one line, his own row first, then the input he left').toEqual([[`iu:${inpId(own)}`, `iu:${id}`]])
+    expect(keys, 'one line, his own row alone: the input he left holds other people').toEqual([[`iu:${inpId(own)}`]])
+    expect(id).not.toBe(String(inpId(own)))
     expect(findInputCell(weekUnav(WED), keys[0]![0]!), 'his own row is drawn').toBeTruthy()
   })
   it('an input deleted since publishing has no row to go to: its line stays still', () => {

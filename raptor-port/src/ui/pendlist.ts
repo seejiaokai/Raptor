@@ -33,6 +33,7 @@ import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { posKey, ridKey } from '../engine/rowids'
 import { offDay } from '../engine/ownparts'
+import { HOOKS } from '../engine/hooks'
 import { isoDayWords } from '../engine/weekstash'
 import { oilEvidence, oilKeptVals, oilRuleShift } from '../engine/oilev'
 import { oilRuleValsNow } from '../engine/oil'
@@ -646,8 +647,9 @@ function unitWords(di: number, it: PendItem): Words | null {
   if (!it.unit || olderWords(it)) return null
   const edit = editRowOf(di, it), by = { ...(edit || inputIdOf(it) ? whoWhen(edit) : { who: 'earlier', when: '' }), jump: it.jump.length > 0 }
   const w = it.unit.aspect === 'who' ? ofPerson(di, it, by) : it.pplApart ? ofInput(di, it, by) : ofContent(di, it, by)
-  /* what the day earns is on whichever line it was folded into (D45): nothing else says it */
-  return it.oilFold ? { ...w, ...boxes([...w.lines!, { said: 'what the day earns changes with it' }]) } : w
+  /* what the day earns is on whichever line it was folded into (D45): nothing else says it. A day that earns nothing keeps who
+     ALL AVAIL stands for all the same, and there the words would be untrue */
+  return it.oilFold && HOOKS.oilEarningDay(di) ? { ...w, ...boxes([...w.lines!, { said: 'what the day earns changes with it' }]) } : w
 }
 export function pendItemWords(di: number, it: PendItem): Words {
   const inUnits = unitWords(di, it)

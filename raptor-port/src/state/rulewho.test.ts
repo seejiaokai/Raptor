@@ -6,7 +6,8 @@
    The squadron's one `rules` record gains `by`: for the brief lead and each value OIL reads, the person and the time of
    the save that last moved it — `{ t, who, pid }`, the change history's own three (the name as it was then, the person's
    id under it, D1589). It is written by the `settings.rules` command itself (state/people-settings-commit.ts), from what
-   the save changed, so every writer of the record keeps it. Nothing on screen reads it yet.
+   the save changed, so every writer of the record keeps it. One thing on screen reads it: the brief setting's line of "To go
+   out", which says who and when (D4293 T7, with the count of D4205; engine/unitswitch.ts).
 
    A test marked "safeguard" passed before the change too: it holds what must not move. */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
@@ -323,7 +324,7 @@ describe('(safeguards) nothing else moves', () => {
     expect(mem['sqn142_u142@rules']).toBe('{"v":{"crewRest":600},"s":{}}')
   })
 
-  it('no heading, count, list or history line differs for the name being there — a published Saturday, then an OIL setting lowered, put back and reset', () => {
+  it('no heading, count, list or history line differs for the name being there, but the brief setting\'s own line, which says it (D4293 T7) — a published Saturday, then an OIL setting lowered, put back and reset', () => {
     signInAs('saber')
     schedWrite(SCHED_TYPES.mutate, () => {
       const jet = (p: string) => ({ p, w: '', area: '', rmks: '', opts: {} })
@@ -337,13 +338,23 @@ describe('(safeguards) nothing else moves', () => {
     expect((commitSetDayApproved(5, true) as any).ok, 'published').not.toBe(false)
     signInAs('hunter')
     /* what a person can see: each day's heading, what waits on it and what "All changes" lists of it, and every line of the history */
+    const list = (di: number) => { const d = document.createElement('div'); d.innerHTML = pendListHTML(di); return d }
+    const briefWho = (d: HTMLElement) => [...d.querySelectorAll('.pl-item')].find(l => l.querySelector('.pl-where')!.textContent === 'Suggested briefs changed')?.querySelector('.pl-who')
+    /* …the one place that says the name left blank, whoever is there: what it says is asked for by itself, below */
+    const blanked = (di: number) => {
+      const d = list(di); briefWho(d)?.replaceChildren()
+      /* the lines in any order, their places in the list left out: a line with a time stands above one with none (D119) */
+      const lines = [...d.querySelectorAll('.pl-item')].map(l => l.outerHTML.replace(/(data-pl(?:ix|target)=")\d+/g, '$1')).sort()
+      d.querySelector('.pl-list')!.replaceChildren(); return [d.innerHTML, lines]
+    }
+    const said = () => { validate(); notify(); const d = list(5); return [briefWho(d)?.textContent, ...[...d.querySelectorAll('.pl-item > .pl-where')].map(w => w.textContent)] }
     const look = () => { validate(); notify(); return JSON.stringify({
-      days: DAYS.map((_: any, di: number) => [dayStatHTML(di, true), dayPendingItems(di).length, pendListHTML(di)]),
+      days: DAYS.map((_: any, di: number) => [dayStatHTML(di, true), dayPendingItems(di).length, blanked(di)]),
       listed: weekDates().map(day => linesFor([day]).map(l => [l.title, l.text, l.from, l.to, l.who, l.t])),
       lines: ELOG.rows.map(r => [r.lineId, r.who, r.pid, r.t, r.date, r.lbl, r.from, r.to, r.step, r.u]), undo: undoState(),
     }) }
     /* the same record with the names taken out — what was stored before this build */
-    const without = (fn: () => string) => {
+    const without = <T,>(fn: () => T): T => {
       const k = 'sqn142_u142@rules', full = mem[k]
       if (full) { const r = JSON.parse(full); delete r.by; mem[k] = JSON.stringify(r) }
       reloadUnitSettings(); const out = fn()
@@ -353,9 +364,13 @@ describe('(safeguards) nothing else moves', () => {
     }
     const lines = ELOG.rows.length
     expect(linesFor([weekDates()[5]!]).length, 'premise: Saturday has lines to list').toBeGreaterThan(0)
+    on(15, 9, 12)
     save({ oilFullMin: 240, briefLead: 105 })
     expect(dayPendingItems(5).length, 'premise: Saturday has a change waiting').toBeGreaterThan(0)
     expect(without(look)).toBe(look())
+    const brief = 'Suggested briefs changed', oil = 'OIL on this day · Logic values changed since it was published'
+    expect(said(), 'its line names who and when, and stands by its time').toEqual([`${csOf(PID.hunter)}15/7 09:12`, brief, oil])
+    expect(without(said), 'with no name kept, neither').toEqual(['', oil, brief])
     save({ oilFullMin: RULE_STD.v.oilFullMin, briefLead: RULE_STD.v.briefLead })
     expect(dayPendingItems(5).length, 'put back: nothing waits').toBe(0)
     expect(without(look)).toBe(look())

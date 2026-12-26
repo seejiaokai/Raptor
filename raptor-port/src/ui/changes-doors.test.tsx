@@ -95,7 +95,8 @@ const pendingMine = async () => {
   await by('saber', publish)
   await by('saber', () => { start(0, '07:21'); start(1, '07:22'); drop(PID.ranger, free(0)) })
 }
-/* …and two of Hunter's beside them: "5 pending" */
+/* …and two of Hunter's beside them, the ends of the two rows Saber re-timed: a row's times count once together (D4165), so it
+   stays "3 pending", two of the three partly his */
 const pendingMixed = async () => {
   await pendingMine()
   await by('hunter', () => { writeText(`ap:${FRI}.0.end`, '09:14'); writeText(`ap:${FRI}.1.end`, '09:15') })
@@ -133,10 +134,11 @@ describe.each([['desktop', false], ['phone', true]] as const)('%s', (_w, narrow)
       await pendingMixed(); await looks('saber')
       if (where !== 'Edit Schedule') await board()
       const chip = where === 'Edit Schedule' ? chipOn('#eWeek') : boardChip()
-      expect([said(chip), chip!.children.length]).toEqual(['5 pending', 0])
-      expect(chip!.title, 'D4563').toBe('See the 5 changes waiting to go out as AL1 on Friday, and go to each')
+      expect([said(chip), chip!.children.length]).toEqual(['3 pending', 0])
+      expect(chip!.title, 'D4563').toBe('See the 3 changes waiting to go out as AL1 on Friday, and go to each')
       await click(chip)
-      expect([tabOn(), outLines(), tabNo(OUT)]).toEqual([OUT, 5, 5])
+      expect([tabOn(), outLines(), tabNo(OUT)]).toEqual([OUT, 3, 3])
+      expect($$('.chgwin .pl-item').map(said).filter(l => /09:1[45]/.test(l)), 'his two ends are said, each on its row\'s line').toHaveLength(2)
       expect(title()).toMatch(/^Changes · Fri/)
     })
     it('…and a member\'s, on View-only Sched\'s working draft', async () => {

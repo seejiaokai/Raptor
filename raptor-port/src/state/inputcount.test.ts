@@ -110,6 +110,7 @@ async function boot() {
 
 const cs = (p: string) => String((PEOPLE as any)[p].cs)
 const TITLE = 'Range safety brief'
+const HEAD = `<span class="pl-where">${TITLE}</span>`
 const dOf = (di: number) => (di === SAT ? 'Jul 18' : 'Jul 15')
 const recs = (di = WED) => INPUTS.filter((x: any) => x.title === TITLE && x.date === dOf(di)) as any[]
 const rec = (di = WED) => { const l = recs(di); expect(l, 'ONE record').toHaveLength(1); return l[0] }
@@ -333,8 +334,8 @@ describe('the line: one line, naming its people (D736, D663) (GI18)', () => {
     expect(html).toContain(`${TITLE} · 4 people`)
     const names = FOUR.map(cs).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).join(', ')
     expect(html).toContain(`<span class="pl-names">${names}</span>`)
-    expect(html).toContain('14:00–15:00')
-    expect(html).toContain('14:30–15:00')
+    expect(html, 'the box that moved, old then new (D4295)').toContain('<span class="pl-chg">Start · <s>14:00</s> → <b>14:30</b></span>')
+    expect(html, 'the end did not move').not.toContain('15:00')
     expect(html, 'a tap goes to the row').toMatch(/<button class="pl-item" data-plix="0"/)
     expect(html, 'never one person\'s name in front of the input\'s').not.toContain(`${cs('bane')} · ${TITLE}`)
   })
@@ -342,14 +343,16 @@ describe('the line: one line, naming its people (D736, D663) (GI18)', () => {
     await boot(); file(FOUR); publish(WED)
     take('pike')
     let html = pendListHTML(WED)
-    expect(html).toContain(`${cs('pike')} · ${TITLE}`)
-    expect(html).toContain('taken out')
+    expect(html).toContain('1 change<')
+    expect(html, 'headed by the input, as drawn (DR3 of D4295)').toContain(HEAD)
+    expect(html).toContain(`<span class="pl-chg">${cs('pike')} taken out</span>`)
     expect(html).not.toContain('pl-names')
-    add('ignite')
+    globalUndo(); add('ignite')
     html = pendListHTML(WED)
-    expect(html).toContain('2 changes<')
-    expect(html).toContain(`${cs('ignite')} · ${TITLE}`)
-    expect(html).toContain('added')
+    expect(html).toContain('1 change<')
+    expect(html).toContain(HEAD)
+    expect(html).toContain(`<span class="pl-chg">${cs('ignite')} added</span>`)
+    expect(html).not.toContain('pl-names')
   })
   it('a swap of the only person says who for whom', async () => {
     await boot(); fileOne('bane'); publish(WED)
@@ -509,8 +512,8 @@ describe('ALL AVAIL / ALL as one of an input\'s people — what a published day 
       expect(behind(di), 'free now: one of the men behind it').toEqual(CROWD)
       expect(waiting(di), 'the man taken out: one act, one change').toBe(1)
       const html = pendListHTML(di)
-      expect(html).toContain(`${cs('bane')} · ${TITLE}`)
-      expect(html).toContain('taken out')
+      expect(html).toContain(HEAD)
+      expect(html).toContain(`<span class="pl-chg">${cs('bane')} taken out</span>`)
       expect(html).not.toMatch(/came off/i)
       expect(html, 'never the nameless line').not.toContain('A placeholder')
       undo()
@@ -573,14 +576,18 @@ describe('ALL AVAIL / ALL as one of an input\'s people — what a published day 
     /* (2) grouprow-count: "an ORDINARY request with ALL AVAIL in its name box, made a group of two: ONE — the man
        added … but a hand that then takes the puck off that row is its own change, never swallowed". Then the puck was
        the row's own (D46) and stood in the name box in its man's place; D755: it is one of the input's people, beside
-       him. What the case pinned survives: a man added is ONE, and the puck taken off afterwards is its OWN change. */
-    it(`${day}: a one-person input that went out with ALL AVAIL beside its man: a man added — 1; ALL AVAIL then taken off — 2, never swallowed`, async () => {
+       him. What the case pinned survives, as D4166 now counts it: a man added is ONE, and the puck taken off afterwards makes
+       the two of them one replacement within one list, still ONE, its line naming both, so it is never swallowed. */
+    it(`${day}: a one-person input that went out with ALL AVAIL beside its man: a man added — 1; ALL AVAIL then taken off — he replaces it, still 1, both named (D4166), never swallowed`, async () => {
       await world(di); fileP(['pike'], di); add(A, di); publish(di)
       expect(waiting(di)).toBe(0)
       add('split', di)
       expect(waiting(di), 'one man added — and nothing more').toBe(1)
       take(A, di)
-      expect(waiting(di), 'the puck taken off is its own change').toBe(2)
+      expect(waiting(di), 'one for the other within one list (D4166; 2 before it)').toBe(1)
+      const html = pendListHTML(di)
+      expect(html, 'the puck\'s going is said').toContain(`<span class="pl-chg">${cs('split')} replaces ${cs(A)}</span>`)
+      expect(html).toContain(HEAD)
     })
   }
 
@@ -701,17 +708,18 @@ describe('ALL AVAIL / ALL as one of an input\'s people — what a published day 
       expect(waiting(di), 'gone out as AL1').toBe(0)
       commitUnpublish(di)
       expect(waiting(di), 'AL1 withdrawn').toBe(1)
-      expect(pendListHTML(di)).toContain(`ALL AVAIL · ${TITLE}`)
+      expect(pendListHTML(di)).toContain(HEAD)
+      expect(pendListHTML(di)).toContain('<span class="pl-chg">ALL AVAIL added</span>')
     })
   }
 
-  it('the line: ALL AVAIL put in or taken out is its own line, led by its name and the input\'s — "added", "taken out"', async () => {
+  it('the line: ALL AVAIL put in or taken out is its own line, headed by the input — "ALL AVAIL added", "ALL AVAIL taken out" (DR3 of D4295)', async () => {
     await world(WED); fileP(['pike', 'split'], WED); publish(WED)
     add(A, WED)
     let html = pendListHTML(WED)
     expect(html).toContain('1 change<')
-    expect(html).toContain(`ALL AVAIL · ${TITLE}`)
-    expect(html).toContain('added')
+    expect(html).toContain(HEAD)
+    expect(html).toContain('<span class="pl-chg">ALL AVAIL added</span>')
     expect(html, 'no second line for the men behind it').not.toContain('who it stands for')
     expect(html, 'a tap goes to its puck').toMatch(/<button class="pl-item" data-plix="0"/)
     sign(WED); commitPublishALDay(WED)
@@ -719,8 +727,8 @@ describe('ALL AVAIL / ALL as one of an input\'s people — what a published day 
     take(A, WED)
     html = pendListHTML(WED)
     expect(html).toContain('1 change<')
-    expect(html).toContain(`ALL AVAIL · ${TITLE}`)
-    expect(html).toContain('taken out')
+    expect(html).toContain(HEAD)
+    expect(html).toContain('<span class="pl-chg">ALL AVAIL taken out</span>')
     expect(html).not.toContain('who it stands for')
   })
 
@@ -896,11 +904,10 @@ describe('the tag is on the new man alone, whatever order the others left and ca
   })
 })
 
-/* THE SAME ACTS WITH THE NEW COUNT ON ([DRAFT-COUNT-HANDOVER] step 2, 24 Dec 26; engine/unitswitch.ts, which ships OFF). Each
-   is the twin of a case above that holds the count of before: that case stands as it is while the switch is off, and this
-   one says what the owner's later ruling makes of the same act once it is on. Every other case of this file reads the same
-   in both states. */
-describe('with the new count ON (it ships off): what changes, and the ruling that changes it', () => {
+/* WHAT THE OWNER'S LATER RULINGS MADE OF THE SAME ACTS ([DRAFT-COUNT-HANDOVER] step 2, 24 Dec 26). The app counts by them since
+   27 Dec 26 (engine/unitswitch.ts), and so does every case above; a case here that sets the switch off holds the count of
+   before beside it. */
+describe('the count of D4165 and D4166: what it changed, and the ruling that changed it', () => {
   const A = 'allavail'
   beforeEach(() => { setUnitsV2ForTest(true) })
   afterEach(() => { setUnitsV2ForTest(null) })

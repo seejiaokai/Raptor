@@ -3654,14 +3654,13 @@ said (`undo/timeline.ts deadRefusal`).
 
 **The amendment batch (25 Sep 26, built overnight under D112) — five rules of this section changed; each is a register
 line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
-- **The pending count's unit (D109, AM23): TWO UNITS BEHIND ONE SWITCH, AND OFF IS LIVE** ([DRAFT-COUNT-HANDOVER] step 2,
-  24 Dec 26; D4207). `engine/unitswitch.ts unitsV2()` picks the body: ON only in a build made with
-  `vite build --mode units-v2`, OFF in every other mode, in the dev server and in tests. No shipped build is made that way,
-  and no setting of a hosting site or a building machine can turn it on. `publish.ts counting()` is the one place that asks, for the count
+- **The pending count's unit (D109, AM23): TWO UNITS BEHIND ONE SWITCH, AND ON IS LIVE** ([DRAFT-COUNT-HANDOVER] step 2,
+  24 Dec 26, switched on 27 Dec 26; D4207, D4585). `engine/unitswitch.ts unitsV2()` picks the body: ON in every build, in the dev
+  server and in tests. Only a test can turn it off, to hold the count of before beside it; no build and no setting can. `publish.ts counting()` is the one place that asks, for the count
   (`dayPendingItemsIn`) and for "Discard N edits" (`dayDiscardCount`); `alIssue` asks for the stamp. No reader asks. The
   stored comparison (`dayDelta`), what a signature binds to and `canonicalUnits` are the same in both.
-  - **OFF:** the next paragraph, "The unit counted in with the switch OFF".
-  - **ON, not live:** `penditems.ts pendItemsOf` counts through `units.ts unitsOf`. On an item kept, its changed times are
+  - **OFF, for tests alone:** the next paragraph, "The unit counted in with the switch OFF".
+  - **ON, live:** `penditems.ts pendItemsOf` counts through `units.ts unitsOf`. On an item kept, its changed times are
     1, its words and marks 1, each person in, out, moved or replaced 1, each in-time or traffic line 1, each new order 1
     (D4165, D4166, D4197, D4210, D4308, D4531). An input filed, taken off, arriving or leaving is 1 with its row (D114);
     where it stays on the day and its filing moves, its times and words ride that 1. An input's people are ONE place under
