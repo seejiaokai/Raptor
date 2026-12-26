@@ -1,5 +1,7 @@
 # [DRAFT-COUNT-HANDOVER] Astra's design for "N new", and the host's check of it (chat 606, 26 Dec 26)
 
+**The plan for "new", by his yes of 27 Dec 26 (D4588).** No build without his word.
+
 His ask, to chat 606: "astra could u help to think of a solution of this new function?" One Astra run, high thinking, in a private copy at 9540e93caa. **A design and a trial held in memory. Not built, not a ruling, no app file changed.** D4585 stands: "new" comes back only on his word.
 
 ## The design in short
