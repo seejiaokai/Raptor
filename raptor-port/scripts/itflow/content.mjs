@@ -776,7 +776,7 @@ export const JOURNEYS = [
       checks: [
         'Undo is grey until there is something to undo; it takes back only your own changes.',
         'The history window is movable; gold dots mark every detail with a history.',
-        '"New to you" holds others\' changes until "Mark all as seen"; your own are never new.',
+        'A day\'s "N pending" opens "To go out"; a History clock opens "All changes".',
         'The undo list empties at sign-in and sign-out.',
       ],
       tests: [
@@ -799,20 +799,20 @@ export const JOURNEYS = [
           { shot: 'r1-warn', page: 'Issues', t: '"On leave + planned" for each seat he held' },
           { shot: 'r1-lw', page: 'Leave War', t: 'LL, approved, with the blue "from Inputs" edge' },
           { shot: 'r1-palette', page: 'Crew list', t: 'struck through, the reason on hover' },
-          { shot: 'r1-chip', page: 'Admin', t: '"1 new" on the day; the clock counts it' },
+          { shot: 'r1-chip', page: 'Admin', t: 'the History clock on the day and at the top' },
           { shot: 'r1-pending', page: 'A published day', t: '"1 pending", the sign-offs fall' },
         ],
         checks: [
           'Nothing needs a refresh: the schedule, Inputs calendar and Leave War show it at once.',
           'The Leave War\'s manning counts for that day drop by one.',
           'On a published day members still see the issued version until the next AL.',
-          'The bell does not light for inputs; the day\'s chip and the clock are the notice.',
+          'The bell does not light for inputs; the change stands under the History clock.',
         ],
         tests: [
           ['sync.test.ts', 'Inputs-filed LL shows on the war'],
           ['avail.test.ts', 'leave and downchit close the day'],
           ['latepub.test.tsx', 'filed after publishing: 1 pending'],
-          ['changes.test.ts', 'someone else\'s change is new to you'],
+          ['draft-heading-count.test.tsx', 'someone else\'s change: the clock'],
         ],
       },
       {

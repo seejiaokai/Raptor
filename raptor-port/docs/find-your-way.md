@@ -269,8 +269,6 @@ From **Edit Schedule**, as an admin. Route `changes`.
 
 **Shows:** The week's changes that affect the schedule, in the **Changes** window — `.chgwin .win-tab.on`
 
-**Trap:** With a number on the clock it opens on **New to you** instead, which leaves out your own changes, so a change you just made looks missing: press **All changes**.
-
 ### See every other change too: a leave balance, a grade, a calendar note
 
 From **Edit Schedule**, as an admin, once you have done **See what changed on the schedule, and who changed it** (`changes`). Route `changes-everything`.

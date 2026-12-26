@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
-/* WHICH LIST EACH COUNT AND CLOCK OPENS (step 5a part 1 of [DRAFT-COUNT-HANDOVER]) — his D4290 ("all as recommended", 20 Dec
-   26: O1 A, O4 A), D4202 (only the press marks seen), D4204 (where "All changes" starts) and the approved drawing D4295
-   (DR1 — docs/superpowers/briefs/2026-12-15-c406-by-detail/design-v6/drawings-list.md 1). The table is design.md §14's.
-   Every row is the real button on the real page, pressed at a phone's and a desktop's width. RED FIRST marks the three
-   rows that changed what the app did; the rest are SAFEGUARDS, true before the change and to stay true.
+/* WHICH LIST EACH COUNT AND CLOCK OPENS — his D4585 (26 Dec 26: "New" is out), over D4290, which sent a door to "New to
+   you" while something there was new: "N pending" opens "To go out", every clock "All changes", on the view of D4204.
+   Every row is the real button on the real page, pressed at a phone's and a desktop's width.
    What only a real browser can show (the Board's button looking the same either way, a finger): e2e/changeswin.spec.ts. */
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
-import { mem, moveMan, useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { mem, useMsqWorld, signInAs, PID } from '../test-support/msq-world'
 import { DAYS } from '../engine/data'
 import { INPUTS, inpId } from '../engine/inputs'
 import { PLANPUCKS, addPlanPuck } from '../state/plan'
@@ -21,23 +19,13 @@ import { CURWEEK } from '../engine/waves'
 import { CHGWIN, DPREV, VWORK, setLateOff, setPage } from '../state/view'
 import { notify, writeInputs, writeInputsBatch, writeText } from '../state/store'
 import { commitPublishALDay, commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
-import { markSeen } from '../state/changes'
 import { setPersonGrade } from '../leavewar/state/store'
 import { globalUndo } from '../undo/timeline'
 import { applyDrop, setDrag } from './drag'
 import { closeScheduler, openScheduler } from './board'
 import { writeSign } from './oilsign'
-import { commitInput, commitNewInput, draftOf } from './inputedit'
+import { commitNewInput, draftOf } from './inputedit'
 import { closeChanges, doorTab } from './changesopen'
-import { dayFresh } from './changesmodel'
-
-/* "a number that cannot be worked out" (design §5.5): the week's number made to answer nothing while the lists still hold
-   what is new — so a door that worked it out a second time would be caught (a day's number: the test itself) */
-const lost = vi.hoisted(() => ({ on: false }))
-vi.mock('./changesmodel', async real => {
-  const m = await real<typeof import('./changesmodel')>()
-  return { ...m, weekNew: (f?: any) => (lost.on ? undefined : m.weekNew(f)) }
-})
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -45,7 +33,7 @@ const WEEK0 = JSON.stringify(DAYS)
 beforeEach(() => {
   DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
   SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
-  VWORK.clear(); DPREV.clear(); lost.on = false; PLANPUCKS.length = 0
+  VWORK.clear(); DPREV.clear(); PLANPUCKS.length = 0
 })
 useMsqWorld()
 
@@ -87,10 +75,10 @@ const publish = () => {
   for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber)
   expect((commitSetDayApproved(FRI, true) as { ok?: boolean }).ok).toBe(true); expect(dayApproved(FRI)).toBe(true)
 }
-/* two starts of Hunter's: "2 new" */
+/* two starts of Hunter's */
 const twoOfHis = () => by('hunter', () => { start(0, '07:11'); start(1, '07:12') })
 const oneOfMine = () => by('saber', () => { start(0, '07:21') })
-/* Hunter's calendar note on Friday, and a document and the LATE mark on an input of Friday Saber filed: never new (D4296) */
+/* Hunter's calendar note on Friday, and a document and the LATE mark on an input of Friday Saber filed */
 const quietOfHis = async () => {
   const r: any = { person: PID.ranger, date: 'Jul 17', yr: 2026, allday: true, type: 'ATT C', remarks: '', docId: 'd1' }
   await by('saber', () => { expect(writeInputs(() => { inpId(r); INPUTS.unshift(r) })).toBeTruthy() })
@@ -107,7 +95,7 @@ const pendingMine = async () => {
   await by('saber', publish)
   await by('saber', () => { start(0, '07:21'); start(1, '07:22'); drop(PID.ranger, free(0)) })
 }
-/* …and two of Hunter's beside them: "5 pending", two of them new */
+/* …and two of Hunter's beside them: "5 pending" */
 const pendingMixed = async () => {
   await pendingMine()
   await by('hunter', () => { writeText(`ap:${FRI}.0.end`, '09:14'); writeText(`ap:${FRI}.1.end`, '09:15') })
@@ -123,7 +111,6 @@ const working = async () => { await act(async () => { VWORK.add(FRI); notify() }
 const board = async (di = FRI) => { await act(async () => { openScheduler(di); notify() }); await wait() }
 const boardChip = () => $('#schedBoard .dpend')
 const said = (el: HTMLElement | null | undefined) => (el?.textContent || '').replace(/\s+/g, ' ').trim()
-const dot = (el: HTMLElement | null) => !!el?.querySelector('.dnewdot')
 /* what the window opened on: its tab, the lines under it, the view of "All changes" */
 const tabOn = () => said($('.chgwin .win-tab.on')).replace(/ \d+$/, '').replace(/ · AL\d+$/, '')
 const tabNo = (label: string) => Number($$('.chgwin .win-tab').find(b => said(b).startsWith(label))?.querySelector('.c')?.textContent)
@@ -135,137 +122,108 @@ const opened = () => !!$('.chgwin:not([hidden])')
 const shut = async () => { await click($('.chgwin .win-x'), 'the ✕') }
 /* the saved rows that say what each person has seen */
 const seenRows = () => JSON.stringify(Object.keys(mem).filter(k => k.includes('seen:')).sort().map(k => [k, mem[k]]))
-const NEW = 'New to you', ALL = 'All changes', OUT = 'To go out', SCHEDULE = ['Affects schedule'], EVERY = ['Everything']
+const ALL = 'All changes', OUT = 'To go out', SCHEDULE = ['Affects schedule'], EVERY = ['Everything']
 
 describe.each([['desktop', false], ['phone', true]] as const)('%s', (_w, narrow) => {
   beforeEach(async () => { phone = narrow; await act(async () => { notify() }); await wait() })
 
-  describe('RED FIRST — the three rows that changed (D4290)', () => {
-    it.each(['Edit Schedule', 'the Scheduler Board'])('"N pending" with the gold dot opens "New to you", on the new ones alone — %s', async where => {
+  /* D4585 turned these round: with someone else's change unseen, each opened "New to you" (D4290) */
+  describe('someone else\'s changes, never looked at: no door treats them apart', () => {
+    it.each(['Edit Schedule', 'the Scheduler Board'])('"N pending" opens "To go out", nothing drawn beside the number — %s', async where => {
       await pendingMixed(); await looks('saber')
       if (where !== 'Edit Schedule') await board()
       const chip = where === 'Edit Schedule' ? chipOn('#eWeek') : boardChip()
-      expect([said(chip), dot(chip)]).toEqual(['5 pending', true])
-      expect(chip!.title, 'D4563').toBe('5 changes are waiting to go out as AL1 on Friday. See what is new to you.')
+      expect([said(chip), chip!.children.length]).toEqual(['5 pending', 0])
+      expect(chip!.title, 'D4563').toBe('See the 5 changes waiting to go out as AL1 on Friday, and go to each')
       await click(chip)
-      expect([tabOn(), lines(), tabNo(NEW), tabNo(OUT)]).toEqual([NEW, 2, 2, 5])
+      expect([tabOn(), outLines(), tabNo(OUT)]).toEqual([OUT, 5, 5])
       expect(title()).toMatch(/^Changes · Fri/)
     })
-    it('…and a member\'s, on View-only Sched\'s working draft: what is new to him decides', async () => {
+    it('…and a member\'s, on View-only Sched\'s working draft', async () => {
       await pendingMine(); await looks('ranger', 'viewsched'); await working()
       const chip = chipOn('#vWeek')
-      expect([said(chip), dot(chip)]).toEqual(['3 pending', true])
-      await click(chip)
-      expect(tabOn(), 'all three are Saber\'s, so new to him').toBe(NEW)
-      expect(lines()).toBe(tabNo(NEW))
+      expect([said(chip), chip!.children.length]).toEqual(['3 pending', 0])
+      await click(chip); expect([tabOn(), outLines()]).toEqual([OUT, 3])
     })
-    it('Edit Schedule\'s clock with nothing new and no number opens the week\'s "All changes" on "Affects schedule"', async () => {
-      await oneOfMine()
-      expect($('#histBtn .chgnum'), 'no number').toBeNull()
-      expect($('#histBtn')!.title, 'D4563').toBe('Changes this week, and who made them')
-      await click($('#histBtn'))
-      expect([tabOn(), view(), lines()]).toEqual([ALL, SCHEDULE, 1])
-      expect(title()).toMatch(/week of/)
-    })
-    it('History in the Board\'s bar with nothing new on that day opens "All changes" on "Affects schedule"', async () => {
-      await oneOfMine(); await board()
-      await click($('#sbHist'))
-      expect([tabOn(), view(), lines()]).toEqual([ALL, SCHEDULE, 1])
-      expect(title()).toMatch(/^Changes · Fri/)
-    })
-    it('…also when that day reads "N pending" with nothing new, and when only another day has something new', async () => {
-      await pendingMine(); await board()
-      expect([said(boardChip()), dot(boardChip())]).toEqual(['3 pending', false])
-      await click($('#sbHist')); expect(tabOn()).toBe(ALL); await shut()
-      await twoOfHis(); await looks('saber'); await board(SAT)
-      await click($('#sbHist')); expect([tabOn(), title()]).toEqual([ALL, expect.stringMatching(/^Changes · Sat/)])
-    })
-  })
-
-  describe('SAFEGUARDS — the rows that held already', () => {
-    it.each(['Edit Schedule', 'the Scheduler Board', 'View-only Sched'])('a draft day\'s "N new" opens "New to you" on its lines — %s', async where => {
+    it.each(['Edit Schedule', 'the Scheduler Board', 'View-only Sched'])('a draft day shows its clock, no number, opening "All changes" on their lines — %s', async where => {
       await twoOfHis(); await looks('saber', where === 'View-only Sched' ? 'viewsched' : 'editsched')
       if (where === 'the Scheduler Board') await board()
       const chip = where === 'the Scheduler Board' ? boardChip() : chipOn(where === 'Edit Schedule' ? '#eWeek' : '#vWeek')
-      expect(said(chip)).toBe('2 new')
+      expect([chip!.classList.contains('dhist'), said(chip)]).toEqual([true, ''])
       await click(chip)
-      expect([tabOn(), lines()]).toEqual([NEW, 2])
+      expect([tabOn(), lines(), said($('.chgwin .cw-body')).includes('Hunter')]).toEqual([ALL, 2, true])
     })
-    it('the hover of one waiting change with the dot is said for one (D4563)', async () => {
-      await by('saber', publish); await looks('saber')
-      if ($('#eWeek .dnew')) { await click(chipOn('#eWeek')); await click($('.chgwin .cw-seen')); await shut() }
-      await by('hunter', () => start(0, '07:11')); await looks('saber')
-      expect([said(chipOn('#eWeek')), dot(chipOn('#eWeek'))]).toEqual(['1 pending', true])
-      expect(chipOn('#eWeek')!.title).toBe('1 change is waiting to go out as AL1 on Friday. See what is new to you.')
-    })
-    it('"N pending" with no dot opens "To go out" on its lines — the person\'s own changes', async () => {
-      await pendingMine()
-      for (const chip of [() => chipOn('#eWeek'), boardChip]) {
-        if (chip === boardChip) await board()
-        expect([said(chip()), dot(chip())]).toEqual(['3 pending', false])
-        expect(chip()!.title, 'D4563: no dot, its words as they were').toBe('See the 3 changes waiting to go out as AL1 on Friday, and go to each')
-        await click(chip())
-        expect([tabOn(), outLines()]).toEqual([OUT, 3]); await shut()
-      }
-    })
-    it('the same tap after the press that marks them seen: the dot goes, "5 pending" stays and opens "To go out"', async () => {
-      await pendingMixed(); await looks('saber')
-      await click(chipOn('#eWeek')); await click($$('.chgwin .win-tab')[0])
-      await click($('.chgwin .cw-seen')); await shut()
-      expect([said(chipOn('#eWeek')), dot(chipOn('#eWeek'))]).toEqual(['5 pending', false])
-      await click(chipOn('#eWeek'))
-      expect([tabOn(), outLines()]).toEqual([OUT, 5])
-    })
-    it('a published day with nothing waiting: "N new" opens "New to you"; seen, its clock opens "All changes"', async () => {
+    it('a published day with nothing waiting: its clock, opening "All changes"', async () => {
       await twoOfHis(); await by('hunter', publish); await looks('saber')
-      expect(said(chipOn('#eWeek')), 'the two starts — the publish adds nothing (D4296)').toBe('2 new')
-      await click(chipOn('#eWeek')); expect([tabOn(), lines()]).toEqual([NEW, 2])
-      await click($('.chgwin .cw-seen')); await shut()
       expect(chipOn('#eWeek')!.classList.contains('dhist')).toBe(true)
       await click(chipOn('#eWeek')); expect([tabOn(), view()]).toEqual([ALL, SCHEDULE])
     })
-    it('a day signed and published, nothing else changed: its clock alone, on every page, opening "All changes" (D4192, D4296)', async () => {
-      await by('hunter', publish); await looks('saber')
-      expect([chipOn('#eWeek')!.classList.contains('dhist'), $('#histBtn .chgnum')]).toEqual([true, null])
-      for (const door of ['chip', '#histBtn', '#sbHist']) {
-        if (door === '#sbHist') await board()   // it stands in the page, hidden, while the board is shut
-        await click(door === 'chip' ? chipOn('#eWeek') : $(door)); expect([tabOn(), tabNo(NEW), lines() > 0]).toEqual([ALL, 0, true]); await shut()
-      }
+    it('Edit Schedule\'s top clock has no number and opens the week\'s "All changes"', async () => {
+      await twoOfHis(); await looks('saber')
+      expect([said($('#histBtn')), $('#histBtn')!.title, $('#histBtn')!.getAttribute('aria-label')], 'D4563').toEqual(['', 'Changes this week, and who made them', 'Changes'])
+      await click($('#histBtn')); expect([tabOn(), view(), lines()]).toEqual([ALL, SCHEDULE, 2]); expect(title()).toMatch(/week of/)
     })
-    it('someone else\'s calendar note, document and LATE mark, nothing more: no number and no dot, every clock opening "All changes" (D4296)', async () => {
-      await quietOfHis(); await looks('saber')
-      expect([chipOn('#eWeek')!.classList.contains('dhist'), dot(chipOn('#eWeek')), $('#histBtn .chgnum')]).toEqual([true, false, null])
-      for (const door of ['chip', '#histBtn', '#sbHist']) {
-        if (door === '#sbHist') await board()   // it stands in the page, hidden, while the board is shut
-        await click(door === 'chip' ? chipOn('#eWeek') : $(door)); expect([tabOn(), tabNo(NEW)], door).toEqual([ALL, 0]); await shut()
-      }
+    it('History in the Board\'s bar opens that day\'s "All changes", its button the same either way', async () => {
+      await oneOfMine(); await board(); const quiet = $('#sbHist')!.outerHTML
+      await twoOfHis(); await looks('saber'); await board()
+      expect($('#sbHist')!.outerHTML).toBe(quiet)
+      await click($('#sbHist')); expect([tabOn(), view()]).toEqual([ALL, SCHEDULE]); expect(title()).toMatch(/^Changes · Fri/)
     })
-    it('…and beside your own waiting changes: "N pending" keeps no dot and opens "To go out"', async () => {
-      await pendingMine(); await quietOfHis(); await looks('saber')
-      expect([/^\d+ pending$/.test(said(chipOn('#eWeek'))), dot(chipOn('#eWeek'))], said(chipOn('#eWeek'))).toEqual([true, false])
-      await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW)]).toEqual([OUT, 0])
-    })
-    it('AL1 marked seen, then withdrawn by someone else: "1 pending" with the dot opens "New to you" on it alone; the Original the same as "1 new" (D4292)', async () => {
+    it('AL1 taken back by them: "1 pending" opens "To go out"; the Original too, and the clock opens "All changes", which says so', async () => {
       await by('hunter', publish); await by('hunter', () => start(0, '07:11'))
       await by('hunter', () => {
         for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber)
         expect((commitPublishALDay(FRI) as { ok?: boolean }).ok).toBe(true)
       })
-      await looks('saber'); expect(said(chipOn('#eWeek'))).toBe('1 new')
-      await click(chipOn('#eWeek')); await click($('.chgwin .cw-seen')); await shut()
       const back = () => { expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true) }
       await by('hunter', back); await looks('saber')
-      expect([said(chipOn('#eWeek')), dot(chipOn('#eWeek')), said($('#histBtn .chgnum'))]).toEqual(['1 pending', true, '1'])
+      expect(said(chipOn('#eWeek'))).toBe('1 pending')
+      await click(chipOn('#eWeek')); expect([tabOn(), outLines()]).toEqual([OUT, 1]); await shut()
+      await click($('#histBtn')); expect([tabOn(), said($('.chgwin .cw-body')).includes('AL1 withdrawn')]).toEqual([ALL, true]); await shut()
+      await by('hunter', back); await looks('saber')
+      expect([chipOn('#eWeek')!.classList.contains('dhist'), dayApproved(FRI)]).toEqual([true, false])
+    })
+    it('their calendar note, document and LATE mark: the clock, opening "All changes"; beside your own waiting changes, "To go out"', async () => {
+      await quietOfHis(); await looks('saber')
+      expect(chipOn('#eWeek')!.classList.contains('dhist')).toBe(true)
+      await click(chipOn('#eWeek')); expect(tabOn()).toBe(ALL); await shut()
+      await pendingMine(); await looks('saber')
+      expect(said(chipOn('#eWeek'))).toMatch(/^\d+ pending$/)
+      await click(chipOn('#eWeek')); expect(tabOn()).toBe(OUT)
+    })
+  })
+
+  describe('SAFEGUARDS — the rows that held already', () => {
+    it('Edit Schedule\'s clock after your own change opens the week\'s "All changes" on "Affects schedule"', async () => {
+      await oneOfMine()
+      await click($('#histBtn'))
+      expect([tabOn(), view(), lines()]).toEqual([ALL, SCHEDULE, 1])
+      expect(title()).toMatch(/week of/)
+    })
+    it('History in the Board\'s bar opens the board\'s own day, whatever another day holds', async () => {
+      await pendingMine(); await board()
+      expect(said(boardChip())).toBe('3 pending')
+      await click($('#sbHist')); expect(tabOn()).toBe(ALL); await shut()
+      await twoOfHis(); await looks('saber'); await board(SAT)
+      await click($('#sbHist')); expect([tabOn(), title()]).toEqual([ALL, expect.stringMatching(/^Changes · Sat/)])
+    })
+    it('"N pending" of your own changes opens "To go out" on its lines', async () => {
+      await pendingMine()
+      for (const chip of [() => chipOn('#eWeek'), boardChip]) {
+        if (chip === boardChip) await board()
+        expect(said(chip())).toBe('3 pending')
+        expect(chip()!.title, 'D4563').toBe('See the 3 changes waiting to go out as AL1 on Friday, and go to each')
+        await click(chip())
+        expect([tabOn(), outLines()]).toEqual([OUT, 3]); await shut()
+      }
+    })
+    it('a day signed and published, nothing else changed: its clock, and every clock opens "All changes" on its lines', async () => {
+      await by('hunter', publish); await looks('saber')
+      expect(chipOn('#eWeek')!.classList.contains('dhist')).toBe(true)
       for (const door of ['chip', '#histBtn', '#sbHist']) {
         if (door === '#sbHist') await board()   // it stands in the page, hidden, while the board is shut
-        await click(door === 'chip' ? chipOn('#eWeek') : $(door)); expect([tabOn(), lines(), said($('.chgwin .cw-body')).includes('AL1 withdrawn')]).toEqual([NEW, 1, true])
-        if (door !== '#sbHist') await shut()
+        await click(door === 'chip' ? chipOn('#eWeek') : $(door)); expect([tabOn(), lines() > 0]).toEqual([ALL, true]); await shut()
       }
-      await click($('.chgwin .cw-seen')); await shut()
-      expect([said(boardChip()), dot(boardChip())]).toEqual(['1 pending', false])
-      await by('hunter', back); await looks('saber')   // the sign-in shut the board: its old heading stays in the page until it is shown again
-      expect([said(chipOn('#eWeek')), dayApproved(FRI)]).toEqual(['1 new', false])
-      await click(chipOn('#eWeek')); expect([tabOn(), lines()]).toEqual([NEW, 1])
     })
     it('a day\'s own History clock opens "All changes": "Affects schedule" on Edit Schedule and the Board, "Everything" on View-only Sched', async () => {
       await oneOfMine()
@@ -278,123 +236,52 @@ describe.each([['desktop', false], ['phone', true]] as const)('%s', (_w, narrow)
       expect(chipOn('#vWeek')!.classList.contains('dhist')).toBe(true)
       await click(chipOn('#vWeek')); expect([tabOn(), view()]).toEqual([ALL, EVERY])
     })
-    it('View-only Sched\'s issued face, the clock alone: "All changes" on "Everything", with something new to the person and without', async () => {
+    it('View-only Sched\'s issued face, the clock alone: "All changes" on "Everything", a member and an admin', async () => {
       await pendingMine()
       for (const who of ['ranger', 'saber'] as const) {
         await looks(who, 'viewsched')
         expect([chipOn('#vWeek')!.classList.contains('dhist'), said(chipOn('#vWeek'))]).toEqual([true, ''])
-        await click(chipOn('#vWeek')); expect([tabOn(), view()], who).toEqual([ALL, EVERY])
-        expect(tabNo(NEW) > 0, `${who} has something new on that day`).toBe(who === 'ranger')
-        await shut()
+        await click(chipOn('#vWeek')); expect([tabOn(), view()], who).toEqual([ALL, EVERY]); await shut()
       }
     })
-    it('Edit Schedule\'s clock with a number opens the week\'s "New to you"', async () => {
-      await twoOfHis(); await looks('saber')
-      expect(said($('#histBtn .chgnum'))).toBe('2')
-      await click($('#histBtn')); expect([tabOn(), lines()]).toEqual([NEW, 2]); expect(title()).toMatch(/week of/)
-    })
-    it('History in the Board\'s bar with something new on that day opens "New to you"; its button is the same either way', async () => {
-      await oneOfMine(); await board(); const quiet = $('#sbHist')!.outerHTML
-      await twoOfHis(); await looks('saber'); await board()
-      expect($('#sbHist')!.outerHTML).toBe(quiet)
-      await click($('#sbHist')); expect([tabOn(), lines()]).toEqual([NEW, 2]); expect(title()).toMatch(/^Changes · Fri/)
-    })
     it('the Board\'s button and Edit Schedule\'s clock close the window when it is open, whatever list it is on', async () => {
-      await twoOfHis(); await looks('saber')
+      await pendingMixed(); await looks('saber')
       for (const id of ['#histBtn', '#sbHist']) {
         if (id === '#sbHist') await board()
         for (const other of [false, true]) {
           await click($(id)); expect(opened()).toBe(true)
-          if (other) await click($$('.chgwin .win-tab')[1])
+          if (other) { await click($$('.chgwin .win-tab').find(b => said(b).startsWith(OUT))); expect(tabOn()).toBe(OUT) }
           await click($(id)); expect([opened(), CHGWIN]).toEqual([false, null])
         }
       }
     })
-  })
-
-  /* THE LINE BEHIND A NUMBER IS ALWAYS LISTED (D4296, D4290; his answer 4 of 25 Dec 26). An input's unseen change follows it to
-     the day it now stands on; the list by the dates alone leaves it out once its man is posted, and the press then opened an
-     empty "New to you", or went elsewhere, and nothing could clear the number */
-  const movedThenPosted = async (out: boolean) => {
-    const zed = () => (INPUTS as any[]).find(r => r.title === 'Zed')
-    if (out) await by('saber', publish)
-    await by('hunter', () => {
-      const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zed', date: 'Jul 14', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
-      expect(commitNewInput(d)).toBe(true)
+    it('the window already open, on another day and another tab: a day\'s count or clock takes it to that day\'s own list', async () => {
+      await pendingMine(); await by('saber', () => { writeText('ap:1.1.str', '08:11') })
+      const tue = () => $('#eWeek .day[data-day="1"] .day-head .dpend')
+      await click(chipOn('#eWeek')); expect([tabOn(), CHGWIN!.day]).toEqual([OUT, iso(FRI)])
+      await click(tue()); expect([tabOn(), CHGWIN!.day], 'Tuesday\'s clock').toEqual([ALL, iso(1)])
+      await click(chipOn('#eWeek')); expect([tabOn(), CHGWIN!.day], 'and back').toEqual([OUT, iso(FRI)])
     })
-    await by('saber', () => { markSeen(ELOG.rows.slice()) })
-    await by('hunter', () => { expect(commitInput(zed(), { ...draftOf(zed()), remarks: 'Bring the file' }, [PID.ranger])).toBe(true) })
-    await by('saber', () => { expect(commitInput(zed(), { ...draftOf(zed()), start: iso(FRI) }, [PID.ranger])).toBe(true); start(0, '07:21') })
-    await act(async () => { moveMan(PID.ranger, 'u149'); notify() }); await looks('saber')
-  }
-  it('RED FIRST — "N pending" whose dot stands on an input of a man posted away since opens "New to you" on that line; marked, "To go out"', async () => {
-    await movedThenPosted(true)
-    expect([/^\d+ pending$/.test(said(chipOn('#eWeek'))), dot(chipOn('#eWeek'))], said(chipOn('#eWeek'))).toEqual([true, true])
-    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), lines()]).toEqual([NEW, 1, 1]); await shut()
-    await board(); await click($('#sbHist')); expect([tabOn(), tabNo(NEW), lines()]).toEqual([NEW, 1, 1])
-    await click($('.cw-seen')); await shut(); await looks('saber')
-    expect(dot(chipOn('#eWeek')), 'the press clears the dot').toBe(false)
-    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), outLines() > 0]).toEqual([OUT, 0, true])
-  })
-  it('RED FIRST — …and a draft day\'s "1 new" left on it opens "New to you"; marked, the number goes', async () => {
-    await movedThenPosted(false)
-    expect(said(chipOn('#eWeek'))).toBe('1 new')
-    await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW), lines()]).toEqual([NEW, 1, 1])
-    await click($('.cw-seen')); expect([tabNo(NEW), dayFresh()[iso(FRI)]]).toEqual([0, 0])
-  })
-  it('the window already open, on another day and another tab: a day\'s count or clock takes it to that day\'s own list', async () => {
-    await twoOfHis(); await by('saber', () => { writeText('ap:1.1.str', '08:11') })
-    const tue = () => $('#eWeek .day[data-day="1"] .day-head .dpend')
-    await click(chipOn('#eWeek')); expect([tabOn(), CHGWIN!.day]).toEqual([NEW, iso(FRI)])
-    await click(tue()); expect([tabOn(), CHGWIN!.day], 'Tuesday\'s clock').toEqual([ALL, iso(1)])
-    await click(chipOn('#eWeek')); expect([tabOn(), CHGWIN!.day], 'and back').toEqual([NEW, iso(FRI)])
-  })
-  it('"N new" still drawn with nothing new left opens "All changes"', async () => {
-    await twoOfHis(); await looks('saber')
-    const box = document.createElement('div'); box.innerHTML = chipOn('#eWeek')!.outerHTML; host.append(box)
-    const drawn = box.firstElementChild as HTMLElement
-    expect(said(drawn)).toBe('2 new')
-    await act(async () => { markSeen(ELOG.rows.slice()); notify() })
-    await click(drawn); expect([tabOn(), lines()]).toEqual([ALL, 2])
-  })
-
-  it('a number that cannot be worked out: every door behaves as with nothing new, never counting for itself', async () => {
-    await pendingMixed(); lost.on = true; await looks('saber')
-    expect($('#histBtn .chgnum'), 'the clock has no number').toBeNull()
-    await click($('#histBtn')); expect([tabOn(), tabNo(NEW)], 'the list holds two all the same').toEqual([ALL, 2]); await shut()
-    /* the day's number taken out of the one answer the heading, its dot and the doors read */
-    const forget = () => { delete dayFresh()[iso(FRI)] }
-    forget(); await click(chipOn('#eWeek')); expect([tabOn(), tabNo(NEW)]).toEqual([OUT, 2]); await shut()
-    await board(); forget(); await click($('#sbHist')); expect([tabOn(), tabNo(NEW)]).toEqual([ALL, 2])
   })
 })
 
-/* THE SWEEP: every door drawn on every page, in every state here. None opens on a "New to you" that says nothing is new;
-   none writes what the person has seen; none moves a count or a dot. At the desktop's width alone, since no door reads the
-   width (the rows above are pressed at both); with the count's switch on, the days that are out, the only ones it counts */
+/* THE SWEEP: every door drawn on every page, in every state here. Each opens on the list its own words promise, none says
+   "new", none writes a "seen" record, none moves a count. At the desktop's width alone, since no door reads the width (the
+   rows above are pressed at both); with the count's switch on, the days that are out, the only ones it counts */
 const STATES: [string, () => Promise<unknown>][] = [
   ['a week never touched', async () => {}],
   ['your own change', oneOfMine],
   ['two of someone else\'s', twoOfHis],
   ['theirs, put back before you looked', () => by('hunter', () => { start(0, '07:11'); globalUndo() })],
-  ['yours, taken back by them', async () => { await oneOfMine(); await by('hunter', () => { start(0, '') }) }],
-  ['theirs, then set by you', async () => { await twoOfHis(); await by('saber', () => { start(0, '07:41'); start(1, '07:42') }) }],
   ['a man put on a row by them', () => by('hunter', () => drop(PID.ranger, free(0)))],
-  ['their sign-off', () => by('hunter', () => { writeSign(FRI, 'cur', PID.saber) })],
-  ['their sign-off, emptied by a change of yours', async () => { await by('hunter', () => { writeSign(FRI, 'cur', PID.saber) }); await oneOfMine() }],
   ['your sign-off, emptied by a change of theirs', async () => { await by('saber', () => { writeSign(FRI, 'cur', PID.saber) }); await twoOfHis() }],
   ['their input over two days', () => by('hunter', () => {
     const d = draftOf({ person: PID.ranger, type: 'LL', date: 'Jul 16', endDate: 'Jul 17', yr: 2026, allday: true, remarks: '' })
     expect(commitNewInput({ ...d, start: iso(3), end: iso(4) })).toBe(true)
   })],
   ['a grade they gave, which "Affects schedule" leaves out', () => by('hunter', () => { expect(setPersonGrade(PID.ranger, 'sp')).toBe(true) })],
-  ['their calendar note, document and LATE mark, never new', quietOfHis],
+  ['their calendar note, document and LATE mark', quietOfHis],
   ['a day they put out', () => by('hunter', publish)],
-  ['a day they put out, seen, then taken back', async () => {
-    await twoOfHis(); await by('hunter', publish)
-    await by('saber', () => { markSeen(ELOG.rows.slice()) })
-    await by('hunter', () => { expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true) })
-  }],
   ['a day they put out and took back before you looked', async () => { await by('hunter', publish); await by('hunter', () => { expect((commitUnpublish(FRI) as { ok?: boolean }).ok).toBe(true) }) }],
   ['out, your changes waiting', pendingMine],
   ['out, some of the waiting ones theirs', pendingMixed],
@@ -404,11 +291,11 @@ const LOOKS: [Who, Page, 'Board' | null, 'working' | null][] = [
   ['saber', 'editsched', null, null], ['saber', 'editsched', 'Board', null], ['saber', 'viewsched', null, null],
   ['saber', 'viewsched', null, 'working'], ['ranger', 'viewsched', null, null], ['ranger', 'viewsched', null, 'working'],
 ]
-describe.each([['off, as it ships', false], ['on', true]] as const)('the sweep, the count\'s switch %s', (_s, v2) => {
+describe.each([['off', false], ['on', true]] as const)('the sweep, the better count\'s switch %s', (_s, v2) => {
   beforeEach(() => { phone = false })
   it.each(v2 ? STATES.filter(([n]) => n.startsWith('out')) : STATES)('%s', async (_name, make) => {
     setUnitsV2ForTest(v2); await make()
-    const numbers = () => JSON.stringify([$$('.dpend').map(e => [said(e), dot(e), e.className]), said($('#histBtn .chgnum'))])
+    const numbers = () => JSON.stringify([$$('.dpend').map(e => [said(e), e.className]), said($('#histBtn'))])
     let pressed = 0
     for (const [who, page, up, work] of LOOKS) {
       await looks(who, page); if (up) await board(); if (work) await working()
@@ -418,13 +305,11 @@ describe.each([['off, as it ships', false], ['on', true]] as const)('the sweep, 
       for (let i = 0; i < doors().length; i++) {
         const door = doors()[i]!, words = said(door), before = [numbers(), seenRows()]
         const name = `${who} on ${up || page}${work ? ', the working draft' : ''}: ${door.id || words || 'a day\'s clock'}`
-        const isNew = / new$/.test(words) || dot(door) || !!door.querySelector('.chgnum')
+        expect(`${words}|${door.title}`, name).not.toMatch(/\bnew\b/i)
         await click(door, name); pressed++
         expect(opened(), name).toBe(true)
-        expect(said($('.chgwin .cw-body')), name).not.toMatch(/Nothing new to you/)
-        if (tabOn() === NEW) expect(lines(), name).toBeGreaterThan(0)
-        if (isNew) expect(tabOn(), name).toBe(NEW)
-        else if (door.id !== 'sbHist') expect(tabOn(), name).toBe(/ pending$/.test(words) ? OUT : ALL)
+        expect(said($('.chgwin')), name).not.toMatch(/new to you|\bNEW\b|mark all as seen/i)
+        expect(tabOn(), name).toBe(/ pending$/.test(words) ? OUT : ALL)
         if (tabOn() === ALL) expect(view(), name).toEqual(page === 'viewsched' ? EVERY : SCHEDULE)
         await shut()
         expect([numbers(), seenRows()], name).toEqual(before)
@@ -432,18 +317,16 @@ describe.each([['off, as it ships', false], ['on', true]] as const)('the sweep, 
       if (up) await act(async () => { closeScheduler() })
     }
     expect(pressed, 'doors were pressed').toBeGreaterThan(1)
+    expect(seenRows(), 'nobody\'s "seen" record is ever written').toBe('[]')
   }, 120_000)
 })
 
 describe('the one place a first tab is chosen — doorTab itself', () => {
-  it('a day\'s own clock answers "All changes" even with something new there; the others by the number', async () => {
+  it('"N pending" answers "To go out", every clock "All changes", someone else\'s changes there or not', async () => {
+    const all = () => (['pending', 'history', 'board', 'top'] as const).map(d => doorTab(d))
+    expect(all()).toEqual(['out', 'all', 'all', 'all'])
     await twoOfHis(); await looks('saber')
-    expect([doorTab('history', iso(FRI)), doorTab('new', iso(FRI)), doorTab('pending', iso(FRI)), doorTab('board', iso(FRI)), doorTab('top', 'week')]).toEqual(['all', 'new', 'new', 'new', 'new'])
-    expect([doorTab('history', iso(SAT)), doorTab('pending', iso(SAT)), doorTab('board', iso(SAT))], 'a day with nothing new').toEqual(['all', 'out', 'all'])
-  })
-  it('a day that is not of the loaded week has no number: as with nothing new', async () => {
-    await twoOfHis(); await looks('saber')
-    expect([doorTab('pending', '2020-01-06'), doorTab('board', '2020-01-06')]).toEqual(['out', 'all'])
+    expect(all()).toEqual(['out', 'all', 'all', 'all'])
   })
   it('no other file of the app names a first tab: every door asks it', () => {
     const src = import.meta.glob(['../**/*.ts', '../**/*.tsx', '!../**/*.test.*'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>

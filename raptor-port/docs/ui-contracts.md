@@ -1293,21 +1293,11 @@ outline the re-test had put there is gone). A puck's edge carries only its warni
 the dashed late show, the dotted crew-rest cause. Times, areas, remarks and every other string keep the marks above,
 unchanged. The approved mock-up: `docs/mock/amend-seat-marks.html` (its `C_CSS`).
 
-**The OG tag — a day NOT yet published, for the person looking** (owner, D172, 25 Sep 26 — "OG makes sense, maintain the
-header"; built with `[DRAFT-PENDING]`, 28 Sep 26). A puck whose PLACE holds a change new to the person looking (someone
-else made it, he has not marked it seen — D170) wears a hollow, dotted "OG" in the plain white outline, in the corner a
-waiting ALn tag uses (`.seat[data-og]::after`, its seat positioned — `.seat[data-og]{position:relative}`: without it the
-tag is drawn off its puck, which the first look found). Only pucks; a man taken off leaves no puck and no tag (the day's
-chip and the changes window carry that). Per place, never per person (a man on two places, one changed, wears one tag —
-Astra DP-11). Decided in the one function that marks a slot (`publish.ts alAttr`) through one engine hook,
-`HOOKS.newToMe` (`ui/changesmodel.ts` installs it; headless, false — byte-identical HTML). On the edit week, the board
-and View-only Sched's live draft of a day not yet published; never on a published day (its ALn tags say it), never in
-print or CSV (the guest's view, where it never showed either, is removed — D2239). "Mark all as seen" takes it away. The day headings are unchanged (D172). **(His D4047, 15 Dec 26, replacing D4028: opening or reading the window marks nothing — only "Mark all as seen" does, as built.)**
-**A seat that also holds the ALL AVAIL / ALL count** (`.seat:has(> .oilcount)`) wears its tag — OG, the waiting ALn and the
+**A seat that also holds the ALL AVAIL / ALL count** (`.seat:has(> .oilcount)`) wears its tag — the waiting ALn and the
 issued ALn alike — on the PUCK's own corner, its right edge 3px past the puck's (`left: calc(var(--puck-w) + 3px)` and a
 shift back by its own width), not the seat's: the seat's corner there is the count's, and the tag lay over the count's
 top edge (`[OG-TAG-OVER-COUNT]`, 21 Oct 26 — D588's Sonnet building trial; `scheduler/20-changes-quals.css`; pin
-`e2e/og-tag-count.spec.ts`, OG / waiting / issued at 1440 and 390; the check `docs/handpass/2026-10-21-look-keys.md`).
+`e2e/og-tag-count.spec.ts`, waiting / issued at 1440 and 390; the check `docs/handpass/2026-10-21-look-keys.md`).
 
 **Words and lines the D994 batch put right (19 Oct 26):** an SC line's B box is named "in-time" — in the change
 history's label, so "To go out", in the window's detail and in Undo ("an in-time"); a flying, AVALON or BB line keeps
@@ -1321,14 +1311,14 @@ note already up when the window opens moves to the top, clear of the window (`[B
 
 ## The one changes window (`[DRAFT-PENDING]`, 28 Sep 26 — D116–D119, D167–D172, D169 with D211, D263, D336 (b))
 
-**To change ([DRAFT-COUNT-HANDOVER], his D3501 and D3502, 11 Dec 26, not built):** every day's heading, published or not, shows one thing in one place — "N pending", else "N new", else a History button that is the clock alone — never a plain "N changes"; the heading itself is one layout in fixed places on all three schedule pages (D3498), the Board in the week's order (D3496).
+**The day's heading ([DRAFT-COUNT-HANDOVER], his D3501 and D3502, 11 Dec 26):** every day's heading, published or not, shows one thing in one place — "N pending", else a History button that is the clock alone — never a plain "N changes"; the heading itself is one layout in fixed places on all three schedule pages (D3498), the Board in the week's order (D3496).
 
 **One window replaces three lists** (D168; its readings below stand as built, D338): the published day's pending list (below — its lines are now the window's "To
 go out" tab), the Edit history modal (retired), and the unpublished day's miscounting "N pending" (D118 — gone). The
-design of record: `docs/mock/changes-window.html`, option A (D170), `changes-doors.html` as narrowed by D171,
-`tags-ticks.html` (OG, D172). Code: `ui/ChangesWindow.tsx` (the window), `ui/changesmodel.ts` (its lines, groupings and
+design of record: `docs/mock/changes-window.html`, option A, and `changes-doors.html` as narrowed by D171, both
+without "new", as `docs/mock/2026-12-26-number-out/` draws them (`A-desktop.webp`, `A-phone.webp`; D4585). Code: `ui/ChangesWindow.tsx` (the window), `ui/changesmodel.ts` (its lines, groupings and
 counts), `ui/changesopen.ts` (the opener), `ui/floatwin.ts` (the chrome it shares with the ALL AVAIL window),
-`state/changes.ts` (new to you), `state/changelines.ts` (the lines the cell funnels never see), `engine/editlog.ts` (the
+`state/changes.ts` (the "seen" marks, asleep — "New" is out, below), `state/changelines.ts` (the lines the cell funnels never see), `engine/editlog.ts` (the
 history).
 
 - **The window** — the ALL AVAIL window's pattern (D167, D38–D41): moved by its six-dot grip, resized by its corner on a
@@ -1342,11 +1332,11 @@ history).
   ALL AVAIL window does (§[ALL-AVAIL-WINDOW], "Escape"). The one pressed last of it and the ALL AVAIL window is in front (411 over 410); both stay under the bubble
   (430), a drawer (440) and a modal (470).
 - **Inside** — the head ("Changes · Tuesday 14/7", or "Changes · week of 13/7"; under it "Not yet published" /
-  "Published · N changes waiting to go out as AL1"); tabs **New to you N** · **All changes N** · **To go out · ALn N**
-  (only when the chosen days include a published day; with the week chosen it lists the published days, each opening its
-  own list); the day picker **Week · Mon … Sun** (a gold dot on a day with something new to you); **Group by Item** (first
+  "Published · N changes waiting to go out as AL1"); tabs **All changes N** · **To go out · ALn N**
+  (only when the chosen days include a published day — on a draft "All changes" stands alone, the full width; with the week chosen it lists the published days, each opening its
+  own list); the day picker **Week · Mon … Sun**; **Group by Item** (first
   and the default — `[CHG-BY-ITEM]`, D340, D345; it replaced Where, the day's sections, narrowing D168) or **Who** (by
-  person, then SITTING — one person's changes with no gap over 30 minutes; "Hex · 3 entries · NEW · 25/9 15:20–15:38" — the window's own numbers say "entries" since chat 368's words round, his H5 option A, `docs/superpowers/briefs/2026-12-12-draft-count-words-round.md`).
+  person, then SITTING — one person's changes with no gap over 30 minutes; "Hex · 3 entries · 25/9 15:20–15:38" — the window's own numbers say "entries" since chat 368's words round, his H5 option A, `docs/superpowers/briefs/2026-12-12-draft-count-words-round.md`).
   **Item:** one group per item — a formation (its seats and fields its details), a wave, a duty desk or block, a sim row,
   a programme row, a ground row, a note, an input, a man's Quals, a man on the Leave War, the day itself ("The day" — what
   belongs to no single item: a publish, a sign-off, a line removed, an OIL on/off switch; D346 (1); a cancelled or restored row stands under its own item, D4572)
@@ -1359,13 +1349,13 @@ history).
   SODB") — so an input covering two days is an item under EACH day (D346 (3)). A man moved between two items shows under BOTH ("Echo moved in from MET + NOTAM BRIEF" / "Echo moved out to
   SODB") — still ONE change in the counts; moved within one item, ONE entry ("Echo moved · #1 FCP → #1 RCP"). **Who**
   keeps its sittings, each line item-first (a move once, under the item he reached). **Every group opens by default** and a
-  caret folds it (D345 — for Item and Who; narrows D167 (4)'s "new opens, the rest fold"); a fold holds while the window is
+  caret folds it (D345 — for Item and Who); a fold holds while the window is
   open. **"Affects schedule · Everything"** (`[DRAFT-COUNT-HANDOVER]` step 7 — D4204, D4293 T1, T8, T9; the drawing D4295, DR2;
   25 Dec 26): on All changes alone, a row of two filter chips over Group by. Edit Schedule and the Board start on "Affects
   schedule", View-only Sched on "Everything"; his choice holds while the window is open, whatever day or tab he goes to, and a
   reopened window starts on its page's own again (`CHGWIN.view`). The tab's number, "N entries this week" and the phone's bar
-  count the lines of the view shown. Nothing else moves with it: "N new", "New to you" and what its button marks, the gold
-  dots, "N pending", "To go out" and the record itself. Which view a line is in is the stamp written with it (`engine/histclass.ts`
+  count the lines of the view shown. Nothing else moves with it:
+  "N pending", "To go out" and the record itself. Which view a line is in is the stamp written with it (`engine/histclass.ts`
   holds the table; `docs/data-schema.md` §Edit log). Keys: one Tab stop, on the side that is on; ← → ↑ ↓, Home and End move and
   switch. A day with changes but none that affects the schedule reads "No changes on Tuesday affect the schedule." (a week: "No
   changes this week affect the schedule.") with "Show everything", which switches and leaves the keys on "Everything".
@@ -1376,14 +1366,14 @@ history).
   **Another list starts at its top** (25 Dec 26): a new day or week, tab, view or grouping shows its first line, however far the
   last was scrolled. The same list keeps its place while it updates under the reader, and behind the phone's slim bar
   (`ChangesWindow.tsx useListPlace`; pinned by `e2e/changeswin.spec.ts`).
-  **The keys never fall out of it:** a control that greys or goes with its own press ("✓ Mark all as seen", a day's button on
+  **The keys never fall out of it:** a control that greys or goes with its own press (a day's button on
   "To go out", Hide and Show) leaves them on the tab that is on, or on the phone bar's one button. On the Scheduler Board Tab
   goes into the window from the button that opened it (below, the paragraph on the board's small menus by the keys).
-  Every line says who (his live callsign) and when ("28/9 02:12"); a gold dot on a line new to you. Newest first
-  (D119). Empty states: "Nothing new to you on Tuesday." · "No changes on Tuesday yet." ·
-  "Nothing is waiting to go out." The foot: "✓ Mark all as seen" on New to you (greyed when nothing is new);
+  Every line says who (his live callsign) and when ("28/9 02:12"). Newest first
+  (D119). Empty states: "No changes on Tuesday yet." ·
+  "Nothing is waiting to go out." The foot:
   on All changes a scheduler's reads "Tap a change to go to it — the window stays open." where a line shown can be tapped (D4562);
-  a member's window has none on the other tabs (D4561), though his tap goes to the change as a scheduler's does; the "To go out" list ends with its own "Tap a change to go to it." where one can be tapped, kept with its heading "Waiting to go out as AL1 · 3 changes" (D4562).
+  a member's window has none (D4561), though his tap goes to the change as a scheduler's does; the "To go out" list ends with its own "Tap a change to go to it." where one can be tapped, kept with its heading "Waiting to go out as AL1 · 3 changes" (D4562).
 - **A tap on a line** → `interactions.ts jumpToChange`, on the page you are on (D107), and the window stays open (D167);
   on a phone the panel shrinks to the slim bar until tapped.
 - **History on a phone** (`[HIST-PHONE-HIDE]`, D339, D344, D345): the header carries **"Hide ▾"** beside ✕ (the phone's
@@ -1406,77 +1396,32 @@ history).
   draft — the change is on it", Fable P3); that page never tells anyone to open the board.
 - **A move is one line** (Fable F2): two neighbouring history rows by the same person, within a second and a half, one
   taking a man off a place and the other putting the same man on another, read "moved from A to B" and count one. A
-  swap is two lines (D109). A move put back is two lines — the history is the working record (D263 (3)).
-- **New to you** (D170): a line someone ELSE made, not yet marked seen by the person looking; his own lines never; a
-  line with no person behind it never; nothing for someone signed in without a person. "Mark all as seen" marks exactly
-  what the New to you tab lists (the chosen day, or the week), for him alone (`changes.seen` — own entry only). Someone
-  given access after the history began starts with nothing new (his account's `seenFrom`, Fable F6).
+  swap is two lines (D109). A move put back is two lines — the history is the working record (D263 (3)). The window lists line by line (D3501, D3958).
+- **"New" is out (D4585)**, parked, not ended: no count, tab, button, tag or dot says what a person has not yet seen
+  (D170, D172, D4047, D4569 and D4571 are parked with it; D4028 and D4076 were replaced before). How it counted:
+  `git show f07762b24b:raptor-port/docs/ui-contracts.md`. The "seen" marks (`settings/seen:<pid>`) are no longer written;
+  their place in the store (`state/changes.ts`) and its guard are left asleep, and old marks are never read again if "new"
+  returns. A new account still keeps where the history stood when it was made (`seenFrom`); nothing on screen reads it.
 - **The doors** (D171): (1) **the day's ONE chip**, on every day heading — the edit week, the board's strip, View-only
   Sched (a published day on its working copy only — its issued face never reads pending, AM24), desktop and phone — for
-  an admin or a member (nobody else is shown a schedule since the guest view went — D2239): a published day with changes waiting → "N pending" (a gold dot on it when
-  something on the day is new to you), opening To go out, or New to you while the dot shows; else something new to you →
-  "N new" (gold), opening New to you; else changes on the day → the History clock alone (D3501), opening All changes;
-  else none. Under a version preview it stays the plain count it was. (2) **The admin's top-bar icon** — the clock alone, no word, desktop and phone, on Edit
-  Schedule beside Undo / Redo (where "Edit history" stood), with a gold number for what is new to him across the WHOLE
-  loaded week; it opens (and closes) the window on the week — with a number on New to you, without one on All changes.
-  Members get no top-bar door. (3) **The board's History button** opens and closes it on the board's day: on New to you if
-  that day has anything new to you, else on All changes; it looks the same either way.
-  **No count and no clock opens on an empty New to you** (D4290, `[DRAFT-COUNT-HANDOVER]` step 5a part 1, 25 Dec 26). One
-  function, `ui/changesopen.ts doorTab(door, day)`, chooses every first tab, by the very number the heading, its dot and the
-  top clock show, and by the window's own list holding a new line beside it; a number that cannot be worked out, or one left
-  on a line the list leaves out (an unseen change to an input whose man was posted since), reads as nothing new. A day's own clock always opens All changes, View-only
-  Sched's issued face too, even while the working copy holds something new. Opening marks nothing seen (D4202). A NEW door
+  an admin or a member (nobody else is shown a schedule since the guest view went — D2239): a published day with changes waiting → "N pending", opening To go out;
+  else changes on the day → the History clock alone (D3501), opening All changes;
+  else none. Under a version preview it stays the plain count it was. (2) **The admin's top-bar icon** — the clock alone, no word and no number, desktop and phone, on Edit
+  Schedule beside Undo / Redo (where "Edit history" stood); its hover is "Changes this week, and who made them"; it opens
+  (and closes) the window on the week, on All changes.
+  Members get no top-bar door. (3) **The board's History button** opens and closes it on the board's day, on All changes.
+  **Which tab each opens on** (D4290, D4585): one
+  function, `ui/changesopen.ts doorTab(door)`, chooses every first tab — "N pending" opens To go out, every clock All
+  changes, the clock on View-only Sched's issued face too. A NEW door
   gets a name in `ChgDoor` and asks `doorTab`. Pins: `ui/changes-doors.test.tsx`, `e2e/changeswin.spec.ts`.
 - **History mode is the window open** (D116, D168): the bubbles on a changed detail — hover on a desktop, tap on a phone
   — on the board AND the edit week while it is open, and a gold dot on every such detail so a person sees where to tap
   (D345, desktop too — §History on the board); closed, they are off. The bubble's page-wide listener is wired once
   however many surfaces use it (`histbubble.ts` DOC_WIRED).
-- **The OG tag** (D172) — see §Amendment marks on screen. It follows its ROW, not its place (a row dragged above another
-  takes its tag along — the history's row-anchored key, each puck's place translated as it is drawn; Fable P1), and a
-  look at a version or a saved plan wears none (a preview reads a document — P4).
-- **The ⓘ day panel** on a day not yet published speaks the chip's words — "5 new" (gold) or "3 changes" (quiet) —
+- **The ⓘ day panel** on a day not yet published shows no count,
   never the old count of touched details (D118; Fable P7). A published day keeps its "N unpublished edits" (the same
   number as "N pending").
-- **HOW "N NEW" IS COUNTED — since 12 Dec 26 ([DRAFT-COUNT-HANDOVER] step (2); D4571, D3466, D3462, D3461, D170, D118, D3954,
-  D4569, D3956, D3957; the design `docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md`).** What you
-  last knew against what stands now, place by place (`changesmodel.ts newPlaces`, `unitsOf`): a place is a cell, a row,
-  a cancel, a hidden warning, an input (its details, each of its people), a sign-off box as it shows, the day's issued
-  version; the value you last knew is where the last change that stood for you (yours, or one you marked seen, and not
-  taken back in what you saw) left it; the place is new only when that differs from what the day itself has now. So: a change you saw, put back by someone else by Undo or by hand, is 1; a change
-  and its put-back you never saw is nothing; your own put-back is nothing; your own change that someone else puts back
-  or changes further is 1 (D3954); a place someone changed that you then set yourself is not new and wears no OG tag,
-  the place their change left still counts (D4569). Sign-off
-  boxes and publishing add nothing (D4192, D4296; D3957 and D4076 are replaced); someone else's withdrawal of the newest issue you marked seen, or issued
-  yourself, is 1 until you mark it seen or it goes out again (D4292). An Inputs calendar note, an input's documents, its
-  LATE mark and a day title add nothing either, nor their Undo and Redo, and are never NEW (D4296); your own document or
-  LATE mark on an input still shows you knew it was there, so someone else deleting it later is new; its filing stays 1 until you mark it, whatever you change on it yourself, as an added row does (D4571).
-  A CHANGE THAT STANDS UNDONE: each change is kept once, with its own line and each Undo's and Redo's of it, and asked two
-  things: does it stand now, and did it stand after the last of its lines that is yours or that you marked (with none, no)?
-  Only the unseen lines of a change that stands in one of the two alone are NEW. So his item you deleted and brought back
-  is still 1, his value under a change you took back is new again, what he undid before you looked is never NEW, and one
-  you had marked that he undid is 1 (D3466, D4133, D4150, D4567, D4571). An input is two places: its filing, new until you
-  mark it, and each day it stands on: your own save settles the day he moved it to, your Undo of that save brings its 1
-  back (D4569). In a save that moves it, the line that says so alone writes the days; the save's other lines, a man put in
-  or its kind changed, already carry the new dates and write none (D4580). Something you never marked but had worked on, taken away by someone else, is 1 (D3954).
-  EDITS THROWN AWAY leave no line, on any day: each place is followed back from what the day has now, so the same change
-  made again by someone else is 1 (D4580).
-  A DAY WITH SEVERAL PLANS: the count reads the plan in front of you. A change made on another plan is passed over there:
-  his item you delete on Plan B reads nothing on Plan B and is still 1 on Plan A, with his lines NEW, whichever way you
-  switch; his new row on Plan A alone is nothing on Plan B. Someone else's switch of plans is 1 of its own (D4571).
-  In the week's list a line stands under the day it is new on, not one its input has since left (`CLine.on`).
-  All these lines stay in "All changes". This simple count
-  is the one released; the exact one is parked behind its switch (D4567). Units as
-  "N pending" counts them: a move one (D109), a replacement one (D113), ONE INPUT ONE however many of its lines are new
-  (D3956), each person put in or taken out of an input you knew one each (D736), the rows of one structural line one;
-  a row or an input that is gone takes what was changed on it with it. One answer, kept once a week of history
-  (`freshMemo`), is read by every place that shows it — the day heading's "N new" and the gold dot inside "N pending",
-  the ⓘ panel (through `html.ts dayNewToYou`, the heading's own function — D3960: the panel says "N new" on a
-  published day's working copy too, where nothing waits), the window's day-picker dots, the admin's clock number, the
-  OG tag. The window lists line by line (D3501, D3958), but its "New to you" tab says this same number, and only the lines behind it are NEW (D4571). A
-  line that carries no place (a Leave War decision, a Quals change, "sorted", a template, an OIL switch; any line kept
-  before 12 Dec 26) is its own place: new until seen.
-- **The phone's clock icon** carries its number as a small badge on the icon's top-right corner (the phone's buttons are
-  30px squares; Fable P2). **The phone bar** always sits at the bottom, however far the panel was dragged; the panel
+- **The phone bar** always sits at the bottom, however far the panel was dragged; the panel
   comes back where it was (P8).
 - **"To go out" names who and when for a Quals change** ("Casper · CAT", from the change history — found by the man's id
   and the detail, so a rename since never loses it; an item listing several things names the newest — Fable P6, Astra
@@ -1509,8 +1454,7 @@ warnings — D184, D185; `engine-rules.md` §Publishing) are never on it: the fa
 panel counts "N input changes" and names "what the published day shows changed" (F6).
 
 **"N pending ▾" opens the list of what will go out (D99, D100).** **— SINCE [DRAFT-PENDING] (28 Sep 26, D168): the list
-is the one changes window's "To go out" tab, newest first (D119), opened by the chip for an admin or a member (while the
-chip wears its gold dot it opens New to you instead — D4290); the
+is the one changes window's "To go out" tab, newest first (D119), opened by the chip for an admin or a member; the
 pop-up described in the rest of this paragraph is gone (§The one changes window, above).** On a PUBLISHED day's working copy, on the edit
 week's day head and the board's publish strip (`html.ts dayStatHTML`), for the scheduler, the count is a button
 (`data-pendlist`) — never on View-only Sched, never under a preview, never on a draft day (nothing there goes out as an

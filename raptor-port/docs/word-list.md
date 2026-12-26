@@ -55,9 +55,8 @@ This page translates between the app’s words, their everyday meaning and the n
 | Signed | Shows who signed the particular issued version being read. | `signedLineHTML`, `verSigners` |
 | To sign | The working copy contains changes that still need sign-off and publication. Read "Not yet signed" until his D3495 (built 12 Dec 26); sits on the line of amendments after the waiting amendment (D3497). | `nysMarkHTML`, `daySigned` |
 | To publish | The working copy has all four signatures but has not been issued. Read "Not yet published" until his D3495 (built 12 Dec 26). | `nysMarkHTML`, `daySigned` |
-| History button | A day heading's clock alone, with no number: the way into the changes window on a day with nothing waiting and nothing new to you, in place of the plain "N changes" (his D3501, D3502). | `dayStatParts`, `.dhist` |
+| History button | A day heading's clock alone, with no number: the way into the changes window on a day with nothing waiting, in place of the plain "N changes" (his D3501, D3502). | `dayStatParts`, `.dhist` |
 | History / Changes — two names on screen | Opens the record of changes and who made them. | `ChangesWindow`, `ELOG`, `HISTMODE` |
-| New to you | Changes the signed-in person has not yet seen. No count or clock opens it empty. | `ChangesWindow`, `changesmodel.ts`, `changesopen.ts doorTab` |
 | All changes | Every recorded change within the chosen day or week. | `ChangesWindow`, `ELOG` |
 | Affects schedule | The view of All changes holding only what changes the schedule: what it says or publishes, who is available or qualified, a warning, or which version is out or signed (his D4204). Edit Schedule and the Scheduler Board start on it. | `engine/histclass.ts`, `ELogRow.affects` |
 | Everything | The view of All changes holding every line, such as leave balances, grades and calendar notes too. View-only Sched starts on it. | `ChgWin.view`, `ChangesWindow` |

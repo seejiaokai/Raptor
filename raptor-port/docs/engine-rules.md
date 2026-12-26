@@ -4727,8 +4727,8 @@ a person meets:
   who ("Hawk changed this after your action — it can't be undone now.", "The app changed this after your action (a posting
   out ran) …"), once, naming the step the next press takes, and then moves on.
 - **What is a step:** the schedule, inputs, the planning calendar, the Leave War (its stage too, D352), and since 28 Sep 26
-  the roster (Quals) and the settings (Admin, Logic, the accounts). **Never a step:** a seen mark (the changes window,
-  the admins' bell, the welcome-back note, the war's "OK, seen") and a waiting person's own request. **Not undone here
+  the roster (Quals) and the settings (Admin, Logic, the accounts). **Never a step:** a seen mark
+  (the admins' bell, the welcome-back note, the war's "OK, seen") and a waiting person's own request. **Not undone here
   (D350):** adding, archiving, restoring or deleting a person and a posting — the greyed button says so.
 - **What a roster or settings Undo re-checks** before it puts anything back: one callsign on the roster (D286), the
   accounts' own guards (an admin able to sign in, never your own account, an archived man's sign-in stays off — D322),
@@ -4772,8 +4772,7 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
 - **Week-safe** — every line keeps its CALENDAR day (`date`, ISO), taken when it is written (`dayIso(CURWEEK, di)`); an
   absence line keeps its span after (`date`–`end`) and before (`wdate`–`wend`) and shows on both, never between (Astra
   DP-05). `elogFor` / `elogAllFor` answer only for the loaded week's day.
-- **`seq`** — a number that only rises, kept across a reload: the line's identity, what "new to you" points at
-  (`state/changes.ts`, the per-person seen record `changeseen`, one command `changes.seen`, own entry only).
+- **`seq`** — a number that only rises, kept across a reload: the line's identity.
 - **2,000 lines** (was 400), the oldest first to go.
 - **A refused command leaves no line** — a line written while a command runs is held (`setElogDefer(deferEffect)`) and kept
   only if the command commits, numbered when kept. Narrow exception (Fable F8): the board's structural sentences are

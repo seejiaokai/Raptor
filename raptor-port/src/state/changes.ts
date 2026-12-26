@@ -1,6 +1,6 @@
 /* ASLEEP SINCE 26 DEC 26 (his D4585: "new" is out of the app). Nothing writes a person's "seen" record or asks what is new to
    him; the record's place in the store, its guard and its tests stay as they were, so nothing about permissions or storage
-   moved with it. If "new" comes back, everyone starts afresh: an old mark is never read (the agent's reading, D4585).
+   moved with it. If "new" comes back, everyone starts afresh: an old mark is never read (READING D4585).
 
    NEW TO YOU — each person's own "seen" for the change history ([DRAFT-PENDING], 28 Sep 26).
 
