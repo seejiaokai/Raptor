@@ -11,7 +11,7 @@
 //     item <NAME>                                an open to-do item
 //     today                                      what nobody can do today, and what is ruled and not built
 //     list [--refresh]                           the list of every branch's rulings: its age, or read anew
-//     hold <each file to be sent>                what a page's list lacks (D4594), and the list with each ruling's rule
+//     hold [<name>=]<path>... [--remove <name>]  what the list of these files lacks (D4594), and the list with each ruling's rule
 //     check <file | ->                           what the guard would do with a hook's JSON; writes nothing
 //     score [--days 14] [--allowance <percent>]  what it stopped and what it cost; typed questions, counted
 // Exit 0 done, 2 refused, 1 its own failure. The rules: ask-gate-lib.mjs; the disk: ask-gate-store.mjs. Tests: ask-gate.test.mjs.
@@ -30,7 +30,7 @@ function parse(argv) {
     const m = /^--([a-z-]+)$/.exec(argv[i])
     if (!m) words.push(argv[i])
     else if (m[1] === 'refresh') o.refresh = true
-    else { if (argv[i + 1] === undefined || /^--/.test(argv[i + 1])) refuse(`${argv[i]} needs a value`); o[m[1]] = argv[++i] }
+    else { if (argv[i + 1] === undefined || /^--/.test(argv[i + 1])) refuse(`${argv[i]} needs a value`); const v = argv[++i]; if (m[1] === 'remove') (o.remove ??= []).push(v); else o[m[1]] = v }
   }
   return { words, o }
 }
@@ -137,16 +137,13 @@ const COMMANDS = {
     const { home, projects, now, session } = w.where, out = (await answer(JSON.parse(text), { home, projects, now, session, dry: true, refresh: false }))?.hookSpecificOutput
     return out?.permissionDecision === 'deny' ? `Refused:\n${out.permissionDecisionReason}` : out?.additionalContext ? `Passes, with these words:\n${out.additionalContext}` : 'Passes.'
   },
-  async hold(w, { words }) {
-    if (!words.length) refuse('hold <the page, and every other file sent with it>')
-    const { answer } = await import('../../.claude/hooks/ask-gate.mjs'), paths = words.map((p) => resolve(w.cwd, p)), { home, projects, now, session } = w.where
-    const pages = paths.filter((p) => /\.(?:html?|md)$/i.test(p)).map((p) => S.readText(p) ?? refuse(`cannot read ${p}`))
-    if (!pages.length) refuse('none of these files is a page')
-    if (pages.some((t) => t.length > 64e6)) refuse('a page too large for the checker to read, and to publish')
-    if (!pages.some(L.needsList)) return 'It needs no list: it asks him nothing and holds no picture or drawing.'
-    const input = { hook_event_name: 'PreToolUse', session_id: session, cwd: w.cwd, tool_name: 'mcp__claude-artifacts__publish_files', tool_input: { files: paths.map((path) => ({ path })) } }   // by their own names, as they are most often sent
-    const no = (await answer(input, { home, projects, now, hold: true, refresh: w.where.refresh }))?.hookSpecificOutput.permissionDecisionReason
-    const r = w.rulings(), list = L.listOf(pages, true).marks.flatMap((m) => m.ids.map((id) => `  ${m.says}${m.words ? `: ${m.words}` : ''} | ${S.rulingLine(r, id)}`))
+  async hold(w, { words, o }) {
+    if (!words.length) refuse('hold [<name>=]<path>... : the page, and every other file sent with it, under the names they are sent by')
+    const { answer } = await import('../../.claude/hooks/ask-gate.mjs'), { home, projects, now, session, refresh } = w.where, hold = {}
+    const files = words.map((x) => { const i = x.indexOf('='); return i > 0 ? { as: x.slice(0, i), path: resolve(w.cwd, x.slice(i + 1)) } : { path: resolve(w.cwd, x) } })
+    const no = (await answer({ hook_event_name: 'PreToolUse', session_id: session, cwd: w.cwd, tool_name: 'mcp__claude-artifacts__publish_files', tool_input: { files, ...(o.remove ? { remove: o.remove } : {}) } }, { home, projects, now, refresh, hold }))?.hookSpecificOutput.permissionDecisionReason
+    if (!no && !hold.list) refuse(hold.lane === 'free' ? 'none of these files is a page' : 'not read, unchecked: a page here cannot be read')
+    const r = w.rulings(), list = (hold.list?.marks ?? []).flatMap((m) => m.ids.map((id) => `  ${m.says}${m.words ? `: ${m.words}` : ''} | ${S.rulingLine(r, id)}`))
     return [no ?? 'Its list is whole, for this version of the page. Whether each mark is true, the checker cannot tell: hold each against the pictures and the full row.', ...(list.length ? ['Its list as it stands, each with its ruling:', ...list] : [])].join('\n')
   },
   score,

@@ -48,6 +48,7 @@ export async function answer(input, where = S.realWhere()) {
     const w = { input, session, root, s, now: where.now, refresh: where.refresh, hold: where.hold, given: input.tool_input ?? {}, log: S.chatLog({ projects: where.projects, session, transcript: input.transcript_path }), looked: s.looked(session) }
     const { deny: no, context, ...said } = tool === 'SubagentHandback' ? report(w) : tool === 'Agent' || tool === 'SendMessage' ? order(w, tool) : tool === BOX ? box(w) : tool === 'AskUserQuestion' ? asking(w, L.cardParts(w.given)) : page(w, tool)
     // a log that cannot be written changes no answer
+    if (where.hold) where.hold.lane = said.lane
     try { s.log({ session, door: where.hold ? 'hold' : tool, ...said }) } catch { /* unseen by `score` */ }
     return no ? deny(no) : context ? tell('PreToolUse', context) : null
   } catch (e) {
@@ -92,26 +93,35 @@ const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:png|jpe?g|gif|webp|avif|svg|css|m?
 function page(w, tool) {
   const g = w.given, whole = tool === PAGES + 'publish_version', at = (p) => resolve(w.input.cwd ?? '.', String(p))   // a path may be given from the chat's own folder
   if (tool === PAGES + 'edit_version') return { lane: 'refused', rule: 'R8', deny: L.R8(true) }
-  // a file is a page by its own name or by the one it is sent under
-  const sent = whole ? [] : (g.files ?? []).map((f) => ({ path: f?.path ?? f, as: String(f?.as ?? f?.path ?? f) })).filter((f) => typeof f.path === 'string'), is = (f) => PAGE.test(f.path) || PAGE.test(f.as), others = sent.filter((f) => !is(f))
-  const files = whole ? [g.content] : sent.filter(is).map((f) => small(64e6)(at(f.path))), full = files.filter(Boolean), pages = full.map(L.uncommented), asks = pages.filter(L.pageAsks).flatMap((raw) => L.pageParts(raw))
-  if (!pages.some(L.needsList)) {
-    // mere notes beside a changed picture are not the page it stands on
-    if (tool === PAGES + 'publish_files' && g.slug && !sent.some((f) => /\.html?$/i.test(f.as) || /\.html?$/i.test(f.path)) && [...others.flatMap((f) => [f.path, f.as]), ...(g.remove ?? [])].some((p) => SEEN.test(p))) return { lane: 'refused', rule: 'R8', deny: L.R8(false) }
-    const r = asking(w, [...asks, ...L.editParts(g.caption)])
-    // a page nobody could read is not one that asked nothing
-    return r.lane === 'free' && files.some((raw) => raw === null) ? { lane: 'open' } : r
-  }
-  const parts = asks.filter((p) => !L.quick(p.ask)), known = parts.length ? parts : [L.sheetPart(pages)]
+  // every file under the name it is sent by; a page by that name or its own
+  const named = (n) => String(n).replace(/\\/g, '/').replace(/^(?:\.?\/)+/, ''), removed = (g.remove ?? []).map(named)
+  const sent = whole ? [{ name: 'index.html', page: true, text: g.content }] : (g.files ?? []).map((f) => ({ path: f?.path ?? f, name: named(f?.as ?? basename(String(f?.path ?? f).replace(/\\/g, '/'))) })).filter((f) => typeof f.path === 'string')
+  for (const f of sent) if (!whole) { f.page = PAGE.test(f.path) || PAGE.test(f.name); if (f.page) f.text = small(64e6)(at(f.path)) }
+  // a picture, a style or a script changes a page he has: mere notes beside it are not that page
+  if (tool === PAGES + 'publish_files' && g.slug && !sent.some((f) => /\.html?$/i.test(f.name) || /\.html?$/i.test(f.path)) && [...sent.flatMap((f) => [f.path, f.name]), ...removed].some((p) => SEEN.test(p))) return { lane: 'refused', rule: 'R8', deny: L.R8(false) }
+  const pages = sent.filter((f) => f.page && f.text).map((f) => ({ ...L.tailOf(f.text), f })), caption = L.editParts(g.caption)
+  // a page nobody could read is not one that asked nothing
+  if (!pages.length) { const r = asking(w, caption); return r.lane === 'free' && sent.some((f) => f.page && f.text === null) ? { lane: 'open' } : r }
+  for (const f of sent) f.mark = f.page ? 'unread' : markOf(at(f.path))
+  for (const p of pages) p.f.mark = L.bodyMark(p.body)
+  const seen = pages.map((p) => L.seenOf(p.body)), list = L.listOf(pages.flatMap((p) => p.lines))
+  const parts = seen.filter(L.pageAsks).flatMap((t) => L.pageParts(t)).filter((p) => !L.quick(p.ask)), known = parts.length ? parts : [L.sheetPart(pages.map((p) => p.body))]
+  if (w.hold) w.hold.list = list
   // looked up by its questions, and once more by all its words: a picture's ruling is seldom in the question
-  const near = look(w, [...(parts.length ? searches(parts) : []), L.plain(pages.join('\n<p>'))], { least: 16, most: 30 })
-  const lack = L.lacksOf(near.ids, L.listOf(full, true), L.wordsIn(pages, true), L.versionOf(pages, others.map((f) => `${basename(f.as)} ${markOf(at(f.path))}`)))
+  const near = look(w, [...(parts.length ? searches(parts) : []), L.plain(seen.join('\n<p>'))], { least: 16, most: 30 })
+  const lack = L.lacksOf(near.ids, list, { within: L.wordsIn(seen), version: L.versionOf(sent, removed) })
+  if (lack) Object.assign(lack, { stray: pages.some((p) => L.strayIn(p.body)), names: [...sent.map((f) => f.name), ...removed.map((n) => `${n} taken away`)].slice(0, 20).join(', ') })
   // `hold` may be run by the page's reviewer, whose shell carries the chat's own number: what it showed lets no box of the chat by
   const told = ['ask', 'hold'].some((kind) => !L.unseen(known, w.looked, kind, w.now).length)
   // for its boxes, and for how much is said the next time: a store that cannot be written holds nothing up
-  try { w.s.note(w.session, [...known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })), ...(lack || w.hold || !parts.length ? [] : [{ kind: 'page' }])]) } catch { /* said whole again */ }
-  // a caption that asks is a question of its own, stopped once
-  if (!lack) { const r = asking(w, L.editParts(g.caption)); return r.deny ? r : { lane: 'looked' } }
+  const note = (es) => { try { w.s.note(w.session, es) } catch { /* said whole again */ } }
+  note(known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })))
+  if (!lack) {
+    // a caption that asks is a question of its own, stopped once; only then has the page gone up
+    const r = asking(w, caption)
+    if (!r.deny && !w.hold && parts.length) note([{ kind: 'page' }])
+    return r.deny ? r : { lane: 'looked' }
+  }
   return { lane: 'refused', rule: told ? 'R7' : 'R1', deny: told ? L.R7(near, lack, true, S.SCRIPT) : L.R1({ parts: parts.map((p) => p.ask), near, script: S.SCRIPT, list: L.listWords(lack, true, S.SCRIPT) }) }
 }
 
@@ -125,12 +135,12 @@ function order(w, tool) {
   const said = (words, ids) => L.heSaid(words, his, ids.length ? S.rulings(w).units.filter((u) => u.kind === 'ruling' && ids.includes(u.id)).map((u) => u.body.split(' | ')[2] ?? '') : [])
   const left = L.unanswered(prompt, named.finds, S.todayList(w.root), said), answers = L.saysIn(prompt), says = []
   if (left.length) says.push(L.R5(left, answers.filter((a) => !a.names.length).map((a) => a.line)))
-  // its list is taken out before anything else is read: twelve lines of it above "Draw …" hid the order itself
-  const first = L.orderFile(prompt), text = first ? read(first) : null, file = text === null ? null : L.offList(text), ask = L.offList(prompt), title = message ? '' : String(w.given.description ?? '')
+  // the lines that open with a ruling are its list, the rest its own words; every file it names is read for the rulings it names
+  const { own, list: lines } = L.orderOf(prompt), files = L.orderFiles(own).map((path) => ({ path, text: read(path) })).filter((f) => f.text !== null), file = (files.find((f) => /\.md$/i.test(f.path)) ?? files[0])?.text ?? null, title = message ? '' : String(w.given.description ?? '')
   let seen = false, rule = null
-  if (L.drawing(ask, file, message, title)) {
-    const part = L.orderPart(ask, file, title), its = L.listFiles(prompt), brief = L.briefFile(prompt), own = L.saysItself(ask) ? null : text ?? (brief && !its.includes(brief) ? read(brief) : null), said = [title, prompt, own ?? ''], all = [...said, ...its.map(read).filter(Boolean)]
-    const near = look(w, [part.text], { named: L.namedIn(said.join('\n')) }), lack = L.lacksOf(near.ids, L.listOf(all), L.wordsIn(said))
+  if (L.drawing(own, file, message, title)) {
+    const part = L.orderPart(own, file, title), list = L.listOf(lines), near = look(w, [part.text], { named: L.namedIn([title, own, ...list.tried, ...files.map((f) => f.text)].join('\n')) }), lack = L.lacksOf(near.ids, list)
+    if (lack) lack.stray = files.find((f) => L.strayIn(f.text))?.path
     if (lack) {
       const told = !L.unseen([part], w.looked, 'draw', w.now).length, room = L.ROOM - says.join('').length
       rule = told ? 'R7' : 'R6'; says.push(told ? L.R7(near, lack, false, S.SCRIPT, room) : L.R6(near, S.SCRIPT, room, L.listWords(lack, false, S.SCRIPT)))
