@@ -39,6 +39,18 @@ export function scaleOf(el: Element): number {
   return r > 0 ? r / w : 1
 }
 
+/** Is `el` on a page that is being drawn? False once it, or anything around it, is hidden — `display: none`, or a page kept
+ *  in the background (`content-visibility: hidden`, 02-shell.css `.page.doze`), whose insides keep the boxes they last had:
+ *  a check of its size would not see it. */
+function isDrawn(el: Element): boolean {
+  if (!el.isConnected) return false
+  for (let n: Element | null = el; n; n = n.parentElement) {
+    const cs = getComputedStyle(n)
+    if (cs.display === 'none' || cs.contentVisibility === 'hidden') return false
+  }
+  return true
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
 /** Move whatever scrolls `from` on one axis by `delta` SCREEN pixels: the nearest scroller first, what it cannot take
@@ -91,6 +103,10 @@ export type PinchOpts = {
   onStart?: () => void
   /** called once the pinch has ended, on every path (the lift, a cancel, the clean-up) — before the zoom is written */
   onEnd?: () => void
+  /** called after `onEnd`, in place of `apply`, where the page was left before the zoom was laid out ([PINCH-PAGE-LEFT]):
+   *  the zoom is dropped. `y` is where the page's own scroll stood as it began — with `scrollPage` the zoom had moved it, and
+   *  the page's keeper noted that as where he was. For a page kept in the background; one unmounted needs none. */
+  onLeft?: (y: number) => void
   /** called at each step of the fingers with the stretch just drawn: `k` times as big about the screen's `x`, then carried
    *  `dx` across — for a caller that must work out where something now stands, so that it never measures (D991) */
   onStretch?: (at: { k: number; x: number; dx: number }) => void
@@ -182,8 +198,12 @@ type Live = {
   lo: number
 }
 
+/** What `wirePinch` returns: the clean-up, and on it `drop` — for a page kept in the background, which calls it the moment
+ *  it is hidden ([PINCH-PAGE-LEFT]). */
+export type PinchOff = (() => void) & { drop: () => void }
+
 /** Wire a pinch on `opts.surface`. Returns the clean-up. */
-export function wirePinch(opts: PinchOpts): () => void {
+export function wirePinch(opts: PinchOpts): PinchOff {
   const max = opts.max ?? PINCH_MAX
   let live: Live | null = null
   const may = () => !opts.canStart || opts.canStart()
@@ -436,11 +456,30 @@ export function wirePinch(opts: PinchOpts): () => void {
        finding 2) */
     if (e.touches.length >= 2 && e.cancelable && (may() || (opts.blockTwo && opts.blockTwo()))) e.preventDefault()
   }
-  const finish = () => {
+  /* A ZOOM NOT YET LAID OUT IS DROPPED, in one place ([PINCH-PAGE-LEFT], 26 Dec 26 — a Ctrl+scroll and another tab pressed
+     before the notches had settled; two fingers down, and a third on a tab): the stretch comes off and that is all — no zoom
+     written, nothing scrolled, and the page told where its own scroll stood before it (`onLeft`). He comes back to the page
+     as it was before this zoom. Two callers: the page's own word that it was hidden (`drop` on what `wirePinch` returns —
+     a page kept in the background; it comes BEFORE anything measures that page, which while stretched reads every width k
+     times too big), and `finish` where the notches' wait or the lift got there before that word. (A page taken down
+     drops its zoom in the clean-up, with no word of where it stood.) After it, fingers still down find no zoom: their moves
+     stretch and scroll nothing and their lift lays nothing out — so long as the page's `canStart` refuses a new pinch
+     while it is hidden, as the Leave War's does. */
+  const drop = () => {
     const l = live; live = null
     if (!l) return
     unstretch(l)
-    if (!opts.target()) return
+    if (l.edge) opts.onLeft?.(l.edge.y0)
+  }
+  const finish = () => {
+    if (!live) return
+    const t = opts.target()
+    /* left in the middle of it, and nobody has said so yet: measured off a page no longer drawn the spot under the fingers
+       says nothing, and the scroll meant to bring it back would go to the page he went to (View-only Sched opened at its foot) */
+    if (t && !isDrawn(t)) { drop(); return }
+    const l = live; live = null
+    unstretch(l)
+    if (!t) return
     const z1 = clamp(l.z0 * l.k, l.lo, max)
     if (Math.abs(z1 - l.z0) >= 0.001) opts.apply(z1)
     /* bring the remembered spot back under where the fingers lifted — at a limit too, where the zoom did not change but
@@ -488,9 +527,9 @@ export function wirePinch(opts: PinchOpts): () => void {
   s.addEventListener('gesturestart', gesture as any)
   s.addEventListener('gesturechange', gesture as any)
   opts.wheel?.addEventListener('wheel', onWheel, { passive: false })
-  return () => {
+  const off = () => {
     opts.wheel?.removeEventListener('wheel', onWheel)
-    if (live) { unstretch(live); live = null }
+    if (live) { unstretch(live); live = null }   // (taken down: nobody is left to tell where its page stood — no `onLeft`)
     s.removeEventListener('touchstart', start)
     s.removeEventListener('touchmove', move)
     s.removeEventListener('touchend', end)
@@ -498,4 +537,5 @@ export function wirePinch(opts: PinchOpts): () => void {
     s.removeEventListener('gesturestart', gesture as any)
     s.removeEventListener('gesturechange', gesture as any)
   }
+  return Object.assign(off, { drop })
 }

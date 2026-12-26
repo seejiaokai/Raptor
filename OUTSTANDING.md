@@ -142,7 +142,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [LEAVE-CHANGE-STARTS-CLEAN] — his D3037 (1 Dec 26): any change to a leave removes its remarks and Document, warned first; the grid's Move and the Inputs window's date change keep them today — drawn first; not built.
 - [LW-OLD-FINDS-226] — five older Leave War faults chat 226's walk and reads found (Away line's run sum, lit silent Undo after a Delete, the midnight ring, a press outside an Inputs window, a member keeping the war-approved mark); not built.
 - [LW-NIGHT1223-OLDER] — small older Leave War faults the month-line walks and reads found (23 Dec 26; low, with the next Leave War batch).
-- [PINCH-PAGE-LEFT] — a page left in the last 0.2 seconds of a zoom: the zoom still finishes and scrolls the page he went to (five screens share it; older, from a code read of 23 Dec 26, low).
+- [ZOOM-OLDER-FAULTS] — zooming the Leave War out one notch in November jumps the grid towards December (ordinary, desktop); three rarer ones where a button is pressed in the middle of a zoom.
 - [LW-HOURS-BY-LENGTH] — his D2968 (29 Nov 26): a leave with set hours counts 0.5 or 1 by its length, not by which side of noon; his D3031: six hours or less a half day, more a whole day, the half by the side of noon its middle falls on; across noon built (PR 875); his D3046 (a leave wholly in one half by its length, a medical's leftover keeping its half) not built.
 - [LW-PERIODS-MANAGE] — his D2890, D2891 (28 Nov 26): "+ New period" at the top of the period list; delete or archive a period, its effects drawn and put to him first; not built.
 - [LW-MONTH-EDGES] — his D3022, D3024 (1 Dec 26): a thin cyan line down the grid where each month starts; chosen, not built.
@@ -733,8 +733,15 @@ From `raptor-port/docs/handpass/2026-12-23-lw-month-line.md`, each older than th
 11. Not a fault, left over from [LW-MONTH-EDGES]: the design guide's colour table is still to gain the cyan month line (D3024), a working-guide change with its two reads.
 **Place:** low, with the next Leave War batch; 8 first if it reproduces.
 
-### [PINCH-PAGE-LEFT] A page left in the middle of a zoom (from a code read, 23 Dec 26; not reproduced)
-Ctrl+scroll on the Leave War and press another tab within about 0.2 seconds, or put a third finger on a tab: `finish()` in `src/ui/pinchzoom.ts` still writes the zoom, measured off a page no longer drawn, and hands what is left of the scroll to the page he went to. The Leave War's month lines and outline right themselves on return (a browser test holds it). The design is ready: `finish()` returns when its page is not drawn, so he comes back to the grid as it was; its tests first, and nothing fixed if none fails. Shared by the Leave War, Quals, the board, the OIL tab and Balances. **Place:** low; its own small check across the five.
+### [ZOOM-OLDER-FAULTS] Four older faults of zooming, met by the walk of 26 Dec 26 (chat 598) — OPEN
+**What, each the same on `main`, walked:**
+1. **ORDINARY, desktop.** Leave War, November, the pointer in the middle of the grid, one Ctrl+scroll notch out: the grid jumps towards the year's end. Under the pointer 16 Nov becomes 8 Dec at 1100 wide, 23 becomes 29 Nov at 1440, 25 becomes 27 at 1536. Not when zooming in, nor from September or October.
+2. **Desktop.** Ctrl+scroll, then a month button within about 0.2 seconds: the press is lost, the grid stays on its month, zoomed. The jump measures a stretched grid and the zoom's end brings the old day back. The road is ready: the jump would end the zoom first, through `drop()` in `raptor-port/src/ui/pinchzoom.ts`, about 15 lines, once it is chosen whether that zoom is dropped or kept.
+3. **RARE, phone.** The Scheduler Board's desktop layout: pinch, press › while still holding, lift: the new day stays stretched until the next touch.
+4. **RARE, phone at 375 wide.** Leave War at its top, MAR, pinch out, press AUG while holding, lift: the grid stays stretched, and the next month press lands on January.
+
+Also seen: at 1440 wide an ordinary leave and return redraws the pinned date row a fraction of a pixel off; nothing reads wrong.
+**Pictures:** `D:/raptor-work/598/walks/zoom/pics/` (S1X, S7, P3, P6). **Place:** 1 first, by itself, medium; 2 to 4 with it.
 
 ### [LW-HOURS-BY-LENGTH] A leave with set hours counts as a half or a whole day by its length (his D2968; filed 29 Nov 26, chat 221) — OPEN
 - **His ruling, D2968:** "based on duration", answering his own "how does the app recognise if that input is 0.5 or 1?" about a set-hours leave. Today `leavewar/absences.ts` rowPortion counts it by the halves it touches (10:00–14:00 across noon = 1); medRowPortion already counts a medical by length (six hours or less = a half, its half the side of noon its middle falls on).

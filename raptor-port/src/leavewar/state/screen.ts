@@ -34,6 +34,17 @@ export function lwLeft(): void {
   listeners.forEach(fn => fn())
 }
 
+/* THE GRID LEFT IN THE MIDDLE OF A ZOOM ([PINCH-PAGE-LEFT], 26 Dec 26): the zoom is dropped, but while it ran it had moved the
+   page's own scroll with it (D1288), and that was noted as where he was. The pinch says here where the page stood before it
+   (ui/pinchzoom.ts `onLeft`); the next return to the grid takes it, once, in place of the noted one. */
+let beforeZoomY: number | null = null
+export function setLwBeforeZoomY(y: number): void { beforeZoomY = y }
+export function takeLwBeforeZoomY(): number | null {
+  const y = beforeZoomY
+  beforeZoomY = null
+  return y
+}
+
 export function subLwScreen(fn: () => void): () => void {
   listeners.add(fn)
   return () => { listeners.delete(fn) }

@@ -9642,6 +9642,18 @@ Pinned in `ui/board.test.tsx` (toggle + read-only mark) and
   at 0×0 it unmounts the FIXED bottom proxy scrollbar (`.mx-hbar` is React
   state fed by a rect), which keeps the geometry gate's "nothing leaks onto
   the Raptor pages" pin byte-true with the grid still in the DOM.
+- **Left in the middle of a zoom, the zoom is dropped** ([PINCH-PAGE-LEFT], 26 Dec 26). A Ctrl+scroll is laid out a moment
+  after its last notch and a pinch at its lift. If the grid is hidden before then — another page, or Approvals or Balances
+  in its place — the zoom ends there and then: `Matrix.tsx` hears it from `state/screen.ts` (`subLwScreen`, the word that
+  also ends a move) and calls `drop()` on its pinch (`ui/pinchzoom.ts`). The stretch comes off, no zoom is written, nothing
+  is scrolled, and fingers still down find no zoom. The drop comes before the leave's own `resize` (`LeaveWarPage.tsx`),
+  so no month is measured through a stretch (measured: left stretched, January to September stood in 1.27 times too wide
+  and the grid came back at August for November). `finish()` drops the same way where its wait or the lift reaches a
+  hidden page first; it asks whether the page is hidden (`isDrawn`), never the grid's size: a dozing grid keeps the boxes
+  it last had. He comes back to the zoom, the days and the place on the page he had before it. The page's place needs its
+  own note, as the zoom scrolls the page while it runs (D1288): `onLeft` → `state/screen.ts setLwBeforeZoomY`, taken once by
+  the return. Quals, the Scheduler Board, the OIL tab and Balances are taken down when left, which ends their zoom.
+  Pins: `src/ui/pinchzoom.test.ts`, `e2e/pinchzoom.spec.ts` "the Leave War left in the middle of a zoom".
 - **Global listeners must check they're the page showing** (bug-hunt fix,
   1 Sep 26). A document/window listener owned by a Leave War overlay now
   SURVIVES a tab switch — `Sheet.tsx`'s and `Chrome.tsx`'s capture-phase
