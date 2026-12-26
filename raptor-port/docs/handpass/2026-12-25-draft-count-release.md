@@ -167,6 +167,19 @@ Rule and its story: `raptor-port/docs/ui-contracts.md`, "Where it comes to rest"
 | `3-phone-crew-list-out.jpg`, `4-phone-crew-list-back.jpg` | a phone: the crew list out, and after the press |
 | `5-large-window-remark-new.jpg`, `6-large-window-remark-main.jpg` | the one rare case, beside `main` |
 
+### "N new", the last try (his D4580, D4583), 26 Dec 26, chat 600
+
+Built: the second redesign with its two-line cure (09185a8755), and a wave's In-time line cut in two (dc9a99257b), which both scenario designers found from the code, a test showed and a presser pressed on the real app and the live one (`D:/raptor-work/600/walks/press`).
+
+**Sizing (D607).**
+1. **Type:** A (one shared calculation), G (its answer after a publish, an Undo and a reload).
+2. **Only a walk can find:** a change made by a real control that writes no line, or one the count cannot read; the places disagreeing; two people's "seen" through sign-out and reload. **Carried by tests:** the arithmetic (`draft-count-fresh`, `changes-fresh`, `draft-count-fix4`), every kind of box through seven orders (`new-to-you.kinds.test.tsx`), 3,500 made-up two-person sessions (`new-to-you.random.test.tsx`).
+3. **The ledger:** this count's five earlier walks each found something real, and the breaker's part and the orders of publish and Undo found the most; the code readers found what no walk had thought to try. So the breaker has a third of the time.
+4. **Chosen:** 2 fresh Opuses in Claude's cloud, blind to each other, 14 steps (`raptor-port/docs/superpowers/briefs/2026-12-26-draft-count-new-walk.md`): A signs off, B is the second walker and the breaker. Desktop, and 8 steps again at phone size. About 45 minutes each, side by side. Nothing drawn has changed, so no fit look on the PC.
+5. **After:** the ledger's row.
+
+**Lessons (the order's §7.11):** 1 every step's "every place"; 2, 26, 28 A3; 3, 23b every Mark; 10 B4; 12 "every place"; 25 A1; 32, 33 "Judging". The rest concern gestures, layout, print or the keyboard, which this change does not touch.
+
 ## Reads
 
 080b750432 and ee2b1a3723 together: one fresh, blind Opus (`raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-simple-new-read-opus.md`), the security side with it: no fault on an ordinary day, findings 2 to 5. Astra's two seats owed from 27 Dec.
