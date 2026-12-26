@@ -33,7 +33,7 @@
 **Walker A, the strip (its first build, since taken out):** 14 of 14 steps pass, 186 checks, desktop 1536 and phone 402 (WebKit; finger drags in Chrome), 229 pictures, 14 minutes. B, R, both, cleared, refused ("TBC is not a time"), Undo and Redo to the ends, FLIES, CX, SC, BB, a retitled wave, an evening-before brief, two plans, a published day and its amendment, folded and open, then ten changes in any order.
 **Walker B, the crew list:** 11 of 12 steps pass, 521 pictures, 36 minutes. The list says the warning's own words before the drop, by press, by drag and by a finger; a minute either side of the limit; across the week's end. **Must not change, and did not, beside `main` built at 9596a2275 and given the same presses:** the ALL AVAIL count of 45, its names, OIL Earn, the desk's own hours, 863 reasons on 24 flying seats. **The one FAIL is older, the same on `main`:** the next day's rest is not asked for the first man on a line ([REST-FIRST-CREW-HINT]).
 
-**Seen, as built:** a man struck for two reasons shows the first only. A man already in breach that day is now struck on an empty standby line too, as he already was once somebody was seated.
+**Seen, as built:** a man struck for two reasons shows the first only. A man already in breach that day is now struck on an empty standby line too, as he already was once somebody was seated: Tuesday, a new SC, the 13:00 shift, nothing typed: Echo "crew rest — not clear until 11:10", because his own sim starts his day at 09:30. True, and the warning says the same after the drop; beside a 13:00 seat it reads oddly.
 
 | Picture, in `kept/2026-12-26-crew-strip/` | What it shows |
 |---|---|

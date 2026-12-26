@@ -3514,6 +3514,7 @@ with those in place before it is asked again (D1301's step 4). **Place:** after 
 1. *His busy time from the earliest of R, B and START, the waves as they are* (5d5a3ef261, the fix this item first named). A wave's band runs to the next wave's in-time, and a standby wave's starts at START, so his B always falls inside the band before: with B 17:00 he disappears from a 2nd wave down by 14:30, which he can fly. As common as the fault it cures.
 2. *A wave's real hours where a standby line flies* (315d926143, a fresh Fable's: `raptor-port/docs/superpowers/briefs/2026-12-26-crew-strip-redesign.md`). Right for flying waves, on 9,000 random days; but SC's two shifts were read as one block 07:00 to 19:00: a brief typed on the AM shift, and nobody is named under SC at all, where at least 10 men could take a shift. And a BB with no END typed names a man flying across it.
 **The same mismatch on ordinary days, jets alone (older):** 2nd wave in at 13:45 flying 16:45 to 18:10, 3rd wave in at 15:00: the strip ends the 2nd wave at 15:00, so it names the 3rd wave's pilots, and even the 2nd's own, as free to fly it.
+**Its cloud walk** (`claude/cloud-walk-598-crew-c`, 8 of 8 steps, 267 pictures) passed the second build and never asked SC's two shifts one by one: the third design's walk must. Its scripts and hours by the minute are of use.
 **First, his answer, with a picture:** should the strip go by each wave's (and each shift's) real hours for every man, jets too? It changes names and counts on ordinary days; recommended, because one rule for all is the only one that is right in every case above. **Then** the third design by a fresh Opus on extra thinking (D4551), asked shift by shift; its failing tests: `raptor-port/docs/superpowers/briefs/2026-12-26-crew-strip-finds.test.ts.txt`. High risk: two walkers, three readers. If he says standby lines only, the same design kept to them.
 **Not to be put to him:** ALL AVAIL counting such a man through his brief: D1045, as a jet's crew.
 
@@ -3523,8 +3524,8 @@ with those in place before it is asked again (D1301's step 4). **Place:** after 
 **Fix, his answer and a picture first:** recommended, a group "Free part of the day" giving each man's free hours (D2133 does this for the other squadron), used on no-wave days too.
 **Size:** small to medium. **Met again 24 Dec 26 (chat 569):** Ranger on an overseas duty 09:00 to 15:00, and three men on one 06:00 to 18:00, stand under "Available all day" on the same board (`D:/raptor-work/569/walks/mark-a/pics/A6-desk-2reload-board.png`).
 
-### [CREW-STRIP-WAVES] Two small faults in how Available crew names its waves (same walk; older)
-**What:** (1) a wave with every line cancelled keeps its band: Tuesday's BB 08:00, all CX, still cuts the morning at 08:00; ordinary waves too. (2) Folded, two night waves read "+3 night · +23 night".
+### [CREW-STRIP-WAVES] Three small faults in how Available crew names its waves (same walk; older)
+**What:** (1) a wave with every line cancelled keeps its band: Tuesday's BB 08:00, all CX, still cuts the morning at 08:00; ordinary waves too. (2) Folded, two night waves read "+3 night · +23 night". (3, met 26 Dec 26, chat 598; rare) Two waves in at the same minute: the first reads "13:45–13:45" and names its own crew as free.
 **Cause:** (1) `events.ts waveInTime` ignores a cancelled row and falls back to a cancelled formation's time; (2) `ui/html.ts availHTML` prints "night" in place of the wave's number.
 **Fix:** (1) `waveWindows` skips a wave with no live line, leaving the wave header's clock alone; (2) "+3 2nd wave · night", as the open strip says.
 **Size:** small. (2) needs a picture.
