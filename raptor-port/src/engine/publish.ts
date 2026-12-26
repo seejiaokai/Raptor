@@ -10,6 +10,7 @@ import { canonicalDiff, canonicalUnits, digest } from './canonical'
 import type { DeltaEntry, PendUnit } from './canonical'
 import { matchByPart, type InputMatch } from './ownparts';
 import { pendItemsOf, type InputChange } from './penditems'
+import { faceParts, type FacePart } from './faceparts'
 import type { Unit } from './units'
 import { unitsV2 } from './unitswitch'
 import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, unavRowKey, unavRowKeys, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
@@ -245,8 +246,9 @@ export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn
      `pplApart`: an input's own item whose people are counted apart, beside it — its words then say nothing of them */
   pp?: { p: string, role: 'on'|'off'|'move', from?: any }, pplApart?: boolean,
   /* only with the switch on (unitswitch.ts). `unit`: the unit the line is (units.ts), where the count is made of units.
-     `own`: the live record of a person's own part of an input (D4540), where the line is that */
-  unit?: Unit, own?: any };
+     `own`: the live record of a person's own part of an input (D4540), where the line is that. `face`: the one printed
+     thing of the day the line is about (faceparts.ts — D4205); none where nothing names what differs */
+  unit?: Unit, own?: any, face?: FacePart };
 /* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). OFF, as every
    build ships, both are the bodies of before, kept whole; ON, both count through units.ts (penditems.ts). Every reader of
    a count comes through here and none asks which one answered. */
@@ -254,7 +256,7 @@ type LoadEdits={di:number,after:any,put:any[],filOf:(p:any)=>any,relands:(id:any
 const counting=()=>unitsV2()?{items:dayPendingItemsByUnit,load:loadEditsByUnit}:{items:dayPendingItemsBefore,load:loadEditsBefore};
 export function dayPendingItemsIn(sc:any,di:any,weekKey?:any):PendItem[]{return counting().items(sc,di,weekKey);}
 /* ON: the day's content and its changed inputs in the units of the owner's rulings (penditems.ts — D4165, D4166, D4308,
-   D114), then the OIL line, the Logic-values line, the warnings entry and each hidden warning, one each as before. */
+   D114), then the OIL line, the Logic-values line, what the day prints (dayFaceItems) and each hidden warning, one each. */
 function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
   if(!((sc&&sc.dayOK)||{})[di])return [];
   const ver=dayCurVerIn(sc,di,weekKey), snap=ver!=null?daySnapIn(sc,di,ver,weekKey):null;
@@ -292,9 +294,25 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
     const first=fold?lineOf((u:any)=>u.own&&String(inpId(u.own)))||lineOf(inputIdOf)||items.find((u:any)=>!!u.val):null;
     if(first)first.oilFold=true; else oil.forEach((e:any)=>items.push(one('oil',e)));}
   oilAll.forEach((e:any)=>{if(String(e.addr).startsWith('oilrv:'))items.push(one('oil',e));});
-  if(sc===SCHED){warnDelta(di).forEach((e:any)=>items.push(one('warn',e)));
-    hidePending(di).forEach((x:any)=>items.push(one('hide',x.entry,[`warnline:${x.k}`])));}
+  if(sc===SCHED){const hides=hidePending(di);
+    warnDelta(di).forEach((e:any)=>items.push(...dayFaceItems(di,snap,one('warn',e),!items.length&&!hides.length)));
+    hides.forEach((x:any)=>items.push(one('hide',x.entry,[`warnline:${x.k}`])));}
   return items;}
+/* ON: THE ONE STORED ENTRY OF WHAT THE DAY PRINTS (warnDelta), OPENED (D4205, D4208): a person whose printed marks differ, the
+   brief setting, each warning kept with the issue: one item each (faceparts.ts). The entry itself is not touched: the four
+   signatures bind to it. `entry`: the item it is as a whole. `alone`: nothing else waits on the day. A setting that moves no
+   brief this day prints any more (every flight it moved has a typed one now, or is off) is no change of its own (D4205), and is
+   said only where the day would otherwise read 0. Where nothing names what differs (rings alone) the whole entry is the item. */
+function dayFaceItems(di:number,snap:any,entry:PendItem,alone:boolean):PendItem[]{
+  const kept=(w:any)=>{const names=w.cs||warnCallsigns(w); return (((w.byDay&&w.byDay.warns)||[]) as any[]).map((x:any)=>({warn:x,key:warnKeyOf(x,names)}));};
+  const cmpRv=!!snap.rv&&faceRuleValsCompared(snap.d);
+  const all=faceParts({di,issued:snap.d,live:DAYS[di],was:kept(snap.w),now:kept(HOOKS.warnNow!(di)),
+    pa:snap.pa||null,paNow:snap.pa?peopleAttrsNow(snap.pa,dayIso(CURWEEK,di),snap):null,
+    lead:cmpRv?snap.rv.briefLead:null,leadNow:cmpRv?faceRuleVals(snap.d).briefLead:null});
+  if(!all.length)return [entry];
+  const moved=all.filter(p=>p.kind!=='brief'||p.flights.length>0);
+  const name=(p:FacePart,i:number)=>p.kind==='person'?p.id:p.kind==='brief'?p.kind:'kept.'+i, aspect={person:'print',brief:'brief',kept:'kept'} as const;
+  return (moved.length||!alone?moved:all).map((p,i)=>({...entry,face:p,unit:{...entry.unit!,item:entry.unit!.item+'.'+name(p,i),aspect:aspect[p.kind]}}));}
 /* OFF: today's body, whole and as it was. */
 function dayPendingItemsBefore(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
   if(!((sc&&sc.dayOK)||{})[di])return [];
@@ -933,14 +951,16 @@ export function warnCallsigns(w:any):any{const out:any={};
 export function warnMsgKey(msg:any,cs:any):string{let m=String(msg||'');
   Object.keys(cs||{}).sort((a,b)=>String(cs[b]).length-String(cs[a]).length).forEach((id:any)=>{ const c=String(cs[id]||''); if(c)m=m.split(c).join('@'+id); });
   return m;}
+/* all that is compared of one warning. A SANS line's note words (`crewWhy`, owner D2753) are never compared: they name a
+   posting's start while it has not run and the line does not, so a posting running would read as "warnings on this day
+   changed" (chat 208's reads) */
+function warnKeyOf(x:any,names:any):string{const {crewWhy,...r}=x; void crewWhy; return stableJson({...r,msg:warnMsgKey(r.msg,names)});}
 /* the key a warnings slice is compared on: every warning that freezes (sorted, so the validator's order never reads as
    a change) and the rings, flags and dashes they raise — a live warning's marks are in neither side (warnSliceOf) */
 export function warnSliceKey(w:any,cs?:any):string{
   if(!w)return '';
   const names=cs||w.cs||warnCallsigns(w);
-  /* a SANS line's note words (`crewWhy`, owner D2753) are never compared: they name a posting's start while it has not
-     run and the line does not, so a posting running would read as "warnings on this day changed" (chat 208's reads) */
-  const warns=((w.byDay&&w.byDay.warns)||[]).map((x:any)=>{ const {crewWhy,...r}=x; void crewWhy; return stableJson({...r,msg:warnMsgKey(r.msg,names)}); }).sort();
+  const warns=((w.byDay&&w.byDay.warns)||[]).map((x:any)=>warnKeyOf(x,names)).sort();
   /* the next-day crew-rest / run mark is not compared — it stays live (owner, D183) */
   return stableJson({warns,sev:w.sev||{},chip:w.chip||{},dash:w.dash||{}});}
 const WKEY=new WeakMap<any,string>();

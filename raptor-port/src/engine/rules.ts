@@ -216,7 +216,7 @@ export function rulesCheckedOffCount(){
    T7, D4191 "remember who last changed each OIL setting and when"). The stored record carries a third part beside `v` and
    `s`: `by[key] = {t, who, pid}` — the time of the save that last moved that value, the person's name as it was then and
    his id under it (D1589), the change history's own three (editlog.ts ELogRow). A setting never changed since this was
-   built has none (blank). No reader on screen yet.
+   built has none (blank). On screen: the brief setting's line under "To go out" (ui/pendlist.ts), with the new count on.
    The keys: the brief lead, and each value oil.ts oilRuleValsNow reads (rulewho.test.ts holds the two lists to each other). */
 export const RULE_WHO_KEYS=['briefLead','reportLead','debrief','oilFullMin','fltLen'] as const;
 /* the names a stored record holds, each checked: storage is untrusted, as rulesLoad says */
@@ -225,6 +225,8 @@ export function ruleWhoIn(r:any):NonNullable<RuleOverrides['by']>{
   RULE_WHO_KEYS.forEach((k:any)=>{const m=Object.prototype.hasOwnProperty.call(b,k)?b[k]:null;
     if(m&&typeof m.t==='number'&&isFinite(m.t)&&typeof m.who==='string')out[k]={t:m.t,who:m.who,pid:typeof m.pid==='string'?m.pid:null};});
   return out;}
+/* …and of the squadron in view, whose schedule a "To go out" line is about (ui/pendlist.ts) */
+export const ruleWhoNow=()=>ruleWhoIn(store.get('rules',null));
 /* a number value as a stored record gives it: the override inside its range, else the standard — rulesLoad's own reading */
 const ruleNumIn=(r:any,k:any)=>{const n=r&&r.v&&r.v[k],sp=RULE_SPEC[k];
   return typeof n==='number'&&isFinite(n)&&n>=sp.lo&&n<=sp.hi?n:RULE_STD.v[k];};

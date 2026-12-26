@@ -3673,12 +3673,24 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
     An input deleted and filed again that is told as one edit has one row, the old and the new.
     What its landing writes on its row is never a second change. The day's OIL line (with its fold, which takes a part's
     own record, and one an input became, as that input's change; the words go on the line of the record that moved it), the
-    Logic-values line, the warnings entry and each hidden warning are 1 each, as today. The list is empty exactly when
-    `dayDelta` is. An input's times and words are told apart by `inputs.ts inpWhenKey` and `inpWhatKey`: two inputs have the
+    Logic-values line and each hidden warning are 1 each, as today. The list is empty exactly when
+    `dayDelta` is.
+    **What the day prints (D4205, D4208; step 2b, 26 Dec 26)** is opened: `publish.ts warnDelta` goes on storing its ONE `warn:<day>`
+    entry, with the same address and fingerprints, so what the four signatures bind to does not move; only
+    `publish.ts dayFaceItems` opens it, through `faceparts.ts faceParts`. Each person whose printed marks differ is 1, all his marks
+    together (CAT, seat, ground crew, SANS on the day's own date, SXO, posted out where the issue named him); the brief setting is 1
+    where it moves a brief the day prints; each warning kept with the issue that appeared, was cleared or changed is 1. The same
+    warning is known again by its rule, its people and what it is about (a clash's two items, a SANS line's event, an In-time note's
+    wave), one for one, so two worded alike are two. Rings and flags add nothing, nor does a live warning (D185). A setting whose
+    every flight has since been given a brief or taken off adds nothing beside another change. An entry nothing names (rings alone)
+    is still 1, "What this day shows — changed". Each item carries the part it is (`PendItem.face`) and `ui/pendlist.ts ofFace`
+    words that very part (DR5 of D4295), so the lines and the number are one. The setting's line says who last moved it and when,
+    from the Logic record (`rules.ts ruleWhoNow`), blank where it is not known (D4293 T7).
+    An input's times and words are told apart by `inputs.ts inpWhenKey` and `inpWhatKey`: two inputs have the
     same `inpDetailKey`, their people aside, exactly when both parts are the same, so a field added to that key is added to
     one of the parts. The lines (`ui/pendlist.ts unitWords`): each case is written out there, with the few that keep the older
     words and why; what the day earns is said on whichever line it folded into (D45). An amendment issued this way stores `uv: 2` beside `units` and `ukinds`, and is never recounted.
-  Tests: `engine/unitswitch.test.ts`, `ui/unitswitch-doors.test.tsx`, `ui/unitswitch-lines.test.tsx`, `ui/unitswitch-words.test.tsx`. What OFF must go on giving is
+  Tests: `engine/unitswitch.test.ts`, `ui/unitswitch-doors.test.tsx`, `ui/unitswitch-lines.test.tsx`, `ui/unitswitch-words.test.tsx`; what the day prints: `ui/pendprint.test.tsx`, `engine/faceparts.test.ts`. What OFF must go on giving is
   `testing/pendbefore.ts`, written from the code before the switch and never written again.
 - **The unit in force today (the switch OFF; D109, AM23).** Every count of a published day's waiting changes reads ONE body,
   `publish.ts dayPendingItems`: the same comparison publication uses (`dayDeltaIn` — the canonical diff against the

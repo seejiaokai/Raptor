@@ -1482,7 +1482,11 @@ programme → deleted", D114). When the same edit moved what the day earns, the 
 with it". An input line whose edit re-landed a request's row on the day takes the view to that row (F4); one with no
 row (a leave) is a still line. What the day shows, judged today against what it went out with, is ONE line: "<the
 warning> — new / cleared", "<Callsign> · CAT A → B" (or seat, ground crew, SANS, SXO, posted out), "A blank brief — its
-suggested lead 140 min → 90 min", or "What this day shows" with a line for each (Astra's code read #4) — no tap. The
+suggested lead 140 min → 90 min", or "What this day shows" with a line for each (Astra's code read #4) — no tap. (With the new count on, not live —
+`engine-rules.md` "The pending count's unit" — each of these is a line and a change of its own, as drawn on DR5, D4295:
+"Ranger · CAT  C → B", or "Ranger" over a row for each of his marks, "Posted out" first; "Suggested briefs changed" over the
+setting old → new and its flights, over five of them shortened, the line opening to all, with who changed the setting and
+when; a warning headed by its people, its words ending "· appeared", "· cleared" or "· changed".) The
 warnings that stay LIVE on a published face (a crew-rest breach, the 7-day run, a lapsed qualification, the OIL
 warnings — D184, D185; `engine-rules.md` §Publishing) are never on it: the face shows them at once. The Amendments
 panel counts "N input changes" and names "what the published day shows changed" (F6).

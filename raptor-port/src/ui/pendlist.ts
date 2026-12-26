@@ -27,6 +27,7 @@ import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, i
 import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
+import type { FacePart } from '../engine/faceparts'
 import { ELOG, elogWhen, elogWho, keyLabel, rowTouches, weekDates } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
@@ -35,9 +36,9 @@ import { offDay } from '../engine/ownparts'
 import { isoDayWords } from '../engine/weekstash'
 import { oilEvidence, oilKeptVals, oilRuleShift } from '../engine/oilev'
 import { oilRuleValsNow } from '../engine/oil'
-import { RULE_SPEC, ruleFmt } from '../engine/rules'
+import { RULE_SPEC, ruleFmt, ruleWhoNow } from '../engine/rules'
 import { standsOn } from '../engine/overlay'
-import { esc, CURPAGE, SBDAY } from '../state/view'
+import { esc, escMsg, CURPAGE, SBDAY } from '../state/view'
 
 let items: PendItem[] = []
 /* the per-row places of a multi-row line (several placeholders' crowds), by "item.row" — read by the click */
@@ -150,7 +151,8 @@ const FIL: any = { '': 'not on the programme', g: 'on the programme', u: 'under 
 /* `lines` (only with the switch on — engine/unitswitch.ts): every changed box of the one unit, each old → new, or `said`,
    words with no old and new to them. Drawn in place of `from` and `to`, which then hold all of them together. */
 type Line = { label?: string; from?: string; to?: string; said?: string }
-type Words = { where: string; from: string; to: string; who: string; when: string; jump: boolean; edited?: boolean; lead?: string[]; lines?: Line[] }
+/* `all` (with `lines`): the whole of a list a line shortens, which the line opens to */
+type Words = { where: string; from: string; to: string; who: string; when: string; jump: boolean; edited?: boolean; lead?: string[]; lines?: Line[]; all?: { head: string; names: string[] } }
 /* a request's filing entry in words: whose request, what it is, where it stood → where it stands. A request DELETED on
    the Inputs page is no longer there to name — its row, when the change has one, still carries whose and what (the
    landing mints the row from the request: who, the type, the remarks), so the line names it from the row and says it was
@@ -191,6 +193,7 @@ function lastEdit(keys: string[]) {
    a leave filed after publishing named nobody and sorted below older work). The input's id comes from engine/publish.ts
    inputIdOf, the one place a pending item's address is read back to its input. */
 function editRowOf(di: number, it: PendItem) {
+  if (it.face) return faceEdit(it.face)
   /* (a person's own part, only with the switch on: his own record's line before the shared input's) */
   for (const id of [it.own && String(inpId(it.own)), inputIdOf(it)]) {
     if (!id) continue
@@ -334,6 +337,46 @@ function qualsLine(id: any, f: string) {
     if (r.fld === 'posting' && BY_POSTING.has(f)) return r
   }
   return null
+}
+/* WHO CHANGED ONE PRINTED THING, AND WHEN (only with the switch on): a person's marks, the newest Quals line among those that
+   changed; the brief setting, whoever last moved it, from the Logic record itself (engine/rules.ts ruleWhoNow — D4293 T7). A
+   warning is nobody's: the change that raised it has its own line. */
+function faceEdit(f: FacePart): { t: number, who?: any, pid?: string | null } | null {
+  if (f.kind === 'brief') return ruleWhoNow().briefLead ?? null
+  if (f.kind !== 'person') return null
+  return (f.marks || []).map(m => qualsLine(f.id, m.mark)).reduce((a, b) => !a || (b && b.seq > a.seq) ? b : a, null)
+}
+/* …AND WHAT ITS LINE SAYS, as drawn on DR5 (D4295): a person with one mark changed is headed by both, with more by himself; the
+   brief setting names its flights, the first three and how many more where there are over five, and opens to them all; a
+   warning is headed by its people, in today's callsigns, and ends in what became of it. */
+const MARKW = { archived: '', q: 'CAT', seat: 'Seat', pers: 'Ground crew', san: 'SANS', sxo: 'SXO' }
+const FLIGHTS_IN_FULL = 5, FLIGHTS_FIRST = 3
+function ofFace(di: number, f: FacePart, by: By): Words {
+  const say = (where: string, lines: Line[]): Words => ({ where, ...by, ...boxes(lines) })
+  if (f.kind === 'person') {
+    if (!f.marks) return say(cs(f.id), [{ said: 'No longer on the roster' }])
+    const v = (z: any) => typeof z === 'boolean' ? (z ? 'yes' : 'no') : (z == null || z === '' ? '—' : String(z))
+    const lines = f.marks.map((m): Line => m.mark === 'archived' ? { said: m.to ? 'Posted out' : 'No longer posted out' } : { label: MARKW[m.mark], from: v(m.from), to: v(m.to) })
+    const one = lines.length === 1 ? lines[0]! : null
+    return one?.label ? say(`${cs(f.id)} · ${one.label}`, [{ from: one.from, to: one.to }]) : say(cs(f.id), lines)
+  }
+  if (f.kind === 'brief') {
+    const names = f.flights.map(a => itemName(a, DAYS)), long = names.length > FLIGHTS_IN_FULL
+    const short = long ? `${names.slice(0, FLIGHTS_FIRST).join(', ')} and ${names.length - FLIGHTS_FIRST} more` : names.join(', ')
+    const w = say('Suggested briefs changed', [{ label: 'Brief before take-off', from: ruleFmt('briefLead', f.from), to: ruleFmt('briefLead', f.to) }, ...(short ? [{ said: short }] : [])])
+    return long ? { ...w, all: { head: 'Flights', names } } : w
+  }
+  const snap: any = daySnapOf(di, dayCurVer(di)), kept = snap?.w?.cs || {}
+  const names = [...new Set<string>((f.warn.who || []).map(String))].map(id => PEOPLE[id] ? cs(id) : kept[id] || id)
+  const words = String(f.warn.msg || f.warn.code || 'A warning')
+  return say(names.join(', ') || 'Warning', [{ said: `${f.how === 'cleared' ? inCallsignsNow(words, kept) : words} · ${f.how}` }])
+}
+/* a warning the version kept, with each callsign it went out under as it is today (publish.ts warnMsgKey folds each to its
+   person: two who have changed names with each other stay themselves) */
+function inCallsignsNow(words: string, kept: Record<string, string>): string {
+  const ids = Object.keys(kept).filter(id => PEOPLE[id] && cs(id) !== kept[id])
+  if (!ids.length) return words
+  return ids.sort((a, b) => b.length - a.length).reduce((t, id) => t.split('@' + id).join(cs(id)), warnMsgKey(words, Object.fromEntries(ids.map(id => [id, kept[id]]))))
 }
 function faceWords(di: number): Words & { rows?: CrowdRow[] } {
   const snap: any = daySnapOf(di, dayCurVer(di)), w: any = snap && snap.w
@@ -581,7 +624,8 @@ function ofContent(di: number, it: PendItem, by: By): Words {
 }
 /* WHICH ITEMS KEEP THE OLDER WORDS (pendItemWords, below), AND WHY. All others are worded above, and none falls through:
    · an order of rows, waves or jets: "Order changed · waves" is all there is to say (the record holds no names);
-   · what the day earns, the changed Logic values, the warnings and a hidden warning: no part of them is a unit's box;
+   · what the day earns, the changed Logic values and a hidden warning: no part of them is a unit's box;
+   · what the day prints, where nothing names what differs: "What this day shows — changed" (named, it is a `face`: ofFace);
    · a row, a wave, a jet or a block of the scheduler's own added or removed whole: "Programme · SAFETY · item — added";
      and an input's row alone, its record as it was: "Safety brief — on the programme → removed";
    · the same people of a list in another order: "MASS BRIEF — order changed". */
@@ -589,6 +633,7 @@ const olderWords = (it: PendItem) => it.kind === 'move' || it.kind === 'oil' || 
   || (!it.pplApart && (it.unit!.aspect === 'add' || it.unit!.aspect === 'remove') && !it.unit!.boxes[0]?.addr.startsWith('dn:'))
   || (it.kind === 'people' && !!it.order)
 function unitWords(di: number, it: PendItem): Words | null {
+  if (it.face) return ofFace(di, it.face, { ...whoWhen(editRowOf(di, it)), jump: false })
   if (!it.unit || olderWords(it)) return null
   const edit = editRowOf(di, it), by = { ...(edit || inputIdOf(it) ? whoWhen(edit) : { who: 'earlier', when: '' }), jump: it.jump.length > 0 }
   const w = it.unit.aspect === 'who' ? ofPerson(di, it, by) : it.pplApart ? ofInput(di, it, by) : ofContent(di, it, by)
@@ -832,7 +877,7 @@ const RANK = (it: PendItem) => {
   return 6
 }
 /* one changed box of a unit, in the list's own parts, each escaped (exported for its test alone) */
-export const lineHTML = (l: Line) => `<span class="pl-chg">${l.said != null ? esc(l.said) : (l.label ? esc(l.label) + ' · ' : '')
+export const lineHTML = (l: Line) => `<span class="pl-chg">${l.said != null ? escMsg(l.said) : (l.label ? esc(l.label) + ' · ' : '')
   + (l.from ? `<s>${esc(l.from)}</s>` : '') + (l.from && l.to ? ' → ' : '') + (l.to ? `<b>${esc(l.to)}</b>` : '')}</span>`
 export function pendListHTML(di: number): string {
   /* NEWEST FIRST (the owner's D119, 25 Sep 26 — "Shouldn't the latest change for pending be at the top? Just like
@@ -871,6 +916,9 @@ export function pendListHTML(di: number): string {
           + `${r.note ? `<span class="pl-note">${esc(r.note)}</span>` : ''}</button>`).join('')
         + `</div>`
     }
+    /* a line that shortens a list opens to the whole of it (DR5, brief-long): the browser's own fold, so it needs no click
+       handler. (tabindex: the Board's round of Tab knows a stop by it — ui/boardescape.ts) */
+    if (w.all) return `<details class="pl-item still pl-more"><summary tabindex="0">${body}</summary><span class="pl-all"><b>${esc(w.all.head)}</b><span>${w.all.names.map(esc).join(' · ')}</span></span></details>`
     return w.jump
       ? `<button class="pl-item" data-plix="${i}" title="Go to this change">${body}</button>`
       : `<div class="pl-item still" title="This change has no place of its own on the schedule to go to">${body}</div>`
