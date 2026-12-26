@@ -51,6 +51,8 @@ and signatures; Undo across two people; the opening of an empty or slow database
 page is open; earned leave following a published day; two squadrons sharing a line; a Teams message sent by a change. A phone was tried
 only for the Teams message. His workplace's real roles, limits and speed cannot be shown by a test account at all.
 
+**Things that happen by themselves on a later date, with nobody signed in** (a posting out on its date): his question of 26 Dec 26, to chat 599. Try M3 of `raptor-port/docs/superpowers/plans/2026-12-14-db-limits-test-tries.md`, widened that day; wanted before the trial ends, about 7 Jan 27. To come.
+
 **So for a design not yet built (D3402):** nothing tried so far came out as "not possible".
 
 Full results: `D:/raptor-work/592/` (`STATE.md`, the three `results/` folders, `five-tests-report.md`), on his PC only.
