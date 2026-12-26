@@ -1,0 +1,265 @@
+/* Trial only. One shared stream per plan, meeting and issue. Front is a derived
+   index of the selected versions. Stable identities, never the history's words. */
+import { DAYS } from '../engine/data'
+import { curDraftId, dayDrafts } from '../engine/drafts'
+import { dayApproved } from '../engine/publish'
+import { INPUTS, inputSpanIso, remarkParts, idsOf } from '../engine/inputs'
+import { weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { whoId } from '../engine/people'
+import { parseHM } from '../engine/time'
+
+type Any = any
+type Facts = Map<string,string>
+type Kind = 'do'|'undo'|'redo'
+type Step = { seq:number; by:string; op:number; kind:Kind; set:[string,string][]; switchTo?:string; selected?:Stream }
+const keys = (a:Facts,b:Facts) => new Set([...a.keys(),...b.keys()])
+const delta = (a:Facts,b:Facts):[string,string][] => [...keys(a,b)].filter(k=>a.get(k)!==b.get(k)).map(k=>[k,b.get(k)||''])
+const put = (m:Facts,k:string,v:string) => { if(v) m.set(k,v); else m.delete(k) }
+const time = (k:string) => /^(str|end|to|ld|br|rl|atime|s|e|till|allday)$/.test(k)
+const person = (p:Any) => String(whoId(p)||p||'')
+const members = (m:Facts,r:string,list:Any[]) => { for(const p of list.map(person).filter(Boolean)) m.set(r+'|@'+p,p) }
+// In this fixture In-times are strings. Distinguish membership from relative order.
+// Real text edits need permanent line ids. Order compares only surviving pairs.
+function schedule(d:Any):Facts {
+  const m:Facts=new Map()
+  function rows(arr:Any[],group:string,up='-') {
+    const earlier:string[]=[]
+    for(const x of arr||[]){
+      if(x.src) continue // mirrored meeting handled once at its source
+      const r=x.rid
+      if(!r) throw Error('unaddressed row '+group)
+      m.set(r+'|+',up)
+      for(const other of earlier) m.set([other,r].sort().join('~')+'|>'+group,other)
+      earlier.push(r)
+      for(const k of ['label','prog','sub','str','end','rmks','role','t','cs','msn','to','ld','br','rl','area','atime','cx','cxr','flag','info','night','shift']){
+        if(!x[k] || (k==='cx' && x.aircraft)) continue
+        m.set(r+'|'+k,String(time(k)?parseHM(x[k])??x[k]:x[k]))
+      }
+      if(Array.isArray(x.who)) members(m,r,x.who)
+      else if(group==='allhands') members(m,r,[x.who])
+      else if(x.who) m.set(r+'|@who',person(x.who))
+      for(const k of ['id','p','w']) if(x[k]) m.set(r+'|@'+k,person(x[k]))
+      if(x.intimes){
+        const lines:string[]=[]
+        for(const s of x.intimes){
+          let key=encodeURIComponent(s).replace(/~/g,'%7E')
+          while(lines.includes(key)) key+='#'
+          m.set(r+'|in:'+key,'1')
+          for(const other of lines) m.set(r+'|sort:'+ [other,key].sort().join('~'),other)
+          lines.push(key)
+        }
+      }
+      for(const g of ['formations','aircraft','rows']) if(x[g]) rows(x[g],r+g,r)
+    }
+  }
+  for(const g of ['waves','dutywaves','allhands','ground','notes']) rows(d[g],g)
+  for(const g of ['amt','oft']) rows(d.sims?.[g],g)
+  return m
+}
+function meetings(week:string[]){
+  const out=new Map<string,Facts>()
+  for(const x of INPUTS as Any[]){
+    if(!x.iid || x.acc==='r') continue
+    const span=inputSpanIso(x)
+    if(!span) continue
+    const m:Facts=new Map([['+', '1']])
+    week.forEach((date,d)=>{ if(date>=span[0] && date<=span[1]) m.set('#'+d,'1') })
+    const {words,till}=remarkParts(x)
+    for(const [k,v] of Object.entries({words,till,title:x.title,type:x.type,s:x.s,e:x.e,allday:x.allday,cx:x.cx?'x'+(x.cxr||''):''}))
+      if(v!==undefined && v!==null && v!==false && v!=='') m.set(k,String(v))
+    members(m,'',idsOf(x))
+    out.set(x.iid,m)
+  }
+  return out
+}
+class Stream {
+  steps:Step[]=[]
+  marks=new Map<string,number>()
+  now:Facts
+  constructor(readonly base:Facts){ this.now=base }
+  fork(){
+    const s=new Stream(this.base)
+    s.now=this.now; s.steps=this.steps.slice(); s.marks=new Map(this.marks)
+    return s
+  }
+  // On demand. Undo retracts this user's own assignments since Mark. If
+  // the original was marked, the undo is itself a known write.
+  read(by:string,through=Infinity):{pic:Facts;touched:Set<string>;last:Facts}{
+    const at=this.marks.get(by)??0
+    const pic=new Map(this.base), touched=new Set<string>()
+    let last:Facts=this.base
+    const skip=new Set<number>(), ignored=new Set<Step>()
+    for(let i=this.steps.length-1;i>=0;i--){
+      const s=this.steps[i]!
+      if(s.seq>through) continue
+      if(s.seq<=at) break
+      if(s.by!==by) continue
+      if(s.kind==='undo' && this.steps.some(t=>t.seq>at && t.seq<s.seq && t.op===s.op && t.by===by && t.kind!=='undo')){
+        skip.add(s.op); ignored.add(s)
+      }else if(skip.has(s.op)) {
+        ignored.add(s)
+        if(s.kind==='redo') skip.delete(s.op)
+      }
+    }
+    const real=new Map(this.base)
+    for(const s of this.steps){
+      if(s.seq>through) break
+      if(!this.now.size) last=new Map(real)
+      for(const [k,v] of s.set) put(real,k,v)
+      if(s.seq<=at || s.by===by && !ignored.has(s)){
+        if(s.selected && s.seq>at){
+          // My switch chooses the comparison point. It cannot mark any of
+          // the contents seen, even transiently. Only the plan's prior
+          // bookmark and my actual assignments belong on the heading.
+          const known=s.selected.read(by,s.seq)
+          pic.clear(); known.pic.forEach((v,k)=>pic.set(k,v))
+          touched.clear(); known.touched.forEach(k=>touched.add(k))
+          continue
+        }
+        for(const [k,v] of s.set){
+          put(pic,k,v)
+          if(s.seq<=at) continue
+          if(k==='+') touched.clear()
+          if(k.includes('~') && k.includes('|>')) continue
+          let r=k.split('|')[0]!
+          if(k.endsWith('|+') && !v) touched.delete(r)
+          while(real.has(r+'|+')){ touched.add(r); r=real.get(r+'|+')! }
+          if(real.has('+')){
+            touched.add('+')
+            // She can miss each occurrence she worked on. Only her own
+            // removal of that occurrence cancels this evidence.
+            if(k.startsWith('#')&&!v) touched.delete(k)
+            for(const date of real.keys()) if(date.startsWith('#')) touched.add(date)
+          }
+        }
+      }
+    }
+    return {pic,touched,last}
+  }
+}
+function group(out:Set<string>, id:string, diff:[string,string][],before:Facts){
+  const removed:string[]=[],added:string[]=[]
+  for(const [k,v] of diff){
+    const f=k.split('|').at(-1)!
+    if(f.startsWith('@')){
+      if(before.get(k)) removed.push(before.get(k)!)
+      if(v) added.push(v)
+    }else out.add(id+':'+(time(f)?'time':f.startsWith('sort:')?'sort':f.startsWith('in:')?'in':'words'))
+  }
+  return {removed,added}
+}
+function scheduleNews(streams:Stream[],by:string,out:Set<string>){
+  // Merge evidence before counting. A whole addition on this plan also
+  // covers edits found through the day heading, and conversely.
+  const whole=new Set<string>(), curr=streams[0]!.now, parents=new Map(curr)
+  const views=streams.map(s=>{
+    const {pic,touched}=s.read(by)
+    const diff=delta(pic,curr)
+    for(const r of touched) if(!curr.has(r+'|+')) whole.add(r)
+    for(const [k] of diff) if(k.endsWith('|+')) {
+      whole.add(k.slice(0,-2))
+      if(!curr.has(k)) parents.set(k,pic.get(k)!)
+    }
+    return {pic,diff}
+  })
+  const parent=(r:string)=>parents.get(r+'|+')
+  for(const {pic,diff} of views){
+  const rows=new Map<string,[string,string][]>()
+  for(const [k,v] of diff){
+    const [r,f]=k.split('|') as [string,string]
+    if(f==='+') whole.add(r)
+    else if(f.startsWith('>')){ if(v && pic.has(k)) out.add(f) }
+    else if(f.startsWith('sort:') && !(v && pic.has(k))) continue
+    else { if(!rows.has(r)) rows.set(r,[]); rows.get(r)!.push([k,v]) }
+  }
+  const covered=(r:string|undefined):boolean=>!!r && (whole.has(r)||covered(parent(r)))
+  for(const r of whole) if(!covered(parent(r))) out.add('row:'+r)
+  const pairs=new Map<string,ReturnType<typeof group>>()
+  for(const [r,list] of rows) if(!covered(r) && curr.has(r+'|+')) pairs.set(r,group(out,r,list,pic))
+  // Match a move before pairing replacements in one place.
+  for(const [r,a] of pairs) for(let i=a.removed.length-1;i>=0;i--){
+    const man=a.removed[i]!
+    for(const [to,b] of pairs){
+      const j=b.added.indexOf(man)
+      if(j<0) continue
+      a.removed.splice(i,1); b.added.splice(j,1); out.add('move:'+man+':'+r+':'+to+':'+i); break
+    }
+  }
+  for(const [r,a] of pairs) for(let i=0;i<Math.max(a.removed.length,a.added.length);i++) out.add(r+':seat'+i)
+  }
+}
+function meetingNews(id:string,s:Stream,by:string,d:number,out:Set<string>){
+  const {pic,touched,last}=s.read(by), live=s.now, day='#'+d
+  const was=pic.has(day), is=live.has(day), known=pic.has('+')||touched.has('+')
+  if(!live.size){
+    if(known && (last.has(day)||was||touched.has(day))) out.add(id)
+  }else if(was!==is || !is && touched.has(day) || is && !pic.has('+')) out.add(id)
+  else if(is){
+    const p=group(out,id,delta(pic,live).filter(([k])=>!k.startsWith('#')),pic)
+    for(let i=0;i<Math.max(p.added.length,p.removed.length);i++) out.add(id+':people'+i)
+  }
+}
+const plan=(d:number,id=curDraftId(d))=>!id||id===dayDrafts(d)[0]?.id?'first':String(id)
+const issue=(d:number):Facts=>dayApproved(d)?new Map([['published','yes']]):new Map()
+export class Book {
+  seq=0
+  bytes:number[]=[]
+  week=weekDates(CURWEEK)
+  days=this.week.map((_,d)=>{
+    const name=plan(d), front=new Stream(schedule(DAYS[d]))
+    const plans=new Map([[name,front.fork()]])
+    for(const t of dayDrafts(d)) if(t.id!==curDraftId(d)) plans.set(plan(d,t.id),new Stream(schedule(t.d)))
+    return {name,plans,front,issued:new Stream(issue(d))}
+  })
+  inputs=new Map([...meetings(this.week)].map(([id,f])=>[id,new Stream(f)]))
+  constructor(readonly track=[0,1,2,3,4,5,6]){}
+  save(by:string,op:number,kind:Kind='do'){
+    const seq=++this.seq, record:Any[]=[]
+    const update=(id:string,s:Stream,f:Facts,switchTo?:string,derived=false,selected?:Stream)=>{
+      const set=delta(s.now,f)
+      if(!set.length && !switchTo) return
+      s.steps.push({seq,by,op,kind,set,switchTo,selected}); s.now=f
+      if(!derived) record.push([id,set,switchTo])
+    }
+    for(const d of this.track){
+      const t=this.days[d]!, name=plan(d), f=schedule(DAYS[d])
+      if(!t.plans.has(name)){
+        t.plans.set(name,t.plans.get(t.name)!.fork())
+        record.push([d,'copy',t.name,name])
+      }
+      if(name!==t.name) record.push([d,'front',name])
+      update(d+'-'+name,t.plans.get(name)!,f)
+      update('index',t.front,f,t.name===name?undefined:name,true,t.name===name?undefined:t.plans.get(name))
+      t.name=name
+      update('issue'+d,t.issued,issue(d))
+    }
+    const now=meetings(this.week)
+    for(const id of now.keys()) if(!this.inputs.has(id)) this.inputs.set(id,new Stream(new Map()))
+    for(const [id,s] of this.inputs) update(id,s,now.get(id)||new Map())
+    if(record.length) this.bytes.push(Buffer.byteLength(JSON.stringify([seq,by,op,kind,record])))
+  }
+  news(by:string,d:number){
+    const t=this.days[d]!, out=new Set<string>()
+    scheduleNews([t.front,t.plans.get(t.name)!],by,out)
+    if(!t.issued.now.size && t.issued.read(by).pic.size) out.add('withdrawn')
+    for(const [id,s] of this.inputs) if(s.steps.length) meetingNews(id,s,by,d,out)
+    return out
+  }
+  // Take this ticket from what was actually displayed. A delayed press
+  // can never mark a newer edit. No marks written on navigation.
+  ticket(by:string,days:number[]){
+    const seq=this.seq, scopes=new Set<Stream>()
+    for(const d of days){
+      const t=this.days[d]!
+      scopes.add(t.front); scopes.add(t.plans.get(t.name)!); scopes.add(t.issued)
+      for(const [id,s] of this.inputs){
+        const changes=new Set<string>()
+        meetingNews(id,s,by,d,changes)
+        if(changes.size||s.now.has('#'+d)) scopes.add(s)
+      }
+    }
+    return ()=>{ for(const s of scopes) s.marks.set(by,Math.max(seq,s.marks.get(by)||0)) }
+  }
+}
+
