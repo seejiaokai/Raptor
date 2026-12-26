@@ -54,9 +54,14 @@ The others: `D:/raptor-work/598/walks/intime-a/` and `intime-b/`, two weeks past
 **One expectation changed (D4503):** `src/ui/board-heldpanel.test.tsx`: after the board's week step the caret used to stay in the In-time line; now the line is left first and the new week drawn whole. A full press saves the box, then the button acts (D4408). The old expectation is kept, with the new rule off.
 
 ## The reads
-**The first build:** one fresh, blind Opus, the security read included: no fault in the change. **The redesign:** another, the security read included: the cure holds, 45 random runs of about 80 steps found no box showing anything but what is saved. **One low side effect, new, told to him:** type in one box, go straight to a time box in another part, type a time that is refused, then press the man beside it by mouse: that press is lost, a second works. A box that really changed loses it on `main` too ([SCHED-PRESS-ODDITIES] 3, first in line), so it is filed there with its test and the job is not held for it. Astra's two code seats and its scenario seat could not run (out of allowance until 27 Dec 26): owed, in [NO-ASTRA-LIST].
+**The first build:** one fresh, blind Opus, the security read included: no fault in the change. **The redesign:** another, the security read included: the cure holds, 45 random runs of about 80 steps found no box showing anything but what is saved. **One low side effect, new, told to him:** type in one box, go straight to a time box in another part, type a time that is refused, then press the man beside it by mouse: that press is lost, a second works. A box that really changed loses it on `main` too ([SCHED-PRESS-ODDITIES] 3, first in line), so it is filed there with its test and the job is not held for it.
 
 **A reading to tell him:** D4408 speaks of a full press. That a swipe saves what was typed too is the agent's reading.
+
+**Astra's two seats, by two fresh, blind Fables,** her allowance being used up (his D3464, nothing owed), on 1449e0ba42:
+- **Seat 1, is what is saved right:** yes. Its own model against the app: 78 random orders, 725 typings, 487 left by a change of week, 87 Undo or Redo, 37 reloads, published days, second plans: no word in another week, one history line a change, on the right day. With the rule switched off the same model fails 6 of 6. 460 tests of the area pass.
+- **Seat 2, every road to the saved record:** no fault in the change. Every change of week takes one door, the box left once, before the week moves; 540 random steps; 1,112 tests in 43 files pass; no test weakened but the one named above, its old case kept with the rule switched off.
+- **Both:** a green "saved" flash of about a second at the same place of the week come to. On screen only, filed.
 
 ## Found beside it, older, filed as [WEEK-CHANGE-LEFTOVERS]
 A jet's stores list or the plans menu left open across a swipe; the day chips' slide; a swipe from a day's foot.
