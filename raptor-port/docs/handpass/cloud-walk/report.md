@@ -16,11 +16,11 @@ About 2,190 landings on the new build. **The page moved a second time: never see
 8. **PASS** (`s8-*`, `s8b-*`, `s8c-*`). The Traffic window and day details take the first press to close, as on `main`. On a phone with ALL AVAIL open, `main` hides every change behind it; the new build none.
 9. **PASS**, better than `main` (`s9-*`). On the phone's Desktop layout a hidden warning's line goes across.
 10. **PASS** (`s10-*`), less motion and 125% too.
-11. **PASS**, sixteen orders (`s11-*`, `s3b-*`): retype, Undo, the same line four times, struck off, deleted, by Who, resized, crew column, search, another page. A deleted line's change says "That detail is no longer on this day", as on `main`.
+11. **PASS**, sixteen orders (`s11-*`, `s3b-*`). A deleted line's change says "That detail is no longer on this day", as on `main`.
 
 **Not done:** a pinch in WebKit, a real finger's fling on an iPhone, fit and exact looks (for the PC), the live app.
 
-**My scripts' own mistakes, kept in `steps.txt`:** the "foot bar" FAILs in `s10` (scroll bars were hidden; `s4c` drags it for real) and lines pressed under an open menu.
+**Mistakes of my scripts, kept in `steps.txt`:** the `s10` "foot bar" FAILs (`s4c` drags it for real); lines pressed under an open menu.
 
 Pictures: 759, in `pics/`. Branch: claude/cloud-walk-598-landing-3.
 
