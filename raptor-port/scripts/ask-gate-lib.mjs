@@ -566,6 +566,14 @@ export function verdictsIn(message) {
   })
   return { said: [...by.values()], ids: new Set(lines.join('\n').match(/\bD\d+\b/g) ?? []), problems }
 }
+const SIGNS = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+/** A page's address as the publishing tools take it, from that or from its link: a link ends in the same number written in 58 signs. */
+export function addressOf(text) {
+  const last = String(text ?? '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop()
+  if (!/^[1-9A-HJ-NP-Za-km-z]{20,22}$/.test(last)) return last.toLowerCase()
+  const h = [...last].reduce((n, c) => n * 58n + BigInt(SIGNS.indexOf(c)), 0n).toString(16).padStart(32, '0')
+  return h.length > 32 ? last.toLowerCase() : h.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5')
+}
 /** One page, by the mark of any of its versions, from all the store's lines: `versions`, each with its place (`n`, the line it was first seen
  *  on) and its rulings; `said`, what helpers said of any of them, each with its place, and with why a CLEARS does not count (`no`). Two versions
  *  are the same page when they share a file, an address or, in one chat, a title, with each other or by way of a third, a draft seen before its

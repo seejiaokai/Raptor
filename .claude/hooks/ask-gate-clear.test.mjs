@@ -699,3 +699,7 @@ inWorld('c127 a mended page, or a style the chat forgot, that a reviewer wrote i
   const h = PAGE.replace('night', 'dusk').replace('</head>', '<link rel="stylesheet" href="bell.css"></head>'), one = await whole(g, h); w.helper(B, { order: one.mark, wrote: [`${w.home}/orders/${one.mark}-page/bell.css`] }); passes(await w.back(answer, B, `HOLDS ${one.mark}: the style is missing`))
   const css = w.put(`${w.dir}/bell.css`, 'h1{color:orange}'), send = (t) => g(PF, { files: [w.put(`${w.dir}/index.html`, t), css] }), two = await whole(g, h, 'does not touch this', send); passes(await reports(w, g, B, names(two.ids), `CLEARS ${two.mark}`)); refused(await send(two.full), /it wrote the page itself/)
 })
+inWorld('c128 a page he has is known by the link the app gives as well as by its address', async (w, g) => {
+  const slug = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d', link = 'https://claude.ai/artifact/2FP6y1umuR5VXWwoLLttRi', send = (content) => g(PV, { slug, content }); for (const t of [slug, slug.toUpperCase(), link, `${link}?v=2`, `${link}/#top`, `https://claude.ai/code/artifact/${slug}`]) assert.equal(L.addressOf(t), slug, t); assert.equal(L.addressOf('bell'), 'bell')
+  const x = await whole(g, PAGE, 'does not touch this', send); passes(await reports(w, g, A, `HOLDS ${x.mark}: the bell is grey`)); const y = await whole(g, noon.replace('<title>The bell', '<title>Noon'), 'does not touch this', async (t) => (await run(['hold', `index.html=${w.put(`${w.dir}/new.html`, t)}`, '--to', link], w.where)).out); assert.match(orderOf(w, y.why), /the bell is grey/)
+})

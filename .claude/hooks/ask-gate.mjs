@@ -145,7 +145,7 @@ const reports = (w) => { const kept = new Set(w.s.names('orders')); return (l) =
 /** What ties a version to the others of its page: its file, its address and, in one chat, its titles (as a mark: a title may quote him). */
 const knownBy = (w, pages, at) => {
   const plain = (t) => String(t ?? '').replace(/\s+/g, ' ').trim(), titles = [...pages.map((p) => /<title[^>]*>([^<]*)/i.exec(p.f.text)?.[1]), w.given.title].map(plain).filter(Boolean)
-  return [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${S.pathKey(at(p.f.path))}`), ...(w.given.slug ? [`address ${String(w.given.slug).trim().replace(/\/+$/, '').split('/').pop().toLowerCase()}`] : []), ...titles.map((t) => `title ${w.session} ${createHash('sha256').update(t).digest('hex').slice(0, 12)}`)])]
+  return [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${S.pathKey(at(p.f.path))}`), ...(w.given.slug ? [`address ${L.addressOf(w.given.slug)}`] : []), ...titles.map((t) => `title ${w.session} ${createHash('sha256').update(t).digest('hex').slice(0, 12)}`)])]
 }
 /** The sending laid out, or null when a file of it was written over meanwhile. */
 const laid = (w, folder, files) => { try { return w.s.lay(folder, files) } catch (e) { if (e.code === 'MOVED') return null; throw e } }
