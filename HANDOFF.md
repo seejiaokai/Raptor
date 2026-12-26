@@ -27,7 +27,7 @@ the later merge keeps both (D78).
 - **What it is:** a drawing's order, and every page sent to him, get through the checker only with a list of the rulings it showed, each marked follows, differs or does not touch this, a page's signed for that very version. Design, its limits in §6: `raptor-port/docs/superpowers/plans/2026-12-26-ask-gate-list-design.md`; sheet: `raptor-port/docs/handpass/2026-12-26-ask-gate-list.md`; reports and scripts: `D:/raptor-work/602/` (`state.md` first).
 - **Once live:** bring the main folder level (`gates-and-deploy.md`), then one line to every running chat (D4401): run `ask-gate.mjs hold <name>=<path>` for each file before a page goes to him, send whole pages, never edits. Delete `D:/raptor-work/602`'s copies.
 - **Owed:** Astra's late read of the guide lines ([ASTRA-LATE-READS]); its allowance is back 27 Dec 00:55.
-- **Notes clash to expect:** chat 600's branch `claude/draft-count-handover-360` has its own lines under [ASK-GATE] in `OUTSTANDING.md` and design lesson 183: keep both; its "D4584 kept for it" is out of date, the ruling is D4594 (D4584 is chat 592's, the Power Apps bar).
+- **Notes clash to expect:** chat 601's branch `claude/draft-count-handover-360` (taken over from 600; tell 601 before merging 1073, it changes a hook) has its own lines under [ASK-GATE] in `OUTSTANDING.md` and design lesson 183: keep both; its "D4584 kept for it" is out of date, the ruling is D4594 (D4584 is chat 592's, the Power Apps bar).
 - **Rulings:** D4594. **Next free:** D4595, after checking every branch. **Next chat number:** 603 (601 takes over 600). **Model:** Opus 5.6, high.
 <!-- /now -->
 
