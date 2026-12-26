@@ -28,6 +28,8 @@
 | those cures, `a74d018` | Astra, two seats, and one fresh Opus | 25 points in all | | | the cures of four pieces had failed: a fresh Fable redesigned them (D4340), an Opus built it |
 | that redesign, `2b57007` | a fresh Fable and two fresh Opus, one with the security read; Astra was out of allowance, so stand-ins sat in both its seats (D3464) | 17 points in all | | | 18 failing cases, all tried by the host; the same places again, so a fresh Opus on extra thinking redesigned them (D4551) |
 
+**The last read, `135293c`:** a fresh Fable and a fresh Opus in Astra's two seats (its allowance out until 00:55 on 27 Dec; D3464), and a fresh Opus with the security read. **Pages: no way round found.** Security: nothing leaks, nothing can stop all work, 2.2 s for a 24 MB page. **Orders: 4 roads by which a drawing's order is let by, all of them open in the checker live today too;** the same kind of fault in the same piece after two redesigns, so work stopped there and it went to him (D4551). The rest: 1 new nuisance (a reviewer's order titled "mock-up" is stopped), 5 small. Every one tried by the host: the three readers' own tests, 15 failing cases. Left as they are, listed in the design's §6.9 to 12.
+
 ## What was not checked, and why
 - **The guard in force in his app:** it loads from the main folder, so no chat meets it before "merge live". The first page of any chat after that is the proof, in its log.
 - Whether the lists are true: the checker cannot tell. The page's fresh reviewer does, and `score` on 8 January says what it cost.
