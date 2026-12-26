@@ -344,7 +344,9 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
     // It is said only where nothing else about the row is.
     const input = key.startsWith('g:') && inputs.has(key.split('.')[1])
     if (kept && (input ? same && !spoken.has(item) : same || reordered)) {
-      result.push({ item: place, aspect: 'order', jump: placeJump(place, after), keys: keysOf(place),
+      // It names nobody: to the first person standing there, never an empty cell.
+      const first = current.length ? posKey(current[0].at, after) : null
+      result.push({ item: place, aspect: 'order', jump: unique([...(first ? [first] : []), ...placeJump(place, after)]), keys: keysOf(place),
         boxes: [orderBox(posKey(place, after)!, old.map(x => x[1]), live.map(x => x[1]))] })
     }
   }
@@ -370,10 +372,12 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
     off.push(...left)
     on.push(...(now || []).filter(p => !was?.includes(p)).map(p => at(id, p, stays)))
   }
-  // To the person's own cell where he is on the later day, then to the place.
-  const jumpTo = (x: Person, came: boolean) => {
+  // To the person's own cell, where he stands or where he stood, then to the
+  // place. A tap on a line about someone taken off a list never lands on a
+  // person who was there all along (D733; as canonical.ts manAt has it).
+  const jumpTo = (x: Person) => {
     if (x.place.startsWith(INPUT)) return inputJump(x, after[di], di)
-    const cell = came && posKey(x.key, after), place = placeJump(x.place, after)
+    const cell = posKey(x.key, after), place = placeJump(x.place, after)
     return cell ? unique([cell, ...place]) : place
   }
   on.sort((x, y) => position.get(x.place)! - position.get(y.place)!)
@@ -402,22 +406,23 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
     else if (came) boxes.push({ addr: posKey(came.key, after)!, from: left?.key === came.key ? left.token : '', to: came.token })
     result.push({ item: target.item, aspect: 'who',
       kind: !left ? 'in' : !came ? 'out' : left.token === came.token ? 'move' : 'replace',
-      boxes, jump: jumpTo(target, !!came),
+      boxes, jump: jumpTo(target),
       keys: unique([...(left ? keysOf(left.place) : []), ...(came ? keysOf(came.place) : [])]) })
   }
   return result
 }
 
-// A person's cell on an input's row, or the row's name box and its head where he
-// has left it. None where its row does not stand on the day.
+// A person's cell on an input's row. Where he has left it, a cell nobody holds,
+// so that the tap lands on the row and on no one still in it (D733), then the
+// row's name box and its head. None where its row does not stand on the day.
 function inputJump(x: Person, d: Day, di: number): string[] {
   const id = x.place.slice(INPUT.length)
   const i = (d.ground || []).findIndex(r => r.src && !r.kept && String(r.src) === id)
   if (i < 0) return []
   const r = d.ground[i], cell = `g:${di}.${i}`, is = (v: unknown) => (whoId(v) || v) === x.token
   if (is(r.who)) return [cell]
-  const n = (r.more || []).findIndex(is)
-  return n < 0 ? [cell, `gr:${di}.${i}.prog`] : [cell + '.x' + n]
+  const more = r.more || [], n = more.findIndex(is), free = more.findIndex(v => !v)
+  return n < 0 ? [cell + '.x' + (free < 0 ? more.length : free), cell, `gr:${di}.${i}.prog`] : [cell + '.x' + n]
 }
 
 // given: the inputs whose people are compared by their records (InputPeople).

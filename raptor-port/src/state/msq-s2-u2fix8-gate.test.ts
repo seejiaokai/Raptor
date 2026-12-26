@@ -108,7 +108,7 @@ describe('R7-2 — a person\'s own command owes its lines whatever it calls itse
   })
   it('the one honest person\'s projection — the change history\'s sweep — touches no sign-in, right or squadron row, and still saves', () => {
     signInAs('saber'); reload()
-    logAction(null, 'a line to sweep', { date: todayIso(), sect: 'day' }); elogFlush()
+    logAction(null, 'Warning · a line to sweep', { date: todayIso(), sect: 'day' }); elogFlush()
     expect(ELOG.rows.length, 'premise: a line to sweep').toBeGreaterThan(0)
     /* the history's lines are written raw inside the sweep's command and are no records of the command layer
        (people-settings-commit.ts, the settings rows' note), so the command records NO change at all: an envelope is
