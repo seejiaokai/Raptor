@@ -1,0 +1,235 @@
+// @vitest-environment jsdom
+/* WHOSE CHANGE IS IT, WHEN WHO AN ALL AVAIL STANDS FOR MOVES ([DRAFT-COUNT-HANDOVER], the last read of 27 Dec 26: three blind
+   readers; the rule redesigned and written by Astra, D4589). On a published day "N pending" counts:
+   - a crowd that moved with a person's input as that input's one change (D114, D4165, D4540);
+   - one that moved for a reason of its own on the schedule, a desk or a ground job, as a change of its own that names who left
+     or came (D44, D45, D99), whatever else that person filed;
+   - the crowd that comes, goes or differs with its own item, added, taken off, moved or re-timed, as part of that one change
+     (D109, D4165; the agent's reading, told to him 27 Dec 26).
+   Through the app's own doors, the crowd worked out by the app's own availableFor, on a day that earns OIL and one that does not. */
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { INPUTS, inpId, idsOf } from '../engine/inputs'
+import { PEOPLE, ID_BY_CS, indexCallsigns } from '../engine/people'
+import { DAYS } from '../engine/data'
+import { CURWEEK } from '../engine/waves'
+import { storeBackend, HOOKS } from '../engine/hooks'
+import { stashClear } from '../engine/weekstash'
+import { SCHED, signOf, dayShownPendCount, dayPendingItems, dayDiscardCount, dayDelta, alCount, itemCounts, dayCurVer } from '../engine/publish'
+import { loadVersionToWorkingCopy, inputsLeftSaid } from '../engine/drafts'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
+import { schedWrite, SCHED_TYPES } from './sched-commit'
+import { afterSchedMutate } from './view'
+import { ridKey, ensureRowIds } from '../engine/rowids'
+import { oilEvidence } from '../engine/oilev'
+import { inputItemKey } from '../engine/oil'
+import { PLANPUCKS, DAYRMK } from './plan'
+import { initStore, weekStashSnap, weekDirty, loadWeek } from './store'
+import { commitSetDayApproved, commitPublishALDay, commitUnpublish } from './sched-commit'
+import { setSession, setMe, DEFAULT_ME } from './auth'
+import { hydrate, wirePersist } from './persist'
+import { bootStorage } from '../storage/boot'
+import { settingsAdapter } from '../storage/adapters'
+import { MemoryBackend } from '../storage/memory'
+import { SCHEMA_VERSION } from '../storage/reset'
+import { globalUndo, globalRedo } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
+import { installGlobalUndo } from './undo-wire'
+import { _resetDisclosure } from './disclosure'
+import { setPage, setBoardDay } from './view'
+import * as view from './view'
+import { commitNewInput, commitInput, draftOf, removeInput, setInpField } from '../ui/inputedit'
+import { reqRowText } from '../ui/reqrow'
+import { rowPut, rowTake, rowMove } from '../ui/reqdoor'
+import { answerOilWait } from '../ui/oilwait'
+import { OILWAIT } from './view'
+import { slotVal, setSlotVal } from '../engine/slots'
+import { boardMbtn, cxCommit } from '../ui/board'
+import { routeClick } from '../ui/interactions'
+import { pendListHTML } from '../ui/pendlist'
+
+const ISNAP = JSON.stringify(INPUTS)
+const PSNAP = JSON.stringify(PEOPLE)
+const DSNAP = JSON.stringify(DAYS)
+const W1 = '13/07/2026'
+const WED = 2, THU = 3, SAT = 5
+const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
+const toast = HOOKS.toast, earning = HOOKS.oilEarningDay, sentinel = HOOKS.oilSentinel, dayISO = HOOKS.oilDayISO
+const ISO = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-18', '2026-07-19']
+const oilOn = (earns: number[], crowd: string[] = []) => {
+  HOOKS.oilDayISO = (di: number) => ISO[di] as string
+  HOOKS.oilEarningDay = (di: number) => earns.includes(di)
+  HOOKS.oilSentinel = () => crowd.slice()
+}
+
+function resetWorld() {
+  if (CURWEEK !== W1) loadWeek(W1)
+  INPUTS.length = 0; JSON.parse(ISNAP).forEach((r: any) => INPUTS.push(r))
+  for (const k of Object.keys(PEOPLE)) delete PEOPLE[k]
+  Object.assign(PEOPLE, JSON.parse(PSNAP))
+  for (const k of Object.keys(ID_BY_CS)) delete ID_BY_CS[k]
+  indexCallsigns()
+  PLANPUCKS.length = 0; for (const k of Object.keys(DAYRMK)) delete DAYRMK[k]
+  DAYS.length = 0; JSON.parse(DSNAP).forEach((d: any) => DAYS.push(d))
+  SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
+  SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.orig = {}; SCHED.cur = {}
+  SCHED.signBind = {}; SCHED.drafts = {}; SCHED.curDraft = {}; SCHED.retired = {}; SCHED.correcting = {}
+  view.WARNOFF.clear(); view.disarmSlot()
+  stashClear()
+}
+async function boot() {
+  const be = new MemoryBackend()
+  be.seed({ settings: { schema: JSON.stringify(SCHEMA_VERSION) } })
+  const p = bootStorage(be)
+  await vi.advanceTimersByTimeAsync(be.latency)
+  const { wb } = await p
+  storeBackend.impl = settingsAdapter(wb)
+  hydrate(wb)
+  initStore()
+  wirePersist(wb, { weekSnap: weekStashSnap, weekDirty })
+  _resetDisclosure()
+  _resetTimeline(); installGlobalUndo()
+  setSession({ user: 'ad', role: 'admin', name: 'ad' }); setMe('stiff')      // Saber, a scheduler
+  setPage('editsched'); setBoardDay(WED)
+}
+
+const cs = (p: string) => String((PEOPLE as any)[p].cs)
+const TITLE = 'Range safety brief'
+const HEAD = `<span class="pl-where">${TITLE}</span>`
+const dOf = (di: number) => (di === SAT ? 'Jul 18' : 'Jul 15')
+const recs = (di = WED) => INPUTS.filter((x: any) => x.title === TITLE && x.date === dOf(di)) as any[]
+const rec = (di = WED) => { const l = recs(di); expect(l, 'ONE record').toHaveLength(1); return l[0] }
+const ground = (di = WED) => ((DAYS[di] as any).ground || []) as any[]
+const riOf = (di = WED, on = di) => ground(on).findIndex((g: any) => g && g.src === String(inpId(rec(di))))
+const rowKey = (di = WED) => `g:${di}.${riOf(di)}`
+const keyOf = (p: string, di = WED) => { const r = ground(di)[riOf(di)], k = rowKey(di); if (r.who === p) return k; const n = (r.more || []).indexOf(p); expect(n, `${p} is on the row`).toBeGreaterThanOrEqual(0); return `${k}.x${n}` }
+const DRAFT = (di = WED, over: any = {}) => ({ ...draftOf({ person: 'bane', type: di === SAT ? 'Duty' : 'Meeting', title: TITLE, date: dOf(di), yr: 2026, allday: false, s: 840, e: 900, remarks: 'Bring your logbook' }), ...over })
+const file = (ppl: string[], di = WED, over: any = {}) => expect(commitInput(null, DRAFT(di, over), ppl)).toBe(true)
+const fileOne = (p: string, di = WED) => expect(commitNewInput(DRAFT(di, { person: p }))).toBe(true)
+const publish = (di: number) => { sign(di); commitSetDayApproved(di, true) }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as any); b.remove() }
+const FOUR = ['bane', 'pike', 'split', 'rocky']
+/* THE count — and every reader of it agrees: the list's own length, the day head's number, the Amendments box's total */
+const waiting = (di = WED): number => {
+  const n = dayPendingItems(di).length
+  expect(dayShownPendCount(di), 'the day head reads the same list').toBe(n)
+  expect(itemCounts(dayPendingItems(di)).total, 'the Amendments box').toBe(n)
+  expect(n === 0, 'never zero while something would go out, never something while nothing would').toBe(dayDelta(di).length === 0)
+  return n
+}
+/* the acts, as a scheduler makes them */
+const take = (p: string, di = WED) => expect(rowTake(keyOf(p, di)), `${p} taken out`).toBe('done')
+const add = (p: string, di = WED) => expect(rowPut(`${rowKey(di)}.+`, p), `${p} added`).toBe('done')
+const retime = (di = WED) => expect(reqRowText(`gr:${di}.${riOf(di)}.str`, '1430')).toBe('saved')
+const takeOffWhole = (di = WED) => { setBoardDay(di); press({ grdel: `${di}.${riOf(di)}` }) }
+const cx = (di = WED) => { setBoardDay(di); press({ grcx: `${di}.${riOf(di)}` }); cxCommit(true, 'WX') }
+const deleteWhole = (di = WED) => expect(removeInput(rec(di))).toBe(true)
+
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 6, 13, 9, 0, 0)); resetWorld(); HOOKS.toast = () => {} })
+afterEach(() => { HOOKS.toast = toast; HOOKS.oilEarningDay = earning; HOOKS.oilSentinel = sentinel; HOOKS.oilDayISO = dayISO; _resetTimeline(); vi.useRealTimers(); resetWorld(); setSession(null); setMe(DEFAULT_ME); storeBackend.impl = null })
+
+import { availableFor } from '../leavewar/sync'
+const A = 'allavail'
+const real = () => { HOOKS.oilDayISO = (di: number) => ISO[di] as string; HOOKS.oilEarningDay = (di: number) => di === SAT; HOOKS.oilSentinel = (iso: string, win: [number, number], d: any) => availableFor(iso, win, d) }
+const row = (di: number, str: string, end: string) => { ground(di).push({ prog: 'SQN PT', str, end, who: A, rmks: '' }); ensureRowIds(DAYS); view.afterSchedMutate() }
+const crowdOf = (di: number) => JSON.stringify((oilEvidence(di) as any).sent)
+const html = (di: number) => { const d = document.createElement('div'); d.innerHTML = pendListHTML(di); return [...d.querySelectorAll('.pl-item')].map(l => [...l.querySelectorAll('.pl-where,.pl-chg')].map(x => x.textContent).join(' | ')) }
+
+const oils = (di: number) => dayPendingItems(di).filter((x: any) => x.axis === 'oil')
+const said = (di: number) => { const d = document.createElement('div'); d.innerHTML = pendListHTML(di); return [...d.querySelectorAll('.pl-item')].map(l => l.textContent || '').filter(x => /who it stands for/.test(x)).join(' | ') }
+/* the list, the day's number and the Amendments box agree, and how many of the lines are the crowd's own */
+const reads = (di: number) => [waiting(di), oils(di).length]
+const job = (di: number, prog: string, str: string, end: string, who = '') => { ground(di).push({ prog, str, end, who, rmks: '' }); ensureRowIds(DAYS); view.afterSchedMutate() }
+const at = (di: number, prog: string) => ground(di).find((x: any) => x.prog === prog)
+const put = (di: number, prog: string, patch: any) => { Object.assign(at(di, prog), patch); view.afterSchedMutate() }
+const drop = (di: number, prog: string) => { const g = ground(di); g.splice(g.findIndex((x: any) => x.prog === prog), 1); view.afterSchedMutate() }
+const crowd = (di: number, prog = 'STORES') => ((oilEvidence(di) as any).sent['r:' + at(di, prog).rid] || []) as string[]
+const absent = (di: number, type: string, who: string[], s?: string, e?: string) => {
+  expect(commitInput(null, { ...DRAFT(di), type, title: '', remarks: '', ...(s ? { allday: false, sTime: s, eTime: e } : { allday: true }) } as any, who)).toBe(true)
+}
+const mine = (di: number, type: string, p: string) => INPUTS.find((x: any) => x.type === type && x.date === dOf(di) && idsOf(x).map(String).includes(p)) as any
+const DAYS2: [string, number][] = [['an ordinary day', WED], ['a day that earns OIL', SAT]]
+const go = async (set: () => void, di: number) => { await boot(); real(); set(); publish(di); expect(dayPendingItems(di), 'nothing waits once it is out').toHaveLength(0) }
+
+describe.each(DAYS2)('%s', (_name, di) => {
+  const stores = () => { job(di, 'STORES', '11:00', '12:00', A); job(di, 'PLANNING', '11:00', '12:00') }
+
+  it('Ranger files ATT B, then is put on Planning at that hour: 3, the crowd on a line of its own', async () => {
+    await go(stores, di)
+    expect(crowd(di)).toContain('bane')
+    absent(di, 'ATT B', ['bane']); expect(crowd(di), 'he may still work on the ground').toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+    put(di, 'PLANNING', { who: 'bane' })
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([3, 1]); expect(said(di)).toContain(cs('bane'))
+  })
+  it('Ranger files leave: the leave\'s one change', async () => {
+    await go(stores, di); absent(di, 'LL', ['bane'])
+    expect(crowd(di)).not.toContain('bane'); expect(reads(di)).toEqual([1, 0])
+  })
+  it('Ranger is put on Planning: 2, and nothing filed', async () => {
+    await go(stores, di); put(di, 'PLANNING', { who: 'bane' })
+    expect(reads(di)).toEqual([2, 1]); expect(said(di)).toContain(cs('bane'))
+  })
+  it('leave filed AND put on Planning: 3; both there as it went out and both taken away: 3', async () => {
+    await go(stores, di); absent(di, 'LL', ['bane']); put(di, 'PLANNING', { who: 'bane' })
+    expect(reads(di)).toEqual([3, 1])
+  })
+  it('…and both there as the day went out, both taken away: 3', async () => {
+    await go(() => { stores(); absent(di, 'LL', ['bane']); put(di, 'PLANNING', { who: 'bane' }) }, di)
+    expect(removeInput(mine(di, 'LL', 'bane'))).toBe(true); put(di, 'PLANNING', { who: '' })
+    expect(crowd(di)).toContain('bane'); expect(reads(di)).toEqual([3, 1])
+  })
+  it('one person by leave, another by a job, out of one crowd: 3', async () => {
+    await go(stores, di)
+    const other = crowd(di).find(p => p !== 'bane' && p !== 'rocky')!
+    absent(di, 'LL', ['bane']); expect(crowd(di)).toContain(other); put(di, 'PLANNING', { who: other })
+    expect(crowd(di)).not.toContain(other); expect(reads(di)).toEqual([3, 1]); expect(said(di)).toContain(cs(other))
+  })
+  it('two crowds, one moved by leave, the other by a job: 3', async () => {
+    await go(() => { stores(); job(di, 'SQN PT', '07:00', '08:00', A); job(di, 'EARLY', '07:00', '08:00') }, di)
+    const other = crowd(di, 'SQN PT').find(p => p !== 'bane')!
+    absent(di, 'LL', ['bane'], '11:00', '12:00'); put(di, 'EARLY', { who: other })
+    expect(crowd(di, 'SQN PT')).not.toContain(other); expect(reads(di)).toEqual([3, 1]); expect(said(di)).toContain(cs(other))
+  })
+  it('a row for ALL AVAIL added, and taken off again; one that was out, removed: 1 each', async () => {
+    await go(() => job(di, 'PLANNING', '11:00', '12:00'), di)
+    job(di, 'STORES', '11:00', '12:00', A); expect(reads(di)).toEqual([1, 0])
+    drop(di, 'STORES'); expect(reads(di)).toEqual([0, 0])
+  })
+  it('…removed, cancelled, the puck taken off, the puck put on: 1 each', async () => {
+    for (const act of [() => drop(di, 'STORES'), () => put(di, 'STORES', { cx: 1 }), () => put(di, 'STORES', { who: '' })]) {
+      resetWorld(); await go(stores, di); act(); expect(reads(di)).toEqual([1, 0])
+    }
+    resetWorld(); await go(() => job(di, 'STORES', '11:00', '12:00'), di); put(di, 'STORES', { who: A }); expect(reads(di)).toEqual([1, 0])
+  })
+  it('ALL AVAIL moved to a row of the same hours, the same people: 1, the move', async () => {
+    await go(stores, di); put(di, 'STORES', { who: '' }); put(di, 'PLANNING', { who: A })
+    expect(reads(di)).toEqual([1, 0])
+  })
+  it('its row slipped over a job Ranger already had: 1; the job given in the same round: 3', async () => {
+    await go(() => { stores(); job(di, 'LATE JOB', '15:00', '16:00', 'bane') }, di)
+    put(di, 'STORES', { str: '15:00', end: '16:00' }); expect(crowd(di)).not.toContain('bane'); expect(reads(di)).toEqual([1, 0])
+    resetWorld(); await go(() => { stores(); job(di, 'LATE JOB', '15:00', '16:00') }, di)
+    put(di, 'STORES', { str: '15:00', end: '16:00' }); put(di, 'LATE JOB', { who: 'bane' }); expect(reads(di)).toEqual([3, 1])
+  })
+  it('his own hours of a shared overseas duty now meet the crowd\'s: 1, on his own line (D4540)', async () => {
+    await go(() => { job(di, 'STORES', '07:00', '08:00', A); absent(di, 'OD', ['rocky', 'split'], '14:00', '17:00') }, di)
+    expect(crowd(di)).toContain('rocky')
+    expect(setInpField(mine(di, 'OD', 'rocky'), 'str', '07:00', 'rocky')).toBe(true)
+    expect(crowd(di)).not.toContain('rocky'); expect(reads(di)).toEqual([1, 0])
+  })
+  it('✕ on the meeting that kept Ranger out: 1, as deleting it is (D114)', async () => {
+    await go(() => { job(di, 'STORES', '14:00', '15:00', A); fileOne('bane', di) }, di)
+    takeOffWhole(di); expect(crowd(di)).toContain('bane'); expect(reads(di)).toEqual([1, 0])
+  })
+  it('all put back: nothing waits', async () => {
+    await go(stores, di); absent(di, 'ATT B', ['bane']); put(di, 'PLANNING', { who: 'bane' })
+    expect(removeInput(mine(di, 'ATT B', 'bane'))).toBe(true); put(di, 'PLANNING', { who: '' })
+    expect(reads(di)).toEqual([0, 0])
+  })
+})
+it('a meeting filed for ALL AVAIL re-timed: 1', async () => {
+  await go(() => file([A], WED), WED)
+  expect(reqRowText(`gr:${WED}.${riOf()}.str`, '0900')).toBe('saved'); expect(reqRowText(`gr:${WED}.${riOf()}.end`, '1000')).toBe('saved')
+  expect(reads(WED)).toEqual([1, 0])
+})
