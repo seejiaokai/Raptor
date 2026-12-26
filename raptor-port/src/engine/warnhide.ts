@@ -76,8 +76,3 @@ export function warningOwner(warns:any[]):string|undefined{
   return ids.size===1?[...ids][0]:undefined;}
 const HIDE_ROW='hide-row:';
 export function hidePlace(key:string,warns:any[]):string{return warns.length?HIDE_ROW+(warningOwner(warns)||'*')+':'+key:'hide:'+key;}
-export function readHidePlace(pl:string){
-  if(!pl.startsWith(HIDE_ROW))return;
-  const i=pl.indexOf(':',HIDE_ROW.length); if(i<0)return;
-  const owner=pl.slice(HIDE_ROW.length,i);
-  return {key:pl.slice(i+1),owner:owner==='*'?undefined:owner};}
