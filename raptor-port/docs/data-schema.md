@@ -963,7 +963,7 @@ their flags) writes outside a command. **One row per thing (30 Sep 26, `[DB-READ
 D464):** the records that held several people's or several charts' work are STORED one row each, through the row door
 in `core.js` (`app/rows.js` holds the one conversion; every caller still reads and writes the old record whole):
 a course and chart's student list `v3:<course>:<chart>:roster` → `v3:<course>:<chart>:enr:<enrolmentId>` =
-`{ id, name, pid?, ord }` (`Enrolment`); the course list `v3:courses` and the deleted courses `v3:delcourses` →
+`{ id, name, pid?, ord, goneKept? }` (`Enrolment`); the course list `v3:courses` and the deleted courses `v3:delcourses` →
 `v3:master:course:<courseId>` = `{ id, name, ord, deleted? }` (`Course`); the chart records `v3:master:syls`
 (definitions), `sylcat` (names), `sylorder` (display order), `sylhidden`, `syltomb` → `v3:master:chart:<sylId>` =
 `{ id, name?, base?, userNamed?, ord?, hidden?, tomb?, def? }` (`Syllabus` — the catalogue list now reads in the

@@ -276,6 +276,7 @@ branch.**
 | `upchitDate` | date | no | **GONE 18 Oct 26 (D1002) — not needed:** the Info panel's Upchit box went; an upchit is an `Input`. *As it was:* `dates[student].upchit` |
 | `lastEditedBy`, `lastEditedAt` | ref User / datetime | no | the `by`/`at` stamps already written on this branch |
 | `isDeleted` | bool | yes | soft delete — removing a student must not lose their attempts |
+| `finishedAtDelete` | bool | no | today `goneKept`: the person was deleted and all his events on this chart's course were done, so he stays on it (D981); an import passes him by |
 
 Relationships: n–1 `Person`, `Course`, `Syllabus`; 1–n `Attempt`; 0–1
 `CoursePlan`. Unique on (`courseId`, `syllabusId`, `personId`).
@@ -286,7 +287,7 @@ migration key); `studentName` is `name`; `personId` is `pid` (null where
 the student was typed). The 9 Sep 26 `v3:links` record is already folded
 into `pid` by the app's own migration and is gone from every converted
 browser. App change: none — the re-key is done. **Stored one row per enrolment since 30 Sep 26** (`[DB-READINESS]`
-group A phase 5b — D462): `raptor:tracker/v3:<course>:<syl>:enr:<id>` = `{ id, name, pid?, ord }` (`ord` =
+group A phase 5b — D462): `raptor:tracker/v3:<course>:<syl>:enr:<id>` = `{ id, name, pid?, ord, goneKept? }` (`ord` =
 `sortIndex`) — two people adding students to one course and chart at once both keep theirs.
 
 ### Attempt
