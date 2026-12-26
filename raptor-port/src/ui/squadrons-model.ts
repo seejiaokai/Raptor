@@ -21,7 +21,7 @@
 import { PEOPLE } from '../engine/people'
 import { ACCOUNTS_LIST } from '../state/accounts'
 import { units, places, unitRows, placeOfOn, unitById, homeOn, firstAdminProblem } from '../state/units'
-import { gmtLabel, unitsAtPlace, validTz, squadronOrder } from '../state/units-model'
+import { cityOf, gmtLabel, unitsAtPlace, validTz, squadronOrder } from '../state/units-model'
 import { myHomeOn, inSquadronOrder } from '../state/perms'
 import { countToday } from './usersfilter-model'
 
@@ -46,7 +46,7 @@ export function squadronRows(iso: string): SquadronRow[] {
 }
 
 /* "Australia/Perth" → "Perth"; "America/Argentina/Buenos_Aires" → "Buenos Aires" */
-export const cityOf = (tz: string): string => (tz.split('/').pop() || tz).replace(/_/g, ' ')
+export { cityOf }
 export const tzLabel = (tz: string, iso: string): string => { const g = gmtLabel(tz, iso); return g ? `${cityOf(tz)} · ${g}` : cityOf(tz) }
 
 export interface PlaceRow { id: string; name: string; tz: string; sub: string; at: string[] }

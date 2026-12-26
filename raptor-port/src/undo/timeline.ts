@@ -164,6 +164,8 @@ export interface UndoHooks {
   /* DO THESE CHANGES CHANGE WHO MAY DO WHAT (his D4590: a sign-in, a role, View or Plan, a squadron, a place, a callsign)? Read inside the records, never off the
      command: a man's callsign and his Quals ticks are one record. None installed: never. */
   isAccess?(changes: readonly Change[]): boolean
+  /* the words of a squadron's move whose day has begun, which is never changed again; null: this step holds no such move */
+  begunNote?(e: UndoEntry, dir: 'undo' | 'redo'): string | null
   /* while the save gate is only asked (gateSays), a rule that says no in a passing note of its own is held: from here on until the function it hands back is called, which
      hands back the notes, to be said or dropped, or null where there were none. None installed: they are said as they come. */
   holdNotes?(): () => (() => void) | null
@@ -1241,7 +1243,7 @@ function refusalOf(e: UndoEntry, dir: Dir, gate = true): Refusal | null {
   if (own) return { text: own }
   const no = gate ? gateSays(e, kept, dir) : null
   if (no == null) return null
-  const r = { ...gateWords(e, no.reason), say: no.say }
+  const r = { ...gateWords(e, no.reason, dir), say: no.say }
   /* (of a man's record or a setting only the gate knows why, and it is asked again once one of those has changed) */
   return r.final || !e.forward.some(plain) ? r : { ...r, once: true, gate: true }
 }
@@ -1266,10 +1268,10 @@ function gateSays(e: UndoEntry, changes: Change[], dir: Dir): { reason: string; 
 }
 /* a refusal of the gate's, in his words. For good: a Leave War day closed for him by time (D1263), a move or a place whose day has begun (D2119), a step the
    leave-out empties. */
-function gateWords(e: UndoEntry, reason?: string): Refusal {
+function gateWords(e: UndoEntry, reason: string | undefined, dir: Dir): Refusal {
   const text = plainRestoreReason(reason, e)
   if (reason && /war day not open for bidding/.test(reason)) return { text, once: true, final: true }
-  if (reason === LEFT_EMPTY || (reason && /changed for a day already begun/.test(reason))) return { text: OUT_OF_BAND, once: true, final: true }
+  if (reason === LEFT_EMPTY || (reason && /changed for a day already begun/.test(reason))) return { text: (reason !== LEFT_EMPTY && hooks.begunNote?.(e, dir)) || OUT_OF_BAND, once: true, final: true }
   return { text }
 }
 
@@ -1368,7 +1370,7 @@ function press(dir: Dir, onlyStep?: number): UndoResult {
   const post = dir === 'undo' ? undoConflictOf(entry) : redoConflictOf(entry)
   if (post) return { ok: false, reason: tell(entry, dir, { text: post.text, once: post.sticky }) }
   const r = applyRestore(entry, changes, dir, landing)
-  if (!r.ok) return { ok: false, reason: tell(entry, dir, gateWords(entry, r.reason)) }
+  if (!r.ok) return { ok: false, reason: tell(entry, dir, gateWords(entry, r.reason, dir)) }
   restores++
   const now = Date.now()   // (fix reads 10 and 11: the day a right this press puts back, or takes off, went off)
   if (dir === 'undo') { entry.undone = true; entry.undoneAt = ++stamp; entry.undoneSeq = r.seq; entry.undoneOn = now }

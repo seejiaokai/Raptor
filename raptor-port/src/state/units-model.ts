@@ -224,6 +224,8 @@ function atOn<R extends { from: string; id: string }>(rows: R[], iso: string): R
   return hit
 }
 export const unitIn = (r: UnitRows, id: string): Unit | undefined => r.units.find(u => u.id === id)
+/* a time zone by its city, as every page prints it */
+export const cityOf = (tz: string): string => (tz.split('/').pop() || tz).replace(/_/g, ' ')
 export const placeIn = (r: UnitRows, id: string): Place | undefined => r.places.find(p => p.id === id)
 /* the place a unit is at on a date (its place's id), or null for a unit never placed */
 export const placeIdOn = (r: UnitRows, unit: string, iso: string): string | null => atOn(r.unitplaces.filter(x => x.unit === unit), iso)?.place ?? null

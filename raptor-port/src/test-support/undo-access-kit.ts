@@ -54,11 +54,11 @@ export const sign = (di: number) => { signCmd(di, 'cur', 'ignite'); signCmd(di, 
 export const publish = (di: number) => { sign(di); done(commitSetDayApproved(di, true)); expect(dayApproved(di)).toBe(true) }
 export const steps = () => _timelineEntries().length
 /* the note of a change that can no longer be undone here (his drawings 1a and 1b, D4611) */
-export const ENDED = /^(Can’t undo that, because you’ve |Already undone\.)/
+export const ENDED = /^(Can’t undo that, because you’ve |Already undone\.|.+ has been deleted — that change can’t be undone\.)/
 export const isEnded = (t: string | null) => ENDED.test(String(t))
 /* …or redone; as one word, and whether it promises the next press */
 export const seen = (t: string | null): string =>
-  (/^(Can’t (undo|redo) that, because you’ve .* since\.|Already (undone|redone)\.)/.test(String(t)) ? (/ Press (Undo|Redo) again for/.test(String(t)) ? 'ENDED THEN' : 'ENDED') : String(t))
+  (/^(Can’t (undo|redo) that, because you’ve .* since\.|Already (undone|redone)\.|.+ has been deleted — that change can’t be (undone|redone)\.)/.test(String(t)) ? (/ Press (Undo|Redo) again for/.test(String(t)) ? 'ENDED THEN' : 'ENDED') : String(t))
 /* the tail of a note said once: the change the next press takes */
 export const AGAIN = / Press Undo again for your older change: (.*)\.$/
 export const older = (t: string): string | null => AGAIN.exec(t)?.[1] ?? null

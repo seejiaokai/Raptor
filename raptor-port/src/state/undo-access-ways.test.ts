@@ -55,7 +55,7 @@ describe('5: an answer never changes with what he was told before', () => {
 describe('one squadron, held back as it was: the same words at each press, nothing changed', () => {
   it('a callsign taken since by a new person', () => {
     start(); note(0, 'N'); call(PID.ranger, 'Rex'); ok(addPersonAndAccount('newman', { cs: 'Ranger', ini: 'BB', seat: 'FCP', cat: 'A' } as any, 'main'))
-    same([undo(), undo(), noteOn(0)], ['Ranger is taken on the roster now — rename one of them first.', 'Ranger is taken on the roster now — rename one of them first.', 'N'])
+    same([undo(), undo(), noteOn(0)], ['Ranger is taken on the roster now, so this can’t be undone.', 'Ranger is taken on the roster now, so this can’t be undone.', 'N'])
   })
   it('a right of a man archived since (walk I3)', () => {
     start(); note(0, 'N'); give(ACCT.ranger, 'u149', 'none'); give(ACCT.ranger, 'u149', 'view'); same(archivePerson(PID.ranger).bad, null)

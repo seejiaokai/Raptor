@@ -58,7 +58,7 @@ describe('rules only the save gate knows, across two squadrons: the later squadr
     file(PID.osprey, 'Late'); same([undo(), undo()], ['goes', 'goes']); act(who, () => done(moveUnit('u149', { name: 'Delta', tz: TZ })), 'kestrel')
     if (redoOver(who)) return expect(has('Late')).toBe(false)
     const a = redo(), b = redo()
-    same([a.replace(/for: .*/, ''), b, has('Late')], ['That couldn’t be completed just now. Press Redo again ', 'goes', true])
+    same([a.replace(/for your newer change: .*/, ''), b, has('Late')], ['That couldn’t be completed just now. Press Redo again ', 'goes', true])
   })
 })
 

@@ -31,9 +31,9 @@ describe('the words he approved (his drawings 1a, 1b, 1c)', () => {
     start(); give(ACCT.hunter, 'u149', 'none'); start(); give(ACCT.hunter, 'u149', 'plan'); rawEnter('u149'); give(ACCT.hunter, 'u149', 'view'); rawEnter('u142')
     same(undoState().undoWhy, 'Can’t undo that, because you’ve changed access on 149 since. Hunter has View of 149 now.')
   })
-  it('a kind without approved words says "…" where they will stand, and which later change it was only for a change of access', () => {
-    start(); name(ACCT.ranger, 'r1'); on149(); same(undoState().undoWhy, 'Can’t undo that, because you’ve changed access on 149 since. …')
-    start(); give(ACCT.ranger, 'u149', 'none'); rawEnter('u149'); call(PID.osprey, 'Ozzy'); rawEnter('u142'); expect(undoState().undoWhy).toMatch(/^Can’t undo that, because you’ve … on 149 since\. Ranger still has no View of 149\./)
+  it('a sign-in name, and a later callsign (every sentence: undo-access-words)', () => {
+    start(); name(ACCT.ranger, 'r1'); on149(); same(undoState().undoWhy, 'Can’t undo that, because you’ve changed access on 149 since. Ranger still has the new sign-in name. Change it back on Admin → Users.')
+    start(); give(ACCT.ranger, 'u149', 'none'); rawEnter('u149'); call(PID.osprey, 'Ozzy'); rawEnter('u142'); expect(undoState().undoWhy).toMatch(/^Can’t undo that, because you’ve changed the roster on 149 since\. Ranger still has no View of 149\./)
   })
 })
 
@@ -52,7 +52,7 @@ describe('a new reason is a new thing to say', () => {
 describe('an ended Redo is said, as an ended Undo is', () => {
   it('said once where it comes first, and the next press takes the next one', () => {
     start(); give(ACCT.ranger, 'u149', 'none'); start(); give(ACCT.ranger, 'u149', 'view'); note(0, 'N'); same([undo(), undo()], ['goes', 'goes']); on149()
-    const r = redo(); expect([/^Can’t redo that, because you’ve changed access on 149 since\./.test(r), / Press Redo again for: a day note\.$/.test(r), noteOn(0), right(ACCT.ranger, 'u149')], r).toEqual([true, true, '', null]); same([redo(), noteOn(0)], ['goes', 'N'])
+    const r = redo(); expect([/^Can’t redo that, because you’ve changed access on 149 since\./.test(r), / Press Redo again for your newer change: a day note\.$/.test(r), noteOn(0), right(ACCT.ranger, 'u149')], r).toEqual([true, true, '', null]); same([redo(), noteOn(0)], ['goes', 'N'])
   })
   it('with nothing behind it, the grey arrow says it', () => {
     start(); give(ACCT.ranger, 'u149', 'none'); same(undo(), 'goes'); on149(); expect([undoState().canRedo, undoState().redoWhy]).toEqual([false, expect.stringMatching(/^Can’t redo that, .* on 149 since\./)])
@@ -68,11 +68,11 @@ describe('a man since archived or deleted keeps his note', () => {
     expect([noteOn(0), accountById(ACCT.ranger) == null, isEnded(first), first.includes('Change it back')], first).toEqual(['N', true, true, false]); same([undo(), noteOn(0)], ['goes', ''])
   })
   it('archived on 142 since: the grey arrow still says it, never only that an archive is not undone here', () => {
-    start(); give(ACCT.ranger, 'u149', 'none'); start(); give(ACCT.ranger, 'u149', 'view'); same(archivePerson(PID.ranger).bad, null); on149(); same(undoState().undoWhy, 'Already undone. Ranger no longer has View of 149.')
+    start(); give(ACCT.ranger, 'u149', 'none'); start(); give(ACCT.ranger, 'u149', 'view'); same(archivePerson(PID.ranger).bad, null); on149(); same(undoState().undoWhy, 'Can’t undo that, because you’ve changed access on 149 since. Ranger is archived now.')
   })
   it('made a master admin since: he has it all, so never "already undone"', () => {
     start(); give(ACCT.ranger, 'u149', 'none'); start(); give(ACCT.ranger, 'u149', 'view'); rawEnter('u149'); ok(saveAccess(ACCT.ranger, { role: 'admin', master: true })); rawEnter('u142')
-    same(undoState().undoWhy, 'Can’t undo that, because you’ve changed access on 149 since. …')
+    same(undoState().undoWhy, 'Can’t undo that, because you’ve changed access on 149 since. Ranger is a master admin now, with full access.')
   })
 })
 

@@ -8,6 +8,7 @@ import { ACCESS, N, S, T, run } from '../test-support/undo-access-walk'
 import { _accessFallback } from '../undo/timeline'
 import { units } from './units'
 withThird()
+const SAID = 'Access, callsigns, squadrons and places can’t be undone here. Check them on Admin or Quals.'
 
 it('the switch is off: an access change is undone and redone', () => {
   start(); give(ACCT.ranger, 'u149', 'none'); same([undo(), right(ACCT.ranger, 'u149'), redo(), right(ACCT.ranger, 'u149')], ['goes', 'view', 'goes', null])
@@ -29,11 +30,11 @@ describe('switched on', () => {
   ]
   it.each(KINDS)('%s: never undone; the arrow is grey and says why', (_n, change, now) => {
     start(); change(); const left = now()
-    same([undoState().canUndo, undoState().undoWhy, undo(), undoState().canRedo], [false, '…', '…', false]); expect(now()).toEqual(left)
+    same([undoState().canUndo, undoState().undoWhy, undo(), undoState().canRedo], [false, SAID, SAID, false]); expect(now()).toEqual(left)
   })
   it('an older day note behind it: the first press says why, once, the next takes the note back; its Redo brings it again', () => {
     start(); note(0, 'N'); role(ACCT.ranger, 'admin')
-    same([undo(), noteOn(0), undo(), noteOn(0), redo(), noteOn(0)], ['… Press Undo again for your older change: a day note.', 'N', 'goes', '', 'goes', 'N']); expect(accountById(ACCT.ranger)!.role).toBe('admin')
+    same([undo(), noteOn(0), undo(), noteOn(0), redo(), noteOn(0)], [SAID + ' Press Undo again for your older change: a day note.', 'N', 'goes', '', 'goes', 'N']); expect(accountById(ACCT.ranger)!.role).toBe('admin')
   })
   it('it is a new change like any other: it ends Redo on its squadron, and nothing on another', () => {
     start(); file(PID.ranger, 'A'); rawEnter('u149'); file(PID.osprey, 'B'); same(undo(), 'goes'); rawEnter('u142'); same(undo(), 'goes'); role(ACCT.ranger, 'admin')
@@ -41,7 +42,7 @@ describe('switched on', () => {
   })
   it('two squadrons: neither’s is undone, and no words send him from one to the other', () => {
     start(); give(ACCT.ranger, 'u149', 'none'); rawEnter('u149'); give(ACCT.osprey, 'u142', 'view')
-    for (const u of ['u142', 'u149', 'u142']) { rawEnter(u); same([undoState().canUndo, undo()], [false, '…']) }
+    for (const u of ['u142', 'u149', 'u142']) { rawEnter(u); same([undoState().canUndo, undo()], [false, SAID]) }
     same([right(ACCT.ranger, 'u149'), right(ACCT.osprey, 'u142')], [null, 'view'])
   })
   /* (the same walk as undo-access-walk.test.ts, which says what must hold; and no access change ever taken) */

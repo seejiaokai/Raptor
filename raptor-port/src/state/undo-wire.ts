@@ -31,9 +31,10 @@ import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
   restoreMark,
 } from '../undo'
-import { endedOf, isAccessChange } from './access-change'
+import { isAccessChange } from './access-change'
+import { endedOf, moveIn } from './undo-ended'
 import { HOOKS } from '../engine/hooks'
-import { endedNote } from '../undo/notes'
+import { begunNote, endedNote } from '../undo/notes'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
@@ -1304,6 +1305,7 @@ export function installGlobalUndo(): void {
     /* what ends the other squadron's Undo of such changes, and the note he is owed of one (his D4590) */
     isAccess: isAccessChange,
     endedNote: (e, by, dir) => endedNote(endedOf(e, by, dir)),
+    begunNote: (e, dir) => { const m = moveIn(e); return m && begunNote(m.num, m.place, dir) },
     squadronNum: u => unitById(u)?.num ?? null,
     holdNotes: () => {
       const was = HOOKS.toast, held: any[][] = []

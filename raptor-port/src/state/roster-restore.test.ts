@@ -39,7 +39,7 @@ describe('B5.1 — one callsign on the roster (D286), Fable S3', () => {
     expect(addRosterPerson({ cs: 'Hex', ini: '', seat: 'RCP', cat: 'C' })).toBe(null)   // the freed name, to a new man
     const r = globalUndo()
     expect(r.ok).toBe(false)
-    expect(r.reason).toBe('Hex is taken on the roster now — rename one of them first.')
+    expect(r.reason).toBe('Hex is taken on the roster now, so this can’t be undone.')
     expect((PEOPLE as any).rocky.cs).toBe('Quasar')
     expect(Object.values(PEOPLE).filter((p: any) => p.cs === 'Hex').length).toBe(1)
     expect(undoState().canUndo).toBe(true)

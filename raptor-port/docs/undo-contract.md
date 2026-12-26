@@ -362,7 +362,10 @@ made, in one place (`undo/timeline.ts newChange`), so nothing is ever looked for
 
 An ended change stays in the list: older steps on its records rest on it, and he is owed its note once, however often he had heard another refusal
 of it before. `nextStep` offers it while anything is left behind it; the last one left greys the arrow, which says the note. The words are all in
-`undo/notes.ts`, made from what stands as they are said (`endedOf`); a kind whose words he has not seen says "…".
+`undo/notes.ts`, as he approved them (D4611, D4614; `superpowers/briefs/2026-12-27-undo-notes-words.md`; held whole, sentence by sentence, by
+`state/undo-access-words.test.ts`), made from what stands as they are said (`state/undo-ended.ts`): what the later change was, what his own thing is
+today, compared by what he reads on screen and never by a record's id, and the page to change it on, only where that page's own door, asked with
+nothing saved (its `ask`), would take it. None is changed or joined another way without him.
 
 - **May this step go, and if not what does he do?** is one question (`undo/timeline.ts refusalOf`), worked out at every press, for Undo and Redo
   alike (D4551). Nothing of the answer is kept but that he was told it (`UndoEntry.told`).
@@ -394,13 +397,18 @@ of it before. `nextStep` offers it while anything is left behind it; the last on
 | "+ New squadron" here, then work there that is no access change | "Undo your changes on 151 first."; on its Tracker "…on 151’s Tracker first." | stands |
 | a step whose records an ended change, or one said once, still holds (a Quals tick before a callsign) | "A later change touches the same thing and can’t be undone."; a Redo: "An earlier undone change touches the same thing and can’t be redone." | once |
 | the same behind an archive, a delete, a restore, a posting or a person added | "A later change to a person (added, archived, restored or posted) touches the same thing…" | stands ([UNDO-LIST-MOVES-ON]) |
-| a callsign or a sign-in name since taken; a squadron's last admin | the app's own sentence | stands (the same) |
+| a callsign since taken | "Ranger is taken on the roster now, so this can’t be undone." ("…redone."): never "rename one of them first", whose rename is itself the next thing Undo takes, or ends this change (D4614) | stands (the same) |
+| a sign-in name since taken; a squadron's last admin | the app's own sentence | stands (the same) |
+| a squadron's move whose day has begun (`hooks.begunNote`) | "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."; its Redo, "The day for 142’s move to East base has already begun…" | once, for good |
 | a right its sign-in could no longer bear (`unbearable`) | "Something else changed this after your action…", or whoever did, named | once; named, it stands |
 | the day published since, the publish not undone | "A day on this week was published after that change — tap Unpublish on that day first…" | stands |
 | somebody else changed the same thing since | he is named (D148) | once |
-| only the save gate knows why | a day closed for bidding, or a move whose day has begun: said once, for good; of a person's record or a setting: once, asked again when one of those changes; else its words | as said |
+| only the save gate knows why | a day closed for bidding: said once, for good; of a person's record or a setting: once, asked again when one of those changes; else its words | as said |
 | a change on a week's saved copy, that week on screen | "…Open a different week first, then undo it." | stands |
 | adding, archiving, restoring, deleting, a posting (D350) | grey: "Adding, archiving or restoring a person… aren’t undone here…" | on the grey arrow |
+
+**The fallback, built and off (D4613):** `undo/timeline.ts FALLBACK`. Turned on, an access change ends itself as it is made: none is ever undone, every
+other Undo and Redo works as above, and the note is one sentence (`state/undo-access-fallback.test.ts`).
 
 Held by `state/undo-access-*.test.ts` (the random walk among them), `state/undo-redo-ends.test.ts`, `state/undo-empty-save*.test.ts`, the `state/msq-undo-*`
 files, `tracker/undo-grey-words.test.tsx` and `state/units-switch.test.ts`.

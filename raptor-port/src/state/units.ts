@@ -236,7 +236,7 @@ export function putNewHome(pid: string, adderPid: string | null, named?: string)
    given an 'admin' grant there (step 3 of the batch adds a new person as he would be added anywhere) */
 /* (`place` — a place's id, or a NEW place, its name and time zone, made in the same command: "+ New place…" inside
    "+ New squadron", one Undo step — batch 1's second half §6 item 4, D2308, R-O8b) */
-export function addUnit(numIn: string, place: string | NewPlace, firstAdmin?: string): UnitSave {
+export function addUnit(numIn: string, place: string | NewPlace, firstAdmin?: string, ask = false): UnitSave {
   const num = String(numIn ?? '').trim()
   if (!validUnitNum(num)) return no('Type the squadron number — letters and digits, at most 12')
   if (units().some(u => u.num === num)) return no(`Squadron ${num} is already set up`)
@@ -265,6 +265,7 @@ export function addUnit(numIn: string, place: string | NewPlace, firstAdmin?: st
     grants: [{ id: g, account: firstAdmin, unit: id, level: 'admin', from: todayIso(), first: true }],
   })
   if (lockProblemFor({ rows: draft })) return no('This change could not be saved.')
+  if (ask) return { ok: true }
   return save('unit.add', null, () => {
     if (np) put(PLACE_PFX + placeId, { id: placeId, name: np.name.trim(), tz: np.tz })
     put(UNIT_PFX + id, { id, num, kind: 'sqn', slot })
@@ -300,7 +301,7 @@ export const mayMoveUnit = (unit: string): boolean => signedInAdminOf(unit)
    date replaces that date's row */
 /* (`place` — a place's id, or a NEW place made in the same command: "+ New place…" in the squadron's Place list, one
    Undo step — §6 item 2, R-O8b; by an admin of that squadron, held at the gate too) */
-export function moveUnit(unit: string, place: string | NewPlace): UnitSave {
+export function moveUnit(unit: string, place: string | NewPlace, ask = false): UnitSave {
   if (!unitById(unit)) return no('That squadron is gone')
   const np = typeof place === 'string' ? null : place
   const npBad = np ? newPlaceProblem(np) : null
@@ -310,6 +311,7 @@ export function moveUnit(unit: string, place: string | NewPlace): UnitSave {
   const placeId = np ? newId('p') : (place as string)
   const from = moveFrom(todayIso())
   if (placeIdOn(unitRows(), unit, from) === placeId) return no('The squadron is already there')
+  if (ask) return { ok: true }
   const same = unitRows().unitplaces.find(x => x.unit === unit && x.from === from)
   return save('unit.place', null, () => {
     if (np) put(PLACE_PFX + placeId, { id: placeId, name: np.name.trim(), tz: np.tz })
@@ -355,13 +357,14 @@ export function placeChangeProblem(placeId: string | undefined): string | null {
   return `Only an admin of ${list} can change the time zone: all ${COUNT[nums.length] ?? nums.length} squadrons are here.`
 }
 /* place.set — a place made, or its name or time zone changed */
-export function setPlace(p: { id?: string; name: string; tz: string }): UnitSave {
+export function setPlace(p: { id?: string; name: string; tz: string }, ask = false): UnitSave {
   const name = String(p.name ?? '').trim()
   if (!name || name.length > MAX_PLACE_NAME) return no(`Type the place's name — at most ${MAX_PLACE_NAME} characters`)
   if (!validTz(p.tz)) return no('Pick the place’s time zone')
   if (p.id && !placeById(p.id)) return no('That place is gone')
   const who = placeChangeProblem(p.id)
   if (who) return no(who)
+  if (ask) return { ok: true }
   return save('place.set', null, () => {
     const id = p.id || newId('p')
     put(PLACE_PFX + id, { id, name, tz: p.tz })

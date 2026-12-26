@@ -466,7 +466,7 @@ describe('D1263 — a member\'s Undo or Redo never puts his bid back on a day cl
     expect(r1.reason).toBe('Bidding is closed on that day, so your bid can’t go back on it.')   // (B, next, is refused too: no press is promised, D4611)
     const r2 = globalRedo()                                                    // B shares 10 Feb with the blocked A
     expect(r2.ok).toBe(false)
-    expect(r2.reason).toMatch(/can’t be redone\. Press Redo again for: /)
+    expect(r2.reason).toMatch(/can’t be redone\. Press Redo again for your newer change: /)
     expect(globalRedo().ok).toBe(true)                                         // C
     expect(requests(pid, '2026-02-20')).toHaveLength(1)
     expect(requests(pid, day)).toHaveLength(0)
