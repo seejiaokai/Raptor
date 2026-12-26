@@ -705,7 +705,11 @@ function liveCell(p: Place): string {
   const [di, gi, fi, ai] = (path || '').split('.').map(Number)
   const wave = DAYS[di!]?.waves?.[gi!], line = wave?.formations?.[fi!]
   if (prefix === 'st') return storesText(line?.aircraft?.[ai!]?.opts)
-  if (prefix === 'it') return (wave?.intimes || []).join(', ')
+  if (prefix === 'it') {
+    // Joined as the history joined them, " / " or, where that would tell nothing, ", " (publish.ts markInTimes).
+    const lines = wave?.intimes || [], comma = lines.join(', ')
+    return p.cur === comma ? comma : lines.join(' / ')
+  }
   if (prefix === 'tr') return (wave?.traffic || []).join(' · ')
   if (prefix === 'wl' && wave) return p.field === 'wave' ? waveValue(wave) : labelToTitle(wave)
   if (prefix === 'ar') return line?.area || ''

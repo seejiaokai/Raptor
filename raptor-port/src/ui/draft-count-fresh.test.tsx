@@ -41,7 +41,7 @@ import { hideHistBub, pinHistBubAt, refreshHistDots } from './histbubble'
 import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
 import { writeSign, signNow } from './oilsign'
 import { commitNewInput, commitInput, draftOf, clearHistoryData, removeInput } from './inputedit'
-import { SCHED, dayApproved, dayCurVer, dayShownPendCount, dayPendingItems, signShown } from '../engine/publish'
+import { SCHED, dayApproved, dayCurVer, dayShownPendCount, dayPendingItems, markInTimes, signShown } from '../engine/publish'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { commitPublishALDay, commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
 import { setMe } from '../state/auth'
@@ -1653,5 +1653,65 @@ describe('D4580 — a published day with no second plan: edits thrown away, then
     await start(); as('hunter'); press({ grdel: `${FRI}.1` }); await settle(); as('saber'); expect(fresh()).toBe(1); markAll()
     as('hunter'); await load(); as('saber'); expect(fresh()).toBe(1); markAll(); expect(fresh()).toBe(0)
     as('hunter'); press({ grdel: `${FRI}.1` }); await settle(); as('saber'); expect(fresh()).toBe(1)
+  })
+})
+
+/* A wave's In-time lines are one place with several lines in it. The history joins them with " / ", or ", " where " / " would
+   read the same before and after (engine/publish.ts markInTimes); the day was read back joined with ", ", so a line cut at its
+   comma read as if nothing had changed (found 26 Dec 26 by the last try's two scenario designers; his "A" the same day). */
+describe('D4580 — a wave\'s In-time lines are read back as the history wrote them', () => {
+  const wave = () => (DAYS[FRI] as any).waves[0]
+  /* the typed box's own door: the lines set, then its one body for the history */
+  const put = async (lines: string[]) => {
+    schedWriteValue(SCHED_TYPES.text, () => { const was = wave().intimes.slice(); wave().intimes = lines; markInTimes(FRI, 0, was); afterSchedMutate(); return true }, { key: `it:${FRI}.0` })
+    await settle(); expect(wave().intimes).toEqual(lines)
+  }
+  const start = async (own: string[]) => {
+    as('saber')
+    ;(DAYS[FRI] as any).waves = [{ label: 'AM', night: false, intimes: ['X'], traffic: [], formations: [{ cs: 'RU', msn: 'ACM', to: '14:00', ld: '15:00', aircraft: [{ p: '', w: '', area: '', rmks: '', opts: {} }] }] }]
+    ensureRowIds(DAYS); afterSchedMutate(); await settle(); ELOG.rows.length = 0
+    await put(own); markAll(); expect(fresh()).toBe(0)
+  }
+  const saber = () => { as('saber'); return [fresh(), news().length] }
+  const ONE = ['IN TIME 09:00, RU ACM 10:00'], TWO = ['IN TIME 09:00', 'RU ACM 10:00']
+  const SLASH = ['IN TIME 09:00 / RU ACM 10:00']
+
+  it.each([
+    ['one line cut in two at its comma', ONE, TWO],
+    ['two lines joined into one by a comma', TWO, ONE],
+    ['one line cut in two at its slash', SLASH, TWO],
+    ['two lines joined into one by a slash', TWO, SLASH],
+    ['one of two lines given another time', TWO, ['IN TIME 09:00', 'RU ACM 10:30']],
+    ['one of two lines taken off', TWO, ['IN TIME 09:00']],
+  ])('%s by Hunter: 1; marked, none', async (_n, was, now) => {
+    await start(was); as('hunter'); await put(now)
+    expect(saber()).toEqual([1, 1]); markAll(); expect(saber()).toEqual([0, 0])
+  })
+  it.each([['a comma', ONE], ['a slash', SLASH]])('one line with %s, on the wave before any line of the history, cut in two: 1', async (_n, was) => {
+    await start(was); ELOG.rows.length = 0; as('hunter'); await put(TWO)
+    expect(saber()).toEqual([1, 1])
+  })
+  it('the line shortened, then the second added: one place, 1', async () => {
+    await start(ONE); as('hunter'); await put(['IN TIME 09:00']); await put(TWO)
+    expect(saber()[0]).toBe(1)
+  })
+  it.each([['a comma', ONE], ['a slash', SLASH]])('a line with %s cut in two and joined again by hand: nothing new', async (_n, was) => {
+    await start(was); as('hunter'); await put(TWO); await put(was)
+    expect(saber()).toEqual([0, 0])
+  })
+  it('one of two lines changed and put back by hand: nothing new', async () => {
+    await start(TWO); as('hunter'); await put(['IN TIME 09:00', 'RU ACM 10:30']); await put(TWO)
+    expect(saber()).toEqual([0, 0])
+  })
+  it('cut in two by Hunter and undone by him: nothing; done again: 1', async () => {
+    await start(ONE); as('hunter'); await put(TWO)
+    // (read as Saber with nobody signed out: a sign-in empties the Undo list)
+    const her = () => seenBy(PID.saber, () => [fresh(), news().length])
+    expect(globalUndo().ok).toBe(true); await settle(); expect(her()).toEqual([0, 0])
+    expect(globalRedo().ok).toBe(true); await settle(); expect(her()[0]).toBe(1)
+  })
+  it('Hunter cuts it, then she gives RU another time herself: hers settles his, nothing new', async () => {
+    await start(ONE); as('hunter'); await put(TWO); as('saber'); await put(['IN TIME 09:00', 'RU ACM 10:15'])
+    expect(saber()).toEqual([0, 0])
   })
 })
