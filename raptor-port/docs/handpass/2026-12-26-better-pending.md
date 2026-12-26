@@ -98,7 +98,7 @@ On 4368f89d33, all blind, on high, one brief: `D:/raptor-work/604/read-brief.md`
 
 | Find | Switch | Reproduced | What a person meets | Where it goes |
 |---|---|---|---|---|
-| 1 Two shared leaves, each with someone on his own hours, both deleted and filed again with people swapped between them: 5 for 4, by hidden ids. Or one such leave beside an ordinary one, the new leave's first person changed: 4 for 3 | ON | yes, 2 of its 4 cases | one too many; nothing hidden; rare | the third design of `ownparts.ts` to miss (Fable, then Opus on extra thinking): by D4551 stopped, and put to him |
+| 1 Two shared leaves, each with someone on his own hours, both deleted and filed again with people swapped between them: 5 for 4, by hidden ids. Or one such leave beside an ordinary one, the new leave's first person changed: 4 for 3 | ON | yes, 2 of its 4 cases | one too many; nothing hidden; rare | left: by the reading of D4567 (kept by D4585) a rare edit one or two out is one line on the backlog and starts no redesign. 601 files it. The question put to him in this chat about it is withdrawn |
 | 2 Someone leaves an ALL AVAIL crowd for a reason of its own, and a remark of his meeting is edited too: 2 for 3, the crowd's change rides on the remark | ON and OFF (in the live app) | yes, both | one change not said | to fix with the switch ON; OFF stays as it is, and leaves with the switch |
 | 3 A meeting filed again the same, but flagged red, beside someone's own part: counted, the line says only "changed" | ON | yes | a line that does not say what changed | to fix |
 
