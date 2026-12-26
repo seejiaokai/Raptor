@@ -16,7 +16,11 @@ import { addWave, boardMbtn, cxCommit, switchDraft } from './board'
 import { writeSign } from './oilsign'
 import { commitNewInput, commitInput, draftOf, removeInput } from './inputedit'
 import { SCHED, dayApproved, markInTimes } from '../engine/publish'
-import { schedWrite, schedWriteValue, SCHED_TYPES, commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
+import { schedWrite, schedWriteValue, SCHED_TYPES, commitSetDayApproved, commitUnpublish, commitPublishALDay } from '../state/sched-commit'
+import { deletePerson } from '../state/person-delete'
+import { moveCells, placeApproved } from '../leavewar/state/store'
+import { dayHasChanges } from '../engine/publish'
+import { dateIso, inputOnIso } from './zz-plan-iso'
 import { updatePersonField } from '../state/quals-write'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { setMe } from '../state/auth'
@@ -50,6 +54,11 @@ const FAMS: Record<string, string[]> = {
   q_plans: ['ground', 'waves', 'plans', 'plans', 'plans', 'x_move', 'x_line', 'x_plandel', 'inputs'],
   q_meet: ['inputs', 'saves', 'saves', 'x_move', 'ground'],
   q_mix: ['ground', 'allhands', 'waves', 'intimes', 'inputs', 'saves', 'saves', 'plans', 'plans', 'publish', 'x_move', 'x_move', 'x_line', 'x_store', 'x_names', 'x_plandel', 'x_cat'],
+  /* round 4: amendments and their withdrawal; a man deleted; a leave approved, moved and deleted */
+  q_ral: ['ground', 'waves', 'x_al', 'x_al', 'x_al', 'publish', 'x_cat', 'x_cat', 'x_names', 'x_seat'],
+  q_rman: ['ground', 'waves', 'x_names', 'allhands', 'duty', 'plans', 'x_mandel', 'x_seat', 'x_seat', 'publish', 'x_cat', 'saves'],
+  q_rlw: ['x_lw', 'x_lw', 'x_lw', 'x_lw', 'ground', 'saves'],
+  q_rpart: ['x_part', 'x_part', 'x_part', 'x_part', 'ground', 'saves'],
   p_mix: ['ground', 'allhands', 'duty', 'sim', 'notes', 'waves', 'intimes', 'inputs', 'inputs', 'saves', 'saves', 'plans', 'publish', 'x_move', 'x_line', 'x_store', 'x_names', 'x_plandel', 'x_cat'],
 }
 const BYINPUT = ['inputs', 'saves']
@@ -132,6 +141,30 @@ export const change = (kind: string, F: number, a: number, b: number, c: number,
     const l = dayDrafts(F).filter((p: Any) => p.id !== curDraftId(F)); if (!l.length) return ''
     const t = pick(l, c) as Any; schedWrite(SCHED_TYPES.mutate, () => { draftDelete(F, t.id); afterSchedMutate() }); return `deletes ${t.name} (${t.id}) of ${F}`
   }
+  if (kind === 'x_al') {
+    if (!dayApproved(F)) return change('publish', F, a, b, c, onBoard)
+    if (dayHasChanges(F) && b < .6) { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(F, r, PID.saber); return `amendment of ${F}: ${(commitPublishALDay(F) as Any).ok}` }
+    if (b < .75) { commitUnpublish(F); return `takes one issue of ${F} back` } return ''
+  }
+  if (kind === 'x_seat') { const k = pick([`g:${F}.0`, `d:${F}.0.0`, `${F}.0.0.0.p`], b); if (k.startsWith('g') && !d.ground[0] || k.startsWith('d') && !d.dutywaves[0].rows[0] || k.endsWith('p') && !d.waves[0]?.formations[0]?.aircraft[0]) return ''; return seat(k, slotVal(k)) }
+  if (kind === 'x_mandel') { if (b < .5 || MEN.length < 8) return ''; const i = Math.floor(c * 3), p = MEN[i]!, no = deletePerson(p); if (no) return `could not delete ${p}: ${no}`; MEN.splice(i, 1); return `deletes the man ${p}` }
+  if (kind === 'x_part') {
+    const p = MEN[3 + Math.floor(i2 * 2)]!, wk = weekDates(CURWEEK), l = (INPUTS as Any[]).filter(x => x.lw && idsOf(x).map(String).includes(p) && wk.includes(dateIso(x)))
+    if (!l.length) { const from = 2 + Math.floor(c * 2), days = [from, from + 1, ...(c * 10 % 1 < .5 ? [from + 2] : [])], r = placeApproved(days.map(d => ({ personId: p, date: wk[d]! })), 'LL'); return `${p}: leave approved on ${days}: ${r.approved}` }
+    const x = pick(l, (b * 17) % 1), ds = weekDates(CURWEEK).map((_, i) => i).filter(i => inputOnIso(x, wk[i]!)), at1 = ds[0]!
+    if (b < .15) { removeInput(x); return `deletes ${p}'s leave of ${ds}` }
+    if (b < .3) { const v = pick(WORDS, c); commitInput(x, { ...draftOf(x), remarks: v } as Any, [p]); return `${p}'s leave of ${ds}, remarks "${v}"` }
+    const some = ds.length < 2 || b < .5 ? ds : c * 7 % 1 < .5 ? [ds.at(-1)!] : [at1], by = some[0]! <= 2 ? 1 : some.at(-1)! >= 5 ? -1 : c < .5 ? 1 : -1
+    return `moves ${some} of ${p}'s leave of ${ds} by ${by}: ${moveCells(some.map(d => ({ personId: p, date: wk[d]! })), by)}`
+  }
+  if (kind === 'x_lw') {
+    const p = MEN[3 + Math.floor(i2 * 2)]!, l = (INPUTS as Any[]).filter(x => x.lw && idsOf(x).map(String).includes(p)), x = l[0], wk = weekDates(CURWEEK)
+    if (!x) { const at1 = 3 + Math.floor(c * 2), r = placeApproved([{ personId: p, date: wk[at1]! }], 'LL'); return `${p}: leave approved on ${at1}: ${r.approved}` }
+    const at1 = wk.indexOf(dateIso(x)); if (at1 < 0 || l.length > 1) return ''
+    if (b < .2) { removeInput(x); return `deletes ${p}'s leave of ${at1}` }
+    if (b < .4) { const v = pick(WORDS, c); commitInput(x, { ...draftOf(x), remarks: v } as Any, [p]); return `${p}'s leave, remarks "${v}"` }
+    const by = at1 <= 2 ? 1 : at1 >= 5 ? -1 : c < .5 ? 1 : -1; return `moves ${p}'s leave of ${at1} by ${by}: ${moveCells([{ personId: p, date: wk[at1]! }], by)}`
+  }
   if (kind === 'x_cat') { const p = MEN[Math.floor(c * 2)]!, r = b < .6 ? { cat: pick(['A', 'B', 'C'], i2) } : { tick: 'sxo' }; updatePersonField(p, r); return `${p}: ${JSON.stringify(r)}` }
   if (kind === 'waves') {
     const ws = d.waves, wi = Math.floor(i2 * ws.length), w = ws[wi]
@@ -194,7 +227,8 @@ export const run = async (fam: string, seed: number, len: number, w: Watch) => {
   })
   ensureRowIds(DAYS); afterSchedMutate(); await settle()
   const WHO: [string, string][] = [[PID.saber, 'Saber'], [PID.hunter, 'Hunter'], [PID.ranger, 'Third']]
-  MEN = Object.keys(PEOPLE).filter(p => !WHO.some(w => w[0] === p)).slice(0, 6)
+  MEN = Object.keys(PEOPLE).filter(p => !WHO.some(w => w[0] === p)).slice(0, fam === 'q_rman' ? 12 : 6)
+  if (fam === 'q_rlw' || fam === 'q_rpart') { for (const x of (INPUTS as Any[]).filter(q => q.lw && idsOf(q).some((p: Any) => MEN.slice(3, 5).includes(String(p))))) removeInput(x); await settle() }
   if (seed % 5 === 0 && !['publish', 'p_pub'].includes(fam)) { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber); commitSetDayApproved(FRI, true); await settle(); expect(dayApproved(FRI)).toBe(true) }
   ELOG.rows.length = 0; endUndoSession()
   const people: { who: string, name: string, place: Place, open: Set<number> }[] = WHO.slice(0, seed % 3 === 0 ? 3 : 2).map(([who, name]) => ({ who, name, place: 'inputs' as Place, open: new Set<number>() }))

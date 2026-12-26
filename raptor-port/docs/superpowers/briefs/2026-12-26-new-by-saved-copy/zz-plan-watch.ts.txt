@@ -20,7 +20,7 @@ export async function session(fam: string, seed: number, len = 24) {
     read: (who, di, log) => {
       const b = book.news(who, di), r = ref.read(who, di)
       T.read++; if (r.n) T.news++; T.sum += r.n; T.max = Math.max(T.max, r.n)
-      const bd = bookDay(b.known, new Set(b.inputs.map((x: Any) => String(x.id)))), bi = JSON.stringify(b.inputs.map((x: Any) => x.id).sort()), ri = JSON.stringify((JSON.parse(r.inputs) as Any[]).map(x => x[0]))
+      const bd = bookDay(b.known, new Set(b.inputs.map((x: Any) => String(x.id)))), bi = JSON.stringify(b.inputs.map((x: Any) => ref.name(String(x.id))).sort()), ri = JSON.stringify((JSON.parse(r.inputs) as Any[]).map(x => x[0]))
       const bad = [bd !== r.day && 'DAY', bi !== ri && 'INPUTS', b.n !== r.n && 'NUMBER'].filter(Boolean)
       if (bad[0] === 'DAY') T.day++; if (bad.includes('INPUTS')) T.inputs++; if (bad.includes('NUMBER')) T.number++
       if (!bad.length) return

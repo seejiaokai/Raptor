@@ -1,0 +1,26 @@
+// @vitest-environment jsdom
+/* TRIAL HX (chat 610, round 4). STILL WRONG, LEFT ALONE: a leave moved on the Leave War more than once, or moved and then taken away by her. Found by the
+   random sessions (q_rlw 103001 to 103004). The wants are the right numbers, so these fail until the method follows the leave as one thing. The same presses on a
+   meeting, which keeps one id, stand beside each. */
+import { describe, expect, it } from 'vitest'
+import { INPUTS, holds } from '../engine/inputs'
+import { placeApproved, moveCells } from '../leavewar/state/store'
+import { removeInput } from './inputedit'
+import type { Any } from './zz-plan-boxes'
+import { useCaseWorld, THU, FRI, day, settle, put, sit, his, hers, MEN, m, file, save, begin, now } from './zz-plan-world'
+useCaseWorld()
+const WED = 2, T = () => MEN()[0]!, leave = () => (INPUTS as Any[]).find(x => x.lw && holds(x, T()))
+const world = async (f: () => unknown) => { sit('saber'); put(FRI); await f(); await settle(); await begin() }
+const approve = (d: number) => () => { expect(placeApproved([{ personId: T(), date: day(d) }], 'LL').approved).toBe(1) }
+const slide = (d: number, by = -1) => () => { expect(moveCells([{ personId: T(), date: day(d) }], by)).toBe('moved') }
+const to = (d: number) => () => save({ start: day(d), end: day(d) })()
+const three = () => [WED, THU, FRI].map(d => now(d)), say = (s: string) => process.stderr.write('HX ' + s + '\n')
+
+describe('HX · he moves it Friday to Thursday, she moves it on to Wednesday: Friday 1, Wednesday nothing (D4307)', () => {
+  it('a meeting', async () => { await world(file(FRI)); await his(to(THU)); await hers(to(WED)); say('a meeting moved by both: ' + three()); expect(three()).toEqual([0, 0, 1]) })
+  it('a leave', async () => { await world(approve(FRI)); await his(slide(FRI)); await hers(slide(THU)); say('a leave moved by both: ' + three()); expect(three()).toEqual([0, 0, 1]) })
+})
+describe('HX · he moves it Friday to Thursday, she deletes it: nothing of it is new to her (D4298 R17)', () => {
+  it('a meeting', async () => { await world(file(FRI)); await his(to(THU)); await hers(() => { removeInput(m()) }); say('a meeting she deleted: ' + three()); expect(three()).toEqual([0, 0, 0]) })
+  it('a leave', async () => { await world(approve(FRI)); await his(slide(FRI)); await hers(() => { removeInput(leave()) }); say('a leave she deleted: ' + three()); expect(three()).toEqual([0, 0, 0]) })
+})

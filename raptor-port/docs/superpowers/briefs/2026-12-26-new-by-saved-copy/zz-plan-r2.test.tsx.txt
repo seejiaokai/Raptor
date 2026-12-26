@@ -1,0 +1,13 @@
+// @vitest-environment jsdom
+/* TRIAL D (chat 610). Random sessions with exact numbers beside the reference: family q_rman, seeds from 9001. */
+import { afterAll, describe, expect, it } from 'vitest'
+import { useMsqWorld } from '../test-support/msq-world'
+import { T, report, session } from './zz-plan-watch'
+useMsqWorld()
+const N = +(process.env.PLAN_N || 12), FROM = +(process.env.PLAN_FROM || 102001), LEN = +(process.env.PLAN_LEN || 24)
+describe('D · q_rman', () => {
+  afterAll(() => report('D q_rman from ' + FROM))
+  it.each(Array.from({ length: N }, (_, i) => FROM + i))('seed %i', { timeout: 120000 }, async seed => {
+    const was = T.day + T.inputs + T.number; await session('q_rman', seed, LEN); expect(T.day + T.inputs + T.number - was).toBe(0)
+  })
+})

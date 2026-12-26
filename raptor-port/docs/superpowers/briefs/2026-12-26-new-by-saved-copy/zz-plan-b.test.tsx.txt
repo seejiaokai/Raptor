@@ -87,7 +87,7 @@ describe('B · nothing unwatched', () => {
     expect(Object.keys(r.all).length).toBeGreaterThan(60); expect(r.missed).toEqual({}); expect(r.differ).toEqual({})
     for (const k of ['traffic.#', 'opts.tk2', 'opts.tpod', 'opts.nav', 'opts.bombs', 'pax.#', 'more.#', 'intimes.#']) expect(Object.keys(r.all).some(p => p.endsWith(k)), k).toBe(true)
   })
-  it('the test fails for a detail left out', { timeout: 60000 }, async () => {
+  it('the test fails for a detail left out', { timeout: 180000 }, async () => {
     await world()
     const caught: string[] = []
     for (const part of ['|opts.tk2', '|traffic', '|pax', '|more', '|gman', '|sub', '|npub', '|^']) {

@@ -1,0 +1,13 @@
+// @vitest-environment jsdom
+/* TRIAL (chat 610, round 4). What the new random sessions really did: each kind of act counted, nothing read. */
+import { it } from 'vitest'
+import { useMsqWorld } from '../test-support/msq-world'
+import { run } from './zz-plan-gen'
+useMsqWorld()
+const KINDS: [string, RegExp][] = [['amendment out', /amendment of .: true/], ['one issue taken back', /takes one issue|takes the publish/], ['a man deleted', /deletes the man/], ['a man not deleted', /could not delete/],
+  ['leave approved', /leave approved on .: 1/], ['leave moved', /moves .* leave .*: moved/], ['leave deleted', /deletes .*'s leave/], ['undo', / undo of/], ['redo', / redo of/]]
+for (const [fam, from] of [['q_ral', 110101], ['q_rman', 110201], ['q_rlw', 110301]] as const) it(fam, { timeout: 180000 }, async () => {
+  const n = new Map<string, number>(); let last: string[] = []
+  for (let s = from; s < from + 18; s++) { last = []; await run(fam, s, 24, { begin: () => {}, save: () => {}, mark: () => {}, read: (_w, _d, log) => { last = log } }); for (const l of last) for (const [k, re] of KINDS) if (re.test(l)) n.set(k, (n.get(k) || 0) + 1) }
+  process.stderr.write(`H ${fam}: ${[...n].map(([k, v]) => k + ' ' + v).join(', ')}\n`)
+})

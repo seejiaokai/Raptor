@@ -79,6 +79,9 @@ function lay(k: Any, b: Any, a: Any, chain: string[], log: Log): void {
 }
 function layRows(k: Any[] | null, b: Any[], a: Any[], chain: string[], log: Log): void {
   const has = (l: Any[], id: string) => l.some(r => r.rid === id), find = (l: Any[], id: string) => l.find(r => r.rid === id)
+  /* THE SAME WORDS TYPED AGAIN ARE THE LINE SHE KNEW (round 4, point 6). Values: she knows VL; he clears it and types it again; new to her 0. She makes
+     it 0615H: the only thing that differs from what she knew is her own, so still 0 (D4163), where her copy kept "VL" beside it and read 1 */
+  if (k) for (const r of b) if (r.line && !has(k, r.rid)) { const x = k.find(q => q.line && q.t === r.t && !has(b, q.rid)); if (x) x.rid = r.rid }
   for (const r of b) if (!has(a, r.rid)) {
     if (k && has(k, r.rid)) k.splice(k.findIndex(x => x.rid === r.rid), 1)
     if (r.landed) continue
@@ -146,6 +149,26 @@ export class Ref {
   private lineOld = new Map<string, { id: string, t: string }[]>()
   private lineNo = 0
   private printedMen = new Set<string>()
+  private nameOf = new Map<string, string>()
+  private cutOf = new Map<string, { of: string, op: number }>()
+  /* A PIECE CUT OFF A LEAVE, THE REST STAYING. Values: a leave Thursday and Friday she knows; he moves Friday to Saturday: 1 on each (D4298 R18). The piece is still
+     her leave: moved on by herself to Sunday, Sunday is 0 (D4307); a remark of his she had not seen goes with it and is still 1; deleted by him, 1 on the last day it
+     covered (R17); taken away by herself, nothing. So each person holds of the piece what he held of the leave, with the cut written on it, on no day of its own yet */
+  private pieces(op: number, was: World, now: World) {
+    for (const id of Object.keys(now.inputs)) {
+      const r = now.inputs[id]; if (was.inputs[id] || !r.lw) continue
+      if (this.cutOf.has(id) ? this.cutOf.get(id)!.op !== op : false) continue
+      const of = this.cutOf.get(id)?.of ?? Object.keys(was.inputs).find(q => { const o = was.inputs[q]; return o.lw && now.inputs[q] && J(o) !== J(now.inputs[q]) && o.at === r.at && o.type === r.type && J(o.people.map((x: Any) => x.p)) === J(r.people.map((x: Any) => x.p)) })
+      if (!of) continue
+      this.cutOf.set(id, { of, op })
+      for (const p of this.people) { /* (never seen by her: she knows nothing of the piece either. Values, q_rpart 120213: Hunter files Thursday and Friday, unseen; Saber moves Friday to
+         Saturday: Saturday 1 for his filing, D4298 R12 "Saber moves it before looking. Only Thursday gives her 1 new for the filing"; this copy had said she knew all of it, 0) */
+      const h = p.held.get('in' + of), rec = h ? copy((h.v as InCopy).rec) : null; if (rec) lay(rec, was.inputs[of] ?? {}, r, [], NOLOG); p.held.set('in' + id, { v: { rec, on: new Set(), worked: new Set(), met: false }, epoch: h ? h.epoch : 0 }) }
+    }
+  }
+  private kin(id: string): string[] { let top = id; while (this.cutOf.has(top)) top = this.cutOf.get(top)!.of; const out = [top]; for (const q of out) for (const [z, c] of this.cutOf) if (c.of === q) out.push(z); return out }
+  name(id: string): string { return this.nameOf.get(id) ?? id }
+  private lastMove: Record<number, 'up' | 'down'> = {}          // the day was last put out, or last taken back
   private goneSpan: Record<string, string[]> = {}
   constructor(who: string[], readonly look: number[]) {
     for (const di of look) this.keys[di] = {}
@@ -186,10 +209,15 @@ export class Ref {
       const v = dayApproved(di) ? dayCurVer(di) : null
       out.days[di] = { front, issue: v == null ? 0 : verSeq(String(v)) + 1, d, plans }
     }
-    for (const [id, x] of live) if (x.iid) {
-      const r = copy(x)
+    /* round 4. Values: a leave of Thursday she knows, moved to Friday by him under a new id: 1 and 1, as a meeting moved (D4147, D4298 R18), not a leave of its own */
+    if (was) for (const [id, x] of live) if (x.lw && !this.nameOf.has(id) && !was.inputs[id]) {
+      const old = Object.keys(was.inputs).find(q => was.inputs[q].lw && was.inputs[q].at === x.at && x.at != null && J(idsOf(asInput(was.inputs[q])).map(String)) === J(idsOf(x).map(String)) && ![...live.keys()].some(z => this.name(z) === q))
+      if (old) this.nameOf.set(id, old)
+    }
+    for (const [id0, x] of live) if (x.iid) {
+      const id = this.name(id0), r = copy(x); r.iid = id
       r.people = copy(peopleOf(x)).map((p: Any) => ({ ...p, rid: String(p.p) })); r.stands = {}
-      for (const di of this.look) { const row = ((DAYS[di] as Any).ground as Any[]).find(g => String(g?.src || '') === id && lands(di)(g)); if (row) r.stands[this.iso(di)] = 1 }
+      for (const di of this.look) { const row = ((DAYS[di] as Any).ground as Any[]).find(g => String(g?.src || '') === id0 && lands(di)(g)); if (row) r.stands[this.iso(di)] = 1 }
       out.inputs[id] = Object.fromEntries(Object.keys(r).filter(k => r[k] !== undefined).sort().map(k => [k, r[k]]))          // (a detail written in another order is no change)
     }
     for (const p of Object.keys(PEOPLE)) out.men[p] = copy((PEOPLE as Any)[p])
@@ -214,7 +242,17 @@ export class Ref {
     const she = this.people.find(p => p.who === who)
     /* a plan newly made is, to each person, the plan it was made from as they knew that one */
     for (const di of this.look) this.copied(di, op, kind, was, now)
+    if (kind !== 'undo') this.pieces(op, was, now)
     if (she) this.own(she, op, kind, was, now)
+    /* the cut undone: there is no piece, and never was (but what someone did to it meanwhile he still misses) */
+    if (kind === 'undo') for (const [id, c] of this.cutOf) if (c.op === op && was.inputs[id] && !now.inputs[id]) for (const p of this.people) if (p === she || !(p.held.get('in' + id)?.v as InCopy | undefined)?.met) p.held.delete('in' + id)
+    /* WHAT HER OWN ISSUE PRINTED (round 4, point 8). Values: she issues him at C, then an amendment at B, no mark pressed; he takes the day back, makes him C
+       again and puts it out: C is what she first knew, but the issue SHE last put out said B, so 1 (D4306: "the issue you last marked seen or issued yourself").
+       Her putting it out marks nothing seen (D4202): what she last marked is still held beside it */
+    for (const di of this.look) {
+      const a = was.days[di]!.issue, b = now.days[di]!.issue; if (a !== b) this.lastMove[di] = b > a ? 'up' : 'down'
+      if (she && b > a) { for (const k of [...she.held.keys()]) if (k.startsWith('man') && k.endsWith('#' + di)) she.held.delete(k); const e = ++this.epoch; for (const id of this.printed(di)) for (const m of PRINTS) she.held.set(`man${id}:${m}#${di}`, { v: copy(now.men[id]), epoch: e }) }
+    }
     /* a man first printed on a day: his marks before that are no news there, to anyone */
     for (const di of this.look) for (const id of this.printed(di)) if (!this.printedMen.has(di + id)) { this.printedMen.add(di + id); for (const p of this.people) for (const m of PRINTS) p.held.set(`man${id}:${m}@${di}`, { v: copy(now.men[id]), epoch: 0 }) }
   }
@@ -293,8 +331,8 @@ export class Ref {
       if (taken && !undone.some(e => e.key === 'scr' + di)) { const s = p.held.get('scr' + di)!, k = twin(p.held.get(`plan${di}/${y.front}`)!.v) as DayCopy; k.issue = (s.v as DayCopy).issue; p.held.set('scr' + di, { v: k, epoch: s.epoch }) }
       parked()
     }
-    for (const id of new Set([...Object.keys(was.inputs), ...Object.keys(now.inputs)])) if (J(was.inputs[id]) !== J(now.inputs[id])) change('in' + id, was.inputs[id], now.inputs[id], (v: InCopy | undefined, b: Any, a: Any) => this.layInput(v, b, a))
-    for (const id of Object.keys(now.men)) if (J(was.men[id]) !== J(now.men[id])) for (const key of PRINTS.flatMap(m => [`man${id}:${m}`, ...this.look.map(di => `man${id}:${m}@${di}`)])) if (p.held.has(key)) change(key, was.men[id], now.men[id], (v, b, a) => { lay(v, b, a, [], NOLOG); return v })
+    for (const id of new Set([...Object.keys(was.inputs), ...Object.keys(now.inputs)])) if (J(was.inputs[id]) !== J(now.inputs[id])) change('in' + id, was.inputs[id], now.inputs[id], (v: InCopy | undefined, b: Any, a: Any) => !b && a && v && this.cutOf.get(id)?.op === op ? { rec: v.rec, on: new Set(span(asInput(a))), worked: new Set(span(asInput(a))), met: true } : this.layInput(v, b, a))
+    for (const id of Object.keys(now.men)) if (J(was.men[id]) !== J(now.men[id])) for (const key of PRINTS.flatMap(m => [`man${id}:${m}`, ...this.look.flatMap(di => [`man${id}:${m}@${di}`, `man${id}:${m}#${di}`])])) if (p.held.has(key)) change(key, was.men[id], now.men[id], (v, b, a) => { lay(v, b, a, [], NOLOG); return v })
   }
   private layDay(c: DayCopy, b: Any, a: Any) {
     lay(c.d, b, a, [], {
@@ -324,9 +362,21 @@ export class Ref {
       const iso = this.iso(di), c = p.held.get('in' + id)?.v as InCopy | undefined, r = w.inputs[id]
       if (r && span(asInput(r)).includes(iso) || c?.on.has(iso) || c?.worked.has(iso) || !r && c && (c.rec || c.met) && (this.goneSpan[id] || []).includes(iso)) ids.add(id)
     }
+    for (const id of [...ids]) for (const q of this.kin(id)) ids.add(q)          // a leave and every piece of it: one mark (D4209, D4298)
     for (const di of days) if (this.look.includes(di)) {
       const x = w.days[di]!; p.held.set('scr' + di, { v: new DayCopy(copy(x.d), x.issue), epoch: e }); p.held.set(`plan${di}/${x.front}`, { v: new DayCopy(copy(x.d)), epoch: e })
-      for (const [id, m] of shown.get(di)!) { p.held.set(`man${id}:${m}`, { v: copy(w.men[id]), epoch: e }); for (const q of this.look) p.held.delete(`man${id}:${m}@${q}`) }
+      for (const [id, m] of shown.get(di)!) { p.held.set(`man${id}:${m}`, { v: copy(w.men[id]), epoch: e }); for (const q of this.look) { p.held.delete(`man${id}:${m}@${q}`); p.held.delete(`man${id}:${m}#${q}`) } }
+    }
+    /* AN INPUT MARKED ON ONE DAY IS SEEN ON ITS OTHERS (D4209), its row's place in their lists with it (round 4, point 2). Values: a meeting Friday to
+       Saturday, its row last on Friday; she marks Saturday; he drags the row to the top: Friday read 0, the drag taken for what she knew. A list put in
+       another order counts once (D4165) and only a press marks it seen (D4202): 1. So each of her copies of that day takes the row where it stands now */
+    for (const di of this.look) if (!days.includes(di)) for (const key of ['scr' + di, `plan${di}/${w.days[di]!.front}`]) {
+      const h = p.held.get(key); if (!h) continue
+      const all = [h.v, ...[...p.ops.values()].flat().filter(x => x.key === key && x.epoch === h.epoch).map(x => x.had)] as (DayCopy | undefined)[], now = w.days[di]!.d.ground as Any[]
+      now.forEach((r, i) => { if (r.landed && ids.has(r.landed) && w.inputs[r.landed]?.stands[this.iso(di)]) for (const c of all) {
+        const g = c?.d.ground as Any[] | undefined; if (!g || g.some(q => q.rid === r.rid)) continue
+        const above = now.slice(0, i).reverse().find(q => g.some(z => z.rid === q.rid)); g.splice(above ? g.findIndex(z => z.rid === above.rid) + 1 : 0, 0, copy(r))
+      } })
     }
     for (const id of ids) p.held.set('in' + id, { v: w.inputs[id] ? this.inNow(w.inputs[id]) : { rec: null, on: new Set(), worked: new Set(), met: false }, epoch: e })
   }
@@ -337,7 +387,7 @@ export class Ref {
     const ids = Object.keys(s.pa).filter(m => (PEOPLE as Any)[m] && !(PEOPLE as Any)[m].deleted)
     const marks = (base: (m: string) => Any) => { const put = new Map(ids.map(m => [m, (PEOPLE as Any)[m]])); try { for (const m of ids) (PEOPLE as Any)[m] = base(m); return copy(peopleAttrsNow(s.pa, iso, s)) as Any } finally { for (const [m, r] of put) (PEOPLE as Any)[m] = r } }
     const b = marks(m => (PEOPLE as Any)[m])
-    for (const x of PRINTS) { const a = marks(m => p.held.get(`man${m}:${x}@${di}`)?.v ?? p.held.get(`man${m}:${x}`)!.v); for (const m of ids) if ((a[m]?.[x] ?? null) !== (b[m]?.[x] ?? null)) out.push([m, x]) }
+    for (const x of PRINTS) { const first = (m: string) => p.held.get(`man${m}:${x}@${di}`)?.v ?? p.held.get(`man${m}:${x}`)!.v, a = marks(first), c = marks(m => p.held.get(`man${m}:${x}#${di}`)?.v ?? first(m)); for (const m of ids) if ([a, c].some(q => (q[m]?.[x] ?? null) !== (b[m]?.[x] ?? null))) out.push([m, x]) }
     return out
   }
 
@@ -346,7 +396,7 @@ export class Ref {
     const p = this.people.find(x => x.who === who)!, iso = this.iso(di), c = p.held.get('scr' + di)!.v as DayCopy, live = this.world.days[di]!, why: string[] = []
     const shows = (r: Any) => r.acc !== 'r' && !isUpchit(r.type) && inputOnDay(r, UNIT, iso) && sansShownOn(r, iso)
     /* the inputs she knew on this day */
-    const inp: Record<string, Any> = {}, fil: Record<string, string> = {}, stands: Record<string, string> = {}, now = new Map((INPUTS as Any[]).map(x => [String(x.iid), x]))
+    const inp: Record<string, Any> = {}, fil: Record<string, string> = {}, stands: Record<string, string> = {}, now = new Map((INPUTS as Any[]).map(x => [this.name(String(x.iid)), x])), asNow = (id: string) => String(now.get(id)?.iid ?? id)
     for (const [key, h] of p.held) if (key.startsWith('in')) {
       const id = key.slice(2), k = h.v as InCopy, x = now.get(id), r = k.rec && asInput(k.rec)
       const known = !!r && k.on.has(iso) && shows(r), here = !!x && span(x).includes(iso) && shows(x)
@@ -354,7 +404,10 @@ export class Ref {
       if (known || here) continue
       if (x && x.acc !== 'r' && span(x).includes(iso)) continue
       const last = x ? (x.acc === 'r' ? span(x) : []) : this.goneSpan[id] || []
-      if (k.worked.has(iso) || (r && r.acc !== 'r' || k.met) && last.includes(iso)) why.push('input ' + id + ' gone')
+      if (!(k.worked.has(iso) || (r && r.acc !== 'r' || k.met) && last.includes(iso))) continue
+      /* said once a day for one leave: not where the leave it was cut from says it already, nor where another piece of it stands */
+      let up = this.cutOf.get(id)?.of, said1 = false; for (; up && !said1; up = this.cutOf.get(up)?.of) { const c1 = p.held.get('in' + up)?.v as InCopy | undefined, r1 = c1?.rec && asInput(c1.rec); said1 = !!r1 && c1!.on.has(iso) && shows(r1) }
+      if (!said1 && !this.kin(id).some(q => { let z = this.cutOf.get(q)?.of; while (z && z !== id) z = this.cutOf.get(z)?.of; const y = now.get(q); return z === id && y && span(y).includes(iso) && shows(y) })) why.push('input ' + id + ' gone')
     }
     /* an input's row stands where she had it; one she knows without having seen its place goes where it stands today */
     const d = copy(c.d), g: Any[] = (d.ground || []).filter((r: Any) => !r.landed || stands[r.rid] && !(d.ground as Any[]).some(q => !q.landed && String(q.src || '') === r.landed)), order = (live.d.ground as Any[]).map(r => r.rid)
@@ -370,7 +423,7 @@ export class Ref {
       const x = now.get(r.landed), row = real.ground.find((q: Any) => String(q.src || '') === r.landed)
       return row && x && said(sansDayView(x, iso)) === said(inp[r.landed]) ? copy(row) : { ...requestRowFields(inp[r.landed]), src: r.landed, rid: row ? row.rid : r.rid }
     })
-    const id = `${iso}#0`, snap = { ...daySnap(di), d: { ...this.clean(full), oilev: undefined }, inp, fil, id }, keep = DAYS[di]
+    const id = `${iso}#0`, snap = { ...daySnap(di), d: { ...this.clean(full), oilev: undefined }, inp: Object.fromEntries(Object.entries(inp).map(([k, v]) => [asNow(k), { ...v, iid: asNow(k) }])), fil: Object.fromEntries(Object.entries(fil).map(([k, v]) => [asNow(k), v])), id }, keep = DAYS[di]
     let items: Any[]
     ;(DAYS as Any)[di] = this.clean(copy(real))
     try { items = dayPendingItemsIn({ dayOK: { [di]: true }, cur: { [di]: id }, orig: { [di]: snap }, als: [] }, di, CURWEEK).filter(x => x.axis === 'content' || x.axis === 'filing' || x.axis === 'input') } finally { (DAYS as Any)[di] = keep }
@@ -379,7 +432,9 @@ export class Ref {
     const told = (ch: string[]): boolean => !!ch.length && (at.has(ch[0]!) ? !mine.has(ch[0]!) || told(ch.slice(1)) : mine.has(ch[0]!) || c.touched.has(ch[0]!))
     for (const [row, up] of c.touched) if (!at.has(row) && !mine.has(row) && !told(up)) why.push('row ' + row + ' gone')
     for (const [line, up] of c.lines) if (!at.has(line) && at.has(up[0]!) && !told(up)) why.push('line ' + line + ' gone')
-    if (c.issue > live.issue) why.push('withdrawn')
+    /* TAKEN BACK AND STILL BACK. Values: she issued ORIG and AL1; he takes both back and puts the day out as ORIG, all of AL1 in it: 1 by the number of the issue,
+       but the day is out again, so "count only what changed" (D4292; D4306: "the withdrawal and reissue add nothing"): 0 */
+    if (c.issue > live.issue && this.lastMove[di] !== 'up') why.push('withdrawn')
     for (const m of new Set(this.marksOf(p, di).map(x => x[0]))) why.push('marks of ' + m)
     const bare = copy(d); bare.ground = bare.ground.map((r: Any) => r.landed ? { landed: r.landed } : inp[String(r.src || '')] ? { landed: String(r.src) } : r)     // the row of an input she still knows, whoever printed it
     return {

@@ -1,4 +1,4 @@
-# [DRAFT-COUNT-HANDOVER] The trial of the "N new" plan (chat 610, 27 Dec 26): the helpers' three reports, word for word
+# [DRAFT-COUNT-HANDOVER] The trial of the "N new" plan (chat 610, 27 Dec 26): the helpers' five reports, word for word
 
 Tests only, by a fresh Opus in a private copy of the release's code (340ee7b0d9); no app file changed. Its files are beside this one as `zz-plan-*.txt`. The host's own
 runs, and what the plan took from it: `../../plans/2026-12-27-n-new-plan.md`, section 11.
@@ -184,3 +184,100 @@ Files a, b, c1, c2, d0, e and f pass. A week's numbers take 57 to 68 ms with 2,0
 
 FIND 1-2 | NOT THE APP | zz-plan-ref.ts: q_meet 970801 and 970818
 HIS TO DECIDE: when a posting runs by itself on its date and changes a published day, is that "new" to the admin who set it?
+
+## Fourth report, by another fresh Opus: Astra's points 1 to 9
+
+**All nine points are tried: four needed a cure (2, 3, 6, 8) and have one, four were right already, and 9 needs something recorded that is not recorded today. One fault remains: a leave moved more than once on the Leave War.** About 45 minutes. Nothing committed; only `zz-plan-*` files changed in the trial.
+
+| Point | Result | The plan must say |
+|---|---|---|
+| 3. Moved leave, then deleted | **Cured**: Friday 0, now 1 (D4298) | What she knew of a leave goes with it to its new id, through deletion too. Counted once per day, and never for the person who deleted it. |
+| 1. Man deleted, then her remark | **Right already**: 1, also in a parked plan and a week not open | Keep the step written on every day to come. Section 4's "lighter" way (his own step alone) gives the reader's 0. |
+| 2. Marked on one day, dragged on another | **Cured**: 0, now 1 (D4165, D4209) | Marking an input also notes the number of each other day its row stands on. The row starts there; later drags follow. |
+| 7. AL1 withdrawn, ORIG out | **Right already**: 1 | Record which issue is out, not only "issued or not". It counts only while no one has put the day out again. |
+| 8. Her own amendment | **Cured**. It read 1 by luck: the CAT was missed and the withdrawal wrongly counted | An issue holds each printed man's number. A mark is new if it differs from what she last marked **or** what her own last issue printed (D4306). Issuing marks nothing seen (D4202). |
+| 6. Line typed again word for word | **Cured**: 1, now 0 (D4163) | Before laying her step on, match lines by their words and take the new id. |
+| 5. Two plans just the same | **Right already**: 1 | "Her number does not move" holds for a Duplicate undone. For a pick undone, only what was typed since goes across. |
+| 4. Old marks trimmed | **Right already**: 0 with her first mark, 1 without; the trial trims nothing | Keep a plan's marks while its Duplicate can still be undone or redone, not only while the copy is unmarked. |
+| 9. Logic setting | **Not cured, as ordered**: "pending" 1, "new" 0 | See below. |
+
+None of the reader's numbers is wrong. In point 2 a meeting's row stands on its first day only, so I tried it as Friday to Saturday, marked on Saturday.
+
+**Point 9.** The record must hold the Logic settings as a thing of their own, with who, before and after. With "full day" as she knew it, the app's own comparison (`oilRuleShift`) gives 1 for an issued Saturday, and nothing once she has seen it. It needs no stored earnings. Draft days not tried.
+
+**My reading, in point 8.** AL1 and ORIG are both taken back, then the day goes out as ORIG. I count nothing for the withdrawal (D4292: "if it goes out again… count only what changed").
+
+**Last runs**
+- Files a, b, c1, c2, d0, e, f, g1, g3, g4 and g5 pass, and so do the 30 new tests. File b first ran out of time. The PC was slower; the method as it stood before ran out too. I raised that test's time limit, no want.
+- Random files d1 to d9, seeds 100101 to 100901: 162 sessions, 55,000 readings, **0 numbers and 0 days differing**.
+- The additions fitted the time:
+
+| Added sessions | Sessions | Readings | Numbers wrong |
+|---|---|---|---|
+| Amendments and withdrawals | 18 | 3,608 | 0 |
+| Man deleted | 18 | 3,724 | 0 |
+| Leave approved, moved, deleted | 18 | 3,728 | 172, in 13 sessions |
+
+The man-deleted sessions held only 5 deletions, so I ran 54 more: 10,896 readings, 0 wrong.
+
+**Still wrong, left alone: a leave moved more than once, or moved and then deleted by her**
+- **Cause:** each move gives a new id, and what she knew follows one move only. The method had this before my cures.
+- **He moves it Friday to Thursday, she moves it on to Wednesday:** Wednesday reads 1, should be 0 (D4307).
+- **He moves it, she deletes it:** Friday reads 1, should be 0 (D4298).
+- A meeting with the same presses reads right.
+- I read the first difference in 6 of the 13 sessions. All six are this, and all are false "new", none hidden.
+- **The right design, not tried in the method:** a leave moved whole stays the same thing, with one running number. "Came from" is then only for a piece cut off while the rest stays. That should replace my cure of point 3, not sit on top of it.
+
+**Changes to the reference**, each with its values and rule beside it: points 2, 6 and 8, the reissue, and one name for a leave moved whole.
+
+**Not checked**
+- The other 7 leave sessions.
+- Moves of part of a leave, and weeks not open, in random sessions.
+- A line of his she typed on, then cleared and typed again.
+- Step size with the men's numbers on an issue.
+- Clean timing: with the PC slow, a week took about 70 to 100 ms at 2,000 steps, alone.
+
+**Files:** in `D:/raptor-work/610/trial/raptor-port/src/ui/`: method `zz-plan-book.ts`, tests `zz-plan-h.test.tsx`, the fault left alone `zz-plan-hx.test.tsx` (2 of its 4 fail on purpose), added sessions `zz-plan-r1` to `r3`. Outputs: `D:/raptor-work/610/round4/`. The files as they stood: `D:/raptor-work/610/before4/`.
+
+FIND 1 | NOT THE APP | zz-plan-book.ts: a leave moved twice, or moved and then deleted by her, reads a false "new"
+FIND 2 | NOT THE APP | zz-plan-book.ts: a changed Logic setting is not recorded, so changed OIL reads nothing new
+
+## Fifth report, the same helper: a leave moved whole stays the same thing
+
+**The design holds.** My cure of point 3 is out, and a leave moved whole is now one thing with one running number. Point 3 still reads 1 and 1, and the two leave cases that were wrong now read right. It took about 15 minutes.
+
+**How "moved whole" is told**
+- `sliceInput` copies the moment placed (`at`) and gives the moved row a new id. `lwMoved` keeps, for each new day, the first day it came from.
+- The rule tried, within one save: one leave gone and one come, with the same man, kind and `at`, as many days, and the same first days.
+- **It cannot be told surely.** A morning and an afternoon leave approved in one press and moved together match on every point. The trial paired them rightly, but only by their order.
+
+**The plan must say**
+1. The app saves on the moved row the id it came from. Old row gone: the same thing. Old row still there: a piece.
+2. "Came from" is only for a piece. Each person knows of it what they knew of the leave when it was cut, but on no day yet.
+3. One leave's loss is said once a day.
+
+**Last runs**
+
+| Run | Sessions | Readings | Wrong |
+|---|---|---|---|
+| Whole leaves moved, new seeds | 18 | 3,704 | 0 |
+| Parts of a leave moved too, new seeds | 36 | 7,236 | 0 |
+| d1 to d9, from 110101 | 162 | 55,088 | 0 |
+
+`zz-plan-hx` (4), `zz-plan-h` (30) and all eleven worked files pass on the final method.
+
+**Reference changed:** it now holds pieces. The first run with parts differed in 7 of 18 sessions. I read six, all the reference's fault: it took a leave filed unseen, then moved in part by her, as known. D4298 (R12) gives 1. Mended; those seeds then ran clean, as did the new ones.
+
+**Still differing:** nothing in the leave sessions.
+
+**Not checked**
+- An approval that joins two leaves into one, dropping an id.
+- A leave sent back to a request and approved again.
+- Moves into a week not open.
+- The saved "came from" id itself.
+- A man's own hours, in random sessions.
+
+New: `zz-plan-r4`, `zz-plan-hy`. Before: `D:/raptor-work/610/before5/`. Outputs: `D:/raptor-work/610/round4/`. Nothing committed.
+
+FIND 1 | NOT THE APP | zz-plan-book.ts: "moved whole" is matched, not known, until the app saves the old id on the new row
+FIND 2 | NOT THE APP | zz-plan-book.ts: a changed Logic setting is still not recorded (point 9)

@@ -1,0 +1,199 @@
+// @vitest-environment jsdom
+/* TRIAL H (chat 610, round 4). THE READER'S POINTS 1 TO 9, each as he wrote it, with his exact number held against the rulings. */
+import { afterEach, describe, expect, it } from 'vitest'
+import { PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { PEOPLE } from '../engine/people'
+import { INPUTS, holds } from '../engine/inputs'
+import { CURWEEK } from '../engine/waves'
+import { applyMove } from '../engine/reorder'
+import { dayApproved, dayCurVer, dayPendingItems, daySnapOf } from '../engine/publish'
+import { curDraftId, dayDrafts, draftDup } from '../engine/drafts'
+import { VCONF } from '../engine/rules'
+import { oilRuleShift } from '../engine/oilev'
+import { afterSchedMutate, loadWeek } from '../state/store'
+import { schedWrite, SCHED_TYPES, commitPublishALDay, commitUnpublish } from '../state/sched-commit'
+import { setMe } from '../state/auth'
+import { updatePersonField } from '../state/quals-write'
+import { deletePerson } from '../state/person-delete'
+import { setCell, recordsAt, decideRequestById, moveCells } from '../leavewar/state/store'
+import { endUndoSession, globalRedo, globalUndo } from '../undo/timeline'
+import { writeSign } from './oilsign'
+import { switchDraft } from './board'
+import { commitInput, draftOf, removeInput, setInpField } from './inputedit'
+import { Ref } from './zz-plan-ref'
+import type { Any } from './zz-plan-boxes'
+import { W, useCaseWorld, THU, FRI, day, D, settle, put, sit, act, MEN, type, seat, intimes, VL, RU, TO, m, file, save, publish, begin, now, mark, type Who } from './zz-plan-world'
+useCaseWorld()
+const say = (s: string) => process.stderr.write('H ' + s + '\n')
+const SAT = 5, P = () => MEN()[1]!, NEXT = '20/07/2026', THIS = '13/07/2026'
+let r: Ref | null = null
+const before = async (...f: (() => unknown)[]) => { sit('saber'); put(FRI); for (const x of f) { await x(); await settle() } }
+/* `ref`: with the reference beside it (it knows nothing of a leave under a new id, nor of a week not open) */
+const open = async (ref = true) => { endUndoSession(); await begin(); r = ref ? new Ref(['saber', 'hunter'], [2, 3, 4, 5, 6]) : null }
+/* `swap`: the next one sits down with nobody signing out, so her Undo list stands (nobody can do that today: only how the number reads is tried) */
+let swap = false
+const does = (who: Who) => async (f: () => unknown, kind: 'do' | 'undo' | 'redo' = 'do', op?: number) => { const at = W.op; if (swap && W.at !== who) { W.at = who; setMe(PID[who]); put(W.place[who]) } if (op) W.op = op; await act(who, f, kind); r?.step(who, W.op, kind); const o = W.op; W.op = Math.max(at, o); return o }
+const hunter = does('hunter'), saber = does('saber')
+const seen = (d: number, who: Who = 'saber') => { mark(d, who); r?.mark(who, [d]) }
+const n = (d = FRI, who: Who = 'saber') => { const x = now(d, who); if (r) expect.soft(r.read(who, d).n, `the reference, day ${d}, ${who}`).toBe(x); return x }
+const plain = (d: number) => { Object.assign(DAYS[d] as Any, { waves: [], dutywaves: [], sims: { amt: [], oft: [] }, notes: [], allhands: [], ground: [{ prog: 'X', str: '09:00', end: '10:00', who: '' }], gman: true }); afterSchedMutate() }
+const leaves = (p: string) => (INPUTS as Any[]).filter(x => x.lw && holds(x, p))
+const approve = (p: string, d: number[]) => () => { for (const i of d) { expect(setCell(p, day(i), 'LL')).toBe(true); const q = recordsAt(p, day(i)).find((x: Any) => x.kind === 'request')!; expect(decideRequestById(p, day(i), q.id, 'approved')).toBe(true) } }
+const slide = (p: string, d: number, by = 1) => () => { expect(moveCells([{ personId: p, date: day(d) }], by)).toBe('moved') }
+const drag = (d: number, from: number, to: number) => () => { schedWrite(SCHED_TYPES.mutate, () => { expect(applyMove(`mv:g.${d}.${from}`, `mv:g.${d}.${to}`)).toBe(true); afterSchedMutate() }) }
+const row = (d: number) => (DAYS[d] as Any).ground.findIndex((g: Any) => g.src === m()?.iid)
+const amend = (d = FRI) => () => { for (const x of ['cur', 'sked', 'plan', 'appr']) writeSign(d, x, PID.saber); expect((commitPublishALDay(d) as Any).ok).toBe(true) }
+const allBack = () => { while (dayApproved(FRI)) commitUnpublish(FRI) }
+
+afterEach(() => { swap = false })
+describe('H3 · a leave moved on the Leave War, then deleted', () => {
+  const T = () => MEN()[0]!
+  it('Saber marks Thursday\'s leave; Hunter moves it to Friday and deletes it: 1 on Thursday, 1 on Friday (D4298 R17, R18)', async () => {
+    await before(approve(T(), [THU])); await open(false); seen(THU); await hunter(slide(T(), THU)); expect([n(THU), n(FRI)]).toEqual([1, 1])
+    await hunter(() => { removeInput(leaves(T())[0]) }); expect(leaves(T()).length).toBe(0); say(`3 moved and deleted: Thu ${n(THU)}, Fri ${n(FRI)}`); expect.soft([n(THU), n(FRI)]).toEqual([1, 1]); expect(n(FRI, 'hunter')).toBe(0)
+    seen(FRI); expect.soft([n(THU), n(FRI)]).toEqual([0, 0])
+  })
+  it('…moved twice first, to Friday and on to Saturday: Thursday 1, Friday nothing, Saturday 1', async () => {
+    await before(approve(T(), [THU])); await open(false); await hunter(slide(T(), THU)); await hunter(slide(T(), FRI)); say(`3 moved twice: ${[THU, FRI, SAT].map(d => n(d))}`); expect.soft([THU, FRI, SAT].map(d => n(d))).toEqual([1, 0, 1])
+    await hunter(() => { removeInput(leaves(T())[0]) }); say(`3 …and deleted: ${[THU, FRI, SAT].map(d => n(d))}`); expect.soft([THU, FRI, SAT].map(d => n(d))).toEqual([1, 0, 1]); seen(SAT); expect.soft([THU, FRI, SAT].map(d => n(d))).toEqual([0, 0, 0])
+  })
+  it('a meeting (one id throughout) moved the same way says the same', async () => {
+    await before(file(THU)); await open(); await hunter(save({ start: day(FRI), end: day(FRI) })); await hunter(save({ start: day(SAT), end: day(SAT) })); expect.soft([THU, FRI, SAT].map(d => n(d))).toEqual([1, 0, 1])
+    await hunter(() => { removeInput(m()) }); say(`3 a meeting moved twice and deleted: ${[THU, FRI, SAT].map(d => n(d))}`); expect.soft([THU, FRI, SAT].map(d => n(d))).toEqual([1, 0, 1])
+  })
+  it('of a leave Thursday and Friday, Friday moved to Saturday and that piece deleted: 1 on each of the three', async () => {
+    await before(approve(T(), [THU, FRI])); await open(false); const old = leaves(T()).map(x => x.iid); await hunter(slide(T(), FRI)); const l = leaves(T()), piece = l.find(x => !old.includes(x.iid)) ?? l[1]
+    say(`3 pieces: ${JSON.stringify(l.map(x => [x.iid, x.date, x.end]))} of ${old}`)
+    await hunter(() => { removeInput(piece) }); say(`3 a piece moved and deleted: ${[THU, FRI, SAT].map(d => n(d))}`); expect.soft([THU, FRI, SAT].map(d => n(d))).toEqual([1, 1, 1])
+  })
+  it('a leave she never knew, filed by Hunter, moved and deleted: nothing anywhere', async () => {
+    await before(); await open(false); await hunter(approve(T(), [THU])); await hunter(slide(T(), THU)); await hunter(() => { removeInput(leaves(T())[0]) }); expect([THU, FRI].map(d => n(d))).toEqual([0, 0])
+  })
+  it('a man given his own hours on a shared leave, and that piece deleted: 1, the man gone, not 2', async () => {
+    await before(() => { expect(commitInput(null, { ...draftOf({ person: PID.ranger, type: 'LL', date: 'Jul 17', yr: 2026, allday: true, remarks: 'Camp' } as Any), start: day(FRI), end: day(FRI) } as Any, [PID.ranger, T()])).toBe(true) }); await open(false)
+    const his1 = () => (INPUTS as Any[]).find(x => x.type === 'LL' && holds(x, PID.ranger))
+    await hunter(() => { expect(setInpField(his1(), 'end', '12:00', PID.ranger)).toBe(true) }); expect(n()).toBe(1); await hunter(() => { removeInput(his1()) }); say(`3 own hours, then deleted: ${n()}`); expect(n()).toBe(1)
+  })
+})
+
+describe('H1 · a man deleted', () => {
+  const kill = () => { expect(deletePerson(P())).toBe(null) }, week = async (w: string) => { sit('saber'); loadWeek(w); await settle(); W.book.look() }
+  it('Saber marks Friday with him flying; Hunter deletes him; Saber saves a remark there: 1', async () => {
+    await before(() => seat(`${FRI}.0.0.0.p`, P())()); await open(); seen(FRI); await hunter(kill); expect(n()).toBe(1); await saber(type(`gr:${FRI}.1.rmks`, 'HERS')); say(`1 deleted, then her remark: ${n()}`); expect(n()).toBe(1); expect(n(FRI, 'hunter')).toBe(1)
+  })
+  it('in a parked plan, her remark there after she picks it: 1', async () => {
+    await before(() => seat(`${FRI}.0.0.0.p`, P())(), () => { draftDup(FRI); afterSchedMutate() }, () => seat(`${FRI}.0.0.0.p`, '')()); await open(); await hunter(kill); expect(n()).toBe(0); W.place.saber = FRI
+    await saber(() => { expect(switchDraft(FRI, dayDrafts(FRI)[0].id)).not.toBe(false) }); await saber(type(`gr:${FRI}.1.rmks`, 'HERS')); say(`1 in a parked plan: ${n()}`); expect(n()).toBe(1)
+  })
+  it('in a week not open, her remark there first thing: 1', async () => {
+    await before(); await open(false); await week(NEXT); expect(CURWEEK).toBe(NEXT); await saber(() => plain(1)); await saber(seat('g:1.0', P())); seen(1); await week(THIS); await hunter(kill); await week(NEXT)
+    await saber(type('gr:1.0.rmks', 'HERS')); say(`1 in a week not open: ${n(1)}`); expect(n(1)).toBe(1)
+  })
+})
+
+describe('H2 · marked on one day, moved in the list of another', () => {
+  const both = async () => { await before(); await open(); await hunter(file(FRI, SAT)); expect(row(FRI)).toBeGreaterThan(0); expect(n()).toBe(1); seen(SAT); expect(n()).toBe(0) }
+  it('Hunter files Friday to Saturday (its row is on the first day); she marks Saturday; he drags its row up on Friday: 1 (D4165, D4209)', async () => {
+    await both(); await hunter(drag(FRI, row(FRI), 0)); say(`2 his drag after her mark on the other day: ${n()}`); expect.soft(n()).toBe(1); seen(FRI); expect(n()).toBe(0)
+  })
+  it('…and dragged back: 0; dragged by her: 0, and his drag of another pair then 1', async () => {
+    await both(); const at = row(FRI); await hunter(drag(FRI, at, 0)); await hunter(drag(FRI, 0, at)); expect.soft(row(FRI)).toBe(at); expect.soft(n()).toBe(0)
+    await saber(drag(FRI, at, 0)); say(`2 her own drag: ${n()}`); expect.soft(n()).toBe(0); await hunter(drag(FRI, 1, 2)); expect.soft(n()).toBe(1)
+  })
+  it('he drags it BEFORE her mark on Saturday: where it stands then is what she is taken to know', async () => {
+    await before(); await open(); await hunter(file(FRI, SAT)); await hunter(drag(FRI, row(FRI), 0)); seen(SAT); expect.soft(n()).toBe(0)
+  })
+  it('made to start on Friday after her mark on Saturday, then dragged there: 1, the added day alone', async () => {
+    await before(() => plain(SAT)); await open(); await hunter(file(SAT)); seen(SAT); await hunter(save({ start: day(FRI), end: day(SAT) })); await hunter(drag(FRI, row(FRI), 0)); expect.soft(n()).toBe(1)
+  })
+  it('two plans on Friday: she marks Saturday, he drags on the plan in front, she picks the other plan and comes back', async () => {
+    await before(() => { draftDup(FRI); afterSchedMutate() }); await open(); await hunter(file(FRI, SAT)); seen(SAT); await hunter(drag(FRI, row(FRI), 0)); expect.soft(n()).toBe(1)
+    const b = curDraftId(FRI); W.place.saber = FRI; await saber(() => { switchDraft(FRI, dayDrafts(FRI)[0].id) }); await saber(() => { switchDraft(FRI, b) }); say(`2 picked away and back: ${n()}`); expect.soft(n()).toBe(1)
+  })
+})
+
+describe('H7 · AL1 withdrawn, ORIG left out', () => {
+  it('Saber marks AL1; Hunter withdraws it: 1; out again as it was: 0; marked while withdrawn: 0', async () => {
+    await before(() => publish(FRI)); await open(); await hunter(type(TO, '14:10')); await hunter(amend()); expect(n()).toBe(1); seen(FRI); expect(n()).toBe(0); const v = dayCurVer(FRI)
+    await hunter(() => { commitUnpublish(FRI) }); expect(dayApproved(FRI)).toBe(true); expect(dayCurVer(FRI)).not.toBe(v); say(`7 AL1 withdrawn: ${dayCurVer(FRI)} out, new ${n()}`); expect(n()).toBe(1); await hunter(amend()); expect(n()).toBe(0)
+    await hunter(() => { commitUnpublish(FRI) }); seen(FRI); expect(n()).toBe(0)
+  })
+  it('…she marked ORIG alone, AL1 came and went: his edit alone, 1 (D4292)', async () => {
+    await before(() => publish(FRI)); await open(); await hunter(type(TO, '14:10')); await hunter(amend()); await hunter(() => { commitUnpublish(FRI) }); expect(n()).toBe(1); expect(dayPendingItems(FRI).length).toBe(1)
+  })
+})
+
+describe('H8 · printed marks and her own issue', () => {
+  const cat = (c: string) => () => { expect(updatePersonField(P(), { cat: c })).toBe(null) }, atC = () => { (PEOPLE as Any)[P()].q = 'C' }
+  const out = async () => { await before(atC, () => seat(`g:${FRI}.0`, P())()); await open(); await saber(() => publish(FRI)); expect(n()).toBe(0) }
+  it('Saber issues him at C, then an amendment at B without marking; Hunter withdraws the day, restores C, reissues: 1 (D4306)', async () => {
+    await out(); await hunter(cat('B')); expect(n()).toBe(1); await saber(amend()); say(`8 her amendment prints his B, no mark pressed: ${n()}`); expect(n(), 'only a press marks seen (D4202)').toBe(1)
+    await hunter(allBack); expect(n(), 'the withdrawal').toBe(1); await hunter(cat('C')); expect(n()).toBe(1)
+    await hunter(() => publish(FRI)); say(`8 C again on the reissue: ${n()}`); expect.soft(n()).toBe(1); seen(FRI); expect(n()).toBe(0)
+  })
+  it('…the CAT changed by herself: the same, 1', async () => {
+    await out(); await saber(cat('B')); expect(n()).toBe(0); await saber(amend()); await hunter(allBack); await hunter(cat('C')); await hunter(() => publish(FRI)); expect.soft(n()).toBe(1)
+  })
+  it('…reissued by him at B, as she issued it: the CAT she never marked, 1; she marks, he takes it back and reissues it the same: 0', async () => {
+    await out(); await hunter(cat('B')); await saber(amend()); await hunter(allBack); await hunter(() => publish(FRI)); expect.soft(n()).toBe(1); seen(FRI); expect.soft(n()).toBe(0)
+    await hunter(allBack); await hunter(cat('C')); await hunter(cat('B')); await hunter(() => publish(FRI)); expect.soft(n()).toBe(0)
+  })
+  it('…C put back by herself in draft: 0', async () => {
+    await out(); await hunter(cat('B')); await saber(amend()); await hunter(allBack); await saber(cat('C')); await hunter(() => publish(FRI)); expect.soft(n()).toBe(0)
+  })
+  it('…marked on another day afterwards: nothing left here either (D4291)', async () => {
+    await before(() => plain(SAT), atC, () => seat(`g:${FRI}.0`, P())(), () => seat(`g:${SAT}.0`, P())(), () => publish(SAT)); await open(); await saber(() => publish(FRI))
+    await hunter(cat('B')); await saber(amend()); await hunter(cat('A')); expect.soft([n(FRI), n(SAT)]).toEqual([1, 1]); seen(SAT); expect.soft([n(FRI), n(SAT)]).toEqual([0, 0])
+  })
+})
+
+describe('H6 · an In-time line cleared and typed again, then typed on by her', () => {
+  const lines = () => D().waves[0].intimes as string[], NEW = '0615H: FIRST WAVE VL IN TIME + WX/NOTAMS'
+  it('she retimes it: 0 (D4163)', async () => {
+    await before(); await open(); seen(FRI); await hunter(intimes(() => [RU])); expect(n()).toBe(1); await hunter(intimes(() => [VL, RU])); expect(n()).toBe(0)
+    await saber(intimes(() => [NEW, RU])); say(`6 his identical line, retimed by her: ${n()}`); expect.soft(n()).toBe(0); await hunter(intimes(() => lines().filter(x => x !== NEW))); expect.soft(n(), 'he takes hers off').toBe(1)
+  })
+  it('she takes it off: 0', async () => {
+    await before(); await open(); await hunter(intimes(() => [RU])); await hunter(intimes(() => [VL, RU])); await saber(intimes(() => [RU])); expect.soft(n()).toBe(0)
+  })
+  it('she turns the list: 0; he turns it back: 1', async () => {
+    await before(); await open(); await hunter(intimes(() => [RU])); await hunter(intimes(() => [VL, RU])); await saber(intimes(() => [RU, VL])); expect.soft(n()).toBe(0); await hunter(intimes(() => [VL, RU])); expect.soft(n()).toBe(1)
+  })
+  it('she types on the other line: 0', async () => {
+    await before(); await open(); await hunter(intimes(() => [RU])); await hunter(intimes(() => [VL, RU])); await saber(intimes(() => [VL, RU + ' X'])); expect.soft(n()).toBe(0)
+  })
+  it('both cleared and typed again with one retimed by him: his retiming alone is 1, and still is after her words on the other', async () => {
+    await before(); await open(); await hunter(intimes(() => [])); await hunter(intimes(() => [NEW, RU])); expect(n()).toBe(1); await saber(intimes(() => [NEW, RU + ' X'])); expect.soft(n()).toBe(1)
+  })
+})
+
+const pickPlan = (k: number) => () => { expect(switchDraft(FRI, dayDrafts(FRI)[k].id)).not.toBe(false) }, dup = () => { schedWrite(SCHED_TYPES.mutate, () => { draftDup(FRI); afterSchedMutate() }) }
+const undo = (op: number) => saber(() => { const u = globalUndo() as Any; expect(u.ok, 'Undo ' + u.reason).toBe(true) }, 'undo', op)
+describe('H5 · two plans just the same, known from different times', () => {
+  it('she knows Plan A at 14:40 and Plan B at 14:10; he makes A 14:10; she picks B (0) and undoes the pick: 1', async () => {
+    await before(dup, type(TO, '14:10'), pickPlan(0)); await open(); expect(D().waves[0].formations[0].to).toBe('14:40'); W.place.saber = FRI; put(FRI)
+    await hunter(type(TO, '14:10')); expect(n()).toBe(1); const op = await saber(pickPlan(1)); expect(n()).toBe(0); await undo(op); say(`5 her pick undone: ${n()}`); expect(n()).toBe(1)
+  })
+})
+describe('H4 · an old mark of a plan, after a Duplicate undone and done again', () => {
+  for (const [first, want] of [[true, 0], [false, 1]] as const) it(`${first ? 'with' : 'without'} her first mark: ${want}`, async () => {
+    await before(file(FRI)); await open(); W.place.saber = FRI; put(FRI); swap = true
+    await hunter(type(TO, '14:20')); if (first) seen(FRI); const op = await saber(dup); await hunter(type(TO, '14:10')); seen(FRI); await undo(op); expect(n()).toBe(0)
+    await hunter(save({ remarks: 'BRING CARD' })); seen(FRI)          // (another change that leaves the app willing to do the Duplicate again)
+    await saber(() => { const u = globalRedo() as Any; expect(u.ok, 'Redo ' + u.reason).toBe(true) }, 'redo', op); await saber(pickPlan(0)); expect(D().waves[0].formations[0].to).toBe('14:20'); say(`4 ${first}: ${n()}`); expect(n()).toBe(want)
+  })
+})
+
+describe('H9 · a Logic setting changed', () => {
+  it('Saturday out with five hours worked; Hunter lowers "full day" to 4h: the record says nothing; with the setting as she knew it kept, 1', async () => {
+    const V = VCONF as Any, was = V.oilFullMin
+    try {
+      await before(() => plain(SAT), () => { Object.assign((DAYS[SAT] as Any).ground[0], { str: '08:00', end: '13:00' }); afterSchedMutate() }, () => seat(`g:${SAT}.0`, P())(), () => publish(SAT)); await open(false); const known = { ...V }
+      await hunter(() => { V.oilFullMin = 240; afterSchedMutate() }); const pend = dayPendingItems(SAT).length
+      const snap = daySnapOf(SAT, dayCurVer(SAT)!) as Any, by = (v: Any) => oilRuleShift(snap.d, { ...snap.d.oilev, rv: { ...snap.d.oilev.rv, oilFullMin: v.oilFullMin } })
+      say(`9 earns ${snap.d.oilev.earns}, kept ${JSON.stringify(snap.d.oilev.rv)}; pending ${pend}; new ${now(SAT)}; with the setting she knew: ${JSON.stringify(by(known))}`)
+      expect.soft(pend).toBe(1); expect.soft(now(SAT)).toBe(0); expect.soft(by(known).length ? 1 : 0).toBe(1); expect.soft(by(V).length, 'nothing once she has seen it').toBe(0)
+    } finally { V.oilFullMin = was }
+  })
+})
