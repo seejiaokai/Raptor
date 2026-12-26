@@ -6,7 +6,7 @@
 //  1. A QUESTION TO HIM on a page, a card or in the next-step box, once: his nearest rulings, his order of work, what nobody can
 //     do today (R1). "Merge live?", handing off and "have you done it?" pass, and so do answers that point at a page's own.
 //  2. AN ORDER TO DRAW for him, with the same look (R6).
-//     These two, and a page with a picture, go through only with a LIST of the rulings shown, each marked follows, differs or does
+//     An order to draw, and every page, go through only with a LIST of the rulings shown, each marked follows, differs or does
 //     not touch this (R7), a page's signed for that very version; a piece of a page never does (R8): his D4594, 26 Dec 26.
 //  3. A HELPER'S REPORT without the form that says who can meet each fault today, once (R4). Only its shape is read.
 //  4. AN ORDER THAT CARRIES ON a find so sorted as "not today" or "ruled, not built", until it says what it does about it (R5).
@@ -88,7 +88,7 @@ function box(w) {
   return r.deny ? r : { ...r, context: L.boxContext({ finds: w.s.finds(w.session, w.now - L.DAY / 2), list: S.todayList(w.root) }) }
 }
 const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:png|jpe?g|gif|webp|avif|svg|css|m?js)$/i
-/** Pages, whole: one that asks him something or holds a picture goes through only with its list, and the list decides alone, whatever
+/** Pages, whole: each goes through only with its list, and the list decides alone, whatever
  *  was sent before: nothing kept in the store lets a page by. */
 function page(w, tool) {
   const g = w.given, whole = tool === PAGES + 'publish_version', at = (p) => resolve(w.input.cwd ?? '.', String(p))   // a path may be given from the chat's own folder

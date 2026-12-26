@@ -642,7 +642,7 @@ export const listWords = (l, page, script) => {
 /** Said again, short: the rulings with no mark yet, each with its rule, and what else is lacking. */
 export const R7 = (near, l, page, script, room = ROOM) => fitAll((n) => `ASK GATE (${BY}): not sent yet.${n.rulings.length ? `\n${block('Rulings with no mark', n.rulings)}` : ''}\n${listWords(l, page, script)}`, { rulings: near.rulings.filter((_, i) => l.missing.includes(near.ids[i])) }, room)
 /** A piece of a page he may have: the checker cannot see the page. */
-export const R8 = (edit) => `ASK GATE (${BY}): not sent. ${edit ? 'An edit shows the checker a piece, never the page it changes, so no list can be held against it: send the whole page with publish_files or publish_version' : 'A picture, a style or a script changes a page he has: send the page itself along'}, with its list if it asks him something or holds a picture.`
+export const R8 = (edit) => `ASK GATE (${BY}): not sent. ${edit ? 'An edit shows the checker a piece, never the page it changes, so no list can be held against it: send the whole page with publish_files or publish_version' : 'A picture, a style or a script changes a page he has: send the page itself along'}, with its list.`
 /** The words that reach the chat straight before its closing message, when a box passes. `finds`: each helper's last report. */
 export function boxContext({ finds, list }) {
   const last = 'A question you type in your reply is not checked here: hold it against his rulings by hand first (D4568).'
