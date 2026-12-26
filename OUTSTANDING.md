@@ -5410,6 +5410,7 @@ The wait (`leavewar/sync.ts poHeldReason`) stays as the net. Cases to test: his 
 30, 29 and 28 Nov); the pick himself leaving; a date moved earlier; two devices saving at once (the database step).
 **Read first:** `raptor-port/docs/superpowers/briefs/2026-12-20-last-admin-posting-answers.md` and the three Fable views beside it.
 **Tier:** FULL, high risk (who may act, saved accounts). **After:** chats 485 and 486 have joined `claude/msq-s1-guard-340`.
+**DRAWN 26 Dec 26 (chat 599), waiting for his answers:** "Who takes over?", what he ruled drawn on the real screens, and four questions, recommended 1A, 2B, 3A, 4A: https://claude.ai/artifact/Vk9zjo7RqiA8Jm57CA2oGU (source: `D:/raptor-work/599/draw/page/`). Nothing is built.
 
 ### [FABLE-READ-FAULTS] The faults Fable's reads of 21–22 Nov found outside the two-squadron work — fix now (his D2268, 22 Nov 26)
 **What:** proved by failing tests on the night's copy (very probably live today), none fixed: **OIL F1** (MED — a man posted
