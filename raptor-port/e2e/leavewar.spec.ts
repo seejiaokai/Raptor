@@ -2921,16 +2921,26 @@ test.skip('the column follows the leave just entered to the balance it comes off
 test('the box whose number changed flashes, once', async ({ page }) => {
   await lwRole(page, 'admin')
   await expect(page.locator('[data-testid="counter-name"]')).toHaveText('+LVE')
-  const box = page.locator('[data-testid="bal-slipway"]')
   await page.locator('[data-testid="cell-slipway-2026-01-06"]').click()
+  // The page itself writes down each flash as it starts, from before the press.
+  // The flash lasts 700ms and clears itself, and on a slow machine the press
+  // alone took longer to answer than that, so a look begun after it found the
+  // flash gone (red on sound code from 12 Dec 26, twice in two runs on 27 Dec).
+  // Class AND animation are read together, at the start: jsdom can see the
+  // class and nothing about the keyframes.
+  await page.evaluate(() => {
+    const seen: string[] = ((window as any).__flashes = [])
+    document.addEventListener('animationstart', e => {
+      const el = (e.target as Element).closest('[data-testid="bal-slipway"]')
+      if (el && el === e.target) seen.push(`${el.classList.contains('flash')} ${(e as AnimationEvent).animationName}`)
+    }, true)
+  })
   await page.locator('[data-testid="bid-LL"]').click()
-  // Class AND running animation read in ONE evaluate: the flash lasts 700ms and
-  // clears itself on animationend, so two separate reads could straddle its end
-  // and disagree. jsdom can see the class and nothing about the keyframes.
-  await expect.poll(
-    () => box.evaluate(el => el.classList.contains('flash') && getComputedStyle(el).animationName),
-    { timeout: 4000, intervals: [100] },   // left out, the looks grow to a second apart and miss the flash
-  ).toBe('lw-figflash')
+  const flashes = () => page.evaluate(() => (window as any).__flashes as string[])
+  await expect.poll(flashes, { timeout: 4000 }).toEqual(['true lw-figflash'])
+  // Once: the class is gone when the flash has ended, and no second one came.
+  await expect(page.locator('[data-testid="bal-slipway"]')).not.toHaveClass(/flash/)
+  expect(await flashes()).toEqual(['true lw-figflash'])
 })
 
 // M2 (D1245): re-expressed — the key now teaches the one column beside the names, LVE; the fit on the screen stands.
