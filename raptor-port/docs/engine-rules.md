@@ -3660,7 +3660,7 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   and no setting of a hosting site or a building machine can turn it on. `publish.ts counting()` is the one place that asks, for the count
   (`dayPendingItemsIn`) and for "Discard N edits" (`dayDiscardCount`); `alIssue` asks for the stamp. No reader asks. The
   stored comparison (`dayDelta`), what a signature binds to and `canonicalUnits` are the same in both.
-  - **OFF, live:** the next paragraph, "The unit in force today".
+  - **OFF:** the next paragraph, "The unit counted in with the switch OFF".
   - **ON, not live:** `penditems.ts pendItemsOf` counts through `units.ts unitsOf`. On an item kept, its changed times are
     1, its words and marks 1, each person in, out, moved or replaced 1, each in-time or traffic line 1, each new order 1
     (D4165, D4166, D4197, D4210, D4308, D4531). An input filed, taken off, arriving or leaving is 1 with its row (D114);
@@ -3671,20 +3671,38 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
     anything is paired: a copy, at the same moment (`at`), of an input the day went out with, for one of its people who has left
     it. The stored comparison (`frozenInputMatch`) is run, the parts are set aside on both days, and it is run again on what is
     left, so what became of the shared input (changed, taken off, moved off the day, deleted, filed again) and whatever else he
-    is put on or taken off counts beside it. With no part on the day it is run once. An input that is gone and left everyone a
-    copy goes on as one of them. A record with no moment is a part only where `frozenInputMatch` itself says so. The row his part
+    is put on or taken off counts beside it. With no part on the day it is run once. What an input with parts goes on as, once its
+    own id is gone from the day, is told by its people (`goesOnAs`, 26 Dec 26), never by that comparison, which knows a leave filed
+    again by the first person of each: a record new to the day, of its kind and in its place, that keeps at least as many of those
+    with no part as it leaves out; of several, the one the fewest changes tell from it. So filed again it is one item, its times,
+    words and people (D4540, readings 3 and 6), the same whoever has the part and in whatever order the names or the inputs stand.
+    An input that is gone and left everyone a copy goes on as the copy nearest to what it said; where every copy was made another
+    kind or put elsewhere, each is its person's part and the input has no line. One nobody was cut from is still the comparison's
+    to pair. A record with no moment is a part only where `frozenInputMatch` itself says so. The row his part
     lands is only where that line's tap goes. A part a scheduler rejected is off the day: he has only left.
     An input deleted and filed again that is told as one edit has one row, the old and the new.
     What its landing writes on its row is never a second change. The day's OIL line (with its fold, which takes a part's
     own record, and one an input became, as that input's change; the words go on the line of the record that moved it), the
-    Logic-values line, the warnings entry and each hidden warning are 1 each, as today. The list is empty exactly when
-    `dayDelta` is. An input's times and words are told apart by `inputs.ts inpWhenKey` and `inpWhatKey`: two inputs have the
+    Logic-values line and each hidden warning are 1 each, as today. The list is empty exactly when
+    `dayDelta` is.
+    **What the day prints (D4205, D4208; step 2b, 26 Dec 26)** is opened: `publish.ts warnDelta` goes on storing its ONE `warn:<day>`
+    entry, with the same address and fingerprints, so what the four signatures bind to does not move; only
+    `publish.ts dayFaceItems` opens it, through `faceparts.ts faceParts`. Each person whose printed marks differ is 1, all his marks
+    together (CAT, seat, ground crew, SANS on the day's own date, SXO, posted out where the issue named him); the brief setting is 1
+    where it moves a brief the day prints; each warning kept with the issue that appeared, was cleared or changed is 1. The same
+    warning is known again by its rule, its people and what it is about (a clash's two items, a SANS line's event, an In-time note's
+    wave), one for one, so two worded alike are two. Rings and flags add nothing, nor does a live warning (D185). A setting whose
+    every flight has since been given a brief or taken off adds nothing beside another change. An entry nothing names (rings alone)
+    is still 1, "What this day shows — changed". Each item carries the part it is (`PendItem.face`) and `ui/pendlist.ts ofFace`
+    words that very part (DR5 of D4295), so the lines and the number are one. The setting's line says who last moved it and when,
+    from the Logic record (`rules.ts ruleWhoNow`), blank where it is not known (D4293 T7).
+    An input's times and words are told apart by `inputs.ts inpWhenKey` and `inpWhatKey`: two inputs have the
     same `inpDetailKey`, their people aside, exactly when both parts are the same, so a field added to that key is added to
     one of the parts. The lines (`ui/pendlist.ts unitWords`): each case is written out there, with the few that keep the older
     words and why; what the day earns is said on whichever line it folded into (D45). An amendment issued this way stores `uv: 2` beside `units` and `ukinds`, and is never recounted.
-  Tests: `engine/unitswitch.test.ts`, `ui/unitswitch-doors.test.tsx`, `ui/unitswitch-lines.test.tsx`, `ui/unitswitch-words.test.tsx`. What OFF must go on giving is
+  Tests: `engine/unitswitch.test.ts`, `engine/ownparts.test.ts` (a part, and what then became of the input), `ui/unitswitch-doors.test.tsx`, `ui/unitswitch-lines.test.tsx`, `ui/unitswitch-words.test.tsx`; what the day prints: `ui/pendprint.test.tsx`, `engine/faceparts.test.ts`. What OFF must go on giving is
   `testing/pendbefore.ts`, written from the code before the switch and never written again.
-- **The unit in force today (the switch OFF; D109, AM23).** Every count of a published day's waiting changes reads ONE body,
+- **The unit counted in with the switch OFF (D109, AM23).** Every count of a published day's waiting changes reads ONE body,
   `publish.ts dayPendingItems`: the same comparison publication uses (`dayDeltaIn` — the canonical diff against the
   current issued version, the filing axis, the OIL axis), counted by `canonical.ts canonicalUnits` in the unit a
   person counts in — a man or placeholder taken off one PLACE and put on another of the same day is one item; a
@@ -3692,7 +3710,7 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   are re-ordered two (the survivors' order compared on its own, each occurrence apart; a list merely closing up adds
   nothing — Astra's code read, 25 Sep 26); a replacement in one seat one (owner, D113,
   25 Sep 26; restated in D4165 and D4166, 16 Dec 26 — a replacement in a crowd one too and a shared input's times and
-  words apart, not built — [DRAFT-COUNT-HANDOVER]); a request's row and its filing one (✕ on an accepted request's row, or Accept onto a published day —
+  words apart: the unit counted in with the switch ON, above); a request's row and its filing one (✕ on an accepted request's row, or Accept onto a published day —
   owner, D114: `dayPendingItemsIn` pairs the filing with the ground row whose `src` is that request; a filing with no
   row of its own on the day stays its own item; an issued AL also stores its per-kind split, `ukinds`; the load's "Discard N edits"
   — `dayDiscardCount` — pairs the row it puts back with the filing it puts back through the SAME body, `requestRowUnit`,

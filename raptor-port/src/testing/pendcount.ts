@@ -1,6 +1,6 @@
 /* A SECOND COUNT OF A CHANGED DAY, WRITTEN APART FROM THE CODE ([DRAFT-COUNT-HANDOVER] step 2, 24 Dec 26). It takes nothing
    from units.ts, penditems.ts or publish.ts: it reads the two days and the two sets of inputs and counts from the rulings
-   (D109, D114, D4165, D4166, D4197, D4308). It knows only the days pendworld.ts makes: a line of a wave there is only
+   (D109, D114, D4165, D4166, D4197, D4308, D4540). It knows only the days pendworld.ts makes: a line of a wave there is only
    ever retimed where it stands, a note reworded where it stands, and nobody puts a Ground row in another order. What the day
    earns is counted where the caller says that it earns, and only from its inputs: nobody stands behind ALL AVAIL there, and no
    OIL switch is touched. Used by tests alone. */
@@ -97,7 +97,7 @@ export function countApart(base: any, now: any, frozen: Record<string, any>, all
   const what = (r: any) => [r.type, r.type === 'LL' ? '' : r.title,   // a leave prints no title of its own (D716)
      r.remarks, r.cx ? 'CX ' + r.cxr : '', !!r.info]
   const row = (r: any) => r.date === 'Jul 15' && r.type === 'Meeting' && r.acc === 'g'
-  const pairs: [any, any][] = [], came = live.filter(r => !frozen[r.iid]), lost: any[] = []
+  const pairs: [any, any][] = [], filed = live.filter(r => !frozen[r.iid]), lost: any[] = []
   for (const w of Object.values(frozen)) { const y = live.find(r => r.iid === w.iid); if (y) pairs.push([w, y]); else lost.push(w) }
   const sick = (r: any) => /^ATT/.test(r.type), sameKind = (a: any, b: any) => a.type === b.type || (sick(a) && sick(b))
   /* A PART OF HIS OWN (D4540): a copy, made since, of an input the day went out with, for one of its people who is in it no
@@ -107,7 +107,7 @@ export function countApart(base: any, now: any, frozen: Record<string, any>, all
      the input itself, whatever else differs of his part, and whatever else he was put on or taken off. A part a
      scheduler has rejected is off the day: he has only left. */
   const parted = new Map<any, any[]>()
-  for (const r of came) {
+  for (const r of filed) {
     const man = who(r)[0]!
     if (!on(r) || who(r).length !== 1) continue
     const homes = Object.values(frozen).filter(w => {
@@ -117,50 +117,75 @@ export function countApart(base: any, now: any, frozen: Record<string, any>, all
     }).sort((v, w) => Number(w.type === r.type) - Number(v.type === r.type) || (v.iid < w.iid ? -1 : 1))
     if (homes[0]) parted.set(homes[0], [...(parted.get(homes[0]) ?? []), r])
   }
-  /* an input that is gone and left a copy to every one of its people was not emptied: one of the copies is the input, going on.
-     The one that says what it said, else its first person's */
-  for (const [w, parts] of parted) {
-    if (!lost.includes(w) || who(w).some(p => !parts.some(r => who(r)[0] === p))) continue
-    const goesOn = [...parts].sort((q, r) => (q.iid < r.iid ? -1 : 1)), as = (r: any) => !differs([when(r), what(r), r.acc], [when(w), what(w), w.acc])
-    const it = goesOn.find(as) ?? goesOn.find(r => who(r)[0] === who(w)[0])
-    parted.set(w, parts.filter(r => r !== it))
+  /* WHAT AN INPUT WITH PARTS BECAME, where it is gone (D4540, reading 3). The day says no more than the two ends, so every record it
+     may be on the day by is tried, for all such inputs together, and the day is read in the fewest lines. It may be one filed since of
+     its kind and in its place that is still for at least half of those who had no part of their own. It is deleted only where no such
+     record is left. Where everyone has a part, it was not emptied: it is one of the parts of its kind and in its place. Where there
+     is none, each has his part and there is nothing left of it to say. */
+  type Became = { w: any, y: any, parts: any[] }
+  const may = (w: any, r: any) => w.acc === r.acc && sameKind(w, r)
+  const without = (w: any, parts: any[]) => who(w).filter(p => !parts.some(r => who(r)[0] === p))
+  const stillHis = (w: any, r: any, others: string[]) => may(w, r) && 2 * others.filter(p => who(r).includes(p)).length >= others.length
+  const aPart = new Set([...parted.values()].flat())
+  const became = ([w, ...more]: any[], free: any[]): Became[][] => {
+    if (!w) return [[]]
+    const parts = parted.get(w)!, others = without(w, parts), own = parts.filter(r => may(w, r))
+    const ways: Became[] = others.length ? [null, ...free.filter(r => stillHis(w, r, others))].map(y => ({ w, y, parts }))
+      : own.length ? own.map(it => ({ w, y: it, parts: parts.filter(r => r !== it) })) : [{ w, y: null, parts }]
+    return ways.flatMap(way => became(more, free.filter(r => r !== way.y)).map(rest => [way, ...rest]))
   }
-  for (const parts of parted.values()) for (const r of parts) { came.splice(came.indexOf(r), 1); n++ }
-  const stood = (w: any) => who(w).filter(p => !parted.get(w)?.some(r => who(r)[0] === p))
-  const pair = (w: any, y: any) => { pairs.push([w, y]); lost.splice(lost.indexOf(w), 1); came.splice(came.indexOf(y), 1) }
-  /* an input gone and another filed that says the same of the same people is that input: no change */
-  for (const w of [...lost]) {
-    const y = came.find(r => r.acc === w.acc && !differs([when(r), what(r), [...who(r)].sort()], [when(w), what(w), stood(w).sort()]))
-    if (y) pair(w, y)
-  }
-  /* one person's leave gone and another of his filed is one edit */
-  for (const w of [...lost]) {
-    const y = w.acc === '' && came.find(r => r.acc === '' && sameKind(r, w) && who(r)[0] === stood(w)[0])
-    if (y) pair(w, y)
-  }
-  /* WHAT THE DAY EARNS (D45, D114). On a day that earns, each input that is work (a leave and sick leave are not) is a claim: whose,
-     what kind, filed where, its hours, called off or not. A claim that moved because its input was changed, or because one of
-     its people has a part of his own, is said on that line. One that moved any other way has a line of its own. */
-  if (earns) {
-    const work = (r: any) => on(r) && !sick(r) && !['LL', 'OL'].includes(r.type)
-    const claim = (r: any) => JSON.stringify([[...who(r)].sort(), r.type, r.acc, r.allday || [r.s, r.e], !!r.cx, !!r.info])
-    const was = new Map(Object.values(frozen).filter(work).map(r => [r.iid, claim(r)])), is = new Map(live.filter(work).map(r => [r.iid, claim(r)]))
-    const told = new Set([...lost, ...came, ...[...parted.values()].flat(), ...pairs.flatMap(([w, y]) =>
-      differs([when(w), what(w), [...who(w)].sort()], [when(y), what(y), [...who(y)].sort()]) ? [w, y] : [])].map(r => r.iid))
-    if ([...was.keys(), ...is.keys()].some(id => was.get(id) !== is.get(id) && !told.has(id))) n++
-  }
-  for (const [w, y] of [...pairs, ...lost.map((w): [any, any] => [w, null]), ...came.map((y): [any, any] => [null, y])]) {
-    if (!on(w) && !on(y)) continue
-    if (!on(w) || !on(y)) {
-      n++
-      places.push({ was: on(w) ? stood(w) : [], is: on(y) ? who(y) : [], kept: false })
-      continue
+  const read = (all: Became[]): number => {
+    let n = 0
+    const at = [...places], pair = [...pairs], cut = new Map(parted)
+    for (const { w, y, parts } of all) { cut.set(w, parts); if (y) pair.push([w, y]) }
+    const taken = new Set([...cut.values()].flat().concat(all.map(x => x.y)))
+    const came = filed.filter(r => !taken.has(r)), gone = lost.filter(w => !all.some(x => x.w === w))
+    const meet = (w: any, y: any) => { pair.push([w, y]); gone.splice(gone.indexOf(w), 1); came.splice(came.indexOf(y), 1) }
+    /* of the inputs nobody was cut from: one gone and another filed that says the same of the same people is that input: no change */
+    for (const w of [...gone]) {
+      const y = came.find(r => r.acc === w.acc && !differs([when(r), what(r), [...who(r)].sort()], [when(w), what(w), [...who(w)].sort()]))
+      if (y) meet(w, y)
     }
-    /* (one put back into it is in it on both days, whatever copy of it he also has: that copy is his line) */
-    places.push({ was: who(w).filter(p => stood(w).includes(p) || who(y).includes(p)), is: who(y), kept: true })
-    if (w.acc !== y.acc) { n++; continue }
-    if (differs(when(w), when(y))) n++
-    if (differs(what(w), what(y)) || (row(w) && row(y) && !!w.flag !== !!y.flag)) n++
+    /* one person's leave gone and another of his filed is one edit */
+    for (const w of [...gone]) {
+      const y = w.acc === '' && came.find(r => r.acc === '' && sameKind(r, w) && who(r)[0] === who(w)[0])
+      if (y) meet(w, y)
+    }
+    for (const { w, y, parts } of all) {
+      if (y) continue
+      const others = without(w, parts)
+      if (!others.length) continue
+      if (came.some(r => stillHis(w, r, others))) return Infinity
+      gone.push(w)
+    }
+    const stood = (w: any) => without(w, cut.get(w) ?? [])
+    /* that he left it and that he now has this are one line */
+    for (const parts of cut.values()) n += parts.length
+    /* WHAT THE DAY EARNS (D45, D114). On a day that earns, each input that is work (a leave and sick leave are not) is a claim: whose,
+       what kind, filed where, its hours, called off or not. A claim that moved because its input was changed, or because one of
+       its people has a part of his own, is said on that line. One that moved any other way has a line of its own. */
+    if (earns) {
+      const work = (r: any) => on(r) && !sick(r) && !['LL', 'OL'].includes(r.type)
+      const claim = (r: any) => JSON.stringify([[...who(r)].sort(), r.type, r.acc, r.allday || [r.s, r.e], !!r.cx, !!r.info])
+      const was = new Map(Object.values(frozen).filter(work).map(r => [r.iid, claim(r)])), is = new Map(live.filter(work).map(r => [r.iid, claim(r)]))
+      const told = new Set([...gone, ...came, ...[...cut].flatMap(([w, parts]) => parts.length ? [w, ...parts, ...all.filter(x => x.w === w && x.y).map(x => x.y)] : []), ...pair.flatMap(([w, y]) =>
+        differs([when(w), what(w), [...who(w)].sort()], [when(y), what(y), [...who(y)].sort()]) ? [w, y] : [])].map(r => r.iid))
+      if ([...was.keys(), ...is.keys()].some(id => was.get(id) !== is.get(id) && !told.has(id))) n++
+    }
+    for (const [w, y] of [...pair, ...gone.map((w): [any, any] => [w, null]), ...came.map((y): [any, any] => [null, y])]) {
+      if (!on(w) && !on(y)) continue
+      if (!on(w) || !on(y)) {
+        n++
+        at.push({ was: on(w) ? stood(w) : [], is: on(y) ? who(y) : [], kept: false })
+        continue
+      }
+      /* (one put back into it is in it on both days, whatever copy of it he also has: that copy is his line) */
+      at.push({ was: who(w).filter(p => stood(w).includes(p) || who(y).includes(p)), is: who(y), kept: true })
+      if (w.acc !== y.acc) { n++; continue }
+      if (differs(when(w), when(y))) n++
+      if (differs(what(w), what(y)) || (row(w) && row(y) && !!w.flag !== !!y.flag)) n++
+    }
+    return n + peopleLines(at)
   }
-  return n + peopleLines(places)
+  return n + Math.min(...became(lost.filter(w => parted.has(w)), filed.filter(r => !aPart.has(r))).map(read))
 }
