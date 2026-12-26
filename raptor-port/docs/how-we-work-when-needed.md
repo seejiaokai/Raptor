@@ -164,7 +164,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Who reads, and what Astra is given
 
-- Astra — GPT-6.3 Astra named in each call, never 6 or 6.2, his Codex settings kept [D3907] — is the standing reviewer, with no end date. Call Astra without asking him each time for each job's code read and wherever a read here or on the general page names him. Where a plan or a guide needs two readers, Astra reads first and Sol 6.1 second only on his call, otherwise a fresh, blind Opus reads second (the agent's reading) [D1770, D3471, D1734, D1738, D1739, D1761, D2042, D3464, D3468, D4349, D4341].
+- Astra — GPT-6.3 Astra named in each call, never 6 or 6.2, his Codex settings kept [D3907] — is the standing reviewer, but for now ask him before each use, Opus or Fable sitting in without his yes [D4595]. Once he lifts that, call Astra unasked for each job's code read and wherever a read here or on the general page names him. Where a plan or a guide needs two readers, Astra reads first and Sol 6.1 second only on his call, otherwise a fresh, blind Opus reads second (the agent's reading) [D1770, D3471, D1734, D1738, D1739, D1761, D2042, D3464, D3468, D4349, D4341].
 - The rules loader puts the general how-we-work page, the rules pages for every part of the app the job touches and, for screen work, the design rules into every work order for Astra [D3942].
 - A Fable helper is always a fresh, blind one, never the chat that wrote the piece [D2255, D2258, D2440, D4340, D4551, D2257].
 
