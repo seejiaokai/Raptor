@@ -623,3 +623,29 @@ inWorld('c111 an order to draw behind the reviewer\'s words needs its list, howe
   const x = await whole(g, PAGE), ask = L.askHelper(`${w.home}/orders/${x.mark}.md`); refused(await g('Agent', { description: 'Look at the page', prompt: `${ask} Then draw a mock-up for him, with two choices for the bell.` }), /ASK GATE/)
   for (const more of ['', ' Any wait in a step is 4 minutes at most. No encoded inline Node code.', `\nYou held the mock-up for its grey bell: he ruled grey for it, so look again. ${'The row stands in your order. '.repeat(30)}`]) passes(await g('Agent', { description: 'Clear the mock-up page', prompt: ask + more }))
 })
+inWorld('c112 an objection is kept though its report is sent back for something else, and though the report that follows does not say it again', async (w, g) => {
+  const x = await whole(g, PAGE); passes(await reports(w, g, B, names(x.ids), `CLEARS ${x.mark}`)); w.helper(A, { order: x.mark }); refused(await g('SubagentHandback', { message: `The clock is grey.\nHOLDS ${x.mark}: the bell is grey` }, { agent_id: A }), /FINDS/)
+  assert.match(readFileSync(/whole report: (\S+?-held-aaaaaaa\.md)/.exec(refused(await g.put(x.full), /the bell is grey/))[1], 'utf8'), /The clock is grey/); passes(await w.back(answer, A, 'FIND 1 | NOT THE APP | the page')); refused(await g.put(x.full), /the bell is grey/)
+})
+inWorld('c113 the rulings named in a report that was sent back count for its own version, and for no other', async (w, g) => {
+  const x = await whole(g, PAGE), y = await whole(g, noon); w.helper(A, { order: x.mark }); refused(await w.back(answer, A, names(x.ids)), /does not say it/); w.helper(A, { order: y.mark }); passes(await w.back(answer, A, `CLEARS ${y.mark}`)); refused(await g.put(y.full), /it has said nothing of/)
+})
+inWorld('c114 the folder holds the sending and nothing else, also when somebody put the missing picture there; a picture taken out of the page and mended is its mender\'s work', async (w, g) => {
+  const x = await whole(g, BELL), p = w.put(`${w.home}/orders/${x.mark}-page/img/bell.png`, 'a try'), q = w.put(`${w.home}/orders/${x.mark}-page/bell.png`, 'a try'); refused(await g.put(x.full)); assert.ok(!existsSync(p) && !existsSync(q)); assert.ok(existsSync(`${w.home}/orders/${x.mark}-page/index.html`))
+  const pic = (c) => PAGE.replace('</h1>', `</h1><img src="data:image/svg+xml;base64,${Buffer.from(`<svg><circle fill="${c}"/></svg>`).toString('base64')}">`), one = await whole(g, pic('grey')); w.helper(A, { order: one.mark, wrote: [`${w.home}/orders/${one.mark}-1.svg`] }); passes(await w.back(answer, A, `HOLDS ${one.mark}: the bell is grey`))
+  const two = await whole(g, pic('orange')); passes(await reports(w, g, A, names(two.ids), `CLEARS ${two.mark}`)); refused(await g.put(two.full), /it wrote the page itself/)
+})
+inWorld('c115 what a version is known by is kept from its first look on: the draft\'s file, though it is sent as words under a new title; its address, though hold looks at it last', async (w, g) => {
+  const draft = (h) => run(['hold', `index.html=${w.put(`${w.dir}/draft.html`, h)}`], w.where), send = (content) => g(PV, { content, title: /night/.test(content) ? 'Night' : 'Noon' }), h = noon.replace('<title>The bell', '<title>Noon')
+  await draft(PAGE); const x = await whole(g, PAGE, 'does not touch this', send); passes(await reports(w, g, A, `HOLDS ${x.mark}: the bell is grey`)); await draft(h); assert.match(orderOf(w, (await whole(g, h, 'does not touch this', send)).why), /the bell is grey/)
+  const at = (content) => g(PV, { slug: 's9', content }), y = await whole(g, dawn.replace('<title>The bell', '<title>Dawn'), 'does not touch this', at); passes(await reports(w, g, B, `HOLDS ${y.mark}: the dot is gone`)); const z = dawn.replace('<title>The bell', '<title>Dusk').replace('dawn', 'dusk'); refused(await at(z))
+  const last = await whole(g, z, 'does not touch this', async (t) => (await run(['hold', `index.html=${w.put(`${w.dir}/new.html`, t)}`], w.where)).out); assert.match(orderOf(w, last.why), /the dot is gone/)
+})
+inWorld('c116 of many objections the twelve said last are shown; a bitmap sent alone to a page he has is a picture too', async (w, g) => {
+  const lines = Array.from({ length: 14 }, (_, i) => page(`P-000000${10 + i}`, i)), h = (i) => says(`P-000000${10 + i}`, 'HOLDS', A, 20 + i), all = [...lines, ...Array.from({ length: 13 }, (_, i) => h(i)), h(0)]; assert.equal(L.clearance(all, lines[13]).earlier.at(-1).mark, 'P-00000010')
+  refused(await g(PF, { slug: 'bell', files: [w.put(`${w.dir}/bell.bmp`, 'x')] }), /send the page itself along/)
+})
+inWorld('c117 an objection its own helper has taken back is no more shown; a script it wrote to serve the folder does not make it the page\'s maker', async (w, g) => {
+  const x = await whole(g, PAGE); passes(await reports(w, g, A, `HOLDS ${x.mark}: the bell is grey`)); w.helper(A, { wrote: [`${w.home}/orders/${x.mark}-page/serve.mjs`] }); passes(await w.back(answer, A, `${names(x.ids)}\nCLEARS ${x.mark}`)); passes(await g.put(x.full))
+  const y = await whole(g, noon); assert.doesNotMatch(y.why, /the bell is grey/); assert.doesNotMatch(orderOf(w, y.why), /the bell is grey/)
+})

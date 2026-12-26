@@ -587,8 +587,9 @@ export function pageOf(lines, mark) {
   for (const l of said) if (l.says === 'CLEARS') l.no = notCounted(l, { versions, files, said })
   return { versions, said }
 }
-/** A copy of a version that its order shows the reviewer: the folder of the sending, or the page's words. */
-const LAID = /\/orders\/p-([0-9a-f]{8})-page/i
+/** A copy of a version that its order shows the reviewer: the folder of the sending, the page's words, or a picture taken out of it. A script
+ *  that it wrote there to serve the folder is no part of the page. */
+const LAID = /\/orders\/p-([0-9a-f]{8})-(?:page\d+\.|page\/.*\.(?:html?|md|css|svg)$|\d+\.)/i
 const UNREAD = 'it has not read the order of this version', UNSAID = 'it has said nothing of '
 /** Why a CLEARS does not count, or null. It counts from a reviewer alone: a helper whose first instruction was to do an order this checker
  *  wrote for this page (whoever drew it, or drew it again, had another), that has written no file the page was ever seen in, nor a copy of it that
@@ -613,8 +614,10 @@ export const amend = (no, path) => no === UNREAD ? `${no}: read ${path} whole an
 export function clearance(lines, { want: here }) {
   const { said } = pageOf(lines, here), own = said.filter((l) => l.mark === here), word = new Map(), earlier = new Map()
   for (const l of own) if (l.says === 'HOLDS' || !l.no) word.set(l.agent, l)
-  for (const l of said) if (l.says === 'HOLDS' && l.mark !== here) earlier.set(`${l.mark} ${l.agent}`, l)
+  for (const l of said) if (l.says === 'HOLDS' && l.mark !== here) { const k = `${l.mark} ${l.agent}`; earlier.delete(k); earlier.set(k, l) }   // said again, it is the newest
   const words = [...word.values()], by = words.filter((l) => l.says === 'CLEARS').sort((a, z) => z.n - a.n)[0]
+  // taken back by its own helper since: it was mistaken
+  for (const [k, o] of earlier) if (said.some((c) => c.says === 'CLEARS' && !c.no && c.agent === o.agent && c.mark === o.mark && c.n > o.n)) earlier.delete(k)
   return {
     by: by?.agent ?? null, ...(by && !by.run ? { unread: true } : {}),
     standing: words.filter((l) => l.says === 'HOLDS'), earlier: [...earlier.values()],
@@ -714,7 +717,7 @@ export const MOVED = () => `ASK GATE (${FOUR}): not sent yet. A file of this sen
 /** A page whose list is whole, and which no second helper has cleared, or one holds back. */
 export const R9 = ({ want, state, path, report = () => null }) => `ASK GATE (${FOUR}): not sent yet. Its list is whole; ${state.by ? `helper ${state.by.slice(0, 7)} has cleared this version, but another holds it back` : 'no second helper has cleared this version'}. He gets a page only once a helper that did not make it has cleared that very version: page, pictures and list.\n` + [
   ...state.standing.slice(0, 6).map((l) => `Held back by helper ${l.agent.slice(0, 7)}: "${cut(l.why || 'it gave no reason', 400)}"${report(l) ? ` (its whole report: ${report(l)})` : ''}`),
-  ...(state.standing.length ? ['A version that a helper holds back goes only once that same helper clears it: no other can. Put right what it names, and it is another version, with an order of its own. Where you are sure that it is mistaken, tell that helper why, behind the words below, and it looks at this one again. If it cannot be reached any more, only a changed page goes.'] : []),
+  ...(state.standing.length ? ['A version that a helper holds back goes only once that same helper clears it: no other can. Put right what it names, and it is another version, with an order of its own. Where you are sure that it is mistaken, tell that helper why, behind the words below, and it looks at this one again. If it cannot be reached any more, or was not started with the words below, only a changed page goes.'] : []),
   ...(state.standing.length > 6 ? [`And ${state.standing.length - 6} more: they stand in the order.`] : []),
   ...state.earlier.slice(-6).reverse().map((l) => `For the next helper to look for, and no hold on this version: helper ${l.agent.slice(0, 7)} held back the earlier version ${l.mark}: "${cut(l.why || 'it gave no reason', 250)}"${report(l) ? ` (its whole report: ${report(l)})` : ''}`),
   ...state.uncounted.slice(0, 6).map((l) => `The CLEARS of helper ${l.agent.slice(0, 7)} does not count: ${l.no}.`),

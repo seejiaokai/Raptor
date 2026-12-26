@@ -95,16 +95,20 @@ export function store({ home, now, dry }) {
      *  `same(path)`, is that file what was read of it. Gives where each stands, or null for a name that cannot stand there; throws `MOVED` when a
      *  file was written over since. One that is there already is looked at too: a helper may have tried its cure on it. */
     lay: (folder, files) => {
-      const root = resolve(home, folder), own = files.map((f) => resolve(root, f.name).toLowerCase())
-      return files.map(({ name, path, text, mark, same }, i) => {
+      const root = resolve(home, folder), right = new Set(), own = files.map((f) => resolve(root, f.name).toLowerCase())
+      const places = files.map(({ name, path, text, mark, same }, i) => {
         // of two by one name, sent from two folders, he gets both: each then stands in a folder of its own
         const p = own.indexOf(own[i]) === own.lastIndexOf(own[i]) ? resolve(root, name) : resolve(root, mark.slice(0, 8), name)
         if (!p.startsWith(root + sep)) return null
         if (dry) return slashed(p)
         try { if (!existsSync(p) || !same(p)) place(p, (t) => path ? copyFileSync(path, t) : writeFileSync(t, text)) } catch (e) { if (/^(?:EINVAL|ENOENT|ENOTDIR|EEXIST|EISDIR|ENAMETOOLONG)$/.test(e.code)) return null; throw e }
         if (!same(p)) { rmSync(p, { force: true }); throw Object.assign(new Error('a file was written over while it was read'), { code: 'MOVED' }) }
+        right.add(p.toLowerCase())
         return slashed(p)
       })
+      // what somebody put there since, a missing picture perhaps, he does not get
+      if (!dry && existsSync(root)) for (const f of readdirSync(root, { recursive: true, withFileTypes: true })) { const p = join(f.parentPath, f.name); if (!f.isDirectory() && !right.has(p.toLowerCase())) rmSync(p, { force: true }) }
+      return places
     },
     /** Every helper's reports of the last 14 days, the newest first; a clean one is a report too. */
     reports: () => {
