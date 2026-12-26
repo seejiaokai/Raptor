@@ -1127,3 +1127,59 @@ Walk: this sheet · about 19,700 pictures · 13 walks, thinking high · the seco
 - The second build, sent to GitHub in groups by its builder, all green: history 483 tests, Undo 387, on its last code; windows and keys 1,044, guard doors 470, Undo and person window 498, before the three additions. Type check and code check clean at `edb9dfd1e0`.
 - The full run on the pushed tip is read on the pull request.
 - 17 breaks in the first build and 25 in the second, each put in and taken out: all caught but one, the jump to a date (`ui/WeekCal.tsx`), where no press was found that shows the fault.
+
+## Chats 596 and 599: Undo and Redo by the squadron on screen, two redesigns, and why it stopped (25 to 26 Dec 26)
+
+High risk, all on high thinking, the second redesign on extra. Opus 5.6 hosts, builds and walks; Astra out of allowance until 27 Dec, a fresh Opus in its seats (reads owed). Notes and reports: `D:/raptor-work/596/` and `D:/raptor-work/599/`.
+
+**STOPPED on 26 Dec 26 at 04:03 (D4551, his own order for the night): the same kind of Undo fault is there after the second redesign. Not ready for "merge live". He chooses between three ways (`raptor-port/docs/superpowers/briefs/2026-12-26-undo-across-squadrons-ways.md`); nothing in Undo is patched meanwhile.**
+
+### What was built
+- Undo and Redo reach only the squadron on screen, inputs, sign-ins and access too (D2593, D4248, D4249, D4252). Plan: `raptor-port/docs/superpowers/plans/2026-12-25-undo-by-squadron-plan.md`.
+- A third quick tap on "Refuse" places no leave; "Open your 24 Jul" to a man about his own day.
+- The small Undo cures of before were judged by a reader who had not built them: one stays, those only another person's change can reach came out whole (`raptor-port/docs/superpowers/briefs/2026-12-25-undo-cures-taken-out.diff`, D4568).
+
+### The walks (Claude's cloud, fresh Opus walkers)
+
+| Walk | Commit | What | Result | Pictures |
+|---|---|---|---|---|
+| a | `f57e721577` | the squadron on screen, first walker, 9 | 9 PASS | 2,118 |
+| b | `f57e721577` | the awkward orders, second walker, 10 | 9 PASS, 1 find: "+ New squadron" could never be undone once its Tracker was used | 1,131 |
+| c | `f57e721577` | the grey arrow's tap, the pad, 8 | 7 PASS, 1 the order's own mistake (D4360) | 1,249 |
+| d, e | `3a49a9ce12` | what the first cure changed, 7 | 7 PASS | 1,071 |
+| f | `7dc9d1f472` | what the one rule changed, 3 | 3 PASS | 474 |
+| g | `7dc9d1f472` | its awkward orders and free play, 4 | 3 PASS; 1 could not be done as ordered (another squadron's Users page offers no sign-in name), three nearest chains PASS; 1 find: a Redo lost to another man's sign-in change | 1,616 |
+| h | `9c65ceb563` | the second redesign, first walker, 4 (desktop; one on a phone too) | 4 as designed; two parts marked FAIL by the walker were the order's own wrong expectations | 1,031 |
+| i | `9c65ceb563` | its awkward orders and free play, second walker, 4 (two on a phone too) | 3 PASS; 1 FAIL, older and the same on the live app: an archive after a changed right stops Undo for good ([UNDO-LIST-MOVES-ON]). Small, new: a note offers "Press Redo again for" a press that is then refused | 1,105 |
+
+### The blind reads (four fresh readers each time)
+
+| Read | Of | What it found | What became of it |
+|---|---|---|---|
+| 1 (`596/read14/`) | `f57e721577` | the rule itself right, no data lost, no permission hole; a refusal across squadrons that did not say where to go; 151's Tracker | cured, `3a49a9ce12` |
+| 2 (`596/read15/`) | `3a49a9ce12` | the cure's list too coarse: circles between two squadrons, a Redo that hid others; **151 could go in silence with a saved chart** | redesigned by Fable (D4340), then one rule over it, `f0b02ec174` |
+| 3 (`596/read16/`) | `7dc9d1f472` | the chart safe in every order run; over 1,100 random runs, no wrong saved record, no circle, no permission hole; the same kind of refusal again: a Redo behind one passed over is lost, a wrong squadron named, a rule only the save gate knew | a fresh Opus on extra thinking redesigned it (D4551), `596/redesign2.md` |
+| 4, by seven (`599/read17/A.md` to `G.md`) | the second redesign, `9c65ceb563` | the same kind of fault again. **New, everyday, one squadron:** Monday's note typed twice, Undo, Monday published, Redo, then Undo is refused at every press and Unpublish does not free it. **New, four presses:** Hunter's (142's admin) Plan of 149 ended on 142, given again on 149, Undo on 142 names no squadron and the next press takes an older change. Many changes elsewhere: no squadron named. A refused press may hold the page about 3 seconds. No wrong record saved, no permission or disclosure fault | the worst two reproduced by the host as failing tests; STOPPED (D4551) |
+
+Seat A's four alarms of read 3 ("151 went with work on it") were run down by the host: every chart step had been taken back, and what stayed were the lines the app ships with (`tracker/data/layouts.js`).
+
+### Tests that now expect something else (D4503)
+- `msq-s2-u6-d3101.test.tsx`, four starting points: they expected no sign-in stored after an Undo; now the others stay stored as the app read them, because an Undo puts back his own change alone (D148). What each test claims about Hunter is unchanged.
+- The files in the plan's table "What it turns" (`2026-12-25-undo-by-squadron-plan.md`): an Undo of a 142 step pressed with 149 on screen used to go; now it waits on 142 (D2593, D4248, D4249).
+- `msq-fix4-undo-plan-master.test.ts` keeps its words as they were.
+
+### What was NOT walked, and why
+- On a real iPhone: the grey arrow's note, the font.
+- Two people signed in at once; a man moved between squadrons: not possible on screen yet (D4568).
+- Schedule and Leave War steps mixed at random with access changes: by tests of each, not together at random.
+- The way he chooses for Undo: not built, so not walked. All of Undo and Redo is walked again after it.
+- The second ring on one place (`ui/interactions.ts`, below): by a test only.
+
+### The gate counts
+- GitHub's full run on `3a49a9ce12` green; on `7dc9d1f472` three reds, cured in `aa515df3de`; on that green at the second attempt (two tests that have nothing to do with Undo: one crossed midnight, one is a timing test of the In-time notes: [UNIT-TESTS-UNSTEADY-596]).
+- On `9c65ceb563` and after, every red was read: a checker's list, the strict-type and list-helper rules, all cured. On `2fd0a17c6c` one red, `histjump.test.tsx` "a man SWAPPED for another": real and tiny, not Undo. Two lines of "To go out" that lead to one place, tapped within 1.6 seconds: the first ring's timer took the second ring off. Failing test first, then cured (chat 599).
+- The random walks of the redesign: two leftovers, both named in its design; nothing unexpected.
+
+The pictures kept in the project are chosen once his way is built and walked; until then all are in `D:/raptor-work/596/walks/` and `599/walks/`.
+
+Walk: this sheet · about 9,700 pictures · 9 walks, thinking high · STOPPED, not ready · MISSING: the way he chooses for Undo, its read and its walk
