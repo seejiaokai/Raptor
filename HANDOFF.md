@@ -29,15 +29,6 @@ the later merge keeps both (D78).
 - **Rulings:** D4594. **Next free:** D4595, after checking every branch. **Next chat number:** 603 (601 takes over 600). **Model:** Opus 5.6, high.
 <!-- /now -->
 
-<!-- now:claude/ask-gate-594 -->
-### CHAT 597: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4573): LIVE since 26 Dec 26; the judge failed its last try and is dropped — written 26 Dec 26 — verify before use
-- **State:** live with pull request 1068, in force in every chat on his PC, those already open too (its log: refused in chat 592 at 02:16, in 598 at 02:19). Sheet: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`; design and trials: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`, `2026-12-25-ask-gate-trials.md`.
-- **This change:** notes and guide lines alone: the judge's end, and that an open chat meets a new guard once the main folder is level. It waits for his "merge live" (guide lines).
-- **Left, all in the backlog item:** Astra's reads of the design and the code (back 27 Dec, 05:58); `score` on 8 Jan 27, then his yes or no that the checker replaces the by-hand check (D4235), which stands until then.
-- **Others:** chat 599 (the multi-squadron guard, from 596) is told to bring `main` in and join the list's `undo-inputs` line with `undo-contract.md` §4.
-- **Rulings:** none new; next free D4574 (check every branch) · **Next chat number:** 600 · **Model:** Opus 5.6, high. The running log: `D:/raptor-work/597/state.md`.
-<!-- /now -->
-
 <!-- now:claude/serene-vaughan-8e6637 -->
 ### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished 25 Dec 26, its records live on his "merge live" of that day (pull request 1066) — verify before use
 - **State:** done. A helper type that starts at 53,000 tokens, not 96,000, was tried on one real build beside the usual one: 3% dearer, and one small fault the other lacked. Dropped; its file is not in the project or in his personal Claude folder. All of it: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.
