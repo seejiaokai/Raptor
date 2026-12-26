@@ -25,11 +25,11 @@ the later merge keeps both (D78).
 - **Where:** chat 611, session `local_6be7d3fd-3dfc-42fc-a1ee-2f8155da1c8b`, folder `D:/raptor-work/chats/Raptor/elastic-morse-0066b6`; state notes `D:/raptor-work/611/state.md`, last lines. Nothing merges before "merge live", his, typed.
 - **Done:** his "1 A" is D4620, built, held by tests, on the page; his "2 B", the names, built, 27 tests (4001be250a). The last read (two Astras, one Opus; reports `…/2026-12-26-release-b/last-read-1-astra.md` to `-3-opus.md`), each finding run here: filed [DRAFT-COUNT-PREEXISTING] (29) to (35), nothing mended. **(29) looked like a hidden change and is none: tested, both rows stand for the same people before and after; no question to him.** Nine cases pressed in the app, all right. Sheet, ledger, tally, file map written. No app code changed since 4001be250a. Compacted 27 Dec, 07:32; state re-read.
 - **Left, in order:**
-  1. GitHub's full run on a5cab7adc8 green; then push the notes since (a new run; look first that none is running).
-  2. **His page:** a fresh Opus makes `D:/raptor-work/611/page/morning.html` (four pictures, one question). Open its pictures; `node raptor-port/scripts/ask-gate.mjs hold morning.html=D:/raptor-work/611/page/morning.html`; a second, fresh Opus, given the page, its list and the rulings' full rows, clears it (D4599), its changes made first; then publish it as an Artifact (guide topic pages; files only from this session's folders or the scratchpad). If no helper can be had, it waits (D4599).
-  3. **One question, parked for him:** ATT B or leave filed AND a job at that hour, with ALL AVAIL's line: 3 as built (recommended), or 2 (D4165's open reading).
-  4. **Tell chat 603** (`local_fbead81b-cb06-4389-bcea-706116a5f9c2`) by midday Sunday: 965 is ready but not live until he says; also when it goes live.
-  5. **The report for his morning,** with the page's link and the preview link; one notification.
+  1. GitHub's full run is green on a5cab7adc8, the app's last code; the run on the last pushed commit (notes only since) must be green too before a merge.
+  2. **His page is up, cleared by a second helper:** https://claude.ai/artifact/92G3Bvncn8WsDBRBA92R5D (made from `D:/raptor-work/611/page/morning.html`; pictures only, nothing to decide on it). A question on ATT B was taken off it: ATT B leaves a person on an ALL AVAIL brief (D27), so the count was already settled.
+  3. **One open reading, told him in the report, no answer needed:** one person on leave AND on a job at that hour reads 3, as built (D4165's full row).
+  4. **Tell chat 603** (`local_fbead81b-cb06-4389-bcea-706116a5f9c2`) when it goes live, or by midday Sunday if it is not; it was told "ready, not live" on 27 Dec, and asks that nobody pushes to `claude/msq-join-965`.
+  5. **His look, then his "merge live".**
 - **On his "merge live":** the four steps of `shipping-steps.md`; then the clean-up lists below (601, 604, 600) and `D:/raptor-work/611/seat1` to `seat3`, each `node_modules` link unlinked first.
 - **His weekly Claude allowance: 94% at 07:09; at about 99% stop, saved and pushed** (it resets Monday 28 Dec, 19:00).
 - **Before that (chat 600's heading: "new" comes out, the better "pending" goes in, live together, 26 Dec 26):**
