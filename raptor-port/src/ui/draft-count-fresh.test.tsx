@@ -41,7 +41,7 @@ import { hideHistBub, pinHistBubAt, refreshHistDots } from './histbubble'
 import { dayStatHTML, dayInfoHTML, viewDayHTML } from './html'
 import { writeSign, signNow } from './oilsign'
 import { commitNewInput, commitInput, draftOf, clearHistoryData, removeInput } from './inputedit'
-import { SCHED, dayApproved, dayShownPendCount, dayPendingItems, signShown } from '../engine/publish'
+import { SCHED, dayApproved, dayCurVer, dayShownPendCount, dayPendingItems, signShown } from '../engine/publish'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { commitPublishALDay, commitSetDayApproved, commitUnpublish, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
 import { setMe } from '../state/auth'
@@ -1389,5 +1389,269 @@ describe('D4571 — the reader\'s five cases', () => {
     as('saber'); expect([n(), lit()]).toEqual([0, []])
     as('hunter'); writeText(`ap:${FRI}.0.str`, '07:12'); await settle()
     as('saber'); expect([n(), lit().length]).toEqual([1, 1])
+  })
+})
+
+/* The second redesign's claims (docs/superpowers/briefs/2026-12-26-draft-count-undone-redesign2-opus.md): a change is asked
+   whether it stands now, and whether it stood after the last of its lines you knew. The random runs against a second, plain
+   reading of the same rule are new-to-you.random.test.tsx. People change by setMe, as a sign-in would empty their Undo lists,
+   but where the title says one browser */
+describe('D4571 — what stands now, against what stood when you last knew', () => {
+  const WED = 2, THU = 3, SAT = 5
+  const day = (i: number) => weekDates(CURWEEK)[i]!
+  const d = () => DAYS[FRI] as any
+  const hunter = () => setMe(PID.hunter), saber = () => setMe(PID.saber)
+  const undo = async () => { expect(globalUndo().ok, 'Undo').toBe(true); await settle() }
+  const redo = async () => { expect(globalRedo().ok, 'Redo').toBe(true); await settle() }
+  const n = () => seenBy(PID.saber, () => fresh())
+  const lit = () => seenBy(PID.saber, () => news().map(l => l.title))
+  const zz = () => (INPUTS as any[]).find(r => r.title === 'Zz')
+  const file = async (a: string, b = a) => {
+    expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zz', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), start: a, end: b })).toBe(true); await settle()
+  }
+  const save = async (patch: object) => { expect(commitInput(zz(), { ...draftOf(zz()), ...patch } as any, idsOf(zz()).map(String))).toBe(true); await settle() }
+  const move = (a: number, b = a) => save({ start: day(a), end: day(b) })
+  const cancel = async (on: boolean, why = '') => { press({ grcx: `${FRI}.0` }); cxCommit(on, why); await settle() }
+
+  describe('an input he moved, unseen: her own change on it and her Undo do not hide his move (one browser)', () => {
+    /* Wednesday, Thursday, Friday, the week, for whoever is signed in */
+    const reads = () => [fresh(WED), fresh(THU), fresh(), weekNew()]
+    const his = async () => {
+      as('hunter'); await file(day(THU)); as('saber'); markAll(); expect(reads()).toEqual([0, 0, 0, 0])
+      as('hunter'); await move(FRI); as('saber'); expect(reads(), 'before').toEqual([0, 1, 1, 1])
+    }
+    it('D4571: she types a remark and presses Undo: still 1 on both days', async () => {
+      await his(); const was = news().map(l => l.title); await save({ remarks: 'Room 2' }); await undo()
+      expect([reads(), news().map(l => l.title)]).toEqual([[0, 1, 1, 1], was])
+    })
+    it('D4571: she deletes it and presses Undo: still 1 on both days', async () => {
+      await his(); removeInput(zz()); await settle(); await undo(); expect(reads()).toEqual([0, 1, 1, 1])
+    })
+    it('D4571: he brought it in from another week, she types a remark and presses Undo: still 1', async () => {
+      as('hunter'); await file('2026-07-30'); as('saber'); expect(markSeen(ELOG.rows)).toBe(true)
+      as('hunter'); await move(FRI); as('saber'); expect(reads(), 'before').toEqual([0, 0, 1, 1])
+      await save({ remarks: 'Room 2' }); await undo(); expect(reads()).toEqual([0, 0, 1, 1])
+    })
+    it('D4571: he lengthened it to Friday, she types a remark and presses Undo: as before', async () => {
+      as('hunter'); await file(day(THU)); as('saber'); markAll(); as('hunter'); await move(THU, FRI)
+      as('saber'); const was = reads(); expect(was[2]).toBe(1)
+      await save({ remarks: 'Room 2' }); await undo(); expect(reads()).toEqual(was)
+    })
+    it('D4571: a day it stood on only by a move of her own she took back reads nothing', async () => {
+      as('hunter'); await file(day(THU), day(FRI)); await move(WED, FRI); await undo()
+      as('saber'); expect(reads()).toEqual([0, 1, 1, 1])
+      await move(WED, FRI); removeInput(zz()); await settle(); await undo(); await undo(); expect(reads()).toEqual([0, 1, 1, 1])
+    })
+  })
+
+  describe('her change, his change and his Undo on top of it, then her Undo', () => {
+    const start = async () => {
+      as('saber'); d().ground = [{ prog: 'PLANNING', str: '11:00', end: '12:00', who: '' }]; d().gman = true
+      ensureRowIds(DAYS); afterSchedMutate(); await settle(); markAll(); expect(fresh()).toBe(0)
+    }
+    it('D4571: she adds a ground item, he deletes it and presses Undo, she undoes her adding: nothing', async () => {
+      await start(); saber(); press({ gradd: `${FRI}` }); await settle()
+      hunter(); press({ grdel: `${FRI}.1` }); await settle(); await undo(); expect(n()).toBe(0)
+      saber(); await undo(); expect(d().ground.length).toBe(1); expect([n(), lit()]).toEqual([0, []])
+    })
+    it('D4571: he cancels PLANNING unseen, she restores it, he cancels again and presses Undo, she undoes her restore: his cancel stands, 1', async () => {
+      await start(); hunter(); await cancel(true, 'WX'); expect(n()).toBe(1)
+      saber(); await cancel(false); expect(n()).toBe(0)
+      hunter(); await cancel(true, 'OPS'); await undo(); expect(n()).toBe(0)
+      saber(); await undo(); expect([d().ground[0].cx, d().ground[0].cxr]).toEqual([true, 'WX']); expect(n()).toBe(1)
+    })
+    it('D4571: she files an input, he deletes it and presses Undo, she undoes her filing: nothing', async () => {
+      as('saber'); await settle(); markAll(); await file(day(FRI))
+      hunter(); removeInput(zz()); await settle(); await undo()
+      saber(); await undo(); expect(zz()).toBeUndefined(); expect([n(), lit()]).toEqual([0, []])
+    })
+  })
+
+  /* Friday with one line and one ground item, all of it marked by Saber, and no second plan */
+  const start = async () => {
+    SCHED.drafts = {}; SCHED.curDraft = {}
+    as('saber')
+    d().waves = [{ label: 'AM', night: false, intimes: [], traffic: [], formations: [{ cs: 'RU', msn: 'ACM', to: '09:00', ld: '10:00', aircraft: [{ p: '', w: '', area: '', rmks: '', opts: {} }] }] }]
+    d().ground = [{ prog: 'ACADEMICS', str: '09:00', end: '10:00', who: '' }]; d().gman = true
+    ensureRowIds(DAYS); afterSchedMutate(); await settle(); markAll(); hunter(); expect(n()).toBe(0)
+  }
+  const write = async (cells: [string, string][]) => { for (const [key, v] of cells) { writeText(key, v); await settle() } }
+
+  describe('a day with several plans', () => {
+    const plan = async () => { const t = draftDup(FRI)!; logAction(FRI, `Plan "${t.name}" created — a copy of the day as it stood`); afterSchedMutate(); await settle() }
+    const pick = async (name: string) => { expect(switchDraft(FRI, dayDrafts(FRI).find((p: any) => p.name === name)!.id)).not.toBe(false); await settle() }
+    const item = async () => {
+      hunter(); press({ gradd: `${FRI}` }); await settle(); const at = `gr:${FRI}.${d().ground.length - 1}.`
+      await write([[at + 'prog', 'PLANNING'], [at + 'str', '11:00'], [at + 'end', '12:00'], [at + 'rmks', 'Room 2']])
+      return d().ground.length - 1
+    }
+    const line = async () => {
+      hunter(); press({ gline: `${FRI}.0` }); await settle(); const at = `ff:${FRI}.0.${d().waves[0].formations.length - 1}.`
+      await write([[at + 'cs', 'VL'], [at + 'msn', 'BFM'], [at + 'to', '12:40'], [at + 'ld', '13:40']])
+      return d().waves[0].formations.length - 1
+    }
+    it.each<[string, () => Promise<number>, (r: number) => void]>([
+      ['a ground item', item, r => press({ grdel: `${FRI}.${r}` })],
+      ['a flying line', line, r => press({ ldel: `${FRI}.0.${r}.0` })],
+    ])('D4571: %s of his she deletes on Plan B alone: nothing there, 1 on Plan A with his adding NEW, and the same after her Undos', async (_n, add, del) => {
+      await start(); const r = await add(), all = lit(); expect([n(), all.length]).toEqual([1, 5])
+      saber(); await plan(); expect([n(), lit()]).toEqual([1, all])
+      saber(); del(r); await settle(); expect([n(), lit()]).toEqual([0, []])
+      saber(); await pick('Plan A'); expect([n(), lit()], 'Plan A again').toEqual([1, all])
+      saber(); await pick('Plan B'); expect([n(), lit()], 'Plan B again').toEqual([0, []])
+      saber(); await undo(); expect([n(), lit()]).toEqual([1, all])
+      saber(); await undo(); await undo(); expect([n(), lit()], 'the delete undone too').toEqual([1, all])
+      seenBy(PID.saber, markAll); expect(n()).toBe(0)
+    })
+    it('D4569: her edit on Plan B of a box he changed unseen settles it there; Plan A shows his value, still 1', async () => {
+      await start(); hunter(); await write([[`gr:${FRI}.0.str`, '09:30']]); expect(n()).toBe(1); const his = lit()
+      saber(); await plan(); saber(); await write([[`gr:${FRI}.0.str`, '08:00']]); expect(n()).toBe(0)
+      saber(); await pick('Plan A'); expect([d().ground[0].str, n(), lit()]).toEqual(['09:30', 1, his])
+    })
+    it('D4569: his cancel unseen, restored by her on Plan B: Plan A has it cancelled, still 1', async () => {
+      await start(); hunter(); await cancel(true, 'WX'); expect(n()).toBe(1)
+      saber(); await plan(); saber(); await cancel(false); expect(n()).toBe(0)
+      saber(); await pick('Plan A'); expect([d().ground[0].cx, n()]).toEqual([true, 1])
+    })
+    it('D4571: his new item on Plan A alone; she goes to a plan made before it: nothing there', async () => {
+      await start(); saber(); await plan(); await pick('Plan A'); await item(); expect(n()).toBe(1)
+      saber(); await pick('Plan B'); expect([n(), lit()]).toEqual([0, []])
+      saber(); await pick('Plan A'); expect([n(), lit().length]).toEqual([1, 5])
+    })
+  })
+
+  describe('an input he moved: her save settles the day it stands on, her Undo of it unsettles it; its filing waits for a mark', () => {
+    /* Wednesday to Saturday, then the week, as Saber reads them */
+    const reads = () => seenBy(PID.saber, () => [...[WED, THU, FRI, SAT].map(i => fresh(i)), weekNew()])
+    const known = async (a: number, b = a) => { await start(); await file(day(a), day(b)); seenBy(PID.saber, markAll); expect(reads()).toEqual([0, 0, 0, 0, 0]) }
+    it('D4569: one she knows, moved by him to Friday: her remark settles Friday, her Undo brings its 1 back, her Redo settles it; Thursday stays 1; marked: nothing', async () => {
+      await known(THU); await move(FRI); expect(reads()).toEqual([0, 1, 1, 0, 1])
+      saber(); await save({ remarks: 'Room 2' }); expect(reads()).toEqual([0, 1, 0, 0, 1])
+      saber(); await undo(); expect(reads()).toEqual([0, 1, 1, 0, 1])
+      saber(); await redo(); expect(reads()).toEqual([0, 1, 0, 0, 1])
+      seenBy(PID.saber, markAll); expect(reads()).toEqual([0, 0, 0, 0, 0])
+    })
+    it('D4569: …stretched by her to Friday and Saturday: Friday is hers now, Thursday, which he took it off, still 1; her Undo: as before', async () => {
+      await known(THU); await move(FRI)
+      saber(); await move(FRI, SAT); expect(reads()).toEqual([0, 1, 0, 0, 1])
+      saber(); await undo(); expect(reads()).toEqual([0, 1, 1, 0, 1])
+    })
+    it('D4571: one he filed on Thursday and Friday, unmarked: 1 on both through her remark; he takes it off Friday: 1 there still, through her next (D3954)', async () => {
+      await start(); await file(day(THU), day(FRI)); saber(); await save({ remarks: 'Room 2' }); expect(reads()).toEqual([0, 1, 1, 0, 1])
+      hunter(); await move(THU); expect(reads()).toEqual([0, 1, 1, 0, 1])
+      saber(); await save({ remarks: 'Room 3' }); expect(reads()).toEqual([0, 1, 1, 0, 1])
+    })
+    it('D3466: one she knows, taken off the programme by him: 1, and still 1 once she re-dates or deletes it', async () => {
+      await known(FRI); press({ grdel: `${FRI}.${d().ground.findIndex((r: any) => r.src === zz().iid)}` }); await settle(); expect(zz().acc).toBe('r')
+      expect(reads()).toEqual([0, 0, 1, 0, 1])
+      saber(); await move(WED, FRI); expect(reads()).toEqual([0, 0, 1, 0, 1])
+      saber(); removeInput(zz()); await settle(); expect(reads()).toEqual([0, 0, 1, 0, 1])
+    })
+  })
+
+  describe('an Undo\'s line that also names steps with no line here (several squadrons; a step that wrote none)', () => {
+    /* the newest line, an Undo's or a Redo's, as a history kept by several squadrons would have it */
+    const names = (only = false) => {
+      const at = ELOG.rows.length - 1, r = ELOG.rows[at]!; expect(r.rv).toBeTruthy()
+      ELOG.rows[at] = { ...r, steps: only ? ['theirs'] : ['theirs', ...r.steps!, 'wrote none'] }
+    }
+    it('D4133, D4150: they are passed over, and the one that has a line is undone and done again', async () => {
+      await start(); await write([[`gr:${FRI}.0.str`, '09:30']]); expect(n()).toBe(1)
+      await undo(); names(); expect([n(), lit()]).toEqual([0, []])
+      await redo(); names(); expect([n(), lit().length]).toEqual([1, 3])
+    })
+    it('D4133: a line that names only such steps changes nothing', async () => {
+      await start(); await write([[`gr:${FRI}.0.str`, '09:30'], [`gr:${FRI}.0.end`, '10:30']]); expect(n()).toBe(2); const was = lit()
+      await undo(); await redo(); names(true); ELOG.rows.splice(-2, 1)
+      expect([n(), lit()]).toEqual([2, was])
+    })
+  })
+
+  describe('the week\'s list names the day a line is new on (the release sheet\'s finding 27)', () => {
+    const groups = (days: number[]) => seenBy(PID.saber, () => byItem(linesFor(days.map(day)), days.length > 1, days.map(day)).map(g => [g.title, g.fresh]))
+    const WEEK = [0, 1, 2, 3, 4, 5, 6]
+    it.each([['her', saber], ['Hunter', hunter]])('D4571: filed by Hunter on Wednesday, moved to Thursday by %s: NEW under Thursday alone', async (_w, by) => {
+      await start(); await file(day(WED)); expect(groups(WEEK)[0]).toEqual([expect.stringMatching(/^Wed · Input/), true])
+      by(); await move(THU); hunter()
+      expect(seenBy(PID.saber, () => [fresh(WED), fresh(THU)])).toEqual([0, 1])
+      expect(groups(WEEK).filter(g => g[1])).toEqual([[expect.stringMatching(/^Thu · Input/), true]])
+      expect(groups([THU]).filter(g => g[1])).toEqual([[expect.stringMatching(/^Input/), true]])
+      expect(groups([WED]).filter(g => g[1])).toEqual([])
+    })
+  })
+})
+
+/* The last try (his D4580; docs/superpowers/briefs/2026-12-26-draft-count-new-last-try.md): the fifth reader's two ways a change
+   was hidden (docs/superpowers/briefs/2026-12-26-count-read5/report.md) */
+describe('D4580 — a meeting moved to another day and changed in other ways in the one Save stays new', () => {
+  const WED = 2, THU = 3
+  const day = (i: number) => weekDates(CURWEEK)[i]!
+  const zz = () => (INPUTS as any[]).find(r => /^Zz/.test(r.title || ''))
+  const file = async (a: number, b = a) => {
+    as('hunter'); expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zz', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), start: day(a), end: day(b) })).toBe(true); await settle()
+    as('saber'); markAll(); expect(reads()).toEqual([0, 0, 0, 0]); as('hunter')
+  }
+  const save = async (patch: object, people?: string[]) => { expect(commitInput(zz(), { ...draftOf(zz()), ...patch } as any, people ?? idsOf(zz()).map(String))).toBe(true); await settle() }
+  /* Wednesday to Saturday, as Saber reads them */
+  const reads = () => { as('saber'); return [WED, THU, FRI, 5].map(i => fresh(i)) }
+  const BOTH = [PID.ranger, PID.hunter], toFri = () => ({ start: day(FRI), end: day(FRI) })
+
+  it('with a man added, who is then taken off again: Thursday lost it, Friday has it', async () => {
+    await file(THU); await save(toFri(), BOTH); expect(reads()).toEqual([0, 1, 1, 0])
+    as('hunter'); await save({}, [PID.ranger]); expect(reads()).toEqual([0, 1, 1, 0])
+  })
+  it('with a man added: the line that says it moved is NEW on Friday', async () => {
+    await file(THU); await save(toFri(), BOTH); as('saber')
+    expect(news(FRI).some(l => / dates$/.test(l.title))).toBe(true)
+  })
+  it.each([
+    ['its kind', { type: 'Event' }, { type: 'Meeting' }], ['its title', { title: 'Zz B' }, { title: 'Zz' }],
+    ['its time', { sTime: '10:00', eTime: '11:00' }, { sTime: '09:00', eTime: '10:00' }], ['its remarks', { remarks: 'Room 2' }, { remarks: '' }],
+  ])('with %s changed, then changed back: the same', async (_w, to, back) => {
+    await file(THU); await save({ ...toFri(), ...to }); expect(reads()).toEqual([0, 1, 1, 0])
+    as('hunter'); await save(back); expect(reads()).toEqual([0, 1, 1, 0])
+  })
+  /* its filing 2,000 lines ago, so the history no longer holds it */
+  const forgotten = async (a: number, b = a) => {
+    await file(a, b); for (let i = 0; i < 2000; i++) logAction(0, 'older work ' + i)
+    await settle(); expect(ELOG.rows.some(r => r.iid)).toBe(false); as('saber'); markAll(); expect(reads()).toEqual([0, 0, 0, 0]); as('hunter')
+  }
+  it('its filing gone from the history: moved with a man added, Thursday lost it, Friday has it', async () => {
+    await forgotten(THU); await save(toFri(), BOTH); expect(reads()).toEqual([0, 1, 1, 0])
+  })
+  it('its filing gone from the history: moved with its kind changed, the same', async () => {
+    await forgotten(THU); await save({ ...toFri(), type: 'Event' }); expect(reads()).toEqual([0, 1, 1, 0])
+  })
+  it('its filing gone from the history: taken off Friday with a man added, Friday lost it', async () => {
+    await forgotten(THU, FRI); await save({ start: day(THU), end: day(THU) }, BOTH); expect(reads()[2]).toBe(1)
+  })
+})
+
+describe('D4580 — a published day with no second plan: edits thrown away, then the same change made again by someone else, is new', () => {
+  const ground = () => (DAYS[FRI] as any).ground as any[]
+  /* Load onto working copy: the version now out, the button pressed and pressed again */
+  const load = async () => {
+    setPage('editsched'); const b = document.createElement('button'); b.dataset.restore = String(FRI); b.dataset.rver = String(dayCurVer(FRI)); document.body.append(b)
+    for (let i = 0; i < 2; i++) { routeClick({ target: b, stopPropagation() {}, preventDefault() {}, detail: 1 } as any); await settle() }
+    b.remove()
+  }
+  const start = async () => {
+    as('saber'); ground().splice(0, ground().length, { prog: 'ACADEMICS', str: '09:00', end: '10:00', who: '' }, { prog: 'SPORTS', str: '16:00', end: '17:00', who: '' })
+    ensureRowIds(DAYS); afterSchedMutate(); await settle(); publish(); await settle(); markAll(); expect(fresh()).toBe(0); expect(dayDrafts(FRI).length).toBe(0)
+  }
+  it('she makes a start 09:30 and loads the Original back; he makes it 09:30: 1', async () => {
+    await start(); writeText(`gr:${FRI}.0.str`, '09:30'); await settle(); await load(); expect(ground()[0].str).toBe('09:00'); expect(fresh()).toBe(0)
+    as('hunter'); writeText(`gr:${FRI}.0.str`, '09:30'); await settle()
+    as('saber'); expect(ground()[0].str).toBe('09:30'); expect([fresh(), news().length]).toEqual([1, 1])
+  })
+  it('she removes SPORTS and loads the Original back; he removes it: 1', async () => {
+    await start(); press({ grdel: `${FRI}.1` }); await settle(); await load(); expect(ground().length).toBe(2); expect(fresh()).toBe(0)
+    as('hunter'); press({ grdel: `${FRI}.1` }); await settle()
+    as('saber'); expect(ground().length).toBe(1); expect(fresh()).toBe(1)
+  })
+  it('his removal marked, his loading back marked, his removal again: 1', async () => {
+    await start(); as('hunter'); press({ grdel: `${FRI}.1` }); await settle(); as('saber'); expect(fresh()).toBe(1); markAll()
+    as('hunter'); await load(); as('saber'); expect(fresh()).toBe(1); markAll(); expect(fresh()).toBe(0)
+    as('hunter'); press({ grdel: `${FRI}.1` }); await settle(); as('saber'); expect(fresh()).toBe(1)
   })
 })

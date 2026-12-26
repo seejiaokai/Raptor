@@ -1,0 +1,20 @@
+--- D:/raptor-work/595/redesign2/changesmodel.after.ts	2026-12-26 00:24:41.439052100 +0800
++++ D:/raptor-work/598/reader5/trial-cure.ts	2026-12-26 03:36:31.963416900 +0800
+@@ -849,7 +849,7 @@
+           const on = (s: { date: string | null; end?: string }) => rowTouches(s, date) ? '1' : ''
+           const now = on({ date: r.date, end: r.end })
+           if (r.pl === input + ':filed') write(input, from === 'r' ? '' : now, to === 'r' ? '' : now)
+-          else if (offProgramme(input)) continue
++          else if (offProgramme(input) || (r.wdate && r.pl !== input + ':dates' && r.pl !== input)) continue
+           else if (r.pl === input) write(input, from, to)
+           else write(input, r.pl === input + ':dates' && r.wdate ? on({ date: r.wdate, end: r.wend }) : now, now)
+         }
+@@ -890,7 +890,7 @@
+     const id = p.thing
+     if (p.quiet || (!rowId(p) && !p.ops.some(op => seenLines(op) < op.lines.length))) continue
+     const to = onDay(p)
+-    const ops = to !== p.cur || (p.date && dayDrafts(wk.indexOf(p.date)).length) ? changesTo(p, to) : p.ops
++    const ops = p.date ? changesTo(p, to) : p.ops
+     // (a row that came with one new to you was no more known to you than that one)
+     let from = ops.filter(stoodForYou).at(-1)?.to ?? (rowId(p) && parents(p).some(x => row.get(x) === 'new') ? '' : p.first)
+     // Its news: past the last change that stands both now and for you, each that stands in one of the two alone.

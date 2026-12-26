@@ -1420,15 +1420,30 @@ history).
   D4569, D3956, D3957; the design `docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md`).** What you
   last knew against what stands now, place by place (`changesmodel.ts newPlaces`, `unitsOf`): a place is a cell, a row,
   a cancel, a hidden warning, an input (its details, each of its people), a sign-off box as it shows, the day's issued
-  version; the value you last knew is where the last line that is yours, or that you marked seen, left it; the place is
-  new only when that differs from now. So: a change you saw, put back by someone else by Undo or by hand, is 1; a change
+  version; the value you last knew is where the last change that stood for you (yours, or one you marked seen, and not
+  taken back in what you saw) left it; the place is new only when that differs from what the day itself has now. So: a change you saw, put back by someone else by Undo or by hand, is 1; a change
   and its put-back you never saw is nothing; your own put-back is nothing; your own change that someone else puts back
   or changes further is 1 (D3954); a place someone changed that you then set yourself is not new and wears no OG tag,
   the place their change left still counts (D4569). Sign-off
   boxes and publishing add nothing (D4192, D4296; D3957 and D4076 are replaced); someone else's withdrawal of the newest issue you marked seen, or issued
   yourself, is 1 until you mark it seen or it goes out again (D4292). An Inputs calendar note, an input's documents, its
   LATE mark and a day title add nothing either, nor their Undo and Redo, and are never NEW (D4296); your own document or
-  LATE mark on an input still shows you knew it was there, so someone else deleting it later is new; its filing stays 1 until you mark it, whatever you change on it yourself, as an added row does (D4571). A change that stands undone is as if never written, its Undo and Redo lines with it: his item you deleted and brought back is still 1, his value under a change you took back is new again, and what he undid before you looked is never NEW. Their lines stay in "All changes". This simple count
+  LATE mark on an input still shows you knew it was there, so someone else deleting it later is new; its filing stays 1 until you mark it, whatever you change on it yourself, as an added row does (D4571).
+  A CHANGE THAT STANDS UNDONE: each change is kept once, with its own line and each Undo's and Redo's of it, and asked two
+  things: does it stand now, and did it stand after the last of its lines that is yours or that you marked (with none, no)?
+  Only the unseen lines of a change that stands in one of the two alone are NEW. So his item you deleted and brought back
+  is still 1, his value under a change you took back is new again, what he undid before you looked is never NEW, and one
+  you had marked that he undid is 1 (D3466, D4133, D4150, D4567, D4571). An input is two places: its filing, new until you
+  mark it, and each day it stands on: your own save settles the day he moved it to, your Undo of that save brings its 1
+  back (D4569). In a save that moves it, the line that says so alone writes the days; the save's other lines, a man put in
+  or its kind changed, already carry the new dates and write none (D4580). Something you never marked but had worked on, taken away by someone else, is 1 (D3954).
+  EDITS THROWN AWAY leave no line, on any day: each place is followed back from what the day has now, so the same change
+  made again by someone else is 1 (D4580).
+  A DAY WITH SEVERAL PLANS: the count reads the plan in front of you. A change made on another plan is passed over there:
+  his item you delete on Plan B reads nothing on Plan B and is still 1 on Plan A, with his lines NEW, whichever way you
+  switch; his new row on Plan A alone is nothing on Plan B. Someone else's switch of plans is 1 of its own (D4571).
+  In the week's list a line stands under the day it is new on, not one its input has since left (`CLine.on`).
+  All these lines stay in "All changes". This simple count
   is the one released; the exact one is parked behind its switch (D4567). Units as
   "N pending" counts them: a move one (D109), a replacement one (D113), ONE INPUT ONE however many of its lines are new
   (D3956), each person put in or taken out of an input you knew one each (D736), the rows of one structural line one;
