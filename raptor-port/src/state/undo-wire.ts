@@ -31,7 +31,7 @@ import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
   restoreMark,
 } from '../undo'
-import { accessFacts, endedOf } from './access-change'
+import { endedOf, isAccessChange } from './access-change'
 import { HOOKS } from '../engine/hooks'
 import { endedNote } from '../undo/notes'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
@@ -1302,7 +1302,7 @@ export function installGlobalUndo(): void {
     unbearable: changes => masterRightRefusal(changes) ?? (unborne(changes) ? outOfBandWords('', () => false) : null),
     asRead,
     /* what ends the other squadron's Undo of such changes, and the note he is owed of one (his D4590) */
-    isAccess: changes => accessFacts(changes).length > 0,
+    isAccess: isAccessChange,
     endedNote: (e, by, dir) => endedNote(endedOf(e, by, dir)),
     squadronNum: u => unitById(u)?.num ?? null,
     holdNotes: () => {

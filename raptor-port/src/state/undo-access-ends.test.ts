@@ -3,7 +3,10 @@
    World: Saber, master admin of 142; Hunter, 142's admin with Plan of 149; Ranger, 142's member with View of 149; Kestrel, 149's admin; Osprey, 149's member. */
 import { describe, expect, it } from 'vitest'
 import { withThird } from '../test-support/msq-world'
-import { ACCT, PID, accountById, addUnit, call, cs, done, file, give, has, isEnded, moveUnit, name, note, noteOn, ok, older, placeById, rawEnter, redo, right, role, same, saveAccess, setPlace, start, third, tick, undo, undoState, unitById } from '../test-support/undo-access-kit'
+import { ACCT, PID, accountById, addUnit, call, cs, done, file, give, has, isEnded, moveUnit, name, note, noteOn, ok, older, placeById, rawEnter, redo, right, role, same, saveAccess, setPlace, start, third, tick, undo, undoState, unitById, updateAccount } from '../test-support/undo-access-kit'
+import { archivePerson, postOut, restoreArchivedPerson } from '../leavewar/sync'
+import { deletePerson } from './person-delete'
+import { todayIso } from './units'
 withThird()
 
 describe('his own case, as the ruling words it', () => {
@@ -123,6 +126,21 @@ describe('an ended change stays in the list as a wall', () => {
   })
   it('a Quals tick on another man does not', () => {
     start(); tick(PID.hunter, 'sxo'); call(PID.ranger, 'Rex'); rawEnter('u149'); call(PID.osprey, 'Ozzy'); rawEnter('u142'); expect(isEnded(undo())).toBe(true); same(undo(), 'goes')
+  })
+})
+
+/* his D4614: what the page told him counts too */
+describe('an act on 149 on a man with a sign-in ends 142’s: Undo there says so, once, and the changed roster', () => {
+  it.each<[string, () => unknown, (() => unknown)?]>([
+    ['archived', () => expect(archivePerson(PID.osprey).bad).toBeNull()],
+    ['archived, his sign-in suspended before', () => expect(archivePerson(PID.osprey).bad).toBeNull(), () => ok(updateAccount(ACCT.osprey, { on: false }))],
+    ['restored', () => expect(restoreArchivedPerson(PID.osprey, todayIso())).toBe(true), () => expect(archivePerson(PID.osprey).bad).toBeNull()],
+    ['posted out from a later day', () => expect(postOut(PID.osprey, '2026-08-20', 'overseas')).toBe(true)],
+    ['deleted', () => expect(deletePerson(PID.osprey)).toBeNull()],
+  ])('%s', (_n, act, before) => {
+    if (before) { start(); rawEnter('u149'); before() }
+    start(); name(ACCT.ranger, 'r1'); rawEnter('u149'); act(); rawEnter('u142')
+    const t = undo(); expect([isEnded(t), undoState().canUndo, accountById(ACCT.ranger)!.name], t).toEqual([true, false, 'r1'])
   })
 })
 

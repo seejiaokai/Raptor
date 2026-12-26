@@ -8,7 +8,8 @@ import type { Change } from '../command'
 import type { EndedNote, NoteThing, Way } from '../undo/notes'
 import type { UndoEntry } from '../undo/types'
 import { PEOPLE } from '../engine/people'
-import { ACCOUNT_PFX, accountById } from './accounts'
+import { outcomeOf } from '../leavewar/engine/people'
+import { ACCOUNT_PFX, accountById, accountOfPid } from './accounts'
 import { grantOfOn, placeById, todayIso, unitById, unitRows } from './units'
 import { GRANT_PFX, PLACE_PFX, UNITPLACE_PFX, UNIT_PFX, placeIdOn } from './units-model'
 
@@ -50,6 +51,18 @@ export function accessFacts(changes: readonly Change[]): Fact[] {
   return [...facts.values()].filter(f => f.was !== f.is && !(f.kind === 'callsign' && (f.was == null || f.is == null)))
 }
 
+/* AN ACT ON A MAN WITH A SIGN-IN IS ONE TOO, though nothing of his sign-in moves (his D4614): archived, restored, deleted, or posted out, whatever day it counts from and
+   whatever comes of him. Read off his records: his mark, or a posting out that is new or changed. A man with no sign-in may do nothing, so the same act on him is none;
+   nor is a posting's date taken off again, unless it gives him back something. */
+function actsOnSignIn(c: Change): boolean {
+  const b: any = c.before, a: any = c.op === 'delete' ? null : c.after, posting = c.collection === 'lw.postouts' || c.collection === 'lwx.profile'
+  if (!posting && c.collection !== 'people') return false
+  if (posting ? !a?.to || (b?.to === a.to && outcomeOf(b) === outcomeOf(a)) : !b || (!!b.archived === !!a?.archived && !!b.deleted === !!a?.deleted)) return false
+  return !!accountOfPid(String(c.id).split('@').pop())
+}
+/** do these changes change who may do what: what ends the Undo of the like on another squadron (undo/timeline.ts newChange) */
+export const isAccessChange = (changes: readonly Change[]): boolean => accessFacts(changes).length > 0 || changes.some(actsOnSignIn)
+
 /** the same fact as it stands today */
 export function standsNow(f: Fact): unknown {
   const a = accountById(f.of), p = placeById(f.of)
@@ -79,7 +92,7 @@ const wasThen = (f: Fact): unknown => {
    posted out, restored or deleted, as his own record says), else access */
 const rosterRow = (c: Change): boolean => {
   const b: any = c.before, a: any = c.op === 'delete' ? null : c.after
-  return c.collection === 'lw.postouts' || (c.collection === 'people' && (!b || !a || !!b.archived !== !!a.archived || !!b.deleted !== !!a.deleted))
+  return c.collection === 'lw.postouts' || c.collection === 'lwx.profile' || (c.collection === 'people' && (!b || !a || !!b.archived !== !!a.archived || !!b.deleted !== !!a.deleted))
 }
 function laterOf(by: UndoEntry): EndedNote['later'] {
   const has = (...k: FactKind[]) => facts.some(f => k.includes(f.kind)), facts = accessFacts(by.forward)

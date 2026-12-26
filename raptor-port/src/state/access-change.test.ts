@@ -9,10 +9,10 @@ import { describe, expect, it } from 'vitest'
 import type { Change } from '../command'
 import { signInAs, withThird } from '../test-support/msq-world'
 import { ACCT, PEOPLE, PID, addUnit, call, cs, done, file, give, moveUnit, name, note, ok, places, rawEnter, role, saveAccess, setPlace, start, third, tick, updateAccount, updatePersonField } from '../test-support/undo-access-kit'
-import { archivePerson, postOut, restoreArchivedAs, restoreArchivedPerson } from '../leavewar/sync'
+import { archivePerson, postOut, restoreArchivedAs, restoreArchivedPerson, undoPostOut } from '../leavewar/sync'
 import { _timelineEntries } from '../undo/timeline'
 import { ACCESS_REQS, accountById, addAccount, addPersonAndAccount, approveRequest, approveRequestNew, declineRequest, linkablePeople, requestAccess, setMaster, type Account } from './accounts'
-import { accessFacts, standsNow, type FactKind } from './access-change'
+import { isAccessChange, accessFacts, standsNow, type FactKind } from './access-change'
 import { setMembersFile } from './memberfile'
 import { SETTINGS_KEYS, SETTINGS_ROW_PREFIXES } from './people-settings-commit'
 import { deletePerson } from './person-delete'
@@ -129,9 +129,26 @@ describe('every door', () => {
     ['an input', () => file(PID.ranger, 'Duty')],
     ['a day note', () => note(0, 'N')],
     ['a man moved to another squadron (no button does it today)', () => done(setHome(PID.ranger, 'u149'))],
-    ['a posting out still to come', () => expect(postOut(PID.ranger, '2026-08-20', 'overseas')).toBe(true)],
+    ['a posting out still to come, of a man with no sign-in', () => { ok(addRosterPerson(kite, todayIso())); start(); expect(postOut(idOf('Kite'), '2026-08-20', 'overseas')).toBe(true) }],
   ])('%s: none', (_n, press) => { expect(made(press)).toEqual([]) })
   it('a posting out that takes his sign-in away with it is one', () => { expect(made(() => { rawEnter('u149'); expect(postOut(PID.osprey, todayIso(), 'delete')).toBe(true) })).toContain('on') })
+})
+
+/* his D4614: archiving, restoring, posting out or deleting a man WITH A SIGN-IN counts as one, whatever it does to the sign-in itself */
+describe('an act on a man with a sign-in is one, though no fact of his moves', () => {
+  withThird()
+  const last = () => _timelineEntries().at(-1)!.forward
+  const off = () => { start(); give(ACCT.ranger, 'u149', 'none'); give(ACCT.ranger, third.u150, 'none'); ok(updateAccount(ACCT.ranger, { on: false })); start() }
+  it.each<[string, () => unknown]>([
+    ['posted out from a later day', () => { start(); expect(postOut(PID.ranger, '2026-08-20', 'overseas')).toBe(true) }],
+    ['…to be deleted then', () => { start(); expect(postOut(PID.ranger, '2026-08-20', 'delete')).toBe(true) }],
+    ['posted out from today, SANS: he keeps his sign-in', () => { start(); expect(postOut(PID.ranger, todayIso(), 'sans')).toBe(true) }],
+    ['archived, his sign-in suspended already', () => { off(); expect(archivePerson(PID.ranger).bad).toBeNull() }],
+  ])('%s', (_n, press) => { press(); expect([accessFacts(last()), isAccessChange(last())]).toEqual([[], true]) })
+  it('the date alone taken off again is none; nor is a Quals tick, or his input', () => {
+    start(); expect(postOut(PID.ranger, '2026-08-20', 'overseas')).toBe(true); expect(undoPostOut(PID.ranger)).toBe(true); expect(isAccessChange(last())).toBe(false)
+    tick(PID.ranger, 'sxo'); expect(isAccessChange(last())).toBe(false); file(PID.ranger, 'Duty'); expect(isAccessChange(last())).toBe(false)
+  })
 })
 
 describe('the same fact today', () => {

@@ -34,7 +34,7 @@ const HELD = /is taken on the roster now|^A later change to a person \(added|^A 
 type E = ReturnType<typeof _timelineEntries>[number]
 const keysOf = (e: E) => new Set(e.forward.map(c => `${c.collection}/${String(c.id)}`))
 const share = (a: E, b: E) => { const k = keysOf(b); for (const x of keysOf(a)) if (k.has(x) && !x.startsWith('notices/') && !/\/__order$/.test(x)) return true; return false }
-const isAcc = (e: E) => accessFacts(e.forward).length > 0
+const isAcc = (e: E) => !!e.access
 const at = (f: Fact) => `${f.kind} ${f.of} ${f.at ?? ''}`
 
 type Walker = 'saber' | 'hunter' | 'ranger'

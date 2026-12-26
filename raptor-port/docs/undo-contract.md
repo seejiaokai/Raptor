@@ -352,7 +352,7 @@ itself is (D2621).
 26; the plan `docs/superpowers/plans/2026-12-26-undo-one-squadron-at-a-time.md`, whose section 16 wins).** Both are marked as a change is
 made, in one place (`undo/timeline.ts newChange`), so nothing is ever looked for on another squadron when he presses:
 1. **An access change** (a sign-in, its name, its role, the master mark, whether it is switched on; View or Plan; a squadron, its place; a place's
-   name or time zone; a man's callsign) **ends the Undo and Redo of every access change he made on any OTHER squadron, for good**
+   name or time zone; a man's callsign; and archiving, restoring, posting out or deleting a man with a sign-in, whatever it does to the sign-in, D4614) **ends the Undo and Redo of every access change he made on any OTHER squadron, for good**
    (`UndoEntry.endedBy`). So the ones that can still be taken were always made on one squadron, and none can stand in the way of another.
    What is one is read inside the records and never off the command (`state/access-change.ts`; `access-change.test.ts` classes every field, row and
    door by hand). Looking at another squadron ends nothing.
