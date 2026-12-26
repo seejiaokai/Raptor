@@ -1,0 +1,83 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 C:/Users/User/projects/Raptor/.claude/worktrees/elegant-mendel-77ccc9/raptor-port
+
+stdout | src/state/zz-fable-1.test.ts > fable 1 — a reader who read the line, then lost his Plan of 149, must not make the Undo refused > made a master admin: Mako read it; Kestrel then ends Mako's Plan of 149; Saber's Undo still works
+FABLE1a {"ok":false,"reason":"That couldn’t be completed just now."}
+
+stdout | src/state/zz-fable-1.test.ts > fable 1 — a reader who read the line, then lost his Plan of 149, must not make the Undo refused > one of U2's lines: Saber ends Hunter's Plan; Mako read it; Kestrel ends Mako's Plan; Saber's Undo still works
+FABLE1b {"ok":false,"reason":"That couldn’t be completed just now."}
+
+ ❯ |raptor| src/state/zz-fable-1.test.ts (3 tests | 2 failed) 581ms
+     × made a master admin: Mako read it; Kestrel then ends Mako's Plan of 149; Saber's Undo still works 143ms
+     × one of U2's lines: Saber ends Hunter's Plan; Mako read it; Kestrel ends Mako's Plan; Saber's Undo still works 140ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/state/zz-fable-1.test.ts > fable 1 — a reader who read the line, then lost his Plan of 149, must not make the Undo refused > made a master admin: Mako read it; Kestrel then ends Mako's Plan of 149; Saber's Undo still works
+AssertionError: Saber's Undo of "made a master admin" is not refused: expected { ok: false, …(1) } to match object { ok: true }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ src/state/zz-fable-1.test.ts:70:72
+     68|     const r = globalUndo()
+     69|     console.log('FABLE1a', JSON.stringify(r))
+     70|     expect(r, 'Saber\'s Undo of "made a master admin" is not refused')…
+       |                                                                        ^
+     71|     reload()
+     72|     expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'Hunter\'s Plan o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |raptor| src/state/zz-fable-1.test.ts > fable 1 — a reader who read the line, then lost his Plan of 149, must not make the Undo refused > one of U2's lines: Saber ends Hunter's Plan; Mako read it; Kestrel ends Mako's Plan; Saber's Undo still works
+AssertionError: Saber's Undo is not refused: expected { ok: false, …(1) } to match object { ok: true }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ src/state/zz-fable-1.test.ts:84:47
+     82|     const r = globalUndo()
+     83|     console.log('FABLE1b', JSON.stringify(r))
+     84|     expect(r, 'Saber\'s Undo is not refused').toMatchObject({ ok: true…
+       |                                               ^
+     85|     reload()
+     86|     expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'Hunter\'s Plan o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  00:33:24
+   Duration  5.73s (transform 3.90s, setup 120ms, import 4.16s, tests 581ms, environment 703ms)
+

@@ -1,0 +1,498 @@
+{
+ "lot": "f-p",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:39:59.590Z",
+ "results": [
+  {
+   "id": "C49 P sign-in twin: Hunter after losing his last extra squadron",
+   "verdict": "PASS",
+   "saw": {
+    "listWith149": [
+     "UsersSign-in and roster›",
+     "SquadronsPlaces›",
+     "Squadron configDuty, day & wave template",
+     "DataStorage & cleanup›",
+     "DisplaySquadron colours›"
+    ],
+    "listAfter": [
+     "UsersSign-in and roster›",
+     "SquadronsPlaces›",
+     "Squadron configDuty, day & wave template",
+     "DataStorage & cleanup›"
+    ],
+    "bellShow": [],
+    "lines": [
+     [
+      "Hunter / Sun 6 Dec / Plan of 149 ended ·",
+      null
+     ],
+     [
+      "Hunter / Sun 6 Dec / Given Plan of 149: ",
+      null
+     ]
+    ],
+    "showRowCount": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad slide: row, Save lit, Reset",
+   "verdict": "PASS",
+   "saw": {
+    "before": {
+     "open": "149",
+     "hue": 46,
+     "light": 52,
+     "save": false,
+     "reset": false,
+     "focus": "BODY",
+     "r149": "rgb(212, 175, 55)"
+    },
+    "after": {
+     "open": "149",
+     "hue": 52,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "display-hue",
+     "r149": "rgb(212, 191, 54)"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad Save: kept, Save greys",
+   "verdict": "PASS",
+   "saw": {
+    "open": "149",
+    "hue": 52,
+    "light": 52,
+    "save": false,
+    "reset": true,
+    "focus": "BODY",
+    "r149": "rgb(212, 191, 54)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad slide again then Reset: back to the starting colour at once",
+   "verdict": "PASS",
+   "saw": {
+    "st3": {
+     "open": "149",
+     "hue": 46,
+     "light": 52,
+     "save": false,
+     "reset": false,
+     "focus": "BODY",
+     "r149": "rgb(212, 175, 55)"
+    },
+    "start": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad Escape on a phone",
+   "verdict": "NOT WALKED",
+   "saw": "no keyboard on the phone",
+   "pics": []
+  },
+  {
+   "id": "C54 P ad the open row pressed again closes it",
+   "verdict": "PASS",
+   "saw": {
+    "open": null,
+    "hue": null,
+    "light": null,
+    "save": null,
+    "reset": null,
+    "focus": "BODY",
+    "r149": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad another row opens, the first closes (one open at a time)",
+   "verdict": "PASS",
+   "saw": {
+    "open": "142",
+    "hue": 30,
+    "light": 55,
+    "save": false,
+    "reset": false,
+    "focus": "BODY",
+    "r149": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad bell opened then closed by own button: row and slide kept (lesson 19)",
+   "verdict": "PASS",
+   "saw": {
+    "opened": true,
+    "closed": true,
+    "base": {
+     "open": "149",
+     "hue": 150,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "display-hue",
+     "r149": "rgb(54, 212, 133)"
+    },
+    "after": {
+     "open": "149",
+     "hue": 150,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "BODY",
+     "r149": "rgb(54, 212, 133)"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad bell opened then closed by tap outside: row and slide kept (lesson 19)",
+   "verdict": "PASS",
+   "saw": {
+    "opened": true,
+    "closed": true,
+    "base": {
+     "open": "149",
+     "hue": 150,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "display-hue",
+     "r149": "rgb(54, 212, 133)"
+    },
+    "after": {
+     "open": "149",
+     "hue": 150,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "BODY",
+     "r149": "rgb(54, 212, 133)"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad the phone's ‹ back",
+   "verdict": "RECORD",
+   "saw": {
+    "page": "admin",
+    "picked": "142",
+    "bellOpen": false,
+    "windows": [],
+    "rowOpen": false,
+    "adminPanel": "DisplaySquadron colours›"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad bell from the schedule page wears the saved colour",
+   "verdict": "PASS",
+   "saw": {
+    "savedBox": "rgb(54, 212, 133)",
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)"
+     ]
+    ],
+    "lineNums": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad the board's bell wears the saved colour",
+   "verdict": "PASS",
+   "saw": {
+    "savedBox": "rgb(54, 212, 133)",
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)"
+     ]
+    ],
+    "lines": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad preview shows the saved colour",
+   "verdict": "RECORD",
+   "saw": {
+    "savedBox": "rgb(54, 212, 133)",
+    "previewBoxes": [],
+    "words": "PreviewNothing newShow142149"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad after a reload the colour is kept",
+   "verdict": "PASS",
+   "saw": {
+    "savedBox": "rgb(54, 212, 133)",
+    "now": "rgb(54, 212, 133)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 slide: row, Save lit, Reset",
+   "verdict": "PASS",
+   "saw": {
+    "before": {
+     "open": "149",
+     "hue": 46,
+     "light": 52,
+     "save": false,
+     "reset": false,
+     "focus": "BODY",
+     "r149": "rgb(212, 175, 55)"
+    },
+    "after": {
+     "open": "149",
+     "hue": 52,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "display-hue",
+     "r149": "rgb(212, 191, 54)"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 Save: kept, Save greys",
+   "verdict": "PASS",
+   "saw": {
+    "open": "149",
+    "hue": 52,
+    "light": 52,
+    "save": false,
+    "reset": true,
+    "focus": "BODY",
+    "r149": "rgb(212, 191, 54)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 slide again then Reset: back to the starting colour at once",
+   "verdict": "PASS",
+   "saw": {
+    "st3": {
+     "open": "149",
+     "hue": 46,
+     "light": 52,
+     "save": false,
+     "reset": false,
+     "focus": "BODY",
+     "r149": "rgb(212, 175, 55)"
+    },
+    "start": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 Escape on a phone",
+   "verdict": "NOT WALKED",
+   "saw": "no keyboard on the phone",
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 the open row pressed again closes it",
+   "verdict": "PASS",
+   "saw": {
+    "open": null,
+    "hue": null,
+    "light": null,
+    "save": null,
+    "reset": null,
+    "focus": "BODY",
+    "r149": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 another row opens, the first closes (one open at a time)",
+   "verdict": "PASS",
+   "saw": {
+    "open": "142",
+    "hue": 30,
+    "light": 55,
+    "save": false,
+    "reset": false,
+    "focus": "BODY",
+    "r149": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 bell opened then closed by own button: row and slide kept (lesson 19)",
+   "verdict": "PASS",
+   "saw": {
+    "opened": true,
+    "closed": true,
+    "base": {
+     "open": "149",
+     "hue": 150,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "display-hue",
+     "r149": "rgb(54, 212, 133)"
+    },
+    "after": {
+     "open": "149",
+     "hue": 150,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "BODY",
+     "r149": "rgb(54, 212, 133)"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 bell opened then closed by tap outside: row and slide kept (lesson 19)",
+   "verdict": "PASS",
+   "saw": {
+    "opened": true,
+    "closed": true,
+    "base": {
+     "open": "149",
+     "hue": 150,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "display-hue",
+     "r149": "rgb(54, 212, 133)"
+    },
+    "after": {
+     "open": "149",
+     "hue": 150,
+     "light": 52,
+     "save": true,
+     "reset": true,
+     "focus": "BODY",
+     "r149": "rgb(54, 212, 133)"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 the phone's ‹ back",
+   "verdict": "RECORD",
+   "saw": {
+    "page": "admin",
+    "picked": "142",
+    "bellOpen": false,
+    "windows": [],
+    "rowOpen": false,
+    "adminPanel": "DisplaySquadron colours›"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 bell from the schedule page wears the saved colour",
+   "verdict": "PASS",
+   "saw": {
+    "savedBox": "rgb(54, 212, 133)",
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(54, 212, 133)"
+     ]
+    ],
+    "lineNums": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 the board's bell wears the saved colour",
+   "verdict": "PASS",
+   "saw": {
+    "savedBox": "rgb(54, 212, 133)",
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(54, 212, 133)"
+     ]
+    ],
+    "lines": [
+     [
+      "Hunter / Sun 6 Dec / Given Pla",
+      null
+     ],
+     [
+      "Hunter / Sun 6 Dec / Plan of 1",
+      null
+     ],
+     [
+      "Hunter / Sun 6 Dec / Given Pla",
+      null
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 preview shows the saved colour",
+   "verdict": "RECORD",
+   "saw": {
+    "savedBox": "rgb(54, 212, 133)",
+    "previewBoxes": [],
+    "words": "PreviewHunterSun 6 DecGiven Plan of 149: full access to 149 · Saber1 minHunterSun 6 DecPlan of 149 ended · Saber1 minHun"
+   },
+   "pics": []
+  },
+  {
+   "id": "C54 P ad2 after a reload the colour is kept",
+   "verdict": "PASS",
+   "saw": {
+    "savedBox": "rgb(54, 212, 133)",
+    "now": "rgb(54, 212, 133)"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

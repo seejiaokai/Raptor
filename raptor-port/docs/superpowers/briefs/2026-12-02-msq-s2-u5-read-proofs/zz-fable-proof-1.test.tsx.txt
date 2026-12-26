@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+/* PROOF 1 (fable reader): a row of the page's own man, open with typing in it, put out of sight by his own search; the
+   man then changes place by no act of his (the day his posting lands: Outgoing -> People; or a posting set through the
+   Leave War's door: People -> Outgoing); the search cleared. Expected (as before U5, when a page's own man had one place
+   and such a row came back open; and as the same row does when it is on the page — msq-s2-u5-page "past midnight his row
+   is open on People, what was typed kept, counted, no note"): the row is back open where he now stands, the typing kept. */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, pastMidnight, PID } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad } from '../state/accounts'
+import { unitsLoad } from '../state/units'
+import { notify } from '../state/store'
+import { HOOKS } from '../engine/hooks'
+import { workOn } from './guard'
+import { changedWhileOpenWords } from './useraccess-model'
+import { postOut } from '../leavewar/sync'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+function Live() { useVersion(); return <UsersPanel shown /> }
+const OUT = '[data-testid="acc-outgoing"]', PEOPLE_BOX = '[data-testid="acc-groups"]'
+function panel() {
+  const page = render(<Live />)
+  const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+  const press = async (el: Element | null) => { await act(async () => { fireEvent.click(el!) }) }
+  const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+  const rowIn = (sel: string, pid: string) => $(`${sel} .acc-row[data-person="${pid}"]`)
+  return { $, press, find, rowIn }
+}
+
+describe('a row he put away by his search, its man then changing place by no act of his', () => {
+  it('Osprey out from tomorrow, his row open under Outgoing, sign-in typed; "zzqq" typed; past midnight; cleared — open on People, typing kept', async () => {
+    signInAs('kestrel')
+    expect(postOut(PID.osprey, '2026-07-16', 'none')).toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel()
+    await p.press(p.rowIn(OUT, PID.osprey)!.querySelector('.acc-tap'))
+    await act(async () => { fireEvent.change(p.$(`${OUT} #accEdName`)!, { target: { value: 'osp9x' } }) })
+    await p.find('zzqq')
+    expect([p.$('.acc-edit'), workOn('userrow')], 'the premise: put away, still counted').toEqual([null, true])
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { pastMidnight() })
+    expect(workOn('userrow'), 'still held while out of sight').toBe(true)
+    await p.find('')
+    expect({ open: !!p.rowIn(PEOPLE_BOX, PID.osprey)?.querySelector('.acc-edit'), typed: (p.$('#accEdName') as HTMLInputElement | null)?.value, counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('Gannet\'s row open on People, a CAT picked or name typed; "zzqq" typed; a posting out set for him; cleared — open under Outgoing', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.rowIn(PEOPLE_BOX, PID.osprey)!.querySelector('.acc-tap'))
+    await act(async () => { fireEvent.change(p.$('#accEdName')!, { target: { value: 'osp9x' } }) })
+    await p.find('zzqq')
+    expect([p.$('.acc-edit'), workOn('userrow')], 'the premise: put away, still counted').toEqual([null, true])
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { expect(postOut(PID.osprey, '2027-01-04', 'sans')).toBe(true); reload(); notify() })
+    await p.find('')
+    expect({ open: !!p.rowIn(OUT, PID.osprey)?.querySelector('.acc-edit'), typed: (p.$('#accEdName') as HTMLInputElement | null)?.value, counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+})

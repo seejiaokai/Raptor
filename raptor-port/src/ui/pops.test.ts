@@ -24,6 +24,17 @@ describe('POPS_RESET covers every window flag', () => {
     expect(pops.INPEDIT).toBe(null); expect(pops.DOCVIEW).toBe(null)
     expect(pops.TPLEDIT).toBe(false); expect(pops.DRAWER).toBe(false)
   })
+  /* (G1-fix7 item 5 — the full run on d6b415164: DAYSWIN_ASK, added by G1-fix2 item 16, had no entry) */
+  it('a Calendar asked for and its count of asks end with the session: nothing of it is left for the next person', () => {
+    pops.setDaysWin('2026-07-01'); pops.setDaysWin('2026-05-01')
+    expect([pops.DAYSWIN, pops.DAYSWIN_ASK > 0]).toEqual(['2026-05-01', true])
+    resetViewState('session')
+    expect([pops.DAYSWIN, pops.DAYSWIN_ASK]).toEqual([null, 0])
+    /* …and the next person's first ask is counted from the start again */
+    pops.setDaysWin('2026-07-01')
+    expect(pops.DAYSWIN_ASK).toBe(1)
+    resetViewState('session')
+  })
 })
 
 describe('the toast ends with the session too (the walk, 26 Sep 26)', () => {

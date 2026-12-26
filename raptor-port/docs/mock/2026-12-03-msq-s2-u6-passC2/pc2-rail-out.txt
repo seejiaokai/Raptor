@@ -1,0 +1,7 @@
+pc 0 {"scrollY":0,"rail":[324,71,576,504],"points":1080,"under":{"div.adm-inner":1080,"section#page-admin.page.on":1080,"div#shell":1080,"div#root":1080,"body":1080,"html":1080,"div.adm-shell.drilled":1070},"bad":[],"nBad":0}
+pc 0.5 {"scrollY":1615,"rail":[324,71,576,504],"points":1080,"under":{"div.adm-shell.drilled":1080,"div.adm-inner":1080,"section#page-admin.page.on":1080,"div#shell":1080,"div#root":1080,"body":1080,"html":1080},"bad":[],"nBad":0}
+pc 1 {"scrollY":3229,"rail":[324,71,576,504],"points":1080,"under":{"div.adm-shell.drilled":1080,"div.adm-inner":1080,"section#page-admin.page.on":1080,"div#shell":1080,"div#root":1080,"body":1080,"html":1080},"bad":[],"nBad":0}
+pc150 0 {"scrollY":0,"rail":[68,117,320,353],"points":595,"under":{"div.adm-inner":595,"section#page-admin.page.on":595,"div#shell":595,"div#root":595,"body":595,"html":595,"div.adm-shell.drilled":585},"bad":[],"nBad":0}
+pc150 0.5 {"scrollY":1699,"rail":[68,117,320,353],"points":595,"under":{"div.adm-shell.drilled":595,"div.adm-inner":595,"section#page-admin.page.on":595,"div#shell":595,"div#root":595,"body":595,"html":595},"bad":[],"nBad":0}
+pc150 1 {"scrollY":3397,"rail":[68,117,320,353],"points":595,"under":{"div.adm-shell.drilled":585,"div.adm-inner":595,"section#page-admin.page.on":595,"div#shell":595,"div#root":595,"body":595,"html":595},"bad":[],"nBad":0}
+exit 0

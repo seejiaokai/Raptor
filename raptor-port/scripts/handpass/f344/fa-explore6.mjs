@@ -1,0 +1,11 @@
+const W = await import('./fa-world.mjs'); const L = await import('./fa-lib2.mjs'); const { A, say, sleep } = L
+const wins = s => s.page.evaluate(() => ({ wins: [...document.querySelectorAll('.floatwin')].filter(w => w.getBoundingClientRect().width > 1).map(w => w.textContent.replace(/\s+/g, ' ').slice(0, 50)), bell: !!document.querySelector('[data-testid="bell-list"]') && document.querySelector('[data-testid="bell-list"]').getBoundingClientRect().height > 1, menu: [...document.querySelectorAll('.sqm-row')].filter(e => e.getBoundingClientRect().width > 1).length }))
+const s = await L.start('d', 'explore6', 'fa-explore6 v1')
+await A.go(s, 'inputs'); await A.press(s, '#inListBtn', null, 500)
+await A.press(s, '#inNew', null, 700); await s.page.locator('#inpEditPerson').selectOption({ label: 'Anvil' }); await s.page.locator('#inpEditType').selectOption({ label: 'Training' })
+await A.press(s, '#inpEditSave', 'e6-add', 900); say('after Add', await wins(s))
+if (await A.shown(s, '.floatwin.inpedwin .win-x')) await A.press(s, '.floatwin.inpedwin .win-x', null, 400)
+say('after x', await wins(s))
+await A.bellOpen(s, null); say('bell open', await wins(s)); await A.bellClose(s); say('bell closed', await wins(s))
+await A.press(s, '#sqnMenuBtn', 'e6-picker', 600); say('picker', await wins(s), await s.page.evaluate(() => [...document.querySelectorAll('.sqm-row')].map(e => e.textContent.replace(/\s+/g, ' ').trim() + '|' + e.className)))
+await A.finish()

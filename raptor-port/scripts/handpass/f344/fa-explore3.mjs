@@ -1,0 +1,20 @@
+const L = await import('./fa-lib.mjs'); const { A, dump, say, sleep } = L
+for (const tag of ['d']) {
+  const s = await L.start(tag, 'explore3', 'fa-explore3 v1')
+  await A.go(s, 'inputs'); await sleep(800)
+  await L.pressText(s, /^List$/, null, 600)
+  await A.press(s, '#inRangeBtn', null, 500)
+  await A.press(s, '#inRangeEdit', null, 600); say('rangeedit', await dump(s)); await A.shot(s, tag+'-rangeedit')
+  say('windows', await s.page.evaluate(() => [...document.querySelectorAll('.floatwin')].filter(w=>w.getBoundingClientRect().width>1).map(w=>w.className+' | '+w.textContent.replace(/\s+/g,' ').slice(0,300))))
+  await s.page.keyboard.press('Escape'); await sleep(300)
+  await A.go(s, 'inputs'); await L.pressText(s, /^Calendar$/, null, 600)
+  const days = await s.page.evaluate(() => [...document.querySelectorAll('[data-icday]')].map(e=>e.dataset.icday).slice(0,60))
+  say('days', days.join(' '))
+  const iso = days.find(d=>d>='2026-12-14')
+  const people = await A.fileInput(s, iso, '__probe__', 'Training', tag+'-fi')
+  say('fileInput probe', people)
+  say('winopts', await s.page.evaluate(() => [...document.querySelectorAll('#inpEditPerson option')].slice(0,8).map(o=>o.value+':'+o.textContent)))
+  await A.shot(s, tag+'-open-new')
+  say('newinput dump', await dump(s))
+}
+await A.finish()

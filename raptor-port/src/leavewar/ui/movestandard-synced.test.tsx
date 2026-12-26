@@ -1,10 +1,9 @@
-// [LW-MOVE-STANDARD] — the one day where a record can MOVE but a block's Delete cannot take it: a leave the WAR approved
+// [LW-MOVE-STANDARD] — a leave the WAR approved
 // beside leave filed on the Inputs page (Fable's scenario S10). The move reads records by id (D265), so the approved
 // leave moves — the grid used to refuse the whole day as "owned by Raptor" while the day's list, by id, could move it.
-// A block's Delete still asks the day's top record and takes a war-approved leave only when it is the day's one absence
-// (`clearCells` / `warEditable`); the day's list's own Delete takes it by id. So the block offers Move and NOT Delete
-// there — the house rule, a control is drawn only where it would do something (D332). This is the one case that reaches
-// the block's inner Delete gate, which the break test B18 proved no other test did. Mounted with the real wiring (sync.ts
+// A block's Delete reads them by id too since round 15's redesign (R5, row 3; D260 "removes everything in the block"), so the
+// block offers both. Until then it asked the day's top record and took a war-approved leave only when it was the day's one
+// absence, and these tests held "Move and NOT Delete" (turned over, D4303). Mounted with the real wiring (sync.ts
 // wireLeaveWarSync, as main.tsx does), because an approved leave lives on the Inputs page.
 import { render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -44,16 +43,16 @@ describe('approved leave beside leave filed on the Inputs page (Fable’s S10)',
     expect(INPUTS.filter((r: any) => holds(r, 'ammo') && r.type === 'LL' && r.date === 'Feb 18')).toHaveLength(2)
   })
 
-  it('the approved leave is a record that moves; a block’s Delete would take nothing', () => {
+  it('D260 the approved leave is a record that moves; a block’s Delete would take it too', () => {
     expect(movableRecords(cells).map(m => m.kind)).toEqual(['absence'])
-    expect(deletableIn(cells)).toBe(0)
+    expect(deletableIn(cells)).toBe(1)
   })
 
-  it('the block offers Move and not Delete', () => {
+  it('D260 the block offers Move and Delete', () => {
     const sel: Selection = { people: ['ammo'], from: D, to: D, cells }
     render(<SelectSheet sel={sel} people={id => id} role="admin" canDecide={true} onDone={() => {}} onMove={() => {}} onClose={() => {}} />)
     expect(screen.getByTestId('sel-move')).toBeTruthy()
-    expect(screen.queryByTestId('sel-delete')).toBeNull()
+    expect(screen.getByTestId('sel-delete')).toBeTruthy()
   })
 
   it('and the move goes: the approved morning slides, the filed afternoon stays', () => {

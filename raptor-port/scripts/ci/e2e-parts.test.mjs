@@ -296,7 +296,7 @@ function browserProjects(report, ci) {
 }
 
 function checkBrowserFiles(files, projects) {
-  const leaveWar = new Set(files.filter(file => /leavewar\.spec\.ts$/i.test(file)))
+  const leaveWar = new Set(files.filter(file => /leavewar(-blocked)?\.spec\.ts$/i.test(file)))
   const rest = new Set(files.filter(file => !leaveWar.has(file)))
   const expected = new Map([['raptor', rest], ['lw-phone', leaveWar], ['lw-desktop', leaveWar]])
   for (const project of projects) {

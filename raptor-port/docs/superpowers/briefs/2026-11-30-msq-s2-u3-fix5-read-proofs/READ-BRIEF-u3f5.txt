@@ -1,0 +1,69 @@
+# The read of U3's fix round 5 (chat 223, 30 Nov 26) — read this preface first, then the first read's brief below it
+
+**What no reader has read is `READ-U3-FIX5.patch` at your copy's root** — fix round 5's change to the app's code
+(`raptor-port/src`, tests included): a guard on one line of the function that chooses where the keyboard goes after
+Escape closes a row on Admin → Users. `READ-U3.patch` and `READ-U3-FIX1..4.patch` (U3 and its earlier fix rounds) are
+beside it for context. Judge the FINISHED code in the copy: round 5, and every road it opens or leaves open.
+
+Round 4 made that function one ordered list with one exit — (1) his place: the exact row, then the heading over that
+list; (2) where he stands today: his row under his home squadron's fold, then that heading; (3) any row of his still
+drawn; (4) the Archived fold's button only for a man archived, not deleted, of the page's own squadron; (5) the search
+box. Round 4's read found step 2 named a heading whose list (live men only) no longer holds a man archived or deleted
+unseen. **Round 5 means to:** take step 2 only for a man live today (not archived, not deleted), so such a man falls to
+step 3, then the search box. Nothing he sees changes; no new words; no fold opened.
+
+Everything in the first read's brief below holds — what is not a finding (D2955, D56, D785, the filed items), what to
+press hardest on, and what to hand back. Cancel and Save by a press, and a row the page closes by itself on its next draw,
+leave the keys where they fall — older than U3, filed; not findings here.
+
+---
+
+# A blind code read of four — S2 step U3: the other squadrons folded on Admin → Users, "Edit on 142 →" (chat 223, 30 Nov 26)
+
+You are one of four readers (Astra, a fresh Fable, a fresh Opus, the security reader), each on its own copy, each blind
+to the others, to the walk and to any earlier read. You did not write this code. **What no reader has read is
+`READ-U3.patch` at your copy's root** (the app's code only, `raptor-port/src`, tests included). Judge the FINISHED code in
+the copy, not only the lines changed: new code, and every road it opens, counts.
+
+## What U3 does
+The brief, `raptor-port/docs/superpowers/briefs/2026-11-28-msq-s2-u3-brief.md` — **its head's decisions 1–14 win over its
+body**. In short: on Admin → Users each other squadron's LIVE people are folded at the page's foot, one heading each
+("▸ 142 · 38 people"), in one order (his home first, then by number); a Plan holder stays on People and is also in his
+home's fold, one opened row a page (decision 1); the Filter's Squadron ticks are gone (D2654 E8); another squadron's man
+is found by callsign only (D2730 Q9); a heading pressed over an open row closes it as Cancel (E9h); the group holding the
+open row stays drawn open whatever the search does (decision 3); "Edit on 142 →" on another squadron's man's opened short
+row, for whoever may act as an admin of his home squadron, through the pick's own door, landing on his whole row on his
+home page, ringed, the Filter and search cleared (decisions 6, 12, 13); the Archived fold kept to the page's own
+squadron's men (R6); a Plan line's bell tap opens the man's fold (Q4, decision 11). S1's step KR (D2825) is NOT in this
+build: a refusal over an unsaved pick is as built today.
+
+## Read first, inside your copy
+1. The U3 brief, head first; Build 1's plan `raptor-port/docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md`
+   §19.3 and §19.12.
+2. The People & accounts page `.claude/rules/decisions/people-accounts.md`; full rows with the shell's grep, e.g.
+   `grep -h -E '^\| D(2625|2626|2629|2631|2635|2647|2652|2654|2655|2730|2821|2907|2955|2956) \|' .claude/decisions-full/*.md`.
+3. **Before any claim about security or access (his D2956):** `raptor-port/docs/how-we-work-when-needed.md` §The
+   platform and the database, `raptor-port/docs/data-model.md` §11 with its note of 8 Nov 26,
+   `raptor-port/docs/handover-dataverse.md` §1–§2: who may do what is the app's own roles; the database refuses nobody.
+
+## Not findings — leave them out
+- **D2955:** a road needing code typed into the browser's developer tools (a hand-made command, a store or function
+  called from the console, page code, a write straight into the browser's storage). What a person can do with the app's
+  own controls against his rulings stays a finding.
+- **D56:** a harm only in data already stored. **D785:** a scheduler who is not an admin.
+- Known and filed: [MSQ-S2-U1-READS-LEFT] (f) (a regrouped row on screen keeps its pick), [GATE-APP-ACTOR-DOORS],
+  [DB-SECURITY-ROLES], the squadron number's flash after a pick (the core's step K11, not built), U4/U5/U6's parts
+  (no "From other squadrons" block, no hiding of unmatched headings, no "Nobody matches." over folds, no jumps).
+
+## Press hardest on
+- What an admin of one squadron can SEE or REACH of another squadron's men and their sign-ins through the folds, the
+  search, the counts, the Filter's CAT choices, the bell's landing and "Edit on" — and the Archived fold.
+- "Edit on 142 →": who sees it; every way its press can open an editor of the wrong man, on the wrong squadron, or for
+  someone whose right was lowered unseen; what it does with a save waiting, the Tracker's question, an unsaved pick.
+- One opened row a page and the open row's place: a Save that reaches a man or a right the screen did not show.
+- **Fable only, as well:** the words people read (D2441) — every sentence this change can show.
+
+## What to hand back — your report
+Every finding: the concrete failure (who, set-up, the presses, what happens, what should, citing the ruling), its cause
+with file and line, an exact step-by-step fix, and a failing test (its whole text; say whether you ran it and what it
+printed). Your explicit negatives. If no claim survives, "no hole found". One line per finding with its severity.

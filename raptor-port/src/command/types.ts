@@ -182,6 +182,11 @@ export interface EnlistableStore {
      per-week state (the scheduler's input landings) can re-reconcile it against
      the restored records — never on an ordinary forward write ([GLOBAL-UNDO] §11/C3). */
   write?(entries: RecordEntry[], opts?: { allowIssued?: boolean; restore?: boolean }): void
+  /* OPTIONAL: this store reads its rows in from the saved copy at the moment it joins a command, so its image has
+     moved, by design, between the command's start and its enlist — and to rows no command body wrote. The engine's
+     "a store joins as it stood when the command began" test (command/commit.ts enlist, U2 fix round 12) is not asked
+     of it. Read off the REGISTERED object only, so nothing made up for one command can claim it. */
+  readonly loadsAsItJoins?: boolean
 }
 
 /* The reducer's handle onto the open transaction (design §3.2). */

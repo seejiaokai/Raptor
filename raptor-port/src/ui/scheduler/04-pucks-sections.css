@@ -851,7 +851,7 @@ span.alemp:empty:not(:focus)[data-alo]::after{
 .alpanel .al-none,.alpanel .al-note{font-size:11px;color:var(--ink-3)}
 .alpanel .abtn[disabled]{opacity:.4;cursor:not-allowed}
 .abtn.hbtn{min-width:76px}
-.abtn.hbtn[disabled]{opacity:.35;cursor:not-allowed}
+.abtn.hbtn[disabled],.abtn.hbtn[aria-disabled="true"]{opacity:.35;cursor:not-allowed}
 @media (max-width:820px){.alpanel{display:none}}
 /* ============ SECTION COLOUR CODES (left bar + tinted header per block) ============ */
 .sec{position:relative;border-left:3px solid var(--sec);border-radius:0 9px 9px 0;background:var(--secbg);padding-left:6px}

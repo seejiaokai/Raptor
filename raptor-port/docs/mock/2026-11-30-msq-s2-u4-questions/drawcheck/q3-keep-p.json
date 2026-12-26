@@ -1,0 +1,645 @@
+{
+ "state": "q3-keep-p",
+ "drawing": {
+  "script": "docs/mock/2026-11-30-msq-s2-u4-questions/u4-draw.mjs",
+  "shot": "q3-today-p-b-personnel"
+ },
+ "recorded": "2026-11-30T20:15:53.417Z",
+ "drawnOn": "claude/msq-s2-users-685735 at 68c6fa7a6 (the page's new Date() shifted to 30 Nov 26 11:30 SGT, the drawing day)",
+ "checkout": "cce35111a",
+ "viewport": {
+  "w": 402,
+  "h": 874
+ },
+ "dpr": 3,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "section": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 490.5
+   },
+   "ink": {
+    "x": 37,
+    "y": 146,
+    "w": 328,
+    "h": 472.5
+   },
+   "text": "Filter · 1 + Add a person Waiting for access Nobody is waiting for access. People · 10 Showing 0 of 11 · Clear Sign-in Roster Nobody matches. ▾ 142 · 61 people Cotter Personnel Ratchet Personnel Widget Personnel ▸ 150 · 1 person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "section.adm-panel.on"
+  },
+  "top-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 80
+   },
+   "ink": {
+    "x": 157.5,
+    "y": 146,
+    "w": 194.5,
+    "h": 58
+   },
+   "text": "Filter · 1 + Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.od-top"
+  },
+  "search": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 135,
+    "w": 225.3,
+    "h": 36
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.searchbox.od-find"
+  },
+  "search-words": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 69,
+    "y": 144.5,
+    "w": 182.3,
+    "h": 17
+   },
+   "ink": null,
+   "text": " ",
+   "typed": true,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "input"
+  },
+  "filter": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 270.3,
+    "y": 135,
+    "w": 94.7,
+    "h": 36
+   },
+   "ink": {
+    "x": 305.3,
+    "y": 146,
+    "w": 46.7,
+    "h": 14
+   },
+   "text": "Filter · 1",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(59, 198, 232, 0.16)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(59, 198, 232)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-fbtn.on"
+  },
+  "add-btn": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 179,
+    "w": 328,
+    "h": 36
+   },
+   "ink": {
+    "x": 157.5,
+    "y": 190,
+    "w": 87,
+    "h": 14
+   },
+   "text": "+ Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-addbtn"
+  },
+  "no-wait": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 252,
+    "w": 328,
+    "h": 16.5
+   },
+   "ink": {
+    "x": 37,
+    "y": 254.3,
+    "w": 140.6,
+    "h": 12
+   },
+   "text": "Nobody is waiting for access.",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 11px",
+    "spacing": "-0.065px"
+   },
+   "tag": "p.adm-note"
+  },
+  "rule-a": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 286.5,
+    "w": 328,
+    "h": 1
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(128, 128, 128)",
+     "0px none rgb(128, 128, 128)",
+     "0px none rgb(128, 128, 128)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(128, 128, 128)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "hr.adm-sep"
+  },
+  "people-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 301.5,
+    "w": 86.8,
+    "h": 15
+   },
+   "ink": {
+    "x": 37,
+    "y": 301.5,
+    "w": 86.8,
+    "h": 15
+   },
+   "text": "People · 10",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "cols": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 352,
+    "w": 328,
+    "h": 18
+   },
+   "ink": {
+    "x": 261.9,
+    "y": 352,
+    "w": 103.1,
+    "h": 11
+   },
+   "text": "Sign-in Roster",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 10px",
+    "spacing": "1px"
+   },
+   "tag": "div.od-cols"
+  },
+  "showing": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 326.5,
+    "w": 328,
+    "h": 16.5
+   },
+   "ink": {
+    "x": 37,
+    "y": 328.8,
+    "w": 113,
+    "h": 12
+   },
+   "text": "Showing 0 of 11 · Clear",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 11px",
+    "spacing": "-0.065px"
+   },
+   "tag": "p.adm-note.od-showing"
+  },
+  "list-nobody": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 378,
+    "w": 328,
+    "h": 16.5
+   },
+   "ink": {
+    "x": 37,
+    "y": 380.3,
+    "w": 84.6,
+    "h": 12
+   },
+   "text": "Nobody matches.",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 11px",
+    "spacing": "-0.065px"
+   },
+   "tag": "p.adm-note"
+  },
+  "rule-b": {
+   "found": false,
+   "count": 0,
+   "why": "no visible match (0 visible) for #admUsers > hr.adm-sep:has(+ [data-testid=\"acc-folds\"])"
+  },
+  "fold-1": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 37,
+    "y": 406.5,
+    "w": 125.7,
+    "h": 30
+   },
+   "ink": {
+    "x": 50,
+    "y": 415.5,
+    "w": 99.7,
+    "h": 14
+   },
+   "text": "▾ 142 · 61 people",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  },
+  "fold-1-row": {
+   "found": true,
+   "count": 3,
+   "box": {
+    "x": 37,
+    "y": 445.5,
+    "w": 328,
+    "h": 46
+   },
+   "ink": {
+    "x": 37,
+    "y": 453.5,
+    "w": 51.8,
+    "h": 29
+   },
+   "text": "Cotter Personnel",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.od-row"
+  },
+  "fold-2": {
+   "found": true,
+   "count": 2,
+   "box": {
+    "x": 37,
+    "y": 595.5,
+    "w": 120.4,
+    "h": 30
+   },
+   "ink": {
+    "x": 50,
+    "y": 604.5,
+    "w": 94.4,
+    "h": 14
+   },
+   "text": "▸ 150 · 1 person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn"
+  }
+ },
+ "approved": {
+  "picture": "q3-today-p-b-personnel.png",
+  "identical": true
+ }
+}

@@ -22,7 +22,7 @@ import { stashClear } from '../engine/weekstash'
 import { commitSetDayApproved } from '../state/sched-commit'
 import { afterSchedMutate } from '../state/view'
 import { updatePersonField } from '../state/quals-write'
-import { getState, initStore as lwInitStore, setPeople, setPostIn, setShowSans } from './state/store'
+import { getState, initStore as lwInitStore, setPeople, setPostIn, setPostOut, setShowSans } from './state/store'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { archivePerson, availableFor, postOut, undoPostOut, runOilPass, wireLeaveWarSync } from './sync'
@@ -174,9 +174,9 @@ describe('the "+ SANS" switch never changes who ALL AVAIL counts', () => {
 })
 
 describe('left as it was: every other posting is still a departure', () => {
-  it('posted out with no outcome ("off the manpower", D303): out from the date, though named on the day', () => {
+  it('a posting stored with no choice (practice data, D56 — D3164 refuses a new one): out from the date, though named on the day', () => {
     onlyTheEvent(THU); plan(THU, 'rocky')
-    expect(postOut('rocky', WED_ISO, 'none')).toBe(true); raptorNotify()
+    expect(setPostOut('rocky', WED_ISO, 'none'), 'the store writes it as practice data (the posting door refuses it, D3164)').toBe(true); raptorNotify()
     const { off, on } = crowdBothWays(THU_ISO, THU)
     expect(off).toEqual(on)
     expect(off).not.toContain('rocky')
@@ -396,11 +396,11 @@ describe('a SANS man named with us counts whatever his posting window on the war
     expect(thu.off, 'Thu 16 Jul, before it: SANS and named with us').toContain('rocky')
   })
 
-  it('left as it was: a SANS man posted out with no chip chosen ("off the manpower", D303), named after it, is out, both ways', () => {
+  it('left as it was: a SANS man whose posting is stored with no choice (practice data, D56 — D3164), named after it, is out, both ways', () => {
     onlyTheEvent(THU); plan(THU, 'rocky'); onlyTheEvent(SAT); plan(SAT, 'rocky')
     expect(updatePersonField('rocky', { tick: 'san' })).toBeNull(); raptorNotify()   // SANS by hand, Wed 15 Jul
     expect(setShowSans(true)).toBe(true); raptorNotify()
-    expect(postOut('rocky', FRI_ISO, 'none')).toBe(true); raptorNotify()            // off the manpower from Fri 17 Jul
+    expect(setPostOut('rocky', FRI_ISO, 'none')).toBe(true); raptorNotify()         // stored with no choice from Fri 17 Jul (practice data — the door refuses it, D3164)
     const sat = crowdBothWays(SAT_ISO, SAT)
     expect(sat.off).toEqual(sat.on)
     expect(sat.off, 'Sat 18 Jul, after the posting').not.toContain('rocky')

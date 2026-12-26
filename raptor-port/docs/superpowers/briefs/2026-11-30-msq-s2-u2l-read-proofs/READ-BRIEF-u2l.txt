@@ -1,0 +1,77 @@
+# A blind code read of four — U2L: D2808's four bell lines, "Plan of 149 ended: archived / posted out overseas / deleted / made a master admin" (chat 222, 29 Nov 26)
+
+You are one of four readers (Astra, a fresh Fable, a fresh Opus, the security reader), each on its own copy, each blind
+to the others and to any earlier read. You did not write this code. **What no reader has read is `READ-U2L.patch` at your
+copy's root** — U2L (the app's code only, `raptor-port/src`, tests included). Judge the FINISHED code in the copy, not
+only the lines changed: new code, and every road it opens, counts.
+
+## What U2L does
+His D2808 (26 Nov 26): when a man's Plan of a squadron (say 149) ends without anyone at 149 pressing anything — he is
+archived, his overseas posting runs, he is deleted, or he is made a master admin — 149's admins (its own admins, its Plan
+holders and the master admins who can sign in, as they stood before the command; a master admin's bell shows it only
+with 149 switched on, D2198) get one bell line each, under the man's name: "Plan of 149 ended: archived · Hunter",
+"… posted out overseas", "… deleted · Hunter", "… made a master admin · Saber". A line carries no name where the app did
+it by itself on a posting's date; one run at once by "Post out" carries that person's name. Never to the man himself,
+never to the presser. Built as:
+- one body for the writer and the commit gate (`state/acctlines.ts` — the ending read from the man's record before and
+  after; the writer `tellAccess` gains a "by the app" flag and walks a deleted man's gone account); the hand delete
+  (`state/person-delete.ts`) now writes its lines;
+- the gate (`state/perms.ts`): `person.delete` may make notices; one helper `postingRanIn` (which man's posting ran in a
+  command, with which outcome) shared by the posting pass's rule and the Plan-line rule; the Plan-line rule ties each
+  ending to the commands that really cause it (archived: Archive; overseas: a Post out that ran it, or the app's pass,
+  unsigned, for a posting that ran in that very pass; deleted: the hand delete, a Post out that ran a Delete posting, or
+  the pass; master: the two commands that set the mark, or their verified Undo/Redo), one line per reader, today's date;
+- **the orchestrator's decision 7:** a posting pass raised inside any command except the Post out that saved that very
+  posting now waits and runs as its own command once the joined command lands (`leavewar/sync.ts runLoadedPostings`,
+  `takeBack`'s `saves`, `POSTOUT_SAVING`) — so no presser signs a posting he never ran, and the app's unsigned line never
+  makes a presser's own command refused;
+- **decision 2:** a READ squadron line an Undo takes back is answered by a new line in the existing ruled words (an
+  unread one simply goes; a Redo tells again) — U2's own squadron lines too (`acctlines.ts planFollowUps`,
+  `sync.ts acctNoticesReversed`), with a narrow gate path for the answer;
+- the tap on any of the four: marks it read, opens nothing (no row on 149's page), the squadron in view kept.
+The plan: BRIEF 2 of `raptor-port/docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md` (from "# BRIEF 2" to
+the end) — **its head's decisions 1–7 win over its body**. Its §8 is what the security reader must look at.
+
+## Read first, inside your copy
+1. The plan's BRIEF 2, head first.
+2. The People & accounts page `.claude/rules/decisions/people-accounts.md`, and the full rows
+   `grep -h -E '^\| D(2808|2626|2654|2310|2311|2391|1691|2730|2198|350|2437|1699|2319|2396|2903|2955|2956) \|' .claude/decisions-full/*.md`.
+3. **Before any claim about security or access (his D2956):** `raptor-port/docs/how-we-work-when-needed.md` §The
+   platform and the database, `raptor-port/docs/data-model.md` §11 with its note of 8 Nov 26, and
+   `raptor-port/docs/handover-dataverse.md` §1–§2. What they say: who may do what is the app's own roles, inside the app;
+   the database gives everyone one basic access and refuses nobody; the platform stamps each change with the account
+   that made it.
+
+## Not findings — leave them out (his rulings, and what is known and filed)
+- **D2955:** a road that needs code typed into the browser's developer tools — a hand-made command, a store or function
+  called from the console, page code, a write straight into the browser's storage. **What a person can do with the
+  app's own controls against his rulings stays a finding.**
+- **D56:** a harm only in data already stored, where new data is handled right. **D785:** a scheduler who is not an
+  admin. **D2910, D2911:** a sign-in changed by its own squadron's admin while it holds another squadron's Plan or View.
+- Known and filed (`OUTSTANDING.md`): [GATE-APP-ACTOR-DOORS] (the app acting as itself through the projection door, a
+  `remote` / `seed` label), [DB-SECURITY-ROLES], [LW-UNDO-POSTOUT-MASTER-WORDS].
+- The plan's readings, for his look, not faults in themselves: "Undo post out" after an overseas run keeps the "posted
+  out overseas" line (decision 1, D2311); a master admin gets both the posting's line and the squadron's (decision 5); a
+  pass that runs late carries the day it ran (decision 6); the master admin's tap opens nothing until U3 (decision 3).
+
+## Press hardest on
+- Every road, by the app's own controls, by which a squadron's Plan line goes to the wrong person (the man, the presser,
+  someone who was not a reader before the command, another squadron's admin), goes twice, is signed by someone who did
+  not run it, or is left unsigned when someone did — and every honest press now refused (an honest press refused is a
+  fault too). Archive, Restore, Delete, Post out today and on a date, "Undo post out", Enable, the master mark set and
+  taken, Undo and Redo of each, a move on the same day.
+- **Decision 7:** every command that can wake a due posting (an Archive, a Restore, a Delete, an Undo or Redo, another
+  man's Post out, a sign-in, a role change, the midnight wake, the move lines' run): does the posting still run, once,
+  in the right order against his move's telling (U2's "a mover's posting never runs ahead of his move", D2908), and is
+  nothing lost or doubled when the joined command is refused?
+- Decision 2's answers: exactly the read lines taken back, the right words, one each, never an answer to a line the
+  restore did not take; and its gate path open to nothing else.
+- **Fable only, as well:** the words people read (D2441) — every sentence this change can show, against his ruled words
+  (the plan's §4): where a sentence would mislead the man reading it, say which and propose the words; never reword a
+  ruled sentence.
+
+## What to hand back — your report
+Every finding: the concrete failure (who, set-up, the presses, what happens, what should, citing the ruling), its cause
+in the code with file and line, an exact step-by-step fix, and a failing test (its whole text; say whether you ran it
+and what it printed). List your explicit negatives — each place you pressed and found nothing. If no claim survives, say
+plainly "no hole found". End with a one-line summary per finding with its severity (high / medium / low).

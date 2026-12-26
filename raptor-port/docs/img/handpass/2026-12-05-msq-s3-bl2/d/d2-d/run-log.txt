@@ -1,0 +1,23 @@
+v1 · lot d2-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d2-d · 2026-12-05T17:11:56.177Z
+  signed in ad 
+  world {"hunter149":["Saved"],"kestrel142":["Saved"],"new150":["Saved"],"order":["142","149","150"]}
+  signed in ad2 
+  [RECORD] C36.0 distinct colours saved :: {"rows":[["142","rgb(203, 116, 247)"],["149","rgb(54, 212, 54)"],["150","rgb(59, 130, 246)"]]}
+  [PASS] C36.1 149 off: Display keeps all rows, 142 first; off button plain grey; two on wear his colours :: {"rows":[["142","rgb(203, 116, 247)"],["149","rgb(54, 212, 54)"],["150","rgb(59, 130, 246)"]],"bell":{"show":[["142","on","rgb(203, 116, 247)"],["149","off","rgb(182, 192, 203)"],["150","on","rgb(59, 130, 246)"]],"lines":[{"w":"Hunter / Sun 6 Dec / Given Plan of 150: full acces","num":null,"after":null},{"w":"Kestrel / Sun 6 Dec / Given Plan of 142 · Saber","num":{"t":"142","color":"rgb(203, 116, 
+  [PASS] C36.2 only 149 on: one button the app's light blue, no numbers on lines; Display keeps all rows :: {"rows":[["142","rgb(203, 116, 247)"],["149","rgb(54, 212, 54)"],["150","rgb(59, 130, 246)"]],"bell":{"show":[["142","off","rgb(182, 192, 203)"],["149","on","rgb(59, 198, 232)"],["150","off","rgb(182, 192, 203)"]],"lines":[{"w":"Hunter / Sun 6 Dec / Given Plan of 150: full acces","num":null,"after":null},{"w":"Hunter / Sun 6 Dec / Given Plan of 149: full acces","num":null,"after":null}]}}
+  [RECORD] C36.3 every one off (is it allowed?) :: {"rows":[["142","rgb(203, 116, 247)"],["149","rgb(54, 212, 54)"],["150","rgb(59, 130, 246)"]],"bell":{"show":[["142","off","rgb(182, 192, 203)"],["149","off","rgb(182, 192, 203)"],["150","off","rgb(182, 192, 203)"]],"lines":[{"w":"Hunter / Sun 6 Dec / Given Plan of 150: full acces","num":null,"after":null},{"w":"Hunter / Sun 6 Dec / Given Plan of 149: full acces","num":null,"after":null}]},"afterP
+  [PASS] C36.4 each back on: the buttons wear his colours again :: {"bell":{"show":[["142","on","rgb(203, 116, 247)"],["149","on","rgb(54, 212, 54)"],["150","on","rgb(59, 130, 246)"]],"lines":[{"w":"Hunter / Sun 6 Dec / Given Plan of 150: full acces","num":null,"after":null},{"w":"Kestrel / Sun 6 Dec / Given Plan of 142 · Saber","num":{"t":"142","color":"rgb(203, 116, 247)"},"after":{"t":"149","color":"rgb(54, 212, 54)"}},{"w":"Hunter / Sun 6 Dec / Given Plan of 
+  [PASS] C36.5 a colour saved for 142 while it was off is worn when it is switched on :: {"saved":"rgb(115, 203, 247)","was":"rgb(203, 116, 247)","bell":{"show":[["142","on","rgb(115, 203, 247)"],["149","on","rgb(54, 212, 54)"],["150","on","rgb(59, 130, 246)"]],"lines":[{"w":"Hunter / Sun 6 Dec / Given Plan of 150: full acces","num":null,"after":null},{"w":"Kestrel / Sun 6 Dec / Given Plan of 142 · Saber","num":{"t":"142","color":"rgb(115, 203, 247)"},"after":{"t":"149","color":"rgb(5
+  signed in ad 
+  world {"hunter149":["Saved"],"kestrel142":["Saved"]}
+  signed in ad2 
+  [RECORD] C37.0 Hunter's account change to ring Saber's bell :: {"notes":["Saved"]}
+  signed in ad 
+  [PASS] C37.1 EXPECTED the entry there and 149 listed though off :: {"cats":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wav","DataStorage & cleanup›","DisplaySquadron colours›"],"rows":[["142","rgb(242, 140, 40)"],["149","rgb(212, 175, 55)"]]}
+  [RECORD] C37.2 Saber's bell before: 149 off :: {"show":[["142","on","rgb(59, 198, 232)"],["149","off","rgb(182, 192, 203)"]],"lines":[]}
+  [PASS] C37.3 EXPECTED the real bell: 149 plain grey, 142 light blue, no numbers :: {"show":[["142","on","rgb(59, 198, 232)"],["149","off","rgb(182, 192, 203)"]],"lines":[]}
+  [RECORD] C37.4 RECORD (reading (b), shown to him): the preview beside the real bell :: {"preview":{"box":{"x":831,"y":136,"w":360,"h":128},"lines":[],"dots":0,"show":[],"words":"PreviewNothing newShow142149"},"realBell":{"show":[["142","on","rgb(59, 198, 232)"],["149","off","rgb(182, 192, 203)"]],"lines":[]}}
+  [PASS] C37.5 EXPECTED 149 switched on: green at once :: {"col149":"rgb(54, 212, 54)","bell":{"show":[["142","on","rgb(242, 140, 40)"],["149","on","rgb(54, 212, 54)"]],"lines":[]}}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d2-d: 8 PASS · 0 FAIL · 5 RECORD · 0 NOT WALKED

@@ -1,0 +1,434 @@
+{
+ "bundle": "http://localhost:4756/assets/index-CV0_qiYQ.js",
+ "window": {
+  "w": 1024,
+  "h": 487,
+  "dpr": 1.875,
+  "bar": "102.53334045410156px"
+ },
+ "col.users.rest": {
+  "rail": {
+   "top": 116.5,
+   "left": 68,
+   "w": 252,
+   "h": 236.9
+  },
+  "railMax": "236.933px",
+  "railScrolls": true,
+  "h2": {
+   "top": 120.5,
+   "left": 72,
+   "w": 244,
+   "h": 23.5
+  },
+  "card": {
+   "top": 156,
+   "left": 72,
+   "w": 244,
+   "h": 183.1
+  },
+  "btn": {
+   "top": 156.5,
+   "left": 74.7,
+   "w": 240.8,
+   "h": 56
+  },
+  "icon": {
+   "top": 167.5,
+   "left": 86.7,
+   "w": 34,
+   "h": 34
+  },
+  "lines": [
+   {
+    "k": "people",
+    "top": 212.5,
+    "left": 124.7,
+    "w": 181.8,
+    "h": 28,
+    "wordsLeft": 132.2,
+    "countRight": 298.9,
+    "lit": "location"
+   },
+   {
+    "k": "outgoing",
+    "top": 242.5,
+    "left": 124.7,
+    "w": 181.8,
+    "h": 28,
+    "wordsLeft": 132.2,
+    "countRight": 298.9,
+    "lit": null
+   },
+   {
+    "k": "incoming",
+    "top": 272.5,
+    "left": 124.7,
+    "w": 181.8,
+    "h": 28,
+    "wordsLeft": 132.2,
+    "countRight": 298.9,
+    "lit": null
+   },
+   {
+    "k": "others",
+    "top": 302.5,
+    "left": 124.7,
+    "w": 181.8,
+    "h": 28,
+    "wordsLeft": 132.2,
+    "countRight": 298.9,
+    "lit": null
+   }
+  ],
+  "usersWordsLeft": 132.7,
+  "entries": [
+   {
+    "t": "Users",
+    "top": 156.5,
+    "left": 74.7,
+    "w": 240.8,
+    "h": 56
+   },
+   {
+    "t": "Squadrons",
+    "top": 347.1,
+    "left": 72,
+    "w": 244,
+    "h": 57.1
+   },
+   {
+    "t": "Squadron config",
+    "top": 412.1,
+    "left": 72,
+    "w": 244,
+    "h": 57.1
+   },
+   {
+    "t": "Data",
+    "top": 477.2,
+    "left": 72,
+    "w": 244,
+    "h": 57.1
+   }
+  ],
+  "cardBg": "rgb(32, 38, 46)",
+  "btnBg": "rgba(0, 0, 0, 0)",
+  "cardEdge": "rgb(59, 198, 232)"
+ },
+ "top.rest": {
+  "top": 180.7,
+  "h": 36,
+  "stuck": false,
+  "next": "accWaitHead",
+  "gapUnder": 18,
+  "hairline": "none",
+  "fill": "rgb(20, 24, 29)",
+  "scrollY": 0,
+  "pad": "163.533px"
+ },
+ "top.mid": {
+  "bar": 102.53334045410156,
+  "rowTop": 114.5,
+  "bandTop": 98.5,
+  "bandFoot": 163.5,
+  "band": 61,
+  "stuck": true,
+  "hairline": "1px",
+  "leaks": []
+ },
+ "col.mid": {
+  "top": 116.5,
+  "left": 68,
+  "w": 252,
+  "h": 236.9
+ },
+ "top.end": {
+  "bar": 102.53334045410156,
+  "rowTop": 114.5,
+  "bandTop": 98.5,
+  "bandFoot": 163.5,
+  "band": 61,
+  "stuck": true,
+  "hairline": "1px",
+  "leaks": []
+ },
+ "col.end": {
+  "top": 116.5,
+  "left": 68,
+  "w": 252,
+  "h": 236.9
+ },
+ "top.back": {
+  "top": 180.7,
+  "h": 36,
+  "stuck": false,
+  "next": "accWaitHead",
+  "gapUnder": 18,
+  "hairline": "none",
+  "fill": "rgb(20, 24, 29)",
+  "scrollY": 0,
+  "pad": "163.533px"
+ },
+ "run.people-top": {
+  "msToRest": {
+   "ms": 261,
+   "scrolls": 13
+  },
+  "litAtPress": [
+   "people"
+  ],
+  "lit": [
+   "people"
+  ],
+  "heads": {
+   "accPeopleHead": 171.6,
+   "accOutHead": 3221.3,
+   "accInHead": 3326.4,
+   "accOtherHead": 3431.4
+  },
+  "line": 171.53334045410156,
+  "scrollY": 136,
+  "max": 3398,
+  "white": [
+   "accPeopleHead:on:rgb(241, 244, 247)"
+  ]
+ },
+ "run.incoming": {
+  "msToRest": {
+   "ms": 1278,
+   "scrolls": 74
+  },
+  "litAtPress": [
+   "incoming"
+  ],
+  "lit": [
+   "incoming"
+  ],
+  "heads": {
+   "accPeopleHead": -2983.1,
+   "accOutHead": 66.6,
+   "accInHead": 171.7,
+   "accOtherHead": 276.8
+  },
+  "line": 171.53334045410156,
+  "scrollY": 3290.666748046875,
+  "max": 3398,
+  "white": [
+   "accInHead:on:rgb(241, 244, 247)"
+  ]
+ },
+ "run.others": {
+  "msToRest": {
+   "ms": 227,
+   "scrolls": 11
+  },
+  "litAtPress": [
+   "others"
+  ],
+  "lit": [
+   "others"
+  ],
+  "heads": {
+   "accPeopleHead": -3088.2,
+   "accOutHead": -38.4,
+   "accInHead": 66.6,
+   "accOtherHead": 171.7
+  },
+  "line": 171.53334045410156,
+  "scrollY": 3395.7333984375,
+  "max": 3398,
+  "white": [
+   "accOtherHead:on:rgb(241, 244, 247)"
+  ]
+ },
+ "run.people": {
+  "msToRest": {
+   "ms": 1311,
+   "scrolls": 76
+  },
+  "litAtPress": [
+   "people"
+  ],
+  "lit": [
+   "people"
+  ],
+  "heads": {
+   "accPeopleHead": 171.6,
+   "accOutHead": 3221.3,
+   "accInHead": 3326.4,
+   "accOtherHead": 3431.4
+  },
+  "line": 171.53334045410156,
+  "scrollY": 136,
+  "max": 3398,
+  "white": [
+   "accPeopleHead:on:rgb(241, 244, 247)"
+  ]
+ },
+ "place.0.25": {
+  "y": 850.1333618164062,
+  "lit": [
+   "people"
+  ],
+  "heads": {
+   "accPeopleHead": -542.6,
+   "accOutHead": 2507.2,
+   "accInHead": 2612.2,
+   "accOtherHead": 2717.3
+  }
+ },
+ "place.0.5": {
+  "y": 1699.199951171875,
+  "lit": [
+   "people"
+  ],
+  "heads": {
+   "accPeopleHead": -1391.6,
+   "accOutHead": 1658.1,
+   "accInHead": 1763.2,
+   "accOtherHead": 1868.2
+  }
+ },
+ "place.0.9": {
+  "y": 3058.13330078125,
+  "lit": [
+   "people"
+  ],
+  "heads": {
+   "accPeopleHead": -2750.6,
+   "accOutHead": 299.2,
+   "accInHead": 404.2,
+   "accOtherHead": 509.3
+  }
+ },
+ "place.0.97": {
+  "y": 3296,
+  "lit": [
+   "others"
+  ],
+  "heads": {
+   "accPeopleHead": -2988.4,
+   "accOutHead": 61.3,
+   "accInHead": 166.4,
+   "accOtherHead": 271.4
+  }
+ },
+ "place.1": {
+  "y": 3397.333251953125,
+  "lit": [
+   "others"
+  ],
+  "heads": {
+   "accPeopleHead": -3089.8,
+   "accOutHead": -40,
+   "accInHead": 65,
+   "accOtherHead": 170.1
+  }
+ },
+ "add.fromHalf": {
+  "scrollY": 62.93333435058594,
+  "rowTop": 117.7,
+  "rowFoot": 153.7,
+  "formTop": 163.7,
+  "csTop": 203.9,
+  "keys": "accAddCs",
+  "stuck": false
+ },
+ "other.squadrons": {
+  "moved": [
+   {
+    "t": "Users",
+    "dy": -132.2
+   },
+   {
+    "t": "Squadrons",
+    "dy": -132.3
+   },
+   {
+    "t": "Squadron config",
+    "dy": -132.2
+   },
+   {
+    "t": "Data",
+    "dy": -132.3
+   }
+  ],
+  "lit": [],
+  "rail": {
+   "top": 116.5,
+   "left": 68,
+   "w": 252,
+   "h": 236.9
+  },
+  "cardBg": "rgb(20, 24, 29)"
+ },
+ "other.Squadron config": {
+  "moved": [
+   {
+    "t": "Users",
+    "dy": -132.2
+   },
+   {
+    "t": "Squadrons",
+    "dy": -132.3
+   },
+   {
+    "t": "Squadron config",
+    "dy": -132.2
+   },
+   {
+    "t": "Data",
+    "dy": -132.3
+   }
+  ],
+  "rail": {
+   "top": 116.5,
+   "left": 68,
+   "w": 252,
+   "h": 236.9
+  },
+  "scrolls": true
+ },
+ "other.Data": {
+  "moved": [
+   {
+    "t": "Users",
+    "dy": -193
+   },
+   {
+    "t": "Squadrons",
+    "dy": -193.1
+   },
+   {
+    "t": "Squadron config",
+    "dy": -193
+   },
+   {
+    "t": "Data",
+    "dy": -193.1
+   }
+  ],
+  "rail": {
+   "top": 116.5,
+   "left": 68,
+   "w": 252,
+   "h": 236.9
+  },
+  "scrolls": true
+ },
+ "other.jump": {
+  "open": "Users",
+  "lit": [
+   "outgoing"
+  ],
+  "heads": {
+   "accPeopleHead": -2878,
+   "accOutHead": 171.7,
+   "accInHead": 276.8,
+   "accOtherHead": 381.8
+  },
+  "scrollY": 3185.60009765625
+ },
+ "errors": []
+}

@@ -1,0 +1,89 @@
+{
+ "scene": {
+  "name": "q2-rec",
+  "dev": "p",
+  "at": "end",
+  "opt": {
+   "lit": "auto",
+   "ring": "lit"
+  }
+ },
+ "scroll": {
+  "to": 2857,
+  "max": 2857,
+  "vh": 874
+ },
+ "fact": {
+  "groups": [
+   {
+    "key": "people",
+    "word": "People",
+    "short": "People",
+    "n": "59"
+   },
+   {
+    "key": "outgoing",
+    "word": "Outgoing",
+    "short": "Outgoing",
+    "n": "1"
+   },
+   {
+    "key": "incoming",
+    "word": "Incoming",
+    "short": "Incoming",
+    "n": "1"
+   },
+   {
+    "key": "others",
+    "word": "From other squadrons",
+    "short": "Others",
+    "n": "1"
+   }
+  ],
+  "barH": 49,
+  "widths": [
+   78,
+   78,
+   78,
+   78
+  ],
+  "fits": [
+   true,
+   true,
+   true,
+   true
+  ],
+  "band": 97
+ },
+ "rule": {
+  "lit": "others",
+  "line": 874,
+  "r": 0,
+  "T": 720,
+  "f": 1,
+  "heads": [
+   "people@-2504",
+   "outgoing@312",
+   "incoming@430",
+   "others@548"
+  ]
+ },
+ "extra": null,
+ "read": {
+  "seen": [
+   "u6Jumps@109",
+   "accOutHead@312",
+   "accInHead@430",
+   "accOtherHead@548",
+   "▸ 149 · 10 people@647",
+   "▸ 150 · 1 person@689"
+  ],
+  "jumps": [
+   "People59",
+   "Outgoing1",
+   "Incoming1",
+   "Others1"
+  ]
+ },
+ "errs": []
+}

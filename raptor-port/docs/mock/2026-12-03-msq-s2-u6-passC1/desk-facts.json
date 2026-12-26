@@ -1,0 +1,79 @@
+{
+ "rest": {
+  "accTop": {
+   "top": 136.4,
+   "bottom": 172.4,
+   "left": 606.8,
+   "w": 584.4,
+   "h": 36
+  },
+  "display": "flex",
+  "wrap": "contents",
+  "find": {
+   "top": 136.4,
+   "bottom": 172.4,
+   "left": 606.8,
+   "w": 464.2,
+   "h": 36
+  },
+  "btn": {
+   "top": 136.4,
+   "bottom": 172.4,
+   "left": 1079,
+   "w": 112.2,
+   "h": 36
+  },
+  "next": {
+   "id": "accWaitHead",
+   "gap": 18
+  },
+  "phoneRow": false,
+  "list": [
+   "People 59",
+   "Outgoing 1",
+   "Incoming 1",
+   "From other squadrons 1"
+  ]
+ },
+ "add": {
+  "accTop": {
+   "top": 136.4,
+   "bottom": 172.4,
+   "left": 606.8,
+   "w": 584.4,
+   "h": 36
+  },
+  "display": "flex",
+  "wrap": "contents",
+  "find": {
+   "top": 136.4,
+   "bottom": 172.4,
+   "left": 606.8,
+   "w": 584.4,
+   "h": 36
+  },
+  "btn": null,
+  "next": {
+   "id": "accAddBlock",
+   "gap": 10
+  },
+  "phoneRow": false,
+  "list": [
+   "People 59",
+   "Outgoing 1",
+   "Incoming 1",
+   "From other squadrons 1"
+  ]
+ },
+ "passB": {
+  "top": 136.4,
+  "h": 36,
+  "stuck": false,
+  "next": "accWaitHead",
+  "gapUnder": 18,
+  "hairline": "none",
+  "fill": "rgb(20, 24, 29)",
+  "scrollY": 0,
+  "pad": "118.2px"
+ }
+}

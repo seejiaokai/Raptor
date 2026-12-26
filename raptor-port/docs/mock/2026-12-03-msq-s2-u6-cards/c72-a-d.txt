@@ -1,0 +1,17 @@
+{
+ "k": "a",
+ "phone": false,
+ "tag": "posting in 14 Dec",
+ "r": {
+  "before": "▸ 149 · 10 people",
+  "after": "▸ 149 · 9 people",
+  "rows": []
+ },
+ "clip": {
+  "x": 590,
+  "y": 397,
+  "w": 618,
+  "h": 248
+ },
+ "errs": []
+}

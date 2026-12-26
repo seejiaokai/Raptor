@@ -1,0 +1,134 @@
+{
+ "e8-d-badge-r": {
+  "clip": {
+   "x": 1056,
+   "y": 0,
+   "width": 474,
+   "height": 74
+  },
+  "rects": [
+   {
+    "x": 1350,
+    "y": 14,
+    "w": 166,
+    "h": 28
+   },
+   {
+    "x": 1070,
+    "y": 4,
+    "w": 10,
+    "h": 56
+   }
+  ],
+  "badge": {
+   "shown": true,
+   "words": "Hunter · View only",
+   "tag": "SPAN",
+   "cls": "abtn rolechip viewonly",
+   "tabIndex": -1,
+   "focusable": false,
+   "cursor": "default",
+   "color": "rgb(182, 192, 203)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "rgba(0, 0, 0, 0) 1px",
+   "title": "Signed in as Hunter",
+   "box": {
+    "x": 1350,
+    "y": 14,
+    "w": 166,
+    "h": 28
+   }
+  },
+  "font": {
+   "tag": "SPAN",
+   "family": "\"Inter Tight\", sans-serif",
+   "size": "12px",
+   "weight": "600",
+   "spacing": "0.72px",
+   "pad": "6px 12px",
+   "color": "rgb(182, 192, 203)",
+   "width": 166
+  }
+ },
+ "e8b-d-badge-149": {
+  "clip": {
+   "x": 966,
+   "y": 0,
+   "width": 564,
+   "height": 74
+  },
+  "rects": [
+   {
+    "x": 1380,
+    "y": 14,
+    "w": 136,
+    "h": 28
+   },
+   {
+    "x": 980,
+    "y": 0,
+    "w": 10,
+    "h": 60
+   }
+  ],
+  "badge": {
+   "shown": true,
+   "words": "Hunter · Admin",
+   "tag": "BUTTON",
+   "cls": "abtn rolechip tgl admin",
+   "tabIndex": 0,
+   "focusable": true,
+   "cursor": "pointer",
+   "color": "rgb(59, 198, 232)",
+   "bg": "rgb(26, 31, 38)",
+   "border": "rgba(59, 198, 232, 0.5) 1px",
+   "title": "Switch to the member view",
+   "box": {
+    "x": 1380,
+    "y": 14,
+    "w": 136,
+    "h": 28
+   }
+  },
+  "font": {
+   "tag": "BUTTON",
+   "family": "\"Inter Tight\", sans-serif",
+   "size": "12px",
+   "weight": "600",
+   "spacing": "0.72px",
+   "pad": "6px 12px",
+   "color": "rgb(59, 198, 232)",
+   "width": 136
+  }
+ },
+ "e8-p-menu-r": {
+  "clip": {
+   "x": 2,
+   "y": 174,
+   "width": 335,
+   "height": 96
+  },
+  "rects": [
+   {
+    "x": 16,
+    "y": 188,
+    "w": 307,
+    "h": 68
+   }
+  ],
+  "acct": {
+   "line": "Signed in as Hunter · View only",
+   "lineColor": "rgb(138, 150, 163)",
+   "nameBold": false,
+   "switchBtn": null,
+   "buttons": [
+    "Logout"
+   ],
+   "sqnLine": "150 · View only",
+   "pages": [
+    "viewsched",
+    "help"
+   ]
+  }
+ }
+}

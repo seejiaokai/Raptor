@@ -229,7 +229,9 @@ function bootstrapFirstAdmin(wb: Whiteboard, policy: BootPolicy): void {
   const [key, row] = firstAdminRow(name, pid, true)
   wb.set('settings', key, JSON.stringify(row))
   const unit = 'u' + u.num.toLowerCase(), place = newId('p'), up = newId('up'), home = newId('h'), from = todayIso()
-  wb.set('settings', UNIT_PFX + unit, JSON.stringify({ id: unit, num: u.num, kind: 'sqn' }))
+  /* (its starting slot, the first — every squadron's is written when it is made, the bell section's step BL1:
+     state/units-model.ts slotsIn; a shared store's first squadron starts on the first colour, as the demo's 142 does) */
+  wb.set('settings', UNIT_PFX + unit, JSON.stringify({ id: unit, num: u.num, kind: 'sqn', slot: 1 }))
   wb.set('settings', PLACE_PFX + place, JSON.stringify({ id: place, name: u.place, tz: u.tz }))
   wb.set('settings', UNITPLACE_PFX + up, JSON.stringify({ id: up, unit, place, from }))
   wb.set('settings', HOME_PFX + home, JSON.stringify({ id: home, pid, unit, from }))

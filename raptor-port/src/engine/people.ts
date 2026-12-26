@@ -233,14 +233,14 @@ export const byCrew=(a:any,b:any)=>
    in the Leave War's store, so the war's link installs the answer here (leavewar/sync.ts wireLeaveWarSync): the first
    day of a SANS posting that has not run yet, or null. A question about a DAY only — the tick as it stands today
    (`sansOnP` with no date, `p.san`) is unchanged. */
-let SANS_AHEAD:((p:any)=>string|null)|null=null;
-export function setSansAhead(fn:((p:any)=>string|null)|null):void{SANS_AHEAD=fn;}
+let SANS_AHEAD:((p:any,iso?:string)=>string|null)|null=null;
+export function setSansAhead(fn:((p:any,iso?:string)=>string|null)|null):void{SANS_AHEAD=fn;}
 export function sansOnP(p:any,iso?:any):boolean{
   if(!p)return false;
   if(!iso)return !!p.san;
   const d=String(iso);
   if(p.san&&(!p.sanFrom||d>=String(p.sanFrom)))return true;
-  if(SANS_AHEAD){const f=SANS_AHEAD(p); if(f&&d>=f)return true;}
+  if(SANS_AHEAD){const f=SANS_AHEAD(p,d); if(f&&d>=f)return true;}
   const was=Array.isArray(p.sanWas)?p.sanWas:[];
   return was.some((s:any)=>Array.isArray(s)&&d>=String(s[0]||'')&&d<String(s[1]||''));}
 export const sansOn=(id:any,iso?:any):boolean=>sansOnP(PEOPLE[id],iso);
@@ -267,7 +267,7 @@ export function sansAheadFrom(p:any,iso?:any):string|null{
   if(p.san&&(!p.sanFrom||d>=String(p.sanFrom)))return null;
   const was=Array.isArray(p.sanWas)?p.sanWas:[];
   if(was.some((s:any)=>Array.isArray(s)&&d>=String(s[0]||'')&&d<String(s[1]||'')))return null;
-  const f=SANS_AHEAD(p); return f&&d>=f?f:null;}
+  const f=SANS_AHEAD(p,d); return f&&d>=f?f:null;}
 const sansQ=(p:any)=>{ p.quals=p.quals||{}; p.quals.san=!!p.san; if(p.san)p.sanQ=p.sanQ||{flown:0,carry:0,missedQtrs:0}; };
 /* SANS FROM `from` ON. An earlier stretch that reaches `from` — ended on it or after it — is one stretch with this one,
    which then starts where that one did: so a tick taken off and put back the same day leaves no gap, and a hand re-tick

@@ -1,0 +1,11 @@
+a282 lot4-colours-show v3 · lot L4-colours-show · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\judge\c49\L4-colours-show\only-C49 · 2026-12-04T21:58:37.969Z
+  signed in ad 
+  signed in ad 
+  signed in ad2 
+  signed in ad 
+  signed in ad2 
+  [RECORD] C49 RECORD: two windows of one profile each making a squadron, the second not reloaded — what each shows after a reload, and any refusal's words :: {"window2Note":[],"ca":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"},"151":{"on":true,"color":"rgb(59, 227, 143)"}},"cb":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"},"151":{"on":true,"color":"rgb(59, 227, 143)"}}}
+  [PASS] C49 no two squadrons share a colour (D2652 N2) :: {"ca":{"142":{"on":true,"color":"rgb(242, 140, 40)"},"149":{"on":true,"color":"rgb(212, 175, 55)"},"150":{"on":true,"color":"rgb(59, 130, 246)"},"151":{"on":true,"color":"rgb(59, 227, 143)"}}}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+L4-colours-show: 2 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

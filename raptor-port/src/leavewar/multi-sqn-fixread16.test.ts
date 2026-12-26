@@ -144,7 +144,8 @@ describe("Fable 2 — a folded leave's filer is told only for his own leave's da
     const cells = [27, 28, 29].map(d => ({ personId: 'bane', date: `2026-07-${d}` }))
     inOneWarCommand('lw.decide', () => {
       inOneWarCommand('lw.reqmeta', () => {
-        setRemarksOn(cells, { remarks: 'joined' })
+        /* D4279 (22 Dec 26): the 28th's bid is on a day now 149's and refuses the words, so they are typed over his two leaves */
+        if (!move) setRemarksOn(cells, { remarks: 'joined' })
         for (const d of ['2026-07-27', '2026-07-29']) for (const r of leaveInputsAt('bane', d)) if ((r as any).lw) setLeaveRemarks(r, 'joined', 'bane')
       })
       setBidStates(cells, 'approved')

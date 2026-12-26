@@ -1,0 +1,47 @@
+// g3-E v1 - F18 (bug reports and the bell), a View of 149 for the F17 Tracker look (PHONE=1 for the phone)
+import { mk, done, closeAll, say, shot, signIn, signOut, go, sleep, curPage, J, vis, hit, row, pf, press, noteNow, waitNote, users, setLines, openBurger, closeBurger, barSq, pick, offered } from './g3-lib.mjs'
+import { P, PHONE, ctl, bodyText, bell } from './g3-h.mjs'
+say('g3-E v1 ' + P)
+const s = await mk({ phone: PHONE })
+const helpText = () => s.page.evaluate(() => (document.querySelector('#page-help')?.innerText || '').replace(/\s+/g, ' '))
+async function file(user, text, name) {
+  await signIn(s, user); await go(s, 'help'); await sleep(900)
+  await s.page.selectOption('#bugCat', { index: 1 })
+  await s.page.fill('#page-help textarea', text)
+  await press(s, '#bugSend', name, 1000)
+  say(user, 'filed; note', await noteNow(s))
+  const t = await helpText(); say(user, 'HELP after send:', t.slice(0, 500))
+  return t
+}
+const hAfter = await file('ad2', 'Hunter practice report ALPHA', `${P}-F18-hunter-sent`)
+await signOut(s)
+const rAfter = await file('us', 'Ranger practice report BRAVO', `${P}-F18-ranger-sent`)
+await signOut(s)
+// Hunter reads Help again: his own only?
+await signIn(s, 'ad2'); await go(s, 'help'); await sleep(900)
+const hRead = await helpText(); await shot(s, `${P}-F18-hunter-help`)
+say('HUNTER HELP', hRead.slice(0, 600))
+const hasAlpha = /ALPHA/.test(hRead), hasBravo = /BRAVO/.test(hRead)
+await signOut(s)
+// Saber: bell with 149 switched off under Show; Help list
+await signIn(s, 'ad'); await sleep(600)
+say('Saber bell class before', await s.page.evaluate(() => document.querySelector('#notifyBell')?.className))
+const sb = await bell(s, `${P}-F18-saber-bell`); say('Saber bell (142 on, 149 off by default):', sb)
+await go(s, 'help'); await sleep(900)
+const sRead = await helpText(); await shot(s, `${P}-F18-saber-help`)
+say('SABER HELP', sRead.slice(0, 700))
+row(`${P} F18 bug reports`, pf(hasAlpha && !hasBravo && /ALPHA/.test(sRead) && /BRAVO/.test(sRead)), `Hunter sees own ${hasAlpha}, sees Ranger's ${hasBravo}; Saber sees both ${/ALPHA/.test(sRead) && /BRAVO/.test(sRead)}; Saber bell: ${sb.slice(0, 200)}`, [])
+await signOut(s)
+// ---- F17's View-holder look: Ranger given View of 149 by Saber; with 149 picked, does the Tracker show
+await signIn(s, 'ad'); await users(s); await sleep(600)
+await setLines(s, 'Ranger', { 149: 'view' }); await signOut(s)
+await signIn(s, 'us'); await sleep(600)
+say('Ranger offered', J(await (async () => { const ok = await pick(s, '149', { name: `${P}-F17-view-pick` }); return { ok, bar: await barSq(s) } })()))
+if (PHONE) await openBurger(s)
+const pages = await s.page.evaluate(() => [...document.querySelectorAll('#topnav a[data-page], #drawerNav a[data-page]')].filter(a => a.getBoundingClientRect().width > 1).map(a => a.dataset.page))
+say('Ranger (member + View of 149) pages with 149 picked', J(pages), 'badge', await s.page.evaluate(() => document.querySelector('#roleBadge')?.textContent.trim()))
+if (PHONE) await closeBurger(s)
+await shot(s, `${P}-F17-view149`)
+row(`${P} F17 view-holder sees no 149 Tracker`, pf(!pages.includes('tracker')), `pages ${J(pages)}`, [])
+await signOut(s)
+await done(s); await closeAll()

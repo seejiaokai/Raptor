@@ -1003,7 +1003,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
 - **…except one a scheduler has REMOVED, which is DORMANT** (owner, 26 Aug 26
   — tested the SC-grading preview, removed an accepted Training back to
   Personal Inputs and it still rang: "if it goes there, stop it from flagging
-  anything, until its added back to ground programme"). The `acc` states:
+  anything, until its added back to ground programme"). So saving or dragging it asks nothing about OIL while it stays rejected; Accept and → Unavail ask
+  first (his D4441, D793, D804). The `acc` states:
   `'g'` landed on the Ground Programme (the row speaks; all-day keeps the raw
   voice) · `'u'` filed under Unavailable (bars everything, like leave) ·
   `'r'` **removed** — `unacceptInput` parks it instead of deleting `acc`, and
@@ -2824,9 +2825,12 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   "2026-09-12": 0 }` — answered ISO day → granted amount, 0 = an explicit
   decline, an ABSENT key on an applicable day = unanswered → no credit plus
   the bell (`oilPendingFor`). Plain JSON, riding histSnap (undo) free.
-  Voided when the type leaves the ask set or the input moves to another
-  person (ONE body since 8 Oct 26, `engine/oil.ts voidedOil` — a positive answer
-  the new hours no longer price is dropped, a no stays; the editor's save,
+  Voided when the type leaves the ask set or nobody the input held remains
+  in it (`inputs.ts noneRemain`, 22 Dec 26: one man replaced, or all of several; while
+  anybody stays the answers stand, D762). An answer is Yes or No, so a Yes goes only when the
+  hours before and after are worth different amounts under one squadron's line
+  (`oil.ts yesStale`), never because the stored number differs (ONE body since
+  8 Oct 26, `engine/oil.ts voidedOil`; a no stays; the editor's save,
   `commitInputEdit`, and the check on what a member's command really changed,
   `state/perms.ts inputBreach`, both call it; `reassignInput` and the calendar drag
   inherit); kept on time/remark edits — the save gate re-asks when the plan
@@ -2836,7 +2840,8 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   reading 4, built 11 Oct 26).** A scheduler's time typed on an input's row (`setInpField` → `commitInputEdit` with
   `{ sched: true }`) keeps a Yes at what the new hours give — `engine/oil.ts repricedOil`, `voidedOil`'s twin: a No
   stays a No, an unanswered day stays unanswered, hours that price nothing leave the stored amount as it was (a
-  schedule-side change never deletes a Yes), and a retype or a hand-over still voids every answer — and
+  schedule-side change never deletes a Yes), hours worth what they were worth — a remark alone — leave every answer as it
+  was (22 Dec 26, `ui/msq-oil-remark-reprice.test.ts`), and a retype or a hand-over still voids every answer — and
   `askOilIfPending` is not called. The "dropped, and asked again" rule above (28 Aug 26) is the input's own window's
   from here on; the 22 Sep 26 "the question follows an in-place edit" is replaced. A new holder (`reassignInput`) has
   not answered and is still asked at once. Pins: `ui/oilconfirm.test.tsx` ("hours typed on the schedule keep the OIL
@@ -2939,12 +2944,20 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   over a dedicated undo/redo; the global undo stack covers immediate
   regret). `oilAnswered(row)` (`ui/inputedit.tsx`) gates the affordance:
   an ask-set, non-dormant row with ≥1 applicable day answered — a decline
-  counts, unanswered-only stays the bell's. The InputEditor draws an
+  counts. The InputEditor draws an
   "OIL … Change…" row (priced off the current draft via `oilGate`'s
   `force`, saved through the same batch as a gated save) and the Inputs
   page a cyan `.roil` chip (`reviseOil` — rewrites `row.oil` alone, one
   `writeInputsBatch`). Both re-open OilConfirm over every applicable day
-  with the standing answers pre-loaded; Save replaces the set wholesale.
+  with the standing answers pre-loaded. The days nobody has answered have
+  doors of their own beside it: the window's "Answer…", the List's "OIL?"
+  and the bell ask the OPEN days alone (`oilGate`'s `days`; D4356, D4357).
+  Every save MERGES what it was given over what stands (`mergeOil`; D762,
+  D2869), so a day the question did not ask keeps its answer. And an answer
+  is written only to the question it was given to (`ui/oilkey.ts`, 23 Dec
+  26; D762, D783): its gate is asked again at the save, and where it would
+  not put this same question any more (another kind, person, day, amount or
+  standing answer, or a holiday taken away) nothing is written.
 
 ### The OIL evidence block and its three states
 
@@ -3155,7 +3168,7 @@ back from overseas, once or twice; the scenario designers' find, 27 Nov 26). A m
 while SANS is off) is counted with his own stored posting laid on (`store.ts peopleCountedFor` → `withStored`). A leave across the date keeps its run, weekends and holidays as they fall and only its days
 before the date go; the snapshot's days are dropped by the same test, so the order of typing and approving never matters,
 nor a post-in date moved later. A day of an earlier stint still counts (a figure typed then stays right), and a day after a
-posting out is untouched (D1541). A man the count has no record of, or one with no post-in date, has nothing dropped. The
+posting out is untouched (D4242). A man the count has no record of, or one with no post-in date, has nothing dropped. The
 grid still draws the leave (D2747); Days taken and the grid's second line still count it (not ruled — filed).
 
 **The formula (spec §1.3).** *delta* for a date = what the approved leave now charges on it, less what the snapshot
@@ -3684,7 +3697,9 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   list, the input's own "OIL?" sign or a bell line — leaves the names already signed; every other part of an input
   (who, type, filing, standing, window) still binds. **Only the answer to a question open at signing (D2868, D2869 —
   27 Nov 26):** the binding keeps each input's answer as it stood (`oa`, `oilev.ts oilAnsKept`); one the names were
-  signed over that has since changed, or been taken away, takes them down (`publish.ts oilAnsBoundOk`). A name signed
+  signed over that has since changed, or been taken away, takes them down (`publish.ts oilAnsBoundOk`). **An answer is
+  Yes or No (22 Dec 26):** the amount stored beside a Yes is compared nowhere, neither there nor in the published day's
+  key (`oilev.ts insSeg`); the hours and the Logic values that set its worth are compared on their own. A name signed
   while the question stood open stays through every later change of that answer — its first answer and any change after
   it (D2895, 28 Nov 26): the binding keeps that answer as unanswered, so no later answer is one it was signed over. On a published
   day the comparison key keeps the answer, so it is still a change waiting (the count, the publish button), but the
@@ -3708,6 +3723,11 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   (a never-published day, and a published one with rows waiting and an extra taken off).
 - **The Original keeps its signers (D95, D102).** `setDayApproved` stores `sign:{[di]:names}` on `SCHED.orig[di]`
   before it clears the four, as `alIssue` always did on an AL; `verSigners(di, ver)` reads any version's.
+- **A signer from another squadron is kept with its number (D3337, D2655 D12 — step BL3, 5 Dec 26).** `signNames`
+  freezes `signWords(id, di)`: the callsign, and — where his home on the schedule day (`homeUnitOf`) is not the
+  squadron of the day — the app's dot and that squadron's number, "Hunter · 142", the number handed in by
+  `state/sign-more.ts` (`setSignNum`; the engine reads no squadron rows). A later move never rewrites an issued
+  version; `signPeople` is untouched.
 - **A load puts back what the version filed (D98, AM6).** `loadVersionToWorkingCopy` sets every request covering the
   day to the filing state the loaded version froze (`snap.fil`), in the load alone — never the general reconcile —
   and only where that moves no other day (`filingRestorePlan`: 'g' only with its row on a loaded day; never away from
@@ -4731,7 +4751,8 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   save wins, as for every record in the app (Fable F10 / Astra DP-01 — declined here, filed under `[DB-READINESS]`).
 - **Week-safe** — every line keeps its CALENDAR day (`date`, ISO), taken when it is written (`dayIso(CURWEEK, di)`); an
   absence line keeps its span after (`date`–`end`) and before (`wdate`–`wend`) and shows on both, never between (Astra
-  DP-05). `elogFor` / `elogAllFor` answer only for the loaded week's day.
+  DP-05), and, where its days are not one run, the runs themselves (`runs`, `wruns`: first and last day of each, never one
+  entry a day, since an input may run to 31 Dec 9999). `elogFor` / `elogAllFor` answer only for the loaded week's day.
 - **`seq`** — a number that only rises, kept across a reload: the line's identity, what "new to you" points at
   (`state/changes.ts`, the per-person seen record `changeseen`, one command `changes.seen`, own entry only).
 - **2,000 lines** (was 400), the oldest first to go.
@@ -4748,7 +4769,7 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   a door that knows why hands its reason in (`elogReason`). The inputs' own call-site sentences went (Astra DP-03); the
   accept door writes nothing of its own: the catch-all command it runs diffs every input, so the subscriber says the filing
   once (a second writer, `logFiling`, doubled it and went — Fable's final read, F1). Undo and
-  Redo write their line at the global undo's success, on every day the step touched (`logReversed`, Astra DP-04); a
+  Redo write their line at the global undo's success, on the days the step's own lines name (`logReversed`, Astra DP-04; below); a
   sign-off signed or cleared writes its own, inside its command. **Added by Fable's scenario design (28 Sep 26):** a bid an
   input takes away (filed over it on the Inputs page, the board or an edit window — the Leave War's gate removes it inside
   the INPUT's command) is a line of its own, "Leave War · Ranger · LL 2 Feb: bid taken away — an input covers it"
@@ -4767,8 +4788,100 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   they are (`warInputLines` — Fable F2, FF1, FF3; Astra's read of the fixes, 01); a move names each landed piece whole and
   the days it came from ("2 Feb–3 Feb → 3 Feb–4 Feb" for a two-day leave slid one day — Fable G1); the line points at the
   record holding the days it is about (never a split's untouched remainder) and keeps every record of the decision
-  (`iids`), and keeps its exact days when they are not one run (`days`, `wdays`), so a gap day between is untouched
-  (Astra R3-01–03, Fable G2–G3); a posting set, changed or taken back
+  (`iids`), and keeps its exact days when they are not one run (`runs`, `wruns`), so a gap day between is untouched
+  (Astra R3-01–03, Fable G2–G3). **WHAT AN INPUT OR A BID SAYS, its remark, its till date and its documents (`wordLines`,
+  round 15, 23 Dec 26; the plan `superpowers/plans/2026-12-23-lw-round15-history-one-subject-plan.md`):** one line a change,
+  on exactly the days that said the old thing (D263).
+  - **What an old part became is DECLARED, never worked out from hours or dates.** Every body that re-files a record under
+    a new id says so as it does it: `noteBecame(old, new)` (`leavewar/state/moved.ts`; from the engine, `HOOKS.became`).
+    Seven places: the war's gate cutting an input, an approval (a bid made leave, and the leaves it joins), the refusal back
+    to a bid, a bid re-typed in its cell, one man's part of a shared input, and the two pieces of a split medical (the
+    medical, and the leave it cuts). `becameIn` follows the notes of the
+    command being told; a record with no note became itself, or nothing, and then its delete's line tells it. A new body that
+    copies a record under a new id must say so: `state/history-relation.test.ts` finds every such place in the code.
+  - **A waiting or refused bid's remark, its till tick and its documents are told as a leave's are,** whoever changes them
+    (D4417, D3247): "Leave War · Ranger · LL 20 Jul · remarks: Trip → Family", beside the decision where "Approve" or "Refuse"
+    changed them too. Several days changed at once are one line for each different old remark. Placing a bid tells nothing, nor
+    does a member re-typing a bid of their own as another kind; a refused bid that new leave replaces has its own line (D4098).
+    Nor is the Undo of that re-typing, nor its Redo (D4511), asked in one place with a bid placed (D4435; `state/changelines.ts
+    onlyWaitingBids`): a step that told nothing, and in which only waiting bids came or changed. One that also changed the remark has
+    told its days, and so has its Undo; a bid only taken off is news, and its Undo with it.
+    A date typed into a bid's remark ("Trip till 11 Feb") is told, for a bid keeps it; approving that bid cuts it out, as every
+    leave's, and tells nothing. A bid somebody else re-types is told as changed, one line for each bid the new one came from,
+    never as deleted (D1460).
+  - **A decision of the war is told of each leave by itself** (`warInputLines`; 24 Dec 26): what a record lost or gained is asked of it and
+    of the pieces it became, never of the man's leaves together. "Dentist" refused and "Bank" kept on one morning, in one press over
+    several days, once told nobody of that morning (D263, D4510).
+  - **Every line about a half-day leave says its half** (D4419; `leavewar/leavewords.ts`): "Ranger · LL (AM) 20 Jul · remarks",
+    approved leave and leave filed on the Inputs page, a bid, and the words of its Undo and Redo; a whole day stays "LL 20 Jul".
+    The half is part of what makes one line, so a morning's change and an afternoon's are two lines, and so are two half-day
+    leaves approved, moved, sent back or deleted in one press. A change of times reads "AM → PM". Leave with set hours that are
+    neither half names no half; it gives its hours, "LL (10:00–11:00)", and still does once it is sent back to a bid (D4434). Only leave: a medical is named as it was.
+  - **One line for one change:** one man's days of one kind of absence with one old value going to one new value. Any other
+    kind of input keeps a line of its own.
+  - **Each squadron is told its own days, under a man who is its own there** (`tellDays`; D2243, D663): a line across the
+    day a man changes squadron is two lines, and an input shared by men of two squadrons is told in both. The dates, times,
+    kind, hand-over, put-in, taken-out and deleted lines and a bid's Move all go through this one teller. A person who may
+    write in one squadron alone gives one line there; but anything of their own, leave or not, changed before they move squadron, is
+    told in each squadron on its own days (D4512; `state/perms.ts elogOwnOk`), and so is the line that they left an input they
+    shared. The teller asks the roster alone whose day each day is, then asks once a squadron whether the person may tell it
+    (`elogMayFile`), with the finished line: its words must be the app's own, of the same man and the same input (`setAppsWords`). Their own answer to an OIL question is not
+    told that way (D2262: it is for that squadron's admin): it stays where it always went.
+  - **Days they may not tell go to one stand-in, or nowhere** (`engine/editlog.ts elogStandIn`; D2194, 24 Dec 26). A line about a
+    Leave War's own record (a bid, a posting, an award, a typed balance, a grade): that war's squadron, handed on by its writer as
+    `war`, which is not saved. Any other line about a man: the squadron that is his today. Never the giver's own squadron as
+    such, nor the one on screen. Such a copy carries no mark of it: a reader asks only whose day it is now, by the people in the
+    input and the roster, so it is read there and opens nothing, from the day, from the week or from a day it left
+    (`engine/lineinput.ts lineInputAt`, `lineKeptForAnother`; `ui-contracts.md`, the changes window; 24 Dec 26).
+  - **A squadron's copy refused whole is asked again from today on, and then from tomorrow on** (D4512, D2194; 24 Dec 26): days already
+    past in a squadron its giver has no rights in are told nowhere, and do not silence the days to come. The right is no wider:
+    `elogOwnOk` answers for the shorter copy as for any.
+  - **A squadron the input has left altogether hears that it left, and no more** (D4432, 24 Dec 26). The callers hand the teller
+    facts (`Telling`), and each squadron's copy is worded of the input as THAT squadron last had it: its kind, title and part, in
+    the words, on the row and in the words of its Undo (`undo/describe.ts describeFor`). What else the same save changed is told
+    only where it still has a day, and never handed back to the squadron it left as a stand-in. This is the history alone: the
+    bell of the admin who filed the leave tells him all that save changed (D4513, 24 Dec 26; `state/notices.ts`, as built).
+  - **A line about leave or a bid keeps the part of its day it is about** (`part`: `am`, `pm` or its set hours; D4419, D4434): the
+    line's own record says it, and no reader works it out again from the day or from the input as it is now. Only leave and bids have one:
+    a morning's leave made a meeting of 14:00 is told as the meeting it is.
+  - **A line about an input of several, or with ALL AVAIL in it, is about the input as a whole** (`aboutOf`; 23 Dec 26). Its row
+    says so (`all: 1`), and `sub` is then only the name that squadron's copy is kept under. It is told to the squadrons of the
+    people in the input both before and after the press; where nobody stays, the days it reached are told to those it holds now and the
+    days it left to those who had them (a meeting handed over and moved in one save). ALL
+    AVAIL stands for the input's own squadron, whatever its place in the list. Somebody put in or taken out by the same press
+    reads that alone, on their own days: not the new hours of a meeting they have left, or were not yet in. **On a day the input is
+    another squadron's, by those who stay in it, that squadron hears it too** (D4514; `tellDays`' `also`, asked of `engine/inputs.ts
+    inputHere`), in the same words. On a day one of those who stay is their own squadron's, the input's OWN squadron alone hears it
+    besides, that of the first named of those who stay: 149's Ranger out of a meeting of 142's Hunter and 149's Osprey is told in both,
+    142's Cutter out of it in 142 alone (24 Dec 26). Never once the input has no day left there (D4432). The man himself may press it: that one line is let in, from today on (`elogOwnOk`, `one`).
+    One person put in or
+    out (`one`), the hand-over of an input of one (`whose`), one person's own part and every leave decided on the war stay lines
+    about that person.
+  - **An Undo or a Redo is told where its step's lines were, squadron by squadron and day by day** (`elogStepUnits`), and on
+    no other day; only a step that told nothing (a bid placed) falls back to its records' days. Its line is kept in the
+    squadron its step was told in even where the presser holds no rights there now, on six conditions in one place
+    (`state/perms.ts elogReversalOk`, asked by the writer and by the write guard, `elogLetIn`). A line let in that way never
+    trims that squadron's list: the oldest lines past the limit go with the next line of somebody who may delete them.
+  - **A reader never takes a line's first input for "its input", nor its outer edges for "its days"**
+    (`engine/lineinput.ts`: `lineIds`, `lineNames`, `lineInputAt`, the one question of one day, `lineInputOn` for a heading and
+    `lineGoes` for a tap, the input and the day it lands on together; `editlog.ts` `lineRuns`, `rowTouches`, `lineReaches`).
+  - **The standing check** (`src/testing/history-rule.ts`, in every test file): after every command, Undo and Redo of any
+    test it works out from the saved records what the history should say and to whom, and fails on a false, missing, doubled or
+    misplaced line, on one told to a squadron with nobody of it, on an older line that no longer leads to its input (6), or, being about one person no longer in it, leads anywhere
+    but to their own part, worked out from the records of the press that made it, on a day of the line that is its squadron's of that part
+    (6, 13), on a squadron
+    told more than that the input left it, and on ANY line, older or new, that is headed by its input or opens it on a day of it that is
+    not that squadron's now (13; asked of the newest 24 about the input, from its people and the roster as they are, nothing remembered),
+    on a tap that lands, from the week on screen or from a day of it, on a day that is not that squadron's of the input, or, for a line
+    kept for another squadron's day, on a day that is none of the line's own (13 and 6; the tap itself is asked, `jumpOf`),
+    on a line of the wrong part of the day (14) and on a bid gone with no line
+    marked so (15), on a man put in or taken out who is not told of in both squadrons (16, D4514), and on a refusal lost: a leave put back
+    with no bid of its own, on any day, one cut out of the middle of a leave too, two bids on one
+    half of a day, or a refused bid that went without a word (17, D4510). A new saved collection does not compile until it answers there.
+  - Not built: the gaps filed as `[HIST-BID-HALF-LOST]`, `[HIST-SHARED-ROW-HOURS]`,
+    `[HIST-CUT-NOT-ADDED]`, `[HIST-OIL-ONE-DAY]` and `[HIST-DATES-YEAR]`.
+  **More of what one line says:**
+  A posting set, changed or taken back
   is ONE line ("posting out 14 Oct · Overseas Sqn", "posting out changed · 14 Oct → 21 Oct", "posting out taken back",
   "posting in …" — `postoutLines`, F4), decided by WHOSE act the command is: the posting command (`lw.postout` — its
   sheet, and its Undo, before or after it ran) says the posting and leaves out the archive or SANS tick the posting made
@@ -4788,7 +4901,7 @@ Who changed which detail, when, and what it was before. Distinct from
 attribution); this is a per-key record with a name and a clock on it.
 
 `ELOG = {rows, cap, next}`, each row
-`{seq, t, who, pid, di, date, end?, wdate?, wend?, iid?, sect?, key, lbl, from, to}` — a ring buffer, oldest dropped (the
+`{seq, t, who, pid, di, date, end?, wdate?, wend?, runs?, wruns?, iid?, iids?, itype?, iname?, part?, sect?, sub?, one?, all?, key, lbl, from, to}` — a ring buffer, oldest dropped (the
 cap: 2,000 since `[DRAFT-PENDING]`; it was 400 while the log lived only as long as the tab).
 
 **The rows' keys move with the key space** (audit, 12 Aug 26). A delete or
@@ -5045,8 +5158,8 @@ ones.** What changes in the bullets below, each left as written:
   GRANTS (`allow`) and after a Yes a tap refuses (`deny`). An answer of 0.5 is no cap: it admits the work, and the man's
   own day decides half or full. A named man's request is untouched — his own answer for him, yes for everyone else on
   his row, a placeholder dropped there included (D46; `oilclaimcrowd.test.ts`).
-- **The answer rules are the existing ones** (`oil.ts voidedOil`, `inputedit.tsx oilGate`): a change of person voids the
-  answers; a change of hours drops only a positive answer whose amount changed; a No stays; new dates ask for the days
+- **The answer rules are the existing ones** (`oil.ts voidedOil`, `inputedit.tsx oilGate`): nobody it held remaining voids
+  the answers; a change of hours drops only a Yes whose worth the hours moved; a No stays; new dates ask for the days
   that have no answer.
 - **The bell (D711 (4)):** `sync.ts oilPendingFor(person)` also returns a placeholder input HE filed (`by`) with a
   non-working day unanswered — only while he may still answer it (`perms.ts mayEditInput`); nobody behind it is ever

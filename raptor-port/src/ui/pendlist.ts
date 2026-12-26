@@ -23,17 +23,20 @@
 import { DAYS } from '../engine/data'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { PEOPLE, whoId, isSpecial } from '../engine/people'
-import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, idsOf, holds, placeholderOf, remarksShown, listedUnavail, listedPersonal } from '../engine/inputs'
+import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, inputOnDay, idsOf, holds, placeholderOf, remarksShown, listedUnavail, listedPersonal } from '../engine/inputs'
+import { UNIT } from '../engine/unitview'
 import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
 import { ELOG, elogWhen, elogWho, keyLabel, rowTouches, weekDates } from '../engine/editlog'
+import { lineNames } from '../engine/lineinput'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { oilEvidence, oilKeptVals, oilRuleShift } from '../engine/oilev'
 import { oilRuleValsNow } from '../engine/oil'
 import { RULE_SPEC, ruleFmt } from '../engine/rules'
 import { standsOn } from '../engine/overlay'
+import { rowPlaces, slotVal } from '../engine/slots'
 import { esc, CURPAGE, SBDAY } from '../state/view'
 
 let items: PendItem[] = []
@@ -190,7 +193,7 @@ function editRowOf(di: number, it: PendItem) {
     const iso = weekDates(CURWEEK)[di]
     let any: any = null
     for (let i = ELOG.rows.length - 1; i >= 0; i--) {
-      const r = ELOG.rows[i]!; if (r.iid !== id && !(r.iids && r.iids.includes(id))) continue
+      const r = ELOG.rows[i]!; if (!lineNames(r, id)) continue
       if (!iso || rowTouches(r, iso)) return r
       if (!any) any = r
     }
@@ -214,6 +217,9 @@ function inputRowKeys(inp: any, it: PendItem): string[] {
   const id = String(inpId(inp)), p = it.pp && it.pp.p != null ? String(it.pp.p) : ''
   return (p && idsOf(inp).length > 1 && holds(inp, p) ? [`iu:${id}~${p}`] : []).concat(`iu:${id}`)
 }
+/* IS THIS DAY OF THE INPUT THE SQUADRON IN VIEW'S NOW (D2194, D4432; the History's tap asks the same, engine/lineinput.ts)? Leave on 142's
+   published day of a man who is 149's there since has left 142's day: "moved off this day", no button, and none of the words 149 types of it */
+const oursOn = (x: any, di: number): boolean => { const iso = weekDates()[di]; return !iso || inputOnDay(x, UNIT, iso) }
 /* A LINE ABOUT AN INPUT THAT FOUND NO PLACE OF ITS OWN GOES TO THE INPUT'S ROW — WHERE THE PAGE DRAWS ONE (the walk of
    8 Nov 26, W1b S30: "Bolt · LL · filed" stood still, the same on main's build, while its row wears the waiting mark —
    where what that row says changed, his D4498; the History window's twin is ui/changesjump.ts jumpOf). Worked out once, for every line, after
@@ -229,7 +235,7 @@ function drawnRowKeys(di: number, it: PendItem): string[] | null {
   const id = inputIdOf(it)
   if (!id || !DAYS[di]) return null
   const now: any = it.now || INPUTS.find((x: any) => inpId(x) === id) || null
-  if (!now || !INPUTS.some((x: any) => inpId(x) === inpId(now)) || !inputCoversDate(now, (DAYS[di] as any).dt)) return null
+  if (!now || !INPUTS.some((x: any) => inpId(x) === inpId(now)) || !inputCoversDate(now, (DAYS[di] as any).dt) || !oursOn(now, di)) return null
   const drawn = listedUnavail(now) || (listedPersonal(now) && (CURPAGE === 'editsched' || SBDAY != null))
   return drawn ? inputRowKeys(now, it) : null
 }
@@ -239,7 +245,7 @@ function inputWords(di: number, it: PendItem): Words {
      tail, Fable F2), so it comes off the item before the record by this id */
   const snap: any = daySnapOf(di, dayCurVer(di)), was = it.was || (snap && snap.inp && snap.inp[id]) || null
   const now = it.now || INPUTS.find((x: any) => inpId(x) === id) || null
-  const here = !!now && !!DAYS[di] && inputCoversDate(now, (DAYS[di] as any).dt)
+  const here = !!now && !!DAYS[di] && inputCoversDate(now, (DAYS[di] as any).dt) && oursOn(now, di)
   /* a line whose input re-landed a row on this day takes the view to it (Fable F4); one with no programme row goes to the
      input's own row where the page draws it — worked out after the words, for every line (drawnRowKeys) */
   const none = { ...whoWhen(editRowOf(di, it)), jump: !!(it.jump && it.jump.length) }
@@ -603,6 +609,16 @@ function crowdChange(di: number): CrowdRow[] | null {
       to: x.on.length ? names(x.on) : 'no longer free', keys: row ? row.keys : [] }
   })
 }
+/* a place of a row nobody stands in: a tap sent there lands on the row's people box and says the seat is empty
+   (interactions.ts jumpToChange) — for a line about somebody the row no longer holds, whose place the others have closed over */
+function emptyPlace(row: string): string {
+  let n = 0; const at = () => row.startsWith('a:') ? `${row}.${n}` : `${row}.x${n}`
+  while (slotVal(at())) n++
+  return at()
+}
+/* the places a line about the men behind a row's PLACEHOLDER goes to: the puck, wherever on the row it stands — its first
+   place may be a named man's (chat 593, 25 Dec 26) — else no man's; then the row's name */
+const puckPlaces = (row: string, name: string): string[] => [rowPlaces(row).find(p => isSpecial(p.id))?.key ?? emptyPlace(row), name]
 /* an OIL item key (`r:<row id>`) back to its row on the live day: the row's name and its cells, puck first */
 function rowByItem(d: any, di: number, item: string): { name: string, keys: string[] } | null {
   /* A REQUEST's row is addressed by its request (`i:<request id>`), not by a row id ([DB-READINESS] phase 7, Fable's final
@@ -611,21 +627,21 @@ function rowByItem(d: any, di: number, item: string): { name: string, keys: stri
   if (d && String(item).startsWith('i:')) {
     const src = String(item).slice(2)
     const gi = (d.ground || []).findIndex((r: any) => r && String(r.src || '') === src && !r.kept)
-    return gi >= 0 ? { name: d.ground[gi].prog || 'request', keys: [`g:${di}.${gi}`, `gr:${di}.${gi}.prog`] } : null
+    return gi >= 0 ? { name: d.ground[gi].prog || 'request', keys: puckPlaces(`g:${di}.${gi}`, `gr:${di}.${gi}.prog`) } : null
   }
   const rid = String(item).startsWith('r:') ? String(item).slice(2) : ''
   if (!rid || !d) return null
   let i = (d.ground || []).findIndex((r: any) => r && r.rid === rid)
-  if (i >= 0) return { name: d.ground[i].prog || 'ground item', keys: [`g:${di}.${i}`, `gr:${di}.${i}.prog`] }
+  if (i >= 0) return { name: d.ground[i].prog || 'ground item', keys: puckPlaces(`g:${di}.${i}`, `gr:${di}.${i}.prog`) }
   i = (d.allhands || []).findIndex((r: any) => r && r.rid === rid)
-  if (i >= 0) return { name: d.allhands[i].prog || 'programme item', keys: [`a:${di}.${i}.0`, `ap:${di}.${i}.prog`] }
+  if (i >= 0) return { name: d.allhands[i].prog || 'programme item', keys: puckPlaces(`a:${di}.${i}`, `ap:${di}.${i}.prog`) }
   for (const [wi, b] of ((d.dutywaves || []) as any[]).entries()) {
     const ri = (b.rows || []).findIndex((r: any) => r && r.rid === rid)
-    if (ri >= 0) return { name: b.rows[ri].role || 'duty row', keys: [`d:${di}.${wi}.${ri}`, `dr:${di}.${wi}.${ri}.role`] }
+    if (ri >= 0) return { name: b.rows[ri].role || 'duty row', keys: puckPlaces(`d:${di}.${wi}.${ri}`, `dr:${di}.${wi}.${ri}.role`) }
   }
   for (const k of Object.keys(d.sims || {})) {
     const si = (d.sims[k] || []).findIndex((r: any) => r && r.rid === rid)
-    if (si >= 0) return { name: `${k.toUpperCase()} ${d.sims[k][si].label || ''}`.trim(), keys: [`s:${di}.${k}.${si}.x0`, `sr:${di}.${k}.${si}.label`] }
+    if (si >= 0) return { name: `${k.toUpperCase()} ${d.sims[k][si].label || ''}`.trim(), keys: puckPlaces(`s:${di}.${k}.${si}`, `sr:${di}.${k}.${si}.label`) }
   }
   return null
 }
@@ -659,6 +675,9 @@ export function pendListHTML(di: number): string {
        would land on the first man still in it (the narrow re-read of the fixes, 8 Nov 26 — Sol 6.1 and Astra, the same
        finding). A man split out to his own record has `lead`, and goes there. */
     const takenOut = !!it.pp && it.pp.role === 'off' && !(w.lead && w.lead.length)
+    /* …nor, on the programme, on the first man still on the input's row: the row itself (chat 593, 25 Dec 26) */
+    const onRow = it.pp?.role === 'off' && /^g:\d+\.\d+$/.test(it.jump[0] || '') ? it.jump[0]! : ''
+    if (onRow) items[i] = { ...it, jump: [emptyPlace(onRow), ...it.jump] }
     if (!w.jump && !(w as any).rows && !(it.jump && it.jump.length) && !takenOut) {
       const k = drawnRowKeys(di, it)
       if (k) w = { ...w, jump: true, keys: [...(w.lead || []), ...k] } as Words

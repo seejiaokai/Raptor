@@ -34,6 +34,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } fro
 import { createPortal } from 'react-dom'
 import { DateCal } from './DateCal'
 import { phoneLayout } from './floatwin'
+import { useStands } from './sheetfocus'
 import { sayDateY, sayDateYY } from './daysfmt'
 import { validIso } from '../state/flyplan-model'
 
@@ -54,6 +55,10 @@ export function DateBox(p: {
   value: string
   /** a date was picked — always a real date, and only when it differs from the one held */
   onChange: (iso: string) => void
+  /** a date was picked — on EVERY pick, the day already held included, and before `onChange` (Admin → Users' two Post in
+   *  boxes, the plan docs/superpowers/plans/2026-11-27-msq-s2-open-work-judge.md §1.3: a deliberate pick of the day shown
+   *  is his pick, and `onChange` alone never heard it). Every other box passes none and behaves as before. */
+  onSelect?: (iso: string) => void
   id?: string
   testid?: string
   /** the look of the form it stands in, beside `datebox` */
@@ -126,7 +131,7 @@ export function DateBox(p: {
         <Layer
           label={p.label} name={p.cardName || p.label} value={has ? p.value : ''} min={p.min} max={p.max} markWd={p.markWd}
           at={p.at || (validIso(p.today) ? p.today : validIso(p.min) ? p.min : undefined)} today={p.today} box={box.current}
-          onPick={(iso, at) => { close(at); if (iso !== p.value) p.onChange(iso) }}
+          onPick={(iso, at) => { close(at); p.onSelect?.(iso); if (iso !== p.value) p.onChange(iso) }}
           onClose={close}
         />, document.body)}
       {patchNode}
@@ -188,7 +193,6 @@ export function Layer({ label, name, value, min, max, markWd, at, today, box, on
      React may throw away (its only reader is that listener, which runs on a key press, long after the commit) */
   const closeRef = useRef(onClose)
   useLayoutEffect(() => { closeRef.current = onClose })
-  const monthOnly = useRef(!!month)
 
   /* ESCAPE AND TAB ARE THE CALENDAR'S WHILE IT IS UP — heard on the way DOWN, at the window, before any listener of
      the form behind it. Escape: the windows shell closes its front window on it (at the window, on the way back up) and
@@ -203,11 +207,6 @@ export function Layer({ label, name, value, min, max, markWd, at, today, box, on
      and puts the keyboard on the title. The next Escape closes the calendar, and only the one after that the form. */
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault(); e.stopPropagation()
-        if (monthOnly.current || !card.current?.querySelector('.dcal-lists')) closeRef.current()
-        return
-      }
       if (e.key !== 'Tab') return
       e.preventDefault(); e.stopPropagation()
       const n = card.current
@@ -222,6 +221,8 @@ export function Layer({ label, name, value, min, max, markWd, at, today, box, on
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
   }, [])
+  /* Escape: the calendar and its month-and-year lists each stand in the app's one list (ui/sheetfocus.ts) */
+  useStands(card, true, () => closeRef.current(), { holds: 'itself' })
 
   /* the keyboard goes onto the calendar's one tab stop — the picked date, or today; a month only: into the month list,
      where the arrows turn it at once (D1562 — Jump to a date's keys) */

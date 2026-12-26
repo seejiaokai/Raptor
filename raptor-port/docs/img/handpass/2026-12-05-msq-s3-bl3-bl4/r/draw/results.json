@@ -1,0 +1,78 @@
+{
+ "lot": "draw",
+ "base": "http://localhost:4788",
+ "dist": "D:/wt/a288-dist-1331cc2ef",
+ "at": "2026-12-05T05:16:02.003Z",
+ "results": [
+  {
+   "id": "the build's cuts, their places and the badge's letters",
+   "verdict": "RECORD",
+   "saw": {
+    "cuts": {
+     "e8-d-badge-r": {
+      "x": 1056,
+      "y": 0,
+      "width": 474,
+      "height": 74
+     },
+     "e8b-d-badge-149": {
+      "x": 966,
+      "y": 0,
+      "width": 564,
+      "height": 74
+     },
+     "e8-p-menu-r": {
+      "x": 2,
+      "y": 174,
+      "width": 335,
+      "height": 96
+     }
+    },
+    "e8": {
+     "tag": "SPAN",
+     "family": "\"Inter Tight\", sans-serif",
+     "size": "12px",
+     "weight": "600",
+     "spacing": "0.72px",
+     "pad": "6px 12px",
+     "color": "rgb(182, 192, 203)",
+     "width": 166
+    },
+    "e8b": {
+     "tag": "BUTTON",
+     "family": "\"Inter Tight\", sans-serif",
+     "size": "12px",
+     "weight": "600",
+     "spacing": "0.72px",
+     "pad": "6px 12px",
+     "color": "rgb(59, 198, 232)",
+     "width": 136
+    },
+    "menu": {
+     "line": "Signed in as Hunter · View only",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": false,
+     "switchBtn": null,
+     "buttons": [
+      "Logout"
+     ],
+     "sqnLine": "150 · View only",
+     "pages": [
+      "viewsched",
+      "help"
+     ]
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

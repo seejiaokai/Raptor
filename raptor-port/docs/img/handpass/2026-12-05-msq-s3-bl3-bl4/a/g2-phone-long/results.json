@@ -1,0 +1,230 @@
+{
+ "lot": "g2-phone-long",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:26:43.553Z",
+ "results": [
+  {
+   "id": "set-up (phone): Sidewinder, Talisman, Wildcard given a sign-in as admins, Plan of 149, the Scheduler tick — on the phone",
+   "verdict": "RECORD",
+   "saw": {
+    "Sidewinder-signin": [
+     "Sidewinder can sign in now"
+    ],
+    "Sidewinder-plan": [
+     "Saved"
+    ],
+    "Talisman-signin": [
+     "Talisman can sign in now"
+    ],
+    "Talisman-plan": [
+     "Saved"
+    ],
+    "Wildcard-signin": [
+     "Wildcard can sign in now"
+    ],
+    "Wildcard-plan": [
+     "Saved"
+    ],
+    "Sidewinder-tick": {
+     "before": true,
+     "after": true,
+     "saved": true
+    },
+    "Talisman-tick": {
+     "before": false,
+     "after": true,
+     "saved": true
+    },
+    "Wildcard-tick": {
+     "before": false,
+     "after": true,
+     "saved": true
+    }
+   },
+   "pics": [
+    "01-setup-phone-quals.png"
+   ]
+  },
+  {
+   "id": "W6 F-S8 phone (Kestrel's edit week, 402): the closed boxes and the Signed line hold each long name whole with its number",
+   "verdict": "PASS",
+   "saw": {
+    "closed": [
+     "Merlin",
+     "Sidewinder · 142",
+     "Talisman · 142",
+     "Wildcard · 142"
+    ],
+    "line": [
+     "Merlin",
+     "Sidewinder · 142",
+     "Talisman · 142",
+     "Wildcard · 142"
+    ],
+    "rows": [
+     [
+      "Merlin",
+      1,
+      128,
+      160,
+      235
+     ],
+     [
+      "Sidewinder · 142",
+      1,
+      167,
+      253,
+      235
+     ],
+     [
+      "Talisman · 142",
+      1,
+      260,
+      334,
+      235
+     ],
+     [
+      "Wildcard · 142",
+      1,
+      16,
+      90,
+      253
+     ]
+    ],
+    "box": {
+     "left": 1,
+     "top": 230,
+     "w": 376,
+     "h": 44,
+     "right": 377
+    },
+    "docW": 402,
+    "vw": 402
+   },
+   "pics": [
+    "02-W6-phone-fri-boxes.png",
+    "05-W6-phone-kestrel-edit-fri-line.png"
+   ]
+  },
+  {
+   "id": "W6 F-S8/A-S2 phone 402 (Osprey, View-only Sched): the four names readable, each long outside name whole with its number on one row, the line wraps, nothing wider than the screen",
+   "verdict": "PASS",
+   "saw": {
+    "width": 402,
+    "names": [
+     "Merlin",
+     "Sidewinder · 142",
+     "Talisman · 142",
+     "Wildcard · 142"
+    ],
+    "rows": [
+     [
+      "Merlin",
+      1,
+      128,
+      160,
+      215
+     ],
+     [
+      "Sidewinder · 142",
+      1,
+      167,
+      253,
+      215
+     ],
+     [
+      "Talisman · 142",
+      1,
+      260,
+      334,
+      215
+     ],
+     [
+      "Wildcard · 142",
+      1,
+      16,
+      90,
+      233
+     ]
+    ],
+    "box": {
+     "left": 1,
+     "top": 210,
+     "w": 376,
+     "h": 44,
+     "right": 377
+    },
+    "docW": 402
+   },
+   "pics": [
+    "06-W6-osprey-phone402-fri-view.png",
+    "07-W6-osprey-phone402-fri-view-line.png"
+   ]
+  },
+  {
+   "id": "W6 F-S8/A-S2 phone 375 (Osprey, View-only Sched): the four names readable, each long outside name whole with its number on one row, the line wraps, nothing wider than the screen",
+   "verdict": "PASS",
+   "saw": {
+    "width": 375,
+    "names": [
+     "Merlin",
+     "Sidewinder · 142",
+     "Talisman · 142",
+     "Wildcard · 142"
+    ],
+    "rows": [
+     [
+      "Merlin",
+      1,
+      128,
+      160,
+      215
+     ],
+     [
+      "Sidewinder · 142",
+      1,
+      167,
+      253,
+      215
+     ],
+     [
+      "Talisman · 142",
+      1,
+      260,
+      334,
+      215
+     ],
+     [
+      "Wildcard · 142",
+      1,
+      16,
+      90,
+      233
+     ]
+    ],
+    "box": {
+     "left": 1,
+     "top": 210,
+     "w": 349,
+     "h": 44,
+     "right": 350
+    },
+    "docW": 375
+   },
+   "pics": [
+    "08-W6-osprey-phone375-fri-view.png",
+    "09-W6-osprey-phone375-fri-view-line.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

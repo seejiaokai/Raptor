@@ -1,0 +1,2023 @@
+{
+ "lot": "L5-measure",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:37:57.833Z",
+ "results": [
+  {
+   "id": "C50d premise: Hunter's list holds numbered lines of 142, 149 and 150 and his own account's lines",
+   "verdict": "PASS",
+   "saw": {
+    "n": 25,
+    "nums": [
+     "142",
+     "142",
+     "142",
+     "142",
+     "142",
+     "142",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "150",
+     "150",
+     "150",
+     "150",
+     "149"
+    ]
+   },
+   "pics": [
+    "01-C50d-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50d every bold name starts at one left edge (to half a pixel), numbered or not (BL1: \"the names start in one column\")",
+   "verdict": "PASS",
+   "saw": {
+    "lefts": [
+     940.1
+    ]
+   },
+   "pics": [
+    "01-C50d-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50d every number box the same width, its number centred (within 0.5px)",
+   "verdict": "PASS",
+   "saw": {
+    "widths": [
+     31.1
+    ],
+    "centres": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C50d nothing before the box but the dot; 7px between box and name (the drawing script's measure, ±1)",
+   "verdict": "PASS",
+   "saw": {
+    "gaps": [
+     7
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C50d a line with a home number keeps its age at the right inside the list, on the title's row (the age not pushed off)",
+   "verdict": "PASS",
+   "saw": {
+    "homes": [
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 221.3
+      },
+      "ago": {
+       "right": 1202,
+       "top": 218.3,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 273.1
+      },
+      "ago": {
+       "right": 1202,
+       "top": 270.1,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 324.8
+      },
+      "ago": {
+       "right": 1202,
+       "top": 321.8,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 376.6
+      },
+      "ago": {
+       "right": 1202,
+       "top": 373.6,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 428.4
+      },
+      "ago": {
+       "right": 1202,
+       "top": 425.4,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 480.1
+      },
+      "ago": {
+       "right": 1202,
+       "top": 477.1,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 531.9
+      },
+      "ago": {
+       "right": 1202,
+       "top": 528.9,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 583.7
+      },
+      "ago": {
+       "right": 1202,
+       "top": 580.7,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 635.4
+      },
+      "ago": {
+       "right": 1202,
+       "top": 632.4,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 687.2
+      },
+      "ago": {
+       "right": 1202,
+       "top": 684.2,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 739
+      },
+      "ago": {
+       "right": 1202,
+       "top": 736,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 790.7
+      },
+      "ago": {
+       "right": 1202,
+       "top": 787.7,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 842.5
+      },
+      "ago": {
+       "right": 1202,
+       "top": 839.5,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 894.3
+      },
+      "ago": {
+       "right": 1202,
+       "top": 891.3,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecGiven Plan of 150 · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 946
+      },
+      "ago": {
+       "right": 1202,
+       "top": 943,
+       "w": 28.6
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 997.8
+      },
+      "ago": {
+       "right": 1202,
+       "top": 994.8,
+       "w": 28.6
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecGiven Plan of 150 · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 1049.5
+      },
+      "ago": {
+       "right": 1202,
+       "top": 1046.5,
+       "w": 28.6
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 1101.3
+      },
+      "ago": {
+       "right": 1202,
+       "top": 1098.3,
+       "w": 28.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Saber1 min",
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 1256.6
+      },
+      "ago": {
+       "right": 1202,
+       "top": 1253.6,
+       "w": 28.6
+      }
+     }
+    ]
+   },
+   "pics": [
+    "01-C50d-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50d RECORD: a title that wraps — where its second row starts; how many rows each title takes",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 15",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven View of 15",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ]
+    ]
+   },
+   "pics": [
+    "01-C50d-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C54d the Show buttons one height and on one line (lesson 23b)",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "top": 534,
+      "h": 28,
+      "left": 920.6,
+      "right": 964.6
+     },
+     {
+      "t": "145",
+      "top": 534,
+      "h": 28,
+      "left": 970.6,
+      "right": 1014.7
+     },
+     {
+      "t": "146",
+      "top": 534,
+      "h": 28,
+      "left": 1020.7,
+      "right": 1064.7
+     },
+     {
+      "t": "147",
+      "top": 534,
+      "h": 28,
+      "left": 1070.7,
+      "right": 1114.7
+     },
+     {
+      "t": "149",
+      "top": 534,
+      "h": 28,
+      "left": 1120.7,
+      "right": 1164.8
+     },
+     {
+      "t": "150",
+      "top": 534,
+      "h": 28,
+      "left": 1170.8,
+      "right": 1214.8
+     }
+    ],
+    "mark": {
+     "top": 537,
+     "h": 22
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C51d the Show row is ONE row that slides sideways, never wrapping (D2321)",
+   "verdict": "PASS",
+   "saw": {
+    "showRow": {
+     "sw": 333,
+     "cw": 160,
+     "h": 28,
+     "ox": "auto"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C51d \"↓ N more\" counts down as the list scrolls and goes at its end (as today)",
+   "verdict": "PASS",
+   "saw": {
+    "seen": [
+     "↓ 16 more",
+     "↓ 15 more",
+     "↓ 14 more",
+     "↓ 13 more",
+     "↓ 12 more",
+     "↓ 11 more",
+     "↓ 9 more",
+     "↓ 8 more",
+     "↓ 7 more",
+     "↓ 6 more",
+     "↓ 5 more",
+     "↓ 4 more",
+     "↓ 3 more",
+     "↓ 1 more",
+     null
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C51d a line scrolled into sight has its number, its colour and the same name edge as the lines above",
+   "verdict": "PASS",
+   "saw": {
+    "low": [
+     {
+      "words": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "nameLeft": 940.1,
+      "nameTop": 271.3,
+      "col": {
+       "left": 902,
+       "right": 933.1
+      },
+      "num": {
+       "t": "150",
+       "left": 902,
+       "w": 31.1,
+       "h": 13.5,
+       "centre": 0
+      },
+      "gap": 7,
+      "after": {
+       "t": "149",
+       "left": 986.1,
+       "right": 1017.1,
+       "top": 275.3
+      },
+      "ago": {
+       "right": 1202,
+       "top": 272.3,
+       "w": 28.6
+      },
+      "titleRows": 1,
+      "top": 264.3,
+      "bottom": 316.1
+     },
+     {
+      "words": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Saber1 min",
+      "nameLeft": 940.1,
+      "nameTop": 426.6,
+      "col": {
+       "left": 902,
+       "right": 933.1
+      },
+      "num": {
+       "t": "149",
+       "left": 902,
+       "w": 31.1,
+       "h": 13.5,
+       "centre": 0
+      },
+      "gap": 7,
+      "after": {
+       "t": "142",
+       "left": 1015.9,
+       "right": 1046.9,
+       "top": 430.6
+      },
+      "ago": {
+       "right": 1202,
+       "top": 427.6,
+       "w": 28.6
+      },
+      "titleRows": 1,
+      "top": 419.6,
+      "bottom": 471.4
+     }
+    ],
+    "edge": 940.1
+   },
+   "pics": [
+    "02-C51d-scrolled-to-end.png"
+   ]
+  },
+  {
+   "id": "C51d the page behind never scrolls while the list does (D686)",
+   "verdict": "PASS",
+   "saw": {
+    "y0": 0,
+    "y1": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C51d Saber, six squadrons on: the Show row stays one row; it slides sideways where wider than the list",
+   "verdict": "PASS",
+   "saw": {
+    "showRow": {
+     "sw": 333,
+     "cw": 324,
+     "h": 28,
+     "ox": "auto"
+    },
+    "n": 6
+   },
+   "pics": [
+    "03-C51d-saber-six-on.png"
+   ]
+  },
+  {
+   "id": "C52d beside the approved drawings — NOT COMPARED by script (no drawing-check part list for the bell yet); the host compares by eye and names each difference over ~2px (D1424, D1494)",
+   "verdict": "RECORD",
+   "saw": {
+    "drawings": "e3d, e3h, e3d2"
+   },
+   "pics": []
+  },
+  {
+   "id": "C50p premise: Hunter's list holds numbered lines of 142, 149 and 150 and his own account's lines",
+   "verdict": "PASS",
+   "saw": {
+    "n": 25,
+    "nums": [
+     "142",
+     "142",
+     "142",
+     "142",
+     "142",
+     "142",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "150",
+     "150",
+     "150",
+     "150",
+     "149"
+    ]
+   },
+   "pics": [
+    "08-C50p-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50p every bold name starts at one left edge (to half a pixel), numbered or not (BL1: \"the names start in one column\")",
+   "verdict": "PASS",
+   "saw": {
+    "lefts": [
+     78.1
+    ]
+   },
+   "pics": [
+    "08-C50p-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50p every number box the same width, its number centred (within 0.5px)",
+   "verdict": "PASS",
+   "saw": {
+    "widths": [
+     31.1
+    ],
+    "centres": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C50p nothing before the box but the dot; 7px between box and name (the drawing script's measure, ±1)",
+   "verdict": "PASS",
+   "saw": {
+    "gaps": [
+     7
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C50p a line with a home number keeps its age at the right inside the list, on the title's row (the age not pushed off)",
+   "verdict": "PASS",
+   "saw": {
+    "homes": [
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 216.5
+      },
+      "ago": {
+       "right": 378,
+       "top": 214.3,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 268.3
+      },
+      "ago": {
+       "right": 378,
+       "top": 266.1,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 320
+      },
+      "ago": {
+       "right": 378,
+       "top": 317.8,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 371.8
+      },
+      "ago": {
+       "right": 378,
+       "top": 369.6,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 423.6
+      },
+      "ago": {
+       "right": 378,
+       "top": 421.4,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 475.3
+      },
+      "ago": {
+       "right": 378,
+       "top": 473.1,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 527.1
+      },
+      "ago": {
+       "right": 378,
+       "top": 524.9,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 578.9
+      },
+      "ago": {
+       "right": 378,
+       "top": 576.7,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 630.6
+      },
+      "ago": {
+       "right": 378,
+       "top": 628.4,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 682.4
+      },
+      "ago": {
+       "right": 378,
+       "top": 680.2,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 734.2
+      },
+      "ago": {
+       "right": 378,
+       "top": 732,
+       "w": 21.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrel1 min",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 785.9
+      },
+      "ago": {
+       "right": 378,
+       "top": 783.7,
+       "w": 28.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrel1 min",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 837.7
+      },
+      "ago": {
+       "right": 378,
+       "top": 835.5,
+       "w": 28.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrel1 min",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 889.5
+      },
+      "ago": {
+       "right": 378,
+       "top": 887.3,
+       "w": 28.1
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecGiven Plan of 150 · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 941.2
+      },
+      "ago": {
+       "right": 378,
+       "top": 939,
+       "w": 28.1
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 993
+      },
+      "ago": {
+       "right": 378,
+       "top": 990.8,
+       "w": 28.1
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecGiven Plan of 150 · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 1044.8
+      },
+      "ago": {
+       "right": 378,
+       "top": 1042.5,
+       "w": 28.1
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 1096.5
+      },
+      "ago": {
+       "right": 378,
+       "top": 1094.3,
+       "w": 28.1
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Saber1 min",
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 1251.8
+      },
+      "ago": {
+       "right": 378,
+       "top": 1249.6,
+       "w": 28.1
+      }
+     }
+    ]
+   },
+   "pics": [
+    "08-C50p-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50p RECORD: a title that wraps — where its second row starts; how many rows each title takes",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 15",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven View of 15",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ]
+    ]
+   },
+   "pics": [
+    "08-C50p-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C54p the Show buttons one height and on one line (lesson 23b)",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "top": 530,
+      "h": 28,
+      "left": 59.8,
+      "right": 103.8
+     },
+     {
+      "t": "145",
+      "top": 530,
+      "h": 28,
+      "left": 109.8,
+      "right": 153.8
+     },
+     {
+      "t": "146",
+      "top": 530,
+      "h": 28,
+      "left": 159.8,
+      "right": 203.9
+     },
+     {
+      "t": "147",
+      "top": 530,
+      "h": 28,
+      "left": 209.9,
+      "right": 253.9
+     },
+     {
+      "t": "149",
+      "top": 530,
+      "h": 28,
+      "left": 259.9,
+      "right": 303.9
+     },
+     {
+      "t": "150",
+      "top": 530,
+      "h": 28,
+      "left": 309.9,
+      "right": 354
+     }
+    ],
+    "mark": {
+     "top": 533,
+     "h": 22
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C51p the Show row is ONE row that slides sideways, never wrapping (D2321)",
+   "verdict": "PASS",
+   "saw": {
+    "showRow": {
+     "sw": 334,
+     "cw": 198,
+     "h": 28,
+     "ox": "auto"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C51p \"↓ N more\" counts down as the list scrolls and goes at its end (as today)",
+   "verdict": "PASS",
+   "saw": {
+    "seen": [
+     "↓ 16 more",
+     "↓ 15 more",
+     "↓ 14 more",
+     "↓ 13 more",
+     "↓ 12 more",
+     "↓ 11 more",
+     "↓ 9 more",
+     "↓ 8 more",
+     "↓ 7 more",
+     "↓ 6 more",
+     "↓ 5 more",
+     "↓ 4 more",
+     "↓ 3 more",
+     "↓ 1 more",
+     null
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C51p a line scrolled into sight has its number, its colour and the same name edge as the lines above",
+   "verdict": "PASS",
+   "saw": {
+    "low": [
+     {
+      "words": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "nameLeft": 78.1,
+      "nameTop": 269.3,
+      "col": {
+       "left": 40,
+       "right": 71.1
+      },
+      "num": {
+       "t": "150",
+       "left": 40,
+       "w": 31.1,
+       "h": 13.5,
+       "centre": 0
+      },
+      "gap": 7,
+      "after": {
+       "t": "149",
+       "left": 128.1,
+       "right": 159.2,
+       "top": 270.5
+      },
+      "ago": {
+       "right": 378,
+       "top": 268.3,
+       "w": 28.1
+      },
+      "titleRows": 1,
+      "top": 260.3,
+      "bottom": 312.1
+     },
+     {
+      "words": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Saber1 min",
+      "nameLeft": 78.1,
+      "nameTop": 424.6,
+      "col": {
+       "left": 40,
+       "right": 71.1
+      },
+      "num": {
+       "t": "149",
+       "left": 40,
+       "w": 31.1,
+       "h": 13.5,
+       "centre": 0
+      },
+      "gap": 7,
+      "after": {
+       "t": "142",
+       "left": 159.2,
+       "right": 190.2,
+       "top": 425.8
+      },
+      "ago": {
+       "right": 378,
+       "top": 423.6,
+       "w": 28.1
+      },
+      "titleRows": 1,
+      "top": 415.6,
+      "bottom": 467.4
+     }
+    ],
+    "edge": 78.1
+   },
+   "pics": [
+    "09-C51p-scrolled-to-end.png"
+   ]
+  },
+  {
+   "id": "C51p the page behind never scrolls while the list does (D686)",
+   "verdict": "PASS",
+   "saw": {
+    "y0": 0,
+    "y1": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C51p Saber, six squadrons on: the Show row stays one row; it slides sideways where wider than the list",
+   "verdict": "PASS",
+   "saw": {
+    "showRow": {
+     "sw": 334,
+     "cw": 334,
+     "h": 28,
+     "ox": "auto"
+    },
+    "n": 6
+   },
+   "pics": [
+    "10-C51p-saber-six-on.png"
+   ]
+  },
+  {
+   "id": "C52p beside the approved drawings — NOT COMPARED by script (no drawing-check part list for the bell yet); the host compares by eye and names each difference over ~2px (D1424, D1494)",
+   "verdict": "RECORD",
+   "saw": {
+    "drawings": "e3d-p, e3h-p"
+   },
+   "pics": []
+  },
+  {
+   "id": "C50z premise: Hunter's list holds numbered lines of 142, 149 and 150 and his own account's lines",
+   "verdict": "PASS",
+   "saw": {
+    "n": 25,
+    "nums": [
+     "142",
+     "142",
+     "142",
+     "142",
+     "142",
+     "142",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "149",
+     "150",
+     "150",
+     "150",
+     "150",
+     "149"
+    ]
+   },
+   "pics": [
+    "14-C50z-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50z every bold name starts at one left edge (to half a pixel), numbered or not (BL1: \"the names start in one column\")",
+   "verdict": "PASS",
+   "saw": {
+    "lefts": [
+     633
+    ]
+   },
+   "pics": [
+    "14-C50z-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50z every number box the same width, its number centred (within 0.5px)",
+   "verdict": "PASS",
+   "saw": {
+    "widths": [
+     30.6
+    ],
+    "centres": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C50z nothing before the box but the dot; 7px between box and name (the drawing script's measure, ±1)",
+   "verdict": "PASS",
+   "saw": {
+    "gaps": [
+     7
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C50z a line with a home number keeps its age at the right inside the list, on the title's row (the age not pushed off)",
+   "verdict": "PASS",
+   "saw": {
+    "homes": [
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 267.1
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 264.1,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 318.9
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 315.9,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 370.7
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 367.7,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 422.5
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 419.5,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecPlan of 142 ended · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 474.2
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 471.2,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150142Kestrel149Sat 5 DecGiven Plan of 142 · Sabernow",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 526
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 523,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 577.8
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 574.8,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 629.5
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 626.5,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 681.3
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 678.3,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 733.1
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 730.1,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 784.9
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 781.9,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 836.7
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 833.7,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 888.4
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 885.4,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecPlan of 149 ended · Kestrelnow",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 940.2
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 937.2,
+       "w": 21.6
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecGiven Plan of 150 · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 992
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 989,
+       "w": 28.6
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 1043.8
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 1040.8,
+       "w": 28.6
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecGiven Plan of 150 · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 1095.5
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 1092.5,
+       "w": 28.6
+      }
+     },
+     {
+      "w": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 1147.3
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 1144.3,
+       "w": 28.6
+      }
+     },
+     {
+      "w": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Saber1 min",
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 1302.6
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 1299.6,
+       "w": 28.6
+      }
+     }
+    ]
+   },
+   "pics": [
+    "14-C50z-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C50z RECORD: a title that wraps — where its second row starts; how many rows each title takes",
+   "verdict": "RECORD",
+   "saw": {
+    "rows": [
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150142Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecPlan",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecGiven Pla",
+      1
+     ],
+     [
+      "142149150150Kestrel149Sat 5 DecPlan of 1",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 15",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven View of 15",
+      1
+     ],
+     [
+      "142149150149Kingfisherxl142Sat 5 DecGive",
+      1
+     ],
+     [
+      "142149150HunterSat 5 DecGiven Plan of 14",
+      1
+     ]
+    ]
+   },
+   "pics": [
+    "14-C50z-hunter-three-on.png"
+   ]
+  },
+  {
+   "id": "C54z the Show buttons one height and on one line (lesson 23b)",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "top": 544.8,
+      "h": 27.2,
+      "left": 614,
+      "right": 657.6
+     },
+     {
+      "t": "145",
+      "top": 544.8,
+      "h": 27.2,
+      "left": 663.6,
+      "right": 707.3
+     },
+     {
+      "t": "146",
+      "top": 544.8,
+      "h": 27.2,
+      "left": 713.3,
+      "right": 756.9
+     },
+     {
+      "t": "147",
+      "top": 544.8,
+      "h": 27.2,
+      "left": 762.9,
+      "right": 806.5
+     },
+     {
+      "t": "149",
+      "top": 544.8,
+      "h": 27.2,
+      "left": 812.5,
+      "right": 856.1
+     },
+     {
+      "t": "150",
+      "top": 544.8,
+      "h": 27.2,
+      "left": 862.1,
+      "right": 905.8
+     }
+    ],
+    "mark": {
+     "top": 547.6,
+     "h": 21.6
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C51z the Show row is ONE row that slides sideways, never wrapping (D2321)",
+   "verdict": "PASS",
+   "saw": {
+    "showRow": {
+     "sw": 330,
+     "cw": 161,
+     "h": 27.2,
+     "ox": "auto"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C51z \"↓ N more\" counts down as the list scrolls and goes at its end (as today)",
+   "verdict": "PASS",
+   "saw": {
+    "seen": [
+     "↓ 17 more",
+     "↓ 16 more",
+     "↓ 15 more",
+     "↓ 14 more",
+     "↓ 12 more",
+     "↓ 11 more",
+     "↓ 10 more",
+     "↓ 9 more",
+     "↓ 8 more",
+     "↓ 7 more",
+     "↓ 6 more",
+     "↓ 4 more",
+     "↓ 3 more",
+     "↓ 2 more",
+     "↓ 1 more",
+     null
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C51z a line scrolled into sight has its number, its colour and the same name edge as the lines above",
+   "verdict": "PASS",
+   "saw": {
+    "low": [
+     {
+      "words": "142149150150Kestrel149Sat 5 DecPlan of 150 ended · Mako1 min",
+      "nameLeft": 633,
+      "nameTop": 282.7,
+      "col": {
+       "left": 595.4,
+       "right": 626.1
+      },
+      "num": {
+       "t": "150",
+       "left": 595.4,
+       "w": 30.6,
+       "h": 13.1,
+       "centre": 0
+      },
+      "gap": 7,
+      "after": {
+       "t": "149",
+       "left": 679,
+       "right": 709.7,
+       "top": 286.5
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 283.5,
+       "w": 28.6
+      },
+      "titleRows": 1,
+      "top": 275.5,
+      "bottom": 327.3
+     },
+     {
+      "words": "142149150149Kingfisherxl142Sat 5 DecGiven Plan of 149 · Saber1 min",
+      "nameLeft": 633,
+      "nameTop": 438,
+      "col": {
+       "left": 595.4,
+       "right": 626.1
+      },
+      "num": {
+       "t": "149",
+       "left": 595.4,
+       "w": 30.6,
+       "h": 13.1,
+       "centre": 0
+      },
+      "gap": 7,
+      "after": {
+       "t": "142",
+       "left": 708.9,
+       "right": 739.5,
+       "top": 441.8
+      },
+      "ago": {
+       "right": 895.8,
+       "top": 438.8,
+       "w": 28.6
+      },
+      "titleRows": 1,
+      "top": 430.8,
+      "bottom": 482.6
+     }
+    ],
+    "edge": 633
+   },
+   "pics": [
+    "15-C51z-scrolled-to-end.png"
+   ]
+  },
+  {
+   "id": "C51z the page behind never scrolls while the list does (D686)",
+   "verdict": "PASS",
+   "saw": {
+    "y0": 0,
+    "y1": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C51z Saber, six squadrons on: the Show row stays one row; it slides sideways where wider than the list",
+   "verdict": "PASS",
+   "saw": {
+    "showRow": {
+     "sw": 330,
+     "cw": 324,
+     "h": 27.2,
+     "ox": "auto"
+    },
+    "n": 6
+   },
+   "pics": [
+    "16-C51z-saber-six-on.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

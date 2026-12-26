@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+import { it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from '../ui/UsersPanel'
+import { QualsPage } from '../ui/QualsPage'
+import { useVersion } from '../ui/useStore'
+import { pickSquadron } from '../state/pick'
+import { accountById, accountsLoad, saveAccess, updateAccount } from '../state/accounts'
+import { pageUnit } from '../state/perms'
+import { HOOKS } from '../engine/hooks'
+import { commandStream } from '../command'
+import { PEOPLE } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+
+withThird()
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
+function Live() { useVersion(); return <UsersPanel shown /> }
+const $ = (sel:string) => document.querySelector<HTMLElement>(sel)!
+const click = async (s:string) => { expect($(s), s).toBeTruthy(); await act(async()=>{ fireEvent.click($(s)) }) }
+const open = async (id:string) => click('[data-testid="acc-groups"] .acc-row[data-person="'+id+'"] .acc-tap')
+const pick = async (u:string) => { await act(async()=>{ await pickSquadron(u) }); expect(pageUnit('own')).toBe(u) }
+
+it('D2622 Enable in 149 keeps Check his quals on 149', async () => {
+  signInAs('hunter')
+  await pick('u149')
+  const users=render(<Live />)
+  await open(PID.osprey)
+  await click('#accEdOnOff')
+  expect(accountById(ACCT.osprey)?.on).toBe(false)
+  await open(PID.osprey)
+  await click('#accEdOnOff')
+  expect(accountById(ACCT.osprey)?.on).toBe(true)
+  users.unmount()
+  render(<QualsPage />)
+  const card='[data-testid="back-'+PID.osprey+'"]'
+  expect($(card)?.textContent).toContain('Check his quals')
+  await pick('u142')
+  expect($('#qtbl td.qname[data-person="'+PID.osprey+'"]')).toBeNull()
+  expect($(card)?.textContent).toBeUndefined()
+})

@@ -20,10 +20,12 @@
    your own puck or an admin, and on a Pending card the Upchit path itself.
    This view deliberately ignores the table's filter bar: it is the
    squadron's medical state, not a filtered list (docs/ui-contracts.md). */
+import { escCloses } from './sheetfocus'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PEOPLE, byCrew } from '../engine/people'
 import { onRosterOf } from '../engine/roster'
 import { pageUnit } from '../state/perms'
+import { filedOn } from '../state/inputsqn'
 import { INPUT_TYPES, inpMeta, inpType, leadOf, remarksTyped, defaultAllday } from '../engine/inputs'
 import { medDownAsOf, pendingUpchits, upchitsWithin, medEpisode } from '../engine/medical'
 import { docHas, rowDocIds } from '../state/docs'
@@ -196,7 +198,12 @@ export function MedicalView({ onClose }: { onClose?: () => void }) {
   const mine = (e: any) => onRosterOf(e.person, pageUnit('own'), asOf)
   const down = medDownAsOf(ord).filter(mine).sort(crew)
   const pend = pendingUpchits(ord).filter(mine).sort(crew)
-  const done = upchitsWithin(ord, 30).filter(mine)          // newest first, its own order
+  /* UPCHIT COMPLETE LISTS AN UPCHIT BY THE ROSTER ON ITS FILING DAY (his D2846: "an upchit given by the old squadron" — the
+     K10 root plan §3.1, the planner's reading R1): never the "as of" day's, nor its own date's. An upchit filed before his
+     move stands on his old squadron's tab and not on the new one's; one filed after it — a backdated certificate the new
+     squadron files included (D2845) — on the new one's. A card stands on one tab instead of the other; nothing new is
+     drawn (R10). (state/inputsqn.ts filedOn: its saved-at moment, else its `mod` stamp, else its own date.) */
+  const done = upchitsWithin(ord, 30).filter((e: any) => onRosterOf(e.person, pageUnit('own'), filedOn(e.row) ?? asOf))   // newest first, its own order
 
   /* this person's overlapping-episode documents that are actually on file.
      ROWS feed the pager; the card's count of documents — its title, and the drawing and number from two (D966, D967) — counts FILES (an
@@ -221,15 +228,10 @@ export function MedicalView({ onClose }: { onClose?: () => void }) {
     setInpEdit(t ? { ...seed, type: t, allday: defaultAllday(t) } : seed); notify()
   }
 
-  /* Escape closes the as-of picker, in the capture-phase manner the sibling
-     popups (DocViewer, the input dialog) already use — the keyboard must not
+  /* Escape closes the as-of picker, through the app's one list (ui/sheetfocus.ts) — the keyboard must not
      be the one door this popover ignores. */
-  useEffect(() => {
-    if (!calOpen) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setCalOpen(false) } }
-    document.addEventListener('keydown', onKey, true)
-    return () => document.removeEventListener('keydown', onKey, true)
-  }, [calOpen])
+  const calRef = useRef<HTMLDivElement>(null)
+  useEffect(() => (calOpen ? escCloses(() => calRef.current, () => setCalOpen(false)) : undefined), [calOpen])
 
   return (
     <div className={'inpcal medview' + (onClose ? '' : ' in-page') + (!phone && INPEDIT ? ' med-room' : '')} id="medView">
@@ -273,7 +275,7 @@ export function MedicalView({ onClose }: { onClose?: () => void }) {
           <button type="button" className="med-cal-scrim" aria-label="Close the date picker"
             onClick={() => setCalOpen(false)} />
           {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- the as-of picker hangs from its button over its own scrim, layered in the app's own order on purpose: a <dialog> opened modally would lift it into the browser's top layer above the input window, with its own backdrop and focus trap, and one left open only brings the browser's own dialog look (centred, bordered, white) to undo, adding nothing this panel lacks */}
-          <div className="med-cal" role="dialog" aria-label="Pick the as-of date" style={{ left: calLeft }}>
+          <div className="med-cal" ref={calRef} role="dialog" aria-label="Pick the as-of date" style={{ left: calLeft }}>
             <div className="med-cal-head">
               <button type="button" className="abtn" id="medCalPrev" aria-label="Previous month"
                 onClick={() => setCal(c => c.m === 1 ? { y: c.y - 1, m: 12 } : { y: c.y, m: c.m - 1 })}>‹</button>

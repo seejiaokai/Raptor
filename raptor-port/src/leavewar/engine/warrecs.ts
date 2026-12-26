@@ -16,18 +16,19 @@
 //     the schedule's Unavailable list takes its place, an Inputs-page input the war reads; a stored one is dropped on read,
 //     `isRetiredUna`.)
 // Several can sit on one person/date (a morning bid and an afternoon bid, a
-// worked morning beside an afternoon bid, a refused bid kept as history), so a
+// worked morning beside an afternoon bid, a refused AM beside a pending PM), so a
 // date holds a LIST. What the box shows is derived (`dayview.ts`), never stored.
 //
 // Rules per person/date, enforced by `readRecs` on load and by every writer:
 //   - at most one UNDECIDED request per half (a full-day one takes both);
-//   - at most one refused request per half (a newer refusal replaces the older);
+//   - at most one refused request per half. New leave or a bid overlapping
+//     it takes the whole refusal on that date, never a separate other half (D4069);
 //   - at most one (automatic) credit;
 //   - notices unlimited.
 
 import { formatCell, parseCell, type Portion } from './codes'
 import type { LedgerEntry } from './counters'
-import { AM, PM, FULL, isLeaveCode, isSickCode, portionOf, type Contrib, type RequestState, type Win } from './dayview'
+import { AM, PM, FULL, isLeaveCode, isSickCode, overlaps, portionOf, type Contrib, type RequestState, type Win } from './dayview'
 
 /** ITS PLACE AT ITS ADDRESS ([DB-READINESS] group A, phase 3 — plan §8 P3-CELL-DIFF; the design's `LeaveBid.sortIndex`).
  *  Every record is its own stored row now, so the order of the list at a person/date rides on each record: minted by
@@ -77,8 +78,15 @@ export function requestStamps(r: Pick<RequestRec, 'placedBy' | 'placedAt' | 'dec
 export function requestWords(r: Pick<RequestRec, 'remarks' | 'till' | 'docIds'>): Pick<RequestRec, 'remarks' | 'till' | 'docIds'> {
   return { ...(r.remarks ? { remarks: r.remarks } : {}), ...(r.till !== undefined ? { till: r.till } : {}), ...(r.docIds?.length ? { docIds: [...r.docIds] } : {}) }
 }
-/** at most this many documents on one request */
+/** the most files a bid, or a leave the war approved, takes. It stops only ADDING (D4338): nothing that reads or rewrites one
+ *  cuts its files, so one that already holds more keeps them all. */
 export const MAX_REQ_DOCS = 20
+/** HOW MANY FILES IT WOULD HAVE, WHERE THAT IS TOO MANY (D4338): `wanted` is past the limit and names a file not in `held`,
+ *  those it has now. 0 where it may be saved. */
+export function tooManyFiles(held: readonly string[], wanted: readonly string[]): number {
+  const all = new Set(wanted), had = new Set(held)
+  return all.size > MAX_REQ_DOCS && [...all].some(id => !had.has(id)) ? all.size : 0
+}
 export interface Carried { remarks?: string; lwMoved?: Record<string, string> }
 
 /** WHO GAVE THIS OIL, in the words the squadron reads (owner, 21 Sep 26).
@@ -189,6 +197,60 @@ export function requestWin(code: string): Win {
   const p = parseCell(code)?.portion ?? 'full'
   return p === 'am' ? AM : p === 'pm' ? PM : FULL
 }
+
+// D4069, D4090 — even a partial overlap takes the entire refused request on this date.
+// Use the leave's real hours here, since its box can show just one half across noon.
+export function wouldClear(list: readonly WarRec[], wins: readonly Win[]): RequestRec[] {
+  return list.filter((r): r is RequestRec => isRequest(r) && r.state === 'refused' &&
+    wins.some(w => overlaps(requestWin(r.code), w)))
+}
+
+// Only hours newly covered by leave count, even if one input was split or joined.
+export function addedLeaveHours(after: readonly Win[], covered: readonly Win[]): Win[] {
+  let added = [...after]
+  for (const [start, end] of covered) {
+    added = added.flatMap(([s, e]): Win[] => {
+      if (e <= start || s >= end) return [[s, e]]
+      const rest: Win[] = []
+      if (s < start) rest.push([s, start])
+      if (e > end) rest.push([end, e])
+      return rest
+    })
+  }
+  return added
+}
+
+// D4098 — read one day's command images before pairing decisions. An incoming move
+// is new here even though it kept its id. The caller excludes bids moved elsewhere.
+export function replacedRefusals(before: readonly WarRec[], after: readonly WarRec[], leave: readonly Win[]): RequestRec[] {
+  const wins = [...leave]
+  const prior = new Map(before.filter(isRequest).map(r => [r.id, r]))
+  const kept = new Set(after.map(r => r.id))
+  for (const r of after) {
+    if (!isRequest(r) || r.state === 'refused') continue
+    const old = prior.get(r.id)
+    if (!old || old.state !== r.state || old.code !== r.code) wins.push(requestWin(r.code))
+  }
+  return wouldClear(before, wins).filter(r => !kept.has(r.id))
+}
+
+// A move into the day, a change of hours or a new decision can replace an older refusal.
+// A change of words or stamps cannot. Keep the original records for history and Undo.
+export function settleRefused(before: readonly WarRec[], list: readonly WarRec[]): { list: WarRec[]; removed: RequestRec[] } {
+  const prior = new Map(before.filter(isRequest).map(r => [r.id, r]))
+  const older: RequestRec[] = []
+  const wins: Win[] = []
+  for (const r of list) {
+    if (!isRequest(r)) continue
+    const old = prior.get(r.id)
+    if (r.state === 'refused' && old?.state === 'refused') older.push(r)
+    else if (!old || old.state !== r.state || old.code !== r.code) wins.push(requestWin(r.code))
+  }
+  const removed = wouldClear(older, wins)
+  const gone = new Set<WarRec>(removed)
+  return { list: list.filter(r => !gone.has(r)), removed }
+}
+
 /** The window a credit takes: its work times, else the whole day. Several
  *  spans are joined end to end for the box (their union is what overlaps). */
 export function creditWins(c: CreditRec): Win[] {
@@ -359,7 +421,7 @@ function readRecBody(x: unknown): WarRec | null {
     else if (c?.remarks) r.remarks = c.remarks
     if (typeof x.till === 'boolean') r.till = x.till
     if (Array.isArray(x.docIds)) {
-      const ids = [...new Set((x.docIds as unknown[]).filter((d): d is string => typeof d === 'string' && !!d.trim() && d.length <= 120))].slice(0, MAX_REQ_DOCS)
+      const ids = [...new Set((x.docIds as unknown[]).filter((d): d is string => typeof d === 'string' && !!d.trim() && d.length <= 120))]
       if (ids.length) r.docIds = ids
     }
     /* who placed it and who decided it (M4 8.6) — a request saved before M4 has none and is kept as it is (D401) */
@@ -401,7 +463,7 @@ function readRecBody(x: unknown): WarRec | null {
     /* what the replaced bid carried (M4 9.3a) — a notice saved before M4 has none and is kept as it is (D401) */
     if (typeof x.remarks === 'string' && x.remarks.trim()) n.remarks = x.remarks.slice(0, MAX_CARRIED_REMARK)
     if (Array.isArray(x.docIds)) {
-      const ids = [...new Set((x.docIds as unknown[]).filter((d): d is string => typeof d === 'string' && !!d.trim() && d.length <= 120))].slice(0, MAX_REQ_DOCS)
+      const ids = [...new Set((x.docIds as unknown[]).filter((d): d is string => typeof d === 'string' && !!d.trim() && d.length <= 120))]
       if (ids.length) n.docIds = ids
     }
     if (typeof x.iid === 'string' && x.iid && x.iid.length <= 80) n.iid = x.iid

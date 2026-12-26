@@ -1,0 +1,21 @@
+a283-a-g1b v2 · lot g1b-desk · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\a\g1b-desk · 2026-12-05T03:18:52.397Z
+  signed in ad 
+SETUP {"hunterPlan":["Saved"],"Sidewinder-signin":["Sidewinder can sign in now"],"Sidewinder-plan":["Saved"],"Talisman-signin":["Talisman can sign in now"],"Talisman-plan":["Saved"],"Wildcard-signin":["Wildcard can sign in now"],"Wildcard-plan":["Saved"],"Hunter-tick":{"before":false,"after":true,"saved":true},"Sidewinder-tick":{"before":true,"after":true,"saved":true},"Talisman-tick":{"before":false,"after":true,"saved":true},"Wildcard-tick":{"before":false,"after":true,"saved":true}}
+  [RECORD] setup (g1b): Hunter Plan of 149 + Scheduler tick; Sidewinder, Talisman, Wildcard (142) admins with Plan of 149 + Scheduler tick — Admin → Users and Quals :: {"hunterPlan":["Saved"],"Sidewinder-signin":["Sidewinder can sign in now"],"Sidewinder-plan":["Saved"],"Talisman-signin":["Talisman can sign in now"],"Talisman-plan":["Saved"],"Wildcard-signin":["Wildcard can sign in now"],"Wildcard-plan":["Saved"],"Hunter-tick":{"before":false,"after":true,"saved":true},"Sidewinder-tick":{"before":true,"after":true,"saved":true},"Talisman-tick":{"before":false,"a
+  signed in ad9 
+Fri boxes ["cur=Condor|Falcon|Gannet|Harrier|Heron|Kestrel|Merlin|Osprey|Raven|Shrike","sked=Kestrel|Hunter · 142|Saber · 142|Sidewinder · 142|Talisman · 142|Wildcard · 142","plan=Kestrel|Hunter · 142|Saber · 142|Sidewinder · 142|Talisman · 142|Wildcard · 142","appr=Kestrel|Hunter · 142|Saber · 142|Sidewinder · 142|Talisman · 142|Wildcard · 142"]
+  [PASS] W6 F-S8/A-S2 (desktop): CUR CK Merlin and three long outside names — every name with its number on one row ("Sidewinder · 142" never split), nothing pushed past the page, on the three screens :: {"closedBoxes":["Merlin","Sidewinder · 142","Talisman · 142","Wildcard · 142"],"edit":{"text":"SignedORIGCUR CKMerlinSKED CKSidewinder · 142PLANNEDTalisman · 142APPROVEDWildcard · 142","head":"Signed","chip":"ORIG","names":[{"role":"CUR CK","name":"Merlin","rows":1,"rects":[[743,289,32]],"top":290,"left":699,"right":775,"color":"rgb(182, 192, 203)","bg":"rgba(0, 0, 0, 0)","ws":"nowrap"},{"role":"S
+  signed in ad 
+  [RECORD] set-up (g1b): 149 Monday published by Saber for the phone lot :: {"line":["Kestrel","Saber · 142","Saber · 142","Saber · 142"]}
+  signed in ad 
+Kestrel plan/tick ["Saved"] {"before":true,"after":true,"saved":true}
+  signed in ad9 
+  [RECORD] W7 F-S10: 142 Monday's lists as Kestrel sees them (Plan of 142, Scheduler tick) :: {"picked":true,"inView":"142","sked":["Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge","Hunter","Piston","Ranger","Reaper","Ridge","Saber","Sidewinder","Static","Talisman","Trident","Warden","Wildcard","Kestrel · 149"],"plan":["Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge","Hunter","Piston","Ranger","Reaper","Ridge","Saber","Sidewinder","Static","Talisman","Trident","Warden","Wil
+  [PASS] W7 F-S10: on 142's Monday the SKED CK box and the Signed line read "Kestrel · 149"; Saber and Hunter (142's own) plain, on the three screens :: {"closedBoxes":["Ace","Kestrel · 149","Saber","Hunter"],"edit":["Ace","Kestrel · 149","Saber","Hunter"],"board":["Ace","Kestrel · 149","Saber","Hunter"],"view":["Ace","Kestrel · 149","Saber","Hunter"]}
+  signed in ad 
+state proof 0 ["Ace","Kestrel · 149","Saber","Hunter"] ["Kestrel","Saber · 142","Saber · 142","Saber · 142"]
+  [RECORD] the world read back after a reload before it is copied for the phone :: {"m142":["Ace","Kestrel · 149","Saber","Hunter"],"m149":["Kestrel","Saber · 142","Saber · 142","Saber · 142"]}
+STATE saved C:/Users/User/AppData/Local/Temp/claude/s/215878684019/scratchpad/walk-a/g1b-state.json
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+g1b-desk: 3 PASS · 0 FAIL · 4 RECORD · 0 NOT WALKED

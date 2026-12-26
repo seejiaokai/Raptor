@@ -1,0 +1,6 @@
+gaps-cards v2 · engine chromium · build D:/wt/u6d-dist-726729628
+NOTE Q — R1 A: after one tap on SANS — card gone, saved {"to":"2026-11-19","poOutcome":"overseas"} (was {"to":"2026-11-19","poOutcome":"overseas"})
+NOTE Q — R1 B (the second tap, what B's one tap would give): saved {"to":"2026-11-19","poOutcome":"sans"}
+NOTE Q — A44: sheet top {"x":12,"y":686}, card 1, saved {"to":"2026-11-19","poOutcome":"overseas"}
+
+0 PASS · 0 FAIL · 0 NOT WALKED · 0 browser errors

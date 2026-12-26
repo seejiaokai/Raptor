@@ -28,7 +28,8 @@
    page, so it stands over the Balances and Approvals pages too (the grid card is hidden behind those).
 
    SPEED (docs/performance.md §E): everything here is its own; the grid's rows are not handed a thing that changes with it. */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { isMemberViewBand, subscribeBands, warBand } from '../../state/typing-hold'
 import { FIGURES, memberToday, type Person } from '../engine'
 import type { BalKind } from '../engine/leaveyear'
 import { balanceProblem, balancesLocked, figureCtxOf, getState, leaveFiguresOf } from '../state/store'
@@ -36,7 +37,7 @@ import { FigBox } from './BalancesPage'
 import { figWords, saveTypedFigure } from './balancefigs'
 import { LeaveLine } from './LeaveLine'
 import { datesWords, inYear, pastYears, personLeave, type PwLine, type YearPick } from './personleave'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { usePhone } from './phone'
 import { useVersion } from './useStore'
 import './personwindow.css'
@@ -89,6 +90,7 @@ const PANEL = () => document.querySelector<HTMLElement>('[data-testid="person-wi
    bar; built from the formula on a page at rest, it stood 64 under the grid card at y 200 and its last lines ran below the
    screen's foot — his pick of 29 Oct 26 puts it where the picture has it.) The grid card is hidden behind the Balances
    and Approvals pages, so there the Leave War's page stands in for it. */
+const draggedOff = (p: HTMLElement): boolean => ['--lw-dx', '--lw-dy'].some(v => !!parseFloat(p.style.getPropertyValue(v)))
 function dock(p: HTMLElement): void {
   const grid = document.querySelector('#page-leavewar .mx-outer')?.parentElement
   let r = grid?.getBoundingClientRect()
@@ -115,10 +117,12 @@ function dock(p: HTMLElement): void {
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one man's figures and his leave, drawn to its drawings for an admin, his own or another man's; the branches are who is reading — split, the three could drift from the drawings of record
-export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
+export function PersonWindow({ person, since, asked, hasRow, onClose, onOil, onGo }: {
   person: Person
   /** the moment he last opened his own window before this visit (0 — never); null where nothing is new: another man's */
   since: number | null
+  /** the press that asked for it (Sheet.tsx `asked`) */
+  asked?: unknown
   /** he has a row on the grid — where a leave line can take the grid (a SANS man while SANS is off has none: B12) */
   hasRow: boolean
   onClose: () => void
@@ -130,11 +134,17 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
   const version = useVersion()
   const phone = usePhone()
   const pid = person.id
-  const admin = getState().role === 'admin'
+  /* HELD BY THE SWITCH TO THE MEMBER VIEW IT KEEPS THE FORM IT HAD (his D2389, D2400 — the drawing
+     docs/mock/2026-11-24-msq-new-words/img/w1-*.png: the figure boxes there, greyed by the band). This window opens for the
+     admin of this war that he still is, so his boxes stay under the band instead of turning into a member's plain figures
+     and back at the switch; nothing can be pressed under it (Sheet.tsx, ui/heldro.ts) and the commit gate judges the role
+     in force all the same. */
+  const heldMv = isMemberViewBand(useSyncExternalStore(subscribeBands, warBand, warBand))
+  const admin = heldMv || getState().role === 'admin'
   const locked = balancesLocked()
   const f = leaveFiguresOf(pid)
   /* a box only where he may type (D1203, D1242, D1220): the store's own rule, asked for a figure it would take */
-  const boxes = balanceProblem(pid, 'CCL', 0) === null
+  const boxes = heldMv || balanceProblem(pid, 'CCL', 0) === null
   const thisYear = +memberToday().slice(0, 4)
   /* the picker holds "and ahead" or a past year, never this year's number: "<this year> and ahead" is read from the app's
      today at each draw, so a window left open across midnight into a new year lists that year and ahead, as its label
@@ -153,30 +163,21 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
     if (!p) return
     if (phone) { p.style.left = ''; p.style.top = ''; p.style.bottom = ''; p.style.maxHeight = ''; delete p.dataset.docked; return }
     dock(p)
-    const re = () => dock(p)
+    /* one he has dragged is not docked again as "Not saved" comes or goes: Sheet.tsx moves it only where it is over the warning (D4437) */
+    const re = (e: Event) => { if (!((e as Event & { saveBand?: boolean }).saveBand && draggedOff(p))) dock(p) }
     window.addEventListener('resize', re)
     return () => window.removeEventListener('resize', re)
   }, [phone])
 
   /* THE KEYBOARD (the design guide §3): it opens with the keyboard on the window, so Tab walks it; Escape in a box he has
-     typed in puts the old figure back FIRST (the window's own Escape — Sheet.tsx, on the document's capture — is heard after
-     this one, on the window's), and the next Escape closes it; closing gives the keyboard back to what opened it */
+     typed in puts the old figure back FIRST (`putBack`, asked by Sheet.tsx), and the next Escape closes it; closing gives the keyboard back to what opened it */
   /* what had the keyboard as the window first drew — the first render's value is the one kept */
   const opener = useRef<HTMLElement | null>(typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) ?? document.body : null)
   useEffect(() => {
     const p = PANEL()
     if (p) { p.tabIndex = -1; p.focus({ preventScroll: true }) }
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const a = document.activeElement
-      if (!(a instanceof HTMLInputElement) || !PANEL()?.contains(a) || !a.dataset.dirty) return
-      e.stopPropagation(); e.preventDefault()
-      a.dispatchEvent(new Event('lw-revert'))
-    }
-    window.addEventListener('keydown', esc, true)
     const back = opener.current
     return () => {
-      window.removeEventListener('keydown', esc, true)
       /* only where the keyboard was in the window, or nowhere — a tap on another name keeps the keyboard on that name */
       const at = document.activeElement
       const lost = !at || at === document.body || !at.isConnected || !!PANEL()?.contains(at)
@@ -233,10 +234,10 @@ export function PersonWindow({ person, since, hasRow, onClose, onOil, onGo }: {
   const yearWords = (p: YearPick) => (p.ahead ? `${p.year} and ahead` : String(p.year))
 
   return (
-    <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false}>
+    <Sheet testid="person-window" label={`${name}'s leave`} onClose={onClose} modal={false} asked={asked}>
       <div className="bidsheet-hd">
         <span className="who" data-testid="pw-name">{name}</span>
-        <button className="x" data-testid="pw-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="pw-close" label="Close" />
       </div>
       <div className="m5-body">
         <div className="r7-hd zz-balhd">

@@ -1,0 +1,34 @@
+v1 · lot b-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\c\b-d · 2026-12-05T17:33:30.826Z
+  signed in ad 
+  give Hunter 149 ["Saved"]
+  new 150 (Hunter first admin) ["Saved"] ["142","149","150"]
+  signed in ad2 
+  c45 row 149 open at start? {"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"adm-cat on"}
+  [RECORD] C45 D pick 149, slide=none (EXPECTED per D3360 — RECORD only) :: {"pickOk":true,"notes":[],"whereAfter":{"page":"admin","picked":"149","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"names":["Edit Schedule","View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help","Admin"],"adminCatsRightAfter":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›",
+  [RECORD] C45 D back to 142, slide=none :: {"rows":[["142","rgba(242, 140, 40, 0.16)",false],["149","rgba(212, 175, 55, 0.16)",true],["150","rgba(59, 130, 246, 0.16)",false]],"order":["142","149","150"],"state":{"open":"149","hue":{"v":46,"min":0,"max":359},"light":{"v":52,"min":44,"max":88},"save":{"lit":false},"reset":{"lit":false},"focus":"adm-cat on"},"same149AsBefore":true}
+  signed in ad2 
+  c45 row 149 open at start? {"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"adm-cat on"}
+  [RECORD] C45 D pick 149, slide=hue (EXPECTED per D3360 — RECORD only) :: {"pickOk":true,"notes":[],"whereAfter":{"page":"admin","picked":"149","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"names":["Edit Schedule","View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help","Admin"],"adminCatsRightAfter":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›",
+  [RECORD] C45 D back to 142, slide=hue :: {"rows":[["142","rgba(242, 140, 40, 0.16)",false],["149","rgba(62, 163, 213, 0.16)",true],["150","rgba(59, 130, 246, 0.16)",false]],"order":["142","149","150"],"state":{"open":"149","hue":{"v":200,"min":0,"max":359},"light":{"v":54,"min":54,"max":88},"save":{"lit":true},"reset":{"lit":true},"focus":"adm-cat on"},"same149AsBefore":false}
+  signed in ad2 
+  c45 row 149 open at start? {"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"adm-cat on"}
+  [RECORD] C45 D pick 149, slide=both (EXPECTED per D3360 — RECORD only) :: {"pickOk":true,"notes":[],"whereAfter":{"page":"admin","picked":"149","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"names":["Edit Schedule","View-only Sched","Inputs","Quals","Logic","Leave War","Tracker","Help","Admin"],"adminCatsRightAfter":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wave template","DataStorage & cleanup›",
+  [RECORD] C45 D back to 142, slide=both :: {"rows":[["142","rgba(242, 140, 40, 0.16)",false],["149","rgba(79, 171, 217, 0.16)",true],["150","rgba(59, 130, 246, 0.16)",false]],"order":["142","149","150"],"state":{"open":"149","hue":{"v":200,"min":0,"max":359},"light":{"v":58,"min":54,"max":88},"save":{"lit":true},"reset":{"lit":true},"focus":"adm-cat on"},"same149AsBefore":false}
+  signed in ad2 
+  [RECORD] C46 D bell line tapped with a slide open (card 125 open — RECORD) :: {"tapped":true,"notes":[],"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"blocked":false}
+  [RECORD] C46 D back on Display :: {"state":{"open":"149","hue":{"v":200,"min":0,"max":359},"light":{"v":54,"min":54,"max":88},"save":{"lit":true},"reset":{"lit":true},"focus":"adm-cat on"},"row149":"rgba(62, 163, 213, 0.16)","openRows":["149"]}
+  signed in ad 
+  new 150 [] ["142","149","150"]
+  new 145 [] ["142","145","149","150"]
+  [PASS] C47 D four rows order :: {"order":["142","145","149","150"],"menu":["142","145","149","150"]}
+  [PASS] C47 D 149 and 150 keep their colours; 150 still blue; 145 unlike the three :: {"c142":"rgb(242, 140, 40)","c145":"rgb(59, 227, 143)","c149":"rgb(212, 175, 55)","c150":"rgb(59, 130, 246)","before3":[["142","rgb(242, 140, 40)"],["149","rgb(212, 175, 55)"],["150","rgb(59, 130, 246)"]]}
+  [PASS] C47 D 145 saved colour worn on its Show button; preview Show row in the real Show row order :: {"showReal":[["142",true,"rgb(242, 140, 40)"],["145",true,"rgb(232, 94, 232)"],["149",true,"rgb(212, 175, 55)"],["150",true,"rgb(59, 130, 246)"]],"previewBoxes":[],"savedRow145":"rgb(232, 94, 232)","pvSlid":[],"lines":[]}
+  signed in ad 
+  new 150 [] ["142","149","150"]
+  [PASS] C48 D 150 listed after 149 on its own colour :: {"rows":[["142","rgb(242, 140, 40)"],["149","rgb(212, 175, 55)"],["150","rgb(59, 130, 246)"]],"undo":{"title":"Undo — adding a squadron","disabled":false}}
+  [PASS] C48 D Undo of + New squadron with a slide open :: {"undoBefore":{"title":"Undo — adding a squadron","disabled":false},"notes":["Undid: adding a squadron"],"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"SquadronsPlaces›"},"rows":[],"previewBoxes":[],"previewBefore":[],"savedBefore":"rgb(60, 246, 60)","state":{"open":null,"hue":null,"light":null,"save":null,"reset":null,"focus":"BODY"},"pageOk":{"
+  [RECORD] C48 D (a) Redo: 150's colour :: {"notes":["Redid: adding a squadron"],"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"SquadronsPlaces›"},"row150present":false,"savedWas":"rgb(60, 246, 60)","startWas":"rgb(59, 130, 246)","menu":["142","149","150"]}
+  [RECORD] C48 D (b) Undo, save 149, Redo: 150's colour :: {"notes":["Redid: adding a squadron"],"redoState":{"title":"Redo","disabled":true},"rows":[["142","rgb(242, 140, 40)"],["149","rgb(62, 163, 213)"],["150","rgb(59, 130, 246)"]],"menu":["142","149","150"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+b-d: 6 PASS · 0 FAIL · 10 RECORD · 0 NOT WALKED

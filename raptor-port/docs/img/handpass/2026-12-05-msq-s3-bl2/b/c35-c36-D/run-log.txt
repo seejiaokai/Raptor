@@ -1,0 +1,9 @@
+v2 · lot c35-c36-D · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c35-c36-D · 2026-12-05T17:32:52.540Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  world: 150 made ["Saved"] ["142","149","150"]
+  signed in ad2 
+  [RECORD] C36-D-show-off-states :: {"colours":{"142":"rgb(203, 116, 247)","149":"rgb(54, 212, 54)","150":"rgb(246, 122, 60)"},"a":{"label":"149 off","bell":{"show":[["142",true,"rgb(203, 116, 247)","rgba(203, 116, 247, 0.16)"],["149",false,"rgb(182, 192, 203)","rgb(26, 31, 38)"],["150",true,"rgb(246, 122, 60)","rgba(246, 122, 60, 0.16)"]],"nums":[[null,null,null],[null,null,null]]},"rows":["142","149","150"],"swatches":["rgb(203, 1
+  [PASS] C36-D-display-keeps-all-rows-142-first :: {"rows":[["142","149","150"],["142","149","150"],["142","149","150"],["142","149","150"]]}
+  [PASS] C36-D-off-button-plain-grey :: {"off149":["149",false,"rgb(182, 192, 203)","rgb(26, 31, 38)"]}
+  lot end

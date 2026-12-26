@@ -1,0 +1,6 @@
+a283-c-badge2 v1 · lot badge2-before · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\badge2-before · 2026-12-05T03:03:23.424Z
+  signed in us 
+  [RECORD] (a) BEFORE BL3 — RECORD: Ranger's own "Member" label on 142 at rest and under the mouse :: {"rest":{"words":"Ranger · Member","tag":"SPAN","cls":"abtn rolechip","cursor":"pointer","border":"1px rgb(42, 49, 58)","bg":"rgb(26, 31, 38)","color":"rgb(241, 244, 247)","filter":"none"},"hov":{"words":"Ranger · Member","tag":"SPAN","cls":"abtn rolechip","cursor":"pointer","border":"1px rgb(57, 66, 77)","bg":"rgb(26, 31, 38)","color":"rgb(241, 244, 247)","filter":"none"},"pics":["02-ranger-142-m
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+badge2-before: 1 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

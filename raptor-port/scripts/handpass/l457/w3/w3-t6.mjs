@@ -1,0 +1,27 @@
+// w3-t6 v1: A40 - the chart question: drag in layout edit mode, read the save pill, pick 149 and watch for the question
+import { mk, done, closeAll, signIn, signOut, as, go, pick, vis, sleep, say, J, shot, hit, users, noteNow, curPage, save, load, barSq, badge, offered, openPicker, pickRow } from './w3-h.mjs'
+say('w3-t6 v1')
+const s = await mk({ state: load() })
+const pill = async () => J(await s.page.evaluate(() => [...document.querySelectorAll('#saveStatus, .savepill, [id*=save], [class*=saved]')].filter(e => e.getBoundingClientRect().width > 1).map(e => e.id + '|' + e.textContent.trim().slice(0, 40))))
+const txt = async () => await s.page.evaluate(() => document.body.innerText.match(/Save them[^\n]*|Discard them|Stay[^\n]*/g))
+const acg3 = async () => J(await s.page.evaluate(() => { const g = document.querySelector('g[data-id="ACG-03"]'); const b = g && g.getBoundingClientRect(); return b && [Math.round(b.x), Math.round(b.y)] }))
+try {
+  await signIn(s, 'ad2'); await go(s, 'tracker'); await sleep(1800)
+  say('ACG-03 at start', await acg3(), 'pill', await pill())
+  await hit(s, '#sylMenuBtn', 600); await s.page.getByText('Edit chart layout').click(); await sleep(900)
+  const b = await s.page.locator('g[data-id="ACG-03"]').first().boundingBox()
+  await s.page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await s.page.mouse.down()
+  await s.page.mouse.move(b.x + b.width / 2 - 60, b.y + b.height / 2 + 20, { steps: 8 }); await s.page.mouse.up(); await sleep(900)
+  say('after drag ACG-03', await acg3(), 'pill', await pill())
+  await openPicker(s); await sleep(300)
+  await hit(s, pickRow(s, '149'), 150); await shot(s, 't6-01-150ms')
+  say('text at 150ms:', J(await txt()))
+  await sleep(1200); await shot(s, 't6-02-settled')
+  say('text settled:', J(await txt()), 'bar', await barSq(s), 'page', await curPage(s))
+  await openPicker(s); await hit(s, pickRow(s, '142'), 1500)
+  await go(s, 'tracker'); await sleep(1500)
+  say('back on 142: bar', await barSq(s), 'ACG-03', await acg3(), 'pill', await pill())
+  await shot(s, 't6-03-back-142')
+} catch (e) { say('ERROR', e.message.split('\n')[0]); await shot(s, 't6-error').catch(() => {}) }
+say('errs', J(s.errs))
+await done(s); await closeAll()

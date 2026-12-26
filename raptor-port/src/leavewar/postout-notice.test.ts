@@ -9,8 +9,10 @@
    fourteen days; an admin's member view hides the line; the gate refuses a forged line; the tap's landing.
 
    Every set-up goes through the production doors: the Post out sheet's writer (postOut), the pass (runPoOutcomes), Admin →
-   Users' account writer (updateAccount), the top bar's Undo (globalUndo), the bell's line tap (openNotice). Runs in the
-   Leave War project (a hostile time zone). */
+   Users' account writer (updateAccount), the top bar's Undo (globalUndo), the bell's line tap (openNotice) — save the
+   "off the manpower" posting: since his D3164 (3 Dec 26) no door makes one, and one already stored is practice data (D56)
+   the bell still reads, so it is written with the store (`storedNone`). Runs in the Leave War project (a hostile time
+   zone). */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
@@ -27,7 +29,7 @@ import { NOTICES, noticesFor, noticeWords, noticeLive, allNoticesFor, type Notic
 import { unreadFor } from '../state/noticeseen'
 import { CURPAGE, ADMINOPEN, clearAdminOpen } from '../state/view'
 import { openNotice } from '../ui/topstate'
-import { getState, initStore as lwInitStore, lwHistInit, setPeople } from './state/store'
+import { getState, initStore as lwInitStore, lwHistInit, setPeople, setPostOut } from './state/store'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { postOut, runPoOutcomes, undoPostOut, wireLeaveWarSync, installPostingClock } from './sync'
@@ -223,10 +225,15 @@ describe('midnight with the app left open and untouched (the walk’s C5 — D15
   })
 })
 
-describe('"off the manpower" — nothing runs, so each admin\'s bell works the line out (D1690)', () => {
+/* A posting with no choice: no door makes one since his D3164 (3 Dec 26 — the posting door refuses it); one already
+   stored is practice data (D56) whose line each admin's bell still works out, so the cases about it write it with the
+   store. */
+const storedNone = (id: string, from: string) => { expect(setPostOut(id, from, 'none'), 'stored with no choice (practice data)').toBe(true); raptorNotify() }
+
+describe('"off the manpower" — a posting stored with no choice (practice data, D56): nothing runs, so each admin\'s bell works the line out (D1690)', () => {
   const lineFor = (pid: string) => allNoticesFor(pid).filter(n => (n.what || [])[0]?.k === 'po')
   it('before its date nothing; from its date one line an admin, never stored; fourteen days later, gone', () => {
-    expect(postOut('bane', PO, 'none')).toBe(true)
+    storedNone('bane', PO)
     expect(lineFor('stiff')).toEqual([])
     reach(); runPoOutcomes()
     expect(NOTICES.filter(n => (n.what || [])[0]?.k === 'po'), 'not stored').toEqual([])
@@ -323,8 +330,8 @@ describe('more than one posting date in one run, and an admin’s own posting', 
     expect(poLines('rocky')).toEqual([])
     expect(poLines('stiff')).toHaveLength(1)
   })
-  it('an admin posted off the manpower is not told of it either (the line his bell works out)', () => {
-    expect(postOut('rocky', PO, 'none')).toBe(true)
+  it('an admin whose posting is stored with no choice (practice data, D56) is not told of it either (the line his bell works out)', () => {
+    storedNone('rocky', PO)
     reach()
     expect(allNoticesFor('rocky').filter(n => (n.what || [])[0]?.k === 'po')).toEqual([])
     expect(allNoticesFor('stiff').filter(n => (n.what || [])[0]?.k === 'po')).toHaveLength(1)

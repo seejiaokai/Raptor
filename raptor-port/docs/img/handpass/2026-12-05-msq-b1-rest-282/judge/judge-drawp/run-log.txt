@@ -1,0 +1,10 @@
+a282 judge-draw v1 · lot judge-drawp · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\judge\judge-drawp · 2026-12-04T21:50:40.170Z
+  signed in ad 
+  signed in ad9 
+  signed in ad2 
+  signed in ad 
+  [RECORD] draw p: Saber, three on, unread :: {"g":["Saved"],"sab":true,"lines":["142|Duty / Wed 9 Dec / You were added · Hunter||U","149|Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel|142|U"],"show":["142:rgb(242, 140, 40)","149:rgb(212, 175, 55)","150:rgb(59, 130, 246)"]}
+  [RECORD] draw p: one line read :: {"lines":["142|Duty / Wed 9 Dec / You were added · Hunter|r","149|Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel|U"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+judge-drawp: 1 PASS · 0 FAIL · 2 RECORD · 0 NOT WALKED

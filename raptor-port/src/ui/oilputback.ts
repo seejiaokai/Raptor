@@ -43,6 +43,8 @@ export function oilPutBackWatch(di: number): () => number {
     if (a < lo) lo = a
     if (b > hi) hi = b
   }
+  /* (the squadron's fact, whoever does the replacing: an input he may not answer himself was still put back, and is counted
+     — row 23, 22 Dec 26) */
   const openNow = () => new Map(oilOpenOn(lo, hi, UNIT).map(o => [o.iid, o.days] as const))
   const openWas = openNow()
   const stood = new Set(mine.filter((x: any) => stands(x) && openWas.has(String(inpId(x)))).map((x: any) => String(inpId(x))))

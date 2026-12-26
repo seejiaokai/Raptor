@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+/* SECURITY READER — U3 fix round 2, R2-1 pushed on the roads the readers' own proofs did not take: a short row put away
+   by a Filter tick (not the search), and by leaving Admin → Users (`shown` false), while the man's People standing flips
+   unseen; and a row pressed on People whose Plan is lowered to View while put away. Each asks: does the row come back
+   open with a pick whose Save reaches a right the screen did not show? */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { useState } from 'react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { changedWhileOpenWords } from './useraccess-model'
+import { accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { todayIso, unitsLoad } from '../state/units'
+import { notify } from '../state/store'
+import { pickSquadron } from '../state/pick'
+import { HOOKS } from '../engine/hooks'
+import { seatOf, SEAT_TICKS } from './usersfilter-model'
+import { clearToast } from './toast'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+withThird()
+afterEach(() => { cleanup(); clearToast() })
+
+let setShownOut: (v: boolean) => void = () => {}
+function Live() { useVersion(); const [s, setS] = useState(true); setShownOut = setS; return <UsersPanel shown={s} /> }
+const reload = () => { unitsLoad(); accountsLoad() }
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+const fold = (u: string) => `[data-testid="acc-folds"] [data-fold="${u}"]`
+const under = (u: string, pid: string) => `[data-testid="acc-folds"] .acc-list[data-unit="${u}"] .acc-row[data-person="${pid}"]`
+const onPeople = (pid: string) => `[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`
+function page() {
+  const r = render(<Live />)
+  const $ = (s: string) => r.container.querySelector(s) as HTMLElement | null
+  const click = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
+  return { $, click }
+}
+const otherSeat = () => SEAT_TICKS.find(s => s !== seatOf(PID.hunter))!
+
+async function openUnder142WithView() {
+  signInAs('kestrel')
+  expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } }), 'setup: Kestrel ends Hunter\'s Plan of 149').toBeNull(); reload()
+  const p = page()
+  expect(p.$(onPeople(PID.hunter)), 'premise: Hunter is not on People').toBeNull()
+  await p.click(fold('u142'))
+  await p.click(`${under('u142', PID.hunter)} .acc-tap`)
+  await p.click('.acc-edit[data-short="1"] [data-line="view"]')
+  expect(p.$('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), 'premise: View picked').toBe('true')
+  return p
+}
+async function giveUnseenAndBack(p: ReturnType<typeof page>, back: () => Promise<void>) {
+  await act(async () => { expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'plan' } }))).toBeNull(); reload(); notify() })
+  expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: Plan of 149 given unseen').toBe('admin')
+  vi.mocked(HOOKS.toast).mockClear()
+  await back()
+  const reopened = !!p.$('.acc-edit')
+  if (p.$('#accEdSave')) await p.click('#accEdSave')
+  reload()
+  return { reopened, held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }
+}
+
+describe('security — R2-1 on the other ways a row is put away', () => {
+  it('put away by a Seat tick, Plan given unseen, tick cleared: closed, the Plan stands, no note', async () => {
+    const p = await openUnder142WithView()
+    await p.click('#accFilter')
+    await p.click(`#accFilterPanel [data-ftick="seat:${otherSeat()}"]`)
+    expect(p.$('.acc-edit'), 'premise: put away by the tick').toBeNull()
+    const r = await giveUnseenAndBack(p, async () => { await p.click(`#accFilterPanel [data-ftick="seat:${otherSeat()}"]`) })
+    expect(r).toEqual({ reopened: false, held: 'admin', note: 0 })
+  })
+  it('put away by leaving Admin → Users, Plan given unseen, Users shown again: closed, the Plan stands, no note', async () => {
+    const p = await openUnder142WithView()
+    await act(async () => { setShownOut(false) })
+    const r = await giveUnseenAndBack(p, async () => { await act(async () => { setShownOut(true) }) })
+    expect(r).toEqual({ reopened: false, held: 'admin', note: 0 })
+  })
+  it('pressed on People (Plan holder), None picked to end the Plan, put away; another admin lowers it to View; back: closed, View stands', async () => {
+    signInAs('kestrel')
+    const p = page()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: Hunter holds Plan of 149').toBe('admin')
+    await p.click(`${onPeople(PID.hunter)} .acc-tap`)
+    await p.click('.acc-edit[data-short="1"] [data-line="none"]')
+    expect(p.$('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved')).toBe('true')
+    await act(async () => { setShownOut(false) })
+    await act(async () => { expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'view' } }))).toBeNull(); reload(); notify() })
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { setShownOut(true) })
+    const reopened = !!p.$('.acc-edit')
+    if (p.$('#accEdSave')) await p.click('#accEdSave')
+    reload()
+    expect({ reopened, held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }).toEqual({ reopened: false, held: 'view', note: 0 })
+  })
+})

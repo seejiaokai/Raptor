@@ -1,0 +1,15 @@
+pinned-pinch v1
+users142-top pinch out, mid-pinch: 2 pinned parts, 0 leak points
+users142-top pinch out, after the lift: 2 pinned parts, 0 leak points
+users142-top pinch in, mid-pinch: 2 pinned parts, 0 leak points
+users142-top pinch in, after the lift: 2 pinned parts, 0 leak points
+users142-mid pinch out, mid-pinch: 2 pinned parts, 0 leak points
+users142-mid pinch out, after the lift: 2 pinned parts, 0 leak points
+users142-mid pinch in, mid-pinch: 2 pinned parts, 0 leak points
+users142-mid pinch in, after the lift: 2 pinned parts, 0 leak points
+users142-filter pinch out, mid-pinch: 3 pinned parts, 0 leak points
+users142-filter pinch out, after the lift: 3 pinned parts, 0 leak points
+users142-filter pinch in, mid-pinch: 3 pinned parts, 0 leak points
+users142-filter pinch in, after the lift: 3 pinned parts, 0 leak points
+DONE
+exit 0

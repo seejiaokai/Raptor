@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Question cards — 4 questions</title>
+<style>
+/* VOICE: plain, short, his question-card shape (title question, example, what he sees, A / B one line each).
+   IDEA: the app's own question card — each choice a card of its own. PICTURE: the real app, cropped, the place ringed.
+   COLOUR and TYPE: the app's dark ground and its cyan; system letters. LAYOUT: one calm column, pictures inside their choice. */
+:root{color-scheme:dark;--bg:#0e1116;--card:#161b22;--line:#2a313b;--ink:#e8edf3;--dim:#9aa6b2;--cy:#38c6e8;--rec:#123a46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:24px max(4vw,14px) 60px}
+h1{font-size:30px;line-height:1.1;margin:4px 0 6px}
+.sub{color:var(--dim);margin:0 0 18px}
+.now{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:28px}
+.now h2{font-size:17px;margin:0 0 8px}
+.now ol{margin:0;padding-left:0;list-style:none}
+.now li{padding:6px 0;border-top:1px solid var(--line)}.now li:first-child{border-top:0}
+.now a{color:var(--cy)}
+.tag{display:inline-block;font-weight:700;color:#06222b;background:var(--cy);border-radius:6px;padding:0 7px;margin-right:6px;font-size:14px}
+section.q{border-top:2px solid var(--line);padding-top:22px;margin-top:30px}
+section.q h2{font-size:22px;line-height:1.2;margin:0 0 10px}
+p{margin:6px 0}
+.ex b{color:var(--ink)}.ex{color:#cfd7e0}
+.today{color:var(--dim);font-size:15px;margin-top:12px}
+figure{margin:10px 0}
+figure img{display:block;width:100%;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+figure.ph img{max-width:360px}
+figcaption{color:var(--dim);font-size:14px;margin-top:4px}
+.pair{display:flex;gap:12px;flex-wrap:wrap}.pair figure{flex:1 1 260px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
+.ch{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card)}
+.ch.rec{border-color:var(--cy);background:linear-gradient(var(--rec),var(--card) 70%)}
+.ch h3{font-size:17px;margin:0 0 6px}
+.ch h3 .l{color:var(--cy);margin-right:4px}
+.ch label{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:15px;color:var(--dim);cursor:pointer}
+.ch input{width:20px;height:20px;accent-color:var(--cy)}
+.reply{position:sticky;bottom:0;background:#0b0e12ee;border-top:1px solid var(--line);padding:10px max(4vw,14px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.reply code{font-size:16px;color:var(--ink)}
+.reply button{font:inherit;font-weight:600;background:var(--cy);color:#06222b;border:0;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+#zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:9;padding:12px}
+#zoom img{max-width:100%;max-height:85vh;border-radius:8px}
+#zoom button{margin-top:10px;font:inherit;font-weight:600;background:var(--cy);color:#06222b;border:0;border-radius:8px;padding:8px 18px;min-height:44px}
+</style></head><body>
+<main>
+<h1>Question cards: four questions</h1>
+<p class="sub">From the build of your rule "a question card closes on a tap off it, as its Cancel". The red ring marks where the tap lands. Nothing on this page is saved anywhere — pick, then copy the line at the foot.</p>
+
+<div class="now"><h2>Look at now — each with my recommendation</h2><ol>
+<li><span class="tag">R1</span>A tap off a question card closes it only; the button you tapped is not pressed. <b>Recommend A, as built.</b> <a href="#r1">Pictures</a></li>
+<li><span class="tag">F37</span>Adding an input by keyboard with "Close it and lose them?" up: the OIL question's first click should count. <b>Recommend A, a small fix.</b> <a href="#f37">Pictures</a></li>
+<li><span class="tag">A44</span>A second finger can drag the sheet while one rests on a card; nothing is saved. <b>Recommend A, leave it.</b> <a href="#a44">Pictures</a></li>
+<li><span class="tag">R2</span>The Users Filter's ticks stay when a jump would hide only some people, or on Users itself. <b>Recommend A, as built.</b> <a href="#r2">Pictures</a></li>
+</ol></div>
+
+<section class="q" id="r1">
+<h2><span class="tag">R1</span>A question card is up and you tap another button. Should that tap only close the card?</h2>
+<p class="ex"><b>Example:</b> on the Leave War, a scheduler (admin) opens Relay's (WSO) Post out sheet and taps Delete. "Delete Relay?" hangs from it. They change their mind and tap SANS. This happens whenever someone changes their mind with a card up.</p>
+<figure class="ph"><img src="img/Q-R1-1-card-up-tap-sans.png" alt="The Post out sheet with Delete Relay? up, a red ring on the uncovered part of SANS"><figcaption>The card up; the tap lands on SANS (ringed).</figcaption></figure>
+<div class="choices">
+<div class="ch rec"><h3><span class="l">A</span>Recommended — the tap only closes the card (as built)</h3>
+<p>SANS is not picked; tap it again to pick it. A tap meant to get rid of the card never saves or deletes something by accident. The same in an input's window: a tap on a text box closes the card, a second tap puts the cursor in.</p>
+<figure class="ph"><img src="img/Q-R1-A-after-one-tap.png" alt="After one tap: the card gone, Overseas Sqn still picked, SANS not picked"><figcaption>After one tap: the card gone, the posting as it was, SANS not picked.</figcaption></figure>
+<label><input type="radio" name="R1" value="A"> R1 A</label></div>
+<div class="ch"><h3><span class="l">B</span>The tap closes the card and presses SANS too</h3>
+<p>One tap fewer, but a stray tap beside the card can save a change.</p>
+<figure class="ph"><img src="img/Q-R1-B-sans-picked.png" alt="SANS picked, the line reads On 20 Nov: becomes SANS"><figcaption>What B's one tap would give: SANS picked and saved.</figcaption></figure>
+<label><input type="radio" name="R1" value="B"> R1 B</label></div>
+</div>
+</section>
+
+<section class="q" id="f37">
+<h2><span class="tag">F37</span>"Close it and lose them?" is up, you add the input with the keyboard, and the OIL question opens. Should your first click on it count?</h2>
+<p class="ex"><b>Example:</b> at the desk, a scheduler (admin) fills a new input for Ranger (pilot) on Sat 18 Jul and presses ✕ by mistake. "Close it and lose them?" appears. They press Tab to Add and Enter. The OIL question opens with the ✕ card still up. Rare: only with the keyboard.</p>
+<figure><img src="img/Q-F37-1-both-up-press-yes.png" alt="The OIL question and the Close it and lose them card both up, Yes: credit HO ringed"><figcaption>Today: both up. The first click on "Yes: credit HO" only closes the ✕ card; a second click picks Yes.</figcaption></figure>
+<div class="choices">
+<div class="ch rec"><h3><span class="l">A</span>Recommended — pressing Add closes "lose them?" at once</h3>
+<p>You chose to add, so that question is over. Your first click on the OIL question picks its answer.</p>
+<figure><img src="img/Q-F37-3-yes-picked.png" alt="The OIL question alone, Yes: credit HO picked"><figcaption>What A gives after one click: Yes picked, the ✕ card gone.</figcaption></figure>
+<label><input type="radio" name="F37" value="A"> F37 A</label></div>
+<div class="ch"><h3><span class="l">B</span>Leave it as built — two clicks</h3>
+<p>The first click closes the ✕ card, the second answers. Nothing wrong is saved either way.</p>
+<figure><img src="img/Q-F37-2-after-one-press.png" alt="After one click: the ✕ card gone, Yes not picked"><figcaption>After one click today: the ✕ card gone, nothing picked yet.</figcaption></figure>
+<label><input type="radio" name="F37" value="B"> F37 B</label></div>
+</div>
+</section>
+
+<section class="q" id="a44">
+<h2><span class="tag">A44</span>One finger rests on a question card while a second finger drags the sheet. Should the sheet move?</h2>
+<p class="ex"><b>Example:</b> on a phone, a scheduler (admin) has "Delete Relay?" up, a thumb resting on the card, and drags the sheet's top bar with another finger. Very rare.</p>
+<div class="pair">
+<figure class="ph"><img src="img/Q-A44-1-two-fingers.png" alt="Two red rings: one on the card's words, one on the sheet's top bar"><figcaption>Before: one finger on the card, one on the sheet's bar.</figcaption></figure>
+<figure class="ph"><img src="img/Q-A44-2-sheet-moved.png" alt="The sheet lower down, the card still up, the grid zoomed out"><figcaption>Today, after: the sheet slid down and the grid zoomed out, as a pinch does. The card stays up; nothing saved or deleted.</figcaption></figure>
+</div>
+<div class="choices">
+<div class="ch rec"><h3><span class="l">A</span>Recommended — leave it as built</h3>
+<p>Nothing is saved or deleted. A one-finger drag with the card up is already stopped. Fixing this adds to the part of the app that needed five rounds of fixes.</p>
+<label><input type="radio" name="A44" value="A"> A44 A</label></div>
+<div class="ch"><h3><span class="l">B</span>Hold the sheet and the grid still while a finger rests on a card</h3>
+<p>Nothing moves until both fingers are off. More to build and check.</p>
+<label><input type="radio" name="A44" value="B"> A44 B</label></div>
+</div>
+</section>
+
+<section class="q" id="r2">
+<h2><span class="tag">R2</span>The Users Filter is narrowing the list. When should a jump clear its ticks?</h2>
+<p class="ex"><b>Example:</b> Hunter (admin) has ticked the Filter on Admin → Users to hide two seats. Later, on the Squadrons page, Hunter presses "People" under Users. Your rule: ticks that would hide everyone in the group go. This question is the other cases.</p>
+<div class="choices">
+<div class="ch rec"><h3><span class="l">A</span>Recommended — keep the ticks unless they hide everyone (as built)</h3>
+<p>Ticks hiding only some people stay, and on Users itself a jump never touches them. They are the admin's own choice, and "Filter · 2" and "Clear" stay in sight.</p>
+<figure><img src="img/Q-R2-1-some-hidden.png" alt="People 59, Showing 56 of 59, Clear; Filter 2 ringed"><figcaption>Jumped from Squadrons: 3 of 59 hidden, so the ticks stay.</figcaption></figure>
+<figure><img src="img/Q-R2-2-on-users.png" alt="On Users itself, People pressed: Filter 3, Showing 0 of 59, Nobody matches"><figcaption>On Users itself: People pressed, the ticks stay — "Showing 0 of 59 · Clear".</figcaption></figure>
+<label><input type="radio" name="R2" value="A"> R2 A</label></div>
+<div class="ch"><h3><span class="l">B</span>Any jump clears every tick</h3>
+<p>Simpler to say, but an admin loses a filter they set on purpose each time they jump.</p>
+<label><input type="radio" name="R2" value="B"> R2 B</label></div>
+</div>
+</section>
+</main>
+<div class="reply"><code id="line">Pick an answer for each question</code><button id="copy" type="button">Copy</button></div>
+<div id="zoom" role="dialog" aria-label="Picture"><button type="button" id="zclose">Close</button></div>
+<script>{
+const names=['R1','F37','A44','R2'],line=document.getElementById('line')
+const upd=()=>{const p=names.map(n=>{const c=document.querySelector('input[name="'+n+'"]:checked');return c?n+' '+c.value:null}).filter(Boolean);line.textContent=p.length?p.join(' · '):'Pick an answer for each question'}
+document.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',upd))
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(line.textContent);document.getElementById('copy').textContent='Copied'}catch(e){document.getElementById('copy').textContent='Select the line to copy'}})
+const z=document.getElementById('zoom'),zi=document.createElement('img');z.prepend(zi)
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.style.display='flex'}))
+document.getElementById('zclose').addEventListener('click',()=>{z.style.display='none'})
+}</script>
+</body></html>

@@ -13,19 +13,21 @@
    - DELETE of a grade people hold asks first, naming how many; they become "No grade" from today, the 1 Jans before keep
      what it added (reading 11), and Undo brings it back (`deleteGrade`). One nobody holds goes at once.
    Every change is one command the top bar's Undo takes back (`lw.grades`). */
+import { lwEscCloses } from './lwescape'
+import { escHeld } from '../../ui/sheetfocus'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { addGrade, deleteGrade, gradeDaysNow, gradeHolders, gradeNameProblem, liveGrades, moveGrade, renameGrade, setGradeDays } from '../state/store'
 import { ErrWords, FigBox } from './BalancesPage'
 import { BLOCKED } from './balancefigs'
 import { deleteAsk } from './gradeswords'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { usePhone } from './phone'
 import { useVersion } from './useStore'
 
 const people = (n: number) => (n === 1 ? '1 person' : `${n} people`)
 const daysProblem = (n: number) => (Number.isFinite(n) && n >= 0 && Number.isInteger(n * 2) ? null : 'Type the days added each 1 Jan, like 36')
 
-/** A GRADE'S NAME BOX: saved on Enter or on leaving it; Escape puts the old name back (the window's own Escape waits for it). */
+/** A GRADE'S NAME BOX: saved on Enter or on leaving it; Escape puts the old name back first, then it is the window's (ui/sheetfocus.ts). */
 function NameBox({ id, name, testid, onSave }: { id: string; name: string; testid: string; onSave: (v: string) => string | null }) {
   const [text, setText] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
@@ -50,7 +52,7 @@ function NameBox({ id, name, testid, onSave }: { id: string; name: string; testi
         ref={ref}
         className="gw-nm"
         data-testid={testid}
-        data-dirty={text !== null ? '1' : undefined}
+        data-stands={name}
         type="text"
         aria-label={`Grade name: ${name}`}
         aria-invalid={err ? true : undefined}
@@ -90,19 +92,12 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
     // eslint-disable-next-line react-hooks/exhaustive-deps -- placed and focused as it opens and when the screen changes size class; re-run on a new anchor it would take the keyboard back to the first grip mid-edit
   }, [phone])
 
-  /* ESCAPE IN A BOX PUTS ITS OLD VALUE BACK FIRST, and only the next closes the window (the design guide §3: Escape closes
-     what opened last). Heard before the window's own Escape (Sheet.tsx, on the document's capture), at the window's. */
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const a = document.activeElement
-      if (!(a instanceof HTMLInputElement) || !panel()?.contains(a)) return
-      if (a.dataset.dirty) { e.stopPropagation(); e.preventDefault(); a.dispatchEvent(new Event('lw-revert')); return }
-      if (a.closest('.gw-draft')) { e.stopPropagation(); e.preventDefault(); setDraft(null); addBtn.current?.focus() }
-    }
-    window.addEventListener('keydown', esc, true)
-    return () => window.removeEventListener('keydown', esc, true)
-  }, [])
+  /* ESCAPE IN A BOX PUTS ITS OLD VALUE BACK FIRST, and only the next closes the window: the app's one list does it (`data-stands`,
+     `lw-revert`). A new grade's row is put away in a place of its own in the list: it opened last. */
+  const drafting = !!draft
+  /* put away by Escape: its row is still on the page when the keys go back to "+ Grade", and leaving the row adds the grade */
+  const putAway = useRef(false)
+  useLayoutEffect(() => (drafting ? lwEscCloses(() => document.querySelector<HTMLElement>('[data-testid="grade-draft"]'), () => { putAway.current = true; setDraft(null); addBtn.current?.focus() }) : undefined), [drafting])
 
   /* after a move by the keys, the keyboard stays on the grip it moved */
   useEffect(() => {
@@ -147,7 +142,10 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
       if (over !== cur.over || after !== cur.after) { cur = { over, after }; setDrag({ id, ...cur }) }
     }
     const move = (ev: PointerEvent) => hover(ev.clientX, ev.clientY)
+    /* (carried, it is the newest thing there is: Escape puts the grade back and the window stays: ui/sheetfocus.ts escHeld) */
+    const letGo = escHeld(() => end(false))
     const end = (commit: boolean) => {
+      letGo()
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
       window.removeEventListener('pointercancel', cancel)
@@ -197,7 +195,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
     <Sheet testid="grades-sheet" label="Grades" onClose={onClose} modal={false}>
       <div className="bidsheet-hd gw-hd">
         <b>Grades</b>
-        <button type="button" className="x" data-testid="grades-close" aria-label="Close Grades" onClick={onClose}>✕</button>
+        <SheetX testid="grades-close" label="Close Grades" />
       </div>
       <div className="gw-r h" aria-hidden="true">
         <span className="gp" /><span className="gw-nmh">GRADE</span><span className="n">HOLDS</span><span className="dh">AUTO + LVE ON 1 JAN</span><span className="xx" />
@@ -238,7 +236,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
         <div
           className="gw-r gw-draft"
           data-testid="grade-draft"
-          onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) addDraft() }}
+          onBlur={e => { if (!putAway.current && !e.currentTarget.contains(e.relatedTarget as Node | null)) addDraft() }}
         >
           <span className="gp" />
           <span className={`gw-nmw${draft.err ? ' bad' : ''}`}>
@@ -273,7 +271,7 @@ export function GradesSheet({ anchor, onClose }: { anchor: HTMLElement | null; o
         </div>
       )}
       <div className="gw-add">
-        <button type="button" ref={addBtn} className="gw-ad" data-testid="grade-add" onClick={() => { if (draft) addDraft(); else setDraft({ name: '', days: '+0', err: null }) }}>+ Grade</button>
+        <button type="button" ref={addBtn} className="gw-ad" data-testid="grade-add" onClick={() => { if (draft) addDraft(); else { putAway.current = false; setDraft({ name: '', days: '+0', err: null }) } }}>+ Grade</button>
       </div>
     </Sheet>
   )

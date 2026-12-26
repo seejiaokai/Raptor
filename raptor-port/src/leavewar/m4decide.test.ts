@@ -10,13 +10,19 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { INPUTS, holds } from '../engine/inputs'
-import { initStore as raptorInitStore, notify as raptorNotify, resetSession } from '../state/store'
+import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputs } from '../state/store'
+import { CmdRefused } from '../command'
+import { makeSchema } from '../storage/schema'
+import { SCHEMA_VERSION } from '../storage/reset'
+import { Whiteboard } from '../storage/whiteboard'
+import { hydrate, wireRows, writeSeedRows } from '../state/persist'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import {
   absenceDoor, changeAbsenceById, closeDates, decideRequestById, decideRequests, forgetPersonFrom, getState, initStore as lwInitStore, lwHistInit, moveRecords, openDates,
+  awardsOnDay, cellProblem, inOneWarCommand, movableRecords, setCellRange, setCells, setDayAward,
   placeApproved, recordsAt, setAbsenceDoor, setBidStates, setCell, setPeople, setPostOut, type DecideLine, type DecidePart,
 } from './state/store'
 import { readRec, setMemberTodayForTests, type RequestRec } from './engine'
@@ -109,6 +115,39 @@ describe('who placed a request (8.6)', () => {
 })
 
 describe('Approvals’ one writer (8.3, 8.5)', () => {
+  it('D1428 — a stale AM line cannot approve a whole pending bid with the same id', () => {
+    const date = DAYS[0]!
+    expect(setCell('bane', date, 'LL')).toBe(true)
+    const line = lineOf('bane', [date], 'approved')
+    line.parts[0]!.code = '*LL'
+    expect(decideRequests([line])[0]!.kind).toBe('stale')
+    expect(req('bane', date).state).toBe('pending')
+  })
+  it.each(['*LL', 'LL*', 'OL'])('D1428 — a stale %s line cannot refuse a whole LL with the same id', code => {
+    const date = DAYS[0]!
+    placeApproved([{ personId: 'bane', date }], 'LL')
+    const iid = String(leaveOf('bane')[0]!.iid)
+    const parts: DecidePart[] = [{ date, code, iid, state: 'approved' }]
+    expect(decideRequests([{ personId: 'bane', parts, to: 'refused' }])[0]!.kind).toBe('stale')
+    expect(leaveOf('bane')).toHaveLength(1)
+    expect(reqs('bane', date)).toEqual([])
+  })
+
+  it('D1428 — two halves put back together each return their own bid id', () => {
+    const date = DAYS[0]!
+    const both = ['*LL', 'LL*'].map(code => {
+      expect(setCell('bane', date, code)).toBe(true)
+      const recId = reqs('bane', date).find(r => r.code === code)!.id
+      return { personId: 'bane', parts: [{ date, code, recId, state: 'pending' }], to: 'approved' } as DecideLine
+    })
+    const approved = decideRequests(both)
+    const back = decideRequests(approved.map(o => {
+      if (o.kind !== 'done') throw Error(o.why)
+      return { personId: 'bane', parts: o.parts, to: 'pending' }
+    }))
+    expect(back.map(o => o.kind === 'done' && o.parts[0]!.recId)).toEqual(
+      both.map(l => reqs('bane', date).find(r => r.code === l.parts[0]!.code)!.id))
+  })
   it('approve a three-day line → ONE leave carrying who placed it; a second tap puts it back with the same placer; again', () => {
     openAll(); ranger()
     const t1 = T(9)
@@ -183,7 +222,7 @@ describe('Approvals’ one writer (8.3, 8.5)', () => {
   /* HIS D1541 (31 Oct 26 — replacing D1436): the current squadron approves a man's leave on days from his posting-out date as
      on any other day — "he just needs to inform the superior on his own. The next sqn can still reject it" — so he can plan
      ahead and see what is left. For a posting out as Overseas Sqn, Transfer or with no outcome, before or after it runs, in
-     every door; a posting with the Delete outcome keeps its refusal from its date (the agent's reading — below). */
+     every door. A Delete posting refuses his leave from its date only once it has run (D4242). */
   describe('his D1541: a posting out refuses no leave on days from its date', () => {
     for (const outcome of ['none', 'overseas'] as const) {
       it(`a posting still to come (${outcome}): Approvals approves his days from the date, and the leave is written`, () => {
@@ -218,12 +257,11 @@ describe('Approvals’ one writer (8.3, 8.5)', () => {
       expect(globalRedo().ok, 'the Redo of the approval goes back, as Approve now would').toBe(true)
       expect(leaveOf('bane')).toHaveLength(1)
     })
-    it('a posting with the Delete outcome keeps its refusal from its date (he leaves flying for good — D287)', () => {
+    it('D4242 — a Delete posting refuses leave from its date once it has run', () => {
       setMemberTodayForTests('2026-01-20')
       for (const d of DAYS) setCell('bane', d, 'LL')
       expect(setPostOut('bane', DAYS[1]!, 'delete')).toBe(true)
-      /* (the tense follows the app's clock, July in this file, so a February Delete posting reads as run) */
-      expect(decideRequests([lineOf('bane', [DAYS[2]!], 'approved')])[0]).toMatchObject({ kind: 'refused', why: expect.stringMatching(/^He post(s|ed) out on 4 Feb: refuse or delete it$/) })
+      expect(decideRequests([lineOf('bane', [DAYS[2]!], 'approved')])[0]).toMatchObject({ kind: 'refused', why: expect.stringMatching(/^He posted out on 4 Feb: refuse or delete it$/) })
       expect(decideRequests([lineOf('bane', [DAYS[0]!], 'approved')])[0]!.kind, 'the day before approves').toBe('done')
     })
   })
@@ -299,8 +337,7 @@ describe('Approvals’ one writer (8.3, 8.5)', () => {
       expect(setBidStates([{ personId: 'bane', date: DAYS[1]! }], 'approved').decided, 'the bid windows').toBe(1)
     })
     /* THE FIXES' ROUND 2, R2-4: "Approve what I enter" (placeApproved) kept a refused day pending with a guessed reason —
-       since D1541 a posting with no Delete outcome refuses nothing, so here it lands approved; the kept-pending case (a
-       Delete posting) is held by R2-4's one-day and drag-window tests in m4page.test.tsx and the browser's R3b */
+       under D4242 only a completed Delete blocks approval. R3c-2 checks the pending note on a locked week. */
     it('"Approve what I enter" on his days from a posting that is no Delete: placed approved, nothing pending (R2-4, D1541)', () => {
       setMemberTodayForTests('2026-01-20')
       expect(setPostOut('bane', DAYS[1]!, 'none')).toBe(true)
@@ -458,5 +495,188 @@ describe('Approvals’ one writer (8.3, 8.5)', () => {
     ranger()
     expect(decideRequests([line])).toEqual([{ kind: 'refused', why: 'Only an admin decides leave' }])
     expect(req('bane', DAYS[0]!).state).toBe('pending')
+  })
+})
+
+describe('D4069 — the two seats, by door', () => {
+  const p = 'bane', date = DAYS[0]!, next = DAYS[1]!, source = '2026-02-06'
+  const cell = { personId: p, date }
+  const pair = [cell, { personId: p, date: next }]
+  const wedding = { remarks: 'Wedding', docIds: ['paper'] }
+  const refuse = (d: string, code = 'LL') => {
+    expect(setCell(p, d, code, wedding)).toBe(true)
+    expect(setBidStates([{ personId: p, date: d }], 'refused').decided).toBe(1)
+    return req(p, d)
+  }
+  const approved = () => INPUTS.filter(r => holds(r, p) && r.date === 'Feb 3')
+  const state = () => ({
+    requests: [date, next, source].map(d => reqs(p, d)),
+    leaves: INPUTS.filter(r => holds(r, p) && String(r.date).startsWith('Feb')),
+  })
+  const doors = [
+    'A one-day', 'A drag', 'A Pick a range', 'A widen AM', 'A retype LL to OL',
+    'A fresh Auto-approve', 'A move pending', 'A move refused', 'B move approved',
+    'B Inputs file', 'B Inputs change', 'B approve pending', 'A approved to pending', 'A approved to refused',
+    'approve refused one-day', 'approve refused whole-leave', 'approve refused drag',
+  ] as const
+  type Door = typeof doors[number]
+
+  it.each([1, 0.5])('an OIL award of %s day leaves the refused bid whole', amount => {
+    const old = structuredClone(refuse(date))
+    expect(setDayAward(p, date, amount, { note: 'Recovery', givenBy: 'OC Ops' })).toBeNull()
+    expect(awardsOnDay(p, date)).toMatchObject([{ amount }])
+    expect(reqs(p, date)).toEqual([old])
+  })
+
+  function prepare(door: Door) {
+    const direct = door.startsWith('approve refused')
+    const separate = door === 'B approve pending' || door.startsWith('A approved to')
+    const neighbour = refuse('2026-02-09')
+    if (direct) ranger()
+    const code = separate || door === 'A widen AM' ? 'LL*' : 'LL'
+    expect(setCell(p, date, code, wedding)).toBe(true)
+    if (door === 'approve refused whole-leave') expect(setCell(p, next, code, wedding)).toBe(true)
+    if (direct) saber()
+    const days = door === 'approve refused whole-leave' ? pair : [cell]
+    expect(setBidStates(days, 'refused').decided).toBe(days.length)
+    const old = structuredClone(req(p, date))
+    expect(old).toMatchObject({ state: 'refused', ...wedding })
+    if (door === 'A widen AM' || door === 'B approve pending') expect(setCell(p, date, '*OL')).toBe(true)
+    if (door.startsWith('A approved to')) expect(placeApproved([cell], '*OL').approved).toBe(1)
+    const from = [{ personId: p, date: source }]
+    if (door === 'A move pending') expect(setCell(p, source, 'OL')).toBe(true)
+    if (door === 'A move refused') refuse(source, 'OL')
+    if (door === 'B move approved') expect(placeApproved(from, 'OL').approved).toBe(1)
+    const input = { iid: 'file-ol', person: p, date: 'Feb 6', type: 'OL', yr: 2026, allday: true, remarks: '', mod: '2026-02-01' }
+    if (door === 'B Inputs change') expect(writeInputs(() => { INPUTS.unshift(input) })).toBe(true)
+    const before = structuredClone(state())
+    function press() {
+      switch (door) {
+        case 'A one-day': return setCell(p, date, '*OL')
+        case 'A drag': return setCells(pair, 'OL')
+        case 'A Pick a range': return setCellRange(p, date, next, 'OL')
+        case 'A widen AM': return setCell(p, date, 'OL')
+        case 'A retype LL to OL': return setCell(p, date, 'OL')
+        case 'A fresh Auto-approve': return placeApproved([cell], 'LL')
+        case 'A move pending':
+        case 'A move refused':
+        case 'B move approved': return moveRecords(movableRecords(from), -3)
+        case 'B Inputs file': return writeInputs(() => { INPUTS.unshift({ ...input, date: 'Feb 3' }) })
+        case 'B Inputs change': return writeInputs(() => { INPUTS.find(r => r.iid === input.iid)!.date = 'Feb 3' })
+        case 'A approved to pending': return setBidStates([cell], 'pending')
+        case 'A approved to refused': return setBidStates([cell], 'refused')
+        case 'B approve pending':
+        case 'approve refused one-day': return setBidStates([cell], 'approved')
+        case 'approve refused whole-leave': return decideRequests([lineOf(p, [date, next], 'approved')])
+        case 'approve refused drag': return inOneWarCommand('lw.decide', () => setBidStates([cell], 'approved'))
+      }
+    }
+    function check() {
+      expect(req(p, '2026-02-09')).toEqual(neighbour)
+      const requests = reqs(p, date)
+      if (!separate) expect(requests.find(r => r.id === old.id)).toBeUndefined()
+      const kept = separate ? [old] : []
+      if (direct || door === 'A fresh Auto-approve' || door.startsWith('B ')) {
+        expect(requests).toEqual(kept)
+        expect(approved()).toHaveLength(1)
+        const row = approved()[0]!
+        expect(row.type).toBe(direct || door === 'A fresh Auto-approve' ? 'LL' : 'OL')
+        if (direct || door === 'A fresh Auto-approve') {
+          expect(row.remarks).toBe(direct ? 'Wedding' : '')
+          expect(row.docIds ?? (row.docId ? [row.docId] : [])).toEqual(direct ? ['paper'] : [])
+          expect(row.lwBy).toBe(direct ? p : 'stiff')
+        }
+        if (door === 'approve refused whole-leave') {
+          expect(row.endDate).toBe('Feb 4')
+          expect(reqs(p, next)).toEqual([])
+        }
+      } else {
+        expect(approved()).toEqual([])
+        expect(requests).toHaveLength(kept.length + 1)
+        expect(requests).toEqual(expect.arrayContaining([...kept, expect.objectContaining({
+          code: separate || door === 'A one-day' ? '*OL' : 'OL',
+          state: door === 'A approved to refused' ? 'refused' : 'pending',
+        })]))
+        if (door === 'A drag' || door === 'A Pick a range') expect(req(p, next).code).toBe('OL')
+      }
+      if (door.includes('move') || door === 'B Inputs change') {
+        expect(reqs(p, source)).toEqual([])
+        expect(INPUTS.some(r => holds(r, p) && r.date === 'Feb 6')).toBe(false)
+      }
+    }
+    return { before, press, check }
+  }
+
+  it.each(doors)('%s — one Undo restores the records, remark and file, Redo repeats the press', door => {
+    const { before, press, check } = prepare(door)
+    press()
+    check()
+    expect(globalUndo().ok).toBe(true)
+    expect(state()).toEqual(before)
+    expect(globalRedo().ok).toBe(true)
+    check()
+  })
+
+  it.each(doors)('%s — rollback restores both sides', door => {
+    const { before, press, check } = prepare(door)
+    let wrote = false
+    inOneWarCommand('lw.decide', () => {
+      press()
+      check()
+      wrote = true
+      throw new CmdRefused('Stop after the write')
+    })
+    expect(wrote).toBe(true)
+    expect(state()).toEqual(before)
+  })
+
+  it('guard — cellProblem blocks the press, leaving the refused PM and approved AM intact', () => {
+    refuse(date, 'LL*')
+    expect(placeApproved([cell], '*OL').approved).toBe(1)
+    const before = state()
+    expect(cellProblem(p, date, 'LL')).toContain('already taken')
+    expect(setCell(p, date, 'LL')).toBe(false)
+    expect(state()).toEqual(before)
+  })
+
+  it('D3038 guard — Pick a range skips the approved morning and its refused afternoon', () => {
+    const pm = refuse(date, 'LL*')
+    expect(placeApproved([cell], '*OL').approved).toBe(1)
+    expect(setCellRange(p, date, next, 'LL')).toEqual({ written: 1, skipped: 1 })
+    expect(reqs(p, date)).toEqual([pm])
+    expect(approved()[0]).toMatchObject({ type: 'OL', half: 'am' })
+    expect(req(p, next).code).toBe('LL')
+  })
+
+  it('Pick a range clears the refusals either side of the D3038 skipped day', () => {
+    refuse(date)
+    const pm = refuse(next, 'LL*')
+    expect(placeApproved([pair[1]!], '*OL').approved).toBe(1)
+    refuse(DAYS[2]!)
+    expect(setCellRange(p, date, DAYS[2]!, 'OL')).toEqual({ written: 2, skipped: 1 })
+    expect(reqs(p, next)).toEqual([pm])
+    for (const d of [date, DAYS[2]!]) expect(req(p, d)).toMatchObject({ code: 'OL', state: 'pending' })
+  })
+
+  it.each(doors)('%s — reload reads the saved leave and only the surviving requests', door => {
+    const board = new Whiteboard()
+    board.set('settings', 'schema', JSON.stringify(makeSchema(SCHEMA_VERSION, true)))
+    wireRows(board)
+    writeSeedRows(board)
+    const storage = memoryBackend()
+    lwInitStore(storage)
+    setPeople(projectPeople())
+    wireLeaveWarSync()
+    saber()
+    const { press, check } = prepare(door)
+    press()
+    _resetTimeline()
+    INPUTS.length = 0
+    hydrate(board)
+    lwInitStore(storage)
+    raptorInitStore()
+    setPeople(projectPeople())
+    wireLeaveWarSync()
+    check()
   })
 })

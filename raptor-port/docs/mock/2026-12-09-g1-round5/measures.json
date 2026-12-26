@@ -1,0 +1,659 @@
+{
+  "159A-ace-desktop": {
+    "card": {
+      "left": 893,
+      "top": 357,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 597,
+      "top": 309.5,
+      "right": 1201,
+      "bottom": 609,
+      "text": "Aceno sign-in · Pilot · CAT ASign-in (defence mail)RoleMemberAdminMaster admin14"
+    },
+    "side": "below",
+    "gapControlToCard": -252,
+    "cardLeftMinusControlLeft": 296,
+    "cardRightMinusControlRight": -8,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      ".acc-row[data-person=\"dj\"] #accGiveName": "covered 0%",
+      ".acc-row[data-person=\"dj\"] #accGiveRole": "covered 100%"
+    },
+    "placed": {
+      "side": "below",
+      "z": 35,
+      "frame": "no control: .acc-row[data-person=\"dj\"]",
+      "wrap": "body",
+      "keepOnTop": true
+    }
+  },
+  "159B-ace-desktop": {
+    "card": {
+      "left": 607,
+      "top": 433,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 607,
+      "top": 384.5,
+      "right": 894,
+      "bottom": 424.5,
+      "text": ""
+    },
+    "side": "below",
+    "gapControlToCard": 8.5,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": 13,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      ".acc-row[data-person=\"dj\"] #accGiveName": "clear",
+      ".acc-row[data-person=\"dj\"] #accGiveRole": "clear"
+    },
+    "placed": {
+      "side": "below",
+      "z": 35,
+      "frame": null,
+      "wrap": "body",
+      "keepOnTop": true
+    }
+  },
+  "159A-add-desktop": {
+    "card": {
+      "left": 883,
+      "top": 230,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 607,
+      "top": 182,
+      "right": 1191,
+      "bottom": 474.5,
+      "text": "Add a personCallsign/NameInitialsPilot, WSO or personnelPick…PilotWSOPersonnel ("
+    },
+    "side": "below",
+    "gapControlToCard": -244.5,
+    "cardLeftMinusControlLeft": 276,
+    "cardRightMinusControlRight": -8,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      "#accAddCs": "covered 3%",
+      "#accAddIni": "covered 80%"
+    },
+    "placed": {
+      "side": "below",
+      "z": 35,
+      "frame": "no control: #accAddBlock",
+      "wrap": "body",
+      "keepOnTop": true
+    }
+  },
+  "159B-add-desktop": {
+    "card": {
+      "left": 891,
+      "top": 272,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 904,
+      "top": 223,
+      "right": 1191,
+      "bottom": 263,
+      "text": ""
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -13,
+    "cardRightMinusControlRight": 0,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      "#accAddCs": "clear",
+      "#accAddIni": "clear"
+    },
+    "placed": {
+      "side": "below",
+      "z": 35,
+      "frame": null,
+      "wrap": "body",
+      "keepOnTop": true
+    }
+  },
+  "159A-ace-phone": {
+    "card": {
+      "left": 67,
+      "top": 435,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 27,
+      "top": 387.5,
+      "right": 375,
+      "bottom": 677,
+      "text": "Aceno sign-in · Pilot · CAT ASign-in (defence mail)RoleMemberAdminMaster admin14"
+    },
+    "side": "below",
+    "gapControlToCard": -242,
+    "cardLeftMinusControlLeft": 40,
+    "cardRightMinusControlRight": -8,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      ".acc-row[data-person=\"dj\"] #accGiveName": "covered 81%",
+      ".acc-row[data-person=\"dj\"] #accGiveRole": "covered 100%"
+    },
+    "placed": {
+      "side": "below",
+      "z": 35,
+      "frame": "no control: .acc-row[data-person=\"dj\"]",
+      "wrap": "body",
+      "keepOnTop": true
+    }
+  },
+  "159B-ace-phone": {
+    "card": {
+      "left": 37,
+      "top": 503,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 37,
+      "top": 454.5,
+      "right": 196,
+      "bottom": 494.5,
+      "text": ""
+    },
+    "side": "below",
+    "gapControlToCard": 8.5,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": 141,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      ".acc-row[data-person=\"dj\"] #accGiveName": "clear",
+      ".acc-row[data-person=\"dj\"] #accGiveRole": "clear"
+    },
+    "placed": {
+      "side": "below",
+      "z": 35,
+      "frame": null,
+      "wrap": "body",
+      "keepOnTop": true
+    }
+  },
+  "159A-add-phone": {
+    "card": {
+      "left": 57,
+      "top": 265,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 37,
+      "top": 217,
+      "right": 365,
+      "bottom": 529,
+      "text": "Add a personCallsign/NameInitialsPilot, WSO or personnelPick…PilotWSOPersonnel ("
+    },
+    "side": "below",
+    "gapControlToCard": -264,
+    "cardLeftMinusControlLeft": 20,
+    "cardRightMinusControlRight": -8,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      "#accAddCs": "covered 68%",
+      "#accAddIni": "covered 74%"
+    },
+    "placed": {
+      "side": "below",
+      "z": 35,
+      "frame": "no control: #accAddBlock",
+      "wrap": "body",
+      "keepOnTop": true
+    }
+  },
+  "159B-add-phone": {
+    "card": {
+      "left": 65,
+      "top": 305,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 206,
+      "top": 256,
+      "right": 365,
+      "bottom": 296,
+      "text": ""
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -141,
+    "cardRightMinusControlRight": 0,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      "#accAddCs": "clear",
+      "#accAddIni": "clear"
+    },
+    "placed": {
+      "side": "below",
+      "z": 35,
+      "frame": null,
+      "wrap": "body",
+      "keepOnTop": true
+    }
+  },
+  "160A-desktop": {
+    "card": {
+      "left": 695,
+      "top": 360,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 607,
+      "top": 317.5,
+      "right": 995,
+      "bottom": 351.5,
+      "text": "Aceno sign-in · Pilot · CAT A"
+    },
+    "side": "below",
+    "gapControlToCard": 8.5,
+    "cardLeftMinusControlLeft": 88,
+    "cardRightMinusControlRight": 0,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      ".acc-row[data-person=\"dj\"] #accGiveName": "covered 69%",
+      ".acc-row[data-person=\"dj\"] #accGiveRole": "covered 32%"
+    }
+  },
+  "160A-phone": {
+    "card": {
+      "left": 37,
+      "top": 433,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 37,
+      "top": 395.5,
+      "right": 253,
+      "bottom": 424.5,
+      "text": "Aceno sign-in · Pilot · CAT A"
+    },
+    "side": "below",
+    "gapControlToCard": 8.5,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": 84,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true,
+    "covers": {
+      ".acc-row[data-person=\"dj\"] #accGiveName": "covered 100%",
+      ".acc-row[data-person=\"dj\"] #accGiveRole": "covered 82%"
+    }
+  },
+  "161-card-desktop": {
+    "card": {
+      "left": 695,
+      "top": 287,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 607,
+      "top": 244,
+      "right": 995,
+      "bottom": 278,
+      "text": "Anvilno sign-in · Pilot · CAT IP"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 88,
+    "cardRightMinusControlRight": 0,
+    "layer": "35",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  }
+}

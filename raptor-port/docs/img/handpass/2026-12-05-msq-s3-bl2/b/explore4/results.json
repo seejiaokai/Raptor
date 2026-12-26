@@ -1,0 +1,47 @@
+{
+ "lot": "explore4",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:21:41.053Z",
+ "results": [
+  {
+   "id": "els",
+   "verdict": "RECORD",
+   "saw": [
+    {
+     "tag": "INPUT",
+     "id": "searchE",
+     "cls": "",
+     "ph": "name / callsign",
+     "tk": "",
+     "k": ""
+    }
+   ],
+   "pics": []
+  },
+  {
+   "id": "undo",
+   "verdict": "RECORD",
+   "saw": {
+    "u": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "r": {
+     "title": "Redo",
+     "disabled": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

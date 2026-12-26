@@ -1,0 +1,63 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 D:/wt/a223-u3/raptor-port
+
+stdout | src/ui/zz-fable-2.test.tsx > fable 2 — Escape where the group stands open only for the open row > Kestrel finds "Ranger", opens his row under 142, clears the search (the row and "▾ 142" stay — decision 3), presses Escape: the keys must be on Ranger's row or on the 142 heading, never nowhere
+FABLE-2a {"closed":true,"fold":"false","rowDrawn":false,"keys":"nowhere (the page body)"}
+
+stdout | src/ui/zz-fable-2.test.tsx > fable 2 — Escape where the group stands open only for the open row > Kestrel opens Hunter on People; Saber takes his Plan of 149 (the page redraws, the row carried under "▾ 142" — R5); Escape: the keys must not be nowhere
+FABLE-2b {"closed":true,"fold":"false","rowDrawn":false,"keys":"nowhere (the page body)"}
+
+ ❯ |raptor| src/ui/zz-fable-2.test.tsx (2 tests | 2 failed) 499ms
+     × Kestrel finds "Ranger", opens his row under 142, clears the search (the row and "▾ 142" stay — decision 3), presses Escape: the keys must be on Ranger's row or on the 142 heading, never nowhere 324ms
+     × Kestrel opens Hunter on People; Saber takes his Plan of 149 (the page redraws, the row carried under "▾ 142" — R5); Escape: the keys must not be nowhere 172ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/ui/zz-fable-2.test.tsx > fable 2 — Escape where the group stands open only for the open row > Kestrel finds "Ranger", opens his row under 142, clears the search (the row and "▾ 142" stay — decision 3), presses Escape: the keys must be on Ranger's row or on the 142 heading, never nowhere
+AssertionError: expected 'nowhere (the page body)' not to be 'nowhere (the page body)' // Object.is equality
+ ❯ src/ui/zz-fable-2.test.tsx:53:26
+     51|     console.log('FABLE-2a', JSON.stringify(got))
+     52|     expect(got.closed).toBe(true)
+     53|     expect(got.keys).not.toBe('nowhere (the page body)')
+       |                          ^
+     54|   })
+     55|   it('Kestrel opens Hunter on People; Saber takes his Plan of 149 (the…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |raptor| src/ui/zz-fable-2.test.tsx > fable 2 — Escape where the group stands open only for the open row > Kestrel opens Hunter on People; Saber takes his Plan of 149 (the page redraws, the row carried under "▾ 142" — R5); Escape: the keys must not be nowhere
+AssertionError: expected 'nowhere (the page body)' not to be 'nowhere (the page body)' // Object.is equality
+ ❯ src/ui/zz-fable-2.test.tsx:67:26
+     65|     console.log('FABLE-2b', JSON.stringify(got))
+     66|     expect(got.closed).toBe(true)
+     67|     expect(got.keys).not.toBe('nowhere (the page body)')
+       |                          ^
+     68|   })
+     69| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  07:47:31
+   Duration  5.45s (transform 3.62s, setup 103ms, import 4.00s, tests 499ms, environment 690ms)
+

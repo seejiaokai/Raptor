@@ -300,7 +300,8 @@ export interface PendUnit {
   kind: UnitKind
   /* where the change sits on the LIVE day, as the positional address the screens draw
      (data-slot / data-bfld), '' when nothing is left to point at (a removal, a reorder,
-     a filing, the OIL block). `jump` lists fall-backs in order. */
+     a filing, the OIL block). `jump`: where a tap goes, in the order to try — on a row that lists its men, the place
+     of the man the line names before the row's first (manAt, below). */
   addr: string
   jump: string[]
   /* the rid-anchored addresses this unit covers — what the edit log is keyed by */
@@ -346,7 +347,7 @@ function placeRow(pl: string): string {
   if (p === 'a' || p === 'g') return String(a[1])
   return String(a[2])                                       // d: (block, row) · s: (kind, row)
 }
-/* a place's own cell, then its row's head — the jump's fall-backs, positional in `arr` */
+/* a place's first cell, then its row's head — the jump's fall-backs, positional in `arr` */
 function placeJump(pl: string, arr: any[]): string[] {
   const c = pl.indexOf(':'), p = c < 0 ? '' : pl.slice(0, c), a = (c < 0 ? pl : pl.slice(c + 1)).split('.')
   const L = isList(pl)
@@ -434,6 +435,20 @@ export function canonicalUnits(prevD: any, newD: any, di: any): PendUnit[] {
   })
   const keysOf = (pl: string) => [...new Set([...(was.get(pl)?.keys() || []), ...(now.get(pl)?.keys() || [])])]
   const posOf = (pl: string) => placeJump(pl, nowArr)
+  /* THE MAN A LINE NAMES, WHERE HE STANDS — OR STOOD (chat 593's walk, 25 Dec 26: "SODB · Ranger" under To go out rang
+     Blade). A list is one place holding many men, and a unit's tap went to the list's FIRST cell whoever it was about. His
+     own cell comes first now: the one he arrived in (`on`), or the one he left, where the tap says the seat is empty, or
+     lands on whoever has taken it since (his D733). A placeholder can stand on a list twice: the cell that changed, and
+     never one cell for two lines. */
+  const told = new Set<string>()
+  const manAt = (pl: string, tok: string, on: boolean): string | undefined => {
+    const other = (on ? was : now).get(pl)
+    const his = [...((on ? now : was).get(pl) || [])].filter(([k, v]) => v === tok && !told.has(`${on} ${k}`)).map(([k]) => k)
+    const k = his.find(x => (other && other.get(x)) !== tok) ?? his[0]
+    if (k) told.add(`${on} ${k}`)
+    return k
+  }
+  const tapTo = (cell: string | undefined, pl: string) => { const at = cell && posKey(cell, nowArr); return [...new Set([...(at ? [at] : []), ...posOf(pl)])] }
   const person: PendUnit[] = []
   /* pair each man's departures with his arrivals, deterministically (place order): first
      between places both days share, then with a row added or removed — never two
@@ -445,7 +460,7 @@ export function canonicalUnits(prevD: any, newD: any, di: any): PendUnit[] {
     o.used = true; to.used = true
     const toJ = posOf(to.pl), fromJ = posOf(o.pl)
     const fromIssued = fromJ.length ? '' : (placeJump(o.pl, prevArr)[0] || '')
-    person.push({ kind: 'reseat', token: o.tok, addr: toJ[0] || '', jump: toJ, keys: [...keysOf(o.pl), ...keysOf(to.pl)], from: fromJ[0] || '', to: toJ[0] || '', fromIssued })
+    person.push({ kind: 'reseat', token: o.tok, addr: toJ[0] || '', jump: tapTo(manAt(to.pl, to.tok, true), to.pl), keys: [...keysOf(o.pl), ...keysOf(to.pl)], from: fromJ[0] || '', to: toJ[0] || '', fromIssued })
   })
   pairPass((o, n) => o.both && n.both)
   pairPass((o, n) => o.both || n.both)
@@ -463,8 +478,10 @@ export function canonicalUnits(prevD: any, newD: any, di: any): PendUnit[] {
     const myOff = offs.filter(x => x.pl === pl), myOn = ons.filter(x => x.pl === pl)
     const left = myOff.filter(x => !x.used), came = myOn.filter(x => !x.used)
     const j = posOf(pl)
+    /* (a new order names nobody: its first man still standing, never a place he has left — "That seat is empty now") */
     const unit = (off: string[], on: string[], order = false): PendUnit =>
-      ({ kind: 'people', place: j[0] || '', addr: j[0] || '', jump: j, keys: keysOf(pl), off, on, ...(order ? { order } : {}) })
+      ({ kind: 'people', place: j[0] || '', addr: j[0] || '', keys: keysOf(pl), off, on, ...(order ? { order } : {}),
+        jump: tapTo(order ? [...(now.get(pl) || [])].find(([, v]) => v)?.[0] : manAt(pl, (on[0] ?? off[0])!, on.length > 0), pl) })
     if (!myOff.length && !myOn.length) { person.push(unit([], [], true)); return }   // the same people, re-ordered
     const order = reordered(pl)
     if (!left.length && !came.length) { if (order) person.push(unit([], [], true)); return }   // every man here moved — the moves carry it

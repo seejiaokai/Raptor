@@ -1,0 +1,173 @@
+
+Running 14 tests using 8 workers
+
+[1/14] [raptor] › e2e\users-fit.spec.ts:185:7 › D3004 at phone 402: "Nobody matches." 18px under the top row, the gap "Waiting for access" has
+[2/14] [raptor] › e2e\users-fit.spec.ts:185:7 › D3004 at desktop: "Nobody matches." 18px under the top row, the gap "Waiting for access" has
+[3/14] [raptor] › e2e\users-fit.spec.ts:219:7 › D3004 at desktop: "People · n" first under the top row stands 18px under it (U5 B1)
+[4/14] [raptor] › e2e\users-fit.spec.ts:246:7 › D3004 at desktop: the Archived fold first under the top row stands 18px under it (U5 B1)
+[5/14] [raptor] › e2e\users-fit.spec.ts:285:7 › D3004 at desktop: "Outgoing" first under the top row stands 18px under it (U5 C)
+[6/14] [raptor] › e2e\users-fit.spec.ts:229:7 › D3004 at desktop: "From other squadrons" first under the top row stands 18px under it (U5 B1)
+[7/14] [raptor] › e2e\users-fit.spec.ts:267:7 › D3004 at desktop: "Incoming" first under the top row stands 18px under it (U5 C)
+[8/14] [raptor] › e2e\users-fit.spec.ts:311:7 › D3004 at desktop: a squadron's heading first under the top row stands 18px under it (U5 fix round 1)
+[9/14] [raptor] › e2e\users-fit.spec.ts:219:7 › D3004 at phone 402: "People · n" first under the top row stands 18px under it (U5 B1)
+[10/14] [raptor] › e2e\users-fit.spec.ts:229:7 › D3004 at phone 402: "From other squadrons" first under the top row stands 18px under it (U5 B1)
+  1) [raptor] › e2e\users-fit.spec.ts:185:7 › D3004 at phone 402: "Nobody matches." 18px under the top row, the gap "Waiting for access" has 
+
+    Error: gap 269
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.5
+    Received:    251
+
+      195 |     })
+      196 |     expect(gap.after).toContain('od-top')
+    > 197 |     expect(Math.abs(gap.gap - 18), `gap ${gap.gap}`).toBeLessThanOrEqual(0.5)
+          |                                                      ^
+      198 |   })
+      199 | }
+      200 |
+        at D:\wt\a232-u6\raptor-port\e2e\users-fit.spec.ts:197:54
+
+    Error Context: test-results\users-fit-D3004-at-phone-4-95a5a--gap-Waiting-for-access-has-raptor\error-context.md
+
+
+[11/14] [raptor] › e2e\users-fit.spec.ts:267:7 › D3004 at phone 402: "Incoming" first under the top row stands 18px under it (U5 C)
+[12/14] [raptor] › e2e\users-fit.spec.ts:285:7 › D3004 at phone 402: "Outgoing" first under the top row stands 18px under it (U5 C)
+[13/14] [raptor] › e2e\users-fit.spec.ts:311:7 › D3004 at phone 402: a squadron's heading first under the top row stands 18px under it (U5 fix round 1)
+[14/14] [raptor] › e2e\users-fit.spec.ts:246:7 › D3004 at phone 402: the Archived fold first under the top row stands 18px under it (U5 B1)
+  2) [raptor] › e2e\users-fit.spec.ts:219:7 › D3004 at phone 402: "People · n" first under the top row stands 18px under it (U5 B1) 
+
+    Error: gap 269
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.5
+    Received:    251
+
+      225 |     const g = await firstUnderTop(page, '#admUsers > .od-head')
+      226 |     expect(g.first, '"People · n" the first line under the top row').toBe(true)
+    > 227 |     expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+          |                                                         ^
+      228 |   })
+      229 |   test(`D3004 at ${name}: "From other squadrons" first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+      230 |     await page.setViewportSize({ width: 1536, height: 864 })
+        at D:\wt\a232-u6\raptor-port\e2e\users-fit.spec.ts:227:57
+
+    Error Context: test-results\users-fit-D3004-at-phone-4-24357-stands-18px-under-it-U5-B1--raptor\error-context.md
+
+
+  3) [raptor] › e2e\users-fit.spec.ts:229:7 › D3004 at phone 402: "From other squadrons" first under the top row stands 18px under it (U5 B1) 
+
+    Error: gap 269
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.5
+    Received:    251
+
+      238 |     const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-others"]')
+      239 |     expect(g.first, '"From other squadrons" the first line under the top row').toBe(true)
+    > 240 |     expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+          |                                                         ^
+      241 |   })
+      242 |   /* …and the Archived fold (the orchestrator's read of B1, 1 Dec 26: one gap whatever line stands first — it stood at the
+      243 |      top row's own 12). Saber archives Hex (142's member — the seed's `rocky`, sign-in "hex"), as [ONE-DOOR] does; then
+        at D:\wt\a232-u6\raptor-port\e2e\users-fit.spec.ts:240:57
+
+    Error Context: test-results\users-fit-D3004-at-phone-4-2013c-stands-18px-under-it-U5-B1--raptor\error-context.md
+
+
+  4) [raptor] › e2e\users-fit.spec.ts:311:7 › D3004 at phone 402: a squadron's heading first under the top row stands 18px under it (U5 fix round 1) 
+
+    Error: gap 269
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.5
+    Received:    251
+
+      323 |     expect(g.first, 'the squadron heading the first line under the top row').toBe(true)
+      324 |     expect(btn.words).toMatch(/^▾ 149 · /)
+    > 325 |     expect(Math.abs(btn.gap - 18), `gap ${btn.gap}`).toBeLessThanOrEqual(0.5)
+          |                                                      ^
+      326 |   })
+      327 | }
+      328 |
+        at D:\wt\a232-u6\raptor-port\e2e\users-fit.spec.ts:325:54
+
+    Error Context: test-results\users-fit-D3004-at-phone-4-52d13-px-under-it-U5-fix-round-1--raptor\error-context.md
+
+
+  5) [raptor] › e2e\users-fit.spec.ts:267:7 › D3004 at phone 402: "Incoming" first under the top row stands 18px under it (U5 C) 
+
+    Error: gap 269
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.5
+    Received:    251
+
+      281 |     const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-incoming"]')
+      282 |     expect(g.first, '"Incoming" the first line under the top row').toBe(true)
+    > 283 |     expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+          |                                                         ^
+      284 |   })
+      285 |   test(`D3004 at ${name}: "Outgoing" first under the top row stands 18px under it (U5 C)`, async ({ page }) => {
+      286 |     await page.clock.setFixedTime(SEP27)
+        at D:\wt\a232-u6\raptor-port\e2e\users-fit.spec.ts:283:57
+
+    Error Context: test-results\users-fit-D3004-at-phone-4-d0737--stands-18px-under-it-U5-C--raptor\error-context.md
+
+
+  6) [raptor] › e2e\users-fit.spec.ts:246:7 › D3004 at phone 402: the Archived fold first under the top row stands 18px under it (U5 B1) 
+
+    Error: gap 269
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.5
+    Received:    251
+
+      255 |     const g = await firstUnderTop(page, '#admUsers > #accArchived')
+      256 |     expect(g.first, 'the Archived fold the first line under the top row').toBe(true)
+    > 257 |     expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+          |                                                         ^
+      258 |   })
+      259 |   /* …and Outgoing and Incoming (S2's step U5, Pass C — his D3081: a man coming or going stands there alone, so a search
+      260 |      for him alone puts his group first). The clock fixed at 27 Sep 26, as [ONE-DOOR] fixes it, so a date in October is
+        at D:\wt\a232-u6\raptor-port\e2e\users-fit.spec.ts:257:57
+
+    Error Context: test-results\users-fit-D3004-at-phone-4-5345b-stands-18px-under-it-U5-B1--raptor\error-context.md
+
+
+  7) [raptor] › e2e\users-fit.spec.ts:285:7 › D3004 at phone 402: "Outgoing" first under the top row stands 18px under it (U5 C) 
+
+    Error: gap 269
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.5
+    Received:    251
+
+      300 |     const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-outgoing"]')
+      301 |     expect(g.first, '"Outgoing" the first line under the top row').toBe(true)
+    > 302 |     expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+          |                                                         ^
+      303 |   })
+      304 |   /* …and a squadron heading (U5 fix round 1 — walkers E and P: "▾ 142 · 61 people" on 149's page for "outlaw", "▾ 149 · 10
+      305 |      people" on 142's for "rav", each 12px under the top row, the fold's own margin). A search matching only another
+        at D:\wt\a232-u6\raptor-port\e2e\users-fit.spec.ts:302:57
+
+    Error Context: test-results\users-fit-D3004-at-phone-4-a0292--stands-18px-under-it-U5-C--raptor\error-context.md
+
+
+  7 failed
+    [raptor] › e2e\users-fit.spec.ts:185:7 › D3004 at phone 402: "Nobody matches." 18px under the top row, the gap "Waiting for access" has 
+    [raptor] › e2e\users-fit.spec.ts:219:7 › D3004 at phone 402: "People · n" first under the top row stands 18px under it (U5 B1) 
+    [raptor] › e2e\users-fit.spec.ts:229:7 › D3004 at phone 402: "From other squadrons" first under the top row stands 18px under it (U5 B1) 
+    [raptor] › e2e\users-fit.spec.ts:246:7 › D3004 at phone 402: the Archived fold first under the top row stands 18px under it (U5 B1) 
+    [raptor] › e2e\users-fit.spec.ts:267:7 › D3004 at phone 402: "Incoming" first under the top row stands 18px under it (U5 C) 
+    [raptor] › e2e\users-fit.spec.ts:285:7 › D3004 at phone 402: "Outgoing" first under the top row stands 18px under it (U5 C) 
+    [raptor] › e2e\users-fit.spec.ts:311:7 › D3004 at phone 402: a squadron's heading first under the top row stands 18px under it (U5 fix round 1) 
+  7 passed (8.2s)

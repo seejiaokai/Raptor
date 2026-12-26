@@ -122,6 +122,15 @@ export const HOOKS = {
      command — one step, all or nothing (round 1, Fable F11 / Astra 6), with no import from state/ into the war. Unset
      (a headless run with no war wired), nothing is written. */
   warPostIn: (_txn: any, _id: string, _date: string): void => {},
+  /* THE BELL JOINS ANOTHER STORE'S COMMAND (batch 1's second half, plan §7 item 6 — a man told his own account changed,
+     state/acctlines.ts tellAccess): the bell's lines are the scheduler store's records, so a settings or people command
+     that owes one enlists that store in the same command, its starting point brought up to memory first (state/
+     sched-commit.ts installs it — resyncBeforeEnlist; enlisting twice is harmless). Unset (a headless run with no
+     scheduler store), the line is memory only, as every unsaved line is. */
+  bellEnlist: (_txn: any): void => {},
+  /* …and, its lines written, the scheduler store's own apply-end (the baseline moved to the live bell, as every command that
+     enlisted it ends — state/sched-commit.ts schedApplyEnd; idempotent) */
+  bellEnd: (): void => {},
   isPhone: (): boolean => false,
   editMode: (): boolean => false,
   /* who is making this edit, for the edit log (editlog.ts). It arrives as a
@@ -140,6 +149,10 @@ export const HOOKS = {
      about one man, or one an Undo files with the change it takes back, names a squadron; the state layer answers from
      his rights there (state/perms.ts elogUnitAllowed). Headless: yes. */
   elogUnitOk: (_unit: string): boolean => true,
+  /* may THIS line be kept under this squadron though its giver holds no rights there: an Undo's or a Redo's own, whose step was
+     told there; one about the giver's own bid or input on days that squadron will be theirs (D4512); or that the giver is out of an
+     input they shared, there and in the squadron it stands in by those who stay (D4514; state/perms.ts elogLetIn). Headless: no. */
+  elogLetIn: (_unit: string, _row: object): boolean => false,
   /* the squadron of the person giving a history line — an admin's or a member's own home today (the state layer answers,
      state/store.ts): a line naming no man and no squadron (an Undo's or a Redo's own line) that its giver may not file in
      the squadron in view goes to his own squadron, never lost (job 2's fix read, 1). Headless and for nobody: null. */
@@ -147,6 +160,12 @@ export const HOOKS = {
   /* the step (command number, as Undo knows it) a history line being kept belongs to — the state layer answers from the
      command running (state/store.ts); headless and outside any step: null ([DRAFT-COUNT-AFTER-UNDO]) */
   elogStep: (): number | null => null,
+  /* a history line was just kept. The app does nothing with it: the tests' standing rule reads it (testing/history-rule.ts) */
+  elogKept: (_row: import('./editlog').ELogRow): void => {},
+  /* AN INPUT CONTINUES UNDER A NEW ID (one man's part of a shared input made his own — engine/inputown.ts ownInputOf): said by
+     the body that mints it, to the one place such a note is kept (leavewar/state/moved.ts noteBecame; installed by
+     state/store.ts). Headless: nobody asks. */
+  became: (_fromIid: string, _toIid: string): void => {},
   /* THE OG TAG ([DRAFT-PENDING], the owner's D172): does the puck at this (positional) key, on a day NOT yet published,
      hold a change NEW TO the person looking? Per PLACE, never per person (Astra DP-11). The answer is the viewer's
      (the change history and his seen record live in state/ui), so it arrives as a hook — ui/changesmodel.ts installs
@@ -162,6 +181,9 @@ export const HOOKS = {
      mount, the same way store.ts's wireStore() wires editMode/render*.
      `moved`: closed by a change of squadron, so a reason half typed is lost, and he is told. */
   closeBoardDialogs: (_moved?: boolean): void => {},
+  /* THE SQUADRON IN VIEW IS ABOUT TO BE LEFT (state/store.ts switchUnit), its week still loaded: a Traffic line half typed, which stands in the
+     day already, is put back and he is told. The Traffic window wires it (ui/Modals.tsx AirPop). */
+  putTrafficBack: (): void => {},
   /* VIEW STATE THAT ADDRESSES ROWS BY KEY has to ride the same renumbering
      the amendment book and the edit log do (keys.ts). This was RMKOPEN — the
      single empty remarks box a phone user asked back — until the owner made
@@ -259,15 +281,22 @@ type SettingsGroupHook = (name: string, fn: () => void) => void
 let SETTINGS_GROUP_HOOK: SettingsGroupHook | null = null
 export function setSettingsGroupHook(fn: SettingsGroupHook | null) { SETTINGS_GROUP_HOOK = fn }
 export const store = {
-  group(name: string, fn: () => void) { if (SETTINGS_GROUP_HOOK) SETTINGS_GROUP_HOOK(name, fn); else fn() },
-  get(k: any, d: any) {
+  group(name0: string, fn: () => void) { const name = String(name0); if (SETTINGS_GROUP_HOOK) SETTINGS_GROUP_HOOK(name, fn); else fn() },
+  get(k0: any, d: any) {
     try {
+      const k = String(k0)
       const v = storeBackend.impl ? storeBackend.impl.getItem('sqn142_' + storedKey(k)) : null
       return v == null ? d : JSON.parse(v)
     } catch (e) { return d }
   },
-  set(k: any, v: any) {
-    if (SETTINGS_WRITE_HOOK) SETTINGS_WRITE_HOOK(k, v, rawStoreSet)
+  /* THE KEY IS TURNED INTO A STRING ONCE, HERE (U2 fix round 12, R11-3 — Fable's 2). The hook read the key's name to
+     judge the write and the raw writer read it again to store it: a key OBJECT whose toString() answered a harmless
+     name first and `account:<id>` after was judged under one and stored under the other — a sign-in, or a right,
+     written bare with no command. The hook is handed the string, and a raw writer pinned to it: whatever key the hook
+     passes back, the row is stored under the name it was judged by. (`get` and `group` read theirs once too.) */
+  set(k0: any, v: any) {
+    const k = String(k0)
+    if (SETTINGS_WRITE_HOOK) SETTINGS_WRITE_HOOK(k, v, (_k: any, v2: any) => rawStoreSet(k, v2))
     else rawStoreSet(k, v)
   },
   /* every stored key that starts with `prefix`, without the store's own prefix — the rows of a record kept one row per

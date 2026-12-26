@@ -1,0 +1,12 @@
+a283-b-lot5 v1 · lot b-lot5-phone-savefail · base http://localhost:4765 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\b\b-lot5-phone-savefail · 2026-12-05T03:03:27.636Z
+  signed in us9 
+  [RECORD] W28/A-S31 RECORD: what the report's submission said under the switch, and Help's "Your reports" after it :: {"notes":["Report sent — thank you"],"band":"Not saved — keep this page openRetry","mine":["SF-1 Osprey under the savefail switch"],"boxValueAfter":""}
+  [PASS] W28/A-S31 the failed write shows the failed-save band ("Not saved — keep this page open", Retry) :: {"band0":null,"band1":"Not saved — keep this page openRetry"}
+  [PASS] W28/A-S31 Retry tries again and the band stays while the switch is on :: {"band2":"Not saved — keep this page openRetry"}
+  [RECORD] W28/A-S31 RECORD: Logout pressed with the report unsaved — any warning about losing it, what the screen shows :: {"dialogs":[],"notes":[],"signInCard":true,"band":"Not saved — keep this page openRetry","cards":[]}
+  [FAIL] W28/A-S31 Logout warns about losing unsaved work before signing out (a warning shown, or he is kept in) :: {"dialogs":[],"notes":[],"signInCard":true,"band":"Not saved — keep this page openRetry","cards":[]}
+  signed in ad 
+  [RECORD] W28/A-S31 RECORD: in a plain window of the same browser, does Saber's list hold the report filed under the switch? :: {"rows":[],"count":"No reports yet."}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+b-lot5-phone-savefail: 3 PASS · 1 FAIL · 3 RECORD · 0 NOT WALKED

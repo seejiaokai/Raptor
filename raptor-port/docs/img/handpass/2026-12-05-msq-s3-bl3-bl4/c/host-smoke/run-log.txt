@@ -1,0 +1,16 @@
+v1 · lot host-smoke · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\host-smoke · 2026-12-05T02:54:04.068Z
+  signed in ad 
+  [RECORD] help-headings :: {"help":["Report a problem","Spotted something wrong, or something that could work better? The schedulers see every report.","Bug reports","No reports yet."]}
+  [RECORD] badge-149 :: {"badge":"Saber · Admin"}
+  [RECORD] boxes-149 :: {"boxes":[{"k":"cur","d":"0","opts":["— name —","Condor","Falcon","Gannet","Harrier","Heron","Kestrel","Merlin","Osprey","Raven","Shrike"]},{"k":"sked","d":"0","opts":["— name —","Kestrel","Saber · 142"]},{"k":"plan","d":"0","opts":["— name —","Kestrel","Saber · 142"]},{"k":"appr","d":"0","opts":["— name —","Kestrel","Saber · 142"]}]}
+  signed in ad9 
+  [RECORD] signin-ad9 :: {"badge":"Kestrel · Admin"}
+  signed in us 
+  [RECORD] signin-us :: {"badge":"Ranger · Member"}
+  signed in us9 
+  [RECORD] signin-us9 :: {"badge":"Osprey · Member"}
+  signed in ad2 
+  [RECORD] signin-ad2 :: {"badge":"Hunter · Admin"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+host-smoke: 1 PASS · 0 FAIL · 7 RECORD · 0 NOT WALKED

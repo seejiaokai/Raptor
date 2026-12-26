@@ -224,10 +224,10 @@ describe('the answers belong to the acknowledged commitment', () => {
 
     /* the control: an untouched draft asks nothing, so a bare 'ask' below
        cannot be the gate simply asking about everything */
-    expect((oilGate(draftOf(r), r) as any).kind, 'an unchanged draft has nothing to ask').toBe('none')
+    expect((oilGate(draftOf(r), r, ['bane']) as any).kind, 'an unchanged draft has nothing to ask').toBe('none')
 
     const d = draftOf(r); d.person = 'stiff'
-    const g: any = oilGate(d, r)
+    const g: any = oilGate(d, r, ['stiff'])
     expect(g.kind, 'handing the request to another man must re-open the OIL question').toBe('ask')
     expect(g.who, 'and it must be asked about the NEW holder').toBe(PEOPLE['stiff'].cs)
     expect(g.who, 'never about the man who has just left it').not.toBe(PEOPLE['bane'].cs)
@@ -359,7 +359,7 @@ describe('the answers belong to the acknowledged commitment', () => {
     expect(r.oil).toEqual({ '2026-07-18': 0.5 })
     /* and the gate REPORTS the staleness once the hours change the amount */
     const d2 = draftOf(r); d2.eTime = '1800'                 // 10h → FO now
-    const g: any = oilGate(d2, r)
+    const g: any = oilGate(d2, r, ['bane'])
     expect(g.kind).toBe('ask')
   })
 })

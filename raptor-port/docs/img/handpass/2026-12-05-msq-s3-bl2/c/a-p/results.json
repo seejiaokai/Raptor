@@ -1,0 +1,452 @@
+{
+ "lot": "a-p",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:20:05.326Z",
+ "results": [
+  {
+   "id": "C42 P us menu",
+   "verdict": "RECORD",
+   "saw": {
+    "drawer": {
+     "names": [],
+     "drawerNames": [
+      "View-only Sched",
+      "Inputs",
+      "Quals",
+      "Logic",
+      "Leave War",
+      "Tracker",
+      "Help"
+     ],
+     "badge": "Ranger · Member",
+     "badgeTag": "SPAN",
+     "burger": true,
+     "cur": "viewsched",
+     "adminLink": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C42 P us",
+   "verdict": "PASS",
+   "saw": {
+    "names": [],
+    "drawer": [
+     "View-only Sched",
+     "Inputs",
+     "Quals",
+     "Logic",
+     "Leave War",
+     "Tracker",
+     "Help"
+    ],
+    "badge": "Ranger · Member",
+    "adminLink": true,
+    "cur": "viewsched",
+    "cats": [],
+    "adminText": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C42 P us9 menu",
+   "verdict": "RECORD",
+   "saw": {
+    "drawer": {
+     "names": [],
+     "drawerNames": [
+      "View-only Sched",
+      "Inputs",
+      "Quals",
+      "Logic",
+      "Leave War",
+      "Tracker",
+      "Help"
+     ],
+     "badge": "Osprey · Member",
+     "badgeTag": "SPAN",
+     "burger": true,
+     "cur": "viewsched",
+     "adminLink": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C42 P us9",
+   "verdict": "PASS",
+   "saw": {
+    "names": [],
+    "drawer": [
+     "View-only Sched",
+     "Inputs",
+     "Quals",
+     "Logic",
+     "Leave War",
+     "Tracker",
+     "Help"
+    ],
+    "badge": "Osprey · Member",
+    "adminLink": true,
+    "cur": "viewsched",
+    "cats": [],
+    "adminText": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C42 P ad9 menu",
+   "verdict": "RECORD",
+   "saw": {
+    "drawer": {
+     "names": [],
+     "drawerNames": [
+      "Edit Schedule",
+      "View-only Sched",
+      "Inputs",
+      "Quals",
+      "Logic",
+      "Leave War",
+      "Tracker",
+      "Help",
+      "Admin"
+     ],
+     "badge": "Kestrel · Admin",
+     "badgeTag": "BUTTON",
+     "burger": true,
+     "cur": "viewsched",
+     "adminLink": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C42 P ad9",
+   "verdict": "PASS",
+   "saw": {
+    "names": [],
+    "drawer": [
+     "Edit Schedule",
+     "View-only Sched",
+     "Inputs",
+     "Quals",
+     "Logic",
+     "Leave War",
+     "Tracker",
+     "Help",
+     "Admin"
+    ],
+    "badge": "Kestrel · Admin",
+    "cur": "admin",
+    "cats": [
+     "UsersSign-in and roster›",
+     "SquadronsPlaces›",
+     "Squadron configDuty, day & wave template",
+     "DataStorage & cleanup›"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C43 P Hunter Display rows",
+   "verdict": "PASS",
+   "saw": {
+    "rows": [
+     "142:rgba(242, 140, 40, 0.16)|rgb(242, 140, 40)|sw rgb(242, 140, 40)",
+     "149:rgba(212, 175, 55, 0.16)|rgb(212, 175, 55)|sw rgb(212, 175, 55)"
+    ],
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C43 P on 150 (View): admin route",
+   "verdict": "RECORD",
+   "saw": {
+    "pickedOk": true,
+    "where": {
+     "page": "viewsched",
+     "picked": "150",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "names": [],
+    "drawer": [
+     "View-only Sched",
+     "Help"
+    ],
+    "curAfterTry": "viewsched",
+    "adminCats": [],
+    "adminText": null
+   },
+   "pics": []
+  },
+  {
+   "id": "C43 P back home: colours as they were",
+   "verdict": "PASS",
+   "saw": {
+    "before": [
+     [
+      "142",
+      "rgba(242, 140, 40, 0.16)"
+     ],
+     [
+      "149",
+      "rgba(212, 175, 55, 0.16)"
+     ]
+    ],
+    "after": [
+     [
+      "142",
+      "rgba(242, 140, 40, 0.16)"
+     ],
+     [
+      "149",
+      "rgba(212, 175, 55, 0.16)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C44 P ad member view: Display not reachable",
+   "verdict": "PASS",
+   "saw": {
+    "badgeBefore": "Saber · Admin",
+    "badgeAfter": "Saber · Member",
+    "names": [],
+    "drawer": [
+     "View-only Sched",
+     "Inputs",
+     "Quals",
+     "Logic",
+     "Leave War",
+     "Tracker",
+     "Help"
+    ],
+    "adminLink": false,
+    "curAfterGoAdmin": "viewsched",
+    "where": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C44 P ad his colours on his bell in member view",
+   "verdict": "RECORD",
+   "saw": {
+    "savedRow": [
+     "rgba(54, 212, 54, 0.16)",
+     "rgb(54, 212, 54)"
+    ],
+    "showAdmin": [
+     [
+      "142",
+      true,
+      "rgb(59, 198, 232)"
+     ],
+     [
+      "149",
+      false,
+      "rgb(182, 192, 203)"
+     ],
+     [
+      "150",
+      false,
+      "rgb(182, 192, 203)"
+     ]
+    ],
+    "showMember": null,
+    "memberLines": null,
+    "memberBellNull": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C44 P ad slide open, member view and back (card 125 open)",
+   "verdict": "RECORD",
+   "saw": {
+    "slidState": {
+     "open": "149",
+     "hue": {
+      "v": 120,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 45,
+      "min": 42,
+      "max": 88
+     },
+     "save": {
+      "lit": true
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "display-light"
+    },
+    "slidRow149": "rgba(40, 189, 40, 0.16)",
+    "whereMid": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "whereBack": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "afterReturnState": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "BODY"
+    },
+    "row149After": "rgba(54, 212, 54, 0.16)",
+    "savedWas": "rgba(54, 212, 54, 0.16)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C44 P ad2 member view: Display not reachable",
+   "verdict": "PASS",
+   "saw": {
+    "badgeBefore": "Hunter · Admin",
+    "badgeAfter": "Hunter · Member",
+    "names": [],
+    "drawer": [
+     "View-only Sched",
+     "Inputs",
+     "Quals",
+     "Logic",
+     "Leave War",
+     "Tracker",
+     "Help"
+    ],
+    "adminLink": false,
+    "curAfterGoAdmin": "viewsched",
+    "where": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C44 P ad2 his colours on his bell in member view",
+   "verdict": "RECORD",
+   "saw": {
+    "savedRow": [
+     "rgba(54, 212, 54, 0.16)",
+     "rgb(54, 212, 54)"
+    ],
+    "showAdmin": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(54, 212, 54)"
+     ]
+    ],
+    "showMember": null,
+    "memberLines": null,
+    "memberBellNull": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C44 P ad2 slide open, member view and back (card 125 open)",
+   "verdict": "RECORD",
+   "saw": {
+    "slidState": {
+     "open": "149",
+     "hue": {
+      "v": 120,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 45,
+      "min": 42,
+      "max": 88
+     },
+     "save": {
+      "lit": true
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "display-light"
+    },
+    "slidRow149": "rgba(40, 189, 40, 0.16)",
+    "whereMid": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "whereBack": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "afterReturnState": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "BODY"
+    },
+    "row149After": "rgba(54, 212, 54, 0.16)",
+    "savedWas": "rgba(54, 212, 54, 0.16)"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

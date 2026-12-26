@@ -105,7 +105,11 @@ export let OILASK: string | null = null
    the dialog closes when it is answered or cancelled, because whoever put the person on the row was on the schedule,
    not in the input's window. */
 export let OILOWN = false
-export function setOilAsk(iid: string | null, own = false) { OILASK = iid; OILOWN = !!iid && own }
+/* …AND THE DAYS THE QUESTION IS ABOUT (chat 507's row 8, 22 Dec 26 — D762, D782): the bell names the days it still holds, and the
+   window asks those alone while nothing in it is changed — asked every day of the input, an answer to Saturday's question rewrote Friday's too. null: the
+   whole input, as a filing's question is. Set and consumed with the hand-off. */
+export let OILDAYS: readonly string[] | null = null
+export function setOilAsk(iid: string | null, own = false, days: readonly string[] | null = null) { OILASK = iid; OILOWN = !!iid && own; OILDAYS = iid ? days : null }
 /* A MEDICAL MOVED BY A DRAG OR A REASSIGN, waiting on its question (the absence-record re-test, AB4, 26 Sep 26): the
    Inputs calendar's chip drag and the schedule's reassign hand a medical move that would overlap a different-type
    medical — or an upchit — here instead of writing it, and ui/MedMoveConfirm.tsx (mounted at App level, so it opens
@@ -163,7 +167,10 @@ export type { AvailWin, AvailBox } from '../state/view'
    above), so the Leave War's settings can open it on the month the war is showing. It is one of the windows that do NOT
    block the page (D641, ui/FloatWindow.tsx), so it is deliberately NOT in windowOverSchedule below. */
 export let DAYSWIN: string | null = null
-export function setDaysWin(iso: string | null) { DAYSWIN = iso }
+/* EACH ASK COUNTED (G1-fix2 item 16 — the full check's C-E15): the Calendar moves to the month asked for at every ask, even
+   one for the very date it was first asked for, after its own arrows moved it away (ui/DaysWindow.tsx useMonthAsked) */
+export let DAYSWIN_ASK = 0
+export function setDaysWin(iso: string | null) { DAYSWIN = iso; if (iso) DAYSWIN_ASK++ }
 /* THE SANS CALENDAR'S SETTINGS (plan §3.5 "The gear"; owner D618, D639) — the window behind that calendar's gear:
    the three day colours, the SANS late cut-off, and the door to Days. A flag HERE, not state of the calendar, because
    the Logic page's row opens the same window (D639: one setting, two ways in). Like Days it does not block the page
@@ -214,12 +221,17 @@ export const POPS_RESET: { name: string; reset: () => void }[] = [
   { name: 'INPEDIT', reset: () => setInpEdit(null) },
   { name: 'INPEDIT_REFOUND', reset: () => setInpEdit(null) },   // set and cleared with the window's record — one setter for the pair
   { name: 'OILASK', reset: () => setOilAsk(null) },
-  { name: 'OILOWN', reset: () => setOilAsk(null) },   // set and cleared with the hand-off above — one setter for the pair
+  { name: 'OILOWN', reset: () => setOilAsk(null) },   // set and cleared with the hand-off above — one setter for the three
+  { name: 'OILDAYS', reset: () => setOilAsk(null) },
   { name: 'MEDMOVE', reset: () => setMedMove(null) },
   { name: 'DOCVIEW', reset: () => setDocView(null) },
   { name: 'DRAWER', reset: () => setDrawer(false) },
   { name: 'WEEKCAL', reset: () => setWeekCal(false) },
   { name: 'DAYSWIN', reset: () => setDaysWin(null) },
+  /* (its count of asks back to its start — G1-fix7 item 5: added by G1-fix2 item 16 with no entry here, so one person's
+     count rode into the next person's session; the window itself is closed by the line above, so nothing reads the count
+     until the next ask) */
+  { name: 'DAYSWIN_ASK', reset: () => { DAYSWIN_ASK = 0 } },
   { name: 'SANSSET', reset: () => setSansSet(false) },
   { name: 'INPSET', reset: () => setInpSet(false) },
   { name: 'OILLIST', reset: () => setOilList(null) },

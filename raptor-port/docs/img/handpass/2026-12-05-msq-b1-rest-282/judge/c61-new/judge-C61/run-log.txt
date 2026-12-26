@@ -1,0 +1,8 @@
+a282 judge-c61 v1 · lot judge-C61 · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\judge\c61-new\judge-C61 · 2026-12-04T21:54:21.629Z
+  signed in stoat@mail (no app or access card seen)
+  signed in ad 
+  [RECORD] C61j a request for 149 waiting, Saber with 149 OFF: the bell lit? where its press goes :: {"pass":"Waiting for an adminStoatInitialsSTSeatWSOCATOCURequest sent","lit0":false,"w0":{"page":"viewsched","picked":"142","bellOpen":true,"windows":[],"rowOpen":false,"adminPanel":null},"show":["142:true","149:false"],"lines":0}
+  [RECORD] C61j 149 ON: the bell lit? where its press goes :: {"lit1":true,"w1":{"page":"admin","picked":"149","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"Users11 waiting for access›"},"waiting":null}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+judge-C61: 1 PASS · 0 FAIL · 2 RECORD · 0 NOT WALKED

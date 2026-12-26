@@ -1,0 +1,34 @@
+PASS M1 desktop premise: a Delete posting from 2026-12-20, still to come — saw {"to":"2026-12-19","poOutcome":"delete"}
+PASS M1 desktop: the press that picks today on the calendar raises "Delete <him> now?" and it stays up (not closed by the very press that raised it); the calendar closed — saw {"cardUp":1,"calendarDays":0,"box":"Fri 4 Dec 26▾"}
+PASS M1 desktop: then a press off it — the card gone, the date back to 20 Dec, still a Delete waiting — saw {"after":{"to":"2026-12-19","poOutcome":"delete"},"box":"Sun 20 Dec 26▾"}
+PASS M1 phone premise: a Delete posting from 2026-12-20, still to come — saw {"to":"2026-12-19","poOutcome":"delete"}
+PASS M1 phone: the press that picks today on the calendar raises "Delete <him> now?" and it stays up (not closed by the very press that raised it); the calendar closed — saw {"cardUp":1,"calendarDays":0,"box":"Fri 4 Dec 26▾"}
+PASS M1 phone: then a press off it — the card gone, the date back to 20 Dec, still a Delete waiting — saw {"after":{"to":"2026-12-19","poOutcome":"delete"},"box":"Sun 20 Dec 26▾"}
+PASS M2 desktop (a): Escape takes the card only, the sheet stays; a second Escape closes the sheet — saw {"a1":{"card":0,"sheet":1},"sheetAfterSecond":0}
+PASS M2 desktop (b): after a press off, one Escape closes the sheet — saw {"b0":{"card":0,"sheet":1},"sheetAfter":0}
+PASS M2 desktop (c): after a press off, the Delete chip asks again at once — saw {"to":"2026-11-19","poOutcome":"overseas"}
+PASS M2 phone (a): Escape takes the card only, the sheet stays; a second Escape closes the sheet — saw {"a1":{"card":0,"sheet":1},"sheetAfterSecond":0}
+PASS M2 phone (b): after a press off, one Escape closes the sheet — saw {"b0":{"card":0,"sheet":1},"sheetAfter":0}
+PASS M2 phone (c): after a press off, the Delete chip asks again at once — saw {"to":"2026-11-19","poOutcome":"overseas"}
+PASS M2i desktop: ✕ card → press off (card gone, window up) → Escape asks again → Escape answers it as Cancel, window and typing kept, nothing saved — saw {"raised":1,"off":{"card":0,"win":1},"e1":{"card":1,"win":1},"e2":{"card":0,"win":1,"typed":"typed, not saved"}}
+PASS M2i phone: ✕ card → press off (card gone, window up) → Escape asks again → Escape answers it as Cancel, window and typing kept, nothing saved — saw {"raised":1,"off":{"card":0,"win":1},"e1":{"card":1,"win":1},"e2":{"card":0,"win":1,"typed":"typed, not saved"}}
+PASS M3 desktop (a): after a press off, the top bar's Undo is as it was — no new step — saw {"u0":{"undo":{"disabled":true,"title":"Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final.","aria":"Undo"},"redo":{"disabled":true,"title":"Redo"}},"now":{"undo":{"disabled":true,"title":"Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final.","aria":"Undo"},"redo":{"disabled":true,"title":"Redo"}}}
+PASS M3 desktop (b): a press on the top bar's Undo with the card up takes the card only — the posting not undone, the sheet up — saw {"now":{"to":"2026-11-19","poOutcome":"overseas"}}
+FAIL M3 desktop (c): the card's Delete still deletes, and Undo restores him with his Overseas posting — saw {"gone":{"to":"2026-11-19","poOutcome":"delete"},"back":{"to":"2026-11-19","poOutcome":"delete"}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="postout-sheet"]') to be visible[22m
+
+    at sheet (C:\Users\User\projects\Raptor\.claude\worktrees\chat-245-handoff-acd05a\raptor-port\scripts\handpass\n256\must-walk.mjs:115:118)
+    at async file:///C:/Users/User/projects/Raptor/.claude/worktrees/chat-245-handoff-acd05a/raptor-port/scripts/handpass/n256/must-walk.mjs:216:3 {
+  log: [
+    `  - waiting for locator('[data-testid="postout-sheet"]') to be visible`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.21.0

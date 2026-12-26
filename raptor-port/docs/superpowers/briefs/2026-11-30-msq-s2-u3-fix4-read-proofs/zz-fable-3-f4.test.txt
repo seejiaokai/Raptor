@@ -1,0 +1,55 @@
+// @vitest-environment jsdom
+/* Fable's proof 3 on fix round 4 — step 2 ("where he stands today") must not name a heading whose group does not hold
+   the man: the twin, on the other squadrons' side, of R4-2 (the Archived fold's button only for a man it holds) */
+import { describe, it, expect, afterEach } from 'vitest'
+import { appendFileSync } from 'node:fs'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { unitsLoad, todayIso } from '../state/units'
+import { archivePerson } from '../leavewar/sync'
+import { deletePerson } from '../state/person-delete'
+import { usersListOf } from './userslist-model'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+const say = (...a: unknown[]) => appendFileSync('zz-fable-say.txt', a.join(' ') + String.fromCharCode(10))
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+/* as another person, through the real door, the signed-in session put back — nothing redrawn (msq-s2-rejudge10's own) */
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+function Live() { useVersion(); return <UsersPanel shown /> }
+const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+
+describe('Fable 1 — Escape on a People row whose man (another squadron\'s Plan holder) no group holds any more: never his old squadron\'s heading', () => {
+  for (const gone of ['archived', 'archived and deleted'] as const) {
+    it(`Kestrel opens Hunter (142's, Plan of 149) on People, the keys in the row; Saber has him ${gone} with nothing redrawn; Escape: closed, no row of his, the keys in the search box — not on the 142 heading, whose group does not hold him`, async () => {
+      signInAs('kestrel')
+      const page = render(<Live />)
+      const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+      const own = () => $(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"]`)
+      await act(async () => { fireEvent.click(own()!.querySelector('.acc-tap')!) })
+      const c = [...own()!.querySelectorAll<HTMLButtonElement>('.acc-edit button')].find(x => !x.disabled)!
+      c.focus(); expect(document.activeElement, 'the premise: the keys in the opened row').toBe(c)
+      expect(as('saber', () => archivePerson(PID.hunter)).bad, 'Hunter archived').toBeNull(); reload()
+      if (gone !== 'archived') { expect(as('saber', () => deletePerson(PID.hunter)), '…and deleted').toBeNull(); reload() }
+      expect(own(), 'the premise: the screen still shows him on People').not.toBeNull()
+      await esc()
+      expect($('.acc-edit')).toBeNull()
+      expect($(`.acc-row[data-person="${PID.hunter}"]`), 'no row of his anywhere on the page').toBeNull()
+      expect(usersListOf('u142', todayIso(), '').own, 'the 142 group does not hold him').not.toContain(PID.hunter)
+      const a = document.activeElement as HTMLElement
+      say('F1', gone, '- keys on:', a === document.body ? 'NOTHING' : (a.id || a.dataset.fold), '"' + a.textContent + '"')
+      expect(a).toBe($('#accFind'))
+    })
+  }
+})

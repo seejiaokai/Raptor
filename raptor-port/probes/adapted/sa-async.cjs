@@ -41,7 +41,8 @@ const URL = process.env.PORT_URL || 'http://localhost:4173/'
   p.on('pageerror', e => console.log('  PAGEERR', e.message))
   await p.goto(URL)
   await p.fill('#luser', 'ad'); await p.fill('#lpass', 'a')
-  await p.click('#loginForm button[type=submit]'); await p.waitForTimeout(900)
+  await p.click('#loginForm button[type=submit]')
+  await p.waitForSelector('#vWeek .day', { state: 'attached' })
 
   const badges = () => p.evaluate(() => [...document.querySelectorAll('#vWeek .day .badge')].map(x => x.textContent))
   const before = await badges()
@@ -191,7 +192,8 @@ const URL = process.env.PORT_URL || 'http://localhost:4173/'
     p2.on('pageerror', e => console.log('  PAGEERR', e.message))
     await p2.goto(URL)
     await p2.fill('#luser', 'ad'); await p2.fill('#lpass', 'a')
-    await p2.click('#loginForm button[type=submit]'); await p2.waitForTimeout(900)
+    await p2.click('#loginForm button[type=submit]')
+    await p2.waitForSelector('#vWeek .day', { state: 'attached' })
     /* The highlight chips FOLD behind the .hl-tog highlighter icon on a phone
        since 23 Aug 26, so the strip only overflows once the fold is open —
        open it first, then hold the original assertion: the strip must scroll

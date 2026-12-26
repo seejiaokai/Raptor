@@ -1,0 +1,27 @@
+// g2-probe5 v1 (walker G2) — can a waiting bid be made unapprovable by a posting on the same day?
+import * as G from './g2-lib.mjs'
+const { sleep, say, shot, press } = G
+console.log('g2-probe5 v1')
+G.lot('probe5', 'g2-probe5 v1')
+const s = await G.start(G.DESK14, { tabApprovals: false })
+const pid = await G.gridPid(s, 'Piston')
+await press(s, G.sel('month-MAR'), null, 900)
+await G.tapCell(s, pid, '2026-03-04', null)
+await G.setAuto(s, false)
+await press(s, G.sel('bid-LL'), null, 1000)
+if (await G.shown(s, G.sel('bid-cancel'))) await press(s, G.sel('bid-cancel'), null, 500)
+say('cell1', await G.cellText(s, pid, '2026-03-04'))
+await G.tapCell(s, pid, '2026-03-04', null)
+say('picker2 buttons', await s.page.evaluate(() => [...document.querySelectorAll('[data-testid="bid-picker"] button')].filter(b => b.getBoundingClientRect().width > 1).map(b => (b.dataset.testid || '') + '|' + b.textContent.trim().slice(0, 25))))
+say('picker2 text', await s.page.evaluate(() => document.querySelector('[data-testid="bid-picker"]')?.innerText.slice(0, 400)))
+await shot(s, 'picker2')
+await press(s, G.sel('bid-file-OD'), null, 1000)
+say('after OD click: picker?', await G.shown(s, G.sel('bid-picker')), await G.cellText(s, pid, '2026-03-04'))
+await shot(s, 'afterOD')
+if (await G.shown(s, G.sel('bid-cancel'))) await press(s, G.sel('bid-cancel'), null, 500)
+await G.openAppr(s, 'appr')
+const ls = await G.lines(s)
+say('lines', ls.map(l => l.id + '|' + l.dates + '|' + l.text.slice(0, 70)))
+const i = ls.findIndex(l => /Piston|pump/.test(l.id + l.text))
+if (i >= 0) { await G.tap(s, ls[i].a, 'pa', 900); say('after approve', (await G.lines(s)).map(l => l.id + '|' + l.text.slice(0, 120))); say('notes', await G.apprNote(s)) }
+await G.finish()

@@ -1,0 +1,133 @@
+{
+ "lot": "c40b",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:45:17.749Z",
+ "results": [
+  {
+   "id": "C40-selects",
+   "verdict": "RECORD",
+   "saw": [
+    {
+     "id": "admWipeMode",
+     "opts": [
+      "before=Anything older than a date",
+      "on=A specific date",
+      "range=A date range"
+     ]
+    },
+    {
+     "id": "admLogMode",
+     "opts": [
+      "before=Anything older than a date",
+      "on=A specific date",
+      "range=A date range"
+     ]
+    }
+   ],
+   "pics": []
+  },
+  {
+   "id": "C40-1-day",
+   "verdict": "RECORD",
+   "saw": {
+    "dbx": "datebox is-empty",
+    "day": "BUTTON"
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-1-ready",
+   "verdict": "RECORD",
+   "saw": {
+    "picked": "before=Anything older than a date",
+    "button": "Clear old clutter…",
+    "info": {
+     "disabled": false
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-1-question",
+   "verdict": "RECORD",
+   "saw": {
+    "dialog": [],
+    "note": "No old clutter in that period"
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-1-no-confirm-button",
+   "verdict": "RECORD",
+   "saw": {
+    "where": "no Yes/Clear button found"
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-2-day",
+   "verdict": "RECORD",
+   "saw": {
+    "dbx": "datebox is-empty",
+    "day": "BUTTON"
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-2-ready",
+   "verdict": "RECORD",
+   "saw": {
+    "picked": "before=Anything older than a date",
+    "button": "Clear edit history…",
+    "info": {
+     "disabled": false
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-2-question",
+   "verdict": "RECORD",
+   "saw": {
+    "dialog": [],
+    "note": "No edits on record in that period"
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-2-no-confirm-button",
+   "verdict": "RECORD",
+   "saw": {
+    "where": "no Yes/Clear button found"
+   },
+   "pics": []
+  },
+  {
+   "id": "C40-colours-after",
+   "verdict": "RECORD",
+   "saw": {
+    "survived149": true,
+    "survived142": true,
+    "before": [
+     "rgb(54, 212, 54)",
+     "rgb(203, 116, 247)"
+    ],
+    "after": [
+     "rgb(54, 212, 54)",
+     "rgb(203, 116, 247)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

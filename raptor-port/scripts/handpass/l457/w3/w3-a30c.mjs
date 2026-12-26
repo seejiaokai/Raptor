@@ -1,0 +1,25 @@
+// w3-a30c v1: A30 phase C - the waiting posting held whole; then look at Merlin's row to make him an admin
+import { mk, done, closeAll, signIn, signOut, as, go, pick, vis, sleep, say, J, shot, hit, users, noteNow, waitNote, curPage, save, load, lw, closeSheet, rowsText, bell, map, compact, bellOpen, bellClose, barSq, badge, rowTap, openRow, offered } from './w3-h.mjs'
+say('w3-a30c v1')
+const s = await mk({ state: load() })
+try {
+  await signIn(s, 'ad'); await pick(s, '149')
+  await users(s); await sleep(900)
+  say('USERS-149 held:', compact(await map(s)))
+  say('Kestrel/Osprey rows:', J((await rowsText(s, '#page-admin .acc-row[data-person]')).filter(t => /^(Kestrel|Osprey)/.test(t))))
+  await shot(s, 'a30-20-users149-waiting')
+  await go(s, 'quals'); await sleep(800)
+  say('Quals Kestrel:', J((await rowsText(s, '#page-quals tr')).filter(t => /^Kestrel/.test(t)).map(t => t.slice(0, 50))))
+  await as(s, 'ad9')
+  say('Kestrel (posting due today, held) signs in: page', await curPage(s), 'badge', await badge(s))
+  await shot(s, 'a30-21-kestrel-held-signin')
+  await as(s, 'ad'); await pick(s, '149'); await users(s); await sleep(800)
+  const pid = await rowTap(s, 'Merlin')
+  say('Merlin row tapped', pid)
+  say('openRow', J(await openRow(s)))
+  await shot(s, 'a30-22-merlin-open')
+  say('ed buttons', J(await s.page.evaluate(() => [...document.querySelectorAll('#page-admin .acc-edit button, #page-admin .acc-edit select')].filter(b => b.getBoundingClientRect().width > 1).map(b => (b.id || b.dataset.role || b.dataset.line || '') + '|' + (b.textContent || b.value).trim().slice(0, 30)))))
+  await save(s)
+} catch (e) { say('ERROR', e.message.split('\n')[0]); await shot(s, 'a30c-error').catch(() => {}) }
+say('errs', J(s.errs))
+await done(s); await closeAll()

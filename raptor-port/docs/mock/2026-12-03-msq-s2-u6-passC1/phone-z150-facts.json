@@ -1,0 +1,305 @@
+{
+ "bundle": "http://localhost:4756/assets/index-CFkB7xi_.js",
+ "window": {
+  "w": 268,
+  "h": 583,
+  "dpr": 4.5,
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) V"
+ },
+ "font": {
+  "family": "Inter Tight, sans-serif",
+  "size": "12px",
+  "weight": "600",
+  "set": 264.74,
+  "cand": {
+   "Arial": 264.74,
+   "Segoe UI": 254.83,
+   "Helvetica": 264.74,
+   "monospace": 302.45,
+   "Inter Tight": 238
+  },
+  "drawn": [
+   "Arial",
+   "Helvetica"
+  ]
+ },
+ "rest": {
+  "accTop": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0,
+   "w": 0,
+   "h": 0
+  },
+  "accTopDisplay": "contents",
+  "find": {
+   "top": 134.6,
+   "bottom": 170.6,
+   "left": 36.9,
+   "right": 231.1,
+   "w": 194.3,
+   "h": 36
+  },
+  "row": {
+   "top": 178.6,
+   "bottom": 240.6,
+   "left": 36.9,
+   "right": 231.1,
+   "w": 194.3,
+   "h": 62
+  },
+  "look": "two",
+  "btn": {
+   "top": 248.6,
+   "bottom": 284.6,
+   "left": 36.9,
+   "right": 231.1,
+   "w": 194.3,
+   "h": 36
+  },
+  "add": null,
+  "next": {
+   "id": "accWaitHead",
+   "top": 302.6,
+   "bottom": 317.6,
+   "left": 36.9,
+   "right": 231.1,
+   "w": 194.3,
+   "h": 15
+  },
+  "jumps": [
+   {
+    "k": "people",
+    "top": 178.6,
+    "bottom": 206.6,
+    "left": 36.9,
+    "right": 131,
+    "w": 94.1,
+    "h": 28,
+    "words": "People",
+    "count": "59",
+    "wordsFit": true,
+    "lit": true,
+    "off": false
+   },
+   {
+    "k": "outgoing",
+    "top": 178.6,
+    "bottom": 206.6,
+    "left": 137,
+    "right": 231.1,
+    "w": 94.1,
+    "h": 28,
+    "words": "Outgoing",
+    "count": "1",
+    "wordsFit": true,
+    "lit": false,
+    "off": false
+   },
+   {
+    "k": "incoming",
+    "top": 212.6,
+    "bottom": 240.6,
+    "left": 36.9,
+    "right": 131,
+    "w": 94.1,
+    "h": 28,
+    "words": "Incoming",
+    "count": "1",
+    "wordsFit": true,
+    "lit": false,
+    "off": false
+   },
+   {
+    "k": "others",
+    "top": 212.6,
+    "bottom": 240.6,
+    "left": 137,
+    "right": 231.1,
+    "w": 94.1,
+    "h": 28,
+    "words": "Others",
+    "count": "1",
+    "wordsFit": true,
+    "lit": false,
+    "off": false
+   }
+  ],
+  "probe": [
+   {
+    "k": "people",
+    "full": 61.94,
+    "bare": 44.72
+   },
+   {
+    "k": "outgoing",
+    "full": 69.16,
+    "bare": 58.55
+   },
+   {
+    "k": "incoming",
+    "full": 69.17,
+    "bare": 58.56
+   },
+   {
+    "k": "others",
+    "full": 54.66,
+    "bare": 44.05
+   }
+  ],
+  "gapFindRow": 8,
+  "gapRowBtn": 8,
+  "gapFootFirst": 18,
+  "gapRowAdd": null,
+  "pageWide": 0,
+  "pane": {
+   "top": 66.9,
+   "bottom": 4508.9,
+   "left": 20,
+   "right": 248,
+   "w": 228,
+   "h": 4442
+  }
+ },
+ "add": {
+  "accTop": {
+   "top": 0,
+   "bottom": 0,
+   "left": 0,
+   "right": 0,
+   "w": 0,
+   "h": 0
+  },
+  "accTopDisplay": "contents",
+  "find": {
+   "top": 116.6,
+   "bottom": 152.6,
+   "left": 36.9,
+   "right": 231.1,
+   "w": 194.3,
+   "h": 36
+  },
+  "row": {
+   "top": 160.6,
+   "bottom": 222.6,
+   "left": 36.9,
+   "right": 231.1,
+   "w": 194.3,
+   "h": 62
+  },
+  "look": "two",
+  "btn": null,
+  "add": {
+   "top": 232.6,
+   "bottom": 582.9,
+   "left": 36.9,
+   "right": 231.1,
+   "w": 194.3,
+   "h": 350.3
+  },
+  "next": {
+   "id": "accAddBlock",
+   "top": 232.6,
+   "bottom": 582.9,
+   "left": 36.9,
+   "right": 231.1,
+   "w": 194.3,
+   "h": 350.3
+  },
+  "jumps": [
+   {
+    "k": "people",
+    "top": 160.6,
+    "bottom": 188.6,
+    "left": 36.9,
+    "right": 131,
+    "w": 94.1,
+    "h": 28,
+    "words": "People",
+    "count": "59",
+    "wordsFit": true,
+    "lit": true,
+    "off": false
+   },
+   {
+    "k": "outgoing",
+    "top": 160.6,
+    "bottom": 188.6,
+    "left": 137,
+    "right": 231.1,
+    "w": 94.1,
+    "h": 28,
+    "words": "Outgoing",
+    "count": "1",
+    "wordsFit": true,
+    "lit": false,
+    "off": false
+   },
+   {
+    "k": "incoming",
+    "top": 194.6,
+    "bottom": 222.6,
+    "left": 36.9,
+    "right": 131,
+    "w": 94.1,
+    "h": 28,
+    "words": "Incoming",
+    "count": "1",
+    "wordsFit": true,
+    "lit": false,
+    "off": false
+   },
+   {
+    "k": "others",
+    "top": 194.6,
+    "bottom": 222.6,
+    "left": 137,
+    "right": 231.1,
+    "w": 94.1,
+    "h": 28,
+    "words": "Others",
+    "count": "1",
+    "wordsFit": true,
+    "lit": false,
+    "off": false
+   }
+  ],
+  "probe": [
+   {
+    "k": "people",
+    "full": 61.94,
+    "bare": 44.72
+   },
+   {
+    "k": "outgoing",
+    "full": 69.16,
+    "bare": 58.55
+   },
+   {
+    "k": "incoming",
+    "full": 69.17,
+    "bare": 58.56
+   },
+   {
+    "k": "others",
+    "full": 54.66,
+    "bare": 44.05
+   }
+  ],
+  "gapFindRow": 8,
+  "gapRowBtn": null,
+  "gapFootFirst": null,
+  "gapRowAdd": 10,
+  "pageWide": 0,
+  "pane": {
+   "top": 48.9,
+   "bottom": 4822,
+   "left": 20,
+   "right": 248,
+   "w": 228,
+   "h": 4773.1
+  }
+ },
+ "errs": []
+}

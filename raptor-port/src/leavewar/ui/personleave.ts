@@ -4,7 +4,7 @@
    THE LINES. His approved leave is the Inputs (the war stores none of it — the one absence record): one Input, one line,
    its days as the war charges them on its own (Approvals' `ownDays` — a weekend or a holiday 0, a half .5). His pending
    and refused requests are the war's own records, in every period: one line a run of days in a row that share their kind,
-   state, words and papers (the store's `reqRunKey` — the run Approvals' `linesOfWar` draws one line for, its days the
+   state, words and papers (the store's `reqRunOn` — the run Approvals' `linesOfWar` draws one line for, its days the
    same `ownDays`). Only leave (reading 6): LL, OL, OIL taken, CCL, FCL, PL, EL and CL — a medical, a course, an overseas
    duty and an Other stay on the grid (MED's tile counts the medical days).
 
@@ -15,15 +15,17 @@
    history's machine marks (state/changelines.ts THE MACHINE MARKS — `sub`, `fld`, `pid`, `t`), never its words. A leave
    someone else deleted stays on the list, struck through, for that visit. His own changes are never new. */
 
-import { ELOG, type ELogRow } from '../../engine/editlog'
+import { ELOG, lineRuns, undoneSteps, type DayRun, type ELogRow } from '../../engine/editlog'
+import { lineIds, lineNames } from '../../engine/lineinput'
 import { openInputDocs, openRequestDocs, inputById, warIdentityIfHidden } from '../sync'
 import { rowDocIds } from '../../state/docs'
+import { codePart, leavePart, type LeavePart } from '../leavewords'
 import { filerName } from '../../ui/placedline'
 import { ownDays } from '../approvals'
 import { addDays, memberToday, parseCell } from '../engine'
 import { portionOf, type Contrib } from '../engine/dayview'
 import type { RequestRec } from '../engine/warrecs'
-import { dayRecsOf, getState, notThisWarsDay, rawState, reqRunKey } from '../state/store'
+import { dayRecsOf, getState, notThisWarsDay, rawState, reqRunOn } from '../state/store'
 
 /** the kinds his window lists (reading 6) */
 export const LIST_KINDS: ReadonlySet<string> = new Set(['LL', 'OL', 'OIL', 'CCL', 'FCL', 'PL', 'EL', 'CL'])
@@ -40,6 +42,8 @@ export interface PwLine {
   to: string
   /** a one-day half: 'AM' / 'PM' */
   half: '' | 'AM' | 'PM'
+  /** the part of its day it takes, set hours by the hours (never drawn: what tells two leaves of one morning apart) */
+  part: LeavePart
   days: number
   /** how many papers it carries, and what opens them (D1292) */
   docN: number
@@ -103,18 +107,26 @@ function marksOf(pid: string, me: string, since: number | null): ELogRow[] {
   return ELOG.rows.filter(r => String(r.sub ?? '') === pid && r.pid != null && String(r.pid) !== me && r.t > since &&
     (r.fld === 'deleted' || r.fld === 'moved' || r.fld === 'kind' || r.fld === 'back'))
 }
-const markVerb = (r: ELogRow) => (r.fld === 'moved' ? 'moved' : r.fld === 'kind' ? `changed from ${parseCell(r.from)?.type ?? r.from}` : 'put back to a bid')
+const markVerb = (r: ELogRow) => (r.fld === 'moved' ? 'moved' : r.fld === 'kind' ? `changed from ${r.from.replace(/ \((AM|PM)\)$/, '')}` : 'put back to a bid')
 /* A MARK LIGHTS ONLY THE LINE OF ITS OWN LEAVE (the code read's 3, 29 Oct 26: a CL bid re-typed to FCL on a day whose
    morning held his approved LL dotted the LL line too, "changed from CL"). A mark is his line's when it names its Input
    (an Input's own mark always counts), or when its dates overlap the line's AND its leave is the line's kind — and, where
    both are halves of a day, the same half. `itype` is the leave as it stands after ('kind': the code after, the line's). */
+const minutes = (t: string) => +t.slice(0, 2) * 60 + +t.slice(3)
+const markCell = (r: ELogRow): { type: string; portion: 'am' | 'pm' | 'full' } | null => {
+  const cell = parseCell(r.itype ?? '')
+  if (!cell) return null
+  const p = r.part ?? '', [a, b] = p.split('–')
+  return { type: cell.type, portion: p === 'am' || p === 'pm' ? p : a && b ? portionOf([minutes(a), minutes(b)]) : cell.portion }
+}
 const markCands = (marks: ELogRow[], from: string, to: string, code: string, half: '' | 'AM' | 'PM', iid?: string): Cand[] =>
   marks.filter(r => {
     if (r.fld === 'deleted' || !r.date) return false
-    // eslint-disable-next-line react-doctor/js-set-map-lookups -- each mark's own short list of Inputs, asked once for one id; it is a different list for every mark, so a Set would be built for a single look-up
-    if (iid && (r.iid === iid || (r.iids ?? []).includes(iid))) return true
-    if (!overlaps(r.date, r.end ?? r.date, from, to)) return false
-    const cell = parseCell(r.itype ?? '')
+    if (iid && lineNames(r, iid)) return true
+    /* a mark that names an input is that input's alone; the days put back to a bid are the bid's */
+    if (r.iid && (iid ? r.fld === 'back' || lineIds(r).some(i => inputById(i)) : r.fld !== 'back')) return false
+    if (!lineRuns(r).now.some(run => overlaps(run[0], run[1], from, to))) return false
+    const cell = markCell(r)
     if (!cell || cell.type !== code) return false
     const markHalf = halfOf(cell.portion)
     return !(half && markHalf && half !== markHalf)
@@ -161,7 +173,7 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
     cands.push(...markCands(marks, from, to, g.code, from === to ? halfOf(g.days[0]!.part) : '', iid))
     out.push({
       key: `i:${iid}`, code: g.code, state: 'approved', box: 'a', from, to,
-      half: from === to ? halfOf(g.days[0]!.part) : '',
+      half: from === to ? halfOf(g.days[0]!.part) : '', part: leavePart(row),
       days: ownDays(pid, g.days.map(d => ({ date: d.date, code: notation(g.code, d.part) }))),
       docN: docs.length, openDocs: docs.length ? () => { openInputDocs(row) } : null,
       news: newest(cands, me, since),
@@ -182,7 +194,7 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
         if (r.kind !== 'request') continue
         const cell = parseCell(r.code)
         if (!cell || !LIST_KINDS.has(cell.type)) continue
-        const k = reqRunKey(r)
+        const k = reqRunOn(pid, date, r)
         const run = prev && addDays(prev, 1) === date ? open.get(k) : undefined
         if (run) { run.recs.push({ date, r }); next.set(k, run); continue }
         const fresh: Run = { recs: [{ date, r }] }
@@ -207,7 +219,7 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
     cands.push(...markCands(marks, from, to, cell.type, from === to ? halfOf(cell.portion) : ''))
     out.push({
       key: `r:${war}:${first.r.id}`, code: cell.type, state: refused ? 'refused' : 'pending', box: refused ? 'r' : 'w', from, to,
-      half: from === to ? halfOf(cell.portion) : '',
+      half: from === to ? halfOf(cell.portion) : '', part: codePart(first.r.code),
       days: ownDays(pid, fresh.recs.map(x => ({ date: x.date, code: x.r.code }))),
       docN: docIds.length,
       openDocs: docIds.length ? () => { openRequestDocs({ personId: pid, code: first.r.code, from, to, docIds, remarks: first.r.remarks, placedBy: first.r.placedBy, placedAt: first.r.placedAt }) } : null,
@@ -216,36 +228,41 @@ export function personLeave(pid: string, since: number | null): PwLine[] {
   }
 
   /* what someone else DELETED since his visit, struck through for that visit — one line a leave: the marks of one change
-     (one moment, one hand, one kind) on days in a row joined, as the leave they were */
+     (one moment, one hand, one kind) on days in a row joined, as the leave they were. A mark's days are the runs it names
+     (editlog.ts lineRuns), never the first to the last of them: a day between two runs was nobody's to delete */
   const gone = marks.filter(r => r.fld === 'deleted' && r.date).sort((a, b) => a.t - b.t || (a.date! < b.date! ? -1 : 1))
-  const joined: Array<{ rows: ELogRow[]; from: string; to: string }> = []
+  const joined: Array<{ rows: ELogRow[]; spans: DayRun[]; from: string; to: string }> = []
   for (const r of gone) {
-    const j = joined[joined.length - 1]
-    const end = r.end ?? r.date!
-    if (j && j.rows[0]!.t === r.t && j.rows[0]!.itype === r.itype && String(j.rows[0]!.pid) === String(r.pid) && addDays(j.to, 1) === r.date) { j.rows.push(r); j.to = end; continue }
-    joined.push({ rows: [r], from: r.date!, to: end })
+    const j = joined[joined.length - 1], runs = lineRuns(r).now
+    const end = runs[runs.length - 1]![1]
+    if (j && j.rows[0]!.t === r.t && j.rows[0]!.itype === r.itype && j.rows[0]!.part === r.part && String(j.rows[0]!.pid) === String(r.pid) && addDays(j.to, 1) === r.date) { j.rows.push(r); j.spans.push(...runs); j.to = end; continue }
+    joined.push({ rows: [r], spans: runs, from: r.date!, to: end })
   }
   /* A DELETION TAKEN BACK IS NOT LISTED (the fresh read of the fixes, finding 3, 29 Oct 26). An Undo writes only its
      "Undo — …" line, no machine mark, so the delete's mark outlives it: Saber deleting Ranger's approved LL on the Inputs
      page and pressing Undo left the LL line standing AND a struck "deleted by Saber" line beside it — a leave of his read
-     as gone that is not. The war's own delete marks always had the same gap. So a deletion is skipped where what it took
-     away stands again: its Input back under its own id (an Undo restores an Input as it was), or — a bid, which has no
-     id to match — a line still standing of the same kind (and, for one day, the same half or the whole day) over every
-     one of its dates. */
+     as gone that is not. The war's own delete marks always had the same gap. So a deletion is skipped where its own step
+     is undone now (the history says which — editlog.ts undoneSteps), or where what it took away stands again: a line of
+     the same kind (and, for one day, the same half or the whole day) over every one of its dates. Never because its Input
+     still lives: a middle day deleted out of three leaves the Input on the first, and the day was missing from his list
+     altogether (Astra's read of the plan, 23 Dec 26, finding 8). */
+  const undone = undoneSteps()
   const standing = out.filter(l => l.state === 'approved' || l.state === 'pending')
-  const back = (iid: string | undefined, code: string, from: string, to: string, half: '' | 'AM' | 'PM') =>
-    (!!iid && standing.some(l => l.key === `i:${iid}`)) ||
-    standing.some(l => l.code === code && l.from <= from && l.to >= to && (!l.half || l.half === half))
+  const back = (rows: readonly ELogRow[], code: string, from: string, to: string, part: LeavePart) =>
+    rows.every(r => r.step && undone.has(r.step)) ||
+    standing.some(l => l.code === code && l.from <= from && l.to >= to && (!l.part || l.part === part))
   for (const j of joined) {
     const r0 = j.rows[0]!
-    const cell = parseCell(r0.itype ?? '')
+    const cell = markCell(r0)
     if (!cell || !LIST_KINDS.has(cell.type)) continue
-    if (back(r0.iid, cell.type, j.from, j.to, j.from === j.to ? halfOf(cell.portion) : '')) continue
-    const dates = j.rows.flatMap(r => r.days ?? (() => { const ds: string[] = []; for (let d = r.date!; d <= (r.end ?? r.date!); d = addDays(d, 1)) ds.push(d); return ds })())
+    const part = (r0.part || codePart(r0.itype)) as LeavePart
+    if (back(j.rows, cell.type, j.from, j.to, part)) continue
+    /* (as many days as the war itself reads of one leave — absences.ts inputDates — so a made-up end date cannot spin it) */
+    const dates = j.spans.flatMap(([a, b]) => { const ds: string[] = []; for (let d = a; d <= b && ds.length < 400; d = addDays(d, 1)) ds.push(d); return ds })
     out.push({
       key: `d:${r0.lineId}`, code: cell.type, state: 'deleted', box: r0.iid ? 'a' : 'w', from: j.from, to: j.to,
-      half: j.from === j.to ? halfOf(cell.portion) : '',
-      days: ownDays(pid, dates.map(date => ({ date, code: r0.itype! }))),
+      half: j.from === j.to ? halfOf(cell.portion) : '', part,
+      days: ownDays(pid, dates.map(date => ({ date, code: notation(cell.type, cell.portion) }))),
       docN: 0, openDocs: null,
       news: { by: String(r0.pid), at: r0.t, words: `deleted by ${callsignOf(r0.pid)} · ${whenWords(r0.t)}` },
     })

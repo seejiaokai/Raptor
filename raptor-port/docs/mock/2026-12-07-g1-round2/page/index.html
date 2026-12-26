@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discard what you typed? — round two</title>
+<meta name="claude:search" content="A questions sheet: round two of the details of one app question, &quot;Discard what you typed?&quot;. Each card asks one choice with a worked example, a picture of the real app and a recommended answer. Dark cards with a cyan recommended choice; pictures open full size on a tap.">
+<style>
+/* VOICE: a quiet questions sheet, plain words, one decision a card.
+   IDEA: the app's own question card, enlarged — dark surface, cyan for the recommended answer.
+   PICTURE: the real app, cropped to the card the question is about.
+   COLOUR and TYPE: the app's dark navy ground, white ink, cyan accent; system sans.
+   LAYOUT: one column of cards, the answer list on top; pictures inside their card, tap to zoom. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0b0f14);--card:light-dark(#fff,#151b23);--ink:light-dark(#121820,#e8edf2);--mute:light-dark(#5a6573,#9aa7b4);--line:light-dark(#d9dfe6,#26313d);--cy:light-dark(#0b7a96,#3cc6e6);--cybg:light-dark(#e3f5fa,#0f2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 18px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:22px}
+.top b{display:block;margin-bottom:4px}
+.top ol{margin:0;padding-left:20px;list-style:none}.top li{margin:2px 0}
+.top a{color:var(--cy);text-decoration:none}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;scroll-margin-top:12px}
+.q h2{font-size:19px;line-height:1.25;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.n{flex:none;background:var(--cy);color:#06141a;font-weight:700;font-size:14px;border-radius:6px;padding:1px 7px}
+.ex,.today{margin:0 0 10px}.ex b,.today b{color:var(--mute);font-weight:600}
+.ch{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.ch.rec{border-color:var(--cy);background:var(--cybg)}
+.ch .l{font-weight:700}.ch .rtag{color:var(--cy);font-weight:600;font-size:14px}
+figure{margin:10px 0 4px}figure img{width:100%;max-width:360px;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
+figure.wide img{max-width:560px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair figure{margin:0}
+.pair .tall{max-height:420px;object-fit:cover;object-position:top}
+figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:600}details ul{margin:8px 0 0;padding-left:20px}details li{margin:4px 0}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;overflow:auto;z-index:9}
+#zoom.on{display:block}#zoom img{display:block;max-width:none;width:min(1200px,200vw);margin:60px auto 30px}
+#zoom button{position:fixed;top:10px;right:10px;font:600 17px/1 inherit;padding:12px 18px;border-radius:10px;border:0;background:#fff;color:#000;min-height:44px}
+@media(max-width:600px){h1{font-size:26px}.pair{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Discard what you typed? — round two</h1>
+<p class="lede">Your rule of 5 Dec: when a half-filled form would be lost, one question comes first. Round one is answered. These are the last details before it is built. Nothing changes until you answer.</p>
+
+<div class="top"><b>To answer now (my recommendation after each):</b>
+<ol>
+<li><a href="#q137">137</a> Should Undo ask before it closes a row you are changing? — <b>A, ask</b></li>
+<li><a href="#q138">138</a> Should Logout ask before it loses a half-filled form? — <b>A, ask</b></li>
+<li><a href="#q139">139</a> Should opening another row ask first? — <b>A, ask</b></li>
+<li><a href="#q140">140</a> Should ✕ and Escape ask before they close a half-filled window? — <b>A, ask; Cancel never</b></li>
+<li><a href="#q141">141</a> In the Input window, should one change be enough to ask? — <b>A, one change</b></li>
+<li><a href="#q142">142</a> After Keep typing, should the page go back to the form? — <b>A, bring it back</b></li>
+<li><a href="#q143">143</a> "Keep typing" or "Keep editing"? — <b>A, Keep editing</b></li>
+<li><a href="#q144">144</a> Two forms open with one box filled in each: should it ask? — <b>A, no</b></li>
+</ol>
+Reply with the numbers and letters, e.g. "137A 138A 139A 140A 141A 142A 143A 144A", or "all as recommended".</div>
+<p class="lede">In the pictures the pink outline and "New" are my marks, not part of the app. The question card is drawn in the new look you chose in round one (look A, Panel).</p>
+
+<section class="q" id="q137"><h2><span class="n">137</span>Should Undo ask before it closes a row you are changing?</h2>
+<p class="ex"><b>Example:</b> Saber (admin) gives Bandit (pilot) a sign-in. He then opens Bandit's row on Admin → Users and changes the sign-in and the role. He presses Undo, which takes back giving the sign-in.</p>
+<figure><img src="img/01-undo-desktop-crop.png" alt="The question hanging from the Undo button over Bandit's open row"><figcaption>The question as drawn, hanging from Undo. The second line names the row.</figcaption></figure>
+<p class="today"><b>Today:</b> the sign-in is taken back, the row closes and a grey note says "Bandit's row changed while it was open, so nothing was saved. Open it again."</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — ask first, wherever an Undo or Redo would close a form with two boxes changed. Your 5 Dec rule already names Undo and Redo. Keep typing means the Undo is not made. Where the form stays open, nothing is asked.</div>
+<div class="ch"><span class="l">B</span> — no question at Undo or Redo. The row closes with the grey note, as today. This takes Undo and Redo out of your 5 Dec rule.</div>
+</section>
+
+<section class="q" id="q138"><h2><span class="n">138</span>Should Logout ask before it loses a half-filled form?</h2>
+<p class="ex"><b>Example:</b> On his phone Saber (admin) has "Add a person" half typed, a callsign and initials. He opens the ☰ menu and presses Logout.</p>
+<figure><img src="img/02-logout-phone-crop.png" alt="The question hanging from Logout in the phone's menu"><figcaption>The question as drawn, hanging from Logout in the ☰ menu. The form is behind the menu, so the second line names it.</figcaption></figure>
+<p class="today"><b>Today:</b> he is signed out at once and the typing is gone.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — ask first. Keep typing keeps him signed in. If the Tracker also has unsaved chart changes, its own question comes next, the order your Logout rule of 24 Nov sets.</div>
+<div class="ch"><span class="l">B</span> — sign out at once, as today. Nobody stays signed in on a shared computer because a question was left unanswered.</div>
+</section>
+
+<section class="q" id="q139"><h2><span class="n">139</span>Should opening another row ask first?</h2>
+<p class="ex"><b>Example:</b> On Admin → Users Saber (admin) opens Ace's row and changes two boxes. Then he presses Anvil's row.</p>
+<figure><img src="img/03-otherrow-desktop-crop.png" alt="The question hanging from Anvil's row, Ace's open row above"><figcaption>The question as drawn, hanging from Anvil's row. The second line names the row that would be lost, Ace's.</figcaption></figure>
+<p class="today"><b>Today:</b> Anvil's row opens. Ace's changes are gone and nothing is said.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — ask first. Keep typing leaves Ace's row open. The same for another request's Give access, and on Admin → Squadrons ("+ New squadron" half filled, then 149's row pressed). This changes your 27 Nov answer (the new row opens and the typing is dropped without a word), for rows with two boxes changed only.</div>
+<div class="ch"><span class="l">B</span> — open the new row quietly, as today and as you answered on 27 Nov.</div>
+</section>
+
+<section class="q" id="q140"><h2><span class="n">140</span>Should ✕ and Escape ask before they close a half-filled window?</h2>
+<p class="ex"><b>Example:</b> On his phone Saber (admin) fills "New leave war" (name Winter block, 1–28 Jan), then presses its ✕.</p>
+<figure><img src="img/04-newleavewar-x-phone-crop.png" alt="The question hanging from the New leave war window's close button"><figcaption>The question as drawn, hanging from the window's ✕. On a phone it covers the Name box.</figcaption></figure>
+<p class="today"><b>Today:</b> the window closes, its name and dates gone. Escape does the same on "Add a person", a Users row and the Tracker's Edit details. Only the Input window asks.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — with two boxes filled, ✕ and Escape ask "Discard what you typed?" on every window, as a tap outside does (your 121). Cancel never asks: it already means "throw it away".</div>
+<div class="ch"><span class="l">B</span> — leave ✕ and Escape as today. A tap outside then asks, and the ✕ beside it does not.</div>
+</section>
+
+<section class="q" id="q141"><h2><span class="n">141</span>In the Input window, should one change be enough to ask?</h2>
+<p class="ex"><b>Example:</b> Saber (admin) opens the Input window on 15 Dec and types only a remark, "Dental check". Then he either presses its ✕ or picks 149.</p>
+<figure><img src="img/05-inputwindow-x-real-phone-crop.png" alt="Today's question at the Input window's close button: Close it and lose them?"><figcaption>Today's question at the Input window's ✕, after one change.</figcaption></figure>
+<p class="today"><b>Today:</b> ✕ asks "This input has unsaved changes. Close it and lose them?" after one change (your 3 Nov rule). A pick of 149 closes the window and asks nothing. Under your 5 Dec rule the pick will ask only after two changes.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — one change is enough in the Input window, at ✕ and at a pick alike. The window then works one way, and your Logout rule of 24 Nov already asks its question there.</div>
+<div class="ch"><span class="l">B</span> — keep both. ✕ asks after one change, a pick after two.</div>
+<div class="ch"><span class="l">C</span> — two changes everywhere, ✕ too, as on every other window. This changes your 3 Nov rule: one typed remark closes quietly.</div>
+</section>
+
+<section class="q" id="q142"><h2><span class="n">142</span>After Keep typing, should the page go back to the form?</h2>
+<p class="ex"><b>Example:</b> On his phone Saber (admin) has "Add a person" half typed and scrolls down the list until the form is off the screen. He picks 149, the question comes, and he presses Keep typing.</p>
+<div class="pair">
+<figure><img src="img/06A-keeptyping-broughtback-phone-crop.png" alt="The page scrolled back to Add a person, the Initials box outlined"><figcaption>A — the page brought back, the form in view.</figcaption></figure>
+<figure><img class="tall" src="img/06B-keeptyping-leftwhereitwas-phone.png" alt="The people list, the form still off the screen above"><figcaption>B — the page left where it was, the form still off the screen above.</figcaption></figure>
+</div>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — the page scrolls back to the form, the cursor in the box he was in, so on your iPhone the keyboard comes back up. Only when the form is out of view, as your Undo rule moves the screen only to what is out of view.</div>
+<div class="ch"><span class="l">B</span> — the page stays where it is. He scrolls back up himself.</div>
+</section>
+
+<section class="q" id="q143"><h2><span class="n">143</span>"Keep typing" or "Keep editing"?</h2>
+<p class="ex"><b>Example:</b> Saber (admin) imports a holiday sheet and picks 149 before adding it. He typed nothing, yet the question offers "Keep typing". The Input window's own question offers "Keep editing".</p>
+<figure class="wide"><img src="img/07-two-cards-desktop-crop.png" alt="Left, the Input window's question today; right, the new question as drawn"><figcaption>Left, the Input window's question today. Right, yours as drawn. Only the right-hand button's words are the choice. The left one takes the same new look when that is built.</figcaption></figure>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — "Keep editing" on both. It fits a pick or a tick where nothing was typed, and the two questions then answer alike. It changes one word you chose on 5 Dec. "Discard what you typed?" and "Discard" stay.</div>
+<div class="ch"><span class="l">B</span> — keep "Keep typing", as you chose.</div>
+</section>
+
+<section class="q" id="q144"><h2><span class="n">144</span>Two forms open with one box filled in each: should it ask?</h2>
+<p class="ex"><b>Example:</b> Saber (admin) opens the Calendar window's "Add a holiday" and types a name. With it still open he goes to Admin → Users, opens "Add a person" and types a callsign. Then he picks 149.</p>
+<p class="today"><b>Today:</b> both close and nothing is asked.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — no. Each form is counted on its own, as your rule says ("an open form with two or more boxes"), and neither has two.</div>
+<div class="ch"><span class="l">B</span> — yes. The boxes are added up across the forms, so two boxes of typing are never lost quietly.</div>
+</section>
+
+<details><summary>No answer needed: how it works around these</summary><ul>
+<li>Something you did not press never asks. An ordinary midnight closes nothing. Where a change takes the form from under you, it closes with a note, as you ruled before: a Users row when another admin changes that man ("Bandit's row changed while it was open, so nothing was saved. Open it again."), and "Add a person" or a settings window when your own move to another squadron lands at midnight.</li>
+<li>One press asks once. Discard closes every open form, a form with one box filled beside it too.</li>
+<li>With the Tracker's Edit details open, this question and the Tracker's own never meet. The first tap outside asks this one (your 121). Only the next press reaches the Tracker's question about unsaved chart changes. The Tracker's own Undo cannot be pressed while Edit details is open.</li>
+<li>My reading, yours to correct: where both questions are due at one press (a holiday half typed in the Calendar window, open over the Tracker with unsaved chart changes), this one comes first, then the Tracker's. That is the order your Logout rule sets.</li>
+<li>On the Inputs page a tab or another month never closes the Input window. A day's new note keeps its words. Only the people ticked in its picker are lost. That is one box, so nothing is asked.</li>
+<li>My reading, yours to correct: for a person's row the question's second line is his callsign, as drawn ("Bandit", "Ace").</li>
+<li>Where 149 is the last row of the squadron menu, the question hangs from the menu's foot.</li>
+</ul></details>
+</main>
+<div id="zoom" role="dialog" aria-label="Picture, full size"><button type="button" id="zc">Close</button></div>
+<script>{const z=document.getElementById('zoom'),zi=z.appendChild(document.createElement('img'));
+for(const i of document.querySelectorAll('figure img'))i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.classList.add('on');document.getElementById('zc').focus()});
+const shut=()=>z.classList.remove('on');document.getElementById('zc').addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}</script>
+</body></html>

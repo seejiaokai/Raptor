@@ -839,10 +839,10 @@ small.hint{color:var(--muted);font-size:11px}
     own absolutely positioned children — the exact fault that made every menu
     panel untappable. left/right rather than a width, so it cannot be wrong. */
  #hSearchBtn{display:inline-flex}
- .findpanel{position:fixed;left:6px;right:6px;z-index:52;display:none;gap:6px;
+ .findpanel{display:none}
+ .findpanel.on{position:fixed;left:6px;right:6px;z-index:52;display:flex;gap:6px;
    background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 8px;
    box-shadow:0 8px 26px rgba(0,0,0,.5)}
- .findpanel.on{display:flex}
  .findbox{flex:1 1 auto}
  #hSearch{flex:1 1 auto;min-width:0;width:auto}
  /* The strip is position:fixed, so the list hangs off IT, full width. */
@@ -864,3 +864,12 @@ small.hint{color:var(--muted);font-size:11px}
  #showAllPanel #saSearch{width:84px !important}
 }
 }
+
+/* THE PICK'S QUESTION ASKED FROM ANOTHER PAGE (multi-squadron batch 1's second half §16 D2′, his D2318 — the drawing f2d;
+   TrackerPage.tsx TrkAskOnly): while the Tracker asks "Save them before switching to 142?" and another page is on screen,
+   its section stands over the page with nothing of it seen but the question and its shade — never the Tracker tab brought
+   to the front. The dozing section (02-shell.css .page.doze) is drawn again for it, out of the page's flow. */
+#page-tracker.trk-askonly{display:block !important;content-visibility:visible !important;position:fixed;inset:0;z-index:700;
+  visibility:hidden;pointer-events:none;overflow:hidden}
+#page-tracker.trk-askonly #dlgOverlay, #page-tracker.trk-askonly #dlgModal{visibility:visible;pointer-events:auto}
+/* On the Tracker's own tab the app's one list lifts the question and its shade over a window left open across the tab (ui/layers.ts). */

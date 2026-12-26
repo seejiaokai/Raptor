@@ -1,0 +1,1001 @@
+{
+ "lot": "g1-desk",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:13:27.622Z",
+ "results": [
+  {
+   "id": "setup: Saber gives Hunter (142 admin) Plan of 149 on Admin → Users",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [
+     "Saved"
+    ],
+    "grantRows": [
+     "raptor:changes/cmrifelyhcmsguk-1 = \",\"at\":\"2026-07-12T23:30:06.490Z\",\"items\":[{\"table\":\"UnitGrant\",\"key\":\"settings/grant:gmrifeqrzaq8csy\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmrifeqs011fc\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmrifeqs02oik\",\"op\":\"put\"}]}",
+     "raptor:settings/grant:gmrifeqrzaq8csy = {\"id\":\"gmrifeqrzaq8csy\",\"account\":\"acad2\",\"unit\":\"u149\",\"level\":\"admin\",\"from\":\"2026-07-13\",\"fromAt\":1783899006479}"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "W11 F-S40/A-S7 (before the tick): Hunter (no Scheduler tick), Ranger (member), Mako (150, no right in 149) not offered on 149; CUR CK 149 own only",
+   "verdict": "PASS",
+   "saw": {
+    "picked": "149",
+    "cur": [
+     "Condor",
+     "Falcon",
+     "Gannet",
+     "Harrier",
+     "Heron",
+     "Kestrel",
+     "Merlin",
+     "Osprey",
+     "Raven",
+     "Shrike"
+    ],
+    "sked": [
+     "Kestrel",
+     "Saber · 142"
+    ],
+    "plan": [
+     "Kestrel",
+     "Saber · 142"
+    ],
+    "appr": [
+     "Kestrel",
+     "Saber · 142"
+    ],
+    "unwanted": []
+   },
+   "pics": [
+    "03-W11-kestrel-149-before-tick.png"
+   ]
+  },
+  {
+   "id": "setup: Hunter (142 admin) given the Scheduler tick on Quals by Saber",
+   "verdict": "RECORD",
+   "saw": {
+    "before": false,
+    "after": true,
+    "saved": true
+   },
+   "pics": [
+    "04-setup-quals-hunter-tick.png"
+   ]
+  },
+  {
+   "id": "W11 F-S40/A-S7 (after the tick): only \"Hunter · 142\" added to SKED CK, PLANNED BY, APPROVED BY; nothing gone; CUR CK unchanged; outsiders after the day's own",
+   "verdict": "PASS",
+   "saw": {
+    "diff": {
+     "cur": {
+      "added": [],
+      "gone": [],
+      "now": [
+       "Condor",
+       "Falcon",
+       "Gannet",
+       "Harrier",
+       "Heron",
+       "Kestrel",
+       "Merlin",
+       "Osprey",
+       "Raven",
+       "Shrike"
+      ]
+     },
+     "sked": {
+      "added": [
+       "Hunter · 142"
+      ],
+      "gone": [],
+      "now": [
+       "Kestrel",
+       "Hunter · 142",
+       "Saber · 142"
+      ]
+     },
+     "plan": {
+      "added": [
+       "Hunter · 142"
+      ],
+      "gone": [],
+      "now": [
+       "Kestrel",
+       "Hunter · 142",
+       "Saber · 142"
+      ]
+     },
+     "appr": {
+      "added": [
+       "Hunter · 142"
+      ],
+      "gone": [],
+      "now": [
+       "Kestrel",
+       "Hunter · 142",
+       "Saber · 142"
+      ]
+     }
+    },
+    "ownFirst": true
+   },
+   "pics": [
+    "05-W11-kestrel-149-after-tick.png"
+   ]
+  },
+  {
+   "id": "W11 F-S40/A-S7: on a day before Hunter's Plan was given (the week of Jul 06), his name is not offered in any box",
+   "verdict": "PASS",
+   "saw": {
+    "head": " MondayJul 6TemplatesLive working copy▾D",
+    "sked": [
+     "Kestrel",
+     "Saber · 142"
+    ],
+    "plan": [
+     "Kestrel",
+     "Saber · 142"
+    ],
+    "appr": [
+     "Kestrel",
+     "Saber · 142"
+    ],
+    "disabled": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "rows": [
+     "raptor:changes/cmrifelyhcmsguk-1 = \",\"at\":\"2026-07-12T23:30:06.490Z\",\"items\":[{\"table\":\"UnitGrant\",\"key\":\"settings/grant:gmrifeqrzaq8csy\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmrifeqs011fc\",\"op\":\"put\"},{\"table\":\"Notice\",\"key\":\"notices/nmrifeqs02oik\",\"op\":\"put\"}]}",
+     "raptor:settings/grant:gmrifeqrzaq8csy = {\"id\":\"gmrifeqrzaq8csy\",\"account\":\"acad2\",\"unit\":\"u149\",\"level\":\"admin\",\"from\":\"2026-07-13\",\"fromAt\":1783899006479}"
+    ]
+   },
+   "pics": [
+    "06-W11-kestrel-jul06-before-plan.png"
+   ]
+  },
+  {
+   "id": "W12 F-S41: on 142's own day SKED CK and PLANNED BY offer Hunter and Saber plain, no \"· 142\" anywhere",
+   "verdict": "PASS",
+   "saw": {
+    "picked": "142",
+    "sked": [
+     "Anvil",
+     "Basher",
+     "Bolt",
+     "Cinch",
+     "Drifter",
+     "Echo",
+     "Forge",
+     "Hunter",
+     "Piston",
+     "Ranger",
+     "Reaper",
+     "Ridge",
+     "Saber",
+     "Sidewinder",
+     "Static",
+     "Trident",
+     "Warden"
+    ],
+    "plan": [
+     "Anvil",
+     "Basher",
+     "Bolt",
+     "Cinch",
+     "Drifter",
+     "Echo",
+     "Forge",
+     "Hunter",
+     "Piston",
+     "Ranger",
+     "Reaper",
+     "Ridge",
+     "Saber",
+     "Sidewinder",
+     "Static",
+     "Trident",
+     "Warden"
+    ]
+   },
+   "pics": [
+    "07-W12-hunter-142-boxes.png"
+   ]
+  },
+  {
+   "id": "W12 F-S41: the closed PLANNED BY box on 142 reads \"Hunter\" plain",
+   "verdict": "PASS",
+   "saw": {
+    "closed": "Hunter"
+   },
+   "pics": [
+    "08-W12-hunter-142-plan-chosen.png"
+   ]
+  },
+  {
+   "id": "W10 F-S39: every option of the four boxes (149 Friday, Kestrel)",
+   "verdict": "RECORD",
+   "saw": {
+    "cur": [
+     "Condor",
+     "Falcon",
+     "Gannet",
+     "Harrier",
+     "Heron",
+     "Kestrel",
+     "Merlin",
+     "Osprey",
+     "Raven",
+     "Shrike"
+    ],
+    "sked": [
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "plan": [
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "appr": [
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "tag": [
+     "SELECT opacity 0",
+     "SELECT opacity 0",
+     "SELECT opacity 0",
+     "SELECT opacity 0"
+    ]
+   },
+   "pics": [
+    "09-W10-kestrel-fri-boxes-empty.png"
+   ]
+  },
+  {
+   "id": "W10 F-S39: SKED CK, PLANNED BY, APPROVED BY list 149's own plain, then \"Hunter · 142\", \"Saber · 142\"; CUR CK 149's own only, no numbers; the list is the browser's own <select>",
+   "verdict": "PASS",
+   "saw": {
+    "sked": [
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "plan": [
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "appr": [
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "cur": [
+     "Condor",
+     "Falcon",
+     "Gannet",
+     "Harrier",
+     "Heron",
+     "Kestrel",
+     "Merlin",
+     "Osprey",
+     "Raven",
+     "Shrike"
+    ]
+   },
+   "pics": [
+    "09-W10-kestrel-fri-boxes-empty.png"
+   ]
+  },
+  {
+   "id": "W10 F-S39/A-S6 sked: the closed box reads the same words as the option chosen — local plain, \"Hunter · 142\" (Plan holder), \"Saber · 142\" (master admin); one colour, no box behind it",
+   "verdict": "PASS",
+   "saw": [
+    {
+     "chose": "Kestrel",
+     "closed": "Kestrel",
+     "chosen": "Kestrel",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "10-W10-sked-Kestrel.png",
+     "wins": []
+    },
+    {
+     "chose": "Hunter · 142",
+     "closed": "Hunter · 142",
+     "chosen": "Hunter · 142",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "11-W10-sked-Hunter142.png",
+     "wins": []
+    },
+    {
+     "chose": "Saber · 142",
+     "closed": "Saber · 142",
+     "chosen": "Saber · 142",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "12-W10-sked-Saber142.png",
+     "wins": []
+    }
+   ],
+   "pics": [
+    "10-W10-sked-Kestrel.png",
+    "11-W10-sked-Hunter142.png",
+    "12-W10-sked-Saber142.png"
+   ]
+  },
+  {
+   "id": "W10 F-S39/A-S6 plan: the closed box reads the same words as the option chosen — local plain, \"Hunter · 142\" (Plan holder), \"Saber · 142\" (master admin); one colour, no box behind it",
+   "verdict": "PASS",
+   "saw": [
+    {
+     "chose": "Kestrel",
+     "closed": "Kestrel",
+     "chosen": "Kestrel",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "13-W10-plan-Kestrel.png",
+     "wins": []
+    },
+    {
+     "chose": "Hunter · 142",
+     "closed": "Hunter · 142",
+     "chosen": "Hunter · 142",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "14-W10-plan-Hunter142.png",
+     "wins": []
+    },
+    {
+     "chose": "Saber · 142",
+     "closed": "Saber · 142",
+     "chosen": "Saber · 142",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "15-W10-plan-Saber142.png",
+     "wins": []
+    }
+   ],
+   "pics": [
+    "13-W10-plan-Kestrel.png",
+    "14-W10-plan-Hunter142.png",
+    "15-W10-plan-Saber142.png"
+   ]
+  },
+  {
+   "id": "W10 F-S39/A-S6 appr: the closed box reads the same words as the option chosen — local plain, \"Hunter · 142\" (Plan holder), \"Saber · 142\" (master admin); one colour, no box behind it",
+   "verdict": "PASS",
+   "saw": [
+    {
+     "chose": "Kestrel",
+     "closed": "Kestrel",
+     "chosen": "Kestrel",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "16-W10-appr-Kestrel.png",
+     "wins": []
+    },
+    {
+     "chose": "Hunter · 142",
+     "closed": "Hunter · 142",
+     "chosen": "Hunter · 142",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "17-W10-appr-Hunter142.png",
+     "wins": []
+    },
+    {
+     "chose": "Saber · 142",
+     "closed": "Saber · 142",
+     "chosen": "Saber · 142",
+     "color": "rgb(223, 246, 231)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "pic": "18-W10-appr-Saber142.png",
+     "wins": []
+    }
+   ],
+   "pics": [
+    "16-W10-appr-Kestrel.png",
+    "17-W10-appr-Hunter142.png",
+    "18-W10-appr-Saber142.png"
+   ]
+  },
+  {
+   "id": "W10 A-S6 CUR CK: a 149 man reads plain in the closed box; no outsider offered",
+   "verdict": "PASS",
+   "saw": {
+    "closed": "Merlin",
+    "opts": [
+     "Condor",
+     "Falcon",
+     "Gannet",
+     "Harrier",
+     "Heron",
+     "Kestrel",
+     "Merlin",
+     "Osprey",
+     "Raven",
+     "Shrike"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "W7 F-S9: 149 Wednesday signed CUR CK Merlin, SKED CK Kestrel, PLANNED BY Saber, APPROVED BY Kestrel — only Saber wears \"· 142\" on the edit week, the board and View-only Sched",
+   "verdict": "PASS",
+   "saw": {
+    "published": {
+     "pressed": true,
+     "attr": "data-beak",
+     "confirm": null,
+     "dlg": []
+    },
+    "edit": [
+     "Merlin",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ],
+    "board": [
+     "Merlin",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ],
+    "view": [
+     "Merlin",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ]
+   },
+   "pics": [
+    "21-W7-wed-edit.png",
+    "22-W7-wed-edit-line.png",
+    "23-W7-wed-board.png",
+    "24-W7-wed-board-line.png",
+    "25-W7-wed-view.png",
+    "26-W7-wed-view-line.png"
+   ]
+  },
+  {
+   "id": "W1 F-S1/A-S3 (before any move): 149 Monday signed by Saber (142's master admin) reads \"Saber · 142\" in SKED CK, PLANNED, APPROVED on the edit week, the board and View-only Sched",
+   "verdict": "PASS",
+   "saw": {
+    "closedBoxes": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "edit": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "board": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "view": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ]
+   },
+   "pics": [
+    "29-W1-mon-orig-edit.png",
+    "30-W1-mon-orig-edit-line.png",
+    "31-W1-mon-orig-board.png",
+    "32-W1-mon-orig-board-line.png",
+    "33-W1-mon-orig-view.png",
+    "34-W1-mon-orig-view-line.png"
+   ]
+  },
+  {
+   "id": "W5 F-S7/A-S9 desktop: plain letters — the app's dot with a space each side (\"Saber · 142\", U+00B7), the outsider's name the same colour as the local name, no box behind it; the role word before each name (\"PLANNED\")",
+   "verdict": "PASS",
+   "saw": {
+    "codes": [
+     "53",
+     "61",
+     "62",
+     "65",
+     "72",
+     "20",
+     "b7",
+     "20",
+     "31",
+     "34",
+     "32"
+    ],
+    "colors": [
+     "rgb(182, 192, 203)/rgba(0, 0, 0, 0)"
+    ],
+    "local": "rgb(182, 192, 203)",
+    "roles": [
+     "CUR CK|SKED CK|PLANNED|APPROVED",
+     "CUR CK|SKED CK|PLANNED|APPROVED",
+     "CUR CK|SKED CK|PLANNED|APPROVED"
+    ]
+   },
+   "pics": [
+    "29-W1-mon-orig-edit.png",
+    "30-W1-mon-orig-edit-line.png",
+    "31-W1-mon-orig-board.png",
+    "32-W1-mon-orig-board-line.png",
+    "33-W1-mon-orig-view.png",
+    "34-W1-mon-orig-view-line.png"
+   ]
+  },
+  {
+   "id": "W8 A-S5: with a change waiting and the boxes set to Kestrel (the next signing), the Signed line still reads the issued Original's \"Saber · 142\" on the edit week and the board",
+   "verdict": "PASS",
+   "saw": {
+    "area": "WEST",
+    "boxes": [
+     "Kestrel",
+     "Kestrel",
+     "Kestrel",
+     "Kestrel"
+    ],
+    "boardBoxes": [
+     "Kestrel",
+     "Kestrel",
+     "Kestrel",
+     "Kestrel"
+    ],
+    "editLine": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "editChip": "ORIG",
+    "boardLine": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "boardChip": "ORIG"
+   },
+   "pics": [
+    "35-W8-AS5-mon-edit-working-boxes.png",
+    "36-W8-AS5-mon-board-working-boxes.png"
+   ]
+  },
+  {
+   "id": "W3 F-S3: AL1 of 149 Monday (the boxes clear at each publish, so signed again by the same men) reads \"Saber · 142\" on the three screens, its chip AL1",
+   "verdict": "PASS",
+   "saw": {
+    "pb": {
+     "pressed": true,
+     "attr": "data-alpub",
+     "confirm": null,
+     "dlg": []
+    },
+    "chips": [
+     "AL1",
+     "AL1",
+     "AL1"
+    ],
+    "edit": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "board": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "view": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "note": "boxes clear at a publish — \"without touching the boxes\" cannot be done: AL1 must be signed"
+   },
+   "pics": [
+    "39-W3-mon-al1-edit.png",
+    "40-W3-mon-al1-edit-line.png",
+    "41-W3-mon-al1-board.png",
+    "42-W3-mon-al1-board-line.png",
+    "43-W3-mon-al1-view.png",
+    "44-W3-mon-al1-view-line.png"
+   ]
+  },
+  {
+   "id": "W3 F-S5: AL2 re-signed by Kestrel in SKED CK, PLANNED BY, APPROVED BY has no \"· 142\" anywhere on the three screens",
+   "verdict": "PASS",
+   "saw": {
+    "chips": [
+     "AL2",
+     "AL2",
+     "AL2"
+    ],
+    "edit": [
+     "Kestrel",
+     "Kestrel",
+     "Kestrel",
+     "Kestrel"
+    ],
+    "board": [
+     "Kestrel",
+     "Kestrel",
+     "Kestrel",
+     "Kestrel"
+    ],
+    "view": [
+     "Kestrel",
+     "Kestrel",
+     "Kestrel",
+     "Kestrel"
+    ]
+   },
+   "pics": [
+    "47-W3-mon-al2-edit.png",
+    "48-W3-mon-al2-edit-line.png",
+    "49-W3-mon-al2-board.png",
+    "50-W3-mon-al2-board-line.png",
+    "51-W3-mon-al2-view.png",
+    "52-W3-mon-al2-view-line.png"
+   ]
+  },
+  {
+   "id": "W9 A-S1 + F-S5: the board's look at the Original reads \"Saber · 142\"; at AL1 \"Saber · 142\"; at AL2 Kestrel plain; back on the live copy the latest (AL2) line",
+   "verdict": "PASS",
+   "saw": [
+    {
+     "v": "ORIG",
+     "chip": "ORIG",
+     "names": [
+      "Kestrel",
+      "Saber · 142",
+      "Saber · 142",
+      "Saber · 142"
+     ],
+     "rows": [
+      "live=Live working copy ●live now — differences from AL2 go out as AL3",
+      "pv:2026-07-13#0=Originalread-only — look, don't change",
+      "pv:2026-07-13#1=AL1read-only — look, don't change",
+      "pv:2026-07-13#2=AL2read-only — look, don't change"
+     ]
+    },
+    {
+     "v": "AL1",
+     "chip": "AL1",
+     "names": [
+      "Kestrel",
+      "Saber · 142",
+      "Saber · 142",
+      "Saber · 142"
+     ],
+     "rows": [
+      "live=Live working copytap to return to your live working copy",
+      "pv:2026-07-13#0=Original ●read-only — look, don't change",
+      "pv:2026-07-13#1=AL1read-only — look, don't change",
+      "pv:2026-07-13#2=AL2read-only — look, don't change"
+     ]
+    },
+    {
+     "v": "AL2",
+     "chip": "AL2",
+     "names": [
+      "Kestrel",
+      "Kestrel",
+      "Kestrel",
+      "Kestrel"
+     ],
+     "rows": [
+      "live=Live working copytap to return to your live working copy",
+      "pv:2026-07-13#0=Originalread-only — look, don't change",
+      "pv:2026-07-13#1=AL1 ●read-only — look, don't change",
+      "pv:2026-07-13#2=AL2read-only — look, don't change"
+     ]
+    },
+    {
+     "v": "live",
+     "chip": "AL2",
+     "names": [
+      "Kestrel",
+      "Kestrel",
+      "Kestrel",
+      "Kestrel"
+     ],
+     "rows": [
+      "live=Live working copytap to return to your live working copy",
+      "pv:2026-07-13#0=Originalread-only — look, don't change",
+      "pv:2026-07-13#1=AL1read-only — look, don't change",
+      "pv:2026-07-13#2=AL2 ●read-only — look, don't change"
+     ]
+    }
+   ],
+   "pics": [
+    "53-W9-plan-menu-ORIG.png",
+    "54-W9-board-look-ORIG.png",
+    "55-W9-board-look-ORIG-line.png",
+    "56-W9-plan-menu-AL1.png",
+    "57-W9-board-look-AL1.png",
+    "58-W9-board-look-AL1-line.png",
+    "59-W9-plan-menu-AL2.png",
+    "60-W9-board-look-AL2.png",
+    "61-W9-board-look-AL2-line.png",
+    "62-W9-plan-menu-live.png",
+    "63-W9-board-look-live.png",
+    "64-W9-board-look-live-line.png"
+   ]
+  },
+  {
+   "id": "W3 A-S4: AL1 signed with the outside Plan holder reads \"Hunter · 142\" in PLANNED on the three screens; the Original keeps its local signers, plain",
+   "verdict": "PASS",
+   "saw": {
+    "closedBox": "Hunter · 142",
+    "al1": {
+     "edit": [
+      "Osprey",
+      "Kestrel",
+      "Hunter · 142",
+      "Kestrel"
+     ],
+     "board": [
+      "Osprey",
+      "Kestrel",
+      "Hunter · 142",
+      "Kestrel"
+     ],
+     "view": [
+      "Osprey",
+      "Kestrel",
+      "Hunter · 142",
+      "Kestrel"
+     ],
+     "chips": [
+      "AL1",
+      "AL1",
+      "AL1"
+     ]
+    },
+    "original": {
+     "names": [
+      "Osprey",
+      "Kestrel",
+      "Kestrel",
+      "Kestrel"
+     ],
+     "chip": "ORIG"
+    }
+   },
+   "pics": [
+    "69-W3-AS4-tue-al1-edit.png",
+    "70-W3-AS4-tue-al1-edit-line.png",
+    "71-W3-AS4-tue-al1-board.png",
+    "72-W3-AS4-tue-al1-board-line.png",
+    "73-W3-AS4-tue-al1-view.png",
+    "74-W3-AS4-tue-al1-view-line.png",
+    "75-W3-AS4-tue-board-look-orig-line.png"
+   ]
+  },
+  {
+   "id": "W8 F-S11 (box): PLANNED BY \"Saber · 142\" → Undo empties it → Redo brings back \"Saber · 142\" in the closed box",
+   "verdict": "PASS",
+   "saw": {
+    "picked": "Saber · 142",
+    "afterUndo": "— name —",
+    "afterRedo": "Saber · 142",
+    "undoTitle": {
+     "title": "Undo — a sign-off",
+     "disabled": false
+    }
+   },
+   "pics": [
+    "76-W8-FS11-thu-plan-picked.png",
+    "81-W8-FS11-thu-plan-after-redo.png"
+   ]
+  },
+  {
+   "id": "W8 F-S11 (publish): the Signed line reads \"Saber · 142\" in PLANNED after the publish, after Undo + Redo of the publish, and after a reload",
+   "verdict": "PASS",
+   "saw": {
+    "published": [
+     "Kestrel",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ],
+    "undoTitle": {
+     "title": "Undo — publishing a day",
+     "disabled": false
+    },
+    "afterUndo": {
+     "line": "no Signed line drawn",
+     "state": "4 to sign",
+     "boxes": [
+      "— name —",
+      "— name —",
+      "— name —",
+      "— name —"
+     ]
+    },
+    "redoTitle": {
+     "title": "Redo — publishing a day",
+     "disabled": false
+    },
+    "afterRedo": [
+     "Kestrel",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ],
+    "afterReload": [
+     "Kestrel",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ]
+   },
+   "pics": [
+    "88-W8-FS11-thu-line-after-redo.png",
+    "89-W8-FS11-thu-line-after-reload.png"
+   ]
+  },
+  {
+   "id": "W8 A-S10: SKED CK Kestrel → \"Saber · 142\" on the working copy; Undo gives back Kestrel, Redo \"Saber · 142\"; the issued Signed line unchanged throughout (edit week and board)",
+   "verdict": "PASS",
+   "saw": {
+    "steps": [
+     {
+      "tag": "outside-picked",
+      "box": "Saber · 142",
+      "line": [
+       "Kestrel",
+       "Kestrel",
+       "Saber · 142",
+       "Kestrel"
+      ],
+      "chip": "ORIG"
+     },
+     {
+      "tag": "after-undo",
+      "box": "Kestrel",
+      "line": [
+       "Kestrel",
+       "Kestrel",
+       "Saber · 142",
+       "Kestrel"
+      ],
+      "chip": "ORIG"
+     },
+     {
+      "tag": "after-redo",
+      "box": "Saber · 142",
+      "line": [
+       "Kestrel",
+       "Kestrel",
+       "Saber · 142",
+       "Kestrel"
+      ],
+      "chip": "ORIG"
+     }
+    ],
+    "board": [
+     "Kestrel",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ]
+   },
+   "pics": [
+    "90-W8-AS10-outside-picked.png",
+    "93-W8-AS10-after-undo.png",
+    "96-W8-AS10-after-redo.png",
+    "97-W8-AS10-board-line.png"
+   ]
+  },
+  {
+   "id": "W9 F-S12: Saber (142 master admin), Hunter (142 admin) and Osprey (149 member) all read \"Saber · 142\" on 149 Wednesday's View-only Sched",
+   "verdict": "PASS",
+   "saw": [
+    {
+     "u": "ad",
+     "picked": "149",
+     "names": [
+      "Merlin",
+      "Kestrel",
+      "Saber · 142",
+      "Kestrel"
+     ]
+    },
+    {
+     "u": "ad2",
+     "picked": "149",
+     "names": [
+      "Merlin",
+      "Kestrel",
+      "Saber · 142",
+      "Kestrel"
+     ]
+    },
+    {
+     "u": "us9",
+     "picked": "149",
+     "names": [
+      "Merlin",
+      "Kestrel",
+      "Saber · 142",
+      "Kestrel"
+     ]
+    }
+   ],
+   "pics": [
+    "98-W9-FS12-ad-wed-view.png",
+    "99-W9-FS12-ad-wed-view-line.png",
+    "100-W9-FS12-ad2-wed-view.png",
+    "101-W9-FS12-ad2-wed-view-line.png",
+    "102-W9-FS12-us9-wed-view.png",
+    "103-W9-FS12-us9-wed-view-line.png"
+   ]
+  },
+  {
+   "id": "W5 A-S9: after another week, another squadron, a reload, Logout and a new sign-in, 149 Wednesday still reads \"Saber · 142\" on the three screens",
+   "verdict": "PASS",
+   "saw": {
+    "went": true,
+    "head1": " MondayJul 20DRAFT 0 X 0 X 0 i",
+    "back": true,
+    "edit": [
+     "Merlin",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ],
+    "board": [
+     "Merlin",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ],
+    "view": [
+     "Merlin",
+     "Kestrel",
+     "Saber · 142",
+     "Kestrel"
+    ]
+   },
+   "pics": [
+    "104-W5-AS9-next-week.png",
+    "105-W5-AS9-wed-after-edit.png",
+    "106-W5-AS9-wed-after-edit-line.png",
+    "107-W5-AS9-wed-after-board.png",
+    "108-W5-AS9-wed-after-board-line.png",
+    "109-W5-AS9-wed-after-view.png",
+    "110-W5-AS9-wed-after-view-line.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+/* Fresh blind Opus re-read of the second fixes (3d994e76d) — candidate findings, each written to fail first. */
+import { useRef, useState } from 'react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AskCard } from './AskCard'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+let clock = 1000
+beforeAll(() => { vi.spyOn(performance, 'now').mockImplementation(() => clock) })
+afterAll(() => { vi.restoreAllMocks() })
+beforeEach(() => { clock += 100000 })
+afterEach(() => {
+  fireEvent.pointerDown(document.body, { pointerType: 'mouse', isPrimary: true, clientX: 9999, clientY: 9999 })
+  fireEvent.pointerCancel(document.body, { pointerType: 'mouse', isPrimary: true })
+  cleanup()
+})
+
+const press = (el: Element, kind: 'mouse' | 'touch', n: number, x: number, y: number) => {
+  fireEvent.pointerDown(el, { pointerType: kind, isPrimary: true, clientX: x, clientY: y, buttons: 1 })
+  if (kind === 'touch') fireEvent.touchStart(el)
+  fireEvent.mouseDown(el, { detail: n, clientX: x, clientY: y })
+  fireEvent.pointerUp(el, { pointerType: kind, isPrimary: true, clientX: x, clientY: y })
+  if (kind === 'touch') fireEvent.touchEnd(el)
+  fireEvent.mouseUp(el, { detail: n, clientX: x, clientY: y })
+  fireEvent.click(el, { detail: n, clientX: x, clientY: y })
+}
+
+function Harness(p: { log: string[]; raise: 'click' | 'down' }) {
+  const [ask, setAsk] = useState(false)
+  const del = useRef<HTMLButtonElement>(null)
+  const raise = () => { p.log.push('raise'); setAsk(true) }
+  return (
+    <div>
+      {/* a seat as Edit Schedule draws it: a right-click on it takes the person off (ui/Shell.tsx onCtx) */}
+      <button type="button" data-testid="seat" onClick={() => p.log.push('seat-click')}
+        onContextMenu={e => { e.preventDefault(); p.log.push('seat-cleared') }}>Seat</button>
+      <button type="button" data-testid="del" ref={del}
+        onClick={p.raise === 'click' ? (() => { if (!ask) raise() }) : undefined}
+        onPointerDown={p.raise === 'down' ? (() => { if (!ask) raise() }) : undefined}>Delete</button>
+      {ask && (
+        <AskCard at={del.current} testid="ask" label="Delete Hex?" question="Delete Hex?" onCancel={() => { p.log.push('cancel'); setAsk(false) }}>
+          <button type="button" data-testid="go" onClick={() => { p.log.push('go'); setAsk(false) }}>Delete</button>
+          <button type="button" data-testid="keep" autoFocus onClick={() => { p.log.push('keep'); setAsk(false) }}>Cancel</button>
+        </AskCard>
+      )}
+    </div>
+  )
+}
+const up = () => !!screen.queryByTestId('ask')
+
+describe('O-A — `keyed` lets a real right-click\'s own context menu through', () => {
+  /* Windows: a right-click's contextmenu comes after its let-go; Shift held through the press auto-repeats its keydown
+     (any key tapped while the right button is held does the same) */
+  it('Shift+right-click off the card on a seat (Windows order): the card goes, the seat is NOT cleared', () => {
+    const log: string[] = []
+    render(<Harness log={log} raise="click" />)
+    act(() => { press(screen.getByTestId('del'), 'mouse', 1, 50, 50) })
+    clock += 5000
+    log.length = 0
+    const s = screen.getByTestId('seat')
+    act(() => {
+      fireEvent.pointerDown(s, { pointerType: 'mouse', isPrimary: true, button: 2, buttons: 2, clientX: 10, clientY: 10 })
+      fireEvent.mouseDown(s, { button: 2, buttons: 2, detail: 1 })
+    })
+    act(() => { fireEvent.keyDown(document.body, { key: 'Shift', repeat: true, shiftKey: true }) })
+    act(() => {
+      fireEvent.pointerUp(s, { pointerType: 'mouse', isPrimary: true, button: 2, buttons: 0 })
+      fireEvent.mouseUp(s, { button: 2, detail: 1 })
+      fireEvent.contextMenu(s, { button: 2, detail: 0, shiftKey: true })
+    })
+    expect(log).toEqual(['cancel'])
+  })
+})
+
+describe('O-B — a held modifier\'s auto-repeat takes the twin away (a regression of F1)', () => {
+  /* a card raised at the press's down, a double-click made with Shift held (Windows repeats a held Shift's keydown) */
+  it('Shift held, double-click on a control whose down raises the card: the card stays up', () => {
+    const log: string[] = []
+    render(<Harness log={log} raise="down" />)
+    const d = screen.getByTestId('del')
+    act(() => { fireEvent.pointerDown(d, { pointerType: 'mouse', isPrimary: true, clientX: 50, clientY: 50, buttons: 1 }) })
+    expect(up(), 'premise: raised at the down').toBe(true)
+    act(() => { fireEvent.keyDown(document.body, { key: 'Shift', repeat: true, shiftKey: true }) })
+    act(() => {
+      fireEvent.mouseDown(d, { detail: 1 }); fireEvent.pointerUp(d, { pointerType: 'mouse', isPrimary: true })
+      fireEvent.mouseUp(d, { detail: 1 }); fireEvent.click(d, { detail: 1 })
+    })
+    clock += 120
+    act(() => { press(d, 'mouse', 2, 50, 50) })
+    expect(up(), 'the second half of the same double-click is not a press off it').toBe(true)
+  })
+})
+
+describe('O-C — `lost`: a buttonless move from ANOTHER pointer ends the hold of a finger still down', () => {
+  /* a touch-screen laptop: a finger held on a seat off the card, the touchpad or mouse nudged, a key pressed, the finger
+     lifted — its click must still be eaten */
+  it('finger held off the card, mouse moved, a key, the finger lifts: the control under it is not pressed', () => {
+    const log: string[] = []
+    render(<Harness log={log} raise="click" />)
+    act(() => { press(screen.getByTestId('del'), 'mouse', 1, 50, 50) })
+    clock += 5000
+    log.length = 0
+    const s = screen.getByTestId('seat')
+    act(() => { fireEvent.pointerDown(s, { pointerType: 'touch', isPrimary: true, pointerId: 7, buttons: 1, clientX: 10, clientY: 10 }); fireEvent.touchStart(s) })
+    act(() => { fireEvent.pointerMove(document.body, { pointerType: 'mouse', isPrimary: true, pointerId: 1, buttons: 0, clientX: 400, clientY: 400 }) })
+    act(() => { fireEvent.keyDown(document.body, { key: 'Shift' }); fireEvent.keyUp(document.body, { key: 'Shift' }) })
+    act(() => {
+      fireEvent.pointerUp(s, { pointerType: 'touch', isPrimary: true, pointerId: 7 }); fireEvent.touchEnd(s)
+      fireEvent.mouseDown(s, { detail: 1 }); fireEvent.mouseUp(s, { detail: 1 }); fireEvent.click(s, { detail: 1 })
+    })
+    expect(log).toEqual(['cancel'])
+  })
+})

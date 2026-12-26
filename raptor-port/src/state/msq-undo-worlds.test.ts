@@ -147,14 +147,20 @@ describe('A-v — across his move (the swap made by hand, as enterSquadron makes
     return { own, filed: iid, iid }
   }
 
-  it('Fable 4 for a master admin who can go back to 142: "undo that first", every press', () => {
+  /* (turned by his D2593, D4248: it said "undo that first" at every press on 149; his 142 steps wait on 142, and the grey arrow says so) */
+  it('Fable 4 for a master admin who can go back to 142: both wait there, named by the arrow at every press, and go there, newest first', () => {
     const { iid } = fable4('saber')
     enter('u149')
     for (let i = 0; i < 2; i++) {
       const u = globalUndo()
-      expect({ ok: u.ok, reason: u.reason }).toEqual({ ok: false, reason: 'A later change touches the same thing — undo that first.' })
+      expect({ ok: u.ok, reason: u.reason }).toEqual({ ok: false, reason: 'Pick 142 to undo your last change there.' })
     }
     expect(inputOf(iid)?.endDate).toBe('Aug 12')
+    enter('u142')
+    const edit = globalUndo()
+    expect(edit.ok, JSON.stringify(edit.reason)).toBe(true); expect(inputOf(iid)?.endDate).toBe('Aug 11')
+    const filing = globalUndo()
+    expect(filing.ok, JSON.stringify(filing.reason)).toBe(true); expect(inputOf(iid)).toBeUndefined()
   })
 })
 

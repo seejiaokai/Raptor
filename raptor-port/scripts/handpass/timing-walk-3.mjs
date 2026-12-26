@@ -202,12 +202,12 @@ for (const [suffix, size] of [['desk', DESK], ['phone', PHONE]]) {
     await visit(page, 'leavewar')
     await press(page, CHIP)
     await shown(page, DATES)
-    await shown(page, '.sheetscrim.raised')
+    await shown(page, '.sheetscrim')
     const close = DATES + ' [data-testid="open-dates-close"]'
     const free = await hit(page, close)
     const covered = await (await shown(page, X)).evaluate(e => {
       const b = e.getBoundingClientRect()
-      return !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('.sheetscrim.raised, [data-testid="open-dates"]')
+      return !!document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('.sheetscrim, [data-testid="open-dates"]')
     })
     await pic(page, dir, 'lw-sheet')
     await press(page, close)

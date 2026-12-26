@@ -1,0 +1,675 @@
+[
+ {
+  "id": "ROUND 1 (Users reached; headings, jump controls)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "categories [\"Users1\",\"Squadrons\",\"Squadron\",\"Data\"]; headings [\"USERS\",\"WAITING FOR ACCESS\",\"PEOPLE · 61\",\"PEOPLE · 61\"]; jump controls drawn 0 (recorded as unavailable when 0, not a failed press)",
+  "pics": [
+   "ROUND-1-nav-d.png",
+   "ROUND-1-users-tap-d.png",
+   "ROUND-1-users-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 2 (search by callsign, by sign-in, nonsense, cleared)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "\"Ranger\" -> [\"Ranger\"]; \"us\" -> [\"Osprey\",\"Ranger\"]; nonsense -> \"Nobody matches.\"; cleared -> 61 rows",
+  "pics": [
+   "ROUND-2-nomatch-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 3 (Filter: tick each group, Clear all, close by its button / Escape / outside)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "Pilots:34 rows, chip rgba(59, 198, 232, 0.16); C:7 rows, chip rgba(59, 198, 232, 0.16); Admin:0 rows, chip rgba(59, 198, 232, 0.16); Filter button {\"text\":\"Filter · 3\",\"bg\":\"rgba(59, 198, 232, 0.16)\"}; Clear all -> 61/61; closed by button true, Escape true, outside true",
+  "pics": [
+   "ROUND-3-filter-open-tap-d.png",
+   "ROUND-3-filter-open-d.png",
+   "ROUND-3-filter-ticked-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 4 (add without and with a sign-in; a taken callsign)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "1: [\"Roundnd added to the roster — set flight and quals on the Quals page\"]; 2 (button \"Add person and sign-in\"): [\"Roundsd added — roundsd can sign in now\"]; taken: [\"Ranger is already taken — callsigns must be unique\"] form kept \"Ranger\"; saved [\"u142 2026-07-15\",\"u142 2026-07-15\"]",
+  "pics": [
+   "ROUND-4-add-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 5 (Post in: pick a day, pick the shown day, close without picking)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "picked -> Wed 22 Jul 26 ▾; shown day again -> Wed 22 Jul 26 ▾; opened true, closed without picking true, box Wed 22 Jul 26 ▾",
+  "pics": [
+   "ROUND-5-cal-open-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 6 a row",
+  "dev": "d",
+  "verdict": "NOT EXERCISED",
+  "saw": "step stopped: TimeoutError: locator.click: Timeout 8000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "ROUND 7 (Suspend/Enable, Archive, Archived fold, rename, Restore, two-tap Delete)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "suspend [\"Roundsd suspended\"] \"Roundsd roundsd · Pilot · CAT C ADMIN\"; enable (\"Enable\") [\"Roundsd can sign in again\"] \"Roundsd roundsd · Pilot · CAT C ADMIN\"; archive [\"Roundnd archived\"]; archived controls [\"BUTTON#accArchToggle|▾ Archived · 1\",\"BUTTON#|Roundndno sign-in · WSO · CAT \",\"INPUT#accArCs|Roundnd\",\"BUTTON#accArPostIn|Wed 15 Jul 26▾\",\"BUTTON#accArRestore|Restore\",\"BUTTON#accArDel|Delete\",\"BUTTON#accArCancel|Cancel\"]; renamed: restore button \"Restore as Roundndx\", Save name shown true, said [\"Renamed Roundndx\"]; Restore [\"Roundndx restored — he'll be asked to check his quals and CAT\"] saved [{\"unit\":\"u142\",\"pid\":\"pmrm38cni0k7ylw\",\"from\":\"2026-07-15\",\"seat\":\"wso\",\"q\":\"B\"}]; Delete armed \"Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone.\", Cancel kept him 1; second tap [\"Roundndx deleted\"], left 1 profile(s)",
+  "pics": [
+   "ROUND-7-archived-open-d.png",
+   "ROUND-7-renamed-d.png",
+   "ROUND-7-delete-armed-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 9 (another squadron's man: search, short row, View, Save, Cancel)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "View saved: [\"Saved\"] -> \"Osprey149 Pilot · CAT A · also views 142\"",
+  "pics": [
+   "ROUND-9-search-other-d.png",
+   "ROUND-9-short-row-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 11 (name badge to member view and back; pick another squadron and back)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "member view \"Saber · Member\" on viewsched; back \"Saber · Admin\"; picked 149 -> \"149TALON\"; back -> \"142TALON\"",
+  "pics": [
+   "ROUND-11-member-view-d.png",
+   "ROUND-11-back-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 12 (after a save: bell, Undo \"Undid: …\", Redo, change history)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "bell lines [\"Nothing new\",\"Show 142 149 150\"]; saved \"Roundsd roundsd · Pilot · CAT C MEMBER\"; Undo said [\"Undid: Roundsd’s role\"] -> \"Roundsd roundsd · Pilot · CAT C ADMIN\"; Redo said [\"Redid: Roundsd’s role\"] -> \"Roundsd roundsd · Pilot · CAT C MEMBER\"; history lines []",
+  "pics": [
+   "ROUND-12-bell-d.png",
+   "ROUND-12-history-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 8 (Waiting: Give access, Cancel, Give)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "Cancel closed true; Give said [\"Newface added — newface can sign in now\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm39tfps62iyp\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]; waiting now \"Nobody is waiting for access.\"",
+  "pics": [
+   "ROUND-8-give-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 10 (Quals \"+ Add person\" lands on Users with the form open, in sight)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "form open true, callsign box in sight true",
+  "pics": [
+   "ROUND-10-quals-add-tap-d.png",
+   "ROUND-10-quals-add-d.png"
+  ]
+ },
+ {
+  "id": "ROUND 4/12 (the added on Quals and the Leave War)",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "Quals draws \"Roundnd\" (archived then deleted in step 7, so 0 expected): 0; the Leave War draws \"Roundsd\": 9",
+  "pics": [
+   "ROUND-leavewar-d.png"
+  ]
+ },
+ {
+  "id": "ROUND",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "ROUND 1 (Users reached; headings, jump controls)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "categories []; headings [\"USERS\",\"WAITING FOR ACCESS\",\"PEOPLE · 61\",\"PEOPLE · 61\"]; jump controls drawn 0 (recorded as unavailable when 0, not a failed press)",
+  "pics": [
+   "ROUND-1-nav-p.png",
+   "ROUND-1-users-tap-p.png",
+   "ROUND-1-users-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 2 (search by callsign, by sign-in, nonsense, cleared)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "\"Ranger\" -> [\"Ranger\"]; \"us\" -> [\"Osprey\",\"Ranger\"]; nonsense -> \"Nobody matches.\"; cleared -> 61 rows",
+  "pics": [
+   "ROUND-2-nomatch-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 3 (Filter: tick each group, Clear all, close by its button / Escape / outside)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "Pilots:34 rows, chip rgba(59, 198, 232, 0.16); C:7 rows, chip rgba(59, 198, 232, 0.16); Admin:0 rows, chip rgba(59, 198, 232, 0.16); Filter button {\"text\":\"Filter · 3\",\"bg\":\"rgba(59, 198, 232, 0.16)\"}; Clear all -> 61/61; closed by button true, Escape n/a, outside true",
+  "pics": [
+   "ROUND-3-filter-open-tap-p.png",
+   "ROUND-3-filter-open-p.png",
+   "ROUND-3-filter-ticked-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 4 (add without and with a sign-in; a taken callsign)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "1: [\"Roundnp added to the roster — set flight and quals on the Quals page\"]; 2 (button \"Add person and sign-in\"): [\"Roundsp added — roundsp can sign in now\"]; taken: [\"Ranger is already taken — callsigns must be unique\"] form kept \"Ranger\"; saved [\"u142 2026-07-15\",\"u142 2026-07-15\"]",
+  "pics": [
+   "ROUND-4-add-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 5 (Post in: pick a day, pick the shown day, close without picking)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "picked -> Wed 22 Jul 26 ▾; shown day again -> Wed 22 Jul 26 ▾; opened true, closed without picking true, box Wed 22 Jul 26 ▾",
+  "pics": [
+   "ROUND-5-cal-open-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 6 a row",
+  "dev": "p",
+  "verdict": "NOT EXERCISED",
+  "saw": "step stopped: TimeoutError: locator.tap: Timeout 8000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "ROUND 7 (Suspend/Enable, Archive, Archived fold, rename, Restore, two-tap Delete)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "suspend [\"Roundsp suspended\"] \"Roundsp roundsp · Admin · Pilot · CAT C\"; enable (\"Enable\") [\"Roundsp can sign in again\"] \"Roundsp roundsp · Admin · Pilot · CAT C\"; archive [\"Roundnp archived\"]; archived controls [\"BUTTON#accArchToggle|▾ Archived · 1\",\"BUTTON#|Roundnpno sign-in · WSO · CAT \",\"INPUT#accArCs|Roundnp\",\"BUTTON#accArPostIn|Wed 15 Jul 26▾\",\"BUTTON#accArRestore|Restore\",\"BUTTON#accArDel|Delete\",\"BUTTON#accArCancel|Cancel\"]; renamed: restore button \"Restore as Roundnpx\", Save name shown true, said [\"Renamed Roundnpx\"]; Restore [\"Roundnpx restored — he'll be asked to check his quals and CAT\"] saved [{\"unit\":\"u142\",\"pid\":\"pmrm38hab210gmo\",\"from\":\"2026-07-15\",\"seat\":\"wso\",\"q\":\"B\"}]; Delete armed \"Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone.\", Cancel kept him 1; second tap [\"Roundnpx deleted\"], left 1 profile(s)",
+  "pics": [
+   "ROUND-7-archived-open-p.png",
+   "ROUND-7-renamed-p.png",
+   "ROUND-7-delete-armed-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 9 (another squadron's man: search, short row, View, Save, Cancel)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "View saved: [\"Saved\"] -> \"Osprey149 Pilot · CAT A · also views 142\"",
+  "pics": [
+   "ROUND-9-search-other-p.png",
+   "ROUND-9-short-row-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 11 member view and squadron pick",
+  "dev": "p",
+  "verdict": "NOT EXERCISED",
+  "saw": "step stopped: TimeoutError: locator.tap: Timeout 8000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "ROUND 12 (after a save: bell, Undo \"Undid: …\", Redo, change history)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "bell lines [\"Nothing new\",\"Show 142 149 150\"]; saved \"Roundsp roundsp · Member · Pilot · CAT C\"; Undo said [\"Undid: Roundsp’s role\"] -> \"Roundsp roundsp · Admin · Pilot · CAT C\"; Redo said [\"Redid: Roundsp’s role\"] -> \"Roundsp roundsp · Member · Pilot · CAT C\"; history lines []",
+  "pics": [
+   "ROUND-12-bell-p.png",
+   "ROUND-12-history-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 8 (Waiting: Give access, Cancel, Give)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "Cancel closed true; Give said [\"Newface added — newface can sign in now\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm3aurxh80f39\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]; waiting now \"Nobody is waiting for access.\"",
+  "pics": [
+   "ROUND-8-give-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 10 (Quals \"+ Add person\" lands on Users with the form open, in sight)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "form open true, callsign box in sight true",
+  "pics": [
+   "ROUND-10-quals-add-tap-p.png",
+   "ROUND-10-quals-add-p.png"
+  ]
+ },
+ {
+  "id": "ROUND 4/12 (the added on Quals and the Leave War)",
+  "dev": "p",
+  "verdict": "RECORD",
+  "saw": "Quals draws \"Roundnp\" (archived then deleted in step 7, so 0 expected): 0; the Leave War draws \"Roundsp\": 10",
+  "pics": [
+   "ROUND-leavewar-p.png"
+  ]
+ },
+ {
+  "id": "ROUND",
+  "dev": "p",
+  "errs": []
+ },
+ {
+  "id": "A-S30 (Saber on 149)",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "add form roles [\"Member\",\"Admin\"]; member row roles [\"Member\",\"Admin\",\"Master admin\"]; Kestrel's row: name box {\"disabled\":false,\"ro\":false}; row \"Kestrel ad9 · Pilot · CAT IP · also plans 150 ADMIN SIGN-IN (DEFENCE MAIL) ROLE Member Admin Master admin 142 None View Plan 149 Home squadron 150 None View Plan Full access to 150, every page: its schedule and publishing, its settings, its people and their sign-ins. What each role allows Save Suspe\"; plan buttons [{\"dis\":false,\"t\":\"\"},{\"dis\":false,\"t\":\"\"}]",
+  "pics": [
+   "A-S30-saber-add-roles-d.png",
+   "A-S30-saber-member-row-d.png",
+   "A-S30-saber-admin-row-d.png"
+  ]
+ },
+ {
+  "id": "A-S30:ad",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S30 (Kestrel on 149)",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "add form roles [\"Member\",\"Admin\"]; member row roles [\"Member\",\"Admin\",\"Master admin\"]; Kestrel's row: own row; plan buttons []",
+  "pics": [
+   "A-S30-kestrel-add-roles-d.png",
+   "A-S30-kestrel-member-row-d.png",
+   "A-S30-kestrel-admin-row-d.png"
+  ]
+ },
+ {
+  "id": "A-S30:ad9",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S30 (Hunter on 149)",
+  "dev": "d",
+  "verdict": "FAIL",
+  "saw": "add form roles [\"Member\",\"Admin\"]; member row roles [\"Member\",\"Admin\",\"Master admin\"]; Kestrel's row: name box {\"disabled\":false,\"ro\":true}; row \"Kestrel ad9 · Pilot · CAT IP · also plans 150 ADMIN SIGN-IN (DEFENCE MAIL) Only 149's own admins or a master admin can change a 149 admin's sign-in. ROLE Member Admin Master admin 142 None View Plan 149 Home squadron 150 None View Plan Only an admin of 150 can give access to 150. What each role allo\"; plan buttons [{\"dis\":false,\"t\":\"\"},{\"dis\":true,\"t\":\"\"}]",
+  "pics": [
+   "A-S30-hunter-add-roles-d.png",
+   "A-S30-hunter-member-row-d.png",
+   "A-S30-hunter-admin-row-d.png"
+  ]
+ },
+ {
+  "id": "A-S30:ad2",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S30 (Hunter on 149)",
+  "dev": "p",
+  "verdict": "FAIL",
+  "saw": "add form roles [\"Member\",\"Admin\"]; member row roles [\"Member\",\"Admin\",\"Master admin\"]; Kestrel's row: name box {\"disabled\":false,\"ro\":true}; row \"Kestrel ad9 · Admin · Pilot · CAT IP · also plans 150 SIGN-IN (DEFENCE MAIL) Only 149's own admins or a master admin can change a 149 admin's sign-in. ROLE 142 None View Plan 149 Home squadron 150 None View Plan Only an admin of 150 can give access to 150. What each role allows Save Suspend Archive \"; plan buttons [{\"dis\":false,\"t\":\"\"},{\"dis\":true,\"t\":\"\"}]",
+  "pics": [
+   "A-S30-hunter-add-roles-p.png",
+   "A-S30-hunter-member-row-p.png",
+   "A-S30-hunter-admin-row-p.png"
+  ]
+ },
+ {
+  "id": "A-S30:ad2",
+  "dev": "p",
+  "errs": []
+ },
+ {
+  "id": "A-S31 (Waiting for access, end to end)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "waiting \"newface asked as Newface · NF · WSO · CAT B · 15/7 21:00 Give access Refuse acemail asked as Acey · Pilot · CAT C · 15/7\"; Give access opened with {\"cs\":\"Newface\",\"ini\":\"NF\",\"seat\":\"RCP\",\"cat\":\"B\",\"post\":\"Wed 15 Jul 26 ▾\"}; roster mode controls [\"BUTTON#apvModeRoster|On the roster\",\"BUTTON#apvModeNew|New person\",\"SELECT#apvPid|Pick a callsign or name…AceAnv\",\"SELECT#apvRole|MemberAdmin\",\"BUTTON#apvGo|Give access\",\"BUTTON#apvCancel|Cancel\",\"BUTTON#|Give access\",\"BUTTON#|Refuse\"]; back to New person {\"cs\":\"Newface\",\"cat\":\"B\"}; Newface: [\"Newface added — newface can sign in now\"] saved [{\"unit\":\"u142\",\"pid\":\"pmrm38blh51xole\",\"from\":\"2026-07-15\",\"seat\":\"wso\",\"q\":\"B\"}]; Acey linked to Ace: [\"acemail can sign in now\"] -> \"Ace acemail · Pilot · CAT A MEMBER\"; Refuse: [\"Refused refuseme\"], Refuser saved 0; Newface signs in \"Newface · Member\"",
+  "pics": [
+   "A-S31-waiting-d.png",
+   "A-S31-roster-mode-d.png",
+   "A-S31-done-d.png",
+   "A-S31-newface-in-d.png"
+  ]
+ },
+ {
+  "id": "A-S31",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S31 (Waiting for access, end to end)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "waiting \"newface asked as Newface · NF · WSO · CAT B · 15/7 21:00 Give access Refuse acemail asked as Acey · Pilot · CAT C · 15/7\"; Give access opened with {\"cs\":\"Newface\",\"ini\":\"NF\",\"seat\":\"RCP\",\"cat\":\"B\",\"post\":\"Wed 15 Jul 26 ▾\"}; roster mode controls [\"BUTTON#apvModeRoster|On the roster\",\"BUTTON#apvModeNew|New person\",\"SELECT#apvPid|Pick a callsign or name…AceAnv\",\"SELECT#apvRole|MemberAdmin\",\"BUTTON#apvGo|Give access\",\"BUTTON#apvCancel|Cancel\",\"BUTTON#|Give access\",\"BUTTON#|Refuse\"]; back to New person {\"cs\":\"Newface\",\"cat\":\"B\"}; Newface: [\"Newface added — newface can sign in now\"] saved [{\"unit\":\"u142\",\"pid\":\"pmrm38fusi8gcrk\",\"from\":\"2026-07-15\",\"seat\":\"wso\",\"q\":\"B\"}]; Acey linked to Ace: [\"acemail can sign in now\"] -> \"Ace acemail · Member · Pilot · CAT A\"; Refuse: [\"Refused refuseme\"], Refuser saved 0; Newface signs in \"Newface · Member\"",
+  "pics": [
+   "A-S31-waiting-p.png",
+   "A-S31-roster-mode-p.png",
+   "A-S31-done-p.png",
+   "A-S31-newface-in-p.png"
+  ]
+ },
+ {
+  "id": "A-S31",
+  "dev": "p",
+  "errs": []
+ },
+ {
+  "id": "A-S32",
+  "dev": "d",
+  "verdict": "NOT EXERCISED",
+  "saw": "script stopped: TimeoutError: page.fill: Timeout 30000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "A-S32",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S34 (the access request line opens its place; nothing for a cancelled or refused add)",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "bell lines [{\"t\":\"Users1 1 waiting for access\",\"tag\":\"BUTTON\"},{\"t\":\"Give access\",\"tag\":\"BUTTON\"}]; tapped -> no bell line naming Bellface; \"Ghostadd\" anywhere after false; the scheduled-posting half NOT EXERCISED (no posting door walked here)",
+  "pics": [
+   "A-S34-bell-d.png",
+   "A-S34-landing-d.png",
+   "A-S34-bell-after-d.png"
+  ]
+ },
+ {
+  "id": "A-S34",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S36 (phone: every box tapped, 14 W’s, long sign-in, Role, a long date, calendar in the screen, Add/Cancel one line)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "calendar card {\"x\":20,\"y\":238,\"w\":350,\"h\":368}; {\"add\":{\"l\":37,\"r\":197,\"t\":525,\"h\":28},\"cancel\":{\"l\":203,\"r\":268,\"t\":525,\"h\":28},\"post\":{\"l\":200,\"r\":353,\"t\":361,\"h\":40},\"name\":{\"l\":37,\"r\":190,\"t\":361,\"h\":40},\"cs\":{\"l\":37,\"r\":190,\"t\":220,\"h\":40},\"opener\":null,\"block\":{\"l\":37,\"r\":353,\"t\":181,\"h\":372},\"vw\":390,\"sw\":390}; Add said {\"text\":\"Pick pilot, WSO or personnel\",\"opacity\":\"1\",\"inside\":true,\"box\":{\"x\":12,\"y\":782,\"w\":366,\"h\":36}}",
+  "pics": [
+   "A-S36-open-tap-p.png",
+   "A-S36-open-p.png",
+   "A-S36-tapCs-tap-p.png",
+   "A-S36-tapIni-tap-p.png",
+   "A-S36-tapSeat-tap-p.png",
+   "A-S36-tapCat-tap-p.png",
+   "A-S36-tapName-tap-p.png",
+   "A-S36-cal-tap-p.png",
+   "A-S36-cal-p.png",
+   "A-S36-note-p.png",
+   "A-S36-foot-p.png"
+  ]
+ },
+ {
+  "id": "A-S36",
+  "dev": "p",
+  "errs": []
+ },
+ {
+  "id": "A-S36 (desktop started at 125%, 600 tall)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "{\"add\":{\"l\":454,\"r\":614,\"t\":548,\"h\":28},\"cancel\":{\"l\":620,\"r\":685,\"t\":548,\"h\":28},\"post\":{\"l\":751,\"r\":1038,\"t\":405,\"h\":40},\"name\":{\"l\":454,\"r\":741,\"t\":405,\"h\":40},\"seat\":{\"l\":454,\"r\":741,\"t\":337,\"h\":40},\"cat\":{\"l\":751,\"r\":1038,\"t\":337,\"h\":40},\"dpr\":1,\"vw\":1229,\"vh\":600}; calendar {\"x\":751,\"y\":47,\"w\":336,\"h\":352}",
+  "pics": [
+   "A-S36-125-600-cal-d.png",
+   "A-S36-125-600-form-d.png"
+  ]
+ },
+ {
+  "id": "A-S36:125-600",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S36 (desktop started at 125%, 691 tall)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "{\"add\":{\"l\":454,\"r\":614,\"t\":548,\"h\":28},\"cancel\":{\"l\":620,\"r\":685,\"t\":548,\"h\":28},\"post\":{\"l\":751,\"r\":1038,\"t\":405,\"h\":40},\"name\":{\"l\":454,\"r\":741,\"t\":405,\"h\":40},\"seat\":{\"l\":454,\"r\":741,\"t\":337,\"h\":40},\"cat\":{\"l\":751,\"r\":1038,\"t\":337,\"h\":40},\"dpr\":1,\"vw\":1229,\"vh\":691}; calendar {\"x\":751,\"y\":47,\"w\":336,\"h\":352}",
+  "pics": [
+   "A-S36-125-691-cal-d.png",
+   "A-S36-125-691-form-d.png"
+  ]
+ },
+ {
+  "id": "A-S36:125-691",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S36 (desktop started at 125%, 760 tall)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "{\"add\":{\"l\":454,\"r\":614,\"t\":548,\"h\":28},\"cancel\":{\"l\":620,\"r\":685,\"t\":548,\"h\":28},\"post\":{\"l\":751,\"r\":1038,\"t\":405,\"h\":40},\"name\":{\"l\":454,\"r\":741,\"t\":405,\"h\":40},\"seat\":{\"l\":454,\"r\":741,\"t\":337,\"h\":40},\"cat\":{\"l\":751,\"r\":1038,\"t\":337,\"h\":40},\"dpr\":1,\"vw\":1229,\"vh\":760}; calendar {\"x\":751,\"y\":47,\"w\":336,\"h\":352}",
+  "pics": [
+   "A-S36-125-760-cal-d.png",
+   "A-S36-125-760-form-d.png"
+  ]
+ },
+ {
+  "id": "A-S36:125-760",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "MOVED (planted move): the judge’s close, then F-S29’s measure",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "bar 150TALON; note drawn {\"text\":\"You are 150’s from today, so Bandit was not added to 142.\",\"opacity\":\"1\",\"inside\":true,\"box\":{\"x\":593,\"y\":800,\"w\":351,\"h\":38}}; said [\"You are 150’s from today, so Bandit was not added to 142.\"]; form open false opener true; before {\"find\":{\"x\":639,\"y\":146,\"w\":335,\"h\":17},\"filter\":{\"x\":993,\"y\":136,\"w\":77,\"h\":36},\"first\":{\"x\":607,\"y\":304,\"w\":584,\"h\":51},\"opener\":{\"x\":1078,\"y\":136,\"w\":113,\"h\":36}} after {\"find\":{\"x\":639,\"y\":146,\"w\":335,\"h\":17},\"filter\":{\"x\":993,\"y\":136,\"w\":77,\"h\":36},\"first\":{\"x\":607,\"y\":304,\"w\":584,\"h\":51},\"opener\":{\"x\":1078,\"y\":136,\"w\":113,\"h\":36}} (first row differs by page: 142's list vs 150's)",
+  "pics": [
+   "MOVED-before-142-d.png",
+   "MOVED-judge-close-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 1 (Users reached; headings, jump controls)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "categories [\"Users\",\"Squadrons\",\"Squadron\",\"Data\"]; headings [\"USERS\",\"WAITING FOR ACCESS\",\"PEOPLE · 1\",\"PEOPLE · 1\"]; jump controls drawn 0 (recorded as unavailable when 0, not a failed press)",
+  "pics": [
+   "MOVED-1-nav-d.png",
+   "MOVED-1-users-tap-d.png",
+   "MOVED-1-users-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 2 (search by callsign, by sign-in, nonsense, cleared)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "\"Ranger\" -> [\"Ranger\"]; \"us\" -> [\"Osprey\",\"Ranger\"]; nonsense -> \"Nobody matches.\"; cleared -> 2 rows",
+  "pics": [
+   "MOVED-2-nomatch-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 3 (Filter: tick each group, Clear all, close by its button / Escape / outside)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "Pilots:2 rows, chip rgba(59, 198, 232, 0.16); C:absent; Admin:1 rows, chip rgba(59, 198, 232, 0.16); Filter button {\"text\":\"Filter · 2\",\"bg\":\"rgba(59, 198, 232, 0.16)\"}; Clear all -> 2/2; closed by button true, Escape true, outside true",
+  "pics": [
+   "MOVED-3-filter-open-tap-d.png",
+   "MOVED-3-filter-open-d.png",
+   "MOVED-3-filter-ticked-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 4 (add without and with a sign-in; a taken callsign)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "1: [\"Roundnd150 added to the roster — set flight and quals on the Quals page\"]; 2 (button \"Add person and sign-in\"): [\"Roundsd150 added — roundsd150 can sign in now\"]; taken: [\"Ranger is already taken — callsigns must be unique\"] form kept \"Ranger\"; saved [\"umrm5d8mcdjjmfr 2026-07-16\",\"umrm5d8mcdjjmfr 2026-07-16\"]",
+  "pics": [
+   "MOVED-4-add-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 5 (Post in: pick a day, pick the shown day, close without picking)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "picked -> Wed 22 Jul 26 ▾; shown day again -> Wed 22 Jul 26 ▾; opened true, closed without picking true, box Wed 22 Jul 26 ▾",
+  "pics": [
+   "MOVED-5-cal-open-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 6 a row",
+  "dev": "d",
+  "verdict": "NOT EXERCISED",
+  "saw": "step stopped: TimeoutError: locator.click: Timeout 8000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "MOVED 7 (Suspend/Enable, Archive, Archived fold, rename, Restore, two-tap Delete)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "suspend [\"Roundsd150 suspended\"] \"Roundsd150 roundsd150 · Pilot · CAT C MEMBER\"; enable (\"Enable\") [\"Roundsd150 can sign in again\"] \"Roundsd150 roundsd150 · Pilot · CAT C MEMBER\"; archive [\"Roundnd150 archived\"]; archived controls [\"BUTTON#accArchToggle|▾ Archived · 1\",\"BUTTON#|Roundnd150no sign-in · WSO · C\",\"INPUT#accArCs|Roundnd150\",\"BUTTON#accArPostIn|Thu 16 Jul 26▾\",\"BUTTON#accArRestore|Restore\",\"BUTTON#accArDel|Delete\",\"BUTTON#accArCancel|Cancel\"]; renamed: restore button \"Restore as Roundnd150x\", Save name shown true, said [\"Renamed Roundnd150x\"]; Restore [\"Roundnd150x restored — he'll be asked to check his quals and CAT\"] saved [{\"unit\":\"umrm5d8mcdjjmfr\",\"pid\":\"pmrm9o2p0oyqx94\",\"from\":\"2026-07-16\",\"seat\":\"wso\",\"q\":\"B\"}]; Delete armed \"Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone.\", Cancel kept him 1; second tap [\"Roundnd15",
+  "pics": [
+   "MOVED-7-archived-open-d.png",
+   "MOVED-7-renamed-d.png",
+   "MOVED-7-delete-armed-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 9 (another squadron's man: search, short row, View, Save, Cancel)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "View saved: [\"Saved\"] -> \"Hunter142 Pilot · CAT IP · also views 150\"",
+  "pics": [
+   "MOVED-9-search-other-d.png",
+   "MOVED-9-short-row-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 11 (name badge to member view and back; pick another squadron and back)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "member view \"Saber · Member\" on viewsched; back \"Saber · Admin\"; picked 142 -> \"142TALON\"; back -> \"150TALON\"",
+  "pics": [
+   "MOVED-11-member-view-d.png",
+   "MOVED-11-back-d.png"
+  ]
+ },
+ {
+  "id": "MOVED 12 (after a save: bell, Undo \"Undid: …\", Redo, change history)",
+  "dev": "d",
+  "verdict": "FAIL",
+  "saw": "bell lines [\"SaberThu 16 Jul Made a member: you moved to 150 1 min\",\"Show 142 149 150 Mark all read\"]; saved \"Roundsd150 roundsd150 · Pilot · CAT C MEMBER\"; Undo said [\"Undid: View of 150 given · Hunter\"] -> \"Roundsd150 roundsd150 · Pilot · CAT C MEMBER\"; Redo said [\"Redid: View of 150 given · Hunter\"] -> \"Roundsd150 roundsd150 · Pilot · CAT C MEMBER\"; history lines []",
+  "pics": [
+   "MOVED-12-bell-d.png",
+   "MOVED-12-history-d.png"
+  ]
+ },
+ {
+  "id": "MOVED",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "MOVED (planted move): the judge’s close, then F-S29’s measure",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "bar 150TALON; note drawn {\"text\":\"You are 150’s from today, so Bandit was not added to 142.\",\"opacity\":\"1\",\"inside\":true,\"box\":{\"x\":12,\"y\":782,\"w\":366,\"h\":36}}; said [\"You are 150’s from today, so Bandit was not added to 142.\"]; form open false opener true; before {\"find\":{\"x\":69,\"y\":145,\"w\":188,\"h\":17},\"filter\":{\"x\":276,\"y\":135,\"w\":77,\"h\":36},\"first\":{\"x\":37,\"y\":346,\"w\":316,\"h\":46},\"opener\":{\"x\":37,\"y\":179,\"w\":316,\"h\":36}} after {\"find\":{\"x\":69,\"y\":145,\"w\":188,\"h\":17},\"filter\":{\"x\":276,\"y\":135,\"w\":77,\"h\":36},\"first\":{\"x\":37,\"y\":346,\"w\":316,\"h\":46},\"opener\":{\"x\":37,\"y\":179,\"w\":316,\"h\":36}} (first row differs by page: 142's list vs 150's)",
+  "pics": [
+   "MOVED-before-142-p.png",
+   "MOVED-judge-close-p.png"
+  ]
+ },
+ {
+  "id": "MOVED 1 (Users reached; headings, jump controls)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "categories []; headings [\"USERS\",\"WAITING FOR ACCESS\",\"PEOPLE · 1\",\"PEOPLE · 1\"]; jump controls drawn 0 (recorded as unavailable when 0, not a failed press)",
+  "pics": [
+   "MOVED-1-nav-p.png",
+   "MOVED-1-users-tap-p.png",
+   "MOVED-1-users-p.png"
+  ]
+ },
+ {
+  "id": "MOVED 2 (search by callsign, by sign-in, nonsense, cleared)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "\"Ranger\" -> [\"Ranger\"]; \"us\" -> [\"Osprey\",\"Ranger\"]; nonsense -> \"Nobody matches.\"; cleared -> 2 rows",
+  "pics": [
+   "MOVED-2-nomatch-p.png"
+  ]
+ },
+ {
+  "id": "MOVED 3 (Filter: tick each group, Clear all, close by its button / Escape / outside)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "Pilots:2 rows, chip rgba(59, 198, 232, 0.16); C:absent; Admin:1 rows, chip rgba(59, 198, 232, 0.16); Filter button {\"text\":\"Filter · 2\",\"bg\":\"rgba(59, 198, 232, 0.16)\"}; Clear all -> 2/2; closed by button true, Escape n/a, outside true",
+  "pics": [
+   "MOVED-3-filter-open-tap-p.png",
+   "MOVED-3-filter-open-p.png",
+   "MOVED-3-filter-ticked-p.png"
+  ]
+ },
+ {
+  "id": "MOVED 4 (add without and with a sign-in; a taken callsign)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "1: [\"Roundnp150 added to the roster — set flight and quals on the Quals page\"]; 2 (button \"Add person and sign-in\"): [\"Roundsp150 added — roundsp150 can sign in now\"]; taken: [\"Ranger is already taken — callsigns must be unique\"] form kept \"Ranger\"; saved [\"umrm5d8mcdjjmfr 2026-07-16\",\"umrm5d8mcdjjmfr 2026-07-16\"]",
+  "pics": [
+   "MOVED-4-add-p.png"
+  ]
+ },
+ {
+  "id": "MOVED 5 (Post in: pick a day, pick the shown day, close without picking)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "picked -> Wed 22 Jul 26 ▾; shown day again -> Wed 22 Jul 26 ▾; opened true, closed without picking true, box Wed 22 Jul 26 ▾",
+  "pics": [
+   "MOVED-5-cal-open-p.png"
+  ]
+ },
+ {
+  "id": "MOVED 6 a row",
+  "dev": "p",
+  "verdict": "NOT EXERCISED",
+  "saw": "step stopped: TimeoutError: locator.tap: Timeout 8000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "MOVED 7 (Suspend/Enable, Archive, Archived fold, rename, Restore, two-tap Delete)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "suspend [\"Roundsp150 suspended\"] \"Roundsp150 roundsp150 · Member · Pilot · CAT C\"; enable (\"Enable\") [\"Roundsp150 can sign in again\"] \"Roundsp150 roundsp150 · Member · Pilot · CAT C\"; archive [\"Roundnp150 archived\"]; archived controls [\"BUTTON#accArchToggle|▾ Archived · 1\",\"BUTTON#|Roundnp150no sign-in · WSO · C\",\"INPUT#accArCs|Roundnp150\",\"BUTTON#accArPostIn|Thu 16 Jul 26▾\",\"BUTTON#accArRestore|Restore\",\"BUTTON#accArDel|Delete\",\"BUTTON#accArCancel|Cancel\"]; renamed: restore button \"Restore as Roundnp150x\", Save name shown true, said [\"Renamed Roundnp150x\"]; Restore [\"Roundnp150x restored — he'll be asked to check his quals and CAT\"] saved [{\"unit\":\"umrm5d8mcdjjmfr\",\"pid\":\"pmrm9o5hu4isc3h\",\"from\":\"2026-07-16\",\"seat\":\"wso\",\"q\":\"B\"}]; Delete armed \"Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone.\", Cancel kept him 1; second tap [\"Round",
+  "pics": [
+   "MOVED-7-archived-open-p.png",
+   "MOVED-7-renamed-p.png",
+   "MOVED-7-delete-armed-p.png"
+  ]
+ },
+ {
+  "id": "MOVED 9 (another squadron's man: search, short row, View, Save, Cancel)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "View saved: [\"Saved\"] -> \"Hunter142 Pilot · CAT IP · admin · also views 150\"",
+  "pics": [
+   "MOVED-9-search-other-p.png",
+   "MOVED-9-short-row-p.png"
+  ]
+ },
+ {
+  "id": "MOVED 11 member view and squadron pick",
+  "dev": "p",
+  "verdict": "NOT EXERCISED",
+  "saw": "step stopped: TimeoutError: locator.tap: Timeout 8000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "MOVED 12 (after a save: bell, Undo \"Undid: …\", Redo, change history)",
+  "dev": "p",
+  "verdict": "FAIL",
+  "saw": "bell lines [\"SaberThu 16 Jul Made a member: you moved to 150 1 min\",\"Show 142 149 150 Mark all read\"]; saved \"Roundsp150 roundsp150 · Member · Pilot · CAT C\"; Undo said [\"Undid: View of 150 given · Hunter\"] -> \"Roundsp150 roundsp150 · Member · Pilot · CAT C\"; Redo said [\"Redid: View of 150 given · Hunter\"] -> \"Roundsp150 roundsp150 · Member · Pilot · CAT C\"; history lines []",
+  "pics": [
+   "MOVED-12-bell-p.png",
+   "MOVED-12-history-p.png"
+  ]
+ },
+ {
+  "id": "MOVED",
+  "dev": "p",
+  "errs": []
+ }
+]

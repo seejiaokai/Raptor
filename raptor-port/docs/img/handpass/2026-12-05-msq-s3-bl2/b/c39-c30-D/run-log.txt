@@ -1,0 +1,11 @@
+v1 · lot c39-c30-D · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c39-c30-D · 2026-12-05T17:37:29.871Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  signed in ad2 
+  signed in ad2 
+  [RECORD] C30-two-tabs-open :: {"tab1":{"142":{"text":"rgb(242, 140, 40)","sw":"rgb(242, 140, 40)","box":"rgba(242, 140, 40, 0.16)"},"149":{"text":"rgb(212, 175, 55)","sw":"rgb(212, 175, 55)","box":"rgba(212, 175, 55, 0.16)"}},"tab2":{"142":{"text":"rgb(242, 140, 40)","sw":"rgb(242, 140, 40)","box":"rgba(242, 140, 40, 0.16)"},"149":{"text":"rgb(212, 175, 55)","sw":"rgb(212, 175, 55)","box":"rgba(212, 175, 55, 0.16)"}}}
+  [RECORD] C30-before-reload :: {"tab1":{"142":{"text":"rgb(242, 140, 40)","sw":"rgb(242, 140, 40)","box":"rgba(242, 140, 40, 0.16)"},"149":{"text":"rgb(54, 212, 54)","sw":"rgb(54, 212, 54)","box":"rgba(54, 212, 54, 0.16)"}},"tab2":{"142":{"text":"rgb(203, 116, 247)","sw":"rgb(203, 116, 247)","box":"rgba(203, 116, 247, 0.16)"},"149":{"text":"rgb(212, 175, 55)","sw":"rgb(212, 175, 55)","box":"rgba(212, 175, 55, 0.16)"}},"note":"n
+  signed in ad2 
+  signed in ad2 
+  [FAIL] C30-each-save-writes-only-his-own-row :: {"tab1":{"142":"rgb(203, 116, 247)","149":"rgb(212, 175, 55)"},"tab2":{"142":"rgb(203, 116, 247)","149":"rgb(212, 175, 55)"},"green":"rgb(62, 214, 62)"}
+  lot end

@@ -23,7 +23,7 @@ import { setMissionTracking } from '../engine/insights-config'
 import { unitsLoad } from '../state/units'
 import { loadWeek, notify, setEntryTrigger, switchUnit } from '../state/store'
 import { SBDAY, setPage } from '../state/view'
-import { INPEDIT, setInpEdit } from './pops'
+import { INPEDIT, setAirKey, setInpEdit } from './pops'
 import { newInputSeed, commitInput, draftOf } from './inputedit'
 import { openScheduler, askSortAll, cancelSortAll, setCxt, CXT, SORTALL } from './board'
 import { onInputRow } from './reqdoor'
@@ -348,4 +348,18 @@ it('...no move: a time typed is saved as ever; and so is one on 149\'s board, op
     expect([takeOff(), box.isConnected ? box.value : saved, said()]).toEqual([saved, saved, []])
     if (UNIT === 'u142') { await act(async () => { pastMidnight() }); await wait(); expect([UNIT, takeOff()]).toEqual(['u149', '09:40']) }
   }
+})
+
+/* A TRAFFIC LINE HALF TYPED (the blind read of 23 Dec 26). Each key goes straight into the day, so the half-typed words went away with 142's week
+   as if saved, with no history line and nothing said; back in 142 they stood on the line */
+it.each([['half typed', '1 X HALF TYPED', [REFUSED]], ['only held', null, []]] as [string, string | null, string[]][])('a Traffic line %s at midnight: in neither squadron', async (_n, typed, notes) => {
+  const w = DAYS[0].waves[0] as any
+  await act(async () => { w.traffic = ['1 X OLD / A / B / C', '2 X STAYS']; notify() }); await wait(); of142 = now()
+  await act(async () => { setAirKey('0|0'); notify() }); await wait()
+  const box = $('#airBody [data-airi="0"]') as HTMLInputElement
+  await act(async () => { box.focus(); if (typed) { box.value = typed; box.dispatchEvent(new Event('input', { bubbles: true })) } }); await wait()
+  if (typed) expect((DAYS[0].waves[0] as any).traffic[0], 'the premise: in the day already').toBe(typed)
+  await midnight(notes)
+  await untouched142()
+  expect((DAYS[0].waves[0] as any).traffic).toEqual(['1 X OLD / A / B / C', '2 X STAYS'])
 })
