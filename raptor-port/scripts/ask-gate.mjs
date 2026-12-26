@@ -95,11 +95,13 @@ function score(w, { o }) {
   const mine = cost.again + cost.reports + cost.words, share = cost.all ? 100 * mine / cost.all : 0
   const part = (n) => `${(cost.all ? 100 * n / cost.all : 0).toFixed(1)}%`
   const finds = s.names('finds').flatMap((n) => s.lines(`finds/${n}`)).filter((f) => f.at >= since)
+  const all = s.pages(), idle = (l, n) => l.says === 'CLEARS' && all.some((p) => p.want === l.mark) && L.pageOf(all, l.mark).said.find((x) => x.n === n).no
+  const words = all.flatMap((l, n) => l.says && l.at >= since ? [idle(l, n) ? 'CLEARS, not counted' : l.says] : [])
   return [
     `THE ASK GATE, the last ${days} days`,
     `Calls by lane: ${tally(seen.map((l) => l.lane))}`, `Refusals by rule: ${tally(seen.filter((l) => l.rule).map((l) => l.rule))}`,
     `Refusals by door: ${tally(seen.filter((l) => l.lane === 'refused').map((l) => l.door))}`, `Finds stored: ${tally(finds.map((f) => f.state))}`,
-    `Pages: gone up ${seen.filter((l) => l.lane === 'looked' && l.door !== 'hold' && l.cleared).length} cleared by a second helper, ${seen.filter((l) => l.uncleared).length} on his own word; stopped for want of one ${seen.filter((l) => l.rule === 'R9' && l.door !== 'hold').length}. Helpers' words on them: ${tally(s.pages().filter((l) => l.says && l.at >= since).map((l) => l.no ? `${l.says}, not counted` : l.says))}`,
+    `Pages: gone up ${seen.filter((l) => l.lane === 'looked' && l.door !== 'hold' && l.cleared).length} cleared by a second helper, ${seen.filter((l) => l.uncleared).length} on his own word; stopped for want of one ${seen.filter((l) => l.rule === 'R9' && l.door !== 'hold').length}. Helpers' words on them: ${tally(words)}`,
     `Orders that name no report: ${seen.filter((l) => (l.door === 'Agent' || l.door === 'SendMessage') && l.lane === 'free' && !l.named).length}`,
     `Its share of all tokens (weighted): ${share.toFixed(1)}% (questions and orders sent again ${part(cost.again)}, reports sent again ${part(cost.reports)}, the words handed to helpers ${part(cost.words)})`,
     o.allowance ? `Of his allowance: ${o.allowance}% was used in those days, so about ${(share * o.allowance / 100).toFixed(1)}% went to it` : 'Of his allowance: give --allowance <the percent used in those days> to have its part',

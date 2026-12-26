@@ -31,11 +31,13 @@ export function world({ more } = {}) {
   w.where = { home: w.home, projects: w.projects, get now() { return w.now }, session: SESSION, cwd: w.app, refresh: false }
   w.input = (tool_name, tool_input, more = {}) => ({ hook_event_name: 'PreToolUse', session_id: SESSION, transcript_path: log, cwd: w.app, tool_name, tool_input, ...more })
   /** A helper set to work now: its log opens with its first instruction, or takes one message more from its chat; `order`, the mark of the
-   *  checker's order that names, or `words`, all of it; `wrote`, files it writes with the file tools; `type`, its kind. */
-  w.helper = (id, { wrote = [], session = SESSION, order = null, words = null, type = 'general-purpose' } = {}) => {
+   *  checker's order that names, or `words`, all of it; `read`, the marks of the orders it then opens, that one unless told otherwise, as
+   *  the Read tool hands a file over; `wrote`, files it writes with the file tools; `type`, its kind. */
+  w.helper = (id, { wrote = [], session = SESSION, order = null, words = null, read = order ? [order] : [], type = 'general-purpose' } = {}) => {
     const p = `${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, on = existsSync(p), at = new Date(w.now).toISOString()
     mkdirSync(dirname(p), { recursive: true })
     const lines = [{ type: 'user', ...(on ? { isMeta: true, origin: { kind: 'coordinator' } } : {}), message: { role: 'user', content: on ? 'The coordinator sent a message while you were working: go on.' : words ?? (order ? askHelper(`${w.home}/orders/${order}.md`) : 'Your order: draw the page.') } }, ...(on ? [] : [{ type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>' } }]),
+      ...read.map((m, i) => ({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: `r${i}`, content: `     1\t# Check one page before he sees it (version ${m})\n     2\t\n     3\tHe is the owner` }] } })),
       ...wrote.map((file_path, i) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: `t${i}`, name: 'Write', input: { file_path, content: 'x' } }] } }))]
     if (!on) writeFileSync(p.replace('.jsonl', '.meta.json'), JSON.stringify({ agentType: type, description: 'a helper' }))
     appendFileSync(p, lines.map((l) => JSON.stringify({ timestamp: at, isSidechain: true, agentId: id, ...l }) + '\n').join(''))

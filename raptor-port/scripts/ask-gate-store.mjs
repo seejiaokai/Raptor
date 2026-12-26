@@ -3,12 +3,12 @@
 // The store is ~/.claude/ask-gate/, one for every chat on this PC. Several chats write at once, and Windows refuses to replace a
 // file that another one is reading, so what they share is only ever added to; the few files that are replaced are written under
 // a temporary name and renamed, again for a second if need be. His typed words are never written here, but where a page quotes them: `orders/` holds a copy of it. No packages.
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DAY, FILED, LIST_FILE, hisLines, lastOf, marked, orderLines, plain, readList, reviewerOf, ruleOf, search, shortList, cut } from './ask-gate-lib.mjs'
+import { DAY, FILED, LIST_FILE, hisLines, lastOf, marked, orderLines, ordersIn, plain, readList, reviewerOf, ruleOf, search, shortList, cut } from './ask-gate-lib.mjs'
 
 export const SCRIPT = fileURLToPath(new URL('./ask-gate.mjs', import.meta.url)).replace(/\\/g, '/')
 export const STALE = 10 * 60e3
@@ -46,21 +46,22 @@ export function* linesOf(path, has = null, piece = 1 << 24) {
   } finally { closeSync(f) }
 }
 const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+/** Another chat that holds a file, or his virus scanner, lets go of it within moments. */
+const patient = (f) => { for (let i = 0; ; i++) { try { return f() } catch (e) { if (i >= 20 || !/^(?:EPERM|EACCES|EBUSY)$/.test(e.code)) throw e; nap(50) } } }
+/** What is not there is nothing yet; what is there and cannot be read is no empty file: that throws. */
+const sure = (f, none) => { try { return patient(f) } catch (e) { if (e.code === 'ENOENT') return none; throw e } }
 
 /* ---------- the store ---------- */
 const MONTH = (at) => new Date(at).toISOString().slice(0, 7)
 export function store({ home, now, dry }) {
   const read = (name, none = null) => { try { return JSON.parse(readFileSync(`${home}/${name}`, 'utf8')) } catch { return none } }
-  const raw = (name, data) => {
-    if (dry) return
-    const p = `${home}/${name}`, t = `${p}.${process.pid}.tmp`
+  /** A file put in its place whole or not at all: `write` makes it under a name of its own first. */
+  const place = (p, write) => {
+    const t = `${p}.${process.pid}.tmp`
     mkdirSync(dirname(p), { recursive: true })
-    try {
-      writeFileSync(t, data)
-      // another chat that is reading the file lets go of it within moments
-      for (let i = 0; ; i++) { try { renameSync(t, p); return } catch (e) { if (i >= 20 || !/^(?:EPERM|EACCES|EBUSY)$/.test(e.code)) throw e; nap(50) } }
-    } catch (e) { rmSync(t, { force: true }); throw e }
+    try { write(t); patient(() => renameSync(t, p)) } catch (e) { rmSync(t, { force: true }); throw e }
   }
+  const raw = (name, data) => { if (!dry) place(`${home}/${name}`, (t) => writeFileSync(t, data)) }
   const write = (name, value) => raw(name, JSON.stringify(value))
   const append = (name, lines) => {
     if (dry || !lines.length) return
@@ -71,7 +72,7 @@ export function store({ home, now, dry }) {
     try { const f = openSync(p, 'r'); try { const at = statSync(p).size - 1, b = Buffer.alloc(1); cut = at >= 0 && readSync(f, b, 0, 1, at) === 1 && b[0] !== 10 } finally { closeSync(f) } } catch { /* a new file */ }
     appendFileSync(p, (cut ? '\n' : '') + lines.map((l) => JSON.stringify(l) + '\n').join(''))
   }
-  const lines = (name) => { const t = readText(`${home}/${name}`); return t ? t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }) : [] }
+  const parsed = (t) => t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }), lines = (name) => parsed(readText(`${home}/${name}`) ?? '')
   const names = (dir) => { try { return readdirSync(`${home}/${dir}`) } catch { return [] } }
   return {
     home, read, write, append, lines, names,
@@ -81,11 +82,27 @@ export function store({ home, now, dry }) {
     looked: (session) => lines(`looked/${session}.jsonl`),
     note: (session, entries) => append(`looked/${session}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** Every page whose list was whole ({ want }), each time a chat was refused one ({ asked }) and what helpers said of it ({ says }), of
-     *  every chat, oldest first (D4596). */
-    pages: () => names('.').filter((n) => /^pages-.*\.jsonl$/.test(n)).sort().flatMap((n) => lines(n)),
+     *  every chat, in the order they came (D4596). Throws where they are there and cannot be read: taken for none, they would hold a cleared page. */
+    pages: () => sure(() => readdirSync(home), []).filter((n) => /^pages-.*\.jsonl$/.test(n)).sort().flatMap((n) => parsed(sure(() => readFileSync(`${home}/${n}`, 'utf8'), ''))),
     page: (entries) => append(`pages-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** An order for a reviewer, or a picture of it; one that stands there already is left alone. */
     put: (name, data) => { let was = null; try { was = readFileSync(`${home}/${name}`) } catch { /* not yet */ } if (!was || !was.equals(Buffer.from(data))) raw(name, data); return `${slashed(home)}/${name}` },
+    /** A helper's report that holds a version, behind what it said of it before: nothing it said is written over. */
+    add: (name, text) => { const was = sure(() => readFileSync(`${home}/${name}`, 'utf8'), ''); if (!was.includes(text)) raw(name, was ? `${was}\n\n===== The same helper, later =====\n\n${text}` : text) },
+    /** A sending as he gets it: each file, byte for byte, under the name it is sent by, together in one folder: { name, path or text, mark }.
+     *  Gives where each stands, or null for a name that cannot stand there. A folder is one version's: a file that is there is the right one. */
+    lay: (folder, files) => {
+      const root = resolve(home, folder), own = files.map((f) => resolve(root, f.name).toLowerCase())
+      return files.map(({ name, path, text, mark }, i) => {
+        // of two by one name, sent from two folders, he gets both: each then stands in a folder of its own
+        const p = own.indexOf(own[i]) === own.lastIndexOf(own[i]) ? resolve(root, name) : resolve(root, mark.slice(0, 8), name)
+        if (!p.startsWith(root + sep)) return null
+        try {
+          if (!dry && !existsSync(p)) place(p, (t) => path ? copyFileSync(path, t) : writeFileSync(t, text))
+          return slashed(p)
+        } catch (e) { if (existsSync(p)) return slashed(p); if (/^(?:EINVAL|ENOENT|ENOTDIR|EEXIST|EISDIR|ENAMETOOLONG)$/.test(e.code)) return null; throw e }
+      })
+    },
     /** Every helper's reports of the last 14 days, the newest first; a clean one is a report too. */
     reports: () => {
       const by = new Map()
@@ -105,9 +122,9 @@ export function store({ home, now, dry }) {
 }
 /** What is old goes, or his PC would keep every call for good: only the gate's own files, by their names. */
 function prune(home) {
-  const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`) } catch { /* another chat was quicker */ } }
+  const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`, { recursive: true }) } catch { /* another chat was quicker */ } }
   for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
-  gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|bmp|svg|bin|tmp)$/, 14)
+  gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|bmp|svg|bin|tmp)$|^P-[0-9a-f]{8}-page$/, 14)
   gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
 }
 
@@ -123,24 +140,27 @@ export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } c
 
 /** One name for a file, however a tool writes it. */
 export const pathKey = (p) => { const s = slashed(p); return process.platform === 'win32' ? s.toLowerCase() : s }
-/** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction is to do, or null; `fork`, is it a copy
- *  of the chat; `wrote`, the files it wrote with the file tools (few pages are: most are made by a script). Null where there is no log. */
+/** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction is to do, or null; `read`, the marks of
+ *  those that came before its eyes, one after the other; `fork`, is it a copy of the chat; `wrote`, the files it wrote with the file tools (few
+ *  pages are: most are made by a script). Null where there is no log. */
 export function helperRun(log, id) {
   try {
-    const p = `${log.replace(/\.jsonl$/, '')}/subagents/agent-${id}`, wrote = new Set()
+    const p = `${log.replace(/\.jsonl$/, '')}/subagents/agent-${id}`, wrote = new Set(), read = []
     let first = null
     for (const l of linesOf(`${p}.jsonl`)) {
-      if (first !== null && !/"(?:Multi)?Edit"|"Write"/.test(l)) continue
+      const orders = ordersIn(l)
+      if (first !== null && !orders.length && !/"(?:Multi)?Edit"|"Write"/.test(l)) continue
       let j
       try { j = JSON.parse(l) } catch { continue }
       const c = j.message?.content
+      if (j.type !== 'assistant') read.push(...orders)
       if (first === null && j.type === 'user') first = (typeof c === 'string' ? c : (Array.isArray(c) ? c : []).map((x) => x?.text ?? '').join('\n')).replace(/^(?:\s*<system-reminder[\s\S]*?<\/system-reminder>)*\s*/, '') || null   // its first words, behind whatever the app notes before them
       if (j.type === 'assistant' && Array.isArray(c)) for (const u of c) if (u?.type === 'tool_use' && /^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path))
     }
     if (first === null) return null
     let meta = {}
     try { meta = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')) } catch { /* none kept */ }
-    return { order: reviewerOf(first), fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
+    return { order: reviewerOf(first), read, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
   } catch { return null }
 }
 

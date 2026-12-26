@@ -138,49 +138,64 @@ function page(w, tool) {
 /* ---------- a second helper's word on a page (D4596) ---------- */
 /** Has a second helper cleared this very mark, with no objection to the page left? */
 const standing = (w, mark) => { const lines = w.s.pages(), want = lines.find((l) => l.want === mark), state = want && L.clearance(lines, want); return !!state?.by && !state.standing.length }
+/** Where all that the helper behind an objection said of that version is kept, or null when it has been cleaned away. */
+const reports = (w) => { const kept = new Set(w.s.names('orders')); return (l) => { const n = `${l.mark}-held-${l.agent.slice(0, 7)}.md`; return kept.has(n) ? `${w.s.home}/orders/${n}`.replace(/\\/g, '/') : null } }
 /** A page whose list is whole: the refusal while no second helper has cleared this very version, or one still objects; what let it by
- *  otherwise. Each refusal is written down first: a store that cannot be written throws, and the page goes, for nobody could clear it. */
+ *  otherwise. What it was seen in is written down first: a store that cannot be written throws, and the page goes, for nobody could clear it. */
 function uncleared(w, { pages, sent, list, version, at }) {
   const mark = L.clearMark(version, list), key = (p) => S.pathKey(at(p)), title = (p) => /<title[^>]*>([^<]*)/i.exec(p.f.text)?.[1].replace(/\s+/g, ' ').trim()
-  const lines = w.s.pages(), had = lines.find((l) => l.want === mark)
-  const want = { at: w.now, want: mark, session: w.session, of: [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${key(p.f.path)}`), ...(w.given.slug ? [`address ${w.given.slug}`] : []), ...pages.map((p) => title(p) || String(w.given.title ?? '').trim()).filter(Boolean).map((t) => `title ${w.session} ${createHash('sha256').update(t).digest('hex').slice(0, 12)}`), ...(had?.of ?? [])])], paths: sent.filter((f) => f.path).map((f) => key(f.path)), ids: [...new Set(list.marks.flatMap((m) => m.ids))], ...(had ? { at: had.at } : {}) }
-  if (!had || want.of.some((x) => !lines.some((l) => l.want === mark && l.of.includes(x)))) w.s.page([want])   // `hold` knows no address, the sending does
-  const state = L.clearance(lines, want), done = state.by && !state.standing.length
+  const seen = w.s.pages(), known = seen.filter((l) => l.want === mark)
+  const want = { at: w.now, want: mark, session: w.session, of: [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${key(p.f.path)}`), ...(w.given.slug ? [`address ${w.given.slug}`] : []), ...pages.map((p) => title(p) || String(w.given.title ?? '').trim()).filter(Boolean).map((t) => `title ${w.session} ${createHash('sha256').update(t).digest('hex').slice(0, 12)}`)])], paths: sent.filter((f) => f.path).map((f) => key(f.path)), ids: [...new Set(list.marks.flatMap((m) => m.ids))] }
+  // again for each name it is known by and each file it comes from that is new: `hold` knows no address, and a build may be sent from two places
+  if (!known.length || [...want.of, ...want.paths].some((x) => !known.some((l) => l.of.includes(x) || l.paths.includes(x)))) w.s.page([want])
+  const lines = [...seen, want], state = L.clearance(lines, want), done = state.by && !state.standing.length
   if (w.hold) Object.assign(w.hold, { clear: !done, by: done ? `It is cleared by helper ${state.by.slice(0, 7)}: send it as it is.` : '' })
   if (done) return { cleared: state.by.slice(0, 7) }
   if (L.letBy(S.his(w.log), lines, want, w.session, w.now)) return { uncleared: true }
-  if (!w.hold) w.s.page([{ asked: mark, session: w.session }])
   const held = pages.flatMap((p) => L.picturesIn(p.f.text)), pictures = held.map((x, i) => ({ about: x.about, path: w.s.put(`orders/${mark}-${i + 1}.${x.type}`, Buffer.from(x.data, 'base64')) })), r = rulings(w)
-  // the page as a reader can read it: without the chat's marks, and each picture by its number
+  // the page as a reader can read it: without the chat's marks, and each picture by its number; and all of the sending as he will see it
   const copies = pages.map((p, i) => ({ name: p.f.name, path: w.s.put(`orders/${mark}-page${i + 1}.html`, L.numbered(p.body, held)) }))
-  const kept = new Set(w.s.names('orders')), report = (l) => { const n = `${l.mark}-held-${l.agent.slice(0, 7)}.md`; return kept.has(n) ? `${w.s.home}/orders/${n}`.replace(/\\/g, '/') : null }
-  const was = state.last ? [...kept].filter((n) => n.startsWith(`${state.last}-page`)).map((n) => `${w.s.home}/orders/${n}`.replace(/\\/g, '/')) : []
+  const there = sent.filter((f) => f.mark !== 'unread'), places = w.s.lay(`orders/${mark}-page`, there.map((f) => ({ name: f.name, mark: f.mark, ...(f.path ? { path: at(f.path) } : { text: f.text }) }))), place = (f) => places[there.indexOf(f)] ?? null
+  const report = reports(w), was = state.last ? w.s.names('orders').filter((n) => n.startsWith(`${state.last}-page`) && n.endsWith('.html')).map((n) => `${w.s.home}/orders/${n}`.replace(/\\/g, '/')) : []
   const order = L.reviewOrder({
     mark, pictures, copies, was, state, report, marks: list.marks, script: S.SCRIPT, changed: list.signed.find((s) => s.v === version)?.said,
-    files: sent.map((f) => ({ name: f.name, page: f.page, path: f.path && at(f.path).replace(/\\/g, '/'), lost: f.mark === 'unread' })),
+    files: sent.map((f) => ({ name: f.name, page: f.page, path: place(f) ?? (f.path && at(f.path).replace(/\\/g, '/')), lost: !place(f) })),
     row: (id) => r.rows(id).join('\n=== another ruling of the same number, or another version\n'), rule: (id) => S.rulingLine(r, id).slice(id.length + 1),
   })
-  return { lane: 'refused', rule: 'R9', deny: L.R9({ want, state, report, path: w.s.put(`orders/${mark}.md`, order) }) }
+  const deny = L.R9({ want, state, report, path: w.s.put(`orders/${mark}.md`, order) })
+  // last of all: a page that goes, because its order could not be written, is not the one he is asked about
+  if (!w.hold) w.s.page([{ asked: mark, session: w.session }])
+  return { lane: 'refused', rule: 'R9', deny }
 }
-/** What a report says of pages, ready for the store, each with why it does not count where it does not; and what is wrong with its shape. */
+/** What a report says of pages, ready for the store: the facts alone, for what they amount to is worked out when it is asked; and what is to
+ *  be put right before it is taken. */
 function verdicts(w, id) {
-  const v = L.verdictsIn(w.given.message), said = [], problems = [...v.problems]
-  const lines = w.s.pages(), run = w.log ? S.helperRun(w.log, id) : null, mine = lines.filter((l) => l.agent === id && (l.says === 'CLEARS' || l.says === 'HOLDS')).at(-1)
-  // a reviewer owes a verdict while the newest version of its page has none of its own: started and silent, or sent on and silent
-  const page = run?.order && !run.fork ? lines.find((l) => l.want === run.order) : null, same = page && L.saidOf(lines, page).same, newest = page && lines.filter((l) => l.want && same.has(l.want)).reduce((a, b) => (b.at > a.at ? b : a))
-  if (!v.said.length && newest && mine?.mark !== newest.want) problems.push(`Your order was to clear a page, and your report does not say it: \`CLEARS ${newest.want}\` or \`HOLDS ${newest.want}: <why>\`, alone on its line`)
-  // an answer that comes by itself is kept with the helper's last word: what it lifts is asked of all its reports together
-  if (!v.said.length) return { said: v.answered.length && mine ? [{ mark: mine.mark, says: 'ANSWERED', why: '', agent: id, session: w.session, names: [...v.ids], answered: v.answered }] : said, problems }
-  for (const x of v.said) {
-    const want = lines.find((l) => l.want === x.mark)
-    if (!want) { problems.push(`"${x.says} ${x.mark}": no page has that mark; copy it from your order`); continue }
-    const of = L.saidOf(lines, want), maker = L.noJudge(want, { run, ...of }), no = x.no ?? (x.says === 'CLEARS' ? L.notCounted(want, { run, ids: v.ids, ...of, named: of.named(id) }) : null)
-    if (/^it has said nothing of/.test(no ?? '')) problems.push(`"CLEARS ${x.mark}": ${no}. Say for each what you saw and whether its mark is true, if you did hold it against the page`)
-    const line = { ...x, agent: id, session: w.session, names: [...v.ids], ...(v.answered.length ? { answered: v.answered } : {}), ...(no ? { no } : {}), ...(maker ? { maker: true } : {}), ...(run ? {} : { unread: true }) }
-    // what would still stand with this word kept
-    const open = x.says === 'CLEARS' && !no ? L.clearance([...lines, { at: w.now, ...line }], want).standing : []
-    for (const l of open) problems.push(`"CLEARS ${x.mark}": helper ${l.agent.slice(0, 7)} still objects ("${L.cut(l.why, 200)}"): add \`ANSWERED ${l.agent.slice(0, 7)}: <how it is put right>\`, or write HOLDS`)
-    said.push(line)
+  const v = L.verdictsIn(w.given.message), problems = [...v.problems], lines = w.s.pages(), run = w.log ? S.helperRun(w.log, id) : null
+  const has = (mark) => lines.some((l) => l.want === mark), spoken = lines.filter((l) => l.agent === id && (l.says === 'CLEARS' || l.says === 'HOLDS')).map((l) => l.mark), order = (mark) => `${w.s.home}/orders/${mark}.md`.replace(/\\/g, '/')
+  // a reviewer owes a word on the newest version it was given: of those whose order it was started with or has read, the one seen last
+  const seen = run?.order && !run.fork && has(run.order) ? L.pageOf(lines, run.order).versions : new Map(), due = [run?.order, ...(run?.read ?? [])].filter((m) => seen.has(m)).sort((a, z) => seen.get(z).n - seen.get(a).n)[0]
+  if (due && ![...spoken, ...v.said.map((x) => x.mark)].includes(due)) problems.push(`Your order was to clear a page, and your report does not say it: \`CLEARS ${due}\` or \`HOLDS ${due}: <why>\`, alone on its line`)
+  // a mark no page has is told once; an objection under it is then taken to be to the version its helper owes a word on, or it would be lost
+  const judged = v.said.flatMap((x) => {
+    if (has(x.mark)) return [x]
+    problems.push(`"${x.says} ${x.mark}": no page has that mark; copy it from your order`)
+    return x.says === 'HOLDS' && due && !v.said.some((y) => y.mark === due) ? [{ ...x, mark: due }] : []
+  })
+  // an answer is of the version its report judges; of one that judges none, or several, of the version its helper read last
+  const about = judged.length === 1 ? judged[0].mark : run?.read.at(-1) ?? spoken.at(-1), whose = { agent: id, session: w.session, names: [...v.ids] }
+  const said = [
+    ...(v.answered.length && has(about) ? [{ mark: about, says: 'ANSWERED', answered: v.answered, ...whose }] : []),
+    ...judged.map((x) => ({ ...x, ...whose, ...(x.says === 'CLEARS' ? { run: run && { order: run.order, read: run.read.includes(x.mark), fork: run.fork, wrote: [...run.wrote] } } : {}) })),
+  ]
+  // what each CLEARS would come to with these words kept
+  const all = [...lines, ...said], report = reports(w)
+  for (const { mark } of judged.filter((x) => x.says === 'CLEARS')) {
+    const no = L.pageOf(all, mark).said.findLast((l) => l.agent === id && l.mark === mark && l.says === 'CLEARS').no, how = L.amend(no, order(mark)), open = no ? [] : L.clearance(all, { want: mark }).standing
+    if (how) problems.push(`"CLEARS ${mark}": ${how}`)
+    for (const a of new Set(open.map((l) => l.agent))) {
+      const its = open.filter((l) => l.agent === a), files = [...new Set(its.map(report).filter(Boolean))], name = a.slice(0, 7)
+      problems.push(`"CLEARS ${mark}": helper ${name} still objects ("${L.cut(its.map((l) => l.why).join(' | '), 200)}"${files.length ? `; its whole report: ${files.join(', ')}` : ''}): add \`ANSWERED ${name}: <how it is put right>\`, or write HOLDS`)
+    }
   }
   return { said, problems }
 }
@@ -218,14 +233,15 @@ function order(w, tool) {
 function report(w) {
   const id = String(w.input.agent_id ?? '').replace(/^agent-/, ''), at = w.now
   if (!id) return { lane: 'open' }
-  const list = S.todayList(w.root), r = L.readReport(String(w.given.message ?? ''), list), v = verdicts(w, id), wrong = [...r.problems, ...v.problems], sent = w.s.read(`handback/${id}.json`, { refused: 0 }).refused
-  // each write alone: one that fails loses nothing else, and a refusal that cannot be noted is not made
-  let failed = false
+  // each write alone, and the reading of the pages: one that fails loses nothing else, and a refusal that cannot be noted is not made
+  let failed = false, v = { said: [], problems: [] }
   const keep = (f) => { try { f(); return true } catch { failed = true; return false } }
+  keep(() => { v = verdicts(w, id) })
+  const list = S.todayList(w.root), r = L.readReport(String(w.given.message ?? ''), list), wrong = [...r.problems, ...v.problems], sent = w.s.read(`handback/${id}.json`, { refused: 0 }).refused
   if (wrong.length && !sent && keep(() => w.s.write(`handback/${id}.json`, { refused: 1, at }))) return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: wrong, list }) }
   keep(() => w.s.page(v.said))
-  // an objection is its helper's whole report: the line behind HOLDS is only its name
-  for (const x of v.said) if (x.says === 'HOLDS') keep(() => w.s.put(`orders/${x.mark}-held-${id.slice(0, 7)}.md`, String(w.given.message).slice(0, 2e5)))
+  // an objection is its helper's whole report, behind any it made of this version before: the line behind HOLDS is only its name
+  for (const x of v.said) if (x.says === 'HOLDS') keep(() => w.s.add(`orders/${x.mark}-held-${id.slice(0, 7)}.md`, String(w.given.message).slice(0, 2e5)))
   const line = (f) => ({ at, agent: id, ...f }), none = r.finds.length ? [] : [line(r.problems.length ? { n: '?', state: 'UNSORTED', line: '' } : { state: 'NONE', line: '' })]
   keep(() => w.s.append(`finds/${w.session}.jsonl`, [...r.finds.map(line), ...none, ...r.decide.map((d) => line({ state: 'HIS TO DECIDE', line: d }))]))
   if (sent) keep(() => w.s.write(`handback/${id}.json`, { refused: 0, at }))
