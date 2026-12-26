@@ -446,7 +446,7 @@ inWorld('D4594: a box and a card stay as they were, before the page and after it
   const other = 'May a member mute the kettle of another squadron at night?'; await listed(g.put, some(3).replace('Shall the bell of a guest ring on a phone at night?', other)); passes(await box(other))
 })
 inWorld('D4594: a list above an order, or in a brief it names, hides nothing and is read; the words after "differs" are looked for outside it', async (w, g) => {
-  const message = (m) => g('SendMessage', { to: B, message: m }), brief = `${w.dir}/app/raptor-port/docs/superpowers/briefs/list.md`, order = `Draw the amber line of the drag window, twice. His rulings are in ${brief}.`, why = refused(await message(order)), ids = wants(why)
+  const message = (m) => g('SendMessage', { to: B, message: m }), brief = `${w.dir}/app/raptor-port/docs/superpowers/briefs/list.md`, order = `Draw the amber line of the drag window, twice.\nIts list: ${brief}`, why = refused(await message(order)), ids = wants(why)
   assert.deepEqual(wants(refused(await message(`${ids[0]}: follows\n${order}`))), ids.slice(1)); passes(await message(`${TOUCH(ids)}\n${order}`))
   w.put(brief, TOUCH(ids)); passes(await message(order)); w.put(brief, TOUCH(ids.slice(1)))
   const one = (words) => message(`${order}\n${TOUCH(ids.slice(1))}\n${ids[0]}: differs: ${words}`); refused(await one('the line is drawn below the buttons'), /not found in the order/); refused(await one('twice'), /three or more/); passes(await one('the amber line of the drag window, twice'))
@@ -459,4 +459,59 @@ inWorld('D4594: as the app runs it, with Windows line ends and 24 MB of pictures
   const big = some().replace('<p>Rec', () => `<img src="data:image/png;base64,${'QUJD'.repeat(6e6)}"><p>Rec`).replace(/<p>/g, '\r\n<p>'), path = `${w.dir}/big.html`, given = process.platform === 'win32' ? path.replace(/\//g, '\\') : path
   const send = (html) => { w.put(path, html); const at = Date.now(), r = asApp(w, JSON.stringify(w.input('mcp__claude-artifacts__publish_files', { title: 't', files: [{ as: 'index.html', path: given }] }))); assert.ok(Date.now() - at < 9000, `${Date.now() - at} ms`); assert.equal(r.status, 0, r.stderr); return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason : null }
   const why = send(big); assert.match(why, /stopped\. It asks him/); assert.equal(send(big.replace('</body>', () => comment(TOUCH(wants(why)), FOR(why)).replace(/\n/g, '\r\n') + '</body>')), null)
+})
+
+/* ---------- the read of the list (D4594): Astra's two seats, seat and number ---------- */
+const sendAll = (w, g, more = {}) => (files) => g('mcp__claude-artifacts__publish_files', { ...more, files: Object.entries(files).map(([as, t]) => ({ as, path: w.put(`${w.dir}/sent/${as}`, t) })) })
+const DRAWS = 'Draw a mock-up of the amber line.'
+for (const [n, html] of Object.entries({ figure: '<figure><img src="a.png"></figure>', title: '<title>Mock-up</title><table><tr><td>3 pending</td></tr></table>', background: '<body><div style="background:url(a.png);height:40px"></div></body>', 'a comment closed at once': '<body><!--><img src="a.png"><!-- credit --></body>', markdown: '# After\n![After](a.png)' })) inWorld(`the list's read, 1.1, 1.4 and 2.6: a picture or a drawing is seen whatever stands round it: ${n}`, async (w, g) => { refused(await g.put(html, n === 'markdown' ? 'p.md' : 'p.html')) })
+inWorld('the list\'s read, 1.2: a page is known by the name it is sent under too; a picture beside mere notes does not go alone', async (w, g) => {
+  const as = (name) => g('mcp__claude-artifacts__publish_files', { slug: 's', files: [{ as: name, path: w.put(`${w.dir}/draft.tmp`, '<body><img src="a.png"></body>') }] })
+  refused(await as('index.html')); refused(await as('a.png')); refused(await sendAll(w, g, { slug: 's' })({ 'notes.md': 'Changed colours', 'a.png': 'new' }), /send the page itself along/)
+})
+inWorld('the list\'s read, 1.3 and 2.8: two pictures that change places, and a space that changes a colour, make another version', async (w, g) => {
+  const send = (a, b) => (html) => sendAll(w, g, { title: 't' })({ 'index.html': html, 'a.png': a, 'b.png': b }), full = await listed(send('grey', 'amber'), '<body><p>The bell</p><img src="a.png"><img src="b.png"></body>'); refused(await send('amber', 'grey')(full), /another version/)
+  const css = await listed(g.put, '<body><style>.row .dot{color:orange}</style><div class="row"><span class="dot">Mock-up</span></div></body>'); refused(await g.put(css.replace('.row .dot', '.row.dot')), /another version/)
+})
+inWorld('the list\'s read, 1.4: a list that stands in a text box is seen by him, and is none', async (w, g) => {
+  const html = some().replace('</body>', '<textarea></textarea></body>'), why = refused(await g.put(html)); refused(await g.put(html.replace('</textarea>', comment(TOUCH(wants(why)), FOR(why)) + '</textarea>')))
+})
+inWorld('the list\'s read, 1.5, 2.5 and 2.7: "LEAVE WAR" is no answer about a find; an empty line under a half list hides no order', async (w, g) => {
+  refused(await g.agent(`LEAVE WAR: ${DRAWS}`)); const send = (message) => g('SendMessage', { to: B, message }), ids = wants(refused(await send(DRAWS))); assert.ok(ids.length > 1); refused(await send(`${ids[0]}: follows\r\n\r\n${DRAWS}`))
+  const p = 'Draw the amber line above the buttons.\r\nLEAVE WAR: The dot stays gold.', y = refused(await g.agent(p)); passes(await g.agent(`${p}\n${TOUCH(wants(y))}\nD3964: differs: The dot stays gold`))
+})
+inWorld('the list\'s read, 1.6, 1.7 and 2.3: marks come from this order, its brief or the file named as its list, never from an older order beside it', async (w, g) => {
+  const put = (name, words, marks = '') => w.put(`${w.dir}/${name}.md`, `${DRAWS} Place it ${words}.\n${marks}`), p = put('old', 'at 8 am'), ids = wants(refused(await g.agent(start(p)))); put('old', 'at 8 am', TOUCH(ids)); passes(await g.agent(start(p)))
+  refused(await g.agent(`${start(put('now', 'at 9 am'))} Compare yesterday at ${p}`))
+  for (const name of ['rulings.Md', 'raptor-port/docs/superpowers/plans/list.md']) { const path = `${w.app}/${name}`, order = `Draw the amber line above the buttons.\nIts list: ${path}`, y = refused(await g.agent(order)); w.put(path, TOUCH(wants(y))); passes(await g.agent(order)) }
+})
+nNew('the list\'s read, 1.7 and 2.11: a brief of the project\'s own is read for the rulings it names, however many', async (w, g) => {
+  const path = w.put(`${w.dir}/app/raptor-port/docs/superpowers/briefs/order.md`, 'Follow D3462.'); assert.ok(wants(refused(await g('Agent', { description: 'Draw the kettle', prompt: start(path) }))).includes('D3462'))
+  const ids = JSON.parse(fixture('list-n-new.json')).slice(0, 25).map((x) => x.id), why = refused(await g.agent(`${DRAWS}\n${'Above the heading. '.repeat(80)}\nRead ${ids.join(', ')}, D9001.`)); assert.deepEqual([...ids, 'D9001'].filter((d) => !wants(why).includes(d)), []); assert.ok(why.length < 9500, String(why.length))
+})
+inWorld('the list\'s read, 1.8 and 2.10: a choice left standing and an empty "picture:" are no marks', async (w, g) => {
+  const [id, ...rest] = wants(refused(await g.agent(DRAWS))); for (const m of ['does not touch this / follows', 'does not touch this or follows', 'differs: picture:', 'differs: "picture"']) refused(await g.agent([DRAWS, TOUCH(rest), `${id}: ${m}`].join('\n')))
+})
+inWorld('the list\'s read, 1.9 and 2.12: a page only held is not one he has: a box that points at its answers is still stopped', async (w, g) => {
+  const { run } = await import('../../raptor-port/scripts/ask-gate.mjs'), hold = async (html) => (await run(['hold', w.put(`${w.app}/q.html`, html)], w.where)).out, why = await hold(some()); assert.match(await hold(onPage(some(), TOUCH(wants(why)), FOR(why))), /^Its list is whole/); refused(await g.box({ ask: 'Take 1A and 2B?', actions: [] }))
+})
+inWorld('the list\'s read, 1.10: a large picture is known by all of it, and a page too large to read is never called whole', async (w, g) => {
+  const { run } = await import('../../raptor-port/scripts/ask-gate.mjs'), send = (c) => (html) => sendAll(w, g, { title: 't' })({ 'index.html': html, 'a.png': 'x'.repeat(64e6) + c }), full = await listed(send('a'), '<body><img src="a.png"></body>'); refused(await send('b')(full), /another version/)
+  assert.doesNotMatch((await run(['hold', w.put(`${w.app}/q.html`, `<body><img src="data:image/png;base64,${'AAAA'.repeat(16e6)}"></body>`)], w.where)).out, /Its list is whole/)
+})
+inWorld('the list\'s read, 2.1: a question in a caption beside a page with its list is stopped once, as a caption is', async (w, g) => {
+  const full = await listed(g.put, some()), send = () => g('SendUserFile', { files: [w.put(`${w.dir}/q.html`, full)], caption: Q }); refused(await send(), /stopped once/); passes(await send())
+})
+inWorld('the list\'s read, 2.4: words parted by a thin space, or said of a picture in single marks, are found', async (w, g) => { for (const tag of ['<p>The dot&thinsp;stays gold</p>', "<img src='x' alt='The dot stays gold'>"]) await listed(g.put, some().replace('<body>', '<body>' + tag), 'D3964: differs: The dot stays gold') })
+inWorld('the list\'s read, 2.9: a log that cannot be written cancels no refusal', async (w, g) => { mkdirSync(`${w.home}/log-2026-12.jsonl`); refused(await g.put(some())) })
+inWorld('the list\'s read, 2.13: a page PowerShell wrote, two bytes a letter, is read', async (w, g) => { refused(await g('SendUserFile', { files: [w.put(`${w.dir}/ps.html`, Buffer.from('\uFEFF<html><body><img src="a.png"></body></html>', 'utf16le'))] })) })
+inWorld('the list\'s read, 3.1: a reader\'s report named beside an order neither fills a mark nor takes one away', async (w, g) => {
+  const p = w.put(`${w.dir}/read.md`, ''), order = (list) => g.agent(`${DRAWS}\n${list}\nThe reader's report: ${p}`), ids = wants(refused(await order(''))); w.put(p, `${ids[0]}: follows the colours`); assert.deepEqual(wants(refused(await order(TOUCH(ids.slice(1))))), [ids[0]])
+  w.put(p, `${ids[0]}: differs: the heading on both pictures is grey`); passes(await order(TOUCH(ids)))
+})
+inWorld('the list\'s read, 3.2: hold, run by the page\'s reviewer, lets no box of the chat by', async (w, g) => {
+  const { run } = await import('../../raptor-port/scripts/ask-gate.mjs'); await run(['hold', w.put(`${w.app}/q.html`, some())], w.where); refused(await g.box({ ask: 'Shall the bell of a guest ring on a phone at night?', actions: [] }), /stopped once/)
+})
+inWorld('the list\'s read, 3.4 and 3.6: a picture taken away needs its page along; words copied with their tags are found', async (w, g) => {
+  assert.match(refused(await g('mcp__claude-artifacts__publish_files', { slug: 's', files: [], remove: ['new.png'] })), /send the page itself along/); await listed(g.put, some().replace('<body>', '<body><p>The <b>dot</b> doesn&rsquo;t stay gold</p>'), 'D3964: differs: The <b>dot</b> doesn&rsquo;t stay gold')
 })

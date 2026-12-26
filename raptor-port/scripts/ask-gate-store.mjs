@@ -18,7 +18,8 @@ export const realWhere = () => ({
   home: process.env.ASK_GATE_HOME || `${CLAUDE}/ask-gate`, projects: `${CLAUDE}/projects`, now: Date.now(), cwd: process.cwd(),
   session: process.env.CLAUDE_CODE_SESSION_ID, refresh: process.env.ASK_GATE_NO_REFRESH ? false : undefined,
 })
-export const readText = (p) => { try { return readFileSync(p, 'utf8') } catch { return null } }
+/** A file's words; one PowerShell wrote may hold two bytes a letter, and says so in its first two. */
+export const readText = (p) => { try { const b = readFileSync(p); return b[0] === 0xff && b[1] === 0xfe ? b.toString('utf16le') : b.toString('utf8') } catch { return null } }
 const slashed = (p) => String(p).replace(/\\/g, '/')
 /** A file's lines, those that hold `has` alone if it is given. Read in pieces: a chat's log can pass 512 MB, more than one
  *  string may hold. Throws when the file cannot be read. */
@@ -269,7 +270,7 @@ export function refresh(s, root, now) {
 export const rulingLine = (r, id) => `${id} ${ruleOf(r.rows(id)[0] ?? '(its row was not found)')}`
 /** `texts`: the words of each question, or of the one order; `least` and `most`, how many rulings; `named`, those an order names itself. */
 export function near({ s, r, list, texts, log, session, now, least = 12, most = 36, named = [] }) {
-  const own = [...new Set(named)].filter((id) => r.rows(id).length).slice(0, 16), ids = [...new Set([...own, ...shortList(r, texts, Math.min(most, Math.max(least, 4 * texts.length)))])], typed = (his(log) ?? []).filter((h) => now - h.at < DAY).slice(-3)
+  const own = [...new Set(named)].filter((id) => r.rows(id).length), ids = [...new Set([...own, ...shortList(r, texts, Math.min(most, Math.max(least, 4 * texts.length)))])], typed = (his(log) ?? []).filter((h) => now - h.at < DAY).slice(-3)
   const helpers = s.finds(session, now - DAY / 2).filter((f) => f.state === 'HIS TO DECIDE' || marked(f)).slice(-4)
   return { ids, rulings: ids.map((id) => rulingLine(r, id)), order: orderLines(r, ids, texts.join(' ')), helpers: helpers.map((f) => (f.state === 'HIS TO DECIDE' ? 'HIS TO DECIDE: ' : '') + f.line), his: typed.map((h) => cut(h.text)), list, note: r.saved && now - r.saved.at <= STALE ? '' : r.about }
 }

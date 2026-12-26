@@ -18,8 +18,9 @@
 // The rules: raptor-port/scripts/ask-gate-lib.mjs; its store (~/.claude/ask-gate) and the logs: ask-gate-store.mjs there. The
 // design, with what it does not catch: raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md, the list's 2026-12-26-ask-gate-list-design.md.
 // Tests: `node --test .claude/hooks/ask-gate.test.mjs`.
-import { readFileSync, realpathSync, statSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { createHash } from 'node:crypto'
+import { closeSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs'
+import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // by this file's own place: the hook runs from the main folder, whatever folder the chat works in
 import * as L from '../../raptor-port/scripts/ask-gate-lib.mjs'
@@ -29,8 +30,8 @@ const BOX = 'mcp__ccd_turn__wrap_up', PAGES = 'mcp__claude-artifacts__'
 const DOORS = new Set([BOX, 'AskUserQuestion', 'SendUserFile', PAGES + 'publish_files', PAGES + 'publish_version', PAGES + 'edit_version', 'Agent', 'SendMessage', 'SubagentHandback'])
 const deny = (why) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: why } })
 const tell = (event, words) => ({ hookSpecificOutput: { hookEventName: event, additionalContext: words } })
-// a picture's own bytes, each as one letter
-const bytes = (p) => { try { return statSync(p).size <= 64e6 ? readFileSync(p, 'latin1') : `${statSync(p).size}` } catch { return 'unread' } }
+/** A mark of a file's bytes, read in pieces, whatever its size. */
+const markOf = (p) => { try { const f = openSync(p, 'r'), h = createHash('sha256'), b = Buffer.alloc(1 << 22); try { for (let n; (n = readSync(f, b, 0, b.length, null)) > 0;) h.update(b.subarray(0, n)) } finally { closeSync(f) } return h.digest('hex') } catch { return 'unread' } }
 const small = (max) => (p) => { try { return statSync(p).size <= max ? S.readText(p) : null } catch { return null } }
 
 /** What the guard says to one call: the hook's output, or null for a call that goes through untouched. */
@@ -44,9 +45,10 @@ export async function answer(input, where = S.realWhere()) {
     const root = S.rootOf(input.cwd) ?? S.rootOf(process.env.CLAUDE_PROJECT_DIR) ?? S.rootOf(fileURLToPath(import.meta.url))
     S.refreshBehind(s, root, where.now, where.refresh, 3 * S.STALE)
     if (event === 'SubagentStart') return tell('SubagentStart', L.startWords(S.todayList(root)))
-    const w = { input, session, root, s, now: where.now, refresh: where.refresh, given: input.tool_input ?? {}, log: S.chatLog({ projects: where.projects, session, transcript: input.transcript_path }), looked: s.looked(session) }
+    const w = { input, session, root, s, now: where.now, refresh: where.refresh, hold: where.hold, given: input.tool_input ?? {}, log: S.chatLog({ projects: where.projects, session, transcript: input.transcript_path }), looked: s.looked(session) }
     const { deny: no, context, ...said } = tool === 'SubagentHandback' ? report(w) : tool === 'Agent' || tool === 'SendMessage' ? order(w, tool) : tool === BOX ? box(w) : tool === 'AskUserQuestion' ? asking(w, L.cardParts(w.given)) : page(w, tool)
-    s.log({ session, door: where.hold ? 'hold' : tool, ...said })
+    // a log that cannot be written changes no answer
+    try { s.log({ session, door: where.hold ? 'hold' : tool, ...said }) } catch { /* unseen by `score` */ }
     return no ? deny(no) : context ? tell('PreToolUse', context) : null
   } catch (e) {
     try { s.log({ session, door: tool ?? event, lane: 'open', why: String(e?.message ?? e).slice(0, 200) }) } catch { /* not even that */ }
@@ -88,24 +90,28 @@ const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:png|jpe?g|gif|webp|avif|svg|css|m?
 /** Pages, whole: one that asks him something or holds a picture goes through only with its list, and the list decides alone, whatever
  *  was sent before: nothing kept in the store lets a page by. */
 function page(w, tool) {
-  const g = w.given, at = (p) => resolve(w.input.cwd ?? '.', String(p))   // a path may be given from the chat's own folder
+  const g = w.given, whole = tool === PAGES + 'publish_version', at = (p) => resolve(w.input.cwd ?? '.', String(p))   // a path may be given from the chat's own folder
   if (tool === PAGES + 'edit_version') return { lane: 'refused', rule: 'R8', deny: L.R8(true) }
-  const paths = tool === PAGES + 'publish_version' ? [] : (g.files ?? []).map((f) => f?.path ?? f).filter((p) => typeof p === 'string'), named = paths.filter((p) => PAGE.test(p)), others = paths.filter((p) => !PAGE.test(p))
-  const files = tool === PAGES + 'publish_version' ? [g.content] : named.map((p) => small(64e6)(at(p))), whole = files.filter(Boolean), pages = whole.map(L.uncommented), asks = pages.filter(L.pageAsks).flatMap((raw) => L.pageParts(raw))
+  // a file is a page by its own name or by the one it is sent under
+  const sent = whole ? [] : (g.files ?? []).map((f) => ({ path: f?.path ?? f, as: String(f?.as ?? f?.path ?? f) })).filter((f) => typeof f.path === 'string'), is = (f) => PAGE.test(f.path) || PAGE.test(f.as), others = sent.filter((f) => !is(f))
+  const files = whole ? [g.content] : sent.filter(is).map((f) => small(64e6)(at(f.path))), full = files.filter(Boolean), pages = full.map(L.uncommented), asks = pages.filter(L.pageAsks).flatMap((raw) => L.pageParts(raw))
   if (!pages.some(L.needsList)) {
-    if (tool === PAGES + 'publish_files' && g.slug && !files.length && others.some((p) => SEEN.test(p))) return { lane: 'refused', rule: 'R8', deny: L.R8(false) }
+    // mere notes beside a changed picture are not the page it stands on
+    if (tool === PAGES + 'publish_files' && g.slug && !sent.some((f) => /\.html?$/i.test(f.as) || /\.html?$/i.test(f.path)) && [...others.flatMap((f) => [f.path, f.as]), ...(g.remove ?? [])].some((p) => SEEN.test(p))) return { lane: 'refused', rule: 'R8', deny: L.R8(false) }
     const r = asking(w, [...asks, ...L.editParts(g.caption)])
     // a page nobody could read is not one that asked nothing
     return r.lane === 'free' && files.some((raw) => raw === null) ? { lane: 'open' } : r
   }
-  const parts = [...asks, ...L.editParts(g.caption)].filter((p) => !L.quick(p.ask)), known = parts.length ? parts : [L.sheetPart(pages)]
+  const parts = asks.filter((p) => !L.quick(p.ask)), known = parts.length ? parts : [L.sheetPart(pages)]
   // looked up by its questions, and once more by all its words: a picture's ruling is seldom in the question
   const near = look(w, [...(parts.length ? searches(parts) : []), L.plain(pages.join('\n<p>'))], { least: 16, most: 30 })
-  const lack = L.lacksOf(near.ids, L.listOf(whole, true), L.wordsIn(pages, true), L.versionOf(pages, others.map((p) => bytes(at(p)))))
-  const told = !L.unseen(known, w.looked, 'ask', w.now).length
+  const lack = L.lacksOf(near.ids, L.listOf(full, true), L.wordsIn(pages, true), L.versionOf(pages, others.map((f) => `${basename(f.as)} ${markOf(at(f.path))}`)))
+  // `hold` may be run by the page's reviewer, whose shell carries the chat's own number: what it showed lets no box of the chat by
+  const told = ['ask', 'hold'].some((kind) => !L.unseen(known, w.looked, kind, w.now).length)
   // for its boxes, and for how much is said the next time: a store that cannot be written holds nothing up
-  try { w.s.note(w.session, [...known.map((p) => ({ kind: 'ask', ...L.noted(p) })), ...(lack || !parts.length ? [] : [{ kind: 'page' }])]) } catch { /* said whole again */ }
-  if (!lack) return { lane: 'looked' }
+  try { w.s.note(w.session, [...known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })), ...(lack || w.hold || !parts.length ? [] : [{ kind: 'page' }])]) } catch { /* said whole again */ }
+  // a caption that asks is a question of its own, stopped once
+  if (!lack) { const r = asking(w, L.editParts(g.caption)); return r.deny ? r : { lane: 'looked' } }
   return { lane: 'refused', rule: told ? 'R7' : 'R1', deny: told ? L.R7(near, lack, true, S.SCRIPT) : L.R1({ parts: parts.map((p) => p.ask), near, script: S.SCRIPT, list: L.listWords(lack, true, S.SCRIPT) }) }
 }
 
@@ -123,8 +129,8 @@ function order(w, tool) {
   const first = L.orderFile(prompt), text = first ? read(first) : null, file = text === null ? null : L.offList(text), ask = L.offList(prompt), title = message ? '' : String(w.given.description ?? '')
   let seen = false, rule = null
   if (L.drawing(ask, file, message, title)) {
-    const part = L.orderPart(ask, file, title), more = L.listFiles(prompt).map(read).filter(Boolean), all = [title, prompt, ...(text === null ? [] : [text]), ...more]
-    const near = look(w, [part.text], { named: L.namedIn(L.offList([title, prompt, text ?? ''].join('\n'))) }), lack = L.lacksOf(near.ids, L.listOf(all), L.wordsIn(all))
+    const part = L.orderPart(ask, file, title), its = L.listFiles(prompt), brief = L.briefFile(prompt), own = L.saysItself(ask) ? null : text ?? (brief && !its.includes(brief) ? read(brief) : null), said = [title, prompt, own ?? ''], all = [...said, ...its.map(read).filter(Boolean)]
+    const near = look(w, [part.text], { named: L.namedIn(said.join('\n')) }), lack = L.lacksOf(near.ids, L.listOf(all), L.wordsIn(said))
     if (lack) {
       const told = !L.unseen([part], w.looked, 'draw', w.now).length, room = L.ROOM - says.join('').length
       rule = told ? 'R7' : 'R6'; says.push(told ? L.R7(near, lack, false, S.SCRIPT, room) : L.R6(near, S.SCRIPT, room, L.listWords(lack, false, S.SCRIPT)))

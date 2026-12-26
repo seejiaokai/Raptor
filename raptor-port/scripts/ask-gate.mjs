@@ -142,8 +142,9 @@ const COMMANDS = {
     const { answer } = await import('../../.claude/hooks/ask-gate.mjs'), paths = words.map((p) => resolve(w.cwd, p)), { home, projects, now, session } = w.where
     const pages = paths.filter((p) => /\.(?:html?|md)$/i.test(p)).map((p) => S.readText(p) ?? refuse(`cannot read ${p}`))
     if (!pages.length) refuse('none of these files is a page')
+    if (pages.some((t) => t.length > 64e6)) refuse('a page too large for the checker to read, and to publish')
     if (!pages.some(L.needsList)) return 'It needs no list: it asks him nothing and holds no picture or drawing.'
-    const input = { hook_event_name: 'PreToolUse', session_id: session, cwd: w.cwd, tool_name: 'mcp__claude-artifacts__publish_files', tool_input: { files: paths.map((path) => ({ path })) } }
+    const input = { hook_event_name: 'PreToolUse', session_id: session, cwd: w.cwd, tool_name: 'mcp__claude-artifacts__publish_files', tool_input: { files: paths.map((path) => ({ path })) } }   // by their own names, as they are most often sent
     const no = (await answer(input, { home, projects, now, hold: true, refresh: w.where.refresh }))?.hookSpecificOutput.permissionDecisionReason
     const r = w.rulings(), list = L.listOf(pages, true).marks.flatMap((m) => m.ids.map((id) => `  ${m.says}${m.words ? `: ${m.words}` : ''} | ${S.rulingLine(r, id)}`))
     return [no ?? 'Its list is whole, for this version of the page. Whether each mark is true, the checker cannot tell: hold each against the pictures and the full row.', ...(list.length ? ['Its list as it stands, each with its ruling:', ...list] : [])].join('\n')

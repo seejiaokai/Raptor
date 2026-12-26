@@ -7,7 +7,8 @@
 |---|---|
 | Chat 600's own order and page, as sent on 26 Dec (pictures out) | before: both went through the second time, and the update at once. Now: refused, D3964 named, until the list holds it; the update until the list is gone through again |
 | The ten new tests of the guard, before the build | all failed |
-| The tests of the commands and of the guard | 85 and 62 pass |
+| The tests of the commands and of the guard | 85 and 83 pass, 21 of them written from the code readers' finds, each failing before its cure |
+| 36 real pages and 1,210 real orders to helpers of six days, played through the guard | 35 pages and 25 drawing orders stopped, each through at the second sending with the list as it was asked for; none in error; the slowest 0.6 s, 1.5 s in an earlier run |
 | `hold` on chat 600's real page, 1.7 MB | 1.0 s; 16 rulings asked for, D3964 among them |
 | A page with 24 MB of pictures and Windows line ends, started as the app starts it | through with its list |
 | 45 real pages, each mended in 3 ways | no ruling more in 83 of 135, 78 in all |
@@ -20,6 +21,9 @@
 | the ruling's words | one fresh Opus | 0 | 10 points | | all in |
 | the design, version 1, and the guide lines | Astra (second account) | 8 | 1 | | all in, but a page whose words a script makes: stated |
 | the same | one fresh Opus | 3 | 5 | 2 | all in: version 2 |
+| the code, `5968f565b7` | Astra, seat 1 | 5 | 5 | 1 | all cured |
+| the same | Astra, seat 2 | 3 | 7 | 3 | all cured but one: an unreadable page beside a readable one lets nothing by, for the readable one is judged alone |
+| the same | one fresh Opus, with the security read | 0 | 2 | 6 | all cured; no lock found, none of his words in the store |
 
 ## What was not checked, and why
 - **The guard in force in his app:** it loads from the main folder, so no chat meets it before "merge live". The first page of any chat after that is the proof, in its log.
