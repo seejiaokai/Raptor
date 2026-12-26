@@ -3,7 +3,18 @@ The rules are written together at the round's end by Opus and checked by a fresh
 
 ## Students: https://claude.ai/artifact/8BcrPRgZAo3uSkf5vQhFGy
 - **Question 1** (a deleted student on a chart with no events yet, [TRK-GONE-EMPTY-CHART]). He asked first: *"if Q1 he user is archived, will it remove him on this chart? for student"*. Told: no, archiving never takes him off a chart; only Delete is asked about. His answer: *"Q1 1A"*. 1A: he leaves that chart. The agent's reading: "Q1" is this page's, as his question just before named it "for student".
-- **Question 2** (an old backup brings back a deleted man who had left, [TRK-GONE-OLD-BACKUP]): not answered yet.
+- **Question 2** (an old backup brings back a deleted man who had left, [TRK-GONE-OLD-BACKUP]). It grew into what Delete and Archive mean everywhere. His words, in order: *"Q2 should we only allow the users who are still in archive or in the app to be added back on the course? if there is a difference."*; *"fable what do u think and any other guard rail we should design?"*; *"A deleted man's callsign given to someone new. we decided that a person deleted is removed right? only archived then it will stay"*; *"How does a delete man and archived man behave on the schedule as well?"*; *"Actually they should work the same correct? Also archived can be based on post out overseas sqn right? Which means that we need to build a way to archive a person in the future and the behaviour should be similar on the tracker as well. Which means that he can be planned till he's posted out overseas is that right?"*; *"Can u explain to me simply again"*.
+
+## What Delete means (schedule and Tracker)
+He asked: *"Fundamental question. If someone is deleted from an app. Should they still be shown in the old places"*.
+Put to him, recommended: "Is that what Delete should mean: his past stays, and everything current or coming goes?" Beside it: wipe him everywhere. **His answer: *"Yes"*** (26 Dec 26).
+The table he was shown, a man deleted today: a day he flew last month, shown; a course he finished, shown; a flight planned for next week, not shown; a course he has not finished, not shown; the lists you pick names from, not in them. Told besides: someone added by mistake has no past, so nothing of him is left on the schedule or the Tracker; Archive is for someone who may come back, he also keeps his place on courses he has not finished and can be restored.
+What it settles: a deleted man does not leave a course he finished ("2D", every course, is not taken); D299 and D981 stand. The agent's readings, to be told to him: an old backup made before his delete never adds him back, one made after it that shows he finished may; a new man given his callsign may join a course he is on (its look is drawn first).
+Not settled by it, still open: an ARCHIVED man's coming seats (told: today he stays in them till someone replaces him; recommended: off them by itself from his date, as for a deleted man).
+
+## A man posted overseas and his Tracker record
+His words: *"But for the tracker, I'm thinking is there anyway to let the person still access the tracker data, because what will happen is when they get inducted overseas, they will want to refer to their old data so the new sqn knows what their progress is"*.
+Put to him: A, a page of one student's record to print or save (recommended); B, he keeps signing in, to look only at his own record; C, both. Not answered yet.
 
 ## Undo across squadrons: https://claude.ai/artifact/MNVnwJJKyzLnWy7N6WcJdY
 **His answer: *"D as changed"*** (26 Dec 26), after his own case, below, was worked through for him.
