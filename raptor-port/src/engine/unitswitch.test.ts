@@ -459,7 +459,7 @@ describe('ON: the lines of "To go out", in the approved pictures\' words (D4295)
   })
   it('RED FIRST: a replacement names both, and a later start is a line of its own (picture replace; D4166)', () => {
     const two = said(() => { rec('one').people = [{ p: 'pike' }]; rec('one').person = 'pike'; rec('one').s = 630 })
-    expect(two.sort()).toEqual([['Dentist', 'Nomad replaces Ranger'], ['Nomad · Dentist', 'Start · 10:00 → 10:30']].sort())
+    expect(two.sort()).toEqual([['Dentist', 'Nomad replaces Ranger'], ['Dentist', 'Start · 10:00 → 10:30']].sort())
     expect(said(() => { flight().aircraft[0].p = 'drill' })).toEqual([['VL BFM · #1 FCP', 'Ledger replaces Basher']])
   })
   it('RED FIRST: a wave\'s lines, each by itself (picture wave; D4197, D4210)', () => {
@@ -475,10 +475,10 @@ describe('ON: the lines of "To go out", in the approved pictures\' words (D4295)
     expect(said(() => { flight().aircraft[0].p = ''; rec('many').people.push({ p: 'glass' }) })).toEqual([['Basher', 'VL BFM · #1 FCP → Safety brief']])
     expect(said(() => { flight().aircraft[0].w = 'pike'; rec('many').people.shift(); rec('many').person = 'split' })).toEqual([['Nomad', 'Safety brief → VL BFM · #1 RCP']])
   })
-  it('RED FIRST: an input\'s times and its words: two lines, each box old then new; the date it prints with its times (D4165, D189)', () => {
-    expect(said(() => Object.assign(rec('one'), { s: 630, e: 690, remarks: 'Bring card' }))).toEqual([['Ranger · Dentist · Times', 'Start · 10:00 → 10:30', 'End · 11:00 → 11:30'], ['Ranger · Dentist', 'Remarks · (no remarks) → “Bring card”']])
-    expect(said(() => { rec('solo').endDate = 'Jul 17' })).toEqual([['Saber · Handover', '“till 16 Jul” → “till 17 Jul”']])
-    expect(said(() => { rec('one').flag = true })).toEqual([['Ranger · Dentist', 'not flagged → flagged']])
+  it('RED FIRST: an input\'s times and its words: two lines, each box old then new, headed by its title as drawn (DR3, D4295); the date it prints with its times (D4165, D189)', () => {
+    expect(said(() => Object.assign(rec('one'), { s: 630, e: 690, remarks: 'Bring card' }))).toEqual([['Dentist · Times', 'Start · 10:00 → 10:30', 'End · 11:00 → 11:30'], ['Dentist', 'Remarks · (no remarks) → “Bring card”']])
+    expect(said(() => { rec('solo').endDate = 'Jul 17' })).toEqual([['Handover', '“till 16 Jul” → “till 17 Jul”']])
+    expect(said(() => { rec('one').flag = true })).toEqual([['Dentist', 'not flagged → flagged']])
   })
   it('RED FIRST: every line about a place that is still drawn can be tapped, and one about a row that is gone cannot', () => {
     for (const [name] of CASES) {

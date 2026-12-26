@@ -13,7 +13,7 @@ import { pendItemsOf, type InputChange } from './penditems'
 import { faceParts, type FacePart } from './faceparts'
 import type { Unit } from './units'
 import { unitsV2 } from './unitswitch'
-import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, unavRowKey, unavRowKeys, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
+import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, inpWin, inputSilent, unavRowKey, unavRowKeys, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
 import { CURWEEK, isStandalone } from './waves'
 import { groundOrder } from './order'
 import { dayIso, verId, parseVerId, verSeq, verSeqLabel, isValidVerId } from './verid'
@@ -24,7 +24,7 @@ import { rosterIds, dayRuleVals } from './faceattrs'
 import { rosterOf, rosterToday, homeUnitOf } from './roster'
 import { UNIT } from './unitview'
 import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame, oilAnsKept, oilAnsAtSign } from './oilev'
-import { oilRuleValsNow } from './oil'
+import { oilRuleValsNow, dayOilWork, openEndRows } from './oil'
 
 /* the reference calls straight into the UI here; the engine routes those four
    calls through injected hooks (no-ops until the app provides them) so the
@@ -255,6 +255,22 @@ export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn
 type LoadEdits={di:number,after:any,put:any[],filOf:(p:any)=>any,relands:(id:any)=>boolean};
 const counting=()=>unitsV2()?{items:dayPendingItemsByUnit,load:loadEditsByUnit}:{items:dayPendingItemsBefore,load:loadEditsBefore};
 export function dayPendingItemsIn(sc:any,di:any,weekKey?:any):PendItem[]{return counting().items(sc,di,weekKey);}
+/* ON: WHOM A CHANGED INPUT CAN HAVE BROUGHT INTO A CROWD OR TAKEN OUT OF ONE (leavewar/sync.ts availableFor). An input keeps a man
+   out by whether it holds him, its kind, its filing, its marks and its hours: where none of those moved for him, he came or went
+   for a reason of his own (a desk, a flight), and that is a change of its own (D44, D45, D99). Its hours count only where they
+   meet the crowd's; a crowd whose hours nothing gives (none written) is met by any. SANS are in a crowd for being on the
+   programme at all, so their hours are not asked. */
+function crowdMovers(changed:any[],days:any[]):(k:string,p:string)=>boolean{
+  const hours=new Map<string,any[]>(), at=(k:string,w:any)=>{if(k&&w)hours.set(k,[...(hours.get(k)||[]),w]);};
+  days.filter(Boolean).forEach((d:any)=>{dayOilWork(d,{expandAll:(w:any,item:any)=>{at(item,w);return [];}}); openEndRows(d).forEach((r:any)=>at(r.item,[r.st,r.st+r.len]));});
+  (INPUTS as any[]).forEach((r:any)=>{if(r&&r.iid)at('i:'+r.iid,inpWin(r));});
+  const holding=(r:any,p:string)=>r&&r.acc!=='r'&&!inputSilent(r)&&namedOf(r).some((e:any)=>String(e.p)===p);
+  const how=(r:any,p:string)=>holding(r,p)?stableJson([r.type,placeOf(r),r.date,r.endDate||'',r.yr||'',inpWin(r)]):'';
+  const meets=(r:any,p:string,crowd:any[])=>{if(!holding(r,p))return false; const w:any=inpWin(r); return crowd.some((c:any)=>w[0]<c[1]&&c[0]<w[1]);};
+  return (k,p)=>changed.some(({was,now}:any)=>{
+    if(how(was,p)===how(now,p))return false;
+    const crowd=hours.get(k), its=[was,now].some((r:any)=>r&&'i:'+inpId(r)===k);
+    return its||!crowd||sansOnP(PEOPLE[p])||meets(was,p,crowd)||meets(now,p,crowd);});}
 /* ON: the day's content and its changed inputs in the units of the owner's rulings (penditems.ts — D4165, D4166, D4308,
    D114), then the OIL line, the Logic-values line, what the day prints (dayFaceItems) and each hidden warning, one each. */
 function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
@@ -279,8 +295,7 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
     /* the records a changed input is on the day by, beside its own: each person's own part (D4540), and the one it became
        (filed again under a new id). What the day earns by one of them moved with that change, and is said on its line. */
     const byAnother=new Set<string>(ax.changed.flatMap((c:any)=>[...(c.cut||[]),...(c.now?[c.now]:[])].map((r:any)=>String(inpId(r)))));
-    const who=new Set<string>(); ax.changed.forEach((x:any)=>{for(const r of [x.was,x.now])if(r)namedOf(r).forEach((e:any)=>who.add(String(e.p)));});
-    const wasSent:any=(w&&w.sent)||{}, nowSent:any=((oilEvidence(di)||{}) as any).sent||{};
+    const wasSent:any=(w&&w.sent)||{}, nowSent:any=((oilEvidence(di)||{}) as any).sent||{}, byInput=crowdMovers(ax.changed,[snap.d,DAYS[di]]);
     let via='';
     const crowdOK=!moved||!mem||[...new Set([...Object.keys(wasSent),...Object.keys(nowSent)])].every((k:string)=>{
       const x=new Set<string>((wasSent[k]||[]).map(String)), y=new Set<string>((nowSent[k]||[]).map(String));
@@ -288,7 +303,7 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
       if(!ch.length)return true;
       /* (one filed again carries its crowd to its new id: gone with the one and here with the other) */
       if(k.indexOf('i:')===0&&(!y.size||!x.size)&&(changes.has(k.slice(2))||byAnother.has(k.slice(2)))){via=via||k.slice(2);return true;}
-      return ch.every(p=>who.has(p));});
+      return ch.every(p=>byInput(k,p));});
     const fold=!!moved&&crowdOK&&moved.iids.every((id:string)=>{const c=changes.get(id); return !!(c&&(c.val||(via&&c.fil)))||byAnother.has(id);});
     /* said on the line of a person whose part moved it, before the line of an input that did */
     const by=[via,...(moved?moved.iids:[])], lineOf=(idOfItem:(u:any)=>any)=>by.map((id:string)=>id&&items.find((u:any)=>idOfItem(u)===id)).find(Boolean) as PendItem|undefined;

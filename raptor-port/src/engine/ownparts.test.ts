@@ -105,8 +105,8 @@ describe('what the lines say', () => {
     expect(said(() => file([HIM, TWO, THREE], SHORTER))).toEqual([['LL · 2 people', 'Nomad, Vandal', '“till 16 Jul” → “till 15 Jul”'], his])
   })
   it('filed again the same with someone more: he is added; with one of the others left out: he is taken out', () => {
-    expect(said(() => file([HIM, TWO, THREE, HEX]))).toEqual([['Hex · LL', 'added'], his])
-    expect(said(() => file([HIM, TWO]))).toEqual([his, ['Vandal · LL', 'taken out']])
+    expect(said(() => file([HIM, TWO, THREE, HEX]))).toEqual([['LL', 'Hex added'], his])
+    expect(said(() => file([HIM, TWO]))).toEqual([['LL', 'Vandal taken out'], his])
   })
   it('sick leave filed again as another kind of sick leave is one edit, as the day\'s comparison has it: 2', () => {
     kind = KINDS['sick leave']
@@ -221,7 +221,7 @@ describe('the input gone and everyone in it with a copy of it: the number does n
   it('the input still there for someone else: nobody\'s copy is the input: 3', () => {
     for (const all of orders([HIM, TWO])) {
       published(all); own(HIM, { by: 'ammo' }); const r = structuredClone(rec('all')); setPeople(r, [TWO]); Object.assign(r, { iid: 'own-' + TWO, type: 'OL' }); ins.push(r); setPeople(rec('all'), [HEX])
-      expect(read().said, String(all)).toEqual([['Hex · LL', 'added'], ['Nomad · LL', 'his own now, all day', 'LL → OL'], ['Ranger · LL', 'his own now, 08:00–12:00']])
+      expect(read().said, String(all)).toEqual([['LL', 'Hex added'], ['Nomad · LL', 'his own now, all day', 'LL → OL'], ['Ranger · LL', 'his own now, 08:00–12:00']])
     }
   })
 })
@@ -247,7 +247,7 @@ describe('on a day that earns, with Bolt and Cinder behind ALL AVAIL: what the d
   it('one who stood behind the crowd put in by name is one change, his line, also on a day that does not earn, where only the crowd moved', () => {
     for (const earns of [true, false]) {
       published([HIM, CROWD], () => { earning(); if (!earns) HOOKS.oilEarningDay = () => false }); setPeople(rec('all'), [HIM, CROWD, BOLT])
-      expect(saying(), String(earns)).toEqual([1, ['Bolt · Brief']])
+      expect(saying(), String(earns)).toEqual([1, ['Brief']])
     }
   })
   it('a crowd gone with its meeting is said on that meeting\'s line, before one that was only re-timed', () => {

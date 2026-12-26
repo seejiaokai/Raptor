@@ -99,10 +99,20 @@ On 4368f89d33, all blind, on high, one brief: `D:/raptor-work/604/read-brief.md`
 | Find | Switch | Reproduced | What a person meets | Where it goes |
 |---|---|---|---|---|
 | 1 Two shared leaves, each with someone on his own hours, both deleted and filed again with people swapped between them: 5 for 4, by hidden ids. Or one such leave beside an ordinary one, the new leave's first person changed: 4 for 3 | ON | yes, 2 of its 4 cases | one too many; nothing hidden; rare | left: by the reading of D4567 (kept by D4585) a rare edit one or two out is one line on the backlog and starts no redesign. 601 files it. The question put to him in this chat about it is withdrawn |
-| 2 Someone leaves an ALL AVAIL crowd for a reason of its own, and a remark of his meeting is edited too: 2 for 3, the crowd's change rides on the remark | ON and OFF (in the live app) | yes, both | one change not said | to fix with the switch ON; OFF stays as it is, and leaves with the switch |
-| 3 A meeting filed again the same, but flagged red, beside someone's own part: counted, the line says only "changed" | ON | yes | a line that does not say what changed | to fix |
+| 2 Someone leaves an ALL AVAIL crowd for a reason of its own, and a remark of his meeting is edited too: 2 for 3, the crowd's change rides on the remark | ON and OFF (in the live app) | yes, both | one change not said | fixed, switch ON only (`publish.ts` `crowdMovers`): a person's change of crowd rides on an input only where that input moved him: whether it holds him, its kind, filing, marks or hours, the hours meeting the crowd's. Seven cases in `unitswitch-words.test.tsx`, four of them failing before. OFF stays as it is, and leaves with the switch |
+| 3 A meeting filed again the same, but flagged red, beside someone's own part: counted, the line says only "changed" | ON | yes | a line that does not say what changed | fixed (`penditems.ts` `inputItems`): the flag is said from the two rows; its test failed before |
 
-- The Fable's and the Opus's reports: to come.
+- **Fable** (`raptor-port/docs/superpowers/briefs/2026-12-26-release-b/read-2-fable.md`), 4368f89d33, both finds with the switch ON only and both reproduced:
+
+| Find | What a person meets | Where it went |
+|---|---|---|
+| 1 "OCU with no IP" kept for two trainees; one's CAT becomes D: 3 for 2, the same warning "appeared" and "cleared" (D4205, 8) | one too many, and two lines that read as contradicting | fixed (`faceparts.ts` `warnings`): on its own row, with somebody the same, it is one warning, "changed". One test that expected two warnings when a person joined now expects one: D4205's eighth case |
+| 2 Two people's own "Dentist" under Unavailable, both re-timed: two lines headed only "Dentist" | which is whose is not said | fixed (`pendlist.ts` `inputLine`): the title stands alone only on the programme, as DR3 draws it |
+| 3 to 9 Seven planted breaks no test caught | nothing: gaps in the tests | six tests added or widened in `pendprint.test.tsx` and `faceparts.test.ts` |
+| Left: a warning hidden as the day went out and cleared since counts 1 | one change for a line nobody saw; the same with the switch off | a rare one-out, nothing hidden: a backlog line (D4567's reading), sent to 601 |
+
+- The Opus's report: to come.
+- **GitHub's run on 4368f89d33 (51966688938): red, every unit failure an old heading, no number wrong.** Eight tests in `unitswitch.test.ts`, `ownparts.test.ts` and `inputcount.test.ts` still expected "Ranger · Dentist" and "Hex · LL / added". They now expect "Dentist" and "LL / Hex added", the drawings he approved (DR3, D4295); the numbers they ask for are untouched. The host had not rerun those files after changing the headings. One browser part also red: `monthline-leavewar.spec.ts:183` on the phone, a Leave War page this branch does not touch, green on `main` and on 965 with the same Leave War code: read again on the next run.
 
 ## Tests, breaks and gates
 

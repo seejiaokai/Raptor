@@ -154,12 +154,26 @@ describe('"changed" alone is never a line while anything can be named', () => {
       expect(said(() => { rec('s').sans = {} }, sans)).toEqual([['Bolt · SANS Availability', 'F / O / A · F → —']])
     } finally { PEOPLE.yeti!.san = was }
   })
+  it('one person\'s titled input that stands off the programme says whose it is, re-timed or reworded: two alike are told apart (DR3 draws the title alone on the programme)', () => {
+    const off = () => { inputs.push(input('u1', ['drill'], { title: 'Dentist', acc: 'u', at: 11 }), input('u2', ['glass'], { title: 'Dentist', acc: 'u', at: 12 })) }
+    expect(said(() => { rec('u1').s = 610; rec('u2').s = 620 }, off)).toEqual([['Basher · Dentist', 'Start · 10:00 → 10:20'], ['Ledger · Dentist', 'Start · 10:00 → 10:10']])
+    expect(said(() => { rec('u1').remarks = 'Room 4' }, off)).toEqual([['Ledger · Dentist', 'Remarks · (no remarks) → “Room 4”']])
+    expect(said(() => { rec('one').s = 610 }, off), 'on the programme').toEqual([['Dentist', 'Start · 10:00 → 10:10']])
+  })
   it('two long remarks that differ past what is shown: the part that differs', () => {
     const long = 'Bring the logbook, the green card and two copies of the form, room '
     expect(said(() => { rec('one').remarks = long + 5 }, () => { rec('one').remarks = long + 4 })).toEqual([['Dentist', 'Remarks · “…orm, room 4” → “…orm, room 5”']])
   })
   it('half a day whose hours moved under it', () => {
     expect(said(() => { rec('leave').s = 300 }, () => { Object.assign(rec('leave'), { allday: false, half: 'am' }) })).toEqual([['LL · 3 people', 'Blade, Rebel, Torch', 'Start · 10:00 → 05:00']])
+  })
+  it('filed again the same and flagged, beside a part of his own: the line says flagged (Astra\'s read of 26 Dec 26, find 3)', () => {
+    for (const on of [true, false]) {
+      const again = () => { own('many', 'split'); const r = { ...structuredClone(rec('many')), people: [{ p: 'pike' }, { p: 'split' }, { p: 'rocky' }], iid: 'again', at: 80, flag: on }; gone('many'); inputs.push(r) }
+      const all = said(again, () => { rec('many').flag = !on })
+      expect(all.map(l => l.at(-1)), String(on)).toContain(on ? 'not flagged → flagged' : 'flagged → not flagged')
+      expect(JSON.stringify(all)).not.toContain('"changed"')
+    }
   })
   it('a remark that says "till 10 pax" is words, not a date (D948)', () => {
     expect(said(() => { rec('one').remarks = 'Hold till 12 pax' }, () => { rec('one').remarks = 'Hold till 10 pax' })).toEqual([['Dentist', 'Remarks · “Hold till 10 pax” → “Hold till 12 pax”']])
@@ -192,6 +206,22 @@ describe('what the day earns (D45), on whatever line it folded into, or on its o
     expect(after(() => { HOOKS.oilSentinel = () => ['yeti']; rec('one').remarks = 'Room 4' }, crowd, true).map(x => x.axis).sort()).toEqual(['input', 'oil'])
     expect(JSON.stringify(lines())).not.toContain(EARNS)
     expect(lines().map(l => l[0])).toContain('Planning · who it stands for')
+  })
+  /* Ranger stands behind ALL AVAIL at Stores, 11:00 to 12:00, and then does not. Astra's read of 26 Dec 26, find 2: whoever was
+     named on any changed input took the crowd's change with him, whatever of that input had changed, and the day read one short */
+  it.each<[string, number, () => void]>([
+    ['a remark on his meeting', 2, () => { rec('one').remarks = 'Room 4' }],
+    ['another man put into his meeting', 2, () => put('one', 'drill')],
+    ['his meeting moved to hours that never meet it', 2, () => Object.assign(rec('one'), { s: 840, e: 900 })],
+    ['his meeting moved into it', 1, () => Object.assign(rec('one'), { s: 690, e: 750 })],
+    ['a leave of his filed over it', 1, () => { inputs.push(input('new', ['bane'], { type: 'LL', ...LEAVE, at: 9 })) }],
+    ['a leave of his filed for the afternoon', 2, () => { inputs.push(input('new', ['bane'], { type: 'LL', ...LEAVE, allday: false, s: 840, e: 900, at: 9 })) }],
+    ['he put into a meeting at that hour', 1, () => { rec('many').s = 660; put('many', 'bane') }],
+  ])('who left a crowd, beside %s: its own line where that did not move him, on that line where it did (D44, D99)', (_what, asked, act) => {
+    let crowd = ['yeti', 'bane']
+    const before = () => { HOOKS.oilDayISO = (di: number) => '2026-07-' + (13 + di); HOOKS.oilEarningDay = () => false; HOOKS.oilSentinel = () => crowd; wed().ground[1].who = 'allavail' }
+    const items = after(() => { crowd = ['yeti']; act() }, before), alone = items.filter(x => x.axis === 'oil').length
+    expect([alone, items.filter(x => x.oilFold).length]).toEqual(asked === 2 ? [1, 0] : [0, 1])
   })
   it('a part of his own: the hours it moves are said on his line, whatever became of the shared one; another input\'s are on that one\'s (D4540)', () => {
     const seen = (act: () => void) => after(act, undefined, true).map(x => [x.axis, x.own?.iid, !!x.oilFold]).sort()

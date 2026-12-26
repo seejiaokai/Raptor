@@ -531,11 +531,11 @@ const flagged = (on: any) => on ? 'flagged' : 'not flagged'
 const yesNo = (on: any) => on ? 'yes' : 'no'
 type By = Omit<Words, 'where' | 'from' | 'to'>
 /* an input's own line: named as its lines are everywhere — by its one person, or by itself with its people under it. One with a
-   title of its own that goes on (`goesOn`: its times or its words changed) is headed by the title alone, as drawn ("Planning",
-   DR3 of D4295); filed, taken off or deleted it still says whose it is. */
+   title of its own that goes on (`goesOn`: its times or its words changed) on the programme is headed by the title alone, as drawn
+   ("Planning", DR3 of D4295); off it, or filed, taken off or deleted, it says whose it is. */
 function inputLine(rec: any, ids: any[], lines: Line[], by: By, goesOn = false): Words {
   const times = lines.length > 1 && lines.every(l => l.label === 'Start' || l.label === 'End') ? ' · Times' : ''
-  if (ids.length < 2) return { where: (goesOn && titleOf(rec.type, rec.title) ? inpLabel(rec) : ids.length ? `${cs(ids[0])} · ${inpLabel(rec)}` : requestName(rec)) + times, ...by, ...boxes(lines) }
+  if (ids.length < 2) return { where: (goesOn && placeOf(rec) === 'g' && titleOf(rec.type, rec.title) ? inpLabel(rec) : ids.length ? `${cs(ids[0])} · ${inpLabel(rec)}` : requestName(rec)) + times, ...by, ...boxes(lines) }
   const people = ids.map(cs).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
   return { where: `${inpLabel(rec)} · ${people.length} people${times}`, ...by, ...boxes(lines), names: people } as Words
 }

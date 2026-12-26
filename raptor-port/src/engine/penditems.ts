@@ -123,6 +123,8 @@ function inputItems(c: InputChange, rows: Unit[], base: Day, now: Day, di: numbe
   const times = [inpWhenKey(c.was), inpWhenKey(c.now)], words = [inpWhatKey(c.was), inpWhatKey(c.now)]
   /* the scheduler's red box is on the row alone, no part of the record's details (D760; inputs.ts inpDetailKey) */
   const at = [rowOf(base, c.id), rowOf(now, nowId(c))], red = at[0] >= 0 && at[1] >= 0 && !!base.ground[at[0]].flag !== !!now.ground[at[1]].flag
+  /* and is said from the rows: a record filed again the same is told here by the copy the day went out with (ownparts.ts) */
+  if (red) c = { ...c, was: { ...c.was, flag: base.ground[at[0]].flag }, now: { ...c.now, flag: now.ground[at[1]].flag } }
   const isWhen = times[0] !== times[1], isWhat = words[0] !== words[1] || red
   /* the row prints the last day in its remark, so its words can move with the times alone */
   if (isWhen) line('when', times[0], times[1], rows.filter(u => u.aspect === 'when' || !isWhat))
