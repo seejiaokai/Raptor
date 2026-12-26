@@ -3237,6 +3237,11 @@ The normal parser reads minted text and the leading first valid clock wins.
 "12h", "2h20", "90", "0700". Storage keeps ONLY the diff in
 `localStorage['sqn142_rules']`; `rulesLoad` (called by `initStore` at boot —
 do not remove) treats storage as untrusted: number, finite, in bounds.
+**Beside the diff the record keeps `by`** — who last changed the brief lead and each value OIL reads, and when (25 Dec 26,
+D4293 T7, D4191; `RULE_WHO_KEYS`, `rulesStamped`). The `settings.rules` command puts it on as it stores, so no writer
+carries it — but only a plain save opens that command: one made inside `store.group` or any other running command is written
+as it stands and would lose the names, so no app code does it (`state/rulewho-scan.test.ts` reads the source for one).
+`rulesReset()` clears every value but not the record while a name is held. Pins: `state/rulewho.test.ts`.
 
   - **Kind-picker rule notes have ONE source, on the picker AND the Logic page**
     (owner, 30 Aug 26). `wavetpl.kindNote(k)` is the single count-free summary of
@@ -3662,14 +3667,62 @@ said (`undo/timeline.ts deadRefusal`).
 
 **The amendment batch (25 Sep 26, built overnight under D112) — five rules of this section changed; each is a register
 line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
-- **The pending count's unit (D109, AM23).** Every count of a published day's waiting changes reads ONE body,
+- **The pending count's unit (D109, AM23): TWO UNITS BEHIND ONE SWITCH, AND ON IS LIVE** ([DRAFT-COUNT-HANDOVER] step 2,
+  24 Dec 26, switched on 27 Dec 26; D4207, D4585). `engine/unitswitch.ts unitsV2()` picks the body: ON in every build, in the dev
+  server and in tests. Only a test can turn it off, to hold the count of before beside it; no build and no setting can. `publish.ts counting()` is the one place that asks, for the count
+  (`dayPendingItemsIn`) and for "Discard N edits" (`dayDiscardCount`); `alIssue` asks for the stamp. No reader asks. The
+  stored comparison (`dayDelta`), what a signature binds to and `canonicalUnits` are the same in both.
+  - **OFF, for tests alone:** the next paragraph, "The unit counted in with the switch OFF".
+  - **ON, live:** `penditems.ts pendItemsOf` counts through `units.ts unitsOf`. On an item kept, its changed times are
+    1, its words and marks 1, each person in, out, moved or replaced 1, each in-time or traffic line 1, each new order 1
+    (D4165, D4166, D4197, D4210, D4308, D4531). An input filed, taken off, arriving or leaving is 1 with its row (D114);
+    where it stays on the day and its filing moves, its times and words ride that 1. An input's people are ONE place under
+    its id, row or no row, in the same pairing as every other place, so a man replaced on it is 1 and one dragged to it
+    from a jet is 1. A person given a part of his own of a shared input (D4540) is 1, his own line, whatever
+    else differs of the part (its kind, words, last day, where it stands). `ownparts.ts matchByPart` knows each part before
+    anything is paired: a copy, at the same moment (`at`), of an input the day went out with, for one of its people who has left
+    it. The stored comparison (`frozenInputMatch`) is run, the parts are set aside on both days, and it is run again on what is
+    left, so what became of the shared input (changed, taken off, moved off the day, deleted, filed again) and whatever else he
+    is put on or taken off counts beside it. With no part on the day it is run once. What an input with parts goes on as, once its
+    own id is gone from the day, is told by its people (`goesOnAs`, 26 Dec 26), never by that comparison, which knows a leave filed
+    again by the first person of each: a record new to the day, of its kind and in its place, that keeps at least as many of those
+    with no part as it leaves out; of several, the one the fewest changes tell from it. So filed again it is one item, its times,
+    words and people (D4540, readings 3 and 6), the same whoever has the part and in whatever order the names or the inputs stand.
+    An input that is gone and left everyone a copy goes on as the copy nearest to what it said; where every copy was made another
+    kind or put elsewhere, each is its person's part and the input has no line. One nobody was cut from is still the comparison's
+    to pair. A record with no moment is a part only where `frozenInputMatch` itself says so. The row his part
+    lands is only where that line's tap goes. A part a scheduler rejected is off the day: he has only left.
+    An input deleted and filed again that is told as one edit has one row, the old and the new.
+    What its landing writes on its row is never a second change. The day's OIL line (with its fold, which takes a part's
+    own record, and one an input became, as that input's change; the words go on the line of the record that moved it), the
+    Logic-values line and each hidden warning are 1 each, as today. The list is empty exactly when
+    `dayDelta` is.
+    **What the day prints (D4205, D4208; step 2b, 26 Dec 26)** is opened: `publish.ts warnDelta` goes on storing its ONE `warn:<day>`
+    entry, with the same address and fingerprints, so what the four signatures bind to does not move; only
+    `publish.ts dayFaceItems` opens it, through `faceparts.ts faceParts`. Each person whose printed marks differ is 1, all his marks
+    together (CAT, seat, ground crew, SANS on the day's own date, SXO, posted out where the issue named him); the brief setting is 1
+    where it moves a brief the day prints; each warning kept with the issue that appeared, was cleared or changed is 1. The same
+    warning is known again by its rule, its people and what it is about (a clash's two items, a SANS line's event, an In-time note's
+    wave), one for one, so two worded alike are two. Rings and flags add nothing, nor does a live warning (D185). A setting whose
+    every flight has since been given a brief or taken off adds nothing beside another change. An entry nothing names (rings alone)
+    is still 1, "What this day shows — changed". Each item carries the part it is (`PendItem.face`) and `ui/pendlist.ts ofFace`
+    words that very part (DR5 of D4295), so the lines and the number are one. The setting's line says who last moved it and when,
+    from the Logic record (`rules.ts ruleWhoNow`), blank where it is not known (D4293 T7).
+    An input's times and words are told apart by `inputs.ts inpWhenKey` and `inpWhatKey`: two inputs have the
+    same `inpDetailKey`, their people aside, exactly when both parts are the same, so a field added to that key is added to
+    one of the parts. The lines (`ui/pendlist.ts unitWords`): each case is written out there, with the few that keep the older
+    words and why; what the day earns is said on whichever line it folded into (D45). An amendment issued this way stores `uv: 2` beside `units` and `ukinds`, and is never recounted.
+  Tests: `engine/unitswitch.test.ts`, `engine/ownparts.test.ts` (a part, and what then became of the input), `ui/unitswitch-doors.test.tsx`, `ui/unitswitch-lines.test.tsx`, `ui/unitswitch-words.test.tsx`; what the day prints: `ui/pendprint.test.tsx`, `engine/faceparts.test.ts`. What OFF must go on giving is
+  `testing/pendbefore.ts`, written from the code before the switch and never written again.
+- **The unit counted in with the switch OFF (D109, AM23).** Every count of a published day's waiting changes reads ONE body,
   `publish.ts dayPendingItems`: the same comparison publication uses (`dayDeltaIn` — the canonical diff against the
   current issued version, the filing axis, the OIL axis), counted by `canonical.ts canonicalUnits` in the unit a
   person counts in — a man or placeholder taken off one PLACE and put on another of the same day is one item; a
   swap two; a man only taken off or only added one; a crowd re-ordered one — and a man taken off a list WHILE the rest
   are re-ordered two (the survivors' order compared on its own, each occurrence apart; a list merely closing up adds
   nothing — Astra's code read, 25 Sep 26); a replacement in one seat one (owner, D113,
-  25 Sep 26); a request's row and its filing one (✕ on an accepted request's row, or Accept onto a published day —
+  25 Sep 26; restated in D4165 and D4166, 16 Dec 26 — a replacement in a crowd one too and a shared input's times and
+  words apart: the unit counted in with the switch ON, above); a request's row and its filing one (✕ on an accepted request's row, or Accept onto a published day —
   owner, D114: `dayPendingItemsIn` pairs the filing with the ground row whose `src` is that request; a filing with no
   row of its own on the day stays its own item; an issued AL also stores its per-kind split, `ukinds`; the load's "Discard N edits"
   — `dayDiscardCount` — pairs the row it puts back with the filing it puts back through the SAME body, `requestRowUnit`,
@@ -4711,8 +4764,8 @@ a person meets:
   who ("Hawk changed this after your action — it can't be undone now.", "The app changed this after your action (a posting
   out ran) …"), once, naming the step the next press takes, and then moves on.
 - **What is a step:** the schedule, inputs, the planning calendar, the Leave War (its stage too, D352), and since 28 Sep 26
-  the roster (Quals) and the settings (Admin, Logic, the accounts). **Never a step:** a seen mark (the changes window,
-  the admins' bell, the welcome-back note, the war's "OK, seen") and a waiting person's own request. **Not undone here
+  the roster (Quals) and the settings (Admin, Logic, the accounts). **Never a step:** a seen mark
+  (the admins' bell, the welcome-back note, the war's "OK, seen") and a waiting person's own request. **Not undone here
   (D350):** adding, archiving, restoring or deleting a person and a posting — the greyed button says so.
 - **What a roster or settings Undo re-checks** before it puts anything back: one callsign on the roster (D286), the
   accounts' own guards (an admin able to sign in, never your own account, an archived man's sign-in stays off — D322),
@@ -4757,8 +4810,7 @@ history, which the one changes window reads (`ui-contracts.md` §The one changes
   absence line keeps its span after (`date`–`end`) and before (`wdate`–`wend`) and shows on both, never between (Astra
   DP-05), and, where its days are not one run, the runs themselves (`runs`, `wruns`: first and last day of each, never one
   entry a day, since an input may run to 31 Dec 9999). `elogFor` / `elogAllFor` answer only for the loaded week's day.
-- **`seq`** — a number that only rises, kept across a reload: the line's identity, what "new to you" points at
-  (`state/changes.ts`, the per-person seen record `changeseen`, one command `changes.seen`, own entry only).
+- **`seq`** — a number that only rises, kept across a reload: the line's identity.
 - **2,000 lines** (was 400), the oldest first to go.
 - **A refused command leaves no line** — a line written while a command runs is held (`setElogDefer(deferEffect)`) and kept
   only if the command commits, numbered when kept. Narrow exception (Fable F8): the board's structural sentences are

@@ -36,7 +36,7 @@ import { pendListHTML } from './pendlist'
 import { commitNewInput, commitInputEdit, removeInput, draftOf } from './inputedit'
 import { schedRows, publishedDays } from './export'
 import { makeStandalone } from '../engine/waves'
-import { VCONF } from '../engine/rules'
+import { VCONF, ruleFmt } from '../engine/rules'
 import { blockFromTpl, dutyTplReset } from '../engine/dutytpl'
 import { sbDutyPanel } from './board-html'
 import { flightBrief, reportingIssuesForDay } from '../engine/reporting'
@@ -45,7 +45,7 @@ import { hm24, parseHM } from '../engine/time'
 
 /* the day's WAITING-TO-GO-OUT chip — since [DRAFT-PENDING] (28 Sep 26) the same `.dpend` class also carries the
    changes window's "N new" / "N changes" chip, which is not a pending count (D168) */
-const PEND_CHIP = '.dpend:not(.dnew):not(.dchg)'
+const PEND_CHIP = '.dpend:not(.dchg)'
 
 const MON = 0, WED = 2
 let pristine: any[], inputs0: string
@@ -118,7 +118,7 @@ describe('D177 / D178 — an input change after publishing waits for the admin',
     expect(daySigned(MON), 'put back — the four stand again (AM11)').toBe(true)
   })
 
-  it('a leave EDITED after publishing: 1 pending, the list says what moved, the issued face keeps the old words', () => {
+  it('a leave EDITED after publishing: its remark 1 pending, its times beside it 2, each a line of its own (D4165); the list says what moved, the issued face keeps the old words', () => {
     publishDay(WED); signBound(WED)
     const inp = taipanOL()
     expect(commitInputEdit(inp, { ...draftOf(inp), remarks: 'EDITED AFTER PUBLISH' })).toBeTruthy()
@@ -128,12 +128,12 @@ describe('D177 / D178 — an input change after publishing waits for the admin',
     expect(daySigned(WED)).toBe(false)
     expect(issuedFace(WED).textContent).not.toContain('EDITED AFTER PUBLISH')
     expect(issuedFace(WED).textContent, 'the issued remark is still there').toContain('off island')
-    /* times this time: all day → 09:00–12:00, one change still (the same input) */
+    /* times this time: all day → 09:00–12:00: its times count once, beside its words (D4165) */
     expect(commitInputEdit(inp, { ...draftOf(inp), allday: false, sTime: '09:00', eTime: '12:00' })).toBeTruthy()
     validate()
-    expect(dayPendingItems(WED).length).toBe(1)
-    expect(listText(WED)).toMatch(/all day/)
-    expect(listText(WED)).toMatch(/09:00/)
+    expect(counts(WED)).toEqual({ engine: 2, week: 2, board: 2, info: 2, list: 2 })
+    expect(listText(WED)).toMatch(/EDITED AFTER PUBLISH/)
+    expect(listText(WED)).toMatch(/all day.*09:00/)
   })
 
   it('a leave DELETED after publishing: 1 pending, "deleted", and the issued face still shows it', () => {
@@ -278,15 +278,17 @@ describe('the reviews\' cases (Astra and Fable on the plan, 26 Sep 26)', () => {
     }
   })
 
-  it('an accepted request edited four ways at once — person, type, times, remarks — is ONE change (Astra #4)', () => {
+  it('an accepted request edited four ways at once — person, type, times, remarks — is THREE changes: the times, the words and marks, the person replaced (Astra #4; D4165, D4166)', () => {
     const inp: any = { person: 'bane', date: 'Jul 13', allday: false, s: 540, e: 600, type: 'Meeting', remarks: 'FOUR WAYS', mod: '2026-07-01' }
     INPUTS.push(inp); inpId(inp)
     acceptInput(MON, inp, 'g')
     publishDay(MON)
     expect(commitInputEdit(inp, { ...draftOf(inp), person: 'stiff', type: 'Appointment', sTime: '13:00', eTime: '14:30', remarks: 'FOUR WAYS EDITED' })).toBeTruthy()
     validate()
-    expect(dayPendingItems(MON).length, 'one act').toBe(1)
-    expect(counts(MON)).toEqual({ engine: 1, week: 1, board: 1, info: 1, list: 1 })
+    expect(dayPendingItems(MON).length).toBe(3)
+    expect(counts(MON)).toEqual({ engine: 3, week: 3, board: 3, info: 3, list: 3 })
+    const said = listText(MON), cs = (id: string) => (PEOPLE as any)[id].cs
+    for (const what of ['Start · 09:00 → 13:00', 'End · 10:00 → 14:30', 'Meeting → Appointment', 'FOUR WAYS EDITED', `${cs('stiff')} replaces ${cs('bane')}`]) expect(said, 'each is said').toContain(what)
   })
 
   it('Unpublish keeps the issued copies on the withdrawn version: its inputs and its warnings (Astra #5)', () => {
@@ -358,7 +360,12 @@ describe('Astra\'s code read (26 Sep 26): the face beyond the warnings freezes t
       validate()
       expect(briefOf(), 'the published CSV keeps the brief it went out with').toBe(b0)
       expect(dayPendingItems(MON).some((x: any) => x.kind === 'warn'), 'Monday reads pending').toBe(true)
-      expect(listText(MON)).toMatch(/suggested lead/)
+      /* one change for the day, in the words he approved (D4205, 5; DR5 of D4295): the setting, then the flights it moves, each
+         with a take-off and no brief typed */
+      expect(dayPendingItems(MON)).toHaveLength(1)
+      const moved = (DAYS[MON] as any).waves.filter((w: any) => !w.standalone).flatMap((w: any) => w.formations.filter((x: any) => parseHM(x.br) == null && parseHM(x.to) != null).map((x: any) => `${x.cs} ${x.msn}`))
+      expect(moved, 'premise: this one is among them').toContain(`${f.cs} ${f.msn}`)
+      expect(listText(MON)).toBe(`Suggested briefs changedBrief before take-off · ${ruleFmt('briefLead', was)} → ${ruleFmt('briefLead', was + 30)}${moved.join(', ')}`)
       /* the missed-brief advisories the new lead would re-word: since D1991 (11 Nov 26 — a published day's crew rest is
          measured to the brief it printed) with D2005 (all the Logic settings it was published under), the published day
          is judged by the lead it kept, so they do not move at all — neither cleared nor "changed"; the one pending line
@@ -370,7 +377,7 @@ describe('Astra\'s code read (26 Sep 26): the face beyond the warnings freezes t
     expect(dayDelta(MON)).toEqual([])
   })
 
-  it('a rename beside a real warning change: the list names only the real change (Astra #3)', () => {
+  it('a rename beside real warning changes: one change a warning (D4205, 6 to 8), the rename adding none, and the list names only the real ones (Astra #3)', () => {
     /* Monday's first pilot (Stiff) carries frozen warnings that name him (a double booking, a missed brief, a long day,
        double turning). He is renamed; the REAL change beside it only ADDS warnings — the long-day limit lowered on the
        Logic page — so any "cleared" row, or a "new" row that is not a long day, is the rename leaking. (The first
@@ -385,22 +392,27 @@ describe('Astra\'s code read (26 Sep 26): the face beyond the warnings freezes t
     const cs0 = (PEOPLE as any)[pilot].cs, ld = (VCONF as any).longDay
     expect(((officialWarn().byDay[MON] || {}).warns || []).filter((w: any) => (w.who || []).includes(pilot)).length, 'his frozen warnings name him').toBeGreaterThan(1)
     try {
-      renameCallsign(pilot, cs0 + 'X')
+      const longDays = () => officialRaw().byDay[MON].warns.filter((w: any) => w.code === 'LONGDAY')   // today's judgement of the day
+      const before = longDays().map((w: any) => w.who.join())
       ;(VCONF as any).longDay = 6 * 60
       validate()
-      expect(dayPendingItems(MON).filter((x: any) => x.kind === 'warn').length, 'one item').toBe(1)
-      const t = listText(MON)
-      expect(t, 'no warning reads cleared merely because a callsign changed').not.toMatch(/cleared/)
-      expect(t, 'something new is named').toMatch(/Long day: /)
-      /* since [WARN-WORDS-STANDALONE] a long day's line states its limit ("Long day: 13h30 (limit 12h), …"), so the long days
-         already there read "changed" under the lowered limit; every row, new or changed, is still a long day, never the
-         rename (no line names him any more) */
-      const rows = t.replace(/^What this day shows/, '').split(/(?<=changed|new)/)
-      expect(rows.filter(r => r.endsWith('new')).length, 'new long days').toBeGreaterThan(0)
-      /* the blind Opus read (16 Nov 26, F1): the reworded lines leave the people to the list that draws them, so each row
-         leads with the callsigns it is about, as the warning list does — "Stiff — Long day: …", today's names */
-      expect(rows.filter(r => !/^[^—]+ — Long day: /.test(r)), 'every row is a long day, led by its people').toEqual([])
-      expect(t, 'the names are today\'s, never the old callsign alone').not.toMatch(new RegExp(`(^|new|changed|, )${cs0} — `))
+      const asked = longDays().length
+      expect(dayPendingItems(MON).filter((x: any) => x.kind === 'warn').length, 'the limit alone').toBe(asked)
+      renameCallsign(pilot, cs0 + 'X')
+      validate()
+      /* since [WARN-WORDS-STANDALONE] a long day's line states its limit ("Long day: 13h30 (limit 12h), …"), so under the lowered
+         limit every long day of the day is one change: those already there "changed", the rest "appeared"; none is the rename */
+      expect(dayPendingItems(MON).filter((x: any) => x.kind === 'warn').length, 'one for each long day, the rename beside them').toBe(asked)
+      expect(asked - before.length, 'new long days').toBeGreaterThan(0)
+      const rows = [...el(pendListHTML(MON)).querySelectorAll('.pl-item')].map(l => [l.querySelector('.pl-where')!.textContent!, [...l.querySelectorAll('.pl-chg')].map(c => c.textContent).join('|')] as const)
+      expect(rows).toHaveLength(asked)
+      expect(listText(MON), 'no warning reads cleared merely because a callsign changed').not.toMatch(/cleared/)
+      expect(rows.filter(([, said]) => !/^Long day: [^|]+ · (appeared|changed)$/.test(said)), 'every line is a long day').toEqual([])
+      expect(rows.filter(([, said]) => said.endsWith('appeared')), 'the new ones').toHaveLength(asked - before.length)
+      /* the blind Opus read (16 Nov 26, F1): each line is headed by the callsigns it is about, today's names */
+      const heads = rows.flatMap(([where]) => where.split(', ')).sort()
+      expect(heads, 'headed by its people').toEqual(longDays().flatMap((w: any) => w.who.map((id: string) => (PEOPLE as any)[id].cs)).sort())
+      expect(heads, 'the names are today\'s, never the old callsign').not.toContain(cs0)
     } finally { (VCONF as any).longDay = ld; renameCallsign(pilot, cs0); validate() }
   })
 })
@@ -627,7 +639,7 @@ describe('Fable\'s code read: an input change reads pending only where the day\'
       expect(t, 'never the far end').not.toMatch(/Jul 13 –|Jul 17/)
     }
     expect(dayPendingItems(THU).length, 'Thursday lost it').toBe(1)
-    expect(listText(THU)).toMatch(/moved off this day/)
+    expect(listText(THU), 'in the words of the wording review (D4345)').toMatch(/no longer on this day/)
     expect(dayPendingItems(FRI).length, 'Friday lost it').toBe(1)
   })
 

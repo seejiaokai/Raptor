@@ -174,7 +174,8 @@ type Act = {
   back?: (id: string) => void
   /* the Undo steps the change took */
   steps?: number
-  /* the changes waiting after it, where it is no longer the shared input's one change */
+  /* the changes waiting after it, where it is no longer his part's one change. His part put on the programme, or made another
+     kind, stays the one it was (D4540, its reading 2; 2 until then); handed to another man, it is two: Hex out, that man's filed */
   waits?: number
 }
 const ACTS: Act[] = [
@@ -189,9 +190,9 @@ const ACTS: Act[] = [
      again — as built, it errs safe: the plan §9. Its way back is Undo.) */
   { name: 'rejected', kinds: ['OD'], do: id => press('x', id) },
   { name: 'rejected, then put back', kinds: ['CSE', 'Attach', 'Other', 'Meeting'], do: id => press('x', id), back: id => press('u', id) },
-  { name: 'put on the Ground Programme', kinds: ['OD', 'CSE', 'Attach', 'Other', 'Meeting'], do: id => { press('x', id); press('g', id) }, steps: 2, waits: 2 },
+  { name: 'put on the Ground Programme', kinds: ['OD', 'CSE', 'Attach', 'Other', 'Meeting'], do: id => { press('x', id); press('g', id) }, steps: 2 },
   { name: 'handed to another man', do: id => { const r = byId(id); expect(commitInput(r, draftOf(r), ['casper'])).toBe(true) }, back: id => { const r = byId(id); expect(commitInput(r, draftOf(r), [HEX])).toBe(true) }, waits: 2 },
-  { name: 'its kind', kinds: ['OD'], do: id => edit(id, { type: 'LL' }), waits: 2 },
+  { name: 'its kind', kinds: ['OD'], do: id => edit(id, { type: 'LL' }) },
 ]
 for (const k of KINDS) {
   describe(`${k.name} (${k.type}): Hex's own part, changed after the four signed it (D103, D178, D98)`, () => {

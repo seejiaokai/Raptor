@@ -44,7 +44,7 @@ import {
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { store, setSettingsWriteHook, setSettingsGroupHook, HOOKS, storedKey } from '../engine/hooks'
 import { split, localOf } from '../storage/unitid'
-import { rulesLoad, rulesResetMem } from '../engine/rules'
+import { rulesLoad, rulesResetMem, rulesStamped } from '../engine/rules'
 import { lookaheadLoad } from '../engine/lookahead'
 import { qualColsLoad } from '../engine/qualcols'
 import {
@@ -327,6 +327,11 @@ const settingsType = (k: string) => `settings.${k}`
 const peopleScope = (): Scope => ({ module: 'people' })
 const settingsScope = (): Scope => ({ module: 'settings' })
 
+/* who is saving, and when, as the change history writes it (engine/editlog.ts logEdit); null with nobody signed in */
+const whoNow = () => {
+  const who = HOOKS.whoami()
+  return who === 'Unknown' ? null : { t: Date.now(), who, pid: HOOKS.whoamiId() }
+}
 function commitSettings(type: string, fn: () => void): CommitResult {
   const cmd: Command = { type, scope: settingsScope(), apply: (txn) => { txn.enlist(settingsStore); fn() } }
   return commit(cmd)
@@ -497,6 +502,13 @@ export function registerPeopleSettingsCore(loaders: ModuleLoaders, moduleTypes: 
        raw). From a deferred effect or a listener that command queues behind the one running and runs in turn; from a
        begin hook — or any other stretch in which no command may be raised — it is refused, and nothing is written. */
     if (own || !(SETTINGS_KEYS as readonly string[]).includes(k)) { raw(key, v); return }
+    /* THE LOGIC RECORD NAMES WHO LAST MOVED THE BRIEF SETTING AND EACH OIL SETTING ([DRAFT-COUNT-HANDOVER] step 6a part 1 —
+       D4293 T7, D4191). Worked out HERE, inside the one command every save of it runs in, from the record stored under this
+       very key (its own squadron's), so each writer keeps it without carrying it: the Logic page's save and "Reset to
+       standard" (engine/rules.ts) and another squadron's cut-off (state/cutoff.ts) all rebuild the record from its values.
+       An Undo, a Redo and a rollback write inside a command (above), so they put back the record just as it stood, the
+       earlier name and time with it. */
+    if (k === 'rules') { commitSettings(settingsType(k), () => raw(key, rulesStamped(store.get(key, null), v, whoNow()))); return }
     commitSettings(settingsType(k), () => raw(key, v))
   })
   // a save that writes several keys (store.group) is ONE command, named for its first key; inside a running command's

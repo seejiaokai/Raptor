@@ -9,6 +9,7 @@ import { beforeEach } from 'vitest'
 import '../testing/marks-guard'   // every validate() this suite runs is checked too ([WARN-HIDE-KEPT])
 import '../testing/entry-checker' // every entry by press and every refusal is checked too (the guard rail's step K7)
 import '../testing/escape-checker' // everything that stands over the page is in the app's one Escape list, the newest drawn highest
+import '../testing/histstamp-guard'   // …and every line the change history keeps is of a kind its table holds (D4204)
 import '../testing/history-rule'  // what the change history kept of every command is held against what it did
 import { INPUTS, filingOf, inpId } from '../engine/inputs'
 import { SEED_ABSENCES, seedWars, setMemberTodayForTests, warHolding } from './engine'

@@ -42,17 +42,18 @@ never needs his yes.
 
 | What | Bytes |
 |---|---|
-| The page | 46,820 |
+| The page | 46,453 |
 | Held: the database limits test (`claude/db-limits-test-398`) | 4,850 |
-| Held: the "N new" count on a draft day's heading (`claude/draft-count-handover-360`) | 500 |
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
 | §The platform and the database | 12,000 |
-| §Readers and checks | 7,800 |
+| §Readers and checks | 7,817 |
 | §Order of work | 16,700 |
-| §Multi-squadron reads and one-offs | 9,678 |
+| §Multi-squadron reads and one-offs | 12,568 |
 
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 24 Dec 26 — the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day and a little over. The same day the page's line on §Order of work left it (552 bytes) and the finished jobs' stories left §Order of work for the archive: §Order of work's figure lowered, the page's kept at 50,600 so about 1,000 bytes stay free, none raised. A fresh Opus compared before and after. Then the multi-squadron work's lines came in: about 3,470 of its 7,250 bytes used on the page, the rest of its lines in the guide, §The platform and the database and §Multi-squadron reads and one-offs raised by no more than what came into them; no tidy made. Compared before and after by a fresh Opus, 24 Dec 26. Then, for the line of D4515 (chat 570, the same day), four finished one-offs left §Multi-squadron reads and one-offs, and their names the page, for the archive; no figure raised. Compared before and after by a fresh Opus, 24 Dec 26. Then `main` was joined into the multi-squadron branch (chat 593, 25 Dec 26): §Multi-squadron reads and one-offs raised from 9,500 to 9,678, by the words and citations of `main`'s D4551 and no more; no tidy made, and a fresh Opus's compare is owed before this goes live.
+**Last joined:** 27 Dec 26 (chat 603, the practice join of the day count's branch): no tidy made; the page's figure is the multi-squadron branch's 46,820 less the 367 the day count did not use; §Multi-squadron reads and one-offs raised from 9,678 to 12,568, by the day count's own lines there and no more; §Readers and checks from 7,800 to 7,817, since one line there holds both branches' words; a tidy and a fresh Opus's compare are owed before this goes live.
+
+**Last tidied:** 27 Dec 26 (chat 601): `main` came in with D4597 and D4598 and the page stood 49 bytes over; the multi-squadron line's "open the section first", which the page's top list says, taken out as `main` had done; no figure raised, a fresh Opus comparing before and after. Before that, 26 Dec 26 (chat 598): `main` came in and the page stood 11 bytes over; the line naming the multi-squadron section's one-offs shortened, no figure raised, 67 bytes left free, a fresh Opus comparing before and after. Before that, 24 Dec 26 — nothing tidied: the "N new" count's lines came in when its branch took `main` (chat 573), 133 bytes on the page of the 500 held, the rest in §Multi-squadron reads and one-offs, so its row is out and the page's figure down by the 367 not used; the look-back's line moved there whole; a fresh Opus that wrote none of it compared before and after (chat 573): no rule dropped. Before that, the same day: the page cut from 59,800 bytes by the move of D4500; the first figures, the four long sections at their size that day and a little over; then the page's line on §Order of work left it (552 bytes) and the finished jobs' stories left §Order of work for the archive: §Order of work's figure lowered, the page's kept at 50,600 so about 1,000 bytes stay free, none raised. A fresh Opus compared before and after. On the multi-squadron branch, after the first of these: Then the multi-squadron work's lines came in: about 3,470 of its 7,250 bytes used on the page, the rest of its lines in the guide, §The platform and the database and §Multi-squadron reads and one-offs raised by no more than what came into them; no tidy made. Compared before and after by a fresh Opus, 24 Dec 26. Then, for the line of D4515 (chat 570, the same day), four finished one-offs left §Multi-squadron reads and one-offs, and their names the page, for the archive; no figure raised. Compared before and after by a fresh Opus, 24 Dec 26. Then `main` was joined into the multi-squadron branch (chat 593, 25 Dec 26): §Multi-squadron reads and one-offs raised from 9,500 to 9,678, by the words and citations of `main`'s D4551 and no more; no tidy made, and a fresh Opus's compare is owed before this goes live.

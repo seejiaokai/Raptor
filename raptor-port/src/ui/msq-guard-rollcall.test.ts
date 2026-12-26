@@ -330,7 +330,8 @@ const FRAMES: Record<string, string[]> = {
   'ui/MedClashConfirm.tsx': rep(6, OWN),
   'ui/MedMoveConfirm.tsx': rep(3, 'row medmove'),
   'ui/MedicalView.tsx': rep(2, 'row medcal'),
-  'ui/Modals.tsx': [...rep(8, 'row daypop'), ...rep(8, 'row airpop'), ...rep(3, 'row insights')],
+  'ui/Modals.tsx': [...rep(9, 'row daypop'),   // (the ninth, 27 Dec 26: the day details put away where a version's face cannot be drawn, A31)
+    ...rep(8, 'row airpop'), ...rep(3, 'row insights')],
   'ui/OilConfirm.tsx': rep(6, OWN),
   'ui/OilWaitSheet.tsx': ['row oilwait', 'no the "Not added" bar while the keys are on it — a bar of the page'],
   'ui/SchedBoard.tsx': ['row boardmenus', ...rep(5, 'row cxdlg'), ...rep(6, 'row sortall')],
@@ -489,7 +490,7 @@ describe('R7 — the scans catch a planted window', () => {
     const ids = new Set(GUARD_ROWS.map(r => r.id))
     const plant = (f: string, extra: string) => frameProblems({ ...files, [f]: files[f] + extra }, FRAMES, ids)
     expect(plant('ui/Modals.tsx', '\nconst X = () => <div className="modal" id="newModal" />\n'))
-      .toEqual(['ui/Modals.tsx: 20 frame(s), the census maps 19 — give the new one a row in ui/guard.ts GUARD_ROWS, or name it here with its reason'])
+      .toEqual(['ui/Modals.tsx: 21 frame(s), the census maps 20 — give the new one a row in ui/guard.ts GUARD_ROWS, or name it here with its reason'])
     expect(plant('ui/InputsPage.tsx', '\nconst Y = () => <OilConfirm who="x" />\n'))
       .toEqual(['ui/InputsPage.tsx: 3 frame(s), the census maps 2 — give the new one a row in ui/guard.ts GUARD_ROWS, or name it here with its reason'])
     const marked = files['leavewar/ui/BidPicker.tsx']!.replace('<Sheet testid="postin-sheet"', '<Sheet showOnly testid="postin-sheet"')
@@ -1149,7 +1150,7 @@ describe('R6 — the checker fires', () => {
   })
   it('it is installed under every test: both suites\' set-ups load it, and the store and perms call it', () => {
     const cfg = readFileSync(join(SRC, '..', 'vite.config.ts'), 'utf8')
-    expect(cfg).toMatch(/setupFiles: \['src\/testing\/marks-guard\.ts', 'src\/testing\/entry-checker\.ts', 'src\/testing\/escape-checker\.ts', 'src\/testing\/history-rule\.ts'\]/)
+    expect(cfg).toMatch(/setupFiles: \['src\/testing\/marks-guard\.ts', 'src\/testing\/entry-checker\.ts', 'src\/testing\/escape-checker\.ts', 'src\/testing\/histstamp-guard\.ts', 'src\/testing\/history-rule\.ts'\]/)
     for (const c of ['entry-checker', 'escape-checker', 'history-rule']) expect(read('leavewar/test-setup.ts')).toMatch(new RegExp(`^import '\\.\\./testing/${c}'`, 'm'))
     expect(uncomment(read('state/store.ts'))).toMatch(/if \(byPick\) checkEntry\('enter', scheduleUnit\)/)
     expect(uncomment(read('state/perms.ts'))).toMatch(/checkEntry\('switch', next\)\s*\n\s*setEffectiveRole\(next\)/)

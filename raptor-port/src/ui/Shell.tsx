@@ -11,8 +11,7 @@ import { CURWEEK } from '../engine/waves'
 import { weekWindow } from './weeknav'
 import { CalIcon, XlsIcon, PdfIcon, HistIcon, HlIcon, SrchIcon } from './icons'
 import { isAdmin, me, maySwitchViewHere, pageUnit, viewOnlyPick } from '../state/perms'
-import { toggleChanges } from './changesopen'
-import { weekNew } from './changesmodel'
+import { toggleChanges, doorTab } from './changesopen'
 import { CHGWIN } from '../state/view'
 import { waitingCount } from '../state/accounts'
 import { bellAccessAlert } from '../state/belltap'
@@ -334,7 +333,6 @@ export function Shell() {
   const pairOn = page === 'editsched' || page === 'leavewar' || page === 'inputs' || page === 'quals' || page === 'tracker'
     || ((page === 'admin' || page === 'logic') && admin)
   const eng = page === 'tracker' ? trackerUndoEngine() : globalUndoEngine()
-  const clockNew = page === 'editsched' && schedEdit ? weekNew() : 0
   /* the signed-in person ([ACCOUNTS], D166 (3)) — the badge names him; "View as" is gone */
   const mine = me()
   const mineCs = mine && PEOPLE[mine] ? PEOPLE[mine].cs : ''
@@ -406,7 +404,7 @@ export function Shell() {
      to two rows where the Leave War's fits one — written a frame late, the war came back 47px low: the fresh Opus read,
      F1), the role switch, the Admin badge, the sync label. Not the bar's memo list: that changes on every edit. */
   useLayoutEffect(() => syncTopbarVar(topbarRef.current),
-    [page, admin, schedEdit, viewOnly, pairOn, waiting, clockNew, mineCs, canSwitch, fastOn, saveFailed, oilTop, navFold])
+    [page, admin, schedEdit, viewOnly, pairOn, waiting, mineCs, canSwitch, fastOn, saveFailed, oilTop, navFold])
   const topbar = useMemo(() => (
       /* The top bar wears a blue-tinted gradient while on Edit Schedule (owner,
          22 Aug 26) so it is unmistakable from the near-identical View-only mode
@@ -473,16 +471,15 @@ export function Shell() {
             <UndoPair eng={eng} ids={page === 'tracker' ? ['trUndoBtn', 'trRedoBtn'] : ['undoBtn', 'redoBtn']} />
             {/* THE CHANGES DOOR ([DRAFT-PENDING], 28 Sep 26 — the owner's D171: "For admin, instead of changes on a
                 desktop, just show the icon at the top … Ok week"): the clock ICON, no word, on desktop and phone, where
-                "Edit history" stood; its gold number is what is new to you across the WHOLE loaded week (not the day in
-                view, which would jump as the week scrolls). It opens the one changes window on the week, on New to
-                you; a second tap closes it. Admins only — a member opens the window from a day's own count (D171 (1)).
-                Edit Schedule is the admin's page, so the door is his by where it sits; isAdmin() says so outright. */}
-            {page === 'editsched' && schedEdit ? (() => { const wn = weekNew(); return (
+                "Edit history" stood. It opens the one changes window on the week, on All changes (D4290, D4585); a second
+                tap closes it. Admins only — a member opens the window from a day's own count (D171 (1)).
+                Edit Schedule is the page of an admin of the squadron in view, so the door is his by where it sits; `schedEdit`
+                says so outright. */}
+            {page === 'editsched' && schedEdit ? (
               <button className={'abtn chgbtn' + (chgOpen ? ' on' : '')} id="histBtn" aria-pressed={chgOpen}
-                title={wn ? `Changes — ${wn} new to you this week` : 'Changes — every change this week, and who made it'}
-                aria-label={wn ? `Changes, ${wn} new to you this week` : 'Changes'}
-                onClick={() => { toggleChanges('week', 'new') }}><span className="bi"><HistIcon /></span>{wn ? <span className="chgnum">{wn}</span> : null}</button>
-            ) })() : null}
+                title="Changes this week, and who made them" aria-label="Changes"
+                onClick={() => { toggleChanges('week', doorTab('top')) }}><span className="bi"><HistIcon /></span></button>
+            ) : null}
           </div>}
           {/* THE "VIEW AS" PICKER IS GONE ([ACCOUNTS], D166 (3), 26 Sep 26): signing in
               makes you your own callsign — the badge at the far right names him */}
@@ -558,11 +555,9 @@ export function Shell() {
                 title={mineCs ? `Signed in as ${mineCs}` : undefined}>{mineCs ? `${mineCs} · ` : ''}{roleWord}</span>}
         </div>
       </div>
-  /* the changes clock's number and its open state are read inside the memo, so they are its deps too (the gate found it,
-     29 Sep 26: "Mark all as seen" used to be an Undo step, and the undo version's bump was what repainted this bar — once
-     a seen mark stopped being a step, the clock kept its stale number) */
+  /* the changes clock's open state is read inside the memo, so it is its dep too */
   // eslint-disable-next-line react-hooks/exhaustive-deps -- eng is a new object every render, so its four drawn fields stand for it (its undo and redo call the live history); fastOn, bellOn and bugOn are read by the children they redraw
-  ), [page, admin, schedEdit, viewOnly, mine, mineCs, canSwitch, waiting, fastOn, uv, tuv, pairOn, eng.canUndo, eng.canRedo, eng.undoTitle, eng.redoTitle, bellOn, bugOn, oilPend, accAlert, clockNew, chgOpen, saveFailed, oilTop, navFold])
+  ), [page, admin, schedEdit, viewOnly, mine, mineCs, canSwitch, waiting, fastOn, uv, tuv, pairOn, eng.canUndo, eng.canRedo, eng.undoTitle, eng.redoTitle, bellOn, bugOn, oilPend, accAlert, chgOpen, saveFailed, oilTop, navFold])
 
   const viewPage = useMemo(() => (
       <section className={'page' + (page === 'viewsched' ? ' on' : '')} id="page-viewsched">

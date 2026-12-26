@@ -330,7 +330,7 @@ export function isPersonAddr(a: any): boolean {
    off and nothing more — never "one off the box, one off the list, one on the box". `inputRows` — the ids of the
    ground rows that carry `src` on either day being compared (a dead `kept` row is the holder's own and keeps a seat
    and a list, as any ground row does). */
-function placeOf(k: string, inputRows?: Set<string>): string {
+export function placeOf(k: string, inputRows?: Set<string>): string {
   const c = k.indexOf(':'); if (c < 0) return k            // a flying seat
   const p = k.slice(0, c), a = k.slice(c + 1).split('.')
   if (p === 'a') return `a:${a[0]}.${a[1]}.L`
@@ -339,7 +339,7 @@ function placeOf(k: string, inputRows?: Set<string>): string {
   if (p === 's') return (a[3] === 'p' || a[3] === 'w') ? k : a[3] === 'pax' ? `s:${a[0]}.${a[1]}.${a[2]}.P` : `s:${a[0]}.${a[1]}.${a[2]}.L`
   return k
 }
-const isList = (pl: string) => /\.[LP]$/.test(pl)
+export const isList = (pl: string) => /\.[LP]$/.test(pl)
 /* the id of the row that owns a place — an aircraft for a flying seat */
 function placeRow(pl: string): string {
   const c = pl.indexOf(':'), p = c < 0 ? '' : pl.slice(0, c), a = (c < 0 ? pl : pl.slice(c + 1)).split('.')
@@ -348,7 +348,7 @@ function placeRow(pl: string): string {
   return String(a[2])                                       // d: (block, row) · s: (kind, row)
 }
 /* a place's first cell, then its row's head — the jump's fall-backs, positional in `arr` */
-function placeJump(pl: string, arr: any[]): string[] {
+export function placeJump(pl: string, arr: any[]): string[] {
   const c = pl.indexOf(':'), p = c < 0 ? '' : pl.slice(0, c), a = (c < 0 ? pl : pl.slice(c + 1)).split('.')
   const L = isList(pl)
   const cand = !p ? [pl]
@@ -360,12 +360,12 @@ function placeJump(pl: string, arr: any[]): string[] {
   return cand.map(k => posKey(k, arr)).filter((k: any): k is string => !!k)
 }
 /* per place, its cells (rid key → value) on one day */
-const inputRowIds = (...days: any[]): Set<string> => {
+export const inputRowIds = (...days: any[]): Set<string> => {
   const s = new Set<string>()
   for (const d of days) for (const g of ((d && d.ground) || []) as any[]) if (g && g.src && !g.kept && g.rid) s.add(String(g.rid))
   return s
 }
-function peopleOf(d: any, di: number, inputRows?: Set<string>): Map<string, Map<string, string>> {
+export function peopleOf(d: any, di: number, inputRows?: Set<string>): Map<string, Map<string, string>> {
   const arr: any[] = []; arr[di] = d
   const out = new Map<string, Map<string, string>>()
   dayKeys(d, di).forEach((v: any, k: any) => {
@@ -379,7 +379,7 @@ function peopleOf(d: any, di: number, inputRows?: Set<string>): Map<string, Map<
 /* the jump address of a record entry that is not a person cell: the cell itself, the
    area strip for the decomposed area / area-time addresses, nothing for the entries
    that have no cell left (a removal, a reorder, a filing, the OIL block) */
-function entryJump(e: DeltaEntry): string[] {
+export function entryJump(e: DeltaEntry): string[] {
   if (e.kind === 'delete' || e.kind === 'move' || e.kind === 'input' || e.kind === 'oil') return []
   const a = String(e.addr), c = a.indexOf(':'), p = c < 0 ? '' : a.slice(0, c), r = a.slice(c + 1).split('.')
   if (p === 'fa' || p === 'aa') return [`ar:${r[0]}.${r[1]}.${r[2]}`]
@@ -480,8 +480,9 @@ export function canonicalUnits(prevD: any, newD: any, di: any): PendUnit[] {
     const j = posOf(pl)
     /* (a new order names nobody: its first man still standing, never a place he has left — "That seat is empty now") */
     const unit = (off: string[], on: string[], order = false): PendUnit =>
-      ({ kind: 'people', place: j[0] || '', addr: j[0] || '', keys: keysOf(pl), off, on, ...(order ? { order } : {}),
-        jump: tapTo(order ? [...(now.get(pl) || [])].find(([, v]) => v)?.[0] : manAt(pl, (on[0] ?? off[0])!, on.length > 0), pl) })
+      ({ kind: 'people', place: j[0] || '', addr: j[0] || '',
+        jump: tapTo(order ? [...(now.get(pl) || [])].find(([, v]) => v)?.[0] : manAt(pl, (on[0] ?? off[0])!, on.length > 0), pl),
+        keys: keysOf(pl), off, on, ...(order ? { order } : {}) })
     if (!myOff.length && !myOn.length) { person.push(unit([], [], true)); return }   // the same people, re-ordered
     const order = reordered(pl)
     if (!left.length && !came.length) { if (order) person.push(unit([], [], true)); return }   // every man here moved — the moves carry it

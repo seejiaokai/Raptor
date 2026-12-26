@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+/* PROOF (fable 6): the day's "No OIL earned" switch (ui/board.ts boardMbtn, data-oilblank — and the same writer shape for
+   an item's and a person's OIL switch, board.ts and AvailWindow.tsx) writes its history line through `act` / a bare
+   logAction, with no place. So the count gives each line a place of its own, and a switch turned on and off again by
+   someone else, never seen, reads "2 new" — the walk's R7, fixed in this job for a cancel, a hidden warning, a row and
+   an input, and missed here. D3461 / D3462: a change and its put-back you never saw show nothing. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { ELOG } from './engine/editlog'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { boardMbtn } from './ui/board'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const flip = () => { const sw = document.createElement('input'); sw.type = 'checkbox'; sw.dataset.oilblank = String(FRI); document.body.appendChild(sw); boardMbtn({ target: sw } as any); sw.remove() }
+
+describe('the day\'s "No OIL earned" switch turned on and off again by someone else, never seen', () => {
+  it('nothing new', async () => {
+    as('hunter')
+    const n = ELOG.rows.length
+    flip(); await settle()
+    flip(); await settle()
+    const lines = ELOG.rows.slice(n)
+    expect(lines.map(r => r.lbl), 'the two presses wrote their two lines').toEqual(['Nothing on this day earns OIL, including anything added later', 'This day can earn OIL again, and the marks underneath are back'])
+    expect.soft(lines.map(r => r.pl || ''), 'each line says its place, so the two can net').not.toEqual(['', ''])
+    as('saber')
+    expect(chgDayNew(FRI), 'a change and its put-back Saber never saw').toBe(0)
+  })
+})

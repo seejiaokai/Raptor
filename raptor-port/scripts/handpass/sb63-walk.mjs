@@ -150,7 +150,7 @@ for (const [name, opts] of SIZES) {
         await closeWin(page)
       } else ok(`W6 ${name} a day's count on View-only Sched`, null, 'no count drawn on View-only Sched')
     }
-    // W7 — a member: the window from a day's count on View-only Sched keeps "Read only —" (unchanged), never "Tap a change"
+    // W7 — a member: the window from a day's count on View-only Sched has no foot of words since his D4561, never "Tap a change"
     if (want('w7')) {
       // a desktop's Logout is on the bar; a phone's is in the ☰ menu (aa-A-lib.mjs)
       if (await page.locator('#logout:visible').count()) await page.locator('#logout:visible').first().click()
@@ -166,7 +166,7 @@ for (const [name, opts] of SIZES) {
         for (const t of ['To go out', 'All changes', 'New to you']) {
           if (!(await page.locator('.chgwin .win-tab', { hasText: t }).count())) continue
           await pickTab(page, t); const s = await win(page); tabs.push(s)
-          ok(`W7 ${name} member, "${t}" (opened from "${label}"): ${t === 'New to you' ? '"Mark all as seen"' : '"Read only — …"'}, never "Tap a change"`, !!s && !s.says && (t === 'New to you' ? /Mark all as seen/.test(s.foot || '') : /^Read only/.test(s.foot || '')), JSON.stringify(s))
+          ok(`W7 ${name} member, "${t}" (opened from "${label}"): ${t === 'New to you' ? '"Mark all as seen"' : 'no foot'}, never "Tap a change"`, !!s && !s.says && (t === 'New to you' ? /Mark all as seen/.test(s.foot || '') : !s.foot), JSON.stringify(s))
           await shot(page, `w7-${name}-member-${t.replace(/ /g, '-').toLowerCase()}`, { clip: clipOf(await vis(page, '.chgwin:not(.bar)'), 12, opts.size) })
         }
         await closeWin(page)

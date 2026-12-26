@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+/* PROOF (fable 1): a wave's name typed on Edit Schedule (the week's own box, key wl:) is logged as the stored label
+   ("WAVE 1"), but the count reads the place's value NOW as the board's title ("1st wave" — changesmodel.ts liveCell,
+   labelToTitle). So a name another scheduler typed and typed back (or took back with Undo), never seen, reads "1 new"
+   — D3461 / D3462 / D3466 say nothing. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { weekDates } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { writeText } from './state/store'
+import { globalUndo } from './undo/timeline'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, linesFor } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = (DAYS as any[]).findIndex(d => (d.waves || []).some((w: any) => /^WAVE [0-9]+$/.test(w.label) && !w.night && !w.standalone))
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const gi = () => ((DAYS[FRI] as any).waves as any[]).findIndex(w => /^WAVE [0-9]+$/.test(w.label) && !w.night && !w.standalone)
+
+describe('a wave name typed on the week and put back, never seen', () => {
+  it('typed back by hand: nothing new', async () => {
+    const g = gi(); expect(g, 'Friday has an ordinary "WAVE n" wave').toBeGreaterThanOrEqual(0)
+    const was = (DAYS[FRI] as any).waves[g].label
+    as('hunter')
+    expect(writeText(`wl:${FRI}.${g}`, 'MORNING GO')).toBe(true); await settle()
+    expect(writeText(`wl:${FRI}.${g}`, was)).toBe(true); await settle()
+    expect((DAYS[FRI] as any).waves[g].label).toBe(was)
+    as('saber')
+    expect(linesFor([weekDates(CURWEEK)[FRI]!]).length, 'both lines are in the window').toBe(2)
+    expect(chgDayNew(FRI), 'a change and its put-back Saber never saw').toBe(0)
+  })
+  it('taken back by Undo: nothing new', async () => {
+    const g = gi()
+    as('hunter')
+    expect(writeText(`wl:${FRI}.${g}`, 'MORNING GO')).toBe(true); await settle()
+    expect(globalUndo().ok).toBe(true); await settle()
+    as('saber')
+    expect(chgDayNew(FRI), 'a change and its Undo Saber never saw').toBe(0)
+  })
+})
