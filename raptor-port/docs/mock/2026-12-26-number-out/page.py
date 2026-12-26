@@ -75,23 +75,24 @@ dialog img{display:block;margin:0 auto;height:auto;padding-bottom:84px}
 <p>Tuesday shows only its History clock. The gold dot on “N pending”, the “New to you” list, “Mark all as seen” and the NEW and OG tags all go. The gold dots on the schedule while the list is open stay: they show who changed each detail, not what is new.</p>
 @A@
 <h3>What you gain</h3><ul><li>Nothing on screen can be wrong about what is new.</li><li>The simplest screen, with nothing to mark.</li></ul>
-<h3>What it costs</h3><ul><li><b>It drops what you agreed:</b> a change stays “new to you” until you mark it seen.</li><li><b>Nothing tells Saber that someone else changed something.</b> Tuesday’s heading would look the same if Hunter had not touched it.</li><li>You have said that what changed since the last look is the more useful thing to see when taking over. The live app shows it today, so this takes it away.</li><li>To find out, Saber presses the clock in the top bar and picks out Hunter’s changes from the whole week’s list by name and time. Saber’s own are in the same list.</li></ul>
+<h3>What it costs</h3><ul><li><b>It drops four things you agreed:</b> the gold dot on “N pending”, the OG tag, the clocks opening on what is new, and a change staying “new to you” until you mark it seen.</li><li><b>Nothing tells Saber that someone else changed something.</b> Tuesday’s heading would look the same if Hunter had not touched it.</li><li>You have said that what changed since the last look is the more useful thing to see when taking over. The live app shows it today, so this takes it away.</li><li>To find out, Saber presses the clock in the top bar and picks out Hunter’s changes from the whole week’s list by name and time. Saber’s own are in the same list.</li></ul>
 </section>
 
 <section id="b"><h2>B. The number goes; a gold dot and the “New to you” list stay</h2>
 <p>The clock and its gold dot wear the amber of “N pending”. Press it, and the list opens on what others have changed since Saber last marked. The ⓘ panel’s “3 new” reads “New to you”.</p>
 @B@
 <h3>What you gain</h3><ul><li>Saber sees at once which days someone else has touched. One press shows what, who and when.</li><li>It shows the In-time line that the new number hid.</li><li>“Mark all as seen” clears the dots.</li></ul>
-<h3>What it costs</h3><ul><li><b>The dot does not say how much.</b> Saber must open the list to know.</li><li><b>It could be lit on most days of a busy week.</b> Members’ own inputs light it too, and only “Mark all as seen” clears it.</li></ul>
+<h3>What it costs</h3><ul><li><b>The dot does not say how much.</b> Saber must open the list to know.</li><li><b>It could be lit on most days of a busy week.</b> Members’ own inputs light it too, and Saber can clear it only with “Mark all as seen”.</li></ul>
 <h3>Where B differs from what you agreed</h3>
 <div class="tw"><table><tr><th>You agreed</th><th>B</th></tr>
 <tr><td>A change put back before Saber looks shows nothing</td><td><b>Differs.</b> Typed back by hand, it still shows the dot. Edit 4 is one. Put back with Undo, it shows nothing.</td></tr>
-<tr><td>If Saber changes the same thing, Hunter’s change stops being new</td><td><b>Differs.</b> It stays until Saber marks it seen.</td></tr>
-<tr><td>A day’s History clock always opens “All changes”</td><td><b>Differs</b> only while the dot is lit: it opens “New to you”, as “3 new” did.</td></tr>
-<tr><td>One line for each change</td><td>Not yet: the list shows every step. A new Ground item, filled in, is five lines. Already set to come after this release.</td></tr>
-<tr><td>“Mark 2 as seen”, at the top</td><td>Not yet: “Mark all as seen”, at the foot, as today. Already set to come after this release.</td></tr>
+<tr><td>If Saber changes the same thing, Hunter’s change stops being new</td><td><b>Differs.</b> It stays until Saber marks it seen. Saber’s own man never wears the OG tag.</td></tr>
+<tr><td>A day’s History clock is plain grey and always opens “All changes”</td><td><b>Differs</b> only while something is new: it turns amber with a gold dot, and opens “New to you”, as “3 new” did.</td></tr>
+<tr><td>One line for each change, with a NEW tag</td><td>Not yet: the list shows every step, as today. A new Ground item, filled in, is five lines. A single line has a gold dot, and only a group has the NEW tag. This waits for the exact count, after the database step.</td></tr>
+<tr><td>“Mark 2 as seen”, at the top</td><td>Not yet: “Mark all as seen”, at the foot, as today. It needs a number, so it waits too.</td></tr>
+<tr><td>“New” stops two weeks after the week ends</td><td>Not yet: the dot on an old week stays until it is marked seen, as today’s number does. It is on the list for after this release.</td></tr>
 </table></div>
-<p>The first three are how B works. To skip a change that was put back, the app must compare old with new, and that comparing is what hid a real change.</p>
+<p>The first three are how B works. The last three are the same in C. To skip a change that was put back, the app must compare old with new, and that comparing is what hid a real change.</p>
 <h3>The gap Fable found, now fixed in this drawing</h3>
 <p>Hunter changes Ranger’s Thursday meeting from 09:00–10:00 to 13:00–14:00 and saves, then moves it to Friday and saves. Friday now marks both as new. Before the fix it marked only the move.</p>
 <div class="one">@MOVED@</div>
@@ -101,7 +102,7 @@ dialog img{display:block;margin:0 auto;height:auto;padding-bottom:84px}
 <p>The number the app shows today, in the new day headings.</p>
 @C@
 <h3>What you gain</h3><ul><li>A number at a glance, and the one you already know. In this example the heading is right: 3.</li><li>It counts the In-time line that the new number hid.</li></ul>
-<h3>What it costs</h3><ul><li><b>The number often reads too high.</b> One new Ground item, filled in, reads “5 new”, as pictured below. When Saber signed and published Monday, Hunter’s screen also read “5 new”.</li><li><b>The heading and the list can disagree.</b> Here Tuesday says 3 and its list says 5.</li><li><b>It can also say nothing.</b> A take-off is at 14:40. Hunter makes it 14:20, Saber makes it 14:10, then Hunter puts 14:40 back over Saber’s. The heading shows no number.</li><li>It goes against your decision to take the number out until the database step.</li></ul>
+<h3>What it costs</h3><ul><li><b>The number often reads too high.</b> One new Ground item, filled in, reads “5 new”, as pictured below. When Saber signed and published Monday, Hunter’s screen also read “5 new”.</li><li><b>The heading and the list can disagree.</b> Here Tuesday says 3 and its list says 5.</li><li><b>It can also say nothing.</b> A take-off is at 14:40. Hunter makes it 14:20, Saber makes it 14:10, then Hunter puts 14:40 back over Saber’s. The heading shows no number.</li><li><b>It goes against what you decided:</b> that the number comes out until the database step, that signing and publishing add nothing, and that a new item counts once.</li></ul>
 <div class="one">@FIVE@</div>
 </section>
 
