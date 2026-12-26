@@ -1,0 +1,74 @@
+/* HIS IDEA FOR "N NEW" (chat 606, 26 Dec 26; a trial held in memory, nothing ships from here).
+
+   His words: "what if new is the same as just comparing what u have seen on the current page of that day?"
+   The app keeps, for each person and day, a copy of the day AS IT STOOD WHEN THEY LAST LEFT IT. "New" is the comparison
+   "pending" already makes (engine/publish.ts dayPendingItemsIn), run between that copy and the day as it stands now.
+
+   WHEN THE COPY IS TAKEN
+   1. A day is "open" while the page in front of her draws it: the Day Board draws one day, the Edit Schedule week draws all
+      seven, every other page (Inputs, the Leave War, Quals) draws none. (The other choice: only the Day Board counts.)
+   2. It is taken the moment the day stops being drawn: another day's tab, another page, another week, signing out.
+   3. Closing the browser: taken as the page goes, if the browser lets it save in time; if not, the older copy stays. (The
+      other choice: save it after every change while the day is open, which writes far more often.)
+   4. A second device: one copy a person, the last leaving on either wins, and it must be what THAT screen drew. (The other
+      choice: a copy a device; then the phone still says "3 new" for what she read at her desk.)
+   5. While the day is open the number either stands as it was when she opened it (`frozen`) or goes on comparing (`live`).
+
+   FOUR WAYS, one class:
+     idea          the copy moves on leaving. Nothing of her own is followed.
+     middle        …only if nothing was new when she opened the day, or she pressed Mark as seen.
+     idea+own      the first, and her own edits are laid on the copy as she makes them (the earlier trial's zz-idea-follow.ts).
+     middle+own    the second with the same; "nothing new" can then be asked at the moment of leaving. */
+import { DayCopy, snapNow, type Snap } from './zz-idea-follow'
+
+export type Way = 'idea' | 'middle' | 'idea+own' | 'middle+own'
+export const WAYS: Way[] = ['idea', 'middle', 'idea+own', 'middle+own']
+export { snapNow, type Snap }
+
+/* the same comparison of the same two days is not made twice (the random runs ask it thousands of times) */
+let BLIND = ''
+export const blindTo = (s: string) => { BLIND = s }
+const MEMO = new Map<string, number>()
+export const compare = (c: DayCopy, live?: string): number => {
+  if (BLIND) return c.items().filter(x => !String((x.entry && x.entry.addr) || x.addr || '').startsWith(BLIND)).length
+  if (live === undefined) return c.count()
+  const k = c.di + JSON.stringify(c.pic) + '\u0001' + live
+  let n = MEMO.get(k)
+  if (n === undefined) { n = c.count(); if (MEMO.size > 4000) MEMO.clear(); MEMO.set(k, n) }
+  return n
+}
+
+export class Eyes {
+  readonly copy: DayCopy[]
+  readonly open = new Map<number, number>()        // the days on her screen, each with the number it read as she opened it
+  private marked = new Set<number>()
+  constructor(readonly way: Way) { this.copy = [0, 1, 2, 3, 4, 5, 6].map(i => new DayCopy(i)) }
+  get follows(): boolean { return this.way.endsWith('+own') }
+
+  /* the page in front of her now draws these days and no others */
+  look(days: number[], live?: string[]): void {
+    for (const d of [...this.open.keys()]) if (!days.includes(d)) this.leave(d, live)
+    for (const d of days) if (!this.open.has(d)) this.open.set(d, compare(this.copy[d]!, live?.[d]))
+  }
+  private leave(d: number, live?: string[]): void {
+    const read = this.open.get(d)!, c = this.copy[d]!
+    this.open.delete(d)
+    const moves = this.way.startsWith('idea') ? true
+      : this.follows ? compare(c, live?.[d]) === 0 : this.marked.has(d) || read === 0
+    this.marked.delete(d)
+    if (moves) c.mark()
+  }
+  /* the browser is gone before it could save: the days close and no copy is taken */
+  lost(): void { this.open.clear(); this.marked.clear() }
+  /* Mark as seen, on the days in front of her */
+  mark(): void { for (const d of this.open.keys()) { this.copy[d]!.mark(); this.open.set(d, 0); this.marked.add(d) } }
+  /* something she did herself */
+  own(before: Snap[], after: Snap[], op: number, kind: 'do' | 'undo' | 'redo'): void {
+    if (this.follows) this.copy.forEach((c, i) => c.own(before[i], after[i], op, kind))
+  }
+
+  /* the day's number: on a day she has open, as it was on opening */
+  frozen(d: number, live?: string): number { return this.open.get(d) ?? this.live(d, live) }
+  live(d: number, live?: string): number { return compare(this.copy[d]!, live) }
+  words(d: number): string { return this.copy[d]!.items().map(x => `${x.kind}:${String((x.entry && x.entry.addr) || x.addr || '')}`).join(' ; ') }
+}

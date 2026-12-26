@@ -21,3 +21,7 @@ Fable's own figures: 21,900 with 1 hidden, and 12,453 with 88 hidden and 21 fals
 **Not tried:** the copy saved and loaded again, speed at real size, withdrawals, OIL and warning lines, members, the week's number, the running app.
 
 **Met on the way, not worked on:** a meeting's "filed" line stays on the day it was filed for after the meeting moves (D4079, ruled, not built).
+
+## His own idea, tried on 26 Dec 26 (chat 606): the copy taken when you leave the day
+
+Report: `his-idea-606.md`; the trial's files, `zz-idea-*`. In short: right on the schedule's own boxes, plans and publishing (nothing hidden or false in 27,886 readings), wrong on meetings changed from another page (1,200 hidden, 2,249 false in 20,691); it takes in what others change while the day is open, and a glance clears it, against his D170. Nothing of it is in the release, and D4585 stands. The one choice that is his, a glance clears it or it stays until marked, chat 606 puts to him; no answer is recorded here.
