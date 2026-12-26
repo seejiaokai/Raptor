@@ -7,7 +7,7 @@ The drawings: `raptor-port/docs/mock/2026-12-26-five-drawings/`, APPROVED by him
 - 1b: "Already undone. Hunter no longer has Plan of 149. Press Undo again for your older change: a day note."
 - 1c, the grey arrow: "Already undone. Hunter no longer has Plan of 149." No "Pick 149 to undo your last change there." after it: that Undo gives the Plan back. The same after 1a's grey form.
 - 2a: "You're posted out from Wed 14 Oct." / "You can't sign in from that day. Before then, save screenshots of any data you need, such as your leave and Tracker progress."
-- 2b: "You're posted out from tomorrow, Wed 14 Oct." / "You can't sign in from that day. Today, save screenshots of any data you need, such as your leave and Tracker progress."
+- 2b, which takes the place of 2a on his bell: "You're posted out from tomorrow, Wed 14 Oct." / "You can't sign in from that day. Today, save screenshots of any data you need, such as your leave and Tracker progress."
 - (2a and 2b reworded after his *"2 i think perhaps ask the person to archive data they need?"*, one fresh Opus reading the new line. "Screenshots" because no button saves a copy; not "archive", which in the app is what an admin does to a man.)
 - 3: "RECON · archived", "RECON · deleted"; "arch" and "del" in the closed box that picks the student.
 - 4a: "It was made on Mon 3 Aug."
