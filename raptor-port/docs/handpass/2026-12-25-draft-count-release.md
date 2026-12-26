@@ -180,6 +180,18 @@ Built: the second redesign with its two-line cure (09185a8755), and a wave's In-
 
 **Lessons (the order's §7.11):** 1 every step's "every place"; 2, 26, 28 A3; 3, 23b every Mark; 10 B4; 12 "every place"; 25 A1; 32, 33 "Judging". The rest concern gestures, layout, print or the keyboard, which this change does not touch.
 
+**The walk, on 8066c4cb41, 16:40 to 17:40.** Two fresh Opuses in the cloud (Opus 5.6, thinking=high), their pictures in `D:/raptor-work/600/walks/2026-12-26-new-A` and `-B`; `main` built beside each, the live link refused.
+
+| Walker | Done | Pictures | What came of it |
+|---|---|---|---|
+| A planning, inputs, seats; signs off | 7 of 7, desktop; 5 again at phone size | 741 | **no ordinary change read nothing**; the cut In-time line right by every way of cutting, on drafts, published days and a phone; one rare hidden change (a below), three too high (b) |
+| B publishing, plans, weeks, leave; the breaker's 54 handovers | 7 of 7, desktop; 3 and 9 handovers again at phone size | 452 | **no ordinary change read nothing**; three too high (b); the rejected meeting (c) |
+
+- **(a) RARE, hides a change, reproduced by the host in a test (`D:/raptor-work/600/work/zz600-slash.test.tsx`), not mended (D4583): his to say.** A line that holds a typed " / ", cut in two exactly there in two steps (shortened, then "+ In-time"), or two lines joined so, reads nothing. The history itself spells both alike, so no count can tell them. Shift+Enter there reads 1. On `main` the heading and the clock read nothing either; its "New to you" lists it.
+- **(b) Too high, every change listed as NEW, `main` higher or the same; backlog (D4567):** the put-back title of a moved meeting stays on Friday after Thursday is marked (D4190); a meeting moved, retitled and given a man, then moved back, 2; the same, with her own remark on it, 2 on Friday while the clock says 1; the Original loaded back by Hunter, then her change made by him, 2; a plan switched there and back with a change between, 3 for none; a Plan B timed, then Plan A changed, 2.
+- **(c) A rejected meeting moved to another day reads nothing on its new day: as ruled (the host's reading of D4195).** It is on no programme; on published days the same press leaves "pending" at 0 (B's g16, g17). "All changes" lists it; accepted there it reads 1.
+- The old fault that a man dragged on the week from Tuesday to Thursday left a line on Tuesday alone ([DRAFT-COUNT-PREEXISTING] 5) no longer hides anything: 1 on each day, onto five kinds of place (a host's test, and A's A3).
+
 ## Reads
 
 080b750432 and ee2b1a3723 together: one fresh, blind Opus (`raptor-port/docs/superpowers/briefs/2026-12-25-draft-count-simple-new-read-opus.md`), the security side with it: no fault on an ordinary day, findings 2 to 5. Astra's two seats owed from 27 Dec.
