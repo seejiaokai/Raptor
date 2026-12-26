@@ -39,7 +39,7 @@
 ## What was built
 
 - **What a published day prints, change by change** (D4205, D4208), by a fresh Opus on high: `engine/faceparts.ts`, `publish.ts dayFaceItems`, `pendlist.ts ofFace`. The one stored entry the four signatures bind to does not move. Commit c4da09b1e4.
-- **One person's own hours on a shared leave** (D4540), by a fresh Opus on extra thinking (D4551): in hand.
+- **One person's own hours on a shared leave** (D4540), by a fresh Opus on extra thinking (D4551): c4e4c09f72. An input with parts that is deleted and filed again is known by its people, not by its first person.
 - **The lines' words**, reviewed by a fresh Opus that wrote none (D4345): efbba599cc. Two headings put back to the drawing: c0f58ecb9b.
 
 ## The lines against his approved drawings (DR1 to DR7, D4295)
@@ -75,11 +75,25 @@ The host's scripts, `D:/raptor-work/604/build/` (`runwalk.sh on|off <script> <ca
 
 Each: the day's heading, the details panel, "To go out", its lines, PC and phone, the amendment's stored number, nothing waiting once it is out, no page error. 9 of 9 on both builds. A kept warning never moves by an edit on the day itself, only by something outside it (a CAT, SANS, a setting), so 6 to 8 are the drawing's own act.
 
-**Still to walk:** the five everyday cases, own hours on a shared leave, more than five flights, the Board, on the final code.
+| The everyday cases, on 4368f89d33 | Today's count | The new count |
+|---|---|---|
+| A slipped flight | 3 | 1 |
+| A meeting's time and remark | 1 | 2 |
+| Its only person replaced, and a later start | 1 | 2 |
+| The same with others staying | 3 | 2 |
+| Two In-time lines | 1 | 2 |
+| Rebel's own hours on a shared LL; then put on a meeting too | 1; 2 | 1; 2 |
+
+12 of 12 runs as asked. A brief change over eight flights: one line, "and 5 more", opened by the keyboard to all eight; the Board's heading agrees.
+
+**Still to walk:** D4205's cases once more on the last code, after the readers' fixes; the leave filed again, pressed.
 
 ## The reads
 
-Still to come: one Opus and two Astras, blind, on the finished code.
+On 4368f89d33, all blind, on high, one brief: `D:/raptor-work/604/read-brief.md`.
+
+- **Who reads, his word in this chat, 26 Dec 26, about 23:25:** *"we can remove 1 fable and use 1 astra instead of fable now."* Two Fables had been started in Astra's seats, since he had told chat 602 to ask him before any Astra run. So: **one Astra** on the arithmetic (his yes for this one read; any other needs a new one), **one Fable** on the printed day and the lines, **one Opus** on signatures, stored numbers, the switch off and security. The other Fable was stopped about 10 minutes in, before any report.
+- Reports and finds: to come.
 
 ## Tests, breaks and gates
 
