@@ -272,18 +272,24 @@ function crowdHours(d:any,records:any):Map<string,[number,number]>{
     const w=inpWin(r);
     if(w&&w[1]>w[0])out.set('i:'+id,[w[0],w[1]]);}
   return out;}
-/* Follow the moves that units.ts actually paired. A box marked was
-   still has its issued position; other boxes have their live position. */
+/* A move needs its own comparison even when ALL remains at one
+   end. The same holder can therefore belong to two comparisons.
+   Re-filing the same input merely changes its address. */
 function crowdPairs(items:PendItem[],base:any,live:any,old:any,now:any,
                     changes:Map<string,InputChange>,same:InputMatch['same']){
-  const pairs=new Map<string,string>(), used=new Set<string>();
-  const has=(o:any,k:string)=>Object.prototype.hasOwnProperty.call(o,k);
-  const pair=(a:string,b:string)=>{
-    if(a&&b&&has(old,a)&&has(now,b)&&!pairs.has(a)&&!used.has(b)){
-      pairs.set(a,b); used.add(b);}};
+  const gone=new Set(Object.keys(old)), added=new Set(Object.keys(now));
+  const pairs:{a:string,b:string,moved:boolean}[]=[];
+  const pair=(a:string,b:string,moved=false)=>{
+    if(!moved&&(!gone.has(a)||!added.has(b)))return;
+    pairs.push({a,b,moved});
+    gone.delete(a);
+    added.delete(b);};
   Object.keys(old).forEach(k=>pair(k,k));
   same.forEach(([a,b])=>pair('i:'+a,'i:'+b));
-  changes.forEach(c=>{if(c.was&&c.now&&c.now.iid)pair('i:'+c.id,'i:'+String(c.now.iid));});
+  changes.forEach(c=>{
+    if(c.was&&c.now?.iid)pair('i:'+c.id,'i:'+String(c.now.iid));});
+
+  /* A box marked was still has its issued position. */
   const key=(a:string,d:any,to:boolean)=>{
     if(a.startsWith('iu:')){
       const id=a.slice(3,a.lastIndexOf('~')), c=changes.get(id);
@@ -294,13 +300,19 @@ function crowdPairs(items:PendItem[],base:any,live:any,old:any,now:any,
       kind==='d'?d.dutywaves?.[+p[1]]?.rows?.[+p[2]]:
       kind==='s'?d.sims?.[p[1]]?.[+p[2]]:null;
     return r?.src&&!r.kept?'i:'+r.src:r?.rid?'r:'+r.rid:'';};
+
   for(const it of items){
     const u=it.unit;
     if(u?.kind!=='move')continue;
-    const a=u.boxes.find(b=>b.from&&isSpecial(b.from)), b=u.boxes.find(b=>b.to&&isSpecial(b.to));
-    if(a&&b&&a.from===b.to)pair(key(a.addr,a.was?base:live,false),key(b.addr,live,true));}
-  return {pairs,used};}
-
+    for(const from of u.boxes){
+      if(!from.from||!isSpecial(from.from))continue;
+      const [to,another]=u.boxes.filter(box=>box.to===from.from);
+      if(!to||another)return null;
+      const a=key(from.addr,from.was?base:live,false);
+      const b=key(to.addr,live,true);
+      if(!a||!b)return null;
+      if(a!==b)pair(a,b,true);}}
+  return {pairs,gone,added};}
 /* D44, D45, D114. Keep the source of each commitment. A person
    named beside the placeholder is on that item itself. A landed
    request and its record have the same source. A kept row stands
@@ -335,9 +347,8 @@ function crowdSide(d:any,records:any,rv:any){
       for(const r of dw.rows||[])row(r,{dutywaves:[{...dw,rows:[r]}]});
     for(const kind of ['amt','oft'])
       for(const r of d.sims?.[kind]||[])row(r,{sims:{[kind]:[r]}});});
-  /* All records handed here cover this date. The issued ones are
-     the day's freeze. In particular, never ask today's inputs what
-     was keeping someone out on the issued programme. */
+
+  /* The issued records are the day's freeze. */
   for(const id of Object.keys(records||{})){
     const r=records[id];
     if(!r||r.acc==='r'||inputSilent(r))continue;
@@ -347,6 +358,7 @@ function crowdSide(d:any,records:any,rv:any){
     if(!((isAway(r)&&!canWork(r.type))||isPersonal(r.type)||goesOnProg(r)))continue;
     const w=inpWin(r);
     if(w)for(const p of named)add(p,key,w);}
+
   const at=(p:string,k:string,w:number[])=>{
     const hits=(v:number[])=>v[0]<w[1]&&w[0]<v[1];
     let legs=flying.get(p);
@@ -359,18 +371,49 @@ function crowdSide(d:any,records:any,rv:any){
       if(s.key===k||!hits(s.w))continue;
       if(s.key.startsWith('i:'))inputs.add(s.key.slice(2));
       else job=true;}
-    const named=!!names.get(k)?.has(p);
-    return {job,named,inputs,blocked:job||named||inputs.size>0};};
-  return {at,tasks,hours:crowdHours(d,records)};}
+    return {job,named:!!names.get(k)?.has(p),inputs};};
+  return {at,tasks};}
 /* null keeps the separate crowd line. Otherwise the set names
    inputs whose own lines carry the difference. An empty set
    means a change on the programme itself carries it. */
 function crowdOwners(snap:any,live:any,ev:ReturnType<typeof oilEvidence>,items:PendItem[],
                      changes:Map<string,InputChange>,same:InputMatch['same']){
   const base=snap.d, old=base.oilev.sent, now=ev.sent, iso=ev.iso;
-  if(!iso||!snap.inp)return null;
-  const {pairs,used}=crowdPairs(items,base,live,old,now,changes,same);
-  const owners=new Set<string>(), byId=new Map<string,InputChange>();
+  if(!iso||!snap.inp||!old||!now)return null;
+  const links=crowdPairs(items,base,live,old,now,changes,same);
+  if(!links)return null;
+
+  /* A move with different people always has its own line.
+     Keep only changed crowds for the remaining checks. */
+  const changed:{a:string,b:string,x:Set<string>,people:string[]}[]=[];
+  for(const {a,b,moved} of links.pairs){
+    const left=old[a], right=now[b];
+    if(!Array.isArray(left)||!Array.isArray(right))return null;
+    const x=new Set<string>(left.map(String));
+    const y=new Set<string>(right.map(String));
+    const people=[...[...x].filter(p=>!y.has(p)),...[...y].filter(p=>!x.has(p))];
+    if(!people.length)continue;
+    if(moved)return null;
+    changed.push({a,b,x,people});}
+
+  const owners=new Set<string>();
+  if(!changed.length&&!links.gone.size&&!links.added.size)return owners;
+
+  const records:any=Object.create(null), ord=+iso.replace(/-/g,'');
+  for(const r of inputsFor(UNIT,iso)){
+    if(!r?.iid)continue;
+    const a=dateOrd(r.date,r.yr);
+    if(a==null)continue;
+    const b=r.endDate?dateOrd(r.endDate,r.yr)??a:a;
+    if(a<=ord&&ord<=b)records[String(r.iid)]=r;}
+
+  const wasHours=crowdHours(base,snap.inp);
+  const nowHours=crowdHours(live,records);
+  for(const {a,b} of changed){
+    const wa=wasHours.get(a), wb=nowHours.get(b);
+    if(!wa||!wb||wa[0]!==wb[0]||wa[1]!==wb[1])return null;}
+
+  const byId=new Map<string,InputChange>();
   changes.forEach(c=>{
     byId.set(c.id,c);
     for(const r of [c.now,...(c.cut||[])])
@@ -383,34 +426,25 @@ function crowdOwners(snap:any,live:any,ev:ReturnType<typeof oilEvidence>,items:P
     if(id)owners.add(id);
     owners.add(c.id);};
 
-  /* The same squadron and date as the live evidence. An input
-     elsewhere in the week is no explanation for this day. */
-  const records:any=Object.create(null), ord=+iso.replace(/-/g,'');
-  for(const r of inputsFor(UNIT,iso)){
-    if(!r?.iid)continue;
-    const a=dateOrd(r.date,r.yr);
-    if(a==null)continue;
-    const b=r.endDate?dateOrd(r.endDate,r.yr)??a:a;
-    if(a<=ord&&ord<=b)records[String(r.iid)]=r;}
-  const before=crowdSide(base,snap.inp,snap.rv);
-  const after=crowdSide(live,records,null);
-
-  /* A missing entry must agree with the holder itself having
-     appeared or disappeared. A different input is no evidence. */
-  const whole=(k:string,here:typeof before,there:typeof before)=>{
-    if(!here.hours.has(k)||there.hours.has(k))return false;
+  /* A whole crowd comes or goes with its own holder. */
+  const whole=(k:string,here:typeof wasHours,there:typeof wasHours)=>{
+    if(!here.has(k)||there.has(k))return false;
     if(k.startsWith('r:'))return true;
     const c=record(k);
     if(!c)return false;
     carry(c);return true;};
-  for(const k of Object.keys(old))
-    if(!pairs.has(k)&&!whole(k,before,after))return null;
-  for(const k of Object.keys(now))
-    if(!used.has(k)&&!whole(k,after,before))return null;
+  for(const k of links.gone)
+    if(!whole(k,wasHours,nowHours))return null;
+  for(const k of links.added)
+    if(!whole(k,nowHours,wasHours))return null;
+  if(!changed.length)return owners;
 
-  /* An input explains a change only if its effect on THIS person
-     differs at the same hours. Compare a shared input and its
-     cut-out parts as one source, retaining the person's own line. */
+  /* Only unchanged places and hours reach this point. */
+  const before=crowdSide(base,snap.inp,snap.rv);
+  const after=crowdSide(live,records,null);
+  const roster=Array.isArray(snap.ros)?new Set<string>(snap.ros):null;
+
+  /* Compare a shared input and its cut-out parts as one source. */
   const inputCause=(out:Set<string>,inside:Set<string>,p:string)=>{
     const kept=new Set<InputChange>();
     for(const id of inside){
@@ -421,9 +455,7 @@ function crowdOwners(snap:any,live:any,ev:ReturnType<typeof oilEvidence>,items:P
       if(c&&!kept.has(c)){carry(c,p,id);return true;}}
     return false;};
 
-  /* A SANS man's first or last task may be at a completely
-     different hour. A programme task is independent even when
-     a request also put him on the programme. */
+  /* A SANS person's first or last task can be at another hour. */
   const engagedByInput=(keys:Set<string>,p:string)=>{
     if(!keys.size)return false;
     for(const k of keys)if(!record(k))return false;
@@ -432,104 +464,33 @@ function crowdOwners(snap:any,live:any,ev:ReturnType<typeof oilEvidence>,items:P
       if(c)carry(c,p,k.slice(2));}
     return true;};
 
-  const replay=new Map<string,Set<string>>();
-  const atOld=(w:[number,number],p:string)=>{
-    const key=w.join('/');
-    let set=replay.get(key);
-    if(!set){
-      set=new Set(HOOKS.oilSentinel(iso,w,live).map(String));
-      replay.set(key,set);}
-    return set.has(p);};
-
-  /* When another commitment now occupies the old hours, the old
-     hours cannot tell us whether the roster still admits him.
-     Ask the same resolver with the day's engagement preserved
-     but no timed jobs. [0,0] overlaps no filed input, whose start
-     is a minute of the day. No live day or input is changed. */
-  let eligible:Set<string>|undefined;
-  const onRoster=(p:string)=>{
-    if(!eligible){
-      const day={ground:[{more:[...after.tasks.keys()]}]};
-      eligible=new Set(HOOKS.oilSentinel(iso,[0,0],day).map(String));}
-    return eligible.has(p);};
-
-  for(const [a,b] of pairs){
-    const x=new Set<string>(old[a].map(String));
-    const y=new Set<string>(now[b].map(String));
-    const people=[...[...x].filter(p=>!y.has(p)),...[...y].filter(p=>!x.has(p))];
-    if(!people.length)continue;
-    const wa=before.hours.get(a), wb=after.hours.get(b);
-    if(!wa||!wb)return null;
-    const timed=wa[0]!==wb[0]||wa[1]!==wb[1];
+  for(const {a,b,x,people} of changed){
+    const w=wasHours.get(a);
+    if(!w)return null;
     const holder=record(b)||record(a);
     for(const p of people){
       const lost=x.has(p);
-      const aa=before.at(p,a,wa), bb=after.at(p,b,wb);
-      const ab=timed?before.at(p,a,wb):aa;
-      const ba=timed?after.at(p,b,wa):bb;
-
-      /* The destination is where a changed programme can put him
-         out or let him in. A new job at the abandoned hours cannot
-         turn an already sufficient slip into another change. */
-      if(lost?bb.job&&!ab.job:ab.job&&!bb.job)return null;
+      const aa=before.at(p,a,w), bb=after.at(p,b,w);
+      const out=lost?bb:aa, inside=lost?aa:bb;
+      if(out.job&&!inside.job)return null;
 
       const person=PEOPLE[p], kept=snap.pa?.[p];
       if(!person)return null;
       const san=sansOnP(person,iso), wasSan=kept?.san??san;
       const earlier=before.tasks.get(p)??new Set<string>();
       const later=after.tasks.get(p)??new Set<string>();
-      const deniedBefore=wasSan&&!earlier.size;
-      const deniedNow=san&&!later.size;
       if(lost&&(person.pers||
           (person.deleted&&iso>=String(person.deletedFrom||''))||
           (person.archived&&person.archivedOn&&iso>=String(person.archivedOn))))return null;
-      if(!lost&&(kept?.pers||
-          // eslint-disable-next-line react-doctor/js-set-map-lookups -- only for the few people who moved, over one roster
-          (Array.isArray(snap.ros)&&!snap.ros.includes(p)&&!person.archived)))return null;
-      if(lost?deniedNow:deniedBefore){
-        if(san!==wasSan)return null;
-        if(!engagedByInput(lost?earlier:later,p))return null;
-        /* A timed commitment can also have changed. The independent
-           programme check above has already had first refusal. */
+      if(!lost&&(kept?.pers||(roster&&!roster.has(p)&&!person.archived)))return null;
+      if(lost?san&&!later.size:wasSan&&!earlier.size){
+        if(san!==wasSan||!engagedByInput(lost?earlier:later,p))return null;
         continue;}
 
-      /* A name on this very holder changes how he is represented.
-         The same name on another holder remains a real job there. */
-      if(lost?bb.named&&!aa.named:aa.named&&!bb.named){
+      if(out.named&&!inside.named){
         if(holder)carry(holder,p);
         continue;}
-
-      /* A loss must be explained at the hours he actually misses.
-         For a gain the issued reason for exclusion must also be
-         accounted for. A new obstruction at the old hours alone
-         cannot prove that he was excluded when the day went out. */
-      if(lost){
-        if(inputCause(bb.inputs,ab.inputs,p))continue;
-      }else{
-        if(inputCause(aa.inputs,ba.inputs,p))continue;
-        if(aa.blocked&&inputCause(ab.inputs,bb.inputs,p))continue;}
-
-      if(!timed)return null;
-      if(lost){
-        /* Replaying today's world at the old hours proves the slip
-           directly unless another change has since occupied them.
-           Then require both an existing destination conflict and
-           independent evidence that he still belongs to the roster. */
-        if(!atOld(wa,p)){
-          if(!ba.blocked||!ab.blocked||!bb.blocked||!onRoster(p))return null;}
-        else if(!bb.blocked){
-          /* The resolver can own a time-dependent exclusion not
-             represented by a programme row or an input. Check it
-             against the issued programme at the destination too. */
-          // eslint-disable-next-line react-doctor/js-set-map-lookups -- only for a person who moved with a re-timed row
-          if(HOOKS.oilSentinel(iso,wb,base).map(String).includes(p))return null;}
-      }else{
-        /* A job removed only at the destination was caught above.
-           A conflict confined to the abandoned hours goes with the
-           move. With no known issued conflict require a clean replay,
-           never a newly acquired job masquerading as the old cause. */
-        if(!aa.blocked&&(ba.blocked||atOld(wa,p)))return null;}
-      if(holder)carry(holder,p);}}
+      if(!inputCause(out.inputs,inside.inputs,p))return null;}}
   return owners;}
 /* ON: the day's content and its changed inputs in the units of the owner's rulings (penditems.ts — D4165, D4166, D4308,
    D114), then the OIL line, the Logic-values line, what the day prints (dayFaceItems) and each hidden warning, one each. */
