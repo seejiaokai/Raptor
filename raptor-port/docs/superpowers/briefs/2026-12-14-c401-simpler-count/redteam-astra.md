@@ -293,7 +293,7 @@ Saber opens the week's changes as §6 instructs, signs out, Hex makes the P1 mov
 
 **Design expects 1. Today's checkout can show additional unread changes.**
 
-Opening the window alone does not yet mark anything seen. D4028 is decided but unbuilt.
+Opening the window alone does not yet mark anything seen. D4615 is decided but unbuilt.
 
 **Confidence — proved from code.**
 
@@ -343,14 +343,14 @@ P10's old Thursday count should also be labelled as the previous design's readin
 
 | Question | Problem | Smallest correction |
 |---|---|---|
-| Q1 | Rejection automatically commissions the fifth fix round that D4029 stopped. It also promises an absolute clearing guarantee that has not been established. | Offer acceptance or revision of the simpler design. |
+| Q1 | Rejection automatically commissions the fifth fix round that D4616 stopped. It also promises an absolute clearing guarantee that has not been established. | Offer acceptance or revision of the simpler design. |
 | Q2 | Hex reversing his own change and Saber personally putting it back are separate decisions. E4 is missing. Inputs can also count once where the question promises two. | Ask the two authorship cases separately and show the input exception. |
 | Q3 | A seat swap and a whole-day template are different choices. The forty-count comparison is unsupported. | Ask about swaps separately. Give the template its real example. |
-| Q4 | Removing the button is a legitimate open choice under D4028. The claim that it would always be grey assumes later arrivals are automatically acknowledged. | State what happens to an edit arriving while the window remains open. |
+| Q4 | Removing the button is a legitimate open choice under D4615. The claim that it would always be grey assumes later arrivals are automatically acknowledged. | State what happens to an edit arriving while the window remains open. |
 | Q5 | Keeping NEW visible inside the window and keeping OG visible on the schedule are two independent choices. | Separate them. Preserve the opening list itself if NEW remains visible, since recalculating the New to you tab would otherwise empty it. |
-| Q6 | The week's scope was recorded as an agent interpretation under D4028. It is fair to confirm. Answer B contradicts mandatory test (c). | Make test (c) conditional on his answer. |
+| Q6 | The week's scope was recorded as an agent interpretation under D4615. It is fair to confirm. Answer B contradicts mandatory test (c). | Make test (c) conditional on his answer. |
 
-**Confidence — proved from the full D4028 and D4029 rows, the proposed questions and `ui/ChangesWindow.tsx` → `ChangesWindow`.**
+**Confidence — proved from the full D4615 and D4616 rows, the proposed questions and `ui/ChangesWindow.tsx` → `ChangesWindow`.**
 
 Rulings: none made in this review.
 

@@ -16,7 +16,7 @@ if a file write is refused, put both whole in your final message, each under its
 - He then ruled (full rows: `grep -h '^| D4047 |' .claude/decisions-full/*.md`, likewise D4048, D4049 — the shell; the
   Grep tool hides long rows):
   - **D4047** — opening or reading the changes window marks NOTHING as seen; only pressing "Mark all as seen" marks
-    what that window lists as new, for that person. It replaces D4028 (opening marks seen), on which v2 was built —
+    what that window lists as new, for that person. It replaces D4615 (opening marks seen), on which v2 was built —
     so every "cleared on opening" / "goes when I open" in v2 becomes "cleared by Mark all as seen", and v2's §5
     questions are settled.
   - **D4048** — build v2's count (Q1 A): only the changes window's lines count; others' unseen changes that still

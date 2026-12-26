@@ -128,8 +128,8 @@ The same applies when Hex takes a man off with ✕ and then puts him on elsewher
 
 - **Q1 needs Q2 and Q3.** Q1-A ("take the simpler count") assumes Q2-A and Q3-A, and Q2-B undoes the core of Q1. That is two decisions in one. Fix: ask Q1 as "the count works from listed lines" and let Q2 and Q3 stand alone.
 - **Q5 holds two decisions.** The window's NEW tags (D3964 keeps them solid) and the pucks' OG tags (D172) are separate things. Split it.
-- **Q6 is already decided by D4028.** Its rule says "Opening the changes window marks as seen … the changes it lists", and the clock opens that window. Option B goes against the ruling's words. At most, ask him to confirm the agent's reading that this holds "however opened".
-- **Some readings that differ are never asked.** No question puts these to him: E4 (D3466's third clause, "you put it back yourself"), D3955 for inputs, D3957 (finding 3), or P11 and the two-action move (finding 5). D4029 needs him to see every case that reads differently.
+- **Q6 is already decided by D4615.** Its rule says "Opening the changes window marks as seen … the changes it lists", and the clock opens that window. Option B goes against the ruling's words. At most, ask him to confirm the agent's reading that this holds "however opened".
+- **Some readings that differ are never asked.** No question puts these to him: E4 (D3466's third clause, "you put it back yourself"), D3955 for inputs, D3957 (finding 3), or P11 and the two-action move (finding 5). D4616 needs him to see every case that reads differently.
 
 ### 10. Smaller points. (Reasoned; I am less sure of these.)
 

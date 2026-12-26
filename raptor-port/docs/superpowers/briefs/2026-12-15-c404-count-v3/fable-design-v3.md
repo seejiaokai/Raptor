@@ -139,7 +139,7 @@ Unchanged from v2 except these rows **(v3)**:
 | Ruling, clause | v3 | |
 |---|---|---|
 | D170 — new to you until you press "Mark all as seen" in a window that lists it | The same — D4047 restores it in full | SAME |
-| D4028 — opening marks seen | Replaced by D4047. Nothing of it is built | — |
+| D4615 — opening marks seen | Replaced by D4047. Nothing of it is built | — |
 | D4047 — opening or reading marks nothing; the button marks what that window lists as new | As built today (`ChangesWindow.tsx`, the one caller of `markSeen`) | SAME |
 | D3461 — "a mixed day counts the ones that stand" (the writer's reading) | Answered by D4049: a signature counts until seen though its box was cleared | SAME as ruled |
 | D3955 — a place they changed that you then change yourself is not new | Narrowed by D4049: only the detail you set; another detail of the same input stays new | SAME as ruled |

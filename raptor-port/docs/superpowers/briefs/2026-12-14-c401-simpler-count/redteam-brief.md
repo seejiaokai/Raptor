@@ -7,8 +7,8 @@ code). The design under attack is `D:/raptor-work/401/design/fable-design.md` (w
 
 ## What it is
 On each day's heading in a flying-schedule app, a day not yet published shows "N new": other people's changes you have
-not seen. Four fix rounds of the current count each found new wrong cases (round 4: 11). The owner ruled (D4029): design
-a SIMPLER count, show him worked examples, he picks before any code. Since D4028, opening the changes window marks what
+not seen. Four fix rounds of the current count each found new wrong cases (round 4: 11). The owner ruled (D4616): design
+a SIMPLER count, show him worked examples, he picks before any code. Since D4615, opening the changes window marks what
 it lists as seen. The design counts, per day, the "units" of unseen lines that still stand — cancelling by Undo's step
 id, and by hand only for a puck or a typed box (its rule 3).
 
@@ -29,7 +29,7 @@ Ranger a member):
    `raptor-port/src/state/changelines.ts`, `raptor-port/src/ui/board.ts`). Say file and function.
 4. **A ruling misread:** the design's §3 says 13 of his 15 rulings read the same. Open the full rows
    (`grep -h '^| D3466 |' .claude/decisions-full/*.md` in the shell — D170, D118, D172, D3461, D3462, D3466, D3501,
-   D338, D3954, D3955, D3956, D3957, D3959, D3964, D4028) and the scheduler page `.claude/rules/decisions/scheduler.md`
+   D338, D3954, D3955, D3956, D3957, D3959, D3964, D4615) and the scheduler page `.claude/rules/decisions/scheduler.md`
    §History and undo. Name any case where the design reads differently from a ruling but marks it SAME, or where a
    worked example's "as ruled today" is wrong.
 5. **A question for him that is wrongly framed** — not his to decide, already decided by a ruling, or two decisions in
