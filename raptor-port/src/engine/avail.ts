@@ -4,12 +4,12 @@ import { DATES, inputAtIso, goesOnProg, inputLinesOn, inputReadPass, inputCovers
 import { PEOPLE, isSpecial, whoId, aarNeed, aarOK, scShiftKind, scQualOK, sansOnP, sansAheadFrom } from './people'
 import { parseHM, win, overlap, hm24 } from './time'
 import { SHIFT_HARD, VCONF } from './rules'
-import { isStandalone, scSpare, saExempt, saExemptKind, saFlies, saDeskFlies, CURWEEK } from './waves'
+import { isStandalone, scSpare, saExempt, saExemptKind, saFlies, saAnyFlies, saDeskFlies, CURWEEK } from './waves'
 import { dayIso } from './verid'
 import { rosterToday } from './roster'
 import { WARN, restClear, dayEvents, crossDayIfPlaced } from './validate'
 import { scReport } from './reporting'
-import { waveWindows, inpShow, shiftEvHard, seatIntime, scSeatHit, avSeatHit } from './events'
+import { waveWindows, waveInTime, inpShow, shiftEvHard, seatIntime, scSeatHit, avSeatHit } from './events'
 import { whoArr, rowRef, rowPlaces, XKEY, sentinelSeatOK, SENTINEL_JET_BAR } from './slots'
 import { keyDay, seatRow } from './keys'
 import { isoDayWords } from './weekstash'   // a function, called only at run time, so the import loop is safe
@@ -144,9 +144,43 @@ export function dayTasked(d:any,standbyFree:any=true){const s:any=dayEngaged(d,s
 /* the date of a loaded day, from its label: its place in the loaded week (the Monday's own arithmetic — engine/verid.ts
    dayIso), else the label read as the engine reads it; never left to today (the reshape plan §3.2 A-i) */
 const dayIsoOf=(d:any):string=>{const i=DATES.indexOf(d&&d.dt); return i>=0?dayIso(String(CURWEEK),i):(inputAtIso(d&&d.dt)||rosterToday());};
+/* WHAT A WAVE REALLY OCCUPIES, FOR THE STRIP'S QUESTION ABOUT A STANDBY LINE THAT FLIES ([STANDBY-FLIES-STRIP-START], D1045).
+   A band (events.ts waveWindows) runs from a wave's in-time to the NEXT wave's in-time, and a standby wave's band starts at
+   its START, never its B or R. So a man held from his B (personBusy above) always had that B inside the band before his
+   own, and was struck from that whole wave even where it had landed before he briefed; and under the standby wave's own
+   band were named crew still flying at its B. Neither is cured by moving a band: however it is cut, a band is not the
+   hours of the wave it is named for. So where a flying standby line is in the question, on either side, the strip asks
+   the wave's own hours instead:
+   - a flying wave: its in-time (waveInTime — or its first step, where that is earlier) to its last landing and kit off, a
+     landing not typed assumed as everywhere (D2046);
+   - a standby wave: its earliest report (the earlier of R, B and START — scReport, the reader crew rest and OIL ask) to
+     its latest END, over every shift not cancelled; a shift with no END keeps its START.
+   One entry for each band, in the bands' own order (the same waves, the same stable sort by in-time); `flies` marks a
+   standby wave with a shift or a row that flies (waves.ts saAnyFlies). `hours` is null where no take-off or START is
+   typed yet: nothing says when that wave ends, so it keeps its band, as before. Port-only. */
+function waveHours(d:any,wins:any[]){
+  const ws=(d.waves||[]).map((w:any)=>({w,in:waveInTime(w)})).filter((x:any)=>x.in!=null).sort((a:any,b:any)=>a.in-b.in);
+  return wins.map((band:any,i:number)=>{const x=ws[i], w=x&&x.w;
+    if(!w||x.in!==band.in||w.label!==band.label)return {flies:false,hours:null as [number,number]|null};
+    const sa=isStandalone(w); let s:any=null, e:any=null;
+    (w.formations||[]).forEach((f:any)=>{ if(f.cx)return; const to=parseHM(f.to); if(to==null)return;
+      let ld:number=parseHM(f.ld)??(sa?to:to+(VCONF.fltLen as number)); if(ld<to)ld+=1440;
+      const st=sa?Math.min(to,scReport(f,to)??to):to-VCONF.step, en=sa?ld:ld+VCONF.dekit;
+      if(s==null||st<s)s=st; if(e==null||en>e)e=en; });
+    if(s==null)return {flies:false,hours:null as [number,number]|null};
+    return {flies:sa&&(w.formations||[]).some((f:any)=>saAnyFlies(w,f)),hours:[sa?s:Math.min(s,x.in),e] as [number,number]|null};
+  });
+}
+/* every man seated on a standby row that flies — its shift's B or R typed, or the row ticked Flies (waves.ts saFlies) */
+function flyingStandbyMen(d:any){const s=new Set<any>();
+  (d.waves||[]).forEach((w:any)=>{ if(!isStandalone(w))return; (w.formations||[]).forEach((f:any)=>(f.aircraft||[]).forEach((a:any)=>{
+    if(saFlies(w,f,a)){if(a.p)s.add(a.p); if(a.w)s.add(a.w);} })); });
+  return s;}
 /* available crew bucketed by wave; anyWave = free across every wave (untasked) */
 export function availByWave(d:any){
   const wins:any[]=waveWindows(d), aw=dayAway(d), off=aw.all, eng=dayTasked(d);
+  /* asked only where a standby line flies; a day with none reads its bands alone, exactly as before */
+  const sbMen=flyingStandbyMen(d), real=waveHours(d,wins);
   const byWave=wins.map(()=>[] as any[]), anyWave:any[]=[];
   const bySort=(a:any,b:any)=>PEOPLE[a].cs.localeCompare(PEOPLE[b].cs);
   /* personnel (ground crew) are not aircrew — they never count toward a
@@ -171,7 +205,12 @@ export function availByWave(d:any){
     const away=aw.tw[id]||[];
     if(!eng.has(id)&&(!away.length||!wins.length)){anyWave.push(id);return;}
     const busy=personBusy(d,id,true).concat(away);
-    wins.forEach((w:any,i:any)=>{ if(!w.priorEmpty&&!busy.some(([bs,be]:any)=>bs<w.e&&be>w.s))byWave[i].push(id); });
+    /* a man on a standby line that flies, and any man asked about a standby wave that flies, is offered a wave when none
+       of his busy hours touch what that wave really occupies (waveHours above); every other question is the band's */
+    const own=sbMen.has(id);
+    wins.forEach((w:any,i:any)=>{ if(w.priorEmpty)return;
+      const h=(own||real[i]!.flies)?real[i]!.hours:null, s=h?h[0]:w.s, e=h?h[1]:w.e;
+      if(!busy.some(([bs,be]:any)=>bs<e&&be>s))byWave[i].push(id); });
   });
   byWave.forEach((a:any)=>a.sort(bySort)); anyWave.sort(bySort);
   return {wins,byWave,anyWave};

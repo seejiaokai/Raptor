@@ -80,10 +80,14 @@ describe('D2858 — the ⓘ panel and the Available crew panel, for a man put on
     const all0 = n(allDayGroup(before).words, /· (\d+)$/)
     expect(allDayGroup(flying).words).toBe(`Available all day · ${all0 - 1}`)
     expect(allDayGroup(flying).people.filter(p => p.startsWith(who + ' ')), 'gone from it, whatever is printed').toEqual([])
-    /* the last band is the AVALON's own; the two before it are clear of his shift and offer him by name */
+    /* the last band is the AVALON's own. WAVE 1 has landed and its kit is off (15:35) before his shift starts at 19:00, and
+       offers him by name. WAVE 2 takes off at 19:20 and 19:45, inside the shift he now flies, so it does not: until
+       [STANDBY-FLIES-STRIP-START]'s redesign (26 Dec 26) this line expected him there, because WAVE 2's band ends where the
+       AVALON's starts. A row that flies is "treated like a jet that's flying" (D1045): he cannot fly both at 19:20 */
     const bands = flying.open.slice(0, -1), was = before.open.slice(0, -1)
     expect(bands).toHaveLength(3)
-    expect(bands.map(b => b.people.filter(p => p === him).length), 'offered in the two waves before it, not in its own').toEqual([1, 1, 0])
+    expect(bands.map(b => b.people.filter(p => p === him).length), 'offered in the wave that has landed before his shift, not in the one flying inside it, nor in its own').toEqual([1, 0, 0])
+    expect(n(bands[1]!.words, /· (\d+) can fly/), 'and WAVE 2 counts one fewer').toBe(n(was[1]!.words, /· (\d+) can fly/) - 1)
     expect(n(bands[2]!.words, /· (\d+) can fly/)).toBe(n(was[2]!.words, /· (\d+) can fly/) - 1)
     expect(n(flying.folded, /^(\d+) all day/), 'folded').toBe(n(before.folded, /^(\d+) all day/) - 1)
   })
