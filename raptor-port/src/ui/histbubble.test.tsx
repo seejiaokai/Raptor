@@ -315,14 +315,15 @@ describe('the lists in the window', () => {
   it('closes on ✕, and a window opened again starts from its door', async () => {
     await editedSeat()
     await openAll()
-    /* left on another tab than its door's, so a window that kept its last one would show */
-    await click(winTab(/New to you/)); expect($('.chgwin .win-tab.on')!.textContent).toMatch(/New to you/)
+    /* left on another tab and another day than its door's, so a window that kept its last ones would show */
+    await act(async () => { Object.assign(signOf(0), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); setDayApproved(0, true); notify() })
+    await click(winTab(/To go out/))
+    expect([$('.chgwin .win-tab.on')!.textContent, $('.chgwin .cw-day.on')!.textContent]).toEqual([expect.stringMatching(/^To go out/), 'Week'])
     await click($('.chgwin .win-x'))
     expect($('.chgwin:not([hidden])')).toBeFalsy()
     await click($('#sbHist'))
-    /* his D4290 (20 Dec 26): the change is this person's own, so nothing is new to him and the door opens All changes — it
-       opened an empty New to you before */
-    expect($('.chgwin .win-tab.on')!.textContent, 'reopens where its door opens').toMatch(/All changes/)
+    expect($('.chgwin .win-tab.on')!.textContent, 'reopens where its door opens (D4290)').toMatch(/All changes/)
+    expect($('.chgwin .cw-day.on')!.textContent, 'on the board\'s own day').toBe('Mon')
   })
 
   /* a line removed reaches markEdit with no key, so it has no pair of values and no cell to hover — the window is the

@@ -16,12 +16,13 @@ import { oilRuleValsNow } from '../engine/oil'
 import { HOOKS, store, storeBackend, unitSetting, unitSettingKey } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
 import { DAYS } from '../engine/data'
-import { ELOG } from '../engine/editlog'
+import { ELOG, weekDates } from '../engine/editlog'
 import { UNIT } from '../engine/unitview'
 import { validate } from '../engine/validate'
 import { dayPendingItems, setSign } from '../engine/publish'
 import { globalRedo, globalUndo, undoState } from '../undo'
-import { chgDayCounts, dayFresh, weekNew } from '../ui/changesmodel'
+import { linesFor } from '../ui/changesmodel'
+import { dayStatHTML } from '../ui/html'
 import { pendListHTML } from '../ui/pendlist'
 import { saveCut } from './cutoff'
 import { reloadUnitSettings } from './people-settings-commit'
@@ -335,10 +336,11 @@ describe('(safeguards) nothing else moves', () => {
     setSign(5, 'cur', 'ignite'); setSign(5, 'sked', 'bane'); setSign(5, 'plan', 'stiff'); setSign(5, 'appr', 'pump')
     expect((commitSetDayApproved(5, true) as any).ok, 'published').not.toBe(false)
     signInAs('hunter')
-    /* what a person can see of either count, for the week, and every line of the history */
+    /* what a person can see: each day's heading, what waits on it and what "All changes" lists of it, and every line of the history */
     const look = () => { validate(); notify(); return JSON.stringify({
-      days: DAYS.map((_: any, di: number) => [chgDayCounts(di), dayPendingItems(di).length, pendListHTML(di)]), dots: dayFresh(), week: weekNew(),
-      lines: ELOG.rows.map(r => [r.lineId, r.who, r.t, r.lbl, r.from, r.to]), undo: undoState(),
+      days: DAYS.map((_: any, di: number) => [dayStatHTML(di, true), dayPendingItems(di).length, pendListHTML(di)]),
+      listed: weekDates().map(day => linesFor([day]).map(l => [l.title, l.text, l.from, l.to, l.who, l.t])),
+      lines: ELOG.rows.map(r => [r.lineId, r.who, r.pid, r.t, r.date, r.lbl, r.from, r.to, r.step, r.u]), undo: undoState(),
     }) }
     /* the same record with the names taken out — what was stored before this build */
     const without = (fn: () => string) => {
@@ -350,6 +352,7 @@ describe('(safeguards) nothing else moves', () => {
       return out
     }
     const lines = ELOG.rows.length
+    expect(linesFor([weekDates()[5]!]).length, 'premise: Saturday has lines to list').toBeGreaterThan(0)
     save({ oilFullMin: 240, briefLead: 105 })
     expect(dayPendingItems(5).length, 'premise: Saturday has a change waiting').toBeGreaterThan(0)
     expect(without(look)).toBe(look())
