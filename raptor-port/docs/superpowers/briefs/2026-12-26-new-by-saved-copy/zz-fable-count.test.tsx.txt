@@ -1,0 +1,208 @@
+// @vitest-environment jsdom
+/* A fresh Fable's cases for a number that counts only what the list shows (chat 600, 26 Dec 26): zz-fable-count.ts.
+   Every change goes through the app's own doors; every change of person is a real sign-in unless the title says the order
+   cannot be pressed today. Each case reads the three things "one" could be: lines, details, items. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ELOG, weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { PEOPLE } from '../engine/people'
+import { ensureRowIds } from '../engine/rowids'
+import { afterSchedMutate, writeText, writeSlot } from '../state/store'
+import { globalUndo, globalRedo } from '../undo/timeline'
+import { INPUTS } from '../engine/inputs'
+import { setPage, setBoardDay, VWORK, DPREV } from '../state/view'
+import { markSeen } from '../state/changes'
+import { boardMbtn } from './board'
+import { weekRows } from './changesmodel'
+import { commitNewInput, commitInput, draftOf } from './inputedit'
+import { SCHED, markInTimes } from '../engine/publish'
+import { schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { setMe } from '../state/auth'
+import { readDay, newRows, newItemsWeek } from './zz-fable-count'
+
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  Object.assign(SCHED, { dayOK: {}, orig: {}, cur: {}, sign: {}, signBind: {}, als: [], pending: {}, changes: {}, added: {}, drafts: {}, curDraft: {} })
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+
+const THU = 3, FRI = 4
+const day = (i = FRI) => weekDates(CURWEEK)[i]!
+const D = () => DAYS[FRI] as Any
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as Any); b.remove() }
+const markAll = () => markSeen(weekRows())
+const MEN = () => Object.keys(PEOPLE).filter(p => !([PID.saber, PID.hunter, PID.ranger] as string[]).includes(p)).slice(0, 3)
+const type = async (key: string, v: string) => { expect(writeText(key, v), key + ' = ' + v).toBe(true); await settle() }
+const seat = async (key: string, who: string) => { writeSlot(key, who); await settle() }
+const intimes = async (lines: string[]) => {
+  schedWriteValue(SCHED_TYPES.text, () => { const w = D().waves[0], was = w.intimes.slice(); w.intimes = lines; markInTimes(FRI, 0, was); afterSchedMutate(); return true }, { key: `it:${FRI}.0` })
+  await settle(); expect(D().waves[0].intimes).toEqual(lines)
+}
+const VL = '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS', RU = '0700H: FIRST WAVE RU IN TIME + WX/NOTAMS', HERS = '06:00H: IN TIME + WX/NOTAMS'
+/* Saber's Friday, all of it marked seen by her */
+const board = async () => {
+  as('saber')
+  const jet = () => ({ p: '', w: '', area: '', rmks: '', opts: {} })
+  Object.assign(D(), {
+    waves: [{ label: 'WAVE 1', night: false, intimes: [VL, RU], traffic: [], formations: [{ cs: 'VL', msn: 'SAT', to: '14:40', ld: '15:40', aircraft: [jet()] }, { cs: 'RU', msn: 'ACM', to: '14:40', ld: '15:40', aircraft: [jet()] }] }],
+    dutywaves: [{ label: 'SC DAY', rows: [{ role: 'SDO', id: '', str: '13:00', end: '19:00' }] }], sims: { amt: [], oft: [] }, notes: [],
+    allhands: [{ prog: 'SODB', str: '10:00', end: '11:00', who: '' }],
+    ground: [{ prog: 'OPS BRIEFER / EP SUP', str: '05:00', end: '06:00', who: '' }, { prog: 'ACADEMICS', str: '09:00', end: '10:00', who: '' }], gman: true,
+  })
+  ensureRowIds(DAYS); afterSchedMutate(); await settle()
+  markAll(); ELOG.rows.length = 0
+}
+/* what Saber reads on a day: [lines, details, items], after a real sign-in */
+const saber = (i = FRI) => { as('saber'); const r = readDay(day(i)); return [r.lines, r.details, r.items] }
+/* the same without a sign-in, while Hunter stays on his page with his Undo list (an order nobody can press today) */
+const saberLooks = (i = FRI) => { setMe(PID.saber); try { const r = readDay(day(i)); return [r.lines, r.details, r.items] } finally { setMe(PID.hunter) } }
+const titles = (i = FRI) => newRows([day(i)]).map(r => r.lbl)
+const cleared = () => { markAll(); expect(weekDates(CURWEEK).map(d => readDay(d).items), 'Mark as seen clears every day').toEqual([0, 0, 0, 0, 0, 0, 0]); expect(newItemsWeek()).toBe(0) }
+
+describe('the page\'s example, moved to Friday', () => {
+  it('five edits by Hunter: 5 lines, 4 details, 4 items; the In-time line he took off is one of them', async () => {
+    await board()
+    await intimes([VL, HERS, RU]); press({ sortsec: `w.${FRI}.0` }); await settle(); markAll()
+    as('hunter')
+    await intimes(D().waves[0].intimes.filter((s: string) => s !== HERS))
+    await type(`ff:${FRI}.0.0.to`, '14:20')
+    await seat(`g:${FRI}.0`, MEN()[0]!)
+    await type(`ff:${FRI}.0.1.to`, '14:30'); await type(`ff:${FRI}.0.1.to`, '14:40')
+    expect(saber()).toEqual([5, 4, 4])
+    expect(titles().some(t => /in.?time/i.test(t)), 'her In-time line taken off is listed: ' + titles().join(' ; ')).toBe(true)
+    expect(newItemsWeek()).toBe(4)
+    cleared()
+  })
+})
+
+describe('each case of the order', () => {
+  beforeEach(board)
+  it('one new Ground item, filled in: 5 lines, 1 detail, 1 item', async () => {
+    as('hunter')
+    press({ gradd: `${FRI}` }); await settle()
+    const ri = D().ground.length - 1
+    await type(`gr:${FRI}.${ri}.prog`, 'SURVIVAL DRILL'); await type(`gr:${FRI}.${ri}.str`, '10:00'); await type(`gr:${FRI}.${ri}.end`, '11:00')
+    await seat(`g:${FRI}.${ri}`, MEN()[0]!)
+    expect(saber()).toEqual([5, 1, 1])
+    cleared()
+  })
+  it('a man replaced on a seat she had seen filled: 1 item', async () => {
+    const [a, b] = MEN(); await seat(`${FRI}.0.0.0.p`, a!); markAll()
+    as('hunter'); await seat(`${FRI}.0.0.0.p`, b!)
+    const r = saber(); expect(r[2]).toBe(1); expect(r[1]).toBe(1)
+    cleared()
+  })
+  it('a meeting retimed, then moved to another day: 1 item on the day it is on now, and the day it left says so', async () => {
+    const draft = draftOf({ person: PID.ranger, type: 'Meeting', title: 'RANGE BRIEF', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any)
+    expect(commitNewInput({ ...draft, start: day(THU) } as Any)).toBe(true); await settle(); markAll()
+    const m = () => (INPUTS as Any[]).find(x => x.title === 'RANGE BRIEF')
+    as('hunter')
+    expect(commitInput(m(), { ...draftOf(m()), s: 780, e: 840, sTime: '13:00', eTime: '14:00' } as Any, [PID.ranger])).toBe(true); await settle()
+    expect(commitInput(m(), { ...draftOf(m()), start: day(FRI) } as Any, [PID.ranger])).toBe(true); await settle()
+    const fri = saber(FRI), thu = saber(THU)
+    expect(fri[2], 'Friday: ' + titles(FRI).join(' ; ')).toBe(1)
+    expect(fri[0], 'Friday lists the retime and the move').toBe(2)
+    expect(thu[2], 'Thursday: ' + titles(THU).join(' ; ')).toBe(1)
+    cleared()
+  })
+  it('D4580\'s hidden case: a meeting moved with a man added in one Save, the man then taken off: still 1 item', async () => {
+    const draft = draftOf({ person: PID.ranger, type: 'Meeting', title: 'RANGE BRIEF', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any)
+    expect(commitNewInput({ ...draft, start: day(THU) } as Any)).toBe(true); await settle(); markAll()
+    const m = () => (INPUTS as Any[]).find(x => x.title === 'RANGE BRIEF')
+    as('hunter')
+    expect(commitInput(m(), { ...draftOf(m()), start: day(FRI) } as Any, [PID.ranger, MEN()[0]!])).toBe(true); await settle()
+    expect(commitInput(m(), draftOf(m()) as Any, [PID.ranger])).toBe(true); await settle()
+    expect(saber(FRI)[2]).toBe(1)
+    cleared()
+  })
+  it('her own later change to the same box: his change is still listed, 1 item', async () => {
+    as('hunter'); await type(`ff:${FRI}.0.0.to`, '14:20')
+    as('saber'); await type(`ff:${FRI}.0.0.to`, '14:10')
+    expect(saber()).toEqual([1, 1, 1])
+    cleared()
+  })
+  it('a change undone before she looks: nothing', async () => {
+    as('hunter'); await type(`ff:${FRI}.0.0.to`, '14:20')
+    expect(globalUndo().ok).toBe(true); await settle()
+    expect(D().waves[0].formations[0].to).toBe('14:40')
+    expect(saber()).toEqual([0, 0, 0])
+    as('hunter')
+  })
+  it('undone and redone before she looks: the change stands, 1 item', async () => {
+    as('hunter'); await type(`ff:${FRI}.0.0.to`, '14:20')
+    expect(globalUndo().ok).toBe(true); await settle(); expect(globalRedo().ok).toBe(true); await settle()
+    expect(saber(), 'the change, its Undo and its Redo are all listed, as one item (D4150)').toEqual([3, 1, 1])
+    cleared()
+  })
+  it('a change put back by hand: listed with both steps, 2 lines, 1 detail, 1 item', async () => {
+    as('hunter'); await type(`ff:${FRI}.0.1.to`, '14:30'); await type(`ff:${FRI}.0.1.to`, '14:40')
+    expect(saber()).toEqual([2, 1, 1])
+    cleared()
+  })
+  it('her In-time line, added and sorted by her, taken off by him: 1 item', async () => {
+    await intimes([VL, HERS, RU]); press({ sortsec: `w.${FRI}.0` }); await settle(); markAll()
+    as('hunter'); await intimes(D().waves[0].intimes.filter((s: string) => s !== HERS))
+    expect(saber()).toEqual([1, 1, 1])
+    cleared()
+  })
+  it('D4583: her one In-time line cut in two by him: 1 item', async () => {
+    await intimes(['IN TIME 0900, RU ACM 1000']); markAll()
+    as('hunter'); await intimes(['IN TIME 0900', 'RU ACM 1000'])
+    expect(saber()).toEqual([1, 1, 1])
+    cleared()
+  })
+  it('where the live app reads nothing: 14:20 by him, 14:10 by her, 14:40 again by him: 1 item', async () => {
+    as('hunter'); await type(`ff:${FRI}.0.0.to`, '14:20')
+    as('saber'); await type(`ff:${FRI}.0.0.to`, '14:10')
+    as('hunter'); await type(`ff:${FRI}.0.0.to`, '14:40')
+    expect(saber()).toEqual([2, 1, 1])
+    cleared()
+  })
+  it('one flying line\'s take-off, a man and a remark: 3 lines, 3 details, 1 item', async () => {
+    as('hunter'); await type(`ff:${FRI}.0.0.to`, '14:20'); await seat(`${FRI}.0.0.0.p`, MEN()[0]!); await type(`fr:${FRI}.0.0.0`, 'DS')
+    expect(saber()).toEqual([3, 3, 1])
+    cleared()
+  })
+  it('a man moved from one Ground item to another: both items are listed, 2', async () => {
+    const [a] = MEN(); await seat(`g:${FRI}.0`, a!); markAll()
+    as('hunter'); await seat(`g:${FRI}.0`, ''); await seat(`g:${FRI}.1`, a!)
+    expect(saber()[2]).toBe(2)
+    cleared()
+  })
+  it('a Ground item added and removed by hand before she looks: 1 item, both lines', async () => {
+    as('hunter'); press({ gradd: `${FRI}` }); await settle(); press({ grdel: `${FRI}.${D().ground.length - 1}` }); await settle()
+    expect(saber()).toEqual([2, 1, 1])
+    cleared()
+  })
+  it('two Ground items added, and the Ground list sorted: 3 lines; the items are 2 rows and "the day"', async () => {
+    as('hunter'); press({ gradd: `${FRI}` }); await settle(); press({ gradd: `${FRI}` }); await settle()
+    D().ground.reverse(); press({ sortsec: `g.${FRI}` }); await settle()
+    const r = saber(); expect(r[0]).toBeGreaterThanOrEqual(2); expect(r[2]).toBeGreaterThanOrEqual(2)
+    cleared()
+  })
+})
+
+describe('orders nobody can press today (his Undo list still standing after her mark), kept safe all the same', () => {
+  beforeEach(board)
+  it('a change she had marked seen, then undone by him: 1 item', async () => {
+    as('hunter'); await type(`ff:${FRI}.0.0.to`, '14:20')
+    setMe(PID.saber); markAll(); expect(readDay(day()).items).toBe(0); setMe(PID.hunter)
+    expect(globalUndo().ok).toBe(true); await settle()
+    expect(saberLooks()[2]).toBe(1)
+  })
+  it('a Ground item he added, she typed on, he then took back with Undo: listed, never nothing', async () => {
+    as('hunter'); press({ gradd: `${FRI}` }); await settle()
+    const ri = D().ground.length - 1
+    setMe(PID.saber); await type(`gr:${FRI}.${ri}.prog`, 'HERS'); setMe(PID.hunter)
+    const u = globalUndo(); await settle()
+    if (u.ok && D().ground.length === ri) expect(saberLooks()[2]).toBeGreaterThanOrEqual(1)
+    else expect(saberLooks()[2], 'the Undo was refused: his added item still stands').toBe(1)
+  })
+})
