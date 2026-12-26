@@ -146,7 +146,7 @@ export const chatLog = ({ projects, session, transcript: given }) => {
 export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } catch { return null } }
 
 /** One name for a file, however a tool writes it. */
-export const pathKey = (p) => { const s = slashed(resolve(String(p))); return process.platform === 'win32' ? s.toLowerCase() : s }
+export const pathKey = (p) => { const s = slashed(resolve(slashed(p))); return process.platform === 'win32' ? s.toLowerCase() : s }
 /** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction is to do, or null; `read`, the marks of
  *  those that came before its eyes, one after the other; `fork`, is it a copy of the chat; `wrote`, the files it wrote with the file tools (few
  *  pages are: most are made by a script). Null where there is no log. */
