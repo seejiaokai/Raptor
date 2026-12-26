@@ -31,6 +31,10 @@ import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
   restoreMark,
 } from '../undo'
+import { isAccessChange } from './access-change'
+import { endedOf, moveIn } from './undo-ended'
+import { HOOKS } from '../engine/hooks'
+import { begunNote, endedNote } from '../undo/notes'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
@@ -619,7 +623,9 @@ function resolvePublishDay(id: string): { weekId: string; di: number } | null {
    - bumpLwHistEpoch(): signal the LW matrix to drop any in-flight drag/select.
    Runs INSIDE the restore reducer, so it precedes the deferred reflow — the same
    order histApply uses (armDrop/prunePreviews before reflow). */
-function postRestore(entry: UndoEntry, dir: 'undo' | 'redo', pulledBack: Array<{ weekId: string; di: number }>): void {
+function postRestore(entry: UndoEntry, dir: 'undo' | 'redo', pulledBack: Array<{ weekId: string; di: number }>, asking = false): void {
+  /* (the save gate only asked, and all of it put back: the day's sign-offs are part of the answer, the screen is not: his armed slot and any offer stay) */
+  if (asking) { if (!entry.forward.every(ch => ch.collection === 'insights.role')) schedPostRestore(entry, dir, pulledBack); return }
   invalidateRoleTargets()
   if (entry.forward.every(ch=>ch.collection==='insights.role')) return
   schedPostRestore(entry, dir, pulledBack)
@@ -686,29 +692,6 @@ function accountImage(id: string, v: unknown): any {
   if (v && typeof v === 'object') return v
   return seedAccounts().find(a => a.id === id) ?? null
 }
-/* WHAT ENDS A REDO WITH NO RECORD SHARED (timeline.ts endsRedo, restsOn; his D2593): a new step of the same thing under a new id. Only that: whether an
-   Undo or a Redo may go is never read off these lists, but asked of the rules and of the save gate (timeline.ts refusalOf). */
-/* (one man's right to one squadron, one squadron's place, a squadron of one number or one colour slot, a man's sign-in, a sign-in name and a callsign, is one
-   thing whatever row holds it: taken and given again, or undone and added again, it has a new row) */
-const aboutOf = (c: Change): string[] => {
-  if (c.collection === 'people') return (c.after as any)?.cs ? [`cs:${String((c.after as any).cs).trim().toLowerCase()}`] : []
-  const r: any = c.collection === 'settings' ? c.after ?? c.before : null
-  return !r ? [] : isGrantRow(c) ? [`right:${r.account}:${r.unit}`] : isAccountRow(c) ? (c.after ? [`man:${r.pid}`, `name:${r.name}`] : [])
-    : String(c.id).startsWith(UNITPLACE_PFX) ? [`place:${r.unit}`] : String(c.id).startsWith(UNIT_PFX) ? [`squadron:${r.num}`, `slot:${r.slot}`] : []
-}
-const sameThing = (a: UndoEntry, b: UndoEntry, but?: RegExp): boolean => {
-  const his = new Set(a.forward.flatMap(aboutOf).filter(x => !but?.test(x)))
-  return his.size > 0 && b.forward.some(c => aboutOf(c).some(x => his.has(x)))
-}
-/* (…with a Redo that has ended, a later one of the same right, place or number goes too, never one of only the same name: that may be free) */
-const NAMES = /^(man|name|cs):/
-/* the rows a step CREATED: a sign-in (or one it put on another man), a squadron, a place, a right that was not there before */
-const madeRows = (e: UndoEntry): Set<string> => new Set(e.forward.filter(c => {
-  if (c.collection !== 'settings' || c.after == null) return false
-  if (!isAccountRow(c)) return c.before == null
-  const was = accountImage(String(c.id).slice(ACCOUNT_PFX.length), c.before)
-  return !was || String(was.pid) !== String((c.after as any).pid)
-}).map(c => String(c.id)))
 /* WOULD A PLAN STAND ON A MEMBER'S SIGN-IN, were these changes made now (accounts.ts plansOnMembers; a right under the master mark is masterRightRefusal's,
    below)? Read of what would stand, not of who did what when: an admin of 142 may hold View of 149, so making him one is in nobody's way. One that
    stands so already is not this change's doing. */
@@ -743,26 +726,15 @@ const workOn = (e: UndoEntry, changes: readonly Change[]): boolean => {
   const u = goneBy(changes)
   return !!u && e.madeOn === u && (!e.forward.some(c => c.collection.startsWith('trk.')) || trackerWork(e))
 }
-/* does a later undone step go with an earlier one whose Redo has ended: of the same right, place or number, or resting on what that one made? */
-function restsOn(later: UndoEntry, ended: UndoEntry): boolean {
-  if (sameThing(ended, later, NAMES)) return true
-  const made = madeRows(ended)
-  return made.size > 0 && (made.has(UNIT_PFX + later.madeOn) || later.forward.some(c => {
-    const r: any = c.collection === 'settings' ? c.after ?? c.before : null
-    if (!r) return false
-    if (isGrantRow(c)) return made.has(ACCOUNT_PFX + r.account) || made.has(UNIT_PFX + r.unit)
-    return String(c.id).startsWith(UNITPLACE_PFX) && (made.has(PLACE_PFX + r.place) || made.has(UNIT_PFX + r.unit))
-  }))
-}
 /* A ROW NEVER STORED YET IS ITS SEED, not nothing: the first change of the demo's sign-ins stores every one of them, and the first of its place has no row
-   before it. Read as nothing, that step's Undo took them all away, and any later change of another man's was "the same record". */
+   before it. Read as nothing, that step's Undo took them all away, and any later change of another man's was "the same record". A row stored as it already read is no
+   change, and a save of such rows alone is no step (timeline.ts recordEntry; his D4590). */
 function asRead(changes: readonly Change[]): Change[] {
-  const out = changes.flatMap(c => {
+  return changes.flatMap(c => {
     if (c.collection !== 'settings' || c.before != null || c.after == null) return [c]
     const id = String(c.id), seed = isAccountRow(c) ? seedAccountRow(id.slice(ACCOUNT_PFX.length)) : seedUnitRow(id)
     return !seed ? [c] : sameImage(seed, c.after) ? [] : [{ ...c, before: seed }]
   })
-  return out.length ? out : changes.slice()
 }
 /* does this change put the account on another man — a re-link, its Undo, its Redo (guardrail 1). A row the restore takes
    away is the account gone — unless the restore takes away every stored account row, when the list reads its seeds again
@@ -1329,10 +1301,17 @@ export function installGlobalUndo(): void {
     hasLeft,
     workOn,
     unbearable: changes => masterRightRefusal(changes) ?? (unborne(changes) ? outOfBandWords('', () => false) : null),
-    endsRedo: (undone, fresh) => sameThing(undone, fresh),
-    restsOn,
     asRead,
-    squadronNum: (u, changes) => (changes ? unitRowsAfter(changes as any).units.find(x => x.id === u) : unitById(u))?.num ?? null,
+    /* what ends the other squadron's Undo of such changes, and the note he is owed of one (his D4590) */
+    isAccess: isAccessChange,
+    endedNote: (e, by, dir) => endedNote(endedOf(e, by, dir)),
+    begunNote: (e, dir) => { const m = moveIn(e); return m && begunNote(m.num, m.place, dir) },
+    squadronNum: u => unitById(u)?.num ?? null,
+    holdNotes: () => {
+      const was = HOOKS.toast, held: any[][] = []
+      HOOKS.toast = (...a: any[]) => { held.push(a) }
+      return () => { HOOKS.toast = was; return held.length ? () => { for (const a of held) (HOOKS.toast as any)(...a) } : null }
+    },
     canReach,
     /* fix read 2: a step he can no longer reach is blocked for good, never refused on every press */
     /* …then U2's two (his D2807; the brief R3, R4), in this order: a man made an admin by one who may not (D2807's

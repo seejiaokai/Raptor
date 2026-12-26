@@ -39,7 +39,7 @@ import { Whiteboard } from '../storage/whiteboard'
 import { wireRows, writeSeedRows } from './persist'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist } from './sched-commit'
 import { updatePersonField } from './quals-write'
-import { globalUndo } from '../undo/timeline'
+import { _asking, globalUndo } from '../undo/timeline'
 
 withThird()
 beforeEach(() => { NOTICES.length = 0 })
@@ -56,7 +56,8 @@ type Road = 'hook' | 'apply'
 const ROADS: Road[] = ['hook', 'apply']
 function undoJoining(road: Road, join: () => any): { joined: any; u: any } {
   let joined: any = null, done = false
-  const once = (): void => { if (!done) { done = true; joined = join() } }
+  /* (an Undo asks the save gate first and puts that back: the command is raised in the restore itself) */
+  const once = (): void => { if (!done && !_asking()) { done = true; joined = join() } }
   let u: any
   if (road === 'hook') {
     const off = onPipelineBegin(once, ['restore'])

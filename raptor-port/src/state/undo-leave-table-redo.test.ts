@@ -76,7 +76,7 @@ describe('refused once, by name; the next press takes the step before', () => {
     ['Bank', 'delete Bank', 'Hunter: bid New *LL'],
   ])('%s · Saber bids for Tuesday, then: %s · %s', (holds, does, then) => {
     morning(holds); press('bid Early LL*@tue'); press(does); since(then)
-    const first = globalUndo() as any; expect([first.ok, String(first.reason)]).toEqual([false, expect.stringMatching(/ Press Undo again for: /)])
+    const first = globalUndo() as any; expect([first.ok, String(first.reason)]).toEqual([false, expect.stringMatching(/ Press Undo again for your older change: /)])
     expect(said(globalUndo())).toBe('goes'); expect(day(TUE)).toBe('')
   })
   it('his own later bid, approved by Hunter since, stands on the refused bid he deleted: both are said once, and the step before goes', () => {
@@ -90,7 +90,7 @@ describe('refused once, by name; the next press takes the step before', () => {
   ])('%s · Saber: %s, his own last step then changed by another (%s): both are said once, and the step before goes', (holds, does, then) => {
     morning(holds); press('bid Early LL*@tue'); for (const p of does.split('; ')) press(p); since(then)
     expect(said(globalUndo())).toMatch(/^(Ranger|Hunter) changed this after your action/)
-    expect(said(globalUndo())).toMatch(/^A later change touches the same thing and can’t be undone[.] Press Undo again for: /)
+    expect(said(globalUndo())).toMatch(/^A later change touches the same thing and can’t be undone[.] Press Undo again for your older change: /)
     expect(said(globalUndo())).toBe('goes'); expect(day(TUE)).toBe('')
   })
   const phone = (w: string) => commitAs({ type: 'inputs.batch', scope: { module: 'inputs' }, apply: () => press(w) } as any, { actor: deriveActor(), origin: 'remote' })

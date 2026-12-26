@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* MAY THIS STEP GO NOW, AND IF NOT WHERE DOES HE GO (his D2593, D4248, D4249): one question, asked of the save gate itself (undo/timeline.ts refusalOf) */
+/* MAY THIS STEP GO NOW, AND IF NOT WHAT DOES HE DO (his D2593, D4248, D4249, D4590): one question, asked of the save gate itself (undo/timeline.ts refusalOf) */
 import { describe, expect, it } from 'vitest'
 import { ACCT, PID, mem, signInAs, third, withThird } from '../test-support/msq-world'
 import { rawEnter } from '../test-support/raw-entry'
@@ -12,6 +12,8 @@ import { accountById, saveAccess, updateAccount } from './accounts'
 import { addUnit, grantOfOn, moveUnit, placeById, places, setPlace, unitRows, units } from './units'
 import { updatePersonField } from './quals-write'
 import { commitNewInput } from '../ui/inputedit'
+import { WHOM, act, redoOver } from '../test-support/by-whom'
+import { seen } from '../test-support/undo-access-kit'
 
 withThird()
 const said = (r: any) => (r.ok ? 'goes' : String(r.reason))
@@ -34,56 +36,57 @@ describe('a row never stored yet is its seed (the sign-ins: msq-undo-first-write
   })
 })
 
-describe('rules only the save gate knows, across two squadrons: it is asked, so the words say where to go', () => {
+describe('rules only the save gate knows, across two squadrons: the later squadron’s change has ended the earlier’s (D4590), so none is ever met there', () => {
   it('a new place made on 149 for 149, then 142 moved to it on 142: Undo on 149', () => {
     signInAs('hunter'); rawEnter('u149'); done(moveUnit('u149', { name: 'Bravo', tz: TZ })); const p = idOf('Bravo')
     rawEnter('u142'); done(moveUnit('u142', p)); rawEnter('u149')
     const a = [undo(), undo()]; rawEnter('u142'); const b = undo(); rawEnter('u149')
-    same([...a, b, undo(), !!placeById(p)], ['Undo your changes on 142 first.', 'Undo your changes on 142 first.', 'goes', 'goes', false])
+    same([...a.map(seen), b, seen(undo()), !!placeById(p)], ['ENDED', 'ENDED', 'goes', 'ENDED', true])
   })
   it('the same right taken off on 142 and given again on 149', () => {
     saber(); give(ACCT.ranger, 'u149', 'none'); rawEnter('u149'); give(ACCT.ranger, 'u149', 'view'); rawEnter('u142')
     const a = [undo(), undo()]; rawEnter('u149'); const b = undo(); rawEnter('u142')
-    same([...a, b, undo(), right(ACCT.ranger, 'u149')], ['Undo your changes on 149 first.', 'Undo your changes on 149 first.', 'goes', 'goes', 'view'])
+    same([...a.map(seen), b, seen(undo()), right(ACCT.ranger, 'u149')], ['ENDED', 'ENDED', 'goes', 'ENDED', null])
   })
-  it('151 added on 142, a right to it given on 149, both undone: the right’s Redo waits for 151', () => {
+  it('151 added on 142, a right to it given on 149 and undone: 151 stays, and the right’s Redo goes', () => {
     saber(); const u = String(done(addUnit('151', 'p1', ACCT.kestrel)).id); rawEnter('u149'); give(ACCT.osprey, u, 'view'); same(undo(), 'goes')
-    rawEnter('u142'); same(undo(), 'goes'); rawEnter('u149'); const a = [redo(), redo()]; rawEnter('u142'); const b = redo(); rawEnter('u149')
-    same([...a, b, redo(), right(ACCT.osprey, u)], ['Redo your changes on 142 first.', 'Redo your changes on 142 first.', 'goes', 'goes', 'view'])
+    rawEnter('u142'); same(seen(undo()), 'ENDED'); rawEnter('u149'); const a = [redo(), redo()]; rawEnter('u142'); const b = redo(); rawEnter('u149')
+    same([...a, b, redo(), right(ACCT.osprey, u)], ['goes', 'Nothing to redo.', 'Nothing to redo.', 'Nothing to redo.', 'view'])
   })
-  it('one only the gate knows with no way on (all on 149, by Hunter): said once, the older Undo or Redo behind it is reached', () => {
+  it.each(WHOM)('one only the gate knows with no way on (all on 149, by Hunter), 149 moved on %s: said once, the older Redo behind it is reached; or both have ended (his D4590)', who => {
     signInAs('hunter'); rawEnter('u149'); file(PID.osprey, 'Old'); done(moveUnit('u149', { name: 'Bravo', tz: TZ })); const p = idOf('Bravo'); done(setPlace({ id: p, name: 'Charlie', tz: TZ }))
-    file(PID.osprey, 'Late'); same([undo(), undo()], ['goes', 'goes']); done(moveUnit('u149', { name: 'Delta', tz: TZ }))
+    file(PID.osprey, 'Late'); same([undo(), undo()], ['goes', 'goes']); act(who, () => done(moveUnit('u149', { name: 'Delta', tz: TZ })), 'kestrel')
+    if (redoOver(who)) return expect(has('Late')).toBe(false)
     const a = redo(), b = redo()
-    same([a.replace(/for: .*/, ''), b, has('Late')], ['That couldn’t be completed just now. Press Redo again ', 'goes', true])
+    same([a.replace(/for your newer change: .*/, ''), b, has('Late')], ['That couldn’t be completed just now. Press Redo again ', 'goes', true])
   })
 })
 
 describe('never a circle', () => {
-  it('an Undo that other Undos open never asks for a Redo: 152 added on 149, a right to it given and ended on 142', () => {
+  it('152 added on 149, a right to it given and ended on 142: 149’s has ended, 142’s both go, and neither names the other', () => {
     saber(); rawEnter('u149'); const u = String(done(addUnit('152', 'p1', ACCT.mako)).id); rawEnter('u142'); give(ACCT.ranger, u, 'view'); give(ACCT.ranger, u, 'none')
-    rawEnter('u149'); same([undo(), units().some(x => x.id === u)], ['goes', false])
-    rawEnter('u142'); same(undo(), 'Redo your changes on 149 first.'); rawEnter('u149'); same(redo(), 'goes'); rawEnter('u142'); same([undo(), right(ACCT.ranger, u)], ['goes', 'view'])
-    rawEnter('u149'); same(undo(), 'Undo your changes on 142 first.'); rawEnter('u142'); same(undo(), 'goes'); rawEnter('u149'); same([undo(), undo()], ['goes', 'Nothing to undo.'])
+    rawEnter('u149'); same([seen(undo()), units().some(x => x.id === u)], ['ENDED', true])
+    rawEnter('u142'); same([undo(), right(ACCT.ranger, u)], ['goes', 'view']); rawEnter('u149'); same(redo(), 'Pick 142 to redo what you undid there.'); rawEnter('u142'); same([undo(), right(ACCT.ranger, u)], ['goes', null])
+    rawEnter('u149'); same(seen(undo()), 'ENDED'); rawEnter('u142'); same(undo(), 'Nothing to undo.'); rawEnter('u149'); same([seen(undo()), seen(undo()), units().some(x => x.id === u)], ['ENDED', 'ENDED', true])
   })
 })
 
 describe('asking the gate writes nothing', () => {
   const photo = () => JSON.stringify([mem, PEOPLE, INPUTS, unitRows(), commandStream().length, _timelineEntries().map(e => [e.seq, e.undone, e.abandoned, e.undoneAt, e.forward, e.inverse])])
-  it('refused presses by a rule only the gate knows, the arrows read between them: everything as it was, the squadron picked too', () => {
+  it('refused presses of changes that have ended, the arrows read between them: everything as it was, the squadron picked too', () => {
     signInAs('hunter'); rawEnter('u142'); done(moveUnit('u149', { name: 'Bravo', tz: TZ })); const p = idOf('Bravo'); done(setPlace({ id: p, name: 'Charlie', tz: TZ }))
     ok(updatePersonField(PID.ranger, { callsign: 'Quokka' } as any)); same(undo(), 'goes')
     rawEnter('u149'); done(moveUnit('u149', { name: 'Delta', tz: TZ })); rawEnter('u142')
     const was = photo(), got: string[] = []
     for (let i = 0; i < 4; i++) { got.push(undo()); undoState() }
-    expect(new Set(got)).toEqual(new Set(['Undo your changes on 149 first.'])); expect(photo()).toBe(was)
+    expect(got.map(seen)).toEqual(Array(4).fill('ENDED')); expect(photo()).toBe(was)
   })
-  it('how long a refusal takes, the way 101 presses deep on one squadron with 60 more on another', () => {
+  it('how long a refusal takes, with 101 later steps on one squadron and 60 more on another', () => {
     saber(); ok(saveAccess(ACCT.ranger, { name: 'ranger' })); rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'us' }))
     for (let i = 0; i < 100; i++) give(ACCT.osprey, 'u142', i % 2 ? 'none' : 'view')
     rawEnter(third.u150); for (let i = 0; i < 60; i++) give(ACCT.osprey, third.u150, i % 2 ? 'none' : 'view')
     rawEnter('u142'); const t = performance.now(), s = undo(), ms = performance.now() - t
-    expect([s, ms < 3000 ? 'quick' : `${ms} ms`]).toEqual(['Undo your changes on 149 first.', 'quick'])
+    expect([seen(s), ms < 3000 ? 'quick' : `${ms} ms`]).toEqual(['ENDED', 'quick'])
   })
   it('how long a refusal takes, with 60 steps each on two other squadrons', () => {
     saber(); ok(saveAccess(ACCT.ranger, { name: 'ranger' })); rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'us' }))
@@ -91,7 +94,7 @@ describe('asking the gate writes nothing', () => {
     rawEnter(third.u150); for (let i = 0; i < 60; i++) give(ACCT.osprey, third.u150, i % 2 ? 'none' : 'view')
     rawEnter('u142'); const t = performance.now(), s = undo(), ms = performance.now() - t, t2 = performance.now(); undoState(); const ms2 = performance.now() - t2
     console.log(`TIMES refusal ${Math.round(ms)} ms, arrows ${Math.round(ms2)} ms: ${s}`)
-    expect([s, ms < 3000 ? 'quick' : `${ms} ms`]).toEqual(['Undo your changes on 149 first.', 'quick'])
+    expect([seen(s), ms < 3000 ? 'quick' : `${ms} ms`]).toEqual(['ENDED', 'quick'])
   })
   it('how long a step that goes takes, and one refused with no way on', () => {
     saber(); ok(saveAccess(ACCT.ranger, { name: 'ranger' })); const t = performance.now(); same(undo(), 'goes'); const ms = performance.now() - t
@@ -104,15 +107,16 @@ describe('asking the gate writes nothing', () => {
 })
 
 describe('Undo takes back the last thing he did there, a Redo too', () => {
-  it('two squadrons never each send him to the other, after everything was undone and brought back', () => {
+  it('two squadrons never each send him to the other (the mark’s Redo ended by the View given since on 149, and that View’s Undo by 142’s, D4590)', () => {
     saber(); rawEnter('u149'); ok(saveAccess(ACCT.kestrel, { master: true })); same(undo(), 'goes'); give(ACCT.kestrel, third.u150, 'view'); rawEnter('u142'); give(ACCT.kestrel, third.u150, 'none')
     rawEnter('u149'); const first = redo()
     const seen: string[] = [first], went = () => seen.filter(x => x === 'goes').length
     for (let i = 0; i < 14; i++) { const s = undo(); seen.push(s); if (s === 'goes') continue; const m = /^(?:(?:Undo|Redo) your changes on|Pick) (142|149)/.exec(s); if (!m) break; rawEnter('u' + m[1]) }
-    same([went(), seen.filter(x => /first/.test(x)).length < 3, !!accountById(ACCT.kestrel)!.master, right(ACCT.kestrel, third.u150), seen.at(-1)], [4, true, false, null, 'Nothing to undo.'])
+    same([went(), seen.filter(x => /first/.test(x)).length < 3, !!accountById(ACCT.kestrel)!.master, right(ACCT.kestrel, third.u150), first, seen.slice(1)], [0, true, false, null, 'Nothing to redo.', ['Already undone. Kestrel no longer has View of 150.']])
   })
-  it('an input brought back by a Redo over a newer role is what Undo takes', () => {
-    saber(); file(PID.ranger, 'Back'); same(undo(), 'goes'); ok(updateAccount(ACCT.ranger, { role: 'admin' })); same([redo(), has('Back')], ['goes', true])
-    same([undo(), has('Back'), accountById(ACCT.ranger)!.role, undo(), accountById(ACCT.ranger)!.role], ['goes', false, 'admin', 'goes', 'main'])
+  it.each(WHOM)('an input undone, then a newer role given %s: brought back by its Redo it is what Undo takes, the other man’s role left; his own role has ended the Redo (D4590), and is what Undo takes', who => {
+    saber(); file(PID.ranger, 'Back'); same(undo(), 'goes'); act(who, () => ok(updateAccount(ACCT.ranger, { role: 'admin' })))
+    if (redoOver(who)) return same([has('Back'), undo(), accountById(ACCT.ranger)!.role, undo()], [false, 'goes', 'main', 'Nothing to undo.'])
+    same([redo(), has('Back')], ['goes', true]); same([undo(), has('Back'), accountById(ACCT.ranger)!.role, undo()], ['goes', false, 'admin', 'Nothing to undo.'])
   })
 })

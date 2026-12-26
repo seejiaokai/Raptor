@@ -79,7 +79,7 @@ describe('guardrail 2 — no restore puts back a right whose man has moved since
     const u = globalUndo()
     expect(u.ok).toBe(false)
     expect(u.reason).toMatch(BLOCKED)
-    expect(u.reason, 'the next press named').toMatch(/Press Undo again for: /)
+    expect(u.reason, 'the step before it rests on this one, so no press is promised for it (D4611)').not.toMatch(/Press Undo again/)
     expect(rowsOf(ACCT.ranger), 'nothing put back, not even ended').toEqual([])
     expect(holds(ACCT.ranger, U150)).toBeUndefined()
     /* (batch 1's second half, §16 D7′: his own line follows the right it tells of — the right left out, "View of 150 ended"
@@ -87,7 +87,7 @@ describe('guardrail 2 — no restore puts back a right whose man has moved since
     expect(NOTICES.filter(n => String(n.to) === PID.ranger && isAcctNotice(n)).map(n => (n.what[0] as any).c), 'his line stays').toContain('viewEnd')
     /* the next press passes it over: it takes the step before it */
     const u2 = globalUndo()
-    expect(u2.reason ?? '', 'never the same refusal again').not.toMatch(/^Something else changed this after your action — it can’t be undone now\. Press Undo again for: .*View/)
+    expect(u2.reason, 'never the same refusal again').toBe('A later change touches the same thing and can’t be undone. Press Undo again for your older change: adding 150.')
   })
 
   it('removal → Undo → his move → Redo → Undo: the Redo takes it off, its Undo never puts it back, nothing half done', () => {
@@ -181,12 +181,12 @@ describe('guardrail 1 — a re-link puts back no right, and its Undo is blocked 
     expect(levelIn(ACCT.hunter, 'u149', '2026-07-17'), 'no access to 149 came back').not.toBe('admin')
   })
 
-  it('a right given since by Kestrel (150\'s admin): Saber\'s Undo is blocked for good, naming him; the next press names the step it takes', () => {
+  it('a right given since by Kestrel (150\'s admin): Saber\'s Undo is blocked for good, naming him; the next press asks the step before it', () => {
     relinked()
     remote(KESTREL, 'grant.set', () => { store.set(GRANT_PFX + 'gk1', { id: 'gk1', account: ACCT.hunter, unit: U150, level: 'view', from: '2026-07-15' }) })
     const u = globalUndo()
     expect(u.ok).toBe(false)
-    expect(u.reason).toMatch(/^Kestrel changed this after your action — it can’t be undone now\. Press Undo again for: /)
+    expect(u.reason).toBe('Kestrel changed this after your action — it can’t be undone now.')   // (the step before it rests on this one: no press is promised, D4611)
     expect(rowsOf(ACCT.hunter).map(g => g.unit), 'the right given since stands, on Viper\'s sign-in').toEqual([U150])
     const u2 = globalUndo()
     expect(u2.reason ?? '').not.toMatch(/^Kestrel changed this/)

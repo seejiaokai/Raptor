@@ -45,7 +45,6 @@ export interface UndoEntry {
   eligible: boolean         // false until the entry's module(s) are cut over (§7)
   undone: boolean
   undoneAt?: number         // monotonic stamp for the redo LIFO pick (R3-06)
-  since?: number            // the same clock: when it was made, or last brought back by a Redo (timeline.ts lastFirst)
   /* the seq of the restore that undid it — Redo's out-of-band barrier counts from here (D148; the change-recording plan
      B6.4: a change someone else made while the step stood undone refuses its redo, naming who) */
   undoneSeq?: number
@@ -64,10 +63,14 @@ export interface UndoEntry {
   stoodBefore?: { undo?: Record<string, unknown>; redo?: Record<string, unknown> }
   /* the text box a `sched.text` wrote (the envelope's `detail`) — Undo's words read it (describe.ts; B8) */
   detail?: string
-  /* an undone entry a later NEW change forked away from (§4.3: "any newer entry committed after
-     E's undo shares a key" — permanently, not only while that newer entry stands). It is never
+  /* an undone entry whose Redo a later NEW change ended, for good and not only while that change stands (his D4590; timeline.ts newChange). It is never
      redone and never blocks a redo (walk W3 F-w3-2, 24 Sep 26). Still `undone` for every other reader. */
   abandoned?: boolean
+  /* did it change who may do what (the `isAccess` hook, asked as it is recorded and as a child joins it)? */
+  access?: boolean
+  /* …and his later such change on another squadron, which ended it for good, Undo and Redo alike (his D4590; timeline.ts newChange). It stays in the list: older
+     steps on its records rest on it, and he is owed its note once. */
+  endedBy?: UndoEntry
   /* what he was told of it, the one thing kept of a refusal: said once, it is passed over while it stands (timeline.ts passedOver). `at`: how long the change
      stream was then. */
   told?: { undo?: Told; redo?: Told }

@@ -21,6 +21,7 @@ import { setStoredRowProbe, setStoredRowsWhole } from '../state/perms'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
+import { WHOM, act, redoOver, type Whom } from '../test-support/by-whom'
 import { _resetTimeline } from '../undo/timeline'
 import { ACCOUNTS_LIST, accountsLoad, addPersonAndAccount, accountByName, signIn, sessionFor, updateAccount, addAccount, setMaster } from '../state/accounts'
 import { NOTICES } from '../state/notices'
@@ -173,7 +174,7 @@ describe('PO2 / PO4 — the last admin who can sign in is never suspended or del
     expect(war('stiff')!.to).toBeNull()
   })
   // His ruling D4275 — ask him before changing: a last admin’s leave can still be approved while his Delete waits past its date.
-  it.each(['Undo', 'Redo'])('T-A5 D4275 — the last admin’s held Delete allows Approve, Undo and Redo, then blocks Approve and %s', direction => {
+  it.each<[string, Whom]>([['Undo', 'by himself'], ...WHOM.map((w): [string, Whom] => ['Redo', w])])('T-A5 D4275 — the last admin’s held Delete allows Approve, Undo and Redo, then blocks Approve and %s (the new admin added %s)', (direction, who) => {
     expect(updateAccount('acad2', { role: 'admin' })).toBeNull()
     expect(addAccount('heron@mail', 'her9', 'admin')).toBeNull()
     expect(setMaster(accountByName('heron@mail')!.id, true).ok).toBe(true)
@@ -217,7 +218,8 @@ describe('PO2 / PO4 — the last admin who can sign in is never suspended or del
       } else expect(globalUndo().ok).toBe(true)
       pending()
       expect(P(personId).deleted).toBeFalsy()
-      expect(addPersonAndAccount('mako', { cs: 'Mako', ini: 'MKO', seat: 'FCP', cat: 'IP' }, 'admin', TODAY, 'u142')).toBeNull()
+      expect(act(who, () => addPersonAndAccount('mako', { cs: 'Mako', ini: 'MKO', seat: 'FCP', cat: 'IP' }, 'admin', TODAY, 'u142'))).toBeNull()
+      if (direction === 'Redo' && redoOver(who)) return
       expect(signIn('mako', 'x').kind).toBe('ok')
       runPoOutcomes()
       raptorNotify()

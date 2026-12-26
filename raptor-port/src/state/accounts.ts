@@ -364,6 +364,9 @@ export function accountsLoad(): void {
 
 /* ---- reads ---- */
 export const accountByName = (name: any): Account | undefined => ACCOUNTS_LIST.find(a => a.name === normName(name))
+/** what his Role box says (Member, Admin, Master admin), of a sign-in or of a record of one; none, no sign-in. `today`: read as it stands, an admin who has moved squadron a
+ *  member of the one he joined (K3). */
+export const roleBoxWords = (a: any, today = false): string | null => (!a ? null : a.role !== 'admin' || (today && !a.master && !adminNow(a)) ? 'Member' : a.master ? 'Master admin' : 'Admin')
 export const accountById = (id: any): Account | undefined => ACCOUNTS_LIST.find(a => a.id === id)
 export const accountOfPid = (pid: any): Account | undefined => ACCOUNTS_LIST.find(a => a.pid === pid)
 export const requestByName = (name: any): AccessRequest | undefined => ACCESS_REQS.find(r => r.name === normName(name))
@@ -819,13 +822,13 @@ const ADMIN_LOCK = 'At least one admin must keep access'
 const ownAccount = (a: Account) => (SESSION && SESSION.user === a.id) || (me() != null && a.pid === me())
 
 /* the admin adds an account (D166 (1)); a request waiting under that name is answered */
-export function addAccount(nameIn: any, pid: string, role: AccountRole): string | null {
+export function addAccount(nameIn: any, pid: string, role: AccountRole, ask = false): string | null {
   if (!mayManageAccounts()) return 'Only an admin can add an account'
   const name = normName(nameIn)
   const bad = requestNotHis(requestByName(name)) || nameProblem(name) || pidProblem(pid) || otherSquadronProblem(pid) || (isAccountRole(role) ? null : 'Pick member or admin')
     /* (Q8 — D2730, D2806: an admin's account is given only by one who may make an admin of his squadron) */
     || (role === 'admin' ? makeAdminProblem(homeOn(pid, todayIso())) : null)
-  if (bad) return bad
+  if (bad || ask) return bad
   return commitIntent('account.add', null, () => {
     writeAccounts([...ACCOUNTS_LIST, adminRecFor({ id: newAccountId(), name, role, pid, on: true, ...newAccountStamp() })])
     if (requestByName(name)) writeReqs(ACCESS_REQS.filter(r => r.name !== name))
@@ -833,7 +836,7 @@ export function addAccount(nameIn: any, pid: string, role: AccountRole): string 
 }
 
 /* the admin changes an account: its sign-in name, role, puck, or switches it off / on */
-export function updateAccount(id: string, patch: { name?: any; role?: AccountRole; pid?: string; on?: boolean }): string | null {
+export function updateAccount(id: string, patch: { name?: any; role?: AccountRole; pid?: string; on?: boolean }, ask = false): string | null {
   if (!mayManageAccounts()) return 'Only an admin can change an account'
   const a = accountById(id)
   if (!a) return 'That account is gone'
@@ -909,6 +912,7 @@ export function updateAccount(id: string, patch: { name?: any; role?: AccountRol
   if (next.name !== a.name) { const q = makeAdminOfStep(list, rowsA); if (q) return q }
   const locked = lockProblem(list, undefined, rowsA)
   if (locked) return locked
+  if (ask) return null
   /* a sign-in name taken by a rename answers a request waiting under it, as adding an
      account does (Fable's scenario read, 26 Sep 26: the request stayed listed, could never
      be approved — "already has an account" — and kept the Admin tab's count up) */
@@ -979,9 +983,11 @@ export function setMaster(id: string, on: boolean): { ok: boolean; message?: str
    admin of his own squadron's, a request waiting under the new name only an admin of its squadron's — §15 D12 — and the
    name free) before anything is written, and answers that request in this command, as updateAccount's rename does. */
 export type AccessLine = 'none' | 'view' | 'plan'
+/* `ask`, here and on the other doors that take it: would this door take it? Answered by its own checks, nothing saved (state/undo-ended.ts: a note never sends him to a page
+   that would refuse him) */
 export interface AccessSave { role?: AccountRole; master?: boolean; grants?: Readonly<Record<string, AccessLine>>; name?: any }
 const lineLevel = (l: AccessLine): GrantLevel | null => (l === 'plan' ? 'admin' : l === 'view' ? 'view' : null)
-export function saveAccess(id: string, want: AccessSave): string | null {
+export function saveAccess(id: string, want: AccessSave, ask = false): string | null {
   if (!mayManageAccounts()) return 'Only an admin can change an account'
   const a = accountById(id)
   if (!a) return 'That account is gone'
@@ -1054,6 +1060,7 @@ export function saveAccess(id: string, want: AccessSave): string | null {
   if (nameCh) { const q = makeAdminOfStep(list, rowsA); if (q) return q }
   const locked = lockProblem(list, undefined, rowsA)
   if (locked) return locked
+  if (ask) return null
   const accountCh = roleCh || masterCh || nameCh
   const answered = nameCh && !!requestByName(nameAfter)
   /* (his own due moves told first — acctlines.ts tellMovesFirst: a role rewritten here loses "Made a member: you moved
