@@ -21,12 +21,15 @@
 
 | Surface | Shows it | Same number as the list | Walked here |
 |---|---|---|---|
-| The day's heading, Edit Schedule, PC and phone | | | |
-| The day details panel (ⓘ) | | | |
-| "To go out": its tab, its heading, its lines | | | |
-| The amendment's stored number | | | |
-| The Scheduler Board's heading | | | |
-| The sign-off line, the Amendments panel, the publish message, "Discard N edits", the plan-switch message | | | |
+| The day's heading, Edit Schedule, PC and phone | has it | yes, one function (`dayShownPendCount`) | PC: every case. The phone's heading: no |
+| The day details panel (ⓘ) | has it | yes, the same | every case |
+| "To go out": its tab, its heading, its lines | has it | it is the list | every case, PC and phone |
+| The amendment's stored number | has it (`units`) | yes, the list's length at the press | every case: published, the number read back. By the app's own function, not the button |
+| The Scheduler Board's heading | has it | yes, the same as the day's heading | D4205's cases |
+| The sign-off line | has it | yes, the same | no: tests only (`pendprint.test.tsx` `everywhere`) |
+| The Amendments panel, "All changes" by day | has it | yes, the list's length | the panel: seen agreeing in the own-hours picture (Wed, 2 changes); "All changes": by reading |
+| "Discard N edits", the plan-switch message | must not match: they say what a load would lose, not what waits (D4165) | its own count, tested against the list | no: tests only |
+| The live schedule, a member's page, an older version | must not: nothing waits there (D109) | none drawn | no: tests only |
 
 ## The five sizing lines
 
