@@ -18,7 +18,6 @@ import { validate } from './validate'
 import { availByWave, dayEngaged, dayOff, dayTasked, personBusy } from './avail'
 import { makeStandalone } from './waves'
 import { blockFromTpl } from './dutytpl'
-import { dayOilSpans } from './oil'
 import { availableFor } from '../leavewar/sync'
 import { initStore as lwInitStore, setPeople } from '../leavewar/state/store'
 import { memoryBackend } from '../leavewar/state/storage'
@@ -182,18 +181,18 @@ describe('D2858 — standing by beside something else that day', () => {
 })
 
 describe('D2858 — what it does not change', () => {
-  for (const [how, set, from] of [
-    ['its B typed', (f: any) => { f.br = '18:00' }, 1080],
-    ['its R typed', (f: any) => { f.rl = '18:30' }, 1110],
-    ['its row ticked Flies', (f: any) => { f.aircraft[0].fly = true }, 1140],
-  ] as const) it(`a standby row that flies (${how}) is a flight, and its desk a duty: both tasked, their hours busy, his from the B or R typed (D1120, D1997, D1045)`, () => {
+  for (const [how, set] of [
+    ['its B typed', (f: any) => { f.br = '18:00' }],
+    ['its R typed', (f: any) => { f.rl = '18:30' }],
+    ['its row ticked Flies', (f: any) => { f.aircraft[0].fly = true }],
+  ] as const) it(`a standby row that flies (${how}) is a flight, and its desk a duty: both tasked, their hours busy (D1120, D1997)`, () => {
     twoWaves(); set(standby('avalon', 'split', ['19:00', '23:00']).formations[0]); desk('avalon', 'bane')
     const f = figures()
     expect(f.tasked).toEqual(['bane', 'pump', 'split', 'stiff'])
     expect(f.allDay).toEqual(allBut('bane', 'pump', 'split', 'stiff'))
     expect(band(f, 'AM'), 'free of both in the morning').toEqual(['bane', 'pump', 'split'])
     expect(band(f, 'AVALON'), 'and held through their own band').toEqual(['pump', 'stiff'])
-    expect((personBusy as any)(day(), 'split', true), 'from its B or R; a row only ticked, from START').toEqual([[from, 1380]])
+    expect((personBusy as any)(day(), 'split', true)).toEqual([[1140, 1380]])
     expect((personBusy as any)(day(), 'bane', true)).toEqual([[1140, 1860]])
   })
   it('a cancelled standby row, a cancelled shift and a cancelled desk row task nobody', () => {
@@ -250,186 +249,6 @@ describe('D2858 — what it does not change', () => {
   })
 })
 
-/* [STANDBY-FLIES-STRIP-START] (26 Dec 26; the agent's reading, READING D1045 — "When time like brief and rally is typed it's
-   treated like a jet that's flying"): a standby man whose line flies was offered in the wave he is briefing through, for
-   the strip held him from START alone. */
-describe('D1045 — a standby line that flies holds its man, on the strip, from the earliest of its R, B and START to its END', () => {
-  /* the case walked: a first wave from 07:00, and a second in at 13:45 whose jets fly 16:45–18:10 */
-  const theDay = () => { day().waves.push(flying('1st wave', '10:00', '11:00', 'stiff'), flying('2nd wave', '16:45', '18:10', 'pump', ['13:45 IN TIME'])) }
-  const line = (kind: string, id: string, hours: [string, string] | undefined, o: any) => {
-    const f = standby(kind, id, hours).formations[0]; Object.assign(f, o); return f
-  }
-  /* the bands he is offered in */
-  const at = (id = 'split') => figures().waves.filter(([, who]: [string, string[]]) => who.includes(id)).map(([l]: [string, string[]]) => l)
-  const busy = (id = 'split') => personBusy(day(), id, true)
-
-  it('AVALON 19:00–07:00: with B 15:00, with R 15:00, or with the two, he leaves the 2nd wave (13:45–19:00) and stays in the 1st', () => {
-    theDay(); const f = line('avalon', 'split', undefined, {})
-    const bands = () => availByWave(day()).wins.map((w: any) => [w.label, w.s, w.e])
-    const asDrawn = [['1st wave', 0, 825], ['2nd wave', 825, 1140], ['AVALON', 1140, 1440]]
-    expect(bands()).toEqual(asDrawn)
-    for (const o of [{ br: '15:00', rl: '' }, { br: '', rl: '15:00' }, { br: '17:00', rl: '15:00' }, { br: '15:00', rl: '17:00' }]) {
-      Object.assign(f, o)
-      expect(at(), JSON.stringify(o)).toEqual(['1st wave'])
-      expect(busy(), JSON.stringify(o)).toEqual([[900, 1860]])
-      expect(bands(), 'the bands themselves stay as drawn').toEqual(asDrawn)
-    }
-  })
-  it('a row only ticked, nothing typed, is held from START: still offered in the 2nd wave', () => {
-    theDay(); line('avalon', 'split', undefined, {}).aircraft[0].fly = true
-    expect(at()).toEqual(['1st wave', '2nd wave'])
-    expect(busy()).toEqual([[1140, 1860]])
-  })
-  it('its SPARE rows and its rear seats too; a B that is no time is nothing typed', () => {
-    theDay(); const f = line('avalon', '', undefined, { br: '15:00' })
-    f.aircraft[2].p = 'split'; f.aircraft[1].w = 'bane'
-    expect([at('split'), at('bane')]).toEqual([['1st wave'], ['1st wave']])
-    f.br = 'TBD'
-    expect(busy(), 'he only stands by again').toEqual([])
-  })
-  it('BB, and an SC MAIN and SPARE: the same', () => {
-    theDay(); line('bb', 'split', ['19:30', '23:00'], { rl: '16:00' })
-    expect(busy()).toEqual([[960, 1380]])
-    expect(at()).toEqual(['1st wave'])
-    const w: any = makeStandalone('sc'); w.formations[1].br = '11:00'
-    w.formations[1].aircraft[0].p = 'bane'; w.formations[1].aircraft[2].p = 'stuff'; day().waves.push(w)
-    for (const id of ['bane', 'stuff']) expect(busy(id), id).toEqual([[660, 1140]])
-  })
-  it('a B or R later than START never shortens it; a B of the evening before (START 01:00) reaches back over midnight', () => {
-    line('avalon', 'split', undefined, { br: '20:00', rl: '21:00' })
-    expect(busy()).toEqual([[1140, 1860]])
-    line('bb', 'bane', ['01:00', '05:00'], { br: '22:00' })
-    expect(busy('bane')).toEqual([[-120, 300]])
-  })
-  it('a cancelled line or row is not work, whatever is typed on it (D1045, D1046)', () => {
-    theDay(); const f = line('avalon', 'split', undefined, { br: '15:00' })
-    f.aircraft[0].cx = 'wx'
-    expect(busy()).toEqual([])
-    expect(figures().allDay).toContain('split')
-    delete f.aircraft[0].cx; f.cx = 'wx'
-    expect(busy()).toEqual([])
-    expect(figures().allDay).toContain('split')
-  })
-  it('its desk keeps the hours of its own row (D1997)', () => {
-    line('avalon', 'split', undefined, { br: '15:00' }); desk('avalon', 'bane')
-    expect(busy('bane')).toEqual([[1140, 1860]])
-  })
-})
-
-/* THE REDESIGN ([STANDBY-FLIES-STRIP-START], 26 Dec 26). The first cure held him from his B and asked that against the
-   bands. A band runs from a wave's in-time to the next wave's in-time, and a standby wave's starts at its START: so his B
-   always fell inside the band before his own, and he was struck from that whole wave, even one landed and out of its kit
-   before he briefed. The mirror, older: under the standby wave's own band (START to the end) were named crew still flying
-   at its B. Where a standby line that flies is in the question, on either side, the strip now asks what the wave really
-   occupies: a flying wave from its in-time to its last landing and kit off, a standby wave from its earliest R, B or START
-   to its latest END. A day with no standby line that flies reads its bands alone, as before. */
-describe('D1045 — a man on a standby line that flies is offered exactly the waves he can fly, and the wave only crew who can make it', () => {
-  /* 1st wave: in 06:00, flies 08:00–09:30, kit off 10:00. 2nd wave: in 11:00, flies 13:00–14:30, kit off 15:00 */
-  const theDay = () => { day().waves.push(flying('1st wave', '08:00', '09:30', 'stiff', ['06:00 IN TIME']), flying('2nd wave', '13:00', '14:30', 'pump', ['11:00 IN TIME'])) }
-  const line = (kind: string, id: string, hours: [string, string] | undefined, o: any) => {
-    const f = standby(kind, id, hours).formations[0]; Object.assign(f, o); return f
-  }
-  const at = (id = 'split') => figures().waves.filter(([, who]: [string, string[]]) => who.includes(id)).map(([l]: [string, string[]]) => l)
-  const bands = () => availByWave(day()).wins.map((w: any) => [w.label, w.s, w.e])
-
-  it('AVALON 19:00–07:00, his B before, inside and after the other wave\'s flying; R earlier than B; the hours beside each wave never move', () => {
-    theDay(); const f = line('avalon', 'split', undefined, {})
-    const asDrawn = [['1st wave', 0, 660], ['2nd wave', 660, 1140], ['AVALON', 1140, 1440]]
-    const cases: [any, string[], string][] = [
-      [{ br: '17:00', rl: '' }, ['1st wave', '2nd wave'], 'B after the 2nd wave is down and out of its kit (15:00): he can fly both'],
-      [{ br: '15:00', rl: '' }, ['1st wave', '2nd wave'], 'B at the minute its kit is off: still both'],
-      [{ br: '14:45', rl: '' }, ['1st wave'], 'B while its kit is coming off'],
-      [{ br: '14:00', rl: '' }, ['1st wave'], 'B while it flies'],
-      [{ br: '12:00', rl: '' }, ['1st wave'], 'B between its in-time and its take-off'],
-      [{ br: '10:30', rl: '' }, ['1st wave'], 'B before its in-time, after the 1st wave\'s kit is off (10:00)'],
-      [{ br: '09:45', rl: '' }, [], 'B while the 1st wave\'s kit is coming off: neither'],
-      [{ br: '17:00', rl: '12:00' }, ['1st wave'], 'R earlier than B: the R holds him'],
-      [{ br: '12:00', rl: '17:00' }, ['1st wave'], 'B earlier than R: the B holds him'],
-      [{ br: '17:00', rl: '16:00' }, ['1st wave', '2nd wave'], 'both after its kit is off'],
-    ]
-    for (const [o, want, why] of cases) {
-      Object.assign(f, o)
-      expect(at(), why).toEqual(want)
-      expect(bands(), 'the bands, which the hours beside each wave are printed from').toEqual(asDrawn)
-      /* the 1st wave's own man, kit off 10:00: the 2nd wave by its band, as before; the AVALON only where its B or R leaves him clear */
-      const first = Math.min(...[o.br, o.rl].filter(Boolean).map((t: string) => +t.slice(0, 2) * 60 + +t.slice(3)))
-      expect(at('stiff'), `${why}: the 1st wave's own man`).toEqual(first >= 600 ? ['2nd wave', 'AVALON'] : ['2nd wave'])
-    }
-  })
-  it('a row only ticked flies from START; nothing typed and no tick, he only stands by; a cancelled row or line is not work', () => {
-    theDay(); const f = line('avalon', 'split', undefined, {})
-    expect(figures().allDay, 'standing by').toContain('split')
-    f.aircraft[0].fly = true
-    expect(at(), 'ticked: 19:00–07:00, after both waves').toEqual(['1st wave', '2nd wave'])
-    /* a third wave flying inside his shift: its band is 17:00–19:00, clear of him, and the band alone would offer him */
-    day().waves.push(flying('3rd wave', '20:00', '21:30', 'bullet', ['17:00 IN TIME']))
-    expect(at(), 'ticked, and a wave that flies inside his shift').toEqual(['1st wave', '2nd wave'])
-    delete f.aircraft[0].fly; f.br = '17:00'; f.aircraft[0].cx = 'wx'
-    expect(figures().allDay, 'his row cancelled').toContain('split')
-    delete f.aircraft[0].cx; f.cx = 'wx'
-    expect(figures().allDay, 'his line cancelled').toContain('split')
-  })
-  it('the mirror: under a standby wave that flies, only crew who are clear from its B to its END', () => {
-    /* the 2nd wave here flies 16:45–18:10, kit off 18:40; the AVALON's seats are empty */
-    day().waves.push(flying('1st wave', '10:00', '11:00', 'stiff'), flying('2nd wave', '16:45', '18:10', 'pump', ['13:45 IN TIME']))
-    const f = line('avalon', '', undefined, {})
-    expect(band(figures(), 'AVALON'), 'it does not fly: its band, 19:00 to the end, as before').toEqual(['pump', 'stiff'])
-    f.br = '15:00'
-    expect(band(figures(), 'AVALON'), 'B 15:00: pump is still flying at 15:00').toEqual(['stiff'])
-    f.br = '18:40'
-    expect(band(figures(), 'AVALON'), 'B at the minute his kit is off').toEqual(['pump', 'stiff'])
-    f.br = ''; f.aircraft[1].fly = true; f.aircraft[1].p = 'bane'
-    expect(band(figures(), 'AVALON'), 'a row ticked: the wave flies from START').toEqual(['pump', 'stiff'])
-    /* a morning course ends at 12:00; a meeting runs 08:00–09:00 the same day: neither touches 19:00–07:00 */
-    day().ground.push({ prog: 'MEETING', who: 'bullet', str: '08:00', end: '09:00' })
-    expect(band(figures(), 'AVALON')).toEqual(['bullet', 'pump', 'stiff'])
-  })
-  it('two standby waves that fly: each man is asked against the other wave\'s own hours', () => {
-    theDay(); line('avalon', 'split', undefined, { br: '17:00' })
-    const bb = line('bb', 'bane', ['15:30', '16:45'], { rl: '15:15' })
-    expect(at('split'), 'the BB is done at 16:45, his B is 17:00').toEqual(['1st wave', '2nd wave', 'BB'])
-    expect(at('bane'), 'his R is 15:15, after the 2nd wave\'s kit is off; the AVALON\'s B is after his END').toEqual(['1st wave', '2nd wave', 'AVALON'])
-    bb.ld = '18:00'
-    expect(at('split'), 'the BB now runs past his B').toEqual(['1st wave', '2nd wave'])
-    expect(at('bane')).toEqual(['1st wave', '2nd wave'])
-  })
-  it('over midnight: a wave landing after midnight, and a B of the evening before', () => {
-    /* a night wave in at 19:30, flying 22:30–00:15, kit off 00:45 */
-    day().waves.push(flying('1st wave', '08:00', '09:30', 'stiff', ['06:00 IN TIME']), flying('NIGHT', '22:30', '00:15', 'pump', ['19:30 IN TIME']))
-    const f = line('bb', 'split', ['01:30', '05:00'], { br: '00:50' })
-    expect(at(), 'BB 01:30–05:00 the same morning, its B 00:50: clear of both').toEqual(['1st wave', 'NIGHT'])
-    f.br = '23:00'
-    expect(personBusy(day(), 'split', true), 'a B of the evening before').toEqual([[-60, 300]])
-    expect(at()).toEqual(['1st wave', 'NIGHT'])
-    f.ld = '06:30'
-    expect(at(), 'his END now runs past the 1st wave\'s in-time').toEqual(['NIGHT'])
-    const av = line('avalon', 'bane', undefined, { br: '18:00' })
-    expect(at('bane'), 'AVALON 19:00–07:00 holds him through the night wave; the BB is over at 06:30').toEqual(['BB', '1st wave'])
-    av.br = '09:45'
-    expect(at('bane'), 'his B while the 1st wave is still out of its kit at 10:00').toEqual(['BB'])
-  })
-  it('a wave with no landing typed is asked to its assumed landing (D2046); one with no take-off yet keeps its band', () => {
-    day().waves.push(flying('1st wave', '08:00', '09:30', 'stiff', ['06:00 IN TIME']), flying('2nd wave', '13:00', '', 'pump', ['11:00 IN TIME']))
-    const f = line('avalon', 'split', undefined, { br: '14:30' })
-    expect(at(), 'assumed down 14:00, kit off 14:30').toEqual(['1st wave', '2nd wave'])
-    f.br = '14:15'
-    expect(at()).toEqual(['1st wave'])
-    day().waves[1].formations[0].to = ''
-    f.br = '17:00'
-    expect(at(), 'nothing says when it lands: its band, 11:00–19:00, as before').toEqual(['1st wave'])
-  })
-  it('an SC line with its B typed is one too; with nothing typed it reads the bands, as before', () => {
-    theDay()
-    const w: any = makeStandalone('sc'); w.formations[1].aircraft[0].p = 'split'; day().waves.push(w)   // PM, 13:00–19:00
-    const untyped = figures()
-    expect(untyped.waves.filter(([, who]) => who.includes('split')).map(([l]) => l), 'the bands: the 1st wave\'s and the SC\'s own both end before his shift starts at 13:00').toEqual(['1st wave', 'SC'])
-    w.formations[1].br = '10:00'
-    expect(at(), 'B 10:00, the minute the 1st wave\'s kit is off').toEqual(['1st wave'])
-    w.formations[1].br = '09:00'
-    expect(at(), 'B 09:00, while the 1st wave is in the air').toEqual([])
-  })
-})
-
 /* the real reader of those two questions. D2614 will count a man in his standby hours: the checks inside those
    hours change with it, the ones outside them do not. Until it is built ([ALL-AVAIL-STANDBY]) this is what a published day's
    ALL AVAIL, and its OIL, is worked out from */
@@ -446,16 +265,6 @@ describe('the ALL AVAIL crowd is not changed by D2858 (leavewar/sync.ts availabl
     expect(afternoon, 'the SPARE, 14:00–15:00').not.toContain('pump')
     expect(outside, 'the SPARE, 10:00–11:00').toContain('pump')
     expect(inHours, 'a man with nothing on').toContain('stiff')
-  })
-  it('a standby line that flies, its B or R typed: the crowd still holds him from START, and his OIL is as it was', () => {
-    const f = standby('avalon', 'split').formations[0]
-    const inCrowd = () => [[13, 14], [15, 16], [18, 19], [20, 21]].map(([s, e]) => crowd(s!, e!).includes('split'))
-    for (const o of [{ br: '', rl: '' }, { br: '15:00', rl: '' }, { br: '', rl: '15:00' }, { br: '17:00', rl: '15:00' }]) {
-      Object.assign(f, o)
-      expect(personBusy(day(), 'split'), JSON.stringify(o)).toEqual([[1140, 1860]])
-      expect(inCrowd(), JSON.stringify(o)).toEqual([true, true, true, false])
-      expect(dayOilSpans(day()).split, JSON.stringify(o)).toEqual([[o.br || o.rl ? 900 : 1140, 1860]])
-    }
   })
   it('a SANS man standing by on an AVALON line is on our programme, so he counts outside those hours; with nothing on he does not', () => {
     expect(crowd(10, 11), 'nothing on').not.toContain('krait')

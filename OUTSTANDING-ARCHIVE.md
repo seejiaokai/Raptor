@@ -9410,21 +9410,10 @@ In Edit quals with the page scrolled down, each heading in the pinned row under 
 **Low risk, LOOK.** Each note starts on a line of its own, not one paragraph: `onceEach` in `raptor-port/src/ui/html.ts` joins with a line break, the style keeps it (`.reporting-feedback`, `white-space:pre-line`). Tests: `raptor-port/src/ui/reportnote.test.tsx`, two failing first; `intimequiet.test.tsx` (also while typing) and `intimehide.test.tsx` now expect the line break where they expected a space (D4552).
 
 
-*Moved here 2026-12-26 by backlog-archive.mjs ([STANDBY-FLIES-STRIP-START]). Forward facts: `raptor-port/docs/engine-rules.md`.*
-
-### [STANDBY-FLIES-STRIP-START] Available crew offers a flying standby man during his own briefing (cloud walk 537, 23 Dec 26; older)
-**DONE 26 Dec 26, pull request 1070, live on his "merge live" (chat 598).**
-**What:** Thursday, Vandal on AVALON 19:00–07:00 with B 15:00: tasked, yet listed under "2nd wave 13:45–19:00", whose jets fly 16:45–18:10. The same with R typed.
-**Cause:** `engine/avail.ts personBusy` counts a standby shift from START and never reads B or R.
-**Fix:** for the strip only (`standbyFree`), busy from the earliest of R, B and START (`reporting.ts scReport`) to END; a row only ticked stays at START. Not for the ALL AVAIL crowd, which reads the same function and feeds OIL.
-**Tried in a scratch copy:** he leaves the 2nd wave. `avail`, `standbyflies` and `rulesfirst-2-standby` tests pass; two cases of `figures-standby-free.test.ts` pin the START and must change (D4503).
-**Size:** one line and tests. No picture. The agent's reading of D1045, told to him.
-
-
 *Moved here 2026-12-26 by backlog-archive.mjs ([SC-PICKER-TYPED-B]). Forward facts: `raptor-port/docs/engine-rules.md`.*
 
 ### [SC-PICKER-TYPED-B] The crew list and the warning judge an SC seat's crew rest differently (found 23 Dec 26, chat 538, a Fable's read of [SC-OLD-INTIME-LINE]'s design) — OPEN
-**DONE 26 Dec 26 with [STANDBY-FLIES-STRIP-START]: pull request 1070, live on his "merge live" (chat 598).**
+**DONE 26 Dec 26, alone (the strip item named below was taken out again and is open): pull request 1070, live on his "merge live" (chat 598).**
 **Built 26 Dec 26 (chat 598), with [STANDBY-FLIES-STRIP-START], on `claude/crew-strip-598`:** real for the first man on an empty standby line only; the walk: `raptor-port/docs/superpowers/briefs/2026-12-26-crew-strip-walk.md`.
 **What:** the crew list strikes an SC seat for crew rest from START where a B or R is typed early, while the warning reads the B. By reading only, the Fable about 75% sure; not reproduced. **Where:** `raptor-port/src/engine/avail.ts` (`slotBarNow`). **To do:** a failing test first; crew rest, so high risk. **Context:** `D:/raptor-work/538/job3-design.md`, its last section.
 

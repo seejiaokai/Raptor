@@ -1634,14 +1634,7 @@ flagged correctly and still swept the man out of the crew palette.
   (owner, 8 Sep 26: "don't pad"). The strip was the one reader still padding
   a standalone SC/AVALON/BB shift, so an SC man read busy ~90 min wider on
   the strip than the engine reserved him; now it agrees with `slotRules`
-  and `events.ts`. Pinned in `avail.test.ts`. **A standby line that flies holds its man on the strip from the earliest
-  of its R, B and START (`scReport`) to its END** (`[STANDBY-FLIES-STRIP-START]`, 26 Dec 26, the agent's reading,
-  READING D1045); a row only ticked stays at START. **And where such a line is in the question, its man or its wave, the strip
-  asks the wave's real hours, not its band** (`avail.ts waveHours`): a flying wave from its in-time to its last landing and kit off,
-  a standby wave from its earliest R, B or START to its END. A band runs to the next wave's in-time and a standby wave's starts at
-  START, so a B always fell inside the band before: with B 17:00 he was struck from a 2nd wave down by 14:30 (redesigned 26 Dec 26).
-  Every other man and wave is asked the band, as before; the hours printed beside a wave's name are the band's.
-  Asked with `standbyFree` only: the ALL AVAIL crowd still reads START. Pinned in `figures-standby-free.test.ts`.
+  and `events.ts`. Pinned in `avail.test.ts`.
 - **`slotBar`'s filter chain, in order**: skip on a spare post if `canSpare`;
   skip a non-flying key if `canWork`; then the overlap. **The order of the
   last one is load-bearing** — an all-day absence, or one `awayAllDay` cannot

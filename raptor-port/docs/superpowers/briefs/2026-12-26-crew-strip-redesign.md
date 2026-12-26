@@ -1,3 +1,5 @@
+**NOT IN THE APP (26 Dec 26): built, failed by a fresh reader (SC's two shifts read as one block), taken out. The code: `claude/strip-hours-598`. What is next: the backlog, [STANDBY-FLIES-STRIP-START].**
+
 # The Available crew strip and a standby line that flies: the redesign
 
 Chat 598, 26 Dec 26. Designer: a fresh Fable 5.2 on high thinking, who wrote none of the first fix (D4340).
