@@ -344,9 +344,10 @@ function people(before: Day[], after: Day[], di: number, spoken: Set<string>, gi
     // It is said only where nothing else about the row is.
     const input = key.startsWith('g:') && inputs.has(key.split('.')[1])
     if (kept && (input ? same && !spoken.has(item) : same || reordered)) {
-      // It names nobody: to the first person standing there, never an empty cell.
-      const first = current.length ? posKey(current[0].at, after) : null
-      result.push({ item: place, aspect: 'order', jump: unique([...(first ? [first] : []), ...placeJump(place, after)]), keys: keysOf(place),
+      // It names nobody: where the place's first cell is empty now, to the
+      // first person still standing there.
+      const to = placeJump(place, after), stand = current.map(x => posKey(x.at, after)!)
+      result.push({ item: place, aspect: 'order', jump: stand.length && !stand.includes(to[0]) ? unique([stand[0], ...to]) : to, keys: keysOf(place),
         boxes: [orderBox(posKey(place, after)!, old.map(x => x[1]), live.map(x => x[1]))] })
     }
   }

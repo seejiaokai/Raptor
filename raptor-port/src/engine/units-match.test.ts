@@ -1,7 +1,9 @@
 /* [DRAFT-COUNT-HANDOVER] step 1: every worked case of the matching design
    (docs/superpowers/briefs/2026-12-22-draft-count-step1-matching-design-chosen.md and the one it stands on), both ways.
    EACH LINE IS COMPARED WHOLE, its item, kind, boxes, jump and keys in one string, and only whole lines are sorted: an
-   earlier check sorted them apart from each other, and two lines with their jumps exchanged passed it. */
+   earlier check sorted them apart from each other, and two lines with their jumps exchanged passed it.
+   (27 Dec 26, as the count joined the two-squadron work: in 15 of the lines the places a tap tries have one more in front, the cell
+   the person who left stood in, or the first person standing where a new order left the first cell empty: D733. Nothing else of a line moved.) */
 import { expect, it } from 'vitest'
 import { canonicalDiff } from './canonical'
 import { trCounts } from './lineup'
@@ -77,7 +79,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
   ]],
   ['D4165 D4166 P2 first ALL off, two swapped', one(ALL, R, ALL, B), one('', B, ALL, R),
   [
-    'order a:2.a.L | a:2.0.L ["all","bane","all","slash"]>["","slash","all","bane"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'order a:2.a.L | a:2.0.L ["all","bane","all","slash"]>["","slash","all","bane"] | a:2.0.1 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
     'who/out ap:2.a.prog | a:2.0.0* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
   ], [
     'order a:2.a.L | a:2.0.L ["","slash","all","bane"]>["all","bane","all","slash"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
@@ -85,7 +87,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
   ]],
   ['D4165 D4166 P3 the same with ALL AVAIL', one(AA, R, AA, B), one('', B, AA, R),
   [
-    'order a:2.a.L | a:2.0.L ["allavail","bane","allavail","slash"]>["","slash","allavail","bane"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'order a:2.a.L | a:2.0.L ["allavail","bane","allavail","slash"]>["","slash","allavail","bane"] | a:2.0.1 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
     'who/out ap:2.a.prog | a:2.0.0* allavail> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
   ], [
     'order a:2.a.L | a:2.0.L ["","slash","allavail","bane"]>["allavail","bane","allavail","slash"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
@@ -103,7 +105,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'who/in ap:2.a.prog | a:2.0.3 >all | a:2.0.3 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
   ], [
     'order a:2.a.L | a:2.0.L ["pike","all","slash","all"]>["slash","all","pike"] | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
-    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.3 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
   ]],
   ['D4165 D4166 P6 two more ALLs, no new order', one(B, ALL), one(ALL, ALL, B, ALL),
   [
@@ -111,12 +113,12 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'who/in ap:2.a.prog | a:2.0.3 >all | a:2.0.3 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
   ], [
     'who/out ap:2.a.prog | a:2.0.0* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
-    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.3 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
   ]],
   ['D4165 D4166 P7 closing up over an ALL that reads the same', one(K, ALL, R, ALL), one(R, ALL),
   [
     'who/out ap:2.a.prog | a:2.0.0* pike> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
-    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
+    'who/out ap:2.a.prog | a:2.0.3* all> | a:2.0.3 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
   ], [
     'who/in ap:2.a.prog | a:2.0.0 >pike | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
     'who/in ap:2.a.prog | a:2.0.3 >all | a:2.0.3 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.a.3',
@@ -161,7 +163,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'who/out dr:2.b.d.role | d:2.0.0 bane> | d:2.0.0 dr:2.0.0.role | d:2.b.d',
   ], [
     'who/in dr:2.b.d.role | d:2.0.0 >bane | d:2.0.0 dr:2.0.0.role | d:2.b.d',
-    'who/out dr:2.b.d.role | d:2.0.0.x1* pike> | d:2.0.0.x0 d:2.0.0 dr:2.0.0.role | d:2.b.d.x0 d:2.b.d.x1',
+    'who/out dr:2.b.d.role | d:2.0.0.x1* pike> | d:2.0.0.x1 d:2.0.0.x0 d:2.0.0 dr:2.0.0.role | d:2.b.d.x0 d:2.b.d.x1',
   ]],
   ['D4166 S3 sim seats become a passenger list', sim({ p: R, w: '' }), sim({ pax: [B] }),
   [
@@ -229,7 +231,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
   ], [
     'order mov:2.programme | mov:2.programme ["z","y","x"]>["x","y","z"] |  | ',
     'who/move ap:2.x.prog | a:2.0.1* all> + a:2.0.0 >all | a:2.0.0 ap:2.0.prog | a:2.z.0 a:2.z.1 a:2.x.0',
-    'who/out ap:2.y.prog | a:2.1.1* all> | a:2.1.0 ap:2.1.prog | a:2.y.0 a:2.y.1',
+    'who/out ap:2.y.prog | a:2.1.1* all> | a:2.1.1 a:2.1.0 ap:2.1.prog | a:2.y.0 a:2.y.1',
   ]],
   ['D109 D4166 M5 copies beside an added row', prog(P('b', ALL, '', ALL), P('c', '', ALL, R)), prog(P('b', ALL, B, AA), P('a', '', ALL, B)),
   [
@@ -242,15 +244,15 @@ const cases: [string, Day, Day, string[], string[]][] = [
     whole('add', 'c', 1, '', 'all', 'bane'),
     whole('remove', 'a', 1, '', 'all', 'slash'),
     'who/move ap:2.b.prog | a:2.1.1* all> + a:2.0.2 >all | a:2.0.2 a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1 a:2.a.2 a:2.b.0 a:2.b.1 a:2.b.2',
-    'who/out ap:2.b.prog | a:2.0.1* slash> | a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
-    'who/out ap:2.b.prog | a:2.0.2* allavail> | a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/out ap:2.b.prog | a:2.0.1* slash> | a:2.0.1 a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/out ap:2.b.prog | a:2.0.2* allavail> | a:2.0.2 a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
   ]],
   ['D109 D4166 M6 several stay per placeholder', prog(P('a', ALL), P('b', AA, B, ALL), P('c', B), P('d', AA, B), P('e', AA, R)), prog(P('b', ALL), P('c', '', AA), P('d', R, ALL), P('e', '', '', ALL), P('a', R, ALL)),
   [
     'order mov:2.programme | mov:2.programme ["a","b","c","d","e"]>["b","c","d","e","a"] |  | ',
     'who/move ap:2.a.prog | a:2.4.1* bane> + a:2.4.0 >bane | a:2.4.0 ap:2.4.prog | a:2.e.0 a:2.e.1 a:2.e.2 a:2.a.0 a:2.a.1',
     'who/move ap:2.c.prog | a:2.1.0* allavail> + a:2.1.1 >allavail | a:2.1.1 a:2.1.0 ap:2.1.prog | a:2.b.0 a:2.b.1 a:2.b.2 a:2.c.0 a:2.c.1',
-    'who/out ap:2.b.prog | a:2.1.1* slash> | a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
+    'who/out ap:2.b.prog | a:2.1.1* slash> | a:2.0.1 a:2.0.0 ap:2.0.prog | a:2.b.0 a:2.b.1 a:2.b.2',
     'who/out ap:2.c.prog | a:2.2.0* slash> | a:2.1.0 ap:2.1.prog | a:2.c.0 a:2.c.1',
     'who/replace ap:2.d.prog | a:2.2.0 allavail>bane | a:2.2.0 ap:2.2.prog | a:2.d.0 a:2.d.1',
     'who/replace ap:2.d.prog | a:2.2.1 slash>all | a:2.2.1 a:2.2.0 ap:2.2.prog | a:2.d.0 a:2.d.1',
@@ -598,7 +600,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'who/move ap:2.c.prog | a:2.0.0* all> + a:2.2.0 >all | a:2.2.0 ap:2.2.prog | a:2.a.0 a:2.a.1 a:2.c.0 a:2.c.1',
     'who/move ap:2.c.prog | a:2.4.0* bane> + a:2.2.1 >bane | a:2.2.1 a:2.2.0 ap:2.2.prog | a:2.e.0 a:2.e.1 a:2.c.0 a:2.c.1',
     'who/move ap:2.d.prog | a:2.1.0* pike> + a:2.3.0 >pike | a:2.3.0 ap:2.3.prog | a:2.b.0 a:2.d.0 a:2.d.1',
-    'who/out ap:2.e.prog | a:2.4.1* allavail> | a:2.4.0 ap:2.4.prog | a:2.e.0 a:2.e.1',
+    'who/out ap:2.e.prog | a:2.4.1* allavail> | a:2.4.1 a:2.4.0 ap:2.4.prog | a:2.e.0 a:2.e.1',
     'who/replace ap:2.a.prog | a:2.0.1* bane> + a:2.0.0 >pike | a:2.0.0 ap:2.0.prog | a:2.a.0 a:2.a.1',
     'who/replace ap:2.d.prog | a:2.3.0* all> + a:2.3.1 >pike | a:2.3.1 a:2.3.0 ap:2.3.prog | a:2.d.0 a:2.d.1',
   ], [
@@ -790,13 +792,13 @@ const cases: [string, Day, Day, string[], string[]][] = [
   [
     'who/in gr:2.g.prog | g:2.0.x1 >pike | g:2.0.x1 g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
   ], [
-    'who/out gr:2.g.prog | g:2.0.x1* pike> | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
+    'who/out gr:2.g.prog | g:2.0.x1* pike> | g:2.0.x1 g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
   ]],
   ['D4165 F1n the row becomes kept, Pike joins, no id', bare(I()), bare(I({ who: B, more: [R, K], kept: true })),
   [
     'who/in gr:2.0.prog | g:2.0.x1 >pike | g:2.0.x1 g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
   ], [
-    'who/out gr:2.0.prog | g:2.0.x1* pike> | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
+    'who/out gr:2.0.prog | g:2.0.x1* pike> | g:2.0.x1 g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
   ]],
   ['D4165 F2 the row gains its source, reordered', I({ src: undefined }), I(swap),
   [
@@ -874,13 +876,13 @@ const cases: [string, Day, Day, string[], string[]][] = [
   [
     'who/in gr:2.g.prog | g:2.0.x1 >pike | g:2.0.x1 g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
   ], [
-    'who/out gr:2.g.prog | g:2.0.x1* pike> | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
+    'who/out gr:2.g.prog | g:2.0.x1* pike> | g:2.0.x1 g:2.0.x0 g:2.0 gr:2.0.prog | g:2.g g:2.g.x0 g:2.g.x1',
   ]],
   ['D4165 F8n off, back, and one more, no id', bare(I()), bare(I({ who: B, more: [R, K] })),
   [
     'who/in gr:2.0.prog | g:2.0.x1 >pike | g:2.0.x1 g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
   ], [
-    'who/out gr:2.0.prog | g:2.0.x1* pike> | g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
+    'who/out gr:2.0.prog | g:2.0.x1* pike> | g:2.0.x1 g:2.0.x0 g:2.0 gr:2.0.prog | g:2.0 g:2.0.x0 g:2.0.x1',
   ]],
   ['D4165 F9 reordered beside two other rows dragged', beside({}, G('h', '09:00'), G('k', '09:00')), beside(swap, G('k', '09:00'), G('h', '09:00')),
   [
