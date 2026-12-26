@@ -23,7 +23,7 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 *So when we build it:* one job for all that is due, never one for each posting. Every step can safely run twice; "done" is marked last. The job must tell somebody when it fails: Microsoft mostly sends only a weekly email.
 
 **Teams messages: Works in this way.** Each message our practice page saved was sent by one job within 3 to 23 seconds: to one person and to a group chat, by Microsoft's robot and by an ordinary account. Your locked iPhone showed all the words, and the link at the end opened the app. A message muted in the app was never sent; the others still came. Thirty at once all arrived: by the account in 33 seconds, by the robot in 5 minutes 24. The robot's messages come from "Workflows", the account's from the account's own name. A Yes/No question in Teams, started by hand, worked too, but the phone said only "Card".
-*So when we build it (decided, D4602):* TALON decides who is told and saves the finished sentence, ending with the link; one job sends it, always from one account named "TALON", and the words name who acted. Questions are answered in TALON. A muted message stays in TALON's bell and never reaches the job. The first tap on a link asks each person which browser to use, and may ask which Microsoft account. A link to the exact question is not tried.
+*So when we build it (decided, D4603):* TALON decides who is told and saves the finished sentence, ending with the link; one job sends it, always from one account named "TALON", and the words name who acted. No group chat: squadron news goes to each person. Questions are answered in TALON. A muted message stays in TALON's bell and never reaches the job. The first tap on a link asks each person which browser to use, and may ask which Microsoft account. A link to the exact question is not tried.
 
 **Photos and PDFs: Works in this way.** Six of six files, up to 8 MB, came back exactly the same, in 1.4 seconds at most. Microsoft still calls this "preview": not finished. A 3.8 MB test photo shrank to a readable 0.26 MB.
 *So when we build it:* shrink photos first. Show files a new way: Microsoft's usual safety rules blocked TALON's present one.
@@ -94,7 +94,7 @@ Most of this is built when TALON moves to the database. Each new screen or butto
 | Two people on one day | Nothing holds a day | One edits, the others read. Freed after 30 minutes with no change, by Done editing or sign-out | Decided |
 | Postings out | Happen when somebody opens TALON | A job at Microsoft does them on the day, and any overdue* | Tried with a practice job, works |
 | Notifications | The bell in TALON | The bell, and the same message in Teams, to the same person, with a link to TALON | Decided; tried, works |
-| Day published or amended | The bell says nothing | One message in the squadron's group chat; none to a person | Decided; tried, works |
+| Day published or amended | The bell says nothing | One short message to each person in the squadron, which he can mute; no group chat | Decided; one to a person tried, works |
 | Photos | Kept as they are, up to 8 MB | Saved as a medium JPEG, longer side at most 2,000 pixels | Decided; needs no database* |
 | Word search | Looks through everything | Recent months first, then "Search older" | Decided |
 | Old data and files | Stay, but an admin can clear old calendar pucks and day notes | Archived by period; deleted up to a chosen date*. No Undo for a delete | Decided |
@@ -125,7 +125,8 @@ From Microsoft's pages; the 2,000 is from your IT side.
 - Master admins, admins, members (D1971). A person is matched once, by work email, at first sign-in (D4534).
 - The purple bar is hidden for everyone (D4584), but not yet.
 - Each person chooses his bell lines, except a few that need him to act (D2200).
-- Phone alerts are Teams messages from one account named TALON: text with a link, questions answered in TALON. A person gets his bell lines; the squadron's group chat hears when a day is published or amended (D4602).
+- Phone alerts are Teams messages from one account named TALON: text with a link, questions answered in TALON. Each person gets his own bell lines, and a short message when a day of his squadron is published or amended. No group chat. Each person's chat is opened once and kept (D4603).
+- Every kind of notification has a fixed answer to who gets it, such as management or schedulers only; each person can mute it in Teams, or in Teams and the bell (D4604).
 
 **Waiting for you**
 1. How people get their right at Microsoft. Recommended: members by the group that opens TALON, a few admins in a second team; if IT refuses, TALON alone.
