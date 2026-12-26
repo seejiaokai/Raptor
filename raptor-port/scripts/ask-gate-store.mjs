@@ -8,7 +8,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { DAY, DOES, FILED, LIST_FILE, hisLines, lastOf, marked, orderLines, plain, readList, ruleOf, search, shortList, cut } from './ask-gate-lib.mjs'
+import { DAY, FILED, LIST_FILE, hisLines, lastOf, marked, orderLines, plain, readList, reviewerOf, ruleOf, search, shortList, cut } from './ask-gate-lib.mjs'
 
 export const SCRIPT = fileURLToPath(new URL('./ask-gate.mjs', import.meta.url)).replace(/\\/g, '/')
 export const STALE = 10 * 60e3
@@ -134,13 +134,13 @@ export function helperRun(log, id) {
       let j
       try { j = JSON.parse(l) } catch { continue }
       const c = j.message?.content
-      if (first === null && j.type === 'user') first = (typeof c === 'string' ? c : (Array.isArray(c) ? c : []).map((x) => x?.text ?? '').join('\n')) || null
+      if (first === null && j.type === 'user') first = (typeof c === 'string' ? c : (Array.isArray(c) ? c : []).map((x) => x?.text ?? '').join('\n')).replace(/^(?:\s*<system-reminder[\s\S]*?<\/system-reminder>)*\s*/, '') || null   // its first words, behind whatever the app notes before them
       if (j.type === 'assistant' && Array.isArray(c)) for (const u of c) if (u?.type === 'tool_use' && /^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path))
     }
     if (first === null) return null
     let meta = {}
     try { meta = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')) } catch { /* none kept */ }
-    return { order: DOES.exec(first)?.[1] ?? null, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
+    return { order: reviewerOf(first), fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
   } catch { return null }
 }
 

@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, appen
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { askHelper } from '../ask-gate-lib.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const fixture = (name) => readFileSync(join(HERE, name), 'utf8').replace(/\r\n/g, '\n')
@@ -34,7 +35,7 @@ export function world({ more } = {}) {
   w.helper = (id, { wrote = [], session = SESSION, order = null, words = null, type = 'general-purpose' } = {}) => {
     const p = `${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, on = existsSync(p), at = new Date(w.now).toISOString()
     mkdirSync(dirname(p), { recursive: true })
-    const lines = [{ type: 'user', ...(on ? { isMeta: true, origin: { kind: 'coordinator' } } : {}), message: { role: 'user', content: on ? 'The coordinator sent a message while you were working: go on.' : words ?? (order ? `Your whole order is the file ${w.home}/orders/${order}.md: read it whole and do it.` : 'Your order: draw the page.') } }, ...(on ? [] : [{ type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>' } }]),
+    const lines = [{ type: 'user', ...(on ? { isMeta: true, origin: { kind: 'coordinator' } } : {}), message: { role: 'user', content: on ? 'The coordinator sent a message while you were working: go on.' : words ?? (order ? askHelper(`${w.home}/orders/${order}.md`) : 'Your order: draw the page.') } }, ...(on ? [] : [{ type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>' } }]),
       ...wrote.map((file_path, i) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: `t${i}`, name: 'Write', input: { file_path, content: 'x' } }] } }))]
     if (!on) writeFileSync(p.replace('.jsonl', '.meta.json'), JSON.stringify({ agentType: type, description: 'a helper' }))
     appendFileSync(p, lines.map((l) => JSON.stringify({ timestamp: at, isSidechain: true, agentId: id, ...l }) + '\n').join(''))

@@ -6,10 +6,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { answer } from './ask-gate.mjs'
+import * as S from '../../raptor-port/scripts/ask-gate-store.mjs'
 import * as L from '../../raptor-port/scripts/ask-gate-lib.mjs'
 import { run } from '../../raptor-port/scripts/ask-gate.mjs'
-import { world, fixture, MIN } from '../../raptor-port/scripts/ask-gate-fixtures/world.mjs'
+import { world, fixture, MIN, SESSION } from '../../raptor-port/scripts/ask-gate-fixtures/world.mjs'
 
 const PF = 'mcp__claude-artifacts__publish_files', PV = 'mcp__claude-artifacts__publish_version'
 const inWorld = (name, fn) => test(name, async () => { const w = world(); try { await fn(w, gate(w)) } finally { w.end() } })
@@ -261,9 +263,9 @@ inWorld('c41 the refusal sends the chat to no helper whose word could not count'
   w.helper(A); const one = await whole(g, PAGE); w.now += MIN; passes(await w.back(answer, A, `HOLDS ${one.mark}: I drew it wrong`)); const { why } = await whole(g, PAGE.replace('night', 'noon'))
   assert.doesNotMatch(why, /same words to helper aaaaaaa/); assert.match(why, /I drew it wrong/)
 })
-inWorld('c42 a picture the page shows and that is not sent with it: found beside the page it is on the order, else the order says it was not seen', async (w, g) => {
-  w.put(`${w.dir}/page/near.png`, 'x'); const { why } = await whole(g, PAGE.replace('</h1>', '</h1><img src="near.png" alt="The bell"><img alt="Far" src=\'far.png?v=2\'>'), 'does not touch this', (h) => g.put(h, { slug: 's1' })), order = orderOf(w, why), part = order.slice(order.indexOf('## 1.'), order.indexOf('**Write down'))
-  assert.match(part, /not sent with it[^\n]*page\/near\.png/); assert.match(part, /far\.png[^\n]*HOLDS/)
+inWorld('c42 the order lists no picture the page points to, and says that he gets the listed files alone', async (w, g) => {
+  w.put(`${w.dir}/page/near.png`, 'x'); const html = PAGE.replace('</h1>', () => '</h1><img src="near.png" alt="b"><!-- <img src="old.png"> --><script>p.innerHTML = `<img src="img/${name}.png">`</script>')
+  const x = await whole(g, html), o = orderOf(w, x.why); assert.doesNotMatch(o.split('## 2.')[0].replace(/page\d+\.html/g, ''), /near\.png|old\.png|not found beside/); assert.match(o, /He gets the files named above and no others/); assert.match(x.why, /goes along in the same sending/)
 })
 inWorld('c43 a store that can no longer be written once the order is there: the page goes, logged open', async (w, g) => {
   const { full } = await whole(g, PAGE), f = `${w.home}/${readdirSync(w.home).find((n) => /^pages-/.test(n))}`; chmodSync(f, 0o444)
@@ -318,3 +320,142 @@ inWorld('c53 a helper\'s report that comes with the helper\'s own log in place o
 inWorld('c54 the condition behind a CLEARS is told with why it does not count', async (w, g) => {
   const { full, ids, mark } = await whole(g, PAGE); w.now += MIN; w.helper(A, { order: mark }); await two2(w, A, names(ids), `CLEARS ${mark} once the bell is amber`); refused(await g.put(full), /does not count: it set a condition[^\n]*once the bell is amber/)
 })
+
+/* ---------- the redesign of four pieces (a fresh Fable, D4340), 27 Dec 26: who is a reviewer, pictures, an objection's life, his words ---------- */
+const said = (why) => /its whole prompt: "([^"]+)"/.exec(why)[1]
+test('c55 the sentence counts at the very start alone, with more behind it or a Windows path in it', () => {
+  const s = L.askHelper('C:/Users/First Last/.claude/ask-gate/orders/P-0123abcd.md')
+  assert.equal(L.reviewerOf(s), 'P-0123abcd'); assert.equal(L.reviewerOf(`\n  ${s}\nAny wait in a step is 4 minutes at most.`), 'P-0123abcd')
+  assert.equal(L.reviewerOf(L.askHelper('C:\\Users\\U\\.claude\\ask-gate\\orders\\P-0123abcd.md')), 'P-0123abcd')
+  for (const t of [`Second helper for the bell. ${s}`, `Mend the page. The reviewer was started with:\n${s}`, s.replace('orders/P-0123abcd.md', 'mend-order.md') + ' What was held stands in H/orders/P-0123abcd.md: read it whole and do it.', `Your whole order is the file H/orders/P-0123abcd.md: read it whole and do it.`, s.replace('P-0123abcd.md', 'P-0123abcd.md and D:/x/draw.md')]) assert.equal(L.reviewerOf(t), null, t)
+})
+inWorld('c56 a helper started with words before the sentence is no reviewer, and the refusal says what to do', async (w, g) => {
+  const x = await whole(g, PAGE); w.now += MIN; w.helper(A, { words: `Second helper for the bell page. ${said(x.why)}` })
+  passes(await w.back(answer, A, `${names(x.ids)}\nCLEARS ${x.mark}`)); const no = refused(await g.put(x.full), /does not count/); assert.match(no, /nothing may stand before them/)
+})
+inWorld('c57 the first words of a helper are read past what the app notes before them', async (w, g) => {
+  const x = await whole(g, PAGE); w.now += MIN
+  const p = `${w.projects}/p/${SESSION}/subagents/agent-${A}.jsonl`; mkdirSync(dirname(p), { recursive: true })
+  writeFileSync(p, JSON.stringify({ type: 'user', isSidechain: true, agentId: A, message: { role: 'user', content: [{ type: 'text', text: '<system-reminder>Background recorded in the coordinator session</system-reminder>' }, { type: 'text', text: said(x.why) }] } }) + '\n')
+  assert.equal(S.helperRun(`${w.projects}/p/${SESSION}.jsonl`, A).order, x.mark)
+  // the same in one piece of text, and with a note alone on the line before
+  const q = `${w.projects}/p/${SESSION}/subagents/agent-${B}.jsonl`, line = (content) => JSON.stringify({ type: 'user', isSidechain: true, agentId: B, message: { role: 'user', content } }) + '\n'
+  writeFileSync(q, line('<system-reminder>one</system-reminder>\n') + line(`<system-reminder id="x">one\ntwo</system-reminder><system-reminder>three</system-reminder>\n${said(x.why)}\n<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>`))
+  assert.equal(S.helperRun(`${w.projects}/p/${SESSION}.jsonl`, B).order, x.mark)
+  passes(await w.back(answer, A, `${names(x.ids)}\nCLEARS ${x.mark}`)); passes(await g.put(x.full))
+})
+inWorld('c58 a reviewer that cleared version 1 and is sent on to version 2 is asked for a forgotten verdict; with nothing newer it is not', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `CLEARS ${one.mark}`)); passes(await w.back(answer, A, 'One thing more: the bell rings.'))
+  const two = await whole(g, PAGE.replace('night', 'noon')); w.now += MIN; w.helper(A)
+  refused(await w.back(answer, A, 'It reads well now.'), new RegExp(`CLEARS ${two.mark}`)); passes(await w.back(answer, A, `${names(two.ids)}\nCLEARS ${two.mark}`)); passes(await g.put(two.full))
+})
+inWorld('c59 a reviewer that holds the only version is not asked again for a side answer', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is grey`)); w.helper(A); passes(await w.back(answer, A, 'I mean the bell in the first picture.'))
+})
+inWorld('c60 the refusal names no helper to go back to, of this chat or another', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is grey`))
+  const { why } = await whole(g, PAGE.replace('night', 'noon')); assert.doesNotMatch(why, /same words to helper a/); assert.match(why, /the helper that judged this page before/)
+})
+
+/* ---------- B. pictures ---------- */
+inWorld('c61 a picture sent along is part of the version: redrawn, it is cleared again', async (w, g) => {
+  const send = (h) => g(PF, { title: 't', files: [{ as: 'index.html', path: w.put(`${w.dir}/page/index.html`, h) }, { as: 'near.png', path: `${w.dir}/page/near.png` }] })
+  w.put(`${w.dir}/page/near.png`, 'amber'); const x = await whole(g, PAGE.replace('</h1>', '</h1><img src="near.png" alt="b">'), 'does not touch this', send); w.now += MIN
+  passes(await reports(w, g, A, names(x.ids), `CLEARS ${x.mark}`)); passes(await send(x.full)); w.put(`${w.dir}/page/near.png`, 'grey'); refused(await send(x.full))
+})
+test('c62 data broken over lines is taken whole, and no word behind a picture is taken along', () => {
+  const b = Buffer.alloc(300, 'bell').toString('base64'), lines = b.replace(/.{76}/g, '$&\n')
+  for (const t of [`<img src="data:image/png;base64,${lines}">`, `<img src='data:image/png;base64,${lines}\n'>`, `url(data:image/png;base64,${b.replace(/.{64}/g, '$&\r\n')})`]) assert.equal(L.picturesIn(t)[0].data.replace(/\s/g, ''), b, t.slice(0, 40))
+  const seen = L.seenOf(`<p>data:image/png;base64,${b} Shall the bell ring at night?</p>`); assert.match(seen, /the bell ring at night\?/)
+  assert.match(L.seenOf(`<p>data:image/png;base64,${lines} Shall the bell ring at night?</p>`), /the bell ring at night\?/)
+  assert.match(L.numbered(`<video src="data:video/mp4;base64,${b}"></video><img src="data:image/png;base64,${b}">`, L.picturesIn(`<img src="data:image/png;base64,${b}">`)), /^<video src="\(video\/mp4 held[^"]*\)"><\/video><img src="\(picture 1\)">$/)
+})
+test('c63 time: 24 to 80 MB of pictures, on one line or broken, are read well within the guard\'s time', () => {
+  const big = (n, wrap) => `<script>const P=[${Array.from({ length: n }, (_, i) => { const d = Buffer.alloc(Math.floor(24e6 * 0.75 / n), `x${i}y`).toString('base64'); return `"data:image/png;base64,${wrap ? d.replace(/.{76}/g, '$&\n') : d}"` }).join(',')}]</script><p>Shall the bell ring?</p>`
+  for (const [n, wrap] of [[1, true], [30, false], [1000, true]]) {
+    const t = big(n, wrap), at = Date.now(), h = L.picturesIn(t); L.numbered(t, h); L.seenOf(t); L.strayIn(t); const ms = Date.now() - at
+    assert.equal(h.length, n); assert.ok(ms < 8000, `${ms} ms`)
+  }
+  const one = `<img src="data:image/png;base64,${'QUJD'.repeat(15e6)}"><p>x</p>`, at = Date.now(); assert.equal(L.picturesIn(one)[0].data.length, 60e6); L.seenOf(one); assert.ok(Date.now() - at < 8000)
+  const odd = 'data:image/png;base64,' + ('A'.repeat(70) + ' ').repeat(3e5), at2 = Date.now(); L.seenOf(odd); L.picturesIn(odd); assert.ok(Date.now() - at2 < 8000)
+})
+
+/* ---------- C. an objection's life ---------- */
+inWorld('c64 an objection is its helper\'s whole report: reasons above the line, a heading with a list under it, two lines: the next reviewer is handed all of it', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN
+  passes(await reports(w, g, A, names(one.ids), 'The clock in picture 2 is grey; he ruled amber.', `HOLDS ${one.mark}: two things must change before he sees it:`, '1. the bell is grey', '2. the dot is missing', `HOLDS ${one.mark}: and the title`))
+  const no = refused(await g.put(one.full), /two things must change[^\n]*and the title/), file = /whole report: (\S+?-held-aaaaaaa\.md)/.exec(no)[1], kept = readFileSync(file, 'utf8')
+  for (const x of [/clock in picture 2 is grey/, /the bell is grey/, /the dot is missing/]) assert.match(kept, x)
+  const two = await whole(g, PAGE.replace('night', 'noon')); assert.ok(orderOf(w, two.why).includes(file)); assert.ok(two.why.includes(file))
+})
+const T = 'title s x', page = (want, at, of = [T]) => ({ want, at, of, paths: [], ids: ['D1'] })
+const says = (mark, s, agent, at, more = {}) => ({ mark, says: s, agent, at, why: s === 'HOLDS' ? 'grey' : '', names: ['D1'], ...more })
+const P1 = 'P-00000001', P2 = 'P-00000002', P3 = 'P-00000003'
+const stands = (lines, mark) => { const s = L.clearance(lines, lines.findLast((l) => l.want === mark)); return { by: s.by?.slice(0, 7) ?? null, held: s.standing.map((l) => l.agent.slice(0, 7)) } }
+const ans = (a) => ({ answered: [{ agent: a.slice(0, 7), how: 'x' }] })
+test('c65 what lifts an objection, and for which version', () => {
+  // withdrawn on its own version: gone for that one and every later one
+  let l = [page(P1, 1), says(P1, 'HOLDS', A, 2), says(P1, 'CLEARS', A, 3), page(P2, 4)]
+  assert.deepEqual(stands(l, P1), { by: 'aaaaaaa', held: [] }); assert.deepEqual(stands(l, P2), { by: null, held: [] })
+  // held in 2, an older version cleared afterwards: 1 goes, 2 and 3 are held
+  l = [page(P1, 1), page(P2, 2), says(P2, 'HOLDS', A, 3), says(P1, 'CLEARS', A, 4), page(P3, 5)]
+  assert.deepEqual(stands(l, P1), { by: 'aaaaaaa', held: [] }); assert.deepEqual(stands(l, P2).held, ['aaaaaaa']); assert.deepEqual(stands(l, P3).held, ['aaaaaaa'])
+  // the same by another helper's answer on the older version
+  l = [page(P1, 1), page(P2, 2), says(P2, 'HOLDS', A, 3), says(P1, 'CLEARS', B, 4, ans(A)), page(P3, 5)]
+  assert.deepEqual(stands(l, P1), { by: 'abbbbbb', held: [] }); assert.deepEqual(stands(l, P3).held, ['aaaaaaa'])
+  // answered on a later version: answered for good, but not for the version it was made on
+  l = [page(P1, 1), says(P1, 'HOLDS', A, 2), page(P2, 3), says(P2, 'CLEARS', B, 4, ans(A)), page(P3, 5), says(P3, 'CLEARS', C, 6)]
+  assert.deepEqual(stands(l, P2), { by: 'abbbbbb', held: [] }); assert.deepEqual(stands(l, P3), { by: 'acccccc', held: [] }); assert.deepEqual(stands(l, P1).held, ['aaaaaaa'])
+  // an answer given before the objection was made answers nothing
+  l = [page(P1, 1), says(P1, 'HOLDS', A, 2), says(P1, 'CLEARS', B, 3, ans(A)), says(P1, 'HOLDS', A, 4), says(P1, 'CLEARS', B, 5)]
+  assert.deepEqual(stands(l, P1).held, ['aaaaaaa'])
+  // an answer that comes by itself, after the CLEARS
+  l = [page(P1, 1), says(P1, 'HOLDS', A, 2), says(P1, 'CLEARS', B, 3), says(P1, 'ANSWERED', B, 4, ans(A))]
+  assert.deepEqual(stands(l, P1), { by: 'abbbbbb', held: [] })
+  // of a helper whose CLEARS does not count, it lifts nothing; nor does it make the helper's last word
+  l = [page(P1, 1), says(P1, 'HOLDS', A, 2), says(P1, 'CLEARS', B, 3, { no: 'x' }), says(P1, 'ANSWERED', B, 4, ans(A))]
+  assert.deepEqual(stands(l, P1), { by: null, held: ['aaaaaaa'] }); assert.equal(L.clearance(l, l[0]).uncounted.length, 1)
+  // a version put back keeps its place in time: the want line is written again with its first hour
+  l = [page(P1, 1), page(P2, 2), says(P2, 'HOLDS', A, 3), { ...page(P1, 1), of: [T, 'address s1'] }, says(P1, 'CLEARS', A, 5), page(P3, 6, [T, 'address s1'])]
+  assert.deepEqual(stands(l, P3).held, ['aaaaaaa'])
+})
+inWorld('c66 an answer sent alone by a helper that never judged the page is not kept, and holds nothing up', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is grey`)); w.helper(B)
+  passes(await w.back(answer, B, 'ANSWERED aaaaaaa: it is amber')); refused(await g.put(one.full), /the bell is grey/)
+})
+inWorld('c67 a refusal that cannot be noted is not made: the report goes, and its verdict is kept', async (w, g) => {
+  const x = await whole(g, PAGE); w.now += MIN; mkdirSync(`${w.home}/handback/${A}.json`, { recursive: true }); w.helper(A, { order: x.mark })
+  passes(await w.back(answer, A, `All good.\nCLEARS ${x.mark}`)); passes(await w.back(answer, A, `${names(x.ids)}\nCLEARS ${x.mark}`)); passes(await g.put(x.full))
+})
+
+/* ---------- D. his own words ---------- */
+inWorld('c68 a version only ever held, never sent, is not what he was told of: sent and refused, then his words, and it goes', async (w, g) => {
+  const why = refused(await g.put(PAGE)), full = `${PAGE}<!--\n${wants(why).join(', ')}: does not touch this\nGone through for ${version(why)}: first version\n-->\n`, p = w.put(`${w.dir}/page/index.html`, full)
+  assert.match((await run(['hold', `index.html=${p}`], w.where)).out, /hold leaves no trace/); w.now += MIN; w.he('send it uncleared', 0); w.now += 1
+  refused(await g.put(full), /be refused it, just before you ask him/); w.now += MIN; w.he('send it uncleared', 0); w.now += 1; passes(await g.put(full))
+})
+inWorld('c69 the limit that stays: another page the chat itself SENDS between its asking and his words takes them', async (w, g) => {
+  const x = await whole(g, PAGE); w.now += MIN; const send = (h) => g.put(h, {}, 'kettle.html'), y = await whole(g, PAGE.replace(/bell/g, 'kettle'), 'does not touch this', send)
+  w.now += MIN; w.he('send it uncleared', 0); w.now += 1; refused(await g.put(x.full), /last refused when you sent it/); passes(await send(y.full))
+})
+inWorld('c70 a helper told to mend the page, the whole refusal pasted into its order or its own order file named first, is no reviewer', async (w, g) => {
+  const one = await whole(g, PAGE); w.now += MIN; passes(await reports(w, g, C, names(one.ids), `HOLDS ${one.mark}: the bell is grey`)); const no = refused(await g.put(one.full))
+  w.helper(A, { words: `Mend the page. The checker refused it:\n${no}` }); w.helper(B, { words: `Your whole order is the file ${w.dir}/mend-order.md: read it whole and do it. What was held stands in ${w.home}/orders/${one.mark}.md` })
+  for (const id of [A, B]) passes(await w.back(answer, id, 'Mended.'))
+  const two = await whole(g, PAGE.replace('night', 'noon')); w.now += MIN; for (const id of [A, B]) { await two2(w, id, names(two.ids), 'ANSWERED acccccc: amber now', `CLEARS ${two.mark}`); refused(await g.put(two.full), /does not count/) }
+})
+inWorld('c71 the checker\'s sentence before an order to draw does not spare it its list', async (w, g) => {
+  const { why } = await whole(g, PAGE); refused(await g('Agent', { description: 'Mock-up', prompt: `${said(why)} Then draw a mock-up for him, a questions page with two choices for the bell of a guest at night. ${'Draw each with the look of the app, phone and desktop. '.repeat(12)}` }), /ASK GATE/)
+})
+inWorld('c72 the finds of a chat cannot be written: the verdict is kept all the same', async (w, g) => {
+  const { full, ids, mark } = await whole(g, PAGE); w.now += MIN; mkdirSync(`${w.home}/finds/${SESSION}.jsonl`, { recursive: true }); passes(await reports(w, g, A, names(ids), `CLEARS ${mark}`)); assert.equal(lane(w), 'open'); passes(await g.put(full))
+})
+inWorld('c73 a page with no title in it, sent as a file from another folder, is known by the title it is sent under', async (w, g) => {
+  const bare = PAGE.replace('<title>The bell</title>', ''), at = (dir) => (html) => g(PF, { title: 'The bell', files: [{ as: 'index.html', path: w.put(`${w.dir}/${dir}/index.html`, html) }] })
+  const one = await whole(g, bare, 'does not touch this', at('v1')); w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is grey`)); assert.match((await whole(g, bare.replace('night', 'noon'), 'does not touch this', at('v2'))).why, /the bell is grey/)
+})
+inWorld('c74 a store of 20,000 pages: a report without a verdict is still answered within moments', async (w, g) => {
+  const { mark } = await whole(g, PAGE), line = (i) => JSON.stringify({ at: w.now - 1e6 + i, want: `P-${String(i).padStart(8, '0')}`, session: SESSION, of: ['title x', `file /p/${i}`], paths: [], ids: ['D1'] }) + '\n'
+  writeFileSync(`${w.home}/pages-2026-11.jsonl`, Array.from({ length: 20000 }, (_, i) => line(i)).join('')); w.helper(A, { order: mark }); const at = Date.now(); refused(await w.back(answer, A, 'It reads well.'), new RegExp(`CLEARS ${mark}`)); assert.ok(Date.now() - at < 4000, `${Date.now() - at} ms`)
+})
+

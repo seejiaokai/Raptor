@@ -20,8 +20,8 @@
 // design, with what it does not catch: raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md, the list's 2026-12-26-ask-gate-list-design.md, the clearance's 2026-12-27-ask-gate-clearance-design.md.
 // Tests: `node --test .claude/hooks/ask-gate.test.mjs`, which runs the list's and the clearance's beside it too.
 import { createHash } from 'node:crypto'
-import { closeSync, existsSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs'
-import { basename, dirname, posix, resolve } from 'node:path'
+import { closeSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs'
+import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // by this file's own place: the hook runs from the main folder, whatever folder the chat works in
 import * as L from '../../raptor-port/scripts/ask-gate-lib.mjs'
@@ -125,7 +125,7 @@ function page(w, tool) {
   const note = (es) => { try { w.s.note(w.session, es) } catch { /* said whole again */ } }
   note([...known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })), ...(shown || done ? [] : [{ kind: 'list', ...key, ids: near.ids }])])
   if (!lack) {
-    const no = uncleared(w, { pages, sent, list, version: key.of[0], at, whole })
+    const no = uncleared(w, { pages, sent, list, version: key.of[0], at })
     if (no.deny) return no
     // a caption that asks is a question of its own, stopped once; only then has the page gone up
     const r = asking(w, caption)
@@ -140,43 +140,47 @@ function page(w, tool) {
 const standing = (w, mark) => { const lines = w.s.pages(), want = lines.find((l) => l.want === mark), state = want && L.clearance(lines, want); return !!state?.by && !state.standing.length }
 /** A page whose list is whole: the refusal while no second helper has cleared this very version, or one still objects; what let it by
  *  otherwise. Each refusal is written down first: a store that cannot be written throws, and the page goes, for nobody could clear it. */
-function uncleared(w, { pages, sent, list, version, at, whole }) {
+function uncleared(w, { pages, sent, list, version, at }) {
   const mark = L.clearMark(version, list), key = (p) => S.pathKey(at(p)), title = (p) => /<title[^>]*>([^<]*)/i.exec(p.f.text)?.[1].replace(/\s+/g, ' ').trim()
   const lines = w.s.pages(), had = lines.find((l) => l.want === mark)
-  const want = { at: w.now, want: mark, session: w.session, of: [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${key(p.f.path)}`), ...(w.given.slug ? [`address ${w.given.slug}`] : []), ...pages.map((p) => title(p) || (whole ? String(w.given.title ?? '').trim() : '')).filter(Boolean).map((t) => `title ${w.session} ${createHash('sha256').update(t).digest('hex').slice(0, 12)}`), ...(had?.of ?? [])])], paths: sent.filter((f) => f.path).map((f) => key(f.path)), ids: [...new Set(list.marks.flatMap((m) => m.ids))], ...(had ? { at: had.at } : {}) }
+  const want = { at: w.now, want: mark, session: w.session, of: [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${key(p.f.path)}`), ...(w.given.slug ? [`address ${w.given.slug}`] : []), ...pages.map((p) => title(p) || String(w.given.title ?? '').trim()).filter(Boolean).map((t) => `title ${w.session} ${createHash('sha256').update(t).digest('hex').slice(0, 12)}`), ...(had?.of ?? [])])], paths: sent.filter((f) => f.path).map((f) => key(f.path)), ids: [...new Set(list.marks.flatMap((m) => m.ids))], ...(had ? { at: had.at } : {}) }
   if (!had || want.of.some((x) => !lines.some((l) => l.want === mark && l.of.includes(x)))) w.s.page([want])   // `hold` knows no address, the sending does
   const state = L.clearance(lines, want), done = state.by && !state.standing.length
   if (w.hold) Object.assign(w.hold, { clear: !done, by: done ? `It is cleared by helper ${state.by.slice(0, 7)}: send it as it is.` : '' })
   if (done) return { cleared: state.by.slice(0, 7) }
   if (L.letBy(S.his(w.log), lines, want, w.session, w.now)) return { uncleared: true }
-  w.s.page([{ asked: mark, session: w.session }])
+  if (!w.hold) w.s.page([{ asked: mark, session: w.session }])
   const held = pages.flatMap((p) => L.picturesIn(p.f.text)), pictures = held.map((x, i) => ({ about: x.about, path: w.s.put(`orders/${mark}-${i + 1}.${x.type}`, Buffer.from(x.data, 'base64')) })), r = rulings(w)
   // the page as a reader can read it: without the chat's marks, and each picture by its number
   const copies = pages.map((p, i) => ({ name: p.f.name, path: w.s.put(`orders/${mark}-page${i + 1}.html`, L.numbered(p.body, held)) }))
-  // a picture the page shows and that is not sent with it stands beside the page's file, or nobody here can look at it
-  const names = new Set(sent.map((f) => f.name)), beside = pages.flatMap((p) => L.pointedTo(p.body).map((x) => ({ x, name: x.replace(/[?#].*$/, '') })).filter(({ name }) => !names.has(named(posix.join(posix.dirname(p.f.name), name)))).map(({ x, name }) => { let n = name; try { n = decodeURIComponent(name) } catch { /* as it is */ } const path = p.f.path && !/^[a-z][\w+.-]*:|^\/\//i.test(n) ? resolve(dirname(at(p.f.path)), n.replace(/^\/+/, '')).replace(/\\/g, '/') : null; return { name: L.cut(x, 200), path: path && existsSync(path) ? path : null } }))
-  const was = state.last ? w.s.names('orders').filter((n) => n.startsWith(`${state.last}-page`)).map((n) => `${w.s.home}/orders/${n}`.replace(/\\/g, '/')) : []
+  const kept = new Set(w.s.names('orders')), report = (l) => { const n = `${l.mark}-held-${l.agent.slice(0, 7)}.md`; return kept.has(n) ? `${w.s.home}/orders/${n}`.replace(/\\/g, '/') : null }
+  const was = state.last ? [...kept].filter((n) => n.startsWith(`${state.last}-page`)).map((n) => `${w.s.home}/orders/${n}`.replace(/\\/g, '/')) : []
   const order = L.reviewOrder({
-    mark, pictures, beside: beside.slice(0, 40), copies, was, state, marks: list.marks, script: S.SCRIPT, changed: list.signed.find((s) => s.v === version)?.said,
-    files: sent.map((f) => ({ name: f.name, page: f.page, path: f.path && at(f.path).replace(/\\/g, '/'), lost: !f.page && f.mark === 'unread' })),
+    mark, pictures, copies, was, state, report, marks: list.marks, script: S.SCRIPT, changed: list.signed.find((s) => s.v === version)?.said,
+    files: sent.map((f) => ({ name: f.name, page: f.page, path: f.path && at(f.path).replace(/\\/g, '/'), lost: f.mark === 'unread' })),
     row: (id) => r.rows(id).join('\n=== another ruling of the same number, or another version\n'), rule: (id) => S.rulingLine(r, id).slice(id.length + 1),
   })
-  return { lane: 'refused', rule: 'R9', deny: L.R9({ want, state, path: w.s.put(`orders/${mark}.md`, order) }) }
+  return { lane: 'refused', rule: 'R9', deny: L.R9({ want, state, report, path: w.s.put(`orders/${mark}.md`, order) }) }
 }
 /** What a report says of pages, ready for the store, each with why it does not count where it does not; and what is wrong with its shape. */
 function verdicts(w, id) {
   const v = L.verdictsIn(w.given.message), said = [], problems = [...v.problems]
-  const lines = w.s.pages(), run = w.log ? S.helperRun(w.log, id) : null
-  if (!v.said.length && run?.order && !run.fork && !lines.some((l) => l.says && l.agent === id)) problems.push(`Your order was to clear a page, and your report does not say it: \`CLEARS <the mark in your order, as in CLEARS ${run.order}>\` or \`HOLDS <mark>: <why>\`, alone on its line`)
-  if (!v.said.length) return { said, problems }
+  const lines = w.s.pages(), run = w.log ? S.helperRun(w.log, id) : null, mine = lines.filter((l) => l.agent === id && (l.says === 'CLEARS' || l.says === 'HOLDS')).at(-1)
+  // a reviewer owes a verdict while the newest version of its page has none of its own: started and silent, or sent on and silent
+  const page = run?.order && !run.fork ? lines.find((l) => l.want === run.order) : null, same = page && L.saidOf(lines, page).same, newest = page && lines.filter((l) => l.want && same.has(l.want)).reduce((a, b) => (b.at > a.at ? b : a))
+  if (!v.said.length && newest && mine?.mark !== newest.want) problems.push(`Your order was to clear a page, and your report does not say it: \`CLEARS ${newest.want}\` or \`HOLDS ${newest.want}: <why>\`, alone on its line`)
+  // an answer that comes by itself is kept with the helper's last word: what it lifts is asked of all its reports together
+  if (!v.said.length) return { said: v.answered.length && mine ? [{ mark: mine.mark, says: 'ANSWERED', why: '', agent: id, session: w.session, names: [...v.ids], answered: v.answered }] : said, problems }
   for (const x of v.said) {
     const want = lines.find((l) => l.want === x.mark)
     if (!want) { problems.push(`"${x.says} ${x.mark}": no page has that mark; copy it from your order`); continue }
     const of = L.saidOf(lines, want), maker = L.noJudge(want, { run, ...of }), no = x.no ?? (x.says === 'CLEARS' ? L.notCounted(want, { run, ids: v.ids, ...of, named: of.named(id) }) : null)
     if (/^it has said nothing of/.test(no ?? '')) problems.push(`"CLEARS ${x.mark}": ${no}. Say for each what you saw and whether its mark is true, if you did hold it against the page`)
-    const open = x.says === 'CLEARS' && !no ? L.clearance(lines, want).standing.filter((l) => l.agent !== id && !v.answered.some((a) => l.agent.startsWith(a.agent))) : []
+    const line = { ...x, agent: id, session: w.session, names: [...v.ids], ...(v.answered.length ? { answered: v.answered } : {}), ...(no ? { no } : {}), ...(maker ? { maker: true } : {}), ...(run ? {} : { unread: true }) }
+    // what would still stand with this word kept
+    const open = x.says === 'CLEARS' && !no ? L.clearance([...lines, { at: w.now, ...line }], want).standing : []
     for (const l of open) problems.push(`"CLEARS ${x.mark}": helper ${l.agent.slice(0, 7)} still objects ("${L.cut(l.why, 200)}"): add \`ANSWERED ${l.agent.slice(0, 7)}: <how it is put right>\`, or write HOLDS`)
-    said.push({ ...x, agent: id, session: w.session, names: [...v.ids], ...(v.answered.length ? { answered: v.answered } : {}), ...(no ? { no } : {}), ...(maker ? { maker: true } : {}), ...(run ? {} : { unread: true }) })
+    said.push(line)
   }
   return { said, problems }
 }
@@ -196,7 +200,7 @@ function order(w, tool) {
   const own = L.orderOf(prompt), title = message ? '' : String(w.given.description ?? ''), first = L.orderFile(own), file = first ? read(first) : null
   const files = L.orderFiles(own).map((path) => ({ path, text: read(path) })).filter((f) => f.text !== null), key = L.orderKey(message ? `to ${to}` : title, own, files), shown = L.shownFor(w.looked, key)
   let seen = false, rule = null
-  if (!L.startsReviewer(prompt) && (shown || L.drawing(own, file, message, title))) {
+  if (!(L.reviewerOf(prompt) && prompt.length < 600) && (shown || L.drawing(own, file, message, title))) {
     const part = L.orderPart(own, file, title), near = look(w, [part.text], { shown, named: L.namedIn(`${title}\n${own}`), filed: L.namedIn(files.map((f) => f.text).join('\n')) }), lack = L.lacksOf(near.ids, L.listOf(prompt.split(/\r?\n/)))
     if (lack) Object.assign(lack, { over: near.over, stray: files.find((f) => L.strayIn(f.text))?.path })
     if (lack) {
@@ -215,15 +219,17 @@ function report(w) {
   const id = String(w.input.agent_id ?? '').replace(/^agent-/, ''), at = w.now
   if (!id) return { lane: 'open' }
   const list = S.todayList(w.root), r = L.readReport(String(w.given.message ?? ''), list), v = verdicts(w, id), wrong = [...r.problems, ...v.problems], sent = w.s.read(`handback/${id}.json`, { refused: 0 }).refused
-  if (wrong.length && !sent) {
-    w.s.write(`handback/${id}.json`, { refused: 1, at })
-    return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: wrong, list }) }
-  }
+  // each write alone: one that fails loses nothing else, and a refusal that cannot be noted is not made
+  let failed = false
+  const keep = (f) => { try { f(); return true } catch { failed = true; return false } }
+  if (wrong.length && !sent && keep(() => w.s.write(`handback/${id}.json`, { refused: 1, at }))) return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: wrong, list }) }
+  keep(() => w.s.page(v.said))
+  // an objection is its helper's whole report: the line behind HOLDS is only its name
+  for (const x of v.said) if (x.says === 'HOLDS') keep(() => w.s.put(`orders/${x.mark}-held-${id.slice(0, 7)}.md`, String(w.given.message).slice(0, 2e5)))
   const line = (f) => ({ at, agent: id, ...f }), none = r.finds.length ? [] : [line(r.problems.length ? { n: '?', state: 'UNSORTED', line: '' } : { state: 'NONE', line: '' })]
-  w.s.append(`finds/${w.session}.jsonl`, [...r.finds.map(line), ...none, ...r.decide.map((d) => line({ state: 'HIS TO DECIDE', line: d }))])
-  w.s.page(v.said)
-  if (sent) w.s.write(`handback/${id}.json`, { refused: 0, at })
-  return { lane: sent && r.problems.length ? 'unsorted' : 'free' }
+  keep(() => w.s.append(`finds/${w.session}.jsonl`, [...r.finds.map(line), ...none, ...r.decide.map((d) => line({ state: 'HIS TO DECIDE', line: d }))]))
+  if (sent) keep(() => w.s.write(`handback/${id}.json`, { refused: 0, at }))
+  return { lane: failed ? 'open' : sent && r.problems.length ? 'unsorted' : 'free' }
 }
 
 // Run by the app, not brought in by `check`, which has the same name: the whole path is compared, links followed, and on Windows
