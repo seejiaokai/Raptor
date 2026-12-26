@@ -70,7 +70,7 @@ await scene('undo', 'd', null, undefined, async s => {   // on a desktop the gre
 })
 
 /* ---------- 2. The reminder ---------- */
-const NOW = 'You can’t sign in from that day. Take screenshots of your leave '
+const NOW = 'You can’t sign in from that day. '
 const bell = (n, u, p, when, name, what, fromHtml) => scene('bell', 'p', 'post', when, async s => {
   await signIn(s, u, p); await hit(s, '#notifyBell', 900)
   log(await s.page.evaluate(([name, what, html]) => {
@@ -85,9 +85,9 @@ const bell = (n, u, p, when, name, what, fromHtml) => scene('bell', 'p', 'post',
   await ring(s, ['.mk-l'], -3); const b = await box(s, n.startsWith('2a') ? '[data-testid="bell-list"]' : '.mk-l'); log(await over(s)); await shot(s, n, n.startsWith('2a') ? { x: 0, y: 0, w: 402, h: b.y + b.h + 8 } : { x: b.x, y: b.y - 3, w: b.w, h: b.h + 6 })
 })
 let bellHtml = null
-await bell('2a-two-weeks', 'recon', 'x', '2026-09-30T08:05:00+08:00', 'You’re posted out from Wed 14 Oct.', NOW + 'and Tracker progress before then.')
-await bell('2b-day-before', 'recon', 'x', '2026-10-13T08:05:00+08:00', 'You’re posted out from tomorrow, Wed 14 Oct.', NOW + 'and Tracker progress today.')
-await bell('2c-no-course', 'hex', 'hex', '2026-09-30T08:05:00+08:00', 'You’re posted out from Wed 14 Oct.', NOW + 'before then.', bellHtml)
+await bell('2a-two-weeks', 'recon', 'x', '2026-09-30T08:05:00+08:00', 'You’re posted out from Wed 14 Oct.', NOW + 'Before then, save screenshots of any data you need, such as your leave and Tracker progress.')
+await bell('2b-day-before', 'recon', 'x', '2026-10-13T08:05:00+08:00', 'You’re posted out from tomorrow, Wed 14 Oct.', NOW + 'Today, save screenshots of any data you need, such as your leave and Tracker progress.')
+await bell('2c-no-course', 'hex', 'hex', '2026-09-30T08:05:00+08:00', 'You’re posted out from Wed 14 Oct.', NOW + 'Before then, save screenshots of any data you need, such as your leave.', bellHtml)
 
 /* ---------- 3. Two Recons ---------- */
 const relabel = s => s.page.evaluate(() => {
