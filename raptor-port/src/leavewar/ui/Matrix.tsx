@@ -25,7 +25,7 @@ import { clampWin, leftGrowAbsorbable, rollingTarget, stepAllowedInMotion, stepT
 import type { PostOutcome, Portion } from '../engine'
 import { outcomeOf, bandAt, classifyEvent, dayEvent, dayEventKind, EVENT_KIND_WORDS } from '../engine'
 import { noSansFrom } from './outcomewords'
-import { isLwOnScreen, subLwScreen } from '../state/screen'
+import { isLwOnScreen, setLwBeforeZoomY, subLwScreen } from '../state/screen'
 import { creditGiver } from '../engine/warrecs'
 import { msSinceInput } from '../../state/idle'
 import { boxOf, frameLift, frameLand, landOn } from '../../ui/lift'
@@ -1348,7 +1348,7 @@ export function Matrix() {
     if (!outer) return
     const fullPage = () => !!document.querySelector('.bidsheet.full, .bidsheet.fullpage')
     const anim = () => outer.querySelector<HTMLElement>('.mxfixed-anim')
-    return wirePinch({
+    const pinch = wirePinch({
       surface: document.documentElement,
       wheel: outer,
       target: () => wrapRef.current?.querySelector<HTMLElement>(':scope > table.mx') ?? null,
@@ -1382,6 +1382,7 @@ export function Matrix() {
         startMonthLines()
       },
       onStretch: stretchMonthLines,
+      onLeft: setLwBeforeZoomY,   // left in the middle of the zoom: the return puts the page back where it stood before it
       /* (called with the stretch already taken off, before the zoom is written: the frozen row is measured at rest; a new
          zoom measures it again through the mirror effect's own `zoom`) */
       onEnd: () => {
@@ -1471,6 +1472,13 @@ export function Matrix() {
         return { x: ax, y: ay }
       },
     })
+    /* THE GRID HIDDEN IN THE MIDDLE OF A ZOOM ([PINCH-PAGE-LEFT], 26 Dec 26 — another page, or Approvals or Balances in its
+       place, within the 0.2 seconds a Ctrl+scroll waits, or with two fingers still down): the zoom is dropped there and then,
+       as a move is (above, D262). This word comes before the leave's own `resize` (LeaveWarPage.tsx), which measures every
+       month — left stretched till the notches' wait ran out, the months were noted 1.27 times too wide and the grid came
+       back months away. */
+    const unsub = subLwScreen(() => { if (!isLwOnScreen()) pinch.drop() })
+    return () => { unsub(); pinch() }
   }, [])
 
   // The manning counts block (CREW SETS … SXO) collapses on a tap, for EITHER

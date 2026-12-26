@@ -188,6 +188,9 @@ export const HOOKS = {
      arrow press jumped several days (26 Aug 26 bug pass). Same layering story
      as closeBoardDialogs: state/ does not import ui/, HOOKS is the doorway. */
   weekSwapped: (): void => {},
+  /* THE LOADED WEEK IS ABOUT TO BE LEFT (state/store.ts loadWeek, before anything of it changes). ui/textedit.ts wires this
+     to leave the text box being typed in, so its words are saved in the week they were typed on ([INTIME-WEEK-STEP-CARET]). */
+  weekLeaving: (): void => {},
   /* UNDO / REDO JUST REPLACED THE WHOLE MODEL (state/history.ts histApply).
      state/persist.ts wires this to re-persist everything: an undo is a
      change the backend must see, and histApply never calls histPush. */

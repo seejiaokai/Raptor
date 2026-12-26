@@ -770,8 +770,15 @@ function workOutLoadedWeek(): void {
    live only in the DAYS objects this function was about to discard and
    rebuild from the pure seed. applyWeekModel then either restores v's own
    stash (if this week has been visited and edited before) or falls back to
-   the same pure-bundle path as always. */
+   the same pure-bundle path as always.
+
+   AND BEFORE THAT THE BOX BEING TYPED IN IS LEFT ([INTIME-WEEK-STEP-CARET], 26 Dec 26). A box of the week or the board names
+   a day and a place, never a week, and saves as the caret leaves it. A swipe past Sunday, Safari's pull and a finger's tap
+   on next week's preview move the caret nowhere: the words were saved over the same place of the week come to, even where
+   he had typed nothing. Asked here, the one way every change of week takes, so no caller has to remember it. Not switchUnit:
+   at midnight of his own move his words go into neither squadron (ui/textedit.ts enteredOnAnother). */
 export function loadWeek(v: any) {
+  HOOKS.weekLeaving()
   leaveWeek()
   enterWeek(v)
 }

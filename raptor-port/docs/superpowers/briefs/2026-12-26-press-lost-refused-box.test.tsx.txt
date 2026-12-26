@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+/* the roads people have: a box saved by going straight on to the next, that one refused (or put back by hand), then a press on a man or a list beside it */
+import { describe, expect, it } from 'vitest'
+import { act } from 'react'
+import { DAYS } from '../engine/data'
+import * as view from '../state/view'
+import { $, board, caret, schedPage, tick } from './schedpage-testkit'
+import { writeFileSync, appendFileSync } from 'node:fs'
+schedPage()
+const LOG = 'r7real.log'; writeFileSync(LOG, '')
+const ev = (el: Element, t: string) => el.dispatchEvent(Object.assign(new MouseEvent(t, { bubbles: true, cancelable: true, button: 0, clientX: 5, clientY: 5 }), { pointerType: 'mouse', pointerId: 1 }))
+document.addEventListener('focusin', e => { (e.target as any)._was = (e.target as any).value }, true)
+document.addEventListener('blur', (e: any) => { const t = e.target; if (t.dataset?.bfld != null && t.value !== t._was) { t._was = t.value; t.dispatchEvent(new Event('change', { bubbles: true })) } }, true)
+const press = async (sel: string) => {
+  const el = $(sel)
+  await act(async () => { ev(el, 'pointerdown'); if (ev(el, 'mousedown')) { const a = caret(), f = el.closest<HTMLElement>('button,[tabindex],select,input,textarea,[contenteditable="true"]'); if (f) f.focus(); else a?.blur?.() } })
+  await tick(); await tick()
+  const live = el.isConnected
+  await act(async () => { if (live) { ev(el, 'pointerup'); ev(el, 'mouseup'); ev(el, 'click') } else document.dispatchEvent(Object.assign(new Event('pointerup'), { pointerType: 'mouse' })) }); await tick(); await tick()
+  return live
+}
+const type = async (w: string) => act(async () => { const el = caret() as any; if ('value' in el) el.value = w; else el.textContent = w; el.dispatchEvent(new Event('input', { bubbles: true })) })
+const CASES: [string, boolean, string, string][] = [
+  ['the week, a crew place beside it', false, '#eWeek [data-txt="dr:0.0.0.str"]', '#eWeek [data-slot="d:0.0.0"]'],
+  ['the board, a crew place beside it', true, '#sbBoard [data-bfld="dr:0.0.0.str"]', '#sbBoard [data-slot="d:0.0.0"]'],
+  ['the board, the wave title list', true, '#sbBoard [data-bfld="dr:0.0.0.str"]', '#sbBoard [data-wsel="0.0"]'],
+]
+describe.each(CASES)('%s', (name, onBoard, box, target) => {
+  it.each([['XX', 'refused'], ['08:00', 'the same time typed again'], [null, 'nothing typed']] as [string | null, string][])('%s: %s', async (w, how) => {
+    if (onBoard) await board()
+    const first = onBoard ? '#sbBoard [data-bfld="dn:0.0"]' : '#eWeek [data-txt="dn:0.0"]'
+    await press(first); expect(caret()).toBe($(first)); await type('NOTE ONE')
+    const out: string[] = []
+    for (const off of [true, false]) {
+      ;(globalThis as any).__R7OFF = off
+      await press(first); await type(off ? 'NOTE TWO' : 'NOTE THREE')
+      const landedBox = await press(box); const word = DAYS[0].dutywaves[0].rows[0].str; if (w) await type(w === '08:00' ? word : w)
+      view.disarmSlot()
+      const ok = await press(target)
+      out.push(`${off ? 'before' : 'this branch'}: box ${landedBox ? 'reached' : 'not reached'}, press ${ok ? 'lands' : 'LOST'}, place armed: ${!!view.ARM}, list has keys: ${caret() === document.querySelector(target)}`)
+      await act(async () => { view.disarmSlot(); (caret() as any)?.blur?.() }); await tick()
+    }
+    ;(globalThis as any).__R7OFF = false
+    appendFileSync(LOG, `${name} / ${how}\n   ${out.join('\n   ')}\n`)
+    expect(out[1]!.replace('this branch', 'before')).toBe(out[0])
+  }, 60_000)
+})

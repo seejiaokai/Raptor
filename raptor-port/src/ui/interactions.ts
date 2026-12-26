@@ -33,6 +33,7 @@ import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
 import { setDayPop, setAirKey, airWaves, setDrawer, setInpEdit } from './pops'
 import { noteWhileTyping } from './textedit'
+import { typedIn } from './dayswap'
 import { menuEscape, menuKeys, menuFirst } from './sheetfocus'
 import { oilPutBackWatch, oilNeedSaid } from './oilputback'
 import { iuParts } from '../engine/keys'
@@ -814,6 +815,7 @@ export function placeSuggestion(el: HTMLElement): boolean {
   if (el instanceof HTMLInputElement) {
     const sug = el.placeholder
     if (!sug || el.value || el.disabled || el.readOnly) return false
+    typedIn(el)   // put in without a key: the box is no longer as the page was given it (dayswap.ts)
     el.value = sug
     try { el.setSelectionRange(sug.length, sug.length) } catch (_) { /* a caret is a courtesy */ }
     flashTaken(el)
@@ -842,6 +844,7 @@ export function placeSuggestion(el: HTMLElement): boolean {
      time (D1039), and one put in B or R would make it fly (D1045) */
   const [, di, gi] = /^ff:(\d+)\.(\d+)\./.exec(el.dataset.txt || '') || []
   if (gi && isStandalone(DAYS[+di!]?.waves?.[+gi])) return false
+  typedIn(el)   // as above
   el.textContent = sug
   try {
     el.focus()

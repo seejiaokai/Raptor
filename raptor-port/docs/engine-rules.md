@@ -603,8 +603,11 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   are the formation's), backward and forward, so the line the crew list prints and the warning placing him raises are
   one sentence. **The negative control:** an SC line holds its MAIN and SPARE rows in ONE formation, so a spare seat
   would have borrowed the MAIN's report — `restIfPlaced` answers null for any seat the conflict engine leaves alone
-  (`saExempt`: an SC SPARE, anything on AVALON / BB), as `slotBar` already did before asking. An empty SC formation
-  still has no sibling and answers nothing (`[REST-FIRST-CREW-HINT]`). Pins: `engine/scpickerrest.test.ts`.
+  (`saExempt`: an SC SPARE, anything on AVALON / BB, unless the row flies), as `slotBar` already did before asking.
+  **The first man on an empty standby line is asked too** (`[SC-PICKER-TYPED-B]`, 26 Dec 26; D2064): with no sibling, the
+  list knew the shift's START alone and said nothing of an early B or R. `standbyLeg` hands `buildDay` his row by itself,
+  on SC, AVALON and BB, so the report time is the warning's own. Yesterday's end only: tomorrow's report is still not
+  asked for him (`[REST-FIRST-CREW-HINT]`). Pins: `engine/scpickerrest.test.ts`.
 
 ### Every warning reads on its own ([WARN-WORDS-STANDALONE], owner D2045, D2048, D2058, D2067–D2071, 15–16 Nov 26)
 
@@ -1526,8 +1529,9 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   sortie's, or since 6 Oct 26 an SC MAIN's shift — `[SC-PICKER-INTIME-REST]`),
   backward against yesterday and forward against tomorrow (next Monday's seed
   past Sunday); `crossDayIfPlaced` folds both into the one line `slotBar`
-  prints last. Both use the same rest evaluator, but **an empty formation has
-  no sibling leg to clone and gets no predictive crew-rest answer**; its first
+  prints last. Both use the same rest evaluator, but **an empty flying formation has
+  no sibling leg to clone and gets no predictive crew-rest answer** (an empty
+  standby line is asked backward only — `[SC-PICKER-TYPED-B]`); its first
   committed placement is validated normally. This baseline limitation is pinned
   by `runtrace.test.ts` and filed as `[REST-FIRST-CREW-HINT]`; it is not an
   exemption or owner approval. Guards: exempt lines (`saExempt`) get no answer; a

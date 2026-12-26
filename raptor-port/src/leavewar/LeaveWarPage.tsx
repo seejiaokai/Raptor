@@ -31,7 +31,7 @@ import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Topbar } from './ui/Chrome'
 import { Matrix } from './ui/Matrix'
 import { WarSheet } from './ui/WarSheet'
-import { lwLeft, setLwOnScreen } from './state/screen'
+import { lwLeft, setLwOnScreen, takeLwBeforeZoomY } from './state/screen'
 import { focusDay, getState, rawState, subscribe } from './state/store'
 import { focusDateOf, memberToday } from './engine'
 import { installDayClock } from './ui/dayclock'
@@ -100,6 +100,7 @@ function Body() {
     if (page === 'approvals') { window.scrollTo(0, apprY.current); return }
     if (page === 'balances') { window.scrollTo(0, 0); return }
     /* back on the grid: where he was on it */
+    gridYNow = takeLwBeforeZoomY() ?? gridYNow   // left in the middle of a zoom: where the page stood before it
     window.scrollTo(0, gridYNow); window.dispatchEvent(new Event('resize'))
     if (mode === 'off') apprY.current = 0
   }, [page, mode])
@@ -188,6 +189,7 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
     setLwOnScreen(true)
     /* Restore before the resize kick, so the re-measure reads the grid at
        the position the reader is actually returned to. */
+    savedY.current = takeLwBeforeZoomY() ?? savedY.current   // left in the middle of a zoom: where the page stood before it
     window.scrollTo(0, savedY.current)
     window.dispatchEvent(new Event('resize'))
     /* The default landing, once. AFTER the resize kick, so the jump reads a

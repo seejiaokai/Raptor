@@ -31,6 +31,7 @@ import { SCHED_MOVE_WORDS } from '../state/typing-hold'
 import { fmtTxt, intimeLineHTML, intimeBoxHTML, areaText, atimeText, boxText, reportNote, typingNote } from './html'
 import { fmtHM } from '../engine/time'
 import { routeScheduleTab } from './schedule-tab'
+import { typedIn } from './dayswap'
 
 let SCRATCH: any = null
 function sameInner(el: any, want: any) {
@@ -138,6 +139,9 @@ export function intimePressed(di: number, gi: number, ix: number, typing: Elemen
    Its words are plain while he types (D4460: bold once the box is left): a browser puts letters typed over a bold name in that
    bold, so the line is marked and the stylesheet draws it plain. */
 export function routeReportingInput(e:Event){
+  /* every key in a box of the week or the board: the page no longer shows there what it was given (dayswap.ts typedIn) */
+  const box=(e.target as HTMLElement)?.closest?.(ARRIVALS);
+  if(box?.closest('#eWeek,#schedBoard'))typedIn(box);
   const line=(e.target as HTMLElement)?.closest?.('[data-itline]') as HTMLElement|null;
   if(line)line.dataset.typed='1';
   noteWhileTyping(line);
@@ -262,6 +266,45 @@ if (typeof document !== 'undefined') {
     again = true
     try { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) } finally { again = false }
   }, true)
+}
+
+/* A BOX LEFT BY THE APP ITSELF — the board's day changed (board.ts boardTab), or the week (below) — saved as the caret going
+   would save it. A box of the week, and an In-time line, save on the blur. The board's own fields save on their `change`: a
+   browser's blur fires it when the value moved, but only some engines do (jsdom none, WebKit historically not on a
+   programmatic teardown), so if the model still disagrees with the field after the blur, `change` is said by hand. The
+   compare keeps the real-browser path from committing twice and a merely-focused, untouched field from writing at all. */
+export function leaveBox(ae: any) {
+  const iv = ae.value
+  ae.blur()
+  if (ae.dataset.bfld == null && ae.dataset.ifld == null) return
+  let want = iv
+  if (ae.dataset.bfld != null) want = boxText(ae.dataset.bfld)
+  else {
+    const [tail, field] = ae.dataset.ifld.split('.')
+    /* his held row is compared with HIS input once a change cut it out (rowInputOf — the fresh Opus scenario
+       designer's M4: compared with the others', an untouched box fired a change nobody typed) */
+    const at = iuParts('iu:' + tail) || { iid: tail, person: null }
+    const inp = rowInputOf(inpById(at.iid), at.person)
+    if (inp) want = field === 'rmks' ? remarksTyped(inp.remarks, inp) : inpTimeText(inp, field)   // the box's typed words (D948)
+  }
+  /* a TIME box SHOWS fmtHM(model) — a legacy compact '0900' reads '09:00' —
+     so compare the field to what the model would DISPLAY, not to its raw
+     stored form. Without the fold, stepping the day with an untouched legacy
+     box focused makes iv ('09:00') differ from want ('0900') and synthesises
+     a no-op `change`: it rewrites the model and logs a phantom History row
+     nobody typed (owner adversarial pass, 30 Aug 26). An untouched box then
+     reads iv === fmtHM(want) exactly, so it stays silent, while a real typed
+     value (raw iv) still differs and still commits on the way out. The
+     data-ifld branch needs none of this — inpTimeText already returns colon
+     off stored minutes, so its want matches the field. */
+  const shows = (ae.dataset.bfld != null && TIME_TXT.test(ae.dataset.bfld)) ? fmtHM(want) : want
+  if (iv !== shows) ae.dispatchEvent(new Event('change', { bubbles: true }))
+}
+/* THE WEEK IS ABOUT TO CHANGE (state/store.ts loadWeek, [INTIME-WEEK-STEP-CARET]): a box of the week or the board holding
+   the caret is left first, so its words go into the week they were typed on. Any other box keeps its caret. */
+HOOKS.weekLeaving = () => {
+  const a = typeof document === 'undefined' ? null : document.activeElement
+  if (a && textBoxOf(a)?.closest('#eWeek,#schedBoard')) leaveBox(a)
 }
 
 /* THE SQUADRON A BOX WAS ENTERED ON (state/typing-hold.ts "the schedule side" — the walk of 21 Nov 26, W3-F2; D2243 Q7's
@@ -449,13 +492,15 @@ function boxLeft(e: FocusEvent) {
     if (away && !one) return
     /* the live lines keep true addresses until the deferred repaint lands, so another can be edited at once */
     const block = il.closest('.intimes')
-    const readdress = () => block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
+    /* (a line has just been taken away, or put in under this one, with no drawing: the lines' block is named as typed in, for
+       the box itself may be gone — dayswap.ts typedIn) */
+    const readdress = () => { typedIn(block); block?.querySelectorAll<HTMLElement>('[data-itline]').forEach((line, index) => {
       line.dataset.itline = `${di}|${gi}|${index}`
       const del = line.nextElementSibling as HTMLElement | null
       if (del?.matches('[data-itdel]')) del.dataset.itdel = `${di}|${gi}|${index}`
       const r = line.parentElement
       if (r?.classList.contains('itrow')) r.dataset.move = `mv:it.${di}.${gi}.${index}`
-    })
+    }) }
     /* on the Scheduler Board each line sits in a row of its own with its grip (D593, html.ts intimesInner) */
     const row = il.parentElement?.classList.contains('itrow') ? il.parentElement : null
     if (!nv) {

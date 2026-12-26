@@ -1,0 +1,176 @@
+/* Two fresh readers' failing tests of 26 Dec 26 on the Available crew strip ([STANDBY-FLIES-STRIP-START]): run each part as its own file from src/engine/.
+   Part 1, claims A and B, on the first build; claim C is [CREW-LIST-STRIP-FINDS] 7. Part 2, on the second build. */
+
+/* ==== PART 1 ==== */
+/* SEAT 1 PROBE (a reader's throwaway, never committed): each claim as a test that fails while the claim is true. */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { DAYS } from './data'
+import { INPUTS } from './inputs'
+import { SCHED } from './publish'
+import { validate, WARN, restIfPlaced } from './validate'
+import { makeStandalone } from './waves'
+import { availByWave, slotBar } from './avail'
+
+const saved = { d: JSON.stringify(DAYS), i: JSON.stringify(INPUTS), book: JSON.stringify(SCHED) }
+const MON = 0, TUE = 1
+const day = () => DAYS[TUE] as any
+beforeEach(() => {
+  DAYS.forEach((d: any) => Object.assign(d, { waves: [], sims: { amt: [], oft: [] }, ground: [], allhands: [], dutywaves: [] }))
+  INPUTS.splice(0); Object.assign(SCHED, { orig: {}, cur: {}, als: [], pending: {}, changes: {}, dayOK: {}, sign: {} })
+  validate()
+})
+afterEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(saved.d)); INPUTS.splice(0, INPUTS.length, ...JSON.parse(saved.i))
+  Object.keys(SCHED).forEach(k => delete (SCHED as any)[k]); Object.assign(SCHED, JSON.parse(saved.book))
+})
+const flying = (label: string, to: string, ld: string, p: string, intimes: string[] = []) =>
+  ({ label, intimes, formations: [{ cs: 'VL', msn: 'BFM', to, ld, br: '', rl: '', aircraft: [{ p, w: '', rmks: '', opts: {} }, { p: '', w: '', rmks: '', opts: {} }] }] })
+const warns = (id: string, di = TUE) => { const g: any = WARN.byDay.find((x: any) => x && x.di === di); return ((g && g.warns) || []).filter((w: any) => (w.who || []).includes(id)).map((w: any) => `${w.sev} ${w.code}: ${w.msg}`) }
+const bandsOf = (id: string) => { validate(); const a = availByWave(day()); return a.wins.filter((_w: any, i: number) => a.byWave[i].includes(id)).map((w: any) => w.label) }
+
+describe('claim A: the strip leaves a flying standby man out of an earlier wave he can fly', () => {
+  it('2nd wave in at 11:00, flies 13:00–14:30 (kit off 15:00); AVALON 19:00–07:00 with B 17:00', () => {
+    day().waves.push(flying('1st wave', '08:00', '09:30', 'stiff', ['06:00 IN TIME']), flying('2nd wave', '13:00', '14:30', 'pump', ['11:00 IN TIME']))
+    const w: any = makeStandalone('avalon'); w.formations[0].aircraft[0].p = 'split'; w.formations[0].br = '17:00'; day().waves.push(w)
+    const listed = bandsOf('split')
+    /* seat him on the 2nd wave: nothing is said against it but the long-day note */
+    day().waves[1].formations[0].aircraft[1].p = 'split'; validate()
+    /* the long-day note and the double-turn count are what any man flying twice in a day gets */
+    const said = warns('split').filter(x => !/LONGDAY|DT_SUM/.test(x))
+    expect(said, 'the warnings have nothing against him flying the 2nd wave').toEqual([])
+    expect(listed, 'so the strip should name him under the 2nd wave').toContain('2nd wave')
+  })
+})
+
+describe('claim B: the strip names, under a flying standby wave, a man who cannot make its in-time', () => {
+  it('AVALON 19:00–07:00 with B 15:00, its seat empty; pump flies the 2nd wave 16:45–18:10', () => {
+    day().waves.push(flying('1st wave', '10:00', '11:00', 'stiff'), flying('2nd wave', '16:45', '18:10', 'pump', ['13:45 IN TIME']))
+    const w: any = makeStandalone('avalon'); w.formations[0].br = '15:00'; day().waves.push(w)
+    const listed = bandsOf('pump')
+    w.formations[0].aircraft[0].p = 'pump'; validate()
+    const said = warns('pump').filter(x => /SC_INTIME/.test(x))
+    expect(said.length, 'the warning after the drop: busy between the in-time and the start').toBe(1)
+    expect(listed, 'so the strip should not name him under AVALON').not.toContain('AVALON')
+  })
+})
+
+describe('claim C: a cancelled row, a man already on the line: the crew list speaks of crew rest for a seat that carries none', () => {
+  it('SC AM 13:00–19:00, B 05:00; row 1 cancelled; bullet on row 0', () => {
+    (DAYS[MON] as any).waves.push({ label: 'ZM', night: false, intimes: [], traffic: [], formations: [{ cs: 'ZM', msn: 'BFM', to: '21:00', ld: '22:30', aircraft: [{ p: 'split', w: '', area: '', rmks: '', opts: {} }] }] })
+    const sc: any = makeStandalone('sc'), f = sc.formations[0]
+    f.to = '13:00'; f.ld = '19:00'; f.br = '05:00'; f.aircraft[1].cx = true
+    day().waves.push(sc); validate()
+    const key = `${TUE}.0.0.1.p`
+    expect(slotBar('split', key), 'nobody else on the line: silent, rightly').toBe('')
+    f.aircraft[0].p = 'bullet'; validate()
+    const before = restIfPlaced('split', key)
+    f.aircraft[1].p = 'split'; validate()
+    expect(warns('split').filter(x => /CREW_REST/.test(x)), 'placed on the cancelled row: no warning').toEqual([])
+    expect(before, 'so the question before the drop should have said nothing').toBeNull()
+  })
+})
+
+/* ==== PART 2 ==== */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { DAYS } from './data'
+import { INPUTS } from './inputs'
+import { SCHED } from './publish'
+import { validate, WARN } from './validate'
+import { availByWave, personBusy, dayTasked, dayAway } from './avail'
+import { makeStandalone, saFlies } from './waves'
+import { waveWindows } from './events'
+
+const saved = { d: JSON.stringify(DAYS), i: JSON.stringify(INPUTS), book: JSON.stringify(SCHED) }
+const day = () => DAYS[1] as any
+const flying = (label: string, to: string, ld: string, p: string, intimes: string[] = []) =>
+  ({ label, intimes, formations: [{ cs: 'VL', msn: 'BFM', to, ld, br: '', rl: '', aircraft: [{ p, w: '', rmks: '', opts: {} }] }] })
+const at = (id: string) => { validate(); const a = availByWave(day()); if (a.anyWave.includes(id)) return ['ALL DAY']; return a.wins.filter((_: any, i: number) => a.byWave[i]!.includes(id)).map((w: any) => w.label) }
+/* main's strip: bands, and a flying standby line held from START */
+const main = (d: any, id: string) => {
+  const c = JSON.parse(JSON.stringify(d))
+  c.waves.forEach((w: any) => { if (w.standalone) w.formations.forEach((f: any) => { f.aircraft.forEach((a: any) => { if (saFlies(w, f, a)) a.fly = true }); f.br = ''; f.rl = '' }) })
+  const wins = waveWindows(d); const away = dayAway(d).tw[id] || []
+  if (!dayTasked(d).has(id) && (!away.length || !wins.length)) return ['ALL DAY']
+  const busy = personBusy(c, id, true).concat(away)
+  return wins.filter((w: any) => !w.priorEmpty && !busy.some(([a, b]: any) => a < w.e && b > w.s)).map((w: any) => w.label)
+}
+const warns = (id: string) => { validate(); return ((WARN as any).byDay[1]?.warns || []).filter((w: any) => (w.who || []).includes(id)).map((w: any) => w.sev + ': ' + w.msg) }
+
+beforeEach(() => {
+  DAYS.forEach((d: any) => Object.assign(d, { waves: [], sims: { amt: [], oft: [] }, ground: [], allhands: [], dutywaves: [] }))
+  INPUTS.splice(0); Object.assign(SCHED, { orig: {}, cur: {}, als: [], pending: {}, changes: {}, dayOK: {}, sign: {} })
+  validate()
+})
+afterEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(saved.d)); INPUTS.splice(0, INPUTS.length, ...JSON.parse(saved.i))
+  Object.keys(SCHED).forEach(k => delete SCHED[k]); Object.assign(SCHED, JSON.parse(saved.book))
+})
+
+describe('seat 3', () => {
+  it('A: SC AM and PM, B typed on the AM shift; pump flies in the evening and can take the whole AM shift', () => {
+    day().waves.push(flying('1st wave', '16:00', '17:30', 'pump', ['14:00 IN TIME']))
+    const sc: any = makeStandalone('sc'); day().waves.push(sc)
+    expect(at('pump'), 'nothing typed').toEqual(['SC'])
+    sc.formations[0].br = '06:00'
+    console.log('A main', main(day(), 'pump'), 'now', at('pump'))
+    sc.formations[0].aircraft[0].p = 'pump'
+    console.log('A seated on SC AM, warnings:', warns('pump'))
+    sc.formations[0].aircraft[0].p = ''
+    expect(at('pump'), 'B typed on AM: the AM shift 07:00-13:00 is still clear of him').toContain('SC')
+  })
+  it('A2: the mirror, B on PM; stiff lands in the morning and can take PM', () => {
+    day().waves.push(flying('1st wave', '08:00', '09:30', 'stiff', ['06:00 IN TIME']), flying('2nd wave', '14:00', '15:30', 'pump', ['12:00 IN TIME']))
+    const sc: any = makeStandalone('sc'); day().waves.push(sc); sc.formations[1].br = '11:30'
+    console.log('A2 stiff main', main(day(), 'stiff'), 'now', at('stiff'), '| pump main', main(day(), 'pump'), 'now', at('pump'))
+  })
+  it('B: split on a flying AVALON, B 17:00, asked about SC with nothing typed', () => {
+    day().waves.push(makeStandalone('sc')); const av: any = makeStandalone('avalon'); av.formations[0].aircraft[0].p = 'split'; av.formations[0].br = '17:00'; day().waves.push(av)
+    console.log('B main', main(day(), 'split'), 'now', at('split'))
+    ;(day().waves[0].formations[0].aircraft[0] as any).p = 'split'
+    console.log('B seated on SC AM MAIN, warnings:', warns('split'))
+    day().waves[0].formations[0].aircraft[0].p = ''; day().waves[0].formations[0].aircraft[2].p = 'split'
+    console.log('B seated on SC AM SPARE, warnings:', warns('split'))
+    day().waves[0].formations[0].aircraft[2].p = ''
+    expect(at('split')).toContain('SC')
+  })
+  it('C: BB with B and START typed, END not yet: pump flying across its START', () => {
+    day().waves.push(flying('1st wave', '18:00', '19:30', 'pump', ['16:00 IN TIME']))
+    const bb: any = makeStandalone('bb'); bb.formations[0].to = '17:00'; bb.formations[0].br = '15:00'; day().waves.push(bb)
+    console.log('C main', main(day(), 'pump'), 'now', at('pump'))
+    expect(at('pump'), 'pump steps at 17:00 and flies to 19:30').not.toContain('BB')
+  })
+  it('D: a flying standby man asked about a BB with START and no END', () => {
+    const av: any = makeStandalone('avalon'); av.formations[0].aircraft[0].p = 'split'; av.formations[0].br = '17:00'; day().waves.push(av)
+    const bb: any = makeStandalone('bb'); bb.formations[0].to = '16:00'; day().waves.push(bb)
+    console.log('D main', main(day(), 'split'), 'now', at('split'))
+  })
+  it('E: standby man asked about a wave of two formations', () => {
+    const w: any = flying('1st wave', '08:00', '09:00', 'stiff', ['06:00 IN TIME']); w.formations.push({ cs: 'RU', msn: 'BFM', to: '12:00', ld: '13:00', br: '', rl: '', aircraft: [{ p: 'pump', w: '', opts: {} }] })
+    day().waves.push(w); const av: any = makeStandalone('avalon'); av.formations[0].aircraft[0].p = 'split'; av.formations[0].br = '13:15'; day().waves.push(av)
+    console.log('E main', main(day(), 'split'), 'now', at('split'))
+  })
+  it('F: only a ticked row on AVALON: the rest stand by; stiff lands 20:00, D2065 lets him stand by there', () => {
+    day().waves.push(flying('1st wave', '17:45', '18:45', 'stiff', ['15:00 IN TIME'])); const av: any = makeStandalone('avalon'); av.formations[0].aircraft[1].p = 'split'; av.formations[0].aircraft[1].fly = true; day().waves.push(av)
+    console.log('F main', main(day(), 'stiff'), 'now', at('stiff'))
+  })
+  it('G: demo week, an SC and an AVALON with B typed: who changes', () => {
+    DAYS.splice(0, DAYS.length, ...JSON.parse(saved.d)); INPUTS.splice(0, INPUTS.length, ...JSON.parse(saved.i))
+    DAYS.forEach((d: any, di: number) => {
+      for (const kind of ['sc', 'avalon']) for (const which of ['am', 'both']) {
+        const keep = JSON.stringify(d.waves)
+        const w: any = makeStandalone(kind); w.formations[0].br = kind === 'sc' ? '05:30' : '17:00'; if (which === 'both' && w.formations[1]) w.formations[1].br = '11:30'
+        d.waves.push(w); validate()
+        const a = availByWave(d), lost: string[] = [], won: string[] = [], shiftOK: string[] = []
+        const ids = [...dayTasked(d)] as string[]
+        ids.forEach(id => { const m = main(d, id); a.wins.forEach((b: any, i: number) => {
+          const now = a.byWave[i]!.includes(id), was = m.includes(b.label)
+          if (was && !now) { lost.push(id + '@' + b.label); if (b.label === w.label) { const busy = personBusy(d, id, true).concat(dayAway(d).tw[id] || [])
+            const hrs = kind === 'sc' ? [[330, 780], [which === 'both' ? 690 : 780, 1140]] : [[1020, 1860]]
+            if (hrs.some(([s, e]) => !busy.some(([x, y]: any) => x < e! && y > s!))) shiftOK.push(id) } }
+          if (!was && now) won.push(id + '@' + b.label) }) })
+        console.log('G', di, kind, which, 'waves', a.wins.map((x: any) => `${x.label}[${x.s}-${x.e}]`).join(' '), 'LOST', lost.join(','), '| of them clear of one whole shift:', shiftOK.join(','), '| WON', won.join(','))
+        d.waves = JSON.parse(keep)
+      }
+    })
+  })
+})

@@ -1,0 +1,25 @@
+/* the reader's two finds, both older than the change: each fails today */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { DAYS } from './data'
+import { validate, WARN } from './validate'
+import { makeStandalone } from './waves'
+import { slotBar } from './avail'
+const X = 'split', TUE = 1, WED = 2, S = JSON.stringify(DAYS)
+const wave = (cs: string, to: string, ld: string, intimes: string[] = []) => ({ label: cs, night: false, intimes, traffic: [], formations: [{ cs, msn: 'BFM', to, ld, aircraft: [{ p: X, w: '', area: '', rmks: '', opts: {} }] }] })
+const rest = (di: number) => ((WARN.byDay as any[]).find((x: any) => x.di === di).warns || []).filter((w: any) => w.code === 'CREW_REST' && (w.who || []).includes(X)).map((w: any) => w.msg)
+beforeEach(() => { DAYS.splice(0, DAYS.length, ...JSON.parse(S)); (DAYS[TUE] as any).waves.push(wave('ZM', '21:00', '22:30')) })
+describe('older than the change', () => {
+  it('flies VL with an in-time of 06:00, then stands SC PM: the warning must not say SC PM starts 06:00', () => {
+    const sc: any = makeStandalone('sc'); sc.formations[1].aircraft[0].p = X
+    ;(DAYS[WED] as any).waves.push(wave('VL', '09:00', '10:30', ['0600 IN TIME']), sc); validate()
+    expect(rest(WED)).toHaveLength(1)
+    expect(rest(WED)[0]).not.toContain('SC PM starts 06:00')
+  })
+  it('the cancelled row of a shift another man is on: no crew-rest strike, as no warning follows', () => {
+    const sc: any = makeStandalone('sc'), f = sc.formations[1]; f.br = '05:00'; f.aircraft[0].p = 'bullet'; f.aircraft[1].cx = 'wx'
+    const gi = (DAYS[WED] as any).waves.push(sc) - 1; validate()
+    const said = slotBar(X, `${WED}.${gi}.1.1.p`)
+    f.aircraft[1].p = X; validate(); expect(rest(WED)).toEqual([])
+    expect(said).toBe('')
+  })
+})

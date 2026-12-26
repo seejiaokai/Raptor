@@ -14,8 +14,10 @@
      - forward: an SC shift ending late against his early report tomorrow is said before the drop too;
      - THE NEGATIVE CONTROL: an SC SPARE carries no crew rest, and the sibling is found by formation — a spare seat
        must not borrow the MAIN's answer, from the question itself or from the crew list;
-     - the half left as it was: the shift-start check (no B typed), and an empty formation still answering nothing
-       ([REST-FIRST-CREW-HINT] — no sibling to measure from; the drop still says it). */
+     - the half left as it was: the shift-start check (no B typed).
+   CHANGED 26 Dec 26 ([SC-PICKER-TYPED-B]; his D2064: an SC MAIN's crew rest is measured to its typed B or rally): the
+   FIRST man on a line is asked too, on SC, AVALON and BB. With nobody on it to measure from, the list knew the START
+   alone. His report tomorrow is still not asked there, nor an empty flying line at all ([REST-FIRST-CREW-HINT]). */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DAYS } from './data'
 import { INPUTS } from './inputs'
@@ -145,15 +147,83 @@ describe('the half left as it was', () => {
     expect(slotBar(X, sc.main)).toBe('')
   })
 
-  it('an EMPTY SC formation still has no sibling to measure from — the drop says it instead', () => {
-    lateMonday(); const sc = scWave(0, '13:00', '19:00', '05:00', false); validate()
-    expect(restIfPlaced(X, sc.main), 'filed as [REST-FIRST-CREW-HINT]').toBeNull()
+  it('an EMPTY SC formation, tomorrow\'s report: still not asked before the drop, filed as [REST-FIRST-CREW-HINT]', () => {
+    add(WED, { label: 'ZW', night: false, intimes: [], traffic: [], formations: [line('ZW', '08:00', '09:30')] })
+    const sc = scWave(1, '13:00', '23:30', '12:00', false); validate()
+    expect(restIfPlaced(X, sc.main)).toBeNull()
     sc.seatMain(); validate()
-    expect(breach(TUE)).toBeTruthy()
+    expect(breach(WED), 'the drop says it instead').toBeTruthy()
   })
 
   it('the seat he already holds asks nothing', () => {
     lateMonday(); const sc = scWave(0, '13:00', '19:00', '05:00'); sc.seatMain(); validate()
     expect(restIfPlaced(X, sc.main)).toBeNull()
+  })
+})
+
+/* THE CREW LIST AND THE WARNING, ON THE SAME SEAT ([SC-PICKER-TYPED-B], 26 Dec 26): each case is asked before the drop and
+   after it, with a man already on the line and with nobody. The nobody half was silent wherever a B or R earlier than START
+   made the breach. */
+describe('a standby line with an early B or R: the crew list says before the drop what the warning says after it', () => {
+  /* he ends Monday at 00:30, clear 12:30 on Tuesday; or at 11:30, clear 23:30 on Monday itself */
+  const earlyMonday = () => add(MON, { label: 'ZM', night: false, intimes: [], traffic: [], formations: [line('ZM', '08:30', '09:30')] })
+  const put = (kind: string, o: any, sibling: boolean, row = 0) => {
+    const w: any = makeStandalone(kind), f = w.formations[0]
+    Object.assign(f, o); if (sibling) f.aircraft[1].w = SIB
+    const gi = add(TUE, w)
+    return { f, key: `${TUE}.${gi}.0.${row}.p`, seat: () => { f.aircraft[row].p = X; validate() } }
+  }
+  const DAY = { to: '13:00', ld: '19:00', br: '', rl: '' }
+  const CASES: [string, any, string, () => void][] = [
+    ['B 05:00', { ...DAY, br: '05:00' }, 'in-time 05:00', lateMonday],
+    ['R 05:00', { ...DAY, rl: '05:00' }, 'rally 05:00', lateMonday],
+    ['B 05:00 and R 06:00', { ...DAY, br: '05:00', rl: '06:00' }, 'in-time 05:00', lateMonday],
+    ['B 12:45 and R 06:00', { ...DAY, br: '12:45', rl: '06:00' }, 'rally 06:00', lateMonday],
+    ['19:00–07:00, over midnight, B 12:00', { ...DAY, to: '19:00', ld: '07:00', br: '12:00' }, 'in-time 12:00', lateMonday],
+    ['no START or END, B 05:00', { ...DAY, to: '', ld: '', br: '05:00' }, 'in-time 05:00', lateMonday],
+    ['START 01:00, B 22:00 the evening before', { ...DAY, to: '01:00', ld: '07:00', br: '22:00' }, 'in-time 22:00 (previous day)', earlyMonday],
+    ['START 01:00, R 22:00 the evening before', { ...DAY, to: '01:00', ld: '07:00', rl: '22:00' }, 'rally 22:00 (previous day)', earlyMonday],
+  ]
+  for (const [kind, row] of [['sc', 0], ['sc', 2], ['avalon', 0], ['avalon', 2], ['bb', 0]] as [string, number][])
+    for (const sibling of [true, false])
+      it(`${kind.toUpperCase()} ${row ? 'SPARE' : 'MAIN'}, ${sibling ? 'a man already on it' : 'nobody on it'}`, () => {
+        const start = JSON.stringify([DAYS, INPUTS])
+        for (const [name, o, words, monday] of CASES) {
+          const [d, i] = JSON.parse(start)
+          DAYS.splice(0, DAYS.length, ...d); INPUTS.splice(0, INPUTS.length, ...i)
+          monday(); const sc = put(kind, o, sibling, row); validate()
+          const q: any = restIfPlaced(X, sc.key), said = slotBar(X, sc.key)
+          expect(q && q.dir, name).toBe('back')
+          expect(said, name).toBe(monday === lateMonday ? SAYS() : 'crew rest — not clear until 23:30 (previous day)')
+          expect(breach(TUE), `${name}: asking writes nothing`).toBeFalsy()
+          sc.seat()
+          expect(breach(TUE)?.msg, name).toContain(words)
+          expect(q.msg, `${name}: the same sentence before and after`).toBe(breach(TUE).msg)
+        }
+      })
+  for (const [name, o] of [
+    ['B 12:30, the minute he is clear', { ...DAY, br: '12:30' }],
+    ['B later than START', { ...DAY, br: '14:00' }],
+    ['nothing typed', DAY],
+    ['a B that is no time', { ...DAY, br: 'TBD' }],
+    ['a cancelled line', { ...DAY, br: '05:00', cx: 'wx' }],
+  ] as [string, any][]) for (const kind of ['sc', 'avalon', 'bb']) it(`${kind.toUpperCase()}, nobody on it, ${name}: neither says anything`, () => {
+    lateMonday(); const sc = put(kind, o, false); validate()
+    expect(slotBar(X, sc.key)).toBe('')
+    sc.seat()
+    expect(breach(TUE)).toBeFalsy()
+  })
+  it('nobody on it, dragged there from the very seat that ended Monday late: he leaves it, so neither says anything', () => {
+    const gi = lateMonday(), sc = put('sc', { ...DAY, br: '05:00' }, false); validate()
+    const from = `${MON}.${gi}.0.0.p`
+    expect(slotBar(X, sc.key), 'taken from the crew list, he is short').toBe(SAYS())
+    expect(slotBar(X, sc.key, undefined, from)).toBe('')
+    ;(DAYS[MON] as any).waves[gi].formations[0].aircraft[0].p = ''; sc.seat()
+    expect(breach(TUE)).toBeFalsy()
+  })
+  it('the only man on it, asked about its other seat: nothing new, his own warning already says it', () => {
+    lateMonday(); const sc = put('sc', { ...DAY, br: '05:00' }, false); sc.seat()
+    expect(breach(TUE)).toBeTruthy()
+    expect(restIfPlaced(X, sc.key.replace('.0.p', '.1.p'))).toBeNull()
   })
 })
