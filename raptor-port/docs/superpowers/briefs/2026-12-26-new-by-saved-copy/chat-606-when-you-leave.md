@@ -1,4 +1,4 @@
-# His idea for "N new": the copy taken when you leave the day (chat 606, 26 Dec 26)
+# [DRAFT-COUNT-HANDOVER] His idea for "N new": the copy taken when you leave the day (chat 606, 26 Dec 26)
 
 A trial held in memory. Nothing was built, pushed or drawn; no app file changed; no browser. App code 9540e93caa.
 
@@ -65,4 +65,4 @@ A trial held in memory. Nothing was built, pushed or drawn; no app file changed;
 
 **Not checked:** a real browser or phone, saving and reloading a copy, speed, a second device, leave and OIL lines, members, changes made on the Leave War, the week's total.
 
-**Files:** `trial/` (the rule, the plain model, 45 cases, the random test, the blind-spot test), `results/` (every run; `TALLY.txt` the sums), `tools/`. To run: copy `trial/*` into `raptor-port/src/ui/` of a spare copy; `IDEA_FAM`, `IDEA_FROM`, `IDEA_N` and `IDEA_UNITS=new` choose the sessions. `rand-try`, `r1-*` and `r2-*` are early runs, before a wiring fault in the fourth way was mended; the sums leave them out.
+**Files, beside this one:** `zz-idea*.txt` (the rule, the plain model, the 45 cases, the random test, the blind-spot test) and `chat-606-tally.txt` (the sums), written against 9540e93caa. To run: copy them into `raptor-port/src/ui/` of a spare copy without the `.txt`; `IDEA_FAM`, `IDEA_FROM`, `IDEA_N` and `IDEA_UNITS=new` choose the sessions. Every run's own output: `D:/raptor-work/606/results/`. `README.md`, in the same folder, is the earlier trial (chat 600).
