@@ -19,12 +19,16 @@ group with basic access, and who may do what is the app's own roles, controlled 
 yours; no outside connectors, only M365 services such as Power Automate and Teams; large files in SharePoint with a link;
 a flow runs by itself, owned by the unit's role-based account; auditing is on and managed by you. Still to ask: your short
 code early, ~~what basic access allows on the app's tables~~ (answered 19 Nov 26: almost everything — `OUTSTANDING.md` `[CODE-APPS-RESEARCH]` (3)), SharePoint from the app and who may read it,
-how long the audit is kept, how the unit gets a role-based account, and the first admin (item 8).
+~~how long the audit is kept, how the unit gets a role-based account~~ (answered 10 Nov 26: one year; requested through the unit's IT contact), and the first admin (item 8).
 
 **READ ALSO (19 Nov 26) — how code apps work, from every page of Microsoft's guide and the wider web, set against our
 plan:** `docs/superpowers/specs/2026-11-19-power-apps-code-apps-research.md` (`OUTSTANDING.md` `[CODE-APPS-RESEARCH]`).
 Each call carries the person's own account, so the database's role decides what a person can do directly; your answer
 (19 Nov 26): your basic user role allows almost everything, and the app's own roles decide who may do what.
+
+**READ ALSO (26 Dec 26, his D4601):** what was tried on his Microsoft test account and the rule each feature is built to,
+`docs/superpowers/specs/2026-12-26-database-findings.md`; the draft guide for you, each function you switch on or set up, step by step,
+`docs/superpowers/specs/2026-12-26-it-guide.md`. Both are kept up to date as features are added.
 
 ## What we agreed
 
@@ -109,7 +113,7 @@ Tracker's work the app is first put on his own M365 with no database — a hosti
   4. how long the edit log is kept and who may read it; **(owner, D1752, 8 Nov 26 — replacing D351): at the database step
      Admin → Data's "Clear edit history…" is removed, so nobody erases the change history by hand; until then it stays as
      built. The app keeps its history as long as your audit rule says (our plan: older lines dropped by the app itself
-     only if room is short)** — *8 Nov 26: auditing is on and managed by you; how long it is kept still to ask*;
+     only if room is short)** — *8 Nov 26: auditing is on and managed by you; kept one year (your reply of 10 Nov 26)*;
   5. whether the attempt-by-attempt training history is built from day one
      or after the first migration stage;
   6. whether a day of the flying programme is split into its rows from the start or later — **a week is

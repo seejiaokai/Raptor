@@ -1,0 +1,94 @@
+# What we found out about the database
+<!-- D4601: kept up to date; a try's result, or a feature that needs something at Microsoft, changes this page in the same job. The measurements: ../briefs/2026-12-25-db-limits-report.md -->
+
+26 Dec 26. For the owner and every chat that designs a feature.
+
+**How far to trust this:** seen once or a few times, on a Microsoft trial account, with made-up data, on practice pages or a throwaway copy of Raptor. The workplace has its own rules and speed. Raptor's real database part is not built.
+
+## 1. The answer
+So far, Raptor's plan works with Microsoft's database: nothing we tried was impossible, though some things work only in a certain way. Still open: people's rights at Microsoft, signing out, the Teams choices, what your IT side allows, and what can only be tried once built.
+
+## 2. By feature
+
+**Saving an edit: Works.** All 25 saves in the Raptor copy arrived whole, usually in 0.4 seconds. Typing and dragging did not wait.
+*So when we build it:* save each edit at once, behind the screen, one after another, each all or nothing. A big save, such as a chart import (4.7 seconds), shows "still saving".
+
+**Two people at once: Works in this way.** Of two saves 0.001 seconds apart, one went in whole, the other was refused whole. Six of six saves from an old screen were refused. The practice page showed who was editing.
+*So when we build it:* never overwrite. Each save is a new version, its ID worked out from the one before; Microsoft takes only one. "Not saved" must say who saved first and what to do next.
+
+**Seeing others' changes: Works.** Looking every 5 seconds, a change showed after 1.5 to 5.9 seconds, without a reload.
+*So when we build it:* one small look each time, at the speeds you chose. If Microsoft says "slow down", wait as told.
+
+**Postings on their date: Works.** With every page closed, a job at Microsoft posted out the man due that day and one overdue, not tomorrow's. One made to fail did not stop the others.
+*So when we build it:* one job for all that is due, never one for each posting. Every step can safely run twice; "done" is marked last. The job must tell somebody when it fails: Microsoft mostly sends only a weekly email.
+
+**Teams messages: Works in this way.** A text message showed all its words on your locked iPhone, and its link opened Raptor. A Yes/No question in Teams worked too, but the phone said only "Card". Both were started by hand.
+*So when we build it (your lean):* Raptor decides who is told and saves the finished sentence; one job sends it. A message muted in Raptor never reaches the job. That, and a link to the exact question, are not tried.
+
+**Photos and PDFs: Works in this way.** Six of six files, up to 8 MB, came back exactly the same, in 1.4 seconds at most. Microsoft still calls this "preview": not finished. A 3.8 MB test photo shrank to a readable 0.26 MB.
+*So when we build it:* shrink photos first. Show files a new way: Microsoft's usual safety rules blocked Raptor's present one.
+
+**The Tracker's charts: Works.** All 16 saves whole, Undo and Redo too. Export, delete and import brought every chart back (Chrome, PC).
+*So when we build it:* keep Export and Import exact; your charts move that way.
+
+**Two years of data: Works.** Opening a week took 0.15 seconds (0.14 when nearly empty). Only the word search slowed, from 0.14 to 0.69. As many looks as 60 people make, all from one account, brought no "slow down".
+*So when we build it:* load only what the screen needs. Search recent months first.
+
+**Who may do what, and adding a new person: Works in this way.** An account that may only look was refused when it changed something. One button in Raptor gave a person that right; to press it, a Raptor admin needs an extra Microsoft right, which IT may refuse. IT says its basic right already allows almost everything.
+*So when we build it:* Raptor checks every rule at every save, against the person's rights then. Microsoft can lock whole tables or single columns, not "this day is published". Keeping squadrons apart is Raptor's job (D2209). A refused change leaves the screen, with Raptor's own words. Licences stay with IT.
+
+**Signing in and out: Works in this way.** Only Sign out in Microsoft's purple bar signed you out. After Microsoft's general sign-out page, Raptor still opened without asking.
+*So when we build it:* Raptor's Logout must really sign out, above all on shared PCs. The best idea, a tiny "Sign out" app, is not tried.
+
+**The purple bar: Works in this way.** An addition to the address hid it on your iPhone. The setting for everyone is not tried.
+*So when we build it:* hide it only once Raptor has its own way to sign out or change account.
+
+**A screen left on the wall: Not tried as such.** One page left open for 8 hours 45 minutes never showed Microsoft's "Sign in required" box; another, open from 9 to 11 Dec, did.
+*So when we build it:* Raptor cannot stop it. Show "Not up to date since 14:20" in large letters.
+
+**Clearing old data: Works, slowly.** 6,909 records took 10 minutes 25 seconds. When Microsoft frees the room is not known.
+*So when we build it:* in the background, confirmed first, no Undo.
+
+**The internet dropping: Not tried at Microsoft.** On our imitation of Microsoft, three waiting saves went by themselves later, each once.
+*So when we build it:* saves wait, and the screen says so. Closing the page must not lose them, as it does in the copy. On an iPhone, Power Apps may wipe what the browser keeps.
+
+## 3. Microsoft's limits that matter
+From Microsoft's pages; the 2,000 is from your IT side.
+
+| Limit | Counted on | For Raptor |
+|---|---|---|
+| 40,000 requests a day | each person (Premium licence) | 8 hours of looking: 2% at 30 seconds, 14% at 5, 36% at 2 |
+| 6,000 requests in 5 minutes, 52 at once | each person | Big imports and deletes go slowly |
+| 2,000 records in one answer | each request | Ask page by page |
+| Teams, in 5 minutes: 25 messages by Microsoft's robot, 300 by an ordinary account (not tried) | the job's own account, not the scheduler or receiver | 60 people one by one: about 10 minutes by robot. A group message counts as one |
+| 20 GB for records, 20 GB for files, plus 250 MB and 2 GB for each Premium licence | the whole organisation, shared | Files fill it, not schedules |
+
+## 4. Decided, leaning, not decided
+
+**Decided by you**
+- The database comes last, tested in full on a new trial account; IT then gets the same table list (D473, D4525).
+- Each edit saves at once (D356). One editor for each day of the schedule; others only read it (D2212).
+- Others' changes arrive every 30 seconds; admins may choose 5 or 2; a master admin can change this (D4548). Untouched for 30 minutes: 60 seconds. A "Show on a screen" view (D4549).
+- Photos become medium JPEGs; PDFs stay as they are (D4575).
+- Old data can be archived or deleted, old files deleted; no Undo for a delete (D4576, D4577). "Clear edit history" goes (D1752).
+- Master admins, admins, members (D1971). A person is matched once, by work email, at first sign-in (D4534).
+- The purple bar is hidden for everyone (D4584), but not yet.
+- Each person chooses his bell lines, except a few that need him to act (D2200).
+
+**Leaning, not settled**
+- Phone alerts are Teams messages, sent by one job (D2602): text, a link, questions answered in Raptor (D4578).
+- Squadron news goes to a group chat, personal lines to the person (D4600).
+
+**Waiting for you**
+1. How people get their right at Microsoft. Recommended: members by the group that opens Raptor, a few admins in a second team; if IT refuses, Raptor alone.
+2. The Teams leanings, after the next test; and whether a person affected by an amendment also gets his own message (recommended: yes).
+3. The wall screen: which account, who may start it, which schedule.
+4. Whether a document opens inside Raptor or in SharePoint.
+
+**Waiting for IT:** how they take the jobs (one IT person refuses a file he cannot look inside), which account owns them, and its licence.
+
+## 5. Not tried
+- **Needs Raptor's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
+- **Teams (a test is being built):** group chat, muting, sending from an ordinary account, a message sent by a change.
+- **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
+- **Also:** someone Microsoft's database has never seen, 60 real people at once, editing on a phone, and the workplace's real rights, limits and speed.
