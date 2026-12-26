@@ -153,7 +153,7 @@ await scene('del', 'p', 'trk1', '2026-08-12T09:00:00+08:00', async s => {
   const r = await P.evaluate(() => { const a = document.getElementById('accEdSave').getBoundingClientRect(), n = document.getElementById('mkDel').getBoundingClientRect(); return { x: 0, y: a.top - 12, w: 402, h: n.bottom - a.top + 26 } }); await shot(s, '5a-admin', r)
 })
 await scene('del', 'p', 'trk1', '2026-08-12T09:00:00+08:00', async s => {
-  const P = s.page, W = 'On the Tracker he leaves 26ABSG (1 event to do) unless he finishes it by then, and stays on 25ABSG (finished). To keep him on both, pick Overseas Sqn instead. It archives him.'
+  const P = s.page, W = 'On the Tracker he leaves 26ABSG (1 event to do) unless he finishes it by then. To keep him on it, pick Overseas Sqn instead. It archives him.'
   const put = sel => P.evaluate(([sel, w]) => { const n = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width), m = document.createElement('span'); m.className = 'mk-new'; m.style.cssText = 'display:block;margin-top:7px'; m.textContent = w; n.appendChild(m); return n.innerText }, [sel, W])
   await signIn(s, 'ad2', 'a2'); await go(s, 'leavewar'); await hit(s, '[data-testid="month-OCT"]', 900)
   await hit(s, '[data-testid="cell-prism-2026-10-14"]', 600); await hit(s, '[data-testid="bid-more"]'); await hit(s, '[data-testid="bid-postout"]', 600); await hit(s, '[data-testid="po-delete"]', 500)

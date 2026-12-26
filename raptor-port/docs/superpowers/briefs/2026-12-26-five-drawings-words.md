@@ -12,8 +12,9 @@ The drawings: `raptor-port/docs/mock/2026-12-26-five-drawings/`, put to him as Q
 - 3: "RECON · archived", "RECON · deleted"; "arch" and "del" in the closed box that picks the student.
 - 4a: "It was made on Mon 3 Aug."
 - 4b: "Not brought in, deleted since the backup was made: RECON (26ABSG)."
-- 5a: "On the Tracker he leaves 26ABSG (1 event to do) and stays on 25ABSG (finished). To keep him on both, archive him instead."
-- 5b: "On the Tracker he leaves 26ABSG (1 event to do) unless he finishes it by then, and stays on 25ABSG (finished). To keep him on both, pick Overseas Sqn instead. It archives him."
+- 5a: "On the Tracker he leaves 26ABSG (1 event to do). To keep him on it, archive him instead." Drawn in the amber look of D4416 (place 6 of [ASK-TWICE-AMBER], not built): the two are built together, or this line first goes under today's grey note.
+- 5b: "On the Tracker he leaves 26ABSG (1 event to do) unless he finishes it by then. To keep him on it, pick Overseas Sqn instead. It archives him."
+- (5a and 5b no longer name the courses he stays on: said once, in fewer words, D300. One fresh Opus read them.)
 
 **Cases the drawn words do not fit: never use them fixed**
 - 1a and 1b, the middle sentence says what stands now. A right that was ended: "Ranger still has no View of 149." or "Hunter has Plan of 149 again."; changed to something else since: "Hunter has View of 149 now." Roles, sign-ins, callsigns, places and an added squadron have no words yet: written and read before the build; "access" in 1a is untrue for a callsign or a place.
@@ -21,5 +22,5 @@ The drawings: `raptor-port/docs/mock/2026-12-26-five-drawings/`, put to him as Q
 - The tail: the app's other refused Undos say "Press Undo again for: <change>." (`undo/timeline.ts`, `tell`). One wording everywhere: "Press Undo again for your older change: <change>." The test in `timeline-cr.test.ts` turns with it.
 - 2a and 2b: "and Tracker progress" only for a man on a course.
 - 4a: a file from another year gives it, "It was made on 3 Aug 25."; a file with no date leaves the sentence out.
-- 5a on an archived man's row (Admin → Users uses one note for both rows, `DELETE_GOES`): "To keep him on both, leave him archived."
-- 5a and 5b: "both" only for exactly two courses, otherwise "every course"; with no unfinished course that sentence goes; with no course at all the whole line goes.
+- 5a on an archived man's row (Admin → Users uses one note for both rows, `DELETE_GOES`): "To keep him on it, leave him archived."
+- 5a and 5b: several courses, "he leaves 26ABSG (1 event to do) and 27ABSG (no events yet)", "on them", in 5b "unless he finishes them by then"; no course he would leave, no line at all.
