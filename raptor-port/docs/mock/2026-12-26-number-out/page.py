@@ -75,14 +75,26 @@ dialog img{display:block;margin:0 auto;height:auto;padding-bottom:84px}
 <p>Tuesday shows only its History clock. The gold dot on “N pending”, the “New to you” list, “Mark all as seen” and the NEW and OG tags all go. The gold dots on the schedule while the list is open stay: they show who changed each detail, not what is new.</p>
 @A@
 <h3>What you gain</h3><ul><li>Nothing on screen can be wrong about what is new.</li><li>The simplest screen, with nothing to mark.</li></ul>
-<h3>What it costs</h3><ul><li><b>Nothing tells Saber that someone else changed something.</b> Tuesday’s heading would look the same if Hunter had not touched it.</li><li>You have said that what changed since the last look is the more useful thing to see when taking over. The live app shows it today, so this takes it away.</li><li>To find out, Saber presses the clock in the top bar and picks out Hunter’s changes from the whole week’s list by name and time. Saber’s own are in the same list.</li></ul>
+<h3>What it costs</h3><ul><li><b>It drops what you agreed:</b> a change stays “new to you” until you mark it seen.</li><li><b>Nothing tells Saber that someone else changed something.</b> Tuesday’s heading would look the same if Hunter had not touched it.</li><li>You have said that what changed since the last look is the more useful thing to see when taking over. The live app shows it today, so this takes it away.</li><li>To find out, Saber presses the clock in the top bar and picks out Hunter’s changes from the whole week’s list by name and time. Saber’s own are in the same list.</li></ul>
 </section>
 
 <section id="b"><h2>B. The number goes; a gold dot and the “New to you” list stay</h2>
-<p>The clock wears the gold dot that “N pending” already has. Press the clock, and the list opens on what others have changed since Saber last marked.</p>
+<p>The clock and its gold dot wear the amber of “N pending”. Press it, and the list opens on what others have changed since Saber last marked. The ⓘ panel’s “3 new” reads “New to you”.</p>
 @B@
 <h3>What you gain</h3><ul><li>Saber sees at once which days someone else has touched. One press shows what, who and when.</li><li>It shows the In-time line that the new number hid.</li><li>“Mark all as seen” clears the dots.</li></ul>
-<h3>What it costs</h3><ul><li><b>The dot does not say how much.</b> Saber must open the list to know.</li><li><b>A change put back by hand still shows the dot.</b> The second take-off is back at 14:40, yet both steps are listed. You had asked for such a change to show nothing.</li><li>The list shows every step. One new Ground item, filled in, is five lines.</li><li>A change Saber has since typed over stays in the list until it is marked.</li></ul>
+<h3>What it costs</h3><ul><li><b>The dot does not say how much.</b> Saber must open the list to know.</li><li><b>It could be lit on most days of a busy week.</b> Members’ own inputs light it too, and only “Mark all as seen” clears it.</li></ul>
+<h3>Where B differs from what you agreed</h3>
+<div class="tw"><table><tr><th>You agreed</th><th>B</th></tr>
+<tr><td>A change put back before Saber looks shows nothing</td><td><b>Differs.</b> Typed back by hand, it still shows the dot. Edit 4 is one. Put back with Undo, it shows nothing.</td></tr>
+<tr><td>If Saber changes the same thing, Hunter’s change stops being new</td><td><b>Differs.</b> It stays until Saber marks it seen.</td></tr>
+<tr><td>A day’s History clock always opens “All changes”</td><td><b>Differs</b> only while the dot is lit: it opens “New to you”, as “3 new” did.</td></tr>
+<tr><td>One line for each change</td><td>Not yet: the list shows every step. A new Ground item, filled in, is five lines. Already set to come after this release.</td></tr>
+<tr><td>“Mark 2 as seen”, at the top</td><td>Not yet: “Mark all as seen”, at the foot, as today. Already set to come after this release.</td></tr>
+</table></div>
+<p>The first three are how B works. To skip a change that was put back, the app must compare old with new, and that comparing is what hid a real change.</p>
+<h3>The gap Fable found, now fixed in this drawing</h3>
+<p>Hunter changes Ranger’s Thursday meeting from 09:00–10:00 to 13:00–14:00 and saves, then moves it to Friday and saves. Friday now marks both as new. Before the fix it marked only the move.</p>
+<div class="one">@MOVED@</div>
 </section>
 
 <section id="c"><h2>C. The live app’s older number stays</h2>
@@ -95,9 +107,9 @@ dialog img{display:block;margin:0 auto;height:auto;padding-bottom:84px}
 
 <section class="ask" id="ask"><h2>Question 1: which one, A, B or C?</h2>
 <ul style="list-style:none;padding:0"><li><b>A.</b> Everything about “new” goes. <a href="#a">See it</a></li><li><b>B.</b> The number goes; a gold dot and the “New to you” list stay. <a href="#b">See it</a></li><li><b>C.</b> The live app’s older number stays. <a href="#c">See it</a></li></ul>
-<p><b>What you have already decided:</b> you chose “If it hides an everyday change again, the number comes out”, and a day with nothing waiting shows the plain History clock. That does not say what happens to the gold dot, the “New to you” list, “Mark all as seen” and the tags, which all came with the number. So I am asking.</p>
+<p><b>What you have already decided:</b> the number comes out; with nothing waiting and nothing new, a day shows the plain History clock; “new” follows “pending”, in its colours and in what it counts. That was all agreed with a number there. What happens to the gold dot, the list and “Mark all as seen” without one is the open question.</p>
 <p><b>I recommend B.</b> A scheduler taking over still learns which days changed, and one press shows what changed. Its list comes straight from the app’s own record of changes, so it compares nothing, which is where both numbers go wrong. A leaves Saber with no sign at all. C keeps a number that often reads too high and can also show nothing.</p>
-<p><b>A fresh Fable, not told my view, also picks B</b>, about 65% sure, with A as the fallback and not C. It found one gap in the drawing: Hunter changes a meeting’s time, saves, then moves it to another day. The time change was listed there but not marked new. A small fix closes it in tests.</p>
+<p><b>A fresh Fable, not told my view, also picks B</b>, about 65% sure, with A as the fallback and not C. It found one gap, fixed in this drawing and pressed in the app.</p>
 <p>B is only a drawing so far. It would be built, tested in the running app and checked by fresh readers before you see it. If those checks find it hides an everyday change, I would go to A, not try to mend it.</p>
 </section>
 <p class="soft">Drawn from the real app with its demo data. The phone pictures come from a phone-sized browser on a PC, not a real iPhone.</p>
@@ -117,7 +129,7 @@ document.getElementById('x').addEventListener('click', () => d.close())
 d.addEventListener('close', () => { document.body.style.overflow = ''; im.removeAttribute('src') })
 </script></body></html>
 '''
-html = (html.replace('@HEAD@', pic('head-three', 'Tuesday’s heading in each of the three ways', 'Tuesday’s heading, on a phone')).replace('@LIVE@', pair('live', 'The app today')).replace('@A@', pair('A', 'Way A', 'Not built')).replace('@B@', pair('B', 'Way B', 'Will build, if you pick B'))
+html = (html.replace('@MOVED@', pic('B-moved', 'Friday’s list marks both changes to the meeting as new', 'Friday, on a desktop')).replace('@HEAD@', pic('head-three', 'Tuesday’s heading in each of the three ways', 'Tuesday’s heading, on a phone')).replace('@LIVE@', pair('live', 'The app today')).replace('@A@', pair('A', 'Way A', 'Not built')).replace('@B@', pair('B', 'Way B', 'Will build, if you pick B'))
         .replace('@C@', pair('C', 'Way C', 'Not built')).replace('@FIVE@', pic('C-five', 'One new Ground item reads 5 new', 'On a desktop: one new Ground item, filled in')))
 assert '\u2014' not in html and '@' not in html.split('<script>')[0].replace('@media', '')
 open(D + 'new-out.html', 'w', encoding='utf-8', newline='\n').write(html)
