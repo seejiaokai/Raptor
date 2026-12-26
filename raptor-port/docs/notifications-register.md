@@ -27,6 +27,8 @@ carries his primary squadron's lines by default, every other squadron's switched
 
 ## Built — the bell's notices today
 
+**Of a changed input (B1 and B4 to B9) the person who filed it is told too, not only the people in it; never the one who made the change** (`state/notices.ts`, WHO IS TOLD; D2223, D2225, D2228).
+
 | # | Who is told | When | What the line says | A tap | Ruled |
 |---|---|---|---|---|---|
 | B1 | each person in an input | it is deleted | *Deleted* | — | the bell (D769) |
@@ -72,6 +74,7 @@ carries his primary squadron's lines by default, every other squadron's switched
 |---|---|---|---|---|---|
 | — | — | none since 27 Oct 26: the Leave War's ruled lines (R1, P2, P4, P7, P8, P9) were built with its M4 and moved up whole | — | — | — |
 | — | The borrowing squadron's schedulers | A borrowed man made unavailable at home (leave, medical), posted out, archived, deleted or taken back while they plan him; two people overwriting one shared thing (the overwritten told) | To be drawn, with the squadron mark (D2202) | — | D2206, 18 Nov 26 |
+| — | A squadron's Teams group chat, never a person | A day is published, or a published one amended | To be drawn; no bell line. Every bell line also goes to its person as a Teams message, from the account named TALON | A link that opens TALON | D4602, 27 Dec 26 — at the database step |
 | — | Everyone | Always | Each person chooses which kinds of line reach his bell; a few that need him to act stay always on (an access request waiting for an admin among them) — which ones, put to him with the drawing; built after the multi-squadron batches, drawn first | — | D2200, 18 Nov 26 |
 
 ## Proposed — the agent's, his to strike
