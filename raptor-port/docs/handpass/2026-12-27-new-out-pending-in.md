@@ -1,0 +1,78 @@
+# "New" out, the better "N pending" in: the FULL check of the joined app (chat 601, laid down 26 Dec 26)
+
+[DRAFT-COUNT-HANDOVER], pull request 965, his D4585. The new count's own sheet, by chat 604: `2026-12-26-better-pending.md`. What was built and checked before "new" went: `2026-12-25-draft-count-release.md`. A blank cell is a place not yet walked.
+
+## The eight answers: FULL, high risk
+
+| Question | Answer |
+|---|---|
+| 1 Money, or how many count as present | NO: it counts and lists changes; the OIL line keeps its one entry, no OIL figure moves |
+| 2 The published record | YES: the number an amendment stores is worked out the new way from now on |
+| 3 Saved data | YES: that number; each person's "seen" mark is no longer written |
+| 4 A shared drawer | YES: one heading and one count, drawn on three pages, the window, the details panel, the publish messages |
+| 5 A new gesture or mode | NO: controls go; one line that shortens a list of flights can be opened |
+| 6 A new surface | NO |
+| 7 Roles | YES: whether a member, a guest or a second admin sees the same as before |
+| 8 The warning list | NO: how a kept warning is counted changes, not what it says |
+
+## Rulings that apply, each checked on the running build
+
+| Ruling | In the app's words | Carried by | Result |
+|---|---|---|---|
+| D4585 | Nothing of "new" anywhere; all else in the window stays | | |
+| D4290, D4585 | "N pending" opens "To go out"; every clock opens "All changes" | | |
+| D3501, D3959, D3964 | One place in the heading: "N pending", else the clock; View-only's issued face the clock alone | | |
+| D3960, D4585 | The ⓘ panel shows no count on a day with nothing waiting | | |
+| D4572 | A cancelled row under its own name | | |
+| D4204, D4293 | "Affects schedule · Everything", its number, kept until close | | |
+| D4165, D4197, D4210, D4293 | Whole items 1; times 1 together; words and marks 1 together; in-time and traffic lines each | | |
+| D4166, D4308, D109 | A replacement 1, a swap 2, two different places 2, a move 1 | | |
+| D4167 | A plan switch, a template, a saved version: each difference; Sort all once a list | | |
+| D4309, D4531, D4532 | In-time lines matched wherever they stand in their list | | |
+| D4205, D4208 | What the day prints: 1 a person, 1 for the brief setting, 1 a kept warning | | |
+| D4540 | One person's own hours on a shared input: 1, on his line | | |
+| D4192, D4296, D4292 | Sign-offs, publishing, its Undo and a withdrawal add nothing | | |
+| D4206, D4207 | An amendment issued before keeps its number | | |
+
+## Roll-call: every place that shows the count, the clock or the window
+
+| Place | Must show | Must not show | Works there | What else is drawn there | Walked |
+|---|---|---|---|---|---|
+| Edit Schedule's day heading, PC and phone | "N pending" on a published day, else the clock once the day has a history line | "N new", a gold dot | | | |
+| The Scheduler Board's heading | the same | the same | | | |
+| View-only Sched, Working draft face | the same | the same | | | |
+| View-only Sched, issued face | the clock alone | any count | | | |
+| A look at an older version, a saved plan, the next-week preview | as before: no count, no clock | "new" | | | |
+| ⓘ Day details | "N unpublished edits" where some wait, else nothing | "N new" | | | |
+| Edit Schedule's top clock and the week tab | a plain clock, admins only | a number | | | |
+| The Board's own History button | a plain clock | | | | |
+| The changes window: its tabs, day picker, foot, phone bar | "All changes"; "To go out" on a published day | "New to you", "Mark all as seen", NEW, dots on the days | | | |
+| "To go out": tab, heading, lines | the one number, a line a change | | | | |
+| The line of amendments ("To sign", "To publish") | unchanged | | | | |
+| The Amendments panel (Edit Schedule's right side) | the same number, by kind | | | | |
+| The publish message, "Discard N edits", the plan-switch message | the same number | | | | |
+| The amendment's stored number, after a reload | the number when it went out | | | | |
+| A changed puck on a draft day | no corner tag | OG | | | |
+| A changed puck on a published day | its AL tag | OG | | | |
+| The History bubble | gold dots: who changed each detail | | | | |
+| Help, the bell, Logic, print, the app's own words | nothing of "new to you" | | | | |
+
+## The five sizing lines
+
+## The orders walked
+
+## Cases carried by a test
+
+## Pictures
+
+## Break tests
+
+## Errors seen
+
+## What the walk found, each with its disposition
+
+## The reads
+
+## What was not walked, and why
+
+## Gates
