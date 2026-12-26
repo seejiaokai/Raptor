@@ -39,9 +39,9 @@ async function short(s, name, H, words, sels) {
   await s.page.evaluate(() => { const e = [...document.querySelectorAll('.acc-edit [data-line]')].filter(x => x.getBoundingClientRect().height).pop(), t = document.getElementById('toastEl').getBoundingClientRect(); if (e) document.scrollingElement.scrollTop += e.getBoundingClientRect().bottom + 12 - t.top }); await sleep(250)
   await ring(s, sels); log('  ', name, JSON.stringify(await toast(s)), '|', await arrows(s), '|', await over(s)); await shot(s, name)
 }
-const L = { a: 'Can’t undo that, because you’ve changed Osprey’s access on 149 since. Ranger still has View of 149. Change it on Admin → Users. Press Undo again for your older change: a day note.',
+const L = { a: 'Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note.',
   b: 'Already undone. Hunter no longer has Plan of 149. Press Undo again for your older change: a day note.',
-  c: 'Already undone. Hunter no longer has Plan of 149. Pick 149 to undo your last change there.' }
+  c: 'Already undone. Hunter no longer has Plan of 149.' }
 await scene('undo', 'p', null, undefined, async s => {   // the app's own amber note
   await signIn(s, 'ad', 'a'); await users(s); await vis(s, '#undoBtn').tap({ force: true }); await sleep(400)
   amber = await s.page.evaluate(() => { const t = document.getElementById('toastEl'); return { css: t.style.cssText, cls: t.className } }); log('amber', await toast(s), JSON.stringify(amber))
@@ -86,7 +86,7 @@ const bell = (n, u, p, when, name, what, fromHtml) => scene('bell', 'p', 'post',
 })
 let bellHtml = null
 await bell('2a-two-weeks', 'recon', 'x', '2026-09-30T08:05:00+08:00', 'You’re posted out from Wed 14 Oct.', NOW + 'and Tracker progress before then.')
-await bell('2b-day-before', 'recon', 'x', '2026-10-13T08:05:00+08:00', 'You’re posted out from tomorrow, Wed 14 Oct.', NOW + 'and Tracker progress before then.')
+await bell('2b-day-before', 'recon', 'x', '2026-10-13T08:05:00+08:00', 'You’re posted out from tomorrow, Wed 14 Oct.', NOW + 'and Tracker progress today.')
 await bell('2c-no-course', 'hex', 'hex', '2026-09-30T08:05:00+08:00', 'You’re posted out from Wed 14 Oct.', NOW + 'before then.', bellHtml)
 
 /* ---------- 3. Two Recons ---------- */
@@ -141,7 +141,7 @@ await scene('imp', 'p', 'gone', '2026-08-12T10:30:00+08:00', async s => {
   await shot(s, '4-trk'); if (!(await vis(s, '#fileMenuBtn').count())) await hit(s, '#barShowBtn', 500)
   await hit(s, '#fileMenuBtn', 500); await hit(s, '#importFileBtn', 900); log('  first', JSON.stringify(await txt())); await hit(s, '#dlgOk', 1200)
   await dlg('4a-ask', 'students and marks.', ' It was made on Mon 3 Aug.'); await hit(s, '#dlgOk', 1500)
-  await dlg('4b-done', 'It is saved.', '\n\n1 student was not brought in, because he has been deleted since: RECON (26ABSG).'); await hit(s, '#dlgOk', 700)
+  await dlg('4b-done', 'It is saved.', '\n\nNot brought in, deleted since the backup was made: RECON (26ABSG).'); await hit(s, '#dlgOk', 700)
   for (const c of ['26ABSG', '25ABSG']) { await P.selectOption('#courseSel', { label: c }); await sleep(900); log('  after the import,', c, await P.locator('#activeSel option').allTextContents()) }
 })
 
@@ -153,7 +153,7 @@ await scene('del', 'p', 'trk1', '2026-08-12T09:00:00+08:00', async s => {
   const r = await P.evaluate(() => { const a = document.getElementById('accEdSave').getBoundingClientRect(), n = document.getElementById('mkDel').getBoundingClientRect(); return { x: 0, y: a.top - 12, w: 402, h: n.bottom - a.top + 26 } }); await shot(s, '5a-admin', r)
 })
 await scene('del', 'p', 'trk1', '2026-08-12T09:00:00+08:00', async s => {
-  const P = s.page, W = 'On the Tracker he leaves 26ABSG unless he finishes it by then (1 event to do), and stays on 25ABSG (finished). To keep him on both, pick Overseas Sqn instead: it archives him.'
+  const P = s.page, W = 'On the Tracker he leaves 26ABSG (1 event to do) unless he finishes it by then, and stays on 25ABSG (finished). To keep him on both, pick Overseas Sqn instead. It archives him.'
   const put = sel => P.evaluate(([sel, w]) => { const n = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width), m = document.createElement('span'); m.className = 'mk-new'; m.style.cssText = 'display:block;margin-top:7px'; m.textContent = w; n.appendChild(m); return n.innerText }, [sel, W])
   await signIn(s, 'ad2', 'a2'); await go(s, 'leavewar'); await hit(s, '[data-testid="month-OCT"]', 900)
   await hit(s, '[data-testid="cell-prism-2026-10-14"]', 600); await hit(s, '[data-testid="bid-more"]'); await hit(s, '[data-testid="bid-postout"]', 600); await hit(s, '[data-testid="po-delete"]', 500)

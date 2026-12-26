@@ -1,0 +1,24 @@
+# The words of the five drawings, for the builder (26 Dec 26, chat 599)
+
+The drawings: `raptor-port/docs/mock/2026-12-26-five-drawings/`, put to him as Question A, not approved yet. Drafted by one Opus, reviewed by two others, then read by a fresh Fable on his *"yes, have fable review the wording"* (one read only). The host checked its points in the code and took them all.
+
+**The words as drawn now**
+- 1a: "Can't undo that, because you've changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note."
+- 1b: "Already undone. Hunter no longer has Plan of 149. Press Undo again for your older change: a day note."
+- 1c, the grey arrow: "Already undone. Hunter no longer has Plan of 149." No "Pick 149 to undo your last change there." after it: that Undo gives the Plan back. The same after 1a's grey form.
+- 2a: "You're posted out from Wed 14 Oct." / "You can't sign in from that day. Take screenshots of your leave and Tracker progress before then."
+- 2b: "You're posted out from tomorrow, Wed 14 Oct." / "You can't sign in from that day. Take screenshots of your leave and Tracker progress today."
+- 3: "RECON · archived", "RECON · deleted"; "arch" and "del" in the closed box that picks the student.
+- 4a: "It was made on Mon 3 Aug."
+- 4b: "Not brought in, deleted since the backup was made: RECON (26ABSG)."
+- 5a: "On the Tracker he leaves 26ABSG (1 event to do) and stays on 25ABSG (finished). To keep him on both, archive him instead."
+- 5b: "On the Tracker he leaves 26ABSG (1 event to do) unless he finishes it by then, and stays on 25ABSG (finished). To keep him on both, pick Overseas Sqn instead. It archives him."
+
+**Cases the drawn words do not fit: never use them fixed**
+- 1a and 1b, the middle sentence says what stands now. A right that was ended: "Ranger still has no View of 149." or "Hunter has Plan of 149 again."; changed to something else since: "Hunter has View of 149 now." Roles, sign-ins, callsigns, places and an added squadron have no words yet: written and read before the build; "access" in 1a is untrue for a callsign or a place.
+- 1a for an added squadron leaves out "Change it back on Admin → Users." (the app cannot remove one).
+- The tail: the app's other refused Undos say "Press Undo again for: <change>." (`undo/timeline.ts`, `tell`). One wording everywhere: "Press Undo again for your older change: <change>." The test in `timeline-cr.test.ts` turns with it.
+- 2a and 2b: "and Tracker progress" only for a man on a course.
+- 4a: a file from another year gives it, "It was made on 3 Aug 25."; a file with no date leaves the sentence out.
+- 5a on an archived man's row (Admin → Users uses one note for both rows, `DELETE_GOES`): "To keep him on both, leave him archived."
+- 5a and 5b: "both" only for exactly two courses, otherwise "every course"; with no unfinished course that sentence goes; with no course at all the whole line goes.
