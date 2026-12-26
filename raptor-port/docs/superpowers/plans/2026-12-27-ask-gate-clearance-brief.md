@@ -14,18 +14,18 @@ What the guard has to work with (`.claude/hooks/ask-gate.mjs`, `raptor-port/scri
 - `page()` refuses until the list is whole: the clearance is asked for after that, and the refusal says what to order.
 
 To settle in the design, each with its cost:
-1. The helper that drew the page must not clear it. The guard sees ids; it does not know who drew.
-2. Which pages: all that need a list (every page), or only those that ask him something or show a picture. Told him: about 0.5% of a week for the updates.
+1. The helper that drew the page must not clear it, nor, unless settled otherwise, a reviewer who adjusted it (D4337 has its reviewer adjust what it finds). The guard sees ids; it does not know who drew.
+2. Which pages: all that need a list (every page), or only those that ask him something or show a picture. Estimate: about 0.5% of a week for the updates (told him: about 1% for it all).
 3. A page of a side session or an earlier chat, cleared there.
 4. When no helper can be started, or its report never comes: what the chat does, and that it is no lock.
 
 **Do not guess from words.** Two redesigns failed on that (the list's design, §8): every choice taken away held, every pattern did not. A fault inside the guard lets the call through. Typed questions, boxes and cards stay as they are.
 
-**What the main chat hands the reviewer** (his idea, and the saving): the page, its pictures, its list and the whole rows of the rulings on it, which `hold` can print. The reviewer still searches for rulings the checker did not show: that is the part the main chat could not have given it.
+**What the main chat hands the reviewer** (his idea, and the saving): the page, its pictures, its list and the whole rows of the rulings on it (`ask-gate.mjs row D<n>` prints one; `hold` prints only each rule's start). The reviewer still searches for rulings the checker did not show: that is the part the main chat could not have given it.
 
 ## 3. The tests he asked for, before any merge
 1. Failing tests first, then the guard's own suites (`node --test .claude/hooks/ask-gate.test.mjs`, 176 with the list's; `raptor-port/scripts/ask-gate.test.mjs`, 86), one file at a time.
-2. **The one that decides:** chat 600's real page of 26 Dec with every ruling marked "follows" (`raptor-port/scripts/ask-gate-fixtures/n-new-page.html`, its pictures out; the page as sent is `D:/raptor-work/602/real-page.html`). Give it to three fresh reviewers, each by the order the guard asks for. Does each hold it back, and name D3964? If they do not, the clearance does not cure his complaint: tell him so, whatever the unit tests say.
+2. **The one that decides:** chat 600's real page of 26 Dec with every ruling marked "follows" (`raptor-port/scripts/ask-gate-fixtures/n-new-page.html`, its pictures out; the page as sent is `D:/raptor-work/602/real-page.html`). Neither file carries a list: add one. D3964 has since been parked by D4585 (chat 600's number), so a reviewer reading it today may rightly pass the page: give each reviewer D3964's row as it stood that afternoon, without that mark. Give the page to three fresh reviewers, each by the order the guard asks for. Does each hold it back, and name D3964? If they do not, the clearance does not cure his complaint: tell him so, whatever the unit tests say.
 3. Real pages and orders replayed (`D:/raptor-work/602/replay.mjs`, `churn.mjs`): how many sendings each takes, no error, time.
 4. The cost measured on those reviews against the estimate told him: about 1% of a week in all (`D:/raptor-work/602/cost.mjs`: page reviews were 1.4% of seven days' use, 73 of them).
 5. The code is a guard before every chat's pages: high risk. Two readers in Astra's seats and one Opus with the security read; Astra itself only on his yes (D4595).
