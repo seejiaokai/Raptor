@@ -1448,7 +1448,11 @@ programme → deleted", D114). When the same edit moved what the day earns, the 
 with it". An input line whose edit re-landed a request's row on the day takes the view to that row (F4); one with no
 row (a leave) is a still line. What the day shows, judged today against what it went out with, is ONE line: "<the
 warning> — new / cleared", "<Callsign> · CAT A → B" (or seat, ground crew, SANS, SXO, posted out), "A blank brief — its
-suggested lead 140 min → 90 min", or "What this day shows" with a line for each (Astra's code read #4) — no tap. The
+suggested lead 140 min → 90 min", or "What this day shows" with a line for each (Astra's code read #4) — no tap. (With the new count on, not live —
+`engine-rules.md` "The pending count's unit" — each of these is a line and a change of its own, as drawn on DR5, D4295:
+"Ranger · CAT  C → B", or "Ranger" over a row for each of his marks, "Posted out" first; "Suggested briefs changed" over the
+setting old → new and its flights, over five of them shortened, the line opening to all, with who changed the setting and
+when; a warning headed by its people, its words ending "· appeared", "· cleared" or "· changed".) The
 warnings that stay LIVE on a published face (a crew-rest breach, the 7-day run, a lapsed qualification, the OIL
 warnings — D184, D185; `engine-rules.md` §Publishing) are never on it: the face shows them at once. The Amendments
 panel counts "N input changes" and names "what the published day shows changed" (F6).
@@ -1464,14 +1468,14 @@ amendment). It opens `ui/pendlist.ts`: a body-level popover (z 440, over the boa
 same items the count counts, so the list and the number cannot disagree; a change with a place to go is a button, one
 without (a removal, a reorder, a filing, what the day earns) is listed but not tappable.
 
-**The counting unit (D109).** Every count of a day's waiting changes — the day head, the board strip, the ⓘ panel,
+**The counting unit.** Which unit is counted in turns on one switch, `engine/unitswitch.ts` (`engine-rules.md` "The pending count's unit"). ON (D4165, D4166, D4308, D4540, D4205): an item's times are one change, its words another, a replacement in a crowd one, each printed thing of the day one. OFF (D109) is this paragraph; where it reads and what it leaves unchanged hold for both. Every count of a day's waiting changes — the day head, the board strip, the ⓘ panel,
 the sign-off line's "N changes to publish", the Amendments panel, the plan-switch message, "Discard N edits", the
 publish message and an issued AL's "N items" — reads `dayPendingItems`: a man (or a placeholder) taken off one place
 and put on another of the SAME day is ONE ("Warden: MET + NOTAM BRIEF → SODB"), a swap two, a man only taken off or
 only added one, times / areas / remarks one per box, a crowd re-ordered one, a man taken off while the rest are
 re-ordered two. When the crowds behind SEVERAL placeholders changed it is still one change (what the day earns), and
 its line lists each row on its own, each its own tap (Astra's code read, 25 Sep 26). A desk's holder and its extras are two
-places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113; restated in D4166 and D4165, 16 Dec 26, which make a replacement in a crowd one too and count an item's times and words apart — not built). Taking an accepted request off a published day (✕ on its row) — or
+places. What goes out (the stored diff) and the marks are unchanged. A replacement in one seat counts one (D113). Taking an accepted request off a published day (✕ on its row) — or
 accepting one onto it — is one change, one line naming the request ("Bane · Meeting: on the programme → taken off"),
 and the issued AL's line reads "1 item · 1 removal" (D114). A request DELETED on the Inputs page is named from its row
 (whose and what — the landing minted the row from the request) and reads "on the programme → deleted"; after a load puts its

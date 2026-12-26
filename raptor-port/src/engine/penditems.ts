@@ -111,6 +111,8 @@ export function pendItemsOf(base: Day, now: Day, di: number, found: InputChange[
 function inputItems(c: InputChange, rows: Unit[], base: Day, now: Day, di: number): PendItem[] {
   const add = rows.find(u => u.aspect === 'add'), gone = rows.find(u => u.aspect === 'remove')
   const row = add && gone ? undefined : add ?? gone
+  /* gone, and everyone who was in it has a part of his own: their lines are all there is to say of it (D4540) */
+  if (c.cut?.length && !off(c.was) && off(c.now) && people(c.was).every(p => c.cut!.some(r => people(r)[0] === p))) return []
   if (off(c.was) !== off(c.now) || c.fil || row) {
     const aspect = off(c.was) ? 'add' : off(c.now) ? 'remove' : 'what'
     return [inputItem(c, row ?? { item: 'iu:' + c.id, aspect, boxes: [], jump: [], keys: [] }, rows, row && (row === add ? now : base), di)]

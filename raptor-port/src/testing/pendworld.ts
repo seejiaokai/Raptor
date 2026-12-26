@@ -224,7 +224,9 @@ export function ownPartDay(seed: number) {
    Leave War cuts it; the part, or the shared input before or after the cut, is made another kind; the part is filed elsewhere,
    rejected, or handed to someone else; its person is put back into the shared input too, or files more of his own; and the shared
    input goes on, is changed, taken off, moved off the day, deleted, filed again by hand (the same, shorter, or another kind, first or
-   last in the list) or carried on under another id. A third of the days earn OIL. Gives what was done, in words. */
+   last in the list; for those still in it, for everyone it went out with, who have parts of their own among them, for all but one, for
+   one more, the names picked in any order; or twice) or carried on under another id. On some days another input is deleted as well.
+   A third of the days earn OIL. Gives what was done, in words. */
 export function anyPartDay(seed: number): { did: string[], earns: boolean } {
   clearWorld()
   const s = source(seed), { rnd, pick, shuffled } = s, d = plainDay(), ins = INPUTS as any[], did: string[] = []
@@ -233,18 +235,19 @@ export function anyPartDay(seed: number): { did: string[], earns: boolean } {
   HOOKS.oilEarningDay = (di: number) => earns && di === WED
   HOOKS.oilSentinel = () => ['yeti', 'ammo']
   for (const b of boxes(d)) if (rnd(4) === 0) b.set(pick([...PEOPLE_IN, ...SPARE]))
-  const some = () => shuffled(PEOPLE_IN).slice(0, 2 + rnd(2)), leave = { type: 'LL', allday: true, acc: '', title: '', endDate: 'Jul 16' }
+  const some = () => shuffled(PEOPLE_IN).slice(0, 2 + rnd(3)), leave = { type: 'LL', allday: true, acc: '', title: '', endDate: 'Jul 16' }
   const one = rnd(3) === 0, none = rnd(5) === 0, at = (n: number) => none ? undefined : n
   ins.push(input('m', some(), { at: at(11) }), input('u', some(), { s: 720, e: 780, acc: 'u', at: at(12) }), input('l', some(), { ...leave, at: at(13) }),
     input('k', some(), { ...leave, type: 'OL', at: at(one ? 13 : 16) }), input('s', some(), { ...leave, type: 'ATT C', at: at(17) }),
-    input('o', some(), { type: 'OD', odGround: true, title: '', s: 840, e: 900, at: at(14) }))
+    input('o', some(), { type: 'OD', odGround: true, title: '', s: 840, e: 900, at: at(14), acc: pick(['g', none ? 'g' : '']) }))
   if (one) did.push('two of one moment')
   if (none) did.push('no moment')
   land()
   publishWed()
   const inNow = (r: any): string[] => r.people.map((x: any) => x.p), gone = (r: any) => { ins.splice(ins.indexOf(r), 1) }
   const kinds: Record<string, string> = { LL: 'OL', OL: 'LL', 'ATT C': 'ATT B', 'ATT B': 'ATT C', Meeting: 'Training', Training: 'Meeting', OD: 'OD' }
-  for (const id of shuffled(['m', 'u', 'l', 'k', 's', 'o']).slice(0, 1 + rnd(2))) {
+  const all = shuffled(['m', 'u', 'l', 'k', 's', 'o']), changed = all.slice(0, 1 + rnd(2))
+  for (const id of changed) {
     const w = ins.find(r => r.iid === id), kind = w.type, note = (what: string) => { did.push(what) }
     if (rnd(6) === 0 && kinds[kind] !== kind) { w.type = kinds[kind]; note('shared kind first') }
     const everyone = rnd(6) === 0, was = inNow(w), cut = everyone ? was : rnd(2) ? [was[0]!] : shuffled(was).slice(0, 1 + rnd(2)).slice(0, was.length - 1)
@@ -271,14 +274,24 @@ export function anyPartDay(seed: number): { did: string[], earns: boolean } {
       }
     }
     if (everyone) continue
-    /* (everyone in it again: it is not filed again, which would be another matter) */
-    const rest = inNow(w), back = was.every(p => rest.includes(p)), add = (r: any) => { if (rnd(2)) ins.unshift(r); else ins.push(r) }
-    switch (back ? 7 + rnd(3) : rnd(11)) {
+    const rest = inNow(w), add = (r: any) => { if (rnd(2)) ins.unshift(r); else ins.push(r) }
+    const again = (over: any = {}) => {
+      const everybody = none ? rest : was
+      const [how, people] = pick<[string, string[]]>([['for who is in it', rest], ['for everyone', everybody], ['for everyone', everybody], ['but for one', rest.length > 1 ? rest.slice(1) : rest], ['for one more', [...pick([rest, everybody]), pick(SPARE)]]])
+      const r = { ...structuredClone(w), iid: 'again' + id, by: 'pump', at: 95, ...over }
+      setPeople(r, [...new Set(rnd(3) ? people : shuffled(people))])
+      gone(w); add(r); note(how)
+      if (rnd(5) === 0) { add({ ...structuredClone(r), iid: 'twice' + id, at: 96, allday: false, s: 1040, e: 1100 }); note('twice') }
+    }
+    /* (one with a Ground row that nobody has a part of is not filed again: its old row and its new one read as two, known and left;
+       [DRAFT-COUNT-HANDOVER] step 2. Nor for everyone where no moment says whose copy a part is.) */
+    const cutUp = none ? was.some(p => !rest.includes(p)) : parts.some(r => r.acc !== 'r' && was.includes(inNow(r)[0]!))
+    switch ('mo'.includes(id) && !cutUp ? pick([0, 1, 7, 8, 9, 10]) : rnd(12)) {
       case 0: gone(w); note('deleted'); break
       case 1: w.date = 'Jul 16'; note('moved off'); break
-      case 2: case 3: { gone(w); add({ ...structuredClone(w), iid: 'again' + id, by: 'pump', at: 95 }); note('filed again the same'); break }
-      case 4: { gone(w); add({ ...structuredClone(w), iid: 'again' + id, by: 'pump', at: 95, ...(w.allday ? { endDate: undefined } : { s: 610, e: 700 }) }); note('filed again shorter'); break }
-      case 5: if (kinds[w.type] !== w.type) { gone(w); add({ ...structuredClone(w), type: kinds[w.type], iid: 'again' + id, by: 'pump', at: 95 }); note('filed again another kind') } break
+      case 2: case 3: again(); note('filed again the same'); break
+      case 4: case 11: again(w.allday ? { endDate: undefined } : { s: 610, e: 700 }); note('filed again shorter'); break
+      case 5: if (kinds[w.type] !== w.type) { again({ type: kinds[w.type] }); note('filed again another kind') } break
       case 6: gone(w); add({ ...structuredClone(w), iid: 'on' + id }); note('carried on'); break
       case 7: if (kinds[w.type] !== w.type) { w.type = kinds[w.type]; note('shared kind after') } break
       case 8: { const p = pick(SPARE); if (!rest.includes(p)) setPeople(w, [...rest, p]); note('someone put in'); break }
@@ -286,8 +299,15 @@ export function anyPartDay(seed: number): { did: string[], earns: boolean } {
       default:
     }
   }
+  if (rnd(6) === 0) { gone(ins.find(r => r.iid === all[5])); did.push('another deleted') }
   land()
   return { did, earns }
 }
 /* the list in another order: the same inputs, so the same day */
 export function shuffleInputs(seed: number) { const ins = INPUTS as any[]; ins.splice(0, ins.length, ...source(seed).shuffled(ins)) }
+/* the people of every input, as the day went out with them (`issued`) and now, in another order, one for them all: another person
+   stands first, and nobody is in an input he was not in */
+export function turnPeople(seed: number, issued: any[]) {
+  const ranked = source(seed).shuffled([...PEOPLE_IN, ...SPARE, 'allavail'])
+  for (const r of [...issued, ...(INPUTS as any[])]) setPeople(r, r.people.map((x: any) => x.p).sort((a: string, b: string) => ranked.indexOf(a) - ranked.indexOf(b)))
+}

@@ -22,7 +22,7 @@ import { pendListHTML } from '../ui/pendlist'
 import { CASES, fixedDay, rec, runCase, wed } from '../testing/pendcases'
 import { DAYS_MADE, goldenCase, goldenDay, issued } from '../testing/pendgolden'
 import { countApart } from '../testing/pendcount'
-import { anyPartDay, input, land, ownPartDay, randomDay, resetPendWorld, setPeople, shuffleInputs, signAll, source, WED } from '../testing/pendworld'
+import { anyPartDay, input, land, ownPartDay, randomDay, resetPendWorld, setPeople, shuffleInputs, signAll, source, turnPeople, WED } from '../testing/pendworld'
 
 /* (found by a glob, so that this file could be run on the code before the switch existed) */
 const sw = Object.values(import.meta.glob('./unitswitch.ts', { eager: true }))[0] as any
@@ -301,9 +301,9 @@ describe('ON, on the made-up days', () => {
     expect(different.size, 'different days').toBeGreaterThan(1100)
     for (const [what, n] of Object.entries(met)) expect(n, 'days with ' + what).toBeGreaterThan(50)
   }, 90000)
-  it('every other way a part of his own comes about or fares (D4540): the number counted apart, what the day earns with it, the same however the inputs are listed', () => {
+  it('every other way a part of his own comes about or fares (D4540): the number counted apart, what the day earns with it, the same however the inputs are listed and whoever stands first in them', () => {
     const different = new Set<string>(), met: Record<string, number> = {}, saidOnHis = { oil: 0 }
-    let open = 0
+    let open = 0, first = 0
     for (let i = 0; i < 1500; i++) {
       turn(true)
       const { did, earns } = anyPartDay(i), list = items(), stored = dayDelta(WED), snap: any = daySnapOf(WED, dayCurVer(WED)), live = INPUTS as any[]
@@ -316,18 +316,25 @@ describe('ON, on the made-up days', () => {
       expect(new Set(own).size, `day ${i}: one line a part`).toBe(own.length)
       expect([...pendingInputIds(WED)], `day ${i}: and its mark (D1784)`).toEqual(expect.arrayContaining(own))
       if (list.some(x => x.own && x.oilFold)) saidOnHis.oil++
-      /* two leaves of one kind filed by hand for one first person: which of them the leave deleted goes on as is the comparison's
-         own choice (inputs.ts frozenInputMatch, step 4), and it takes the first in the list */
-      const byHand = live.filter(r => !snap.inp[r.iid] && r.acc === '' && !own.includes(r.iid)).map(r => (/^ATT/.test(r.type) ? 'ATT' : r.type) + r.people[0].p)
-      if (new Set(byHand).size < byHand.length) { open++; continue }
+      /* a leave gone that nobody was cut from: which of the leaves filed by hand it goes on as is the comparison's own choice
+         (inputs.ts frozenInputMatch, step 4), the first in the list of those with its first person. Nothing of an input that
+         somebody has a part of is left to that */
+      const kindOf = (r: any) => /^ATT/.test(r.type) ? 'ATT' : r.type, whole = Object.values(snap.inp).filter((w: any) => w.acc === '' && !live.some(r => r.iid === w.iid && r.date !== 'Jul 16') && !list.some(x => x.own && x.was.iid === w.iid)) as any[]
+      if (whole.some(w => live.filter(r => !snap.inp[r.iid] && r.acc === '' && !own.includes(r.iid) && kindOf(r) === kindOf(w) && r.people[0].p === w.people[0].p).length > 1)) { open++; continue }
       const his = () => JSON.stringify(lines().filter(l => /^his own now — /.test(String(l[1]))).sort()), said = his()
       shuffleInputs(i)
       expect([items().length, apart()], `day ${i}, ${did}: shuffled`).toEqual([list.length, list.length])
       expect(his(), `day ${i}: shuffled, the same parts in the same words`).toBe(said)
+      /* everyone in another place in every input, as the day went out and now */
+      turnPeople(i, Object.values(snap.inp))
+      expect(daySnapOf(WED, dayCurVer(WED)), 'the issued copy itself').toBe(snap)
+      if (!whole.length) first++
+      expect(items().length, `day ${i}, ${did}: others first`).toBe(whole.length ? apart() : list.length)
     }
     expect(different.size, 'different days').toBeGreaterThan(1400)
-    expect(open, 'days left open by the comparison').toBeLessThan(75)
-    expect(Object.keys(met)).toHaveLength(19)
+    expect(open, 'days left open by the comparison').toBeLessThan(15)
+    expect(first, 'days with nothing left to who stands first').toBeGreaterThan(1000)
+    expect(Object.keys(met)).toHaveLength(25)
     for (const [what, n] of Object.entries({ ...met, ...saidOnHis })) expect(n, 'days with ' + what).toBeGreaterThan(50)
   }, 90000)
 })

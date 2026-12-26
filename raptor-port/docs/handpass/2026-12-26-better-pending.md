@@ -1,0 +1,90 @@
+# The better "N pending": finished, read, ready to switch on (chat 604, 26 Dec 26)
+
+[DRAFT-COUNT-HANDOVER]. Branch `claude/better-pending-604-ff48b5`, cut from `claude/draft-count-handover-360`; it reaches `main` only through pull request 965. The switch stays OFF here; chat 601 turns it on. The split: `raptor-port/docs/superpowers/briefs/2026-12-26-release-b/README.md`.
+
+## The eight questions and the tier
+
+| Question | Answer |
+|---|---|
+| 1 Money | NO: what a day earns is not worked out here; the OIL line keeps its one entry |
+| 2 The published record | YES: the number an amendment stores (`units`, `uv: 2`) |
+| 3 Saved data | YES: the same stored number |
+| 4 A shared drawer | YES: one count drawn in eight places, below |
+| 5 A new gesture | NO |
+| 6 A new surface | NO |
+| 7 Roles | NO: who sees "To go out" is unchanged |
+| 8 The warning list | NO: how a kept warning is counted changes, not what it says or when it is raised |
+
+**FULL.** This sheet covers the count itself. The full check of the joined app (scenarios by Astra and a fresh Opus, the cloud walk) is chat 601's, once this branch is in 965.
+
+## The roll-call: every place that shows the number
+
+| Surface | Shows it | Same number as the list | Walked here |
+|---|---|---|---|
+| The day's heading, Edit Schedule, PC and phone | | | |
+| The day details panel (ⓘ) | | | |
+| "To go out": its tab, its heading, its lines | | | |
+| The amendment's stored number | | | |
+| The Scheduler Board's heading | | | |
+| The sign-off line, the Amendments panel, the publish message, "Discard N edits", the plan-switch message | | | |
+
+## The five sizing lines
+
+1. **What changes:** arithmetic and words behind one switch; no control moves.
+2. **Only a walk can find:** a place that keeps the old number, a line that runs out of its box, an act on a real control that the made-up days do not make.
+3. **Carried by tests:** the arithmetic (thousands of made-up days against a separate count), the switch-off safeguards, the stored comparison.
+4. **Chosen:** the host's scripts on his PC, switch on and off, PC (1440) and phone (402): the five everyday cases, one person's own hours on a shared leave, D4205's nine cases.
+5. **Not here:** the whole-app walk, chat 601's.
+
+## What was built
+
+- **What a published day prints, change by change** (D4205, D4208), by a fresh Opus on high: `engine/faceparts.ts`, `publish.ts dayFaceItems`, `pendlist.ts ofFace`. The one stored entry the four signatures bind to does not move. Commit c4da09b1e4.
+- **One person's own hours on a shared leave** (D4540), by a fresh Opus on extra thinking (D4551): in hand.
+- **The lines' words**, reviewed by a fresh Opus that wrote none (D4345): efbba599cc. Two headings put back to the drawing: c0f58ecb9b.
+
+## The lines against his approved drawings (DR1 to DR7, D4295)
+
+| Line | Drawn | Built |
+|---|---|---|
+| A flight's times | "VL BFM · Times", three rows | the same |
+| A titled meeting's time | "Planning", "Start 07:00 → 07:30" | was "Ranger · Dentist"; now "Dentist" |
+| Someone joins a meeting | "Planning", "Pike added" | was "Pike · Planning", "added"; now as drawn |
+| A replacement | "Pike replaces Ranger" | the same |
+| In-time lines, their order | DR3 wave, order | the same |
+| One mark, several, posted out | DR5 cat-out, sxo, posted | the same |
+| The brief setting | DR5 brief-by, brief-long | the same; over five flights are shortened (the drawings show only 5 and 12) |
+| A kept warning | "… · appeared / cleared / changed" | the same |
+
+**Where it departs, each on purpose:** a shared meeting's changed time keeps "· 3 people" and their names under it, by his D663 (the drawing's meeting shows none). Leave and an untitled input keep the person in front ("Ranger · LL"): the kind alone would not say whose.
+
+## The walk
+
+The host's scripts, `D:/raptor-work/604/build/` (`runwalk.sh on|off <script> <case>`), pictures in `shots/` there. The fixture is made by the app's own functions; each change is pressed on the real control.
+
+| D4205's cases | Today's count | The new count | What was pressed |
+|---|---|---|---|
+| 1 one CAT | 1 | 1 | Quals, Edit |
+| 2 CAT and SXO | 1 | 1 | Quals |
+| 3 two people | 1 | 2 | Quals |
+| 4 posted out, his CAT too | 1 | 1 | Quals; Admin, Archive |
+| 5 the brief setting, four flights | 1 | 1 | Logic |
+| 6 a warning appears, with the CAT that raised it | 1 | 2 | Quals |
+| 7 a warning clears, the same | 1 | 2 | Quals |
+| 8 a warning reworded, the same | 1 | 2 | Quals |
+| 9 three published days | 1 each | 1 each | Quals |
+
+Each: the day's heading, the details panel, "To go out", its lines, PC and phone, the amendment's stored number, nothing waiting once it is out, no page error. 9 of 9 on both builds. A kept warning never moves by an edit on the day itself, only by something outside it (a CAT, SANS, a setting), so 6 to 8 are the drawing's own act.
+
+**Still to walk:** the five everyday cases, own hours on a shared leave, more than five flights, the Board, on the final code.
+
+## The reads
+
+Still to come: one Opus and two Astras, blind, on the finished code.
+
+## Tests, breaks and gates
+
+- `unitswitch.test.ts` (the switch-off safeguards) 122 of 122, rerun by the host. `pendprint` 57, `faceparts` 9, `unitswitch-words` 78, `-lines` 31, `-doors` 28.
+- Break: the old single entry put back, 27 of `pendprint`'s 56 fail and its 29 safeguards pass.
+- Wording expectations changed, none a number: the two headings (D4295) and the reviewed words (D4345).
+
+## Not checked
