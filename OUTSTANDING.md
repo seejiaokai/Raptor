@@ -1757,7 +1757,7 @@ recommended "stop that Save with the same note"); U6's three questions beside th
 **Set aside by him:** a page of one man's record, and a month of looking at it after the date (a fresh Fable's view of both is in chat 599's notes). His words: `raptor-port/docs/superpowers/briefs/2026-12-26-undo-students-takeover-answers.md`.
 
 ### [UNDO-REFRESH-ANSWERS] His ten answers of 19 Dec 26: the grey Undo, the Refresh card, a waiting posting, an OIL award's blank lines (chat 483) — OPEN
-**The Undo notes of D4590 (drawings 1a to 1c), and the cases still without words:** in `raptor-port/docs/superpowers/briefs/2026-12-26-five-drawings-words.md`, approved as drawn (D4611).
+**The Undo notes of D4590 (drawings 1a to 1c), and the cases still without words:** in `raptor-port/docs/superpowers/briefs/2026-12-26-five-drawings-words.md`, approved as drawn (D4611). The rest are worded and approved: `raptor-port/docs/superpowers/briefs/2026-12-27-undo-notes-words.md` (D4614).
 **What:** group B of the guard rail's questions (B6–B11) and four readings of the permissions review (C1–C4), all answered
 (`raptor-port/docs/superpowers/briefs/2026-12-19-undo-refresh-postings-answers.md`). Built on the multi-squadron batch
 (`claude/msq-s1-guard-340`), after [LW-UNDO-LANDING-GAPS]. Drawings of record:

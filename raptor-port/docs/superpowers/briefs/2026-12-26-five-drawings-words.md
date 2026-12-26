@@ -17,7 +17,7 @@ The drawings: `raptor-port/docs/mock/2026-12-26-five-drawings/`, APPROVED by him
 - (5a and 5b no longer name the courses he stays on: said once, in fewer words, D300. One fresh Opus read them.)
 
 **Cases the drawn words do not fit: never use them fixed**
-- 1a and 1b, the middle sentence says what stands now. A right that was ended: "Ranger still has no View of 149." or "Hunter has Plan of 149 again."; changed to something else since: "Hunter has View of 149 now." Roles, sign-ins, callsigns, places and an added squadron have no words yet: written and read before the build; "access" in 1a is untrue for a callsign or a place.
+- 1a and 1b, the middle sentence says what stands now. A right that was ended: "Ranger still has no View of 149." or "Hunter has Plan of 149 again."; changed to something else since: "Hunter has View of 149 now." Roles, sign-ins, callsigns, places and an added squadron have no words yet: written and read before the build; "access" in 1a is untrue for a callsign or a place. (Since 27 Dec 26, D4614: worded in 2026-12-27-undo-notes-words.md, which wins; "now", never "again".)
 - 1a for an added squadron leaves out "Change it back on Admin → Users." (the app cannot remove one).
 - The tail: the app's other refused Undos say "Press Undo again for: <change>." (`undo/timeline.ts`, `tell`). One wording everywhere: "Press Undo again for your older change: <change>." The test in `timeline-cr.test.ts` turns with it.
 - 2a and 2b: "and Tracker progress" only for a man on a course.

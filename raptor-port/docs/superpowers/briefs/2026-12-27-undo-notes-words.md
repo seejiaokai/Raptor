@@ -1,3 +1,5 @@
+*Approved as drawn, 27 Dec 26 (D4614).*
+
 Words reviewed on high thinking, one read. I read the code and pressed or ran nothing. No file was changed.
 
 # (a) Rules to code from
