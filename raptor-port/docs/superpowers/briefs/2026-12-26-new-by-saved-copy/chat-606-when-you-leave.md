@@ -2,6 +2,8 @@
 
 A trial held in memory. Nothing was built, pushed or drawn; no app file changed; no browser. App code 9540e93caa.
 
+**Corrected the same evening:** two of the 45 expectations were wrong against his rulings (D4199, D4292). See `chat-606-astra-design.md`, "The host's check".
+
 ## For him
 
 **Does it work? Not as it stands. It is right while people keep to the schedule page and take turns. It goes wrong in three everyday ways.**
