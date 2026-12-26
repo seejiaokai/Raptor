@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+/* PROBES, not for the repo: what the trial does on the roads named under "what it does not do" (chat 599, 26 Dec 26).
+   Each prints what it saw; P1 asserts an older fault of Import met on the way (living students, no deleted man). */
+import { afterAll, beforeAll, expect, it } from 'vitest'
+import * as core from './app/core.js'
+import * as FMT from './app/fileFormat.js'
+import { setStorageImpl, setSaveHealth } from './storage.js'
+import { setPeople, setGonePeople, getGonePeople } from './people.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+import { appendFileSync } from 'node:fs'
+const C: any = core, F: any = FMT
+let board: HTMLDivElement
+const say = (...x: any[]) => appendFileSync('probe.txt', x.map(v => typeof v === 'string' ? v : JSON.stringify(v)).join(' ') + String.fromCharCode(10))
+const tick = () => new Promise(r => setTimeout(r, 0))
+const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
+const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
+const listOf = async (c: string, s: string) => JSON.parse((await C.storedRecordForTests(`v3:${c}:${s}:roster`)) || '[]')
+const on = async (c: string, s: string) => (await listOf(c, s)).map((r: any) => r.name).sort()
+async function yes(go: () => Promise<any>, a: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(a); await p; await settle() }
+const add = (pid: string) => yes(() => C.addStudent(), { pick: pid })
+async function course(name: string, ...m: string[]) { await yes(() => C.addCourse(), name); for (const x of m) await add(x); return C.course as string }
+const idOf = (pid: string) => C.roster.find((r: any) => r.pid === pid).id
+async function finish(pid: string) { const id = idOf(pid), all: any = {}; C.SYL.forEach((e: any) => { all[e.id] = { g: 'dco', f: 0 } }); C.marks[id] = all; await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${id}`, JSON.stringify(all)); await tick() }
+async function chart(s: string) { await C.switchSyllabus(s); await settle() }
+const del = async (...m: string[]) => { setGonePeople([...getGonePeople(), ...m]); await settle() }
+const file = async (ids: string[], whole: boolean, students: boolean) => JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-26T00:00:00Z', charts: await C.collectCharts(ids, { deleted: whole }), students: students ? await C.collectStudents() : undefined })))
+async function addBall(id: string) { const arr = structuredClone(C.SYL); arr.push({ id, type: 'sim', seq: 999, prereqs: [], phase: arr[0].phase }); expect(await C.saveSylText(JSON.stringify(arr))).toBeNull(); await C.persistSyl(); await settle() }
+async function imp(f: any, how: any = true, nm = '') {
+  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(f) }); const said: string[] = []
+  try { let over = false; const p = C.importClick().then(() => { over = true })
+    while (!over) { await until(() => C.dlg || over); if (over) break; const m = String(C.dlg.msg); said.push(m); if (/already exists/.test(m)) C.dlgClose(how); else if (/^Name for/.test(m)) C.dlgClose(nm); else C.dlgClose(true); await tick() }
+    await p } finally { delete (window as any).__pickOpenForTests }
+  await settle(); return said
+}
+beforeAll(async () => {
+  const wb = new Whiteboard(); setStorageImpl(trackerTarget(wb)); board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  setPeople(Array.from({ length: 20 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })) as any); await C.init(); await settle()
+})
+afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
+
+it('P2 — two charts of one course, one finished: he leaves both; a file from before he was put on the second then comes in', async () => {
+  const c = await course('P2', 'p0', 'p1'), s = C.curSylId(), y = C.orderedSylIds().find((x: string) => x !== s)
+  await finish('p0'); const f = await file([s], false, true); await chart(y); await add('p0'); await del('p0')
+  say('P2 after the delete', await on(c, s), await on(c, y)); await imp(f); say('P2 after the file', await on(c, s), await on(c, y))
+})
+it('P3 — not on the list here, a file from before his delete, his chart skipped and one event longer here', async () => {
+  const c = await course('P3', 'p2', 'p3'), s = C.curSylId(); await finish('p2'); const f = await file([s], false, true)
+  const id = 'c' + Date.now().toString(36) + 'p3'; f.students.courses = [{ id, name: 'P3 ON 149' }]; f.students.byCourse = { [id]: f.students.byCourse[c] }
+  await del('p2'); await addBall('ZZ-P3'); say('P3 here', await on(c, s)); const said = await imp(f, false); say('P3 there', await on(id, s), said.map(x => x.slice(0, 60)))
+})
+it('P1 — a built-in chart put away by a backup with living students on it: the whole Tracker exported and imported again brings its students in', async () => {
+  const c = await course('P1'), id = C.sylIdOf('2024'); await chart(id); await yes(() => C.delSyl()); const names = await file(C.orderedSylIds(), true, false)
+  await C.restoreHiddenSyl(id); await chart(id); await add('p4'); await imp(names); say('P1 put away', !C.orderedSylIds().includes(id), await on(c, id))
+  const whole = await file(C.orderedSylIds(), true, true); const said = await imp(whole); say('P1 said', said.slice(-2))
+  expect(said.some(m => /students & marks restored/i.test(m))).toBe(true)
+})
+it('P4 — a shipped student pencilled to a callsign, the man picked on a second chart, taken off it by Remove, then deleted', async () => {
+  const c = C.COURSES.find((x: any) => !/^P/.test(x.name)).id; await C.switchCourse(c); await settle(); await chart('sb2026')
+  const st = C.roster.find((r: any) => !r.pid); await yes(() => C.renameStudent(st.id), 'MAN9'); const s = C.curSylId(), y = C.orderedSylIds().find((x: string) => x !== s)
+  await chart(y); await add('p9'); say('P4 one student', (await listOf(c, y))[0].id === st.id); await yes(() => C.removeStudent(idOf('p9'))); await del('p9'); say('P4 after the delete', await on(c, s), await on(c, y))
+})

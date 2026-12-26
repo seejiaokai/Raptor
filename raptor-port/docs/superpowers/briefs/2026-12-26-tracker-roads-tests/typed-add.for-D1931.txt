@@ -1,0 +1,11 @@
+/* Taken whole out of gone-kept.test.ts (chat 599, 26 Dec 26): for the build of D1931, which removes the typed student.
+   It uses that file's own helpers (newCourse, otherChart, finish, del, chart, pidsOf) and its roster (pA to pP). */
+  it('FAULT 6 — "+ Add" with his callsign typed, on another chart of the course he stayed on: nobody is added', async () => {
+    const c = await newCourse('SIX', 'pJ'), s = C.curSylId(), y = otherChart(s)
+    await finish('pJ'); await del('pJ')
+    expect(await pidsOf(c, s)).toEqual(['pJ'])
+    await chart(y)
+    const p = C.addStudent(); await until(() => C.dlg); C.dlgClose('MANJ'); await p; await settle()
+    expect(await pidsOf(c, y), 'the other chart').toEqual([])
+    expect(await pidsOf(c, s), 'the chart he finished').toEqual(['pJ'])
+  })
