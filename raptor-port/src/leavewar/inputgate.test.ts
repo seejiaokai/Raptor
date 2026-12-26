@@ -456,6 +456,15 @@ describe('undo and redo obey the same rules (B7)', () => {
     expect(said.some(m => m.includes('already has OL on 10 Feb'))).toBe(true)
     expect(rowsOf('ammo', 'LL')).toHaveLength(0)
   })
+  /* (the save gate is asked before anything moves, so this rule is met there: undo/timeline.ts gateSays holds its note and says it for the step he pressed) */
+  it('…and it says so once, not once as it is asked and again as it is pressed', () => {
+    expect(file('ammo', 'LL', 'Feb 10')).toBe(true); expect(globalUndo().ok).toBe(true)
+    INPUTS.unshift({ iid: 'blocker', person: 'ammo', type: 'OL', date: 'Feb 10', yr: 2026, allday: true, remarks: '', mod: '2026-02-01' })
+    said = []
+    expect(globalRedo().ok).toBe(false)
+    expect(said.filter(m => m.includes('already has OL on 10 Feb'))).toHaveLength(1)
+    expect(HOOKS.toast('after', 'warn'), 'the door for notes is given back').toBeUndefined(); expect(said.at(-1)).toBe('after')
+  })
 })
 
 /* A CUT LEAVE SAYS ITS OWN LAST DAY (the absence-record re-test, AB3, 26 Sep 26 — Fable F3, reproduced on screen). The

@@ -21,6 +21,7 @@ import { trackerUndoEngine } from '../ui/topstate'
 import { UndoPair } from '../ui/topbits'
 import { wireTrackerPeople } from './peoplewire'
 import { trackerWaitsOn } from './undo-bridge.js'
+import { seen } from '../test-support/undo-access-kit'
 
 const C: any = core
 const S: any = st
@@ -71,13 +72,13 @@ beforeEach(() => { clock = 0 })
 
 const said = () => { const r: any = globalUndo(); return r.ok ? 'goes' : String(r.reason) }
 describe('a refusal kept on another squadron is asked again before it is repeated', () => {
-  it('a sign-in given on 142, 151 added with it on 149, a student there and the refusal said, the student taken off: Undo on 142 sends him to 149', async () => {
+  it('a sign-in given on 142, 151 added with it on 149, a student there and the refusal said, the student taken off: 149’s goes after all; 142’s was ended by 149’s (D4590) and stays so', async () => {
     await start('saber'); later(); expect(addAccount('newman', linkablePeople()[0]!, 'admin')).toBeNull(); const a = accountByName('newman')!.id
     await pick('u149'); later(); const r: any = addUnit('151', 'p1', a); expect(r.ok, JSON.stringify(r)).toBe(true); const u = String(r.id)
     await pick(u); later(); await student(); const s = C.active; await pick('u149'); expect(said()).toMatch(/can’t be undone/)
     await pick(u); later(); await gone(s); await pick('u142')
     const first = said(), second = said(); await pick('u149'); const there = said(); await pick('u142'); const last = said()
-    const got = [first, second, there, last, String(!unitById(u))].join(' | '); if (got !== 'Undo your changes on 149 first. | Undo your changes on 149 first. | goes | goes | true') throw new Error(`SEEN ${got}`)
+    const got = [seen(first), seen(second), there, seen(last), String(!unitById(u))].join(' | '); if (got !== 'ENDED | ENDED | goes | ENDED | true') throw new Error(`SEEN ${got}`)
   })
 })
 void [ACCT, PID, third, todayIso, setGrant, UndoPair, render, cleanup, HOOKS, trackerWaitsOn, SESSION, setSession, sessionFor, signIn, switchRoleView, notify, none, on149, says, grade, chartEdit, kept]

@@ -121,7 +121,7 @@ describe('A-v across the midnight swap — his Undo after the clock moved him', 
     expect(lwUnitNow(), 'permissions read 149’s war before Undo').toBe('u149')
     const u1 = globalUndo()
     expect(u1.ok).toBe(false)
-    expect(u1.reason).toMatch(/^A later change touches the same thing and can’t be undone\. Press Undo again for: /)
+    expect(u1.reason).toMatch(/^A later change touches the same thing and can’t be undone\. Press Undo again for your older change: /)
     expect(inputOf(iid)?.endDate, 'the leave as he left it').toBe('Aug 12')
     const u2 = globalUndo()
     expect(u2.ok, JSON.stringify(u2.reason)).toBe(true)

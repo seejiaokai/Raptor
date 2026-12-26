@@ -183,7 +183,7 @@ describe('B6.7 (§11.5) — said once, then the next press moves on, and says so
     remote(s.store, { module: 'people' }, () => s.set('pA', { q: 'B' }), A('admin', 'hawk'))
     const r1 = globalUndo()
     expect(r1.ok).toBe(false)
-    expect(r1.reason).toMatch(/^Hawk changed this after your action — it can’t be undone now\. Press Undo again for: /)
+    expect(r1.reason).toMatch(/^Hawk changed this after your action — it can’t be undone now\. Press Undo again for your older change: /)
     expect(undoState().canUndo).toBe(true)
     const r2 = globalUndo()
     expect(r2.ok).toBe(true)                                // e1 taken

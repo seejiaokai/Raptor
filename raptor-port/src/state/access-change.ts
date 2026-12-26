@@ -3,8 +3,10 @@
    the command's name: a man's callsign and his Quals ticks are one record, and a Save that writes a row again with none of these moved is no access change.
    What a row merely carries is no fact (the moments, the day a right, a role or the mark began, where his history starts, a squadron's starting colour), nor is a request
    for access, nor which squadron a man is in. access-change.test.ts classes every field by hand.
-   The same facts say what stands today, for the note of a change that has ended (undo-notes.ts). */
+   The same facts say what stands today, for the note of a change that has ended (undo/notes.ts). */
 import type { Change } from '../command'
+import type { EndedNote, NoteThing, Way } from '../undo/notes'
+import type { UndoEntry } from '../undo/types'
 import { PEOPLE } from '../engine/people'
 import { ACCOUNT_PFX, accountById } from './accounts'
 import { grantOfOn, placeById, todayIso, unitById, unitRows } from './units'
@@ -65,4 +67,40 @@ export function standsNow(f: Fact): unknown {
     case 'placeTz': return p?.tz ?? null
     case 'callsign': return (PEOPLE as any)[f.of]?.cs ?? null
   }
+}
+/* (a squadron with no move of its own for that day before: it would then have been where its other rows put it) */
+const wasThen = (f: Fact): unknown => {
+  if (f.kind !== 'at' || f.was != null) return f.was
+  const rows = unitRows()
+  return placeIdOn({ ...rows, unitplaces: rows.unitplaces.filter(p => p.unit !== f.of || p.from !== f.at) }, f.of, f.at!)
+}
+
+/* the kind of a later change, the first that fits: a squadron added (that Save gives its first admin a right too), a place, the roster (a callsign; a man added, archived,
+   posted out, restored or deleted, as his own record says), else access */
+const rosterRow = (c: Change): boolean => {
+  const b: any = c.before, a: any = c.op === 'delete' ? null : c.after
+  return c.collection === 'lw.postouts' || (c.collection === 'people' && (!b || !a || !!b.archived !== !!a.archived || !!b.deleted !== !!a.deleted))
+}
+function laterOf(by: UndoEntry): EndedNote['later'] {
+  const has = (...k: FactKind[]) => facts.some(f => k.includes(f.kind)), facts = accessFacts(by.forward)
+  return has('squadron') ? 'squadron' : has('at', 'place', 'placeName', 'placeTz') ? 'place' : has('callsign') || by.forward.some(rosterRow) ? 'roster' : 'access'
+}
+/** WHAT THE NOTE OF AN ENDED CHANGE IS MADE FROM, read as it is said: `e` his change, `by` the later one that ended it. The man is the one the change was about: known by
+ *  the step, or by his kept record, once his sign-in is gone. */
+export function endedOf(e: UndoEntry, by: UndoEntry, dir: Way): EndedNote {
+  const facts = accessFacts(e.forward), pids = new Set<string>()
+  const pidOf = (f: Fact): string | null => {
+    if (f.kind === 'callsign') return f.of
+    if (!['signin', 'name', 'role', 'master', 'on', 'right'].includes(f.kind)) return null
+    const row = e.forward.find(c => String(c.id) === ACCOUNT_PFX + f.of)
+    return accountById(f.of)?.pid ?? e.holders?.[f.of]?.pid ?? ((row?.after ?? row?.before) as any)?.pid ?? null
+  }
+  const things = facts.map((f): NoteThing => {
+    const pid = pidOf(f), was = wasThen(f); if (pid) pids.add(String(pid))
+    return { kind: f.kind, who: pid ? (PEOPLE as any)[pid]?.cs ?? null : null, of: f.kind === 'right' ? unitById(f.at!)?.num ?? null : null,
+      want: dir === 'undo' ? was : f.is, other: dir === 'undo' ? f.is : was, now: standsNow(f) }
+  })
+  const men = [...pids].map(p => (PEOPLE as any)[p]), rights = facts.length > 0 && facts.every(f => f.kind === 'right')
+  const man = men.some(p => !p || p.deleted) ? 'deleted' : men.some(p => p.archived) ? 'archived' : rights && facts.some(f => accountById(f.of)?.master) ? 'master' : null
+  return { dir, things, later: laterOf(by), on: unitById(by.madeOn)?.num ?? null, man }
 }

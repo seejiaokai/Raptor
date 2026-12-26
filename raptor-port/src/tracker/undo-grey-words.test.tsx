@@ -199,7 +199,7 @@ describe('"+ New squadron" with a real change on its Tracker (his D4249)', () =>
   })
   it.each([['a student added', student], ['a chart saved', chartEdit]] as const)('%s there, which no Undo takes back: said once, 151 stays, and the step before it is reached', async (_n, act151) => {
     const u = await fresh(() => { const w: any = setGrant(ACCT.osprey, 'u142', 'view', PID.osprey); expect(w.ok, JSON.stringify(w)).toBe(true) }); await pick(u); later(); await act151(); await pick('u142')
-    expect([said(), !!unitById(u)]).toEqual([expect.stringMatching(/^A later change touches the same thing and can’t be undone[.] Press Undo again for: /), true])
+    expect([said(), !!unitById(u)]).toEqual([expect.stringMatching(/^A later change touches the same thing and can’t be undone[.] Press Undo again for your older change: /), true])
     expect([said(), !!unitById(u)]).toEqual(['goes', true])
   })
 })

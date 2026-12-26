@@ -13,6 +13,7 @@ import { notify, switchRoleView } from './store'
 import { installGlobalUndo } from './undo-wire'
 import { commitNewInput } from '../ui/inputedit'
 import { WHOM, act, redoOver } from '../test-support/by-whom'
+import { seen as ended } from '../test-support/undo-access-kit'
 
 withThird()
 const said = (r: any) => (r.ok ? 'goes' : String(r.reason))
@@ -50,11 +51,11 @@ describe.each(WHOM)('one squadron: a right undone, then its sign-in made one tha
     expect([undo(), undo()]).toEqual(['goes', 'goes']); act(who, () => ok(updateAccount(ACCT.hunter, { role: 'main' })), 'kestrel'); if (over()) return
     expect([redo(), redo(), has('Late')]).toEqual([ONCE, 'goes', true])
   })
-  it('from two picks: the master mark set on 149, the View undone on 142: it says where to go', () => {
+  it('from two picks: the master mark set on 149, the View undone on 142: its Redo has ended (D4590), said once, and the older Redo behind it is reached', () => {
     saber(); give(ACCT.osprey, 'u142', 'view'); file(PID.ranger, 'Late'); expect([undo(), undo()]).toEqual(['goes', 'goes'])
     rawEnter('u149'); master(ACCT.osprey); rawEnter('u142')
-    expect([redo(), redo(), has('Late')]).toEqual([expect.stringMatching(/^Undo your changes on 149 first\. Press Redo again for/), 'goes', true])
-    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect([redo(), right(ACCT.osprey, 'u142')]).toEqual(['goes', 'view'])
+    expect([ended(redo()), redo(), has('Late')]).toEqual(['ENDED THEN', 'goes', true])
+    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect([ended(redo()), right(ACCT.osprey, 'u142')]).toEqual(['ENDED', null])
   })
   it.each([['a member', false], ['a master admin', true]] as const)('151 added with Hunter its first admin, a later input; both undone; then Hunter is made %s', (_n, m) => {
     two(); const r: any = addUnit('151', 'p1', ACCT.hunter); expect(r.ok, JSON.stringify(r)).toBe(true); file(PID.ranger, 'Late')
@@ -82,7 +83,7 @@ describe('asking writes nothing', () => {
     saber(); ok(saveAccess(ACCT.ranger, { name: 'ranger' })); rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'us' })); give(ACCT.hunter, 'u149', 'none'); rawEnter('u142')
     const was = photo(); const got: string[] = []
     for (let i = 0; i < 5; i++) { got.push(undo()); undoState() }
-    expect(got).toEqual(Array(5).fill('Undo your changes on 149 first.')); expect(photo()).toBe(was)
+    expect(got.map(ended)).toEqual(Array(5).fill('ENDED')); expect(photo()).toBe(was)
   })
   it('a Redo passed over: only the answer kept', () => {
     saber(); give(ACCT.hunter, 'u149', 'none'); give(ACCT.hunter, 'u149', 'plan'); expect(undo()).toBe('goes'); ok(updateAccount(ACCT.hunter, { role: 'main' }))
@@ -92,7 +93,7 @@ describe('asking writes nothing', () => {
     saber(); ok(saveAccess(ACCT.ranger, { name: 'ranger' })); rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'us' }))
     for (let i = 0; i < 150; i++) ok(saveAccess(ACCT.osprey, { name: i % 2 ? 'us' : 'usx' }))
     rawEnter('u142'); const t = performance.now(); const s = undo(); const ms = performance.now() - t
-    expect([s, ms < 3000 ? 'quick' : `${ms} ms`]).toEqual(['Undo your changes on 149 first.', 'quick'])
+    expect([ended(s), ms < 3000 ? 'quick' : `${ms} ms`]).toEqual(['ENDED', 'quick'])
   })
 })
 
@@ -108,8 +109,8 @@ describe('what is let through is what a door of today allows', () => {
     setUndoHooks({}); let s = ''
     try { const was = JSON.stringify(mem); s = k === 'undo' ? undo() : redo(); expect([s === 'goes', right(who, u), JSON.stringify(mem) === was], s).toEqual([false, null, true]) } finally { installGlobalUndo() }
   })
-  it('Hunter (Plan of 149, View of 150): sent to 149 for his own step; on 150 told nothing', () => {
+  it('Hunter (Plan of 149, View of 150): told his own step on 142 has ended; on 150 told nothing', () => {
     signInAs('hunter'); rawEnter('u142'); ok(saveAccess(ACCT.ranger, { name: 'ranger' })); rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'us' })); rawEnter('u142')
-    expect(undo()).toBe('Undo your changes on 149 first.'); rawEnter(third.u150); expect(`${undo()} ${undoState().undoWhy}`).not.toMatch(/150/)
+    expect(ended(undo())).toBe('ENDED'); rawEnter(third.u150); expect(`${undo()} ${undoState().undoWhy}`).not.toMatch(/150/)
   })
 })

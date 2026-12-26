@@ -8,6 +8,7 @@ import { accountById, saveAccess } from './accounts'
 import { grantOfOn } from './units'
 import { press, same } from '../test-support/undo-walk'
 import { WHOM, act, redoOver } from '../test-support/by-whom'
+import { seen } from '../test-support/undo-access-kit'
 withThird()
 const ok = (x: any) => expect(x).toBeNull()
 const undo = () => press('undo'), redo = () => press('redo')
@@ -23,17 +24,17 @@ describe('a Redo said once and passed over: what stood behind it, of the same ri
     const a = redo(), b = redo(); act(who, () => role(ACCT.hunter, 'admin'), 'kestrel')
     same([a, b, redo(), right(ACCT.hunter, third.u150), redo(), right(ACCT.hunter, third.u150)], [a, b, 'goes', 'admin', 'goes', null])
   })
-  it('two squadrons: the same on 150, his role changed on 142 and undone there', () => {
+  it('two squadrons: the same on 150, his role changed on 142 and undone there: both have ended for good (D4590)', () => {
     signInAs('saber'); rawEnter(third.u150); give(ACCT.hunter, third.u150, 'plan'); give(ACCT.hunter, third.u150, 'none')
     expect([undo(), undo()]).toEqual(['goes', 'goes']); rawEnter('u142'); role(ACCT.hunter, 'main'); rawEnter(third.u150)
     const a = redo(), b = redo(); rawEnter('u142'); expect(undo()).toBe('goes'); rawEnter(third.u150)
-    same([a, b, redo(), right(ACCT.hunter, third.u150), redo(), right(ACCT.hunter, third.u150)], [a, b, 'goes', 'admin', 'goes', null])
+    same([seen(a), seen(b), seen(redo()), right(ACCT.hunter, third.u150), seen(redo()), right(ACCT.hunter, third.u150)], ['ENDED', 'ENDED', 'ENDED', 'view', 'ENDED', 'view'])
   })
 })
 describe('the grey arrow (D4248) and a Redo said once', () => {
-  it('Redo on 150 sent him to 142; put right there by hand: 142’s grey Redo names 150', () => {
+  it('150’s Redo ended by his change on 142, put right there by hand: 142’s grey Redo does not name 150 (D4590)', () => {
     signInAs('saber'); rawEnter(third.u150); give(ACCT.hunter, third.u150, 'plan'); expect(undo()).toBe('goes'); rawEnter('u142'); role(ACCT.hunter, 'main'); rawEnter(third.u150)
     const a = redo(); rawEnter('u142'); role(ACCT.hunter, 'admin'); const grey = undoState().redoWhy; rawEnter(third.u150)
-    same([a, grey, undoState().canRedo, redo()], [a, 'Pick 150 to redo what you undid there.', true, 'goes'])
+    same([seen(a), grey, undoState().canRedo, seen(redo())], ['ENDED', 'Nothing to redo.', false, 'ENDED'])
   })
 })

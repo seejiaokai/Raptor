@@ -20,7 +20,7 @@ import { setSession, setMe, SESSION } from './auth'
 import { enterSquadron } from './store'
 import { restoreLeavesOut } from './perms'
 import * as wire from './undo-wire'
-import { globalUndo, globalRedo } from '../undo/timeline'
+import { globalUndo, globalRedo, _timelineEntries } from '../undo/timeline'
 import { invariants } from '../command/harness'
 import { NOTICES } from './notices'
 import { archivePerson } from '../leavewar/sync'
@@ -127,6 +127,7 @@ describe('V7 — Kestrel loses the right: his Undo of each kind is refused whole
         kestrelWithOlderStep()
         pre()
         expect(step(), 'Kestrel\'s step saved').toBeNull()
+        const [older, his] = _timelineEntries().filter(e => e.actor.personId === PID.kestrel).slice(-2) as any[]
         const k = sessionNow()
         lose(k)
         const g0 = grants(), b0 = bells()
@@ -134,9 +135,11 @@ describe('V7 — Kestrel loses the right: his Undo of each kind is refused whole
         expect(first.ok, 'refused').toBe(false)
         expect(grants(), 'nothing written').toBe(g0)
         expect(bells(), 'no line struck').toBe(b0)
-        expect((first as any).reason, 'the next press named').toMatch(/ Press Undo again for: /)
+        /* (the older step would itself be refused now, so no press is promised for it: D4611; it is what the next press asks about) */
+        expect((first as any).reason, 'no press promised that would be refused').not.toMatch(/Press Undo again/)
+        expect([!!his.told?.undo, !!older.told?.undo], 'said of his last step alone').toEqual([true, false])
         const second = globalUndo()
-        expect(second.ok || (second as any).reason !== (first as any).reason, 'the next press takes the older step').toBe(true)
+        expect(second.ok || (second as any).reason !== (first as any).reason || !!older.told?.undo, 'the next press takes the older step').toBe(true)
       })
     }
   }
@@ -272,12 +275,12 @@ describe('The refused Undo (D2807)', () => {
     reload()
     expect(accountById(ACCT.osprey)!.role).toBe('main')
   }
-  it('Hunter\'s Undo: refused in D2807\'s sentence, then " Press Undo again for: …"; Osprey still a member; nothing struck; a second press takes the older step', () => {
+  it('Hunter\'s Undo: refused in D2807\'s sentence, then " Press Undo again for your older change: …"; Osprey still a member; nothing struck; a second press takes the older step', () => {
     setup()
     const b0 = bells()
     const r = globalUndo()
     expect(r.ok).toBe(false)
-    expect(String((r as any).reason)).toMatch(new RegExp(`^${makeAdminUndoWords('u149').replace(/[.*+?^${}()|[\]\\]/g, (m) => '\\' + m)} Press Undo again for: `))
+    expect(String((r as any).reason)).toMatch(new RegExp(`^${makeAdminUndoWords('u149').replace(/[.*+?^${}()|[\]\\]/g, (m) => '\\' + m)} Press Undo again for your older change: `))
     reload()
     expect(accountById(ACCT.osprey)!.role).toBe('main')
     expect(bells(), 'nothing struck').toBe(b0)

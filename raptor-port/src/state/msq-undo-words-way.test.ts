@@ -7,6 +7,7 @@ import { globalRedo, globalUndo, undoState } from '../undo'
 import { accountById, saveAccess, updateAccount } from './accounts'
 import { addUnit, grantOfOn, unitRows, units } from './units'
 import { WHOM, act, redoOver } from '../test-support/by-whom'
+import { seen } from '../test-support/undo-access-kit'
 
 withThird()
 const said = (r: any) => (r.ok ? 'goes' : String(r.reason))
@@ -17,23 +18,22 @@ const give = (a: string, u: string, l: 'none' | 'view' | 'plan') => ok(saveAcces
 const saber = () => { signInAs('saber'); rawEnter('u142') }
 const add = () => { const r: any = addUnit('151', 'p1', ACCT.kestrel); expect(r.ok, JSON.stringify(r)).toBe(true); return String(r.id) }
 const rowsOf = (a: string, u: string) => unitRows().grants.filter(g => g.account === a && g.unit === u).length
-const WHERE = /^(Undo|Redo) your changes on \d+ first\.$/
 
 describe('C1: a Redo said once and passed over comes back, and so must the Redo behind it (point 3)', () => {
-  it('from two picks: Plan then View of 149 given on 149, both undone, the man made a member on 142', () => {
+  it('from two picks: Plan then View of 149 given on 149, both undone, the man made a member on 142: both have ended for good (D4590)', () => {
     saber(); give(ACCT.hunter, 'u149', 'none'); rawEnter('u149'); give(ACCT.hunter, 'u149', 'plan'); give(ACCT.hunter, 'u149', 'view')
     expect([undo(), undo(), right(ACCT.hunter, 'u149')]).toEqual(['goes', 'goes', null])
     rawEnter('u142'); ok(updateAccount(ACCT.hunter, { role: 'main' })); rawEnter('u149')
-    const first = redo(); expect(first, 'the premise: the Plan’s Redo is said once and names the Redo behind it').toMatch(/^Undo your changes on 142 first\. Press Redo again for: /)
-    const second = redo()   // the press the words ask for
+    expect([seen(redo()), seen(redo())], 'each said, and no press promised that would be refused').toEqual(['ENDED', 'ENDED'])
     rawEnter('u142'); expect(undo()).toBe('goes'); rawEnter('u149')
-    expect([redo(), redo(), right(ACCT.hunter, 'u149')], `the second press said: ${second}; Redo now: ${JSON.stringify(undoState())}`).toEqual(['goes', 'goes', 'view'])
+    expect([seen(redo()), seen(redo()), right(ACCT.hunter, 'u149')]).toEqual(['ENDED', 'ENDED', null])
   })
   it.each(WHOM)('on one squadron, made a member %s and put right by hand: he is made an admin again; or his own change has ended both Redos (D4590)', who => {
     signInAs('saber'); ok(saveAccess(ACCT.kestrel, { role: 'admin', master: true })); signInAs('saber'); rawEnter('u142'); give(ACCT.hunter, 'u149', 'none'); give(ACCT.hunter, 'u149', 'plan'); give(ACCT.hunter, 'u149', 'view')
     expect([undo(), undo(), right(ACCT.hunter, 'u149')]).toEqual(['goes', 'goes', null])
     act(who, () => ok(updateAccount(ACCT.hunter, { role: 'main' })), 'kestrel'); if (redoOver(who)) return
-    const first = redo(); expect(first, 'the premise: said once, the Redo behind it named').toMatch(/Press Redo again for: /)
+    /* (the Redo behind it, the View, rests on it and would be refused too: it is not promised, D4611) */
+    const first = redo(); expect(first, 'the premise: said once').toBe('Something else changed this after your action — it can’t be undone now.')
     const second = redo()
     act(who, () => ok(updateAccount(ACCT.hunter, { role: 'admin' })), 'kestrel')
     expect([redo(), redo(), right(ACCT.hunter, 'u149')], `the second press said: ${second}; Redo now: ${JSON.stringify(undoState())}`).toEqual(['goes', 'goes', 'view'])
@@ -46,36 +46,35 @@ describe('C2: the words never name a squadron that has nothing to do with it (po
     saber(); const u = add(); ok(saveAccess(ACCT.ranger, { name: 'ranger' })); rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'us' }))
     rawEnter(third.u150); ok(saveAccess(ACCT.mako, { name: 'us9' })); return u
   }
-  it('control: with nothing on 151, Undo on 142 names 150, then 149, and then goes', () => {
-    chain(); rawEnter('u142'); expect(undo()).toBe('Undo your changes on 150 first.')
-    rawEnter(third.u150); expect(undo()).toBe('goes'); rawEnter('u142'); expect(undo()).toBe('Undo your changes on 149 first.')
-    rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142'); expect([undo(), accountById(ACCT.ranger)!.name]).toEqual(['goes', 'us'])
+  it('with nothing on 151: only 150’s, the last, goes; 142’s and 149’s have ended (D4590), whichever is pressed', () => {
+    chain(); rawEnter('u142'); expect(undo()).toMatch(/^Can’t undo that, .* on 149 since\./)
+    rawEnter(third.u150); expect(undo()).toBe('goes'); rawEnter('u142'); expect(seen(undo())).toBe('ENDED')
+    rawEnter('u149'); expect(undo()).toMatch(/^Can’t undo that, .* on 150 since\./); rawEnter('u142'); expect([seen(undo()), accountById(ACCT.ranger)!.name]).toEqual(['ENDED', 'ranger'])
   })
-  it('a View given on 151 since: Undo on 142 still names 150, never 151', () => {
+  it('a View given on 151 since: Undo on 142 still names 149, the change that ended it, never 151', () => {
     const u = chain(); rawEnter(u); give(ACCT.hunter, u, 'view'); rawEnter('u142')
-    expect(undo()).toBe('Undo your changes on 150 first.')
+    expect(undo()).toMatch(/^Can’t undo that, .* on 149 since\./)
   })
-  it('…and following the right presses his View on 151 is never taken away', () => {
-    const u = chain(); rawEnter(u); give(ACCT.hunter, u, 'view'); rawEnter(third.u150); expect(undo()).toBe('goes'); rawEnter('u149'); expect(undo()).toBe('goes')
-    rawEnter('u142'); expect([undo(), accountById(ACCT.ranger)!.name, right(ACCT.hunter, u)]).toEqual(['goes', 'us', 'view'])
+  it('…and whatever is pressed on the three, his View on 151 is never taken away', () => {
+    const u = chain(); rawEnter(u); give(ACCT.hunter, u, 'view'); rawEnter(third.u150); expect(seen(undo())).toBe('ENDED'); rawEnter('u149'); expect(seen(undo())).toBe('ENDED')
+    rawEnter('u142'); expect([seen(undo()), accountById(ACCT.ranger)!.name, right(ACCT.hunter, u)]).toEqual(['ENDED', 'ranger', 'view'])
   })
 })
 
-describe('C3: a way on that needs an Undo on one squadron and a Redo on another is still said (point 1, his D4551)', () => {
+describe('C3: a way on that needed an Undo on one squadron and a Redo on another: there is none to find since D4590, and nothing half done', () => {
   /* 142: 151 added (Kestrel its admin). 150: Hunter given Plan of 151. 142: Kestrel taken off 151; then, in ONE Save, Kestrel renamed and given Plan of 151 again.
-     149: Osprey takes Kestrel’s old sign-in name. 150: Hunter’s Plan undone. Undo of the one Save on 142 now needs Redo on 150 (151’s last admin) and Undo on 149 (the name). */
+     149: Osprey takes Kestrel’s old sign-in name, which ends all of it but itself. */
   const setUp = () => {
     saber(); const u = add(); rawEnter(third.u150); give(ACCT.hunter, u, 'plan'); rawEnter('u142'); give(ACCT.kestrel, u, 'none')
     ok(saveAccess(ACCT.kestrel, { name: 'kes2', grants: { [u]: 'plan' } })); rawEnter('u149'); ok(saveAccess(ACCT.osprey, { name: 'ad9' }))
-    rawEnter(third.u150); expect(undo()).toBe('goes'); rawEnter('u142'); return u
+    rawEnter(third.u150); expect(seen(undo())).toBe('ENDED'); rawEnter('u142'); return u
   }
-  it('control: it is lawful: Redo on 150, Undo on 149, then Undo on 142 goes', () => {
-    const u = setUp(); rawEnter(third.u150); expect(redo()).toBe('goes'); rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142')
-    expect([undo(), accountById(ACCT.kestrel)!.name, right(ACCT.kestrel, u)]).toEqual(['goes', 'ad9', null])
+  it('Redo on 150, Undo on 149, then Undo on 142: only 149’s goes', () => {
+    const u = setUp(); rawEnter(third.u150); expect(redo()).toBe('Nothing to redo.'); rawEnter('u149'); expect(undo()).toBe('goes'); rawEnter('u142')
+    expect([seen(undo()), accountById(ACCT.kestrel)!.name, right(ACCT.kestrel, u)]).toEqual(['ENDED', 'kes2', 'admin'])
   })
-  it('Undo on 142 says where to go, at each press', () => {
-    setUp(); const a = undo(), b = undo()
-    expect([WHERE.test(a), WHERE.test(b)], `said: ${a} | ${b}`).toEqual([true, true])
+  it('Undo on 142 says each has ended, and names nowhere to go', () => {
+    setUp(); expect([seen(undo()), seen(undo()), seen(undo()), undoState().canUndo]).toEqual(['ENDED', 'ENDED', 'ENDED', false])
   })
 })
 

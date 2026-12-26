@@ -16,7 +16,7 @@ import { globalRedo, globalUndo } from '../undo'
 import { commitInputsProjection } from './sched-commit'
 import { enterSquadron, writeInputs } from './store'
 import { reversalWords } from './changelines'
-import { applyingRestore } from '../undo/timeline'
+import { applyingRestore, _asking } from '../undo/timeline'
 import { madeUpOnPurpose } from '../testing/history-rule'
 
 useMsqWorld()
@@ -106,7 +106,8 @@ describe('where the step was told, though its man has changed squadron since', (
     let done = false
     madeUpOnPurpose()
     setConflictChecker(() => {
-      if (done || String(activeEnvelope()?.type).startsWith('elog')) return null
+      /* (the save gate is asked first, the restore run and put back whole: the line waits for the real one) */
+      if (done || _asking() || String(activeEnvelope()?.type).startsWith('elog')) return null
       done = true
       const me = HOOKS.whoamiId, name = HOOKS.whoami, step = applyingRestore(activeEnvelope()!)
       if (as) HOOKS.whoamiId = () => as
