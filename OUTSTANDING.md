@@ -340,6 +340,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [GUARD-RAIL-FIRST] — his D2404: the bug-check order's fix step asks "would a guard rail remove these faults?" before any patch; a working-guide change, read by Astra and a fresh Opus before his approval.
 - [RO-LINE-ADMIN-UNTRUE] — an input opened read only says "Only Ranger or an admin can change this.", untrue when the reader is himself an admin (found 28 Nov 26, chat A211); one wording family for him, drawn first
 - [MSQ-B1-CENSUS] — the true list of what is left before the multi-squadron build goes live, by his finish line (26 Dec 26): the Undo across squadrons, one wrong name on the SANS calendar, the one full check, his look; every branch joined.
+- [SQN-MOVE-WAITING] — a squadron's move that starts tomorrow does not show on its own row today, and Save there cancels it (27 Dec 26); small, a drawing first, after the multi-squadron build is live.
 - [MSQ-S3-BELL] — the bell section (his go D2731): the squadron number and colours on every bell line, Admin → Display, the badge, "Hunter · 142" in the sign-off boxes, bug reports saved — step 0, BL0 and BL1 (the number first on every line, the colours) built and checked on `claude/msq-b1-rest-282` (5 Dec 26), not yet in the batch; BL2–BL5 left. (8 Dec 26: BL2–BL4 built; BL5's browser test written and read; BL5's drawing check written, green here, red on the builds before (chat 326); 9 Dec: the narrower number held in BL5's browser test (chat 327); D3360 on the guard rail's word, then the join.)
 - [BELL-SHOW-ROW-HIDES] — on a desktop the bell's Show row cuts off a fourth squadron and hides a fifth, with no sign more is there, and a mouse wheel cannot slide it (older; chat A282's walk, 5 Dec 26) — his D3323: draw it for him, then build.
 - [BELL-ESC-KEYS] — after Escape closes the bell's list the keys are on nothing, not back on the bell (older; chat A282's walk).
@@ -1130,6 +1131,12 @@ sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 (d).
 
 ### [RO-LINE-ADMIN-UNTRUE] The read-only line of an input says "or an admin" to an admin who may not change it (28 Nov 26, chat A211 — its wording drafter) — OPEN
 The line left of Close in an input's window opened read only, "Only <man> or an admin can change this." (`ui/InputWindow.tsx`, the `inped-ro` span; the same words for several people, ALL or ALL AVAIL, which also give a refusal's reason at Save), is untrue whenever the reader is himself an admin: Hunter (142's admin) on Osprey's (149's member) input on 149's View-only Sched; a bell line about a man who has moved since (the K10 root plan's R12); a carried record on the old squadron's list (K10-d, his Q1). The drafter's proposal: one family, "Only <man> or an admin of <its squadron> can change this." ("both 142 and 149" across a move), put to him as ONE change with pictures, Opus drafting and a fresh Fable adjusting (D2441, D1625). Drafts: `raptor-port/docs/superpowers/briefs/2026-11-28-msq-s1-words-draft.md` §3 and the Fable review beside it. K10-d builds only its own case.
+
+### [SQN-MOVE-WAITING] A squadron's move that starts tomorrow does not show on its own row today (27 Dec 26, chat 603) — OPEN, after the multi-squadron build goes live (D4612)
+
+**What:** Saber (master admin), Admin → Squadrons: 142 moved to East base counts from tomorrow. Today its row and its Place box still say Home base, with no sign of the move; only the list of places shows 142 at both. Opening the row and pressing Save on the Home base it shows cancels the move and says "Saved" (read in the code, `SquadronsPanel.tsx` `MoveEditor`, `state/units.ts` `moveUnit`; the first half seen on screen).
+**To do:** a way for the row to say what waits, for example "East base from tomorrow", drawn for him first (D1625).
+**Where:** met while drawing the Undo notes, whose "Change it back on Admin → Squadrons" sends him to that box.
 
 ### [MSQ-B1-CENSUS] What is left before the multi-squadron build (pull request 826) goes live — the census of 26 Dec 26 (chat 603), sorted by his finish line (D4612, D4613) — OPEN
 

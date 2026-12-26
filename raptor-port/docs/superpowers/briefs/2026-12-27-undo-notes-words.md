@@ -67,6 +67,8 @@ X is the value that stands. Y is the value he wants.
 | Archived since | Ranger is archived now. |
 | Deleted | Ranger has been deleted — that change can’t be undone. / …can’t be redone. (The app's own sentence, with a full stop added.) |
 | Callsign taken (the ordinary refusal) | Ranger is taken on the roster now, so this can’t be undone. / …so this can’t be redone. |
+| A squadron's move whose day has begun, Undo (not ended by a change elsewhere; if it is, the ended note is used) | 142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons. |
+| The same, Redo: he undid the move before midnight | The day for 142’s move to East base has already begun, so it can’t be redone. Change it on Admin → Squadrons. |
 | Fallback, if access changes get no Undo at all: pressed once, and grey | Access, callsigns, squadrons and places can’t be undone here. Check them on Admin or Quals. |
 
 **The approved notes come out word for word:**

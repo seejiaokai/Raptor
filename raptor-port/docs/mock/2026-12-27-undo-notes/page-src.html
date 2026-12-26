@@ -1,0 +1,82 @@
+<main>
+<h1>The rest of the Undo notes</h1>
+<p class="key"><i></i> marks what is new, drawn on the real app. Nothing is built yet. Tap a picture to enlarge it.</p>
+<p class="none">Nothing to choose here. If a word should change, tell me which note and the new words.</p>
+<p class="none">An “access change” here is a change to a sign-in, role, View, Plan, callsign, squadron or place. As you chose, making one on another squadron ends the Undo and Redo of your earlier ones. Most of these notes say so.</p>
+
+<article id="p1"><h2><span class="id">1 ·</span> Undo a role</h2>
+<p>On 142, Saber (master admin) typed a day note, then made Ranger (142’s member) an admin. On 149 he changed the access of Osprey (149’s member). Back on 142, he presses Undo.</p>
+<div class="pics">
+{{1-role-p||1, a role, on a phone|On a phone.}}
+{{1-role-d|wide|1, a role, on a desktop|On a desktop.}}
+</div>
+</article>
+
+<article id="p2"><h2><span class="id">2 ·</span> Undo a squadron’s place</h2>
+<p>Saber (master admin) moved 142 from Home base to East base, then archived Osprey (149’s member) on 149. The Undo arrow is grey, and a tap on it says why.</p>
+<div class="pics">
+{{2-place-p||2, a squadron’s place|The move counts from tomorrow. So today 142 is listed at both places, and its own row, higher up the page, still says Home base.}}
+</div>
+</article>
+
+<article id="p3"><h2><span class="id">3 ·</span> Undo an added squadron</h2>
+<p>Saber (master admin) added 150, then changed the access of Osprey (149’s member) on 149. The Undo arrow is grey, and a tap on it says why.</p>
+<div class="pics">
+{{3-squadron-p||3, an added squadron|}}
+</div>
+</article>
+
+<article id="p4"><h2><span class="id">4 ·</span> Redo</h2>
+<p>On 142, Saber (master admin) gave Ranger (142’s member) View of 149, typed a day note, then undid both. On 149 he changed the access of Osprey (149’s member). Back on 142, he presses Redo.</p>
+<div class="pics">
+{{4-redo-p||4, Redo|}}
+</div>
+</article>
+
+<article id="p5"><h2><span class="id">5 ·</span> Undo a callsign someone else now has</h2>
+<p>Saber (master admin) renamed Ranger (142’s member) to Rocket, then added a new man, also called Ranger (142’s new pilot). He presses Undo to get the old callsign back.</p>
+<div class="pics">
+{{5-callsign-p||5, a callsign that is taken|}}
+</div>
+</article>
+
+<details><summary>Every other case</summary>
+<p>The examples use Ranger (142’s member) and Hunter (142’s admin). Most notes open as in the pictures, or with “Already undone.” or “Already redone.”, then say one of these.</p>
+<div class="t"><table>
+<thead><tr><th>What you changed</th><th>If your change still stands (for Redo, is still undone)</th><th>If it is different now</th><th>Where the note sends you, if your change still stands</th></tr></thead>
+<tbody>
+<tr><td>View or Plan</td><td>Ranger still has View of 149.<br>Ranger still has no View of 149.</td><td>Ranger has View of 149 now.<br>Hunter no longer has Plan of 149.</td><td>Admin → Users</td></tr>
+<tr><td>From View to Plan, or back</td><td>Hunter still has only View of 149.<br>Hunter still has Plan of 149.</td><td>Hunter has only View of 149 now.<br>Hunter has Plan of 149 now.<br>Hunter no longer has View or Plan of 149.</td><td>Admin → Users</td></tr>
+<tr><td>A role, master admin too</td><td>Ranger’s role is still Admin.</td><td>Ranger’s role is Member now.</td><td>Admin → Users</td></tr>
+<tr><td>A sign-in given, suspended or enabled, or a request approved</td><td>Ranger can still sign in.<br>Ranger’s sign-in is still suspended.<br>Ranger still has no sign-in.</td><td>Ranger can sign in now.<br>Ranger’s sign-in is suspended now.</td><td>Admin → Users<br>To undo a sign-in given: “Suspend him on Admin → Users.”</td></tr>
+<tr><td>A sign-in name</td><td>Ranger still has the new sign-in name.<br>Ranger still has his old sign-in name.</td><td>Ranger has his old sign-in name now.<br>Ranger has the new sign-in name now.<br>Ranger has another sign-in name now.</td><td>Admin → Users</td></tr>
+<tr><td>A callsign</td><td>The callsign is still Comet, not Ranger.</td><td>The callsign is Ranger now.</td><td>Quals<br>If he is archived: Admin → Users</td></tr>
+<tr><td>A squadron’s place</td><td>142’s place is still set to East base, not Home base.</td><td>142’s place is set to Home base now.</td><td>Admin → Squadrons</td></tr>
+<tr><td>A place’s name</td><td>The place is still called Main base, not Home base.</td><td>The place is called Home base now.</td><td>Admin → Squadrons</td></tr>
+<tr><td>A place’s time zone</td><td>Home base’s time zone is still Darwin, not Perth.</td><td>Home base’s time zone is Perth now.</td><td>Admin → Squadrons</td></tr>
+<tr><td>A squadron added</td><td>Undo: 150 is still set up, and can’t be removed now.<br>Redo: 150 is still not set up.</td><td>150 is set up now.</td><td>Undo: nowhere<br>Redo: “Add it on Admin → Squadrons.”</td></tr>
+</tbody></table></div>
+<div class="t two"><table>
+<thead><tr><th>Special case</th><th>What the note says</th></tr></thead>
+<tbody>
+<tr><td>Several things changed at once, for a man</td><td>Check Hunter’s sign-in, role, View and Plan on Admin → Users.</td></tr>
+<tr><td>Several things changed at once, for a squadron or a place</td><td>Check the squadron and its place on Admin → Squadrons.</td></tr>
+<tr><td>You changed his View or Plan, and he is a master admin now</td><td>Hunter is a master admin now, with full access.</td></tr>
+<tr><td>He has been archived since</td><td>Ranger is archived now.</td></tr>
+<tr><td>He has been deleted</td><td>Ranger has been deleted — that change can’t be undone.<br>Ranger has been deleted — that change can’t be redone.</td></tr>
+<tr><td>His callsign is taken</td><td>Ranger is taken on the roster now, so this can’t be undone.<br>Ranger is taken on the roster now, so this can’t be redone.</td></tr>
+<tr><td>You moved a squadron, and the move has begun: you moved 142 yesterday, stayed signed in past midnight and press Undo</td><td>142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons.</td></tr>
+<tr><td>The same, but you undid the move before midnight and now press Redo</td><td>The day for 142’s move to East base has already begun, so it can’t be redone. Change it on Admin → Squadrons.</td></tr>
+<tr><td>Not the plan, only the fallback you agreed to on 26 Dec: if this Undo still fails after one round of fixes, the app goes live without Undo for access changes, and all other Undo still works</td><td>Access, callsigns, squadrons and places can’t be undone here. Check them on Admin or Quals.</td></tr>
+</tbody></table></div>
+</details>
+
+<article id="know"><h2>Worth knowing</h2>
+<ul>
+<li>If a note says to change something back and you do that before pressing Undo again, that Undo takes back your repair, not the older change. The Undo of your access changes on 149 ends too.</li>
+<li>Once Undo has ended for them, an added squadron stays, a new place stays on the list, and a sign-in you gave can only be suspended.</li>
+<li>One access change on 149, even if you undo it at once, ends the Undo of your access changes on 142. Nothing says so at the time. Archiving, restoring, posting out or deleting a man with a sign-in there counts too.</li>
+<li>If several changes have ended, each press of Undo tells you about one.</li>
+</ul>
+</article>
+</main>
