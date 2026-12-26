@@ -38,12 +38,53 @@
 
 ## What was built
 
+- **What a published day prints, change by change** (D4205, D4208), by a fresh Opus on high: `engine/faceparts.ts`, `publish.ts dayFaceItems`, `pendlist.ts ofFace`. The one stored entry the four signatures bind to does not move. Commit c4da09b1e4.
+- **One person's own hours on a shared leave** (D4540), by a fresh Opus on extra thinking (D4551): in hand.
+- **The lines' words**, reviewed by a fresh Opus that wrote none (D4345): efbba599cc. Two headings put back to the drawing: c0f58ecb9b.
+
 ## The lines against his approved drawings (DR1 to DR7, D4295)
+
+| Line | Drawn | Built |
+|---|---|---|
+| A flight's times | "VL BFM · Times", three rows | the same |
+| A titled meeting's time | "Planning", "Start 07:00 → 07:30" | was "Ranger · Dentist"; now "Dentist" |
+| Someone joins a meeting | "Planning", "Pike added" | was "Pike · Planning", "added"; now as drawn |
+| A replacement | "Pike replaces Ranger" | the same |
+| In-time lines, their order | DR3 wave, order | the same |
+| One mark, several, posted out | DR5 cat-out, sxo, posted | the same |
+| The brief setting | DR5 brief-by, brief-long | the same; over five flights are shortened (the drawings show only 5 and 12) |
+| A kept warning | "… · appeared / cleared / changed" | the same |
+
+**Where it departs, each on purpose:** a shared meeting's changed time keeps "· 3 people" and their names under it, by his D663 (the drawing's meeting shows none). Leave and an untitled input keep the person in front ("Ranger · LL"): the kind alone would not say whose.
 
 ## The walk
 
+The host's scripts, `D:/raptor-work/604/build/` (`runwalk.sh on|off <script> <case>`), pictures in `shots/` there. The fixture is made by the app's own functions; each change is pressed on the real control.
+
+| D4205's cases | Today's count | The new count | What was pressed |
+|---|---|---|---|
+| 1 one CAT | 1 | 1 | Quals, Edit |
+| 2 CAT and SXO | 1 | 1 | Quals |
+| 3 two people | 1 | 2 | Quals |
+| 4 posted out, his CAT too | 1 | 1 | Quals; Admin, Archive |
+| 5 the brief setting, four flights | 1 | 1 | Logic |
+| 6 a warning appears, with the CAT that raised it | 1 | 2 | Quals |
+| 7 a warning clears, the same | 1 | 2 | Quals |
+| 8 a warning reworded, the same | 1 | 2 | Quals |
+| 9 three published days | 1 each | 1 each | Quals |
+
+Each: the day's heading, the details panel, "To go out", its lines, PC and phone, the amendment's stored number, nothing waiting once it is out, no page error. 9 of 9 on both builds. A kept warning never moves by an edit on the day itself, only by something outside it (a CAT, SANS, a setting), so 6 to 8 are the drawing's own act.
+
+**Still to walk:** the five everyday cases, own hours on a shared leave, more than five flights, the Board, on the final code.
+
 ## The reads
 
+Still to come: one Opus and two Astras, blind, on the finished code.
+
 ## Tests, breaks and gates
+
+- `unitswitch.test.ts` (the switch-off safeguards) 122 of 122, rerun by the host. `pendprint` 57, `faceparts` 9, `unitswitch-words` 78, `-lines` 31, `-doors` 28.
+- Break: the old single entry put back, 27 of `pendprint`'s 56 fail and its 29 safeguards pass.
+- Wording expectations changed, none a number: the two headings (D4295) and the reviewed words (D4345).
 
 ## Not checked

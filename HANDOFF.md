@@ -54,6 +54,16 @@ the later merge keeps both (D78).
 - **The older chats' lines (360 to 590), whole:** `raptor-port/docs/archive/handoff-draft-count-chats-360-590-2026-12-25.md`, searched when a name above needs its story.
 <!-- /now -->
 
+<!-- now:claude/better-pending-604-ff48b5 -->
+### CHAT 604: the better "N pending", finished for the release he chose ("B", 26 Dec 26); the switch stays OFF here — written 26 Dec 26, 22:15
+- **Order and split:** `raptor-port/docs/superpowers/briefs/2026-12-26-release-b/README.md`. Chat 601 owns "new"'s removal, the rulings, the backlog and pull request 965; this branch reaches `main` only through 965. Sheet: `raptor-port/docs/handpass/2026-12-26-better-pending.md`.
+- **Done, committed:** the printed day counted change by change (c4da09b1e4); two headings put back to his drawing (c0f58ecb9b); the words after their review (efbba599cc). D4205's nine cases pressed on both builds, all as ruled.
+- **In hand:** one person's own hours on a shared leave (D4540, D4551): a fresh Opus on extra thinking, in `D:/raptor-work/600/seat1`, uncommitted there; its order `pending-own-part-order.md` beside the README. Read its change whole, bring it in as its own commit.
+- **Then:** rebuild both (`npm run build -- [--mode units-v2] --outDir D:/raptor-work/604/build/dist-on|off --emptyOutDir`); walk `pend-units-walk` 1 to 5, `own-hours-walk`, `printed-walk` 1 to 9 and a brief change over more than five flights (`D:/raptor-work/604/build/runwalk.sh`; the line's words changed, so the scripts' printed lines differ); push; a draft pull request against `main` for GitHub's checks (one known red: `putback-marks`, slowed by `new-to-you.kinds`, gone on 601's branch); the reads: one fresh Opus and two Astras, blind (`raptor-port/docs/codex-guide.md`; his first ChatGPT account is free from 27 Dec, 05:58; the second is 601's tonight); fixes; the message to 601.
+- **For 601, shared files changed:** `ui/pendlist.ts` `editRowOf`, `faceEdit`, `ofFace`, `inCallsignsNow`, `inputLine`, `ofInput`, `ofPerson`, `ofContent`, `wordLines`, `unitWords`, `lineHTML`, `pendListHTML`; `engine/publish.ts` `dayPendingItemsByUnit`, `dayFaceItems`, `warnKeyOf`, `warnSliceKey`.
+- **For the readers to judge:** a group warning whose people change reads one cleared and one appeared: 2.
+<!-- /now -->
+
 <!-- now:claude/ask-gate-594 -->
 ### CHAT 597: THE CHECKER HE ORDERED ([ASK-GATE], D4568, D4573): LIVE since 26 Dec 26; the judge failed its last try and is dropped — written 26 Dec 26 — verify before use
 - **State:** live with pull request 1068, in force in every chat on his PC, those already open too (its log: refused in chat 592 at 02:16, in 598 at 02:19). Sheet: `raptor-port/docs/handpass/2026-12-25-ask-gate.md`; design and trials: `raptor-port/docs/superpowers/plans/2026-12-25-ask-gate-design.md`, `2026-12-25-ask-gate-trials.md`.
