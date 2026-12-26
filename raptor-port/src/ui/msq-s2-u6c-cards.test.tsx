@@ -533,7 +533,10 @@ describe('F-2 — a squadron picked while a jump\'s glide still runs opens at it
     await act(async () => { await pickSquadron('u149'); notify() })
     await act(async () => { fireEvent.keyDown(a.$('#accFind')!, { key: 'r' }) })
     ;(window as any).scrollY = 212
-    await act(async () => { await new Promise(r => setTimeout(r, 60)) })
+    /* the pick's own two frames, waited for as frames (as the first case above does), never as 60 ms: a busy GitHub
+       machine draws them later than that (red twice on 26 Dec 26, the code the same) */
+    await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
+    await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
     expect([to.length > 1, window.scrollY]).toEqual([true, 0])
   })
   it('pin: a pick with no glide running asks the top once and nothing more', async () => {
