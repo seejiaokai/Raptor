@@ -9,18 +9,19 @@ The page as he saw it on 26 Dec at 19:31, rebuilt from chat 600's commit `fff0a5
 |---|---|---|---|
 | first | 4 (one of them started lean) | 4 | 1; the other three saw it and excused it by another ruling (D3502, a plain clock is grey) |
 | with one line more: two rulings that pull different ways are both named, and the page must tell him | 3 | 3 | 3 |
+| the last one: the same words on the rulings, the pictures' part new (the page opened in a folder laid out as he gets it) | 3 | 3 | 2; the third held it for three other breaks of his rulings and took the colour for told |
 
-**To be read with it:** that line was written after seeing this case, and is worded for any two rulings; how often it helps on another page is not known. Every one also named things he had not found himself (D4290, D4569, a decision misquoted).
+**To be read with it:** that line was written after seeing this case, and is worded for any two rulings; how often it helps on another page is not known. With it, six of six held the page and five of six named the clock: a miss is less likely, not ruled out. Every one also named things he had not found himself (D4290, D4569, a decision misquoted).
 
 ## What was run
 | Check | Result |
 |---|---|
 | The clearance's first 27 tests, before the build | all failed |
-| The tests now: clearance; the guard's whole file, the list's and the clearance's with it; the commands | 77; 253; 86 pass |
-| Real pages of 14 days, each with a list and one helper's clearance | 52, all through at the third sending; no error; 0.3 s in the middle, 1.2 s the slowest |
-| Real orders and messages to helpers of 6 days | 2,433: none stopped by the clearance, 32 as before by the list or a find; no error |
-| Real reviewers' own logs and reports, fed to the guard | each known for a reviewer, its word read, the page stays back |
-| The whole round with a real helper: that page mended by the words of the third reviewer, the same helper sent on with the new order | its objection still stood on the new version; it looked again (about a minute, 20 steps), answered it and cleared it; the page then went through; one word changed after that, and it was stopped again |
+| The tests now: clearance; the guard's whole file, the list's and the clearance's with it; the commands; the last three readers' own | 103; 279; 87; 26 pass |
+| Real pages of 14 days, each with a list and one helper's clearance | 55, all through at the third sending; no error; 0.3 s in the middle, 1.1 s the slowest |
+| Real orders and messages to helpers of 6 days | 2,443: none stopped by the clearance, 32 as before by the list or a find; no error |
+| Real reviewers' own logs and reports, fed to the guard | seven: each known for a reviewer, the order it read known, its word read, the page stays back |
+| The whole round with a real helper: that page mended by the words of the third reviewer, the same helper sent on with the new order | its objection still stood on the new version; it looked again (about a minute, 20 steps), answered it and cleared it; the page then went through; one word changed after that, and it was stopped again (on the code before the second redesign; its log reads right on the new) |
 | Cost, by chat 602's measure | one review about 0.012% of a week's use, 3 to 4 minutes; 66 pages a week about 0.8%, some of it spent on such reviews already (told him: about 1%) |
 
 **Tests that now expect something else, on purpose:** p11 of the list's (a page with its list went in another chat; now once a second helper cleared it); c42 (a picture beside the page, not sent along, was shown to the reviewer as fine; now it holds the page: "page, pictures and list", D4596).
@@ -31,7 +32,8 @@ The page as he saw it on 26 Dec at 19:31, rebuilt from chat 600's commit `fff0a5
 | the design, version 1 | a fresh Fable and a fresh Opus, blind | the same main fault: clocks and logs | whose word counts goes by the helper's first instruction |
 | the code, `0c2c0a02e1` | a fresh Fable, two fresh Opus (one security); Astra on hold that evening (D4595) | 21 points, the worst: a list with D1 to D9 could never be cleared; a mender could clear its own page; a CLEARS that did not count wiped an objection | each tried by the host as a failing test, 20 tests, cured |
 | those cures, `d0801a08b7` | the same three seats, fresh | 1 serious, 8 middling, the rest small; several cures held for one case and not its neighbour | four pieces redesigned by a fresh Fable (D4340), built by an Opus, 21 tests |
-| the redesign, `9cc269bf2a` | Astra in both seats, on his word, and a fresh Opus with the security read | LAST-READ | |
+| the redesign, `9cc269bf2a` | Astra in both seats, on his word, and a fresh Opus with the security read | 10, 9 and 5 finds, many the same, each true as a failing test. The worst: a silent reviewer was asked for a version it had never seen; an answer on version 2 freed version 1; a browser could show it an older picture | the same kind of fault again, so a fresh Opus and a fresh Astra redesigned it, blind (D4597); the Opus design built, 25 tests more: the store keeps facts alone |
+| the second redesign, `9459bb8034` | Astra in both seats and a fresh Opus with the security read, all new | LAST-READ | |
 | the rule lines and the guide's | one fresh Opus | 8 points | all in |
 
 ## Helpers that start without the rule files ([HELPERS-LEAN-START], the brief's §4)
