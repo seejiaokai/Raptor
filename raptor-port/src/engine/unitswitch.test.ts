@@ -322,6 +322,7 @@ describe('ON, on the made-up days', () => {
       const kindOf = (r: any) => /^ATT/.test(r.type) ? 'ATT' : r.type, whole = Object.values(snap.inp).filter((w: any) => w.acc === '' && !live.some(r => r.iid === w.iid && r.date !== 'Jul 16') && !list.some(x => x.own && x.was.iid === w.iid)) as any[]
       if (whole.some(w => live.filter(r => !snap.inp[r.iid] && r.acc === '' && !own.includes(r.iid) && kindOf(r) === kindOf(w) && r.people[0].p === w.people[0].p).length > 1)) { open++; continue }
       const his = () => JSON.stringify(lines().filter(l => /^his own now, /.test(String(l[1]))).sort()), said = his()
+      if (own.length) expect(said, `day ${i}: a line a part`).not.toBe('[]')
       shuffleInputs(i)
       expect([items().length, apart()], `day ${i}, ${did}: shuffled`).toEqual([list.length, list.length])
       expect(his(), `day ${i}: shuffled, the same parts in the same words`).toBe(said)

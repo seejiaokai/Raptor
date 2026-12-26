@@ -160,6 +160,13 @@ describe('"changed" alone is never a line while anything can be named', () => {
     expect(said(() => { rec('u1').remarks = 'Room 4' }, off)).toEqual([['Ledger · Dentist', 'Remarks · (no remarks) → “Room 4”']])
     expect(said(() => { rec('one').s = 610 }, off), 'on the programme').toEqual([['Dentist', 'Start · 10:00 → 10:10']])
   })
+  it('two people\'s own inputs of one title on the programme the same day: each line says whose (the Opus\'s read of 27 Dec 26, find 2)', () => {
+    const twin = () => { inputs.push(input('two', ['drill'], { title: 'Dentist', at: 11 })) }
+    expect(said(() => { rec('one').s = 610; rec('two').s = 620 }, twin)).toEqual([['Ledger · Dentist', 'Start · 10:00 → 10:20'], ['Ranger · Dentist', 'Start · 10:00 → 10:10']])
+    expect(said(() => { rec('one').flag = true }, twin)).toEqual([['Ranger · Dentist', 'not flagged → flagged']])
+    /* one of the same title on another day alone is no twin */
+    expect(said(() => { rec('one').s = 610 }, () => { inputs.push(input('two', ['drill'], { title: 'Dentist', date: 'Jul 16', at: 11 })) })).toEqual([['Dentist', 'Start · 10:00 → 10:10']])
+  })
   it('two long remarks that differ past what is shown: the part that differs', () => {
     const long = 'Bring the logbook, the green card and two copies of the form, room '
     expect(said(() => { rec('one').remarks = long + 5 }, () => { rec('one').remarks = long + 4 })).toEqual([['Dentist', 'Remarks · “…orm, room 4” → “…orm, room 5”']])

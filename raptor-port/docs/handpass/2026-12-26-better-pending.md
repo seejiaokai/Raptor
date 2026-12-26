@@ -116,7 +116,16 @@ On 4368f89d33, all blind, on high, one brief: `D:/raptor-work/604/read-brief.md`
 | 3 to 9 Seven planted breaks no test caught | nothing: gaps in the tests | six tests added or widened in `pendprint.test.tsx` and `faceparts.test.ts` |
 | Left: a warning hidden as the day went out and cleared since counts 1 | one change for a line nobody saw; the same with the switch off | a rare one-out, nothing hidden: a backlog line (D4567's reading), sent to 601 |
 
-- The Opus's report: to come.
+- **Opus**, with the security read (`raptor-port/docs/superpowers/briefs/2026-12-26-release-b/read-3-opus.md`), 4368f89d33. Signatures, stored numbers, the turn from off to on and security: right. Switch off beside the code of before on 2,100 made-up days: identical.
+
+| Find | Switch | What a person meets | Where it went |
+|---|---|---|---|
+| 1 Four safeguard tests with the old headings; one compared two empty lists | none | nothing | mended before its report came; the empty comparison now fails if it is empty |
+| 2 Two people's "Dentist", both on the programme the same day: two lines headed only "Dentist" | ON | which is whose is not said | reproduced and fixed (`pendlist.ts` `twinOnDay`): the title stands alone only while it is the only one of its name on the programme that day |
+| 3 A person whose only tie to a published day is a request taken off before it went out: his CAT changed reads 1 pending and drops the four names | ON and OFF, in the live app | one change nobody can see on the day | reproduced (`D:/raptor-work/604/proof/zz-op3.test.tsx`), left: it changes what is stored and signed over, a job of its own for the backlog, sent to 601. Rare, one too many, nothing hidden (D4567's reading) |
+| 4 A rename beside another printed change: no test | none | nothing | the test was added with the Fable's |
+
+- **The fixes themselves are read by chat 601's last read** of the joined app (two Astras, one Opus), not by a round of their own here: the same code, once.
 - **GitHub's run on 4368f89d33 (51966688938): red, every unit failure an old heading, no number wrong.** Eight tests in `unitswitch.test.ts`, `ownparts.test.ts` and `inputcount.test.ts` still expected "Ranger · Dentist" and "Hex · LL / added". They now expect "Dentist" and "LL / Hex added", the drawings he approved (DR3, D4295); the numbers they ask for are untouched. The host had not rerun those files after changing the headings. One browser part also red: `monthline-leavewar.spec.ts:183` on the phone, a Leave War page this branch does not touch, green on `main` and on 965 with the same Leave War code: read again on the next run.
 
 ## Tests, breaks and gates
