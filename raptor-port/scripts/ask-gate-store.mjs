@@ -74,6 +74,11 @@ export function store({ home, now, dry }) {
   }
   const parsed = (t) => t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }), lines = (name) => parsed(readText(`${home}/${name}`) ?? '')
   const names = (dir) => { try { return readdirSync(`${home}/${dir}`) } catch { return [] } }
+  // of two by one name, sent from two folders, he gets both: each then stands in a folder of its own; null for a name that leads out of it
+  const spotsOf = (folder, files) => {
+    const root = resolve(home, folder), own = files.map((f) => resolve(root, f.name).toLowerCase())
+    return files.map(({ name, mark }, i) => own.indexOf(own[i]) === own.lastIndexOf(own[i]) ? resolve(root, name) : resolve(root, mark.slice(0, 8), name)).map((p) => p.startsWith(root + sep) ? p : null)
+  }
   return {
     home, read, write, append, lines, names,
     /** What was noted of a helper's last report: throws where it is there and cannot be read, or it would be sent back for ever. */
@@ -91,15 +96,16 @@ export function store({ home, now, dry }) {
     put: (name, data) => { let was = null; try { was = readFileSync(`${home}/${name}`) } catch { /* not yet */ } if (!was || !was.equals(Buffer.from(data))) raw(name, data); return `${slashed(home)}/${name}` },
     /** A helper's report that holds a version, behind what it said of it before: nothing it said is written over. */
     add: (name, text) => { const was = sure(() => readFileSync(`${home}/${name}`, 'utf8'), ''); if (!was.includes(text)) raw(name, was ? `${was}\n\n===== The same helper, later =====\n\n${text}` : text) },
+    /** Where each file of a sending will stand when it is laid out. */
+    spots: (folder, files) => spotsOf(folder, files).filter(Boolean),
     /** A sending as he gets it: each file, byte for byte, under the name it is sent by, together in one folder: { name, path or text, mark, same },
      *  `same(path)`, is that file what was read of it. Gives where each stands, or null for a name that cannot stand there; throws `MOVED` when a
      *  file was written over since. One that is there already is looked at too: a helper may have tried its cure on it. */
     lay: (folder, files) => {
-      const root = resolve(home, folder), right = new Set(), own = files.map((f) => resolve(root, f.name).toLowerCase())
-      const places = files.map(({ name, path, text, mark, same }, i) => {
-        // of two by one name, sent from two folders, he gets both: each then stands in a folder of its own
-        const p = own.indexOf(own[i]) === own.lastIndexOf(own[i]) ? resolve(root, name) : resolve(root, mark.slice(0, 8), name)
-        if (!p.startsWith(root + sep)) return null
+      const root = resolve(home, folder), right = new Set(), spots = spotsOf(folder, files)
+      const places = files.map(({ path, text, same }, i) => {
+        const p = spots[i]
+        if (!p) return null
         if (dry) return slashed(p)
         try { if (!existsSync(p) || !same(p)) place(p, (t) => path ? copyFileSync(path, t) : writeFileSync(t, text)) } catch (e) { if (/^(?:EINVAL|ENOENT|ENOTDIR|EEXIST|EISDIR|ENAMETOOLONG)$/.test(e.code)) return null; throw e }
         if (!same(p)) { rmSync(p, { force: true }); throw Object.assign(new Error('a file was written over while it was read'), { code: 'MOVED' }) }

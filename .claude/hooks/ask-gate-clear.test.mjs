@@ -649,3 +649,18 @@ inWorld('c117 an objection its own helper has taken back is no more shown; a scr
   const x = await whole(g, PAGE); passes(await reports(w, g, A, `HOLDS ${x.mark}: the bell is grey`)); w.helper(A, { wrote: [`${w.home}/orders/${x.mark}-page/serve.mjs`] }); passes(await w.back(answer, A, `${names(x.ids)}\nCLEARS ${x.mark}`)); passes(await g.put(x.full))
   const y = await whole(g, noon); assert.doesNotMatch(y.why, /the bell is grey/); assert.doesNotMatch(orderOf(w, y.why), /the bell is grey/)
 })
+inWorld('c118 a script sent beside the page is the page: a reviewer that mended the copy of it does not clear the mended page', async (w, g) => {
+  const p = w.put(`${w.dir}/bell.js`, 'hide()'), send = (h) => g(PF, { files: [w.put(`${w.dir}/index.html`, h), p] }), h = PAGE.replace('</body>', '<script src="bell.js"></script></body>'), x = await whole(g, h, 'does not touch this', send)
+  w.helper(A, { order: x.mark, wrote: [w.put(`${w.home}/orders/${x.mark}-page/bell.js`, 'show()')] }); passes(await w.back(answer, A, `HOLDS ${x.mark}: the title is hidden`)); w.put(p, 'show()')
+  const y = await whole(g, h, 'does not touch this', send); assert.notEqual(y.mark, x.mark); passes(await reports(w, g, A, names(y.ids), `CLEARS ${y.mark}`)); refused(await send(y.full), /it wrote the page itself/)
+})
+inWorld('c119 a draft seen before its list was whole ties: the file a reviewer wrote is the page\'s, though the page is then sent as words; an objection follows from an address to a new file by way of it', async (w, g) => {
+  const x = await whole(g, PAGE); passes(await reports(w, g, A, `HOLDS ${x.mark}: the time is wrong`)); const p = w.put(`${w.dir}/draft.html`, noon); await run(['hold', `index.html=${p}`], w.where); w.helper(A, { wrote: [w.put(p, dawn)] })
+  const send = (content) => g(PV, { content }), y = await whole(g, dawn, 'does not touch this', send); passes(await reports(w, g, A, names(y.ids), `CLEARS ${y.mark}`)); refused(await send(y.full), /it wrote the page itself/)
+  const clock = (h, name) => h.replace(/<title>[^<]*/, `<title>${name}`), one = await whole(g, clock(PAGE, 'Kettle'), 'does not touch this', (content) => g(PV, { slug: 'k1', content })); passes(await reports(w, g, B, `HOLDS ${one.mark}: the spout is gone`))
+  const f = `${w.dir}/new.html`, d = clock(noon, 'Pot'); refused(await g(PF, { slug: 'k1', files: [w.put(f, d)] })); const two = await whole(g, d.replace('noon', 'dusk'), 'does not touch this', async (h) => (await run(['hold', w.put(f, h)], w.where)).out); assert.match(two.why, /the spout is gone/); assert.match(orderOf(w, two.why), /the spout is gone/)
+})
+inWorld('c120 a mark written in capitals is the same mark', async (w, g) => {
+  const x = await whole(g, PAGE); passes(await reports(w, g, B, names(x.ids), `CLEARS ${x.mark}`)); w.helper(A, { order: x.mark }); passes(await w.back(answer, A, `HOLDS ${x.mark.toUpperCase()}: the bell is silent`)); refused(await g.put(x.full), /the bell is silent/)
+  passes(await w.back(answer, A, `${names(x.ids)}\nCLEARS ${x.mark.toUpperCase()}`)); passes(await g.put(x.full))
+})

@@ -547,7 +547,7 @@ export function lacksOf(need, list, { within = null, version = null } = {}) {
 /** What is cleared: this version of what is sent, with every mark of its list, word for word. Where the list stands, its order and its last
  *  line are no part. Its shape is its own: the list's last line holds eight signs too, and one taken for the other would lose a verdict. */
 export const clearMark = (version, list) => `P-${mark([version, ...list.marks.flatMap((m) => m.ids.map((id) => `${id}\t${m.says}\t${m.words}`)).sort()].join('\n')).slice(0, 8)}`
-const VERDICT = /^(CLEARS|HOLDS) ((?:P-)?[0-9a-f]{8})\b(.*)$/, CITED = /^\s*(?:(?:[-*•]|\d+[.)])\s+)*>/
+const VERDICT = /^(CLEARS|HOLDS) ((?:[Pp]-)?[0-9A-Fa-f]{8})\b(.*)$/, CITED = /^\s*(?:(?:[-*•]|\d+[.)])\s+)*>/
 /** What a report says of pages: { said: [{ mark, says, why, no }], ids, problems }. HOLDS beats CLEARS. A CLEARS with more behind it than a full
  *  stop sets a condition, or opens a list of them, and is none: `no` says so. A line quoted from elsewhere (">") is nobody's word, nor are the
  *  rulings it names. */
@@ -556,7 +556,7 @@ export function verdictsIn(message) {
   lines.forEach((l, i) => {
     const m = VERDICT.exec(l)
     if (!m) return
-    const [, says, v, tail] = m, was = by.get(v), held = was?.says === 'HOLDS', clean = /^ ?\.? ?$/.test(tail)
+    const [, says, , tail] = m, v = m[2].toLowerCase().replace('p-', 'P-'), was = by.get(v), held = was?.says === 'HOLDS', clean = /^ ?\.? ?$/.test(tail)
     const more = tail.replace(/^[ .:–—-]+/, '') || lines.slice(i + 1).filter(Boolean).slice(0, 4).join(' ')
     if (says === 'HOLDS') by.set(v, { mark: v, says, why: cut([held ? was.why : '', more].filter(Boolean).join(' | '), 600) })
     if (says === 'HOLDS' || held) return
@@ -567,29 +567,32 @@ export function verdictsIn(message) {
 }
 /** One page, by the mark of any of its versions, from all the store's lines: `versions`, each with its place (`n`, the line it was first seen
  *  on) and its rulings; `said`, what helpers said of any of them, each with its place, and with why a CLEARS does not count (`no`). Two versions
- *  are the same page when they share a file, an address or, in one chat, a title, with each other or by way of a third. */
+ *  are the same page when they share a file, an address or, in one chat, a title, with each other or by way of a third, a draft seen before its
+ *  list was whole among them. */
 export function pageOf(lines, mark) {
-  const all = new Map(), by = new Map(), versions = new Map()
+  const all = new Map(), by = new Map(), its = new Map()
   lines.forEach((l, n) => {
-    if (!l.want) return
-    if (!all.has(l.want)) all.set(l.want, { n, ids: l.ids, of: new Set(), paths: new Set() })
-    const v = all.get(l.want)
+    const k = l.want ?? l.seen
+    if (!k) return
+    if (!all.has(k)) all.set(k, { n, ids: l.ids, of: new Set(), paths: new Set() })
+    const v = all.get(k)
     for (const p of l.paths) v.paths.add(p)
-    for (const x of l.of) { v.of.add(x); if (!by.has(x)) by.set(x, new Set()); by.get(x).add(l.want) }
+    for (const x of l.of) { v.of.add(x); if (!by.has(x)) by.set(x, new Set()); by.get(x).add(k) }
   })
   for (const next = [mark]; next.length;) {
     const m = next.pop()
-    if (versions.has(m)) continue
-    versions.set(m, all.get(m))
+    if (its.has(m)) continue
+    its.set(m, all.get(m))
     for (const x of all.get(m).of) { for (const y of by.get(x) ?? []) next.push(y); by.delete(x) }
   }
-  const files = new Set([...versions.values()].flatMap((v) => [...v.paths])), said = lines.flatMap((l, n) => l.says && versions.has(l.mark) ? [{ ...l, n }] : [])
+  // a draft ties, and its file is the page's too; judged is only a version with a list
+  const versions = new Map([...its].filter(([, v]) => v.ids)), files = new Set([...its.values()].flatMap((v) => [...v.paths])), said = lines.flatMap((l, n) => l.says && versions.has(l.mark) ? [{ ...l, n }] : [])
   for (const l of said) if (l.says === 'CLEARS') l.no = notCounted(l, { versions, files, said })
   return { versions, said }
 }
-/** A copy of a version that its order shows the reviewer: the folder of the sending, the page's words, or a picture taken out of it. A script
- *  that it wrote there to serve the folder is no part of the page. */
-const LAID = /\/orders\/p-([0-9a-f]{8})-(?:page\d+\.|page\/.*\.(?:html?|md|css|svg)$|\d+\.)/i
+/** A copy of a version that its order shows the reviewer: the page's words, or a picture taken out of it. The files of the sending laid out are
+ *  among the page's own (`paths`); a script that a reviewer wrote beside them to serve the folder is not. */
+const LAID = /\/orders\/p-([0-9a-f]{8})-(?:page)?\d+\./i
 const UNREAD = 'it has not read the order of this version', UNSAID = 'it has said nothing of '
 /** Why a CLEARS does not count, or null. It counts from a reviewer alone: a helper whose first instruction was to do an order this checker
  *  wrote for this page (whoever drew it, or drew it again, had another), that has written no file the page was ever seen in, nor a copy of it that

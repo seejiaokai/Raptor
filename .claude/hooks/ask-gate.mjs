@@ -154,8 +154,8 @@ const laid = (w, folder, files) => { try { return w.s.lay(folder, files) } catch
 function uncleared(w, { pages, sent, list, version, at }) {
   const mark = L.clearMark(version, list)
   const seen = w.s.pages(), known = seen.filter((l) => l.want === mark)
-  const before = seen.filter((l) => l.seen === version), all = (now, key) => [...new Set([...now, ...before.flatMap((l) => l[key])])]
-  const want = { at: w.now, want: mark, session: w.session, of: all(knownBy(w, pages, at), 'of'), paths: all(sent.filter((f) => f.path).map((f) => S.pathKey(at(f.path))), 'paths'), ids: [...new Set(list.marks.flatMap((m) => m.ids))] }
+  const there = sent.filter((f) => f.mark !== 'unread'), before = seen.filter((l) => l.seen === version), all = (now, key) => [...new Set([...now, ...before.flatMap((l) => l[key])])]
+  const want = { at: w.now, want: mark, session: w.session, of: all(knownBy(w, pages, at), 'of'), paths: all([...sent.filter((f) => f.path).map((f) => at(f.path)), ...w.s.spots(`orders/${mark}-page`, there)].map(S.pathKey), 'paths'), ids: [...new Set(list.marks.flatMap((m) => m.ids))] }
   // again for each name it is known by and each file it comes from that is new: `hold` knows no address, and a build may be sent from two places
   if (!known.length || [...want.of, ...want.paths].some((x) => !known.some((l) => l.of.includes(x) || l.paths.includes(x)))) w.s.page([want])
   const lines = [...seen, want], state = L.clearance(lines, want), done = state.by && !state.standing.length
@@ -165,7 +165,7 @@ function uncleared(w, { pages, sent, list, version, at }) {
   const held = pages.flatMap((p) => L.picturesIn(p.f.text)), pictures = held.map((x, i) => ({ about: x.about, path: w.s.put(`orders/${mark}-${i + 1}.${x.type}`, Buffer.from(x.data, 'base64')) })), r = rulings(w)
   // the page as a reader can read it: without the chat's marks, and each picture by its number; and all of the sending as he will see it
   const copies = pages.map((p, i) => ({ name: p.f.name, path: w.s.put(`orders/${mark}-page${i + 1}.html`, L.numbered(p.body, held)) }))
-  const there = sent.filter((f) => f.mark !== 'unread'), places = laid(w, `orders/${mark}-page`, there.map((f) => ({ name: f.name, mark: f.mark, same: (p) => f.page ? S.readText(p) === (f.path ? f.text : Buffer.from(f.text).toString()) : markOf(p) === f.mark, ...(f.path ? { path: at(f.path) } : { text: f.text }) })))
+  const places = laid(w, `orders/${mark}-page`, there.map((f) => ({ name: f.name, mark: f.mark, same: (p) => f.page ? S.readText(p) === (f.path ? f.text : Buffer.from(f.text).toString()) : markOf(p) === f.mark, ...(f.path ? { path: at(f.path) } : { text: f.text }) })))
   if (!places) return { lane: 'refused', rule: 'R9', deny: L.MOVED() }
   const place = (f) => places[there.indexOf(f)] ?? null
   const report = reports(w), was = state.last ? w.s.names('orders').filter((n) => n.startsWith(`${state.last}-page`) && n.endsWith('.html')).map((n) => `${w.s.home}/orders/${n}`.replace(/\\/g, '/')) : []
