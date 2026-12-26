@@ -188,6 +188,10 @@ describe('his nine cases (D4205), the number and the lines', () => {
     named('bane', 'Jupiter')
     expect(said(), 'a rename changes no count (his D4205)').toEqual([1, [['Jupiter', 'Conflict for Jupiter · cleared']]])
   })
+  it('a warning that names nobody and is a full sentence: headed "Warning", its full stop left out before what became of it', () => {
+    published(); kept(w => w.push(madeUp(1, { who: [], msg: 'No times yet, so no OIL can be worked out.' })))
+    expect(said()).toEqual([1, [['Warning', 'No times yet, so no OIL can be worked out · cleared']]])
+  })
   it('RED FIRST: 7. two who have taken each other\'s callsign since stay themselves in a cleared warning\'s words', () => {
     published(); kept(w => w.push(madeUp(1, { who: ['bane', 'pike'], msg: 'Ranger in front of Nomad' })))
     named('bane', 'Jupiter'); named('pike', 'Ranger'); named('bane', 'Nomad')

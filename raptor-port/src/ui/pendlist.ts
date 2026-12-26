@@ -368,7 +368,7 @@ function ofFace(di: number, f: FacePart, by: By): Words {
   }
   const snap: any = daySnapOf(di, dayCurVer(di)), kept = snap?.w?.cs || {}
   const names = [...new Set<string>((f.warn.who || []).map(String))].map(id => PEOPLE[id] ? cs(id) : kept[id] || id)
-  const words = String(f.warn.msg || f.warn.code || 'A warning')
+  const words = String(f.warn.msg || f.warn.code || 'A warning').replace(/\.$/, '')
   return say(names.join(', ') || 'Warning', [{ said: `${f.how === 'cleared' ? inCallsignsNow(words, kept) : words} · ${f.how}` }])
 }
 /* a warning the version kept, with each callsign it went out under as it is today (publish.ts warnMsgKey folds each to its
@@ -522,12 +522,13 @@ function wordLines(was: any, now: any): Line[] {
     ...(x.words !== y.words ? [[...(x.till === y.till ? quotes(remarksShown(was), remarksShown(now)) : quotes(x.words, y.words)), 'Remarks'] as [string, string, string]] : []),
     [cx(was), cx(now)],
     [flagged(was.flag), flagged(now.flag)],
-    [was.info ? 'info only' : 'not info only', now.info ? 'info only' : 'not info only'],
+    [yesNo(was.info), yesNo(now.info), 'Info only'],
     /* what a SANS availability offers, as its row and the change history print it (state/changelines.ts) */
     ...(isSansAvail(was.type) && isSansAvail(now.type) ? [[offer(was), offer(now), 'F / O / A'] as [string, string, string]] : []),
   ])
 }
 const flagged = (on: any) => on ? 'flagged' : 'not flagged'
+const yesNo = (on: any) => on ? 'yes' : 'no'
 type By = Omit<Words, 'where' | 'from' | 'to'>
 /* an input's own line: named as its lines are everywhere — by its one person, or by itself with its people under it. One with a
    title of its own that goes on (`goesOn`: its times or its words changed) is headed by the title alone, as drawn ("Planning",
@@ -547,7 +548,7 @@ function ofInput(di: number, it: PendItem, by: By): Words {
   /* where its row now stands, when it is another day's */
   const other = DAYS.findIndex((d: any, j: number) => j !== di && !!standsOn(d, inputIdOf(it)))
   const lines: Line[] = []
-  if (!offDay(was) && offDay(now)) lines.push({ from, to: now ? FIL.r : live ? 'moved off this day' : 'deleted' })
+  if (!offDay(was) && offDay(now)) lines.push({ from, to: now ? FIL.r : live ? 'no longer on this day' : 'deleted' })
   else if (stood) lines.push({ from, to: stood.to })
   else if (offDay(was)) lines.push({ to: it.kind === 'add' ? FIL.g : now?.acc === 'u' ? 'filed under Unavailable' : 'filed' })
   else if (it.kind === 'add') lines.push({ to: FIL.g })
@@ -577,7 +578,7 @@ function ofPerson(di: number, it: PendItem, by: By): Words {
        since is no part of what he has. One the published day never showed has no old words to say. */
     const had = offDay(it.was) ? it.own : it.was
     return { where: `${cs(came!.to)} · ${inpLabel(had)}`, ...by,
-      ...boxes([{ to: `his own now — ${winWords(it.own)}` }, ...lastDayLines(had, it.own), ...wordLines(had, it.own), ...changedPairs([[FIL[placeOf(had)], FIL[placeOf(it.own)]]])]) }
+      ...boxes([{ to: `his own now, ${winWords(it.own)}` }, ...lastDayLines(had, it.own), ...wordLines(had, it.own), ...changedPairs([[FIL[placeOf(had)], FIL[placeOf(it.own)]]])]) }
   }
   const fromInput = inputOf(left?.addr), toInput = inputOf(came?.addr)
   /* an input's end by its own name; a row gone since by the name the issued day has for it */
@@ -589,15 +590,15 @@ function ofPerson(di: number, it: PendItem, by: By): Words {
   }
   if (u.kind === 'move') {
     const from = place(left!), to = place(came!)
-    /* two inputs of one name: with the hours, else the days, that tell them apart */
+    /* two inputs of one name: with the hours, else the days, that tell them apart; any two places still alike: "another" */
     const apart = from === to && fromInput && toInput && [winWords, daysWords].find(w => w(fromInput) !== w(toInput))
-    return say(cs(came!.to) || 'Someone', apart ? { from: `${from} · ${apart(fromInput)}`, to: `${to} · ${apart(toInput)}` } : { from, to })
+    return say(cs(came!.to) || 'Someone', apart ? { from: `${from} · ${apart(fromInput)}`, to: `${to} · ${apart(toInput)}` } : { from, to: from === to ? 'another ' + to : to })
   }
   if (u.kind === 'replace') return say(place(came!), { said: `${cs(came!.to)} replaces ${cs(left!.from)}` })
   const input = toInput || fromInput
   /* headed by the item, as a replacement is: "Planning", then "Pike added" (DR3 of D4295) */
   if (input) return say(inpLabel(input), { said: `${cs(box.to || box.from)} ${came ? 'added' : 'taken out'}` })
-  return say(place(box), came ? { to: cs(came.to) } : { from: cs(left!.from), to: 'taken off' })
+  return say(place(box), { said: `${cs(box.to || box.from)} ${came ? 'added' : 'taken off'}` })
 }
 /* …and of a box, a line, a note or a list of the day's own */
 function ofContent(di: number, it: PendItem, by: By): Words {
