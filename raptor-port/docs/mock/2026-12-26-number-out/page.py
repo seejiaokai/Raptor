@@ -1,0 +1,119 @@
+import base64
+D = 'D:/raptor-work/600/draw/'
+def pic(name, alt, cap, tag=''):
+    b = base64.b64encode(open(D + 'pics/' + name + '.webp', 'rb').read()).decode()
+    t = f' <span class="tag{" yes" if tag.startswith("Will") else ""}">{tag}</span>' if tag else ''
+    return f'<figure><figcaption>{cap}{t}</figcaption><button class="pic" aria-label="Open larger: {alt}"><img alt="{alt}" src="data:image/webp;base64,{b}"></button></figure>'
+def pair(way, name, tag=''):
+    # on a phone the desktop picture is folded away; on a wide screen the two stand side by side
+    return ('<div class="pair"><details class="dk"><summary>Show the desktop picture</summary>' + pic(way + '-desktop', name + ', on a desktop', 'On a desktop', tag)
+            + '</details>' + pic(way + '-phone', name + ', on a phone', 'On a phone', tag) + '</div>')
+
+html = '''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What stands where “N new” stood</title><meta name="claude:search" content="A page with one question and three drawings of a scheduling app’s day headings and changes window, side by side with the app today: no sign of what is new, a gold dot with a list, or the older number. The reader compares pictures, gains and costs and picks A, B or C.">
+<style>
+:root{--bg:#F5F6F7;--card:#FFF;--ink:#1A1E23;--soft:#555F6A;--line:#D5DAE0;--mark:#B34A00}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1216;--card:#191E24;--ink:#EDF0F3;--soft:#A7B1BC;--line:#323A44;--mark:#FF9A55}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,'Segoe UI',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.2;margin:4px 0 12px}h2{font-size:21px;line-height:1.3;margin:0 0 10px}h3{font-size:16px;margin:18px 0 4px}
+p{margin:0 0 10px;max-width:68ch}ul{margin:0;padding-left:20px;max-width:68ch}li{margin:4px 0}
+a{color:var(--mark)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin:18px 0}
+.lead{font-weight:600}.soft{color:var(--soft);font-size:15px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:14px}
+summary{cursor:pointer;color:var(--mark);padding:11px 0;text-decoration:underline}
+@media (max-width:759px){.pair>figure{order:-1}}
+@media (min-width:760px){.pair{grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start}.dk summary{display:none}}
+figure{margin:0}figcaption{font-size:15px;color:var(--soft);margin-bottom:6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin-left:6px}.tag.yes{color:var(--mark);border-color:var(--mark)}
+.pic{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0A0C0F;cursor:zoom-in}
+.pic img{display:block;width:100%;height:auto}.one{max-width:560px;margin-top:14px}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.35}th,td{text-align:left;vertical-align:top;padding:7px 6px;border-bottom:1px solid var(--line)}th{font-weight:600}
+.ask{border:2px solid var(--mark)}
+dialog{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#0A0C0F;overflow:auto;-webkit-overflow-scrolling:touch}
+dialog img{display:block;margin:0 auto;height:auto;padding-bottom:84px}
+#x{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:12px;font:600 16px/1 system-ui,sans-serif;padding:13px 18px;border-radius:999px;border:1px solid #5A6672;background:#EDF0F3;color:#111;cursor:pointer}
+</style></head><body><main>
+<h1>What stands where “N new” stood</h1>
+<p class="lead">Question 1: which one, A, B or C? I recommend <a href="#b">B</a>: the number goes, and a gold dot and the “New to you” list stay. <a href="#ask">Why, and the question</a></p>
+<p>“3 new” on a day tells you how many changes other people made since you last marked them seen. Our new version of that number can hide an everyday change, so, as you decided, it comes out until the database step. Here are three ways to fill its place.</p>
+
+<section><h2>The example</h2>
+<p>This happens whenever one scheduler takes over a week that another has been working on.</p>
+<p>Saber (the scheduler taking over) last looked at 9 in the morning. Then Hunter (the scheduler before) worked on two days:</p>
+<ul>
+<li><b>Tuesday, still a draft:</b> moved one take-off, put Comet on a Ground item, and took off an In-time line that Saber had added. Hunter also changed a second take-off, then typed the old time back.</li>
+<li><b>Monday, already published:</b> moved one take-off. It waits to go out.</li>
+</ul>
+<p style="margin-top:10px">So three things on Tuesday are really different, and one on Monday. Now Saber signs in.</p>
+<h3>What Saber sees, side by side</h3>
+<div class="tw"><table>
+<tr><th></th><th>A</th><th>B</th><th>C, and the app today</th></tr>
+<tr><th>Tuesday’s heading</th><td>clock</td><td>clock, gold dot</td><td>3 new</td></tr>
+<tr><th>Monday’s heading</th><td>1&nbsp;pending</td><td>1&nbsp;pending, gold dot</td><td>1&nbsp;pending, gold dot</td></tr>
+<tr><th>Clock in the top bar</th><td>no mark</td><td>gold dot</td><td>4</td></tr>
+<tr><th>“New to you” on Tuesday</th><td>gone</td><td>there, no number</td><td>says 5</td></tr>
+<tr><th>“Mark all as seen”, NEW and OG tags</th><td>gone</td><td>there</td><td>there</td></tr>
+</table></div>
+@HEAD@
+<p class="soft" style="margin-top:10px"><b>The same in all three:</b> “N pending” counts the same. “All changes” still lists every change the app keeps a record of, with who made it and when. The app keeps no record of a row, a flying line or a wave dragged to a new place, a red box, or “information only”, so none of the three tells Saber about those.</p>
+</section>
+
+<section><h2>The app today, to compare</h2>
+<p>The live app has an older “N new”. Its day headings are also laid out the older way. Tap any picture to open it larger.</p>
+@LIVE@</section>
+
+<section id="a"><h2>A. Everything about “new” goes</h2>
+<p>Tuesday shows only its History clock. The gold dot on “N pending”, the “New to you” list, “Mark all as seen” and the NEW and OG tags all go. The gold dots on the schedule while the list is open stay: they show who changed each detail, not what is new.</p>
+@A@
+<h3>What you gain</h3><ul><li>Nothing on screen can be wrong about what is new.</li><li>The simplest screen, with nothing to mark.</li></ul>
+<h3>What it costs</h3><ul><li><b>Nothing tells Saber that someone else changed something.</b> Tuesday’s heading would look the same if Hunter had not touched it.</li><li>You have said that what changed since the last look is the more useful thing to see when taking over. The live app shows it today, so this takes it away.</li><li>To find out, Saber presses the clock in the top bar and picks out Hunter’s changes from the whole week’s list by name and time. Saber’s own are in the same list.</li></ul>
+</section>
+
+<section id="b"><h2>B. The number goes; a gold dot and the “New to you” list stay</h2>
+<p>The clock wears the gold dot that “N pending” already has. Press the clock, and the list opens on what others have changed since Saber last marked.</p>
+@B@
+<h3>What you gain</h3><ul><li>Saber sees at once which days someone else has touched. One press shows what, who and when.</li><li>It shows the In-time line that the new number hid.</li><li>“Mark all as seen” clears the dots.</li></ul>
+<h3>What it costs</h3><ul><li><b>The dot does not say how much.</b> Saber must open the list to know.</li><li><b>A change put back by hand still shows the dot.</b> The second take-off is back at 14:40, yet both steps are listed. You had asked for such a change to show nothing.</li><li>The list shows every step. One new Ground item, filled in, is five lines.</li><li>A change Saber has since typed over stays in the list until it is marked.</li></ul>
+</section>
+
+<section id="c"><h2>C. The live app’s older number stays</h2>
+<p>The number the app shows today, in the new day headings.</p>
+@C@
+<h3>What you gain</h3><ul><li>A number at a glance, and the one you already know. In this example the heading is right: 3.</li><li>It counts the In-time line that the new number hid.</li></ul>
+<h3>What it costs</h3><ul><li><b>The number often reads too high.</b> One new Ground item, filled in, reads “5 new”, as pictured below. When Saber signed and published Monday, Hunter’s screen also read “5 new”.</li><li><b>The heading and the list can disagree.</b> Here Tuesday says 3 and its list says 5.</li><li><b>It can also say nothing.</b> A take-off is at 14:40. Hunter makes it 14:20, Saber makes it 14:10, then Hunter puts 14:40 back over Saber’s. The heading shows no number.</li><li>It goes against your decision to take the number out until the database step.</li></ul>
+<div class="one">@FIVE@</div>
+</section>
+
+<section class="ask" id="ask"><h2>Question 1: which one, A, B or C?</h2>
+<ul style="list-style:none;padding:0"><li><b>A.</b> Everything about “new” goes. <a href="#a">See it</a></li><li><b>B.</b> The number goes; a gold dot and the “New to you” list stay. <a href="#b">See it</a></li><li><b>C.</b> The live app’s older number stays. <a href="#c">See it</a></li></ul>
+<p><b>What you have already decided:</b> you chose “If it hides an everyday change again, the number comes out”, and a day with nothing waiting shows the plain History clock. That does not say what happens to the gold dot, the “New to you” list, “Mark all as seen” and the tags, which all came with the number. So I am asking.</p>
+<p><b>I recommend B.</b> A scheduler taking over still learns which days changed, and one press shows what changed. Its list comes straight from the app’s own record of changes, so it should not miss one the way both numbers can. A leaves Saber with no sign at all. C keeps a number that often reads too high and can also show nothing.</p>
+<p>B is only a drawing so far. It would be built, tested in the running app and checked by fresh readers before you see it. If those checks find it hides an everyday change, I would go to A, not try to mend it.</p>
+</section>
+<p class="soft">Drawn from the real app with its demo data. The phone pictures come from a phone-sized browser on a PC, not a real iPhone.</p>
+</main>
+<dialog id="big" aria-label="Picture, larger"><img alt=""><button id="x">Close</button></dialog>
+<script>
+const d = document.getElementById('big'), im = d.querySelector('img')
+const wide = matchMedia('(min-width:760px)'), fold = () => document.querySelectorAll('.dk').forEach(e => { e.open = wide.matches })
+fold(); wide.addEventListener('change', fold)
+document.querySelectorAll('.pic').forEach(b => b.addEventListener('click', () => {
+  const s = b.querySelector('img'); im.src = s.src; im.alt = s.alt
+  // at least the screen's width, and at least the size it was drawn at, so small words can be read
+  im.style.width = Math.max(document.documentElement.clientWidth < 760 ? document.documentElement.clientWidth : 0, s.naturalWidth / 2 * (document.documentElement.clientWidth < 760 ? 1 : 1.4)) + 'px'
+  document.body.style.overflow = 'hidden'; d.showModal(); d.scrollTo(0, 0)
+}))
+document.getElementById('x').addEventListener('click', () => d.close())
+d.addEventListener('close', () => { document.body.style.overflow = ''; im.removeAttribute('src') })
+</script></body></html>
+'''
+html = (html.replace('@HEAD@', pic('head-three', 'Tuesday’s heading in each of the three ways', 'Tuesday’s heading, on a phone')).replace('@LIVE@', pair('live', 'The app today')).replace('@A@', pair('A', 'Way A', 'Not built')).replace('@B@', pair('B', 'Way B', 'Will build, if you pick B'))
+        .replace('@C@', pair('C', 'Way C', 'Not built')).replace('@FIVE@', pic('C-five', 'One new Ground item reads 5 new', 'On a desktop: one new Ground item, filled in')))
+assert '\u2014' not in html and '@' not in html.split('<script>')[0].replace('@media', '')
+open(D + 'new-out.html', 'w', encoding='utf-8', newline='\n').write(html)
+print(len(html) // 1000, 'KB')
