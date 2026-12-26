@@ -1,29 +1,28 @@
 // @vitest-environment jsdom
-/* [DRAFT-COUNT-AFTER-UNDO] — THE SURFACES THAT DRAW THE NET COUNT (his D3461, D3462; D118, D170). The count tests
-   (draft-count-after-undo.test.tsx) read chgDayCounts / weekNew directly; nothing drew the places a person sees them, so
-   the break tests of chat 355 (scripts/handpass/breaks/draft-count-doc-words.json) left these wires green: the day
-   heading's chip and its kept room (ui/html.ts dayStatHTML — Edit Schedule, View-only Sched and the Scheduler Board all
-   draw it), the Day details panel's count and its kept room (dayInfoHTML), the changes window's day-picker gold dots
-   (ChangesWindow.tsx), and the OG "new to you" tag on a puck (engine/publish.ts alAttr → changesmodel.ts ogSet).
-   Driven through the real doors, as the count tests are: a drag's drop (ui/drag.ts applyDrop) and the top bar's Undo
-   (undo/timeline.ts globalUndo); each surface then drawn through the app's own builder. That nothing MOVES at an Undo
-   is layout, which only a browser sees (e2e/board-undo-land.spec.ts); here the kept room is held to being drawn. */
+/* [DRAFT-COUNT-HANDOVER] — "NEW" IS OUT, WHOLE (his D4585, 26 Dec 26: "We can take out new"): no "N new", no "New to you",
+   no "Mark all as seen", no gold dot on a count or a day, no NEW and no OG tag, on any surface, with a change by someone
+   else that the person looking has never seen. What stands instead: the plain History clock, "N pending" on a published
+   day, "All changes" with who and when. Each case makes the change through the app's real doors — a drag's drop
+   (ui/drag.ts applyDrop), the top bar's Undo (undo/timeline.ts globalUndo) — then draws the surface with the app's own
+   builder. Before D4585 this file held the opposite (D170, D172, D3462, D3501, D3960). */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
 import { DAYS } from '../engine/data'
 import { weekDates } from '../engine/editlog'
+import { SCHED, setDayApproved, signOf, alAttr } from '../engine/publish'
 import { CURWEEK } from '../engine/waves'
-import { setPage } from '../state/view'
+import { setPage, type ChgWin } from '../state/view'
 import { notify } from '../state/store'
 import { globalUndo } from '../undo/timeline'
 import { applyDrop, setDrag } from './drag'
-import { alAttr } from '../engine/publish'
 import { dayStatHTML, dayInfoHTML } from './html'
 import { ChangesWindow } from './ChangesWindow'
 import { openChanges, closeChanges } from './changesopen'
 import './changesmodel'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -43,6 +42,8 @@ const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', i
 const onRow = (row: number) => JSON.stringify((DAYS[FRI] as any).allhands[row].who || '')
 const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched') }
 const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const publish = () => { const g = signOf(FRI); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; setDayApproved(FRI, true) }
+const unpublish = () => { SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {} }   // the publish state outlives the world's reset
 const hidden = (e: Element | null) => !!e && (e as HTMLElement).style.visibility === 'hidden' && e.getAttribute('aria-hidden') === 'true'
 
 /* the heading's COUNTS a person can see: every .dpend that is not the History button (D3501 — it carries no number) */
@@ -80,27 +81,43 @@ describe('[DRAFT-COUNT-AFTER-UNDO] the day heading\'s chip (dayStatHTML — Edit
     expect(headingRoom().length, 'no hidden room').toBe(0)
   })
 
-  it('someone else\'s change: Saber\'s heading reads "1 new"', () => {
+  it('someone else\'s change, unseen: the clock, no number (D4585; before, "1 new")', () => {
     as('hunter')
     const [x] = freeRows()
     fromCrewList(PID.ranger, x!)
     as('saber')
-    expect(headingShown().map(e => e.textContent), 'Saber sees Hunter\'s change as new').toEqual(['1 new'])
+    expect(headingShown().map(e => e.textContent), 'no count').toEqual([])
+    expect(headingHist().length, 'the History clock').toBe(1)
+    expect(headingHist()[0]!.textContent!.trim(), 'the clock alone').toBe('')
   })
 
-  it('someone else\'s change and its Undo: no "N new" on the heading either (D3462)', () => {
+  it('someone else\'s change and its Undo: the same clock, no number', () => {
     as('hunter')
     const [x] = freeRows()
     fromCrewList(PID.ranger, x!)
     expect(globalUndo().ok, 'Hunter\'s own Undo (the list is his: it clears when he signs out)').toBe(true)
     as('saber')
     expect(headingShown().map(e => e.textContent), 'after Hunter\'s Undo: nothing on Saber\'s heading').toEqual([])
+    expect(headingHist().length).toBe(1)
+  })
+
+  it('a published day with someone else\'s change waiting: "1 pending", no gold dot, and its hover says only what waits', () => {
+    as('hunter')
+    publish()
+    try {
+      fromCrewList(PID.ranger, freeRows()[0]!)
+      as('saber')
+      const h = el(dayStatHTML(FRI, true)), b = h.querySelector<HTMLElement>('[data-pendlist]')!
+      expect(b.textContent!.replace(/\s+/g, ' ')).toBe('1 pending')
+      expect(b.children.length, 'nothing drawn inside it').toBe(0)
+      expect(b.title).toMatch(/^See the 1 change waiting to go out as AL1 on \S+, and go to each$/)
+      expect(h.querySelectorAll('.dhist').length, 'no clock beside a count').toBe(0)
+    } finally { unpublish() }
   })
 })
 
-/* HIS D3960 (12 Dec 26, round 4's N7 A — his ruling, ask him before changing): the Day details panel (ⓘ) drops the
-   plain "N changes" — "N new" when something on the day is new to you, otherwise no count, as on the heading. With no
-   plain count left to come and go at an Undo, the hidden room the panel kept for one goes too. */
+/* HIS D3960 (12 Dec 26), as D4585 leaves it: the Day details panel (ⓘ) of a day not yet published shows no count at all,
+   as its heading shows none; a published day's keeps what waits to go out. */
 describe('[DRAFT-COUNT-AFTER-UNDO] the Day details panel (dayInfoHTML) — D3960 (his ruling — ask him before changing)', () => {
   it('your own drop shows no count in the panel, never "1 change"; its Undo leaves none either (D3960, D3461)', () => {
     as('saber')
@@ -112,12 +129,13 @@ describe('[DRAFT-COUNT-AFTER-UNDO] the Day details panel (dayInfoHTML) — D3960
     expect(panelShown().map(e => e.textContent), 'after the Undo: no count').toEqual([])
   })
 
-  it('someone else\'s change reads "1 new" in the panel (D3960)', () => {
+  it('someone else\'s change, unseen: no count in the panel (D4585; before, "1 new")', () => {
     as('hunter')
     const [x] = freeRows()
     fromCrewList(PID.ranger, x!)
     as('saber')
-    expect(panelShown().map(e => e.textContent!.replace(/\s+/g, ' ')), 'new to Saber').toEqual(['1 new'])
+    expect(panelShown().map(e => e.textContent), 'no count').toEqual([])
+    expect(el(dayInfoHTML(FRI)).querySelector('.dip-stat')!.textContent).toBe('Draft — not yet published')
   })
 
   it('…and the panel keeps no hidden room for a count (D3960)', () => {
@@ -130,52 +148,85 @@ describe('[DRAFT-COUNT-AFTER-UNDO] the Day details panel (dayInfoHTML) — D3960
   })
 })
 
-describe('[DRAFT-COUNT-AFTER-UNDO] the changes window\'s day picker — its gold dots (D3462)', () => {
+describe('the changes window, with someone else\'s change unseen (D4585)', () => {
   let host: HTMLDivElement | null = null, root: Root | null = null
   afterEach(async () => {
     await act(async () => { closeChanges() })
     if (root) await act(async () => { root!.unmount() })
     host?.remove(); host = null; root = null
   })
-  const friButton = async (): Promise<HTMLElement> => {
-    await act(async () => { openChanges('week', 'all'); notify() })
+  const open = async (day: string, tab: ChgWin['tab'] = 'all'): Promise<HTMLElement> => {
+    await act(async () => { openChanges(day, tab); notify() })
     host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
     await act(async () => { root!.render(<ChangesWindow />) })
-    const days = [...host.querySelectorAll<HTMLElement>('.cw-days .cw-day')]
-    expect(days.length, 'the picker: Week and the seven days').toBe(8)
-    expect(weekDates(CURWEEK)[FRI]).toBe(fri())
-    return days[1 + FRI]!
+    return host
+  }
+  const tabs = (w: HTMLElement) => [...w.querySelectorAll('.win-tab')].map(t => t.textContent!.replace(/\s+/g, ' ').trim())
+  const press = async (w: HTMLElement, words: string) => { const b = [...w.querySelectorAll<HTMLElement>('button')].find(x => x.textContent!.trim() === words); expect(b, words).toBeTruthy(); await act(async () => { b!.click() }) }
+  /* nothing of "new" anywhere in it: its words, its marks, its button */
+  const clean = (w: HTMLElement, where: string) => {
+    expect(w.innerHTML, where).not.toMatch(/new to you|\bNEW\b|mark all as seen/i)
+    expect(w.querySelectorAll('.cw-dot, .cw-new, .cw-seen, .nd, .fresh').length, where).toBe(0)
   }
 
-  it('someone else\'s change: Saber\'s picker wears a gold dot on Friday', async () => {
+  it('a day not yet published: "All changes" alone, no dot on any day, no NEW, no Mark button — by item, by who, and for the week', async () => {
     as('hunter')
-    const [x] = freeRows()
-    fromCrewList(PID.ranger, x!)
+    fromCrewList(PID.ranger, freeRows()[0]!)
     as('saber')
-    expect((await friButton()).classList.contains('nd'), 'the gold dot').toBe(true)
+    const w = await open(fri())
+    expect(tabs(w)).toEqual(['All changes 1'])
+    clean(w, 'the day, by item')
+    await press(w, 'Who'); clean(w, 'the day, by who')
+    await press(w, 'Week'); expect(tabs(w)).toEqual(['All changes 1']); clean(w, 'the week')
+    await press(w, 'Item'); clean(w, 'the week, by item')
+    expect(w.querySelector('.cw-l')!.textContent, 'the line still says who').toContain('Hunter')
   })
 
-  it('someone else\'s change and its Undo: no gold dot on Friday', async () => {
+  it('a published day with it waiting: "All changes" and "To go out · AL1", nothing else', async () => {
     as('hunter')
-    const [x] = freeRows()
-    fromCrewList(PID.ranger, x!)
-    expect(globalUndo().ok, 'Hunter\'s own Undo').toBe(true)
+    publish()
+    try {
+      fromCrewList(PID.ranger, freeRows()[0]!)
+      as('saber')
+      const w = await open(fri(), 'out')
+      expect(tabs(w).map(t => t.replace(/ \d+$/, ''))).toEqual(['All changes', 'To go out · AL1'])
+      clean(w, 'to go out')
+      await press(w, tabs(w)[0]!.replace(/ (\d+)$/, ' $1')); clean(w, 'all changes')
+    } finally { unpublish() }
+  })
+
+  it('a day with no change says "No changes on … yet.", never "Nothing new to you"', async () => {
     as('saber')
-    expect((await friButton()).classList.contains('nd'), 'no gold dot').toBe(false)
+    const w = await open(fri())
+    expect(w.querySelector('.cw-none')!.textContent).toBe('No changes on Friday yet.')
   })
 })
 
-describe('[DRAFT-COUNT-AFTER-UNDO] the OG "new to you" tag on a puck (alAttr — D172, D3462)', () => {
-  it('someone else\'s two drops, the second undone: the one standing wears the tag, the place undone wears none', () => {
+describe('a puck on a day not yet published wears no "OG" (alAttr — D4585; before, D172)', () => {
+  it('someone else\'s drop, unseen: no tag and no hover on the place he was put on', () => {
     as('hunter')
-    const [x, y] = freeRows()
+    const [x] = freeRows()
     fromCrewList(PID.ranger, x!)
-    fromCrewList(PID.saber, y!)
-    expect(globalUndo().ok, 'Hunter undoes his second drop (his own Undo list — it clears when he signs out)').toBe(true)
-    expect(onRow(x!)).toContain(PID.ranger)
-    expect(onRow(y!)).not.toContain(PID.saber)
     as('saber')
-    expect(alAttr(`a:${FRI}.${x}.0`), 'the change still standing keeps its tag').toContain('data-og')
-    expect(alAttr(`a:${FRI}.${y}.0`), 'the change undone wears none').not.toContain('data-og')
+    expect(onRow(x!)).toContain(PID.ranger)
+    expect(alAttr(`a:${FRI}.${x}.0`)).toBe('')
+  })
+})
+
+/* A HALF REMOVAL IS THE LIKELY FAULT: a number reads nothing while its hover, its style or its count lives on. So the app's
+   own files are read too. `state/changes.ts` — each person's saved "seen" record — is left asleep with its guards (D4585's
+   reading): nothing in the app may write it or ask it. */
+describe('nothing of "new" is left in the app\'s files (D4585)', () => {
+  const SRC = join(__dirname, '..')
+  const files = (dir: string): string[] => readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : [p] })
+  const app = files(SRC).filter(p => /\.(ts|tsx|css)$/.test(p) && !/\.test\.|[\\/](testing|test-support)[\\/]/.test(p)).map(p => ({ p: p.slice(SRC.length + 1).replace(/\\/g, '/'), s: readFileSync(p, 'utf8') }))
+  const holding = (re: RegExp) => app.filter(f => re.test(f.s)).map(f => f.p)
+  it('no app file marks a change as seen or asks whether one is new', () => {
+    expect(app.length, 'the app\'s files are read').toBeGreaterThan(300)
+    expect(holding(/\b(markSeen|isNewToMe|SEEN_VER)\b/)).toEqual(['state/changes.ts'])
+  })
+  it('its counts, hook, marks and styles are gone', () => {
+    expect(holding(/\b(chgDayNew|chgDayCounts|dayFresh|weekNew|dayNewToYou|newToMe|ogPlaces|newPlaces|liveCell|netRows|dayCounts)\b/)).toEqual([])
+    expect(holding(/data-og\b|\bdnew(dot)?\b|chgnum|dip-chg|cw-seen|cw-new\b|cw-dot\b/)).toEqual([])
   })
 })

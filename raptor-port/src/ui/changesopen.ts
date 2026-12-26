@@ -5,32 +5,14 @@
 import { notify } from '../state/store'
 import { CHGWIN, setChgWin, type ChgWin } from '../state/view'
 import { isMember } from '../state/perms'
-import { CURWEEK } from '../engine/waves'
-import { weekDates } from '../engine/editlog'
-import { linesFor, weekNew } from './changesmodel'
-import { dayNewToYou } from './html'
 import { countOpen } from './floatwin'
 import { forward, gone } from './winorder'
 
-/* WHICH TAB A DOOR OPENS ON — his D4290 (20 Dec 26; [DRAFT-COUNT-HANDOVER] step 5a part 1), and the only place a first tab
-   is chosen: no count and no clock opens on an empty "New to you".
-   The doors: `new` and `pending` — a day's "N new" and "N pending"; `history` — a day's own clock, View-only Sched's issued
-   face too; `board` — History in the Scheduler Board's bar, that day; `top` — Edit Schedule's top clock, the week.
-   One question decides: is anything there new to the person looking? It is asked of the very number the heading, its gold
-   dot and the top clock show, never counted again here, so a door cannot disagree with what it says; a number that cannot
-   be worked out reads as nothing new.
-   The window's own list is asked too (the read of 25 Dec 26). It lists every line behind the number, one the day alone would
-   leave out among them (ui/changesmodel.ts linesFor, D4571), so the two agree; the second question only makes sure that no
-   press can ever open "Nothing new to you".
-   A day's own clock never asks: it stands where no count does, and beside the issued
-   face, which counts nothing, the working copy may well hold something new. */
-export type ChgDoor = 'new' | 'pending' | 'history' | 'board' | 'top'
-export function doorTab(door: ChgDoor, day: string): ChgWin['tab'] {
-  if (door === 'history') return 'all'
-  const week = weekDates(CURWEEK), n = day === 'week' ? weekNew() : dayNewToYou(week.indexOf(day), false)
-  if (n > 0 && linesFor(day === 'week' ? week : [day]).some(l => l.fresh)) return 'new'
-  return door === 'pending' ? 'out' : 'all'
-}
+/* WHICH TAB A DOOR OPENS ON (his D4290, D4585), and the only place a first tab is chosen. `pending` — a day's "N pending" —
+   opens on what will go out; every clock — `history`, a day's own; `board`, in the Scheduler Board's bar; `top`, Edit
+   Schedule's, the week — on "All changes". */
+export type ChgDoor = 'pending' | 'history' | 'board' | 'top'
+export function doorTab(door: ChgDoor): ChgWin['tab'] { return door === 'pending' ? 'out' : 'all' }
 
 export function openChanges(day: string, tab: ChgWin['tab']) {
   if (!isMember()) return

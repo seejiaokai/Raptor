@@ -392,7 +392,7 @@ function boxLeft(e: FocusEvent) {
     }
     /* A WAVE'S TITLE CAN TURN THE WAVE (owner D4459; ui/turnwave.ts), so it is asked before the funnel, which only renames.
        The mark and the history line are the funnel's own, by the names before and after, and the whole wave before the turn
-       goes with them, as from the board's list: what is "new to you" is told by that (changesmodel.ts). The window left with such a title
+       goes with them, as from the board's list: the history line says it (changesmodel.ts). The window left with such a title
        half typed (SC, on the way to SC 1) turns nothing yet: it waits, as two In-time lines do (AWAY, above). */
     if (p.startsWith('wl:')) {
       const [di, gi] = p.slice(3).split('.'), w = DAYS[+di!]?.waves?.[+gi!]

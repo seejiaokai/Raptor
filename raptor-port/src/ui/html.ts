@@ -32,7 +32,7 @@ import { canEditSched } from '../state/auth'
 import { mayReadMedicalOf, isMember } from '../state/perms'
 /* who else the scheduler's sign-off boxes offer — a Plan holder and a master admin (R8, D2245): handed to the engine as it loads */
 import '../state/sign-more'
-import { chgDayNew, chgDayHasLines } from './changesmodel'
+import { chgDayHasLines } from './changesmodel'
 import { HOOKS } from '../engine/hooks'
 import { oilBarOf, oilItemOfKey, inputItemKey, oilSentinelSummary, oilFromWords } from './oilmode'
 import { oilReadPass } from '../engine/oilev'
@@ -60,9 +60,6 @@ const editMode=()=>HOOKS.editMode()
    labelling) and the section class reads `issued`, not `preview`, so the
    preview dimming and its CSS never apply to the page's default face. */
 let PV=false, PVV:any=null, PVQ=false
-/* is a VERSION being drawn right now (a look at an older version, a saved plan, or the view page's issued face)? The
-   changes window's OG tag asks, so a preview never wears "new to you" ([DRAFT-PENDING], Fable P4) */
-export const inVersionLook=()=>PV
 /* OFW — the OFFICIAL-FLAGS overlay (published-schedule flagging, §5.4/§8). A
    published day's frozen face renders under PV (content frozen, write surfaces
    stripped) but must now SHOW the flags of its issued version. OFW says "show the
@@ -1907,12 +1904,6 @@ export function lateRowTitle(o:any){const l=lateOne(srcInput(o)); return l?` tit
    the same markup, not a second copy that can drift. Deliberately excludes
    verSelHTML: the week passes it only via its own `vsel` param (never on the
    view-only page), and the board has no equivalent slot for it today. */
-/* WHAT ON THIS DAY IS NEW TO YOU — the one number behind the heading's "N new" (and the gold dot inside "N pending") and
-   the ⓘ Day details panel's "N new" ([DRAFT-COUNT-HANDOVER] step (2); his D3960: the panel says it "as on the heading").
-   `look` — the surface shows a document, not the working copy (a look at a version, View-only Sched's issued face): nothing
-   there is "new" (D338 (10)). Only for someone signed in as a person (an admin or a member). How it is counted:
-   ui/changesmodel.ts chgDayNew. */
-export function dayNewToYou(di:any,look:any):number{return (!look&&isMember())?chgDayNew(+di):0;}
 export function dayStatParts(di:any,ed:any){
     const d=DAYS[di];
     const ok=dayApproved(di);
@@ -1937,8 +1928,8 @@ export function dayStatParts(di:any,ed:any){
        so a filing-only change read "Original — as issued · 1 pending", to the squadron too
        ([HUMAN-RETEST] walk W1-3, 24 Sep 26). */
     /* a day NOT yet published counts no "pending" any more ([DRAFT-PENDING], the owner's D118: it miscounted — a move
-       read 2, put back still 2, a new puck in a crowd 0 — and could not be tapped); its chip is the changes window's
-       "N new" / "N changes" below. A published day's count is unchanged. */
+       read 2, put back still 2, a new puck in a crowd 0 — and could not be tapped); its chip is the History clock below.
+       A published day's count is unchanged. */
     const nd=PV?(PVQ?0:PVPC):(ok?dayShownPendCount(di):0);
     /* a DRAFT preview must never wear the published day's clothes (owner,
        15 Aug 26 — "when I toggle to draft 1, it shouldn't say published"):
@@ -1972,46 +1963,38 @@ export function dayStatParts(di:any,ed:any){
        and the list would read the live day while the screen shows a frozen one), never on a draft day (nothing
        there goes out as an amendment). */
     /* THE DAY'S ONE CHIP — the per-day door into the ONE CHANGES WINDOW ([DRAFT-PENDING], 28 Sep 26 — the owner's D168,
-       D171 (3): "every day's heading count stays the per-day way in, for everyone"; D170: new to you until marked seen).
+       D171 (3): "every day's heading count stays the per-day way in, for everyone").
        ONE chip, never two:
        · a PUBLISHED day with changes waiting → "N pending" (the count as before), opening the window on "To go out";
-         a gold dot on it when something on the day is new to you, and then it opens on "New to you" (D4290);
-       · else something new to you on the day → "N new" (gold), opening on "New to you";
        · else changes on the day → its History clock (D3501, below), opening on "All changes";
        · else nothing.
        Which tab opens is chosen in one place, changesopen.ts doorTab; the markup only names the chip.
        For an admin or a member only (the guest it once left out — D215, Fable F9 — went with the guest view, D2239), never under a
        version preview (a preview reads a document, not the working copy). On View-only Sched a published day shows it
        only on the working copy: its issued face (PVQ) never reads pending (AM24). */
-    /* (the count's rebuild, [DRAFT-COUNT-HANDOVER] step (2): what is new to you is ONE number, read here and by the ⓘ Day
-       details panel through the one function below — dayNewToYou — so the two can never disagree, D3960; the plain count
-       of changes is no longer read at all, D3501 — the History button asks only whether the day has any line) */
+    /* ("N new" stood between the two until his D4585 took "new" out; the History button asks only whether the day has any
+       line, D3501) */
     const viewer=isMember();
-    const cc={fresh:dayNewToYou(di,PV)};
     const pendBtn=nd&&!PV&&((ed&&ok&&canEditSched())||(ok&&viewer));
-    const dot=cc.fresh?'<span class="dnewdot" aria-label="something new to you"></span>':'';
     const pendChip=nd
       ? (pendBtn
-        ? `<button class="dpend dpendbtn" data-pendlist="${di}" aria-haspopup="dialog" title="${cc.fresh?`${nd} change${nd>1?'s are':' is'} waiting to go out as AL${nextSeq(di)} on ${d.dow}. See what is new to you.`:`See the ${nd} change${nd>1?'s':''} waiting to go out as AL${nextSeq(di)} on ${d.dow}, and go to each`}">${nd}&nbsp;pending${dot}</button>`
+        ? `<button class="dpend dpendbtn" data-pendlist="${di}" aria-haspopup="dialog" title="See the ${nd} change${nd>1?'s':''} waiting to go out as AL${nextSeq(di)} on ${d.dow}, and go to each">${nd}&nbsp;pending</button>`
         : `<span class="dpend" title="${nd} change${nd>1?'s':''} on this day — ahead of the issued schedule until you publish an AL">${nd}&nbsp;pending</span>`)
-      : cc.fresh
-        ? `<button class="dpend dpendbtn dnew" data-chgday="${di}" data-chgtab="new" aria-haspopup="dialog" title="${cc.fresh} change${cc.fresh>1?'s':''} on ${d.dow} new to you — see who made ${cc.fresh>1?'them':'it'}, and go to each">${cc.fresh}&nbsp;new</button>`
         /* THE HISTORY BUTTON TAKES THE PLAIN COUNT'S PLACE (his D3501 + D3502, 11 Dec 26, [DRAFT-COUNT-HANDOVER]): with nothing
-           waiting and nothing new to you, a day with any line in its history — a change and its put-back included (D3461:
+           waiting, a day with any line in its history — a change and its put-back included (D3461:
            those count nothing, but the window still lists both) — shows the top bar's History clock alone, in the quiet
            count's grey (.dchg), no number and no word, opening the window on "All changes"; a day never touched shows
            nothing. It replaces both the plain "N changes" chip and the hidden room a put-back day kept for it: the heading's
            parts sit in fixed places now (D3498), so nothing needs keeping room. Not on a version look (PV && !PVQ — the
            eye-marked look on the edit surfaces). THE ISSUED FACE OF A PUBLISHED DAY ON VIEW-ONLY SCHED (PVQ) SHOWS IT TOO
-           (his D3959, then D3962 "R1 A", 12 Dec 26): the clock alone, never a count there (D338 (10) — cc stays empty
-           under PV, so nothing above draws), a member opening the full history from it; as drawn for him
+           (his D3959, then D3962 "R1 A", 12 Dec 26): the clock alone, never a count there (D338 (10)), a member opening the full history from it; as drawn for him
            (docs/mock/2026-12-11-draft-history-button/round5/): the markup puts it right after the version selector, and
            29-day-head-places.css places it where the working draft draws what waits. The day's history is the working
            copy's change log, read here inside the issued snapshot — the log is not part of what the snapshot swaps.
            Its hover words are his D4563 (25 Dec 26), in place of W1 of
            docs/superpowers/briefs/2026-12-12-draft-count-words-round.md. No spoken words: no
            screen-reader work anywhere from 2 Dec 26 (his D3071), so W2's label is not written. */
-        : (viewer&&(PV?(PVQ&&chgDayHasLines(di)):chgDayHasLines(di)))
+      : (viewer&&(PV?(PVQ&&chgDayHasLines(di)):chgDayHasLines(di)))
           ? `<button class="dpend dpendbtn dchg dhist" data-chgday="${di}" data-chgtab="all" aria-haspopup="dialog" title="History: the changes on ${d.dow}, and who made them">${glyphSvg(HIST_INNER)}</button>`
           : '';
     const sgOK=daySigned(di);
@@ -2980,18 +2963,9 @@ export function dayInfoHTML(di:any){
      24 Sep 26). The viewer's own Working-draft peek IS the working copy, so it keeps the line. */
   const issuedFace=ok&&CURPAGE==='viewsched'&&!VWORK.has(+di);
   /* …and nor does a look at a version (PV) — it is the record, not the working copy (Fable's and Astra's reads of D187) */
-  /* …and a day NOT yet published has nothing to go out: its line speaks the day chip's words — what is new to you, else
-     how many changes — never the raw count of touched details, which read "2" for a move and still "2" once it was put
-     back ([DRAFT-PENDING], D118 in a second place — Fable P7; the plan §2.5) */
+  /* …and a day NOT yet published has nothing to go out, so its line shows no count, as its heading shows none — never the
+     raw count of touched details, which read "2" for a move and still "2" once it was put back (D118, D3960, D4585) */
   const dp=(issuedFace||PV||!ok)?0:dayShownPendCount(di);
-  /* …and since his D3960 (12 Dec 26, round 4's N7 A) only what is new to you: "N new", otherwise no count — the plain
-     "N changes" goes from the panel as it went from the heading (D3501), and so does the hidden room it kept */
-  /* "AS ON THE HEADING" (D3960) — on a PUBLISHED day too: the panel worked "new" out only on a day not yet published, so
-     on View-only Sched's Working-draft face of a published day with nothing waiting the heading read "7 new" over a panel
-     with no count (the real-browser check of 12 Dec 26). It reads the heading's own function now — shown, as there, only
-     where nothing waits (the line below), never beside the issued face or a look at a version */
-  const nw=dayNewToYou(di,issuedFace||PV);
-  const chg=nw?`${nw}&nbsp;new`:'';
   let ac=0,forms=0,cxn=0;
   (d.waves||[]).forEach((w:any)=>(w.formations||[]).forEach((f:any)=>{forms++;(f.aircraft||[]).forEach((a:any)=>{ac++; if(a.cx||f.cx)cxn++;});}));
   const sims=['amt','oft'].reduce((n:any,k:any)=>n+((((d.sims||{})[k])||[]).filter((r:any)=>!r.cx).length),0);
@@ -3012,7 +2986,7 @@ export function dayInfoHTML(di:any){
   const cv=(PV&&PVV!=null&&!isDraftVer(PVV))?PVV:dayCurVer(di);   // a look names the version on screen
   const atVer=(ok&&cv!=null&&(verSeq(cv)!==0||alRecs.length))?` · at ${verLabel(cv)}`:'';
   let h=`<div class="dip-stat ${ok?'ok':'draft'}">${ok?'✓ Published — APPROVED'+atVer:'Draft — not yet published'}`
-    +`${dp?`<span class="dip-pend">${dp} unpublished edit${dp>1?'s':''}</span>`:chg?`<span class="dip-chg new">${chg}</span>`:''}</div>`;
+    +`${dp?`<span class="dip-pend">${dp} unpublished edit${dp>1?'s':''}</span>`:''}</div>`;
   h+=`<div class="dip-h">AL versions covering ${esc(d.dow)}</div><div class="dip-als">${alRows}</div>`;
   h+=`<div class="dip-h">What this day is tasking</div><div class="dip-grid">`
     +row('Waves',(d.waves||[]).length)+row('Formations',forms)

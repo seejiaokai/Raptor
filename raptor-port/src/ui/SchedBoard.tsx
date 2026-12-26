@@ -793,12 +793,11 @@ export function SchedBoard() {
               the history of all edits"). See boardWarnHTML in board.ts. */}
           {/* HISTORY IS THE CHANGES WINDOW OPEN ([DRAFT-PENDING], 28 Sep 26 — the owner's D116: one History mode for the
               board and the edit week; D168: its list is the one changes window). This button opens the window on the
-              board's day (the bubbles come on with it) and closes it again. On "New to you" if that day has anything new to you,
-              else on "All changes"; the button looks the same either way (D4290). */}
+              board's day (the bubbles come on with it), on "All changes" (D4290, D4585), and closes it again. */}
           <button className={'abtn' + (HISTMODE ? ' on' : '')} id="sbHist"
             aria-pressed={HISTMODE}
             title={HISTMODE ? 'Close the changes — and stop showing who changed each detail' : 'Show the changes, and who changed each detail — hover it, or tap it on a phone'}
-            onClick={() => { hideHistBub(); const day = weekDates(CURWEEK)[SBDAY ?? 0] || 'week'; toggleChanges(day, doorTab('board', day)) }}>
+            onClick={() => { hideHistBub(); const day = weekDates(CURWEEK)[SBDAY ?? 0] || 'week'; toggleChanges(day, doorTab('board')) }}>
             <span className="bi"><HistIcon /></span><span className="bl"> History</span></button>
           {/* SYNC AND THE BELL ON THE BOARD ([UNDO-TOPBAR] — owner D349 (3), 28 Sep 26): the board covers the top bar, so its
               bar carries the same group — Undo · Redo · History · Sync · the bell — then ✓ Done. One component each with

@@ -46,8 +46,6 @@
 .chgwin .cw-day{position:relative;font:inherit;font-size:11px;font-weight:700;color:var(--ink-2);background:var(--panel-2);
   border:1px solid var(--edge-2);border-radius:7px;padding:3px 8px;cursor:pointer}
 .chgwin .cw-day.on{color:var(--ink);border-color:var(--accent);background:rgba(59,198,232,.10)}
-/* a day with something new to you wears the gold dot (the mock-up's day picker) */
-.chgwin .cw-day.nd::after{content:'';position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:#E5C24A}
 /* "Affects schedule · Everything" (D4204, DR2): the app's own filter chips on a row of their own, over Group by */
 .chgwin .cw-view{display:flex;align-items:center;gap:4px;padding:4px 8px 8px;border-bottom:1px solid var(--edge);flex:0 0 auto}
 .chgwin .cw-view .fchip:focus-visible,.chgwin .cw-none .cw-g-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -64,7 +62,6 @@
   color:var(--ink);background:none;border:0;padding:8px 9px;cursor:pointer}
 .chgwin .cw-caret{color:var(--ink-3);font-size:10px;width:10px}
 .chgwin .cw-ghname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chgwin .cw-new{font-size:9.5px;font-weight:800;letter-spacing:.06em;color:#1A1405;background:#E5C24A;border-radius:4px;padding:1px 5px}
 .chgwin .cw-ghwhen{font-size:10.5px;font-weight:500;color:var(--ink-3);white-space:nowrap}
 .chgwin .cw-gl{border-top:1px solid var(--edge)}
 .chgwin .cw-l{display:block;width:100%;text-align:left;font:inherit;font-size:12px;color:var(--ink-2);background:var(--panel);
@@ -73,7 +70,6 @@
 .chgwin div.cw-l.still{cursor:default}
 .chgwin .cw-l:hover,.chgwin .cw-l:focus-visible{background:rgba(229,194,74,.08);outline:none}
 .chgwin .cw-top{display:flex;align-items:baseline;gap:6px}
-.chgwin .cw-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#E5C24A;align-self:center}
 .chgwin .cw-what{flex:1;min-width:0;color:var(--ink);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chgwin .cw-who{flex:0 0 auto;font-size:10.5px;color:var(--ink-3);white-space:nowrap}
 .chgwin .cw-txt{display:block;margin-top:2px;color:var(--ink-2);overflow-wrap:anywhere}
@@ -91,10 +87,6 @@
 .chgwin .cw-outday b{color:var(--ink)}
 .chgwin .win-foot{flex:0 0 auto;border-top:1px solid var(--edge);background:var(--panel-2);padding:8px;font-size:11px}
 .chgwin .win-foot .hint{color:var(--ink-3)}
-.chgwin .cw-seen{width:100%;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--panel);
-  border:1px solid var(--edge-2);border-radius:8px;padding:8px;cursor:pointer}
-.chgwin .cw-seen:hover{border-color:var(--accent)}
-.chgwin .cw-seen:disabled{opacity:.45;cursor:default}
 /* THE PHONE: the ALL AVAIL window's bottom panel (D77 — moves, does not resize); after a tap took the schedule to a
    change it shrinks to a slim bar (D167 (2)) so the change is in view; a tap on the bar brings the panel back */
 @media (max-width:620px){
@@ -127,43 +119,20 @@
 /* a plain ✕, its 28px press area kept (his D1442 — the slim Approvals bar's look, D1440) */
 .chgwin.bar .win-x{background:none;border:0;color:var(--ink-2);border-radius:5px;width:28px;height:28px;font-size:16px;font-family:inherit}
 
-/* THE DAY'S CHIP ([DRAFT-PENDING] — D168, D171 (3)): a gold dot on "N pending" when something on the day is new to you.
-   The chip is the per-day door into the changes window, for admins and members. "N NEW" TAKES "N PENDING"'S COLOURS (his
-   D3964, 12 Dec 26 — "the new, is very orange. Can it use the same colour as the pending?", R2 A): the pending chip's
-   light amber words, faint tint and thin edge (03-week.css), never the solid orange it wore; the window's "NEW" tags
-   (.cw-new), the admin's clock number (.chgnum) and the gold dot stay solid, his pick. Held by draft-heading-count.test. */
-.day-head .dpend.dnew,.sb-pub .dpend.dnew{color:#F2D699;background:rgba(229,194,74,.12);border-color:rgba(229,194,74,.4)}
+/* THE DAY'S CHIP ([DRAFT-PENDING] — D168, D171 (3)): the per-day door into the changes window, for admins and members.
+   "N pending" is 03-week.css's; this is the History clock (D3501) */
 .day-head .dpend.dchg,.sb-pub .dpend.dchg{color:var(--ink-2);background:var(--panel-2);border-color:var(--edge-2)}
 .dpendbtn.dchg:hover{background:var(--raised);border-color:var(--ink-3)}
-.dpend .dnewdot{width:6px;height:6px;border-radius:50%;background:#E5C24A;box-shadow:0 0 0 1px var(--panel);display:inline-block}
 
-/* THE ADMIN'S CHANGES DOOR ([DRAFT-PENDING] — D171): the clock icon alone, with a gold number for what is new to him
-   across the loaded week */
+/* THE ADMIN'S CHANGES DOOR ([DRAFT-PENDING] — D171): the clock icon alone */
 .chgbtn{position:relative}
-.chgbtn .chgnum{margin-left:4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#E5C24A;color:#1A1405;
-  font-size:10px;font-weight:800;line-height:16px;display:inline-block;text-align:center}
 .chgbtn.on{border-color:var(--accent)}
-/* on the phone bar the trio's buttons are 30px squares (.tb-hist .abtn): the number rides the icon's top-right corner
-   as a small badge instead of sitting beside it, where it spilled past the button ([DRAFT-PENDING], Fable P2) */
-@media (max-width:820px){
-  .tb-hist .chgbtn .chgnum{position:absolute;top:-5px;right:-6px;margin:0;min-width:15px;height:15px;padding:0 3px;
-    font-size:9.5px;line-height:15px;box-shadow:0 0 0 1.5px var(--panel);pointer-events:none}
-}
-
-/* THE OG TAG ([DRAFT-PENDING] — the owner's D172: "OG makes sense, maintain the header"): on a day NOT yet published,
-   a puck whose place holds a change NEW TO YOU wears a hollow, dotted "OG" in the plain white outline, in the corner a
-   waiting AL tag uses on a published day. Never gold or amber (a warning colour). Marking seen takes it away. Only
-   pucks; a day's headings unchanged. */
-.seat[data-og]{position:relative}   /* the tag sits on the puck's own corner, as .seat[data-alp] does */
-.seat[data-og]::after{content:'OG';position:absolute;top:-5px;right:-3px;z-index:4;
-  font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
-  padding:0 2px;border-radius:4px;background:var(--panel);color:#E6EAEE;border:1px dotted #E6EAEE;pointer-events:none}
 /* A SEAT THAT HOLDS A COUNT KEEPS ITS CORNER TAG ON THE PUCK ([OG-TAG-OVER-COUNT], 21 Oct 26 — walk find of 1 Oct 26).
-   The tag — "OG" above, and the waiting or issued ALn of 04-pucks-sections.css — is the seat's ::after, set on the
+   The tag — the waiting or issued ALn of 04-pucks-sections.css — is the seat's ::after, set on the
    seat's top-right corner. A placeholder puck's seat also holds its ALL AVAIL count after the puck, so that corner was
    the count's, and the tag lay over the count's top edge. Here the tag is set on the PUCK's own corner instead — its
    right edge 3px past the puck's, as on a lone puck (pucks are --puck-w wide on every surface) — and keeps its look. */
-.seat:has(> .oilcount):is([data-og],[data-alc],[data-aln])::after{right:auto;left:calc(var(--puck-w) + 3px);transform:translateX(-100%)}
+.seat:has(> .oilcount):is([data-alc],[data-aln])::after{right:auto;left:calc(var(--puck-w) + 3px);transform:translateX(-100%)}
 /* …and an older amendment's dot ([AL-LOOK], D2974), set 1px past the puck's corner as on a lone puck */
 .seat:has(> .oilcount)[data-alo]::after{left:calc(var(--puck-w) + 1px)}
 

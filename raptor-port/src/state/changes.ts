@@ -1,4 +1,8 @@
-/* NEW TO YOU — each person's own "seen" for the change history ([DRAFT-PENDING], 28 Sep 26).
+/* ASLEEP SINCE 26 DEC 26 (his D4585: "new" is out of the app). Nothing writes a person's "seen" record or asks what is new to
+   him; the record's place in the store, its guard and its tests stay as they were, so nothing about permissions or storage
+   moved with it. If "new" comes back, everyone starts afresh: an old mark is never read (the agent's reading, D4585).
+
+   NEW TO YOU — each person's own "seen" for the change history ([DRAFT-PENDING], 28 Sep 26).
 
    Owner, D170 (25 Sep 26): "a change made by someone else shows as new to you (a gold dot, NEW, the 'N new' count)
    until you press 'Mark all as seen' in the changes window, which affects only your own view" — like unread email; and
@@ -52,8 +56,7 @@ type Seen = { upto: LinePos | null; extra: string[] }
 type SeenRow = { all: Seen | null; units: Record<string, Seen> }
 let SEEN: Record<string, SeenRow> = {}
 const seenIn = (row: SeenRow | undefined, unit: string): Seen | null => (row ? row.units[unit] || row.all : null)
-/* bumps on every load and mark — the week's per-viewer marks (the chips, the OG tag) memoise on it with the log's
-   length, so a render never re-derives what has not changed */
+/* bumps on every load and mark — for a per-viewer count to remember its answer by */
 export let SEEN_VER = 0
 
 /* one squadron's cursor, read defensively */

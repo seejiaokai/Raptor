@@ -93,10 +93,10 @@ export type ELogRow = {
   rv?: 'undo' | 'redo' //   on an Undo's or a Redo's own line: which
   steps?: string[]    //   and the steps it took back or brought back (the step and any change the app folded into it)
   /* THE PLACE OF A LINE ([DRAFT-COUNT-HANDOVER] step (2), the count — his D3466, D3954, D3956, D4569; the design
-     docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). A day's "N new" compares, place by place, what
-     you last knew with what stands now (ui/changesmodel.ts); a line with a `key` names its place, a line without one — a row
-     added or removed, a cancel, an input's own change, a warning hidden — had none, so its put-back could never net to
-     nothing. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
+     docs/superpowers/briefs/2026-12-12-draft-count-fresh-count-design.md §2). A line with a `key` names its place, a line without one — a row
+     added or removed, a cancel, an input's own change, a warning hidden — had none. Read today for a cancelled row's name
+     and reason (ui/changesmodel.ts cxWords, D4572), an input's lines on its present day (elogInputDays) and the stamp below;
+     the rest was read by the count of what is "new", which is out (D4585), and is still kept: it cannot be filled in later. A keyed line can also distinguish the field or note within a shared address. A keyless line without them (kept before
      12 Dec 26 — demo data, D56) is its own place and counts while unseen, as it always did */
   pl?: string         // the netting place: `row:<rid path>` (several rows of one line joined by `|`), `cx:<rid key>`, `hide:<mute key>` or `hide-row:<rid>:<mute key>`, `inp:<iid>[:<field>]`, `sign:<role>`, `note:<rid>`, `role`, `fly`, `wave`
   /* THE STAMP (step 7 of [DRAFT-COUNT-HANDOVER] — his D4204, D4293 T9): worked out from the line itself as it is kept, in
@@ -282,7 +282,7 @@ export function elogLoad(): void {
     /* …and its step, and an Undo's or a Redo's steps ([DRAFT-COUNT-AFTER-UNDO]): read back, so a reload counts the same */
     if (typeof x.step === 'string' && x.step) r.step = x.step
     if (x.rv === 'undo' || x.rv === 'redo') { r.rv = x.rv; r.steps = strs(x.steps, s => !!s) }
-    /* …and a keyless line's place and its values there ([DRAFT-COUNT-HANDOVER], the count): read back, or a reload changes "N new" */
+    /* …and a keyless line's place and its values there ([DRAFT-COUNT-HANDOVER], the count): read back, or a reload loses a cancelled row's name and an input's lines on its new day */
     if (typeof x.pl === 'string' && x.pl) { r.pl = x.pl; if (Array.isArray(x.pv) && x.pv.length === 2 && typeof x.pv[0] === 'string' && typeof x.pv[1] === 'string') r.pv = [x.pv[0], x.pv[1]] }
     /* …and its stamp (engine/histclass.ts): a line without one stays without one, and its fields decide each time it is read */
     if (isHistPage(x.page) && typeof x.affects === 'boolean') { r.page = x.page; r.affects = x.affects }

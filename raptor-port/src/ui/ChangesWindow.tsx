@@ -4,10 +4,10 @@
    unpublished day's list (D118) and the Edit history list (D116, D117). D167 — "an adjustable window that can be
    resized and moved around and the admin can still work on the schedule while referring to the changes … when the admin
    clicks on the item, it brings the background view to that area of change but keeps the window open … for the phone
-   … see what u can forgo or keep". D170 — no Hand over button: a change someone else made is NEW TO YOU until you press
-   "Mark all as seen"; the app groups changes by person and sitting on its own; every line says who and when. D169 (with
+   … see what u can forgo or keep". D170 — the app groups changes by person and sitting on its own; every line says who and
+   when (its "new to you" is out: D4585). D169 (with
    D211) — members read it too, read only, medical changes in full. D171 — the doors (the day's count for everyone; the
-   admin's top-bar clock with the week's count). D119 — "To go out" newest first. The design of record:
+   admin's top-bar clock, the week). D119 — "To go out" newest first. The design of record:
    docs/mock/changes-window.html, option A.
 
    The ALL AVAIL window's pattern (ui/floatwin.ts — where it sits, the grip, the corner, the phone's bottom panel): a
@@ -28,13 +28,12 @@ import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
-import { linesFor, byWho, byItem, whoEntry, dayFresh, weekNew, weekRows, type CLine, type Entry } from './changesmodel'
+import { linesFor, byWho, byItem, whoEntry, weekRows, type CLine, type Entry } from './changesmodel'
 import { weekDates, elogWhen } from '../engine/editlog'
 import { affectsSchedule } from '../engine/histclass'
 import { CURWEEK } from '../engine/waves'
 import { DAYS } from '../engine/data'
 import { dayApproved, dayPendingItems, nextSeq } from '../engine/publish'
-import { markSeen } from '../state/changes'
 import { isMember, isAdmin } from '../state/perms'
 import { pendListHTML, pendKeysFor } from './pendlist'
 import { jumpToChange } from './interactions'
@@ -79,21 +78,19 @@ function EntryChange({ e }: { e: Entry }) {
 function EntryLine({ e, title, onGo, go: may }: { e: Entry; title?: string; onGo: (e: Entry) => void; go: boolean }) {
   const who = <span className="cw-who">{e.line.who} · {elogWhen(e.t)}</span>
   const change = <EntryChange e={e} />
-  const dot = e.fresh ? <span className="cw-dot" aria-label="new to you" /> : null
   /* the men of one filing, listed once under its line (D663 — ui/changesmodel.ts mergeFiled) */
   const names = e.names ? <span className="cw-names" data-testid="cw-names">{e.names.join(' · ')}</span> : null
   const body = title != null
-    ? <><span className="cw-top">{dot}<b className="cw-what">{title}</b>{who}</span><span className="cw-txt">{change}</span>{names}</>
-    : <><span className="cw-top cw-sub">{dot}<span className="cw-txt">{change}</span>{who}</span>{names}</>
-  const cls = 'cw-l' + (e.fresh ? ' fresh' : '')
+    ? <><span className="cw-top"><b className="cw-what">{title}</b>{who}</span><span className="cw-txt">{change}</span>{names}</>
+    : <><span className="cw-top cw-sub"><span className="cw-txt">{change}</span>{who}</span>{names}</>
   return may
-    ? <button className={cls} data-cwkey={e.key || undefined} onClick={() => onGo(e)} title="Go to this change">{body}</button>
-    : <div className={cls + ' still'} data-cwkey={e.key || undefined} title="This change has no place on this page to go to">{body}</div>
+    ? <button className="cw-l" data-cwkey={e.key || undefined} onClick={() => onGo(e)} title="Go to this change">{body}</button>
+    : <div className="cw-l still" data-cwkey={e.key || undefined} title="This change has no place on this page to go to">{body}</div>
 }
 
 /* "AFFECTS SCHEDULE · EVERYTHING" — the two views of All changes (his D4204, D4293; the approved drawing D4295, its picture
-   DR2). It filters this one list, its tab's number, "N entries this week" and the phone's bar, and nothing else: "N new",
-   "New to you" with what its button marks, the gold dots, "N pending" and "To go out" are the same under either.
+   DR2). It filters this one list, its tab's number, "N entries this week" and the phone's bar, and nothing else: "N pending"
+   and "To go out" are the same under either.
    One Tab stop on the side that is on; the arrows, Home and End move and switch, the keys going with them (the design
    guide's §2). A member has it too, read only as the whole window is for him. */
 type AllView = NonNullable<ChgWin['view']>
@@ -136,7 +133,7 @@ function useLayoutWatch(open: boolean) {
   }, [open])
 }
 
-/* A CONTROL THAT GOES WITH ITS OWN PRESS LEAVES THE KEYS IN THE WINDOW. "✓ Mark all as seen" greys, a day's button on "To go
+/* A CONTROL THAT GOES WITH ITS OWN PRESS LEAVES THE KEYS IN THE WINDOW. A day's button on "To go
    out" gives way to that day's list, Hide and Show trade places — and the keys on it were left nowhere, so the next Tab
    started again from the page's top, or on the Scheduler Board from the board's first button. They go to the tab that is on
    (the phone bar's one button), where the press has just shown its result. Only when the control the keys were on is gone
@@ -211,16 +208,11 @@ export function ChangesWindow() {
   const di = one ? days.indexOf(w.day) : -1
   const pick = one ? [w.day] : days
   const lines = linesFor(pick)
-  const fresh = lines.filter(l => l.fresh)
   /* the view of All changes: his choice while the window is open, else the page's own — "Affects schedule" on Edit Schedule
      and the Scheduler Board, "Everything" on View-only Sched (D4204, D4293 T1, T8). A line of several rows (one box
      typed in twice) is in it when any of them is */
   const view = w.view ?? (CURPAGE === 'viewsched' ? 'every' : 'sched')
   const inView = view === 'every' ? lines : lines.filter(l => l.rows.some(affectsSchedule))
-  const dots = dayFresh()   // the picker's gold dots: each day's "N new", the heading's own number (one pass a week, kept — Fable F6)
-  /* the tab says the number the day's heading, or the top clock, says — a new item of five entries is 1 and lists its five
-     (D4296, D4130; his answer 4 of 25 Dec 26). The lines themselves only where that number cannot be worked out */
-  const newNo = (one ? dots[w.day] : weekNew()) ?? fresh.length
   const published = one && dayApproved(di)
   const pend = published ? dayPendingItems(di).length : 0
   const outDays = days.map((d, i) => ({ d, i, n: dayApproved(i) ? dayPendingItems(i).length : 0 })).filter(x => dayApproved(x.i))
@@ -285,10 +277,9 @@ export function ChangesWindow() {
     ? (published ? (pend ? `Published · ${pend} change${pend === 1 ? '' : 's'} waiting to go out as AL${nextSeq(di)}` : 'Published · nothing waiting to go out') : 'Not yet published')
     : `${inView.length} entr${inView.length === 1 ? 'y' : 'ies'} this week`
 
-  const shown = tab === 'new' ? fresh : inView
   const byItems = w.group !== 'who'
-  const items = byItems ? byItem(shown, !one, pick) : []
-  const whos = byItems ? [] : byWho(shown)
+  const items = byItems ? byItem(inView, !one, pick) : []
+  const whos = byItems ? [] : byWho(inView)
   /* EVERY GROUP OPEN until he folds it (D345 — "every group open by default"; the later word over D167 (4)'s "new opens,
      the rest fold", for Item and Who alike — Astra's plan read 06); a fold holds while the window is open */
   const isOpen = (key: string) => CHGFOLD.has(key) ? !!CHGFOLD.get(key) : true
@@ -328,9 +319,6 @@ export function ChangesWindow() {
       {HOOKS.isPhone() && anyDots ? <div className="cw-hint">History on: Tap a gold dot on the schedule</div> : null}
 
       <div className="win-tabs" role="tablist">
-        <button className={'win-tab' + (tab === 'new' ? ' on' : '')} role="tab" aria-selected={tab === 'new'} onClick={() => set({ tab: 'new' })}>
-          New to you <span className="c">{newNo}</span>
-        </button>
         <button className={'win-tab' + (tab === 'all' ? ' on' : '')} role="tab" aria-selected={tab === 'all'} onClick={() => set({ tab: 'all' })}>
           All changes <span className="c">{inView.length}</span>
         </button>
@@ -343,10 +331,7 @@ export function ChangesWindow() {
 
       <div className="cw-days" role="group" aria-label="Which day">
         <button className={'cw-day' + (!one ? ' on' : '')} onClick={() => set({ day: 'week' })}>Week</button>
-        {days.map((d, i) => {
-          const n = (dots[d] || 0) > 0
-          return <button key={d} className={'cw-day' + (w.day === d ? ' on' : '') + (n ? ' nd' : '')} onClick={() => set({ day: d })} title={n ? 'Something new to you' : undefined}>{DOW[i]}</button>
-        })}
+        {days.map((d, i) => <button key={d} className={'cw-day' + (w.day === d ? ' on' : '')} onClick={() => set({ day: d })}>{DOW[i]}</button>)}
       </div>
 
       {tab === 'all' ? <ViewChoice view={view} onPick={v => set({ view: v })} /> : null}
@@ -371,7 +356,7 @@ export function ChangesWindow() {
         ) : !(byItems ? items.length : whos.length) ? (
           /* changes there are, but none that affects the schedule (DR2): say so and offer the rest — the button goes with
              its own press, so the keys move to the side it switched to */
-          tab === 'all' && lines.length ? (
+          lines.length ? (
             <div className="cw-none">
               {`No changes ${one ? `on ${(DAYS as any)[di]?.dow || 'this day'}` : 'this week'} affect the schedule. `}
               <button className="cw-g-btn" onClick={e => {
@@ -379,9 +364,7 @@ export function ChangesWindow() {
                 set({ view: 'every' })
               }}>Show everything</button>
             </div>
-          ) : <div className="cw-none">{tab === 'new'
-            ? (one ? `Nothing new to you on ${(DAYS as any)[di]?.dow || 'this day'}.` : 'Nothing new to you this week.')
-            : (one ? `No changes on ${(DAYS as any)[di]?.dow || 'this day'} yet.` : 'No changes this week yet.')}</div>
+          ) : <div className="cw-none">{one ? `No changes on ${(DAYS as any)[di]?.dow || 'this day'} yet.` : 'No changes this week yet.'}</div>
         ) : byItems ? items.map(g => {
           /* an item changed once is ONE line; more, a header and a line per change, newest first (D345) */
           if (g.one) return <div className="cw-g cw-one" key={g.key}><EntryLine e={g.entries[0]!} title={g.title} onGo={go} go={may(g.entries[0]!)} /></div>
@@ -391,7 +374,6 @@ export function ChangesWindow() {
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
                 <span className="cw-ghname">{g.title} <span className="cw-ghn">· {g.entries.length}</span></span>
-                {g.fresh ? <span className="cw-new">NEW</span> : null}
                 <span className="cw-ghwhen">{hm(g.t)}</span>
               </button>
               {open ? <div className="cw-gl">{g.entries.map(e => <EntryLine key={`${e.seq}.${e.move || ''}`} e={e} onGo={go} go={may(e)} />)}</div> : null}
@@ -405,7 +387,6 @@ export function ChangesWindow() {
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
                 <span className="cw-ghname">{g.who} · {g.lines.length} entr{g.lines.length === 1 ? 'y' : 'ies'}</span>
-                {g.fresh ? <span className="cw-new">NEW</span> : null}
                 <span className="cw-ghwhen">{when}</span>
               </button>
               {/* Who keeps its sittings, its lines item-first — a move once, under the item he reached (D345) */}
@@ -415,15 +396,7 @@ export function ChangesWindow() {
         })}
       </div>
 
-      {tab === 'new' ? (
-        <div className="win-foot cw-foot">
-          {/* the press marks EVERY line of the day or week, the signings and publishes that are never NEW among them: having
-              seen an issue is what makes its withdrawal new (D4292, D4202) */}
-          <button className="cw-seen" disabled={!fresh.length} onClick={() => { markSeen(lines.flatMap(l => l.rows)); notify() }}>
-            ✓ Mark all as seen
-          </button>
-        </div>
-      ) : anyGo && !member ? (
+      {anyGo && !member ? (
         /* a member has no foot here: "Read only — every change…" went, the title being clear enough (his D4561, 25 Dec 26) */
         <div className="win-foot cw-foot"><span className="hint">Tap a change to go to it — the window stays open.</span></div>
       ) : null}
