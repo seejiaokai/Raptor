@@ -71,7 +71,7 @@ before-and-after picture at phone and desktop and a two-line sheet. WALK and FUL
 - **Put the exclusion in the reviewer's brief,** so the finding is never produced (the order's §2b, §4 — D56).
 - **A fault that needs something nobody can do in the app today** (the list: `raptor-port/docs/cannot-happen-today.md`) is
   not worked on, not reported as a fault and not put to him now. The reader still gives it its `NOT TODAY` line and the
-  chat files it at the step that line names. If any road to it can be met today, it is real (the agent's readings) (D4568, D4573).
+  chat files it at the step that line names. If any road to it can be met today, it is real (the agent's readings) (D4568, D4573, D4594).
 
 ## If you catch yourself about to skip it
 
