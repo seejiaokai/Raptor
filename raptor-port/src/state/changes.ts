@@ -91,10 +91,10 @@ export function changesLoad(): void {
 
 const after = (r: ELogRow, p: LinePos) => posCmp(posOf(r), p) > 0
 
-/* has the person signed in (or `pid`) neither made this line nor marked it seen? What is SHOWN as new leaves out the
+/* has the person signed in (or `pid`) neither made this line nor marked it seen? What was SHOWN as new left out the
    signings, publishes and most withdrawals, calendar notes, documents and LATE marks, and what no schedule shows, among
-   these (ui/changesmodel.ts NEVER_NEW, issueNews — D4192, D4296, D4292, D4195), and every line whose place no longer
-   differs from what the person last knew (linesFor) */
+   these (D4192, D4296, D4292, D4195), and every line whose place no longer differed from what the person last knew: that
+   half went with "new" (D4585), and is in git at f07762b24b, ui/changesmodel.ts */
 export function isNewToMe(r: ELogRow, pid: string | null = me()): boolean {
   if (!pid || !r.pid || r.pid === pid) return false
   const s = seenIn(SEEN[pid], r.u || UNIT)

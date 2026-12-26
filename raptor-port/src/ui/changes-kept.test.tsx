@@ -464,6 +464,18 @@ describe('a man dropped at the end of the programme row he is on (D109, D271)', 
   })
 })
 
+describe('a meeting moved two days on (D4190, D4209)', () => {
+  it('undone, then redone: a line on each of the two days, none on the day between', async () => {
+    as('saber')
+    const wk = weekDates(CURWEEK), at = () => (INPUTS as any[]).find(r => r.title === 'Zed')
+    expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zed', date: 'Jul 14', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), start: wk[1]! })).toBe(true); await settle()
+    expect(commitInput(at(), { ...draftOf(at()), start: wk[3]!, end: wk[3]! } as any, [PID.ranger])).toBe(true); await settle()
+    const said = (rv: string) => ELOG.rows.filter(r => r.rv === rv).map(r => [r.date, r.end || r.date]).sort()
+    await undo(); expect(said('undo')).toEqual([[wk[1], wk[1]], [wk[3], wk[3]]])
+    await redo(); expect(said('redo')).toEqual([[wk[1], wk[1]], [wk[3], wk[3]]])
+  })
+})
+
 describe('Day details over a saved plan (D187)', () => {
   it('lists only what the plan on screen shows, never a clash of the live day', async () => {
     const panel = () => { setDayPop(FRI); try { return el(renderToStaticMarkup(<DayPop />)) } finally { setDayPop(null) } }
