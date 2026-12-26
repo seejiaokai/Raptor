@@ -109,6 +109,29 @@
   pic 2-main-landing-back.png
   main: same the whole strip is back as it was | saw: compared
   main: DIFFERS landing typed without its colon, 1830: Vandal in 1 | saw: 1,2, counts agree
+  main: same its landing cleared: assumed 17:45, the other line lands 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-main-landing-cleared.png
+  main: same one line's take-off cleared, the other still down 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-main-to-one-cleared.png
+  main: same that line with no take-off lands 18:30 (it does not fly yet): Vandal in 1,2 | saw: 1,2, counts agree
+  main: DIFFERS its take-off typed again, landing 18:30: Vandal in 1 | saw: 1,2, counts agree
+  pic 2-main-to-again.png
+  note: both take-offs cleared (known, not judged): 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 30 can fly | 3rd wave · night 19:00–end · 43 can fly Vandal in 1,2
+  pic 2-main-to-both-cleared.png
+  main: DIFFERS both typed again, one lands 18:30: Vandal in 1 | saw: 1,2, counts agree
+  main: DIFFERS one jet of the later line cancelled, its other still flies: Vandal in 1 | saw: 1,2, counts agree
+  pic 2-main-cx-one.png
+  main: same both jets of the later line cancelled, the 1st line lands 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-main-cx-line.png
+  main: same all but one cancelled: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-main-cx-all-but-one.png
+  main: DIFFERS restored: the later line lands 18:30 again: Vandal in 1 | saw: 1,2, counts agree
+  pic 2-main-cx-restored.png
+  main: DIFFERS all restored: Vandal in 1 | saw: 1,2, counts agree
+  main: same landing back to 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  main: same the whole strip is back as it was | saw: compared
+  ["3.0.0 VL R B 12:45-14:10","3.0.1 RU R B 12:45-14:10","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10","3.2.0 AV R B18:45 19:00-07:00"]
+= step 2 main: 10 pass, 7 fail
 # step 3 (branch) v1
   chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
   PASS nothing typed: Vandal in 1,2,3 | saw: 1,2,3, counts agree
@@ -157,6 +180,34 @@
   pic 3-main-b-before-r.png
   main: DIFFERS B cleared: R 17:00 alone: Vandal in 1 | saw: 1,2, counts agree
   pic 3-main-b-cleared.png
+  main: same R cleared too: only standing by: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  pic 3-main-both-cleared.png
+  main: same the strip reads as before anything was typed | saw: compared
+  main: DIFFERS R 14:50 alone: Vandal in 1 | saw: 1,2, counts agree
+  main: same Undo 5 times, each strip as it stood | saw: 0 differ
+  main: same Undo to the very start: the day as it opened | saw: 8 undos
+  pic 3-main-undo-end.png
+  main: same Redo to the end: the last strip again | saw: 8 redos, 8 undos
+  pic 3-main-redo-end.png
+  main: same R cleared: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  main: same FLIES ticked, nothing typed: held 19:00 to 07:00: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 3-main-flies.png
+  main: DIFFERS ticked, START moved to 18:30, before the 2nd kits off 18:40: Vandal in 1 | saw: 1,2, counts agree
+  pic 3-main-flies-start1830.png
+  main: same the tick taken off: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  main: DIFFERS B 16:00: Vandal in 1 | saw: 1,2, counts agree
+  main: same CX on his row: held by nothing: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  pic 3-main-cx-row.png
+  main: DIFFERS his row restored: Vandal in 1 | saw: 1,2, counts agree
+  main: DIFFERS CX on the other MAIN row: his own still flies: Vandal in 1 | saw: 1,2, counts agree
+  main: same every row of the wave cancelled: he is held by nothing (the cancelled wave keeps its line, as on main): Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  pic 3-main-cx-wave.png
+  waves now: 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 44 can fly all day true
+  main: DIFFERS the whole wave restored: Vandal in 1 | saw: 1,2, counts agree
+  pic 3-main-cx-wave-restored.png
+  pic 3-main-wave-removed.png
+  main: same ✕ Wave: the day as it opened | saw: 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–end · 24 can fly
+= step 3 main: 13 pass, 9 fail
 # step 4 (branch) v1
   chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
   VL Warden,Echo,Torch,Quill (lands 18:10) | RU Hex,Ledger (17:20) | Ranger (appointment to 18:30) | desk to 19:00 Comet,Forge,Dash
@@ -164,6 +215,25 @@
   pic 4-branch-b1749.png
   PASS B 17:50: Hex Ledger named, Warden Echo Torch Quill Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 34 can fly = 34 names
   pic 4-branch-b1750.png
+  PASS B 18:30: Hex Ledger Ranger named, Warden Echo Torch Quill Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 35 can fly = 35 names
+  pic 4-branch-b1830.png
+  PASS B 18:40: Hex Ledger Ranger Warden Echo Torch Quill named, Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 39 can fly = 39 names
+  pic 4-branch-b1840.png
+  PASS B 19:00: Hex Ledger Ranger Warden Echo Torch Quill Comet Forge Dash named, Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-branch-b1900.png
+  PASS B 18:00: Hex Ledger named, Warden Echo Torch Quill Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 34 can fly = 34 names
+  pic 4-branch-b1800.png
+  PASS B 18:00: Hex Ledger Warden Echo Torch Quill named, Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 38 can fly = 38 names
+  pic 4-branch-vl-lands-earlier.png
+  PASS B 18:00: Warden Echo Torch Quill named, Hex Ledger Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 36 can fly = 36 names
+  pic 4-branch-ru-lands-later.png
+  PASS B 18:00: Warden Echo Torch Quill Hex Ledger named, Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 38 can fly = 38 names
+  pic 4-branch-ru-cancelled.png
+  PASS B 18:00: Warden Echo Torch Quill Cobra named, Vandal not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 39 can fly = 39 names
+  pic 4-branch-cobra-row-cx.png
+  PASS B cleared: Warden Echo Torch Quill Hex Ledger Comet Forge Dash Ranger Vandal Cobra named, nobody not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 44 can fly = 44 names
+  pic 4-branch-cleared.png
+= step 4 branch: 11 pass, 0 fail
 # step 4 (main) v1
   chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
   VL Warden,Echo,Torch,Quill (lands 18:10) | RU Hex,Ledger (17:20) | Ranger (appointment to 18:30) | desk to 19:00 Comet,Forge,Dash
@@ -171,3 +241,514 @@
   pic 4-main-b1749.png
   main: DIFFERS B 17:50: Hex Ledger named, Warden Echo Torch Quill Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Warden,Echo,Torch,Quill,Ranger,Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
   pic 4-main-b1750.png
+  main: DIFFERS B 18:30: Hex Ledger Ranger named, Warden Echo Torch Quill Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Warden,Echo,Torch,Quill,Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-b1830.png
+  main: DIFFERS B 18:40: Hex Ledger Ranger Warden Echo Torch Quill named, Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-b1840.png
+  main: same B 19:00: Hex Ledger Ranger Warden Echo Torch Quill Comet Forge Dash named, Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-b1900.png
+  main: DIFFERS B 18:00: Hex Ledger named, Warden Echo Torch Quill Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Warden,Echo,Torch,Quill,Ranger,Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-b1800.png
+  main: DIFFERS B 18:00: Hex Ledger Warden Echo Torch Quill named, Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Ranger,Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-vl-lands-earlier.png
+  main: DIFFERS B 18:00: Warden Echo Torch Quill named, Hex Ledger Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Hex,Ledger,Ranger,Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-ru-lands-later.png
+  main: DIFFERS B 18:00: Warden Echo Torch Quill Hex Ledger named, Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Ranger,Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-ru-cancelled.png
+  main: same B 18:00: Warden Echo Torch Quill Cobra named, Vandal not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 43 can fly = 43 names
+  pic 4-main-cobra-row-cx.png
+  main: same B cleared: Warden Echo Torch Quill Hex Ledger Comet Forge Dash Ranger Vandal Cobra named, nobody not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 44 can fly = 44 names
+  pic 4-main-cleared.png
+= step 4 main: 3 pass, 8 fail
+# step 5 pair (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  ["3.0.0 VL R B 12:45-14:10","3.0.1 RU R B 12:45-14:10","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10","3.2.0 AV R B 19:00-07:00","3.3.0 SC R B 07:00-13:00","3.3.1 SC R B 13:00-19:00"]
+  PASS nothing typed: Vandal only stands by; an SC MAIN shift holds its man, as on main | saw: Vandal: SC 1st 2nd AV, Piston: 2nd AV, Cobra: SC AV, counts agree
+  pic 5-branch-none.png
+  PASS AV B 19:00 alone flies | saw: Vandal: SC 1st 2nd, Piston: 2nd AV, Cobra: SC AV, counts agree
+  pic 5-branch-av-only.png
+  PASS SC late shift B 12:00 too: Cobra held 12:00-19:00, AV from 19:00 | saw: Vandal: SC 1st 2nd, Piston: 2nd AV, Cobra: AV, counts agree
+  pic 5-branch-both.png
+  PASS AV B 18:45: inside the SC's hours (07:00-19:00) and he inside AV's | saw: Vandal: 1st 2nd, Cobra: none, counts agree
+  pic 5-branch-cross.png
+  PASS SC ends 18:45 | saw: Vandal: SC 1st 2nd, Cobra: AV, counts agree
+  pic 5-branch-sc-ends-1845.png
+  PASS SC early shift B 06:00: Piston held 06:00-13:00 | saw: Vandal: 1st 2nd, Piston: 2nd AV, Cobra: none, counts agree
+  pic 5-branch-sc-early.png
+  PASS AV B 14:40 | saw: Vandal: 1st, Piston: 2nd AV, Cobra: none, counts agree
+  pic 5-branch-av-1440.png
+  PASS AV cleared: only stands by; SC still flies | saw: Vandal: SC 1st 2nd AV, Piston: 2nd AV, Cobra: AV, counts agree
+  pic 5-branch-av-cleared.png
+  PASS BB 20:00-23:00 B 19:15; AV not flying | saw: Trident: SC 1st 2nd, Cobra: AV BB, Vandal: SC 1st 2nd AV BB, counts agree
+  pic 5-branch-bb.png
+  PASS AV 19:00-19:10 B 18:45, BB from 19:15: each clear of the other | saw: Trident: SC 1st 2nd AV, Vandal: 1st 2nd BB, counts agree
+  pic 5-branch-bb-av-clear.png
+  PASS BB R 19:05: they now touch | saw: Trident: SC 1st 2nd, Vandal: 1st 2nd, Cobra: BB, counts agree
+  pic 5-branch-bb-av-touch.png
+= step 5 pair branch: 11 pass, 0 fail
+# step 5 pair (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  ["3.0.0 VL R B 12:45-14:10","3.0.1 RU R B 12:45-14:10","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10","3.2.0 AV R B 19:00-07:00","3.3.0 SC R B 07:00-13:00","3.3.1 SC R B 13:00-19:00"]
+  main: same nothing typed: Vandal only stands by; an SC MAIN shift holds its man, as on main | saw: Vandal: SC 1st 2nd AV, Piston: 2nd AV, Cobra: SC AV, counts agree
+  pic 5-main-none.png
+  main: same AV B 19:00 alone flies | saw: Vandal: SC 1st 2nd, Piston: 2nd AV, Cobra: SC AV, counts agree
+  pic 5-main-av-only.png
+  main: DIFFERS SC late shift B 12:00 too: Cobra held 12:00-19:00, AV from 19:00 | saw: Vandal: SC 1st 2nd, Piston: 2nd AV, Cobra: SC AV, (wanted AV), counts agree
+  pic 5-main-both.png
+  main: DIFFERS AV B 18:45: inside the SC's hours (07:00-19:00) and he inside AV's | saw: Vandal: SC 1st 2nd, (wanted 1st 2nd), Cobra: SC AV, (wanted none), counts agree
+  pic 5-main-cross.png
+  main: DIFFERS SC ends 18:45 | saw: Vandal: SC 1st 2nd, Cobra: SC AV, (wanted AV), counts agree
+  pic 5-main-sc-ends-1845.png
+  main: DIFFERS SC early shift B 06:00: Piston held 06:00-13:00 | saw: Vandal: SC 1st 2nd, (wanted 1st 2nd), Piston: 2nd AV, Cobra: SC AV, (wanted none), counts agree
+  pic 5-main-sc-early.png
+  main: DIFFERS AV B 14:40 | saw: Vandal: SC 1st 2nd, (wanted 1st), Piston: 2nd AV, Cobra: SC AV, (wanted none), counts agree
+  pic 5-main-av-1440.png
+  main: DIFFERS AV cleared: only stands by; SC still flies | saw: Vandal: SC 1st 2nd AV, Piston: 2nd AV, Cobra: SC AV, (wanted AV), counts agree
+  pic 5-main-av-cleared.png
+  main: DIFFERS BB 20:00-23:00 B 19:15; AV not flying | saw: Trident: SC 1st 2nd AV, (wanted SC 1st 2nd), Cobra: SC AV BB, (wanted AV BB), Vandal: SC 1st 2nd AV BB, counts agree
+  pic 5-main-bb.png
+  main: DIFFERS AV 19:00-19:10 B 18:45, BB from 19:15: each clear of the other | saw: Trident: SC 1st 2nd AV, Vandal: SC 1st 2nd BB, (wanted 1st 2nd BB), counts agree
+  pic 5-main-bb-av-clear.png
+  main: DIFFERS BB R 19:05: they now touch | saw: Trident: SC 1st 2nd AV, (wanted SC 1st 2nd), Vandal: SC 1st 2nd BB, (wanted 1st 2nd), Cobra: SC AV BB, (wanted BB), counts agree
+  pic 5-main-bb-av-touch.png
+= step 5 pair main: 2 pass, 9 fail
+# step 5 night (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  ["3.0.0 VL R B 12:45-14:10","3.0.1 RU R B 12:45-14:10","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10","3.2.0 AV R B18:45 19:00-20:30","3.3.0  R B 22:00-01:00"] 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–22:00 · 40 can fly | 4th wave 22:00–end · 44 can fly
+  PASS late wave 22:00-01:00; AV 19:00-20:30 B 18:45 | saw: Vandal: 1st 2nd LATE, Drifter: 1st 2nd AV, counts agree
+  pic 5-branch-late-clear.png
+  PASS AV ends 21:30, across the late wave's step | saw: Vandal: 1st 2nd, Drifter: 1st 2nd, counts agree
+  pic 5-branch-late-touch.png
+  PASS AV to 07:00 | saw: Vandal: 1st 2nd, Drifter: 1st 2nd, counts agree
+  pic 5-branch-late-av0700.png
+  PASS late wave 20:00-00:30, AV 23:30-05:00 B 22:00 | saw: Vandal: 1st 2nd, Drifter: 1st, counts agree
+  pic 5-branch-over-midnight.png
+  PASS late wave down 21:30, kit off 22:00 = his B | saw: Vandal: 1st 2nd LATE, Drifter: 1st AV, counts agree
+  pic 5-branch-down-by-b.png
+  PASS a minute later | saw: Vandal: 1st 2nd, Drifter: 1st, counts agree
+  pic 5-branch-down-by-b-1.png
+  PASS AV 01:00-07:00, B 23:00 the evening before | saw: Vandal: 1st 2nd LATE, Drifter: AV 1st, counts agree
+  pic 5-branch-evening-before.png
+  PASS that AV ends 10:00, inside the 1st (in 09:45) | saw: Vandal: 2nd LATE, Drifter: AV 1st, counts agree
+  pic 5-branch-evening-before-1000.png
+  1st wave · night am–09:45 · 37 can fly | 2nd wave 09:45–13:45 · 30 can fly | 3rd wave · night 13:45–20:00 · 23 can fly | 4th wave 20:00–end · 43 can fly
+= step 5 night branch: 8 pass, 0 fail
+# step 5 night (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  ["3.0.0 VL R B 12:45-14:10","3.0.1 RU R B 12:45-14:10","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10","3.2.0 AV R B18:45 19:00-20:30","3.3.0  R B 22:00-01:00"] 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–22:00 · 43 can fly | 4th wave 22:00–end · 44 can fly
+  main: DIFFERS late wave 22:00-01:00; AV 19:00-20:30 B 18:45 | saw: Vandal: 1st 2nd LATE, Drifter: 1st 2nd, (wanted 1st 2nd AV), counts agree
+  pic 5-main-late-clear.png
+  main: DIFFERS AV ends 21:30, across the late wave's step | saw: Vandal: 1st 2nd LATE, (wanted 1st 2nd), Drifter: 1st 2nd, counts agree
+  pic 5-main-late-touch.png
+  main: same AV to 07:00 | saw: Vandal: 1st 2nd, Drifter: 1st 2nd, counts agree
+  pic 5-main-late-av0700.png
+  main: DIFFERS late wave 20:00-00:30, AV 23:30-05:00 B 22:00 | saw: Vandal: 1st 2nd LATE, (wanted 1st 2nd), Drifter: 1st, counts agree
+  pic 5-main-over-midnight.png
+  main: same late wave down 21:30, kit off 22:00 = his B | saw: Vandal: 1st 2nd LATE, Drifter: 1st AV, counts agree
+  pic 5-main-down-by-b.png
+  main: DIFFERS a minute later | saw: Vandal: 1st 2nd LATE, (wanted 1st 2nd), Drifter: 1st AV, (wanted 1st), counts agree
+  pic 5-main-down-by-b-1.png
+  main: same AV 01:00-07:00, B 23:00 the evening before | saw: Vandal: 1st 2nd LATE, Drifter: AV 1st, counts agree
+  pic 5-main-evening-before.png
+  main: same that AV ends 10:00, inside the 1st (in 09:45) | saw: Vandal: 2nd LATE, Drifter: AV 1st, counts agree
+  pic 5-main-evening-before-1000.png
+  1st wave · night am–09:45 · 37 can fly | 2nd wave 09:45–13:45 · 30 can fly | 3rd wave · night 13:45–20:00 · 23 can fly | 4th wave 20:00–end · 43 can fly
+= step 5 night main: 4 pass, 4 fail
+# step 6 week (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS the board, B 18:45: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-branch-week-board.png
+  PASS the week shows the same: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-branch-week-week-1845.png
+  PASS board and week: every name and count the same | saw: compared
+  PASS typed on the week, B 16:00: Vandal in 1 | saw: 1, counts agree
+  pic 6-branch-week-week-1600.png
+  PASS typed on the week, R 14:00: Vandal in none | saw: none, counts agree
+  pic 6-branch-week-week-r1400.png
+  PASS the page's own Undo: Vandal in 1 | saw: 1, counts agree
+  PASS Redo: Vandal in none | saw: none, counts agree
+  PASS open: Vandal in 1 | saw: 1, counts agree
+  PASS folded: its counts are the open strip's | saw: ⠿ AVAILABLE CREW 20 ALL DAY · +11 1ST WAVE · +3 NIGHT · +12 NIGHT · 1 SANS OFFERING ⌄
+  pic 6-branch-week-folded.png
+  PASS folded: the count moves as B is typed (he joins the 2nd wave) | saw: ⠿ AVAILABLE CREW 20 ALL DAY · +11 1ST WAVE · +4 NIGHT · +20 NIGHT · 1 SANS OFFERING ⌄
+  pic 6-branch-week-folded-1845.png
+  PASS opened again: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-branch-week-week-open-again.png
+  PASS the strip as it first read | saw: compared
+  PASS after a reload: Vandal in 1,2 | saw: 1,2, counts agree
+  PASS after a reload the same, name for name | saw: compared
+= step 6 week branch: 14 pass, 0 fail
+# step 6 phone (branch) v1
+  webkit 26.5, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  webkit 26.5, 402 wide
+  PASS the board, B 18:45: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-branch-phone-board.png
+  PASS the week shows the same: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-branch-phone-week-1845.png
+  PASS board and week: every name and count the same | saw: compared
+  PASS typed on the week, B 16:00: Vandal in 1 | saw: 1, counts agree
+  pic 6-branch-phone-week-1600.png
+  PASS typed on the week, R 14:00: Vandal in none | saw: none, counts agree
+  pic 6-branch-phone-week-r1400.png
+  PASS the page's own Undo: Vandal in 1 | saw: 1, counts agree
+  PASS Redo: Vandal in none | saw: none, counts agree
+  PASS open: Vandal in 1 | saw: 1, counts agree
+  PASS folded: its counts are the open strip's | saw: ⠿ AVAILABLE CREW 20 ALL DAY · +11 1ST WAVE · +3 NIGHT · +12 NIGHT · 1 SANS OFFERING ⌄
+  pic 6-branch-phone-folded.png
+  PASS folded: the count moves as B is typed (he joins the 2nd wave) | saw: ⠿ AVAILABLE CREW 20 ALL DAY · +11 1ST WAVE · +4 NIGHT · +20 NIGHT · 1 SANS OFFERING ⌄
+  pic 6-branch-phone-folded-1845.png
+  PASS opened again: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-branch-phone-week-open-again.png
+  PASS the strip as it first read | saw: compared
+  PASS after a reload: Vandal in 1,2 | saw: 1,2, counts agree
+  PASS after a reload the same, name for name | saw: compared
+= step 6 phone branch: 14 pass, 0 fail
+# step 6 plan (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS Plan A, B 18:45: Vandal in 1,2 | saw: 1,2, counts agree
+  now on: Plan B
+▾
+  PASS Plan B, B 16:00: Vandal in 1 | saw: 1, counts agree
+  pic 6-branch-plan-plan-b.png
+  pic 6-branch-plan-menu.png
+  now on: Plan A
+▾
+  PASS back on Plan A, B 18:45: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-branch-plan-plan-a-again.png
+  PASS Plan B again, B 16:00: Vandal in 1 | saw: 1, counts agree
+  PASS the week, on Plan B: Vandal in 1 | saw: 1, counts agree
+  pic 6-branch-plan-plan-b-week.png
+  PASS after a reload, still Plan B: Vandal in 1 | saw: 1, counts agree
+= step 6 plan branch: 6 pass, 0 fail
+# step 6 publish (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS draft, B 18:45: Vandal in 1,2 | saw: 1,2, counts agree
+  chip: ORIG
+  PASS published: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-branch-publish-published.png
+  PASS a change waiting on the published day, B 16:00: Vandal in 1 | saw: 1, counts agree
+  pic 6-branch-publish-pending.png
+  a look at the published version: no Available crew panel
+  pic 6-branch-publish-look.png
+  PASS back on the working copy: Vandal in 1 | saw: 1, counts agree
+  chip: AL1
+  PASS amendment out, B 16:00: Vandal in 1 | saw: 1, counts agree
+  pic 6-branch-publish-al1.png
+  PASS the week after the amendment: Vandal in 1 | saw: 1, counts agree
+  pic 6-branch-publish-al1-week.png
+  PASS after a reload: Vandal in 1 | saw: 1, counts agree
+  View-only Sched has 0 Available crew panels
+= step 6 publish branch: 7 pass, 0 fail
+# step 6 week (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  main: same the board, B 18:45: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-main-week-board.png
+  main: same the week shows the same: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-main-week-week-1845.png
+  main: same board and week: every name and count the same | saw: compared
+  main: DIFFERS typed on the week, B 16:00: Vandal in 1 | saw: 1,2, counts agree
+  pic 6-main-week-week-1600.png
+  main: DIFFERS typed on the week, R 14:00: Vandal in none | saw: 1,2, counts agree
+  pic 6-main-week-week-r1400.png
+  main: DIFFERS the page's own Undo: Vandal in 1 | saw: 1,2, counts agree
+  main: DIFFERS Redo: Vandal in none | saw: 1,2, counts agree
+  main: DIFFERS open: Vandal in 1 | saw: 1,2, counts agree
+  main: same folded: its counts are the open strip's | saw: ⠿ AVAILABLE CREW 20 ALL DAY · +11 1ST WAVE · +4 NIGHT · +23 NIGHT · 1 SANS OFFERING ⌄
+  pic 6-main-week-folded.png
+  main: DIFFERS folded: the count moves as B is typed (he joins the 2nd wave) | saw: ⠿ AVAILABLE CREW 20 ALL DAY · +11 1ST WAVE · +4 NIGHT · +23 NIGHT · 1 SANS OFFERING ⌄
+  pic 6-main-week-folded-1845.png
+  main: same opened again: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 6-main-week-week-open-again.png
+  main: same the strip as it first read | saw: compared
+  main: same after a reload: Vandal in 1,2 | saw: 1,2, counts agree
+  main: same after a reload the same, name for name | saw: compared
+= step 6 week main: 8 pass, 6 fail
+# step 7 plain (branch) days 012 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-branch-plain-day2-list-jet.png
+  pic 7-branch-plain-day2-allavail.png
+  pic 7-branch-plain-day2-figures.png
+  written: 9 9 9 readings a day
+# step 7 plain (branch) days 34 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-branch-plain-day4-allavail.png
+  pic 7-branch-plain-day4-figures.png
+  written: 9 7 readings a day
+# step 7 plain (main) days 012 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-main-plain-day2-list-jet.png
+  pic 7-main-plain-day2-allavail.png
+  pic 7-main-plain-day2-figures.png
+  written: 9 9 9 readings a day
+# step 7 plain (main) days 34 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-main-plain-day4-allavail.png
+  pic 7-main-plain-day4-figures.png
+  written: 9 7 readings a day
+# step 7 avalon (branch) days 012 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-branch-avalon-day2-strip.png
+  pic 7-branch-avalon-day2-list-jet.png
+  pic 7-branch-avalon-day2-list-2.2.0.0.p.png
+  pic 7-branch-avalon-day2-list-2.2.0.0.w.png
+  pic 7-branch-avalon-day2-list-2.2.0.2.p.png
+  pic 7-branch-avalon-day2-allavail.png
+  pic 7-branch-avalon-day2-figures.png
+  written: 14 14 14 readings a day
+# step 7 avalon (branch) days 34 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-branch-avalon-day4-strip.png
+  pic 7-branch-avalon-day4-list-jet.png
+  pic 7-branch-avalon-day4-list-4.0.0.0.p.png
+  pic 7-branch-avalon-day4-list-4.0.0.0.w.png
+  pic 7-branch-avalon-day4-list-4.0.0.2.p.png
+  pic 7-branch-avalon-day4-allavail.png
+  pic 7-branch-avalon-day4-figures.png
+  written: 14 14 readings a day
+# step 7 avalon (main) days 012 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-main-avalon-day2-strip.png
+  pic 7-main-avalon-day2-list-jet.png
+  pic 7-main-avalon-day2-list-2.2.0.0.p.png
+  pic 7-main-avalon-day2-list-2.2.0.0.w.png
+  pic 7-main-avalon-day2-list-2.2.0.2.p.png
+  pic 7-main-avalon-day2-allavail.png
+  pic 7-main-avalon-day2-figures.png
+  written: 14 14 14 readings a day
+# step 7 avalon (main) days 34 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-main-avalon-day4-strip.png
+  pic 7-main-avalon-day4-list-jet.png
+  pic 7-main-avalon-day4-list-4.0.0.0.p.png
+  pic 7-main-avalon-day4-list-4.0.0.0.w.png
+  pic 7-main-avalon-day4-list-4.0.0.2.p.png
+  pic 7-main-avalon-day4-allavail.png
+  pic 7-main-avalon-day4-figures.png
+  written: 14 14 readings a day
+# step 7 scbb (branch) days 012 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-branch-scbb-day2-strip.png
+  pic 7-branch-scbb-day2-list-jet.png
+  pic 7-branch-scbb-day2-list-2.2.0.0.p.png
+  pic 7-branch-scbb-day2-list-2.2.1.0.w.png
+  pic 7-branch-scbb-day2-list-2.3.0.0.p.png
+  pic 7-branch-scbb-day2-allavail.png
+  pic 7-branch-scbb-day2-figures.png
+  written: 12 12 12 readings a day
+# step 7 scbb (branch) days 34 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-branch-scbb-day4-strip.png
+  pic 7-branch-scbb-day4-list-jet.png
+  pic 7-branch-scbb-day4-list-4.0.0.0.p.png
+  pic 7-branch-scbb-day4-list-4.0.1.0.w.png
+  pic 7-branch-scbb-day4-list-4.1.0.0.p.png
+  pic 7-branch-scbb-day4-allavail.png
+  pic 7-branch-scbb-day4-figures.png
+  written: 12 12 readings a day
+# step 7 scbb (main) days 012 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-main-scbb-day2-strip.png
+  pic 7-main-scbb-day2-list-jet.png
+  pic 7-main-scbb-day2-list-2.2.0.0.p.png
+  pic 7-main-scbb-day2-list-2.2.1.0.w.png
+  pic 7-main-scbb-day2-list-2.3.0.0.p.png
+  pic 7-main-scbb-day2-allavail.png
+  pic 7-main-scbb-day2-figures.png
+  written: 12 12 12 readings a day
+# step 7 scbb (main) days 34 v2
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  pic 7-main-scbb-day4-strip.png
+  pic 7-main-scbb-day4-list-jet.png
+  pic 7-main-scbb-day4-list-4.0.0.0.p.png
+  pic 7-main-scbb-day4-list-4.0.1.0.w.png
+  pic 7-main-scbb-day4-list-4.1.0.0.p.png
+  pic 7-main-scbb-day4-allavail.png
+  pic 7-main-scbb-day4-figures.png
+  written: 12 12 readings a day
+# step 7 compared: plain
+  PASS Mon: 9 readings the same (strip, list, warn, list for new jet 0.0.0.2.p, list for new jet 0.0.0.2.w, allavailCount, allavail, figures, weekStrip) | saw: strip 15/31 + 11 all day; ALL AVAIL 43; 17 warnings
+  PASS Tue: 9 readings the same (strip, list, warn, list for new jet 1.0.0.2.p, list for new jet 1.0.0.2.w, allavailCount, allavail, figures, weekStrip) | saw: strip 30/33 + 22 all day; ALL AVAIL 43; 5 warnings
+  PASS Wed: 9 readings the same (strip, list, warn, list for new jet 2.0.0.2.p, list for new jet 2.0.0.2.w, allavailCount, allavail, figures, weekStrip) | saw: strip 33/27 + 27 all day; ALL AVAIL 48; 10 warnings
+  PASS Thu: 9 readings the same (strip, list, warn, list for new jet 3.0.0.2.p, list for new jet 3.0.0.2.w, allavailCount, allavail, figures, weekStrip) | saw: strip 31/24 + 21 all day; ALL AVAIL 46; 7 warnings
+  PASS Fri: 7 readings the same (strip, list, warn, allavailCount, allavail, figures, weekStrip) | saw: strip  + 41 all day; ALL AVAIL 43; 1 warnings
+= step 7 plain: 5 pass, 0 fail
+# step 7 compared: avalon
+  PASS Mon: 14 readings the same (strip, list, warn, list for new jet 0.0.0.2.p, list for new jet 0.0.0.2.w, list for 0.2.0.0.p, list for 0.2.0.0.w, list for 0.2.0.2.p, strip, Vandal standing by, list, Vandal standing by, allavailCount, allavail, figures, weekStrip) | saw: strip 15/31/35 + 11 all day; ALL AVAIL 43; 17 warnings
+  PASS Tue: 14 readings the same (strip, list, warn, list for new jet 1.0.0.2.p, list for new jet 1.0.0.2.w, list for 1.2.0.0.p, list for 1.2.0.0.w, list for 1.2.0.2.p, strip, Vandal standing by, list, Vandal standing by, allavailCount, allavail, figures, weekStrip) | saw: strip 30/33/44 + 22 all day; ALL AVAIL 43; 5 warnings
+  PASS Wed: 14 readings the same (strip, list, warn, list for new jet 2.0.0.2.p, list for new jet 2.0.0.2.w, list for 2.2.0.0.p, list for 2.2.0.0.w, list for 2.2.0.2.p, strip, Vandal standing by, list, Vandal standing by, allavailCount, allavail, figures, weekStrip) | saw: strip 33/27/43 + 27 all day; ALL AVAIL 48; 10 warnings
+  PASS Thu: 14 readings the same (strip, list, warn, list for new jet 3.0.0.2.p, list for new jet 3.0.0.2.w, list for 3.2.0.0.p, list for 3.2.0.0.w, list for 3.2.0.2.p, strip, Vandal standing by, list, Vandal standing by, allavailCount, allavail, figures, weekStrip) | saw: strip 31/24/44 + 21 all day; ALL AVAIL 46; 7 warnings
+  PASS Fri: 14 readings the same (strip, list, warn, list for new jet 4.0.0.4.p, list for new jet 4.0.0.4.w, list for 4.0.0.0.p, list for 4.0.0.0.w, list for 4.0.0.2.p, strip, Vandal standing by, list, Vandal standing by, allavailCount, allavail, figures, weekStrip) | saw: strip 41 + 41 all day; ALL AVAIL 43; 1 warnings
+= step 7 avalon: 5 pass, 0 fail
+# step 7 compared: scbb
+  PASS Mon: 12 readings the same (strip, list, warn, list for new jet 0.0.0.2.p, list for new jet 0.0.0.2.w, list for 0.2.0.0.p, list for 0.2.1.0.w, list for 0.3.0.0.p, allavailCount, allavail, figures, weekStrip) | saw: strip 35/17/31/35 + 11 all day; ALL AVAIL 43; 17 warnings
+    Tue list for 1.2.1.0.w: branch only ["casper [rpuck no haswhy] 1 R Outlaw C crew rest — not clear until 10:45 ~ crew rest — not clear until 10:45 ~ Outlaw — crew rest — not clear until 10:45","casper [puck sm warn hard boxred] 0.45 R Outlaw C ~  ~ Outlaw · C · ops wingman · Crew rest breach (<12h)","freak [rpuck no haswhy] 1 Echo IW crew rest — not clear until 11:10 ~ crew rest — not clear until 11:10 ~ Echo — crew rest — not clear until 11:10","freak [puck r sm] 0.45 Echo IW ~  ~ Echo · IW · instructor WSO · SXO"]
+    Tue list for 1.2.1.0.w: main only ["casper [rpuck ] 1 R Outlaw C ~  ~ Outlaw","casper [puck sm warn hard boxred] 1 R Outlaw C ~  ~ Outlaw · C · ops wingman · Crew rest breach (<12h)","freak [rpuck ] 1 Echo IW ~  ~ Echo","freak [puck r sm] 1 Echo IW ~  ~ Echo · IW · instructor WSO · SXO"]
+  FAIL Tue: 12 readings the same (strip, list, warn, list for new jet 1.0.0.2.p, list for new jet 1.0.0.2.w, list for 1.2.0.0.p, list for 1.2.1.0.w, list for 1.3.0.0.p, allavailCount, allavail, figures, weekStrip) | saw: differ: list for 1.2.1.0.w
+  PASS Wed: 12 readings the same (strip, list, warn, list for new jet 2.0.0.2.p, list for new jet 2.0.0.2.w, list for 2.2.0.0.p, list for 2.2.1.0.w, list for 2.3.0.0.p, allavailCount, allavail, figures, weekStrip) | saw: strip 43/33/27/43 + 27 all day; ALL AVAIL 48; 10 warnings
+  PASS Thu: 12 readings the same (strip, list, warn, list for new jet 3.0.0.2.p, list for new jet 3.0.0.2.w, list for 3.2.0.0.p, list for 3.2.1.0.w, list for 3.3.0.0.p, allavailCount, allavail, figures, weekStrip) | saw: strip 38/31/24/44 + 21 all day; ALL AVAIL 46; 7 warnings
+  PASS Fri: 12 readings the same (strip, list, warn, list for new jet 4.0.0.4.p, list for new jet 4.0.0.4.w, list for 4.0.0.0.p, list for 4.0.1.0.w, list for 4.1.0.0.p, allavailCount, allavail, figures, weekStrip) | saw: strip 41/45 + 41 all day; ALL AVAIL 43; 1 warnings
+= step 7 scbb: 4 pass, 1 fail
+# step 8a (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS B 18:45: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+  SEEN its END cleared: Vandal 1,2,3 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 41 can fly
+  pic 8a-branch-end-blank.png
+  SEEN its START cleared: Vandal 1,2 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–end · 24 can fly
+  pic 8a-branch-start-blank.png
+  PASS START typed again: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+  SEEN B 20:00, past the START of 19:00: Vandal 1,2 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 43 can fly
+  pic 8a-branch-b-past-start.png
+  warnings: []
+  SEEN B 25:00, no time: Vandal 1,2 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 43 can fly
+  pic 8a-branch-b-nonsense.png
+  the box reads 20:00
+  PASS B 1845: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+  PASS B = START: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+= step 8a branch: 4 pass, 0 fail
+# step 8b (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  SEEN AVALON 13:45 (B 13:40) beside the 2nd wave, in at 13:45: Vandal none; Warden 1,2; Drifter 1,2,3 | 1st wave am–13:45 · 30 can fly | 2nd wave · night 13:45–13:45 · 33 can fly | 3rd wave · night 13:45–end · 23 can fly
+  pic 8b-branch-same-minute.png
+  PASS his line ends 15:30; the 2nd is in 13:45 still: Vandal in none | saw: Vandal none, counts agree
+  PASS AV B 14:40, clear of the 1st: Vandal in 1 | saw: Vandal 1, counts agree
+  grips at 1407 and 669
+  pic 8b-branch-mid-drag.png
+  waves after the drag: 3.0.0 AV | 3.1.0 VL | 3.1.1 RU | 3.2.0 VL | 3.2.1 RU
+  PASS the AVALON dragged to the top of the day | saw: 3.0.0 AV
+  PASS the strip is the same, name for name | saw: compared
+  pic 8b-branch-dragged.png
+  PASS Undo: the same | saw: compared
+= step 8b branch: 5 pass, 0 fail
+# step 8c (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS Vandal on a flying AVALON (B 19:00) and an SC MAIN shift 13:00-19:00 that only stands by: Vandal in none | saw: Vandal none, counts agree
+  pic 8c-branch-av-and-sc.png
+  PASS that SC shift starts 14:40: the 1st wave is clear: Vandal in 2 | saw: Vandal 2, counts agree
+  pic 8c-branch-sc-1440.png
+  PASS his SC row cancelled: Vandal in 1,2,3 | saw: Vandal 1,2,3, counts agree
+  pic 8c-branch-sc-row-cx.png
+  PASS after "+" on a duty block, nobody on it: Vandal in 1,2,3 | saw: Vandal 1,2,3, counts agree
+= step 8c branch: 4 pass, 0 fail
+# step 8d (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS a SPARE row's back seat flies too: Vandal in 1; Cutter in 1 | saw: Vandal 1; Cutter 1, counts agree
+  pic 8d-branch-spare-back-seat.png
+  PASS a fifth jet added, Cobra in it: Vandal in 1; Cutter in 1; Cobra in 1 | saw: Vandal 1; Cutter 1; Cobra 1, counts agree
+  pic 8d-branch-fifth-jet.png
+  PASS Vandal's row deleted: he is free: Vandal in 1,2,3; Cutter in 1; Cobra in 1 | saw: Vandal 1,2,3; Cutter 1; Cobra 1, counts agree
+  pic 8d-branch-row-deleted.png
+  PASS Undo: Vandal in 1; Cutter in 1; Cobra in 1 | saw: Vandal 1; Cutter 1; Cobra 1, counts agree
+  PASS the 1st wave removed: 2nd, AV left: Vandal in none; Cutter in none; Drifter in 1,2; Blade in 1,2 | saw: Vandal none; Cutter none; Drifter 1,2; Blade 1,2, counts agree
+  pic 8d-branch-first-wave-removed.png
+  PASS the AVALON, now second, B 18:40: Vandal in 1; Cutter in 1; Cobra in 1 | saw: Vandal 1; Cutter 1; Cobra 1, counts agree
+  PASS two Undos: the 1st wave back: Vandal in 1; Cutter in 1; Cobra in 1 | saw: Vandal 1; Cutter 1; Cobra 1, counts agree
+  pic 8d-branch-undone.png
+= step 8d branch: 7 pass, 0 fail
+# step 8e (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS the 2nd wave as a flying wave, VL with B 15:00: Warden in 1; Hex in 1 | saw: Warden 1; Hex 1, counts agree
+  pic 8e-branch-flying.png
+  PASS its title typed AVALON: VL (B 15:00-18:10) flies, RU (16:45-18:10) only stands by: Warden in 1; Hex in 1,2 | saw: Warden 1; Hex 1,2, counts agree
+  pic 8e-branch-turned.png
+  PASS turned back: Warden in 1; Hex in 1 | saw: Warden 1; Hex 1, counts agree
+  pic 8e-branch-turned-back.png
+  PASS every name as before the turn | saw: compared
+= step 8e branch: 4 pass, 0 fail
+# step 8f (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS B 18:45, kit off 30 minutes after landing: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+  dekit box reads 45 min
+  pic 8f-branch-logic.png
+  PASS kit off 45 minutes: the 2nd is down 18:55: Vandal in 1 | saw: Vandal 1, counts agree
+  pic 8f-branch-dekit-45.png
+= step 8f branch: 2 pass, 0 fail
+# step 8g (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS Friday, an AVALON alone, B 18:00: Vandal in none; Drifter in 1 | saw: Vandal none; Drifter 1, counts agree
+  pic 8g-branch-friday.png
+  PASS a flying wave 12:00-17:30 added: Vandal in 1; Drifter in 1,2 | saw: Vandal 1; Drifter 1,2, counts agree
+  pic 8g-branch-friday-wave.png
+  PASS landing 17:31: Vandal in none; Drifter in 1,2 | saw: Vandal none; Drifter 1,2, counts agree
+  PASS it is removed again: Vandal in none; Drifter in 1 | saw: Vandal none; Drifter 1, counts agree
+  SEEN Saturday, a BB with a B and no START or END: Vandal none | 
+  pic 8g-branch-saturday-bb.png
+  PASS its hours typed: Vandal in none; Drifter in 1 | saw: Vandal none; Drifter 1, counts agree
+  pic 8g-branch-saturday-bb-hours.png
+= step 8g branch: 5 pass, 0 fail
+# step 8h (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS AV 14:00-15:30 B 13:35; the 2nd in 13:45: Vandal in 1 | saw: Vandal 1, counts agree
+  pic 8h-branch-in-1345.png
+  groups: 1st wave am–14:00 · 31 can fly | 2nd wave · night 14:00–16:45 · 36 can fly | 3rd wave · night 16:45–end · 34 can fly
+  PASS its in-time lines taken away: it starts at its first step, 15:45: Vandal in 1,3 | saw: Vandal 1,3, counts agree
+  pic 8h-branch-in-none.png
+  PASS a rally 15:00 on VL: Vandal in 1 | saw: Vandal 1, counts agree
+  pic 8h-branch-rally-1500.png
+  PASS that rally 15:30: Vandal in 1,3 | saw: Vandal 1,3, counts agree
+  pic 8h-branch-rally-1530.png
+= step 8h branch: 4 pass, 0 fail
+# step 8a (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  main: same B 18:45: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+  SEEN its END cleared: Vandal 1,2,3 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 44 can fly
+  pic 8a-main-end-blank.png
+  SEEN its START cleared: Vandal 1,2 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–end · 24 can fly
+  pic 8a-main-start-blank.png
+  main: same START typed again: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+  SEEN B 20:00, past the START of 19:00: Vandal 1,2 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 43 can fly
+  pic 8a-main-b-past-start.png
+  warnings: []
+  SEEN B 25:00, no time: Vandal 1,2 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 43 can fly
+  pic 8a-main-b-nonsense.png
+  the box reads 20:00
+  main: same B 1845: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+  main: same B = START: Vandal in 1,2 | saw: Vandal 1,2, counts agree
+= step 8a main: 4 pass, 0 fail
+# step 8b (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  SEEN AVALON 13:45 (B 13:40) beside the 2nd wave, in at 13:45: Vandal 1,2; Warden 1,2; Drifter 1,2,3 | 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–13:45 · 34 can fly | 3rd wave · night 13:45–end · 23 can fly
+  pic 8b-main-same-minute.png
+  main: DIFFERS his line ends 15:30; the 2nd is in 13:45 still: Vandal in none | saw: Vandal 1,2, counts agree
+  main: DIFFERS AV B 14:40, clear of the 1st: Vandal in 1 | saw: Vandal 1,2, counts agree
+  grips at 1407 and 669
+  pic 8b-main-mid-drag.png
+  waves after the drag: 3.0.0 AV | 3.1.0 VL | 3.1.1 RU | 3.2.0 VL | 3.2.1 RU
+  main: same the AVALON dragged to the top of the day | saw: 3.0.0 AV
+  main: same the strip is the same, name for name | saw: compared
+  pic 8b-main-dragged.png
+  main: same Undo: the same | saw: compared
+= step 8b main: 3 pass, 2 fail
+# finding 1 (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  crew-rest warnings before: ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h. ✕"]
+  ["1.0.0 VL R B 08:40-10:05","1.0.1 RU R B 09:40-11:05","1.1.0 VL R B 14:40-16:05","1.1.1 RU R B 14:40-16:05","1.2.0 SC R B 07:00-13:00","1.2.1 SC R B 13:00-19:00"]
+  seat 1.2.0.0.p picked, struck for crew rest: ["Forge IP crew rest — not clear until 09:30","R Outlaw C crew rest — not clear until 10:45","Piston IP crew rest — not clear until 10:45","Saber IP crew rest — not clear until 11:10","Bolt C crew rest — not clear until 09:30"]
+  pic f1-branch-seat-1.2.0.0.p.png
+  seat 1.2.0.0.w picked, struck for crew rest: ["Forge IP crew rest — not clear until 09:30","R Outlaw C crew rest — not clear until 10:45","Piston IP crew rest — not clear until 10:45","Saber IP crew rest — not clear until 11:10","Echo IW crew rest — not clear until 11:10","Relay IW crew rest — not clear until 10:45","Scope IW crew rest — not clear until 09:30","Wisp C crew rest — not clear until 10:45","Bolt C crew rest — not clear until 09:30"]
+  pic f1-branch-seat-1.2.0.0.w.png
+  seat 1.2.1.0.p picked, struck for crew rest: ["R Outlaw C crew rest — not clear until 10:45"]
+  pic f1-branch-seat-1.2.1.0.p.png
+  seat 1.2.1.0.w picked, struck for crew rest: ["R Outlaw C crew rest — not clear until 10:45","Echo IW crew rest — not clear until 11:10"]
+  pic f1-branch-seat-1.2.1.0.w.png
+  Outlaw placed 13:00-19:00, crew-rest warnings: ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h. ✕"]
+  pic f1-branch-outlaw-placed.png
+  Echo placed too: ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h. ✕","Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. Day starts 09:30 (Sim EP-5), before report 13:00: 10h20 rest, needs 12h. ✕"]
+  the next MAIN seat, with those two seated: []
+  pic f1-branch-next-seat.png
+# finding 1 (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  crew-rest warnings before: ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h. ✕"]
+  ["1.0.0 VL R B 08:40-10:05","1.0.1 RU R B 09:40-11:05","1.1.0 VL R B 14:40-16:05","1.1.1 RU R B 14:40-16:05","1.2.0 SC R B 07:00-13:00","1.2.1 SC R B 13:00-19:00"]
+  seat 1.2.0.0.p picked, struck for crew rest: ["Forge IP crew rest — not clear until 09:30","R Outlaw C crew rest — not clear until 10:45","Piston IP crew rest — not clear until 10:45","Saber IP crew rest — not clear until 11:10","Bolt C crew rest — not clear until 09:30"]
+  pic f1-main-seat-1.2.0.0.p.png
+  seat 1.2.0.0.w picked, struck for crew rest: ["Forge IP crew rest — not clear until 09:30","R Outlaw C crew rest — not clear until 10:45","Piston IP crew rest — not clear until 10:45","Saber IP crew rest — not clear until 11:10","Echo IW crew rest — not clear until 11:10","Relay IW crew rest — not clear until 10:45","Scope IW crew rest — not clear until 09:30","Wisp C crew rest — not clear until 10:45","Bolt C crew rest — not clear until 09:30"]
+  pic f1-main-seat-1.2.0.0.w.png
+  seat 1.2.1.0.p picked, struck for crew rest: []
+  pic f1-main-seat-1.2.1.0.p.png
+  seat 1.2.1.0.w picked, struck for crew rest: []
+  pic f1-main-seat-1.2.1.0.w.png
+  Outlaw placed 13:00-19:00, crew-rest warnings: ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h. ✕"]
+  pic f1-main-outlaw-placed.png
+  Echo placed too: ["Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. SC PM starts 06:00: 7h15 rest, needs 12h. ✕","Echo — Crew rest: Monday landed 21:10 + 2h debrief (assumed) → ended 23:10 → clear 11:10. Day starts 09:30 (Sim EP-5), before report 13:00: 10h20 rest, needs 12h. ✕"]
+  the next MAIN seat, with those two seated: []
+  pic f1-main-next-seat.png
