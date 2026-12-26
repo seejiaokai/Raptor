@@ -1,0 +1,173 @@
+# step 1 (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  {"lines":["3.0.0 VL R B 12:45-14:10","3.0.1 RU R B 12:45-14:10","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10"],"it":["3|0|0 09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","3|0|1 09:45H: FIRST WAVE RU IN TIME + WX/NOTAMS","3|1|0 13:45H: NIGHT WAVE VL IN TIME + WX/NOTAMS","3|1|1 13:45H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]}
+  waves: 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 44 can fly
+  PASS nothing typed: only stands by, in every wave | saw: 1,2,3
+  PASS B 18:45: Vandal in 1,2 | saw: 1,2 counts agree
+  pic 1-branch-b1845-after-2nd.png
+  PASS B 18:45: the same after a reload | saw: 1,2
+  PASS B 18:40: Vandal in 1,2 | saw: 1,2 counts agree
+  pic 1-branch-b1840-at-kit-off.png
+  PASS B 18:40: the same after a reload | saw: 1,2
+  PASS B 18:39: Vandal in 1 | saw: 1 counts agree
+  pic 1-branch-b1839-a-minute-inside.png
+  PASS B 18:39: the same after a reload | saw: 1
+  PASS B 16:00: Vandal in 1 | saw: 1 counts agree
+  pic 1-branch-b1600-inside-2nd.png
+  PASS B 16:00: the same after a reload | saw: 1
+  PASS B 14:40: Vandal in 1 | saw: 1 counts agree
+  pic 1-branch-b1440-at-1st-kit-off.png
+  PASS B 14:40: the same after a reload | saw: 1
+  PASS B 14:39: Vandal in none | saw: none counts agree
+  pic 1-branch-b1439-both-out.png
+  PASS B 14:39: the same after a reload | saw: none
+  PASS B 13:30: Vandal in none | saw: none counts agree
+  pic 1-branch-b1330-before-2nd-in.png
+  PASS B 13:30: the same after a reload | saw: none
+  ["3.0.0 VL R B 12:45-13:05","3.0.1 RU R B 12:45-13:05","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10","3.2.0 AV R B13:30 19:00-07:00"]
+  PASS B 13:40: Vandal in 1 | saw: 1 counts agree
+  pic 1-branch-b1340-1st-down-2nd-not-in.png
+  PASS B 13:40: the same after a reload | saw: 1
+  PASS B 08:00: Vandal in none | saw: none counts agree
+  pic 1-branch-b0800-before-all.png
+  PASS B 08:00: the same after a reload | saw: none
+= step 1 branch: 19 pass, 0 fail
+# step 1 (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  {"lines":["3.0.0 VL R B 12:45-14:10","3.0.1 RU R B 12:45-14:10","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10"],"it":["3|0|0 09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","3|0|1 09:45H: FIRST WAVE RU IN TIME + WX/NOTAMS","3|1|0 13:45H: NIGHT WAVE VL IN TIME + WX/NOTAMS","3|1|1 13:45H: NIGHT WAVE RU IN TIME + WX/NOTAMS"]}
+  waves: 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 44 can fly
+  main: same nothing typed: only stands by, in every wave | saw: 1,2,3
+  main: same B 18:45: Vandal in 1,2 | saw: 1,2 counts agree
+  pic 1-main-b1845-after-2nd.png
+  main: same B 18:45: the same after a reload | saw: 1,2
+  main: same B 18:40: Vandal in 1,2 | saw: 1,2 counts agree
+  pic 1-main-b1840-at-kit-off.png
+  main: same B 18:40: the same after a reload | saw: 1,2
+  main: DIFFERS B 18:39: Vandal in 1 | saw: 1,2 counts agree
+  pic 1-main-b1839-a-minute-inside.png
+  main: same B 18:39: the same after a reload | saw: 1,2
+  main: DIFFERS B 16:00: Vandal in 1 | saw: 1,2 counts agree
+  pic 1-main-b1600-inside-2nd.png
+  main: same B 16:00: the same after a reload | saw: 1,2
+  main: DIFFERS B 14:40: Vandal in 1 | saw: 1,2 counts agree
+  pic 1-main-b1440-at-1st-kit-off.png
+  main: same B 14:40: the same after a reload | saw: 1,2
+  main: DIFFERS B 14:39: Vandal in none | saw: 1,2 counts agree
+  pic 1-main-b1439-both-out.png
+  main: same B 14:39: the same after a reload | saw: 1,2
+  main: DIFFERS B 13:30: Vandal in none | saw: 1,2 counts agree
+  pic 1-main-b1330-before-2nd-in.png
+  main: same B 13:30: the same after a reload | saw: 1,2
+  ["3.0.0 VL R B 12:45-13:05","3.0.1 RU R B 12:45-13:05","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10","3.2.0 AV R B13:30 19:00-07:00"]
+  main: DIFFERS B 13:40: Vandal in 1 | saw: 1,2 counts agree
+  pic 1-main-b1340-1st-down-2nd-not-in.png
+  main: same B 13:40: the same after a reload | saw: 1,2
+  main: DIFFERS B 08:00: Vandal in none | saw: 1,2 counts agree
+  pic 1-main-b0800-before-all.png
+  main: same B 08:00: the same after a reload | saw: 1,2
+= step 1 main: 12 pass, 7 fail
+# step 2 (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS B 18:45, 2nd down 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-branch-start.png
+  PASS one line of the 2nd lands 18:30 (kit off 19:00): Vandal in 1 | saw: 1, counts agree
+  pic 2-branch-landing-later.png
+  PASS typed back to 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-branch-landing-back.png
+  PASS the whole strip is back as it was | saw: compared
+  PASS landing typed without its colon, 1830: Vandal in 1 | saw: 1, counts agree
+  PASS its landing cleared: assumed 17:45, the other line lands 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-branch-landing-cleared.png
+  PASS one line's take-off cleared, the other still down 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-branch-to-one-cleared.png
+  PASS that line with no take-off lands 18:30 (it does not fly yet): Vandal in 1,2 | saw: 1,2, counts agree
+  PASS its take-off typed again, landing 18:30: Vandal in 1 | saw: 1, counts agree
+  pic 2-branch-to-again.png
+  note: both take-offs cleared (known, not judged): 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 29 can fly | 3rd wave · night 19:00–end · 40 can fly Vandal in 1
+  pic 2-branch-to-both-cleared.png
+  PASS both typed again, one lands 18:30: Vandal in 1 | saw: 1, counts agree
+  PASS one jet of the later line cancelled, its other still flies: Vandal in 1 | saw: 1, counts agree
+  pic 2-branch-cx-one.png
+  PASS both jets of the later line cancelled, the 1st line lands 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-branch-cx-line.png
+  PASS all but one cancelled: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-branch-cx-all-but-one.png
+  PASS restored: the later line lands 18:30 again: Vandal in 1 | saw: 1, counts agree
+  pic 2-branch-cx-restored.png
+  PASS all restored: Vandal in 1 | saw: 1, counts agree
+  PASS landing back to 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  PASS the whole strip is back as it was | saw: compared
+  ["3.0.0 VL R B 12:45-14:10","3.0.1 RU R B 12:45-14:10","3.1.0 VL R B 16:45-18:10","3.1.1 RU R B 16:45-18:10","3.2.0 AV R B18:45 19:00-07:00"]
+= step 2 branch: 17 pass, 0 fail
+# step 2 (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:02 GMT+0800 (GMT+08:00)
+  main: same B 18:45, 2nd down 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-main-start.png
+  main: DIFFERS one line of the 2nd lands 18:30 (kit off 19:00): Vandal in 1 | saw: 1,2, counts agree
+  pic 2-main-landing-later.png
+  main: same typed back to 18:10: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 2-main-landing-back.png
+  main: same the whole strip is back as it was | saw: compared
+  main: DIFFERS landing typed without its colon, 1830: Vandal in 1 | saw: 1,2, counts agree
+# step 3 (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  PASS nothing typed: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  PASS B 18:45: Vandal in 1,2 | saw: 1,2, counts agree
+  PASS R 17:00 earlier than B 18:45: Vandal in 1 | saw: 1, counts agree
+  pic 3-branch-r-before-b.png
+  PASS B 14:00 earlier than R 17:00 (the 1st kits off 14:40): Vandal in none | saw: none, counts agree
+  pic 3-branch-b-before-r.png
+  PASS B cleared: R 17:00 alone: Vandal in 1 | saw: 1, counts agree
+  pic 3-branch-b-cleared.png
+  PASS R cleared too: only standing by: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  pic 3-branch-both-cleared.png
+  PASS the strip reads as before anything was typed | saw: compared
+  PASS R 14:50 alone: Vandal in 1 | saw: 1, counts agree
+  PASS Undo 5 times, each strip as it stood | saw: 0 differ
+  PASS Undo to the very start: the day as it opened | saw: 8 undos
+  pic 3-branch-undo-end.png
+  PASS Redo to the end: the last strip again | saw: 8 redos, 8 undos
+  pic 3-branch-redo-end.png
+  PASS R cleared: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  PASS FLIES ticked, nothing typed: held 19:00 to 07:00: Vandal in 1,2 | saw: 1,2, counts agree
+  pic 3-branch-flies.png
+  PASS ticked, START moved to 18:30, before the 2nd kits off 18:40: Vandal in 1 | saw: 1, counts agree
+  pic 3-branch-flies-start1830.png
+  PASS the tick taken off: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  PASS B 16:00: Vandal in 1 | saw: 1, counts agree
+  PASS CX on his row: held by nothing: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  pic 3-branch-cx-row.png
+  PASS his row restored: Vandal in 1 | saw: 1, counts agree
+  PASS CX on the other MAIN row: his own still flies: Vandal in 1 | saw: 1, counts agree
+  PASS every row of the wave cancelled: he is held by nothing (the cancelled wave keeps its line, as on main): Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  pic 3-branch-cx-wave.png
+  waves now: 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–19:00 · 24 can fly | 3rd wave · night 19:00–end · 44 can fly all day true
+  PASS the whole wave restored: Vandal in 1 | saw: 1, counts agree
+  pic 3-branch-cx-wave-restored.png
+  pic 3-branch-wave-removed.png
+  PASS ✕ Wave: the day as it opened | saw: 1st wave am–13:45 · 31 can fly | 2nd wave · night 13:45–end · 24 can fly
+= step 3 branch: 22 pass, 0 fail
+# step 3 (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  main: same nothing typed: Vandal in 1,2,3 | saw: 1,2,3, counts agree
+  main: same B 18:45: Vandal in 1,2 | saw: 1,2, counts agree
+  main: DIFFERS R 17:00 earlier than B 18:45: Vandal in 1 | saw: 1,2, counts agree
+  pic 3-main-r-before-b.png
+  main: DIFFERS B 14:00 earlier than R 17:00 (the 1st kits off 14:40): Vandal in none | saw: 1,2, counts agree
+  pic 3-main-b-before-r.png
+  main: DIFFERS B cleared: R 17:00 alone: Vandal in 1 | saw: 1,2, counts agree
+  pic 3-main-b-cleared.png
+# step 4 (branch) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  VL Warden,Echo,Torch,Quill (lands 18:10) | RU Hex,Ledger (17:20) | Ranger (appointment to 18:30) | desk to 19:00 Comet,Forge,Dash
+  PASS B 17:49:  named, Warden Echo Torch Quill Hex Ledger Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 32 can fly = 32 names
+  pic 4-branch-b1749.png
+  PASS B 17:50: Hex Ledger named, Warden Echo Torch Quill Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [] 3rd wave · night 19:00–end · 34 can fly = 34 names
+  pic 4-branch-b1750.png
+# step 4 (main) v1
+  chrome 159.0.8154.112, the app's date Mon Jul 13 2026 09:00:01 GMT+0800 (GMT+08:00)
+  VL Warden,Echo,Torch,Quill (lands 18:10) | RU Hex,Ledger (17:20) | Ranger (appointment to 18:30) | desk to 19:00 Comet,Forge,Dash
+  main: DIFFERS B 17:49:  named, Warden Echo Torch Quill Hex Ledger Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Warden,Echo,Torch,Quill,Hex,Ledger,Ranger,Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-b1749.png
+  main: DIFFERS B 17:50: Hex Ledger named, Warden Echo Torch Quill Ranger Comet Forge Dash Vandal Cobra not; count = names | saw: missing [] extra [Warden,Echo,Torch,Quill,Ranger,Comet,Forge,Dash] 3rd wave · night 19:00–end · 42 can fly = 42 names
+  pic 4-main-b1750.png
