@@ -45,17 +45,17 @@
 | A look at an older version, a saved plan, the next-week preview | as before: no count, no clock | "new" | nothing to press | the look banner | B4 (F3: the Board shows no count there, live the same) |
 | ⓘ Day details | "N unpublished edits" where some wait, else nothing | "N new" | read only | the day's facts | B4, B5 |
 | Edit Schedule's top clock and the week tab | a plain clock, admins only | a number | opens the week | the bell, Undo, Redo | B2 |
-| The Board's own History button | a plain clock | | opens the day | nothing else | B2 |
+| The Board's own History button | a plain clock | nothing named | opens the day | nothing else | B2 |
 | The changes window: its tabs, day picker, foot, phone bar | "All changes"; "To go out" on a published day | "New to you", "Mark all as seen", NEW, dots on the days | tabs, day picker, Hide, Show | nothing else | B1, B2 |
-| "To go out": tab, heading, lines | the one number, a line a change | | each line lands on its place | who and when | B3 (F1, F2 lead nowhere, live the same), the press |
-| The line of amendments ("To sign", "To publish") | unchanged | | read only | nothing else | B5 |
-| The Amendments panel (Edit Schedule's right side) | the same number, by kind | | read only | nothing else | A0 to A9, on the PC |
-| The publish message, "Discard N edits", the plan-switch message | the same number | | read only | nothing else | A6, B5, B6 |
-| The amendment's stored number, after a reload | the number when it went out | | read only | nothing else | A0, B5, B7 |
+| "To go out": tab, heading, lines | the one number, a line a change | nothing named | each line lands on its place | who and when | B3 (F1, F2 lead nowhere, live the same), the press |
+| The line of amendments ("To sign", "To publish") | unchanged | nothing named | read only | nothing else | B5 |
+| The Amendments panel (Edit Schedule's right side) | the same number, by kind | nothing named | read only | nothing else | A0 to A9, on the PC |
+| The publish message, "Discard N edits", the plan-switch message | the same number | nothing named | read only | nothing else | A6, B5, B6 |
+| The amendment's stored number, after a reload | the number when it went out | nothing named | read only | nothing else | A0, B5, B7 |
 | A changed puck on a draft day | no corner tag | OG | read only | nothing else | B1 |
 | A changed puck on a published day | its AL tag | OG | read only | nothing else | B1, B4 |
-| The History bubble | gold dots: who changed each detail | | read only | nothing else | B3 |
-| Help, the bell, Logic, print, the app's own words | nothing of "new to you" | | read only | nothing else | B1, B4 |
+| The History bubble | gold dots: who changed each detail | nothing named | read only | nothing else | B3 |
+| Help, the bell, Logic, print, the app's own words | nothing of "new to you" | nothing named | read only | nothing else | B1, B4 |
 
 ## The five sizing lines
 
