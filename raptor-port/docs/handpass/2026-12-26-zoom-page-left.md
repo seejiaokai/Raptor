@@ -43,7 +43,7 @@ The others: `D:/raptor-work/598/walks/zoom/`, two weeks past merge live.
 **One expectation turned round (D4503):** a line of the phone browser test, written the same night for the first fix and never on `main`: the zoom still held after the tab press, now over at that press. No ruling stands behind either line.
 
 ## The reads
-Low risk: one Astra. She could not run (out of allowance until 27 Dec 26): owed, in [NO-ASTRA-LIST], with her scenario seat.
+Low risk: one Astra; her allowance was used up, so a fresh, blind Opus sat in (his D3464, nothing owed), on 4ca289b62c. **No finding.** Fourteen unit files of the area, one by one, and the committed browser file, 22 of 22, pass. By its own presses: the grid left in the middle of a zoom in or out comes back at the same size, day and place, three times running too; a settled zoom is kept; the OIL tab drops an unfinished one. Not checked: the browser's tab or the squadron changed in the middle of a zoom; Quals or the Board left mid-pinch in a browser. Her scenario seat: a second fresh Opus designed in it.
 
 **Walk:** 1 fresh Opus walker in Claude's cloud, 20 steps, desktop and phone, 406 pictures; the Leave War grid, Approvals, Balances, Quals, the Board, the OIL tab.
 **Not checked:** a real iPhone, or Safari's engine at all; a true third finger (no test browser makes one); a display at 125%; the Tracker's own zoom.
