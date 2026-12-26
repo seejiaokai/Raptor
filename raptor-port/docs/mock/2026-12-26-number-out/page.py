@@ -44,12 +44,16 @@ dialog img{display:block;margin:0 auto;height:auto;padding-bottom:84px}
 
 <section><h2>The example</h2>
 <p>This happens whenever one scheduler takes over a week that another has been working on.</p>
-<p>Saber (the scheduler taking over) last looked at 9 in the morning. Then Hunter (the scheduler before) worked on two days:</p>
+<p><b>Saber, the scheduler taking over, at 9 am:</b> on Tuesday, a draft, adds the In-time line “06:00H: IN TIME + WX/NOTAMS” to Wave 1 and presses Auto sort. Saber signs out with everything seen.</p>
+<p><b>Hunter, the scheduler before, at 11 am, makes these edits:</b></p>
 <ul>
-<li><b>Tuesday, still a draft:</b> moved one take-off, put Comet on a Ground item, and took off an In-time line that Saber had added. Hunter also changed a second take-off, then typed the old time back.</li>
-<li><b>Monday, already published:</b> moved one take-off. It waits to go out.</li>
+<li>1. Tuesday, VL SAT take-off: 14:40 becomes <b>14:20</b>.</li>
+<li>2. Tuesday, Ground, OPS BRIEFER / EP SUP: Reaper becomes <b>Reaper and Comet</b>.</li>
+<li>3. Tuesday, Wave 1: Saber’s In-time line is <b>removed</b>. This is the one the new number hid.</li>
+<li>4. Tuesday, RU ACM take-off: 14:40 becomes 14:30, then is typed <b>back to 14:40</b>.</li>
+<li>5. Monday, already published, VL BFM take-off: 19:45 becomes <b>19:30</b>. It waits to go out.</li>
 </ul>
-<p style="margin-top:10px">So three things on Tuesday are really different, and one on Monday. Now Saber signs in.</p>
+<p style="margin-top:10px">So three things on Tuesday really changed: 1, 2 and 3. Edit 4 ended where it began. At 2 pm Saber signs in.</p>
 <h3>What Saber sees, side by side</h3>
 <div class="tw"><table>
 <tr><th></th><th>A</th><th>B</th><th>C, and the app today</th></tr>
@@ -92,7 +96,8 @@ dialog img{display:block;margin:0 auto;height:auto;padding-bottom:84px}
 <section class="ask" id="ask"><h2>Question 1: which one, A, B or C?</h2>
 <ul style="list-style:none;padding:0"><li><b>A.</b> Everything about “new” goes. <a href="#a">See it</a></li><li><b>B.</b> The number goes; a gold dot and the “New to you” list stay. <a href="#b">See it</a></li><li><b>C.</b> The live app’s older number stays. <a href="#c">See it</a></li></ul>
 <p><b>What you have already decided:</b> you chose “If it hides an everyday change again, the number comes out”, and a day with nothing waiting shows the plain History clock. That does not say what happens to the gold dot, the “New to you” list, “Mark all as seen” and the tags, which all came with the number. So I am asking.</p>
-<p><b>I recommend B.</b> A scheduler taking over still learns which days changed, and one press shows what changed. Its list comes straight from the app’s own record of changes, so it should not miss one the way both numbers can. A leaves Saber with no sign at all. C keeps a number that often reads too high and can also show nothing.</p>
+<p><b>I recommend B.</b> A scheduler taking over still learns which days changed, and one press shows what changed. Its list comes straight from the app’s own record of changes, so it compares nothing, which is where both numbers go wrong. A leaves Saber with no sign at all. C keeps a number that often reads too high and can also show nothing.</p>
+<p><b>A fresh Fable, not told my view, also picks B</b>, about 65% sure, with A as the fallback and not C. It found one gap in the drawing: Hunter changes a meeting’s time, saves, then moves it to another day. The time change was listed there but not marked new. A small fix closes it in tests.</p>
 <p>B is only a drawing so far. It would be built, tested in the running app and checked by fresh readers before you see it. If those checks find it hides an everyday change, I would go to A, not try to mend it.</p>
 </section>
 <p class="soft">Drawn from the real app with its demo data. The phone pictures come from a phone-sized browser on a PC, not a real iPhone.</p>
