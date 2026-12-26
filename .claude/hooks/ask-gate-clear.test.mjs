@@ -32,6 +32,7 @@ const whole = async (g, html, says = 'does not touch this', send = g.put) => {
   return { full, ids, why: no, mark: cleared(no) }
 }
 /** A reviewer started now with the order the checker wrote, or sent on now, and its report. The order is the one its report speaks of. */
+const orderOf = (w, why) => readFileSync(/[^\s"'`]*orders\/P-[0-9a-f]{8}\.md/.exec(why)[0], 'utf8')
 const reports = async (w, g, id, ...lines) => { w.helper(id, { order: /P-[0-9a-f]{8}/.exec(lines.join('\n'))?.[0] }); w.now += 5 * MIN; return w.back(answer, id, lines.join('\n')) }
 const names = (ids) => ids.map((d) => `${d}: held against the page, true`).join('\n')
 
@@ -54,7 +55,7 @@ inWorld('c3 HOLDS holds it, the refusal says why and by whom; the page changed, 
   assert.match(refused(await g.put(one.full)), /aaaaaaa[\s\S]*the bell is drawn grey, he ruled amber/)
   const two = await whole(g, PAGE.replace('The bell</h1>', 'The amber bell</h1>')); assert.notEqual(two.mark, one.mark)
   assert.match(two.why, /the bell is drawn grey, he ruled amber/)
-  w.now += MIN; passes(await reports(w, g, A, `CLEARS ${two.mark}`))   // what changed alone: it named the rulings the first time
+  w.now += MIN; passes(await reports(w, g, A, names(two.ids.filter((d) => !one.ids.includes(d))), `CLEARS ${two.mark}`))   // what changed alone, and any ruling the change brought up: it named the others the first time
   passes(await g.put(two.full)); refused(await g.put(one.full), /he ruled amber|has cleared/)
 })
 
@@ -192,8 +193,17 @@ inWorld('c32 an address told only at the sending ties the versions too', async (
   const two = await whole(g, PAGE.replace(/bell/g, 'horn'), undefined, at('b', 's1')); assert.match(two.why, /the bell is grey/)
 })
 
+inWorld('c33 a reviewer that stopped at the first fault has not gone through the list: what it left out is asked for before its CLEARS counts', async (w, g) => {
+  const page = fixture('n-new-page.html'), one = await whole(g, page); assert.ok(one.ids.length > 5); w.now += MIN; passes(await reports(w, g, A, `${one.ids[0]}: broken`, `HOLDS ${one.mark}: the bell is grey`))
+  const two = await whole(g, page.replace('the scheduler before, at 11 am', 'the scheduler before, at 10 am')); assert.notEqual(two.mark, one.mark); w.now += MIN; assert.match(refused(await reports(w, g, A, `CLEARS ${two.mark}`)), new RegExp(two.ids.find((d) => d !== one.ids[0]))); passes(await w.back(answer, A, `${names(two.ids.filter((d) => d !== one.ids[0]))}\nCLEARS ${two.mark}`)); passes(await g.put(two.full))
+})
+inWorld('c34 beside the order lies the page as a reader can read it: its list cut off, its pictures by name; the next order names it too', async (w, g) => {
+  const png = Buffer.from('a bell').toString('base64'), html = PAGE.replace('</h1>', `</h1><img alt="The bell" src="data:image/png;base64,${png}">`), one = await whole(g, html), order = orderOf(w, one.why), copy = /\S*orders\/P-[0-9a-f]{8}-page1\.html/.exec(order)[0], t = readFileSync(copy, 'utf8')
+  assert.match(t, /Shall the bell of a guest/); assert.doesNotMatch(t, /Gone through|does not touch|base64/); assert.match(t, /picture 1/i); assert.ok(order.indexOf('-1.png') < order.indexOf(copy), 'the pictures before the words')
+  w.now += MIN; passes(await reports(w, g, A, names(one.ids), `HOLDS ${one.mark}: the bell is grey`)); const two = await whole(g, html.replace('night', 'noon')); assert.ok(orderOf(w, two.why).includes(copy))
+})
+
 /* ---------- the order it writes, and hold ---------- */
-const orderOf = (w, why) => readFileSync(/[^\s"'`]*orders\/P-[0-9a-f]{8}\.md/.exec(why)[0], 'utf8')
 inWorld('c23 the order holds what a reviewer needs: the page, its pictures taken out, each ruling with its mark, the whole rows of those it follows', async (w, g) => {
   const png = Buffer.from('a picture of the bell').toString('base64'), html = PAGE.replace('</h1>', `</h1><img alt="The bell, on a phone" src="data:image/png;base64,${png}">`), { ids, why, mark } = await whole(g, html, 'follows'), order = orderOf(w, why)
   for (const x of [/page\/index\.html/, /your own mark/i, /The bell, on a phone/, new RegExp(`CLEARS ${mark}`), new RegExp(`HOLDS ${mark}: `), /Change nothing/, /near "/]) assert.match(order, x)

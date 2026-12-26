@@ -148,9 +148,12 @@ function uncleared(w, { pages, sent, list, version, at }) {
   if (w.hold) Object.assign(w.hold, { clear: !done, by: done ? `It is cleared by helper ${state.by.slice(0, 7)}: send it as it is.` : '' })
   if (done) return { cleared: state.by.slice(0, 7) }
   if (L.letBy(S.his(w.log), want, w.now)) return { uncleared: true }
-  const pictures = pages.flatMap((p) => L.picturesIn(p.f.text)).map((x, i) => ({ about: x.about, path: w.s.put(`orders/${mark}-${i + 1}.${x.type}`, Buffer.from(x.data, 'base64')) })), r = rulings(w)
+  const held = pages.flatMap((p) => L.picturesIn(p.f.text)), pictures = held.map((x, i) => ({ about: x.about, path: w.s.put(`orders/${mark}-${i + 1}.${x.type}`, Buffer.from(x.data, 'base64')) })), r = rulings(w)
+  // the page as a reader can read it: without the chat's marks, and each picture by its number
+  const copies = pages.map((p, i) => ({ name: p.f.name, path: w.s.put(`orders/${mark}-page${i + 1}.html`, held.reduce((t, x, n) => t.split(x.data).join(`(picture ${n + 1})`), p.body).replace(/data:image\/[\w.+-]+;base64,(?=\(picture)/g, '')) }))
+  const was = state.last ? w.s.names('orders').filter((n) => n.startsWith(`${state.last}-page`)).map((n) => `${w.s.home}/orders/${n}`.replace(/\\/g, '/')) : []
   const order = L.reviewOrder({
-    mark, pictures, state, marks: list.marks, script: S.SCRIPT, changed: list.signed.find((s) => s.v === version)?.said,
+    mark, pictures, copies, was, state, marks: list.marks, script: S.SCRIPT, changed: list.signed.find((s) => s.v === version)?.said,
     files: sent.map((f) => ({ name: f.name, page: f.page, path: f.path && at(f.path).replace(/\\/g, '/') })),
     row: (id) => r.rows(id).join('\n=== another ruling of the same number, or another version\n'), rule: (id) => S.rulingLine(r, id).slice(id.length + 1),
   })
@@ -165,11 +168,11 @@ function verdicts(w, id) {
   for (const x of v.said) {
     const want = lines.find((l) => l.want === x.mark)
     if (!want) { problems.push(`"${x.says} ${x.mark}": no page has that mark; copy it from your order`); continue }
-    const no = x.no ?? (x.says === 'CLEARS' ? L.notCounted(want, { run, ids: v.ids, earlier: L.saidOf(lines, want).earlier(id) }) : null)
-    if (/^its report says nothing of/.test(no ?? '')) problems.push(`"CLEARS ${x.mark}": ${no}. Say for each what you saw and whether its mark is true, if you did hold it against the page`)
+    const no = x.no ?? (x.says === 'CLEARS' ? L.notCounted(want, { run, ids: v.ids, named: L.saidOf(lines, want).named(id) }) : null)
+    if (/^it has said nothing of/.test(no ?? '')) problems.push(`"CLEARS ${x.mark}": ${no}. Say for each what you saw and whether its mark is true, if you did hold it against the page`)
     const open = x.says === 'CLEARS' && !no ? L.clearance(lines, want).standing.filter((l) => l.agent !== id && !v.answered.some((a) => l.agent.startsWith(a.agent))) : []
     for (const l of open) problems.push(`"CLEARS ${x.mark}": helper ${l.agent.slice(0, 7)} still objects ("${L.cut(l.why, 200)}"): add \`ANSWERED ${l.agent.slice(0, 7)}: <how it is put right>\`, or write HOLDS`)
-    said.push({ ...x, agent: id, session: w.session, ...(v.answered.length ? { answered: v.answered } : {}), ...(no ? { no } : {}), ...(run ? {} : { unread: true }) })
+    said.push({ ...x, agent: id, session: w.session, names: [...v.ids], ...(v.answered.length ? { answered: v.answered } : {}), ...(no ? { no } : {}), ...(run ? {} : { unread: true }) })
   }
   return { said, problems }
 }

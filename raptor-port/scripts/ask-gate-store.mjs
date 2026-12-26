@@ -106,7 +106,7 @@ export function store({ home, now, dry }) {
 function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`) } catch { /* another chat was quicker */ } }
   for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
-  gone(`${home}/orders`, /\.(?:md|png|jpg|gif|webp|avif|svg|bin|tmp)$/, 14)
+  gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|svg|bin|tmp)$/, 14)
   gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
 }
 
@@ -136,9 +136,9 @@ export function helperRun(log, id) {
       if (j.type === 'assistant' && Array.isArray(c)) for (const u of c) if (u?.type === 'tool_use' && /^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path))
     }
     if (first === null) return null
-    let type = ''
-    try { type = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')).agentType ?? '' } catch { /* none kept */ }
-    return { order: /orders[\\/](P-[0-9a-f]{8})\.md/.exec(first)?.[1] ?? null, fork: type === 'fork', wrote }
+    let meta = {}
+    try { meta = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')) } catch { /* none kept */ }
+    return { order: /orders[\\/](P-[0-9a-f]{8})\.md/.exec(first)?.[1] ?? null, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
   } catch { return null }
 }
 
