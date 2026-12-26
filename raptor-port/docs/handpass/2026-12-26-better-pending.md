@@ -93,6 +93,7 @@ Each: the day's heading, the details panel, "To go out", its lines, PC and phone
 On 4368f89d33, all blind, on high, one brief: `D:/raptor-work/604/read-brief.md`.
 
 - **Who reads, his word in this chat, 26 Dec 26, about 23:25:** *"we can remove 1 fable and use 1 astra instead of fable now."* Two Fables had been started in Astra's seats, since he had told chat 602 to ask him before any Astra run. So: **one Astra** on the arithmetic (his yes for this one read; any other needs a new one), **one Fable** on the printed day and the lines, **one Opus** on signatures, stored numbers, the switch off and security. The other Fable was stopped about 10 minutes in, before any report.
+- **Then, about 23:45, his word here:** *"u can use astra like whatt 601 is using"* (601: one Astra read of the finished count, after the readers' fixes). The agent's reading, told to him: the read running goes on, and one more after the fixes, run once between the two chats, by 601 on the joined code.
 - Reports and finds: to come.
 
 ## Tests, breaks and gates
