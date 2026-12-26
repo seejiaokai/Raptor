@@ -263,13 +263,13 @@ export function dayPendingItemsIn(sc:any,di:any,weekKey?:any):PendItem[]{return 
 function crowdMovers(changed:any[],days:any[]):(k:string,p:string)=>boolean{
   const hours=new Map<string,any[]>(), at=(k:string,w:any)=>{if(k&&w)hours.set(k,[...(hours.get(k)||[]),w]);};
   days.filter(Boolean).forEach((d:any)=>{dayOilWork(d,{expandAll:(w:any,item:any)=>{at(item,w);return [];}}); openEndRows(d).forEach((r:any)=>at(r.item,[r.st,r.st+r.len]));});
-  (INPUTS as any[]).forEach((r:any)=>{if(r&&r.iid)at('i:'+r.iid,inpWin(r));});
+  const crowdOf=(k:string)=>{if(k.indexOf('i:')!==0)return hours.get(k); const r=(INPUTS as any[]).find((x:any)=>x&&String(x.iid||'')===k.slice(2)); return r&&[inpWin(r)];};
   const holding=(r:any,p:string)=>r&&r.acc!=='r'&&!inputSilent(r)&&namedOf(r).some((e:any)=>String(e.p)===p);
   const how=(r:any,p:string)=>holding(r,p)?stableJson([r.type,placeOf(r),r.date,r.endDate||'',r.yr||'',inpWin(r)]):'';
   const meets=(r:any,p:string,crowd:any[])=>{if(!holding(r,p))return false; const w:any=inpWin(r); return crowd.some((c:any)=>w[0]<c[1]&&c[0]<w[1]);};
   return (k,p)=>changed.some(({was,now}:any)=>{
     if(how(was,p)===how(now,p))return false;
-    const crowd=hours.get(k), its=[was,now].some((r:any)=>r&&'i:'+inpId(r)===k);
+    const crowd=crowdOf(k), its=[was,now].some((r:any)=>r&&'i:'+inpId(r)===k);
     return its||!crowd||sansOnP(PEOPLE[p])||meets(was,p,crowd)||meets(now,p,crowd);});}
 /* ON: the day's content and its changed inputs in the units of the owner's rulings (penditems.ts — D4165, D4166, D4308,
    D114), then the OIL line, the Logic-values line, what the day prints (dayFaceItems) and each hidden warning, one each. */

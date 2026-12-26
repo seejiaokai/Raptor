@@ -21,12 +21,15 @@
 
 | Surface | Shows it | Same number as the list | Walked here |
 |---|---|---|---|
-| The day's heading, Edit Schedule, PC and phone | | | |
-| The day details panel (ⓘ) | | | |
-| "To go out": its tab, its heading, its lines | | | |
-| The amendment's stored number | | | |
-| The Scheduler Board's heading | | | |
-| The sign-off line, the Amendments panel, the publish message, "Discard N edits", the plan-switch message | | | |
+| The day's heading, Edit Schedule, PC and phone | has it | yes, one function (`dayShownPendCount`) | PC: every case. The phone's heading: no |
+| The day details panel (ⓘ) | has it | yes, the same | every case |
+| "To go out": its tab, its heading, its lines | has it | it is the list | every case, PC and phone |
+| The amendment's stored number | has it (`units`) | yes, the list's length at the press | every case: published, the number read back. By the app's own function, not the button |
+| The Scheduler Board's heading | has it | yes, the same as the day's heading | D4205's cases |
+| The sign-off line | has it | yes, the same | no: tests only (`pendprint.test.tsx` `everywhere`) |
+| The Amendments panel, "All changes" by day | has it | yes, the list's length | the panel: seen agreeing in the own-hours picture (Wed, 2 changes); "All changes": by reading |
+| "Discard N edits", the plan-switch message | must not match: they say what a load would lose, not what waits (D4165) | its own count, tested against the list | no: tests only |
+| The live schedule, a member's page, an older version | must not: nothing waits there (D109) | none drawn | no: tests only |
 
 ## The five sizing lines
 
@@ -86,7 +89,9 @@ Each: the day's heading, the details panel, "To go out", its lines, PC and phone
 
 12 of 12 runs as asked. A brief change over eight flights: one line, "and 5 more", opened by the keyboard to all eight; the Board's heading agrees.
 
-**Still to walk:** D4205's cases once more on the last code, after the readers' fixes; the leave filed again, pressed.
+**Again on af870c52f4, after the readers' fixes, the new count only (the fixes do not touch today's):** D4205's nine cases and the eight flights, the two everyday cases with people, own hours: 13 of 13 as asked. New: two trainees with no instructor, one made CAT D on Quals: 2, "Gambit · CAT, OCU → D" and "OCU with no IP … · changed".
+
+**Not pressed here, tests only:** a leave with someone's own hours deleted and filed again; a crowd's change beside a remark; a titled input under Unavailable re-timed. Chat 601's walk of the joined app can take them.
 
 ## The reads
 
@@ -111,7 +116,16 @@ On 4368f89d33, all blind, on high, one brief: `D:/raptor-work/604/read-brief.md`
 | 3 to 9 Seven planted breaks no test caught | nothing: gaps in the tests | six tests added or widened in `pendprint.test.tsx` and `faceparts.test.ts` |
 | Left: a warning hidden as the day went out and cleared since counts 1 | one change for a line nobody saw; the same with the switch off | a rare one-out, nothing hidden: a backlog line (D4567's reading), sent to 601 |
 
-- The Opus's report: to come.
+- **Opus**, with the security read (`raptor-port/docs/superpowers/briefs/2026-12-26-release-b/read-3-opus.md`), 4368f89d33. Signatures, stored numbers, the turn from off to on and security: right. Switch off beside the code of before on 2,100 made-up days: identical.
+
+| Find | Switch | What a person meets | Where it went |
+|---|---|---|---|
+| 1 Four safeguard tests with the old headings; one compared two empty lists | none | nothing | mended before its report came; the empty comparison now fails if it is empty |
+| 2 Two people's "Dentist", both on the programme the same day: two lines headed only "Dentist" | ON | which is whose is not said | reproduced and fixed (`pendlist.ts` `twinOnDay`): the title stands alone only while it is the only one of its name on the programme that day |
+| 3 A person whose only tie to a published day is a request taken off before it went out: his CAT changed reads 1 pending and drops the four names | ON and OFF, in the live app | one change nobody can see on the day | reproduced (`D:/raptor-work/604/proof/zz-op3.test.tsx`), left: it changes what is stored and signed over, a job of its own for the backlog, sent to 601. Rare, one too many, nothing hidden (D4567's reading) |
+| 4 A rename beside another printed change: no test | none | nothing | the test was added with the Fable's |
+
+- **The fixes themselves are read by chat 601's last read** of the joined app (two Astras, one Opus), not by a round of their own here: the same code, once.
 - **GitHub's run on 4368f89d33 (51966688938): red, every unit failure an old heading, no number wrong.** Eight tests in `unitswitch.test.ts`, `ownparts.test.ts` and `inputcount.test.ts` still expected "Ranger · Dentist" and "Hex · LL / added". They now expect "Dentist" and "LL / Hex added", the drawings he approved (DR3, D4295); the numbers they ask for are untouched. The host had not rerun those files after changing the headings. One browser part also red: `monthline-leavewar.spec.ts:183` on the phone, a Leave War page this branch does not touch, green on `main` and on 965 with the same Leave War code: read again on the next run.
 
 ## Tests, breaks and gates

@@ -55,7 +55,10 @@ const whom = ({ warn: w }: KeptWarning) => [...new Set<string>((w.who || []).map
 function warnings(was: KeptWarning[], now: KeptWarning[]): FacePart[] {
   const same = (x: KeptWarning, y: KeptWarning) => subject(x) === subject(y) && whom(x).join() === whom(y).join()
   const row = (x: KeptWarning, y: KeptWarning) => x.warn.key === y.warn.key
-  const some = (x: KeptWarning, y: KeptWarning) => row(x, y) && subject(x) === subject(y) && whom(x).some(p => whom(y).includes(p))
+  const some = (x: KeptWarning, y: KeptWarning) => {
+    const his = new Set(whom(y))
+    return row(x, y) && subject(x) === subject(y) && whom(x).some(p => his.has(p))
+  }
   const pairs = pairOff(was, now, (x, y) => x.key === y.key, (x, y) => row(x, y) && same(x, y), same, some).filter(([x, y]) => x?.key !== y?.key)
   /* as today's list has them, then those that went */
   const at = ([x, y]: typeof pairs[number]) => y ? now.indexOf(y) : now.length + was.indexOf(x!)
