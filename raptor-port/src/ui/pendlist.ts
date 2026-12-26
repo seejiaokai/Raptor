@@ -529,10 +529,12 @@ function wordLines(was: any, now: any): Line[] {
 }
 const flagged = (on: any) => on ? 'flagged' : 'not flagged'
 type By = Omit<Words, 'where' | 'from' | 'to'>
-/* an input's own line: named as its lines are everywhere — by its one person, or by itself with its people under it */
-function inputLine(rec: any, ids: any[], lines: Line[], by: By): Words {
+/* an input's own line: named as its lines are everywhere — by its one person, or by itself with its people under it. One with a
+   title of its own that goes on (`goesOn`: its times or its words changed) is headed by the title alone, as drawn ("Planning",
+   DR3 of D4295); filed, taken off or deleted it still says whose it is. */
+function inputLine(rec: any, ids: any[], lines: Line[], by: By, goesOn = false): Words {
   const times = lines.length > 1 && lines.every(l => l.label === 'Start' || l.label === 'End') ? ' · Times' : ''
-  if (ids.length < 2) return { where: (ids.length ? `${cs(ids[0])} · ${inpLabel(rec)}` : requestName(rec)) + times, ...by, ...boxes(lines) }
+  if (ids.length < 2) return { where: (goesOn && titleOf(rec.type, rec.title) ? inpLabel(rec) : ids.length ? `${cs(ids[0])} · ${inpLabel(rec)}` : requestName(rec)) + times, ...by, ...boxes(lines) }
   const people = ids.map(cs).filter(Boolean).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
   return { where: `${inpLabel(rec)} · ${people.length} people${times}`, ...by, ...boxes(lines), names: people } as Words
 }
@@ -551,8 +553,8 @@ function ofInput(di: number, it: PendItem, by: By): Words {
   else if (it.kind === 'add') lines.push({ to: FIL.g })
   else if (it.kind === 'delete') lines.push({ from, to: other >= 0 ? `on ${(DAYS[other] as any).dow}'s programme` : 'removed' })
   /* a request the published day never showed says no old times or words (pendItemWords, F4 of 3 Nov 26) */
+  const whole = lines.length > 0
   if (!offDay(was) && now) {
-    const whole = lines.length > 0
     if (whole || u.aspect !== 'what') lines.push(...timeLines(was, now), ...lastDayLines(was, now))
     if (whole || u.aspect !== 'when') lines.push(...wordLines(was, now))
   }
@@ -561,7 +563,7 @@ function ofInput(di: number, it: PendItem, by: By): Words {
   if (!lines.length) lines.push({ to: 'changed' })
   /* gone from the day, it is called what the day printed */
   const rec = now || was || live
-  return inputLine(rec, it.people || idsOf(rec), lines, by)
+  return inputLine(rec, it.people || idsOf(rec), lines, by, !whole)
 }
 /* WHAT A LINE ABOUT ONE PERSON, OR ONE FOR ANOTHER, SAYS (D109, D4540, D4166). A move names where from and where to, whichever
    end is new to the day or gone from it. */
@@ -593,7 +595,8 @@ function ofPerson(di: number, it: PendItem, by: By): Words {
   }
   if (u.kind === 'replace') return say(place(came!), { said: `${cs(came!.to)} replaces ${cs(left!.from)}` })
   const input = toInput || fromInput
-  if (input) return say(`${cs(box.to || box.from)} · ${inpLabel(input)}`, { to: came ? 'added' : 'taken out' })
+  /* headed by the item, as a replacement is: "Planning", then "Pike added" (DR3 of D4295) */
+  if (input) return say(inpLabel(input), { said: `${cs(box.to || box.from)} ${came ? 'added' : 'taken out'}` })
   return say(place(box), came ? { to: cs(came.to) } : { from: cs(left!.from), to: 'taken off' })
 }
 /* …and of a box, a line, a note or a list of the day's own */
@@ -616,7 +619,7 @@ function ofContent(di: number, it: PendItem, by: By): Words {
     /* an input's row whose red box alone moved: no part of what its record says (engine/penditems.ts) */
     const row = DAYS[di].ground[+box.addr.split('.')[1]!], rec = row && INPUTS.find((r: any) => inpId(r) === String(row.src))
     const [a, b] = [String(box.from).split(U), String(box.to).split(U)]
-    if (rec && a[0] === b[0] && a[2] !== b[2]) return inputLine(rec, idsOf(rec), [{ from: flagged(a[2] === '1'), to: flagged(b[2] === '1') }], by)
+    if (rec && a[0] === b[0] && a[2] !== b[2]) return inputLine(rec, idsOf(rec), [{ from: flagged(a[2] === '1'), to: flagged(b[2] === '1') }], by, true)
   }
   const rank = (b: typeof box) => IN_ORDER.indexOf(b.addr.split('.').pop()!)
   const lines = [...u.boxes].sort((a, b) => rank(a) - rank(b)).map(boxLine)

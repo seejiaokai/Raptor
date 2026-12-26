@@ -87,11 +87,11 @@ describe('a person\'s own part (D736): one line, his alone, whatever else happen
   })
   it('put into another input, one there already or one filed for him: 2, neither end of his part taken by it (D109)', () => {
     const his = ['Rebel · LL', 'his own now — 08:00–12:00']
-    expect(said(() => { own('leave', 'romeo'); put('many', 'romeo') })).toEqual([his, ['Rebel · Safety brief', 'added']])
+    expect(said(() => { own('leave', 'romeo'); put('many', 'romeo') })).toEqual([his, ['Safety brief', 'Rebel added']])
     expect(said(() => { own('leave', 'romeo'); inputs.push(input('nw', ['romeo'], { title: 'Interview', at: 50 })) })).toEqual([['Rebel · Interview', 'not on the programme → on the programme'], his])
   })
   it('someone else put in where he was: 2, and he is not replaced', () => {
-    expect(said(() => { own('un', 'wolf'); put('un', 'yeti') })).toEqual([['Bolt · Unav meet', 'added'], ['Static · Unav meet', 'his own now — 08:00–12:00']])
+    expect(said(() => { own('un', 'wolf'); put('un', 'yeti') })).toEqual([['Static · Unav meet', 'his own now — 08:00–12:00'], ['Unav meet', 'Bolt added']])
   })
   it('an overseas duty on the Ground Programme, his remark alone: 1, the remark said, its tap his own row', () => {
     const items = after(() => { own('od', 'taipan', { s: 840, e: 900, remarks: 'By car' }) })
@@ -113,7 +113,7 @@ describe('a person\'s own part (D736): one line, his alone, whatever else happen
     after(() => own('un', 'wolf'))
     expect(taps()).toEqual({ 'Static · Unav meet': 'iu:own-wolf' })
     after(() => own('un', 'wolf', { acc: 'r' }))
-    expect([lines(), taps()]).toEqual([[['Static · Unav meet', 'taken out']], { 'Static · Unav meet': undefined }])
+    expect([lines(), taps()]).toEqual([[['Unav meet', 'Static taken out']], { 'Unav meet': undefined }])
   })
 })
 
@@ -136,8 +136,8 @@ describe('an input\'s own line says first where it stood and where it stands (D1
     ['its row leaving for the Tuesday, re-timed', () => { Object.assign(rec('trip'), { date: 'Jul 14', s: 910 }); wed().ground = wed().ground.filter((g: any) => g.src !== 'trip') }, [['Course work · 3 people', 'Cobra, Piston, Saber', 'on the programme → on Tuesday\'s programme', 'Start · 15:00 → 15:10']], () => { trip(); rec('trip').date = 'Jul 15' }],
   ])('%s', (_name, act, want, before) => { expect(said(act, before)).toEqual(want) })
   it('and people: put in, taken out, replaced, carried from an input that is deleted: each end by its own name', () => {
-    expect(said(() => put('many', 'yeti'))).toEqual([['Bolt · Safety brief', 'added']])
-    expect(said(() => take('many', 'pike'))).toEqual([['Nomad · Safety brief', 'taken out']])
+    expect(said(() => put('many', 'yeti'))).toEqual([['Safety brief', 'Bolt added']])
+    expect(said(() => take('many', 'pike'))).toEqual([['Safety brief', 'Nomad taken out']])
     expect(said(() => { gone('many'); put('one', 'pike') })).toContainEqual(['Nomad', 'Safety brief → Dentist'])
     /* out of a desk row that is gone: named as it was */
     expect(said(() => { wed().dutywaves[0].rows.shift(); put('un', 'yeti') }, () => { wed().dutywaves[0].rows[0].id = 'yeti'; flight().aircraft[1].w = '' })).toContainEqual(['Bolt', 'SOF (removed) → Unav meet'])
@@ -156,17 +156,17 @@ describe('"changed" alone is never a line while anything can be named', () => {
   })
   it('two long remarks that differ past what is shown: the part that differs', () => {
     const long = 'Bring the logbook, the green card and two copies of the form, room '
-    expect(said(() => { rec('one').remarks = long + 5 }, () => { rec('one').remarks = long + 4 })).toEqual([['Ranger · Dentist', 'Remarks · “…orm, room 4” → “…orm, room 5”']])
+    expect(said(() => { rec('one').remarks = long + 5 }, () => { rec('one').remarks = long + 4 })).toEqual([['Dentist', 'Remarks · “…orm, room 4” → “…orm, room 5”']])
   })
   it('half a day whose hours moved under it', () => {
     expect(said(() => { rec('leave').s = 300 }, () => { Object.assign(rec('leave'), { allday: false, half: 'am' }) })).toEqual([['LL · 3 people', 'Blade, Rebel, Torch', 'Start · 10:00 → 05:00']])
   })
   it('a remark that says "till 10 pax" is words, not a date (D948)', () => {
-    expect(said(() => { rec('one').remarks = 'Hold till 12 pax' }, () => { rec('one').remarks = 'Hold till 10 pax' })).toEqual([['Ranger · Dentist', 'Remarks · “Hold till 10 pax” → “Hold till 12 pax”']])
+    expect(said(() => { rec('one').remarks = 'Hold till 12 pax' }, () => { rec('one').remarks = 'Hold till 10 pax' })).toEqual([['Dentist', 'Remarks · “Hold till 10 pax” → “Hold till 12 pax”']])
   })
   it('a cancel, its reason and the red box, beside a new time: each on its own line', () => {
     expect(said(() => { Object.assign(rec('one'), { cx: true, cxr: 'WX', flag: true, info: true, s: 610 }) })).toEqual([
-      ['Ranger · Dentist', 'Start · 10:00 → 10:10'], ['Ranger · Dentist', 'not cancelled → CX (WX)', 'not flagged → flagged', 'not info only → info only']])
+      ['Dentist', 'Start · 10:00 → 10:10'], ['Dentist', 'not cancelled → CX (WX)', 'not flagged → flagged', 'not info only → info only']])
   })
 })
 
@@ -237,18 +237,18 @@ describe('which record is a part of his own (D4540)', () => {
   })
   it('a leave filed for him afresh after he was taken out is not one: 2, and neither is a copy handed to someone else', () => {
     expect(said(() => { take('leave', 'romeo'); inputs.push(copy('leave', ['romeo'], { at: 70 })) })).toEqual([['Rebel · LL', 'filed'], ['Rebel', 'LL → LL']])
-    expect(said(() => { setPeople(own('leave', 'romeo'), ['yeti']) })).toEqual([['Bolt · LL', 'filed'], ['Rebel · LL', 'taken out']])
+    expect(said(() => { setPeople(own('leave', 'romeo'), ['yeti']) })).toEqual([['Bolt · LL', 'filed'], ['LL', 'Rebel taken out']])
   })
   it('put back into the shared one, his copy is a leave filed: 1', () => {
     expect(said(() => { own('leave', 'romeo'); put('leave', 'romeo') })).toEqual([['Rebel · LL', 'filed']])
   })
   it('two inputs placed at one moment: it is a part of the one of its kind', () => {
     const twin = () => { inputs.unshift(input('a', ['romeo', 'chaps'], { type: 'OL', ...LEAVE, endDate: 'Jul 16', at: 4 })) }
-    expect(said(() => { own('leave', 'romeo'); take('a', 'romeo') }, twin)).toEqual([['Rebel · LL', 'his own now — 08:00–12:00'], ['Rebel · OL', 'taken out']])
+    expect(said(() => { own('leave', 'romeo'); take('a', 'romeo') }, twin)).toEqual([['OL', 'Rebel taken out'], ['Rebel · LL', 'his own now — 08:00–12:00']])
   })
   it('and of two of one kind, of the one with the lower id, wherever they stand in the list', () => {
     const twin = () => { inputs.push(input('a', ['romeo', 'chaps'], { type: 'LL', ...LEAVE, endDate: 'Jul 16', at: 4, remarks: 'Home' })) }
-    expect(said(() => { own('leave', 'romeo'); take('a', 'romeo') }, twin)).toEqual([['Rebel · LL', 'his own now — 08:00–12:00', 'Remarks · “Home till 16 Jul” → “till 16 Jul”'], ['Rebel · LL', 'taken out']])
+    expect(said(() => { own('leave', 'romeo'); take('a', 'romeo') }, twin)).toEqual([['LL', 'Rebel taken out'], ['Rebel · LL', 'his own now — 08:00–12:00', 'Remarks · “Home till 16 Jul” → “till 16 Jul”']])
   })
   it('two leaves that say the same but for him, both deleted and one filed again: 2, his part and the one that is gone', () => {
     const twin = () => { inputs.unshift(input('a', ['slash', 'ignite'], { type: 'LL', ...LEAVE, endDate: 'Jul 16', at: 8 })) }
@@ -262,7 +262,7 @@ describe('which record is a part of his own (D4540)', () => {
   })
   it('another leave of his own deleted, or someone put into the shared one, is beside it: 2', () => {
     expect(said(() => { own('leave', 'romeo'); gone('mine') }, () => { inputs.push(input('mine', ['romeo'], { type: 'LL', allday: false, s: 1000, e: 1030, acc: '', title: '', at: 8 })) })).toEqual([['Rebel · LL', 'deleted'], his('08:00–12:00')])
-    expect(said(() => { own('leave', 'romeo'); put('leave', 'yeti') })).toEqual([['Bolt · LL', 'added'], his('08:00–12:00')])
+    expect(said(() => { own('leave', 'romeo'); put('leave', 'yeti') })).toEqual([['LL', 'Bolt added'], his('08:00–12:00')])
   })
   it('a meeting on the programme, a part cut from it, deleted and filed again the same for the others: his line alone, and it taps to him', () => {
     const items = after(() => { own('many', 'split'); const r = { ...structuredClone(rec('many')), iid: 'again', at: 80 }; gone('many'); inputs.push(r) })
@@ -322,12 +322,12 @@ describe('what tells one line from another', () => {
 describe('where a tap goes', () => {
   it('a line about a person goes to him: on the input\'s row, under Unavailable, on a seat', () => {
     const row = () => wed().ground.findIndex((g: any) => g.src === 'many')
-    after(() => put('many', 'yeti')); expect(taps()).toEqual({ 'Bolt · Safety brief': `g:${WED}.${row()}.x2` })
+    after(() => put('many', 'yeti')); expect(taps()).toEqual({ 'Safety brief': `g:${WED}.${row()}.x2` })
     after(() => setPeople(rec('many'), ['pike', 'yeti', 'rocky'])); expect(taps()).toEqual({ 'Safety brief': [`g:${WED}.${row()}.x0`, `g:${WED}.${row()}.x1`][wed().ground[row()].more.indexOf('yeti')] })
     after(() => setPeople(rec('one'), ['yeti'])); expect((dayPendingItems(WED)[0] as any).jump, 'the one in the name box: his cell and no more').toEqual([`g:${WED}.${wed().ground.findIndex((g: any) => g.src === 'one')}`])
     /* one who has left: the row's name box */
     after(() => take('many', 'pike')); expect((dayPendingItems(WED)[0] as any).jump).toEqual([`g:${WED}.${row()}`, `gr:${WED}.${row()}.prog`])
-    after(() => put('un', 'yeti')); expect(taps()).toEqual({ 'Bolt · Unav meet': 'iu:un~yeti' })
+    after(() => put('un', 'yeti')); expect(taps()).toEqual({ 'Unav meet': 'iu:un~yeti' })
     after(() => take('un', 'wolf')); expect(taps(), 'gone from the list: the first man still there is not him').toEqual({ 'Static · Unav meet': undefined })
     after(() => { take('un', 'wolf'); flight().aircraft[0].w = 'wolf' }); expect(taps()).toEqual({ Static: `${WED}.0.0.0.w` })
   })
@@ -394,7 +394,7 @@ describe('the names of places', () => {
   })
   it('a change nobody\'s edit is recorded for says "earlier", and no name for an input\'s', () => {
     after(() => { flight().to = '09:10'; rec('one').s = 610 })
-    expect(Object.fromEntries(drawn().map(l => [l.querySelector('.pl-where')!.textContent, l.querySelector('.pl-who')!.textContent]))).toEqual({ 'VL BFM': 'earlier', 'Ranger · Dentist': '' })
+    expect(Object.fromEntries(drawn().map(l => [l.querySelector('.pl-where')!.textContent, l.querySelector('.pl-who')!.textContent]))).toEqual({ 'VL BFM': 'earlier', Dentist: '' })
   })
 })
 
