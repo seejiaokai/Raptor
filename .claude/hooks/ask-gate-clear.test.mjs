@@ -664,3 +664,13 @@ inWorld('c120 a mark written in capitals is the same mark', async (w, g) => {
   const x = await whole(g, PAGE); passes(await reports(w, g, B, names(x.ids), `CLEARS ${x.mark}`)); w.helper(A, { order: x.mark }); passes(await w.back(answer, A, `HOLDS ${x.mark.toUpperCase()}: the bell is silent`)); refused(await g.put(x.full), /the bell is silent/)
   passes(await w.back(answer, A, `${names(x.ids)}\nCLEARS ${x.mark.toUpperCase()}`)); passes(await g.put(x.full))
 })
+inWorld('c121 a mark no page has holds nothing until its helper has had its say: put right, it holds the version meant and spoils no other; not put right, or not said again, it still holds', async (w, g) => {
+  const x = await whole(g, PAGE), y = await whole(g, noon), bad = version(x.full); passes(await reports(w, g, A, names(y.ids), `CLEARS ${y.mark}`)); passes(await g.put(y.full)); w.helper(A, { order: x.mark })
+  refused(await w.back(answer, A, `HOLDS ${bad}: night is wrong`), /no page has that mark/); passes(await g.put(y.full)); passes(await w.back(answer, A, `HOLDS ${x.mark}: night is wrong`)); refused(await g.put(x.full), /night is wrong/); passes(await g.put(y.full))
+  w.helper(B, { order: y.mark }); refused(await w.back(answer, B, `The dot is gone.\nHOLDS ${bad}: see above`), /no page has that mark/); passes(await w.back(answer, B, 'That is all.')); assert.match(readFileSync(/whole report: (\S+?-held-abbbbbb\.md)/.exec(refused(await g.put(y.full), /see above/))[1], 'utf8'), /The dot is gone/)
+})
+inWorld('c122 the rulings named under a mark no page has are not lent to the newest version; every kind of picture sent alone to a page he has needs the page', async (w, g) => {
+  const x = await whole(g, PAGE), y = await whole(g, noon); w.helper(A, { order: x.mark, read: [x.mark, y.mark] }); const hold = (m) => w.back(answer, A, `${names(x.ids)}\nHOLDS ${m}: night is wrong`)
+  refused(await hold(version(x.full)), /no page has that mark/); passes(await hold(x.mark)); refused(await w.back(answer, A, `CLEARS ${y.mark}`), /it has said nothing of/); passes(await w.back(answer, A, `CLEARS ${y.mark}`)); refused(await g.put(y.full), /it has said nothing of/)
+  for (const n of ['swipe.apng', 'phone.jfif']) refused(await g(PF, { slug: 'bell', files: [w.put(`${w.dir}/${n}`, 'new')] }), /send the page itself along/)
+})

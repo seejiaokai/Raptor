@@ -93,7 +93,7 @@ function box(w) {
 /** A list that came as text (one real call of 129, 21 days to 26 Dec 26): read as one, or the call would go by unchecked. */
 const listed = (x) => { if (typeof x !== 'string') return x; try { const v = JSON.parse(x); return Array.isArray(v) ? v : [v] } catch { return [x] } }
 const named = (n) => String(n).replace(/\\/g, '/').replace(/^(?:\.?\/)+/, '')
-const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:png|jpe?g|gif|webp|avif|bmp|svg|css|m?js)$/i
+const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:a?png|jpe?g|jfif|gif|webp|avif|bmp|svg|css|m?js)$/i
 /** Pages, whole: each goes through only with its list, and the list decides alone, whatever
  *  was sent before; the store keeps only which rulings were shown for a version, so that those are the ones asked for. */
 function page(w, tool) {
@@ -187,11 +187,12 @@ function verdicts(w, id, before = null) {
   // a reviewer owes a word on the newest version it was given: of those whose order it was started with or has read, the one seen last
   const seen = run?.order && !run.fork && has(run.order) ? L.pageOf(lines, run.order).versions : new Map(), due = [run?.order, ...(run?.read ?? [])].filter((m) => seen.has(m)).sort((a, z) => seen.get(z).n - seen.get(a).n)[0]
   if (due && ![...spoken, ...v.said.map((x) => x.mark)].includes(due)) problems.push(`Your order was to clear a page, and your report does not say it: \`CLEARS ${due}\` or \`HOLDS ${due}: <why>\`, alone on its line`)
-  // a mark no page has is told once; an objection under it is then taken to be to the version its helper owes a word on, or it would be lost
-  const judged = v.said.flatMap((x) => {
+  // a mark no page has is told once; an objection under it is then taken to be to the version its helper owes a word on, or it would be lost. Until
+  // it is handed in again that is a `guess`, which holds nothing: the helper is about to put the mark right. It stands where the next report names no page
+  const recalled = !v.said.length && before?.guess?.length > 0, judged = recalled ? before.guess.filter((x) => has(x.mark)) : v.said.flatMap((x) => {
     if (has(x.mark)) return [x]
     problems.push(`"${x.says} ${x.mark}": no page has that mark; copy it from your order`)
-    return x.says === 'HOLDS' && due ? [{ ...x, mark: due }] : []
+    return x.says === 'HOLDS' && due ? [{ ...x, mark: due, guess: true }] : []
   })
   const held = new Set(judged.filter((x) => x.says === 'HOLDS').map((x) => x.mark))
   const said = judged.filter((x) => x.says === 'HOLDS' || !held.has(x.mark)).map((x) => ({ ...x, agent: id, session: w.session, names: [...new Set([...v.ids, ...(before?.of?.includes(x.mark) ? before.names : [])])], run: run && { order: run.order, read: run.read.includes(x.mark), fork: run.fork, wrote: [...run.wrote] } }))
@@ -201,8 +202,8 @@ function verdicts(w, id, before = null) {
     const how = L.amend(L.pageOf(all, mark).said.findLast((l) => l.agent === id && l.mark === mark && l.says === 'CLEARS').no, `${w.s.home}/orders/${mark}.md`.replace(/\\/g, '/'))
     if (how) problems.push(`"CLEARS ${mark}": ${how}`)
   }
-  const of = said.length ? said.map((x) => x.mark) : due ? [due] : []
-  return { said, problems, of, names: [...new Set([...v.ids, ...(of.some((m) => before?.of?.includes(m)) ? before.names : [])])] }
+  const sure = said.filter((x) => !x.guess), of = said.length ? sure.map((x) => x.mark) : due ? [due] : []
+  return { said, problems, of, recalled, names: [...new Set([...v.ids, ...(of.some((m) => before?.of?.includes(m)) ? before.names : [])])] }
 }
 
 /* ---------- 2 and 4. an order to a helper ---------- */
@@ -248,11 +249,15 @@ function report(w) {
   const list = S.todayList(w.root), r = L.readReport(String(w.given.message ?? ''), list), wrong = [...r.problems, ...v.problems], sent = was.refused
   // what holds a version back is kept at once, whatever else its report lacks: another helper may clear that version meanwhile. It is its helper's
   // whole report, behind any it made of this version before: the line behind HOLDS is only its name
-  const held = v.said.filter((x) => x.says === 'HOLDS')
-  keep(() => w.s.page(held))
-  for (const x of held) keep(() => w.s.add(`orders/${x.mark}-held-${id.slice(0, 7)}.md`, String(w.given.message).slice(0, 2e5)))
-  if (wrong.length && !sent && keep(() => w.s.write(`handback/${id}.json`, { refused: 1, at, names: v.names, of: v.of }))) return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: wrong, list }) }
-  keep(() => w.s.page(v.said.filter((x) => x.says !== 'HOLDS')))
+  const text = [v.recalled && was.text, String(w.given.message ?? '').slice(0, 2e5)].filter(Boolean).join('\n\n'), guess = sent ? [] : v.said.filter((x) => x.guess)
+  const store = (said) => {
+    keep(() => w.s.page(said.map(({ guess: _, ...x }) => x)))
+    for (const x of said) if (x.says === 'HOLDS') keep(() => w.s.add(`orders/${x.mark}-held-${id.slice(0, 7)}.md`, text))
+  }
+  const held = v.said.filter((x) => x.says === 'HOLDS' && !guess.includes(x))
+  store(held)
+  if (wrong.length && !sent && keep(() => w.s.write(`handback/${id}.json`, { refused: 1, at, names: v.names, of: v.of, ...(guess.length ? { guess: guess.map(({ mark, says, why }) => ({ mark, says, why })), text } : {}) }))) return { lane: 'refused', rule: 'R4', deny: L.R4({ problems: wrong, list }) }
+  store(v.said.filter((x) => !held.includes(x)))
   const line = (f) => ({ at, agent: id, ...f }), none = r.finds.length ? [] : [line(r.problems.length ? { n: '?', state: 'UNSORTED', line: '' } : { state: 'NONE', line: '' })]
   keep(() => w.s.append(`finds/${w.session}.jsonl`, [...r.finds.map(line), ...none, ...r.decide.map((d) => line({ state: 'HIS TO DECIDE', line: d }))]))
   if (sent) keep(() => w.s.write(`handback/${id}.json`, { refused: 0, at }))
