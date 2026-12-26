@@ -59,6 +59,16 @@
 
 ## The five sizing lines
 
+1. **The type:** D (one figure drawn in many places), G (what an amendment stores), H (what a member sees), with a removal through a shared drawer.
+2. **Only a walk can find:** a place that keeps the old number or a left-over of "new"; a line that lands wrong; a tab left empty; the act on a real control behind each kind of change. The tests carry the arithmetic (thousands of made-up days against a separate count) and the doors' tabs.
+3. **The ledger says:** cloud walks of this job took 36 to 60 minutes and nearly all found real faults; the readers found what walks missed in odd orders, so the breaker's step stays.
+4. **Chosen:** two fresh Opuses in Claude's cloud, side by side, blind to each other: A, the number, 10 steps, signs off; B, what is gone, the record, the roles and the breaker, 9 steps; phone and desktop; about an hour. On his PC, the host: fit and exact looks beside his drawing A, the window at 125%. The order: `../superpowers/briefs/2026-12-26-release-b/walk.md`; both designers' lists are combined there.
+5. **After:** its row goes in the ledger.
+
+**The designers' scenarios set aside:** a line's own Undo of a posting (not offered, D350); an OIL line on a Saturday's desk (nothing here changes OIL; `unitswitch-lines.test.tsx` holds the line); printing (one look in B4).
+
+**The lessons (§7.11), checked once:** 1, 3, 23, 28: B2 to B5. 2, 20, 26: A3's drags. 4, 5, 12, 19: B2, B3. 6, 7, 21: no scrolling or finger code changed; his iPhone's look. 8, 23b, 31: the host's fit look. 9: B3, every kind of line. 10: B2. 11, 13: nothing here depends on zoom. 14: B2's keys; no box is added. 15, 17, 24, 30: B2 on the phone. 16: B6. 18: B4. 22: B1, by pictures as well as words. 25: A4, A7. 27: B1, no gap. 29: no count reads today. 32: B6's RECORD. 33: B6, B8.
+
 ## The orders walked
 
 ## Cases carried by a test
