@@ -1071,6 +1071,27 @@ button. Pinned: `ui/intimepress.test.tsx`, `ui/timeguard-screens.test.tsx` (N3, 
 `e2e/schedule-tab.spec.ts` "one press…"; in Chromium and WebKit by hand,
 `scripts/handpass/itr-oneturn.mjs`.
 
+**The week changed with the caret in a schedule box: the box is left first, then the week changes (`[INTIME-WEEK-STEP-CARET]`,
+26 Dec 26).** A box names a day and a place, never a week. A phone's swipe past Sunday or Monday, Safari's pull past an end
+and a finger's tap on the next-week preview are no button's press and move the caret nowhere, so the words were saved over
+the same place of the week come to, and a box only entered wrote its old words there too. `store.ts loadWeek` asks for the box
+to be left before anything changes (`HOOKS.weekLeaving`, `textedit.ts leaveBox`), so every road is covered and a new one
+needs nothing of its own. Any text box of `#eWeek` or `#schedBoard`; a box of any other page keeps its caret. `switchUnit` does
+not ask: at midnight of his own move the words go into neither squadron (below). Pinned: `ui/weekleave.test.tsx`,
+`ui/weekleave-reload.test.tsx`, `ui/board-heldpanel.test.tsx` (D4408).
+
+**A box typed in is no longer what was written there, so its block is written again at the next drawing**
+(`[INTIME-WEEK-STEP-CARET]`, the redesign of 26 Dec 26; `ui/dayswap.ts`, the one owner). The page writes a block only when
+its new markup differs from the markup last written, and typing changes the page, not that memory. So where the week come to
+read word for word like the week left, its block was passed over with the typed words still in it: 0900 typed over Sunday
+19 July's SDO, the week swiped on, and Sunday 26 July read 09:00 over a saved 08:00, until the box was tapped or the page
+loaded again; the Scheduler Board's week arrow did the same. `typedIn(el)` names such a box and `asWritten(el, but?)` is
+asked by every comparison; the name dies with the box. The box that holds the caret is never a reason to write its own block.
+Told by the app's one `input` listener, by a suggested time placed, and by an In-time line taken away or put in. **Code that
+puts words in a schedule box, or takes a line off the page, without a drawing must call `typedIn`.** A box typed in with
+nothing saved has its block written once more after the caret leaves it. Pins: `src/ui/weekredraw.test.tsx`,
+`src/ui/dayswap-typed.test.ts`, `e2e/weekswipe.spec.ts`.
+
 **A small thing a finger presses is a real `<button>` (`[STORE-CHIP-FINGER]`, his iPhone, 23 Dec 26).** An iPhone gives a tap
 to the nearest thing it knows takes a press; a span the page listens for from above is not one, so a tap on a jet's lit
 store went to the remark beside it, and one on a sim row's empty "+" to the name beside it. Both are buttons now
@@ -1735,7 +1756,7 @@ deliberate 4-digit survivor is the AREA window token (`0800-0900`,
 `atimeText`) — the reference app prints it compact and `tfin.js` pins that.
 Don't add a second display formatter — `fmtHM` is the one.
 **The day-step commit compares the box to the model's DISPLAY** (owner
-adversarial pass, 30 Aug 26): `board.ts boardTab` commits a still-focused time
+adversarial pass, 30 Aug 26): `textedit.ts leaveBox` (a day step's and a week change's one way out) commits a still-focused time
 box when you navigate away, and it used to synthesise that `change` whenever the
 field text differed from the raw model. A folded box shows `09:00` over a legacy
 compact `0900`, so an *untouched* box then looked changed and minted a phantom
@@ -2285,7 +2306,7 @@ edit week now:
   now drops the gesture the moment a mouse moves with no primary button
   down. Touch is untouched — implicit capture already delivers its up.
   **A day change commits and closes what belongs to the day being left**
-  (audit, 12 Aug 26; `boardTab`). A focused `data-bfld`/`data-ifld` input is
+  (audit, 12 Aug 26; `boardTab`, by `textedit.ts leaveBox`). A focused `data-bfld`/`data-ifld` input is
   blurred — and its `change` said by hand where the engine does not fire it
   on teardown (jsdom, historically WebKit) — so a half-typed value lands on
   the day it was typed on instead of nowhere; the stores popup and a pinned

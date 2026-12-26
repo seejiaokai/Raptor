@@ -14,6 +14,7 @@ import { App } from './App'
 import { initStore, notify, setSession } from '../state/store'
 import { histInit } from '../state/history'
 import { DAYS } from '../engine/data'
+import { HOOKS } from '../engine/hooks'
 import { INPUTS, inpId } from '../engine/inputs'
 import { SCHED } from '../engine/publish'
 import { DPREV, setPage, setBoardDay, PIOPEN } from '../state/view'
@@ -178,10 +179,29 @@ describe('the Board under the caret: a change of order or of day writes nothing 
     const days = new Set(secs().map(k => String(k).split('.')[0]))
     expect([...days], `the sections are of one day: ${secs().join(' ')}`).toHaveLength(1)
   })
+  /* SINCE 26 DEC 26 THE LINE IS LEFT BEFORE THE WEEK CHANGES ([INTIME-WEEK-STEP-CARET]; the full press of his D4408 saves the
+     box, then the button acts). This test used to expect the caret still in the line after the step: held there, the line
+     was then saved over the other week's */
+  it('D4408 the week changed under a caret in an In-time line, the same weekday kept: the line is left first, and the new week is drawn whole', async () => {
+    await filed()
+    await focus(host.querySelector('#sbBoard [data-itline]') as HTMLElement)
+    expect(editingText()).toBe(true)
+    const old = [...host.querySelectorAll('#sbBoard > .sb-sec')]
+    const { boardWeekStep } = await import('./board')
+    const waves = await import('../engine/waves')
+    const week = String(waves.CURWEEK)
+    await act(async () => { boardWeekStep(1) }); await tick()
+    expect(String(waves.CURWEEK), 'the week moved').not.toBe(week)
+    expect(editingText(), 'the line was left').toBe(false)
+    expect(old.length && [...host.querySelectorAll('#sbBoard > .sb-sec')].filter(s => old.includes(s)), 'no section of the old week stands').toEqual([])
+    await act(async () => { boardWeekStep(-1) }); await tick(); expect(String(waves.CURWEEK), 'back for the next test').toBe(week)
+  })
   /* the fresh Opus read's finding 1 (25 Nov 26): the WEEK stepped with the same weekday kept — every section's day and
      name are the same as before, so only the week tells them apart; the caret's section would stay last week's Monday
-     beside this week's other sections */
-  it('the week changed under a caret in an In-time line, the same weekday kept: nothing written until the caret leaves', async () => {
+     beside this week's other sections. No road is known that leaves the caret there now, so the rule that lets it go is
+     switched off here: the board's own guard is what is asked. */
+  it('should a caret ever still stand in an In-time line as the week changes, the same weekday kept: nothing written until it leaves', async () => {
+    vi.spyOn(HOOKS, 'weekLeaving').mockImplementation(() => {})
     await filed()
     const line = host.querySelector('#sbBoard [data-itline]') as HTMLElement
     await focus(line)
