@@ -470,7 +470,7 @@ describe('OWS10 — a version published before the values were kept still reads,
   })
 })
 
-/* [DRAFT-COUNT-HANDOVER] step 2 (24 Dec 26): with the new count on (engine/unitswitch.ts, which ships off) the Logic-values
+/* [DRAFT-COUNT-HANDOVER] step 2 (24 Dec 26): with the new count on (engine/unitswitch.ts, on since 27 Dec 26) the Logic-values
    line is one change as well. */
 describe('with the new count ON: a Logic value that would move the day\'s OIL is one change, as before', () => {
   afterEach(() => setUnitsV2ForTest(null))

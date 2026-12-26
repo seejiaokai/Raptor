@@ -181,11 +181,30 @@ function requestName(inp: any, row?: any): string {
   return what ? `${who ? who + ' · ' : ''}${what}` : 'A request'
 }
 const rowRequestName = (row: any) => requestName(INPUTS.find((x: any) => inpId(x) === row.src), row)
-/* the newest edit-log row among a change's own cells */
-function lastEdit(keys: string[]) {
+/* the newest edit-log row among a change's own cells (`about`: of those that fit it) */
+function lastEdit(keys: string[], about?: (r: any) => boolean) {
   const set = new Set(keys.map(String))
-  for (let i = ELOG.rows.length - 1; i >= 0; i--) { const r = ELOG.rows[i]!; if (r.key && set.has(r.key)) return r }
+  for (let i = ELOG.rows.length - 1; i >= 0; i--) { const r = ELOG.rows[i]!; if (r.key && set.has(r.key) && (!about || about(r))) return r }
   return null
+}
+/* WHICH HISTORY LINES ARE ABOUT THIS ONE CHANGE (the last read of 27 Dec 26, both Astras; walker B's F4): an input's times, its
+   words and each of its people wait on lines of their own, and so does each person of one row's list, so the newest line of the
+   whole input, or of the whole row, can be someone else's edit. A person's line is one that puts that person in or takes them
+   out; an input's detail is named by its line's own place (`inp:<id>:<detail>`, state/changelines.ts). A line that names no
+   detail (filed, deleted, moved on the Leave War) is about all of it. Null where the change is the whole input or the whole
+   row: any line of it is about it. */
+const WHEN = new Set(['times', 'dates', 'till'])
+function aboutOnly(it: PendItem): { input: (r: any) => boolean, cell?: (r: any) => boolean } | null {
+  const u = it.unit
+  if (!u || it.inp || String(it.entry?.addr || '').startsWith('inp:')) return null
+  const detail = (r: any) => String(r.pl || '').startsWith(`inp:${r.iid}:`) ? String(r.pl).slice(`inp:${r.iid}:`.length) : ''
+  if (u.aspect === 'who') {
+    const ids = new Set(u.boxes.flatMap(b => [b.from, b.to]).filter(Boolean).map(v => String(whoId(v) || v)))
+    const names = (v: any) => ids.has(String(whoId(v) || v))
+    return { input: r => { const d = detail(r); return !d || (d === 'people' && names(r.sub)) }, cell: r => names(r.from) || names(r.to) }
+  }
+  if (it.axis !== 'input' || (u.aspect !== 'when' && u.aspect !== 'what')) return null
+  return { input: r => { const d = detail(r); return !d || (d !== 'people' && WHEN.has(d) === (u.aspect === 'when')) } }
 }
 /* THE ONE ANSWER TO "WHO MADE THIS PENDING CHANGE, AND WHEN" — for the words and for the order alike, so the two cannot
    disagree. An INPUT's change (its details, its filing, a request's row with its filing) has no cells of its own: it is
@@ -195,21 +214,25 @@ function lastEdit(keys: string[]) {
    inputIdOf, the one place a pending item's address is read back to its input. */
 function editRowOf(di: number, it: PendItem) {
   if (it.face) return faceEdit(it.face)
+  const about = aboutOnly(it)
   /* (a person's own part, only with the switch on: his own record's line before the shared input's) */
   for (const id of [it.own && String(inpId(it.own)), inputIdOf(it)]) {
     if (!id) continue
     const iso = weekDates(CURWEEK)[di]
-    let any: any = null
-    for (let i = ELOG.rows.length - 1; i >= 0; i--) {
-      const r = ELOG.rows[i]!; if (r.iid !== id && !(r.iids && r.iids.includes(id))) continue
-      if (!iso || rowTouches(r, iso)) return r
-      if (!any) any = r
+    /* a line about this very change first; else (kept before its details were named) the newest of the input, as ever */
+    for (const fits of about && !it.own ? [about.input, null] : [null]) {
+      let any: any = null
+      for (let i = ELOG.rows.length - 1; i >= 0; i--) {
+        const r = ELOG.rows[i]!; if ((r.iid !== id && !(r.iids && r.iids.includes(id))) || (fits && !fits(r))) continue
+        if (!iso || rowTouches(r, iso)) return r
+        if (!any) any = r
+      }
+      if (any) return any
     }
-    if (any) return any
     /* (a war move re-files the moved days as a new record; its line keeps the record it left too — `iids` — so it is
        found above by id: Fable FF4, Astra R3-02 — never by guessing from the man, which would borrow an unrelated edit) */
   }
-  return lastEdit(it.keys || [])
+  return (about?.cell && lastEdit(it.keys || [], about.cell)) || lastEdit(it.keys || [])
 }
 const whoWhen = (r: any): { who: string; when: string } => r ? { who: elogWho(r), when: elogWhen(r.t) } : { who: '', when: '' }
 /* AN INPUT CHANGED SINCE THE DAY WAS ISSUED ([LEAVE-LATE-PUBLISHED], owner D178 — every member input change after
