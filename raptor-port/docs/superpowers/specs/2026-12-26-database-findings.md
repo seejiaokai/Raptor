@@ -34,6 +34,9 @@ So far, Raptor's plan works with Microsoft's database: nothing we tried was impo
 **Two years of data: Works.** Opening a week took 0.15 seconds (0.14 when nearly empty). Only the word search slowed, from 0.14 to 0.69. As many looks as 60 people make, all from one account, brought no "slow down".
 *So when we build it:* load only what the screen needs. Search recent months first.
 
+**A logbook for "3 new": Works in this way.** One small line for every change, written in the same save, and a bookmark for each person. With the line inside the save, an edit took 0.34 seconds, without it 0.32; as a record of its own, 0.39. A week still showed after 0.15 seconds. The lines after the bookmark came later: 200 of them after 0.31 seconds, 2,000 after 0.93. 20,000 older lines, about 12 weeks of one squadron, changed almost nothing.
+*So if "new" is ever built (it is out until you say so, D4585):* put the line inside the save. Show the week first, the number when it comes. Count each day's changes by the day's own number, which only one save can take (5 of 5 right); the bookmark then holds a number for each day. Do not trust Microsoft's own running number: our test did not settle it.
+
 **Who may do what, and adding a new person: Works in this way.** An account that may only look was refused when it changed something. One button in Raptor gave a person that right; to press it, a Raptor admin needs an extra Microsoft right, which IT may refuse. IT says its basic right already allows almost everything.
 *So when we build it:* Raptor checks every rule at every save, against the person's rights then. Microsoft can lock whole tables or single columns, not "this day is published". Keeping squadrons apart is Raptor's job (D2209). A refused change leaves the screen, with Raptor's own words. Licences stay with IT.
 
@@ -138,5 +141,6 @@ From Microsoft's pages; the 2,000 is from your IT side.
 ## 6. Not tried
 - **Needs Raptor's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
 - **Teams:** a link to the exact question, 60 or more messages at once, a group chat the sending account is not in, Android, the job switched off for a while (a message saved then is not expected to go later).
+- **The logbook for "new":** two years of lines (about 177,000 for one squadron), a phone, a change that touches several days.
 - **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
 - **Also:** someone Microsoft's database has never seen, 60 real people at once, editing on a phone, and the workplace's real rights, limits and speed.
