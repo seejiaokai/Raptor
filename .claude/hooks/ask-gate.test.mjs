@@ -459,7 +459,7 @@ inWorld('D4594: as the app runs it, with Windows line ends and 24 MB of pictures
   const send = (html) => { w.put(path, html); const at = Date.now(), r = asApp(w, JSON.stringify(w.input('mcp__claude-artifacts__publish_files', { title: 't', files: [{ as: 'index.html', path: given }] }))); assert.ok(Date.now() - at < 9000, `${Date.now() - at} ms`); assert.equal(r.status, 0, r.stderr); return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput.permissionDecisionReason : null }
   const why = send(big); assert.match(why, /stopped\. It asks him/); const full = big + comment(TOUCH(wants(why)), FOR(why)).replace(/\n/g, '\r\n'), no = send(full); assert.match(no, /no second helper has cleared this version/)   // D4596
   // a fresh helper's report comes in by the app's own way too, and the page goes
-  const mark = /`CLEARS ([0-9a-f]{8})`/.exec(no)[1], id = 'a607607607607607a'; w.now = Date.now() + 1; w.helper(id)
+  const mark = /`CLEARS (P-[0-9a-f]{8})`/.exec(no)[1], id = 'a607607607607607a'; w.now = Date.now() + 1; w.helper(id, { order: mark })
   const back = asApp(w, JSON.stringify(w.input('SubagentHandback', { message: `${wants(why).join(', ')}: held against the page, true\nCLEARS ${mark}\nFINDS: none` }, { agent_id: id }))); assert.deepEqual([back.status, back.stdout], [0, ''])
   assert.equal(send(full), null)
 })

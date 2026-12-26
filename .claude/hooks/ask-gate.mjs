@@ -90,11 +90,13 @@ function box(w) {
   const r = asking(w, L.boxParts(w.given))
   return r.deny ? r : { ...r, context: L.boxContext({ finds: w.s.finds(w.session, w.now - L.DAY / 2), list: S.todayList(w.root) }) }
 }
+/** A list that came as text (one real call of 129, 21 days to 26 Dec 26): read as one, or the call would go by unchecked. */
+const listed = (x) => { if (typeof x !== 'string') return x; try { const v = JSON.parse(x); return Array.isArray(v) ? v : [v] } catch { return [x] } }
 const PAGE = /\.(?:html?|md)$/i, SEEN = /\.(?:png|jpe?g|gif|webp|avif|svg|css|m?js)$/i
 /** Pages, whole: each goes through only with its list, and the list decides alone, whatever
  *  was sent before; the store keeps only which rulings were shown for a version, so that those are the ones asked for. */
 function page(w, tool) {
-  const g = w.given, whole = tool === PAGES + 'publish_version', at = (p) => resolve(w.input.cwd ?? '.', String(p))   // a path may be given from the chat's own folder
+  const g = { ...w.given, files: listed(w.given.files), remove: listed(w.given.remove) }, whole = tool === PAGES + 'publish_version', at = (p) => resolve(w.input.cwd ?? '.', String(p))   // a path may be given from the chat's own folder
   if (tool === PAGES + 'edit_version') return { lane: 'refused', rule: 'R8', deny: L.R8(true) }
   // every file under the name it is sent by; a page by that name or its own
   const named = (n) => String(n).replace(/\\/g, '/').replace(/^(?:\.?\/)+/, ''), removed = (g.remove ?? []).map(named)
@@ -110,15 +112,17 @@ function page(w, tool) {
   const seen = pages.map((p) => L.seenOf(p.body)), list = { ...L.listOf(pages.flatMap((p) => p.lines)), arrow: pages.some((p) => p.arrow) }, key = { of: [L.versionOf(sent, removed)], n: 0 }, shown = L.shownFor(w.looked, key)
   const parts = seen.filter(L.pageAsks).flatMap((t) => L.pageParts(t)).filter((p) => !L.quick(p.ask)), known = parts.length ? parts : [L.sheetPart(pages.map((p) => p.body))]
   if (w.hold) w.hold.list = list
+  // a version a second helper has cleared, in whatever chat, had its list whole there: a ruling recorded since asks for nothing more
+  const done = standing(w, L.clearMark(key.of[0], list))
   // looked up by its questions, and once more by all its words: a picture's ruling is seldom in the question
-  const near = look(w, [...(parts.length ? searches(parts) : []), L.plain(seen.join('\n<p>'))], { least: 16, most: 30, shown })
-  const lack = L.lacksOf(near.ids, list, { within: L.wordsIn(seen), version: key.of[0] })
+  const near = done ? null : look(w, [...(parts.length ? searches(parts) : []), L.plain(seen.join('\n<p>'))], { least: 16, most: 30, shown })
+  const lack = done ? null : L.lacksOf(near.ids, list, { within: L.wordsIn(seen), version: key.of[0] })
   if (lack) Object.assign(lack, { stray: pages.some((p) => L.strayIn(p.body)), removed, files: sent.map((f) => ({ name: f.name, path: f.path && at(f.path).replace(/\\/g, '/') })), names: L.cut([...sent.map((f) => f.name), ...removed.map((n) => `${n} taken away`)].join(', '), 600) })
   // `hold` may be run by the page's reviewer, whose shell carries the chat's own number: what it showed lets no box of the chat by
   const told = ['ask', 'hold'].some((kind) => !L.unseen(known, w.looked, kind, w.now).length)
   // for its boxes, and for how much is said the next time: a store that cannot be written holds nothing up
   const note = (es) => { try { w.s.note(w.session, es) } catch { /* said whole again */ } }
-  note([...known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })), ...(shown ? [] : [{ kind: 'list', ...key, ids: near.ids }])])
+  note([...known.map((p) => ({ kind: w.hold ? 'hold' : 'ask', ...L.noted(p) })), ...(shown || done ? [] : [{ kind: 'list', ...key, ids: near.ids }])])
   if (!lack) {
     const no = uncleared(w, { pages, sent, list, version: key.of[0], at })
     if (no.deny) return no
@@ -131,14 +135,15 @@ function page(w, tool) {
 }
 
 /* ---------- a second helper's word on a page (D4596) ---------- */
+/** Has a second helper cleared this very mark, with no objection to the page left? */
+const standing = (w, mark) => { const lines = w.s.pages(), want = lines.find((l) => l.want === mark), state = want && L.clearance(lines, want); return !!state?.by && !state.standing.length }
 /** A page whose list is whole: the refusal while no second helper has cleared this very version, or one still objects; what let it by
- *  otherwise. The first time a version is seen it is noted, for only a helper set to work after that can clear it. A store that cannot
- *  be written throws, and the page goes: nobody could clear it. */
+ *  otherwise. A store that cannot be written throws, and the page goes: nobody could clear it. */
 function uncleared(w, { pages, sent, list, version, at }) {
   const mark = L.clearMark(version, list), key = (p) => S.pathKey(at(p)), title = (p) => /<title[^>]*>([^<]*)/i.exec(p.f.text)?.[1].replace(/\s+/g, ' ').trim()
   const lines = w.s.pages(), had = lines.find((l) => l.want === mark)
   const want = { at: w.now, want: mark, session: w.session, of: [...new Set([...pages.filter((p) => p.f.path).map((p) => `file ${key(p.f.path)}`), ...(w.given.slug ? [`address ${w.given.slug}`] : []), ...pages.map(title).filter(Boolean).map((t) => `title ${w.session} ${t}`), ...(had?.of ?? [])])], paths: sent.filter((f) => f.path).map((f) => key(f.path)), ids: [...new Set(list.marks.flatMap((m) => m.ids))], ...(had ? { at: had.at } : {}) }
-  if (!had) w.s.page([want])
+  if (!had || want.of.some((x) => !lines.some((l) => l.want === mark && l.of.includes(x)))) w.s.page([want])   // `hold` knows no address, the sending does
   const state = L.clearance(lines, want), done = state.by && !state.standing.length
   if (w.hold) Object.assign(w.hold, { clear: !done, by: done ? `It is cleared by helper ${state.by.slice(0, 7)}: send it as it is.` : '' })
   if (done) return { cleared: state.by.slice(0, 7) }
@@ -154,13 +159,16 @@ function uncleared(w, { pages, sent, list, version, at }) {
 /** What a report says of pages, ready for the store, each with why it does not count where it does not; and what is wrong with its shape. */
 function verdicts(w, id) {
   const v = L.verdictsIn(w.given.message), said = [], problems = [...v.problems]
-  if (!v.said.length) return { said, problems }
   const lines = w.s.pages(), run = w.log ? S.helperRun(w.log, id) : null
+  if (!v.said.length && run?.order && !run.fork && !lines.some((l) => l.says && l.agent === id)) problems.push(`Your order was to clear a page, and your report does not say it: \`CLEARS <the mark in your order, as in CLEARS ${run.order}>\` or \`HOLDS <mark>: <why>\`, alone on its line`)
+  if (!v.said.length) return { said, problems }
   for (const x of v.said) {
     const want = lines.find((l) => l.want === x.mark)
     if (!want) { problems.push(`"${x.says} ${x.mark}": no page has that mark; copy it from your order`); continue }
     const no = x.no ?? (x.says === 'CLEARS' ? L.notCounted(want, { run, ids: v.ids, earlier: L.saidOf(lines, want).earlier(id) }) : null)
     if (/^its report says nothing of/.test(no ?? '')) problems.push(`"CLEARS ${x.mark}": ${no}. Say for each what you saw and whether its mark is true, if you did hold it against the page`)
+    const open = x.says === 'CLEARS' && !no ? L.clearance(lines, want).standing.filter((l) => l.agent !== id && !v.answered.some((a) => l.agent.startsWith(a.agent))) : []
+    for (const l of open) problems.push(`"CLEARS ${x.mark}": helper ${l.agent.slice(0, 7)} still objects ("${L.cut(l.why, 200)}"): add \`ANSWERED ${l.agent.slice(0, 7)}: <how it is put right>\`, or write HOLDS`)
     said.push({ ...x, agent: id, session: w.session, ...(v.answered.length ? { answered: v.answered } : {}), ...(no ? { no } : {}), ...(run ? {} : { unread: true }) })
   }
   return { said, problems }

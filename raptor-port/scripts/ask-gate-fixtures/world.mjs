@@ -29,12 +29,14 @@ export function world({ more } = {}) {
   w.he = (text, ago) => w.log({ type: 'user', origin: { kind: 'human' }, message: { role: 'user', content: text } }, ago)
   w.where = { home: w.home, projects: w.projects, get now() { return w.now }, session: SESSION, cwd: w.app, refresh: false }
   w.input = (tool_name, tool_input, more = {}) => ({ hook_event_name: 'PreToolUse', session_id: SESSION, transcript_path: log, cwd: w.app, tool_name, tool_input, ...more })
-  /** A helper set to work now: its log opens, or takes one message more from its chat; `wrote`, files it writes with the file tools. */
-  w.helper = (id, { wrote = [], session = SESSION } = {}) => {
+  /** A helper set to work now: its log opens with its first instruction, or takes one message more from its chat; `order`, the mark of the
+   *  checker's order that names; `wrote`, files it writes with the file tools; `type`, its kind. */
+  w.helper = (id, { wrote = [], session = SESSION, order = null, type = 'general-purpose' } = {}) => {
     const p = `${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, on = existsSync(p), at = new Date(w.now).toISOString()
     mkdirSync(dirname(p), { recursive: true })
-    const lines = [{ type: 'user', ...(on ? { isMeta: true, origin: { kind: 'coordinator' } } : {}), message: { role: 'user', content: on ? 'The coordinator sent a message while you were working: go on.' : 'Your order.' } }, ...(on ? [] : [{ type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>' } }]),
+    const lines = [{ type: 'user', ...(on ? { isMeta: true, origin: { kind: 'coordinator' } } : {}), message: { role: 'user', content: on ? 'The coordinator sent a message while you were working: go on.' : order ? `Your whole order is the file ${w.home}/orders/${order}.md: read it whole and do it.` : 'Your order: draw the page.' } }, ...(on ? [] : [{ type: 'user', isMeta: true, message: { role: 'user', content: '<system-reminder>Your final report is delivered through SubagentHandback</system-reminder>' } }]),
       ...wrote.map((file_path, i) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: `t${i}`, name: 'Write', input: { file_path, content: 'x' } }] } }))]
+    if (!on) writeFileSync(p.replace('.jsonl', '.meta.json'), JSON.stringify({ agentType: type, description: 'a helper' }))
     appendFileSync(p, lines.map((l) => JSON.stringify({ timestamp: at, isSidechain: true, agentId: id, ...l }) + '\n').join(''))
   }
   /** Its report, handed back by the door the guard reads: what the guard refuses it for, or null. `FINDS: none` is added. */
@@ -43,10 +45,10 @@ export function world({ more } = {}) {
    *  would have it done, and sent again. `send` gives what the hook answers. The clearance's own tests: ask-gate-clear.test.mjs. */
   let fresh = 0
   w.cleared = async (answer, send) => {
-    const o = await send(), why = o?.hookSpecificOutput?.permissionDecisionReason ?? '', mark = /not sent yet\. Its list is whole; no second helper[\s\S]*`CLEARS ([0-9a-f]{8})`/.exec(why)?.[1]
+    const o = await send(), why = o?.hookSpecificOutput?.permissionDecisionReason ?? '', mark = /not sent yet\. Its list is whole; no second helper[\s\S]*`CLEARS (P-[0-9a-f]{8})`/.exec(why)?.[1]
     if (!mark) return o
-    const id = `afe${String(fresh++).padStart(14, '0')}`, ids = readFileSync(/orders\/([0-9a-f]{8}\.md)/.exec(why) && `${w.home}/orders/${mark}.md`, 'utf8').match(/\bD\d+\b/g) ?? []
-    w.now += 1; w.helper(id); const no = await w.back(answer, id, `${[...new Set(ids)].join(', ')}: each held against the page, each mark true\nCLEARS ${mark}`)
+    const id = `afe${String(fresh++).padStart(14, '0')}`, ids = readFileSync(`${w.home}/orders/${mark}.md`, 'utf8').match(/\bD\d+\b/g) ?? []
+    w.now += 1; w.helper(id, { order: mark }); const no = await w.back(answer, id, `${[...new Set(ids)].join(', ')}: each held against the page, each mark true\nCLEARS ${mark}`)
     if (no) throw new Error(`the helper's report was refused: ${no}`)
     return send()
   }

@@ -538,9 +538,10 @@ export function lacksOf(need, list, { within = null, version = null } = {}) {
 /* ---------- a second helper clears each page (his D4596) ---------- */
 // With every ruling marked "follows" in one line three real pages went through (Astra, 26 Dec 26): the chat that missed a ruling was
 // its own judge. So a helper that did not make the page says CLEARS or HOLDS of one exact version, and only that is read, by its shape.
-/** What is cleared: this version of what is sent, with every mark of its list. Where the list stands, its order and its last line are no part. */
-export const clearMark = (version, list) => mark([version, ...list.marks.flatMap((m) => m.ids.map((id) => `${id}\t${m.says}\t${flat(m.words)}`)).sort()].join('\n')).slice(0, 8)
-const VERDICT = /^(CLEARS|HOLDS) ([0-9a-f]{8})\b[ .:–—-]*(.*)$/, ANSWERED = /^ANSWERED (a[0-9a-f]{6,16})\b[ :–—-]*(.*)$/
+/** What is cleared: this version of what is sent, with every mark of its list. Where the list stands, its order and its last line are no part.
+ *  Its shape is its own: the list's last line holds eight signs too, and one taken for the other would lose a verdict. */
+export const clearMark = (version, list) => `P-${mark([version, ...list.marks.flatMap((m) => m.ids.map((id) => `${id}\t${m.says}\t${flat(m.words)}`)).sort()].join('\n')).slice(0, 8)}`
+const VERDICT = /^(CLEARS|HOLDS) ((?:P-)?[0-9a-f]{8})\b[ .:–—-]*(.*)$/, ANSWERED = /^ANSWERED (a[0-9a-f]{6,16})\b[ :–—-]*(.*)$/
 /** What a report says of pages: { said: [{ mark, says, why, no }], answered: [{ agent, how }], ids, problems }. HOLDS beats CLEARS; a
  *  CLEARS with more on its line is a condition, and is none: `no` says so. */
 export function verdictsIn(message) {
@@ -560,11 +561,12 @@ export function verdictsIn(message) {
 const sameAs = (lines, want) => { const of = new Set(want.of); return new Set([want.want, ...lines.filter((l) => l.want && l.of.some((x) => of.has(x))).map((l) => l.want)]) }
 /** What helpers have said of this page: `said`, all of it, and `earlier(id)`, whether that helper's word on a version of it counted. */
 export const saidOf = (lines, want) => { const same = sameAs(lines, want), said = lines.filter((l) => l.says && same.has(l.mark)); return { said, earlier: (id) => said.some((l) => l.agent === id && !l.no) } }
-/** Why a helper's CLEARS does not count, or null: `run`, its log's times and files (null, no log: it is taken at its word). It must have
- *  been set to work after this version was there, which its maker was not; have been a reviewer from its start; and have written none of it. */
+/** Why a helper's CLEARS does not count, or null. `run`, what its own log says (null, no log: it is taken at its word). A reviewer is one
+ *  whose first instruction names an order this checker wrote: whoever drew the page, or drew it again, had another; no time is looked at,
+ *  for a helper may be sent on while it works. The mark itself, which stands in the order alone, says it was given this very version. */
 export function notCounted(want, { run, earlier, ids }) {
-  if (run && run.last <= want.at) return 'it was at work before this version was there, so it may have made it'
-  if (run && run.first <= want.at && !earlier) return 'it was started before this version was there and had judged none before it, so it may have made it'
+  if (run?.fork) return 'it is a copy of the chat itself'
+  if (run && !run.order) return 'its first instruction names no order this checker wrote, so it may have made the page'
   if (run && want.paths.some((p) => run.wrote.has(p))) return 'it wrote the page itself'
   const unsaid = earlier ? [] : want.ids.filter((d) => !ids.has(d))
   return unsaid.length ? `its report says nothing of ${unsaid.join(', ')}` : null
@@ -577,9 +579,10 @@ export function clearance(lines, want) {
   const here = good.filter((l) => l.mark === want.want && !said.some((h) => h.agent === l.agent && h.mark === l.mark && h.says === 'HOLDS' && h.at > l.at)).at(-1)
   return { by: here?.agent ?? null, standing, uncounted: said.filter((l) => l.mark === want.want && l.no && last.get(l.agent) === l), judged: [...last.values()].filter((l) => !l.no && l.mark !== want.want).at(-1)?.agent ?? null }
 }
-/** His own words that let a page by when no helper can be had: typed after this version was there, within the day. */
+/** His own words that let a page by when no helper can be had: his whole message, typed after this version was there, within the day. */
 export const HIS_WORDS = 'send it uncleared'
-export const letBy = (typed, want, now) => (typed ?? []).some((h) => h.at >= want.at && now - h.at < DAY && plain(h.text).includes(HIS_WORDS))
+const onlyWords = (t) => plain(t).replace(/[^a-z ]/g, '').trim()
+export const letBy = (typed, want, now) => (typed ?? []).some((h) => h.at >= want.at && now - h.at < DAY && onlyWords(h.text) === HIS_WORDS)
 /** The pictures held inside a page as data, for a reader of its code sees none: { type, data, about }, each once. */
 export function picturesIn(text) {
   const t = String(text), out = new Map()
@@ -595,13 +598,13 @@ const ROWS = 90e3
 /** The reviewer's whole order, the same for every page, so that no chat words it its own way. `files`: { name, path, page }; `pictures`:
  *  { path, about }; `marks`, the list's; `row(id)` and `rule(id)`; `state`, what `clearance` gives; `changed`, what the chat says it changed. */
 export function reviewOrder({ mark: v, files, pictures, marks, row, rule, state, changed, script }) {
-  const cmd = `node "${script}"`, of = (says) => marks.filter((m) => m.says === says).flatMap((m) => m.ids.map((id) => ({ id, words: m.words })))
+  const cmd = `node "${script}"`, ids = [...new Set(marks.flatMap((m) => m.ids))]
   let left = ROWS
-  const whole = ({ id, words: said }, says) => { const r = row(id), fits = r && r.length <= left; if (fits) left -= r.length; return `### ${id} — the chat says: ${says}${said ? `: ${said}` : ''}\n${fits ? r : `${rule(id)}\nIts whole row: \`${cmd} row ${id}\``}` }
+  const whole = (id) => { const r = row(id), fits = r && r.length <= left; if (fits) left -= r.length; return `### ${id}\n${fits ? r : `${rule(id)}\nIts whole row, to be opened: \`${cmd} row ${id}\``}` }
   const pages = files.filter((f) => f.page), others = files.filter((f) => !f.page)
   return [
     `# Check one page before he sees it (version ${v})`, '',
-    'He is the owner: a fighter squadron scheduler, not technical, who reads this page next, often on a phone. By his rule (D4596) it goes to him only once a helper that did not make it has cleared this very version: the page, its pictures and its list. **You are that helper.** The list below was filled in by the chat that made the page: each mark in it is a claim, not a finding. Lists like it have said "follows" of a drawing that plainly did not, and he found it himself. Try to prove each mark wrong.', '',
+    'He is the owner: a fighter squadron scheduler, not technical, who reads this page next, often on a phone. By his rule (D4596) it goes to him only once a helper that did not make it has cleared this very version: the page, its pictures and its list. **You are that helper.** The chat that made the page has marked each of his rulings as followed or not: those marks stand at the end of this order, and they are claims, not findings. Such marks have said "follows" of a drawing that plainly did not, and he found it himself. Read this order to its last line.', '',
     'Thinking level: high. Change nothing, not the page nor a file of it: what must change you write in your report, word for word. Start no helper, publish nothing. Never hold one step longer than 4 minutes.', '',
     ...(state.standing.length || state.judged ? ['## What was said of an earlier version', ...state.standing.map((l) => `- Helper ${l.agent.slice(0, 7)} held it back, and nobody has answered it: ${l.why || '(it gave no reason)'}`), `The chat says of this version: ${changed || 'nothing'}.`,
       'If you judged the earlier version yourself, look at every picture again, check what has changed and whatever that touches, and go straight to the end. If you did not, do all of this order.', ''] : [`The chat says of this version: ${changed || 'nothing'}.`, '']),
@@ -611,24 +614,27 @@ export function reviewOrder({ mark: v, files, pictures, marks, row, rule, state,
     ...others.map((f) => `- Sent with it (${f.name}): ${f.path}`), '',
     'Read the page\'s words (its code holds each picture as thousands of letters: leave those out). Then open every picture with the Read tool, one by one. Cut out and enlarge what is small: a count, a button, a mark. If the page draws something by itself, with a style or a script, open it in a browser, on a phone\'s width and a desktop\'s, and take its picture.',
     '**Write down for each picture, now, what stands there:** each thing the page changes, adds or takes away, and beside it its words, its place, its shape, its colour (of the words, the fill and the edge, each: grey, white, amber, blue), what it counts, and what a press of it does. Compare it with the same thing on the picture of the app today, and with the things standing beside it. You will hold the rulings against these notes, not against what the page says of itself.', '',
-    '## 2. Hold each ruling against your notes',
-    'Take them one by one. Break the ruling into its parts: the words, the place, the colour, the count, who sees it, when, what a press does. Each part is kept, or it is not.',
-    '- **"follows"** is true only if you can point to the picture, or the words, where every part is kept. A part you cannot find on the page is not kept.',
-    '- **"differs"** is true only for a change he asked for himself, or one the page puts to him in plain words beside what he agreed.',
-    '- **"does not touch this"** is true only if nothing on the page is what the ruling speaks of.',
-    '- **A ruling about a thing the page takes away, renames or replaces still speaks of what stands in its place,** until he says otherwise: its look, its place and what it does pass on to it. If the new thing does not keep them, the page must say so to him in plain words. If it does not, the mark is wrong.', '',
-    ...['follows', 'differs'].flatMap((says) => of(says).map((x) => whole(x, says))),
-    ...(of('does not touch this').length ? ['', '### The chat says these do not touch this page', 'Their rule only; open the whole row of any that may.', ...of('does not touch this').map((x) => `- ${x.id}${x.words ? ` (${x.words})` : ''}: ${rule(x.id)}`), `A whole row: \`${cmd} row D<n>\``] : []), '',
-    '## 3. Look for the rulings that are not on the list',
-    `The list came from a search by words, which misses about every second one. Search yourself, once for each thing in your notes: by its name on screen, its place, its colour, and what a press of it does: \`${cmd} near "<words>"\`. Open the whole row of any that may speak of it, and of the rulings that the rows above name. Hold each against your notes as in part 2.`, '',
-    '## 4. The page itself',
+    '## 2. Give each ruling your own mark',
+    'Take these rulings one by one, before you look at the chat\'s marks. Break each into its parts: the words, the place, the colour, the count, who sees it, when, what a press does. Hold every part against your notes, then write your own mark:',
+    '- **follows**: you can point to the picture, or the words, where every part is kept. A part you cannot find on the page is not kept.',
+    '- **differs**: a part is not kept, and it is a change he asked for himself, or one the page puts to him in plain words beside what he agreed.',
+    '- **broken**: a part is not kept, and the page does not say so to him.',
+    '- **does not touch this**: nothing on the page is what the ruling speaks of.',
+    'Two things are easily missed. **A ruling about a thing the page takes away, renames or replaces still speaks of what stands in its place,** until he says otherwise: its look, its place and what it does pass on to it. And **a colour or a look that a ruling names by another thing** ("the same as …") is compared with that thing itself: find it in the pictures, put the two side by side, and compare the words, the fill and the edge, in every picture.', '',
+    ...ids.map(whole), '',
+    '## 3. Look for the rulings that are not here',
+    `These came from a search by words, which misses about every second one. Search yourself, once for each thing in your notes: by its name on screen, its place, its colour, and what a press of it does: \`${cmd} near "<words>"\`. Open the whole row (\`${cmd} row D<n>\`) of any that may speak of it, and of the rulings that the rows above name. Mark each as in part 2. One that the page follows or does not touch holds nothing up: name it in your report. Only one that is broken does.`, '',
+    '## 4. The chat\'s marks',
+    'Compare them with yours. Where they are not the same, look at the pictures once more: who is right?',
+    ...marks.map((m) => `- ${m.ids.join(', ')}: ${m.says}${m.words ? `: ${m.words}` : ''}`), '',
+    '## 5. The page itself',
     'Does it ask him what a ruling has settled, or about something nobody can meet in the app today? Is every fact on it borne out by its pictures? Would he understand it at one reading: short, plain, no code names, no ruling numbers?', '',
-    '## 5. Your report',
-    'A line for each ruling on the list, by its number: what you saw, in which picture, and whether its mark is true. Then a line for each ruling you found yourself that the page breaks. Then what should read or look otherwise, word for word.',
+    '## 6. Your report',
+    'A line for each ruling of part 2, by its number: your mark, and what you saw in which picture. Then a line for each ruling you found yourself that the page breaks. Then what should read or look otherwise, word for word.',
     ...state.standing.map((l) => `If what helper ${l.agent.slice(0, 7)} objected to is put right, or was mistaken, say so on a line of its own: \`ANSWERED ${l.agent.slice(0, 7)}: <how>\`. If it is not, HOLDS.`),
     'Then one of these two, alone on its line, exactly so:', '',
     `    CLEARS ${v}`, `    HOLDS ${v}: <what must change before he sees it>`, '',
-    'HOLDS for a wrong mark, a broken ruling the page does not own up to, a false fact, or words he would not understand. CLEARS has no conditions: if anything must change first, it is HOLDS. A small matter of taste holds nothing up: say it, and clear.', '',
+    'HOLDS for a ruling marked wrongly, a broken ruling the page does not own up to, a false fact, or words he would not understand. CLEARS has no conditions: if anything must change first, it is HOLDS. A small matter of taste holds nothing up: say it, and clear.', '',
   ].join('\n')
 }
 const askHelper = (path) => `You check one page before he sees it. Your whole order is the file ${path}: read it whole and do it. Thinking level high.`
@@ -639,7 +645,7 @@ export const R9 = ({ want, state, path }) => `ASK GATE (${FOUR}): not sent yet. 
   `Its order is written, with the whole rows of the rulings and the page's pictures: ${path}`,
   `Start a fresh helper (Agent, Opus, thinking level high; never the one that drew the page), its whole prompt: "${askHelper(path)}"${state.judged ? ` Or send the same words to helper ${state.judged.slice(0, 7)}, which judged the version before this one: it checks what has changed.` : ''}`,
   `It ends its report with \`CLEARS ${want.want}\` or \`HOLDS ${want.want}: <why>\`, and that is read as it comes in. Cleared: send the page again as it is. Held back: put it right, go through its list again, run hold, and have the same helper look once more. Where you are sure the helper is mistaken, tell that helper why; an objection goes along to whoever checks the page next.`,
-  `Any change, to a word, a picture or a mark, is another version and is cleared again. If no helper can be started or none reports, start another; if that fails too, tell him so: only his own typed words "${HIS_WORDS}" let it by.`,
+  `Any change, to a word, a picture or a mark, is another version and is cleared again. If no helper can be started or none reports, start another; if that fails too, tell him so: only a message of his own that says "${HIS_WORDS}", and nothing else, lets it by.`,
 ].map((l) => '  ' + l).join('\n')
 
 /* ---------- the search: plain BM25, by words only, a help and never the catch ---------- */

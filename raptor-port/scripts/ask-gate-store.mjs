@@ -121,21 +121,24 @@ export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } c
 
 /** One name for a file, however a tool writes it. */
 export const pathKey = (p) => { const s = slashed(p); return process.platform === 'win32' ? s.toLowerCase() : s }
-/** What a helper's own log says of it: when it was started, when it was last set to work (its start, or the last message its chat
- *  sent it), and the files it wrote with the file tools. Null where there is no log to read. */
+/** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction names, or null; `fork`, is it a copy
+ *  of the chat; `wrote`, the files it wrote with the file tools (few pages are: most are made by a script). Null where there is no log. */
 export function helperRun(log, id) {
   try {
-    let first = null, last = null
-    const wrote = new Set()
-    for (const l of linesOf(`${log.replace(/\.jsonl$/, '')}/subagents/agent-${id}.jsonl`)) {
-      if (first !== null && !/"coordinator"|"(?:Multi)?Edit"|"Write"/.test(l)) continue
+    const p = `${log.replace(/\.jsonl$/, '')}/subagents/agent-${id}`, wrote = new Set()
+    let first = null
+    for (const l of linesOf(`${p}.jsonl`)) {
+      if (first !== null && !/"(?:Multi)?Edit"|"Write"/.test(l)) continue
       let j
       try { j = JSON.parse(l) } catch { continue }
-      const at = Date.parse(j.timestamp)
-      if (j.type === 'user' && at && (first === null || j.origin?.kind === 'coordinator')) { first ??= at; last = at }
-      if (j.type === 'assistant' && Array.isArray(j.message?.content)) for (const u of j.message.content) if (u?.type === 'tool_use' && /^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path))
+      const c = j.message?.content
+      if (first === null && j.type === 'user') first = (typeof c === 'string' ? c : (Array.isArray(c) ? c : []).map((x) => x?.text ?? '').join('\n')) || null
+      if (j.type === 'assistant' && Array.isArray(c)) for (const u of c) if (u?.type === 'tool_use' && /^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path))
     }
-    return first === null ? null : { first, last, wrote }
+    if (first === null) return null
+    let type = ''
+    try { type = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')).agentType ?? '' } catch { /* none kept */ }
+    return { order: /orders[\\/](P-[0-9a-f]{8})\.md/.exec(first)?.[1] ?? null, fork: type === 'fork', wrote }
   } catch { return null }
 }
 
