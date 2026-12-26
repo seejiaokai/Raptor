@@ -9409,3 +9409,18 @@ In Edit quals with the page scrolled down, each heading in the pinned row under 
 ### [INTIME-NOTE-LINES] Two red notes under a wave's In-time lines get a line each (his D4552, 25 Dec 26, chat 577) — OPEN, built, his look next
 **Low risk, LOOK.** Each note starts on a line of its own, not one paragraph: `onceEach` in `raptor-port/src/ui/html.ts` joins with a line break, the style keeps it (`.reporting-feedback`, `white-space:pre-line`). Tests: `raptor-port/src/ui/reportnote.test.tsx`, two failing first; `intimequiet.test.tsx` (also while typing) and `intimehide.test.tsx` now expect the line break where they expected a space (D4552).
 
+
+*Moved here 2026-12-26 by backlog-archive.mjs ([SC-PICKER-TYPED-B]). Forward facts: `raptor-port/docs/engine-rules.md`.*
+
+### [SC-PICKER-TYPED-B] The crew list and the warning judge an SC seat's crew rest differently (found 23 Dec 26, chat 538, a Fable's read of [SC-OLD-INTIME-LINE]'s design) — OPEN
+**DONE 26 Dec 26, alone (the strip item named below was taken out again and is open): pull request 1070, live on his "merge live" (chat 598).**
+**Built 26 Dec 26 (chat 598), with [STANDBY-FLIES-STRIP-START], on `claude/crew-strip-598`:** real for the first man on an empty standby line only; the walk: `raptor-port/docs/superpowers/briefs/2026-12-26-crew-strip-walk.md`.
+**What:** the crew list strikes an SC seat for crew rest from START where a B or R is typed early, while the warning reads the B. By reading only, the Fable about 75% sure; not reproduced. **Where:** `raptor-port/src/engine/avail.ts` (`slotBarNow`). **To do:** a failing test first; crew rest, so high risk. **Context:** `D:/raptor-work/538/job3-design.md`, its last section.
+
+*Moved here 2026-12-26 by backlog-archive.mjs ([INTIME-WEEK-STEP-CARET]). Forward facts: `raptor-port/docs/ui-contracts.md`.*
+
+### [INTIME-WEEK-STEP-CARET] The board's week step with the caret in an In-time line writes it into the other week (found 22 Dec 26, chat 534) — OPEN
+**DONE 26 Dec 26, pull request 1071, live on his "merge live" (chat 598).**
+**What:** where a tap does not move the caret (an iPhone's, on a button), a line half typed on Monday, then the board's week step: the box is held, the new week loads, and when the caret leaves the words are written over the new week's Monday, first wave, first line; the week left keeps its old line. **Measured** in a test of the app's code (`VL IN TIME 0900` typed on 13 Jul stood on 20 Jul in place of `0540H: FIRST WAVE VL IN TIME`), not on an iPhone. Older than this job and the same in the live code. By reading, not measured: the board's day arrow past Sunday or Monday and the calendar's jump take the same route; a box merely held, nothing typed, may do it too. **Where:** `raptor-port/src/ui/board.ts` (`boardWeekStep`, `boardDayStep`), `WeekCal.tsx`: `loadWeek` runs before the box is left. **To do:** a failing test for each route, then `leaveInTimeBox()` (`textedit.ts`) before `loadWeek`. `board-heldpanel.test.tsx` "the week changed under a caret…" now expects the caret to stay: its change is named to him before it goes live (D4503). Saved data, so high risk.
+**Narrowed 23 Dec 26 (chat 538):** [INTIME-GLUED-TIME]'s press rule leaves the box before any button acts, so the week step's, the day step's and the calendar's own buttons no longer do this (walked by mouse and finger, scenario Q6; the rule itself has its tests, `ui/intimepress.test.tsx`). **Left:** what is no button's press: the slide of the week dots and a finger's swipe past the week's end with the keys up (`pan.ts`, by reading), and the calendar's jump by the keyboard. Same cure: save into the week being left, before `loadWeek`.
+
