@@ -422,7 +422,13 @@ PERSIST; renamed here 17 Sep 26)
 ```
 a rolling week button (weekWindow, weeknav.ts) OR a WeekCal day tap OR a
   continuous board arrow / edge-swipe  → store.ts:loadWeek(v)
-loadWeek           → stashPut(CURWEEK, weekStashSnap()) (weekstash.ts — the
+words put in a     → ui/dayswap.ts typedIn(box): the block is written again at the next drawing,
+schedule box, or a   whatever its markup ([INTIME-WEEK-STEP-CARET]); forgotten, the words stay on
+line taken off,      the page of the week or day come to
+with no drawing
+loadWeek           → HOOKS.weekLeaving() (textedit.ts — the week's or the board's box
+                       with the caret is left and saved in the OUTGOING week, 26 Dec 26)
+                   → stashPut(CURWEEK, weekStashSnap()) (weekstash.ts — the
                        OUTGOING week's DAYS + SCHED fields + WARNOFF, before
                        anything about it moves)
                    → setCurWeek(v) → applyWeekModel(v):

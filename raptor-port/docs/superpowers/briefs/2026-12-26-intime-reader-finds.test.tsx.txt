@@ -1,0 +1,79 @@
+// @vitest-environment jsdom
+/* reader 6's probes, third file — thrown away */
+import { appendFileSync } from 'node:fs'
+import { beforeEach, afterEach, describe, it, vi } from 'vitest'
+import { act } from 'react'
+import { DAYS } from '../engine/data'
+import { ELOG } from '../engine/editlog'
+import { INPUTS } from '../engine/inputs'
+import { SCHED, dayPendCount, daySigned, setSign } from '../engine/publish'
+import { dayDrafts } from '../engine/drafts'
+import { CURWEEK } from '../engine/waves'
+import { weekBundle } from '../engine/weeks-data'
+import { stashClear, stashDays } from '../engine/weekstash'
+import { loadWeek, notify, weekDirty } from '../state/store'
+import * as view from '../state/view'
+import { commitInput } from './inputedit'
+import { $, caret, click, focus, publish, schedPage, tick } from './schedpage-testkit'
+
+const say = (...a: any[]) => appendFileSync('D:/raptor-work/598/reader6/r6.txt', a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n')
+const PHONE = 400, NOW = '13/07/2026', NEXT = '20/07/2026'
+const width = (w: number) => Object.defineProperty(window, 'innerWidth', { value: w, configurable: true, writable: true })
+const wide = window.innerWidth
+beforeEach(() => { width(PHONE); stashClear() })
+schedPage()
+afterEach(async () => { vi.restoreAllMocks(); document.querySelectorAll('.stmenu,.wavemenu').forEach(x => x.remove()); if (String(CURWEEK) !== NOW) await act(async () => { loadWeek(NOW) }); width(wide) })
+const strip = (at: number) => {
+  const w = $('#eWeek')
+  Object.defineProperty(w, 'scrollWidth', { value: 7 * PHONE, configurable: true }); Object.defineProperty(w, 'clientWidth', { value: PHONE, configurable: true })
+  w.scrollLeft = at; return w
+}
+const touch = (el: Element, type: string, x: number) => act(async () => {
+  const pt = [{ clientX: x, clientY: 200 }], ends = type === 'touchend' || type === 'touchcancel'
+  el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches: ends ? [] : pt, changedTouches: pt }))
+})
+const back = async (on: Element) => { strip(0); await touch(on, 'touchstart', 100); await touch(on, 'touchmove', 180); await touch(on, 'touchend', 200) }
+const days = (wk: string): any[] => String(CURWEEK) === wk ? DAYS : (stashDays(wk) || weekBundle(wk) as any).days
+const said = (wk: string) => JSON.stringify(days(wk))
+const settle = async () => { await tick(); await act(async () => { caret()?.blur?.() }); await tick() }
+const toNext = async () => { await act(async () => { loadWeek(NEXT) }); await tick() }
+const open = async () => { await act(async () => { for (let i = 0; i < 7; i++) view.PIOPEN.add(i); notify() }); await tick() }
+const file = (type: string, start: string, end: string, who: string[], timed = true) => commitInput(null, { type, allday: !timed, half: '', start, end, sTime: timed ? '08:00' : '', eTime: timed ? '10:00' : '', remarks: 'WAS', sans: null, docIds: [] } as any, who)
+
+describe('r6c', () => {
+  it('input cells and a request row, week left by a swipe', async () => {
+    await act(async () => { say('filed', file('LL', '2026-07-19', '2026-07-21', ['bane'], false), file('LL', '2026-07-20', '', ['rocky', 'casper']), file('MTG', '2026-07-20', '', ['slash'])); notify() })
+    await toNext(); await open()
+    const cells = [...document.querySelectorAll<HTMLElement>('#eWeek .day[data-day="0"] [data-inp]')].filter(x => x.getAttribute('contenteditable') === 'true').map(x => `[data-inp="${x.dataset.inp}"]`)
+    const gr = [...document.querySelectorAll<HTMLElement>('#eWeek .day[data-day="0"] [data-txt^="gr:0."]')].filter(x => x.getAttribute('contenteditable') === 'true').map(x => `[data-txt="${x.dataset.txt}"]`)
+    say('cells', cells, 'ground', gr.slice(0, 12), (DAYS[0].ground || []).map((r: any) => [r.prog, r.srcIid || r.iid || '']))
+    for (const s of [...cells, ...gr]) {
+      await open(); let c = document.querySelector(`#eWeek .day[data-day="0"] ${s}`) as HTMLElement; if (!c) { say('gone', s); continue }
+      let log = ELOG.rows.length; let inp = JSON.stringify(INPUTS), home = said(NOW), mine = said(NEXT)
+      await focus(c); await back(c); await settle()
+      const a = [JSON.stringify(INPUTS) === inp, said(NOW) === home, ELOG.rows.length - log, String(CURWEEK) === NOW]
+      await toNext(); await open(); a.push(said(NEXT) === mine)
+      c = document.querySelector(`#eWeek .day[data-day="0"] ${s}`) as HTMLElement; if (!c) { say('gone 2', s, a); continue }
+      log = ELOG.rows.length; inp = JSON.stringify(INPUTS)
+      const w = /\.str/.test(s) ? '0707' : /\.end/.test(s) ? '2121' : 'ZQWORDS'
+      await focus(c); await act(async () => { c.textContent = w }); await back(c); await settle()
+      const b = [JSON.stringify(INPUTS) !== inp, said(NOW) === home, ELOG.rows.length - log, weekDirty(), Object.keys(SCHED.pending)]
+      await toNext()
+      say(s, 'entered only [inputs same, home same, log 0, crossed, left same]', a, 'typed [inputs changed, home same, log 1, dirty, marks]', b, 'last line', (ELOG.rows as any)[0]?.lbl, (ELOG.rows as any)[0]?.date, 'NEXT has it', JSON.stringify(INPUTS).includes(w) || said(NEXT).includes(w) || said(NEXT).includes(w.slice(0, 2) + ':' + w.slice(2)))
+    }
+  }, 150_000)
+  it('the stores list left open, this week published and signed', async () => {
+    await publish(); await act(async () => { for (const [k, v] of [['cur', 'ignite'], ['sked', 'bane'], ['plan', 'stiff'], ['appr', 'pump']] as const) setSign(0, k, v); notify() }); await tick()
+    await toNext(); const home = said(NOW), log = ELOG.rows.length
+    await click($('#eWeek .day[data-day="0"] [data-stcfg]')); await back($('#eWeek .day[data-day="0"]')); await tick()
+    const m = $('.stmenu'); await click(m.querySelector('[data-cfg]')!); await tick()
+    say('published: home same', said(NOW) === home, 'log+', ELOG.rows.length - log, 'pend', dayPendCount(0), 'signed', daySigned(0), m.querySelector('[data-cfg]')!.className)
+  })
+  it('the plans menu left open', async () => {
+    await toNext()
+    await act(async () => { $('#eWeek [data-planmenu="0"]').click() }); await tick(); say('plans menu', !!document.querySelector('.wavemenu [data-plandup]'))
+    await back($('#eWeek .day[data-day="0"]')); await tick()
+    const b = document.querySelector('.wavemenu [data-plandup]') as HTMLElement
+    if (b) await click(b); say('still up', !!b, String(CURWEEK), 'plans on the week come to', dayDrafts(0).length)
+  })
+})

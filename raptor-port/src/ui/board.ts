@@ -57,6 +57,7 @@ import { oilModeOn, dayBarHTML, toggleOilMode, toggleOilItem, toggleOilPerson, s
 import { rowItemKey } from '../engine/oil'
 import { oilReadPass } from '../engine/oilev'
 import { turnWave } from './turnwave'
+import { leaveBox } from './textedit'
 import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp, alHemp } from './board-html'
 import { followVisible } from './vvfollow'
 import { screenBox } from './kbscroll'
@@ -2162,38 +2163,7 @@ export function toggleSbwarn() { SBWOPEN = !SBWOPEN }
 export function boardTab(n: number) {
   if (typeof document !== 'undefined') {
     const ae = document.activeElement as any
-    if (ae && ae.dataset && (ae.dataset.bfld != null || ae.dataset.ifld != null)) {
-      const iv = ae.value
-      ae.blur()
-      /* a browser's blur fires `change` itself when the value moved — but
-         only some engines do (jsdom none, WebKit historically not on a
-         programmatic teardown), so if the model still disagrees with the
-         field after the blur, say `change` by hand. The compare keeps the
-         real-browser path from committing twice and a merely-focused,
-         untouched field from writing at all. */
-      let want = iv
-      if (ae.dataset.bfld != null) want = boxText(ae.dataset.bfld)
-      else {
-        const [tail, field] = ae.dataset.ifld.split('.')
-        /* his held row is compared with HIS input once a change cut it out (rowInputOf — the fresh Opus scenario
-           designer's M4: compared with the others', an untouched box fired a change nobody typed) */
-        const at = iuParts('iu:' + tail) || { iid: tail, person: null }
-        const inp = rowInputOf(inpById(at.iid), at.person)
-        if (inp) want = field === 'rmks' ? remarksTyped(inp.remarks, inp) : inpTimeText(inp, field)   // the box's typed words (D948)
-      }
-      /* a TIME box SHOWS fmtHM(model) — a legacy compact '0900' reads '09:00' —
-         so compare the field to what the model would DISPLAY, not to its raw
-         stored form. Without the fold, stepping the day with an untouched legacy
-         box focused makes iv ('09:00') differ from want ('0900') and synthesises
-         a no-op `change`: it rewrites the model and logs a phantom History row
-         nobody typed (owner adversarial pass, 30 Aug 26). An untouched box then
-         reads iv === fmtHM(want) exactly, so it stays silent, while a real typed
-         value (raw iv) still differs and still commits on the way out. The
-         data-ifld branch needs none of this — inpTimeText already returns colon
-         off stored minutes, so its want matches the field. */
-      const shows = (ae.dataset.bfld != null && TIME_TXT.test(ae.dataset.bfld)) ? fmtHM(want) : want
-      if (iv !== shows) ae.dispatchEvent(new Event('change', { bubbles: true }))
-    }
+    if (ae && ae.dataset && (ae.dataset.bfld != null || ae.dataset.ifld != null)) leaveBox(ae)
     document.querySelectorAll('.stmenu').forEach(x => {
       const off = (x as any)._offClick
       if (off) document.removeEventListener('click', off)

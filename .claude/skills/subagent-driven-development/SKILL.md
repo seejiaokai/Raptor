@@ -184,8 +184,8 @@ for the detail and the jobs that keep their own readers. In short:
   published record, saved data or the rules engine (D588, D3472). A line stating a ruling or a working rule is
   Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
 - **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
-  and redesigns, and a fresh Opus builds it (D4340). Step 1 there says when a fresh Opus on extra thinking takes the
-  Fable's place (D4551).
+  and redesigns, and a fresh Opus builds it (D4340). Step 1 there says when a fresh Opus and a fresh Astra take the
+  Fable's place (D4597).
 - **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
 - **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
   readers and who they are follow the job's risk (D4341).
@@ -361,8 +361,10 @@ other part of this guide points here.
 | `fix due` | Its one fix. At the dispatch: `fix sent` |
 | `fix sent` | The verdict. Addressed: `closed`. Still there: `Fable due` |
 | `Fable due` (fix failed, or design called wrong) | The Fable step (D4340). At the builder's dispatch: `redesign sent` |
-| `redesign sent` | The verdict. Addressed: `closed`. Still there: `ruling due` |
-| `ruling due` (redesign failed too, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
+| `redesign sent` | The verdict. Addressed: `closed`. Still there: `pair due` |
+| `pair due` (a Fable's redesign failed) | The Fable step with the pair in the Fable's place (D4597). At the builder's dispatch: `pair sent` |
+| `pair sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried |
+| `ruling due` (no fault found, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
 | `with human` | Wait for their answer, dispatching nothing else in that task or review; it gives the next mark |
 | `closed` (addressed, or parked with a ruling) | None |
 
@@ -377,20 +379,22 @@ the whole ledger, other tasks included. A closed finding that comes back is
 entered as a new finding of the task in hand, its line naming the one it
 continues. Take the first that fits:
 
-1. it has a `redesign sent` line: `ruling due`;
-2. it has a `fix sent` line, or fixing it was a task's own job: `Fable due` (a
+1. it has a `pair sent` line: `with human`;
+2. it has a `redesign sent` line: `pair due`;
+3. it has a `fix sent` line, or fixing it was a task's own job: `Fable due` (a
    fault that comes back later is a fix that failed: the agent's reading of D4340);
-3. a reader says the design itself is wrong: `Fable due`, with no fix first;
-4. otherwise `fix due`. New Critical or Important breakage in a fix or redesign
+4. a reader says the design itself is wrong: `Fable due`, with no fix first;
+5. otherwise `fix due`. New Critical or Important breakage in a fix or redesign
    diff is a new finding and starts here, with one fix of its own (the agent's
    reading of D4340).
 
 **Order and rounds.** Each time you act: the verdicts that are due, then the
 rulings (a load-bearing finding stops the plan), then one build dispatch for
-everything marked `fix due` or `Fable due` (two builders in the same files
+everything marked `fix due`, `Fable due` or `pair due` (two builders in the same files
 collide). That dispatch and its verdicts are a round. A task has five, and the
 final review five of its own (the agent's reading); after the fifth, every
-finding still due a fix or a Fable step becomes `ruling due`.
+finding still due a fix or a Fable step becomes `ruling due`, and one still due
+the pair goes `with human`.
 
 **Its one fix.** Resume the implementer that last built the task with every
 `fix due` finding, verbatim: its context is intact. If your harness cannot
@@ -401,15 +405,20 @@ report-file path and the findings. (With a Fable step due too, see its step 3.)
 moves the fault instead of curing it.
 
 1. Dispatch a fresh Fable (or, where the same fault is still there or has come
-   back after a Fable's redesign, a fresh Opus on extra thinking, D4551; if that
-   fails too, stop and tell your human partner) with the brief path, the report-file path, the failed
-   fix's diff if there is one and the finding lines: at high thinking, after one
+   back after a Fable's redesign, the pair: a fresh Opus and a fresh Astra, both on extra
+   thinking and blind to each other, neither having built or read this piece,
+   D4597) with the brief path, the report-file path, the failed
+   fix's diff if there is one (for the pair, the Fable's failed redesign too) and the finding lines: at high thinking, after one
    failed fix too (the agent's reading); extra when a reader called the design
    wrong, the job is very hard and high-risk, the last Fable's work came back thin
    or wrong, or the fault has returned after a different model took it on; never
    max (D4486). It finds the cause and returns a redesign for
-   the `Fable due` findings, not code. If it finds no fault, mark `ruling due`.
-2. Save the redesign beside the task's report and name its path on the finding's
+   the findings due this step, not code. If it finds no fault, mark `ruling due`.
+   With the pair: give both the same hand-over, keep each design out of the
+   other's reach, wait for both, check them against the evidence and take the
+   better design yourself. If Astra cannot run, the Opus redesigns alone. Mark
+   `ruling due` only if neither finds a fault.
+2. Save the redesign you take beside the task's report and name its path on the finding's
    line, so a resumed chat goes on from step 3. A part that changes a choice the
    plan records as your human partner's goes to them first, and so does anything
    new a person will see, as a mock-up (D1625): `with human`.
@@ -513,7 +522,7 @@ is set here. Enter each as `Final F<k>`. Two things differ from a task:
 
 - **The first mark is read against the whole ledger.** A fault a task already
   fixed or redesigned comes in with that history: its line names the task finding
-  it continues, and it may start at `Fable due` or `ruling due`.
+  it continues, and it may start at `Fable due`, `pair due` or `with human`.
 - **The round's one builder is a fresh Opus,** there being no single task builder
   to resume, and it gets the complete list. Per-finding fixers each rebuild
   context and re-run suites; a real session's final-review fix wave cost more

@@ -126,7 +126,7 @@ did not.
     |---|---|
     | `brainstorming` | Approval of a design first only for a big or unclear job; the description, the gate, "Too Simple", the checklist and the diagram follow. Questions in small rounds. The project's paths |
     | `writing-plans` | The chat chooses how the plan is built and says why; no announcement; the project's paths |
-    | `subagent-driven-development` | Model Selection follows Model C. One fix for a finding, then a fresh Fable and a redesign, in the loop, the diagram and the final review. Short updates. Ends at the shipping rules. Its three prompt files follow |
+    | `subagent-driven-development` | Model Selection follows Model C. One fix for a finding, then a fresh Fable and a redesign, then a fresh Opus and a fresh Astra, blind (D4597), in the loop, the diagram and the final review. Short updates. Ends at the shipping rules. Its three prompt files follow |
     | `systematic-debugging` | Stops after one failed fix; steps 4 and 5, the Red Flags and the excuses follow. Said calmly |
     | `executing-plans` | When to use helpers instead; stops after one failed fix; ends at the shipping rules; no announcements |
     | `test-driven-development` | Code written before its test is kept and the test seen to fail without it. Said calmly |

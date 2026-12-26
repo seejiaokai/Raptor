@@ -2,7 +2,7 @@ import { PEOPLE, isSpecial, realP, whoId, isOcu, isInstr, isInstrPilot, aarOK, a
 import { isDownchit, isLeave, isUnavail, canSpare, canWork, shiftHardInput, restsInput, inpLabel, inpMeta, withFrozenInputs, inputReadPass, frozenInputDiffs, stableJson } from './inputs'
 import { VCONF, SHIFT_HARD, withLiveRules } from './rules'
 import { overlap, hm24, lgT, parseHM } from './time'
-import { collectEvents, shiftEvHard, scSeatHits, avSeatHits } from './events'
+import { collectEvents, buildDay, shiftEvHard, scSeatHits, avSeatHits } from './events'
 import { LINE_NOTES,noteWave,reportingIssuesForDay,stated } from './reporting'
 import { HOOKS } from './hooks'
 import { sansGate, SANS_LABEL, sansOfferedWords, sansCrewWhy } from './avail'
@@ -2292,9 +2292,22 @@ export function runIfPlaced(id:any,di:any,from?:any){
   if(NEXTON.has(id)){n++; if(n>lim(null))return {di:null,dow:'Monday',n};}
   return null;
 }
+/* THE FIRST MAN ON A STANDBY LINE ([SC-PICKER-TYPED-B], 26 Dec 26; his D2064: crew rest is measured to the typed B or rally).
+   With nobody on it to clone from, the crew list knew the START alone (avail.ts slotBarNow): a man clear at 12:30 was
+   offered a 13:00 shift with B 05:00, and the warning came with the drop. So the warning's own builder is handed the
+   man's row by itself, at its own place (forEach skips an array's gaps, so the keys come out right), and what it makes is
+   read as a sibling's leg is. */
+const standbyLeg=(id:any,di:any,a:any)=>{
+  const d=DAYS[di], w=(d.waves||[])[+a[1]], f=w&&(w.formations||[])[+a[2]], row=f&&(f.aircraft||[])[+a[3]];
+  if(!row||!isStandalone(w))return null;
+  const only=(i:any,x:any)=>{const xs:any[]=[]; xs[+i]=x; return xs;};
+  const built=buildDay({dow:d.dow,dt:d.dt,waves:only(a[1],{...w,formations:only(a[2],{...f,aircraft:only(a[3],{...row,p:'',w:'',[a[4]]:id})})})},di,null,null);
+  return built.fly[0]&&built.events[0]?{fly:built.fly[0],ev:built.events[0]}:null;
+};
 /* crew rest, both directions: the candidate leg is a clone of a leg already
    flying the same formation (same to/ld/brief/in-time — formation-level
-   facts), so no second copy of events.ts's leg arithmetic exists; an empty
+   facts), so no second copy of events.ts's leg arithmetic exists. An empty
+   STANDBY line's leg is built by buildDay itself (standbyLeg); an empty flying
    formation has no sibling to clone and answers null — the drop delta still
    catches it after the write. `key` is a flying-seat or standalone-shift key
    (`di.gi.li.ai.seat`); every other kind bears no crew rest of its own. */
@@ -2325,9 +2338,10 @@ export function restIfPlaced(id:any,key:any,from?:any){
      clear at 12:30 was offered a seat with a 05:00 in-time, and the breach appeared the moment he was placed. The
      in-time and the shift's hours are the formation's, so the clone is as true as a sortie's. */
   const sibE=(EVDAYS[di].events||[]).find((e:any)=>(e.kind==='fly'||e.kind==='shift')&&String(e.slot||e.key||'').indexOf(pre)===0&&e.id!==id);
-  if(!sibF||!sibE)return null;
-  const legF={...sibF,id,seat:a[4]==='w'?'RCP':'FCP',key:k};
-  const legE={...sibE,id,slot:k};
+  const first=sibF&&sibE?null:standbyLeg(id,di,a);
+  if(!first&&(!sibF||!sibE))return null;
+  const legF={...(first?first.fly:sibF),id,seat:a[4]==='w'?'RCP':'FCP',key:k};
+  const legE={...(first?first.ev:sibE),id,slot:k};
   /* the seat he already HOLDS asks nothing — he is there, and the flag on
      the day says whatever there is to say (the same self-exclusion slotBar
      applies everywhere else, audit-c-clash.test.ts) */
@@ -2350,6 +2364,7 @@ export function restIfPlaced(id:any,key:any,from?:any){
   const prev=dayAt(di-1);
   if(prev)CREWREST_BODY(prev,today,di,true,null,probe);
   if(hit&&!already(di,hit))return {dir:'back',di,dow:DAYS[di].dow,earliest:hit.earliest,leaveBy:hit.leaveBy,msg:hit.msg};
+  if(first)return null;   // tomorrow's report, for the first man on a line: [REST-FIRST-CREW-HINT], the drop says it
   hit=null;
   /* forward — this leg's end against his first report tomorrow */
   for(let index=di+1;index<=di+4;index++){

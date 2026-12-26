@@ -24,7 +24,7 @@ import { verSeq } from '../engine/verid'
 import { versionFaceWarn } from '../engine/validate'
 import { isDraftVer, draftVerLabel } from '../engine/drafts'
 import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText, pvNoBreak } from './html'
-import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, type PanelKids } from './dayswap'
+import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, asWritten, type PanelKids } from './dayswap'
 import { useSheet, keysNow, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
 import { cxDrawn, sortAllDrawn } from './windrawn'
 import { wireBoardEscape } from './boardescape'
@@ -452,7 +452,7 @@ export function SchedBoard() {
     const di = SBDAY
     boardRef.current!.dataset.unit = UNIT   // whose day is drawn here (board.ts boardChange)
     const put = (el: HTMLElement, key: string, html: string) => {
-      if (panelPrev.current[key] === html) return
+      if (panelPrev.current[key] === html && asWritten(el, caret)) return   // a box typed in is not what was written: dayswap.ts asWritten
       /* the caret's own panel: owed, written whole when the caret leaves — and remembered as owed, not as what it last
          showed, or an Undo that puts it back to that leaves the typed value on screen (the re-walk of the D994 batch,
          19 Oct 26). INSIDE IT, EVERY SECTION BUT THE CARET'S IS WRITTEN NOW ([UI-SLEEK-PASS] round 4's leftovers (4),
