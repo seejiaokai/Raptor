@@ -233,3 +233,399 @@ it('a meeting filed for ALL AVAIL re-timed: 1', async () => {
   expect(reqRowText(`gr:${WED}.${riOf()}.str`, '0900')).toBe('saved'); expect(reqRowText(`gr:${WED}.${riOf()}.end`, '1000')).toBe('saved')
   expect(reads(WED)).toEqual([1, 0])
 })
+
+/* THE CORRECTION, 27 Dec 26: the crowd's own item re-timed in the same round as another cause, and its like (Astra) */
+describe.each(DAYS2)('D44 D45 D99 D114, corrected count, %s', (_name, di) => {
+  const base = () => {
+    job(di, 'STORES', '11:00', '12:00', A)
+    job(di, 'EARLY', '11:00', '12:00')
+    job(di, 'LATE', '15:00', '16:00')
+  }
+  const slip = () => put(di, 'STORES', { str: '15:00', end: '16:00' })
+
+  it('shortening a job frees Ranger only at the new STORES time', async () => {
+    await go(() => {
+      job(di, 'PLANNING', '10:00', '16:00', 'bane')
+      job(di, 'STORES', '11:00', '12:00', A)
+    }, di)
+    expect(crowd(di)).not.toContain('bane')
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    put(di, 'STORES', { str: '11:00', end: '12:00' })
+    put(di, 'PLANNING', { end: '14:00' })
+    expect(crowd(di)).not.toContain('bane')
+    slip()
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+    expect(said(di)).toContain(cs('bane'))
+  })
+
+  it('M1: the destination job comes off while the earlier job stays', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      put(di, 'LATE', { who: 'bane' })
+    }, di)
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+    put(di, 'LATE', { who: '' })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+    expect(said(di)).toContain(cs('bane'))
+  })
+
+  it('M2: a job given at the abandoned hours adds only that job', async () => {
+    await go(() => { base(); put(di, 'LATE', { who: 'bane' }) }, di)
+    expect(crowd(di)).toContain('bane')
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+    put(di, 'EARLY', { who: 'bane' })
+    expect(reads(di)).toEqual([2, 0])
+  })
+
+  it('M3: leave filed at the abandoned hours adds only that leave', async () => {
+    await go(() => { base(); put(di, 'LATE', { who: 'bane' }) }, di)
+    slip()
+    absent(di, 'LL', ['bane'], '11:00', '12:00')
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([2, 0])
+  })
+
+  it('M4: a filed crowd follows the same destination rule', async () => {
+    await go(() => {
+      file([A], di)
+      job(di, 'J14', '14:00', '15:00', 'bane')
+      job(di, 'J16', '16:00', '17:00', 'bane')
+    }, di)
+    const behind = () => oilEvidence(di).sent[inputItemKey(inpId(rec(di)))]
+    expect(behind()).not.toContain('bane')
+    expect(reqRowText(`gr:${di}.${riOf(di)}.end`, '1700')).toBe('saved')
+    expect(reqRowText(`gr:${di}.${riOf(di)}.str`, '1600')).toBe('saved')
+    expect(behind()).not.toContain('bane')
+    put(di, 'J16', { who: '' })
+    expect(behind()).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+    expect(said(di)).toContain(cs('bane'))
+  })
+
+  it('F2: a person named beside the placeholder is on its own row', async () => {
+    await go(base, di)
+    expect(crowd(di)).toContain('bane')
+    put(di, 'STORES', { more: ['bane'] })
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+    put(di, 'STORES', { more: [] })
+    expect(reads(di)).toEqual([0, 0])
+  })
+
+  it('a name removed from the holder rejoins its crowd once', async () => {
+    await go(() => { base(); put(di, 'STORES', { more: ['bane'] }) }, di)
+    expect(crowd(di)).not.toContain('bane')
+    put(di, 'STORES', { more: [] })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+  })
+
+  it('a name on the holder cannot hide an independent overlapping job', async () => {
+    await go(base, di)
+    put(di, 'STORES', { more: ['bane'] })
+    put(di, 'EARLY', { who: 'bane' })
+    expect(reads(di)).toEqual([3, 1])
+    expect(said(di)).toContain(cs('bane'))
+  })
+
+  it('a meeting shortened over the destination is its own input change', async () => {
+    await go(() => {
+      base()
+      file(['bane'], di, { sTime: '10:00', eTime: '16:00' })
+    }, di)
+    expect(crowd(di)).not.toContain('bane')
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    expect(reqRowText(`gr:${di}.${riOf(di)}.end`, '1400')).toBe('saved')
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([2, 0])
+  })
+
+  it('leave removed at the destination: the old hour is still occupied', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      absent(di, 'LL', ['bane'], '15:00', '16:00')
+    }, di)
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    expect(removeInput(mine(di, 'LL', 'bane'))).toBe(true)
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([2, 0])
+  })
+
+  it('D109: follow a moved holder through an independent destination job', async () => {
+    await go(() => {
+      base()
+      job(di, 'BRIEF', '15:00', '16:00')
+    }, di)
+    expect(crowd(di)).toContain('bane')
+    put(di, 'STORES', { who: '' })
+    put(di, 'BRIEF', { who: A })
+    expect(crowd(di, 'BRIEF')).toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+    put(di, 'LATE', { who: 'bane' })
+    expect(crowd(di, 'BRIEF')).not.toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('D109: move onto an existing job, then give him the old hour', async () => {
+    await go(() => {
+      base()
+      job(di, 'BRIEF', '15:00', '16:00')
+      put(di, 'LATE', { who: 'bane' })
+    }, di)
+    put(di, 'STORES', { who: '' })
+    put(di, 'BRIEF', { who: A })
+    expect(crowd(di, 'BRIEF')).not.toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+    put(di, 'EARLY', { who: 'bane' })
+    expect(reads(di)).toEqual([2, 0])
+  })
+
+  it('D360: an open-ended destination uses the assumed hour', async () => {
+    await go(() => {
+      base()
+      put(di, 'LATE', { str: '15:30', end: '16:00', who: 'bane' })
+    }, di)
+    put(di, 'STORES', { str: '15:00', end: '' })
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+    put(di, 'LATE', { who: '' })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([2, 0])
+  })
+
+  it('a cancelled destination job releases him independently', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      put(di, 'LATE', { who: 'bane' })
+    }, di)
+    slip()
+    put(di, 'LATE', { cx: 1 })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('an information-only destination job releases him independently', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      put(di, 'LATE', { who: 'bane' })
+    }, di)
+    slip()
+    put(di, 'LATE', { info: 1 })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('a destination job that ends exactly at the new start does not overlap', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      put(di, 'LATE', { str: '14:00', who: 'bane' })
+    }, di)
+    slip()
+    put(di, 'LATE', { end: '15:00' })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+})
+
+it('D2313: leave at the old hours cannot explain a SANS loss', async () => {
+  const { updatePersonField } = await import('./quals-write')
+  await go(() => job(SAT, 'STORES', '11:00', '12:00', A), SAT)
+  expect(crowd(SAT)).toContain('bane')
+  put(SAT, 'STORES', { str: '15:00', end: '16:00' })
+  expect(crowd(SAT)).toContain('bane')
+  expect(updatePersonField('bane', { tick: 'san' })).toBeNull()
+  expect(crowd(SAT)).not.toContain('bane')
+  expect(said(SAT)).toContain(cs('bane'))
+  const before = waiting(SAT)
+  absent(SAT, 'LL', ['bane'], '11:00', '12:00')
+  expect(mine(SAT, 'LL', 'bane')).toMatchObject({ s: 660, e: 720 })
+  expect(crowd(SAT)).not.toContain('bane')
+  expect(said(SAT)).toContain(cs('bane'))
+  expect(oils(SAT)).toHaveLength(1)
+  expect(waiting(SAT)).toBe(before + 1)
+})
+
+it('F1: an archive beside leave at the abandoned hours keeps its line', async () => {
+  const { archivePerson } = await import('../leavewar/sync')
+  await go(() => job(SAT, 'STORES', '07:00', '08:00', A), SAT)
+  expect(crowd(SAT)).toContain('rocky')
+  absent(SAT, 'LL', ['rocky'], '07:00', '08:00')
+  put(SAT, 'STORES', { str: '15:00', end: '16:00' })
+  expect(crowd(SAT)).toContain('rocky')
+  const before = waiting(SAT)
+  expect(archivePerson('rocky').bad).toBeNull()
+  expect(crowd(SAT)).not.toContain('rocky')
+  expect(oils(SAT)).toHaveLength(1)
+  expect(waiting(SAT)).toBe(before + 1)
+})
+
+it('F4 D114: crossed-off Duty with no placeholder carries its own claim', async () => {
+  await go(() => {
+    Object.assign(DAYS[SAT] as any, {
+      waves: [], dutywaves: [], sims: {}, ground: [], allhands: [], oild: undefined
+    })
+    fileOne('bane', SAT)
+  }, SAT)
+  expect(Object.keys(oilEvidence(SAT).sent)).toHaveLength(0)
+  takeOffWhole(SAT)
+  expect(dayDelta(SAT).some(e => e.addr.startsWith('oil:'))).toBe(true)
+  expect(reads(SAT)).toEqual([1, 0])
+  expect(dayPendingItems(SAT).map(x => !!x.oilFold)).toEqual([true])
+})
+
+it('D114 D4165: a shared Duty crossed off also carries its own claim', async () => {
+  await go(() => file(FOUR, SAT), SAT)
+  takeOffWhole(SAT)
+  expect(reads(SAT)).toEqual([1, 0])
+  expect(dayPendingItems(SAT).map(x => !!x.oilFold)).toEqual([true])
+})
+
+it('D2313: a SANS member joins through his first landed input', async () => {
+  const { updatePersonField } = await import('./quals-write')
+  await go(() => {
+    expect(updatePersonField('bane', { tick: 'san' })).toBeNull()
+    job(SAT, 'STORES', '11:00', '12:00', A)
+  }, SAT)
+  expect(crowd(SAT)).not.toContain('bane')
+  fileOne('bane', SAT)
+  expect(crowd(SAT)).toContain('bane')
+  expect(reads(SAT)).toEqual([1, 0])
+})
+
+it('D2313: a SANS member loses his last landed input', async () => {
+  const { updatePersonField } = await import('./quals-write')
+  await go(() => {
+    expect(updatePersonField('bane', { tick: 'san' })).toBeNull()
+    job(SAT, 'STORES', '11:00', '12:00', A)
+    fileOne('bane', SAT)
+  }, SAT)
+  expect(crowd(SAT)).toContain('bane')
+  takeOffWhole(SAT)
+  expect(crowd(SAT)).not.toContain('bane')
+  expect(reads(SAT)).toEqual([1, 0])
+})
+
+it('D2313: a SANS member joins through an independent programme job', async () => {
+  const { updatePersonField } = await import('./quals-write')
+  await go(() => {
+    expect(updatePersonField('bane', { tick: 'san' })).toBeNull()
+    job(SAT, 'STORES', '11:00', '12:00', A)
+    job(SAT, 'PLANNING', '15:00', '16:00')
+  }, SAT)
+  expect(crowd(SAT)).not.toContain('bane')
+  put(SAT, 'PLANNING', { who: 'bane' })
+  expect(crowd(SAT)).toContain('bane')
+  expect(reads(SAT)).toEqual([2, 1])
+})
+
+it('a person named on the input itself leaves its crowd once', async () => {
+  await go(() => file([A], WED), WED)
+  const behind = () => oilEvidence(WED).sent[inputItemKey(inpId(rec(WED)))]
+  expect(behind()).toContain('bane')
+  add('bane', WED)
+  expect(behind()).not.toContain('bane')
+  expect(reads(WED)).toEqual([1, 0])
+  take('bane', WED)
+  expect(behind()).toContain('bane')
+  expect(reads(WED)).toEqual([0, 0])
+})
+
+it('the old-hour replay refuses an unexplained change beside a slip', async () => {
+  await boot()
+  oilOn([], ['bane', 'rocky'])
+  job(WED, 'STORES', '11:00', '12:00', A)
+  publish(WED)
+  put(WED, 'STORES', { str: '15:00', end: '16:00' })
+  expect(reads(WED)).toEqual([1, 0])
+  HOOKS.oilSentinel = () => ['rocky']
+  expect(reads(WED)).toEqual([2, 1])
+  expect(said(WED)).toContain(cs('bane'))
+})
+
+it('a new old-hour job cannot explain an otherwise unexplained arrival', async () => {
+  await boot()
+  oilOn([], ['rocky'])
+  job(WED, 'STORES', '11:00', '12:00', A)
+  job(WED, 'PLANNING', '11:00', '12:00')
+  publish(WED)
+  put(WED, 'STORES', { str: '15:00', end: '16:00' })
+  put(WED, 'PLANNING', { who: 'bane' })
+  HOOKS.oilSentinel = (_iso, win) =>
+    win[0] === 660 ? ['rocky'] : ['bane', 'rocky']
+  expect(reads(WED)).toEqual([3, 1])
+})
+
+it('an empty holder is still a holder when it is removed', async () => {
+  await boot()
+  oilOn([], [])
+  job(WED, 'STORES', '11:00', '12:00', A)
+  publish(WED)
+  expect(Object.keys(oilEvidence(WED).sent)).toContain('r:' + at(WED, 'STORES').rid)
+  put(WED, 'STORES', { who: '' })
+  expect(reads(WED)).toEqual([1, 0])
+  put(WED, 'STORES', { who: A })
+  expect(reads(WED)).toEqual([0, 0])
+})
+
+it('a whole crowd needs evidence of its own holder', async () => {
+  const { daySnapOf } = await import('../engine/publish')
+  await go(() => job(WED, 'PLANNING', '11:00', '12:00'), WED)
+  const snap: any = daySnapOf(WED, dayCurVer(WED))
+  // Deliberately incomplete evidence: no row owns this recorded crowd.
+  snap.d.oilev.sent['r:unexplained'] = ['bane']
+  absent(WED, 'ATT B', ['bane'])
+  expect(reads(WED)).toEqual([2, 1])
+})
+
+it('a difference that has no other line must never read zero', async () => {
+  await boot()
+  oilOn([], ['bane'])
+  job(WED, 'STORES', '11:00', '12:00', A)
+  publish(WED)
+  HOOKS.oilSentinel = () => []
+  expect(reads(WED)).toEqual([1, 1])
+  expect(said(WED)).toContain(cs('bane'))
+})
+
+it('an identical re-filing follows the same crowd when a job takes Ranger out', async () => {
+  await go(() => {
+    file([A], WED)
+    job(WED, 'PLANNING', '14:00', '15:00')
+  }, WED)
+  const original = String(inpId(rec(WED)))
+  expect(oilEvidence(WED).sent[inputItemKey(original)]).toContain('bane')
+  deleteWhole(WED)
+  file([A], WED)
+  const again = String(inpId(rec(WED)))
+  expect(again).not.toBe(original)
+  expect(oilEvidence(WED).sent[inputItemKey(again)]).toContain('bane')
+  const before = waiting(WED)
+  put(WED, 'PLANNING', { who: 'bane' })
+  expect(oilEvidence(WED).sent[inputItemKey(again)]).not.toContain('bane')
+  expect(oils(WED)).toHaveLength(1)
+  expect(waiting(WED)).toBe(before + 2 - Number(before === 1 && oils(WED).length === 1))
+})
+
+it('an independent earned-leave decision keeps its line beside a filing', async () => {
+  await go(() => fileOne('bane', SAT), SAT)
+  takeOffWhole(SAT)
+  const d = DAYS[SAT] as any
+  d.oild = { ...(d.oild || {}), blanket: !d.oild?.blanket }
+  view.afterSchedMutate()
+  expect(reads(SAT)).toEqual([2, 1])
+  expect(dayPendingItems(SAT).some(x => x.oilFold)).toBe(false)
+})

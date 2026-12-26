@@ -932,7 +932,8 @@ describe('the count of D4165 and D4166: what it changed, and the ruling that cha
     }
   })
   it('on a day that earns, what the day earns rides on the input that moved it, as it did before: never a second line', async () => {
-    /* (taken off the programme, the OIL line has always stood by itself: the input's record says the same, only its filing moved) */
+    /* TAKEN OFF THE PROGRAMME was two lines, the OIL one by itself, and still is with the switch off. One press is one change
+       (D114), as deleting it is, so with the switch on it is one: turned 27 Dec 26, after the last read. */
     for (const [what, act, lines] of [['re-timed', retime, [[false, true]]], ['taken off the programme', takeOffWhole, [[false, false], [true, false]]],
       ['deleted', deleteWhole, [[false, true]]], ['a person taken out', () => take('pike', SAT), [[false, true]]]] as const) {
       const run = async (state: boolean) => {
@@ -942,7 +943,7 @@ describe('the count of D4165 and D4166: what it changed, and the ruling that cha
         return dayPendingItems(SAT).map(x => [x.axis === 'oil', !!x.oilFold])
       }
       expect(await run(false), what + ', before').toEqual(lines)
-      expect(await run(true), what).toEqual(lines)
+      expect(await run(true), what).toEqual(what === 'taken off the programme' ? [[false, true]] : lines)
     }
   })
   it('and where the men behind ALL AVAIL moved for another reason, what the day earns is a line of its own beside the input\'s, as before', async () => {
