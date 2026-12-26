@@ -40,6 +40,10 @@ const nameOf = (id: unknown, people: Record<string, any>): string => {
   return p && p.cs ? String(p.cs) : 'someone no longer listed'
 }
 
+/* the filer, or the last to change it, may be of another squadron than the people the screen lists (a master admin filing for 149): his name is looked for in the
+   whole roster, whichever squadron's people the screen handed */
+const byName = (id: unknown, people: Record<string, any>): string => nameOf(id, people[String(id)] ? people : PEOPLE)
+
 export function placedLine(r: any, people: Record<string, any> = PEOPLE): string {
   if (!r || r.by == null || r.by === '') return ''
   const when = stampText(r.at)
@@ -53,11 +57,11 @@ export function placedLine(r: any, people: Record<string, any> = PEOPLE): string
   const many = [named.length === 1 ? nameOf(named[0].p, people) : named.length ? `${named.length} people` : '', ph ? nameOf(ph.p, people) : ''].filter(Boolean).join(' and ')
   const forWhom = ids.length > 1 ? ` for ${many}`
     : ids.length === 1 && String(ids[0]) !== String(r.by) ? ` for ${nameOf(ids[0], people)}` : ''
-  let out = `Placed by ${nameOf(r.by, people)}${forWhom} · ${when}`
+  let out = `Placed by ${byName(r.by, people)}${forWhom} · ${when}`
   const changed = stampText(r.modAt)
   /* a record as it was filed says its last change is the filing itself — one fact, said once */
   if (changed && (r.modAt !== r.at || (r.modBy != null && String(r.modBy) !== String(r.by)))) {
-    out += r.modBy != null && r.modBy !== '' ? ` · changed by ${nameOf(r.modBy, people)} · ${changed}` : ` · changed ${changed}`
+    out += r.modBy != null && r.modBy !== '' ? ` · changed by ${byName(r.modBy, people)} · ${changed}` : ` · changed ${changed}`
   }
   return out
 }
