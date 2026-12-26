@@ -18,6 +18,9 @@ import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
 import { elogWriteProblem, setAppsWords } from './perms'
 import { enterSquadron, writeInputs } from './store'
+import { madeUpLines } from '../testing/histstamp-guard'
+
+madeUpLines('by 149’s admin')   // written by this test, by no command of the app
 
 useMsqWorld()
 const P = 'bane'
@@ -135,7 +138,7 @@ describe('the other squadron’s list full, and on their screen: the line is kep
     signInAs('kestrel')
     const cap = ELOG.cap
     ELOG.cap = 5
-    try { elogLoad(); logAction(null, 'Warning · by 149’s admin', { sect: 'day', date: D(15) }); elogFlush() } finally { ELOG.cap = cap }
+    try { elogLoad(); logAction(null, 'by 149’s admin', { sect: 'day', date: D(15) }); elogFlush() } finally { ELOG.cap = cap }
     expect(store.keys('elog:').map(k => (store.get(k, null) as any)).filter(r => r?.u === 'u149')).toHaveLength(5)
     expect(kept(/^by 149/)).toHaveLength(1)
   })
