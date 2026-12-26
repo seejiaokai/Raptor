@@ -190,7 +190,7 @@ describe('ON: the number', () => {
   it('RED FIRST: a person given his own part is one line that says so (D736)', () => {
     turn(true); runCase('a person given his own part of a leave (D736)')
     expect(items().map(x => x.pp)).toEqual([{ p: 'romeo', role: 'off' }])
-    expect(lines()[0]![1]).toMatch(/^his own now — 08:00/)
+    expect(lines()[0]![1]).toMatch(/^his own now, 08:00/)
   })
   it('RED FIRST: a person\'s own part once rejected is off the day: he is out, and someone else put in replaces him (D736, D4166, D174)', () => {
     turn(true); runCase('a person given his own part and someone else put in (D4166)')
@@ -280,7 +280,7 @@ describe('ON, on the made-up days', () => {
       const parts = live.filter(r => r.iid.startsWith('own') && r.acc !== 'r' && r.date !== 'Jul 16' && r.people.length === 1 && Object.values(snap.inp).some((w: any) => w.at === r.at && w.people.some((x: any) => x.p === r.people[0].p)
         && !live.some(y => y.iid === w.iid && (y.endDate || y.date) !== 'Jul 14' && y.date !== 'Jul 16' && y.people.some((x: any) => x.p === r.people[0].p))))
       expect(list.filter(x => x.own).map(x => x.own.iid).sort(), `day ${i}`).toEqual(parts.map(r => r.iid).sort())
-      expect(lines().filter(l => /^his own now — /.test(String(l[1]))), `day ${i}`).toHaveLength(parts.length)
+      expect(lines().filter(l => /^his own now, /.test(String(l[1]))), `day ${i}`).toHaveLength(parts.length)
       for (const x of list) {
         if (x.kind !== 'add') continue
         const row = wed().ground[+(/^gr:\d+\.(\d+)\.prog$/.exec(x.addr)?.[1] ?? -1)]
@@ -321,7 +321,7 @@ describe('ON, on the made-up days', () => {
          somebody has a part of is left to that */
       const kindOf = (r: any) => /^ATT/.test(r.type) ? 'ATT' : r.type, whole = Object.values(snap.inp).filter((w: any) => w.acc === '' && !live.some(r => r.iid === w.iid && r.date !== 'Jul 16') && !list.some(x => x.own && x.was.iid === w.iid)) as any[]
       if (whole.some(w => live.filter(r => !snap.inp[r.iid] && r.acc === '' && !own.includes(r.iid) && kindOf(r) === kindOf(w) && r.people[0].p === w.people[0].p).length > 1)) { open++; continue }
-      const his = () => JSON.stringify(lines().filter(l => /^his own now — /.test(String(l[1]))).sort()), said = his()
+      const his = () => JSON.stringify(lines().filter(l => /^his own now, /.test(String(l[1]))).sort()), said = his()
       shuffleInputs(i)
       expect([items().length, apart()], `day ${i}, ${did}: shuffled`).toEqual([list.length, list.length])
       expect(his(), `day ${i}: shuffled, the same parts in the same words`).toBe(said)
@@ -459,7 +459,7 @@ describe('ON: the lines of "To go out", in the approved pictures\' words (D4295)
   })
   it('RED FIRST: a replacement names both, and a later start is a line of its own (picture replace; D4166)', () => {
     const two = said(() => { rec('one').people = [{ p: 'pike' }]; rec('one').person = 'pike'; rec('one').s = 630 })
-    expect(two.sort()).toEqual([['Dentist', 'Nomad replaces Ranger'], ['Nomad · Dentist', 'Start · 10:00 → 10:30']].sort())
+    expect(two.sort()).toEqual([['Dentist', 'Nomad replaces Ranger'], ['Dentist', 'Start · 10:00 → 10:30']].sort())
     expect(said(() => { flight().aircraft[0].p = 'drill' })).toEqual([['VL BFM · #1 FCP', 'Ledger replaces Basher']])
   })
   it('RED FIRST: a wave\'s lines, each by itself (picture wave; D4197, D4210)', () => {
@@ -475,10 +475,10 @@ describe('ON: the lines of "To go out", in the approved pictures\' words (D4295)
     expect(said(() => { flight().aircraft[0].p = ''; rec('many').people.push({ p: 'glass' }) })).toEqual([['Basher', 'VL BFM · #1 FCP → Safety brief']])
     expect(said(() => { flight().aircraft[0].w = 'pike'; rec('many').people.shift(); rec('many').person = 'split' })).toEqual([['Nomad', 'Safety brief → VL BFM · #1 RCP']])
   })
-  it('RED FIRST: an input\'s times and its words: two lines, each box old then new; the date it prints with its times (D4165, D189)', () => {
-    expect(said(() => Object.assign(rec('one'), { s: 630, e: 690, remarks: 'Bring card' }))).toEqual([['Ranger · Dentist · Times', 'Start · 10:00 → 10:30', 'End · 11:00 → 11:30'], ['Ranger · Dentist', 'Remarks · (no remarks) → “Bring card”']])
-    expect(said(() => { rec('solo').endDate = 'Jul 17' })).toEqual([['Saber · Handover', '“till 16 Jul” → “till 17 Jul”']])
-    expect(said(() => { rec('one').flag = true })).toEqual([['Ranger · Dentist', 'not flagged → flagged']])
+  it('RED FIRST: an input\'s times and its words: two lines, each box old then new, headed by its title as drawn (DR3, D4295); the date it prints with its times (D4165, D189)', () => {
+    expect(said(() => Object.assign(rec('one'), { s: 630, e: 690, remarks: 'Bring card' }))).toEqual([['Dentist · Times', 'Start · 10:00 → 10:30', 'End · 11:00 → 11:30'], ['Dentist', 'Remarks · (no remarks) → “Bring card”']])
+    expect(said(() => { rec('solo').endDate = 'Jul 17' })).toEqual([['Handover', '“till 16 Jul” → “till 17 Jul”']])
+    expect(said(() => { rec('one').flag = true })).toEqual([['Dentist', 'not flagged → flagged']])
   })
   it('RED FIRST: every line about a place that is still drawn can be tapped, and one about a row that is gone cannot', () => {
     for (const [name] of CASES) {

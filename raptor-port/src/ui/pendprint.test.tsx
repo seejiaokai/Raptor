@@ -201,6 +201,17 @@ describe('his nine cases (D4205), the number and the lines', () => {
     published(pair()); DAYS_KEPT[7]![2]()
     expect(said()).toEqual([1, [['Torch, Otter', 'CO approval needed: CAT C pilot Torch & CAT D WSO Otter on COBRA (T/O 15:00) · changed']]])
   })
+  it.each([[2], [3]])('RED FIRST: 8. a kept warning on %i trainees that loses one of them, by his CAT: 2 for the day, his CAT and the one warning', n => {
+    const two = ['bapster', 'haowen', 'casper'].slice(0, n), was = JSON.stringify(two.map(id => roster[id]))
+    try {
+      published(() => { two.forEach(id => { roster[id].q = 'OCU'; roster[id].seat = 'FCP' }); day().waves[0].formations.push(line('f9', 'COBRA', '', '15:00', two.map((id, i) => jet('k' + i, id)), '13:00')) })
+      expect(warnsOf().filter(w => w.code === 'OCU_NO_IP').map(w => w.who)).toEqual([two])
+      cat('haowen', 'D')
+      const left = two.filter(id => id !== 'haowen').map(id => roster[id].cs)
+      expect(said()).toEqual([2, [['Talisman · CAT', 'OCU → D'], [left.join(', '), 'OCU with no IP: COBRA (T/O 15:00) · changed']]])
+      expect(everywhere()).toEqual([2, 2, 2, 2, 2])
+    } finally { JSON.parse(was).forEach((p: any, i: number) => Object.assign(roster[two[i]!], p)) }
+  })
   it('RED FIRST: 9. Ranger\'s and Nomad\'s CATs on three published days: 2 on each of them', () => {
     published(() => {}, [WED, THU, FRI]); cat('bane', 'B'); cat('pike', 'B')
     for (const di of [WED, THU, FRI]) expect(everywhere(di), String(di)).toEqual([2, 2, 2, 2, 2])
@@ -268,6 +279,19 @@ describe('what is kept out, as before', () => {
     published(() => {}, [THU, FRI]); clock(17, 9, 0); tick('bane', 'san')
     expect([items(THU).length, items(FRI).some(x => x.unit.aspect === 'print')]).toEqual([0, true])
   })
+  it('a callsign renamed beside another printed change adds nothing, though a kept warning names him', () => {
+    published(pair()); cat('bane', 'B'); named('ignite', 'Jupiter')
+    expect(said()).toEqual([1, [['Ranger · CAT', 'C → B']]])
+  })
+  it('one no longer posted out, and one gone from the roster outright, each in his own words; a warning on him keeps the name it went out with', () => {
+    published(); const snap = daySnapOf(THU, dayCurVer(THU)) as any
+    snap.pa.bane.archived = true
+    expect(said()).toEqual([1, [['Ranger', 'No longer posted out']]])
+    snap.pa.bane.archived = false; snap.pa.ghost = { ...snap.pa.bane }
+    kept(w => w.push(madeUp(1, { who: ['ghost'], msg: 'Gone' }))); snap.w.cs = { ...snap.w.cs, ghost: 'Phantom' }
+    expect(lines().map(l => l.at(-1))).toEqual(['No longer on the roster', 'Gone · cleared'])
+    expect(lines()[1]![0]).toBe('Phantom')
+  })
   it('SAFEGUARD: a callsign renamed is no change', () => {
     published(pair()); named('ignite', 'Jupiter')
     expect([items(), dayDelta(THU)]).toEqual([[], []])
@@ -313,6 +337,9 @@ describe('the brief setting\'s line (DR5: brief-by, brief-anon, brief-long)', ()
     published(many(5)); lead(105)
     expect([lines()[0]![2], drawn()[0]!.querySelector('details, summary, .pl-more')]).toEqual(['VIPER 1, VIPER 2, VIPER 3, VIPER 4, VIPER 5', null])
     bare(); rulesResetMem()
+    published(many(6)); lead(105)
+    expect([lines()[0]![2], drawn()[0]!.tagName], 'exactly six').toEqual(['VIPER 1, VIPER 2, VIPER 3 and 3 more', 'DETAILS'])
+    bare(); rulesResetMem()
     published(many(12)); lead(105)
     expect(lines()[0]).toEqual(['Suggested briefs changed', 'Brief before take-off · 2h20 → 1h45', 'VIPER 1, VIPER 2, VIPER 3 and 9 more'])
     const it = drawn()[0] as HTMLDetailsElement
@@ -346,6 +373,21 @@ describe('the brief setting\'s line (DR5: brief-by, brief-anon, brief-long)', ()
     validate()
     expect(dayDelta(THU)).toHaveLength(1)
     expect(items()).toHaveLength(1)
+  })
+  it('a setting that moves no printed time, beside a warning hidden since: the hide alone', () => {
+    published(); lead(105)
+    for (const f of day().waves[0].formations) f.br ||= '08:00'
+    validate()
+    const alone = items().map(x => x.unit.aspect)
+    expect(alone).not.toContain('brief')
+    for (const d of [day(), (daySnapOf(THU, dayCurVer(THU)) as any).d]) for (const f of d.waves[0].formations) { f.br = ''; f.to = '' }
+    validate()
+    expect(items().map(x => x.unit.aspect)).toEqual(['brief'])
+    const hides = HOOKS.hideNow
+    try {
+      HOOKS.hideNow = () => [{ k: 'k1', on: true, code: 'MADE_UP', who: ['bane'], msg: 'Made up', sev: 'adv' }]
+      expect(items().map(x => x.axis)).toEqual(['hide'])
+    } finally { HOOKS.hideNow = hides }
   })
   it('RED FIRST: a flight renamed since is called what it is called now', () => {
     published(); lead(105); day().waves[0].formations[0].cs = 'TALON'; validate()

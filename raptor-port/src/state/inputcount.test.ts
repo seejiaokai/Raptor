@@ -907,7 +907,9 @@ describe('with the new count ON (it ships off): what changes, and the ruling tha
   it('D4166 — one person taken out and another added are ONE, naming both: 2 before', async () => {
     await boot(); file(FOUR); publish(WED)
     take('pike')
-    expect(pendListHTML(WED)).toContain(`${cs('pike')} · ${TITLE}`)
+    const took = pendListHTML(WED)
+    expect(took).toContain(TITLE)
+    expect(took).toContain(`${cs('pike')} taken out`)
     add('ignite')
     expect(waiting()).toBe(1)
     const html = pendListHTML(WED)

@@ -27,9 +27,22 @@ describe('kept warnings, matched one for one (his D4205: appearing, disappearing
     expect(said([warn({ who: ['bane', 'pike'] })], [warn({ who: ['pike', 'bane'], items: ['w2', 'w1'], msg: 'Reworded' })])).toEqual([['changed', 'Reworded']])
   })
   it('another rule, other people or other items are another warning: one cleared, one appeared', () => {
-    for (const over of [{ code: 'OTHER' }, { who: ['pike'] }, { who: ['bane', 'pike'] }, { items: ['w1', 'w3'] }, { items: undefined, sansDomain: 'oft' }, { items: undefined, wave: 'w9' }]) {
+    for (const over of [{ code: 'OTHER' }, { who: ['pike'] }, { items: ['w1', 'w3'] }, { items: undefined, sansDomain: 'oft' }, { items: undefined, wave: 'w9' }]) {
       expect(said([warn({ items: undefined, ...(over.items && { items: ['w1', 'w2'] }) })], [warn({ items: undefined, msg: 'New', ...over })]).map(x => x[0]).sort(), JSON.stringify(over)).toEqual(['appeared', 'cleared'])
     }
+  })
+  it('the same warning on the same row, one of its people gone from it or come to it, is one, changed (his D4205, 8: never two for removal and addition)', () => {
+    const three = warn({ who: ['bane', 'pike', 'split'], items: undefined, msg: 'All three' })
+    for (const who of [['bane', 'pike'], ['split'], ['bane', 'split', 'yeti'], ['bane', 'pike', 'split', 'yeti']]) expect(said([three], [{ ...three, who, msg: 'Now' }]), String(who)).toEqual([['changed', 'Now']])
+    /* nobody the same, or another row: another warning */
+    expect(said([three], [{ ...three, who: ['yeti'], msg: 'Now' }])).toEqual([['appeared', 'Now'], ['cleared', 'All three']])
+    expect(said([three], [{ ...three, who: ['bane'], key: '3.0.1.cs', msg: 'Now' }])).toEqual([['appeared', 'Now'], ['cleared', 'All three']])
+    /* one on the very same people is that warning, before one that shares a person with it */
+    expect(said([three], [{ ...three, who: ['bane'], msg: 'Bane' }, { ...three, msg: 'Reworded' }])).toEqual([['appeared', 'Bane'], ['changed', 'Reworded']])
+  })
+  it('said in the order today\'s list has them, then those that went', () => {
+    const [gone, here, came] = [warn({ code: 'A', msg: 'Gone' }), warn({ code: 'B', msg: 'Here' }), warn({ code: 'C', msg: 'Came' })]
+    expect(said([gone, here], [came, { ...here, msg: 'Here, reworded' }])).toEqual([['appeared', 'Came'], ['changed', 'Here, reworded'], ['cleared', 'Gone']])
   })
   it('only its grade changed: one, changed', () => {
     expect(said([warn()], [warn({ sev: 'adv' })])).toEqual([['changed', 'Conflict: VL & RU']])

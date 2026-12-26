@@ -46,12 +46,17 @@ function flights({ di, issued, live }: FaceSides): string[] {
 
 /* WHICH WARNING IT IS, whatever its words (D4205 left it to the design): its rule, its people and what it is about: a clash's
    two items (D2001), a SANS line's event, an In-time note's wave, as validate.ts keeps them apart. */
-const about = ({ warn: w }: KeptWarning) => JSON.stringify([w.code, [...new Set<string>((w.who || []).map(String))].sort(), (w.items || []).map(String).sort(), w.sansDomain ?? '', w.wave ?? ''])
+const subject = ({ warn: w }: KeptWarning) => JSON.stringify([w.code, (w.items || []).map(String).sort(), w.sansDomain ?? '', w.wave ?? ''])
+const whom = ({ warn: w }: KeptWarning) => [...new Set<string>((w.who || []).map(String))].sort()
 /* One for one, duplicates kept: two worded alike are two warnings. The same in every part cancel; then the same warning, said
-   otherwise, is one change, on its own row first, so that of two alike the one that went is the one named. */
+   otherwise, is one change, on its own row first, so that of two alike the one that went is the one named. Last, one on several
+   people that lost or gained some of them is still that warning, on its own row and with somebody the same: "OCU with no IP" for
+   two trainees, one of them a trainee no more, is one change and never a removal and an addition (D4205, 8). */
 function warnings(was: KeptWarning[], now: KeptWarning[]): FacePart[] {
-  const same = (x: KeptWarning, y: KeptWarning) => about(x) === about(y)
-  const pairs = pairOff(was, now, (x, y) => x.key === y.key, (x, y) => x.warn.key === y.warn.key && same(x, y), same).filter(([x, y]) => x?.key !== y?.key)
+  const same = (x: KeptWarning, y: KeptWarning) => subject(x) === subject(y) && whom(x).join() === whom(y).join()
+  const row = (x: KeptWarning, y: KeptWarning) => x.warn.key === y.warn.key
+  const some = (x: KeptWarning, y: KeptWarning) => row(x, y) && subject(x) === subject(y) && whom(x).some(p => whom(y).includes(p))
+  const pairs = pairOff(was, now, (x, y) => x.key === y.key, (x, y) => row(x, y) && same(x, y), same, some).filter(([x, y]) => x?.key !== y?.key)
   /* as today's list has them, then those that went */
   const at = ([x, y]: typeof pairs[number]) => y ? now.indexOf(y) : now.length + was.indexOf(x!)
   return pairs.sort((a, b) => at(a) - at(b)).map(([x, y]): FacePart => ({ kind: 'kept', how: !x ? 'appeared' : !y ? 'cleared' : 'changed', warn: (y ?? x)!.warn }))
