@@ -27,8 +27,8 @@ the later merge keeps both (D78).
 - **The jobs, in order.** (1) The plan, by this chat: `raptor-port/docs/superpowers/plans/2026-12-27-n-new-plan.md`. (2) A trial of its hardest parts in a private copy, `D:/raptor-work/610/trial` (the release's code at 340ee7b0d9), tests only, by a fresh Opus. (3) Two readers, blind to each other: Astra, not session 01a2b2e7-0b4e-7120-b901-9f81307d9c54, and a fresh Opus; one round; the host checks each find. (4) Pictures of anything he would see and one page of his choices, by a fresh Opus, reviewed by another before he sees it. All on high.
 - **His answers:** the two-day try on the practice database, "1 yes" (`raptor-port/docs/superpowers/briefs/2026-12-26-new-by-saved-copy/chat-610-his-words.md`); chat 609 builds it, a fresh chat runs it in his next sitting and sends the result here.
 - **Read first:** `chat-606-where-it-stands.md` and `chat-606-astra-design.md` in that folder; his parked rules, `rules-parked.md` in the same folder on branch `claude/draft-count-handover-360`; the two code surveys and the running notes in `D:/raptor-work/610/` (`report-comparison.md`, `report-recording.md`, `state.md`).
-- **Keep off:** the release (chat 601), the multi-squadron build (chat 603).
-- **Questions waiting for him:** none yet.
+- **Keep off** the release (chat 601) and the multi-squadron build (chat 603). **State, 03:42.** Job 1: the plan's first version is in, its **[T]** marks and section 11 wait for the trial. Job 2: the trial helper runs (order `trial-order.md`, its files `zz-plan-*` in the copy); its report is saved as `report-trial.md` in `D:/raptor-work/610/`, the host runs its files again, then the plan takes its results. Job 3: order `read-order.md`, not started. Job 4: the pictures are in (`pictures/`, `report-pictures.md`), two opened by the host, the rest to open; the page is not made.
+- **Questions waiting for him:** one, for the page: is "new" built before the database step or with it. (What a scheduler sees the first time is settled: D338, point 6.)
 - **Rulings:** none new · **Reads owed:** none · **Model:** Opus 5.6, high.
 <!-- /now -->
 
