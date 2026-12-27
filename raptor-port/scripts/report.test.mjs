@@ -6,7 +6,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createServer } from 'node:http'
@@ -235,7 +235,7 @@ test('MADE UP: FAILED names the parts that failed, GitHub\'s summary only where 
 })
 
 test('MADE UP: the job changed, or GitHub went silent, before the last look: no line under its title stands; a clash GitHub has not worked out', () => {
-  const j = open(1, 'x', { runs: both(T, U, U), plan: { total: 1, open: 1, slips: [] } })
+  const j = open(1, 'x', { runs: both(T, U, U), plan: { small: 40, total: 1, open: 1, slips: [] } })
   for (const [gone, why] of [['moved', 'The job changed on GitHub while this was being read.'], ['silent', 'GitHub did not answer.']])
     assert.deepEqual(between({ jobs: [{ ...j, gone }] }), ['Job 1: x', ...['Live', 'GitHub\'s checks', 'Plan', 'This PC'].map(l => `${l}: NOT CHECKED. ${why}`)])
   const unsure = ' Whether it clashes with the live version is not known yet.'
@@ -244,7 +244,7 @@ test('MADE UP: the job changed, or GitHub went silent, before the last look: no 
 })
 
 test('MADE UP: a job that came in with another, or not the usual way, or was taken back since', () => {
-  const j = more => between({ jobs: [{ ...merged(1, 'x', T, U), plan: { total: 1, open: 1, slips: [] }, ...more }] }).slice(1)
+  const j = more => between({ jobs: [{ ...merged(1, 'x', T, U), plan: { small: 40, total: 1, open: 1, slips: [] }, ...more }] }).slice(1)
   assert.deepEqual(j({ odd: 'inside', live: null }), ['Live: NOT CHECKED. It came in with another job: name that one.', 'Plan: NOT CHECKED. It came in with another job: name that one.'])
   assert.deepEqual(j({ odd: 'other', live: null }), ['Live: NOT CHECKED. It was not merged the project\'s usual way.', 'Plan: NOT CHECKED. It was not merged the project\'s usual way.'])
   assert.deepEqual(j({ odd: 'git', live: null }), ['Live: NOT CHECKED. git did not answer.', 'Plan: NOT CHECKED. git did not answer.'])
@@ -262,9 +262,10 @@ test('MADE UP: a test the chat names', () => {
 })
 
 test('MADE UP: the plan, once its check is live', () => {
-  const plan = p => line(open(1, 'x', { plan: p }), 'Plan:'), slip = (wrote, lines = 200) => ({ v: 'V-1', wrote, lines })
+  const plan = p => line(open(1, 'x', { plan: p && { small: 40, ...p } }), 'Plan:'), slip = (wrote, lines = 200) => ({ v: 'V-1', wrote, lines })
   assert.equal(plan({ total: 0, open: 0, slips: [] }), 'Plan: not needed, no code changed.')
   assert.equal(plan({ total: 40, open: 40, slips: [] }), 'Plan: not needed, a small change (40 lines of code).')
+  assert.equal(plan({ small: 50, total: 41, open: 41, slips: [] }), 'Plan: not needed, a small change (41 lines of code).', 'what is small is the plan check\'s to say')
   assert.equal(plan({ total: 200, open: 0, slips: [slip(0)] }), 'Plan: checked by a second helper before the code was written.')
   assert.equal(plan({ total: 230, open: 30, slips: [slip(0), slip(1200)] }), 'Plan: checked by a second helper after 1,200 lines of the code were written.')
   assert.equal(plan({ total: 300, open: 41, slips: [slip(0)] }), 'Plan: NOT CHECKED. 41 lines of code under no checked plan.')
@@ -361,9 +362,9 @@ test('gather: a job set to join another branch is held against that one, and run
   assert.equal(f.lines[2], 'GitHub\'s checks: NOT CHECKED. Nothing has started: this job is not set to join the live version.')
 })
 test('gather: the plan\'s count is asked once the check is on main, from the base to the version', async () => {
-  const w = world({ [`cat-file -e ${MAIN}:`]: OK(''), 'report.mjs --count': OK('{"total":12,"open":12,"slips":[]}') }), f = await asks(w)
+  const w = world({ [`cat-file -e ${MAIN}:`]: OK(''), 'report.mjs --count': OK('{"small":40,"total":12,"open":12,"slips":[]}') }), f = await asks(w)
   assert.equal(f.lines[3], 'Plan: not needed, a small change (12 lines of code).'); assert.ok(w.said.some(x => x.endsWith(` --count ${MAIN} ${HEAD}`)), w.said.join('\n'))
-  for (const half of ['{}', '{"total":1}', '', 'null']) assert.equal((await facts({ [`cat-file -e ${MAIN}:`]: OK(''), 'report.mjs --count': OK(half) })).lines[3], 'Plan: NOT CHECKED. The count could not be read.', half)
+  for (const half of ['{}', '{"small":40,"total":1}', '{"total":1,"open":1,"slips":[]}', '', 'null', null]) assert.equal((await facts({ [`cat-file -e ${MAIN}:`]: OK(''), 'report.mjs --count': half === null ? NO(1) : OK(half) })).lines[3], 'Plan: NOT CHECKED. The count could not be read.', half)
 })
 
 /* which runs count */
@@ -556,5 +557,18 @@ test('the command, with gh out of reach', () => {
     const kept = join(home, '.claude', 'report-printed'), files = readdirSync(kept)
     assert.equal(files.length, 1); assert.equal(readFileSync(join(kept, files[0]), 'utf8'), r.stdout)
     const wrong = spawnSync(process.execPath, [here, 'main'], { encoding: 'utf8', cwd: home }); assert.notEqual(wrong.status, 0); assert.equal(wrong.stdout, '')
+  } finally { rmSync(home, { recursive: true, force: true }) }
+})
+
+/* the plan check's files may not be there: a folder made here holds none of them, and then three made here in their place */
+test('without the plan check\'s files it runs all the same and no count is made up; with them the count and what is small are theirs', () => {
+  const home = mkdtempSync(join(tmpdir(), 'report-')), scripts = join(home, 'raptor-port', 'scripts'), play = (...args) => spawnSync(process.execPath, [join(scripts, 'report.mjs'), ...args], { encoding: 'utf8', cwd: home, env: { ...process.env, HOME: home, USERPROFILE: home } })
+  try {
+    mkdirSync(join(scripts, 'ci'), { recursive: true }); for (const f of ['report.mjs', 'live-check.mjs', 'vercel-ignore.mjs', 'ci/checks-passed.mjs']) cpSync(new URL(`./${f}`, import.meta.url), join(scripts, f))
+    const r = play(); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\n- \*\*END OF PRINTED CHECK\. /)
+    const none = play('--count', MAIN, HEAD); assert.notEqual(none.status, 0); assert.equal(none.stdout, '')
+    writeFileSync(join(scripts, 'plan-gate-lib.mjs'), 'export const SMALL = 7\n'); writeFileSync(join(scripts, 'docsize-history.mjs'), 'export const partial = () => true, bring = () => {}\n')
+    writeFileSync(join(scripts, 'plan-gate-count.mjs'), 'export const count = (root, base, tip, { fetch }) => ({ total: 9, open: 8, slips: [], base, tip, fetch: typeof fetch })\n')
+    assert.deepEqual(JSON.parse(play('--count', MAIN, HEAD).stdout), { small: 7, total: 9, open: 8, slips: [], base: MAIN, tip: HEAD, fetch: 'function' })
   } finally { rmSync(home, { recursive: true, force: true }) }
 })

@@ -12,7 +12,6 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { NOTES, asker, judge } from './live-check.mjs'
-import { SMALL } from './plan-gate-lib.mjs'
 import { notesOnly } from './ci/checks-passed.mjs'
 const SELF = fileURLToPath(import.meta.url), ROOT = fileURLToPath(new URL('../..', import.meta.url))
 export const ASKING = 94_000 /* of the 100 seconds: the rest is for starting, writing down and ending */
@@ -57,9 +56,9 @@ function checksLine({ state, base, runs, clash, files }) {
 }
 function planLine({ plan }) {
   const code = n => many(n, 'line of code', 'lines of code'), its = plan?.slips.filter(s => s.lines) ?? [], wrote = its.reduce((a, s) => a + s.wrote, 0)
-  if (!plan || (plan.total > SMALL && its.some(s => s.wrote === null))) return NOT + 'The count could not be read.'
-  if (plan.total <= SMALL) return plan.total ? `not needed, a small change (${code(plan.total)}).` : 'not needed, no code changed.'
-  if (plan.open > SMALL) return `${NOT}${code(plan.open)} under no checked plan.`
+  if (!plan || (plan.total > plan.small && its.some(s => s.wrote === null))) return NOT + 'The count could not be read.'
+  if (plan.total <= plan.small) return plan.total ? `not needed, a small change (${code(plan.total)}).` : 'not needed, no code changed.'
+  if (plan.open > plan.small) return `${NOT}${code(plan.open)} under no checked plan.`
   if (its.some(s => s.commit)) return NOT + 'Let by on your word "start it unchecked".'
   return `checked by a second helper ${wrote ? `after ${many(wrote, 'line', 'lines')} of the code were written` : 'before the code was written'}.`
 }
@@ -168,7 +167,7 @@ export async function gather({ jobs, tests = [], cwd, run, look = run, get = fet
     const merged = p.state === 'merged', joins = p.base === 'main', { tip, repo } = p, odd = merged && joins ? await cameIn(p, main) : null
     const from = joins ? main?.id ?? null : p.from, here = !odd && await held(tip) && (merged || await held(from)), base = merged ? `${tip}^1` : from
     const diff = async (...args) => { const d = here ? await git(ROOT, 'diff', '--no-renames', '--no-ext-diff', '--no-color', ...args) : null; return d?.code === 0 ? d.out : null }
-    const count = async () => { const c = here && main?.live ? await run(process.execPath, [SELF, '--count', base, tip], ROOT) : null; try { const r = JSON.parse(c.out); return whole(`${r.total}`) !== null && whole(`${r.open}`) !== null && Array.isArray(r.slips) ? r : null } catch { return null } }
+    const count = async () => { const c = here && main?.live ? await run(process.execPath, [SELF, '--count', base, tip], ROOT) : null; try { const r = JSON.parse(c.out); return [r.small, r.total, r.open].every(n => whole(`${n}`) !== null) && Array.isArray(r.slips) ? r : null } catch { return null } }
     // whether one version holds another is git's to say: GitHub will not compare two with the merge of 826 between them ("taking too long")
     const holds = async ([, a, b]) => (await has(`${b}^{commit}`)) ? { true: '{"status":"ahead"}', false: '{"status":"diverged"}' }[await within(a, b)] : null
     const ask = async args => { const two = /\/compare\/([0-9a-f]{40})\.{3}([0-9a-f]{40})\?/.exec(args[1]), said = two && await holds(two); if (said) return said; const a = await run('gh', args, ROOT); return a.code === 0 ? a.out : null }
@@ -200,10 +199,10 @@ export function asked(argv) {
   return { jobs: [...jobs], tests }
 }
 export async function main(argv, { end = Date.now() + ASKING, at = runner, write = (t, then) => process.stdout.write(t, then), exit = c => process.exit(c) } = {}) {
-  // the plan's count waits for git without a pause, so it runs as a program of its own, which the deadline can end
+  // the plan's count waits for git without a pause, so it runs as a program of its own, which the deadline can end. It alone needs the plan check's files: all else runs without them
   if (argv[0] === '--count') {
-    const [{ count }, { bring, partial }] = await Promise.all([import('./plan-gate-count.mjs'), import('./docsize-history.mjs')])
-    return process.stdout.write(JSON.stringify(count(ROOT, argv[1], argv[2], { fetch: partial() ? bring : undefined })))
+    const [{ count }, { SMALL: small }, { bring, partial }] = await Promise.all(['plan-gate-count', 'plan-gate-lib', 'docsize-history'].map(f => import(`./${f}.mjs`)))
+    return process.stdout.write(JSON.stringify({ small, ...count(ROOT, argv[1], argv[2], { fetch: partial() ? bring : undefined }) }))
   }
   const what = asked(argv); if (!what) { console.error('usage: node raptor-port/scripts/report.mjs [<pull request number>...] [--test "<words of a test>"]...'); process.exitCode = 1; return }
   // the reading ends 15 seconds before the last look: a slow job then takes nothing from one that has answered
