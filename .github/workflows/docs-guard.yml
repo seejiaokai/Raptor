@@ -67,6 +67,11 @@ jobs:
       # runs them — a check that said LIVE too early, or never ended, would show nowhere else.
       - name: The live check's tests
         run: node --test raptor-port/scripts/live-check.test.mjs
+      # The printed check of a closing report's own tests ([REPORT-PRINTED], his D4643, 28 Dec 26): about three seconds, no
+      # network and no sign-in. Here so every pull request runs them — a print that said PASSED or live and was wrong would
+      # show nowhere else.
+      - name: The printed report's tests
+        run: node --test raptor-port/scripts/report.test.mjs
       # The lean working copies' own tests (chat 134, 22 Nov 26 — his D2290, [HELPER-COPIES-NO-PICTURES]): each builds a
       # throwaway repo and makes real linked copies (about 30 s). Here so every pull request runs them — a copy that
       # silently kept the pictures, or one that lost a file, would show nowhere else.

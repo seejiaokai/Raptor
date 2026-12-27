@@ -26,7 +26,7 @@ const NOT = 'NOT CHECKED. ', BEHIND = ' Vercel is behind: its daily limit refuse
 const clock = ms => { const t = new Date(ms + 8 * 3600e3).toISOString(); return `${+t.slice(8, 10)} ${MONTHS[t.slice(5, 7) - 1]} ${t.slice(11, 16)}` }
 /** What somebody typed on GitHub, as text of one line, an address alone hidden: a title is public, and a key in one must be changed, not masked (D3904). */
 const plain = t => String(t).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ').replace(/\b[a-z][\w+.-]*:\/\/\S+|\bwww\.\S+|\S+@\S+\.\w+/gi, '(an address)').replace(/\s+/g, ' ').trim()
-const title = t => plain(t.replace(/\[[^\]]*\]/g, '').replace(/\(\s*(?:,\s*(?:his\s+)?)?D\d+(?:(?:\s*[,;&–-]\s*|\s+(?:and|to)\s+)D\d+)*\s*\)/g, '')) || plain(t)
+const title = t => plain(t.replace(/\([\s.,;:&]*(?:\[[^\]]*\][\s.,;:&]*)+\)|\[[^\]]*\]/g, '').replace(/\(\s*(?:,\s*(?:his\s+)?)?D\d+(?:(?:\s*[,;&–-]\s*|\s+(?:and|to)\s+)D\d+)*\s*\)/g, '')) || plain(t)
 const many = (n, one, more) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
 const STEP = { checks: 'the checks', 'GitHub link': 'GitHub\'s link', 'notes check': 'the document check', Vercel: 'Vercel', 'the merge\'s files': 'the list of its files' }
 function liveLine(j) {
@@ -137,7 +137,7 @@ export async function gather({ jobs, tests = [], cwd, run, look = run, get = fet
   const held = async id => id !== null && (await has(`${id}^{commit}`) || (await git(ROOT, 'fetch', '--no-tags', '--no-write-fetch-head', '--no-auto-gc', '--refmap=', 'origin', id)).code === 0)
   // main as GitHub has it now, asked so that nothing this PC remembers of GitHub is changed: its own line of merges, and whether the plan check is on it (null: not known)
   const mainNow = !jobs.length ? null : mainId(run).then(async id => {
-    if (!await held(id)) return null
+    if (!await held(id)) return id && { id, live: null, line: null }   // named and not to be had: the last look is still held against it
     const [check, line] = await Promise.all([git(ROOT, 'cat-file', '-e', `${id}:${PLAN_CHECK}`), git(ROOT, 'rev-list', '--first-parent', '--parents', id)])
     return { id, live: check.code === null ? null : check.code === 0, line: line.code === 0 ? new Map(line.out.trim().split('\n').map(l => l.split(' ')).map(([c, ...from]) => [c, from])) : null }
   })

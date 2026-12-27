@@ -7,7 +7,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -294,6 +294,7 @@ test('MADE UP: a title is text: one line, no tag, no ruling number, no address; 
   assert.equal(title('Copies go in D:/raptor-work/<chat>: password: x'), 'Job 1: Copies go in D:/raptor-work/<chat>: password: x', 'only an address is hidden: titles are public')
   assert.equal(title('and/or 7:30, 24/7, N/A: src/ui/x.ts'), 'Job 1: and/or 7:30, 24/7, N/A: src/ui/x.ts')
   assert.equal(title('Chat 466: the trim ([HANDOFF-TRIM], his D4232)'), 'Job 1: Chat 466: the trim'); assert.equal(title('a ([X-Y], D1-D3) b (his D7)'), 'Job 1: a b (his D7)')
+  assert.equal(title('Backlog: three small phone faults ([PHONE-SMALL-FINDS])'), 'Job 1: Backlog: three small phone faults'); assert.equal(title('gather() asks ( [X-Y], [Z]. ) again'), 'Job 1: gather() asks again', 'a bracket nobody emptied stays')
   assert.equal(title('[ONLY-A-TAG]'), 'Job 1: [ONLY-A-TAG]')
   assert.equal(dressed(['first', 'Job 1: **b** _i_ `c` <img src=x> [l](u) & | ~ \\', 'last']),
     '- **first**\n- Job 1: \\*\\*b\\*\\* \\_i\\_ \\`c\\` \\<img src=x\\> \\[l\\](u) \\& \\| \\~ \\\\\n- **last**\n')
@@ -408,6 +409,9 @@ test('gather: main asked again with the last look: another job merged meanwhile,
   const mains = (...ids) => () => ids.length > 1 ? ids.shift() : ids[0], tip = id => OK(`${id}\trefs/heads/main\n`), all = why => ['Live', 'GitHub\'s checks', 'Plan', 'This PC'].map(l => l === 'Plan' ? PLAN : `${l}: NOT CHECKED. ${why}`)
   assert.deepEqual((await facts({ 'ls-remote': mains(tip(MAIN), tip(WAS)) })).lines.slice(1), all('The job changed on GitHub while this was being read.'))
   assert.deepEqual((await facts({ 'ls-remote': mains(tip(MAIN), NO(null)) })).lines.slice(1), all('git did not answer.'))
+  const lost = { [`cat-file -e ${MAIN}^`]: NO(1), fetch: NO(128) }
+  assert.deepEqual((await facts({ ...lost, 'ls-remote': mains(tip(MAIN), tip(WAS)) })).lines.slice(1), all('The job changed on GitHub while this was being read.').map(l => l === PLAN ? 'Plan: NOT CHECKED. The job changed on GitHub while this was being read.' : l), 'named by git and not to be had: held against all the same')
+  assert.equal((await facts(lost)).lines[2], PASS)
   assert.equal((await facts({ 'ls-remote': mains(tip(MAIN), tip(WAS)) }, { ...VIEW, baseRefName: 'side' })).job.gone, null, 'a job on another branch is held against that one')
 })
 test('gather: a slow job ends the reading, and the last look still speaks for the others', async () => {
@@ -552,7 +556,7 @@ test('what may be asked', () => {
 test('the command, with gh out of reach', () => {
   const home = mkdtempSync(join(tmpdir(), 'report-')), here = fileURLToPath(new URL('./report.mjs', import.meta.url))
   try {
-    const r = spawnSync(process.execPath, [here, '7'], { encoding: 'utf8', cwd: home, env: { ...process.env, PATH: dirname(process.execPath), Path: dirname(process.execPath), HOME: home, USERPROFILE: home } })
+    const r = spawnSync(process.execPath, [here, '7'], { encoding: 'utf8', cwd: home, env: { ...process.env, PATH: home, Path: home, HOME: home, USERPROFILE: home } })
     assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /^- \*\*PRINTED CHECK, /); assert.match(r.stdout, /\n- Live: NOT CHECKED\. GitHub did not answer\.\n/)
     const kept = join(home, '.claude', 'report-printed'), files = readdirSync(kept)
     assert.equal(files.length, 1); assert.equal(readFileSync(join(kept, files[0]), 'utf8'), r.stdout)
