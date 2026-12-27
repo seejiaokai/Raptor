@@ -1,4 +1,4 @@
-// What the plan check's two test files share ([PLAN-GATE], his D4641): the rulings that three wrong answers of 27 Dec 26 went against, a plan
+// What the plan check's two test files share ([PLAN-GATE], his D4642): the rulings that three wrong answers of 27 Dec 26 went against, a plan
 // that names some of them, and a checker at work in the pretend PC of world.mjs.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -29,7 +29,7 @@ export function planWorld() {
   w.plans = () => S.store(w.where).plans()
   return w
 }
-/** The pretend project as a real one, on a branch of its own: `main` as origin has it holds five lines in each of three risky files, and the
+/** The pretend project as a real one, on a branch of its own: `main` as origin has it holds five lines in each of three files, and the
  *  count's own script, four days since. `save(files)` commits them, `on(branch, from)` changes the branch. */
 export const PERMS = 'raptor-port/src/state/perms.ts', many = (n, x = 'x') => Array.from({ length: n }, (_, i) => `${x}${i}`).join('\n') + '\n'
 export function projectOf(w, branch = 'claude/rights') {

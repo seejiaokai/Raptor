@@ -94,7 +94,7 @@ export function store({ home, now, dry }) {
      *  every chat, in the order they came (D4599); and the files a version was read from before its list was whole ({ seen }). Throws where they are there and cannot be read: taken for none, they would hold a cleared page. */
     pages: () => monthly('pages'),
     page: (entries) => append(`pages-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
-    /** The plan check's own lines (D4641): what it saw of each file ({ seen }), the orders it wrote for checkers ({ order }) and what helpers
+    /** The plan check's own lines (D4642): what it saw of each file ({ seen }), the orders it wrote for checkers ({ order }) and what helpers
      *  said of a version ({ says }), of every chat. What they amount to: plan-gate-lib.mjs. */
     plans: () => monthly('plans'),
     plan: (entries) => append(`plans-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),

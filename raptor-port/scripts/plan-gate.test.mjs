@@ -1,4 +1,4 @@
-// [PLAN-GATE], his D4641: no walker starts on an order that no fresh helper has held against his rulings.
+// [PLAN-GATE], his D4642: no walker starts on an order that no fresh helper has held against his rulings.
 // The rules (plan-gate-lib.mjs) by themselves, then the commands and the hand-back (plan-gate.mjs) in a pretend PC (world.mjs): a chat, its
 // helpers' logs, and what they hand back. The rulings are the real ones that three wrong answers of 27 Dec 26 went against, cut short.
 // Run: node --test raptor-port/scripts/plan-gate.test.mjs
@@ -231,40 +231,29 @@ test('all the words of a cloud task are read, wherever they stand', () => {
   const body = { name: 'Cloud walk 1', job_config: { ccr: { session_context: { model: 'x', append_system_prompt: 'Press Undo twice.' }, events: [{ data: { message: { role: 'user', content: 'One.' } } }, { data: { message: { content: [{ type: 'text', text: 'Two.' }] } } }] } } }
   assert.equal(P.cloudWords(body), 'Press Undo twice.\nOne.\nTwo.'); assert.equal(P.cloudWords({ enabled: false }), '')
 })
-test('a risky place is known by its path, a test in it is none', () => {
+test('what counts is code, known by where it stands and its ending; there is no list', () => {
   const s = 'raptor-port/src/'
-  for (const [f, why] of [['state/perms.ts', /permissions/], ['state/roster-add.ts', /permissions/], ['storage/any/new.ts', /saved/], ['engine/oilev.ts', /OIL/], ['leavewar/state/store.ts', /saved/], ['tracker/app/core.js', /saved/]]) assert.match(P.riskOf(s + f) ?? '', why, f)
-  assert.match(P.riskOf('.claude/hooks/push-guard.mjs'), /guards/); assert.match(P.riskOf('raptor-port/scripts/plan-gate-lib.mjs'), /guards/)
-  for (const f of [`${s}state/perms.test.ts`, `${s}state/view.ts`, `${s}ui/html.ts`, 'raptor-port/docs/file-map.md', '.claude/hooks/push-guard.test.mjs', `${s}xstate/perms.ts`, 'other/raptor-port/src/state/perms.ts']) assert.equal(P.riskOf(f), null, f)
+  for (const f of [`${s}state/perms.ts`, `${s}ui/html.ts`, `${s}ui/words.tsx`, `${s}tracker/app/core.js`, `${s}tracker/x.jsx`, `${s}brand/new.ts`, '.claude/hooks/push-guard.mjs', '.claude/hooks/backlog-guard.sh', '.claude/settings.json', '.github/workflows/deploy.yml', 'raptor-port/scripts/docsize.mjs', 'raptor-port/scripts/docsize-selftest.mjs', 'raptor-port/scripts/ci/tests-form.mjs']) assert.equal(P.isCode(f), true, f)
+  for (const f of [`${s}state/perms.test.ts`, `${s}engine/rules.suite.ts`, `${s}command/_fake.ts`, `${s}leavewar/testkit.ts`, `${s}ui/datecal-testkit.ts`, `${s}leavewar/test-setup.ts`, `${s}testing/drawn.ts`, `${s}leavewar/testing/eleven.ts`, `${s}test-support/world.ts`, `${s}ui/scheduler.css`, `${s}engine/seed.json`, 'raptor-port/docs/file-map.md', '.claude/hooks/push-guard.test.mjs', '.claude/skills/a/x.mjs', '.claude/rules/shipping.md', '.github/README.md', 'raptor-port/scripts/ci/deploy.held.yml', 'raptor-port/scripts/handpass/w1.mjs', 'raptor-port/scripts/ask-gate-fixtures/plan.mjs', 'raptor-port/scripts/ci/e2e-times.json', 'other/raptor-port/src/state/perms.ts', 'raptor-port/e2e/app.ts']) assert.equal(P.isCode(f), false, f)
+  for (const gone of ['RISKY', 'HARMLESS', 'LOOKED', 'riskOf']) assert.equal(P[gone], undefined, gone)
 })
 test('the files a plan names: by a path, by the end of one, by a bare name that fits one alone, and one yet to be made', () => {
   const all = ['raptor-port/src/state/store.ts', 'raptor-port/src/leavewar/state/store.ts', 'raptor-port/src/state/perms.ts', '.claude/hooks/push-guard.mjs'], n = (t) => P.filesNamed(t, all)
-  assert.deepEqual(n('Change `perms.ts` and D:/work/copy/raptor-port/src/leavewar/state/store.ts.').files, [all[2], all[1]]); assert.deepEqual(n('In `state/perms`, and push-guard.mjs').files, [all[2], all[3]])
-  assert.deepEqual(n('Change store.ts'), { files: [], unclear: ['store.ts'] }); assert.deepEqual(n('New: src/storage/ledger.ts, and ui/new.ts').files, ['raptor-port/src/storage/ledger.ts'])
+  assert.deepEqual(n('Change `perms.ts` and D:/work/copy/raptor-port/src/leavewar/state/store.ts.').files, [all[2], all[1]]); assert.deepEqual(n('perms.ts, and push-guard.mjs').files, [all[2], all[3]])
+  assert.deepEqual(n('Change store.ts'), { files: [], unclear: ['store.ts'] }); assert.deepEqual(n('New: src/storage/ledger.ts, and ui/new.ts').files, ['raptor-port/src/storage/ledger.ts', 'raptor-port/src/ui/new.ts'])
+  // a folder covers nothing, nor does a name without its ending, nor a note
+  assert.deepEqual(n('src/, src/state, state/perms, docs/a.md, perms.ts'), { files: [all[2]], unclear: ['src/', 'src/state', 'state/perms', 'docs/a.md'] })
   assert.deepEqual(n('The perms and the store are changed.').files, [])
 })
-test('a build plan names its risky files in one line, and nowhere else', () => {
-  assert.equal(P.riskyLine('# Plan\nDo not touch perms.ts.\n**Risky files:** `state/perms.ts`, state/auth.ts\n'), '`state/perms.ts`, state/auth.ts'); assert.equal(P.riskyLine('- Risky files: a/b.ts\n'), 'a/b.ts')
-  for (const t of ['Do not touch perms.ts.', 'Its line "Risky files: x" is missing.', 'Risky files:\n']) assert.equal(P.riskyLine(t), null, t)
+test('a build plan names the files it changes in one line, and nowhere else', () => {
+  assert.equal(P.filesLine('# Plan\nDo not touch perms.ts.\n**Files it changes:** `state/perms.ts`, state/auth.ts\n'), '`state/perms.ts`, state/auth.ts'); assert.equal(P.filesLine('- Files it changes: a/b.ts\n'), 'a/b.ts')
+  for (const t of ['Do not touch perms.ts.', 'Its line "Files it changes: x" is missing.', 'Files it changes:\n']) assert.equal(P.filesLine(t), null, t)
 })
 test('his words let by what this chat was refused since his message before, for a day, and only as his whole message', () => {
   const H = 3600e3, let1 = (typed, refused = [{ refused: 'V-1', session: 's', at: 5 * H }], key = 'V-1', now = 7 * H, session = 's') => P.letBy(typed, refused, key, session, now), said = (at, text = '"Start it unchecked".') => ({ at: at * H, text })
   assert.equal(let1([said(6)]), true); assert.equal(let1([said(1, 'go'), said(6)]), true); assert.equal(let1([said(6)], undefined, undefined, 31 * H), false)
   for (const no of [[], [said(4)], [said(5.5, 'and the port?'), said(6)], [said(6, 'start it unchecked please')], [said(6, 'do not start it unchecked')]]) assert.equal(let1(no), false, JSON.stringify(no))
   assert.equal(let1([said(6)], undefined, 'V-2'), false); assert.equal(let1([said(6)], undefined, 'V-1', 7 * H, 'other'), false)
-})
-
-/* ---------- the list of risky places, level with the app ---------- */
-test('the lists of risky places are level with the app', () => {
-  const root = fileURLToPath(new URL('../../', import.meta.url)).replace(/\\/g, '/'), ls = (d) => readdirSync(root + d, { withFileTypes: true }), FIX = 'in raptor-port/scripts/plan-gate-lib.mjs'
-  const deep = (d) => ls(d).flatMap((f) => f.isDirectory() ? deep(`${d}/${f.name}`) : [`${d}/${f.name}`]), tops = ['raptor-port/src', 'raptor-port/scripts/ci', '.claude/hooks', '.github/workflows'], all = [...tops.flatMap(deep), ...['.claude', 'raptor-port/scripts'].flatMap((d) => ls(d).filter((f) => f.isFile()).map((f) => `${d}/${f.name}`))].filter(P.isAppFile)
-  const risky = P.placesOf(P.RISKY), fine = P.placesOf(P.HARMLESS)
-  for (const [list, ps] of [['RISKY', risky], ['HARMLESS', fine]]) for (const p of ps) assert.ok(all.some((f) => p.is.test(f)), `${p.place} is not there any more: take it out of ${list} ${FIX}, or put its new name there`)
-  for (const d of P.LOOKED) for (const f of ls(d).filter((x) => x.isFile()).map((x) => `${d}/${x.name}`).filter(P.isAppFile)) {
-    const on = [risky.some((p) => p.is.test(f)), fine.some((p) => p.is.test(f))], short = f.replace(/^raptor-port\/src\//, '').replace(/\.\w+$/, '')
-    assert.notDeepEqual(on, [false, false], `${f} is new: add "${short}" to RISKY ${FIX} if a fault in it could harm sign-in, permissions, saved data, the published record, OIL, the rules engine, Undo or a guard; if not, to HARMLESS there`)
-    assert.notDeepEqual(on, [true, true], `${f} stands on both lists: take it off one of them ${FIX}`)
-  }
 })
 
 /* ---------- the commands, and a checker's report handed back: in a pretend PC ---------- */
@@ -366,27 +355,28 @@ inWorld('what the store learned changes nothing for the page check: each sees it
   assert.deepEqual(gone.map(existsSync), [false, false, false]); assert.deepEqual(kept.map(existsSync), [true, true])
 })
 
-/* ---------- risky work: the slip a cleared plan leaves, and his word's ---------- */
-const PLANS = 'raptor-port/docs/superpowers/plans/', BUILD = '# Build plan\n\nRisky files: `state/perms.ts`, store.ts\n\n## 1. The rights\nChange them so that D4590 holds. Do not touch state/auth.ts.\n'
+/* ---------- a large change of code: the slip a cleared plan leaves, and his word's ---------- */
+const PLANS = 'raptor-port/docs/superpowers/plans/', BUILD = '# Build plan\n\nFiles it changes: `state/perms.ts`, store.ts\n\n## 1. The rights\nChange them so that D4590 holds. Do not touch state/auth.ts.\n'
+const HOLD = /Hold the finished work against raptor-port\/docs\/superpowers\/plans\/rights\.md: what it does that the plan does not say, and what the plan says that it does not do\./
 const no = async (w, ...argv) => { const r = await run(argv, w.where); assert.equal(r.code, 2, r.out); return r.out }
 const cleared = async (w, f, id = A) => { for (const s of startOf(await go(w, 'check', f))) assert.equal(clears(w, id, s), null) }
 const slipsIn = (w) => { try { return readdirSync(`${w.app}/.claude/plan-clearances`).sort() } catch { return [] } }
 inWorld('build: only a build plan with its line, committed where plans stand and cleared, leaves a slip; with it the branch is covered', async (w) => {
   const g = projectOf(w), f = `${w.app}/${PLANS}rights.md`; g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD })
   assert.match(await no(w, 'build', f), /only a cleared plan/); await cleared(w, f); assert.match(await go(w, 'risky'), /90 lines[\s\S]*NOT CHECKED/)
-  const out = await go(w, 'build', f), [name] = slipsIn(w); assert.match(name, /^V-[0-9a-f]{8}-claude-rights-1\.json$/); assert.match(out, /state\/perms\.ts \(sign-in/); assert.match(out, /more than one risky file[^\n]*store\.ts/); assert.ok(out.includes(name))
+  const out = await go(w, 'build', f), [name] = slipsIn(w); assert.match(name, /^V-[0-9a-f]{8}-claude-rights-1\.json$/); assert.match(out, /^ {2}raptor-port\/src\/state\/perms\.ts$/m); assert.match(out, /cover nothing[^\n]*store\.ts/); assert.ok(out.includes(name)); assert.match(out, HOLD)
   const s = JSON.parse(readFileSync(`${w.app}/.claude/plan-clearances/${name}`, 'utf8')); assert.deepEqual([s.plan, s.build, s.branch, s.files, s.by], [`${PLANS}rights.md`, 'claude/rights', 'claude/rights', [PERMS], A])
   assert.match(await go(w, 'build', f), /stands already/); assert.equal(slipsIn(w).length, 1)
   g.save({ [`.claude/plan-clearances/${name}`]: JSON.stringify(s) + '\n' })   // written by hand, word for word almost
-  assert.match(await go(w, 'risky'), /Cleared: [^\n]*rights\.md[^\n]*90 lines/)
+  const said = await go(w, 'risky'); assert.match(said, /Cleared: [^\n]*rights\.md[^\n]*90 lines, cleared after 90 of its 90 lines were written/); assert.match(said, HOLD)
 })
-inWorld('build refuses a plan with no such line, a walk order, one not committed as it stands, one that stands elsewhere, one that names no risky file', async (w) => {
+inWorld('build refuses a plan with no such line, a walk order, one not committed as it stands, one that stands elsewhere, one that names no file of code', async (w) => {
   const g = projectOf(w), plan = (n, t, save = true) => { const p = `${PLANS}${n}.md`; if (save) g.save({ [p]: t }); else w.put(`${w.app}/${p}`, t); return `${w.app}/${p}` }
-  assert.match(await no(w, 'build', plan('none', '# Build plan\n\nDo not touch state/perms.ts (D4590).\n')), /no line "Risky files:/)
-  assert.match(await no(w, 'build', plan('walk', PLAN + '\nRisky files: state/perms.ts\n')), /walk order/)
+  assert.match(await no(w, 'build', plan('none', '# Build plan\n\nDo not touch state/perms.ts (D4590).\n')), /no line "Files it changes:/)
+  assert.match(await no(w, 'build', plan('walk', PLAN + '\nFiles it changes: state/perms.ts\n')), /walk order/)
   assert.match(await no(w, 'build', plan('open', BUILD, false)), /not committed/); const f = plan('open', BUILD); await cleared(w, f); plan('open', BUILD + 'More.\n', false); assert.match(await no(w, 'build', f), /not committed/)
   assert.match(await no(w, 'build', w.file('rights.md', BUILD)), /docs\/superpowers\/plans/)
-  const ui = plan('ui', '# Build plan\n\nRisky files: ui/x.ts\n\nThe bell (D4590).\n'); await cleared(w, ui); assert.match(await no(w, 'build', ui), /no risky file/); assert.deepEqual(slipsIn(w), [])
+  const ui = plan('ui', '# Build plan\n\nFiles it changes: src/ui/, docs/x.md\n\nThe bell (D4590).\n'); await cleared(w, ui); assert.match(await no(w, 'build', ui), /names no file of code/); assert.deepEqual(slipsIn(w), [])
 })
 inWorld('a plan built over two pull requests leaves a slip in each: the first is spent by its merge, another branch takes the same clearance', async (w) => {
   const g = projectOf(w), f = `${w.app}/${PLANS}rights.md`; g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD }); await cleared(w, f); await go(w, 'build', f); g.git('add', '-f', '.claude/plan-clearances'); g.save({})
@@ -394,11 +384,17 @@ inWorld('a plan built over two pull requests leaves a slip in each: the first is
   assert.match(await go(w, 'risky'), /60 lines[\s\S]*NOT CHECKED/); await go(w, 'build', f); assert.equal(slipsIn(w).length, 2); g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
   g.on('claude/rights'); g.git('merge', '-q', 'main'); g.save({ [PERMS]: many(200, 'again') }); await go(w, 'build', f); assert.ok(slipsIn(w).some((n) => /-claude-rights-2\.json$/.test(n)), slipsIn(w).join())   // the first name was on main: it is spent for good
 })
+inWorld('files met while building go into the plan: its second version, its changed lines alone checked again, covers them too', async (w) => {
+  const g = projectOf(w), f = `${w.app}/${PLANS}rights.md`, line = 'Files it changes: src/state/perms.ts', text = `# Build plan\n\n## 1. Files\n${line}\n\n## 2. The rights\nSo that D4590 holds.\n`, keep = () => { g.git('add', '-f', '.claude/plan-clearances'); g.save({}) }
+  g.save({ [`${PLANS}rights.md`]: text }); await cleared(w, f); await go(w, 'build', f); keep(); g.save({ [PERMS]: many(60), 'raptor-port/src/ui/met.ts': many(70) }); assert.match(await go(w, 'risky'), /70 of them under no cleared plan/)
+  g.save({ [`${PLANS}rights.md`]: text.replace(line, `${line}, src/ui/met.ts`) }); assert.match(await go(w, 'check', f), /1 of its 2 parts/); await cleared(w, f); await go(w, 'build', f); keep()
+  const out = await go(w, 'risky'); assert.doesNotMatch(out, /PLAN GATE/); assert.equal(slipsIn(w).length, 2); assert.match(out, /cleared before the code/); assert.match(out, /cleared after 70 of its 70 lines/)
+})
 inWorld('a slip this PC\'s store knows nothing of is named NOT CHECKED, by `risky` and by `score`, though GitHub takes it', async (w) => {
   const g = projectOf(w); g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD, '.claude/plan-clearances/by-hand.json': JSON.stringify({ plan: `${PLANS}rights.md`, version: P.versionOf(BUILD), build: null, files: [PERMS], branch: 'claude/rights', by: 'nobody', at: 1 }) })
   const out = await go(w, 'risky'); assert.match(out, /Cleared: [^\n]*90 lines/); assert.match(out, /NOT CHECKED: [^\n]*by-hand\.json/); assert.match(await go(w, 'score'), /NOT CHECKED: [^\n]*by-hand\.json/)
 })
-inWorld('his word: only after a refusal kept for this branch, once, for what the branch held then; a later risky commit needs another', async (w) => {
+inWorld('his word: only after a refusal kept for this branch, once, for what the branch held then; later lines of code need another', async (w) => {
   const g = projectOf(w); g.save({ [PERMS]: many(90) }); w.he('Start it unchecked.', 0); w.now += MIN; assert.match(await no(w, 'his-word'), /risky[\s\S]*first/)
   await go(w, 'risky'); w.now += MIN; w.he('start it unchecked', 0); w.now += MIN; const held = g.git('rev-parse', 'HEAD'); g.save({ 'raptor-port/src/state/store.ts': many(80, 'late') })
   const out = await go(w, 'his-word'), [name] = slipsIn(w); assert.match(name, /^his-word-claude-rights-1\.json$/); assert.match(out, /NOT CHECKED, ON HIS WORD/); assert.equal(JSON.parse(readFileSync(`${w.app}/.claude/plan-clearances/${name}`, 'utf8')).holds, held)

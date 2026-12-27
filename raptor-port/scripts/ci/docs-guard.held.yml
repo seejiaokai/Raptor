@@ -65,7 +65,7 @@ jobs:
         run: node --test raptor-port/scripts/ask-gate.test.mjs
       - name: The ask gate's guard's tests
         run: node --test .claude/hooks/ask-gate.test.mjs
-      - name: The plan check's rules and commands' tests, and its list of risky places
+      - name: The plan check's rules and commands' tests
         run: node --test raptor-port/scripts/plan-gate.test.mjs
       - name: The plan check's guard's tests
         run: node --test .claude/hooks/plan-gate.test.mjs
@@ -96,7 +96,7 @@ jobs:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
-      - name: No large risky change without a cleared plan
+      - name: No large change of code without a cleared plan
         if: github.event_name == 'pull_request'
         env:
           PULL_IS_DRAFT: ${{ github.event.pull_request.draft }}

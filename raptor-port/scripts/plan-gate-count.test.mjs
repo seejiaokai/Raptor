@@ -1,4 +1,4 @@
-// [PLAN-GATE], his D4641: the count of a branch's risky lines and the step of docs-guard that rests on it, each case in a throwaway project of
+// [PLAN-GATE], his D4642: the count of a branch's lines of code and the step of docs-guard that rests on it, each case in a throwaway project of
 // real commits. The number a chat is told here is the number GitHub counts, so every case asks the one function both use.
 // Run: node --test raptor-port/scripts/plan-gate-count.test.mjs
 import { test } from 'node:test'
@@ -25,7 +25,7 @@ function project(name, fn) {
     p.join = (b) => { p.at += 60; p.git('merge', '-q', '--no-ff', '-m', 'join', b); return p }
     /** The slip a cleared plan leaves, committed with other files if any. */
     p.slip = (n, files, more = {}, over = {}) => p.save({ [`${C.SLIPS}/${n}.json`]: JSON.stringify({ plan: PLAN, version: versionOf(`Build: b\n${p.plan}`), build: 'b', files, branch: 'b', by: 'aaaaaaa1', at: 1, ...over }), ...more })
-    p.plan = `# The rights\n\nRisky files: ${PERMS}\n`
+    p.plan = `# The rights\n\nFiles it changes: ${PERMS}\n`
     p.open = (...a) => C.count(dir, 'main', a[0] ?? 'HEAD', a[1]).open
     /** GitHub's trial merge of the branch, and what the step says on it, four days after it came to main unless told otherwise. */
     p.step = (branch, { days = 4, ...o } = {}) => { p.git('checkout', '-q', '--detach', 'main'); p.join(branch); const r = C.docsGuard({ root: dir, now: (T0 + days * DAY) * 1000, ...o }); p.git('checkout', '-q', branch); return r }
@@ -38,11 +38,11 @@ function project(name, fn) {
 const more = (n, x) => lines(5, 'old') + lines(n, x)
 
 /* ---------- the count ---------- */
-project('41 uncovered risky lines are red, 40 green; notes, tests and harmless files count nothing', (p) => {
-  p.save({ [PERMS]: more(40), 'raptor-port/src/state/perms.test.ts': lines(90), 'raptor-port/docs/a.md': lines(90), 'raptor-port/src/ui/x.ts': lines(90) }); assert.equal(p.open(), 40)
+project('41 uncovered lines of code are red, 40 green; notes, tests, style sheets and data count nothing', (p) => {
+  p.save({ [PERMS]: more(40), 'raptor-port/src/state/perms.test.ts': lines(90), 'raptor-port/docs/a.md': lines(90), 'raptor-port/src/ui/x.css': lines(90), 'raptor-port/src/engine/seed.json': lines(90) }); assert.equal(p.open(), 40)
   const green = p.step('b'); assert.equal(green.code, 0, green.out); assert.match(green.out, /40/)
   p.save({ [AUTH]: more(1) }); const r = C.count(p.dir, 'main', 'HEAD'); assert.equal(r.open, 41); assert.deepEqual(r.files.map((f) => [f.file, f.left]), [[PERMS, 40], [AUTH, 1]])
-  const red = p.step('b'); assert.equal(red.code, 1); assert.match(red.out, /NOT CHECKED[^\n]*41 lines in risky places[^\n]*state\/perms\.ts/); assert.match(red.out, /Risky files:/); assert.match(red.out, /start it unchecked/)
+  const red = p.step('b'); assert.equal(red.code, 1); assert.match(red.out, /NOT CHECKED[^\n]*41 lines of code \([^\n]*state\/perms\.ts/); assert.match(red.out, /Files it changes:/); assert.doesNotMatch(red.out, /risky place/); assert.match(red.out, /start it unchecked/)
 })
 project('the count is of the branch, whoever wrote it, and of the larger of added and taken away; the same lines written twice count once', (p) => {
   p.save({ [PERMS]: more(25) }); p.save({ [PERMS]: lines(5, 'old') }); p.save({ [PERMS]: more(25) }); assert.equal(p.open(), 25)
@@ -56,9 +56,9 @@ project('main brought in, a rebase, a base left behind: none of it adds a line o
   p.on('b').join('main'); assert.equal(p.open(), 10); p.on('c', 'b~1'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 10)
   p.on('main').save({ [AUTH]: more(200) }); assert.match(p.step('b').out, /\b10\b/)   // a stale base, on GitHub's own trial merge
 })
-project('a risky file under another name counts, by what it was or by what it is; one moved and left as it was counts nothing', (p) => {
-  p.git('mv', AUTH, 'raptor-port/src/ui/sign.ts'); p.save({}); assert.equal(p.open(), 0)
-  p.save({ 'raptor-port/src/ui/sign.ts': more(4) }); const [f] = C.count(p.dir, 'main', 'HEAD').files; assert.deepEqual([f.file, f.lines], ['raptor-port/src/ui/sign.ts', 4])
+project('a file of code under another name counts, by what it was or by what it is; one moved and left as it was counts nothing', (p) => {
+  mkdirSync(`${p.dir}/raptor-port/src/testing`); p.git('mv', AUTH, 'raptor-port/src/testing/sign.ts'); p.save({}); assert.equal(p.open(), 0)
+  p.save({ 'raptor-port/src/testing/sign.ts': more(4) }); const [f] = C.count(p.dir, 'main', 'HEAD').files; assert.deepEqual([f.file, f.lines], ['raptor-port/src/testing/sign.ts', 4])
 })
 project('a rollback of 300 lines goes: a file put back as main once had it is not counted; a file taken away is', (p) => {
   p.on('main').save({ [PERMS]: more(300) }); p.save({ [PERMS]: more(300) + 'more\n' }); p.on('c', 'main').save({ [PERMS]: lines(5, 'old') })
@@ -66,9 +66,10 @@ project('a rollback of 300 lines goes: a file put back as main once had it is no
   p.save({ [PERMS]: lines(5, 'old') + 'one line more\n' }); assert.equal(p.open(), 301)
   p.on('d', 'main').save({ [PERMS]: null }); assert.equal(p.open(), 306)
 })
-project('the guards that keep the project count; their held copies, self-test and timings do not', (p) => {
+project('a new app file nobody has listed counts, one of words too; so do the guards and scripts that keep the project; held copies, timings and one walk\'s scripts do not', (p) => {
+  p.save({ 'raptor-port/src/newtab/deep/any.tsx': lines(7), 'raptor-port/src/ui/words.ts': lines(5) }); assert.equal(p.open(), 12); p.save({ 'raptor-port/src/newtab/deep/any.tsx': null, 'raptor-port/src/ui/words.ts': null })
   p.save({ '.github/workflows/deploy.yml': lines(9), 'raptor-port/scripts/ci/checks-passed.mjs': lines(9), 'raptor-port/scripts/docsize.mjs': lines(9), 'raptor-port/scripts/records-merge.mjs': lines(9), 'raptor-port/scripts/live-check.mjs': lines(9) }); assert.equal(p.open(), 45)
-  p.save({ 'raptor-port/scripts/ci/deploy.held.yml': lines(99), 'raptor-port/scripts/docsize-selftest.mjs': lines(99), 'raptor-port/scripts/ci/e2e-times.json': lines(99) }); assert.equal(p.open(), 45)
+  p.save({ 'raptor-port/scripts/ci/deploy.held.yml': lines(99), 'raptor-port/scripts/handpass/w1.mjs': lines(99), 'raptor-port/scripts/ci/e2e-times.json': lines(99) }); assert.equal(p.open(), 45)
 })
 
 /* ---------- what a cleared plan covers ---------- */
@@ -77,6 +78,14 @@ project('a slip covers the files it lists, before it and after it on its own lin
   const r = C.count(p.dir, 'main', 'HEAD'); assert.equal(r.open, 41); assert.deepEqual(r.plans.map((x) => [x.plan, x.lines, x.changed, x.no]), [[PLAN, 120, false, null]])
   const { out, code } = p.step('b'); assert.equal(code, 1); assert.match(out, /rights\.md[^\n]*perms\.ts[^\n]*120 lines/); assert.doesNotMatch(out.split('\n').find((l) => /NOT CHECKED/.test(l)), /perms\.ts/)
   p.save({ [AUTH]: more(40) }); assert.equal(p.step('b').code, 0)
+})
+project('the count says whether a plan was cleared before the code, or after how many of its lines; what comes in the slip\'s own commit was written by then', (p) => {
+  p.save({ [PLAN]: p.plan }); p.slip('s', [PERMS]); p.save({ [PERMS]: more(80) }); assert.match(p.step('b').out, /80 lines, cleared before the code\./)
+  p.on('c', 'main').save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s', [PERMS]); p.save({ [PERMS]: more(60) + lines(20, 'then') }); assert.match(p.step('c').out, /80 lines, cleared after 60 of its 80 lines were written\./)
+  p.on('d', 'main').save({ [PLAN]: p.plan }); p.slip('s', [PERMS], { [PERMS]: more(50) }); assert.match(p.step('d').out, /cleared after 50 of its 50 lines/)
+})
+project('a branch of very many files is counted: their names together are too long for one command', (p) => {
+  for (let i = 0; i < 700; i++) p.put(`raptor-port/src/ui/a-rather-long-name-of-a-screen-file/number-${i}.ts`, 'one\n'); p.git('add', '-f', 'raptor-port'); p.save({}); assert.equal(p.open(), 700)
 })
 project('a plan changed since it was cleared covers still, and the count says so; one whose text stands nowhere covers nothing', (p) => {
   p.save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s', [PERMS]); p.save({ [PLAN]: p.plan + 'More.\n' })
@@ -99,7 +108,7 @@ project('a branch joined into another brings its slip, for its own commits and n
 
 /* ---------- the multi-squadron line ---------- */
 project('on the multi-squadron line a slip covers only what comes after it; the sum here is of the line\'s own commits since the check was switched on', (p) => {
-  const line = p.save({ 'raptor-port/src/ui/x.ts': 'the line begins\n' }); p.at = T0 - 9 * DAY; p.save({ [STORE]: more(500) }); p.at = T0 + DAY
+  const line = p.save({ 'raptor-port/docs/line.md': 'the line begins\n' }); p.at = T0 - 9 * DAY; p.save({ [STORE]: more(500) }); p.at = T0 + DAY
   p.save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s', [PERMS]); p.save({ [PERMS]: more(60) + lines(70, 'later') })
   const own = C.count(p.dir, 'main', 'HEAD', { line, own: true }); assert.equal(own.line, true); assert.equal(own.open, 60); assert.ok(!own.files.some((f) => f.file === STORE))
   assert.equal(C.count(p.dir, 'main', 'HEAD', { line }).open, 560)   // what GitHub counts, the moment it is to go live
@@ -108,7 +117,7 @@ project('on the multi-squadron line a slip covers only what comes after it; the 
 })
 
 /* ---------- his word ---------- */
-project('his word covers what the branch held when it was refused, through a merge of main and a rebase, and no later risky commit', (p) => {
+project('his word covers what the branch held when it was refused, through a merge of main and a rebase, and no later line of code', (p) => {
   const holds = p.save({ [PERMS]: more(60) }), word = { [`${C.SLIPS}/his.json`]: JSON.stringify({ word: HIS_WORDS, branch: 'b', holds, at: 1 }) }
   p.save(word); const r = C.count(p.dir, 'main', 'HEAD'); assert.equal(r.open, 0); assert.equal(r.his[0].lines, 60)
   p.on('main').save({ [STORE]: more(9) }); p.on('b').join('main'); const { code, out } = p.step('b'); assert.equal(code, 0); assert.match(out, /NOT CHECKED, ON HIS WORD[^\n]*60 lines/)
@@ -164,7 +173,7 @@ project('the step breaking is red and says that nothing is lost; run by GitHub i
   assert.equal(r.code, 1); assert.match(r.out, /the plan check broke; nothing is lost/)
   p.git('checkout', '-q', '--detach', 'main'); p.join('b')
   const run = spawnSync(process.execPath, [fileURLToPath(new URL('./plan-gate-count.mjs', import.meta.url))], { cwd: p.dir, encoding: 'utf8', env: { ...process.env, PULL_IS_DRAFT: 'false' } })
-  assert.equal(run.status, 1, run.stderr); assert.match(run.stdout, /41 lines in risky places/)
+  assert.equal(run.status, 1, run.stderr); assert.match(run.stdout, /41 lines of code/)
 })
 
 /* ---------- the workflow ---------- */

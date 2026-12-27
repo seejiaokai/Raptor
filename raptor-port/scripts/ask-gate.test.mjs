@@ -304,7 +304,7 @@ inWorld('find 2.11: a number archived on one branch does not hide another ruling
   assert.match((await go(w, 'row', 'D5')).out, /^\| D5 .*about the kettle[\s\S]*REPLACED OR SPENT, not in force:\n\| D5 .*time limit/)
   assert.match((await go(w, 'row', 'D2')).out, /^REPLACED OR SPENT/)
 })
-inWorld('D4641: the list keeps where a row stands: one on another branch alone is said to be so by `near` and `row`; for the page check one replaced there stays replaced', async (w) => {
+inWorld('D4642: the list keeps where a row stands: one on another branch alone is said to be so by `near` and `row`; for the page check one replaced there stays replaced', async (w) => {
   const git = project(w); git('checkout', '-qb', 'third', 'other'); git('commit', '-qm', 'c', '--allow-empty', '--date', '2030-01-01T00:00:00Z'); git('update-ref', 'refs/remotes/origin/third', 'third'); git('checkout', '-q', 'main'); await go(w, 'list', '--refresh')
   const l = S.buildList({ root: w.app, now: w.now }), D7 = l.units.find((u) => u.id === 'D7'); assert.equal(D7.on.length, 2); assert.equal(D7.on[1], 1); assert.equal(l.units.find((u) => u.id === 'D1').on, undefined)
   const said = /NOT ON THIS BUILD: its row stands on (?:other|third) and 1 more/; assert.match((await go(w, 'near', 'a rule on another branch alone')).out, new RegExp(`^D7 [^\\n]*${said.source}`, 'm')); assert.match((await go(w, 'row', 'D7')).out, said)

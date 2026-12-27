@@ -1,5 +1,5 @@
-// [PLAN-GATE], his D4641: the door. A walker starts only on an order that a fresh helper has cleared, in this very version; writing is never held, a
-// chat only hears of what its branch brings in risky places under no cleared plan.
+// [PLAN-GATE], his D4642: the door. A walker starts only on an order that a fresh helper has cleared, in this very version; writing is never held, a
+// chat only hears of the lines of code its branch brings under no cleared plan.
 // First the road, then its neighbours, each a way a chat that means well has gone, or a chat in a
 // hurry would go, tried together; then what happens when it cannot check. The rules by themselves: raptor-port/scripts/plan-gate.test.mjs.
 // Run: node --test .claude/hooks/plan-gate.test.mjs
@@ -103,8 +103,8 @@ inWorld('n5 a saved copy written over, or cleaned away: refused, and `state` wri
   refused(await w.agent(start.replace(copy, w.file(`plan-orders/${P.versionOf(PLAN)}.md`, `${PLAN}\nStep 9.`))), /no saved copy/)   // nor does a name alone make a copy
 })
 
-/* ---------- a build in a risky place ---------- */
-inWorld('b1 writing is never held: no edit in a risky place is looked at, however large, and none is counted', async (w) => {
+/* ---------- a build ---------- */
+inWorld('b1 writing is never held: no edit of code is looked at, however large, and none is counted', async (w) => {
   const content = Array.from({ length: 300 }, (_, i) => `x${i}`).join('\n')
   mkdirSync(`${w.app}/.git`, { recursive: true }); w.put(`${w.app}/raptor-port/src/state/perms.ts`, 'old')   // a working folder of the project
   for (const tool of ['Write', 'Edit', 'MultiEdit']) passes(await w.door(tool, { file_path: `${w.app}/raptor-port/src/state/perms.ts`, content, old_string: 'old', new_string: content, edits: [] }))
@@ -113,9 +113,9 @@ inWorld('b1 writing is never held: no edit in a risky place is looked at, howeve
 
 /* ---------- what a chat is told of its branch ---------- */
 const after = (w, command, more = {}) => w.ask('Bash', { command }, { hook_event_name: 'PostToolUse', ...more })
-inWorld('c1 past 40 uncovered risky lines a chat hears of it at its next commit, once, and each helper of its own once; nothing is refused', async (w) => {
+inWorld('c1 past 40 uncovered lines of code a chat hears of it at its next commit, once, and each helper of its own once; nothing is refused', async (w) => {
   const g = projectOf(w); g.save({ [PERMS]: many(40) }); assert.deepEqual(await after(w, 'git commit -m x'), {}); g.save({ 'raptor-port/src/state/store.ts': many(9) })
-  const o = await after(w, 'git commit -m x'); assert.equal(o.hookEventName, 'PostToolUse'); assert.match(o.additionalContext, /NOT CHECKED\. This branch brings 49 lines in risky places \(state\/perms\.ts, state\/store\.ts\)[\s\S]*Nothing was refused or lost/)
+  const o = await after(w, 'git commit -m x'); assert.equal(o.hookEventName, 'PostToolUse'); assert.match(o.additionalContext, /NOT CHECKED\. This branch brings 49 lines of code \(state\/perms\.ts, state\/store\.ts\)[\s\S]*Nothing was refused or lost/)
   assert.deepEqual(await after(w, 'git commit -m y'), {}); assert.match((await after(w, 'git commit -m y', { agent_id: B })).additionalContext, /49 lines/); assert.deepEqual(await after(w, 'git push', { agent_id: B }), {})
   assert.match((await after(w, 'git commit -m y', { session_id: 'another-chat' })).additionalContext, /49/); g.on('claude/other'.replace('other', 'two'), 'claude/rights'); assert.match((await after(w, 'git merge main')).additionalContext, /49/)
 })
@@ -132,12 +132,16 @@ inWorld('c5 what git said is kept in the store for this branch, and what is kept
   for (const bad of ['{', '{"answers":7,"asked":"x"}', '{"answers":[[1]],"asked":[[2]]}', '[]']) { w.put(`${at}/${name}`, bad); assert.deepEqual(await after(w, 'git commit -m x'), {}, bad) }
   g.save({ 'raptor-port/src/state/store.ts': many(30) }); assert.match((await after(w, 'git commit -m x')).additionalContext, /60 lines/); g.on('claude/two', 'claude/rights'); await after(w, 'git commit -m x'); assert.equal(readdirSync(at).length, 2)
 })
+inWorld('c6 what is told says of a plan that covers a part whether it was cleared before the code', async (w) => {
+  const g = projectOf(w), plan = 'raptor-port/docs/superpowers/plans/rights.md'; g.save({ [PERMS]: many(60), [plan]: 'Files it changes: src/state/perms.ts\n' }); await w.cleared(`${w.app}/${plan}`); await go(w, 'build', `${w.app}/${plan}`); g.git('add', '-f', '.claude/plan-clearances'); g.save({ 'raptor-port/src/ui/other.ts': many(41) })
+  assert.match((await after(w, 'git commit -m x')).additionalContext, /41 lines of code \(ui\/other\.ts\)[\s\S]*rights\.md[^\n]*cleared after 60 of its 60 lines were written/)
+})
 inWorld('c4 what breaks before the count is said, never a quiet pass', async (w) => {
   projectOf(w); const { answer } = await import('./plan-gate.mjs'), o = await answer({ tool_name: 'Bash', tool_input: { command: 'git commit -m x' }, cwd: w.app, session_id: 's', hook_event_name: 'PostToolUse' }, { get home() { throw new Error('no store') } })
   assert.match(o.hookSpecificOutput.additionalContext, /NOT CHECKED: the plan check could not count/); assert.equal(o.hookSpecificOutput.hookEventName, 'PostToolUse')
 })
 inWorld('c3 a cleared plan\'s slip, committed, says nothing more; a count that cannot be made says so, once', async (w) => {
-  const g = projectOf(w), plan = 'raptor-port/docs/superpowers/plans/rights.md', f = `${w.app}/${plan}`; g.save({ [PERMS]: many(90), [plan]: '# Build plan\n\nRisky files: state/perms.ts\n\nSo that D4590 holds.\n' }); await w.cleared(f); await go(w, 'build', f); g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.deepEqual(await after(w, 'git commit -m x'), {})
+  const g = projectOf(w), plan = 'raptor-port/docs/superpowers/plans/rights.md', f = `${w.app}/${plan}`; g.save({ [PERMS]: many(90), [plan]: '# Build plan\n\nFiles it changes: src/state/perms.ts\n\nSo that D4590 holds.\n' }); await w.cleared(f); await go(w, 'build', f); g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.deepEqual(await after(w, 'git commit -m x'), {})
   g.git('update-ref', '-d', 'refs/remotes/origin/main'); assert.match((await after(w, 'git commit -m x')).additionalContext, /NOT CHECKED: the plan check could not count/); assert.deepEqual(await after(w, 'git commit -m x'), {})
 })
 

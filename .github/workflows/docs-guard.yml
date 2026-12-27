@@ -114,10 +114,9 @@ jobs:
         run: node --test raptor-port/scripts/ask-gate.test.mjs
       - name: The ask gate's guard's tests
         run: node --test .claude/hooks/ask-gate.test.mjs
-      # The plan check's own tests ([PLAN-GATE], his D4641, 27 Dec 26): the guard that starts no walker on an order no
-      # fresh helper has held against his rulings. It fails open too. Among them, the list of risky places held level with the app: a place gone,
-      # or a new app file on neither list, fails here and says what to add where, so nobody has to keep the list by hand.
-      - name: The plan check's rules and commands' tests, and its list of risky places
+      # The plan check's own tests ([PLAN-GATE], his D4642, 27 Dec 26): the guard that starts no walker on an order no
+      # fresh helper has held against his rulings. It fails open too.
+      - name: The plan check's rules and commands' tests
         run: node --test raptor-port/scripts/plan-gate.test.mjs
       - name: The plan check's guard's tests
         run: node --test .claude/hooks/plan-gate.test.mjs
@@ -151,10 +150,10 @@ jobs:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
-      # The plan check's refusal (his D4641): over 40 lines in risky places under no cleared plan, and with no "start it unchecked" of his, stay
+      # The plan check's refusal (his D4642): over 40 lines of code under no cleared plan, and with no "start it unchecked" of his, stay
       # out of main, by whatever road they come. Last, so that its red hides no other; for three days after it came to main it only counts. A
       # push to main has nothing left to refuse.
-      - name: No large risky change without a cleared plan
+      - name: No large change of code without a cleared plan
         if: github.event_name == 'pull_request'
         env:
           PULL_IS_DRAFT: ${{ github.event.pull_request.draft }}

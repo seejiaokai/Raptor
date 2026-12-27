@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// THE PLAN GATE'S COUNT — [PLAN-GATE], his D4641: no large change in a risky place goes live until its plan is cleared, or he types "start it
-// unchecked". How many risky lines a branch brings, less what a cleared plan covers, is counted here and nowhere else: `plan-gate.mjs risky` tells
+// THE PLAN GATE'S COUNT — [PLAN-GATE], his D4642: no large change of code goes live until its plan is cleared, or he types "start it
+// unchecked". How many lines of code a branch brings, less what a cleared plan covers, is counted here and nowhere else: `plan-gate.mjs risky` tells
 // a chat, and the last step of docs-guard (this file, run by itself) refuses, by the same number. It needs git and the project's own files, never
 // this PC's store: a cleared plan leaves a slip in the project (SLIPS), and GitHub reads that. A slip can be written by hand: this holds back
-// forgetting, not forging. Which places are risky: plan-gate-lib.mjs. The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md, §6.
+// forgetting, not forging. What counts as code: plan-gate-lib.mjs. The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md, §6 and §7.
 // Tests: plan-gate-count.test.mjs.
 import { spawnSync } from 'node:child_process'
 import { realpathSync } from 'node:fs'
 import { basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { HIS_WORDS, SMALL, buildOf, riskOf, toldOf, versionOf } from './plan-gate-lib.mjs'
+import { HIS_WORDS, SMALL, buildOf, isCode, planLine, toldOf, versionOf } from './plan-gate-lib.mjs'
 
-/** Where every risky place stands, so that nothing else is compared. */
+/** Where all code stands that counts, so that nothing else is compared. */
 export const PLACES = ['raptor-port/src', 'raptor-port/scripts', '.claude', '.github']
 /** The slips cleared plans leave, and his word's. */
 export const SLIPS = '.claude/plan-clearances'
@@ -41,7 +41,6 @@ function numstat(text) {
   }
   return out.map((x) => ids.has(x.names.at(-1)) ? { ...x, id: ids.get(x.names.at(-1)) } : x)
 }
-const whyOf = (names) => names.map(riskOf).find(Boolean)
 const rows = (text) => text.split('\n').filter(Boolean)
 /** What stands under a path in a commit: [[path, its text's number]]. */
 const treeOf = (g, commit, path) => rows(g('ls-tree', '-r', commit, '--', path)).flatMap((l) => { const m = /^\d+ blob (\w+)\t(.*)$/.exec(l); return m ? [[m[2], m[1]]] : [] })
@@ -63,7 +62,7 @@ export function slipsOf(g, main, tip) {
   // the newest first, so that the oldest is what stays
   let c; for (const l of rows(g('log', '--full-history', ...ADDED, '--format=%x01%H', `${main}..${tip}`, '--', `${SLIPS}/`))) if (l[0] === '\x01') c = l.slice(1); else came.set(l, c)
   return its.filter(([p]) => !spent.has(p)).map(([path, id]) => {
-    const at = { path, name: basename(path), at: came.get(path), lines: 0, no: null, changed: false }
+    const at = { path, name: basename(path), at: came.get(path), lines: 0, early: 0, no: null, changed: false }
     let s = null
     const text = g('cat-file', 'blob', id)
     at.mark = versionOf(text)
@@ -96,11 +95,15 @@ function reach(g, main, tip, slips, line) {
       // after a rebase the commit he was asked about is gone: what stood before the slip stands for it
       const all = under(parents.has(s.holds) ? [s.holds] : parents.get(s.at) ?? [])
       s.for = (c) => all.has(c)
-    } else { const before = line && onIts(g, main, s.at, line) ? new Set() : up(s.at); s.for = (c) => before.has(c) || up(c).has(s.at) }
+    } else {
+      // what came in the slip's own commit was written by then, for all that can be seen here
+      const by = up(s.at), before = line && onIts(g, main, s.at, line) ? new Set() : by
+      s.for = (c) => before.has(c) || up(c).has(s.at); s.by_then = (c) => by.has(c)
+    }
   }
 }
-/** What `tip` brings to `main` in risky places: { files: [{ file, why, lines, left }], total, open, plans, his, back, line, since }. `lines`, what
- *  the branch changes there; `left`, what of it no cleared plan covers; `open`, all of that; `back`, files put back as `main` once had them.
+/** The code `tip` brings to `main`: { files: [{ file, lines, left }], total, open, plans, his, back, line, since }. `lines`, what
+ *  the branch changes in it; `left`, what of it no cleared plan covers; `open`, all of that; `back`, files put back as `main` once had them.
  *  `own`: on the multi-squadron line, whose whole difference is years of nobody's one plan, the sum of its own commits since the check was
  *  switched on. `brief`: a small sum is enough, whatever slips there are. `fetch(ids)` brings texts this copy lacks. `ask`: who answers for git. */
 export function count(root, base, head, { line = LINE, own = false, brief = false, fetch = null, ask } = {}) {
@@ -109,7 +112,7 @@ export function count(root, base, head, { line = LINE, own = false, brief = fals
   const commits = () => {
     const span = ['--no-merges', ...(alone ? [`--since=${since}`] : []), range, '--', ...PLACES]
     if (fetch) fetch(idsIn(g('log', '--format=', ...RAW, ...span)))
-    return g('log', '--format=%x01%H', ...FORM, ...span).split('\x01').slice(1).map((t) => ({ c: t.slice(0, 40), its: numstat(t.slice(40)).filter((x) => whyOf(x.names)) }))
+    return g('log', '--format=%x01%H', ...FORM, ...span).split('\x01').slice(1).map((t) => ({ c: t.slice(0, 40), its: numstat(t.slice(40)).filter((x) => x.names.some(isCode)) }))
   }
   let done = null, all
   if (alone) {
@@ -119,9 +122,9 @@ export function count(root, base, head, { line = LINE, own = false, brief = fals
     all = [...by.values()].map((x) => ({ ...x, file: x.names.at(-1) }))
   } else {
     if (fetch) fetch(idsIn(g('diff', ...RAW, `${main}...${tip}`, '--', ...PLACES)))
-    all = numstat(g(...whole(main, tip))).filter((x) => x.lines && whyOf(x.names)).map((x) => ({ ...x, file: x.names.at(-1) }))
+    all = numstat(g(...whole(main, tip))).filter((x) => x.lines && x.names.some(isCode)).map((x) => ({ ...x, file: x.names.at(-1) }))
   }
-  const sum = (xs, k) => xs.reduce((a, x) => a + x[k], 0), files = all.map((x) => ({ ...x, why: whyOf(x.names), left: x.lines })).sort((a, z) => z.lines - a.lines)
+  const sum = (xs, k) => xs.reduce((a, x) => a + x[k], 0), files = all.map((x) => ({ ...x, left: x.lines })).sort((a, z) => z.lines - a.lines)
   const out = { files, total: sum(files, 'lines'), plans: [], his: [], back: [], line: onIt, since }
   if (brief && out.total <= SMALL) return { ...out, open: out.total }
   const slips = slipsOf(g, main, tip)
@@ -137,15 +140,15 @@ export function count(root, base, head, { line = LINE, own = false, brief = fals
         f.left = Math.min(f.lines, sum(wrote.filter(({ c }) => !its.some((s) => s.for(c))), 'lines'))
         // told of the first that speaks for them, a plan before his word
         let rest = f.lines - f.left
-        for (const s of its.sort((a, z) => !!a.his - !!z.his)) { const n = Math.min(rest, sum(wrote.filter(({ c }) => s.for(c)), 'lines')); s.lines += n; rest -= n }
+        for (const s of its.sort((a, z) => !!a.his - !!z.his)) { const n = Math.min(rest, sum(wrote.filter(({ c }) => s.for(c)), 'lines')); s.lines += n; s.early += Math.min(n, sum(wrote.filter(({ c }) => s.by_then?.(c)), 'lines')); rest -= n }
       }
     }
     out.plans = slips.filter((s) => !s.his); out.his = slips.filter((s) => s.his)
   }
   if (sum(files, 'left') > SMALL && !alone) {
     // put back as `main` once had it, a file is as it was looked at then; asked last, for `main` is long
-    const open = files.filter((f) => f.left), had = new Map()
-    for (const l of rows(g('log', '--first-parent', '-m', ...RAW, '--format=', main, '--', ...open.flatMap((f) => f.names)))) { const m = /^:\d+ \d+ (\w+) (\w+) \w+\t(.*)$/.exec(l); if (m) had.set(m[3], [...(had.get(m[3]) ?? []), m[1], m[2]]) }
+    const open = files.filter((f) => f.left), had = new Map(), all = open.flatMap((f) => f.names), names = all.length > 200 ? PLACES : all   // Windows takes no longer a command
+    for (const l of rows(g('log', '--first-parent', '-m', ...RAW, '--format=', main, '--', ...names))) { const m = /^:\d+ \d+ (\w+) (\w+) \w+\t(.*)$/.exec(l); if (m) had.set(m[3], [...(had.get(m[3]) ?? []), m[1], m[2]]) }
     for (const f of open) if (!/^0*$/.test(f.id ?? '') && f.names.some((n) => had.get(n)?.includes(f.id))) { f.left = 0; f.back = true; out.back.push(f.file) }
   }
   return { ...out, open: sum(files, 'left') }
@@ -154,9 +157,9 @@ export function count(root, base, head, { line = LINE, own = false, brief = fals
 export function counted(r) {
   const open = r.files.filter((f) => f.left), n = (x) => `${x.toLocaleString('en')} lines`
   return [
-    `The plan check: this branch brings ${n(r.total)} in risky places${r.line && r.since ? ' (its own commits since the check was switched on: it is of the multi-squadron line)' : ''}, ${r.open === r.total ? 'all' : r.open.toLocaleString('en')} of them under no cleared plan. Up to ${SMALL} are a small fix.`,
-    ...open.slice(0, 25).map((f) => `  ${f.left} in ${f.file} (${f.why})`), ...(open.length > 25 ? [`  and ${open.length - 25} files more`] : []),
-    ...r.plans.map((s) => s.no ? `  The slip ${s.name} covers nothing: ${s.no}.` : `  Cleared: ${s.plan} (${s.version}, by helper ${String(s.by ?? '?').slice(0, 7)}), for ${s.files.join(', ')}: ${r.total > SMALL ? n(s.lines) : 'not needed'}.${s.changed ? ' The plan has changed since it was cleared.' : ''}`),
+    `The plan check: this branch brings ${n(r.total)} of code${r.line && r.since ? ' (its own commits since the check was switched on: it is of the multi-squadron line)' : ''}, ${r.open === r.total ? 'all' : r.open.toLocaleString('en')} of them under no cleared plan. Up to ${SMALL} are a small fix.`,
+    ...open.slice(0, 25).map((f) => `  ${f.left} in ${f.file}`), ...(open.length > 25 ? [`  and ${open.length - 25} files more`] : []),
+    ...r.plans.map((s) => s.no ? `  The slip ${s.name} covers nothing: ${s.no}.` : `  Cleared: ${r.total > SMALL ? planLine(s) : `${s.plan} (${s.version}): not needed.`}`),
     ...r.his.map((s) => `  NOT CHECKED, ON HIS WORD (${s.name}): ${n(s.lines)}.`), ...(r.back.length ? [`  Not counted, put back as main once had it: ${r.back.join(', ')}.`] : []),
   ].join('\n')
 }
@@ -175,7 +178,7 @@ export function docsGuard({ root, now, draft = false, line = LINE, fetch }) {
     if (draft && r.line) return { code: 0, out: `${said}\nThis is a draft of the multi-squadron line: nothing is refused until it is made ready to go live.` }
     const told = `${toldOf(r, 'Nothing is lost.')}\nIf he wants it live as it is: plan-gate.mjs risky here, then only a message of his own that says "${HIS_WORDS}", and nothing else; plan-gate.mjs his-word then writes his slip. Commit it and push.`
     return { code: wait() ? 0 : 1, out: `${said}\n${told}${wait() ? `\n${until()}` : ''}` }
-  } catch (e) { return { code: wait() ? 0 : 1, out: `PLAN GATE (D4641): the plan check broke; nothing is lost. Mend it in this pull request, the step runs from its own files: ${String(e?.stderr || e?.message || e).trim().slice(0, 600)}${wait() ? `\n${until()}` : ''}` } }
+  } catch (e) { return { code: wait() ? 0 : 1, out: `PLAN GATE (D4642): the plan check broke; nothing is lost. Mend it in this pull request, the step runs from its own files: ${String(e?.stderr || e?.message || e).trim().slice(0, 600)}${wait() ? `\n${until()}` : ''}` } }
 }
 
 const real = (p) => { try { const r = realpathSync.native(p); return process.platform === 'win32' ? r.toLowerCase() : r } catch { return null } }

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// PreToolUse hook — [PLAN-GATE], his D4641 (27 Dec 26). That day three correct behaviours came back to him as faults, because the
+// PreToolUse hook — [PLAN-GATE], his D4642 (27 Dec 26). That day three correct behaviours came back to him as faults, because the
 // walk's order expected something else and nobody but its writer had held it against his rulings. So:
 //  1. A WALKER starts only with the program's one sentence, on a saved copy (or a pushed commit) of an order that a fresh helper has CLEARED
 //     in that very version: a helper or a chat here, a task in Claude's cloud, where every task is a walk, and Astra by `codex exec`. A start
 //     that forgot the sentence is known by its own first words. One wrongly taken says `Not a walk: <what it is>` in its first line.
 //  2. A CHECKER'S REPORT is read as it is handed back, and sent back once with what it lacks.
-//  3. A BRANCH THAT BRINGS OVER 40 RISKY LINES under no cleared plan: its chat is told at its next commit, merge or push, once, and each helper of
+//  3. A BRANCH THAT BRINGS OVER 40 LINES OF CODE under no cleared plan: its chat is told at its next commit, merge or push, once, and each helper of
 //     its once. Nothing is refused here: docs-guard on GitHub keeps such work out of main.
 // It stands against haste, not bad faith. ANY ERROR lets the call through, says NOT CHECKED to the caller and is kept: it must never be what
 // stops all work, and never a quiet pass, for a walk with no *started* line in `state` is NOT CHECKED.
-// The rules: raptor-port/scripts/plan-gate-lib.mjs, the list of risky places among them; the commands and `handed`: plan-gate.mjs there. The
+// The rules: raptor-port/scripts/plan-gate-lib.mjs, what counts as code among them; the commands and `handed`: plan-gate.mjs there. The
 // design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md. Tests: node --test .claude/hooks/plan-gate.test.mjs
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -46,7 +46,7 @@ export async function answer(input, given) {
 }
 
 /* ---------- what a branch brings, told after a command that saves ---------- */
-const UNCOUNTED = 'NOT CHECKED: the plan check could not count what this branch brings in risky places. Nothing was refused or lost: run plan-gate.mjs risky, and say so in your report if it breaks too.'
+const UNCOUNTED = 'NOT CHECKED: the plan check could not count the lines of code this branch brings. Nothing was refused or lost: run plan-gate.mjs risky, and say so in your report if it breaks too.'
 const told = (input, words) => words.length ? { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: words.join('\n\n') } } : null
 async function after(input, given) {
   const S = await import('../../raptor-port/scripts/ask-gate-store.mjs'), cwd = input.cwd ?? '.', s = S.store(given ?? S.realWhere()), out = []
@@ -68,7 +68,7 @@ async function after(input, given) {
       const { name, git } = await (root === here && early ? early : ask(root)), C = await import('../../raptor-port/scripts/plan-gate-count.mjs'), P = await import('../../raptor-port/scripts/plan-gate-lib.mjs'), r = C.count(root, 'origin/main', 'HEAD', { own: true, brief: true, ask: git.ask })
       s.write(name, git.keep())
       if (r.open <= P.SMALL) continue
-      s.plan([{ told: r.open, ...its }]); out.push(P.toldOf(r))
+      s.plan([{ told: r.open, ...its }]); out.push([P.toldOf(r), ...r.plans.filter((x) => x.lines).map((x) => `Cleared: ${P.planLine(x)}`)].join('\n'))
     } catch (e) {
       try { if (was('uncounted', its)) continue; s.plan([{ uncounted: true, broke: `${input.hook_event_name}: ${String(e?.stderr || e?.message || e).slice(0, 200)}`, ...its }]) } catch { /* not even that */ }
       out.push(UNCOUNTED)

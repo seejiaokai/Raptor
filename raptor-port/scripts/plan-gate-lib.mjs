@@ -1,4 +1,4 @@
-// THE PLAN GATE'S RULES — [PLAN-GATE], his D4641 (27 Dec 26). That day a walk plan said "every EXPECTED line was held against its ruling",
+// THE PLAN GATE'S RULES — [PLAN-GATE], his D4642 (27 Dec 26). That day a walk plan said "every EXPECTED line was held against its ruling",
 // three were not, and three correct behaviours came back as faults. So a program lays his rulings beside each part of what a walker will read,
 // a helper that did not write it holds every part against them, and no walker starts on a version without that helper's CLEARS. This file holds
 // the rules alone: it reads no file and writes none. The commands and the hand-back: plan-gate.mjs. What it shares with
@@ -163,7 +163,7 @@ export function checkOrder({ files, script, rule, mean, by, dead, where = () => 
   const body = files.flatMap(fileOf), marks = files.map((f) => f.v)
   const text = [
     `# ${FIRST} (${MARK})`, '',
-    'By his rule (D4641) no walker starts on an order, and no risky build on a plan, until a helper that did not write it has cleared that very version against his rulings. **You are that helper.** What it expects are claims, not findings: such orders have sent correct behaviour back to him as faults. Change nothing, start nobody. Thinking level high.', '',
+    'By his rule (D4642) no walker starts on an order, and no risky build on a plan, until a helper that did not write it has cleared that very version against his rulings. **You are that helper.** What it expects are claims, not findings: such orders have sent correct behaviour back to him as faults. Change nothing, start nobody. Thinking level high.', '',
     'For each part, in this order:',
     '1. **The presses, before what is expected.** Write down what stands just before each read or press: who is signed in, which squadron is picked, what he changed or undid on another squadron and has not put back, which window is open with what typed in it, and what this press itself takes back or closes. Earlier steps, the world and the short forms count.',
     '2. **Each ruling beside the part, named and tied alike.** Read its rule to the full stop: what does it make the screen show in that state? A ruling that narrows another leaves the rest of the other standing.',
@@ -264,7 +264,7 @@ export function judged({ said, order, stands }) {
   return { words, problems }
 }
 /** The words a report is sent back with, once. The app may hand over only the head of a very long refusal. */
-export const sendBack = (problems) => `PLAN GATE (his D4641): your report is not delivered yet. What it lacks:\n${problems.slice(0, 40).map((p) => `  ${cut(p, 220)}`).join('\n')}${problems.length > 40 ? `\n  and ${problems.length - 40} more` : ''}\n` +
+export const sendBack = (problems) => `PLAN GATE (his D4642): your report is not delivered yet. What it lacks:\n${problems.slice(0, 40).map((p) => `  ${cut(p, 220)}`).join('\n')}${problems.length > 40 ? `\n  and ${problems.length - 40} more` : ''}\n` +
   'Look again at what is named here, do not only add the words. Then send the whole report again, every line of it: what is not in it is not read. It goes through the next time whatever it holds, but a file whose lines still lack something stays unchecked.'
 
 /* ---------- where a version stands ---------- */
@@ -378,58 +378,38 @@ export function cloudWords(body) {
   return out.join('\n')
 }
 
-/* ---------- risky places ---------- */
-// THE ONE LIST (D4341: sign-in, permissions, what one person sees of another, saved data, the published record, OIL, the rules engine, safety
-// guards). A place is a file without its ending, a folder with "/" behind it, or a name with a "*"; under raptor-port/src, or with a "/" before it
-// from the project's root. plan-gate.test.mjs fails when a place is gone, and when a file of the folders in LOOKED stands on neither list.
-export const RISKY = {
-  'sign-in, permissions, what one person sees of another': 'state/accounts state/auth state/perms state/lastadmin state/units* state/roster-* state/person-delete state/memberfile state/quals-write state/sign-more state/notices engine/roster engine/unitview command/ powerapps/ leavewar/engine/access leavewar/approvals tracker/role',
-  'saved data': 'storage/ state/store state/persist state/sched-commit state/holderbase state/weekrows state/rowmap state/settingsrows state/people-settings-* state/changebatch state/docs state/plan-foreign engine/schema engine/rowids engine/weekstash engine/quarantine leavewar/state/ leavewar/sync leavewar/absences leavewar/schedrecs leavewar/engine/warrecs tracker/storage tracker/fold tracker/app/core tracker/app/rows tracker/app/ids tracker/app/courseIds tracker/app/sylIds tracker/app/file*',
-  'the published record': 'engine/publish engine/canonical engine/verid engine/faceattrs state/disclosure',
-  OIL: 'engine/oil* leavewar/engine/credit leavewar/engine/charge leavewar/engine/counters leavewar/engine/leaveyear leavewar/engine/oiltracker',
-  'the rules engine': 'engine/validate engine/rules engine/avail engine/overlay engine/weekctx engine/world',
-  Undo: 'undo/ state/history state/undo-wire',
-  'safety guards': 'state/timeguard state/typing-hold state/inputgate-hook leavewar/inputgate /.claude/hooks/ /.claude/settings /raptor-port/scripts/ask-gate* /raptor-port/scripts/plan-gate* /raptor-port/scripts/gatelock /raptor-port/scripts/pc-door /raptor-port/scripts/pc-places /raptor-port/scripts/pc-install /raptor-port/scripts/docsize* /raptor-port/scripts/records-merge /raptor-port/scripts/live-check /raptor-port/scripts/ci/ /.github/workflows/',
-}
-/** Looked at and left off: words, looks, order, counts, templates, the demo's own data, and what is saved or judged only by way of the places above. */
-export const HARMLESS = {
-  state: 'state/apprseen state/lwseen state/noticeseen state/changelines state/changes state/cutoff state/demoseed state/seeds state/dropflag state/flyplan* state/idle state/inputstamp state/mission-roles state/plan state/reports state/view',
-  engine: 'engine/count engine/cxreasons engine/data engine/*tpl engine/drafts engine/editlog engine/events engine/faceparts engine/grouprows engine/hidedetail engine/histclass engine/hooks engine/index engine/input* engine/insights* engine/intimeread engine/keys engine/lineup engine/listmatch engine/lookahead engine/markcheck engine/medical engine/mission-role engine/newid engine/note engine/order engine/ownparts engine/penditems engine/people engine/qualcols engine/reorder engine/reporting engine/restore engine/rowinput engine/slots engine/stores engine/time engine/timegaps engine/trafficmarks engine/units engine/unitswitch engine/warnhide engine/waves engine/week1* engine/week2 engine/weeks-data',
-  'the Leave War': 'leavewar/LeaveWarPage leavewar/sansunfiled leavewar/engine/avail* leavewar/engine/bids leavewar/engine/codes leavewar/engine/dayview leavewar/engine/e* leavewar/engine/fixedrows leavewar/engine/groups leavewar/engine/holiday* leavewar/engine/index leavewar/engine/months leavewar/engine/opendates leavewar/engine/people leavewar/engine/period leavewar/engine/requirements leavewar/engine/seed leavewar/engine/wars leavewar/engine/whatif',
-  'the Tracker': 'tracker/App tracker/TrackerPage tracker/people* tracker/undo-bridge tracker/app/event* tracker/app/popPlace',
-}
-/** The folders of which every app file stands on one of the two lists. */
-export const LOOKED = ['state', 'storage', 'engine', 'command', 'undo', 'leavewar', 'leavewar/engine', 'leavewar/state', 'tracker', 'tracker/app'].map((d) => `raptor-port/src/${d}`)
-// a workflow's held copy, the document check's own test and the list of how long tests take would count one change twice, or a mere measurement
-const TESTS = /\.(?:test|suite|spec)\.|(?:^|\/)(?:_fake|testkit|test-setup|docsize-selftest|e2e-times)\.|\.held\.yml$|\.css$|\.md$/
-export const isAppFile = (rel) => !TESTS.test(rel)
-export const placesOf = (list) => Object.entries(list).flatMap(([why, ps]) => ps.split(' ').map((place) => {
-  const at = (place.startsWith('/') ? place.slice(1) : `raptor-port/src/${place}`).replace(/[.+()[\]{}^$|\\]/g, '\\$&').replace(/\*/g, '[^/]*')
-  return { why, place, is: new RegExp(`^${at}${place.endsWith('/') ? '' : '\\.\\w+$'}`) }
-}))
-const RISKS = placesOf(RISKY)
-/** Why a file, by its path from the project's root, is a risky place; null where it is none. A test is none. */
-export const riskOf = (rel) => isAppFile(rel) ? RISKS.find((p) => p.is.test(rel))?.why ?? null : null
-/** So many uncovered risky lines go live unasked: what counts as a small fix (the agent's number, told to him). */
+/* ---------- a large change of code ---------- */
+// No list says which code matters (D4642, his "yes, every app change over 40 lines"): one stood here for a day, and seven of the 22 harmful merges
+// it was tried on passed by files nobody had put on it.
+const TESTS = /\.(?:test|suite|spec)\.|(?:^|\/)(?:_fake|test-setup)\.|testkit\.|\/(?:testing|test-support|[\w-]*fixtures)\//
+const NOT = /\.held\.yml$|\.(?:css|md|html|txt|jsonl?|ndjson|png)$|^raptor-port\/scripts\/handpass\//, CODE = /^raptor-port\/src\/.*\.[jt]sx?$|^raptor-port\/scripts\/|^\.claude\/hooks\/|^\.github\//
+/** Is this file, by its path from the project's root, code whose lines count: the app's, the scripts' and guards', the workflows', the settings? Not
+ *  tests and what only tests use, nor style sheets, documents, data, a workflow's held copy (one change, twice), or the scripts of one walk. */
+export const isCode = (rel) => /^\.claude\/settings[^/]*\.json$/.test(rel) || (CODE.test(rel) && !NOT.test(rel) && !TESTS.test(rel))
+/** So many uncovered lines go live unasked: what counts as a small fix (the agent's number, told to him). */
 export const SMALL = 40
-/** The files a build plan names for its clearance: what stands behind "Risky files:" on a line of its own. A mention elsewhere names nothing. */
-export const riskyLine = (text) => /^[\s>*_-]*Risky files:[ \t*_]*(\S.*)$/m.exec(String(text))?.[1].trim() ?? null
+/** The files a build plan names for its clearance: what stands behind "Files it changes:" on a line of its own. A mention elsewhere names nothing. */
+export const filesLine = (text) => /^[\s>*_-]*Files it changes:[ \t*_]*(\S.*)$/m.exec(String(text))?.[1].trim() ?? null
+/** What is said of a plan with what it covers: whether it was cleared before the code, or after how much of it. */
+export const planLine = (s) => `${s.plan} (${s.version}, by helper ${String(s.by ?? '?').slice(0, 7)}), for ${s.files.join(', ')}: ${s.lines ? `${s.lines.toLocaleString('en')} lines, ${s.early ? `cleared after ${s.early.toLocaleString('en')} of its ${s.lines.toLocaleString('en')} lines were written` : 'cleared before the code'}` : 'no line yet'}.${s.changed ? ' The plan has changed since it was cleared.' : ''}`
+/** For the brief of whoever reads the finished work. */
+export const holdLine = (plan) => `For the reader's brief: Hold the finished work against ${plan}: what it does that the plan does not say, and what the plan says that it does not do.`
 /** What a chat is told of a branch past that, and what GitHub says of it: `r`, what `count` gives; `calm`, what became of the work. */
 export const toldOf = (r, calm = 'Nothing was refused or lost.') => {
   const open = r.files.filter((f) => f.left).map((f) => f.file.replace(/^raptor-port\/(?:src\/)?/, ''))
-  return `PLAN GATE (D4641): NOT CHECKED. This branch brings ${r.open.toLocaleString('en')} lines in risky places (${open.slice(0, 8).join(', ')}${open.length > 8 ? ` and ${open.length - 8} files more` : ''}) under no cleared plan. ${calm} Before building further: the plan in one file with its line "Risky files:", then plan-gate.mjs check <plan>, its second reader, build <plan>, and commit the slip it writes. Until then your report says NOT CHECKED, and GitHub's docs-guard keeps it out of main.`
+  return `PLAN GATE (D4642): NOT CHECKED. This branch brings ${r.open.toLocaleString('en')} lines of code (${open.slice(0, 8).join(', ')}${open.length > 8 ? ` and ${open.length - 8} files more` : ''}) under no cleared plan. ${calm} Before building further: the plan in one file with its line "Files it changes:", then plan-gate.mjs check <plan>, its second reader, build <plan>, and commit the slip it writes. Until then your report says NOT CHECKED, and GitHub's docs-guard keeps it out of main.`
 }
-/** The risky files a plan names: { files, unclear }. `all`, the risky files there are. One may be named by the end of its path, without its ending
- *  where a folder stands before it; a file yet to be made, by a path that is risky; a bare name that fits two is `unclear`, and names neither. */
+/** The files of code a plan names: { files, unclear }. `all`, those there are. One may be named by the end of its path, and one yet to be made by its
+ *  path; `unclear`, what names none: a folder, for what will come into it nobody can have read, a name without its ending, a bare one that fits two. */
 export function filesNamed(text, all) {
   const files = new Set(), unclear = new Set()
-  for (const [, x] of String(text).replace(/\\/g, '/').matchAll(/(?<![\w./-])([\w@.:/-]*\w)/g)) {
-    const ending = /\.(?:tsx?|jsx?|mjs|cjs|sh|json|ya?ml)$/.test(x), t = x.replace(/^\.\//, '')
+  for (const [, x] of String(text).replace(/\\/g, '/').matchAll(/(?<![\w./-])([\w@.:/-]*[\w/])/g)) {
+    const ending = /\w\.\w+$/.test(x), t = x.replace(/^\.\//, '')
     if (!ending && !t.includes('/')) continue
-    const fits = all.filter((f) => { const g = ending ? f : f.replace(/\.\w+$/, ''); return g === t || g.endsWith(`/${t}`) || t.endsWith(`/${g}`) })
-    if (fits.length > 1 && !t.includes('/')) { unclear.add(t); continue }
-    for (const f of fits) files.add(f)
-    if (!fits.length && ending && t.includes('/')) for (const f of [t.replace(/^.*?(?=raptor-port\/|\.claude\/|\.github\/)/, ''), `raptor-port/${t}`, `raptor-port/src/${t}`]) if (/^(?:raptor-port|\.claude|\.github)\//.test(f) && riskOf(f)) { files.add(f); break }
+    const fits = !ending ? [] : all.filter((f) => f === t || f.endsWith(`/${t}`) || t.endsWith(`/${f}`)), made = ending && t.includes('/') ? [t.replace(/^.*?(?=raptor-port\/|\.claude\/|\.github\/)/, ''), `raptor-port/${t}`, `raptor-port/src/${t}`].find(isCode) : null
+    if (fits.length && (fits.length === 1 || t.includes('/'))) for (const f of fits) files.add(f)
+    else if (!fits.length && made) files.add(made)
+    else unclear.add(t)
   }
   return { files: [...files], unclear: [...unclear] }
 }
@@ -446,7 +426,7 @@ const CMD = 'node raptor-port/scripts/plan-gate.mjs'
 const ASK_HIM = `If no helper can be had, tell him so: only a message of his own that says "${HIS_WORDS}", and nothing else, lets by what this chat was refused since his message before it, for a day; it is kept as NOT CHECKED. In an unattended run the walk waits, and the run goes on with the rest.`
 /** A walker's start that does not go: `why`, and what stands of its order's version (`state`, lines). */
 export const notStarted = (why, state = []) => [
-  `PLAN GATE (his D4641): not started. ${why}.`, ...state,
+  `PLAN GATE (his D4642): not started. ${why}.`, ...state,
   'No walker starts on an order until a fresh helper that did not write it has cleared that very version against his rulings. So:',
   '  1. One file holds the whole order: the world, the short forms, every scenario and what it expects. It sends its walker to no other file for those.',
   `  2. ${CMD} check <file...> writes the checker's order and prints the words that start the checker.`,
