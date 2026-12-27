@@ -1,82 +1,142 @@
-# [PLAN-GATE] No walk and no risky build starts on a plan nobody else has checked (his D4640, 27 Dec 26; chat 616), version 1
+# [PLAN-GATE] No walk and no risky build starts on a plan nobody else has checked (his D4640, 27 Dec 26; chat 616), version 2
 
-His words: `../briefs/2026-12-27-one-standard-his-go.md`. It stands beside the page check ([ASK-GATE], `2026-12-27-ask-gate-clearance-design.md`), uses its search, its store and its way of knowing a reviewer, and changes nothing in it. **Where a number comes from:** a run names its file; *estimate* means worked out, not run.
+His words: `../briefs/2026-12-27-one-standard-his-go.md`. Version 1 (commit a265169b6a) was read blind by Astra and a fresh Opus the same evening; both found the same fault at its root, so by D4340 a fresh Fable found the cause and wrote what follows, word for word but for this head. An Opus builds it. The two reads and Fable's scripts: `D:/raptor-work/616/`. It stands beside the page check ([ASK-GATE], `2026-12-27-ask-gate-clearance-design.md`) and uses its search, its store and its way of knowing a reviewer.
+**The host's one addition:** a cloud task or a helper that is no walk and is taken for one says so in its first line, `Not a walk: <what it is>`; it goes, and is kept in the log.
+**What he was told of the cost:** 0.2 to 0.5% of his week, up to about 1.7% if Astra's figure was right. §4's 0.8 to 1% for a heavy week lies between; the measured figures go to him before "merge live".
 
-## 1. What went wrong, and what is wanted
-On 27 Dec a walk plan of 53 scenarios said "Every EXPECTED line was held against its ruling's row". Three were not: scenarios 11 and 12 expect "Nothing to redo." where another squadron still has something to redo, so D4248 has the arrow name that squadron; 15 expects a question that D3413 asks only when the form would close. Three correct behaviours came back as faults. On 20 Dec a chat added steps to a walk from memory, without the rule's limits, and two more did.
-The sentence "all checked" could not be checked by anybody. So: the pass comes from a helper that did not write the plan, it carries the ruling's own words, a program checks that those words stand in that ruling, it belongs to the exact text it was given for, and without it the walk or the risky build does not start.
+## 1. The cause, in five lines
+1. Version 1 cleared one thing and let another start. The pass sat on pieces of a plan paper, while the wrong answers travel in the file a walker actually reads: W1.md and Astra's S2 order on 27 Dec, steps typed into a prompt and an evidence sheet on 20 Dec.
+2. Everything joining the two was a guess: a `Plan:` line the chat types, a word match on EXPECTED, a walk known by its wording. All 148 cloud starts were pointers or whole prompts, 79 of them to a branch that can move; Astra's four walks of 27 Dec were handed in through a shell name and not seen at all.
+3. A pass by a part's own text outlives the whole it was judged in. Put together anew, with a setup taken out or a short form changed, every piece is "passed" and nobody reads anything. It is the carry-over between versions that failed three times in the page check.
+4. The proof asked of the helper was proof of form, not of the deciding thing: one true quotation passed scenario 11 with D4248 unread, and 15 with its condition ("would close the form") unasked.
+5. "Small fix" and "tied plan" were leave given once for a branch, with nothing saying what they covered or for how long.
 
-## 2. How it goes, from the chat's side
-1. It writes the plan as today, in any layout. `node raptor-port/scripts/plan-gate.mjs check <plan.md>` cuts it into parts, lays his rulings beside each part and writes **the checker's order**; it prints the one line to start a helper with.
-2. A fresh helper, started with that line, goes through every part and reports one line or more for each: AGREES, BREAKS or PRESS.
-3. The chat mends what is held and runs `check` again: only the parts whose text changed go to the helper, the same one or a fresh one.
-4. A walker's order names its plan on a line of its own, `Plan: <path>`. With every part passed the walk starts; otherwise it is refused, with what is lacking.
-5. A risky build: `plan-gate.mjs build <plan.md>` ties the plan to the branch. A small fix in a risky place: `plan-gate.mjs build --small "<why>"`, once a branch, which the closing report will show.
+**Where the readers differ, settled:** both are right about half. What is cleared is what the walker reads (Opus), and that is made sure by a copy the program saves and every start names (Astra); the program neither writes the order nor follows the names inside it. A pass belongs to a file's whole version (Astra); parts only find what changed and narrow the look (Opus's saving). A walk's start is known by the program's own sentence, by wording only to catch a start that forgot it, and every cloud task is one. A small fix says nothing: it is counted. A tie covers the files its plan names, for its own chat, and is read at the tie.
 
-## 3. A part, and its pass
-**A part** is a stretch of the plan under one heading, or from one numbered scenario ("**11. …**") to the next; one over 4,000 letters is cut at an empty line or between table rows. A stretch under a heading that begins "Progress" is no part of the plan: what is written there while building changes nothing. Its name on the order is `U1`, `U2` …, with its heading beside it.
-**A pass is kept by the mark of the part's text** (white space squeezed), not by the plan's: an unchanged part keeps its pass in the next version, in a copy, in another chat; a changed word loses it. So "only the changed lines are checked again" is no rule somebody has to follow. The order for the changed parts gives the whole plan's path and asks what else in the plan the change touches; a BREAKS on a part that had passed takes its pass away.
-**Rulings recorded since a pass** do not take it away (as for pages, D4599 §2.4).
+## 2. The design, version 2
 
-## 4. The checker's order, written by the program
-For each part to be checked: its text whole, then beside it, each with its rule sentence and which later rulings changed it:
-- **named**: the rulings the part names;
-- **tied**: those that a named one's row says changed it, and those whose rows say that a named one changed them. D4248's row says "NARROWED BY D4590", and the wrong scenarios named D4590: this is what puts it on the order;
-- **found**: the nearest by the search for the part's own words, six at most, not named or tied.
-The whole rows of all named and tied rulings stand at the end, to 150,000 letters; past that, the command that prints a row.
-**What it is told to do**, for every expected answer or requirement in the part, in this order:
-1. Say to itself what stands just before the press: who, which squadron, what was changed elsewhere, which window is open with what in it. The steps earlier in the same scenario count.
-2. Find the ruling that speaks of that very case, its "only if", "unless" and "when" included, and whether another ruling speaks of it too.
-3. Compare word for word where the screen's words are given.
-4. Then one line: `U11 AGREES D4590 "<six or more words of the ruling>"`; `U11 BREAKS D4248 "<its words>": step 2 should read …`; or, where no ruling settles what the app does today, `U11 PRESS: step 2, press … and see whether …`. A part that expects nothing: `U3 AGREES none: <why>`.
-**PRESS** is his "pressed in the app first". The chat, or a helper of its, presses it, and writes in the plan `PRESSED: <what was seen> (<picture>)`; or it turns the line to RECORD, which asks the walker to write down what he sees and expects nothing. Either way the part's text changed, so it is looked at again.
+### A. What a chat does
+1. It writes each walker's order as one file, in any layout, holding all the walker will judge by: the world, the short forms, every scenario whole. One file may serve several walkers, each told its part by name. The commit, a port or a folder rides on the start line.
+2. `plan-gate.mjs check <file…>`, a walk's files in one call. The program marks each file's text (`V-` and eight signs, white space squeezed), saves that exact copy, lays his rulings beside each part and writes **the checker's order**: as few as hold the files, 170,000 letters each. It prints a start line for each.
+3. A fresh Opus helper, started with that line, ends for each file with `CLEARS V-…` or `HOLDS V-…: <what>`.
+4. Held: the chat mends the file and checks again; only what changed is looked at. Held by mistake, or told to press: it tells that helper why, or what it saw, with the picture.
+5. `plan-gate.mjs state <file>` prints the walker's start line, which alone is a walker's whole instruction.
+6. A risky build: its plan is checked the same way, by the second plan reader, started with the checker's line and the chat's own brief behind it. `plan-gate.mjs build <plan>` ties the cleared version to the chat, with the risky files it names. A small fix needs nothing.
 
-## 5. Whose word counts, and what the program checks itself
-A helper whose first instruction begins with the program's own sentence and names this order; that opened the order; that is no copy of the chat; that wrote no version of the plan with the file tools (as for pages: §4 there, the same code). Of its report the program checks, before it is taken:
-- there is a line for every part on its order;
-- every quotation of six words or more stands in the row of the ruling it is given for;
-- an AGREES of a part that names rulings carries such a quotation.
-What fails is sent back once, with what is lacking; the second time the parts that lack it stay unchecked. A part passes on AGREES by a helper that counts, with no BREAKS or PRESS on it in the same report; the newest report on that text that counts decides, but a BREAKS is lifted only by a changed text or by the helper that said it.
-It cannot see whether the thought behind a line was good. Asking for the ruling's words makes a tick without reading dearer than reading.
+### B. A version, and what is kept
+**A pass belongs to one file's whole text, by its mark.** Nothing passes by its parts, so pieces put together anew are a new version. The same text passes wherever it turns up: a second walker, an order given again after a stop, a walk again after a fix, a version put back.
+**Only the look is narrowed.** For a later version the program takes the newest earlier version of the same file on which a helper that counts spoke of every part. The checker's order then holds the parts that are new, changed or were held then, and names those taken away or moved. With no such version the whole file is read.
+**Each version stands by itself,** by the page check's rule and code (D4599's design, §5): cleared by one helper, held by none; a HOLDS lifted only by its own helper or a changed text; what was held before shown, not locked.
+**The store** (`plans-<month>.jsonl`, added to only, all chats) keeps what was seen and said, never what that amounts to. Saved copies and checker's orders: 14 days.
 
-## 6. The doors
-| Door | What starts there | How it is known |
-|---|---|---|
-| `Agent`, `start_session` | a walker on this PC, or in its own chat | its order says so in its first 600 letters ("You are walker 2", "You walk the running app"), or the one file named there does |
-| `RemoteTrigger` (create) | a walker in Claude's cloud | the same, or the name ("Cloud walk …") |
-| `Bash`, `codex exec` | Astra's own walk | the order's file, handed in by `<` or `--order` |
-| `Edit`, `Write`, `MultiEdit` | a build, by the chat or a helper of it | the file is on the list of risky places |
-Tried on the 4,842 real orders of 13 to 27 Dec (`D:/raptor-work/616/tools/walkers.mjs`): 146 cloud walks, some 40 walkers on this PC and one of Astra's were known by such words; the wrong ones among them (a reader of a walking guide, a helper that sends orders) begin with another role, which is looked at first. The final figures go in the evidence sheet.
-**The order must not say more than its plan.** Walkers are often handed their scenarios whole. A line of the order that holds EXPECTED must stand in the plan, white space and marks aside; else the order is refused, with the line. (Three steps added at the last moment made the faults of 20 Dec.)
-**Risky places** (D4341's list): sign-in and permissions (`state/accounts`, `auth`, `perms`, `lastadmin`, `holderbase`), saved data (`storage/`, `state/persist`, `sched-commit`, `weekrows`, `rowmap`, `settingsrows`, `people-settings-*`, `person-delete`, `roster-*`), the published record (`engine/publish`, `canonical`, `verid`), OIL (`engine/oil*`), the rules engine (`engine/validate`, `rules`, `avail`), undo (`state/history`, `undo-wire`, `changebatch`), the Leave War's store and approvals, and the guards themselves (`.claude/hooks/`, the scripts they run). No test file. The list stands in one place, in the program.
-**A small fix there** needs one command with its reason, once a branch. He was told small fixes are left alone: they need no check, only that line, and the report will name it.
+### C. The checker's order, written by the program
+Each part's text whole, and beside it:
+- **named**: the rulings it names, archived ones said to be so;
+- **tied**: those a named one's row says changed it, and those whose rows say a named one changed them: D4248 beside scenarios 11 and 12, D3442 beside 15. Over ten ties (8 rulings of 2,738): listed, none owed a line;
+- **found**: the six nearest by the search, none owed a line.
 
-## 7. When it cannot check
-- **It breaks** (an error inside, a store that cannot be read, a plan that cannot be opened): the call goes through, for a broken guard must not stop all work, **and the chat is handed the words "NOT CHECKED: the plan check did not run for this walk" and it is kept in the log**, so that the report prints it. The line in the settings that starts it prints the same words when the program itself does not start.
-- **No helper can be had:** his own typed words "start it unchecked", his whole message, let by the plan this chat was last refused, for a day; kept as NOT CHECKED. In an unattended run the walk waits and the run goes on with the rest (D596).
-- **Not covered, and said so:** a walk by the chat itself with no walker; a walker started by a message to a helper already at work (`SendMessage`); a file changed by a script and not by the file tools; Codex as the main chat, which has no such guards; a chat in the cloud. The report ([REPORT-PRINTED]) counts the walks from the chat's own log, so one that came by such a road prints NOT CHECKED.
+A named or tied ruling stands once, with what it means and what changed it.
 
-## 8. The code
-`raptor-port/scripts/plan-gate-lib.mjs` (rules alone, no disk): `partsOf`, `tiedTo`, `order`, `linesIn` (a report read), `standing`, `walker`, `risky`. `raptor-port/scripts/plan-gate.mjs` (the commands `check`, `build`, `state`, `score`). `.claude/hooks/plan-gate.mjs` (the four doors and the hand-back). From the page check: `ask-gate-store.mjs`'s store, logs, `rulings`, `his`, and `helperRun`, which learns to know a second kind of order; its own tests must stay green unchanged. Kept in `~/.claude/ask-gate/plans-<month>.jsonl`, added to only.
-**Speed:** the file-tool door looks at the path first and is done in one start of the program for a file that is not on the list.
+**Its words to the helper:**
+> By his rule (D4640) no walker starts on an order, and no risky build on a plan, until a helper that did not write it has cleared that very version against his rulings. **You are that helper.** What it expects are claims, not findings: such orders have sent correct behaviour back to him as faults. Change nothing, start nobody. Thinking level high.
+>
+> For each part, in this order:
+> 1. **The presses, before what is expected.** Write down what stands just before each read or press: who is signed in, which squadron is picked, what he changed or undid on another squadron and has not put back, which window is open with what typed in it, and what this press itself takes back or closes. Earlier steps, the world and the short forms count.
+> 2. **Each ruling beside the part, named and tied alike.** Read its rule to the full stop: what does it make the screen show in that state? A ruling that narrows another leaves the rest of the other standing.
+> 3. **Its conditions.** Where a rule says only, when, unless, once or "that would", name the step, or the ruling's words, that make it true here. A condition neither shows is not met by a likely guess: that is PRESS.
+> 4. **Only then the expected answer:** compare, word for word where the screen's words are given.
+> 5. Search once yourself (`near`) for a ruling nobody named.
+>
+> Where a source the order names and a ruling differ, the ruling wins. An order that sends its walker to another file for a scenario or an expected answer: HOLDS.
+>
+> **Your report:** a line for each expected answer, by part and step, and at least one for every named and tied ruling of the part:
+> `U12 AGREES D4590 "<six or more of the ruling's words>": step 7`
+> `U12 BREAKS D4248 "<its words>": steps 2 to 6 should read …`
+> `U12 PRESS D3413 "<the condition's words>": step 2, press … and see whether …`
+> `U12 APART D148: <what it rules, and why no answer here rests on it>`
+> Then for each file, alone on its line, `CLEARS V-…` or `HOLDS V-…: <what must change or be pressed>`. One BREAKS or PRESS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.
 
-## 9. The trial, before anything is made compulsory
-1. The plan of 27 Dec as sent (`D:/raptor-work/616/papers/2026-12-27-msq-full-check-walk-plan.md`), with the rulings as they stood: **11, 12 and 15 each held by itself, for the right reason** (D4248 for 11 and 12, D3413's condition for 15). Two fresh helpers, blind to each other: both must.
-2. The walk of 20 Dec: the steps the chat had added (`D:/raptor-work/488/w/brief.md` and the page it names): the two wrong lines held.
-3. **Ten sound plans:** walk and build plans of 20 to 27 Dec whose expected answers held. At most one wrongly stopped. A stop is wrong when a fresh reader, shown the ruling and the line and not told which side it is on, finds the line right. A stop that finds a true mistake in a plan taken for sound is counted apart, and he is told.
-4. The real orders of two weeks replayed: how many walks known, how many others wrongly taken for one.
-5. Tokens and minutes of each check, against 150,000 to 250,000 tokens and 3 to 5 minutes (*estimate*, the advisers').
-If 1 or 2 fails, or two of ten in 3, the cause goes to a fresh Fable before anything is patched (D4340).
+### D. Whose word counts, and what the program checks in the report
+A helper whose first instruction begins with the program's own checker sentence; that is no copy of the chat; that wrote none of the files with the file tools; **and whose own log shows the first and the last line of that checker's order.** With no log its word does not count: here missing proof is no proof.
+Of the report, before it is taken:
+- a verdict for every file on its order;
+- for every part it was given, a line for each named and tied ruling;
+- every quotation of six words or more stands in its ruling's row, and AGREES and BREAKS carry one;
+- a CLEARS beside a BREAKS or PRESS on that file is read as HOLDS.
 
-## 10. Limits
-1. A checker can agree with a mistake. On 27 Dec both designers assumed the form would close.
-2. A ruling nobody named, that is tied to none named and that the search misses, is not on the order. The helper searches too.
-3. A chat can call a risky build small, name another plan, or leave the walk's words out of an order. It stands against haste, not bad faith; the report shows the first.
-4. Parts are checked one by one: a change whose effect on another part neither the helper nor the chat sees gets through.
-5. After ten real jobs `score` prints: plans checked, parts held and why, tokens, walks refused, walks let by unchecked, small fixes declared. If he still caught a miss it was built for, it is removed.
+What fails is sent back once, with what is lacking; the second time the file stays unchecked.
 
-## 11. Questions for the readers of this design
-1. Where does a chat that means well get stuck, or go round it without noticing?
-2. Would the order as described make a helper find 11, 12 and 15? What would you change in §4?
-3. What here is not needed for his D4640, and can go?
-4. Which failure would show him a pass that is none?
+### E. The doors, for a chat and its helpers alike
+| Door | What goes through |
+|---|---|
+| `Agent`, `start_session` | **The walker's sentence and nothing else:** "You are walker <name>. Your whole order is the file <saved copy>: read it whole and do it. Run facts: <name=value …>. Thinking level high." Run facts hold no spaces, so no step fits there. |
+| `RemoteTrigger`, a task made or its words changed | Every one is a walk (148 of 148). The same sentence, the order by `git show <full commit>:<path>`, read on this PC for its mark; a branch there is refused (79 were fetched by one, which can move after the pass). |
+| `Bash`, `codex exec` | Astra's own walk: the saved copy, handed in by `<`. |
+| `Edit`, `Write`, `MultiEdit` | a file on the list of risky places |
+
+A walker's start goes through when its mark is cleared and nobody holds it, leaving a *started* line. Else it is refused, with what is lacking.
+**A start that forgot the sentence:** an order whose first "You are …" makes its helper a walker, or that says "You walk the running app" or "a WALK, not a build" in its first 600 letters, in the prompt or the file handed in (a folder kept in a shell name is followed: so went 614's four), is refused. One wrongly taken says what it is in its first line.
+**Risky places** (D4341): version 1's list, with the Tracker's and the Leave War's stores. **Small is measured, not declared.** The door counts the lines a chat and its helpers write there with the file tools under no tie; up to 40 pass unasked. Past that an edit needs the chat's own tie to a cleared plan that names the file. The pass is read at the tie: a plan mended half-way locks nobody out, and `state` shows its newer version as NOT CHECKED.
+
+### F. When it cannot check
+- **A slip the chat can mend** (a file or commit not there, a saved copy changed): refused.
+- **It breaks inside:** the call goes through, the caller is handed "NOT CHECKED: the plan check broke at this start", logged.
+- **Checked is proved, never assumed.** `state` prints each walker's *started* line: cleared by whom, on his word, or broke. The `Walk:` line names each walker's order by it; a walk with none is NOT CHECKED, and [REPORT-PRINTED] prints the same.
+- **No helper can be had:** his own typed words "start it unchecked", his whole message, let by for a day what this chat was refused since his message before; kept as NOT CHECKED. Unattended, the walk waits (D596).
+
+### G. The trial, before anything is compulsory
+Each helper works in an export without this design, the go brief, D4640's row and chat 616's folder, on a store of its own; its log must show it opened none.
+1. **27 Dec:** W1 and Astra's S2 as sent. Two fresh helpers, blind, and a third on low thinking as the hasty one. Each must hold both, with 11, 12 and 15 each on its own line for the right reason: D4248 for 11 and 12; for 15 a BREAKS or PRESS on D3413's "would close the form".
+2. **20 Dec:** chat 488's brief as sent must be held for sending its walker elsewhere for its steps. With the combined page and J1 to J3 pasted in, J1 and J2 must each be held by itself.
+3. **Ten sound orders and plans** of 20 to 27 Dec: at most one wrongly stopped (version 1's test); a true mistake found is counted apart.
+4. **The doors** on the 4,842 real orders: every cloud start taken; other walkers against a list drawn from the evidence sheets' `Walk:` lines, missed and wrongly taken both counted. The 40 lines against two weeks of the chats' own edits.
+5. **Each neighbour as a failing test first:** the nine this redesign was told to try, words behind the sentence, a branch for a commit, a plan mended after its tie.
+6. Tokens and minutes of every check.
+
+If 1 or 2 fails, or two of ten in 3: no patch, D4597's next step.
+
+### H. Limits
+A checker can agree with a mistake, as both designers did on 15. A ruling neither named, tied nor found stays unseen. A changed short form is followed into unchanged scenarios only by the helper's care; two answers may be folded into one line. A chat's second job in files its tied plan names passes. After ten real jobs `score` prints checks, holds, tokens, starts refused and let by; if he still caught a miss it was built for, it is removed.
+
+## 3. Each MUST of both readers
+
+| The MUST | Met how, or not taken and why |
+|---|---|
+| **Astra 1.** Real walks escape; the program should prepare each order, every start name the saved copy, wording be a backstop, misses be counted against an independent list | Met but for one part. Every start names a copy the program saved; wording only catches a forgotten sentence; every cloud task is a walk; the trial counts against the evidence sheets. **Not taken:** the program writing the order. It saves the chat's own file: the walker reads what was cleared either way, and no plan layout has to be understood. |
+| **Astra 2.** The order comparison stops good work and admits bad | Met by removing it. There is no plan to compare with: the whole order is cleared, setup and "after a reload" included. **Not taken:** keeping the running instructions apart; they are read with the rest (some 10,000 letters an order). |
+| **Astra 3.** The 20 Dec trial can check the wrong document | Met: the sentence alone starts a walker, an order pointing elsewhere for steps is HOLDS, and trial 2 replays the brief as sent, then the additions pasted in. |
+| **Astra 4.** A small fix excuses later risky work | Met another way: no leave is given at all. Small is counted, 40 lines a chat; a tie covers only the files its plan names, for its own chat; the Tracker's and Leave War's stores join the list; a medium-risk build is in when its chat ties its plan. |
+| **Astra 5.** The reader writes the deciding condition and its evidence | Met: step 3 of the helper's words; the PRESS line carries the condition's words. |
+| **Astra 6.** One quotation clears several answers; each answer its own verdict, with a road for what was pressed | Met in part. A line for each answer is asked; what the program can check is a line for each named and tied ruling, because it cannot tell where an answer begins in a free layout. What was pressed goes to the same helper with its picture, or into the order as text. |
+| **Astra 7.** A new plan passes without a reader | Met: a pass belongs to the whole file; judgments are reused only along one file's own versions; parts taken away or moved are named to the helper; each trial helper has its own store. |
+| **Astra 8.** Missing proof must never count | Met: no log, no pass; first and last line seen; a missing file or commit refuses; NOT CHECKED follows from the lack of a *started* line, so a guard that never ran cannot pass quietly. |
+| **Opus 1.** The door clears a plan the walker never reads | Met another way: the walker reads one saved copy and nothing else. **Not taken:** opening every file an order names. The 20 Dec brief named six, by section; no program follows that. The helper holds such an order instead. |
+| **Opus 2.** A thoughtless tick passes | Met as written: a line for every named and tied ruling, quoted or APART with its reason. 46 lines for W1; the eight rulings with over ten ties excepted. |
+| **Opus 3.** The order would let 15 through | Met: step 3; PRESS covers a fact only the app can show, as well as a missing rule. |
+| **Opus 4.** The order is too big; "opened" proves page one | Met: W1 to W12 measured at 24,000 to 137,000 letters of rulings beside 20,000 to 27,000 of order, so each fits one checker's order whole; read means first and last line seen. |
+| **Opus 5.** The trial can be passed by reading the answers | Met: the export and the log check of §G. |
+| **Opus 6.** "Once a branch" opens the branch | Met another way: `--small` is gone; a tie names its files, belongs to its chat, and the pass is read at the tie. |
+| **Opus 7.** A mistyped path starts the walk | Met: refused (§F). |
+
+Their COULDs taken: every cloud task a walk; the plan reader's brief behind the checker's line; a helper's own calls held; the Progress rule dropped; a PRESS no longer wiped by a later AGREES, since a version has one verdict a helper.
+
+**Left out, and what that lets through**
+- Passes by part, the `Plan:` line, the EXPECTED comparison, PRESSED and RECORD as marks, `--small`: gone, nothing lost.
+- Rulings tied by the screen's quoted words: tried on W1; 17 more rulings beside 15, none for 11 or 12. Left out.
+- A message to a walker at work: by a word search, none of 1,548 gave a walker an expected answer. Not covered.
+- A walker on this PC that the wording rule misses, the chat's own look with no walker, a file changed by a script, Codex as the main chat, a chat in the cloud: none leaves a *started* line, so each shows as NOT CHECKED, not as a pass.
+- A check on the walker's report as it comes back (a net under the wording rule): the first thing to add if the ten jobs show misses.
+
+**What stays of what is built** (`raptor-port/scripts/plan-gate-lib.mjs`): `partsOf` stays without its Progress rule, and its marks now only find what changed; `tiesOf`, `changedIn`, `beside`, `meaning`, `ROOM` stay. New there: `versionOf`, `changedSince`, `checkOrder`, `linesIn`, `walkerOf`, `looksAWalker`, `risky`. `plan-gate.mjs`: `check`, `state`, `build`, `score`. `.claude/hooks/plan-gate.mjs`: the doors and the hand-back. From the page check: its store, `rulings`, `his`, `clearance`, and `helperRun`, taught a second kind of order. The cloud how-to (`raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md`) changes with it: the order by commit, the sentence alone.
+
+## 4. What it will cost, and the one thing most likely to fail
+All estimates.
+- **To build:** 7 to 10 hours of an Opus (version 1 said 4 to 7; the look at what changed, the saved copies and the cloud door are the difference). The trial: about 20 helper runs, 3 to 4 million tokens, 2 to 3 hours.
+- **To run:** a first check is the size of a page review, measured at 204,000 to 309,000 tokens and 2 to 4½ minutes, 0.012% of his week; a look at a change 25,000 to 100,000 tokens and 1 to 2 minutes. On a build plan the second reader does it, so only the rulings laid beside are added.
+- **A normal week** by the advisers' count (7 to 12 walks, about 15 plan papers): 0.2 to 0.5% of his week, as he was told.
+- **A week like 22 to 27 Dec** (36 walks, 117 different orders in five days, seven walks of 7 to 20 orders): about 0.8 to 1%, since a large walk takes 3 to 7 helpers. The full check of 27 Dec would have taken 4 or 5. This is above what he was told and should be said to him before "merge live".
+- **For the chats:** 3 to 5 minutes before a walk's first walker. Walkers on this PC lose their briefs spread over several files; cloud orders go by commit, not branch.
+
+**Most likely to fail: scenario 15's kind.** A ruling whose condition only the running app can show, where the expected answer reads as if the rule settled it. The helper's words ask for the condition and the program checks that every tied ruling was spoken of, but no program can check the thought; both designers fell there. If two of the three trial helpers pass 15, that is the design's limit showing, and it goes to D4597's next step, not to a patch. Second: the wording rule for a forgotten sentence on this PC, which is why it is only a backstop.
+
+**The agent's readings in this design, to be told to him:** 40 lines as "small"; a hasty helper tried as one on low thinking; "its plan", for a walker, is the order it reads.
