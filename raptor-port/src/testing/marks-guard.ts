@@ -6,13 +6,12 @@
    A failure here throws out of validate() and fails the test that built the schedule, naming the mark. */
 import { HOOKS } from '../engine/hooks'
 import { markOrphans } from '../engine/markcheck'
-import { installFastSelect } from './fast-select'
+/* every test file of both suites gets the stand-in browser's faster search — jsdom only, the app's code unchanged
+   ([TEST-DIET], D3905: src/testing/fast-select.ts says why and how it is proved) */
+import './fast-select'
 import { installReactTraces } from './react-traces'
 import './press-eaters' // a press a test left half eaten never eats the next test's first click
 
-/* every test file of both suites gets the stand-in browser's faster search — jsdom only, the app's code unchanged
-   ([TEST-DIET], D3905: src/testing/fast-select.ts says why and how it is proved) */
-installFastSelect()
 installReactTraces() // React takes no stack trace for each element it makes (src/testing/react-traces.ts says all that changes)
 
 HOOKS.validated = (raw: any) => {

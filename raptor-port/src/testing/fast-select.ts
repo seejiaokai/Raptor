@@ -34,7 +34,7 @@
    - A DIFFERENCE CANNOT BE LOST: it is thrown at once and kept, and the test it happened in fails at its end, or the file at its own,
      whatever caught the throw. Nothing empties what is kept but that report.
 
-   FAST_SELECT=0 turns it off. FAST_SELECT_STATS=1 prints, at each file's end, what was handed to jsdom, by shape, with its count and time. */
+   It goes in as this file is loaded, by marks-guard.ts first of all. FAST_SELECT=0 turns it off. FAST_SELECT_STATS=1 prints, at each file's end, what was handed to jsdom, by shape, with its count and time. */
 import { afterAll, afterEach } from 'vitest'
 
 /** the versions of jsdom and its selector engine the whole suite was last run against with FAST_QSA_VERIFY=1 */
@@ -309,3 +309,5 @@ function canary(): void {
     if (!own || list.length !== 3 || list.item(1)?.id !== 'q' || list[2]?.id !== 'r' || list.item(3) !== null || list.map !== undefined) bad('its list of elements')
   } finally { page.remove() }
 }
+
+installFastSelect()
