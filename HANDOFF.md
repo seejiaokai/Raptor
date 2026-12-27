@@ -33,6 +33,13 @@ the later merge keeps both (D78).
 - **Opening line:** This is chat 622, or the next free number in the live chats' titles and `HANDOFF.md`. Confirm you are Opus 5.6 on high thinking and set your title. List the live chats and say where you are (branch, uncommitted changes, level with `origin/main` or not); if another live chat works in this folder or it holds changes you did not make, work in `D:/raptor-work/622/app` instead. Fetch, start a new branch from `origin/main`, and read CHAT 618's block under `## Now` in `HANDOFF.md`, whole. Then do its NEXT (1): the design for faster GitHub checks and the link's early update, put to me before any build. After it only D1 and C10; everything else is held. Nothing goes live without my "merge live".
 <!-- /now -->
 
+<!-- now:claude/lookback-accounts -->
+### CHAT 621 — 28 DEC 26: the look-back fixes for accounts and shared inputs — started, four drawings first, no app file changed — verify before use
+- **His go for this job is given.** Where it stands, what is next, the files agreed with chats 618, 619 and 620: `raptor-port/docs/superpowers/plans/2026-12-28-lookback-accounts-state.md`. Read it first.
+- **In hand:** the page of four drawings (two bell lines, the Leave War's Delete card, the SXO words on Quals), `raptor-port/docs/mock/2026-12-28-lookback-accounts/`, being cleared by a fresh helper before he sees it. **His answer to it is needed before any build.**
+- **Waits:** `state/perms.ts`, `BidPicker.tsx` and `SelectSheet.tsx` until chat 619 says OIL's last step has landed.
+- **Branch:** `claude/lookback-accounts`, no pull request yet · **Rulings:** none new · **Walk:** none, no app change · **Not checked:** nothing built · **Reads owed:** none · **Model:** Opus 5.6, high
+<!-- /now -->
 <!-- now:claude/live-check-569 -->
 ### CHAT 569 (took over from 518) — the shared live check, and the look-back fixes held (OIL, the published record, accounts) — written 25 Dec 26 — verify before use
 - **THE NIGHT OF 25 DEC 26** (his words in chat 587: "/overnight 12 for those chats with like mini jobs like this one they dont need to find more tasks not related to their scope. once its done its done"): this chat's one job is the live check below, to a green pull request; nothing merges; nothing else is picked up. Questions waiting for him: none. **After a compaction:** re-read this block, the overnight guide and the last entries of `D:/raptor-work/569/oil-plan-state.md` before the next change, and note it here with its time (compacted once, 25 Dec, 03:23).
