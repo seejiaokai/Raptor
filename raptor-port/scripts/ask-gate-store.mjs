@@ -72,9 +72,9 @@ export function store({ home, now, dry }) {
     try { const f = openSync(p, 'r'); try { const at = statSync(p).size - 1, b = Buffer.alloc(1); cut = at >= 0 && readSync(f, b, 0, 1, at) === 1 && b[0] !== 10 } finally { closeSync(f) } } catch { /* a new file, or one whose end cannot be seen: an empty line too many does no harm */ }
     patient(() => appendFileSync(p, (cut ? '\n' : '') + lines.map((l) => JSON.stringify(l) + '\n').join('')))
   }
-  const parsed = (t) => t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }), lines = (name) => parsed(readText(`${home}/${name}`) ?? '')
-  /** One kind of the gates' lines, every month's, in the order they came. Throws where they are there and cannot be read. */
-  const monthly = (kind) => sure(() => readdirSync(home), []).filter((n) => n.startsWith(`${kind}-`) && n.endsWith('.jsonl')).sort().flatMap((n) => parsed(sure(() => readFileSync(`${home}/${n}`, 'utf8'), '')))
+  const parsed = (t, torn = []) => t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return torn } }), lines = (name) => parsed(readText(`${home}/${name}`) ?? '')
+  /** One kind of the gates' lines, every month's, in the order they came; `torn`, what stands for a line that is not whole. Throws where they are there and cannot be read. */
+  const monthly = (kind, torn) => sure(() => readdirSync(home), []).filter((n) => n.startsWith(`${kind}-`) && n.endsWith('.jsonl')).sort().flatMap((n) => parsed(sure(() => readFileSync(`${home}/${n}`, 'utf8'), ''), torn))
   const names = (dir) => { try { return readdirSync(`${home}/${dir}`) } catch { return [] } }
   // of two by one name, sent from two folders, he gets both: each then stands in a folder of its own; null for a name that leads out of it
   const spotsOf = (folder, files) => {
@@ -95,8 +95,8 @@ export function store({ home, now, dry }) {
     pages: () => monthly('pages'),
     page: (entries) => append(`pages-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** The plan check's own lines (D4642): what it saw of each file ({ seen }), the orders it wrote for checkers ({ order }) and what helpers
-     *  said of a version ({ says }), of every chat. What they amount to: plan-gate-lib.mjs. */
-    plans: () => monthly('plans'),
+     *  said of a version ({ says }), of every chat. A line that is not whole is said to be `torn`, for it may have been an objection. What they amount to: plan-gate-lib.mjs. */
+    plans: () => monthly('plans', [{ torn: true }]),
     plan: (entries) => append(`plans-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** An order for a reviewer, or a picture of it; one that stands there already is left alone. */
     put: (name, data) => { let was = null; try { was = readFileSync(`${home}/${name}`) } catch { /* not yet */ } if (!was || !was.equals(Buffer.from(data))) raw(name, data); return `${slashed(home)}/${name}` },
@@ -157,6 +157,23 @@ export const chatLog = ({ projects, session, transcript: given }) => {
 }
 /** What he typed in this chat, oldest first, or null where its log cannot be read. */
 export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } catch { return null } }
+
+/** What he typed in this chat, each with the chat's own last message before it: [{ at, text, before }], oldest first, or null where its log cannot be read. */
+export function answered(log) {
+  try {
+    const out = []
+    let id = null, before = ''
+    for (const l of linesOf(log)) {
+      if (l.includes('"assistant"') && l.includes('"text"')) {
+        let j
+        try { j = JSON.parse(l) } catch { continue }
+        const said = j.type === 'assistant' && !j.isSidechain && Array.isArray(j.message?.content) ? j.message.content.filter((x) => x?.type === 'text').map((x) => x.text).join('\n') : ''
+        if (said) { before = j.message.id === id ? `${before}\n${said}` : said; id = j.message.id }
+      } else if (l.includes('"human"')) out.push(...hisLines([l]).map((h) => ({ ...h, before })))
+    }
+    return out
+  } catch { return null }
+}
 
 /** One name for a file, however a tool writes it. */
 export const pathKey = (p) => { const s = slashed(resolve(slashed(p))); return process.platform === 'win32' ? s.toLowerCase() : s }
