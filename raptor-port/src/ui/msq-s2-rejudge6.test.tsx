@@ -37,6 +37,8 @@ import { pageUnit } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { rosterOf } from '../engine/roster'
 import { HOOKS } from '../engine/hooks'
+import { sayUndone } from '../state/undo-wire'
+import { toastShowing } from './toast'
 import { notify } from '../state/store'
 import { CURPAGE, setPage } from '../state/view'
 import { globalUndo, globalRedo } from '../undo/timeline'
@@ -139,6 +141,17 @@ const closedWithNote = (p: Panel, pid: string) => {
   expect(anyRowNote(), 'the note, once').toBe(1)
   expect(HOOKS.toast).toHaveBeenLastCalledWith(noteFor(csOf(pid)), 'warn')
 }
+/* …BY HIS OWN UNDO OR REDO (turned 27 Dec 26 on his yes, D4636, D4503: these tests held "…changed while it was open, so nothing was
+   saved", read of the Undo, which HAD gone through): the row closes, that sentence is not said, and what he had typed is
+   said to be lost, once, after the Undo's own note. */
+/* the Undo's own note, as the arrow puts it up (these tests take the step without the arrow) and as it then reads on the page: it goes
+   straight to ui/toast.ts, not through HOOKS.toast */
+const undoSays = (head: string): string => { act(() => { sayUndone(head) }); return toastShowing()?.msg ?? '' }
+const closedByOwnUndo = (p: Panel, pid: string) => {
+  expect(p.noEditor(), 'the row closed').toBe(true)
+  expect(anyRowNote(), 'never "so nothing was saved" of his own Undo').toBe(0)
+  expect(undoSays('Undid: the step'), 'what he typed: said once, after the Undo').toBe(`Undid: the step. Your unsaved change to ${csOf(pid)}’s row was lost.`)
+}
 
 /* ---- §35 A SHORT ROW'S PICK IS NEVER DROPPED WITHOUT A WORD WHEN HIS SIGN-IN GOES OR CHANGES ----
    Kestrel, on 149's page, opens Ranger's short row (another squadron's man there) and picks None; then his sign-in is put
@@ -216,7 +229,7 @@ describe('§35 — a short row with a pick made, his sign-in gone or changed, an
   })
   /* (…and what the row does when the sign-in does go by his own Undo: the sign-in given with 149 picked, through the door. No press makes that:
      a 142 man is given his sign-in on 142's page alone) */
-  it('a sign-in given with 149 picked, his short row open there and View picked; his own Undo takes the sign-in — the row closes with the note, once; his Redo brings no row back open and no pick with it', async () => {
+  it('a sign-in given with 149 picked, his short row open there and View picked; his own Undo takes the sign-in — the row closes and says once that his pick is lost; his Redo brings no row back open and no pick with it', async () => {
     signInAs('saber')
     const x = noSignIn('u142')
     await pick('u149')
@@ -232,12 +245,12 @@ describe('§35 — a short row with a pick made, his sign-in gone or changed, an
     vi.mocked(HOOKS.toast).mockClear(); spy.calls.length = 0
     await act(async () => { expect(globalUndo().ok, 'his own Undo of the sign-in').toBe(true); reload(); notify() })
     expect(accountOfPid(x), 'premise: no sign-in now').toBeUndefined()
-    closedWithNote(p, x)
+    closedByOwnUndo(p, x)
     expect(workOn('userrow'), 'not counted').toBe(false)
     await act(async () => { expect(globalRedo().ok, 'his own Redo').toBe(true); reload(); notify() })
     expect(accountOfPid(x), 'premise: the sign-in is back').toBeTruthy()
     expect(p.noEditor(), 'no row back open with no press').toBe(true)
-    expect(anyRowNote(), 'the note not said again').toBe(1)
+    expect([undoSays('Redid: the step'), anyRowNote()], 'not said again').toEqual(['Redid: the step', 0])
     expect(workOn('userrow'), 'nothing counted').toBe(false)
     expect(spy.calls.filter(c => c[0] === 'saveAccess'), 'nothing sent by a row').toEqual([])
     const acct = accountOfPid(x)!

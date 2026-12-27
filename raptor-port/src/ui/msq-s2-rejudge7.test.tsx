@@ -30,6 +30,8 @@ import { pickSquadron } from '../state/pick'
 import { pageUnit } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
+import { sayUndone } from '../state/undo-wire'
+import { toastShowing } from './toast'
 import { notify } from '../state/store'
 import { CURPAGE, setPage } from '../state/view'
 import { globalUndo, globalRedo } from '../undo/timeline'
@@ -58,6 +60,11 @@ const csOf = (pid: string) => String(P(pid).cs)
 const noteFor = (cs: string) => `${cs}’s row changed while it was open, so nothing was saved. Open it again.`
 const notesFor = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === noteFor(cs)).length
 const anyRowNote = () => vi.mocked(HOOKS.toast).mock.calls.filter(c => String(c[0]).includes('row changed')).length
+/* (after his own Undo or Redo the form's own words, his yes of 27 Dec 26, D4636, D4503: "so nothing was saved" was read of the Redo) */
+/* the Undo's own note, as the arrow puts it up (these tests take the step without the arrow) and as it then reads on the page: it goes
+   straight to ui/toast.ts, not through HOOKS.toast */
+const undoSays = (head: string): string => { act(() => { sayUndone(head) }); return toastShowing()?.msg ?? '' }
+const REFUSAL_LOST = 'Redid: the refusal. Your unsaved change to Newface’s request was lost.'
 
 /* ---- the list drawn alone (it redraws on the store's version, as the Admin page does around it) ---- */
 function Live() { useVersion(); return <UsersPanel shown /> }
@@ -312,21 +319,22 @@ describe('§42 — Give access, changed, thrown away by his own midnight move or
     await act(async () => { expect(globalRedo().ok, 'his Redo of the refusal').toBe(true); notify() })
     return p
   }
-  it('his own Redo of a refusal takes the request off the list with Role changed: the form is gone, not counted, the note said once', async () => {
+  it('his own Redo of a refusal takes the request off the list with Role changed: the form is gone, not counted, his change said to be lost, once', async () => {
     const p = await kestrelRedoesARefusal({ change: true })
-    expect({ form: !!p.$('[data-approving]'), counted: workOn('giveaccess'), note: notesFor('Newface'), any: anyRowNote() })
-      .toEqual({ form: false, counted: false, note: 1, any: 1 })
+    expect({ form: !!p.$('[data-approving]'), counted: workOn('giveaccess'), says: undoSays('Redid: the refusal'), any: anyRowNote() })
+      .toEqual({ form: false, counted: false, says: REFUSAL_LOST, any: 0 })
     await act(async () => { expect(globalUndo().ok, 'and Undo once more').toBe(true); notify() })
     expect(p.$('[data-approve]'), 'the request back, its Give access button there').not.toBeNull()
     expect(p.$('[data-approving]'), 'the form not brought back open').toBeNull()
-    expect(anyRowNote(), 'and not said again').toBe(1)
+    expect([undoSays('Undid: the refusal'), anyRowNote()], 'and not said again').toEqual(['Undid: the refusal', 0])
   })
-  it('…the same in React\'s strict mode, every draw run twice: the note said once', async () => {
+  it('…the same in React\'s strict mode, every draw run twice: said once', async () => {
     const p = await kestrelRedoesARefusal({ strict: true, change: true })
-    expect({ form: !!p.$('[data-approving]'), note: notesFor('Newface'), any: anyRowNote() }).toEqual({ form: false, note: 1, any: 1 })
+    expect({ form: !!p.$('[data-approving]'), says: undoSays('Redid: the refusal'), any: anyRowNote() }).toEqual({ form: false, says: REFUSAL_LOST, any: 0 })
   })
   it('pin: his own Redo with nothing changed in the form — it goes without a word', async () => {
     const p = await kestrelRedoesARefusal({ change: false })
+    expect(undoSays('Redid: the refusal'), 'the Redo alone').toBe('Redid: the refusal')
     expect({ form: !!p.$('[data-approving]'), notes: anyRowNote() }).toEqual({ form: false, notes: 0 })
   })
 })

@@ -29,6 +29,8 @@ import { pickSquadron } from '../state/pick'
 import { PEOPLE } from '../engine/people'
 import { rosterOf } from '../engine/roster'
 import { HOOKS } from '../engine/hooks'
+import { sayUndone } from '../state/undo-wire'
+import { toastShowing } from './toast'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { notify } from '../state/store'
 import { globalUndo } from '../undo/timeline'
@@ -289,7 +291,7 @@ describe('the guard — the one record of open work and the one judge need no ch
     expect(noteSaid(String(P(PID.osprey).cs)), 'his D2730 Q13 note, once').toBe(1)
     expect(accountById(ACCT.osprey)?.name, 'his typing written nowhere').not.toBe('osprey@mail')
   })
-  it('…and a Plan his own Undo ends: the row closes with the note, nothing written', async () => {
+  it('…and a Plan his own Undo ends: the row closes, his typing said to be lost, nothing written', async () => {
     expect(as('kestrel', () => updateAccount(ACCT.osprey, { role: 'admin' })), 'setup: Kestrel makes Osprey an admin').toBeNull()
     reload()
     /* (his D2593: only what he did on 149 is taken back there, so he gives it on Osprey's row on 149's page; it was given on 142's) */
@@ -308,7 +310,10 @@ describe('the guard — the one record of open work and the one judge need no ch
     expect(level(ACCT.osprey, 'u142'), 'the Undo took the Plan back').toBeNull()
     await act(async () => { notify() })
     expect(p.$('.acc-edit'), 'the row closed').toBeNull()
-    expect(noteSaid(String(P(PID.osprey).cs))).toBe(1)
+    /* (the Undo's own note stands, his yes of 27 Dec 26, D4636, D4503: "so nothing was saved" was read of the Undo) */
+    expect(noteSaid(String(P(PID.osprey).cs))).toBe(0)
+    act(() => { sayUndone('Undid: the Plan') })
+    expect(toastShowing()?.msg).toBe(`Undid: the Plan. Your unsaved change to ${P(PID.osprey).cs}’s row was lost.`)
     expect(accountById(ACCT.osprey)?.name).not.toBe('osprey@mail')
   })
   it('…and a role changed under it: Kestrel makes Osprey an admin under Hunter\'s open row — it closes with the note', async () => {

@@ -32,7 +32,7 @@ import { cellParts } from '../state/rows'
 import type { WarRec } from '../engine'
 import { type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprLine } from '../approvals'
 import { alsoSince, openRequestDocs, postingPendingTag, puckHtml, rosterCallsign, type AlsoLine } from '../sync'
-import { openApprovals } from '../../state/apprseen'
+import { apprSeenAt, openApprovals } from '../../state/apprseen'
 import { onCommit, type CommitEnvelope } from '../../command'
 import { me } from '../../state/perms'
 import { ClipIcon } from '../../ui/icons'
@@ -122,9 +122,17 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   /* the moment he opened it — written now, the previous one kept for this visit (state/apprseen.ts) — ONE PER SQUADRON
      (batch 1's second half §3 item 7, R2): the moment of the war this page shows, so 142's visit leaves 149's "New" */
   const [prev, setPrev] = useState<number | null>(null)
+  /* …and only once he SEES it: with the bar alone up, a pick reads 149's last visit and writes none, or 149's new bids, never
+     looked at, read "New 0" when he opened them (the short check, 27 Dec 26, D1231). Back from the bar is the same visit. */
+  const visitOf = useRef<{ war: string; opened: boolean } | null>(null)
   const war = worldUnit()
   // eslint-disable-next-line react-hooks/exhaustive-deps, react-doctor/rendering-hydration-no-flicker -- once per visit of each squadron's war: opening writes the moment he opened it, so a re-run would move his "since you last looked" mark mid-visit — another squadron's war loaded under the page is a visit of its own; and that write to storage is a side effect no render may make — until it runs nothing is marked new, so nothing flashes
-  useEffect(() => { setPrev(openApprovals(pid != null ? String(pid) : null, war)) }, [war])
+  useEffect(() => {
+    const who = pid != null ? String(pid) : null, v = visitOf.current
+    if (v && v.war === war && (v.opened || !shown)) return
+    visitOf.current = { war, opened: shown }
+    setPrev(shown ? openApprovals(who, war) : apprSeenAt(who, war))
+  }, [war, shown])
   const [filter, setFilterRaw] = useState<Filter>({ kind: 'all' })
   const [picking, setPicking] = useState(false)
   const pickRef = useRef<HTMLDivElement | null>(null)

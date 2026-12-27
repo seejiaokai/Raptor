@@ -34,6 +34,19 @@ it('one name and one time zone: the same place to him, said once', async () => {
   expect(note).toMatch(/^Already undone\. 142’s place is set to /)
   expect(note).toContain(`is set to ${home.name} now.`)
 })
+it('D4614: a place itself called "Home base (Perth)", in Darwin: never taken for the Home base in Perth', async () => {
+  start()
+  const day = moveFrom(todayIso()), home = placeOfOn('u142', day)!, named = `${home.name} (${cityOf(home.tz)})`
+  done(moveUnit('u149', { name: 'East', tz: 'Australia/Darwin' }))
+  const east = places().find(p => p.name === 'East')!
+  done(moveUnit('u142', east.id))
+  await pickSquadron('u149'); done(setPlace({ id: east.id, name: home.name, tz: east.tz })); done(moveUnit('u142', { name: named, tz: 'Australia/Darwin' }))
+  await pickSquadron('u142')
+  const note = undo()
+  expect(placeOfOn('u142', day)!.name).toBe(named)
+  expect(note).toMatch(/^Can’t undo that/)
+  expect(note).toContain(`${named} (Darwin)`)
+})
 it('(control) two names: no city', async () => {
   const { note, home } = await noteAfter(() => 'North base', () => 'Australia/Darwin')
   expect(note).toContain(`142’s place is still set to North base, not ${home.name}.`)

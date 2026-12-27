@@ -38,6 +38,8 @@ import { pageUnit, isAdmin } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { rosterOf } from '../engine/roster'
 import { HOOKS } from '../engine/hooks'
+import { sayUndone } from '../state/undo-wire'
+import { toastShowing } from './toast'
 import { UNIT } from '../engine/unitview'
 import { notify } from '../state/store'
 import { CURPAGE, setPage } from '../state/view'
@@ -148,6 +150,17 @@ const closedWithNote = (p: Panel, pid: string) => {
   expect(p.noEditor(), 'the row closed').toBe(true)
   expect(anyRowNote(), 'the note, once').toBe(1)
   expect(HOOKS.toast).toHaveBeenLastCalledWith(noteFor(csOf(pid)), 'warn')
+}
+/* …BY HIS OWN UNDO OR REDO (turned 27 Dec 26 on his yes, D4636, D4503: these tests held "…changed while it was open, so nothing was
+   saved", read of the Undo, which HAD gone through): the row closes, that sentence is not said, and what he had typed is
+   said to be lost, once, after the Undo's own note. */
+/* the Undo's own note, as the arrow puts it up (these tests take the step without the arrow) and as it then reads on the page: it goes
+   straight to ui/toast.ts, not through HOOKS.toast */
+const undoSays = (head: string): string => { act(() => { sayUndone(head) }); return toastShowing()?.msg ?? '' }
+const closedByOwnUndo = (p: Panel, pid: string) => {
+  expect(p.noEditor(), 'the row closed').toBe(true)
+  expect(anyRowNote(), 'never "so nothing was saved" of his own Undo').toBe(0)
+  expect(undoSays('Undid: the step'), 'what he typed: said once, after the Undo').toBe(`Undid: the step. Your unsaved change to ${csOf(pid)}’s row was lost.`)
 }
 
 /* ---- the whole app ---- */
@@ -305,7 +318,7 @@ describe('§17 — the copy, field by field: the change lands with NOTHING redra
    put on another man, are steps of his Undo too.) */
 const UNDO_FIELDS = FIELDS
 describe('§18 — the copy, field by field: the signed-in admin\'s own Undo, then Redo, under his open whole row', () => {
-  it.each(named(UNDO_FIELDS))('%s: Undo closes the row with the note, once; opened again, Redo closes it with the note, once', async (_, f) => {
+  it.each(named(UNDO_FIELDS))('%s: Undo closes the row and says once that what he typed is lost; opened again, Redo the same', async (_, f) => {
     signInAs('saber')
     if (f.before) { expect(f.before(), `setup for ${f.name}`).toBeNull(); reload() }
     const pid = f.who ? f.who() : PID.ranger
@@ -323,7 +336,7 @@ describe('§18 — the copy, field by field: the signed-in admin\'s own Undo, th
     await act(async () => { expect(globalUndo().ok, 'his own Undo went through').toBe(true); reload(); notify() })
     /* (the search follows a man whose callsign the Undo put back) */
     if (!p.rowOf(pid)) await p.find(csOf(pid))
-    closedWithNote(p, pid)
+    closedByOwnUndo(p, pid)
     expect(spy.calls, 'nothing sent by the row').toEqual([])
     await p.open(pid)
     expect(p.$('.acc-edit'), 'premise: opened again').not.toBeNull()
@@ -332,7 +345,7 @@ describe('§18 — the copy, field by field: the signed-in admin\'s own Undo, th
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { expect(globalRedo().ok, 'his own Redo went through').toBe(true); reload(); notify() })
     if (!p.rowOf(pid)) await p.find(csOf(pid))
-    closedWithNote(p, pid)
+    closedByOwnUndo(p, pid)
     expect(spy.calls, 'nothing sent by the row').toEqual([])
   })
 })
@@ -423,12 +436,12 @@ describe('§19 — the archived man\'s row: its copy, field by field', () => {
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { expect(globalUndo().ok, 'his own Undo went through').toBe(true); reload(); notify() })
     expect(csOf(PID.osprey), 'premise: the rename is undone').toBe('Osprey')
-    closedWithNote(p, PID.osprey)
+    closedByOwnUndo(p, PID.osprey)
     await p.openArch(PID.osprey)
     await p.type('#accArCs', 'Typedname')
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { expect(globalRedo().ok, 'his own Redo went through').toBe(true); reload(); notify() })
-    closedWithNote(p, PID.osprey)
+    closedByOwnUndo(p, PID.osprey)
   })
   it('a row\'s own action never trips it: Save name leaves the row open with a fresh copy — no note on that draw or a later one, and Restore then goes through under the new name', async () => {
     const p = await kestrelOpensArchived()
@@ -771,13 +784,13 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
     expect((p.$('#accEdName') as HTMLInputElement | null)?.value, 'his typing is still there').toBe('typed@mail')
     expect(anyRowNote(), 'no note').toBe(0)
   })
-  it('the whole row, a line of his changed under it by no act of his (his own Undo of the Plan of 150): it closes with the note, once; never left open with the typing gone', async () => {
+  it('the whole row, a line of his changed under it by no act of his (his own Undo of the Plan of 150): it closes, the typing said to be lost, once; never left open with the typing gone', async () => {
     const p = await kestrelUnder150()
     await p.find('Kestrel')
     expect((p.$('#accEdName') as HTMLInputElement | null)?.value, 'premise: still open, his typing there').toBe('typed@mail')
     await act(async () => { expect(globalUndo().ok).toBe(true); reload(); notify() })
     expect(p.groupOf(PID.kestrel), 'premise: on People').toBe('u149')
-    closedWithNote(p, PID.kestrel)
+    closedByOwnUndo(p, PID.kestrel)
     expect(accountById(ACCT.kestrel)!.name, 'nothing typed was saved').not.toBe('typed@mail')
   })
   /* (re-pointed by U1's sixth round — the fresh Opus 1's and 2's finding 1, Astra's finding 1: the row once fell back to

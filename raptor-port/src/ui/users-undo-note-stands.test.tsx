@@ -40,6 +40,24 @@ describe('an Undo or a Redo that changes the man whose row is open', () => {
     expect(openPid()).toBeNull()
     expect(note()).toMatch(/^Undid: .*\. Your unsaved change to Hex’s row was lost\.$/)
   })
+  it('one box holding the very value the Undo puts back: nothing is lost, and nothing is said of it', async () => {
+    await app('hunter'); const was = accountById(HEX_ACCT)!.role
+    await doing(() => { expect(updateAccount(HEX_ACCT, { role: was === 'admin' ? 'main' : 'admin' })).toBeNull() })
+    await openHex(); await typeIn('#accEdRole', was); await arrow('#undoBtn')
+    expect([accountById(HEX_ACCT)!.role, openPid()]).toEqual([was, null])
+    expect(note()).toMatch(/^Undid: /); expect(note()).not.toMatch(/lost/)
+  })
+  it('typed, then put out of sight: his own Undo says it is lost all the same', async () => {
+    await app('hunter'); await rename(); await openHex(); await typeIn('#accEdName', 'hex.typed@mail'); await goAdmin('Data')
+    expect(note()).not.toMatch(/lost/)
+    await arrow('#undoBtn')
+    expect(note(), 'the row put out of sight, Data in its place').toMatch(/^Undid: .*\. Your unsaved change to Hex’s row was lost\.$/)
+  })
+  it('(control) out of sight and changed by somebody else: silent, as before', async () => {
+    await app('hunter'); await openHex(); await typeIn('#accEdName', 'hex.typed@mail'); await goAdmin('Data'); const before = note()
+    await rename(); await settle()
+    expect(note()).toBe(before)
+  })
   it('a second Undo, no row open, says its own words alone', async () => {
     await app('hunter'); await doing(() => { expect(updateAccount(OUTLAW_ACCT, { name: 'out.renamed' })).toBeNull() }); await rename()
     await openHex(); await typeIn('#accEdName', 'hex.typed@mail'); await arrow('#undoBtn'); await arrow('#undoBtn')

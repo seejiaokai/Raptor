@@ -32,10 +32,15 @@ function laterOf(by: UndoEntry): EndedNote['later'] {
 const placeOf = (e: UndoEntry, id: unknown): { name: string; tz: string } | null => (id == null ? null : placeById(String(id)) ?? image(e, PLACE_PFX + String(id)))
 const placeSaid = (e: UndoEntry, id: unknown): string | null => said(placeOf(e, id)?.name)
 /* …and places said beside each other: two of one name take their city too, "Home base (Darwin)", else the note read "still set to Home base, not Home base" and called a
-   move that stood already undone (the full check, 27 Dec 26). Two of one name and one time zone are the same to him. */
+   move that stood already undone (the full check, 27 Dec 26). Two of one name and one time zone are the same to him.
+   Said alike only where they are the same: a place may itself be called "Home base (Darwin)", so where the city does not tell them apart every one takes it, and at the last the
+   whole time zone. The note compares these words. */
+type Spot = { name: string; tz: string }
 const placesSaid = (e: UndoEntry, ids: unknown[]): (string | null)[] => {
-  const ps = ids.map(id => placeOf(e, id))
-  return ps.map(p => (p && ps.some(q => q && q.name === p.name && q.tz !== p.tz) ? `${p.name} (${cityOf(p.tz)})` : said(p?.name)))
+  const ps = ids.map(id => placeOf(e, id)), city = (p: Spot) => `${p.name} (${cityOf(p.tz)})`
+  const ways = [(p: Spot) => (ps.some(q => q && q.name === p.name && q.tz !== p.tz) ? city(p) : p.name), city, (p: Spot) => `${p.name} (${p.tz})`]
+  const say = ways.find(w => ps.every(p => ps.every(q => !p || !q || w(p) !== w(q) || (p.name === q.name && p.tz === q.tz)))) ?? ways[2]!
+  return ps.map(p => (p ? say(p) : null))
 }
 /* where a squadron would then have been without the move: where its other rows put it, where it had no move of its own for that day before */
 const wasAt = (f: Fact): unknown => {

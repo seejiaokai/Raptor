@@ -1269,6 +1269,18 @@ function rowBoxes(pid: string, on: OpenedOn, t: Typed): number {
   return (t.set.name && t.name !== s.name ? 1 : 0) + (t.set.role && t.role !== s.role ? 1 : 0)
     + (t.set.lines ? linesBoxes(t.lines, s.lines) : 0)
 }
+/* …AND HOW MANY OF THEM ARE LOST where his own Undo or Redo closes the row: a box whose value is the very one that stands now
+   is no loss (the short check, 27 Dec 26: Member picked, and the Undo made him a member). A line he never touched is not his. */
+function lostBoxes(pid: string, on: OpenedOn, t: Typed): number {
+  const was = on.shown, now = judgedNow(pid).shown
+  /* (a short row's pick, its sign-in gone with the Undo too) */
+  if (kindOf(on) === 'short') { const h = shortHeld(pid, on.unit, t); return t.pick && !(h.picked !== null && h.picked === h.line) ? 1 : 0 }
+  if (kindOf(on) !== 'whole' || !was || !now) return rowBoxes(pid, on, t)
+  const line = (l: Record<string, AccessLine>, u: string) => JSON.stringify(l[u] ?? null)
+  const units = t.set.lines ? [...new Set([...Object.keys(t.lines), ...Object.keys(was.lines)])] : []
+  return (t.set.name && t.name !== was.name && t.name !== now.name ? 1 : 0) + (t.set.role && t.role !== was.role && t.role !== now.role ? 1 : 0)
+    + units.filter(u => line(t.lines, u) !== line(was.lines, u) && line(t.lines, u) !== line(now.lines, u)).length
+}
 function rowWork(pid: string | null, on: OpenedOn | null, t: Typed | null): 'user' | 'arch' | null {
   if (!pid || !on || !t) return null
   const kind = kindOf(on)
@@ -1818,7 +1830,9 @@ function useOpenWorkJudged(
     const lost = why === 'ok' && !j.now.still
     if (why !== 'ok' || left || lost) {
       next = { ...next, row: null }
-      if (wasDrawn && (left || noteOwed({ kind: 'row', ...r }, why, true))) owed.push({ says: changedWhileOpenWords(cs(pid)), afterUndo: unsaved(cs(pid), 'row', rowBoxes(pid, on, t)) })
+      /* (out of sight, silent as ever, but for his own Undo: what he had typed goes by his own press, so it is said) */
+      const owe = left || noteOwed({ kind: 'row', ...r }, why, true)
+      if (owe || lost) owed.push({ says: owe && wasDrawn ? changedWhileOpenWords(cs(pid)) : null, afterUndo: unsaved(cs(pid), 'row', lostBoxes(pid, on, t)) })
     } else {
       if (pickNowHeld(pid, on, t)) next = { ...next, row: { ...r, typed: { ...t, pick: null } } }
       /* (the list as it stood is taken afresh only on a draw the row is on the page; out of sight it is carried) */
@@ -1842,7 +1856,7 @@ function useOpenWorkJudged(
     const why = judge({ kind: 'give', ...g }, 'draw')
     if (why !== 'ok') {
       next = { ...next, give: null }
-      if (noteOwed({ kind: 'give', ...g }, why, g.drawn.onScreen)) owed.push({ says: changedWhileOpenWords(g.callsign), afterUndo: unsaved(g.callsign, 'request', giveBoxes(g)) })
+      if (noteOwed({ kind: 'give', ...g }, why, true)) owed.push({ says: g.drawn.onScreen ? changedWhileOpenWords(g.callsign) : null, afterUndo: unsaved(g.callsign, 'request', giveBoxes(g)) })
     } else if (g.drawn.onScreen !== j.shown) next = { ...next, give: { ...g, drawn: { onScreen: j.shown } } }
   }
   const a = work.add
@@ -1874,13 +1888,13 @@ function useOpenWorkJudged(
   useEffect(() => {
     if (!note) return
     if (undone !== undoneSeen.current) undoNoteReplaced(note.owed.flatMap(o => (o.afterUndo ? [o.afterUndo] : [])))
-    else sayChanged(note.owed.map(o => o.says))
+    else sayChanged(note.owed.flatMap(o => (o.says ? [o.says] : [])))
     // eslint-disable-next-line react-hooks/exhaustive-deps -- said once a note: an Undo that owes none must not say the last one again
   }, [note])
   useEffect(() => { undoneSeen.current = undone })
 }
-/* a note owed: its words, and what is said in its place after his own Undo's (none: nothing of his was lost) */
-type Owed = { says: string; afterUndo: string | null }
+/* a note owed: its words (none: silent), and what is said in its place after his own Undo's (none: nothing of his was lost) */
+type Owed = { says: string | null; afterUndo: string | null }
 const unsaved = (callsign: string, what: 'row' | 'request', boxes: number): string | null => (boxes ? unsavedLostWords(callsign, what, boxes) : null)
 /* THE NOTE WHEN THE APP ITSELF TAKES THE ADMIN PAGE AWAY (the third round — the Opus read 1, the Fable read 1). The list
    is drawn only while the app is on the Admin page (ui/Shell.tsx). A right of his lowered — his Plan of the squadron in
