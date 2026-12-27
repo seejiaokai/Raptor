@@ -53,10 +53,11 @@ project('the count is of the branch, whoever wrote it, and of the larger of adde
   p.save({ [STORE]: 'one\ntwo\n' }); assert.equal(p.open(), 30)   // five taken away, two written
   p.on('c', 'main').save({ [PERMS]: null }); assert.equal(p.open(), 5)
 })
-project('a line set further in or out counts nothing; one that loses a space where words stand counts, and so does one that had none in front', (p) => {
-  const labels = (a) => Array.from({ length: 50 }, (_, i) => `  const l${i} = "Label${a}${i}"`).join('\n') + '\n'
-  p.on('main').save({ [PERMS]: labels(' ') }); p.on('c', 'main').save({ [PERMS]: labels(' ').replace(/^/gm, '  ') + 'one\n' }); assert.equal(p.open(), 1)
-  p.save({ [PERMS]: labels('') }); assert.equal(p.open(), 50); assert.equal(p.step('c').code, 1); p.on('main').save({ [PERMS]: lines(9) }); p.on('d', 'main').save({ [PERMS]: lines(9).replace(/^(?=.)/gm, '  ') }); assert.equal(p.open(), 9)
+project('every space counts: two put to one inside words on screen, one taken away, a line set further in', (p) => {
+  const labels = (a, first = '  ') => Array.from({ length: 50 }, (_, i) => `${first}const l${i} = "Label${a}${i}"`).join('\n') + '\n'
+  p.on('main').save({ [PERMS]: labels('  ') }); p.on('c', 'main')
+  for (const t of [labels(' '), labels(''), labels('  ', '    ')]) { p.save({ [PERMS]: t }); assert.equal(p.open(), 50) }
+  assert.equal(p.step('c').code, 1)
 })
 project('a file of code in which git counts no lines is past a small fix, never none, and is named with the reason: one letter of no text, two bytes a letter, a mark in .gitattributes', (p) => {
   const red = (f) => { const { code, out } = p.step(); assert.equal(code, 1, out); assert.match(out, new RegExp(`41 in ${f}: git counts no lines in it`)); assert.match(out, /NOT CHECKED[^\n]*git counts no lines/) }
@@ -76,6 +77,10 @@ project('a new app file nobody has listed counts, one of words too; so do the gu
   p.save({ 'raptor-port/src/newtab/deep/any.tsx': lines(7), 'raptor-port/src/ui/words.ts': lines(5) }); assert.equal(p.open(), 12); p.save({ 'raptor-port/src/newtab/deep/any.tsx': null, 'raptor-port/src/ui/words.ts': null })
   p.save({ '.github/workflows/deploy.yml': lines(9), 'raptor-port/scripts/ci/checks-passed.mjs': lines(9), 'raptor-port/scripts/docsize.mjs': lines(9), 'raptor-port/scripts/records-merge.mjs': lines(9), 'raptor-port/scripts/live-check.mjs': lines(9) }); assert.equal(p.open(), 45)
   p.save({ 'raptor-port/scripts/ci/deploy.held.yml': lines(99), 'raptor-port/scripts/handpass/w2.mjs': lines(99), 'raptor-port/scripts/ci/e2e-times.json': lines(99) }); assert.equal(p.open(), 45)
+})
+project('the page the app starts from and what builds it count too, though they stand beside its code; a plan can name them', (p) => {
+  const its = ['raptor-port/index.html', 'raptor-port/vite.config.ts']; p.save({ [its[0]]: lines(41), [its[1]]: lines(9), 'raptor-port/other.html': lines(9), 'raptor-port/src/a.html': lines(9) }); assert.deepEqual(p.count().files.map((f) => f.file), its); assert.equal(p.step().code, 1)
+  p.slip(its.join(', ')); assert.equal(p.open(), 0)
 })
 project('a branch of very many files is counted', (p) => {
   for (let i = 0; i < 700; i++) p.put(`raptor-port/src/ui/a-rather-long-name-of-a-screen-file/number-${i}.ts`, 'one\n'); p.git('add', '-f', 'raptor-port'); const c = p.save({}); assert.equal(p.open(), 700); p.word(c); assert.equal(p.open(), 0)
@@ -101,6 +106,10 @@ project('a slip is spent by its merge: on main already it covers nothing; a bran
   p.save({ [at.replace('.md', '-2.md')]: p.git('show', `HEAD:${at}`) + '\n' }); assert.equal(p.open(), 0)
   p.on('side', 'main'); p.slip(AUTH, { branch: 'side', more: { [AUTH]: more(70) } }); p.on('d', 'main').save({ [STORE]: more(1) }); p.join('side'); assert.equal(p.open(), 1)
 })
+project('a slip that main holds is spent on every branch: work copied to a second branch, not merged, brings it along for nothing', (p) => {
+  const at = p.slip(PERMS, { more: { [PERMS]: more(60) } }), text = p.git('show', `HEAD:${at}`) + '\n'; p.on('two', 'main').save({ [at]: text, [PERMS]: more(400, 'new') }); assert.equal(p.open(), 0)
+  p.on('main').join('b'); assert.equal(p.open('two'), 400); assert.deepEqual(p.count('two').slips, [])
+})
 project('lived with, and said by the count: what a merge adds to a file that a plan names goes under that plan', (p) => {
   p.on('side', 'main'); p.slip(PERMS, { branch: 'side' }); p.save({ [PERMS]: more(50) }); p.on('b').mend('side', { [PERMS]: more(50) + lines(70, 'extra') }); assert.equal(p.open(), 0); assert.match(p.step().out, /perms\.ts: 120 lines/)
 })
@@ -117,6 +126,11 @@ project('his word does not travel: the same lines in another file count whole, a
 project('no history: a rebase, a squash and main brought in leave his word where the files stand as they did; main in the same file, or a merge\'s own lines, do not', (p) => {
   p.word(p.save({ [PERMS]: more(60) })); p.on('main').save({ [STORE]: more(9) }); p.on('b').join('main'); assert.equal(p.open(), 0); p.on('c', 'b~1'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 0); p.git('reset', '-q', '--soft', 'main'); p.git('commit', '-qm', 'one'); assert.equal(p.open(), 0)
   p.on('b').on('main').save({ [AUTH]: lines(9, 'new') }); p.on('b').mend('main', { [FINAL]: lines(62, 'added') }); assert.equal(p.open(), 62); p.save({ [FINAL]: null }); p.on('main').save({ [PERMS]: 'a new top\n' + lines(5, 'old') }); p.on('b').join('main'); assert.equal(p.open(), 60)
+})
+project('GitHub counts what comes into main, not the branch: main changed the same file meanwhile, so his word for it as it stood covers nothing there', (p) => {
+  p.word(p.save({ [PERMS]: more(60) })); p.on('main').save({ [PERMS]: '// another job\n' + lines(5, 'old') }); p.on('b').save({ 'raptor-port/docs/a.md': 'ready' }); assert.equal(p.open(), 0)
+  const { code, out } = p.step(); assert.equal(code, 1, out); assert.match(out, /60 lines of code, all of them[\s\S]*0 lines, for no file he was asked about stands/); assert.match(out, /bring main in first/)
+  p.on('b').join('main'); assert.equal(p.open(), 60); p.word(p.git('rev-parse', 'HEAD')); assert.equal(p.step().code, 0)
 })
 project('his word is for the files no plan covered then, not for the rest; a slip of his that cannot be read covers nothing', (p) => {
   const at = p.slip(PERMS); p.save({ [PERMS]: more(200) }); const his = p.word(p.save({ [STORE]: more(60) })); assert.equal(p.open(), 0); p.save({ [at]: null }); assert.equal(p.open(), 200)

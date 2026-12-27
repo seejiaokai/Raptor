@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // THE PLAN GATE'S COUNT — [PLAN-GATE], his D4643: no large change of code goes live until its plan is cleared, or he types "start it
 // unchecked". How many lines of code a branch brings, less what a cleared plan covers, is counted here and nowhere else: `plan-gate.mjs risky` tells
-// a chat, and the last step of docs-guard (this file, run by itself) refuses, by the same number. It reads what stands in the pull request, never which
+// a chat, and the last step of docs-guard (this file, run by itself) refuses, by the same count, of the merge itself. It reads what stands in the pull request, never which
 // commit wrote it: a rebase, a merge and a rename each made lines pass unseen while it did. It needs git and the project's own files, not this PC's
 // store: a cleared plan is itself the slip (SLIPS), and its own mark says whether that text is the one that was cleared. One can be written by hand:
 // this holds back forgetting, not forging. Nor can GitHub know of an objection made since a slip was written: `risky` says it, on the PC that keeps the record. The rules: plan-gate-lib.mjs. The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md, §8.
@@ -9,10 +9,10 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { HIS_WORDS, SMALL, isCode, planLine, readSlip, toldOf } from './plan-gate-lib.mjs'
+import { ALONE, HIS_WORDS, SMALL, isCode, planLine, readSlip, toldOf } from './plan-gate-lib.mjs'
 
 /** Where all code stands that counts, so that nothing else is compared. */
-export const PLACES = ['raptor-port/src', 'raptor-port/scripts', '.claude', '.github']
+export const PLACES = ['raptor-port/src', 'raptor-port/scripts', '.claude', '.github', ...ALONE]
 /** The slips cleared plans leave, and his word's. */
 export const SLIPS = '.claude/plan-clearances'
 /** This file on `main`: the check was switched on by the commit that brought it there. */
@@ -20,9 +20,9 @@ const STEP = 'raptor-port/scripts/plan-gate-count.mjs', DAYS = 3 * 86400
 
 export const gitAt = (root) => (...args) => { const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }); if (r.error || r.status !== 0) throw new Error(r.stderr || String(r.error?.message ?? `git ${args[0]} ended with ${r.status}`)); return r.stdout }
 const rows = (text) => text.split('\n').filter(Boolean)
-// A file moved is one taken away and one that came: no name in between is looked for, and none can hide a line. A line set further in or out is the
-// same line, two spaces for one too; one that has a space where there was none, or none where there was one, is another.
-const DIFF = ['diff', '-b', '--no-renames', '--no-ext-diff', '--no-color', '--raw', '--no-abbrev', '--numstat', '-z']
+// A file moved is one taken away and one that came: no name in between is looked for, and none can hide a line. A line in which only a space changed is
+// another line: it may stand on a screen.
+const DIFF = ['diff', '--no-renames', '--no-ext-diff', '--no-color', '--raw', '--no-abbrev', '--numstat', '-z']
 /** Each file of code that differs: { file, lines, id, why }. `lines`, the larger of its lines added and taken away; `id`, git's own mark of what stands in it, or
  *  "deleted"; `why`, where git counts no lines in it, that this is so: it is past a small fix, never none. */
 function numbers(g, ...range) {
@@ -31,8 +31,8 @@ function numbers(g, ...range) {
 }
 /** The numbers of all the texts a comparison will read: where this copy left them out, they are fetched together. One by one, each is a call to GitHub. */
 const texts = (g, range) => [...new Set([...g('diff', '--raw', '--no-abbrev', '--no-renames', range, '--', ...PLACES).matchAll(/^:\d+ \d+ (\w+) (\w+) /gm)].flatMap((m) => [m[1], m[2]]).filter((id) => !/^0+$/.test(id)))]
-/** The slips this pull request adds: one that `main` holds already is spent. */
-const slipsOf = (g, main, tip) => rows(g('diff', '--name-only', '--no-renames', '--diff-filter=A', `${main}...${tip}`, '--', `${SLIPS}/`)).map((path) => ({ path, lines: 0, no: null, ...readSlip(g('show', `${tip}:${path}`)) }))
+/** The slips this pull request adds: one that `main` holds is spent, whatever branch brings it. */
+const slipsOf = (g, main, tip) => { const spent = rows(g('ls-tree', '--name-only', main, '--', `${SLIPS}/`)); return rows(g('diff', '--name-only', '--no-renames', '--diff-filter=A', `${main}...${tip}`, '--', `${SLIPS}/`)).filter((path) => !spent.includes(path)).map((path) => ({ path, lines: 0, no: null, ...readSlip(g('show', `${tip}:${path}`)) })) }
 
 /** Since when `main` holds this check, in seconds, or null. The commit that first brought it: taken away and put back, it is no younger. */
 const switchedOn = (g, main) => { const t = rows(g('log', '--first-parent', '-m', '--diff-filter=A', '--format=%ct', main, '--', STEP)).at(-1); return t ? +t : null }
@@ -65,16 +65,17 @@ export function counted(r) {
 }
 
 /* ---------- the step of docs-guard ---------- */
-/** On GitHub's trial merge of a pull request: { code, out }. Red past 40 uncovered lines, but for three days after it came to `main`, when it only says
+/** On GitHub's trial merge of a pull request, counted itself against `main`, for that is what goes live: { code, out }. Red past 40 uncovered lines, but for three days after it came to `main`, when it only says
  *  what it would do. Red where it breaks, from its first day: a quiet pass is what he was promised would not happen, and the step comes from the pull
  *  request's own files, so a mend can be pushed. */
 export function docsGuard({ root, now, fetch }) {
   try {
-    const r = count(root, 'HEAD^1', 'HEAD^2', { fetch }), said = counted(r)
+    gitAt(root)('rev-parse', '--verify', 'HEAD^2')   // no merge stands here: the last commit alone must not pass for the whole
+    const r = count(root, 'HEAD^1', 'HEAD', { fetch }), said = counted(r)
     if (r.open <= SMALL) return { code: 0, out: said }
     const on = switchedOn(gitAt(root), 'HEAD^1'), wait = on === null || now / 1000 < on + DAYS
     const until = on === null ? 'The check is not on main yet: it only counts, and refuses nothing.' : `It only counts until ${new Date((on + DAYS) * 1000).toISOString().slice(0, 16)}Z: from then on this is refused.`
-    return { code: wait ? 0 : 1, out: [said, toldOf(r, 'Nothing is lost.'), `If he wants it live as it is: plan-gate.mjs risky here prints the line to put to him. Once he has answered it with "${HIS_WORDS}", and nothing else, plan-gate.mjs his-word writes his slip. Commit it and push.`, ...(wait ? [until] : [])].join('\n') }
+    return { code: wait ? 0 : 1, out: [said, toldOf(r, 'Nothing is lost.'), `If he wants it live as it is: bring main in first, then plan-gate.mjs risky here prints the line to put to him. Once he has answered it with "${HIS_WORDS}", and nothing else, plan-gate.mjs his-word writes his slip. Commit it and push.`, ...(wait ? [until] : [])].join('\n') }
   } catch (e) { return { code: 1, out: `PLAN GATE (D4643): the plan check broke; nothing is lost. Run it again, or mend it in this pull request, for the step runs from its own files: ${String(e?.message ?? e).trim().slice(0, 600)}` } }
 }
 

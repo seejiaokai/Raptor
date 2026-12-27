@@ -65,7 +65,7 @@ const onMain = (w, path) => { try { C.gitAt(w.root)('cat-file', '-e', `origin/ma
 function oddOf(w, f) {
   const odd = P.filesNamed(f.text)?.odd ?? []
   if (!odd.length) return
-  const all = C.PLACES.flatMap(function deep(d) { try { return readdirSync(`${w.root}/${d}`, { withFileTypes: true }).flatMap((x) => x.isDirectory() ? (x.name === 'node_modules' ? [] : deep(`${d}/${x.name}`)) : [`${d}/${x.name}`]) } catch { return [] } }).filter(P.isCode).sort()
+  const all = C.PLACES.flatMap(function deep(d) { try { return readdirSync(`${w.root}/${d}`, { withFileTypes: true }).flatMap((x) => x.isDirectory() ? (x.name === 'node_modules' ? [] : deep(`${d}/${x.name}`)) : [`${d}/${x.name}`]) } catch { return [d] } }).filter(P.isCode).sort()
   refuse([`the line "Files it changes:" of ${f.name} may hold whole paths from the project's root and nothing else, with commas between:`, ...odd.slice(0, 20).map((x) => { const fits = all.filter((p) => p.endsWith(`/${x.replace(/^\/+/, '')}`)); return `  ${x}: ${fits.length ? fits.slice(0, 6).join(', ') : 'no file of code ends so'}` })].join('\n'))
 }
 

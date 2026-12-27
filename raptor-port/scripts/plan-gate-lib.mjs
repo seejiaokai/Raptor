@@ -366,9 +366,11 @@ export function cloudWords(body) {
 // it was tried on passed by files nobody had put on it.
 const TESTS = /\.(?:test|suite|spec)\.|(?:^|\/)(?:_fake|test-setup)\.|testkit\.|\/(?:testing|test-support|[\w-]*fixtures)\//
 const NOT = /\.held\.yml$|\.(?:css|md|html|txt|jsonl?|ndjson|png)$|^raptor-port\/scripts\/handpass\//, CODE = /^raptor-port\/src\/.*\.[jt]sx?$|^raptor-port\/scripts\/|^\.claude\/hooks\/|^\.github\//
+/** Code that stands beside those folders: the page the app starts from, and what builds it. */
+export const ALONE = ['raptor-port/index.html', 'raptor-port/vite.config.ts']
 /** Is this file, by its path from the project's root, code whose lines count: the app's, the scripts' and guards', the workflows', the settings? Not
  *  tests and what only tests use, nor style sheets, documents, data, a workflow's held copy (one change, twice), or the scripts of one walk. */
-export const isCode = (rel) => /^\.claude\/settings[^/]*\.json$/.test(rel) || (CODE.test(rel) && !NOT.test(rel) && !TESTS.test(rel))
+export const isCode = (rel) => ALONE.includes(rel) || /^\.claude\/settings[^/]*\.json$/.test(rel) || (CODE.test(rel) && !NOT.test(rel) && !TESTS.test(rel))
 /** So many uncovered lines go live unasked: what counts as a small fix (the agent's number, told to him). */
 export const SMALL = 40
 const PATH = /^(?:raptor-port|\.claude|\.github)\/(?:(?!\.\.?\/)[\w@.-]+\/)*[\w@.-]*\w\.\w+$/
