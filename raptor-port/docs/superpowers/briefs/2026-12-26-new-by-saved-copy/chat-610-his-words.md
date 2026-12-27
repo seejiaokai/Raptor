@@ -7,7 +7,7 @@
 
 **Settles:** chat 609 may add this one small try, with made-up data, on the same practice tables of his own test account. **Does not settle:** any build, or bringing "new" back (D4585), or any other try. A one-off permission, spent once the try is done.
 
-## 2. The plan for "new", and its speed
+## 2. The plan for "new", and its speed (recorded as D4630)
 **His exact words** (27 Dec, about 12:05): "A we can test the things in the database. Anyway i forsee people not clicking mark as seen that often except schedulers. So there will be alot of comparison and i want to find out also if the app is able to optimise the number of calulations so that it doesnt feel slow on the app. for members viewing and scheudlers planning"
 
 **The question, as he saw it:** "Shall we keep this as the plan for "new"?" A. Yes, keep it (recommended): nothing is built now; it waits until the app is on the database, and then for his word again. B. Change something first. C. Drop "new". His page: https://claude.ai/artifact/2xmtLnhi7jB93CHXyuHM1U
