@@ -354,7 +354,7 @@ export function handedIn(command, { cwd = '', home = '' } = {}) {
   const full = (p, at) => /^(?:[A-Za-z]:|\/)/.test(p) ? p.replace(/^\/([a-z])(?=\/)/, (_, x) => `${x.toUpperCase()}:`) : `${at}/${p.replace(/^\.\//, '')}`
   const cds = [...t.matchAll(new RegExp(`(?:^|[\\s;&(])cd\\s+${WORD_}`, 'g'))].map((m) => ({ i: m.index, to: open(bare(m[1]))[0] })), folder = (i) => cds.filter((c) => c.i < i).reduce((at, c) => full(c.to.replace(/^~/, home), at), cwd)
   const files = [...t.matchAll(new RegExp(`(?<![<\\d])<(?![<(&])\\s*${WORD_}|\\b(?:cat|type|Get-Content|gc)\\s+(?:-Raw\\s+)?${WORD_}\\s*(?=[|)])`, 'g'))].flatMap((m) => open(bare(m[1] ?? m[2])).map((p) => full(p.replace(/^~/, home), folder(m.index)).replace(/\\/g, '/')))
-  const words = [...[...t.matchAll(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n([\s\S]*?)\n\s*\1\b/g)].map((m) => m[2]), ...[...t.matchAll(/"((?:[^"\\]|\\.){40,})"|'([^']{40,})'/g)].map((m) => m[1] ?? m[2])]
+  const words = [...[...t.matchAll(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n([\s\S]*?)\n\s*\1\b/g)].map((m) => m[2]), ...[...t.matchAll(/"((?:[^"\\]|\\.){40,})"|'([^']{40,})'/g)].map((m) => m[1] ?? m[2])].filter((x) => count(x) >= SIX)   // a path in quotation marks is no order
   return { files: [...new Set(files)], words }
 }
 /** All the words a cloud task gives its helper, wherever its order keeps them. */

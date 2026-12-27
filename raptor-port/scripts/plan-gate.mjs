@@ -57,7 +57,7 @@ const COMMANDS = {
     for (const f of paths.map((p) => fileOf(w, p))) {
       const lines = w.s.plans()
       // seen anew each time it takes another's place in that file: what a later version is compared with is the newest before it
-      if (lines.findLast((l) => l.seen && l.file === f.file)?.seen !== f.v) w.s.plan([{ seen: f.v, file: f.file, copy: f.copy, session: w.session, parts: f.parts.map((p) => [p.mark, p.title]) }])
+      if (lines.findLast((l) => l.seen && l.file === f.file)?.seen !== f.v) w.s.plan([{ seen: f.v, name: f.name, file: f.file, copy: f.copy, session: w.session, parts: f.parts.map((p) => [p.mark, p.title]) }])
       if (!its.has(f.v)) its.set(f.v, f)
     }
     const lines = w.s.plans(), r = w.rulings(), live = r.units.filter((u) => u.kind === 'ruling')
@@ -118,7 +118,7 @@ const COMMANDS = {
     return [`Tied to this chat and its helpers: ${f.name}, ${f.v}. It stays tied while the plan is mended; a file more needs a plan that names it.`, ...files.map((x) => `  ${x} (${P.riskOf(x)})`), ...odd].join('\n')
   },
   score(w, { o }) {
-    const days = +(o.days ?? 14), lines = w.s.plans().filter((l) => l.at >= w.now - days * DAY), of = (k) => lines.filter((l) => l[k]), n = (xs) => new Set(xs).size, name = new Map(w.s.plans().filter((l) => l.seen).map((l) => [l.seen, basename(l.file)]))
+    const days = +(o.days ?? 14), lines = w.s.plans().filter((l) => l.at >= w.now - days * DAY), of = (k) => lines.filter((l) => l[k]), n = (xs) => new Set(xs).size, name = new Map(w.s.plans().filter((l) => l.seen).map((l) => [l.seen, l.name]))
     const holds = of('says').filter((l) => l.says === 'HOLDS'), starts = of('started'), runs = [...new Map(of('says').filter((l) => l.order).map((l) => [`${l.agent} ${l.order}`, l])).values()].map((l) => costOf(w, l)).filter(Boolean)
     const mid = (xs) => [...xs].sort((a, z) => a - z)[xs.length >> 1] ?? 0, k = (x) => Math.round(x / 1000).toLocaleString('en'), by = (xs) => { const m = new Map(); for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1); return [...m].map(([x, c]) => `${x} ${c}`).join(', ') || 'none' }
     const refused = of('refused'), edits = refused.filter((l) => l.refused === 'build'), walks = refused.filter((l) => l.refused !== 'build')
