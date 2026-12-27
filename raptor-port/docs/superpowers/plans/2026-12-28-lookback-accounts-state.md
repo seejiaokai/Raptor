@@ -9,6 +9,9 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3. The plan: `2026-12-24-lookback-accounts-f
   Ranger" (D4495); 3, the Leave War's "Delete Static?" card in D4346's look; 4, the SXO words on Quals (R7-5), "the Highlight filters, and the SXO group and Manning counters on the
   Leave War". A fresh Opus reviewed the words (D4345).
 - **With him since 28 Dec 26:** https://claude.ai/artifact/Q123sDmTSjFM6kiHK6sfMm (version 1798398533-ec56, cleared as `P-95d80a2f`): four numbered drawings, each recommended as drawn. His answer is awaited.
+- **His words so far, 28 Dec 26, to chat 621:** on drawing 3, *"3 the delete button for the rest of the app is it red?"*; told that most of the app's Delete is reddish and the Leave War's posting
+  cards are dashed grey by his own choice (D332, D2732, D2744), and asked "Question 3: should Delete on the Leave War's posting cards be red?", A make it red (recommended; the leave and bid
+  sheets stay grey; drawn for him before it is built), B keep it dashed grey: *"A"*. **Drawings 1, 2 and 4: not answered yet.**
 - **Next, on his answer:** record it (a ruling, or a look-only choice of this job: `record-decisions.md` §The rule), then build what is free, below. A changed drawing is drawn again,
   its list signed again (`node raptor-port/scripts/ask-gate.mjs hold`) and cleared by a fresh helper before he sees it.
 - **For the build, from the word review:** the line names only people that scheduler added (D4493); three or more of those at once read "3 people taken off", as the bell does today (both told to him on the page); a scheduler who filed the
