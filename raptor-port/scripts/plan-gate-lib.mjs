@@ -1,10 +1,11 @@
 // THE PLAN GATE'S RULES — [PLAN-GATE], his D4641 (27 Dec 26). That day a walk plan said "every EXPECTED line was held against its ruling",
 // three were not, and three correct behaviours came back as faults. So a program lays his rulings beside each part of what a walker will read,
-// a helper that did not write it holds every part against them, and no walker starts on a version without that helper's CLEARS. This file holds the rules alone: it reads no file and writes none. The commands and the hand-back: plan-gate.mjs. What it shares
-// with the page check (the search, the store, by what rule a version stands) is in ask-gate-lib.mjs and ask-gate-store.mjs.
+// a helper that did not write it holds every part against them, and no walker starts on a version without that helper's CLEARS. This file holds
+// the rules alone: it reads no file and writes none. The commands and the hand-back: plan-gate.mjs. What it shares with
+// the page check (the search, the store, by what rule a version stands) is in ask-gate-lib.mjs and ask-gate-store.mjs.
 // The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md. Tests: plan-gate.test.mjs.
 import { createHash } from 'node:crypto'
-import { clearance, cut, wordsOf } from './ask-gate-lib.mjs'
+import { clearance, cut } from './ask-gate-lib.mjs'
 
 const mark = (t) => createHash('sha256').update(t).digest('hex')
 const squeeze = (t) => String(t).replace(/\s+/g, ' ').trim()
@@ -90,55 +91,17 @@ export function tiesOf(rows) {
   for (const [id, by] of changersOf(rows)) for (const x of by) { tie(id, x); tie(x, id) }
   return ties
 }
-/** Of a ruling's row, what it means and what changed it: his words and where it lives are left to the command that prints the row. */
-export const meaning = (row) => { const c = String(row).split(' | '); return (c.length > 4 ? c.slice(3, -1).join(' | ') : c.slice(3).join(' | ') || String(row)).trim() }
-
-/* ---------- the search beside a part ---------- */
-const letterIn = (t) => /[\p{L}\p{N}]/u.test(t), OPENS = /^\s*(?:[-*•+]\s|\d+[.)]\s|\||(?:\*\*)?[A-Z]{0,3}-?\d+[a-z]?[.:)]\s)/
-/** A part cut into its steps: a line of a list, a numbered line, a row of a table or a paragraph, each with the lines that carry it on. */
-export function stepsOf(text) {
-  const out = []
-  let open = false
-  for (const l of String(text).split('\n')) { if (open && l.trim() && !OPENS.test(l)) out[out.length - 1] += `\n${l}`; else out.push(l); open = l.trim() !== '' }
-  return out.filter((t) => /\p{L}/u.test(t))
-}
-/** The pieces of what a row means: its bold rule, each numbered reading, each sentence. */
-export const piecesOf = (row) => meaning(row).split(/(?<=[.!?:;]["”'’*)\]]*)\s+(?=\**["“(]?[\p{Lu}\d(])|\s+(?=\(\w{1,3}\)\s)|(?<=\*\*)\s+(?=\*\*)/u).filter(letterIn)
-/** Words weighed as the page check's search weighs them (BM25), over `docs` ({ text, ids }): text → Map of id → { score, text }, its best one. */
-function weigh(docs) {
-  const at = new Map(), len = docs.map(({ text }, i) => { const ws = wordsOf(text), n = new Map(); for (const w of ws) n.set(w, (n.get(w) ?? 0) + 1); for (const [w, f] of n) { if (!at.has(w)) at.set(w, []); at.get(w).push([i, f]) } return ws.length })
-  const mid = len.reduce((a, n) => a + n, 0) / (docs.length || 1)
-  return (text) => {
-    const asked = new Map(), sum = new Map(), best = new Map()
-    for (const w of wordsOf(text)) asked.set(w, (asked.get(w) ?? 0) + 1)
-    for (const [w, n] of asked) { const its = at.get(w) ?? [], rare = Math.log(1 + (docs.length - its.length + 0.5) / (its.length + 0.5)); for (const [i, f] of its) sum.set(i, (sum.get(i) ?? 0) + rare * (f * 2.4) / (f + 1.4 * (0.25 + 0.75 * len[i] / mid)) * Math.min(n, 3)) }
-    for (const [i, score] of sum) for (const id of docs[i].ids) if (score > (best.get(id)?.score ?? 0)) best.set(id, { score, text: docs[i].text })
-    return best
-  }
-}
-/** The rulings nearest to some words: text → [{ id, words }], the nearest first, `words` the piece that lies nearest. A ruling weighs what its best
- *  piece and its whole row weigh together, a page's line that names it counting for both: by the row alone a small point in a long ruling drowns
- *  (D3442's second reading, on 20 Dec), and by the piece alone a ruling that says one thing in several sentences does. */
-export function nearest(units) {
-  const rows = units.filter((u) => u.kind === 'ruling'), live = new Set(rows.map((u) => u.id)), pages = units.filter((u) => u.kind === 'page').map((u) => ({ text: u.body, ids: [...new Set(idsIn(u.body))].filter((d) => live.has(d)) }))
-  const whole = weigh([...rows.map((u) => ({ text: u.body, ids: [u.id] })), ...pages]), piece = weigh([...rows.flatMap((u) => piecesOf(u.body).map((text) => ({ text, ids: [u.id] }))), ...pages])
-  return (text) => { const small = piece(text); return [...whole(text)].map(([id, w]) => ({ id, words: (small.get(id) ?? w).text, score: w.score + (small.get(id)?.score ?? 0) })).sort((a, z) => z.score - a.score).map(({ id, words }) => ({ id, words })) }
-}
-/** Beside a part stand the nearest `FOUND` by all its words, and the nearest `EACH` by those of each step, or one step would go without for the
- *  words of the others; with three a step the longest walk orders tried would need a second checker. One named that hangs together with more
- *  than `MANY` (8 of 2,738 do) lists them. */
-export const FOUND = 6, EACH = 2, MANY = 10
-/** What stands beside a part: { named, tied, many, found, lost }. `has(id)`, is there such a live row; `search(text)`, [{ id, words }], the nearest
- *  first. A line is owed for each of `named` and `tied`, for none of the others. `lost`: named, and no live ruling. */
+/** So many rulings nearest by words are shown beside a part. One named that hangs together with more than `MANY` (8 of 2,738 do) lists them. */
+export const FOUND = 6, MANY = 10
+/** What stands beside a part: { named, tied, many, found, lost }. `has(id)`, is there such a live row; `search(text)`, ids, the nearest first.
+ *  A line is owed for each of `named` and `tied`, for none of the others. `lost`: named, and no live ruling. */
 export function beside(part, { ties, has, search }) {
   const named = part.ids.filter(has), its = named.map((id) => ({ id, ties: [...(ties.get(id) ?? [])].filter(has) })), many = its.filter((x) => x.ties.length > MANY)
   const tied = [...new Set(its.filter((x) => !many.includes(x)).flatMap((x) => x.ties))].filter((d) => !named.includes(d))
-  const found = new Map(), take = (text, n) => { for (const x of search(text).filter(({ id }) => !named.includes(id) && !tied.includes(id)).slice(0, n)) found.set(x.id, x) }
-  take(part.text, FOUND)
-  // what a step found is shown by the words that step lies nearest to; under four words of its own it finds only chance
-  for (const t of stepsOf(part.text)) if (wordsOf(t).length > 3) take(t, EACH)
-  return { named, tied, many, found: [...found.values()], lost: part.ids.filter((d) => !has(d)) }
+  return { named, tied, many, found: search(part.text).filter((d) => !named.includes(d) && !tied.includes(d)).slice(0, FOUND), lost: part.ids.filter((d) => !has(d)) }
 }
+/** Of a ruling's row, what it means and what changed it: his words and where it lives are left to the command that prints the row. */
+export const meaning = (row) => { const c = String(row).split(' | '); return (c.length > 4 ? c.slice(3, -1).join(' | ') : c.slice(3).join(' | ') || String(row)).trim() }
 
 /* ---------- the checker's order ---------- */
 /** One order holds this many letters at most, parts and rulings together. */
@@ -174,12 +137,6 @@ const list = (xs) => xs.length ? xs.join(', ') : 'none'
 export function checkOrder({ files, script, rule, mean, by, dead }) {
   const cmd = `node "${script}"`, shown = new Set(), owed = {}, MARK = '\u0000'
   const ruling = (d, how) => shown.has(d) ? [] : (shown.add(d), [`#### ${d} (${how})`, ...(by(d).length ? [`Changed by ${by(d).join(', ')}.`] : []), mean(d), ''])
-  /** One found by words alone: its rule once, cut short where the words it was found by are no part of it and stand behind it. */
-  const nearby = ({ id, words }) => {
-    const its = rule(id), said = cut(words.replace(/\*\*/g, ''), 240), have = `${id}?`, own = letters(its).includes(letters(said).slice(0, 80)), told = [...(shown.has(have) ? [] : [own ? its : cut(its, 160)]), ...(own || shown.has(have + said) ? [] : [`Found by: "${said}"`])]
-    shown.add(have); shown.add(have + said)
-    return told.length ? [`- ${id}: ${told.join(' ')}`] : []
-  }
   const partOf = (f, p) => {
     const u = `U${f.first + p.i + 1}`, b = p.beside, owes = [...b.named, ...b.tied], to = (d) => b.named.filter((n) => by(n).includes(d) || by(d).includes(n)), old = b.lost.filter(dead), none = b.lost.filter((d) => !dead(d))
     if (owes.length) owed[u] = owes
@@ -188,7 +145,7 @@ export function checkOrder({ files, script, rule, mean, by, dead }) {
       owes.length ? `**${u} owes a line for each of: ${owes.join(', ')}.** Named: ${list(b.named)}. Tied to those: ${list(b.tied)}.` : `${u} names no ruling: it owes no line.`,
       ...(old.length ? [`Named, but archived, so not in force: ${old.join(', ')}.`] : []), ...(none.length ? [`Named, but no ruling of that number is known here: ${none.join(', ')}.`] : []),
       ...b.many.map((x) => `${x.id} hangs together with ${x.ties.length} others, no line owed: ${x.ties.join(', ')}.`),
-      ...(b.found.length ? [`Nearest by words, no line owed: ${b.found.map((x) => x.id).join(', ')}.`, ...b.found.filter((x) => !shown.has(x.id)).flatMap(nearby)] : []), '',
+      ...(b.found.length ? [`Nearest by words, no line owed: ${b.found.join(', ')}.`, ...b.found.filter((d) => !shown.has(d) && !shown.has(`${d}?`)).map((d) => (shown.add(`${d}?`), `- ${d}: ${rule(d)}`))] : []), '',
       ...b.named.flatMap((d) => ruling(d, 'named')), ...b.tied.flatMap((d) => ruling(d, `tied to ${list(to(d))}`)),
     ]
   }
@@ -203,21 +160,20 @@ export function checkOrder({ files, script, rule, mean, by, dead }) {
   const body = files.flatMap(fileOf), marks = files.map((f) => f.v)
   const text = [
     `# ${FIRST} (${MARK})`, '',
-    'By his rule (D4641) no walker starts on an order, and no large risky change goes live on a plan, until a helper that did not write it has cleared that very version against his rulings. **You are that helper.** What it expects are claims, not findings: such orders have sent correct behaviour back to him as faults. Change nothing, start nobody. Thinking level high.', '',
+    'By his rule (D4641) no walker starts on an order, and no risky build on a plan, until a helper that did not write it has cleared that very version against his rulings. **You are that helper.** What it expects are claims, not findings: such orders have sent correct behaviour back to him as faults. Change nothing, start nobody. Thinking level high.', '',
     'For each part, in this order:',
     '1. **The presses, before what is expected.** Write down what stands just before each read or press: who is signed in, which squadron is picked, what he changed or undid on another squadron and has not put back, which window is open with what typed in it, and what this press itself takes back or closes. Earlier steps, the world and the short forms count.',
-    `2. **What each press does in all, still before what is expected.** From every ruling beside the part, whichever step brought it there, and from one search by the thing itself (\`${cmd} near "<words>"\` with the control, the window open and the press): what closes, opens, asks, saves, moves or is refused on screen at this press? Write it down press by press. Only then read what the order expects. Where the order leaves out an effect that its walker would see and could take for a fault, that is ADDS. What no walker could take for a fault is not written: a plan need not tell all the app does.`,
-    '3. **Each ruling beside the part, named and tied alike.** Read its rule to the full stop: what does it make the screen show in that state? A ruling that narrows another leaves the rest of the other standing.',
-    '4. **Its conditions.** Where a rule says only, when, unless, once or "that would", name the step, or the ruling\'s words, that make it true here. A condition neither shows is not met by a likely guess: that is PRESS.',
-    '5. **Only then the expected answer:** compare, word for word where the screen\'s words are given.',
-    `6. Search once yourself (\`${cmd} near "<words>"\`) for a ruling nobody named. A ruling's whole row, his own words with it: \`${cmd} row D<n>\`.`, '',
+    '2. **Each ruling beside the part, named and tied alike.** Read its rule to the full stop: what does it make the screen show in that state? A ruling that narrows another leaves the rest of the other standing.',
+    '3. **Its conditions.** Where a rule says only, when, unless, once or "that would", name the step, or the ruling\'s words, that make it true here. A condition neither shows is not met by a likely guess: that is PRESS.',
+    '4. **Only then the expected answer:** compare, word for word where the screen\'s words are given.',
+    `5. Search once yourself (\`${cmd} near "<words>"\`) for a ruling nobody named. A ruling's whole row, his own words with it: \`${cmd} row D<n>\`.`, '',
     'Where a source the order names and a ruling differ, the ruling wins. An order that sends its walker to another file for a scenario or an expected answer: HOLDS.', '',
     'This order is long: read it page by page to its last line, for your word counts only if your own log shows both ends of it. Each ruling stands once, under the first part it is beside.', '',
     '**Your report:** a line for each expected answer, by part and step, and at least one for every named and tied ruling of the part:',
-    '`U3 AGREES D100 "<six or more of the ruling\'s words>": step 7`', '`U3 BREAKS D100 "<its words>": step 4 should read …`', '`U3 PRESS D100 "<the condition\'s words>": step 5, press … and see whether …`', '`U3 ADDS D100 "<six or more of the ruling\'s words>": step 5, say also that …`', '`U3 APART D100: <what it rules, and why no answer here rests on it>`',
-    'Then for each file, alone on its line, `CLEARS V-…` or `HOLDS V-…: <what must change or be pressed>`. One BREAKS, PRESS or ADDS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.', '',
+    '`U3 AGREES D100 "<six or more of the ruling\'s words>": step 7`', '`U3 BREAKS D100 "<its words>": step 4 should read …`', '`U3 PRESS D100 "<the condition\'s words>": step 5, press … and see whether …`', '`U3 APART D100: <what it rules, and why no answer here rests on it>`',
+    'Then for each file, alone on its line, `CLEARS V-…` or `HOLDS V-…: <what must change or be pressed>`. One BREAKS or PRESS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.', '',
     ...body,
-    '## Now your report', `The lines, as said at the top: ${Object.keys(owed).length ? Object.entries(owed).map(([u, ds]) => `${u}: ${ds.join(', ')}`).join('; ') : 'none is owed'}. A program reads them: an exact copy of a ruling's words behind AGREES, BREAKS and ADDS, an ellipsis where you leave some out.`,
+    '## Now your report', `The lines, as said at the top: ${Object.keys(owed).length ? Object.entries(owed).map(([u, ds]) => `${u}: ${ds.join(', ')}`).join('; ') : 'none is owed'}. A program reads them: an exact copy of a ruling's words behind AGREES and BREAKS, an ellipsis where you leave some out.`,
     'Then one of the two for each file, alone on its line, exactly so:', ...marks.flatMap((v) => [`    CLEARS ${v}`, `    HOLDS ${v}: <what must change or be pressed>`]),
     'And as the very last line `FINDS: none`: that form is for faults of the app itself, and what you hold an order for is none. If you did come upon one, a FIND line for it instead.', '',
     `${LAST} (${MARK})`, '',
@@ -246,7 +202,7 @@ export function quoteStands(rows, quote) {
   return count(quote) >= SIX && pieces.length > 0 && rows.some((r) => { const all = letters(r); return pieces.every((p) => all.includes(p)) })
 }
 const CITED = /^\s*(?:(?:[-*•]|\d+[.)])\s+)*>/, bare = (l) => l.replace(/[*`|]/g, ' ').replace(/^\s*(?:(?:[-•+]|\d+[.)])\s+)*/, '').replace(/\s+/g, ' ').trim()
-const LINE = /^U(\d+)\b(.{0,40}?)\b(AGREES|BREAKS|PRESS|ADDS|APART)\b\s*(.*)$/, IDS = /^(D\d+(?:(?:,\s*and\s+|,\s*|\s+and\s+)D\d+)*)\s*(.*)$/, WORD = /^(CLEARS|HOLDS) (V-[0-9A-Fa-f]{8})\b(.*)$/
+const LINE = /^U(\d+)\b(.{0,40}?)\b(AGREES|BREAKS|PRESS|APART)\b\s*(.*)$/, IDS = /^(D\d+(?:(?:,\s*and\s+|,\s*|\s+and\s+)D\d+)*)\s*(.*)$/, WORD = /^(CLEARS|HOLDS) (V-[0-9A-Fa-f]{8})\b(.*)$/
 /** What stands between quotation marks at the head of a line's tail: every reading of where it ends, for a ruling's words may hold quotation
  *  marks of their own; first the likeliest, which ends before a colon or the line's end. */
 function quotesIn(tail) {
@@ -276,17 +232,15 @@ export function linesIn(message) {
   })
   return { lines, words: [...by.values()] }
 }
-/** A report held against the order it does: `words`, what it comes to for each file ({ v, says, why, held, adds, lacks }), and `problems`, all that
- *  is to be put right. One BREAKS, PRESS or ADDS makes a CLEARS a HOLDS. `held`, the parts it holds; `adds`, do its lines hold it for nothing but
- *  what it leaves out; `lacks`, what is wrong for that file alone.
+/** A report held against the order it does: `words`, what it comes to for each file ({ v, says, why, held, lacks }), and `problems`, all that is to
+ *  be put right. One BREAKS or PRESS makes a CLEARS a HOLDS. `held`, the parts it holds; `lacks`, what is wrong for that file alone.
  *  `stands(id, quote)`, do these words stand in that ruling? */
 export function judged({ said, order, stands }) {
-  const fileOf = (l) => order.files.find((f) => l.n > f.first && l.n <= f.first + f.of), holds = (l) => ['BREAKS', 'PRESS', 'ADDS'].includes(l.says)
+  const fileOf = (l) => order.files.find((f) => l.n > f.first && l.n <= f.first + f.of), holds = (l) => l.says === 'BREAKS' || l.says === 'PRESS'
   const stray = said.lines.filter((l) => !fileOf(l)), problems = [...new Set(stray.map((l) => l.u))].map((u) => `${u}: no part of your order has that number`)
   for (const { v } of said.words) if (!order.files.some((f) => f.v === v)) problems.push(`"${v}": no file of your order has that mark; copy it from the order`)
   const wrong = ({ u, says, id, tail }) => {
-    // what no ruling adds is a guess at the app
-    if (id === null) return says === 'ADDS' ? `${u} ADDS: say which ruling adds it, with six words or more of it` : null
+    if (id === null) return null
     if (says === 'APART') return count(tail) < 3 ? `${u} APART ${id}: say what it rules and why no answer here rests on it` : null
     const quotes = quotesIn(tail), long = count(quotes[0] ?? '') >= SIX
     if (quotes.some((q) => stands(id, q)) || (says === 'PRESS' && !long)) return null
@@ -301,7 +255,7 @@ export function judged({ said, order, stands }) {
     problems.push(...lacks)
     const says = hold.length ? 'HOLDS' : word?.says
     if (!says) return []
-    return [{ v: f.v, says, why: says === 'HOLDS' ? cut([word?.says === 'HOLDS' ? word.why : '', ...hold.map((l) => l.raw)].filter(Boolean).join(' | '), 900) : '', held: [...new Set(hold.filter((l) => !stray.includes(l)).map((l) => l.n - f.first - 1))], adds: hold.length > 0 && hold.every((l) => l.says === 'ADDS'), lacks }]
+    return [{ v: f.v, says, why: says === 'HOLDS' ? cut([word?.says === 'HOLDS' ? word.why : '', ...hold.map((l) => l.raw)].filter(Boolean).join(' | '), 900) : '', held: [...new Set(hold.filter((l) => !stray.includes(l)).map((l) => l.n - f.first - 1))], lacks }]
   })
   return { words, problems }
 }

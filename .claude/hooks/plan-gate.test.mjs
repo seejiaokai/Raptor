@@ -135,16 +135,10 @@ inWorld('u3 a checker\'s report comes in by the same hook, and is sent back for 
   const [start] = startOf(await go(w, 'check', w.file('W1.md', PLAN))), hand = (...ls) => w.door('SubagentHandback', { message: ls.join('\n') }, { agent_id: A }); works(w, A, start)
   assert.match(await hand('All is well.'), /not delivered yet/); passes(await hand(...linesFor(w, P.checkerOf(start)), `CLEARS ${P.versionOf(PLAN)}`))
 })
-inWorld('u4a a version held only for what it left out is counted apart; one held by anybody for a wrong line is not', async (w) => {
-  const adds = 'U4 ADDS D3442 "Discard at an Undo closes only what that Undo would close": step 1, say also that the search box stays open', text = [PLAN, PLAN.replace('a remark', 'two remarks')], ids = ['ccccccc3', 'ddddddd4', 'eeeeeee5']
-  for (const [i, t] of text.entries()) { const f = w.file(`W${i}.md`, t), [start] = startOf(await go(w, 'check', f)); works(w, ids[i], start); assert.equal(back(w, ids[i], ...linesFor(w, P.checkerOf(start)), adds, `HOLDS ${P.versionOf(t)}: U4`), null)
-    if (i) { works(w, ids[2], start); assert.equal(back(w, ids[2], ...linesFor(w, P.checkerOf(start)), 'U3 BREAKS D4590 "A real new change on a squadron ends Redo there": step 2', `HOLDS ${P.versionOf(t)}: U3`), null) } }
-  assert.match(await go(w, 'score'), /held 2, 1 of them only for what it left out \(ADDS\)/)
-})
 inWorld('u4 `score` counts what was checked, held, started, refused, let by and called no walk', async (w) => {
   const f = w.file('W1.md', PLAN); refused(await w.agent(PLAN)); const [start] = startOf(await go(w, 'check', f)); works(w, A, start); back(w, A, ...linesFor(w, P.checkerOf(start)), `HOLDS ${P.versionOf(PLAN)}: the arrow names 149`); assert.equal(clears(w, A, start), null)
   passes(await w.agent(words(await go(w, 'state', f)))); passes(await w.cloud('Not a walk: a look at the guides'))
-  const out = await go(w, 'score'); for (const x of [/1 jobs with a walk/, /1 orders written for 1 versions of 1 files; cleared 1 versions, held 1, 0 of them only for what it left out \(ADDS\)/, /Walkers started: cleared 1\. Starts refused: 1 orders, 1 times \(Agent 1\)/, /W1\.md: the arrow names 149/, /No walk \(RemoteTrigger\): a look at the guides/]) assert.match(out, x)
+  const out = await go(w, 'score'); for (const x of [/1 jobs with a walk/, /1 orders written for 1 versions of 1 files; cleared 1 versions, held 1/, /Walkers started: cleared 1\. Starts refused: 1 orders, 1 times \(Agent 1\)/, /W1\.md: the arrow names 149/, /No walk \(RemoteTrigger\): a look at the guides/]) assert.match(out, x)
   assert.match(await go(w, 'score', '--days', '1'), /the last 1 days/)
 })
 test('u5 run by the app: a call that is none of its business says nothing, and neither does one it cannot read; a program that cannot load says NOT CHECKED', () => {
