@@ -373,6 +373,9 @@ function tidyDay(d: any): void {
   /* a holding stamp lives only beside its decision (phase 6 (a)) */
   if (dec.pa) for (const k of Object.keys(dec.pa)) if (!dec.people || dec.people[k] == null) delete dec.pa[k]
   if (dec.pa && !Object.keys(dec.pa).length) delete dec.pa
+  /* a remembered credit lives only beside the refusal tapped over it (toggleOilPerson) */
+  if (dec.kept) for (const k of Object.keys(dec.kept)) if (!dec.people || dec.people[k] !== 'deny') delete dec.kept[k]
+  if (dec.kept && !Object.keys(dec.kept).length) delete dec.kept
   if (dec.people && !Object.keys(dec.people).length) delete dec.people
   if (!dec.blanket && !dec.items && !dec.people) delete d.oild
 }
@@ -442,7 +445,15 @@ export function toggleOilItem(di: any, item: string): boolean {
 /** Toggle ONE MAN on ONE item — the three-state write (§9.1). It records `deny`
  *  or `allow` only where that differs from the ordinary rule; where the tap
  *  merely restores the rule's own answer the override is REMOVED instead, so the
- *  member's word comes back and the record stays as small as the decision is. */
+ *  member's word comes back and the record stays as small as the decision is.
+ *
+ *  TWO TAPS PUT BACK WHAT STOOD, A CREDIT GIVEN BY HAND INCLUDED (the look-back's OIL walk, find B7, 28 Dec 26; D24,
+ *  D103). Somebody credited on SPARE alone (`allow`) and then put on MAIN too starts "on" by the ordinary rule
+ *  (oilev.ts spanDefault, D4497), so the tap back on found nothing to record and dropped the credit without a word: off
+ *  MAIN again, he earned nothing. An `allow` always stored on the way back would be the opposite fault: two taps on a
+ *  published day would leave a change waiting, and somebody nobody credited would earn on his SPARE. So the `deny`
+ *  remembers the credit it was tapped over (`kept`), and only then does the tap back on store it again. Read from the
+ *  decision AS IT STANDS (personDecision), so a credit voided by a hand-over is not brought back. */
 export function toggleOilPerson(di: any, person: any, item: string): boolean {
   if (!item || !person) return false
   /* A TAP UNDER A MASK MUST NOT REWRITE WHAT THE MASK HIDES (Astra + Fable,
@@ -458,6 +469,7 @@ export function toggleOilPerson(di: any, person: any, item: string): boolean {
      writer's own belt, so no future caller can repeat it. */
   if (oilItemMasked(di, item)) return false
   const want = !oilPersonOn(di, person, item)
+  const stood = personDecision(evOf(di), String(person), item)
   /* the read above and the guards before it run OUTSIDE the command; only the
      write is inside it, so a refused tap leaves nothing to undo */
   schedWrite(SCHED_TYPES.oil, () => {
@@ -465,7 +477,10 @@ export function toggleOilPerson(di: any, person: any, item: string): boolean {
     const dflt = effectiveDefault(di, evOf(di), String(person), item)
     dec.people = dec.people || {}
     const k = `${person}|${item}`
-    if (want === dflt) delete dec.people[k]
+    const back = want && stood === 'deny' && !!dec.kept && dec.kept[k] === 1
+    if (stood === 'allow') { dec.kept = dec.kept || {}; dec.kept[k] = 1 }
+    else if (!want && dec.kept) delete dec.kept[k]   // left from a decision a hand-over has voided
+    if (want === dflt && !back) delete dec.people[k]
     else {
       dec.people[k] = want ? 'allow' : 'deny'
       /* A DECISION ABOUT A REQUEST SAYS WHICH HOLDING OF IT IT WAS MADE UNDER ([DB-READINESS] group A, phase 6 (a)) —

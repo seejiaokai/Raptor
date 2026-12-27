@@ -83,6 +83,11 @@ export interface OilDecisions {
    *  (pruneHandedOverDecisions), so handing a request on writes no day at all — and A → B → A cannot bring A's old refusal
    *  back. A `people` entry with no `pa` entry reads as made under the first holding (0). */
   pa?: Record<string, number>
+  /** `<personId>|<itemKey>` → 1: the `deny` beside it was tapped over a credit the scheduler had given BY HAND, and the
+   *  tap back on puts that credit back (ui/oilmode.ts toggleOilPerson; the look-back's OIL walk, find B7, 28 Dec 26). A
+   *  memory, never a decision: nothing is credited from it and oilDecisionsKey does not read it, so it is no change to a
+   *  day. It lives only beside its `deny`. */
+  kept?: Record<string, 1>
 }
 
 /* ---- the derived halves (issued snapshots only) -------------------------- */
@@ -489,7 +494,7 @@ export function projectOilInputs(iso: string): OilInputEv[] {
 function pruneHandedOverDecisions(dec: OilDecisions, day: any): void {
   const ppl = dec && dec.people
   if (!ppl) return
-  const drop = (k: string) => { delete ppl[k]; if (dec.pa) delete dec.pa[k] }
+  const drop = (k: string) => { delete ppl[k]; if (dec.pa) delete dec.pa[k]; if (dec.kept) delete dec.kept[k] }
   for (const k of Object.keys(ppl)) {
     const cut = k.indexOf('|')
     if (cut < 0) continue
@@ -525,6 +530,7 @@ function pruneHandedOverDecisions(dec: OilDecisions, day: any): void {
   }
   if (!Object.keys(ppl).length) delete (dec as any).people
   if (dec.pa && !Object.keys(dec.pa).length) delete dec.pa
+  if (dec.kept && !Object.keys(dec.kept).length) delete dec.kept
 }
 
 export function oilEvidence(di: any, day?: any): OilEvidence {

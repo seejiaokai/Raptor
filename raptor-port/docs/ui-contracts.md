@@ -11940,7 +11940,8 @@ own rows are unchanged.
   shift the two are one event, so his SPARE standing by wears the edge his MAIN earns and OIL Earn shows the same on both;
   a tap on either switches his OIL for the shift. His cancelled SPARE row wears none and a tap on it takes nothing away, as
   on any flying line where he sits on two rows, one cancelled. Built 28 Dec 26: `ui/oilmode.ts oilItemOfKey`,
-  `oilev.ts spanDefault`; pinned by `ui/oilseatrow.test.tsx`.) Green now means "this
+  `oilev.ts spanDefault`; pinned by `ui/oilseatrow.test.tsx`. Two taps put back what stood, a credit given by hand on
+  the SPARE included, so it is still there once he leaves MAIN: `ui/oilkeepcredit.test.tsx`.) Green now means "this
   row counted towards his day", which is what the mode already says when a puck is
   tapped off. The owner asked for this on being shown an ⓘ row wearing a bar: *"I
   thought the green should show for individual pucks on individual events?"* The
