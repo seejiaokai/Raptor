@@ -115,6 +115,7 @@ const WRITERS: Record<string, string> = {
   'probe-bridge.ts': 'the test bridge files a raw row',
   'ui/inputedit.tsx': 'every save, delete and reassign of an input',
   /* the input's own window, moved out of inputedit.tsx (3 Nov 26, [DOCTOR-INPUTS-RIDE]): its OIL answer and the refound record write */
+  'ui/shareddelete-model.ts': 'the warning before a shared input is deleted: takes the presser out, or deletes it (through inputedit.tsx commitInput, removeInput) — D4347',
   'ui/InputWindow.tsx': 'the input\'s own window — its saves (through inputedit.tsx) and the OIL answer it writes alone',
   'ui/InputsPage.tsx': 'MIXED — the List\'s add and delete WRITE; which deleted men still have an input (DeletedGroup) reads LINES',
 }

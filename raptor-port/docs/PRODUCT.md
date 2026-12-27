@@ -94,7 +94,8 @@ Success is a week planned, checked and published with less effort and nothing mi
    Narrowed by D1627 (4 Nov 26): beyond the ✕ question, only the input window's swap, Delete and Take me out questions and
    the Leave War posting's delete (Delete chip, PO from date) are built so; the app's other questions stay as they are.
    Widened by D1628 (4 Nov 26): the posting's delete from the Post out button, in the one-day sheet and the drag sheet,
-   and the Delete key's "Delete this input for all N people?" on an input's card in the opened day are cards too.
+   and the Delete key's "Delete this input for all N people?" on an input's card in the opened day are cards too; that question is one
+   card from both doors, naming everyone, with "Take only me out" for whoever is in it (D4347).
 
 ## Accessibility & Inclusion
 

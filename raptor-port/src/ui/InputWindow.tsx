@@ -46,6 +46,8 @@ import { useSheet } from './sheetfocus'
 import { AskCard, eatAnswerTwin, useQuestion } from './AskCard'
 import { discardStanding } from './discard'
 import { backToHisBox } from './DiscardCard'
+import { SharedDeleteCard } from './SharedDeleteCard'
+import { deleteForAll, takeMeOutOf } from './shareddelete-model'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
 import { staysRejected, rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
@@ -53,6 +55,8 @@ import type { Span } from './inputedit'
 import { OIL_CHANGED } from './oilkey'
 import { PARTS, type Part, partDrawn, partHeld, partTake, partUnmoved, settleParts, changedParts } from './inputparts'
 
+/* the warning before a shared input is deleted, its buttons' names at this door (ui/SharedDeleteCard.tsx) */
+const DEL_IDS = { card: 'inped-delall', yes: 'inped-delall-yes', me: 'inped-delall-me', no: 'inped-delall-no' }
 /* THE ROLE CHIP'S SWITCH BACK (the guard rail's plan §4.1 row 5): the held window's own way back to the admin view, so the
    window it is drawn on — the Input window's two rows — is left out of the guard's count, every other row still asked; it
    stands where the badge stands, so a refusal's note hangs there. No press reaches a window the member view holds after
@@ -320,6 +324,8 @@ export function InputEditor() {
   const basePpl = useRef<string[]>([])
   const entryIds = useRef<string[]>([])
   const [delAll, setDelAll] = useState(false)
+  /* his own "Take only me out" just changed who is in the input (D4347): followed below as every change of it is, but no news to him */
+  const tookMe = useRef(false)
   /* THE QUESTIONS HANG FROM THE BUTTON PRESSED (owner D1626, D1627, 4 Nov 26): "Delete this input for all N people?" from
      Delete, "Take yourself out?" from Take me out, "Open the other input and lose them?" from the other input pressed on
      the page behind — each a card at the hand (ui/AskCard.tsx), never in the form's flow. (The old flow question opened at
@@ -562,15 +568,22 @@ export function InputEditor() {
       const added = liveP.filter(p => !bpSet.has(p)), removed = bp.filter(p => !liveSet.has(p))
       const at = followPeople(bp, liveP, ppl, madeOver.current.person ?? null, typedOver(b).length > 0)
       basePpl.current = liveP
+      const byMe = tookMe.current
+      tookMe.current = false
+      /* …he goes from what he has picked too, or his next Save would put him back; the rest of an unsaved pick stays his to save */
+      const left = ppl.filter(p => !isMe(p)), mineOut = byMe && left.length ? left : liveP
       /* his own Undo puts no choice to him: where the people would be in dispute, or are already, they are the ones it put back */
-      const people = byHim && (at.disputed || hit.has('person')) ? liveP : at.people
-      if (at.disputed && !byHim) { hit.add('person'); madeOver.current.person ??= bp }
+      const people = byMe ? mineOut : byHim && (at.disputed || hit.has('person')) ? liveP : at.people
+      if (byMe) { if (samePeople(people, liveP)) { hit.delete('person'); delete madeOver.current.person } }
+      else if (at.disputed && !byHim) { hit.add('person'); madeOver.current.person ??= bp }
       else { hit.delete('person'); delete madeOver.current.person }
       setPpl(people)
       if (people.length > 1) setSeveral(true)
       pplNow = people
       const what = [added.length ? added.map(csOf).join(', ') + ' added' : '', removed.length ? removed.map(csOf).join(', ') + ' taken off' : ''].filter(Boolean).join(', ')
-      if (what && !byHim) HOOKS.toast('Changed while this window was open: people — ' + what, 'info')
+      if (what && !byHim && !byMe) HOOKS.toast('Changed while this window was open: people — ' + what, 'info')
+      /* …and the warning before a delete named who it goes for: with others in the input it is over (D4347) */
+      if (what) setDelAll(false)
       /* A QUESTION OVER THE FORM WAS ABOUT THE PEOPLE IT NAMED (D762, D783): with others in the input it goes, before anyone
          can press its answer, and the next Save asks afresh. One that owns its window (`shut`) takes the window with it, as its
          Back does. The same people in another order is no change of them. */
@@ -982,11 +995,20 @@ export function InputEditor() {
   /* (…and never from a held window: the upchit's own question, drawn outside the window's lock, can be up across a pick —
      the night of 24 Nov 26, C1's sibling doors; a belt, as every other write here stops on `held`) */
   const delNow = () => HOOKS.toastBatch(() => { if (held) return; if (removeInput(r)) { HOOKS.toast('Input deleted', 'ok'); close() } else stay() })
+  /* (the card's two answers: ui/shareddelete-model.ts, one body with the Delete key's) */
   const delEntry = () => {
     if (held) return
-    const n = howMany(recPpl)
     setDelAll(false)
-    if (removeInput(r)) { HOOKS.toast(`Input deleted for ${n}`, 'ok'); close() } else stay()
+    if (deleteForAll(r)) close(); else stay()
+  }
+  /* "TAKE ONLY ME OUT" (D4347) is done at once. With something of his not saved the window stays with it, and nothing of it is saved
+     by this press: not a word, nor anyone picked. */
+  const meOut = () => {
+    if (held) return
+    setDelAll(false)
+    const typed = unsavedNow()
+    tookMe.current = typed
+    if (!takeMeOutOf(r)) { tookMe.current = false; stay() } else if (!typed) close()
   }
   /* WHO THE WINDOW IS TITLED BY: its one person; for several, the first A TO Z and how many more — never whoever joined
      first (the card and the OIL question in this same window name them A to Z — D721, D727; found re-expressing the
@@ -1050,9 +1072,8 @@ export function InputEditor() {
   const mineRow = recPpl.length > 1 && !canAll && recPpl.some(p => isMe(p)) ? r : null
   const takeMeOut = () => {
     if (held) return
-    const live =mineRow && INPUTS.indexOf(mineRow) >= 0 ? mineRow : null
     setTakeOut(false)
-    if (live && commitInput(live, draftOf(live), idsOf(live).map(String).filter(p => !isMe(p)))) { HOOKS.toast('You are out of this input', 'ok'); close() } else stay()
+    if (mineRow && takeMeOutOf(mineRow)) close(); else stay()
   }
   /* THE DATES OF A SAVED SHARED INPUT ARE CHANGED HERE (owner D681, 9 Oct 26 — `[CAL-SHARED-DATES]`, found by Astra's
      read of the calendar job's bug check). "One shared input, shown and edited as one thing" (D655) — and no door
@@ -1530,11 +1551,7 @@ export function InputEditor() {
           </div>
         )}
         {delAll && (
-          <AskCard at={delBtn.current} onCancel={() => setDelAll(false)} testid="inped-delall" label="Delete for everyone?"
-            question={<>Delete this input for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl) : `all ${recPpl.length} people`}?</>}>
-            <button type="button" className="abtn danger" data-testid="inped-delall-yes" onClick={delEntry}>Delete</button>
-            <button type="button" className="abtn primary" data-testid="inped-delall-no" onClick={() => setDelAll(false)}>Keep</button>
-          </AskCard>
+          <SharedDeleteCard r={r} at={delBtn.current} ids={DEL_IDS} onDelete={delEntry} onMeOut={meOut} onKeep={() => setDelAll(false)} />
         )}
         <div className="airpop-foot">
           {/* nothing to delete on a row that does not exist yet (the board's

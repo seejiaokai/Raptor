@@ -106,9 +106,10 @@ describe('the Input window\'s own card and a hanging one (D4346)', () => {
       setInpEdit(INPUTS.find((r: any) => r.iid === 'qcard-1') as any); notify()
     })
   })
-  const round = (go: string, stay: string) => {
-    expect(document.activeElement, 'the keys start on the safe answer').toBe(tid(stay))
-    for (const back of [false, true]) for (const next of [go, stay, go, stay]) {
+  /* its answers in order, the safe one last; twice round each way */
+  const round = (...ids: string[]) => {
+    expect(document.activeElement, 'the keys start on the safe answer').toBe(tid(ids.at(-1)!))
+    for (const back of [false, true]) for (const next of [...(back ? [...ids.slice(0, -1).reverse(), ids.at(-1)!] : ids), ...(back ? [...ids.slice(0, -1).reverse(), ids.at(-1)!] : ids)]) {
       expect(tab(back), 'the browser\'s own step is stopped').toBe(true)
       expect(document.activeElement, back ? 'Shift+Tab' : 'Tab').toBe(tid(next))
     }
@@ -116,8 +117,9 @@ describe('the Input window\'s own card and a hanging one (D4346)', () => {
   it('Tab and Shift+Tab stay on the two answers of "Close it and lose them?", the Input window\'s own card', async () => {
     await askClose(); round('inped-escask-go', 'inped-escask-stay')
   })
-  it('Tab and Shift+Tab stay on the two answers of "Delete this input for all 2 people?", a card hanging from the button pressed', async () => {
-    await askDelete(); round('inped-delall-yes', 'inped-delall-no')
+  /* (three since 28 Dec 26: whoever is in the input himself is offered "Take only me out" between the two, D4347) */
+  it('Tab and Shift+Tab stay on the three answers of "Delete this input for both people?", a card hanging from the button pressed', async () => {
+    await askDelete(); round('inped-delall-yes', 'inped-delall-me', 'inped-delall-no')
   })
   it('both wear the one style, by the same classes its one set of rules hangs from', async () => {
     const dress = (id: string) => { const c = tid(id)!; return [c.classList.contains('ac-panel'), !!c.querySelector(':scope > .askcard-q'), !!c.querySelector(':scope > .askcard-btns > .abtn.danger'), !!c.querySelector(':scope > .askcard-btns > .abtn.primary')] }

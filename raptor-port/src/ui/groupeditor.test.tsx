@@ -1177,7 +1177,7 @@ describe('the schedule’s dialog on a shared input holds the ENTRY — as its w
     expect(inIt(g.iid)).toEqual([g.people[0], g.people[1]])
     await openOn(g)
     await click($('#inpEditDel'))
-    expect(tid('inped-delall')!.textContent).toMatch(/for all 2 people/)
+    expect(tid('inped-delall')!.textContent).toMatch(/for both people/)
     await click(tid('inped-delall-yes'))
     expect(live(g.iid), 'the whole input is gone').toBeUndefined()
   })

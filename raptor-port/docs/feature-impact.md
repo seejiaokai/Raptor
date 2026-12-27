@@ -1640,7 +1640,8 @@ passes on only to a scheduler who takes its filer out, and at a delete of its fi
 filer who takes himself out stays its filer, and a scheduler's add takes nothing from him (D4492, D4239); (4) is gone — every field of the record is everyone's, and what is one
 person's own is a field of HIS entry in `people` (`by`, `at`, `mod`, `h`). What one record may hold is ONE body,
 `engine/inputs.ts shapeProblem`, held at the save boundary for every command, an Undo's restore included. The seams
-the build ADDS: §One input filed for several people, "Since the one-rule build".
+the build ADDS: §One input filed for several people, "Since the one-rule build". **A new door that deletes a shared input or takes
+its presser out goes through `ui/shareddelete-model.ts`** (since 28 Dec 26, D4347): who the card names, the act and the note.
 **A save wrapped in a save (8 Oct 26 — `[INPUT-SAVE-SAYS-OK-WHEN-REFUSED]`).** A save raised inside a running save
 joins it and answers "yes" at once; only the OUTER command is checked (what a member's command really changed, the
 locked week, one man once an entry), and a refusal rolls back the lot. **The drift seam:** a door that wraps

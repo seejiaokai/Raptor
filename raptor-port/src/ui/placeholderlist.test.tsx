@@ -639,7 +639,7 @@ describe('the List, the month and the opened day naming an input of people AND a
     expect($('[data-testid="idy-ask"]')?.textContent).toContain('Take yourself out of this input?')
     expect($('[data-testid="idy-del-yes"]')?.textContent).toBe('Take me out')
     await click($('[data-testid="idy-del-yes"]'))
-    expect(said.join(' | ')).toContain('You are out of this input')
+    expect(said.join(' | ')).toContain('Your name is off this input. ALL AVAIL still counts you when you are free.')
     expect(idsOf(live(r.iid))).toEqual([a, 'allavail'])
     expect(card(r.iid)?.querySelector('[data-testid="idy-who"]')?.textContent, 'the card follows').toBe(`${cs(a)}, ALL AVAIL`)
   })
