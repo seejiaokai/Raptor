@@ -11,7 +11,7 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3 of `../briefs/2026-12-22-look-back-fix-bri
 | R7-5, the SXO words | **Fix**: Quals outlives the database move |
 
 **His answers, 24 Dec 26, "all as recommended":** question 1 is A (D4492), question 2 A (D4493), question 3 A (D4494), question 4 A (D4495). None is his go to
-build: this job still waits for the joined branch and his word. Drawn and agreed on 28 Dec 26 (D4662): the bell line for the scheduler whose person was taken off (D4493), "Outlaw taken off · Ranger" and "Deleted with only Outlaw left in it · Ranger"; the one for an ALL AVAIL input deleted (D4495), "Deleted for ALL AVAIL · Ranger"; and the SXO words on Quals (R7-5), "the Highlight filters, and the SXO group and Manning counters on the Leave War". The red Delete on the posting's cards (D4660) is still to be shown to him.
+build: this job still waits for the joined branch and his word. Drawn and agreed on 28 Dec 26 (D4662): the bell line for the scheduler whose person was taken off (D4493), "Outlaw taken off · Ranger" and "Deleted with only Outlaw left in it · Ranger"; the one for an ALL AVAIL input deleted (D4495), "Deleted for ALL AVAIL · Ranger"; and the SXO words on Quals (R7-5), "the Highlight filters, and the SXO group and Manning counters on the Leave War". The red Delete on the posting's cards (D4660) is approved as drawn, 28 Dec 26 (`red-delete.html` in the same folder).
 
 **The question card's new look is ruled and drawn, not built, on the joined branch:** only "Discard what you typed?" has the dark card, with the old small buttons. So
 [QCARD-BIG-BUTTONS] is step 1 here: the warning is the first three-button card, and both write `AskCard.tsx`, its styles and `InputWindow.tsx`.

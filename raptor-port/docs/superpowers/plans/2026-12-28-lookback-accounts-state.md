@@ -18,6 +18,7 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3. The plan: `2026-12-24-lookback-accounts-f
   then *"the rest as recommended"* (drawings 1, 2 and 4 built as drawn). **All four drawings are answered; only the red Delete card is still to be drawn for him.** Rulings range: D4660 to D4669.
 - **The red Delete's drawing** (D4660): `red-delete.html` beside the four drawings, its pictures `img/*-post-red.png` (part "post" of `shoot.mjs`: the app's own `.abtn.danger`, nothing else changed). A changed page is
   signed again (`node raptor-port/scripts/ask-gate.mjs hold`) and cleared by a fresh helper before he sees it.
+- **The red Delete is approved as drawn:** *"Yes to the new delete button in red and medium"* and *"3 yes"* (28 Dec 26, about 03:35, to chat 624), to https://claude.ai/artifact/VVQaSn6XHaLmj5oHxoL7D1. No drawing waits for him; the Leave War's four posting cards may be built red. He also confirmed jobs 1 to 5 and Medium.
 - **THE NIGHT OF 28 DEC 26, the jobs in order, rough times a guess:** all on this one branch, one builder at a time, checked once at the riskiest tier, FULL.
   1. The question card, one style (plan §1), without the Leave War's files: 1 h. 2. The SXO words (D4662), the LATE line and test (D4494), R7-3 and R7-4 noted as accepted: 30 min.
   3. The delete warning (plan §2b): 1½ h. 4. The lock goes, the refused filer, the bell (plan §2a, §2c), and the Leave War's posting cards in the new style: 2½ h, after 619's word.
