@@ -32,6 +32,7 @@ Nothing was pressed to make this. **Before any walker starts, the host presses t
 - **GRANT Ranger View of 149:** USERS Ranger, the line "149 None · View · Plan", View, Save. With 149 picked, the search finds him under 142's heading, that line alone.
 - **NOTE Fri "one":** 142: Edit Schedule, press the date Fri 17, add " one" at the end of the first existing OVERALL NOTES line, press outside it, ✓ Done (one change). **149 and a new squadron: "+ Note" beside OVERALL NOTES, type, press outside, ✓ Done; then REST on Undo and write down how many steps it made. Where a scenario says "Undo" of such a note, press until the line itself is gone.**
 - **REST:** D: rest the mouse on the arrow and read. P: tap the grey arrow and read the passing note.
+- **The arrows** Undo and Redo stand on Edit Schedule, Inputs, Quals, Leave War and Admin, not on View-only Sched, where a sign-in lands: open one of those pages before REST or a press.
 - **SMALL CHANGE on 149:** PICK 149, USERS Osprey, Suspend.
 - **SIGN and PUBLISH:** open the day by its date, choose CUR CK, SKED CK, PLANNED BY, APPROVED BY (whoever is offered; write down who), Publish day (or Publish AL1).
 - **[149 ACCESS]** = "Can’t undo that, because you’ve changed access on 149 since." **[TAIL]** = "Press Undo again for your older change: a day note."
@@ -347,10 +348,10 @@ Nothing was pressed to make this. **Before any walker starts, the host presses t
 **22. A Saturday's earned leave: published, awarded, amended, withdrawn** ⏱ (O20, A26, A27) · Kestrel, Saber, Osprey, Ranger · D (members narrowed)
 - **Presses:**
   1. Write down the starting OIL of Osprey, Harrier, Ranger. Kestrel, 149, Sat 18: a COMMON PROGRAMME line 0800 to 1700, Osprey. Read OIL. SIGN, PUBLISH. Read OIL.
-  2. Saber, 142: Sat 18 on both schedule pages, All changes, the war's OIL and Balances, the bell. Leave War, Ranger's Sat: Grant OIL 1.5, reason EXTRA. Undo it. Redo it. PICK 149, read its OIL.
+  2. Saber, 142: Sat 18 on both schedule pages, All changes, the war's OIL and Balances, the bell. Leave War, Ranger's Sat 18: Grant OIL, FO (1), reason EXTRA. Undo it. Redo it. PICK 149, read its OIL.
   3. 149, Saber: take Osprey off the line, put Harrier on. Read OIL. SIGN, PUBLISH AL1. Read OIL. Unpublish (both presses). Read OIL and Sat.
   4. Osprey: MY LEAVE. Ranger: MY LEAVE.
-- **EXPECTED:** 1: nothing earned until published; then Osprey's credit, dated Sat 18 (D2, D142). 2: nothing of 149's on 142 anywhere (D2622); Ranger's award reads apart, "awarded" beside "earned", and adds exactly 1.5 (D82, D400, D1392); Undo and Redo move that award alone. 3: the pending change moves no OIL; AL1 moves the day's credit to Harrier; withdrawing AL1 gives Osprey's back and leaves the change waiting (D142, D101). Ranger's award never moves.
+- **EXPECTED:** 1: nothing earned until published; then Osprey's credit, dated Sat 18 (D2, D142). 2: nothing of 149's on 142 anywhere (D2622); Ranger's award reads apart, "awarded" beside "earned", and adds exactly 1 (D82, D400, D1392); Undo and Redo move that award alone. 3: the pending change moves no OIL; AL1 moves the day's credit to Harrier; withdrawing AL1 gives Osprey's back and leaves the change waiting (D142, D101). Ranger's award never moves.
 - **RECORD:** the Unpublish words, both presses (their new look, D4416, is not built).
 - **Picture:** 142's and 149's OIL trackers side by side; the four stages of Osprey and Harrier.
 - **After a reload:** both trackers, Balances, the version chip; start plus earned plus awarded less taken adds up for all three.
@@ -805,11 +806,134 @@ Nothing was pressed to make this. **Before any walker starts, the host presses t
 | 64 | 46, step 3 (the kind changed in the window) |
 | 65 | 23 |
 
-## 9. KEPT OPEN: the day count (pull request 965)
+## 9. The day count, the four mended faults and the quick second tap (chat 614, 27 Dec 26)
 
-It may join before the check. By D4585, on its branch, "new" leaves the app and a day's heading reads "N pending" or the plain History clock. If it joins, its promises are added to the scenarios where a day's heading would show a count: **12, 21, 22, 23, 24, 25 (week of 3 Aug), 26, 28, 30, 31, 42.** Read there, each time: the heading on Edit Schedule, View-only Sched and the board; the count against "To go out"; **142's count while 149 is picked and back**; the count after an Undo. A read of "New to you" stands nowhere in this list, so nothing needs striking.
+Seven scenarios from three blind lists of 27 Dec: Astra (A, 10), a fresh Opus (O, 10) and, on his word, a fresh Fable (F, 8). Each expected line held against its row by the host. The promises: D4585, D4620, D4165, D4166, D4197, D4540, D4308, D4290, D4204.
 
-`>>> 965'S PROMISES GO HERE, each with its ruling's row <<<`
+**COUNT** = the same number of waiting changes in every place that says it: the day's heading on Edit Schedule, the board, the day's ⓘ, View-only Sched's "Working draft", and the lines of "To go out" counted by eye. "**The clock**" = no number, a plain History clock that opens "All changes". The issued face of View-only Sched has the clock alone. A day with no history line yet may show nothing: not a FAIL.
+
+### The day count with two squadrons
+
+**47. Two counts, out and back, and an amendment on one** ⏱ (O1, O4, A1, F4) · Saber · D
+- **Presses:**
+  1. SIGN and PUBLISH Fri 17 on 142 and on 149. 142, board Fri: Cinder on the first COMMON PROGRAMME line; on SODB, start 0750, end 0805 and remark "ROOM 2". COUNT.
+  2. Leave "To go out" open and PICK 149. Board Fri: Merlin's duty line, end 1530. COUNT. PICK 142, COUNT.
+  3. PICK 149, Undo. PICK 142, COUNT, Undo once, COUNT, Redo, COUNT.
+  4. 142: SIGN all four, do not publish. PICK 149, Redo, SIGN, Publish AL1, read ⓘ. PICK 142: the four names; COUNT; Publish AL1; read ⓘ. Undo. COUNT. PICK 149, COUNT.
+- **EXPECTED:** 1: 3 (the man, the times together, the words: D4165). 2: 149 reads 1, no line of 142's in any window (D2622); 142 still 3. 3: 149 the clock; 142 reads 3, 2, 3 (D2593). 4: 149's AL1 says 1 item, then the clock; 142's names still stand (D103); its AL1 says 3 (D4165, issued amendments keep their number); 149 stays at AL1.
+- **RECORD:** 142 after the Undo of its AL1: the version, the number, the four sign-off boxes.
+- **Picture:** 142's Fri before and after the visit to 149, names in sight.
+- **After a reload:** versions and counts as left, both squadrons.
+- **Catches:** one squadron's publish, Undo or pick moving the other's number, names or version. **Lessons:** 1, 53, 63.
+
+**48. Whose change was it** ⏱ (O3, A2, A3, F1, F2) · Saber, then Kestrel · D
+- **Presses:**
+  1. Saber, PICK 149, Leave War, JUL, Auto-approve ticked: drag Condor's Thu 16 to Fri 17, remark "Trip", LL. Then his Sun 19, "Trip", LL. Raven: Wed 15, "Trip", LL; Fri 17, "Trip", LL. SIGN and PUBLISH Wed 15 and Fri 17.
+  2. Inputs, List, All dates: Condor's 16 to 17, last day Thu 16, Save. COUNT Fri; read who and when.
+  3. Kestrel, Leave War, JUL: drag Condor's Thu 16 to Sun 19, Delete (confirm). Drag Raven's Wed 15 to Fri 17, Remarks "Family", close by ✕.
+  4. COUNT Fri and Wed; press each line. Undo once, read; Redo. Saber: 142's Fri.
+- **EXPECTED (D99, D4165):** 2: 1, naming Saber. 4: Fri 2: Condor's line still names Saber with Saber's time, never Kestrel or nobody; Raven's says Family and names Kestrel. Wed 1, Family, Kestrel. No new leave on Thu 16 for Raven. Undo puts Trip back on both of Raven's, Redo Family on both. 142: no number (D2622).
+- **RECORD:** where each press lands.
+- **Picture:** Fri's "To go out" in step 4.
+- **After a reload:** the same names, times and remarks.
+- **Catches:** one press over several days or leaves naming the wrong man, or nobody. **Lessons:** 25, 33, 63.
+
+**49. Posted out beside another change** ⏱ (O2, A5, F3) · Saber · D
+- **Presses:**
+  1. PICK 149, board Fri 17: "+ Item" on COMMON PROGRAMME, STORES 1600 to 1700, ALL AVAIL. Open its number: Gannet and Osprey are in it. SIGN, PUBLISH.
+  2. Inputs, "+ Input": Meeting, Gannet and Osprey, Fri 17, 1600 to 1700, Add. COUNT.
+  3. Leave War, JUL, Gannet's Thu 16, more choices, Post out, Overseas Sqn, PO from Thu 16. COUNT. PICK 142, read Fri; PICK 149, COUNT.
+  4. Gannet's posting sheet, "Undo post out". COUNT.
+- **EXPECTED (D4620, "whatever changed them"; D2328):** 2: 1, one line naming both. 3: a line of its own says who STORES stands for, Gannet gone from it; 142 shows nothing of it (D2622). 4: 1 again.
+- **RECORD:** step 3's number, and whether his name also left the meeting.
+- **Picture:** "To go out" after step 3.
+- **After a reload after step 3:** the same lines.
+- **Catches:** a man gone from ALL AVAIL with no line of his own. **Lessons:** 25, 63.
+
+**50. ALL AVAIL re-timed, each squadron with its own people** ⏱ (O7, A7, F6) · Saber · D
+- **Presses:**
+  1. 142, board Fri 17: STORES 1100 to 1200, ALL AVAIL. SIGN, PUBLISH. PICK 149, Fri 17: STORES 1600 to 1700, ALL AVAIL, and PLANNING 1800 to 1900, Osprey. Write down the names behind each. SIGN, PUBLISH.
+  2. 149: STORES to 1630 to 1730. COUNT, its window. Then 1800 to 1900. COUNT, its window. PICK 142, COUNT.
+  3. 142: STORES to 1130 to 1230. COUNT, its window. PICK 149, COUNT; then back to 1600 to 1700, COUNT.
+- **EXPECTED (D4620):** wherever the window's people are the same as published: 1. Wherever they differ: 2, the second line naming who left and who joined. At 1800 Osprey leaves it. Never a name of the other squadron (D2622). Back at 1600: the clock.
+- **Picture:** the two lines beside the window at 1800.
+- **After a reload:** the same.
+- **Catches:** a crowd worked out for the wrong squadron after a pick. **Lessons:** 9, 25, 63.
+
+**51. Who may read each count** ⏱ (O5, A4, F5) · Saber sets up; Osprey, Ranger, Hunter · D (members narrowed)
+- **Presses:**
+  1. Saber: SIGN and PUBLISH Fri 17 on both. 142: NOTE Fri "HOME". 149: Merlin's duty line, end 1530 and remark "NORTH". GRANT Ranger View of 149 and Hunter Plan of 149.
+  2. Osprey: View-only Sched, Fri: the heading; choose the Working draft; press the count, a line, the clock.
+  3. Ranger: the same on 142; leave the changes window open and PICK 149; the same there. PICK 142.
+  4. Hunter: PICK 149, Edit Schedule, COUNT; "+ Note" on Fri with words; COUNT. The badge (member view): Fri. Back.
+- **EXPECTED:** the issued face: the clock alone (D4585). The Working draft: 1 on 142, 2 on 149, opening "To go out" with that squadron's lines only (D4585, D2622, D4222). Osprey and Ranger can change nothing (D2381). Hunter: 2, then 3, his line naming him (D2201, D99); in the member view 149 is read only (D2253), and he can edit again after.
+- **RECORD:** which face a day stands on after a pick; what the open window does at the pick.
+- **Picture:** Osprey's and Ranger's 149 lists, side by side.
+- **After a reload:** 142 reads 1, 149 reads 3.
+- **Catches:** a number hidden from, or wrong for, one kind of reader; another squadron's lines shown. **Lessons:** 1, 12, 33.
+
+**52. The units on 149: a setting, a man's own hours, one desk** ⏱ (O6, O10, A6, A8, F7) · Saber, then Hunter · D
+- **Presses:**
+  1. Saber: SIGN and PUBLISH Thu 16 on both. PICK 149: Logic, the flight brief before take-off, 140 to 120. COUNT Thu. PICK 142: COUNT Thu; read Logic. PICK 149, put it back, COUNT.
+  2. GRANT Hunter Plan of 149. Hunter, PICK 149: Inputs, "+ Input", LL, Osprey, Condor and Gannet, Wed 15 all day, No document. SIGN and PUBLISH Wed 15. On Edit Schedule's Unavailable give Condor alone 0800 to 1200. COUNT; press the line. PICK 142 and back, COUNT.
+  3. 149, Tue 14: SIGN, PUBLISH. On the SDO desk add Osprey beside Kestrel, then take Kestrel off. COUNT.
+  4. Thu 16, board: HK's take-off and landing both ten minutes later; then Kestrel into Osprey's seat. COUNT.
+- **EXPECTED:** 1: 1 on 149, naming who changed it (D4205, D4208); 142 the clock and 140 (D2622); then the clock. 2: 1, "his own now", the others still all day (D4540). 3: 2, unless both stand in one list, when it is one replacement: RECORD which, word for word (D4166, D4308). 4: 2, the second "Osprey → Kestrel" on one line (D4165, D4166).
+- **RECORD:** any further line, word for word (a warning counts by itself, D4205).
+- **Picture:** Condor's line beside his hours; step 4's list.
+- **After a reload:** the same numbers.
+- **Catches:** double counting, or one squadron's setting waiting on the other's published day. **Lessons:** 25, 32, 63.
+
+### On a phone
+
+**53. The quick second tap** (O8, O9, A9, A10, F8) · Saber · P (WebKit for the plain taps; touch in the installed Chrome for a finger held down)
+- **QUICK** = tap box B; within 0.4 s of lifting, finger down on box C, held 0.4 s, lifted; then type without tapping again.
+- **Presses:**
+  1. 142, Edit Schedule, Thu 16, first wave's title: type SC over it. QUICK: VL's mission, then RU's callsign; type ZZ. Tap outside.
+  2. PUBLISH Fri 17. Fri: ten pairs of boxes, plain fast taps 0.15 to 0.5 s apart, on programme lines, notes and duties, both orders; type a letter each time.
+  3. Board Fri 17: rename SODB "CHECK", then QUICK: its start, then its end; type 0805. ✓ Done.
+  4. PICK 149, Fri: step 1 on HK's mission and callsign. Once let the second finger slide into a scroll.
+- **EXPECTED (two places that must agree: what was typed, and the box after a reload):** the caret and every letter in the second box at the first try, the first box unchanged; the wave is SC (D4459); week and board agree; a scroll leaves nothing typed and the page is not stuck; nothing typed on 149 stands on 142 (D2838).
+- **Picture:** the frame 100 ms after each second lift, caret in sight.
+- **After a reload:** every letter kept, on both squadrons.
+- **Catches:** a lost tap, or letters in the wrong box. **Lessons:** 2, 20, 28, 30.
+
+### Read also in the scenarios marked ⏱
+
+- **12,** after step 4's Undo: the heading and "To go out" agree, whatever they say.
+- **21,** step 3: 142 reads 1, Cinder's line naming Saber; 149 the clock. A draft day has no number.
+- **22,** step 3: 1, Harrier for Osprey on one line (D4166); after AL1 the clock; 142 none. RECORD the withdrawal's number.
+- **23,** step 4: RECORD 149's number and line after the holiday; 142's Wed gains none.
+- **24:** no number before either publish, the clock after. RECORD whether "Later" adds one.
+- **25:** the week of 3 Aug has draft days: no number.
+- **26,** after midnight: Fri's one line names Osprey; RECORD who is named as having done it.
+- **28:** Fri's number and line are unchanged by the new Osprey; Mon 13 shows none.
+- **30:** 149's Thu reads 1, naming Osprey; Ranger sees it on the Working draft only; 142 the clock.
+- **31:** after publishing, change one remark: 1 on 150 only.
+- **42,** step 4: Ace for Blade is one line; Undo and Redo move it by one. RECORD whether the Logic value adds one.
+
+**Left out, with the reason:** leave handed to another squadron, and a man posted to another squadron: no screen does either today (all three lists; `cannot-happen-today.md`, `shared-entry`, `man-moved`). In-time and traffic lines, sorts, plan switches and templates: walked on one squadron with pull request 965, and nothing in them reads the squadron. O1's hidden warning: 965's own walk. The open reading of D4165 (leave and a job at one hour, 3 pending) is left open.
+
+## 9a. The twelve orders as sent (his go, 27 Dec 26: 12 first walkers, not 18)
+
+Every scenario of §3's eighteen parts and the seven above, once. The minutes are estimates.
+
+| Order | Scenarios | Size | Min |
+|---|---|---|---|
+| W1 | 12, 11, 15, 47 | D | 36 |
+| W2 | 37, 41, 38, 36 | D, 36 P | 40 |
+| W3 | 8, 10, 19, 16, 26 | D, 16 and 26 late clock | 41 |
+| W4 | 7, 6, 20, 30, 31 | D | 42 |
+| W5 | 21, 22, 49, 50 | D | 40 |
+| W6 | 23, 24, 33, 51 | D | 35 |
+| W7 | 39, 40, 4, 5, 9 | D | 45 |
+| W8 | 18, 46, 48, 52, 13d | D | 44 |
+| W9 | 25, 44, 42, 35 | D | 45 |
+| W10 | 28, 27, 29, 32, 17 | D | 40 |
+| W11 | 53, 2, 43, 13p, 14p, 34p | P | 44 |
+| W12 | 1, 3, 14d, 45, 34d | D | 36 |
+
+W1 and W2 go first. Second walks, by Astra on his PC: S2 (with 47), S4, S1, S7, then S5, S3, S8.
 
 ## 10. Not covered
 
