@@ -126,11 +126,13 @@ project('his word covers what the branch held when it was refused, through a mer
 })
 
 /* ---------- git's answers, got together and kept (the guard's, plan-gate-ahead.mjs) ---------- */
+// what is kept between two calls stands in the store as JSON: by way of JSON the test meets it as the program does
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the round trip is what is tested, not a copy
 const plain = (r) => JSON.parse(JSON.stringify(r))
 /** The count made with what was kept, held against the count made afresh: { r, kept, started }, how many times git was started for it. */
 const both = async (p, was) => {
   const { ahead } = await import('./plan-gate-ahead.mjs'), a = await ahead(p.dir, 'main', 'HEAD', was), r = C.count(p.dir, 'main', 'HEAD', { own: true, ask: a.ask })
-  assert.deepEqual(plain(r), plain(C.count(p.dir, 'main', 'HEAD', { own: true }))); return { r, kept: JSON.parse(JSON.stringify(a.keep())), started: a.started() }
+  assert.deepEqual(plain(r), plain(C.count(p.dir, 'main', 'HEAD', { own: true }))); return { r, kept: plain(a.keep()), started: a.started() }
 }
 /** Every answer kept made false: whoever still goes by one counts wrong. */
 const spoilt = (kept) => ({ ...kept, answers: kept.answers.map(([k]) => [k, { status: 0, out: '' }]) })
@@ -153,7 +155,7 @@ project('no answer is kept that names a branch, nor one that failed; answers of 
 })
 project('the multi-squadron line, counted with what was kept, is counted the same', async (p) => {
   const { ahead } = await import('./plan-gate-ahead.mjs'), line = p.save({ [STORE]: more(300) }); p.at = T0 + 5 * DAY; p.save({ [PERMS]: more(60) }); let was
-  for (let i = 0; i < 3; i++) { const a = await ahead(p.dir, 'main', 'HEAD', was), said = C.count(p.dir, 'main', 'HEAD', { own: true, line, ask: a.ask }); assert.deepEqual(plain(said), plain(C.count(p.dir, 'main', 'HEAD', { own: true, line }))); was = JSON.parse(JSON.stringify(a.keep())); p.save({ [AUTH]: more(10 + i) }) }
+  for (let i = 0; i < 3; i++) { const a = await ahead(p.dir, 'main', 'HEAD', was), said = C.count(p.dir, 'main', 'HEAD', { own: true, line, ask: a.ask }); assert.deepEqual(plain(said), plain(C.count(p.dir, 'main', 'HEAD', { own: true, line }))); was = plain(a.keep()); p.save({ [AUTH]: more(10 + i) }) }
 })
 
 /* ---------- the step ---------- */
