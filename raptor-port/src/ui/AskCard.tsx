@@ -197,12 +197,14 @@ export function eatAnswerTwin(stood?: (e: PointerEvent) => boolean): void {
    changed the day behind): the app's one list says when a thing that took the page away was closed by a press in it, a card, a question
    sheet, a window with a shade */
 onAnswered(() => eatAnswerTwin())
-/** the eater above ended now, whatever is left of its half second — module state that outlives a page, so the test
- *  set-ups end it between tests (test-support/msq-guard-testkit.ts guardTeardown; the OIL test file's afterEach): a test
- *  ending on an answer must never eat the next test's first press (G1-fix3 item 5 — the third reads' Opus F3) */
+/** for the tests alone: the eater above and the rest of a press being eaten (`swallowRest`) ended now, whatever is left of
+ *  their time — module state that outlives a page, so it is ended after every test (testing/press-eaters.ts): a test ending
+ *  on an answer, or on a press off a card, must never eat the next test's first press (G1-fix3 item 5 — the third reads'
+ *  Opus F3) */
 // eslint-disable-next-line react-doctor/only-export-components -- the eater's own off switch, beside the eater whose state it ends (answerOff lives only here)
 export function resetAnswerTwin(): void {
   answerOff?.()
+  restOff?.()
 }
 
 /* NOTHING MOVES BEHIND A QUESTION BEFORE HIS ANSWER (G1-fix2 item 14 — the full check's C-G07(i) on a desktop and a phone,

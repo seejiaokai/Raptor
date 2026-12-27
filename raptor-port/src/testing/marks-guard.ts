@@ -7,6 +7,7 @@
 import { HOOKS } from '../engine/hooks'
 import { markOrphans } from '../engine/markcheck'
 import { installFastAttrQsa } from './fast-attr-qsa'
+import './press-eaters' // a press a test left half eaten never eats the next test's first click
 
 /* every test file of both suites gets the stand-in browser's faster attribute search — jsdom only, the app's code
    unchanged ([TEST-DIET], D3905: src/testing/fast-attr-qsa.ts says why and how it is proved) */
