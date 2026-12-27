@@ -218,15 +218,40 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     typesErr.current = err && leaving.current ? err : ''
     showProblem(err ?? '')
   }
-  const typesBack = () => {
-    // a box still holding what is being typed: saved (or refused) first, as a press that leaves
+  /* a box still holding what is being typed: saved (or refused) first, as a press that leaves */
+  const leaveBox = () => {
     const a = document.activeElement as HTMLElement | null
     if (a && a.tagName === 'INPUT' && a.closest('[data-testid="event-types-sheet"]')) { leaving.current = true; a.blur() }
+  }
+  const typesBack = () => {
+    leaveBox()
     const hold = presets && !!typesErr.current && !closingForDoor()
     leaving.current = false
     typesErr.current = ''
     if (hold) return
     if (presets) onClose(); else setView('event')
+  }
+  /* DONE ADDS WHAT WAS TYPED (his D4622, 27 Dec 26 — [LW-SILENT-DROPS]: a preset typed but not added with ＋ was gone without
+     a word). As ＋ does: refused, the window stays and says why, the row as typed; no name typed, nothing to add, and Done
+     closes. A rename refused by this same press comes first — it holds the window with ITS reason (typesBack), the typed
+     preset left waiting. Back on the event the new preset wears the just-added ring for its six seconds. */
+  const addTyped = useRef<() => string | null>(() => null)
+  const [added, setAdded] = useState('')
+  useEffect(() => {
+    if (!added) return
+    const t = setTimeout(() => setAdded(''), ADDED_MS)
+    return () => clearTimeout(t)
+  }, [added])
+  const typesDone = () => {
+    leaveBox()
+    if (!(presets && typesErr.current)) {
+      const was = getState().eventDefs.length
+      const err = addTyped.current()
+      if (err) { setProblem(err); return }
+      const defsNow = getState().eventDefs
+      if (defsNow.length > was) setAdded(defsNow[defsNow.length - 1]!.name)
+    }
+    typesBack()
   }
 
   // THIS event's own tag (owner, 18 Aug 26 — "I don't want u to save it as a
@@ -385,7 +410,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               only head control and closes the window: THE COORDINATOR'S READING — "‹" is that window's ✕, so it is the
               window's own guarded close (his D3413 140 A: ✕ asks on every window), which asks at two boxes and closes by the
               window's own close, typesBack. Opened from an event it goes back to the event, the event's draft kept: it asks
-              only for the add row's own count, the card at "‹". "Done" stays quiet (a Cancel, D3413 140 A) */}
+              only for the add row's own count, the card at "‹". "Done" asks nothing: it adds what was typed (his D4622) */}
           {presets
             ? <SheetX testid="types-back" label="Back" glyph="‹" />
             : (
@@ -459,13 +484,13 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               </button>
             </div>
           ))}
-          <AddType onProblem={setProblem} onCount={setAddBoxes} />
+          <AddType onProblem={setProblem} onCount={setAddBoxes} addTyped={addTyped} />
         </div>
         <div className="bidsheet-row">
-          <button className="dchip" data-testid="types-reset" onClick={() => resetEventTypes()}>
+          <button className="dchip plain ev-reset" data-testid="types-reset" onClick={() => resetEventTypes()}>
             Reset to standard
           </button>
-          <button className="dchip approve" data-testid="types-done" onClick={typesBack}>
+          <button className="dchip approve" data-testid="types-done" onClick={typesDone}>
             Done
           </button>
           {problem && <span className="note warn" data-testid="event-problem">{problem}</span>}
@@ -492,7 +517,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
           <button
             // eslint-disable-next-line react-doctor/no-array-index-as-key -- a preset is picked by its place in the list (the pick holds that index), and the list is not changed while this view is up — Edit presets is a view of its own
             key={i}
-            className={`evchip ${d.kind}${pick === i ? ' on' : ''}`}
+            className={`evchip ${d.kind}${pick === i ? ' on' : ''}${added !== '' && d.name === added ? ' evnew' : ''}`}
             data-testid={`event-quick-${i}`}
             aria-pressed={pick === i}
             onClick={() => pressPreset(i)}
@@ -668,8 +693,16 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   )
 }
 
+/** How long a preset Done has just added wears its ring — the app's just-added mark's six seconds (D860). */
+const ADDED_MS = 6000
+
 /** The add-a-type row, its own small state so the name field clears on add. */
-function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCount: (n: number) => void }) {
+function AddType({ onProblem, onCount, addTyped }: {
+  onProblem: (s: string) => void
+  onCount: (n: number) => void
+  /** what Done calls (his D4622): adds the row as typed; the reason if refused, null if added or no name was typed */
+  addTyped: { current: () => string | null }
+}) {
   const [name, setName] = useState('')
   const [short, setShort] = useState('')
   const [kind, setKind] = useState<EventKind>('off')
@@ -678,6 +711,10 @@ function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCou
   // eslint-disable-next-line react-doctor/no-prop-callback-in-effect -- the guard's count (G1-1): the window's one count adds this add row's boxes to the event's, and the boxes live only here; handed up before paint so a door pressed next reads them
   useLayoutEffect(() => { onCount(boxes) }, [boxes, onCount])
   useLayoutEffect(() => () => onCount(0), [onCount])
+  useLayoutEffect(() => {
+    addTyped.current = () => (name.trim() ? addEventType(name, kind, short) : null)
+    return () => { addTyped.current = () => null }
+  }, [addTyped, name, kind, short])
   const add = () => {
     const err = addEventType(name, kind, short)
     if (err) return onProblem(err)

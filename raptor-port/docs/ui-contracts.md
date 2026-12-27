@@ -8721,7 +8721,10 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   under a preset, beside **On grid** — the short form, suggested from the preset or the name and his to type over (once
   typed it is no longer re-suggested); a **Kind** row — Public holiday, Off day, No leave, Work, Note — only under
   "Other…". This day / A range, the merge choice, the calendar, Save, Move and Delete are as they were. The header's
-  button reads **Edit presets**; its view gives each preset a short-form box.
+  button reads **Edit presets**; its view gives each preset a short-form box. **Done there also adds a preset typed but not
+  added with ＋** (his D4622, 27 Dec 26): refused, the window stays and says why, as ＋ does; no name typed, it closes and the
+  rest of the add row goes; back on the event the new preset wears the just-added ring (`.evnew`, D860) for six seconds.
+  "‹", Escape and a tap outside still ask at two boxes. Pins: `ui/eventsheet-done-adds.test.tsx`.
 - **Opening an event never changes it.** A preset is lit only when its NAME matches the text AND its kind is the event's
   real kind; anything else — a name of its own, a "PH" someone tagged Off day, an event whose preset was since renamed,
   re-kinded or deleted — opens on "Other…" with its real kind lit. A Save with nothing changed writes the same text, tag
@@ -13598,6 +13601,10 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   ringed with the just-added ring for six seconds (`ui/cellring.ts`, D860), and the slim bar at the foot — "● Approvals ·
   15 pending · 3 new · Back ▴ · ✕" — on a desktop as on a phone; Back opens the tab as he left it; ✕ drops the bar (he has
   left Approvals). A man with no row on the grid (a SANS man while SANS is off the war) opens his person window instead.
+- **The Move bar beside the slim bar** (his D4621, 27 Dec 26): while the slim bar is up the grid's Move bar, an event's too,
+  never covers it nor is covered: on a phone it stands 8 above it, on a desktop from 1100 wide it ends before the slim bar
+  begins, in a narrower window it stands above it. With no slim bar it keeps its place, 14 above the foot. The rule is in
+  `approvals.css`; pins: `e2e/movebar-leavewar.spec.ts`.
 - **The bell's war lines (D1142, D1214, D1216, D1422, D769):** "Your leave · Mon 19 – Wed 21 Jan · LL approved · Saber"
   (refused, back to pending, put back to a bid, moved to …, deleted, added and approved, bid moved to …, bid deleted);
   "Leave War · 1 Apr – 30 Jun · bidding open · Saber" (one live line a stretch; "bidding closed · its dates ended" with no

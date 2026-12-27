@@ -244,6 +244,14 @@
   &:has([data-testid="appr-slim"]) .bidsheet:not(.full):not(.fullpage) { bottom: 74px; max-height: calc(100vh - 132px); max-height: calc(100dvh - 132px); }
   /* (on a phone the bar is 10 above the foot and 46 tall — M13 — so a window stands 8 above it the same way) */
   &:has([data-testid="appr-slim"].ph) .bidsheet:not(.full):not(.fullpage) { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); max-height: calc(100vh - 122px); max-height: calc(100dvh - 122px); }
+
+  /* …AND THE GRID'S MOVE BAR SHARES THE FOOT WITH IT (his D4621, 27 Dec 26; the drawing docs/mock/2026-12-27-lw-move-bar/): a
+     move begun from Approvals raised the Move bar under this one — on a phone Confirm could not be pressed, on a desktop
+     Cancel was hidden. A phone: 8 above it, as a window stands. A desktop: side by side, the Move bar ending before the
+     slim bar's left edge (the slim bar is centred, about 440 wide); a window too narrow for the two: above it. */
+  &:has([data-testid="appr-slim"].ph) .mv-banner { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  @media (min-width: 1100px) { &:has([data-testid="appr-slim"]:not(.ph)) .mv-banner { width: calc(50% - 232px); } }
+  @media (max-width: 1099.98px) { &:has([data-testid="appr-slim"]:not(.ph)) .mv-banner { bottom: 74px; } }
 }
 /* …AND WHILE THE PC'S PAGE IS UP THE WINDOW KEEPS NO PAD BELOW IT (as body.lw-bal-on, balances.css): Raptor's body keeps a
    120px bottom pad under every page (scheduler.css), and the window would scroll by that much behind a page fitted to the

@@ -88,6 +88,14 @@
   box-shadow: 0 0 0 2px rgba(255, 255, 255, .14);
   color: var(--ink);
 }
+/* THE PRESET DONE HAS JUST ADDED (his D4622): the app's one just-added mark — the plain blue ring, no glow (D860), on the
+   chip's own edge for six seconds, its last half-second a fade; steady for a reader who asked for less motion. The class
+   itself goes when the time is up (EventSheet.tsx). */
+.bidsheet .evchip.evnew { box-shadow: 0 0 0 2px #1E86FF; animation: evnewring 6s ease-out 1 forwards; }
+@media (prefers-reduced-motion: reduce) { .bidsheet .evchip.evnew { animation: none; } }
+/* "Reset to standard" wears the sheets' quiet chip (.dchip.plain) at the size it had as a bare browser button, whose edge
+   was 2px (D487): one more pixel of padding each side for the 1px edge. */
+.bidsheet .dchip.plain.ev-reset { padding: 8px 17px; }
 .bidsheet .evchip.off.on { background: rgba(74, 201, 126, .24); color: #BFF0D2; border-color: rgba(74, 201, 126, .85); }
 .bidsheet .evchip.free.on { background: rgba(180, 190, 200, .22); color: #E6EBEF; border-color: rgba(180, 190, 200, .85); }
 .bidsheet .evchip.nolv.on { background: rgba(242, 139, 46, .24); color: #FBDDBC; border-color: rgba(242, 139, 46, .9); }
@@ -310,3 +318,5 @@
 }
 
 }
+/* (a keyframes rule cannot sit inside the scoped block: the just-added ring of `.evchip.evnew`, above) */
+@keyframes evnewring { 0%, 90.83% { box-shadow: 0 0 0 2px #1E86FF; } 100% { box-shadow: 0 0 0 2px rgba(30, 134, 255, 0); } }
