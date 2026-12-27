@@ -156,6 +156,15 @@ test('one answer that fails is not read, never a problem and never done; and it 
   }
   assert.equal((await judged(asked({}, async () => { throw new Error('offline') }))).result, 'waiting')
 })
+test('a link run asked for again is read again, by its own attempt', async () => {
+  let attempt = 1; const good = github()
+  const a = asked({
+    'pages.yml': async p => { const l = JSON.parse(await good(p.split(' '))); l.workflow_runs[0].run_attempt = attempt; return JSON.stringify(l) },
+    'run view': p => (p.includes('--attempt 1 ') ? '[early-link] not proved (2 its record: no record)' : p.includes('--attempt 2 ') ? LOG.replaceAll(LATER, M) : null),
+  })
+  assert.notEqual((await judged(a)).result, 'live'); attempt = 2
+  assert.equal((await judged(a)).result, 'live')
+})
 test('a long list of files is read page by page, and one cut short is no list', async () => {
   const some = (n, name) => Array.from({ length: n }, (_, i) => ({ filename: name + i + '.md' })), body = files => JSON.stringify({ commit: { committer: { date: '2026-12-24T17:13:00Z' } }, files })
   assert.equal((await asked({ [M + '?page=2']: body(some(7, 'b')), ['/commits/' + M]: p => (p.endsWith('/status') ? github()(p.split(' ')) : body(some(300, 'a'))) }).facts()).files.length, 307)
@@ -315,7 +324,7 @@ test('it speaks only when something changed', async () => {
 
 /* THE LINK BEFORE MAIN'S OWN CHECKS (28 Dec 26, [MAIN-REPEAT-RUN]): a merge its pull request tested file for file is published at once
    (ci/early-link.mjs), and main's repeat of the checks ends later. Every state of the link against every state of the repeat */
-const early = (over = {}) => ({ ...done(M, '17:14', '17:16'), published: M, holds: true, ...over })
+const early = (over = {}) => ({ ...done(M, '17:14', '17:16'), event: 'push', published: M, holds: true, ...over })
 const LINKS = {
   'not published': { link: [] }, 'published, not served': { link: [early()], served: 'the old page' }, served: { link: [early()] },
   unread: { link: [early({ published: undefined, holds: false })] }, failed: { link: [early({ conclusion: 'failure', published: null, holds: false })] },
@@ -345,11 +354,47 @@ test('the link shows a merge whose own repeat failed: a problem at once, though 
   const red = [run(LATER, 'in_progress', null, '17:29'), run(M, 'completed', 'failure', '17:13', '17:30')]
   says({ checks: red, link: [early()], tip: LATER }, 'problem', 'checks', 'bad', /its own repeat ended in failure; the link already shows it/)
   says({ checks: red.map(r => (r.conclusion ? { ...r, conclusion: 'timed_out' } : r)), link: [early()], tip: LATER }, 'problem', 'checks', 'bad', /timed_out/)
-  // no link served yet, or a later run that holds it and passed: as before
+  // no link served yet: as before
   says({ checks: red, link: [early()], served: 'the old page', tip: LATER }, 'waiting', 'checks', 'wait', /running/)
-  says({ checks: [done(LATER, '17:29', '17:33'), red[1]], link: [early()], tip: LATER }, 'live')
+  // a later merge that puts it right has passed, but the link still shows the one that failed; then the link shows the later one
+  const mended = { checks: [done(LATER, '17:29', '17:33'), red[1]], tip: LATER }, later = { ...done(LATER, '17:33', '17:34'), event: 'workflow_run', published: LATER, holds: true }
+  says({ ...mended, link: [early()] }, 'problem', 'checks', 'bad', /its own repeat ended in failure; the link already shows it/)
+  says({ ...mended, link: [{ ...later, status: 'in_progress', conclusion: null, published: null, holds: false }, early()] }, 'problem')
+  says({ ...mended, link: [later, early()] }, 'live')
   // asked for again, it is no longer ended
   says({ checks: [run(M, 'in_progress', null, '17:13')], link: [early()] }, 'waiting', 'checks', 'wait', /running/)
+})
+test('LIVE is said only of a version that passed: one shown early waits for its own green run, or for the checked version to take its place', () => {
+  const taken = [done(LATER, '17:20', '17:33'), run(M, 'completed', 'cancelled', '17:13', '17:20')]
+  says({ checks: taken, link: [early()], tip: LATER }, 'waiting', 'GitHub link', 'wait', /the checked version is still to come/)
+  says({ checks: taken, link: [{ ...done(LATER, '17:33', '17:34'), event: 'workflow_run', published: LATER, holds: true }, early()], tip: LATER }, 'live')
+  says({ checks: [done(M, '17:13', '17:30')], link: [early()] }, 'live')
+  // this merge passed; then a later one came on the link early, and failed: what the link shows did not pass
+  const over = { ...early({ created: at('17:31'), updated: at('17:32') }), published: LATER }, first = { ...done(M, '17:30', '17:31'), event: 'workflow_run', published: M, holds: true }
+  says({ checks: [run(LATER, 'completed', 'failure', '17:31', '17:33'), done(M, '17:13', '17:30')], link: [over, first], tip: LATER }, 'problem', 'checks', 'bad', /438637c1a.* ended in failure; the link already shows it/)
+  // the one that wrote last is the one shown, whatever order they were started in
+  says({ checks: [done(LATER, '17:14', '17:15'), run(M, 'completed', 'failure', '17:13', '17:30')], link: [{ ...done(LATER, '17:15', '17:16'), event: 'workflow_run', published: LATER, holds: true }, early({ updated: at('17:18') })] }, 'problem')
+  says({ checks: [done(M, '17:13', '17:30')], link: [early({ created: at('17:32'), updated: at('17:33'), published: undefined, holds: false }), early()] }, 'waiting', 'GitHub link', 'unread', /could not be read/)
+})
+test('a run whose answer is not whole is not read, never taken for one still going', () => {
+  for (const odd of [{ status: undefined }, { status: 'queued', conclusion: 'cancelled' }, { status: 'paused' }, { status: 'completed', conclusion: null }, { status: 'completed', conclusion: 'fine' }]) {
+    const it = { ...run(M, 'in_progress', null, '17:13'), ...odd }
+    says({ checks: [it], link: [early()] }, 'waiting', 'checks', 'unread', /could not be read/); assert.equal(judge(live({ checks: [it], link: [early()] })).onLink, false)
+    says({ guard: [it] }, 'waiting', 'notes check', 'unread', /could not be read/)
+    says({ link: [it] }, 'waiting', 'GitHub link', 'unread', /could not be read/)
+  }
+})
+test('a later merge\'s early update that failed is no problem of this merge: its own green run will publish', () => {
+  const none = { ...done(M, '17:30', '17:31'), event: 'workflow_run', published: null, holds: false }, failed = { ...run(LATER, 'completed', 'failure', '17:31', '17:33'), event: 'push', published: null, holds: false }
+  says({ now: at('17:35'), tip: LATER, checks: [run(LATER, 'in_progress', null, '17:31'), done(M, '17:13', '17:30')], link: [failed, none] }, 'waiting', 'GitHub link', 'wait', /later merge/)
+})
+test('a later merge that takes over the repeat after the link came early starts the clock again, as it does without the early link', async () => {
+  const cancelled = run(M, 'completed', 'cancelled', '17:13', '17:33'), later = { ...done(LATER, '17:54', '17:56'), event: 'workflow_run', published: LATER, holds: true }
+  for (const link of [[early()], []]) {
+    const r = await looped(now => live({ now, tip: now < at('17:33') ? M : LATER, link: now < at('17:16') ? [] : now < at('17:56') ? link : [later, ...link],
+      checks: now < at('17:33') ? [run(M, 'in_progress', null, '17:13')] : now < at('17:54') ? [run(LATER, 'in_progress', null, '17:33'), cancelled] : [done(LATER, '17:33', '17:54'), cancelled] }), { stop: 30 })
+    assert.equal(r.code, 0, r.said.at(-1))
+  }
 })
 test('the notes check and Vercel must be done before the link is spoken of as done', () => {
   const repeat = { checks: [run(M, 'in_progress', null, '17:13')], link: [early()] }
