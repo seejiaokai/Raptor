@@ -26,7 +26,7 @@ import { unitRows, seedUnitRow, homeOn, unitRowsBefore, unitRowsAfter, unitById,
 import { trackerWaitsOn } from '../tracker/undo-bridge.js'
 import { setDescribeUnits } from '../undo/describe'
 import { store } from '../engine/hooks'
-import { deletedRestoreProblem } from './person-delete'
+import { deletedRestoreProblem, onlyHisAwardBack } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
   restoreMark,
@@ -1261,6 +1261,7 @@ export function installGlobalUndo(): void {
     /* [POST-OUT-OUTCOMES]: a step that would put a deleted man back is passed over, never taken (person-delete.ts) */
     /* the direction and the step's module: a war step's Redo is judged by the leave it adds (person-delete.ts) */
     deadRefusal: (changes, dir, entry) => deletedRestoreProblem(changes as any, dir, entry?.scope?.module, entry?.type),
+    deadByAward: (changes, dir, entry) => onlyHisAwardBack(changes as any, dir, entry?.scope?.module, entry?.type),
     /* step K8: an Undo or Redo that would change the squadron in view, asked of the guard before its step (above) */
     squadronRefusal,
     /* D148 — the refusal says who: the callsign he goes by (a rename moves nothing, so it is read live) */

@@ -10,16 +10,18 @@ import { notify } from '../../state/store'
 import { deletePerson } from '../../state/person-delete'
 import { undoMark } from '../../undo'
 import { deletedSince } from '../../engine/people'
+import { postOut, runPoOutcomes } from '../sync'
 import { makeWar } from '../engine'
 import { fileAbsence } from '../testkit'
-import { awardsOnDay, getState, loadWars, selectWar, setDayAward, setWarDeletedProbe } from '../state/store'
+import { awardsOnDay, clearRecordById, getState, loadWars, selectWar, setDayAward, setWarDeletedProbe } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { Matrix } from './Matrix'
 import { PHONE_QUERY } from './phone'
+import { resetAnswerTwin } from '../../ui/AskCard'
 
 useMsqWorld()
 const pointed = document.elementFromPoint
-afterEach(() => { cleanup(); setLwOnScreen(false); document.elementFromPoint = pointed })
+afterEach(() => { cleanup(); setLwOnScreen(false); document.elementFromPoint = pointed; resetAnswerTwin() })
 
 const RANGER = 'bane', PISTON = 'pump', DAYS = ['2026-07-14', '2026-07-15', '2026-07-16'] as const
 const el = (id: string) => screen.getByTestId(id)
@@ -158,5 +160,80 @@ describe('the one-day window over an entry of several days, all of them picked (
     const err = el('oil-err')
     expect(err.textContent).toBe('Blocked: Piston was deleted from 14 Jul. Nothing was saved. Pick only days before 14 Jul.')
     expect(err.matches('.bp-err.bp-blocked'), 'grey, as every "Blocked:" is (D1668)').toBe(true)
+  })
+})
+
+/* A PRESS THAT OPENS NOTHING LEAVES NOTHING WAITING (the OIL walk of 28 Dec 26, C20). Posted out from 10 Jul and deleted on the 15th, a bare day
+   of his between the two has no window: the posting's own is not drawn for someone deleted. The grid still remembered the day pressed, so OIL
+   given over it a moment later opened that day's window by itself, over the whole note. */
+describe('a bare day pressed after he had left (the walk of 28 Dec 26)', () => {
+  const GAP = '2026-07-11'
+  const left = () => {
+    signInAs('saber')
+    expect(postOut(RANGER, '2026-07-10', 'overseas')).toBe(true)
+    act(() => { runPoOutcomes(); notify() })
+    expect(deletePerson(RANGER)).toBeNull()
+    act(() => { notify() })
+    setLwOnScreen(true)
+    render(<Matrix />)
+  }
+  const windows = () => document.querySelectorAll('.bidsheet').length
+
+  it('opens nothing, and OIL given over it by a drag opens no window: the note alone stands', () => {
+    left()
+    click(`cell-${RANGER}-${GAP}`)
+    expect(windows(), 'the press opens nothing').toBe(0)
+    dragged([RANGER, '2026-07-08'], [RANGER, DAYS[2]])
+    give()
+    expect(awardsOnDay(RANGER, GAP).length, 'the OIL is his').toBe(1)
+    expect(windows(), 'no window by itself').toBe(0)
+    expect(el('oil-left-words').textContent).toBe('OIL granted for 8–14 Jul only. Ranger was deleted from 15 Jul.')
+    click(`cell-${RANGER}-${GAP}`)
+    expect(el('bid-picker'), 'pressed now, the day opens as any day that holds OIL').toBeTruthy()
+  })
+
+  it('a day whose only OIL goes while its window is open: the window goes, and does not come back with the next award', () => {
+    left()
+    act(() => { expect(setDayAward(RANGER, GAP, 1, { note: 'earlier' })).toBeNull() })
+    click(`cell-${RANGER}-${GAP}`)
+    expect(el('bid-picker')).toBeTruthy()
+    act(() => { clearRecordById(RANGER, GAP, awardsOnDay(RANGER, GAP)[0]!.id) })
+    expect(windows()).toBe(0)
+    act(() => { expect(setDayAward(RANGER, GAP, 1, { note: 'again' })).toBeNull() })
+    expect(windows(), 'nothing was pressed since').toBe(0)
+  })
+})
+
+/* THE NOTE'S UNDO PRESSED TWICE, FAST (the OIL walk of 28 Dec 26, C16: his design lesson 51). The note lies over the grid and goes at the first press,
+   so the second tap of a double tap fell on the day under it and opened someone else's window. */
+describe('the second tap on the note’s Undo', () => {
+  const AT = [700, 800] as const, UNDER = `cell-${PISTON}-2026-07-22`
+  const tap = async (id: string, kind: 'mouse' | 'touch', nth = 1, [x, y]: readonly [number, number] = AT) => {
+    const spot = { bubbles: true, cancelable: true, pointerId: kind === 'mouse' ? 1 : 7 + nth, pointerType: kind, isPrimary: true, button: 0, clientX: x, clientY: y }, at = el(id)
+    document.elementFromPoint = () => at
+    await act(async () => { at.dispatchEvent(new PointerEvent('pointerdown', spot)) })
+    await act(async () => { at.dispatchEvent(new PointerEvent('pointerup', spot)) })
+    await act(async () => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: kind === 'mouse' ? nth : 1, button: 0, clientX: x, clientY: y })) })
+  }
+  const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+  const undone = async (kind: 'mouse' | 'touch') => {
+    noted(); give()
+    await tap('oil-left-undo', kind)
+    expect([given(RANGER), given(PISTON)], 'the first press takes back the grant').toEqual([[0, 0, 0], [0, 0, 0]])
+    expect(screen.queryByTestId('oil-left-note')).toBeNull()
+  }
+
+  it.each(['mouse', 'touch'] as const)('opens nothing under it (%s), and the same place pressed later opens as ever', async kind => {
+    await undone(kind)
+    await wait(150); await tap(UNDER, kind, 2)
+    expect(screen.queryByTestId('bid-picker'), 'no one else’s day').toBeNull()
+    await wait(700); await tap(UNDER, kind)
+    expect(el('bid-picker')).toBeTruthy()
+  })
+
+  it('a press on another place at once is his own, and opens', async () => {
+    await undone('mouse')
+    await wait(150); await tap(UNDER, 'mouse', 1, [300, 200])
+    expect(el('bid-picker')).toBeTruthy()
   })
 })

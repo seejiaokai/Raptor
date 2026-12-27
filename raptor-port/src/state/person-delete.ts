@@ -517,6 +517,13 @@ export function deletedRestoreProblem(changes: any[], dir?: 'undo' | 'redo', mod
   return null
 }
 
+/** is an OIL award of a deleted man's the ONE thing that refuses these records (above)? The same question asked again without the awards. The Undo
+ *  list goes on past such a step, and past the one on its records, and past no other (undo/timeline.ts inTheWay) */
+export function onlyHisAwardBack(changes: any[], dir?: 'undo' | 'redo', module?: string, type?: string): boolean {
+  return !!deletedRestoreProblem(changes, dir, module, type)
+    && !deletedRestoreProblem((changes || []).filter(ch => ch?.collection !== 'lw.ledger' && ch?.collection !== 'lwx.ledger'), dir, module, type)
+}
+
 /* ---- THE DOOR — the admin's delete (Admin → Users' "Delete account", its second tap) ----
    A string back is the refusal, said on screen; null = done. `dateIso` — the delete's own date (a posting's; blank =
    today); the cutoff is the later of it and today. */

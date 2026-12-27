@@ -3,11 +3,17 @@
    one (apprnote.ts). It keeps its state here and not in Matrix, so its coming and going never redraws the grid; the windows that
    give OIL close as they give it, so they say it through `sayOilLeft` (oilleftsay.ts). */
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
+import { eatAnswerTwin } from '../../ui/AskCard'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
 import { useDecisionNote } from './apprnote'
 import { isPhoneWidth } from './cellinsight'
 import { onSayOilLeft } from './oilleftsay'
 import './approvals.css'
+
+/* The note goes at the press, and the grid is under it: the second tap of a double tap presses nothing there (his design lesson 51; the walk of
+   28 Dec 26, C16, opened someone else's day). Nothing there "stood under his finger" before: the note did, so nothing is spared the press. The
+   Approvals page's own note has its page's guard (apprmotion.ts). */
+const nothingStood = () => false
 
 export function OilLeftNote({ visit }: { visit: string }) {
   const onScreen = useSyncExternalStore(subLwScreen, isLwOnScreen)
@@ -18,7 +24,7 @@ export function OilLeftNote({ visit }: { visit: string }) {
   return (
     <div className={`appr-note${isPhoneWidth() ? ' ph' : ''}`} data-testid="oil-left-note" key={note.step}>
       <span data-testid="oil-left-words">{note.words}</span>
-      <button type="button" ref={button} className="appr-undo" data-testid="oil-left-undo" onClick={take}>Undo</button>
+      <button type="button" ref={button} className="appr-undo" data-testid="oil-left-undo" onClick={() => { eatAnswerTwin(nothingStood); take() }}>Undo</button>
     </div>
   )
 }

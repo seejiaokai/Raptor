@@ -11297,7 +11297,9 @@ a flex sibling and squeezed in beside the number it explains.
   and the grey "Blocked:" note stands above Days (`oilNoneWords`). The barred days are taken out before any other check is asked.
   Every other door that gives an award refuses such a day (`setDayAward`, `grantTo`, `updateLedgerEntry`), the save check refuses it
   whoever sends it (`state/perms.ts deletedAwardViolation`), and an Undo or Redo that would bring one back is passed over whole
-  (`state/person-delete.ts deletedRestoreProblem`). A correction is still allowed. Pinned by `leavewar/deletedaward.test.ts` and, on
+  (`state/person-delete.ts deletedRestoreProblem`); an older step on the same awards is said once and passed over after it (`onlyHisAwardBack`,
+  `leavewar/deletedaward-undolist.test.ts`). A grant still standing when someone in it is deleted is refused at every press, and nothing older
+  is reached: [UNDO-LIST-MOVES-ON]. A correction is still allowed. Pinned by `leavewar/deletedaward.test.ts` and, on
   the real grid, `leavewar/ui/dragoildeleted.test.tsx`.
 - **On the grid (D402).** Every award is drawn on its date as FO (a day or more) or HO (half a day) — the label follows
   the amount; the AMOUNT is the worth everywhere (`merge.ts` award index, `warrecs.ts awardContrib`). A tracker credit
