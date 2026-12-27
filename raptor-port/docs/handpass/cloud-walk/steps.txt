@@ -1,0 +1,2720 @@
+[02a] --- new world, desktop Chrome 159.0.8154.112
+[02a] press username box
+[01-again] --- new world, desktop Chrome 159.0.8154.112
+[02a-again] --- new world, desktop Chrome 159.0.8154.112
+[01] --- new world, desktop Chrome 159.0.8154.112
+[02a] press password box
+[01-again] press username box
+[02a-again] press username box
+[01] press username box
+[01-again] press password box
+[02a-again] press password box
+[01] press password box
+[02a] press sign in as ad
+[01] press sign in as ad
+[01-again] press sign in as ad
+[02a-again] press sign in as ad
+[02a] press page leavewar
+[01] press page leavewar
+[01-again] press page leavewar
+[02a-again] press page leavewar
+[02a-again] press JAN
+[01-again] press JAN
+[02a] press JAN
+[01] press JAN
+[01-again]    start: 142
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[02a-again] press holiday Thu 1 Jan
+[01-again] press holiday Thu 1 Jan
+[02a-again] press Edit
+[01]    start: 142
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[01-again] press Edit
+[01] press holiday Thu 1 Jan
+[02a] press holiday Thu 1 Jan
+[02a-again] picture 02a-again-edit.png
+[02a-again] press Move…
+[01-again] picture 01-again-edit.png
+[02a-again] picture 02a-again-pickedup-a.png
+[01-again] press Move…
+[01] press Edit
+[02a] press Edit
+[01-again] picture 01-again-pickedup-a.png
+[02a-again] picture 02a-again-pickedup-b.png
+[02a-again]    text "Tap a day to move" on screen: ["Tap a day to move this event"]
+[01] picture 01-edit.png
+[02a] picture 02a-edit.png
+[02a-again] press 142 Thu 8 Jan
+[01-again] picture 01-again-pickedup-b.png
+[01] press Move…
+[01-again]    text "Tap a day to move" on screen: ["Tap a day to move this event"]
+[02a] press Move…
+[01-again] press squadron picker
+[02a-again] picture 02a-again-moved-a.png
+[01] picture 01-pickedup-a.png
+[02a] picture 02a-pickedup-a.png
+[01] picture 01-pickedup-b.png
+[01]    text "Tap a day to move" on screen: ["Tap a day to move this event"]
+[02a] picture 02a-pickedup-b.png
+[01-again] press pick 149
+[01] press squadron picker
+[02a]    text "Tap a day to move" on screen: ["Tap a day to move this event"]
+[02a-again]    note: null
+[01-again] picture 01-again-on149-a.png
+[02a] press 142 Thu 8 Jan
+[02a] picture 02a-moved-a.png
+[02a-again] picture 02a-again-moved-DECIDES.png
+[01-again] picture 01-again-on149-DECIDES.png
+[01] press pick 149
+[02a-again]    after the tap: 142
+TALON · 1 Jan "＋/＋" 8 Jan "PH/＋"
+[01-again]    text "Tap a day to move" on screen: []
+[02a-again]    buttons offered: []
+[01-again]    after pick: 149
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[01-again] press 149's Thu 8 Jan
+[01] picture 01-on149-a.png
+[01-again] picture 01-again-tap8-a.png
+[02a-again] rest on #undoBtn: {"grey":false,"title":"Undo — the war’s dates or name"}
+[02a-again] press Undo
+[02a]    note: null
+[01] picture 01-on149-DECIDES.png
+[01]    text "Tap a day to move" on screen: []
+[01]    after pick: 149
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[02a-again] picture 02a-again-undo-a.png
+[01-again] picture 01-again-tap8-b.png
+[01-again]    opened: ["","EVENT 1\n8 Jan 26\nEdit presets\n✕\nPRESETS\nPH\nOff day\nNo Leave\nSC\nOther…\nNAME\nON GRID\nThis day\nA range\nSave","EVENT 1\n8 Jan 26\nEdit presets\n✕","PH\nOff day\nNo Leave\nSC\nOther…","This day\nA range","Save"]
+[01] press 149's Thu 8 Jan
+[02a-again]    note: "Undid: the war’s dates or name"
+[01] picture 01-tap8-a.png
+[02a] picture 02a-moved-DECIDES.png
+[02a]    after the tap: 142
+TALON · 1 Jan "＋/＋" 8 Jan "PH/＋"
+[02a]    buttons offered: []
+[01-again] picture 01-again-closed.png
+[01-again]    after closing: 149
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[02a] rest on #undoBtn: {"grey":false,"title":"Undo — the war’s dates or name"}
+[01] picture 01-tap8-b.png
+[01]    opened: ["","EVENT 1\n8 Jan 26\nEdit presets\n✕\nPRESETS\nPH\nOff day\nNo Leave\nSC\nOther…\nNAME\nON GRID\nThis day\nA range\nSave","EVENT 1\n8 Jan 26\nEdit presets\n✕","PH\nOff day\nNo Leave\nSC\nOther…","This day\nA range","Save"]
+[02a-again] picture 02a-again-undo-DECIDES.png
+[02a-again]    after Undo: 142
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[02a-again] press squadron picker
+[02a] press Undo
+[02a] picture 02a-undo-a.png
+[01] picture 01-closed.png
+[01]    after closing: 149
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[02a]    note: "Undid: the war’s dates or name"
+[02a-again] press pick 149
+[02a] picture 02a-undo-DECIDES.png
+[02a]    after Undo: 142
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[01-again] reload
+[01-again] press username box
+[02a] press squadron picker
+[02a-again]    149: 149
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[01-again] press password box
+[02a-again] picture 02a-again-149.png
+[01-again] press sign in as ad
+[02a] press pick 149
+[01] reload
+[01] press username box
+[01] press password box
+[01] press sign in as ad
+[01-again] press page leavewar
+[02a]    149: 149
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[02a] picture 02a-149.png
+[01] press page leavewar
+[01-again] press JAN
+[01] press JAN
+[01-again]    after reload: 142
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[01]    after reload: 142
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[01-again] picture 01-again-reload-first-DECIDES.png
+[01-again] press squadron picker
+[01] picture 01-reload-first-DECIDES.png
+[01] press squadron picker
+[01-again] press pick 149
+[01] press pick 149
+[01-again]    after reload: 149
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[01-again] picture 01-again-reload-second-DECIDES.png
+[01]    after reload: 149
+TALON · 1 Jan "PH/＋" 8 Jan "＋/＋"
+[01] picture 01-reload-second-DECIDES.png
+[04b] --- new world, desktop Chrome 159.0.8154.112
+[04b] press username box
+[04b] press password box
+[06a] --- new world, desktop Chrome 159.0.8154.112
+[03] --- new world, desktop Chrome 159.0.8154.112
+[04a] --- new world, desktop Chrome 159.0.8154.112
+[05] --- new world, desktop Chrome 159.0.8154.112
+[03] press username box
+[04a] press username box
+[02b] --- new world, desktop Chrome 159.0.8154.112
+[06b] --- new world, desktop Chrome 159.0.8154.112
+[05] press username box
+[06a] press username box
+[02b] press username box
+[06c] --- new world, desktop Chrome 159.0.8154.112
+[03] press password box
+[04a] press password box
+[06b] press username box
+[04b] press sign in as ad
+[05] press password box
+[06a] press password box
+[06c] press username box
+[02b] press password box
+[06b] press password box
+[06c] press password box
+[03] press sign in as ad
+[04a] press sign in as ad
+[02b] press sign in as ad
+[05] press sign in as ad
+[06a] press sign in as ad
+[06b] press sign in as ad
+[06c] press sign in as ad
+[04b] press page admin
+[03] press page editsched
+[02b] press page leavewar
+[04a] press page admin
+[05] press page editsched
+[06a] press page admin
+[06b] press page admin
+[06c] press page admin
+[04b] press Admin: Users
+[04a] press Admin: Users
+[04b] press people search
+[06a] press Admin: Users
+[06b] press Admin: Users
+[06c] press Admin: Users
+[04b] type "Ranger"
+[04a] press people search
+[06a] press people search
+[06b] press people search
+[06c] press people search
+[04b] press Ranger's row
+[04a] type "Ranger"
+[02b] press AUG
+[06a] type "Ranger"
+[06b] type "Ranger"
+[06c] type "Ranger"
+[04a] press Ranger's row
+[04b] press 149: view
+[06a] press Ranger's row
+[06b] press Ranger's row
+[06c] press Ranger's row
+[04a] press 149: view
+[04b] press Save
+[06a] choose Role Admin
+[06b] choose Role Admin
+[02b] press Ranger's Mon 10 Aug
+[06a] press Save
+[06b] press Save
+[06c] choose Role Admin
+[06c] press Save
+[04b]    note: "Saved"
+[06a]    note: "Saved"
+[06b]    note: "Saved"
+[06c]    note: "Saved"
+[04a] press Save
+[04a]    note: "Saved"
+[04b] press people search
+[06a] press people search
+[06b] press people search
+[02b] press Pick a range
+[06c] press people search
+[02b] picture 02b-range-a.png
+[04a] press people search
+[04b] type "Ranger"
+[06a] type "Ranger"
+[06b] type "Ranger"
+[06c] type "Hunter"
+[04a] type "Ranger"
+[04b] press Ranger's row
+[06a] press Ranger's row
+[06b] press Ranger's row
+[06c] press Hunter's row
+[02b] picture 02b-range-b.png
+[04a] press Ranger's row
+[04b] press 149: none
+[06a] press sign-in name
+[06b] press sign-in name
+[06c] press sign-in name
+[04a] press 149: none
+[04b] press Save
+[04b]    note: "Saved"
+[04a] press Save
+[06a] type "typedname"
+[06b] type "typedname"
+[06b] press 149: view
+[06c] type "typedname"
+[06a] press Undo
+[06c] press Undo
+[04a]    note: "Saved"
+[06a] picture 06a-undo-a.png
+[06c] picture 06c-undo-a.png
+[06a]    note: "Undid: Ranger’s role. Your unsaved change to Ranger’s row was lost."
+[06c]    note: "Undid: Ranger’s role"
+[04b] rest on #undoBtn: {"grey":false,"title":"Undo — View of 149 ended · Ranger"}
+[06b] press Undo
+[04b] press Undo
+[06b] picture 06b-q-a.png
+[04a] press page leavewar
+[04b] picture 04b-undo-a.png
+[06a] picture 06a-undo-DECIDES.png
+[04b]    note: "Undid: View of 149 ended · Ranger"
+[06a]    asks: [] row open: false
+[06a] press people search
+[06c] picture 06c-undo-DECIDES.png
+[06c]    asks: [] row open: true box: typedname
+[06a] type "Ranger"
+[04b] picture 04b-undo-b.png
+[04b] press people search
+[06b]    note: null
+[06a] press Ranger's row
+[04b] type "Ranger"
+[03]    (scrolled 40x to reach Fri 17 (the date))
+[03] STOPPED: cannot reach Fri 17 (the date): in window true, covered by BUTTON.er-daynav#
+[06b] picture 06b-q-DECIDES.png
+[06b]    asks: ["Discard what you typed? Ranger Discard Keep editing"]
+[03] picture 03-stopped.png
+[06b] press Keep editing
+[06a]    after Undo Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[04b] press Ranger's row
+[05]    (scrolled 40x to reach Fri 17 (the date))
+[05] STOPPED: cannot reach Fri 17 (the date): in window true, covered by BUTTON.er-daynav#
+[06b] picture 06b-keep-a.png
+[05] picture 05-stopped.png
+[04b]    after Undo Ranger's row reads {"role":["Member"],"access":["Access to 149: View"],"mail":["us"]}
+[04a] press JUL
+[06b]    note: null
+[04a] press Ranger's Tue 14 Jul
+[06b] picture 06b-keep-b.png
+[06b]    kept: ["typedname","View","Admin"]
+[06b] press Undo again
+[06a] reload
+[06a] press username box
+[06a] press password box
+[06a] press sign in as ad
+[04b] reload
+[04a] press ⋯
+[04b] press username box
+[04b] press password box
+[06b]    note: null
+[04b] press sign in as ad
+[04a] press Post out
+[06b]    asks: ["Discard what you typed? Ranger Discard Keep editing"]
+[06b] press Discard
+[06a] press page admin
+[06b] picture 06b-discard-a.png
+[04a] press Overseas Sqn
+[06b]    note: "Undid: Ranger’s role"
+[04b] press page admin
+[04a] picture 04a-postout-a.png
+[06a] press Admin: Users
+[06b] picture 06b-discard-b.png
+[06b]    row open: false
+[06b] press people search
+[02b]    (scrolled 40x to reach Ranger's Wed 12 Aug)
+[02b] STOPPED: cannot reach Ranger's Wed 12 Aug: in window true, covered by DIV.dcal-inline lw-cal#
+[04a] picture 04a-postout-b.png
+[02b] picture 02b-stopped.png
+[06b] type "Ranger"
+[04b] press Admin: Users
+[04a] press Post out (confirm)
+[06a] press people search
+[04a] picture 04a-posted-a.png
+[06b] press Ranger's row
+[06a] type "Ranger"
+[04b] press people search
+[06a] press people search
+[04b] type "Ranger"
+[06b]    after Discard Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[06b] picture 06b-end.png
+[06a] type "Ranger"
+[04a]    note: null
+[04b] press people search
+[06a] press Ranger's row
+[04b] type "Ranger"
+[04a] picture 04a-posted-b.png
+[04a]    asks: []
+[04a] press Undo (1) ["Undo — View of 149 ended · Ranger"]
+[04b] press Ranger's row
+[06a]    after the reload Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[06a] picture 06a-reload.png
+[04a] picture 04a-undo1-a.png
+[04a]    note: "Something else changed this after your action — it can’t be undone now."
+[04b]    after the reload Ranger's row reads {"role":["Member"],"access":["Access to 149: View"],"mail":["us"]}
+[04b] picture 04b-reload-DECIDES.png
+[04b] press squadron picker
+[04a] picture 04a-undo1-DECIDES.png
+[04a] press Undo (2) ["Undo — View of 149 given · Ranger"]
+[04b] press pick 149
+[04a] picture 04a-undo2-a.png
+[04a]    note: "A later change touches the same thing and can’t be undone."
+[04b] press people search
+[04a] picture 04a-undo2-b.png
+[04a]    Undo is grey: Something else changed this after your action — it can’t be undone now.
+[04b] type "Ranger"
+[04a] press page admin
+[04b] picture 04b-149.png
+[04b]    149 Users, search Ranger: People 10 From other squadrons 2 Squadrons Places Squadron config Duty, day & wave templates Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ FROM OTHER SQUADRONS · 2 ▾ View only · 1 person Ranger142 Pilot · CAT IP · also views 149
+[04a] press Admin: Users
+[04a] press people search
+[04a] type "Ranger"
+[04a] picture 04a-users.png
+[04a] --- new world, desktop Chrome 159.0.8154.112
+[03] --- new world, desktop Chrome 159.0.8154.112
+[02b] --- new world, desktop Chrome 159.0.8154.112
+[04a] press username box
+[05] --- new world, desktop Chrome 159.0.8154.112
+[03] press username box
+[02b] press username box
+[05] press username box
+[04a] press password box
+[03] press password box
+[02b] press password box
+[05] press password box
+[04a] press sign in as ad
+[02b] press sign in as ad
+[03] press sign in as ad
+[05] press sign in as ad
+[02b] press page leavewar
+[04a] press page admin
+[03] press page editsched
+[05] press page editsched
+[04a] press Admin: Users
+[03] press the week's › at the right edge
+[05] press the week's › at the right edge
+[04a] press people search
+[04a] type "Ranger"
+[03] press the week's › at the right edge
+[05] press the week's › at the right edge
+[02b] press AUG
+[04a] press Ranger's row
+[03] press the week's › at the right edge
+[05] press the week's › at the right edge
+[04a] press 149: view
+[02b] press Ranger's Mon 10 Aug
+[04a] press Save
+[03] press the week's › at the right edge
+[05] press the week's › at the right edge
+[04a]    note: "Saved"
+[02b] press Pick a range
+[02b] picture 02b-range-a.png
+[04a] press people search
+[03] press the week's › at the right edge
+[05] press the week's › at the right edge
+[02b] picture 02b-range-b.png
+[04a] type "Ranger"
+[02b] press 12 in the window's calendar
+[02b] picture 02b-range2-a.png
+[04a] press Ranger's row
+[03] press the week's › at the right edge
+[05] press the week's › at the right edge
+[02b] picture 02b-range2-b.png
+[04a] press 149: none
+[02b] press LL
+[02b] picture 02b-filed-a.png
+[04a] press Save
+[04a]    note: "Saved"
+[02b] picture 02b-filed-b.png
+[02b] press his leave
+[04a] press page leavewar
+[02b] picture 02b-open-a.png
+[02b] picture 02b-open-b.png
+[04a] press JUL
+[04a] press Ranger's Tue 14 Jul
+[04a] press ⋯
+[04a] press Post out
+[04a] press Overseas Sqn
+[04a] picture 04a-postout-a.png
+[04a] picture 04a-postout-b.png
+[04a] press Post out (confirm)
+[03]    (scrolled 40x to reach Fri 17 (the date))
+[03] STOPPED: cannot reach Fri 17 (the date): in window true, covered by BUTTON.er-daynav#
+[05]    (scrolled 40x to reach Fri 17 (the date))
+[05] STOPPED: cannot reach Fri 17 (the date): in window true, covered by BUTTON.er-daynav#
+[03] picture 03-stopped.png
+[05] picture 05-stopped.png
+[04a] picture 04a-posted-a.png
+[04a]    note: null
+[04a] picture 04a-posted-b.png
+[04a]    asks: []
+[04a] press Undo (1) ["Undo — View of 149 ended · Ranger"]
+[04a] picture 04a-undo1-a.png
+[04a]    note: "Something else changed this after your action — it can’t be undone now."
+[04a] picture 04a-undo1-DECIDES.png
+[04a] press Undo (2) ["Undo — View of 149 given · Ranger"]
+[04a] picture 04a-undo2-a.png
+[04a]    note: "A later change touches the same thing and can’t be undone."
+[04a] picture 04a-undo2-b.png
+[04a]    Undo is grey: Something else changed this after your action — it can’t be undone now.
+[04a] press page admin
+[04a] press Admin: Users
+[04a] press people search
+[04a] type "Ranger"
+[04a] picture 04a-users.png
+[04a] press Ranger's row
+[04a] picture 04a-archived-DECIDES.png
+[04a]    archived row: templates Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ Archived · 1 SIGN-IN ROSTER Ranger us · Pilot · CAT IP Archived 14 Jul 26 by his posting (Overseas Sqn) MEMBER CALLSIGN/NAME POST IN Tue 14 Jul 26 ▾ He can sign in at once; the Leave War counts him from the post-in date. Restore Delete Cancel
+[02b] --- new world, desktop Chrome 159.0.8154.112
+[05-2] --- new world, desktop Chrome 159.0.8154.112
+[02b-2] --- new world, desktop Chrome 159.0.8154.112
+[02b] press username box
+[05-2] press username box
+[02b-2] press username box
+[03-2] --- new world, desktop Chrome 159.0.8154.112
+[05] --- new world, desktop Chrome 159.0.8154.112
+[03-2] press username box
+[05] press username box
+[03] --- new world, desktop Chrome 159.0.8154.112
+[02b] press password box
+[05-2] press password box
+[02b-2] press password box
+[03] press username box
+[03-2] press password box
+[05] press password box
+[03] press password box
+[02b] press sign in as ad
+[02b-2] press sign in as ad
+[05-2] press sign in as ad
+[05] press sign in as ad
+[03-2] press sign in as ad
+[03] press sign in as ad
+[02b] press page leavewar
+[02b-2] press page leavewar
+[05-2] press page editsched
+[05] press page editsched
+[03-2] press page editsched
+[03] press page editsched
+[05-2] press the week's › in the bar at the foot
+[05] press the week's › in the bar at the foot
+[03-2] press the week's › in the bar at the foot
+[03] press the week's › in the bar at the foot
+[02b-2] press AUG
+[05-2] press the week's › in the bar at the foot
+[02b] press AUG
+[05] press the week's › in the bar at the foot
+[03-2] press the week's › in the bar at the foot
+[03] press the week's › in the bar at the foot
+[05-2] press Fri 17 (the date)
+[05] press Fri 17 (the date)
+[03-2] press Fri 17 (the date)
+[03] press Fri 17 (the date)
+[02b] press Ranger's Mon 10 Aug
+[05-2] press first OVERALL NOTES line
+[05] press first OVERALL NOTES line
+[03-2] press first OVERALL NOTES line
+[02b-2] press Ranger's Mon 10 Aug
+[03] press first OVERALL NOTES line
+[05-2] type " one"
+[02b] press Pick a range
+[05] type " one"
+[05-2] press outside the line
+[05] press outside the line
+[02b] picture 02b-range-a.png
+[03-2] type " one"
+[03-2] press outside the line
+[02b-2] press Pick a range
+[03] type " one"
+[03] press outside the line
+[02b-2] picture 02b-2-range-a.png
+[02b] picture 02b-range-b.png
+[02b] press 12 in the window's calendar
+[05-2] press ✓ Done
+[05] press ✓ Done
+[02b] picture 02b-range2-a.png
+[03-2] press ✓ Done
+[02b-2] picture 02b-2-range-b.png
+[02b-2] press 12 in the window's calendar
+[03] press ✓ Done
+[02b-2] picture 02b-2-range2-a.png
+[05-2] press page admin
+[02b] picture 02b-range2-b.png
+[03-2]    Friday note: NO FLYING - GROUND TRAINING DAY one
+[05] press page admin
+[03-2] picture 03-2-note.png
+[03]    Friday note: NO FLYING - GROUND TRAINING DAY one
+[03-2] press page admin
+[02b] press LL
+[03] picture 03-note.png
+[02b-2] picture 02b-2-range2-b.png
+[02b] picture 02b-filed-a.png
+[03] press page admin
+[05-2] press Admin: Users
+[02b-2] press LL
+[05] press Admin: Users
+[02b-2] picture 02b-2-filed-a.png
+[03-2] press Admin: Users
+[02b] picture 02b-filed-b.png
+[05-2] press people search
+[02b] press his leave
+[05] press people search
+[03] press Admin: Users
+[02b] picture 02b-open-a.png
+[02b-2] picture 02b-2-filed-b.png
+[05-2] type "Ranger"
+[03-2] press people search
+[02b-2] press his leave
+[05] type "Ranger"
+[02b-2] picture 02b-2-open-a.png
+[05-2] press Ranger's row
+[03-2] type "Hunter"
+[03] press people search
+[05] press Ranger's row
+[02b] picture 02b-open-b.png
+[02b] press Move
+[03] type "Hunter"
+[03-2] press Hunter's row
+[05-2] choose Role Admin
+[02b-2] picture 02b-2-open-b.png
+[02b] picture 02b-moving-a.png
+[05-2] press Save
+[05] choose Role Admin
+[05] press Save
+[03] press Hunter's row
+[05-2]    note: "Saved"
+[02b-2] press Move
+[05]    note: "Saved"
+[03-2] press 149: plan
+[02b-2] picture 02b-2-moving-a.png
+[02b] picture 02b-moving-b.png
+[02b]    bar: ["Tap a day to move 3 entries"]
+[03] press 149: plan
+[02b] press squadron picker
+[05-2] press people search
+[05] press people search
+[03-2] press Save
+[02b-2] picture 02b-2-moving-b.png
+[02b-2]    bar: ["Tap a day to move 3 entries"]
+[05-2] type "Ranger"
+[03-2]    note: "Saved"
+[02b-2] press squadron picker
+[05] type "Ranger"
+[03] press Save
+[03]    note: "Saved"
+[05-2] press Ranger's row
+[02b] press pick 149
+[05] press Ranger's row
+[03-2] press people search
+[02b] picture 02b-on149-a.png
+[02b-2] press pick 149
+[05-2]    saved Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[03] press people search
+[03-2] type "Hunter"
+[05-2] press Undo 1
+[05]    saved Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[02b-2] picture 02b-2-on149-a.png
+[05] press Undo 1
+[05-2] picture 05-2-undo1-a.png
+[05] picture 05-undo1-a.png
+[02b] picture 02b-on149-DECIDES.png
+[03] type "Hunter"
+[02b]    bar: []
+[03-2] press Hunter's row
+[05-2]    note: "Undid: Ranger’s role"
+[02b] press Osprey's Tue 18 Aug
+[05]    note: "Undid: Ranger’s role"
+[02b] picture 02b-osprey-a.png
+[02b-2] picture 02b-2-on149-DECIDES.png
+[03] press Hunter's row
+[02b-2]    bar: []
+[02b-2] press Osprey's Tue 18 Aug
+[03-2] press 149: none
+[05-2] picture 05-2-undo1-DECIDES.png
+[05-2]    row still open: false
+[05-2] press people search
+[02b-2] picture 02b-2-osprey-a.png
+[05] picture 05-undo1-DECIDES.png
+[05]    row still open: false
+[05] press people search
+[02b] picture 02b-osprey-b.png
+[02b]    opened: ["Osprey Tue 18 Aug Auto-approve ✕ No manning row turns amber or red till 18 Aug Document Whole day AM PM Pick a range LL – OL – OIL −1 CCL – FCL – PL – EL – CL – CSE OD Grant OIL ⋯"]
+[03] press 149: none
+[05-2] type "Ranger"
+[05] type "Ranger"
+[03-2] press Save
+[02b-2] picture 02b-2-osprey-b.png
+[02b-2]    opened: ["Osprey Tue 18 Aug Auto-approve ✕ No manning row turns amber or red till 18 Aug Document Whole day AM PM Pick a range LL – OL – OIL −1 CCL – FCL – PL – EL – CL – CSE OD Grant OIL ⋯"]
+[03-2]    note: "Saved"
+[02b] picture 02b-149closed.png
+[05-2] press Ranger's row
+[02b]    Osprey August: []
+[02b] press squadron picker
+[03] press Save
+[05] press Ranger's row
+[03]    note: "Saved"
+[02b-2] picture 02b-2-149closed.png
+[02b-2]    Osprey August: []
+[02b-2] press squadron picker
+[03-2] press people search
+[05-2]    after Undo 1 Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[05-2] press Redo
+[05]    after Undo 1 Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[05] press Redo
+[05-2] picture 05-2-redo-a.png
+[03] press people search
+[03-2] type "Hunter"
+[05] picture 05-redo-a.png
+[05-2]    note: "Redid: Ranger’s role"
+[02b] press pick 142
+[05]    note: "Redid: Ranger’s role"
+[03] type "Hunter"
+[03-2] press Hunter's row
+[02b-2] press pick 142
+[05-2] picture 05-2-redo-b.png
+[05-2]    row still open: false
+[05-2] press people search
+[03] press Hunter's row
+[05] picture 05-redo-b.png
+[05]    row still open: false
+[05] press people search
+[02b]    Ranger August: ["08-10=LL","08-11=LL","08-12=LL"]
+[03-2] press Archive
+[02b] picture 02b-142.png
+[05-2] type "Ranger"
+[03-2] picture 03-2-archive-a.png
+[05] type "Ranger"
+[02b-2]    Ranger August: ["08-10=LL","08-11=LL","08-12=LL"]
+[03] press Archive
+[03-2]    note: "Hunter archived — his sign-in is suspended"
+[02b-2] picture 02b-2-142.png
+[05-2] press Ranger's row
+[03] picture 03-archive-a.png
+[05] press Ranger's row
+[03]    note: "Hunter archived — his sign-in is suspended"
+[03-2] picture 03-2-archive-b.png
+[03-2]    asks: []
+[03-2]    archive buttons now: []
+[05-2]    after Redo Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[05-2] press Undo 2
+[05]    after Redo Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[05] press Undo 2
+[05-2] picture 05-2-undo2-a.png
+[03] picture 03-archive-b.png
+[03]    asks: []
+[03-2] rest on #undoBtn: {"grey":false,"title":"Undo — Plan of 149 ended · Hunter"}
+[05] picture 05-undo2-a.png
+[03]    archive buttons now: []
+[03-2] press Undo (1) ["Undo — Plan of 149 ended · Hunter"]
+[05-2]    note: "Undid: Ranger’s role"
+[03-2] picture 03-2-undo1-a.png
+[05]    note: "Undid: Ranger’s role"
+[03] rest on #undoBtn: {"grey":false,"title":"Undo — Plan of 149 ended · Hunter"}
+[03] press Undo (1) ["Undo — Plan of 149 ended · Hunter"]
+[03-2]    note: "Something else changed this after your action — it can’t be undone now."
+[03] picture 03-undo1-a.png
+[02b] reload
+[05-2] picture 05-2-undo2-b.png
+[05-2]    row still open: false
+[02b] press username box
+[05] picture 05-undo2-b.png
+[05]    row still open: false
+[05-2] press Undo 3
+[03]    note: "Something else changed this after your action — it can’t be undone now."
+[02b] press password box
+[05] press Undo 3
+[02b-2] reload
+[02b] press sign in as ad
+[02b-2] press username box
+[03-2] picture 03-2-undo1-DECIDES.png
+[03-2] press Undo (2) ["Undo — Plan of 149 given · Hunter"]
+[05-2] picture 05-2-undo3-a.png
+[02b-2] press password box
+[05] picture 05-undo3-a.png
+[03-2] picture 03-2-undo2-a.png
+[03] picture 03-undo1-DECIDES.png
+[03] press Undo (2) ["Undo — Plan of 149 given · Hunter"]
+[05-2]    note: "Undid: a day note"
+[02b-2] press sign in as ad
+[05]    note: "Undid: a day note"
+[03-2]    note: "A later change touches the same thing and can’t be undone. Press Undo again for your older change: a day note."
+[03] picture 03-undo2-a.png
+[03]    note: "A later change touches the same thing and can’t be undone. Press Undo again for your older change: a day note."
+[02b] press page leavewar
+[05-2] picture 05-2-undo3-b.png
+[05-2]    Friday note: null
+[03-2] picture 03-2-undo2-b.png
+[05] picture 05-undo3-b.png
+[05]    Friday note: null
+[03-2] press Undo (3) ["Undo — a day note"]
+[03] picture 03-undo2-b.png
+[02b-2] press page leavewar
+[03] press Undo (3) ["Undo — a day note"]
+[03-2] picture 03-2-undo3-a.png
+[03-2]    note: "Undid: a day note — the later archive stays; it isn’t undone here."
+[03] picture 03-undo3-a.png
+[03]    note: "Undid: a day note — the later archive stays; it isn’t undone here."
+[03-2] picture 03-2-undo3-b.png
+[03-2]    Undo is grey: Something else changed this after your action — it can’t be undone now.
+[03-2]    Friday note after the presses: null
+[03] picture 03-undo3-b.png
+[03]    Undo is grey: Something else changed this after your action — it can’t be undone now.
+[03]    Friday note after the presses: null
+[02b-2] press AUG
+[02b] press AUG
+[02b]    after reload, Ranger August: ["08-10=LL","08-11=LL","08-12=LL"]
+[02b-2]    after reload, Ranger August: ["08-10=LL","08-11=LL","08-12=LL"]
+[02b] picture 02b-142reload.png
+[02b] press squadron picker
+[02b-2] picture 02b-2-142reload.png
+[02b-2] press squadron picker
+[02b] press pick 149
+[02b-2] press pick 149
+[05-2] STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+[05] STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+[05-2] picture 05-2-stopped.png
+[05] picture 05-stopped.png
+[02b]    after reload, Osprey August: []
+[02b] picture 02b-149reload.png
+[02b-2]    after reload, Osprey August: []
+[02b-2] picture 02b-2-149reload.png
+[03-2] STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+[03-2] picture 03-2-stopped.png
+[03] STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+[03] picture 03-stopped.png
+[05] --- new world, desktop Chrome 159.0.8154.112
+[03-2] --- new world, desktop Chrome 159.0.8154.112
+[03] --- new world, desktop Chrome 159.0.8154.112
+[05] press username box
+[03-2] press username box
+[03] press username box
+[05] press password box
+[03] press password box
+[03-2] press password box
+[05P] --- new world, phone WebKit 26.5
+[05P] STOPPED: fn is not a function
+[05] press sign in as ad
+[03] press sign in as ad
+[03-2] press sign in as ad
+[05P] picture 05P-stopped.png
+[05] press page editsched
+[03-2] press page editsched
+[03] press page editsched
+[05] press the week's › in the bar at the foot
+[03-2] press the week's › in the bar at the foot
+[03] press the week's › in the bar at the foot
+[05] press the week's › in the bar at the foot
+[08] --- new world, desktop Chrome 159.0.8154.112
+[09a] --- new world, desktop Chrome 159.0.8154.112
+[09b] --- new world, desktop Chrome 159.0.8154.112
+[07] --- new world, desktop Chrome 159.0.8154.112
+[08] press username box
+[03-2] press the week's › in the bar at the foot
+[09a] press username box
+[09b] press username box
+[03] press the week's › in the bar at the foot
+[07] press username box
+[09b] press password box
+[09a] press password box
+[08] press password box
+[07] press password box
+[09b] press sign in as ad
+[08] press sign in as ad9
+[09a] press sign in as ad
+[07] press sign in as ad
+[05] press Fri 17 (the date)
+[03] press Fri 17 (the date)
+[03-2] press Fri 17 (the date)
+[08] press page leavewar
+[09b] press squadron picker
+[09a] press page admin
+[07] press page admin
+[05] press first OVERALL NOTES line
+[03] press first OVERALL NOTES line
+[03-2] press first OVERALL NOTES line
+[09b] press pick 149
+[05] type " one"
+[05] press outside the line
+[03] type " one"
+[09a] press Admin: Squadrons
+[07] press Admin: Squadrons
+[03-2] type " one"
+[03] press outside the line
+[03-2] press outside the line
+[09b] press page admin
+[08] press Bidding closed
+[09a] press + New squadron
+[07] press 149's row
+[05] press ✓ Done
+[03] press ✓ Done
+[09a] press number box
+[08] press AUG
+[07] choose Place + New place…
+[09b] press Admin: Users
+[03-2] press ✓ Done
+[07] press place name
+[05] press page admin
+[03]    Friday note: NO FLYING - GROUND TRAINING DAY one
+[09b] press people search
+[08] picture 08-open149.png
+[08]    149 AUG: open
+[03] picture 03-note.png
+[03-2]    Friday note: NO FLYING - GROUND TRAINING DAY one
+[09a] type "1234567"
+[09a]    the box reads 12345
+[03-2] picture 03-2-note.png
+[09a] picture 09a-five.png
+[03] press page admin
+[09b] type "Osprey"
+[09a] type "15-A"
+[08]    panel still open: 0
+[09a]    the box reads 15-A
+[09a] choose First admin Hunter · 142
+[03-2] press page admin
+[09a] press Save
+[08] press Logout
+[09a] picture 09a-refused-a.png
+[05] press Admin: Users
+[09b] press Osprey's row
+[09a]    note: "Type the squadron number — letters and digits, at most 5"
+[03] press Admin: Users
+[07] type "East base"
+[07]    controls ["BUTTON#sqnMenuBtn=142\nTALON","SELECT#sqPlace=+new {Home base|+ New place…}","INPUT#sqPlaceName=East base","SELECT#sqPlaceTz=Australia/Perth {Abidjan · GMT+0|Accra · GMT+0|Adak · GMT-9|Addis Ababa · GMT+3|Adelaide · GMT+9:30|Aden · GMT+3|Algiers · GMT+1|Almaty · GMT+5|Amman · GMT+3|Amsterdam · GMT+2|Anadyr · GMT+12|Anchorage · GMT-8}","BUTTON#sqMoveSave=Save","BUTTON#sqMoveCancel=Cancel","BUTTON#sqNew=+ New squadron"]
+[07] picture 07-newplace.png
+[05] press people search
+[03-2] press Admin: Users
+[09b] press Archive
+[09a] picture 09a-refused-DECIDES.png
+[09a]    list: ["142 Home base · 60 people","149 Home base · 10 people","New squadron Not saved yet SQUADRON NUMBER PLACE Home base + New place… FIRST ADMIN Pick an admin… Hunter · 142 Kestrel · 149 Hunter gets Plan of 15-A, full access to it, so 15-A starts with an admin.","Home base 142 · 149 · Perth · GMT+8"]
+[09a]    words on the page: ["Type the squadron number — letters and digits, at most 5","Type the squadron number — letters and digits, at most 5"]
+[09a] press number box
+[09b] picture 09b-arch-a.png
+[08] press username box
+[03] press people search
+[05] type "Ranger"
+[08] press password box
+[09b]    note: "Osprey archived — his sign-in is suspended"
+[03-2] press people search
+[08] press sign in as ad
+[03] type "Hunter"
+[05] press Ranger's row
+[09a] type "AB123"
+[03-2] type "Hunter"
+[09b] picture 09b-arch-b.png
+[09a] press Save
+[09b] press people search
+[03] press Hunter's row
+[09a] picture 09a-made-a.png
+[05] choose Role Admin
+[09a]    note: "Type the squadron number — letters and digits, at most 5"
+[03-2] press Hunter's row
+[05] press Save
+[09b] type "Osprey"
+[05]    note: "Saved"
+[08] press page leavewar
+[03] press 149: plan
+[09b] press Osprey's row
+[03-2] press 149: plan
+[09a] picture 09a-made-b.png
+[09a]    list: ["142 Home base · 60 people","149 Home base · 10 people","AB123 Home base · 0 people","Home base 142 · 149 · AB123 · Perth · GMT+8"]
+[05] press people search
+[03] press Save
+[09b] press Restore
+[03]    note: "Saved"
+[03-2] press Save
+[05] type "Ranger"
+[09b] picture 09b-restored-a.png
+[03-2]    note: "Saved"
+[09b]    note: "Osprey restored — he can sign in, and he'll be asked to check his quals and CAT"
+[05] press Ranger's row
+[03] press people search
+[03-2] press people search
+[09b] picture 09b-restored-b.png
+[09b] press squadron picker
+[03] type "Hunter"
+[05]    saved Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[05] press Undo 1
+[03-2] type "Hunter"
+[05] picture 05-undo1-a.png
+[09a] reload
+[09a] press username box
+[03] press Hunter's row
+[05]    note: "Undid: Ranger’s role"
+[09a] press password box
+[09b] press pick 142
+[03-2] press Hunter's row
+[08] press Bidding closed
+[09a] press sign in as ad
+[03] press 149: none
+[05] picture 05-undo1-DECIDES.png
+[05]    row still open: false
+[05] press people search
+[03-2] press 149: none
+[09b] press page quals
+[05] type "Ranger"
+[08] press AUG
+[03] press Save
+[03-2] press Save
+[03]    note: "Saved"
+[09a] press page admin
+[05] press Ranger's row
+[03-2]    note: "Saved"
+[09b]    142 Quals: "Osprey" on the page 0x; "is back": []
+[08] picture 08-open142.png
+[09b] picture 09b-142-DECIDES.png
+[08]    142 AUG: open
+[09b] press squadron picker
+[03] press people search
+[05]    after Undo 1 Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[05] press Redo
+[03-2] press people search
+[05] picture 05-redo-a.png
+[08]    panel still open: 0
+[03] type "Hunter"
+[09a] press Admin: Squadrons
+[09b] press pick 149
+[05]    note: "Redid: Ranger’s role"
+[08] press Logout
+[03-2] type "Hunter"
+[03] press Hunter's row
+[09a]    after reload: ["142 Home base · 60 people","149 Home base · 10 people","AB123 Home base · 0 people","Home base 142 · 149 · AB123 · Perth · GMT+8"]
+[03-2] press Hunter's row
+[09a] picture 09a-reload.png
+[09a] press squadron picker
+[05] picture 05-redo-b.png
+[05]    row still open: false
+[05] press people search
+[09b]    149 Quals: "Osprey" on the page 2x; "is back": ["Osprey is back"]
+[03] press Archive
+[09b] picture 09b-149onquals.png
+[09b] press page quals
+[05] type "Ranger"
+[03] picture 03-archive-a.png
+[08] press username box
+[09a]    picker: SCHEDULES 142 Your squadron 149 Full access AB123 Full access
+[03-2] press Archive
+[09a] picture 09a-picker.png
+[08] press password box
+[03]    note: "Hunter archived — his sign-in is suspended"
+[03-2] picture 03-2-archive-a.png
+[08] press sign in as us9
+[05] press Ranger's row
+[03-2]    note: "Hunter archived — his sign-in is suspended"
+[03] picture 03-archive-b.png
+[03]    asks: []
+[03]    archive buttons now: []
+[09b]    149 Quals: "Osprey" on the page 2x; "is back": ["Osprey is back"]
+[09b] picture 09b-149-DECIDES.png
+[05]    after Redo Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[09b] press Check his quals
+[05] press Undo 2
+[03-2] picture 03-2-archive-b.png
+[03-2]    asks: []
+[03-2]    archive buttons now: []
+[09b] picture 09b-check-a.png
+[05] picture 05-undo2-a.png
+[03] rest on #undoBtn: {"grey":false,"title":"Undo — Plan of 149 ended · Hunter"}
+[03] press Undo (1) ["Undo — Plan of 149 ended · Hunter"]
+[03] picture 03-undo1-a.png
+[05]    note: "Undid: Ranger’s role"
+[03-2] rest on #undoBtn: {"grey":false,"title":"Undo — Plan of 149 ended · Hunter"}
+[03-2] press Undo (1) ["Undo — Plan of 149 ended · Hunter"]
+[08] press page leavewar
+[03-2] picture 03-2-undo1-a.png
+[03]    note: "Something else changed this after your action — it can’t be undone now."
+[09b] picture 09b-check-b.png
+[05] picture 05-undo2-b.png
+[05]    row still open: false
+[03-2]    note: "Something else changed this after your action — it can’t be undone now."
+[09b]    149 Quals: "Osprey" on the page 1x; "is back": []
+[05] press Undo 3
+[05] picture 05-undo3-a.png
+[03] picture 03-undo1-DECIDES.png
+[03] press Undo (2) ["Undo — Plan of 149 given · Hunter"]
+[03] picture 03-undo2-a.png
+[03-2] picture 03-2-undo1-DECIDES.png
+[05]    note: "Undid: a day note"
+[03-2] press Undo (2) ["Undo — Plan of 149 given · Hunter"]
+[03-2] picture 03-2-undo2-a.png
+[03]    note: "A later change touches the same thing and can’t be undone. Press Undo again for your older change: a day note."
+[03-2]    note: "A later change touches the same thing and can’t be undone. Press Undo again for your older change: a day note."
+[08] press AUG
+[05] picture 05-undo3-b.png
+[05]    Friday note: null
+[05] press page admin
+[03] picture 03-undo2-b.png
+[03] press Undo (3) ["Undo — a day note"]
+[03-2] picture 03-2-undo2-b.png
+[03-2] press Undo (3) ["Undo — a day note"]
+[03] picture 03-undo3-a.png
+[08] press Osprey's Wed 12 Aug
+[03-2] picture 03-2-undo3-a.png
+[03]    note: "Undid: a day note — the later archive stays; it isn’t undone here."
+[03-2]    note: "Undid: a day note — the later archive stays; it isn’t undone here."
+[05] press Admin: Users
+[03] picture 03-undo3-b.png
+[08] press LL
+[03]    Undo is grey: Something else changed this after your action — it can’t be undone now.
+[03]    Friday note after the presses: null
+[05] press people search
+[03-2] picture 03-2-undo3-b.png
+[03] press page admin
+[03-2]    Undo is grey: Something else changed this after your action — it can’t be undone now.
+[03-2]    Friday note after the presses: null
+[03-2] press page admin
+[05] type "Ranger"
+[05] press people search
+[08]    note: null
+[03] press Admin: Users
+[03-2] press Admin: Users
+[05] type "Ranger"
+[08] picture 08-bidOsprey.png
+[03] press people search
+[05] press Ranger's row
+[08] press Logout
+[03-2] press people search
+[03] type "Hunter"
+[05]    end Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[03-2] type "Hunter"
+[03] picture 03-archsec.png
+[03] press Hunter's row
+[03-2] picture 03-2-archsec.png
+[08] press username box
+[03-2] press Hunter's row
+[08] press password box
+[08] press sign in as us
+[03] picture 03-archrow.png
+[03]    archived row:  Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ Archived · 1 SIGN-IN ROSTER Hunter ad2 · Pilot · CAT IP Archived 14 Jul 26 by Saber ADMIN CALLSIGN/NAME POST IN Tue 14 Jul 26 ▾ He can sign in at once; the Leave War counts him from the post-in date. Restore Delete Cancel
+[03] press Restore
+[03-2] picture 03-2-archrow.png
+[03-2]    archived row:  Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ Archived · 1 SIGN-IN ROSTER Hunter ad2 · Pilot · CAT IP Archived 14 Jul 26 by Saber ADMIN CALLSIGN/NAME POST IN Tue 14 Jul 26 ▾ He can sign in at once; the Leave War counts him from the post-in date. Restore Delete Cancel
+[03-2] press Restore
+[03] picture 03-restored-a.png
+[03-2] picture 03-2-restored-a.png
+[03]    note: "Hunter restored — he can sign in, and he'll be asked to check his quals and CAT"
+[03-2]    note: "Hunter restored — he can sign in, and he'll be asked to check his quals and CAT"
+[08] press page leavewar
+[05] reload
+[05] press username box
+[03] picture 03-restored-b.png
+[03] press people search
+[05] press password box
+[03-2] picture 03-2-restored-b.png
+[03-2] press people search
+[05] press sign in as ad
+[03] type "Hunter"
+[03-2] type "Hunter"
+[03] press Hunter's row
+[03-2] press Hunter's row
+[03]    restored, Hunter's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["ad2"]}
+[05] press page admin
+[03-2]    restored, Hunter's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["ad2"]}
+[08] press AUG
+[05] press Admin: Users
+[05] press people search
+[03] reload
+[03] press username box
+[05] type "Ranger"
+[08] press Ranger's Wed 12 Aug
+[03] press password box
+[03-2] reload
+[03-2] press username box
+[03] press sign in as ad
+[03-2] press password box
+[05] press people search
+[03-2] press sign in as ad
+[05] type "Ranger"
+[08] press LL
+[05] press Ranger's row
+[03] press page admin
+[03-2] press page admin
+[05]    after the reload Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[05] picture 05-reload.png
+[08]    note: null
+[03] press Admin: Users
+[03-2] press Admin: Users
+[08] picture 08-bidRanger.png
+[08] press Logout
+[03] press people search
+[03-2] press people search
+[03] type "Hunter"
+[03-2] type "Hunter"
+[03] press people search
+[08] press username box
+[03-2] press people search
+[08] press password box
+[03] type "Hunter"
+[08] press sign in as ad
+[03-2] type "Hunter"
+[03] press Hunter's row
+[03-2] press Hunter's row
+[03]    after the reload Hunter's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["ad2"]}
+[03] picture 03-reload-DECIDES.png
+[03] press squadron picker
+[08] press page leavewar
+[03-2]    after the reload Hunter's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["ad2"]}
+[03-2] picture 03-2-reload-DECIDES.png
+[03-2] press squadron picker
+[03] press pick 149
+[03-2] press pick 149
+[03] press people search
+[03-2] press people search
+[03] type "Hunter"
+[03-2] type "Hunter"
+[03] picture 03-149.png
+[03]    149 Users, search Hunter: on config Duty, day & wave templates Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ 142 · 60 people Hunter Pilot · CAT IP · admin
+[03-2] picture 03-2-149.png
+[03-2]    149 Users, search Hunter: on config Duty, day & wave templates Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ 142 · 60 people Hunter Pilot · CAT IP · admin
+[08] press Approvals
+[08] press Grid
+[08] press Approvals
+[08]    142 page: Approvals 12 pending +2 pending in JAN - DEC 27 › New 0 DATES All Jan Feb Mar Apr May Jun 
+[08] press the first request's dates
+[08] picture 08-bar142-a.png
+[08] picture 08-bar142-b.png
+[07] --- new world, desktop Chrome 159.0.8154.112
+[08] --- new world, desktop Chrome 159.0.8154.112
+[08P] --- new world, phone WebKit 26.5
+[07] press username box
+[08] press username box
+[07-2] --- new world, desktop Chrome 159.0.8154.112
+[07-2] press username box
+[07] press password box
+[08] press password box
+[08P] press username box
+[07-2] press password box
+[05P] --- new world, phone WebKit 26.5
+[08P] press password box
+[07] press sign in as ad
+[08] press sign in as ad9
+[05P] press username box
+[07-2] press sign in as ad
+[05P] press password box
+[08P] press sign in as ad9
+[05P] press sign in as ad
+[08] press page leavewar
+[07] press page admin
+[07-2] press page admin
+[08P] press ☰
+[05P] press ☰
+[07] press Admin: Squadrons
+[08P] press menu: leavewar
+[07-2] press Admin: Squadrons
+[07] press 149's row
+[08] press Bidding closed
+[07-2] press 149's row
+[05P] press menu: editsched
+[08P] press Bidding closed
+[07] choose Place + New place…
+[08] press AUG
+[07-2] choose Place + New place…
+[07] press place name
+[07-2] press place name
+[08P] press AUG
+[08] picture 08-open149.png
+[08]    149 AUG: open
+[08]    panel still open: 0
+[05P]    (scrolled 5x to reach Fri 17 (the date))
+[05P] STOPPED: cannot reach Fri 17 (the date): in window false, covered by null
+[08] press Logout
+[08P] picture 08P-open149.png
+[08P]    149 AUG: open
+[07] type "East base"
+[07]    controls ["BUTTON#sqnMenuBtn=142\nTALON","SELECT#sqPlace=+new {Home base|+ New place…}","INPUT#sqPlaceName=East base","SELECT#sqPlaceTz=Australia/Perth {Abidjan · GMT+0|Accra · GMT+0|Adak · GMT-9|Addis Ababa · GMT+3|Adelaide · GMT+9:30|Aden · GMT+3|Algiers · GMT+1|Almaty · GMT+5|Amman · GMT+3|Amsterdam · GMT+2|Anadyr · GMT+12|Anchorage · GMT-8}","BUTTON#sqMoveSave=Save","BUTTON#sqMoveCancel=Cancel","BUTTON#sqNew=+ New squadron"]
+[05P] picture 05P-stopped.png
+[07-2] type "East base"
+[07-2]    controls ["BUTTON#sqnMenuBtn=142\nTALON","SELECT#sqPlace=+new {Home base|+ New place…}","INPUT#sqPlaceName=East base","SELECT#sqPlaceTz=Australia/Perth {Abidjan · GMT+0|Accra · GMT+0|Adak · GMT-9|Addis Ababa · GMT+3|Adelaide · GMT+9:30|Aden · GMT+3|Algiers · GMT+1|Almaty · GMT+5|Amman · GMT+3|Amsterdam · GMT+2|Anadyr · GMT+12|Anchorage · GMT-8}","BUTTON#sqMoveSave=Save","BUTTON#sqMoveCancel=Cancel","BUTTON#sqNew=+ New squadron"]
+[07] picture 07-newplace.png
+[07-2] picture 07-2-newplace.png
+[07] choose time zone Darwin · GMT+9:30
+[07-2] choose time zone Darwin · GMT+9:30
+[07] press Save
+[08P]    panel still open: 0
+[07-2] press Save
+[08P] press ☰
+[07] picture 07-149saved-a.png
+[08] press username box
+[07-2] picture 07-2-149saved-a.png
+[08] press password box
+[07]    note: "Saved"
+[07-2]    note: "Saved"
+[08] press sign in as ad
+[08P] press Logout
+[07] picture 07-149saved-b.png
+[07]    list: ["142 Home base · 60 people","149 Home base · 10 people","East base 149 · Darwin · GMT+9:30","Home base 142 · 149 · Perth · GMT+8"]
+[07-2] picture 07-2-149saved-b.png
+[07-2]    list: ["142 Home base · 60 people","149 Home base · 10 people","East base 149 · Darwin · GMT+9:30","Home base 142 · 149 · Perth · GMT+8"]
+[07] press 142's row
+[07-2] press 142's row
+[07]    places offered: ["East base","Home base (chosen)","+ New place…"]
+[08] press page leavewar
+[07-2]    places offered: ["East base","Home base (chosen)","+ New place…"]
+[07] choose Place East base
+[07-2] choose Place East base
+[07] press Save
+[07-2] press Save
+[08P] press username box
+[07-2] picture 07-2-142saved-a.png
+[07] picture 07-142saved-a.png
+[08P] press password box
+[07-2]    note: "Saved"
+[07]    note: "Saved"
+[08P] press sign in as ad
+[07] picture 07-142saved-b.png
+[07-2] picture 07-2-142saved-b.png
+[07]    list: ["142 Home base · 60 people","149 Home base · 10 people","East base 142 · 149 · Darwin · GMT+9:30","Home base 142 · 149 · Perth · GMT+8"]
+[07-2]    list: ["142 Home base · 60 people","149 Home base · 10 people","East base 142 · 149 · Darwin · GMT+9:30","Home base 142 · 149 · Perth · GMT+8"]
+[07] press squadron picker
+[07-2] press squadron picker
+[07-2] press pick 149
+[07] press pick 149
+[08P] press ☰
+[08P] press menu: leavewar
+[07] press PLACES: East base
+[07-2] press PLACES: East base
+[08] press Bidding closed
+[07]    controls ["BUTTON#sqnMenuBtn=149\nTALON","BUTTON#sqNew=+ New squadron","INPUT#plName=East base","SELECT#plTz=Australia/Darwin {Abidjan · GMT+0|Accra · GMT+0|Adak · GMT-9|Addis Ababa · GMT+3|Adelaide · GMT+9:30|Aden · GMT+3|Algiers · GMT+1|Almaty · GMT+5|Amman · GMT+3|Amsterdam · GMT+2|Anadyr · GMT+12|Anchorage · GMT-8}","BUTTON#plSave=Save","BUTTON#plCancel=Cancel"]
+[07-2]    controls ["BUTTON#sqnMenuBtn=149\nTALON","BUTTON#sqNew=+ New squadron","INPUT#plName=East base","SELECT#plTz=Australia/Darwin {Abidjan · GMT+0|Accra · GMT+0|Adak · GMT-9|Addis Ababa · GMT+3|Adelaide · GMT+9:30|Aden · GMT+3|Algiers · GMT+1|Almaty · GMT+5|Amman · GMT+3|Amsterdam · GMT+2|Anadyr · GMT+12|Anchorage · GMT-8}","BUTTON#plSave=Save","BUTTON#plCancel=Cancel"]
+[07] picture 07-placeopen.png
+[07-2] picture 07-2-placeopen.png
+[07-2] press its name
+[07] press its name
+[08] press AUG
+[08P] press Bidding closed
+[08] picture 08-open142.png
+[08]    142 AUG: open
+[07-2] type "Home base"
+[07-2] press Save
+[07] type "Home base"
+[08P] press AUG
+[08]    panel still open: 0
+[07] press Save
+[07-2] picture 07-2-renamed-a.png
+[08] press Logout
+[07] picture 07-renamed-a.png
+[07-2]    note: "Saved"
+[07]    note: "Saved"
+[07-2] picture 07-2-renamed-b.png
+[07-2]    list: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 142 · 149 · Darwin · GMT+9:30"]
+[07-2] press squadron picker
+[07] picture 07-renamed-b.png
+[07]    list: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 142 · 149 · Darwin · GMT+9:30"]
+[07] press squadron picker
+[08P] picture 08P-open142.png
+[08P]    142 AUG: open
+[08] press username box
+[08] press password box
+[08] press sign in as us9
+[07-2] press pick 142
+[08P]    panel still open: 0
+[07] press pick 142
+[08P] press ☰
+[08P] press Logout
+[07-2] rest on #undoBtn: {"grey":false,"title":"Undo — moving a squadron"}
+[07-2] press Undo
+[08] press page leavewar
+[07] rest on #undoBtn: {"grey":false,"title":"Undo — moving a squadron"}
+[07] press Undo
+[07-2] picture 07-2-undo-a.png
+[07] picture 07-undo-a.png
+[07-2]    note: "Can’t undo that, because you’ve changed a place on 149 since. 142’s place is still set to Home base (Darwin), not Home base (Perth). Change it back on Admin → Squadrons."
+[07]    note: "Can’t undo that, because you’ve changed a place on 149 since. 142’s place is still set to Home base (Darwin), not Home base (Perth). Change it back on Admin → Squadrons."
+[08P] press username box
+[07-2] picture 07-2-undo-DECIDES.png
+[07-2]    list: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 142 · 149 · Darwin · GMT+9:30"]
+[07-2]    the press changed the list: false
+[07-2] press 142's row
+[08P] press password box
+[07] picture 07-undo-DECIDES.png
+[07]    list: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 142 · 149 · Darwin · GMT+9:30"]
+[07]    the press changed the list: false
+[08] press AUG
+[07] press 142's row
+[08P] press sign in as us9
+[07-2]    places offered: ["Home base (chosen)","Home base","+ New place…"]
+[07-2] picture 07-2-two.png
+[07-2] choose Place Home base
+[07]    places offered: ["Home base (chosen)","Home base","+ New place…"]
+[07-2] picture 07-2-twochosen.png
+[07] picture 07-two.png
+[07] choose Place Home base
+[07-2] press Save
+[07] picture 07-twochosen.png
+[07] press Save
+[07-2] picture 07-2-back-a.png
+[08] press Osprey's Wed 12 Aug
+[07] picture 07-back-a.png
+[07-2]    note: "Saved"
+[07]    note: "Saved"
+[08P] press ☰
+[08] press LL
+[07-2] picture 07-2-back-b.png
+[07-2]    list: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 149 · Darwin · GMT+9:30"]
+[07] picture 07-back-b.png
+[07]    list: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 149 · Darwin · GMT+9:30"]
+[08P] press menu: leavewar
+[08]    note: null
+[08P] press AUG
+[08] picture 08-bidOsprey.png
+[08] press Logout
+[08P] press Osprey's Wed 12 Aug
+[07-2] reload
+[07-2] press username box
+[07] reload
+[07] press username box
+[07-2] press password box
+[07] press password box
+[07-2] press sign in as ad
+[07] press sign in as ad
+[08] press username box
+[08P] press LL
+[08] press password box
+[08] press sign in as us
+[07-2] press page admin
+[07] press page admin
+[08P]    note: null
+[08] press page leavewar
+[07-2] press Admin: Squadrons
+[07] press Admin: Squadrons
+[08P] picture 08P-bidOsprey.png
+[08P] press ☰
+[07-2]    after reload: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 149 · Darwin · GMT+9:30"]
+[07-2] picture 07-2-reload.png
+[07-2] press squadron picker
+[07]    after reload: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 149 · Darwin · GMT+9:30"]
+[07] picture 07-reload.png
+[07] press squadron picker
+[08P] press Logout
+[07-2] press pick 149
+[07] press pick 149
+[07-2]    on 149: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 149 · Darwin · GMT+9:30"]
+[08P] press username box
+[07-2] picture 07-2-149.png
+[07]    on 149: ["142 Home base · 60 people","149 Home base · 10 people","Home base 142 · 149 · Perth · GMT+8","Home base 149 · Darwin · GMT+9:30"]
+[07] picture 07-149.png
+[08P] press password box
+[08] press AUG
+[08P] press sign in as us
+[08] press Ranger's Wed 12 Aug
+[08P] press ☰
+[08] press LL
+[08P] press menu: leavewar
+[08]    note: null
+[08P] press AUG
+[08] picture 08-bidRanger.png
+[08] press Logout
+[08P] press Ranger's Wed 12 Aug
+[08P] press LL
+[08] press username box
+[08] press password box
+[08] press sign in as ad
+[08P]    note: null
+[08] press page leavewar
+[08P] picture 08P-bidRanger.png
+[08P] press ☰
+[08P] press Logout
+[08P] press username box
+[08] press Approvals
+[08P] press password box
+[08P] press sign in as ad
+[08] press Grid
+[08P] press ☰
+[08P] press menu: leavewar
+[08] press Approvals
+[08]    142 page: Approvals 12 pending +2 pending in JAN - DEC 27 › New 0 DATES All Jan Feb Mar Apr May Jun 
+[08P] press Approvals
+[08] press the first request's dates
+[08] picture 08-bar142-a.png
+[08P] press Grid
+[08P] press Approvals
+[08] picture 08-bar142-b.png
+[08]    BAR 142 first: "Approvals 12 pending Back ▴ ✕"
+[08] picture 08-bar-142-first.png
+[08P]    142 page: Approvals 12 pending +2 in JAN - DEC 27 › New 0 All Jan Feb Mar Aug Pick dates… Approve al
+[08] press squadron picker
+[08] press pick 149
+[08]    BAR 149 at once: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08] picture 08-bar-149-at-once.png
+[08]    BAR 149 settled: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08] picture 08-bar-149-settled-DECIDES.png
+[08] press Back
+[08]    PAGE 149: "Approvals 1 pending · 1 new New 1"
+[08] picture 08-page-149-DECIDES.png
+[08] press a request's dates
+[08]    BAR 149 again: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08] picture 08-bar-149-again.png
+[08] press squadron picker
+[08P] press the first request's dates
+[08] press pick 142
+[08]    BAR 142 at once: "Approvals 12 pending Back ▴ ✕"
+[08P] picture 08P-bar142-a.png
+[08] picture 08-bar-142-at-once.png
+[08]    BAR 142 settled: "Approvals 12 pending Back ▴ ✕"
+[08] picture 08-bar-142-settled.png
+[08] press Back
+[08P] picture 08P-bar142-b.png
+[08P]    BAR 142 first: "Approvals 12 pending Back ▴ ✕"
+[08P] picture 08P-bar-142-first.png
+[08P] press ☰
+[08]    PAGE 142: "Approvals 12 pending +2 pending in JAN - DEC 27 › New 0"
+[08] picture 08-page-142.png
+[08] press Approve Static's
+[08P] press squadron number in the menu
+[08] picture 08-approved-a.png
+[08] picture 08-approved-b.png
+[08P] press pick 149
+[08] press a request's dates
+[08P]    BAR 149 at once: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08P] picture 08P-bar-149-at-once.png
+[08]    BAR 142 after approving: "Approvals 11 pending Back ▴ ✕"
+[08] picture 08-bar-142-after-approving.png
+[08P]    BAR 149 settled: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08] press Back
+[08P] picture 08P-bar-149-settled-DECIDES.png
+[08]    PAGE 142 after approving: "Approvals 11 pending +2 pending in JAN - DEC 27 › New 0"
+[08] picture 08-page-142-after-approving.png
+[08P]    (scrolled 5x to reach Back)
+[08P] STOPPED: cannot reach Back: in window true, covered by DIV.drawer-panel#
+[08] press a request's dates
+[08P] picture 08P-stopped.png
+[08] press squadron picker
+[08] press pick 149
+[08]    BAR 149 last: "Approvals 1 pending Back ▴ ✕"
+[08] picture 08-bar-149-last.png
+[08] press Back
+[08]    PAGE 149 last: "Approvals 1 pending New 0"
+[08] picture 08-page-149-last.png
+[08P] --- new world, phone WebKit 26.5
+[X3] --- new world, desktop Chrome 159.0.8154.112
+[X5] --- new world, desktop Chrome 159.0.8154.112
+[X4] --- new world, desktop Chrome 159.0.8154.112
+[X1] --- new world, desktop Chrome 159.0.8154.112
+[X3] press username box
+[X2] --- new world, desktop Chrome 159.0.8154.112
+[X6] --- new world, desktop Chrome 159.0.8154.112
+[X5] press username box
+[X3] press password box
+[X1] press username box
+[X2] press username box
+[X4] press username box
+[X5] press password box
+[X2] press password box
+[X1] press password box
+[X4] press password box
+[08P] press username box
+[X6] press username box
+[X3] press sign in as ad
+[X6] press password box
+[08P] press password box
+[X1] press sign in as ad
+[X5] press sign in as ad
+[X2] press sign in as ad
+[X4] press sign in as ad
+[05P] --- new world, phone WebKit 26.5
+[X6] press sign in as ad
+[X1] press page leavewar
+[X3] press page leavewar
+[X2] press page leavewar
+[08P] press sign in as ad9
+[X5] press page admin
+[X4] press squadron picker
+[X4] press pick 149
+[X6] press page admin
+[X5] press Admin: Users
+[08P] press ☰
+[05P] press username box
+[X4] press page admin
+[05P] press password box
+[X5] press people search
+[08P] press menu: leavewar
+[X6] press Admin: Squadrons
+[X5] type "Ranger"
+[X4] press Admin: Users
+[X5] press Ranger's row
+[X6] press + New squadron
+[05P] press sign in as ad
+[X1] press JAN
+[X4] press people search
+[X6] press number box
+[X5] choose Role Admin
+[X2] press AUG
+[X4] type "Osprey"
+[X5] press Save
+[X5]    note: "Saved"
+[X6] type "150"
+[X4] press Osprey's row
+[X6] press squadron picker
+[X5] press Undo
+[X3] press JAN
+[X5]    note: "Undid: Ranger’s role"
+[X4] press Suspend
+[05P] press ☰
+[X6] press pick 149
+[X4]    note: "Osprey suspended"
+[X4] press Undo
+[X6] picture X6-on149-a.png
+[X4]    note: "Undid: suspending Osprey’s sign-in"
+[X4] press squadron picker
+[X5] press people search
+[08P] press Bidding closed
+[X5] type "Ranger"
+[X6] picture X6-on149-b.png
+[X4] press pick 142
+[X5] press Ranger's row
+[X1] press holiday Thu 1 Jan
+[X4] picture X4-142.png
+[05P] press menu: editsched
+[X4]    on 142 the note reads "Undid: suspending Osprey’s sign-in"
+[X5] press sign-in name
+[X6]    asks: [] note: null form open: 0 reads null squadron 149
+[X2] press Ranger's Mon 10 Aug
+[X1] press Edit
+[08P] press AUG
+[X5] type "typedname"
+[X5] press Redo
+[X3] press holiday Thu 1 Jan
+[X5] picture X5-redo-a.png
+[X5]    note: "Redid: Ranger’s role. Your unsaved change to Ranger’s row was lost."
+[05P] press Mon 13 (the date)
+[X2] press Remarks
+[X4]    the note went 3.4 s after the Undo press
+[08P] picture 08P-open149.png
+[08P]    149 AUG: open
+[X5] picture X5-redo-b.png
+[X5]    asks: []
+[X5] press people search
+[X3] press Edit
+[05P] press › the next day
+[08P]    panel still open: 0
+[X5] type "Ranger"
+[08P] press ☰
+[05P] press › the next day
+[X2] type "back on Friday"
+[X5] press Ranger's row
+[X3] press Move…
+[05P] press › the next day
+[08P] press Logout
+[X5]    after Redo Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[X3]    VIEW is a SELECT
+[X3]    its choices ["+ New period","JAN - DEC 26","JAN - DEC 27"]
+[05P] press › the next day
+[X2]    (scrolled 5x to reach squadron picker)
+[X2] STOPPED: cannot reach squadron picker: in window true, covered by DIV.sheetscrim#
+[X3] choose VIEW JAN - DEC 27
+[X2] picture X2-stopped.png
+[08P] press username box
+[08P] press password box
+[05P] picture 05P-board.png
+[05P] press first OVERALL NOTES line
+[08P] press sign in as ad
+[X3] picture X3-dec27.png
+[05P] type " one"
+[08P] press ☰
+[X3]    bar: []
+[X1] STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+[X3] press 8 Jan 2027
+[X1] picture X1-stopped.png
+[X3] picture X3-tap27-a.png
+[08P] press menu: leavewar
+[X3]    note: null
+[08P] press Bidding closed
+[X3] picture X3-tap27-b.png
+[X3]    1 Jan 27 "＋" 8 Jan 27 "＋" open: ["EVENT 1 8 Jan 27 Edit presets ✕ PRESETS PH Off day No Leave SC Other… NAME ON GRID This day A range Save"]
+[08P] press AUG
+[08P] picture 08P-open142.png
+[08P]    142 AUG: open
+[08P]    panel still open: 0
+[08P] press ☰
+[X3] press JAN
+[08P] press Logout
+[05P] press ✓ Done
+[X3]    back on 26: 142 1 Jan "PH" 8 Jan "＋"
+[08P] press username box
+[05P] press ☰
+[08P] press password box
+[08P] press sign in as us9
+[05P] press menu: admin
+[X3] picture X3-26.png
+[08P] press ☰
+[05P] press Admin: Users
+[08P] press menu: leavewar
+[05P] press people search
+[05P] type "Ranger"
+[08P] press AUG
+[05P] press Ranger's row
+[05P] choose Role Admin
+[05P] press Save
+[08P] press Osprey's Wed 12 Aug
+[05P]    note: "Saved"
+[08P] press LL
+[05P] press people search
+[05P] type "Ranger"
+[05P] press Ranger's row
+[08P]    note: null
+[05P]    saved Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[05P] press Undo 1
+[05P] picture 05P-undo1-a.png
+[08P] picture 08P-bidOsprey.png
+[08P] press ☰
+[05P]    note: "Undid: Ranger’s role"
+[08P] press Logout
+[05P] picture 05P-undo1-DECIDES.png
+[05P]    row still open: false
+[05P] press people search
+[05P] type "Ranger"
+[08P] press username box
+[05P] press Ranger's row
+[08P] press password box
+[08P] press sign in as us
+[05P]    after Undo 1 Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[05P] press Redo
+[05P] picture 05P-redo-a.png
+[05P]    note: "Redid: Ranger’s role"
+[08P] press ☰
+[08P] press menu: leavewar
+[05P] picture 05P-redo-b.png
+[05P]    row still open: false
+[05P] press people search
+[05P] type "Ranger"
+[05P] press Ranger's row
+[08P] press AUG
+[05P]    after Redo Ranger's row reads {"role":["Admin"],"access":["Access to 149: None"],"mail":["us"]}
+[05P] press Undo 2
+[05P] picture 05P-undo2-a.png
+[08P] press Ranger's Wed 12 Aug
+[05P]    note: "Undid: Ranger’s role"
+[05P] picture 05P-undo2-b.png
+[05P]    row still open: false
+[08P] press LL
+[05P] press Undo 3
+[05P] picture 05P-undo3-a.png
+[05P]    note: "Undid: a day note"
+[08P]    note: null
+[05P] picture 05P-undo3-b.png
+[05P]    Friday note: null
+[05P] press ☰
+[08P] picture 08P-bidRanger.png
+[08P] press ☰
+[05P] press menu: admin
+[08P] press Logout
+[05P] press Admin: Users
+[08P] press username box
+[08P] press password box
+[05P] press people search
+[08P] press sign in as ad
+[05P] type "Ranger"
+[05P] press people search
+[08P] press ☰
+[05P] type "Ranger"
+[05P] press Ranger's row
+[08P] press menu: leavewar
+[05P]    end Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[08P] press Approvals
+[08P] press Grid
+[05P] reload
+[05P] press username box
+[05P] press password box
+[08P] press Approvals
+[05P] press sign in as ad
+[08P]    142 page: Approvals 12 pending +2 in JAN - DEC 27 › New 0 All Jan Feb Mar Aug Pick dates… Approve al
+[05P] press ☰
+[05P] press menu: admin
+[05P] press Admin: Users
+[05P] press people search
+[05P] type "Ranger"
+[05P] press people search
+[05P] type "Ranger"
+[05P] press Ranger's row
+[08P] press the first request's dates
+[05P]    after the reload Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[08P] picture 08P-bar142-a.png
+[05P] picture 05P-reload.png
+[08P] picture 08P-bar142-b.png
+[08P]    BAR 142 first: "Approvals 12 pending Back ▴ ✕"
+[08P] picture 08P-bar-142-first.png
+[08P] press ☰
+[08P] press squadron number in the menu
+[08P] press pick 149
+[08P] picture 08P-picked149-menu-open.png
+[08P] tap beside the menu to close it
+[08P]    BAR 149 at once: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08P] picture 08P-bar-149-at-once.png
+[08P] STOPPED: page.waitForTimeout: Target page, context or browser has been closed
+[08P] --- new world, phone WebKit 26.5
+[08P] press username box
+[08P] press password box
+[08P] press sign in as ad9
+[08P] press ☰
+[08P] press menu: leavewar
+[08P] press Bidding closed
+[08P] press AUG
+[08P] picture 08P-open149.png
+[08P]    149 AUG: open
+[08P]    panel still open: 0
+[08P] press ☰
+[08P] press Logout
+[08P] press username box
+[08P] press password box
+[08P] press sign in as ad
+[08P] press ☰
+[08P] press menu: leavewar
+[08P] press Bidding closed
+[08P] press AUG
+[08P] picture 08P-open142.png
+[08P]    142 AUG: open
+[08P]    panel still open: 0
+[08P] press ☰
+[08P] press Logout
+[08P] press username box
+[08P] press password box
+[08P] press sign in as us9
+[08P] press ☰
+[08P] press menu: leavewar
+[X6-2] --- new world, desktop Chrome 159.0.8154.112
+[X1] --- new world, desktop Chrome 159.0.8154.112
+[X9] --- new world, desktop Chrome 159.0.8154.112
+[X7] --- new world, desktop Chrome 159.0.8154.112
+[X6-2] press username box
+[X7] press username box
+[X9] press username box
+[X1] press username box
+[X8] --- new world, desktop Chrome 159.0.8154.112
+[X6b] --- new world, desktop Chrome 159.0.8154.112
+[X6-2] press password box
+[X9] press password box
+[X7] press password box
+[X1] press password box
+[X8] press username box
+[X6b] press username box
+[X8] press password box
+[X6b] press password box
+[X6-2] press sign in as ad
+[X7] press sign in as ad
+[X9] press sign in as ad
+[X1] press sign in as ad
+[X6b] press sign in as ad
+[X8] press sign in as ad
+[08P] press AUG
+[X7] press page admin
+[X6b] press page admin
+[X1] press page leavewar
+[X6-2] press page admin
+[X9] press page admin
+[X8] press page admin
+[08P] press Osprey's Wed 12 Aug
+[X7] press Admin: Users
+[X6b] press Admin: Squadrons
+[X6-2] press Admin: Squadrons
+[08P] press LL
+[X7] press people search
+[X8] press + Add a person
+[X9] press Admin: Squadrons
+[X6b] press + New squadron
+[X6-2] press + New squadron
+[X7] type "Ranger"
+[X8] press Callsign/Name
+[X9] press PLACES: Home base
+[X6b] press number box
+[X7] press Ranger's row
+[X6-2] press number box
+[08P]    note: null
+[X9] press its name
+[X8] type "Rocket"
+[X7] press sign-in name
+[X1] press JAN
+[X8] press squadron picker
+[X6b] type "150"
+[X6b] press page quals
+[X6-2] type "150"
+[X6-2] press squadron picker
+[08P] picture 08P-bidOsprey.png
+[X8] press pick 149
+[08P] press ☰
+[X6-2] press pick 149
+[X8] picture X8-on149-a.png
+[X6b]    on Quals, asks: []
+[X7] type "typedname"
+[X7] press squadron picker
+[X6-2] picture X6-2-on149-a.png
+[X6b] picture X6b-quals.png
+[X6b] press page admin
+[08P] press Logout
+[X8] picture X8-on149-b.png
+[X9] type "West base"
+[X9] press squadron picker
+[X7] press pick 149
+[X6-2] picture X6-2-on149-b.png
+[X7] picture X7-on149-a.png
+[X6b]    back on Admin, form open: 0 reads null
+[X1] press holiday Thu 1 Jan
+[X6b] picture X6b-backadmin.png
+[X9] press pick 149
+[X9] picture X9-on149-a.png
+[08P] press username box
+[X7] picture X7-on149-b.png
+[X8]    asks: [] note: null form open: 0 reads null squadron 149
+[08P] press password box
+[X6-2]    asks: [] note: null form open: 0 reads null squadron 149
+[08P] press sign in as us
+[X1] press Edit
+[X9] picture X9-on149-b.png
+[X7]    asks: [] note: null squadron 149
+[X1] press its name
+[08P] press ☰
+[X9]    asks: [] note: null form open: 0 reads null squadron 149
+[08P] press menu: leavewar
+[X1] type "Zebra day"
+[X1] picture X1-typed.png
+[08P] press AUG
+[X1]    (scrolled 5x to reach squadron picker)
+[X1] STOPPED: cannot reach squadron picker: in window true, covered by DIV.sheetscrim#
+[X1] picture X1-stopped.png
+[08P] press Ranger's Wed 12 Aug
+[08P] press LL
+[08P]    note: null
+[08P] picture 08P-bidRanger.png
+[08P] press ☰
+[08P] press Logout
+[08P] press username box
+[08P] press password box
+[08P] press sign in as ad
+[08P] press ☰
+[08P] press menu: leavewar
+[08P] press Approvals
+[08P] press Grid
+[08P] press Approvals
+[08P]    142 page: Approvals 12 pending +2 in JAN - DEC 27 › New 0 All Jan Feb Mar Aug Pick dates… Approve al
+[08P] press the first request's dates
+[08P] picture 08P-bar142-a.png
+[08P] picture 08P-bar142-b.png
+[08P]    BAR 142 first: "Approvals 12 pending Back ▴ ✕"
+[08P] picture 08P-bar-142-first.png
+[08P] press ☰
+[08P] press squadron number in the menu
+[08P] press pick 149
+[08P] picture 08P-picked149-menu-open.png
+[08P] tap beside the menu to close it
+[08P]    BAR 149 at once: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08P] picture 08P-bar-149-at-once.png
+[08P]    BAR 149 settled: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08P] picture 08P-bar-149-settled-DECIDES.png
+[08P] press Back
+[08P]    PAGE 149: "Approvals 1 pending · 1 new New 1 All Aug Pick dates… Approve all 1 DAYS LVE BAL LOWEST AVAIL PLACED Osprey A LL 12 Aug › Approve Refuse 1 day – P 4 14 Jul 09:00"
+[08P] picture 08P-page-149-DECIDES.png
+[08P] press a request's dates
+[08P]    BAR 149 again: "Approvals 1 pending · 1 new Back ▴ ✕"
+[08P] picture 08P-bar-149-again.png
+[08P] press ☰
+[08P] press squadron number in the menu
+[08P] press pick 142
+[08P] picture 08P-picked142-menu-open.png
+[08P] tap beside the menu to close it
+[08P]    BAR 142 at once: "Approvals 12 pending Back ▴ ✕"
+[08P] picture 08P-bar-142-at-once.png
+[08P]    BAR 142 settled: "Approvals 12 pending Back ▴ ✕"
+[08P] picture 08P-bar-142-settled.png
+[08P] press Back
+[08P]    PAGE 142: "Approvals 12 pending +2 in JAN - DEC 27 › New 0 All Jan Feb Mar Aug Pick dates… Approve all 12 DAYS LVE BAL LOWEST AVAIL PLACED Static IW LL 8 Jan › Approve Refuse 1 day 19 W 17 — Gambit C LL 23 Jan AM › Approve Refuse 0.5 day 17.5 P 27.5 — Ranger IP LL 29 Jan AM › Approve Refuse 0.5 day 11.5 P 27.5 — Blade IP LL 2 Feb › Approve Refuse 1 day 31.5 P 27 — Blade IP LL 3 Feb PM › Approve Refuse 0.5 day 31.5 P 27.5 — Drifter A OIL 10 Feb AM › Approve Refuse 0.5 day OIL 4 P 27.5 — Ranger IP LL 12–13 Feb › Approve Refuse 2 days 11.5 P 27 — Gambit C OIL 24 Feb › Approve Refuse 1 day OIL 3.5 P 27 — Ranger IP CCL 2 Mar › Approve Refuse 1 day CCL 2 P 26 — Ranger IP PL 16 Mar AM › Approve Refuse 0.5 day PL 1.5 P 27.5 — Ranger IP CL 17 Mar › Approve Refuse 1 day CL 0 P 27 — Ranger IP LL 12 Aug › Approve Refuse 1 day 11.5 P 27 14 Jul 09:00"
+[08P] picture 08P-page-142.png
+[08P] press Approve Static's
+[08P] picture 08P-approved-a.png
+[08P] picture 08P-approved-b.png
+[08P] press a request's dates
+[10] --- new world, desktop Chrome 159.0.8154.112
+[10] press username box
+[Y1] --- new world, desktop Chrome 159.0.8154.112
+[Y2] --- new world, desktop Chrome 159.0.8154.112
+[10] press password box
+[Y1] press username box
+[10-2] --- new world, desktop Chrome 159.0.8154.112
+[Y3] --- new world, desktop Chrome 159.0.8154.112
+[Y2] press username box
+[Y2-2] --- new world, desktop Chrome 159.0.8154.112
+[Y3] press username box
+[Y1] press password box
+[10-2] press username box
+[Y2] press password box
+[Y2-2] press username box
+[Y3] press password box
+[10-2] press password box
+[10] press sign in as ad
+[Y2-2] press password box
+[08P]    BAR 142 after approving: "Approvals 11 pending Back ▴ ✕"
+[Y1] press sign in as ad
+[Y3] press sign in as ad
+[Y2] press sign in as ad
+[10-2] press sign in as ad
+[Y2-2] press sign in as ad
+[10] picture 10-01-landing.png
+[10] press page editsched
+[Y1] press page admin
+[Y3] press page inputs
+[Y2] press page editsched
+[10-2] picture 10-2-01-landing.png
+[Y2-2] press page editsched
+[10-2] press page editsched
+[08P] picture 08P-bar-142-after-approving.png
+[10] press the week's › in the bar at the foot
+[08P] press Back
+[Y1] press Admin: Users
+[Y3] picture Y3-page.png
+[Y3]    boxes: ["inFSearch|Search inputs"]
+[10-2] press the week's › in the bar at the foot
+[Y1] press people search
+[08P]    PAGE 142 after approving: "Approvals 11 pending +2 in JAN - DEC 27 › New 0 All Jan Feb Mar Aug Pick dates… Approve all 11 DAYS LVE BAL LOWEST AVAIL PLACED Gambit C LL 23 Jan AM › Approve Refuse 0.5 day 17.5 P 27.5 — Ranger IP LL 29 Jan AM › Approve Refuse 0.5 day 11.5 P 27.5 — Blade IP LL 2 Feb › Approve Refuse 1 day 31.5 P 27 — Blade IP LL 3 Feb PM › Approve Refuse 0.5 day 31.5 P 27.5 — Drifter A OIL 10 Feb AM › Approve Refuse 0.5 day OIL 4 P 27.5 — Ranger IP LL 12–13 Feb › Approve Refuse 2 days 11.5 P 27 — Gambit C OIL 24 Feb › Approve Refuse 1 day OIL 3.5 P 27 — Ranger IP CCL 2 Mar › Approve Refuse 1 day CCL 2 P 26 — Ranger IP PL 16 Mar AM › Approve Refuse 0.5 day PL 1.5 P 27.5 — Ranger IP CL 17 Mar › Approve Refuse 1 day CL 0 P 27 — Ranger IP LL 12 Aug › Approve Refuse 1 day 11.5 P 27 14 Jul 09:00"
+[10] press the week's › in the bar at the foot
+[Y1] type "Ranger"
+[08P] picture 08P-page-142-after-approving.png
+[Y1] press Ranger's row
+[10-2] press the week's › in the bar at the foot
+[08P] press a request's dates
+[10]    142 Friday duties before: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS OFT SI
+[Y1] press sign-in name
+[10] press Fri 17 (the date)
+[10-2]    142 Friday duties before: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS OFT SI
+[08P] press ☰
+[10-2] press Fri 17 (the date)
+[Y1] type "typedname"
+[Y1] press 149: view
+[10] press Ace in the crew list
+[08P] press squadron number in the menu
+[Y1] press squadron picker
+[10-2] press Ace in the crew list
+[10] press the SDO line's green box, right of Bolt
+[08P] press pick 149
+[Y1] press pick 149
+[Y1] picture Y1-on149-a.png
+[10-2] press the SDO line's green box, right of Bolt
+[10] picture 10-02-duty.png
+[Y1] picture Y1-on149-b.png
+[10-2] picture 10-2-02-duty.png
+[08P] picture 08P-picked149-menu-open.png
+[08P] tap beside the menu to close it
+[10]    duty: squadron 142, questions [], note null
+[Y2] STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+[10] press ✓ Done
+[Y2] picture Y2-stopped.png
+[08P]    BAR 149 last: "Approvals 1 pending Back ▴ ✕"
+[Y2-2] STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+[Y2-2] picture Y2-2-stopped.png
+[Y1]    name typed AND View pressed, then 149 picked: squadron 142, questions ["Discard what you typed? Ranger Discard Keep editing"], note null
+[Y1] press people search
+[10-2]    duty: squadron 142, questions [], note null
+[10-2] press ✓ Done
+[08P] picture 08P-bar-149-last.png
+[08P] press Back
+[10]    142 Friday duties: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS OFT SI
+[Y1] type "Ranger"
+[10] picture 10-03-week.png
+[10] press squadron picker
+[Y1] press Ranger's row
+[10-2]    142 Friday duties: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS OFT SI
+[10-2] picture 10-2-03-week.png
+[10-2] press squadron picker
+[08P]    PAGE 149 last: "Approvals 1 pending New 0 All Aug Pick dates… Approve all 1 DAYS LVE BAL LOWEST AVAIL PLACED Osprey A LL 12 Aug › Approve Refuse 1 day – P 4 14 Jul 09:00"
+[10] press pick 149
+[08P] picture 08P-page-149-last.png
+[Y1]    back on 142, Ranger's row reads {"role":["Member"],"access":["Access to 149: View"],"mail":["typedname"]}
+[10-2] press pick 149
+[10]    149 Friday duties: DUTIES NAME START END PEOPLE RMKS 1ST WAVE SDO 07:00 15:00 Merlin B + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS SCHEDULER NOTES MAKE PUBLIC ⠿ 
+[10] picture 10-04-149week.png
+[10] press page leavewar
+[10-2]    149 Friday duties: DUTIES NAME START END PEOPLE RMKS 1ST WAVE SDO 07:00 15:00 Merlin B + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS SCHEDULER NOTES MAKE PUBLIC ⠿ 
+[10-2] picture 10-2-04-149week.png
+[10-2] press page leavewar
+[10] press AUG
+[10-2] press AUG
+[10] press Osprey's Wed 19 Aug
+[10-2] press Osprey's Wed 19 Aug
+[10] press LL
+[10-2] press LL
+[10]    note: null
+[10-2]    note: null
+[10]    Osprey August: ["08-19=LL"]
+[10] picture 10-05-leave.png
+[10] press Approvals
+[10-2]    Osprey August: ["08-19=LL"]
+[10-2] picture 10-2-05-leave.png
+[10-2] press Approvals
+[10]    149 approvals: Approvals 0 pending New 0 DATES All Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Pick dates… Approve all 0 Nothing waiting for a decision
+[10] picture 10-06-approvals.png
+[10] press page admin
+[10-2]    149 approvals: Approvals 0 pending New 0 DATES All Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Pick dates… Approve all 0 Nothing waiting for a decision
+[10-2] picture 10-2-06-approvals.png
+[10-2] press page admin
+[10] press Admin: Users
+[10-2] press Admin: Users
+[10] press people search
+[10-2] press people search
+[10] type "Osprey"
+[10-2] type "Osprey"
+[10] press Osprey's row
+[10-2] press Osprey's row
+[10] choose Role Admin
+[10] press Save
+[10]    note: "Saved"
+[10-2] choose Role Admin
+[10-2] press Save
+[10-2]    note: "Saved"
+[10] rest on #undoBtn: {"grey":false,"title":"Undo — Osprey’s role"}
+[10] press Undo
+[10] picture 10-07-undo-a.png
+[10-2] rest on #undoBtn: {"grey":false,"title":"Undo — Osprey’s role"}
+[10]    note: "Undid: Osprey’s role"
+[10-2] press Undo
+[10-2] picture 10-2-07-undo-a.png
+[10-2]    note: "Undid: Osprey’s role"
+[10] picture 10-07-undo-b.png
+[10] press people search
+[10-2] picture 10-2-07-undo-b.png
+[10] type "Osprey"
+[10-2] press people search
+[10-2] type "Osprey"
+[10] press Osprey's row
+[10-2] press Osprey's row
+[10]    after Undo Osprey's row reads {"role":["Member"],"access":["Access to 142: None"],"mail":["us9"]}
+[10] press sign-in name
+[10-2]    after Undo Osprey's row reads {"role":["Member"],"access":["Access to 142: None"],"mail":["us9"]}
+[10-2] press sign-in name
+[10] type "halftyped"
+[10] picture 10-08-typing.png
+[10] press squadron picker
+[10-2] type "halftyped"
+[10-2] picture 10-2-08-typing.png
+[10-2] press squadron picker
+[10] press pick 142
+[10] picture 10-09-pickedmid-a.png
+[10-2] press pick 142
+[10-2] picture 10-2-09-pickedmid-a.png
+[10] picture 10-09-pickedmid-DECIDES.png
+[10-2] picture 10-2-09-pickedmid-DECIDES.png
+[10]    picked 142 while typing: squadron 142, questions [], note null
+[10] press squadron picker
+[10-2]    picked 142 while typing: squadron 142, questions [], note null
+[10-2] press squadron picker
+[10] press pick 149
+[10-2] press pick 149
+[10] press people search
+[10-2] press people search
+[10] type "Osprey"
+[10-2] type "Osprey"
+[10] press Osprey's row
+[10-2] press Osprey's row
+[10]    back on 149, Osprey's row reads {"role":["Member"],"access":["Access to 142: None"],"mail":["us9"]}
+[10] press squadron picker
+[10-2]    back on 149, Osprey's row reads {"role":["Member"],"access":["Access to 142: None"],"mail":["us9"]}
+[10-2] press squadron picker
+[10] press pick 142
+[10-2] press pick 142
+[10] press page leavewar
+[10-2] press page leavewar
+[10] press AUG
+[10-2] press AUG
+[10]    142 August, any "Osprey": []
+[10] picture 10-10-142lw.png
+[10-2]    142 August, any "Osprey": []
+[10-2] picture 10-2-10-142lw.png
+[10] reload
+[10] press username box
+[10] press password box
+[10] press sign in as ad
+[10-2] reload
+[10-2] press username box
+[10-2] press password box
+[10-2] press sign in as ad
+[10] press page editsched
+[10-2] press page editsched
+[10] press the week's › in the bar at the foot
+[10-2] press the week's › in the bar at the foot
+[10] press the week's › in the bar at the foot
+[10-2] press the week's › in the bar at the foot
+[10]    after reload, 142 Friday duties: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS OFT SI
+[10] picture 10-11-reload142.png
+[10] press page leavewar
+[10-2]    after reload, 142 Friday duties: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS OFT SI
+[10-2] picture 10-2-11-reload142.png
+[10-2] press page leavewar
+[10] press squadron picker
+[10-2] press squadron picker
+[10] press pick 149
+[10-2] press pick 149
+[10] press AUG
+[10-2] press AUG
+[10]    after reload, 149 Osprey August: ["08-19=LL"]
+[10] picture 10-12-reload149.png
+[10-2]    after reload, 149 Osprey August: ["08-19=LL"]
+[10-2] picture 10-2-12-reload149.png
+[D1] --- new world, desktop Chrome 159.0.8154.112
+[D1] press username box
+[D3] --- new world, desktop Chrome 159.0.8154.112
+[D5] --- new world, desktop Chrome 159.0.8154.112
+[D1] press password box
+[D3] press username box
+[D5] press username box
+[D2] --- new world, desktop Chrome 159.0.8154.112
+[Y3] --- new world, desktop Chrome 159.0.8154.112
+[D4] --- new world, desktop Chrome 159.0.8154.112
+[Y2] --- new world, desktop Chrome 159.0.8154.112
+[Y3] press username box
+[D2] press username box
+[D4] press username box
+[Y2] press username box
+[D3] press password box
+[D5] press password box
+[Y3] press password box
+[D2] press password box
+[D1] press sign in as ad
+[D4] press password box
+[Y2] press password box
+[D5] press sign in as ad
+[D3] press sign in as ad
+[Y3] press sign in as ad
+[D2] press sign in as ad
+[D4] press sign in as ad
+[Y2] press sign in as ad
+[D1] press page editsched
+[Y3] press page inputs
+[D5] press page editsched
+[D3] press page editsched
+[D2] press page editsched
+[D4] press page editsched
+[Y2] press page editsched
+[D1] press the week's › in the bar at the foot
+[D5] press the week's › in the bar at the foot
+[D3] press the week's › in the bar at the foot
+[D2] press the week's › in the bar at the foot
+[D4] press the week's › in the bar at the foot
+[Y2]    notes boxes in sight 0
+[Y2]    textareas 0
+[D1] press the week's › in the bar at the foot
+[Y3]    (scrolled 5x to reach 22 July on the calendar)
+[Y3] STOPPED: cannot reach 22 July on the calendar: in window true, covered by DIV.ib-day#
+[Y3] picture Y3-stopped.png
+[D5] press the week's › in the bar at the foot
+[D3] press the week's › in the bar at the foot
+[D2] press the week's › in the bar at the foot
+[D4] press the week's › in the bar at the foot
+[D1] press Fri 17 (the date)
+[D5]    "+ add" on Friday: 9
+[D3] press Fri 17 (the date)
+[D2] press Fri 17 (the date)
+[D4] press Fri 17 (the date)
+[D1] press Ace in the crew list
+[D3] press Ace in the crew list
+[D2] press the SDO line's green box, 190 px right of Bolt's left edge
+[D1] press the SDO line's green box, 190 px right of Bolt's left edge
+[D4] press Ace in the crew list
+[D3] press the SDO line's green box, 90 px right of Bolt's left edge
+[D2] picture D2-1.png
+[D2] press Ace in the crew list
+[D1]    Ace on the board: 1
+[D4] STOPPED: page.evaluate: TypeError: Cannot read properties of undefined (reading 'getBoundingClientRect')
+[D1] picture D1-1.png
+[D4] picture D4-stopped.png
+[D1] press the SDO line's green box, 190 px right of Bolt's left edge
+[D3]    nearer Bolt, Ace: 1
+[D3] picture D3-1.png
+[D2]    box first, then Ace: 1
+[D2] picture D2-2.png
+[D2]    Bolt: 1
+[D1]    after a second press, Ace: 1
+[D1] picture D1-2.png
+[D1] press Ace in the crew list
+[D1]    after pressing Ace again: 1
+[D1] picture D1-3.png
+[Y2] STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+[Y2] picture Y2-stopped.png
+[D5]    (scrolled 40x to reach + ADD on the SDO line)
+[D5] STOPPED: cannot reach + ADD on the SDO line: in window true, covered by ASIDE.sb-roster eroster#eRoster
+[D5] picture D5-stopped.png
+[X7-2] --- new world, desktop Chrome 159.0.8154.112
+[Y2-2] --- new world, desktop Chrome 159.0.8154.112
+[X7-2] press username box
+[10] --- new world, desktop Chrome 159.0.8154.112
+[10-2] --- new world, desktop Chrome 159.0.8154.112
+[Y2-2] press username box
+[Y1-2] --- new world, desktop Chrome 159.0.8154.112
+[X9-2] --- new world, desktop Chrome 159.0.8154.112
+[Y2] --- new world, desktop Chrome 159.0.8154.112
+[10] press username box
+[X7-2] press password box
+[Y1-2] press username box
+[Y2-2] press password box
+[Y3] --- new world, desktop Chrome 159.0.8154.112
+[10-2] press username box
+[X9-2] press username box
+[X8-2] --- new world, desktop Chrome 159.0.8154.112
+[Y2] press username box
+[10] press password box
+[X8-2] press username box
+[Y1-2] press password box
+[Y3] press username box
+[X9-2] press password box
+[10-2] press password box
+[Y2] press password box
+[X8-2] press password box
+[X7-2] press sign in as ad
+[Y3] press password box
+[Y1-2] press sign in as ad
+[10-2] press sign in as ad
+[Y2-2] press sign in as ad
+[X9-2] press sign in as ad
+[10] press sign in as ad
+[Y2] press sign in as ad
+[X8-2] press sign in as ad
+[Y3] press sign in as ad
+[10-2] picture 10-2-01-landing.png
+[Y1-2] press page admin
+[X7-2] press page admin
+[10] picture 10-01-landing.png
+[X9-2] press page admin
+[Y2-2] press page editsched
+[10-2] press page editsched
+[X8-2] press page admin
+[Y3] press page inputs
+[Y2] press page editsched
+[10] press page editsched
+[Y1-2] press Admin: Users
+[X7-2] press Admin: Users
+[X9-2] press Admin: Squadrons
+[Y2-2]    notes box: {"x":864,"y":614.9375,"day":"1","html":"<div class=\"blknote ed\" contenteditable=\"true\" spellcheck=\"false\" data-txt=\"pn:1\"></div>"}
+[Y2-2] press the Scheduler notes box on the week
+[10-2] press the week's › in the bar at the foot
+[Y1-2] press people search
+[Y2]    notes box: {"x":864,"y":614.9375,"day":"1","html":"<div class=\"blknote ed\" contenteditable=\"true\" spellcheck=\"false\" data-txt=\"pn:1\"></div>"}
+[X8-2] press + Add a person
+[Y2] press the Scheduler notes box on the week
+[X7-2] press people search
+[Y3] press List
+[10] press the week's › in the bar at the foot
+[Y1-2] type "Ranger"
+[X9-2] press PLACES: Home base
+[X7-2] type "Ranger"
+[Y2-2] type "halfnote"
+[X8-2] press Callsign/Name
+[Y2-2] picture Y2-2-typed.png
+[Y2] type "halfnote"
+[Y3] press + Input
+[Y1-2] press Ranger's row
+[Y2-2] press squadron picker
+[10-2] press the week's › in the bar at the foot
+[Y2] picture Y2-typed.png
+[X7-2] press Ranger's row
+[X9-2] press its name
+[Y2] press squadron picker
+[10] press the week's › in the bar at the foot
+[Y3]    box: inFSearch|Search inputs
+[Y3] press its remarks
+[Y1-2] press sign-in name
+[X8-2] type "Rocket"
+[X8-2] press squadron picker
+[Y2-2] press pick 149
+[X7-2] press sign-in name
+[Y2] press pick 149
+[Y2-2] picture Y2-2-on149-a.png
+[10-2]    142 Friday duties before: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS OFT SI
+[Y2] picture Y2-on149-a.png
+[10-2] press Fri 17 (the date)
+[X8-2] press pick 149
+[10]    142 Friday duties before: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS OFT SI
+[X8-2] picture X8-2-on149-a.png
+[Y1-2] type "typedname"
+[10] press Fri 17 (the date)
+[Y3] type "halfremark"
+[Y1-2] press 149: view
+[Y2-2] picture Y2-2-on149-b.png
+[X7-2] type "typedname"
+[Y3] picture Y3-typed.png
+[X7-2] press squadron picker
+[Y3]    picker reachable with the form open: {"x":73.3046875,"y":28,"inn":true,"ok":true,"over":"SPAN.v#"}
+[Y3] press squadron picker
+[Y2] picture Y2-on149-b.png
+[X9-2] type "West base"
+[X9-2] press squadron picker
+[X8-2] picture X8-2-on149-b.png
+[Y1-2] press squadron picker
+[10-2] press the SDO line's people box, right of Bolt
+[X7-2] press pick 149
+[Y3] press pick 149
+[X9-2] press pick 149
+[X7-2] picture X7-2-on149-a.png
+[Y3] picture Y3-on149-a.png
+[10] press the SDO line's people box, right of Bolt
+[Y2-2]    after the pick: squadron 149, questions [], note null
+[Y2-2]    halfnote on 149 days: []
+[X9-2] picture X9-2-on149-a.png
+[Y2-2] press squadron picker
+[Y1-2] press pick 149
+[Y2]    after the pick: squadron 149, questions [], note null
+[Y2]    halfnote on 149 days: []
+[Y2] press squadron picker
+[10-2] press Ace in the crew list
+[Y1-2] picture Y1-2-on149-a.png
+[10-2]    note: "Ace planned"
+[X7-2] picture X7-2-on149-b.png
+[X8-2]    asks: [] note: null form open: 0 reads null squadron 149
+[Y3] picture Y3-on149-b.png
+[X9-2] picture X9-2-on149-b.png
+[10] press Ace in the crew list
+[Y2-2] press pick 142
+[Y1-2] picture Y1-2-on149-b.png
+[10]    note: "Ace planned"
+[Y2] press pick 142
+[10-2] picture 10-2-02-duty.png
+[10-2]    duty: squadron 142, questions [], note "Ace planned"
+[X7-2]    asks: [] note: null squadron 149
+[10-2] press ✓ Done
+[Y3]    after the pick: squadron 149, questions [], note null
+[Y2-2]    halfnote on 142 days: [["1",1]]
+[X9-2]    asks: [] note: null form open: 0 reads null squadron 149
+[10] picture 10-02-duty.png
+[Y2]    halfnote on 142 days: [["1",1]]
+[Y2-2] picture Y2-2-on142.png
+[10]    duty: squadron 142, questions [], note "Ace planned"
+[Y1-2]    name typed AND View pressed, then 149 picked: squadron 142, questions ["Discard what you typed? Ranger Discard Keep editing"], note null
+[Y2] picture Y2-on142.png
+[Y1-2] press people search
+[10] press ✓ Done
+[Y2-2] rest on #undoBtn: {"grey":false,"title":"Undo — a note on the schedule"}
+[Y2] rest on #undoBtn: {"grey":false,"title":"Undo — a note on the schedule"}
+[10-2]    142 Friday duties: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C Ace A + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS 
+[Y1-2] type "Ranger"
+[10-2] picture 10-2-03-week.png
+[10-2] press squadron picker
+[Y1-2] press Ranger's row
+[10]    142 Friday duties: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C Ace A + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS 
+[10] picture 10-03-week.png
+[10] press squadron picker
+[10-2] press pick 149
+[Y1-2]    back on 142, Ranger's row reads {"role":["Member"],"access":["Access to 149: View"],"mail":["typedname"]}
+[10] press pick 149
+[10-2]    149 Friday duties: DUTIES NAME START END PEOPLE RMKS 1ST WAVE SDO 07:00 15:00 Merlin B + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS SCHEDULER NOTES MAKE PUBLIC ⠿ 
+[Y2-2] reload
+[Y2-2] press username box
+[10-2] picture 10-2-04-149week.png
+[10-2] press page leavewar
+[Y2-2] press password box
+[Y2] reload
+[Y2] press username box
+[Y2-2] press sign in as ad
+[Y2] press password box
+[10]    149 Friday duties: DUTIES NAME START END PEOPLE RMKS 1ST WAVE SDO 07:00 15:00 Merlin B + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS SCHEDULER NOTES MAKE PUBLIC ⠿ 
+[10] picture 10-04-149week.png
+[Y2] press sign in as ad
+[10] press page leavewar
+[10-2] press AUG
+[Y2-2] press page editsched
+[Y2] press page editsched
+[10] press AUG
+[10-2] press Osprey's Wed 19 Aug
+[Y2-2]    after reload, on 142 days: [["1",1]]
+[Y2-2] press squadron picker
+[Y2]    after reload, on 142 days: [["1",1]]
+[Y2] press squadron picker
+[10-2] press LL
+[Y2-2] press pick 149
+[10] press Osprey's Wed 19 Aug
+[Y2] press pick 149
+[10] press LL
+[Y2-2]    after reload, on 149 days: []
+[10-2]    note: null
+[Y2]    after reload, on 149 days: []
+[10-2]    Osprey August: ["08-19=LL"]
+[10-2] picture 10-2-05-leave.png
+[10-2] press Approvals
+[10]    note: null
+[10-2]    149 approvals: Approvals 0 pending New 0 DATES All Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Pick dates… Approve all 0 Nothing waiting for a decision
+[10-2] picture 10-2-06-approvals.png
+[10]    Osprey August: ["08-19=LL"]
+[10] picture 10-05-leave.png
+[10-2] press page admin
+[10] press Approvals
+[10]    149 approvals: Approvals 0 pending New 0 DATES All Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Pick dates… Approve all 0 Nothing waiting for a decision
+[10] picture 10-06-approvals.png
+[10] press page admin
+[10-2] press Admin: Users
+[10-2] press people search
+[10] press Admin: Users
+[10-2] type "Osprey"
+[10-2] press Osprey's row
+[10] press people search
+[10] type "Osprey"
+[10-2] choose Role Admin
+[10-2] press Save
+[10] press Osprey's row
+[10-2]    note: "Saved"
+[10] choose Role Admin
+[10] press Save
+[10]    note: "Saved"
+[10-2] rest on #undoBtn: {"grey":false,"title":"Undo — Osprey’s role"}
+[10-2] press Undo
+[10-2] picture 10-2-07-undo-a.png
+[10-2]    note: "Undid: Osprey’s role"
+[10] rest on #undoBtn: {"grey":false,"title":"Undo — Osprey’s role"}
+[10] press Undo
+[10-2] picture 10-2-07-undo-b.png
+[10] picture 10-07-undo-a.png
+[10-2] press people search
+[10]    note: "Undid: Osprey’s role"
+[10-2] type "Osprey"
+[10-2] press Osprey's row
+[10] picture 10-07-undo-b.png
+[10] press people search
+[10] type "Osprey"
+[10-2]    after Undo Osprey's row reads {"role":["Member"],"access":["Access to 142: None"],"mail":["us9"]}
+[10-2] press sign-in name
+[10] press Osprey's row
+[10]    after Undo Osprey's row reads {"role":["Member"],"access":["Access to 142: None"],"mail":["us9"]}
+[10] press sign-in name
+[10-2] type "halftyped"
+[10-2] picture 10-2-08-typing.png
+[10-2] press squadron picker
+[10] type "halftyped"
+[10-2] press pick 142
+[10] picture 10-08-typing.png
+[10] press squadron picker
+[10-2] picture 10-2-09-pickedmid-a.png
+[10-2] picture 10-2-09-pickedmid-DECIDES.png
+[10] press pick 142
+[10] picture 10-09-pickedmid-a.png
+[10] picture 10-09-pickedmid-DECIDES.png
+[10-2]    picked 142 while typing: squadron 142, questions [], note null
+[10-2] press squadron picker
+[10-2] press pick 149
+[10]    picked 142 while typing: squadron 142, questions [], note null
+[10] press squadron picker
+[10-2] press people search
+[10] press pick 149
+[10-2] type "Osprey"
+[10-2] press Osprey's row
+[10] press people search
+[10] type "Osprey"
+[10-2]    back on 149, Osprey's row reads {"role":["Member"],"access":["Access to 142: None"],"mail":["us9"]}
+[10-2] press squadron picker
+[10] press Osprey's row
+[10-2] press pick 142
+[10]    back on 149, Osprey's row reads {"role":["Member"],"access":["Access to 142: None"],"mail":["us9"]}
+[10] press squadron picker
+[10-2] press page leavewar
+[10] press pick 142
+[10] press page leavewar
+[10-2] press AUG
+[10-2]    142 August, any "Osprey": []
+[10] press AUG
+[10-2] picture 10-2-10-142lw.png
+[10]    142 August, any "Osprey": []
+[10] picture 10-10-142lw.png
+[10-2] reload
+[10-2] press username box
+[10-2] press password box
+[10-2] press sign in as ad
+[10] reload
+[10] press username box
+[10] press password box
+[10] press sign in as ad
+[10-2] press page editsched
+[10] press page editsched
+[10-2] press the week's › in the bar at the foot
+[10] press the week's › in the bar at the foot
+[10-2] press the week's › in the bar at the foot
+[10] press the week's › in the bar at the foot
+[10-2]    after reload, 142 Friday duties: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C Ace A + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS 
+[10-2] picture 10-2-11-reload142.png
+[10-2] press page leavewar
+[10]    after reload, 142 Friday duties: DUTIES NAME START END PEOPLE RMKS DUTY SDO 07:30 17:30 Bolt C Ace A + ADD SXO 07:30 17:30 Ridge C + ADD SCHEDULER NOTES MAKE PUBLIC ⠿ SIMS NAME START END PEOPLE RMKS 
+[10] picture 10-11-reload142.png
+[10] press page leavewar
+[10-2] press squadron picker
+[10] press squadron picker
+[10-2] press pick 149
+[10] press pick 149
+[10-2] press AUG
+[10] press AUG
+[10-2]    after reload, 149 Osprey August: ["08-19=LL"]
+[10-2] picture 10-2-12-reload149.png
+[10]    after reload, 149 Osprey August: ["08-19=LL"]
+[10] picture 10-12-reload149.png
+[Y3-2] --- new world, desktop Chrome 159.0.8154.112
+[Y3-2] press username box
+[X7-P] --- new world, phone WebKit 26.5
+[Y3-2] press password box
+[X7-P] press username box
+[X7-P] press password box
+[Y3-2] press sign in as ad
+[X7-P] press sign in as ad
+[Y3-2] press page inputs
+[X7-P] press ☰
+[Y3-2] press List
+[X7-P] press menu: admin
+[Y3-2] press + Input
+[X7-P] press Admin: Users
+[Y3-2]    form boxes: ["inFSearch|Search inputs","inpEditRmk|"]
+[Y3-2] picture Y3-2-form.png
+[Y3-2]    box: inpEditRmk|
+[Y3-2] press its remarks
+[X7-P] press people search
+[X7-P] type "Ranger"
+[Y3-2] type "halfremark"
+[Y3-2] picture Y3-2-typed.png
+[Y3-2]    picker reachable with the form open: {"x":73.3046875,"y":28,"inn":true,"ok":true,"over":"SPAN.v#"}
+[Y3-2] press squadron picker
+[X7-P] press Ranger's row
+[X7-P] press sign-in name
+[Y3-2] press pick 149
+[Y3-2] picture Y3-2-on149-a.png
+[Y3-2] picture Y3-2-on149-b.png
+[X7-P] type "typedname"
+[X7-P] press ☰
+[X7-P] press squadron number in the menu
+[Y3-2]    after the pick: squadron 142, questions ["Discard what you typed? New input Discard Keep editing","⠿ New input ✕ PERSON Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable F"], note null
+[X7-P] press pick 149
+[X7-P] picture X7-P-picked149-menu-open.png
+[X7-P] tap beside the menu to close it
+[X7-P]    asks: [] note: null squadron 
+[04a-2] --- new world, desktop Chrome 159.0.8154.112
+[04a] --- new world, desktop Chrome 159.0.8154.112
+[04a-2] press username box
+[04a] press username box
+[04a] press password box
+[04a-2] press password box
+[04a] press sign in as ad
+[04a-2] press sign in as ad
+[04a-2] press page admin
+[04a] press page admin
+[04a-2] press Admin: Users
+[04a] press Admin: Users
+[04a-2] press people search
+[04a] press people search
+[04a-2] type "Ranger"
+[04a] type "Ranger"
+[04a] press Ranger's row
+[04a-2] press Ranger's row
+[04a] press 149: view
+[04a-2] press 149: view
+[04a] press Save
+[04a-2] press Save
+[04a]    note: "Saved"
+[04a-2]    note: "Saved"
+[04a-2] press people search
+[04a] press people search
+[04a-2] type "Ranger"
+[04a] type "Ranger"
+[04a] press Ranger's row
+[04a-2] press Ranger's row
+[04a-2] press 149: none
+[04a] press 149: none
+[04a-2] press Save
+[04a] press Save
+[04a-2]    note: "Saved"
+[04a]    note: "Saved"
+[04a] press page leavewar
+[04a-2] press page leavewar
+[04a] press JUL
+[04a-2] press JUL
+[04a] press Ranger's Tue 14 Jul
+[04a-2] press Ranger's Tue 14 Jul
+[04a] press ⋯
+[04a-2] press ⋯
+[04a] press Post out
+[04a-2] press Post out
+[04a] press Overseas Sqn
+[04a] picture 04a-postout-a.png
+[04a-2] press Overseas Sqn
+[04a-2] picture 04a-2-postout-a.png
+[04a] picture 04a-postout-b.png
+[04a-2] picture 04a-2-postout-b.png
+[04a] press Post out (confirm)
+[04a-2] press Post out (confirm)
+[04a] picture 04a-posted-a.png
+[04a-2] picture 04a-2-posted-a.png
+[04a]    note: null
+[04a-2]    note: null
+[04a] picture 04a-posted-b.png
+[04a]    asks: []
+[04a] press Undo (1) ["Undo — View of 149 ended · Ranger"]
+[04a-2] picture 04a-2-posted-b.png
+[04a-2]    asks: []
+[04a-2] press Undo (1) ["Undo — View of 149 ended · Ranger"]
+[04a] picture 04a-undo1-a.png
+[04a-2] picture 04a-2-undo1-a.png
+[04a]    note: "Something else changed this after your action — it can’t be undone now."
+[04a-2]    note: "Something else changed this after your action — it can’t be undone now."
+[04a] picture 04a-undo1-DECIDES.png
+[04a] press Undo (2) ["Undo — View of 149 given · Ranger"]
+[04a-2] picture 04a-2-undo1-DECIDES.png
+[04a-2] press Undo (2) ["Undo — View of 149 given · Ranger"]
+[04a] picture 04a-undo2-a.png
+[04a-2] picture 04a-2-undo2-a.png
+[04a]    note: "A later change touches the same thing and can’t be undone."
+[04a-2]    note: "A later change touches the same thing and can’t be undone."
+[04a] picture 04a-undo2-b.png
+[04a]    Undo is grey: Something else changed this after your action — it can’t be undone now.
+[04a-2] picture 04a-2-undo2-b.png
+[04a-2]    Undo is grey: Something else changed this after your action — it can’t be undone now.
+[04a] press page admin
+[04a-2] press page admin
+[04a] press Admin: Users
+[04a-2] press Admin: Users
+[04a] press people search
+[04a-2] press people search
+[04a] type "Ranger"
+[04a-2] type "Ranger"
+[04a] picture 04a-users.png
+[04a] press Ranger's row
+[04a-2] picture 04a-2-users.png
+[04a-2] press Ranger's row
+[04a] picture 04a-archived-DECIDES.png
+[04a]    archived row: templates Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ Archived · 1 SIGN-IN ROSTER Ranger us · Pilot · CAT IP Archived 14 Jul 26 by his posting (Overseas Sqn) MEMBER CALLSIGN/NAME POST IN Tue 14 Jul 26 ▾ He can sign in at once; the Leave War counts him from the post-in date. Restore Delete Cancel
+[04a] press Restore
+[04a-2] picture 04a-2-archived-DECIDES.png
+[04a-2]    archived row: templates Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ Archived · 1 SIGN-IN ROSTER Ranger us · Pilot · CAT IP Archived 14 Jul 26 by his posting (Overseas Sqn) MEMBER CALLSIGN/NAME POST IN Tue 14 Jul 26 ▾ He can sign in at once; the Leave War counts him from the post-in date. Restore Delete Cancel
+[04a]    note: "Ranger restored — he can sign in, and he'll be asked to check his quals and CAT"
+[04a-2] press Restore
+[04a-2]    note: "Ranger restored — he can sign in, and he'll be asked to check his quals and CAT"
+[04a] press people search
+[04a-2] press people search
+[04a] type "Ranger"
+[04a-2] type "Ranger"
+[04a] press Ranger's row
+[04a-2] press Ranger's row
+[04a]    restored, Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[04a] picture 04a-restored-DECIDES.png
+[04a-2]    restored, Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[04a-2] picture 04a-2-restored-DECIDES.png
+[04a] reload
+[04a] press username box
+[04a-2] reload
+[04a] press password box
+[04a-2] press username box
+[04a-2] press password box
+[04a] press sign in as ad
+[04a-2] press sign in as ad
+[04a] press page admin
+[04a-2] press page admin
+[04a] press Admin: Users
+[04a-2] press Admin: Users
+[04a] press people search
+[04a-2] press people search
+[04a] type "Ranger"
+[04a-2] type "Ranger"
+[04a] press people search
+[04a-2] press people search
+[04a] type "Ranger"
+[04a-2] type "Ranger"
+[04a] press Ranger's row
+[04a-2] press Ranger's row
+[04a]    after the reload Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[04a] picture 04a-reload.png
+[04a] press squadron picker
+[04a-2]    after the reload Ranger's row reads {"role":["Member"],"access":["Access to 149: None"],"mail":["us"]}
+[04a-2] picture 04a-2-reload.png
+[04a-2] press squadron picker
+[04a] press pick 149
+[04a-2] press pick 149
+[04a] press people search
+[04a-2] press people search
+[04a] type "Ranger"
+[04a-2] type "Ranger"
+[04a] picture 04a-149.png
+[04a]    149 Users, search Ranger: ates Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ 142 · 60 people Ranger Pilot · CAT IP
+[04a-2] picture 04a-2-149.png
+[04a-2]    149 Users, search Ranger: ates Data Storage & cleanup Display Squadron colours USERS Filter + Add a person ▾ 142 · 60 people Ranger Pilot · CAT IP
