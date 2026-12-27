@@ -1,0 +1,4 @@
+/* TRIAL ONLY (chat 610). The first day of an input, as yyyy-mm-dd. */
+import { inputSpanIso } from '../engine/inputs'
+export const dateIso = (x: any): string => inputSpanIso(x)?.[0] ?? '' // eslint-disable-line @typescript-eslint/no-explicit-any
+export const inputOnIso = (x: any, iso: string): boolean => { const q = inputSpanIso(x); return !!q && q[0] <= iso && iso <= q[1] } // eslint-disable-line @typescript-eslint/no-explicit-any

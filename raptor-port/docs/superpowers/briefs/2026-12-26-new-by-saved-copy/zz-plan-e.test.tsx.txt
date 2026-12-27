@@ -1,0 +1,24 @@
+// @vitest-environment jsdom
+/* TRIAL E (chat 610). THE ODD SESSIONS OF CHAT 606, played again under their own seeds, and what each person is told at every step. */
+import { describe, expect, it } from 'vitest'
+import { useMsqWorld, PID } from '../test-support/msq-world'
+import { Book } from './zz-plan-book'
+import { Ref } from './zz-plan-ref'
+import { LOOK, run } from './zz-plan-gen'
+useMsqWorld()
+describe('E · the odd sessions', () => {
+  for (const [fam, seed, who, day, upTo] of [['saves', 514, 'hunter', 4, 13], ['plans', 513, 'ranger', 4, 14], ['plans', 515, 'hunter', 3, 13], ['publish', 518, 'hunter', 4, 15]] as const)
+    it(`${fam} ${seed}`, { timeout: 60000 }, async () => {
+      let b!: Book, r!: Ref, last = 0; const out: string[] = []
+      await run(fam, seed, 24, {
+        begin: w => { b = new Book(LOOK); r = new Ref(w, LOOK) }, save: (w, o, k) => { b.save(w, o, k); r.step(w, o, k) },
+        mark: (w, d) => { const x = d.filter(q => LOOK.includes(q)); b.ticket(w, x)(); r.mark(w, x) },
+        read: (w, d, log) => {
+          const x = b.news(w, d), y = r.read(w, d); expect(x.n, log.join(' / ')).toBe(y.n)
+          if (w !== PID[who] || d !== day || log.length === last) return
+          last = log.length; const n = parseInt(log.at(-1)!); if (n <= upTo) out.push(`   ${log.at(-1)} => ${x.n} ${x.items.map(i => `${i.kind}:${i.unit?.aspect}`)} ${x.extra}`)
+        },
+      })
+      process.stderr.write(`E ${fam} ${seed}, day ${day}, ${who}\n${out.join('\n')}\n`)
+    })
+})

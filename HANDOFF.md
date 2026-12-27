@@ -29,25 +29,11 @@ the later merge keeps both (D78).
 - **Rulings:** D4623 (replaces D4072) · **Next free:** D4624, after checking every branch · **Walk:** none, no app change · **Next chat number:** 612 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
-<!-- now:claude/serene-vaughan-8e6637 -->
-### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished 25 Dec 26, its records live on his "merge live" of that day (pull request 1066) — verify before use
-- **State:** done. A helper type that starts at 53,000 tokens, not 96,000, was tried on one real build beside the usual one: 3% dearer, and one small fault the other lacked. Dropped; its file is not in the project or in his personal Claude folder. All of it: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.
-- **Left by it:** a written fix for [BOARD-COUNT-HELD], on `claude/board-count-held-591` and `claude/count-in-place-591`, neither checked nor merged; the item says which part of each to take.
-- **Rulings:** none; his one-off yeses are in the plan · **Limit raised (D3601):** the backlog 4168 to 4171, three lines added to two open items · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 594 (check the titles) · **Model:** Opus 5.6, high.
-<!-- /now -->
-
 <!-- now:claude/peaceful-bose-1ec8c8 -->
 ### CHAT 586: THE LOOSE COPIES AT THE TOP OF D ([COPY-CLEANUP-STEPS]): cleared; the guide step and the guard built and read by two, wait for his "merge live" — written 25 Dec 26 — verify before use
 - **State:** no app change, nothing on screen. Pull request 1063. The reads: `raptor-port/docs/superpowers/briefs/2026-12-25-copy-place-guard-reads.md`. What was deleted, what was saved and what is left of the item: the backlog item. `D:/r500-design` and `D:/r517-d2` stay till pull request 1021 is live.
 - **After "merge live":** the four merge steps; `main`'s own runs; one line to every running chat (D4401): copies go in `D:/raptor-work/<chat>/`, the guard refuses the top of D, a chat gets it once it brings `main` in. Then delete the readers' copies in `D:/raptor-work/586/` (codex-guide step 6), its written results kept.
 - **Rulings:** none new · **Walk:** none, no app change · **Reads owed:** Astra's later read, [ASTRA-LATE-READS] · **Next chat number:** 587 (check the live titles) · **Model:** Opus 5.6, high.
-<!-- /now -->
-
-<!-- now:claude/tests-send-pictures-582 -->
-### CHAT 582: TEST SENDS STOP UPLOADING UNUSED SCREENSHOTS ([TESTS-SEND-PICTURES]): built, read, sent for real; waits for his "merge live" — written 25 Dec 26 — verify before use
-- **State:** nothing is half done. No app change, nothing on screen to look at. The measures, the reads and what was done with each find: `raptor-port/docs/superpowers/briefs/2026-12-24-tests-send-pictures-reads.md`.
-- **After "merge live":** the four merge steps; `main`'s own runs; one line to every running chat (D4401): a test send no longer uploads `docs/img`, `docs/handpass` or `docs/mock`; a chat gets this once it brings `main` in, chat 570 first (its sends were 1.15 GiB each); `private-files.test.ts` is run on the PC (`shipping-steps.md`). Then delete `D:/raptor-work/582` but for its written results, its worktree `trial` by `git worktree remove`.
-- **Rulings:** none new · **Limits raised (D3601):** the backlog 4120 to 4134 (where `main` stood), this file 285 to 291 · **Walk:** none, no app change · **Reads owed:** Astra's later read of the guide passage, [ASTRA-LATE-READS] · **Next chat number:** 583 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/how-we-work-tidy -->

@@ -1,0 +1,32 @@
+// @vitest-environment jsdom
+/* SPEED (chat 610). Sizes of the demo world, and a profile of news(). */
+import { it, vi } from 'vitest'
+import { Session } from 'node:inspector'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ensureRowIds } from '../engine/rowids'
+import { INPUTS, inputSpanIso } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
+import { afterSchedMutate } from '../state/store'
+import { Book } from './zz-plan-book'
+import type { Any } from './zz-plan-boxes'
+const WEEK0 = JSON.stringify(DAYS)
+useMsqWorld()
+it('sizes', { timeout: 200000 }, async () => {
+  signInAs('saber'); DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)); ensureRowIds(DAYS); afterSchedMutate(); await Promise.resolve(); await Promise.resolve()
+  const b = new Book(), wk = [0, 1, 2, 3, 4, 5, 6].map(d => b.iso(d)), say = (s: string) => process.stderr.write(s + '\n')
+  say(`inputs ${INPUTS.length}, on this week ${(INPUTS as Any[]).filter(x => { const s = inputSpanIso(x); return s && s[0] <= wk[6]! && s[1] >= wk[0]! }).length}, people ${Object.keys(PEOPLE).length}, week ${wk[0]}`)
+  for (let d = 0; d < 7; d++) { const t = b.days.get(wk[d]!)!, D = DAYS[d] as Any; say(`${wk[d]}: boxes ${t.plans.get(t.front)!.size}, letters ${JSON.stringify(D).length}, waves ${D.waves.length}, lines ${D.waves.flatMap((w: Any) => w.formations).length}, jets ${D.waves.flatMap((w: Any) => w.formations).flatMap((f: Any) => f.aircraft).length}, ground ${D.ground.length}`) }
+  const round = () => { const l: string[] = []; for (let k = 0; k < 12; k++) { const s = performance.now(); for (let d = 0; d < 7; d++) b.news(PID.saber, d); l.push((performance.now() - s).toFixed(1)) } return l.join(' ') }
+  say('fake clock ' + round()); vi.useRealTimers(); say('real clock ' + round())
+  const s = new Session(); s.connect(); s.post('Profiler.enable'); s.post('Profiler.setSamplingInterval', { interval: 200 }); s.post('Profiler.start')
+  for (let k = 0; k < 100; k++) for (let d = 0; d < 7; d++) b.news(PID.saber, d)
+  s.post('Profiler.stop', (_e, r) => {
+    const p = (r as Any).profile, by = new Map<string, number>(), kids = new Map<number, Any>(p.nodes.map((n: Any) => [n.id, n])), total = new Map<string, number>()
+    for (const n of p.nodes) by.set(n.callFrame.functionName + ' ' + n.callFrame.url.split('/').at(-1)!.split('?')[0], (by.get(n.callFrame.functionName + ' ' + n.callFrame.url.split('/').at(-1)!.split('?')[0]) || 0) + n.hitCount)
+    const walk = (n: Any, up: Set<string>): number => { const k = n.callFrame.functionName; let c = n.hitCount; const u2 = new Set([...up, k]); for (const x of n.children || []) c += walk(kids.get(x), u2); if (!up.has(k)) total.set(k, (total.get(k) || 0) + c); return c }
+    walk(p.nodes[0], new Set()); const all = p.nodes.reduce((x: number, n: Any) => x + n.hitCount, 0)
+    say('SELF\n' + [...by].sort((x, y) => y[1] - x[1]).slice(0, 22).map(([k, v]) => `${(100 * v / all).toFixed(1)}% ${k}`).join('\n'))
+    say('TOTAL\n' + [...total].sort((x, y) => y[1] - x[1]).slice(0, 40).map(([k, v]) => `${(100 * v / all).toFixed(1)}% ${k}`).join('\n'))
+  })
+})

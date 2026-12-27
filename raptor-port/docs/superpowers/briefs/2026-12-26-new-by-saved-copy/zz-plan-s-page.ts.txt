@@ -1,0 +1,35 @@
+/* SPEED (chat 610). The same week, the same count, in a real browser: window.speed(...) builds, window.time(...) measures. */
+import { bootApp } from '../boot'
+import { MemoryBackend } from '../storage/memory'
+import { DAYS } from '../engine/data'
+import { ensureRowIds } from '../engine/rowids'
+import { signIn, sessionFor } from '../state/accounts'
+import { afterSchedMutate, resetSession } from '../state/store'
+import { Book } from './zz-plan-book'
+import { CUT, FastBook } from './zz-plan-fast'
+import type { Any } from './zz-plan-boxes'
+import { bigger, fill, issue, oneSave, start, stepsOf } from './zz-plan-s-week'
+const W7 = [0, 1, 2, 3, 4, 5, 6], HER = 'stiff', OTHERS = ['prowler', 'kes9', 'viper1']
+const mid = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1]!, tick = () => new Promise(r => setTimeout(r, 0))
+let b: Any, st = start()
+const g = globalThis as Any
+g.ready = (async () => {
+  await bootApp(new MemoryBackend()); resetSession(sessionFor(signIn('ad', 'a') as Any) as Any)
+  ensureRowIds(DAYS); afterSchedMutate(); await tick()
+})()
+g.build = async (o: { cuts: string, steps: number, mine: number, big: boolean }) => {
+  await g.ready; if (o.big) bigger(); for (const d of [0, 1, 2]) issue(d, HER); await tick()
+  for (const k of Object.keys(CUT)) (CUT as Any)[k] = o.cuts !== "old" && o.cuts.includes(k)
+  b = o.cuts === 'old' ? new Book() : new FastBook(); st = start()
+  fill(b, o.steps, { her: HER, others: OTHERS }, o.mine, st, () => performance.now()); return { steps: stepsOf(b), saves: st.saves }
+}
+g.time = async (n = 9) => {
+  const run = (days: number[]) => { const s = performance.now(); let k = 0; for (const d of days) k += b.news(HER, d).n; return [performance.now() - s, k] as const }
+  const first = run(W7), wk: number[] = [], one: number[] = [], his: number[] = [], hers: number[] = [], rec: number[] = []
+  for (let i = 0; i < n; i++) { b.forget?.(); wk.push(run(W7)[0]); await tick() }
+  for (let i = 0; i < n; i++) { b.forget?.(); one.push(run([2])[0]); await tick() }
+  run(W7)
+  for (let i = 0; i < n; i++) { const s = performance.now(); oneSave(b, OTHERS[0]!, st); rec.push(performance.now() - s); his.push(run(W7)[0]); await tick() }
+  for (let i = 0; i < n; i++) { oneSave(b, HER, st); hers.push(run(W7)[0]); await tick() }
+  return { first: first[0], news: first[1], week: mid(wk), worst: Math.max(...wk), one: mid(one), his: mid(his), hisWorst: Math.max(...his), hers: mid(hers), rec: mid(rec) }
+}

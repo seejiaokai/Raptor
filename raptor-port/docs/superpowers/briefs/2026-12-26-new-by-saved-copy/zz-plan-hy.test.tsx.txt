@@ -1,0 +1,22 @@
+// @vitest-environment jsdom
+/* TRIAL HY (chat 610, round 4, the follow-up). CAN "MOVED WHOLE" BE TOLD SURELY from the two rows? A morning and an afternoon leave of one man on one day,
+   approved in one press (so the same moment placed), moved together: which new row is which old one? */
+import { expect, it } from 'vitest'
+import { INPUTS, holds } from '../engine/inputs'
+import { recordsAt, setCell, decideRequests, moveCells } from '../leavewar/state/store'
+import type { Any } from './zz-plan-boxes'
+import { W, useCaseWorld, THU, FRI, day, settle, put, sit, his, MEN, begin, now } from './zz-plan-world'
+useCaseWorld()
+const T = () => MEN()[0]!, leaves = () => (INPUTS as Any[]).filter(x => x.lw && holds(x, T()))
+it('two half-day leaves moved together', async () => {
+  sit('saber'); put(FRI)
+  const codes: boolean[] = [setCell(T(), day(THU), '*LL'), setCell(T(), day(THU), 'LL*')]; await settle()
+  const reqs = recordsAt(T(), day(THU)).filter((x: Any) => x.kind === 'request') as Any[]
+  decideRequests([{ personId: T(), parts: reqs.map(q => ({ date: day(THU), recId: q.id, code: q.code, state: 'pending' })), to: 'approved' }] as Any); await settle(); expect(leaves().length).toBe(2)
+  const show = () => JSON.stringify(leaves().map(x => [x.iid, W.book?.name(x.iid), x.date, x.half ?? '', x.at, x.lwMoved]))
+  process.stderr.write(`HY written ${codes}, requests ${reqs.length}, leaves ${show()}\n`)
+  await begin(); const was = new Map(leaves().map(x => [String(x.iid), x.half])); await his(() => { expect(moveCells([{ personId: T(), date: day(THU) }], 1)).toBe('moved') })
+  process.stderr.write(`HY moved: ${show()}; days ${[now(THU), now(FRI)]}\n`)
+  const wrong = leaves().filter(x => was.has(W.book.name(x.iid)) && was.get(W.book.name(x.iid)) !== x.half).length
+  await his(() => { expect(moveCells([{ personId: T(), date: day(FRI) }], -1)).toBe('moved') }); process.stderr.write(`HY taken for the other half: ${wrong}; moved back: ${[now(THU), now(FRI)]}\n`)
+})

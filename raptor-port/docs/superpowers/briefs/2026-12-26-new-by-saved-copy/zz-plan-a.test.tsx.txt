@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+/* TRIAL A (chat 610). THERE AND BACK: every day of the demo weeks into boxes and back is the same Day; so it is after each single
+   detail is changed; and one save put back is the day before it. */
+import { describe, it, expect } from 'vitest'
+import { useMsqWorld, signInAs } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { CURWEEK, WEEKS } from '../engine/waves'
+import { ensureRowIds } from '../engine/rowids'
+import { loadWeek } from '../state/store'
+import { INPUTS } from '../engine/inputs'
+import { digest } from '../engine/canonical'
+import { requestRowFields, srcvOf } from '../engine/overlay'
+import { canon, changes, explode, goBack, goOn, implode, type Any } from './zz-plan-boxes'
+import { Book } from './zz-plan-book'
+
+const WEEK0 = JSON.stringify(DAYS)          // the demo week as the app ships it; the test world empties it
+useMsqWorld()
+const demo = () => { DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)); ensureRowIds(DAYS) }
+const ids = () => { const seen = new Map<string, string>(); let n = 0; return (o: string, f: string, texts: string[]) => texts.map((t, i) => { const k = `${o}|${f}|${i}|${t}`; let v = seen.get(k); if (!v) seen.set(k, v = 'L' + ++n); return v }) }
+const other = (v: Any): Any => (typeof v === 'string' ? v + 'X~|[{.%' : typeof v === 'number' ? v + 7 : typeof v === 'boolean' ? !v : 'was nothing')
+const weeks = () => [...new Set([...WEEKS.map(w => w.v), '13/07/2026'])]
+const say = (s: string) => process.stderr.write(s + '\n')
+
+describe('A · there and back', () => {
+  for (const who of ['saber', 'kestrel'] as const) it('every day of every demo week, as ' + who, { timeout: 120000 }, () => {
+    signInAs(who)
+    let n = 0, boxes = 0, landed = 0; const each: number[] = []
+    for (const w of weeks()) {
+      loadWeek(w); if (w === '13/07/2026' && who === 'saber') demo()
+      ensureRowIds(DAYS); expect(CURWEEK).toBe(w); each.push(DAYS.reduce((a: number, d: Any) => a + explode(d, ids()).size, 0))
+      const book = new Book()
+      DAYS.forEach((d: Any, di: number) => {
+        const f = explode(d, ids()), back = implode(f)
+        expect(canon(back)).toBe(canon(d)); expect(digest(back, 0)).toBe(digest(d, 0)); n++; boxes += f.size
+        /* the day's own boxes leave an input's row out: with the rows put back from the inputs it is the same day again */
+        const own = implode(book.dayFacts(d, 'P', 'do')), order: string[] = d.ground.map((r: Any) => r.rid)
+        for (const g of d.ground) if (!own.ground.some((r: Any) => r.rid === g.rid)) {
+          const x = (INPUTS as Any[]).find(r => r.iid === g.src), y = +w.split('/')[2]!
+          own.ground.push({ ...requestRowFields(x, y), src: x.iid, srcv: srcvOf(x, y), rid: g.rid }); landed++
+        }
+        own.ground.sort((a: Any, b: Any) => order.indexOf(a.rid) - order.indexOf(b.rid))
+        expect(canon(own), `${w} ${di}`).toBe(canon(d))
+      })
+    }
+    for (const x of INPUTS as Any[]) expect(canon(implode(explode(x, ids())))).toBe(canon(x))
+    say(`A1 ${who}: days there and back the same: ${n}; boxes a day: ${Math.round(boxes / n)}; input rows put back from their inputs: ${landed}; inputs: ${INPUTS.length}; boxes a week: ${each}`)
+  })
+  it('each single detail changed, taken away, added; each list turned round, cut, grown', { timeout: 120000 }, () => {
+    signInAs('saber'); demo()
+    let n = 0
+    DAYS.forEach((day: Any) => {
+      const d = JSON.parse(JSON.stringify(day)), base = canon(d)
+      const mint = ids(), from = explode(d, mint)
+      const check = () => {
+        const f = explode(d, mint); expect(canon(implode(f))).toBe(canon(d)); n++
+        const set = changes(from, f), b = new Map(f); goBack(b, set); expect(canon(implode(b))).toBe(base)
+        goOn(b, set); expect(canon(implode(b))).toBe(canon(d))
+      }
+      const walk = (o: Any) => {
+        for (const k of Object.keys(o)) {
+          const v = o[k]
+          if (v && typeof v === 'object') { walk(v); continue }
+          if (k === 'rid') continue
+          o[k] = other(v); check()
+          if (!Array.isArray(o)) { delete o[k]; check() }
+          o[k] = v
+        }
+        if (Array.isArray(o)) {
+          if (o.length > 1) { o.reverse(); check(); o.reverse() }
+          if (o.length) { const x = o.shift(); check(); o.unshift(x) }
+          const like = o[0]
+          if (!like || typeof like !== 'object' || !(like.formations || like.aircraft || like.rows)) { o.push(like && typeof like === 'object' ? { ...JSON.parse(JSON.stringify(like)), rid: 'rnew' } : 'a new one'); check(); o.pop() }
+        } else {
+          const k = 'added.|~[later'
+          o[k] = 'x'; check(); o[k] = { a: 1, 'b.c': [1, 2] }; check(); delete o[k]
+        }
+      }
+      walk(d); expect(canon(d)).toBe(base)
+    })
+    say(`A2 days with one detail changed: there and back the same, put back the same, done again the same: ${n}`)
+  })
+})

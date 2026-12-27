@@ -1,0 +1,135 @@
+// @vitest-environment jsdom
+/* TRIAL B (chat 610). NOTHING UNWATCHED: every detail that "pending" counts, changed once by someone else, reads at least 1. "Pending"
+   is the app's own count, run against a copy of the day as it went out. Any detail left out of the record fails the test. */
+import { describe, it, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ensureRowIds } from '../engine/rowids'
+import { INPUTS } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
+import { CURWEEK } from '../engine/waves'
+import { daySnap, dayPendingItemsIn, dayPeopleAttrs } from '../engine/publish'
+import { dayIso } from '../engine/verid'
+import { weekDates } from '../engine/editlog'
+import { commitNewInput, draftOf } from './inputedit'
+import { loadWeek, afterSchedMutate } from '../state/store'
+import { type Any } from './zz-plan-boxes'
+import { Book } from './zz-plan-book'
+
+const WEEK0 = JSON.stringify(DAYS)
+useMsqWorld()
+const say = (s: string) => process.stderr.write(s + '\n')
+const other = (v: Any): Any => (typeof v === 'string' ? (/^[0-9]{2}:?[0-9]{2}$/.test(v) ? (v.includes(':') ? '03:33' : '0333') : v === 'bane' ? 'pump' : v ? v + 'X' : 'X') : typeof v === 'number' ? v + 7 : typeof v === 'boolean' ? !v : 'X')
+const pendingOf = (di: number) => {
+  const id = `${dayIso(CURWEEK, di)}#0`, pic = daySnap(di)
+  return () => dayPendingItemsIn({ dayOK: { [di]: true }, cur: { [di]: id }, orig: { [di]: { ...pic, id } }, als: [] }, di, CURWEEK).filter(x => x.axis === 'content' || x.axis === 'filing' || x.axis === 'input').length
+}
+/* every detail of a day changed once, taken away once, each list turned round, cut and grown */
+function everyDetail(di: number, ask: (path: string, turn: () => void, back: () => void) => void) {
+  const walk = (o: Any, path: string) => {
+    for (const k of Object.keys(o)) {
+      const v = o[k], p = path + '.' + (Array.isArray(o) ? '#' : k)
+      if (v && v.src && !v.kept) continue                              // an input's row: written from the input, never by itself (B3)
+      if (v && typeof v === 'object') { walk(v, p); continue }
+      if (['rid', 'src', 'dt', 'srcv', 'srcType'].includes(k)) continue
+      ask(p, () => { o[k] = other(v) }, () => { o[k] = v })
+      /* (put back in its old place too: the stores are compared as one text, so their order is part of what "pending" reads) */
+      if (v && !Array.isArray(o)) { const all = Object.entries(o); ask(p + ' (taken away)', () => { delete o[k] }, () => { for (const [q] of all) delete o[q]; for (const [q, w] of all) o[q] = w }) }
+    }
+    if (!Array.isArray(o)) return
+    if (o.length > 1) ask(path + ' (order)', () => o.reverse(), () => o.reverse())
+    if (o.length) { let x: Any; ask(path + ' (one off)', () => { x = o.shift() }, () => o.unshift(x)) }
+    ask(path + ' (one more)', () => { o.push(!o.length || typeof o[0] === 'string' ? 'pike' : { ...JSON.parse(JSON.stringify(o[0])), rid: 'rnew' }); if (o.at(-1).rid) for (const g of ['formations', 'aircraft', 'rows']) if (o.at(-1)[g]) o.at(-1)[g] = [] }, () => o.pop())
+  }
+  walk(DAYS[di], 'day')
+}
+/* details the schema allows and the demo week never uses, put on a row of each kind so the walk meets them */
+const fuller = () => {
+  for (const d of DAYS as Any[]) {
+    d.npub = ['sn']; d.simnotes ||= 'S'; d.prognotes ||= 'P'; d.dutynotes ||= 'D'; d.grndnotes ||= 'G'
+    for (const w of d.waves || []) { w.traffic = w.traffic?.length ? w.traffic : ['HELO 0900H', 'TKR 500 FT 1000H']; w.kind ??= ''; w.standalone ??= false; w.noconf ??= false
+      for (const f of w.formations || []) { Object.assign(f, { br: f.br || '', rl: f.rl || '12:00', area: f.area ?? 'E', atime: f.atime ?? '0800-0900', shift: f.shift || '', cx: f.cx || false, cxr: f.cxr || 'WX' })
+        for (const a of f.aircraft || []) Object.assign(a, { atime: a.atime ?? '0800-0900', cx: a.cx || false, cxr: a.cxr || 'WX', flag: a.flag || false, role: a.role || 'MAIN', spare: a.spare || false, fly: a.fly || false }) } }
+    for (const r of [...(d.allhands || []), ...(d.ground || []).filter((x: Any) => !x.src), ...(d.sims?.amt || []), ...(d.sims?.oft || []), ...(d.dutywaves || []).flatMap((b: Any) => b.rows)])
+      Object.assign(r, { cx: r.cx || false, cxr: r.cxr || 'WX', flag: r.flag || false, info: r.info || false, rmks: r.rmks || '', sub: r.sub || '' })
+    for (const r of [...(d.ground || []).filter((x: Any) => !x.src), ...(d.sims?.amt || []), ...(d.dutywaves || []).flatMap((b: Any) => b.rows)]) r.more = r.more?.length ? r.more : ['pike', 'pump']
+    for (const b of d.dutywaves || []) { b.sa ??= ''; b.noconf ??= false }
+  }
+}
+function run(make: (di: number) => Book, days: number[], most = 2) {
+  const all: Record<string, number> = {}, missed: Record<string, number> = {}, differ: Record<string, string> = {}
+  let asked = 0
+  for (const di of days) {
+    const pend = pendingOf(di), book = make(di); let op = 0
+    expect(pend(), 'pending starts at 0').toBe(0)
+    const tries: Record<string, number> = {}
+    everyDetail(di, (path, turn, back) => {
+      if ((tries[path] = (tries[path] || 0) + 1) > most) return
+      turn(); book.save('hunter', ++op); const n = book.news('saber', di).n, own = book.news('hunter', di).n, p = pend(); back(); book.save('hunter', ++op)
+      const again = book.news('saber', di).n; if (again) differ['PUT BACK ' + path] = String(again)
+      for (const who of ['saber', 'hunter']) book.ticket(who, [di])()
+      if (own) differ['HIS OWN ' + path] = String(own)
+      if (!p) { if (n) differ[path] = `pending 0, new ${n}`; return }
+      asked++; all[path] = (all[path] || 0) + 1
+      if (!n) missed[path] = (missed[path] || 0) + 1; else if (n !== p) differ[path] = `pending ${p}, new ${n}`
+    })
+  }
+  return { all, missed, differ, asked }
+}
+const world = async () => { signInAs('saber'); DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)); fuller(); ensureRowIds(DAYS); afterSchedMutate(); await Promise.resolve(); await Promise.resolve() }
+
+describe('B · nothing unwatched', () => {
+  it('every detail of a day', { timeout: 200000 }, async () => {
+    await world()
+    const r = run(di => new Book([di]), [0, 1, 2, 3, 4])
+    say(`B1 details "pending" counts: ${Object.keys(r.all).length} kinds, ${r.asked} changes; read nothing: ${Object.keys(r.missed).join(', ') || 'none'}`)
+    say(`B1 a number other than pending's: ${JSON.stringify(r.differ, null, 1)}`)
+    expect(Object.keys(r.all).length).toBeGreaterThan(60); expect(r.missed).toEqual({}); expect(r.differ).toEqual({})
+    for (const k of ['traffic.#', 'opts.tk2', 'opts.tpod', 'opts.nav', 'opts.bombs', 'pax.#', 'more.#', 'intimes.#']) expect(Object.keys(r.all).some(p => p.endsWith(k)), k).toBe(true)
+  })
+  it('the test fails for a detail left out', { timeout: 180000 }, async () => {
+    await world()
+    const caught: string[] = []
+    for (const part of ['|opts.tk2', '|traffic', '|pax', '|more', '|gman', '|sub', '|npub', '|^']) {
+      class Blind extends Book { dayFacts(...a: Parameters<Book['dayFacts']>) { const f = super.dayFacts(...a); for (const k of [...f.keys()]) if (k.includes(part)) f.delete(k); return f } }
+      const r = run(di => new Blind([di]), [0], 1); if (Object.keys(r.missed).length) caught.push(part + ' (hidden)'); else if (Object.keys(r.differ).length) caught.push(part + ' (a number at rest)')
+    }
+    say('B2 a detail left out on purpose is caught: ' + caught.join(' '))
+    /* the day she knew is built from the record and the day now is the real one, so a detail left out cannot hide: it reads new for ever, and this test sees that */
+    for (const part of ['|opts.tk2', '|traffic', '|pax', '|more', '|sub', '|npub', '|^']) expect(caught.some(c => c.startsWith(part)), part).toBe(true)
+  })
+  it('every detail of an input, on both days it covers', { timeout: 60000 }, () => {
+    signInAs('saber'); const wk = weekDates(CURWEEK)
+    for (const [type, title] of [['Meeting', 'RANGE BRIEF'], ['LL', '']] as const) {
+      commitNewInput({ ...draftOf({ person: PID.ranger, type, title, date: 'Jul 17', yr: 2026, allday: type === 'LL', s: 540, e: 600, remarks: 'A' } as Any), start: wk[3]!, end: wk[4]! } as Any)
+      const x = (INPUTS as Any[]).find(r => r.type === type && r.remarks === 'A'), missed: string[] = [], seen: string[] = []; Object.assign(x, { cx: x.cx || false, cxr: x.cxr || 'WX', info: x.info || false, flag: x.flag || false })
+      for (const di of [3, 4]) for (const k of [...Object.keys(x), 'people (one more)', 'acc=u', 'acc=r']) {
+        const was = JSON.stringify(x), pend = pendingOf(di), b = new Book([3, 4])
+        if (['iid', 'people', 'person', 'acc'].includes(k)) continue
+        if (k.startsWith('people')) x.people = [...(x.people || [{ p: x.person }]), { p: 'pike' }]; else if (k.startsWith('acc=')) x.acc = k.slice(4); else x[k] = k === 'type' ? 'Training' : k === 'date' || k === 'endDate' ? 'Jul 15' : other(x[k])
+        b.save('hunter', 1); const n = b.news('saber', di).n; let p = -1; try { p = pend() } catch { /* a shape the app never stores */ }
+        for (const q of Object.keys(x)) delete x[q]; Object.assign(x, JSON.parse(was))
+        if (k === 'acc=u' && type === 'LL') continue                   // a leave stands under Unavailable already: 'u' on it is no shape the app writes
+        if (p > 0) { seen.push(k); if (!n) missed.push(k + ' on ' + di) } else if (n > 0) missed.push(`(${k} on ${di}: pending ${p}, new ${n})`)
+      }
+      say(`B3 ${type}: details "pending" counts: ${[...new Set(seen)].join(' ')}; read nothing: ${missed.join(', ') || 'none'}`)
+      expect(missed.filter(m => !m.startsWith('('))).toEqual([])
+    }
+  })
+  it('an input waiting, or on the programme: read on both days it covers, the one its row stands on and the other', () => {
+    signInAs('saber'); const wk = weekDates(CURWEEK)
+    commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'RANGE BRIEF', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: 'W' } as Any), start: wk[3]!, end: wk[4]! } as Any)
+    const x = (INPUTS as Any[]).find(r => r.remarks === 'W'), g = (DAYS[3] as Any).ground, at = g.findIndex((r: Any) => r.src === x.iid); expect([at >= 0, x.acc]).toEqual([true, 'g'])
+    const read: string[] = []
+    for (const di of [3, 4]) { const pend = pendingOf(di), b = new Book([3, 4]), row = g.splice(at, 1)[0]; delete x.acc; b.save('hunter', 1); read.push(`day ${di}: pending ${pend()}, new ${b.news('saber', di).n}, his own ${b.news('hunter', di).n}`); g.splice(at, 0, row); x.acc = 'g'; b.save('hunter', 2); read.push(`back: ${b.news('saber', di).n}`) }
+    say('B5 ' + read.join('; ')); expect(read).toEqual(['day 3: pending 1, new 1, his own 0', 'back: 0', 'day 4: pending 1, new 1, his own 0', 'back: 0'])
+  })
+  it('every printed mark of a person', () => {
+    signInAs('saber')
+    const p = (PEOPLE as Any).pike, was = JSON.stringify(p), marks = Object.keys(dayPeopleAttrs({ x: { p: 'pike' } }, null, dayIso(CURWEEK, 4)).pike)
+    const b = new Book([4]), missed: string[] = []
+    for (const k of marks) { p[k === 'san' ? 'san' : k] = k === 'q' ? 'A' : k === 'seat' ? (p.seat === 'FCP' ? 'RCP' : 'FCP') : !p[k]; const n = b.men.get('pike')!.n; b.save('hunter', 1); if (b.men.get('pike')!.n === n) missed.push(k); Object.assign(p, JSON.parse(was)); b.save('hunter', 2) }
+    say(`B4 printed marks: ${marks.join(' ')}; not recorded: ${missed.join(' ') || 'none'}`)
+    expect(missed).toEqual([]); loadWeek(CURWEEK)
+  })
+})

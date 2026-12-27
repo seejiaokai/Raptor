@@ -1,0 +1,131 @@
+// @vitest-environment jsdom
+/* TRIAL G4 (chat 610, round 3, point 4). EACH KIND OF SAVE, RECORDED TWICE: from the world once everything has settled (zz-plan-book), and
+   from nothing but what the command handed over (zz-plan-stream). Where the steps differ, and what the second would then say. */
+import { afterAll, beforeEach, describe, expect, it } from 'vitest'
+import { SCHED } from '../engine/publish'
+import { PID, signInAs, at as clock } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { PEOPLE } from '../engine/people'
+import { INPUTS, holds } from '../engine/inputs'
+import { weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { dayDrafts, draftDelete, draftDup } from '../engine/drafts'
+import { addDayTpl, applyDayTpl } from '../engine/daytpl'
+import { afterSchedMutate, loadWeek, notify } from '../state/store'
+import { schedWrite, SCHED_TYPES, commitUnpublish, commitPublishALDay } from '../state/sched-commit'
+import { updatePersonField } from '../state/quals-write'
+import { deletePerson } from '../state/person-delete'
+import { archivePerson, postOut } from '../leavewar/sync'
+import { setCell, recordsAt, decideRequestById, moveCells } from '../leavewar/state/store'
+import { globalUndo } from '../undo/timeline'
+import { writeSign } from './oilsign'
+import { switchDraft } from './board'
+import { commitNewInput, draftOf, removeInput } from './inputedit'
+import type { Any } from './zz-plan-boxes'
+import { commandStream, onCommit } from '../command'
+import { dayPendingItems } from '../engine/publish'
+import { Book as Old } from './zz-plan-old'
+import { StreamBook, compare, countsOf } from './zz-plan-stream'
+import { W, useCaseWorld, THU, FRI, day, D, settle, put, sit, press, MEN, type, seat, TO, m, file, save, publish, begin } from './zz-plan-world'
+useCaseWorld()
+/* IS THE WORLD SETTLED WHEN THE ROW WRITER IS CALLED (command/commit.ts phase 9, state/rowmap.ts), inside the command's one saved group? */
+const sig = () => JSON.stringify([DAYS, SCHED.drafts, SCHED.curDraft, SCHED.dayOK, SCHED.cur, INPUTS, PEOPLE])
+let seen = '', byWhom = '', calls = 0
+beforeEach(() => { onCommit(env => { seen = sig(); byWhom = String(env.actor.personId ?? env.actor.role); calls++ }) })
+const say = (s: string) => process.stderr.write(s + '\n'), table: string[] = []
+const P = () => MEN()[1]!, dup = () => { schedWrite(SCHED_TYPES.mutate, () => { draftDup(FRI); afterSchedMutate() }) }
+const plan = (n: number) => () => { expect(switchDraft(FRI, dayDrafts(FRI)[n].id)).not.toBe(false) }
+const seated = (d = FRI, who = P()) => { if (!(DAYS[d] as Any).ground.length) { (DAYS[d] as Any).ground.push({ prog: 'X', str: '09:00', end: '10:00', who: '' }); afterSchedMutate() } seat(`g:${d}.0`, who)() }
+const approve = (p: string, d: number[], code = 'LL') => { for (const i of d) { expect(setCell(p, day(i), code)).toBe(true); const r = recordsAt(p, day(i)).find((x: Any) => x.kind === 'request')!; expect(decideRequestById(p, day(i), r.id, 'approved')).toBe(true) } }
+const waits = () => (INPUTS as Any[]).filter(x => x.title === 'RANGE BRIEF').map(x => x.acc ?? 'none')
+type Case = [what: string, prep: (() => unknown)[], act: () => unknown, kind?: 'undo']
+const list: Case[] = [
+  ['a time typed', [], type(TO, '14:10')],
+  ['a jet added', [], () => press({ lac: `${FRI}.0.0` })],
+  ['a man put on a row', [], () => seated()],
+  ['a meeting filed', [], file(FRI)],
+  ['a meeting filed for a day of another week', [], () => { expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'SECOND', date: 'Jul 21', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any), start: '2026-07-21', end: '2026-07-21' } as Any)).toBe(true) }],
+  ['a meeting given another time', [file(FRI)], save({ sTime: '10:00', eTime: '11:00', s: 600, e: 660 })],
+  ['a meeting given another person', [file(FRI)], save({}, [PID.ranger, P()])],
+  ['a meeting moved to another day', [file(THU)], save({ start: day(FRI), end: day(FRI) })],
+  ['a meeting made longer', [file(THU)], save({ start: day(THU), end: day(FRI) })],
+  ['a meeting deleted', [file(FRI)], () => removeInput(m())],
+  ['a meeting\'s row cancelled on the Board', [file(FRI)], () => press({ grdel: `${FRI}.${D().ground.findIndex((r: Any) => r.src)}` })],
+  ['a plan duplicated', [], dup],
+  ['a plan picked', [dup, type(TO, '14:10')], plan(0)],
+  ['a plan picked that lacks a meeting filed since', [dup, plan(0), file(FRI)], plan(1)],
+  ['a plan picked that still prints a deleted meeting', [file(FRI), dup, plan(0), () => removeInput(m())], plan(1)],
+  ['a plan deleted', [dup], () => schedWrite(SCHED_TYPES.mutate, () => { expect(draftDelete(FRI, dayDrafts(FRI)[0].id)).toBe(true); afterSchedMutate() })],
+  ['a day template put on', [() => { addDayTpl(THU, 'T') }], () => { schedWrite(SCHED_TYPES.mutate, () => { const t = addDayTpl(THU, 'T2')!; expect(applyDayTpl(FRI, t.id)).toBe(true); afterSchedMutate() }) }],
+  ['a day template put on a day with a meeting', [file(FRI)], () => { schedWrite(SCHED_TYPES.mutate, () => { const t = addDayTpl(THU, 'T3')!; expect(applyDayTpl(FRI, t.id)).toBe(true); afterSchedMutate() }) }],
+  ['a day published', [], () => publish(FRI)],
+  ['an amendment published', [() => publish(FRI), type(TO, '14:10')], () => { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber); commitPublishALDay(FRI) }],
+  ['a day withdrawn', [() => publish(FRI)], () => commitUnpublish(FRI)],
+  ['a day withdrawn, a meeting filed since waits', [() => publish(FRI), file(FRI)], () => { say('    (the meeting before: ' + waits() + ')'); commitUnpublish(FRI) }],
+  ['a CAT changed', [], () => { expect(updatePersonField(P(), { cat: (PEOPLE as Any)[P()].q === 'B' ? 'C' : 'B' })).toBe(null) }],
+  ['a man archived', [() => seated()], () => { expect(archivePerson(P()).bad).toBe(null) }],
+  ['a man posted out from Friday', [() => seated()], () => { expect(postOut(P(), day(FRI))).toBe(true) }],
+  ['a man posted out from today', [() => seated()], () => { expect(postOut(P(), day(2))).toBe(true) }],
+  ['a man posted out today, with a leave of his on Friday', [() => approve(P(), [FRI])], () => { expect(postOut(P(), day(2))).toBe(true) }],
+  ['a man deleted, on a draft day', [() => seated()], () => { expect(deletePerson(P())).toBe(null) }],
+  ['a man deleted, on a published day', [() => seated(), () => publish(FRI)], () => { expect(deletePerson(P())).toBe(null) }],
+  ['a man deleted, in a parked plan', [() => seated(), dup, () => seat(`g:${FRI}.0`, '')()], () => { expect(deletePerson(P())).toBe(null) }],
+  ['a man deleted, with a meeting of his own', [file(FRI, FRI, {}, [])].slice(1).concat(() => { expect(commitNewInput({ ...draftOf({ person: P(), type: 'Meeting', title: 'HIS OWN', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any), start: day(FRI), end: day(FRI) } as Any)).toBe(true) }), () => { expect(deletePerson(P())).toBe(null) }],
+  ['a leave approved on the Leave War', [], () => approve(P(), [FRI])],
+  ['a leave moved on the Leave War', [() => approve(P(), [THU])], () => { expect(moveCells([{ personId: P(), date: day(THU) }], 1)).toBe('moved') }],
+  ['a medical filed over a leave', [() => approve(P(), [THU, FRI])], () => { expect(commitNewInput({ ...draftOf({ person: P(), type: 'MC', date: 'Jul 17', yr: 2026, allday: true, remarks: '' } as Any), start: day(FRI), end: day(FRI) } as Any)).toBe(true) }],
+  ['a man posted to SANS from Friday', [() => seated()], () => { expect(postOut(P(), day(FRI), 'sans')).toBe(true) }],
+  ['a member files his own meeting', [], () => { signInAs('ranger'); expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'MINE', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any), start: day(FRI), end: day(FRI) } as Any)).toBe(true) }],
+  ['an Undo of a meeting deleted', [], () => { expect(globalUndo().ok).toBe(true) }, 'undo'],
+  ['an Undo of a plan picked', [], () => { expect(globalUndo().ok).toBe(true) }, 'undo'],
+  ['another week opened, and back', [file(FRI)], () => { loadWeek('20/07/2026'); loadWeek('13/07/2026') }],
+]
+describe('G4 · each kind of save, both ways', () => {
+  afterAll(() => { for (const x of table) say(x) })
+  it.each(list.map(c => [c[0], c] as const))('%s', async (what, [, prep, act, kind]) => {
+    sit('saber'); put(FRI); for (const f of prep) { await f(); await settle() }
+    if (what.startsWith('an Undo of a meeting')) { file(FRI)(); await settle() }
+    if (what.startsWith('an Undo of a plan')) { dup(); await settle(); type(TO, '14:10')(); await settle() }
+    await begin(); put(FRI); const s = new StreamBook(), wk = new StreamBook(undefined, true)
+    if (kind) { const f = what.includes('meeting') ? () => removeInput(m()) : plan(0); f(); await settle(); for (const b of [W.book, s, wk]) b.save('hunter', 1) }
+    const w0 = countsOf(W.book), s0 = countsOf(s), k0 = countsOf(wk)
+    calls = 0; await act(); await settle(); const late = calls && seen !== sig() ? ' | NOT SETTLED AT THE ROW WRITER' : ''; W.book.save('hunter', 1, kind); s.save('hunter', 1, kind); wk.save('hunter', 1, kind)
+    const c2 = compare(W.book, wk, w0, k0), left = [...c2.only.map(x => 'not ' + x), ...c2.extra.map(x => 'beside ' + x), ...c2.other.map(x => 'otherwise ' + x)]
+    const c = compare(W.book, s, w0, s0), days = [THU, FRI]
+    const n = days.map(d => W.book.news('saber', d).n), q = days.map(d => s.news('saber', d).n)
+    table.push(`G4 | ${what} | ${[...new Set(s.types)].join('+') || 'NO COMMAND'} | ${c.only.length + c.extra.length + c.other.length ? `not handed over: ${c.only.join(', ') || '-'}${c.extra.length ? ` ; handed over beside: ${c.extra.join(', ')}` : ''}${c.other.length ? ` ; said otherwise: ${c.other.join(', ')}` : ''}` : 'the same'} | new on Thu, Fri: ${n}${n.join() === q.join() ? '' : ` (from the command alone ${q})`} | with the working-out: ${left.length ? left.join(", ") : "the same"}${late}`)
+  })
+})
+/* EACH FAULT OF THIS ROUND BEFORE ITS CURE: the method as it stood, and the record fed by the bare command, beside the new one */
+describe('G4 · before and after', () => {
+  const kill = () => { expect(deletePerson(P())).toBe(null) }, cat = () => { updatePersonField(P(), { cat: (PEOPLE as Any)[P()].q === 'B' ? 'C' : 'B' }) }
+  const plain = (d: number) => { Object.assign(DAYS[d] as Any, { waves: [], dutywaves: [], sims: { amt: [], oft: [] }, notes: [], allhands: [], ground: [{ prog: 'X', str: '09:00', end: '10:00', who: '' }], gman: true }); afterSchedMutate() }
+  const by = async (books: Any[], who: string, op: number, f: () => unknown) => { await f(); await settle(); for (const b of books) b.save(who, op) }
+  it('a man deleted, then the next save on that day', async () => {
+    sit('saber'); put(FRI); seat(`${FRI}.0.0.0.p`, P())(); await settle(); await begin(); put(FRI); const bare = new StreamBook(), all = [W.book, bare]
+    await by(all, 'hunter', 1, kill); const a = all.map(b => b.news('saber', FRI).n); await by(all, 'saber', 2, type(TO, '14:10')); const b = all.map(x => x.news('saber', FRI).n)
+    say(`G4 a man deleted: new ${a}; after her own next save on the day ${b} (the settled world, the bare command)`); expect(b).toEqual([1, 0])
+  })
+  it('a man deleted while his other week is not open; a mark of his not listed; a SANS posting ahead: the method as it stood, and now', async () => {
+    sit('saber'); put(FRI); await begin(); let all: Any[] = [new Old(), W.book]; const look = async (w: string) => { loadWeek(w); await settle(); for (const b of all) b.look() }
+    await look('20/07/2026'); put(FRI); await by(all, 'saber', 1, () => { plain(1); seat('g:1.0', P())() }); for (const b of all) b.ticket('saber', [1])(); await look('13/07/2026'); await by(all, 'hunter', 2, kill); await look('20/07/2026')
+    const n = all.map(b => b.news('saber', 1).n); say('G4 a man deleted in a week not open: as it stood, now: ' + n); expect(n).toEqual([0, 1]); await look('13/07/2026')
+  })
+  it('SXO before Friday went out, CAT after, Friday marked: Saturday', async () => {
+    sit('saber'); put(FRI); plain(5); seat(`g:${FRI}.0`, P())(); seat('g:5.0', P())(); await settle(); publish(5); await settle(); await begin(); put(FRI); const all: Any[] = [new Old(), W.book]
+    await by(all, 'hunter', 1, () => { updatePersonField(P(), { tick: 'sxo' }) }); await by(all, 'hunter', 2, () => publish(FRI)); await by(all, 'hunter', 3, cat); for (const b of all) b.ticket('saber', [FRI])()
+    const n = all.map(b => b.news('saber', 5).n); say('G4 SXO not on Friday\'s list, Friday marked, Saturday reads: as it stood, now: ' + n); expect(n).toEqual([0, 1])
+  })
+  it('a posting whose date comes runs by itself: whose change is it?', async () => {
+    sit('saber'); put(FRI); plain(5); seat('g:5.0', P())(); await settle(); publish(5); await settle(); expect(postOut(P(), day(FRI))).toBe(true); await settle(); await begin(); put(FRI); const bare = new StreamBook(undefined, true), from = commandStream().length, p0 = dayPendingItems(5).length
+    clock('2026-07-17', 0, 10); notify(); await settle(); await settle(); const l = commandStream().slice(from); for (const b of [W.book, bare]) b.save('', 1)
+    say(`G4 a posting run on its date: ${l.map(e => e.type + ' by ' + (e.actor.personId ?? e.actor.role) + ' (' + e.origin + ') ' + [...new Set(e.changes.map(c => c.collection))]).join('; ') || 'NO COMMAND'}; Saturday pending ${p0} => ${dayPendingItems(5).length}, new ${W.book.news('saber', 5).n} and ${bare.news('saber', 5).n}`)
+    clock('2026-07-15', 0, 9)
+  })
+  it('a SANS posting ahead', async () => {
+    sit('saber'); put(FRI); seat(`g:${FRI}.0`, P())(); await settle(); publish(FRI); await settle(); await begin(); put(FRI); const all: Any[] = [new Old(), W.book], from = commandStream().length
+    await by(all, 'hunter', 1, () => { expect(postOut(P(), day(FRI), 'sans')).toBe(true) }); const n = all.map(b => b.news('saber', FRI).n)
+    say(`G4 posted to SANS from Friday, Friday out: pending ${dayPendingItems(FRI).length}; new as it stood, now: ${n}; the command wrote ${[...new Set(commandStream().slice(from).flatMap(e => e.changes.map(c => c.collection)))]}`); expect(n).toEqual([0, 1])
+  })
+})
+void weekDates; void CURWEEK; void holds

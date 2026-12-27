@@ -1,0 +1,74 @@
+/* TRIAL ONLY (chat 610). The little world the worked cases play in: chat 606's board and its hands, watched by the plan's own book. */
+import { beforeEach, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { weekDates } from '../engine/editlog'
+import { BOOT_WEEK, CURWEEK } from '../engine/waves'
+import { PEOPLE } from '../engine/people'
+import { ensureRowIds } from '../engine/rowids'
+import { afterSchedMutate, loadWeek, writeText, writeSlot } from '../state/store'
+import { INPUTS } from '../engine/inputs'
+import { setPage, setBoardDay, VWORK, DPREV, CURPAGE, SBDAY } from '../state/view'
+import { boardMbtn, switchDraft } from './board'
+import { commitNewInput, commitInput, draftOf } from './inputedit'
+import { SCHED, markInTimes, dayApproved } from '../engine/publish'
+import { dayDrafts, draftDup, curDraftId } from '../engine/drafts'
+import { schedWriteValue, SCHED_TYPES, commitSetDayApproved } from '../state/sched-commit'
+import { writeSign } from './oilsign'
+import { Book, type Kind } from './zz-plan-book'
+import type { Any } from './zz-plan-boxes'
+
+export const WEEK0 = JSON.stringify(DAYS)
+export const THU = 3, FRI = 4, WK = [0, 1, 2, 3, 4, 5, 6]
+export type Who = 'saber' | 'hunter'
+export type Place = 'inputs' | 'week' | number
+export const W = { book: null as unknown as Book, op: 0, at: null as Who | null, place: { saber: 'inputs', hunter: FRI } as Record<Who, Place> }
+export function useCaseWorld() {
+  beforeEach(() => {
+    DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+    Object.assign(SCHED, { dayOK: {}, orig: {}, cur: {}, sign: {}, signBind: {}, als: [], pending: {}, changes: {}, added: {}, drafts: {}, curDraft: {} })
+    VWORK.clear(); DPREV.clear()
+  })
+  useMsqWorld()
+  beforeEach(() => { if (CURWEEK !== BOOT_WEEK) { signInAs('saber'); loadWeek(BOOT_WEEK) } })
+  beforeEach(board)
+}
+export const day = (i = FRI) => weekDates(CURWEEK)[i]!, D = (i = FRI) => DAYS[i] as Any
+export const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+export const days = (): number[] => (CURPAGE !== 'editsched' ? [] : SBDAY != null ? [+SBDAY] : WK)
+export const put = (p: Place) => { if (p === 'inputs') { setPage('inputs'); setBoardDay(null) } else { setPage('editsched'); setBoardDay(p === 'week' ? null : p) } }
+export const sit = (who: Who) => { if (W.at !== who) { signInAs(who); W.at = who; put(W.place[who]) } }
+export const go = async (who: Who, p: Place) => { sit(who); W.place[who] = p; put(p); await settle() }
+export const act = async (who: Who, fn: () => unknown, kind: Kind = 'do') => { sit(who); await fn(); await settle(); W.book.save(who, kind === 'do' ? ++W.op : W.op, kind) }
+export const his = (fn: () => unknown, kind: Kind = 'do') => act('hunter', fn, kind), hers = (fn: () => unknown, kind: Kind = 'do') => act('saber', fn, kind)
+export const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as Any); b.remove() }
+export const MEN = () => Object.keys(PEOPLE).filter(p => !([PID.saber, PID.hunter, PID.ranger] as string[]).includes(p)).slice(0, 3)
+export const type = (key: string, v: string) => () => { expect(writeText(key, v), key + ' = ' + v).toBe(true) }
+export const seat = (key: string, who: string) => () => { writeSlot(key, who) }
+export const intimes = (lines: () => string[]) => () => {
+  const next = lines()
+  schedWriteValue(SCHED_TYPES.text, () => { const w = D().waves[0], was = w.intimes.slice(); w.intimes = next; markInTimes(FRI, 0, was); afterSchedMutate(); return true }, { key: `it:${FRI}.0` })
+}
+export const VL = '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS', RU = '0700H: FIRST WAVE RU IN TIME + WX/NOTAMS', HERS = '06:00H: IN TIME + WX/NOTAMS'
+export const TO = `ff:${FRI}.0.0.to`
+export const m = () => (INPUTS as Any[]).find(x => x.title === 'RANGE BRIEF')
+const draft = (o: Any) => ({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'RANGE BRIEF', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '', ...o } as Any) })
+export const file = (d: number, to = d, o: Any = {}, who: string[] = [PID.ranger]) => () => { expect(commitNewInput({ ...draft(o), start: day(d), end: day(to) } as Any, who)).toBe(true) }
+export const save = (patch: object, who: string[] = [PID.ranger], x = m) => () => { expect(commitInput(x(), { ...draftOf(x()), ...patch } as Any, who)).toBe(true) }
+export const publish = (d = FRI) => { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(d, r, PID.saber); commitSetDayApproved(d, true); expect(dayApproved(d)).toBe(true) }
+export const twoPlans = () => { draftDup(FRI); afterSchedMutate(); expect(dayDrafts(FRI).length).toBeGreaterThan(1) }
+export const pickOther = () => { const t = dayDrafts(FRI).find((p: Any) => p.id !== curDraftId(FRI)); expect(switchDraft(FRI, t.id)).not.toBe(false) }
+export const board = async () => {
+  signInAs('saber'); W.at = 'saber'; W.place = { saber: 'inputs', hunter: FRI }; put(FRI)
+  const jet = () => ({ p: '', w: '', area: '', rmks: '', opts: {} })
+  Object.assign(D(), {
+    waves: [{ label: 'WAVE 1', night: false, intimes: [VL, RU], traffic: [], formations: [{ cs: 'VL', msn: 'SAT', to: '14:40', ld: '15:40', aircraft: [jet()] }, { cs: 'RU', msn: 'ACM', to: '14:40', ld: '15:40', aircraft: [jet()] }] }],
+    dutywaves: [{ label: 'SC DAY', rows: [{ role: 'SDO', id: '', str: '13:00', end: '19:00' }] }], sims: { amt: [], oft: [] }, notes: [],
+    allhands: [{ prog: 'SODB', str: '10:00', end: '11:00', who: '' }],
+    ground: [{ prog: 'OPS BRIEFER / EP SUP', str: '05:00', end: '06:00', who: '' }, { prog: 'ACADEMICS', str: '09:00', end: '10:00', who: '' }], gman: true,
+  })
+  ensureRowIds(DAYS); afterSchedMutate(); await settle()
+}
+export const begin = async () => { sit('saber'); put('inputs'); W.place.saber = 'inputs'; W.book = new Book(); W.op = 0 }
+export const now = (d = FRI, who: Who = 'saber') => W.book.news(who, d).n
+export const mark = (d: number | number[] = FRI, who: Who = 'saber') => W.book.ticket(who, [d].flat())()

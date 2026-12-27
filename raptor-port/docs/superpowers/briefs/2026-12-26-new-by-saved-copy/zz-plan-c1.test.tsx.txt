@@ -1,0 +1,139 @@
+// @vitest-environment jsdom
+/* TRIAL C1 (chat 610). Chat 606's 45 worked cases, exact numbers, two wants corrected by his rulings: 17 reads 0 on the Friday (D4199),
+   36 reads 1 (D4292, taking back the issue she put out). Its 12 harder ones after them. Nothing else of theirs is changed. */
+import { describe, it, expect, afterAll } from 'vitest'
+import { signInAs, PID } from '../test-support/msq-world'
+import { dayApproved } from '../engine/publish'
+import { afterSchedMutate } from '../state/store'
+import { commitUnpublish } from '../state/sched-commit'
+import { globalUndo, globalRedo } from '../undo/timeline'
+import { commitInput, draftOf, removeInput } from './inputedit'
+import type { Any } from './zz-plan-boxes'
+import { W, useCaseWorld, THU, FRI, day, D, settle, days, put, sit, go, his, hers, press, MEN, type, seat, intimes, VL, RU, HERS, TO, m, file, save, publish, twoPlans, pickOther, begin, now, mark } from './zz-plan-world'
+
+useCaseWorld()
+void PID; void afterSchedMutate; void commitInput; void draftOf; void signInAs
+const file2 = () => file(THU, FRI)
+type Case = { name: string; before?: () => Promise<unknown>; run: () => Promise<unknown>; want: number; d?: number }
+const at = (s: number, e: number, a: string, b: string) => ({ s, e, sTime: a, eTime: b })
+const CASES: Case[] = [
+  { name: 'Someone creates a line and deletes it', want: 0, run: async () => { await his(() => press({ gline: `${FRI}.0` })); await his(() => press({ ldel: `${FRI}.0.${D().waves[0].formations.length - 1}.0` })) } },
+  { name: 'A take-off time changed', want: 1, run: async () => { await his(type(TO, '14:20')) } },
+  { name: 'A time changed and typed back', want: 0, run: async () => { await his(type(TO, '14:20')); await his(type(TO, '14:40')) } },
+  { name: 'A time changed and undone', want: 0, run: async () => { await his(type(TO, '14:20')); await his(() => expect(globalUndo().ok).toBe(true), 'undo') } },
+  { name: 'Her In-time line added and sorted, she leaves, he removes it', want: 1, run: async () => { await go('saber', FRI); await hers(intimes(() => [VL, HERS, RU])); await hers(() => press({ sortsec: `w.${FRI}.0` })); await go('saber', 'inputs'); await his(intimes(() => D().waves[0].intimes.filter((s: string) => s !== HERS))) } },
+  { name: 'He adds an item, she types on it and leaves, he deletes it', want: 1, run: async () => { await his(() => press({ gradd: `${FRI}` })); const r = D().ground.length - 1; await go('saber', FRI); await hers(type(`gr:${FRI}.${r}.prog`, 'HERS')); await go('saber', 'inputs'); await his(() => press({ grdel: `${FRI}.${r}` })) } },
+  { name: '…the same with a meeting she edits from the Inputs page, Friday never opened', want: 1, run: async () => { await his(file(FRI)); await hers(save({ remarks: 'hers' })); await his(() => { removeInput(m()) }) } },
+  { name: '14:20 by him, 14:10 by her, 14:40 again by him', want: 1, run: async () => { await his(type(TO, '14:20')); await go('saber', FRI); await hers(type(TO, '14:10')); await go('saber', 'inputs'); await his(type(TO, '14:40')) } },
+  { name: 'A meeting retimed by him then moved Thu to Fri: Friday', want: 1, before: file.bind(null, THU) as Any, run: async () => { await his(save(at(780, 840, '13:00', '14:00'))); await his(save({ start: day(FRI), end: day(FRI) })) } },
+  { name: '…and Thursday, the day it left', want: 1, d: THU, before: file.bind(null, THU) as Any, run: async () => { await his(save(at(780, 840, '13:00', '14:00'))); await his(save({ start: day(FRI), end: day(FRI) })) } },
+  { name: 'His remark on a Thursday meeting; she moves it to Friday, neither day opened: Friday', want: 1, before: file.bind(null, THU) as Any, run: async () => { await his(save({ remarks: 'Bring card' })); await hers(save({ start: day(FRI), end: day(FRI) })) } },
+  { name: '…and Thursday, where only her own move is left', want: 0, d: THU, before: file.bind(null, THU) as Any, run: async () => { await his(save({ remarks: 'Bring card' })); await hers(save({ start: day(FRI), end: day(FRI) })) } },
+  { name: '…moved with Thursday open, then left: Friday', want: 1, before: file.bind(null, THU) as Any, run: async () => { await his(save({ remarks: 'Bring card' })); await go('saber', THU); await hers(save({ start: day(FRI), end: day(FRI) })); await go('saber', 'inputs') } },
+  { name: 'Her own move of a meeting from the Inputs page, nobody else did anything: Friday', want: 0, before: file.bind(null, THU) as Any, run: async () => { await hers(save({ start: day(FRI), end: day(FRI) })) } },
+  { name: 'Her own new meeting filed from the Inputs page', want: 0, run: async () => { await hers(file(FRI)) } },
+  { name: 'He makes a Thu to Fri meeting start on Wednesday: Wednesday, the day it gained', want: 1, d: 2, before: file2 as Any, run: async () => { await his(save({ start: day(2), end: day(FRI) })) } },
+  { name: '…and Friday, where it already stood', want: 0, before: file2 as Any, run: async () => { await his(save({ start: day(2), end: day(FRI) })) } },
+  { name: 'She files a meeting on Friday from the Inputs page, he deletes it', want: 1, run: async () => { await hers(file(FRI)); await his(() => { removeInput(m()) }) } },
+  { name: 'She moves a meeting Thu to Fri from the Inputs page, he moves it back: Friday', want: 1, before: file.bind(null, THU) as Any, run: async () => { await hers(save({ start: day(FRI), end: day(FRI) })); await his(save({ start: day(THU), end: day(THU) })) } },
+  { name: 'She changes a Friday meeting to 13:00 from the Inputs page, he puts it back to 09:00', want: 1, before: file.bind(null, FRI) as Any, run: async () => { await hers(save(at(780, 840, '13:00', '14:00'))); await his(save(at(540, 600, '09:00', '10:00'))) } },
+  { name: 'She files a meeting with Friday open and leaves, he deletes it', want: 1, run: async () => { await go('saber', FRI); await hers(file(FRI)); await go('saber', 'inputs'); await his(() => { removeInput(m()) }) } },
+  { name: 'Plans: he changes a time on Plan B and leaves B in front', want: 1, before: async () => twoPlans, run: async () => { await his(pickOther); await his(type(TO, '14:20')) } },
+  { name: 'Plans: he changes a time on B, then puts A back in front', want: 0, before: async () => twoPlans, run: async () => { await his(pickOther); await his(type(TO, '14:20')); await his(pickOther) } },
+  { name: 'Plans: she picks the other plan herself and leaves', want: 0, before: async () => twoPlans, run: async () => { await go('saber', FRI); await hers(pickOther); await go('saber', 'inputs') } },
+  { name: 'Plans: he changes A, puts B in front; she looks at B and leaves, comes back and picks A: his time on A', want: 1, before: async () => twoPlans, run: async () => { await his(type(TO, '14:20')); await his(pickOther); await go('saber', FRI); await go('saber', 'inputs'); await go('saber', FRI); await hers(pickOther) } },
+  { name: '…and after she leaves again', want: 1, before: async () => twoPlans, run: async () => { await his(type(TO, '14:20')); await his(pickOther); await go('saber', FRI); await go('saber', 'inputs'); await go('saber', FRI); await hers(pickOther); await go('saber', 'inputs') } },
+  { name: 'A man replaced', want: 1, before: async () => seat(`${FRI}.0.0.0.p`, MEN()[0]!), run: async () => { await his(seat(`${FRI}.0.0.0.p`, MEN()[1]!)) } },
+  { name: 'One new Ground item, filled in', want: 1, run: async () => { await his(() => press({ gradd: `${FRI}` })); const r = D().ground.length - 1; await his(type(`gr:${FRI}.${r}.prog`, 'DRILL')); await his(type(`gr:${FRI}.${r}.str`, '10:00')); await his(type(`gr:${FRI}.${r}.end`, '11:00')); await his(seat(`g:${FRI}.${r}`, MEN()[0]!)) } },
+  { name: 'A man moved between two Ground items', want: 1, before: async () => seat(`g:${FRI}.0`, MEN()[0]!), run: async () => { await his(seat(`g:${FRI}.0`, '')); await his(seat(`g:${FRI}.1`, MEN()[0]!)) } },
+  { name: 'Her own edits alone, after she leaves', want: 0, run: async () => { await go('saber', FRI); await hers(type(TO, '14:20')); await hers(() => press({ gradd: `${FRI}` })); await go('saber', 'inputs') } },
+  { name: 'Her own edits alone, still on the day, the number standing', want: 0, run: async () => { await go('saber', FRI); await hers(type(TO, '14:20')); await hers(() => press({ gradd: `${FRI}` })) } },
+  { name: 'Her own edits alone, still on the day, the number going on', want: 0, run: async () => { await go('saber', FRI); await hers(type(TO, '14:20')); await hers(() => press({ gradd: `${FRI}` })) } },
+  { name: 'Her own edits alone, the browser gone before it could save the copy', want: 0, run: async () => { await go('saber', FRI); await hers(type(TO, '14:20')) } },
+  { name: 'A published day: he changes a time', want: 1, before: async () => publish, run: async () => { await his(type(TO, '14:20')) } },
+  { name: 'He publishes the day', want: 0, run: async () => { await his(publish) } },
+  { name: 'He takes the publish back', want: 1, before: async () => publish, run: async () => { await his(() => { commitUnpublish(FRI); expect(dayApproved(FRI)).toBe(false) }) } },
+  { name: 'He changes a time WHILE she has the day open, the number standing', want: 1, run: async () => { await go('saber', FRI); await his(type(TO, '14:20')) } },
+  { name: '…the number going on', want: 1, run: async () => { await go('saber', FRI); await his(type(TO, '14:20')) } },
+  { name: '…and after she leaves', want: 1, run: async () => { await go('saber', FRI); await his(type(TO, '14:20')); await go('saber', 'inputs') } },
+  { name: 'Friday left open overnight, he changes three things, she closes it in the morning', want: 3, run: async () => { await go('saber', FRI); await his(type(TO, '14:20')); await his(type(`ff:${FRI}.0.1.to`, '14:30')); await his(seat(`g:${FRI}.0`, MEN()[0]!)); await go('saber', 'inputs') } },
+  { name: 'A glance: he changes a time, she opens Friday and goes on without marking', want: 1, run: async () => { await his(type(TO, '14:20')); await go('saber', FRI); await go('saber', 'inputs') } },
+  { name: 'A glance at the week page, on her way to Monday', want: 1, run: async () => { await his(type(TO, '14:20')); await go('saber', 'week'); await go('saber', 0) } },
+  { name: 'Marked as seen, then left', want: 0, run: async () => { await his(type(TO, '14:20')); await go('saber', FRI); mark(days()); await go('saber', 'inputs') } },
+  { name: 'His change unmarked; she adds two of her own and leaves', want: 1, run: async () => { await his(type(TO, '14:20')); await go('saber', FRI); await hers(type(`ff:${FRI}.0.1.to`, '14:30')); await hers(() => press({ gradd: `${FRI}` })); await go('saber', 'inputs') } },
+  { name: 'He puts the section in order (Auto sort), nothing else', want: 1, before: async () => intimes(() => [RU, VL]), run: async () => { await his(() => press({ sortsec: `w.${FRI}.0` })) } },
+]
+const OUT: string[] = []
+describe('C1 · the 45', () => {
+  afterAll(() => { process.stderr.write(`C1 the 45: ${OUT.filter(o => o.startsWith('ok')).length} right${OUT.filter(o => !o.startsWith('ok')).map(o => '\n   ' + o).join('')}\n`) })
+  it.each(CASES.map((c, i) => [i + 1, c.name, c] as const))('%i %s', async (i, _n, c) => {
+    if (c.before) { const f = await (c.before as Any)(); sit('saber'); put(FRI); await f(); await settle() }
+    await begin(); await c.run()
+    const r = W.book.news('saber', c.d ?? FRI)
+    OUT.push(`${r.n === c.want ? 'ok' : 'NO'} ${i} want ${c.want} reads ${r.n}: ${r.extra.join(' ')} ${JSON.stringify(r.items.map((x: Any) => [x.kind, x.unit?.aspect, x.unit?.boxes])).slice(0, 500)}`)
+    expect(r.n).toBe(c.want)
+  })
+})
+describe('C1 · the 12 harder', () => {
+  it('1 a delayed Mark never clears a later save or rolls a newer mark back', async () => {
+    await begin(); await his(type(TO, '14:10'))
+    const delayed = W.book.ticket('saber', [FRI])
+    await his(type(TO, '14:20')); delayed(); expect(now()).toBe(1)
+    mark(); delayed(); expect(now()).toBe(0)
+    await his(type(TO, '14:10')); expect(now()).toBe(1)
+  })
+  it('2 the same first and last time, the same last author, different answers', async () => {
+    await begin(); await his(type(TO, '14:10')); await his(type(TO, '14:40')); expect(now()).toBe(0)
+    await hers(type(TO, '14:10')); await his(type(TO, '14:40')); expect(now()).toBe(1)
+  })
+  it('3 her Undo uncovers what it had written over, her Redo settles it', async () => {
+    await begin(); await his(type(TO, '14:10')); await hers(type(TO, '14:20')); expect(now()).toBe(0)
+    await hers(() => expect(globalUndo().ok).toBe(true), 'undo'); expect(now()).toBe(1)
+    await hers(() => expect(globalRedo().ok).toBe(true), 'redo'); expect(now()).toBe(0)
+  })
+  it('4 another time on the same line stands, words count apart', async () => {
+    await begin(); await his(type(TO, '14:10')); await hers(type('ff:4.0.0.ld', '16:00')); expect(now()).toBe(1)
+    await his(type('ff:4.0.0.cs', 'AA')); expect(now()).toBe(2)
+    await hers(type(TO, '14:40')); expect(now()).toBe(1)
+  })
+  it('5 an addition stays one, and becomes a deletion once she touched it', async () => {
+    await begin(); await his(file(THU)); await hers(save({ remarks: 'mine' })); expect(now(THU)).toBe(1)
+    await hers(save({ start: day(FRI), end: day(FRI) })); expect([now(THU), now()]).toEqual([0, 1])
+    await his(() => { removeInput(m()) }); expect([now(THU), now()]).toEqual([0, 1])
+  })
+  it('6 his move away stands after her onward move; marking either end clears both', async () => {
+    file(2)(); await settle(); await begin()
+    await his(save({ remarks: 'Bring card' })); await his(save({ start: day(THU), end: day(THU) }))
+    await hers(save({ start: day(FRI), end: day(FRI) }))
+    expect([now(2), now(THU), now()]).toEqual([1, 0, 1])
+    mark(2); expect([now(2), now(THU), now()]).toEqual([0, 0, 0])
+  })
+  it('7 a mark covers the plan on screen, the other plan stays until marked', async () => {
+    sit('saber'); twoPlans(); await settle(); await begin(); await his(type(TO, '14:20')); await his(pickOther)
+    await go('saber', FRI); mark(); await hers(pickOther); expect(now()).toBe(1); mark(); expect(now()).toBe(0)
+  })
+  it('8 he moves away an unseen addition she edited', async () => {
+    await begin(); await his(file(THU)); await hers(save({ remarks: 'mine' }))
+    await his(save({ start: day(FRI), end: day(FRI) })); expect([now(THU), now()]).toEqual([1, 1])
+  })
+  it('9 he adds an item, she picks the other plan and comes back: never counted twice', async () => {
+    sit('saber'); twoPlans(); await settle(); await begin(); await his(() => press({ gradd: '4' }))
+    await go('saber', FRI); await hers(pickOther); await hers(pickOther)
+    await his(type('gr:4.2.prog', 'DRILL')); expect(now()).toBe(1)
+  })
+  it('10 picking a plan does not say she saw what came and went on it', async () => {
+    sit('saber'); twoPlans(); await settle(); await begin(); await his(() => press({ gradd: '4' }))
+    await go('saber', FRI); await hers(pickOther); await hers(pickOther)
+    await his(() => press({ grdel: '4.2' })); expect(now()).toBe(0)
+  })
+  it('11 only HIS switch counts the difference between two plans she knew', async () => {
+    sit('saber'); twoPlans(); await settle(); await begin()
+    await go('saber', FRI); await hers(type(TO, '14:10')); await hers(pickOther)
+    expect(now()).toBe(0); await his(pickOther); expect(now()).toBe(1)
+    await his(pickOther); expect(now()).toBe(0)
+  })
+  it('12 his remark goes with the meeting on her own move', async () => {
+    sit('saber'); file(THU)(); await settle(); await begin()
+    await his(save({ remarks: 'Bring card' })); await hers(save({ start: day(FRI), end: day(FRI) })); expect(now()).toBe(1)
+  })
+})
