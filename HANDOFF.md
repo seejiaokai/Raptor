@@ -38,7 +38,7 @@ the later merge keeps both (D78).
 - **Known and left (the design's §9, its last lines), and two of the builder's finds:** order names that differ only by an underscore; a part where only the number of spaces changed.
 - **To tell him at the close:** one line more at each start of a helper, a forgotten one costs one resend; a hasty helper is one on low thinking; a walker's "plan" is the order it reads; a check takes 1 to 5 minutes, about 0.01% of his week, about 1% in a very busy week; the guide's §Readers and checks 7,817 to 9,500 and the backlog's limit 5,613 to 5,623; a cleared plan covers the files it lists, whoever wrote in them; Fable used twice for redesign and once for advice; this very change has no cleared plan and reads NOT CHECKED by its own count; one test turned by his own ruling (the Docs guard's 15 minutes, D4519).
 - **Compacted** 27 Dec 26, about 20:26 and 22:34, and 28 Dec, about 01:46 and 03:31. **Running notes:** `D:/raptor-work/616/state.md`. LEAVE D3330 (chat 614's). Never write into `D:/raptor-work/614` or its branch.
-- **Rulings:** D4643 (D4640 to D4642 replaced by it), D4644 (D2953 replaced) · **Next free here:** D4645 to D4659 · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** see chat 618's block · **Model:** Opus 5.6, high.
+- **Rulings:** D4643 (D4640 to D4642 replaced by it), D4644 (D2953 replaced) · **Next free here:** D4647 to D4659 (D4645 and D4646 stand on `claude/db-limits-test-398`, whose own D4643 and D4644 clash with these: chat 625 told, 28 Dec, to renumber its own when `main` comes in, D1746) · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** see chat 618's block · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/msq-after-617 -->
