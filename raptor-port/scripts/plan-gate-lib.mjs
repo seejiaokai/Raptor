@@ -340,7 +340,7 @@ export const looksAWalker = (text) => /^[\s#]*a (?:short )?live (?:re-?)?walk (?
 export const hasRole = (text) => role(text) !== null
 /** The name a start goes by ("Cloud test 3: Sonnet walker"), heard only where its words give it no role. */
 export const namedWalker = (title) => /\bwalker\b(?!['’]s)/i.test(String(title ?? ''))
-const PATHS = /(?:[A-Za-z]:[\\/]|\/[a-z]\/)[^\s"'`<>|*?()]+?\.(?:md|txt)\b/
+const PATHS = /(?:[A-Za-z]:[\\/]|(?<![^\s"'`(:])\/)[^\s"'`<>|*?()]+?\.(?:md|txt)\b/
 /** The first file an order names near its head: often it is the whole order. */
 export const firstFile = (text) => PATHS.exec(String(text ?? '').slice(0, 900))?.[0].replace(/^\/([a-z])\//, (_, x) => `${x.toUpperCase()}:/`) ?? null
 

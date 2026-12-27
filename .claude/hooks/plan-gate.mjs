@@ -115,7 +115,7 @@ function written(w, file) {
   return n
 }
 function edit(w) {
-  const { P, S, s, session } = w, file = resolve(w.cwd, w.given.file_path).replace(/\\/g, '/'), root = S.rootOf(dirname(file)), rel = root ? file.slice(root.length + 1) : '', why = P.riskOf(rel)
+  const { P, S, s, session } = w, file = resolve(w.cwd, w.given.file_path.replace(/\\/g, '/')).replace(/\\/g, '/'), root = S.rootOf(dirname(file)), rel = root ? file.slice(root.length + 1) : '', why = P.riskOf(rel)
   // a copy that is no working folder of the project (an export for a trial) is nobody's build
   if (!why || !existsSync(`${root}/.git`)) return null
   const n = written(w, file)
