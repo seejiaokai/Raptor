@@ -5228,14 +5228,19 @@ function planLineViolation(env: CommitEnvelope): string | null {
    - an Undo or Redo: the step's own line taken away, or put back on a man still one of those schedulers, only as the verified
      replay of that very step. One no longer among them is left out before it reaches here (undo-wire.ts sqInpLineLeftOut);
    - nothing else: no rewrite, no removal by any other command. */
+/** WHOSE COMMAND IT IS, for the schedulers' lines of a shared input: the person, and whether he acts as a member (the role in
+ *  force). Null for the app and for no one: nothing is owed then. Asked by the writer (state/sched-commit.ts tellPass) and by the
+ *  save check below, so who counts as a member is answered here alone (D200). */
+export function sqInpActor(a: Actor | null | undefined): { pid: string; member: boolean } | null {
+  return a && (a.role === 'admin' || a.role === 'member') && a.personId != null ? { pid: String(a.personId), member: a.role === 'member' } : null
+}
 const sqInpLineChange = (c: Change): boolean =>
   c.collection === 'notices' && (isSqInpLine(c.before) || (c.op !== 'delete' && isSqInpLine(c.after)))
 function sqInpLineViolation(env: CommitEnvelope): string | null {
   const ch = env.changes.filter(sqInpLineChange)
   const inputs = env.changes.filter(isInputChange)
   if (!ch.length && !inputs.length) return null
-  const a = env.actor
-  const self = a && (a.role === 'admin' || a.role === 'member') && a.personId != null ? String(a.personId) : null
+  const actor = sqInpActor(env.actor), self = actor ? actor.pid : null
   const today = todayIso(), now = Date.now()
   const audience = new Map<string, readonly string[]>()
   const schedulers = (u: string): readonly string[] => {
@@ -5243,7 +5248,7 @@ function sqInpLineViolation(env: CommitEnvelope): string | null {
     if (!s) { const w = savedWorlds(env); s = adminLineAudience(u, today, w.rowsB, w.acctB, w.personB); audience.set(u, s) }
     return s
   }
-  const owed = sqInpLinesOwed(inputs.filter(c => !vouchedChange(env, c)).map(c => [c.before ?? null, c.op === 'delete' ? null : c.after ?? null] as const), self == null ? null : { pid: self, member: a!.role === 'member' }, schedulers)
+  const owed = sqInpLinesOwed(inputs.filter(c => !vouchedChange(env, c)).map(c => [c.before ?? null, c.op === 'delete' ? null : c.after ?? null] as const), actor, schedulers)
   const used = new Set<number>()
   for (const c of ch) {
     const where = `${c.collection}/${c.id}`

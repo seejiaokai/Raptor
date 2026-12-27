@@ -55,6 +55,7 @@ import { issuedDisclosed, discloseIssued } from './disclosure'
 import { PLANPUCKS, DAYRMK } from './plan'
 import { storedPlanJoined } from './plan-foreign'
 import { NOTICES, noticePass, replacedBidsOf, APP_ACTS, notePassMade, noticeSqInp, sqInpLinesOwed } from './notices'
+import { sqInpActor } from './perms'
 import { schedulersAsSaved } from './acctlines'
 import { WARNOFF, DPREV, prunePreviews } from './view'
 import { canEditSched } from './auth'
@@ -524,15 +525,16 @@ function tellPass(): void {
   }
   const pid = env.actor && env.actor.personId != null ? String(env.actor.personId) : null
   const from = NOTICES.length
-  noticePass(t.before, INPUTS, { actor: pid, app: APP_ACTS.has(env.type), skipLw: warDoor(env.type), replaced: replacedBidsOf(env) })
+  const list: readonly any[] = INPUTS                  // read once, for the two passes below
+  noticePass(t.before, list, { actor: pid, app: APP_ACTS.has(env.type), skipLw: warDoor(env.type), replaced: replacedBidsOf(env) })
   /* …AND THE SQUADRON'S SCHEDULERS, OF A SHARED INPUT DELETED (his D4347, D4490, D4495), AND THE ONE WHOSE PERSON ITS FILER
      TOOK OFF (D4493): worked out from the same two images, an input the command made among them (no image before), taken back and written afresh with the rest at a later end, so a command tells each of them once */
   if (pid) {
     const live = new Map<string, unknown>()
-    for (const r of INPUTS) if (r && r.iid != null) live.set(String(r.iid), r)
+    for (const r of list) if (r && r.iid != null) live.set(String(r.iid), r)
     const pairs: Array<readonly [unknown, unknown]> = [...t.before].map(([id, b]) => [b, live.get(id) ?? null] as const)
     for (const [id, r] of live) if (!t.before.has(id)) pairs.push([null, r])
-    noticeSqInp(sqInpLinesOwed(pairs, { pid, member: env.actor!.role === 'member' }, schedulersAsSaved), pid)
+    noticeSqInp(sqInpLinesOwed(pairs, sqInpActor(env.actor), schedulersAsSaved), pid)
   }
   for (let i = from; i < NOTICES.length; i++) t.made.add(NOTICES[i]!.id)
   notePassMade(env, t.made)                            // the gate's word for "the pass wrote it" (notices.ts passMade — fault M)
