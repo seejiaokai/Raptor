@@ -111,7 +111,7 @@ From Microsoft's pages; the 2,000 is from your IT side.
 | 40,000 requests a day | each person (Premium licence) | 8 hours of looking: 2% at 30 seconds, 14% at 5, 36% at 2 |
 | 6,000 requests in 5 minutes, 52 at once | each person | Big imports and deletes go slowly |
 | 2,000 records in one answer | each request | Ask page by page |
-| Teams, in 5 minutes: 25 messages by Microsoft's robot (seen), 300 steps by an ordinary account (only 30 messages tried) | the job's own account, not the scheduler or receiver | A group message is one step; one to a person was two in the test: open the chat, then send. So TALON should open each chat once and remember it (not tried). Worked out: 60 people take about 10 minutes by robot, 1 by the account; 240 people about 3 minutes, or 6 to 7 as tested |
+| Teams, in 5 minutes: 25 messages by Microsoft's robot (seen), 300 steps by an ordinary account, and it seems about one message a second | the job's own account, not the scheduler or receiver | A group message is one step; one to a person was two in the test: open the chat, then send. So TALON should open each chat once and remember it: tried, works. Tried on 27 December, all at once from one account, none lost: 60 messages, half after 17 seconds, the last after 2 minutes 12; 240, half after 6 minutes 21, the last after 9 minutes 36. TALON should send at a steady pace: worked out, 60 people in 1 to 1.5 minutes, 240 in 4 to 5, half with two accounts |
 | 20 GB for records, 20 GB for files, plus 250 MB and 2 GB for each Premium licence | the whole organisation, shared | Files fill it, not schedules |
 
 ## 5. Decided, leaning, not decided
