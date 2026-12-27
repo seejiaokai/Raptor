@@ -282,13 +282,14 @@ function giveBoxes(g: GiveWork): number {
   return n
 }
 /* …and how many are LOST where his own Undo or Redo closes the form (lostBoxes below, the row's), box by box: one whose value
-   the request was in fact given with is no loss — the man, the role, a new person's own boxes */
+   the request was in fact given with is no loss: the man, the role. (A new person's boxes always are: adding him is no step an
+   Undo or Redo takes, so none gives the request with them.) */
 function giveLost(g: GiveWork): number {
-  const t = g.typed, s = t.set, r = JSON.parse(g.on.req) as AccessRequest, a = accountByName(r.name), p = a ? P(a.pid) : null
+  const t = g.typed, s = t.set, r = JSON.parse(g.on.req) as AccessRequest, a = accountByName(r.name)
   const linked = !!a && t.mode === 'roster' && a.pid === t.pid
   return (s.mode && t.mode !== g.on.mode0 && !linked ? 1 : 0) + (s.pid && t.pid !== '' && a?.pid !== t.pid ? 1 : 0)
     + (s.role && t.role !== GIVE_ROLE0 && a?.role !== t.role ? 1 : 0) + (s.postIn ? 1 : 0)
-    + (s.np ? NP_BOXES.filter(k => t.np[k] !== r[k] && !(p && String(p[k] ?? '') === String(t.np[k] ?? '').trim())).length : 0)
+    + (s.np ? npBoxes(t.np, { cs: r.cs, ini: r.ini, seat: r.seat, cat: r.cat }) : 0)
 }
 function giveDiffers(g: GiveWork): boolean {
   const t = g.typed, s = t.set
@@ -1284,8 +1285,8 @@ function lostBoxes(pid: string, on: OpenedOn, t: Typed): number {
   const was = on.shown, now = judgedNow(pid).shown
   /* (a short row's pick, its sign-in gone with the Undo too) */
   if (kindOf(on) === 'short') { const h = shortHeld(pid, on.unit, t); return t.pick && !(h.picked !== null && h.picked === h.line) ? 1 : 0 }
-  if (!was || !now) return rowBoxes(pid, on, t)
-  if (kindOf(on) === 'arch') return (t.set.box && t.box.trim() !== was.box && t.box.trim() !== now.box ? 1 : 0) + (t.set.postIn ? 1 : 0)
+  /* (an archived row's boxes count as they are: an Undo of a callsign goes to Quals, so none closes that row on its own value) */
+  if (kindOf(on) !== 'whole' || !was || !now) return rowBoxes(pid, on, t)
   const line = (l: Record<string, AccessLine>, u: string) => JSON.stringify(l[u] ?? null)
   const units = t.set.lines ? [...new Set([...Object.keys(t.lines), ...Object.keys(was.lines)])] : []
   /* (the name as Save keeps it: capitals and spaces round it are no other name) */

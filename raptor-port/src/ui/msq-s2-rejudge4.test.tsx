@@ -424,6 +424,7 @@ describe('§19 — the archived man\'s row: its copy, field by field', () => {
     expect(stored(PID.osprey, ACCT.osprey), 'nothing of his was written').toBe(was)
     closedWithNote(p, PID.osprey)
   })
+  /* (the list drawn alone, with no arrow: in the app an Undo of a callsign goes to Quals, and one box typed goes quietly with the page — D3349) */
   it('his callsign through the signed-in admin\'s own Undo and Redo (a rename made on Quals\' door before he was archived is no step here — the rename is made on his archived row, then taken back from the top bar)', async () => {
     signInAs('kestrel')
     expect(archivePerson(PID.osprey).bad).toBeFalsy()
@@ -442,20 +443,6 @@ describe('§19 — the archived man\'s row: its copy, field by field', () => {
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { expect(globalRedo().ok, 'his own Redo went through').toBe(true); reload(); notify() })
     closedByOwnUndo(p, PID.osprey)
-  })
-  it('…and with the very callsign the Undo brings back typed in its box: nothing is lost, and nothing is said of it (D4636)', async () => {
-    signInAs('kestrel')
-    expect(archivePerson(PID.osprey).bad).toBeFalsy()
-    reload()
-    expect(updatePersonField(PID.osprey, { callsign: 'Ospreyx' }), 'setup: Kestrel renames the archived man').toBeFalsy()
-    reload()
-    const p = panel()
-    await p.openArch(PID.osprey)
-    await p.type('#accArCs', 'Osprey')
-    vi.mocked(HOOKS.toast).mockClear()
-    await act(async () => { expect(globalUndo().ok, 'his own Undo went through').toBe(true); reload(); notify() })
-    expect([csOf(PID.osprey), p.noEditor(), anyRowNote()]).toEqual(['Osprey', true, 0])
-    expect(undoSays('Undid: the step')).toBe('Undid: the step')
   })
   it('a row\'s own action never trips it: Save name leaves the row open with a fresh copy — no note on that draw or a later one, and Restore then goes through under the new name', async () => {
     const p = await kestrelOpensArchived()
