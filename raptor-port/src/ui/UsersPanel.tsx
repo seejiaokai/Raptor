@@ -1275,7 +1275,8 @@ function lostBoxes(pid: string, on: OpenedOn, t: Typed): number {
   const was = on.shown, now = judgedNow(pid).shown
   /* (a short row's pick, its sign-in gone with the Undo too) */
   if (kindOf(on) === 'short') { const h = shortHeld(pid, on.unit, t); return t.pick && !(h.picked !== null && h.picked === h.line) ? 1 : 0 }
-  if (kindOf(on) !== 'whole' || !was || !now) return rowBoxes(pid, on, t)
+  if (!was || !now) return rowBoxes(pid, on, t)
+  if (kindOf(on) === 'arch') return (t.set.box && t.box.trim() !== was.box && t.box.trim() !== now.box ? 1 : 0) + (t.set.postIn ? 1 : 0)
   const line = (l: Record<string, AccessLine>, u: string) => JSON.stringify(l[u] ?? null)
   const units = t.set.lines ? [...new Set([...Object.keys(t.lines), ...Object.keys(was.lines)])] : []
   return (t.set.name && t.name !== was.name && t.name !== now.name ? 1 : 0) + (t.set.role && t.role !== was.role && t.role !== now.role ? 1 : 0)
