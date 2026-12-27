@@ -899,8 +899,7 @@ export function resetSession(s: any) {
   /* THE CHANGE HISTORY IS KEPT ([DRAFT-PENDING], 28 Sep 26 — D336 (b), built on yes and put on his look card). It
      used to be cleared here — "a half-measure while the app has no server to keep a real per-person record". The one
      changes window IS that record now: every line names who made it (by person, D166 (5)), members read it too
-     (D169), and what is NEW is per person (state/changes.ts), so the next person signing in sees the squadron's
-     history as it is, with only other people's changes marked new to them. (Each line is saved as it is kept, inside its
+     (D169), so the next person signing in sees the squadron's history as it is. (Each line is saved as it is kept, inside its
      command, since [DB-READINESS] group A phase 4.3 — this flush has nothing left to write, and stays for its callers.) */
   elogFlush()
 }

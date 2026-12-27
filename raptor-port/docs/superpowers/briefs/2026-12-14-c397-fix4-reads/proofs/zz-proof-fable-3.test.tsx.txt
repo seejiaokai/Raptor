@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+/* PROOF 3 (D8, D3956, D109) — a detail of a leave approved on the Leave War counts on the day it was written, whatever
+   has happened to the leave since. The war's own lines (approved, moved, deleted) carry no place, so the count has no
+   record of where the leave stands and falls back on the remark line's own date:
+   a) Hunter writes a remark on Ranger's Tuesday leave (unseen); Saber deletes the leave herself: Tuesday still "1 new";
+   b) Hunter writes the remark and deletes the leave, all unseen: Tuesday reads "2 new" (a meeting reads 1);
+   c) Hunter writes the remark and moves the leave to Thursday on the war, all unseen: Tuesday "2 new", the clock 2;
+   d) Hunter writes the remark (unseen); Saber moves the leave to Thursday herself: the remark stays "new" on Tuesday,
+      where the leave no longer stands, and Thursday — where his remark now shows — reads nothing. */
+import { it, expect, describe, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, weekNew, weekRows } from './ui/changesmodel'
+import { markSeen } from './state/changes'
+import { setLeaveRemarks } from './ui/inputedit'
+import { DAYS } from './engine/data'
+import { SCHED } from './engine/publish'
+import { setCell, getState, decideRequestById, movableRecords, moveRecords, clearCells } from './leavewar/state/store'
+import { leaveInputAt } from './leavewar/sync'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const TUE = 1, THU = 3, tue = '2026-07-14', thu = '2026-07-16'
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const saberApprovesTuesdayLeave = async () => {
+  as('saber')
+  expect(setCell('bane', tue, 'LL')).toBe(true)
+  const rec = getState().wars.flatMap(w => (w.recs as any).bane?.[tue] ?? [])[0]
+  expect(decideRequestById('bane', tue, rec.id, 'approved')).toBe(true); await settle()
+}
+const hunterRemark = async () => { as('hunter'); expect(setLeaveRemarks(leaveInputAt('bane', tue), 'From Hunter')).toBe(true); await settle() }
+const deleteOnWar = async () => { expect(clearCells([{ personId: 'bane', date: tue }]).written).toBe(1); await settle(); expect(leaveInputAt('bane', tue)).toBeFalsy() }
+const moveOnWar = async () => { moveRecords(movableRecords([{ personId: 'bane', date: tue }]), 2); await settle(); expect(leaveInputAt('bane', tue)).toBeFalsy(); expect(leaveInputAt('bane', thu)).toBeTruthy() }
+
+describe('PROOF 3 — a remark on a leave decided on the Leave War, after the leave is deleted or moved there', () => {
+  it('a) Hunter\'s unseen remark; I delete the leave myself: the leave is gone by my own hand — Tuesday reads nothing new', async () => {
+    await saberApprovesTuesdayLeave(); await hunterRemark()
+    as('saber'); expect(chgDayNew(TUE)).toBe(1)
+    await deleteOnWar()
+    expect(chgDayNew(TUE), 'a remark on a leave I deleted myself').toBe(0)
+  })
+  it('b) Hunter writes the remark and deletes the leave, all unseen: one leave gone is "1 new", as a meeting reads', async () => {
+    await saberApprovesTuesdayLeave(); markSeen(weekRows()); await hunterRemark()
+    await deleteOnWar()
+    as('saber')
+    expect(chgDayNew(TUE)).toBe(1)
+  })
+  it('c) Hunter writes the remark and moves the leave to Thursday, all unseen: it left Tuesday (1), it came to Thursday (1)', async () => {
+    await saberApprovesTuesdayLeave(); markSeen(weekRows()); await hunterRemark()
+    await moveOnWar()
+    as('saber')
+    expect([chgDayNew(TUE), chgDayNew(THU), weekNew()]).toEqual([1, 1, 1])
+  })
+  it('d) Hunter\'s unseen remark; I move the leave to Thursday myself: his remark is new where the leave stands now', async () => {
+    await saberApprovesTuesdayLeave(); await hunterRemark()
+    as('saber'); await moveOnWar()
+    expect((leaveInputAt('bane', thu) as any).remarks, 'the leave on Thursday carries his remark').toBe('From Hunter')
+    expect([chgDayNew(TUE), chgDayNew(THU)], 'Tuesday (the leave no longer there), Thursday (his remark shows there)').toEqual([0, 1])
+  })
+})

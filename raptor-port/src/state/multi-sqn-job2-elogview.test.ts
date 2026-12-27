@@ -14,6 +14,9 @@ import { installGlobalUndo } from './undo-wire'
 import { _resetTimeline } from '../undo/timeline'
 import { elogFlush, logAction } from '../engine/editlog'
 import { setUnitSeeds, setGrant } from './units'
+import { madeUpLines } from '../testing/histstamp-guard'
+
+madeUpLines('proof-forged-149-history', 'proof-forged-149-history-2')
 
 const mem: Record<string, string> = {}
 const fake = {

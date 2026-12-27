@@ -1,0 +1,46 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { ELOG } from './engine/editlog'
+import { HOOKS } from './engine/hooks'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { applyDrop, setDrag } from './ui/drag'
+import { chgDayNew } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { switchDraft } from './ui/board'
+import { draftDup, dayDrafts, curDraftId } from './engine/drafts'
+import { afterSchedMutate } from './state/store'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = 4
+const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who || !r.who.length ? i : -1)).filter(i => i >= 0)
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const append = (pid: string, row: number) => { const c = document.createElement('div'); c.dataset.fill = `a:${FRI}.${row}.+`; document.body.append(c); setDrag({ kind: 'roster', id: pid }); expect(applyDrop(c, 0, 0)).toBe(true) }
+const onPuck = (pid: string, key: string) => { const c = document.createElement('div'); c.className = 'seat'; c.dataset.slot = key; document.body.append(c); setDrag({ kind: 'roster', id: pid }); expect(applyDrop(c, 0, 0)).toBe(true) }
+
+describe('proof 4: a plan switch puts the day back with no line per cell', () => {
+  it('Hunter makes Plan B, changes a man there, switches back to Plan A: the tag sits on the man nobody moved', async () => {
+    as('saber')
+    const [x] = freeRows()
+    append(PID.ranger, x!); await settle()
+    as('hunter')
+    const a = curDraftId(FRI)
+    const t = draftDup(FRI); expect(t).toBeTruthy(); afterSchedMutate(); await settle()
+    onPuck(PID.saber, `a:${FRI}.${x}.0`); await settle()
+    const planA = dayDrafts(FRI).find((p: any) => p.id !== curDraftId(FRI))
+    expect(switchDraft(FRI, planA.id)).not.toBe(false); await settle()
+    console.log('A', a, 'WHO NOW', JSON.stringify((DAYS[FRI] as any).allhands[x!].who), 'LAST', JSON.stringify(ELOG.rows.slice(-3).map(r => [r.lbl.slice(0, 40), r.key, r.from, r.to])))
+    as('saber')
+    const tag = HOOKS.newToMe(`a:${FRI}.${x}.0`)
+    console.log('NEW', chgDayNew(FRI), 'TAG ON RANGER', tag)
+    expect(tag, 'Ranger was put there by Saber and never moved in the live plan').toBe(false)
+  })
+})

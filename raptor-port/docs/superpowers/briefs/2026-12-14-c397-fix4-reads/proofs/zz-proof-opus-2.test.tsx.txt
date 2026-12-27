@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+import { it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV, afterSchedMutate } from './state/view'
+import { chgDayNew, linesFor } from './ui/changesmodel'
+import { markSeen } from './state/changes'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+import { DAYS } from './engine/data'
+import { SCHED } from './engine/publish'
+import { unacceptInput } from './engine/slots'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const TUE = 1, THU = 3, tue = '2026-07-14', thu = '2026-07-16'
+const onBoard = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const meeting = () => (INPUTS as any[]).find(r => r.title === 'Review')
+
+it('Hunter takes Saber\'s meeting off Thursday\'s programme, then moves it to Tuesday; Saber marks Tuesday seen: Tuesday must not keep "1 new"', async () => {
+  onBoard('saber')
+  const d = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+  expect(commitNewInput({ ...d, start: thu })).toBe(true); await settle()
+  expect(meeting().acc).toBe('g')
+  onBoard('hunter')
+  expect(unacceptInput(THU, meeting())).toBe(true); afterSchedMutate(); await settle()
+  expect(meeting().acc).toBe('r')
+  expect(commitInput(meeting(), { ...draftOf(meeting()), start: tue }, [PID.ranger])).toBe(true); await settle()
+  expect(meeting().acc).toBe('r')
+  onBoard('saber')
+  const before = chgDayNew(TUE)
+  // Tuesday's changes window, "Mark all as seen"
+  const fresh = linesFor([tue]).filter(l => l.fresh)
+  if (fresh.length) markSeen(fresh.flatMap(l => l.rows))
+  await settle()
+  const left = linesFor([tue]).filter(l => l.fresh).length
+  expect(left, 'Tuesday\'s window lists nothing new any more').toBe(0)
+  expect([before, chgDayNew(TUE)], 'Tuesday before and after "Mark all as seen"').toEqual([before, 0])
+})

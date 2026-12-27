@@ -523,7 +523,7 @@ function checkCommand(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
     const inp: any = one && day && m.L.lineIds(one).map(i => m.I.inpById(i) as any).find(x => { const sp = x && m.I.inputSpanIso(x); return sp && (one.all || m.I.holds(x, one.sub)) && !leftIt(one, x, day) && sp[0] <= day && day <= sp[1] && !String(x.date).startsWith('20') })
     if (!one || !day || !inp) continue
     /* (an input is kept with its day as "Jul 14"; a test that files a draft's own picture, dated 2026-07-14, has one no page draws) */
-    const line = m.V.linesFor([day], () => false).find(l => l.rows.includes(one))
+    const line = m.V.linesFor([day]).find(l => l.rows.includes(one))
     if (!line) say(6, `${show(one)} is not in the list of ${day}`)
     else {
       /* (an old filing of several records is headed by its count, its men listed under it: D663) */
@@ -598,7 +598,8 @@ function checkRestore(m: Mods, env: CommitEnvelope, rows: ELogRow[]): string[] {
 
 /* every line kept since the test began, whichever squadron's */
 const TOLD: ELogRow[] = []
-HOOKS.elogKept = r => { TOLD.push(r); const env = X?.C.activeEnvelope(); if (env) { const l = KEPT.get(env); if (l) l.push(r); else KEPT.set(env, [r]) } }
+const FIRST = HOOKS.elogKept   // the stamp guard's (testing/histstamp-guard.ts), set before this one: each is handed every line
+HOOKS.elogKept = (r, kind) => { FIRST(r, kind); TOLD.push(r); const env = X?.C.activeEnvelope(); if (env) { const l = KEPT.get(env); if (l) l.push(r); else KEPT.set(env, [r]) } }
 
 beforeAll(async () => {
   if (X || !storeLoaded()) return

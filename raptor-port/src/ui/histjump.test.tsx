@@ -649,7 +649,9 @@ describe.each(SURFS)('an input of several — a tap on its line in the changes w
    was put on beside him, and a tap on "SODB · Ranger" under To go out rang Blade — the row's FIRST place, whoever the
    line was about; the same change under All changes rang Ranger). Every kind of row and seat that holds a man, put on,
    taken off and swapped, from To go out, on the board and on the week: the tap lands on the place of the man the line
-   names; a man taken off lands where he stood, never on somebody who was there all along. ---- */
+   names; a man taken off lands where he stood, never on somebody who was there all along.
+   THE WORDS are the day count's since the two joined (27 Dec 26, D4295, D4345): "Ranger added", "Saber taken off", and a man
+   put in another's place on a list is ONE line, "Ranger replaces Saber" (D4166), where there were two. Where a tap goes is as it was. ---- */
 const csOf = (p: string) => String((PEOPLE as any)[p].cs)
 /* the lines of To go out, each with what it says changed */
 const outLines = () => $$('.chgwin .pl-item').map(e => ({ e, chg: (e.querySelector('.pl-chg')?.textContent || '').trim(), where: (e.querySelector('.pl-where')?.textContent || '').trim() }))
@@ -698,43 +700,44 @@ describe.each(SURFS)('To go out, a row that lists its men — tapped on the %s',
     let c = { key: '', man: '' }
     await act(async () => { c = k.add(base) })
     await see()
-    onHim(await tapOut(csOf(c.man)), c.key, c.man)
+    onHim(await tapOut(`${csOf(c.man)} added`), c.key, c.man)
   })
   it.each(LISTS.map(k => [k.name, k] as const))('%s: TWO men put on — each line his own puck', async (_n, k) => {
     const { base } = await issued(k)
     let c = { key: '', man: '' }, d = c
     await act(async () => { c = k.add(base); d = k.add(base) })
     await see()
-    onHim(await tapOut(csOf(d.man)), d.key, d.man)
-    onHim(await tapOut(csOf(c.man)), c.key, c.man)
+    onHim(await tapOut(`${csOf(d.man)} added`), d.key, d.man)
+    onHim(await tapOut(`${csOf(c.man)} added`), c.key, c.man)
   })
   it.each(LISTS.map(k => [k.name, k] as const))('%s: a man TAKEN OFF from behind another — where he stood, never the man still there', async (_n, k) => {
     const { base, a, b } = await issued(k)
     await act(async () => { setSlotVal(b.key, '') })
     expect(slotVal(a.key), 'the other still stands').toBe(a.man)
     await see()
-    const { said, lit } = await tapOut(`${csOf(b.man)} → taken off`)
+    const { said, lit } = await tapOut(`${csOf(b.man)} taken off`)
     expect(lit, 'something is marked').toBeTruthy()
     if (k.emptyDrawn && k.emptyDrawn.includes(s)) { expect(lit!.dataset.slot, 'his seat, drawn empty').toBe(b.key); expect(said).toBe(''); return }
     expect(lit!.dataset.fill, 'the people box of the row').toBe(base + '.+')
     expect(said).toBe(EMPTY)
     expect(bubble(), 'nobody else’s History').toBeNull()
   })
-  it.each(LISTS.map(k => [k.name, k] as const))('%s: a man SWAPPED for another — both lines go to that one place (D733)', async (_n, k) => {
+  it.each(LISTS.map(k => [k.name, k] as const))('%s: a man SWAPPED for another — one line, two men, that one place (D733, D4166)', async (_n, k) => {
     const { b } = await issued(k)
     let c = ''
     await act(async () => { const row = rowOf(b.key); c = men().find(m => !rowPlaces(row).some(p => p.id === m))!; setSlotVal(b.key, c) })
     await see()
-    onHim(await tapOut(csOf(c)), b.key, c)
-    onHim(await tapOut(`${csOf(b.man)} → taken off`), b.key, c)
+    onHim(await tapOut(`${csOf(c)} replaces ${csOf(b.man)}`), b.key, c)
+    expect(outLines(), 'and no second line').toHaveLength(1)
   })
-  it('two lines of one place tapped a second apart: the second ring lasts its whole time, not the first one’s', async () => {
+  it('one place tapped twice, a second apart: the second ring lasts its whole time, not the first one’s', async () => {
     const { b } = await issued(LISTS[0]!), row = rowOf(b.key), c = men().find(m => !rowPlaces(row).some(p => p.id === m))!
     await act(async () => { setSlotVal(b.key, c) })
     await see()
-    await tapOut(csOf(c))
+    const line = `${csOf(c)} replaces ${csOf(b.man)}`
+    await tapOut(line)
     await act(async () => { await new Promise(r => setTimeout(r, 1000)) })
-    const { lit } = await tapOut(`${csOf(b.man)} → taken off`), second = performance.now(); expect(lit, 'ringed at the second tap').toBeTruthy()
+    const { lit } = await tapOut(line), second = performance.now(); expect(lit, 'ringed at the second tap').toBeTruthy()
     await act(async () => { await new Promise(r => setTimeout(r, 900)) })
     expect(lit!.classList.contains('chgflash'), `still ringed ${Math.round(performance.now() - second)} ms after the second tap`).toBe(true)
     await act(async () => { await new Promise(r => setTimeout(r, 900)) })
@@ -772,7 +775,7 @@ describe.each(SURFS)('To go out, a seat of one man — tapped on the %s', s => {
     await act(async () => { key = k.key(); setSlotVal(key, ''); publishMon(); notify() })
     await act(async () => { a = seat(key).man })
     await see()
-    const { said, lit } = await tapOut(csOf(a))
+    const { said, lit } = await tapOut(`${csOf(a)} added`)
     expect(said).toBe(''); lands(lit, key, k.nameOnly)
   })
   it.each(SEATS.map(k => [k.name, k] as const))('%s: swapped — one line, two men, the one seat', async (_n, k) => {
@@ -781,7 +784,7 @@ describe.each(SURFS)('To go out, a seat of one man — tapped on the %s', s => {
     await act(async () => { b = seat(key).man })
     expect(b).not.toBe(a)
     await see()
-    const { said, lit } = await tapOut(`${csOf(a)} → ${csOf(b)}`)
+    const { said, lit } = await tapOut(`${csOf(b)} replaces ${csOf(a)}`)
     expect(said).toBe(''); lands(lit, key, k.nameOnly)
   })
 })
@@ -794,7 +797,7 @@ describe.each(SURFS)('To go out, a placeholder beside a man on a programme row �
     await act(async () => { expect(fillSlot(base + '.+', 'allavail')).toBe(true); key = String(lastFilled()); notify() })
     expect(key).not.toBe(a.key)
     await goto(s); await toGoOut(s)
-    const { said, lit } = await tapOut(csOf('allavail'))
+    const { said, lit } = await tapOut(`${csOf('allavail')} added`)
     expect(said).toBe('')
     expect(lit && lit.dataset.slot).toBe(key)
   })
@@ -824,7 +827,7 @@ describe.each(SURFS)('To go out, a man taken out of an input of several on the p
       await act(async () => { expect(rowTake(`${rk()}.x${n}`)).toBe('done'); notify() })
       expect([row().who, ...row().more], 'the other two still on it').toEqual(['split', 'bane'])
       await goto(s); await toGoOut(s)
-      const { said, lit } = await tapOut('taken out', csOf('pike'))
+      const { said, lit } = await tapOut(`${csOf('pike')} taken out`, 'Range safety brief')
       expect(lit && lit.dataset.fill, 'the row’s people box').toBe(rk() + '.+')
       expect(said).toBe(EMPTY)
       expect(bubble()).toBeNull()

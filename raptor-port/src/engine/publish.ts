@@ -4,11 +4,16 @@ import { VCONF } from './rules'
 import { keyDay, uniqDays } from './keys'
 import { isScheduler } from './people'
 import { HOOKS } from './hooks'
-import { logEdit } from './editlog'
+import { logEdit, type EditField } from './editlog'
 import { ridKey, posKey, ridWriteKey, ensureRowIds, RID_BOOK_VERSION } from './rowids'
 import { canonicalDiff, canonicalUnits, digest } from './canonical'
 import type { DeltaEntry, PendUnit } from './canonical'
-import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, unavRowKey, unavRowKeys, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
+import { matchByPart, type InputMatch } from './ownparts';
+import { pendItemsOf, type InputChange } from './penditems'
+import { faceParts, type FacePart } from './faceparts'
+import type { Unit } from './units'
+import { unitsV2 } from './unitswitch'
+import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, inpWin, inputSilent, unavRowKey, unavRowKeys, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
 import { CURWEEK, isStandalone } from './waves'
 import { groundOrder } from './order'
 import { dayIso, verId, parseVerId, verSeq, verSeqLabel, isValidVerId } from './verid'
@@ -19,7 +24,10 @@ import { rosterIds, dayRuleVals } from './faceattrs'
 import { crewOf, rosterToday, homeUnitOf, withOwnSquadron } from './roster'
 import { UNIT } from './unitview'
 import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame, oilAnsKept, oilAnsAtSign } from './oilev'
-import { oilRuleValsNow } from './oil'
+import { oilRuleValsNow, dayOilWork, openEndRows } from './oil'
+import { dayEngaged, personBusy } from './avail'
+import { canWork, isAway, isPersonal, dateOrd } from './inputs'
+import { isSpecial } from './people'
 
 /* the reference calls straight into the UI here; the engine routes those four
    calls through injected hooks (no-ops until the app provides them) so the
@@ -241,8 +249,221 @@ export function dayShownPendCount(di:any){di=+di;return dayApproved(di)?dayPendi
 export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn'|'hide', inp?: DeltaEntry, val?: DeltaEntry, rows?: PendUnit[], oilFold?: boolean, was?: any, now?: any, people?: string[],
   /* `pp`: ONE PERSON put in (`on`) or taken out (`off`) of an input — its own item (the people step, below; D736);
      `pplApart`: an input's own item whose people are counted apart, beside it — its words then say nothing of them */
-  pp?: { p: string, role: 'on'|'off'|'move', from?: any }, pplApart?: boolean };
-export function dayPendingItemsIn(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
+  pp?: { p: string, role: 'on'|'off'|'move', from?: any }, pplApart?: boolean,
+  /* only with the switch on (unitswitch.ts). `unit`: the unit the line is (units.ts), where the count is made of units.
+     `own`: the live record of a person's own part of an input (D4540), where the line is that. `face`: the one printed
+     thing of the day the line is about (faceparts.ts — D4205); none where nothing names what differs */
+  unit?: Unit, own?: any, face?: FacePart };
+/* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). ON, as every
+   build ships, both count through units.ts (penditems.ts); OFF, for tests alone, both are the bodies of before, kept whole. Every reader of
+   a count comes through here and none asks which one answered. */
+type LoadEdits={di:number,after:any,put:any[],filOf:(p:any)=>any,relands:(id:any)=>boolean};
+const counting=()=>unitsV2()?{items:dayPendingItemsByUnit,load:loadEditsByUnit}:{items:dayPendingItemsBefore,load:loadEditsBefore};
+export function dayPendingItemsIn(sc:any,di:any,weekKey?:any):PendItem[]{return counting().items(sc,di,weekKey);}
+/* The windows membership actually uses, including an assumed end and
+   an input's own hours rather than its landed row's printed times. */
+function crowdHours(d:any,records:any):Map<string,[number,number]>{
+  const out=new Map<string,[number,number]>();
+  dayOilWork(d,{expandAll:(w,k)=>{if(k)out.set(k,w);return [];}});
+  openEndRows(d).forEach(r=>{if(r.puck&&!out.has(r.item))out.set(r.item,[r.st,r.st+r.len]);});
+  for(const id of Object.keys(records||{})){
+    const w=inpWin(records[id]);
+    if(w&&w[1]>w[0])out.set('i:'+id,[w[0],w[1]]);}
+  return out;}
+
+/* Follow the moves that units.ts actually paired. A box marked was
+   still has its issued position; other boxes have their live position. */
+function crowdPairs(items:PendItem[],base:any,live:any,old:any,now:any,
+                    changes:Map<string,InputChange>,same:InputMatch['same']){
+  const pairs=new Map<string,string>(), used=new Set<string>();
+  const has=(o:any,k:string)=>Object.prototype.hasOwnProperty.call(o,k);
+  const pair=(a:string,b:string)=>{
+    if(a&&b&&has(old,a)&&has(now,b)&&!pairs.has(a)&&!used.has(b)){
+      pairs.set(a,b); used.add(b);}};
+  Object.keys(old).forEach(k=>pair(k,k));
+  same.forEach(([a,b])=>pair('i:'+a,'i:'+b));
+  changes.forEach(c=>{if(c.was&&c.now&&c.now.iid)pair('i:'+c.id,'i:'+String(c.now.iid));});
+  const key=(a:string,d:any,to:boolean)=>{
+    if(a.startsWith('iu:')){
+      const id=a.slice(3,a.lastIndexOf('~')), c=changes.get(id);
+      return 'i:'+(to&&c?.now?.iid?String(c.now.iid):id);}
+    const [kind,path]=a.split(':'), p=(path||'').split('.');
+    const r=kind==='g'?d.ground?.[+p[1]]:
+      kind==='a'?d.allhands?.[+p[1]]:
+      kind==='d'?d.dutywaves?.[+p[1]]?.rows?.[+p[2]]:
+      kind==='s'?d.sims?.[p[1]]?.[+p[2]]:null;
+    return r?.src&&!r.kept?'i:'+r.src:r?.rid?'r:'+r.rid:'';};
+  for(const it of items){
+    const u=it.unit;
+    if(u?.kind!=='move')continue;
+    const a=u.boxes.find(b=>b.from&&isSpecial(b.from)), b=u.boxes.find(b=>b.to&&isSpecial(b.to));
+    if(a&&b&&a.from===b.to)pair(key(a.addr,a.was?base:live,false),key(b.addr,live,true));}
+  return {pairs,used};}
+
+/* null: somebody needs the crowd line. Otherwise the ids name the
+   inputs that carried it; an empty set means the programme carried it.
+   Never infer a missing placeholder from an empty list of people. */
+function crowdOwners(snap:any,live:any,ev:ReturnType<typeof oilEvidence>,items:PendItem[],
+                     changes:Map<string,InputChange>,same:InputMatch['same']){
+  const base=snap.d, old=base.oilev.sent, now=ev.sent, iso=ev.iso;
+  const {pairs,used}=crowdPairs(items,base,live,old,now,changes,same);
+  const owners=new Set<string>(), byId=new Map<string,InputChange>();
+  changes.forEach(c=>{
+    byId.set(c.id,c);
+    for(const r of [c.now,...(c.cut||[])])if(r?.iid)byId.set(String(r.iid),c);});
+  const record=(k:string)=>k.startsWith('i:')?byId.get(k.slice(2)):undefined;
+  const carry=(c:InputChange,r?:any)=>{
+    if(r?.iid)owners.add(String(r.iid)); owners.add(c.id);};
+  const records:any=Object.create(null);
+  for(const r of INPUTS as any[])if(r?.iid)records[String(r.iid)]=r;
+  const before=crowdHours(base,snap.inp), after=crowdHours(live,records);
+  /* A whole holder came or went. Require its own evidence, not an
+     unrelated input that happened to change on the same day. */
+  const whole=(k:string,here:Map<string,[number,number]>,there:Map<string,[number,number]>)=>{
+    const c=record(k);
+    if(c){carry(c);return true;}
+    return k.startsWith('r:')&&here.has(k)&&!there.has(k);};
+  for(const k of Object.keys(old))if(!pairs.has(k)&&!whole(k,before,after))return null;
+  for(const k of Object.keys(now))if(!used.has(k)&&!whole(k,after,before))return null;
+
+  /* An accepted input's landed row is that same input. Keep a dead
+     version row with the schedule, where it stands in its own right. */
+  const side=(d:any)=>{
+    const ordinary=(r:any)=>!r?.src||r.kept||!byId.has(String(r.src));
+    const ground=(d.ground||[]).filter(ordinary), allhands=(d.allhands||[]).filter(ordinary);
+    const plain={...d,ground,allhands}, busy=new Map<string,any[]>();
+    const engaged=dayEngaged(d), own=dayEngaged(plain);
+    return {engaged,own,busy:(p:string,w:number[])=>{
+      if(!busy.has(p))busy.set(p,personBusy(plain,p));
+      // eslint-disable-next-line react-doctor/no-non-null-assertion-on-maybe-undefined-result -- set on the line above when missing
+      return busy.get(p)!.some((v:any)=>v[0]<w[1]&&w[0]<v[1]);}};};
+  let sides:ReturnType<typeof side>[]|undefined;
+  const ord=+iso.replace(/-/g,'');
+  const names=(r:any,p:string)=>!!r&&namedOf(r).some((e:any)=>String(e.p)===p);
+  /* The input half of availableFor, applied to the actual two records.
+     The hook itself always reads live INPUTS, even on an issued day. */
+  const blocks=(r:any,p:string,w:number[])=>{
+    if(!names(r,p)||r.acc==='r'||inputSilent(r))return false;
+    if(!((isAway(r)&&!canWork(r.type))||isPersonal(r.type)||goesOnProg(r)))return false;
+    const a=dateOrd(r.date,r.yr), b=r.endDate?dateOrd(r.endDate,r.yr)??a:a, v=inpWin(r);
+    return a!=null&&b!=null&&a<=ord&&ord<=b&&!!v&&v[0]<w[1]&&w[0]<v[1];};
+  const replay=new Map<string,Set<string>>();
+  for(const [a,b] of pairs){
+    const x=new Set<string>(old[a].map(String)), y=new Set<string>(now[b].map(String));
+    const left=[...x].filter(p=>!y.has(p)), came=[...y].filter(p=>!x.has(p));
+    if(!left.length&&!came.length)continue;
+    const wa=before.get(a), wb=after.get(b);
+    if(!wa||!wb)return null;
+    const timed=wa[0]!==wb[0]||wa[1]!==wb[1];
+    const was=a.startsWith('i:')?snap.inp?.[a.slice(2)]:null;
+    const is=b.startsWith('i:')?records[b.slice(2)]:null;
+    const holder=record(b)||record(a);
+    sides??=[side(base),side(live)];
+    for(const p of [...left,...came]){
+      const lost=x.has(p), out=sides[lost?1:0], inside=sides[lost?0:1], w=lost?wb:wa;
+      /* Compare at ONE window. An unchanged desk under a slipped
+         briefing is the slip; a newly conflicting desk is independent. */
+      if(out.busy(p,w)&&!inside.busy(p,w))return null;
+      const sans=sansOnP(PEOPLE[p],iso);
+      if(sans&&!out.engaged.has(p)&&inside.engaged.has(p)){
+        if(inside.own.has(p))return null;
+        const d=lost?base:live;
+        const r=[...(d.ground||[]),...(d.allhands||[])].find((r:any)=>
+          r.src&&!r.kept&&!r.cx&&!r.info&&byId.has(String(r.src))&&
+          dayEngaged({ground:[r]}).has(p));
+        const c=r&&byId.get(String(r.src));
+        if(!c)return null;
+        carry(c,{iid:r.src});continue;}
+      /* A named person on an input is explicitly excluded from its
+         placeholder, even with a resolver that returns a fixed list. */
+      if(holder&&(lost?names(is,p)&&!names(was,p):names(was,p)&&!names(is,p))){
+        carry(holder);continue;}
+      let explained=false;
+      for(const c of changes.values()){
+        const rs=[c.now,...(c.cut||[])].filter(Boolean);
+        for(const v of timed?[w,lost?wa:wb]:[w]){
+          const wasOut=blocks(c.was,p,v), r=rs.find(r=>blocks(r,p,v));
+          if(lost?!wasOut&&!!r:wasOut&&!r){
+            const own=(c.cut||[]).find(r=>r.acc!=='r'&&names(r,p));
+            carry(c,own||r);explained=true;break;}}
+        if(explained)break;}
+      if(explained)continue;
+      /* Prove the effect of the new hours with today's world held
+         fixed. A roster change or an unexplained loss fails this test. */
+      if(timed){
+        const key=wa.join('/');
+        if(!replay.has(key))replay.set(key,new Set(HOOKS.oilSentinel(iso,wa,live).map(String)));
+        const atOld=replay.get(key)!.has(p)&&!names(is,p);
+        if(atOld===lost){if(holder)carry(holder);continue;}}
+      return null;}}
+  return owners;}
+/* ON: the day's content and its changed inputs in the units of the owner's rulings (penditems.ts — D4165, D4166, D4308,
+   D114), then the OIL line, the Logic-values line, what the day prints (dayFaceItems) and each hidden warning, one each. */
+function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
+  if(!((sc&&sc.dayOK)||{})[di])return [];
+  const ver=dayCurVerIn(sc,di,weekKey), snap=ver!=null?daySnapIn(sc,di,ver,weekKey):null;
+  if(!snap||!snap.d)return [];
+  const ax=inputAxesByPart(di,snap), idOf=(e:any)=>String(e.addr||'').split('.').slice(1).join('.');
+  const changes=new Map<string,InputChange>();
+  ax.val.forEach((val:any)=>{const id=idOf(val), x:any=ax.changed.find((c:any)=>c.id===id); changes.set(id,{id,val,was:x.was,now:x.now,cut:x.cut});});
+  ax.fil.forEach((fil:any)=>{const id=idOf(fil), c=changes.get(id); if(c){c.fil=fil;return;}
+    const r:any=(INPUTS as any[]).find((x:any)=>x&&String(x.iid||'')===id)||(snap.inp||{})[id]||{};
+    changes.set(id,{id,fil,was:{...r,acc:fil.from||''},now:{...r,acc:fil.to||''}});});
+  const live=DAYS[di], items=pendItemsOf(snap.d,live,di,[...changes.values()]);
+  const one=(kind:'oil'|'warn'|'hide',entry:DeltaEntry,jump:string[]=[]):PendItem=>({kind,addr:'',jump,keys:[],entry,axis:kind,
+    unit:{item:entry.addr,aspect:kind==='warn'?'print':kind,boxes:[],jump,keys:[]}});
+  /* Read the live evidence once. Separate the membership tail from
+     everything else without changing the comparison or its spelling. */
+  const ev=oilEvidence(di), oilAll=oilDelta(di,snap.d,ev);
+  const oil=oilAll.filter(e=>!e.addr.startsWith('oilrv:'));
+  if(oil.length){
+    const w=snap.d.oilev, mem=!!(w&&(w.mem||w.earns));
+    const tail=(s='')=>s.slice(s.lastIndexOf('|')+1);
+    const crowd=mem&&tail(oil[0].from)!==tail(oil[0].to);
+    const moved=oilMovedInputsOnly(ev,live,w,snap.d,false);
+    /* A pure membership change has no moved claim. Empty crowds
+       added or removed still change the key, even with no people. */
+    const claimsOK=!!moved||(crowd&&oilEvidenceKey(ev,live,false)===oilEvidenceKey(w,snap.d,false));
+    const owners=!claimsOK?null:!crowd?new Set<string>():
+      w.sent?crowdOwners(snap,live,ev,items,changes,ax.same):null;
+    const byAnother=new Set<string>(ax.changed.flatMap((c:any)=>[...(c.cut||[]),...(c.now?[c.now]:[])].map((r:any)=>String(inpId(r)))));
+    const ids=moved?.iids||[];
+    /* A filing alone may carry its OWN crowd change (D114).
+       An unrelated filing keeps the established claim-only rule. */
+    const fold=owners!==null&&items.length>0&&ids.every(id=>{
+      const c=changes.get(id);
+      return !!c?.val||byAnother.has(id)||!!(c?.fil&&owners.has(id));});
+    const by=[...(owners||[]),...ids];
+    const lineOf=(idOfItem:(u:any)=>any)=>by.map(id=>items.find(u=>idOfItem(u)===id)).find(Boolean);
+    const first=fold?(lineOf(u=>u.own?.iid&&String(u.own.iid))||
+      lineOf(inputIdOf)||lineOf(u=>u.pp?.from?.iid&&String(u.pp.from.iid))||
+      lineOf(u=>u.now?.iid&&String(u.now.iid))):undefined;
+    /* A programme change needs no input suffix. Never lose an
+       unexplained claim or leave a real delta with no line at all. */
+    if(first)first.oilFold=true;
+    else if(!fold||by.length)oil.forEach(e=>items.push(one('oil',e)));}
+  oilAll.forEach(e=>{if(e.addr.startsWith('oilrv:'))items.push(one('oil',e));});
+  if(sc===SCHED){const hides=hidePending(di);
+    warnDelta(di).forEach((e:any)=>items.push(...dayFaceItems(di,snap,one('warn',e),!items.length&&!hides.length)));
+    hides.forEach((x:any)=>items.push(one('hide',x.entry,[`warnline:${x.k}`])));}
+  return items;}
+/* ON: THE ONE STORED ENTRY OF WHAT THE DAY PRINTS (warnDelta), OPENED (D4205, D4208): a person whose printed marks differ, the
+   brief setting, each warning kept with the issue: one item each (faceparts.ts). The entry itself is not touched: the four
+   signatures bind to it. `entry`: the item it is as a whole. `alone`: nothing else waits on the day. A setting that moves no
+   brief this day prints any more (every flight it moved has a typed one now, or is off) is no change of its own (D4205), and is
+   said only where the day would otherwise read 0. Where nothing names what differs (rings alone) the whole entry is the item. */
+function dayFaceItems(di:number,snap:any,entry:PendItem,alone:boolean):PendItem[]{
+  const kept=(w:any)=>{const names=w.cs||warnCallsigns(w); return (((w.byDay&&w.byDay.warns)||[]) as any[]).map((x:any)=>({warn:x,key:warnKeyOf(x,names)}));};
+  const cmpRv=!!snap.rv&&faceRuleValsCompared(snap.d);
+  const all=faceParts({di,issued:snap.d,live:DAYS[di],was:kept(snap.w),now:kept(HOOKS.warnNow!(di)),
+    pa:snap.pa||null,paNow:snap.pa?peopleAttrsNow(snap.pa,dayIso(CURWEEK,di),snap):null,
+    lead:cmpRv?snap.rv.briefLead:null,leadNow:cmpRv?faceRuleVals(snap.d).briefLead:null});
+  if(!all.length)return [entry];
+  const moved=all.filter(p=>p.kind!=='brief'||p.flights.length>0);
+  const name=(p:FacePart,i:number)=>p.kind==='person'?p.id:p.kind==='brief'?p.kind:'kept.'+i, aspect={person:'print',brief:'brief',kept:'kept'} as const;
+  return (moved.length||!alone?moved:all).map((p,i)=>({...entry,face:p,unit:{...entry.unit!,item:entry.unit!.item+'.'+name(p,i),aspect:aspect[p.kind]}}));}
+/* OFF: today's body, whole and as it was. */
+function dayPendingItemsBefore(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
   if(!((sc&&sc.dayOK)||{})[di])return [];
   const ver=dayCurVerIn(sc,di,weekKey), snap=ver!=null?daySnapIn(sc,di,ver,weekKey):null;
   if(!snap||!snap.d)return [];
@@ -463,6 +684,7 @@ export function pendingInputIds(di:any):Set<string>{di=+di;return passMemo('pin'
   const out=new Set<string>(), add=(x:any)=>{if(x!=null&&String(x)!=='')out.add(String(x));};
   dayPendingItems(di).forEach((it:any)=>{const id=inputIdOf(it); if(id==null)return; add(id);
     if(it.now&&it.now.iid)add(it.now.iid);
+    if(it.own&&it.own.iid)add(it.own.iid);
     if(it.pp&&it.pp.from&&it.pp.from.iid)add(it.pp.from.iid);});
   if(out.size){const ver=dayCurVer(di), snap=ver!=null?daySnapOf(di,ver):null;
     if(snap&&snap.inp)(frozenInputMatch(snap.inp,(DAYS[di]||{}).dt).pieces||[]).forEach(add);}
@@ -713,20 +935,31 @@ export function dayDeltaIn(sc:any,di:any,weekKey?:any):DeltaEntry[]{di=+di;
    a deleted one is, so rejected and gone read alike (D174, D176 — a request filed since the issue and taken off again is no
    change, whatever then happens to it) — the Reject itself, and a put-back, still move the key. With nobody cut out it is byte for byte what it was. */
 const nowKey=(x:any):string=>inpDetailKey(x.now)+(x.cut||[]).filter((r:any)=>placeOf(r)!=='r').map((r:any)=>'␟'+placeOf(r)+inpDetailKey(r)).sort().join('');
+type InputAxes={fil:DeltaEntry[],val:DeltaEntry[],changed:Array<{id:string,was:any,now:any,nowId?:string,cut?:any[]}>};
+const matchOn=(di:any)=>(frozen:any):InputMatch=>frozenInputMatch(frozen,(DAYS[+di]||{}).dt);
 /* THE TWO INPUT AXES, ONE BODY: the filing (by id — D174, D176) and the details (inputDelta), with the records a move
    or a cascade merely replaced by an identical one taken out of BOTH (inputs.ts frozenInputMatch) — so the count, the
    signature and eligibility read the same answer. A version issued before the freeze has no `inp` and keeps the plain
    filing axis. */
-function inputAxes(di:any,snap:any):{fil:DeltaEntry[],val:DeltaEntry[],changed:Array<{id:string,was:any,now:any,nowId?:string}>}{di=+di;
+function inputAxes(di:any,snap:any,match=matchOn(di)):InputAxes{di=+di;
   const fil0=filingDelta(di,snap.fil);
   if(!snap||!snap.inp)return {fil:fil0,val:[],changed:[]};
-  const m=frozenInputMatch(snap.inp,(DAYS[di]||{}).dt), gone=new Set<string>();
+  const m=match(snap.inp), gone=new Set<string>();
   m.same.forEach(([a,b])=>{gone.add(a);gone.add(b);});
   (m.pieces||[]).forEach((id:string)=>gone.add(id));     // a man split out of an input: that input's change, no filing of its own
   const idOf=(e:any)=>String(e.addr||'').split('.').slice(1).join('.');
   return {fil:fil0.filter((e:any)=>!gone.has(idOf(e))),
     val:m.diffs.map((x:any)=>({addr:`inv:${di}.${x.id}`,kind:'input' as const,from:x.was?fp(inpDetailKey(x.was)):'',to:x.now?fp(nowKey(x)):''})),
     changed:m.diffs};}
+/* …WITH EACH PERSON'S OWN PART OF A SHARED INPUT KNOWN FIRST (D4540; ownparts.ts): for the count in units alone. What is
+   stored and what a signature binds to read the axes above. */
+/* Keep the comparison's own pairs. An identical re-filing has no details
+   entry, but its placeholder may still have changed address. */
+const inputAxesByPart=(di:any,snap:any)=>{
+  let same:InputMatch['same']=[];
+  const ax=inputAxes(di,snap,(frozen:any)=>{
+    const m=matchByPart(frozen,matchOn(di)); same=m.same; return m;});
+  return {...ax,same};};
 /* THE INPUT DETAILS AXIS — the `val` half of inputAxes above ([LEAVE-LATE-PUBLISHED], owner D177/D178, 25 Sep 26 — "whenever there is a change, in terms of
    input from a member … the admin should see the pending after the schedule is published"). The fifth axis beside the
    content, the filing and the OIL block: one entry per input covering the day whose details differ from the copy the
@@ -873,14 +1106,16 @@ export function warnCallsigns(w:any):any{const out:any={};
 export function warnMsgKey(msg:any,cs:any):string{let m=String(msg||'');
   Object.keys(cs||{}).sort((a,b)=>String(cs[b]).length-String(cs[a]).length).forEach((id:any)=>{ const c=String(cs[id]||''); if(c)m=m.split(c).join('@'+id); });
   return m;}
+/* all that is compared of one warning. A SANS line's note words (`crewWhy`, owner D2753) are never compared: they name a
+   posting's start while it has not run and the line does not, so a posting running would read as "warnings on this day
+   changed" (chat 208's reads) */
+function warnKeyOf(x:any,names:any):string{const {crewWhy,...r}=x; void crewWhy; return stableJson({...r,msg:warnMsgKey(r.msg,names)});}
 /* the key a warnings slice is compared on: every warning that freezes (sorted, so the validator's order never reads as
    a change) and the rings, flags and dashes they raise — a live warning's marks are in neither side (warnSliceOf) */
 export function warnSliceKey(w:any,cs?:any):string{
   if(!w)return '';
   const names=cs||w.cs||warnCallsigns(w);
-  /* a SANS line's note words (`crewWhy`, owner D2753) are never compared: they name a posting's start while it has not
-     run and the line does not, so a posting running would read as "warnings on this day changed" (chat 208's reads) */
-  const warns=((w.byDay&&w.byDay.warns)||[]).map((x:any)=>{ const {crewWhy,...r}=x; void crewWhy; return stableJson({...r,msg:warnMsgKey(r.msg,names)}); }).sort();
+  const warns=((w.byDay&&w.byDay.warns)||[]).map((x:any)=>warnKeyOf(x,names)).sort();
   /* the next-day crew-rest / run mark is not compared — it stays live (owner, D183) */
   return stableJson({warns,sev:w.sev||{},chip:w.chip||{},dash:w.dash||{}});}
 const WKEY=new WeakMap<any,string>();
@@ -1030,17 +1265,12 @@ export function dayDiscardCount(di:any,toVer?:any):number{di=+di;
     if(!goesOnProg(left))offProg.add(id);
   });}
   const after=offProg.size&&after0&&Array.isArray(after0.ground)?{...after0,ground:after0.ground.filter((r:any)=>!(r&&!r.kept&&offProg.has(String(r.src))))}:after0;
-  const units:any[]=canonicalUnits(after,DAYS[di],di);
   const filOf=(p:any)=>({addr:`inp:${di}.${inpId(p.inp)}`,kind:'input',from:String(p.want||''),to:String(p.inp.acc||'')});
   /* [DISCARD-FILING-NOOP] (the one-rule walk, F1/F8, 12 Oct 26): a request filed since the version, put back "fresh",
      lands again in the working-out after the load (drafts.ts dayAsLoadLeaves — "a request filed since landed again"), so
      the load discards nothing of it: counting it read "Discard 1 edit & load" for a load that changed nothing */
   const relands=(id:any)=>['ground','allhands'].some((k:string)=>((after&&after[k])||[]).some((r:any)=>r&&r.src===id&&!r.kept));
-  const lone=plan0.put.filter((p:any)=>{
-    if(String(p.want||'')===''&&relands(inpId(p.inp))&&!isOD(p.inp.type))return false;   // an overseas duty the load takes off the programme does not land again (D1393 — the narrow read's N4)
-    const u=requestRowUnit(units,inpId(p.inp),String(p.want||''),String(p.inp.acc||''),after,DAYS[di]);
-    if(u){u.inp=filOf(p);return false;}
-    return true;});
+  const edits=counting().load({di,after,put:plan0.put,filOf,relands});
   /* …and each PENDING hide the load will undo: it puts the day's hides back to the LOADED version's (drafts.ts
      loadVersionToWorkingCopy, D98), so a hide or a flag-again not yet published is an edit it replaces — unless that
      version already has the warning the way the working copy has it ([WARN-HIDE-KEPT]). A saved plan carries no hides
@@ -1048,13 +1278,30 @@ export function dayDiscardCount(di:any,toVer?:any):number{di=+di;
   const tsnap:any=toVer==null||String(toVer)===String(ver)?snap:(String(toVer).slice(0,2)==='d:'?null:daySnapOf(di,toVer));
   const twas=tsnap&&tsnap.w?new Set<string>(((tsnap.w.wo||[]) as any[]).map(String)):null;
   const hides=twas?hidePending(di).filter((x:any)=>twas.has(x.k)!==x.hidden).length:0;
+  return edits+decDrop+hides;}
+/* a filing the load would "put back" and which lands again is nothing discarded ([DISCARD-FILING-NOOP], above) — an
+   overseas duty the load takes off the programme does not land again (D1393 — the narrow read's N4) */
+const staysAsIs=(p:any,relands:(id:any)=>boolean)=>String(p.want||'')===''&&relands(inpId(p.inp))&&!isOD(p.inp.type);
+/* OFF: the edits a load puts back, in the unit of before */
+function loadEditsBefore({di,after,put,filOf,relands}:LoadEdits):number{
+  const units:any[]=canonicalUnits(after,DAYS[di],di);
+  const lone=put.filter((p:any)=>{
+    if(staysAsIs(p,relands))return false;
+    const u=requestRowUnit(units,inpId(p.inp),String(p.want||''),String(p.inp.acc||''),after,DAYS[di]);
+    if(u){u.inp=filOf(p);return false;}
+    return true;});
   /* …AND IN THE SAME UNIT AS THE DAY HEAD FOR A SHARED INPUT (owner D736; the plan §4.8 — "Discard N edits shares the
      fold, not the number"): the same fold over what THIS load would really put back. A whole one row taken off since
      is ONE edit discarded; a re-time made on the schedule is none (the load re-makes the row from the live request)
      while it is one change waiting. */
   const its:any[]=units.map((u:any)=>({...u,axis:'content'})).concat(lone.map((p:any)=>({kind:'input',axis:'filing',addr:'',jump:[],keys:[],entry:filOf(p)})));
   /* (an input is one row now — the one-rule build, step 2 (e): there is nothing left to fold) */
-  return its.length+decDrop+hides;}
+  return its.length;}
+/* ON: the same edits through the day head's own body — an input's record is not the load's to change, so only where it
+   stands moves */
+function loadEditsByUnit({di,after,put,filOf,relands}:LoadEdits):number{
+  return pendItemsOf(after,DAYS[di],di,put.filter((p:any)=>!staysAsIs(p,relands))
+    .map((p:any)=>({id:String(inpId(p.inp)),fil:filOf(p),was:{...p.inp,acc:String(p.want||'')},now:p.inp}))).length;}
 /* WHAT A LOAD CAN PUT BACK OF A VERSION'S FILINGS (owner, D98, 25 Sep 26 — "if the change results in going back to the
    same as the published schedule … it shouldnt show as pending"). For every request covering this day: the state
    the version froze (`fil`, snapshot's filing fingerprint; absent = fresh), set only where it can be true without
@@ -1352,11 +1599,11 @@ export function markDeletion(di:any,kind:any,wasIssued:any=true){if(!wasIssued)r
    structural mark after an add passes a key alone (there is no "before"); the
    bare epilogue in afterSchedMutate() passes nothing at all. Only the first
    reaches the log, which is what keeps a phantom row off every mutation. */
-export function markEdit(key?:any,was?:any,now?:any){
+export function markEdit(key?:any,was?:any,now?:any,field?:EditField){
   /* store the mark rid-anchored (self-healing translate); logEdit translates
      independently on the read side, so it takes the original key. A synthetic
      del:/mov:/inp: key is NONROW and passes through untranslated. */
-  if(key){ const rk=ridWriteKey(key,DAYS); SCHED.pending[rk]=1; delete SCHED.changes[rk]; logEdit(key,was,now); }
+  if(key){ const rk=ridWriteKey(key,DAYS); SCHED.pending[rk]=1; delete SCHED.changes[rk]; logEdit(key,was,now,field); }
   renderStatus();
   histPush();
 }
@@ -1417,9 +1664,6 @@ export function bookTail(prefix:any):number[]{
 export function alcAttr(di:any,n:any){const f=faceSeq(di);return (f!=null&&+n<f)?` data-alc="${n}" data-alo="1" title="Changed at AL${n}"`:` data-alc="${n}" title="Changed at AL${n}"`;}
 export function alAttr(key:any){
   if(!key)return '';
-  /* THE OG TAG ([DRAFT-PENDING] — D172): a change new to the viewer, on a day not yet published (the hook answers
-     false for a published day, whose ALn tags below say it) */
-  if(HOOKS.newToMe(key))return ` data-og="1" title="A change new to you — see the changes"`;
   /* HOT PAINT PATH. The stored book is rid-anchored, so the positional DOM key
      is translated (ridKey, O(depth)) before the lookup. Skip that walk entirely
      when nothing is marked anywhere — a GLOBAL empty check, not a per-day scan
@@ -1546,7 +1790,9 @@ export function alIssue(di:any){di=+di;
   const sign=signNames(di);
   /* freeze the day AFTER its marks are on — this is the document */
   const snap=daySnap(di);
-  SCHED.als.push({id,di,iso,seq,snap,diff,units,ukinds,sign:{[di]:sign},added});
+  /* `uv`: which unit `units` and `ukinds` were counted in — 2 for the units of units.ts, nothing at all for the one before.
+     An issued amendment keeps the number it went out with (D4163), so its record says what that number is of. */
+  SCHED.als.push({id,di,iso,seq,snap,diff,units,ukinds,sign:{[di]:sign},added,...(unitsV2()?{uv:2}:{})});
   SCHED.cur=SCHED.cur||{}; SCHED.cur[di]=id;   // issuing makes it current
   signClear(di);
   freezeWarn(snap,di);
@@ -1619,7 +1865,7 @@ export function unpublishBackTo(di:any):any{di=+di;
 export function retiredEntry(rec:any,id:any,n:number,di:number,meta:any):any{
   return {id,n,di,iso:parseVerId(id).iso,seq:verSeq(id),
     snap:rec?(rec.snap||{d:rec.d,c:rec.c,fil:rec.fil,inp:rec.inp,w:rec.w,pa:rec.pa,rv:rec.rv}):null,
-    diff:(rec&&rec.diff)||[],units:rec&&rec.units!=null?rec.units:undefined,ukinds:rec&&rec.ukinds?rec.ukinds:undefined,sign:(rec&&rec.sign)||{},
+    diff:(rec&&rec.diff)||[],units:rec&&rec.units!=null?rec.units:undefined,ukinds:rec&&rec.ukinds?rec.ukinds:undefined,...(rec&&rec.uv!=null?{uv:rec.uv}:{}),sign:(rec&&rec.sign)||{},
     at:meta.at,by:meta.by??null,restoreSeq:meta.restoreSeq,logged:!!meta.logged,rec:rec??null};
 }
 /* append the issued version `id` to the retired log as its own immutable snapshot

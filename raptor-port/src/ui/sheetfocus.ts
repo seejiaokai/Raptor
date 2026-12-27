@@ -469,6 +469,13 @@ export const _escSeen = (): { box: HTMLElement; inPlace: boolean; holds: boolean
 /** every box that has joined by itself, in sight or not. (A row in a window is not the window) */
 export const _escBoxes = (): HTMLElement[] => escs.flatMap(x => (x.inPlace ? [] : x.box() ?? []))
 export const _escFront = (): HTMLElement | null => front()?.box ?? null
+/** The control a window that does not hold the keys was opened from, found again if a redraw replaced it — where Escape would
+    give them back, and where Tab goes into the window and comes out of it on the Scheduler Board (boardescape.ts); null
+    where none is known. */
+export function openedFrom(box: HTMLElement): HTMLElement | null {
+  const e = escs.find(x => x.back && x.box() === box)
+  return e ? e.back!() : null
+}
 /** The keys back on `to`, if they are nowhere or inside what just closed — never taken from where they went meanwhile. */
 export function keysBack(to: (() => HTMLElement | null) | null, from?: HTMLElement | null): void {
   const now = document.activeElement
@@ -497,7 +504,7 @@ export function useEscWindow(box: RefObject<HTMLElement | null>, open: boolean |
       const a = document.activeElement as HTMLElement | null
       if (a && el && el.contains(a)) a.blur()
       close()
-    }, was && was !== document.body ? was : null, { id: opts.id, win: !!opts.id })
+    }, was && was !== document.body ? was : null, { id: opts.id, win: !!opts.id, back })
     return () => { off(); keysBack(back, el) }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- on opening and closing only: re-joining the list on a repaint would make this window the newest over a menu opened after it; `close` and `box` are the window's own, fixed for its life
   }, [open])

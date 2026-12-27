@@ -36,7 +36,9 @@ const alId = (n: number) => SCHED.als.find((a: any) => +a.di === MON && +a.seq =
 const key = (root: Element) => {
   const k = root.querySelector('.alkey')
   if (!k) return null
-  return [...k.querySelectorAll('.alk')].map(e => `${(e.textContent || '').trim()}${e.classList.contains('nw') ? '*' : ''}${e.classList.contains('w') ? '~' : ''}`
+  /* ORIG leads every line since his D3139 ([DRAFT-COUNT-HANDOVER]) — held once, in the first test below; the entries read
+     here are the amendments */
+  return [...k.querySelectorAll('.alk:not(.alk-o)')].map(e => `${(e.textContent || '').trim()}${e.classList.contains('nw') ? '*' : ''}${e.classList.contains('w') ? '~' : ''}`
     + `|${e.getAttribute('data-alc') || e.getAttribute('data-aln')}`)
 }
 /* the key sits right after the Signed line where one is drawn */
@@ -79,7 +81,9 @@ describe('[AL-LOOK] step 5 — the "Changed in" line', () => {
     const k = w.querySelector('.alkey')!
     expect(k.hasAttribute('aria-label'), 'no separate spoken label').toBe(false)
     expect(k.querySelector('[aria-hidden]'), 'nothing in the line hidden from a screen reader').toBeNull()
-    expect([...k.children].map(e => (e.textContent || '').trim()).join(' '), 'what a screen reader hears').toBe('Changed in AL1 AL2 AL3 waiting')
+    /* since his D3139 ([DRAFT-COUNT-HANDOVER]): no words "Changed in", the line starting at ORIG; the "To sign" tag after
+       the waiting amendment (D3497) */
+    expect([...k.children].map(e => (e.textContent || '').trim()).join(' '), 'what a screen reader hears').toBe('ORIG AL1 AL2 AL3 waiting To sign')
     const b = board()
     expect(key(b), 'the board\'s sign strip').toEqual(want)
     expect(afterSigned(b)).toBe(true)

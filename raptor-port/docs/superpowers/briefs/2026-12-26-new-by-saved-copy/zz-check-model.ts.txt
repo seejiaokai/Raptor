@@ -1,0 +1,85 @@
+/* THE HOST'S CHECK OF ASTRA'S DESIGN, 2 (chat 606): a second reference, by another hand than the design's own.
+   Rows of a day: this chat's plain memory (zz-idea-model.ts), refreshed by Mark alone. Meetings: one memory a meeting, not one a
+   day, so what she has not seen goes with it when it moves. One day here holds every meeting: `R|id` it exists, `C|id|on3` it
+   stands on Thursday, `C|id|rem` its remark. */
+import { INPUTS, idsOf, tillShown } from '../engine/inputs'
+import { draftOf } from './inputedit'
+import { Memory, type Day } from './zz-idea-model'
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+const DAYS4 = [2, 3, 4, 5]
+
+export function meetingsNow(week: string[]): Day {
+  const at = new Map<string, string>(), up = new Map<string, string[]>()
+  for (const x of INPUTS as Any[]) {
+    if (!/^Zz/.test(x.title || '') || x.acc === 'r') continue
+    const q = draftOf(x) as Any, s = week.indexOf(q.start), e = week.indexOf(q.end || q.start), put = (k: string, v: string) => { if (v) at.set(`C|${x.iid}|${k}`, v) }
+    at.set('R|' + x.iid, '1'); up.set(x.iid, [])
+    for (let d = s; d <= e; d++) put('on' + d, '1')
+    put('rem', x.remarks || ''); put('time', JSON.stringify([x.s, x.e])); put('cx', x.cx ? 'x' + (x.cxr || '') : ''); put('type', String(x.type)); put('title', String(x.title))
+    put('people', idsOf(x).map(String).sort().join()); put('till', tillShown(x) ? String(e) : '')
+  }
+  return { at, up }
+}
+const rowsOnly = (days: Day[], m: Day): Day[] => days.map(d => ({ up: d.up, at: new Map([...d.at].filter(([k]) => !m.up.has(k.split('|')[1]!) && !/^i[a-z0-9]{8,}$/.test(k.split('|')[1]!))) }))
+
+export class Host {
+  private rows: Memory
+  private meet: Memory
+  private worked = new Map<string, Set<number>>()          // the days a meeting stood on when she worked on it, still hers to miss
+  private lastOn = new Map<string, Set<number>>()          // where a meeting now gone last stood
+  private undone = new Map<number, Map<string, Set<number>>>()
+  constructor(days: Day[], m: Day) { this.rows = new Memory('marked', rowsOnly(days, m)); this.meet = new Memory('marked', [m]) }
+  private on(m: Day, id: string): number[] { return DAYS4.filter(d => m.at.has(`C|${id}|on${d}`)) }
+  step(b: Day[], a: Day[], mb: Day, ma: Day, mine: boolean, op: number, kind: 'do' | 'undo' | 'redo'): void {
+    const rb = rowsOnly(b, mb), ra = rowsOnly(a, ma)
+    for (const id of mb.up.keys()) if (!ma.up.has(id)) this.lastOn.set(id, new Set(this.on(mb, id)))
+    if (!mine) { this.rows.others(rb, ra); this.meet.others([mb], [ma]); return }
+    this.rows.own(rb, ra, op, kind); this.meet.own([mb], [ma], op, kind)
+    if (kind === 'undo' && this.undone.has(op)) {
+      for (const [id, was] of this.undone.get(op)!) this.worked.set(id, new Set(was))
+      this.undone.delete(op); return
+    }
+    for (const id of new Set([...mb.up.keys(), ...ma.up.keys()])) {
+      const same = [...new Set([...mb.at.keys(), ...ma.at.keys()])].filter(k => k.split('|')[1] === id).every(k => mb.at.get(k) === ma.at.get(k))
+      if (same) continue
+      const had = this.worked.get(id) ?? new Set<number>(), keep = this.undone.get(op) ?? new Map<string, Set<number>>()
+      if (!keep.has(id)) keep.set(id, new Set(had)); this.undone.set(op, keep)
+      const next = new Set(had)
+      if (!ma.up.has(id)) next.clear()
+      else for (const d of DAYS4) { if (this.on(ma, id).includes(d)) next.add(d); else if (this.on(mb, id).includes(d)) next.delete(d) }
+      this.worked.set(id, next)
+    }
+  }
+  /* what is new about one meeting on one day */
+  private meeting(id: string, d: number, m: Day): boolean {
+    const n = this.meet.news(0, m), known = this.knows(id, m), here = m.at.has(`C|${id}|on${d}`), worked = this.worked.get(id)?.has(d) ?? false
+    if (!m.up.has(id)) return n.has('R|' + id) && (known.has('on' + d) || worked || (this.lastOn.get(id)?.has(d) ?? false))
+    if (!here) return known.has('on' + d) || worked
+    return !known.has('R') || !known.has('on' + d) || [...n.keys()].some(k => k.split('|')[1] === id && !/^on/.test(k.split('|')[2] || ''))
+  }
+  private knows(id: string, _m: Day): Set<string> {
+    const pic = (this.meet as unknown as { pic: Map<string, string>[] }).pic[0]!, out = new Set<string>()
+    if (pic.has('R|' + id)) out.add('R')
+    for (const k of pic.keys()) if (k.startsWith(`C|${id}|`)) out.add(k.split('|')[2]!)
+    return out
+  }
+  private ids(m: Day): Set<string> { return new Set([...m.up.keys(), ...this.lastOn.keys(), ...this.worked.keys()]) }
+  news(d: number, days: Day[], m: Day): Map<string, string> {
+    const out = this.rows.news(d, rowsOnly(days, m)[d]!)
+    for (const id of this.ids(m)) if (this.meeting(id, d, m)) out.set('meeting ' + id, '1')
+    return out
+  }
+  /* Mark on a day: its rows, and every meeting that stands on it or had something to say there */
+  mark(d: number, days: Day[], m: Day): void {
+    const clear = [...this.ids(m)].filter(id => m.at.has(`C|${id}|on${d}`) || this.meeting(id, d, m))
+    this.rows.marked(d, rowsOnly(days, m)[d]!)
+    const me = this.meet as unknown as { pic: Map<string, string>[]; met: Set<string>[]; back: Map<number, { d: number; k: string; v: string | undefined }[]> }
+    for (const id of clear) {
+      for (const k of [...me.pic[0]!.keys()]) if (k.split('|')[1] === id) me.pic[0]!.delete(k)
+      for (const [k, v] of m.at) if (k.split('|')[1] === id) me.pic[0]!.set(k, v)
+      me.met[0]!.delete(id); this.worked.delete(id); this.lastOn.delete(id)
+      for (const [op, xs] of me.back) me.back.set(op, xs.filter(x => x.k.split('|')[1] !== id))
+      for (const u of this.undone.values()) u.delete(id)
+    }
+  }
+}

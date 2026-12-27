@@ -195,7 +195,9 @@ describe('a request row\'s crowd change is named by its row and can be tapped (F
     expect(tapGoesTo('OPS BRIEF · who it stands for')).toEqual([at, 'allavail'])
     CROWD = ['bane', 'stiff', 'plasma']
     setSlotVal(at, '')
-    const [k, who] = tapGoesTo('OPS BRIEF · who it stands for')
+    /* one line since the day count joined (27 Dec 26, D4166): the puck's going says it, and nothing more is said of who stood behind it */
+    expect(pendListHTML(TUE)).not.toContain('who it stands for')
+    const [k, who] = tapGoesTo('ALL AVAIL taken off')
     expect(who, 'the man still on the row is not who the line is about').toBe('')
     expect(String(k).startsWith(row + '.'), 'a place of that row').toBe(true)
   })

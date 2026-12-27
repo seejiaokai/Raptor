@@ -18,6 +18,9 @@ import { commitInput, draftOf, setLeaveRemarks } from '../ui/inputedit'
 import { globalRedo, globalUndo } from '../undo'
 import { elogWriteProblem, setAppsWords } from './perms'
 import { enterSquadron, writeInputs } from './store'
+import { madeUpLines } from '../testing/histstamp-guard'
+
+madeUpLines('by 149’s admin')   // written by this test, by no command of the app
 
 useMsqWorld()
 const P = 'bane'

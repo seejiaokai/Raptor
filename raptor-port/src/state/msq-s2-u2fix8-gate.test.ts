@@ -48,6 +48,9 @@ import { wireRows, writeSeedRows } from './persist'
 import { setStoredRowProbe, ownershipViolation } from './perms'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist } from './sched-commit'
 import { ELOG, elogSweep, logAction, elogFlush } from '../engine/editlog'
+import { madeUpLines } from '../testing/histstamp-guard'
+
+madeUpLines('a line to sweep')   // written by this test, by no command of the app
 
 withThird()
 beforeEach(() => { NOTICES.length = 0 })

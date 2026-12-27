@@ -33,6 +33,7 @@ import { dayIso } from '../engine/verid'
 import { deriveActor } from '../command/actor'
 import { voidedOil } from '../engine/oil'
 import { elogStepId, elogStepUnits, joinRuns, lineDays, lineRuns, type DayRun } from '../engine/editlog'
+import { isHistPage } from '../engine/histclass'
 import { homeChangesOf } from '../engine/roster'
 /* the seeded accounts, read only by the posting pass's first-write rule below (accounts.ts imports this file; the call is
    made only when a command is judged, never as the module loads) */
@@ -2062,14 +2063,19 @@ export function elogOwnUnit(a: Actor | null | undefined): string | null {
      4. every day the line names lies inside the days those lines named there;
      5. its maker is the person signed in;
      6. it says what an Undo's or a Redo's line says in that squadron, word for word, and nothing more: no person, no input, no
-        place of the schedule, no old or new value, nor any field such a line does not have.
+        place of the schedule, no old or new value, nor any field such a line does not have; its stamp (stampOk, below) one the
+        app's table holds.
    It ends with the restore: outside one, or in any other command, nothing is let in by it. */
 /* (what the running restore is, asked of the Undo list: the steps it takes back or brings again, and its line's own words in a
    squadron: undo/describe.ts describeFor) */
 type RestoreLine = (env: CommitEnvelope) => { steps: string[]; words: (unit: string) => string } | null
 let RESTORE_LINE: RestoreLine | null = null
 export function setRestoreLine(fn: RestoreLine | null): void { RESTORE_LINE = fn }
-const REVERSAL_FIELDS = new Set(['t', 'who', 'pid', 'date', 'end', 'wdate', 'wend', 'runs', 'wruns', 'lbl', 'sect', 'rv', 'steps', 'u', 'lineId', 'seq'])
+const REVERSAL_FIELDS = new Set(['t', 'who', 'pid', 'date', 'end', 'wdate', 'wend', 'runs', 'wruns', 'lbl', 'sect', 'rv', 'steps', 'u', 'lineId', 'seq', 'page', 'affects'])
+/* THE STAMP EVERY LINE KEPT CARRIES (his D4204; engine/histclass.ts): the page it belongs to and whether it is under "Affects schedule".
+   The history writes it on the line after the first of the two asks, so there is none yet at that one; at the save it is one of the
+   table's pages and a yes or no, never words. */
+const stampOk = (row: any): boolean => (row.page == null && row.affects == null) || (isHistPage(row.page) && typeof row.affects === 'boolean')
 export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean {
   if (!env || !a || !u || !row || (row.rv !== 'undo' && row.rv !== 'redo')) return false
   if (!restoreVouched(env)) return false
@@ -2080,7 +2086,7 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
   const told = lineDays(elogStepUnits(steps).get(u) ?? []), named = lineDays([row])
   if (!named.length || !named.every(n => told.some(t => t[0] <= n[0] && n[1] <= t[1]))) return false
   if (a.personId == null || String(row.pid ?? '') !== String(a.personId)) return false
-  return row.lbl === its.words(u) && row.sect === 'day' && Object.keys(row).every(k => REVERSAL_FIELDS.has(k) || row[k] == null || row[k] === '')
+  return row.lbl === its.words(u) && row.sect === 'day' && stampOk(row) && Object.keys(row).every(k => REVERSAL_FIELDS.has(k) || row[k] == null || row[k] === '')
 }
 /* HIS OWN CHANGE TO WHAT IS HIS OWN, ON DAYS PAST THE DAY HE MOVES SQUADRON, IS TOLD IN EACH SQUADRON ON ITS OWN DAYS (his D4512; first
    D4418, of leave alone): Ranger, 142's until the 16th, re-words his meeting, his medical or his leave of 15 to 17 Jul, and 149's
@@ -2093,7 +2099,8 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
      4. the command running, a person's own, has itself changed a bid of his or an input that is his ALONE on every one of those days
         (all he changed taken together: one line may tell of two of his leaves side by side), and any input it names is one;
      5. it says what the app's own teller said to THAT squadron in this very command, word for word: its label, old and new value, kind,
-        title, part, group and mark, of the same man, the same input and the same part in it (state/changelines.ts keeps the note, and lets
+        title, part, group and mark, its place in the input and the values kept with it (`pl`, `pv`), of the same man, the same input and
+        the same part in it (state/changelines.ts keeps the note, and lets
         nothing else add to it). What was worded for another squadron is no word for this one, which may be told less (D4432).
    ONE LINE MORE, about an input that is not his alone: that he is OUT of it (`one`; his D4514). For it 3 and 4 read instead:
      3. on every day it names, that squadron is his, the day still to come, or it is one the input stands in without him, today or to
@@ -2105,7 +2112,7 @@ export function elogReversalOk(env: CommitEnvelope | null | undefined, a: Actor 
    5 holds a line to the teller's words on this device, where the teller itself runs. At the database step the server words the line, or
    judges its words, itself (docs/data-model.md §11). */
 const OWN_MARKS = new Set(['deleted', 'moved', 'kind', 'back', 'withdrawn'])
-const OWN_FIELDS = new Set(['t', 'who', 'pid', 'date', 'end', 'wdate', 'wend', 'runs', 'wruns', 'lbl', 'from', 'to', 'sect', 'sub', 'iid', 'iids', 'itype', 'iname', 'part', 'grp', 'fld', 'one', 'u', 'lineId', 'seq', 'step'])
+const OWN_FIELDS = new Set(['t', 'who', 'pid', 'date', 'end', 'wdate', 'wend', 'runs', 'wruns', 'lbl', 'from', 'to', 'sect', 'sub', 'iid', 'iids', 'itype', 'iname', 'part', 'grp', 'fld', 'one', 'u', 'lineId', 'seq', 'step', 'pl', 'pv', 'page', 'affects'])
 type AppsWords = (env: CommitEnvelope, row: any) => boolean
 let APPS_WORDS: AppsWords | null = null
 /** the one reader of the teller's note: given by state/changelines.ts, its only writer. (The one before is handed back, for a test that
@@ -2113,7 +2120,7 @@ let APPS_WORDS: AppsWords | null = null
 export function setAppsWords(fn: AppsWords | null): AppsWords | null { const was = APPS_WORDS; APPS_WORDS = fn; return was }
 export function elogOwnOk(env: CommitEnvelope | null | undefined, a: Actor | null | undefined, u: string, row: any): boolean {
   if (!env || !a || !u || !row || a.personId == null || env.origin !== 'user') return false
-  if (row.sect !== 'abs' || (row.fld && !OWN_MARKS.has(row.fld)) || !Object.keys(row).every(k => OWN_FIELDS.has(k) || row[k] == null || row[k] === '')) return false
+  if (row.sect !== 'abs' || !stampOk(row) || (row.fld && !OWN_MARKS.has(row.fld)) || !Object.keys(row).every(k => OWN_FIELDS.has(k) || row[k] == null || row[k] === '')) return false
   const me = String(a.personId), today = todayIso()
   if (String(row.sub ?? '') !== me || String(row.pid ?? '') !== me || String(row.who ?? '') !== String((PEOPLE as any)[me]?.cs ?? '')) return false
   if (!APPS_WORDS || !APPS_WORDS(env, { ...row, u })) return false

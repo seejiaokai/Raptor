@@ -28,6 +28,9 @@ import { commitSettingsIntent, commitPeopleIntent, commitPeopleEdit } from './pe
 import { ownershipViolation, setTrkUnitProbe } from './perms'
 import { deriveActor } from '../command'
 import { rosterToday } from '../engine/roster'
+import { madeUpLines } from '../testing/histstamp-guard'
+
+madeUpLines('Kestrel cancelled all 149 flying tomorrow', '149 line', '149 own line')
 
 const mem: Record<string, string> = {}
 const fake = {

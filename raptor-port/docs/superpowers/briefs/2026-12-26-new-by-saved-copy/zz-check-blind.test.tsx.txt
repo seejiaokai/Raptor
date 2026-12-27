@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+/* THE HOST'S CHECK OF ASTRA'S DESIGN, 1 (chat 606): which details of a day its record does not watch. Every detail of the demo
+   week's Monday to Wednesday is changed once by hand in the data by someone else; the ones that read nothing are listed. */
+import { describe, it, expect } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ensureRowIds } from '../engine/rowids'
+import { INPUTS } from '../engine/inputs'
+import { weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { commitNewInput, draftOf } from './inputedit'
+import { DayCopy } from './zz-idea-follow'
+import { Book } from './zz-astra-book'
+
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+useMsqWorld()
+const other = (v: Any): Any => (typeof v === 'string' ? (/^[0-9]{2}:?[0-9]{2}$/.test(v) ? (v.includes(':') ? '03:33' : '0333') : v === 'bane' ? 'pump' : v ? v + 'X' : 'X') : typeof v === 'number' ? v + 7 : typeof v === 'boolean' ? !v : v)
+
+describe('what the record does not watch', () => {
+  it('every detail of the day changed once by someone else', { timeout: 120000 }, () => {
+    signInAs('saber'); ensureRowIds(DAYS)
+    const tried: Record<string, number> = {}, SLOW: [number, string][] = []
+    const missed: Record<string, number> = {}, all: Record<string, number> = {}
+    for (const di of [0, 1, 2]) {
+      const pend = new DayCopy(di)
+      const reads = () => { const b = BOOK; b.save('hunter', ++OP); const n = b.news('saber', di).size; return n }
+      let BOOK = new Book([di]), OP = 0
+      const ask = (path: string, turn: () => void, back: () => void) => {
+        if ((tried[path] = (tried[path] || 0) + 1) > 2) return
+        const t0 = performance.now()
+        BOOK = new Book([di]); OP = 0
+        turn(); const n = reads(); SLOW.push([Math.round(performance.now() - t0), path]); const p = pend.count(); back()
+        if (!p) return                                   // "pending" does not count it either
+        all[path] = (all[path] || 0) + 1; if (!n) missed[path] = (missed[path] || 0) + 1
+      }
+      const walk = (o: Any, path: string) => {
+        for (const k of Object.keys(o)) {
+          const v = o[k], p = `${path}.${Array.isArray(o) ? '#' : k}`
+          if (v && typeof v === 'object') { walk(v, p); continue }
+          if (k === 'rid' || k === 'src' || k === 'dt') continue
+          ask(p, () => { o[k] = other(v) }, () => { o[k] = v })
+        }
+        if (Array.isArray(o) && o.length > 1 && o.every((x: Any) => x && typeof x === 'object')) ask(path + ' (order)', () => o.reverse(), () => o.reverse())
+      }
+      walk(DAYS[di], 'day')
+    }
+    process.stderr.write(`\nCHECK-BLIND details "pending" counts: ${Object.keys(all).length}; missed by the record: ${Object.entries(missed).map(([k, n]) => `${k} (${n} of ${all[k]})`).join(', ') || 'none'}\n`)
+    SLOW.sort((a, b) => b[0] - a[0]); process.stderr.write(`CHECK-SPEED milliseconds to make a record of the day, save one change and read it, slowest: ${JSON.stringify(SLOW.slice(0, 4))}, middle ${SLOW[SLOW.length >> 1]![0]}\n`)
+    expect(Object.keys(all).length).toBeGreaterThan(30)
+  })
+  it('every detail of a meeting', () => {
+    signInAs('saber')
+    commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'RANGE BRIEF', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: 'A' } as Any), start: weekDates(CURWEEK)[4]!, end: weekDates(CURWEEK)[4]! } as Any)
+    const x = (INPUTS as Any[]).find(r => r.title === 'RANGE BRIEF'), out: string[] = []
+    for (const k of Object.keys(x)) {
+      const v = x[k]; if ((v && typeof v === 'object') || k === 'iid' || k === 'date') continue
+      const b = new Book([4]); x[k] = other(v); let n = -1
+      try { b.save('hunter', 1); n = b.news('saber', 4).size } catch { n = -1 }
+      x[k] = v; if (n < 1) out.push(k)
+    }
+    process.stderr.write(`CHECK-BLIND a meeting's details not watched: ${out.join(', ')}\n`)
+  })
+})

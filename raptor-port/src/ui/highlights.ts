@@ -379,9 +379,9 @@ export function scrollToWarnFocus(){
   const tgt=warnTarget(root,WFOCUS.ids,pkey)||root;
   bringIntoView(root,tgt,onBoard?null:warnWeekId());
 }
-/* PUT A DAY'S CELL IN FRONT OF THE READER — the warning jump's own recipe, shared since 25 Sep 26 with the
-   one "take me to this change" (interactions.ts jumpToChange, D107), which lands on the WEEK when the board
-   is not open. `root` is the day box (or the board wrap), `tgt` the cell, `weekId` the week the day sits in
+/* PUT A DAY'S CELL IN FRONT OF THE READER — the warning jump's own recipe. The one "take me to this change"
+   (interactions.ts jumpToChange, D107) shared it from 25 Sep to 25 Dec 26 and has its own rule since, clear of the
+   changes window it is pressed in (ui/changeland.ts). `root` is the day box (or the board wrap), `tgt` the cell, `weekId` the week the day sits in
    ('eWeek' / 'vWeek'), or null on the board, where there is no sideways pan to make. */
 /* AN UNDO BRINGS ITS DAY ON SCREEN (the change-recording re-test, walker A1-F3, 28 Sep 26 — AM39b): the edit week steps
    sideways to the changed day when it is not already in view — the same horizontal placement as the warning and change
