@@ -460,7 +460,7 @@ export function elogSweep(lo: number | null, hi: number | null, dry?: boolean, s
 export function elogRemap(move: (k: any) => any) {
   const apply = () => {
     for (const r of ELOG.rows) {
-      if (!r.key) continue
+      if (!r.key || noteOf(r)) continue   // (a day note's line is found by the note itself — lineKey, below)
       // A day note's place is a weekday's, not a date's: moving one never renumbers another week's lines (chat 592, 25 Dec 26).
       if (r.key.startsWith('dn:') && r.date !== dateOfDi(dayOf(r.key))) continue
       const m = move(r.key); const k = m == null ? '' : m
@@ -469,6 +469,20 @@ export function elogRemap(move: (k: any) => any) {
   }
   if (DEFER && DEFER(apply)) return
   apply()
+}
+
+/* WHERE A LINE'S DETAIL STANDS NOW, the one answer of every reader that asks it (the bubble, the dots, the changes window, its
+   tap). A row's key holds the row's own id and never moves. A DAY NOTE has only its place on the day (`dn:4.1`), which a delete or
+   a drag above it moves, and so do an Undo, a day template and a switch of plans: renumbering the kept lines at the first two
+   (elogRemap) left them wrong after the others (28 Dec 26). Each keeps its note's own id beside the place (`pl`, logEdit), so the
+   place is read here, off the loaded week: '' where the note is on that day no more — the line stays listed, with nowhere to go.
+   A line of a week not loaded keeps the place it was written with; nothing on screen can be asked about it (onLoadedDay). */
+const noteOf = (r: ELogRow): string => r.key.startsWith('dn:') && r.pl?.startsWith('note:') ? r.pl.slice(5) : ''
+export function lineKey(r: ELogRow): string {
+  const rid = noteOf(r), di = rid ? dayOf(r.key) : null
+  if (di == null || r.date !== dateOfDi(di)) return r.key
+  const i = (DAYS[di]?.notes || []).findIndex((n: any) => n?.rid === rid)
+  return i < 0 ? '' : `dn:${di}.${i}`
 }
 
 /* Which keys address a PERSON rather than text — a flying seat carries no
@@ -781,12 +795,12 @@ function onLoadedDay(r: ELogRow, k: string): boolean {
    number (Fable's plan read, F4 — elogRemap). */
 export function elogKeySet(): Set<string> {
   const set = new Set<string>()
-  for (const r of ELOG.rows) if (r.key && onLoadedDay(r, r.key)) set.add(r.key)
+  for (const r of ELOG.rows) { const k = lineKey(r); if (k && onLoadedDay(r, k)) set.add(k) }
   return set
 }
 export function elogFor(key: any): ELogRow | null {
   const k = String(ridKey(key, DAYS))            // translate the DOM key in — the log stores rid keys
-  for (let i = ELOG.rows.length - 1; i >= 0; i--) { const r = ELOG.rows[i]!; if (r.key === k && onLoadedDay(r, k)) return r }
+  for (let i = ELOG.rows.length - 1; i >= 0; i--) { const r = ELOG.rows[i]!; if (lineKey(r) === k && onLoadedDay(r, k)) return r }
   return null
 }
 
@@ -799,7 +813,7 @@ export function elogFor(key: any): ELogRow | null {
    this end up like this". */
 export function elogAllFor(key: any): ELogRow[] {
   const k = String(ridKey(key, DAYS))            // translate the DOM key in — the log stores rid keys
-  return ELOG.rows.filter(r => r.key === k && onLoadedDay(r, k))
+  return ELOG.rows.filter(r => lineKey(r) === k && onLoadedDay(r, k))
 }
 
 /* ONE ROW PER DETAIL for the grouped view (owner, 11 Aug 26), newest-touched
@@ -814,9 +828,9 @@ export function elogGroups(di?: any): ELogGroup[] {
   const src = (di == null) ? ELOG.rows : ELOG.rows.filter(r => onDay(r, +di))
   const by = new Map<string, ELogGroup>()
   src.forEach((r, i) => {
-    const id = r.key || `\u0000act${i}`
+    const id = noteOf(r) ? r.pl! : r.key || `\u0000act${i}`
     let g = by.get(id)
-    if (!g) { g = { key: r.key, lbl: r.lbl, di: r.di, rows: [], last: 0, lastIx: -1 }; by.set(id, g) }
+    if (!g) { g = { key: lineKey(r), lbl: r.lbl, di: r.di, rows: [], last: 0, lastIx: -1 }; by.set(id, g) }
     g.rows.push(r)
     /* the group's NAME is the newest one's — keyLabel is frozen per row, so a
        line renamed between two edits would otherwise head its own group with

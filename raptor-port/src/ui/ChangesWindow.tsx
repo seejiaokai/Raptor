@@ -30,7 +30,7 @@ import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { CHGWIN, CHGWIN_BOX, setChgWin, setChgWinBox, CHGFOLD, type ChgWin } from '../state/view'
-import { linesFor, byWho, byItem, whoEntry, weekRows, type CLine, type Entry } from './changesmodel'
+import { linesFor, byWho, byItem, whoEntry, anyDot, type CLine, type Entry } from './changesmodel'
 import { weekDates, elogWhen } from '../engine/editlog'
 import { affectsSchedule } from '../engine/histclass'
 import { CURWEEK } from '../engine/waves'
@@ -231,7 +231,7 @@ export function ChangesWindow() {
   const histHere = CURPAGE === 'editsched' && (SBDAY == null || !DPREV.has(SBDAY))
   /* the hint promises gold dots, so only where there can be some: a change on this week that has a place on the schedule
      (a seat, a box, an input's row) — a week of publishes and day lines alone has none (Fable's final read, F3) */
-  const anyDots = histHere && weekRows().some((r: any) => r.key || r.iid)
+  const anyDots = histHere && anyDot()
 
   const set = (patch: Partial<ChgWin>) => { setChgWin({ ...w, ...patch }); notify() }
   const close = closeChanges

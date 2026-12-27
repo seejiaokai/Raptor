@@ -14,7 +14,7 @@
    · GROUP BY WHO — by person, then by SITTING: one person's changes with no gap over 30 minutes; its lines item-first.
    · THE COUNTS — the window counts entries. No count of what is "new" to anyone: his D4585 took it out, and how it was
      worked out is in git history (f07762b24b). */
-import { ELOG, elogInputDays, inputDetail, elogRowsForDates, elogWeekRows, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
+import { ELOG, elogInputDays, inputDetail, elogRowsForDates, elogWeekRows, elogKeySet, lineKey, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { DAYS } from '../engine/data'
@@ -81,7 +81,7 @@ function linesOf(rows: ELogRow[]): CLine[] {
       }
     }
     const w = words(a)
-    out.push({ rows: [a], seqs: [a.seq], t: a.t, pid: a.pid ?? null, who: elogWho(a), ...w, date: a.date, key: a.key, ...(a.iid ? { iid: a.iid } : {}) })
+    out.push({ rows: [a], seqs: [a.seq], t: a.t, pid: a.pid ?? null, who: elogWho(a), ...w, date: a.date, key: lineKey(a), ...(a.iid ? { iid: a.iid } : {}) })
   }
   return out.reverse()
 }
@@ -211,7 +211,8 @@ export function itemOf(r: ELogRow, day?: string | null): Item {
   if (k) {
     const c = k.indexOf(':'), pfx = c < 0 ? '' : k.slice(0, c), parts = (c < 0 ? k : k.slice(c + 1)).split('.')
     if (pfx === 'iu') return inputItem(date, k.slice(3), inpById(k.slice(3)), r)
-    if (NOTE_LBL[pfx]) return { id: `${date}|N|${k}`, title: NOTE_LBL[pfx], detail: '' }
+    /* (a day note by its own id, never its place on the day, which another note takes when it moves) */
+    if (NOTE_LBL[pfx]) return { id: `${date}|N|${pfx === 'dn' && r.pl?.startsWith('note:') ? r.pl : k}`, title: NOTE_LBL[pfx], detail: '' }
     /* the row's live place — its positional address now (null when the row has gone) */
     const pk = posKey(k, DAYS)
     const pp = pk == null ? null : (pk.indexOf(':') < 0 ? pk : pk.slice(pk.indexOf(':') + 1)).split('.')
@@ -318,7 +319,7 @@ function ownWords(r: ELogRow, item: Item, day?: string | null): string {
 }
 function entryOf(l: CLine, r: ELogRow, day?: string | null): Entry {
   const item = itemOf(r, day)
-  const base = { line: l, row: r, item, title: item.title, detail: item.detail, key: r.key, t: r.t, seq: r.seq, date: r.date, ...(r.iid ? { iid: r.iid } : {}) }
+  const base = { line: l, row: r, item, title: item.title, detail: item.detail, key: lineKey(r), t: r.t, seq: r.seq, date: r.date, ...(r.iid ? { iid: r.iid } : {}) }
   const from = elogVal(r, 'from'), to = elogVal(r, 'to')
   if (r.key && isPersonKey(r.key)) {
     if ((r.from === '—' || !r.from) && r.to && r.to !== '—') return { ...base, text: `${to} put on`, from: '', to: '' }
@@ -442,5 +443,6 @@ export function chgDayHasLines(di: number): boolean {
   return !!d && LINES.v.has(d)
 }
 
-/* the rows of the loaded week — whether the changes window's hint has any gold dot to point to */
-export const weekRows = () => elogWeekRows(CURWEEK)
+/* whether the changes window's hint has any gold dot to point to: a detail that wears one (the dots' own set, elogKeySet), or an
+   input's line of the loaded week, whose dot is on the input's row */
+export const anyDot = (): boolean => elogKeySet().size > 0 || elogWeekRows(CURWEEK).some(r => r.iid)
