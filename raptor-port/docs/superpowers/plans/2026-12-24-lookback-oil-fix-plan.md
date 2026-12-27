@@ -111,6 +111,8 @@ this day another squadron's" (`setWarHomeProbe`).
    with the words already used there, "Ranger has been deleted — that change can't be undone". The step is passed over whole and
    for good, as for his other records: eight men's awards removed in one press, Ranger's among them, do not come back by Undo
    once he is deleted. An admin gives the seven theirs again.
+   *(Corrected 28 Dec 26, the walk's C22: true of that step, but the older grant beneath it was then refused at every press. It is now said once and
+   passed over. A grant still standing when he is deleted stays refused at every press, as on the live app: [UNDO-LIST-MOVES-ON].)*
 4. **Nothing else.** Corrections and the other pools stay as they are: the delete leaves them alone too. A Delete posting that is
    set but has not run stops nothing.
 
