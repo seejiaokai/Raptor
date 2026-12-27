@@ -20,26 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/nice-pascal-b612fe -->
-### CHAT 610: THE PLAN FOR "N NEW" ([DRAFT-COUNT-HANDOVER]): KEPT BY HIM (D4630); a speed test runs, then these notes merge — written 27 Dec 26 — verify before use
-- **Where it started:** he said yes to Astra's design for "new" (D4588); this chat, after chat 606, writes the PLAN. No build: "new" stays out until his word (D4585) and is built after the database step (D4567). His `/overnight 10`, "Go medium", 27 Dec.
-- **Done:** the plan, v7: `raptor-port/docs/superpowers/plans/2026-12-27-n-new-plan.md`. Beside chat 606's files in `raptor-port/docs/superpowers/briefs/2026-12-26-new-by-saved-copy/`: both blind readers (`chat-610-readers.md`), five rounds of trial (`chat-610-trial.md`, the method and its tests as `zz-plan-*.txt`), his words (`chat-610-his-words.md`).
-- **His page, cleared by a second helper:** https://claude.ai/artifact/2xmtLnhi7jB93CHXyuHM1U . Its source: `D:/raptor-work/610/page/`.
-- **His answer, 27 Dec, 12:05:** "A": the plan is kept (D4630, recorded); its open points may be tried on his trial database (sent to chat 609); and can the app cut the comparing, as few but schedulers will press "Mark as seen"?
-- **In hand (27 Dec, 13:06):** the speed test is in (`D:/raptor-work/610/report-speed.md`, kept as the sixth report in `chat-610-trial.md`), its rules in the plan, section 6a (v8). The host's own run is going: `D:/raptor-work/610/speed/host-ok.log` (cuts on, no number may change), `host-spoil.log` (a cut broken, must be caught), `host-time-none.txt` and `host-time-abcefg.txt`, `host-find*.txt` (the three false "1 new"). Then: fill the plan's HOST-SPEED line; tell him in plain words: yes, the times, members, the three rare false "new"; bring `main` in, merge these notes alone (only notes; open `raptor-port/docs/shipping-steps.md` first; the page limit is `main`'s, no raise left); delete `D:/raptor-work/610/trial` (a git worktree) and `D:/raptor-work/600/fable1` (clean, a git worktree).
-- **Waiting from others:** four tries on the practice database, built, none run; he runs them with a chat on his OTHER account, before about 7 January, which may not reach this one. The results will stand in `raptor-port/docs/superpowers/briefs/2026-12-25-db-limits-report.md`, the logbook row, on `claude/db-limits-test-398`: whoever holds this plan reads them there and updates its section 9.
-- **Branch:** `claude/nice-pascal-b612fe`, no pull request; notes only. Held by this chat. **Gates:** none owed, no app file changed; the document check green. **Running when written:** the speed test's helper, for this chat.
-- **Pick up here:** the line "In hand".
-- **Rulings:** D4630 · **Walk:** none, no app change · **Not checked:** plan, section 15 · **Reads owed:** none · **Compactions:** two, 04:26 and 06:14 · **Model:** Opus 5.6, high.
-<!-- /now -->
-
-<!-- now:claude/lean-notes-607 -->
+<!-- now:claude/all-limits-607 -->
 ### CHAT 607: THE PAGE CHECKER, "NO SKIP" AND THE LEAN HELPERS ARE LIVE; NOTHING OWED ([ASK-GATE], D4594, D4599, D4617, D4618) — written 27 Dec 26, about 12:20 — verify before use
 - **Live:** the list and the second helper's clearance (pull request 1073, 27 Dec, 06:01); no skip for small redraws and the helper type `.claude/agents/lean-helper.md` (1078, 27 Dec, 12:09). The main folder is level, the running chats told, the job's project copies deleted; reports in `D:/raptor-work/602` and `607`, the readers' tests in `607/kept`.
-- **The lean helper has run once** (27 Dec, chat 607): a records fix, done rightly, 79,000 tokens, none of `how-we-work.md`, `shipping.md` or `CLAUDE.md` in its start; a drawing and a page check not yet. A chat started before 27 Dec, 12:09 may not know the type: an ordinary helper then. The evidence sheet's words that using it "wait for his yes" are overtaken by D4618.
-- **For the multi-squadron chat (603), when its branches bring `main` in:** D4438's sentence on small redraws and the lines built on it come out (D4617's row).
+- **The lean helper has run once** (27 Dec, chat 607): a records fix, done rightly, 79,000 tokens, none of `how-we-work.md`, `shipping.md` or `CLAUDE.md` in its start; a drawing and a page check not yet. A chat started before 27 Dec, 12:09 may not know the type: an ordinary helper then. The evidence sheet's words that using it "wait for his yes" are overtaken by D4618. **For the multi-squadron chat (603), when its branches bring `main` in:** D4438's sentence on small redraws and the lines built on it come out (D4617's row).
 - **Left in the item:** Astra's late reads; on 8 Jan 27 what the checker did, then his yes or no that it replaces the by-hand check. A Fable read of the checker's last small cures only if he asks (told 27 Dec: not urgent).
-- **Rulings:** none new since D4618 · **Next free:** D4621, after checking every branch · **Walk:** none, no app change · **Next chat number:** 612 · **Model:** Opus 5.6, high.
+- **His "all limits" (27 Dec): D4623,** every size limit on the project's notes is raised without asking him, How we work and its guide only after making room; it changes a rule file and working guides, so branch `claude/all-limits-607` waits for his "merge live".
+- **Rulings:** D4623 (replaces D4072) · **Next free:** D4624, after checking every branch · **Walk:** none, no app change · **Next chat number:** 612 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/peaceful-bose-1ec8c8 -->

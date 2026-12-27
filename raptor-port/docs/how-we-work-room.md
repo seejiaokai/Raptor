@@ -26,8 +26,7 @@ figure go up, without asking him (D4502). How it is done is the agent's reading 
 6. **A rule moved whole into a section** raises that section's figure by its size. No tidy is owed there.
 7. **The closing report names** what was tidied, each rule moved off the page and each figure raised.
 8. **A tidy gives no new leave to merge.** It goes live as its change does. By itself, on the page it follows D3603; in the
-   guide, or with a section's figure raised, it waits for his "merge live". The page's own figure raised counts as notes
-   (D4072).
+   guide it waits for his "merge live". A figure raised, the page's or a section's, counts as notes (D4623).
 9. **Lines from `main` count too,** and an unattended run does the same. Where two branches reworded the same rule, keep
    `main`'s words, make your own room again, and have a fresh Opus compare the lines changed after the join.
 
