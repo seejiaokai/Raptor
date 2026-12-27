@@ -433,7 +433,10 @@ jobs:
     # a time limit (see build's note): 30, not 20, since 27 Dec 26, when two parts of eight were cut at 20 with every test
     # passed (run 52062614216) and one file alone, src/ui/histjump.test.tsx, took 10 to 14 minutes. Since 28 Dec 26 the parts
     # are ten and the tests' own tools faster (src/testing/fast-select.ts, react-traces.ts); the limit stays until that is old news
-    timeout-minutes: 30
+    timeout-minutes: 60
+    # THE PROOF BRANCH ONLY, never merged: every search the tests' tool answers is asked of jsdom too
+    env:
+      FAST_QSA_VERIFY: '1'
     strategy:
       fail-fast: false
       matrix:
