@@ -125,6 +125,19 @@ it('D44 — a crowd that changed as well is still one pending change, and it sta
   expect(kinds()).toEqual([])
 })
 
+/* whether the crowd moved is read off the END of the day's mark (publish.ts dayPendingItems), so a working day's mark must keep the
+   crowd there: else a row added with its own ALL AVAIL counts twice, once as the row and once as "What this day earns" */
+it('D44, D114 — on a working day a crowd that came with a new row is that row’s one change; a crowd that moved by itself has its own', () => {
+  let crowd = CREW
+  publishWith([duty('allavail')], () => crowd)
+  DAYS[WED].ground.push(duty('allavail', { prog: 'Range', str: '1400', end: '1500' }))
+  ensureRowIds(DAYS)
+  expect(kinds(), 'the row alone').toHaveLength(1)
+  expect(kinds()).not.toContain('oil')
+  crowd = ['bane']
+  expect(kinds().filter(k => k === 'oil'), 'the crowd says so itself').toHaveLength(1)
+})
+
 it('a crowd beside a named person reads one change, not two', () => {
   publishWith([duty('allavail'), duty('stiff', { prog: 'Range' })])
   setDayEvent(ISO, 0, 'PH')

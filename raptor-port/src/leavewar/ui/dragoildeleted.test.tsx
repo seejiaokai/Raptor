@@ -9,9 +9,13 @@ import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { notify } from '../../state/store'
 import { deletePerson } from '../../state/person-delete'
 import { undoMark } from '../../undo'
-import { awardsOnDay, setDayAward } from '../state/store'
+import { deletedSince } from '../../engine/people'
+import { makeWar } from '../engine'
+import { fileAbsence } from '../testkit'
+import { awardsOnDay, getState, loadWars, selectWar, setDayAward, setWarDeletedProbe } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { Matrix } from './Matrix'
+import { PHONE_QUERY } from './phone'
 
 useMsqWorld()
 const pointed = document.elementFromPoint
@@ -84,5 +88,75 @@ describe('Grant OIL over a drag holding someone deleted (D4491)', () => {
     expect(given(PISTON)).toEqual([1, 1, 1])
     expect(screen.queryByTestId('sel-oil-give')).toBeNull()
     expect(screen.queryByTestId('oil-left-note')).toBeNull()
+  })
+})
+
+/* ---- the note's own life, and the one-day window (the gaps the break tests found, 28 Dec 26) ---- */
+const noted = () => { world(); dragged([RANGER, DAYS[0]], [PISTON, DAYS[2]]) }
+
+describe('the note that says who was left out (D4491)', () => {
+  it('goes when the Leave War is left, and does not come back with it', () => {
+    noted(); give()
+    expect(el('oil-left-note')).toBeTruthy()
+    act(() => { setLwOnScreen(false) })
+    expect(screen.queryByTestId('oil-left-note'), 'not over another page').toBeNull()
+    act(() => { setLwOnScreen(true) })
+    expect(screen.queryByTestId('oil-left-note')).toBeNull()
+  })
+
+  it('goes when another period is opened: it speaks of the one it was given in', () => {
+    signInAs('saber')
+    act(() => {
+      expect(loadWars([makeWar('y2026', 'JAN – DEC 26', '2026-01-01', '2026-12-31'), makeWar('y2027', 'JAN – DEC 27', '2027-01-01', '2027-12-31')], 'y2026')).toBe(true)
+    })
+    noted(); give()
+    expect(getState().currentId).toBe('y2026')
+    const step = undoMark()
+    expect(el('oil-left-note')).toBeTruthy()
+    act(() => { selectWar('y2027') })
+    expect(getState().currentId).toBe('y2027')
+    expect(undoMark(), 'opening a period is no step, so the note cannot have gone for one').toBe(step)
+    expect(screen.queryByTestId('oil-left-note')).toBeNull()
+  })
+
+  for (const [where, cls] of [['a phone', 'appr-note ph'], ['a PC', 'appr-note']] as const) it(`takes the width of ${where} on ${where}`, () => {
+    const was = window.matchMedia
+    noted(); click('sel-oil')
+    try {
+      if (where === 'a phone') (window as any).matchMedia = (q: string) => ({ matches: q === PHONE_QUERY, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent() { return false } })
+      click('sel-oil-give')
+      expect(el('oil-left-note').className).toBe(cls)
+    } finally { (window as any).matchMedia = was }
+  })
+})
+
+/* The one-day window cannot reach such a day from the app today: a delete cuts his filed entries at its day. So the day of the delete is
+   handed to the store here as sync.ts hands it, over an entry still whole, and the window's own half is what is asked. */
+describe('the one-day window over an entry of several days, all of them picked (D1565, D4491)', () => {
+  const opened = (from: string) => {
+    signInAs('saber')
+    act(() => { fileAbsence(PISTON, 'OML', DAYS[0], DAYS[2], { remarks: 'Medically down' }); notify() })
+    setLwOnScreen(true)
+    render(<Matrix />)
+    act(() => { setWarDeletedProbe(pid => (pid === PISTON ? from : null)) })
+    click(`cell-${PISTON}-${DAYS[0]}`)
+    expect(el('scope-all').getAttribute('aria-pressed'), 'all three days are picked').toBe('true')
+    click('bid-oil'); click('oil-give')
+  }
+  afterEach(() => { setWarDeletedProbe(deletedSince) })
+
+  it('some days barred: the rest are given, the window closes and the note says so', () => {
+    opened(DAYS[1])
+    expect(given(PISTON)).toEqual([1, 0, 0])
+    expect(screen.queryByTestId('bid-picker'), 'the window closes on it').toBeNull()
+    expect(el('oil-left-words').textContent).toBe('OIL granted for 14 Jul only. Piston was deleted from 15 Jul.')
+  })
+
+  it('every day barred: nothing is given, and the window stays with the app’s grey "Blocked:" note', () => {
+    opened(DAYS[0])
+    expect(given(PISTON)).toEqual([0, 0, 0])
+    const err = el('oil-err')
+    expect(err.textContent).toBe('Blocked: Piston was deleted from 14 Jul. Nothing was saved. Pick only days before 14 Jul.')
+    expect(err.matches('.bp-err.bp-blocked'), 'grey, as every "Blocked:" is (D1668)').toBe(true)
   })
 })
