@@ -305,3 +305,15 @@ Version 4 met its trial (§8, 5: twenty fresh chats) and was stopped by its code
 - **Known and left:** Astra's starts; `start_session`'s `background`; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a save made by a script goes untold, GitHub counts it all the same.
 
 **The mark:** three new blind code reads of version 5. If they stop it at the root again, the work stops and "force nothing" is recommended to him, as he was told.
+
+## 10. Version 6: one place decides (28 Dec 26, a fresh Fable's by D4340, built by a fresh Opus; it wins over §9 and §8)
+**The cause of what came back:** each door judged a version by what it happened to hold: the store's lines, the slip, today's rulings, one tool. The mark of a changed ruling, new in the round before, was put behind three doors and dropped a figure's point and sign; the door left out let it by.
+
+**The one place is `standsNow` in `plan-gate.mjs`:** `check`, `state`, `build`, `risky` and the guard ask it, and nothing else. It first takes in what a checker said, then asks the store, then today's rulings.
+- **A checker's last words** (`takeIn`): where its chat has no hand-back tool, or no guard saw it, its report is read from its own log, once, by the same rules. Found by the dry run: a cleared order, still refused, in a chat started by `claude -p`.
+- **His "start it unchecked"** answers the last place in the chat's message that holds those words, and only where that is this chat's own question, word for word; otherwise he is asked again.
+- **A changed ruling:** a walk's part is looked at again when a ruling beside it changes at all (a figure's point, a sign, a comparison), comes to apply here, or gains a tie.
+- **A build's slip is of the day its plan was cleared.** A ruling changed after it is told, not forced: `risky` and the report say NOT CHECKED since its slip; GitHub, which cannot know every branch's rulings, lets it through.
+- `build` writes the slip anew where the word that cleared the plan, or the slip's text, is no longer what stands in it. A pushed order is found on any commit of the last 14 days.
+
+**Known and left besides §9's:** a walker chat given its own new worktree with no branch named is not held to its branch; a cleared walk reads NOT CHECKED while an older chat's program remakes the list of rulings; a ruling fetched since the list was made; a checker told to mend a file, which does it by a shell command.
