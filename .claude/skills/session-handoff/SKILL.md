@@ -26,7 +26,7 @@ so the next chat just pulls and reads. The structure every fact follows: `.claud
 
 **Commit and push the handoff to the chat's `claude/<name>` branch.** Follow `.claude/rules/shipping.md`
 §"Push" and "merge live" for when it may reach `main`, including notes-only chats, rules-diet steps and
-unattended runs (D60, D1093, D1407, D4072, D3603, D1980, D4063, D4230). Before merging notes alone, open
+unattended runs (D60, D1093, D1407, D4623, D3603, D1980, D4063, D4230). Before merging notes alone, open
 `raptor-port/docs/shipping-steps.md`, check the file list, run `npm run rulecheck` and the unit tests that read
 documents, wait for the run to pass and follow the four merge steps. Report the merge, any rulings rewritten
 or shortened and any limit raised. For a ready app change awaiting his look, give its GitHub preview, Vercel
