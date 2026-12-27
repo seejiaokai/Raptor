@@ -477,7 +477,7 @@ export function elogRemap(move: (k: any) => any) {
    (elogRemap) left them wrong after the others (28 Dec 26). Each keeps its note's own id beside the place (`pl`, logEdit), so the
    place is read here, off the loaded week: '' where the note is on that day no more — the line stays listed, with nowhere to go.
    A line of a week not loaded keeps the place it was written with; nothing on screen can be asked about it (onLoadedDay). */
-const noteOf = (r: ELogRow): string => r.key.startsWith('dn:') && r.pl?.startsWith('note:') ? r.pl.slice(5) : ''
+const noteOf = (r: ELogRow): string => r.key && r.key.startsWith('dn:') && r.pl?.startsWith('note:') ? r.pl.slice(5) : ''
 export function lineKey(r: ELogRow): string {
   const rid = noteOf(r), di = rid ? dayOf(r.key) : null
   if (di == null || r.date !== dateOfDi(di)) return r.key
