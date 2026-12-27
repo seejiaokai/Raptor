@@ -818,7 +818,7 @@ export function oilSeatHTML(di: any, person: any, item: string, pk: (oil: any) =
  *  cannot make a man look ineligible and strand him with no way back. */
 export function oilEligible(di: any, person: any, item: string): boolean {
   const d = DAYS[+di]
-  if (!d) return false
+  if (!d || !item) return false                            // no OIL address: a row with no id must never lend it hours
   const ev = evOf(di)
   if (!ev.earns) return false
   /* a claim-derived item is eligible when the claim itself is live — ONE body
@@ -914,11 +914,15 @@ export function oilItemOfKey(di: any, key: any): string {
      Since O-1 the ordinary bar needs this address too, and answering '' would
      have silently stripped the green edge off every sortie and every SC shift,
      which is exactly the kind of row that earns a weekend day. The LINE is the
-     item, the same address dayOilWork tags a flying span with. */
+     item, the same address dayOilWork tags a flying span with.
+     A CANCELLED ROW OF THE LINE HAS NONE (the look-back's R1-4, 28 Dec 26 — D4497, D1, D31): dayOilWork skips that row,
+     but its puck was handed the whole line's address, so a man also on another row of the line wore the green edge on
+     the cancelled one, and a tap there took away what the other row earned him. */
   if (c < 0) {
     const a = s.split('.')
     const w = (d.waves || [])[+a[1]], f = w && (w.formations || [])[+a[2]]
-    return f ? rowItemKey(f.rid) : ''
+    const ac = f && (f.aircraft || [])[+a[3]]
+    return f && !(ac && ac.cx) ? rowItemKey(f.rid) : ''
   }
   const p = s.slice(0, c), a = s.slice(c + 1).split('.')
   if (p === 'g') { const r = (d.ground || [])[+a[1]]; return r ? groundItemKey(r) : '' }

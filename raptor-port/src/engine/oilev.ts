@@ -294,7 +294,10 @@ export function spanDefault(day: any, ev: OilEvidence, person: string, item: str
   const claim = ev.inputs.find(i => inputItemKey(i.iid) === item)
   if (claim && (claimPeople(claim).includes(String(person)) || claimPh(claim))) return claimDefault(day, ev, claim, person)
   const spans = (oilDayWork(day, ev)[person] || []).filter(w => String(w.item || '') === item)
-  return spans.length ? spans.every(w => w.dflt !== false) : true
+  /* ANY of them, not every one (the look-back's R1-4, 28 Dec 26 — D4497): a man on both MAIN and SPARE of one shift has
+     two spans under one address, and the credit (oilEarnedWork) counts the one that earns. Asking for every one drew
+     both his pucks switched off while he earned, and his first tap changed nothing. A man on SPARE alone is still off. */
+  return spans.length ? spans.some(w => w.dflt !== false) : true
 }
 
 /** WHAT THE ITEM'S SWITCH SHOULD DRAW — `on`, `off`, or `mixed`.
@@ -920,7 +923,12 @@ export function oilEvidenceKey(ev: OilEvidence | null | undefined, day?: any, me
      ordinary pending mark. Membership is the whole of what such a day has, so
      it is the whole of its key, and a day with no puck on it still keys to ''
      and reads exactly as before. */
-  if (!ev.earns) return sent ? `${ev.iso}|||${sent}` : ''
+  /* …AND IT SAYS THAT IT CANNOT EARN (the look-back's R1-1, 28 Dec 26 — D2, D43, D142). `no` stands where the decisions
+     would. Without it a day whose whole work is a placeholder keyed the same as an EARNING day with nothing decided and
+     no input on it, so a holiday declared or taken away on that published day read 0 pending: the crew never got the
+     OIL, or kept it, with no amendment to publish. The crowd stays the LAST field, which oilKeyNoMem cuts. Pinned by
+     oilholidaycrowd.test.ts. */
+  if (!ev.earns) return sent ? `${ev.iso}|no||${sent}` : ''
   const ins = keyedInputs(ev).map(i => insSeg(day, i)).join(',')
   return `${ev.iso}|${oilDecisionsKey(keyedDecisions(ev))}|${ins}|${sent}`
 }
