@@ -5,11 +5,13 @@
 //     in that very version: a helper or a chat here, a task in Claude's cloud, where every task is a walk, and Astra by `codex exec`. A start
 //     that forgot the sentence is known by its own first words. One wrongly taken says `Not a walk: <what it is>` in its first line.
 //  2. A CHECKER'S REPORT is read as it is handed back, and sent back once with what it lacks.
+//  3. A BRANCH THAT BRINGS OVER 40 RISKY LINES under no cleared plan: its chat is told at its next commit, merge or push, once, and each helper of
+//     its once. Nothing is refused here: docs-guard on GitHub keeps such work out of main.
 // It stands against haste, not bad faith. ANY ERROR lets the call through, says NOT CHECKED to the caller and is kept: it must never be what
 // stops all work, and never a quiet pass, for a walk with no *started* line in `state` is NOT CHECKED.
 // The rules: raptor-port/scripts/plan-gate-lib.mjs, the list of risky places among them; the commands and `handed`: plan-gate.mjs there. The
 // design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md. Tests: node --test .claude/hooks/plan-gate.test.mjs
-import { readFileSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const SHELLS = /^(?:Bash|PowerShell)$/, HERE = /^(?:Agent|mcp__ccd_session__start_session)$/, CLOUD = /^mcp__claude-code-remote__create_(?:session|trigger)$/
@@ -19,8 +21,10 @@ const UNCHECKED = 'NOT CHECKED: the plan check broke at this start. The call wen
 /** Most calls are none of its business: they are let go before anything else of the program is loaded. */
 const quiet = ({ tool_name: tool = '', tool_input: i } = {}) => SHELLS.test(tool) ? !/codex/.test(i?.command ?? '') : tool !== 'RemoteTrigger' && tool !== 'SubagentHandback' && !HERE.test(tool) && !CLOUD.test(tool)
 
+const SAVES = /^(?:commit|cherry-pick|am|merge|push)$/, NAMES_ONE = /\bgit\b[^]*\b(?:commit|cherry-pick|am|merge|push)\b/
 /** What the guard says to one call: the hook's output, or null for a call that goes through untouched. */
 export async function answer(input, given) {
+  if (/^PostToolUse/.test(input?.hook_event_name ?? '')) return SHELLS.test(input.tool_name) && NAMES_ONE.test(input.tool_input?.command ?? '') ? after(input, given) : null
   if (quiet(input)) return null
   const tool = input.tool_name
   let P, S, where
@@ -39,6 +43,29 @@ export async function answer(input, given) {
     } catch { /* not even that */ }
     return tell(UNCHECKED)
   }
+}
+
+/* ---------- what a branch brings, told after a command that saves ---------- */
+async function after(input, given) {
+  const { steps, gitOf } = await import('./push-guard.mjs'), S = await import('../../raptor-port/scripts/ask-gate-store.mjs'), cwd = input.cwd ?? '.'
+  const say = (words) => words.length ? { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: words.join('\n\n') } } : null
+  // the folder this is asked from may be the one the command itself went into: a step's own folder is looked for from there, then this one taken
+  const roots = [...new Set(steps(input.tool_input.command, cwd, input.tool_name, { there: existsSync }).flatMap((step) => { const g = gitOf(step); return g && SAVES.test(g.word) ? [S.rootOf(g.cwd) ?? S.rootOf(step.stood) ?? S.rootOf(cwd)] : [] }).filter(Boolean))]
+  if (!roots.length) return null
+  const where = given ?? S.realWhere(), s = S.store(where), out = []
+  for (const root of roots) {
+    const its = { branch: S.branchOf(root), session: input.session_id, agent: input.agent_id ?? null }, was = (key) => s.plans().some((l) => l[key] && l.branch === its.branch && l.session === its.session && (l.agent ?? null) === its.agent)
+    try {
+      if (was('told')) continue
+      const C = await import('../../raptor-port/scripts/plan-gate-count.mjs'), P = await import('../../raptor-port/scripts/plan-gate-lib.mjs'), r = C.count(root, 'origin/main', 'HEAD', { own: true })
+      if (r.open <= P.SMALL) continue
+      s.plan([{ told: r.open, ...its }]); out.push(P.toldOf(r))
+    } catch (e) {
+      try { if (was('uncounted')) continue; s.plan([{ uncounted: true, broke: `${input.hook_event_name}: ${String(e?.stderr || e?.message || e).slice(0, 200)}`, ...its }]) } catch { /* not even that */ }
+      out.push('NOT CHECKED: the plan check could not count what this branch brings in risky places. Nothing was refused or lost: run plan-gate.mjs risky, and say so in your report if it breaks too.')
+    }
+  }
+  return say(out)
 }
 
 /* ---------- a walker's start ---------- */
@@ -60,7 +87,7 @@ function ordersOf(w) {
 }
 /** One order: null where it is no walker's; { notwalk }; or { v, walker } with `no`, why it does not start. */
 function judge(w, { text, title, file, always }) {
-  const { P, S, G, tool } = w, cloud = tool === 'RemoteTrigger' || CLOUD.test(tool), own = P.versionOf(text), notwalk = P.notAWalk(text)
+  const { P, S, G, tool } = w, cloud = tool === 'RemoteTrigger' || CLOUD.test(tool), own = P.seenAs(w.s.plans(), text), notwalk = P.notAWalk(text)
   if (notwalk) return { notwalk }
   if (P.checkerOf(text)) return null
   const s = P.walkerOf(text), at = (v, name) => { const state = P.standsOf(w.s.plans(), v); return { v, walker: name, by: state.by, ...(state.cleared ? {} : { no: 'Its order is not cleared', state: G.told(w, { name: `Its order (${name})`, v }, state) }) } }
@@ -73,7 +100,7 @@ function judge(w, { text, title, file, always }) {
   if (s.commit) {
     const got = G.committed(w.root, s.commit, s.path), here = `${s.commit.slice(0, 10)}:${s.path}`
     if (got.text === null) return { v: own, walker: s.name, no: `${here} is not there: this PC knows no such commit, or it holds no such file` }
-    return got.pushed ? at(P.versionOf(got.text), s.name) : { v: own, walker: s.name, no: `${here} stands on no pushed branch, so the cloud cannot fetch it: push it first` }
+    return got.pushed ? at(P.seenAs(w.s.plans(), got.text), s.name) : { v: own, walker: s.name, no: `${here} stands on no pushed branch, so the cloud cannot fetch it: push it first` }
   }
   if (cloud) return { v: own, walker: s.name, no: 'Claude\'s cloud cannot read a file of this PC: state <file> prints the words for a cloud task' }
   const v = /[\\/](V-[0-9a-f]{8})\.md$/.exec(s.copy)?.[1], kept = v && `${w.s.home}/plan-orders/${v}.md`

@@ -41,16 +41,18 @@ const idsIn = (raw) => [...new Set([...raw.matchAll(/^:\d+ \d+ (\w+) (\w+) /gm)]
 /** Since when `main` holds this check, in seconds, or null. The commit that first brought it: taken away and put back, it is no younger. */
 export const switchedOn = (root, main) => { const t = rows(gitAt(root)('log', '--first-parent', '-m', '--diff-filter=A', '--format=%ct', main, '--', STEP)).at(-1); return t ? +t : null }
 
-/** The slips this branch brings: { name, slip, plan, no }. One that `main` ever held is spent. */
-function slipsOf(g, main, tip) {
+/** The slips this branch brings: { name, mark, plan, files, no }, or { name, mark, his }. One that `main` ever held is spent. */
+export function slipsOf(g, main, tip) {
   const list = (ref) => rows(g('ls-tree', '--name-only', ref, '--', `${SLIPS}/`)).filter((p) => p.endsWith('.json')), old = new Set(list(main))
   return list(tip).filter((p) => !old.has(p) && !g('log', '-1', '--format=%H', main, '--', p).trim()).map((path) => {
     const at = { path, name: basename(path), at: rows(g('log', '--full-history', '--diff-filter=A', '--format=%H', `${main}..${tip}`, '--', path)).at(-1), lines: 0, no: null, changed: false }
-    let s
-    try { s = JSON.parse(g('show', `${tip}:${path}`)) } catch { s = null }
+    let s = null
+    const text = g('show', `${tip}:${path}`)
+    at.mark = versionOf(text)
+    try { s = JSON.parse(text) } catch { /* said below */ }
     if (s?.word === HIS_WORDS) return { ...at, his: true, holds: String(s.holds ?? '') }
     if (!s || !/^V-[0-9a-f]{8}$/.test(s.version) || typeof s.plan !== 'string' || !Array.isArray(s.files)) return { ...at, plan: s?.plan ?? '?', files: [], no: 'it cannot be read' }
-    return { ...at, plan: s.plan, version: s.version, build: s.build, files: s.files, by: s.by, slip: s }
+    return { ...at, plan: s.plan, version: s.version, build: s.build, files: s.files, by: s.by }
   })
 }
 /** Does the plan stand, in this pull request or on `main`, with the very text that was cleared? Its `Build:` line, which the program put before

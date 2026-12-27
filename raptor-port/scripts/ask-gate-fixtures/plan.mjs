@@ -1,6 +1,7 @@
 // What the plan check's two test files share ([PLAN-GATE], his D4641): the rulings that three wrong answers of 27 Dec 26 went against, a plan
 // that names some of them, and a checker at work in the pretend PC of world.mjs.
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import * as P from '../plan-gate-lib.mjs'
@@ -27,6 +28,17 @@ export function planWorld() {
   w.file = (name, text) => w.put(`${w.dir}/orders/${name}`, text)
   w.plans = () => S.store(w.where).plans()
   return w
+}
+/** The pretend project as a real one, on a branch of its own: `main` as origin has it holds five lines in each of three risky files, and the
+ *  count's own script, four days since. `save(files)` commits them, `on(branch, from)` changes the branch. */
+export const PERMS = 'raptor-port/src/state/perms.ts', many = (n, x = 'x') => Array.from({ length: n }, (_, i) => `${x}${i}`).join('\n') + '\n'
+export function projectOf(w, branch = 'claude/rights') {
+  const git = (...a) => execFileSync('git', ['-C', w.app, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_COMMITTER_DATE: `${Math.round(w.now / 1000) - 4 * 86400} +0000` } }).trim()
+  const save = (files) => { for (const [p, t] of Object.entries(files)) { w.put(`${w.app}/${p}`, t); git('add', '-f', p) } git('commit', '-qm', 'x', '--allow-empty'); return git('rev-parse', 'HEAD') }
+  git('init', '-q', '-b', 'main'); git('add', '-f', '.'); save({ [PERMS]: many(5, 'old'), 'raptor-port/src/state/store.ts': many(5, 'old'), 'raptor-port/src/leavewar/state/store.ts': many(5, 'old'), 'raptor-port/scripts/plan-gate-count.mjs': 'the step\n' })
+  const live = () => git('update-ref', 'refs/remotes/origin/main', 'main')
+  live(); git('checkout', '-qb', branch)
+  return { git, save, live, on: (b, from) => git('checkout', '-q', ...(from ? ['-b', b, from] : [b])) }
 }
 export const go = async (w, ...argv) => { const r = await run(argv, w.where); assert.equal(r.code, 0, r.out); return r.out }
 export const startOf = (out) => [...out.matchAll(/"(You check an order[^"]*)"/g)].map((m) => m[1]), orderFile = (start) => /file (\S+): read/.exec(start)[1]

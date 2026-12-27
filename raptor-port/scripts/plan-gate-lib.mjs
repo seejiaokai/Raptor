@@ -45,12 +45,14 @@ export function partsOf(md) {
   }
   for (const l of String(md).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')) {
     if (FENCE.test(l)) fenced = !fenced
+    // the line that names the build belongs to the first part: it is no part of its own
+    if (!parts.length && !over.length && !now.lines.length && buildOf(l)) { over.push(l); continue }
     const h = fenced ? null : HEAD.exec(l), c = fenced || h ? null : CASE.exec(l)
     if (h || c) { end(); now = { title: h ? h[2] : `${c[1]}. ${c[2]}`, lines: [] } }
     now.lines.push(l)
   }
   end()
-  if (over.length) add(HEAD.exec(over.at(-1))?.[2] ?? '', over)
+  if (over.some((l) => !buildOf(l))) add(HEAD.exec(over.at(-1))?.[2] ?? '', over)
   return parts
 }
 /** What of a later version is to be looked at, against an earlier one: `look`, the parts that are new, changed or were held then ({ i, why });
@@ -302,10 +304,15 @@ export function standsOf(lines, v) {
   const left = places.filter((i) => !clears.some((l) => l.cover.includes(i))), unread = places.filter((i) => !its.some((l) => !l.no && l.given.includes(i)))
   return { cleared: places.length > 0 && !left.length && !c.standing.length, by: [...new Set(clears.map((l) => l.agent))], standing: c.standing, earlier: c.earlier, uncounted: c.uncounted, left, unread, holds: [...(its[0]?.open.values() ?? [])].flat() }
 }
-/** What a new version of a file is compared with: { v, copy, parts, held }, the newest other version of the same file of which helpers that count
+/** The version a text without its build's line stands for: one that is not cleared before one that is, where it was checked for several builds. */
+export function seenAs(lines, text) {
+  const own = versionOf(text), its = [...new Set(lines.filter((l) => l.seen && (l.seen === own || l.raw === own)).map((l) => l.seen))]
+  return its.find((v) => !standsOf(lines, v).cleared) ?? its.at(-1) ?? own
+}
+/** What a new version of a file is compared with: { v, copy, parts, held }, the newest other version of the same file, for the same build, of which helpers that count
  *  spoke part by part, all of it; `held`, the marks of the parts held then or in any version since. Null: the whole file is read. */
-export function baseOf(lines, v, file) {
-  const seen = lines.filter((l) => l.seen && l.file === file), versions = [...new Set(seen.map((l) => l.seen).reverse())].filter((x) => x !== v), held = new Set()
+export function baseOf(lines, v, file, build = null) {
+  const seen = lines.filter((l) => l.seen && l.file === file && (l.build ?? null) === build), versions = [...new Set(seen.map((l) => l.seen).reverse())].filter((x) => x !== v), held = new Set()
   for (const x of versions) {
     const { unread, holds } = standsOf(lines, x), { parts, copy } = seen.findLast((l) => l.seen === x)
     for (const h of holds) for (const i of h.held ?? []) if (parts[i]) held.add(parts[i][0])
@@ -403,6 +410,8 @@ const RISKS = placesOf(RISKY)
 export const riskOf = (rel) => isAppFile(rel) ? RISKS.find((p) => p.is.test(rel))?.why ?? null : null
 /** So many uncovered risky lines go live unasked: what counts as a small fix (the agent's number, told to him). */
 export const SMALL = 40
+/** The files a build plan names for its clearance: what stands behind "Risky files:" on a line of its own. A mention elsewhere names nothing. */
+export const riskyLine = (text) => /^[\s>*_-]*Risky files:[ \t*_]*(\S.*)$/m.exec(String(text))?.[1].trim() ?? null
 /** What a chat is told of a branch past that, and what GitHub says of it: `r`, what `count` gives; `calm`, what became of the work. */
 export const toldOf = (r, calm = 'Nothing was refused or lost.') => {
   const open = r.files.filter((f) => f.left).map((f) => f.file.replace(/^raptor-port\/(?:src\/)?/, ''))
@@ -413,12 +422,12 @@ export const toldOf = (r, calm = 'Nothing was refused or lost.') => {
 export function filesNamed(text, all) {
   const files = new Set(), unclear = new Set()
   for (const [, x] of String(text).replace(/\\/g, '/').matchAll(/(?<![\w./-])([\w@.:/-]*\w)/g)) {
-    const ending = /\.(?:tsx?|jsx?|mjs|cjs|sh|json)$/.test(x), t = x.replace(/^\.\//, '')
+    const ending = /\.(?:tsx?|jsx?|mjs|cjs|sh|json|ya?ml)$/.test(x), t = x.replace(/^\.\//, '')
     if (!ending && !t.includes('/')) continue
     const fits = all.filter((f) => { const g = ending ? f : f.replace(/\.\w+$/, ''); return g === t || g.endsWith(`/${t}`) || t.endsWith(`/${g}`) })
     if (fits.length > 1 && !t.includes('/')) { unclear.add(t); continue }
     for (const f of fits) files.add(f)
-    if (!fits.length && ending && t.includes('/')) for (const f of [t.replace(/^.*?(?=raptor-port\/|\.claude\/)/, ''), `raptor-port/${t}`, `raptor-port/src/${t}`]) if (/^(?:raptor-port|\.claude)\//.test(f) && riskOf(f)) { files.add(f); break }
+    if (!fits.length && ending && t.includes('/')) for (const f of [t.replace(/^.*?(?=raptor-port\/|\.claude\/|\.github\/)/, ''), `raptor-port/${t}`, `raptor-port/src/${t}`]) if (/^(?:raptor-port|\.claude|\.github)\//.test(f) && riskOf(f)) { files.add(f); break }
   }
   return { files: [...files], unclear: [...unclear] }
 }
@@ -427,8 +436,10 @@ export function filesNamed(text, all) {
 export const HIS_WORDS = 'start it unchecked'
 const onlyWords = (t) => /^[\s"'“”‘’«»*_.,!]*start\s+it\s+unchecked[\s"'“”‘’«»*_.,!]*$/i.test(String(t).normalize('NFKC'))
 /** Did he let this by? His whole message says so, within the day, and this chat was refused this very thing (`key`) between his message before
- *  and that one: what is refused after it, he was not asked about. `typed`, what he typed here, oldest first. */
-export const letBy = (typed, lines, key, session, now) => (typed ?? []).some((h, i) => now - h.at < 24 * 3600e3 && onlyWords(h.text) && lines.some((l) => l.refused === key && l.session === session && l.at < h.at && l.at > (typed[i - 1]?.at ?? 0)))
+ *  and that one: what is refused after it, he was not asked about. `typed`, what he typed here, oldest first. Gives { at, line }, his newest such
+ *  message and the refusal it answers, or null. */
+export const wordFor = (typed, lines, key, session, now) => (typed ?? []).flatMap((h, i) => { const line = now - h.at < 24 * 3600e3 && onlyWords(h.text) && lines.findLast((l) => l.refused === key && l.session === session && l.at < h.at && l.at > (typed[i - 1]?.at ?? 0)); return line ? [{ at: h.at, line }] : [] }).at(-1) ?? null
+export const letBy = (...asked) => wordFor(...asked) !== null
 const CMD = 'node raptor-port/scripts/plan-gate.mjs'
 const ASK_HIM = `If no helper can be had, tell him so: only a message of his own that says "${HIS_WORDS}", and nothing else, lets by what this chat was refused since his message before it, for a day; it is kept as NOT CHECKED. In an unattended run the walk waits, and the run goes on with the rest.`
 /** A walker's start that does not go: `why`, and what stands of its order's version (`state`, lines). */

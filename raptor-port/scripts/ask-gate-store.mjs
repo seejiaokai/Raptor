@@ -194,6 +194,11 @@ export function rootOf(cwd) {
 /** One name for a project whatever folder it is worked in: the main folder's, read from a copy's own `.git` file. */
 export const repoName = (root) => basename(/^gitdir:\s*(.+?)[\\/]\.git[\\/]/m.exec(readText(`${root}/.git`) ?? '')?.[1] ?? root)
 const git = (root, args, opts = {}) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, ...opts })
+/** The branch a folder is on; a commit by itself where it is on none; null where it is no project of git's. */
+export function branchOf(root) {
+  if (!existsSync(`${root}/.git`)) return null
+  try { return git(root, ['symbolic-ref', '--short', '-q', 'HEAD'], { timeout: 5000 }).trim() } catch { try { return git(root, ['rev-parse', '--short=10', 'HEAD'], { timeout: 5000 }).trim() } catch { return null } }
+}
 /** The list of what nobody can do today: this folder's own, `main`'s only where it has none — the branch that builds a step
  *  must not be told the step cannot happen. */
 export function todayList(root) {

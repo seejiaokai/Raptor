@@ -37,7 +37,7 @@ A start refused or failed is never worked round: walk on the PC, and note the re
 `cron_expression`), never a task for anything but a walk. A finished task switches itself off; only he can delete it from
 https://claude.ai/code/routines. Never use a helper with `isolation` "remote": it runs on his PC.
 
-## The order — one file, checked, then the sentence alone (D4640)
+## The order — one file, checked, then the sentence alone (D4641)
 1. Put all of the list below in one file a walker. Have it cleared: `node raptor-port/scripts/plan-gate.mjs check <file>`, a fresh helper
    started with the words it prints. Commit the cleared file to a spare branch, never the job's own while its checks run, and push it.
 2. `node raptor-port/scripts/plan-gate.mjs state <file>` then prints the prompt for the cloud: the walker's sentence, naming the order by its full

@@ -395,7 +395,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   GitHub's test guard, which asked for a reason in a commit, was dropped on 24 Dec 26 after its trial. A run
   started before then may still show flags; they need no answer (the agent's reading).
   The trial and both verdicts: `raptor-port/docs/superpowers/briefs/2026-12-24-test-guard-verdict/`.
-- **The Docs guard's time limit** is 8 minutes, down from 15 (D4259). A timeout fails the check.
+- **The Docs guard's time limit** is 12 minutes: 8 (D4259, a one-off), and 4 more since the plan check's step counts there too ([PLAN-GATE], D4641). A timeout fails the check.
   With the lighter download the whole job took 170 to 248 seconds on 19 Dec 26 in one process, and 105 to 143 in four
   parts. Keep the four parts under this limit: on a slow day (7 Dec 26) the self-test alone took 6 to 7 minutes in one process.
   The download took about 13 seconds. It keeps the history without old file contents. It leaves PNG, JPG and ZIP

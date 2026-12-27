@@ -7,18 +7,22 @@
 //     check <file>...    a walk's files, in one call: saves each version, writes the checker's order (as few as hold them) and gives its start line
 //     state <file>...    where the file's version stands and which walkers started on it; once cleared, the words that start one: here, in
 //                        Claude's cloud, or Astra
-//     build <plan>       ties a cleared plan to this chat, with the risky files it names
+//     build <plan>       a cleared, committed build plan leaves its slip in .claude/plan-clearances, for the files its line "Risky files:" names:
+//                        committed with the work, it lets their lines go live
+//     risky [<base> <head>]  the risky lines this branch brings, and what of them no cleared plan covers: the number GitHub counts
+//     his-word           after "start it unchecked" from him, on what `risky` showed him was open: writes his slip
 //     score [--days 14]  what was checked, held, started, refused and let by, and what it cost
 // Exit 0 done, 2 refused, 1 its own failure. The rules: plan-gate-lib.mjs; the disk: ask-gate-store.mjs (~/.claude/ask-gate, moved by
 // ASK_GATE_HOME: plans-<month>.jsonl and plan-orders/). Tests: plan-gate.test.mjs.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readdirSync, realpathSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DAY, cut } from './ask-gate-lib.mjs'
 import * as S from './ask-gate-store.mjs'
 import * as P from './plan-gate-lib.mjs'
+import * as C from './plan-gate-count.mjs'
 
 class Refused extends Error {}
 const refuse = (why) => { throw new Refused(why) }
@@ -26,13 +30,17 @@ const short = (agent) => String(agent).slice(0, 7)
 const FOLDER = 'plan-orders'
 
 /* ---------- what both commands need ---------- */
-/** A file and its version. The saved copy is what a walker reads: it is left as it is while it holds these words, and written again if not. */
+/** A file and its version. The saved copy is what a walker reads: it is left as it is while it holds these words, and written again if not. Its
+ *  first line names the build it is for, the branch of this folder: cleared for `main` is not cleared for the multi-squadron build, whose app
+ *  and rulings are others. Outside a project of git's there is no build to name. */
 function fileOf(w, path) {
-  const full = resolve(w.cwd, path), text = S.readText(full) ?? refuse(`no such file, or it cannot be read: ${full}`), parts = P.partsOf(text), v = P.versionOf(text)
+  const full = resolve(w.cwd, path), raw = S.readText(full) ?? refuse(`no such file, or it cannot be read: ${full}`), says = P.buildOf(raw), build = w.branch()
+  if (says && build && says !== build) refuse(`${full} names the build ${says} on its first line, and this folder is on ${build}. Check it from a folder of ${says}, or take that line out to have it checked for ${build}`)
+  const text = build && !says ? `Build: ${build}\n${raw}` : raw, parts = P.partsOf(text), v = P.versionOf(text)
   if (!parts.length) refuse(`nothing stands in it: ${full}`)
   const copy = `${w.s.home}/${FOLDER}/${v}.md`.replace(/\\/g, '/'), was = S.readText(copy)
   if (was === null || P.versionOf(was) !== v) w.s.put(`${FOLDER}/${v}.md`, text)
-  return { name: basename(full), file: S.pathKey(full), text, parts, v, copy }
+  return { name: basename(full), full, file: S.pathKey(full), raw, text, build, parts, v, copy }
 }
 /** Where all that a helper said of a version is kept, or null when it has been cleaned away. */
 const reportOf = (w, l) => { const n = `${l.mark}-said-${short(l.agent)}.md`; return w.s.names(FOLDER).includes(n) ? `${w.s.home}/${FOLDER}/${n}`.replace(/\\/g, '/') : null }
@@ -49,6 +57,23 @@ export function told(w, f, state) {
   ]
 }
 
+/* ---------- the slips ---------- */
+const PLANS = 'raptor-port/docs/superpowers/plans', plainly = (branch) => branch.replace(/[^\w.]+/g, '-')
+const known = (lines, s) => lines.some((l) => l.slip === s.name && l.mark === s.mark)
+/** The slips this PC's store never wrote: GitHub takes them, for it cannot know, so it is said here. */
+const strangers = (slips, lines) => slips.filter((s) => !s.no && !known(lines, s)).map((s) => `NOT CHECKED: the slip ${s.name} was not written by this PC's plan check, so nobody here can say that a helper cleared its plan. Say so in your report.`)
+const onMain = (w, path) => C.gitAt(w.root)('log', '-1', '--format=%H', 'origin/main', '--', path).trim() !== ''
+/** A slip written into the project, under the next name that neither this folder nor `main` ever held: one spent stays spent. */
+function leave(w, name, slip, kept) {
+  const spent = (p) => existsSync(`${w.root}/${p}`) || onMain(w, p), text = JSON.stringify(slip, null, 1) + '\n'
+  let n = 1
+  while (spent(`${C.SLIPS}/${name}-${n}.json`)) n++
+  const path = `${C.SLIPS}/${name}-${n}.json`
+  mkdirSync(`${w.root}/${C.SLIPS}`, { recursive: true }); writeFileSync(`${w.root}/${path}`, text)
+  w.s.plan([{ slip: basename(path), mark: P.versionOf(text), branch: slip.branch, session: w.session, ...kept }])
+  return path
+}
+
 /* ---------- the commands ---------- */
 const COMMANDS = {
   check(w, { words: paths }) {
@@ -57,14 +82,14 @@ const COMMANDS = {
     for (const f of paths.map((p) => fileOf(w, p))) {
       const lines = w.s.plans()
       // seen anew each time it takes another's place in that file: what a later version is compared with is the newest before it
-      if (lines.findLast((l) => l.seen && l.file === f.file)?.seen !== f.v) w.s.plan([{ seen: f.v, name: f.name, file: f.file, copy: f.copy, session: w.session, parts: f.parts.map((p) => [p.mark, p.title]) }])
+      if (lines.findLast((l) => l.seen && l.file === f.file)?.seen !== f.v) w.s.plan([{ seen: f.v, raw: P.versionOf(f.raw), build: f.build, line: w.onLine(), name: f.name, file: f.file, copy: f.copy, session: w.session, parts: f.parts.map((p) => [p.mark, p.title]) }])
       if (!its.has(f.v)) its.set(f.v, f)
     }
     const lines = w.s.plans(), r = w.rulings(), live = r.units.filter((u) => u.kind === 'ruling')
     // an archived row counts here too: it alone may say which ruling took its place
     const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows), changed = P.changersOf(rows)
     for (const f of its.values()) {
-      const state = P.standsOf(lines, f.v), base = P.baseOf(lines, f.v, f.file), since = base && P.changedSince(base.parts, f.parts, base.held)
+      const state = P.standsOf(lines, f.v), base = P.baseOf(lines, f.v, f.file, f.build), since = base && P.changedSince(base.parts, f.parts, base.held)
       out.push(...told(w, f, state))
       if (state.cleared) continue
       // only whole parts can be looked at: where nothing is new but what went or moved, the whole file is read
@@ -98,7 +123,7 @@ const COMMANDS = {
         ...told(w, f, state), ...(before ? [`  An earlier version of this file, ${before}, was cleared: this text is another.`] : []),
         lines.some((l) => l.seen === f.v) ? `  Not gone through yet by a helper that counts: ${state.unread.length ? cut(state.unread.map((i) => f.parts[i].title).join('; '), 400) : 'nothing'}.` : '  Nobody was asked yet: check <file>.', ...starts,
       ]
-      const name = f.name.replace(/\.\w+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 40), at = pushedAt(w.root, f.text)
+      const name = f.name.replace(/\.\w+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 40), at = pushedAt(w.root, f.text) ?? pushedAt(w.root, f.raw)
       return [
         ...told(w, f, state), 'Each of these is the walker\'s whole instruction. Its name may be another. What differs from run to run rides in it, no space in any: "... do it. Run facts: port=4610, folder=D:/x. Thinking level high."',
         '  A helper on this PC (Agent, start_session):', `    ${P.startWalker(name, { copy: f.copy })}`,
@@ -109,25 +134,48 @@ const COMMANDS = {
   },
   build(w, { words }) {
     if (words.length !== 1) refuse('build <plan>')
-    if (!w.session) refuse('this shell does not say which chat it belongs to (CLAUDE_CODE_SESSION_ID), so nothing can be tied to it')
-    const f = fileOf(w, words[0]), state = P.standsOf(w.s.plans(), f.v)
-    if (!state.cleared) refuse([`only a cleared plan is tied. ${told(w, f, state)[0]}`, ...told(w, f, state).slice(1), '  check <plan> says who may clear it.'].join('\n'))
-    const { files, unclear } = P.filesNamed(f.text, riskyFiles(w.root)), odd = unclear.length ? [`These bare names fit more than one risky file, so they tie none: ${unclear.join(', ')}. Write the folder before them.`] : []
-    if (!files.length) refuse([`${f.name} names no risky file by its path, so there is nothing to tie. Name each in the plan, and have that version checked.`, ...odd].join(' '))
-    w.s.plan([{ tied: f.v, name: f.name, session: w.session, files }])
-    return [`Tied to this chat and its helpers: ${f.name}, ${f.v}. It stays tied while the plan is mended; a file more needs a plan that names it.`, ...files.map((x) => `  ${x} (${P.riskOf(x)})`), ...odd].join('\n')
+    const branch = w.branch() ?? refuse('no branch here: a slip belongs to one'), f = fileOf(w, words[0]), rel = f.full.replace(/\\/g, '/').slice(w.root.length + 1), line = P.riskyLine(f.raw)
+    if (!f.file.startsWith(`${S.pathKey(`${w.root}/${PLANS}`)}/`)) refuse(`a build plan stands in ${PLANS}, where GitHub can read it: ${f.full} does not`)
+    if (P.looksAWalker(f.raw)) refuse(`${f.name} is a walk order: it is cleared for its walkers, and covers no build`)
+    if (!line) refuse(`${f.name} has no line "Risky files: <paths>": only that line names what its clearance covers. Write it, and have that version checked`)
+    const there = committed(w.root, 'HEAD', rel).text
+    if (there === null || P.versionOf(there) !== P.versionOf(f.raw)) refuse(`${f.name} is not committed as it stands: GitHub looks for the very text that was cleared. Commit it first`)
+    // cleared for another branch it holds here too, where both are of the same app: a plan may be built over several pull requests
+    const lines = w.s.plans(), its = [f.v, ...lines.filter((l) => l.seen && l.raw === P.versionOf(f.raw) && l.line === w.onLine()).map((l) => l.seen)], v = its.find((x) => P.standsOf(lines, x).cleared)
+    if (!v) { const said = told(w, f, P.standsOf(lines, f.v)); refuse([`only a cleared plan leaves a slip. ${said[0]}`, ...said.slice(1), '  check <plan> says who may clear it.'].join('\n')) }
+    const { files, unclear } = P.filesNamed(line, riskyFiles(w.root)), odd = unclear.length ? [`These bare names fit more than one risky file, so they cover none: ${unclear.join(', ')}. Write the folder before them, and have that version checked.`] : []
+    if (!files.length) refuse([`the line "Risky files:" of ${f.name} names no risky file by its path, so there is nothing to cover.`, ...odd].join(' '))
+    const about = [...files.map((x) => `  ${x} (${P.riskOf(x)})`), ...odd], stands = lines.filter((l) => l.slip && l.version === v).map((l) => `${C.SLIPS}/${l.slip}`).find((p) => existsSync(`${w.root}/${p}`) && !onMain(w, p))
+    if (stands) return [`Its slip stands already in this folder, and is not spent: ${stands}. Is it committed? It is for`, ...about].join('\n')
+    const seen = lines.findLast((l) => l.seen === v), path = leave(w, `${v}-${plainly(branch)}`, { plan: rel, version: v, build: seen.build ?? null, files, branch, by: P.standsOf(lines, v).by[0], at: w.now }, { version: v, files })
+    return [`${f.name}, ${v}, is cleared: its slip is ${path}. Commit it with your work, and these files' lines on this branch go live under it:`, ...about].join('\n')
+  },
+  risky(w, { words }) {
+    if (![0, 2].includes(words.length)) refuse('risky [<base> <head>]')
+    const [base, head] = words.length ? words : ['origin/main', 'HEAD'], here = !words.length, r = C.count(w.root, base, head, { own: here }), lines = w.s.plans(), branch = w.branch()
+    // what he is asked about, should he be asked: his word answers this very line
+    if (here && r.open > P.SMALL && w.session) w.s.plan([{ refused: `risky ${branch}`, door: 'risky', branch, head: C.gitAt(w.root)('rev-parse', 'HEAD').trim(), lines: r.open, session: w.session }])
+    return [C.counted(r), ...strangers([...r.plans, ...r.his], lines), ...(r.open > P.SMALL ? [P.toldOf(r)] : [])].join('\n')
+  },
+  'his-word'(w) {
+    if (!w.session) refuse('this shell does not say which chat it belongs to (CLAUDE_CODE_SESSION_ID), so his words cannot be looked for')
+    const branch = w.branch() ?? refuse('no branch here: a slip belongs to one'), lines = w.s.plans(), his = P.wordFor(S.his(S.chatLog({ projects: w.projects, session: w.session })), lines, `risky ${branch}`, w.session, w.now)
+    if (!his) refuse(`no message of his in this chat, in the last day, says "${P.HIS_WORDS}" and nothing else after a refusal kept for ${branch}. Run plan-gate.mjs risky first, tell him what it says, and wait for his own typed words`)
+    if (lines.some((l) => l.slip && l.word === his.at)) refuse('that message of his is used: it was for what the branch held then. What came later needs a cleared plan, or another word of his')
+    const path = leave(w, `his-word-${plainly(branch)}`, { word: P.HIS_WORDS, branch, holds: his.line.head, lines: his.line.lines, at: his.at }, { word: his.at })
+    return `Written: ${path}, for the ${his.line.lines} lines this branch held when \`risky\` showed them. Commit it and push: GitHub then lets them through, and prints NOT CHECKED, ON HIS WORD. So does your report. Risky lines committed since are not covered.`
   },
   score(w, { o }) {
     const days = +(o.days ?? 14), lines = w.s.plans().filter((l) => l.at >= w.now - days * DAY), of = (k) => lines.filter((l) => l[k]), n = (xs) => new Set(xs).size, name = new Map(w.s.plans().filter((l) => l.seen).map((l) => [l.seen, l.name]))
     const holds = of('says').filter((l) => l.says === 'HOLDS'), starts = of('started'), runs = [...new Map(of('says').filter((l) => l.order).map((l) => [`${l.agent} ${l.order}`, l])).values()].map((l) => costOf(w, l)).filter(Boolean)
     const mid = (xs) => [...xs].sort((a, z) => a - z)[xs.length >> 1] ?? 0, k = (x) => Math.round(x / 1000).toLocaleString('en'), by = (xs) => { const m = new Map(); for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1); return [...m].map(([x, c]) => `${x} ${c}`).join(', ') || 'none' }
-    const refused = of('refused')
+    const refused = of('refused').filter((l) => l.door !== 'risky'), slips = of('slip'), here = (() => { try { return strangers(C.slipsOf(C.gitAt(w.root), 'origin/main', 'HEAD'), w.s.plans()) } catch { return [] } })()   // no branch of the project here
     return [
       `THE PLAN GATE, the last ${days} days, ${n(starts.map((l) => l.session))} jobs with a walk`,
       `Checks: ${of('order').filter((l) => l.files).length} orders written for ${n(of('seen').map((l) => l.seen))} versions of ${n(of('seen').map((l) => l.file))} files; cleared ${n(of('says').filter((l) => P.standsOf(w.s.plans(), l.v).cleared).map((l) => l.v))} versions, held ${n(holds.map((l) => l.v))}; reports sent back ${of('back').length}`,
       `Checkers' runs: ${runs.length}, ${k(runs.reduce((a, r) => a + r.fresh, 0))} thousand tokens (what was read again from the cache not counted), half of them over ${k(mid(runs.map((r) => r.fresh)))} thousand and ${mid(runs.map((r) => r.minutes)).toFixed(1)} minutes`,
       `Walkers started: ${by(starts.map((l) => l.how))}. Starts refused: ${n(refused.map((l) => l.refused))} orders, ${refused.length} times (${by(refused.map((l) => l.door))})`,
-      `Builds: ${of('tied').length} plans tied`,
+      `Builds: ${slips.filter((l) => !l.word).length} slips of cleared plans, ${slips.filter((l) => l.word).length} on his word; ${n([...of('told'), ...of('refused').filter((l) => l.door === 'risky')].map((l) => l.branch))} branches told of over ${P.SMALL} uncovered risky lines`, ...here,
       `Said to be no walk: ${of('notwalk').length}. Broke inside: ${of('broke').length}`,
       ...(holds.length ? ['Held, and why:', ...holds.slice(-20).map((l) => `  ${name.get(l.v) ?? l.v}: ${cut(l.why, 240)}`)] : []), ...of('notwalk').slice(-10).map((l) => `  No walk (${l.door}): ${l.notwalk}`), ...of('broke').slice(-5).map((l) => `  Broke: ${l.broke}`),
     ].join('\n')
@@ -166,14 +214,15 @@ function pushedAt(root, text) {
 /** Every risky file there is in this copy of the project. */
 function riskyFiles(root) {
   const deep = (d) => { try { return readdirSync(`${root}/${d}`, { withFileTypes: true }).flatMap((f) => f.isDirectory() ? (f.name === 'node_modules' ? [] : deep(`${d}/${f.name}`)) : [`${d}/${f.name}`]) } catch { return [] } }
-  return ['raptor-port/src', 'raptor-port/scripts', '.claude'].flatMap(deep).filter(P.riskOf)
+  return C.PLACES.flatMap(deep).filter(P.riskOf)
 }
+const once = (f) => { let v; return () => (v ??= [f()])[0] }
 /** One command: { code, out }. */
 export async function run(argv, where = S.realWhere()) {
   try {
     const [name, ...rest] = argv, i = rest.indexOf('--days'), o = i < 0 ? {} : { days: rest.splice(i, 2)[1] }, command = Object.hasOwn(COMMANDS, name ?? '') ? COMMANDS[name] : refuse(`commands: ${Object.keys(COMMANDS).join(', ')} (see the head of raptor-port/scripts/plan-gate.mjs)`)
     const { now, cwd, session } = where, root = S.rootOf(cwd) ?? S.rootOf(resolve(S.SCRIPT, '..')), s = S.store(where)
-    return { code: 0, out: await command({ cwd, session, now, projects: where.projects, root, s, rulings: () => S.rulings({ s, root, now }) }, { words: rest, o }) }
+    return { code: 0, out: await command({ branch: once(() => S.branchOf(root)), onLine: once(() => { try { return C.onLine(root, 'origin/main', 'HEAD') } catch { return false } }), cwd, session, now, projects: where.projects, root, s, rulings: () => S.rulings({ s, root, now }) }, { words: rest, o }) }
   } catch (e) { return e instanceof Refused ? { code: 2, out: `plan-gate: ${e.message}` } : { code: 1, out: `plan-gate failed: ${e.stack}` } }
 }
 

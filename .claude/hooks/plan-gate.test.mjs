@@ -1,4 +1,5 @@
-// [PLAN-GATE], his D4641: the door. A walker starts only on an order that a fresh helper has cleared, in this very version; writing is never held.
+// [PLAN-GATE], his D4641: the door. A walker starts only on an order that a fresh helper has cleared, in this very version; writing is never held, a
+// chat only hears of what its branch brings in risky places under no cleared plan.
 // First the road, then its neighbours, each a way a chat that means well has gone, or a chat in a
 // hurry would go, tried together; then what happens when it cannot check. The rules by themselves: raptor-port/scripts/plan-gate.test.mjs.
 // Run: node --test .claude/hooks/plan-gate.test.mjs
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { answer } from './plan-gate.mjs'
 import * as P from '../../raptor-port/scripts/plan-gate-lib.mjs'
 import { MIN } from '../../raptor-port/scripts/ask-gate-fixtures/world.mjs'
-import { PLAN, back, clears, go, linesFor, planWorld, startOf, works } from '../../raptor-port/scripts/ask-gate-fixtures/plan.mjs'
+import { PERMS, PLAN, back, clears, go, linesFor, many, planWorld, projectOf, startOf, works } from '../../raptor-port/scripts/ask-gate-fixtures/plan.mjs'
 
 const A = 'aaaaaaa1', B = 'bbbbbbb2', HOOK = fileURLToPath(new URL('./plan-gate.mjs', import.meta.url))
 const inWorld = (name, fn) => test(name, async () => {
@@ -103,20 +104,32 @@ inWorld('n5 a saved copy written over, or cleaned away: refused, and `state` wri
 })
 
 /* ---------- a build in a risky place ---------- */
-const BUILD = '# Build plan\n\n## 1. The rights\nChange `state/perms.ts` and store.ts so that D4590 holds.\n'
 inWorld('b1 writing is never held: no edit in a risky place is looked at, however large, and none is counted', async (w) => {
   const content = Array.from({ length: 300 }, (_, i) => `x${i}`).join('\n')
   mkdirSync(`${w.app}/.git`, { recursive: true }); w.put(`${w.app}/raptor-port/src/state/perms.ts`, 'old')   // a working folder of the project
   for (const tool of ['Write', 'Edit', 'MultiEdit']) passes(await w.door(tool, { file_path: `${w.app}/raptor-port/src/state/perms.ts`, content, old_string: 'old', new_string: content, edits: [] }))
   assert.deepEqual(w.plans(), [])
 })
-inWorld('b2 only a cleared plan is tied, to its chat, with the risky files it names; a bare name that fits two ties neither', async (w) => {
-  for (const f of ['state/perms.ts', 'state/store.ts', 'leavewar/state/store.ts', 'ui/x.ts']) w.put(`${w.app}/raptor-port/src/${f}`, 'old\n')
-  const { run } = await import('../../raptor-port/scripts/plan-gate.mjs'), f = w.file('plan.md', BUILD), no = async (...a) => { const r = await run(a, w.where); assert.equal(r.code, 2); return r.out }
-  assert.match(await no('build', f), /only a cleared plan/); await w.cleared(f)
-  const out = await go(w, 'build', f); assert.match(out, /state\/perms\.ts \(sign-in/); assert.match(out, /more than one risky file[^\n]*store\.ts/); assert.deepEqual(w.last().files, ['raptor-port/src/state/perms.ts'])
-  w.file('plan.md', `${BUILD}\nAnd auth.ts.`); assert.match(await no('build', f), /only a cleared plan/)
-  const none = w.file('none.md', '# Build plan\n\nThe words of the bell change (D4590), in ui/x.ts.\n'); await w.cleared(none, B); assert.match(await no('build', none), /names no risky file/)
+
+/* ---------- what a chat is told of its branch ---------- */
+const after = (w, command, more = {}) => w.ask('Bash', { command }, { hook_event_name: 'PostToolUse', ...more })
+inWorld('c1 past 40 uncovered risky lines a chat hears of it at its next commit, once, and each helper of its own once; nothing is refused', async (w) => {
+  const g = projectOf(w); g.save({ [PERMS]: many(40) }); assert.deepEqual(await after(w, 'git commit -m x'), {}); g.save({ 'raptor-port/src/state/store.ts': many(9) })
+  const o = await after(w, 'git commit -m x'); assert.equal(o.hookEventName, 'PostToolUse'); assert.match(o.additionalContext, /NOT CHECKED\. This branch brings 49 lines in risky places \(state\/perms\.ts, state\/store\.ts\)[\s\S]*Nothing was refused or lost/)
+  assert.deepEqual(await after(w, 'git commit -m y'), {}); assert.match((await after(w, 'git commit -m y', { agent_id: B })).additionalContext, /49 lines/); assert.deepEqual(await after(w, 'git push', { agent_id: B }), {})
+  assert.match((await after(w, 'git commit -m y', { session_id: 'another-chat' })).additionalContext, /49/); g.on('claude/other'.replace('other', 'two'), 'claude/rights'); assert.match((await after(w, 'git merge main')).additionalContext, /49/)
+})
+inWorld('c2 the folder is followed: by cd, by git -C, after a push that failed, for a cherry-pick; a command that only names one, or stands in no project, is not looked at', async (w) => {
+  const g = projectOf(w); g.save({ [PERMS]: many(41) }); const at = { cwd: w.dir }, n = (s) => ({ ...at, session_id: s })
+  assert.match((await after(w, 'cd app && git commit -m x', n('1'))).additionalContext, /41/); assert.match((await after(w, `git -C ${w.app} commit -m x`, n('2'))).additionalContext, /41/)
+  const f = await after(w, 'git commit -m x && git push', { hook_event_name: 'PostToolUseFailure', session_id: '3' }); assert.equal(f.hookEventName, 'PostToolUseFailure'); assert.match(f.additionalContext, /41/)
+  assert.match((await after(w, 'git -c a=b cherry-pick --continue', { session_id: '4' })).additionalContext, /41/); assert.match((await w.ask('PowerShell', { command: `Set-Location ${w.app}; git am x.patch` }, { hook_event_name: 'PostToolUse', ...n('5') })).additionalContext, /41/)
+  for (const c of ['git status', 'echo "git commit"', 'git log --grep commit', 'npm test']) assert.deepEqual(await after(w, c, { session_id: '6' }), {}, c)
+  assert.deepEqual(await after(w, 'git commit -m x', { cwd: w.dir, session_id: '7' }), {})
+})
+inWorld('c3 a cleared plan\'s slip, committed, says nothing more; a count that cannot be made says so, once', async (w) => {
+  const g = projectOf(w), plan = 'raptor-port/docs/superpowers/plans/rights.md', f = `${w.app}/${plan}`; g.save({ [PERMS]: many(90), [plan]: '# Build plan\n\nRisky files: state/perms.ts\n\nSo that D4590 holds.\n' }); await w.cleared(f); await go(w, 'build', f); g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.deepEqual(await after(w, 'git commit -m x'), {})
+  g.git('update-ref', '-d', 'refs/remotes/origin/main'); assert.match((await after(w, 'git commit -m x')).additionalContext, /NOT CHECKED: the plan check could not count/); assert.deepEqual(await after(w, 'git commit -m x'), {})
 })
 
 /* ---------- when it cannot check ---------- */

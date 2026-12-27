@@ -10,7 +10,7 @@ import * as P from './plan-gate-lib.mjs'
 import * as S from './ask-gate-store.mjs'
 import { handed, run } from './plan-gate.mjs'
 import { MIN, SESSION } from './ask-gate-fixtures/world.mjs'
-import { PLAN, ROWS, back, clears, go, linesFor, orderFile, planWorld, startOf, works } from './ask-gate-fixtures/plan.mjs'
+import { PERMS, PLAN, ROWS, back, clears, go, linesFor, many, orderFile, planWorld, projectOf, startOf, works } from './ask-gate-fixtures/plan.mjs'
 
 /* ---------- a plan, and the rulings beside it ---------- */
 const rowsOf = Object.entries(ROWS).map(([id, body]) => ({ id, body })), ties = P.tiesOf(rowsOf), has = (d) => Object.hasOwn(ROWS, d)
@@ -236,6 +236,10 @@ test('the files a plan names: by a path, by the end of one, by a bare name that 
   assert.deepEqual(n('Change store.ts'), { files: [], unclear: ['store.ts'] }); assert.deepEqual(n('New: src/storage/ledger.ts, and ui/new.ts').files, ['raptor-port/src/storage/ledger.ts'])
   assert.deepEqual(n('The perms and the store are changed.').files, [])
 })
+test('a build plan names its risky files in one line, and nowhere else', () => {
+  assert.equal(P.riskyLine('# Plan\nDo not touch perms.ts.\n**Risky files:** `state/perms.ts`, state/auth.ts\n'), '`state/perms.ts`, state/auth.ts'); assert.equal(P.riskyLine('- Risky files: a/b.ts\n'), 'a/b.ts')
+  for (const t of ['Do not touch perms.ts.', 'Its line "Risky files: x" is missing.', 'Risky files:\n']) assert.equal(P.riskyLine(t), null, t)
+})
 test('his words let by what this chat was refused since his message before, for a day, and only as his whole message', () => {
   const H = 3600e3, let1 = (typed, refused = [{ refused: 'V-1', session: 's', at: 5 * H }], key = 'V-1', now = 7 * H, session = 's') => P.letBy(typed, refused, key, session, now), said = (at, text = '"Start it unchecked".') => ({ at: at * H, text })
   assert.equal(let1([said(6)]), true); assert.equal(let1([said(1, 'go'), said(6)]), true); assert.equal(let1([said(6)], undefined, undefined, 31 * H), false)
@@ -353,4 +357,52 @@ inWorld('what the store learned changes nothing for the page check: each sees it
   const gone = [old('plans-2026-09.jsonl', 61), old(`plan-orders/V-00000000.md`, 15), old('plan-orders/x.tmp', 15)], kept = [old('plans-2026-11.jsonl', 40), old('plan-orders/V-00000001.md', 13)]
   try { S.refresh(S.store(w.where), w.app, w.now) } catch { /* no branches here: what is old has gone before that */ }
   assert.deepEqual(gone.map(existsSync), [false, false, false]); assert.deepEqual(kept.map(existsSync), [true, true])
+})
+
+/* ---------- risky work: the slip a cleared plan leaves, and his word's ---------- */
+const PLANS = 'raptor-port/docs/superpowers/plans/', BUILD = '# Build plan\n\nRisky files: `state/perms.ts`, store.ts\n\n## 1. The rights\nChange them so that D4590 holds. Do not touch state/auth.ts.\n'
+const no = async (w, ...argv) => { const r = await run(argv, w.where); assert.equal(r.code, 2, r.out); return r.out }
+const cleared = async (w, f, id = A) => { for (const s of startOf(await go(w, 'check', f))) assert.equal(clears(w, id, s), null) }
+const slipsIn = (w) => { try { return readdirSync(`${w.app}/.claude/plan-clearances`).sort() } catch { return [] } }
+inWorld('build: only a build plan with its line, committed where plans stand and cleared, leaves a slip; with it the branch is covered', async (w) => {
+  const g = projectOf(w), f = `${w.app}/${PLANS}rights.md`; g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD })
+  assert.match(await no(w, 'build', f), /only a cleared plan/); await cleared(w, f); assert.match(await go(w, 'risky'), /90 lines[\s\S]*NOT CHECKED/)
+  const out = await go(w, 'build', f), [name] = slipsIn(w); assert.match(name, /^V-[0-9a-f]{8}-claude-rights-1\.json$/); assert.match(out, /state\/perms\.ts \(sign-in/); assert.match(out, /more than one risky file[^\n]*store\.ts/); assert.ok(out.includes(name))
+  const s = JSON.parse(readFileSync(`${w.app}/.claude/plan-clearances/${name}`, 'utf8')); assert.deepEqual([s.plan, s.build, s.branch, s.files, s.by], [`${PLANS}rights.md`, 'claude/rights', 'claude/rights', [PERMS], A])
+  assert.match(await go(w, 'build', f), /stands already/); assert.equal(slipsIn(w).length, 1)
+  g.save({ [`.claude/plan-clearances/${name}`]: JSON.stringify(s) + '\n' })   // written by hand, word for word almost
+  assert.match(await go(w, 'risky'), /Cleared: [^\n]*rights\.md[^\n]*90 lines/)
+})
+inWorld('build refuses a plan with no such line, a walk order, one not committed as it stands, one that stands elsewhere, one that names no risky file', async (w) => {
+  const g = projectOf(w), plan = (n, t, save = true) => { const p = `${PLANS}${n}.md`; if (save) g.save({ [p]: t }); else w.put(`${w.app}/${p}`, t); return `${w.app}/${p}` }
+  assert.match(await no(w, 'build', plan('none', '# Build plan\n\nDo not touch state/perms.ts (D4590).\n')), /no line "Risky files:/)
+  assert.match(await no(w, 'build', plan('walk', PLAN + '\nRisky files: state/perms.ts\n')), /walk order/)
+  assert.match(await no(w, 'build', plan('open', BUILD, false)), /not committed/); const f = plan('open', BUILD); await cleared(w, f); plan('open', BUILD + 'More.\n', false); assert.match(await no(w, 'build', f), /not committed/)
+  assert.match(await no(w, 'build', w.file('rights.md', BUILD)), /docs\/superpowers\/plans/)
+  const ui = plan('ui', '# Build plan\n\nRisky files: ui/x.ts\n\nThe bell (D4590).\n'); await cleared(w, ui); assert.match(await no(w, 'build', ui), /no risky file/); assert.deepEqual(slipsIn(w), [])
+})
+inWorld('a plan built over two pull requests leaves a slip in each: the first is spent by its merge, another branch takes the same clearance', async (w) => {
+  const g = projectOf(w), f = `${w.app}/${PLANS}rights.md`; g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD }); await cleared(w, f); await go(w, 'build', f); g.git('add', '-f', '.claude/plan-clearances'); g.save({})
+  g.on('main'); g.git('merge', '-q', '--no-ff', '-m', 'live', 'claude/rights'); g.live(); g.on('claude/rights-2', 'main'); g.save({ [PERMS]: many(90) + many(60, 'more') })
+  assert.match(await go(w, 'risky'), /60 lines[\s\S]*NOT CHECKED/); await go(w, 'build', f); assert.equal(slipsIn(w).length, 2); g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
+  g.on('claude/rights'); g.git('merge', '-q', 'main'); g.save({ [PERMS]: many(200, 'again') }); await go(w, 'build', f); assert.ok(slipsIn(w).some((n) => /-claude-rights-2\.json$/.test(n)), slipsIn(w).join())   // the first name was on main: it is spent for good
+})
+inWorld('a slip this PC\'s store knows nothing of is named NOT CHECKED, by `risky` and by `score`, though GitHub takes it', async (w) => {
+  const g = projectOf(w); g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD, '.claude/plan-clearances/by-hand.json': JSON.stringify({ plan: `${PLANS}rights.md`, version: P.versionOf(BUILD), build: null, files: [PERMS], branch: 'claude/rights', by: 'nobody', at: 1 }) })
+  const out = await go(w, 'risky'); assert.match(out, /Cleared: [^\n]*90 lines/); assert.match(out, /NOT CHECKED: [^\n]*by-hand\.json/); assert.match(await go(w, 'score'), /NOT CHECKED: [^\n]*by-hand\.json/)
+})
+inWorld('his word: only after a refusal kept for this branch, once, for what the branch held then; a later risky commit needs another', async (w) => {
+  const g = projectOf(w); g.save({ [PERMS]: many(90) }); w.he('Start it unchecked.', 0); w.now += MIN; assert.match(await no(w, 'his-word'), /risky[\s\S]*first/)
+  await go(w, 'risky'); w.now += MIN; w.he('start it unchecked', 0); w.now += MIN; const held = g.git('rev-parse', 'HEAD'); g.save({ 'raptor-port/src/state/store.ts': many(80, 'late') })
+  const out = await go(w, 'his-word'), [name] = slipsIn(w); assert.match(name, /^his-word-claude-rights-1\.json$/); assert.match(out, /NOT CHECKED, ON HIS WORD/); assert.equal(JSON.parse(readFileSync(`${w.app}/.claude/plan-clearances/${name}`, 'utf8')).holds, held)
+  g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.match(await go(w, 'risky'), /80 of them[\s\S]*ON HIS WORD[^\n]*90 lines/)
+  w.now += MIN; assert.match(await no(w, 'his-word'), /used/); g.on('claude/other', 'main'); assert.match(await no(w, 'his-word'), /first/)
+})
+
+/* ---------- the build a file is checked for ---------- */
+inWorld('the same file checked on two branches is two versions, each saved with its build on its first line; one that names another build is refused', async (w) => {
+  const g = projectOf(w), f = w.file('W1.md', PLAN); g.on('main'); await cleared(w, f); assert.match(await go(w, 'state', f), /CLEARED/); const [one] = w.plans().filter((l) => l.seen)
+  assert.equal(readFileSync(one.copy, 'utf8'), `Build: main\n${PLAN}`); assert.equal(one.parts.length, 4)
+  g.on('claude/rights'); assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.match(await go(w, 'check', f), /W1\.md \(whole\)/); assert.notEqual(w.plans().findLast((l) => l.seen).seen, one.seen)
+  w.file('W2.md', `Build: main\n${PLAN}`); assert.match(await no(w, 'check', `${w.dir}/orders/W2.md`), /names the build main[\s\S]*claude\/rights/); g.on('main'); assert.match(await go(w, 'state', `${w.dir}/orders/W2.md`), /CLEARED/)
 })
