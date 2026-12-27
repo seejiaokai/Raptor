@@ -300,3 +300,63 @@ The standard makes model choice less important. Judgement still matters.
 
 Rulings: None. This is my recommendation.  
 Not checked: No tests, model comparison or implementation performed. Nothing changed.
+
+---
+
+## File cost-fable (third round: the cost)
+
+**What I looked up.** A normal week here has about 55 merges, about 15 plan papers (7 to 24), 7 to 12 walks and about 66 pages put to you. The page check was measured at 0.012% of your Claude week and 3–4 minutes each, so about 0.8% a week, already running. A re-check after a small change took about a minute.
+
+**1 and 2. Day-to-day cost (estimates, built on those figures)**
+
+| Job | Tokens added | Share of the job | Share of your week | You wait | Runs beside other work |
+|---|---|---|---|---|---|
+| Small fix | about none | 0 | 0 | 0 | 0 |
+| Normal job (one plan, one walk) | 0.2–0.5 million | 2–5% | 0.02–0.05% | 0 | 3–5 min check, 20–40 min pressing |
+| Big job | 1.5–3.5 million | 2–4% | 0.1–0.3% | 0 | 15–20 min checks, 30–60 min pressing |
+| Question to you | nothing new | – | – | 3–4 min on a page, as today | – |
+
+The "share of the job" column is a guess: nobody measures tokens by job here.
+
+A normal week adds **0.5% to 1.5% of your Claude allowance**, on top of the page check's 0.8%. It adds nothing to Astra's.
+
+**3. Building it (judged by the page checker's history)**
+
+The checker's first piece took about 6 hours from first build to live. Its second-helper clearance took about 4 hours and three redesigns. Small guards took about an hour each.
+
+| Step | Chat hours | Tokens |
+|---|---|---|
+| 1. The page check stretched to plans | 3–5 | 3–8 million |
+| 2. The printed report | 2–4 | 2–4 million |
+| 3. The two lists | 3–5 | 2–4 million |
+| 4. Opus against Fable as host | 1–2 | about 1 million |
+| 5. The count after ten jobs | under 1 | under 1 million |
+
+In total that is about 10–15 hours over two or three days, and 1–2% of one week. It could double, as the page checker did. It runs in its own chat and holds up nothing, but steps 1 to 3 need your "merge live".
+
+**4. What it saves**
+
+The records name the losses but not their size:
+- **Today:** three false faults.
+- **20 Dec:** a repeat run and two look-ups.
+- **25 Dec:** several rounds of readers on a fault nobody can meet.
+
+One wasted walk or reader round costs roughly 0.3–0.6% of a week, about a week of plan checks. So it pays if it stops one a week, and the last week had three. On that basis the build is paid back in two to three weeks. I cannot tell more firmly, and your own time is not counted anywhere.
+
+**5. Cheaper, best first**
+1. **Program first.** It lays your rulings beside each line and drops lines a passing test already holds. This saves about half of each check and loses nothing.
+2. **It replaces a read.** The plan check takes the second plan reader's seat, and the printed report replaces the typed lines. The net cost is near zero; you lose one free-reading pair of eyes.
+3. **Only changed lines are re-checked.** A re-check takes a minute, not a full read. It can miss knock-on effects between lines.
+4. **A lean helper with only the rulings named.** Measured at about a sixth cheaper. It never sees a ruling nobody named, and it needs your yes for plans.
+5. **Only medium and high-risk plans and every walk plan.** This halves the checks; small jobs' misses get through.
+
+I would not use a cheaper model, or one helper for several plans.
+
+**6. The leanest version I would run**
+- **Plans:** on walk plans and risky plans, the program lays out the rulings and one lean fresh helper clears that version, in the second reader's seat.
+- **Reports and lists:** the report and both lists are printed by a program, with no model.
+- **Walks:** a walker's mismatch is "a difference", not a fault, until the ruling is opened. Nothing is pressed twice.
+
+Weekly cost: about 0.2–0.5% of your Claude week and 3–5 minutes a plan.
+
+FINDS: none
