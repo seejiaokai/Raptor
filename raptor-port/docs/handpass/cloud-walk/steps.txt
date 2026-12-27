@@ -2737,3 +2737,269 @@ USERS: ["Ranger no sign-in · Pilot · CAT C","Rocket us · Pilot · CAT IP MEMB
 PIC 17-6-reload-users.png
 console errors: none
 
+### p2a.mjs world P2 2026-12-27T10:14:27.801Z
+press sign in ad #loginForm button[type=submit]
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+picker reads: 149
+TALON
+press page tracker #topnav [data-page="tracker"]
+press + Add button:has-text("+ Add")
+press Osprey .dlg-item:has-text("Osprey")
+STOPPED: locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('#dlgOk').filter({ visible: true }).first() to be visible
+
+    at Object.reach (<walk>/driver.mjs:36:17)
+    at Object.press (<walk>/driver.mjs:53:25)
+    at Module.default (<walk>/run-1798366467800-p2a.mjs:9:135)
+    at async file://<walk>/driver.mjs:117:9
+PIC P2-stopped-p2a.png
+console errors: none
+
+### p1a.mjs world P1 2026-12-27T10:14:27.801Z
+press sign in ad #loginForm button[type=submit]
+press page inputs #topnav [data-page="inputs"]
+press List #inListBtn
+press + Input #inNew
+choose Person = Blade (offered: Ace, Anvil, Basher, Blade, Bolt, Cinch, Cinder, Cobra, Comet, Cotter, Cutter, Dash, Diesel, Drifter, Echo, Fable, Forge, Gambit, Ghost, Grit, Havoc, Hex, Hunter, Jester, Kraken, Ledger, Marlin, Nomad, Otter, Outlaw, Piston, Pixel, Quill, Ranger, Ratchet, Reaper, Rebel, Recon, Relay, Ridge, Rune, Ryder, Saber, Saint, Scope, Scribe, Sidewinder, Static, Talisman, Tally, Torch, Trident, Vandal, Vapor, Vector, Warden, Widget, Wildcard, Wisp, Zenith, Zulu)
+press Fri 17 [data-testid="inpEdCal-day-2026-07-17"]
+PIC P1-newinput-142.png
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+picker reads: 142
+TALON
+PIC P1-newinput-after-pick.png
+newinput: still open after the pick: ["⠿ New input · Jul 17 ✕ PERSON ALL AVAIL ALL Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratc","PERSON ALL AVAIL ALL Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratchet Reaper Rebel Recon "]
+press page inputs #topnav [data-page="inputs"]
+press Inputs ⚙ #inGear
+press Days before #iset-lead, [data-testid="iset-lead"]
+PIC P1-inputsgear-142.png
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+picker reads: 142
+TALON
+PIC P1-inputsgear-after-pick.png
+inputsgear: still open after the pick: ["⠿ New input · Jul 17 ✕ PERSON ALL AVAIL ALL Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratc","PERSON ALL AVAIL ALL Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratchet Reaper Rebel Recon ","⠿ Inputs calendar settings admins only ✕ CALENDAR Calendar… Day, night or no-fly dates, and holidays. LATE CUT-OFF FOR INPUTS Days before A weekday Days before the week starts For the week of Mon 3 Aug, inputs are due by the end of Fri 31 Jul. Later than this "]
+press Save, with 149 picked button:text-is("Save")
+PIC P1-inputsgear-saved-now.png
+PIC P1-inputsgear-saved.png
+note: null
+press page leavewar #topnav [data-page="leavewar"]
+   (scrolled 60 wheel turns to reach it - STILL covered by DIV#inpEditPop.airpop)
+PIC P1-JUL-UNREACHED.png
+bid could not go on: cannot reach [data-testid="month-JUL"] over: DIV#inpEditPop.airpop
+PIC P1-bid-stuck.png
+console errors: none
+
+### p1b.mjs world P1 2026-12-27T10:15:12.013Z
+press sign in ad #loginForm button[type=submit]
+press page inputs #topnav [data-page="inputs"]
+press List #inListBtn
+press + Input #inNew
+choose Person = Blade (offered: Ace, Anvil, Basher, Blade, Bolt, Cinch, Cinder, Cobra, Comet, Cotter, Cutter, Dash, Diesel, Drifter, Echo, Fable, Forge, Gambit, Ghost, Grit, Havoc, Hex, Hunter, Jester, Kraken, Ledger, Marlin, Nomad, Otter, Outlaw, Piston, Pixel, Quill, Ranger, Ratchet, Reaper, Rebel, Recon, Relay, Ridge, Rune, Ryder, Saber, Saint, Scope, Scribe, Sidewinder, Static, Talisman, Tally, Torch, Trident, Vandal, Vapor, Vector, Warden, Widget, Wildcard, Wisp, Zenith, Zulu)
+press Fri 17 [data-testid="inpEdCal-day-2026-07-17"]
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+PIC P1-a-newinput-pick.png
+press Discard button:text-is("Discard")
+PIC P1-a-newinput-discarded-now.png
+PIC P1-a-newinput-discarded.png
+a-newinput: picked reads 149; windows open: []
+149 list has Blade: []
+press picker #sqnMenuBtn
+press pick 142 #sqnMenu .sqm-row:has-text("142")
+PIC P1-a-back-pick.png
+a-back: picked reads 142; windows open: []
+press page inputs #topnav [data-page="inputs"]
+press Inputs ⚙ #inGear
+press Days before #iset-lead, [data-testid="iset-lead"]
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+PIC P1-b-gear-pick.png
+b-gear: picked reads 149; windows open: []
+press Inputs ⚙ on 149 #inGear
+149 days before: 14
+press picker #sqnMenuBtn
+press pick 142 #sqnMenu .sqm-row:has-text("142")
+PIC P1-b-back-pick.png
+b-back: picked reads 142; windows open: []
+press page leavewar #topnav [data-page="leavewar"]
+press JUL [data-testid="month-JUL"]
+press Ranger 21 Jul [data-testid="cell-bane-2026-07-21"]
+picker with the leave window open: {"x":73.3046875,"y":28,"w":106.609375,"h":32,"inside":true,"ok":false,"over":"DIV#.sheetscrim"}
+PIC P1-c-covered.png
+press page editsched #topnav [data-page="editsched"]
+   (scrolled 2 wheel turns to reach it)
+press In-time line #eWeek [data-itline="0|0|0"]
+PIC P1-d-halftyped.png
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+PIC P1-d-line-pick.png
+d-line: picked reads 149; windows open: []
+149 Monday: WAVE 1 | Traffic | + In-time | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | HK | BFM | 09:40 | 11:05 | Kestrel | IP | Falco
+press picker #sqnMenuBtn
+press pick 142 #sqnMenu .sqm-row:has-text("142")
+PIC P1-d-back-pick.png
+d-back: picked reads 142; windows open: []
+142 Monday: WAVE 1 | Traffic | + In-time | IN TIME 08:15 | ✕ | 10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS | ✕ | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | VL | BFM | 12:40 | 
+PIC P1-d-142.png
+console errors: none
+
+### p2a.mjs world P2 2026-12-27T10:15:12.013Z
+press sign in ad #loginForm button[type=submit]
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+picker reads: 149
+TALON
+press page tracker #topnav [data-page="tracker"]
+press + Add button:has-text("+ Add")
+press Osprey .dlg-item:has-text("Osprey")
+press ST-01 #flowSvg [data-id="ST-01"]
+press DCO #pop [data-g="dco"]
+TRACKER before: ["STUDENT A STUDENT B OSPREY"] STUDENTS |  Reorder | + Add | 1 | STUDENT A | 2 | STUDENT B | 3 | OSPREY | 26ABSG | STUDENT A | STUDENT B | OSPREY | OVERALL | — OSPREY | 0.5% | COMPLETE | 1 | 
+PIC P2-tracker-before.png
+press page leavewar #topnav [data-page="leavewar"]
+press JUL [data-testid="month-JUL"]
+press Osprey 21 Jul [data-testid="cell-osp9-2026-07-21"]
+press LL [data-testid="bid-LL"]
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press page admin #topnav [data-page="admin"]
+press Admin → Users .adm-cat:has-text("Users")
+press search box #accFind
+press Osprey's row #page-admin .acc-row .acc-tap:has-text("Osprey")
+press Delete #accEdDel, #page-admin button:has-text("Delete")
+press Tap again #page-admin button:has-text("Tap again")
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press Undo 1 #undoBtn
+   note: {"text":"A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.","on":true}
+PIC P2-undo1.png
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press Undo 2 #undoBtn
+   note: {"text":"A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.","on":true}
+PIC P2-undo2.png
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press Undo 3 #undoBtn
+   note: {"text":"A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.","on":true}
+PIC P2-undo3.png
+press page leavewar #topnav [data-page="leavewar"]
+press JUL [data-testid="month-JUL"]
+Osprey 21 Jul on the war: ["PO"]
+PIC P2-war-after-undo.png
+press page tracker #topnav [data-page="tracker"]
+TRACKER after delete: ["STUDENT A STUDENT B"] STUDENTS |  Reorder | + Add | 1 | STUDENT A | 2 | STUDENT B | 26ABSG | STUDENT A | STUDENT B | OVERALL | — STUDENT A | 0.0% | COMPLETE | 0 | DONE | 210 | REMAIN
+PIC P2-tracker-after-delete.png
+REST #trUndoBtn: {"title":"Nothing to undo.","off":true}
+console errors: none
+
+### p4a.mjs world P4 2026-12-27T10:16:02.155Z
+press sign in ad #loginForm button[type=submit]
+clock: Thu Jul 16 2026 09:00:03 GMT+0800 (GMT+08:00)
+press page inputs #topnav [data-page="inputs"]
+press List #inListBtn
+list range reads: 16 Jul → 30 Jul
+press + Input #inNew
+NEW INPUT: ["inpEdCal-today: Go to today","inpEdCal-day-2026-07-13: Mon 13 Jul 2026, today"]
+PIC P4-newinput.png
+press Go to today [data-testid="inpEdCal-today"]
+PIC P4-newinput-today-pressed.png
+press Cancel #inpEditCancel
+press SANS #inSansMode
+PIC P4-sans.png
+SANS: []
+press page admin #topnav [data-page="admin"]
+press Admin → Users .adm-cat:has-text("Users")
+press + Add a person #accAddOpen
+Post in opens on: Thu 16 Jul 26 | ▾
+press Post in #accAddPostIn
+POST IN: ["dcal-today: Go to today"]
+PIC P4-postin.png
+console errors: none
+
+### p3a.mjs world P3 2026-12-27T10:16:02.155Z
+press sign in ad #loginForm button[type=submit]
+press page inputs #topnav [data-page="inputs"]
+press inputsgear #inMemberMode
+press ⚙ #inGear
+inputsgear was 14
+press iset-lead #iset-lead, [data-testid="iset-lead"]
+inputsgear typed: 3
+PIC P3-inputsgear-typed.png
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+PIC P3-inputsgear-picked-now.png
+PIC P3-inputsgear-picked.png
+inputsgear: picker reads 149, asked "Discard…?": 0, note: null
+press picker #sqnMenuBtn
+press pick 142 #sqnMenu .sqm-row:has-text("142")
+picker reads: 142
+TALON
+press page inputs #topnav [data-page="inputs"]
+press inputsgear #inMemberMode
+press ⚙ on 142 again #inGear
+inputsgear on 142 now: 14
+PIC P3-inputsgear-142-again.png
+press page inputs #topnav [data-page="inputs"]
+press sansgear #inSansMode
+press ⚙ [data-testid="sc-gear"]
+sansgear was 5
+press sset-red #sset-red, [data-testid="sset-red"]
+sansgear typed: 9
+PIC P3-sansgear-typed.png
+press picker #sqnMenuBtn
+press pick 149 #sqnMenu .sqm-row:has-text("149")
+PIC P3-sansgear-picked-now.png
+PIC P3-sansgear-picked.png
+sansgear: picker reads 149, asked "Discard…?": 0, note: null
+press picker #sqnMenuBtn
+press pick 142 #sqnMenu .sqm-row:has-text("142")
+picker reads: 142
+TALON
+press page inputs #topnav [data-page="inputs"]
+press sansgear #inSansMode
+press ⚙ on 142 again [data-testid="sc-gear"]
+sansgear on 142 now: 5
+PIC P3-sansgear-142-again.png
+press Fri 17 [data-testid="sc-day-2026-07-17"]
+press + Commitment [data-testid="sd-add"]
+142 + Commitment opens on: Zenith
+PIC P3-commit-default.png
+press Cancel #inpEditCancel
+press page editsched #topnav [data-page="editsched"]
+   (scrolled 5 wheel turns to reach it)
+press open board day 4 #eWeek [data-sbday="4"]
+press first note line #sbBoard [data-bfld="dn:4.0"]
+press Done (board) #sbDone
+press page leavewar #topnav [data-page="leavewar"]
+press JUL [data-testid="month-JUL"]
+   (scrolled 1 wheel turns to reach it)
+press Blade 21 Jul [data-testid="cell-slash-2026-07-21"]
+press LL [data-testid="bid-LL"]
+Blade 21 Jul: LL
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press page admin #topnav [data-page="admin"]
+press Admin → Users .adm-cat:has-text("Users")
+press search box #accFind
+press Blade's row #page-admin .acc-row .acc-tap:has-text("Blade")
+press Delete #accEdDel, #page-admin button:has-text("Delete")
+press Tap again #page-admin button:has-text("Tap again")
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press Undo 1 #undoBtn
+   note: {"text":"A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.","on":true}
+PIC P3-stuck-undo1.png
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press Undo 2 #undoBtn
+   note: {"text":"A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.","on":true}
+PIC P3-stuck-undo2.png
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press Undo 3 #undoBtn
+   note: {"text":"A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.","on":true}
+PIC P3-stuck-undo3.png
+REST #undoBtn: {"title":"Undo — placing and approving leave","off":null}
+press Undo 4 #undoBtn
+   note: {"text":"A later change to a person (added, archived, restored or posted) touches the same thing, so this can’t be undone — change it back by hand.","on":true}
+PIC P3-stuck-undo4.png
+press page editsched #topnav [data-page="editsched"]
+Fri note: NO FLYING - GROUND TRAINING DAY one 
+console errors: none
+
