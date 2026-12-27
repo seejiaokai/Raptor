@@ -20,13 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/lean-notes-607 -->
+<!-- now:claude/all-limits-607 -->
 ### CHAT 607: THE PAGE CHECKER, "NO SKIP" AND THE LEAN HELPERS ARE LIVE; NOTHING OWED ([ASK-GATE], D4594, D4599, D4617, D4618) — written 27 Dec 26, about 12:20 — verify before use
 - **Live:** the list and the second helper's clearance (pull request 1073, 27 Dec, 06:01); no skip for small redraws and the helper type `.claude/agents/lean-helper.md` (1078, 27 Dec, 12:09). The main folder is level, the running chats told, the job's project copies deleted; reports in `D:/raptor-work/602` and `607`, the readers' tests in `607/kept`.
-- **The lean helper has run once** (27 Dec, chat 607): a records fix, done rightly, 79,000 tokens, none of `how-we-work.md`, `shipping.md` or `CLAUDE.md` in its start; a drawing and a page check not yet. A chat started before 27 Dec, 12:09 may not know the type: an ordinary helper then. The evidence sheet's words that using it "wait for his yes" are overtaken by D4618.
-- **For the multi-squadron chat (603), when its branches bring `main` in:** D4438's sentence on small redraws and the lines built on it come out (D4617's row).
+- **The lean helper has run once** (27 Dec, chat 607): a records fix, done rightly, 79,000 tokens, none of `how-we-work.md`, `shipping.md` or `CLAUDE.md` in its start; a drawing and a page check not yet. A chat started before 27 Dec, 12:09 may not know the type: an ordinary helper then. The evidence sheet's words that using it "wait for his yes" are overtaken by D4618. **For the multi-squadron chat (603), when its branches bring `main` in:** D4438's sentence on small redraws and the lines built on it come out (D4617's row).
 - **Left in the item:** Astra's late reads; on 8 Jan 27 what the checker did, then his yes or no that it replaces the by-hand check. A Fable read of the checker's last small cures only if he asks (told 27 Dec: not urgent).
-- **Rulings:** none new since D4618 · **Next free:** D4621, after checking every branch · **Walk:** none, no app change · **Next chat number:** 612 · **Model:** Opus 5.6, high.
+- **His "all limits" (27 Dec): D4623,** every size limit on the project's notes is raised without asking him, How we work and its guide only after making room; it changes a rule file and working guides, so branch `claude/all-limits-607` waits for his "merge live".
+- **Rulings:** D4623 (replaces D4072) · **Next free:** D4624, after checking every branch · **Walk:** none, no app change · **Next chat number:** 612 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/serene-vaughan-8e6637 -->
