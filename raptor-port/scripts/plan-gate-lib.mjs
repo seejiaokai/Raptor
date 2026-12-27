@@ -1,26 +1,34 @@
 // THE PLAN GATE'S RULES — [PLAN-GATE], his D4640 (27 Dec 26). That day a walk plan said "every EXPECTED line was held against its ruling",
-// three were not, and three correct behaviours came back as faults. So a program lays his rulings beside each part of a plan, a helper that
-// did not write it goes through the parts, and no walker and no risky build starts on a part without a pass. This file holds the rules
-// alone: it reads no file and writes none. The commands: plan-gate.mjs; the guard: .claude/hooks/plan-gate.mjs. What it shares with the page
-// check (the search, the store, how a reviewer is known) stands in ask-gate-lib.mjs and ask-gate-store.mjs.
-// The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md. Tests: .claude/hooks/plan-gate.test.mjs.
+// three were not, and three correct behaviours came back as faults. So a program lays his rulings beside each part of what a walker will read,
+// a helper that did not write it holds every part against them, and no walker and no risky build starts on a version without that helper's
+// CLEARS. This file holds the rules alone: it reads no file and writes none. The commands and the hand-back: plan-gate.mjs. What it shares
+// with the page check (the search, the store, by what rule a version stands) is in ask-gate-lib.mjs and ask-gate-store.mjs.
+// The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md. Tests: plan-gate.test.mjs.
 import { createHash } from 'node:crypto'
-import { cut } from './ask-gate-lib.mjs'
+import { clearance, cut } from './ask-gate-lib.mjs'
 
 const mark = (t) => createHash('sha256').update(t).digest('hex')
 const squeeze = (t) => String(t).replace(/\s+/g, ' ').trim()
+/** A version's mark: the file's whole text, white space squeezed. The same text is the same version wherever it stands. */
+export const versionOf = (text) => `V-${mark(squeeze(text)).slice(0, 8)}`
 
-/* ---------- a plan cut into parts ---------- */
+/* ---------- a file cut into parts ---------- */
 /** One part holds this many letters at most: a longer stretch is cut between its lines, so that a line is never parted. */
 export const LONG = 4000
 const HEAD = /^(#{1,6})\s+(.*\S)/, CASE = /^\*\*([A-Z]{0,3}-?\d+[a-z]?)[.:)]\s*(.*)$/, FENCE = /^\s*(?:```|~~~)/
-/** The parts of a plan: { name, title, text, mark, ids }. A part runs from a heading, or from a numbered scenario ("**11. …**"), to the next.
- *  What stands under a heading that begins "Progress" is no part: it is written while the work goes on. `mark` is made of its words alone, its
- *  heading's among them, so a part that did not change keeps its pass in the next version and in a copy. */
+/** The parts of a file: { name, title, text, mark, ids }. A part runs from a heading, or from a numbered scenario ("**11. …**"), to the next.
+ *  A heading with nothing under it belongs to the part that follows, so that every word stands in one: "Not built" over a scenario changes it.
+ *  `mark` is made of its words alone, its heading's among them. It passes nothing: it only finds what changed since another version. */
 export function partsOf(md) {
   const parts = []
-  let now = { title: '', lines: [] }, fenced = false, skip = 0
+  let now = { title: '', lines: [] }, fenced = false, over = []
+  const add = (title, lines, n = 0) => {
+    const text = lines.join('\n').trim()
+    parts.push({ name: `U${parts.length + 1}`, title: cut(title.replace(/[*`]/g, '') || text.split('\n')[0], 90) + (n ? ` (${n + 1})` : ''), text, mark: mark(squeeze(`${title}\n${text}`)).slice(0, 12), ids: [...new Set(text.match(/\bD\d{2,}\b/g) ?? [])] })
+  }
+  const says = (ls) => /[\p{L}\p{N}]/u.test(ls.join(' '))
   const end = () => {
+    if (!says(now.lines.filter((l) => !HEAD.test(l)))) { over.push(...now.lines.filter((l) => says([l]))); return }
     const share = []
     let size = 0, open = false
     for (const l of now.lines) {
@@ -29,24 +37,36 @@ export function partsOf(md) {
       share.at(-1).push(l); size += l.length + 1
       if (FENCE.test(l)) open = !open
     }
-    share.forEach((ls, i) => {
-      const text = ls.join('\n').trim()
-      // a heading with nothing under it, or a rule across the page, says nothing by itself
-      if (!/[\p{L}\p{N}]/u.test(ls.filter((l) => !HEAD.test(l)).join(' '))) return
-      parts.push({ name: `U${parts.length + 1}`, title: cut(now.title.replace(/[*`]/g, '') || text.split('\n')[0], 90) + (i ? ` (${i + 1})` : ''), text, mark: mark(squeeze(`${now.title}\n${text}`)).slice(0, 12), ids: [...new Set(text.match(/\bD\d{2,}\b/g) ?? [])] })
-    })
+    share.filter(says).forEach((ls, i) => add(now.title, i ? ls : [...over, ...ls], i))
+    over = []
   }
-  for (const l of String(md).replace(/\r\n?/g, '\n').split('\n')) {
+  for (const l of String(md).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')) {
     if (FENCE.test(l)) fenced = !fenced
     const h = fenced ? null : HEAD.exec(l), c = fenced || h ? null : CASE.exec(l)
-    if (h && skip && h[1].length <= skip) skip = 0
-    if (skip) continue
     if (h || c) { end(); now = { title: h ? h[2] : `${c[1]}. ${c[2]}`, lines: [] } }
-    if (h && /^(?:\d+\.?\s+)?progress\b/i.test(h[2].replace(/[*_]/g, ''))) { skip = h[1].length; now = { title: '', lines: [] }; continue }
     now.lines.push(l)
   }
   end()
+  if (over.length) add(HEAD.exec(over.at(-1))?.[2] ?? '', over)
   return parts
+}
+/** What of a later version is to be looked at, against an earlier one: `look`, the parts that are new, changed or were held then ({ i, why });
+ *  `gone` and `moved`, by title. `held`, the marks of the parts held then. The parts moved are the fewest that explain the new order. */
+export function changedSince(was, now, held = new Set()) {
+  const places = new Map()
+  was.forEach((p, i) => places.set(p.mark, [...(places.get(p.mark) ?? []), i]))
+  const from = now.map((p) => places.get(p.mark)?.shift() ?? null), left = was.filter((_, i) => !from.includes(i)), look = []
+  now.forEach((p, i) => {
+    if (from[i] !== null) { if (held.has(p.mark)) look.push({ i, why: 'held then' }); return }
+    const at = left.findIndex((x) => x.title === p.title)
+    if (at >= 0) left.splice(at, 1)
+    look.push({ i, why: at >= 0 ? 'changed' : 'new' })
+  })
+  // the longest run of parts that still follow one another as they did; what is not in it has moved
+  const kept = now.flatMap((_, i) => from[i] === null ? [] : [i]), run = kept.map(() => [])
+  kept.forEach((i, k) => { for (let j = 0; j < k; j++) if (from[kept[j]] < from[i] && run[j].length > run[k].length) run[k] = run[j]; run[k] = [...run[k], i] })
+  const still = run.reduce((a, x) => x.length >= a.length ? x : a, [])
+  return { look, gone: left.map((p) => p.title), moved: kept.filter((i) => !still.includes(i)).map((i) => now[i].title) }
 }
 
 /* ---------- the rulings beside a part ---------- */
@@ -55,22 +75,236 @@ const TO = /\b(?:narrows|replaces|restates|changes|widens|amends|sets aside|answ
 const idsIn = (t) => t.match(/\bD\d+\b/g) ?? []
 /** The rulings a row says changed it (`by`), and those it says it changes (`to`). */
 export const changedIn = (row) => ({ by: [...new Set([...String(row).matchAll(BY)].flatMap((m) => idsIn(m[1])))], to: [...new Set([...String(row).matchAll(TO)].flatMap((m) => idsIn(m[1])))] })
-/** Which rulings hang together: id → the others that changed it or that it changed, whichever of the two rows says so. On 27 Dec the plan
- *  named D4590, and D4248's row alone said that D4590 had narrowed it: the ruling the plan missed. */
+/** id → the rulings that changed it, whichever of the two rows says so. */
+export function changersOf(rows) {
+  const all = new Map(), put = (id, by) => { if (id === by) return; if (!all.has(id)) all.set(id, new Set()); all.get(id).add(by) }
+  for (const { id, body } of rows) { const { by, to } = changedIn(body); for (const x of by) put(id, x); for (const x of to) put(x, id) }
+  return all
+}
+/** Which rulings hang together: id → the others that changed it or that it changed. On 27 Dec the plan named D4590, and D4248's row alone
+ *  said that D4590 had narrowed it: the ruling the plan missed. */
 export function tiesOf(rows) {
-  const ties = new Map(), tie = (a, b) => { if (a === b) return; if (!ties.has(a)) ties.set(a, new Set()); ties.get(a).add(b) }
-  for (const { id, body } of rows) { const { by, to } = changedIn(body); for (const x of [...by, ...to]) { tie(id, x); tie(x, id) } }
+  const ties = new Map(), tie = (a, b) => { if (!ties.has(a)) ties.set(a, new Set()); ties.get(a).add(b) }
+  for (const [id, by] of changersOf(rows)) for (const x of by) { tie(id, x); tie(x, id) }
   return ties
 }
-export const FOUND = 6
-/** What stands beside a part: { named, tied, found, lost }. `has(id)`, is there such a live row; `search(text)`, ids, the nearest first. */
+/** So many rulings nearest by words are shown beside a part. One named that hangs together with more than `MANY` (8 of 2,738 do) lists them. */
+export const FOUND = 6, MANY = 10
+/** What stands beside a part: { named, tied, many, found, lost }. `has(id)`, is there such a live row; `search(text)`, ids, the nearest first.
+ *  A line is owed for each of `named` and `tied`, for none of the others. `lost`: named, and no live ruling. */
 export function beside(part, { ties, has, search }) {
-  const named = part.ids.filter(has), tied = [...new Set(named.flatMap((d) => [...(ties.get(d) ?? [])]))].filter((d) => has(d) && !named.includes(d))
-  return { named, tied, found: search(part.text).filter((d) => !named.includes(d) && !tied.includes(d)).slice(0, FOUND), lost: part.ids.filter((d) => !has(d)) }
+  const named = part.ids.filter(has), its = named.map((id) => ({ id, ties: [...(ties.get(id) ?? [])].filter(has) })), many = its.filter((x) => x.ties.length > MANY)
+  const tied = [...new Set(its.filter((x) => !many.includes(x)).flatMap((x) => x.ties))].filter((d) => !named.includes(d))
+  return { named, tied, many, found: search(part.text).filter((d) => !named.includes(d) && !tied.includes(d)).slice(0, FOUND), lost: part.ids.filter((d) => !has(d)) }
 }
-
-/* ---------- the order for the helper that goes through a plan ---------- */
-/** One order holds this many letters of his rulings at most; a plan with more goes to two helpers or more, each with parts of its own. */
-export const ROOM = 170e3
 /** Of a ruling's row, what it means and what changed it: his words and where it lives are left to the command that prints the row. */
 export const meaning = (row) => { const c = String(row).split(' | '); return (c.length > 4 ? c.slice(3, -1).join(' | ') : c.slice(3).join(' | ') || String(row)).trim() }
+
+/* ---------- the checker's order ---------- */
+/** One order holds this many letters at most, parts and rulings together. */
+export const ROOM = 170e3
+/** Which files, or parts of a file, share an order: as few orders as hold them. `fits(files)`, do these go into one? A file too large for one
+ *  by itself is split by its parts, in orders of its own to begin with; a part too large for one stands alone. */
+export function shareOut(files, fits) {
+  const orders = [], add = (f) => { const at = orders.find((o) => fits([...o, f])); if (at) at.push(f); else orders.push([f]) }
+  for (const f of files) {
+    if (fits([f])) { add(f); continue }
+    let part = null
+    for (const p of f.parts) {
+      if (part && fits([{ ...f, parts: [...part.parts, p] }])) part.parts.push(p)
+      else orders.push([part = { ...f, parts: [p] }])
+    }
+  }
+  return orders
+}
+const FIRST = 'Check these orders before anyone starts on them', LAST = 'This is the last line of the order'
+const EDGE = new RegExp(`(${FIRST}|${LAST}) \\((C-[0-9a-f]{8})\\)`, 'g')
+/** The ends of checker's orders this text holds: what a helper was given to read, however it opened it. */
+export const edgesIn = (text) => text.includes(FIRST) || text.includes(LAST) ? [...text.matchAll(EDGE)].map((m) => `${m[2]} ${m[1] === FIRST ? 'first' : 'last'}`) : []
+/** The orders of which both ends were seen, in the order the reading was finished. */
+export const wholeOf = (edges) => {
+  const done = []
+  edges.forEach((e, n) => { const o = e.split(' ')[0]; if (!done.includes(o) && ['first', 'last'].every((x) => edges.slice(0, n + 1).includes(`${o} ${x}`))) done.push(o) })
+  return done
+}
+const list = (xs) => xs.length ? xs.join(', ') : 'none'
+/** The checker's whole order: { mark, text, owed }, `owed` the rulings each part owes a line for. `files`: { v, name, copy, first, of, parts:
+ *  [{ i, title, text, why, beside }], base, gone, moved, before }: a part's number is its place in the file, behind the files before it (`first`).
+ *  Of a ruling: `rule(id)`, its rule in a line; `mean(id)`, all it means; `by(id)`, what changed it; `dead(id)`, its row where it is archived. */
+export function checkOrder({ files, script, rule, mean, by, dead }) {
+  const cmd = `node "${script}"`, shown = new Set(), owed = {}, MARK = '\u0000'
+  const ruling = (d, how) => shown.has(d) ? [] : (shown.add(d), [`#### ${d} (${how})`, ...(by(d).length ? [`Changed by ${by(d).join(', ')}.`] : []), mean(d), ''])
+  const partOf = (f, p) => {
+    const u = `U${f.first + p.i + 1}`, b = p.beside, owes = [...b.named, ...b.tied], to = (d) => b.named.filter((n) => by(n).includes(d) || by(d).includes(n)), old = b.lost.filter(dead), none = b.lost.filter((d) => !dead(d))
+    if (owes.length) owed[u] = owes
+    return [
+      `### ${u}${p.why ? ` (${p.why})` : ''}: ${p.title}`, `<<< ${u} begins`, p.text, `>>> ${u} ends`, '',
+      owes.length ? `**${u} owes a line for each of: ${owes.join(', ')}.** Named: ${list(b.named)}. Tied to those: ${list(b.tied)}.` : `${u} names no ruling: it owes no line.`,
+      ...(old.length ? [`Named, but archived, so not in force: ${old.join(', ')}.`] : []), ...(none.length ? [`Named, but no ruling of that number is known here: ${none.join(', ')}.`] : []),
+      ...b.many.map((x) => `${x.id} hangs together with ${x.ties.length} others, no line owed: ${x.ties.join(', ')}.`),
+      ...(b.found.length ? ['Nearest by words, no line owed:', ...b.found.map((d) => shown.has(d) ? `- ${d}: it stands above` : (shown.add(`${d}?`), `- ${d}: ${rule(d)}`))] : []), '',
+      ...b.named.flatMap((d) => ruling(d, 'named')), ...b.tied.flatMap((d) => ruling(d, `tied to ${list(to(d))}`)),
+    ]
+  }
+  const fileOf = (f) => [
+    `## ${f.name}, version ${f.v}`, `The whole file, as whoever starts on it will read it: ${f.copy}`,
+    ...(f.base ? [`An earlier version, ${f.base.v}, was gone through whole${f.base.copy ? ` (${f.base.copy})` : ''}. Here stand only the parts that are new, changed or were held since. Read the whole file first: a changed setup or short form may alter what an unchanged part should expect, and such a part is yours to speak of too, by its place in the file (U${f.first + 1} is its first part, U${f.first + f.of} its last).`]
+      : f.parts.length < f.of ? ['Its other parts are with another helper. Read them in the file for the state they set; no line is owed for them.'] : []),
+    ...(f.gone.length ? [`Taken away since, so ask what rested on it: ${f.gone.map((t) => `"${t}"`).join(', ')}.`] : []), ...(f.moved.length ? [`Moved since, so ask what now stands before it: ${f.moved.map((t) => `"${t}"`).join(', ')}.`] : []),
+    ...(f.before.length ? ['What was held before, for you to look for; it binds you to nothing:', ...f.before.map((t) => `- ${t}`)] : []), '',
+    ...f.parts.flatMap((p) => partOf(f, p)),
+  ]
+  const body = files.flatMap(fileOf), marks = files.map((f) => f.v)
+  const text = [
+    `# ${FIRST} (${MARK})`, '',
+    'By his rule (D4640) no walker starts on an order, and no risky build on a plan, until a helper that did not write it has cleared that very version against his rulings. **You are that helper.** What it expects are claims, not findings: such orders have sent correct behaviour back to him as faults. Change nothing, start nobody. Thinking level high.', '',
+    'For each part, in this order:',
+    '1. **The presses, before what is expected.** Write down what stands just before each read or press: who is signed in, which squadron is picked, what he changed or undid on another squadron and has not put back, which window is open with what typed in it, and what this press itself takes back or closes. Earlier steps, the world and the short forms count.',
+    '2. **Each ruling beside the part, named and tied alike.** Read its rule to the full stop: what does it make the screen show in that state? A ruling that narrows another leaves the rest of the other standing.',
+    '3. **Its conditions.** Where a rule says only, when, unless, once or "that would", name the step, or the ruling\'s words, that make it true here. A condition neither shows is not met by a likely guess: that is PRESS.',
+    '4. **Only then the expected answer:** compare, word for word where the screen\'s words are given.',
+    `5. Search once yourself (\`${cmd} near "<words>"\`) for a ruling nobody named. A ruling's whole row, his own words with it: \`${cmd} row D<n>\`.`, '',
+    'Where a source the order names and a ruling differ, the ruling wins. An order that sends its walker to another file for a scenario or an expected answer: HOLDS.', '',
+    'This order is long: read it page by page to its last line, for your word counts only if your own log shows both ends of it. Each ruling stands once, under the first part it is beside.', '',
+    '**Your report:** a line for each expected answer, by part and step, and at least one for every named and tied ruling of the part:',
+    '`U12 AGREES D4590 "<six or more of the ruling\'s words>": step 7`', '`U12 BREAKS D4248 "<its words>": steps 2 to 6 should read …`', '`U12 PRESS D3413 "<the condition\'s words>": step 2, press … and see whether …`', '`U12 APART D148: <what it rules, and why no answer here rests on it>`',
+    'Then for each file, alone on its line, `CLEARS V-…` or `HOLDS V-…: <what must change or be pressed>`. One BREAKS or PRESS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.', '',
+    ...body,
+    '## Now your report', `The lines, as said at the top: ${Object.keys(owed).length ? Object.entries(owed).map(([u, ds]) => `${u}: ${ds.join(', ')}`).join('; ') : 'none is owed'}. A program reads them: an exact copy of a ruling's words behind AGREES and BREAKS, an ellipsis where you leave some out.`,
+    'Then one of the two for each file, alone on its line, exactly so:', ...marks.flatMap((v) => [`    CLEARS ${v}`, `    HOLDS ${v}: <what must change or be pressed>`]),
+    'And as the very last line `FINDS: none`: that form is for faults of the app itself, and what you hold an order for is none. If you did come upon one, a FIND line for it instead.', '',
+    `${LAST} (${MARK})`, '',
+  ].join('\n')
+  const its = `C-${mark(text).slice(0, 8)}`
+  return { mark: its, text: text.replaceAll(MARK, its), owed }
+}
+
+/* ---------- the two sentences a start begins with ---------- */
+const LEAD = 'You check an order before anyone starts on it. Your whole order is the file ', DO = ': read it whole and do it.'
+/** The words that start a checker, or send it on; a plan's second reader has the chat's own brief behind them. */
+export const startChecker = (path) => `${LEAD}${path}${DO} Thinking level high.`
+/** The mark of the checker's order a prompt is to do, or null: the prompt BEGINS with the program's own sentence. A helper told to mend a plan
+ *  may be shown that sentence further down. */
+export const checkerOf = (prompt) => { const t = String(prompt ?? '').trimStart(), end = t.indexOf(DO); return t.startsWith(LEAD) && end > 0 ? /^(?:(?!\.md\b).)*[\\/]plan-orders[\\/](C-[0-9a-f]{8})\.md$/.exec(t.slice(LEAD.length, end))?.[1] ?? null : null }
+/** A walker's whole instruction. A run fact (the commit, a port, a folder) holds no space, so that no step fits there. */
+export const startWalker = (copy) => `You are walker <name>. Your whole order is the file ${copy}${DO} Run facts: <name=value ...>. Thinking level high.`
+
+/* ---------- a checker's report ---------- */
+const count = (t) => String(t).split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length
+const letters = (t) => String(t).normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')
+export const SIX = 6
+/** Do these words stand in one of these rows? By letters and figures alone; an ellipsis parts them, and every piece must stand in the same row. */
+export function quoteStands(rows, quote) {
+  const pieces = String(quote).split(/…|\.{3,}/).map(letters).filter(Boolean)
+  return count(quote) >= SIX && pieces.length > 0 && rows.some((r) => { const all = letters(r); return pieces.every((p) => all.includes(p)) })
+}
+const CITED = /^\s*(?:(?:[-*•]|\d+[.)])\s+)*>/, bare = (l) => l.replace(/[*`|]/g, ' ').replace(/^\s*(?:(?:[-•+]|\d+[.)])\s+)*/, '').replace(/\s+/g, ' ').trim()
+const LINE = /^U(\d+)\b(.{0,40}?)\b(AGREES|BREAKS|PRESS|APART)\b\s*(.*)$/, IDS = /^(D\d+(?:(?:,\s*and\s+|,\s*|\s+and\s+)D\d+)*)\s*(.*)$/, WORD = /^(CLEARS|HOLDS) (V-[0-9A-Fa-f]{8})\b(.*)$/
+/** What stands between quotation marks at the head of a line's tail: every reading of where it ends, for a ruling's words may hold quotation
+ *  marks of their own; first the likeliest, which ends before a colon or the line's end. */
+function quotesIn(tail) {
+  const m = /^[\s:(–—-]*["“”]/.exec(tail)
+  if (!m) return []
+  const from = m[0].length, ends = [...tail.matchAll(/["”]/g)].map((x) => x.index).filter((i) => i > from), likely = ends.find((i) => /^\s*(?:[:.,;)]|$)/.test(tail.slice(i + 1))) ?? ends[0]
+  return [likely, ...ends.filter((i) => i !== likely)].filter((i) => i !== undefined).map((i) => tail.slice(from, i))
+}
+/** A report read: `lines`, one for each ruling a line names ({ u, says, id, tail, raw }; `id` null where it names none), and `words`, what it says
+ *  of each version ({ v, says, why, no }), HOLDS before CLEARS. A line quoted from elsewhere (">") is nobody's word. */
+export function linesIn(message) {
+  const all = String(message ?? '').split(/\r?\n/).filter((l) => !CITED.test(l)).map(bare), by = new Map()
+  const lines = all.flatMap((raw) => {
+    const m = LINE.exec(raw)
+    if (!m) return []
+    const ids = IDS.exec(m[4]), base = { u: `U${m[1]}`, n: +m[1], says: m[3], raw }
+    return ids ? idsIn(ids[1]).map((id) => ({ ...base, id, tail: ids[2] })) : [{ ...base, id: null, tail: m[4] }]
+  })
+  all.forEach((l, i) => {
+    const m = WORD.exec(l)
+    if (!m) return
+    const v = m[2].replace(/^V-(.*)$/, (_, x) => `V-${x.toLowerCase()}`), was = by.get(v), held = was?.says === 'HOLDS', more = m[3].replace(/^[ .,:–—-]+/, '')
+    if (m[1] === 'HOLDS') {
+      const next = all.slice(i + 1), stop = next.findIndex((x) => WORD.test(x) || LINE.test(x) || /^FINDS?\b/.test(x))
+      by.set(v, { v, says: 'HOLDS', why: [held ? was.why : '', more || next.slice(0, stop < 0 ? 4 : Math.min(4, stop)).filter(Boolean).join(' ')].filter(Boolean).join(' | '), no: null })
+    } else if (!held) by.set(v, { v, says: 'CLEARS', why: '', no: more ? `CLEARS stands alone on its line; if anything must change first, write HOLDS ${v}: <what>` : null })
+  })
+  return { lines, words: [...by.values()] }
+}
+/** A report held against the order it does: `words`, what it comes to for each file ({ v, says, why, held, lacks }), and `problems`, all that is to
+ *  be put right. One BREAKS or PRESS makes a CLEARS a HOLDS. `held`, the parts it holds; `lacks`, what is wrong for that file alone.
+ *  `stands(id, quote)`, do these words stand in that ruling? */
+export function judged({ said, order, stands }) {
+  const fileOf = (l) => order.files.find((f) => l.n > f.first && l.n <= f.first + f.of), holds = (l) => l.says === 'BREAKS' || l.says === 'PRESS'
+  const stray = said.lines.filter((l) => !fileOf(l)), problems = [...new Set(stray.map((l) => l.u))].map((u) => `${u}: no part of your order has that number`)
+  for (const { v } of said.words) if (!order.files.some((f) => f.v === v)) problems.push(`"${v}": no file of your order has that mark; copy it from the order`)
+  const wrong = ({ u, says, id, tail }) => {
+    if (id === null) return null
+    if (says === 'APART') return count(tail) < 3 ? `${u} APART ${id}: say what it rules and why no answer here rests on it` : null
+    const quotes = quotesIn(tail), long = count(quotes[0] ?? '') >= SIX
+    if (quotes.some((q) => stands(id, q)) || (says === 'PRESS' && !long)) return null
+    return long ? `${u} ${says} ${id}: its quotation does not stand in that ruling: "${cut(quotes[0], 120)}"` : `${u} ${says} ${id}: it needs six words or more of the ruling itself, in quotation marks straight behind ${id}`
+  }
+  const words = order.files.flatMap((f) => {
+    const lines = said.lines.filter((l) => fileOf(l) === f), word = said.words.find((x) => x.v === f.v), hold = [...lines, ...stray].filter(holds), lacks = []
+    if (!word) lacks.push(`There is no word on ${f.v}: \`CLEARS ${f.v}\` or \`HOLDS ${f.v}: <what>\`, alone on its line`)
+    if (word?.no) lacks.push(`"CLEARS ${f.v}": ${word.no}`)
+    for (const i of f.given) { const u = `U${f.first + i + 1}`, none = (order.owed[u] ?? []).filter((d) => !lines.some((l) => l.u === u && l.id === d)); if (none.length) lacks.push(`${u}: no line for ${none.join(', ')}`) }
+    lacks.push(...lines.map(wrong).filter(Boolean))
+    problems.push(...lacks)
+    const says = hold.length ? 'HOLDS' : word?.says
+    if (!says) return []
+    return [{ v: f.v, says, why: says === 'HOLDS' ? cut([word?.says === 'HOLDS' ? word.why : '', ...hold.map((l) => l.raw)].filter(Boolean).join(' | '), 900) : '', held: [...new Set(hold.filter((l) => !stray.includes(l)).map((l) => l.n - f.first - 1))], lacks }]
+  })
+  return { words, problems }
+}
+/** The words a report is sent back with, once. The app may hand over only the head of a very long refusal. */
+export const sendBack = (problems) => `PLAN GATE (his D4640): your report is not delivered yet. What it lacks:\n${problems.slice(0, 40).map((p) => `  ${cut(p, 220)}`).join('\n')}${problems.length > 40 ? `\n  and ${problems.length - 40} more` : ''}\n` +
+  'Look again at what is named here, do not only add the words. Then send the whole report again, every line of it: what is not in it is not read. It goes through the next time whatever it holds, but a file whose lines still lack something stays unchecked.'
+
+/* ---------- where a version stands ---------- */
+// The store keeps what was seen ({ seen, file, copy, parts }), ordered ({ order, files, owed }) and said ({ says, v, agent, order, run, held, lacks }),
+// never what that amounts to: it is worked out anew each time, by which line came first.
+const partsIn = (order, v) => order?.files.find((f) => f.v === v)
+/** What was said of a version, in order, each with why it does not count (`no`), and what it spoke of: `given`, the parts its order held; `cover`,
+ *  those and the ones that order had left standing since an earlier version. Missing proof is no proof: with no log a word does not count. */
+function saidOf(lines, v) {
+  const orders = new Map(lines.filter((l) => l.order && l.files).map((l) => [l.order, l])), at = new Set(lines.filter((l) => l.seen === v).map((l) => l.file))
+  const its = new Set(lines.filter((l) => l.seen && at.has(l.file)).flatMap((l) => [l.file, l.copy?.toLowerCase()])), said = lines.filter((l) => l.says && l.v === v)
+  const why = (l) => !l.run ? 'its own log could not be read, and missing proof is no proof'
+    : l.run.fork ? 'it is a copy of the chat itself'
+      : !orders.has(l.run.order) ? 'its first instruction did not begin with the checker\'s sentence, so it may have made the file'
+        : said.some((x) => x.agent === l.agent && x.run?.wrote.some((p) => its.has(p) || its.has(p.toLowerCase()))) ? 'it wrote the file itself'
+          : !partsIn(orders.get(l.order), v) ? 'its log does not show the first and the last line of a checker\'s order for this version'
+            : l.lacks?.length ? `its report lacked something still: ${cut(l.lacks.join('; '), 300)}` : null
+  return said.map((l) => { const f = partsIn(orders.get(l.order), v); return { ...l, no: why(l), given: f?.given ?? [], cover: [...(f?.given ?? []), ...(f?.skip ?? [])] } })
+}
+/** Where a version stands: `cleared`, by a helper for every part and held by none; `by`, those who cleared it or some of it; `standing`, those who
+ *  hold it, each by its last word; `earlier`, what was held of the file's other versions; `uncounted`, the CLEARS that do not count; `left`, the
+ *  parts nobody has cleared; `unread`, those of which no helper that counts has spoken; `holds`, every objection not taken back. The rule is the
+ *  page check's own (`clearance`): an objection holds, whoever makes it, and only its own helper takes it back, by clearing the parts it held. */
+export function standsOf(lines, v) {
+  const all = [...new Set(lines.filter((l) => l.seen).map((l) => l.seen))].flatMap((x) => {
+    const open = new Map()
+    return saidOf(lines, x).map((l) => {
+      const mine = open.get(l.agent) ?? []
+      if (l.says === 'HOLDS') { open.set(l.agent, [...mine, l]); return { ...l, open } }
+      const rest = l.no ? mine : mine.filter((h) => !h.given.every((i) => l.cover.includes(i)))
+      open.set(l.agent, rest)
+      return { ...l, open, stays: l.no ?? (rest.length ? 'it held this version over other parts, and has not cleared those' : null) }
+    })
+  })
+  const page = [...lines.filter((l) => l.seen).map((l) => ({ want: l.seen, of: [l.file], paths: [], ids: [] })), ...all.map((l) => ({ says: l.says, mark: l.v, agent: l.agent, why: l.why, order: l.order, ...(l.stays ? { no: l.stays } : {}) }))]
+  const its = all.filter((l) => l.v === v), clears = its.filter((l) => l.says === 'CLEARS' && !l.no), places = (lines.findLast((l) => l.seen === v)?.parts ?? []).map((_, i) => i), c = clearance(page, { want: v })
+  const left = places.filter((i) => !clears.some((l) => l.cover.includes(i))), unread = places.filter((i) => !its.some((l) => !l.no && l.given.includes(i)))
+  return { cleared: places.length > 0 && !left.length && !c.standing.length, by: [...new Set(clears.map((l) => l.agent))], standing: c.standing, earlier: c.earlier, uncounted: c.uncounted, left, unread, holds: [...(its[0]?.open.values() ?? [])].flat() }
+}
+/** What a new version of a file is compared with: { v, copy, parts, held }, the newest other version of the same file of which helpers that count
+ *  spoke part by part, all of it; `held`, the marks of the parts held then or in any version since. Null: the whole file is read. */
+export function baseOf(lines, v, file) {
+  const seen = lines.filter((l) => l.seen && l.file === file), versions = [...new Set(seen.map((l) => l.seen).reverse())].filter((x) => x !== v), held = new Set()
+  for (const x of versions) {
+    const { unread, holds } = standsOf(lines, x), { parts, copy } = seen.findLast((l) => l.seen === x)
+    for (const h of holds) for (const i of h.held ?? []) if (parts[i]) held.add(parts[i][0])
+    if (parts.length && !unread.length) return { v: x, copy, parts: parts.map(([m, title]) => ({ mark: m, title })), held }
+  }
+  return null
+}

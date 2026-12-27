@@ -1,0 +1,196 @@
+// [PLAN-GATE], his D4640: no walker starts on an order, and no risky build on a plan, that no fresh helper has held against his rulings.
+// The rules (plan-gate-lib.mjs) by themselves, then the commands and the hand-back (plan-gate.mjs) in a pretend PC (world.mjs): a chat, its
+// helpers' logs, and what they hand back. The rulings are the real ones that three wrong answers of 27 Dec 26 went against, cut short.
+// Run: node --test raptor-port/scripts/plan-gate.test.mjs
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import * as P from './plan-gate-lib.mjs'
+
+/* ---------- a plan, and the rulings beside it ---------- */
+const row = (id, meaning, his = '*"yes to all"*') => `| ${id} | 26 Dec 26 | ${his} | ${meaning} | a page |`
+const ROWS = {
+  D4590: row('D4590', '**Changes can be undone on one squadron at a time. A real new change on a squadron ends Redo there, for every kind of change.** Narrows D4248.'),
+  D4248: row('D4248', '**— NARROWED 26 Dec 26 BY D4590: an ended change is no longer one the grey arrow points to.** **For steps elsewhere the grey arrow names the last squadron he changed: “Pick 149 to redo what you undid there.”, with “Nothing to redo.” when none is left.**'),
+  D3413: row('D3413', '**— NARROWED BY D3442: the seventeen readings.** **"Discard what you typed?" also asks at an Undo or Redo that would close the form; the Input window asks at one change.**'),
+  D3442: row('D3442', '**Discard at an Undo closes only what that Undo would close; search boxes never count.**'),
+}
+const PLAN = ['# Walk order W1', '', 'You are one walker of a live walk. All is demo data.', '', '## The world', 'PICK 149: the picker at the top left, then 149.', '',
+  '## Your scenarios', '', '**11. A new change ends Redo there** · Saber', '- Presses: PICK 149, a note, Undo it. PICK 142, a note, Undo, another note. REST on Redo.', '- EXPECTED (D4590): grey, "Nothing to redo."', '',
+  '**15. Typed words in the way** · Saber', '- Presses: "+ Input", a remark. Press Undo.', '- EXPECTED: the question stands (D3413).', ''].join('\n')
+const rowsOf = Object.entries(ROWS).map(([id, body]) => ({ id, body })), ties = P.tiesOf(rowsOf), has = (d) => Object.hasOwn(ROWS, d)
+const beside = (part, more = {}) => P.beside(part, { ties, has, search: () => ['D3442', 'D4590'], ...more })
+
+test('a plan is cut at its headings and its numbered scenarios; what stands under "Progress" is a part like any other', () => {
+  assert.deepEqual(P.partsOf(PLAN).map((p) => `${p.name} ${p.title}`), ['U1 Walk order W1', 'U2 The world', 'U3 11. A new change ends Redo there · Saber', 'U4 15. Typed words in the way · Saber'])
+  assert.deepEqual(P.partsOf('# A\nfirst\n## Progress\nstep 3 should read "Nothing to redo."\n## B\nlast').map((p) => p.title), ['A', 'Progress', 'B'])
+})
+test('every word of a plan stands in a part: a heading with nothing under it goes with what follows, or stands by itself at the end', () => {
+  const one = P.partsOf('# A\nx\n## Not built\n### 1\ny'), two = P.partsOf('# A\nx\n## Your scenarios\n### 1\ny')
+  assert.equal(one.length, 2); assert.match(one[1].text, /Not built/); assert.notEqual(one[1].mark, two[1].mark); assert.equal(one[0].mark, two[0].mark)
+  assert.deepEqual(P.partsOf('# A\nx\n## The end').map((p) => p.title), ['A', 'The end'])
+  assert.deepEqual(P.partsOf('---\n\n---'), [])
+})
+test('beside a part: what it names, what hangs together with that, the nearest by words; an archived one it names is said to be so', () => {
+  const [, , eleven, fifteen] = P.partsOf(PLAN)
+  assert.deepEqual(beside(eleven), { named: ['D4590'], tied: ['D4248'], many: [], found: ['D3442'], lost: [] })
+  assert.deepEqual(beside(fifteen).tied, ['D3442'])
+  assert.deepEqual(beside({ ids: ['D1', 'D4590'], text: '' }).lost, ['D1'])
+})
+test('a ruling with more than ten ties lists them and owes a line for none; one tied by way of another is still owed', () => {
+  const hub = Array.from({ length: 11 }, (_, i) => `D${900 + i}`), all = new Set(['D50', 'D51', ...hub]), t = P.tiesOf([...hub.map((id) => ({ id, body: 'Narrows D50.' })), { id: 'D51', body: 'Narrows D900.' }])
+  const b = P.beside({ ids: ['D50', 'D51'], text: '' }, { ties: t, has: (d) => all.has(d), search: () => [] })
+  assert.deepEqual(b.many, [{ id: 'D50', ties: hub }]); assert.deepEqual(b.tied, ['D900'])
+})
+
+/* ---------- a version, and what changed since another ---------- */
+test('a version is known by its words: spaces and line ends are nothing, one word is another version', () => {
+  assert.match(P.versionOf(PLAN), /^V-[0-9a-f]{8}$/)
+  assert.equal(P.versionOf(PLAN.replace(/\n/g, '\r\n') + '\n\n'), P.versionOf(PLAN)); assert.notEqual(P.versionOf(PLAN.replace('REST', 'Rest')), P.versionOf(PLAN))
+})
+const parts = (...ts) => ts.map((t) => ({ title: t.split(':')[0], mark: t }))
+test('against an earlier version: new, changed and held parts are looked at; those taken away or moved are named', () => {
+  const was = parts('a:1', 'b:1', 'c:1', 'd:1', 'e:1'), now = parts('a:1', 'd:1', 'b:2', 'c:1', 'f:1')
+  assert.deepEqual(P.changedSince(was, now, new Set(['c:1'])), { look: [{ i: 2, why: 'changed' }, { i: 3, why: 'held then' }, { i: 4, why: 'new' }], gone: ['e'], moved: ['d'] })
+  assert.deepEqual(P.changedSince(was, was), { look: [], gone: [], moved: [] })
+})
+test('the same part a second time is a new one; two parts of one title are each told from their own', () => {
+  assert.deepEqual(P.changedSince(parts('a:1', 'b:1'), parts('a:1', 'b:1', 'a:1')).look, [{ i: 2, why: 'new' }])
+  assert.deepEqual(P.changedSince(parts('a:1', 'a:2'), parts('a:1', 'a:3')), { look: [{ i: 1, why: 'changed' }], gone: [], moved: [] })
+})
+
+/* ---------- the checker's order ---------- */
+const V = P.versionOf(PLAN), CMD = 'C:/x/ask-gate.mjs'
+const filed = (more = {}) => { const all = P.partsOf(PLAN); return { v: V, name: 'W1.md', copy: `C:/store/plan-orders/${V}.md`, first: 0, of: all.length, base: null, gone: [], moved: [], before: [], parts: all.map((p, i) => ({ ...p, i, why: null, beside: beside(p) })), ...more } }
+const RULES = { rule: (d) => `the rule of ${d}`, mean: (d) => P.meaning(ROWS[d]), by: (d) => [...(P.changersOf(rowsOf).get(d) ?? [])], dead: () => null }
+const written = (files = [filed()]) => P.checkOrder({ files, script: CMD, ...RULES })
+test('the order: its own mark on its first and its last line, each part whole, each ruling once with what changed it, both verdicts', () => {
+  const o = written(), lines = o.text.trimEnd().split('\n')
+  assert.match(o.mark, /^C-[0-9a-f]{8}$/); assert.ok(lines[0].includes(o.mark)); assert.ok(lines.at(-1).includes(o.mark))
+  assert.deepEqual(P.edgesIn(JSON.stringify(o.text)), [`${o.mark} first`, `${o.mark} last`])
+  assert.ok(o.text.includes('PICK 142, a note, Undo, another note. REST on Redo.')); assert.ok(o.text.includes(`CLEARS ${V}`)); assert.ok(o.text.includes(`HOLDS ${V}: <`))
+  assert.equal(o.text.split('For steps elsewhere the grey arrow names').length, 2)   // once, whole
+  assert.match(o.text, /#### D4248[^\n]*tied to D4590/); assert.match(o.text, /#### D4248[\s\S]{0,200}Changed by D4590/)
+  assert.deepEqual(o.owed, { U3: ['D4590', 'D4248'], U4: ['D3413', 'D3442'] })
+  assert.equal(written().mark, o.mark)   // the same look asked for twice is one order
+})
+test('the order says what the design has it say: presses first, conditions, the ruling wins, an order that points elsewhere is held, and the app\'s own form at its end', () => {
+  const { text } = written()
+  for (const x of ['**You are that helper.**', '**The presses, before what is expected.**', '**Each ruling beside the part, named and tied alike.**', 'A condition neither shows is not met by a likely guess: that is PRESS.', 'the ruling wins', 'sends its walker to another file for a scenario or an expected answer: HOLDS',
+    'One BREAKS or PRESS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.', 'FINDS: none', `node "${CMD}" near`, `C:/store/plan-orders/${V}.md`]) assert.ok(text.includes(x), x)
+})
+test('the order of a later version holds the parts to look at alone, names what was taken away or moved, and what was held before', () => {
+  const all = P.partsOf(PLAN), o = written([filed({ base: { v: 'V-00000001', copy: null }, gone: ['The setup'], moved: ['The world'], before: ['Helper aaaaaaa held V-00000001: "steps 2 to 6"'], parts: [{ ...all[2], i: 2, why: 'changed', beside: beside(all[2]) }] })])
+  assert.ok(!o.text.includes('Typed words in the way')); assert.match(o.text, /U3 \(changed\)/)
+  for (const x of ['The setup', 'The world', 'steps 2 to 6', 'V-00000001']) assert.ok(o.text.includes(x), x)
+  assert.deepEqual(Object.keys(o.owed), ['U3'])
+})
+test('files share an order while they fit; one too large for an order is split by its parts, and no part is lost', () => {
+  const part = (i, n) => ({ i, text: 'x'.repeat(n) }), file = (v, ...ns) => ({ v, parts: ns.map((n, i) => part(i, n)) }), size = (files) => files.flatMap((f) => f.parts).reduce((a, p) => a + p.text.length, 0)
+  const out = (...files) => P.shareOut(files, (fs) => size(fs) <= 100).map((fs) => fs.map((f) => `${f.v}:${f.parts.map((p) => p.i).join('')}`).join(' '))
+  assert.deepEqual(out(file('a', 40), file('b', 50), file('c', 30), file('d', 10)), ['a:0 b:0 d:0', 'c:0'])
+  assert.deepEqual(out(file('a', 10), file('b', 60, 30, 60, 30), file('c', 5)), ['a:0 c:0', 'b:01', 'b:23'])
+  assert.deepEqual(out(file('a', 500, 10)), ['a:0', 'a:1'])   // one part larger than an order stands alone
+})
+
+/* ---------- who began with the checker's sentence ---------- */
+test('a checker is known by the first words of its first instruction, and by nothing else', () => {
+  const start = P.startChecker('C:/store/plan-orders/C-12ab34cd.md')
+  assert.equal(P.checkerOf(start), 'C-12ab34cd'); assert.equal(P.checkerOf(`${start} And here is my own brief: the plan is a build plan.`), 'C-12ab34cd')
+  for (const t of [`Mend the plan. ${start}`, start.replace('plan-orders/C-12ab34cd', 'orders/P-12ab34cd'), 'You check the orders.', '', null]) assert.equal(P.checkerOf(t), null, t)
+  const w = P.startWalker('C:/store/plan-orders/V-12ab34cd.md')
+  assert.match(w, /^You are walker <name>\. Your whole order is the file C:\/store\/plan-orders\/V-12ab34cd\.md: read it whole and do it\./); assert.match(w, /Thinking level high\.$/)
+})
+test('an order counts as read when both its ends were seen, in the order the reading was finished', () => {
+  assert.deepEqual(P.wholeOf(['C-1 first', 'C-2 first', 'C-2 last', 'C-1 last']), ['C-2', 'C-1']); assert.deepEqual(P.wholeOf(['C-1 first', 'C-1 first', 'C-2 last']), [])
+})
+
+/* ---------- a report read ---------- */
+const O = { order: 'C-12ab34cd', files: [{ v: V, first: 0, of: 4, given: [0, 1, 2, 3], skip: [] }], owed: { U3: ['D4590', 'D4248'], U4: ['D3413', 'D3442'] } }
+const stands = (id, quote) => P.quoteStands(ROWS[id] ? [ROWS[id]] : [], quote)
+const GOOD = ['U3 AGREES D4590 "A real new change on a squadron ends Redo there": step 2', 'U3 APART D4248: it speaks of steps elsewhere, and none is left there', 'U4 AGREES D3413 "the Input window asks at one change": step 1', 'U4 APART D3442: no search box stands open here']
+const read = (...lines) => P.judged({ said: P.linesIn(lines.join('\n')), order: O, stands })
+const clean = (r) => { assert.deepEqual(r.problems, []); return r.words[0] }
+test('a whole report clears its file; the marks a helper puts about its lines are nothing', () => {
+  assert.equal(clean(read(...GOOD, `CLEARS ${V}`, 'FINDS: none')).says, 'CLEARS')
+  assert.equal(clean(read('| x |', ...GOOD.map((l) => `- **${l.replace(' "', '** “').replace('":', '”:')}`), `\`CLEARS ${V}.\``)).says, 'CLEARS')
+})
+test('a quotation is compared by letters and figures alone; an ellipsis parts it, and each piece must stand; six words in all', () => {
+  for (const q of ['a REAL new change, on a squadron: ends **Redo** there', 'Changes can be undone … for every kind of change', 'Changes can be ... ends Redo there']) assert.equal(stands('D4590', q), true, q)
+  for (const q of ['A real new change on a squadron ends Undo there', 'Changes can be undone … for some kinds of change', 'ends Redo there', '', '… … …']) assert.equal(stands('D4590', q), false, q)
+  assert.equal(stands('D1', 'a real new change on a squadron'), false)
+  // the ruling's own words hold quotation marks, and so may what stands behind the quotation
+  const [, two] = GOOD
+  clean(read(`U3 AGREES D4590 "A real new change on a squadron ends Redo there": the arrow reads "Nothing to redo." and stays grey`, two, 'U4 AGREES D3413 ""Discard what you typed?" also asks at an Undo": step 1', GOOD[3], `CLEARS ${V}`))
+})
+test('what a report lacks is said, each by its part: no line, a quotation that stands nowhere or is too short, none at all, no reason', () => {
+  const lacks = (...lines) => read(...lines, `CLEARS ${V}`).problems.join('\n')
+  assert.match(lacks(GOOD[0], GOOD[2], GOOD[3]), /U3[^\n]*D4248/)
+  assert.match(lacks('U3 AGREES D4590 "a new change never ends Redo on a squadron": step 2', ...GOOD.slice(1)), /U3 AGREES D4590[^\n]*does not stand/)
+  assert.match(lacks('U3 AGREES D4590 "ends Redo there": step 2', ...GOOD.slice(1)), /U3 AGREES D4590[^\n]*six words/)
+  assert.match(lacks('U3 AGREES D4590: step 2', ...GOOD.slice(1)), /U3 AGREES D4590[^\n]*six words/)
+  assert.match(lacks(GOOD[0], 'U3 APART D4248', ...GOOD.slice(2)), /U3 APART D4248[^\n]*why/)
+  assert.match(lacks(...GOOD, 'U9 AGREES D4590 "A real new change on a squadron ends Redo there": step 2'), /U9/)
+  assert.match(read(...GOOD).problems.join('\n'), new RegExp(`no word on ${V}`))
+  assert.match(read(...GOOD, `CLEARS ${V}`, 'CLEARS V-00000000').problems.join('\n'), /V-00000000/)
+  assert.match(lacks('> ' + GOOD[0], ...GOOD.slice(1)), /U3[^\n]*D4590/)   // a line quoted from elsewhere is nobody's word
+})
+test('one BREAKS or PRESS holds the file, whatever its last line says, with or without a ruling; so does a condition behind CLEARS', () => {
+  const press = 'U4 PRESS D3413 "would close the form": step 1, press Undo and see whether the window closes'
+  const w = clean(read(GOOD[0], GOOD[1], press, GOOD[3], `CLEARS ${V}`)); assert.equal(w.says, 'HOLDS'); assert.deepEqual(w.held, [3]); assert.match(w.why, /press Undo and see/)
+  assert.equal(clean(read(...GOOD, 'U3 PRESS: no ruling says what the arrow reads after a reload', `CLEARS ${V}`)).says, 'HOLDS')
+  assert.match(read(GOOD[0], GOOD[1], 'U4 PRESS D3413 "the form is always closed by any Undo": step 1', GOOD[3], `HOLDS ${V}: x`).problems.join(), /does not stand/)   // six words or more must stand
+  assert.equal(read(...GOOD, press).words[0].says, 'HOLDS')   // no last line at all: still held
+  const c = read(...GOOD, `CLEARS ${V}, once step 2 is mended`); assert.equal(c.problems.length, 1); assert.ok(c.words[0].lacks.length)
+  assert.equal(read(...GOOD, `HOLDS ${V}: it sends its walker elsewhere`, `CLEARS ${V}`).words[0].says, 'HOLDS')
+})
+test('a report on two files: what one lacks is not held against the other, and a part that was not given may still be spoken of', () => {
+  const two = { ...O, files: [{ v: V, first: 0, of: 4, given: [2], skip: [0, 1, 3] }, { v: 'V-00000002', first: 4, of: 2, given: [0, 1], skip: [] }], owed: { U3: ['D4590'], U5: ['D3442'] } }
+  const r = P.judged({ said: P.linesIn([GOOD[0], 'U4 BREAKS D3413 "the Input window asks at one change": the short form changed', `HOLDS ${V}: U4`, 'CLEARS V-00000002'].join('\n')), order: two, stands })
+  assert.deepEqual(r.words.map((x) => [x.v, x.says, x.held, x.lacks.length]), [[V, 'HOLDS', [3], 0], ['V-00000002', 'CLEARS', [], 1]])
+})
+
+/* ---------- where a version stands ---------- */
+const FILE = 'd:/x/w1.md', A = 'aaaaaaa1', B = 'bbbbbbb2'
+const seen = (v, file = FILE, n = 4) => ({ seen: v, file, copy: `c:/store/plan-orders/${v}.md`, parts: Array.from({ length: n }, (_, i) => [`${v}${i}`, `t${i}`]) })
+const order = (o, v, given = [0, 1, 2, 3], skip = []) => ({ order: o, files: [{ v, first: 0, of: 4, given, skip }], owed: {} })
+const run1 = (o, more = {}) => ({ order: o, fork: false, wrote: [], ...more })
+const says = (word, v, agent, o, more = {}) => ({ says: word, v, agent, order: o, run: run1(o), why: '', held: [], ...more })
+const at = (...lines) => { const s = P.standsOf(lines, 'V-1'); return { cleared: s.cleared, by: s.by, held: s.standing.map((l) => l.agent), no: s.uncounted.map((l) => l.no), left: s.left } }
+const base = [seen('V-1'), order('C-1', 'V-1')]
+test('a version is cleared by one helper that counts, and held by any; only the one that held it takes that back', () => {
+  assert.deepEqual(at(...base), { cleared: false, by: [], held: [], no: [], left: [0, 1, 2, 3] })
+  assert.deepEqual(at(...base, says('CLEARS', 'V-1', A, 'C-1')), { cleared: true, by: [A], held: [], no: [], left: [] })
+  assert.equal(at(...base, says('CLEARS', 'V-1', A, 'C-1'), says('HOLDS', 'V-1', B, 'C-1')).cleared, false)
+  assert.deepEqual(at(...base, says('HOLDS', 'V-1', A, 'C-1'), says('CLEARS', 'V-1', B, 'C-1')).held, [A])
+  assert.equal(at(...base, says('HOLDS', 'V-1', A, 'C-1'), says('CLEARS', 'V-1', A, 'C-1')).cleared, true)
+  assert.equal(at(...base, seen('V-2'), order('C-2', 'V-2'), says('CLEARS', 'V-2', A, 'C-2')).cleared, false)   // another version's pass is not its own
+})
+test('whose CLEARS does not count: no log, no checker\'s start, a copy of the chat, the one that wrote the file, an order not read whole, a report that lacked', () => {
+  const no = (more) => { const s = at(...base, says('CLEARS', 'V-1', A, 'C-1', more)); assert.equal(s.cleared, false, JSON.stringify(more)); assert.deepEqual(s.left, [0, 1, 2, 3]); return s.no.join() }
+  assert.match(no({ run: null }), /log/); assert.match(no({ run: run1(null) }), /first instruction/); assert.match(no({ run: run1('C-9') }), /first instruction/); assert.match(no({ run: run1('C-1', { fork: true }) }), /copy of the chat/)
+  assert.match(no({ run: run1('C-1', { wrote: [FILE] }) }), /wrote/); assert.match(no({ run: run1('C-1', { wrote: ['c:/store/plan-orders/v-1.md'] }) }), /wrote/)
+  assert.match(no({ order: null }), /first and the last line/); assert.match(no({ lacks: ['U3: no line for D4248'] }), /U3: no line/)
+  assert.deepEqual(at(...base, says('HOLDS', 'V-1', A, null, { run: null })).held, [A])   // an objection holds, whoever makes it
+})
+test('a file split between orders is cleared only when every one of them has cleared it', () => {
+  const split = [seen('V-1'), order('C-1', 'V-1', [0, 1]), order('C-2', 'V-1', [2, 3])]
+  assert.deepEqual(at(...split, says('CLEARS', 'V-1', A, 'C-1')), { cleared: false, by: [A], held: [], no: [], left: [2, 3] })
+  assert.equal(at(...split, says('CLEARS', 'V-1', A, 'C-1'), says('CLEARS', 'V-1', B, 'C-2')).cleared, true)
+  // the one that held its own half has not looked at it again by clearing the other
+  const half = at(...split, says('HOLDS', 'V-1', A, 'C-1'), says('CLEARS', 'V-1', A, 'C-2'), says('CLEARS', 'V-1', B, 'C-1')); assert.equal(half.cleared, false); assert.deepEqual(half.held, [A])
+})
+test('a look at what changed clears the whole version, the parts it left standing with it', () => {
+  assert.equal(at(seen('V-1'), order('C-1', 'V-1', [2], [0, 1, 3]), says('CLEARS', 'V-1', A, 'C-1')).cleared, true)
+  assert.deepEqual(at(seen('V-1'), order('C-1', 'V-1', [2], [0, 1]), says('CLEARS', 'V-1', A, 'C-1')).left, [3])
+})
+test('what a later version is compared with: the newest earlier version of the same file of which every part was spoken of, and what was held since', () => {
+  const look = [seen('V-1'), order('C-1', 'V-1'), says('HOLDS', 'V-1', A, 'C-1', { held: [2] })], based = (lines, v = 'V-3', file = FILE) => { const b = P.baseOf(lines, v, file); return b && [b.v, [...b.held].sort()] }
+  assert.deepEqual(based(look), ['V-1', ['V-12']])
+  assert.equal(based(look, 'V-1'), null); assert.equal(based(look, 'V-3', 'd:/x/w2.md'), null)
+  // the second was looked at in part: the first stays the one to compare with, and what was held in the second is looked at again
+  const next = [...look, seen('V-2'), order('C-2', 'V-2', [2], [0, 1, 3]), says('HOLDS', 'V-2', B, 'C-2', { held: [3] })]
+  assert.deepEqual(based(next), ['V-1', ['V-12', 'V-23']])
+  assert.deepEqual(based([...look, says('CLEARS', 'V-1', A, 'C-1')]), ['V-1', []])   // taken back by its own helper
+  assert.equal(based([seen('V-1'), order('C-1', 'V-1'), says('HOLDS', 'V-1', A, 'C-1', { lacks: ['x'] })]), null)   // it did not speak of every part
+  assert.equal(based([seen('V-1'), order('C-1', 'V-1'), says('CLEARS', 'V-1', A, 'C-1', { run: null })]), null)
+})
