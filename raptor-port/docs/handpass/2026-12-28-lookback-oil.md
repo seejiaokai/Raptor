@@ -106,11 +106,20 @@ The note and the "Blocked:" line (`docs/mock/2026-12-24-lookback-questions/img/q
 and wrapping as drawn; "Give FO" does not move when the refusal comes. The refusal's letters are serif in the phone stand-in alone: Windows
 WebKit has no `system-ui`, which every such note asks for; an iPhone has it.
 
+**His PC's rows (a fresh Opus, high, 28 Dec 26, 03:55 to 04:22, 146 pictures; its report: `docs/handpass/parts/2026-12-28-lookback-oil-walk-pc.md`):** all six pass at every size: the note at its longest, with three names and with
+wide letters; the refusal with one and with two deleted; MAIN and SPARE beside their four drawings (never set beside the build before), no departure over 2 px; "1 pending" on the week and the board; the note on a turned phone, at 1536 by 700,
+at the grid's foot and in a real window at 125%; nothing left see-through after a press. The host opened four of the deciding pictures. The refusal's row pushes the boxes above it up (34 px desktop, 50 px phone); Give, Days and the window's foot stand.
+
 ## 9. Break tests
 
 ## 10. The reads (D4341: two Astra sessions, one fresh Opus)
 
 ## 11. What was found, and each disposition
+| # | Found by | What | Disposition |
+|---|---|---|---|
+| 1 | GitHub's first full run | the count's safeguard met R1-1's new mark (§13) | the test settled, no app fault |
+| 2 | PC walker, seen by the host | OLDER, not this change: on a phone's day board the words "— name —" run into the arrow of APPROVED BY | to the backlog with the closing records |
+| 3 | PC walker, seen by the host | OLDER, not this change: on a phone's day board in OIL Earn "— FCP empty —" and "— RCP empty —" break, a lone dash on a second line | to the backlog with the closing records |
 
 ## 12. Not walked, and why
 
