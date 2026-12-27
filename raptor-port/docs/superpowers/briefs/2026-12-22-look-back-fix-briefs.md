@@ -97,6 +97,13 @@ could go ahead alone and what it would cost; do not start it unasked.
 
 **Parked, his to decide, not yours (D994):** R2-2 and R5-5.
 
+## The order he set, 28 Dec 26 (to chat 615; his order of work, no ruling number, D4229) — over "held until the faster checks" in the handoff block
+- **His words:** "Anyway the multi sqn also has alot of outstanding fixes. make sure the multi sqn chat knows what we are fix and hold those things they are fixing once their checks speed job is done".
+- **As read and told to chat 618:** it does the notes' trim and the faster checks, then starts none of its multi-squadron fixes (D1, D2, C10, the rest of [MSQ-LATER-LIST] and its neighbours) until he says so.
+- **The three jobs here** may run side by side, each chat opened by him with a prompt that gives his go for that job: OIL on `claude/lookback-notes-569`, the published record on `claude/lookback-published`, accounts on `claude/lookback-accounts`.
+- **Between the three:** OIL's last step and the accounts job both write `BidPicker.tsx`, `SelectSheet.tsx` and `state/perms.ts`: OIL first, accounts after it has landed; accounts begins with its drawings and the SXO words.
+- **HANDOFF.md and OUTSTANDING.md:** nobody here edits them until chat 618 says its trim is live.
+
 ## Which faults are still there on `main` (chat 615, 28 Dec 26, about 01:45) — this one is current
 The 42 saved tests on `main` at `2dc7bd4d8d`, with the multi-squadron build (826) and the pending count (965) in it, on GitHub (runs
 52146341432 and 52146341433): 24 fail, 18 pass. Unit tests only: nothing was walked. A failing test was then held against today's code and rulings:
