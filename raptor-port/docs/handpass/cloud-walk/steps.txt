@@ -1,0 +1,1521 @@
+=== Scenario 37
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+sign-in card input #luser «»
+input #lpass type=password «***»
+button .go type=submit «Sign in»
+  signed in newman1: badge null sqn null still-login=false
+  pic 37-1-stranger.png
+select #accSqn «*Pick…|142|149»
+input #accCs «»
+input #accIni «»
+select #accSeat «*Pick…|Pilot|WSO|Personnel (ground crew)»
+select #accCat «*Pick…»
+button #accSend type=submit «Request access»
+button #accOut type=button «Sign out»
+TALON
+Request access
+
+Signed in as newman1
+
+You're not on the squadron's list yet. Tell the admins who you are and they'll give you access.
+
+SQUADRON
+Pick…
+142
+149
+DISPLAYED CALLSIGN/NAME
+INITIALS
+PILOT, WSO OR PERSONNEL
+Pick…
+Pilot
+WSO
+Personnel (ground crew)
+CAT
+Pick…
+Request access
+Sign out
+  choose #accSqn -> 149
+  press  [#accCs]
+  typed "Rocket" in #accCs
+  press  [#accIni]
+  typed "RKT" in #accIni
+  choose #accSeat -> Pilot
+  choose #accCat -> C
+  press  [#accSend]
+  pic 37-1-requested.png
+TALON
+Waiting for an admin
+ROCKET
+INITIALS
+RKT
+SEAT
+Pilot
+CAT
+C
+Request sent
+An admin approves
+You're on the schedule
+Sign out
+
+Signed in as newman1
+button #accOut type=button «Sign out»
+  press  [getByText('Sign out', { exact: true })]
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })]
+  pic 37-1-hunter-row.png
+button .adm-cat.on type=button «Users / Sign-in and roster»
+button .adm-jump.on type=button data-jump=people «People / 61»
+button .adm-jump.off type=button data-jump=others aria-disabled=true «From other squadrons / 0»
+button .adm-cat type=button «Squadrons / Places»
+button .adm-cat type=button «Squadron config / Duty, day & wave templates»
+button .adm-cat type=button «Data / Storage & cleanup»
+button .adm-cat type=button «Display / Squadron colours»
+input #accFind aria-label=Find a callsign or sign-in type=search «Hunter»
+button #accFilter type=button «Filter»
+button #accAddOpen type=button «+ Add a person»
+button .acc-main.acc-tap title=Change Hunter «Hunter / ad2 / · Pilot · CAT IP»
+input #accEdName «ad2»
+select #accEdRole aria-label=Role «Member|*Admin|Master admin»
+button .abtn.primary type=button aria-pressed=true data-line=none «None»
+button .abtn type=button aria-pressed=false data-line=view «View»
+button .abtn type=button aria-pressed=false data-line=plan «Plan»
+button #accEdSave «Save»
+button #accEdOnOff «Suspend»
+button #accEdArchive «Archive»
+button #accEdDel «Delete»
+button #accEdCancel «Cancel»
+Admin / Users / Sign-in and roster / People / 61 / From other squadrons / 0 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / USERS / Filter / + Add a person / PEOPLE · 61 / SIGN-IN / ROSTER / Hunter / ad2 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / None / View / Plan / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  press  [.acc-row [data-line="plan"]]
+  pic 37-1-hunter-plan.png
+  pic 37-1-grant-plan-a.png
+  pic 37-1-grant-plan-b.png
+  press 1-grant-plan [#accEdSave] note: "Saved"
+  press  [#sqnMenuBtn] note: "Saved"
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })] note: "Saved"
+  PICK 149: now 149
+TALON
+  pic 37-1-149.png
+Admin / Users1 / 1 waiting for access / People / 10 / From other squadrons / 2 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / USERS / Filter / + Add a person / WAITING FOR ACCESS / newman1 / asked as / Rocket / · RKT · Pilot · CAT C · 14/7 09:00 / Give access / Refuse / PEOPLE · 10 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Osprey / us9 / · Pilot · CAT A / MEMBER / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▾ / FROM OTHER SQUADRONS · 2 / Hunter142 / Pilot · CAT IP /  · admin /  · also plans 149 / Saber142 / Pilot · CAT IP /  · master admin, full access / YOU / ▸ 142 · 60 people
+  press  [#accFind] note: "Saved"
+  typed "Harrier" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Harrier' })]
+  pic 37-1-harrier.png
+button .abtn.primary data-approve=rqmrjy2hp8eixh «Give access»
+button .abtn data-decline=rqmrjy2hp8eixh «Refuse»
+button .abtn.primary data-approve=rqmrjy2hp8eixh «Give access»
+button .abtn data-decline=rqmrjy2hp8eixh «Refuse»
+input #accGiveName «»
+select #accGiveRole aria-label=Role «*Member|Admin|Master admin(off)»
+button .abtn.primary type=button aria-pressed=true data-line=none DISABLED «None»
+button .abtn type=button aria-pressed=false data-line=view DISABLED «View»
+button .abtn type=button aria-pressed=false data-line=plan DISABLED «Plan»
+button #accGive «Give sign-in»
+button #accEdArchive «Archive»
+button #accEdDel «Delete»
+button #accEdCancel «Cancel»
+  press  [#accGiveName]
+  typed "harrier1" in #accGiveName
+  choose #accGiveRole -> Admin
+  pic 37-1-harrier-admin.png
+  pic 37-1-harrier-given-a.png
+  pic 37-1-harrier-given-b.png
+  press 1-harrier-given [#accGive] note: "Harrier can sign in now"
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  pic 37-2-hunter-149.png
+  press  [#topnav [data-page="editsched"]]
+  pic 37-2-page-editsched.png
+--- editsched (149
+TALON) Jul 06 / Jul 13 / Jul 20 / Jul 27 / CAT / TYPE / QUALS / AMENDMENTS / No pending changes / No amendments published yet. / LEGEND — COLOURS & FLAGS / Monday / Jul 13 / DRAFT / 2 / Live working copy / ▾ / i / Templates / Publish day / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Osprey / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / Nothing squadron-wide yet — add notes and programme items from the scheduler board. / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLY
+  press  [#topnav [data-page="viewsched"]]
+  pic 37-2-page-viewsched.png
+--- viewsched (149
+TALON) Jul 06 / Jul 13 / Jul 20 / Jul 27 / CAT / TYPE / QUALS / LEGEND — COLOURS & FLAGS / Monday / Jul 13 / DRAFT / 2 / i / WAVE 1 / Traffic / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 07:20 / 09:40 / 11:05 / Kestrel / IP / Falcon / IW / 1B: BFM-2 / 2 TKS / Osprey / A / Heron / A / 2A: BFM-1 / 2 TKS / AREA / NORTH · SOUTH / 0940-1105 / DUTIES / NAME / START / END / PEOPLE / RMKS / 1ST WAVE / SDO / 07:00 / 15:00 / Merlin / B / UNAVAILABLE / Nil / Tuesday / Jul 14 / DRAFT / 2 / i / WAVE 1 / Traffic / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 07:20 / 09:40 / 11:05 / Merlin / B / Raven / B / 1B: BFM-3 / 2 TKS / Harrier / C / Shrike / C / 2A: BFM-2 / 2 TKS / AREA / EAS
+button .wk.wk-cal aria-label=Jump to a date title=Jump to a date «»
+button .wk data-wk=06/07/2026 «Jul 06»
+button .wk.on.todaywk data-wk=13/07/2026 «Jul 13»
+button .wk data-wk=20/07/2026 «Jul 20»
+button .wk data-wk=27/07/2026 «Jul 27»
+button .hl-gtab type=button data-hlgrp-btn=cat title=CAT filters — tap to expand «CAT»
+button .hl-gtab type=button data-hlgrp-btn=type title=Type filters — tap to expand «TYPE»
+button .hl-gtab type=button data-hlgrp-btn=quals title=Quals filters — tap to expand «QUALS»
+input #searchV aria-label=Search by name or callsign «»
+button .dinfobtn data-dayinfo=0 title=Monday — approval, AL versions, advisories «i»
+button .airbtn data-air=0|0 «Traffic»
+button .dinfobtn data-dayinfo=1 title=Tuesday — approval, AL versions, advisories «i»
+button .airbtn data-air=1|0 «Traffic»
+button .dinfobtn data-dayinfo=2 title=Wednesday — approval, AL versions, advisories «i»
+button .airbtn data-air=2|0 «Traffic»
+button .dinfobtn data-dayinfo=3 title=Thursday — approval, AL versions, advisories «i»
+button .airbtn data-air=3|0 «Traffic»
+button .dinfobtn data-dayinfo=4 title=Friday — approval, AL versions, advisories «i»
+button .airbtn data-air=4|0 «Traffic»
+button .dinfobtn data-dayinfo=5 title=Saturday — approval, AL versions, advisories «i»
+button .dinfobtn data-dayinfo=6 title=Sunday — approval, AL versions, advisories «i»
+  press  [#topnav [data-page="inputs"]]
+  pic 37-2-page-inputs.png
+--- inputs (149
+TALON) Inputs / Inputs / SANS / Medical / ‹ / JULY 2026 / › / Today / Calendar / List / Everyone / ALL AVAIL / ALL / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Osprey / Raven / Shrike / All types / All leave / LL / OL / OIL / CCL / PL / FCL / EL / CL / All medical / HL / OML / ATT C / ATT B / Upchit / All duty & commitments / Training / CSE / Meeting / Attach / Personal / Appointment / Duty / Event / OD / Other / How this works / absence / duty / MON / TUE / WED / THU / FRI / SAT / SUN / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / 17 / 18 / 19 / Gannet · Appointment / Heron · LL / 20 / 21 / 22 / 23 / 24 / 25 / 26 / 27 / 28 / 29 / 30 / 31
+button #inMemberMode type=button title=Leave, medical, duties and other commitments «Inputs»
+button #inSansMode type=button title=SANS availability — who has committed, and how many more are needed «SANS»
+button #inMedBtn type=button title=Who is medically down, owing an upchit, or upchitted «Medical»
+button #icPrev type=button aria-label=Previous month «‹»
+button .ic-mon.mjt type=button data-testid=ic-mon aria-label=July 2026 — choose the month and year «JULY 2026»
+button #icNext type=button aria-label=Next month «›»
+button #icToday type=button «Today»
+button #inCalBtn title=Calendar — a whole month at a glance aria-label=Calendar aria-pressed=true «Calendar»
+button #inListBtn title=List aria-label=List aria-pressed=false «List»
+select #inFPerson aria-label=Person «*Everyone|ALL AVAIL|ALL|Condor|Falcon|Gannet|Harrier|Heron|Kestrel|Merlin|Osprey|Raven|Shrike»
+select #inFType aria-label=Type «*All types|All leave|LL|OL|OIL|CCL|PL|FCL|EL|CL|All medical|HL|OML|ATT C|ATT B|Upchit|All duty & commitments|Training|CSE|Meeting|Attach|Personal|Appointment|Duty|Event|OD|Other»
+input #inFSearch aria-label=Search inputs type=search «»
+button #inGear type=button data-testid=in-gear title=Inputs calendar settings — the late cut-off, who may file for other people, the Calendar aria-label=Inputs calendar settings «»
+button .sc-how type=button data-testid=ib-how «How this works»
+button .abtn.ib-expand type=button data-testid=ib-expand aria-pressed=false aria-label=Show every input title=Show 
+  press  [#topnav [data-page="quals"]]
+  pic 37-2-page-quals.png
+--- quals (149
+TALON) Edit / Export to Excel / VIEWING / Pilots / WSOs / Personnel / All / + Add person / CALLSIGN/NAME▲	INITIALS	FLIGHT	CAT	SANS	SXO	MANAGEMENT	SCHEDULER	SC DAY	SC NIGHT	DAAR	NAAR	NVG	IMC	TF	REMARKS / ASSIGNED PILOTS · 5 / Condor			OOCU												OCU (ab-initio) / Harrier			CC					✓		✓		✓	✓		C · ops wingman / Kestrel			IPIP		✓		✓	✓	✓	✓	✓	✓	✓		IP · instructor pilot / Merlin			BB					✓	✓	✓	✓	✓	✓		B · 2-ship FL / Osprey			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL / CALLSIGN/NAME▲	INITIALS	FLIGHT	CAT	SANS	SXO	MANAGEMENT	SCHEDULER	SC DAY	SC NIGHT	DAAR	NAAR	NVG	IMC	TF	REMARKS / CALLSIGN/NAME▲	INITIALS	FLIGHT	CAT	SANS	SXO	MANAGEMENT	SCHEDULER	SC DAY	SC NIGHT	DAAR	NAAR	NVG	IMC	TF	REMARKS
+button #qEdit «Edit»
+button #qExport «Export to Excel»
+input #qFilter aria-label=Filter people «»
+button #qViewP aria-pressed=true «Pilots»
+button #qViewW aria-pressed=false «WSOs»
+button #qViewG aria-pressed=false «Personnel»
+button #qViewA aria-pressed=false «All»
+button #qAddToggle title=Add a new person on Admin → Users «+ Add person»
+  press  [#topnav [data-page="logic"]]
+  pic 37-2-page-logic.png
+--- logic (149
+TALON) Logic / Filter / Edit / SETTINGS / Crew rest and the working day / Crew rest / 12h / The rest a flyer needs before his day starts. The crew-rest warning and the tight crew-rest advisory move with it. / Days in a row / 6 days / A day on the programme beyond this many in a row raises the red break-day warning. / Long work day / 12h / A longer day, first commitment to last, shows the grey long-day note. / Default rally before take-off / 3h / An empty R box, a formation's rally, suggests a time this long before take-off, and "+ In-time" fills in that same time. When no in-time or rally is entered, a flyer's day starts at that time: his long day, OIL and Insights hours count from it. The tight cr
+input #lgSearch aria-label=Search the rules «»
+button #lgFilterBtn type=button «Filter»
+button #lgEdit type=button «Edit»
+button .lgval.lgdoor type=button data-lgopen=inputs aria-label=Inputs late cut-off: 14 days before the week starts, opens the Inputs calendar settings «14 days before the week starts / ›»
+button .lgval.lgdoor type=button data-lgopen=sans aria-label=SANS late cut-off: the Wednesday two weeks before, opens the SANS calendar settings «the Wednesday two weeks before / ›»
+button .lgval.lgdoor type=button data-lgopen=inputs aria-label=Members file for others: On, opens the Inputs calendar settings «On / ›»
+  press  [#topnav [data-page="leavewar"]]
+  pic 37-2-page-leavewar.png
+--- leavewar (149
+TALON) Grid / Approvals / Balances / OIL / VIEW / + New period / JAN - DEC 26 / JAN - DEC 27 / ▾ Manning / Bidding closed / Legend / JAN / FEB / MAR / APR / MAY / JUN / JUL / AUG / SEP / OCT / NOV / DEC / 	 / 2026 / CS/Name	 / +LVE / 	 / JAN / THU / 01	 / FRI / 02	 / SAT / 03	 / SUN / 04	 / MON / 05	 / TUE / 06	 / WED / 07	 / THU / 08	 / FRI / 09	 / SAT / 10	 / SUN / 11	 / MON / 12	 / TUE / 13	 / WED / 14	 / THU / 15	 / FRI / 16	 / SAT / 17	 / SUN / 18	 / MON / 19	 / TUE / 20	 / WED / 21	 / THU / 22	 / FRI / 23	 / SAT / 24	 / SUN / 25	 / MON / 26	 / TUE / 27	 / WED / 28	 / THU / 29	 / FRI / 30	 / SAT / 31	 / FEB / SUN / 01	 / MON / 02	 / TUE / 03	 / WED / 04	 / THU / 05	 / FRI / 06	 / SAT / 07	 / S
+button .intab type=button data-testid=lw-tab-grid title=The leave grid «Grid»
+button .intab type=button data-testid=lw-tab-approvals title=Leave waiting for a decision «Approvals»
+button .intab type=button data-testid=lw-tab-balances title=Everyone’s balances and grades «Balances»
+button .intab type=button data-testid=oil-tracker title=OIL balances, credits and history «OIL»
+select .wk.on.warpick data-testid=war-picker aria-label=View — which leave period «+ New period|*JAN - DEC 26|JAN - DEC 27»
+button .lw-gear type=button data-testid=settings-open title=Settings — counters, event rows, roster groups and the order of the grid aria-label=Settings «»
+button .fchip.mn-l type=button data-testid=counts-toggle title=Hide the manning counts «▾ Manning»
+button .fchip.openchip data-testid=open-chip title=Choose the dates open for bidding «Bidding closed»
+button .fchip.legkey data-testid=legend-open title=What the colours and marks on the grid mean «Legend»
+button .mjump data-testid=month-JAN title=Jump to JAN «JAN»
+button .mjump data-testid=month-FEB title=Jump to FEB «FEB»
+button .mjump data-testid=month-MAR title=Jump to MAR «MAR»
+button .mjump data-testid=month-APR title=Jump to APR «APR»
+button .mjump data-testid=month-MAY title=Jump to MAY «MAY»
+button .mjump data-testid=month-JUN title=Jump to JUN «JUN»
+button .mjump.on data-testid=month-JUL title=Jump to JUL «JUL»
+button .mjump data-testid=month-AUG title=Jump to AUG «AUG»
+button .mjump data-testid=month-SEP title=Jump to SEP 
+  press  [#topnav [data-page="tracker"]]
+  pic 37-2-page-tracker.png
+--- tracker (149
+TALON) CREW  / STUDENT A / STUDENT B / COURSE  / 26ABSG / SYLLABUS  / 2024 / 2026 / Tx 2026 / A/G - A/A 2026 /  Show All / Legend /  File ▾ / ✕ / ● saved / ST-01 / ST-02 / ACG-01 / ACG-02 / ACG-03 / ACG-04 / ACG-05 / ACG-06 / ACG-07 / ACG-08 / ACG-09 / ST-06 / CFT-01 / T-01 / ST-03 / AVI-01 / AVI-02 / AVI-03 / AVI-04 / IAT-01 / AVI-05 / T-02 / AVI-06 / AVI-07 / AVI-08 / AVI-09 / IAT-02 / AVI-10 / T-03 / AVI-11 / AVI-12A/B / AVI-14 / AVI-15 / IAT-03 / AVI-16 / T-04 / OPS-01 / OPS-02 / OPS-03 / OPS-04 / ST-04 / ST-05 / T-05 / TR(S)-1 / RDR-01 / RDR-02 / RDR-03 / RDR-04 / IAT-04 / RDR-05 / T-06 / TR(S)-2 / CFT-02 / CFT-03 / CFT-04 / TR(S)-3 / EW-01 / EW-02 / IAT-05 / AAW-01 / AAW-02 / T-07 / AAW-03 / 
+select #activeSel «*STUDENT A|STUDENT B»
+select #courseSel «*26ABSG»
+button #courseMenuBtn title=Edit courses — add, rename, reorder or delete «»
+select #sylSel «2024|*2026|Tx 2026|A/G - A/A 2026»
+button #sylMenuBtn title=Edit the syllabus — chart layout, duplicate, rename, reorder or delete «»
+button #detailsBtn aria-pressed=false title=Show each event's title, type, crew & prerequisites on hover (tap on a phone) — marking is off while this is on «»
+button #showAllBtn title=Show name, crew & prerequisites for every event «Show All»
+button #legendBtn data-testid=trk-legend-open title=What the balls, bars and flex mean «Legend»
+button #fileMenuBtn title=Bring a file in, or export a copy «File ▾»
+input #hSearch aria-label=Find event «»
+button #hSearchClear title=Clear the search aria-label=Clear the search «✕»
+button #flexBtn data-testid=trk-flex-open title=Flex settings aria-label=Flex settings «»
+button #barHideBtn title=Hide this bar to make more room for the chart «»
+button #fzOut title=Zoom out «−»
+button #fzIn title=Zoom in «+»
+button #fzReset title=Reset zoom «reset»
+button #ordCrew title=Change the order crew appear in the dropdown and which slice of every ball is theirs «Reorder»
+button #addStu «+ Add»
+button .ren.trbtn type=button data-ren=smrjy3cm0wxa2x4 data-dragscroll= title=Rename this student aria-label=Rename this student «»
+button .x.trbtn type=button data-rm=smrjy3cm0wxa2x4 title=Remove this student aria-label=Remove this student «»
+button .ren.trbtn type=butt
+  press  [#topnav [data-page="help"]]
+  pic 37-2-page-help.png
+--- help (149
+TALON) Help / REPORT A PROBLEM / Spotted something wrong, or something that could work better? Only the master admins see your report. / CATEGORY / Schedule board / Inputs & calendar / Quals / Leave War / Warnings & checks / Display & layout / Speed & loading / Something else / WHAT HAPPENED / Send report
+select #bugCat aria-label=What the report is about «*Schedule board|Inputs & calendar|Quals|Leave War|Warnings & checks|Display & layout|Speed & loading|Something else»
+textarea #bugText «»
+button #bugSend «Send report»
+  press  [#topnav [data-page="admin"]]
+  pic 37-2-page-admin.png
+--- admin (149
+TALON) Admin / Users1 / 1 waiting for access / People / 10 / From other squadrons / 2 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / USERS / Filter / + Add a person / WAITING FOR ACCESS / newman1 / asked as / Rocket / · RKT · Pilot · CAT C · 14/7 09:00 / Give access / Refuse / PEOPLE · 10 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / harrier1 / · Pilot · CAT C / ADMIN / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Osprey / us9 / · Pilot · CAT A / MEMBER
+button .adm-cat.on type=button «Users1 / 1 waiting for access»
+button .adm-jump.on type=button data-jump=people «People / 10»
+button .adm-jump type=button data-jump=others «From other squadrons / 2»
+button .adm-cat type=button «Squadrons / Places»
+button .adm-cat type=button «Squadron config / Duty, day & wave templates»
+button .adm-cat type=button «Data / Storage & cleanup»
+button .adm-cat type=button «Display / Squadron colours»
+input #accFind aria-label=Find a callsign or sign-in type=search «»
+button #accFilter type=button «Filter»
+button #accAddOpen type=button «+ Add a person»
+button .abtn.primary data-approve=rqmrjy2hp8eixh «Give access»
+button .abtn data-decline=rqmrjy2hp8eixh «Refuse»
+button .acc-main.acc-tap title=Change Condor «Condor / no sign-in · Pilot · CAT OCU»
+button .acc-main.acc-tap title=Change Falcon «Falcon / no sign-in · WSO · CAT IW»
+button .acc-main.acc-tap title=Change Gannet «Gannet / no sign-in · WSO · CAT OCU»
+button .acc-main.acc-tap title=Change Harrier «Harrier / harrier1 / · Pilot · CAT C»
+button .acc-main.acc-tap title=Change Heron «Heron / no sign-in · WSO · CAT A»
+button .acc-main.acc-tap title=Change Kestrel «Kestrel / ad9 / · Pilot · CAT IP»
+button .acc-main.acc-tap title=Change Merlin «Merlin / no sign-in · Pilot · CAT B»
+button .acc-main.acc-tap title=Change Osprey «Osprey / us9 / · Pilot · CAT A»
+button .acc-main.acc-tap title=Change Raven «Raven / no sign-in · WSO · CAT B»
+button .acc-main.acc-tap title=Change Shrike «Shrike / no sign
+  press  [#topnav [data-page="editsched"]]
+  scrolled to look for it: #eWeek [data-sbday="4"]
+  CANNOT BE PRESSED #eWeek [data-sbday="4"] {"x":2359.1015625,"y":111,"w":32,"h":15,"on":false,"clear":false,"over":null}
+  pic 37-cov-covered.png
+  NOT IN SIGHT #sbBoard [data-nadd="4"] 
+  pic 37-miss-miss.png
+focus A
+  pic 37-2-sched-note.png
+  NOT IN SIGHT #sbDone 
+  pic 37-miss-miss.png
+  pic 37-2-sched-note-week.png
+  press  [#topnav [data-page="inputs"]]
+  press  [#inListBtn]
+  press  [#inNew]
+  choose #inpEditPerson -> Shrike
+  choose #inpEditType -> CSE
+  scrolled to look for it: [data-testid="inpEdCal-day-2026-07-22"]
+  press  [[data-testid="inpEdCal-day-2026-07-22"]]
+  press  [[data-testid="inpEdCal-day-2026-07-23"]]
+  pic 37-2-input-form.png
+  pic 37-2-input-a.png
+  pic 37-2-input-b.png
+  press 2-input [#inpEditSave]
+  press  [#topnav [data-page="quals"]]
+  press  [#qEdit]
+button #qAddToggle title=Add a new person on Admin → Users «+ Add person»
+input .qcs data-cs=con9 aria-label=Callsign/Name for Condor «Condor»
+input .qinit data-init=con9 aria-label=Initials for Condor «»
+input .qinit.qflt data-flt=con9 aria-label=Flight for Condor «»
+select .qlvlsel data-lvl=con9 aria-label=CAT for Condor «*OCU|D|C|B|A|IP|IR|FI»
+input .qcs data-cs=har9 aria-label=Callsign/Name for Harrier «Harrier»
+input .qinit data-init=har9 aria-label=Initials for Harrier «»
+input .qinit.qflt data-flt=har9 aria-label=Flight for Harrier «»
+select .qlvlsel data-lvl=har9 aria-label=CAT for Harrier «OCU|D|*C|B|A|IP|IR|FI»
+input .qcs data-cs=kes9 aria-label=Callsign/Name for Kestrel «Kestrel»
+input .qinit data-init=kes9 aria-label=Initials for Kestrel «»
+input .qinit.qflt data-flt=kes9 aria-label=Flight for Kestrel «»
+select .qlvlsel data-lvl=kes9 aria-label=CAT for Kestrel «OCU|D|C|B|A|*IP|IR|FI»
+input .qcs data-cs=mer9 aria-label=Callsign/Name for Merlin «Merlin»
+input .qinit data-init=mer9 aria-label=Initials for Merlin «»
+input .qinit.qflt data-flt=mer9 aria-label=Flight for Merlin «»
+select .qlvlsel data-lvl=mer9 aria-label=CAT for Merlin «OCU|D|C|*B|A|IP|IR|FI»
+input .qcs data-cs=osp9 aria-label=Callsign/Name for Osprey «Osprey»
+input .qinit data-init=osp9 aria-label=Initials for Osprey «»
+input .qinit.qflt data-flt=osp9 aria-label=Flight for Osprey «»
+select .qlvlsel data-lvl=osp9 aria-label=CAT for Osprey «OCU|D|C|B|*A|IP|IR|FI»
+  pic 37-2-quals-edit.png
+  press  [#topnav [data-page="logic"]]
+  press  [#lgEdit] note: "Editing rules — the schedule rechecks as you type"
+  press  [[data-lgset="maxRun"]] note: "Editing rules — the schedule rechecks as you type"
+  typed "5" in [data-lgset="maxRun"]
+  pic 37-2-logic-a.png
+  pic 37-2-logic-b.png
+  press 2-logic [#lgDone] note: "Editing rules — the schedule rechecks as you type"
+  press  [#topnav [data-page="leavewar"]] note: "Editing rules — the schedule rechecks as you type"
+  press  [[data-testid="month-AUG"]] note: "Editing rules — the schedule rechecks as you type"
+person-kes9=Kestrel person-osp9=Osprey person-mer9=Merlin person-har9=Harrier person-fal9=Falcon person-her9=Heron person-rav9=Raven person-shr9=Shrike person-con9=Condor person-gan9=Gannet
+  pic 37-2-lw-aug.png
+  press  [#topnav [data-page="tracker"]]
+  press  [#addStu]
+  pic 37-2-trk-add.png
+<input id="dlgFilter" placeholder="Search by callsign" aria-label="Search by callsign" type="search" value="" style="">
+  press  [#topnav [data-page="help"]]
+  press  [#bugText]
+  typed "hunter report from 149" in #bugText
+  pic 37-2-help-a.png
+  pic 37-2-help-b.png
+  press 2-help [#bugSend] note: "Report sent — thank you"
+Help / REPORT A PROBLEM / Spotted something wrong, or something that could work better? Only the master admins see your report. / CATEGORY / Schedule board / Inputs & calendar / Quals / Leave War / Warnings & checks / Display & layout / Speed & loading / Something else / WHAT HAPPENED / Send report / YOUR REPORTS / SCHEDULE BOARD / 14/7 09:01 / hunter report from 149
+  press  [#topnav [data-page="editsched"]]
+  press  [#eWeek [data-sbday="4"]]
+  press  [#sbBoard [data-nadd="4"]]
+focus BODY
+  pic 37-2-sched-note.png
+  press  [#sbDone]
+  pic 37-2-sched-note-week.png
+Fri says: Friday / Jul 17 / DRAFT / 2 / Live working copy / ▾ / i / Templates / Publish day / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Osprey / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign
+  press  [#topnav [data-page="quals"]]
+  press  [#qEdit]
+  choose [data-lvl="mer9"] -> A
+  pic 37-2-quals-a.png
+  pic 37-2-quals-b.png
+  press 2-quals [#qSave] note: "Quals saved"
+  press  [#topnav [data-page="leavewar"]] note: "Quals saved"
+  press  [[data-testid="month-AUG"]] note: "Quals saved"
+  press  [[data-testid="cell-shr9-2026-08-12"]]
+  pic 37-2-lw-cell.png
+  pic 37-2-lw-ll-a.png
+  pic 37-2-lw-ll-b.png
+  press 2-lw-ll [[data-testid="bid-LL"]]
+cell LL
+  press  [#topnav [data-page="tracker"]]
+  press  [#addStu]
+Add a crew member
+Course start
+Tue 14 Jul 26
+▾
+From the squadron roster
+Condor
+Pilot · OCU
+Gannet
+WSO · OCU
+Harrier
+Pilot · C
+Kestrel
+Pilot · IP
+Merlin
+Pilot · A
+Osprey
+Pilot · A
+Falcon
+WSO · IW
+Heron
+WSO · A
+Raven
+WSO · B
+Shrike
+WSO · C
+Cancel
+OK
+  pic 37-2-trk-gannet.png
+  press  [locator('button,label,[role=option],[role=button]').filter({ hasText: 'Gannet' })]
+  NOT IN SIGHT getByText('OK', { exact: true }) 2-trk-ok
+  pic 37-2-trk-ok-miss.png
+crew: STUDENT A|STUDENT B|GANNET
+  press  [#topnav [data-page="editsched"]]
+  scrolled to look for it: #eWeek [data-sbday="4"]
+  CANNOT BE PRESSED #eWeek [data-sbday="4"] {"x":-1296.8984375,"y":111,"w":32,"h":15,"on":false,"clear":false,"over":null}
+  pic 37-cov-covered.png
+dn:4.0=
+  NOT IN SIGHT #sbBoard [data-bfld="dn:4.0"] 
+  pic 37-miss-miss.png
+  pic 37-2-sched-note.png
+  NOT IN SIGHT #sbDone 
+  pic 37-miss-miss.png
+  pic 37-2-sched-note-week.png
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Osprey" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })]
+  pic 37-2-osprey-role-DECIDES.png
+button #accAddOpen type=button «+ Add a person»
+button .abtn.primary data-approve=rqmrjy2hp8eixh «Give access»
+button .abtn data-decline=rqmrjy2hp8eixh «Refuse»
+input #accEdName «us9»
+select #accEdRole aria-label=Role «*Member|Admin(off)|Master admin(off)»
+button .abtn.primary type=button aria-pressed=true data-line=none «None»
+button .abtn type=button aria-pressed=false data-line=view «View»
+button .abtn type=button aria-pressed=false data-line=plan DISABLED «Plan»
+button #accEdSave «Save»
+button #accEdOnOff «Suspend»
+button #accEdArchive «Archive»
+button #accEdDel «Delete»
+button #accEdCancel «Cancel»
+urs / USERS / Filter / + Add a person / WAITING FOR ACCESS / newman1 / asked as / Rocket / · RKT · Pilot · CAT C · 14/7 09:00 / Give access / Refuse / PEOPLE · 10 / SIGN-IN / ROSTER / Osprey / us9 / · Pilot · CAT A / MEMBER / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / Only 149's own admins or a master admin can make an admin of 149. / 142 / None / View / Plan / Plan is for admins only. / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  press  [#accEdCancel]
+  press  [#accFind]
+  typed "Condor" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Condor' })]
+  pic 37-2-condor-role-DECIDES.png
+button #accAddOpen type=button «+ Add a person»
+button .abtn.primary data-approve=rqmrjy2hp8eixh «Give access»
+button .abtn data-decline=rqmrjy2hp8eixh «Refuse»
+input #accGiveName «»
+select #accGiveRole aria-label=Role «*Member|Admin(off)|Master admin(off)»
+button .abtn.primary type=button aria-pressed=true data-line=none DISABLED «None»
+button .abtn type=button aria-pressed=false data-line=view DISABLED «View»
+button .abtn type=button aria-pressed=false data-line=plan DISABLED «Plan»
+button #accGive «Give sign-in»
+button #accEdArchive «Archive»
+button #accEdDel «Delete»
+button #accEdCancel «Cancel»
+ · 14/7 09:00 / Give access / Refuse / PEOPLE · 10 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / Only 149's own admins or a master admin can make an admin of 149. / 142 / None / View / Plan / Give him a sign-in first to give access. / 149 / Home squadron / What each role allows / Give sign-in / Archive / Delete / Cancel
+  press  [#accEdCancel]
+  press  [#accFind]
+  press  [#accAddOpen]
+  pic 37-2-add-role-DECIDES.png
+input #accAddCs «»
+input #accAddIni «»
+select #accAddSeat «*Pick…|Pilot|WSO|Personnel (ground crew)»
+select #accAddCat «*Pick…»
+input #accAddName «»
+button #accAddPostIn type=button data-value=2026-07-14 aria-label=Post in: Tue 14 Jul 2026 «Tue 14 Jul 26 / ▾»
+button #accAdd «Add person»
+button #accAddCancel «Cancel»
+button .abtn.primary data-approve=rqmrjy2hp8eixh «Give access»
+button .abtn data-decline=rqmrjy2hp8eixh «Refuse»
+button .abtn data-fold=u142 «▸ 142 · 60 people»
+RSON / CALLSIGN/NAME / INITIALS / PILOT, WSO OR PERSONNEL / Pick… / Pilot / WSO / Personnel (ground crew) / CAT / Pick… / SIGN-IN (DEFENCE MAIL) / POST IN / Tue 14 Jul 26 / ▾ / Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date. / Add person / Cancel / WAITING FOR ACCESS / newman1 / asked as / Rocket / · RKT · Pilot · CAT C · 14/7 09:00 / Give access / Refuse / PEOPLE · 10 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / harrier1 / · Pilot · CAT C / ADMIN / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT A / Osprey / us9 / · Pilot · CAT A / MEMBER / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▾ / FROM OTHER SQUADRONS · 2 / H
+  press  [getByText('Cancel', { exact: true })]
+  press  [[data-approve]]
+  pic 37-2-request-role-DECIDES.png
+button #accAddOpen type=button «+ Add a person»
+select #apvSeat «Pick…|*Pilot|WSO|Personnel (ground crew)»
+select #apvCat «Pick…|OCU|D|*C|B|A|IP|IR|FI»
+select #apvRole aria-label=Member or admin «*Member|Admin(off)»
+button .abtn data-fold=u142 «▸ 142 · 60 people»
+person / WAITING FOR ACCESS / newman1 / asked as / Rocket / · RKT · Pilot · CAT C · 14/7 09:00 / PERSON / On the roster / New person / CALLSIGN/NAME / INITIALS / PILOT, WSO OR PERSONNEL / Pick… / Pilot / WSO / Personnel (ground crew) / CAT / Pick… / OCU / D / C / B / A / IP / IR / FI / Filled from what he gave when he signed up — change anything before you give access. / POST IN / Tue 14 Jul 26 / ▾ / ROLE / Member / Admin / Only 149's own admins or a master admin can make an admin of 149. / Add person and give access / Cancel / PEOPLE · 10 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / harrier1 / · Pilot · CAT C / ADMIN / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT A / Osprey / us9 / · Pilot · 
+  press  [getByText('Cancel', { exact: true })]
+  press  [#accFind]
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })]
+  pic 37-2-kestrel-DECIDES.png
+button #accAddOpen type=button «+ Add a person»
+button .abtn.primary data-approve=rqmrjy2hp8eixh «Give access»
+button .abtn data-decline=rqmrjy2hp8eixh «Refuse»
+input #accEdName «ad9»
+select #accEdRole aria-label=Role «Member|*Admin|Master admin(off)»
+button .abtn.primary type=button aria-pressed=true data-line=none «None»
+button .abtn type=button aria-pressed=false data-line=view «View»
+button .abtn type=button aria-pressed=false data-line=plan «Plan»
+button #accEdSave «Save»
+button #accEdOnOff «Suspend»
+button #accEdArchive «Archive»
+button #accEdDel «Delete»
+button #accEdCancel «Cancel»
+person / WAITING FOR ACCESS / newman1 / asked as / Rocket / · RKT · Pilot · CAT C · 14/7 09:00 / Give access / Refuse / PEOPLE · 10 / SIGN-IN / ROSTER / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / Only 149's own admins or a master admin can change a 149 admin's sign-in. / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Delete / Cancel
+{"row":"Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / Only 149's own admins or a master admin can change a 149 admin's sign-in. / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save","name":{"ro":true,"dis":false,"aria":null,"v":"ad9","op":"0.42","col":"rgb(241, 244, 247)"}}
+  press  [#accEdName]
+  typed "xx" in #accEdName
+{"row":"Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / Only 149's own admins or a master admin can change a 149 admin's sign-in. / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save","name":{"ro":true,"dis":false,"aria":null,"v":"ad9","op":"0.42","col":"rgb(241, 244, 247)"}}
+  pic 37-2-kestrel-suspend-a.png
+  pic 37-2-kestrel-suspend-b.png
+  press 2-kestrel-suspend [#accEdOnOff] note: "Kestrel suspended"
+{"row":"Kestrel / ad9 / · Pilot · CAT IP / ADMIN","name":null}
+  rest #undoBtn: live "Undo — suspending Kestrel’s sign-in"
+  pic 37-2-kestrel-undo-a.png
+  pic 37-2-kestrel-undo-b.png
+  press 2-kestrel-undo [#undoBtn] note: "Undid: suspending Kestrel’s sign-in"
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN
+  press  [#accFind] note: "Undid: suspending Kestrel’s sign-in"
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })] note: "Undid: suspending Kestrel’s sign-in"
+  press  [.acc-row [data-line="view"]] note: "Undid: suspending Kestrel’s sign-in"
+  pic 37-2-kestrel-view142-a.png
+  pic 37-2-kestrel-view142-b.png
+  press 2-kestrel-view142 [#accEdSave] note: "Saved"
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN
+  rest #undoBtn: live "Undo — View of 142 given · Kestrel"
+  press  [#undoBtn] note: "Undid: View of 142 given · Kestrel"
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN
+  press  [#accFind] note: "Undid: View of 142 given · Kestrel"
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })] note: "Undid: View of 142 given · Kestrel"
+  pic 37-2-kestrel-archive-a.png
+  pic 37-2-kestrel-archive-b.png
+  press 2-kestrel-archive [#accEdArchive] note: "Kestrel archived — his sign-in is suspended"
+Kestrel / ad9 / · Pilot · CAT IP / Archived 14 Jul 26 by Hunter / ADMIN
+ot · CAT C · 14/7 09:00 / Give access / Refuse / ▾ Archived · 1 / SIGN-IN / ROSTER / Kestrel / ad9 / · Pilot · CAT IP / Archived 14 Jul 26 by Hunter / ADMIN
+button #accAddOpen type=button «+ Add a person»
+button .abtn.primary data-approve=rqmrjy2hp8eixh «Give access»
+button .abtn data-decline=rqmrjy2hp8eixh «Refuse»
+button #accArchToggle «▾ Archived · 1»
+button .acc-main.acc-tap title=Restore or delete Kestrel «Kestrel / ad9 / · Pilot · CAT IP / Archived 14 Jul 26 by Hunter»
+  pic 37-2-kestrel-archived-open-a.png
+  pic 37-2-kestrel-archived-open-b.png
+  press 2-kestrel-archived-open [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })]
+Kestrel / ad9 / · Pilot · CAT IP / Archived 14 Jul 26 by Hunter / ADMIN / CALLSIGN/NAME / POST IN / Tue 14 Jul 26 / ▾ / He can sign in at once; the Leave War counts him from the post-in date. / Restore / Delete / Cancel
+button .acc-main.acc-tap title=Restore or delete Kestrel «Kestrel / ad9 / · Pilot · CAT IP / Archived 14 Jul 26 by Hunter»
+input #accArCs «Kestrel»
+button #accArPostIn type=button data-value=2026-07-14 aria-label=Post in: Tue 14 Jul 2026 «Tue 14 Jul 26 / ▾»
+button #accArRestore «Restore»
+button #accArDel «Delete»
+button #accArCancel «Cancel»
+  pic 37-2-kestrel-restore-a.png
+  pic 37-2-kestrel-restore-b.png
+  press 2-kestrel-restore [getByText('Restore', { exact: true })] note: "Kestrel restored — he can sign in, and he'll be asked to check his quals and CAT"
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN
+button .acc-main.acc-tap title=Change Kestrel «Kestrel / ad9 / · Pilot · CAT IP»
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [#accFind]
+  typed "Blade" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Blade' })]
+  press  [#accGiveName]
+  typed "blade1" in #accGiveName
+  choose #accGiveRole -> Admin
+  press  [#accGive] note: "Blade can sign in now"
+Blade / blade1 / · Pilot · CAT IP / ADMIN
+  press  [#sqnMenuBtn] note: "Blade can sign in now"
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })] note: "Blade can sign in now"
+  PICK 149: now 149
+TALON
+  press  [#accFind] note: "Blade can sign in now"
+  typed "Blade" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Blade' })] note: "Blade can sign in now"
+  pic 37-2-blade-149line-DECIDES.png
+Blade / Pilot · CAT IP /  · admin / 149 / None / View / Plan / Only 149's own admins or a master admin can give or end Plan of 149. / Save / Cancel / Edit on 142 →
+button .abtn.primary type=button aria-pressed=true data-line=none «None»
+button .abtn type=button aria-pressed=false data-line=view «View»
+button .abtn type=button aria-pressed=false data-line=plan DISABLED «Plan»
+button #accEdSave «Save»
+button #accEdCancel «Cancel»
+button #accEdEditOn type=button «Edit on 142 →»
+Plan disabled for Blade: true
+  press  [.acc-row [data-line="view"]]
+  pic 37-2-blade-view-a.png
+  pic 37-2-blade-view-b.png
+  press 2-blade-view [#accEdSave] note: "Saved"
+Blade142 / Pilot · CAT IP /  · admin /  · also views 149
+  press  [#accFind] note: "Saved"
+  typed "Ranger" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Ranger' })] note: "Saved"
+  pic 37-2-ranger-149line-DECIDES.png
+Ranger / Pilot · CAT IP / 149 / None / View / Plan / Plan is for admins only. / Save / Cancel / Edit on 142 →
+button .abtn.primary type=button aria-pressed=true data-line=none «None»
+button .abtn type=button aria-pressed=false data-line=view «View»
+button .abtn type=button aria-pressed=false data-line=plan DISABLED «Plan»
+button #accEdSave «Save»
+button #accEdCancel «Cancel»
+button #accEdEditOn type=button «Edit on 142 →»
+  pic 37-2-ranger-plan-a.png
+  pic 37-2-ranger-plan-b.png
+  press 2-ranger-plan [.acc-row [data-line="plan"]] (GREYED) note: "Saved"
+  press  [.acc-row [data-line="view"]]
+  pic 37-2-ranger-view-a.png
+  pic 37-2-ranger-view-b.png
+  press 2-ranger-view [#accEdSave] note: "Saved"
+Ranger142 / Pilot · CAT IP /  · also views 149
+  rest #undoBtn: live "Undo — View of 149 given · Ranger"
+  press  [#accFind] note: "Saved"
+  typed "Saber" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Saber' })] note: "Saved"
+  pic 37-2-saber-from149-DECIDES.png
+Saber142 / Pilot · CAT IP /  · master admin, full access / 149 / Full access / Save / Cancel / Edit on 142 →
+button #accEdSave «Save»
+button #accEdCancel «Cancel»
+button #accEdEditOn type=button «Edit on 142 →»
+  press  [#accFind] note: "Saved"
+  typed "Harrier" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Harrier' })]
+  choose #accEdRole -> Member
+  pic 37-3-harrier-member-a.png
+  pic 37-3-harrier-member-b.png
+  press 3-harrier-member [#accEdSave] note: "Saved"
+Harrier / harrier1 / · Pilot · CAT C / MEMBER
+  rest #undoBtn: live "Undo — Harrier’s role"
+  pic 37-3-undo-refused-DECIDES-a.png
+  pic 37-3-undo-refused-DECIDES-b.png
+  press 3-undo-refused-DECIDES [#undoBtn] note: "Only 149’s own admins or a master admin can make an admin of 149, so this can’t be undone. Press Undo again for your older change: View of 149 given · Ranger."
+Harrier / harrier1 / · Pilot · CAT C / MEMBER
+  rest #undoBtn: live "Undo — View of 149 given · Ranger"
+  pic 37-3-undo-second-a.png
+  pic 37-3-undo-second-b.png
+  press 3-undo-second [#undoBtn] note: "Undid: View of 149 given · Ranger"
+Harrier / harrier1 / · Pilot · CAT C / MEMBER
+  rest #undoBtn: live "Undo — View of 149 given · Blade"
+  press  [#accFind]
+  typed "Saber" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Saber' })]
+  pic 37-2-saber-editon142-a.png
+  pic 37-2-saber-editon142-b.png
+  press 2-saber-editon142 [#accEdEditOn]
+sqn now 142
+TALON
+Saber / ad / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / What each role allows / Save / Suspend / Archive / Delete / Cancel
+button #accAddOpen type=button «+ Add a person»
+button .acc-main.acc-tap title=Change Ace «Ace / no sign-in · Pilot · CAT A»
+button .acc-main.acc-tap title=Change Anvil «Anvil / no sign-in · Pilot · CAT IP»
+button .acc-main.acc-tap title=Change Basher «Basher / no sign-in · WSO · CAT IW»
+button .acc-main.acc-tap title=Change Blade «Blade / blade1 / · Pilot · CAT IP»
+button .acc-main.acc-tap title=Change Bolt «Bolt / no sign-in · Pilot · CAT C»
+button .acc-main.acc-tap title=Change Cinch «Cinch / no sign-in · Pilot · CAT IP»
+button .acc-main.acc-tap title=Change Cinder «Cinder / no sign-in · WSO · CAT B»
+button .acc-main.acc-tap title=Change Cobra «Cobra / no sign-in · Pilot · CAT IP»
+button .acc-main.acc-tap title=Change Comet «Comet / no sign-in · Pilot · CAT IP»
+button .acc-main.acc-tap title=Change Cotter «Cotter / no sign-in · Personnel»
+button .acc-main.acc-tap title=Change Cutter «Cutter / no sign-in · WSO · CAT C»
+button .acc-main.acc-tap title=Change Dash «Dash / no sign-in · WSO · CAT C»
+button .acc-main.acc-tap title=Change Diesel «Diesel / no sign-in · Pilot · CAT D»
+button .acc-main.acc-tap title=Change Drifter «Drifter / no sign-in · Pilot · CAT A»
+button .acc-main.acc-tap title=Change Echo «Echo / no sign-in · WSO · CAT IW»
+button .acc-main.acc-tap title=Change Fable «Fable / no sign-in · WSO · CAT C»
+button .acc-main.acc-tap title=Change Forge «Forge / no sign-in · Pilot · CAT IP»
+button .acc-main.acc-tap title=Change Gambit «Gambit / no sign-in · Pilot · CAT C
+  pic 37-2-saber-142row-DECIDES.png
+acc-main acc-tap: ro=undefined dis=false title=Change Ace
+acc-main acc-tap: ro=undefined dis=false title=Change Anvil
+acc-main acc-tap: ro=undefined dis=false title=Change Basher
+acc-main acc-tap: ro=undefined dis=false title=Change Blade
+acc-main acc-tap: ro=undefined dis=false title=Change Bolt
+acc-main acc-tap: ro=undefined dis=false title=Change Cinch
+acc-main acc-tap: ro=undefined dis=false title=Change Cinder
+acc-main acc-tap: ro=undefined dis=false title=Change Cobra
+acc-main acc-tap: ro=undefined dis=false title=Change Comet
+acc-main acc-tap: ro=undefined dis=false title=Change Cotter
+acc-main acc-tap: ro=undefined dis=false title=Change Cutter
+acc-main acc-tap: ro=undefined dis=false title=Change Dash
+acc-main acc-tap: ro=undefined dis=false title=Change Diesel
+acc-main acc-tap: ro=undefined dis=false title=Change Drifter
+acc-main acc-tap: ro=undefined dis=false title=Change Echo
+acc-main acc-tap: ro=undefined dis=false title=Change Fable
+acc-main acc-tap: ro=undefined dis=false title=Change Forge
+acc-main acc-tap: ro=undefined dis=false title=Change Gambit
+acc-main acc-tap: ro=undefined dis=false title=Change Ghost
+acc-main acc-tap: ro=undefined dis=false title=Change Grit
+acc-main acc-tap: ro=undefined dis=false title=Change Havoc
+acc-main acc-tap: ro=undefined dis=false title=Change Hex
+acc-main acc-tap: ro=undefined dis=true title=Your own account — another admin can change it
+acc-main acc-tap: ro=undefined dis=false title=Change Jester
+acc-main acc-tap: ro=undef
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  pic 37-4-squadrons-DECIDES-a.png
+  pic 37-4-squadrons-DECIDES-b.png
+  press 4-squadrons-DECIDES [.adm-cat:has-text("Squadrons")]
+Admin / Users1 / 1 waiting for access / People / 10 / From other squadrons / 3 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+button .adm-cat type=button «Data / Storage & cleanup»
+button .adm-cat type=button «Display / Squadron colours»
+button .acc-main.acc-tap title=Change 142's place «142 / Home base · 60 people»
+button .acc-main.acc-tap title=Change 149's place «149 / Home base · 10 people»
+button .acc-main.acc-tap title=Change Home base «Home base / 142 · 149 · Perth · GMT+8»
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Osprey" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })]
+  pic 37-4-roles-a.png
+  pic 37-4-roles-b.png
+  press 4-roles [getByText('What each role allows')]
+Admin / Users1 / 1 waiting for access / People / 10 / From other squadrons / 3 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / USERS / Filter / + Add a person / WAITING FOR ACCESS / newman1 / asked as / Rocket / · RKT · Pilot · CAT C · 14/7 09:00 / Give access / Refuse / PEOPLE · 10 / SIGN-IN / ROSTER / Osprey / us9 / · Pilot · CAT A / MEMBER / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / Only 149's own admins or a master admin can make an admin of 149. / 142 / None / View / Plan / Plan is for admins only. / 149 / Home squadron / What each role allows / View and Plan give access to another squadron. / 	MEMBER	ADMIN	VIEW	PLAN	MASTER ADMIN / Edit Schedule	—	✓	—	✓	✓ / View-only Sched	read	read	read	read	read / Logic	read	✓	—	✓	✓ / Inputs	✓1	✓	—	✓	✓ / Quals	✓2	✓	—	✓	✓ / Leave War	✓3	✓	—	✓	✓ / Tracker	✓4	✓	—	✓	✓ / Admin	—	✓5	—	✓5	✓ / ✓ can change · read: can see, not change · — cannot open / Own inputs, and duties and commitments for others while the admin allows it. Sees everyone's. / Own row only: not the callsign, Management or Scheduler tick. / Bids for own leave. Sees everyone's leave. / Everything but the flex settings. / Only a master admin makes squadrons or master admins. Only a squadron's own admins or a master admin can give Plan of it or make its admins. / Save / Suspend / Archive / Delete / Cancel
+  scrolled to look for it: #accEdCancel
+  press  [#accEdCancel]
+  press  [#topnav [data-page="help"]]
+Help / REPORT A PROBLEM / Spotted something wrong, or something that could work better? Only the master admins see your report. / CATEGORY / Schedule board / Inputs & calendar / Quals / Leave War / Warnings & checks / Display & layout / Speed & loading / Something else / WHAT HAPPENED / Send report / YOUR REPORTS / SCHEDULE BOARD / 14/7 09:01 / hunter report from 149
+  pic 37-5-memberview-DECIDES-a.png
+  pic 37-5-memberview-DECIDES-b.png
+  press 5-memberview-DECIDES [#roleBadge]
+badge HUNTER · VIEW ONLY sqn 149
+TALON nav View-only Sched | Help
+Help / REPORT A PROBLEM / Spotted something wrong, or something that could work better? Only the master admins see your report. / CATEGORY / Schedule board / Inputs & calendar / Quals / Leave War / Warnings & checks / Display & layout / Speed & loading / Something else / WHAT HAPPENED / Send report / YOUR REPORTS / SCHEDULE BOARD / 14/7 09:01 / hunter report from 149
+149 / TALON / View-only Sched / Help / Sync · slow / Insights / Logout / HUNTER · VIEW ONLY
+  press  [#topnav [data-page="viewsched"]]
+  pic 37-5-memberview-sched-DECIDES.png
+149 / TALON / View-only Sched / Help / Sync · slow / Insights / Logout / HUNTER · VIEW ONLY badge title Back to the admin view
+  pic 37-5-back-a.png
+  pic 37-5-back-b.png
+  press 5-back [#roleBadge]
+badge HUNTER · ADMIN sqn 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Squadrons")]
+  pic 37-4-homebase-DECIDES-a.png
+  pic 37-4-homebase-DECIDES-b.png
+  press 4-homebase-DECIDES [.acc-tap[title="Change Home base"]]
+dron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8 / NAME / TIME ZONE / Abidjan · GMT+0 / Accra · GMT+0 / Adak · GMT-9 / Addis Ababa · GMT+3 / Adelaide · GMT+9:30 / Aden · GMT+3 / Algiers · GMT+1 / Almaty · GMT+5 / Amman · GMT+3 / Amsterdam · GMT+2 / Anadyr · GMT+12 / Anchorage · GMT-8 / Andorra · GMT+2 / Anguilla · GMT-4 / Antananarivo · GMT+3 / Antigua · GMT-4 / Apia · GMT+13 / Aqtau · GMT+5 / Aqtobe · GMT+5 / Araguaina · GMT-3 / Aruba · GMT-4 / Ashgabat · GMT+5 / Asmera · GMT+3 / Astrakhan · GMT+4 / Asuncion · GMT-3 / Athens · GMT+3 / Atyrau · GMT+5 / Auckland · GMT+12 / Azores · GMT+0 / Baghdad · GMT+3 / Bahia · GMT-3 / Bahia Banderas · GMT-6 / Bahrain · GMT+3 / Baku · GMT+4 / Bamako · GMT+0 / Bangkok · GMT+7 / Bangui · GMT+1 / Banjul · GMT+0 / Barbados · GMT-4 / Barnaul · GMT+7 / Beirut · GMT+3 / Belem · GMT-3 / Belgrade · GMT+2 / Belize · GMT-6 / Berlin · GMT+2 / Bermuda · GMT-3 / Beulah · GMT-5 / Bishkek · GMT+6 / Bissau · GMT+0 / Blanc-Sablon · GMT-4 / Blantyre · GMT+2 / Boa Vista · GMT-4 / Bogota · GMT-5 / Boise · GMT-6 / Bougainville · GMT+11 / Bratislava · GMT+2 / Brazzaville · GMT+1 / Brisbane · GMT+10 / Broken Hill · GMT+9:30 / Brunei · GMT+8 / Brussels · GMT+2 / Bucharest · GMT+3 / Budapest · GMT+2 / Buenos Aires · GMT-3 / Bujumbura · GMT+2 / Busingen · GMT+2 / Cairo · GMT+3 / Calcutta · GMT+5:30 / Cambridge Bay · GMT-6 / Campo Grande · GMT-4 / Canary · GMT+1 /
+button .acc-main.acc-tap title=Change 142's place «142 / Home base · 60 people»
+button .acc-main.acc-tap title=Change 149's place «149 / Home base · 10 people»
+button .acc-main.acc-tap title=Change Home base «Home base / 142 · 149 · Perth · GMT+8»
+input #plName «Home base»
+select #plTz «Abidjan · GMT+0|Accra · GMT+0|Adak · GMT-9|Addis Ababa · GMT+3|Adelaide · GMT+9:30|Aden · GMT+3|Algiers · GMT+1|Almaty · GMT+5|Amman · GMT+3|Amsterdam · GMT+2|Anadyr · GMT+12|Anchorage · GMT-8|Andorra · GMT+2|Anguilla · GMT-4|Antananarivo · GMT+3|Antigua · GMT-4|Apia · GMT+13|Aqtau · GMT+5|Aqtobe · GMT+5|Araguaina · GMT-3|Aruba · GMT-4|Ashgabat · GMT+5|Asmera · GMT+3|Astrakhan · GMT+4|Asuncion · GMT-3|Athens · GMT+3|Atyrau · GMT+5|Auckland · GMT+12|Azores · GMT+0|Baghdad · GMT+3|Bahia · GMT-3|Bahia Banderas · GMT-6|Bahrain · GMT+3|Baku · GMT+4|Bamako · GMT+0|Bangkok · GMT+7|Bangui · GMT+1|Banjul · GMT+0|Barbados · GMT-4|Barnaul · GMT+7|Beirut · GMT+3|Belem · GMT-3|Belgrade · GMT+2|Belize · GMT-6|Berlin · GMT+2|Bermuda · GMT-3|Beulah · GMT-5|Bishkek · GMT+6|Bissau · GMT+0|Blanc-Sablon · GMT-4|Blantyre · GMT+2|Boa Vista · GMT-4|Bogota · GMT-5|Boise · GMT-6|Bougainville · GMT+11|Bratislava · GMT+2|Brazzaville · GMT+1|Brisbane · GMT+10|Broken Hill · GMT+9:30|Brunei · GMT+8|Brussels · GMT+2|Bucharest · GMT+3|Budapest · GMT+2|Buenos Aires · GMT-3|Bujumbura · GMT+2|Busingen · GMT+2|Cairo · GMT+3|Calcutta · GMT+5:30|Cambridge Bay · GMT-6|Campo Grande · GMT-4|Canary · GMT+1|Cancun · GMT-5|Cape Verde · 
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Saber" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Saber' })]
+  press  [#accEdName]
+  typed "saberx" in #accEdName
+  pic 37-2-saber-rename-DECIDES-a.png
+  pic 37-2-saber-rename-DECIDES-b.png
+  press 2-saber-rename-DECIDES [#accEdSave] note: "Only a master admin can do that"
+Saber / ad / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  pic 37-2-saber-suspend-DECIDES-a.png
+  pic 37-2-saber-suspend-DECIDES-b.png
+  press 2-saber-suspend-DECIDES [#accEdOnOff] note: "Only a master admin can do that"
+Saber / ad / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  pic 37-2-saber-archive-DECIDES-a.png
+  pic 37-2-saber-archive-DECIDES-b.png
+  press 2-saber-archive-DECIDES [#accEdArchive] note: "Only a master admin can do that"
+Saber / ad / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  pic 37-2-saber-delete1-a.png
+  pic 37-2-saber-delete1-b.png
+  press 2-saber-delete1 [#accEdDel] note: "Only a master admin can do that"
+Saber / ad / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / What each role allows / Save / Suspend / Archive / Tap again to delete Saber / Cancel / Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone. del reads Tap again to delete Saber
+  pic 37-2-saber-delete2-DECIDES-a.png
+  pic 37-2-saber-delete2-DECIDES-b.png
+  press 2-saber-delete2-DECIDES [#accEdDel] note: "Saber is a master admin, so he can't be deleted"
+Saber / ad / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / What each role allows / Save / Suspend / Archive / Tap again to delete Saber / Cancel / Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone.
+  press  [#topnav [data-page="quals"]] note: "Saber is a master admin, so he can't be deleted"
+  press  [#qEdit] note: "Saber is a master admin, so he can't be deleted"
+<input class="qcs" data-cs="stiff" value="Saber" maxlength="14" aria-label="Callsign/Name for Saber"> || ro=false dis=false row: Callsign/Name for Saber; Initials for Saber; Flight for Saber; CAT for Saber
+  scrolled to look for it: .qcs[data-cs="stiff"]
+  press  [.qcs[data-cs="stiff"]]
+  scrolled to look for it: 2-saber-quals-DECIDES
+  pic 37-2-saber-quals-DECIDES-a.png
+  pic 37-2-saber-quals-DECIDES-b.png
+  press 2-saber-quals-DECIDES [#qSave] note: "Quals saved"
+Quals now has Sabrex:false Saber:true badge HUNTER · ADMIN
+  rest #undoBtn: greyed "Can’t undo that, because you’ve changed access on 149 since. Blade can still sign in. Suspend him on Admin → Users."
+  press  [#topnav [data-page="admin"]] note: "Quals saved"
+  press  [.adm-cat:has-text("Squadrons")] note: "Quals saved"
+  press  [.acc-tap[title="Change Home base"]] note: "Quals saved"
+  choose #plTz -> Singapore · GMT+8
+  pic 37-4-tz-a.png
+  pic 37-4-tz-b.png
+  press 4-tz [#plSave] note: "Saved"
+n colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / PLACES · 1 / Home base / 142 · 149 · Singapore · GMT+8
+  rest #undoBtn: live "Undo — a change to a place"
+  press  [#undoBtn] note: "Undid: a change to a place"
+n colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+  pic 37-4-142place-a.png
+  pic 37-4-142place-b.png
+  press 4-142place [.acc-tap[title="Change 142's place"]] note: "Undid: a change to a place"
+button .acc-main.acc-tap title=Change 142's place «142 / Home base · 60 people»
+select #sqPlace «*Home base|+ New place…»
+button #sqMoveSave «Save»
+button #sqMoveCancel «Cancel»
+button .acc-main.acc-tap title=Change 149's place «149 / Home base · 10 people»
+button .acc-main.acc-tap title=Change Home base «Home base / 142 · 149 · Perth · GMT+8»
+  press  [getByText('Cancel', { exact: true })] note: "Undid: a change to a place"
+  press  [#sqnMenuBtn] note: "Undid: a change to a place"
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })] note: "Undid: a change to a place"
+  PICK 149: now 149
+TALON
+  press  [.adm-cat:has-text("Users")] note: "Undid: a change to a place"
+  press  [#accAddOpen]
+  press  [#accAddCs]
+  typed "Nova" in #accAddCs
+  press  [#accAddName]
+  typed "nova1" in #accAddName
+  pic 37-2-add-role2-DECIDES.png
+input #accAddCs «Nova»
+input #accAddIni «»
+select #accAddSeat «*Pick…|Pilot|WSO|Personnel (ground crew)»
+select #accAddCat «*Pick…»
+input #accAddName «nova1»
+button #accAddPostIn type=button data-value=2026-07-14 aria-label=Post in: Tue 14 Jul 2026 «Tue 14 Jul 26 / ▾»
+select #accAddRole aria-label=Member or admin «*Member|Admin(off)»
+button #accAdd «Add person and sign-in»
+button #accAddCancel «Cancel»
+RSON / CALLSIGN/NAME / INITIALS / PILOT, WSO OR PERSONNEL / Pick… / Pilot / WSO / Personnel (ground crew) / CAT / Pick… / SIGN-IN (DEFENCE MAIL) / POST IN / Tue 14 Jul 26 / ▾ / ROLE / Member / Admin / Only 149's own admins or a master admin can make an admin of 149. / Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date. / Add person and sign-in / Cancel / WAITING FOR ACCESS / newman1 / asked as / Rocket / · RKT · Pilo
+  press  [#accAddCancel]
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="quals"]]
+  press  [#qEdit]
+  scrolled to look for it: .qcs[data-cs="stiff"]
+  press  [.qcs[data-cs="stiff"]]
+{"v":"Saber","ro":false,"dis":false,"focus":true,"title":""}
+{"v":"Sabrex","ro":false,"dis":false,"focus":true,"title":""}
+  pic 37-2-saber-quals-typed.png
+note on leaving the box: Only a master admin can do that
+  pic 37-2-saber-quals-tab.png
+{"v":"Saber","ro":false,"dis":false,"focus":false,"title":""}
+  press  [.qcs[data-cs="stiff"]] note: "Only a master admin can do that"
+{"v":"Saber","ro":false,"dis":false,"focus":true,"title":""}
+  scrolled to look for it: 2-saber-quals-done
+  pic 37-2-saber-quals-done-a.png
+  pic 37-2-saber-quals-done-b.png
+  press 2-saber-quals-done [#qSave] note: "Quals saved"
+Saber
+null
+142 quals: Kestrel is back — quals and CAT as he left them. / Check his quals / Later
+  pic 37-lead-kestrel-banner-on-142.png
+  pic 37-lead-check-on-142-a.png
+  pic 37-lead-check-on-142-b.png
+  press lead-check-on-142 [button:has-text("Check his quals")]
+sqn 142
+TALON no banner Edit / Export to Excel / VIEWING / Pilots / WSOs / Personnel / All / + Add person / CALLSIGN/NAME▲	INITIALS	FLIGHT	CAT	SANS	SXO	MANAGEMENT	SCHEDULER	SC DAY	SC NIGHT	DAAR	NAAR	NVG	IMC	TF	REMARKS / ASSIGNED PILOTS · 34 / Ace			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL / Anvil			IPIP		✓		✓	✓	✓	✓	✓	✓	✓		IP · in filter 
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="quals"]]
+149 no banner
+  pic 37-lead-banner-after-149.png
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="quals"]]
+142 no banner
+  pic 37-lead-banner-after-142.png
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="editsched"]]
+R 149 Fri notes: false / 
+  press  [#topnav [data-page="inputs"]]
+R 149 inputs 22-23 Jul: Wed 22 Jul, 1 input  ; Thu 23 Jul, 1 input  Shrike CSE: true
+  pic 37-R-149-inputs.png
+  press  [#topnav [data-page="quals"]]
+R 149 quals: Harrier CC ✓ ✓ ✓ ✓ C · ops wingman ; Kestrel IPIP ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ IP · instructor pilot ; Merlin AA ✓ ✓ ✓ ✓ ✓ ✓ A · 4-ship FL
+  pic 37-R-149-quals.png
+  press  [#topnav [data-page="logic"]]
+R 149 days in a row: Days in a row
+5 days
+  pic 37-R-149-logic.png
+  press  [#topnav [data-page="leavewar"]]
+  press  [[data-testid="month-AUG"]]
+R 149 LW 12 Aug: Shrike LL; LL cells on 12 Aug: 1
+  pic 37-R-149-lw.png
+  press  [#topnav [data-page="tracker"]]
+R 149 crew: STUDENT A|STUDENT B|GANNET
+  press  [#topnav [data-page="admin"]]
+R 149 users: newman1 / asked as / Rocket / · RKT · Pilot · CAT C · 14/7 09:00 / Give access / Refuse || Harrier / harrier1 / · Pilot · CAT C / MEMBER || Kestrel / ad9 / · Pilot · CAT IP / ADMIN || Hunter142 / Pilot · CAT IP /  · admin /  · also plans 149 / YOU || Saber142 / Pilot · CAT IP /  · master admin, full access
+  pic 37-R-149-users-DECIDES.png
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="editsched"]]
+R 142 Fri notes: false / 
+  press  [#topnav [data-page="inputs"]]
+R 142 inputs 22-23 Jul: Wed 22 Jul, 1 input  ; Thu 23 Jul, 2 inputs  Shrike CSE: false
+  pic 37-R-142-inputs.png
+  press  [#topnav [data-page="quals"]]
+R 142 quals: Saber IPIP ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓ IP · instructor pilot
+  pic 37-R-142-quals.png
+  press  [#topnav [data-page="logic"]]
+R 142 days in a row: Days in a row
+6 days
+  pic 37-R-142-logic.png
+  press  [#topnav [data-page="leavewar"]]
+  press  [[data-testid="month-AUG"]]
+R 142 LW 12 Aug: Shrike no row; LL cells on 12 Aug: 0
+  pic 37-R-142-lw.png
+  press  [#topnav [data-page="tracker"]]
+R 142 crew: STUDENT A|STUDENT B
+  press  [#topnav [data-page="admin"]]
+R 142 users: Blade / blade1 / · Pilot · CAT IP / ADMIN || Hunter / ad2 / · Pilot · CAT IP / · also plans 149 / YOU / ADMIN || Ranger / us / · Pilot · CAT IP / MEMBER || Saber / ad / · Pilot · CAT IP / ADMIN
+  pic 37-R-142-users-DECIDES.png
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="editsched"]]
+  scrolled to look for it: #eWeek [data-sbday="4"]
+  CANNOT BE PRESSED #eWeek [data-sbday="4"] {"x":1759.1015625,"y":111,"w":32,"h":15,"on":false,"clear":false,"over":null}
+  pic 37-cov-covered.png
+  NOT IN SIGHT #sbBoard [data-nadd="4"] 
+  pic 37-miss-miss.png
+  NOT IN SIGHT #sbBoard [data-bfld="dn:4.0"] 
+  pic 37-miss-miss.png
+  pic 37-2-sched-note.png
+  NOT IN SIGHT #sbDone 
+  pic 37-miss-miss.png
+  pic 37-2-sched-note-week.png
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="editsched"]]
+  pic 37-R-142-fri.png
+R 142 Fri has the note: false anywhere in the week: false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="editsched"]]
+  pic 37-R-149-fri.png
+R 149 Fri has the note: false anywhere in the week: false
+=== Own path 1: a restored 149 man and 142
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Osprey" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })]
+  press  [#accEdArchive] note: "Osprey archived — his sign-in is suspended"
+  press  [#accArchToggle] note: "Osprey archived — his sign-in is suspended"
+  press  [#accArchToggle] note: "Osprey archived — his sign-in is suspended"
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })] note: "Osprey archived — his sign-in is suspended"
+  pic own1-1-restored-a.png
+  pic own1-1-restored-b.png
+  press 1-restored [#accArRestore] note: "Osprey restored — he can sign in, and he'll be asked to check his quals and CAT"
+  press  [#topnav [data-page="quals"]] note: "Osprey restored — he can sign in, and he'll be asked to check his quals and CAT"
+149, Saber: Osprey is back — quals and CAT as he left them. / Check his quals / Later
+  pic own1-2-on149.png
+  press  [#sqnMenuBtn] note: "Osprey restored — he can sign in, and he'll be asked to check his quals and CAT"
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })] note: "Osprey restored — he can sign in, and he'll be asked to check his quals and CAT"
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="quals"]] note: "Osprey restored — he can sign in, and he'll be asked to check his quals and CAT"
+142, Saber: Osprey is back — quals and CAT as he left them. / Check his quals / Later
+  pic own1-3-on142-DECIDES.png
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn null still-login=false
+  press  [#topnav [data-page="quals"]]
+142, Hunter (no right to 149): no banner
+  pic own1-4-hunter-on142-DECIDES.png
+  NOT IN SIGHT .back-prompt button:has-text("Check his quals") 5-hunter-checks
+  pic own1-5-hunter-checks-miss.png
+after Check: no banner sqn null
+  press  [#logout]
+  signed out
+  signed in ad9: badge KESTREL · ADMIN sqn null still-login=false
+  press  [#topnav [data-page="quals"]]
+149, Kestrel: no banner
+  pic own1-6-kestrel-on149-DECIDES.png
+=== Scenario 37, second world: the schedule note, and the refused rename again
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })]
+  press  [.acc-row [data-line="plan"]]
+  press  [#accEdSave] note: "Saved"
+  GRANT Hunter plan
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="editsched"]]
+  press  [#eWeek [data-sbday="4"]]
+  press  [#sbBoard [data-nadd="4"]]
+  press  [#sbBoard [data-bfld="dn:4.0"]]
+  pic 37b-note-typed.png
+  press  [#sbDone]
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="quals"]]
+  press  [#qEdit]
+  scrolled to look for it: .qcs[data-cs="stiff"]
+  press  [.qcs[data-cs="stiff"]]
+  pic 37b-rename-typed.png
+  pic 37b-rename-done-DECIDES-a.png
+  pic 37b-rename-done-DECIDES-b.png
+  press rename-done-DECIDES [#qSave] note: "Quals saved"
+name after Done 
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="editsched"]]
+  pic 37b-R-142-fri-DECIDES.png
+R 142 week has the note: false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="editsched"]]
+  pic 37b-R-149-fri-DECIDES.png
+R 149 week has the note: true
+=== Scenario 41
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in us: badge RANGER · MEMBER sqn null still-login=false
+  press  [#topnav [data-page="help"]]
+  press  [#bugText]
+  typed "ranger report" in #bugText
+  press  [#bugSend] note: "Report sent — thank you"
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn null still-login=false
+  press  [#topnav [data-page="help"]]
+Hunter Help shows Ranger report: false
+  pic 41-0-hunter-help.png
+  press  [#logout]
+  signed out
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })]
+  choose #accEdRole -> Member
+  pic 41-1-role-DECIDES-a.png
+  pic 41-1-role-DECIDES-b.png
+  press 1-role-DECIDES [#accEdSave] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / Plan is for admins only. / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  press  [#accEdCancel] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+  press  [#accFind] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+  pic 41-1-suspend-DECIDES-a.png
+  pic 41-1-suspend-DECIDES-b.png
+  press 1-suspend-DECIDES [#accEdOnOff] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  pic 41-1-archive-DECIDES-a.png
+  pic 41-1-archive-DECIDES-b.png
+  press 1-archive-DECIDES [#accEdArchive] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  pic 41-1-delete1-a.png
+  pic 41-1-delete1-b.png
+  press 1-delete1 [#accEdDel] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Tap again to delete Kestrel / Cancel / Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone.
+  pic 41-1-delete2-DECIDES-a.png
+  pic 41-1-delete2-DECIDES-b.png
+  press 1-delete2-DECIDES [#accEdDel] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Tap again to delete Kestrel / Cancel / Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone.
+  press  [#topnav [data-page="leavewar"]] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+  pic 41-1-lw-person-a.png
+  pic 41-1-lw-person-b.png
+  press 1-lw-person [[data-testid="person-kes9"]] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+button .intab type=button data-testid=lw-tab-grid title=The leave grid «Grid»
+button .intab type=button data-testid=lw-tab-approvals title=Leave waiting for a decision «Approvals»
+button .intab type=button data-testid=lw-tab-balances title=Everyone’s balances and grades «Balances»
+button .intab type=button data-testid=oil-tracker title=OIL balances, credits and history «OIL»
+select .wk.on.warpick data-testid=war-picker aria-label=View — which leave period «+ New period|*JAN - DEC 26|JAN - DEC 27»
+button .fchip.mn-l type=button data-testid=counts-toggle title=Hide the manning counts «▾ Manning»
+button .fchip.openchip data-testid=open-chip title=Choose the dates open for bidding «Bidding closed»
+button .fchip.legkey data-testid=legend-open title=What the colours and marks on the grid mean «Legend»
+button .x type=button data-sheet-x= data-testid=pw-close aria-label=Close «✕»
+input .mth-in.bp-bx.nt.r17-box data-testid=pw-LVE data-stands= aria-label=Kestrel LVE Official bal type=text «»
+input .mth-in.bp-bx.sm.nt.r17-box.sm data-testid=pw-LVE-cf data-stands= aria-label=Kestrel LVE carried forward type=text «»
+button .r17-oil type=button data-testid=pw-oil aria-label=Kestrel's OIL tracker: 0 «0 / ›»
+input .mth-in.bp-bx.nt.r17-box data-testid=pw-CCL data-stands= aria-label=Kestrel CCL type=text «»
+input .mth-in.bp-bx.nt.r17-box data-testid=pw-FCL data-stands= aria-label=Kestrel FCL type=text «»
+input .mth-in.bp-bx.nt.r17-box data-testid=pw-PL data-stands= aria-label=Kestrel PL type=t
+  press  [[data-testid="pw-close"]]
+  press  [[data-testid="month-JUL"]]
+  pic 41-1-po-cell-a.png
+  pic 41-1-po-cell-b.png
+  press 1-po-cell [[data-testid="cell-kes9-2026-07-14"]]
+button .intab type=button data-testid=oil-tracker title=OIL balances, credits and history «OIL»
+select .wk.on.warpick data-testid=war-picker aria-label=View — which leave period «+ New period|*JAN - DEC 26|JAN - DEC 27»
+button .pp-sw.bp-sw.on type=button aria-checked=true data-testid=bid-approve-tick «Auto-approve»
+button .x type=button data-sheet-x= data-testid=bid-cancel aria-label=Cancel «✕»
+textarea #bid-remarks data-testid=bid-remarks aria-label=Remarks «»
+input data-testid=bid-till type=checkbox «on»
+  pic 41-1-po-more-a.png
+  pic 41-1-po-more-b.png
+  press 1-po-more [getByText('···', { exact: true }).or(locator('button').filter({ hasText: /^(•••|⋯|…|\.\.\.]
+Kestrel / Tue 14 Jul / Auto-approve / ✕
+bid-postout|Post out
+bid-postin|Post in
+  pic 41-1-po-form-a.png
+  pic 41-1-po-form-b.png
+  press 1-po-form [[data-testid="bid-postout"]]
+bid-cancel|✕
+po-overseas|✓ Overseas Sqn
+po-delete|Delete
+po-sans|SANS
+po-date|Tue 14 Jul 26 ▾
+po-confirm|Post out
+  pic 41-1-po-DECIDES-a.png
+  pic 41-1-po-DECIDES-b.png
+  press 1-po-DECIDES [[data-testid="po-confirm"]] note: "Kestrel is 149's last admin. The posting waits until 149 has another admin."
+sheet closed
+note later: Kestrel is 149's last admin. The posting waits until 149 has another admin.
+  pic 41-1-po-grid-after.png
+  press  [#topnav [data-page="admin"]] note: "Kestrel is 149's last admin. The posting waits until 149 has another admin."
+  press  [.adm-cat:has-text("Users")] note: "Kestrel is 149's last admin. The posting waits until 149 has another admin."
+  press  [#accFind] note: "Kestrel is 149's last admin. The posting waits until 149 has another admin."
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })] note: "Kestrel is 149's last admin. The posting waits until 149 has another admin."
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Kestrel is 149's last admin. The posting waits until 149 has another admin. / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  pic 41-1-po-users-after.png
+  press  [#accFind]
+  typed "Osprey" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })]
+  choose #accEdRole -> Admin
+  pic 41-1b-osprey-admin-while-waiting-a.png
+  pic 41-1b-osprey-admin-while-waiting-b.png
+  press 1b-osprey-admin-while-waiting [#accEdSave] note: "Saved"
+Osprey / us9 / · Pilot · CAT A / ADMIN
+  rest #undoBtn: live "Undo — Osprey’s role"
+  press  [#accFind] note: "Saved"
+Kestrel now: 
+ USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Merlin / no sign-in · Pilot · CAT B / Osprey / us9 / · Pilot · CAT A / ADMIN / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▸ Archived · 1 / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP /  · master admin, full access / YOU / ▸ 142 · 60 people
+  pic 41-1b-users.png
+  pic 41-1b-undo-a.png
+  pic 41-1b-undo-b.png
+  press 1b-undo [#undoBtn] note: "Osprey is 149's last admin. Make another admin of 149 first."
+Kestrel after Undo:  | Osprey Osprey / us9 / · Pilot · CAT A / ADMIN
+  rest #undoBtn: live "Undo — Osprey’s role"
+--- 41, fresh world, step 2 on
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Osprey" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })]
+  choose #accEdRole -> Admin
+  press  [#accEdSave] note: "Saved"
+  press  [#accFind] note: "Saved"
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })] note: "Saved"
+  choose #accEdRole -> Member
+  pic 41-2-kestrel-member-a.png
+  pic 41-2-kestrel-member-b.png
+  press 2-kestrel-member [#accEdSave] note: "Saved"
+Kestrel / ad9 / · Pilot · CAT IP / MEMBER
+  rest #undoBtn: live "Undo — Kestrel’s role"
+  pic 41-2-undo1-DECIDES-a.png
+  pic 41-2-undo1-DECIDES-b.png
+  press 2-undo1-DECIDES [#undoBtn] note: "Undid: Kestrel’s role"
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN
+  rest #redoBtn: live "Redo — Kestrel’s role"
+  pic 41-2-redo-a.png
+  pic 41-2-redo-b.png
+  press 2-redo [#redoBtn] note: "Redid: Kestrel’s role"
+Kestrel / ad9 / · Pilot · CAT IP / MEMBER
+  rest #undoBtn: live "Undo — Kestrel’s role"
+  pic 41-2-undo2-a.png
+  pic 41-2-undo2-b.png
+  press 2-undo2 [#undoBtn] note: "Undid: Kestrel’s role"
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN
+  press  [.adm-cat:has-text("Squadrons")] note: "Undid: Kestrel’s role"
+button .adm-cat type=button «Data / Storage & cleanup»
+button .adm-cat type=button «Display / Squadron colours»
+button .acc-main.acc-tap title=Change 142's place «142 / Home base · 60 people»
+button .acc-main.acc-tap title=Change 149's place «149 / Home base · 10 people»
+button #sqNew «+ New squadron»
+button .acc-main.acc-tap title=Change Home base «Home base / 142 · 149 · Perth · GMT+8»
+  pic 41-3-new-form-a.png
+  pic 41-3-new-form-b.png
+  press 3-new-form [getByText('+ New squadron')] note: "Undid: Kestrel’s role"
+button .adm-cat type=button «Data / Storage & cleanup»
+button .adm-cat type=button «Display / Squadron colours»
+button .acc-main.acc-tap title=Change 142's place «142 / Home base · 60 people»
+button .acc-main.acc-tap title=Change 149's place «149 / Home base · 10 people»
+input #sqNewNum «»
+select #sqNewPlace «*Home base|+ New place…»
+select #sqNewAdmin «*Pick an admin…|Hunter · 142|Kestrel · 149|Osprey · 149»
+button #sqNewSave «Save»
+button #sqNewCancel «Cancel»
+button .acc-main.acc-tap title=Change Home base «Home base / 142 · 149 · Perth · GMT+8»
+  press  [#sqNewNum]
+  typed "150" in #sqNewNum
+  choose #sqNewAdmin -> Hunter · 142
+  pic 41-3-150-saved-a.png
+  pic 41-3-150-saved-b.png
+  press 3-150-saved [#sqNewSave]
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '150' })]
+  PICK 150: now 150
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })]
+Hunter142 / Pilot · CAT IP /  · admin /  · also plans 150 / 150 / None / View / Plan / Full access to 150, every page, except making its admins, changing their sign-ins or who has Plan. / Save / Cancel / Edit on 142 →
+  press  [.acc-row [data-line="none"]]
+  pic 41-3-hunter-none-DECIDES-a.png
+  pic 41-3-hunter-none-DECIDES-b.png
+  press 3-hunter-none-DECIDES [#accEdSave] note: "Hunter is 150's last admin. Make another admin of 150 first."
+Hunter142 / Pilot · CAT IP /  · admin /  · also plans 150 / 150 / None / View / Plan / Save / Cancel / Edit on 142 →
+  press  [#accEdCancel] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  press  [#accFind] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })] note: "Hunter is 150's last admin. Make another admin of 150 first."
+Hunter142 / Pilot · CAT IP /  · admin /  · also plans 150 / 150 / None / View / Plan / Full access to 150, every page, except making its admins, changing their sign-ins or who has Plan. / Save / Cancel / Edit on 142 →
+  press  [.acc-row [data-line="view"]] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  pic 41-3-hunter-view-a.png
+  pic 41-3-hunter-view-b.png
+  press 3-hunter-view [#accEdSave] note: "Hunter is 150's last admin. Make another admin of 150 first."
+to View: Hunter142 / Pilot · CAT IP /  · admin /  · also plans 150 / 150 / None / View / Plan / Save / Cancel / Edit on 142 →
+  press  [#accEdCancel] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  press  [#sqnMenuBtn] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="admin"]] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  press  [.adm-cat:has-text("Users")] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  press  [#accFind] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  choose #accEdRole -> Master admin
+  pic 41-4-hunter-master-a.png
+  pic 41-4-hunter-master-b.png
+  press 4-hunter-master [#accEdSave] note: "Hunter is 150's last admin. Make another admin of 150 first."
+Hunter / ad2 / · Pilot · CAT IP / · also plans 150 / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / 150 / Full access / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  press  [#accFind] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  typed "Saber" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Saber' })] (GREYED) note: "Hunter is 150's last admin. Make another admin of 150 first."
+Saber own row: Saber / ad / · Pilot · CAT IP / YOU / ADMIN
+  pic 41-4-saber-own-row.png
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  pic 41-4-hunter-menu-DECIDES-a.png
+  pic 41-4-hunter-menu-DECIDES-b.png
+  press 4-hunter-menu-DECIDES [#sqnMenuBtn]
+menu: SCHEDULES / 142 / Your squadron / 150 / Full access
+  press  [#topnav [data-page="admin"]]
+  pic 41-4-hunter-bell-DECIDES-a.png
+  pic 41-4-hunter-bell-DECIDES-b.png
+  press 4-hunter-bell-DECIDES [#notifyBell]
+bell: HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / now / Show / 142 / 150 / Mark all read
+button .acc-main.acc-tap title=Your own account — another admin can change it DISABLED «Hunter / ad2 / · Pilot · CAT IP / · also plans 150 / YOU»
+button .abtn data-fold=u149 «▸ 149 · 10 people»
+button .bl-line.unread type=button data-testid=bell-line-nmrjy2r5r0003r75 «HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / now»
+button .fchip.on.sqc type=button aria-pressed=true «150»
+button .abtn.sm.ghost type=button data-testid=bell-markall «Mark all read»
+--- 41, third world: the master admin mark, twice
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Squadrons")]
+  press  [#sqNew]
+  press  [#sqNewNum]
+  typed "150" in #sqNewNum
+  choose #sqNewAdmin -> Hunter · 142
+  press  [#sqNewSave]
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })]
+  choose #accEdRole -> Master admin
+  pic 41-4b-before-save.png
+  pic 41-4b-master-refused-DECIDES-a.png
+  pic 41-4b-master-refused-DECIDES-b.png
+  press 4b-master-refused-DECIDES [#accEdSave] note: "Hunter is 150's last admin. Make another admin of 150 first."
+Hunter / ad2 / · Pilot · CAT IP / · also plans 150 / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / 150 / Full access / What each role allows / Save / Suspend / Archive / Delete / Cancel
+  press  [#accEdCancel] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  press  [#sqnMenuBtn] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })]
+  choose #accEdRole -> Master admin
+  pic 41-4b-kestrel-master-a.png
+  pic 41-4b-kestrel-master-b.png
+  press 4b-kestrel-master [#accEdSave] note: "Saved"
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '150' })]
+  PICK 150: now 150
+TALON
+  press  [#topnav [data-page="admin"]]
+ colours / USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 0 / SIGN-IN / ROSTER / ▾ / FROM OTHER SQUADRONS · 3 / Hunter142 / Pilot · CAT IP /  · admin /  · also plans 150 / Kestrel149 / Pilot · CAT IP /  · master admin, full access / Saber142 / Pilot · CAT IP /  · master admin, full access / YOU / ▸ 142 · 60 people / ▸ 149 · 10 people
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Blade" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Blade' })]
+  press  [#accGiveName]
+  typed "blade1" in #accGiveName
+  choose #accGiveRole -> Admin
+  press  [#accGive] note: "Blade can sign in now"
+  press  [#sqnMenuBtn] note: "Blade can sign in now"
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '150' })] note: "Blade can sign in now"
+  PICK 150: now 150
+TALON
+  press  [#accFind] note: "Blade can sign in now"
+  typed "Blade" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Blade' })] note: "Blade can sign in now"
+  press  [.acc-row [data-line="plan"]] note: "Blade can sign in now"
+  press  [#accEdSave] note: "Saved"
+Blade142 / Pilot · CAT IP /  · admin /  · also plans 150
+  press  [#sqnMenuBtn] note: "Saved"
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })] note: "Saved"
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="admin"]] note: "Saved"
+  press  [.adm-cat:has-text("Users")] note: "Saved"
+  press  [#accFind] note: "Saved"
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })] note: "Saved"
+  choose #accEdRole -> Master admin
+  pic 41-4c-master-now-a.png
+  pic 41-4c-master-now-b.png
+  press 4c-master-now [#accEdSave] note: "Saved"
+Hunter / ad2 / · Pilot · CAT IP / ADMIN
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  pic 41-4c-hunter-menu-DECIDES-a.png
+  pic 41-4c-hunter-menu-DECIDES-b.png
+  press 4c-hunter-menu-DECIDES [#sqnMenuBtn]
+menu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+  press  [#topnav [data-page="quals"]]
+  pic 41-4c-hunter-bell-DECIDES-a.png
+  pic 41-4c-hunter-bell-DECIDES-b.png
+  press 4c-hunter-bell-DECIDES [#notifyBell]
+bell: HunterTue 14 Jul / Made a master admin: full access to every squadron · Saber / now / HunterTue 14 Jul / Plan of 150 ended: master admin covers every squadron · Saber / now / 150 / Blade142Tue 14 Jul / Given Plan of 150 · Saber / now / HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / now / Show / 142 / 149 / 150 / Mark all read
+button .bl-line.unread type=button data-testid=bell-line-nmrjy36hx0008x7s «HunterTue 14 Jul / Made a master admin: full access to every squadron · Saber / now»
+button .bl-line.unread type=button data-testid=bell-line-nmrjy36hx000755k «HunterTue 14 Jul / Plan of 150 ended: master admin covers every squadron · Saber / now»
+button .bl-line.unread type=button data-testid=bell-line-nmrjy33w00005py0 «150 / Blade142Tue 14 Jul / Given Plan of 150 · Saber / now»
+button .bl-line.unread type=button data-testid=bell-line-nmrjy2anb0001dzf «HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / now»
+button .fchip.on.sqc type=button aria-pressed=true «142»
+button .fchip type=button aria-pressed=false «149»
+button .fchip.on.sqc type=button aria-pressed=true «150»
+button .abtn.sm.ghost type=button data-testid=bell-markall «Mark all read»
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Saber" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Saber' })]
+Saber / ad / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / Full access / 150 / Full access / What each role allows / Save / Suspend / Archive / Delete / Cancel
+input #accEdName «ad»
+select #accEdRole aria-label=Role «Member|Admin|*Master admin»
+button #accEdSave «Save»
+button #accEdOnOff «Suspend»
+button #accEdArchive «Archive»
+button #accEdDel «Delete»
+button #accEdCancel «Cancel»
+  pic 41-4c-hunter-opens-saber-DECIDES.png
+--- 41, fourth world: the reload
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Osprey" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })]
+  choose #accEdRole -> Admin
+  press  [#accEdSave] note: "Saved"
+  press  [#accFind] note: "Saved"
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })] note: "Saved"
+  choose #accEdRole -> Member
+  press  [#accEdSave] note: "Saved"
+  press  [#undoBtn] note: "Undid: Kestrel’s role"
+  press  [#redoBtn] note: "Redid: Kestrel’s role"
+  press  [#undoBtn] note: "Undid: Kestrel’s role"
+  press  [.adm-cat:has-text("Squadrons")] note: "Undid: Kestrel’s role"
+  press  [#sqNew] note: "Undid: Kestrel’s role"
+  press  [#sqNewNum] note: "Undid: Kestrel’s role"
+  typed "150" in #sqNewNum
+  choose #sqNewAdmin -> Hunter · 142
+  press  [#sqNewSave] note: "Undid: Kestrel’s role"
+  press  [#sqnMenuBtn] note: "Undid: Kestrel’s role"
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '150' })] note: "Undid: Kestrel’s role"
+  PICK 150: now 150
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })]
+  press  [.acc-row [data-line="none"]]
+  press  [#accEdSave] note: "Hunter is 150's last admin. Make another admin of 150 first."
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+R 149 users:  / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 10 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Osprey / us9 / · Pilot · CAT A / AD | Hunter: 
+  pic 41-R-149-users-DECIDES.png
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '150' })]
+  PICK 150: now 150
+TALON
+  press  [#topnav [data-page="admin"]]
+R 150 users:  / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 0 / SIGN-IN / ROSTER / ▾ / FROM OTHER SQUADRONS · 2 / Hunter142 / Pilot · CAT IP /  · admin /  · also plans 150 / Saber142 / Pilot · CAT IP /  · master admin, full access / YOU / ▸ 142 · 60 people / ▸ 149 · 10 people | Hunter: Hunter142 / Pilot · CAT IP /  · admin /  · also plans 150
+  pic 41-R-150-users-DECIDES.png
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="admin"]]
+R 142 users:  / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 61 / SIGN-IN / ROSTER / Ace / no sign-in · Pilot · CAT A / Anvil / no sign-in · Pilot · CAT IP / Basher / no sign-in · WSO · CAT IW / Blade / no sign-in · Pilot · CAT IP / Bolt / no sign-in · Pilot · CAT C / Cinch / no sign-in · Pilot · CAT IP / Cinder / no sign-in · WSO · CAT B / Cobra / no sign-in · Pilot · CAT IP / Comet / n | Hunter: Hunter / ad2 / · Pilot · CAT IP / · also plans 150 / ADMIN
+  pic 41-R-142-users-DECIDES.png
+--- 41, fifth world: master admin with no Plan before, the bell switches; does Hunter count as an admin of 149
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })]
+  choose #accEdRole -> Master admin
+  press  [#accEdSave] note: "Saved"
+  press  [.adm-cat:has-text("Squadrons")] note: "Saved"
+  press  [#sqNew] note: "Saved"
+  press  [#sqNewNum] note: "Saved"
+  typed "150" in #sqNewNum
+select #sqNewAdmin «*Pick an admin…|Kestrel · 149»
+  choose #sqNewAdmin -> Kestrel · 149
+  press  [#sqNewSave] note: "Saved"
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="quals"]]
+  pic 41-5-bell-DECIDES-a.png
+  pic 41-5-bell-DECIDES-b.png
+  press 5-bell-DECIDES [#notifyBell]
+button .bl-line.unread type=button data-testid=bell-line-nmrjy2auj0001ses «HunterTue 14 Jul / Made a master admin: full access to every squadron · Saber / now»
+button .fchip.on type=button aria-pressed=true «142»
+button .fchip type=button aria-pressed=false «149»
+button .fchip type=button aria-pressed=false «150»
+button .abtn.sm.ghost type=button data-testid=bell-markall «Mark all read»
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })]
+  choose #accEdRole -> Member
+  pic 41-5-kestrel-150-149-last-a.png
+  pic 41-5-kestrel-150-149-last-b.png
+  press 5-kestrel-150-149-last [#accEdSave] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+Kestrel / ad9 / · Pilot · CAT IP / · also plans 150 / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / Plan is for admins only. / 149 / Home squadron / 150 / None / View / Plan / Plan is for admins only. / What each role allows / Save / Suspend / Archive / Delete / Cancel
