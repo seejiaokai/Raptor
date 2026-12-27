@@ -23,7 +23,7 @@
 import { DAYS } from '../engine/data'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { PEOPLE, whoId, isSpecial } from '../engine/people'
-import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, inputOnDay, idsOf, holds, placeholderOf, remarksShown, remarkParts, listedUnavail, listedPersonal, isSansAvail, sansLetters, inputSpanIso, placeOf } from '../engine/inputs'
+import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, inputOnDay, idsOf, holds, placeholderOf, remarksShown, remarkParts, inputsFor, listedUnavail, listedPersonal, isSansAvail, sansLetters, inputSpanIso, placeOf } from '../engine/inputs'
 import { UNIT } from '../engine/unitview'
 import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
@@ -51,6 +51,7 @@ import { fmtHM } from '../engine/time'
 import { STORE_CFG, storesText } from '../engine/stores'
 import { remarksTyped, tillShown } from '../engine/inputs'
 import { esc, escMsg, CURPAGE, SBDAY } from '../state/view'
+import { what as kindThen } from './changesjump'
 
 let items: PendItem[] = []
 /* the per-row places of a multi-row line (several placeholders' crowds), by "item.row" — read by the click */
@@ -312,6 +313,8 @@ function historyFor(di: number) {
   const own = new Map<string, ELogRow>()
   const marks = new Map<string, ELogRow>()
   const postings = new Map<string, ELogRow>()
+  /* a step and a person: the inputs that step filed under them on THIS day (partGone) */
+  const filed = new Map<string, ELogRow[]>()
 
   /* First net the seat writes of each command. Moving a name along the
      same list is not taking it out and putting it back. */
@@ -371,6 +374,10 @@ function historyFor(di: number) {
 
     if (r.pl === root) {
       if (newDay) coverage(r, id, a === '1', b === '1')
+      if (newDay && a !== '1' && b === '1' && r.step && r.sub) {
+        const k = placeKey(r.step, r.sub)
+        filed.set(k, [...(filed.get(k) || []), r])
+      }
       put(r, placeKey('record', id), a, b)
       return
     }
@@ -547,7 +554,7 @@ function historyFor(di: number) {
   const cell = (key: string, from: string, to: string) =>
     from === to ? null : resolve(facts.get(key), to, true, from)
 
-  return { issued, inputRows, get, cell, resolve, facts, own, marks, postings, order }
+  return { di, issued, inputRows, get, cell, resolve, facts, own, marks, postings, order, filed }
 }
 
 type PendingHistory = ReturnType<typeof historyFor>
@@ -630,6 +637,34 @@ function structuralEdit(
   return path.length ? h.cell(placeKey('row', path.join('.')), a, b) : null
 }
 
+/* WHO TOOK A PERSON'S OWN PART OFF THE DAY (R2-5b, 28 Dec 26; D99, D119, D4585). Taking someone out of a shared input can give them
+   an input of their own (the cut); that one may then be deleted, rejected, moved to other days, by anyone. The day's line says only
+   that they are out of the shared one, and the cut's own line would name the hand that made them a part, not the one that took it
+   away. The history ties the two: `by`, the line that took them out, and the part's filing are one step, of one kind and title
+   (ui/changesjump.ts partsNow, which also keeps out the sick leave that did the cutting) — here only a part filed onto THIS day.
+   What took that part off the day is the earliest of the facts that still say it is off: a rejected part deleted later went when it
+   was rejected. A step that took it off and filed another piece of it for this day only passed it on: that piece is asked in turn.
+   undefined: no part of theirs, or one still on the day, so `by` stands. null: a part gone with no line saying who took it (a
+   posting out to be deleted runs by itself): nobody is named. It reads the day alone, never who filed the part or may change it. */
+function partGone(h: PendingHistory, by: ELogRow, person: string, seen: Set<string> = new Set()): ELogRow | null | undefined {
+  const parts = by.step ? (h.filed.get(placeKey(by.step, person)) || []).filter(r => kindThen(r) === kindThen(by) && !seen.has(String(r.iid))) : []
+  const D: any = DAYS[h.di]
+  const went: ELogRow[] = []
+  for (const p of parts) {
+    const id = String(p.iid)
+    seen.add(id)
+    const rec: any = INPUTS.find((r: any) => r && String(r.iid || '') === id)
+    if (rec && holds(rec, person) && placeOf(rec) !== 'r' && inputCoversDate(rec, D.dt) && inputsFor(UNIT, D.dt, [rec]).length) return undefined
+    const off = [h.get(placeKey('day', id), ''), h.get(placeKey('member', 'iu:' + id, person), ''), h.get(placeKey('input', id, 'filed'), 'r')]
+      .filter((r): r is ELogRow => !!r).sort((a, b) => a.t - b.t || a.seq - b.seq)[0]
+    if (!off) return null
+    const on = partGone(h, off, person, seen)
+    if (on === null) return null
+    went.push(on || off)
+  }
+  return newest(went) || undefined
+}
+
 function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
   const u = it.unit!
   if (it.own) return inputEdit(h, it, it.was, it.own, true)
@@ -645,15 +680,20 @@ function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
       if (!person) return
       const k = placeKey('member', place, person)
       const was = on ? '' : '1', now = on ? '1' : ''
+      /* taken out of an input: the part they were given may have gone since */
+      const last = (r: ELogRow) => {
+        const gone = !on && place.startsWith('iu:') ? partGone(h, r, person) : undefined
+        found.push(gone === undefined ? r : gone)
+      }
       if (input) {
         const member = h.get(k, now)
-        if (member) found.push(member)
+        if (member) last(member)
         else if (!h.facts.has(k)) {
           found.push(h.get(placeKey('day', input.iid), now))
         }
       } else {
         const member = h.cell(k, was, now)
-        if (member) found.push(member)
+        if (member) last(member)
         else if (!h.facts.has(k)) {
           found.push(structuralEdit(h, key, on))
         }

@@ -368,11 +368,18 @@ describe('the brief setting\'s line (DR5: brief-by, brief-anon, brief-long)', ()
   })
   it('SAFEGUARD: a setting that moves no printed time, and nothing else waiting: 1, never 0 beside what is stored', () => {
     published(); lead(105)
-    /* (a day no longer goes out with a take-off missing — D2612 — so this is a version kept from before) */
-    for (const d of [day(), (daySnapOf(THU, dayCurVer(THU)) as any).d]) for (const f of d.waves[0].formations) f.to = ''
+    /* (a version kept from before the rows had ids: its flights cannot be matched to today's, so none can be named) */
+    for (const d of [day(), (daySnapOf(THU, dayCurVer(THU)) as any).d]) for (const f of d.waves[0].formations) delete f.rid
     validate()
     expect(dayDelta(THU)).toHaveLength(1)
     expect(items()).toHaveLength(1)
+  })
+  it('no flight has a take-off: no brief is printed, so the setting is no change of the day at all (R2-9, 28 Dec 26; D98, D4205)', () => {
+    /* (an empty line may stand on a day that goes out. Until 28 Dec 26 this read 1) */
+    published(); lead(105)
+    for (const d of [day(), (daySnapOf(THU, dayCurVer(THU)) as any).d]) for (const f of d.waves[0].formations) f.to = ''
+    validate()
+    expect([dayDelta(THU), items()]).toEqual([[], []])
   })
   it('a setting that moves no printed time, beside a warning hidden since: the hide alone', () => {
     published(); lead(105)
@@ -380,7 +387,7 @@ describe('the brief setting\'s line (DR5: brief-by, brief-anon, brief-long)', ()
     validate()
     const alone = items().map(x => x.unit.aspect)
     expect(alone).not.toContain('brief')
-    for (const d of [day(), (daySnapOf(THU, dayCurVer(THU)) as any).d]) for (const f of d.waves[0].formations) { f.br = ''; f.to = '' }
+    for (const d of [day(), (daySnapOf(THU, dayCurVer(THU)) as any).d]) for (const f of d.waves[0].formations) { f.br = ''; delete f.rid }
     validate()
     expect(items().map(x => x.unit.aspect)).toEqual(['brief'])
     const hides = HOOKS.hideNow
