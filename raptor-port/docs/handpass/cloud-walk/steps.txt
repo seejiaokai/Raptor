@@ -1,0 +1,280 @@
+--- world explore (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+   signed in as ad
+   open page editsched
+--- world t53 (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 53 step 1 (touch in Chrome, finger held)
+   signed in as ad
+   open page editsched
+   (scrolled 227px to reach first wave title)
+   COVERED or out of sight: #eWeek [data-txt="wl:3.0"] {"x":884.6484375,"y":436.90625,"w":39.828125,"h":14,"inside":false,"hit":false,"top":null,"left":864.734375,"topy":429.90625}
+--- world t53 (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 53 step 1 (touch in Chrome, finger held)
+   signed in as ad
+   open page editsched
+   (scrolled 1170px to reach first wave title)
+   tap first wave title
+--- world t53 (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 53 step 1 (touch in Chrome, finger held)
+   signed in as ad
+   open page editsched
+   picture 53-1a-before.png (336 ms)
+   tap Thu 16 first wave title
+   picture 53-1b-title-typed.png (173 ms)
+   picture 53-1c-DECIDES.png (294 ms)
+   QUICK #eWeek [data-txt="ff:3.0.0.msn"] -> #eWeek [data-txt="ff:3.0.1.cs"]: second finger down 178 ms after lift, held 415 ms; focus at once: ff:3.0.1.cs ce=true caret=ff:3.0.1.cs; settled ff:3.0.1.cs "RU"
+   picture 53-1d-typed-ZZ.png (174 ms)
+   after typing ZZ: {"active":"ff:3.0.1.cs","ce":true,"val":"RZZU","caret":"ff:3.0.1.cs","sx":0,"sy":352}
+   after tap outside: {"active":"dn:3.1","ce":true,"val":"ORDERS: FLYING ORDERS SECTION 4","caret":"dn:3.1","sx":0,"sy":352} title SC | VL msn SAT | RU cs RZZU
+   picture 53-1e-after.png (137 ms)
+--- world p53 (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 53 step 2 (phone, WebKit, plain fast taps)
+   signed in as ad
+   open page editsched
+   (scrolled 1560px to reach the date, board opens)
+   tap the date, board opens
+   sign cur: Ace (of 60 offered)
+   sign sked: Anvil (of 16 offered)
+   sign plan: Anvil (of 16 offered)
+   sign appr: Anvil (of 16 offered)
+   tap Publish day
+   tap Done
+   picture 53-2a-fri-published.png (312 ms)
+   picture 53-2-pair01-DECIDES.png (306 ms)
+   pair 1: ap:4.0.prog then ap:4.1.prog, 137 ms apart, in sight true/true; focus ap:4.1.prog ce=true; typed A; changed: ap:4.1.prog: "SQN PT" -> "SQNA PT"
+   picture 53-2-pair02-DECIDES.png (284 ms)
+   pair 2: ap:4.1.prog then ap:4.0.prog, 310 ms apart, in sight true/true; focus ap:4.0.prog ce=true; typed B; changed: ap:4.0.prog: "SODB" -> "SODBB"
+   picture 53-2-pair03-DECIDES.png (331 ms)
+   pair 3: dn:4.0 then dn:4.1, 237 ms apart, in sight true/true; focus dn:4.1 ce=true; typed C; changed: dn:4.1: "ORDERS: FLYING ORDERS SECTION 5" -> "CORDERS: FLYING ORDERS SECTION 5"
+   picture 53-2-pair04-DECIDES.png (311 ms)
+   pair 4: dn:4.1 then dn:4.0, 364 ms apart, in sight true/true; focus dn:4.0 ce=true; typed D; changed: dn:4.0: "NO FLYING - GROUND TRAINING DAY" -> "DNO FLYING - GROUND TRAINING DAY"
+   picture 53-2-pair05-DECIDES.png (328 ms)
+   pair 5: dr:4.0.0.role then dr:4.0.1.role, 142 ms apart, in sight true/true; focus dr:4.0.1.role ce=true; typed E; changed: dr:4.0.1.role: "SXO" -> "SXOE"
+   picture 53-2-pair06-DECIDES.png (321 ms)
+   pair 6: dr:4.0.1.role then dr:4.0.0.role, 413 ms apart, in sight true/true; focus dr:4.0.0.role ce=true; typed F; changed: dr:4.0.0.role: "SDO" -> "SDOF"
+   picture 53-2-pair07-DECIDES.png (355 ms)
+   pair 7: ap:4.2.prog then dr:4.0.0.rmks, 492 ms apart, in sight true/true; focus dr:4.0.0.rmks ce=true; typed G; changed: dr:4.0.0.rmks: "" -> "G"
+   picture 53-2-pair08-DECIDES.png (308 ms)
+   pair 8: dr:4.0.0.rmks then ap:4.1.rmks, 461 ms apart, in sight true/true; focus ap:4.1.rmks ce=true; typed H; changed: ap:4.1.rmks: "" -> "H"
+   picture 53-2-pair09-DECIDES.png (307 ms)
+   pair 9: pn:4 then dn:4.1, 188 ms apart, in sight true/true; focus dn:4.1 ce=true; typed I; changed: dn:4.1: "CORDERS: FLYING ORDERS SECTION 5" -> "ICORDERS: FLYING ORDERS SECTION 5"
+   picture 53-2-pair10-DECIDES.png (331 ms)
+   pair 10: dl:4.0 then pn:4, 167 ms apart, in sight true/true; focus pn:4 ce=true; typed J; changed: pn:4: "" -> "J"
+   (scrolled 280px to reach #eWeek .day[data-day="4"] .dhead, #eWeek [data-sbday="4"])
+=== 53 step 3 (touch in Chrome, board Fri 17)
+   (scrolled 742px to reach the date, board opens)
+   tap the date, board opens
+   picture 53-2z-pending-list.png (287 ms)
+   sign cur: Ace (of 60 offered)
+   sign sked: Anvil (of 16 offered)
+   sign plan: Anvil (of 16 offered)
+   sign appr: Anvil (of 16 offered)
+   tap Publish day
+   tap SODB name on the board
+   picture 53-3a-DECIDES.png (126 ms)
+   QUICK #sbBoard [data-bfld="ap:4.0.str"] -> #sbBoard [data-bfld="ap:4.0.end"]: second finger down 177 ms after lift, held 418 ms; focus at once: ap:4.0.end ce=true caret=null; settled ap:4.0.end "08:00"
+   picture 53-3b-typed.png (134 ms)
+   after 0805: {"active":"ap:4.0.end","ce":true,"val":"0805","caret":null,"sx":0,"sy":0}
+   tap Done
+   picture 53-3c-week.png (243 ms)
+   week reads CHECK | 07:45 | 08:05  board before {"ap:4.0.prog":"SODB","ap:4.0.str":"07:45","ap:4.0.end":"08:00","ap:4.0.rmks":"","ap:4.1.prog":"SQN PT","ap:4.1.str":"15:00","ap:4.1.end":"16:30","ap:4.1.rmks":"","ap:4.2.prog":"MASS DEBRIEF + BEER CALL","ap:4.2.str":"17:00","ap:4.2.end":"18:00","ap:4.2.rmks":""}
+=== 53 step 4 (149, touch in Chrome)
+   PICK 149
+   picture 53-4a-149.png (145 ms)
+   tap Fri wave title on 149
+   picture 53-4b-DECIDES.png (180 ms)
+   QUICK #eWeek .day[data-day="4"] [data-txt="ff:4.0.0.msn"] -> #eWeek .day[data-day="4"] [data-txt="ff:4.0.0.cs"]: second finger down 177 ms after lift, held 410 ms; focus at once: ff:4.0.0.cs ce=true caret=ff:4.0.0.cs; settled ff:4.0.0.cs "HK"
+   after ZZ: {"active":"ff:4.0.0.cs","ce":true,"val":"ZZ","caret":"ff:4.0.0.cs","sx":0,"sy":0}
+   picture 53-4c-typed.png (111 ms)
+   focus after tapping the STANDALONE tag: {"active":"BODY","ce":false,"val":null,"caret":null,"sx":0,"sy":0}
+   picture 53-4d-slide-100ms.png (170 ms)
+   second finger slid 168 px up: page moved 186 px; focus ff:4.0.0.msn ce=true
+   picture 53-4e-slide-settled.png (118 ms)
+   changed by the slide: nothing
+   another swipe moves the page 252 px
+   NOT FOUND #eWeek .day[data-day="4"] [data-txt="ap:4.0.prog"]
+   a box still opens: {"active":"ff:4.0.0.msn","ce":true,"val":"BFM","caret":"ff:4.0.0.msn","sx":0,"sy":438}
+   149 after step 4, differs from start in: wl:4.0 "WAVE 1"->"SC" ; ff:4.0.0.cs "HK"->"ZZ"
+   tap Done
+=== 53 step 4 (149, phone WebKit, plain taps)
+   PICK 149
+   picture 53-4p-Q-DECIDES.png (317 ms)
+   149 Fri: ff:4.0.0.msn then ff:4.0.0.cs, 181 ms; typed Q; focus {"active":"ff:4.0.0.cs","ce":true,"val":"QHK","caret":"ff:4.0.0.cs","sx":0,"sy":0}
+   picture 53-4p-W-DECIDES.png (319 ms)
+   149 Fri: ff:4.0.0.cs then ff:4.0.0.msn, 226 ms; typed W; focus {"active":"ff:4.0.0.msn","ce":true,"val":"BFMW","caret":"ff:4.0.0.msn","sx":0,"sy":0}
+   149 differs in: ff:4.0.0.cs "HK"->"QHK" ; ff:4.0.0.msn "BFM"->"BFMW"
+   PICK 142
+   reload
+   signed in as ad
+   open page editsched
+   after reload, squadron shown: 
+   PICK 142
+   142 after reload vs before: the same, every box
+   picture 53-5p-142-after-reload.png (304 ms)
+   PICK 149
+   149 after reload vs before: the same, every box
+   picture 53-5p-149-after-reload.png (386 ms)
+   PICK 142
+   reload
+   signed in as ad
+   open page editsched
+   PICK 142
+   (touch world) 142 after reload vs before: the same, every box | Thu title SC | RU cs RZZU | VL msn SAT | Fri CHECK 07:45 08:05
+   picture 53-5a-142-after-reload.png (357 ms)
+   PICK 149
+   (touch world) 149 after reload vs before: the same, every box | Fri title SC | cs ZZ | Thu titles WAVE 1
+   picture 53-5b-149-after-reload.png (157 ms)
+--- world t53b (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+   signed in as ad
+   open page editsched
+   hold check 1: held 403 ms, focus ff:3.0.1.cs, word selected by the hold: ""
+   hold check 2: held 420 ms, focus ff:3.0.0.cs, word selected by the hold: ""
+   hold check 3: held 446 ms, focus ff:3.0.1.cs, word selected by the hold: ""
+   hold check 4: held 501 ms, focus ff:3.0.0.cs, word selected by the hold: ""
+   hold check 5: held 544 ms, focus ff:3.0.1.cs, word selected by the hold: ""
+--- world t53c (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+   signed in as ad
+   open page editsched
+   PICK 149
+   neighbour check 149: gap 170 ms, held 400 ms: focus ff:4.0.0.cs, word selected: "HK"
+   picture 53-lead-neighbour-149.png (142 ms)
+   neighbour check 149: gap 170 ms, held 60 ms: focus BODY, word selected: "HK"
+   neighbour check 149: gap 330 ms, held 400 ms: focus ff:4.0.0.cs, word selected: "HK"
+   neighbour check 149: gap 450 ms, held 60 ms: focus BODY, word selected: "HK"
+--- world t53d (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+   signed in as ad
+   open page editsched
+   neighbour check 142: gap 170 ms, held 400 ms: focus ff:3.0.0.cs, word selected: "VL"
+   picture 53-lead-neighbour-142.png (317 ms)
+   neighbour check 142: gap 170 ms, held 60 ms: focus BODY, word selected: "VL"
+   neighbour check 142: gap 330 ms, held 400 ms: focus ff:3.0.0.cs, word selected: "VL"
+   neighbour check 142: gap 450 ms, held 60 ms: focus BODY, word selected: "VL"
+--- world s2 (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 2 step 1
+   signed in as ad
+   open page editsched
+   (scrolled 1560px to reach Fri 17 date)
+   tap Fri 17 date
+   tap first OVERALL NOTES line
+   tap Done
+   NOTE Fri reads NO FLYING - GROUND TRAINING DAY one
+   open page admin
+   tap Users
+   tap search
+   tap Ranger row
+   short-tap check 1: - then ff:3.0.0.cs gap 0 press 60: after first SUMMARY; after second BODY,BODY,BODY,BODY,BODY; selected "VL"; typed K: "VL" -> "VL"
+   short-tap check 2: ff:3.0.0.msn then - gap 0 press 60: after first ff:3.0.0.msn; after second ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn; selected ""; typed K: "SAT" -> "SATK"
+   short-tap check 3: ff:3.0.0.msn then ff:3.0.1.cs gap 170 press 60: after first BODY; after second BODY,BODY,BODY,BODY,BODY; selected ""; typed K: "RU" -> "RU"
+   short-tap check 4: ff:3.0.0.msn then ff:3.0.0.cs gap 170 press 60: after first ff:3.0.0.msn; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "VL" -> "K"
+   picture 53-lead-neighbour-short.png (157 ms)
+   short-tap check 5: ff:3.0.0.cs then ff:3.0.0.msn gap 170 press 60: after first BODY; after second BODY,BODY,BODY,BODY,BODY; selected ""; typed K: "SATK" -> "SATK"
+   short-tap check 6: ff:3.0.0.msn then ff:3.0.0.cs gap 170 press 90: after first ff:3.0.0.msn; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "K" -> "K"
+   short-tap check 7: ff:3.0.0.msn then ff:3.0.0.cs gap 700 press 60: after first BODY; after second BODY,BODY,BODY,BODY,BODY; selected ""; typed K: "K" -> "K"
+   short-tap check 8: ff:3.0.0.msn then ff:3.0.0.cs gap 1200 press 60: after first ff:3.0.0.msn; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "K" -> "KK"
+   short-tap check 9: ff:3.0.1.cs then ff:3.0.0.cs gap 170 press 60: after first BODY; after second BODY,BODY,BODY,BODY,BODY; selected ""; typed K: "KK" -> "KK"
+--- world t53e (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+   signed in as ad
+   open page editsched
+   short-tap check 1: - then ff:3.0.0.cs gap 0 press 60: after first dn:3.0; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "VL" -> "VKL"
+   short-tap check 2: ff:3.0.0.msn then - gap 0 press 60: after first ff:3.0.0.msn; after second ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn; selected ""; typed K: "SAT" -> "SATK"
+   short-tap check 3: ff:3.0.0.msn then ff:3.0.1.cs gap 170 press 60: after first ff:3.0.0.msn; after second ff:3.0.1.cs,ff:3.0.1.cs,ff:3.0.1.cs,ff:3.0.1.cs,ff:3.0.1.cs; selected ""; typed K: "RU" -> "RKU"
+   short-tap check 4: ff:3.0.0.msn then ff:3.0.0.cs gap 170 press 60: after first ff:3.0.0.msn; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "VKL" -> "K"
+   picture 53-lead-neighbour-short.png (371 ms)
+   short-tap check 5: ff:3.0.0.cs then ff:3.0.0.msn gap 170 press 60: after first ff:3.0.0.cs; after second ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn,ff:3.0.0.msn; selected ""; typed K: "SATK" -> "K"
+   short-tap check 6: ff:3.0.0.msn then ff:3.0.0.cs gap 170 press 90: after first ff:3.0.0.msn; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "K" -> "K"
+   short-tap check 7: ff:3.0.0.msn then ff:3.0.0.cs gap 700 press 60: after first ff:3.0.0.msn; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "K" -> "KK"
+   short-tap check 8: ff:3.0.0.msn then ff:3.0.0.cs gap 1200 press 60: after first ff:3.0.0.msn; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "KK" -> "KKK"
+   short-tap check 9: ff:3.0.1.cs then ff:3.0.0.cs gap 170 press 60: after first ff:3.0.1.cs; after second ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs,ff:3.0.0.cs; selected ""; typed K: "KKK" -> "KKKK"
+   (note: "short-tap check" run 1 and the "focus BODY" lines above were my own outside tap opening the Legend panel, so the boxes had moved; run 2 in a fresh world is the true one)
+   tap 149 line: View
+   tap Save (Ranger)
+   PICK 149
+   open page admin
+   tap search
+   tap Osprey row
+   tap Suspend Osprey
+   PICK 142
+   picture 2-1-ready.png (190 ms)
+=== 2 step 2
+   picture 2-2-100ms.png (225 ms)
+   tap #undoBtn (lit, title "Undo — a day note" after) -> note: "Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note."
+   picture 2-2-DECIDES.png (202 ms)
+    #undoBtn clear, #redoBtn clear, #notifyBell clear; note from 766 to 848 of 874
+=== 2 step 3
+   open page admin
+   tap search
+   tap Ranger row
+   Ranger 149 line reads view
+   picture 2-3a-ranger-view.png (212 ms)
+   tap 149 None
+   tap Save
+   picture 2-3b-100ms.png (208 ms)
+   tap #undoBtn (lit, title "Undo — a day note" after) -> note: "Undid: View of 149 ended · Ranger"
+   picture 2-3b-DECIDES.png (187 ms)
+    #undoBtn clear, #redoBtn clear, #notifyBell clear; note from 811 to 848 of 874
+   open page admin
+   tap search
+   tap Ranger row
+   Ranger 149 line after that Undo reads view
+   picture 2-3c-ranger-row.png (170 ms)
+   PICK 149
+   picture 2-3d-100ms.png (208 ms)
+   tap #undoBtn (grey, title "Can’t undo that, because you’ve changed access on 142 since. Osprey’s sign-in is still suspended. Change it back on Admin → Users." after) -> note: "Can’t undo that, because you’ve changed access on 142 since. Osprey’s sign-in is still suspended. Change it back on Admin → Users."
+   picture 2-3d-DECIDES.png (195 ms)
+    #undoBtn clear, #redoBtn clear, #notifyBell clear; note from 781 to 848 of 874
+   open page admin
+   tap search
+   tap Osprey row
+   picture 2-3e-osprey.png (205 ms)
+   reload
+   signed in as ad
+   open page editsched
+   PICK 142
+   after reload: Fri note reads NO FLYING - GROUND TRAINING DAY one
+   picture 2-5a-fri.png (279 ms)
+   open page admin
+   tap Users
+   tap search
+   tap Ranger row
+   after reload: Ranger 149 line view
+   picture 2-5a-ranger.png (192 ms)
+   PICK 149
+   open page admin
+   tap search
+   tap Osprey row
+   after reload: Osprey button reads Enable
+   picture 2-5a-osprey.png (208 ms)
+   Osprey dots Change Osprey | Sign-in suspended | On the roster | Role | Access to 142 | Change 142's place | Change 149's place | Change Home base
+   open page editsched
+   149 Fri note lines: none
+   picture 2-5a-149-fri.png (356 ms)
+=== 2 step 4 (fresh world)
+--- world s2b (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+   signed in as ad
+   open page editsched
+   (scrolled 1560px to reach Fri 17 date)
+   tap Fri 17 date
+   tap first OVERALL NOTES line
+   tap Done
+   NOTE Fri reads NO FLYING - GROUND TRAINING DAY one
+   open page admin
+   tap Users
+   tap search
+   tap Ranger row
+   tap 149 line: View
+   tap Save (Ranger)
+   PICK 149
+   open page admin
+   tap search
+   tap Osprey row
+   tap Suspend Osprey
+   PICK 142
+   open page editsched
+   picture 2-4a-100ms.png (359 ms)
+   Undo twice, 210 ms apart. First note: "Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note." shown=true op=0.932365; second: "Undid: a day note"
+   picture 2-4a-DECIDES.png (315 ms)
+   Fri note reads NO FLYING - GROUND TRAINING DAY
+   picture 2-4b-100ms.png (265 ms)
+   tap #redoBtn (grey, title "Nothing to redo." after) -> note: "Redid: a day note"
+   picture 2-4b-DECIDES.png (341 ms)
+    #undoBtn clear, #redoBtn clear, #notifyBell clear; note from 811 to 848 of 874
+   after Redo Fri note reads NO FLYING - GROUND TRAINING DAY one
