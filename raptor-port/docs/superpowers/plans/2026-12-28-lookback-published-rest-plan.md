@@ -130,4 +130,20 @@ files: chat 618's faster checks may split the longest ones (`histjump`, `changes
 phone hint), two are new and in §2 and §6 above. It said "the design needs changing before building", of steps 1, 3 and 5; the host reads that as this round's corrections, each now made,
 not a design to be redrawn by a Fable (D4340), since the Opus called the same design sound and every find has a stated cure. Not taken: storing new links between a man's parts
 (its find 1), because the history's own step, kind and title already tie them, as `partsNow` does. **The plan's one round is closed: build.**
-**Built:** step 4 (Stores), 28 Dec 26: `engine/restore.ts dayKeys`, `ui/pendlist.ts valueWords`; `engine/storesback.test.ts`, 6 tests, 4 of them seen failing before the fix or its words. **Next: step 5,** its test red in `engine/briefleadblank.test.ts` (uncommitted), the binding of the four names still to be given its tests. The saved tests stand uncommitted in `src/lookback/` and `src/ui/zz-history-lines.test.tsx` (scratch: they move home or go).
+**Built:** step 4 (Stores), 28 Dec 26: `engine/restore.ts dayKeys`, `ui/pendlist.ts valueWords`; `engine/storesback.test.ts`, 6 tests, 4 of them seen failing before the fix or its words. **Step 5** (the brief setting): `publish.ts faceRuleValsCompared`, `briefBind` and the binding's `bl`;
+`engine/briefleadblank.test.ts`, 8 tests, 4 seen failing on the old code. **Step 1:** `pendlist.ts partGone`; `ui/pendpart.test.tsx`, 11 tests, 9 seen failing. **Step 2:**
+`editlog.ts lineKey`; `ui/notelines.test.tsx`, 7 tests, all seen failing. All committed.
+**Two old tests changed with their reason (D4503), to be said in the closing report:** `ui/pendprint.test.tsx` had "1 waiting" for a changed setting on a day whose flights have no take-off; it is
+nothing now (D98, D4205), and the two safeguards stand on the one state that still reaches them (rows kept with no ids). `ui/unitswitch-words.test.tsx` held a made-up store with a number.
+**The picture is not "new on screen" after all:** the drawing's maker found the dot and the bubble on his 16 Dec questions page, under D4135 (`4-agreed-16-dec.webp`). So step 3 is built with them now. One
+departure, named to him at his look with both pictures: the bubble's heading is the row's name and each line says what changed ("red box off → on"), as a cancelled row's does, because one row can have
+several changes; the 16 Dec drawing had "RED BOX" in the heading. The page `docs/mock/2026-12-28-mark-lines/` is what the build is checked beside; it needs its fresh Opus (D4599) only if it is put to him.
+
+**Step 3 as it is to be written (read off the code, 28 Dec, nothing of it written yet):**
+- `ui/rowlines.ts`: `rowName(key)` (today's `board.ts cxName`, moved), `logMark(key, 'flag' | 'info', on)`: `logAction(keyDay(key), rowName(key) + 'red box' or 'information only', { key: ridKey(key), pl: 'mark:flag:' or 'mark:info:' + ridKey(key),
+  pv: ['', '1'] or ['1', ''], from: 'off', to: 'on' })` (Info only: 'no', 'yes'), so every reader draws words, from and to. Seven callers in `board.ts boardMbtn`, before `afterSchedMutate`: `lflag` (`fr:`), `pflag`, `pinfo` (`ap:….prog`), `drflag` (`dr:….role`),
+  `srflag` (`sr:….label`), `grflag`, `grinfo` (`gr:….prog`, a row of an input aside).
+- `changesmodel.ts`: `isMark` beside `isCx`; `itemOf` files it as the row's, `detail` "red box" / "information only" (a jet of two: "#2 red box"); `histbubble.ts`: `nameOf` drops the mark's words, `chgHTML` says "red box <b>off</b> → <b>on</b>".
+- `rowlines.ts orderOf(di, { intimes })` (every list: address, words, the row ids as drawn, Ground by `groundOrder` less `onCommon` rows) and `logOrder(di, before)`: one line for the lists that differ; Auto sort and Sort all keep their words and carry the same `pl` and `pv`.
+  Callers: the arrows (`board.ts` data-mvup/mvdn), `rowdrag.ts` after `applyMove`, `sortsec`, `sortAllCommit`; before `afterSchedMutate`. An in-time line's own drag keeps its own line.
+- `pendlist.ts`: `historyFor.board` keeps `mark:` as facts and `order:` lines in a list; `boxEdit` compares the red box and Info only by their own places in each box (`engine/restore.ts dayKeys` has them); the order item (`u.aspect === 'order'`, address `mov:<di>.<kind>[.<parents>]`) goes to a new `rowOrderEdit`, pair by pair.
