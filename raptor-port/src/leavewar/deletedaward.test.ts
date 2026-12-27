@@ -8,7 +8,9 @@ import { ACCT, PID, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { PEOPLE } from '../engine/people'
 import { ownershipViolation } from '../state/perms'
 import { oilNoneWords, oilPartWords, type OilPartGiven } from './engine/oilleft'
-import { awardsOnDay, getState, grantOilDays, grantOil, grantTo, setDayAward, updateLedgerEntry } from '../leavewar/state/store'
+import { awardsOnDay, clearCells, getState, grantOilDays, grantOil, grantTo, setDayAward, updateLedgerEntry } from '../leavewar/state/store'
+import { postOut, runPoOutcomes, setWarWorldDoor } from '../leavewar/sync'
+import { setConflictChecker } from '../command'
 import { deletePerson } from '../state/person-delete'
 import { notify } from '../state/store'
 import { globalUndo, globalRedo, undoMark } from '../undo'
@@ -129,4 +131,73 @@ it('a correction for him is still allowed, and a member is refused as before', (
   expect(grantTo([PID.ranger], 'oil', -1, D[2]!, 'Correction')).toBeNull()
   signInAs('osprey')
   expect(grantOilDays(at([PID.hunter]), 1)).toBe('Only an admin can enter OIL')
+})
+
+/* ---- how he left, and whose man he is ---- */
+const RUN = (from: string) => { expect(postOut(PID.ranger, from, 'delete')).toBe(true); runPoOutcomes(); notify() }
+
+it('a Delete posting that has run bars him from the day it ran; one still to come bars nothing', () => {
+  signInAs('hunter')
+  RUN('2026-07-20')
+  expect((PEOPLE as any)[PID.ranger].deleted, 'still to come').toBeFalsy()
+  expect(grantOilDays(at([PID.ranger], ['2026-07-14', '2026-07-22']), 1), 'a posting not yet run').toBeNull()
+  expect(n(PID.ranger, ['2026-07-14', '2026-07-22'])).toEqual([1, 1])
+
+  RUN('2026-07-12')
+  expect((PEOPLE as any)[PID.ranger], 'it ran today').toMatchObject({ deleted: true, deletedFrom: D[1] })
+  const days = ['2026-07-11', '2026-07-13', ...D], was = n(PID.ranger, days)
+  expect(grantOilDays(at([PID.ranger], days), 1)).toMatchObject({ left: [{ personId: PID.ranger, from: D[1], dates: [D[1], D[2]] }] })
+  expect(n(PID.ranger, days).map((x, i) => x - was[i]!), 'the days after his posting and before his delete too').toEqual([1, 1, 1, 0, 0])
+})
+
+it('D321 — posted out on 1 Jul, deleted on 15 Jul: OIL for 10 Jul may still be given, by any door', () => {
+  signInAs('hunter')
+  expect(postOut(PID.ranger, '2026-07-01', 'overseas')).toBe(true); runPoOutcomes(); notify()
+  expect(deletePerson(PID.ranger)).toBeNull()
+  expect(grantOilDays(at([PID.ranger], ['2026-07-10']), 1)).toBeNull()
+  expect(setDayAward(PID.ranger, '2026-07-11', 0.5)).toBeNull()
+  expect(grantOil([PID.ranger], 1, '2026-07-09', 'Duty')).toBeNull()
+  expect(n(PID.ranger, ['2026-07-09', '2026-07-10', '2026-07-11'])).toEqual([1, 1, 1])
+  expect(setDayAward(PID.ranger, D[1]!, 0.5)).toBe('Blocked: Ranger was deleted from 15 Jul. Nothing was saved. Pick only days before 15 Jul.')
+})
+
+it('awards taken away in one press before the delete do not come back by Undo after it, his or anyone’s', () => {
+  signInAs('hunter')
+  const other = SEVEN()[0]!, FRI = '2026-07-17', cells = at([PID.ranger, other], [FRI])
+  expect(grantOilDays(cells, 1)).toBeNull()
+  const ids = [PID.ranger, other].flatMap(id => awardsOnDay(id, FRI).map(a => a.id))
+  expect(ids).toHaveLength(2)
+  clearCells(cells, ids)
+  expect([n(PID.ranger, [FRI]), n(other, [FRI])], 'both taken away').toEqual([[0], [0]])
+  expect(deletePerson(PID.ranger)).toBeNull()
+  globalUndo()
+  expect(n(PID.ranger, [FRI]), 'never his').toEqual([0])
+  expect(n(other, [FRI]), 'the step is passed over whole').toEqual([0])
+})
+
+it('149’s admin and 149’s own deleted man: the same, on 149’s war', () => {
+  signInAs('kestrel')
+  expect(deletePerson(PID.osprey)).toBeNull()
+  expect(grantOilDays(at([PID.osprey, PID.kestrel]), 1)).toMatchObject({ left: [{ personId: PID.osprey, from: D[1], dates: [D[1], D[2]] }] })
+  expect([n(PID.osprey), n(PID.kestrel)]).toEqual([[1, 0, 0], [1, 1, 1]])
+})
+
+it('one war alone on the page: the door and the save check still refuse', () => {
+  setWarWorldDoor(null)
+  signInAs('hunter')
+  expect(deletePerson(PID.ranger)).toBeNull()
+  expect(setDayAward(PID.ranger, D[1]!, 1)).toMatch(/^Blocked: Ranger was deleted/)
+  const after = { id: 'forged', personId: PID.ranger, counter: 'oil', amount: 1, date: D[1], reason: 'x', approvedBy: 'Hunter' }
+  const env: any = { type: 'lw.award', scope: { module: 'lw' }, origin: 'user', actor: { id: ACCT.hunter, personId: PID.hunter, role: 'admin' },
+    changes: [{ store: 'lw', collection: 'lw.ledger', id: 'forged', op: 'put', before: null, after }] }
+  expect(String(ownershipViolation(env) ?? '')).toMatch(/deleted by then/)
+})
+
+it('the last check takes a part-given grant back: nothing is given, and no note may say it was', () => {
+  signInAs('hunter')
+  expect(deletePerson(PID.ranger)).toBeNull()
+  const other = SEVEN()[0]!, was = [n(PID.ranger), n(other)]
+  setConflictChecker(() => 'someone else changed it first')
+  expect(grantOilDays(at([PID.ranger, other]), 1)).toBe('This change could not be saved.')
+  expect([n(PID.ranger), n(other)]).toEqual(was)
 })
