@@ -4515,8 +4515,9 @@ member until he taps back — he stays himself (never another person); every sig
 its account's role (`SESSION.acct`) beside the role in force, and `perms.ts switchRoleInForce` refuses anyone who is not
 an admin account (`[POST-OUT-OUTCOMES]`, `state/store.ts switchRoleView`). An Undo of his own admin step, refused while
 he is a member, says "Switch back to the admin view to undo that." (never "someone else's change"). The sign-in card stands for the defence-mail sign-in: the app never keeps a password (Microsoft checks it at
-the database step); an added account takes any password, the two seeded sign-ins keep theirs — `ad/a` = admin (Saber),
-`us/us` = member (Ranger), the owner's 24 Aug 26 names, not printed on the card. The password box STAYS until the database step, when Microsoft's sign-in replaces the whole page (D223, 26 Sep 26) — the app never stores a password. A person signed in but on no list asks
+the database step); an added account takes any password, five seeded sign-ins keep theirs — `ad/a` = admin (Saber),
+`us/us` = member (Ranger), the owner's 24 Aug 26 names, and the two-squadron demo's `ad9`, `us9` and `ad2` (`accounts.ts SEED_PASS`; D223 says two,
+the other three accepted under D4182: they go with this card) — not printed on the card. The password box STAYS until the database step, when Microsoft's sign-in replaces the whole page (D223, 26 Sep 26) — the app never stores a password. A person signed in but on no list asks
 for access and waits, giving what the admin's New person form asks (`[ACCOUNTS-NEW-PERSON]`, 26 Sep 26 — D214): the
 displayed callsign/name (D222; at most 14 letters, said when over, never cut — D226), initials (asked, never required —
 D225), pilot / WSO / personnel (D220), CAT (none for personnel); an admin approves — linking a puck he picks, or

@@ -732,8 +732,8 @@ memory only (a reload lands on the sign-in, as always).
   is read as switched off, `perms.ts roleOf`), `pid` his person (null without access), `name` the
   sign-in name (it stands for the defence mail address)
 - `ME`: the signed-in person's PEOPLE id — set only by `resetSession` from the account (the "View as" picker is gone)
-- **No password is stored anywhere** (data-model §3): an added account takes any password; the two seeded sign-ins'
-  passwords (`ad`, `us`) live in code only (`accounts.ts SEED_PASS`)
+- **No password is stored anywhere** (data-model §3): an added account takes any password; five seeded sign-ins'
+  passwords (`ad`, `us`, `ad9`, `us9`, `ad2`) live in code only (`accounts.ts SEED_PASS`)
 - (`ACCOUNTS` — the two hard-coded logins — and `USERS[]` — the old Manage-users list, which drove nothing — are gone)
 
 ### Settings and templates — the `sqn142_*` keys
