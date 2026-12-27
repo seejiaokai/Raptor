@@ -764,7 +764,8 @@ export type NoticePartRec = {
     | 'sqinp'
   /** sqinp: the input it was — state. */
   iid?: string
-  /** sqinp: everyone it held, PEOPLE ids, a placeholder among them — screen (counted: "Deleted for all 5 people"). */
+  /** sqinp: everyone it held, PEOPLE ids, a placeholder among them — screen (counted: "Deleted for all 5 people"); with
+   *  `c` 'off' or 'last' (D4493), that scheduler's own people alone. */
   ids?: string[]
   /** cx: the reason, where one was given — screen. */
   why?: string

@@ -10,7 +10,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
 import { AVAIL, DRIFTER, FIVE, HEX, HUNTER, KESTREL, OUTLAW, RANGER, SABER, TALLY,
-  deleted, filed, iid, lines, readers, the, told } from '../test-support/shareddelete-bell-kit'
+  added, deleted, filed, iid, lines, people, readers, the, told } from '../test-support/shareddelete-bell-kit'
 import { INPUTS } from '../engine/inputs'
 import { NOTICES } from './notices'
 import { markAllNoticesRead } from './noticeseen'
@@ -99,6 +99,41 @@ describe('a reader who is no longer a scheduler of the squadron: neither press i
     meanwhile('saber', 'hunter', () => { expect(saveAccess(ACCT.kestrel, { grants: { u142: 'none' } })).toBeNull() })
     ok(globalRedo(), 'Redo')
     expect(lines().map(n => n.to)).toEqual([SABER])
+  })
+})
+
+describe('the scheduler whose person was taken off, undone and redone (D4493)', () => {
+  const set = () => { filed('ranger', [RANGER, HEX, TALLY]); added('hunter', [OUTLAW]); expect(people('ranger', [RANGER, HEX, TALLY])).toBe(true) }
+  const adder = () => the().people.find((e: { p: string }) => e.p === OUTLAW)?.by
+  it('Undo puts Outlaw back, still added by Hunter, and takes the line; Redo brings it back; taken off afresh, Hunter is told afresh', () => {
+    set()
+    const bell = structuredClone(NOTICES)
+    expect(told(HUNTER)).toEqual(['Outlaw taken off · Ranger'])
+    ok(globalUndo(), 'Undo')
+    expect([adder(), NOTICES]).toEqual([HUNTER, []])
+    ok(globalRedo(), 'Redo')
+    expect([adder(), NOTICES]).toEqual([undefined, bell])
+    ok(globalUndo(), 'Undo again')
+    expect(people('ranger', [RANGER, HEX, TALLY])).toBe(true)
+    expect(told(HUNTER)).toEqual(['Outlaw taken off · Ranger'])
+  })
+  it('Hunter made a member between them: neither press refused, the line left out', () => {
+    set()
+    ok(globalUndo(), 'Undo')
+    meanwhile('saber', 'ranger', () => { expect(updateAccount(ACCT.hunter, { role: 'main' })).toBeNull() })
+    ok(globalRedo(), 'Redo')
+    expect([adder(), lines(), told(OUTLAW)]).toEqual([undefined, [], ['You were taken off · Ranger']])
+    ok(globalUndo(), 'Undo again')
+    expect(adder()).toBe(HUNTER)
+  })
+  it('emptied to Outlaw and deleted: Undo and Redo the same', () => {
+    filed('ranger', [RANGER]); added('hunter', [OUTLAW])
+    expect(people('ranger', [OUTLAW])).toBe(true); NOTICES.length = 0
+    expect(deleted('ranger')).toBe(true)
+    const bell = structuredClone(NOTICES)
+    expect(told(HUNTER)).toEqual(['Deleted with only Outlaw left in it · Ranger'])
+    ok(globalUndo(), 'Undo'); expect([adder(), NOTICES]).toEqual([HUNTER, []])
+    ok(globalRedo(), 'Redo'); expect([the(), NOTICES]).toEqual([null, bell])
   })
 })
 

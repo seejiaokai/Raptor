@@ -5757,6 +5757,11 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   with the right, follows his Show buttons, and is not in the member view. A tap marks it read, says "That input is gone"
   and enters no squadron. Undo of the delete takes it back and a Redo puts it back; neither is refused because a reader
   stopped being a scheduler. "Take only me out", a person deleted or posted out, and the Undo of a filing write none.
+- **…and the scheduler whose person the filer took off (his D4493, D4662; built 28 Dec 26):** a member who filed an input
+  takes off someone a scheduler added, and that scheduler alone reads "Outlaw taken off · Ranger" (two named, three or
+  more "3 people taken off"), only of his own people. A tap opens the input. The filer emptying it to that one person and
+  then deleting it: "Deleted with only Outlaw left in it · Ranger", the tap as above. None where that scheduler is in the
+  input: today's line tells him. Undo, Redo, the right and the member view as the line above.
   Built: `state/notices.ts sqInpLinesOwed` (the one body), `state/sched-commit.ts tellPass`, `state/perms.ts
   sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-undo.test.ts`,
   `ui/shareddelete-belltap.test.tsx`.

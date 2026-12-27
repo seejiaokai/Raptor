@@ -13,7 +13,7 @@ import { resyncBeforeEnlist, resyncSchedBaseline, schedApplyEnd, schedStore } fr
 import { PID, signInAs, type Who } from './msq-world'
 
 export const RANGER = PID.ranger, SABER = PID.saber, HUNTER = PID.hunter, KESTREL = PID.kestrel
-export const HEX = 'rocky', OUTLAW = 'casper', DRIFTER = 'slipway', TALLY = 'nick', TRIDENT = 'harpoon'
+export const HEX = 'rocky', OUTLAW = 'casper', DRIFTER = 'slipway', TALLY = 'nick', TRIDENT = 'harpoon', NOMAD = 'pike'
 export const AVAIL = 'allavail', ALL = 'all'
 /* the brief of five, as he drew it: Drifter, Hex, Outlaw, Tally and Ranger himself */
 export const FIVE = [RANGER, DRIFTER, HEX, OUTLAW, TALLY]

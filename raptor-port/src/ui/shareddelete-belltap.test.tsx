@@ -4,7 +4,7 @@
    the words and the save check: state/shareddelete-bell.test.ts. The app is the real one, each man signed in to it. */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { withThird, signInAs, PID, ACCT } from '../test-support/msq-world'
-import { FIVE, HUNTER, KESTREL, SABER, deleted, filed, lines } from '../test-support/shareddelete-bell-kit'
+import { FIVE, HEX, HUNTER, KESTREL, OUTLAW, RANGER, SABER, added, deleted, filed, iid, lines, people } from '../test-support/shareddelete-bell-kit'
 import { UNIT } from '../engine/unitview'
 import { CURPAGE, setPage } from '../state/view'
 import { HOOKS } from '../engine/hooks'
@@ -52,6 +52,39 @@ describe('a tap on "Deleted for all 5 people" (D4347, D2223)', () => {
     await press(tid(`bell-line-${n.id}`), 'the line')
     expect(say.mock.calls.map(c => String(c[0]))).toEqual(['That input is gone'])
     expect([isUnread(n, PID.kestrel), [UNIT, CURPAGE]]).toEqual([false, at])
+  })
+})
+
+describe('a tap on "Outlaw taken off" (D4493)', () => {
+  it('Hunter: the input\'s own window opens, and the line is read', async () => {
+    filed('ranger', [RANGER, HEX]); added('hunter', [OUTLAW]); expect(people('ranger', [RANGER, HEX])).toBe(true)
+    const n = lineOf(HUNTER)
+    await appAs('hunter')
+    await press($('#notifyBell'), 'the bell')
+    const row = tid(`bell-line-${n.id}`)
+    expect(row?.querySelector('.bl-what')?.textContent).toBe('Outlaw taken off · Ranger')
+    await press(row, 'the line')
+    expect([String((INPEDIT as any)?.r?.iid ?? (INPEDIT as any)?.iid ?? ''), CURPAGE, isUnread(n, HUNTER)]).toEqual([iid(), 'inputs', false])
+  })
+  it('a Plan holder with 149 in view: 142 is entered and the input opens there', async () => {
+    signInAs('saber'); expect(saveAccess(ACCT.kestrel, { grants: { u142: 'plan' } })).toBeNull(); unitsLoad(); accountsLoad()
+    filed('ranger', [RANGER, HEX]); added('kestrel', [OUTLAW]); expect(people('ranger', [RANGER, HEX])).toBe(true)
+    const n = lineOf(KESTREL)
+    await appAs('kestrel')
+    expect(UNIT, 'the premise: 149 in view').toBe('u149')
+    if (!BELLLIST) await press($('#notifyBell'), 'the bell')
+    await press(tid(`bell-line-${n.id}`), 'the line')
+    expect([UNIT, CURPAGE, INPEDIT != null, isUnread(n, PID.kestrel)]).toEqual(['u142', 'inputs', true, false])
+  })
+  it('the input deleted since: "That input is gone"', async () => {
+    filed('ranger', [RANGER, HEX]); added('hunter', [OUTLAW]); expect(people('ranger', [RANGER, HEX])).toBe(true)
+    const n = lineOf(HUNTER)
+    expect(deleted('ranger')).toBe(true)
+    await appAs('hunter')
+    const say = hear()
+    await press($('#notifyBell'), 'the bell')
+    await press(tid(`bell-line-${n.id}`), 'the line')
+    expect([say.mock.calls.map(c => String(c[0])), INPEDIT, isUnread(n, HUNTER)]).toEqual([['That input is gone'], null, false])
   })
 })
 

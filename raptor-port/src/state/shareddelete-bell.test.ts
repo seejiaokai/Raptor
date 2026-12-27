@@ -12,11 +12,13 @@
    doors, but where the save check itself is asked with a command made by hand. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs, PID, ACCT } from '../test-support/msq-world'
-import { AVAIL, ALL, DAY, DRIFTER, FIVE, HEX, HUNTER, KESTREL, OUTLAW, RANGER, SABER, TALLY,
-  deleted, draft, filed, forged, iid, lines, people, readers, the, told, toldWhole } from '../test-support/shareddelete-bell-kit'
-import { INPUTS } from '../engine/inputs'
+import { AVAIL, ALL, DAY, DRIFTER, FIVE, HEX, HUNTER, KESTREL, NOMAD, OUTLAW, RANGER, SABER, TALLY, TRIDENT,
+  added, deleted, draft, filed, forged, iid, lines, people, readers, the, told, toldWhole } from '../test-support/shareddelete-bell-kit'
+import { INPUTS, idsOf } from '../engine/inputs'
 import { commitInput } from '../ui/inputedit'
-import { NOTICES, noticeAboutHim, noticeLive, noticesFor, type Notice } from './notices'
+import { rowPut } from '../ui/reqdoor'
+import { DAYS } from '../engine/data'
+import { NOTICES, noticeAboutHim, noticeLive, noticesFor, sqInpLinesOwed, type Notice } from './notices'
 import { markNoticeRead, unreadFor } from './noticeseen'
 import { schedRecordsNow } from './sched-commit'
 import { setBellSquadron } from './bellsqn'
@@ -30,6 +32,7 @@ import { globalUndo } from '../undo'
 withThird()
 beforeEach(() => { NOTICES.length = 0 })
 const reload = () => { unitsLoad(); accountsLoad() }
+const idsNow = (): string[] => idsOf(the()).map(String)
 const drop = () => { INPUTS.splice(INPUTS.indexOf(the()), 1) }
 
 describe('who is told once a shared input is deleted (D4347, D4490, D4495)', () => {
@@ -113,6 +116,158 @@ describe('who is told once a shared input is deleted (D4347, D4490, D4495)', () 
     expect(readers()).toEqual([])
     filed('ranger', [RANGER]); expect(deleted('saber')).toBe(true)
     expect(readers()).toEqual([RANGER])
+  })
+})
+
+describe('the scheduler whose person is taken off by the member who filed it (D4493, D4662)', () => {
+  const brief = [RANGER, HEX, TALLY]
+  const without = (...out: string[]) => idsNow().filter(p => !out.includes(p))
+  it('Saber added Outlaw, Ranger takes him off: Saber alone is told, with a line that carries the input; the others as today', () => {
+    filed('ranger', brief); added('saber', [OUTLAW])
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    expect(toldWhole(SABER)).toEqual(['Safety brief · Tue 21 Jul — Outlaw taken off · Ranger'])
+    expect([told(HUNTER), told(OUTLAW), told(HEX)]).toEqual([[], ['You were taken off · Ranger'], ['Outlaw taken off · Ranger']])
+    const n = lines()[0]!
+    expect({ ...n, id: '', at: 0 }).toEqual({ id: '', at: 0, to: SABER, by: RANGER, iid: iid(), name: 'Safety brief', day: DAY, u: 'u142', what: [{ k: 'sqinp', iid: iid(), ids: [OUTLAW], c: 'off' }] })
+    expect(noticeAboutHim(n)).toBe(false)
+  })
+  it('two of one scheduler’s people at once are named, three or more counted; each scheduler reads of his own people only', () => {
+    filed('ranger', brief); added('saber', [OUTLAW, DRIFTER])
+    expect(people('ranger', brief)).toBe(true)
+    expect(told(SABER)).toEqual(['Outlaw, Drifter taken off · Ranger'])
+    filed('ranger', brief); added('saber', [OUTLAW, DRIFTER, TRIDENT]); added('hunter', [NOMAD])
+    expect(people('ranger', brief)).toBe(true)
+    expect([told(SABER), told(HUNTER)]).toEqual([['3 people taken off · Ranger'], ['Nomad taken off · Ranger']])
+  })
+  it('who added him is kept through a scheduler’s change of the hours, the filer’s own edits, and a move of the day', () => {
+    filed('ranger', brief); added('saber', [OUTLAW])
+    expect(people('hunter', idsNow(), { sTime: '11:00', eTime: '12:00' })).toBe(true)
+    expect(people('ranger', idsNow(), { title: 'Kit check', start: '2026-07-22', end: '2026-07-22' })).toBe(true)
+    NOTICES.length = 0
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    expect(toldWhole(SABER)).toEqual(['Kit check · Wed 22 Jul — Outlaw taken off · Ranger'])
+  })
+  it('put on its row on the schedule by Saber: Saber added him, and is told when Ranger takes him off', () => {
+    const wed = { start: '2026-07-15', end: '2026-07-15' }
+    filed('ranger', brief, wed)
+    signInAs('saber')
+    const at = DAYS[2]!.ground.findIndex((g: { src?: string } | null) => !!g && g.src === iid())
+    expect(at, 'the premise: its row on Wednesday').toBeGreaterThanOrEqual(0)
+    expect(rowPut(`g:2.${at}.+`, OUTLAW)).toBe('done')
+    NOTICES.length = 0
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    expect(toldWhole(SABER)).toEqual(['Safety brief · Wed 15 Jul — Outlaw taken off · Ranger'])
+  })
+  it('a man given an input of his own out of it was not taken off: nothing owed', () => {
+    filed('ranger', brief); added('saber', [OUTLAW])
+    const b = structuredClone(the()), a = structuredClone(b), own = structuredClone(b)
+    a.people = a.people.filter((e: { p: string }) => e.p !== OUTLAW)
+    Object.assign(own, { iid: 'own', person: OUTLAW, people: b.people.filter((e: { p: string }) => e.p === OUTLAW) })
+    const ranger = { pid: RANGER, member: true }, all = () => [SABER, HUNTER]
+    expect(sqInpLinesOwed([[b, a]], ranger, all).map(l => l.to), 'the control: taken off').toEqual([SABER])
+    expect(sqInpLinesOwed([[b, a], [null, own]], ranger, all)).toEqual([])
+  })
+  it('owed only of a member who filed it: a scheduler who filed it and takes the man off, or a member who did not, owes none', () => {
+    filed('hunter', brief); added('saber', [OUTLAW])
+    expect(people('hunter', without(OUTLAW))).toBe(true)
+    expect(lines()).toEqual([])
+    filed('ranger', brief); added('saber', [OUTLAW])
+    const b = structuredClone(the()), a = structuredClone(b)
+    a.people = a.people.filter((e: { p: string }) => e.p !== OUTLAW)
+    expect(sqInpLinesOwed([[b, a]], { pid: HEX, member: true }, () => [SABER, HUNTER])).toEqual([])
+  })
+  it('it leaves with the right, and is hidden in the member view, as the squadron’s line is', () => {
+    filed('ranger', brief); added('hunter', [OUTLAW])
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    const n = lines()[0]!
+    signInAs('hunter'); expect(noticeLive(n)).toBe(true)
+    switchRoleView(); expect(noticeLive(n), 'the member view').toBe(false); switchRoleView()
+    signInAs('saber'); expect(updateAccount(ACCT.hunter, { role: 'main' })).toBeNull(); reload()
+    expect(noticeLive(n)).toBe(false)
+  })
+  it('added by Saber, taken off, added again by Hunter: the latest adder alone', () => {
+    filed('ranger', brief); added('saber', [OUTLAW])
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    added('hunter', [OUTLAW])
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    expect([told(SABER), told(HUNTER)]).toEqual([[], ['Outlaw taken off · Ranger']])
+  })
+  it('a scheduler who is in the input reads today’s line and no other (one line, never two)', () => {
+    filed('ranger', [RANGER, HEX, SABER]); added('saber', [OUTLAW])
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    expect([told(SABER), lines()]).toEqual([['Outlaw taken off · Ranger'], []])
+    /* …taken off beside him: "You were taken off", alone */
+    filed('ranger', [RANGER, HEX, SABER]); added('saber', [OUTLAW])
+    expect(people('ranger', without(OUTLAW, SABER))).toBe(true)
+    expect([told(SABER), lines()]).toEqual([['You were taken off · Ranger'], []])
+  })
+  it('no longer a scheduler, or his sign-in off: told nothing', () => {
+    filed('ranger', brief); added('hunter', [OUTLAW])
+    signInAs('saber'); expect(updateAccount(ACCT.hunter, { role: 'main' })).toBeNull(); reload()
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    expect(lines()).toEqual([])
+    signInAs('saber'); expect(updateAccount(ACCT.hunter, { role: 'admin' })).toBeNull(); reload()
+    filed('ranger', brief); added('hunter', [OUTLAW])
+    signInAs('saber'); expect(updateAccount(ACCT.hunter, { on: false })).toBeNull(); reload()
+    expect(people('ranger', without(OUTLAW))).toBe(true)
+    expect(lines()).toEqual([])
+  })
+  it('none where a scheduler takes him off, where the filer takes off one he put in himself, or where he takes himself out', () => {
+    filed('ranger', brief); added('saber', [OUTLAW])
+    expect(people('hunter', without(OUTLAW))).toBe(true)
+    expect(people('ranger', without(HEX))).toBe(true)
+    expect(people('ranger', without(RANGER))).toBe(true)
+    expect(lines()).toEqual([])
+  })
+  it('an ALL AVAIL a scheduler put in, taken off by the filer, tells that scheduler nothing: not ruled yet, as it is today', () => {
+    filed('ranger', brief); added('saber', [AVAIL])
+    expect(people('ranger', brief)).toBe(true)
+    expect(told(SABER)).toEqual([])
+  })
+  it('emptied to Outlaw and then deleted: "Deleted with only Outlaw left in it" to Saber alone', () => {
+    filed('ranger', [RANGER, HEX]); added('saber', [OUTLAW])
+    expect(people('ranger', [OUTLAW])).toBe(true)
+    expect(lines()).toEqual([])
+    NOTICES.length = 0
+    expect(deleted('ranger')).toBe(true)
+    expect([toldWhole(SABER), told(HUNTER), told(OUTLAW)]).toEqual([['Safety brief · Tue 21 Jul — Deleted with only Outlaw left in it · Ranger'], [], ['Deleted · Ranger']])
+  })
+  it('deleted with others still in it: the squadron’s line alone, for Saber too', () => {
+    filed('ranger', [RANGER, HEX]); added('saber', [OUTLAW])
+    expect(deleted('ranger')).toBe(true)
+    expect([told(SABER), told(HUNTER)]).toEqual([['Deleted for all 3 people · Ranger'], ['Deleted for all 3 people · Ranger']])
+  })
+  it('the only man left was put in by the filer, or is the scheduler himself, or a scheduler deletes it: none', () => {
+    filed('ranger', [HEX]); expect(deleted('ranger')).toBe(true)
+    expect(lines()).toEqual([])
+    filed('ranger', [RANGER]); added('saber', [SABER])
+    expect(people('ranger', [SABER])).toBe(true); NOTICES.length = 0
+    expect(deleted('ranger')).toBe(true)
+    expect([told(SABER), lines()]).toEqual([['Deleted · Ranger'], []])
+    filed('ranger', [RANGER]); added('saber', [OUTLAW])
+    expect(people('ranger', [OUTLAW])).toBe(true); NOTICES.length = 0
+    expect(deleted('hunter')).toBe(true)
+    expect(lines()).toEqual([])
+  })
+  it('the save check: that line missing, sent to another, or naming another man is refused; none may be made up', () => {
+    const off = () => { const r = the(); r.people = r.people.filter((e: { p: string }) => e.p !== OUTLAW) }
+    const mine = (): Notice => lines().find(n => n.to === SABER)!
+    const cases: Array<[string, () => void]> = [
+      ['missing', () => { NOTICES.splice(NOTICES.indexOf(mine()), 1) }],
+      ['to Hunter', () => { mine().to = HUNTER }],
+      ['another man', () => { (mine().what[0] as { ids: string[] }).ids = [HEX] }],
+      ['the words of a delete', () => { (mine().what[0] as { c?: string }).c = 'last' }],
+      ['the squadron’s words', () => { delete (mine().what[0] as { c?: string }).c }],
+      ['a copy to Hunter', () => { NOTICES.push({ ...structuredClone(mine()), id: 'nforged', to: HUNTER }) }],
+    ]
+    for (const [name, tamper] of cases) {
+      filed('ranger', brief); added('saber', [OUTLAW]); signInAs('ranger')
+      const r = forged(tamper, off)
+      expect([r.ok, /a scheduler's line of a shared input/.test(r.why)], `${name}: ${r.why}`).toEqual([false, true])
+      expect([idsNow().includes(OUTLAW), NOTICES.length], `${name}: nothing kept`).toEqual([true, 0])
+    }
+    filed('ranger', brief); added('saber', [OUTLAW]); signInAs('ranger')
+    expect(forged(() => {}, off), 'the control: as the app writes it').toEqual({ ok: true, why: '' })
   })
 })
 

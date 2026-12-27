@@ -5214,7 +5214,8 @@ function planLineViolation(env: CommitEnvelope): string | null {
   }
   return null
 }
-/* A SCHEDULER'S LINE OF A SHARED INPUT ONLY AS ITS DELETE OWES IT, AND NEVER LEFT OUT (his D4347, D4490, D4495;
+/* A SCHEDULER'S LINE OF A SHARED INPUT ONLY AS ITS CHANGE OWES IT, AND NEVER LEFT OUT (his D4347, D4490, D4495 — it is deleted;
+   D4493 — its filer, a member, takes off someone that scheduler added;
    docs/data-model.md §11, the Notice row — together, D200). A member's delete writes to the bells of men not in the input,
    and an admin's to a Plan holder's or a master admin's at home elsewhere, so neither section's own door could judge it:
    it is judged whole, here, for every actor, and skipped by both.
@@ -5242,25 +5243,26 @@ function sqInpLineViolation(env: CommitEnvelope): string | null {
     if (!s) { const w = savedWorlds(env); s = adminLineAudience(u, today, w.rowsB, w.acctB, w.personB); audience.set(u, s) }
     return s
   }
-  const owed = sqInpLinesOwed(inputs.filter(c => !vouchedChange(env, c)).map(c => [c.before ?? null, c.op === 'delete' ? null : c.after ?? null] as const), self, schedulers)
+  const owed = sqInpLinesOwed(inputs.filter(c => !vouchedChange(env, c)).map(c => [c.before ?? null, c.op === 'delete' ? null : c.after ?? null] as const), self == null ? null : { pid: self, member: a!.role === 'member' }, schedulers)
   const used = new Set<number>()
   for (const c of ch) {
     const where = `${c.collection}/${c.id}`
     // any: a stored line's fields are unchecked until here
     const n: any = c.op === 'delete' ? null : c.after
     if (vouchedChange(env, c)) {
+      // eslint-disable-next-line react-doctor/js-set-map-lookups -- one look in the audience of this line's own squadron, a handful of schedulers
       if (!n || schedulers(String(n.u ?? '')).includes(String(n.to))) continue
       return `a scheduler's line of a shared input put back on one who is no scheduler of that squadron (${where})`
     }
-    if (!n) return `a scheduler's line of a shared input taken away by no Undo of its delete (${where})`
+    if (!n) return `a scheduler's line of a shared input taken away by no Undo of its step (${where})`
     if (c.before != null || String(n.id) !== String(c.id) || !Number.isFinite(n.at) || Math.abs(n.at - now) > AT_SLACK_MS || dayOfAt(n.at) > today) return `a scheduler's line of a shared input not as its writer writes it (${where})`
     const i = owed.findIndex((l, j) => !used.has(j) && deepEqual({ id: n.id, at: n.at, by: self, ...l }, n))
-    if (i < 0) return `a scheduler's line of a shared input no delete of this command owes (${where})`
+    if (i < 0) return `a scheduler's line of a shared input nothing in this command owes (${where})`
     used.add(i)
   }
   if (judgedElsewhere(env)) return null
   const left = owed.find((_, j) => !used.has(j))
-  return left ? `a scheduler's line of a shared input its delete owes, missing (${left.u} → ${left.to})` : null
+  return left ? `a scheduler's line of a shared input this change owes, missing (${left.u} → ${left.to})` : null
 }
 /* A POSTING THAT COULD NOT RUN — ITS LINE ONLY WHERE IT DID NOT (batch 1's second half, plan §7 item 7, §15 D10, §16 D10′
    — his D2214): a line of the `pofail` kind is written only by the app's own `posting.failed` command, which writes nothing
