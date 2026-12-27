@@ -84,39 +84,33 @@ const FINAL = '.askcard{background:var(--panel,#14181d);border-color:var(--edge-
   + '.askcard-btns .abtn{flex:1 1 auto;padding-inline:10px}.askcard-btns:not(:has(> :nth-child(3))) .abtn{flex-basis:0}'
 
 async function bell(w) { await w.press('.bellbtn'); await w.page.locator(BELL).waitFor(); await sleep(300) }
-/* a drawn line: the app's own line, taken from a bell that really got one, only its words changed */
-async function drawLine(page, html, name, day, what) {
-  await page.evaluate(({ html, name, day, what, BELL }) => {
-    const s = document.querySelector(BELL + ' .bl-scroll'); s.querySelectorAll('.mk-line').forEach(e => e.remove())
-    const t = document.createElement('div'); t.innerHTML = html; const line = t.firstElementChild; line.classList.add('mk-line')
+/* a drawn line: Saber's own real unread line, only its words changed, so the bell round it (its foot too) is the app's own */
+async function drawLine(page, name, day, what) {
+  await page.evaluate(({ name, day, what, BELL }) => {
+    const line = document.querySelector(BELL + ' .bl-line'); line.__was ??= line.innerHTML; line.innerHTML = line.__was
     const w = line.querySelector('.bl-what'); w.textContent = w.textContent.replace(/^Deleted/, what)
     const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
     for (let n; (n = walk.nextNode());) n.nodeValue = n.nodeValue.replace('Range safety brief', name).replace('Wed 15 Jul', day)
-    const none = s.querySelector('[data-testid=bell-empty]'); if (none) none.style.display = 'none'
-    s.prepend(line)
-  }, { html, name, day, what, BELL })
-  await sleep(150); console.log('  drawn:', JSON.stringify(await page.locator(BELL + ' .mk-line').innerText()))
+  }, { name, day, what, BELL })
+  await sleep(150); console.log('  drawn:', JSON.stringify(await page.locator(BELL).innerText()))
 }
 
 const t0 = Date.now()
 const parts = {
   async bell() {
     const w = await world(), { page } = w
-    await sign(w, 'us', 'us'); await file(w, ['Drifter', 'Hex', 'Outlaw', 'Ranger'])
+    await sign(w, 'us', 'us'); await file(w, ['Drifter', 'Hex', 'Ranger', 'Saber'])
     await inputs(w); await w.press(page.getByText(TITLE, { exact: true })); await page.locator(WIN).waitFor(); await sleep(400)
     await w.press('#inpEditDel'); await w.press('[data-testid=inped-delall-yes]')
     await page.locator(WIN).waitFor({ state: 'detached' }); await saved(page); assert.equal(await rec(page), undefined)
-    await sign(w, 'hex', 'x'); await bell(w)
-    const first = page.locator(BELL + ' .bl-line').first(), html = await first.evaluate(e => e.outerHTML), real = await first.innerText()
-    console.log("Hex's real line:", JSON.stringify(real)); assert.match(real, /Range safety brief[\s\S]*Deleted · Ranger/)
     await sign(w, 'ad', 'a'); await bell(w)
-    const now = await page.locator(BELL).innerText(); console.log("Saber's bell today:", JSON.stringify(now)); assert.match(now, /Nothing new/)
-    await hush(page); await snap(page, 'bell-today', await page.locator(BELL).boundingBox())
+    const lines = page.locator(BELL + ' .bl-line'), real = await page.locator(BELL).innerText()
+    console.log("Saber's real bell:", JSON.stringify(real)); assert.equal(await lines.count(), 2); await lines.nth(1).evaluate(e => { e.style.display = 'none' });   /* his older "You were added": the example has none */ assert.match(real, /Range safety brief[\s\S]*Deleted · Ranger[\s\S]*Mark all read/)
     for (const [n, name, day, what] of [
       ['bell-takenoff', TITLE, 'Wed 15 Jul', 'Outlaw taken off'],
       ['bell-emptied', TITLE, 'Wed 15 Jul', 'Deleted with only Outlaw left in it'],
       ['bell-allavail', 'Squadron sports', 'Fri 17 Jul', 'Deleted for ALL AVAIL'],
-    ]) { await drawLine(page, html, name, day, what); await hush(page); await snap(page, n, await page.locator(BELL).boundingBox()) }
+    ]) { await drawLine(page, name, day, what); await hush(page); await snap(page, n, await page.locator(BELL).boundingBox()) }
     await w.context.close()
   },
   async post() {
