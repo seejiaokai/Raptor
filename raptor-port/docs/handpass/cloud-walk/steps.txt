@@ -1,0 +1,447 @@
+start 2026-12-27 09:51:30 UTC
+
+==== 23: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+- press the username box
+- press the password box
+- press sign in as saber
+  picture 23-00-signed-in.png
+- press page editsched
+- press the date of day 2, opening the board
+  picture 23-01-142-wed-board.png
+- press SODB, the people box
+- press Blade in the crew list
+  note on screen: "Blade planned"
+  picture 23-02-142-blade-on-wed.png
+- choose "Ace" in CUR CK
+- choose "Anvil" in SKED CK
+- choose "Anvil" in PLANNED BY
+- choose "Anvil" in APPROVED BY
+- press Publish day
+  picture 23-03-142-wed-published-a.png
+  picture 23-03-142-wed-published.png
+  note on screen: "Wednesday published and approved"
+- press Thu 16
+- choose "Ace" in CUR CK
+- choose "Anvil" in SKED CK
+- choose "Anvil" in PLANNED BY
+- choose "Anvil" in APPROVED BY
+- press Publish day
+  picture 23-04-142-thu-published-a.png
+  picture 23-04-142-thu-published.png
+  note on screen: "Thursday published and approved"
+- press Done
+- press the squadron picker
+- press PICK 149
+  picture 23-05-149-edit.png
+- press the date of day 2, opening the board (scrolled to it)
+- choose "Condor" in CUR CK
+- choose "Kestrel" in SKED CK
+- choose "Kestrel" in PLANNED BY
+- choose "Kestrel" in APPROVED BY
+- press Publish day (149 Wed)
+  picture 23-06-149-wed-published-a.png
+  picture 23-06-149-wed-published.png
+  note on screen: "Wednesday published and approved"
+- press Thu 16
+- choose "Condor" in CUR CK
+- choose "Kestrel" in SKED CK
+- choose "Kestrel" in PLANNED BY
+- choose "Kestrel" in APPROVED BY
+- press Publish day (149 Thu)
+  picture 23-07-149-thu-published-a.png
+  picture 23-07-149-thu-published.png
+  note on screen: "Thursday published and approved"
+- press Done
+- press page inputs
+- press List
+- press + Input
+  picture 23-08-149-new-input.png
+- choose "Osprey" in Person
+- choose "Meeting" in Type
+- press first date 2026-07-15
+- press last date 2026-07-15
+- press Add
+  picture 23-09-149-osprey-meeting-a.png
+  picture 23-09-149-osprey-meeting.png
+- press Logout
+- press the username box
+- press the password box
+- press sign in as kestrel
+- press page leavewar
+  picture 23-10-kestrel-war.png
+- press EVENT 1 under Wed 15
+  picture 23-11-kestrel-event-cell.png
+- press PH
+- press A range
+  picture 23-12-ph-range.png
+- press Thu 16 (end)
+  picture 23-13-ph-form-before-save.png
+- press Save
+  picture 23-14-ph-saved-a.png
+  picture 23-14-ph-saved.png
+- press Yes · FO on Osprey’s meeting
+  picture 23-15-yes-lit-a.png
+  picture 23-15-yes-lit.png
+- press Later
+  picture 23-16-after-later-a.png
+  picture 23-16-after-later.png
+- press the PH bar over Wed 15 and Thu 16
+  picture 23-17-ph-reopened.png
+- press Edit
+  picture 23-18-ph-edit-form.png
+- press Wed 15 (start)
+- press Wed 15 (end)
+  picture 23-19-ph-shortened-before-save.png
+- press Save
+  picture 23-20-ph-wed-only-a.png
+  picture 23-20-ph-wed-only.png
+- press PH on Wed 15
+- press Edit
+- press A range
+  picture 23-21a-form.png
+- press Thu 16
+  picture 23-21b-form.png
+  picture 23-22-ph-both-before-save.png
+- press Save
+  picture 23-23-ph-both-again-a.png
+  picture 23-23-ph-both-again.png
+- press Later
+- press the bell
+  picture 23-24-bell-149-a.png
+  picture 23-24-bell-149.png
+- press the bell line
+  picture 23-25-DECIDES-list-from-bell.png
+- press Yes · FO
+  picture 23-26-DECIDES-yes-lit.png
+- press Save
+  picture 23-27-oil-saved-a.png
+  picture 23-27-oil-saved.png
+  note on screen: "OIL answered for 1 input"
+- press the bell
+  picture 23-28-bell-after-save.png
+- press page editsched
+  picture 23-29-149-week.png
+- press the date of day 2, opening the board
+  picture 23-30-149-wed-board.png
+- press 2 pending
+  picture 23-31-149-wed-2-pending.png
+- press Done
+- press page leavewar
+- press OIL
+  picture 23-32-149-oil-before-republish.png
+- press the tracker’s ✕
+- press page editsched
+- press the date of day 2, opening the board
+- choose "Condor" in CUR CK
+- choose "Kestrel" in SKED CK
+- choose "Kestrel" in PLANNED BY
+- choose "Kestrel" in APPROVED BY
+- press Publish AL1
+  picture 23-33-149-wed-AL1-a.png
+  picture 23-33-149-wed-AL1.png
+  note on screen: "Published AL1 · 2 items on Wed only · approved by Kestrel · 1 day with changes still held"
+- press Done
+- press page leavewar
+- press OIL
+  picture 23-34-149-oil-after-republish.png
+- press the tracker’s ✕
+- press Logout
+- press the username box
+- press the password box
+- press sign in as hunter
+- press page editsched
+  picture 23-35-hunter-142-week.png
+- press the date of day 2, opening the board
+  picture 23-35-hunter-142-wed-board.png
+- press Done
+- press page leavewar
+  picture 23-35-hunter-142-war.png
+- press page leavewar
+- press OIL
+  picture 23-35-hunter-142-oil.png
+- press the tracker’s ✕
+- press page inputs
+- press Calendar
+  picture 23-35-hunter-142-inputs-cal.png
+- press SANS
+  picture 23-35-hunter-142-sans-cal.png
+- press the bell
+  picture 23-35-hunter-142-bell.png
+- press Logout
+- press the username box
+- press the password box
+- press sign in as saber
+- press page editsched
+  picture 23-36-saber-142-week.png
+- press the date of day 2, opening the board
+  picture 23-36-saber-142-wed-board.png
+- press Done
+- press page leavewar
+  picture 23-36-saber-142-war.png
+- press page leavewar
+- press OIL
+  picture 23-36-saber-142-oil.png
+- press the tracker’s ✕
+- press page inputs
+- press Calendar
+  picture 23-36-saber-142-inputs-cal.png
+- press SANS
+  picture 23-36-saber-142-sans-cal.png
+- press the bell
+  picture 23-36-saber-142-bell.png
+- press page leavewar
+- press Blade’s Wed 15 (to look) (scrolled to it)
+  picture 23-37-blade-wed-sheet.png
+- press page inputs
+- press Inputs tab
+- press List
+- press + Input
+- choose "Blade" in Person
+- choose "LL" in Type
+- press first date 2026-07-14
+- press last date 2026-07-16
+- press Add
+  picture 23-38-blade-LL-doc-question-a.png
+  picture 23-38-blade-LL-doc-question.png
+- press No document
+- press page leavewar
+  picture 23-39-DECIDES-142-blade-wed-charged.png
+- press page inputs
+- press Inputs calendar settings
+  picture 23-40-inputs-settings.png
+- press Calendar…
+  picture 23-41-calendar-window.png
+- press + Add
+  picture 23-42-holiday-add.png
+- press Fri 24
+- press Fri 24 again
+  picture 23-43-holiday-form-before-save.png
+- press Save
+  picture 23-44-142-holiday-saved-a.png
+  picture 23-44-142-holiday-saved.png
+- press the squadron picker
+- press PICK 149
+  picture 23-45-149-after-pick.png
+- press page leavewar
+  picture 23-46-149-war-fri24.png
+- press page inputs
+- press Calendar
+  picture 23-47-149-inputs-cal.png
+- press SANS
+  picture 23-48-149-sans-cal.png
+- press the bell
+  picture 23-49-149-bell.png
+- reload
+- press the username box
+- press the password box
+- press sign in as saber
+  after the reload:
+- press page leavewar
+  picture 23-50-DECIDES-after-reload-142-war.png
+- press page leavewar
+- press OIL
+  picture 23-51-after-reload-142-oil.png
+- press the tracker’s ✕
+- press the bell
+  picture 23-52-after-reload-142-bell.png
+- press the squadron picker
+- press PICK 149
+- press page leavewar
+  picture 23-53-DECIDES-after-reload-149-war.png
+- press page leavewar
+- press OIL
+  picture 23-54-after-reload-149-oil.png
+- press the tracker’s ✕
+- press the bell
+  picture 23-55-after-reload-149-bell.png
+- press JUL
+  picture 23-56-DECIDES-after-reload-149-war-jul.png
+- press page inputs
+- press List
+  picture 23-57-after-reload-149-inputs.png
+- press the squadron picker
+- press PICK 142
+- press page leavewar
+  picture 23-58-142-war-after-pick.png
+- press the squadron picker
+- press PICK 149
+  picture 23-59-149-war-after-pick.png
+
+==== 24: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+- press the username box
+- press the password box
+- press sign in as saber
+- press page inputs
+- press List
+- press + Input
+- choose "Ranger" in Person
+- choose "Duty" in Type
+  picture 24-01-duty-form.png
+- type 08:00 in #inpEditStart → reads 08:00
+- type 13:00 in #inpEditEnd → reads 13:00
+- press Sat 18
+- press Sat 18 again
+- press Add
+  picture 24-02-142-ranger-duty-question-a.png
+  picture 24-02-142-ranger-duty-question.png
+- press Add with nothing picked
+  picture 24-03-add-with-no-answer.png
+- press ✕ on the question
+- press Cancel
+- press Logout
+- press the username box
+- press the password box
+- press sign in as ranger
+- press page inputs
+- press List
+- press + Input
+- choose "Duty" in Type
+- type 08:00 in #inpEditStart, reads 08:00
+- type 13:00 in #inpEditEnd, reads 13:00
+- press Sat 18
+- press Sat 18 again
+- press Add
+  picture 24-04-ranger-files-himself-a.png
+  picture 24-04-ranger-files-himself.png
+
+==== 24: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+(the asked for “Later” is not offered when filing on Sat 18: used Fri 17, made a holiday after filing)
+- press the username box
+- press the password box
+- press sign in as saber
+- press page inputs
+- press List
+- press + Input
+- choose "Ranger" in Person
+- choose "Duty" in Type
+- type 08:00 in #inpEditStart, reads 08:00
+- type 13:00 in #inpEditEnd, reads 13:00
+- press first date 2026-07-17
+- press last date 2026-07-17
+- press Add
+- press page leavewar
+- press EVENT 1 on the 17
+- press PH
+- press Save
+  picture 24-05-142-ph-fri-list-a.png
+  picture 24-05-142-ph-fri-list.png
+- press Later
+- press the squadron picker
+- press PICK 149
+- press page inputs
+- press List
+- press + Input
+- choose "Osprey" in Person
+- choose "Duty" in Type
+- type 08:00 in #inpEditStart, reads 08:00
+- type 13:00 in #inpEditEnd, reads 13:00
+- press first date 2026-07-17
+- press last date 2026-07-17
+- press Add
+- press page leavewar
+- press EVENT 1 on the 17
+- press PH
+- press Save
+  picture 24-06-149-ph-fri-list-a.png
+  picture 24-06-149-ph-fri-list.png
+- press Later
+- press the bell
+  picture 24-07-149-bell.png
+- press the squadron picker
+- press PICK 142
+- press the bell
+  picture 24-08-142-bell.png
+- press Show 149 in the bell list
+  picture 24-09-142-bell-show-149.png
+- press the squadron picker
+- press PICK 149
+- press the bell
+  picture 24-10-149-bell-again.png
+- press the squadron picker
+- press PICK 142
+- press page editsched
+- press the date of day 4, opening the board (scrolled to it)
+- choose "Ace" in CUR CK
+  picture 24-11-DECIDES-held-name.png
+- press ✕ on the list
+  picture 24-12-DECIDES-unsigned-after-x.png
+- choose "Ace" in CUR CK
+  picture 24-13-asked-again.png
+- press Later
+  picture 24-14-later-signs.png
+- press Done
+  picture 24-15-142-after-later-week.png
+- press the squadron picker
+- press PICK 149
+- press the date of day 4, opening the board
+- choose "Condor" in CUR CK
+  picture 24-16-149-list.png
+- press No
+- press Save
+  note on screen: "OIL answered for 1 input"
+  picture 24-17-149-no-saved.png
+- press Done
+- press the squadron picker
+- press PICK 142
+- press the date of day 4, opening the board
+- choose "Anvil" in SKED CK
+  picture 24-18-142-sked-asks.png
+- press Yes · HO on Ranger
+- press No on Nomad
+  picture 24-19-142-answers-lit.png
+- press Save
+  note on screen: "OIL answered for 2 inputs"
+  picture 24-20-DECIDES-first-name-still-there.png
+- choose "Anvil" in PLANNED BY
+- choose "Anvil" in APPROVED BY
+- press Publish day (142 Fri)
+  picture 24-21-142-published-a.png
+  picture 24-21-142-published.png
+  note on screen: "Friday published and approved"
+- press Done
+- press the squadron picker
+- press PICK 149
+- press the date of day 4, opening the board
+- choose "Kestrel" in SKED CK
+- choose "Kestrel" in PLANNED BY
+- choose "Kestrel" in APPROVED BY
+- press Publish day (149 Fri)
+  picture 24-22-149-published-a.png
+  picture 24-22-149-published.png
+  note on screen: "Friday published and approved"
+- press Done
+- press page leavewar
+- press OIL
+  picture 24-23-DECIDES-149-oil.png
+- press the tracker’s ✕
+- press the squadron picker
+- press PICK 142
+- press page leavewar
+- press OIL
+  picture 24-24-DECIDES-142-oil.png
+- press the tracker’s ✕
+- press page editsched
+  picture 24-25-142-after-publish-edit.png
+- press the squadron picker
+- press PICK 149
+- press page editsched
+  picture 24-26-149-after-publish-edit.png
+- reload
+- press the username box
+- press the password box
+- press sign in as saber
+  after the reload:
+- press page editsched
+  picture 24-27-DECIDES-reload-142-signed.png
+- press page inputs
+- press List
+  picture 24-28-reload-142-inputs.png
+- press the bell
+  picture 24-29-reload-142-bell.png
+- press Show 149
+  picture 24-30-reload-bell-both.png
+- press the squadron picker
+- press PICK 149
+  picture 24-31-reload-149-inputs.png
+- press page editsched
+  picture 24-32-reload-149-signed.png
