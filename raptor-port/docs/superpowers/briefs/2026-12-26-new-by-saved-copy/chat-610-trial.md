@@ -1,4 +1,4 @@
-# [DRAFT-COUNT-HANDOVER] The trial of the "N new" plan (chat 610, 27 Dec 26): the helpers' five reports, word for word
+# [DRAFT-COUNT-HANDOVER] The trial of the "N new" plan (chat 610, 27 Dec 26): the helpers' six reports, word for word
 
 Tests only, by a fresh Opus in a private copy of the release's code (340ee7b0d9); no app file changed. Its files are beside this one as `zz-plan-*.txt`. The host's own
 runs, and what the plan took from it: `../../plans/2026-12-27-n-new-plan.md`, section 11.
@@ -281,3 +281,85 @@ New: `zz-plan-r4`, `zz-plan-hy`. Before: `D:/raptor-work/610/before5/`. Outputs:
 
 FIND 1 | NOT THE APP | zz-plan-book.ts: "moved whole" is matched, not known, until the app saves the old id on the new row
 FIND 2 | NOT THE APP | zz-plan-book.ts: a changed Logic setting is still not recorded (point 9)
+
+## Sixth report, by another fresh Opus: people who never press "Mark as seen", and how far the work can be cut (his question, D4630)
+
+**Answer.** Yes: the comparing can be cut so far that people who never press "Mark as seen" should not make the app feel slow. After a save the week's numbers take 2 to 5 ms on this PC (12 to 41 ms in a browser slowed 4 to 6 times) instead of 24 to 67 (134 to 660), and a member reading published days on View-only Sched needs no number at all.
+
+All times are milliseconds. "Before" is the method as tried.
+
+**1. Never marked, a scheduler who made 25% of the changes (test rig)**
+
+| Steps | One day | Week | Seven numbers after one save (another's) | With all cuts: day / week / after a save |
+|---|---|---|---|---|
+| 0 | 1.4 | 8 | not timed | 0 / 0.1 / not timed |
+| 200 | 3 | 17 | 17 | 2.6 / 12 / 2.1 |
+| 1,000 | 5 | 33 | 32 | 3 / 16 / 2.2 |
+| 3,000 | 11 | 65 | 62 | 4.4 / 23 / 2.5 |
+
+- A member with no changes of his own: week 28 at 1,000 steps, 51 at 3,000.
+- My guessed spread: 15 to 21% on each working day, 2% each on Saturday and Sunday. A third are seats, 10% inputs. Monday to Wednesday are published.
+
+**2. Where the time goes (profile shares × week time)**
+
+| | 1,000 steps | 3,000 |
+|---|---|---|
+| Fixed part | 5 | 5 |
+| Going back, inputs | 16 | 40 |
+| Going back, days | under 1 | 2 |
+| Laying her own on | under 1 | 2 |
+| The comparison | 10 | 12 |
+
+The waste: each input was worked out again for every day and every step.
+
+**3. Each cut, 1,000 steps**
+
+| Cut | Week | After a save |
+|---|---|---|
+| Before | 33 | 32 |
+| a. Nothing since her bookmark: 0 at once | 32 | 31 |
+| b. Remember; redo only the days touched | 32 | 5 |
+| c. First "before" of each box only | 25 | 24 |
+| e. Each input worked out once, not once a day | 17 | 15 |
+| f. Remember the day as she knew it | 31 | 29 |
+| All | 16 | 2.2 |
+
+- **g.** When recording a save, skip days and inputs whose stored text is unchanged: 1.4 to 0.4. On the bigger week below, 13 to 2.
+- **Same numbers:** 468 new sessions, 138,688 readings, no number changed by the cuts (g was on in 156 of them). Each cut broken on purpose was caught.
+- **Out:** cut a as you worded it ("nothing by someone else"). It changed 2 readings (Find 2). Only "nothing by anyone" passes.
+
+**4. Chromium: normal / slowed 4× / slowed 6×**
+
+| | Week, before | Week, all cuts | After a save, before | After a save, all cuts |
+|---|---|---|---|---|
+| 1,000 steps | 24 / 147 / 228 | 16 / 86 / 146 | 24 / 134 / 225 | 3 / 12 / 19 |
+| 3,000 | 57 / 277 / 476 | 21 / 114 / 188 | 46 / 271 / 433 | 3 / 15 / 23 |
+| 3,000, bigger week* | 72 / 408 / 668 | 37 / 195 / 311 | 67 / 390 / 660 | 5 / 25 / 41 |
+
+*Three times the flying and ground rows, 476 inputs. The very first count after loading takes longer: with cuts, 186 to 555 slowed.
+
+**5. To send, 1,000 steps:** 152,000 letters for every step. One "before" a box: 25,000, or 37,000 with who and when. A scheduler's own steps add about 38,000.
+
+**Who needs the number (his rules)**
+- **Edit Schedule:** the days shown, plus the week's number (top clock, week tab).
+- **Scheduler Board:** that one day.
+- **View-only Sched:** draft days and working copies only. The published view has the History button alone.
+- **Never:** other pages, or two weeks after the week ends.
+- **Not clear:** whether members see a number on the week tab.
+
+**Rules for the plan**
+1. Work out only days whose number is on screen, after the week is drawn, one day at a time.
+2. Remember each answer. A save forgets only: its days; every day its input, or a piece of it, ever stood on; every published day printing its man. A mark does the same, for her alone.
+3. "0 at once" only if nobody, herself included, has changed anything since her bookmarks.
+4. Work out an input once for all its days. List inputs by day.
+5. Keep the first "before" of each box. Go forward only to her own last step.
+6. Remember the day as she knew it until she saves or marks.
+7. A remembered line names an input's row by its input: its row id changes when it lands again.
+8. The random test runs with the cuts on, and with each broken.
+
+**Not measured:** a real phone, the database, loading time, drawing the screen, the app's own save, the week total's extra adding-up, changing weeks, the first save after 0 steps.
+
+Files: `D:/raptor-work/610/trial/raptor-port/src/ui/zz-plan-fast.ts`, `zz-plan-s*`; `zz-plan-watch.ts` changed; results in `D:/raptor-work/610/speed/`. Nothing committed; server stopped.
+
+FIND 1 | NOT THE APP | zz-plan-book.ts, seed q_plans 120703, with or without cuts: a false "1 new" (order of Ground). Saber picks Plan B, which still prints a deleted meeting's row; Hunter marks it; Saber undoes her pick; Hunter picks Plan B again. The plan's "none differ" no longer holds.
+FIND 2 | NOT THE APP | zz-plan-book.ts and zz-plan-ref.ts, seeds q_meet 120803 and 120807: both count 1 for a person's own act (taking a meeting's row off a day; undoing his own move of a meeting), against "your own change never adds to your new". In 120807 the row had not returned to the day after the Undo; I did not look into why. | D4297: breaks it

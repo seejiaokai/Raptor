@@ -1,9 +1,16 @@
 /* TRIAL ONLY (chat 610). A random session read twice: by the plan's record, and by the reference. The day as last known, whole, and the number. */
-import { type Any } from './zz-plan-boxes'
+import { canon, type Any } from './zz-plan-boxes'
 import { Book } from './zz-plan-book'
+import { CUT, FastBook, SPOIL } from './zz-plan-fast'
 import { Ref, plainly } from './zz-plan-ref'
 import { LOOK, run } from './zz-plan-gen'
 
+/* PLAN_CUTS=abcef: the same session counted a third time, with those cuts on; PLAN_SPOIL: one of them broken on purpose */
+const CUTS = process.env.PLAN_CUTS || ''; for (const k of Object.keys(CUT)) (CUT as Any)[k] = CUTS.includes(k); for (const k of process.env.PLAN_SPOIL || '') (SPOIL as Any)[k] = true
+/* an input's row gets a new id each time it lands (`…x2`): a remembered line may name the one before. The number is the same; told apart here */
+const sameRow = (x: string) => x.replace(/(ri\w{14})x\d+/g, '$1')
+export const F = { read: 0, row: 0, number: 0, bad: 0, asked: 0, worked: 0, quiet: 0, seen: 0, shown: [] as string[] }
+const unitsOfNews = (x: Any) => JSON.stringify([x.items.map((i: Any) => [i.kind, i.unit?.item, i.unit?.aspect, i.unit?.boxes, i.addr]), x.extra])
 export const T = { read: 0, news: 0, max: 0, sum: 0, day: 0, inputs: 0, number: 0, bytes: [] as number[], shown: [] as string[], seeds: new Set<string>() }
 const bookDay = (known: Any, knows: Set<string>) => {
   const d = structuredClone(known); d.ground = (d.ground || []).map((r: Any) => r.src && (!r.kept || knows.has(String(r.src))) ? { landed: String(r.src) } : r)
@@ -11,14 +18,20 @@ const bookDay = (known: Any, knows: Set<string>) => {
   return plainly(d)
 }
 export async function session(fam: string, seed: number, len = 24) {
-  let book!: Book, ref!: Ref
+  let book!: Book, ref!: Ref, fast: FastBook | undefined
   const faults = { n: 0 }
   await run(fam, seed, len, {
-    begin: who => { book = new Book(LOOK); ref = new Ref(who, LOOK) },
-    save: (who, op, kind) => { book.save(who, op, kind); ref.step(who, op, kind) },
-    mark: (who, days) => { const d = days.filter(x => LOOK.includes(x)); book.ticket(who, d)(); ref.mark(who, d) },
+    begin: who => { book = new Book(LOOK); ref = new Ref(who, LOOK); if (CUTS) fast = new FastBook(LOOK) },
+    save: (who, op, kind) => { book.save(who, op, kind); ref.step(who, op, kind); fast?.save(who, op, kind) },
+    mark: (who, days) => { const d = days.filter(x => LOOK.includes(x)); book.ticket(who, d)(); ref.mark(who, d); fast?.ticket(who, d)() },
     read: (who, di, log) => {
       const b = book.news(who, di), r = ref.read(who, di)
+      if (fast) {
+        const q = fast.news(who, di); F.read++
+        const no = [q.n !== b.n && 'NUMBER', q.n !== r.n && 'REF', sameRow(unitsOfNews(q)) !== sameRow(unitsOfNews(b)) && 'LINES', q.known && sameRow(canon(q.known)) !== sameRow(canon(b.known)) && 'DAY'].filter(Boolean)
+        if (unitsOfNews(q) !== unitsOfNews(b)) F.row++
+        if (no.length) { F.bad++; if (no.includes('NUMBER')) F.number++; if (no.join() !== 'REF') T.number++; if (F.shown.length < 4) F.shown.push(`CUT ${no} · ${fam} ${seed} day ${di} ${who}: ${q.n} for ${b.n} (ref ${r.n}) ${unitsOfNews(q)} / ${unitsOfNews(b)}\n     ${log.slice(-12).join(' / ')}`) }
+      }
       T.read++; if (r.n) T.news++; T.sum += r.n; T.max = Math.max(T.max, r.n)
       const bd = bookDay(b.known, new Set(b.inputs.map((x: Any) => String(x.id)))), bi = JSON.stringify(b.inputs.map((x: Any) => ref.name(String(x.id))).sort()), ri = JSON.stringify((JSON.parse(r.inputs) as Any[]).map(x => x[0]))
       const bad = [bd !== r.day && 'DAY', bi !== ri && 'INPUTS', b.n !== r.n && 'NUMBER'].filter(Boolean)
@@ -31,9 +44,10 @@ export async function session(fam: string, seed: number, len = 24) {
         + (bad.includes('DAY') ? `\n     record â€¦${bd.slice(Math.max(0, i - 120), i + 160)}\n     refer. â€¦${r.day.slice(Math.max(0, i - 120), i + 160)}` : '') + (bad.includes('INPUTS') ? `\n     ${bi} / ${ri}` : '') + `\n     ${log.join(' / ')}`)
     },
   })
-  T.bytes.push(...book.bytes)
+  T.bytes.push(...book.bytes); if (fast) for (const k of ['asked', 'worked', 'quiet', 'seen'] as const) F[k] += fast.stats[k]
 }
 export const report = (what: string) => {
+  if (CUTS) process.stderr.write(`FAST ${what} [${CUTS}]: ${F.read} readings, ${F.number} another NUMBER than without cuts, ${F.bad} not the same in anything (an older row id in a line ${F.row}); asked ${F.asked}: worked out ${F.worked}, 0 at once ${F.quiet}, remembered ${F.seen}\n${F.shown.map(x => '  ' + x).join('\n')}\n`)
   const b = T.bytes.sort((x, y) => x - y)
   process.stderr.write(`${what}: ${T.read} readings, ${T.news} with news (most ${T.max}, ${T.sum} in all). Day not the same ${T.day}, inputs not the same ${T.inputs}, number not the same ${T.number}; sessions ${[...T.seeds].join(', ') || 'none'}. Bytes a step: middle ${b[b.length >> 1]}, 95% ${b[Math.floor(b.length * .95)]}, most ${b.at(-1)} (${b.length} steps)\n${T.shown.map(x => '  ' + x).join('\n')}\n`)
 }

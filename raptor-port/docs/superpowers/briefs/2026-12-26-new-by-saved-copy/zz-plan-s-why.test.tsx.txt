@@ -1,0 +1,23 @@
+// @vitest-environment jsdom
+/* SPEED (chat 610). One session where "0 at once" and the full count part: who did what to the input since her mark. */
+import { it } from 'vitest'
+import { useMsqWorld } from '../test-support/msq-world'
+import { Book } from './zz-plan-book'
+import { CUT, FastBook } from './zz-plan-fast'
+import { Ref } from './zz-plan-ref'
+import { LOOK, run } from './zz-plan-gen'
+useMsqWorld()
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+it('one session', { timeout: 120000 }, async () => {
+  let b!: Book, q!: Any, r!: Ref, said = 0; CUT.a = true; const say = (s: string) => process.stderr.write('W ' + s + String.fromCharCode(10))
+  await run(process.env.PLAN_FAM!, +process.env.PLAN_SEED!, 60, {
+    begin: w => { b = new Book(LOOK); q = new FastBook(LOOK); r = new Ref(w, LOOK) }, save: (w, o, k) => { b.save(w, o, k); q.save(w, o, k); r.step(w, o, k) },
+    mark: (w, d) => { const x = d.filter(z => LOOK.includes(z)); b.ticket(w, x)(); q.ticket(w, x)(); r.mark(w, x) },
+    read: (w, d, log) => {
+      const x = b.news(w, d), y = q.news(w, d), z = r.read(w, d); if (x.n === y.n || said++) return
+      say(`${w} day ${d}: whole ${x.n} cut ${y.n} reference ${z.n} [${z.why}]`); say(log.join(' / '))
+      const t = b.days.get(b.iso(d))!; say(`day mark ${t.marks.get(w)} of ${t.n}: ` + t.steps.slice(-8).map(s => `${s.n} ${s.by} ${s.kind} ${s.op} ${JSON.stringify(s.set).slice(0, 160)}`).join(' || '))
+      for (const [id, i] of b.inputs) if (i.steps.length && JSON.stringify([...i.steps]).includes(b.iso(d))) { say(`INPUT ${id} from ${JSON.stringify(i.from)} mark ${i.marks.get(w)} of ${i.n}`); for (const s of i.steps.slice(-9)) say(`   ${s.n} ${s.by} ${s.kind} ${s.op} ${JSON.stringify(s.set).slice(0, 420)}`) }
+    },
+  })
+})

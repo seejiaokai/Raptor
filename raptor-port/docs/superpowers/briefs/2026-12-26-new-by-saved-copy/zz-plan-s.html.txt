@@ -1,0 +1,5 @@
+<!doctype html>
+<!-- SPEED (chat 610). The page a browser times "N new" in. Trial only. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>speed</title>
+<script>globalThis.process = { env: {} }; globalThis.Buffer = { byteLength: () => 0 }</script></head>
+<body><div id="root"></div><script type="module" src="/src/ui/zz-plan-s-page.ts"></script></body></html>
