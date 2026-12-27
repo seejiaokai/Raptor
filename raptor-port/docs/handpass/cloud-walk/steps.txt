@@ -1519,3 +1519,797 @@ TALON
   pic 41-5-kestrel-150-149-last-b.png
   press 5-kestrel-150-149-last [#accEdSave] note: "Kestrel is 149's last admin. Make another admin of 149 first."
 Kestrel / ad9 / · Pilot · CAT IP / · also plans 150 / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / Plan is for admins only. / 149 / Home squadron / 150 / None / View / Plan / Plan is for admins only. / What each role allows / Save / Suspend / Archive / Delete / Cancel
+=== Scenario 38
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad9: badge KESTREL · ADMIN sqn null still-login=false
+  pic 38-1-signedin.png
+top left: 149 / TALON / Edit Schedule / View-only Sched / Inputs / Qua | picker button: false
+  press  [#topnav [data-page="admin"]]
+Admin / Users / Sign-in and roster / People / 10 / From other squadrons / 1 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 10 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / YOU / ADMIN / Merlin / no sign-in · Pilot · CAT B / Osprey / us9 / · Pilot · CAT A / MEMBER / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP /  · master admin, full access / ▸ 142 · 60 people
+  pic 38-1-users.png
+own row: {"dis":true,"title":"Your own account — another admin can change it"}
+  pic 38-1-own-row-press-a.png
+  pic 38-1-own-row-press-b.png
+  press 1-own-row-press [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })] (GREYED)
+Kestrel / ad9 / · Pilot · CAT IP / YOU / ADMIN
+  press  [#accFind]
+before {"y":0,"box":145,"f":"accFind","v":"","rows":11}
+H {"y":0,"box":145,"f":"accFind","v":"H","rows":14}
+u {"y":0,"box":145,"f":"accFind","v":"Hu","rows":1}
+n {"y":0,"box":145,"f":"accFind","v":"Hun","rows":1}
+t {"y":0,"box":145,"f":"accFind","v":"Hunt","rows":1}
+e {"y":0,"box":145,"f":"accFind","v":"Hunte","rows":1}
+r {"y":0,"box":145,"f":"accFind","v":"Hunter","rows":1}
+  pic 38-1-search-hunter.png
+  pic 38-1-hunter-short-DECIDES-a.png
+  pic 38-1-hunter-short-DECIDES-b.png
+  press 1-hunter-short-DECIDES [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })]
+Hunter / Pilot · CAT IP /  · admin / 149 / None / View / Plan / Save / Cancel
+button .abtn data-fold=u142 «▾ 142 · 60 people»
+button .acc-main.acc-tap title=Change Hunter «Hunter / Pilot · CAT IP /  · admin»
+button .abtn.primary type=button aria-pressed=true data-line=none «None»
+button .abtn type=button aria-pressed=false data-line=view «View»
+button .abtn type=button aria-pressed=false data-line=plan «Plan»
+button #accEdSave «Save»
+button #accEdCancel «Cancel»
+  pic 38-1-hunter-plan-picked-a.png
+  pic 38-1-hunter-plan-picked-b.png
+  press 1-hunter-plan-picked [.acc-row [data-line="plan"]]
+Hunter / Pilot · CAT IP /  · admin / 149 / None / View / Plan / Full access to 149, every page, except making its admins, changing their sign-ins or who has Plan. / Save / Cancel
+  pic 38-1-hunter-plan-saved-a.png
+  pic 38-1-hunter-plan-saved-b.png
+  press 1-hunter-plan-saved [#accEdSave] note: "Saved"
+Hunter142 / Pilot · CAT IP /  · admin /  · also plans 149
+  press  [#accFind]
+cleared {"y":0,"box":145,"v":"","heads":["▾ FROM OTHER SQUADRONS · 2@819","▸ 142 · 60 people@981"]}
+  scrolled to look for it: 1-fold142
+  pic 38-1-fold142-a.png
+  pic 38-1-fold142-b.png
+  press 1-fold142 [[data-fold="u142"]]
+142 opened {"y":250,"box":79,"v":"","heads":["▾ FROM OTHER SQUADRONS · 2@569","▾ 142 · 60 people@731"]}
+scrolled {"y":2050,"box":79,"v":"","heads":["▾ FROM OTHER SQUADRONS · 2@-1231","▾ 142 · 60 people@-1069"]}
+  pic 38-1-scrolled.png
+  press  [#accFind]
+R {"y":1609,"box":79} 40 rows, first at -1369
+a {"y":0,"box":145} 5 rows, first at 240
+n {"y":0,"box":145} 1 rows, first at 234
+g {"y":0,"box":145} 1 rows, first at 234
+e {"y":0,"box":145} 1 rows, first at 234
+r {"y":0,"box":145} 1 rows, first at 234
+  pic 38-1-search-from-below.png
+cleared from below {"y":0,"box":145,"v":"","heads":["▾ FROM OTHER SQUADRONS · 2@819","▾ 142 · 60 people@981"]}
+  pic 38-1-cleared-below.png
+  pic 38-1-jump-others-a.png
+  pic 38-1-jump-others-b.png
+  press 1-jump-others [.adm-jump[data-jump="others"]]
+jump others {"y":693,"box":79,"v":"","heads":["▾ FROM OTHER SQUADRONS · 2@126","▾ 142 · 60 people@288"]} focus  «149
+TALON
+Edit Schedule
+View-o» top -693
+  pic 38-1-jump-people-a.png
+  pic 38-1-jump-people-b.png
+  press 1-jump-people [.adm-jump[data-jump="people"]]
+jump people {"y":136,"box":79,"v":"","heads":["▾ FROM OTHER SQUADRONS · 2@683","▾ 142 · 60 people@845"]} focus  «149
+TALON
+Edit Schedule
+View-o» top -136
+  pic 38-1-jump-others-a.png
+  pic 38-1-jump-others-b.png
+  press 1-jump-others [.adm-jump[data-jump="others"]]
+jump others {"y":693,"box":79,"v":"","heads":["▾ FROM OTHER SQUADRONS · 2@126","▾ 142 · 60 people@288"]} focus  «149
+TALON
+Edit Schedule
+View-o» top -693
+  press  [.adm-cat:has-text("Users")]
+Tab reached the others jump after 2 adm-jump «From other squadrons 2» 195-223 IN SIGHT y=0
+after Enter on others: od-fold «▾ FROM OTHER SQUADRONS · 2» 126-154 IN SIGHT y=693
+  pic 38-1-keyjump-others-DECIDES.png
+ tab 1 acc-main acc-tap «Hunter142 Pilot · CAT IP  » 165-197 IN SIGHT y=693
+ tab 2 acc-main acc-tap «Saber142 Pilot · CAT IP  ·» 214-246 IN SIGHT y=693
+ tab 3 abtn «▾ 142 · 60 people» 288-316 IN SIGHT y=693
+ tab 4 acc-main acc-tap «Ace Pilot · CAT A» 333-365 IN SIGHT y=693
+ tab 5 acc-main acc-tap «Anvil Pilot · CAT IP» 382-414 IN SIGHT y=693
+ tab 6 acc-main acc-tap «Basher WSO · CAT IW» 431-463 IN SIGHT y=693
+ tab 7 acc-main acc-tap «Blade Pilot · CAT IP» 480-512 IN SIGHT y=693
+ tab 8 acc-main acc-tap «Bolt Pilot · CAT C» 529-561 IN SIGHT y=693
+ tab 9 acc-main acc-tap «Cinch Pilot · CAT IP» 578-610 IN SIGHT y=693
+ tab 10 acc-main acc-tap «Cinder WSO · CAT B» 627-659 IN SIGHT y=693
+ tab 11 acc-main acc-tap «Cobra Pilot · CAT IP» 676-708 IN SIGHT y=693
+ tab 12 acc-main acc-tap «Comet Pilot · CAT IP» 725-757 IN SIGHT y=693
+ tab 13 acc-main acc-tap «Cotter Personnel» 774-806 IN SIGHT y=693
+ tab 14 acc-main acc-tap «Cutter WSO · CAT C» 823-855 IN SIGHT y=693
+  pic 38-1-keyjump-others-tabs.png
+ back 1 acc-main acc-tap «Cotter Personnel» 774-806 IN SIGHT y=693
+ back 2 acc-main acc-tap «Comet Pilot · CAT IP» 725-757 IN SIGHT y=693
+ back 3 acc-main acc-tap «Cobra Pilot · CAT IP» 676-708 IN SIGHT y=693
+ back 4 acc-main acc-tap «Cinder WSO · CAT B» 627-659 IN SIGHT y=693
+ back 5 acc-main acc-tap «Cinch Pilot · CAT IP» 578-610 IN SIGHT y=693
+ back 6 acc-main acc-tap «Bolt Pilot · CAT C» 529-561 IN SIGHT y=693
+  press  [.adm-cat:has-text("Users")]
+Tab reached the people jump after 1 adm-jump «People 10» 165-193 IN SIGHT y=693
+after Enter on people: accPeopleHead «PEOPLE · 10» 126-139 IN SIGHT y=136
+  pic 38-1-keyjump-people-DECIDES.png
+ tab 1 acc-main acc-tap «Condor no sign-in · Pilot » 177-209 IN SIGHT y=136
+ tab 2 acc-main acc-tap «Falcon no sign-in · WSO · » 226-258 IN SIGHT y=136
+ tab 3 acc-main acc-tap «Gannet no sign-in · WSO · » 275-307 IN SIGHT y=136
+ tab 4 acc-main acc-tap «Harrier no sign-in · Pilot» 324-356 IN SIGHT y=136
+ tab 5 acc-main acc-tap «Heron no sign-in · WSO · C» 373-405 IN SIGHT y=136
+ tab 6 acc-main acc-tap «Merlin no sign-in · Pilot » 471-503 IN SIGHT y=136
+ tab 7 acc-main acc-tap «Osprey us9 · Pilot · CAT A» 520-552 IN SIGHT y=136
+ tab 8 acc-main acc-tap «Raven no sign-in · WSO · C» 569-601 IN SIGHT y=136
+ tab 9 acc-main acc-tap «Shrike no sign-in · WSO · » 618-650 IN SIGHT y=136
+ tab 10 od-fold «▾ FROM OTHER SQUADRONS · 2» 683-711 IN SIGHT y=136
+ tab 11 acc-main acc-tap «Hunter142 Pilot · CAT IP  » 722-754 IN SIGHT y=136
+ tab 12 acc-main acc-tap «Saber142 Pilot · CAT IP  ·» 771-803 IN SIGHT y=136
+ tab 13 abtn «▾ 142 · 60 people» 836-864 IN SIGHT y=145
+ tab 14 acc-main acc-tap «Ace Pilot · CAT A» 475-507 IN SIGHT y=551
+  pic 38-1-keyjump-people-tabs.png
+ back 1 abtn «▾ 142 · 60 people» 430-458 IN SIGHT y=551
+ back 2 acc-main acc-tap «Saber142 Pilot · CAT IP  ·» 356-388 IN SIGHT y=551
+ back 3 acc-main acc-tap «Hunter142 Pilot · CAT IP  » 307-339 IN SIGHT y=551
+ back 4 od-fold «▾ FROM OTHER SQUADRONS · 2» 268-296 IN SIGHT y=551
+ back 5 acc-main acc-tap «Shrike no sign-in · WSO · » 203-235 IN SIGHT y=551
+ back 6 acc-main acc-tap «Raven no sign-in · WSO · C» 154-186 IN SIGHT y=551
+Shift+Tab further back, covered: 0
+  press  [#accFind]
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })]
+  press  [.acc-row [data-line="none"]]
+  pic 38-2-hunter-none-a.png
+  pic 38-2-hunter-none-b.png
+  press 2-hunter-none [#accEdSave] note: "Saved"
+Hunter / Pilot · CAT IP /  · admin
+  rest #undoBtn: live "Undo — Plan of 149 ended · Hunter"
+  pic 38-2-undo-plan-back-a.png
+  pic 38-2-undo-plan-back-b.png
+  press 2-undo-plan-back [#undoBtn] note: "Undid: Plan of 149 ended · Hunter"
+Hunter142 / Pilot · CAT IP /  · admin /  · also plans 149
+  press  [#accFind] note: "Undid: Plan of 149 ended · Hunter"
+  typed "Ranger" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Ranger' })] note: "Undid: Plan of 149 ended · Hunter"
+Ranger / Pilot · CAT IP / 149 / None / View / Plan / Plan is for admins only. / Save / Cancel
+  rest .acc-row [data-line="plan"]: greyed ""
+  pic 38-2-ranger-plan-a.png
+  pic 38-2-ranger-plan-b.png
+  press 2-ranger-plan [.acc-row [data-line="plan"]] (GREYED) note: "Undid: Plan of 149 ended · Hunter"
+  press  [.acc-row [data-line="view"]] note: "Undid: Plan of 149 ended · Hunter"
+  pic 38-2-ranger-view-a.png
+  pic 38-2-ranger-view-b.png
+  press 2-ranger-view [#accEdSave] note: "Saved"
+Ranger142 / Pilot · CAT IP /  · also views 149
+  press  [#accFind] note: "Saved"
+  typed "Osprey" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })] note: "Saved"
+  choose #accEdRole -> Admin
+  pic 38-2-osprey-admin-a.png
+  pic 38-2-osprey-admin-b.png
+  press 2-osprey-admin [#accEdSave] note: "Saved"
+Osprey / us9 / · Pilot · CAT A / ADMIN
+  press  [#accFind] note: "Saved"
+  typed "Saber" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Saber' })] note: "Saved"
+  pic 38-3-saber-row.png
+Saber142 / Pilot · CAT IP /  · master admin, full access / 149 / Full access / Save / Cancel
+input #accFind aria-label=Find a callsign or sign-in type=search «Saber»
+button .acc-main.acc-tap title=Change Saber «Saber142 / Pilot · CAT IP /  · master admin, full access»
+button #accEdSave «Save»
+button #accEdCancel «Cancel»
+  pic 38-3-saber-save-a.png
+  pic 38-3-saber-save-b.png
+  press 3-saber-save [#accEdSave] note: "Saved"
+  pic 38-3-squadrons-DECIDES-a.png
+  pic 38-3-squadrons-DECIDES-b.png
+  press 3-squadrons-DECIDES [.adm-cat:has-text("Squadrons")] note: "Saved"
+ / Storage & cleanup / SQUADRONS / SQUADRONS · 2 / 149 / Home base · 10 people / 142 / Home base · 60 people / PLACES · 1 / Home base / 149 · 142 · Perth · GMT+8
+button .adm-cat type=button «Squadron config / Duty, day & wave templates»
+button .adm-cat type=button «Data / Storage & cleanup»
+button .acc-main.acc-tap title=Change 149's place «149 / Home base · 10 people»
+button .acc-main.acc-tap title=Only an admin of 142 can change its place. DISABLED «142 / Home base · 60 people»
+button .acc-main.acc-tap title=Change Home base «Home base / 149 · 142 · Perth · GMT+8»
+Home base titles: ["149 Home base · 10 people | Change 149's place | dis false","142 Home base · 60 people | Only an admin of 142 can change its place. | dis true","Home base 149 · 142 · Perth · GMT+8 | Change Home base | dis false"]
+  pic 38-3-homebase-open-DECIDES-a.png
+  pic 38-3-homebase-open-DECIDES-b.png
+  press 3-homebase-open-DECIDES [locator('.acc-tap').filter({ hasText: 'Home base' }).last()] note: "Saved"
+ / Storage & cleanup / SQUADRONS / SQUADRONS · 2 / 149 / Home base · 10 people / 142 / Home base · 60 people / PLACES · 1 / Home base / 149 · 142 · Perth · GMT+8 / NAME / TIME ZONE / (zones)
+button .adm-cat type=button «Squadron config / Duty, day & wave templates»
+button .adm-cat type=button «Data / Storage & cleanup»
+button .acc-main.acc-tap title=Change 149's place «149 / Home base · 10 people»
+button .acc-main.acc-tap title=Only an admin of 142 can change its place. DISABLED «142 / Home base · 60 people»
+button .acc-main.acc-tap title=Change Home base «Home base / 149 · 142 · Perth · GMT+8»
+input #plName DISABLED «Home base»
+select #plTz DISABLED «Abidjan · GMT+0|Accra · GMT+0|Adak · GMT-9|Addis Ababa · GMT+3|Adelaide · GMT+9:30|Aden · GMT+3|Algiers · GMT+1|Almaty · GMT+5|Amman · GM
+button #plSave DISABLED «Save»
+button #plCancel «Cancel»
+  signed in ad9: badge KESTREL · ADMIN sqn null still-login=false
+  press  [#topnav [data-page="admin"]]
+R 149:  / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / YOU / ADMIN / Merlin / no sign-in · Pilot · CAT B / Osprey / us9 / · Pilot · CAT A / ADMIN / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▾ / FROM OTHER SQUADRONS · 3 / Hunter142 / Pilot · CAT IP /  · admin /  · also plans 149 / Saber142 / Pilot · CAT IP /  · master admin, full access / ▸ View only · 1 person / ▸ 142 · 60 people
+  pic 38-R-149-users-DECIDES.png
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+Hunter reaches 149: 142
+TALON
+  pic 38-R-hunter-menu-a.png
+  pic 38-R-hunter-menu-b.png
+  press R-hunter-menu [#sqnMenuBtn]
+SCHEDULES / 142 / Your squadron / 149 / Full access
+  press  [#topnav [data-page="admin"]]
+R 142 Hunter/Ranger/Osprey rows: Hunter / ad2 / · Pilot · CAT IP / · also plans 149 / YOU / ADMIN || Ranger / us / · Pilot · CAT IP / MEMBER || 
+  pic 38-R-142-users.png
+=== Scenario 36
+  STEP ERROR Error: Retry the whole walk with a higher WALK_BROWSERS or split the group.
+=== Scenario 36
+== new world P wk 26.5 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in us: badge null sqn null still-login=false
+  pic 36-1-ranger-first.png
+header: 142 / TALON / Sync · slow
+  pic 36-1-drawer-before-a.png
+  pic 36-1-drawer-before-b.png
+  press 1-drawer-before [#burger]
+a .on data-page=viewsched «View-only Sched»
+a data-page=inputs «Inputs»
+a data-page=quals «Quals»
+a data-page=logic «Logic»
+a data-page=leavewar «Leave War»
+a data-page=tracker «Tracker»
+a data-page=help «Help»
+button #drawerLogout «Logout»
+142 / TALON / 142 · Your squadron / MENU / View-only Sched / Inputs / Quals / Logic / Leave War / Tracker / Help / ACCOUNT / Signed in as Ranger · Member / Logout
+  press  [#drawer [data-page="viewsched"]]
+  pic 36-1-before-viewsched.png
+viewsched true ⋯ / LEGEND — COLOURS & FLAGS / Monday / Jul 13 · Today / DRAFT / 4 X 4 / i / ⚠ 17 issues / · 6 warnings / ▼ / COMMON PROGRAMME / EP: ENGINE FIRE ON TAKE OFF / O | mentions 149: false
+  press  [#burger]
+  press  [#drawer [data-page="inputs"]]
+  pic 36-1-before-inputs.png
+inputs true Inputs / Inputs / SANS / Medical / 2 / 1 / ‹ / JUL 2026 / › / Today / Calendar / List / Filters1 / How this works / absence / duty / Ranger / Clear filters / MO | mentions 149: false
+  press  [#burger]
+  press  [#drawer [data-page="quals"]]
+  pic 36-1-before-quals.png
+quals true Edit / Export to ExcelExport / VIEWING / Pilots / WSOs / Personnel / All / CALLSIGN/NAME▲	INITIALSFLIGHTCATSANSSXOMANAGEMENTSCHEDULERSC DAYSC NIGHTDAARNAARNVGIM | mentions 149: false
+  press  [#burger]
+  press  [#drawer [data-page="logic"]]
+  pic 36-1-before-logic.png
+logic true Logic / Filter / SETTINGS / Crew rest and the working day / Crew rest / 12h / The rest a flyer needs before his day starts. The crew-rest warning and the tight  | mentions 149: false
+  press  [#burger]
+  press  [#drawer [data-page="leavewar"]]
+  pic 36-1-before-leavewar.png
+leavewar true Grid / Balances / OIL / VIEW / MY LEAVE / LVE 12.5 · OIL 0 · 5 pending / › / ▸ Manning / Bidding closed / Legend / JAN / FEB / MAR / APR / MAY / JUN / JUL / AUG | mentions 149: false
+  press  [#burger]
+  press  [#drawer [data-page="tracker"]]
+  pic 36-1-before-tracker.png
+tracker true STUDENT A / STUDENT B / 26ABSG / 2024 / 2026 / Tx 2026 / A/G - A/A 2026 / Legend /  File ▾ / ● saved / Flow chart / Info / Show All / ST-01 / ST-02 / ACG-01 / A | mentions 149: false
+  press  [#burger]
+  press  [#drawer [data-page="help"]]
+  pic 36-1-before-help.png
+help true Help / REPORT A PROBLEM / Spotted something wrong, or something that could work better? Only the master admins see your report. / CATEGORY / WHAT HAPPENED / Sen | mentions 149: false
+  pic 36-1-before-bell-a.png
+  pic 36-1-before-bell-b.png
+  press 1-before-bell [#notifyBell]
+Nothing new
+  press  [#burger]
+  press  [#drawerLogout]
+  signed out
+  signed in ad: badge null sqn 142
+TALON still-login=false
+  press  [#burger]
+  press  [#drawer [data-page="admin"]]
+  pic 36-1-saber-admin.png
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Ranger" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Ranger' })]
+  press  [.acc-row [data-line="view"]]
+  pic 36-1-grant-Ranger-a.png
+  pic 36-1-grant-Ranger-b.png
+  press 1-grant-Ranger [#accEdSave] note: "Saved"
+Ranger / us / · Member / · Pilot · CAT IP
+  press  [#accFind] note: "Saved"
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })] note: "Saved"
+  press  [.acc-row [data-line="view"]] note: "Saved"
+  pic 36-1-grant-Hunter-a.png
+  pic 36-1-grant-Hunter-b.png
+  press 1-grant-Hunter [#accEdSave] note: "Saved"
+Hunter / ad2 / · Admin / · Pilot · CAT IP
+  press  [#burger] note: "Saved"
+  press  [#drawer [data-page="inputs"]] note: "Saved"
+  press  [#inListBtn] note: "Saved"
+  press  [#inNew] note: "Saved"
+  choose #inpEditPerson -> Ranger
+  choose #inpEditType -> LL
+  press  [[data-testid="inpEdCal-day-2026-07-22"]] note: "Saved"
+  press  [[data-testid="inpEdCal-day-2026-07-22"]]
+  pic 36-1-ranger-leave-form.png
+  pic 36-1-ranger-leave-a.png
+  pic 36-1-ranger-leave-b.png
+  press 1-ranger-leave [#inpEditSave]
+button .abtn.docbtn type=button title=Attach the supporting document (photo or PDF) «Document»
+button .abtn.ghost data-testid=docconf-nodoc «No document»
+button .abtn.primary data-testid=docconf-upload «Upload»
+  scrolled to look for it: 1-saber-drawer
+  CANNOT BE PRESSED #burger {"x":30,"y":24,"w":32,"h":30,"on":true,"clear":false,"over":"DIV#.airpop upconf-pop docconf-pop"}
+  pic 36-1-saber-drawer-covered.png
+
+  pic 36-1-ranger-leave-filed-a.png
+  pic 36-1-ranger-leave-filed-b.png
+  press 1-ranger-leave-filed [[data-testid="docconf-nodoc"]]
+  pic 36-1-saber-drawer-a.png
+  pic 36-1-saber-drawer-b.png
+  press 1-saber-drawer [#burger]
+button #drawerSqnBtn type=button aria-label=Squadron 142 — pick a squadron's schedule «142 / TALON»
+a data-page=editsched «Edit Schedule»
+a data-page=viewsched «View-only Sched»
+  pic 36-1-saber-mark-a.png
+  pic 36-1-saber-mark-b.png
+  press 1-saber-mark [locator('#drawer button, #drawer [role=button]').first()]
+button #drawerSqnBtn type=button aria-label=Squadron 142 — pick a squadron's schedule «142 / TALON»
+button .sb-moreitem.sqm-row type=button aria-checked=true data-unit=u142 «142 / Your squadron»
+button .sb-moreitem.sqm-row type=button aria-checked=false data-unit=u149 «149 / Full access»
+a data-page=editsched «Edit Schedule»
+a data-page=viewsched «View-only Sched»
+  pic 36-1-saber-149-a.png
+  pic 36-1-saber-149-b.png
+  press 1-saber-149 [locator('#drawer .sqm-row, #drawer button').filter({ hasText: '149' })]
+button #drawerSqnBtn type=button aria-label=Squadron 149 — pick a squadron's schedule «149 / TALON»
+a data-page=editsched «Edit Schedule»
+a data-page=viewsched «View-only Sched»
+a .on data-page=inputs «Inputs»
+a data-page=quals «Quals»
+149 / TALON / ↶ / ↷
+  press  [#drawer [data-page="inputs"]]
+  press  [#inMedBtn]
+  press  [#medNew]
+  choose #inpEditPerson -> Osprey
+  choose #inpEditType -> ATT C
+  press  [[data-testid="inpEdCal-day-2026-07-16"]]
+  press  [[data-testid="inpEdCal-day-2026-07-16"]]
+  pic 36-1-attc-form.png
+  press  [#inpEditSave]
+  pic 36-1-attc-filed-a.png
+  pic 36-1-attc-filed-b.png
+  press 1-attc-filed [[data-testid="docconf-nodoc"]] note: "Input added"
+Inputs / Inputs / SANS / Medical / + Medical / as of 13 Jul / MEDICALLY DOWN / 0 / Nobody is medically down on this date. / PENDING UPCHIT / 0 / Nobody is owing an upchit. / UPCHIT COMPLETE / 0 / the past 30 days, newest first / No upchits in the past 30 days.
+  press  [#burger] note: "Input added"
+  press  [#drawerLogout]
+  signed out
+  signed in us: badge null sqn 142
+TALON still-login=false
+  pic 36-2-ranger-in.png
+  pic 36-2-ranger-bell-142-a.png
+  pic 36-2-ranger-bell-142-b.png
+  press 2-ranger-bell-142 [#notifyBell]
+bell: LLWed 22 Jul / You were added · Saber / now / RangerTue 14 Jul / Given View of 149 · Saber / now / Mark all read
+  press  [#notifyBell]
+  press  [#burger]
+  press  [#drawer [data-page="inputs"]]
+  press  [#burger]
+  pic 36-2-ranger-mark-a.png
+  pic 36-2-ranger-mark-b.png
+  press 2-ranger-mark [#drawerSqnBtn]
+  pic 36-2-ranger-149-menu-DECIDES-a.png
+  pic 36-2-ranger-149-menu-DECIDES-b.png
+  press 2-ranger-149-menu-DECIDES [locator('#drawer .sqm-row').filter({ hasText: '149' })]
+149 / TALON / 149 · View only / MENU / View-only Sched / Help / ACCOUNT / Signed in as Ranger · View only / Logout
+button #drawerSqnBtn type=button aria-label=Squadron 149 — pick a squadron's schedule «149 / TALON»
+a .on data-page=viewsched «View-only Sched»
+a data-page=help «Help»
+button #drawerLogout «Logout»
+  pic 36-2-ranger-149-sched.png
+header: 149 / TALON / Sync · slow
+button #burger aria-label=Menu «»
+button #sqnMenuBtn type=button aria-label=Squadron 149 — pick a squadron's schedule «149 / TALON»
+button #fastSync aria-pressed=false title=Toggle 1-second sync (for publishing / meetings) «Sync · slow»
+button #notifyBell data-own-leave=true aria-label=Notifications title=Notifications «»
+button .wknav-mbtn.filt-cal aria-label=Jump to a date title=Jump to a date «»
+button .hl-tog aria-label=Highlight filters title=Highlight filters «»
+button #viewSchedMore type=button aria-label=More schedule options title=More schedule options «⋯»
+input #searchV aria-label=Search by name or callsign «»
+button .dinfobtn data-dayinfo=0 title=Monday — approval, AL versions, advisories «i»
+button .airbtn data-air=0|0 «Traffic»
+button .dinfobtn data-dayinfo=1 title=Tuesday — approval, AL versions, advisories «i»
+button .airbtn data-air=1|0 «Traffic»
+button .dinfobtn data-dayinfo=2 title=Wednesday — approval, AL versions, advisories «i»
+button .airbtn data-air=2|0 «Traffic»
+button .dpend.dpendbtn.dchg.dhist data-chgday=3 data-chgtab=all title=History: the changes on Thursday, and who made them «»
+button .dinfobtn data-dayinfo=3 title=Thursday — approval, AL versions, advisories «i»
+button .airbtn data-air=3|0 «Traffic»
+button .dinfobtn data-dayinfo=4 title=Friday — approval, AL versions, advisories «i»
+button .airbtn data-air=4|0 «Traffic»
+button .dinfobtn data-dayinfo=5 title=Saturday — approval, AL versions, advisories «i»
+button .dinfobtn data-dayinfo=6 title=S
+Thu: Thursday / Jul 16 / DRAFT / 2 / i / ⚠ 1 issue / · 1 warning / ▼ / WAVE 1 / Traffic / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 07:20 / 09:40 / 11:05 / C / Osprey / A / Heron / A / 1B: BFM-4 / 2 TKS / Merlin / B / Raven / B / 2A: BFM-4 / 2 TKS / AREA / WEST · SOUTH / 0940-1105 / DUTIES / NAME / START / PEOPLE / RMKS / 1ST WAVE / SDO / 07:00 / 15:00 / Harrier / C / UNAVAILABLE / NAME / START / PEOPLE / RMKS / ATT C / all day / C / Osprey / A / till 16 Jul
+<div class="pl-row" data-inprow="imrjy3j55yz9ldv"><span class="nm"><span class="ntx">ATT C</span></span><span class="t allday">all day</span><div class="ppl one"><span class="seat"><span class="puck sm warn hard boxred" tabindex="0" data-person="osp9" title="Osprey · A · 4-ship FL · Conflict (two events at once)"><span class="lchip l-c" title="Conflict (two events at once)">C</span><span class="nm">Osprey</span><span class="role q-a">A</span></span></span></div><span class="rmk"><span class="ntx
+<span class="nm"><span class="ntx">ATT C</span></span>
+<span class="ntx">ATT C</span>
+  pic 36-2-ranger-thu-a.png
+  pic 36-2-ranger-thu-b.png
+  press 2-ranger-thu [button[data-day="3"][title="Thursday"]]
+  pic 36-2-ranger-puck-a.png
+  pic 36-2-ranger-puck-b.png
+  press 2-ranger-puck [#vWeek .day[data-day="3"] .puck[data-person="osp9"]]
+puck: nothing open
+  pic 36-2-ranger-info-a.png
+  pic 36-2-ranger-info-b.png
+  press 2-ranger-info [#vWeek [data-dayinfo="3"]]
+info: [dayPopBody] Draft — not yet published / AL VERSIONS COVERING THURSDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 0 / Aircrew tasked / 5 / Leave / downchit / 1 / Free all day / 5 / ISSUES ON THIS DAY / 1 WARNING / Warning · Downchit + planned / Osprey — Downchit + planned: HK BFM (T/O 09:40) || buttons: 
+  pic 36-2-ranger-medical-DECIDES-a.png
+  pic 36-2-ranger-medical-DECIDES-b.png
+  press 2-ranger-medical-DECIDES [#vWeek .day[data-day="3"] [data-inprow] .nm]
+medical: nothing open
+  pic 36-2-ranger-changes-DECIDES-a.png
+  pic 36-2-ranger-changes-DECIDES-b.png
+  press 2-ranger-changes-DECIDES [[data-chgday="3"]]
+changes: [chgwin front] ⠿ / Changes · Thursday 16/7 / Not yet published / Hide ▾ / ✕ / All changes 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Input · Osprey · ATT C / Saber · 14/7 09:01 / ATT C added · 16 Jul || buttons: Hide ▾; ✕; All changes 1; Week; Mon; Tue; Wed; Thu; Fri; Sat; Sun; Affects schedule; Everything; Item; Who; Input · Osprey · ATT C
+Saber ·
+  pic 36-2-ranger-more-a.png
+  pic 36-2-ranger-more-b.png
+  press 2-ranger-more [#viewSchedMore]
+more: nothing open
+button #viewSchedMoreInsights type=button «Insights»
+button .dpend.dpendbtn.dchg.dhist data-chgday=3 data-chgtab=all title=History: the changes on Thursday, and who made them «»
+  pic 36-2-ranger-insights-DECIDES-a.png
+  pic 36-2-ranger-insights-DECIDES-b.png
+  press 2-ranger-insights-DECIDES [#viewSchedMoreInsights]
+insights: insightModal: Week insights · Jul 13 – Jul 19 / ✕ / 10 / SORTIES / 5 / FORMATIONS / 10 / AIRCREW FLYING / 1 / 1 WARNING / FLYING LOAD · SORTIES THIS WEEK / Falcon / 3 / Kestrel / 3 / Harrier / 2 / Heron / 2 / Merlin / 2 / Osprey / 2 / Raven / 2 / Shrike / 2 / Condor / 1 / Gannet / 1 / WORK HOURS · REPORT TO DEBRIEF, THIS WEEK / Merlin / 28h50 / Kestrel / 27h15 / Harrier / 20h50 / Osprey / 20h50 / Falcon / 19h15 / Heron / 12h50 / Raven / 12h50 / Shrike / 12h50 / Gannet / 7h25 / Condor / 6h25 / NOT ON THE FLYING PROGRAMME · 0 AVAILABLE / everyone is scheduled / CONFLICTS BY TYPE / Downchit + planned / 1 / BY DAY / Monday / 2 sorties · 1 formations · clear / Tuesday / 2 sorties · 1 formations · clear / Wedne
+insightBody: 10 / SORTIES / 5 / FORMATIONS / 10 / AIRCREW FLYING / 1 / 1 WARNING / FLYING LOAD · SORTIES THIS WEEK / Falcon / 3 / Kestrel / 3 / Harrier / 2 / Heron / 2 / Merlin / 2 / Osprey / 2 / Raven / 2 / Shrike / 2 / Condor / 1 / Gannet / 1 / WORK HOURS · REPORT TO DEBRIEF, THIS WEEK / Merlin / 28h50 / Kestrel / 27h15 / Harrier / 20h50 / Osprey / 20h50 / Falcon / 19h15 / Heron / 12h50 / Raven / 12h50 / Shrike / 12h50 / Gannet / 7h25 / Condor / 6h25 / NOT ON THE FLYING PROGRAMME · 0 AVAILABLE / everyone is scheduled / CONFLICTS BY TYPE / Downchit + planned / 1 / BY DAY / Monday / 2 sorties · 1 formations · clear / Tuesday / 2 sorties · 1 formations · clear / Wednesday / 2 sorties · 1 formations · clea
+  press  [[data-chgday="3"]]
+  press  [locator('.chgwin button').filter({ hasText: /^Week$/ })]
+  pic 36-2-ranger-changes-everything-a.png
+  pic 36-2-ranger-changes-everything-b.png
+  press 2-ranger-changes-everything [locator('.chgwin button').filter({ hasText: /^Everything$/ })]
+everything, week: ⠿ / Changes · week of 13/7 / 1 entry this week / Hide ▾ / ✕ / All changes 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Thu · Input · Osprey · ATT C / Saber · 14/7 09:01 / ATT C added · 16 Jul
+  NOT IN SIGHT locator('.chgwin button').filter({ hasText: '✕' }) 
+  pic 36-miss-miss.png
+  press  [#burger]
+  press  [#drawer [data-page="help"]]
+  press  [#bugText]
+  typed "2-ranger report on 149" in #bugText
+  pic 36-2-ranger-help-a.png
+  pic 36-2-ranger-help-b.png
+  press 2-ranger-help [#bugSend] note: "Report sent — thank you"
+thing wrong, or something that could work better? Only the master admins see your report. / CATEGORY / WHAT HAPPENED / Send report / YOUR REPORTS / SCHEDULE BOARD / 14/7 09:01 / 2-ranger report on 149
+Back: no page behind
+  pic 36-2-ranger-back.png
+after Back about:blank undefined | page undefined
+Forward: http://localhost:4610/ sign-in card: true
+  pic 36-2-ranger-forward.png
+  signed in us: badge null sqn 142
+TALON still-login=false
+after Back, Forward: 142 / TALON / Sync · slow | page page-viewsched
+  press  [#burger]
+  press  [#drawerSqnBtn]
+  press  [locator('#drawer .sqm-row').filter({ hasText: '149' })]
+149 / TALON / Sync · slow | page page-viewsched
+  signed in us: badge null sqn 142
+TALON still-login=false
+RECORD after a reload on 149: 142 / TALON / Sync · slow | page page-viewsched
+  pic 36-2-ranger-reload.png
+  pic 36-2-ranger-reload-menu-a.png
+  pic 36-2-ranger-reload-menu-b.png
+  press 2-ranger-reload-menu [#burger]
+142 / TALON / 142 · Your squadron / MENU / View-only Sched / Inputs / Quals / Logic / Leave War / Tracker / Help / ACCOUNT / Signed in as Ranger · Member / Logout
+  press  [#burger]
+  press  [#drawerSqnBtn]
+  press  [locator('#drawer .sqm-row').filter({ hasText: '149' })]
+  pic 36-3-bell-on-149-a.png
+  pic 36-3-bell-on-149-b.png
+  press 3-bell-on-149 [#notifyBell]
+button .bl-line.unread type=button data-testid=bell-line-nmrjy38y00004ytl «LLWed 22 Jul / You were added · Saber / 1 min»
+button .bl-line.unread type=button data-testid=bell-line-nmrjy2wq90001lep «RangerTue 14 Jul / Given View of 149 · Saber / 1 min»
+button .abtn.sm.ghost type=button data-testid=bell-markall «Mark all read»
+  pic 36-3-own-line-DECIDES-a.png
+  pic 36-3-own-line-DECIDES-b.png
+  press 3-own-line-DECIDES [locator('[data-testid="bell-list"] .bl-line').filter({ hasText: 'LL' })]
+3 after his own line: 142 / TALON / ↶ / ↷ | page page-inputs
+Inputs / Inputs / SANS / Medical / 2 / 1 / ‹ / JUL 2026 / › / Today / Calendar / List / Filters1 / How this works / absence / duty / Ranger / Clear filters / MON / TUE / WED / THU / FRI / SAT / SUN / 1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 10 / 11 / 12 / 13 / 14 / 15 / 16 / 17 / 18 / 19 / Ranger / 20 / 
+  scrolled to look for it: 3-menu-after
+  CANNOT BE PRESSED #burger {"x":30,"y":24,"w":32,"h":30,"on":true,"clear":false,"over":"DIV#.win-bar"}
+  pic 36-3-menu-after-covered.png
+142TALON142 · Your squadronMenuView-only SchedInputsQualsLogicLeave WarTrackerHelpAccountSigned in as Ranger · MemberLogout
+  press  [#burger]
+  press  [#drawerLogout]
+  signed out
+  signed in ad2: badge null sqn 142
+TALON still-login=false
+  pic 36-4-hunter-bell-a.png
+  pic 36-4-hunter-bell-b.png
+  press 4-hunter-bell [#notifyBell]
+Hunter bell: HunterTue 14 Jul / Given View of 149 · Saber / 1 min / Mark all read
+  press  [#notifyBell]
+  press  [#burger]
+  press  [#drawer [data-page="editsched"]]
+on page-editsched
+  press  [#burger]
+  press  [#drawerSqnBtn]
+  pic 36-4-hunter-149-menu-DECIDES-a.png
+  pic 36-4-hunter-149-menu-DECIDES-b.png
+  press 4-hunter-149-menu-DECIDES [locator('#drawer .sqm-row').filter({ hasText: '149' })]
+149 / TALON / 149 · View only / MENU / View-only Sched / Help / ACCOUNT / Signed in as Hunter · View only / Logout page-viewsched
+  pic 36-4-hunter-thu-a.png
+  pic 36-4-hunter-thu-b.png
+  press 4-hunter-thu [button[data-day="3"][title="Thursday"]]
+  pic 36-4-hunter-puck-a.png
+  pic 36-4-hunter-puck-b.png
+  press 4-hunter-puck [#vWeek .day[data-day="3"] .puck[data-person="osp9"]]
+puck: nothing open
+  pic 36-4-hunter-info-a.png
+  pic 36-4-hunter-info-b.png
+  press 4-hunter-info [#vWeek [data-dayinfo="3"]]
+info: [dayPopBody] Draft — not yet published / AL VERSIONS COVERING THURSDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 0 / Aircrew tasked / 5 / Leave / downchit / 1 / Free all day / 5 / ISSUES ON THIS DAY / 1 WARNING / Warning · Downchit + planned / Osprey — Downchit + planned: HK BFM (T/O 09:40) || buttons: 
+  pic 36-4-hunter-medical-DECIDES-a.png
+  pic 36-4-hunter-medical-DECIDES-b.png
+  press 4-hunter-medical-DECIDES [#vWeek .day[data-day="3"] [data-inprow] .nm]
+medical: nothing open
+  pic 36-4-hunter-changes-DECIDES-a.png
+  pic 36-4-hunter-changes-DECIDES-b.png
+  press 4-hunter-changes-DECIDES [[data-chgday="3"]]
+changes: [chgwin front] ⠿ / Changes · Thursday 16/7 / Not yet published / Hide ▾ / ✕ / All changes 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Input · Osprey · ATT C / Saber · 14/7 09:01 / ATT C added · 16 Jul || buttons: Hide ▾; ✕; All changes 1; Week; Mon; Tue; Wed; Thu; Fri; Sat; Sun; Affects schedule; Everything; Item; Who; Input · Osprey · ATT C
+Saber ·
+  pic 36-4-hunter-more-a.png
+  pic 36-4-hunter-more-b.png
+  press 4-hunter-more [#viewSchedMore]
+more: nothing open
+button #viewSchedMoreInsights type=button «Insights»
+button .dpend.dpendbtn.dchg.dhist data-chgday=3 data-chgtab=all title=History: the changes on Thursday, and who made them «»
+  pic 36-4-hunter-insights-DECIDES-a.png
+  pic 36-4-hunter-insights-DECIDES-b.png
+  press 4-hunter-insights-DECIDES [#viewSchedMoreInsights]
+insights: insightModal: Week insights · Jul 13 – Jul 19 / ✕ / 10 / SORTIES / 5 / FORMATIONS / 10 / AIRCREW FLYING / 1 / 1 WARNING / FLYING LOAD · SORTIES THIS WEEK / Falcon / 3 / Kestrel / 3 / Harrier / 2 / Heron / 2 / Merlin / 2 / Osprey / 2 / Raven / 2 / Shrike / 2 / Condor / 1 / Gannet / 1 / WORK HOURS · REPORT TO DEBRIEF, THIS WEEK / Merlin / 28h50 / Kestrel / 27h15 / Harrier / 20h50 / Osprey / 20h50 / Falcon / 19h15 / Heron / 12h50 / Raven / 12h50 / Shrike / 12h50 / Gannet / 7h25 / Condor / 6h25 / NOT ON THE FLYING PROGRAMME · 0 AVAILABLE / everyone is scheduled / CONFLICTS BY TYPE / Downchit + planned / 1 / BY DAY / Monday / 2 sorties · 1 formations · clear / Tuesday / 2 sorties · 1 formations · clear / Wedne
+insightBody: 10 / SORTIES / 5 / FORMATIONS / 10 / AIRCREW FLYING / 1 / 1 WARNING / FLYING LOAD · SORTIES THIS WEEK / Falcon / 3 / Kestrel / 3 / Harrier / 2 / Heron / 2 / Merlin / 2 / Osprey / 2 / Raven / 2 / Shrike / 2 / Condor / 1 / Gannet / 1 / WORK HOURS · REPORT TO DEBRIEF, THIS WEEK / Merlin / 28h50 / Kestrel / 27h15 / Harrier / 20h50 / Osprey / 20h50 / Falcon / 19h15 / Heron / 12h50 / Raven / 12h50 / Shrike / 12h50 / Gannet / 7h25 / Condor / 6h25 / NOT ON THE FLYING PROGRAMME · 0 AVAILABLE / everyone is scheduled / CONFLICTS BY TYPE / Downchit + planned / 1 / BY DAY / Monday / 2 sorties · 1 formations · clear / Tuesday / 2 sorties · 1 formations · clear / Wednesday / 2 sorties · 1 formations · clea
+  press  [[data-chgday="3"]]
+  press  [locator('.chgwin button').filter({ hasText: /^Week$/ })]
+  pic 36-4-hunter-changes-everything-a.png
+  pic 36-4-hunter-changes-everything-b.png
+  press 4-hunter-changes-everything [locator('.chgwin button').filter({ hasText: /^Everything$/ })]
+everything, week: ⠿ / Changes · week of 13/7 / 1 entry this week / Hide ▾ / ✕ / All changes 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Thu · Input · Osprey · ATT C / Saber · 14/7 09:01 / ATT C added · 16 Jul
+  NOT IN SIGHT locator('.chgwin button').filter({ hasText: '✕' }) 
+  pic 36-miss-miss.png
+  press  [#burger]
+  press  [#drawer [data-page="help"]]
+  press  [#bugText]
+  typed "4-hunter report on 149" in #bugText
+  pic 36-4-hunter-help-a.png
+  pic 36-4-hunter-help-b.png
+  press 4-hunter-help [#bugSend] note: "Report sent — thank you"
+thing wrong, or something that could work better? Only the master admins see your report. / CATEGORY / WHAT HAPPENED / Send report / YOUR REPORTS / SCHEDULE BOARD / 14/7 09:02 / 4-hunter report on 149
+Back: no page behind
+  pic 36-4-hunter-back.png
+after Back about:blank undefined | page undefined
+  signed in ad2: badge null sqn 142
+TALON still-login=false
+Hunter after Back, Forward: 142 / TALON / Sync · slow | page page-viewsched
+  press  [#burger]
+  press  [#drawerSqnBtn]
+  press  [locator('#drawer .sqm-row').filter({ hasText: '149' })]
+  pic 36-4-hunter-bell-149-a.png
+  pic 36-4-hunter-bell-149-b.png
+  press 4-hunter-bell-149 [#notifyBell]
+Hunter bell on 149: HunterTue 14 Jul / Given View of 149 · Saber / 2 min / Mark all read
+  press  [#notifyBell]
+  press  [#burger]
+  press  [#drawerSqnBtn]
+  pic 36-4-hunter-back-142-a.png
+  pic 36-4-hunter-back-142-b.png
+  press 4-hunter-back-142 [locator('#drawer .sqm-row').filter({ hasText: '142' })]
+142 / TALON / 142 · Your squadron / MENU / Edit Schedule / View-only Sched / Inputs / Quals / Logic / Leave War / Tracker / Help / Admin / ACCOUNT / Signed in as Hunter · Admin / Switch to the member view / Logout
+  signed in us9: badge null sqn null still-login=false
+  pic 36-R-osprey-thu-DECIDES-a.png
+  pic 36-R-osprey-thu-DECIDES-b.png
+  press R-osprey-thu-DECIDES [button[data-day="3"][title="Thursday"]]
+149's Thursday the same as before the gestures: true
+  press  [[data-chgday="3"]]
+  press  [locator('.chgwin button').filter({ hasText: /^Week$/ })]
+  pic 36-R-osprey-changes-a.png
+  pic 36-R-osprey-changes-b.png
+  press R-osprey-changes [locator('.chgwin button').filter({ hasText: /^Everything$/ })]
+Osprey sees: ⠿ / Changes · week of 13/7 / 1 entry this week / Hide ▾ / ✕ / All changes 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Thu · Input · Osprey · ATT C / Saber · 14/7 09:01 / ATT C added · 16 Jul
+  press  [#burger]
+  press  [#drawerLogout]
+  signed out
+  signed in ad9: badge null sqn null still-login=false
+  pic 36-R-kestrel-bell-a.png
+  pic 36-R-kestrel-bell-b.png
+  press R-kestrel-bell [#notifyBell]
+Kestrel's bell (149's own admin), for contrast: Nothing new
+--- 36, gestures with a finger, touch in Chrome
+== new world T cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge null sqn 142
+TALON still-login=false
+  press  [#burger]
+  press  [#drawer [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Ranger" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Ranger' })]
+  press  [.acc-row [data-line="view"]]
+  press  [#accEdSave] note: "Saved"
+  press  [#burger] note: "Saved"
+  press  [#drawerLogout]
+  signed out
+  signed in us: badge null sqn 142
+TALON still-login=false
+  press  [#burger]
+  press  [#drawerSqnBtn]
+  press  [locator('#drawer .sqm-row').filter({ hasText: '149' })]
+start Monday | week 1673 chars | sqn 149 TALON
+  pic 36T-2-hold.png
+held 1.2 s, on screen: mark menu
+  pic 36T-2-hold-after.png
+after the hold: mark menu Monday | week 1673 chars | sqn 149 TALON
+  pic 36T-2-slow-drag.png
+slow drag, held first: mark menu
+let go: Monday | week 1673 chars | sqn 149 TALON same week: true
+  pic 36T-2-flick.png
+quick flick: Monday | week 1673 chars | sqn 149 TALON same week: true
+  pic 36T-2-swipe1.png
+swipe left 1 Tuesday | week 1673 chars | sqn 149 TALON
+  pic 36T-2-swipe2.png
+swipe left 2 Wednesday | week 1673 chars | sqn 149 TALON
+swipe right Tuesday | week 1673 chars | sqn 149 TALON
+  pic 36T-2-after-gestures-DECIDES.png
+same week after all gestures: true
+--- 36, the desktop part
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in newman1: badge null sqn null still-login=false
+  choose #accSqn -> 149
+  press  [#accCs]
+  typed "Rocket" in #accCs
+  press  [#accIni]
+  typed "RKT" in #accIni
+  choose #accSeat -> Pilot
+  choose #accCat -> C
+  press  [#accSend]
+  press  [getByText('Sign out', { exact: true })]
+  signed in us9: badge OSPREY · MEMBER sqn null still-login=false
+  press  [#topnav [data-page="inputs"]]
+  press  [#inListBtn]
+  press  [#inNew]
+  choose #inpEditType -> ATT C
+  press  [[data-testid="inpEdCal-day-2026-07-16"]]
+  press  [[data-testid="inpEdCal-day-2026-07-16"]]
+  press  [#inpEditSave]
+  press  [[data-testid="docconf-nodoc"]]
+  pic 36D-5-osprey-files.png
+  press  [#logout]
+  signed out
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Ranger" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Ranger' })]
+  press  [.acc-row [data-line="view"]]
+  press  [#accEdSave] note: "Saved"
+  GRANT Ranger view
+  press  [#topnav [data-page="admin"]] note: "Saved"
+  press  [.adm-cat:has-text("Users")] note: "Saved"
+  press  [#accFind] note: "Saved"
+  typed "Hunter" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Hunter' })] note: "Saved"
+  press  [.acc-row [data-line="view"]] note: "Saved"
+  press  [#accEdSave] note: "Saved"
+  GRANT Hunter view
+  press  [#logout]
+  signed out
+  signed in ad9: badge KESTREL · ADMIN sqn null still-login=false
+  pic 36D-5-kestrel-bell-a.png
+  pic 36D-5-kestrel-bell-b.png
+  press 5-kestrel-bell [#notifyBell] note: "1 waiting for access to 149"
+Kestrel's bell: 
+she is on page-admin
+  pic 36D-5-kestrel-after-bell.png
+  press  [#logout]
+  signed out
+  signed in ad2: badge HUNTER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  pic 36D-5-hunter-bell-DECIDES-a.png
+  pic 36D-5-hunter-bell-DECIDES-b.png
+  press 5-hunter-bell-DECIDES [#notifyBell]
+Hunter's bell on 149: HunterTue 14 Jul / Given View of 149 · Saber / now / Mark all read | nav View-only Sched,Help
+  press  [#logout]
+  signed out
+  signed in us: badge RANGER · MEMBER sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="inputs"]]
+  press  [#inListBtn]
+  press  [#inNew]
+  choose #inpEditType -> CSE
+  scrolled to look for it: [data-testid="inpEdCal-day-2026-07-23"]
+  press  [[data-testid="inpEdCal-day-2026-07-23"]]
+  press  [[data-testid="inpEdCal-day-2026-07-23"]]
+  pic 36D-5-ranger-cse-a.png
+  pic 36D-5-ranger-cse-b.png
+  press 5-ranger-cse [#inpEditSave]
+Ranger has his CSE on 142: true
+  rest #undoBtn: live "Undo — Ranger’s CSE"
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+on page-viewsched Undo in the bar: 0
+  pic 36D-5-ranger-bell-a.png
+  pic 36D-5-ranger-bell-b.png
+  press 5-ranger-bell [#notifyBell]
+Ranger's bell on 149: RangerTue 14 Jul / Given View of 149 · Saber / now / Mark all read
+  pic 36D-5-click.png
+  pic 36D-5-rightclick-DECIDES.png
+after a right click, menus open: none
+Delete -> note: none | same week: false
+Backspace -> note: none | same week: false
+Control+z -> note: none | same week: false
+Control+y -> note: none | same week: false
+Control+Shift+z -> note: none | same week: false
+Control+z -> note: none | same week: false
+  pic 36D-5-drag.png
+dragged by mouse, same week: true
+  pic 36D-5-after-keys-DECIDES.png
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+  PICK 142: now 142
+TALON
+  press  [#topnav [data-page="inputs"]]
+  press  [#inListBtn]
+back on 142, his CSE still there after Ctrl+Z on 149: true
+  pic 36D-5-142-cse-DECIDES.png
+  rest #undoBtn: live "Undo — Ranger’s CSE"
+  signed in us9: badge OSPREY · MEMBER sqn null still-login=false
+after a reload, 149's week read as Osprey the same: true
+  pic 36D-R-osprey-week.png
+=== Own path 2: a form typed on 149, then 142 picked
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Osprey" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Osprey' })]
+  press  [#accEdCancel]
+  press  [#accFind]
+  press  [#accAddOpen]
+  press  [#accAddCs]
+  typed "Nova" in #accAddCs
+  press  [#accAddIni]
+  typed "NVA" in #accAddIni
+  choose #accAddSeat -> Pilot
+  choose #accAddCat -> C
+  pic own2-1-typed.png
+  press  [#sqnMenuBtn]
+  pic own2-2-pick142-DECIDES-a.png
+  pic own2-2-pick142-DECIDES-b.png
+  press 2-pick142-DECIDES [locator('#sqnMenu .sqm-row').filter({ hasText: '142' })]
+sqn 149
+TALON form still open: 1 asks: Discard | Keep editing
+  pic own2-3-discard-a.png
+  pic own2-3-discard-b.png
+  press 3-discard [getByText('Discard', { exact: true })]
+sqn 142
+TALON form open: 0
+  press  [#accAddOpen]
+form afresh on 142 holds: 
+=== Own path 3: 149's Admin → Data
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad9: badge KESTREL · ADMIN sqn null still-login=false
+  press  [#topnav [data-page="admin"]]
+  pic own3-1-data-kestrel-a.png
+  pic own3-1-data-kestrel-b.png
+  press 1-data-kestrel [.adm-cat:has-text("Data")]
+ / Storage & cleanup / DATA / OLD CLUTTER / PERIOD / Anything older than a date / A specific date / A date range / OLDER THAN / Pick a date / ▾ / Clear old clutter… / Removes only old calendar pucks and day notes in the chosen period. It never deletes a leave, medical or duty entry (so no balance changes), never a saved week, and never the week you're viewing. Anything only partly inside the period is kept whole. / EDIT HISTORY / PERIOD / Anything older than a date / A specific date / A date range / OLDER THAN / Pick a date / ▾ / Clear edit history… / Permanently removes entries from the edit history — the record of who changed what — made in the chosen period. The schedule itself is not touched.
+button .adm-cat type=button «Squadron config / Duty, day & wave templates»
+button .adm-cat.on type=button «Data / Storage & cleanup»
+select #admWipeMode aria-label=Which period to clear «*Anything older than a date|A specific date|A date range»
+button #admWipeDate type=button data-value= aria-label=Older than: no date picked «Pick a date / ▾»
+button #admWipe DISABLED «Clear old clutter…»
+select #admLogMode aria-label=Which period to clear «*Anything older than a date|A specific date|A date range»
+button #admLogDate type=button data-value= aria-label=Older than: no date picked «Pick a date / ▾»
+button #admLog DISABLED «Clear edit history…»
