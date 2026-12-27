@@ -4706,8 +4706,9 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   anyone has deleted it (D4347, D4490, to build). Why the filer may not, said to him and to everyone who may not
   (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone" first, then the switch's
   sentence; an admin's own filing still names him. The only person of an input someone
-  else filed may add people to it, and is its filer from then on (`takesOn`); a hand-over to another person by a
-  member is refused.
+  else filed may add people to it, and is its filer from then on (`takesOn`); a hand-over of his own one-person
+  input to another person by a member is refused; one man for another in an input he filed for others is a change of its list,
+  and his (D763).
 - **The scheduler's marks on an input** — cancelled with its reason, the red box, information only — are never a
   member's to set or clear, on his own input too (D760 reading 2); what his cancelled input SAYS is still his to
   change.

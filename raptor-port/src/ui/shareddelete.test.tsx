@@ -275,6 +275,42 @@ describe('typing not saved, at the window’s card (D4347)', () => {
   })
 })
 
+/* Astra's second read of 28 Dec 26: the window counted people to choose its save, so one man picked for the one man left went to the
+   one-person hand-over, a scheduler's alone */
+describe('one man for another in the people picker, by whoever may change its list (D4239, D4492, D763)', () => {
+  const MOVED = 'Only a scheduler can move an input to another person'
+  const face = (p: string) => click(tid('pp')!.querySelector(`[data-pp="${p}"]`))
+  const swap = async (from: string, to: string) => { if (!tid('pp')!.querySelector('[data-pp]')) await click(tid('pp-several')); await face(to); await face(from) }
+  it('Outlaw picked for Hex, then "Take only me out", then Save: his pick is written, he stays its filer, one Undo a press', async () => {
+    const id = await shared([RANGER], {}, [HEX])
+    await as('member'); await openOn(id); await swap(HEX, OUTLAW)
+    await click($('#inpEditDel')); await click(tid('inped-delall-me'))
+    expect([inIt(id), !!win()]).toEqual([[HEX], true])
+    said.length = 0; await click($('#inpEditSave'))
+    expect([inIt(id), live(id).by, win(), said.includes(MOVED)]).toEqual([[OUTLAW], RANGER, null, false])
+    await act(async () => { globalUndo(); notify() }); expect(inIt(id)).toEqual([HEX])
+    await act(async () => { globalUndo(); notify() }); expect(inIt(id)).toEqual([RANGER, HEX])
+  })
+  it('the same on the input opened afresh, holding only Hex', async () => {
+    const id = await shared([HEX])
+    await as('member'); await openOn(id); await swap(HEX, OUTLAW)
+    await click($('#inpEditSave'))
+    expect([inIt(id), live(id).by, win()]).toEqual([[OUTLAW], RANGER, null])
+  })
+  for (const [by, name] of [[RANGER, 'himself'], [SABER, 'Saber']] as const) it(`his own one-person input, filed by ${name}, is never handed on so: a scheduler moves it`, async () => {
+    const id = await shared([RANGER], { by })
+    await as('member'); await openOn(id); await swap(RANGER, OUTLAW); said.length = 0
+    await click($('#inpEditSave'))
+    expect([inIt(id), live(id).by, !!win(), said]).toEqual([[RANGER], by, true, [MOVED]])
+  })
+  it('a scheduler’s one man for another stays the hand-over: Outlaw’s, filed by him now (D759 (7))', async () => {
+    const id = await shared([RANGER])
+    await as('admin'); await openOn(id); await swap(RANGER, OUTLAW)
+    await click($('#inpEditSave'))
+    expect([inIt(id), live(id).by, win()]).toEqual([[OUTLAW], SABER, null])
+  })
+})
+
 describe('the inputs the warning is not for (D792, D4347)', () => {
   it('from the window one person’s, and one for ALL AVAIL alone, go at once; the key keeps its own question for them', async () => {
     for (const people of [[RANGER], ['allavail']]) {

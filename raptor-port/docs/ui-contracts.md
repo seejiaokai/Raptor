@@ -13046,7 +13046,8 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
     nothing under it where the question names them all. The people are those SAVED, never the picker's unsaved ones.
   - The buttons: Delete, "Take only me out" (only where the presser is in it by name), Keep. The keys start on Keep; Escape and a
     press off the card are Keep.
-  - "Take only me out" is done at once and is never a delete; a filer who does it stays its filer (D4492). With something not
+  - "Take only me out" is done at once and is never a delete; a filer who does it stays its filer (D4492), and a person he had picked for the one man left is written by his Save as a
+    change of its list (`InputWindow.tsx relisted`; his own one-person input stays a scheduler's to move). With something not
     saved the window stays with it: none of it is saved by that press, his own name leaves the picker, and his own press is not
     told him as a change behind the window. With nothing typed the window closes. Delete drops what was typed.
   - With anyone else in the input by the time he answers, the card closes, and a press ahead of that does nothing.

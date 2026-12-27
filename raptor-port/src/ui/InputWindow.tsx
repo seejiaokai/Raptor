@@ -384,7 +384,12 @@ export function InputEditor() {
   /* who has the schedule's one-person list (drawn below), and so may be told to pick somebody in it (`save`) */
   const personBox = canEditOwn() || heldMv
   const picker = (win || recPpl.length > 1 || ppl.length > 1 || (!personBox && (several || !samePeople(ppl, namedIn(r))))) && ctx !== 'up'
-  const grouped = picker && (ppl.length > 1 || recPpl.length > 1)
+  /* …OR ONE MAN PICKED FOR ANOTHER BY A MEMBER WHO MAY CHANGE ITS LIST (Astra's second read, 28 Dec 26; his D4239, D4492, D763): Ranger's
+     meeting held only Hex once he had pressed "Take only me out", with Outlaw picked in his place, and the count of one on each side
+     sent his Save to the one-person hand-over, a scheduler's alone, which refused it. It is a change of its list, as it is while a
+     second person is still in it. His OWN one-person input stays a scheduler's to move, whoever filed it. */
+  const relisted = !isNew && !canEditOwn() && ppl.length === 1 && recPpl.length === 1 && !isMe(recPpl[0]) && !samePeople(ppl, recPpl) && mayEditInput(r)
+  const grouped = picker && (ppl.length > 1 || recPpl.length > 1 || relisted)
   const csOf = (p: any) => (PEOPLE[p] ? PEOPLE[p].cs : String(p ?? ''))
   /* the placeholder among them, if any: whom its kind is judged for, by the Save and by "Goes to" alike */
   const ph = ppl.find(p => isSpecial(p))
