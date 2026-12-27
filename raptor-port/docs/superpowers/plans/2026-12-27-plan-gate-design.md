@@ -141,7 +141,7 @@ All estimates.
 
 **The agent's readings in this design, to be told to him:** 40 lines as "small"; a hasty helper tried as one on low thinking; "its plan", for a walker, is the order it reads.
 
-## 5. Version 3, part one: his own question (his yes of 27 Dec 26), its words and its pass mark fixed before any case was picked
+## 5. Version 3, part one: his own question (his yes of 27 Dec 26, D4641), its words and its pass mark fixed before any case was picked
 His question: "It doesn't ask what else in the rulings affect it?" Astra and a fresh Fable, asked apart, chose it, each with one change; both are in.
 
 **The new step in the helper's words,** between today's 1 and 2, the later ones moving down:

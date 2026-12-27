@@ -35,7 +35,7 @@ the later merge keeps both (D78).
 - **To tell him at the close:** Fable's readings (40 lines counts as small; a hasty helper is one on low thinking; a walker's "plan" is the order it reads), the agent's reading of "risky work" (D4640's row), the measured cost, what was tidied in the guide's §Readers and checks (no figure raised), the backlog's limit 4,299 to 4,310.
 - **Compacted** 27 Dec 26, about 20:26.
 - **Running notes:** `D:/raptor-work/616/state.md`. LEAVE D3330 (chat 614's). Never write into `D:/raptor-work/614` or its branch.
-- **Rulings:** D4640 · **Next free here:** D4641 to D4659 · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 617 · **Model:** Opus 5.6, high.
+- **Rulings:** D4641 (D4640 replaced by it) · **Next free here:** D4642 to D4659 · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 617 · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/quirky-boyd-60328f -->
 ### CHAT 613 (after 610): THE PLAN FOR "N NEW" HOLDS THE DATABASE RESULTS; NOTHING LEFT TO DO UNTIL THE DATABASE STEP ([DRAFT-COUNT-HANDOVER], D4630, D4633) — written 27 Dec 26 — verify before use
