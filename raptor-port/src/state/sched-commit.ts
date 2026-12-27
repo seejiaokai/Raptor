@@ -533,7 +533,7 @@ function tellPass(): void {
   if (pid) {
     const live = new Map<string, unknown>()
     for (const r of list) if (r && r.iid != null) live.set(String(r.iid), r)
-    noticeSqInp(sqInpLinesOwed([...t.before].map(([id, b]) => [b, live.get(id) ?? null] as const), sqInpActor(env.actor), schedulersAsSaved), pid)
+    noticeSqInp(sqInpLinesOwed([...t.before].map(([id, b]) => [b, live.get(id) ?? null] as const), sqInpActor(env.actor), schedulersAsSaved), pid, from)
   }
   for (let i = from; i < NOTICES.length; i++) t.made.add(NOTICES[i]!.id)
   notePassMade(env, t.made)                            // the gate's word for "the pass wrote it" (notices.ts passMade — fault M)

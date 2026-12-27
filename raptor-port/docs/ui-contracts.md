@@ -5760,10 +5760,11 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
 - **…and the scheduler whose person the filer took off (his D4493, D4662; built 28 Dec 26):** a member who filed an input
   takes off someone a scheduler added, and that scheduler alone reads "Outlaw taken off · Ranger" (two named, three or
   more "3 people taken off"), only of his own people. A tap opens the input. The filer emptying it to that one person and
-  then deleting it: "Deleted with only Outlaw left in it · Ranger", the tap as above. None where that scheduler is in the
-  input: today's line tells him. Undo, Redo, the right and the member view as the line above.
+  then deleting it: "Deleted with only Outlaw left in it · Ranger", the tap as above. None where that scheduler was in the
+  input before: today's line tells him. Put into it by that very save, he reads one line, "You were added, Outlaw taken off ·
+  Ranger", and the save check asks for the second part as for any owed line (`SqInpLine.joined`). Undo, Redo, the right and the member view as the line above.
   Built: `state/notices.ts sqInpLinesOwed` (the one body), `state/sched-commit.ts tellPass`, `state/perms.ts
-  sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-undo.test.ts`,
+  sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-joined.test.ts`, `state/shareddelete-bell-undo.test.ts`,
   `ui/shareddelete-belltap.test.tsx`.
 - **The "Show" buttons (batch 1's second half §7 item 3 — 8a, 8c; his D2198, D2202, D2321; built night job 4, 23 Nov
   26 — the approved pictures `docs/mock/2026-11-22-msq-b1-screens/img/p3a-*`, `p3c-d`, `f5a-p`):** whoever's bell may

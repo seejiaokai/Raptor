@@ -702,7 +702,8 @@ const deleteFiler = (b: any, actor: string | null): string => { const f = change
 
 /* ---- a shared input deleted, or a scheduler's person taken off it (his D4347, D4490, D4493, D4495) ---------------- */
 export type SqInpPart = Extract<NoticePart, { k: 'sqinp' }>
-export interface SqInpLine { to: string; iid: string; name: string; day: string; what: SqInpPart[]; u: string }
+/** `joined` — not a line of its own: the part `what` stands on the line the pass writes him for being put in, after its "You were added" */
+export interface SqInpLine { to: string; iid: string; name: string; day: string; what: NoticePart[]; u: string; joined?: true }
 /** WHICH LINES A PERSON'S OWN COMMAND OWES THE SCHEDULERS — the ONE body, asked by the writer (state/sched-commit.ts tellPass)
  *  and by the save check (state/perms.ts sqInpLineViolation), so the two cannot disagree. `changes` — each input the command
  *  may have changed, as it stood before and as it stands after (null: not there). `actor` — the person whose command
@@ -714,15 +715,16 @@ export interface SqInpLine { to: string; iid: string; name: string; day: string;
  *  By whatever door it goes: a person deleted or posted out never takes one whole, since the others keep it.
  *  A MEMBER WHO FILED IT TAKES OFF SOMEONE A SCHEDULER ADDED (D4493): that scheduler alone, of his own people only — who
  *  added a person is that person's own entry's `by` (the latest to put him in), and only while he is a scheduler of the
- *  squadron. None where he is in the input, before or after: today's line tells him ("Outlaw taken off", "You were taken
- *  off"). The filer emptying it to that one man and then deleting it tells him too. A placeholder is nobody's person: not
+ *  squadron. None where he was in the input before: today's line tells him ("Outlaw taken off", "You were taken off").
+ *  Put into it by this very save, today's line said only "You were added", so his people are said on that one line, after it
+ *  (`joined` — "You were added, Outlaw taken off"; one line for one press, D4490). The filer emptying it to that one man and then deleting it tells him too. A placeholder is nobody's person: not
  *  ruled. (No member's command of the app gives another man an input of his own out of a shared one, so a save that does is
  *  made by hand and owes the line like any other.) */
 export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { pid: string; member: boolean } | null, audience: (u: string) => readonly string[]): SqInpLine[] {
   const out: SqInpLine[] = []
   if (!actor) return out
   const me = actor.pid
-  const line = (to: string, iid: string, r: any, part: SqInpPart, u: string) => { out.push({ to, iid, name: String(inpLabel(r)), day: firstDay(r), what: [part], u }) }
+  const line = (to: string, iid: string, r: any, part: NoticePart, u: string, joined?: true) => { out.push({ to, iid, name: String(inpLabel(r)), day: firstDay(r), what: [part], u, ...(joined ? { joined } : {}) }) }
   for (const [b, a] of changes) {
     if (!b) continue
     const id = String(b.iid), his = actor.member && b.by != null && String(b.by) === me
@@ -733,9 +735,9 @@ export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { 
       const u = gone.length ? inputUnitOf(a) : null
       if (!u) continue
       for (const to of audience(u)) {
-        if (to === me || was.has(to) || is.has(to)) continue
+        if (to === me || was.has(to)) continue
         const own = gone.filter((e: any) => String(e.by) === to).map((e: any) => String(e.p))
-        if (own.length) line(to, id, a, { k: 'sqinp', iid: id, ids: own, c: 'off' }, u)
+        if (own.length) { if (is.has(to)) line(to, id, a, { k: 'rem', who: own }, u, true); else line(to, id, a, { k: 'sqinp', iid: id, ids: own, c: 'off' }, u) }
       }
       continue
     }
@@ -749,10 +751,19 @@ export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { 
   }
   return out
 }
-/** …written, inside the command that owes them, signed by whoever made it */
-export function noticeSqInp(owed: readonly SqInpLine[], by: string, at: number = Date.now()): void {
-  for (const l of owed) NOTICES.push({ id: mint(at), to: l.to, by, at, iid: l.iid, name: l.name, day: l.day, what: [...l.what], u: l.u })
+/** …written, inside the command that owes them, signed by whoever made it. `from` — where this command's own lines begin in
+ *  NOTICES (the pass has just written them) */
+export function noticeSqInp(owed: readonly SqInpLine[], by: string, from: number, at: number = Date.now()): void {
+  const now = NOTICES.slice(from)
+  for (const l of owed) {
+    if (!l.joined) { NOTICES.push({ id: mint(at), to: l.to, by, at, iid: l.iid, name: l.name, day: l.day, what: [...l.what], u: l.u }); continue }
+    /* (the line the pass just wrote him for being put in; before the bid of his it replaced, which is said last) */
+    const n = now.find(x => x.to === l.to && x.iid === l.iid && x.what[0]?.k === 'in')
+    if (n) n.what = [n.what[0]!, ...l.what, ...n.what.slice(1)]
+  }
 }
+/** is this "You were added" line one that says more: who was taken off by the same save (`joined`, above)? */
+export const isJoinedLine = (n: any): boolean => !!n && Array.isArray(n.what) && n.what[0]?.k === 'in' && n.what.some((p: any) => p && p.k === 'rem')
 /** is this one of those lines? */
 export const isSqInpLine = (n: any): boolean => !!n && Array.isArray(n.what) && n.what.some((p: any) => p && p.k === 'sqinp')
 

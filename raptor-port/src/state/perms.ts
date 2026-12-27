@@ -52,7 +52,7 @@ import { oilPlanOf } from './inputgate-hook'
 import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
-import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, isSqInpLine, sqInpLinesOwed, poFailedLineId, lineName } from './notices'
+import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, isSqInpLine, isJoinedLine, sqInpLinesOwed, poFailedLineId, lineName } from './notices'
 import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, newSignInWas, rowsForNewSignIn, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster as saved — people-settings-commit.ts imports nothing of this file) */
@@ -5223,6 +5223,8 @@ function planLineViolation(env: CommitEnvelope): string | null {
      writer's one body, over the inputs before and after): its reader one of that squadron's schedulers on the rows, accounts
      and people as saved BEFORE the command, the input's own name, day, people and squadron, signed by the actor, dated now;
      one a reader an input;
+   - or, for a scheduler the same save puts IN, the part owed on his own "You were added" line (`joined`): that line there,
+     signed by the actor, with exactly his people after its first part; and no such part on a line nothing owes it to;
    - none missing: a delete that leaves a scheduler untold is refused whole. Not asked of what the timeline vouches for
      (an Undo of a filing takes the input away and tells nobody), nor of another device's change;
    - an Undo or Redo: the step's own line taken away, or put back on a man still one of those schedulers, only as the verified
@@ -5239,7 +5241,8 @@ const sqInpLineChange = (c: Change): boolean =>
 function sqInpLineViolation(env: CommitEnvelope): string | null {
   const ch = env.changes.filter(sqInpLineChange)
   const inputs = env.changes.filter(isInputChange)
-  if (!ch.length && !inputs.length) return null
+  const joins = env.changes.filter(c => c.collection === 'notices' && c.op !== 'delete' && isJoinedLine(c.after) && !vouchedChange(env, c))
+  if (!ch.length && !inputs.length && !joins.length) return null
   const actor = sqInpActor(env.actor), self = actor ? actor.pid : null
   const today = todayIso(), now = Date.now()
   const audience = new Map<string, readonly string[]>()
@@ -5261,8 +5264,16 @@ function sqInpLineViolation(env: CommitEnvelope): string | null {
     }
     if (!n) return `a scheduler's line of a shared input taken away by no Undo of its step (${where})`
     if (c.before != null || String(n.id) !== String(c.id) || !Number.isFinite(n.at) || Math.abs(n.at - now) > AT_SLACK_MS || dayOfAt(n.at) > today) return `a scheduler's line of a shared input not as its writer writes it (${where})`
-    const i = owed.findIndex((l, j) => !used.has(j) && deepEqual({ id: n.id, at: n.at, by: self, ...l }, n))
+    const i = owed.findIndex((l, j) => !l.joined && !used.has(j) && deepEqual({ id: n.id, at: n.at, by: self, ...l }, n))
     if (i < 0) return `a scheduler's line of a shared input nothing in this command owes (${where})`
+    used.add(i)
+  }
+  for (const c of joins) {
+    // any: a stored line's fields are unchecked until here
+    const n = c.after as any
+    const i = owed.findIndex((l, j) => l.joined && !used.has(j) && l.to === String(n.to) && l.iid === String(n.iid) && String(n.by) === self
+      && deepEqual(l.what, n.what.slice(1).filter((p: any) => p?.k !== 'rbid')))
+    if (c.before != null || i < 0) return `a scheduler's line of a shared input nothing in this command owes (${c.collection}/${c.id})`
     used.add(i)
   }
   if (judgedElsewhere(env)) return null
