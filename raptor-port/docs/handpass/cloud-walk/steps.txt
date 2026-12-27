@@ -668,3 +668,771 @@
 [s42] press + Wave
 [s42] picture 42-1-addwave-first.png
 [s42] picture 42-1-addwave.png
+[s42] press Flying wave
+[s42] picture 42-1-wave-added-first.png
+[s42] picture 42-1-wave-added.png
+[s42] note on screen: ["Wave added"]
+[s42] waves on the board: ["3.0=1st wave","3.1=Night wave","3.2=3rd wave"]
+[s42] (scrolled by wheel, 3 notches, to find it)
+[s42] press [data-bfld="ff:3.2.0.cs"]
+[s42] key Control+a
+[s42] type "ED"
+[s42] key Tab
+[s42] press [data-bfld="ff:3.2.0.msn"]
+[s42] key Control+a
+[s42] type "BFM"
+[s42] key Tab
+[s42] press [data-bfld="ff:3.2.0.to"]
+[s42] key Control+a
+[s42] type "0800"
+[s42] key Tab
+[s42] press [data-bfld="ff:3.2.0.ld"]
+[s42] key Control+a
+[s42] type "0925"
+[s42] key Tab
+[s42] press + FCP
+[s42] press Blade in the crew list
+[s42] note on screen: ["Blade — 1 person is double turning: Blade"]
+[s42] press + RCP
+[s42] press Cinder in the crew list
+[s42] note on screen: ["Cinder planned"]
+[s42] picture 42-1-wave-crewed.png
+[s42] press + Block (Duties)
+[s42] press Standard duty block
+[s42] note on screen: []
+[s42] + buttons on the board: + Note {"nadd":"3"} ; + Item {"padd":"3"} ; + Wave {"wvadd":"3"} ; + In-time {"itadd":"3|0"} ; + Line {"gline":"3.0"} ; + In-time {"itadd":"3|1"} ; + Line {"gline":"3.1"} ; + In-time {"itadd":"3|2"} ; + Line {"gline":"3.2"} ; + Block {"dwadd":"3"} ; + Row {"dradd":"3.0"} ; + Row {"dradd":"3.1"} ; + Row {"dradd":"3.2"} ; + Block {"sblkadd":"3"} ; + Row {"sradd":"3.amt"} ; + Row {"sradd":"3.oft"} ; + INPUTS {"inpadd":"3.g"} ; + Item {"gradd":"3"} ; + ADD {"inpadd":"3.s"} ; + ADD {"inpadd":"3.u"}
+[s42] (scrolled by wheel, 2 notches, to find it)
+[s42] (scrolled by wheel, 1 notches, to find it)
+[s42] press + Row (OFT sim)
+[s42] note on screen: []
+[s42] press SDO start
+[s42] key Control+a
+[s42] type "0500"
+[s42] key Tab
+[s42] press SDO end
+[s42] key Control+a
+[s42] type "0800"
+[s42] key Tab
+[s42] press the SDO's empty people place
+[s42] press Cinch in the crew list
+[s42] note on screen: ["Cinch planned"]
+[s42] press sim name
+[s42] key Control+a
+[s42] type "EP-9"
+[s42] key Tab
+[s42] press sim start
+[s42] key Control+a
+[s42] type "1430"
+[s42] key Tab
+[s42] press sim end
+[s42] key Control+a
+[s42] type "1600"
+[s42] key Tab
+[s42] press sim front +
+[s42] press Cobra in the crew list
+[s42] note on screen: ["Cobra planned"]
+[s42] press sim rear +
+[s42] press Ghost in the crew list
+[s42] note on screen: ["Ghost planned"]
+[s42] picture 42-1-desk-and-sim.png
+[s42] press ✓ Done
+[s42] picture 42-2-week-after-done.png
+[s42] (scrolled by wheel, 3 notches, to find it)
+[s42] press + In-time on WAVE 3
+[s42] box held: SPAN {"itline":"3|2|0"} 05:00H: IN TIME + WX/NOTAMS
+[s42] key End
+[s42] type " + BRING MASKS"
+[s42] picture 42-2-intime-held.png
+[s42] box held still: {"itline":"3|2|0","typed":"1"}
+[s42] press squadron picker
+[s42] press pick 149
+[s42] picture 42-2-149-after-pick-first.png
+[s42] picture 42-2-149-after-pick.png
+[s42] picker now 149 | TALON
+[s42] note on screen: []
+[s42] 149 | TALON | week tab lit: Jul 13 | In-time lines on the week: [] | MASKS anywhere: false
+[s42] 149's Thursday heading stands at 112 -376
+[s42] (scrolled by wheel, 2 notches, to find it)
+[s42] picture 42-2-149-thu-DECIDES.png
+[s42] press squadron picker
+[s42] press pick 142
+[s42] picture 42-2-142-back-first.png
+[s42] picture 42-2-142-back.png
+[s42] picker now 142 | TALON
+[s42] note on screen: []
+[s42] 142 | TALON | week tab lit: Jul 13 | In-time lines on the week: ["0|0|0=09:40H: FIRST WAVE VL IN TIME + WX/NOTAMS","0|0|1=10:40H: FIRST WAVE RU IN TIME + WX/NOTAMS","0|1|0=16:45H: NIGHT WAVE VL IN TIME + WX/NOTAMS","0|1|1=16:20H: NIGHT WAVE RU IN TIME + WX/NOTAMS","1|0|0=06:00H: FIRST WAVE VL IN TIME + WX/NOTAMS","1|0|1=07:00H: FIRST WAVE RU IN TIME + WX/NOTAMS","1|1|0=12:00H: SECOND WAVE VL IN TIME + WX/NOTAMS","1|1|1=11:40H: SECOND WAVE RU IN TIME + WX/NOTAMS","2|0|0=07:35H: FIRST WAVE VL IN TIME + WX/NOTAMS","2|0|1=07:35H: FIRST WAVE RU IN TIME + WX/NOTAMS","2|1|0=10:00H: SECOND WAVE VL IN TIME + WX/NOTAMS","2|1|1=10:00H: SECOND WAVE RU IN TIME + WX/NOTAMS","3|0|0=09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS","3|0|1=09:45H: FIRST WAVE RU IN TIME + WX/NOTAMS","3|1|0=13:45H: NIGHT WAVE VL IN TIME + WX/NOTAMS","3|1|1=13:45H: NIGHT WAVE RU IN TIME + WX/NOTAMS","3|2|0=05:00H: IN TIME + WX/NOTAMS + BRING MASKS"] | MASKS anywhere: true
+[s42] (scrolled by wheel, 2 notches, to find it)
+[s42] picture 42-2-142-thu-DECIDES.png
+[s42] (scrolled by wheel, 2 notches, to find it)
+[s42] CANNOT PRESS Thursday's date covered by DIV#.topbar editing has-undo
+[s42] STOPPED cannot press Thursday's date: covered by DIV#.topbar editing has-undo
+[s42] (scrolled the page to its top)
+[s42] press Thursday's date
+[s42] SKED CK offers: — name —, Anvil, Basher, Bolt, Cinch, Drifter, Echo, Forge, Piston, Ranger, Reaper, Ridge, Saber, Sidewinder, Static, Trident, Warden
+[s42] (scrolled by wheel, 9 notches, to find it)
+[s42] press the list [data-sign="cur"][data-signday="3"]
+[s42] chose in [data-sign="cur"][data-signday="3"]: "Drifter" (typed "Drifter", Enter)
+[s42] press the list [data-sign="sked"][data-signday="3"]
+[s42] chose in [data-sign="sked"][data-signday="3"]: "Anvil" (typed "Anvil", Enter)
+[s42] picture 42-3-two-signed.png
+[s42] press ✓ Done
+[s42] 142 | TALON Thu signatures: ["cur=Drifter","sked=Anvil","plan=— name —","appr=— name —"]
+[s42] press squadron picker
+[s42] press pick 149
+[s42] picker now 149 | TALON
+[s42] 149 | TALON Thu signatures: ["cur=— name —","sked=— name —","plan=— name —","appr=— name —"]
+[s42] picture 42-3-149-signs.png
+[s42] press squadron picker
+[s42] press pick 142
+[s42] picker now 142 | TALON
+[s42] 142 | TALON Thu signatures: ["cur=Drifter","sked=Anvil","plan=— name —","appr=— name —"]
+[s42] picture 42-3-142-back.png
+[s42] (scrolled the page to its top)
+[s42] press Thursday's date
+[s42] 142 | TALON Thu signatures: ["cur=Drifter","sked=Anvil","plan=— name —","appr=— name —","cur=Drifter","sked=Anvil","plan=— name —","appr=— name —"]
+[s42] press the list [data-sign="plan"][data-signday="3"]
+[s42] chose in [data-sign="plan"][data-signday="3"]: "Basher" (typed "Basher", Enter)
+[s42] press the list [data-sign="appr"][data-signday="3"]
+[s42] chose in [data-sign="appr"][data-signday="3"]: "Cinch" (typed "Cinch", Enter)
+[s42] picture 42-3-four-signed.png
+[s42] press Publish day
+[s42] picture 42-3-published-first.png
+[s42] picture 42-3-published.png
+[s42] note on screen: ["Thursday published and approved"]
+[s42] press ✓ Done
+[s35] opened a new world, clock 2026-07-14T09:00:00+08:00 browser 159.0.8154.112
+[s42] picture 42-4-week-orig.png
+[s35] press Username
+[s42] press page logic
+[s35] type "ad"
+[s35] press Password
+[s35] type (hidden)
+[s35] press Sign in
+[s35] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s35] press page tracker
+[s35] picture 35-1-142-tracker.png
+[s35] students in CREW: ["STUDENT A","STUDENT B"] courses: ["26ABSG"] syllabi: ["2024","2026","Tx 2026","A/G - A/A 2026"]
+[s42] press Edit
+[s35] CANNOT PRESS ball ST-01 covered by rect#.
+[s35] STOPPED cannot press ball ST-01: covered by rect#.
+[s42] press Brief before take-off
+[s35] ball ST-01 in sight at 516 180
+[s35] press ball ST-01
+[s42] key Control+a
+[s42] type "2h"
+[s35] picture 35-1-142-marking.png
+[s42] key Tab
+[s42] note on screen: []
+[s42] picture 42-4-logic-changed.png
+[s42] press Done
+[s42] words on the page matching /^2h$|^2h20$/ => ["2h","2h","2h"]
+[s42] press page editsched
+[s42] Thu R/B on the week: ["ff:3.0.0.rl=ph 09:45","ff:3.0.0.br=ph 10:45","ff:3.0.1.rl=ph 09:45","ff:3.0.1.br=ph 10:45","ff:3.1.0.rl=ph 13:45","ff:3.1.0.br=ph 14:45","ff:3.1.1.rl=ph 13:45","ff:3.1.1.br=ph 14:45","ff:3.2.0.rl=ph 05:00","ff:3.2.0.br=ph 06:00"]
+[s42] (scrolled the page to its top)
+[s42] picture 42-4-thu-after-logic.png
+[s42] read #page-editsched .amend, #amendPanel => (absent)
+[s42] words on the page matching /pending|to go out|waiting|AMENDMENTS/i => ["AMENDMENTS","No amendments published yet.","1 pending","AL1 WAITING"]
+[s42] press 1 pending
+[s42] picture 42-4-togoout-logic-only.png
+[s42] key Escape
+[s42] press page viewsched
+[s42] picture 42-4-viewsched-issued.png
+[s42] issued Thu B column on View-only Sched: Thursday | Jul 16 | ORIG | 4 X 4 X 1 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKDrifter | SKED CKAnvil | PLANNEDBasher | APPROVEDCinch | ⚠ 8 issues | · 3 warnings | ▼ | COMMON PROGRAMME | EXAM PERIOD RESTRICTIONS / 21 JUL 0700H - 24 JUL 1800H | ORDERS: FLYING ORDERS SECTION 4 | NAME | START | END | PEOPLE | RMKS | SODB | 07:45 | 08:00 | HQ ENGAGEMENT | 08:45 | 16:30 | C | Ace | A | WAVE 1 | Traffic | 09:45H: FIRST WAVE VL IN TIME + WX/NOTAMS | 09:45H: FIRST WAVE RU IN TIME + WX/NOTAMS | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | VL | SAT | 10:25 | 12:45 | 14:10 | DT | Blade | IP | Basher | IW | 1B: SAT-REF | TPOD | 2 TKS | Saint | B | Scope | IW | 2A: SAT-2 | 2 TKS | AREA | WEST · SOUTH | 1245-1410 | RU | AD | 10:25 | 12:45 | 14:10 | C | Ace | A | Static | IW | DS FOR VL | 2 TKS | CP | Wildcard | O | CP | Pixel | D | 2A: AD-1 / CX M1 | AREA | WES
+[s42] press page editsched
+[s42] (scrolled the page to its top)
+[s42] press Thursday's date
+[s42] board says: ["1 pending","Publish AL1"]
+[s42] (scrolled by wheel, 4 notches, to find it)
+[s42] press Blade's puck in the 3rd wave's front seat
+[s42] press Ace in the crew list
+[s42] note on screen: []
+[s42] picture 42-4-swapped.png
+[s42] board says: []
+[s42] key Escape
+[s42] STOPPED locator.boundingBox: Timeout 30000ms exceeded.
+[s42] (scrolled the page to its top)
+[s42] press Thursday's date
+[s42] picture 42-4-swap-carried.png
+[s42] drag Ace from the crew list onto Blade in the 3rd wave
+[s42] note on screen: ["Ace — Conflict: ED BFM (T/O 08:00, landing 09:25) & HQ ENGAGEMENT 08:45–16:30 (+2 more)"]
+[s42] picture 42-4-swapped.png
+[s42] 3rd wave crew: ["C Ace A , changed, waiting to go out as AL1","Cinder B"]
+[s42] board says: ["2 pending","Publish AL1"]
+[s42] picture 42-4-board-count2.png
+[s42] press the pending count
+[s42] To go out: []
+[s42] picture 42-4-togoout-swap.png
+[s42] STOPPED locator.waitFor: Timeout 2500ms exceeded.
+[s42] press the ✕ of Changes · Thursday
+[s35] press DCO
+[s35] picture 35-1-142-dco-first.png
+[s42] press Undo on the board
+[s35] picture 35-1-142-dco.png
+[s35] after DCO on ST-01: 142 | TALON | crew ["STUDENT A*","STUDENT B"] | panel: OVERALL | — STUDENT A | 0.5% | COMPLETE | 1 | DONE | 209 | REMAINING | Flights | 0/41 · 0% | Acad / Spec | 1/106 · 1% | Sims | 0/31 · 0% | IAT/CFT/EPT | 0/18 · 0% | Tests | 0/14 · 0% | NEXT EVENT (FLOW-BASED) | Next CFT | CFT-01 | Next IAT | IAT-01 | Next CPT (sim) | TR(S)-1 | Next Syllabus Flt | TR-1(P) | Two chips = the flow branches; either can be flown next. Faded and dashed = coming up, but something has to be done first. | PLANNABLE NOW (SHOWS UP TO 5 ROWS) — STUDENT A | ST-02 | ACG-01 | CURRENCY & FLEX | Last Flown (Syllabus) | Pick a date | ▾ | Last Flown (Currency) | Pick a date | ▾ | Course start | Pick a date | ▾ | No. of Down Days | — | › | Days since syllabus | — | Days since cu
+[s35] press squadron picker
+[s42] note on screen: ["Undid: a change to the schedule"]
+[s42] 3rd wave crew: ["","","","DT Blade IP","Cinder B"]
+[s35] press pick 149
+[s42] (scrolled the page to its top)
+[s42] board says: ["1 pending","Publish AL1"]
+[s42] picture 42-4-board-undo.png
+[s42] press Redo on the board
+[s35] picker now 149 | TALON
+[s35] picture 35-1-149-tracker.png
+[s42] note on screen: ["Redid: a change to the schedule"]
+[s42] 3rd wave crew: ["","","","C Ace A , changed, waiting to go out as AL1","Cinder B"]
+[s35] 149 at the pick: 149 | TALON | crew ["STUDENT A*","STUDENT B"] | panel: OVERALL | — STUDENT A | 0.0% | COMPLETE | 0 | DONE | 210 | REMAINING | Flights | 0/41 · 0% | Acad / Spec | 0/106 · 0% | Sims | 0/31 · 0% | IAT/CFT/EPT | 0/18 · 0% | Tests | 0/14 · 0% | NEXT EVENT (FLOW-BASED) | Next CFT | CFT-01 | Next IAT | IAT-01 | Next CPT (sim) | TR(S)-1 | Next Syllabus Flt | TR-1(P) | Two chips = the flow branches; either can be flown next. Faded and dashed = coming up, but something has to be done first. | PLANNABLE NOW (SHOWS UP TO 5 ROWS) — STUDENT A | ST-01 | ST-02 | CURRENCY & FLEX | Last Flown (Syllabus) | Pick a date | ▾ | Last Flown (Currency) | Pick a date | ▾ | Course start | Pick a date | ▾ | No. of Down Days | — | › | Days since syllabus | — | Days since cur
+[s35] ball ST-01 in sight at 516 180
+[s35] press ball ST-01
+[s42] (scrolled the page to its top)
+[s42] board says: ["2 pending","Publish AL1"]
+[s42] picture 42-4-board-redo.png
+[s35] picture 35-1-149-marking-DECIDES.png
+[s35] courses: ["26ABSG"]
+[s35] note on screen: []
+[s42] press the day's ⓘ
+[s42] picture 42-4-dayinfo.png
+[s35] press Close
+[s42] press Close
+[s35] ball ST-02 in sight at 636 314
+[s35] press ball ST-02
+[s42] press ✓ Done
+[s35] press DCO
+[s35] 149 after DCO on ST-02: 149 | TALON | crew ["STUDENT A*","STUDENT B"] | panel: OVERALL | — STUDENT A | 0.5% | COMPLETE | 1 | DONE | 209 | REMAINING | Flights | 0/41 · 0% | Acad / Spec | 1/106 · 1% | Sims | 0/31 · 0% | IAT/CFT/EPT | 0/18 · 0% | Tests | 0/14 · 0% | NEXT EVENT (FLOW-BASED) | Next CFT | CFT-01 | Next IAT | IAT-01 | Next CPT (sim) | TR(S)-1 | Next Syllabus Flt | TR-1(P) | Two chips = the flow branches; either can be flown next. Faded and dashed = coming up, but something has to be done first. | PLANNABLE NOW (SHOWS UP TO 5 ROWS) — STUDENT A | ST-01 | ST-06 | CURRENCY & FLEX | Last Flown (Syllabus) | Pick a date | ▾ | Last Flown (Currency) | Pick a date | ▾ | Course start | Pick a date | ▾ | No. of Down Days | — | › | Days since syllabus | — | Days since cur
+[s42] (scrolled the page to its top)
+[s35] picture 35-1-149-dco.png
+[s42] board says: ["2 pending","Publish AL1"]
+[s35] press + Add
+[s42] picture 42-4-week-count.png
+[s42] press page viewsched
+[s35] picture 35-1-149-add.png
+[s42] press which version
+[s42] key Enter
+[s42] View-only Sched, Working draft: Thursday | Jul 16 | ORIG | 4 X 4 X 1 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKDrifter | SKED CKAnvil | PLANNEDBasher | APPROVEDCinch | ORIG | AL1 WAITING | To sign | 2 pending | Viewing Working draft — not issued · the is
+[s42] picture 42-4-viewsched-draft.png
+[s42] press page editsched
+[s42] (scrolled the page to its top)
+[s42] press Thursday's date
+[s42] press the list [data-sign="cur"][data-signday="3"]
+[s42] chose in [data-sign="cur"][data-signday="3"]: "Drifter" (typed "Drifter", Enter)
+[s42] press the list [data-sign="sked"][data-signday="3"]
+[s42] chose in [data-sign="sked"][data-signday="3"]: "Anvil" (typed "Anvil", Enter)
+[s42] press the list [data-sign="plan"][data-signday="3"]
+[s42] chose in [data-sign="plan"][data-signday="3"]: "Basher" (typed "Basher", Enter)
+[s42] press the list [data-sign="appr"][data-signday="3"]
+[s42] chose in [data-sign="appr"][data-signday="3"]: "Cinch" (typed "Cinch", Enter)
+[s42] press Publish AL1
+[s42] picture 42-4-al1-first.png
+[s42] picture 42-4-al1.png
+[s42] note on screen: ["Published AL1 · 2 items on Thu only · approved by Cinch"]
+[s35] press Condor
+[s42] press ✓ Done
+[s42] press Logout
+[s35] 149 with Condor added: 149 | TALON | crew ["STUDENT A","STUDENT B","CONDOR*"] | panel: OVERALL | — CONDOR | 0.0% | COMPLETE | 0 | DONE | 210 | REMAINING | Flights | 0/41 · 0% | Acad / Spec | 0/106 · 0% | Sims | 0/31 · 0% | IAT/CFT/EPT | 0/18 · 0% | Tests | 0/14 · 0% | NEXT EVENT (FLOW-BASED) | Next CFT | CFT-01 | Next IAT | IAT-01 | Next CPT (sim) | TR(S)-1 | Next Syllabus Flt | TR-1(P) | Two chips = the flow branches; either can be flown next. Faded and dashed = coming up, but something has to be done first. | PLANNABLE NOW (SHOWS UP TO 5 ROWS) — CONDOR | ST-01 | ST-02 | CURRENCY & FLEX | Last Flown (Syllabus) | Pick a date | ▾ | Last Flown (Currency) | Pick a date | ▾ | Course start | Tue 14 Jul 26 | ▾ | No. of Down Days | 0 days | › | Days since syllabus | — | Days since cu
+[s35] picture 35-1-149-condor.png
+[s35] press squadron picker
+[s35] press pick 142
+[s42] press Username
+[s42] type "us"
+[s42] press Password
+[s42] type (hidden)
+[s35] picker now 142 | TALON
+[s35] 142 back: 142 | TALON | crew ["STUDENT A*","STUDENT B"] | panel: OVERALL | — STUDENT A | 0.5% | COMPLETE | 1 | DONE | 209 | REMAINING | Flights | 0/41 · 0% | Acad / Spec | 1/106 · 1% | Sims | 0/31 · 0% | IAT/CFT/EPT | 0/18 · 0% | Tests | 0/14 · 0% | NEXT EVENT (FLOW-BASED) | Next CFT | CFT-01 | Next IAT | IAT-01 | Next CPT (sim) | TR(S)-1 | Next Syllabus Flt | TR-1(P) | Two chips = the flow branches; either can be flown next. Faded and dashed = coming up, but something has to be done first. | PLANNABLE NOW (SHOWS UP TO 5 ROWS) — STUDENT A | ST-02 | ACG-01 | CURRENCY & FLEX | Last Flown (Syllabus) | Pick a date | ▾ | Last Flown (Currency) | Pick a date | ▾ | Course start | Pick a date | ▾ | No. of Down Days | — | › | Days since syllabus | — | Days since cu
+[s35] press + Add
+[s42] press Sign in
+[s35] 142 offers 149 men: [] count 58
+[s35] press Talisman
+[s42] signed in as us | badge (absent) | picker (absent)
+[s42] Ranger, Thu: Thursday | Jul 16 | AL1 | 4 X 4 X 1 | AL1 — as issued | Working draft — not issued | i | SIGNED | AL1 | Drifter | Anvil | Basher | Cinch | ORIG | AL1 | ⚠ 10 issues | · 4 warnings | ▼ | COMMON PROGRAMM … WAVE 3 | Traffic | 05:00H: IN TIME + WX/NOTAMS + BRING MASKS | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | ED | BFM | 06:00 | 08:00 | 09:25 | C | Ace | A | , changed in AL1 | Cinder | B | DUTIES | NAME | START | PEOPLE | RMKS | 1ST WAVE | SDO | 08:00 | 14:
+[s35] 142 with Talisman added: 142 | TALON | crew ["STUDENT A","STUDENT B","TALISMAN*"] | panel: OVERALL | — TALISMAN | 0.0% | COMPLETE | 0 | DONE | 210 | REMAINING | Flights | 0/41 · 0% | Acad / Spec | 0/106 · 0% | Sims | 0/31 · 0% | IAT/CFT/EPT | 0/18 · 0% | Tests | 0/14 · 0% | NEXT EVENT (FLOW-BASED) | Next CFT | CFT-01 | Next IAT | IAT-01 | Next CPT (sim) | TR(S)-1 | Next Syllabus Flt | TR-1(P) | Two chips = the flow branches; either can be flown next. Faded and dashed = coming up, but something has to be done first. | PLANNABLE NOW (SHOWS UP TO 5 ROWS) — TALISMAN | ST-01 | ST-02 | CURRENCY & FLEX | Last Flown (Syllabus) | Pick a date | ▾ | Last Flown (Currency) | Pick a date | ▾ | Course start | Tue 14 Jul 26 | ▾ | No. of Down Days | 0 days | › | Days since syllabus | — | Days sinc
+[s35] picture 35-1-142-talisman.png
+[s42] (scrolled by wheel, 60 notches, to find it)
+[s42] picture 42-5-ranger-thu-top.png
+[s42] picture 42-5-ranger-thu-DECIDES.png
+[s42] press ☰
+[s42] press Logout
+[s42] reloaded
+[s42] press Username
+[s42] type "ad"
+[s42] press Password
+[s42] type (hidden)
+[s42] press Sign in
+[s42] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s42] press page editsched
+[s42] (scrolled by wheel, 7 notches, to find it)
+[s42] picture 42-6-reload-142.png
+[s42] 142 Thu after a reload: WAVE 3 | Traffic | + In-time | 05:00H: IN TIME + WX/NOTAMS + BRING MASKS | ✕ | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | ED | BFM | 08:00 | 09:25 | C | Ace | A | , changed in AL1 | Cinder | B | C | AREA | ⠿ | DUTIES | NAME | START | END | PEOPLE | RMKS | 1ST WAVE | SDO | 08:00 | 14:00 | Ridge | C | + ADD | SXO | 08:00 | 14:00 | Anvil | IP | + ADD | OPS-O | 08:00 | 14:00 | Vector | C | + ADD | 2ND WAVE | SDO | 14:00 | 19:00 | Comet | IP | + ADD | SXO | 14:00 | 19:00 | Forge | IP | + ADD | OPS-O | 14:00 | 19:00 | Dash | C | + ADD | STANDARD | SDO | 05:00 | 08:00 | Cinch | IP | + ADD | SXO | + ADD | OPS O | + ADD | SCHEDULER NOTES | MAKE PUBLIC | ⠿ | SIMS | NAME | START | END | PEOPLE | RMKS | AMT | BRIEF | 11:00 | + ADD | BOX | 11:30 | 12:30 | + ADD | DEBRIEF | 12:30 | + ADD | OFT | EP-4 | 09:00 | 10:30 | Talisman | O | Fable | C | + ADD | SIMS (EXT SQN) | 12:00 | 13:30 | EXT SQN | + ADD | EP-9 | 14:30 | 16:00 | Cobra | IP | Ghost | C | + ADD | SCHEDULER NOTES | MAKE PUBLIC | ⠿ | GROUND PROGRAMME | To take an input off, press Reject on it in Personal Inputs below. | NAME | START | END | PEOPLE | RMKS | MEDICAL APPT | 10:30 | 12:30 | Diesel | D | + ADD | DENTAL APPT | 12:00 | 13
+[s42] press squadron picker
+[s42] press pick 149
+[s42] picker now 149 | TALON
+[s42] 149 after a reload: MASKS false Thu signs ["— name —","— name —","— name —","— name —"] AL marks false
+[s42] picture 42-6-reload-149.png
+[s42] press page logic
+[s42] words on the page matching /^2h20$/ => ["2h20"]
+[s42] picture 42-6-149-logic.png
+[s42] press page editsched
+[s35] press page inputs
+[s42] press squadron picker
+[s35] press List
+[s42] press pick 142
+[s35] press + Input
+[s35] press the list #inpEditPerson
+[s42] picker now 142 | TALON
+[s42] press week Jul 20
+[s42] before: 142 | TALON week lit: Jul 20
+[s42] press squadron picker
+[s35] chose in #inpEditPerson: "Talisman" (typed "Talisman", Enter)
+[s35] press the list #inpEditType
+[s42] press pick 149
+[s42] picker now 149 | TALON
+[s42] picked: 149 | TALON week lit: Jul 20
+[s35] chose in #inpEditType: "CSE" (typed "CSE", Enter)
+[s35] CANNOT PRESS 2026-07-20 covered by DIV#.airpop-foot
+[s42] press week Jul 27 on 149
+[s35] STOPPED cannot press 2026-07-20: covered by DIV#.airpop-foot
+[s42] 149 moved: 149 | TALON week lit: Jul 27
+[s42] press squadron picker
+[s42] press pick 142
+[s42] picker now 142 | TALON
+[s42] back: 142 | TALON week lit: Jul 27
+[s42] picture 42-7-week-after-pick-back.png
+[s42] press Logout
+[s42] press Username
+[s42] type "us"
+[s42] press Password
+[s42] type (hidden)
+[s42] press Sign in
+[s42] signed in as us | badge (absent) | picker (absent)
+[s42] Ranger: (absent) week lit: (absent)
+[s42] Thursday card stands at x 1170
+[s42] after sideways scrolling, at x 780
+[s42] picture 42-5-ranger-thu-top.png
+[s42] picture 42-5-ranger-thu-DECIDES.png
+[s35] (scrolled the input window by wheel: its foot covered the lower weeks)
+[s35] press 2026-07-20
+[s35] press 2026-07-24
+[s35] press Add
+[s35] note on screen: []
+[s35] list row: ["Talisman 20 Jul 06:00 24 Jul 18:00 CSE LATEtill 24 JulBy Saber now "]
+[s35] press page tracker
+[s42] STOPPED locator.waitFor: Timeout 2500ms exceeded.
+[s35] 142 | TALON Info: CURRENCY & FLEX | Last Flown (Syllabus) | Pick a date | ▾ | Last Flown (Currency) | Pick a date | ▾ | Course start | Tue 14 Jul 26 | ▾ | No. of Down Days | 0 days | › | Days since syllabus | — | Days since currency | — | No currency date set | No flight date set | Landing currency = days since last currency. Flex requirement uses days since last syllabus flight, so updating currency won’t change it. | PACE & EXPECTED END | — TALISMAN | SET PACE | /wk | 18/07/28 | projected end | END DATE A | Pick a date | ▾ | — | req. pace | END DATE B | Pick a date | ▾ | — | req. pace | Baseline 2 events/wk. Both end-date paces exclude this student’s lull periods. | FAILURES | — TALISMAN | none | LULL PERIODS | — TALISMAN | none | + Set lull period |  Copy to… | PANEL | − | 100% | + | reset
+[s35] picture 35-1-142-info.png
+[s35] press squadron picker
+[s35] press pick 149
+[s35] picker now 149 | TALON
+[s35] press page inputs
+[s35] press List
+[s35] press + Input
+[s35] press the list #inpEditPerson
+[s35] chose in #inpEditPerson: "Condor" (typed "Condor", Enter)
+[s35] press the list #inpEditType
+[s35] chose in #inpEditType: "CSE" (typed "CSE", Enter)
+[s35] (scrolled the input window by wheel: its foot covered the lower weeks)
+[s35] press 2026-07-27
+[s35] press 2026-07-31
+[s35] press Add
+[s35] note on screen: []
+[s35] list row: ["Condor 27 Jul 06:00 31 Jul 18:00 CSE LATEtill 31 JulBy Saber now "]
+[s35] press page tracker
+[s35] press the list #activeSel
+[s35] chose in #activeSel: "CONDOR" (typed "CONDOR", Enter)
+[s35] 149 | TALON Info: CURRENCY & FLEX | Last Flown (Syllabus) | Pick a date | ▾ | Last Flown (Currency) | Pick a date | ▾ | Course start | Tue 14 Jul 26 | ▾ | No. of Down Days | 0 days | › | Days since syllabus | — | Days since currency | — | No currency date set | No flight date set | Landing currency = days since last currency. Flex requirement uses days since last syllabus flight, so updating currency won’t change it. | PACE & EXPECTED END | — CONDOR | SET PACE | /wk | 18/07/28 | projected end | END DATE A | Pick a date | ▾ | — | req. pace | END DATE B | Pick a date | ▾ | — | req. pace | Baseline 2 events/wk. Both end-date paces exclude this student’s lull periods. | FAILURES | — CONDOR | none | LULL PERIODS | — CONDOR | none | + Set lull period |  Copy to… | PANEL | − | 100% | + | reset
+[s35] picture 35-1-149-info.png
+[s42] press the calendar button at the left of the row
+[s35] (scrolled by wheel, 2 notches, to find it)
+[s35] press › beside "No. of Down Days"
+[s42] press Thu 16
+[s35] picture 35-1-149-downdays.png
+[s35] it opens: ["Down days — CONDOR | 0 days | ✕ | No medical inputs since the course start. | Since the course start, 14 Jul 2026. Medical inputs are changed on the Inputs page."]
+[s35] key Escape
+[s35] press squadron picker
+[s42] picture 42-5-ranger-thu-top.png
+[s35] press pick 142
+[s42] picture 42-5-ranger-thu-DECIDES.png
+[s42] the In-time line stands at 300.375
+[s35] picker now 142 | TALON
+[s35] press the syllabus pencil
+[s35] picture 35-2-syl-menu.png
+[s35] press Edit chart layout
+[s35] picture 35-2-142-edit.png
+[s35] ACG-07 at 675 627
+[s35] drag ball ACG-07 to the right by 160
+[s35] ACG-07 at 834 627
+[s35] picture 35-2-142-moved.png
+[s35] press squadron picker
+[s35] press pick 149
+[s35] picture 35-2-question-first.png
+[s35] picture 35-2-question.png
+[s35] question: []
+[s35] picker 149 | TALON
+[s35] now: 149 | TALON ACG-07 stands 0 to the right of ACG-06
+[s35] press squadron picker
+[s35] press pick 142
+[s35] picker now 142 | TALON
+[s35] back: 142 | TALON ACG-07 stands 160 to the right of ACG-06
+[s35] picture 35-2-142-back-after-unasked.png
+[s35] REST on #trUndoBtn {"grey":false,"words":"Undo a chart edit (Ctrl+Z)"}
+[s35] editor open: 0
+[s35] press the syllabus pencil
+[s35] press Edit chart layout
+[s35] press + Acad
+[s35] picture 35-2-add-acad.png
+[s35] type "WLK-1"
+[s35] press OK
+[s35] new ball drawn: 1
+[s35] WLK-1 at 606 562
+[s35] picture 35-2-142-new-ball.png
+[s35] press squadron picker
+[s35] press pick 149
+[s35] picture 35-2-question-first.png
+[s35] picture 35-2-question.png
+[s35] the box on screen: You have unsaved chart edits on “2026”. | Save them before switching to 149? | Stay | Discard them | Save them
+[s35] picker 142 | TALON page Tracker
+[s35] press Stay
+[s35] after Stay: picker 142 | TALON WLK-1 there 1
+[s35] picture 35-2-stay.png
+[s35] press squadron picker
+[s35] press pick 149
+[s35] the box on screen: You have unsaved chart edits on “2026”. | Save them before switching to 149? | Stay | Discard them | Save them
+[s35] picker 142 | TALON page Tracker
+[s35] press Save them
+[s35] picture 35-2-149-after-save-first.png
+[s35] picture 35-2-149-after-save.png
+[s35] after Save them: picker 149 | TALON WLK-1 on 149: 0
+[s35] note on screen: []
+[s35] press squadron picker
+[s35] press pick 142
+[s35] picker now 142 | TALON
+[s35] 142: WLK-1 1
+[s35] picture 35-2-142-chart-DECIDES.png
+[s35] press the syllabus pencil
+[s35] press Edit chart layout
+[s35] press + Acad
+[s35] type "WLK-2"
+[s35] press OK
+[s35] drag ball ACG-03 to the left by 90
+[s35] ACG-03 stands 185 left of ACG-04; WLK-2 1
+[s35] picture 35-2-142-second-edit.png
+[s35] press page quals
+[s35] the box on screen: (none)
+[s35] picture 35-2-on-quals.png
+[s35] press squadron picker
+[s35] press pick 149
+[s35] picture 35-2-question-from-quals-first.png
+[s35] picture 35-2-question-from-quals.png
+[s35] the box on screen: You have unsaved chart edits on “2026”. | Save them before switching to 149? | Stay | Discard them | Save them
+[s35] picker 142 | TALON page Quals
+[s35] press Discard them
+[s35] picture 35-2-discarded-first.png
+[s35] picture 35-2-discarded.png
+[s35] after Discard: picker 149 | TALON page Quals
+[s35] press page tracker
+[s35] 149: WLK-2 0 ACG-03 stands 95
+[s35] picture 35-2-149-chart-DECIDES.png
+[s35] press squadron picker
+[s35] press pick 142
+[s35] picker now 142 | TALON
+[s35] 142: WLK-1 1 WLK-2 0 ACG-03 stands 185
+[s35] picture 35-2-142-after-discard.png
+[s35] REST on #trUndoBtn {"grey":true,"words":"Pick 149 to undo your last change there."}
+[s35] ball ACG-01 in sight at 516 272
+[s35] press ball ACG-01
+[s35] press DCO
+[s35] 142 | TALON OVERALL | — TALISMAN | 0.5% | COMPLETE | 1 | DONE | 210 | RE
+[s35] REST on #trUndoBtn {"grey":false,"words":"Undo the mark on ACG-01 for TALISMAN (Ctrl+Z)"}
+[s35] picture 35-3-142-tracker-undo-rest.png
+[s35] press squadron picker
+[s35] press pick 149
+[s35] picker now 149 | TALON
+[s35] REST on #trUndoBtn {"grey":false,"words":"Undo the mark on ST-02 for STUDENT A (Ctrl+Z)"}
+[s35] REST on #trRedoBtn {"grey":true,"words":"Nothing to redo."}
+[s35] picture 35-3-149-tracker-undo-rest.png
+[s35] press squadron picker
+[s35] press pick 142
+[s35] picker now 142 | TALON
+[s35] REST on #trUndoBtn {"grey":false,"words":"Undo the mark on ACG-01 for TALISMAN (Ctrl+Z)"}
+[s35] press page editsched
+[s35] (scrolled the page to its top)
+[s35] (scrolled by wheel, 6 notches, to find it)
+[s35] press Friday's date
+[s35] press first OVERALL NOTES line
+[s35] key End
+[s35] type " one"
+[s35] press outside the line
+[s35] press ✓ Done
+[s35] note now: NO FLYING - GROUND TRAINING DAY one
+[s35] REST on #undoBtn {"grey":false,"words":"Undo — a day note"}
+[s35] press page tracker
+[s35] REST on #trUndoBtn {"grey":false,"words":"Undo the mark on ACG-01 for TALISMAN (Ctrl+Z)"}
+[s35] press the Tracker's Undo
+[s35] picture 35-3-tracker-undo-first.png
+[s35b] opened a new world, clock 2026-07-14T09:00:00+08:00 browser 159.0.8154.112
+[s35] picture 35-3-tracker-undo.png
+[s35b] press Username
+[s35] note on screen: []
+[s35] 142 | TALON OVERALL | — TALISMAN | 0.0% | COMPLETE | 0 | DONE | 211 | RE
+[s35] Fri note: 
+[s35b] type "ad"
+[s35] REST on #trRedoBtn {"grey":false,"words":"Redo the mark on ACG-01 for TALISMAN (Ctrl+Y)"}
+[s35b] press Password
+[s35] press page editsched
+[s35b] type (hidden)
+[s35b] press Sign in
+[s35] picture 35-3-fri-note-stands.png
+[s35] Fri note: NO FLYING - GROUND TRAINING DAY one
+[s35] press page tracker
+[s35b] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s35b] press page tracker
+[s35] REST on #trRedoBtn {"grey":false,"words":"Redo the mark on ACG-01 for TALISMAN (Ctrl+Y)"}
+[s35] picture 35-3-redo-after-leaving.png
+[s35] press squadron picker
+[s35] press pick 149
+[s35b] ball ST-01 in sight at 516 180
+[s35b] press ball ST-01
+[s35] picker now 149 | TALON
+[s35] press squadron picker
+[s35b] press DCO
+[s35] press pick 142
+[s35] picker now 142 | TALON
+[s35] after a pick away and back:
+[s35b] REST on #trUndoBtn {"grey":false,"words":"Undo the mark on ST-01 for STUDENT A (Ctrl+Z)"}
+[s35b] ACG-03 stands 95 left of ACG-04
+[s35b] press the syllabus pencil
+[s35] REST on #trRedoBtn {"grey":false,"words":"Redo the mark on ACG-01 for TALISMAN (Ctrl+Y)"}
+[s35] press page editsched
+[s35b] press Edit chart layout
+[s35] (scrolled the page to its top)
+[s35b] drag ball ACG-03 to the left by 90
+[s35b] "Save changes" offered after the move alone: 0
+[s35b] picture 35-6-fresh-ball-moved.png
+[s35b] press squadron picker
+[s35] (scrolled by wheel, 8 notches, to find it)
+[s35] press Tuesday's date
+[s35b] press pick 149
+[s35b] picture 35-6-fresh-pick-after-move-first.png
+[s35] press first OVERALL NOTES line
+[s35b] picture 35-6-fresh-pick-after-move.png
+[s35b] the box on screen: (none)
+[s35b] picker 149 | TALON page Tracker
+[s35b] press squadron picker
+[s35] key End
+[s35b] press pick 142
+[s35] type " two"
+[s35] press outside the line
+[s35] press ✓ Done
+[s35b] picker now 142 | TALON
+[s35b] 142: ACG-03 stands 185
+[s35] note now: ORDERS: FLYING ORDERS SECTION 3 two
+[s35b] REST on #trUndoBtn {"grey":false,"words":"Undo a chart edit (Ctrl+Z)"}
+[s35] press Undo on the schedule
+[s35b] press the syllabus pencil
+[s35b] press Edit chart layout
+[s35] note on screen: ["Undid: a day note"]
+[s35] REST on #redoBtn {"grey":false,"words":"Redo — a day note"}
+[s35b] press + Acad
+[s35] press page tracker
+[s35b] type "WLK-9"
+[s35] ball ACG-02 in sight at 516 364
+[s35b] press OK
+[s35] press ball ACG-02
+[s35] press DCO
+[s35] 142 | TALON OVERALL | — TALISMAN | 0.5% | COMPLETE | 1 | DONE | 210 | RE
+[s35b] drag ball ACG-03 further left by 60
+[s35] press page editsched
+[s35b] ACG-03 stands 240
+[s35b] press squadron picker
+[s35b] press pick 149
+[s35] REST on #redoBtn {"grey":false,"words":"Redo — a day note"}
+[s35] picture 35-4-schedule-redo-rest.png
+[s35] press the schedule's Redo
+[s35b] the box on screen: You have unsaved chart edits on “2026”. | Save them before switching to 149? | Stay | Discard them | Save them
+[s35b] picker 142 | TALON page Tracker
+[s35b] press Discard them
+[s35] note on screen: ["Redid: a day note"]
+[s35] Tue note: ORDERS: FLYING ORDERS SECTION 3 two
+[s35] picture 35-4-schedule-redo-pressed.png
+[s35b] press squadron picker
+[s35b] press pick 142
+[s35b] picker now 142 | TALON
+[s35b] 142 after Discard: WLK-9 0 ACG-03 stands 241
+[s35b] REST on #trUndoBtn {"grey":true,"words":"Nothing to undo."}
+[s35b] picture 35-6-fresh-after-discard.png
+[s35b] world closed
+[s35] press Logout
+[s35] press Username
+[s35] type "us9"
+[s35] press Password
+[s35] type (hidden)
+[s35] press Sign in
+[s35] signed in as us9 | badge (absent) | picker (absent)
+[s35] press ☰
+[s35] press Tracker
+[s35] picture 35-5-osprey-tracker.png
+[s35] Osprey sees: (absent) STUDENT A*,STUDENT B,CONDOR :: 
+[s35] squadron in the bar: (absent) offers a 142 man: false WLK-1 0
+[s35] press ball ACG-01
+[s35] picture 35-5-osprey-marking-DECIDES.png
+[s35] press DCO
+[s35] picture 35-5-osprey-marked.png
+[s35] after his mark: (absent) STUDENT A*,STUDENT B,CONDOR :: 
+[s35] press Logout
+[s35] reloaded
+[s35] press Username
+[s35] type "ad"
+[s35] press Password
+[s35] type (hidden)
+[s35] press Sign in
+[s35] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s35] press page tracker
+[s35] reloaded 142 | TALON STUDENT A,STUDENT B,TALISMAN* :: OVERALL | — TALISMAN | 0.5% | COMPLETE | 1 | DONE | 210 | REMAINING | Fligh
+[s35] WLK-1 1 WLK-2 0 ACG-03 gap 185
+[s35] press the list #activeSel
+[s35] chose in #activeSel: "STUDENT A" (typed "STUDENT A", Enter)
+[s35] reloaded 142 | TALON STUDENT A*,STUDENT B,TALISMAN :: OVERALL | — STUDENT A | 0.5% | COMPLETE | 1 | DONE | 210 | REMAINING | Flig
+[s35] picture 35-7-reload-142.png
+[s35] press squadron picker
+[s35] press pick 149
+[s35] picker now 149 | TALON
+[s35] WLK-1 0 ACG-03 gap 95
+[s35] press the list #activeSel
+[s35] chose in #activeSel: "STUDENT A" (typed "STUDENT A", Enter)
+[s35] reloaded 149 | TALON STUDENT A*,STUDENT B,CONDOR :: OVERALL | — STUDENT A | 1.0% | COMPLETE | 2 | DONE | 208 | REMAINING | Flig
+[s35] press the list #activeSel
+[s35] chose in #activeSel: "STUDENT B" (typed "STUDENT B", Enter)
+[s35] reloaded 149 | TALON STUDENT A,STUDENT B*,CONDOR :: OVERALL | — STUDENT B | 0.0% | COMPLETE | 0 | DONE | 210 | REMAINING | Flig
+[s35] press the list #activeSel
+[s35] chose in #activeSel: "CONDOR" (typed "CONDOR", Enter)
+[s35] reloaded 149 | TALON STUDENT A,STUDENT B,CONDOR* :: OVERALL | — CONDOR | 0.0% | COMPLETE | 0 | DONE | 210 | REMAINING | Flights
+[s35] picture 35-7-reload-149.png
+[s35] press squadron picker
+[s42] press ☰
+[s42] press Logout
+[s35] press pick 142
+[s42] press Username
+[s35] picker now 142 | TALON
+[s35] press the list #activeSel
+[s42] type "ad9"
+[s42] press Password
+[s42] type (hidden)
+[s35] chose in #activeSel: "STUDENT B" (typed "STUDENT B", Enter)
+[s35] ball ST-02 in sight at 636 314
+[s42] press Sign in
+[s35] press ball ST-02
+[s35] marking window up: 1
+[s35] press squadron picker
+[s42] signed in as ad9 | badge KESTREL · ADMIN | picker (absent)
+[s42] press page editsched
+[s35] press pick 149
+[s42] press week Jul 13
+[s42] press History clock
+[s35] picker now 149 | TALON
+[s35] after the pick, marking window up: 0
+[s35] picture 90-marking-open-across-pick.png
+[s35] press squadron picker
+[s35] press pick 142
+[s42] (absent) change history: (no window) 0
+[s42] picture 91-149-history.png
+[s42] press the bell
+[s42] read [data-testid="bell-list"] => Nothing new
+[s42] picture 91-kestrel-bell.png
+[s35] picker now 142 | TALON
+[s35] ball ST-02 in sight at 636 314
+[s35] press ball ST-02
+[s35] press Edit details
+[s35] picture 90-details-form.png
+[s42] key Escape
+[s35] press Crew box
+[s42] press the History clock in the top bar
+[s35] type "IP only"
+[s42] Kestrel, 149 history: ⠿ | Changes · week of 13/7 | 0 entries this week | ✕ | All changes 0 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Affects schedule | Everything | GROUP BY | Item | Who | No changes this week yet.
+[s35] press Prerequisites box
+[s42] picture 91-149-history.png
+[s42] press Logout
+[s35] type "ST-01"
+[s35] picker while the details form is open: covered by DIV#infoOverlay.overlay
+[s42] press Username
+[s42] type "ad"
+[s35] picture 90-details-press-picker.png
+[s35] form up: 1 menu up: 0 question: Discard what you typed? | ST-02 details | Discard | Keep editing
+[s42] press Password
+[s35] press Keep editing
+[s42] type (hidden)
+[s35] press Save
+[s42] press Sign in
+[s35] press squadron picker
+[s42] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s35] press pick 149
+[s42] press page editsched
+[s42] press week Jul 13
+[s35] picker now 149 | TALON
+[s35] ball ST-02 in sight at 636 314
+[s35] press ball ST-02
+[s42] press the History clock in the top bar
+[s35] 149 ST-02 window: ST-02 · CONDOR | Not done | DCO | DPCO | Marginal | N.A. | Close | Done on (when marked) | Tue 14 Jul 26 | ▾ | Fails: | − | 0 | + | Failed on | Tue 14 Jul 26 | ▾ | Checklist Introduction | Type: Lecture · 0.5 Hrs | Edit details
+[s35] picture 90-149-details.png
+[s35] press Close
+[s42] Saber, 142 history: ▾ | Thu · The day · 15 | 09:05 | Published — AL1 | Saber · 14/7 09:05 | Signed · APPROVED BY · Cinch | Saber · 14/7 09:05 | Signed · PLANNED BY · Basher | Saber · 14/7 09:05 | Signed · SKED CK · Anvil | Saber · 14/7 09:05 | Signed · CUR CK · Drifter | Saber · 14/7 09:05 | Redo — a change to the schedule | Saber · 14/7 09:04 | Undo — a change to the schedule | Saber · 14/7 09:04 | Published — the Original | Saber · 14/7 09:02 | Signed · APPROVED B
+[s42] picture 91-142-history.png
+[s35] press page inputs
+[s35] press List
+[s35] press + Input
+[s35] press the list #inpEditPerson
+[s35] chose in #inpEditPerson: "Condor" (typed "Condor", Enter)
+[s35] press the list #inpEditType
+[s35] chose in #inpEditType: "ATT C" (typed "ATT C", Enter)
+[s35] press Tue 14
+[s35] press Add
+[s35] press No document
+[s35] note on screen: []
+[s35] press page tracker
+[s35] press the list #activeSel
+[s35] chose in #activeSel: "CONDOR" (typed "CONDOR", Enter)
+[s35] 149 CONDOR No. of Down Days | 1 day | › | D
+[s35] picture 92-149-downdays.png
+[s35] press squadron picker
+[s35] press pick 142
+[s35] picker now 142 | TALON
+[s35] press the list #activeSel
+[s35] chose in #activeSel: "TALISMAN" (typed "TALISMAN", Enter)
+[s35] 142 TALISMAN No. of Down Days | 0 days | › | 
+[s44c] opened a new world, clock 2026-07-14T09:00:00+08:00 browser 159.0.8154.112
+[s44c] press Username
+[s35] reloaded
+[s35] press Username
+[s44c] type "ad2"
+[s44c] press Password
+[s35] type "ad"
+[s35] press Password
+[s44c] type (hidden)
+[s44c] press Sign in
+[s35] type (hidden)
+[s35] press Sign in
+[s44c] signed in as ad2 | badge HUNTER · ADMIN | picker (absent)
+[s44c] press page leavewar
+[s35] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s35] press page inputs
+[s35] press List
+[s44c] press Approvals
+[s35] press dates
+[s35] press All dates
+[s44c] press Approve Static's
+[s44c] press Undo on the note, about 400 ms after
+[s35] 142 | TALON CSE rows: ["Static 5 Jan ATT C ATT C — filed on Inputs till 5 Jan 4 Jan 26 No document","Rune 12 Jan 13 Jan CSE LATEtill 13 Jan 1 Jan 26 ","Grit 13 Jul 17 Jul ATT C Medically down till 17 Jul 12 Jul 26 ","Talisman 20 Jul 06:00 24 Jul 18:00 CSE LATEtill 24 JulBy Saber now "]
+[s35] picture 35-7-reload-inputs-142.png
+[s35] press squadron picker
+[s35] press pick 149
+[s44c] Static waiting again: 0
+[s44c] picture 93-note-undo-400ms.png
+[s44c] press Undo (top bar)
+[s35] picker now 149 | TALON
+[s35] press dates
+[s35] press All dates
+[s44c] press Approve Static's
+[s35] 149 | TALON CSE rows: ["Condor 14 Jul ATT C till 14 JulBy Saber now No document","Condor 27 Jul 06:00 31 Jul 18:00 CSE LATEtill 31 JulBy Saber now "]
+[s35] picture 35-7-reload-inputs-149.png
+[s35] world closed
+[s44c] press Undo on the note, about 1200 ms after
+[s44c] Static waiting again: 1
+[s44c] picture 93-note-undo-1200ms.png
+[s44c] world closed
