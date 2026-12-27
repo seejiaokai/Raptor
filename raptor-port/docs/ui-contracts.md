@@ -5750,6 +5750,17 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
 - **Who is told:** every named person in the input before or after the change, and whoever filed it — never whoever
   made the change, never the men behind ALL AVAIL / ALL, never a man archived or deleted. A leave the Leave War
   approves makes no notice (the war tells it on its own page).
+- **…and a squadron's schedulers, of a shared input deleted (his D4347, D4490, D4495, D4662; built 28 Dec 26):** an input
+  for several people, or for ALL AVAIL or ALL alone, deleted by a member or a scheduler puts one line on the bell of every
+  scheduler of its squadron but whoever pressed Delete: the input in bold and its day, then "Deleted for all 5 people ·
+  Ranger" (two people "both people"; with ALL AVAIL "3 people and ALL AVAIL", "Hex and ALL AVAIL", "ALL AVAIL" alone). One
+  who is in the input, or filed it, reads "Deleted" as before and no second line. It is a scheduler's line: it leaves
+  with the right, follows his Show buttons, and is not in the member view. A tap marks it read, says "That input is gone"
+  and enters no squadron. Undo of the delete takes it back and a Redo puts it back; neither is refused because a reader
+  stopped being a scheduler. "Take only me out", a person deleted or posted out, and the Undo of a filing write none.
+  Built: `state/notices.ts sqInpLinesOwed` (the one body), `state/sched-commit.ts tellPass`, `state/perms.ts
+  sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-undo.test.ts`,
+  `ui/shareddelete-belltap.test.tsx`.
 - **The "Show" buttons (batch 1's second half §7 item 3 — 8a, 8c; his D2198, D2202, D2321; built night job 4, 23 Nov
   26 — the approved pictures `docs/mock/2026-11-22-msq-b1-screens/img/p3a-*`, `p3c-d`, `f5a-p`):** whoever's bell may
   show lines of more than one squadron — his home and every squadron whose admin lines reach him, read from the one

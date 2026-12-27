@@ -52,7 +52,7 @@ import { oilPlanOf } from './inputgate-hook'
 import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
-import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, poFailedLineId, lineName } from './notices'
+import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, isSqInpLine, sqInpLinesOwed, poFailedLineId, lineName } from './notices'
 import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, newSignInWas, rowsForNewSignIn, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster as saved — people-settings-commit.ts imports nothing of this file) */
@@ -4147,6 +4147,8 @@ function adminOwnerViolation(env: CommitEnvelope): string | null {
          admin as often as not, so the own-man door below would refuse every honest one; loosened here instead, any admin
          could put any words on another squadron's admins' bells — the plan §19.2's security S2) */
       if (planLineChange(c)) continue
+      /* (…and a scheduler's line of a shared input — judged whole, first, by sqInpLineViolation) */
+      if (sqInpLineChange(c)) continue
       /* (fault M: no line already written is rewritten — before every door below) */
       if (c.op === 'put') {
         if (replayed === undefined) replayed = env.origin === 'restore' && REPLAY ? REPLAY(env) : null
@@ -5212,6 +5214,54 @@ function planLineViolation(env: CommitEnvelope): string | null {
   }
   return null
 }
+/* A SCHEDULER'S LINE OF A SHARED INPUT ONLY AS ITS DELETE OWES IT, AND NEVER LEFT OUT (his D4347, D4490, D4495;
+   docs/data-model.md §11, the Notice row — together, D200). A member's delete writes to the bells of men not in the input,
+   and an admin's to a Plan holder's or a master admin's at home elsewhere, so neither section's own door could judge it:
+   it is judged whole, here, for every actor, and skipped by both.
+   - each line NEW, and field for field one this command's own change of an input owes (state/notices.ts sqInpLinesOwed, the
+     writer's one body, over the inputs before and after): its reader one of that squadron's schedulers on the rows, accounts
+     and people as saved BEFORE the command, the input's own name, day, people and squadron, signed by the actor, dated now;
+     one a reader an input;
+   - none missing: a delete that leaves a scheduler untold is refused whole. Not asked of what the timeline vouches for
+     (an Undo of a filing takes the input away and tells nobody), nor of another device's change;
+   - an Undo or Redo: the step's own line taken away, or put back on a man still one of those schedulers, only as the verified
+     replay of that very step. One no longer among them is left out before it reaches here (undo-wire.ts sqInpLineLeftOut);
+   - nothing else: no rewrite, no removal by any other command. */
+const sqInpLineChange = (c: Change): boolean =>
+  c.collection === 'notices' && (isSqInpLine(c.before) || (c.op !== 'delete' && isSqInpLine(c.after)))
+function sqInpLineViolation(env: CommitEnvelope): string | null {
+  const ch = env.changes.filter(sqInpLineChange)
+  const inputs = env.changes.filter(isInputChange)
+  if (!ch.length && !inputs.length) return null
+  const a = env.actor
+  const self = a && (a.role === 'admin' || a.role === 'member') && a.personId != null ? String(a.personId) : null
+  const today = todayIso(), now = Date.now()
+  const audience = new Map<string, readonly string[]>()
+  const schedulers = (u: string): readonly string[] => {
+    let s = audience.get(u)
+    if (!s) { const w = savedWorlds(env); s = adminLineAudience(u, today, w.rowsB, w.acctB, w.personB); audience.set(u, s) }
+    return s
+  }
+  const owed = sqInpLinesOwed(inputs.filter(c => !vouchedChange(env, c)).map(c => [c.before ?? null, c.op === 'delete' ? null : c.after ?? null] as const), self, schedulers)
+  const used = new Set<number>()
+  for (const c of ch) {
+    const where = `${c.collection}/${c.id}`
+    // any: a stored line's fields are unchecked until here
+    const n: any = c.op === 'delete' ? null : c.after
+    if (vouchedChange(env, c)) {
+      if (!n || schedulers(String(n.u ?? '')).includes(String(n.to))) continue
+      return `a scheduler's line of a shared input put back on one who is no scheduler of that squadron (${where})`
+    }
+    if (!n) return `a scheduler's line of a shared input taken away by no Undo of its delete (${where})`
+    if (c.before != null || String(n.id) !== String(c.id) || !Number.isFinite(n.at) || Math.abs(n.at - now) > AT_SLACK_MS || dayOfAt(n.at) > today) return `a scheduler's line of a shared input not as its writer writes it (${where})`
+    const i = owed.findIndex((l, j) => !used.has(j) && deepEqual({ id: n.id, at: n.at, by: self, ...l }, n))
+    if (i < 0) return `a scheduler's line of a shared input no delete of this command owes (${where})`
+    used.add(i)
+  }
+  if (judgedElsewhere(env)) return null
+  const left = owed.find((_, j) => !used.has(j))
+  return left ? `a scheduler's line of a shared input its delete owes, missing (${left.u} → ${left.to})` : null
+}
 /* A POSTING THAT COULD NOT RUN — ITS LINE ONLY WHERE IT DID NOT (batch 1's second half, plan §7 item 7, §15 D10, §16 D10′
    — his D2214): a line of the `pofail` kind is written only by the app's own `posting.failed` command, which writes nothing
    else; each line new, from the app (no one's name), about no input, dated the posting's day, stamped with the squadron the
@@ -5411,6 +5461,9 @@ function ownershipChecks(env: CommitEnvelope): string | null {
   /* …AND A SQUADRON'S PLAN LINES (U2): beside his own, before ownsLine, for every actor (above) */
   const planBad = planLineViolation(env)
   if (planBad) return planBad
+  /* …AND ITS SCHEDULERS' LINES OF A SHARED INPUT DELETED (D4347): judged whole, for every actor (above) */
+  const sqInpBad = sqInpLineViolation(env)
+  if (sqInpBad) return sqInpBad
   /* (…and, every line it carries honest, a line his own account is owed and the command left out — B3, acctLineViolation) */
   const acctMissing = ACCT_MISSING.get(env)
   if (acctMissing) return acctMissing
@@ -5466,6 +5519,8 @@ function ownershipChecks(env: CommitEnvelope): string | null {
       case 'notices': {
         /* (his own account's line — judged whole by acctLineViolation, before this section) */
         if (acctChange(c)) break
+        /* (…and the schedulers' lines of a shared input he deletes — judged whole by sqInpLineViolation, before this section) */
+        if (sqInpLineChange(c)) break
         const b: any = c.before, n: any = c.after
         const rides =(iid: any) => env.changes.some(x => x.collection === 'inputs' && x.id === String(iid))
         /* A LEAVE WAR LINE IS NEVER A MEMBER'S (M4; the security read's finding 4): "Your leave · LL refused", bidding

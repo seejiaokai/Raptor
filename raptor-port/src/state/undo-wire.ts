@@ -65,7 +65,7 @@ import { dm, onMedical, typeLabel } from '../leavewar/inputgate'
 import { inputDates, warCodeOf, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
-import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
+import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, isSqInpLine, NOTICES, type Notice } from './notices'
 import { tellMovesFirst, linesMoved } from './acctlines'
 import { UNIT } from '../engine/unitview'
 import { split, localOf, qualify } from '../storage/unitid'
@@ -812,6 +812,11 @@ function acctLineLeftOut(c: Change, dir: 'undo' | 'redo', entry: UndoEntry, chan
   })
   return rows.length > 0 && rows.every(x => grantLeftOut(x, dir, entry, changes))
 }
+/* …AND A SCHEDULER'S LINE OF A DELETED INPUT (his D4347): the Redo of the delete puts it back only on a man who is among that
+   squadron's schedulers today. One suspended, made a member or whose Plan ended between the Undo and the Redo is left
+   out, never the whole Redo refused: the save check owes the line to that audience alone (perms.ts sqInpLineViolation) */
+const sqInpLineLeftOut = (c: Change): boolean => c.collection === 'notices' && c.op === 'put' && isSqInpLine(c.after)
+  && !adminLineAudience(String((c.after as Notice).u ?? ''), todayIso()).includes(String((c.after as Notice).to))
 /* GUARDRAIL 1 (§4.3): a restore that puts an account on another man while a right stands on that sign-in — given since, to
    the man then on it — would carry the right to the other man: the record key of that right (any row naming the account
    that the restore itself does not take away), so the timeline blocks the step naming who wrote it */
@@ -1281,6 +1286,7 @@ export function installGlobalUndo(): void {
        or Redo, a Plan only by a master admin's restore (his D2250), and no removal of a right not stored */
     leaveOut: (c, dir, entry, changes) => (c.collection === 'notices' && c.op === 'put' && !!c.after && noticeLeftBell(c.after as Notice))
       || (!!entry && grantLeftOut(c, dir, entry, changes ?? []))
+      || sqInpLineLeftOut(c)
       /* …and his own account's line about a right those guardrails left out goes with it (acctLineLeftOut, above) */
       || (!!entry && acctLineLeftOut(c, dir, entry, changes ?? [])),
     holdersAtStep: (changes) => holdersOf(changes),

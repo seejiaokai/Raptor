@@ -759,6 +759,13 @@ export type NoticePartRec = {
      *  input (its `iid` is ''), its `name` is the holiday's ('' where it has none of its own) and `a`..`b` the run of
      *  dates as they were when it was made. It stores no count: how many inputs still need an answer is read live. */
     | 'oilhol'
+    /** sqinp — a shared input deleted, told to the schedulers of its squadron (D4347): the notice names no input (its
+     *  `iid` is ''), and carries its squadron's stamp. */
+    | 'sqinp'
+  /** sqinp: the input it was — state. */
+  iid?: string
+  /** sqinp: everyone it held, PEOPLE ids, a placeholder among them — screen (counted: "Deleted for all 5 people"). */
+  ids?: string[]
   /** cx: the reason, where one was given — screen. */
   why?: string
   /** when: its first and last day NOW, ISO, where the days moved — screen. */

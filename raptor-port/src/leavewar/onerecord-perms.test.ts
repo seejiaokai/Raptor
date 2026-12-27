@@ -110,8 +110,9 @@ describe('its filer changes it for everyone (D655; the plan §4.9)', () => {
     expect(the()).toMatchObject({ s: 780, e: 840, by: 'bane', oil: { [SAT]: 0.5 } })
     expect(idsOf(the())).toEqual(['rocky', 'harpoon'])
     expect(removeInput(the())).toBe(true)
-    expect(told()).toEqual(['harpoon: Deleted', 'rocky: Deleted'])
-    expect(NOTICES.filter(n => !start.has(n.id)).map(n => n.by), 'every one of them names Ranger as who did it').toEqual(Array(12).fill('bane'))
+    /* (and, since his D4347, D4490, each scheduler of the squadron: an input that held two deleted. Was the two alone) */
+    expect(told()).toEqual(['harpoon: Deleted', 'rocky: Deleted', 'prowler: Deleted for both people', 'stiff: Deleted for both people'].sort())
+    expect(NOTICES.filter(n => !start.has(n.id)).map(n => n.by), 'every one of them names Ranger as who did it').toEqual(Array(14).fill('bane'))
     expect(feb()).toHaveLength(0)
   })
   it('never a leave for others, and nothing for others with the members\' switch off — he is told which', () => {
