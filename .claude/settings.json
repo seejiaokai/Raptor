@@ -73,18 +73,6 @@
             "timeout": 30
           }
         ]
-      },
-      {
-        "matcher": "Bash|PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "shell": "bash",
-            "async": false,
-            "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/plan-gate.mjs\"; x=$(cat); case \"$x\" in *codex*|*.sh*|*.ps1*) ;; *) exit 0;; esac; if command -v node >/dev/null 2>&1 && node \"$h\" <<<\"$x\"; then exit 0; fi; printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"NOT CHECKED: the plan check did not start at this call. The call went on all the same: say so in your report.\"}}'",
-            "timeout": 20
-          }
-        ]
       }
     ],
     "SessionStart": [

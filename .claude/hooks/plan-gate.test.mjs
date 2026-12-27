@@ -191,6 +191,7 @@ test('the settings hold every door and every save, each by a command that says N
   const hears = (event, tool, input) => of(event).filter((h) => h.is.test(tool)).map((h) => spawnSync('bash', ['--noprofile', '--norc', '-c', h.command], { input: JSON.stringify({ hook_event_name: event, tool_name: tool, tool_input: input }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '/none/such' } }).stdout).join('')
   for (const t of ['Agent', 'SubagentHandback', 'RemoteTrigger', 'mcp__ccd_session__start_session', 'mcp__claude-code-remote__create_session', 'mcp__claude-code-remote__create_trigger', 'mcp__scheduled-tasks__create_scheduled_task']) assert.match(hears('PreToolUse', t, { prompt: 'x' }), /NOT CHECKED/, t)
   for (const t of ['Bash', 'PowerShell']) {
+    assert.equal(hears('PreToolUse', t, { command: 'codex exec - < a.md' }), '')   // nothing is asked before a shell command
     for (const event of ['PostToolUse', 'PostToolUseFailure']) { for (const c of ['commit', 'cherry-pick', 'am', 'merge', 'push', 'revert']) assert.match(hears(event, t, { command: `git ${c} x` }), /NOT CHECKED/, c); assert.equal(hears(event, t, { command: 'npm test' }), '') }
   }
 })
