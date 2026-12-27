@@ -83,10 +83,9 @@ export interface OilDecisions {
    *  (pruneHandedOverDecisions), so handing a request on writes no day at all — and A → B → A cannot bring A's old refusal
    *  back. A `people` entry with no `pa` entry reads as made under the first holding (0). */
   pa?: Record<string, number>
-  /** `<personId>|<itemKey>` → 1: the `deny` beside it was tapped over a credit the scheduler had given BY HAND, and the
-   *  tap back on puts that credit back (ui/oilmode.ts toggleOilPerson; the look-back's OIL walk, find B7, 28 Dec 26). A
-   *  memory, never a decision: nothing is credited from it and oilDecisionsKey does not read it, so it is no change to a
-   *  day. It lives only beside its `deny`. */
+  /** `<personId>|<itemKey>` → 1: the decision beside it was tapped over the OPPOSITE decision, which the next tap puts back
+   *  (ui/oilmode.ts toggleOilPerson, the one place that reads it; 28 Dec 26). A memory, never a decision: nobody is credited
+   *  or refused from it and oilDecisionsKey does not read it, so it is no change to a day. It lives only beside its decision. */
   kept?: Record<string, 1>
 }
 

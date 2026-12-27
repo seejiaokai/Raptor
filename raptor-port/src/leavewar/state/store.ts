@@ -6417,8 +6417,8 @@ export function grantOilDays(cells: readonly { personId: string; date: string }[
     state = withCurrent({ ...state, ledger: [...state.ledger, ...entries] })
     persistNotify()
   })
+  if (!answer.saved) return NOT_SAVED      // the last check took it back: nothing may say it was given, a window that closes included
   if (!left.length) return null
-  if (!answer.saved) return NOT_SAVED      // the last check took it back: no note may say it was given
   return { left, gaveDates: [...new Set(todo.map(c => c.date))].sort(), gavePeople: [...new Set(todo.map(c => c.personId))] }
 }
 

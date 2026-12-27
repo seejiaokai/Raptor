@@ -373,8 +373,8 @@ function tidyDay(d: any): void {
   /* a holding stamp lives only beside its decision (phase 6 (a)) */
   if (dec.pa) for (const k of Object.keys(dec.pa)) if (!dec.people || dec.people[k] == null) delete dec.pa[k]
   if (dec.pa && !Object.keys(dec.pa).length) delete dec.pa
-  /* a remembered credit lives only beside the refusal tapped over it (toggleOilPerson) */
-  if (dec.kept) for (const k of Object.keys(dec.kept)) if (!dec.people || dec.people[k] !== 'deny') delete dec.kept[k]
+  /* what a decision was tapped over is remembered only beside it (toggleOilPerson) */
+  if (dec.kept) for (const k of Object.keys(dec.kept)) if (!dec.people || dec.people[k] == null) delete dec.kept[k]
   if (dec.kept && !Object.keys(dec.kept).length) delete dec.kept
   if (dec.people && !Object.keys(dec.people).length) delete dec.people
   if (!dec.blanket && !dec.items && !dec.people) delete d.oild
@@ -447,13 +447,17 @@ export function toggleOilItem(di: any, item: string): boolean {
  *  merely restores the rule's own answer the override is REMOVED instead, so the
  *  member's word comes back and the record stays as small as the decision is.
  *
- *  TWO TAPS PUT BACK WHAT STOOD, A CREDIT GIVEN BY HAND INCLUDED (the look-back's OIL walk, find B7, 28 Dec 26; D24,
- *  D103). Somebody credited on SPARE alone (`allow`) and then put on MAIN too starts "on" by the ordinary rule
- *  (oilev.ts spanDefault, D4497), so the tap back on found nothing to record and dropped the credit without a word: off
- *  MAIN again, he earned nothing. An `allow` always stored on the way back would be the opposite fault: two taps on a
- *  published day would leave a change waiting, and somebody nobody credited would earn on his SPARE. So the `deny`
- *  remembers the credit it was tapped over (`kept`), and only then does the tap back on store it again. Read from the
- *  decision AS IT STANDS (personDecision), so a credit voided by a hand-over is not brought back. */
+ *  TWO TAPS PUT BACK WHAT STOOD (D24, D103; redesigned 28 Dec 26 after two halves of one fault: the look-back's OIL walk,
+ *  find B7, and its three blind reads). The rule moves under a decision (a MAIN given or taken away, FLIES ticked), so a
+ *  decision can come to say the same as the rule: a credit given on SPARE alone, on MAIN too since; a refusal on MAIN, on
+ *  SPARE alone since. Tapped away, it cannot be told from no decision at all, and the tap back stored nothing: the credit,
+ *  or the refusal, was gone with no word. So the decision tapped over it says so (`kept`), one level deep. Four cases:
+ *    nothing stands ............................ the opposite of the rule is stored;
+ *    a decision stands and agrees with the rule . the opposite, remembering it;
+ *    …stands against the rule, remembering ..... the one it was tapped over, back;
+ *    …stands against the rule, alone ........... nothing stored, the rule answers again.
+ *  `stood` is the decision AS IT STANDS (personDecision), so one voided by a hand-over is never brought back. Every road
+ *  of taps and moves: oiltwotaps.test.tsx. */
 export function toggleOilPerson(di: any, person: any, item: string): boolean {
   if (!item || !person) return false
   /* A TAP UNDER A MASK MUST NOT REWRITE WHAT THE MASK HIDES (Astra + Fable,
@@ -477,11 +481,12 @@ export function toggleOilPerson(di: any, person: any, item: string): boolean {
     const dflt = effectiveDefault(di, evOf(di), String(person), item)
     dec.people = dec.people || {}
     const k = `${person}|${item}`
-    const back = want && stood === 'deny' && !!dec.kept && dec.kept[k] === 1
-    if (stood === 'allow') { dec.kept = dec.kept || {}; dec.kept[k] = 1 }
-    else if (!want && dec.kept) delete dec.kept[k]   // left from a decision a hand-over has voided
-    if (want === dflt && !back) delete dec.people[k]
+    const over = !!stood && (stood === 'allow') !== dflt    // a decision stands, and says other than the rule
+    const mem = over && !!dec.kept && dec.kept[k] === 1     // …and was tapped over the opposite decision
+    if (dec.kept) delete dec.kept[k]                        // spent by every tap on this puck
+    if (over && !mem) delete dec.people[k]
     else {
+      if (stood && !over) { dec.kept = dec.kept || {}; dec.kept[k] = 1 }
       dec.people[k] = want ? 'allow' : 'deny'
       /* A DECISION ABOUT A REQUEST SAYS WHICH HOLDING OF IT IT WAS MADE UNDER ([DB-READINESS] group A, phase 6 (a)) —
          the request's hand-over count now. It is void once the request has LEFT the man it names since then (the

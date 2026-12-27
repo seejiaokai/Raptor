@@ -135,7 +135,7 @@ it('D24 — …and so does one on a line switched on for everyone, then switched
   expect(figure()).toBe('HO')
 })
 
-it('what is remembered is no change to the day, dies with the refusal it stands beside, and leaves with the person', () => {
+it('what is remembered is no change to the day, dies with the decision it stands beside, and leaves with the person', () => {
   world('sc', { 2: MAN })
   tap()
   seat(0, MAN)
@@ -145,7 +145,7 @@ it('what is remembered is no change to the day, dies with the refusal it stands 
   expect(oilDecisionsKey(DAYS[SAT].oild), 'the same day as one simply switched off').toBe(oilDecisionsKey({ people: { [k]: 'deny' } }))
   seat(0, '')
   tap()
-  expect(DAYS[SAT].oild, 'credited again: nothing left to remember').toEqual({ people: { [k]: 'allow' } })
+  expect(DAYS[SAT].oild, 'credited again: it remembers the refusal it was tapped over').toEqual({ people: { [k]: 'allow' }, kept: { [k]: 1 } })
   seat(0, MAN)
   tap()
   expect(stripOilSwitches(DAYS[SAT], MAN)).toBe(true)

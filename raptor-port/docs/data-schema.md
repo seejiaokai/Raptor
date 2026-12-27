@@ -255,9 +255,9 @@ Two fields, and the difference between them is the whole design (`engine/oilev.t
 
 - **`oild` — the scheduler's DECISIONS. Day content.** `{ blanket?: 1, items?: {
   <itemKey>: 0 }, people?: { "<personId>|<itemKey>": 'allow' | 'deny' }, pa?: { "<personId>|i:<iid>": <holding> },
-  kept?: { "<personId>|<itemKey>": 1 } }` — `kept` (28 Dec 26, the look-back's OIL walk): the `deny` beside it was tapped
-  over a credit the scheduler had given by hand, which the tap back on puts back; a memory, never a decision — nothing is
-  credited from it, it is no part of what makes a day pending, and it goes with its `deny`;
+  kept?: { "<personId>|<itemKey>": 1 } }` — `kept` (28 Dec 26, the look-back's OIL check): the decision beside it was tapped
+  over the opposite one, which the next tap puts back; a memory, never a decision — nothing is credited or refused
+  from it, it is no part of what makes a day pending, and it goes with its decision;
   `pa` (30 Sep 26, `[DB-READINESS]` group A phase 6 (a)): the holding of the request each decision about it was made under
   (the request's `hand` then); a decision about a man the request has LEFT since (`Input.leftAt`) reads as nothing. Stored on
   the live day, so it rides the snapshot, a parked plan, an undo and the persistence

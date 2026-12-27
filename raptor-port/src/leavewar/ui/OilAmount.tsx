@@ -18,7 +18,10 @@ export function OilAmount({ pick, other, onPick, onOther, onGive, testPrefix = '
 }) {
   const n = oilNumber(oilAmountText(pick, other))
   const lit = (p: OilPick) => !other.trim() && pick === p
-  return (
+  /* a "Blocked:" refusal stands ABOVE Days in either window, so Give stays under the finger (D4241, D4271); a wrong amount is said beside its box */
+  const refused = !!err && err.startsWith('Blocked:')
+  return (<>
+    {refused && <div className="bidsheet-row"><SaidNote text={err} testid={`${testPrefix}-err`} /></div>}
     <div className="bidsheet-row postout oil-amount">
       {/* "Days", not "How many" — the window's Date row already asks how many DATES */}
       <span className="lab">Days</span>
@@ -34,7 +37,7 @@ export function OilAmount({ pick, other, onPick, onOther, onGive, testPrefix = '
         value={other} onChange={e => onOther(e.target.value)}
       />
       <button className="dchip approve" data-testid={`${testPrefix}-give`} onClick={onGive}>{oilGiveWords(n)}</button>
-      {err && <SaidNote text={err} testid={`${testPrefix}-err`} />}
+      {err && !refused && <SaidNote text={err} testid={`${testPrefix}-err`} />}
     </div>
-  )
+  </>)
 }
