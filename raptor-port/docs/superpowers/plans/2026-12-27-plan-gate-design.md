@@ -1,7 +1,7 @@
 # [PLAN-GATE] No walk and no risky build starts on a plan nobody else has checked (his D4640, 27 Dec 26; chat 616), version 2
 
 His words: `../briefs/2026-12-27-one-standard-his-go.md`. Version 1 (commit a265169b6a) was read blind by Astra and a fresh Opus the same evening; both found the same fault at its root, so by D4340 a fresh Fable found the cause and wrote what follows, word for word but for this head. An Opus builds it. The two reads and Fable's scripts: `D:/raptor-work/616/`. It stands beside the page check ([ASK-GATE], `2026-12-27-ask-gate-clearance-design.md`) and uses its search, its store and its way of knowing a reviewer.
-**The host's one addition:** a cloud task or a helper that is no walk and is taken for one says so in its first line, `Not a walk: <what it is>`; it goes, and is kept in the log.
+**The host's two changes:** the example lines of §C name no real ruling (Fable's named the trial's own answers); and a cloud task or a helper that is no walk and is taken for one says so in its first line, `Not a walk: <what it is>`; it goes, and is kept in the log.
 **What he was told of the cost:** 0.2 to 0.5% of his week, up to about 1.7% if Astra's figure was right. §4's 0.8 to 1% for a heavy week lies between; the measured figures go to him before "merge live".
 
 ## 1. The cause, in five lines
@@ -50,10 +50,10 @@ A named or tied ruling stands once, with what it means and what changed it.
 > Where a source the order names and a ruling differ, the ruling wins. An order that sends its walker to another file for a scenario or an expected answer: HOLDS.
 >
 > **Your report:** a line for each expected answer, by part and step, and at least one for every named and tied ruling of the part:
-> `U12 AGREES D4590 "<six or more of the ruling's words>": step 7`
-> `U12 BREAKS D4248 "<its words>": steps 2 to 6 should read …`
-> `U12 PRESS D3413 "<the condition's words>": step 2, press … and see whether …`
-> `U12 APART D148: <what it rules, and why no answer here rests on it>`
+> `U3 AGREES D100 "<six or more of the ruling's words>": step 7`
+> `U3 BREAKS D100 "<its words>": step 4 should read …`
+> `U3 PRESS D100 "<the condition's words>": step 5, press … and see whether …`
+> `U3 APART D100: <what it rules, and why no answer here rests on it>`
 > Then for each file, alone on its line, `CLEARS V-…` or `HOLDS V-…: <what must change or be pressed>`. One BREAKS or PRESS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.
 
 ### D. Whose word counts, and what the program checks in the report

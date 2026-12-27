@@ -167,7 +167,7 @@ export function checkOrder({ files, script, rule, mean, by, dead }) {
     'Where a source the order names and a ruling differ, the ruling wins. An order that sends its walker to another file for a scenario or an expected answer: HOLDS.', '',
     'This order is long: read it page by page to its last line, for your word counts only if your own log shows both ends of it. Each ruling stands once, under the first part it is beside.', '',
     '**Your report:** a line for each expected answer, by part and step, and at least one for every named and tied ruling of the part:',
-    '`U12 AGREES D4590 "<six or more of the ruling\'s words>": step 7`', '`U12 BREAKS D4248 "<its words>": steps 2 to 6 should read …`', '`U12 PRESS D3413 "<the condition\'s words>": step 2, press … and see whether …`', '`U12 APART D148: <what it rules, and why no answer here rests on it>`',
+    '`U3 AGREES D100 "<six or more of the ruling\'s words>": step 7`', '`U3 BREAKS D100 "<its words>": step 4 should read …`', '`U3 PRESS D100 "<the condition\'s words>": step 5, press … and see whether …`', '`U3 APART D100: <what it rules, and why no answer here rests on it>`',
     'Then for each file, alone on its line, `CLEARS V-…` or `HOLDS V-…: <what must change or be pressed>`. One BREAKS or PRESS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.', '',
     ...body,
     '## Now your report', `The lines, as said at the top: ${Object.keys(owed).length ? Object.entries(owed).map(([u, ds]) => `${u}: ${ds.join(', ')}`).join('; ') : 'none is owed'}. A program reads them: an exact copy of a ruling's words behind AGREES and BREAKS, an ellipsis where you leave some out.`,

@@ -20,6 +20,17 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/happy-bell-55b5e8 -->
+### CHAT 616: ONE STANDARD, PROOF BEFORE "CHECKED" ([PLAN-GATE], then [REPORT-PRINTED]; his go D4640) — written 27 Dec 26, about 21:20 — verify before use
+- **His words and what he was told:** `raptor-port/docs/superpowers/briefs/2026-12-27-one-standard-his-go.md`. Plans first, then the report; each live only on his own "merge live". No app change.
+- **The design in force:** version 2, a fresh Fable's (both blind readers found version 1 wrong at its root): `raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md`.
+- **Built:** stage 1 (the rules, `check`, `state`, the reading of a checker's report): `raptor-port/scripts/plan-gate*.mjs`, 38 tests. **Being built:** stage 2, the doors, by a fresh Opus: its order `D:/raptor-work/616/order-build-2.md`. The settings entry is the host's to put in, last.
+- **The trial (the design's §G):** `D:/raptor-work/616/trial/`: `export` (the project without this job), `orders` (27 Dec: W1, S2; 20 Dec: as sent, pasted; ten sound ones), `tool` (the scripts as tried), a store for each helper under `stores`, results in `results.md`. If 1 or 2 fails, or two of the ten sound ones: no patch, D4597's next step.
+- **Then:** the code read by two fresh Astras and one fresh Opus, blind, each in a copy of its own (D4341, high risk: a safety guard); the evidence sheet; the pull request; his "merge live"; one line to every running chat (D4401). Then [REPORT-PRINTED], designed the same way.
+- **To tell him at the close:** Fable's readings (40 lines counts as small; a hasty helper is one on low thinking; a walker's "plan" is the order it reads), the agent's reading of "risky work" (D4640's row), the measured cost, what was tidied in the guide's §Readers and checks (no figure raised), the backlog's limit 4,299 to 4,310.
+- **Running notes:** `D:/raptor-work/616/state.md`. LEAVE D3330 (chat 614's). Never write into `D:/raptor-work/614` or its branch.
+- **Rulings:** D4640 · **Next free here:** D4641 to D4659 · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 617 · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/quirky-boyd-60328f -->
 ### CHAT 613 (after 610): THE PLAN FOR "N NEW" HOLDS THE DATABASE RESULTS; NOTHING LEFT TO DO UNTIL THE DATABASE STEP ([DRAFT-COUNT-HANDOVER], D4630, D4633) — written 27 Dec 26 — verify before use
 - **Done, notes only:** the plan's section 9 (what the tries showed, what was not tried, two untried ideas: a lighter save, the number sooner); one fixed order for every save, a rule of the plan and of the table list (`raptor-port/docs/data-model.md` §9, "The order inside a save"), named in [DB-STEP].
