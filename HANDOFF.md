@@ -41,7 +41,8 @@ the later merge keeps both (D78).
 - **His go for this job is given; the drawings are answered** (D4660 the red Delete, D4661, D4662). The red Delete's own drawing, `raptor-port/docs/mock/2026-12-28-lookback-accounts/red-delete.html`: put to him with the night's list; the Leave War's four posting cards turn red only once he has said yes to it (D3080).
 - **The night's jobs, as recommended (his selection replaces this line):** 1 the question card; 2 the SXO words, the LATE line and test, the two accepted faults' notes; 3 the delete warning; 4 who may delete, the refused filer, the bell lines, the Leave War's cards; 5 the FULL check, sheet and pull request. Recommended: all five, Medium.
 - **Waits:** job 4 for chat 619's word that `state/perms.ts`, `BidPicker.tsx`, `SelectSheet.tsx` and `bidpicker.css` are final on `claude/lookback-notes-569` (pull request 1087); asked 28 Dec 03:22, no answer yet. Then bring that branch in and build on it: it goes live first, this job after it.
-- **Questions waiting for him:** the red Delete's drawing.
+- **Questions waiting for him:** the red Delete's drawing, with him since 03:31: https://claude.ai/artifact/VVQaSn6XHaLmj5oHxoL7D1 (cleared as `P-41e735d1`), his answer "3 yes" or what to change.
+- **The list went to him about 03:33; without an answer or a chat 623 by 04:03, chat 621 starts the night** (D3008, D4579) on the recommended jobs, Medium, the red Delete's piece waiting. Whichever chat starts says so to the other at once.
 - **Branch:** `claude/lookback-accounts`, no pull request yet · **Rulings:** D4660 to D4662; D4663 to D4669 free · **Walk:** none, no app change · **Not checked:** nothing built · **Reads owed:** none · **Model:** Opus 5.6, high · **Next chat number:** 624
 <!-- /now -->
 <!-- now:claude/live-check-569 -->
