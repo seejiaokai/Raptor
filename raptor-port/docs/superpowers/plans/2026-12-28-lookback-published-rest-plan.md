@@ -31,7 +31,9 @@ writes `inp:<part>` `['1','']`; a reject `inp:<part>:filed` `['','r']`; a move o
 **Fix.** In `personEdit`, for a man off an input with no part standing (`it.own` absent): from the line that took him out, find the part made
 for him in that same step: **of the kind and title the shared input had on that line** (the rule of `changesjump.ts partsNow`: it keeps out the sick
 leave that did the cutting) **and filed onto THIS day**. If the step that took the part off the day also filed another piece of the same kind for him on this
-day, follow that piece. Read only this day's facts (day, filed, people), never `record`, which is set whatever the day. Of the facts that say that part is off the day (deleted, moved off, rejected, he taken out of it) take the
+day, follow that piece, and so on through each later split (`partsNow` already walks this way). **Where a part was made for him, stands no more, and no line
+says who took it, nobody is named** (Astra, find 2): a Delete posting that runs by itself removes his part and writes no line, and Saber, who only gave him the part, must not
+be named for his going. No new history line is added for it. Read only this day's facts (day, filed, people), never `record`, which is set whatever the day. Of the facts that say that part is off the day (deleted, moved off, rejected, he taken out of it) take the
 **earliest that still stands**: that act took him off; a later one (a rejected part then deleted) changed nothing on the day. It wins over the cut.
 Rulings: D99, D119, D4585 ("names whoever made the change that stands").
 **Tests** (`ui/pendwho.test.tsx`, new block): B and E as saved; moved off the day; rejected by Hunter then deleted by Ranger: Hunter; rejected, put
@@ -69,7 +71,7 @@ alone; a template applied and a plan switched on a draft day; the controls.
   so they are among the lists compared there, or an Auto sort that moves them alone would lose the line it has today (`ui/changes-kept.test.tsx`). Lists: a wave's name (its lines), a line's name (its jets), "Flying waves", "Duties" (whole blocks, moved by Sort all), "Duty block · …", "Sim · OFT", "Programme", "Ground", "Day notes".
   They stand under "The day", as Auto sorted's does.
 - **"To go out" then names them:** a mark by its own fact (`boxEdit` compares the red box and Info only apart from the name and the CX); a new order **pair by
-  pair**, as `peopleOrderEdit` does: of the rows on both the issued day and today, for each pair standing the other way round now, the newest line that turned that
+  pair**, as `peopleOrderEdit` does: of the rows on both the issued day and today, for each pair standing the other way round now, the newest line, not undone, that turned that
   pair from the issued order to today's; the newest of those is named. (The whole list compared would name Hunter, who only dragged a line of his own to
   the top, for Saber's swap.) For Ground, pairs the times alone explain are left out (`groundReordered`). An order that came with a switched plan is the
   switcher's, by `resolve`'s rule. Sort all credits each list it moved.
@@ -97,7 +99,12 @@ list re-ordered with a signed amendment waiting: the names stand.
 **Fix.** It asks for a take-off that reads as a time too, as `faceparts.ts` does when it names the flights. The same function serves the
 pending count, the four names, the checks (`validate.ts`) and the week's (`weekctx.ts`), so they stay in step.
 It also cures [DRAFT-COUNT-PREEXISTING] (24): a typed brief beside an empty flight.
-Rulings: D186, D2005, D4205. **Tests** (new `engine/briefleadblank.test.ts`): R2-9 unweakened; "TBD" as take-off (a case for the
+**And the four names must not lose what they hold today (Astra, find 7; seen in the code by the host).** They are bound to the waiting comparison
+(`pendingKey`), so today's too-wide test is what clears them here: a day goes out with an empty flying line; take-off and landing are typed, B left blank; the four sign;
+the setting changes; the brief on screen moves. Narrowed alone, step 5 would let those names stand. So `currentBindNow` also binds the setting where something waits, the
+working copy prints a suggested brief and the issued day printed none; `signBoundOk` compares it; no other day's binding changes. It also cures the same
+hole `main` has where the day went out with every brief typed and a line with a blank B is added. Tests: both, the setting put back brings the names back, reload.
+Rulings: D103, D186, D2005, D4205. **Tests** (new `engine/briefleadblank.test.ts`): R2-9 unweakened; "TBD" as take-off (a case for the
 engine alone: no time box takes it, so no walk step tries it); one line with a take-off beside one without; a
 standby line; a take-off typed after the lead changed.
 
@@ -119,4 +126,8 @@ files: chat 618's faster checks may split the longest ones (`histjump`, `changes
 
 ## 9. Where it stands (rewritten as it goes)
 **The Opus read is in the plan (28 Dec 26):** nine finds, all taken: `D:/raptor-work/620/plan-opus-report.md`. It called the design sound. Astra's read is owed its answer here.
+**Astra's read is in too:** seven finds, `D:/raptor-work/620/plan-astra-report.md`; five are the Opus's own (whose part, the pairs, the missing sorts, the marks' words, the
+phone hint), two are new and in §2 and §6 above. It said "the design needs changing before building", of steps 1, 3 and 5; the host reads that as this round's corrections, each now made,
+not a design to be redrawn by a Fable (D4340), since the Opus called the same design sound and every find has a stated cure. Not taken: storing new links between a man's parts
+(its find 1), because the history's own step, kind and title already tie them, as `partsNow` does. **The plan's one round is closed: build.**
 28 Dec 26: planned, nothing built. Two tests stand red in their homes: `engine/storesback.test.ts`, `engine/briefleadblank.test.ts`. The saved tests stand uncommitted in `src/lookback/` and `src/ui/zz-history-lines.test.tsx` (scratch: they move home or go).
