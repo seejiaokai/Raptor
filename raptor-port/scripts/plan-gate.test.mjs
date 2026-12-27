@@ -255,6 +255,8 @@ test('his words let by the last line the chat\'s last message before them showed
   const said = (before, text = '"Start it unchecked".', at = 6) => ({ at: at * H, text, before }), its = (typed, { now = 7 * H, session = 's', lines = [one, two, three] } = {}) => P.letBy(typed, lines, session, now).map((x) => x.line.for).sort()
   assert.deepEqual(its([said(`Two walks wait.\n\n- **${one.ask}**\n- ${two.ask.replace(/ /g, '  ')}`)]), ['V-2'])   // of two shown to him the last alone
   assert.deepEqual(its([said(`${two.ask}\n${one.ask}\nThe port is 4610.`)]), ['V-1'])
+  // a point less indented than the list's first is another matter; the colon may stand behind the bold
+  for (const t of [`- Files it changes:\n  - ${A}\n  - ${B}\n- Tests to run: the build check.`, `- Files it changes:\n  - ${A}\n\n  - ${B}\n\n- raptor-port/src/ui/c.tsx stays`, `> - Files it changes:\n>   1. ${A}\n>   2. ${B}\n> - The bell stays`, `**Files it changes**:\n- ${A}\n- ${B}`, `_Files it changes_: ${A}, ${B}`, `\`Files it changes\`: ${A}, ${B}`]) assert.deepEqual(n(t), both, t)
   assert.deepEqual(its([said('It was refused: shall I go on?')]), []); assert.deepEqual(its([said(one.ask), said('And the port?', 'the port is 4610', 6.5)]), ['V-1'])
   for (const no of [said(one.ask, 'start it unchecked please'), said(one.ask, 'do not start it unchecked'), said(one.ask, undefined, 4)]) assert.deepEqual(its([no]), [], JSON.stringify(no))
   assert.deepEqual(its([said(one.ask)], { now: 31 * H }), []); assert.deepEqual(its([said(one.ask)], { session: 'other' }), []); assert.deepEqual(its(null), [])

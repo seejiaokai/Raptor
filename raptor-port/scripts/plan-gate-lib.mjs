@@ -393,19 +393,19 @@ export const isCode = (rel) => ALONE.includes(rel) || /^\.claude\/settings[^/]*\
 /** So many uncovered lines go live unasked: what counts as a small fix (the agent's number, told to him). */
 export const SMALL = 40
 const PATH = /^(?:raptor-port|\.claude|\.github)\/(?:(?!\.\.?\/)[\w@.-]+\/)*[\w@.-]*\w\.\w+$/
-const LISTS = /^[\s>#*_-]*Files it changes:/, POINT = /^[\s>]*(?:[-*+•]|\d+[.)])\s+/, COMMA = /[,;][\s`*_]*$/
+const LISTS = /^[\s>#*_`-]*Files it changes[*_`]*:/, POINT = /^[\s>]*(?:[-*+•]|\d+[.)])\s+/, COMMA = /[,;][\s`*_]*$/
 const cells = (l) => l.replace(POINT, '').replace(/^[\s>]+/, '').split(/[\s,;]+/).map((x) => x.replace(/^[`*_]+|[`*_.]+$/g, '')).filter(Boolean)
-/** The list that begins on that line, wrapped or in points over the next ones: where one of these seems to belong to it, it is read, and its words are
+/** The list that begins on that line, wrapped or in points over the next ones, up to a point less indented than its first: where one of these seems to belong to it, it is read, and its words are
  *  said to be odd, rather than left out without a word. */
 function listAt(lines, at) {
   const its = cells(lines[at].replace(LISTS, ''))
-  let comma = COMMA.test(lines[at]), gap = false, points = false
+  let comma = COMMA.test(lines[at]), gap = false, points = false, deep = 0
   for (const l of lines.slice(at + 1)) {
     if (FENCE.test(l.replace(/^[\s>]+/, ''))) continue
-    const own = cells(l), point = POINT.test(l), path = /\//.test(own[0] ?? '')
+    const own = cells(l), point = POINT.test(l), path = /\//.test(own[0] ?? ''), indent = /^[\s>]*/.exec(l)[0].length
     if (!own.length) { gap = true; continue }
-    if (!(!its.length ? point || path : gap ? path && (comma || (point && points)) : comma || path || (point && points) || /^[\s>]*[,;]/.test(l))) break
-    its.push(...own); comma = COMMA.test(l); points ||= point; gap = false
+    if ((point && points && indent < deep) || !(!its.length ? point || path : gap ? path && (comma || (point && points)) : comma || path || (point && points) || /^[\s>]*[,;]/.test(l))) break
+    its.push(...own); comma = COMMA.test(l); if (point && !points) { points = true; deep = indent } gap = false
   }
   return its
 }
