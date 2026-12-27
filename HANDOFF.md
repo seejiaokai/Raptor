@@ -20,13 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/lean-start-607 -->
-### CHAT 607: THE PAGE CHECKER IS LIVE; THE LEAN START AND "NO SKIP" WAIT FOR HIS "MERGE LIVE" ([ASK-GATE], D4617, D4618) — written 27 Dec 26, about 06:30 — verify before use
-- **Live since 27 Dec, 06:01:** the list and the second helper's clearance (pull request 1073, D4594, D4599); the main folder level, the five running chats told, pull request 1074 closed, the job's project copies deleted; reports in `D:/raptor-work/602` and `607`, the readers' tests in `607/kept`.
-- **This branch:** his "Both as recommended" (27 Dec): no skip for small redraws (D4617); helpers of the type `.claude/agents/lean-helper.md` for records fixes, drawings and page checks (D4618); the checker's refusal names that type. In the trial the app's own `Plan` type stood in; `lean-helper` itself has not run yet: start one once it is live, before calling it proven. Read by Astra and a fresh Opus, their points in. It changes how chats work, so it waits for his "merge live". Once live: the main folder levelled, one line to every running chat (D4401).
-- **For the multi-squadron chat (603), when its branch brings `main` in:** D4438's sentence on small redraws and the lines built on it come out (D4617's row).
-- **Left in the item:** Astra's late reads; on 8 Jan 27 what the checker did, then his yes or no that it replaces the by-hand check.
-- **Rulings:** D4617, D4618 · **Next free:** D4619, after checking every branch · **Walk:** none, no app change · **Next chat number:** 611 · **Model:** Opus 5.6, high.
+<!-- now:claude/lean-notes-607 -->
+### CHAT 607: THE PAGE CHECKER, "NO SKIP" AND THE LEAN HELPERS ARE LIVE; ONE FIRST RUN IS OWED ([ASK-GATE], D4594, D4599, D4617, D4618) — written 27 Dec 26, about 12:20 — verify before use
+- **Live:** the list and the second helper's clearance (pull request 1073, 27 Dec, 06:01); no skip for small redraws and the helper type `.claude/agents/lean-helper.md` (1078, 27 Dec, 12:09). The main folder is level, the running chats told, the job's project copies deleted; reports in `D:/raptor-work/602` and `607`, the readers' tests in `607/kept`.
+- **Owed, the first new chat that has a records fix, a drawing or a page check:** `lean-helper` has not run yet (the app reads the types only when a chat starts, and in the trial its own `Plan` type stood in). Start one, ask it whether its start held `how-we-work.md`, `shipping.md` or `CLAUDE.md` (it should not), and write the answer in [ASK-GATE].
+- **For the multi-squadron chat (603), when its branches bring `main` in:** D4438's sentence on small redraws and the lines built on it come out (D4617's row).
+- **Left in the item:** Astra's late reads; on 8 Jan 27 what the checker did, then his yes or no that it replaces the by-hand check. A Fable read of the checker's last small cures only if he asks (told 27 Dec: not urgent).
+- **Rulings:** none new since D4618 · **Next free:** D4619, after checking every branch · **Walk:** none, no app change · **Next chat number:** 612 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/serene-vaughan-8e6637 -->
