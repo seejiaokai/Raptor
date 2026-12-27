@@ -205,3 +205,15 @@ No file here is on the change count's branch but `engine/publish.ts`, which this
   the standing-by SPARE, the words nobody could reach. The host confirmed the first and third in the code and the rulings.
 - **Read once more, 24 Dec 26 (D4171):** §2 and §3 against his answers, by one fresh Opus. Sound: §2, §4, and in §3 the date, the closed window
   and the save check. Taken from it: the barred days first, the shape of the answer, the note's Undo, their tests, D2265. By reading alone.
+
+## 8. Progress (chat 619, from 28 Dec 26; kept here while `HANDOFF.md` is closed for chat 618's trim)
+- **His go is given for this job;** nothing goes live without his "merge live". Branch `claude/lookback-notes-569`, level with `main` at the start; no pull request yet, so no checks run on a push.
+- **Steps 1, 2 and 5: built** (commit `35cc443e36`). R1-1 and R1-4 failed first, then passed unweakened: `src/engine/oilholidaycrowd.test.ts` (10 tests), `src/ui/oilseatrow.test.tsx` (11). The cured three moved
+  home: `src/ui/oil-long-input-whole.test.ts` (R1-5, its one change), `oil-yes-to-all-new-day.test.ts` (R1-6), `oil-answer-returns.test.ts` (R1-7).
+- **Not as §1 planned:** no separate EOD version exists in the code, so a day already amended once stands in for it; a row with no end time can no longer be published (D2852), so that case is out.
+- **Seen, left:** with one person alone on MAIN and SPARE the line's own switch reads "Part of this row earns", true of the row and outside D4497.
+- **Step 4, read against today's code:** the doors, `forgetPersonFrom`, the save check (`warUnitViolation`, called in `perms.ts`) and the Undo check stand as §3 says. The note's look is the approved
+  `docs/mock/2026-12-24-lookback-questions/img/q1-a-*.png` and `q1-none-*.png`; the app's own note with an Undo is the Approvals page's (`leavewar/ui/ApprovalsPage.tsx`, `useDecisionNote`, `.appr-note`): copy it.
+- **Files:** chat 618 holds none of them; its C10 may need `state/perms.ts` and will message first. Chats 620 and 621 have the list. Tell chat 621 when step 4 has landed.
+- **Reads (D4341, D4598):** `main` is the base now, not the multi-squadron batch, so high risk: two Astra sessions and one fresh Opus. Astra needs no asking (D4598 replaced D4595).
+- **Still to do:** step 4; the contracts of §5; the FULL check; his look; archive chat 615 once it has stopped.
