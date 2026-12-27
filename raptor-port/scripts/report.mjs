@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* THE PRINTED CHECK OF A CLOSING REPORT ([REPORT-PRINTED], his D4643): what GitHub and git prove of the jobs a chat names, in lines the chat pastes under its report.
- *   node raptor-port/scripts/report.mjs [<pull request>...] [--test "<words of a test's title>"]...
+ *   node raptor-port/scripts/report.mjs [<pull request>...] [--test "<words of a test>"]...
  * The chat says which jobs, for no folder and no branch can: of the past cases four were reported from none. With no number only the folder is read.
  * gather() asks, printed() is pure and holds every word, dressed() makes them a list to paste. It changes and refuses nothing. What did not answer, answered by half or cannot be
  * proved reads NOT CHECKED, never "none", never an error page: exit 0 whenever it printed (1: asked wrongly). It ends within 100 seconds and keeps a copy in ~/.claude/report-printed/.
@@ -13,23 +13,20 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { NOTES, asker, judge } from './live-check.mjs'
 import { SMALL } from './plan-gate-lib.mjs'
-import { testsIn } from './held-by-tests.mjs'
 import { notesOnly } from './ci/checks-passed.mjs'
 const SELF = fileURLToPath(import.meta.url), ROOT = fileURLToPath(new URL('../..', import.meta.url))
 export const ASKING = 94_000 /* of the 100 seconds: the rest is for starting, writing down and ending */
-const PLAN_CHECK = 'raptor-port/scripts/plan-gate-count.mjs', TESTS = ['*.test.*', '*.spec.*', '*/e2e/*']
+const PLAN_CHECK = 'raptor-port/scripts/plan-gate-count.mjs', TESTS = ['*.test.ts', '*.test.tsx', '*.test.mjs', '*.spec.ts']
 const SUMMARY = 'checks passed', GUARD = 'docs-guard', REQUIRED = ['Deploy to GitHub Pages', 'Docs guard'] /* the two workflows GitHub requires, and the part of each that it requires */
 /* ---------- the words ---------- */
-const WHY = { silent: 'GitHub did not answer.', git: 'git did not answer.', broken: 'The program broke on this job.', newer: 'A newer version was sent while this was being read.',
+const WHY = { silent: 'GitHub did not answer.', git: 'git did not answer.', broken: 'The program broke on this job.', moved: 'The job changed on GitHub while this was being read.',
   inside: 'It came in with another job: name that one.', other: 'It was not merged the project\'s usual way.',
-  unheld: 'This PC does not hold that version.', idle: 'A test of that name is there, but it does not run, or not always.', none: 'No new test of that name is in what GitHub holds.' }
+  unheld: 'This PC does not hold that version.', none: 'No job named adds those words to a test file, in what GitHub holds.' }
 const NOT = 'NOT CHECKED. ', BEHIND = ' Vercel is behind: its daily limit refused the build.', MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 /** His time, eight hours ahead, whatever this PC's clock is set to; minutes cut, not rounded. */
 const clock = ms => { const t = new Date(ms + 8 * 3600e3).toISOString(); return `${+t.slice(8, 10)} ${MONTHS[t.slice(5, 7) - 1]} ${t.slice(11, 16)}` }
-/** What somebody typed on GitHub, as text of one line: no address, no secret, no folder of a PC in it. "D:/x/<chat>" is a pattern, and no folder. */
-const HIDE = [[/\b[a-z][\w+.-]*:\/\/\S+|\bwww\.\S+|\S+@\S+\.\w+/gi, '(an address)'], [/\b(?:token|password|passwd|secret|api_?key)=\S+|\b(?:gh[a-z]_|github_pat_|sk-)\w{16,}/gi, '(a secret)'],
-  [/(?:\b[a-z]:[\\/](?!\S*<)|\\\\|(?<!\S)~[\\/]|(?<![\w.])(?:\/[a-z])?\/(?:users|home)\/)(?:[^\s\\/]+(?: [^\s\\/]+)*[\\/])*\S*/gi, '(a folder)']]
-const plain = t => HIDE.reduce((a, [what, by]) => a.replace(what, by), String(t).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ')).replace(/\s+/g, ' ').trim()
+/** What somebody typed on GitHub, as text of one line, an address alone hidden: a title is public, and a key in one must be changed, not masked (D3904). */
+const plain = t => String(t).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ').replace(/\b[a-z][\w+.-]*:\/\/\S+|\bwww\.\S+|\S+@\S+\.\w+/gi, '(an address)').replace(/\s+/g, ' ').trim()
 const title = t => plain(t.replace(/\[[^\]]*\]/g, '').replace(/\(\s*D\d+(?:(?:\s*[,;&–-]\s*|\s+(?:and|to)\s+)D\d+)*\s*\)/g, '')) || plain(t)
 const many = (n, one, more) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
 const STEP = { checks: 'the checks', 'GitHub link': 'GitHub\'s link', 'notes check': 'the document check', Vercel: 'Vercel', 'the merge\'s files': 'the list of its files' }
@@ -45,19 +42,17 @@ function liveLine(j) {
   if (r.result === 'live') return late && r.kind !== NOTES ? `yes, on GitHub's link, merged ${at}.${tail}` : `yes, merged ${at}. Done: ${names(done)}.${tail}`
   return `${NOT}Merged ${at}. Done: ${names(done) || 'nothing yet'}.${going.length ? ` Not done yet: ${names(going)}.` : ''}${unread.length ? ` Could not be read: ${names(unread)}.` : ''}${tail}`
 }
-/* `runs`: the parts of the newest run of the two workflows GitHub requires, as chosen() picks them; null where GitHub did not give them whole. */
+/* `runs`: the parts of the newest run of the two workflows GitHub requires, as chosen() picks them; null where GitHub did not give them whole. The worse of the two wins. */
 function checksLine({ state, base, runs, clash, files }) {
-  if (base !== 'main' || !runs) return NOT + (runs || base !== 'main' ? 'Nothing has started: this job is not set to join the live version.' : WHY.silent)
-  const last = rs => { const ends = rs.map(r => r.ended).filter(Boolean); return ends.length ? ' ' + clock(Math.max(...ends)) : '' }, starts = runs.map(r => r.started).filter(Boolean)
-  const unsure = clash === null && state === 'open' ? ' Whether it clashes with the live version is not known yet.' : ''
-  const bad = runs.filter(r => ['FAILURE', 'CANCELLED', 'TIMED_OUT', 'STARTUP_FAILURE'].includes(r.conclusion)), parts = bad.filter(r => r.name !== SUMMARY)
-  // between two of its parts nothing runs, but the summary, which comes last, is still to come
-  const going = runs.some(r => r.status !== 'COMPLETED') || (runs.some(r => r.name !== GUARD) && !runs.some(r => r.name === SUMMARY))
-  if (parts.length || (bad.length && !going)) return `FAILED${last(bad)}: ${[...new Set(parts.map(r => plain(r.name.replace(/\s*\([^)]*\)/g, '')) || plain(r.name)))].join(', ') || 'GitHub\'s own summary'}.`
-  if (going && starts.length) return `${NOT}Still running, started ${clock(Math.min(...starts))}.`
-  const green = [SUMMARY, GUARD].map(n => runs.find(r => r.name === n && r.conclusion === 'SUCCESS'))
-  if (!going && green.every(Boolean)) return green.every(r => r.ended) ? `PASSED${last(green)}.${files && notesOnly(files) ? ' Notes only: the document check.' : ''}${clash ? ' But it now clashes with the live version.' : unsure}` : NOT + WHY.silent
-  if (runs.length && !going) return NOT + 'Its runs ended without a result.'
+  if (base !== 'main' || !runs) return NOT + (base !== 'main' ? 'Nothing has started: this job is not set to join the live version.' : WHY.silent)
+  const last = rs => clock(Math.max(...rs.map(r => r.ended))), unsure = clash === null && state === 'open' ? ' Whether it clashes with the live version is not known yet.' : ''
+  const going = runs.filter(r => r.status !== 'COMPLETED'), ran = runs.filter(r => r.status === 'COMPLETED' && r.conclusion !== 'SKIPPED'), green = ran.filter(r => [SUMMARY, GUARD].includes(r.name) && r.conclusion === 'SUCCESS')
+  // the summary's failure may be an older attempt's while a part of its own workflow runs again
+  const bad = ran.filter(r => ['FAILURE', 'CANCELLED', 'TIMED_OUT', 'STARTUP_FAILURE'].includes(r.conclusion) && !(r.name === SUMMARY && going.some(o => o.flow === r.flow))), parts = bad.filter(r => r.name !== SUMMARY)
+  if (bad.length) return `FAILED ${last(bad)}: ${[...new Set(parts.map(r => plain(r.name.replace(/\s*\([^)]*\)/g, '')) || plain(r.name)))].join(', ') || 'GitHub\'s own summary'}.`
+  if (going.length) return `${NOT}Still running, started ${clock(Math.min(...runs.map(r => r.started).filter(Boolean)))}.`
+  if (green.length === 2) return `PASSED ${last(green)}.${files && notesOnly(files) ? ' Notes only: the document check.' : ''}${clash ? ' But it now clashes with the live version.' : unsure}`
+  if (ran.length) return `${NOT}No result so far. The parts that ran ended by ${last(ran)}.`
   return NOT + (clash ? 'Nothing has started: this version clashes with the live one.' : 'Nothing has started yet.' + unsure)
 }
 function planLine({ plan }) {
@@ -77,9 +72,10 @@ function folderLine(pc) {
 }
 function jobLines(j) {
   if (j.state === 'unknown' || j.state === 'broken') return [`Job ${j.n}: ${j.state === 'broken' ? NOT + WHY.broken : 'GitHub knows no pull request of that number.'}`]
-  const own = j.state !== 'merged', silent = j.state === 'silent' ? 'silent' : null, say = (line, no = silent) => no ? NOT + WHY[no] : line(j), then = silent ?? (j.newer ? 'newer' : null)
-  return [`Job ${j.n}: ${say(() => title(j.title))}`, `Live: ${say(liveLine)}`, ...(own ? [`GitHub's checks: ${say(checksLine, then)}`] : []),
-    `Plan: ${j.plan?.off ? NOT + 'The plan check is not live yet.' : say(planLine, then ?? j.odd)}`, ...(own ? [`This PC: ${say(() => folderLine(j.pc), then)}`] : [])]
+  // nothing read before stands where the last look found the job changed, or found nothing
+  const own = j.state !== 'merged', no = j.state === 'silent' ? 'silent' : j.gone, say = (line, why = no) => why ? NOT + WHY[why] : line(j)
+  return [`Job ${j.n}: ${j.state === 'silent' ? NOT + WHY.silent : title(j.title)}`, `Live: ${say(liveLine)}`, ...(own ? [`GitHub's checks: ${say(checksLine)}`] : []),
+    `Plan: ${j.plan?.off ? NOT + 'The plan check is not live yet.' : say(planLine, no ?? j.odd)}`, ...(own ? [`This PC: ${say(() => folderLine(j.pc))}`] : [])]
 }
 /** The whole print, line by line. Pure: the tests hold every line. */
 export function printed({ now, jobs, tests, pc }) {
@@ -87,7 +83,7 @@ export function printed({ now, jobs, tests, pc }) {
     `PRINTED CHECK, ${clock(now)}. Written by a program, not by the chat.`,
     ...jobs.flatMap(j => { try { return jobLines(j) } catch { return [`Job ${j.n}: ${NOT}${WHY.broken}`] } }),
     ...(jobs.length ? [] : ['No job was named, so nothing of this report is checked: GitHub checks only work that has a pull request.', `This PC: ${folderLine(pc)}`]),
-    ...tests.map(t => `Test "${plain(t.words)}": ${t.job ? `found in job ${t.job}.` : NOT + (jobs.length ? WHY[t.why ?? 'none'] : 'No job was named.')}`),
+    ...tests.map(t => `Test "${plain(t.words)}": ${t.job ? `job ${t.job} adds those words to a test file. Not proved: that a test of that name runs.` : NOT + (jobs.length ? WHY[t.why ?? 'none'] : 'No job was named.')}`),
     'END OF PRINTED CHECK. NOT CHECKED by the program: all else in this message. It is the chat\'s own word: what was built, the walk, its times and counts.',
   ]
 }
@@ -100,7 +96,7 @@ export const runner = end => (cmd, args, cwd) => new Promise(done => {
   const left = end - Date.now(), up = { code: null, out: '', err: '' }; if (left <= 0) return done(up)
   setTimeout(done, left, up).unref()   // a program that git itself started can outlive it, and hold the answer back
   execFile(cmd, args, { cwd, timeout: left, encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GCM_INTERACTIVE: 'never', GIT_OPTIONAL_LOCKS: '0', GH_PROMPT_DISABLED: '1',
-    // a helper git started for the network is not ended with git: a line that says nothing by the deadline it gives up itself
+    // a helper git started for the network is not ended with git: a line that says nothing by the deadline it gives up itself. A slow fetch can outlive the print; it moves no branch
     GIT_HTTP_LOW_SPEED_LIMIT: '1000', GIT_HTTP_LOW_SPEED_TIME: String(Math.max(1, Math.floor(left / 1000))) } },
     (e, out, err) => done(!e ? { code: 0, out, err } : typeof e.code === 'number' && !e.killed ? { code: e.code, out, err } : up))
 })
@@ -108,46 +104,44 @@ export const fetcher = end => (url, more) => fetch(url, { ...more, signal: Abort
 const FIELDS = 'title,state,headRefOid,baseRefName,baseRefOid,mergeCommit,mergedAt,mergeable,url,statusCheckRollup'
 const sha = t => /^[0-9a-f]{40}$/.test(t ?? '') ? t : null, cells = t => t.split('\0').filter(Boolean), begun = t => { const ms = Date.parse(t ?? ''); return ms > 0 ? ms : null }
 const same = t => t.replace(/[\s\\]+/g, '').toLowerCase(), whole = t => /^\d+\s*$/.test(t) ? +t : null
-/** Of all GitHub lists on a version, the parts that count: of each of the two required workflows its newest run, and in it each part's newest attempt. */
+/** Of all GitHub lists on a version, the parts that count: of each of the two required workflows its newest run, and in it each part's newest attempt. Null where a part
+ *  lacks its workflow (an app's own check names an empty one), its name, state, link or the time of its state. */
 export function chosen(rollup) {
   if (!Array.isArray(rollup)) return null
-  const all = rollup.filter(c => c?.__typename === 'CheckRun' && REQUIRED.includes(c.workflowName)).map(c => {
-    const [run, job] = /\/runs\/(\d+)\/job\/(\d+)/.exec(c.detailsUrl)?.slice(1).map(Number) ?? [0, 0]
+  const all = rollup.filter(c => c?.__typename === 'CheckRun' && (typeof c.workflowName !== 'string' || REQUIRED.includes(c.workflowName))).map(c => {
+    const [run, job] = /\/runs\/(\d+)\/job\/(\d+)/.exec(c.detailsUrl)?.slice(1).map(Number) ?? []
     return { flow: c.workflowName, run, job, name: c.name, status: c.status, conclusion: c.conclusion ?? '', started: begun(c.startedAt), ended: begun(c.completedAt) }
   })
-  if (all.some(r => !r.name || !r.status)) return null
-  const newest = all.filter(r => !all.some(o => o.flow === r.flow && o.run > r.run)), start = r => r.started ?? Infinity
-  return newest.filter(r => !newest.some(o => o.flow === r.flow && o.name === r.name && (o.job > r.job || (o.job === r.job && start(o) > start(r)))))
+  if (all.some(r => !r.flow || !r.name || !r.status || !r.job || !(r.status === 'COMPLETED' ? r.ended : r.started))) return null
+  const newest = all.filter(r => !all.some(o => o.flow === r.flow && o.run > r.run))
+  return newest.filter(r => !newest.some(o => o.flow === r.flow && o.name === r.name && o.job > r.job))
 }
-/** The titles of the tests a comparison of whole files adds: { runs, idle }, those that run always, and those that do not, or not always. Null where it could not be read. */
-function titlesIn(diff) {
-  if (diff === null) return null; const side = (text, sign) => text.split('\n').filter(l => l[0] === ' ' || l[0] === sign).map(l => l.slice(1)).join('\n'), out = { runs: [], idle: [] }
-  for (const file of diff.split(/^diff --git /m)) {
-    const at = file.search(/^@@/m), text = at < 0 ? file : file.slice(at), of = sign => testsIn(side(text, sign), { jsx: !/^\+\+\+ .*\.[cm]?ts\s*$/m.test(file) })
-    const old = of('-'), stood = t => old.some(o => o.title === t.title && o.state === t.state); for (const t of of('+')) if (!stood(t)) out[t.state === 'held' ? 'runs' : 'idle'].push(same(t.title))
-  }
-  return out
+/** The lines a comparison adds and those it removes, in one spelling: { added, gone }. Null where it could not be read. */
+const linesIn = diff => {
+  const all = diff?.split(/^diff --git /m).flatMap(f => f.slice(Math.max(0, f.search(/^@@/m))).split('\n')), of = sign => all.filter(l => l[0] === sign).map(l => same(l.slice(1)))
+  return all ? { added: of('+'), gone: of('-') } : null
 }
 /** What stands in that folder: files not saved; `unsent`, saved changes on no branch at GitHub, as this PC last heard, nor in the job; `apart`, those the job lacks wherever they went, less main's own; `other`, it lacks the job's version. */
 async function folder(git, cwd, tip, main) {
+  if (tip && !main) return null   // main's own changes could not be left out
   const its = tip ? await git(cwd, 'merge-base', '--is-ancestor', tip, 'HEAD') : { code: 0 }, here = await git(cwd, 'rev-parse', '--verify', 'HEAD')
   if (here.code !== 0 || its.code === null || its.code) return here.code !== 0 || its.code === null ? null : { other: true }
   const count = (...not) => git(cwd, 'rev-list', '--count', ...not).then(r => r.code === 0 ? whole(r.out) : null)
   const [status, unsent, apart] = await Promise.all([git(cwd, 'status', '--porcelain=v1', '-z', '--untracked-files=all'), count('HEAD', '--not', '--remotes', ...(tip ? [tip] : [])),
-    tip ? count('--ignore-missing', 'HEAD', '--not', tip, ...(main ? [main] : [])) : 0])
+    tip ? count('HEAD', '--not', tip, main) : 0])
   const rows = cells(status.out)   // a file moved stands there twice, its old name behind it
   return status.code !== 0 || unsent === null || apart === null ? null : { unsaved: rows.filter((_, i) => !/^(?:[RC].|.[RC]) /.test(rows[i - 1] ?? '')).length, unsent, apart }
 }
 export async function gather({ jobs, tests = [], cwd, run, get = fetch, now = Date.now }) {
   const git = (at, ...args) => run('git', ['-C', at, '-c', 'core.quotePath=false', ...args], at)
-  const has = async what => (await git(ROOT, 'cat-file', '-e', what)).code === 0, titles = new Map()
+  const has = async what => (await git(ROOT, 'cat-file', '-e', what)).code === 0, words = new Map()
   const held = async id => id !== null && (await has(`${id}^{commit}`) || (await git(ROOT, 'fetch', '--no-tags', '--no-write-fetch-head', '--no-auto-gc', '--refmap=', 'origin', id)).code === 0)
   // main as GitHub has it now, asked so that nothing this PC remembers of GitHub is changed: its own line of merges, and whether the plan check is on it (null: not known)
-  const askMain = async () => {
-    const id = sha((await git(ROOT, 'ls-remote', 'origin', 'refs/heads/main')).out.slice(0, 40)); if (!await held(id)) return null
+  const mainNow = !jobs.length ? null : git(ROOT, 'ls-remote', 'origin', 'refs/heads/main').then(async r => {
+    const id = sha(r.out.slice(0, 40)); if (!await held(id)) return null
     const [check, line] = await Promise.all([git(ROOT, 'cat-file', '-e', `${id}:${PLAN_CHECK}`), git(ROOT, 'rev-list', '--first-parent', '--parents', id)])
     return { id, live: check.code === null ? null : check.code === 0, line: line.code === 0 ? new Map(line.out.trim().split('\n').map(l => l.split(' ')).map(([c, ...from]) => [c, from])) : null }
-  }
+  })
   /* one look at a pull request, or no more than `state` where GitHub did not give it whole */
   const view = async n => {
     const r = await run('gh', ['pr', 'view', String(n), '--json', FIELDS], ROOT); if (r.code !== 0) return { state: /Could not resolve to a PullRequest/.test(r.err) ? 'unknown' : 'silent' }
@@ -168,8 +162,8 @@ export async function gather({ jobs, tests = [], cwd, run, get = fetch, now = Da
     const r = await git(ROOT, 'log', '--format=%H', `--grep=^This reverts commit ${id}`, `${id}..${main}`); if (r.code !== 0) return null
     for (const by of r.out.split('\n').filter(sha)) { const again = await takenBack(by, main); if (!again) return again === null ? null : true } return false
   }
-  const read = async (n, asking) => {
-    const [p, main] = await Promise.all([view(n), asking]), off = main?.live === false ? { off: true } : null
+  const read = async n => {
+    const [p, main] = await Promise.all([view(n), mainNow]), off = main?.live === false ? { off: true } : null
     if (!p.tip) return { n, ...p, plan: off }
     const merged = p.state === 'merged', joins = p.base === 'main', { tip, repo } = p, odd = merged && joins ? await cameIn(p, main) : null
     const from = joins ? main?.id ?? null : p.from, here = !odd && await held(tip) && (merged || await held(from)), base = merged ? `${tip}^1` : from
@@ -181,21 +175,20 @@ export async function gather({ jobs, tests = [], cwd, run, get = fetch, now = Da
     const [names, plan, live, back, pc, tested] = await Promise.all([
       diff('--name-only', '-z', `${base}...${tip}`), off ?? count(),
       merged && joins && !odd ? asker(`${repo[1]}/${repo[2]}`, `https://${repo[1]}.github.io/${repo[2]}/`, tip, ask, get).facts().catch(() => null) : null,
-      merged && joins && !odd ? takenBack(tip, main.id) : false, merged ? null : folder(git, cwd, tip, main?.id), tests.length ? diff('-U1000000', `${base}...${tip}`, '--', ...TESTS) : null])
-    const files = names === null ? null : cells(names); titles.set(n, titlesIn(tested))
+      merged && joins && !odd ? takenBack(tip, main.id) : false, merged ? null : folder(git, cwd, tip, main?.id), tests.length ? diff('-U0', `${base}...${tip}`, '--', ...TESTS) : null])
+    const files = names === null ? null : cells(names); words.set(n, linesIn(tested))
     return { n, ...p, files, plan, live: live && { ...live, files }, odd, back, pc }
   }
-  const safely = (n, main) => read(n, main).catch(() => ({ n, state: 'broken' }))
-  const main = jobs.length ? askMain() : null, its = await Promise.all(jobs.map(n => safely(n, main))), pc = jobs.length ? null : await folder(git, cwd, null)
-  // the last thing before it prints: is that still the version, and what do its runs say now
-  await Promise.all(its.map(async (j, i) => {
+  const pc = jobs.length ? null : await folder(git, cwd, null), its = await Promise.all(jobs.map(n => read(n).catch(() => ({ n, state: 'broken' }))))
+  // the last look, and nothing is read after it: it alone gives the runs and the clash
+  await Promise.all(its.map(async j => {
     if (!j.tip || j.state === 'merged') return; const p = await view(j.n)
-    its[i] = p.tip && p.state !== j.state ? await safely(j.n, askMain()) : { ...j, runs: p.runs ?? null, clash: p.clash ?? j.clash, newer: Boolean(p.tip) && p.tip !== j.tip }
+    Object.assign(j, { runs: p.runs, clash: p.clash, gone: !p.tip ? 'silent' : p.state !== j.state || p.tip !== j.tip || p.base !== j.base ? 'moved' : null })
   }))
-  const found = words => {
-    const w = same(words), of = kind => its.find(j => !j.newer && w && titles.get(j.n)?.[kind].some(t => t.includes(w)))
-    const why = its.map(j => j.state === 'silent' || j.state === 'broken' ? j.state : j.odd ?? (j.newer ? 'newer' : j.tip && !titles.get(j.n) ? 'unheld' : null)).find(Boolean)
-    return { words, job: of('runs')?.n ?? null, why: of('idle') ? 'idle' : why }
+  const found = text => {
+    const w = same(text), why = j => j.state === 'silent' || j.state === 'broken' ? j.state : j.gone ?? j.odd ?? (j.tip && !words.get(j.n) ? 'unheld' : null)
+    const by = its.find(j => w && !why(j) && words.get(j.n)?.added.some(l => l.includes(w)) && !words.get(j.n).gone.some(l => l.includes(w)))
+    return { words: text, job: by?.n ?? null, why: its.map(why).find(Boolean) }
   }
   return { now: now(), jobs: its, pc, tests: tests.map(found) }
 }
@@ -211,7 +204,7 @@ export async function main(argv, { end = Date.now() + ASKING, run = runner(end),
     const [{ count }, { bring, partial }] = await Promise.all([import('./plan-gate-count.mjs'), import('./docsize-history.mjs')])
     return process.stdout.write(JSON.stringify(count(ROOT, argv[1], argv[2], { fetch: partial() ? bring : undefined })))
   }
-  const what = asked(argv); if (!what) { console.error('usage: node raptor-port/scripts/report.mjs [<pull request number>...] [--test "<words of a test\'s title>"]...'); process.exitCode = 1; return }
+  const what = asked(argv); if (!what) { console.error('usage: node raptor-port/scripts/report.mjs [<pull request number>...] [--test "<words of a test>"]...'); process.exitCode = 1; return }
   const facts = await gather({ ...what, cwd: process.cwd(), run, get: fetcher(end) }), text = dressed(printed(facts)), dir = join(homedir(), '.claude', 'report-printed')
   try { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, `${new Date(facts.now).toISOString().replace(/[:.]/g, '-')}-${process.pid}.md`), text) } catch { console.error('report: no copy of this print could be kept') }
   write(text, () => exit(0))   // not waiting for a command the deadline left behind
