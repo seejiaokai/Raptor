@@ -28,19 +28,24 @@ passes.
 deleted is another input, whose id the item no longer carries.
 **The lines hold what is needed.** The cut writes, in one step: `inp:<shared>:people` (Hex out) and `inp:<part>` `['','1']` with `sub` Hex. A delete
 writes `inp:<part>` `['1','']`; a reject `inp:<part>:filed` `['','r']`; a move off the day takes the part's day away.
-**Fix.** In `personEdit`, for a man off an input with no part standing (`it.own` absent): from the line that took him out, find the input made
-for him in that same step. Of the facts that say that part is off the day (deleted, moved off, rejected, he taken out of it) take the
+**Fix.** In `personEdit`, for a man off an input with no part standing (`it.own` absent): from the line that took him out, find the part made
+for him in that same step: **of the kind and title the shared input had on that line** (the rule of `changesjump.ts partsNow`: it keeps out the sick
+leave that did the cutting) **and filed onto THIS day**. If the step that took the part off the day also filed another piece of the same kind for him on this
+day, follow that piece. Read only this day's facts (day, filed, people), never `record`, which is set whatever the day. Of the facts that say that part is off the day (deleted, moved off, rejected, he taken out of it) take the
 **earliest that still stands**: that act took him off; a later one (a rejected part then deleted) changed nothing on the day. It wins over the cut.
 Rulings: D99, D119, D4585 ("names whoever made the change that stands").
 **Tests** (`ui/pendwho.test.tsx`, new block): B and E as saved; moved off the day; rejected by Hunter then deleted by Ranger: Hunter; rejected, put
-back, deleted: the deleter; Undo of the delete: Saber's cut again, "his own now"; Redo; reload; two men cut out, one part deleted; the control F.
+back, deleted: the deleter; Undo of the delete: Saber's cut again, "his own now"; Redo; reload; two men cut out, one part deleted; the control F; an ATT C
+that cut him out of a shared LL, then deleted by Hunter: still Saber's; a posting-out trim, whose piece is on earlier days; a part Mon to Fri split by an ATT C on
+Wednesday, its Thu–Fri piece deleted by Ranger: Thursday's line is Ranger's.
 
 ## 3. Step 2: a day note's lines after an Undo
 **Cause.** A note's line is stored by its place on the day (`dn:4.1`). A delete or a drag renumbers the stored lines (`elogRemap`); an Undo puts the
 note back and renumbers nothing. A template or another plan replaces the notes and renumbers nothing either.
 **Fix, at the root.** Every line of a note already keeps the note's lasting id (`pl: note:<rid>`). The place is worked out when it is read, by one
 function in `engine/editlog.ts` (`lineKey`): on the loaded week's day of that date, where that note stands now; nowhere if it is gone. Its readers:
-`elogFor`, `elogAllFor`, `elogKeySet`, `elogGroups`, the changes window (`linesOf`, `entryOf`, `itemOf`) and its tap (`changesjump.ts`). `elogRemap` leaves such a line
+`elogFor`, `elogAllFor`, `elogKeySet`, `elogGroups`, the changes window (`linesOf`, `entryOf`, `itemOf`) (`words`, `entriesOf` too), its tap (`changesjump.ts jumpOf`) and the phone's
+"Tap a gold dot" hint (`ChangesWindow.tsx anyDots`, which asks for a key and would promise a dot that is not there: it asks the dots' own set). `elogRemap` leaves such a line
 alone, so the saved history is no longer rewritten. A line with no `pl` (kept before 12 Dec 26, demo data) is renumbered as today.
 **Beware:** a deleted note's line keeps its stored key, where today it is blanked. It must still be listed, not pressable, and wear no dot; every
 reader that asks only "is there a key" is checked (`histclass.ts` stamps as the line is written, so it does not move).
@@ -52,13 +57,20 @@ alone; a template applied and a plan switched on a draft day; the controls.
 "Ground · SODB · information only no → yes", "AM · order changed". Auto sort's line is built (D4571).
 - **Marks** (`lflag`, `pflag`, `drflag`, `srflag`, `grflag`, `pinfo`, `grinfo`; an input's own row has its line already). Changed from the old plan: since
   D4572 a cancel carries its row's key and stands under the row's own name in the changes window, a press going to the row. A mark does the same:
-  key, `pl` `mark:flag:<row key>` or `mark:info:<row key>`, `pv`. Without it the line would stand under "The day".
+  key, `pl` `mark:flag:<row key>` or `mark:info:<row key>`, `pv`. Without it the line would stand under "The day". One test, `isMark`,
+  beside `isCx` in every place that asks it: `itemOf` (or a jet's red box is tagged "#2 remarks"), `entryOf`, the bubble's `nameOf` and `chgHTML`, the story's
+  filter. The window's red-box and Info-only lines are in the drawing too: he has been shown only a cancel under its row's name.
 - **Orders**: every mover (arrows, a row drag, a section's Auto sort, Sort all) asks one helper for the day's lists before and after, and the lists
-  that differ **as drawn** are named: `pl` `order:<list>` (joined by `|`), `pv` the rows' ids. No line where nothing moved. In-time lines moved keep their own
-  line. Lists: a wave's name (its lines), a line's name (its jets), "Flying waves", "Duty block · …", "Sim · OFT", "Programme", "Ground", "Day notes".
+  that differ **as drawn** are named: `pl` `order:<kind>[.<parent row ids>]`, the order unit's own address (`units.ts listOrders`), never its words, which two lists
+  can share ("VL BFM" twice on a day) and a rename changes; several joined by `|`. `pv` is one pair of strings, each a JSON list of the lists' row ids in `pl`'s
+  order. The words are for `lbl` alone. No line where nothing moved. In-time lines dragged keep their own line; moved by Auto sort or Sort all they write none,
+  so they are among the lists compared there, or an Auto sort that moves them alone would lose the line it has today (`ui/changes-kept.test.tsx`). Lists: a wave's name (its lines), a line's name (its jets), "Flying waves", "Duties" (whole blocks, moved by Sort all), "Duty block · …", "Sim · OFT", "Programme", "Ground", "Day notes".
   They stand under "The day", as Auto sorted's does.
-- **"To go out" then names them:** a mark by its own fact (`boxEdit` compares the red box and Info only apart from the name and the CX); a new order by
-  the newest order line of that list whose order of the rows still there is today's. Sort all credits each list it moved.
+- **"To go out" then names them:** a mark by its own fact (`boxEdit` compares the red box and Info only apart from the name and the CX); a new order **pair by
+  pair**, as `peopleOrderEdit` does: of the rows on both the issued day and today, for each pair standing the other way round now, the newest line that turned that
+  pair from the issued order to today's; the newest of those is named. (The whole list compared would name Hunter, who only dragged a line of his own to
+  the top, for Saber's swap.) For Ground, pairs the times alone explain are left out (`groundReordered`). An order that came with a switched plan is the
+  switcher's, by `resolve`'s rule. Sort all credits each list it moved.
 - **Both are written before `afterSchedMutate`,** so the edit and its line are one saved group and one Undo.
 - **New on screen, so drawn for him first:** the History dot and bubble on the row's box saying "red box off → on". Until he has seen it, the bubble and dots
   leave mark lines out. Recommended: yes, as a cancel does.
@@ -69,17 +81,22 @@ Saber; Undo, Redo, reload; the stamp ("Affects schedule").
 
 ## 5. Step 4: Stores put back (R2-7)
 **Cause.** A store ticked and unticked leaves `{tk2:false}` where the day went out with nothing. `engine/restore.ts dayKeys` compares the raw record.
-**Fix.** `dayKeys` compares what the jet carries: the ticked stores by key, in one fixed order, and the typed bombs where there are any. Nothing
+**Fix.** `dayKeys` compares what the jet carries: the ticked stores by key, each `true`, in the keys' own A to Z (never the
+squadron's list order: the four names bind to this text, so moving a store up the list would drop them), and the typed bombs where there are any. Still a JSON object, `{}` for an
+empty jet, never no key: `boxEdit` and `valueWords` read it and issued amendments keep it. Nothing
 stored changes, so issued days compare right at once. A store since taken off the squadron's list still counts: the jet keeps it.
 Rulings: D98, D103. **Tests** (new `engine/storesback.test.ts`): R2-7 unweakened; ticked in another order; bombs typed and cleared; a real change still 1; the
-amendment's stored difference; loading the issued version back; Undo; reload.
+amendment's stored difference; loading the issued version back; Undo; reload; the Stores
+list re-ordered with a signed amendment waiting: the names stand.
+**Riding along (its fault is on `main`, one line):** `valueWords` says a store by its hidden key, "Stores → tk2", where the chip says "2 TKS": it takes `storesText`.
 
 ## 6. Step 5: a brief lead with no flight to move (R2-9)
 **Cause.** `faceRuleValsCompared` asks only for a flying line with no brief typed. With no take-off none is printed (`minus` gives '').
 **Fix.** It asks for a take-off that reads as a time too, as `faceparts.ts` does when it names the flights. The same function serves the
 pending count, the four names, the checks (`validate.ts`) and the week's (`weekctx.ts`), so they stay in step.
 It also cures [DRAFT-COUNT-PREEXISTING] (24): a typed brief beside an empty flight.
-Rulings: D186, D2005, D4205. **Tests** (new `engine/briefleadblank.test.ts`): R2-9 unweakened; "TBD" as take-off; one line with a take-off beside one without; a
+Rulings: D186, D2005, D4205. **Tests** (new `engine/briefleadblank.test.ts`): R2-9 unweakened; "TBD" as take-off (a case for the
+engine alone: no time box takes it, so no walk step tries it); one line with a take-off beside one without; a
 standby line; a take-off typed after the lead changed.
 
 ## 7. Order, files, holders
@@ -99,4 +116,5 @@ files: chat 618's faster checks may split the longest ones (`histjump`, `changes
 - `HANDOFF.md` and `OUTSTANDING.md` wait for chat 618's word that its trim is live.
 
 ## 9. Where it stands (rewritten as it goes)
-28 Dec 26: planned, nothing built. The saved tests stand uncommitted in `src/lookback/` and `src/ui/zz-history-lines.test.tsx` (scratch: they move home or go).
+**The Opus read is in the plan (28 Dec 26):** nine finds, all taken: `D:/raptor-work/620/plan-opus-report.md`. It called the design sound. Astra's read is owed its answer here.
+28 Dec 26: planned, nothing built. Two tests stand red in their homes: `engine/storesback.test.ts`, `engine/briefleadblank.test.ts`. The saved tests stand uncommitted in `src/lookback/` and `src/ui/zz-history-lines.test.tsx` (scratch: they move home or go).
