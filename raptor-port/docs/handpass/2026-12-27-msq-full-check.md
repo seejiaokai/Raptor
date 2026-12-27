@@ -57,6 +57,8 @@ Finds sorted as they come; none mended without his word (D4613 (1)).
 - S3, made by A3 (Astra 1): where what he had picked is exactly what the Undo put back, the note calls it lost. Mend: count against what stands now.
 - S4, there before the fixes, new in this build (Opus 3): a pick made with the Approvals bar up counts as his visit to the other squadron, so its new bids read "New 0" later. Mend: write the visit only while the page shows.
 - S5, there before (Opus 3): a row put out of sight on Admin (Data opened over it) with one box typed: an Undo of that man drops it with no word.
+- Met again: S2 by Astra 2, S4 and S5 by Opus 2, S5 by Astra 2 too, "Give access" the same. Smaller, there before, for D: " A123" with a space is taken as A123 (Astra 2); an event added on 142 rings 149's for six seconds after a pick; two dates picked by Shift and an arrow on the Inputs or SANS calendar stay picked over the other squadron (Astra 2); after an archive the refused Undo says "Something else changed this after your action" where "Hunter is archived now" is written already (Fable); a man made a member, then archived, stops the Undo list, live too (Fable).
+- **GitHub, run 52102984647: red, 14 older tests,** all holding the old words after his own Undo (`msq-s2-rejudge4`, `-6`, `-7`, `msq-s2-u2-row`; D2730 Q13): turned by A3 on purpose, on his word alone (D4503). The host ran ten near files, not these four. Timing: 20 minutes from start to end; every unit part had a machine at once.
 - S6, made by A2, rare (security, Opus 1): D13 below.
 
 ## D. For his later list (the live app does the same, or rare and harmless)
