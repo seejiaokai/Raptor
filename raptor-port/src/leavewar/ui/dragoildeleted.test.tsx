@@ -17,10 +17,11 @@ import { awardsOnDay, clearRecordById, getState, loadWars, selectWar, setDayAwar
 import { setLwOnScreen } from '../state/screen'
 import { Matrix } from './Matrix'
 import { PHONE_QUERY } from './phone'
+import { resetAnswerTwin } from '../../ui/AskCard'
 
 useMsqWorld()
 const pointed = document.elementFromPoint
-afterEach(() => { cleanup(); setLwOnScreen(false); document.elementFromPoint = pointed })
+afterEach(() => { cleanup(); setLwOnScreen(false); document.elementFromPoint = pointed; resetAnswerTwin() })
 
 const RANGER = 'bane', PISTON = 'pump', DAYS = ['2026-07-14', '2026-07-15', '2026-07-16'] as const
 const el = (id: string) => screen.getByTestId(id)
@@ -200,5 +201,39 @@ describe('a bare day pressed after he had left (the walk of 28 Dec 26)', () => {
     expect(windows()).toBe(0)
     act(() => { expect(setDayAward(RANGER, GAP, 1, { note: 'again' })).toBeNull() })
     expect(windows(), 'nothing was pressed since').toBe(0)
+  })
+})
+
+/* THE NOTE'S UNDO PRESSED TWICE, FAST (the OIL walk of 28 Dec 26, C16: his design lesson 51). The note lies over the grid and goes at the first press,
+   so the second tap of a double tap fell on the day under it and opened someone else's window. */
+describe('the second tap on the note’s Undo', () => {
+  const AT = [700, 800] as const, UNDER = `cell-${PISTON}-2026-07-22`
+  const tap = async (id: string, kind: 'mouse' | 'touch', nth = 1, [x, y]: readonly [number, number] = AT) => {
+    const spot = { bubbles: true, cancelable: true, pointerId: kind === 'mouse' ? 1 : 7 + nth, pointerType: kind, isPrimary: true, button: 0, clientX: x, clientY: y }, at = el(id)
+    document.elementFromPoint = () => at
+    await act(async () => { at.dispatchEvent(new PointerEvent('pointerdown', spot)) })
+    await act(async () => { at.dispatchEvent(new PointerEvent('pointerup', spot)) })
+    await act(async () => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: kind === 'mouse' ? nth : 1, button: 0, clientX: x, clientY: y })) })
+  }
+  const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+  const undone = async (kind: 'mouse' | 'touch') => {
+    noted(); give()
+    await tap('oil-left-undo', kind)
+    expect([given(RANGER), given(PISTON)], 'the first press takes back the grant').toEqual([[0, 0, 0], [0, 0, 0]])
+    expect(screen.queryByTestId('oil-left-note')).toBeNull()
+  }
+
+  it.each(['mouse', 'touch'] as const)('opens nothing under it (%s), and the same place pressed later opens as ever', async kind => {
+    await undone(kind)
+    await wait(150); await tap(UNDER, kind, 2)
+    expect(screen.queryByTestId('bid-picker'), 'no one else’s day').toBeNull()
+    await wait(700); await tap(UNDER, kind)
+    expect(el('bid-picker')).toBeTruthy()
+  })
+
+  it('a press on another place at once is his own, and opens', async () => {
+    await undone('mouse')
+    await wait(150); await tap(UNDER, 'mouse', 1, [300, 200])
+    expect(el('bid-picker')).toBeTruthy()
   })
 })
