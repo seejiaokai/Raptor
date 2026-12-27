@@ -48,7 +48,7 @@ import { rowIdsOfKey } from '../engine/rowids'
 import { iuParts } from '../engine/keys'
 import { verSeq } from '../engine/verid'
 import { fmtHM } from '../engine/time'
-import { storesText } from '../engine/stores'
+import { STORE_CFG, storesText } from '../engine/stores'
 import { remarksTyped, tillShown } from '../engine/inputs'
 import { esc, escMsg, CURPAGE, SBDAY } from '../state/view'
 
@@ -120,6 +120,9 @@ export function valueWords(addr: string, v: any): string {
       if (j == null) return ''
       if (typeof j === 'string') return j
       if (Array.isArray(j)) return p === 'it' ? `${j.length} ${REPORTING_LABEL} line${j.length === 1 ? '' : 's'}` : p === 'tr' ? `${j.length} traffic` : j.filter(Boolean).join(', ')
+      /* a jet's stores by their names on the chips, as the change history says them ("2 TKS", never its hidden key "tk2"); one
+         since taken off the squadron's list has no name left, and is said by its key rather than not at all */
+      if (p === 'st') return [storesText(j), ...Object.keys(j).filter(k => k !== 'bombs' && j[k] && !STORE_CFG.some(([c]) => c === k))].filter(Boolean).join(', ')
       return Object.keys(j).filter(k => j[k]).map(k => j[k] === true ? k : `${k} ${j[k]}`).join(', ')
     } catch (_) {}
   }
