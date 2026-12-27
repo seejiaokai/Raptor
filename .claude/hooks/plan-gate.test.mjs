@@ -1,5 +1,5 @@
-// [PLAN-GATE], his D4640: the doors. A walker starts only on an order that a fresh helper has cleared, in this very version; a build in a risky
-// place past 40 lines only on such a plan. First the road, then its neighbours, each a way a chat that means well has gone, or a chat in a
+// [PLAN-GATE], his D4641: the door. A walker starts only on an order that a fresh helper has cleared, in this very version; writing is never held.
+// First the road, then its neighbours, each a way a chat that means well has gone, or a chat in a
 // hurry would go, tried together; then what happens when it cannot check. The rules by themselves: raptor-port/scripts/plan-gate.test.mjs.
 // Run: node --test .claude/hooks/plan-gate.test.mjs
 import { test } from 'node:test'
@@ -103,37 +103,27 @@ inWorld('n5 a saved copy written over, or cleaned away: refused, and `state` wri
 })
 
 /* ---------- a build in a risky place ---------- */
-const lines = (n, x = 'x') => Array.from({ length: n }, (_, i) => `${x}${i}`).join('\n')
-const project = (w) => {
-  mkdirSync(`${w.app}/.git`, { recursive: true }); const p = (f) => `${w.app}/raptor-port/src/${f}`; for (const f of ['state/perms.ts', 'state/auth.ts', 'state/store.ts', 'leavewar/state/store.ts', 'ui/x.ts']) w.put(p(f), 'old\n')
-  return { p, write: (f, n, x, more) => w.door('Write', { file_path: p(f).replace(/\//g, '\\'), content: `old\n${lines(n, x)}\n` }, more), edit: (f, old_string, new_string, more) => w.door('Edit', { file_path: p(f), old_string, new_string }, more) }
-}
 const BUILD = '# Build plan\n\n## 1. The rights\nChange `state/perms.ts` and store.ts so that D4590 holds.\n'
-inWorld('b1 a small fix goes unasked: up to 40 lines a chat, its helpers\' counted with its own; a test, a note, another chat\'s are not', async (w) => {
-  const { write, edit, p } = project(w); passes(await write('state/perms.ts', 25)); passes(await write('ui/x.ts', 500)); passes(await write('state/perms.test.ts', 500)); passes(await edit('state/auth.ts', 'old', lines(15), { agent_id: B }))
-  const why = refused(await edit('state/auth.ts', 'old', 'one more'), /written 40 lines[\s\S]*build <plan>/); assert.match(why, /state\/auth\.ts is a risky place \(sign-in/)
-  passes(await edit('state/auth.ts', 'old', 'one more', { session_id: 'another-chat' })); passes(await edit('state/auth.ts', 'not there at all', lines(90)))   // it will fail by itself
-  passes(await w.door('Write', { file_path: `${w.dir}/copy-without-git/raptor-port/src/state/perms.ts`, content: lines(99) })); assert.equal(p('x').includes('\\'), false)
+inWorld('b1 writing is never held: no edit in a risky place is looked at, however large, and none is counted', async (w) => {
+  const content = Array.from({ length: 300 }, (_, i) => `x${i}`).join('\n')
+  mkdirSync(`${w.app}/.git`, { recursive: true }); w.put(`${w.app}/raptor-port/src/state/perms.ts`, 'old')   // a working folder of the project
+  for (const tool of ['Write', 'Edit', 'MultiEdit']) passes(await w.door(tool, { file_path: `${w.app}/raptor-port/src/state/perms.ts`, content, old_string: 'old', new_string: content, edits: [] }))
+  assert.deepEqual(w.plans(), [])
 })
-inWorld('b2 one change of over 40 lines is no small fix; MultiEdit and a replacement everywhere are counted whole', async (w) => {
-  const { write, p } = project(w); refused(await write('state/perms.ts', 41)); writeFileSync(p('state/auth.ts'), lines(50, 'say old ')); refused(await w.door('Edit', { file_path: p('state/auth.ts'), old_string: 'old', new_string: 'new', replace_all: true }))
-  refused(await w.door('MultiEdit', { file_path: p('state/perms.ts'), edits: [{ old_string: 'old', new_string: lines(21) }, { old_string: 'x20', new_string: lines(21, 'y') }] })); assert.equal(w.plans().filter((l) => l.wrote).length, 0)
-})
-inWorld('b3 a cleared plan tied to the chat opens the files it names, for its helpers too, and no other; mended half-way it locks nobody out', async (w) => {
-  const { write } = project(w), f = w.file('plan.md', BUILD), no = async (...a) => { const r = await run2(w, ...a); assert.equal(r.code, 2); return r.out }
+inWorld('b2 only a cleared plan is tied, to its chat, with the risky files it names; a bare name that fits two ties neither', async (w) => {
+  for (const f of ['state/perms.ts', 'state/store.ts', 'leavewar/state/store.ts', 'ui/x.ts']) w.put(`${w.app}/raptor-port/src/${f}`, 'old\n')
+  const { run } = await import('../../raptor-port/scripts/plan-gate.mjs'), f = w.file('plan.md', BUILD), no = async (...a) => { const r = await run(a, w.where); assert.equal(r.code, 2); return r.out }
   assert.match(await no('build', f), /only a cleared plan/); await w.cleared(f)
-  const out = await go(w, 'build', f); assert.match(out, /state\/perms\.ts \(sign-in/); assert.match(out, /more than one risky file[^\n]*store\.ts/)
-  passes(await write('state/perms.ts', 300)); passes(await write('state/perms.ts', 300, 'y', { agent_id: B })); refused(await write('state/store.ts', 41), /does not name this file[^\n]*perms/); refused(await write('state/perms.ts', 41, 'x', { session_id: 'another-chat' }))
-  w.file('plan.md', `${BUILD}\nAnd auth.ts.`); passes(await write('state/perms.ts', 300, 'z')); assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.match(await no('build', f), /only a cleared plan/)
+  const out = await go(w, 'build', f); assert.match(out, /state\/perms\.ts \(sign-in/); assert.match(out, /more than one risky file[^\n]*store\.ts/); assert.deepEqual(w.last().files, ['raptor-port/src/state/perms.ts'])
+  w.file('plan.md', `${BUILD}\nAnd auth.ts.`); assert.match(await no('build', f), /only a cleared plan/)
   const none = w.file('none.md', '# Build plan\n\nThe words of the bell change (D4590), in ui/x.ts.\n'); await w.cleared(none, B); assert.match(await no('build', none), /names no risky file/)
 })
-const run2 = async (w, ...argv) => (await import('../../raptor-port/scripts/plan-gate.mjs')).run(argv, w.where)
 
 /* ---------- when it cannot check ---------- */
 inWorld('u1 his whole message "start it unchecked" lets by what this chat was refused since his message before; it is kept as NOT CHECKED', async (w) => {
-  const f = w.file('W1.md', PLAN), { write } = project(w); await go(w, 'check', f); const start = P.startWalker('W1', { copy: `${w.home}/plan-orders/${P.versionOf(PLAN)}.md` })
-  refused(await w.agent(start), /start it unchecked/); refused(await write('state/perms.ts', 90)); w.now += MIN; w.he('Start it unchecked.', 0); w.now += MIN
-  const o = await w.ask('Agent', { prompt: start }); assert.match(o.additionalContext, /NOT CHECKED/); assert.equal(w.started().at(-1).how, 'his word'); passes(await write('state/perms.ts', 90)); passes(await write('state/auth.ts', 90))
+  const f = w.file('W1.md', PLAN); await go(w, 'check', f); const start = P.startWalker('W1', { copy: `${w.home}/plan-orders/${P.versionOf(PLAN)}.md` })
+  refused(await w.agent(start), /start it unchecked/); w.now += MIN; w.he('Start it unchecked.', 0); w.now += MIN
+  const o = await w.ask('Agent', { prompt: start }); assert.match(o.additionalContext, /NOT CHECKED/); assert.equal(w.started().at(-1).how, 'his word')
   refused(await w.agent('You are walker 2. Press Undo.')); refused(await w.agent(start, { session_id: 'another-chat' }))   // he was not asked about these
   assert.match(await go(w, 'state', f), /Started [^\n]*NOT CHECKED, on his own word/); w.now += 25 * 60 * MIN; refused(await w.agent(start))
 })
@@ -145,10 +135,16 @@ inWorld('u3 a checker\'s report comes in by the same hook, and is sent back for 
   const [start] = startOf(await go(w, 'check', w.file('W1.md', PLAN))), hand = (...ls) => w.door('SubagentHandback', { message: ls.join('\n') }, { agent_id: A }); works(w, A, start)
   assert.match(await hand('All is well.'), /not delivered yet/); passes(await hand(...linesFor(w, P.checkerOf(start)), `CLEARS ${P.versionOf(PLAN)}`))
 })
+inWorld('u4a a version held only for what it left out is counted apart; one held by anybody for a wrong line is not', async (w) => {
+  const adds = 'U4 ADDS D3442 "Discard at an Undo closes only what that Undo would close": step 1, say also that the search box stays open', text = [PLAN, PLAN.replace('a remark', 'two remarks')], ids = ['ccccccc3', 'ddddddd4', 'eeeeeee5']
+  for (const [i, t] of text.entries()) { const f = w.file(`W${i}.md`, t), [start] = startOf(await go(w, 'check', f)); works(w, ids[i], start); assert.equal(back(w, ids[i], ...linesFor(w, P.checkerOf(start)), adds, `HOLDS ${P.versionOf(t)}: U4`), null)
+    if (i) { works(w, ids[2], start); assert.equal(back(w, ids[2], ...linesFor(w, P.checkerOf(start)), 'U3 BREAKS D4590 "A real new change on a squadron ends Redo there": step 2', `HOLDS ${P.versionOf(t)}: U3`), null) } }
+  assert.match(await go(w, 'score'), /held 2, 1 of them only for what it left out \(ADDS\)/)
+})
 inWorld('u4 `score` counts what was checked, held, started, refused, let by and called no walk', async (w) => {
   const f = w.file('W1.md', PLAN); refused(await w.agent(PLAN)); const [start] = startOf(await go(w, 'check', f)); works(w, A, start); back(w, A, ...linesFor(w, P.checkerOf(start)), `HOLDS ${P.versionOf(PLAN)}: the arrow names 149`); assert.equal(clears(w, A, start), null)
   passes(await w.agent(words(await go(w, 'state', f)))); passes(await w.cloud('Not a walk: a look at the guides'))
-  const out = await go(w, 'score'); for (const x of [/1 jobs with a walk/, /1 orders written for 1 versions of 1 files; cleared 1 versions, held 1/, /Walkers started: cleared 1\. Starts refused: 1 orders, 1 times \(Agent 1\)/, /W1\.md: the arrow names 149/, /No walk \(RemoteTrigger\): a look at the guides/]) assert.match(out, x)
+  const out = await go(w, 'score'); for (const x of [/1 jobs with a walk/, /1 orders written for 1 versions of 1 files; cleared 1 versions, held 1, 0 of them only for what it left out \(ADDS\)/, /Walkers started: cleared 1\. Starts refused: 1 orders, 1 times \(Agent 1\)/, /W1\.md: the arrow names 149/, /No walk \(RemoteTrigger\): a look at the guides/]) assert.match(out, x)
   assert.match(await go(w, 'score', '--days', '1'), /the last 1 days/)
 })
 test('u5 run by the app: a call that is none of its business says nothing, and neither does one it cannot read; a program that cannot load says NOT CHECKED', () => {

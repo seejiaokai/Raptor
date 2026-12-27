@@ -1,4 +1,4 @@
-// What the plan check's two test files share ([PLAN-GATE], his D4640): the rulings that three wrong answers of 27 Dec 26 went against, a plan
+// What the plan check's two test files share ([PLAN-GATE], his D4641): the rulings that three wrong answers of 27 Dec 26 went against, a plan
 // that names some of them, and a checker at work in the pretend PC of world.mjs.
 import assert from 'node:assert/strict'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'

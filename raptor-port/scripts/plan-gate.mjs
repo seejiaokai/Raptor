@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// THE PLAN GATE'S COMMANDS — [PLAN-GATE], his D4640. No walker starts on an order, and no risky build on a plan, until a fresh helper that did
-// not write it has cleared that very version against his rulings. A chat writes each walker's order as one file and has it checked here; the
+// THE PLAN GATE'S COMMANDS — [PLAN-GATE], his D4641. No walker starts on an order until a fresh helper that did not write it has cleared
+// that very version against his rulings. A chat writes each walker's order as one file and has it checked here; the
 // checker's report is read as it is handed back (`handed`, called by the guard .claude/hooks/plan-gate.mjs, which keeps the doors).
 // The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md.
 //   node raptor-port/scripts/plan-gate.mjs <command>
 //     check <file>...    a walk's files, in one call: saves each version, writes the checker's order (as few as hold them) and gives its start line
 //     state <file>...    where the file's version stands and which walkers started on it; once cleared, the words that start one: here, in
 //                        Claude's cloud, or Astra
-//     build <plan>       ties a cleared plan to this chat: the risky files it names may then be changed past the 40 lines of a small fix
+//     build <plan>       ties a cleared plan to this chat, with the risky files it names
 //     score [--days 14]  what was checked, held, started, refused and let by, and what it cost
 // Exit 0 done, 2 refused, 1 its own failure. The rules: plan-gate-lib.mjs; the disk: ask-gate-store.mjs (~/.claude/ask-gate, moved by
 // ASK_GATE_HOME: plans-<month>.jsonl and plan-orders/). Tests: plan-gate.test.mjs.
@@ -62,7 +62,7 @@ const COMMANDS = {
     }
     const lines = w.s.plans(), r = w.rulings(), live = r.units.filter((u) => u.kind === 'ruling')
     // an archived row counts here too: it alone may say which ruling took its place
-    const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows), changed = P.changersOf(rows)
+    const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), search = P.nearest(r.units), ties = P.tiesOf(rows), changed = P.changersOf(rows)
     for (const f of its.values()) {
       const state = P.standsOf(lines, f.v), base = P.baseOf(lines, f.v, f.file), since = base && P.changedSince(base.parts, f.parts, base.held)
       out.push(...told(w, f, state))
@@ -74,7 +74,7 @@ const COMMANDS = {
       const before = [...state.standing.map((l) => `Helper ${short(l.agent)} holds this very version: ${objection(w, l)}`), ...state.earlier.slice(-12).reverse().map((l) => `Helper ${short(l.agent)} held ${l.mark}: ${objection(w, l, 300)}`)]
       todo.push({
         v: f.v, name: f.name, copy: f.copy, of: f.parts.length, base: part && { v: base.v, copy: S.readText(base.copy) === null ? null : base.copy }, gone: part?.gone ?? [], moved: part?.moved ?? [], before,
-        skip: part ? f.parts.flatMap((_, i) => part.look.some((x) => x.i === i) ? [] : [i]) : [], parts: look.map(({ i, why }) => ({ ...f.parts[i], i, why, beside: P.beside(f.parts[i], { ties, has, search: r.rulings }) })),
+        skip: part ? f.parts.flatMap((_, i) => part.look.some((x) => x.i === i) ? [] : [i]) : [], parts: look.map(({ i, why }) => ({ ...f.parts[i], i, why, beside: P.beside(f.parts[i], { ties, has, search }) })),
       })
     }
     // a part's number is its place in its file, behind the files before it in the same order
@@ -121,13 +121,13 @@ const COMMANDS = {
     const days = +(o.days ?? 14), lines = w.s.plans().filter((l) => l.at >= w.now - days * DAY), of = (k) => lines.filter((l) => l[k]), n = (xs) => new Set(xs).size, name = new Map(w.s.plans().filter((l) => l.seen).map((l) => [l.seen, l.name]))
     const holds = of('says').filter((l) => l.says === 'HOLDS'), starts = of('started'), runs = [...new Map(of('says').filter((l) => l.order).map((l) => [`${l.agent} ${l.order}`, l])).values()].map((l) => costOf(w, l)).filter(Boolean)
     const mid = (xs) => [...xs].sort((a, z) => a - z)[xs.length >> 1] ?? 0, k = (x) => Math.round(x / 1000).toLocaleString('en'), by = (xs) => { const m = new Map(); for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1); return [...m].map(([x, c]) => `${x} ${c}`).join(', ') || 'none' }
-    const refused = of('refused'), edits = refused.filter((l) => l.refused === 'build'), walks = refused.filter((l) => l.refused !== 'build')
+    const refused = of('refused'), adds = n(holds.map((l) => l.v)) - n(holds.filter((l) => !l.adds).map((l) => l.v))
     return [
       `THE PLAN GATE, the last ${days} days, ${n(starts.map((l) => l.session))} jobs with a walk`,
-      `Checks: ${of('order').filter((l) => l.files).length} orders written for ${n(of('seen').map((l) => l.seen))} versions of ${n(of('seen').map((l) => l.file))} files; cleared ${n(of('says').filter((l) => P.standsOf(w.s.plans(), l.v).cleared).map((l) => l.v))} versions, held ${n(holds.map((l) => l.v))}; reports sent back ${of('back').length}`,
+      `Checks: ${of('order').filter((l) => l.files).length} orders written for ${n(of('seen').map((l) => l.seen))} versions of ${n(of('seen').map((l) => l.file))} files; cleared ${n(of('says').filter((l) => P.standsOf(w.s.plans(), l.v).cleared).map((l) => l.v))} versions, held ${n(holds.map((l) => l.v))}, ${adds} of them only for what it left out (ADDS); reports sent back ${of('back').length}`,
       `Checkers' runs: ${runs.length}, ${k(runs.reduce((a, r) => a + r.fresh, 0))} thousand tokens (what was read again from the cache not counted), half of them over ${k(mid(runs.map((r) => r.fresh)))} thousand and ${mid(runs.map((r) => r.minutes)).toFixed(1)} minutes`,
-      `Walkers started: ${by(starts.map((l) => l.how))}. Starts refused: ${n(walks.map((l) => l.refused))} orders, ${walks.length} times (${by(walks.map((l) => l.door))})`,
-      `Builds: ${of('tied').length} plans tied; ${n(edits.map((l) => l.session))} chats stopped past ${P.SMALL} lines; ${of('wrote').reduce((a, l) => a + l.wrote, 0)} lines written in risky places with no plan`,
+      `Walkers started: ${by(starts.map((l) => l.how))}. Starts refused: ${n(refused.map((l) => l.refused))} orders, ${refused.length} times (${by(refused.map((l) => l.door))})`,
+      `Builds: ${of('tied').length} plans tied`,
       `Said to be no walk: ${of('notwalk').length}. Broke inside: ${of('broke').length}`,
       ...(holds.length ? ['Held, and why:', ...holds.slice(-20).map((l) => `  ${name.get(l.v) ?? l.v}: ${cut(l.why, 240)}`)] : []), ...of('notwalk').slice(-10).map((l) => `  No walk (${l.door}): ${l.notwalk}`), ...of('broke').slice(-5).map((l) => `  Broke: ${l.broke}`),
     ].join('\n')

@@ -1,26 +1,23 @@
 #!/usr/bin/env node
-// PreToolUse hook — [PLAN-GATE], his D4640 (27 Dec 26: "go, build both, plans first then the report"). That day three correct behaviours came
-// back to him as faults, because the walk's order expected something else and nobody but its writer had held it against his rulings. So:
+// PreToolUse hook — [PLAN-GATE], his D4641 (27 Dec 26). That day three correct behaviours came back to him as faults, because the
+// walk's order expected something else and nobody but its writer had held it against his rulings. So:
 //  1. A WALKER starts only with the program's one sentence, on a saved copy (or a pushed commit) of an order that a fresh helper has CLEARED
 //     in that very version: a helper or a chat here, a task in Claude's cloud, where every task is a walk, and Astra by `codex exec`. A start
 //     that forgot the sentence is known by its own first words. One wrongly taken says `Not a walk: <what it is>` in its first line.
-//  2. AN EDIT IN A RISKY PLACE goes up to 40 lines a chat, its helpers' with its own; past that the file must be named by a cleared plan tied to
-//     the chat (`plan-gate.mjs build <plan>`).
-//  3. A CHECKER'S REPORT is read as it is handed back, and sent back once with what it lacks.
+//  2. A CHECKER'S REPORT is read as it is handed back, and sent back once with what it lacks.
 // It stands against haste, not bad faith. ANY ERROR lets the call through, says NOT CHECKED to the caller and is kept: it must never be what
 // stops all work, and never a quiet pass, for a walk with no *started* line in `state` is NOT CHECKED.
 // The rules: raptor-port/scripts/plan-gate-lib.mjs, the list of risky places among them; the commands and `handed`: plan-gate.mjs there. The
 // design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md. Tests: node --test .claude/hooks/plan-gate.test.mjs
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { readFileSync, realpathSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const EDITS = /^(?:Edit|Write|MultiEdit)$/, SHELLS = /^(?:Bash|PowerShell)$/, HERE = /^(?:Agent|mcp__ccd_session__start_session)$/, CLOUD = /^mcp__claude-code-remote__create_(?:session|trigger)$/
+const SHELLS = /^(?:Bash|PowerShell)$/, HERE = /^(?:Agent|mcp__ccd_session__start_session)$/, CLOUD = /^mcp__claude-code-remote__create_(?:session|trigger)$/
 const deny = (why) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: why } })
 const tell = (words) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: words } })
-const unchecked = (tool) => `NOT CHECKED: the plan check broke at this ${EDITS.test(tool) ? 'edit' : 'start'}. The call went on all the same: say so in your report.`
+const UNCHECKED = 'NOT CHECKED: the plan check broke at this start. The call went on all the same: say so in your report.'
 /** Most calls are none of its business: they are let go before anything else of the program is loaded. */
-const quiet = ({ tool_name: tool = '', tool_input: i } = {}) => SHELLS.test(tool) ? !/codex/.test(i?.command ?? '') : EDITS.test(tool) ? !/(?:raptor-port[\\/]+(?:src|scripts)|\.claude)[\\/]/.test(i?.file_path ?? '') || /\.md$/i.test(i.file_path) : tool !== 'RemoteTrigger' && tool !== 'SubagentHandback' && !HERE.test(tool) && !CLOUD.test(tool)
+const quiet = ({ tool_name: tool = '', tool_input: i } = {}) => SHELLS.test(tool) ? !/codex/.test(i?.command ?? '') : tool !== 'RemoteTrigger' && tool !== 'SubagentHandback' && !HERE.test(tool) && !CLOUD.test(tool)
 
 /** What the guard says to one call: the hook's output, or null for a call that goes through untouched. */
 export async function answer(input, given) {
@@ -33,18 +30,18 @@ export async function answer(input, given) {
     if (tool === 'SubagentHandback') { const why = G.handed(input, where); return why ? deny(why) : null }
     const w = { P, S, G, input, tool, given: input.tool_input ?? {}, session: input.session_id, now: where.now, where, s: S.store(where), cwd: input.cwd ?? '.' }
     w.root = S.rootOf(w.cwd) ?? S.rootOf(process.env.CLAUDE_PROJECT_DIR) ?? S.rootOf(fileURLToPath(import.meta.url))
-    return EDITS.test(tool) ? edit(w) : start(w)
+    return start(w)
   } catch (e) {
     // kept if it can be, under the version it was to start, so that `state` shows it
     try {
       const v = /plan-orders[\\/](V-[0-9a-f]{8})\.md/.exec(JSON.stringify(input.tool_input))?.[1], at = { door: tool, session: input.session_id }
       S.store(where).plan([...(v ? [{ started: v, how: 'broke', walker: P.walkerOf(input.tool_input?.prompt)?.name, ...at }] : []), { broke: `${tool}: ${String(e?.message ?? e).slice(0, 200)}`, ...at }])
     } catch { /* not even that */ }
-    return tell(unchecked(tool))
+    return tell(UNCHECKED)
   }
 }
 
-/* ---------- 1. a walker's start ---------- */
+/* ---------- a walker's start ---------- */
 const small = (w, p) => { try { return statSync(p).size < 2e6 ? w.S.readText(p) : null } catch { return null } }
 /** The orders this call hands to somebody: { text, file, always }. `always`: a walk whatever it says. */
 function ordersOf(w) {
@@ -97,35 +94,6 @@ function start(w) {
   }
   w.s.plan(all.map((x) => x.notwalk ? { notwalk: x.notwalk, ...at } : { started: x.v, walker: x.walker, how: x.his ? 'his word' : 'cleared', ...(x.his ? {} : { by: x.by }), ...at }))
   return all.some((x) => x.his) ? tell('NOT CHECKED: this walk starts on his own word, its order not cleared. Say so in its `Walk:` line.') : null
-}
-
-/* ---------- 2. an edit in a risky place ---------- */
-const lf = (t) => String(t ?? '').replace(/\r\n/g, '\n')
-/** How many lines this call writes; an edit whose words are not in the file writes none, for it fails by itself. */
-function written(w, file) {
-  const { P, given } = w, was = lf(small(w, file) ?? '')
-  if (w.tool === 'Write') return P.linesChanged(was, lf(given.content))
-  let now = was, n = 0
-  for (const e of w.tool === 'Edit' ? [given] : given.edits ?? []) {
-    const old = lf(e?.old_string), times = old ? now.split(old).length - 1 : 0, next = lf(e?.new_string)
-    if (old && !times) continue
-    n += P.linesChanged(old, next) * (e.replace_all ? times : 1)
-    now = old ? (e.replace_all ? now.replaceAll(old, () => next) : now.replace(old, () => next)) : next
-  }
-  return n
-}
-function edit(w) {
-  const { P, S, s, session } = w, file = resolve(w.cwd, w.given.file_path.replace(/\\/g, '/')).replace(/\\/g, '/'), root = S.rootOf(dirname(file)), rel = root ? file.slice(root.length + 1) : '', why = P.riskOf(rel)
-  // a copy that is no working folder of the project (an export for a trial) is nobody's build
-  if (!why || !existsSync(`${root}/.git`)) return null
-  const n = written(w, file)
-  if (!n) return null
-  const lines = s.plans(), mine = lines.filter((l) => l.session === session), tied = [...new Set(mine.filter((l) => l.tied).flatMap((l) => l.files))]
-  if (tied.includes(rel)) return null
-  const had = mine.filter((l) => l.wrote && !l.his).reduce((a, l) => a + l.wrote, 0), at = { file: rel, session, ...(w.input.agent_id ? { agent: w.input.agent_id } : {}) }, over = had + n > P.SMALL, his = over && hisWord(w, lines, 'build')
-  if (over && !his) { s.plan([{ refused: 'build', door: w.tool, ...at }]); return deny(P.notWritten({ rel, why, had, now: n, tied })) }
-  s.plan([{ wrote: n, ...(his ? { his: true } : {}), ...at }])
-  return null
 }
 
 // Run by the app, not brought in by a test: the whole path is compared, links followed, and on Windows whatever its letter case.

@@ -1,4 +1,4 @@
-// [PLAN-GATE], his D4640: no walker starts on an order, and no risky build on a plan, that no fresh helper has held against his rulings.
+// [PLAN-GATE], his D4641: no walker starts on an order that no fresh helper has held against his rulings.
 // The rules (plan-gate-lib.mjs) by themselves, then the commands and the hand-back (plan-gate.mjs) in a pretend PC (world.mjs): a chat, its
 // helpers' logs, and what they hand back. The rulings are the real ones that three wrong answers of 27 Dec 26 went against, cut short.
 // Run: node --test raptor-port/scripts/plan-gate.test.mjs
@@ -8,13 +8,14 @@ import { existsSync, readFileSync, readdirSync, utimesSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as P from './plan-gate-lib.mjs'
 import * as S from './ask-gate-store.mjs'
+import { search } from './ask-gate-lib.mjs'
 import { handed, run } from './plan-gate.mjs'
 import { MIN, SESSION } from './ask-gate-fixtures/world.mjs'
 import { PLAN, ROWS, back, clears, go, linesFor, orderFile, planWorld, startOf, works } from './ask-gate-fixtures/plan.mjs'
 
 /* ---------- a plan, and the rulings beside it ---------- */
 const rowsOf = Object.entries(ROWS).map(([id, body]) => ({ id, body })), ties = P.tiesOf(rowsOf), has = (d) => Object.hasOwn(ROWS, d)
-const beside = (part, more = {}) => P.beside(part, { ties, has, search: () => ['D3442', 'D4590'], ...more })
+const beside = (part, more = {}) => P.beside(part, { ties, has, search: () => [{ id: 'D3442', words: 'search boxes never count.' }, { id: 'D4590', words: 'ends Redo there' }], ...more })
 
 test('a plan is cut at its headings and its numbered scenarios; what stands under "Progress" is a part like any other', () => {
   assert.deepEqual(P.partsOf(PLAN).map((p) => `${p.name} ${p.title}`), ['U1 Walk order W1', 'U2 The world', 'U3 11. A new change ends Redo there · Saber', 'U4 15. Typed words in the way · Saber'])
@@ -28,7 +29,7 @@ test('every word of a plan stands in a part: a heading with nothing under it goe
 })
 test('beside a part: what it names, what hangs together with that, the nearest by words; an archived one it names is said to be so', () => {
   const [, , eleven, fifteen] = P.partsOf(PLAN)
-  assert.deepEqual(beside(eleven), { named: ['D4590'], tied: ['D4248'], many: [], found: ['D3442'], lost: [] })
+  assert.deepEqual(beside(eleven), { named: ['D4590'], tied: ['D4248'], many: [], found: [{ id: 'D3442', words: 'search boxes never count.' }], lost: [] })
   assert.deepEqual(beside(fifteen).tied, ['D3442'])
   assert.deepEqual(beside({ ids: ['D1', 'D4590'], text: '' }).lost, ['D1'])
 })
@@ -36,6 +37,31 @@ test('a ruling with more than ten ties lists them and owes a line for none; one 
   const hub = Array.from({ length: 11 }, (_, i) => `D${900 + i}`), all = new Set(['D50', 'D51', ...hub]), t = P.tiesOf([...hub.map((id) => ({ id, body: 'Narrows D50.' })), { id: 'D51', body: 'Narrows D900.' }])
   const b = P.beside({ ids: ['D50', 'D51'], text: '' }, { ties: t, has: (d) => all.has(d), search: () => [] })
   assert.deepEqual(b.many, [{ id: 'D50', ties: hub }]); assert.deepEqual(b.tied, ['D900'])
+})
+
+/* ---------- the search: a step's own words, and the best piece of a long ruling ---------- */
+test('a part is cut into its steps: a line of a list, a row of a table, a paragraph, each with the lines that carry it on', () => {
+  const t = ['**4. The bell** · Saber', '- Open the bell,', '  then press Escape.', '- Press Undo.', '', 'EXPECTED: the list closes.', 'Nothing else moves.', '', '| S12 | Press the clock | It opens |', '|---|---|---|', '| S13 | Press it again | It closes |', '1. Sign the four boxes.'].join('\n')
+  assert.deepEqual(P.stepsOf(t).map((x) => x.replace(/\s+/g, ' ')), ['**4. The bell** · Saber', '- Open the bell, then press Escape.', '- Press Undo.', 'EXPECTED: the list closes. Nothing else moves.', '| S12 | Press the clock | It opens |', '| S13 | Press it again | It closes |', '1. Sign the four boxes.'])
+})
+test('a ruling is cut into its bold rule, each numbered reading and each sentence; his words and where it lives are none of its pieces', () => {
+  assert.deepEqual(P.piecesOf('| D9 | 1 Dec 26 | *"yes to all"* | **The bell opens by a press. It shuts by Escape.** Readings: (1) the list keeps its place; (2) a question closes the list it came from. Told to him. | the bell page (D9) |'),
+    ['**The bell opens by a press.', 'It shuts by Escape.**', 'Readings:', '(1) the list keeps its place;', '(2) a question closes the list it came from.', 'Told to him.'])
+})
+// thirty short rulings that hold the step's words, each in another sentence, and one long one that says the thing itself in its twelfth reading
+const readings = Array.from({ length: 24 }, (_, i) => i === 11 ? '(12) Keep editing closes the menu or the bell\'s list the question came from' : `(${i + 1}) the leave line of month ${i + 1} keeps its colour, its hours and its credit when a man is posted to another desk`).join('; ')
+const LONG_ONE = { kind: 'ruling', id: 'D77', body: `| D77 | 1 Dec 26 | *"as written"* | **Card nine's readings of the leave line stand as written.** ${readings}. | the leave page |` }
+const crowd = Array.from({ length: 30 }, (_, i) => ({ kind: 'ruling', id: `D${100 + i}`, body: `| D${100 + i} | 1 Dec 26 | *"yes"* | **The bell's list stands over window ${i}.** A question is asked at page ${i}. Press the clock and it closes. Editing line ${i} keeps it. | the bell page |` }))
+const STEP = "- The question stands over the bell's list; press Keep editing: the question closes."
+test("a small numbered point deep in a long ruling is found by a step's own words, and shown by the words that found it", () => {
+  const near = P.nearest([...crowd, LONG_ONE])(STEP)
+  assert.equal(near[0].id, 'D77'); assert.match(near[0].words, /^\(12\) Keep editing closes the menu/)
+  assert.ok(search([...crowd, LONG_ONE]).rulings(STEP).indexOf('D77') >= P.FOUND, 'the row weighed whole finds it too: this test proves nothing')
+})
+test('beside a part stand the nearest of every step of it, so that one step does not go without for the words of the others', () => {
+  const others = Array.from({ length: 9 }, (_, i) => `- Post the man of month ${i + 1} to another desk: his leave line keeps its hours.`), leave = Array.from({ length: 12 }, (_, i) => ({ kind: 'ruling', id: `D${200 + i}`, body: `| D${200 + i} | 1 Dec 26 | *"yes"* | **A leave line of a man posted to another desk keeps its hours in month ${i}.** | the leave page |` }))
+  const lone = { kind: 'ruling', id: 'D88', body: '| D88 | 1 Dec 26 | *"yes"* | **Keep editing closes a question.** | the bell page |' }, rest = Array.from({ length: 90 }, (_, i) => ({ kind: 'ruling', id: `D${300 + i}`, body: `| D${300 + i} | 1 Dec 26 | *"yes"* | **The clock opens window ${i} on a tap.** | the clock page |` })), units = [...leave, ...rest, lone], text = [...others, STEP].join('\n'), found = P.beside({ ids: [], text }, { ties: new Map(), has: () => true, search: P.nearest(units) }).found
+  assert.ok(found.some((x) => x.id === 'D88'), found.map((x) => x.id).join()); assert.ok(P.nearest(units)(text).findIndex((x) => x.id === 'D88') >= P.FOUND, 'all its words find it too: this test proves nothing'); assert.ok(found.length <= P.FOUND + 10 * P.EACH, String(found.length))
 })
 
 /* ---------- a version, and what changed since another ---------- */
@@ -67,12 +93,13 @@ test('the order: its own mark on its first and its last line, each part whole, e
   assert.equal(o.text.split('For steps elsewhere the grey arrow names').length, 2)   // once, whole
   assert.match(o.text, /#### D4248[^\n]*tied to D4590/); assert.match(o.text, /#### D4248[\s\S]{0,200}Changed by D4590/)
   assert.deepEqual(o.owed, { U3: ['D4590', 'D4248'], U4: ['D3413', 'D3442'] })
+  assert.match(o.text, /- D3442: the rule of D3442 Found by: "search boxes never count\."/)   // found by a small point: its rule alone would not show why
   assert.equal(written().mark, o.mark)   // the same look asked for twice is one order
 })
 test('the order says what the design has it say: presses first, conditions, the ruling wins, an order that points elsewhere is held, and the app\'s own form at its end', () => {
   const { text } = written()
-  for (const x of ['**You are that helper.**', '**The presses, before what is expected.**', '**Each ruling beside the part, named and tied alike.**', 'A condition neither shows is not met by a likely guess: that is PRESS.', 'the ruling wins', 'sends its walker to another file for a scenario or an expected answer: HOLDS',
-    'One BREAKS or PRESS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.', 'FINDS: none', `node "${CMD}" near`, `C:/store/plan-orders/${V}.md`]) assert.ok(text.includes(x), x)
+  for (const x of ['**You are that helper.**', '1. **The presses, before what is expected.**', '2. **What each press does in all, still before what is expected.** From every ruling beside the part, whichever step brought it there, and from one search by the thing itself (', ' with the control, the window open and the press): what closes, opens, asks, saves, moves or is refused on screen at this press? Write it down press by press. Only then read what the order expects. Where the order leaves out an effect that its walker would see and could take for a fault, that is ADDS. What no walker could take for a fault is not written: a plan need not tell all the app does.', '3. **Each ruling', '4. **Its conditions.**', '5. **Only then the expected answer:**', '6. Search once yourself', '`U3 ADDS D100 "<six or more of the ruling\'s words>": step 5, say also that …`', 'behind AGREES, BREAKS and ADDS', '**Each ruling beside the part, named and tied alike.**', 'A condition neither shows is not met by a likely guess: that is PRESS.', 'the ruling wins', 'sends its walker to another file for a scenario or an expected answer: HOLDS',
+    'One BREAKS, PRESS or ADDS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.', 'FINDS: none', `node "${CMD}" near`, `C:/store/plan-orders/${V}.md`]) assert.ok(text.includes(x), x)
 })
 test('the order of a later version holds the parts to look at alone, names what was taken away or moved, and what was held before', () => {
   const all = P.partsOf(PLAN), o = written([filed({ base: { v: 'V-00000001', copy: null }, gone: ['The setup'], moved: ['The world'], before: ['Helper aaaaaaa held V-00000001: "steps 2 to 6"'], parts: [{ ...all[2], i: 2, why: 'changed', beside: beside(all[2]) }] })])
@@ -136,6 +163,15 @@ test('one BREAKS or PRESS holds the file, whatever its last line says, with or w
   assert.equal(read(...GOOD, press).words[0].says, 'HOLDS')   // no last line at all: still held
   const c = read(...GOOD, `CLEARS ${V}, once step 2 is mended`); assert.equal(c.problems.length, 1); assert.ok(c.words[0].lacks.length)
   assert.equal(read(...GOOD, `HOLDS ${V}: it sends its walker elsewhere`, `CLEARS ${V}`).words[0].says, 'HOLDS')
+})
+test('an ADDS holds the file, meets the line owed for that ruling, and its words are held against it like the others', () => {
+  const adds = 'U4 ADDS D3442 "Discard at an Undo closes only what that Undo would close": step 1, say also that the search box stays open', w = clean(read(...GOOD.slice(0, 3), adds, `CLEARS ${V}`))
+  assert.equal(w.says, 'HOLDS'); assert.deepEqual(w.held, [3]); assert.match(w.why, /the search box stays open/); assert.equal(w.adds, true)
+  assert.equal(clean(read(GOOD[0], GOOD[1], 'U4 BREAKS D3413 "the Input window asks at one change": step 1', adds, `HOLDS ${V}: U4`)).adds, false)   // held for a wrong line as well
+  assert.equal(clean(read(...GOOD, `HOLDS ${V}: it sends its walker elsewhere`)).adds, false)
+  const lacks = (l) => read(...GOOD, l, `HOLDS ${V}: U4`).problems.join('\n')
+  assert.match(lacks(adds.replace('closes only', 'always closes')), /U4 ADDS D3442[^\n]*does not stand/); assert.match(lacks('U4 ADDS D3442 "never count": step 1, say so'), /U4 ADDS D3442[^\n]*six words/)
+  assert.match(lacks('U4 ADDS: step 1, say also that the bell rings'), /U4 ADDS[^\n]*which ruling/)   // what no ruling adds is a guess
 })
 test('a report on two files: what one lacks is not held against the other, and a part that was not given may still be spoken of', () => {
   const two = { ...O, files: [{ v: V, first: 0, of: 4, given: [2], skip: [0, 1, 3] }, { v: 'V-00000002', first: 4, of: 2, given: [0, 1], skip: [] }], owed: { U3: ['D4590'], U5: ['D3442'] } }
@@ -224,12 +260,11 @@ test('all the words of a cloud task are read, wherever they stand', () => {
   const body = { name: 'Cloud walk 1', job_config: { ccr: { session_context: { model: 'x', append_system_prompt: 'Press Undo twice.' }, events: [{ data: { message: { role: 'user', content: 'One.' } } }, { data: { message: { content: [{ type: 'text', text: 'Two.' }] } } }] } } }
   assert.equal(P.cloudWords(body), 'Press Undo twice.\nOne.\nTwo.'); assert.equal(P.cloudWords({ enabled: false }), '')
 })
-test('a risky place is known by its path, a test in it is none; lines are counted once, a moved one not at all', () => {
+test('a risky place is known by its path, a test in it is none', () => {
   const s = 'raptor-port/src/'
   for (const [f, why] of [['state/perms.ts', /permissions/], ['state/roster-add.ts', /permissions/], ['storage/any/new.ts', /saved/], ['engine/oilev.ts', /OIL/], ['leavewar/state/store.ts', /saved/], ['tracker/app/core.js', /saved/]]) assert.match(P.riskOf(s + f) ?? '', why, f)
   assert.match(P.riskOf('.claude/hooks/push-guard.mjs'), /guards/); assert.match(P.riskOf('raptor-port/scripts/plan-gate-lib.mjs'), /guards/)
   for (const f of [`${s}state/perms.test.ts`, `${s}state/view.ts`, `${s}ui/html.ts`, 'raptor-port/docs/file-map.md', '.claude/hooks/push-guard.test.mjs', `${s}xstate/perms.ts`, 'other/raptor-port/src/state/perms.ts']) assert.equal(P.riskOf(f), null, f)
-  assert.equal(P.linesChanged('a\nb\nc', 'a\nx\ny\nc'), 2); assert.equal(P.linesChanged('a\nb\nc', 'c'), 2); assert.equal(P.linesChanged('a\n\nb', 'b\n  a\n\n\n'), 0); assert.equal(P.linesChanged(null, 'a\na'), 2)
 })
 test('the files a plan names: by a path, by the end of one, by a bare name that fits one alone, and one yet to be made', () => {
   const all = ['raptor-port/src/state/store.ts', 'raptor-port/src/leavewar/state/store.ts', 'raptor-port/src/state/perms.ts', '.claude/hooks/push-guard.mjs'], n = (t) => P.filesNamed(t, all)
