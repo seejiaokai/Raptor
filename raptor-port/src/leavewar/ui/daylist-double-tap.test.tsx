@@ -105,7 +105,7 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
     tap(button('Bank', 'delete'), 300, 700, kind)
     busy = 0
     expect([has('daylist'), has('bid-picker')], 'the one-day window came in its place').toEqual([false, true])
-    await wait(350)
+    await wait(100)
     tap(el('bid-CCL'), 302, 701, kind)
     expect(onDay()).toEqual(['refused Dentist'])
     expect(has('bid-picker'), 'and the window is still there').toBe(true)
@@ -163,7 +163,7 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
     busy = 0
     expect(has('daylist'), 'the list came').toBe(true)
     const bid = recordsAt(R, D).find(r => r.kind === 'request')!
-    await wait(350)
+    await wait(100)
     tap(el(`dl-clear-${bid.id}`))
     expect(recordsAt(R, D)).toContainEqual(bid)
   })
