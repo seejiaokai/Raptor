@@ -389,39 +389,52 @@ inWorld('a word that proves nothing: the one that wrote the file, a copy of the 
   works(w, 'ccccccc3', `Mend the plan, then: ${start}`); back(w, 'ccccccc3', ...said); back(w, 'ddddddd4', ...said)
   const out = await go(w, 'state', f); assert.match(out, /NOT CHECKED/); for (const x of [/aaaaaaa does not count[^\n]*wrote/, /bbbbbbb does not count[^\n]*copy/, /ccccccc does not count[^\n]*first instruction/, /ddddddd does not count[^\n]*log/]) assert.match(out, x)
 })
-/* a report that no guard saw: the helper's own log is the proof */
-const wholly = (w, start, ...more) => [...linesFor(w, P.checkerOf(start)), ...more], said = (w) => w.plans().filter((l) => l.says)
-inWorld('a checker that ends with last words alone, having no hand-back: `state` takes them in from its log, once, by the same rules; so does a hand-back that no guard saw', async (w) => {
-  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); works(w, A, start); assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.deepEqual(said(w), [])   // at work still
-  ends(w, A, wholly(w, start, `HOLDS ${V}: step 11`)); assert.match(await go(w, 'state', f), /HELD by helper aaaaaaa[^]*step 11[^]*its whole report/); await go(w, 'state', f); await go(w, 'check', f); assert.equal(said(w).length, 1); assert.ok(said(w)[0].last)
-  works(w, B, start); ends(w, B, wholly(w, start, `CLEARS ${V}`), { tool: 'toolu_1' }); assert.match(await go(w, 'state', f), /HELD/); ends(w, A, wholly(w, start, `CLEARS ${V}`)); assert.match(await go(w, 'state', f), /CLEARED by helper bbbbbbb and aaaaaaa/); assert.equal(said(w).length, 3)
-  // what the guard has seen is not taken in again: kept, or sent back
-  const two = w.file('W2.md', PLAN.replace('REST', 'rest')), [next] = startOf(await go(w, 'check', two)), hand = (id, tool, ...ls) => { ends(w, id, ls, { tool }); return handed(w.input('SubagentHandback', { message: ls.join('\n') }, { agent_id: id, tool_use_id: tool }), w.where) }, n = said(w).length
-  works(w, 'ccccccc3', next); assert.match(hand('ccccccc3', 'toolu_2', 'All is well.'), /not delivered/); await go(w, 'state', two); assert.equal(said(w).length, n); assert.equal(hand('ccccccc3', 'toolu_3', ...wholly(w, next), `CLEARS ${P.versionOf(PLAN.replace('REST', 'rest'), 'none')}`), null); assert.match(await go(w, 'state', two), /CLEARED/); assert.equal(said(w).length, n + 1)
-  works(w, 'ddddddd4', next); ends(w, 'ddddddd4', [...wholly(w, next), `CLEARS ${P.versionOf(PLAN.replace('REST', 'rest'), 'none')}`], { tool: 'toolu_4' }); back(w, 'ddddddd4', ...wholly(w, next), `CLEARS ${P.versionOf(PLAN.replace('REST', 'rest'), 'none')}`); await go(w, 'state', two); assert.equal(said(w).length, n + 2)   // an app that names no call to the guard
+/* a report that no guard heard: it may have been an objection, so it holds; no log clears */
+const wholly = (w, start, ...more) => [...linesFor(w, P.checkerOf(start)), ...more], said = (w) => w.plans().filter((l) => l.says), first = async (w, f) => (await go(w, 'state', f)).split('\n')[0], C = 'ccccccc3'
+const logOf = (w, id, session = SESSION) => `${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, two = async (w, ...ids) => { const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); for (const id of ids) assert.equal(clears(w, id, start), null); return { f, start, yes: wholly(w, start, `CLEARS ${V}`), no: wholly(w, start, `HOLDS ${V}: step 11`) } }
+inWorld('a checker at work still, one that ended with words of its own, one whose hand-back no guard heard: each holds, whatever it said, and nothing is kept from a log; its own report, heard, lifts that', async (w) => {
+  const { f, start, yes, no } = await two(w, A); assert.match(await first(w, f), /CLEARED/); works(w, B, start); assert.match(await go(w, 'state', f), /NOT CHECKED, HELD by helper bbbbbbb\.[^]*at work still[^]*hand its whole report back/)
+  for (const how of [{}, { tool: 't1' }]) for (const words of [yes, no]) { ends(w, B, words, how); assert.match(await first(w, f), /HELD by helper bbbbbbb/) } assert.deepEqual(said(w).map((l) => l.agent), [A])
+  assert.equal(back(w, B, ...yes), null); assert.match(await first(w, f), /CLEARED by helper aaaaaaa and bbbbbbb/)
+  // written to once more: a report on anything, unheard, holds anew; a heard one that gives no word on it does not lift that, the whole report does
+  ends(w, B, ['The second step expects the wrong answer.'], { tool: 't2' }); assert.match(await first(w, f), /HELD by helper bbbbbbb/); assert.equal(back(w, B, 'On page two.'), null); assert.match(await first(w, f), /HELD by helper bbbbbbb/); assert.equal(back(w, B, ...yes), null); assert.match(await first(w, f), /CLEARED/)
+  // so does one that ends with words of its own behind a report that was heard, as a helper does whose last wait runs out: they may be a correction
+  ends(w, B, ['One correction to my report: step 11 is wrong.']); assert.match(await first(w, f), /HELD by helper bbbbbbb/); assert.equal(back(w, B, ...yes), null); assert.match(await first(w, f), /CLEARED/)
+  // one that was heard, and one that was sent back, hold nothing by themselves; an app that names no call to the guard is taken at the number of its reports
+  assert.equal(back(w, A, 'On page two.'), null); works(w, C, start); assert.match(back(w, C, 'All is well.'), /not delivered/); assert.match(await first(w, f), /HELD by helper ccccccc/); assert.equal(back(w, C, ...yes), null); assert.match(await first(w, f), /CLEARED/)
+  const D = 'ddddddd4', by = (message) => handed(w.input('SubagentHandback', { message }, { agent_id: D }), w.where); works(w, D, start); ends(w, D, yes, { tool: 't4' }); assert.equal(by(yes.join('\n')), null); assert.match(await first(w, f), /CLEARED/); ends(w, D, no); assert.match(await first(w, f), /HELD by helper ddddddd/); works(w, D, start); ends(w, D, yes, { tool: 't6' }); assert.equal(by(yes.join('\n')), null); ends(w, D, no, { tool: 't5' }); assert.match(await first(w, f), /HELD by helper ddddddd/)
 })
-inWorld('last words prove no more than a hand-back: what they lack is told and nothing is sent back; the writer of the file, a copy of the chat, a helper not started with the sentence, an order not read whole do not clear', async (w) => {
-  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), all = wholly(w, start, `CLEARS ${V}`)
-  works(w, A, start); ends(w, A, all.filter((l) => !/D4248/.test(l))); assert.match(await go(w, 'state', f), /NOT CHECKED[^]*aaaaaaa does not count[^\n]*U3: no line for D4248/); assert.deepEqual(w.plans().filter((l) => l.back), []); assert.equal(existsSync(`${w.home}/handback`), false)
-  works(w, B, start, { wrote: [f] }); ends(w, B, all); works(w, 'ccccccc3', start, { type: 'fork' }); ends(w, 'ccccccc3', all); works(w, 'ddddddd4', `Mend the plan, then: ${start}`); ends(w, 'ddddddd4', all); works(w, 'eeeeeee5', start, { shows: ['first'] }); ends(w, 'eeeeeee5', all)
-  const out = await go(w, 'state', f); assert.match(out, /NOT CHECKED/); for (const x of [/bbbbbbb does not count[^\n]*wrote/, /ccccccc does not count[^\n]*copy/, /ddddddd does not count[^\n]*first instruction/, /eeeeeee does not count[^\n]*first and the last line/]) assert.match(out, x)
+inWorld('two unheard reports, and one heard between them: the one behind it holds; the same call standing twice in a log is one report', async (w) => {
+  const { f, start, yes, no } = await two(w, A); works(w, B, start); ends(w, B, no, { tool: 't1' }); assert.equal(back(w, B, ...yes), null); assert.match(await first(w, f), /CLEARED/); const all = readFileSync(logOf(w, B), 'utf8'); appendFileSync(logOf(w, B), all); assert.match(await first(w, f), /CLEARED/)
+  ends(w, B, yes, { tool: 't2' }); assert.match(await first(w, f), /HELD by helper bbbbbbb/)
 })
-inWorld('held by last words alone and mended at once: `check` takes them in for the version before too, so that only what changed is looked at again, and is shown what was held', async (w) => {
-  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); works(w, A, start); ends(w, A, wholly(w, start, 'U3 BREAKS D4590 "A real new change on a squadron ends Redo there": step 11', `HOLDS ${V}: step 11`))
-  const out = await go(w, 'check', w.file('W1.md', PLAN.replace('grey, "Nothing', 'grey and "Nothing'))); assert.match(out, /1 of its 4 parts/); assert.match(readFileSync(orderFile(startOf(out)[0]), 'utf8'), /Helper aaaaaaa held V-[^\n]*step 11/)
+inWorld('it is found whoever asked: a second chat given the same order, one in another folder, a chat that is itself the checker; it holds for every chat, in `check` and `build` too', async (w) => {
+  const { f, start, no } = await two(w, A), other = { ...w.where, session: 'second' }; assert.deepEqual(startOf((await run(['check', f], other)).out), []); works(w, B, start, { session: 'second' }); ends(w, B, no, { session: 'second', tool: 't1' }); for (const at of [w.where, other]) assert.match((await run(['state', f], at)).out, /HELD by helper bbbbbbb/)
+  rmSync(`${w.projects}/p/second`, { recursive: true }); assert.match(await first(w, f), /CLEARED/); w.put(`${w.projects}/q/cafe-01.jsonl`, [{ type: 'queue-operation' }, { type: 'user', message: { role: 'user', content: start } }].map((l) => JSON.stringify(l) + '\n').join('')); assert.match(await go(w, 'check', f), /HELD by helper cafe-01/)
 })
-inWorld('a log cut short, one of another kind, one older than the order, a folder in its place: each is passed by, and nothing breaks', async (w) => {
-  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), dir = `${w.projects}/p/${SESSION}/subagents`, all = wholly(w, start, `CLEARS ${V}`), log = (id) => `${dir}/agent-${id}.jsonl`
-  works(w, A, start); ends(w, A, all); truncateSync(log(A), readFileSync(log(A)).length - 9); works(w, B, start); ends(w, B, all); appendFileSync(log(B), '{"type":"assistant","message":{"content":[{"type":"text","text":"HOLDS')
-  works(w, 'ccccccc3', 'Count the buttons.'); ends(w, 'ccccccc3', [`CLEARS ${V}`]); works(w, 'ddddddd4', start); ends(w, 'ddddddd4', all); utimesSync(log('ddddddd4'), w.now / 1000 - 60, w.now / 1000 - 60); mkdirSync(log('eeeeeee5'))
-  assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.deepEqual(said(w), []); assert.deepEqual(w.plans().filter((l) => l.broke), [])
-  assert.deepEqual([S.lastWords(log(A)), S.lastWords(log(B))], [null, null]); assert.equal(S.lastWords(log('ccccccc3')).text, `CLEARS ${V}`)
-  // one message in several lines, as the app keeps it; what it said between two tools is no report
-  const say = (text, stop_reason, id = 'm9') => appendFileSync(log('ccccccc3'), `${JSON.stringify({ type: 'assistant', message: { id, role: 'assistant', content: [text ? { type: 'text', text } : { type: 'thinking', thinking: 'x' }], stop_reason } })}\n`); say('', 'end_turn'); say('One.', 'end_turn'); say('Two.', 'end_turn'); say('On I go.', 'tool_use', 'm10'); assert.deepEqual(S.lastWords(log('ccccccc3')), { text: 'One.\nTwo.', last: 'm9' })
+inWorld('of two files in one order, the unheard report holds both; a word heard on one leaves the other held; one that was never handed out is nobody\'s', async (w) => {
+  const a = w.file('W1.md', PLAN), b = w.file('W2.md', PLAN.replace('REST', 'rest')), c = w.file('W3.md', PLAN.replace('REST', 'wait')), v2 = P.versionOf(readFileSync(b, 'utf8'), 'none'), [s] = startOf(await go(w, 'check', a, b)); assert.equal(clears(w, A, s), null); assert.equal(clears(w, A, startOf(await go(w, 'check', c))[0]), null)
+  works(w, B, s); ends(w, B, ['x'], { tool: 't1' }); for (const f of [a, b]) assert.match(await first(w, f), /HELD by helper bbbbbbb/); assert.match(await first(w, c), /CLEARED/)
+  const all = wholly(w, s); assert.match(back(w, B, ...all, `CLEARS ${V}`), /no word on V-/); assert.equal(back(w, B, ...all, `CLEARS ${V}`), null); assert.match(await first(w, a), /CLEARED/); assert.match(await first(w, b), /HELD by helper bbbbbbb/); assert.equal(back(w, B, ...all, `CLEARS ${V}`, `CLEARS ${v2}`), null); assert.match(await first(w, b), /CLEARED/)
 })
-inWorld('the chat that took the work over: the checker it started itself on an order the first chat had written is taken in too', async (w) => {
-  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); w.put(`${w.projects}/p/second.jsonl`, ''); works(w, A, start, { session: 'second' }); ends(w, A, wholly(w, start, `CLEARS ${V}`), { session: 'second' })
-  assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.match((await run(['state', f], { ...w.where, now: w.now, session: 'second' })).out, /CLEARED/)
+inWorld('mended after an unheard report: the next version is read whole, by anybody, and is free; not one its helper was told to read, though it never opened that order', async (w) => {
+  const { f, start } = await two(w, A); works(w, B, start); ends(w, B, ['x'], { tool: 't1' }); w.file('W1.md', PLAN.replace('a remark', 'two remarks')); const out = await go(w, 'check', f), [next] = startOf(out); assert.match(out, /W1\.md \(whole\)/); assert.equal(clears(w, C, next), null); assert.match(await first(w, f), /CLEARED by helper ccccccc/)
+  appendFileSync(logOf(w, B), JSON.stringify({ type: 'user', isMeta: true, message: { role: 'user', content: `The coordinator sent a message while you were working:\n${next}` } }) + '\n'); assert.match(await first(w, f), /HELD by helper bbbbbbb/); works(w, B, next); assert.equal(back(w, B, ...wholly(w, next, `CLEARS ${P.versionOf(readFileSync(f, 'utf8'), 'none')}`)), null); assert.match(await first(w, f), /CLEARED/)
+})
+inWorld('`check` while a checker is at work gives the same order again, with no word of that in it', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); works(w, B, start); assert.deepEqual(startOf(await go(w, 'check', f)), [start]); assert.doesNotMatch(readFileSync(orderFile(start), 'utf8'), /bbbbbbb/)
+})
+inWorld('a line of a checker\'s log that is not whole may have been its report: it holds till the helper\'s next word; so does one being written now', async (w) => {
+  const { f, start, yes } = await two(w, B); appendFileSync(logOf(w, B), '{"type":"assistant","message":{"content":[{"type":"te'); assert.match(await first(w, f), /HELD by helper bbbbbbb/); appendFileSync(logOf(w, B), '\n'); assert.equal(back(w, B, ...yes), null); assert.match(await first(w, f), /CLEARED/)
+  // the end of one line lost, and the next written straight behind it
+  appendFileSync(logOf(w, B), '{"type":"assistant","message":{"content":[{"name":"SubagentHandback",{"type":"user"}\n'); assert.match(await first(w, f), /HELD by helper bbbbbbb/)
+})
+inWorld('nobody else holds: a helper with other first words that opened the order, a log older than it, one of another file\'s checker, a folder in a log\'s place, a folder nobody can list', async (w) => {
+  const { f, start } = await two(w, A); works(w, B, `Not a walk: a read\nRead ${orderFile(start)}`); ends(w, B, [readFileSync(orderFile(start), 'utf8')]); works(w, C, start); ends(w, C, ['x'], { tool: 't1' }); utimesSync(logOf(w, C), w.now / 1000 - 60, w.now / 1000 - 60)
+  works(w, 'ddddddd4', startOf(await go(w, 'check', w.file('W2.md', PLAN.replace('REST', 'rest'))))[0]); mkdirSync(logOf(w, 'eeeeeee5')); w.put(`${w.projects}/a-file`, 'x'); assert.match(await first(w, f), /CLEARED/); assert.deepEqual(w.plans().filter((l) => l.broke), [])
+})
+inWorld('an objection under a mark that is none of its order\'s holds every file of that order, till the helper says which', async (w) => {
+  const { f, start, yes } = await two(w, A), wrong = wholly(w, start, `HOLDS ${V.slice(0, -1)}${V.endsWith('0') ? 1 : 0}: step 11`); assert.match(back(w, A, ...wrong), /no file of your order has that mark/); assert.match(await go(w, 'state', f), /HELD by helper aaaaaaa[^]*step 11/); assert.equal(back(w, A, ...yes), null); assert.match(await first(w, f), /CLEARED/)
 })
 inWorld('a quotation from another ruling that once had the same number does not stand: only what the order itself showed of it, and its row in force', async (w) => {
   const g = projectOf(w), FILE = '.claude/decisions-full/arrow.md', live = '| D8002 | 1 Dec 26 | *"keep it grey"* | **The arrow stays grey while the bell is open, whatever is pressed.** | a page |\n', gone = '| D8002 | 2 Dec 26 | *"give it a name"* | **— REPLACED BY D8005.** **The arrow names a squadron while the bell is open.** | a page |\n'
@@ -455,6 +468,8 @@ inWorld('two rulings under one number: when the second comes to this build, the 
 inWorld('an order that was pushed keeps its words for the cloud when its branch has moved on: they name the commit that holds it', async (w) => {
   const g = projectOf(w), f = w.file('W1.md', PLAN), at = 'refs/remotes/origin/claude/orders', sha = g.save({ 'orders/W1.md': PLAN }); g.git('update-ref', at, g.save({ 'orders/W1.md': `${PLAN}more\n` })); assert.ok((await go(w, 'state', f)).includes(P.startWalker('W1', { commit: sha, path: 'orders/W1.md' })))
   g.git('update-ref', at, 'main'); assert.doesNotMatch(await go(w, 'state', f), /git show/)   // on no pushed branch any more
+  // pushed long ago, written over, and put back in these days: the commit that took it away names it too, and holds it no longer
+  const now = w.now; w.now -= 20 * 24 * 60 * MIN; g.on('claude/long', 'main'); g.save({ 'orders/W1.md': PLAN }); w.now = now; g.save({ 'orders/W1.md': `${PLAN}more\n` }); const again = g.save({ 'orders/W1.md': PLAN }); g.git('update-ref', at, g.save({ 'orders/W1.md': `${PLAN}more again\n` })); g.on('claude/rights'); assert.ok((await go(w, 'state', f)).includes(P.startWalker('W1', { commit: again, path: 'orders/W1.md' })))
 })
 inWorld('any other helper\'s report is nobody\'s business here; nor is a checker\'s later word on another matter', async (w) => {
   works(w, A, 'Your order: count the buttons.'); assert.equal(back(w, A, 'Seven buttons.', 'FINDS: none'), null); assert.deepEqual(w.plans(), [])
@@ -619,8 +634,12 @@ inWorld('his word for a walk is no word for the lines of code that the chat alon
 
 inWorld('a plan held since its slip was made: `risky` says NOT CHECKED of it, and what the checker said, whatever GitHub counts', async (w) => {
   const g = projectOf(w), f = w.file('rights.md', BUILD), v = P.versionOf(BUILD, 'claude/rights'), [start] = startOf(await go(w, 'check', f)); assert.equal(clears(w, A, start), null); await go(w, 'build', f); keep(w, g); g.save({ [PERMS]: many(70) }); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
-  works(w, B, start); assert.equal(back(w, B, ...linesFor(w, P.checkerOf(start)), `HOLDS ${v}: the arrow names 149`), null); const out = await go(w, 'risky'); assert.match(out, new RegExp(`NOT CHECKED since its slip[^\\n]*${v}\\.md: ${v}, HELD by helper bbbbbbb[\\s\\S]*the arrow names 149`)); assert.match(out, /Cleared: /)
+  works(w, B, start); assert.equal(back(w, B, ...linesFor(w, P.checkerOf(start)), `HOLDS ${v}: the arrow names 149`), null); const out = await go(w, 'risky'); assert.match(out, new RegExp(`NOT CHECKED since its slip[^\\n]*${v}\\.md: ${v}, NOT CHECKED, HELD by helper bbbbbbb[\\s\\S]*the arrow names 149`)); assert.match(out, /Cleared: /)
   assert.equal(clears(w, B, start), null); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
+})
+inWorld('two plans that name the same file: `risky` tells of a ruling changed since either was cleared, whichever of them the lines were counted under', async (w) => {
+  const g = projectOf(w), at = `${w.app}/${UNDO}`, was = readFileSync(at, 'utf8'); for (const [name, d, id] of [['one.md', 'D4590', A], ['two.md', 'D3442', B]]) { const f = w.file(name, `# Build plan\nFiles it changes: ${PERMS}\n\nSo that ${d} holds.\n`); assert.equal(apart(w, id, startOf(await go(w, 'check', f))[0]), null); await go(w, 'build', f) }
+  keep(w, g); g.save({ [PERMS]: many(70) }); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/); for (const [a, b] of [['ends Redo', 'keeps Redo'], ['search boxes never', 'search boxes always']]) { w.put(at, was.replace(a, b)); assert.match(await go(w, 'risky'), /NOT CHECKED since its slip/, b) }
 })
 inWorld('he rules anew after the slip: `risky` says NOT CHECKED of it and why, nothing is refused; cleared once more, the slip is written anew by that later word', async (w) => {
   const g = projectOf(w), f = w.file('rights.md', BUILD); await cleared(w, f); await go(w, 'build', f); keep(w, g); g.save({ [PERMS]: many(70) }); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/); const at = `${w.app}/${AT}${slipsIn(w)[0]}`; anew(w)
@@ -630,9 +649,9 @@ inWorld('he rules anew after the slip: `risky` says NOT CHECKED of it and why, n
   const good = readFileSync(at, 'utf8'); w.put(at, good.replace('70 lines', '0 lines')); assert.match(await go(w, 'build', f), /written again/); assert.equal(readFileSync(at, 'utf8'), good); w.put(at, good.replace(/\n/g, '\r\n')); assert.match(await go(w, 'build', f), /stands already/); w.put(at, good); keep(w, g)
   rmSync(`${w.home}/plans-2026-12.jsonl`); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
 })
-inWorld('a plan cleared by last words, read after code was written: no slip says how much stood before, for nobody saw it; with none written, that it was before', async (w) => {
-  const g = projectOf(w), f = w.file('rights.md', BUILD), slip = () => readFileSync(`${w.app}/${AT}${P.versionOf(readFileSync(f, 'utf8'), 'claude/rights')}.md`, 'utf8').split('\n')[0], round = async () => { const [s] = startOf(await go(w, 'check', f)); works(w, A, s); ends(w, A, [...linesFor(w, P.checkerOf(s)), `CLEARS ${P.versionOf(readFileSync(f, 'utf8'), 'claude/rights')}`]) }
-  await round(); await go(w, 'build', f); assert.match(slip(), /, 0 lines of its files written before/); w.file('rights.md', `${BUILD}\nTwo.\n`); await round(); g.save({ [PERMS]: many(70) }); await go(w, 'build', f); assert.match(slip(), /written before: not counted/)
+inWorld('held by a report nobody heard after code was written, and cleared by that helper since: the slip is written anew, by its later word and the lines that stood then', async (w) => {
+  const g = projectOf(w), f = w.file('rights.md', BUILD), v = P.versionOf(BUILD, 'claude/rights'), [s] = startOf(await go(w, 'check', f)), slip = () => readFileSync(`${w.app}/${AT}${v}.md`, 'utf8').split('\n')[0]; assert.equal(clears(w, A, s), null); await go(w, 'build', f); assert.match(slip(), /by helper aaaaaaa1, 0 lines/); g.save({ [PERMS]: many(70) })
+  ends(w, A, ['x'], { tool: 't1' }); assert.match(await no(w, 'build', f), /HELD by helper aaaaaaa/); assert.equal(back(w, A, ...linesFor(w, P.checkerOf(s)), `CLEARS ${v}`), null); assert.match(await go(w, 'build', f), /written again/); assert.match(slip(), /by helper aaaaaaa1, 7\d lines/)
 })
 
 /* ---------- the build a file is checked for ---------- */

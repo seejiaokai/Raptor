@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // THE PLAN GATE'S COMMANDS — [PLAN-GATE], his D4643. No walker starts on an order until a fresh helper that did not write it has cleared
 // that very version against his rulings. A chat writes each walker's order as one file and has it checked here; the
-// checker's report is read as it is handed back (`handed`, called by the guard .claude/hooks/plan-gate.mjs, which keeps the doors), or in its own log where no guard saw it (`takeIn`).
+// checker's report is read as it is handed back (`handed`, called by the guard .claude/hooks/plan-gate.mjs, which keeps the doors); one that no guard heard holds (`record`), for no log ever clears.
 // The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md.
 //   node raptor-port/scripts/plan-gate.mjs <command>
 //     check <file>...    a walk's files, in one call: saves each version, writes the checker's order (as few as hold them) and gives its start line
@@ -17,7 +17,7 @@
 // ASK_GATE_HOME: plans-<month>.jsonl and plan-orders/). Tests: plan-gate.test.mjs.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DAY, cut } from './ask-gate-lib.mjs'
@@ -51,40 +51,43 @@ export function told(w, f, state) {
   if (state.cleared) return [`${head}CLEARED by helper ${state.by.map(short).join(' and ')}.`]
   const barred = new Map(state.standing.filter((l) => l.never).map((l) => [l.agent, l.never]))
   return [
-    `${head}${state.standing.length ? `HELD by helper ${[...new Set(state.standing.map((l) => short(l.agent)))].join(' and ')}.` : 'NOT CHECKED.'}`,
+    `${head}NOT CHECKED${state.standing.length ? `, HELD by helper ${[...new Set(state.standing.map((l) => short(l.agent)))].join(' and ')}` : ''}.`,
     ...state.standing.map((l) => `  Helper ${short(l.agent)}: ${objection(w, l)}`),
-    ...(state.standing.length > barred.size ? ['  Mend the file and check it again: only what changed is looked at. Where the helper is mistaken, or asked for a press, tell that same helper why, or what you saw, with the picture: no other can take it back, and it sends its whole report again.'] : []),
+    ...(state.standing.some((l) => !l.never && l.why !== UNHEARD) ? ['  Mend the file and check it again: only what changed is looked at. Where the helper is mistaken, or asked for a press, tell that same helper why, or what you saw, with the picture: no other can take it back, and it sends its whole report again.'] : []),
     ...[...barred].map(([a, no]) => `  Helper ${short(a)} was no checker of this file (${no}), so no word of its own can take that back: the way out is to change its text, if only by a word, and check it again.`),
     ...(state.ruled.length ? [`  A ruling beside a part has changed since it was cleared, so check hands that part out again: ${cut(state.ruled.map((x) => x.title).join('; '), 400)}.`] : []),
     ...state.uncounted.map((l) => `  The CLEARS of helper ${short(l.agent)} does not count: ${l.no}.`),
   ]
 }
 
-/** What a file is held against, as it is now: the list, its rows in force, their ties; `marks(parts)`, what the rulings beside each part rule. */
+/** What a file is held against, as it is now: the list, its rows in force, their ties, the archived rows read too, for one alone may say what took its place; `marks(parts)`, what the rulings beside each part rule. */
 function rulingsOf(r) {
   const live = [...r.units.filter((u) => u.kind === 'ruling'), ...r.revived], rowsOf = (d) => live.filter((u) => u.id === d)
-  // an archived row counts here too: it alone may say which ruling took its place
   const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows, has)
   return { r, rows, rowsOf, has, ties, marks: (parts) => parts.map((p) => P.ruledBy(P.beside(p, { ties, has, search: () => [] }), { bodies: (d) => rowsOf(d).map((u) => `${S.standsOn(u).startsWith('NOT') ? 'not here ' : ''}${P.meaning(u.body)}`), dead: (d) => r.deadRows[d] })) }
 }
-/** Reports no guard saw, of a chat whose helpers have no hand-back to make or whose folder lacks the guard: the checkers' own logs are the proof. Of the chats that asked for a look at this file, in this version
- *  or one before, and of the one that asks now, each helper that was given such an order and has reported since is taken in once, by the very rules of a hand-back. A log that cannot be read is passed by. */
-function takeIn(w, v) {
-  const lines = w.s.plans(), at = lines.filter((l) => l.seen === v).map((l) => l.file), vs = new Set(lines.filter((l) => l.seen && at.includes(l.file)).map((l) => l.seen)), orders = lines.filter((l) => l.order && l.files?.some((f) => vs.has(f.v)))
-  for (const session of orders.length ? new Set([...orders.map((o) => o.session), w.session]) : []) try {
-    const log = S.chatLog({ projects: w.where.projects, session }), dir = log.replace(/\.jsonl$/, '/subagents')
-    for (const id of readdirSync(dir).flatMap((n) => /^agent-(.+)\.jsonl$/.exec(n)?.[1] ?? [])) try {
-      const path = `${dir}/agent-${id}.jsonl`, since = statSync(path).mtimeMs, given = orders.filter((o) => o.at <= since), all = given.length ? readFileSync(path) : null, its = given.some((o) => all.includes(o.order)) ? S.lastWords(path) : null
-      // a line that does not say which report it is of was kept by a guard that saw them all
-      if (its && !lines.some((l) => (l.back === id || (l.says && l.agent === id)) && (l.last ?? its.last) === its.last)) handed({ agent_id: id, session_id: session, transcript_path: log, cwd: w.root, tool_use_id: its.last, tool_input: { message: its.text } }, w.where, () => ruledNow(w).r)
-    } catch { /* that one is passed by */ }
-  } catch { /* a chat with no helpers, or no log */ }
+const UNHEARD = 'It was given this order, and no guard heard what it reported on it, if it did. Is it at work still, wait for it. If not, it may have objected: have it hand its whole report back, or, if it cannot, change the text by a word and check it again', LATE = 'The logs of the helpers on this PC could not all be looked at in 3 seconds, and one may hold a report nobody heard. Send the same start once more. If it is said again, save the file under another name and check that'
+/** The record, and in it an objection for each report no guard heard. Of every helper and chat on this PC that began as a checker and was given an order for this file, in this version or another: it holds that
+ *  version where no word of it on that was kept, or where its log holds a report that left no `heard` line. What it said there is not read: it may have objected, and only its own later word, heard, takes that back. */
+function record(w, v) {
+  const lines = w.s.plans(), at = lines.filter((l) => l.seen === v).map((l) => l.file), vs = new Set(lines.filter((l) => l.seen && at.includes(l.file)).map((l) => l.seen)), orders = lines.filter((l) => l.order && l.files?.some((f) => vs.has(f.v))), runs = w.runs ??= new Map(), all = [...lines]
+  if (orders.length) for (const { log, id } of S.workersSince(w.where.projects, Math.min(...orders.map((o) => o.at)))) {
+    if (Date.now() > w.until) return [...all, { says: 'HOLDS', v, agent: 'unknown', order: null, run: null, held: [], why: LATE }]   // a start waits no longer
+    const agent = id ?? basename(log, '.jsonl'), key = `${log} ${id}`; if (!runs.has(key)) runs.set(key, S.helperRun(log, id, { started: P.checkerOf, seen: P.givenIn, only: true }))
+    const run = runs.get(key), its = run ? orders.filter((o) => run.read.some((x) => x.startsWith(o.order))) : []
+    if (!its.length) continue
+    // where the app gave the guard no name of a call, the first reports without one are taken for those; what is unheard stands before that helper's next report that was heard, which may take it back
+    const calls = lines.filter((l) => l.heard === agent).map((l) => l.call), known = new Set([...calls.filter(Boolean), ...run.hands.filter((x) => x && !calls.includes(x)).slice(0, calls.filter((x) => !x).length)])
+    const unheard = run.hands.findLastIndex((x) => !known.has(x)), next = unheard < 0 ? -1 : all.findIndex((l) => l.heard === agent && l.call && l.call === run.hands[unheard + 1])
+    all.splice(next < 0 ? all.length : next, 0, ...its.flatMap((o) => o.files.filter((f) => vs.has(f.v) && (unheard >= 0 || !lines.some((l) => l.says && l.agent === agent && l.v === f.v))).map((f) => ({ says: 'HOLDS', v: f.v, agent, order: o.order, run: null, held: [], why: UNHEARD }))))
+  }
+  return all
 }
-/** THE ONE PLACE that says where a version stands: `text`, its whole copy. By all that was reported, and by his rulings as they are now, read only where it would be cleared, for that takes half a second. */
+/** THE ONE PLACE that says where a version stands: `text`, its whole copy. By all that was reported (`lines`), and by his rulings as they are now, read only where nothing else stands against it, for that takes half a second. */
 export function standsNow(w, v, text) {
-  takeIn(w, v)
-  const lines = w.s.plans(), s = P.standsOf(lines, v)
-  return s.cleared ? P.standsOf(lines, v, ruledNow(w).marks(P.partsOf(text))) : s
+  const lines = record(w, v), s = P.standsOf(lines, v)
+  if (s.cleared || (!s.standing.length && s.ruled.length && s.ruled.length === s.left.length)) try { return { lines, ...P.standsOf(lines, v, ruledNow(w).marks(P.partsOf(text))) } } catch (e) { if (s.cleared) throw e }   // not cleared, and no list of rulings to say otherwise
+  return { lines, ...s }
 }
 const ruledNow = (w) => w.ruled ??= rulingsOf(placed(w))
 
@@ -113,7 +116,7 @@ const COMMANDS = {
       if (!its.has(f.v)) its.set(f.v, f)
     }
     for (const f of its.values()) {
-      const state = standsNow(w, f.v, f.text), base = P.baseOf(w.s.plans(), f.v, f.file, f.build), since = base && P.changedSince(base.parts, f.parts, base.held)
+      const state = standsNow(w, f.v, f.text), base = P.baseOf(state.lines, f.v, f.file, f.build), since = base && P.changedSince(base.parts, f.parts, base.held)
       out.push(...told(w, f, state))
       if (P.namesNone(f.text)) out.push(`  It calls itself the plan of a build and names no file of code, so its clearance will cover nothing. If it is one, write the line first, or that version is checked anew: "Files it changes:" and each file's whole path from the project's root.`)
       if (state.cleared) continue
@@ -123,7 +126,7 @@ const COMMANDS = {
       // what is open here may stand cleared in the version it is compared with: then it is handed out all the same
       const look = some.length ? some : still(all)
       if (!look.length) continue
-      const before = [...state.standing.map((l) => `Helper ${short(l.agent)} holds this very version: ${objection(w, l)}`), ...state.earlier.slice(-12).reverse().map((l) => `Helper ${short(l.agent)} held ${l.mark}: ${objection(w, l, 300)}`)]
+      const given = (l) => l.why !== UNHEARD, before = [...state.standing.filter(given).map((l) => `Helper ${short(l.agent)} holds this very version: ${objection(w, l)}`), ...state.earlier.filter(given).slice(-12).reverse().map((l) => `Helper ${short(l.agent)} held ${l.mark}: ${objection(w, l, 300)}`)]
       todo.push({
         v: f.v, name: f.name, copy: f.copy, of: f.parts.length, rules: f.rules, base: part && { v: base.v, copy: S.readText(base.copy) === null ? null : base.copy }, gone: part?.gone ?? [], moved: part?.moved ?? [], before,
         skip: part ? f.parts.flatMap((_, i) => part.look.some((x) => x.i === i) ? [] : [i]) : [], parts: look.map(({ i, why }) => ({ ...f.parts[i], i, why, beside: P.beside(f.parts[i], { ties, has, search: r.rulings }) })),
@@ -143,7 +146,7 @@ const COMMANDS = {
   state(w, { words }) {
     if (!words.length) refuse('state <file>...')
     return words.map((p) => fileOf(w, p)).flatMap((f) => {
-      const state = standsNow(w, f.v, f.text), lines = w.s.plans(), others = [...new Set(lines.filter((l) => l.seen && l.file === f.file && l.seen !== f.v).map((l) => l.seen))], before = others.findLast((v) => P.standsOf(lines, v).cleared)
+      const state = standsNow(w, f.v, f.text), { lines } = state, others = [...new Set(lines.filter((l) => l.seen && l.file === f.file && l.seen !== f.v).map((l) => l.seen))], before = others.findLast((v) => P.standsOf(lines, v).cleared)
       const starts = lines.filter((l) => l.started && [f.v, ...others].includes(l.started)).map((l) => `  Started ${new Date(l.at).toISOString().slice(0, 16)}Z: walker ${l.walker ?? '?'} (${l.door})${l.started === f.v ? '' : `, on ${l.started}`}: ${startedHow(l)}.`)
       const name = nameOf(f), at = pushedAt(w, f.text) ?? pushedAt(w, f.raw)
       if (!state.cleared) return [
@@ -169,7 +172,7 @@ const COMMANDS = {
     while (onMain(w, at(n))) n++   // one that main holds is spent
     const about = [...named.files.map((x) => `  ${x}`), ...(new_.length ? [`  not there yet: ${new_.join(', ')}`] : []), P.holdLine(at(n))]
     // by the word it is cleared by now, and the lines that stood when that came in: the one behind the last at which it was not cleared
-    const there = S.readText(`${w.root}/${at(n)}`), lines = w.s.plans(), rules = ruledNow(w).marks(f.parts), its = lines.flatMap((l, i) => l.torn || (l.says && l.v === f.v) ? [i] : [])
+    const there = S.readText(`${w.root}/${at(n)}`), { lines } = state, rules = ruledNow(w).marks(f.parts), its = lines.flatMap((l, i) => l.torn || (l.says && l.v === f.v) ? [i] : [])
     const { agent: by, wrote = null } = lines[its[its.findLastIndex((i) => !P.standsOf(lines.slice(0, i + 1), f.v, rules).cleared) + 1]], slip = P.slipOf({ copy: f.text, v: f.v, by, wrote })
     if (there !== null && P.even(there) === P.even(slip)) return [`Its slip stands already in this folder, and is not spent: ${at(n)}. Is it committed? It is for`, ...about].join('\n')
     w.put(at(n), slip); w.s.plan([{ slip: at(n), version: f.v, session: w.session }])
@@ -178,10 +181,10 @@ const COMMANDS = {
   risky(w, { words }) {
     if (![0, 2].includes(words.length)) refuse('risky [<base> <head>]')
     const [base, head] = words.length ? words : ['origin/main', 'HEAD'], r = C.count(w.root, base, head), out = [C.counted(r)]
-    for (const s of r.slips.filter((x) => x.v && x.lines)) {
+    for (const s of r.slips.filter((x) => x.v)) {
       const state = w.s.plans().some((l) => l.seen === s.v) ? standsNow(w, s.v, s.text) : null
       if (state && !state.cleared) out.push(`NOT CHECKED since its slip, which GitHub cannot know. ${told(w, { name: s.path, v: s.v }, state).join('\n')}`)
-      out.push(P.holdLine(s.path))
+      if (s.lines) out.push(P.holdLine(s.path))
     }
     if (r.open <= P.SMALL) return out.join('\n')
     if (words.length || !w.session) return [...out, P.toldOf(r)].join('\n')
@@ -226,9 +229,9 @@ function pushedAt({ root, now }, text) {
   try {
     const ids = [text, text.replace(/\r\n/g, '\n')].map((t) => { const b = Buffer.from(t); return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex') })
     const known = git(root, ['cat-file', '--batch-check'], { input: ids.join('\n') + '\n' }).split('\n').flatMap((l) => / blob /.test(l) ? [l.split(' ')[0]] : [])
-    for (const id of new Set(known)) {
-      const commit = git(root, ['log', '--remotes=origin', `--since=@${Math.round(now / 1000) - 14 * 86400}`, '--format=%H', `--find-object=${id}`]).trim().split('\n').at(-1)
-      const l = commit && git(root, ['ls-tree', '-r', commit]).split('\n').find((x) => x.includes(id) && !/["\s]/.test(x.split('\t')[1]))
+    // the commit that took it away is among those that name it, and holds it no longer
+    for (const id of new Set(known)) for (const commit of git(root, ['log', '--remotes=origin', `--since=@${Math.round(now / 1000) - 14 * 86400}`, '--format=%H', `--find-object=${id}`]).split('\n').filter(Boolean)) {
+      const l = git(root, ['ls-tree', '-r', commit]).split('\n').find((x) => x.includes(id) && !/["\s]/.test(x.split('\t')[1]))
       if (l) return { commit, path: l.split('\t')[1] }
     }
   } catch { /* no project here, or no branches */ }
@@ -264,9 +267,9 @@ function writtenBy(s, v, cwd) {
 }
 /** For the guard, at `SubagentHandback`: the words to send the report back with, once, or null when it goes through. It keeps what the helper
  *  said of each version; what that amounts to is worked out when it is asked. A report of anybody else is not looked at. Where its word cannot be kept,
- *  the report goes back once, to say so itself. `taken`, the rulings at hand: read in its log since, so that nothing can be sent back; what it lacks is kept with it. */
-export function handed(input, where = S.realWhere(), taken = null) {
-  const s = S.store(where), id = String(input?.agent_id ?? '').replace(/^agent-/, '')
+ *  the report goes back once, to say so itself. Each report of a checker leaves a `heard` line with it, whatever it held. */
+export function handed(input, where = S.realWhere()) {
+  const s = S.store(where), id = String(input?.agent_id ?? '').replace(/^agent-/, ''), heard = { heard: id, call: input?.tool_use_id }
   if (!id) return null
   let run = null
   try {
@@ -276,10 +279,10 @@ export function handed(input, where = S.realWhere(), taken = null) {
     const lines = s.plans(), orders = new Map(lines.filter((l) => l.order && l.files).map((l) => [l.order, l])), whole = P.wholeOf(run?.read ?? []).filter((o) => orders.has(o)), on = (o, v) => orders.get(o).files.some((f) => f.v === v)
     // the order this report does: of those it read whole, the last that holds a version it speaks of
     const order = orders.get(whole.findLast((o) => said.words.some(({ v }) => on(o, v))) ?? whole.at(-1)) ?? null
-    if (order && !said.words.length && !said.lines.length && lines.some((l) => l.says && l.agent === id && l.order === order.order)) return null   // it has said its word: this is about something else
+    if (order && !said.words.length && !said.lines.length && lines.some((l) => l.says && l.agent === id && l.order === order.order)) return s.plan([heard]), null   // it has said its word: this is about something else
     const elsewhere = said.words.filter((x) => !order?.files.some((f) => f.v === x.v) && lines.some((l) => l.seen === x.v)), words = [], problems = []
     if (order) {
-      const r = taken?.() ?? S.rulings({ s, root: S.rootOf(input.cwd) ?? S.rootOf(resolve(S.SCRIPT, '..')), now: where.now }), given = S.readText(`${s.home}/${FOLDER}/${order.order}.md`)
+      const r = S.rulings({ s, root: S.rootOf(input.cwd) ?? S.rootOf(resolve(S.SCRIPT, '..')), now: where.now }), given = S.readText(`${s.home}/${FOLDER}/${order.order}.md`)
       // what the order itself showed of a ruling counts, the text of its files left out, whatever became of its row since: a list an older program made meanwhile takes one replaced on another branch alone for an archived one
       const shown = (given ?? '').replace(/^<<< (U\d+) begins$[^]*?^>>> \1 ends$/gm, '').split(/\n(?=#{2,4} )/), stated = (d) => [...shown.filter((x) => x.startsWith(`#### ${d} (`)), ...r.rows(d), ...r.revived.filter((u) => u.id === d).map((u) => u.body), ...r.units.filter((u) => u.kind === 'page' && (u.body.match(/\bD\d+\b/g) ?? []).includes(d)).map((u) => u.body)]
       const j = P.judged({ said: { ...said, words: said.words.filter((x) => !elsewhere.includes(x)) }, order, stands: (d, quote) => P.quoteStands(stated(d), quote) })
@@ -294,18 +297,17 @@ export function handed(input, where = S.realWhere(), taken = null) {
     // all it said, for whoever reads the file next: kept behind its word, which stands without it
     const copy = () => { try { for (const { v } of words) s.add(`${FOLDER}/${v}-said-${short(id)}.md`, text.slice(0, 2e5)) } catch (e) { s.plan([{ broke: `a report's copy: ${String(e?.message ?? e).slice(0, 200)}`, agent: id }]) } }
     let was = { refused: 1 }
-    if (!taken) try { was = s.handed(`${id}-plan`) } catch { /* not to be read: taken as it is, or it would be sent back for ever */ }
-    const last = input.tool_use_id, wrote = (v) => { const n = writtenBy(s, v, input.cwd); return taken && n ? undefined : n }   // counted later than it was said, only none at all is sure
-    const keep = (xs) => s.plan(xs.map(({ lacks, ...x }) => ({ ...x, ...(x.says === 'CLEARS' ? { wrote: wrote(x.v) } : {}), agent: id, last, session: input.session_id, order: order?.files.some((f) => f.v === x.v) ? order.order : null, run: run && { order: run.order, fork: run.fork, wrote: [...run.wrote] }, ...(lacks.length ? { lacks } : {}) })))
+    try { was = s.handed(`${id}-plan`) } catch { /* not to be read: taken as it is, or it would be sent back for ever */ }
+    const keep = (xs) => s.plan([...(run?.order ? [heard] : []), ...xs.map(({ lacks, ...x }) => ({ ...x, ...(x.says === 'CLEARS' ? { wrote: writtenBy(s, x.v, input.cwd) } : {}), agent: id, session: input.session_id, order: order?.files.some((f) => f.v === x.v) ? order.order : null, run: run && { order: run.order, fork: run.fork, wrote: [...run.wrote] }, ...(lacks.length ? { lacks } : {}) }))])
     if (problems.length && !was.refused) {
       // an objection holds at once, whatever else its report lacks: another helper may clear that version meanwhile
       keep(words.filter((x) => x.says === 'HOLDS')); copy()
       s.write(`handback/${id}-plan.json`, { refused: 1, at: where.now })
-      s.plan([{ back: id, last, order: order?.order ?? null, lacks: problems.length }])
+      s.plan([{ back: id, order: order?.order ?? null, lacks: problems.length }])
       return P.sendBack(problems)
     }
     keep(words); copy()
-    if (was.refused && !taken) s.write(`handback/${id}-plan.json`, { refused: 0, at: where.now })
+    if (was.refused) s.write(`handback/${id}-plan.json`, { refused: 0, at: where.now })
     return null
   } catch (e) {
     try { s.plan([{ broke: `SubagentHandback: ${String(e?.message ?? e).slice(0, 200)}`, agent: id }]) } catch { /* not even that */ }

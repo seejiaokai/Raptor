@@ -7,7 +7,7 @@
 //  2. A CHECKER'S REPORT is read as it is handed back, and sent back once with what it lacks.
 //  3. A BRANCH THAT BRINGS OVER 40 LINES OF CODE under no cleared plan: its chat is told at its next commit, merge or push, once, and its helpers
 //     once. Nothing is refused here, and nothing said before a shell command: docs-guard on GitHub keeps such work out of main.
-// KNOWN AND LEFT: a start of Astra (his D4643); `background` of `start_session`, and the new folder it gives a chat by itself, whose branch the call does not name; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a ruling fetched since
+// KNOWN AND LEFT: a start of Astra (his D4643); `background` of `start_session`; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a ruling fetched since
 // the list of rulings was made; a checker that mends a file by a shell command is not seen to have written it. Untold, but counted by GitHub all the same: a save
 // made by a script, a `git pull` that merges, a save followed by a switch of branch in one command.
 // It stands against haste, not bad faith. ANY ERROR lets the call through, says NOT CHECKED to the caller and is kept: it must never be what
@@ -35,10 +35,10 @@ export async function answer(input, given) {
     const at = '../../raptor-port/scripts/', G = await import(`${at}plan-gate.mjs`)
     P = await import(`${at}plan-gate-lib.mjs`); S = await import(`${at}ask-gate-store.mjs`); where = given ?? S.realWhere()
     if (tool === 'SubagentHandback') { const why = G.handed(input, where); return why ? deny(why) : null }
-    const w = { P, S, G, input, tool, given: input.tool_input ?? {}, session: input.session_id, now: where.now, where, s: S.store(where), cwd: input.cwd ?? '.' }
+    const w = { P, S, G, input, tool, given: input.tool_input ?? {}, session: input.session_id, now: where.now, where, s: S.store(where), cwd: input.cwd ?? '.', until: where.until ?? Date.now() + 3e3 }
     // a chat may be told to work in another folder: that one's branch counts
     w.there = tool.endsWith('start_session') && w.given.target !== 'cloud' && w.given.cwd || null
-    w.root = S.rootOf(w.there ?? w.cwd) ?? S.rootOf(process.env.CLAUDE_PROJECT_DIR) ?? S.rootOf(fileURLToPath(import.meta.url))
+    w.root = S.rootOf(w.there ?? w.cwd) ?? S.rootOf(process.env.CLAUDE_PROJECT_DIR) ?? S.rootOf(fileURLToPath(import.meta.url)); w.branch = S.branchOf(w.root) ?? 'none'
     return await start(w)
   } catch (e) {
     // kept if it can be, under the version it was to start, so that `state` shows it
@@ -100,6 +100,7 @@ function saved(w, v, name) {
 function walk(w, s) {
   const { P, S, G } = w, is = (no) => ({ v: null, walker: s.name, no }), cloud = w.tool === 'RemoteTrigger' || CLOUD.test(w.tool) || w.given.target === 'cloud'
   if (s.wrong) return is(s.wrong)
+  if (!cloud && (w.given.isolation || w.tool.endsWith('hand_off_to_session') || (w.tool.endsWith('start_session') && (w.given.use_worktree !== false || w.given.preset || w.given.host)))) return is('A walker works in the folder its order is cleared for, never in a new one of its own or on another machine, where nobody has looked at the branch and its rulings: start a helper with no isolation, or a chat here with use_worktree false, its cwd a folder of the branch it is to walk')
   if (w.there && !S.rootOf(w.there)) return is(`${w.there}, where it is to work, is no folder of this project`)
   if (s.commit) {
     const got = G.committed(w.root, s.commit, s.path), here = `${s.commit.slice(0, 10)}:${s.path}`
@@ -114,7 +115,6 @@ function walk(w, s) {
 async function start(w) {
   const { P, S, tool } = w, at = { door: tool, session: w.session, ...(w.input.agent_id ? { agent: w.input.agent_id } : {}) }, text = wordsOf(w)
   if (text === null || P.checkerOf(text) || (await import('../../raptor-port/scripts/ask-gate-lib.mjs')).reviewerOf(text)) return null
-  w.branch = (tool.endsWith('start_session') && w.given.source_branch) || (S.branchOf(w.root) ?? 'none')   // a chat with a new folder of its own stands on the branch the call has it cut from
   const notwalk = P.notAWalk(text), s = P.walkerOf(text)
   if (notwalk) { w.s.plan([{ notwalk, ...at }]); return null }
   if (!s) { w.s.plan([{ unsaid: text.trim().slice(0, 80), ...at }]); return deny(P.UNSAID) }

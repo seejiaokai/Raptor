@@ -2,7 +2,7 @@
 // that names some of them, and a checker at work in the pretend PC of world.mjs.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import * as P from '../plan-gate-lib.mjs'
 import * as S from '../ask-gate-store.mjs'
@@ -58,7 +58,8 @@ export const ends = (w, id, lines, { tool = null, session = SESSION } = {}) => {
   const content = tool ? [{ type: 'tool_use', id: tool, name: 'SubagentHandback', input: { message: lines.join('\n') } }] : [{ type: 'text', text: lines.join('\n') }]
   appendFileSync(`${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, JSON.stringify({ type: 'assistant', agentId: id, message: { id: `msg-${turns++}`, role: 'assistant', content, stop_reason: tool ? 'tool_use' : 'end_turn' } }) + '\n')
 }
-export const back = (w, id, ...lines) => handed(w.input('SubagentHandback', { message: lines.join('\n') }, { agent_id: id }), w.where)
+/** Its report as the app makes it: the call stands in its own log, where it has one, and the guard hears that very call. */
+export const back = (w, id, ...lines) => { const tool = `toolu_${turns++}`; if (existsSync(`${w.projects}/p/${SESSION}/subagents/agent-${id}.jsonl`)) ends(w, id, lines, { tool }); return handed(w.input('SubagentHandback', { message: lines.join('\n') }, { agent_id: id, tool_use_id: tool }), w.where) }
 /** A whole report on the plan of these tests: what each part owes, by the order itself. */
 const WORDS = { D4590: 'AGREES D4590 "A real new change on a squadron ends Redo there": step 1', D4248: 'APART D4248: it speaks of steps on the other squadron', D3413: 'AGREES D3413 "the Input window asks at one change": step 1', D3442: 'APART D3442: no search box stands open here' }
 export const linesFor = (w, mark) => Object.entries(w.plans().findLast((l) => l.order === mark && l.owed).owed).flatMap(([u, ds]) => ds.map((d) => `${u} ${WORDS[d]}`))

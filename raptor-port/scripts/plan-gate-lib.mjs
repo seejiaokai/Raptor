@@ -104,8 +104,7 @@ export function tiesOf(rows, has = () => true) {
   for (const [id, its] of by) for (const x of its) for (const y of now(x, new Set())) { tie(id, y, x === y); if (has(id)) tie(y, id, x === y) }
   return ties
 }
-/** So many rulings nearest by words are shown beside a part. One named that hangs together with more than `MANY` owes a line for those its row or theirs names, and for none if these alone are more (9 of 2,727); the
- *  others are listed. */
+/** So many rulings nearest by words are shown beside a part. One named with more than `MANY` ties owes a line for those a row itself names, for none if these alone are more (9 of 2,727); the others are listed. */
 export const FOUND = 6, MANY = 10
 /** What stands beside a part: { named, tied, many, found, lost }. `has(id)`, is there such a live row; `search(text)`, ids, the nearest first.
  *  A line is owed for each of `named` and `tied`, for none of the others. `lost`: named, and no live ruling; what took its place is among the `tied`. */
@@ -145,6 +144,8 @@ const FIRST = 'Check these orders before anyone starts on them', LAST = 'This is
 const EDGE = new RegExp(`(${FIRST}|${LAST}) \\((C-[0-9a-f]{8})\\)`, 'g')
 /** The ends of checker's orders this text holds: what a helper was given to read, however it opened it. */
 export const edgesIn = (text) => text.includes(FIRST) || text.includes(LAST) ? [...text.matchAll(EDGE)].map((m) => `${m[2]} ${m[1] === FIRST ? 'first' : 'last'}`) : []
+/** Those, and the orders it is told to do, by the program's own sentence wherever it stands. */
+export const givenIn = (text) => [...edgesIn(text), ...(text.includes(DO) ? [...text.matchAll(/(C-[0-9a-f]{8})\.md: read it whole and do it/g)].map((m) => `${m[1]} told`) : [])]
 /** The orders of which both ends were seen, in the order the reading was finished. */
 export const wholeOf = (edges) => {
   const done = []
@@ -223,8 +224,7 @@ const count = (t) => String(t).split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x
 /** A text as it reads: the marks for bold and code, and one before a quotation mark, gone; one space where its table has a line, or several. Every other sign stands. */
 const reads = (t) => String(t).replace(/[*`\\]/g, '').replace(/…|\.{3,}/g, ' … ').replace(/[\s|]+/g, ' ').trim()
 export const SIX = 6
-/** Do these words stand in one of these rows, sign for sign, in small letters or capitals? An ellipsis parts them, and every piece must stand in the same row, cut between two words: no letter or figure
- *  that hangs on it is left out, nor the sign before a figure it begins with. */
+/** Do these words stand in one of these rows, sign for sign, capitals aside? An ellipsis parts them; every piece must stand in the same row, cut between two words and never just behind the sign of a figure. */
 export function quoteStands(rows, quote) {
   const low = (t) => reads(t).toLowerCase(), pieces = low(quote).split('…').map((p) => p.trim()).filter(count)
   const cutWell = (p) => (rest, i, all) => i > 0 && !count(/\S*$/.exec(all[i - 1])[0] + /^\S*/.exec(rest)[0]) && !(/^\p{N}/u.test(p) && /[^\p{L}\p{N}\s]\s*$/u.test(all[i - 1]))
@@ -263,11 +263,11 @@ export function linesIn(message) {
 }
 /** A report held against the order it does: `words`, what it comes to for each file ({ v, says, why, held, lacks }), and `problems`, all that is to
  *  be put right. One BREAKS or PRESS makes a CLEARS a HOLDS. `held`, the parts it holds; `lacks`, what is wrong for that file alone.
- *  `stands(id, quote)`, do these words stand in that ruling? */
+ *  `stands(id, quote)`, do these words stand in that ruling? An objection to a part, or under a mark, that is none of its order's holds every file of it. */
 export function judged({ said, order, stands }) {
   const fileOf = (l) => order.files.find((f) => l.n > f.first && l.n <= f.first + f.of), holds = (l) => l.says === 'BREAKS' || l.says === 'PRESS'
-  const stray = said.lines.filter((l) => !fileOf(l)), problems = [...new Set(stray.map((l) => l.u))].map((u) => `${u}: no part of your order has that number`)
-  for (const { v } of said.words) if (!order.files.some((f) => f.v === v)) problems.push(`"${v}": no file of your order has that mark; copy it from the order`)
+  const odd = said.words.filter(({ v }) => !order.files.some((f) => f.v === v)), stray = [...said.lines.filter((l) => !fileOf(l)), ...odd.flatMap((x) => x.says === 'HOLDS' ? [{ says: 'BREAKS', raw: `HOLDS ${x.v}: ${x.why}` }] : [])], problems = [...new Set(stray.flatMap((l) => l.u ?? []))].map((u) => `${u}: no part of your order has that number`)
+  for (const { v } of odd) problems.push(`"${v}": no file of your order has that mark; copy it from the order`)
   const wrong = ({ u, says, id, tail }) => {
     if (id === null) return null
     if (says === 'APART') return count(tail) < 3 ? `${u} APART ${id}: say what it rules and why no answer here rests on it` : null

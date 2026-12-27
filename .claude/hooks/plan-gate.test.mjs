@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { answer } from './plan-gate.mjs'
 import * as P from '../../raptor-port/scripts/plan-gate-lib.mjs'
@@ -19,7 +19,7 @@ const inWorld = (name, fn) => test(name, async () => {
   const w = planWorld(), ask = async (tool, input, more) => (await answer({ ...w.input(tool, input), ...more }, w.where))?.hookSpecificOutput ?? {}
   const door = async (...a) => { w.now += 1000; const o = await ask(...a); return o.permissionDecision === 'deny' ? o.permissionDecisionReason : null }
   Object.assign(w, {
-    ask, door, agent: (prompt, more) => door('Agent', { description: 'x', prompt }, more), session: (prompt) => door('mcp__ccd_session__start_session', { title: 'x', prompt }),
+    ask, door, agent: (prompt, more) => door('Agent', { description: 'x', prompt }, more), session: (prompt) => door('mcp__ccd_session__start_session', { title: 'x', prompt, use_worktree: false }),
     cloud: (content, more = {}) => door('RemoteTrigger', { action: 'create', body: { name: 'Cloud walk 1', job_config: { ccr: { events: [{ data: { message: { role: 'user', content } } }] } } }, ...more }),
     /** An order cleared by a fresh helper, and the words that start its walker. */
     cleared: async (f, id = A) => { for (const start of startOf(await go(w, 'check', f))) assert.equal(clears(w, id, start), null); return words(await go(w, 'state', f)) },
@@ -45,6 +45,15 @@ inWorld('d1 a walker starts with the sentence `state` prints, once its order is 
   passes(await w.door('mcp__scheduled-tasks__create_scheduled_task', { taskId: 'w3', prompt: start }))   // the app's own tasks run on this PC, where the saved copy stands
   assert.match(await go(w, 'state', f), /Started [^\n]*walker W1 \(Agent\): cleared by helper aaaaaaa[\s\S]*walker w-2 \([^\n]*cleared by/)
 })
+inWorld('d1a the ordinary road by the app\'s own calls, each a program of its own: checked, its checker started and heard once, and its walker starts; nothing else is asked, and a second start goes too', async (w) => {
+  const home = `${w.dir}/.claude`; mkdirSync(home); renameSync(w.projects, `${home}/projects`); w.projects = w.where.projects = `${home}/projects`; const f = w.file('W1.md', PLAN), at = { cwd: w.app, encoding: 'utf8', env: { ...process.env, USERPROFILE: w.dir, HOME: w.dir, CLAUDE_CODE_SESSION_ID: 'sess-594', ASK_GATE_HOME: w.home, ASK_GATE_NO_REFRESH: '1' } }
+  const command = (...a) => { const r = spawnSync(process.execPath, [fileURLToPath(new URL('../../raptor-port/scripts/plan-gate.mjs', import.meta.url)), ...a], at); assert.equal(r.status, 0, r.stdout); return r.stdout }
+  /** What the app hands the guard before a call, and what it hears: nothing, where the call simply goes. */
+  const call = (tool_name, tool_input, more) => { const r = spawnSync(process.execPath, [HOOK], { ...at, input: JSON.stringify({ session_id: 'sess-594', transcript_path: `${w.projects}/p/sess-594.jsonl`, cwd: w.app, permission_mode: 'auto', hook_event_name: 'PreToolUse', tool_name, tool_input, tool_use_id: 'toolu_01Start', ...more }) }); assert.deepEqual([r.status, r.stderr], [0, '']); return r.stdout }
+  const [start] = startOf(command('check', f)), message = [...linesFor(w, P.checkerOf(start)), `CLEARS ${V}`, '', 'FINDS: none'].join('\n'); assert.equal(call('Agent', { description: 'Check W1', subagent_type: 'general-purpose', prompt: start }), ''); works(w, A, start); ends(w, A, message.split('\n'), { tool: 'toolu_01Hand' })
+  assert.equal(call('SubagentHandback', { message }, { agent_id: A, agent_type: 'general-purpose', tool_use_id: 'toolu_01Hand' }), ''); const out = command('state', f); assert.match(out, /^W1\.md: V-[0-9a-f]{8}, CLEARED by helper aaaaaaa\.\n/)
+  for (const tool_use_id of ['toolu_02', 'toolu_03']) assert.equal(call('Agent', { description: 'Walk W1', prompt: words(out) }, { tool_use_id }), ''); assert.deepEqual(w.started().map((l) => [l.how, l.by, l.walker]), [['cleared', [A], 'W1'], ['cleared', [A], 'W1']]); assert.deepEqual(w.plans().filter((l) => l.back || l.broke || l.refused), [])
+})
 inWorld('d2 the 27 Dec order as it was sent does not start: not in the prompt, not by its own file, not before it is cleared, and not while it is held', async (w) => {
   const f = w.file('W1.md', PLAN)
   refused(await w.agent(PLAN), /first line must say what it is/); refused(await w.agent(`Your whole order is the file ${f}: read it whole and do it.`), /check <file>/); assert.equal(w.last().door, 'Agent'); assert.ok(w.last().unsaid)
@@ -67,7 +76,7 @@ inWorld('d3 a cloud task names its order by a full, pushed commit, read here for
   passes(await w.door('RemoteTrigger', { action: 'update', trigger_id: 't', body: { enabled: false } })); passes(await w.door('RemoteTrigger', { action: 'list' }))
   refused(await w.cloud('Look at the bell.', { action: 'update' }))
   // a chat sent to the cloud by the app's own door reads what the cloud can read
-  const app = (prompt, more) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt, ...more }), here = words(await go(w, 'state', f)); passes(await app(here)); refused(await app(here, { target: 'cloud' }), /cannot read/); passes(await app(start, { target: 'cloud' }))
+  const app = (prompt, more) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt, use_worktree: false, ...more }), here = words(await go(w, 'state', f)); passes(await app(here)); refused(await app(here, { target: 'cloud' }), /cannot read/); passes(await app(start, { target: 'cloud' }))
 })
 inWorld('d3a an order not cleared, its text on a pushed commit: `state` prints the cloud\'s sentence too, and its refusal holds the line for him', async (w) => {
   repo(w, { 'orders/W1.md': PLAN }); const f = w.file('W1.md', PLAN); await go(w, 'check', f); const start = cloudly(await go(w, 'state', f)); assert.ok(start); const ask = askOf(refused(await w.cloud(start), /NOT CHECKED/)); w.now += MIN; w.chat(ask, 0); w.now += MIN; w.he('start it unchecked', 0); w.now += MIN
@@ -98,10 +107,13 @@ inWorld('n1a a ruling changed since the order was cleared: its walker does not s
   const at = `${w.app}/.claude/decisions-full/undo.md`; w.put(at, readFileSync(at, 'utf8').replace('D3442 | 26 Dec 26 | *"yes to all"* | **', 'D3442 | 26 Dec 26 | *"yes to all"* | **— NARROWED 28 Dec 26: search boxes count now.** **'))
   for (const r of [await w.agent(start), await w.cloud(far)]) { refused(r, /changed since it was cleared[^\n]*15\. Typed words/); askOf(r) } await w.cleared(f, B); passes(await w.agent(start)); passes(await w.cloud(far))
 })
-inWorld('n1b a checker that ended with last words, no guard having seen them: its walker starts by them, and does not where they hold it or lack something', async (w) => {
-  const f = w.file('W1.md', PLAN), [s] = startOf(await go(w, 'check', f)), start = P.startWalker('W1', { copy: `${w.home}/plan-orders/${V}.md` }), all = linesFor(w, P.checkerOf(s)); refused(await w.agent(start), /NOT CHECKED/)
-  works(w, A, s); ends(w, A, [...all.slice(1), `CLEARS ${V}`]); refused(await w.agent(start), /aaaaaaa does not count[^\n]*no line for D/); works(w, B, s); ends(w, B, [...all, `CLEARS ${V}`, 'FINDS: none']); passes(await w.agent(start)); assert.deepEqual([w.last().how, w.last().by], ['cleared', [B]])
-  works(w, 'ccccccc3', s); ends(w, 'ccccccc3', [...all, `HOLDS ${V}: step 11`]); refused(await w.agent(start), /HELD by helper ccccccc/)
+inWorld('n1b a report no guard heard starts no walker, whatever it says; nor does a cleared order whose other checker has one, till that one is heard', async (w) => {
+  const f = w.file('W1.md', PLAN), [s] = startOf(await go(w, 'check', f)), start = P.startWalker('W1', { copy: `${w.home}/plan-orders/${V}.md` }), yes = [...linesFor(w, P.checkerOf(s)), `CLEARS ${V}`]
+  works(w, A, s); for (const how of [{}, { tool: 't1' }]) { ends(w, A, yes, how); refused(await w.agent(start), /HELD by helper aaaaaaa/) } assert.equal(back(w, A, ...yes), null); passes(await w.agent(start))
+  works(w, B, s, { session: 'another-chat' }); ends(w, B, yes, { session: 'another-chat', tool: 't2' }); refused(await w.agent(start), /HELD by helper bbbbbbb[^]*hand its whole report back/); assert.deepEqual(w.plans().filter((l) => l.broke), [])
+})
+inWorld('n1c a look through the logs that takes too long starts nobody: it says so, and what to do', async (w) => {
+  const start = await w.cleared(w.file('W1.md', PLAN)); w.where.until = 1; refused(await w.agent(start), /could not all be looked at[^]*once more/); delete w.where.until; passes(await w.agent(start))
 })
 inWorld('n2 another chat, several walkers of one order, the same order given again after a stop, a walk again after a fix: no second check', async (w) => {
   const start = await w.cleared(w.file('W1.md', PLAN))
@@ -126,9 +138,10 @@ inWorld('n6 an order cleared on one branch starts nobody from a folder on anothe
   const g = projectOf(w); g.on('main'); const f = w.file('W1.md', PLAN), start = await w.cleared(f); passes(await w.agent(start)); g.on('claude/rights'); assert.match(await go(w, 'state', f), /NOT CHECKED/)
   refused(await w.agent(start), /for main, and this folder is on claude\/rights/); g.on('main'); passes(await w.agent(start))
   // the folder a chat is to work in counts, not the one it is started from
-  g.git('worktree', 'add', '-q', '-b', 'claude/two', `${w.dir}/two`); const at = (cwd) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt: start, cwd }); refused(await at(`${w.dir}/two`), /for main, and this folder is on claude\/two/); passes(await at(w.app)); refused(await at(w.home), /no folder of this project/)
-  // a chat with a new folder of its own stands on the branch that one is cut from, where the call names it
-  const cut = (source_branch) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt: start, use_worktree: true, source_branch }); refused(await cut('claude/two'), /for main, and this folder is on claude\/two/); passes(await cut('main')); assert.match(await go(w, 'state', f), /start_session[^\n]*use_worktree false/)
+  g.git('worktree', 'add', '-q', '-b', 'claude/two', `${w.dir}/two`); const at = (cwd) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt: start, cwd, use_worktree: false }); refused(await at(`${w.dir}/two`), /for main, and this folder is on claude\/two/); passes(await at(w.app)); refused(await at(w.home), /no folder of this project/)
+  // in a new folder of its own nobody knows what branch and rulings it would stand under, whatever branch the call names
+  const own = (more, tool = 'mcp__ccd_session__start_session') => w.door(tool, { title: 'x', prompt: start, ...more }), why = /works in the folder its order is cleared for[^\n]*use_worktree false/; for (const more of [{}, { use_worktree: true }, { use_worktree: true, source_branch: 'claude/two' }, { use_worktree: true, source_branch: 'main' }, { context: 'fork' }, { use_worktree: false, preset: 'the other folder' }, { use_worktree: false, target: 'ssh', host: 'pc' }]) refused(await own(more), why)
+  for (const isolation of ['worktree', 'remote']) refused(await own({ isolation }, 'Agent'), why); refused(await w.door('mcp__ccd_session__hand_off_to_session', { title: 'x', remaining_plan: start }), why); passes(await own({ use_worktree: true, prompt: 'Not a walk: a build\nBuild it.' })); assert.match(await go(w, 'state', f), /start_session[^\n]*use_worktree false/)
 })
 
 /* ---------- a build ---------- */

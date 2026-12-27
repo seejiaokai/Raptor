@@ -180,42 +180,37 @@ export function answered(log) {
 
 /** One name for a file, however a tool writes it. */
 export const pathKey = (p) => { const s = slashed(resolve(slashed(p))); return process.platform === 'win32' ? s.toLowerCase() : s }
-/** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction is to do, or null; `read`, the marks of
- *  those that came before its eyes, one after the other; `fork`, is it a copy of the chat; `wrote`, the files it wrote with the file tools (few
- *  pages are: most are made by a script). Null where there is no log. The page check's orders, unless told how another kind is known:
- *  `started(first instruction)` and `seen(text)`. */
-export function helperRun(log, id, { started = reviewerOf, seen = ordersIn } = {}) {
+/** What a helper's own log says of it, or, with no `id`, a chat's: `order`, the mark of the checker's order its first instruction is to do, or null; `read`, the marks of
+ *  those that came before its eyes, one after the other; `fork`, is it a copy of the chat; `wrote`, the files it wrote with the file tools (few pages are: most are made by a script); `hands`, its reports, each
+ *  by its call, null for one in words alone, and for a line that is not whole and may have been one. Null where there is no log. The page check's orders, unless told how another kind is known:
+ *  `started(first instruction)` and `seen(text)`. `only`: one that did not begin so is left at its first words, as null. */
+export function helperRun(log, id, { started = reviewerOf, seen = ordersIn, only = false } = {}) {
   try {
-    const p = `${log.replace(/\.jsonl$/, '')}/subagents/agent-${id}`, wrote = new Set(), read = []
-    let first = null
-    for (const l of linesOf(`${p}.jsonl`)) {
+    const p = log.replace(/\.jsonl$/, '') + (id ? `/subagents/agent-${id}` : ''), wrote = new Set(), read = [], hands = []; let first = null
+    for (const l of linesOf(`${p}.jsonl`, null, only ? 1 << 15 : undefined)) {
       const orders = seen(l)
-      if (first !== null && !orders.length && !/"(?:Multi)?Edit"|"Write"/.test(l)) continue
+      if (!orders.length && l.endsWith('}') && !(first === null ? /"user"/ : /"(?:Multi)?Edit"|"Write"|"SubagentHandback"|"end_turn"/).test(l)) continue
       let j
-      try { j = JSON.parse(l) } catch { continue }
+      try { j = JSON.parse(l) } catch { hands.push(null); continue }
       const c = j.message?.content
       if (j.type !== 'assistant') read.push(...orders)
       if (first === null && j.type === 'user') first = (typeof c === 'string' ? c : (Array.isArray(c) ? c : []).map((x) => x?.text ?? '').join('\n')).replace(/^(?:\s*<system-reminder[\s\S]*?<\/system-reminder>)*\s*/, '') || null   // its first words, behind whatever the app notes before them
-      if (j.type === 'assistant' && Array.isArray(c)) for (const u of c) if (u?.type === 'tool_use' && /^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path))
+      if (only && first !== null && !started(first)) return null
+      if (j.type === 'assistant' && Array.isArray(c)) for (const u of c) if (u?.type === 'text') { if (j.message.stop_reason === 'end_turn' && u.text.trim()) hands.push(null) } else if (u?.type === 'tool_use') { if (/^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path)); if (u.name === 'SubagentHandback' && !hands.includes(u.id)) hands.push(u.id) }
     }
     if (first === null) return null
     let meta = {}
     try { meta = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')) } catch { /* none kept */ }
-    return { order: started(first), read, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
+    return { order: started(first), read, hands, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
   } catch { return null }
 }
-/** What a helper last reported, by its own log: { text, last }, the words of its last hand-back and that call's id, or, where it has made none, those its last turn ended with and that message's.
- *  Null where it has reported nothing yet, and where a line behind that is cut short: nobody knows what it held. Throws where the log cannot be read. */
-export function lastWords(path) {
-  let handed = null, ended = null, j
-  for (const l of linesOf(path, null, 1 << 20)) {
-    if (l.endsWith('}') && !(l.includes('"type":"assistant"') && /"name":"SubagentHandback"|"stop_reason":"end_turn"/.test(l))) continue
-    try { j = JSON.parse(l) } catch { handed = ended = null; continue }
-    const m = j.message, its = j.type === 'assistant' && Array.isArray(m?.content) ? m.content : [], text = its.flatMap((x) => x?.type === 'text' ? [x.text] : []).join('\n')
-    for (const x of its) if (x?.type === 'tool_use' && x.name === 'SubagentHandback') handed = { text: String(x.input?.message ?? ''), last: x.id }
-    if (m?.stop_reason === 'end_turn' && text) ended = { text: ended?.last === m.id ? `${ended.text}\n${text}` : text, last: m.id }
+/** Every chat on this PC, and every helper of one, whose log was written to since then: { log, id }, the chat's log and the helper's number, or null. */
+export function* workersSince(projects, since) {
+  const all = (dir) => { try { return readdirSync(dir) } catch { return [] } }, late = (p) => { try { return statSync(p).mtimeMs >= since } catch { return false } }
+  for (const p of all(projects)) for (const n of all(`${projects}/${p}`)) {
+    const log = `${projects}/${p}/${n}`
+    if (n.endsWith('.jsonl')) { if (late(log)) yield { log, id: null } } else for (const a of all(`${log}/subagents`)) { const id = /^agent-(.+)\.jsonl$/.exec(a)?.[1]; if (id && late(`${log}/subagents/${a}`)) yield { log: `${log}.jsonl`, id } }
   }
-  return handed ?? ended
 }
 
 /* ---------- the project folder the work stands in, and the list ---------- */
