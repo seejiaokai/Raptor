@@ -114,7 +114,7 @@ const parts = {
     await hush(page); await snap(page, 'bell-today', await page.locator(BELL).boundingBox())
     for (const [n, name, day, what] of [
       ['bell-takenoff', TITLE, 'Wed 15 Jul', 'Outlaw taken off'],
-      ['bell-emptied', TITLE, 'Wed 15 Jul', 'Deleted for Outlaw'],
+      ['bell-emptied', TITLE, 'Wed 15 Jul', 'Deleted with only Outlaw left in it'],
       ['bell-allavail', 'Squadron sports', 'Fri 17 Jul', 'Deleted for ALL AVAIL'],
     ]) { await drawLine(page, html, name, day, what); await hush(page); await snap(page, n, await page.locator(BELL).boundingBox()) }
     await w.context.close()
@@ -142,7 +142,7 @@ const parts = {
     await crop('post-new'); await w.context.close()
   },
   async sxo() {
-    const NEW = process.env.SXO_WORDS || "the Highlight filters, and the Leave War's SXO group and Manning counts", OLD = 'the VIEW AS filter, and who is appointed a scheduler automatically'
+    const NEW = process.env.SXO_WORDS || "the Highlight filters, and the SXO group and Manning counters on the Leave War", OLD = 'the VIEW AS filter, and who is appointed a scheduler automatically'
     const w = await world(), { page, press } = w
     await sign(w, 'ad', 'a'); await go(w, 'quals')
     await press('#qEdit'); await press('#qEditQuals')

@@ -31,6 +31,7 @@ figcaption{margin-top:6px;color:var(--sub);font-size:.92rem}
 .pic+.pic{margin-top:6px}
 .pic img{display:block;width:100%;height:auto}
 .pair{display:grid;gap:4px 18px}
+.pair.stack{grid-template-columns:1fr}.stack figure{max-width:620px;width:100%}
 .was{color:var(--sub)}
 .foot{margin-top:22px;color:var(--sub);font-size:.94rem}
 :focus-visible{outline:3px solid #f6c273;outline-offset:3px}
@@ -53,7 +54,7 @@ dialog img{margin:auto;max-width:100%;height:auto}
 <article id="q1"><h2><span>1.</span> Ranger takes off someone Saber added</h2>
 <p>Now and then. Ranger, a member, files a “Range safety brief”. Saber, a scheduler, adds Outlaw. Later Ranger takes Outlaw off. You decided that Saber is told, and no other scheduler.</p>
 <section class="a"><span class="tag">Recommended</span><h3>Saber’s bell gets this line</h3>
-<p>The words are the ones you saw in the sketch on 24 Dec. A tap opens the brief.</p>
+<p>The words are the ones you saw in the sketch on 24 Dec. A tap opens the brief. If Ranger takes off three or more people at once, the line says how many, not who, as the bell does today.</p>
 <div class="pair">
 <figure><button class="pic" type="button"><img src="img/phone-bell-takenoff.png" alt="Saber’s bell on a phone: Range safety brief, Wed 15 Jul. Outlaw taken off, Ranger"></button><figcaption>On your phone.</figcaption></figure>
 <figure><button class="pic" type="button"><img src="img/desktop-bell-takenoff.png" alt="Saber’s bell on a PC: Range safety brief, Wed 15 Jul. Outlaw taken off, Ranger"></button><figcaption>On your PC.</figcaption></figure>
@@ -61,8 +62,8 @@ dialog img{margin:auto;max-width:100%;height:auto}
 <section class="a"><span class="tag">New: not in the sketch</span><h3>If Ranger takes everyone else off, then deletes the brief</h3>
 <p>Only Outlaw was left in it. You decided that Saber is told then too. The brief is gone, so a tap opens nothing.</p>
 <div class="pair">
-<figure><button class="pic" type="button"><img src="img/phone-bell-emptied.png" alt="@@EMPTIED_ALT@@"></button><figcaption>On your phone.</figcaption></figure>
-<figure><button class="pic" type="button"><img src="img/desktop-bell-emptied.png" alt="@@EMPTIED_ALT@@"></button><figcaption>On your PC.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/phone-bell-emptied.png" alt="Saber’s bell: Range safety brief, Wed 15 Jul. Deleted with only Outlaw left in it, Ranger"></button><figcaption>On your phone.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/desktop-bell-emptied.png" alt="Saber’s bell: Range safety brief, Wed 15 Jul. Deleted with only Outlaw left in it, Ranger"></button><figcaption>On your PC.</figcaption></figure>
 </div></section></article>
 
 <article id="q2"><h2><span>2.</span> An input for ALL AVAIL is deleted</h2>
@@ -95,15 +96,15 @@ dialog img{margin:auto;max-width:100%;height:auto}
 <figure><button class="pic" type="button"><img src="img/phone-sxo-new-head.png" alt="The SXO heading on Quals, its ✕ turned into REMOVE?"></button><figcaption>The heading after the first press. This job leaves it alone. The amber look you agreed for buttons that ask twice is a job of its own, and will use these new words.</figcaption></figure>
 <section><h3 class="was">Today the note is wrong</h3>
 <p>SXO no longer decides who is a scheduler, and the “VIEW AS” filter is gone.</p>
-<div class="pair">
+<div class="pair stack">
 <figure><button class="pic" type="button"><img src="img/phone-sxo-today-note.png" alt="Phone, today: SXO is read by the VIEW AS filter, and who is appointed a scheduler automatically"></button><figcaption>On your phone.</figcaption></figure>
 <figure><button class="pic" type="button"><img src="img/desktop-sxo-today-note.png" alt="PC, today: the same note"></button><figcaption>On your PC.</figcaption></figure>
 </div></section>
 <section class="a"><span class="tag">Recommended</span><h3>The new note</h3>
 <p>Only the part saying what uses SXO changes. On a PC, the same words also show when the mouse rests on the heading.</p>
-<div class="pair">
-<figure><button class="pic" type="button"><img src="img/phone-sxo-new-note.png" alt="@@SXO_ALT@@"></button><figcaption>On your phone.</figcaption></figure>
-<figure><button class="pic" type="button"><img src="img/desktop-sxo-new-note.png" alt="@@SXO_ALT@@"></button><figcaption>On your PC.</figcaption></figure>
+<div class="pair stack">
+<figure><button class="pic" type="button"><img src="img/phone-sxo-new-note.png" alt="The new note: SXO is read by the Highlight filters, and the SXO group and Manning counters on the Leave War"></button><figcaption>On your phone.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/desktop-sxo-new-note.png" alt="The new note: SXO is read by the Highlight filters, and the SXO group and Manning counters on the Leave War"></button><figcaption>On your PC.</figcaption></figure>
 </div></section></article>
 <p class="foot">“Today” pictures are the real app. In the others I drew the change onto the real app. The phone pictures were made on a PC at your iPhone’s size, so letters may look slightly different on yours. Demo data throughout. The warning before a shared input is deleted is not here: you agreed its drawing on 22 Dec.</p>
 </main>
@@ -113,3 +114,10 @@ const d=document.querySelector("dialog"),big=d.querySelector("p").appendChild(ne
 document.querySelectorAll('.pic').forEach(b=>{b.setAttribute('aria-label','Enlarge: '+b.firstElementChild.alt);b.onclick=()=>{from=b;big.src=b.firstElementChild.src;big.alt=b.firstElementChild.alt;d.showModal()}});
 d.querySelector('button').onclick=()=>d.close();d.onclose=()=>from&&from.focus({preventScroll:true});
 }</script></body></html>
+<!--
+D4346, D4493, D4495, D4239, D1628, D2732, D2744, D332, D769, D1237, D2920, D2439: follows
+D4416: differs: The amber look you agreed for buttons that ask twice is a job of its own
+D2563: differs: You also agreed to reword every “Deleted” bell line in plainer words. That is a later job
+D4347, D4490, D3446, D724, D762, D4360, D4614, D3363, D4611, D755, D4421: does not touch this
+Gone through for 3de0ba3b: first version
+-->
