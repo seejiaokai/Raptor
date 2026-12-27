@@ -19,3 +19,5 @@ His earlier words, 1 to 11, both advisers' answers and the job's brief are on br
 18. *"yes to both"* (D4641)
 
 Told with item 16, the same evening: a check takes 1 to 5 minutes and about 0.01% of his week; most walk plans will need a round of mending first; a very busy week like 22 to 27 Dec could reach about 1% of his week, where he had been told 0.2 to 0.5%, or 1.7% at worst.
+
+Told on 27 Dec, about 22:20: that about 3 merges in 100 go by another road and would only be found just after going live, and that GitHub has no block to attach this to. **Both wrong, the second found by a reader the same half hour:** GitHub requires two checks before anything goes live, nobody excepted. Told so at once: the refusal goes there and holds every road.
