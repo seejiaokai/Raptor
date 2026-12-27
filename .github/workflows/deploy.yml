@@ -395,6 +395,11 @@ jobs:
       - name: Chosen tests send
         working-directory: raptor-port
         run: node --test scripts/ci/tests-send.test.mjs
+      # the tests' faster search (src/testing/fast-select.ts): a run of its own over files with a planted difference, each of which must
+      # come out red however the error was swallowed (seconds)
+      - name: The faster search's alarm
+        working-directory: raptor-port
+        run: node --test scripts/ci/search-alarm.test.mjs
       # the GitHub link's early update: its six proofs, each broken by itself, and the put-back of an app change whose repeat
       # fails (seconds; the live check's own tests run in the Docs guard)
       - name: Early link and put-back

@@ -5,14 +5,14 @@
    cases readers found by name, then the real App's pages; last, that a difference fails the test it happens in, whatever swallows it. */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { TestRunner, afterAll, beforeAll, describe, expect, it, onTestFailed } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from '../ui/App'
 import { initStore, setSession, notify } from '../state/store'
 import { HOOKS } from '../engine/hooks'
 import { openScheduler, closeScheduler } from '../ui/board'
-import { COUNTS, METHODS, PROVED_ON, _plant, installFastSelect, jsdomAnswer, parseSel, type Method } from './fast-select'
+import { COUNTS, METHODS, PROVED_ON, installFastSelect, jsdomAnswer, parseSel, type Method } from './fast-select'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 installFastSelect()
@@ -102,7 +102,7 @@ describe('made-up searches over made-up pages', () => {
     }
     expect(bad.length, `${bad.length} of ${did} differ:\n${bad.slice(0, 12).join('\n')}`).toBe(0)
     for (const m of METHODS) expect(answered()[m] - before[m], m).toBeGreaterThan(PAGES)
-  }, 120_000)
+  }, process.env.FAST_SELECT_PAGES ? 600_000 : undefined)
 })
 
 describe('the cases the readers found, by name', () => {
@@ -143,6 +143,11 @@ describe('the cases the readers found, by name', () => {
       for (const s of [undefined, null, 5, {}, '', '..x', '[', '[a="1]']) expect(told(() => o[m](s)), `${m} ${String(s)}`).toBe(told(() => jsdomAnswer(m, o, s)))
     }
   })
+  it('a document\'s method asked of an element, and an element\'s of the document: jsdom refuses, and so does this', () => {
+    for (const m of METHODS) for (const [proto, on] of [[Document.prototype, document.body], [Element.prototype, document], [Element.prototype, document.createTextNode('x')]] as [any, any][]) {
+      if (proto[m]) for (const s of ['.absent', '[data-a]', 'div']) expect(told(() => proto[m].call(on, s)), `${m} ${s} of ${on.nodeName}`).toMatch(/^throws TypeError/)
+    }
+  })
   it('the versions the whole suite was last run against', () => {
     for (const [name, version] of Object.entries(PROVED_ON)) expect(JSON.parse(readFileSync(join(process.cwd(), 'node_modules', name, 'package.json'), 'utf8')).version, `${name}: run the whole suite with FAST_QSA_VERIFY=1, then name its version`).toBe(version)
   })
@@ -158,25 +163,32 @@ describe('the real pages', () => {
     await act(async () => { setSession({ user: 'a', role: 'admin' }); notify() })
   }, 60_000)
   afterAll(async () => { await act(async () => { root.unmount() }); host.remove() })
-  const SELS = ['[data-warnkey]', '[data-slot],[data-fill]', '[data-inpseat]', '#eWeek [data-txt], #schedBoard input[data-bfld]', '[data-bfld]', '[data-txt]', '[data-person]', '#vWeek [data-txt]',
-    '#eWeek input[data-txt]', '[data-day],[data-slot]', '.puck[data-person]', '.armed', '.sb-fresh,.sb-fresh-out', '.oktake,.oktake-f', '.day[data-day="2"]', '[data-slot="1"]']
-  const same = (label: string) => {
+  /* the ten searches the first proof was made on, counted by themselves; and those the wider tool added */
+  const TEN = ['[data-warnkey]', '[data-slot],[data-fill]', '[data-inpseat]', '#eWeek [data-txt], #schedBoard input[data-bfld]', '[data-bfld]', '[data-txt]', '[data-person]', '#vWeek [data-txt]', '#eWeek input[data-txt]', '[data-day],[data-slot]']
+  const MORE = ['.puck[data-person]', '.armed', '.sb-fresh,.sb-fresh-out', '.oktake,.oktake-f', '.day[data-day="2"]', '[data-slot="1"]']
+  const roots = (): (Document | Element)[] => [document, ...[...document.querySelectorAll('.day, #schedBoard, .sb-boardwrap')].slice(0, 6)]
+  const all = (label: string, sels: string[], least: number) => {
     let seen = 0
-    const roots: (Document | Element)[] = [document, ...[...document.querySelectorAll('.day, #schedBoard, .sb-boardwrap')].slice(0, 6)]
-    for (const r of roots) for (const s of SELS) { agree('querySelectorAll', r, s); agree('querySelector', r, s); seen += r.querySelectorAll(s).length }
-    for (const e of [...document.querySelectorAll('.puck')].slice(0, 60)) for (const s of ['.sb-boardwrap', '.pv-frozen,.preview', '.day[data-day]', '.acrow,.pl-row,.ah-row,.sb-line,.sb-arow', '[data-warnkey]']) { agree('closest', e, s); agree('matches', e, s) }
-    expect(seen, `${label}: the page has what the searches look for`).toBeGreaterThan(100)
+    for (const r of roots()) for (const s of sels) { agree('querySelectorAll', r, s); seen += r.querySelectorAll(s).length }
+    expect(seen, `${label}: the page has what the searches look for`).toBeGreaterThan(least)
   }
+  const first = () => { for (const r of roots()) for (const s of [...TEN, ...MORE]) agree('querySelector', r, s) }
+  const upward = () => { for (const e of [...document.querySelectorAll('.puck')].slice(0, 60)) for (const s of ['.sb-boardwrap', '.pv-frozen,.preview', '.day[data-day]', '.acrow,.pl-row,.ah-row,.sb-line,.sb-arow', '[data-warnkey]']) { agree('closest', e, s); agree('matches', e, s) } }
+  /* each page in a few tests, each within the ordinary time a test is given */
+  const same = (label: string, open: () => Promise<void>, close: () => Promise<void> = async () => {}) => describe(label, () => {
+    beforeAll(open); afterAll(close)
+    it('the ten searches the first proof was made on', () => all(label, TEN, 100))
+    it('those the wider tool added', () => all(label, MORE, 0))
+    it('the first of each alone', first)
+    it('closest and matches, from its pucks', upward)
+  })
   const goto = async (p: string) => {
     const a = [...document.querySelectorAll('.nav a[data-page]')].find(x => (x as HTMLElement).dataset.page === p) as HTMLElement
     await act(async () => { a.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
   }
-  it('Edit Schedule, the week', async () => { await goto('editsched'); same('Edit Schedule') }, 60_000)
-  it('Edit Schedule, the Scheduler Board open', async () => {
-    await act(async () => { openScheduler(0); notify() }); same('the board')
-    await act(async () => { closeScheduler(); notify() })
-  }, 60_000)
-  it('View-only Sched', async () => { await goto('viewsched'); same('View-only Sched') }, 60_000)
+  same('Edit Schedule, the week', () => goto('editsched'))
+  same('Edit Schedule, the Scheduler Board open', () => act(async () => { openScheduler(0); notify() }), () => act(async () => { closeScheduler(); notify() }))
+  same('View-only Sched', () => goto('viewsched'))
   it('the after-paint pass\'s searches are answered here, by a list that is jsdom\'s own', async () => {
     await goto('editsched')
     for (const s of ['[data-slot],[data-fill]', '.puck[data-person]', '[data-slot="1"]']) {
@@ -187,25 +199,8 @@ describe('the real pages', () => {
   })
 })
 
-/* ---- a difference fails the test it happened in, whatever caught it ---- */
-describe('a difference cannot be lost', () => {
-  /* the first use of a shape of its own, which the tool compares by itself */
-  const swallowed = (shape: string): void => { _plant(); try { document.querySelectorAll(`[data-planted-${shape}]`) } catch (e) { said = (e as Error).message } }
-  let said = ''
-  const listen = (): void => { onTestFailed(({ task }) => { said = 'failed: ' + (task.result?.errors ?? []).map(e => e.message).join(' | ') }) }
-  const told = (shape: string) => `failed: [fast-select] querySelectorAll differs from jsdom for [data-planted-${shape}]: 0 elements against 0 elements`
-
-  /* (`it.fails` passes only where the test, its end included, failed; the test after it reads what failed it) */
-  it.fails('swallowed in a test: the test fails at its end', () => { listen(); swallowed('a'); expect(said, 'it was thrown at once').toMatch(/^\[fast-select\]/) })
-  it('…for that difference and nothing else', () => { expect(said).toBe(told('a')) })
-  describe('in a beforeAll', () => {
-    beforeAll(() => { swallowed('b') })
-    it.fails('swallowed there: the first test fails', listen)
-    it('…for that difference', () => { expect(said).toBe(told('b')) })
-  })
-  it('in an afterAll: the file\'s last hook of all, which the set-up hung first, throws what is left', async ({ task }) => {
-    swallowed('c')
-    const last = TestRunner.getSuiteHooks(task.file).afterAll[0] as (...a: any[]) => unknown
-    await expect((async () => last(task.file))()).rejects.toThrow(/data-planted-c/)
-  })
+/* (a difference fails its test and its file, whatever caught it: scripts/ci/search-alarm.test.mjs, in a run of its own) */
+it('the set-up of every test file brings the tool, and React\'s and the press-eater\'s beside it', () => {
+  const setup = readFileSync(join(process.cwd(), 'src/testing/marks-guard.ts'), 'utf8')
+  for (const line of ["import './fast-select'", "import './press-eaters'", 'installReactTraces()']) expect(setup.split('\n').some(l => l.startsWith(line)), line).toBe(true)
 })

@@ -9,7 +9,7 @@
  * Called by `.github/workflows/pages.yml` only: a chat never pushes gh-pages by hand any more (the old one-preview-at-a-
  * time force-push would wipe the main link and every other preview).
  *
- *   node pages-publish.mjs --slot main  --dist <dir> --remote <url> [--message <text>]
+ *   node pages-publish.mjs --slot main  --dist <dir> --remote <url> [--message <text>] [--early]
  *   node pages-publish.mjs --slot pr-912 --dist <dir> --remote <url> [--message <text>]
  *   node pages-publish.mjs --slot pr-912 --remove   --remote <url> [--message <text>]
  *
@@ -18,6 +18,9 @@
  * per push would grow the repository by that each time): the new tree is committed with no parent and pushed with a
  * lease on the commit it was built from, so two publishes at once can never lose each other's folder — the later one's
  * push is refused, and it starts again from the branch as it now stands (up to five times).
+ *
+ * --early: the main link shown before main's own checks have passed (ci/early-link.mjs, 28 Dec 26). Right before EVERY push, a try after a
+ * refused one too, that script is asked whether its proofs still hold, and a "no", or no answer, ends it with nothing published.
  *
  * Tests: node --test raptor-port/scripts/pages-publish.test.mjs */
 import { execFileSync } from 'node:child_process'
@@ -74,8 +77,8 @@ function gitIn(cwd) {
 }
 
 /* One attempt: fetch the branch as it stands, lay the slot in, push a parentless commit leased on what was fetched.
-   Returns 'pushed', 'unchanged' or 'refused' (the branch moved under it). beforePush: a test's hook. */
-export function publishOnce({ remote, slot, dist, remove = false, message, beforePush }) {
+   Returns 'pushed', 'unchanged', 'refused' (the branch moved under it) or 'stopped' (`still` said no). beforePush: a test's hook. */
+export function publishOnce({ remote, slot, dist, remove = false, message, beforePush, still }) {
   const work = mkdtempSync(join(tmpdir(), 'pages-publish-'))
   try {
     const g = gitIn(work)
@@ -97,6 +100,7 @@ export function publishOnce({ remote, slot, dist, remove = false, message, befor
     if (lease && g('rev-parse', lease + '^{tree}') === tree) return 'unchanged'
     const commit = g('commit-tree', tree, '-m', message || ('Publish ' + slot))
     if (beforePush) beforePush()
+    if (still && !still()) return 'stopped'
     try {
       g('push', '-q', '--force-with-lease=refs/heads/' + BRANCH + ':' + lease, remote, commit + ':refs/heads/' + BRANCH)
     } catch (e) {
@@ -109,11 +113,11 @@ export function publishOnce({ remote, slot, dist, remove = false, message, befor
   }
 }
 
-export function publish({ remote, slot, dist, remove = false, message, attempts = 5, beforePush, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }) {
+export function publish({ remote, slot, dist, remove = false, message, attempts = 5, beforePush, still, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }) {
   slotDir(slot)
   if (!remove) checkDist(dist)
   for (let i = 1; i <= attempts; i++) {
-    const r = publishOnce({ remote, slot, dist, remove, message, beforePush: i === 1 ? beforePush : undefined })
+    const r = publishOnce({ remote, slot, dist, remove, message, beforePush: i === 1 ? beforePush : undefined, still })
     if (r !== 'refused') return r
     sleep(500 * i + Math.floor(Math.random() * 500))
   }
@@ -159,7 +163,12 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
   console.error('[pages-publish] main link: ' + (r.go ? 'publish ' + r.sha.slice(0, 9) : 'nothing published — ' + r.why))
 } else if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const remove = process.argv.includes('--remove')
-  const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, message: arg('message') })
+  const early = process.argv.includes('--early')
+  if (early && arg('slot') !== 'main') throw new Error('--early is for the main link alone')
+  /* SHA, UNTIL, REPO and GH_TOKEN are the step's own; anything but a plain yes is a no */
+  const still = early ? () => { try { execFileSync(process.execPath, [fileURLToPath(new URL('./ci/early-link.mjs', import.meta.url)), 'still'], { stdio: 'inherit' }); return true } catch { return false } } : undefined
+  const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, message: arg('message'), still })
   const where = slotDir(arg('slot'))
-  console.log('[pages-publish] ' + (remove ? 'removed ' : 'published ') + (where || 'the root (main)') + ': ' + r)
+  if (r === 'stopped') console.log('[pages-publish] main link: nothing published — the proof for showing it early no longer holds: main\'s own checks come first')
+  else console.log('[pages-publish] ' + (remove ? 'removed ' : 'published ') + (where || 'the root (main)') + ': ' + r)
 }

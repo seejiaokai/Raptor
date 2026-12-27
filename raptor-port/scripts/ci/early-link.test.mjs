@@ -9,15 +9,17 @@ import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { asker, prove, still, holds, JOBS, RECORD } from './early-link.mjs'
+import { asker, prove, still, holds, known, JOBS, RECORD } from './early-link.mjs'
 
 const id = c => c.repeat(40), M = id('a'), BEFORE = id('b'), HEAD = id('c'), TREE = id('d'), LATER = id('e')
 const NOW = Date.parse('2026-12-28T06:00:00Z'), REPO = 'o/r'
 const hoursAgo = h => new Date(NOW - h * 3600_000).toISOString()
-const job = (name, over = {}) => ({ id: name, name, status: 'completed', conclusion: 'success', started_at: hoursAgo(1), ...over })
-const pull = (over = {}) => ({ id: 11, event: 'pull_request', head_sha: HEAD, status: 'completed', conclusion: 'success', head_repository: { full_name: REPO }, ...over })
-const push = (over = {}) => ({ id: 21, event: 'push', head_sha: M, status: 'in_progress', conclusion: null, ...over })
-const artifact = (name, over = {}) => ({ id: name, name, expired: false, ...over })
+let ids = 1000
+const job = (name, over = {}) => ({ id: ++ids, run_id: 11, name, status: 'completed', conclusion: 'success', started_at: hoursAgo(1), ...over })
+const run = { path: '.github/workflows/deploy.yml', repository: { full_name: REPO }, run_attempt: 1 }
+const pull = (over = {}) => ({ ...run, id: 11, event: 'pull_request', head_branch: 'job', head_sha: HEAD, status: 'completed', conclusion: 'success', head_repository: { full_name: REPO }, ...over })
+const push = (over = {}) => ({ ...run, id: 21, event: 'push', head_branch: 'main', head_sha: M, status: 'in_progress', conclusion: null, ...over })
+const artifact = (name, over = {}) => ({ id: ++ids, name, expired: false, workflow_run: { id: 11 }, ...over })
 const jobs = () => [...JOBS.map(n => job(n)), job('unit (raptor 1/10)'), job('deploy', { conclusion: 'skipped' })]
 
 /** GitHub as it stands for a merge whose link may be updated at once; `over` changes a part of it */
@@ -85,9 +87,9 @@ test('2: the run\'s record names exactly the merge\'s files: none, two, an old o
   await refused(kept(artifact('tested-tree-')), '2 its record', /other files/)
   await refused(kept(artifact('tested-tree-' + TREE + '0')), '2 its record', /other files/)
   // of two green runs, the one that tested these files counts, and is the one whose jobs are read
-  const two = { pulls: [pull({ id: 12 }), pull()], artifacts: { 11: [artifact('tested-tree-' + TREE)], 12: [artifact('tested-tree-' + LATER)] }, jobs: { 11: jobs(), 12: [] } }
+  const old = artifact('tested-tree-' + LATER, { workflow_run: { id: 12 } }), two = { pulls: [pull({ id: 12 }), pull()], artifacts: { 11: [artifact('tested-tree-' + TREE)], 12: [old] }, jobs: { 11: jobs(), 12: [] } }
   assert.equal((await tried(two)).ok, true)
-  await refused({ ...two, artifacts: { 11: [], 12: [artifact('tested-tree-' + LATER)] } }, '2 its record', /other files/)
+  await refused({ ...two, artifacts: { 11: [], 12: [old] } }, '2 its record', /other files/)
 })
 
 test('3: a run whose own jobs are not all green or skipped, or that lacks one of the named, is refused', async () => {
@@ -99,7 +101,7 @@ test('3: a run whose own jobs are not all green or skipped, or that lacks one of
   for (const conclusion of ['failure', 'cancelled', 'timed_out']) {
     await refused({ jobs: { 11: jobs().map(j => (j.name.startsWith('unit') ? { ...j, conclusion } : j)) } }, '3 its jobs', new RegExp('"unit .* is ' + conclusion))
   }
-  await refused({ jobs: { 11: [...jobs(), job('checks passed', { id: 'again' })] } }, '3 its jobs', /2 jobs "checks passed"/)
+  await refused({ jobs: { 11: [...jobs(), job('checks passed')] } }, '3 its jobs', /2 jobs "checks passed"/)
   await refused({ jobs: { 11: [...jobs(), job('geometry', { status: 'in_progress', conclusion: null })] } }, '3 its jobs', /is in_progress/)
 })
 
@@ -109,7 +111,7 @@ test('4: a day old, or a start that cannot be, is refused — a run asked for ag
   await refused(at(hoursAgo(24)), '4 its age', /a day or more/)
   await refused(at(hoursAgo(60)), '4 its age', /a day or more/)
   await refused(at(hoursAgo(-0.1)), '4 its age', /later than now/)
-  await refused(at(null), '4 its age', /says no start/)
+  await refused(at(null), '3 its jobs', /could not be read/); await refused(at('soon'), '4 its age', /says no start/)
 })
 
 test('5: main\'s own run of the merge must be listed, and none of it ended in anything but green', async () => {
@@ -126,8 +128,37 @@ test('5: main\'s own run of the merge must be listed, and none of it ended in an
 
 test('6: main moved on', async () => { await refused({ tip: LATER }, '6 the newest', /main has moved on/) })
 
-test('`still`, after the build: a repeat that failed or was cancelled meanwhile, and a later merge, stop the write', async () => {
-  const go = async over => still({ sha: M, ask: world(over).ask })
+test('a repeat run again hides how it ended before: only its first attempt counts for the early way', async () => {
+  for (const over of [{ run_attempt: 2 }, { run_attempt: 2, status: 'completed', conclusion: 'success' }]) {
+    await refused({ pushes: [push(over)] }, '5 the repeat', /run again/)
+    assert.equal(holds(await still({ sha: M, until: hoursAgo(-1), now: () => NOW, ask: world({ pushes: [push(over)] }).ask })), false)
+  }
+})
+
+/* every entry GitHub gives is a whole one of the thing asked for, or the answer is not read: nothing is worked out from half of one */
+test('half an answer, or one that contradicts itself, is never taken for a yes, at the decision or before the write', async () => {
+  const odd = [{ status: undefined, conclusion: 'failure' }, { status: 'queued', conclusion: 'cancelled' }, { status: 'paused' }, { status: 'completed', conclusion: null }, { status: 'completed', conclusion: 'fine' }, { conclusion: undefined },
+    { id: undefined }, { run_attempt: undefined }, { run_attempt: 0 }, { event: undefined }, { head_branch: 'other' }, { head_sha: LATER }, { path: '.github/workflows/pages.yml' }, { repository: { full_name: 'someone/r' } }]
+  for (const over of odd) {
+    await refused({ pushes: [push(over)] }, '5 the repeat', /could not be read/)
+    assert.equal(holds(await still({ sha: M, until: hoursAgo(-1), now: () => NOW, ask: world({ pushes: [push(over)] }).ask })), false, JSON.stringify(over))
+    // beside a good one, and among the pull request's runs, as much
+    await refused({ pushes: [push(), push({ id: 22, ...over })] }, '5 the repeat', /could not be read/)
+    if (!('head_branch' in over)) await refused({ pulls: [pull(), pull({ id: 12, conclusion: 'failure', ...over })] }, '2 its run', /could not be read|ended in/)
+  }
+  for (const over of [{ expired: undefined }, { expired: null }, { name: undefined }, { workflow_run: { id: 12 } }, { workflow_run: undefined }]) await refused({ artifacts: { 11: [artifact('tested-tree-' + TREE, over)] } }, '2 its record', /could not be read/)
+  for (const over of [{ status: 'queued', conclusion: 'success' }, { conclusion: 'fine' }, { conclusion: null }, { name: undefined }, { run_id: 12 }, { run_id: undefined }]) await refused({ jobs: { 11: [...jobs(), job('x', over)] } }, '3 its jobs', /could not be read/)
+  assert.equal(known({ status: 'completed', conclusion: 'success' }) && known({ status: 'queued', conclusion: null }), true)
+})
+
+test('`still`, before every write: a repeat that failed or was cancelled meanwhile, a later merge, and a day gone by stop it', async () => {
+  const go = async (over, more = {}) => still({ sha: M, until: hoursAgo(-0.1), now: () => NOW, ask: world(over).ask, ...more })
+  // the day is counted from the oldest job's start, as the decision left it
+  const told = (await tried({ jobs: { 11: jobs().map((j, i) => (i ? j : { ...j, started_at: hoursAgo(23.99) })) } })).told
+  const until = told.find(([n]) => n === '4 its age')[1].until
+  assert.equal(until, hoursAgo(-0.01)); assert.equal(holds(await go({}, { until })), true)
+  assert.equal(holds(await go({}, { until, now: () => NOW + 60_000 })), false, 'the build took the last of the day')
+  for (const none of [undefined, '', 'soon']) assert.equal(holds(await go({}, { until: none })), false)
   assert.equal(holds(await go()), true)
   assert.equal(holds(await go({ pushes: [push({ status: 'completed', conclusion: 'failure' })] })), false)
   assert.equal(holds(await go({ pushes: [push({ status: 'completed', conclusion: 'cancelled' })] })), false)
@@ -174,13 +205,15 @@ test('pages.yml: a push to main is decided by the proof alone, asked again befor
   const yml = readFileSync(new URL('../../../.github/workflows/pages.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
   const job = yml.slice(yml.indexOf('\n  main-link:\n'), yml.indexOf('\n  preview:\n')), steps = job.split(/\n      - /).slice(1)
   const at = words => { const i = steps.findIndex(s => s.includes(words)); assert.ok(i >= 0, 'no step says ' + words); return i }
-  const decides = steps[at('early-link.mjs prove')], asks = steps[at('early-link.mjs still')], writes = steps[at('pages-publish.mjs --slot main')]
+  const decides = steps[at('early-link.mjs prove')], writes = steps[at('pages-publish.mjs --slot main')]
   assert.match(decides, /if \[ "\$EVENT" = push \]; then GH_TOKEN="\$TOKEN" SHA="\$PUSHED" node raptor-port\/scripts\/ci\/early-link\.mjs prove; exit 0; fi\n/)
   assert.ok(decides.indexOf('early-link.mjs prove') < decides.indexOf('decide()'), 'before the way by main\'s own checks')
   assert.match(decides, /BEFORE: \$\{\{ github\.event\.before \}\}\n/); assert.match(decides, /PUSHED: \$\{\{ github\.sha \}\}\n/)
-  assert.ok(at('npm run build') < at('early-link.mjs still') && at('early-link.mjs still') < at('pages-publish.mjs --slot main'))
-  assert.match(asks, /^if: steps\.newest\.outputs\.go == 'true' && github\.event_name == 'push'\n/); assert.match(asks, /\n        id: still\n/)
-  assert.match(writes, /^if: steps\.newest\.outputs\.go == 'true' && \(github\.event_name != 'push' \|\| steps\.still\.outputs\.go == 'true'\)\n/)
+  // the publish step asks again itself, before every try (scripts/pages-publish.mjs --early): told to on a push, and given what it asks with
+  assert.match(writes, /\n          UNTIL: \$\{\{ steps\.newest\.outputs\.until \}\}\n/); assert.match(writes, /\n          GH_TOKEN: \$\{\{ github\.token \}\}\n/)
+  assert.match(writes, /if \[ "\$EVENT" = push \]; then early=--early; fi\n/); assert.match(writes, /pages-publish\.mjs --slot main --dist raptor-port\/dist \$early /)
+  // every run waits its turn: with GitHub's own rule, one waiting at most, an old push run again could take the place of the one that must publish
+  assert.match(job, /\n    concurrency:\n      group: ghlink-main\n      cancel-in-progress: false\n      queue: max\n/)
 })
 test('deploy.yml keeps the record under the name the proof looks for, on a pull request alone', () => {
   const yml = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
@@ -189,15 +222,16 @@ test('deploy.yml keeps the record under the name the proof looks for, on a pull 
 })
 
 /* the command itself, where GitHub cannot be asked at all: nothing proved, said so, and the step does not fail */
-test('the step writes go=false and why when nothing can be read, and never fails the job', () => {
+const LINK = fileURLToPath(new URL('./early-link.mjs', import.meta.url))
+test('the step writes go=false and why when nothing can be read, and never fails the job; `still` answers by how it ends', () => {
   const dir = mkdtempSync(join(tmpdir(), 'early-link-'))
   try {
     const out = join(dir, 'out'), summary = join(dir, 'summary')
     for (const mode of ['prove', 'still']) {
-      const r = spawnSync(process.execPath, [fileURLToPath(new URL('./early-link.mjs', import.meta.url)), mode], { encoding: 'utf8', env: { SHA: mode === 'prove' ? '' : 'x', BEFORE: '', REPO: 'o/r', PATH: '', SystemRoot: process.env.SystemRoot ?? '', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary }, timeout: 60_000 })
-      assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\[early-link\] not proved/)
+      const r = spawnSync(process.execPath, [LINK, mode], { encoding: 'utf8', env: { SHA: mode === 'prove' ? '' : 'x', BEFORE: '', REPO: 'o/r', PATH: '', SystemRoot: process.env.SystemRoot ?? '', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary }, timeout: 60_000 })
+      assert.equal(r.status, mode === 'still' ? 5 : 0, r.stderr); assert.match(r.stdout, /\[early-link\] not proved/)
     }
-    assert.equal(existsSync(out) && readFileSync(out, 'utf8'), 'go=false\ngo=false\n')
+    assert.equal(existsSync(out) && readFileSync(out, 'utf8'), 'go=false\n')
     assert.match(readFileSync(summary, 'utf8'), /waits for main's own checks/)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

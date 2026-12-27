@@ -31,8 +31,8 @@
    - FAST_QSA_VERIFY=1: every answered search asks jsdom as well, and each file prints what it answered, compared and handed over. The whole suite is
      run so after every change to this file, react-traces.ts, marks-guard.ts or a set-up file, and after every bump of jsdom or its engine:
      PROVED_ON names the versions of the last such run, and a test holds them.
-   - A DIFFERENCE CANNOT BE LOST: it is thrown at once and kept, and the test it happened in fails at its end, or the file at its own,
-     whatever caught the throw. Nothing empties what is kept but that report.
+   - A DIFFERENCE CANNOT BE LOST: it is thrown at once, the test it happened in fails at its end, and the file fails at its own, whatever
+     caught the throw, expected that test to fail or ran it again (scripts/ci/search-alarm.test.mjs).
 
    It goes in as this file is loaded, by marks-guard.ts first of all. FAST_SELECT=0 turns it off. FAST_SELECT_STATS=1 prints, at each file's end, what was handed to jsdom, by shape, with its count and time. */
 import { afterAll, afterEach } from 'vitest'
@@ -169,26 +169,31 @@ function walk(root: any, s: Sel, one: boolean, W: any): any[] | Doubt {
 }
 
 /* ---- the differences, and the original methods ---- */
-const DIFFERENCES: string[] = []
-/** the hook at the end of every test and of the file: what was found is thrown, and only so is it let go of */
-function report(): void {
-  if (DIFFERENCES.length) throw new Error([...new Set(DIFFERENCES.splice(0))].join('\n'))
-}
+/* found since the last test's end, and found in this file at all: the second is never emptied, so that a test which was expected to fail,
+   or one run again until it passed, cannot use a difference up */
+let since: string[] = []
+const FOUND = new Set<string>()
+/** the hook at the end of every test: what was found in it is thrown there too, whatever caught it */
+function endOfTest(): void { const told = since; since = []; if (told.length) throw new Error([...new Set(told)].join('\n')) }
+/** the file's last hook of all: one difference anywhere in it, and it is red */
+function endOfFile(): void { if (FOUND.size) throw new Error('[fast-select] the searches of this file differed from jsdom\'s:\n' + [...FOUND].join('\n')) }
 let planted = false
 /** for the tool's own tests: the next search compared counts as different */
 export const _plant = (): void => { planted = true }
 
 type Any = (this: any, ...a: any[]) => any
+/* a document's methods and an element's are two sets: each stands in for its own, and refuses what its own refuses */
+type Kind = 'document' | 'element'
 const ORIG = new Map<string, Any>()
 let inside = 0
 /* jsdom's own method; whatever it calls meanwhile is jsdom's own too */
-const original = (method: Method, on: any, args: ArrayLike<any>): any => {
+const original = (kind: Kind, method: Method, on: any, args: ArrayLike<any>): any => {
   inside++
-  try { return Reflect.apply(ORIG.get((on?.nodeType === 9 ? 'D' : 'E') + method)!, on, args) } finally { inside-- }
+  try { return Reflect.apply(ORIG.get(kind + method)!, on, args) } finally { inside-- }
 }
 let installed = false
 /** jsdom's own answer, for the proof */
-export const jsdomAnswer = (method: Method, on: Document | Element, ...args: any[]): any => (installed ? original(method, on, args) : (on as any)[method](...args))
+export const jsdomAnswer = (method: Method, on: Document | Element, ...args: any[]): any => (installed ? original(on.nodeType === 9 ? 'document' : 'element', method, on, args) : (on as any)[method](...args))
 export function installFastSelect(): void {
   if (installed || typeof Document === 'undefined' || typeof navigator === 'undefined' || !/jsdom/i.test(navigator.userAgent)) return
   if (process.env.FAST_SELECT === '0') return
@@ -203,7 +208,7 @@ export function installFastSelect(): void {
   /* a document of the test's own, HTML in standards mode */
   const ours = (d: any): boolean => { const now = (globalThis as any).document; return !!now && d === now[I] && d.contentType === 'text/html' && d.compatMode === 'CSS1Compat' }
   const standing = (n: any): boolean => { let p = n; for (let q = p.parentNode; q; q = p.parentNode) p = q; return p.nodeType === 9 }
-  const listOf = (nodes: any[]): NodeList => { const l = original('querySelectorAll', empty, ['*']); l[I]._list = nodes; return l }
+  const listOf = (nodes: any[]): NodeList => { const l = original('element', 'querySelectorAll', empty, ['*']); l[I]._list = nodes; return l }
   const answer: Record<Method, (n: any, s: Sel) => any> = {
     querySelectorAll(n, s) {
       if (n.nodeType === 9 ? false : s.ids.length || !standing(n)) return DOUBT
@@ -236,25 +241,25 @@ export function installFastSelect(): void {
   const differs = (method: Method, sel: string, got: any, want: any): never => {
     const msg = `[fast-select] ${method} differs from jsdom for ${sel}: ${say(got)} against ${say(want)}`
     COUNTS[method].differ++
-    DIFFERENCES.push(msg)
+    since.push(msg); FOUND.add(msg)
     throw new Error(msg)
   }
 
-  for (const [proto, methods] of [[Document.prototype, METHODS.slice(0, 2)], [Element.prototype, METHODS]] as [any, readonly Method[]][]) for (const method of methods) {
-    ORIG.set((proto === Document.prototype ? 'D' : 'E') + method, proto[method])
-    const orig: Any = proto[method], count = COUNTS[method], find = answer[method]
+  for (const [kind, proto, methods] of [['document', Document.prototype, METHODS.slice(0, 2)], ['element', Element.prototype, METHODS]] as [Kind, any, readonly Method[]][]) for (const method of methods) {
+    ORIG.set(kind + method, proto[method])
+    const orig: Any = proto[method], count = COUNTS[method], find = answer[method], type = kind === 'document' ? 9 : 1
     proto[method] = function (this: any, ...args: any[]) {
       if (inside) return Reflect.apply(orig, this, args)
       const sel = args[0], n = this?.[I], s = n && typeof sel === 'string' ? parseSel(sel) : null
       let got: any = DOUBT
-      if (s && ours(n.nodeType === 9 ? n : n._ownerDocument)) {
+      if (s && n.nodeType === type && ours(type === 9 ? n : n._ownerDocument)) {
         try { got = find(n, s) } catch (e) { differs(method, sel, e, 'an answer') }
       }
       if (got === DOUBT) {
         count.handed++
-        if (!stats) return original(method, this, args)
+        if (!stats) return original(kind, method, this, args)
         const t = clock()
-        try { return original(method, this, args) } finally {
+        try { return original(kind, method, this, args) } finally {
           const k = `${method} ${s ? s.shape.text : String(sel).replace(/=\s*("[^"]*"|'[^']*'|[^\]]*)/g, '="…"')}${s ? '  (in the grammar: a doubt, or not for this method)' : ''}`, h = HANDED.get(k) ?? { count: 0, ns: 0n }
           h.count++; h.ns += clock() - t; HANDED.set(k, h)
         }
@@ -264,7 +269,7 @@ export function installFastSelect(): void {
       if (turn) sh.next[method] *= 10
       if (turn || verify) {
         let want: any
-        try { want = original(method, this, args) } catch (e) { want = e }
+        try { want = original(kind, method, this, args) } catch (e) { want = e }
         count.compared++
         const bad = planted || !same(method, got, want)
         planted = false
@@ -276,11 +281,11 @@ export function installFastSelect(): void {
 
   canary()
   for (const m of METHODS) COUNTS[m] = Object.assign(COUNTS[m], none())
-  afterEach(report)
+  afterEach(endOfTest)
   afterAll(() => {
     if (verify) console.log('[fast-select] ' + METHODS.map(m => `${m}: answered ${COUNTS[m].answered}, compared ${COUNTS[m].compared}, handed over ${COUNTS[m].handed}, differ ${COUNTS[m].differ}`).join('; '))
     if (stats) console.log(['[fast-select] handed to jsdom', ...[...HANDED].sort((a, b) => Number(b[1].ns - a[1].ns)).slice(0, 40).map(([k, h]) => `  ${(Number(h.ns) / 1e6).toFixed(0).padStart(7)} ms  ${String(h.count).padStart(7)} times  ${k}`)].join('\n'))
-    report()
+    endOfFile()
   })
 }
 

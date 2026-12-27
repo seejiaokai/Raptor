@@ -8,7 +8,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { publish, slotDir, BRANCH, mainLinkGo } from './pages-publish.mjs'
 
@@ -118,8 +118,11 @@ test('refuses a build with no index.html, a build holding pr/, and removing the 
 test('the preview workflow: notes-only told by the main checks\' own helper, every close runs, no preview without its own data', () => {
   const here = dirname(fileURLToPath(import.meta.url))
   const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
-  /* no path filter: it would skip the closing event of a notes-only pull request and leave its preview up */
-  assert.doesNotMatch(yml, /paths-ignore|paths:/)
+  /* no path filter on a pull request: it would skip the closing event of a notes-only one and leave its preview up (the push to
+     main has one, the checks' own: early-link.mjs, held equal in checks-passed.test.mjs) */
+  const on = yml.slice(yml.indexOf('\non:\n'), yml.indexOf('\npermissions:\n')).split(/\n(?=  [a-z_]+:)/), pulls = on.filter(t => t.startsWith('  pull_request:'))
+  assert.equal(pulls.length, 1); assert.match(pulls[0], /types: \[opened, synchronize, reopened, closed\]/)
+  for (const t of on.filter(t => !t.startsWith('  push:'))) assert.doesNotMatch(t.replace(/^ *#.*$/gm, ''), /paths-ignore|paths:/)
   assert.match(yml, /node raptor-port\/scripts\/ci\/checks-passed\.mjs changes/)
   /* the preview is refused unless its page's own entry file carries the separation code itself (dataspace.ts's
      installer) and its own space — never the build setting alone: Vite writes `VITE_DATA_SPACE:` into every bundle
@@ -196,7 +199,7 @@ test('pages.yml: the main-link step does not publish an app change when the tree
     const binDir = dir.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, d) => '/' + d.toLowerCase())
     execFileSync('bash', [script], {
       cwd: repo,
-      env: { ...process.env, PATH: binDir + ':' + process.env.PATH, TOKEN: 'x', REPO: 'o/r', SHA: A, GITHUB_OUTPUT: out },
+      env: { ...process.env, PATH: binDir + ':' + process.env.PATH, TOKEN: 'x', REPO: 'o/r', EVENT: 'workflow_run', SHA: A, GITHUB_OUTPUT: out },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     assert.doesNotMatch(readFileSync(out, 'utf8'), /go=true/)
@@ -239,11 +242,11 @@ function runStep(stepName, env, { fakeNode = true, gh = {} } = {}) {
     try {
       execFileSync('bash', [script], {
         cwd: repo,
-        env: { ...process.env, PATH: binDir + ':' + process.env.PATH, TOKEN: 'x', REPO: 'o/r', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary, ...env },
+        env: { ...process.env, PATH: binDir + ':' + process.env.PATH, TOKEN: 'x', REPO: 'o/r', EVENT: 'workflow_run', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary, ...env },
         stdio: ['ignore', 'pipe', 'pipe'],
       })
     } catch { failed = true }
-    return { failed, out: readFileSync(out, 'utf8'), calls: readFileSync(calls, 'utf8') }
+    return { failed, out: readFileSync(out, 'utf8'), calls: readFileSync(calls, 'utf8'), summary: readFileSync(summary, 'utf8') }
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 
@@ -361,4 +364,40 @@ test('the files keep their bytes (no line-ending change on the way)', () => {
       assert.equal(blob.toString('utf8'), text)
     } finally { rmSync(out, { recursive: true, force: true }) }
   } finally { w.done() }
+})
+
+/* the main link shown before main's own checks have passed (28 Dec 26): the proof is asked for right before every write */
+test('a publish that must still be proved asks before every try, one after a refused try too, and a "no" writes nothing', () => {
+  const w = world()
+  try {
+    publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep })
+    const early = w.build('early', { 'index.html': 'EARLY' }), pr7 = w.build('pr7', { 'index.html': 'PR 7' })
+    let asks = 0
+    const race = () => publish({ remote: w.remote, slot: 'pr-7', dist: pr7, sleep: noSleep })
+    assert.equal(publish({ remote: w.remote, slot: 'main', dist: early, sleep: noSleep, beforePush: race, still: () => ++asks < 2 }), 'stopped')
+    assert.equal(asks, 2); assert.equal(w.read('index.html'), 'MAIN'); assert.equal(w.read('pr/7/index.html'), 'PR 7')
+    assert.equal(publish({ remote: w.remote, slot: 'main', dist: early, sleep: noSleep, still: () => false }), 'stopped')
+    assert.equal(w.read('index.html'), 'MAIN')
+    assert.equal(publish({ remote: w.remote, slot: 'main', dist: early, sleep: noSleep, still: () => true }), 'pushed')
+    assert.equal(w.read('index.html'), 'EARLY'); assert.equal(w.read('pr/7/index.html'), 'PR 7')
+  } finally { w.done() }
+})
+test('--early: where GitHub cannot be asked nothing is published and the step does not fail; it is for the main link alone', () => {
+  const w = world()
+  try {
+    publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep })
+    const dist = w.build('early', { 'index.html': 'EARLY' }), me = fileURLToPath(new URL('./pages-publish.mjs', import.meta.url))
+    const go = (...a) => spawnSync(process.execPath, [me, '--dist', dist, '--remote', w.remote, ...a], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, SHA: '', UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '' } })
+    const r = go('--slot', 'main', '--early')
+    assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\[pages-publish\] main link: nothing published/); assert.doesNotMatch(r.stdout, /published the root/)
+    assert.equal(w.read('index.html'), 'MAIN')
+    assert.notEqual(go('--slot', 'pr-3', '--early').status, 0); assert.ok(!w.files().some(f => f.startsWith('pr/')))
+    assert.equal(go('--slot', 'main').status, 0); assert.equal(w.read('index.html'), 'EARLY')
+  } finally { w.done() }
+})
+test('pages.yml: only a push\'s publish is told to ask again; one that wrote nothing claims nothing in the summary', () => {
+  const S = 'c'.repeat(40), name = 'Publish at the root, keeping every preview'
+  const push = runStep(name, { SHA: S, EVENT: 'push', UNTIL: 'x' }), other = runStep(name, { SHA: S, EVENT: 'workflow_run', UNTIL: '' })
+  assert.match(push.calls, /--slot main --dist raptor-port\/dist --early --remote/); assert.match(other.calls, /--slot main --dist raptor-port\/dist --remote/); assert.doesNotMatch(other.calls, /--early/)
+  assert.doesNotMatch(push.summary, /The main GitHub link: https/)
 })
