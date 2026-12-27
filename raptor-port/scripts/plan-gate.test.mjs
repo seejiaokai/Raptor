@@ -41,6 +41,8 @@ test('a ruling with more than ten ties lists them and owes a line for none; one 
   const hub = Array.from({ length: 11 }, (_, i) => `D${900 + i}`), all = new Set(['D50', 'D51', ...hub]), t = P.tiesOf([...hub.map((id) => ({ id, body: 'Narrows D50.' })), { id: 'D51', body: 'Narrows D900.' }])
   const b = P.beside({ ids: ['D50', 'D51'], text: '' }, { ties: t, has: (d) => all.has(d), search: () => [] })
   assert.deepEqual(b.many, [{ id: 'D50', ties: hub }]); assert.deepEqual(b.tied, ['D900'])
+  // past ten only by way of archived ones: those a row names are owed still, the others listed
+  const old = P.tiesOf([{ id: 'D60', body: 'NARROWED BY D61, D62.' }, ...hub.map((id) => ({ id, body: 'Restates D61.' }))], (d) => d !== 'D61'), few = P.beside({ ids: ['D60'], text: '' }, { ties: old, has: (d) => d !== 'D61', search: () => [] }); assert.deepEqual([few.tied, few.many], [['D62'], [{ id: 'D60', ties: hub }]])
 })
 
 test('the rulings beside a part in one mark, letter for letter: a sign, a space, a capital, a citation, coming to this build, another row of that number; not the order they stand in', () => {
@@ -429,6 +431,22 @@ inWorld('a quotation from another ruling that once had the same number does not 
 inWorld('a heading in the file itself, worded as the order heads a ruling, is no ruling: what stands under it cannot be quoted as one', async (w) => {
   const bad = '# Order\nThe bell.\n\n#### D4590 (Redo)\nAny change anywhere ends Redo on every squadron at once (D4590).\n', [s] = startOf(await go(w, 'check', w.file('W1.md', bad))), [u] = Object.keys(w.plans().find((l) => l.order).owed); works(w, A, s)
   assert.match(back(w, A, `${u} AGREES D4590 "Any change anywhere ends Redo on every squadron at once": step 1`, `${u} APART D4248: it speaks of steps on the other squadron`, `CLEARS ${P.versionOf(bad, 'none')}`) ?? '', /does not stand/)
+})
+const ruled = (id, t) => `| ${id} | 1 Dec 26 | *"${id}"* | ${t} | home |\n`, ARROW = '.claude/decisions-full/arrow.md', DEAD = 'DECISIONS-ARCHIVE.md'
+inWorld('a plan that names a replaced ruling answers for what took its place, however often that was replaced in its turn; so does one that names a ruling the replaced one had changed', async (w) => {
+  w.put(`${w.app}/${DEAD}`, ruled('D7770', '**— REPLACED BY D7771.** **Grey.**') + ruled('D7771', '**— REPLACED BY D7772.** **Blue.** Replaces D7770.')); w.put(`${w.app}/${ARROW}`, ruled('D7772', '**Red.** Restates D7771.') + ruled('D7780', '**— NARROWED BY D7771.** **The bell.**'))
+  const f = w.file('W.md', '**1. The arrow**\nGrey (D7770).\n\n**2. The bell**\nIt rings (D7780).\n'), [s] = startOf(await go(w, 'check', f)); assert.deepEqual(w.plans().at(-1).owed, { U1: ['D7772'], U2: ['D7780', 'D7772'] })
+  const text = readFileSync(orderFile(s), 'utf8'); assert.match(text, /#### D7772 \(tied by way of an archived one\)[^]*\*\*Red\.\*\*/); assert.match(text, /Named, but archived, so not in force: D7770\./)
+  works(w, A, s); assert.match(back(w, A, 'U2 APART D7780: read whole and nothing rests on it', 'U2 APART D7772: read whole and nothing rests on it', `CLEARS ${w.plans().find((l) => l.seen).seen}`), /U1: no line for D7772/); assert.equal(apart(w, A, s), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  w.put(`${w.app}/${ARROW}`, readFileSync(`${w.app}/${ARROW}`, 'utf8').replace('Red', 'Green')); assert.match(await go(w, 'state', f), /changed since it was cleared/)
+})
+inWorld('what an archived row says of its place far behind its first letters is read too, in this folder and in the list of every branch', async (w) => {
+  const g = projectOf(w); g.on('main'); g.save({ [DEAD]: ruled('D7770', `**Grey.** ${'He was told why. '.repeat(120)}REPLACED BY D7771.`), [ARROW]: ruled('D7771', '**Blue.**') }); g.live(); S.refresh(S.store(w.where), w.app, w.now); const f = w.file('W.md', 'Grey (D7770).')
+  await go(w, 'check', f); assert.deepEqual(w.plans().at(-1).owed, { U1: ['D7771'] }); rmSync(`${w.app}/${DEAD}`); w.file('W.md', 'Grey still (D7770).'); await go(w, 'check', f); assert.deepEqual(w.plans().at(-1).owed, { U1: ['D7771'] })
+})
+test('rulings that replaced each other in a ring, and a long chain of them, end: no look goes round for ever', () => {
+  const row = (a, b) => ({ id: a, body: `REPLACED BY ${b}.` }), chain = Array.from({ length: 40 }, (_, i) => [row(`D${100 + i}`, `D${101 + i}, D${102 + i}`)]).flat(), live = (d) => ['D1', 'D141'].includes(d)
+  const t = P.tiesOf([row('D1', 'D2'), row('D2', 'D3'), row('D3', 'D2'), ...chain], live); assert.equal(t.has('D1'), false); assert.deepEqual([...t.get('D100').keys()], ['D141'])
 })
 inWorld('two rulings under one number: when the second comes to this build, the part that rests on them is looked at again', async (w) => {
   const g = projectOf(w), f = w.file('W.md', 'Check the bell after Undo (D8002).'), row = (his, t) => `| D8002 | 1 Dec 26 | *"${his}"* | ${t} | home |\n`; g.save({ '.claude/decisions-full/arrow.md': row('grey', '**The grey arrow goes at the top.**') }); g.on('side', 'main'); g.save({ '.claude/decisions-full/bell.md': row('ring', '**The bell must always ring after an undo.**') }); g.git('update-ref', 'refs/remotes/origin/side', 'side'); g.on('claude/rights'); S.refresh(S.store(w.where), w.app, w.now)

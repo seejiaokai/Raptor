@@ -96,21 +96,24 @@ export function changersOf(rows) {
   for (const { id, body } of rows) { const { by, to } = changedIn(body); for (const x of by) put(id, x); for (const x of to) put(x, id) }
   return all
 }
-/** Which rulings hang together: id → the others that changed it or that it changed. On 27 Dec the plan named D4590, and D4248's row alone
- *  said that D4590 had narrowed it: the ruling the plan missed. */
-export function tiesOf(rows) {
-  const ties = new Map(), tie = (a, b) => { if (!ties.has(a)) ties.set(a, new Set()); ties.get(a).add(b) }
-  for (const [id, by] of changersOf(rows)) for (const x of by) { tie(id, x); tie(x, id) }
+/** Which rulings hang together: id → those that changed it or that it changed, each with whether a row says so itself. An archived one (`has` knows it not) stands for what took its place, however often that
+ *  was replaced in its turn: so in every pair, and those are what it hangs together with. On 27 Dec the plan named D4590, and D4248's row alone said that D4590 had narrowed it: the ruling the plan missed. */
+export function tiesOf(rows, has = () => true) {
+  const by = changersOf(rows), ties = new Map(), tie = (a, b, own) => { if (a !== b) ties.set(a, (ties.get(a) ?? new Map()).set(b, own || ties.get(a)?.get(b) === true)) }
+  const now = (d, been) => has(d) ? [d] : been.has(d) ? [] : (been.add(d), [...(by.get(d) ?? [])].flatMap((x) => now(x, been)))
+  for (const [id, its] of by) for (const x of its) for (const y of now(x, new Set())) { tie(id, y, x === y); if (has(id)) tie(y, id, x === y) }
   return ties
 }
-/** So many rulings nearest by words are shown beside a part. One named that hangs together with more than `MANY` (8 of 2,738 do) lists them. */
+/** So many rulings nearest by words are shown beside a part. One named that hangs together with more than `MANY` owes a line for those its row or theirs names, and for none if these alone are more (9 of 2,727); the
+ *  others are listed. */
 export const FOUND = 6, MANY = 10
 /** What stands beside a part: { named, tied, many, found, lost }. `has(id)`, is there such a live row; `search(text)`, ids, the nearest first.
- *  A line is owed for each of `named` and `tied`, for none of the others. `lost`: named, and no live ruling. */
+ *  A line is owed for each of `named` and `tied`, for none of the others. `lost`: named, and no live ruling; what took its place is among the `tied`. */
 export function beside(part, { ties, has, search }) {
-  const named = part.ids.filter(has), its = named.map((id) => ({ id, ties: [...(ties.get(id) ?? [])].filter(has) })), many = its.filter((x) => x.ties.length > MANY)
-  const tied = [...new Set(its.filter((x) => !many.includes(x)).flatMap((x) => x.ties))].filter((d) => !named.includes(d))
-  return { named, tied, many, found: search(readCopy(part.text)?.text ?? part.text).filter((d) => !named.includes(d) && !tied.includes(d)).slice(0, FOUND), lost: part.ids.filter((d) => !has(d)) }
+  const named = part.ids.filter(has), lost = part.ids.filter((d) => !has(d)), of = (d, all = true) => [...(ties.get(d) ?? [])].filter(([x, said]) => has(x) && (all || said)).map(([x]) => x)
+  const its = named.map((id) => { const ties = of(id), own = ties.length > MANY ? of(id, false) : ties, owes = own.length > MANY ? [] : own; return { id, owes, ties: ties.filter((d) => !owes.includes(d)) } })
+  const tied = [...new Set([...lost.flatMap((d) => of(d)), ...its.flatMap((x) => x.owes)])].filter((d) => !named.includes(d)), many = its.flatMap(({ id, ties }) => ties.length ? [{ id, ties }] : [])
+  return { named, tied, many, found: search(readCopy(part.text)?.text ?? part.text).filter((d) => !named.includes(d) && !tied.includes(d)).slice(0, FOUND), lost }
 }
 /** Of a ruling's row, what it means and what changed it: his words and where it lives are left to the command that prints the row. */
 export const meaning = (row) => { const c = String(row).split(' | '); return (c.length > 4 ? c.slice(3, -1).join(' | ') : c.slice(3).join(' | ') || String(row)).trim() }
@@ -159,7 +162,7 @@ export function checkOrder({ files, script, rule, mean, by, dead, where = () => 
   const cmd = `node "${script}"`, shown = new Set(), owed = {}
   const ruling = (d, how) => shown.has(d) ? [] : (shown.add(d), [`#### ${d} (${how})`, ...(where(d) ? [`${where(d)}.`] : []), ...(by(d).length ? [`Changed by ${by(d).map((x) => where(x) ? `${x} (${where(x)})` : x).join(', ')}.`] : []), mean(d), ''])
   const partOf = (f, p) => {
-    const u = `U${f.first + p.i + 1}`, b = p.beside, owes = [...b.named, ...b.tied], to = (d) => b.named.filter((n) => by(n).includes(d) || by(d).includes(n)), old = b.lost.filter(dead), none = b.lost.filter((d) => !dead(d))
+    const u = `U${f.first + p.i + 1}`, b = p.beside, owes = [...b.named, ...b.tied], to = (d) => [...b.named, ...b.lost].filter((n) => by(n).includes(d) || by(d).includes(n)), old = b.lost.filter(dead), none = b.lost.filter((d) => !dead(d))
     if (owes.length) owed[u] = owes
     return [
       `### ${u}${p.why ? ` (${p.why})` : ''}: ${p.title}`, `<<< ${u} begins`, p.text, `>>> ${u} ends`, '',
@@ -167,7 +170,7 @@ export function checkOrder({ files, script, rule, mean, by, dead, where = () => 
       ...(old.length ? [`Named, but archived, so not in force: ${old.join(', ')}.`] : []), ...(none.length ? [`Named, but no ruling of that number is known here: ${none.join(', ')}.`] : []),
       ...b.many.map((x) => `${x.id} hangs together with ${x.ties.length} others, no line owed: ${x.ties.join(', ')}.`),
       ...(b.found.length ? [`Nearest by words, no line owed: ${b.found.join(', ')}.`, ...b.found.filter((d) => !shown.has(d) && !shown.has(`${d}?`)).map((d) => (shown.add(`${d}?`), `- ${d}: ${rule(d)}${where(d) ? ` ${where(d)}` : ''}`))] : []), '',
-      ...b.named.flatMap((d) => ruling(d, 'named')), ...b.tied.flatMap((d) => ruling(d, `tied to ${list(to(d))}`)),
+      ...b.named.flatMap((d) => ruling(d, 'named')), ...b.tied.flatMap((d) => ruling(d, to(d).length ? `tied to ${list(to(d))}` : 'tied by way of an archived one')),
     ]
   }
   const fileOf = (f) => [

@@ -64,7 +64,7 @@ export function told(w, f, state) {
 function rulingsOf(r) {
   const live = [...r.units.filter((u) => u.kind === 'ruling'), ...r.revived], rowsOf = (d) => live.filter((u) => u.id === d)
   // an archived row counts here too: it alone may say which ruling took its place
-  const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows)
+  const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows, has)
   return { r, rows, rowsOf, has, ties, marks: (parts) => parts.map((p) => P.ruledBy(P.beside(p, { ties, has, search: () => [] }), { bodies: (d) => rowsOf(d).map((u) => `${S.standsOn(u).startsWith('NOT') ? 'not here ' : ''}${P.meaning(u.body)}`), dead: (d) => r.deadRows[d] })) }
 }
 /** Reports no guard saw, of a chat whose helpers have no hand-back to make or whose folder lacks the guard: the checkers' own logs are the proof. Of the chats that asked for a look at this file, in this version

@@ -250,8 +250,7 @@ const kindOf = (p) => p.startsWith(WANT[0]) ? 'ruling' : p.startsWith(WANT[1]) ?
 /** One file cut into units: a ruling's row, a to-do item (its first 6,000 characters), a page line that names a ruling. */
 function cutFile(path, text) {
   const kind = kindOf(path), t = text.replace(/\r/g, '')
-  if (kind === 'ruling') return [...t.matchAll(/^\| (D\d+) \|.*$/gm)].map((m) => ({ kind, id: m[1], body: m[0] }))
-  if (kind === 'dead') return [...t.matchAll(/^\| (D\d+) \|.*$/gm)].map((m) => ({ kind, id: m[1], body: m[0].slice(0, 1200) }))
+  if (kind === 'ruling' || kind === 'dead') return [...t.matchAll(/^\| (D\d+) \|.*$/gm)].map((m) => ({ kind, id: m[1], body: m[0] }))
   if (kind === 'done') return [...t.matchAll(/^### \[([A-Z0-9-]+)\]/gm)].map((m) => ({ kind, id: m[1], body: '' }))
   if (kind === 'item') return t.split(/\n(?=#{2,3} )/).map((p) => ({ kind, id: /^### \[([A-Z0-9-]+)\]/.exec(p)?.[1], body: p.slice(0, 6000) })).filter((u) => u.id)
   const page = basename(path, '.md')
