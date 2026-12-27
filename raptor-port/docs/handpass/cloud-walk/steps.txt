@@ -1460,3 +1460,572 @@
 [34d] Saber Help has Osprey's report: true
 [34d] pic 34d-24-help-Saber.png
 [34d] console errors in this world: 0
+[34d-b] --- new world 2026-12-27T10:05:26.526Z 159.0.8154.112
+[ownA] --- new world 2026-12-27T10:05:26.528Z 159.0.8154.112
+[ownA] press username 
+[34d-b] press username 
+[ownA] press password 
+[34d-b] press password 
+[34d-b] press sign in as us9 
+[ownA] press sign in as ad 
+[34d-b] app clock: Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) badge: OSPREY · MEMBER
+[ownA] app clock: Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[34d-b] press page help 
+[ownA] press page editsched 
+[34d-b] press report box 
+[ownA]   (wheeled 4 times to reach it)
+[ownA] press date Fri 17 
+[34d-b] type Wrong brief time on Thursday
+[34d-b] press Send report 
+[ownA] press first OVERALL NOTES line 
+[34d-b] pic 34d-b-01-report.png
+[ownA] type  one
+[34d-b] press Logout 
+[ownA] Fri 17 notes on the board of 142 ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[ownA] press ✓ Done 
+[34d-b] press username 
+[ownA] press page admin 
+[34d-b] press password 
+[ownA] press Admin > Users 
+[ownA] press search 
+[34d-b] press sign in as ad 
+[ownA] type Hunter
+[34d-b] app clock: Tue Jul 14 2026 09:00:09 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[ownA] press row Hunter 
+[34d-b] press page admin 
+[ownA] press line 149 plan 
+[34d-b] press Squadrons 
+[ownA] press Save 
+[ownA] note after Save: "Saved"
+[34d-b] press + New squadron 
+[ownA] press search 
+[34d-b] press number 
+[ownA] type Hunter
+[34d-b] type 150
+[ownA] press row Hunter 
+[34d-b] press Place 
+[ownA] line None · View · Plan*
+[ownA] pic ownA-01-row-open.png
+[ownA] PRESS undo on 142 -> note: "Hunter’s row changed while it was open, so nothing was saved. Open it again."
+[ownA] pic ownA-02-first.png
+[34d-b] press First admin 
+[ownA] PRESS undo on 142 -> note: "Undid: a day note"
+[ownA] pic ownA-03-second.png
+[34d-b] pic 34d-b-02-new-150.png
+[34d-b] press Save 
+[34d-b] note  | Squadrons 142 Home base · 60 people 149 Home base · 10 people 150 Home base · 0 people
+[34d-b] pic 34d-b-03-150-made.png
+[ownA] press page editsched 
+[34d-b] press page admin 
+[ownA] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMKS SO"
+[34d-b] press Admin > Users 
+[ownA] pic ownA-04-friday.png
+[ownA] press page admin 
+[34d-b] press search 
+[ownA] press Admin > Users 
+[34d-b] type Hunter
+[ownA] press search 
+[34d-b] press row Hunter 
+[ownA] type Hunter
+[34d-b] press line 149 plan 
+[ownA] press row Hunter 
+[34d-b] press Save 
+[34d-b] note after Save: "Saved"
+[ownA] Hunter's line for 149, seen on 142 : None* · View · Plan
+[ownA] press Cancel 
+[34d-b] press picker 
+[ownA] press picker 
+[34d-b] press pick 149 
+[ownA] press pick 149 
+[34d-b] squadron now 149
+[34d-b] press page leavewar 
+[ownA] squadron now 149
+[ownA] press page admin 
+[ownA] press Admin > Users 
+[ownA] press search 
+[34d-b]   (wheeled 1 times to reach it)
+[34d-b] press Gannet's row, Tue 14 Jul 
+[ownA] type Osprey
+[ownA] press row Osprey 
+[34d-b] press ⋯ 
+[ownA] press Role 
+[34d-b] press Post out 
+[34d-b] press Overseas Sqn 
+[ownA] press Save 
+[ownA] note after Save: "Saved"
+[34d-b] pic 34d-b-04-posting-Gannet.png
+[34d-b] press Post out (confirm) 
+[34d-b] note 
+[ownA] press search 
+[34d-b] pic 34d-b-05-posted-Gannet.png
+[ownA] type Osprey
+[34d-b] press picker 
+[ownA] press row Osprey 
+[ownA] PRESS undo on 149 -> note: "Osprey’s row changed while it was open, so nothing was saved. Open it again."
+[ownA] pic ownA-05-149-osprey.png
+[34d-b] press pick 142 
+[34d-b] squadron now 142
+[ownA] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER"]
+[34d-b] press page leavewar 
+[ownA] REST undo on 149 {"title":"Nothing to undo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[ownA] console errors in this world: 0
+[ownB] --- new world 2026-12-27T10:05:57.054Z 159.0.8154.112
+[ownB] press username 
+[34d-b]   (wheeled 3 times to reach it)
+[34d-b] press Cutter's row, Tue 14 Jul 
+[ownB] press password 
+[34d-b] press ⋯ 
+[ownB] press sign in as ad 
+[34d-b] press Post out 
+[ownB] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[34d-b] press Overseas Sqn 
+[ownB] press page admin 
+[34d-b] pic 34d-b-06-posting-Cutter.png
+[ownB] press Admin > Users 
+[34d-b] press Post out (confirm) 
+[34d-b] note 
+[34d-b] pic 34d-b-07-posted-Cutter.png
+[ownB] press search 
+[ownB] type Hunter
+[34d-b] press Logout 
+[ownB] press row Hunter 
+[ownB] press line 149 plan 
+[34d-b] press username 
+[ownB] press Save 
+[ownB] note after Save: "Saved"
+[34d-b] press password 
+[ownB] press picker 
+[34d-b] press sign in as ad2 
+[ownB] press pick 149 
+[ownB] squadron now 149
+[34d-b] app clock: Tue Jul 14 2026 09:00:39 GMT+0800 (GMT+08:00) badge: HUNTER · ADMIN
+[ownB] press page admin 
+[34d-b] press bell 
+[34d-b] BELL LIST: ["142","CutterTue 14 Jul","Posted out · archived","now","149","GannetTue 14 Jul","Posted out · archived","now","HunterTue 14 Jul","Given Plan of 149: full access to 149 · Saber","now","HunterTue 14 Jul","Given Plan of 150: full access to 150 · Saber","now","Show","142","149","150","Mark all read"]
+[34d-b] Hunter bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(212, 175, 55)","unread":true,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 on rgb(59, 130, 246)"]
+[ownB] press Admin > Users 
+[34d-b] pic 34d-b-2-DECIDES.png
+[34d-b] press Show 149 
+[ownB] press + Add a person 
+[34d-b] 149 off bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 off rgb(182, 192, 203)","150 on rgb(59, 130, 246)"]
+[34d-b] pic 34d-b-08-149-off.png
+[34d-b] press Show 149 
+[ownB] press Callsign 
+[34d-b] 149 on bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(212, 175, 55)","unread":true,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 on rgb(59, 130, 246)"]
+[34d-b] press 149's line (Gannet) 
+[ownB] type Rocket
+[34d-b] pic 34d-b-09-tap-at-once.png
+[ownB] press Initials 
+[34d-b] squadron 149
+[34d-b] pic 34d-b-10-tap-settled.png
+[34d-b] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Harrier no sign-in · Pilot · CAT C","Heron no sign-in · WSO · CAT A"]
+[34d-b] ring: ["DIV.acc-row od-row acc-ring"]
+[ownB] type XX
+[34d-b] press page quals 
+[ownB] press seat 
+[34d-b] pic 34d-b-11-quals.png
+[34d-b] press page admin 
+[ownB] press CAT 
+[34d-b] pic 34d-b-12-back-to-users.png
+[34d-b] ring on coming back: []
+[34d-b] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Harrier no sign-in · Pilot · CAT C","Heron no sign-in · WSO · CAT A"]
+[34d-b] press Display 
+[ownB] press Add person 
+[ownB] note Rocket added to the roster — set flight and quals on the Quals page
+[34d-b] colours u142 142 rgb(242, 140, 40) | u149 149 rgb(212, 175, 55) | umrjy2ispjpcejd 150 rgb(59, 130, 246)
+[34d-b] press 149 colour row 
+[ownB] press Cancel (form) 
+[34d-b] press 149 Colour slider 
+[ownB] press picker 
+[34d-b] press Save 
+[ownB] press pick 142 
+[34d-b] 149 saved: u142 142 rgb(242, 140, 40) | u149 149 rgb(195, 125, 227) | umrjy2ispjpcejd 150 rgb(59, 130, 246)
+[34d-b] pic 34d-b-13-149-colour.png
+[34d-b] press 150 colour row 
+[ownB] squadron now 142
+[34d-b] press 150 Colour slider 
+[34d-b] 150 slid, not saved: u142 142 rgb(242, 140, 40) | u149 149 rgb(195, 125, 227) | umrjy2ispjpcejd 150 rgb(60, 246, 119)
+[ownB] REST undo on 142 {"title":"Undo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[34d-b] pic 34d-b-14-150-slid.png
+[ownB] pic ownB-01-after-add.png
+[34d-b] press picker 
+[ownB] press picker 
+[34d-b] press pick 142 
+[ownB] press pick 149 
+[34d-b] squadron 142 question up: false
+[ownB] squadron now 149
+[34d-b] pic 34d-b-15-150-dropped.png
+[ownB] press page admin 
+[34d-b] press page admin 
+[34d-b] press Display 
+[ownB] press Admin > Users 
+[34d-b] colours after the switch: u142 142 rgb(242, 140, 40) | u149 149 rgb(195, 125, 227) | umrjy2ispjpcejd 150 rgb(59, 130, 246)
+[ownB] press search 
+[34d-b] press 149 colour row 
+[ownB] type Shrike
+[34d-b] press Reset 
+[34d-b] 149 reset: u142 142 rgb(242, 140, 40) | u149 149 rgb(212, 175, 55) | umrjy2ispjpcejd 150 rgb(59, 130, 246)
+[34d-b] pic 34d-b-16-149-reset.png
+[ownB] press row Shrike 
+[34d-b] press 149 Colour slider 
+[34d-b] pic 34d-b-17-149-again.png
+[ownB] press Archive 
+[34d-b] press Save (his own colour again, for the reload) 
+[34d-b] colours left: u142 142 rgb(242, 140, 40) | u149 149 rgb(195, 125, 227) | umrjy2ispjpcejd 150 rgb(59, 130, 246)
+[ownB] pic ownB-02-archive.png
+[34d-b] press bell 
+[ownB] buttons ["accArchToggle:▾ Archived · 1",":Shrike\nno sign-in · WSO · CAT C\nArchived 14 Jul 26 by Saber"]
+[34d-b] BELL LIST: ["142","CutterTue 14 Jul","Posted out · archived","now","149","GannetTue 14 Jul","Posted out · archived","now","HunterTue 14 Jul","Given Plan of 149: full access to 149 · Saber","now","HunterTue 14 Jul","Given Plan of 150: full access to 150 · Saber","now","Show","142","149","150","Mark all read"]
+[34d-b] before Mark all read bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(195, 125, 227)","unread":false,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(195, 125, 227)","150 on rgb(59, 130, 246)"]
+[34d-b] press Show 150 
+[34d-b] press Mark all read 
+[ownB] NOT IN SIGHT Archive (the question)
+[ownB] pic ownB-03-missing.png
+[ownB] no question
+[ownB] Users rows in sight on 149 ["Shrike no sign-in · WSO · CAT C Archived 14 Jul 26 by Saber"]
+[ownB] pic ownB-04-archived.png
+[34d-b] after Mark all read, 150 off bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":false,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(195, 125, 227)","unread":false,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":false,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":false,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(195, 125, 227)","150 off rgb(182, 192, 203)"]
+[34d-b] pic 34d-b-18-all-read.png
+[ownB] press picker 
+[ownB] press pick 142 
+[ownB] squadron now 142
+[34d-b] RELOADED; sign-in card
+[34d-b] press username 
+[ownB] REST undo on 142 {"title":"Undo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[ownB] pic ownB-05-after-archive.png
+[34d-b] press password 
+[ownB] PRESS undo on 142 -> note: "Undid: Plan of 149 given · Hunter"
+[ownB] pic ownB-06-pressed.png
+[34d-b] press sign in as ad2 
+[ownB] press page admin 
+[ownB] press Admin > Users 
+[34d-b] app clock: Tue Jul 14 2026 09:00:59 GMT+0800 (GMT+08:00) badge: HUNTER · ADMIN
+[34d-b] press bell 
+[ownB] press search 
+[34d-b] BELL LIST: ["142","CutterTue 14 Jul","Posted out · archived","now","149","GannetTue 14 Jul","Posted out · archived","now","HunterTue 14 Jul","Given Plan of 149: full access to 149 · Saber","now","HunterTue 14 Jul","Given Plan of 150: full access to 150 · Saber","now","Show","142","149","150"]
+[34d-b] Hunter after the reload bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":false,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(195, 125, 227)","unread":false,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":false,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":false,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(195, 125, 227)","150 off rgb(182, 192, 203)"]
+[34d-b] pic 34d-b-19-hunter-reload.png
+[ownB] type Hunter
+[34d-b] press Logout 
+[ownB] press row Hunter 
+[ownB] Hunter's line for 149, seen on 142 : None* · View · Plan
+[ownB] console errors in this world: 0
+[34d-b] press username 
+[ownC] --- new world 2026-12-27T10:06:28.592Z 159.0.8154.112
+[ownC] press username 
+[34d-b] press password 
+[ownC] press password 
+[34d-b] press sign in as ad9 
+[ownC] press sign in as ad 
+[34d-b] app clock: Tue Jul 14 2026 09:01:04 GMT+0800 (GMT+08:00) badge: KESTREL · ADMIN
+[34d-b] press bell 
+[ownC] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[34d-b] BELL LIST: ["GannetTue 14 Jul","Posted out · archived","now","HunterTue 14 Jul","Given Plan of 149 · Saber","now","Mark all read"]
+[34d-b] Kestrel bell lines: [{"sqn":"(no number)","unread":true,"words":"GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149 · Saber now"}] | Show: []
+[ownC] press page admin 
+[34d-b] pic 34d-b-20-kestrel-bell.png
+[34d-b] press page help 
+[ownC] press Admin > Users 
+[ownC] press search 
+[34d-b] Kestrel Help has Osprey's report: false
+[34d-b] pic 34d-b-21-help-Kestrel.png
+[34d-b] press Logout 
+[ownC] type Ranger
+[ownC] press row Ranger 
+[34d-b] press username 
+[ownC] press line 149 view 
+[ownC] press Save 
+[34d-b] press password 
+[ownC] note after Save: "Saved"
+[34d-b] press sign in as ad 
+[ownC] PRESS undo on 142 -> note: "Undid: View of 149 given · Ranger"
+[ownC] pic ownC-01-undone.png
+[ownC] press picker 
+[34d-b] app clock: Tue Jul 14 2026 09:01:10 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[34d-b] press bell 
+[ownC] press pick 149 
+[34d-b] bell opened: page page-editsched,page-help
+[34d-b] pic 34d-b-22-saber-bell-1.png
+[ownC] squadron now 149
+[34d-b] press bell again 
+[ownC] press page admin 
+[34d-b] Saber bell lines: [{"sqn":"(no number)","unread":true,"words":"CutterTue 14 Jul Posted out · archived now"}] | Show: ["142 on rgb(59, 198, 232)","149 off rgb(182, 192, 203)","150 off rgb(182, 192, 203)"]
+[34d-b] press Show 149 
+[ownC] press Admin > Users 
+[34d-b] Saber, 149 on bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(212, 175, 55)","unread":true,"words":"149 GannetTue 14 Jul Posted out · archived now"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 off rgb(182, 192, 203)"]
+[34d-b] pic 34d-b-23-saber-bell-149.png
+[ownC] press search 
+[34d-b] press page help 
+[ownC] type Osprey
+[ownC] press row Osprey 
+[34d-b] Saber Help has Osprey's report: true
+[34d-b] pic 34d-b-24-help-Saber.png
+[34d-b] console errors in this world: 0
+[ownC] press Suspend 
+[ownC] press picker 
+[ownC] press pick 142 
+[ownC] squadron now 142
+[ownC] REST redo on 142 {"title":"Can’t redo that, because you’ve changed access on 149 since. Ranger still has no View of 149. Change it on Admin → Users.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[ownC] pic ownC-02-redo-rest.png
+[ownC] REST undo on 142 {"title":"Pick 149 to undo your last change there.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[ownC] PRESS redo on 142 -> note: ""
+[ownC] pic ownC-03-redo-press.png
+[ownC] press page admin 
+[ownC] press Admin > Users 
+[ownC] press search 
+[ownC] type Ranger
+[ownC] press row Ranger 
+[ownC] Ranger's line for 149, seen on 142 : None* · View · Plan
+[ownC] RELOADED; sign-in card
+[ownC] press username 
+[ownC] press password 
+[ownC] press sign in as ad 
+[ownC] app clock: Tue Jul 14 2026 09:00:23 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[ownC] press page admin 
+[ownC] press Admin > Users 
+[ownC] press search 
+[ownC] type Ranger
+[ownC] press row Ranger 
+[ownC] Ranger's line for 149, seen on 142 : None* · View · Plan
+[ownC] console errors in this world: 0
+[ownD] --- new world 2026-12-27T10:06:56.036Z 159.0.8154.112
+[ownD] press username 
+[ownD] press password 
+[ownD] press sign in as ad 
+[ownD] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[ownD] press picker 
+[ownD] press pick 149 
+[ownD] squadron now 149
+[ownD] press page admin 
+[ownD] press Admin > Users 
+[ownD] press search 
+[ownD] type Osprey
+[ownD] press row Osprey 
+[ownD] press Archive 
+[ownD] pic ownD-01-archive.png
+[ownD] NOT IN SIGHT Archive (the question)
+[ownD] pic ownD-02-missing.png
+[ownD] no question
+[ownD] press picker 
+[ownD] press pick 142 
+[ownD] squadron now 142
+[ownD] press page admin 
+[ownD] press Admin > Users 
+[ownD] press + Add a person 
+[ownD] press Callsign 
+[ownD] type Viper
+[ownD] press Initials 
+[ownD] type XX
+[ownD] press seat 
+[ownD] press bell 
+[ownD] BELL LIST: ["Nothing new","Show","142","149"]
+[ownD] press Show 149 
+[ownD] pic ownD-03-bell.png
+[ownD] NOT IN SIGHT the first line
+[ownD] pic ownD-04-missing.png
+[ownD] STOPPED: Error: missing the first line |     at w.press (file:///tmp/claude-0/-home-user-Raptor/95cb1079-8132-50b5-9734-7d1fd620b2e7/scratchpad/w/h.mjs:27:155) |     at async file:///tmp/claude-0/-home-user-Raptor/95cb1079-8132-50b5-9734-7d1fd620b2e7/scratchpad/w/own.mjs:33:5 |     at async w.run (file:///tmp/claude-0/-home-user-Raptor/95cb1079-8132-50b5-9734-7d1fd620b2e7/scratchpad/w/x.mjs:30:30) |     at async file:///tmp/claude-0/-home-user-Raptor/95cb1079-8132-50b5-9734-7d1fd620b2e7/scratchpad/w/own.mjs:11:1
+[ownD] pic ownD-05-stopped.png
+[ownD] console errors in this world: 0
+[ownA2] --- new world 2026-12-27T10:07:43.602Z 159.0.8154.112
+[1-7-b] --- new world 2026-12-27T10:07:43.629Z 159.0.8154.112
+[ownD2] --- new world 2026-12-27T10:07:43.718Z 159.0.8154.112
+[ownA2] press username 
+[1-7-b] press username 
+[ownD2] press username 
+[ownA2] press password 
+[1-7-b] press password 
+[ownD2] press password 
+[ownA2] press sign in as ad 
+[1-7-b] press sign in as ad 
+[ownD2] press sign in as ad 
+[ownA2] app clock: Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[1-7-b] app clock: Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[ownD2] app clock: Tue Jul 14 2026 09:00:03 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[1-7-b] press page admin 
+[ownA2] press page editsched 
+[ownD2] press picker 
+[1-7-b] press Admin > Users 
+[ownD2] press pick 149 
+[1-7-b] 142 Users heading: PEOPLE · 61
+[1-7-b] 142 rows whose roster dot is not green, or oddly placed: []
+[1-7-b] 142 rows: 61
+[1-7-b] 142 rows with Personnel, or a posting in or out: ["Cotter no sign-in · Personnel","Ratchet no sign-in · Personnel","Torch no sign-in · Pilot · CAT C POSTED OUT 13 JAN","Widget no sign-in · Personnel"]
+[ownA2]   (wheeled 4 times to reach it)
+[ownD2] squadron now 149
+[ownA2] press date Fri 17 
+[ownD2] press page leavewar 
+[ownA2] press first OVERALL NOTES line 
+[1-7-b] pic 1-7-b-01-142-users-foot.png
+[1-7-b] press Squadrons 
+[ownA2] type  one
+[1-7-b] Squadrons: 142 Home base · 60 people 149 Home base · 10 people
+[ownA2] Fri 17 notes on the board of 142 ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[ownD2]   (wheeled 1 times to reach it)
+[1-7-b] press 142 row 
+[ownA2] press ✓ Done 
+[ownD2] press Gannet's row, Tue 14 Jul 
+[1-7-b] pic 1-7-b-02-142-squadron-row.png
+[1-7-b] press page admin 
+[ownD2] press ⋯ 
+[ownA2] press page admin 
+[1-7-b] press Admin > Users 
+[ownD2] press Post out 
+[ownA2] press Admin > Users 
+[1-7-b] press search 
+[ownD2] press Overseas Sqn 
+[ownA2] press search 
+[1-7-b] type Ranger
+[ownA2] type Hunter
+[ownD2] press Post out (confirm) 
+[1-7-b] press row Ranger 
+[ownA2] press row Hunter 
+[ownD2] press picker 
+[1-7-b] press line 149 view 
+[ownA2] press line 149 plan 
+[1-7-b] press Save 
+[ownA2] press Save 
+[1-7-b] note after Save: "Saved"
+[ownD2] press pick 142 
+[ownA2] note after Save: "Saved"
+[ownD2] squadron now 142
+[1-7-b] press picker 
+[ownA2] press search 
+[ownD2] press page admin 
+[1-7-b] press pick 149 
+[ownA2] type Hunter
+[1-7-b] squadron now 149
+[ownD2] press Admin > Users 
+[ownA2] press row Hunter 
+[1-7-b] press page admin 
+[ownA2] line None · View · Plan*
+[ownA2] pic ownA2-01-row-open.png
+[ownD2] press + Add a person 
+[ownA2] PRESS undo on 142 -> note: "Hunter’s row changed while it was open, so nothing was saved. Open it again."
+[ownA2] pic ownA2-02-first.png
+[1-7-b] press Admin > Users 
+[ownD2] press Callsign 
+[1-7-b] press search 
+[ownA2] PRESS undo on 142 -> note: "Undid: a day note"
+[ownA2] pic ownA2-03-second.png
+[ownD2] type Viper
+[ownD2] press Initials 
+[1-7-b] type Osprey
+[1-7-b] press row Osprey 
+[ownD2] type XX
+[ownA2] press page editsched 
+[ownD2] press bell 
+[1-7-b] press Role 
+[ownA2] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMKS SO"
+[ownD2] press Show 149 
+[ownA2] pic ownA2-04-friday.png
+[ownA2] press page admin 
+[ownD2] press 149's line (Gannet) 
+[1-7-b] press Save 
+[ownA2] press Admin > Users 
+[1-7-b] note after Save: "Saved"
+[ownD2] squadron 142 question true
+[ownD2] pic ownD2-01-bell-question.png
+[ownD2] press Keep editing 
+[ownA2] press search 
+[1-7-b] PRESS undo on 149 -> note: "Undid: Osprey’s role"
+[ownD2] squadron 142 Callsign box Viper
+[ownD2] pic ownD2-02-kept.png
+[ownD2] press Logout 
+[ownA2] type Hunter
+[ownD2] at Logout: question true | signed out false
+[ownA2] press row Hunter 
+[ownD2] pic ownD2-03-logout.png
+[ownD2] press Keep editing 
+[ownA2] Hunter's line for 149, seen on 142 : None* · View · Plan
+[1-7-b] REST undo on 149 {"title":"Nothing to undo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[ownA2] press Cancel 
+[1-7-b] pic 1-7-b-03-osprey-on-149.png
+[ownD2] Callsign box Viper
+[1-7-b] press picker 
+[ownD2] press bell 
+[ownA2] press picker 
+[ownD2] press 149's line (Gannet) 
+[1-7-b] press pick 142 
+[ownA2] press pick 149 
+[1-7-b] squadron now 142
+[1-7-b] press search 
+[ownD2] press Discard 
+[ownA2] squadron now 149
+[ownA2] press page admin 
+[ownD2] squadron 149
+[ownD2] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Harrier no sign-in · Pilot · CAT C","Heron no sign-in · WSO · CAT A"]
+[1-7-b] type Osprey
+[ownD2] pic ownD2-04-discarded.png
+[ownD2] press search 
+[ownA2] press Admin > Users 
+[ownD2] type Viper
+[ownA2] press search 
+[ownD2] Viper anywhere: Nobody matches
+[ownD2] console errors in this world: 0
+[1-7-b] REST undo on 142 {"title":"Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[1-7-b] pic 1-7-b-7-DECIDES.png
+[1-7-b] press page admin 
+[ownA2] type Osprey
+[ownA2] press row Osprey 
+[1-7-b] press Admin > Users 
+[ownA2] press Role 
+[1-7-b] press search 
+[1-7-b] type Ranger
+[1-7-b] press row Ranger 
+[ownA2] press Save 
+[ownA2] note after Save: "Saved"
+[1-7-b] Ranger's line for 149, seen on 142 : None · View* · Plan
+[1-7-b] console errors in this world: 0
+[ownA2] press search 
+[ownA2] type Osprey
+[ownA2] press row Osprey 
+[ownA2] PRESS undo on 149 -> note: "Osprey’s row changed while it was open, so nothing was saved. Open it again."
+[ownA2] pic ownA2-05-149-osprey.png
+[ownA2] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER"]
+[ownA2] REST undo on 149 {"title":"Nothing to undo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[ownA2] console errors in this world: 0
+[34d-c] --- new world 2026-12-27T10:08:47.512Z 159.0.8154.112
+[34d-c] press username 
+[34d-c] press password 
+[34d-c] press sign in as ad 
+[34d-c] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[34d-c] press page admin 
+[34d-c] press Admin > Users 
+[34d-c] press search 
+[34d-c] type Hunter
+[34d-c] press row Hunter 
+[34d-c] press line 149 plan 
+[34d-c] press Save 
+[34d-c] note after Save: "Saved"
+[34d-c] press picker 
+[34d-c] press pick 149 
+[34d-c] squadron now 149
+[34d-c] press page leavewar 
+[34d-c]   (wheeled 1 times to reach it)
+[34d-c] press Gannet's row, Tue 14 Jul 
+[34d-c] press ⋯ 
+[34d-c] press Post out 
+[34d-c] press Overseas Sqn 
+[34d-c] press Post out (confirm) 
+[34d-c] press Logout 
+[34d-c] press username 
+[34d-c] press password 
+[34d-c] press sign in as ad2 
+[34d-c] app clock: Tue Jul 14 2026 09:00:17 GMT+0800 (GMT+08:00) badge: HUNTER · ADMIN
+[34d-c] press bell 
+[34d-c] press 149's line (Gannet) 
+[34d-c] after the tap on Gannet | squadron 149 | ringed row: Gannet no sign-in · WSO · CAT OCU Archived 14 Jul 26 by his posting (Overseas Sqn) | edit buttons in sight: []
+[34d-c] pic 34d-c-01-gannet-tap.png
+[34d-c] press row Gannet 
+[34d-c] after pressing Gannet's row | squadron 149 | ringed row: Gannet no sign-in · WSO · CAT OCU Archived 14 Jul 26 by his posting (Overseas Sqn) CALLSIGN/NAME POST IN Tue 14 Jul 26 ▾ The Leave War counts him from the post-in date. Restore Delete Cancel | edit buttons in sight: ["Restore","Delete","Cancel"]
+[34d-c] pic 34d-c-02-gannet-row-pressed.png
+[34d-c] press Logout 
+[34d-c] press username 
+[34d-c] press password 
+[34d-c] press sign in as ad9 
+[34d-c] app clock: Tue Jul 14 2026 09:00:24 GMT+0800 (GMT+08:00) badge: KESTREL · ADMIN
+[34d-c] press bell 
+[34d-c] press the Hunter line 
+[34d-c] Kestrel, after the tap on Hunter | squadron (no picker) | ringed row: Hunter142 Pilot · CAT IP · admin · also plans 149 | edit buttons in sight: []
+[34d-c] pic 34d-c-03-kestrel-hunter-tap.png
+[34d-c] console errors in this world: 0
