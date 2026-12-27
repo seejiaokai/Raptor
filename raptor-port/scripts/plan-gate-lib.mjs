@@ -35,7 +35,7 @@ export function partsOf(md) {
   let now = { title: '', lines: [] }, fenced = false, over = []
   const add = (title, lines, n = 0) => {
     const text = lines.join('\n').trim()
-    parts.push({ name: `U${parts.length + 1}`, title: cut(title.replace(/[*`]/g, '') || text.split('\n')[0], 90) + (n ? ` (${n + 1})` : ''), text, mark: mark(squeeze(`${title}\n${text}`)).slice(0, 12), ids: [...new Set(text.match(/\bD\d{2,}\b/g) ?? [])] })
+    parts.push({ name: `U${parts.length + 1}`, title: cut(title.replace(/[*`]/g, '') || text.split('\n')[0], 90) + (n ? ` (${n + 1})` : ''), text, mark: mark(squeeze(`${title}\n${text}`)).slice(0, 12), ids: [...new Set(idsIn(text))] })
   }
   const says = (ls) => /[\p{L}\p{N}]/u.test(ls.join(' '))
   const end = () => {
@@ -290,17 +290,17 @@ const partsIn = (order, v) => order?.files.find((f) => f.v === v)
 function saidOf(lines, v) {
   const orders = new Map(lines.filter((l) => l.order && l.files).map((l) => [l.order, l])), at = new Set(lines.filter((l) => l.seen === v).map((l) => l.file))
   const its = new Set(lines.filter((l) => l.seen && at.has(l.file)).flatMap((l) => [l.file, l.copy?.toLowerCase()])), said = lines.filter((l) => l.says && l.v === v), torn = lines.findLastIndex((l) => l.torn)
+  const never = (l) => !l.run ? null : l.run.fork ? 'it is a copy of the chat itself'
+    : !orders.has(l.run.order) ? 'its first instruction did not begin with the checker\'s sentence, so it may have made the file'
+      : said.some((x) => x.agent === l.agent && x.run?.wrote.some((p) => its.has(p) || its.has(p.toLowerCase()))) ? 'it wrote the file itself' : null
   const why = (l) => l.says === 'CLEARS' && lines.indexOf(l) < torn ? 'a line written down after it is torn, and may have been an objection: have it checked again'
     : !l.run ? 'its own log could not be read, and missing proof is no proof'
-    : l.run.fork ? 'it is a copy of the chat itself'
-      : !orders.has(l.run.order) ? 'its first instruction did not begin with the checker\'s sentence, so it may have made the file'
-        : said.some((x) => x.agent === l.agent && x.run?.wrote.some((p) => its.has(p) || its.has(p.toLowerCase()))) ? 'it wrote the file itself'
-          : !partsIn(orders.get(l.order), v) ? 'its log does not show the first and the last line of a checker\'s order for this version'
-            : l.lacks?.length ? `its report lacked something still: ${cut(l.lacks.join('; '), 300)}` : null
-  return said.map((l) => { const f = partsIn(orders.get(l.order), v); return { ...l, no: why(l), given: f?.given ?? [], cover: [...(f?.given ?? []), ...(f?.skip ?? [])] } })
+      : never(l) ?? (!partsIn(orders.get(l.order), v) ? 'its log does not show the first and the last line of a checker\'s order for this version'
+        : l.lacks?.length ? `its report lacked something still: ${cut(l.lacks.join('; '), 300)}` : null)
+  return said.map((l) => { const f = partsIn(orders.get(l.order), v); return { ...l, no: why(l), never: never(l), given: f?.given ?? [], cover: [...(f?.given ?? []), ...(f?.skip ?? [])] } })
 }
 /** Where a version stands: `cleared`, by a helper for every part and held by none; `by`, those who cleared it or some of it; `standing`, those who
- *  hold it, each by its last word; `earlier`, what was held of the file's other versions; `uncounted`, the CLEARS that do not count; `left`, the
+ *  hold it, each by its last word (`never`, why no CLEARS of that helper could take it back); `earlier`, what was held of the file's other versions; `uncounted`, the CLEARS that do not count; `left`, the
  *  parts nobody has cleared; `unread`, those of which no helper that counts has spoken; `holds`, every objection not taken back. The rule is the
  *  page check's own (`clearance`): an objection holds, whoever makes it, and only its own helper takes it back, by clearing the parts it held. */
 export function standsOf(lines, v) {
@@ -314,7 +314,7 @@ export function standsOf(lines, v) {
       return { ...l, open, stays: l.no ?? (rest.length ? 'it held this version over other parts, and has not cleared those' : null) }
     })
   })
-  const page = [...lines.filter((l) => l.seen).map((l) => ({ want: l.seen, of: [l.file], paths: [], ids: [] })), ...all.map((l) => ({ says: l.says, mark: l.v, agent: l.agent, why: l.why, order: l.order, ...(l.stays ? { no: l.stays } : {}) }))]
+  const page = [...lines.filter((l) => l.seen).map((l) => ({ want: l.seen, of: [l.file], paths: [], ids: [] })), ...all.map((l) => ({ says: l.says, mark: l.v, agent: l.agent, why: l.why, order: l.order, never: l.never, ...(l.stays ? { no: l.stays } : {}) }))]
   const its = all.filter((l) => l.v === v), clears = its.filter((l) => l.says === 'CLEARS' && !l.no), seen = lines.findLast((l) => l.seen === v)
   // a version nobody was asked about is known to no line yet
   const places = seen?.parts.map((_, i) => i) ?? [], c = seen ? clearance(page, { want: v }) : { standing: [], earlier: [], uncounted: [] }
@@ -353,7 +353,7 @@ export function walkerOf(prompt) {
   return commit ? { name, commit, path } : { name, copy }
 }
 /** What a start says on its first line that it is, where it is no walk; or null. */
-export const notAWalk = (text) => { const m = /^\s*Not a walk:[ \t]*(\S[^\n]{2,})/.exec(String(text ?? '')); return m && cut(m[1], 160) }
+export const notAWalk = (text) => { const m = /^\s*Not a walk:[ \t]*(\S[^\n]*)/.exec(String(text ?? '')); return m && cut(m[1], 160) }
 /** All the words a cloud task gives its helper, wherever its order keeps them. */
 export function cloudWords(body) {
   const out = [], walk = (x, key = '') => { if (typeof x === 'string') { if (/^(?:content|text)$|prompt/i.test(key) && x.trim()) out.push(x) } else if (Array.isArray(x)) x.forEach((y) => walk(y, key)); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) walk(v, k) }
@@ -374,14 +374,32 @@ export const isCode = (rel) => ALONE.includes(rel) || /^\.claude\/settings[^/]*\
 /** So many uncovered lines go live unasked: what counts as a small fix (the agent's number, told to him). */
 export const SMALL = 40
 const PATH = /^(?:raptor-port|\.claude|\.github)\/(?:(?!\.\.?\/)[\w@.-]+\/)*[\w@.-]*\w\.\w+$/
-/** What a build plan names on its line "Files it changes:": { files, odd }, or null where it has none. `files`, those of code, each by its whole path from
+const LISTS = /^[\s>#*_-]*Files it changes:/, POINT = /^[\s>]*(?:[-*+•]|\d+[.)])\s+/, COMMA = /[,;][\s`*_]*$/
+const cells = (l) => l.replace(POINT, '').replace(/^[\s>]+/, '').split(/[\s,;]+/).map((x) => x.replace(/^[`*_]+|[`*_.]+$/g, '')).filter(Boolean)
+/** The list that begins on that line, wrapped or in points over the next ones: where one of these seems to belong to it, it is read, and its words are
+ *  said to be odd, rather than left out without a word. */
+function listAt(lines, at) {
+  const its = cells(lines[at].replace(LISTS, ''))
+  let comma = COMMA.test(lines[at]), gap = false, points = false
+  for (const l of lines.slice(at + 1)) {
+    if (FENCE.test(l.replace(/^[\s>]+/, ''))) continue
+    const own = cells(l), point = POINT.test(l), path = /\//.test(own[0] ?? '')
+    if (!own.length) { gap = true; continue }
+    if (!(!its.length ? point || path : gap ? path && (comma || (point && points)) : comma || path || (point && points) || /^[\s>]*[,;]/.test(l))) break
+    its.push(...own); comma = COMMA.test(l); points ||= point; gap = false
+  }
+  return its
+}
+/** What a build plan names on its line "Files it changes:": { files, odd }, or null where it names nothing there. `files`, those of code, each by its whole path from
  *  the project's root; `odd`, what on that line is no such path, a folder among it: nobody can have read what will come into one. */
 export function filesNamed(text) {
-  const line = /^[\s>*_-]*Files it changes:[ \t*_]*(\S.*)$/m.exec(even(text))?.[1]
-  if (!line) return null
-  const all = [...new Set(line.split(/[\s,;]+/).map((x) => x.replace(/^[`*_]+|[`*_.]+$/g, '')).filter(Boolean))]
+  const lines = even(text).split('\n'), its = lines.flatMap((l, i) => LISTS.test(l) ? [listAt(lines, i)] : []).find((x) => x.length)
+  if (!its) return null
+  const all = [...new Set(its)]
   return { files: all.filter((x) => PATH.test(x) && isCode(x)), odd: all.filter((x) => !PATH.test(x)) }
 }
+/** Does this text call itself a build's plan, by its first heading or by such a line, and name no file of code? */
+export const namesNone = (text) => !filesNamed(text)?.files.length && (/\bbuild plan\b/i.test(/^#{1,6}\s.*$/m.exec(even(text))?.[0] ?? '') || even(text).split('\n').some((l) => LISTS.test(l)))
 /** The slip of a cleared plan is the plan itself, as it was cleared, under who cleared it and how many lines of its files were written by then (`wrote`; null where nobody could count them). */
 export const slipOf = ({ copy, v, by, wrote }) => `Cleared: ${v} by helper ${by}, ${wrote === null ? '' : `${wrote} `}lines of its files written before${wrote === null ? ': not counted' : ''}\n${copy}`
 /** His word's: the commit he was asked about, each file no plan covered there with git's own mark of what stood in it, or "deleted", and the line he answered. */
@@ -412,14 +430,17 @@ export const askWalk = (name, held, now) => `${held ? 'Held by a checker' : 'Unc
 export const askBuild = (lines, branch, now) => `Unchecked: ${lines.toLocaleString('en')} lines of code on ${branch}, counted ${clock(now)}. To let them go live, type: ${HIS_WORDS}`
 const bareWords = (t) => squeeze(String(t).replace(/[*_`>]/g, ''))
 /** What he let by: [{ at, line }]. His whole message says so, within the day, and the chat's last message before it (`before`) showed him the line a refusal
- *  of this chat had kept: that, and nothing it did not show. A line that stood for two things says neither. */
+ *  of this chat had kept: of several the last alone, for that is what he was asked. A line that stood for two things says neither. */
 export function letBy(typed, lines, session, now) {
-  const asks = lines.filter((l) => l.ask && l.session === session), one = (l) => asks.every((x) => x.ask !== l.ask || x.for === l.for)
-  return (typed ?? []).filter((h) => now - h.at < 24 * 3600e3 && onlyWords(h.text)).flatMap((h) => asks.filter((l) => l.at <= h.at && one(l) && bareWords(h.before).includes(bareWords(l.ask))).map((line) => ({ at: h.at, line })))
+  const asks = lines.filter((l) => l.ask && l.session === session), one = (l) => asks.every((x) => bareWords(x.ask) !== bareWords(l.ask) || x.for === l.for)
+  return (typed ?? []).filter((h) => now - h.at < 24 * 3600e3 && onlyWords(h.text)).flatMap((h) => {
+    const said = bareWords(h.before), at = (l) => l.at <= h.at ? said.lastIndexOf(bareWords(l.ask)) : -1, last = Math.max(0, ...asks.map(at))
+    return asks.filter((l) => at(l) === last && one(l)).map((line) => ({ at: h.at, line }))
+  })
 }
 const CMD = 'node raptor-port/scripts/plan-gate.mjs'
 /** How he is asked, the lines for him last. */
-export const askHim = (asks) => [`If no helper can be had, ask him: your message to him holds what follows, word for word. Only his own message "${HIS_WORDS}", and nothing else, right behind yours lets by what it names, for a day; it is kept as NOT CHECKED. In an unattended run it waits, and the run goes on with the rest.`, ...asks.map((a) => `  ${a}`)]
+export const askHim = (asks) => [`If no helper can be had, ask him: your message to him holds what follows, word for word. Only his own message "${HIS_WORDS}", and nothing else, right behind yours lets by what it names, for a day; it is kept as NOT CHECKED. One such line a message: of several, his word answers the last alone. In an unattended run it waits, and the run goes on with the rest.`, ...asks.map((a) => `  ${a}`)]
 /** To a start that does not say what it is. */
 export const UNSAID = `PLAN GATE (his D4643): not started. Its first line must say what it is. A read, a build, a drawing: \`Not a walk: <what it is>\`, and send it again. If somebody presses the app and reports what it does, it is a walk: \`${CMD} check <file>\`, then \`state <file>\` prints its start.`
 /** A walker's start that does not go: `why`, what stands of its order's version (`state`, lines), and the lines for him, where his word could let it by. */

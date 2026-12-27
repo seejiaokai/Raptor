@@ -7,7 +7,9 @@
 //  2. A CHECKER'S REPORT is read as it is handed back, and sent back once with what it lacks.
 //  3. A BRANCH THAT BRINGS OVER 40 LINES OF CODE under no cleared plan: its chat is told at its next commit, merge or push, once, and its helpers
 //     once. Nothing is refused here, and nothing said before a shell command: docs-guard on GitHub keeps such work out of main.
-// KNOWN AND LEFT: a start of Astra (his D4643); `background` of `start_session`; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a save made by a script (GitHub counts it all the same).
+// KNOWN AND LEFT: a start of Astra (his D4643); `background` of `start_session`; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a ruling fetched since
+// the list of rulings was made; a checker that mends a file by a shell command is not seen to have written it. Untold, but counted by GitHub all the same: a save
+// made by a script, a `git pull` that merges, a save followed by a switch of branch in one command.
 // It stands against haste, not bad faith. ANY ERROR lets the call through, says NOT CHECKED to the caller and is kept: it must never be what
 // stops all work, and never a quiet pass, for a walk with no *started* line in `state` is NOT CHECKED.
 // The rules: raptor-port/scripts/plan-gate-lib.mjs, what counts as code among them; the commands and `handed`: plan-gate.mjs there. The
@@ -15,7 +17,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
-const SHELLS = /^(?:Bash|PowerShell)$/, HERE = /^(?:Agent|mcp__ccd_session__start_session|mcp__scheduled-tasks__create_scheduled_task)$/, CLOUD = /^mcp__claude-code-remote__create_(?:session|trigger)$/
+const SHELLS = /^(?:Bash|PowerShell)$/, HERE = /^(?:Agent|mcp__ccd_session__(?:start_session|hand_off_to_session)|mcp__scheduled-tasks__create_scheduled_task)$/, CLOUD = /^mcp__claude-code-remote__create_(?:session|trigger)$/
 const deny = (why) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: why } })
 const tell = (words) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: words } })
 const UNCHECKED = 'NOT CHECKED: the plan check broke at this start. The call went on all the same: say so in your report.'
@@ -34,7 +36,9 @@ export async function answer(input, given) {
     P = await import(`${at}plan-gate-lib.mjs`); S = await import(`${at}ask-gate-store.mjs`); where = given ?? S.realWhere()
     if (tool === 'SubagentHandback') { const why = G.handed(input, where); return why ? deny(why) : null }
     const w = { P, S, G, input, tool, given: input.tool_input ?? {}, session: input.session_id, now: where.now, where, s: S.store(where), cwd: input.cwd ?? '.' }
-    w.root = S.rootOf(w.cwd) ?? S.rootOf(process.env.CLAUDE_PROJECT_DIR) ?? S.rootOf(fileURLToPath(import.meta.url))
+    // a chat may be told to work in another folder: that one's branch counts
+    w.there = tool.endsWith('start_session') && w.given.target !== 'cloud' && w.given.cwd || null
+    w.root = S.rootOf(w.there ?? w.cwd) ?? S.rootOf(process.env.CLAUDE_PROJECT_DIR) ?? S.rootOf(fileURLToPath(import.meta.url))
     return await start(w)
   } catch (e) {
     // kept if it can be, under the version it was to start, so that `state` shows it
@@ -72,7 +76,8 @@ async function after(input, given) {
 /* ---------- a start ---------- */
 /** The words a call sets somebody to work with, or null where it sets nobody. */
 function wordsOf({ P, tool, given }) {
-  if (tool !== 'RemoteTrigger') return String(given.prompt ?? '').trim() ? [given.prompt, given.append_system_prompt].filter(Boolean).join('\n') : null
+  const own = given.prompt ?? given.remaining_plan
+  if (tool !== 'RemoteTrigger') return String(own ?? '').trim() ? [own, given.append_system_prompt].filter(Boolean).join('\n') : null
   let body = given.body
   if (typeof body === 'string') try { body = JSON.parse(body) } catch { /* its words as they stand */ body = { content: body } }
   // a task switched off, or set to another time, gives its walker nothing new
@@ -93,8 +98,9 @@ function saved(w, v, name) {
 }
 /** One start by the program's sentence. */
 function walk(w, s) {
-  const { P, S, G } = w, is = (no) => ({ v: null, walker: s.name, no }), cloud = w.tool === 'RemoteTrigger' || CLOUD.test(w.tool)
+  const { P, S, G } = w, is = (no) => ({ v: null, walker: s.name, no }), cloud = w.tool === 'RemoteTrigger' || CLOUD.test(w.tool) || w.given.target === 'cloud'
   if (s.wrong) return is(s.wrong)
+  if (w.there && !S.rootOf(w.there)) return is(`${w.there}, where it is to work, is no folder of this project`)
   if (s.commit) {
     const got = G.committed(w.root, s.commit, s.path), here = `${s.commit.slice(0, 10)}:${s.path}`
     if (got.text === null) return is(`${here} is not there: this PC knows no such commit, or it holds no such file`)

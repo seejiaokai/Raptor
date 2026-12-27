@@ -66,6 +66,12 @@ inWorld('d3 a cloud task names its order by a full, pushed commit, read here for
   // switching a task off, or another time for it, starts nothing new; its words changed do
   passes(await w.door('RemoteTrigger', { action: 'update', trigger_id: 't', body: { enabled: false } })); passes(await w.door('RemoteTrigger', { action: 'list' }))
   refused(await w.cloud('Look at the bell.', { action: 'update' }))
+  // a chat sent to the cloud by the app's own door reads what the cloud can read
+  const app = (prompt, more) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt, ...more }), here = words(await go(w, 'state', f)); passes(await app(here)); refused(await app(here, { target: 'cloud' }), /cannot read/); passes(await app(start, { target: 'cloud' }))
+})
+inWorld('d3a an order not cleared, its text on a pushed commit: `state` prints the cloud\'s sentence too, and its refusal holds the line for him', async (w) => {
+  repo(w, { 'orders/W1.md': PLAN }); const f = w.file('W1.md', PLAN); await go(w, 'check', f); const start = cloudly(await go(w, 'state', f)); assert.ok(start); const ask = askOf(refused(await w.cloud(start), /NOT CHECKED/)); w.now += MIN; w.chat(ask, 0); w.now += MIN; w.he('start it unchecked', 0); w.now += MIN
+  assert.match((await w.ask('RemoteTrigger', { action: 'create', body: { events: [{ content: start }] } })).additionalContext, /NOT CHECKED/)
 })
 inWorld('d4 with no pushed commit for a cloud task, `state` says in one line what to do', async (w) => { repo(w, { 'x.md': 'x' }); const f = w.file('W1.md', PLAN); await w.cleared(f); const out = await go(w, 'state', f); assert.equal(cloudly(out), undefined); assert.match(out, /stands on no pushed commit\. Commit[^\n]*run state again/) })
 inWorld('d5 nothing is said before a shell command, whatever starts in it: Astra, by itself, by a script or beside a save; nor is anything kept', async (w) => {
@@ -75,8 +81,8 @@ inWorld('d5 nothing is said before a shell command, whatever starts in it: Astra
   await w.cleared(f); assert.match(await go(w, 'state', f), new RegExp(`Astra\\. Nothing watches this start[^\\n]*cleared first[^\\n]*\\n *codex exec [^\\n]*${V}\\.md`))
 })
 inWorld('d6 every door asks the same: what is no walk says so on its first line, goes, and is kept with its chat; steps with no such line do not', async (w) => {
-  const steps = 'Open the running app in Playwright, sign in as Saber, press Undo. EXPECTED: nothing to redo. Return PASS or FAIL with pictures.', DOORS = ['Agent', 'mcp__ccd_session__start_session', 'mcp__claude-code-remote__create_session', 'mcp__claude-code-remote__create_trigger', 'mcp__scheduled-tasks__create_scheduled_task']
-  for (const t of DOORS) { for (const prompt of [steps, PLAN, 'You are a fresh reader of a code change. Read only.', 'You are a walker brief reviewer. Do not walk.', 'Read this.\nNot a walk: a read', 'Not a walk:\nRead them.']) refused(await w.door(t, { title: 'Walk 1', description: 'Walk 1', prompt })); passes(await w.door(t, { title: 'x', prompt: 'Not a walk: a reader of the walkers\' guide\nYou are a walker\'s reader.' }), t); assert.deepEqual([w.last().notwalk, w.last().door, w.last().session], ['a reader of the walkers\' guide', t, 'sess-594']) }
+  const steps = 'Open the running app in Playwright, sign in as Saber, press Undo. EXPECTED: nothing to redo. Return PASS or FAIL with pictures.', DOORS = ['Agent', 'mcp__ccd_session__start_session', 'mcp__claude-code-remote__create_session', 'mcp__claude-code-remote__create_trigger', 'mcp__scheduled-tasks__create_scheduled_task', 'mcp__ccd_session__hand_off_to_session'], wordsIn = (t, x) => t.endsWith('hand_off_to_session') ? { title: 'Walk 1', remaining_plan: x } : { title: 'Walk 1', description: 'Walk 1', prompt: x }
+  for (const t of DOORS) { for (const prompt of [steps, PLAN, 'You are a fresh reader of a code change. Read only.', 'You are a walker brief reviewer. Do not walk.', 'Read this.\nNot a walk: a read', 'Not a walk:\nRead them.']) refused(await w.door(t, wordsIn(t, prompt))); passes(await w.door(t, wordsIn(t, 'Not a walk: a reader of the walkers\' guide\nYou are a walker\'s reader.')), t); assert.deepEqual([w.last().notwalk, w.last().door, w.last().session], ['a reader of the walkers\' guide', t, 'sess-594']) }
   passes(await w.cloud('Not a walk: the weekly reading of the guides\nRead them.')); refused(await w.cloud('Not a walk:\nRead them.')); passes(await w.door('mcp__claude-code-remote__create_session', { title: 'an empty one' }))   // nobody is set to work
 })
 
@@ -109,6 +115,8 @@ inWorld('n5 a saved copy written over, or cleaned away: refused, and `state` wri
 inWorld('n6 an order cleared on one branch starts nobody from a folder on another, by no door', async (w) => {
   const g = projectOf(w); g.on('main'); const f = w.file('W1.md', PLAN), start = await w.cleared(f); passes(await w.agent(start)); g.on('claude/rights'); assert.match(await go(w, 'state', f), /NOT CHECKED/)
   refused(await w.agent(start), /for main, and this folder is on claude\/rights/); g.on('main'); passes(await w.agent(start))
+  // the folder a chat is to work in counts, not the one it is started from
+  g.git('worktree', 'add', '-q', '-b', 'claude/two', `${w.dir}/two`); const at = (cwd) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt: start, cwd }); refused(await at(`${w.dir}/two`), /for main, and this folder is on claude\/two/); passes(await at(w.app)); refused(await at(w.home), /no folder of this project/)
 })
 
 /* ---------- a build ---------- */

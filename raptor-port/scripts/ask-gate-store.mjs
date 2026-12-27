@@ -142,7 +142,7 @@ export function store({ home, now, dry }) {
 /** What is old goes, or his PC would keep every call for good: only the gate's own files, by their names. */
 function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`, { recursive: true }) } catch { /* another chat was quicker */ } }
-  for (const d of ['looked', 'finds', 'handback', 'counted']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
+  for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
   gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|bmp|svg|bin|tmp)$|^P-[0-9a-f]{8}-page$/, 14)
   gone(`${home}/plan-orders`, /\.(?:md|tmp)$/, 14)
   gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages|plans)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
@@ -158,7 +158,7 @@ export const chatLog = ({ projects, session, transcript: given }) => {
 /** What he typed in this chat, oldest first, or null where its log cannot be read. */
 export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } catch { return null } }
 
-/** What he typed in this chat, each with the chat's own last message since the one he typed before ('' where it said nothing in between; a question it put in a box is a message): [{ at, text, before }], oldest first, or null where its log cannot be read. */
+/** What he typed in this chat, each with the last thing the chat had said to him ('' where that was before another message of his, a picture alone among them): its last message, or of one that put a question in a box, that question and what came behind it: [{ at, text, before }], oldest first, or null where its log cannot be read. */
 export function answered(log) {
   try {
     const out = []
@@ -167,9 +167,11 @@ export function answered(log) {
       if (l.includes('"assistant"') && /"text"|AskUserQuestion|wrap_up/.test(l)) {
         let j
         try { j = JSON.parse(l) } catch { continue }
-        const said = j.type === 'assistant' && !j.isSidechain && Array.isArray(j.message?.content) ? j.message.content.flatMap((x) => x?.type === 'text' ? [x.text] : x?.type === 'tool_use' && /(?:^AskUserQuestion|wrap_up)$/.test(x.name) ? [JSON.stringify(x.input)] : []).join('\n') : ''
-        if (said) { before = j.message.id === id ? `${before}\n${said}` : said; id = j.message.id }
-      } else if (l.includes('"human"')) for (const h of hisLines([l])) { out.push({ ...h, before }); before = ''; id = null }
+        if (j.type === 'assistant' && !j.isSidechain && Array.isArray(j.message?.content)) for (const x of j.message.content) {
+          const box = x?.type === 'tool_use' && /(?:^AskUserQuestion|wrap_up)$/.test(x.name), said = box ? JSON.stringify(x.input) : x?.type === 'text' ? x.text : ''
+          if (said) { before = !box && j.message.id === id ? `${before}\n${said}` : said; id = j.message.id }
+        }
+      } else if (l.includes('"human"')) for (const h of hisLines([l], true)) { if (h.text) out.push({ ...h, before }); before = ''; id = null }
     }
     return out
   } catch { return null }
