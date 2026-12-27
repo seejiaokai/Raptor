@@ -63,7 +63,7 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 
 **The cloud walk of the fixes, W13** (one fresh Opus 5.6, 10 scenarios, 21 minutes, commit `dfe35a1d5a`; report and 356 pictures on `claude/cloud-walk-614-w13`): **9 of 10 pass, every scenario that presses a fix among them**, scenario 5 and 8 on the phone engine too. Its one FAIL, a single box typed on Admin → Users going quietly at a pick, is right by D3349 (one question from two boxes on): the order's expected line was wrong, the host's. Its leads: D15 to D19.
 
-**The step's own reads:** one Astra and one Opus on the changed lines. Opus YES, no fault made by it. Astra NO, two rare cases where the note still said "lost" and nothing was (a sign-in name in other capitals; a request given just as picked): mended. Read again, the last fifteen lines alone: Astra NO, the request's new line judged the form whole and could stay silent over a choice that was lost; now judged box by box, and Astra's own failing tests pass on it. Reports `D:/raptor-work/614/reads-mend/`.
+**The step's own reads:** one Astra and one Opus on the changed lines. Opus YES, no fault made by it. Astra NO, two rare cases where the note still said "lost" and nothing was (a sign-in name in other capitals; a request given just as picked): mended. Read again, the last fifteen lines alone: Astra NO, the request's new line judged the form whole and could stay silent over a choice that was lost; now judged box by box, and Astra's own failing tests pass on it. The final lines, by the Opus reader: YES; D21 is its one find, left there by the finish line. Reports `D:/raptor-work/614/reads-mend/`.
 
 ## D. For his later list (the live app does the same, or rare and harmless)
 
@@ -87,6 +87,7 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 - D18, W13: an Undo of a moved holiday reads "Undid: the war’s dates or name"; it does put the holiday back.
 - D19, W13: "the later archive stays; it isn’t undone here" is said of an archive that has nothing to do with the day note taken back.
 - D20, the step's Opus reader: an Undo of a callsign goes to Quals, and one box typed in that man's open row goes with no word (quiet by D3349).
+- D21, the final read (Opus, YES), rare, words only: a request that opens on New person, given on the roster instead, taken back, "On the roster" alone pressed again, then Redo: the note says that choice was lost, though it stands. Its one-term cure, not tried: `linked` in `giveLost` without the man.
 - D11, from C: C1, C2, C3, C4, C5 (the live app too), C8, C9, C10, C11.
 
 ## E. Reported as failed, and right by his rulings (the expected line was wrong)
