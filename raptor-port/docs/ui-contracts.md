@@ -3296,8 +3296,7 @@ commitInput(rec, draft, people, opts)` — it runs every refusal first, for ever
 dialog's Save goes through `commitInput` where the input holds several people or several are picked, and through
 `commitInputEdit` for an input of one — which still saves what an input says and re-points an input of ONE person, and
 refuses a draft naming someone outside an input of several ("Open this input’s own window to change who is in it" — the words of record, D839).
-`removeInput` is the ONE delete — a whole input of several included, asked first ("Delete this input for all 3
-people?"); the separate `removeEntry` is gone. The "accepted-row relink" itself went earlier — `[DB-READINESS]` group A
+`removeInput` is the ONE delete — a whole input of several included, asked first (the warning, §One input filed for several people, "Since 28 Dec 26"); the separate `removeEntry` is gone. The "accepted-row relink" itself went earlier — `[DB-READINESS]` group A
 phase 6 (c), 1 Oct 26: a save writes the request alone and its row is re-made when its week is read, `engine/overlay.ts
 viewOfWeek`.)*
 
@@ -10427,7 +10426,8 @@ no Save; what differs is the foot and what stands outside the form:*
   (D4239).*
 - *"TAKE ME OUT" (`inped-takeout`) stands in the foot, outside the inert form, for a reader who is in the input — it
   asks first ("Take yourself out of this input? It stays for the other 2 people.") and then says "You are out of
-  this input". Beside Close and the paperclip it is the only live control in his window.*
+  this input" (where ALL AVAIL or ALL stays in it: "Your name is off this input. ALL AVAIL still counts you when you are
+  free." — D4345). Beside Close and the paperclip it is the only live control in his window.*
 - *The OIL line states the input's ONE answer and has no button for a reader: "Change…" and "Answer…" are drawn only
   for whoever may change the input (not drawn at all for a reader since 10 Oct 26, `[CAL-CHECK-SEEN]` — it is not
   "dimmed rather than removed"). There is no "Your OIL" line and no answer of a man's own (D762).*
@@ -12769,7 +12769,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     title box, only the words. Pins: `batch2.test.tsx` (D732), `e2e/inputs-batch2.spec.ts` (D732).
   - **A delete question does what it asked — both ways.** In an opened day a shared input's question keeps the words
     it was asked in while it stands, and its button does THAT (`askedAll`, `InputsCal.tsx doDelete`). Asked "Delete
-    this input for all 2 people?": if the right to delete for everyone goes meanwhile (the members' switch turned
+    this input for both people?": if the right to delete for everyone goes meanwhile (the members' switch turned
     off), Delete is refused with the switch-off sentence — it never turns into taking the asker out (Astra's
     scenario 9). Asked "Take yourself out of this input?": only he goes, even if he may by then delete for everyone —
     a right gained while the question stood never widens it (Astra's read, finding 1).
@@ -13030,6 +13030,22 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   bullets say `commitGroup`; it runs every refusal first (who may, what one record may hold — `inputs.ts
   shapeProblem`) and calls `commitInputEdit` / `commitNewInput` for what the input SAYS. A filing for ONE person is
   written with `people` too. "Delete this input for all N people?" (`inped-delall`) is the one delete.
+- **THE WARNING BEFORE A SHARED INPUT IS DELETED — since 28 Dec 26 (D4347, D4239; the drawing
+  `docs/mock/2026-12-22-shared-delete/`; the card's look D4346).** One card, `ui/SharedDeleteCard.tsx`, one body for its words
+  and both its acts, `ui/shareddelete-model.ts`, from two doors: the window's Delete (`inped-delall`) and Delete or Backspace on
+  the opened day's line (`idy-ask`). The same for its filer and for a scheduler.
+  - The question: "Delete this input for all 5 people?", "…for both people?" (two), "…for 3 people and ALL AVAIL?", "…for Ranger
+    and ALL AVAIL?" ("you" where he is the one pressing). Under it everyone by name, A to Z, then ALL AVAIL or ALL, then "you";
+    nothing under it where the question names them all. The people are those SAVED, never the picker's unsaved ones.
+  - The buttons: Delete, "Take only me out" (only where the presser is in it by name), Keep. The keys start on Keep; Escape and a
+    press off the card are Keep.
+  - "Take only me out" is done at once and is never a delete; a filer who does it stays its filer (D4492). With something not
+    saved the window stays with it: none of it is saved by that press, his own name leaves the picker, and his own press is not
+    told him as a change behind the window. With nothing typed the window closes. Delete drops what was typed.
+  - With anyone else in the input by the time he answers, the card closes, and a press ahead of that does nothing.
+  - Not asked: from the window, one person's input and one for ALL AVAIL or ALL alone go at once (D792); the Delete key keeps its
+    own "Delete this input?" for those; an upchit keeps its own (D1022).
+  - Pins: `shareddelete.test.tsx`, `e2e/inputs-shared-delete.spec.ts`.
 - **One OIL answer for everyone in it (D762):** the window's OIL line states the input's one answer, with "Change…"
   for whoever may change the input. "Your OIL", a man's own answer and its Change… / Answer… buttons are gone; "a man
   may change his own again afterwards" (D660 reading 3, D682 reading 2), "a man who may only add somebody answers
@@ -13147,7 +13163,7 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   add somebody answers for the man he adds and nobody else). Its filer and an admin change it; **a man in it who did not file it** reads it
   and has two things of his own, drawn outside the read-only form — "Take me out" (asked first: `inped-takeout-ask`) and
   his own OIL answer; **anyone else** reads "Only its people, Saber — who filed it — or an admin can change this."
-  Delete asks "Delete this input for all N people?" (`inped-delall`; `removeEntry` — one command). A man added or taken
+  Delete asks "Delete this input for all N people?", naming them (`inped-delall`; one command, `removeInput`). A man added or taken
   off on the page behind the window is followed in it and said once; if the very record the window was opened on goes
   while the entry lives on, the window holds the rest.
 - **Its DATES are changed in its window (owner D681, 9 Oct 26; built the same day — `ui/inputedit.tsx datesHere`).** On
@@ -13177,7 +13193,7 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   it; for a man in it who did not file it, and for anyone else, the bar does not lift (`caldrag.ts`).
 - **A day opened:** one line — "Drifter +3", the kind, the hours, the remark, its people as pucks (`idy-people`), "Placed by
   Saber for 4 people · …". LATE beside the man whose own record is late (`idy-late-<person>`); where every man is late
-  alike, LATE once on the line, as an ordinary input. Delete on the line: "Delete this input for all N people?" for its
+  alike, LATE once on the line, as an ordinary input. Delete on the line: the same warning as the window's (D4347) for its
   filer or an admin; "Take yourself out of this input?" for a man in it; anyone else is told who can.
 - **The List:** one row, its Name "Drifter +3" with everyone in the title, shown when ANY of its people passes the filter.
   ONE button (✎) that opens the editor window — for everyone, to change it or to read it. No edit in place, no ✕ and no

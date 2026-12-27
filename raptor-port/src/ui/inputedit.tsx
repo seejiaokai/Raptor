@@ -2477,8 +2477,8 @@ export function inputWho(rec: any): string {
 /** HOW MANY AN INPUT HOLDS, IN WORDS, for the window's own sentences — "Input added for …", "Delete this input for …?",
  *  "It stays for …": the PEOPLE are counted and a placeholder is said beside them ("2 people and ALL AVAIL"; one named
  *  person keeps his callsign, "Ranger and ALL AVAIL") — ALL AVAIL stands for whoever is free on the day (D702), so it is
- *  nobody to count. The wording of the calendar's own delete question (ui/inputscal-model.ts everyoneIn); pinned equal
- *  to it by ui/phmember.test.tsx. (Found by the look at step 3 of the one-rule build, 12 Oct 26: "Input added for 3
+ *  nobody to count. The warning before a delete words its people from its own body (ui/shareddelete-model.ts deleteWords);
+ *  pinned to this one by ui/phmember.test.tsx. (Found by the look at step 3 of the one-rule build, 12 Oct 26: "Input added for 3
  *  people" for two people and ALL AVAIL.) */
 export function howMany(ids: readonly any[]): string {
   const cs = (p: any) => (PEOPLE[p] ? String(PEOPLE[p].cs) : String(p ?? ''))

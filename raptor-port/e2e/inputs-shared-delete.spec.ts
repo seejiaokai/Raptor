@@ -1,0 +1,157 @@
+/* THE WARNING BEFORE A SHARED INPUT IS DELETED, IN A REAL BROWSER (his D4347, D4239, D4492; the drawing of record
+   docs/mock/2026-12-22-shared-delete/, phone-final and desktop-final). The presses a person makes, on the built app: Ranger files
+   for four, Saber adds Outlaw, Ranger still deletes it, by the window and by the Delete key. The words, who may, and what is
+   written: src/ui/shareddelete.test.tsx and src/state/shareddelete-perms.test.ts. Here: where the card stands, its order, its
+   focus, its wrapping, Escape, a press off it, and what a reload keeps. */
+import { expect, test, type Browser, type Page } from '@playwright/test'
+import { go, login } from './app'
+
+const WIN = '[data-testid="win-inputedit"]', ISO = '2026-07-15', TITLE = 'Range safety brief'
+const t = (id: string) => `[data-testid="${id}"]`
+const TWELVE = ['Diesel', 'Drifter', 'Gambit', 'Hunter', 'Outlaw', 'Piston', 'Ratchet', 'Sidewinder', 'Talisman', 'Trident', 'Wildcard', 'Ranger']
+
+async function at(browser: Browser, baseURL: string | undefined, width: number, height: number) {
+  const phone = width <= 620
+  const context = await browser.newContext({ baseURL, viewport: { width, height }, ...(phone ? { isMobile: true, hasTouch: true } : {}) })
+  await context.clock.setFixedTime(new Date('2026-07-06T09:00:00+08:00'))
+  const page = await context.newPage()
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  const press = (sel: string) => { const l = page.locator(sel).filter({ visible: true }).first(); return phone ? l.tap() : l.click() }
+  return { context, page, press, errors, phone }
+}
+type World = Awaited<ReturnType<typeof at>>
+
+/* the record as it is kept: who is in it, by callsign, and who filed it */
+const kept = (page: Page) => page.evaluate(x => (window as any).INPUTS.filter((r: any) => r.title === x).map((r: any) => ({
+  who: r.people.map((e: any) => (window as any).PEOPLE[e.p].cs).sort().join(' '), by: (window as any).PEOPLE[r.by].cs, note: r.remarks || '' })), TITLE)
+const isKept = (page: Page, who: string | null, note = '') => expect.poll(() => kept(page)).toEqual(who == null ? [] : [{ who, by: 'Ranger', note }])
+
+async function pick({ page, press }: World, names: string[]) {
+  const ids: string[] = await page.evaluate(ns => ns.map(cs => Object.keys((window as any).PEOPLE).find(id => (window as any).PEOPLE[id].cs === cs)!), names)
+  const on: string[] = await page.evaluate(sel => [...document.querySelectorAll(`${sel} [data-pp][aria-pressed="true"]`)].map(b => b.getAttribute('data-pp')!), WIN)
+  for (const id of ids) if (!on.includes(id)) await press(`${WIN} [data-pp="${id}"]`)
+  for (const id of on) if (!ids.includes(id)) await press(`${WIN} [data-pp="${id}"]`)
+}
+async function list(w: World) {
+  await go(w.page, 'inputs')
+  if (await w.page.locator('#inListBtn[aria-pressed="false"]').count()) await w.press('#inListBtn')
+}
+async function file(w: World, names: string[]) {
+  const { page, press } = w
+  await list(w)
+  await press('#inNew'); await expect(page.locator(WIN)).toBeVisible()
+  await page.selectOption('#inpEditType', 'Meeting'); await press(`${WIN} ${t('pp-several')}`)
+  await pick(w, names)
+  await press(`#inpEdCal [data-iso="${ISO}"]`); await press(`#inpEdCal [data-iso="${ISO}"]`)
+  await page.fill('#inpEditOwnTitle', TITLE)
+  await press('#inpEditSave'); await expect(page.locator(WIN)).toHaveCount(0)
+}
+async function open(w: World) {
+  await list(w)
+  const line = w.page.getByText(TITLE, { exact: true }).filter({ visible: true }).first()
+  if (w.phone) await line.tap(); else await line.click()
+  await expect(w.page.locator(WIN)).toBeVisible()
+}
+/* the opened day's own line, and the Delete key on it (a phone has none: its keys are a keyboard's, as an iPad's) */
+async function byKey(w: World, key = 'Delete') {
+  await go(w.page, 'inputs')
+  if (await w.page.locator('#inCalBtn[aria-pressed="false"]').count()) await w.press('#inCalBtn')
+  if (!(await w.page.locator(t('idy-list')).count())) await w.press(`#inpCal [data-icday="${ISO}"]`)
+  const line = w.page.locator('[data-testid^="idy-row-"]').filter({ hasText: TITLE }).locator(t('idy-open')).first()
+  await line.focus(); await w.page.keyboard.press(key)
+}
+/* the card as drawn: whole on the screen, its answers in one row, inside its window (but for the 320 phone's, 296 wide, narrower than
+   the card's least: D4346's own rule, ui/qcard-one-style.test.tsx) */
+async function card(page: Page, id: string) {
+  await expect(page.locator(t(id))).toBeVisible()
+  const read = () => page.evaluate(k => {
+    const c = document.querySelector<HTMLElement>(`[data-testid="${k}"]`)!, r = c.getBoundingClientRect(), sub = c.querySelector('.askcard-sub')
+    const f = c.parentElement!.closest('.floatwin')?.getBoundingClientRect()
+    const b = [...c.querySelectorAll('button')].map(x => { const o = x.getBoundingClientRect(); return { words: x.textContent, top: Math.round(o.top), in: o.left >= r.left && o.right <= r.right, cut: x.scrollWidth > x.clientWidth } })
+    const lines = new Map<number, number>()
+    if (sub) { const g = document.createRange(); g.selectNodeContents(sub); for (const x of g.getClientRects()) lines.set(Math.round(x.top), Math.max(lines.get(Math.round(x.top)) ?? 0, x.width)) }
+    return { q: c.querySelector('.askcard-q')!.textContent, names: sub?.textContent ?? '', b, lines: [...lines.values()],
+      on: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, inside: !f || f.width < 312 || (r.left >= f.left - 0.6 && r.right <= f.right + 0.6) }
+  }, id)
+  await expect.poll(async () => (await read()).on, { message: 'whole on the screen' }).toBe(true)
+  const m = await read()
+  expect(m.inside, 'over neither edge of its window').toBe(true)
+  expect(new Set(m.b.map(x => x.top)).size, 'its answers in one row').toBe(1)
+  for (const x of m.b) expect([x.in, x.cut], `"${x.words}" whole, inside the card`).toEqual([true, false])
+  return { q: m.q, names: m.names, words: m.b.map(x => x.words), lines: m.lines }
+}
+const THREE = ['Delete', 'Take only me out', 'Keep'], TWO = ['Delete', 'Keep']
+
+for (const [name, width, height] of [['his iPhone\'s width, 402', 402, 874], ['a desktop', 1536, 864]] as const) {
+  test(`D4347, D4239 at ${name}: Ranger files for four, Saber adds Outlaw, Ranger deletes it by the window and by the Delete key; Undo, a reload; "Take only me out" with typing left`, async ({ browser, baseURL }) => {
+    test.setTimeout(120_000)
+    const w = await at(browser, baseURL, width, height), { page, press } = w
+    const FIVE = 'Drifter Hex Outlaw Ranger Tally', undo = async () => {
+      /* on a phone an opened day stands over the top bar: put away first */
+      if (w.phone && await page.locator(t('win-inputsday-x')).count()) await press(t('win-inputsday-x'))
+      await press('#undoBtn')
+    }
+    await login(page, 'user'); await file(w, ['Drifter', 'Hex', 'Ranger', 'Tally']); await isKept(page, 'Drifter Hex Ranger Tally')
+    await login(page); await open(w); await pick(w, ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally']); await press('#inpEditSave'); await isKept(page, FIVE)
+    /* the scheduler's own card: everyone by name, no "Take only me out" for a man who is not in it */
+    await open(w); await press('#inpEditDel')
+    expect(await card(page, 'inped-delall')).toMatchObject({ q: 'Delete this input for all 5 people?', names: 'Drifter, Hex, Outlaw, Ranger and Tally', words: TWO })
+    await press(t('inped-delall-no')); await isKept(page, FIVE)
+
+    /* Ranger, by the window */
+    await login(page, 'user'); await open(w); await press('#inpEditDel')
+    const his = { q: 'Delete this input for all 5 people?', names: 'Drifter, Hex, Outlaw, Tally and you', words: THREE }
+    expect(await card(page, 'inped-delall')).toMatchObject(his)
+    await expect(page.locator(t('inped-delall-no')), 'the keys start on Keep').toBeFocused()
+    await page.keyboard.press('Escape'); await expect(page.locator(t('inped-delall'))).toHaveCount(0)
+    await expect(page.locator(WIN), 'Escape is Keep: the window stays').toBeVisible()
+    await press('#inpEditDel'); await expect(page.locator(t('inped-delall'))).toBeVisible()
+    const box = (await page.locator(WIN).boundingBox())!                     // a press off it, on the window's own title
+    if (w.phone) await page.touchscreen.tap(box.x + 60, box.y + 22); else await page.mouse.click(box.x + 60, box.y + 22)
+    await expect(page.locator(t('inped-delall')), 'a press off it is Keep').toHaveCount(0); await isKept(page, FIVE)
+    await expect(page.locator(WIN)).toBeVisible()
+    await page.waitForTimeout(500)                                          // the rest of that press is over (AskCard.tsx TAIL_MS)
+    await press('#inpEditDel'); await press(t('inped-delall-yes')); await isKept(page, null)
+    await expect(page.locator(WIN)).toHaveCount(0)
+    await undo(); await isKept(page, FIVE)
+    await page.reload(); await login(page, 'user'); await isKept(page, FIVE)
+
+    /* …and by the Delete key, and Backspace, on the opened day */
+    await byKey(w, 'Backspace')
+    expect(await card(page, 'idy-ask')).toMatchObject(his)
+    await expect(page.locator(t('idy-del-no'))).toBeFocused()
+    await press(t('idy-del-yes')); await isKept(page, null)
+    await undo(); await isKept(page, FIVE)
+    await byKey(w); await press(t('idy-del-me')); await isKept(page, 'Drifter Hex Outlaw Tally')
+    await undo(); await isKept(page, FIVE)
+
+    /* "Take only me out" with a remark typed: the window stays, his words in it, nothing of them saved until his Save */
+    await open(w); await page.fill('#inpEditRmk', 'bring ID')
+    await press('#inpEditDel'); await press(t('inped-delall-me')); await isKept(page, 'Drifter Hex Outlaw Tally')
+    await expect(page.locator(WIN)).toBeVisible(); await expect(page.locator('#inpEditRmk')).toHaveValue('bring ID')
+    await expect(page.locator('body'), 'his own press is no change behind him').not.toContainText('Changed while this window was open')
+    await press('#inpEditSave'); await isKept(page, 'Drifter Hex Outlaw Tally', 'bring ID')
+    expect(w.errors, 'the app raised no error on the way').toEqual([])
+    await w.context.close()
+  })
+}
+
+for (const [name, width, height] of [['the narrowest phone, 320', 320, 690], ['his iPhone\'s width, 402', 402, 874], ['a desktop', 1536, 864]] as const) {
+  test(`D4347 at ${name}: twelve names wrap inside the card, "you" never alone on the last line, by both doors`, async ({ browser, baseURL }) => {
+    test.setTimeout(90_000)
+    const w = await at(browser, baseURL, width, height), { page, press } = w
+    await login(page, 'user'); await file(w, TWELVE)
+    await open(w); await press('#inpEditDel')
+    const see = async (id: string) => {
+      const m = await card(page, id)
+      expect(m).toMatchObject({ q: 'Delete this input for all 12 people?', names: TWELVE.slice(0, 10).join(', ') + ', Wildcard and you', words: THREE })
+      expect(m.lines.length, 'the premise: more than one line').toBeGreaterThan(1)
+      expect(m.lines.at(-1)!, `the last line is a line, not a word (${m.lines.map(Math.round).join(', ')})`).toBeGreaterThan(Math.max(...m.lines) / 2)
+    }
+    await see('inped-delall')
+    await press(t('inped-delall-no')); await press('#inpEditCancel')
+    await byKey(w); await see('idy-ask')
+    await w.context.close()
+  })
+}

@@ -136,7 +136,7 @@ export function DocViewer() {
   const mine = r && !ro && (canEditOwn() || isMe(pid))
   /* "Edit input" is offered to whoever may change it (the one rule): the filer of a shared input who was not the first named in it was
      offered none, and a man merely first in it was offered one that opened read only (D655, D4239) */
-  const edits = r && !ro && (canEditOwn() || mayEditInput(r))
+  const edits = r && !ro && mayEditInput(r)
   const edit = () => { setDocView(null); showInputWin(r) }
   /* the pending card's own Upchit path (owner, 27 Aug 26 — "the user can
      click on their own puck and upload their document to upchit"): a seed

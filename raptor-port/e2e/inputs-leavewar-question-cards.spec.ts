@@ -96,27 +96,8 @@ for (const [name, width, height] of [['the narrowest phone, 320', 320, 690], ['h
     await oneStyle(w, 'inped-delall', '"Delete this input for all 5 people?"')
     await expect(page.locator(t('inped-delall-no'))).toBeFocused()
     await tabStays(page, 'inped-delall', '"Delete this input for all 5 people?"')
-    /* THREE ANSWERS, READY FOR THE SHARED DELETE (his D4347, the drawing's "Take only me out"; no card asks with three yet): the third put
-       between the two as drawn, with everyone's names under the question */
-    await page.evaluate(([card, names]) => {
-      const c = document.querySelector(card!)!, b = document.createElement('button')
-      b.type = 'button'; b.className = 'abtn'; b.textContent = 'Take only me out'; c.querySelector('.danger')!.after(b)
-      const s = document.createElement('span'); s.className = 'askcard-sub'; s.textContent = names!; c.querySelector('.askcard-q')!.after(s)
-      window.dispatchEvent(new Event('resize'))
-    }, [t('inped-delall'), 'Diesel, Drifter, Gambit, Hunter, Outlaw, Piston, Ratchet, Sidewinder, Talisman, Trident, Wildcard and you'])
-    const three = await oneStyle(w, 'inped-delall', 'three answers')
-    expect(three.b.map(b => b.words)).toEqual(['Delete', 'Take only me out', 'Keep'])
-    expect(three.b[1]!.w, 'the longest words have the widest button').toBeGreaterThan(three.b[0]!.w)
-    expect(three.b[0]!.w, '…and the shortest the narrowest').toBeGreaterThan(three.b[2]!.w)
-    /* "YOU" NEVER ALONE ON THE LAST LINE: twelve names, the drawing's own case */
-    const lines: number[] = await page.evaluate(sel => {
-      const r = document.createRange(); r.selectNodeContents(document.querySelector(sel)!)
-      const by = new Map<number, number>(); for (const x of r.getClientRects()) by.set(Math.round(x.top), Math.max(by.get(Math.round(x.top)) ?? 0, x.width))
-      return [...by.values()]
-    }, `${t('inped-delall')} .askcard-sub`)
-    expect(lines.length, 'the premise: twelve names take more than one line').toBeGreaterThan(1)
-    expect(lines.at(-1)!, `the last line is a line, not a word (${lines.map(Math.round).join(', ')})`).toBeGreaterThan(Math.max(...lines) / 2)
-    await page.evaluate(card => { const c = document.querySelector(card)!; c.querySelector('.abtn:nth-child(2)')!.remove(); c.querySelector('.askcard-sub')!.remove() }, t('inped-delall'))
+    /* (its third answer, "Take only me out", and twelve names under the question, once put into this card by the test, are the real
+       card's since D4347 was built: e2e/inputs-shared-delete.spec.ts, at these same widths) */
     await press(t('inped-delall-no'))
 
     await page.fill('#inpEditOwnTitle', TITLE + ' 2'); await page.keyboard.press('Escape')

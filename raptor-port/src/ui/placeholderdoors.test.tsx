@@ -27,11 +27,10 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { InputsPage } from './InputsPage'
-import { commitInput, commitInputEdit, commitNewInput, draftOf, inputWho, normalizeInputDraft, reassignInput } from './inputedit'
+import { commitInput, commitInputEdit, commitNewInput, draftOf, howMany, inputWho, normalizeInputDraft, reassignInput } from './inputedit'
 import { InputEditor } from './InputWindow'
 import { accCtl } from './html'
 import { pickProblem } from './peoplepick-model'
-import { EVERYONE, everyoneIn, monthItems } from './inputscal-model'
 import { initStore, notify, setSession, undo, redo, writeInputs } from '../state/store'
 import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { setMe } from '../state/auth'
@@ -740,7 +739,7 @@ describe('the window on a saved input of people AND a placeholder (D748, D755, D
     await click(tid('inped-takeout'))
     expect(tid('inped-takeout-ask')).toBeTruthy()
     await click(tid('inped-takeout-yes'))
-    expect(said.join(' | ')).toContain('You are out of this input')
+    expect(said.join(' | ')).toContain('Your name is off this input. ALL AVAIL still counts you when you are free.')
     expect(idsOf(live(r.iid))).toEqual([a, 'allavail'])
     expect(String(live(r.iid).by), 'still the admin\'s filing').toBe(admin)
   })
@@ -903,8 +902,7 @@ describe('the window on a saved input of people AND a placeholder (D748, D755, D
    fixed the window's sentences while this file was being re-expressed (ui/inputedit.tsx howMany — its words pinned
    equal to the calendar's by ui/phmember.test.tsx). These are those sentences READ OFF THE WINDOW ITSELF, each pressed
    as a person would press it: the question a delete asks and the note that answers it, what "Take me out" says stays,
-   and the note of a filing — the same words the opened day's card uses for the same input (ui/inputscal-model.ts
-   everyoneIn). */
+   and the note of a filing — the same words the opened day's card uses for the same input: one card since 28 Dec 26, ui/shareddelete-model.ts). */
 describe('the window counts the PEOPLE and says ALL AVAIL beside them — never "2 people" for one person and a placeholder (the plan §4.5)', () => {
   const AT = Date.UTC(2026, 8, 1, 8)
   const mixed = async (ids: string[], over: any = {}) => {
@@ -916,8 +914,8 @@ describe('the window counts the PEOPLE and says ALL AVAIL beside them — never 
     return live(row.iid)
   }
   const cs = (p: string) => String(PEOPLE[p].cs)
-  /* what the opened day's card says of the same record — the one body the window must agree with */
-  const dayWords = (r: any) => everyoneIn(monthItems([r], { fPerson: EVERYONE, fType: 'all', fSearch: '' })[0]!)
+  /* the words the window and the opened day's card count by — one body */
+  const dayWords = (r: any) => howMany(idsOf(r))
 
   it('Delete: the question and its note name the person and ALL AVAIL, as the opened day\'s do', async () => {
     const a = others()[0]
