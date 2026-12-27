@@ -34,6 +34,15 @@ the later merge keeps both (D78).
 - **Rulings:** D4630; the scheduler's page limit 151630 to 152060 (D3601) · **Walk:** none, no app change · **Not checked:** plan, section 15 · **Reads owed:** none · **Compactions:** two, 04:26 and 06:14 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
+<!-- now:claude/lean-notes-607 -->
+### CHAT 607: THE PAGE CHECKER, "NO SKIP" AND THE LEAN HELPERS ARE LIVE; NOTHING OWED ([ASK-GATE], D4594, D4599, D4617, D4618) — written 27 Dec 26, about 12:20 — verify before use
+- **Live:** the list and the second helper's clearance (pull request 1073, 27 Dec, 06:01); no skip for small redraws and the helper type `.claude/agents/lean-helper.md` (1078, 27 Dec, 12:09). The main folder is level, the running chats told, the job's project copies deleted; reports in `D:/raptor-work/602` and `607`, the readers' tests in `607/kept`.
+- **The lean helper has run once** (27 Dec, chat 607): a records fix, done rightly, 79,000 tokens, none of `how-we-work.md`, `shipping.md` or `CLAUDE.md` in its start; a drawing and a page check not yet. A chat started before 27 Dec, 12:09 may not know the type: an ordinary helper then. The evidence sheet's words that using it "wait for his yes" are overtaken by D4618.
+- **For the multi-squadron chat (603), when its branches bring `main` in:** D4438's sentence on small redraws and the lines built on it come out (D4617's row).
+- **Left in the item:** Astra's late reads; on 8 Jan 27 what the checker did, then his yes or no that it replaces the by-hand check. A Fable read of the checker's last small cures only if he asks (told 27 Dec: not urgent).
+- **Rulings:** none new since D4618 · **Next free:** D4621, after checking every branch · **Walk:** none, no app change · **Next chat number:** 612 · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/draft-count-handover-360 -->
 ### CHAT 611 HAS THIS (from 601, archived), 27 Dec 26: "new" out, the better "pending" in (pull request 965): BUILT, READ, PRESSED; WAITS FOR HIS LOOK AND HIS "MERGE LIVE" — written 27 Dec, about 07:35. Verify before use
 - **Where:** chat 611, session `local_6be7d3fd-3dfc-42fc-a1ee-2f8155da1c8b`, folder `D:/raptor-work/chats/Raptor/elastic-morse-0066b6`; state notes `D:/raptor-work/611/state.md`, last lines. Nothing merges before "merge live", his, typed.
@@ -81,15 +90,6 @@ the later merge keeps both (D78).
 - **Branch:** `claude/draft-count-handover-360`, pull request 965, level with `main` when written; released by chat 600 (`git switch --detach` in `D:/raptor-work/chats/Raptor/zealous-mirzakhani-28f5e3`).
 - **Rulings:** D4579 to D4583, D4585 to D4589; D4584 is chat 592's, D4594 and D4595 chat 602's; next free: none below D4614, check every branch (others are taken up to D4613 at least; check every branch) · **Walk:** in the sheets; the release's own is still to do · **Not checked:** a real iPhone; each sheet's own list · **Reads owed:** [NO-ASTRA-LIST] top rows · **Next chat number:** 605 (601, 602, 603, 604 taken) · **Model:** Opus 5.6, high.
 - **The fuller story:** `raptor-port/docs/archive/handoff-draft-count-chats-598-600-2026-12-26.md`; before it, `…-360-590-2026-12-25.md`. Searched, never read whole.
-<!-- /now -->
-
-<!-- now:claude/lean-start-607 -->
-### CHAT 607: THE PAGE CHECKER IS LIVE; THE LEAN START AND "NO SKIP" WAIT FOR HIS "MERGE LIVE" ([ASK-GATE], D4617, D4618) — written 27 Dec 26, about 06:30 — verify before use
-- **Live since 27 Dec, 06:01:** the list and the second helper's clearance (pull request 1073, D4594, D4599); the main folder level, the five running chats told, pull request 1074 closed, the job's project copies deleted; reports in `D:/raptor-work/602` and `607`, the readers' tests in `607/kept`.
-- **This branch:** his "Both as recommended" (27 Dec): no skip for small redraws (D4617); helpers of the type `.claude/agents/lean-helper.md` for records fixes, drawings and page checks (D4618); the checker's refusal names that type. In the trial the app's own `Plan` type stood in; `lean-helper` itself has not run yet: start one once it is live, before calling it proven. Read by Astra and a fresh Opus, their points in. It changes how chats work, so it waits for his "merge live". Once live: the main folder levelled, one line to every running chat (D4401).
-- **For the multi-squadron chat (603), when its branch brings `main` in:** D4438's sentence on small redraws and the lines built on it come out (D4617's row).
-- **Left in the item:** Astra's late reads; on 8 Jan 27 what the checker did, then his yes or no that it replaces the by-hand check.
-- **Rulings:** D4617, D4618 · **Next free:** D4619, after checking every branch · **Walk:** none, no app change · **Next chat number:** 611 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/peaceful-bose-1ec8c8 -->
