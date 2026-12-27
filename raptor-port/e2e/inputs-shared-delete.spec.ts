@@ -37,12 +37,13 @@ async function list(w: World) {
   await go(w.page, 'inputs')
   if (await w.page.locator('#inListBtn[aria-pressed="false"]').count()) await w.press('#inListBtn')
 }
-async function file(w: World, names: string[]) {
+async function file(w: World, names: string[], groups: string[] = []) {
   const { page, press } = w
   await list(w)
   await press('#inNew'); await expect(page.locator(WIN)).toBeVisible()
   await page.selectOption('#inpEditType', 'Meeting'); await press(`${WIN} ${t('pp-several')}`)
   await pick(w, names)
+  for (const g of groups) await press(`${WIN} ${t('pp-all-' + g)}`)
   await press(`#inpEdCal [data-iso="${ISO}"]`); await press(`#inpEdCal [data-iso="${ISO}"]`)
   await page.fill('#inpEditOwnTitle', TITLE)
   await press('#inpEditSave'); await expect(page.locator(WIN)).toHaveCount(0)
@@ -152,6 +153,36 @@ for (const [name, width, height] of [['the narrowest phone, 320', 320, 690], ['h
     await see('inped-delall')
     await press(t('inped-delall-no')); await press('#inpEditCancel')
     await byKey(w); await see('idy-ask')
+    await w.context.close()
+  })
+}
+
+/* a phone on its side, and shorter still: the card fits neither under nor over what was pressed (the blind reads of 28 Dec 26: its three
+   answers stood under the screen's edge). Everybody in the squadron, so that the names are longer than the screen is tall */
+for (const height of [320, 240]) {
+  test(`D4347 on a screen 568 by ${height}: everybody in one input, and every answer is on the screen, by both doors; the names scroll`, async ({ browser, baseURL }) => {
+    test.setTimeout(90_000)
+    const w = await at(browser, baseURL, 568, height), { page, press } = w
+    await login(page, 'user'); await file(w, ['Hex', 'Ranger'], ['pilots', 'wsos', 'personnel'])
+    const see = async (id: string, no: string) => {
+      const c = page.locator(t(id))
+      await expect(c).toBeVisible()
+      expect(await c.locator('.askcard-btns button').allTextContents()).toEqual(THREE)
+      for (const b of await c.locator('.askcard-btns button').all()) await expect(b).toBeInViewport({ ratio: 1 })
+      await expect(c.locator('.askcard-q')).toBeInViewport({ ratio: 1 })
+      const m = await c.evaluate(e => { const r = e.getBoundingClientRect(), s = e.querySelector('.askcard-sub')!
+        s.scrollTop = 9999
+        return { top: r.top, under: innerHeight - r.bottom, long: s.scrollHeight - s.clientHeight, at: s.scrollTop, free: e.classList.contains('ac-free'), point: getComputedStyle(e, '::before').display } })
+      expect(m.top, 'never nearer the edge than 8').toBeGreaterThanOrEqual(7.9)
+      expect(m.under).toBeGreaterThanOrEqual(7.9)
+      if (height === 240) expect(m.long, 'the premise: more names than fit').toBeGreaterThan(0)
+      if (m.long > 0) expect(m.at, 'they scroll to the last').toBeGreaterThanOrEqual(m.long - 1)
+      if (height === 240) expect(m.free, 'the premise: it fits on neither side').toBe(true)
+      expect(m.point === 'none', 'its pointer only where it hangs from its control').toBe(m.free)
+      await press(t(no)); await expect(c).toHaveCount(0)
+    }
+    await open(w); await press('#inpEditDel'); await see('inped-delall', 'inped-delall-no'); await press('#inpEditCancel')
+    await byKey(w); await see('idy-ask', 'idy-del-no')
     await w.context.close()
   })
 }

@@ -8,6 +8,11 @@
 .askcard::before{left:calc(var(--ac-px,22px) - 5px)}
 .askcard.ac-below::before{top:-6px;border-left:1px solid;border-top:1px solid;border-color:inherit}
 .askcard.ac-above::before{bottom:-6px;border-right:1px solid;border-bottom:1px solid;border-color:inherit}
+/* on a screen too short for it on either side of its control it is moved inside the screen, touching nothing: no pointer. Taller than the
+   screen, its names scroll inside it, the question and the answers staying in view (AskCard.tsx place) */
+.askcard.ac-free::before{display:none}
+.askcard.ac-tall > *{flex:0 0 auto}
+.askcard.ac-tall > .askcard-sub{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 /* EVERY QUESTION CARD'S ONE STYLE (his D4346, 22 Dec 26: "dark card with big buttons, rest as recommended" — in D3614's place; the
    drawing of record docs/mock/2026-12-22-shared-delete/, LOOKS.final): the menus' own surface and edge (18-oil-board.css
    .sb-moremenu) and their shadow, the question 13px bold, the second line 12px in the third ink. Worn by every AskCard and by

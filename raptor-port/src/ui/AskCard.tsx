@@ -325,7 +325,7 @@ export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: (
 export function AskCard({ at, onCancel, portal, testid, label, question, sub, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
   useQuestion(card, onCancel)
-  const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
+  const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' | 'free'; cap: number | null } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
      — on the posting sheet the SANS chip the card hangs over, which saved SANS. An element with its own tap handler is
@@ -365,17 +365,41 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       /* the card's size as drawn, parts of a pixel kept (chat 344): offsetWidth and offsetHeight are whole pixels, so a card
          112.3 tall hung above its control stood 9.3 from it, and one at the control's right edge a part of a pixel off it */
       const o = c.getBoundingClientRect()
-      const W = o.width, H = o.height
-      let left: number, top: number, side: 'below' | 'above' = 'below'
+      const W = o.width
+      /* what shows of the card, top to bottom: the screen less 8; and where it is drawn inside a sheet moved by a transform, which cuts
+         off whatever reaches past it (the Leave War's), no more than that sheet shows */
+      const holder = c.parentElement?.closest<HTMLElement>(FRAME) ?? null, hs = holder ? getComputedStyle(holder) : null
+      const clip = holder && hs && hs.transform && hs.transform !== 'none' && hs.overflowY && hs.overflowY !== 'visible' ? holder.getBoundingClientRect().top + holder.clientTop : null
+      const up = clip == null ? EDGE : Math.max(EDGE, clip), down = clip == null ? vh - EDGE : Math.min(vh - EDGE, clip + holder!.clientHeight)
+      /* where a card H tall stands: below its control where there is room, else above */
+      const stand = (H: number): { top: number; side: 'below' | 'above' | 'free'; cap: number | null } => {
+        const below = r ? r.bottom + GAP : (orr ? orr.top : 0) + 48
+        if (below + H <= down) return { top: below, side: 'below', cap: null }
+        if (r && r.top - GAP - H >= up) return { top: r.top - GAP - H, side: 'above', cap: null }
+        /* IT FITS ON NEITHER SIDE (R7-1's blind reads, 28 Dec 26: a phone on its side, everybody in one input): drawn below all the same, its
+           answers stood under the screen's edge. It is moved up until it is 8 from that edge, or 4 inside its sheet's, over the control if it
+           must be, and has no pointer, for it touches nothing now. Taller than that whole space, it is held to it and the names scroll inside
+           it (27-ask-card.css .ac-tall), the question and the answers staying in view */
+        const lo = clip == null ? up : Math.max(EDGE, up + SIDE), hi = clip == null ? down : Math.min(vh - EDGE, down - SIDE), room = Math.max(0, hi - lo)
+        return H > room ? { top: lo, side: 'free', cap: room } : { top: Math.max(lo, hi - H), side: 'free', cap: null }
+      }
+      /* its full height while it is held is what it stands at and what its names hide, so scrolling them, which is heard here too, changes
+         nothing; the hold is let go only where the whole of it surely fits, and it is then measured as any other */
+      let H = o.height, found: ReturnType<typeof stand>
+      if (c.style.maxHeight) {
+        const names = c.querySelector('.askcard-sub')
+        found = stand(H + (names ? names.scrollHeight - names.clientHeight : 0) + 1)
+        if (found.cap == null) { c.style.maxHeight = ''; H = c.getBoundingClientRect().height; found = stand(H) }
+      } else found = stand(H)
+      const { top, side, cap } = found
+      let left: number
       if (r) {
         const mid = (r.left + r.right) / 2
         const fmid = fr ? (fr.left + fr.right) / 2 : vw / 2
         left = mid > fmid ? r.right - W : r.left
         left = Math.min(Math.max(left, lo), Math.max(lo, hi - W))
-        if (r.bottom + GAP + H <= vh - EDGE || r.top - GAP - H < EDGE) top = r.bottom + GAP
-        else { top = r.top - GAP - H; side = 'above' }
       } else {
-        left = Math.min(Math.max((orr ? orr.right : vw) - W - 8, orr && inside ? orr.left + SIDE : EDGE, EDGE), vw - W - EDGE); top = (orr ? orr.top : 0) + 48
+        left = Math.min(Math.max((orr ? orr.right : vw) - W - 8, orr && inside ? orr.left + SIDE : EDGE, EDGE), vw - W - EDGE)
       }
       const px = r ? Math.min(Math.max((r.left + r.right) / 2 - left, 14), W - 14) : W - 22
       /* a sheet moved by a transform is the fixed card's frame of reference: where the card stands now, less the left and
@@ -386,9 +410,9 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
          pixel, a rounded half pixel is a dot or two out. Placed exactly, the gap is GAP on any font, and the browser lines
          both edges up with the screen's dots alike. The layout keeps a place to 1/64 of a pixel, so one read back can
          differ from the one given by under that: not a move, and no new place is set for it. */
-      const next = { left: left - ox, top: top - oy, px: Math.round(px), side }
+      const next = { left: left - ox, top: top - oy, px: Math.round(px), side, cap }
       const same = (a: number, b: number) => Math.abs(a - b) < 0.05
-      setPos(p => p && same(p.left, next.left) && same(p.top, next.top) && p.px === next.px && p.side === next.side ? p : next)
+      setPos(p => p && same(p.left, next.left) && same(p.top, next.top) && p.px === next.px && p.side === next.side && p.cap === next.cap ? p : next)
     }
     place()
     window.addEventListener('resize', place)
@@ -414,9 +438,9 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
 
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
-    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ac-panel ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}`} data-testid={testid}
+    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ac-panel ${pos ? 'ac-' + pos.side : 'ac-measure'}${pos && pos.cap != null ? ' ac-tall' : ''}${portal ? ' ac-over' : ''}`} data-testid={testid}
       onFocus={() => { hadFocus.current = true }}
-      style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
+      style={pos ? { left: pos.left, top: pos.top, maxHeight: pos.cap ?? undefined, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>
       {sub && <span className="askcard-sub">{sub}</span>}
       <span className="askcard-btns">{children}</span>
