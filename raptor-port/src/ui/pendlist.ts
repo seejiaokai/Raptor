@@ -52,6 +52,8 @@ import { STORE_CFG, storesText } from '../engine/stores'
 import { remarksTyped, tillShown } from '../engine/inputs'
 import { esc, escMsg, CURPAGE, SBDAY } from '../state/view'
 import { what as kindThen } from './changesjump'
+import { turnedByHand } from '../engine/units'
+import type { Mark } from './rowlines'
 
 let items: PendItem[] = []
 /* the per-row places of a multi-row line (several placeholders' crowds), by "item.row" — read by the click */
@@ -326,6 +328,9 @@ function historyFor(di: number) {
   }
   const members = new Map<string, Member>()
   const order = new Map<string, Map<string, Evidence>>()
+  /* each list of rows put in another order: its rows' places before and after, oldest first (ui/rowlines.ts) */
+  type Turn = { row: ELogRow, plan: number, was: Map<string, number>, now: Map<string, number> }
+  const turns = new Map<string, Turn[]>()
 
   const put = (r: ELogRow, k: string, a: string, b: string) => {
     if (a !== b) facts.set(k, { row: r, value: b, plan: plans.length })
@@ -472,6 +477,16 @@ function historyFor(di: number) {
       put(r, placeKey('note', pl.slice(5)), a, b)
       return
     }
+    if (pl.startsWith('mark:')) {
+      put(r, placeKey('mark', pl.slice(5)), a, b)
+      return
+    }
+    if (pl.startsWith('order:')) {
+      const lists = (s: string): string[][] => { try { return JSON.parse(s) } catch (_) { return [] } }
+      const was = lists(a), now = lists(b), at = (ids: string[] = []) => new Map(ids.map((id, i): [string, number] => [id, i]))
+      pl.split('|').forEach((k, i) => turns.set(k, [...(turns.get(k) || []), { row: r, plan: plans.length, was: at(was[i]), now: at(now[i]) }]))
+      return
+    }
     if (!k) return
 
     if (isPersonAddr(k)) {
@@ -554,7 +569,7 @@ function historyFor(di: number) {
   const cell = (key: string, from: string, to: string) =>
     from === to ? null : resolve(facts.get(key), to, true, from)
 
-  return { di, issued, inputRows, get, cell, resolve, facts, own, marks, postings, order, filed }
+  return { di, issued, inputRows, get, cell, resolve, facts, own, marks, postings, order, turns, filed }
 }
 
 type PendingHistory = ReturnType<typeof historyFor>
@@ -742,9 +757,31 @@ function peopleOrderEdit(
   return newest(found)
 }
 
+/* WHO PUT A LIST OF ROWS IN THE ORDER IT NOW STANDS IN (D4585), pair by pair: of the rows on both the issued day and today, every two
+   that stand the other way round now were turned by some hand, the last that turned that pair to where it is; the newest of those is
+   named. The whole list compared would name whoever moved a row of his own above two that another had swapped. On the Ground
+   Programme a pair the times alone turned (engine/units.ts) is nobody's. */
+function rowOrderEdit(h: PendingHistory, it: PendItem, box: BoxOfChange): ELogRow | null {
+  const at = it.unit!.item.replace(/^mov:\d+\./, 'order:'), a = arrayValue(box.from), b = arrayValue(box.to)
+  if (!a || !b) return null
+  const now = new Map(b.map((id, i) => [id, i])), turns = h.turns.get(at) || []
+  const rows = (days: any[]) => new Map<string, any>(((days[h.di] || {}).ground || []).map((r: any) => [r.rid, r]))
+  const was = rows(h.issued), live = rows(DAYS), ground = at === 'order:ground'
+  const found: Array<ELogRow | null> = []
+  a.forEach((x, i) => a.slice(i + 1).forEach(y => {
+    if (!(now.get(x)! > now.get(y)!)) return
+    if (ground && !turnedByHand(was.get(x) || {}, was.get(y) || {}, live.get(x) || {}, live.get(y) || {})) return
+    const under = (m: Map<string, number>) => m.has(x) && m.has(y) ? m.get(x)! > m.get(y)! : null
+    const last = turns.filter(t => under(t.was) !== null && under(t.now) !== null && under(t.was) !== under(t.now)).at(-1)
+    found.push(h.resolve(last && { row: last.row, plan: last.plan, value: under(last.now) ? '1' : '' }, '1', true, ''))
+  }))
+  return newest(found)
+}
+
 function listEdit(h: PendingHistory, it: PendItem): ELogRow | null {
   const u = it.unit!, box = u.boxes[0]
   if (!box) return null
+  if (u.item.startsWith('mov:')) return rowOrderEdit(h, it, box)
   if (it.order) return peopleOrderEdit(h, u.item, box)
   const k = ridKey(box.addr, box.was ? h.issued : DAYS)
   if (!/^(it|tr):/.test(k)) return null
@@ -837,6 +874,13 @@ function boxEdit(
     const cancelled = (s: string[]) =>
       at(s, cx[0]) === '1' ? 'cx:' + at(s, cx[1]).trim() : ''
     part('cx', k, cancelled(x), cancelled(y))
+  }
+  /* the red box and Info only, each by its own place in the box (engine/restore.ts dayKeys) */
+  const markParts: Record<string, Partial<Record<Mark, number>>> = {
+    ap: { flag: 3, info: 4 }, gr: { flag: 2, info: 3 }, dr: { flag: 2 }, sr: { flag: 3 }, fr: { flag: 3 },
+  }
+  for (const [mark, i] of Object.entries(markParts[p] || {})) {
+    part('mark', `${mark}:${k}`, at(x, i) === '1' ? '1' : '', at(y, i) === '1' ? '1' : '')
   }
   if (p === 'sr') cell(k.replace(/\.label$/, '.who'), at(x, 1), at(y, 1))
   if (p === 'fr') {

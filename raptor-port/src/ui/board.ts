@@ -17,6 +17,7 @@ import { slotVal, txtGet, txtSet, acRef, rollCx, whoArr, unacceptInput, TIME_TXT
 import { standsOn } from '../engine/overlay'
 import { markEdit, markDeletion, deletionWasIssued, markStructuralAdd, alAttr, dayApproved, dayCurVer, dayShownPendCount, dayHasChanges, verLabel, nextSeq, dropRowMarks, protectedWeek, dayVersions, publishReadPass } from '../engine/publish'
 import { keyLabel, logAction } from '../engine/editlog'
+import { logMark, logOrders, ordersOf, rowName } from './rowlines'
 import { groundOrder } from '../engine/order'
 import { waveValue } from '../engine/restore'
 import { hideHistBub } from './histbubble'
@@ -755,13 +756,6 @@ export function askCx(o: any, key: any, label: any, after?: any, via?: (cancel: 
   CXT = { o, key, after: after || null, label: label || 'this line', via: via || null }
   notify()
 }
-/* A CANCELLED ROW'S NAME, as its other lines of the history have it — "Ground · PLANNING · ", a jet of a line of two "RU ACM
-   · #2 " — with room for what happened after it. A jet is marked by its remarks box, which names the callsign alone; its
-   seat names the line. */
-function cxName(key: string): string {
-  const jet = key.startsWith('fr:'), l = keyLabel(jet ? key.slice(3) + '.p' : key), i = l.lastIndexOf(' · ')
-  return i < 0 ? l + ' · ' : l.slice(0, i + 3) + (jet ? l.slice(i + 3).replace(/FCP$/, '') : '')
-}
 export function cxCommit(cancel: boolean, reason: string) {
   if (!CXT) return
   /* the standard guard, added here for the first time (reviewer-found
@@ -806,7 +800,7 @@ export function cxCommit(cancel: boolean, reason: string) {
      the row's own item (ui/changesmodel.ts cxWords), a press goes there, and the row's box wears the History dot */
   const words = cancel ? cxText(o) : 'Restored'
   if (key == null) logAction(null, words)
-  else logAction(keyDay(key), cxName(key) + words, { key: ridKey(key, DAYS), pl: `cx:${ridKey(key, DAYS)}`, pv: [before, value()] })
+  else logAction(keyDay(key), rowName(key) + words, { key: ridKey(key, DAYS), pl: `cx:${ridKey(key, DAYS)}`, pv: [before, value()] })
   toast(cancel ? cxText(o) : 'Restored')
 }
 
@@ -892,7 +886,7 @@ export function sortAllCommit() {
      wrote its words by its old place */
   const typing = document.activeElement as HTMLElement | null
   if (typing && typing !== document.body && (typing.isContentEditable || typing.getAttribute('contenteditable') === 'true' || /^(INPUT|TEXTAREA)$/.test(typing.tagName))) typing.blur()
-  const d = DAYS[di]
+  const d = DAYS[di], was = ordersOf(di)
   HIST.lock = true
   let any = false
   try { any = sortDay(di) } finally { HIST.lock = false }
@@ -900,7 +894,7 @@ export function sortAllCommit() {
      paths mark keys without changing a value, so the log stays silent through
      all of it by construction — the same shape as HIST.lock above, and for the
      same reason: this was one action. */
-  if (any) { logAction(di, `Every section on ${d.dow} sorted`); afterSchedMutate(); toast(`Every section on ${d.dow} sorted`) }
+  if (any) { logOrders(di, was, `Every section on ${d.dow} sorted`); afterSchedMutate(); toast(`Every section on ${d.dow} sorted`) }
   else { notify(); toast('Already in order') }
 }
 
@@ -1020,7 +1014,8 @@ export function boardMbtn(e: MouseEvent) {
       .filter(x => (x as HTMLElement).dataset && (x as HTMLElement).dataset.move) as HTMLElement[]
     const i = rows.indexOf(row), j = up ? i - 1 : i + 1
     if (i < 0 || j < 0 || j >= rows.length) return
-    if (applyMove(row.dataset.move, rows[j].dataset.move)) { afterSchedMutate(); notify() }
+    const di = Number(row.dataset.move!.split('.')[1]), was = ordersOf(di)
+    if (applyMove(row.dataset.move, rows[j].dataset.move)) { logOrders(di, was); afterSchedMutate(); notify() }
     return
   }
   /* ⇅ Auto sort — one control per section, dispatched by the address's own
@@ -1055,7 +1050,7 @@ export function boardMbtn(e: MouseEvent) {
     /* the Ground Programme's rows as they are DRAWN: in time order by themselves until someone drags one, so a sort of the
        stored rows alone moves nothing anyone sees */
     const gDrawn = () => (gDay ? groundOrder(gDay.ground, gDay.gman).map((x: any) => x.row).filter((r: any) => !onCommon(r)) : [])
-    const gWas = gDrawn()
+    const gWas = gDrawn(), was = ordersOf(n[0]!)
     let changed = false
     /* a wave's ⇅ orders its In-time / Rally lines too (D594) — both run, never one short-circuiting the other */
     if (kind === 'w') { const f = sortWave(n[0], n[1]); const l = sortInTimes(n[0], n[1]); changed = f || l }
@@ -1069,7 +1064,7 @@ export function boardMbtn(e: MouseEvent) {
          command; only where a row moved */
       const list = kind === 'w' ? DAYS[n[0]].waves[n[1]].label || 'Wave' : kind === 'd' ? keyLabel(`dl:${n[0]}.${n[1]}`)
         : kind === 's' ? `Sim · ${rest[1]!.toUpperCase()}` : kind === 'g' ? 'Ground' : 'Programme'
-      if (kind !== 'g' || gDrawn().some((r: any, i: number) => r !== gWas[i])) logAction(n[0], `${list} · Auto sorted`)
+      if (kind !== 'g' || gDrawn().some((r: any, i: number) => r !== gWas[i])) logOrders(n[0]!, was, `${list} · Auto sorted`)
       afterSchedMutate(); notify()
       const before = new Set(gRowsBefore)
       const gNow = kind === 'g' ? ((DAYS[n[0]] || {}).ground || []).map(gSig).filter((x: string) => before.has(x)) : []
@@ -1085,7 +1080,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.lcx != null) { const r = acRef(ds.lcx); if (!r || !r.a) return; return askCx(r.a, `fr:${ds.lcx}`, 'this line', () => rollCx(r.f)) }
   if (ds.lflag != null) {
     const r = acRef(ds.lflag); if (!r || !r.a) return
-    r.a.flag = !r.a.flag; markEdit(`fr:${ds.lflag}`); afterSchedMutate(); notify()
+    r.a.flag = !r.a.flag; markEdit(`fr:${ds.lflag}`); logMark(`fr:${ds.lflag}`, 'flag', r.a.flag); afterSchedMutate(); notify()
     return toast(r.a.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
   if (ds.ldel != null) {
@@ -1177,7 +1172,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.pcx != null) { const [di, ri] = ds.pcx.split('.').map(Number); return askCx(DAYS[di].allhands[ri], `ap:${di}.${ri}.prog`, 'this item') }
   if (ds.pflag != null) {
     const [di, ri] = ds.pflag.split('.').map(Number); const x = DAYS[di].allhands[ri]
-    x.flag = !x.flag; markEdit(`ap:${di}.${ri}.prog`); afterSchedMutate(); notify()
+    x.flag = !x.flag; markEdit(`ap:${di}.${ri}.prog`); logMark(`ap:${di}.${ri}.prog`, 'flag', x.flag); afterSchedMutate(); notify()
     return toast(x.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
   /* the ⓘ info-only flip (owner, 1 Sep 26) rides the same shape as the red box:
@@ -1186,7 +1181,7 @@ export function boardMbtn(e: MouseEvent) {
      point — the item's warnings appear/vanish the moment it is flipped. */
   if (ds.pinfo != null) {
     const [di, ri] = ds.pinfo.split('.').map(Number); const x = DAYS[di].allhands[ri]
-    x.info = !x.info; markEdit(`ap:${di}.${ri}.prog`); afterSchedMutate(); notify()
+    x.info = !x.info; markEdit(`ap:${di}.${ri}.prog`); logMark(`ap:${di}.${ri}.prog`, 'info', x.info); afterSchedMutate(); notify()
     return toast(x.info ? 'This item is info only: no longer checked against the rules, and earns nobody any OIL' : 'This item is checked against the rules again and can earn OIL')
   }
   /* ---- duty / sim / ground rows (the panels added Aug 26) ---------------
@@ -1256,7 +1251,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.drcx != null) { const [di, wi, ri] = ds.drcx.split('.').map(Number); return askCx(DAYS[di].dutywaves[wi].rows[ri], `dr:${di}.${wi}.${ri}.role`, 'this duty') }
   if (ds.drflag != null) {
     const [di, wi, ri] = ds.drflag.split('.').map(Number); const x = DAYS[di].dutywaves[wi].rows[ri]
-    x.flag = !x.flag; markEdit(`dr:${di}.${wi}.${ri}.role`); afterSchedMutate(); notify()
+    x.flag = !x.flag; markEdit(`dr:${di}.${wi}.${ri}.role`); logMark(`dr:${di}.${wi}.${ri}.role`, 'flag', x.flag); afterSchedMutate(); notify()
     return toast(x.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
   if (ds.sradd != null) {
@@ -1295,7 +1290,7 @@ export function boardMbtn(e: MouseEvent) {
   if (ds.srcx != null) { const [di, kind, ri] = ds.srcx.split('.'); return askCx(DAYS[+di].sims[kind][+ri], `sr:${di}.${kind}.${ri}.label`, 'this sim') }
   if (ds.srflag != null) {
     const [di, kind, ri] = ds.srflag.split('.'); const x = DAYS[+di].sims[kind][+ri]
-    x.flag = !x.flag; markEdit(`sr:${di}.${kind}.${ri}.label`); afterSchedMutate(); notify()
+    x.flag = !x.flag; markEdit(`sr:${di}.${kind}.${ri}.label`); logMark(`sr:${di}.${kind}.${ri}.label`, 'flag', x.flag); afterSchedMutate(); notify()
     return toast(x.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
   if (ds.gradd != null) {
@@ -1355,7 +1350,7 @@ export function boardMbtn(e: MouseEvent) {
       if (rowMark(`g:${di}.${ri}`, 'flag', on) !== 'done') return
       return toast(on ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
     }
-    x.flag = !x.flag; markEdit(`gr:${di}.${ri}.prog`)
+    x.flag = !x.flag; markEdit(`gr:${di}.${ri}.prog`); logMark(`gr:${di}.${ri}.prog`, 'flag', x.flag)
     afterSchedMutate(); notify()
     return toast(x.flag ? 'Red box: flagged for the next scheduler' : 'Red box cleared')
   }
@@ -1367,7 +1362,7 @@ export function boardMbtn(e: MouseEvent) {
       if (rowMark(`g:${di}.${ri}`, 'info', on) !== 'done') return
       return toast(on ? 'This item is info only: no longer checked against the rules, and earns nobody any OIL' : UNMARKED.info)
     }
-    x.info = !x.info; markEdit(`gr:${di}.${ri}.prog`)
+    x.info = !x.info; markEdit(`gr:${di}.${ri}.prog`); logMark(`gr:${di}.${ri}.prog`, 'info', x.info)
     afterSchedMutate(); notify()
     return toast(x.info ? 'This item is info only: no longer checked against the rules, and earns nobody any OIL' : 'This item is checked against the rules again and can earn OIL')
   }

@@ -195,15 +195,21 @@ function groundOnBoth(base: Day, now: Day): [GroundRow[], GroundRow[]] {
 // differently to each other on the two days and neither day is drawn against
 // its own times. No start is last. The by-hand flag is not read: nobody can see
 // it, and with it a row dragged away and put back added a change (D109).
+type Timed = { str?: unknown }
+const side = (x: Timed, y: Timed) => {
+  const a = parseHM(x.str as any) ?? Infinity, b = parseHM(y.str as any) ?? Infinity
+  return a === b ? 0 : a < b ? -1 : 1
+}
+/** Two ground rows that changed places, x above y as the day went out: is it an order somebody gave them, or their times? */
+export const turnedByHand = (x: Timed, y: Timed, xNow: Timed, yNow: Timed): boolean => {
+  const was = side(x, y), is = side(xNow, yNow)
+  return was === is || was > 0 || is < 0
+}
 function groundReordered(before: GroundRow[], after: GroundRow[]): boolean {
   const place = new Map(after.map((r, i) => [r.rid, i]))
-  const start = (r: GroundRow) => parseHM(r.str) ?? Infinity
-  const side = (x: GroundRow, y: GroundRow) => start(x) === start(y) ? 0 : start(x) < start(y) ? -1 : 1
   return before.some((x, i) => before.slice(i + 1).some(y => {
     const p = place.get(x.rid)!, q = place.get(y.rid)!
-    if (p < q) return false
-    const was = side(x, y), is = side(after[p], after[q])
-    return was === is || was > 0 || is < 0
+    return p >= q && turnedByHand(x, y, after[p]!, after[q]!)
   }))
 }
 

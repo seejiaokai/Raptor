@@ -17,6 +17,7 @@
 import { ELOG, elogInputDays, inputDetail, elogRowsForDates, elogWeekRows, elogKeySet, lineKey, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { REPORTING_LABEL } from '../engine/reporting'
+import { MARKS, type Mark } from './rowlines'
 import { DAYS } from '../engine/data'
 import { ridKey, posKey } from '../engine/rowids'
 import { placeOf as personPlace } from '../engine/canonical'
@@ -199,9 +200,19 @@ function roleItem(date: string, r: ELogRow): Item {
 export const isCx = (r: ELogRow) => !!r.key && !!r.pl?.startsWith('cx:')
 export const cxWords = (r: ELogRow) => (!isCx(r) ? '' : r.pv?.[1] ? cxText({ cxr: r.pv[1].slice('cx:'.length) }) : 'Restored')
 
+/* A RED BOX'S OR AN INFORMATION-ONLY LINE (ui/rowlines.ts logMark): the mark's own words, "red box"; '' for any other line. It is a
+   change of its row, as a cancel is, tagged by its words, its two states before and after (his D4135) */
+export const markWord = (r: ELogRow): string => { const m = r.key ? /^mark:(\w+):/.exec(r.pl || '')?.[1] : ''; return m ? MARKS[m as Mark]?.[0] ?? '' : '' }
+
 export function itemOf(r: ELogRow, day?: string | null): Item {
   const date = day || r.date || ''
   const k = String(r.key || '')
+  const mark = markWord(r)
+  if (mark) {
+    const name = r.lbl.slice(0, -mark.length), it = itemOf({ ...r, pl: '', lbl: name.replace(/ · (#\d+) · $/, ' · $1 ') }, day)
+    const jet = !k.startsWith('fr:') ? '' : posKey(k, DAYS) == null ? / · (#\d+) · $/.exec(name)?.[1] || '' : it.detail.replace(/(remarks|standby role)$/, '')
+    return { ...it, detail: `${jet.trim()} ${mark}`.trim() }
+  }
   /* a cancel is its row's, titled as the row's other changes are; its tag the jet where the line has two, never the box it
      is marked by. The row gone, both are as they stood when it was written */
   if (isCx(r)) {

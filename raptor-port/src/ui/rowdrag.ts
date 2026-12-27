@@ -1,4 +1,5 @@
 import { applyMove, popLandedKey } from '../engine/reorder'
+import { logOrders, ordersOf } from './rowlines'
 import { canEditSched } from '../state/auth'
 import * as view from '../state/view'
 import { flushSync } from 'react-dom'
@@ -300,8 +301,9 @@ export function wireRowDrag(el: HTMLElement) {
          batched and nothing re-renders until this handler returns. */
       if (moveSectionTo(di, fromKey, toKey)) { markLand(`${where}[data-secmove="${di}.${fromKey}"]`); setSecDefOffer(di); notify() }
     } else {
-      const to = dst?.move
-      if (src && to && applyMove(src, to)) {
+      const to = dst?.move, di = Number(src?.split('.')[1]), was = src && to ? ordersOf(di) : null
+      if (src && to && was && applyMove(src, to)) {
+        logOrders(di, was)
         /* a ground row lands where the engine says it did — on a day's first hand move that is not the address it was
            dropped on (the order on screen is frozen into the model first; engine/reorder.ts LANDED_KEY) */
         const g = /^gr:(\d+)\.(\d+)\.prog$/.exec(String(popLandedKey() || ''))
