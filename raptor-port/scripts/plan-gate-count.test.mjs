@@ -29,7 +29,7 @@ function project(name, fn) {
     /** The slip of a cleared plan that names this line of files, committed; its path. */
     p.slip = (line, { branch = 'b', wrote = 0, more = {} } = {}) => { const text = `# The rights\n\nFiles it changes: ${line}\nDo not change ${STORE}.\n`, v = P.versionOf(text, branch), at = `${C.SLIPS}/${v}.md`; p.save({ [at]: P.slipOf({ copy: P.copyOf(text, branch), v, by: 'aaaaaaa1', wrote }), ...more }); return at }
     /** His word for what was open at that commit, committed. */
-    p.word = (commit) => { const r = C.count(dir, 'main', commit); p.save({ [`${C.SLIPS}/his-word-${commit.slice(0, 10)}.md`]: P.wordSlip({ commit, lines: r.open, files: r.files.filter((f) => f.left).map((f) => f.file), ask: 'Unchecked: as he was shown it' }) }) }
+    p.word = (commit) => { const r = C.count(dir, 'main', commit), at = `${C.SLIPS}/his-word-${commit.slice(0, 10)}.md`; p.save({ [at]: P.wordSlip({ commit, lines: r.open, files: r.files.filter((f) => f.left).map((f) => `${f.id} ${f.file}`), ask: 'Unchecked: as he was shown it' }) }); return at }
     p.count = (tip = 'HEAD', o) => C.count(dir, 'main', tip, o); p.open = (...a) => p.count(...a).open
     /** GitHub's trial merge of the branch, and what the step says on it, four days after it came to main unless told otherwise. */
     p.step = (branch = 'b', { days = 4, ...o } = {}) => { p.git('checkout', '-q', '--detach', 'main'); p.join(branch); const r = C.docsGuard({ root: dir, now: (T0 + days * DAY) * 1000, ...o }); p.git('checkout', '-q', branch); return r }
@@ -53,8 +53,15 @@ project('the count is of the branch, whoever wrote it, and of the larger of adde
   p.save({ [STORE]: 'one\ntwo\n' }); assert.equal(p.open(), 30)   // five taken away, two written
   p.on('c', 'main').save({ [PERMS]: null }); assert.equal(p.open(), 5)
 })
-project('lines only set in or out count nothing', (p) => {
-  p.on('main').save({ [PERMS]: lines(90) }); p.on('c', 'main').save({ [PERMS]: lines(90).replace(/^/gm, '  ') + 'one\n' }); assert.equal(p.open(), 1)
+project('a line set further in or out counts nothing; one that loses a space where words stand counts, and so does one that had none in front', (p) => {
+  const labels = (a) => Array.from({ length: 50 }, (_, i) => `  const l${i} = "Label${a}${i}"`).join('\n') + '\n'
+  p.on('main').save({ [PERMS]: labels(' ') }); p.on('c', 'main').save({ [PERMS]: labels(' ').replace(/^/gm, '  ') + 'one\n' }); assert.equal(p.open(), 1)
+  p.save({ [PERMS]: labels('') }); assert.equal(p.open(), 50); assert.equal(p.step('c').code, 1); p.on('main').save({ [PERMS]: lines(9) }); p.on('d', 'main').save({ [PERMS]: lines(9).replace(/^(?=.)/gm, '  ') }); assert.equal(p.open(), 9)
+})
+project('a file of code in which git counts no lines is past a small fix, never none, and is named with the reason: one letter of no text, two bytes a letter, a mark in .gitattributes', (p) => {
+  const red = (f) => { const { code, out } = p.step(); assert.equal(code, 1, out); assert.match(out, new RegExp(`41 in ${f}: git counts no lines in it`)); assert.match(out, /NOT CHECKED[^\n]*git counts no lines/) }
+  p.save({ [FINAL]: `const SEP = '\u0000'\n` }); red(FINAL); p.save({ [FINAL]: null, 'raptor-port/scripts/a.ps1': Buffer.from('\ufeff' + lines(50), 'utf16le') }); red('raptor-port/scripts/a.ps1')
+  p.save({ 'raptor-port/scripts/a.ps1': null, [FINAL]: lines(3), '.gitattributes': 'raptor-port/src/ui/** -diff\n' }); red(FINAL); p.slip(FINAL); assert.equal(p.step().code, 0)
 })
 project('main brought in, a rebase, a base left behind: none of it adds a line of main\'s own', (p) => {
   p.save({ [PERMS]: more(10) }); p.on('main').save({ [STORE]: more(300) }); assert.equal(p.open('b'), 10)
@@ -99,26 +106,21 @@ project('lived with, and said by the count: what a merge adds to a file that a p
 })
 
 /* ---------- his word ---------- */
-project('his word covers the lines he was asked about, through a merge of main that touched the same file, and none written later', (p) => {
-  p.word(p.save({ [PERMS]: more(60) })); assert.equal(p.open(), 0); p.on('main').save({ [PERMS]: 'a new top\n' + lines(5, 'old') }); p.on('b').join('main')
-  const { code, out } = p.step(); assert.equal(code, 0, out); assert.match(out, /NOT CHECKED, ON HIS WORD[^\n]*60 lines/)
-  p.save({ [PERMS]: 'a new top\n' + lines(5, 'old') + lines(60).replace('x 7 of 60', 'mended') }); assert.equal(p.open(), 1); p.save({ [AUTH]: more(41) }); assert.equal(p.open(), 42); assert.equal(p.step().code, 1)
-  p.save({ [FINAL]: 'x 8 of 60\n'.repeat(30) }); assert.equal(p.open(), 72)   // a line he let by, written thirty times more
+project('his word covers each file that stands, whole, as it did when he was asked, one taken away among them; a file changed since counts whole', (p) => {
+  p.word(p.save({ [PERMS]: more(60), [AUTH]: null })); assert.equal(p.open(), 0); const { code, out } = p.step(); assert.equal(code, 0, out); assert.match(out, /NOT CHECKED, ON HIS WORD[^\n]*65 lines/)
+  p.save({ [STORE]: more(41) }); assert.equal(p.open(), 41); assert.equal(p.step().code, 1); p.save({ [STORE]: lines(5, 'old'), [PERMS]: more(61) }); assert.equal(p.open(), 61)
+  p.save({ [PERMS]: more(60), [AUTH]: lines(2) }); assert.equal(p.open(), 5); p.save({ [PERMS]: more(70), [AUTH]: lines(2) }); assert.match(p.step().out, /ON HIS WORD[^\n]*0 lines, for no file he was asked about stands as it did/)
 })
-project('after a rebase his word is void, and the count says to ask him again; so it is when the commit he was asked about is amended', (p) => {
-  const c = p.save({ [PERMS]: more(60) }); p.save({ [STORE]: more(41) }); p.word(c); assert.equal(p.open(), 41); p.on('main').save({ 'n.md': 'x\n' }); p.on('b'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 101); assert.match(p.count().slips[0].no, /ask him again/); assert.equal(p.step().code, 1)
-  const d = p.on('c', 'main').save({ [PERMS]: more(60) }); p.put(FINAL, lines(500, 'later')); p.git('add', '-A'); p.git('commit', '-q', '--amend', '-m', 'x'); p.save({ [`${C.SLIPS}/his.md`]: P.wordSlip({ commit: d, lines: 60, files: [PERMS], ask: 'x' }) }); assert.equal(p.open(), 560)
+project('his word does not travel: the same lines in another file count whole, and a second word covers them there', (p) => {
+  p.word(p.save({ [PERMS]: more(60) })); const c = p.save({ [PERMS]: lines(5, 'old'), [FINAL]: lines(60) + lines(39, 'extra') }); assert.equal(p.open(), 99); assert.equal(p.step().code, 1); p.word(c); assert.equal(p.open(), 0)
 })
-project('after his word, lines written into a merge count: a clash mended with more, a new file of the merge\'s own commit', (p) => {
-  p.word(p.save({ [PERMS]: more(60), [STORE]: lines(5, 'other') })); p.on('main').save({ [STORE]: lines(9, 'new') }); p.on('b').mend('main', { [STORE]: lines(9, 'new') + lines(41, 'followup') }); assert.equal(p.open(), 41); assert.equal(p.step().code, 1)
-  p.on('c', 'main'); p.word(p.save({ [PERMS]: more(55) })); p.on('main').save({ 'n.md': 'base\n' }); p.on('c').mend('main', { [FINAL]: lines(62, 'added') }); assert.equal(p.open(), 62)
+project('no history: a rebase, a squash and main brought in leave his word where the files stand as they did; main in the same file, or a merge\'s own lines, do not', (p) => {
+  p.word(p.save({ [PERMS]: more(60) })); p.on('main').save({ [STORE]: more(9) }); p.on('b').join('main'); assert.equal(p.open(), 0); p.on('c', 'b~1'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 0); p.git('reset', '-q', '--soft', 'main'); p.git('commit', '-qm', 'one'); assert.equal(p.open(), 0)
+  p.on('b').on('main').save({ [AUTH]: lines(9, 'new') }); p.on('b').mend('main', { [FINAL]: lines(62, 'added') }); assert.equal(p.open(), 62); p.save({ [FINAL]: null }); p.on('main').save({ [PERMS]: 'a new top\n' + lines(5, 'old') }); p.on('b').join('main'); assert.equal(p.open(), 60)
 })
-project('after his word, a file renamed once or twice hides nothing', (p) => {
-  p.word(p.save({ [PERMS]: more(50) })); p.save({ 'raptor-port/src/ui/draft.ts': lines(500, 'later') }); p.move('raptor-port/src/ui/draft.ts', FINAL); assert.equal(p.open(), 500)
-  p.on('main').save({ 'raptor-port/src/a.ts': lines(200, 'a') }); p.on('c', 'main'); p.word(p.save({ [PERMS]: more(50) })); p.move('raptor-port/src/a.ts', 'raptor-port/src/b.ts'); p.save({ 'raptor-port/src/b.ts': lines(200, 'a') + lines(59, 'new') }); p.move('raptor-port/src/b.ts', 'raptor-port/src/c.ts'); assert.equal(p.step('c').code, 1)
-})
-project('his word is for the lines no plan covered then, not for the rest', (p) => {
-  const at = p.slip(PERMS); p.save({ [PERMS]: more(200) }); p.word(p.save({ [STORE]: more(60) })); assert.equal(p.open(), 0); p.save({ [at]: null }); assert.equal(p.open(), 200)
+project('his word is for the files no plan covered then, not for the rest; a slip of his that cannot be read covers nothing', (p) => {
+  const at = p.slip(PERMS); p.save({ [PERMS]: more(200) }); const his = p.word(p.save({ [STORE]: more(60) })); assert.equal(p.open(), 0); p.save({ [at]: null }); assert.equal(p.open(), 200)
+  p.save({ [his]: p.git('show', `HEAD:${his}`).replace('He was asked', 'He said') }); assert.equal(p.open(), 260)
 })
 
 /* ---------- the step ---------- */
@@ -140,8 +142,8 @@ project('the step breaking is red from its first day and says that nothing is lo
   const run = spawnSync(process.execPath, [fileURLToPath(new URL('./plan-gate-count.mjs', import.meta.url))], { cwd: p.dir, encoding: 'utf8' })
   assert.equal(run.status, 1, run.stderr); assert.match(run.stdout, /41 lines of code/)
 })
-project('what the count will read is fetched in one go before it is read: the branch\'s own, and what he was asked about', (p) => {
-  const asked = [], c = p.save({ [PERMS]: more(60) }); p.word(c); p.count('HEAD', { fetch: (ids) => asked.push(ids) }); const id = p.git('rev-parse', `${c}:${PERMS}`); assert.equal(asked.length, 2); for (const ids of asked) assert.ok(ids.includes(id))
+project('what the count will read is fetched in one go before it is read: his word among it or not', (p) => {
+  const asked = [], c = p.save({ [PERMS]: more(60) }); p.word(c); p.count('HEAD', { fetch: (ids) => asked.push(ids) }); const id = p.git('rev-parse', `${c}:${PERMS}`); assert.equal(asked.length, 1); assert.ok(asked[0].includes(id))
 })
 
 /* ---------- the workflow ---------- */

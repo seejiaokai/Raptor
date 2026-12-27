@@ -145,7 +145,7 @@ const COMMANDS = {
     if (r.open <= P.SMALL) return out.join('\n')
     if (words.length || !w.session) return [...out, P.toldOf(r)].join('\n')
     const ask = P.askBuild(r.open, w.branch(), w.now)
-    w.s.plan([{ ask, for: C.gitAt(w.root)('rev-parse', 'HEAD').trim(), door: 'risky', branch: w.branch(), lines: r.open, files: r.files.filter((f) => f.left).map((f) => f.file), session: w.session }])
+    w.s.plan([{ ask, for: C.gitAt(w.root)('rev-parse', 'HEAD').trim(), door: 'risky', branch: w.branch(), lines: r.open, files: r.files.filter((f) => f.left).map((f) => `${f.id} ${f.file}`), session: w.session }])
     return [...out, P.toldOf(r), ...P.askHim([ask]), 'Then: plan-gate.mjs his-word.'].join('\n')
   },
   'his-word'(w) {
@@ -154,7 +154,7 @@ const COMMANDS = {
     if (!its) refuse(`no message of his in this chat, in the last day, says "${P.HIS_WORDS}" and nothing else right behind one of yours that held the line for ${branch}. Run plan-gate.mjs risky, put the line it prints to him word for word, and wait for his own typed words`)
     const { ask, for: commit, lines, files } = its.line, path = `${C.SLIPS}/his-word-${commit.slice(0, 10)}.md`
     w.put(path, P.wordSlip({ commit, lines, files, ask })); w.s.plan([{ slip: path, word: its.at, session: w.session }])
-    return `Written: ${path}, for the ${lines.toLocaleString('en')} lines he was asked about. Commit it and push: GitHub then lets them through, and prints NOT CHECKED, ON HIS WORD. So does your report. Lines written since count anew; after a rebase he is asked again.`
+    return `Written: ${path}, for the ${lines.toLocaleString('en')} lines he was asked about. Commit it and push: GitHub then lets them through, and prints NOT CHECKED, ON HIS WORD. So does your report. It covers these files as they stood when he was asked: one that is changed since counts whole, and he is asked again.`
   },
   score(w, { o }) {
     const days = +(o.days ?? 14), lines = w.s.plans().filter((l) => l.at >= w.now - days * DAY), of = (k) => lines.filter((l) => l[k]), n = (xs) => new Set(xs).size, name = new Map(w.s.plans().filter((l) => l.seen).map((l) => [l.seen, l.name]))

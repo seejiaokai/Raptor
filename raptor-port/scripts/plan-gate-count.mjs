@@ -18,62 +18,35 @@ export const SLIPS = '.claude/plan-clearances'
 /** This file on `main`: the check was switched on by the commit that brought it there. */
 const STEP = 'raptor-port/scripts/plan-gate-count.mjs', DAYS = 3 * 86400
 
-export function gitAt(root) {
-  const run = (args) => spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
-  const g = (...args) => { const r = run(args); if (r.error || r.status !== 0) throw new Error(r.stderr || String(r.error?.message ?? `git ${args[0]} ended with ${r.status}`)); return r.stdout }
-  g.holds = (ref, commit) => run(['merge-base', '--is-ancestor', commit, ref]).status === 0
-  return g
-}
+export const gitAt = (root) => (...args) => { const r = spawnSync('git', ['-C', root, '-c', 'core.quotePath=false', ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }); if (r.error || r.status !== 0) throw new Error(r.stderr || String(r.error?.message ?? `git ${args[0]} ended with ${r.status}`)); return r.stdout }
 const rows = (text) => text.split('\n').filter(Boolean)
-// a file moved is one taken away and one that came: no name in between is looked for, and none can hide a line
-const DIFF = ['diff', '-w', '--no-renames', '--no-ext-diff', '--no-color']
-/** Each file of code that differs, with the larger of its lines added and taken away. */
-const numbers = (g, ...range) => g(...DIFF, '--numstat', '-z', ...range, '--', ...PLACES).split('\0').flatMap((x) => { const m = /^(\d+|-)\t(\d+|-)\t([^]*)$/.exec(x); return m && isCode(m[3]) ? [{ file: m[3], lines: Math.max(+m[1] || 0, +m[2] || 0) }] : [] }).filter((f) => f.lines)
+// A file moved is one taken away and one that came: no name in between is looked for, and none can hide a line. A line set further in or out is the
+// same line, two spaces for one too; one that has a space where there was none, or none where there was one, is another.
+const DIFF = ['diff', '-b', '--no-renames', '--no-ext-diff', '--no-color', '--raw', '--no-abbrev', '--numstat', '-z']
+/** Each file of code that differs: { file, lines, id, why }. `lines`, the larger of its lines added and taken away; `id`, git's own mark of what stands in it, or
+ *  "deleted"; `why`, where git counts no lines in it, that this is so: it is past a small fix, never none. */
+function numbers(g, ...range) {
+  const cells = g(...DIFF, ...range, '--', ...PLACES).split('\0'), ids = new Map(cells.flatMap((x, i) => { const id = /^:\d+ \d+ \w+ (\w+) \w+$/.exec(x)?.[1]; return id ? [[cells[i + 1], /^0+$/.test(id) ? 'deleted' : id]] : [] }))
+  return cells.flatMap((x) => { const m = /^(\d+|-)\t(\d+|-)\t([^]*)$/.exec(x); return m && isCode(m[3]) ? [{ file: m[3], id: ids.get(m[3]), ...(m[1] === '-' ? { lines: SMALL + 1, why: 'git counts no lines in it, being binary, of another encoding or marked so: taken as past a small fix' } : { lines: Math.max(+m[1], +m[2]) }) }] : [] }).filter((f) => f.lines)
+}
 /** The numbers of all the texts a comparison will read: where this copy left them out, they are fetched together. One by one, each is a call to GitHub. */
 const texts = (g, range) => [...new Set([...g('diff', '--raw', '--no-abbrev', '--no-renames', range, '--', ...PLACES).matchAll(/^:\d+ \d+ (\w+) (\w+) /gm)].flatMap((m) => [m[1], m[2]]).filter((id) => !/^0+$/.test(id)))]
-/** Every line added ("+…") or taken away ("-…"), white space aside, by file. */
-function linesOf(g, range) {
-  const by = new Map()
-  let its = null, head = false
-  for (const l of g(...DIFF, '-U0', '--src-prefix=a/', '--dst-prefix=b/', range, '--', ...PLACES).split('\n')) {
-    if (l.startsWith('diff --git ')) { its = []; head = true; by.set(l.slice(-(l.length - 'diff --git a/'.length - ' b/'.length) / 2), its) } else if (l.startsWith('@@')) head = false
-    else if (!head && /^[+-]/.test(l)) its.push(l.replace(/\s+/g, ''))
-  }
-  return by
-}
 /** The slips this pull request adds: one that `main` holds already is spent. */
-const slipsOf = (g, main, tip) => rows(g('diff', '--name-only', '--no-renames', '--diff-filter=A', `${main}...${tip}`, '--', `${SLIPS}/`)).map((path) => {
-  const s = { path, lines: 0, no: null, ...readSlip(g('show', `${tip}:${path}`)) }
-  return s.commit && !g.holds(tip, s.commit) ? { ...s, no: 'the commit he was asked about is no longer in this branch, which was rebased or amended since: ask him again' } : s
-})
+const slipsOf = (g, main, tip) => rows(g('diff', '--name-only', '--no-renames', '--diff-filter=A', `${main}...${tip}`, '--', `${SLIPS}/`)).map((path) => ({ path, lines: 0, no: null, ...readSlip(g('show', `${tip}:${path}`)) }))
 
 /** Since when `main` holds this check, in seconds, or null. The commit that first brought it: taken away and put back, it is no younger. */
 const switchedOn = (g, main) => { const t = rows(g('log', '--first-parent', '-m', '--diff-filter=A', '--format=%ct', main, '--', STEP)).at(-1); return t ? +t : null }
 
-/** The code `tip` brings to `main`: { files: [{ file, lines, left }], total, open, slips }. `lines`, what the
+/** The code `tip` brings to `main`: { files: [{ file, lines, left, id, why }], total, open, slips }. `lines`, what the
  *  branch changes in it; `left`, what of it neither a cleared plan nor his word covers; `open`, all of that. A plan covers the files it names, whoever
- *  wrote in them. His word covers lines like those he was asked about, each once. `fetch(ids)` brings texts this copy lacks. */
+ *  wrote in them. His word covers a file that stands, whole, as it did when he was asked, whatever commit holds it now. `fetch(ids)` brings texts this copy lacks. */
 export function count(root, base, head, { fetch = null } = {}) {
   const g = gitAt(root), [main, tip] = rows(g('rev-parse', `${base}^{commit}`, `${head}^{commit}`)), range = `${main}...${tip}`, sum = (k) => files.reduce((a, f) => a + f[k], 0)
   fetch?.(texts(g, range))
   const files = numbers(g, range).map((f) => ({ ...f, left: f.lines })).sort((a, z) => z.lines - a.lines), total = sum('lines')
   if (total <= SMALL) return { files, total, open: total, slips: [] }
-  const slips = slipsOf(g, main, tip), good = slips.filter((s) => !s.no), his = good.filter((s) => s.commit)
-  for (const f of files) { const s = good.find((x) => x.v && x.files.includes(f.file)); if (s) { s.lines += f.left; f.left = 0 } }
-  if (his.length && sum('left')) {
-    const now = linesOf(g, range), known = new Map()
-    for (const s of his) {
-      const asked = `${main}...${s.commit}`, its = new Map()
-      fetch?.(texts(g, asked))
-      for (const [file, ls] of linesOf(g, asked)) if (s.files.includes(file)) for (const l of ls) its.set(l, (its.get(l) ?? 0) + 1)
-      for (const [l, n] of its) known.set(l, Math.max(n, known.get(l) ?? 0))
-    }
-    for (const f of files.filter((x) => x.left)) {
-      const more = { '+': 0, '-': 0 }
-      for (const l of now.get(f.file) ?? []) { const n = known.get(l) ?? 0; if (n) known.set(l, n - 1); else more[l[0]]++ }
-      const left = Math.min(f.left, Math.max(more['+'], more['-'])); his.at(-1).lines += f.left - left; f.left = left
-    }
-  }
+  const slips = slipsOf(g, main, tip)
+  for (const f of files) { const s = slips.find((x) => x.files.includes(x.v ? f.file : `${f.id} ${f.file}`)); if (s) { s.lines += f.left; f.left = 0 } }
   return { files, total, open: sum('left'), slips }
 }
 /** How many lines of these files stand written in this folder that `base` has not, those not committed yet and those git does not know yet among them. */
@@ -86,8 +59,8 @@ export function counted(r) {
   const open = r.files.filter((f) => f.left), n = (x) => `${x.toLocaleString('en')} lines`
   return [
     `The plan check: this branch brings ${n(r.total)} of code, ${r.open === r.total ? 'all' : r.open.toLocaleString('en')} of them under no cleared plan. Up to ${SMALL} are a small fix.`,
-    ...open.slice(0, 25).map((f) => `  ${f.left} in ${f.file}`), ...(open.length > 25 ? [`  and ${open.length - 25} files more`] : []),
-    ...r.slips.map((s) => s.no ? `  The slip ${s.path} covers nothing: ${s.no}.` : s.commit ? `  NOT CHECKED, ON HIS WORD (${s.path}): ${n(s.lines)}.` : `  Cleared: ${planLine(s)}`),
+    ...open.slice(0, 25).map((f) => `  ${f.left} in ${f.file}${f.why ? `: ${f.why}` : ''}`), ...(open.length > 25 ? [`  and ${open.length - 25} files more`] : []),
+    ...r.slips.map((s) => s.no ? `  The slip ${s.path} covers nothing: ${s.no}.` : s.commit ? `  NOT CHECKED, ON HIS WORD (${s.path}): ${n(s.lines)}${s.lines ? '' : ', for no file he was asked about stands as it did then'}.` : `  Cleared: ${planLine(s)}`),
   ].join('\n')
 }
 

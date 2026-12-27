@@ -380,12 +380,12 @@ export function filesNamed(text) {
 }
 /** The slip of a cleared plan is the plan itself, as it was cleared, under who cleared it and how many lines of its files were written by then. */
 export const slipOf = ({ copy, v, by, wrote }) => `Cleared: ${v} by helper ${by}, ${wrote} lines of its files written before\n${copy}`
-/** His word's: the commit he was asked about, the files no plan covered there, and the line he answered. */
-export const wordSlip = ({ commit, lines, files, ask }) => `On his word "${HIS_WORDS}": ${commit}, ${lines} lines in ${files.join(', ')}\nHe was asked: ${ask}\n`
-/** A slip read: { v, by, wrote, files } of a plan, { commit, files } of his word, or { no }, why it covers nothing. */
+/** His word's: the commit he was asked about, each file no plan covered there with git's own mark of what stood in it, or "deleted", and the line he answered. */
+export const wordSlip = ({ commit, lines, files, ask }) => `On his word "${HIS_WORDS}": ${commit}, ${lines} lines in these files, exactly as they stood there:\n${files.join('\n')}\nHe was asked: ${ask}\n`
+/** A slip read: { v, by, wrote, files } of a plan, { commit, files } of his word, each file behind its mark, or { files: [], no }, why it covers nothing. */
 export function readSlip(slip) {
-  const text = even(slip), his = /^On his word "start it unchecked": ([0-9a-f]{40}), \d+ lines in (\S.*)$/m.exec(text), plan = /^Cleared: (V-[0-9a-f]{8}) by helper (\S+), (\d+) lines [^\n]*\n([^]*)$/.exec(text), copy = plan && readCopy(plan[4])
-  if (his?.index === 0) return { commit: his[1], files: his[2].split(', ') }
+  const text = even(slip), his = /^On his word "start it unchecked": ([0-9a-f]{40}), \d+ lines[^\n]*\n([^]*)\nHe was asked: /.exec(text), plan = /^Cleared: (V-[0-9a-f]{8}) by helper (\S+), (\d+) lines [^\n]*\n([^]*)$/.exec(text), copy = plan && readCopy(plan[4])
+  if (his) return { commit: his[1], files: his[2].split('\n') }
   return copy?.v !== undefined && copy.v === plan[1] ? { v: copy.v, by: plan[2], wrote: +plan[3], files: filesNamed(copy.text)?.files ?? [] } : { files: [], no: 'its text is not the one that was cleared' }
 }
 /** What is said of a cleared plan with what it covers: whether it was cleared before the code, or after how much of it. */
@@ -394,7 +394,7 @@ export const planLine = (s) => `${s.path} (by helper ${s.by.slice(0, 7)}), for $
 export const holdLine = (plan) => `For the reader's brief: Hold the finished work against ${plan}: what it does that the plan does not say, and what the plan says that it does not do.`
 /** What a chat is told of a branch past that, and what GitHub says of it: `r`, what `count` gives; `calm`, what became of the work. */
 export const toldOf = (r, calm = 'Nothing was refused or lost.') => {
-  const open = r.files.filter((f) => f.left).map((f) => f.file.replace(/^raptor-port\/(?:src\/)?/, ''))
+  const open = r.files.filter((f) => f.left).map((f) => f.file.replace(/^raptor-port\/(?:src\/)?/, '') + (f.why ? ': git counts no lines in it' : ''))
   return `PLAN GATE (D4643): NOT CHECKED. This branch brings ${r.open.toLocaleString('en')} lines of code (${open.slice(0, 8).join(', ')}${open.length > 8 ? ` and ${open.length - 8} files more` : ''}) under no cleared plan. ${calm} Before building further: the plan in one file, with the line "Files it changes:" and each file's whole path behind it, then plan-gate.mjs check <plan>, its second reader, build <plan>, and commit the slip it writes. Until then your report says NOT CHECKED, and GitHub's docs-guard keeps it out of main.`
 }
 /* ---------- his own words, and what a refusal says ---------- */

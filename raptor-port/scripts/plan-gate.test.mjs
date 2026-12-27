@@ -409,8 +409,8 @@ const askOf = (out) => /^ *(Unchecked: .*start it unchecked)$/m.exec(out)[1]
 inWorld('his word for lines of code: only when the chat\'s last message showed him that count, and for what was counted then', async (w) => {
   const g = projectOf(w); g.save({ [PERMS]: many(90) }); const ask = askOf(await go(w, 'risky')); assert.match(ask, /^Unchecked: 90 lines of code on claude\/rights, counted \d+ Dec \d\d:\d\d:\d\d\. To let them go live, type: start it unchecked$/)
   w.now += MIN; w.he('start it unchecked', 0); w.now += MIN; assert.match(await no(w, 'his-word'), /risky[\s\S]*word for word/)   // only the chat had looked it up: he heard nothing of it
-  w.chat(`The plan is not checked.\n\n${ask}`, 0); w.now += MIN; w.he('Start it unchecked.', 0); w.now += MIN; const held = g.git('rev-parse', 'HEAD'); g.save({ 'raptor-port/src/state/store.ts': many(80, 'late') })
-  const out = await go(w, 'his-word'), [name] = slipsIn(w); assert.equal(name, `his-word-${held.slice(0, 10)}.md`); assert.match(out, /NOT CHECKED, ON HIS WORD/); assert.equal(readFileSync(`${w.app}/${AT}${name}`, 'utf8'), `On his word "start it unchecked": ${held}, 90 lines in ${PERMS}\nHe was asked: ${ask}\n`)
+  w.chat(`The plan is not checked.\n\n${ask}`, 0); w.now += MIN; w.he('Start it unchecked.', 0); w.now += MIN; const held = g.git('rev-parse', 'HEAD'), id = g.git('rev-parse', `HEAD:${PERMS}`); g.save({ 'raptor-port/src/state/store.ts': many(80, 'late') })
+  const out = await go(w, 'his-word'), [name] = slipsIn(w); assert.equal(name, `his-word-${held.slice(0, 10)}.md`); assert.match(out, /NOT CHECKED, ON HIS WORD/); assert.equal(readFileSync(`${w.app}/${AT}${name}`, 'utf8'), `On his word "start it unchecked": ${held}, 90 lines in these files, exactly as they stood there:\n${id} ${PERMS}\nHe was asked: ${ask}\n`)
   keep(w, g); assert.match(await go(w, 'risky'), /80 of them[\s\S]*ON HIS WORD[^\n]*90 lines/); await go(w, 'his-word'); assert.equal(slipsIn(w).length, 1); g.on('claude/other', 'main'); assert.match(await no(w, 'his-word'), /risky/)
 })
 inWorld('his word for a walk is no word for the lines of code that the chat alone had looked up', async (w) => {
