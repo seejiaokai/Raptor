@@ -11,6 +11,7 @@ paths:
   # List Scheduler tests here (D1973, D4232). Each test needs Scheduler, Leave War (*leavewar*)
   # or Tracker (trk-*). Design alone never counts.
   - raptor-port/e2e/amendbatch.spec.ts
+  - raptor-port/e2e/inputs-shared-delete.spec.ts
   - raptor-port/e2e/users-fit.spec.ts
   - raptor-port/e2e/cslong-users-fit.spec.ts
   - raptor-port/e2e/msq-guard-discard.spec.ts

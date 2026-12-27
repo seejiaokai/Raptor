@@ -1,0 +1,65 @@
+# Evidence sheet: shared inputs, who may delete them, the warning and the bell (28 Dec 26, chat 624, branch `claude/lookback-accounts`)
+
+[ASTRA-LOOK-BACK-FAULTS] R7-1 to R7-5, with [QCARD-BIG-BUTTONS] and the red Delete (D4660). The plan: `../superpowers/plans/2026-12-24-lookback-accounts-fix-plan.md`.
+
+| Piece | What he met | Now |
+|---|---|---|
+| R7-1, the right | Ranger files a brief, Saber adds Outlaw: Ranger can no longer change or delete it, nor once he takes himself out | He can, always; so can a scheduler; everyone else only takes himself out (D4239, D4492) |
+| R7-1, the warning | "Delete this input for all 5 people?", no names | Everyone named, and "Take only me out" (D4347) |
+| R7-1, the bell | Only those in it and its filer hear of a delete | Every scheduler of the squadron does (D4490, D4495); the scheduler whose person was taken off does (D4493) |
+| R7-2, LATE | thought a fault | none: a take-off is never a late change (D4494), held by a test |
+| R7-3, R7-4 | the sign-in card's | accepted (D4182): they go at the database move |
+| R7-5, SXO | Quals named things SXO does not decide | true words (D4662) |
+| The question card | two looks, small buttons at the right | one dark card, big buttons (D4346); the posting's Delete red (D4660) |
+
+**Tier: FULL, risk high.** 1 money: yes, who answers an input's OIL question changes with who filed it. 2 published record: an input on a published day is deleted by more people; the record's own rules are not touched. 3 saved data: yes, who filed an input, and a new kind of bell line. 4 shared drawer: yes, the question card, the bell's list. 5 new control: yes, "Take only me out". 6 new surface: no. 7 roles: yes. 8 warnings: no.
+**Data model §11 rows touched:** `Input`, and the bell's.
+
+## The sizing step (D607)
+1. **Type:** H (who may), C (a new button), D (the card in many places), F (words), G (a new saved line, Undo and Redo).
+2. **What only a walk could find:** that every door asks the same question of the same people; what each person's bell really reads after each order of file, add, take off and delete; what stands on screen after Undo, Redo and a reload; the card in each window it hangs in.
+3. **The ledger:** walks of these types by two or three fresh Opus in the cloud ran 20 to 60 minutes each and found mostly older faults; the rarer orders were the readers' finds.
+4. **The walk chosen:** 54 scenarios from two blind lists (Astra, a fresh Opus), in three cloud walks by fresh Opus: walker 1 the rights, the warning and the bell (A0 to A18, phone and desktop); walker 2 the cards, the Leave War, a published day, Quals, LATE (B1 to B16); walker 3 the breaker (C1 to C20), which never signs off. Exact looks on his PC by the host. Expected 45 to 60 minutes each, side by side.
+5. **Lessons of §7.11:** both designers laid all of them against their lists; what each carries is in their reports. Not touched by this change: gestures (2, 7, 13, 20, 26), scroll bars and pinned rows (6, 15, 24, 34, 35, 38, 49, 52), print (18). His iPhone's own keyboard and bounce (21) are his look.
+
+## The roll-call
+| Place | Has it | Shown by |
+|---|---|---|
+| **The right:** the window from a List row, a calendar bar, the opened day, a bell line, the document viewer, the Leave War's clash note, the label on Edit Schedule and the Board | | |
+| a drag of its bar; Delete and Backspace in the opened day; the OIL question; Undo and Redo; the save check | | |
+| **The warning:** the window's Delete; the Delete key; a SANS commitment for several | | |
+| one person's own, ALL AVAIL alone from the window, an upchit | must not change (D792, D1022) | |
+| **The bell:** the list, the light, the count, Mark all read, Show buttons, the member view, a tap, the Board's bell, the phone's bar, Display's preview | | |
+| **The card:** the Input window's four, the Delete key's, "Discard what you typed?" on each page, the posting's four | | |
+| the Leave War's leave and bid sheets' Delete | must not change: dashed grey (D332) | |
+| **LATE:** the List, the schedule, the Board, hidden and shown | must not change (D4494) | |
+| **Quals:** the SXO heading, its ✕'s note | | |
+
+## The walks
+
+## Carried by tests
+| Case | Test | What it proves |
+|---|---|---|
+| Each door against each person, before and after a scheduler's add, the switch, the kind | `src/state/shareddelete-perms.test.ts` | the one rule and the save check, by the app's own writers |
+| The card's words, order and focus by both doors; typing kept; the people changing behind it | `src/ui/shareddelete.test.tsx` | the real window and calendar, without layout |
+| Its size, wrapping and focus in a real browser, 320, 402, desktop | `e2e/inputs-shared-delete.spec.ts` | the drawn card |
+| Every question card in one style, none taller than before, Tab kept inside | `e2e/inputs-leavewar-question-cards.spec.ts`, `src/ui/qcard-one-style.test.tsx` | the drawn card at each size |
+| A take-off after the cut-off never touches LATE | `src/ui/late-takeoff.test.ts` | the stored mark |
+| SXO's words, the ✕'s second press, Undo | `src/ui/quals-sxo-words.test.ts` | the words and the column |
+
+## Tests that now expect the opposite (D4503)
+| Test | It expected | It expects now | Allowed by |
+|---|---|---|---|
+| `onerecord-perms` OR22 (both), `groupwrite` OR22 | the filer refused after a scheduler's add | allowed | D4239 |
+| `audit-e-commit-relink`, a member's edit after a scheduler's add | refused | saved | D4239 |
+| `inputslist` A8 | no "OIL?" sign for the filer | the sign | D4239 |
+| `onerecord-perms` OR18, first case | the filing passes to Saber when Ranger takes himself out | it stays Ranger's | D4492 |
+| `batch2`, `groupeditor` | "all 2 people" | "both people" | D4347, words reviewed (D4345) |
+| `placeholderdoors`, `placeholderlist` | "You are out of this input" with ALL AVAIL left | "Your name is off this input. ALL AVAIL still counts you when you are free." | words reviewed (D4345), D757 |
+| `qcard-one-style` | Tab over two answers | over three | D4347 |
+
+## Found on the way
+
+## The reads
+
+## What was not walked, and why
