@@ -62,6 +62,8 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 - D10, small: the bell opens on 142's lines while 149 is on screen; the Leave War opens past today after a pick; a figure typed in the Inputs or SANS gear, or a remark, goes without a question at a pick; "Undid" does not say which kind; a member's row order after a reload.
 
 - D12, his to decide, found by the words' reviewer in the code: two places of one name stand alike in the Place list of a squadron's move and of "+ New squadron"; its advice is the city after each, as the note now says.
+- D13, made by the fixes, rare, found blind by two readers: a man suspended first, then in one Save his sign-in name changed and View or Plan of 149 taken, then archived; Undo rightly puts back the name alone, but its note names both. The saved record is right.
+- D14, his to decide, live too: an Undo can make an archived man a master admin again (made one, suspended, taken off, archived, Undo); D2311 speaks of View and Plan only.
 - D11, from C: C1, C2, C3, C4, C5 (the live app too), C8, C9, C10, C11.
 
 ## E. Reported as failed, and right by his rulings (the expected line was wrong)
@@ -72,4 +74,4 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 
 ## Owed before the closing report
 
-The drawing check of the Undo notes; fit and wrapping on his PC; 13p on the phone engine by the host; the click guide's reads (Astra, a fresh Opus) for the checklist's step 7; the ledger row; a score line for each cloud walk; the lessons for what the walks missed; this check's own ruling number (D4635).
+The drawing check of the Undo notes; fit and wrapping on his PC (the two new notes done, 27 Dec: whole at 1536 and at 402 wide, `host/fit.mjs`, `shots/fit-*.png`; the rest to do); 13p on the phone engine by the host; the click guide's reads (Astra, a fresh Opus) for the checklist's step 7; the ledger row; a score line for each cloud walk; the lessons for what the walks missed; this check's own ruling number (D4635).
