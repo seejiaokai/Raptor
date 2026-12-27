@@ -133,7 +133,12 @@ const parts = {
     console.log('  today', JSON.stringify(await measure())); await crop('post-today')
     await page.evaluate(css => { const e = document.createElement('style'); e.textContent = css; document.head.append(e); window.dispatchEvent(new Event('resize')) }, FINAL)
     await sleep(300); const f = await measure(); console.log('  new', JSON.stringify(f)); assert.ok(f.on, 'the card stays on the screen'); assert.equal(f.del, 'dashed')
-    await crop('post-new'); await w.context.close()
+    await crop('post-new')
+    /* D4660 (28 Dec 26): the same card, its Delete in the app's own reddish look (.abtn.danger), nothing else changed */
+    const red = await card.evaluate(k => { const b = k.querySelector('.po-del'); b.classList.remove('po-del'); b.classList.add('danger'); const s = getComputedStyle(b); return [b.className, s.borderStyle, s.borderColor, s.color, s.backgroundColor] })
+    await sleep(200); const g = await card.evaluate(k => [...k.querySelectorAll('button')].map(x => { const r = x.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) }))
+    console.log('  red', JSON.stringify(red), JSON.stringify(g)); assert.deepEqual(g, f.buttons); assert.equal(red[1], 'solid')
+    await crop('post-red'); await w.context.close()
   },
   async sxo() {
     const NEW = process.env.SXO_WORDS || "the Highlight filters, and the SXO group and Manning counters on the Leave War", OLD = 'the VIEW AS filter, and who is appointed a scheduler automatically'

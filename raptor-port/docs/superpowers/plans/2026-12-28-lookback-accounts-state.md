@@ -11,7 +11,11 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3. The plan: `2026-12-24-lookback-accounts-f
 - **With him since 28 Dec 26:** https://claude.ai/artifact/Q123sDmTSjFM6kiHK6sfMm (version 1798398533-ec56, cleared as `P-95d80a2f`): four numbered drawings, each recommended as drawn. His answer is awaited.
 - **His words so far, 28 Dec 26, to chat 621:** on drawing 3, *"3 the delete button for the rest of the app is it red?"*; told that most of the app's Delete is reddish and the Leave War's posting
   cards are dashed grey by his own choice (D332, D2732, D2744), and asked "Question 3: should Delete on the Leave War's posting cards be red?", A make it red (recommended; the leave and bid
-  sheets stay grey; drawn for him before it is built), B keep it dashed grey: *"A"*. **Drawings 1, 2 and 4: not answered yet.**
+  sheets stay grey; drawn for him before it is built), B keep it dashed grey: *"A"*. Recorded as D4660; the red card is still to be drawn for him.
+  On drawing 4 he asked, *"4 just to confirm if any of the standard quals is deleted. because some parts of the appp uses thatt to control how the app works. should we 1 not allow delete or 2 allow delete but if i want to add it back i can just pput the same name"*.
+  Tried in the running app: "sxo" and "sc day" typed back bring the column and its ticks; "SC-DAY" makes a new empty column no rule reads. Put to him as question 5: A (recommended), delete stays
+  and near spellings bring the real column back; B, as today; C, no delete for the columns the rules read. **His answers, 28 Dec 26, to chat 621:** *"Q5 B"* (delete stays exactly as today, the name must match),
+  then *"the rest as recommended"* (drawings 1, 2 and 4 built as drawn). **All four drawings are answered; only the red Delete card is still to be drawn for him.** Rulings range: D4660 to D4669.
 - **Next, on his answer:** record it (a ruling, or a look-only choice of this job: `record-decisions.md` §The rule), then build what is free, below. A changed drawing is drawn again,
   its list signed again (`node raptor-port/scripts/ask-gate.mjs hold`) and cleared by a fresh helper before he sees it.
 - **For the build, from the word review:** the line names only people that scheduler added (D4493); three or more of those at once read "3 people taken off", as the bell does today (both told to him on the page); a scheduler who filed the

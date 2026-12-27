@@ -25,7 +25,7 @@ card (`.inped-xask`, "Close it and lose them?") takes the same style and keeps i
   iPhone's engine too.
 
 **It reaches:** the Input window's delete, take-out, open-another and close cards; the Delete key's card in the opened day; "Discard what you typed?"; the posting's delete cards
-(`BidPicker.tsx` twice, `SelectSheet.tsx`), whose dashed grey Delete stays (D2732). **The posting's cards were never drawn: one picture first (D1625).**
+(`BidPicker.tsx` twice, `SelectSheet.tsx`), whose Delete becomes red (D4660, 28 Dec 26; it was to stay dashed grey, D2732). **The posting's cards were never drawn: one picture first (D1625).**
 **Tests first.** Every card in the one style; Tab and Shift+Tab stay inside "Close it…"; a card stays inside a 330-wide window, and on the screen from a 320-wide one; at 320, 402
 and desktop the buttons fill the row, two are equal, none is taller than today. Then the drawing check.
 

@@ -7733,7 +7733,7 @@ button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main
 aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
 design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
 card's Delete is the Leave War's dashed grey Delete (`.abtn.po-del`, D2732 Q4, D332), on the three sheets' cards, and
-"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue (his D2744). A press on the day under an open posting
+"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue. **To build: on these question cards Delete becomes red, as in most of the app (his D4660, 28 Dec 26).** A press on the day under an open posting
 closes it, the next opens the day afresh (Q3). "Place leave or OIL here instead…" is gone from both posting sheets (his
 D2727): an admin's tap on a BARE day outside a man's time opens the posting sheet only; a gone day that already holds an
 entry opens what that day opens on any other day (D1722, D1725). In `e2e/leavewar.spec.ts`, R3b and D1541's case
