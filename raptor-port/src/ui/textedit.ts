@@ -3,6 +3,8 @@
    funnel), Enter commits everywhere (including sim notes), Escape restores
    the model value, and contenteditable drift is healed in place from the
    model rather than by a rebuild. */
+import './armescape'
+import { pressActs } from './sheetfocus'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a turned wave is drawn whole before a next press can begin, as Tab's redraw is (drawTurned, below); no view transition is used here
 import { flushSync } from 'react-dom'
 import { DAYS } from '../engine/data'
@@ -197,13 +199,16 @@ const textBoxOf = (t: any): HTMLElement | null => {
    all seven days for nothing (docs/performance.md — a gesture that only moves the view never notifies). */
 export const CARET_GONE = 'raptor-caret-gone'
 let PRESSING = false
+/* the wait after a lift is that press's own: a press on another box ends it, or the first tap's would let go of the second
+   box before its focus came, and the block be redrawn under the finger (27 Dec 26) */
+let LETTING: ReturnType<typeof setTimeout> | undefined
 const letGo = () => { if (ARRIVING && document.activeElement !== ARRIVING) { ARRIVING = null; document.dispatchEvent(new Event(CARET_GONE)); turnedSoon() } }
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', e => { PRESSING = true; const b = textBoxOf(e.target); if (b && document.activeElement !== b) ARRIVING = b }, true)
+  document.addEventListener('pointerdown', e => { PRESSING = true; const b = textBoxOf(e.target); if (b && document.activeElement !== b) { clearTimeout(LETTING); ARRIVING = b } }, true)
   document.addEventListener('pointercancel', () => { PRESSING = false; letGo(); turnedSoon() }, true)
   /* a finger's lift and the mouse-style events that then move the focus come as separate steps (the walk's phone board,
      19 Oct 26): let go of the box only well after a touch, at once after a mouse */
-  document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; turnedSoon(); if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
+  document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; turnedSoon(); if (ARRIVING && document.activeElement !== ARRIVING) { clearTimeout(LETTING); LETTING = setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) } }, true)
 }
 
 /* A TITLE HAS TURNED ITS WAVE AND THE CARET WENT STRAIGHT ON TO ANOTHER BOX (owner D4459, D4425; the first walk of the typed
@@ -264,7 +269,10 @@ if (typeof document !== 'undefined') {
     if (!a) return
     e.stopImmediatePropagation(); e.preventDefault()
     again = true
-    try { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) } finally { again = false }
+    /* (what it opens gives the keys back to it: nothing has them by then, sheetfocus.ts keysNow) */
+    try {
+      pressActs((e.target as HTMLElement).closest<HTMLElement>(CONTROL), () => { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) })
+    } finally { again = false }
   }, true)
 }
 
@@ -793,15 +801,8 @@ export function routeKeyDown(e: KeyboardEvent) {
     return
   }
   const tx = t && t.closest && t.closest('[data-txt]') as HTMLElement | null
-  /* Escape outside a text field puts an armed slot down — the reference's
-     global escape hatch (ref 4201), lost in the port. Inside a text field
-     Escape keeps its restore-the-text meaning below. */
-  if (!tx) {
-    if (e.key === 'Escape' && view.ARM) {
-      view.disarmSlot(); notify()
-    }
-    return
-  }
+  /* (Escape puts an armed slot down through the app's one Escape list — ui/armescape.ts, loaded above) */
+  if (!tx) return
   /* Enter commits a one-line text field instead of inserting a line break;
      Escape abandons the edit and puts the model value back. Enter commits in
      the sim-notes block too — txtSet collapses the break anyway. */

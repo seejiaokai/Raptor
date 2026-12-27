@@ -15,7 +15,7 @@
         `@font-feature-values`, `@font-palette-values`, `@page`, `@view-transition`, `@position-try`: their names are the
         whole document's, not a page's; or
      3. on purpose outside the page — every selector starts at a STATE of `body` or `html` (`body.lw-bal-on`,
-        `body:has(.bidsheet.raised) .airpop`, a pop-up the app draws on <body>); a bare `body .a` is the mistake again, one
+        `body:has(.bidsheet) .airpop`, a pop-up the app draws on <body>); a bare `body .a` is the mistake again, one
         more step weaker than the wrapped rule (the code read of 6 Nov 26, F2). A state passes by this convention — a rule
         that reaches beyond the page is written so on purpose — not because it outweighs the wrapped rules; or
      4. an `@media` / `@supports` / `@container` / `@layer` block whose own rules each pass 1–3; or

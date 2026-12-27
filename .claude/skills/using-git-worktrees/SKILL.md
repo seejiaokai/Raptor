@@ -86,9 +86,16 @@ This project's packages belong to `raptor-port/`, not the repo root. If `raptor-
 another checkout's, remove only the link first (D4121). Then install from `raptor-port/` with `npm run pc -- ci`,
 which books its place (`raptor-port/docs/shipping-steps.md` §The checks).
 
-**If you share dependencies into the worktree with a symlink instead** (to
-skip a slow install), that link is now something you did not author for the
-repo, and `git add -A` / `git add .` will commit it: an ignore pattern ending
+**In this project a spare copy of the app (for a test, a read, a walk or an
+older build) gets its own `raptor-port/node_modules`, never a link**
+(D4333). Install there, or copy the whole folder in; the command is in
+`raptor-port/docs/gates-and-deploy.md`, the four traps met running the
+checks by hand. Never install through a link: remove only the link first
+(D4121).
+
+**If an older worktree already has its dependencies as a symlink**, that
+link is something you did not author for the repo, and `git add -A` /
+`git add .` will commit it: an ignore pattern ending
 in `/` (`node_modules/`) matches a directory, never a symlink. In such a
 worktree, stage files by name — during a conflict,
 `git diff --name-only --diff-filter=U` lists them. Before pushing a big merge,

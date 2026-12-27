@@ -228,17 +228,45 @@ const bidOf = () => { const r = getState().wars.flatMap(w => w.recs[PID.ranger]?
 const QUIET: Quiet[] = [
   ['a calendar note put above another', 'inputs', inOrder, () => writeInputsBatch(() => movePlanSection(PLANPUCKS[1]!.id, PLANPUCKS[0]!.id))],
   ['a calendar note’s people in another order', 'inputs', inOrder, () => writeInputsBatch(() => movePuckPerson(PLANPUCKS[1]!.id, 0, 1))],
-  ['a bid placed for a man by an admin', 'leavewar', () => {}, () => setCell(PID.ranger, iso(3), 'LL')],
-  ['a bid’s remarks', 'leavewar', () => setCell(PID.ranger, iso(3), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { remarks: 'Wedding' })],
-  ['a bid’s papers', 'leavewar', () => setCell(PID.ranger, iso(3), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { docIds: ['d1'] })],
-  ['a bid’s till date', 'leavewar', () => setCellRange(PID.ranger, iso(2), iso(4), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { till: true })],
-  ['bids for one man on several days', 'leavewar', () => {}, () => setCellRange(PID.ranger, iso(1), iso(3), 'LL')],
-  ['bids for several men on several days', 'leavewar', () => {}, () => setCells([PID.ranger, PID.hunter].flatMap(personId => [iso(2), iso(3)].map(date => ({ personId, date }))), 'LL')],
-  ['a refused bid’s remarks', 'leavewar', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'refused') }, () => setRequestWords(PID.ranger, iso(3), bidOf(), { remarks: 'Wedding' })],
   ['a man’s initials', 'quals', () => {}, () => updatePersonField(PID.ranger, { initials: 'ZZ' })],
   ['his flight', 'quals', () => {}, () => updatePersonField(PID.ranger, { flight: 'Z' })],
   ['his remarks on Quals', 'quals', () => {}, () => updatePersonField(PID.ranger, { remarks: 'Back in August' })],
 ]
+/* A BID, SINCE THE DAY COUNT JOINED THE TWO-SQUADRON WORK (27 Dec 26). Its seven rows stood in the list above. Placing one is not listed, so
+   neither is taking it back (D4435, D4511). Its remarks and its papers are listed now, whoever changed them (D4417, D3247): the change, its
+   Undo and its Redo are all under "Everything" alone, as D4204 has a bid's business */
+const PLACED: [name: string, setUp: () => void, change: () => unknown][] = [
+  ['a bid placed for a man by an admin', () => {}, () => setCell(PID.ranger, iso(3), 'LL')],
+  ['a bid’s till tick set where it was ticked already', () => setCellRange(PID.ranger, iso(2), iso(4), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { till: true })],
+  ['bids for one man on several days', () => {}, () => setCellRange(PID.ranger, iso(1), iso(3), 'LL')],
+  ['bids for several men on several days', () => {}, () => setCells([PID.ranger, PID.hunter].flatMap(personId => [iso(2), iso(3)].map(date => ({ personId, date }))), 'LL')],
+]
+const REWORDED: [name: string, setUp: () => void, change: () => unknown][] = [
+  ['a bid’s remarks', () => setCell(PID.ranger, iso(3), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { remarks: 'Wedding' })],
+  ['a bid’s papers', () => setCell(PID.ranger, iso(3), 'LL'), () => setRequestWords(PID.ranger, iso(3), bidOf(), { docIds: ['d1'] })],
+  ['a refused bid’s remarks', () => { setCell(PID.ranger, iso(3), 'LL'); setBidState(PID.ranger, iso(3), 'refused') }, () => setRequestWords(PID.ranger, iso(3), bidOf(), { remarks: 'Wedding' })],
+]
+describe('a bid: what its Undo says (D4435, D4511, D4417)', () => {
+  it.each(PLACED)('%s — no line, nor of its Undo or its Redo', async (_name, setUp, change) => {
+    as('saber'); setUp(); await settle()
+    const n = ELOG.rows.length
+    change(); await settle()
+    expect(globalUndo().ok).toBe(true); expect(globalRedo().ok).toBe(true); await settle()
+    expect(ELOG.rows.slice(n)).toEqual([])
+  })
+  it.each(REWORDED)('%s — the change, its Undo and its Redo under "Everything" alone', async (_name, setUp, change) => {
+    as('saber'); setUp(); await settle()
+    const n = ELOG.rows.length
+    change(); await settle()
+    expect(globalUndo().ok).toBe(true); expect(globalRedo().ok).toBe(true); await settle()
+    const l = ELOG.rows.slice(n)
+    expect(l.map(r => [r.rv, r.page, r.affects])).toEqual([[undefined, 'leavewar', false], ['undo', 'leavewar', false], ['redo', 'leavewar', false]])
+    await draw(l[0]!.date!)
+    expect(body(), 'not under "Affects schedule"').not.toMatch(/Undo —|Redo —/)
+    await pick('Everything')
+    expect(body()).toMatch(/Undo —/); expect(body()).toMatch(/Redo —/)
+  })
+})
 describe('D4204 — the Undo and the Redo of a change that wrote no line go with that change all the same', () => {
   it.each(QUIET)('%s — under "Everything" alone', async (_name, page, setUp, change) => {
     as('saber'); setUp(); await settle()
@@ -257,13 +285,13 @@ describe('D4204 — the Undo and the Redo of a change that wrote no line go with
       await act(async () => { closeChanges() })
     }
   })
-  it('…a member’s own bid, undone by him', async () => {
+  it('…but for a member’s own bid, undone by him: no line (D4435)', async () => {
     as('saber'); expect(openDates(iso(3), iso(3))).toBe('set')
     as('ranger', 'viewsched')
     const n = ELOG.rows.length
     expect(setCell(PID.ranger, iso(3), 'LL')).toBe(true); await settle()
     expect(globalUndo().ok).toBe(true); await settle()
-    expect(ELOG.rows.slice(n).map(r => [r.rv, r.page, r.affects])).toEqual([['undo', 'leavewar', false]])
+    expect(ELOG.rows.slice(n)).toEqual([])
   })
   it('…and one that changed the schedule stays where it was, with no line of its own to say so', async () => {
     as('saber')

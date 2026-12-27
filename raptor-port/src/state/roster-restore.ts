@@ -13,6 +13,7 @@
 
    Role comparisons on account records stay in accounts.ts (perms-scan.test.ts): this module never compares a role. */
 import { PEOPLE } from '../engine/people'
+import { takenNote } from '../undo/notes'
 import { DAYS } from '../engine/data'
 import { inputLines } from '../engine/inputs'
 import { stashEntries } from '../engine/weekstash'
@@ -70,7 +71,7 @@ function stillNamed(id: string): boolean {
   return false
 }
 
-export function rosterRestoreProblem(changes: any[], _dir: 'undo' | 'redo'): string | null {
+export function rosterRestoreProblem(changes: any[], dir: 'undo' | 'redo'): string | null {
   const people = (changes || []).filter(ch => ch && ch.collection === 'people')
   /* the accounts and the requests are one row each ([DB-READINESS] group A, phase 4.4): the candidate is what is stored
      now with this step's rows put back (accounts.ts accountsAfter — the seeded list when no account row would be left) */
@@ -87,7 +88,7 @@ export function rosterRestoreProblem(changes: any[], _dir: 'undo' | 'redo'): str
     const live = (PEOPLE as any)[ch.id], next = ch.after
     if (!next || !active(next)) continue
     const moved = !live || lower(live.cs) !== lower(next.cs) || !active(live)
-    if (moved && callsignHolder(roster, next.cs, ch.id)) return `${String(next.cs).trim()} is taken on the roster now — rename one of them first.`
+    if (moved && callsignHolder(roster, next.cs, ch.id)) return takenNote(String(next.cs).trim(), dir)
   }
   /* 3. a man the restore would remove is not still named somewhere (fail closed) */
   for (const ch of people) {

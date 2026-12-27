@@ -1,0 +1,15 @@
+a283-b-lot6 v1 · lot b-lot6-desk-rewalk · base http://localhost:4767 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\b\b-lot6-desk-rewalk · 2026-12-05T03:07:38.810Z
+  signed in us9 
+  signed in ad 
+  [RECORD] W20/F-S23 RECORD: the member view with an unseen report — bell dark in the member view, Help shows only his own ("Your reports"), no list :: {"litAdmin":true,"sw1":"bar","badge":{"t":"Saber · Member","tag":"BUTTON"},"litMember":false,"member":{"admin":false,"headings":["Help","Report a problem"]},"sw2":"bar","page":"viewsched","badgeBack":{"t":"Saber · Admin","tag":"BUTTON"},"litBack":true}
+  [PASS] W20/F-S23 (the ruled part): Help opened in the member view does not put his bell out — back in the admin view (on View-only Sched) it is lit :: {"litAdmin":true,"sw1":"bar","badge":{"t":"Saber · Member","tag":"BUTTON"},"litMember":false,"member":{"admin":false,"headings":["Help","Report a problem"]},"sw2":"bar","page":"viewsched","badgeBack":{"t":"Saber · Admin","tag":"BUTTON"},"litBack":true}
+  [PASS] W20 then his look in the admin view lists it NEW and puts the bell out :: {"top":"M-2 Osprey while Saber is in the member view"}
+  signed in us9 
+  signed in ad 
+  [PASS] W17/F-S18/A-S25 Undo takes back the input (its bar gone; Redo then offers "Saber's Training"), not the look — bell stays out; Redo puts the input back, bell still out; the report still listed :: {"iso":"2026-12-16","bars0":0,"bars1":1,"undo1":{"title":"Undo — Saber’s Training","disabled":false},"litBefore":true,"litHelp":false,"bars2":0,"undo2":{"title":"Undo","disabled":true},"redo2":{"title":"Redo — Saber’s Training","disabled":false},"litAfterUndo":false,"bars3":1,"undo3":{"title":"Undo — Saber’s Training","disabled":false},"litAfterRedo":false,"top":"U-2 Osprey for the Undo test"}
+  signed in us9 
+  signed in ad 
+  [FAIL] W27/F-S33 neither a filing nor a look is a line in the change history (read on "New to you" and "All changes") :: {"newToYou":null,"all":null}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+b-lot6-desk-rewalk: 4 PASS · 1 FAIL · 1 RECORD · 0 NOT WALKED

@@ -13,7 +13,9 @@ const bad: string[] = []
 const madeUp = new Set<string>()
 /** the sentences this test file writes itself: no kind of the table is asked of them */
 export function madeUpLines(...said: string[]): void { for (const s of said) madeUp.add(s) }
-HOOKS.elogKept = (r: any, kind: string) => {
+const before = HOOKS.elogKept   // the other standing rule of the history reads the same hook (testing/history-rule.ts): handed on
+HOOKS.elogKept = (r: any, kind?: string) => {
+  before(r, kind)
   if (!r.page || typeof r.affects !== 'boolean') bad.push(`no stamp: "${r.lbl}"`)
   else if (kind === 'unknown' && r.step && !madeUp.has(r.lbl)) bad.push(`a kind the table does not hold: "${r.lbl}" (${r.sect || 'no section'})`)
 }

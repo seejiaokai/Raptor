@@ -32,10 +32,10 @@ import { openScheduler, closeScheduler } from './board'
 import { hideHistBub, HIST_CELLS, histKeyOf, onlyOn, refreshHistDots } from './histbubble'
 import { jumpToChange } from './interactions'
 import { jumpOf } from './changesjump'
+import { rowTake } from './reqdoor'
 import { toggleOilMode, oilModeOn } from './oilmode'
 import { INPUTS, leadOf } from '../engine/inputs'
 import { acceptInput } from '../engine/slots'
-import { rowTake } from './reqdoor'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 

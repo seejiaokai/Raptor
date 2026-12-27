@@ -95,12 +95,22 @@ describe('the keyboard', () => {
     fireEvent.keyDown(screen.getByTestId('in1'), { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)
   })
-  it('Escape in a box on the page BEHIND is that box’s own: the window stays', () => {
-    const onClose = vi.fn()
-    render(<Page onClose={onClose} />); open()
-    screen.getByTestId('behind-box').focus()
-    fireEvent.keyDown(screen.getByTestId('behind-box'), { key: 'Escape' })
-    expect(onClose).not.toHaveBeenCalled(); expect(win()).toBeTruthy()
+  /* round 15's redesign, 22 Dec 26 (D2112, D4258; it said "the window stays", typed in or not): a box behind owns Escape only while it
+     holds something he has typed, and only if it puts it back; a press is never lost */
+  describe('a box on the page BEHIND', () => {
+    const press = (type: boolean, answers: boolean) => {
+      const onClose = vi.fn(), put = vi.fn((e: Event) => { if ((e as KeyboardEvent).key === 'Escape') e.preventDefault() })
+      render(<Page onClose={onClose} />); open()
+      const box = screen.getByTestId('behind-box') as HTMLInputElement
+      if (answers) box.addEventListener('keydown', put)
+      box.focus()
+      if (type) box.value = 'typed'
+      fireEvent.keyDown(box, { key: 'Escape' })
+      return [put.mock.calls.length, onClose.mock.calls.length]
+    }
+    it('typed in, and it puts its words back: the press is its own, the window stays', () => { expect(press(true, true)).toEqual([1, 0]) })
+    it('nothing typed in it: the window closes, the box is not asked', () => { expect(press(false, true)).toEqual([0, 1]) })
+    it('typed in, but Escape is nothing to it (a search box): the window closes', () => { expect(press(true, false)).toEqual([0, 1]) })
   })
 })
 
@@ -230,6 +240,47 @@ describe('dragging', () => {
     fireEvent.pointerUp(bar, { clientX: 100, clientY: 500, pointerId: 1 })
     expect(win().style.top).toBe('400px')
     expect(win().style.maxHeight).toBe('292px')                        // 700 - 400 - 8
+  })
+  /* WHAT MUST NEVER BE COVERED (walk W1's E-04 and E-24, 23 Dec 26; ui/layers.ts KEEP_CLEAR): he feels the window stop, as at the screen's edge */
+  describe('kept clear of what must be read, and of what stands over every window', () => {
+    const put = (html: string, top: number, height: number) => {
+      const n = document.body.appendChild(Object.assign(document.createElement('div'), { innerHTML: html })), el = n.querySelector<HTMLElement>('[data-at]')!
+      el.getBoundingClientRect = () => ({ left: 0, top, width: 390, height, right: 390, bottom: top + height }) as DOMRect
+      return n
+    }
+    const drag = (to: number) => {
+      const bar = win().querySelector('.win-bar') as HTMLElement
+      fireEvent.pointerDown(bar, { clientX: 100, clientY: win().getBoundingClientRect().top + 10, pointerId: 1 })
+      fireEvent.pointerMove(bar, { clientX: 100, clientY: to + 10, pointerId: 1 })
+      fireEvent.pointerUp(bar, { clientX: 100, clientY: to + 10, pointerId: 1 })
+    }
+    let n: HTMLElement | null = null
+    afterEach(() => { n?.remove(); n = null })
+    it.each([['the top bar\'s', '<div class="topbar"><div class="savestat failed" data-at></div></div>'], ['a full-screen page\'s', '<div class="saveband" data-at></div>']])('"Not saved" (%s): dragged up, it stops under the words', (_n, html) => {
+      layOut(); n = put(html, 58, 36)
+      render(<Page />); open(); drag(200); drag(-50)
+      expect(win().style.top).toBe('94px')
+    })
+    it('with no such line up it goes to the top, and a line that is no warning stops nothing', () => {
+      layOut(); n = put('<div class="saveband moveband" data-at></div>', 58, 36)
+      render(<Page />); open(); drag(200); drag(-50)
+      expect(win().style.top).toBe('0px')
+    })
+    it('the phone\'s slim Changes bar: dragged down, its title and its cross stay above the bar', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 700, configurable: true })
+      layOut(); n = put('<div class="chgwin bar" data-at data-stand-in></div>', 640, 60)
+      render(<Page />); open(); drag(690)
+      expect(win().style.top).toBe('598px')   // 640 - 42
+    })
+    it('…and one parked low before the bar came is lifted clear of it', () => {
+      Object.defineProperty(window, 'innerHeight', { value: 700, configurable: true })
+      layOut()
+      render(<Page />); open(); drag(690)
+      expect(win().style.top).toBe('658px')
+      n = put('<div class="chgwin bar" data-at data-stand-in></div>', 640, 60)
+      fireEvent.click(screen.getByTestId('behind')); fireEvent.resize(window)
+      expect(parseInt(win().style.top)).toBeLessThanOrEqual(598)
+    })
   })
   it('a press on the ✕ never starts a drag', () => {
     render(<Page />); open()

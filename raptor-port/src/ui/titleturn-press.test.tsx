@@ -87,6 +87,16 @@ describe('a press from the title straight into another box', () => {
     await act(async () => { cs.focus() }); await tick()
     expect(shown()).toEqual(STANDBY); expect(caret()).toBe(cs); expect(cs.isConnected).toBe(true)
   })
+  /* (27 Dec 26, [UNIT-TESTS-UNSTEADY-596] 2: the first tap's own wait, 0.6 s from its lift, ended the second box's; the case
+     above went red on a slow machine for it) */
+  it('…and the first tap’s wait running out while the second finger is down does not end the second box’s', async () => {
+    const msn = txt('ff:0.0.0.msn'), cs = txt('ff:0.0.1.cs'); await over('sc')
+    await act(async () => { press(msn, 'pointerdown', 'touch'); press(msn, 'pointerup', 'touch'); msn.focus(); press(cs, 'pointerdown', 'touch') })
+    await act(async () => { await new Promise(r => setTimeout(r, 700)) })
+    await act(async () => { press(cs, 'pointerup', 'touch') }); await tick(); expect(shown(), 'lifted, its focus still to come').toEqual(FLIES)
+    await act(async () => { cs.focus() }); await tick()
+    expect(shown()).toEqual(STANDBY); expect(caret()).toBe(cs); expect(cs.isConnected).toBe(true)
+  })
   it('a finger that then scrolls: the wave is drawn round the box that has the caret', async () => {
     const msn = txt('ff:0.0.0.msn'), cs = txt('ff:0.0.1.cs'); await over('sc')
     await act(async () => { press(msn, 'pointerdown', 'touch'); press(msn, 'pointerup', 'touch'); msn.focus(); press(cs, 'pointerdown', 'touch') }); await tick()

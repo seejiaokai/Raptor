@@ -1,0 +1,191 @@
+{"id":"W1 chromium P: the rule on (44 tall)","verdict":"PASS","coarse":true,"hue":44,"light":44}
+{"id":"W1 chromium T: the rule on (44 tall)","verdict":"PASS","coarse":true,"hue":44,"light":44}
+{"id":"W1 chromium DT: the rule on (44 tall)","verdict":"PASS","coarse":true,"hue":44,"light":44}
+{"id":"W1 chromium D: the rule off (14 tall)","verdict":"PASS","coarse":false,"hue":14,"light":14}
+{"id":"W1 webkit P: the rule on (44 tall)","verdict":"PASS","coarse":true,"hue":44,"light":44}
+{"id":"W1 webkit T: the rule on (44 tall)","verdict":"PASS","coarse":true,"hue":44,"light":44}
+{"id":"W1 webkit D: the rule off (14 tall)","verdict":"PASS","coarse":false,"hue":14,"light":14}
+{"id":"W2 chromium P first row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[874,874],"docW":[402,402,402]}
+{"id":"W2 chromium P last row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[874,874],"docW":[402,402,402]}
+{"id":"W2 chromium P none row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[874,874],"docW":[402,402,402]}
+{"id":"W2 webkit P first row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[874,874],"docW":[402,402,402]}
+{"id":"W2 webkit P last row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[874,874],"docW":[402,402,402]}
+{"id":"W2 webkit P none row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[874,874],"docW":[402,402,402]}
+{"id":"W2 chromium T first row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[1180,1180],"docW":[820,820,820]}
+{"id":"W2 chromium T last row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[1180,1180],"docW":[820,820,820]}
+{"id":"W2 chromium T none row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[1180,1180],"docW":[820,820,820]}
+{"id":"W2 chromium Tside first row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[820,820],"docW":[1180,1180,1180]}
+{"id":"W2 chromium Tside last row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[820,820],"docW":[1180,1180,1180]}
+{"id":"W2 chromium Tside none row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[820,820],"docW":[1180,1180,1180]}
+{"id":"W2 chromium Pside first row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[755,755],"docW":[874,874,874]}
+{"id":"W2 chromium Pside last row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[755,755],"docW":[874,874,874]}
+{"id":"W2 chromium Pside none row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3162132},"sameBoxes":true,"docH":[590,590],"docW":[874,874,874]}
+{"id":"W2 chromium DT first row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":1327104},"sameBoxes":true,"docH":[864,864],"docW":[1536,1536,1536]}
+{"id":"W2 chromium DT last row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":1327104},"sameBoxes":true,"docH":[864,864],"docW":[1536,1536,1536]}
+{"id":"W2 chromium DT none row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":1327104},"sameBoxes":true,"docH":[864,864],"docW":[1536,1536,1536]}
+{"id":"W2 chromium D first row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":1327104},"sameBoxes":true,"docH":[864,864],"docW":[1536,1536,1536]}
+{"id":"W2 chromium D last row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":1327104},"sameBoxes":true,"docH":[864,864],"docW":[1536,1536,1536]}
+{"id":"W2 chromium D none row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":1327104},"sameBoxes":true,"docH":[864,864],"docW":[1536,1536,1536]}
+{"id":"W2 webkit T first row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[1180,1180],"docW":[820,820,820]}
+{"id":"W2 webkit T last row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[1180,1180],"docW":[820,820,820]}
+{"id":"W2 webkit T none row open: the page pixel for pixel as before, every box where it was","verdict":"PASS","diffPx":{"n":0,"of":3870400},"sameBoxes":true,"docH":[1180,1180],"docW":[820,820,820]}
+{"id":"W3 display-hue a finger 0 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger -10 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger 10 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger -18 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger 18 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger -21 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger 21 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger 0 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger -10 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger 10 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger -18 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger 18 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger -21 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger 21 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 T a finger dragged from -18: caught","verdict":"PASS","v":[30,178],"sliderW":728}
+{"id":"W3 T a finger dragged from 18: caught","verdict":"PASS","v":[30,178],"sliderW":728}
+{"id":"W3 T a finger dragged from -30: not caught","verdict":"PASS","v":[30,30],"sliderW":728}
+{"id":"W3 T a finger dragged from 30: not caught","verdict":"PASS","v":[30,30],"sliderW":728}
+{"id":"W3 Tside a finger dragged from -18: caught","verdict":"PASS","v":[30,192],"sliderW":178}
+{"id":"W3 Tside a finger dragged from 18: caught","verdict":"PASS","v":[30,192],"sliderW":178}
+{"id":"W3 Tside a finger dragged from -30: not caught","verdict":"PASS","v":[30,30],"sliderW":178}
+{"id":"W3 Tside a finger dragged from 30: not caught","verdict":"PASS","v":[30,30],"sliderW":178}
+{"id":"W3 P a fingertip of radius 10 dragged from -18","verdict":"RECORD","v":[30,183]}
+{"id":"W3 P a fingertip of radius 10 dragged from 18","verdict":"RECORD","v":[30,183]}
+{"id":"W3 P a fingertip of radius 10 dragged from -30","verdict":"RECORD","v":[30,30]}
+{"id":"W3 P a fingertip of radius 10 dragged from 30","verdict":"RECORD","v":[30,30]}
+{"id":"W3 a plain tap 0 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap -10 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap 10 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap -18 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap 18 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap -21 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap 21 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap -30 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,30],"save":false,"active":"display-hue"}
+{"id":"W3 a plain tap 30 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,30],"save":false,"active":"display-light"}
+{"id":"W3 the hit map down the open card at 85% across (old) — [px from the card's top, what a finger lands on]","verdict":"RECORD","map":[[-1,"dsp-rowbtn"],[45,"label:Colour"],[60,"mfield"],[65,"display-hue"],[86,"dsp-edit"],[107,"label:Brightness"],[122,"mfield"],[127,"display-light"],[148,"dsp-edit"],[169,"acc-acts"],[198,"display-row-142"],[211,"dsp-rowbtn"]]}
+{"id":"W3 the hit map down the open card at 85% across (new) — [px from the card's top, what a finger lands on]","verdict":"RECORD","map":[[-1,"dsp-rowbtn"],[45,"label:Colour"],[53,"display-hue"],[98,"dsp-edit"],[107,"label:Brightness"],[115,"display-light"],[160,"dsp-edit"],[169,"acc-acts"],[198,"display-row-142"],[211,"dsp-rowbtn"]]}
+{"id":"W3 display-hue a finger 0 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger -10 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger 10 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger -18 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger 18 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger -21 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-hue a finger 21 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":30,"v1":314,"handleAt":310,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger 0 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger -10 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger 10 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger -18 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger 18 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger -21 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 display-light a finger 21 from the strip's middle drags it, the handle under the finger","verdict":"PASS","v0":55,"v1":83,"handleAt":309,"fingerAt":310,"save":true}
+{"id":"W3 T a finger dragged from -18: caught","verdict":"PASS","v":[30,178],"sliderW":728}
+{"id":"W3 T a finger dragged from 18: caught","verdict":"PASS","v":[30,178],"sliderW":728}
+{"id":"W3 T a finger dragged from -30: not caught","verdict":"PASS","v":[30,30],"sliderW":728}
+{"id":"W3 T a finger dragged from 30: not caught","verdict":"PASS","v":[30,30],"sliderW":728}
+{"id":"W3 Tside a finger dragged from -18: caught","verdict":"PASS","v":[30,192],"sliderW":178}
+{"id":"W3 Tside a finger dragged from 18: caught","verdict":"PASS","v":[30,192],"sliderW":178}
+{"id":"W3 Tside a finger dragged from -30: not caught","verdict":"PASS","v":[30,30],"sliderW":178}
+{"id":"W3 Tside a finger dragged from 30: not caught","verdict":"PASS","v":[30,30],"sliderW":178}
+{"id":"W3 P a fingertip of radius 10 dragged from -18","verdict":"RECORD","v":[30,183]}
+{"id":"W3 P a fingertip of radius 10 dragged from 18","verdict":"RECORD","v":[30,183]}
+{"id":"W3 P a fingertip of radius 10 dragged from -30","verdict":"RECORD","v":[30,30]}
+{"id":"W3 P a fingertip of radius 10 dragged from 30","verdict":"RECORD","v":[30,30]}
+{"id":"W3 a plain tap 0 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap -10 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap 10 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap -18 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap 18 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap -21 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap 21 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,314],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a plain tap -30 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,30],"save":false,"active":"display-hue"}
+{"id":"W3 a plain tap 30 from Colour's middle, far from the handle","verdict":"RECORD","v":[30,30],"save":false,"active":"display-light"}
+{"id":"W3 the hit map down the open card at 85% across (old) — [px from the card's top, what a finger lands on]","verdict":"RECORD","map":[[-1,"dsp-rowbtn"],[45,"label:Colour"],[60,"mfield"],[65,"display-hue"],[86,"dsp-edit"],[107,"label:Brightness"],[122,"mfield"],[127,"display-light"],[148,"dsp-edit"],[169,"acc-acts"],[198,"display-row-142"],[211,"dsp-rowbtn"]]}
+{"id":"W3 the hit map down the open card at 85% across (new) — [px from the card's top, what a finger lands on]","verdict":"RECORD","map":[[-1,"dsp-rowbtn"],[45,"label:Colour"],[53,"display-hue"],[98,"dsp-edit"],[107,"label:Brightness"],[115,"display-light"],[160,"dsp-edit"],[169,"acc-acts"],[198,"display-row-142"],[211,"dsp-rowbtn"]]}
+{"id":"W3 a tap on the word COLOUR, its top edge","verdict":"RECORD","hue":[30,30],"light":[55,55],"save":false,"active":"display-hue"}
+{"id":"W3 a tap on the word COLOUR, its middle","verdict":"RECORD","hue":[30,314],"light":[55,65],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a tap on the word COLOUR, its bottom edge (inside the 44)","verdict":"RECORD","hue":[30,314],"light":[55,65],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a tap on the word BRIGHTNESS, its top edge","verdict":"RECORD","hue":[30,30],"light":[55,55],"save":false,"active":"display-light"}
+{"id":"W3 a tap on the word BRIGHTNESS, its middle","verdict":"RECORD","hue":[30,30],"light":[55,83],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a tap on the word BRIGHTNESS, its bottom edge (inside the 44)","verdict":"RECORD","hue":[30,30],"light":[55,83],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a tap on between the sliders, 16 under Colour's middle","verdict":"RECORD","hue":[30,314],"light":[55,65],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a tap on between the sliders, 24 under Colour's middle (past its 22)","verdict":"RECORD","hue":[30,314],"light":[55,65],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a tap on the card left of the strip, level with Colour","verdict":"RECORD","hue":[30,0],"light":[55,69],"save":true,"active":"dsp-rowbtn"}
+{"id":"W3 a tap on Save's top edge saves (Save greys, Reset lights), Brightness unmoved, nothing beside moves","verdict":"PASS","save":false,"reset":true,"light":[55,55]}
+{"id":"W3 a tap on Reset's top edge resets (Reset greys), Brightness never slid by it","verdict":"PASS","reset":false,"light":[55,55],"hue":[32,30]}
+{"id":"W4 old: a finger on the strip, slow dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W4 old: a finger 18 above, slow dragged 300 up","verdict":"RECORD","hue":[46,46],"light":[52,52],"save":false,"scrolled":0}
+{"id":"W4 old: a finger 18 below, slow dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W4 old: a finger on the strip, quick flick dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W4 old: a finger 18 above, quick flick dragged 300 up","verdict":"RECORD","hue":[46,46],"light":[52,52],"save":false,"scrolled":0}
+{"id":"W4 old: a finger 18 above, slanted 30° dragged 300 up","verdict":"RECORD","hue":[46,46],"light":[52,52],"save":false,"scrolled":0}
+{"id":"W4 new: a finger on the strip, slow dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W4 new: a finger 18 above, slow dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W4 new: a finger 18 below, slow dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W4 new: a finger on the strip, quick flick dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W4 new: a finger 18 above, quick flick dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W4 new: a finger 18 above, slanted 30° dragged 300 up","verdict":"RECORD","hue":[46,218],"light":[52,67],"save":true,"scrolled":0}
+{"id":"W5 a quick flick of 80 from -18","verdict":"RECORD","moved":129,"settled":129,"handleAt":160,"fingerEnd":160}
+{"id":"W5 a drag from -18 that curls 70 off the strip and back: the handle ends under the finger","verdict":"FAIL","handleAt":160,"fingerEnd":280}
+{"id":"W5 a 600ms hold on the handle's own place at -18, lifted without moving","verdict":"RECORD","v":[30,30],"save":false}
+{"id":"W5 a quick flick of 80 from 0","verdict":"RECORD","moved":129,"settled":129,"handleAt":160,"fingerEnd":160}
+{"id":"W5 a drag from 0 that curls 70 off the strip and back: the handle ends under the finger","verdict":"FAIL","handleAt":160,"fingerEnd":280}
+{"id":"W5 a 600ms hold on the handle's own place at 0, lifted without moving","verdict":"RECORD","v":[30,30],"save":false}
+{"id":"W5 a quick flick of 80 from 18","verdict":"RECORD","moved":129,"settled":129,"handleAt":160,"fingerEnd":160}
+{"id":"W5 a drag from 18 that curls 70 off the strip and back: the handle ends under the finger","verdict":"FAIL","handleAt":160,"fingerEnd":280}
+{"id":"W5 a 600ms hold on the handle's own place at 18, lifted without moving","verdict":"RECORD","v":[30,30],"save":false}
+{"id":"W6 old WebKit P display-hue: the strip and handle as drawn (rows from the element's middle)","verdict":"RECORD","strip":{"top":-7,"bottom":7},"handle":{"top":-10,"bottom":9},"elementH":14}
+{"id":"W6 old WebKit P display-light: the strip and handle as drawn (rows from the element's middle)","verdict":"RECORD","strip":{"top":-7,"bottom":7},"handle":{"top":-10,"bottom":9},"elementH":14}
+{"id":"W6 old WebKit P a tap -18 from Colour's middle, far along the strip","verdict":"RECORD","v":[30,30]}
+{"id":"W6 old WebKit P a tap 18 from Colour's middle, far along the strip","verdict":"RECORD","v":[30,302]}
+{"id":"W6 new WebKit P display-hue: the strip and handle as drawn (rows from the element's middle)","verdict":"RECORD","strip":{"top":-7,"bottom":7},"handle":{"top":-10,"bottom":9},"elementH":44}
+{"id":"W6 WebKit P display-hue: the handle centred on the strip, the strip 14, the handle 20","verdict":"PASS","strip":{"top":-7,"bottom":7},"handle":{"top":-10,"bottom":9}}
+{"id":"W6 new WebKit P display-light: the strip and handle as drawn (rows from the element's middle)","verdict":"RECORD","strip":{"top":-7,"bottom":7},"handle":{"top":-10,"bottom":9},"elementH":44}
+{"id":"W6 WebKit P display-light: the handle centred on the strip, the strip 14, the handle 20","verdict":"PASS","strip":{"top":-7,"bottom":7},"handle":{"top":-10,"bottom":9}}
+{"id":"W6 new WebKit P a tap -18 from Colour's middle, far along the strip","verdict":"RECORD","v":[30,313]}
+{"id":"W6 new WebKit P a tap 18 from Colour's middle, far along the strip","verdict":"RECORD","v":[30,313]}
+{"id":"W7 chromium D: Tab onto Colour then Brightness, the arrows","verdict":"RECORD","focus":["display-hue","display-light"],"arrow":[55,56],"home":0}
+{"id":"W7 chromium DT: Tab onto Colour then Brightness, the arrows","verdict":"RECORD","focus":["display-hue","display-light"],"arrow":[55,56],"home":0}
+{"id":"W7 chromium: the ring on Colour with touch on drawn pixel for pixel as with a mouse only","verdict":"PASS","n":0,"of":47488}
+{"id":"W7 chromium: the ring on Brightness with touch on drawn pixel for pixel as with a mouse only","verdict":"PASS","n":0,"of":47488}
+{"id":"W7 webkit D: Tab onto Colour then Brightness, the arrows","verdict":"RECORD","focus":["display-hue","display-light"],"arrow":[55,56],"home":0}
+{"id":"W7 webkit DT: Tab onto Colour then Brightness, the arrows","verdict":"RECORD","focus":["display-hue","display-light"],"arrow":[55,56],"home":0}
+{"id":"W7 webkit: the ring on Colour with touch on drawn pixel for pixel as with a mouse only","verdict":"PASS","n":0,"of":46144}
+{"id":"W7 webkit: the ring on Brightness with touch on drawn pixel for pixel as with a mouse only","verdict":"PASS","n":0,"of":46144}
+{"id":"W8 mouse-only: the mouse 18 above Colour's strip — its pointer, and a click there","verdict":"RECORD","cursor":"default","v":[30,30]}
+{"id":"W8 touch laptop: the mouse 18 above Colour's strip — its pointer, and a click there","verdict":"RECORD","cursor":"pointer","v":[30,321]}
+{"id":"W10 chromium P: Save with the Colour strip 5 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"moved":0,"active":"display-hue"},"new":{"moved":0,"active":"display-hue"}}
+{"id":"W10 chromium P: Save with the Colour strip 14 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"moved":0,"active":"display-hue"},"new":{"moved":0,"active":"display-hue"}}
+{"id":"W10 webkit P: Save with the Colour strip 5 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"moved":0,"active":"display-hue"},"new":{"moved":0,"active":"display-hue"}}
+{"id":"W10 webkit P: Save with the Colour strip 14 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"moved":0,"active":"display-hue"},"new":{"moved":0,"active":"display-hue"}}
+{"id":"W10 chromium T: Save with the Colour strip 5 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"moved":0,"active":"display-hue"},"new":{"moved":0,"active":"display-hue"}}
+{"id":"W10 chromium T: Save with the Colour strip 14 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"moved":0,"active":"display-hue"},"new":{"moved":0,"active":"display-hue"}}
+{"id":"W9 slid by a finger 18 above Colour and 18 below Brightness, then Save: saved, Save greyed, the keys on Colour","verdict":"PASS","slid":"rgb(159, 180, 249)","st":{"save":false,"reset":true,"active":"display-hue"}}
+{"id":"W9 the bell (or the preview) wears the saved colour","verdict":"RECORD","num":"142","bellNum":null,"slid":"rgb(159, 180, 249)"}
+{"id":"W9 Reset: the starting colour at once, Reset greyed","verdict":"FAIL","reset":null,"save":null}
+{"id":"W9 ‹ and back into Display","verdict":"RECORD","rows":["142","149"],"errs":[]}
+{"id":"W9 no page errors through the round","verdict":"PASS","errs":[]}
+{"id":"W4 old: a finger on the strip, slow dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":285}
+{"id":"W4 old: a finger 18 above, slow dragged 300 up","verdict":"RECORD","hue":[46,46],"light":[52,52],"save":false,"scrolled":285}
+{"id":"W4 old: a finger 18 below, slow dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":285}
+{"id":"W4 old: a finger on the strip, quick flick dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":285}
+{"id":"W4 old: a finger 18 above, quick flick dragged 300 up","verdict":"RECORD","hue":[46,46],"light":[52,52],"save":false,"scrolled":285}
+{"id":"W4 old: a finger 18 above, slanted 30° dragged 300 up","verdict":"RECORD","hue":[46,46],"light":[52,52],"save":false,"scrolled":287}
+{"id":"W4 new: a finger on the strip, slow dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":285}
+{"id":"W4 new: a finger 18 above, slow dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":285}
+{"id":"W4 new: a finger 18 below, slow dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":285}
+{"id":"W4 new: a finger on the strip, quick flick dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":285}
+{"id":"W4 new: a finger 18 above, quick flick dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":285}
+{"id":"W4 new: a finger 18 above, slanted 30° dragged 300 up","verdict":"RECORD","hue":[46,217],"light":[52,66],"save":true,"scrolled":287}
+{"id":"W5b from 0: a drag whose first move is mostly upward (curl), and one that starts sideways then wanders up","verdict":"RECORD","old":{"curl":[80,200],"wander":[200,201]},"new":{"curl":[80,200],"wander":[200,201]}}
+{"id":"W5b from -18: a drag whose first move is mostly upward (curl), and one that starts sideways then wanders up","verdict":"RECORD","old":{"curl":[80,200],"wander":[200,80]},"new":{"curl":[80,200],"wander":[200,201]}}
+{"id":"W10 chromium Pside: Save with the Colour strip 5 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"reached":5,"moved":0,"active":"display-hue"},"new":{"reached":5,"moved":0,"active":"display-hue"}}
+{"id":"W10 chromium Pside: Save with the Colour strip 14 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"reached":14,"moved":0,"active":"display-hue"},"new":{"reached":14,"moved":0,"active":"display-hue"}}
+{"id":"W10 webkit Pside: Save with the Colour strip 5 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"reached":6,"moved":0,"active":"display-hue"},"new":{"reached":6,"moved":0,"active":"display-hue"}}
+{"id":"W10 webkit Pside: Save with the Colour strip 14 under the top bar — the page moves as it did before the change","verdict":"PASS","old":{"reached":15,"moved":0,"active":"display-hue"},"new":{"reached":15,"moved":0,"active":"display-hue"}}
+{"id":"W9 slid by a finger 18 above Colour and 18 below Brightness, then Save: saved, Save greyed, the keys on Colour","verdict":"PASS","slid":"rgb(159, 180, 249)","st":{"save":false,"reset":true,"active":"display-hue"}}
+{"id":"W9 the real bell wears the saved colour (its Show button for that squadron)","verdict":"RECORD","num":"142","bellId":"notifyBell","bellNum":"rgba(59, 198, 232, 0.16) / rgb(59, 198, 232) / rgba(59, 198, 232, 0.6)","slid":"rgb(159, 180, 249)"}
+{"id":"W9 Reset: the starting colour at once, Reset greyed","verdict":"PASS","reset":false,"save":false}
+{"id":"W9 ‹ and back into Display","verdict":"RECORD","rows":["142","149"],"errs":[]}
+{"id":"W9 no page errors through the round","verdict":"PASS","errs":[]}

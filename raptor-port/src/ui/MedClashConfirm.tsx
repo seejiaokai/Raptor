@@ -33,12 +33,13 @@
    resolve through medKeptSegments / mintMedSegments / the newMedTrimPlan
    keepTail list (ui/inputedit.tsx). Reuses the upconf-* recipe: one visual
    language for the two medical confirms. */
-import { useEffect, useState, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { medTailBeyond } from '../engine/medical'
 import { dateOrd } from '../engine/inputs'
 import { fmtDay } from './inputedit'
 import { clickedSurround } from './outside'
-import { useSheetFocus } from './sheetfocus'
+import { useSheet } from './sheetfocus'
+import { useNoTextUndoBehind } from './AskCard'
 
 export function MedClashConfirm({ who, newType, span, clashes, aOrd, bOrd, onSave, onCancel }: {
   who: string
@@ -50,6 +51,9 @@ export function MedClashConfirm({ who, newType, span, clashes, aOrd, bOrd, onSav
   onSave: (choices: string[], keepTail: any[]) => void
   onCancel: () => void
 }) {
+  /* the text-undo keys held while it stands, wherever it opens — the Input window's question, or the medical move's over any
+     page (MedMoveConfirm.tsx): G1-fix5 item 8, as OilConfirm.tsx says; it has no box to type in */
+  useNoTextUndoBehind(true)
   /* keyed by clash index — the forced who-holds-them choice, unset until picked */
   const [choice, setChoice] = useState<Record<number, 'new' | 'old'>>({})
   /* keyed by clash index — the leftover's Remove/Keep, DEFAULT 'remove' (unset reads as remove) */
@@ -72,21 +76,14 @@ export function MedClashConfirm({ who, newType, span, clashes, aOrd, bOrd, onSav
   /* the leftover span past the new entry, only when the new entry takes the days */
   const leftover = (c: any, i: number) => choiceOf(i) === 'new' ? medTailBeyond(c.row, bOrd) : null
   const tailLabel = (c: any, tl: any) => day(tl.startOrd) + (tl.endOrd > tl.startOrd ? ' – ' + day(tl.endOrd) : '')
-  /* its own Escape = cancel THIS sheet only; a parent dialog's handler
-     branches on the sheet being open (the upchit sheet's idiom) */
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onCancel() } }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  })
   const save = () => onSave(
     clashes.map((_: any, i: number) => choiceOf(i)),
     /* the rows the filer chose to KEEP the tail for — everything else has its
        leftover removed (the default), so keepTail carries only the exceptions */
     clashes.filter((c: any, i: number) => leftover(c, i) && (tail[i] || 'remove') === 'keep').map((c: any) => c.row))
-  /* the sheet takes the keyboard when it opens (W12 — ui/sheetfocus.ts) */
+  /* the sheet takes the keyboard when it opens, and Escape cancels it alone (ui/sheetfocus.ts) */
   const boxRef = useRef<HTMLDivElement>(null)
-  useSheetFocus(boxRef)
+  useSheet(boxRef, true, onCancel)
   return (
     /* role="presentation": the shade is nothing a screen reader should name; the sheet's ✕ and buttons take the keys */
     <div className="airpop upconf-pop" data-testid="medclash" role="presentation"

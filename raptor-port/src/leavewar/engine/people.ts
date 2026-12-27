@@ -364,6 +364,12 @@ export function gapBeforeCurrent(p: Person, date: string): boolean {
   const last = p.past && p.past.length ? p.past[p.past.length - 1] : null
   return !!last && p.from !== null && date > last.to && date < p.from
 }
+/* A DAY BETWEEN TWO OF HIS STINTS — any gap, the one before the current stint or an earlier one: he had left and was not
+   yet back, so a member bids on none of them (D320). Never a day before his first stint nor one after his last: leave
+   may still be asked for there. */
+export function betweenStints(p: Person, date: string): boolean {
+  return !!p.past && p.past.length > 0 && p.from !== null && date > p.past[0].to && date < p.from && stintAt(p, date) === null
+}
 /* WHICH POSTING SHEET A TAP ON HIS DAY OPENS (D320, [ONE-DOOR] round 1 — Fable F2 / Astra 1): one body for the grid's
    routing and its pinned sheet. A day in ANY stint is an ordinary day (no posting sheet). With one stint, as before: a
    day before his post-in opens the Post in sheet, a day after his post-out the Post out sheet. With earlier stints:

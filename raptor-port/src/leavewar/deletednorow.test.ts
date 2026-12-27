@@ -21,11 +21,13 @@ import { initStore as raptorInitStore, notify as raptorNotify, resetSession, wri
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { addRosterPerson } from '../state/roster-add'
 import { deletePerson } from '../state/person-delete'
+import { setLeaveRemarks } from '../ui/inputedit'
 import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo, undoState } from '../undo'
+import { WHOM, act, redoOver } from '../test-support/by-whom'
 import { _resetTimeline } from '../undo/timeline'
 import {
-  changeAbsenceById, decideRequests, getState, initStore as lwInitStore, lwHistInit, moveCells, placeApproved, recordsAt, setBidStates, setCell, setPeople, setShowSans, type DecideLine,
+  changeAbsenceById, decideRequests, getState, initStore as lwInitStore, lwHistInit, moveCells, placeApproved, recordsAt, setBidStates, setCell, setPeople, setShowSans, warPress, type DecideLine,
 } from './state/store'
 import type { RequestRec } from './engine'
 import { memoryBackend } from './state/storage'
@@ -56,6 +58,8 @@ const addIncoming = (cs: string, postIn = '2026-07-20'): string => {
   return Object.keys(PEOPLE).find(k => (PEOPLE as any)[k].cs === cs && !(PEOPLE as any)[k].deleted)!
 }
 
+/* (since his D4590 a test whose man is deleted or posted out between the Undo and the Redo runs both ways: by another admin, the Redo judged as before; by himself,
+   his own change has ended it) */
 beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); PEOPLE0 = JSON.stringify(PEOPLE) })
 afterAll(() => { vi.useRealTimers(); storeBackend.impl = null })
 beforeEach(() => {
@@ -156,14 +160,15 @@ describe('the date rule is not reached by the delete mark (D1447 R20, the reader
 })
 
 describe('Undo and Redo never put back an approval for a man since deleted (S1-6)', () => {
-  it('(a) approve, Undo, delete him, Redo: refused — no leave written', () => {
+  it.each(WHOM)('(a) approve, Undo, delete him, Redo: refused — no leave written — %s', who => {
     const id = addIncoming('Inco')
     setCell(id, PAST, 'LL')
     expect(decideRequests([line(id, PAST, 'approved')])[0]!.kind).toBe('done')
     expect(warLeave(id)).toHaveLength(1)
     expect(globalUndo().ok).toBe(true)
     expect(warLeave(id)).toHaveLength(0)
-    expect(deletePerson(id)).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson(id)).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(warLeave(id), 'the Redo wrote no leave for a man deleted').toHaveLength(0)
     expect(req(id, PAST).state, 'his bid is still pending').toBe('pending')
@@ -196,14 +201,15 @@ describe('Undo and Redo never put back an approval for a man since deleted (S1-6
    his past kept when a Redo puts it back after his delete (D299, D321: leave may still be added on a deleted man's past
    days); only the war's approval of his leftover bid is refused (R21) */
 describe('a Redo of an Inputs-page leave that replaced his bid still comes back after his delete', () => {
-  it('filed over his pending bid, Undo, delete him, Redo: his leave is back, the war never approved it', () => {
+  it.each(WHOM)('filed over his pending bid, Undo, delete him, Redo: his leave is back, the war never approved it — %s', who => {
     const id = addIncoming('Filed')
     setCell(id, PAST, 'LL')
     const row = { iid: 'dn-in-1', person: id, type: 'LL', date: 'Jul 10', yr: 2026, allday: true, remarks: '', mod: '2026-07-01', by: 'stiff', at: 1 }
     expect(writeInputs(() => { INPUTS.push(row) })).toBe(true)
     expect(recordsAt(id, PAST).some(r => r.kind === 'request'), 'the filing replaced his bid').toBe(false)
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson(id)).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson(id)).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(INPUTS.some((r: any) => r.iid === 'dn-in-1'), 'his leave filed on the Inputs page is back').toBe(true)
   })
@@ -223,48 +229,53 @@ describe('the reader’s finding 1: Redo of an Auto-approve placement after his 
     placeApproved([{ personId: id, date: PAST }], 'LL')
     expect(warLeave(id)).toHaveLength(0)
   })
-  it('the bid window, a man never arrived: placed approved, Undo, delete him, Redo — no approved leave', () => {
+  it.each(WHOM)('the bid window, a man never arrived: placed approved, Undo, delete him, Redo — no approved leave — %s', who => {
     const id = addIncoming('Newby')
     expect(placeApproved([{ personId: id, date: PAST }], 'LL').approved).toBe(1)
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson(id)).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson(id)).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     /* the step is passed over for good, so Redo is not offered (the walk's "Redo offered false") — the timeline's dead-step
        ask is handed the step itself, whose module tells a war step from an Inputs-page one */
     expect(undoState().canRedo, 'Redo not offered').toBe(false)
     globalRedo()
     expect(warLeave(id), 'the Redo wrote no approved leave').toHaveLength(0)
   })
-  it('the bid window, a man who had arrived (Ranger): the same', () => {
+  it.each(WHOM)('the bid window, a man who had arrived (Ranger): the same — %s', who => {
     expect(placeApproved([{ personId: 'bane', date: PAST }], 'LL').approved).toBe(1)
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson('bane')).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson('bane')).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(warOn('bane', 'Jul 10')).toHaveLength(0)
   })
-  it('the drag window: two days of one man placed approved at once, Undo, delete him, Redo — none written', () => {
+  it.each(WHOM)('the drag window: two days of one man placed approved at once, Undo, delete him, Redo — none written — %s', who => {
     const id = addIncoming('Newby')
     expect(placeApproved([{ personId: id, date: '2026-07-09' }, { personId: id, date: PAST }], 'LL').approved).toBe(2)
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson(id)).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson(id)).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(warLeave(id)).toHaveLength(0)
   })
-  it('placed approved over his pending bid already there: Undo, delete, Redo — none written', () => {
+  it.each(WHOM)('placed approved over his pending bid already there: Undo, delete, Redo — none written — %s', who => {
     const id = addIncoming('Newbz')
     setCell(id, PAST, 'LL')
     expect(placeApproved([{ personId: id, date: PAST }], 'LL').approved).toBe(1)
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson(id)).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson(id)).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(warLeave(id)).toHaveLength(0)
   })
-  it('an approval that EXTENDS his leave (the day beside approved leave): Undo, delete, Redo — the leave stays one day', () => {
+  it.each(WHOM)('an approval that EXTENDS his leave (the day beside approved leave): Undo, delete, Redo — the leave stays one day — %s', who => {
     const id = addIncoming('Ext')
     setCell(id, PAST, 'LL'); setCell(id, '2026-07-11', 'LL')
     expect(decideRequests([line(id, PAST, 'approved')])[0]!.kind).toBe('done')
     expect(decideRequests([line(id, '2026-07-11', 'approved')])[0]!.kind).toBe('done')
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson(id)).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson(id)).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(warLeave(id).map((r: any) => [r.date, r.endDate ?? r.date]), 'only the first day approved').toEqual([['Jul 10', 'Jul 10']])
   })
@@ -289,14 +300,15 @@ describe('the reader’s finding 1: Redo of an Auto-approve placement after his 
     expect(globalUndo().ok).toBe(true)
     expect(warLeave(id), 'the Undo of a delete puts his past back').toHaveLength(1)
   })
-  it('his approved leave deleted on the war, Undo, then he is deleted, Redo: the delete goes through (no leave added)', () => {
+  it.each(WHOM)('his approved leave deleted on the war, Undo, then he is deleted, Redo: the delete goes through (no leave added) — %s', who => {
     const id = addIncoming('Gone')
     setCell(id, PAST, 'LL')
     decideRequests([line(id, PAST, 'approved')])
     const iid = String(warLeave(id)[0].iid)
     expect(changeAbsenceById(id, PAST, iid, 'removed')).toBeNull()
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson(id)).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson(id)).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     expect(globalRedo().ok).toBe(true)
     expect(warLeave(id)).toHaveLength(0)
   })
@@ -309,11 +321,12 @@ describe('the reader’s finding 2: a Delete POSTING that has run — the restor
     postRun()
     expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
   })
-  it('approved, Undo, the posting runs, Redo: the approval of his day before the date goes back', () => {
+  it.each(WHOM)('approved, Undo, the posting runs, Redo: the approval of his day before the date goes back — %s', who => {
     setCell('bane', PAST, 'LL')
     expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
     expect(globalUndo().ok).toBe(true)
-    postRun()
+    act(who, () => { postRun() })
+    if (redoOver(who)) return
     expect(globalRedo().ok).toBe(true)
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 10')).toBe(true)
   })
@@ -325,10 +338,11 @@ describe('the reader’s finding 2: a Delete POSTING that has run — the restor
     expect(globalUndo().ok).toBe(true)
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 10')).toBe(true)
   })
-  it('placed approved, Undo, the posting runs, Redo: his day before the date is approved again', () => {
+  it.each(WHOM)('placed approved, Undo, the posting runs, Redo: his day before the date is approved again — %s', who => {
     expect(placeApproved([{ personId: 'bane', date: PAST }], 'LL').approved).toBe(1)
     expect(globalUndo().ok).toBe(true)
-    postRun()
+    act(who, () => { postRun() })
+    if (redoOver(who)) return
     expect(globalRedo().ok).toBe(true)
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 10')).toBe(true)
   })
@@ -339,6 +353,61 @@ describe('the reader’s finding 2: a Delete POSTING that has run — the restor
    posting's date up to then (13, 14 Jul) keep their records — the live door refuses them ("He posted out on 12 Jul: refuse or
    delete it"), and the restore must too. Finding 2: an admin's lengthening of his war-approved leave on the Inputs page keeps
    the war's mark, so a Redo of it after his delete is no approval — the live edit is allowed (D321 (10)). */
+describe('D4242 — Undo after deletion tests the hours approved', () => {
+  const late = () => {
+    expect(postOut('bane', '2026-07-12', 'delete')).toBe(true)
+    runPoOutcomes()
+    raptorNotify()
+    expect(PEOPLE.bane.deletedFrom).toBe('2026-07-15')
+  }
+
+  it.each([PAST2, PAST])('T-A6 removes the bid and restores the approved half’s remark on %s', date => {
+    expect(setCell('bane', date, 'LL*', { remarks: 'Trip' })).toBe(true)
+    expect(decideRequests([line('bane', date, 'approved')])[0]?.kind).toBe('done')
+    const original = structuredClone(warLeave('bane'))
+    expect(original).toMatchObject([{ remarks: 'Trip' }])
+    const press = warPress('lw.edit', () => {
+      const placed = setCell('bane', date, '*LL')
+      const changed = setLeaveRemarks(warLeave('bane')[0], 'Wedding', 'bane')
+      return { placed, changed }
+    })
+    expect(press).toEqual({ saved: true, out: { placed: true, changed: true } })
+    if (date === PAST2) late()
+    else {
+      expect(deletePerson('bane')).toBeNull()
+      raptorNotify()
+    }
+    expect(PEOPLE.bane.deleted).toBe(true)
+    expect(warLeave('bane')).toMatchObject([{ remarks: 'Wedding' }])
+    expect(req('bane', date)).toMatchObject({ code: '*LL', state: 'pending' })
+    const undo = globalUndo()
+    expect(undo.ok, undo.reason).toBe(true)
+    expect(recordsAt('bane', date)).toEqual([])
+    expect(warLeave('bane')).toEqual(original)
+  })
+
+  it.each([false, true])('T-A7 a late Delete still stops Undo restoring the afternoon (morning approved in exchange %s)', swap => {
+    expect(setCell('bane', PAST2, 'LL*')).toBe(true)
+    const [pm] = decideRequests([line('bane', PAST2, 'approved')])
+    if (pm?.kind !== 'done') throw Error('PM was not approved')
+    const decisions: DecideLine[] = []
+    if (swap) {
+      expect(setCell('bane', PAST2, '*LL')).toBe(true)
+      decisions.push(line('bane', PAST2, 'approved'))
+    }
+    decisions.push({ personId: 'bane', to: 'pending', parts: pm.parts })
+    expect(decideRequests(decisions).map(r => r.kind)).toEqual(swap ? ['done', 'done'] : ['done'])
+    late()
+    const leave = structuredClone(warLeave('bane'))
+    expect(leave).toHaveLength(swap ? 1 : 0)
+    const bid = structuredClone(req('bane', PAST2))
+    expect(bid).toMatchObject({ code: 'LL*', state: 'pending' })
+    expect(globalUndo().ok).toBe(false)
+    expect(warLeave('bane')).toEqual(leave)
+    expect(req('bane', PAST2)).toEqual(bid)
+  })
+})
+
 describe('the narrow read’s finding 1: a Delete posting run late — the days between its date and the day it ran', () => {
   const GAP = '2026-07-13'
   const postLate = () => { expect(postOut('bane', '2026-07-12', 'delete')).toBe(true); runPoOutcomes(); raptorNotify(); expect((PEOPLE as any).bane.deletedFrom).toBe('2026-07-15') }
@@ -351,21 +420,23 @@ describe('the narrow read’s finding 1: a Delete posting run late — the days 
   })
   /* the posting's own date is the first day refused (D1447 R20, "from his posting-out date on"), the day before it approves:
      the live door and the restore read that first day from one place (sync.ts postingOutFrom) */
-  it('the posting’s own date, 12 Jul: refused live and on Redo; 11 Jul approves', () => {
+  it.each(WHOM)('the posting’s own date, 12 Jul: refused live and on Redo; 11 Jul approves — %s', who => {
     setCell('bane', '2026-07-12', 'LL'); setCell('bane', '2026-07-11', 'LL')
     expect(decideRequests([line('bane', '2026-07-12', 'approved')])[0]!.kind).toBe('done')
     expect(globalUndo().ok).toBe(true)
-    postLate()
+    act(who, () => { postLate() })
+    if (redoOver(who)) return
     globalRedo()
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 12'), 'the Redo wrote no leave on the posting’s date').toBe(false)
     expect(decideRequests([line('bane', '2026-07-12', 'approved')])[0]).toEqual({ kind: 'refused', why: 'He posted out on 12 Jul: refuse or delete it' })
     expect(decideRequests([line('bane', '2026-07-11', 'approved')])[0]!.kind).toBe('done')
   })
-  it('Redo of an approval of his 13 Jul after the posting ran: refused', () => {
+  it.each(WHOM)('Redo of an approval of his 13 Jul after the posting ran: refused — %s', who => {
     setCell('bane', GAP, 'LL')
     expect(decideRequests([line('bane', GAP, 'approved')])[0]!.kind).toBe('done')
     expect(globalUndo().ok).toBe(true)
-    postLate()
+    act(who, () => { postLate() })
+    if (redoOver(who)) return
     globalRedo()
     expect(onGap()).toBe(false)
   })
@@ -397,18 +468,20 @@ describe('the narrow read’s finding 1: a Delete posting run late — the days 
     expect(globalRedo().ok, 'the Redo of the approval').toBe(true)
     expect(span()).toEqual([['Jul 11', 'Jul 12']])
   })
-  it('Redo of a place-and-approve on his 13 Jul: refused', () => {
+  it.each(WHOM)('Redo of a place-and-approve on his 13 Jul: refused — %s', who => {
     expect(placeApproved([{ personId: 'bane', date: GAP }], 'LL').approved).toBe(1)
     expect(globalUndo().ok).toBe(true)
-    postLate()
+    act(who, () => { postLate() })
+    if (redoOver(who)) return
     globalRedo()
     expect(onGap()).toBe(false)
   })
-  it('Redo of an approval of his 10 Jul, before the posting’s date, after it ran late: goes back', () => {
+  it.each(WHOM)('Redo of an approval of his 10 Jul, before the posting’s date, after it ran late: goes back — %s', who => {
     setCell('bane', PAST, 'LL')
     expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
     expect(globalUndo().ok).toBe(true)
-    postLate()
+    act(who, () => { postLate() })
+    if (redoOver(who)) return
     expect(globalRedo().ok).toBe(true)
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 10')).toBe(true)
   })
@@ -421,11 +494,12 @@ describe('the narrow read’s finding 2: an Inputs-page edit of his war-approved
     expect(deletePerson('bane')).toBeNull(); raptorNotify()
     expect(writeInputs(() => { row.endDate = 'Jul 11' })).toBe(true)
   })
-  it('lengthened on the Inputs page, Undo, he is deleted, Redo: the lengthening is back', () => {
+  it.each(WHOM)('lengthened on the Inputs page, Undo, he is deleted, Redo: the lengthening is back — %s', who => {
     const row = approved10()
     expect(writeInputs(() => { row.endDate = 'Jul 11' })).toBe(true)
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson('bane')).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson('bane')).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     expect(globalRedo().ok).toBe(true)
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 10' && r.endDate === 'Jul 11')).toBe(true)
   })
@@ -438,18 +512,20 @@ describe('the narrow read’s finding 2: an Inputs-page edit of his war-approved
     expect(globalUndo().ok).toBe(true)
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 10' && r.endDate === 'Jul 11')).toBe(true)
   })
-  it('a remarks edit on the Inputs page, Undo, he is deleted, Redo: goes through', () => {
+  it.each(WHOM)('a remarks edit on the Inputs page, Undo, he is deleted, Redo: goes through — %s', who => {
     const row = approved10()
     expect(writeInputs(() => { row.remarks = 'Bali' })).toBe(true)
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson('bane')).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson('bane')).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     expect(globalRedo().ok).toBe(true)
   })
-  it('a war move of his approved leave, Undo, he is deleted, Redo: goes through (adds no days)', () => {
+  it.each(WHOM)('a war move of his approved leave, Undo, he is deleted, Redo: goes through (adds no days) — %s', who => {
     approved10()
     expect(moveCells([{ personId: 'bane', date: PAST }], -1)).toBeTruthy()
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson('bane')).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson('bane')).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     expect(globalRedo().ok).toBe(true)
   })
 })
@@ -463,19 +539,36 @@ describe('the narrow read’s finding 2: an Inputs-page edit of his war-approved
 describe('the second narrow read’s finding A: a war move across the posting’s date', () => {
   const postLate = () => { expect(postOut('bane', '2026-07-12', 'delete')).toBe(true); runPoOutcomes(); raptorNotify(); expect((PEOPLE as any).bane.deletedFrom).toBe('2026-07-15') }
   const on = (d: string) => warLeave('bane').some((r: any) => r.date === d)
+  it.each(WHOM)('D1545 D4069 — Redo carries approved leave onto the refused 13 Jul after the posting ran late — %s', who => {
+    setCell('bane', PAST, 'LL')
+    expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
+    setCell('bane', PAST2, 'OL')
+    expect(decideRequests([line('bane', PAST2, 'refused')])[0]!.kind).toBe('done')
+    expect(moveCells([{ personId: 'bane', date: PAST }], 3)).toBe('moved')
+    expect(globalUndo().ok).toBe(true)
+    expect(req('bane', PAST2).state).toBe('refused')
+    act(who, () => { postLate() })
+    if (redoOver(who)) return
+    expect(undoState().canRedo).toBe(true)
+    expect(globalRedo().ok).toBe(true)
+    expect(on('Jul 13')).toBe(true)
+    expect(on('Jul 10')).toBe(false)
+    expect(recordsAt('bane', PAST2)).toEqual([])
+  })
   it('the live door, for comparison: after the posting ran late, his approved 10 Jul moves to 13 Jul', () => {
     setCell('bane', PAST, 'LL'); expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
     postLate()
     expect(moveCells([{ personId: 'bane', date: PAST }], 3)).toBeTruthy()
     expect(on('Jul 13')).toBe(true)
   })
-  it('moved 10 → 13 Jul, Undo, the posting runs late, Redo: the move goes back — not refused, not passed over', () => {
+  it.each(WHOM)('moved 10 → 13 Jul, Undo, the posting runs late, Redo: the move goes back — not refused, not passed over — %s', who => {
     setCell('bane', PAST, 'LL'); expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
     expect(moveCells([{ personId: 'bane', date: PAST }], 3)).toBeTruthy()
     expect(on('Jul 13')).toBe(true)
     expect(globalUndo().ok).toBe(true)
     expect(on('Jul 10')).toBe(true)
-    postLate()
+    act(who, () => { postLate() })
+    if (redoOver(who)) return
     expect(undoState().canRedo, 'Redo still offered').toBe(true)
     expect(globalRedo().ok, 'the Redo of the move').toBe(true)
     expect(on('Jul 13')).toBe(true)
@@ -487,7 +580,7 @@ describe('the second narrow read’s finding A: a war move across the posting’
    before — so one step approving his refused morning and sending back his approved afternoon of the SAME day left the day
    held both before and after, and the Redo passed. It asks what time of the day the step adds (inputWindow's half). */
 describe('[LW-DELETED-REDO-NETSUM] — the same day’s two halves', () => {
-  it('one war step approving his 13 Jul morning and sending back his 13 Jul afternoon, Undo, the posting runs late, Redo: refused', () => {
+  it.each(WHOM)('one war step approving his 13 Jul morning and sending back his 13 Jul afternoon, Undo, the posting runs late, Redo: refused — %s', who => {
     setCell('bane', PAST2, 'LL*')
     const [a] = decideRequests([line('bane', PAST2, 'approved')])
     expect(a!.kind).toBe('done')
@@ -498,7 +591,8 @@ describe('[LW-DELETED-REDO-NETSUM] — the same day’s two halves', () => {
     expect(am(), 'the morning approved').toBe(true)
     expect(globalUndo().ok).toBe(true)
     expect(am()).toBe(false)
-    expect(postOut('bane', '2026-07-12', 'delete')).toBe(true); runPoOutcomes(); raptorNotify()
+    act(who, () => { expect(postOut('bane', '2026-07-12', 'delete')).toBe(true); runPoOutcomes(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(am(), 'no approval of his refused morning written').toBe(false)
   })
@@ -518,11 +612,12 @@ describe('[LW-DELETED-REDO-NETSUM] — a move is no approval, even where a bid l
     expect(on('Jul 12'), 'his approved leave on 12 Jul').toBe(true)
     expect(req('bane', '2026-07-13').state, 'his bid carried to 13 Jul').toBe('pending')
   }
-  it('his approved 11 Jul and pending 12 Jul slid one day, Undo, the posting runs late, Redo: the move goes back', () => {
+  it.each(WHOM)('his approved 11 Jul and pending 12 Jul slid one day, Undo, the posting runs late, Redo: the move goes back — %s', who => {
     block()
     expect(globalUndo().ok).toBe(true)
     expect(on('Jul 11')).toBe(true)
-    postLate()
+    act(who, () => { postLate() })
+    if (redoOver(who)) return
     expect(globalRedo().ok, 'the Redo of the move').toBe(true)
     expect(on('Jul 12')).toBe(true)
     expect(req('bane', '2026-07-13').state).toBe('pending')
@@ -530,7 +625,7 @@ describe('[LW-DELETED-REDO-NETSUM] — a move is no approval, even where a bid l
 })
 
 describe('the second narrow read’s finding B: an Inputs-page lengthening over his own pending bid', () => {
-  it('lengthened 10 → 10–11 Jul over his pending 11 Jul bid, Undo, he is deleted, Redo: the lengthening is back', () => {
+  it.each(WHOM)('lengthened 10 → 10–11 Jul over his pending 11 Jul bid, Undo, he is deleted, Redo: the lengthening is back — %s', who => {
     setCell('bane', PAST, 'LL'); expect(decideRequests([line('bane', PAST, 'approved')])[0]!.kind).toBe('done')
     expect(setCell('bane', '2026-07-11', 'LL')).toBe(true)
     expect(req('bane', '2026-07-11').state).toBe('pending')
@@ -538,7 +633,8 @@ describe('the second narrow read’s finding B: an Inputs-page lengthening over 
     expect(writeInputs(() => { row.endDate = 'Jul 11' })).toBe(true)
     expect(recordsAt('bane', '2026-07-11').some(r => r.kind === 'request'), 'the inputs door took his bid').toBe(false)
     expect(globalUndo().ok).toBe(true)
-    expect(deletePerson('bane')).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson('bane')).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     expect(undoState().canRedo, 'Redo still offered').toBe(true)
     expect(globalRedo().ok, 'the Redo of the lengthening').toBe(true)
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 10' && r.endDate === 'Jul 11')).toBe(true)
@@ -557,14 +653,15 @@ describe('the second narrow read’s finding B: an Inputs-page lengthening over 
 describe('the security read’s older leads', () => {
   /* (a) the restore check's last test asked only an input's START against his cutoff: an input that starts before it and
      runs past it, put back by Undo / Redo after his delete, put him back on days from his cutoff */
-  it('an input of his lengthened past his cutoff, Undo, he is deleted, Redo: refused — he is not put back on his days from it', () => {
+  it.each(WHOM)('an input of his lengthened past his cutoff, Undo, he is deleted, Redo: refused — he is not put back on his days from it — %s', who => {
     const row = { iid: 'dn-in-span', person: 'bane', type: 'LL', date: 'Jul 10', yr: 2026, allday: true, remarks: '', mod: '2026-07-01', by: 'stiff', at: 1 }
     expect(writeInputs(() => { INPUTS.push(row as any) })).toBe(true)
     const r = () => INPUTS.find((x: any) => x.iid === 'dn-in-span') as any
     expect(writeInputs(() => { r().endDate = 'Jul 20' })).toBe(true)
     expect(globalUndo().ok).toBe(true)
     expect(r().endDate).toBeUndefined()
-    expect(deletePerson('bane')).toBeNull(); raptorNotify()
+    act(who, () => { expect(deletePerson('bane')).toBeNull(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(r().endDate, 'his input still ends where it did, before his cutoff of 15 Jul').toBeUndefined()
   })
@@ -574,14 +671,15 @@ describe('the security read’s older leads', () => {
      ([LW-DELETED-REDO-NETSUM]): a war step's Redo is refused, too, when it takes a request of his off a day from the first
      refused day and writes his war-approved leave on that same day — an approval of that day, whatever else the step did
      (state/person-delete.ts replaysApproval) */
-  it('one war step approving his refused 13 Jul and sending back his 10 Jul, Undo, the posting runs late, Redo: refused ([LW-DELETED-REDO-NETSUM])', () => {
+  it.each(WHOM)('one war step approving his refused 13 Jul and sending back his 10 Jul, Undo, the posting runs late, Redo: refused ([LW-DELETED-REDO-NETSUM]) — %s', who => {
     setCell('bane', PAST, 'LL'); setCell('bane', '2026-07-13', 'LL')
     const [a] = decideRequests([line('bane', PAST, 'approved')])
     expect(a!.kind).toBe('done')
     const out = decideRequests([line('bane', '2026-07-13', 'approved'), { personId: 'bane', to: 'pending', parts: (a as any).parts }])
     expect(out.map(o => o.kind)).toEqual(['done', 'done'])
     expect(globalUndo().ok).toBe(true)
-    expect(postOut('bane', '2026-07-12', 'delete')).toBe(true); runPoOutcomes(); raptorNotify()
+    act(who, () => { expect(postOut('bane', '2026-07-12', 'delete')).toBe(true); runPoOutcomes(); raptorNotify() })
+    if (redoOver(who)) return
     globalRedo()
     expect(warLeave('bane').some((r: any) => r.date === 'Jul 13'), 'no approval written on a day the posting refuses').toBe(false)
   })

@@ -1,0 +1,45 @@
+import * as K from '../kr-d-lib.mjs'
+import { observe, tagBtn } from './wb-lib.mjs'
+const { say, sleep, pressAt, vis } = K
+const J = x => JSON.stringify(x)
+const s = await K.open('base', { path: '/?savefail' })
+await K.signIn(s, 'ad2')
+const { page } = s
+await K.go(s, 'inputs'); await sleep(800)
+await pressAt(s, await tagBtn(page, '^List$', 'list'), 800)
+await pressAt(s, '#inNew', 900)
+await pressAt(s, await tagBtn(page, '^14$', 'd14'), 400)
+await pressAt(s, '#inpEditRmk', 200); await page.keyboard.type('wb W34 first', { delay: 20 })
+await pressAt(s, await tagBtn(page, '^Add$', 'add'), 1500)
+await pressAt(s, await tagBtn(page, '^No document$', 'nodoc'), 1800)
+say('set-up Not saved', J((await observe(page)).band))
+const win = () => page.evaluate(() => { const e = document.getElementById('inpEditRmk'); return e && e.getBoundingClientRect().width > 1 ? 'OPEN v=' + e.value : 'closed' })
+const reopen = async () => { if ((await win()) === 'closed') { await pressAt(s, '#inNew', 900); await pressAt(s, await tagBtn(page, '^14$', 'd14'), 300); await pressAt(s, '#inpEditRmk', 200); await page.keyboard.type('wb W34 words', { delay: 20 }) } else { await pressAt(s, '#inpEditRmk', 200); await page.keyboard.press('End'); } }
+await reopen()
+say('window', await win())
+const results = []
+async function door(name, act) {
+  await reopen()
+  const before = await observe(page)
+  await act()
+  await sleep(1600)
+  const o = await observe(page); const w = await win()
+  const pic = await K.shot(s, 'w34d-' + name)
+  say('DOOR', name, J({ unit: o.unit, page: o.page, win: w, note: o.toast, notesDom: o.notes.map(n => n.box), band: o.band.length, retry: o.retry, focus: o.focus, modals: o.modals, badge: o.badge }))
+  results.push({ name, unit: o.unit, page: o.page, win: w, toast: o.toast, focus: o.focus, band: o.band.length, pic })
+}
+await door('1-schedules-pick149', async () => { await K.pick(s, 149) })
+await door('2-badge', async () => { await pressAt(s, '#roleBadge', 700); say('  badge menu', J(await page.evaluate(() => [...document.querySelectorAll('button,a,div')].filter(b => b.getBoundingClientRect().width > 1 && b.getBoundingClientRect().top < 200 && /member view|admin view|Switch|Back to/i.test(b.textContent) && b.children.length < 3 && b.textContent.length < 50).map(b => b.tagName + '#' + b.id + ' ' + b.textContent.trim())))) })
+await door('3-lit-bell', async () => { await pressAt(s, '#notifyBell', 900); say('  bell open?', J(await page.evaluate(() => { const l = document.querySelector('.bell-list'); return l && l.getBoundingClientRect().width > 1 ? l.textContent.replace(/\s+/g, ' ').slice(0, 300) : 'no list' }))) })
+const bellLines = () => page.evaluate(() => [...document.querySelectorAll('.bell-list > *')].filter(e => e.getBoundingClientRect().width > 1).map((e, i) => { e.setAttribute('data-wbl', String(i)); return i + ': ' + e.className + ' | ' + e.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) }))
+await pressAt(s, '#notifyBell', 500)
+if (!(await vis(s, '.bell-list').count())) await pressAt(s, '#notifyBell', 700)
+say('lines', J(await bellLines()))
+await door('4-bell-line1', async () => { if (!(await vis(s, '.bell-list').count())) await pressAt(s, '#notifyBell', 700); await bellLines(); await pressAt(s, '[data-wbl="0"]', 700) })
+await door('5-bell-line2', async () => { if (!(await vis(s, '.bell-list').count())) await pressAt(s, '#notifyBell', 700); await bellLines(); await pressAt(s, '[data-wbl="1"]', 700) })
+say('undo/redo state', J(await page.evaluate(() => ['undoBtn', 'redoBtn'].map(i => i + ':' + document.getElementById(i).disabled))))
+await door('6-redo', async () => { await pressAt(s, '#redoBtn', 700) })
+await door('7-undo', async () => { await pressAt(s, '#undoBtn', 700) })
+say('RESULTS', J(results))
+say('errs', J(s.errs))
+await K.done(s); await K.closeAll()

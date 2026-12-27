@@ -1,0 +1,352 @@
+{
+ "lot": "c31-P",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:29:29.174Z",
+ "results": [
+  {
+   "id": "C31-D-fresh-undo-grey",
+   "verdict": "PASS",
+   "saw": {
+    "undo": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "redo": {
+     "title": "Redo",
+     "disabled": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C31-D-undo-grey-after-save",
+   "verdict": "PASS",
+   "saw": {
+    "u1": {
+     "undo": {
+      "title": "Undo",
+      "disabled": true
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "hue": {
+     "v": 120,
+     "min": 0,
+     "max": 359
+    }
+   },
+   "pics": [
+    "c31D-editsched-after-save.png"
+   ]
+  },
+  {
+   "id": "C32-D-remark-made",
+   "verdict": "RECORD",
+   "saw": {
+    "box": "DIV.ah-note txed",
+    "ud": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C32-D-undo-takes-remark-colour-stays",
+   "verdict": "PASS",
+   "saw": {
+    "undoTitleBefore": "Undo — a day note",
+    "afterUndoLanding": "editsched",
+    "redoTitle": "Redo — a day note",
+    "note": "Undid: a day note",
+    "colourBefore": "rgb(62, 163, 214)",
+    "colourAfterUndo": "rgb(62, 163, 214)",
+    "remarkCountOnPage": 0
+   },
+   "pics": [
+    "c32D-undo.png",
+    "c32D-display-after-undo.png"
+   ]
+  },
+  {
+   "id": "C32-D-redo-brings-remark-colour-stays",
+   "verdict": "PASS",
+   "saw": {
+    "u4": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "remarkCountOnPage": 1,
+    "colourAfterRedo": "rgb(62, 163, 214)"
+   },
+   "pics": [
+    "c32D-redo.png"
+   ]
+  },
+  {
+   "id": "C33-D-redo-state-after-save",
+   "verdict": "RECORD",
+   "saw": {
+    "afterUndo": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo — a day note",
+      "disabled": false
+     }
+    },
+    "afterSave": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo — a day note",
+      "disabled": false
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C33-D-redo-pressed",
+   "verdict": "RECORD",
+   "saw": {
+    "ud": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "landing": "editsched",
+    "noteBack": 1,
+    "colours142": "rgb(244, 72, 244)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C34-D-undo-with-slide",
+   "verdict": "RECORD",
+   "saw": {
+    "before": {
+     "open": "149",
+     "hue": 60,
+     "save": {
+      "lit": true
+     },
+     "undo": "Undo — a day note",
+     "row149": "rgb(214, 214, 62)"
+    },
+    "afterUndo": {
+     "where": {
+      "page": "editsched",
+      "picked": "142",
+      "bellOpen": false,
+      "windows": [],
+      "rowOpen": false,
+      "adminPanel": null
+     },
+     "ud": {
+      "undo": {
+       "title": "Undo — a day note",
+       "disabled": false
+      },
+      "redo": {
+       "title": "Redo — a day note",
+       "disabled": false
+      }
+     },
+     "note": "Undid: a day note"
+    },
+    "backOnDisplay": {
+     "open": null,
+     "save": null,
+     "row149": "rgb(62, 163, 214)"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C34-D-redo",
+   "verdict": "RECORD",
+   "saw": {
+    "sD": {
+     "where": {
+      "page": "editsched",
+      "picked": "142",
+      "bellOpen": false,
+      "windows": [],
+      "rowOpen": false,
+      "adminPanel": null
+     },
+     "ud": {
+      "undo": {
+       "title": "Undo — a day note",
+       "disabled": false
+      },
+      "redo": {
+       "title": "Redo",
+       "disabled": true
+      }
+     }
+    },
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "adm-cat on"
+    },
+    "rows": {
+     "142": {
+      "text": "rgb(244, 72, 244)",
+      "sw": "rgb(244, 72, 244)",
+      "box": "rgba(244, 72, 244, 0.16)"
+     },
+     "149": {
+      "text": "rgb(62, 163, 214)",
+      "sw": "rgb(62, 163, 214)",
+      "box": "rgba(62, 163, 214, 0.16)"
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C31-P-fresh-undo-grey",
+   "verdict": "PASS",
+   "saw": {
+    "undo": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "redo": {
+     "title": "Redo",
+     "disabled": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C31-P-undo-grey-after-save",
+   "verdict": "PASS",
+   "saw": {
+    "u1": {
+     "undo": {
+      "title": "Undo",
+      "disabled": true
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "hue": {
+     "v": 120,
+     "min": 0,
+     "max": 359
+    }
+   },
+   "pics": [
+    "c31P-editsched-after-save.png"
+   ]
+  },
+  {
+   "id": "C32-P-remark-made",
+   "verdict": "RECORD",
+   "saw": {
+    "box": "DIV.ah-note txed",
+    "ud": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C32-P-undo-takes-remark-colour-stays",
+   "verdict": "PASS",
+   "saw": {
+    "undoTitleBefore": "Undo — a day note",
+    "afterUndoLanding": "editsched",
+    "redoTitle": "Redo — a day note",
+    "note": "Undid: a day note",
+    "colourBefore": "rgb(62, 163, 214)",
+    "colourAfterUndo": "rgb(62, 163, 214)",
+    "remarkCountOnPage": 0
+   },
+   "pics": [
+    "c32P-undo.png",
+    "c32P-display-after-undo.png"
+   ]
+  },
+  {
+   "id": "C32-P-redo-brings-remark-colour-stays",
+   "verdict": "PASS",
+   "saw": {
+    "u4": {
+     "undo": {
+      "title": "Undo — a day note",
+      "disabled": false
+     },
+     "redo": {
+      "title": "Redo",
+      "disabled": true
+     }
+    },
+    "remarkCountOnPage": 1,
+    "colourAfterRedo": "rgb(62, 163, 214)"
+   },
+   "pics": [
+    "c32P-redo.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

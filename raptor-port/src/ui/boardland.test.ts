@@ -329,7 +329,7 @@ describe('the board\'s Undo landing: a box brought up from below rests clear of 
       if (rise) t.style.transform = `matrix(1, 0, 0, 1, 0, ${rise})`
       document.body.appendChild(t); place(t, { ...note, top: note.top + rise, bottom: note.bottom + rise })
     }
-    if (how.win) { const w = document.createElement('div'); w.className = 'chgwin'; document.body.appendChild(w); place(w, how.win) }
+    if (how.win) { const w = document.createElement('div'); w.className = 'chgwin'; w.dataset.standIn = ''; document.body.appendChild(w); place(w, how.win) }
     bringBoardChangeOnScreen(['fr:0.0.0.0'])
     return moved(sc)
   }

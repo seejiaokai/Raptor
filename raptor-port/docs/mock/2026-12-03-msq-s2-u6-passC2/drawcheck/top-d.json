@@ -1,0 +1,356 @@
+{
+ "state": "top-d",
+ "drawing": {
+  "script": "docs/mock/2026-12-02-msq-s2-u6-questions/u6-draw.mjs",
+  "shot": "q0-top-d"
+ },
+ "recorded": "2026-12-02T20:28:39.013Z",
+ "drawnOn": "452a94158 (index-BgsJKOC5.js), the kit's own build",
+ "checkout": "92b1b6f0a",
+ "viewport": {
+  "w": 1536,
+  "h": 864
+ },
+ "dpr": 2.5,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "users-card": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 328,
+    "y": 111,
+    "w": 244,
+    "h": 196
+   },
+   "ink": {
+    "x": 389,
+    "y": 124.3,
+    "w": 160,
+    "h": 163.7
+   },
+   "text": "Users Sign-in and roster People 59 Outgoing 1 Incoming 1 From other squadrons 1",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(32, 38, 46)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "1px solid rgb(57, 66, 77)",
+     "3px solid rgb(59, 198, 232)"
+    ],
+    "corners": [
+     "11px",
+     "11px",
+     "11px",
+     "11px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 13.3333px",
+    "spacing": "normal"
+   },
+   "tag": "button.adm-cat.on"
+  },
+  "jump-people": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 379,
+    "y": 177,
+    "w": 180,
+    "h": 28
+   },
+   "ink": {
+    "x": 389,
+    "y": 184,
+    "w": 160,
+    "h": 14
+   },
+   "text": "People 59",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(59, 198, 232, 0.16)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)",
+     "1px solid rgba(59, 198, 232, 0.6)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(59, 198, 232)",
+    "align": "left",
+    "justify": "space-between",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "span"
+  },
+  "jump-outgoing": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 379,
+    "y": 207,
+    "w": 180,
+    "h": 28
+   },
+   "ink": {
+    "x": 389,
+    "y": 214,
+    "w": 160,
+    "h": 14
+   },
+   "text": "Outgoing 1",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "space-between",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "span"
+  },
+  "jump-incoming": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 379,
+    "y": 237,
+    "w": 180,
+    "h": 28
+   },
+   "ink": {
+    "x": 389,
+    "y": 244,
+    "w": 160,
+    "h": 14
+   },
+   "text": "Incoming 1",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "space-between",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "span"
+  },
+  "jump-others": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 379,
+    "y": 267,
+    "w": 180,
+    "h": 28
+   },
+   "ink": {
+    "x": 389,
+    "y": 274,
+    "w": 160,
+    "h": 14
+   },
+   "text": "From other squadrons 1",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)",
+     "1px solid rgba(0, 0, 0, 0)"
+    ],
+    "corners": [
+     "7px",
+     "7px",
+     "7px",
+     "7px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "space-between",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "span"
+  },
+  "search": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 607,
+    "y": 136,
+    "w": 378.1,
+    "h": 36
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.searchbox.od-find"
+  },
+  "filter": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 993.1,
+    "y": 136,
+    "w": 77.3,
+    "h": 36
+   },
+   "ink": {
+    "x": 1028.1,
+    "y": 147,
+    "w": 29.3,
+    "h": 14
+   },
+   "text": "Filter",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-fbtn"
+  },
+  "add-btn": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 1078.4,
+    "y": 136,
+    "w": 112.6,
+    "h": 36
+   },
+   "ink": {
+    "x": 1091.4,
+    "y": 147,
+    "w": 86.6,
+    "h": 14
+   },
+   "text": "+ Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-addbtn"
+  }
+ },
+ "approved": {
+  "picture": "q0-top-d.png",
+  "identical": true
+ }
+}

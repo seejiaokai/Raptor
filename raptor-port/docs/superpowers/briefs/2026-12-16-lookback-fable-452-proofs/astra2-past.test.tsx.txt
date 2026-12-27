@@ -1,0 +1,144 @@
+// @vitest-environment jsdom
+import { it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { useMsqWorld, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from '../ui/UsersPanel'
+import { SquadronsPanel } from '../ui/SquadronsPanel'
+import { BellList } from '../ui/topbits'
+import { setBellList } from '../ui/pops'
+import { useVersion } from '../ui/useStore'
+import { pickSquadron } from '../state/pick'
+import { accountById, accountsLoad, requestAccess, requestByName, saveAccess } from '../state/accounts'
+import { unitsLoad, units, homeOn, todayIso } from '../state/units'
+import { noticesFor, NOTICES } from '../state/notices'
+import { pageUnit } from '../state/perms'
+import { commandStream } from '../command'
+import { PEOPLE, nameToId } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+import { archivePerson } from '../leavewar/sync'
+
+useMsqWorld()
+afterEach(() => { cleanup(); setBellList(false); vi.restoreAllMocks() })
+function Live() { useVersion(); return <UsersPanel shown /> }
+const $ = (sel:string) => document.querySelector<HTMLElement>(sel)!
+const click = async (s:string) => { expect($(s), s).toBeTruthy(); await act(async()=>{ fireEvent.click($(s)) }) }
+const type = async (s:string, value:string) => { await act(async()=>{ fireEvent.change($(s), {target:{value}}) }) }
+const open = async (id:string) => click('[data-testid="acc-groups"] .acc-row[data-person="'+id+'"] .acc-tap')
+const pick = async (u:string) => { await act(async()=>{ await pickSquadron(u) }); expect(pageUnit('own')).toBe(u) }
+import { ELOG } from '../engine/editlog'
+import { _timelineEntries } from '../undo/timeline'
+const snapshot=()=>({history:ELOG.rows.length,cmd:commandStream().length,bells:NOTICES.length,steps:_timelineEntries().length})
+function grant() {
+  signInAs('saber')
+  expect(saveAccess(ACCT.hunter,{grants:{u149:'plan'}})).toBeNull()
+  unitsLoad(); accountsLoad()
+}
+
+import { SCHED } from '../engine/publish'
+import { setMaster, updateAccount, levelIn } from '../state/accounts'
+import { setHome, unitRows } from '../state/units'
+import { switchRoleView } from '../state/store'
+import { maySchedEditPage, mayManageAccounts, roleOf, mayDecideBids } from '../state/perms'
+import { getState, setTypedBalance, worldUnit } from '../leavewar/state/store'
+import { on } from '../test-support/msq-world'
+import { HOOKS } from '../engine/hooks'
+const saved = () => JSON.stringify({summary:snapshot(),rows:ELOG.rows, pending:SCHED.pending, changes:SCHED.changes,
+ notices:NOTICES,units:unitRows(),accounts:Object.values(ACCT).map(accountById),war:getState().balances})
+const reload=()=>{accountsLoad();unitsLoad()}
+async function asPlan(){
+  signInAs('hunter');await pick('u149');reload()
+  expect(worldUnit()).toBe('u149')
+  expect(maySchedEditPage()).toBe(true)
+}
+it('1 and 10 - D2205 D2998 Plan of 149 never offers a live sign-in for a 149 master admin',async()=>{
+  grant()
+  expect(saveAccess(ACCT.osprey,{role:'admin'})).toBeNull()
+  expect(setMaster(ACCT.kestrel,true)).toMatchObject({ok:true})
+  reload();await asPlan()
+  const toast=vi.spyOn(HOOKS,'toast')
+  render(<Live />)
+  await open(PID.kestrel)
+  const box=$('#accEdName') as HTMLInputElement
+  expect(box).toBeTruthy()
+  const before=saved(), offered=!box.disabled&&!box.readOnly
+  if(offered) {
+    await type('#accEdName','kestrel2@mail')
+    await click('#accEdSave')
+    expect(toast.mock.calls.map(a=>a[0])).toContain('Only a master admin can do that')
+  }
+  expect(saved()).toBe(before)
+  expect(offered).toBe(false)
+})
+it('2 and 10 - member view on 149 leaves the master admin only View and an unchanged account',async()=>{
+  signInAs('saber');await pick('u149')
+  await switchRoleView()
+  expect(roleOf()).toBe('member')
+  expect(pageUnit('own')).toBe('u142')
+  expect([maySchedEditPage(),mayManageAccounts(),mayDecideBids()]).toEqual([false,false,false])
+  const before=saved()
+  expect(updateAccount(ACCT.osprey,{on:false})).toBeTruthy()
+  expect(saved()).toBe(before)
+})
+it('3 - changing a master to Member by the role picker removes the mark at the same save',async()=>{
+  signInAs('saber')
+  expect(setMaster(ACCT.hunter,true)).toMatchObject({ok:true})
+  reload()
+  render(<Live />)
+  await open(PID.hunter)
+  const role=$('#accEdRole') as HTMLSelectElement
+  expect(role.value).toBe('master')
+  const member=Array.from(role.options).find(o=>o.text==='Member')!
+  await type('#accEdRole',member.value)
+  await click('#accEdSave')
+  reload()
+  const a=accountById(ACCT.hunter)!
+  expect(a.role).toBe('main')
+  expect(a.master).toBeFalsy()
+})
+it('4 - Plan admin of the departing squadron moves a member without destination approval',async()=>{
+  grant(); await asPlan()
+  expect(setHome(PID.osprey,'u142')).toMatchObject({ok:true})
+  reload()
+  expect(homeOn(PID.osprey,todayIso())).toBe('u149')
+  on(16);reload()
+  expect(levelIn(ACCT.osprey,'u142',todayIso())).toBe('member')
+  expect(levelIn(ACCT.osprey,'u149',todayIso())).toBeNull()
+})
+it('5 and 10 - 149 war refuses 142 figure without a mark, accepts its own',async()=>{
+  grant();await asPlan()
+  const before=saved()
+  expect(setTypedBalance(PID.hunter,'CCL' as any,5)).toBe(false)
+  expect(saved()).toBe(before)
+  expect(setTypedBalance(PID.osprey,'CCL' as any,5)).toBe(true)
+})
+it('7 and 10 - neither a self move nor a master move leaves any mark',async()=>{
+  grant();await asPlan()
+  const before=saved()
+  expect(setHome(PID.hunter,'u149')).toMatchObject({ok:false,message:"You can't move yourself to another squadron — ask another admin"})
+  expect(saved()).toBe(before)
+  expect(setHome(PID.saber,'u149')).toMatchObject({ok:false,message:'Only a master admin can do that'})
+  expect(saved()).toBe(before)
+})
+it('8 and 10 - D2807 Undo refused with the role, marks, notice and history intact',async()=>{
+  grant()
+  expect(saveAccess(ACCT.osprey,{role:'admin'})).toBeNull()
+  reload();await asPlan()
+  expect(saveAccess(ACCT.osprey,{role:'main'})).toBeNull()
+  reload()
+  const before=saved()
+  expect(globalUndo()).toMatchObject({ok:false,reason:expect.stringMatching(/149.*own admins/)})
+  expect(saved()).toBe(before)
+  expect(accountById(ACCT.osprey)?.role).toBe('main')
+})
+it('1 and 10 - Plan never promotes a member, changes an admin sign-in or gives Plan on that squadron',async()=>{
+  grant()
+  expect(saveAccess(ACCT.ranger,{role:'admin'})).toBeNull()
+  reload();await asPlan()
+  const before=saved()
+  expect(saveAccess(ACCT.osprey,{role:'admin'})).toMatch(/own admins/)
+  expect(saved()).toBe(before)
+  expect(updateAccount(ACCT.kestrel,{name:'kestrel2@mail'})).toMatch(/own admins/)
+  expect(saved()).toBe(before)
+  expect(saveAccess(ACCT.ranger,{grants:{u149:'plan'}})).toMatch(/own admins/)
+  expect(saved()).toBe(before)
+})

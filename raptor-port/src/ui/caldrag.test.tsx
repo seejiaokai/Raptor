@@ -662,7 +662,10 @@ describe('the calendar drag raises the OIL question when the move leaves a day u
     expect(commitChipMove({ kind: 'input', iid: row.iid }, '2026-07-18', '2026-07-19')).toBe(false)
     expect(answerOilWait({ '2026-07-19': 1 }), 'answered: moved, with its answer').toBe(true)
     expect(live().date).toBe('Jul 19')
-    expect(live().oil).toEqual({ '2026-07-19': 1 })
+    /* (THE SATURDAY'S ANSWER STAYS ON THE RECORD BESIDE IT since 22 Dec 26: an answer is written over the ones that stand,
+       never in their place — D731, D762; ui/inputedit.tsx mergeOil. The input no longer covers that day, so it earns
+       nothing by it. It read { Sunday: 1 } alone while every save replaced the whole answer.) */
+    expect(live().oil).toEqual({ '2026-07-18': 1, '2026-07-19': 1 })
   })
 
   /* the break tests of 13 Oct 26: the door's own save is TRIED before anyone is asked (Fable's read of the plan, A2). A

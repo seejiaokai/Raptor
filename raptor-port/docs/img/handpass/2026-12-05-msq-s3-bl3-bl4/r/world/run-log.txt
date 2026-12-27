@@ -1,0 +1,20 @@
+a288-r-world v1 · lot world · base http://localhost:4788 · dist D:/wt/a288-dist-1331cc2ef · out C:\Users\User\projects\Raptor\.claude\worktrees\a288-bl3-bl4\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\r\world · 2026-12-05T05:06:11.187Z
+  signed in ad 
+  page clock Mon Jul 13 2026 07:30:01 GMT+0800 (Singapore Standard Time)
+  first-admin options ["Pick an admin…","Hunter · 142","Kestrel · 149"]
+  [PASS] world: 150 made by "+ New squadron", in the Schedules menu :: {"first":"Kestrel · 149","n150":[],"menu":["142","149","150"]}
+  access Hunter 149 plan ["Saved"]
+  access Hunter 150 view ["Saved"]
+  [PASS] world: Hunter Plan of 149, View of 150 (read back on his row) :: {"hr":["Access to 149: plan","Access to 150: view"]}
+  Hunter sched cell {"q":"prowler|sched","on":false}
+  [PASS] world: Hunter's Scheduler tick on (142's Quals) :: {"hid":{"q":"prowler|sched","on":false},"tick":{"q":"prowler|sched","on":true}}
+  signed in ad9 
+  Kestrel in view 149
+  filed [] asked false
+  [PASS] world: Osprey's Training filed on Fri 17 Jul by Kestrel (a weekday: no OIL question) :: {"notes":[],"asked":false,"dayCell":[""]}
+  [PASS] world: Fri 17 Jul saved as a public holiday; the OIL list opens by itself holding Osprey's Training (no held box) :: {"list":{"text":"⠿OIL — Fri 17 JulPublic holiday · Walk Day✕Walk Day is now a public holiday.1 to answerYes to allNo to all06:00–18:00OspreyTrainingBy KestrelYes · FONoWhat is left goes to the schedulers’ bellsLaterSave","held":false,"count":"1 to answer","foot":"What is left goes to the schedulers’ bells"},"hsaved":[]}
+  [RECORD] world: Edit Schedule week heads on 149 (Kestrel) :: {"friHead":["","","","","","",""],"inView":"149"}
+  [RECORD] world saved :: {"file":"C:/Users/User/AppData/Local/Temp/claude/s/551298434042/scratchpad/r/world.json","keys":[["http://localhost:4788",385]]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+world: 6 PASS · 0 FAIL · 2 RECORD · 0 NOT WALKED

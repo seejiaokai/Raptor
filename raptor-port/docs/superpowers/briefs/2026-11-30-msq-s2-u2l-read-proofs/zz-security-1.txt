@@ -1,0 +1,74 @@
+// @vitest-environment jsdom
+/* SECURITY READ OF U2L — proof 1: an Undo's answer (decision 2, acctlines.ts planFollowUps) goes to a reader who has
+   since stopped being one of that squadron's readers — and the commit gate, rightly refusing that line, refuses the
+   whole Undo.
+   Set-up (the U2L file's own): Mako, 150's admin, given Plan of 149 by Kestrel — a reader of 149's lines.
+   1. Saber (master admin) makes Hunter a master admin: Kestrel and Mako each told "Plan of 149 ended: made a master admin".
+   2. Mako reads his bell (or, the control, does not).
+   3. Kestrel (149's own admin), on his own device, ends Mako's Plan of 149 on Admin → Users: Mako is no longer 149's reader.
+   4. Saber presses Undo (his own last step, D148 — nobody has since changed Hunter).
+   Expected: the Undo goes through, Hunter's Plan of 149 comes back, and Mako — no longer 149's reader — is told nothing
+   more about 149 (his old line simply goes, as an unread one does). */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, on, mem } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, setMaster, accountsLoad, levelIn, signIn, sessionFor } from './accounts'
+import { unitsLoad, todayIso } from './units'
+import { setSession, setMe, SESSION } from './auth'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: Kestrel could not give Mako Plan of 149 — ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const aboutHunter = (): string[] => NOTICES.filter(n => isSq(n) && (n.what[0] as any).who === PID.hunter).map(n => {
+  const w = noticeWords(n)
+  return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}`
+}).sort()
+const hasReadAll = (pid: string): void => { mem[`sqn142_${NOTICESEEN_PFX}${pid}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+
+function scenario(makoReads: boolean): void {
+  signInAs('saber')
+  expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+  expect(aboutHunter(), 'the premise: both readers told').toEqual([
+    'Kestrel ← Hunter · Plan of 149 ended: made a master admin · Saber',
+    'Mako ← Hunter · Plan of 149 ended: made a master admin · Saber',
+  ])
+  on(15, 10); if (makoReads) hasReadAll(PID.mako)
+  on(15, 10, 20)
+  /* (Kestrel on his own device: Saber's session, and his Undo list, held on Saber's — msq-s2-u2-replay's pattern) */
+  const saberS = SESSION
+  setSession(sessionFor(signIn('ad9', 'a9'))); setMe(PID.kestrel)
+  expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } }), 'Kestrel ends Mako\'s Plan of 149').toBeNull()
+  unitsLoad(); accountsLoad()
+  expect(levelIn(ACCT.mako, 'u149', todayIso()), 'the premise: Mako no longer plans 149').toBeNull()
+  on(15, 10, 40)
+  setSession(saberS); setMe(PID.saber)
+  const seen: string[] = []
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  inv.check = (env: any) => { const x = orig(env); if (x) seen.push(String(x)); return x }
+  let r: any
+  try { r = globalUndo() } finally { inv.check = orig }
+  expect(seen, 'the commit gate\'s refusals').toEqual([])
+  expect(r.ok, `Saber's honest Undo of his own step: ${r.reason ?? r.message ?? ''}`).toBe(true)
+  unitsLoad(); accountsLoad()
+  expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'his Plan of 149 back').toBe('admin')
+  expect(aboutHunter().filter(l => l.startsWith('Mako')), 'Mako, no longer 149\'s reader, told nothing new about 149').toEqual([])
+}
+
+describe('security 1 — an Undo answers a man who is no longer the squadron\'s reader', () => {
+  it('(control) Mako had NOT read: the Undo goes through, his line simply goes', () => { scenario(false) })
+  it('Mako HAD read: Saber\'s Undo of "made a master admin" still goes through and tells Mako nothing', () => { scenario(true) })
+})

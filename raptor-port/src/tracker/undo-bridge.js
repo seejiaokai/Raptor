@@ -12,6 +12,8 @@ let VERSION = 0
 const subs = new Set()
 export function setTrackerUndo(api) { API = api; pingTrackerUndo() }
 export function trackerUndoApi() { return API }
+/** Does this squadron still hold Tracker work he can undo? False before the Tracker has loaded: nothing was done there yet (his D4249). */
+export function trackerWaitsOn(unitId) { return !!API && API.holds(unitId) }
 export function pingTrackerUndo() { VERSION++; subs.forEach(f => { try { f() } catch (_) { /* a listener's fault stays its own */ } }) }
 export function onTrackerUndo(f) { subs.add(f); return () => { subs.delete(f) } }
 export function trackerUndoVersion() { return VERSION }

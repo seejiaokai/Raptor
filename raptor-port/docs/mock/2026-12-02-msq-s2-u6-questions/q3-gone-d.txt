@@ -1,0 +1,70 @@
+{
+ "scene": {
+  "name": "q3-rec",
+  "dev": "d",
+  "at": "top",
+  "c": "rec",
+  "opt": {
+   "lit": "people",
+   "ring": null
+  }
+ },
+ "scroll": {
+  "to": 0,
+  "max": 3014,
+  "vh": 864
+ },
+ "fact": {
+  "groups": [
+   {
+    "key": "people",
+    "word": "People",
+    "short": "People",
+    "n": "59"
+   },
+   {
+    "key": "outgoing",
+    "word": "Outgoing",
+    "short": "Outgoing",
+    "n": "1"
+   },
+   {
+    "key": "incoming",
+    "word": "Incoming",
+    "short": "Incoming",
+    "n": "1"
+   },
+   {
+    "key": "others",
+    "word": "From other squadrons",
+    "short": "Others",
+    "n": "1"
+   }
+  ],
+  "barH": 57,
+  "listH": 126,
+  "railH": 438
+ },
+ "rule": null,
+ "extra": {
+  "pointer": {
+   "x": 478,
+   "y": 344
+  },
+  "squadronsNow": {
+   "x": 478,
+   "y": 206
+  },
+  "moved": 138,
+  "underPointer": "DataStorage & cleanup›",
+  "open": "Squadrons"
+ },
+ "read": {
+  "seen": [
+   "Squadrons · 3@136",
+   "Places · 1@328"
+  ],
+  "jumps": []
+ },
+ "errs": []
+}

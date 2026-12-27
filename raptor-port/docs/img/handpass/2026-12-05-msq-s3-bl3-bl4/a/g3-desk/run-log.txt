@@ -1,0 +1,11 @@
+a283-a-g3 v1 · lot g3-desk · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\a\g3-desk · 2026-12-05T03:27:41.327Z
+  signed in ad 
+  [RECORD] LEAD (off-script): the four boxes before a publish, after it, and after Undo of the publish (149 Thursday, Kestrel ×4) :: {"dist":"D:/wt/a283-dist-2002a7f94","beforePublish":["Kestrel","Kestrel","Kestrel","Kestrel"],"stateBefore":"Signed — this day can be published","afterPublish":["— name —","— name —","— name —","— name —"],"afterUndo":["— name —","— name —","— name —","— name —"],"stateAfterUndo":"4 to sign"}
+  signed in ad2 
+  [PASS] W12 F-S41 (picture again): on 142's own Monday the closed PLANNED BY box reads "Hunter" plain :: {"tick":{"before":false,"after":true,"saved":true},"closed":"Hunter","opts":["Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge","Hunter","Piston","Ranger","Reaper","Ridge","Saber","Sidewinder","Static","Trident","Warden"]}
+  signed in ad 
+  signed in ad9 
+  [PASS] W7 F-S10 (picture again): on 142's Monday Kestrel's closed SKED CK box reads "Kestrel · 149" :: {"closed":"Kestrel · 149","opts":["Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge","Hunter","Kestrel · 149","Piston","Ranger","Reaper","Ridge","Saber","Sidewinder","Static","Trident","Warden"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+g3-desk: 3 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

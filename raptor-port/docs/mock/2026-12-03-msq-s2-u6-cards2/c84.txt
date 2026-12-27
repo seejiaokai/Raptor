@@ -1,0 +1,223 @@
+{
+ "world": "cards",
+ "day": "2026-12-03 (the day as it is; no clock moved)",
+ "set": [
+  {
+   "pressed": "Kestrel (ad9) posted Harrier out of 149 on the Leave War, nothing else picked, 2027-07-16",
+   "result": {
+    "cs": "Harrier",
+    "outcome": null,
+    "d0": "2026-12-03",
+    "d1": "2027-07-16",
+    "ok": true,
+    "line": "On 16 Jul: off the manpower, nothing else.",
+    "note": ""
+   }
+  }
+ ],
+ "read": {
+  "own149": {
+   "by": "Kestrel (ad9), 149 his home",
+   "heads": [
+    "Waiting for access",
+    "People · 8",
+    "▾ Outgoing · 1",
+    "▾ Incoming · 1",
+    "▾ From other squadrons · 3",
+    "▸ 142 · 59 people",
+    "▸ 150 · 1 person"
+   ],
+   "people": [
+    "Condor",
+    "Falcon",
+    "Gannet",
+    "Kestrel",
+    "Merlin",
+    "Osprey",
+    "Raven",
+    "Shrike"
+   ],
+   "outgoing": [
+    "Harrier [no sign-in · Pilot · CAT Cposting out 16 Jul]"
+   ],
+   "incoming": [
+    "Heron [no sign-in · WSO · CAT Aposting in 14 Dec]"
+   ]
+  },
+  "own150": {
+   "by": "Mako (150 admin)",
+   "heads": [
+    "Waiting for access",
+    "People · 0",
+    "▾ Outgoing · 1",
+    "▾ From other squadrons · 4",
+    "▸ 142 · 59 people",
+    "▸ 149 · 9 people"
+   ],
+   "people": [],
+   "outgoing": [
+    "Mako [mako · Admin · Pilot · CAT Bposting out 4 Jan · Overseas Sqnyou]"
+   ]
+  },
+  "hunter142": {
+   "heads": [
+    "Waiting for access",
+    "People · 59",
+    "▾ Outgoing · 1",
+    "▾ Incoming · 1",
+    "▾ From other squadrons · 1",
+    "▾ 149 · 9 people",
+    "▾ 150 · 1 person"
+   ],
+   "fold149": [
+    {
+     "cs": "Condor",
+     "sub": "Pilot · CAT OCU",
+     "tags": []
+    },
+    {
+     "cs": "Falcon",
+     "sub": "WSO · CAT IW",
+     "tags": []
+    },
+    {
+     "cs": "Gannet",
+     "sub": "WSO · CAT OCU",
+     "tags": []
+    },
+    {
+     "cs": "Harrier",
+     "sub": "Pilot · CAT C",
+     "tags": []
+    },
+    {
+     "cs": "Heron",
+     "sub": "WSO · CAT Aposting in 14 Dec",
+     "tags": [
+      "posting in 14 Dec"
+     ]
+    },
+    {
+     "cs": "Kestrel",
+     "sub": "Pilot · CAT IP · admin · also views 142",
+     "tags": []
+    },
+    {
+     "cs": "Merlin",
+     "sub": "Pilot · CAT B",
+     "tags": []
+    },
+    {
+     "cs": "Osprey",
+     "sub": "Pilot · CAT A",
+     "tags": []
+    },
+    {
+     "cs": "Raven",
+     "sub": "WSO · CAT B",
+     "tags": []
+    },
+    {
+     "cs": "Shrike",
+     "sub": "WSO · CAT C",
+     "tags": []
+    }
+   ],
+   "fold150": [
+    {
+     "cs": "Mako",
+     "sub": "Pilot · CAT B · admin",
+     "tags": []
+    }
+   ]
+  },
+  "drawn149": {
+   "ok": true,
+   "people": 8,
+   "staying": [
+    "Condor",
+    "Falcon",
+    "Gannet",
+    "Kestrel",
+    "Merlin",
+    "Osprey",
+    "Raven",
+    "Shrike"
+   ],
+   "leaving": [
+    "Harrier"
+   ],
+   "arriving": [
+    "Heron"
+   ],
+   "tagged": [
+    "Harrier: posting out 16 Jul",
+    "Heron: posting in 14 Dec -> posting in 14 Dec"
+   ]
+  },
+  "drawn150": {
+   "ok": true,
+   "people": 0,
+   "staying": [],
+   "leaving": [
+    "Mako"
+   ],
+   "arriving": [],
+   "tagged": [
+    "Mako: posting out 4 Jan · Overseas Sqn"
+   ]
+  },
+  "drawnPhone": {
+   "ok": true,
+   "people": 8,
+   "staying": [
+    "Condor",
+    "Falcon",
+    "Gannet",
+    "Kestrel",
+    "Merlin",
+    "Osprey",
+    "Raven",
+    "Shrike"
+   ],
+   "leaving": [
+    "Harrier"
+   ],
+   "arriving": [
+    "Heron"
+   ],
+   "tagged": [
+    "Harrier: posting out 16 Jul",
+    "Heron: posting in 14 Dec -> posting in 14 Dec"
+   ]
+  }
+ },
+ "pictures": {
+  "c84-asbuilt-d": {
+   "x": 586.7999877929688,
+   "y": 3646.100051879883,
+   "w": 624.4000244140625,
+   "h": 581.1999816894531
+  },
+  "c84-a-d": {
+   "x": 586.7999877929688,
+   "y": 3646.100051879883,
+   "w": 624.4000244140625,
+   "h": 742.8000335693359
+  },
+  "c84-a2-d": {
+   "x": 586.7999877929688,
+   "y": 3646.100051879883,
+   "w": 624.4000244140625,
+   "h": 742.8000335693359
+  },
+  "c84-a150-d": {
+   "x": 586.7999877929688,
+   "y": 4368.900085449219,
+   "w": 624.4000244140625,
+   "h": 221.199951171875
+  }
+ },
+ "errsDesk": [],
+ "errsPhone": []
+}

@@ -1,0 +1,76 @@
+{
+ "scene": {
+  "name": "q3-alt",
+  "dev": "d",
+  "at": "top",
+  "c": "alt",
+  "opt": {
+   "lit": "people",
+   "ring": null
+  }
+ },
+ "scroll": {
+  "to": 0,
+  "max": 3014,
+  "vh": 864
+ },
+ "fact": {
+  "groups": [
+   {
+    "key": "people",
+    "word": "People",
+    "short": "People",
+    "n": "59"
+   },
+   {
+    "key": "outgoing",
+    "word": "Outgoing",
+    "short": "Outgoing",
+    "n": "1"
+   },
+   {
+    "key": "incoming",
+    "word": "Incoming",
+    "short": "Incoming",
+    "n": "1"
+   },
+   {
+    "key": "others",
+    "word": "From other squadrons",
+    "short": "Others",
+    "n": "1"
+   }
+  ],
+  "barH": 57,
+  "listH": 126,
+  "railH": 438
+ },
+ "rule": null,
+ "extra": {
+  "pointer": {
+   "x": 478,
+   "y": 344
+  },
+  "squadronsNow": {
+   "x": 478,
+   "y": 344
+  },
+  "moved": 0,
+  "underPointer": "SquadronsPlaces›",
+  "open": "Squadrons"
+ },
+ "read": {
+  "seen": [
+   "u6Jumps@177",
+   "Squadrons · 3@136",
+   "Places · 1@328"
+  ],
+  "jumps": [
+   "People59",
+   "Outgoing1",
+   "Incoming1",
+   "From other squadrons1"
+  ]
+ },
+ "errs": []
+}

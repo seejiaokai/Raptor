@@ -1,0 +1,10 @@
+6 distinct leaks
+pc | users142-filter | see-through | nav.adm-rail | nav.adm-rail | 30 pts | y0 y1615 y1615+inner | e.g. 334,71.8 P[324,71.2,576,503.6] hit[324,71.2,576,503.6]
+pc | users142-mid | see-through | nav.adm-rail | nav.adm-rail | 20 pts | y1615 y1615+inner | e.g. 334,71.8 P[324,71.2,576,503.6] hit[324,71.2,576,503.6]
+pc | users142-top | see-through | nav.adm-rail | nav.adm-rail | 20 pts | y0 y0+inner | e.g. 334,71.8 P[324,71.2,576,503.6] hit[324,71.2,576,503.6]
+pc150 | users142-filter | see-through | nav.adm-rail | nav.adm-rail | 10 pts | y0 y1699 | e.g. 78,117.1 P[68,116.5,320,353.5] hit[68,116.5,320,353.5]
+pc150 | users142-mid | see-through | nav.adm-rail | nav.adm-rail | 5 pts | y1699 | e.g. 78,117.1 P[68,116.5,320,353.5] hit[68,116.5,320,353.5]
+pc150 | users142-top | see-through | nav.adm-rail | nav.adm-rail | 5 pts | y0 | e.g. 78,117.1 P[68,116.5,320,353.5] hit[68,116.5,320,353.5]
+9 pinned parts seen (by page)
+DONE
+exit 0

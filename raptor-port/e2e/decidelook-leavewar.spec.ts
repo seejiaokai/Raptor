@@ -134,7 +134,7 @@ for (const width of [360, 402]) {
   })
 }
 
-test('1536 wide: Approvals — the decided one ringed, the other grey, both 100 wide, all inside the edge', async ({ page }) => {
+test('1536 wide: Approvals pending buttons stay 100 wide and inside the edge as decisions leave', async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 864 })
   for (const d of ['2026-02-10', '2026-02-12', '2026-02-16']) await place(page, d, 'LL')
   await page.getByTestId('lw-tab-approvals').click()
@@ -149,18 +149,25 @@ test('1536 wide: Approvals — the decided one ringed, the other grey, both 100 
   }
   await widths('the built width, 100 (D1427)')
   await inside(one.getByTestId('appr-approve'), 'waiting Approve')
+  await inside(two.getByTestId('appr-refuse'), 'waiting Refuse')
   await one.getByTestId('appr-approve').click()
+  await expect(one).toHaveCount(0)
+  await widths('still 100 after approval')
   await two.getByTestId('appr-refuse').click()
-  await expect(one.getByTestId('appr-approve')).toHaveText('Approved')
-  await expect(two.getByTestId('appr-refuse')).toHaveText('Refused')
-  await widths('still 100 when lit or grey')
-  await pair(page, one.getByTestId('appr-approve'), one.getByTestId('appr-refuse'), 'Approvals, approved')
-  await pair(page, two.getByTestId('appr-refuse'), two.getByTestId('appr-approve'), 'Approvals, refused')
+  await expect(two).toHaveCount(0)
+  await expect(lines).toHaveCount(1)
+  await widths('still 100 after refusal')
+  await page.getByTestId('lw-tab-grid').click()
+  await openDay(page, '2026-02-10')
+  await expect(page.getByTestId('decide-approve')).toHaveText('Approved')
+  await close(page)
+  await openDay(page, '2026-02-12')
+  await expect(page.getByTestId('decide-refuse')).toHaveText('Refused')
 })
 
 /* HIS D2921 (28 Nov 26, "4:1"): on a phone Approvals' buttons carry no drawn tick or cross, so a half-day date keeps to one
-   line (D1441) — with them "23 Jan AM ›" broke onto a second line at 390 wide; the ring and the grey stay */
-test('390 wide: Approvals on a phone — no tick or cross, a half-day date on one line, the decided one still ringed', async ({ page }) => {
+   line (D1441) — with them "23 Jan AM ›" broke onto a second line at 390 wide. */
+test('390 wide: Approvals on a phone — no tick or cross, a half-day date on one line until decided', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByTestId('lw-tab-approvals').click()
   await expect(page.getByTestId('approvals-page')).toBeVisible()
@@ -173,9 +180,10 @@ test('390 wide: Approvals on a phone — no tick or cross, a half-day date on on
     return Math.round(r.height / lh)
   })
   expect(lines, 'the half-day date on one line').toBe(1)
+  const rows = page.locator('.appr-line')
+  const count = await rows.count()
+  const original = await half.elementHandle()
   await half.getByTestId('appr-approve').click()
-  await expect(half.getByTestId('appr-approve')).toHaveText('Approved')
-  const lit = await half.getByTestId('appr-approve').evaluate(el => { const cs = getComputedStyle(el); return `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}` })
-  expect(lit, 'the decided one still wears the ring').toBe(`solid 2px ${ACCENT}`)
-  expect(await half.getByTestId('appr-refuse').evaluate(el => getComputedStyle(el).color), 'the other grey').toBe(GREY)
+  await expect(rows).toHaveCount(count - 1)
+  expect(await original!.evaluate(el => el.isConnected)).toBe(false)
 })

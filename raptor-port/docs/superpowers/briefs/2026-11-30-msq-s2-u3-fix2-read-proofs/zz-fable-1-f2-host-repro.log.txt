@@ -1,0 +1,47 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 D:/wt/a223-u3/raptor-port
+
+stdout | src/ui/zz-fable-1-f2.test.tsx > fable 1 — Escape on a People row whose man left People with nothing redrawn > Kestrel opens Hunter on People, the keys on Cancel; Hunter's Plan of 149 goes with nothing redrawn; Escape: closed — and the keys are somewhere on the page
+F1a open: false | on People: false | 142 open: false | keys: nowhere (the page body)
+
+ ❯ |raptor| src/ui/zz-fable-1-f2.test.tsx (4 tests | 1 failed) 913ms
+     × Kestrel opens Hunter on People, the keys on Cancel; Hunter's Plan of 149 goes with nothing redrawn; Escape: closed — and the keys are somewhere on the page 350ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/ui/zz-fable-1-f2.test.tsx > fable 1 — Escape on a People row whose man left People with nothing redrawn > Kestrel opens Hunter on People, the keys on Cancel; Hunter's Plan of 149 goes with nothing redrawn; Escape: closed — and the keys are somewhere on the page
+AssertionError: expected 'nowhere (the page body)' not to be 'nowhere (the page body)' // Object.is equality
+ ❯ src/ui/zz-fable-1-f2.test.tsx:50:26
+     48|     console.log('F1a open:', !!p.$('.acc-edit'), '| on People:', !!p.o…
+     49|     expect(p.$('.acc-edit')).toBeNull()
+     50|     expect(where(p)).not.toBe('nowhere (the page body)')
+       |                          ^
+     51|   })
+     52|   it('pin: the same with 142 open by his tap — where do the keys go', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  08:18:21
+   Duration  6.37s (transform 4.00s, setup 140ms, import 4.39s, tests 913ms, environment 729ms)
+

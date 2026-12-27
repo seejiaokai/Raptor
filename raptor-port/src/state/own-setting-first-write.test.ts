@@ -30,15 +30,19 @@ describe("another squadron's setting written for the first time is one Undo step
     store.set(unitSettingKey('u142', 'qualcols'), COLS)
     expect(unitSetting('u142', 'qualcols', null), 'saved as 142\'s').toEqual(COLS)
     expect(unitSetting('u149', 'qualcols', null), "149's untouched").toBeNull()
-    /* (a step about one squadron waits for him in that squadron — undo/timeline.ts inUnitView, helper "undo & roles"'
-       A-v: so the Undo is pressed with 142 in view; this test is about the capture, not that wait) */
-    switchUnit('u142')
+    /* (a step waits for him on the squadron he had picked when he made it — his D2593, undo/timeline.ts inUnitView — so the Undo is
+       pressed with 149 still picked, where it was pressed with 142 until chat 596. No press reaches this write: a squadron he only views
+       offers no own page (D2381). This test is about the capture, not that wait) */
     const u = globalUndo() as any
     expect(u?.ok, JSON.stringify(u)).toBe(true)
     expect(unitSetting('u142', 'qualcols', null), 'Undo takes the new record away').toBeNull()
+    expect(UNIT, 'it lands on his Quals, which is 142 to him (D2381)').toBe('u142')
+    switchUnit('u149')
     const r = globalRedo() as any
     expect(r?.ok, JSON.stringify(r)).toBe(true)
     expect(unitSetting('u142', 'qualcols', null), 'Redo brings it back').toEqual(COLS)
     expect(unitSetting('u149', 'qualcols', null), "149's still untouched").toBeNull()
+    switchUnit('u142')
+    expect(unitSetting('u142', 'qualcols', null), 'and 142 picked again reads it').toEqual(COLS)
   })
 })

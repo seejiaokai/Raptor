@@ -1,0 +1,9 @@
+# Astra's read of fix round 2 — STOPPED by its service ("Selected model is at capacity") after ~425k tokens, 9 Dec 26 ~07:11; no final report. Its own notes, as logged (chat 325 saved them; D2232: saved findings reproduced, no stand-in, the read listed partial):
+
+- I’ll read the brief and the required guidance, then review the exported code without changing anything. I’ll name the exact inputs for any proof tests I would run.
+- The brief puts the highest risk on lost drafts and actions taken after the discard card closes. I’m tracing those paths first, including fast repeat taps, keyboard undo, OIL selections and changes of war or squadron. This remains a read-only review; I won’t claim tests passed without running them.
+- I’m checking the fixes against the shared close behaviour, especially where a window contains more than one form. The three points marked as awaiting your decision remain separate from defects; I won’t treat those interpretations as settled rules.
+- I found another route that changes the leave period: creating a new one. I’m checking whether it protects work already typed in “Selected days” before the new period takes over.
+- I confirmed a missing protection in that route. After two changes in “Selected days”, creating a new leave period switches the grid and removes the unfinished form without asking. I’ll include the exact reproduction and fix steps in the report; I haven’t run it in this read-only copy.
+- I found a second silent loss in the Calendar. The imported holiday preview now survives changing the year, but switching from Holidays to Month removes it on layouts with tabs. Returning to Holidays starts empty, with no discard question.
+- The two findings are missing routes around the protections, rather than failures in the main paths covered by the new tests. I’m now checking the shared handlers for unwanted prompts, incorrect OIL recipients, and controls that might stay blocked after “Keep editing”.

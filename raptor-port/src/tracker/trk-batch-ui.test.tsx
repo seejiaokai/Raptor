@@ -96,7 +96,7 @@ describe('D980 — the chart by keyboard', () => {
     expect(document.activeElement, 'Tab from the last control goes round to the first').toBe(all[0])
     await key(all[0]!, 'Tab', { shiftKey: true })
     expect(document.activeElement, 'and Shift+Tab from the first to the last').toBe(last)
-    await act(async () => { C.handleEscapeKey(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true })) })
+    await act(async () => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })) })
     expect(C.pop, 'Escape closes it').toBeNull()
     expect(document.activeElement, 'the keyboard is back on the chart').toBe(board)
     expect(C.kbdId).toBe(id)

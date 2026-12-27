@@ -1,0 +1,58 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 D:/wt/a223-u3/raptor-port
+
+stdout | src/ui/zz-opus-1.test.tsx > opus 1 — put away under the heading, his Plan GIVEN unseen, brought back > Kestrel opens Hunter (no Plan of 149) under "▾ 142", picks View, puts it away by the search; Saber gives Hunter Plan of 149; search cleared — the row should come back closed and Save must not lower the Plan
+OPUS1 {"reopened":true,"onPeopleNow":true,"after":"view","note":0}
+
+ ❯ |raptor| src/ui/zz-opus-1.test.tsx (1 test | 1 failed) 411ms
+     × Kestrel opens Hunter (no Plan of 149) under "▾ 142", picks View, puts it away by the search; Saber gives Hunter Plan of 149; search cleared — the row should come back closed and Save must not lower the Plan 407ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/ui/zz-opus-1.test.tsx > opus 1 — put away under the heading, his Plan GIVEN unseen, brought back > Kestrel opens Hunter (no Plan of 149) under "▾ 142", picks View, puts it away by the search; Saber gives Hunter Plan of 149; search cleared — the row should come back closed and Save must not lower the Plan
+AssertionError: expected { reopened: true, after: 'view' } to deeply equal { reopened: false, after: 'admin' }
+
+- Expected
++ Received
+
+  {
+-   "after": "admin",
+-   "reopened": false,
++   "after": "view",
++   "reopened": true,
+  }
+
+ ❯ src/ui/zz-opus-1.test.tsx:59:33
+     57|     const after = levelIn(ACCT.hunter, 'u149', todayIso())
+     58|     console.log('OPUS1', JSON.stringify({ reopened, onPeopleNow, after…
+     59|     expect({ reopened, after }).toEqual({ reopened: false, after: 'adm…
+       |                                 ^
+     60|   })
+     61| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  07:47:11
+   Duration  5.37s (transform 3.63s, setup 103ms, import 4.02s, tests 411ms, environment 685ms)
+

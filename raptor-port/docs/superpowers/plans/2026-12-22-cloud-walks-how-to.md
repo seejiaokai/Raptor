@@ -25,7 +25,7 @@ start: walk on the PC). It needs no word from him, no window and no other chat. 
 six-part walk, desktop and phone, started by itself and came back whole.
 1. Push the commit to walk; the task clones `main` and the order fetches your commit. While your pull request's checks run
    (D151), push it to a spare branch instead.
-2. Copy `D:/raptor-work/cloud-walks-2/task-template.json`. Fill the name, the time (`date -u` plus 3 minutes), a new uuid and the
+2. Copy `D:/raptor-work/cloud-walks-2/task-template.json`. Fill the name, the time (`date -u` plus 3 minutes), a new uuid, this account’s own environment (`list_start_targets` names it: each of his two accounts has its own, and the other’s is refused with "does not exist", 27 Dec) and the
    order. Read the filled file back: it must still say `${CLAUDE_EFFORT:-none}`, not a level your own shell put in its place. Keep `clear_mcp_connections` true: it switches off his connected apps. Then `RemoteTrigger` `create`. Go on only
    if the answer shows `"mcp_connections":[]`; if not, `update` the task with `"enabled": false` and walk on the PC. Fill the time last: it must
    still be ahead when you send. Never copy the create answer into the project: it carries his account's details.

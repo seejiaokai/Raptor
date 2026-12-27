@@ -1,0 +1,6 @@
+a283-c-probe2 v1 · lot probe2 · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\probe2 · 2026-12-05T03:06:28.077Z
+  signed in us 
+  [RECORD] member form :: {"title":"⠿New input · Dec 9✕PersonRangerType?LLOLOILCCLPLFCLELCLHLOMLATT CATT BUpchitTrainingCSEMeetingAttachPersonalAppointmentDutyEventODOtherDurationAll dayAMPMCustomDocumentDocumentRemarkstill 9 DecDatesDe","person":[],"personShown":false,"types":["LL","OL","OIL","CCL","PL","FCL","EL","CL","HL","OML","ATT C","ATT B","Upchit","Training","CSE","Meeting","Attach","Personal","Appointment","Duty",
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+probe2: 1 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

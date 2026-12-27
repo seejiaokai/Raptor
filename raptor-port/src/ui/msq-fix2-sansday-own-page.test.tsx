@@ -11,6 +11,7 @@ import { INPUTS } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { writeInputsBatch } from '../state/store'
 import { pageUnit } from '../state/perms'
+import { rawEnter } from '../test-support/raw-entry'
 import { SansDay } from './SansDay'
 import { sansCalUnit } from './SansCal'
 import { _resetFloatWins } from './winorder'
@@ -37,5 +38,22 @@ describe("Ranger's SANS day window for a day after his move, opened before it", 
     const cs = (id: string) => String((PEOPLE as any)[id].cs)
     expect(text.includes(cs(PID.osprey)), "149's Osprey listed on 142's page").toBe(false)
     expect(text.includes(cs(own142)), "142's own SANS man listed").toBe(true)
+  })
+})
+
+/* The window lists 149's people alone, but who placed an entry may be anybody's man: Saber, 142's master admin, files for 149 with 149 picked, and the line
+   called him "someone no longer listed". */
+describe('who placed it, on the SANS day window of another squadron', () => {
+  it('Saber, 142’s master admin, with 149 picked: his own filing for Merlin names him, and so does his later change to it', () => {
+    signInAs('saber'); rawEnter('u149')
+    ;(PEOPLE as any).mer9.san = true
+    const at = new Date(2026, 6, 14, 9, 5).getTime(), modAt = new Date(2026, 6, 15, 8, 0).getTime()
+    expect(writeInputsBatch(() => {
+      INPUTS.push({ iid: 'sm149', person: 'mer9', type: 'SANS Availability', date: 'Jul 17', yr: 2026, sans: { f: true }, allday: true, mod: '2026-07-01', by: PID.saber, at, modBy: PID.saber, modAt, ord: 99972 } as any)
+    })).toBeTruthy()
+    render(<SansDay iso={FRI} hi={null} onClose={() => {}} />)
+    const text = screen.getByTestId('win-sansday').textContent || ''
+    expect(text).toContain('Merlin'); expect(text).not.toContain('no longer listed')
+    expect(text).toContain('Saber for Merlin · 14 Jul, 09:05 · changed by Saber')
   })
 })

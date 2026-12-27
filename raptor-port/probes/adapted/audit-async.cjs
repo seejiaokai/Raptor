@@ -43,7 +43,8 @@ const URL = process.env.PORT_URL || 'http://localhost:4173/'
   }
   await p.goto(URL)
   await p.fill('#luser', 'ad'); await p.fill('#lpass', 'a')
-  await p.click('#loginForm button[type=submit]'); await p.waitForTimeout(900)
+  await p.click('#loginForm button[type=submit]')
+  await p.waitForSelector('#vWeek .day', { state: 'attached' })
   await p.evaluate(() => go('editsched')); await p.waitForTimeout(800)
 
   /* the engine battery — nothing here reads the DOM, so it stays in one
@@ -247,6 +248,8 @@ const URL = process.env.PORT_URL || 'http://localhost:4173/'
     await np.goto(URL); await np.fill('#luser', 'ad'); await np.fill('#lpass', 'a')
     await np.click('#loginForm button[type=submit]')
     await np.waitForFunction(() => typeof window.loadWeek === 'function')
+    // During the held sign-in (D3951), loadWeek can exist before the page buttons. Wait for the signed-in week.
+    await np.waitForSelector('#vWeek .day', { state: 'attached' })
     await np.evaluate(() => { loadWeek('04/01/2027'); go('editsched'); openScheduler(0) })
     await np.locator('#sbBoard [data-nadd="0"]').waitFor({ state: 'visible' })
     T('13 · note fixture starts with no flight stages or notes',

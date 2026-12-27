@@ -180,7 +180,7 @@ describe('the box is a small menu, not a window', () => {
   })
   it('Escape closes it', () => {
     open()
-    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(box()).toBeNull()
   })
   it('a scroll closes it', () => {

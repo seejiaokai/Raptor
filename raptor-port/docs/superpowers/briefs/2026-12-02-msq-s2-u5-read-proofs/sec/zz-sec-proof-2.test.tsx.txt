@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+/* SECURITY READER (D1411), U5 — probe 2: typing another squadron's man's SIGN-IN into 149's search box — does anything
+   on the page answer differently from a search that matches nobody (a group appearing or hiding, a count, "Nobody
+   matches.", "Showing n of m", a ring)? Two 142 men made for it with sign-ins no callsign holds: Quill (View of 149) and
+   Quartz (Plan of 149), and a posting out set on a 142 man (Outgoing on 142's own page). */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, third, signInAs } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountByName, accountsLoad, addPersonAndAccount, saveAccess } from '../state/accounts'
+import { unitsLoad } from '../state/units'
+import { pickSquadron } from '../state/pick'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function Live() { useVersion(); return <UsersPanel shown /> }
+
+function setUp() {
+  signInAs('saber')
+  expect(addPersonAndAccount('qxview', { cs: 'Qwopa', ini: 'QL', seat: 'FCP', cat: 'C' }, 'main')).toBeFalsy()
+  expect(addPersonAndAccount('qxplan', { cs: 'Qwopb', ini: 'QZ', seat: 'FCP', cat: 'C' }, 'admin')).toBeFalsy()
+  reload()
+  const v = accountByName('qxview')!, pl = accountByName('qxplan')!
+  expect(saveAccess(pl.id, { grants: { u149: 'plan' } })).toBeNull(); reload()
+  signInAs('kestrel')
+  expect(saveAccess(v.id, { grants: { u149: 'view' } })).toBeNull(); reload()
+}
+/* what the page answers: every heading, every row and where, every grey line */
+function answer(c: HTMLElement): string {
+  const rows = [...c.querySelectorAll<HTMLElement>('.acc-row')].map(r => {
+    const where = r.closest('#accOtherList') ? 'block' : r.closest('#accViewList') ? 'view' : r.closest('[data-testid="acc-folds"]') ? 'fold'
+      : r.closest('#accOutList') ? 'out' : r.closest('#accInList') ? 'in' : 'people'
+    return `${where}:${r.dataset.person}`
+  })
+  const heads = [...c.querySelectorAll<HTMLElement>('.adm-sub, [data-group], [data-fold], #accArchToggle')].map(h => h.textContent?.trim())
+  const lines = [...c.querySelectorAll<HTMLElement>('.adm-note, #accNoMatch, #accShowing')].map(n => n.textContent?.trim())
+  return JSON.stringify({ rows, heads, lines })
+}
+async function typed(unit: string, who: 'kestrel' | 'mako', q: string, tick?: string): Promise<string> {
+  signInAs(who)
+  if (unit !== 'u142') await act(async () => { await pickSquadron(unit) })
+  const page = render(<Live />)
+  const press = async (el: Element | null) => { if (el) await act(async () => { fireEvent.click(el) }) }
+  if (tick) {
+    await press(page.container.querySelector('#accFilter'))
+    await press(page.container.querySelector(`#accFilterPanel [data-ftick="${tick}"]`))
+    await press(page.container.querySelector('#accFilter'))
+  }
+  await act(async () => { fireEvent.change(page.container.querySelector('#accFind')!, { target: { value: q } }) })
+  const a = answer(page.container)
+  cleanup()
+  return a
+}
+
+describe('a sign-in typed answers as a search for nobody (D2730 Q9)', () => {
+  for (const tick of [undefined, 'role:member', 'role:plans', 'role:admin']) {
+    for (const q of ['qxview', 'qxplan', 'qx', 'ad2']) {
+      it(`Kestrel on 149, "${q}"${tick ? ` with ${tick}` : ''}`, async () => {
+        setUp()
+        expect(await typed('u149', 'kestrel', q, tick)).toBe(await typed('u149', 'kestrel', 'zzqq', tick))
+      })
+    }
+  }
+  it('Mako on 150, "ad2" (Hunter, View of 150) and "us" (Ranger, View of 150) — as nobody', async () => {
+    const none = await typed(third.u150, 'mako', 'zzqq')
+    expect([await typed(third.u150, 'mako', 'ad2'), await typed(third.u150, 'mako', 'ad2')]).toEqual([none, none])
+  })
+  it('control: "Quill" by callsign is found on 149 — in "View only"', async () => {
+    setUp()
+    expect(await typed('u149', 'kestrel', 'qwopa')).toContain('view:')
+  })
+})

@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+/* SECURITY READER (D1411) — fix round 5 of U3, step 2 still taken for a man live today: where it puts the keys, a press
+   opens only what the signed-in admin may open — another squadron's man SHORT, never whole; and step 4 still opens only
+   the page's own archived men. Negatives, proved. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, saveAccess } from '../state/accounts'
+import { unitsLoad, todayIso, homeOn } from '../state/units'
+import { archivePerson } from '../leavewar/sync'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function Live() { useVersion(); return <UsersPanel shown /> }
+function panel() {
+  const page = render(<Live />)
+  const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+  const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
+  const press = async (el: HTMLElement | null) => { await act(async () => { fireEvent.click(el!) }) }
+  return { $, $$, press }
+}
+const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+
+describe('security — step 2 for a live man, step 4 for the page\'s own: what a press where the keys land opens', () => {
+  for (const tapped of [false, true]) {
+    it(`Kestrel (149's admin) opens Hunter (142's admin) on People${tapped ? ', 142 open by his tap' : ''}; Hunter's Plan of 149 taken unseen; Escape; the keys' place pressed (twice where it is the heading): Hunter opens SHORT — no sign-in box, no role, no Suspend/Archive/Delete`, async () => {
+      signInAs('kestrel')
+      const p = panel()
+      if (tapped) await p.press(p.$('[data-testid="acc-folds"] [data-fold="u142"]'))
+      await p.press(p.$(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`))
+      p.$('#accEdCancel')!.focus()
+      expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); reload()
+      await esc()
+      let at = document.activeElement as HTMLElement
+      console.log('keys on:', at.getAttribute('data-fold') ?? at.className)
+      expect(homeOn(PID.hunter, todayIso())).toBe('u142')
+      if (at.getAttribute('data-fold')) {
+        expect(at.getAttribute('data-fold'), 'his home\'s heading only').toBe('u142')
+        await p.press(at)
+        at = p.$(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!
+        expect(at).not.toBeNull()
+      }
+      await p.press(at)
+      const ed = p.$('.acc-edit')
+      expect(ed, 'his row opened').not.toBeNull()
+      expect(ed!.getAttribute('data-short'), 'SHORT — 142\'s man on 149\'s page').toBe('1')
+      for (const id of ['#accEdOnOff', '#accEdArchive', '#accEdDel', '#accEdNameNote']) expect(p.$(id), id).toBeNull()
+      expect(p.$$('[data-testid="acc-sq"] .acc-sq-n').map(n => n.dataset.unit), 'only 149\'s line').toEqual(['u149'])
+      expect(p.$$('[data-acct]').some(e => e.dataset.acct === ACCT.hunter), 'no account id of his in the markup').toBe(false)
+    })
+  }
+  it('Kestrel opens Osprey (149\'s member) on People; Osprey archived unseen; Escape: the Archived fold\'s button; pressed: 149\'s own archived men only, Osprey among them', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.$(`[data-testid="acc-groups"] .acc-row[data-person="${PID.osprey}"] .acc-tap`))
+    p.$('#accEdCancel')!.focus()
+    expect(archivePerson(PID.osprey).bad).toBeNull(); reload()
+    await esc()
+    expect(document.activeElement).toBe(p.$('#accArchToggle'))
+    await p.press(document.activeElement as HTMLElement)
+    const rows = p.$$('#accArchList .acc-row[data-person]').map(r => r.dataset.person!)
+    expect(rows).toContain(PID.osprey)
+    expect(rows.filter(pid => homeOn(pid, todayIso()) !== 'u149'), 'no other squadron\'s archived man').toEqual([])
+  })
+})

@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+/* opus reader, proof 3 (probes of decision 7) — Hunter's Overseas posting for 16 Jul, saved by Saber on the 15th; on the
+   16th, before any wake, Saber presses another door that writes the loaded war: a Restore of Ranger (archived on the
+   15th), or the hand delete of Ranger. Expected: Saber's own press goes through; Hunter's posting runs once, straight
+   after, as the app's own — "Plan of 149 ended: posted out overseas", unsigned, once to each of Kestrel, Mako, Saber. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, on } from '../test-support/msq-world'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess } from './accounts'
+import { todayIso } from './units'
+import { PEOPLE } from '../engine/people'
+import { archivePerson, postOut, restoreArchivedPerson } from '../leavewar/sync'
+import { deletePerson } from './person-delete'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => { const w = noticeWords(n); return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}` }).sort()
+const UNSIGNED = [
+  'Kestrel ← Hunter · Plan of 149 ended: posted out overseas',
+  'Mako ← Hunter · Plan of 149 ended: posted out overseas',
+  'Saber ← Hunter · Plan of 149 ended: posted out overseas',
+]
+
+describe('opus 3 — decision 7: a due posting woken inside another door', () => {
+  it('a Restore of Ranger on the 16th', () => {
+    signInAs('saber')
+    expect(archivePerson(PID.ranger).bad).toBeNull()
+    expect(postOut(PID.hunter, '2026-07-16', 'overseas')).toBe(true)
+    on(16, 9)
+    expect(restoreArchivedPerson(PID.ranger, todayIso()), 'Saber\'s Restore').toBe(true)
+    expect((PEOPLE as any)[PID.hunter].archived, 'the posting ran').toBe(true)
+    expect(sq()).toEqual(UNSIGNED)
+  })
+  it('the hand delete of Ranger on the 16th', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, '2026-07-16', 'overseas')).toBe(true)
+    on(16, 9)
+    expect(deletePerson(PID.ranger), 'Saber\'s Delete').toBeNull()
+    expect((PEOPLE as any)[PID.hunter].archived, 'the posting ran').toBe(true)
+    expect(sq()).toEqual(UNSIGNED)
+  })
+  it('another man\'s Post out from today (Ranger, SANS) on the 16th', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, '2026-07-16', 'overseas')).toBe(true)
+    on(16, 9)
+    expect(postOut(PID.ranger, todayIso(), 'sans'), 'Saber\'s Post out of Ranger').toBe(true)
+    expect((PEOPLE as any)[PID.hunter].archived, 'the posting ran').toBe(true)
+    expect(sq()).toEqual(UNSIGNED)
+  })
+})

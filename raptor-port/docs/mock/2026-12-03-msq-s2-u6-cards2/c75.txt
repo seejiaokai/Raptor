@@ -1,0 +1,54 @@
+{
+ "world": "cards",
+ "who": "Saber",
+ "at142": {
+  "lit": [
+   "people",
+   "outgoing",
+   "incoming*",
+   "others"
+  ],
+  "at": {
+   "y": 3156,
+   "max": 3155
+  }
+ },
+ "after149pick": {
+  "page": "admin",
+  "heads": [
+   "Waiting for access",
+   "People · 9",
+   "▾ Incoming · 1",
+   "▾ From other squadrons · 3",
+   "▸ 142 · 59 people",
+   "▸ 150 · 1 person"
+  ],
+  "lit": [
+   "people",
+   "incoming*",
+   "others"
+  ],
+  "at": {
+   "y": 599,
+   "max": 599
+  }
+ },
+ "afterScroll": {
+  "lit": [
+   "people",
+   "incoming",
+   "others*"
+  ],
+  "at": {
+   "y": 599,
+   "max": 599
+  }
+ },
+ "col": {
+  "x": 380.8000183105469,
+  "y": 168,
+  "w": 181.40000915527344,
+  "h": 88
+ },
+ "errs": []
+}

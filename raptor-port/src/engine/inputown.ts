@@ -27,6 +27,7 @@
 import { INPUTS, idsOf, entryOf, holds } from './inputs'
 import { newId } from './newid'
 import { noteRowCut, noteRowSwap } from './rowinput'
+import { HOOKS } from './hooks'
 
 /* who put a person in, and when — handed in by the door (state/inputstamp.ts reads the running command) */
 export type PutStamp = { by?: string; at?: number; mod?: string }
@@ -144,5 +145,6 @@ export function ownInputOf(input: any, person: any): any {
   const at = (INPUTS as any[]).indexOf(input)
   if (at >= 0) (INPUTS as any[]).splice(k === 0 ? at : at + 1, 0, own); else (INPUTS as any[]).push(own)
   noteRowCut(input.iid, own.iid, drawn.map((e: any) => e.p))
+  HOOKS.became(input.iid, own.iid)
   return own
 }

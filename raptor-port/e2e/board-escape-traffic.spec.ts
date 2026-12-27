@@ -75,6 +75,12 @@ test('the week: Enter on the bell, Tab through two notices, Enter on Mark all re
   await expect(lines.first()).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(lines.last()).toBeFocused()
+  /* the "Show" buttons of a bell that may show more than one squadron stand next (D2198), each a stop of its own */
+  const show = page.getByTestId('bell-show').getByRole('button')
+  for (let i = 0; i < await show.count(); i++) {
+    await page.keyboard.press('Tab')
+    await expect(show.nth(i)).toBeFocused()
+  }
   await page.keyboard.press('Tab')
   const mark = page.getByTestId('bell-markall')
   await expect(mark).toBeFocused()

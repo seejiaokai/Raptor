@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+/* The Fable reader's proofs, U3 (chat 223's blind read of four).
+   F1 — the ninth read's security F1, open again through the folded group: Saber, on 149, opens Hunter's short row UNDER
+        142's HEADING (not on People), picks View to lower his Plan; Kestrel takes the Plan away; nothing redrawn; Save.
+   P1 — a probe: no account id or sign-in name of another squadron's man anywhere in 149's page's markup. */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { useState } from 'react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { changedWhileOpenWords } from './useraccess-model'
+import { accountsLoad, levelIn, saveAccess, sessionFor, signIn, ACCOUNTS_LIST } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { todayIso, unitsLoad, homeOn } from '../state/units'
+import { pickSquadron } from '../state/pick'
+import { pageUnit } from '../state/perms'
+import { HOOKS } from '../engine/hooks'
+import { PEOPLE } from '../engine/people'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => { cleanup() })
+
+function Live() { useVersion(); const [s] = useState(true); return <UsersPanel shown={s} /> }
+const reload = () => { unitsLoad(); accountsLoad() }
+/* as another person, through the real door, the signed-in session put back — nothing redrawn (msq-s2-rejudge10's own) */
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+
+async function saberOn149(place: 'people' | 'fold') {
+  signInAs('saber')
+  expect(saveAccess(ACCT.kestrel, { role: 'admin', master: true }), 'setup: Kestrel made a master admin').toBeNull()
+  reload()
+  await act(async () => { await pickSquadron('u149') })
+  expect(pageUnit('own')).toBe('u149')
+  const page = render(<Live />)
+  const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+  expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: Hunter holds Plan of 149').toBe('admin')
+  if (place === 'fold') {
+    await act(async () => { fireEvent.click($('[data-testid="acc-folds"] [data-fold="u142"]')!) })
+    await act(async () => { fireEvent.click($(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
+    expect($('[data-testid="acc-folds"] .acc-edit[data-short="1"]'), 'premise: Hunter\'s short row open under 142').not.toBeNull()
+  } else {
+    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
+    expect($('[data-testid="acc-groups"] .acc-edit[data-short="1"]'), 'premise: Hunter\'s short row open on People').not.toBeNull()
+  }
+  await act(async () => { fireEvent.click($('.acc-edit[data-short="1"] [data-line="view"]')!) })
+  expect($('.acc-edit[data-short="1"]')!.getAttribute('data-unsaved'), 'premise: View picked, to lower his Plan').toBe('true')
+  expect(as('kestrel', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } })), 'Kestrel takes Hunter\'s Plan of 149 away').toBeNull()
+  reload()
+  expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: Hunter holds nothing of 149 now').toBeNull()
+  vi.mocked(HOOKS.toast).mockClear()
+  await act(async () => { fireEvent.click($('#accEdSave')!) })
+  reload()
+  return { open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }
+}
+
+describe('F1 — a Save on a screen that still shows a Plan another admin has taken away writes nothing, wherever the row was opened', () => {
+  it('control (as built, msq-s2-rejudge10 §60): the row opened on People — nothing written, the note', async () => {
+    expect(await saberOn149('people')).toEqual({ open: false, saved: null, note: 1 })
+  })
+  it('the same row opened under 142\'s heading — nothing written, the note', async () => {
+    expect(await saberOn149('fold')).toEqual({ open: false, saved: null, note: 1 })
+  })
+})
+
+describe('P1 — a probe: 149\'s page holds no account id and no sign-in name of another squadron\'s man', () => {
+  it('Kestrel, every group open, Ranger\'s short row open', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    for (const b of page.container.querySelectorAll<HTMLElement>('[data-testid="acc-folds"] [data-fold]')) await act(async () => { fireEvent.click(b) })
+    await act(async () => { fireEvent.click($(`[data-testid="acc-folds"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    expect($('.acc-edit[data-short="1"]')).not.toBeNull()
+    const html = page.container.innerHTML
+    const others = ACCOUNTS_LIST.filter(a => a.pid && homeOn(a.pid, todayIso()) !== 'u149')
+    expect(others.length).toBeGreaterThan(2)
+    const idHits = others.filter(a => new RegExp(`["'\\s=>-]${a.id}["'\\s<-]`).test(html)).map(a => a.id)
+    /* (a sign-in name that is not simply part of his callsign in small letters, anywhere in the markup) */
+    const low = html.toLowerCase()
+    const nameHits = others.filter(a => a.name && !String((PEOPLE as any)[a.pid]?.cs ?? '').toLowerCase().includes(a.name) && new RegExp(`(^|[^a-z0-9])${a.name}([^a-z0-9]|$)`).test(low)).map(a => a.name)
+    const attrNames = others.filter(a => a.name && html.includes(`"${a.name}"`)).map(a => a.name)
+    expect({ idHits, nameHits, attrNames }).toEqual({ idHits: [], nameHits: [], attrNames: [] })
+  })
+})

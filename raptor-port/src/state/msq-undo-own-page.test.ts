@@ -1,12 +1,8 @@
 // @vitest-environment jsdom
-/* AN OWN-PAGE STEP'S UNDO WHILE ANOTHER SQUADRON IS PICKED (the reshape plan
-   docs/superpowers/plans/2026-11-20-multi-sqn-b1-reshape.md §3.2 A-v "Eligibility": "In view" is the pick on the schedule
-   pages, the page's own squadron — perms.ts pageUnit('own') — on the own pages; A-ii names the own pages). A step whose ids
-   name a squadron is taken only in view of it. Undo is the top bar's, on every page — so a 142 admin with View of 149 who
-   picked 149 and changed his own squadron's Quals columns found his step passed over from any schedule page, though his own
-   pages are still 142's. A step whose records of his own page's squadron are all own-page records (Quals' columns, the
-   Inputs calendar, the flying plan, the SANS colours, the members' filing switch) is his to take wherever he presses; a
-   schedule step of that squadron still waits for its pick. The world: test-support/msq-world.ts. */
+/* A STEP ON HIS OWN PAGE WHILE ANOTHER SQUADRON IS PICKED. A step belongs to the squadron he had PICKED when he made it (his D2593;
+   undo/timeline.ts inUnitView), whatever its records name. So 142's Quals columns changed with 149 picked are taken with 149 picked. No screen
+   reaches that since D2381: a squadron he only views offers no page of his own. It is held here at the engine alone. A step made with 142
+   picked waits for 142. The world: test-support/msq-world.ts. */
 import { describe, it, expect, afterEach } from 'vitest'
 import { useMsqWorld, signInAs, PID, ACCT } from '../test-support/msq-world'
 import { switchUnit } from './store'

@@ -1,0 +1,11 @@
+PASS M5 desktop (a): a drag begun on salsa's cells with the card up — the card gone, the selection still Scope null, no new sheet — saw {"s0":{"who":"Scope","span":null},"s1":{"who":"Scope","span":null},"sheets":[1,1]}
+PASS M5 desktop (a'): a fresh drag there selects salsa's days at once — saw {"s2":{"who":"Saint","span":"29–31 Oct · 3 days"}}
+PASS M5 phone (a): a long press and drag begun on boosh's cells with the card up — the card gone, the selection still Scope null, no new sheet — saw {"s0":{"who":"Scope","span":null},"s1":{"who":"Scope","span":null},"sheets":[1,1]}
+PASS M5 phone (a'): a fresh long press and drag there selects boosh's days at once — saw {"s2":{"who":"Havoc","span":"13–15 Nov · 3 days"}}
+PASS M5s phone (b) a finger scroll up begun off the card — the card gone, the page or grid moved with the finger, the selection kept — saw {"before":{"top":0,"left":6552,"win":520},"after":{"top":0,"left":6552,"win":629},"sel":{"who":"Scope","span":null}}
+PASS M5s phone (b) a finger scroll sideways begun off the card — the card gone, the page or grid moved with the finger, the selection kept — saw {"before":{"top":0,"left":6552,"win":629},"after":{"top":0,"left":6737,"win":629},"sel":{"who":"Scope","span":null}}
+PASS M5s phone (b'): the next ordinary tap (Post out again) works first time — the card asks again — saw {"ms":765,"sent":["13256 pointerdown on sel-po-confirm","13256 touchstart on sel-po-confirm","13256 pointerup on sel-po-confirm","13256 touchend on sel-po-confirm","13256 click (not primary) on sel-po-confirm"]}
+PASS M5s phone (c): the sheet's handle dragged with the card up — the card gone, the sheet not moved; a fresh drag moves it — saw {"r0":{"x":12,"y":526},"r1":{"x":12,"y":526},"r2":{"x":12,"y":676}}
+PASS M5w desktop: the window's bar dragged with the ✕ card up — the card gone, the window not moved, the typing kept; a fresh drag moves it — saw {"r0":{"x":994,"y":96},"r1":{"x":994,"y":96},"r2":{"x":1010,"y":156}}
+
+9 PASS · 0 FAIL · 0 NOT WALKED · 0 browser errors

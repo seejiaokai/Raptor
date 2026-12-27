@@ -1,0 +1,31 @@
+// w3-a30e v1: A30 phase E - after the run: Archived, Quals, Leave War, Kestrel's sign-in, Merlin's bell, Saber's bell, once only
+import { mk, done, closeAll, signIn, signOut, as, go, pick, vis, sleep, say, J, shot, hit, users, noteNow, curPage, save, load, lw, rowsText, bell, map, compact, bellOpen, bellClose, barSq, badge, foldTap, folds, PASS } from './w3-h.mjs'
+say('w3-a30e v1')
+const s = await mk({ state: load() })
+const bl = async tag => { await bellOpen(s); await sleep(500); say(tag, 'bell:', J(await bell(s))); await shot(s, 'a30-' + tag.replace(/\W+/g, '-')); await bellClose(s) }
+try {
+  await signIn(s, 'ad'); await pick(s, '149'); await users(s); await sleep(800)
+  await hit(s, '#accArchToggle', 500)
+  say('Archived rows:', J((await rowsText(s, '#accArchList .acc-row[data-person]'))))
+  await shot(s, 'a30-40-users-archived-open')
+  await go(s, 'quals'); await sleep(800)
+  say('Quals names:', J((await rowsText(s, '#page-quals tr')).map(t => t.slice(0, 14)).filter(t => /^(Kestrel|Merlin|Osprey)/.test(t))))
+  await shot(s, 'a30-41-quals-after')
+  await lw(s); await shot(s, 'a30-42-lw-after')
+  say('LW rows:', J(await s.page.evaluate(() => [...document.querySelectorAll('[data-testid^="row-"]')].filter(e => e.getBoundingClientRect().height > 1).map(e => e.dataset.testid))))
+  await bl('saber-after')
+  await as(s, 'ad9')
+  say('Kestrel sign-in after run: page', await curPage(s), J(await s.page.evaluate(() => document.body.innerText.slice(0, 300).replace(/\s+/g, ' '))))
+  await shot(s, 'a30-43-kestrel-after')
+  await signIn(s, 'merlin', 'zzz').catch(e => say('merlin signin err', e.message.split('\n')[0]))
+  say('Merlin: page', await curPage(s), 'badge', await badge(s), 'bar', await barSq(s))
+  await shot(s, 'a30-44-merlin-in')
+  await bl('merlin')
+  await as(s, 'ad9').catch(() => {})
+  await as(s, 'us9')
+  say('Osprey (still ahead of 23 Dec) page', await curPage(s), await badge(s))
+  await shot(s, 'a30-45-osprey-before-date')
+  await save(s)
+} catch (e) { say('ERROR', e.message.split('\n')[0]); await shot(s, 'a30e-error').catch(() => {}) }
+say('errs', J(s.errs))
+await done(s); await closeAll()

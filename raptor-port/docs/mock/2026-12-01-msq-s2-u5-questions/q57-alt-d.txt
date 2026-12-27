@@ -1,0 +1,31 @@
+146 search box: ""
+136 button: Filter
+136 button: + Add a person
+190 h4: Waiting for access
+214 p: Nobody is waiting for access.
+249 rule
+264 h4: People · 10
+289 column heads: Sign-inRoster
+310 row: Condor — no sign-in · Pilot · CAT OCU  [dots 2]
+361 row: Falcon — no sign-in · WSO · CAT IW  [dots 2]
+412 row: Gannet — no sign-in · WSO · CAT OCU  [dots 2]
+463 row: Harrier — no sign-in · Pilot · CAT C  [dots 2]
+514 row: Heron — no sign-in · WSO · CAT Aposting in 14 Dec  [tags: posting in 14 Dec]  [dots 2]
+565 row: Kestrel — ad9 · Admin · Pilot · CAT IPyou  [tags: you | Admin]  [dots 2]
+616 row: Merlin — no sign-in · Pilot · CAT Bposting out 18 Jan · auto delete  [tags: posting out 18 Jan · auto delete]  [dots 2]
+667 row: Osprey — us9 · Member · Pilot · CAT A  [tags: Member]  [dots 2]
+718 row: Raven — no sign-in · WSO · CAT Bposting out 4 Jan · Overseas Sqn  [tags: posting out 4 Jan · Overseas Sqn]  [dots 2]
+769 row: Shrike — no sign-in · WSO · CAT Cposting out 11 Jan · SANS  [tags: posting out 11 Jan · SANS]  [dots 2]
+844 [drawn] h4: ▾Outgoing · 3
+875 [drawn] row: Merlin — Pilot · CAT Bposting out 18 Jan · auto delete  [tags: posting out 18 Jan · auto delete]
+926 [drawn] row: Raven — WSO · CAT Bposting out 4 Jan · Overseas Sqn  [tags: posting out 4 Jan · Overseas Sqn]
+977 [drawn] row: Shrike — WSO · CAT Cposting out 11 Jan · SANS  [tags: posting out 11 Jan · SANS]
+1052 [drawn] h4: ▾Incoming · 1
+1083 [drawn] row: Heron — WSO · CAT Aposting in 14 Dec  [tags: posting in 14 Dec]
+1158 [drawn] h4: ▾From other squadrons · 4
+1189 [drawn] row: Hunter142 — Pilot · CAT IP · admin · also plans 149
+1240 [drawn] row: Saber142 — Pilot · CAT IP · master admin, full access
+1303 [drawn] button: ▸ View only · 2 people
+1350 rule
+1365 button: ▸ 142 · 61 people
+1406 button: ▸ 150 · 1 person

@@ -233,6 +233,22 @@ describe('D1510 / D218 — the commit gate refuses a member\'s own-row change of
       asAdmin()
       const before = read()
       const r: any = commitPeopleEdit(write, { owner: 'bane' })
+      /* (save a callsign that is not a name at all: since U2 fix round 6, B1, the gate refuses a callsign the doors would
+         never store — not a trimmed name of at most 14 letters — whoever writes it, an admin too) */
+      if (what === 'the callsign\'s shape') {
+        expect(r.ok).toBe(false)
+        expect(String(r.message)).toMatch(/a callsign that is not a name the doors would store \(people\/bane\)/)
+        expect(read()).toBe(before)
+        return
+      }
+      /* (…and save the placeholder mark: since U2 fix round 7 no person's command writes it, an admin's neither — no door
+         does, and a mark on a man made him one the app owes no line) */
+      if (what === 'the placeholder mark') {
+        expect(r.ok).toBe(false)
+        expect(String(r.message)).toMatch(/a placeholder mark written by a person \(people\/bane\)/)
+        expect(read()).toBe(before)
+        return
+      }
       expect(r.ok).not.toBe(false)
       expect(read()).not.toBe(before)
     })

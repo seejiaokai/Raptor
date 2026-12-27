@@ -1,0 +1,111 @@
+// @vitest-environment jsdom
+/* SECURITY READER (D1411), U5 — probe 4: R8a at the edges the page's own tests do not press — the row opened in the block
+   or in "View only" WHILE A SEARCH IS TYPED (so the block's rows are the search's), and under a Role tick (so the block's
+   rows are the tick's); his standing changed unseen; Save and a line press. Expected each time: refused, nothing written,
+   the note. */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { unitsLoad, todayIso } from '../state/units'
+import { HOOKS } from '../engine/hooks'
+import { changedWhileOpenWords } from './useraccess-model'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+function Live() { useVersion(); return <UsersPanel shown /> }
+function panel() {
+  const page = render(<Live />)
+  const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+  const press = async (el: Element | null) => { await act(async () => { fireEvent.click(el!) }) }
+  const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+  const tick = async (k: string) => { await press($('#accFilter')); await press($(`#accFilterPanel [data-ftick="${k}"]`)); await press($('#accFilter')) }
+  return { $, press, find, tick }
+}
+const row = (p: ReturnType<typeof panel>, list: string, pid: string) => p.$(`${list} .acc-row[data-person="${pid}"]`)
+
+describe('R8a at its edges', () => {
+  it('"hun" typed, Hunter opened in the block, View picked; Saber takes his Plan unseen: Save — refused', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.find('hun')
+    await p.press(row(p, '#accOtherList', PID.hunter)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="view"]'))
+    expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull(); reload()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(p.$('#accEdSave'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }).toEqual({ open: false, held: null, note: 1 })
+  })
+  it('"mak" typed, Mako (View of 149) opened in "View only", None picked; Saber gives him Plan unseen: Save — refused', async () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.mako, { grants: { u149: 'view' } })).toBeNull(); reload()
+    const p = panel()
+    await p.find('mak')
+    if (p.$('[data-group="viewonly"]')?.getAttribute('aria-expanded') !== 'true') await p.press(p.$('[data-group="viewonly"]'))
+    await p.press(row(p, '#accViewList', PID.mako)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="none"]'))
+    expect(as('saber', () => saveAccess(ACCT.mako, { grants: { u149: 'plan' } }))).toBeNull(); reload()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(p.$('#accEdSave'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), held: levelIn(ACCT.mako, 'u149', todayIso()), note: notes('Mako') }).toEqual({ open: false, held: 'admin', note: 1 })
+  })
+  it('"Admin" ticked, Mako (View of 149) opened under "▸ 150", None picked; Saber gives him Plan unseen: Save — refused', async () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.mako, { grants: { u149: 'view' } })).toBeNull(); reload()
+    const p = panel()
+    await p.tick('role:admin')
+    const f = p.$('[data-testid="acc-folds"] [data-fold]:not([aria-expanded="true"])')
+    const u150 = [...p.$('[data-testid="acc-folds"]')!.querySelectorAll<HTMLElement>('[data-fold]')].find(b => b.textContent!.includes('150'))!
+    if (u150.getAttribute('aria-expanded') !== 'true') await p.press(u150)
+    void f
+    await p.press(p.$(`[data-testid="acc-folds"] .acc-row[data-person="${PID.mako}"]`)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="none"]'))
+    expect(as('saber', () => saveAccess(ACCT.mako, { grants: { u149: 'plan' } }))).toBeNull(); reload()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(p.$('#accEdSave'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), held: levelIn(ACCT.mako, 'u149', todayIso()), note: notes('Mako') }).toEqual({ open: false, held: 'admin', note: 1 })
+  })
+  it('"Plans 149" ticked, Hunter opened under "▾ 142", View picked; Saber takes his Plan unseen: Save — refused', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.tick('role:plans')
+    await p.press(p.$('[data-testid="acc-folds"] [data-fold="u142"]'))
+    await p.press(p.$(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"]`)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="view"]'))
+    expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull(); reload()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(p.$('#accEdSave'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }).toEqual({ open: false, held: null, note: 1 })
+  })
+  it('Saber (master admin) named in the block, opened; made a master no more and given nothing, unseen — Mako made master first to do it: a line press — refused', async () => {
+    signInAs('saber')
+    expect(saveAccess(ACCT.mako, { role: 'admin', master: true })).toBeNull(); reload()
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(row(p, '#accOtherList', PID.saber)!.querySelector('.acc-tap'))
+    expect(as('mako', () => saveAccess(ACCT.saber, { role: 'admin', master: false }))).toBeNull(); reload()
+    vi.mocked(HOOKS.toast).mockClear()
+    const btn = p.$('.acc-edit[data-short="1"] [data-line="view"]')
+    if (btn) await p.press(btn)
+    if (p.$('#accEdSave')) await p.press(p.$('#accEdSave'))
+    reload()
+    expect(levelIn(ACCT.saber, 'u149', todayIso())).toBeNull()
+  })
+})

@@ -1,0 +1,26 @@
+# The brief for chat 616: one standard, proof before "checked" (written by chat 614, 27 Dec 26)
+
+**The job:** ONE standard for all work and all models (design, plans, mock-ups, questions, building, bug checks, reports), so that no model passes its own work and "checked" cannot be said without proof. The owner asked for it on 27 Dec 26 and asked for it to be worked on in a chat of its own. It changes nothing in the app.
+
+LEAVE D3330 (a squadron-number fault named in the papers below: chat 614 has it; do no work on it).
+
+**Where it comes from.** Chat 614 runs the one full check of the multi-squadron build (pull request 826) and stays on it. That day several rules were missed, and a walk plan claimed every expected answer had been held against its ruling when at least one had not. A fresh Fable and a fresh Astra advised in three rounds. Both agree: a program must refuse the next step without proof; the rules tidy-up did not cause the misses; more written rules will not help. The six lines put to him: start from his actual decisions; nobody passes their own work; a pass shows its proof; work changed, pass gone; no pass, no next step; anything without proof reads NOT CHECKED, printed by the program. Fable would build the plan check first, Astra the printed report first; chat 614 recommended Fable's order, since the page check already works. The risk both name: paperwork ticked without thought, and more time policing than building.
+
+**Read first**, on chat 614's branch `claude/msq-older-599`, not on `main` (set `MSYS_NO_PATHCONV=1` before `git show ref:path`):
+- `raptor-port/docs/superpowers/briefs/2026-12-27-rules-skipped-his-words.md`: his exact words, 1 to 11.
+- `raptor-port/docs/superpowers/briefs/2026-12-27-one-standard-advice.md`: both advisers, both rounds, and Fable's costs.
+- Astra's costs: `D:/raptor-work/614/rule/cost-astra.md`, in since 19:10, and at the end of the advice file above. The question both answered: `cost-brief.md` beside it.
+- The project's own way: `HANDOFF.md`; `raptor-port/docs/how-we-work-when-needed.md` §The rules diet (its heading on guards) and §Readers and checks; the live page check, `raptor-port/scripts/ask-gate*.mjs` and `.claude/hooks/ask-gate*.mjs`, its designs `raptor-port/docs/superpowers/plans/2026-12-2*ask-gate*`.
+
+**Step 1, before building anything: one short, plain message to him** with (a) Fable's and Astra's costs side by side, as a share of his week and in minutes, for a small fix, a normal job, a big job, and to build it; where they differ, which is believed and why; (b) the leanest version recommended; (c) one question: go or not. He has approved nothing beyond moving the work here.
+
+**Step 2, on his go, the first piece only: the page check stretched to plans** (build plans and walk plans). A program lays each requirement or expected answer beside the words of the rulings it names, those linked to them, and those a search for the screen finds. A fresh helper that did not write the plan clears that exact version. No builder or walker starts without the clearance. Only what applies is read, by risk, never every rule (told to him, his message 9). An expected answer that rests on how the app behaves today is pressed in the app first. Not included: an Astra read of the rulings before each walk; both advisers dropped it.
+- **Tried on past misses before it is compulsory:** the walk plan as sent, `2026-12-27-msq-full-check-walk-plan.md` beside this file (scenarios 11 and 12 expect "Nothing to redo." where D4248 names the other squadron; 15 expects a question D3413 gives only when the form would close); the walk of 20 Dec, `.claude/skill-observations/log.md`, the entry of chat 488 on expectations written from memory; and ten sound plans. It must hold both bad ones and wrongly stop at most one of the ten.
+- **One more miss, for the later pieces** (27 Dec, chat 614): a fix changed what a note says, and the chat ran the ten nearest test files as if that were the check; the written rule, search every test for the old words, was not opened, and 14 older tests turned up only on GitHub. A program can do that search from the changed lines.
+- After ten real jobs, if he still catches misses it was built for, it is removed, not patched.
+
+**Later pieces, each on his word:** the closing report printed by a program from the passes; lists of rulings not built and of new buttons missing from the click guide (the second is [GUIDE-GATE], filed on this branch); a blind test of Opus against Fable as host; written steps and duplicate rules removed as a program takes each over (How we work is not wrong, it is long: told to him).
+
+**What binds it.** A ruling he gives is recorded at once, his exact words first, the rule line by Opus and checked by a fresh Opus. Ruling numbers D4640 to D4659 (chat 614 keeps D4634 to D4639); check every branch first. A change to hooks, rule files or working guides goes live only on his "merge live", after its blind reads. Never write into `D:/raptor-work/614` or chat 614's branch; own work in `D:/raptor-work/616`. Heavy checks go to GitHub: his PC is walking.
+
+**Done looks like:** his decision recorded; on his go, the first piece built and shown to hold both bad plans, its pull request green, and a short plain report: what it caught, what it wrongly stopped, what it cost; waiting on his "merge live".

@@ -14,7 +14,7 @@
      from the grid card and its top from the bar, as the drawing m5a-p2-desk-drawn stands it — D1493); dragged by its title
      (Sheet.tsx — D641), the grid working behind it */
   .bidsheet[data-testid="person-window"] {
-    width: 560px; max-width: calc(100vw - 24px); bottom: auto; transform: translate(var(--lw-dx, 0px), var(--lw-dy, 0px));
+    width: 560px; max-width: calc(100vw - 24px); bottom: auto; transform: translate(var(--lw-dx, 0px), calc(var(--lw-dy, 0px) + var(--lw-warn, 0px)));
     overflow: auto;
   }
   /* (built) its height, from the top PersonWindow.tsx docks it at (`--pw-top`): down to 10px off the screen's foot, at least

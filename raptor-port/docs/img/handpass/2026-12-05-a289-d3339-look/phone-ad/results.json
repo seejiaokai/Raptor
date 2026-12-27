@@ -1,0 +1,73 @@
+{
+ "lot": "phone-ad",
+ "base": "http://localhost:4749",
+ "dist": "C:/Users/User/projects/Raptor/.claude/worktrees/msq-s3-bell-next-cfd085/raptor-port/dist",
+ "at": "2026-12-05T06:19:00.819Z",
+ "results": [
+  {
+   "id": "D3339-desk-us",
+   "verdict": "PASS",
+   "saw": {
+    "text": "Spotted something wrong, or something that could work better? Only the master admins see your report.",
+    "inside": true,
+    "w": 646,
+    "h": 17
+   },
+   "pics": [
+    "help-us",
+    "help-us-card"
+   ]
+  },
+  {
+   "id": "D3339-desk-ad",
+   "verdict": "PASS",
+   "saw": {
+    "text": "Spotted something wrong, or something that could work better? Only the master admins see your report.",
+    "inside": true,
+    "w": 646,
+    "h": 17
+   },
+   "pics": [
+    "help-ad",
+    "help-ad-card"
+   ]
+  },
+  {
+   "id": "D3339-phone-us",
+   "verdict": "PASS",
+   "saw": {
+    "text": "Spotted something wrong, or something that could work better? Only the master admins see your report.",
+    "inside": true,
+    "w": 328,
+    "h": 30
+   },
+   "pics": [
+    "help-us",
+    "help-us-card"
+   ]
+  },
+  {
+   "id": "D3339-phone-ad",
+   "verdict": "PASS",
+   "saw": {
+    "text": "Spotted something wrong, or something that could work better? Only the master admins see your report.",
+    "inside": true,
+    "w": 328,
+    "h": 30
+   },
+   "pics": [
+    "help-ad",
+    "help-ad-card"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

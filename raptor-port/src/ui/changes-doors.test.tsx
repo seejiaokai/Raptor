@@ -331,7 +331,8 @@ describe('the one place a first tab is chosen — doorTab itself', () => {
     expect(all()).toEqual(['out', 'all', 'all', 'all'])
   })
   it('no other file of the app names a first tab: every door asks it', () => {
-    const src = import.meta.glob(['../**/*.ts', '../**/*.tsx', '!../**/*.test.*'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
+    /* (test-support holds the tests' own tools: no door of the app) */
+    const src = import.meta.glob(['../**/*.ts', '../**/*.tsx', '!../**/*.test.*', '!../test-support/**'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>
     const calls = Object.entries(src).filter(([f]) => !f.endsWith('changesopen.ts'))
       .flatMap(([f, t]) => [...t.matchAll(/(?:open|toggle)Changes\((?!\)).*/g)].map(m => [f, m[0]] as const))
     expect(calls.map(([f]) => f.split('/').pop()).sort(), 'the three doors').toEqual(['SchedBoard.tsx', 'Shell.tsx', 'interactions.ts'])

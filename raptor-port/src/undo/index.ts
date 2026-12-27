@@ -7,7 +7,7 @@
 export {
   installUndo, globalUndo, globalRedo, undoState, undoMark, mayReverse,
   registerUndoStore, setCutoverModules, setUndoHooks,
-  subscribeUndo, getUndoVersion,
+  subscribeUndo, getUndoVersion, restoreMark,
 } from './timeline'
 export type { UndoHooks, UndoResult } from './timeline'
 export { describeEntry, bubbleText, setDescribeNames } from './describe'

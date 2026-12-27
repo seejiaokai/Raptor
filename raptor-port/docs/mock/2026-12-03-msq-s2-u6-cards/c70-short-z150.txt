@@ -1,0 +1,84 @@
+{
+ "zoom": 1.5,
+ "drawn": {
+  "groups": [
+   {
+    "key": "people",
+    "word": "People",
+    "short": "People",
+    "n": "59"
+   },
+   {
+    "key": "outgoing",
+    "word": "Outgoing",
+    "short": "Outgoing",
+    "n": "1"
+   },
+   {
+    "key": "incoming",
+    "word": "Incoming",
+    "short": "Incoming",
+    "n": "1"
+   },
+   {
+    "key": "others",
+    "word": "From other squadrons",
+    "short": "Others",
+    "n": "1"
+   }
+  ],
+  "barH": 49,
+  "widths": [
+   44,
+   44,
+   44,
+   44
+  ],
+  "fits": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "band": 97
+ },
+ "look": {
+  "look": "short",
+  "rowW": 194,
+  "rowH": 28,
+  "pinH": 97,
+  "pinFoot": 216,
+  "vh": 583,
+  "vw": 268,
+  "lastRight": 187,
+  "cardRight": 248,
+  "overruns": -44,
+  "scrollW": 194,
+  "widths": [
+   45,
+   26,
+   16,
+   44
+  ],
+  "words": [
+   "People59",
+   "Out1",
+   "In1",
+   "Others1"
+  ]
+ },
+ "clip": {
+  "x": 0,
+  "y": 113,
+  "w": 268,
+  "h": 161
+ },
+ "mid": {
+  "pinTop": 49,
+  "pinFoot": 146,
+  "vh": 583,
+  "left": 437,
+  "share": "25%"
+ },
+ "errs": []
+}

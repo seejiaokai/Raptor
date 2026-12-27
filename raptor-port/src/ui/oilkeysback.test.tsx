@@ -58,7 +58,8 @@ describe('the Tab route and the OIL question put before a change', () => {
     /* the save the blur makes raises the question, as a name typed in an input's row does (ui/reqdoor.ts rowPut → OILWAIT) */
     const ask = () => {
       document.removeEventListener('focusout', ask, true)
-      setOilWait({ kind: 'add', lead: 'Adding Bane to the duty', places: [], redo: () => 'done', ask: () => 'none',
+      const put = () => ({ kind: 'ask', type: 'Duty', ids: ['bane'], plan: [{ iso: '2026-07-18', amt: 1 }], prev: {}, total: 1 })
+      setOilWait({ kind: 'add', lead: 'Adding Bane to the duty', places: [], redo: () => 'done', ask: () => 'none', asked: put(), gateNow: put,
         gate: { who: 'Bane', typeLabel: 'Duty', plan: [{ iso: '2026-07-18', amt: 1 }], prev: {} } })
     }
     document.addEventListener('focusout', ask, true)

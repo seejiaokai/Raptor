@@ -1,0 +1,13 @@
+gaps-cards v2 · engine webkit · build D:/wt/u6d-dist-3d994e76d
+PASS F38-inped-delall phone (a): card up → a tap on the page outside the window — the card gone, the window still up and unmoved, its Cancel's effect — saw {"card":0,"win":1,"moved":false,"kept":true,"at":{"x":6,"y":437,"at":"div.sd-list","win":[12,12,390,862]},"pic":"F38-inped-delall-phone-a-outside.png"}
+NOT WALKED F38-inped-delall — phone (b): a swipe needs Chromium's touch input (WebKit's touches made in the page drive no drag — walk-scripts §4)
+PASS F38-inped-escask phone (a): card up → a tap on the page outside the window — the card gone, the window still up and unmoved, its Cancel's effect — saw {"card":0,"win":1,"moved":false,"kept":true,"at":{"x":6,"y":437,"at":"div.sd-list","win":[12,12,390,862]},"pic":"F38-inped-escask-phone-a-outside.png"}
+NOT WALKED F38-inped-escask — phone (b): a swipe needs Chromium's touch input (WebKit's touches made in the page drive no drag — walk-scripts §4)
+NOT WALKED A44 — phone: two fingers need Chromium's touch input (WebKit's touches made in the page are not the browser's own)
+NOTE F25 — phone the card "Delete Relay?" at [77,649,377,783]; SANS at [25,646,198,676]
+PASS F25 phone (a): a tap on the uncovered sliver of SANS at {"x":51,"y":661,"d":26,"strip":[25,77],"centre":false} — the card gone, SANS not saved (line: On 20 Nov: archived.) — saw {"now":{"to":"2026-11-19","poOutcome":"overseas"},"sansLit":"false","pic":"F25-phone-a-sliver.png"}
+PASS F25 phone (b): a tap on the card's own words where SANS lies beneath ({"x":93,"y":664,"on":"askcard-q"}) — nothing at all: the card stays, SANS not saved, nothing deleted — saw {"now":{"to":"2026-11-19","poOutcome":"overseas"},"card":1,"pic":"F25-phone-b-words-over-sans.png"}
+PASS F25 phone (c): a tap on SANS 1 px above the card's top edge at {"x":111,"y":648,"sel":"[data-testid=\"postout-sheet\"] [data-testid=\"postout-sans\"]","centre":false} — SANS not pressed or saved (the card went) — saw {"now":{"to":"2026-11-19","poOutcome":"overseas"},"card":0,"pic":"F25-phone-c-edge-tap.png"}
+
+5 PASS · 0 FAIL · 3 NOT WALKED · 0 browser errors
+gaps-cards exit 0

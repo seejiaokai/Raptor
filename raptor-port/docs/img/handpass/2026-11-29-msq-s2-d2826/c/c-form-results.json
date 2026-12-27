@@ -1,0 +1,157 @@
+[
+ {
+  "id": "A-S21 (Alfad: no sign-in)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "button \"Add person\"; said [\"Alfad added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm383hx4n6q3d\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]; form after {\"open\":true,\"opener\":false,\"cs\":\"\",\"ini\":\"\",\"seat\":\"\",\"cat\":\"\",\"sign\":\"\",\"role\":\"(hidden)\",\"postIn\":\"2026-07-15\",\"postInText\":\"Wed 15 Jul 26 ▾\",\"btn\":\"Add person\"}",
+  "pics": [
+   "A-S21-Alfad-add-tap-d.png",
+   "A-S21-Alfad-add-d.png"
+  ]
+ },
+ {
+  "id": "A-S21 (Bravod: with sign-in member, no initials)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "button \"Add person and sign-in\"; said [\"Bravod added — bravod can sign in now\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm384zvtyyxqd\",\"from\":\"2026-07-15\",\"seat\":\"wso\",\"q\":\"B\"}]; form after {\"open\":true,\"opener\":false,\"cs\":\"\",\"ini\":\"\",\"seat\":\"\",\"cat\":\"\",\"sign\":\"\",\"role\":\"(hidden)\",\"postIn\":\"2026-07-15\",\"postInText\":\"Wed 15 Jul 26 ▾\",\"btn\":\"Add person\"}",
+  "pics": [
+   "A-S21-Bravod-add-tap-d.png",
+   "A-S21-Bravod-add-d.png"
+  ]
+ },
+ {
+  "id": "A-S21 (Charld: no sign-in, no CAT)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "button \"Add person\"; said [\"Charld added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm38639jhr0f5\",\"from\":\"2026-07-15\",\"seat\":\"gnd\"}]; form after {\"open\":true,\"opener\":false,\"cs\":\"\",\"ini\":\"\",\"seat\":\"\",\"cat\":\"\",\"sign\":\"\",\"role\":\"(hidden)\",\"postIn\":\"2026-07-15\",\"postInText\":\"Wed 15 Jul 26 ▾\",\"btn\":\"Add person\"}",
+  "pics": [
+   "A-S21-Charld-add-tap-d.png",
+   "A-S21-Charld-add-d.png"
+  ]
+ },
+ {
+  "id": "A-S21 (Deltad: with sign-in admin)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "button \"Add person and sign-in\"; said [\"Deltad added — deltad can sign in now\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm387mg8dm33y\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"A\"}]; form after {\"open\":true,\"opener\":false,\"cs\":\"\",\"ini\":\"\",\"seat\":\"\",\"cat\":\"\",\"sign\":\"\",\"role\":\"(hidden)\",\"postIn\":\"2026-07-15\",\"postInText\":\"Wed 15 Jul 26 ▾\",\"btn\":\"Add person\"}",
+  "pics": [
+   "A-S21-Deltad-add-tap-d.png",
+   "A-S21-Deltad-add-d.png"
+  ]
+ },
+ {
+  "id": "A-S21 (the four on the list)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "[\"Alfad no sign-in · Pilot · CAT C\",\"Bravod bravod · WSO · CAT B MEMBER\",\"Charld no sign-in · Personnel\",\"Deltad deltad · Pilot · CAT A ADMIN\"]",
+  "pics": [
+   "A-S21-list-d.png"
+  ]
+ },
+ {
+  "id": "A-S21 (the new member signs in)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "badge \"Bravod · Member\"",
+  "pics": [
+   "A-S21-bravo-signed-in-d.png"
+  ]
+ },
+ {
+  "id": "A-S21",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S21 (Alfap: no sign-in)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "button \"Add person\"; said [\"Alfap added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm384zghzwiz1\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]; form after {\"open\":true,\"opener\":false,\"cs\":\"\",\"ini\":\"\",\"seat\":\"\",\"cat\":\"\",\"sign\":\"\",\"role\":\"(hidden)\",\"postIn\":\"2026-07-15\",\"postInText\":\"Wed 15 Jul 26 ▾\",\"btn\":\"Add person\"}",
+  "pics": [
+   "A-S21-Alfap-add-tap-p.png",
+   "A-S21-Alfap-add-p.png"
+  ]
+ },
+ {
+  "id": "A-S21 (Bravop: with sign-in member, no initials)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "button \"Add person and sign-in\"; said [\"Bravop added — bravop can sign in now\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm386vzrv5bcm\",\"from\":\"2026-07-15\",\"seat\":\"wso\",\"q\":\"B\"}]; form after {\"open\":true,\"opener\":false,\"cs\":\"\",\"ini\":\"\",\"seat\":\"\",\"cat\":\"\",\"sign\":\"\",\"role\":\"(hidden)\",\"postIn\":\"2026-07-15\",\"postInText\":\"Wed 15 Jul 26 ▾\",\"btn\":\"Add person\"}",
+  "pics": [
+   "A-S21-Bravop-add-tap-p.png",
+   "A-S21-Bravop-add-p.png"
+  ]
+ },
+ {
+  "id": "A-S21 (Charlp: no sign-in, no CAT)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "button \"Add person\"; said [\"Charlp added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm388bww0tylj\",\"from\":\"2026-07-15\",\"seat\":\"gnd\"}]; form after {\"open\":true,\"opener\":false,\"cs\":\"\",\"ini\":\"\",\"seat\":\"\",\"cat\":\"\",\"sign\":\"\",\"role\":\"(hidden)\",\"postIn\":\"2026-07-15\",\"postInText\":\"Wed 15 Jul 26 ▾\",\"btn\":\"Add person\"}",
+  "pics": [
+   "A-S21-Charlp-add-tap-p.png",
+   "A-S21-Charlp-add-p.png"
+  ]
+ },
+ {
+  "id": "A-S21 (Deltap: with sign-in admin)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "button \"Add person and sign-in\"; said [\"Deltap added — deltap can sign in now\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm38a8lfp2m28\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"A\"}]; form after {\"open\":true,\"opener\":false,\"cs\":\"\",\"ini\":\"\",\"seat\":\"\",\"cat\":\"\",\"sign\":\"\",\"role\":\"(hidden)\",\"postIn\":\"2026-07-15\",\"postInText\":\"Wed 15 Jul 26 ▾\",\"btn\":\"Add person\"}",
+  "pics": [
+   "A-S21-Deltap-add-tap-p.png",
+   "A-S21-Deltap-add-p.png"
+  ]
+ },
+ {
+  "id": "A-S21 (the four on the list)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "[\"Alfap no sign-in · Pilot · CAT C\",\"Bravop bravop · Member · WSO · CAT B\",\"Charlp no sign-in · Personnel\",\"Deltap deltap · Admin · Pilot · CAT A\"]",
+  "pics": [
+   "A-S21-list-p.png"
+  ]
+ },
+ {
+  "id": "A-S21 (the new member signs in)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "badge \"Bravop · Member\"",
+  "pics": [
+   "A-S21-bravo-signed-in-p.png"
+  ]
+ },
+ {
+  "id": "A-S21",
+  "dev": "p",
+  "errs": []
+ },
+ {
+  "id": "A-S28 (sign-out with three pieces open and a note up)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "note before sign-out \"Zulu is already taken — callsigns must be unique\"; on the card \"\"; Hunter: form open false, note \"\"; Ranger: Admin links 0, note \"\"; Saber again: form open false, Ranger \"Ranger us · Pilot · CAT IP MEMBER\", waiting \"newface asked as Newface · Pilot · CAT C · 15/7 21:00 Give a\"; Bandit saved 1 (one Add was pressed before the sign-out)",
+  "pics": [
+   "A-S28-card-d.png",
+   "A-S28-hunter-d.png",
+   "A-S28-ranger-d.png",
+   "A-S28-saber-again-d.png"
+  ]
+ },
+ {
+  "id": "A-S28",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "A-S28",
+  "dev": "p",
+  "verdict": "NOT EXERCISED",
+  "saw": "script stopped: TimeoutError: locator.tap: Timeout 30000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "A-S28",
+  "dev": "p",
+  "errs": []
+ }
+]

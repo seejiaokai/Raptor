@@ -1,0 +1,9 @@
+v1 · lot c39-c38-D · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c39-c38-D · 2026-12-05T17:37:54.210Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  signed in ad2 
+  signed in ad 
+  signed in ad2 
+  [PASS] C38-D-no-new-bell-line :: {"saberBefore":0,"saberAfter":0,"hunterBefore":1,"hunterAfter":1,"saberLines":[],"notesWhileSaving":[],"changesButton":"histBtn"}
+  [NOT WALKED] C38-D-changes-window :: {"reason":"the changes window (All changes / New to you) not opened by this script; bell counts and notes only","changesButtonFound":"histBtn"}
+  lot end

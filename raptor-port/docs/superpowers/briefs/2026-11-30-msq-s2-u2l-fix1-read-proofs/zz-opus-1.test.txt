@@ -1,0 +1,147 @@
+// @vitest-environment jsdom
+/* opus reader — proof 1: the Redo direction and side roads of fix round 1 */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, SIGN, on, mem, type Who } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, updateAccount, setMaster, accountsLoad, signIn, sessionFor } from './accounts'
+import { setSession, setMe, SESSION } from './auth'
+import { unitsLoad } from './units'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { globalUndo, globalRedo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => {
+  const w = noticeWords(n)
+  return `${cs(n.to)} <- ${w.name} : ${w.what}${w.who ? ` : ${w.who}` : ''}`
+}).sort()
+const hasReadAll = (pid: string): void => { mem[`sqn142_${NOTICESEEN_PFX}${pid}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(String(r)); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+function elsewhere(who: Who, fn: () => void): void {
+  const mine = SESSION
+  const [name, pw] = SIGN[who]
+  setSession(sessionFor(signIn(name, pw))); setMe((PID as any)[who])
+  try { fn() } finally { setSession(mine); setMe(PID.saber); reload() }
+}
+const kestrelEndsMakosPlan = (): void => elsewhere('kestrel', () => {
+  expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } })).toBeNull()
+})
+
+describe('opus 1 — Redo after a reader left', () => {
+  it('R1 master: nobody reads; Undo; Kestrel ends Mako Plan; Redo', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 9, 30)
+    expect(globalUndo().ok).toBe(true)
+    on(15, 10)
+    kestrelEndsMakosPlan()
+    on(15, 10, 30)
+    let ok = false
+    const said = gateSays(() => { ok = globalRedo().ok })
+    console.log('R1 said', said, 'ok', ok, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('R2 U2 line: nobody reads; Undo; Kestrel ends Mako Plan; Redo', () => {
+    signInAs('saber')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull()
+    on(15, 9, 30)
+    expect(globalUndo().ok).toBe(true)
+    on(15, 10)
+    kestrelEndsMakosPlan()
+    on(15, 10, 30)
+    let ok = false
+    const said = gateSays(() => { ok = globalRedo().ok })
+    console.log('R2 said', said, 'ok', ok, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('R3 master: Mako READ; Kestrel ends Mako Plan before the Undo; Undo; then Redo', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    kestrelEndsMakosPlan()
+    on(15, 10, 30)
+    let ok = false
+    let said = gateSays(() => { ok = globalUndo().ok })
+    console.log('R3 undo said', said, 'ok', ok, sq())
+    on(15, 11)
+    said = gateSays(() => { ok = globalRedo().ok })
+    console.log('R3 redo said', said, 'ok', ok, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('R4 master: Kestrel READ; Undo answers; Kestrel reads it; Osprey (admin) switches Kestrel off; Redo', () => {
+    signInAs('kestrel')
+    expect(updateAccount(ACCT.osprey, { role: 'admin' })).toBeNull()
+    signInAs('saber')
+    NOTICES.length = 0
+    on(15, 9, 5)
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.kestrel)
+    on(15, 10, 20)
+    expect(globalUndo().ok).toBe(true)
+    on(15, 10, 40); hasReadAll(PID.kestrel)
+    on(15, 10, 50)
+    elsewhere('osprey', () => { expect(updateAccount(ACCT.kestrel, { on: false })).toBeNull() })
+    on(15, 11)
+    let ok = false
+    const said = gateSays(() => { ok = globalRedo().ok })
+    console.log('R4 said', said, 'ok', ok, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('R5 master: Kestrel READ; Osprey (made 149 admin) makes Kestrel a member on his device; Undo', () => {
+    signInAs('kestrel')
+    expect(updateAccount(ACCT.osprey, { role: 'admin' })).toBeNull()
+    signInAs('saber')
+    NOTICES.length = 0
+    on(15, 9, 5)
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.kestrel)
+    on(15, 10, 10)
+    elsewhere('osprey', () => { expect(updateAccount(ACCT.kestrel, { role: 'main' })).toBeNull() })
+    on(15, 10, 30)
+    let ok = false
+    const said = gateSays(() => { ok = globalUndo().ok })
+    console.log('R5 said', said, 'ok', ok, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('R6 master: Mako READ; Kestrel ends then gives back Mako Plan; Undo answers Mako', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    kestrelEndsMakosPlan()
+    on(15, 10, 15)
+    elsewhere('kestrel', () => { expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } })).toBeNull() })
+    on(15, 10, 30)
+    let ok = false
+    const said = gateSays(() => { ok = globalUndo().ok })
+    console.log('R6 said', said, 'ok', ok, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+})

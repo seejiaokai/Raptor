@@ -113,7 +113,7 @@ describe('on a desktop, a click on a Required cell', () => {
     setFlyDays([{ iso: TUE, p: 16 }])
     render(<Matrix />)
     const n = commandStream().length
-    open('req-p', TUE); type('99'); fireEvent.keyDown(window, { key: 'Escape' })
+    open('req-p', TUE); type('99'); fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(noBox()).toBe(true)
     expect(req(TUE).p).toBe(16)
     expect(commandStream().length).toBe(n)
@@ -224,7 +224,7 @@ describe('"From <date> on" — a figure that runs', () => {
     for (const iso of [SAT3, PH]) {
       open('req-p', iso)
       expect((screen.getByTestId('fly-edit-run') as HTMLButtonElement).disabled).toBe(true)
-      fireEvent.keyDown(window, { key: 'Escape' })
+      fireEvent.keyDown(document.body, { key: 'Escape' })
     }
     open('req-p', TUE)
     expect((screen.getByTestId('fly-edit-run') as HTMLButtonElement).disabled).toBe(false)

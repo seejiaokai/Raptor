@@ -1,0 +1,69 @@
+{
+ "lot": "L6-plain-round",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/u6d-dist-212d2c777",
+ "at": "2026-12-04T21:52:54.962Z",
+ "results": [
+  {
+   "id": "C59 Enter on the bell opens the list (the guide's keyboard rules)",
+   "verdict": "PASS",
+   "saw": {
+    "opened": true
+   },
+   "pics": []
+  },
+  {
+   "id": "C59 Tab reaches a Show button; Space toggles it",
+   "verdict": "PASS",
+   "saw": {
+    "btns": 2,
+    "ring": {
+     "id": "",
+     "tag": "BUTTON",
+     "t": "142",
+     "inShow": true,
+     "outline": "solid rgb(59, 198, 232) 2px",
+     "shadow": "none",
+     "pressed": "true"
+    },
+    "toggled": "false"
+   },
+   "pics": []
+  },
+  {
+   "id": "C59 the keyboard's ring on a coloured Show button is PAINTED in the app's cyan (D1646 — BL0's pin)",
+   "verdict": "PASS",
+   "saw": {
+    "ring": {
+     "id": "",
+     "tag": "BUTTON",
+     "t": "142",
+     "inShow": true,
+     "outline": "solid rgb(59, 198, 232) 2px",
+     "shadow": "none",
+     "pressed": "true"
+    }
+   },
+   "pics": [
+    "C59-keyboard-on-show-button.png"
+   ]
+  },
+  {
+   "id": "C59 RECORD: after Escape, where the keys are — closed: true, focus on: (nothing)",
+   "verdict": "RECORD",
+   "saw": {
+    "back": ""
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

@@ -1,0 +1,424 @@
+{
+ "lot": "r1-r2",
+ "base": "http://localhost:4788",
+ "dist": "D:/wt/a288-dist-1331cc2ef",
+ "at": "2026-12-05T05:11:45.346Z",
+ "results": [
+  {
+   "id": "R1 Hunter on 150: \"Hunter · View only\" is plain words — at rest and under the mouse the cursor is not the pointing hand, and no edge, fill or shadow appears under the mouse",
+   "verdict": "FAIL",
+   "saw": {
+    "rest": {
+     "words": "Hunter · View only",
+     "tag": "SPAN",
+     "hovered": false,
+     "cursor": "default",
+     "underIsBadge": true,
+     "underCursor": "default",
+     "bg": "rgba(0, 0, 0, 0)",
+     "border": "1px solid rgba(0, 0, 0, 0)",
+     "shadow": "none",
+     "outline": "3px none",
+     "color": "rgb(182, 192, 203)",
+     "font": {
+      "family": "\"Inter Tight\", sans-serif",
+      "size": "12px",
+      "weight": "600",
+      "spacing": "0.72px",
+      "transform": "uppercase"
+     },
+     "box": {
+      "x": 1350,
+      "y": 14,
+      "w": 166,
+      "h": 28
+     }
+    },
+    "hover": {
+     "words": "Hunter · View only",
+     "tag": "SPAN",
+     "hovered": true,
+     "cursor": "default",
+     "underIsBadge": true,
+     "underCursor": "default",
+     "bg": "rgba(0, 0, 0, 0)",
+     "border": "1px solid rgba(0, 0, 0, 0)",
+     "shadow": "none",
+     "outline": "3px none",
+     "color": "rgb(182, 192, 203)",
+     "font": {
+      "family": "\"Inter Tight\", sans-serif",
+      "size": "12px",
+      "weight": "600",
+      "spacing": "0.72px",
+      "transform": "uppercase"
+     },
+     "box": {
+      "x": 1350,
+      "y": 14,
+      "w": 166,
+      "h": 28
+     }
+    }
+   },
+   "pics": [
+    "01-R1-hunter-150-rest.png",
+    "02-R1-hunter-150-hover.png"
+   ]
+  },
+  {
+   "id": "R1 Hunter on 150: a click and a double-click on the badge change nothing (its words, the page, the pages offered, no window)",
+   "verdict": "PASS",
+   "saw": {
+    "words": [
+     "Hunter · View only",
+     "Hunter · View only",
+     "Hunter · View only"
+    ],
+    "w0": {
+     "page": "viewsched",
+     "picked": "150",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "w2": {
+     "page": "viewsched",
+     "picked": "150",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "pages": [
+     [
+      "viewsched",
+      "help"
+     ],
+     [
+      "viewsched",
+      "help"
+     ]
+    ]
+   },
+   "pics": [
+    "R1-hunter-150-click-0.png",
+    "R1-hunter-150-click.png",
+    "R1-hunter-150-dblclick-0.png",
+    "06-R1-hunter-150-dblclick.png"
+   ]
+  },
+  {
+   "id": "R1 Hunter on 149: \"Hunter · Admin\" is a button with the pointing hand (at rest and under the mouse)",
+   "verdict": "PASS",
+   "saw": {
+    "rest": {
+     "words": "Hunter · Admin",
+     "tag": "BUTTON",
+     "hovered": false,
+     "cursor": "pointer",
+     "underIsBadge": true,
+     "underCursor": "pointer",
+     "bg": "rgb(26, 31, 38)",
+     "border": "1px solid rgba(59, 198, 232, 0.5)",
+     "shadow": "none",
+     "outline": "3px none",
+     "color": "rgb(59, 198, 232)",
+     "font": {
+      "family": "\"Inter Tight\", sans-serif",
+      "size": "12px",
+      "weight": "600",
+      "spacing": "0.72px",
+      "transform": "uppercase"
+     },
+     "box": {
+      "x": 1380,
+      "y": 14,
+      "w": 136,
+      "h": 28
+     }
+    },
+    "hover": {
+     "words": "Hunter · Admin",
+     "tag": "BUTTON",
+     "hovered": true,
+     "cursor": "pointer",
+     "underIsBadge": true,
+     "underCursor": "pointer",
+     "bg": "rgb(26, 31, 38)",
+     "border": "1px solid rgb(57, 66, 77)",
+     "shadow": "none",
+     "outline": "3px none",
+     "color": "rgb(59, 198, 232)",
+     "font": {
+      "family": "\"Inter Tight\", sans-serif",
+      "size": "12px",
+      "weight": "600",
+      "spacing": "0.72px",
+      "transform": "uppercase"
+     },
+     "box": {
+      "x": 1380,
+      "y": 14,
+      "w": 136,
+      "h": 28
+     }
+    },
+    "hoverLooksDifferent": true
+   },
+   "pics": [
+    "07-R1-hunter-149-rest.png",
+    "08-R1-hunter-149-hover.png"
+   ]
+  },
+  {
+   "id": "R1 Hunter on 142: \"Hunter · Admin\" is a button with the pointing hand (at rest and under the mouse)",
+   "verdict": "PASS",
+   "saw": {
+    "rest": {
+     "words": "Hunter · Admin",
+     "tag": "BUTTON",
+     "hovered": false,
+     "cursor": "pointer",
+     "underIsBadge": true,
+     "underCursor": "pointer",
+     "bg": "rgb(26, 31, 38)",
+     "border": "1px solid rgba(59, 198, 232, 0.5)",
+     "shadow": "none",
+     "outline": "3px none",
+     "color": "rgb(59, 198, 232)",
+     "font": {
+      "family": "\"Inter Tight\", sans-serif",
+      "size": "12px",
+      "weight": "600",
+      "spacing": "0.72px",
+      "transform": "uppercase"
+     },
+     "box": {
+      "x": 1380,
+      "y": 14,
+      "w": 136,
+      "h": 28
+     }
+    },
+    "hover": {
+     "words": "Hunter · Admin",
+     "tag": "BUTTON",
+     "hovered": true,
+     "cursor": "pointer",
+     "underIsBadge": true,
+     "underCursor": "pointer",
+     "bg": "rgb(26, 31, 38)",
+     "border": "1px solid rgb(57, 66, 77)",
+     "shadow": "none",
+     "outline": "3px none",
+     "color": "rgb(59, 198, 232)",
+     "font": {
+      "family": "\"Inter Tight\", sans-serif",
+      "size": "12px",
+      "weight": "600",
+      "spacing": "0.72px",
+      "transform": "uppercase"
+     },
+     "box": {
+      "x": 1380,
+      "y": 14,
+      "w": 136,
+      "h": 28
+     }
+    },
+    "hoverLooksDifferent": true
+   },
+   "pics": [
+    "09-R1-hunter-142-rest.png",
+    "10-R1-hunter-142-hover.png"
+   ]
+  },
+  {
+   "id": "R1 Ranger on 142: \"Ranger · Member\" is plain words — no pointing hand at rest or under the mouse, no edge, fill or shadow under the mouse",
+   "verdict": "FAIL",
+   "saw": {
+    "rest": {
+     "words": "Ranger · Member",
+     "tag": "SPAN",
+     "hovered": false,
+     "cursor": "default",
+     "underIsBadge": true,
+     "underCursor": "default",
+     "bg": "rgb(26, 31, 38)",
+     "border": "1px solid rgb(42, 49, 58)",
+     "shadow": "none",
+     "outline": "3px none",
+     "color": "rgb(241, 244, 247)",
+     "font": {
+      "family": "\"Inter Tight\", sans-serif",
+      "size": "12px",
+      "weight": "600",
+      "spacing": "0.72px",
+      "transform": "uppercase"
+     },
+     "box": {
+      "x": 1363,
+      "y": 14,
+      "w": 153,
+      "h": 28
+     }
+    },
+    "hover": {
+     "words": "Ranger · Member",
+     "tag": "SPAN",
+     "hovered": true,
+     "cursor": "default",
+     "underIsBadge": true,
+     "underCursor": "default",
+     "bg": "rgb(26, 31, 38)",
+     "border": "1px solid rgb(42, 49, 58)",
+     "shadow": "none",
+     "outline": "3px none",
+     "color": "rgb(241, 244, 247)",
+     "font": {
+      "family": "\"Inter Tight\", sans-serif",
+      "size": "12px",
+      "weight": "600",
+      "spacing": "0.72px",
+      "transform": "uppercase"
+     },
+     "box": {
+      "x": 1363,
+      "y": 14,
+      "w": 153,
+      "h": 28
+     }
+    }
+   },
+   "pics": [
+    "11-R1-ranger-142-rest.png",
+    "12-R1-ranger-142-hover.png"
+   ]
+  },
+  {
+   "id": "R1 Ranger on 142: a click and a double-click on \"Ranger · Member\" change nothing",
+   "verdict": "PASS",
+   "saw": {
+    "words": [
+     "Ranger · Member",
+     "Ranger · Member",
+     "Ranger · Member"
+    ],
+    "w0": {
+     "page": "viewsched",
+     "picked": null,
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "w2": {
+     "page": "viewsched",
+     "picked": null,
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "pages": [
+     [
+      "viewsched",
+      "inputs",
+      "quals",
+      "logic",
+      "leavewar",
+      "tracker",
+      "help"
+     ],
+     [
+      "viewsched",
+      "inputs",
+      "quals",
+      "logic",
+      "leavewar",
+      "tracker",
+      "help"
+     ]
+    ]
+   },
+   "pics": [
+    "R1-ranger-142-click-0.png",
+    "R1-ranger-142-click.png",
+    "R1-ranger-142-dblclick-0.png",
+    "16-R1-ranger-142-dblclick.png"
+   ]
+  },
+  {
+   "id": "R2 the computed letters of \"Hunter · View only\" (150), \"Ranger · Member\" (142) and \"Hunter · Admin\" (142) are the same — family, size, weight, spacing",
+   "verdict": "PASS",
+   "saw": {
+    "Hunter · View only (150)": {
+     "family": "\"Inter Tight\", sans-serif",
+     "size": "12px",
+     "weight": "600",
+     "spacing": "0.72px",
+     "transform": "uppercase"
+    },
+    "Hunter · Admin (149)": {
+     "family": "\"Inter Tight\", sans-serif",
+     "size": "12px",
+     "weight": "600",
+     "spacing": "0.72px",
+     "transform": "uppercase"
+    },
+    "Hunter · Admin (142)": {
+     "family": "\"Inter Tight\", sans-serif",
+     "size": "12px",
+     "weight": "600",
+     "spacing": "0.72px",
+     "transform": "uppercase"
+    },
+    "Ranger · Member (142)": {
+     "family": "\"Inter Tight\", sans-serif",
+     "size": "12px",
+     "weight": "600",
+     "spacing": "0.72px",
+     "transform": "uppercase"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "R2 the phone, Hunter on 150: the ☰ Account line reads \"Signed in as Hunter · View only\", no switch",
+   "verdict": "PASS",
+   "saw": {
+    "inView": "150",
+    "acct": {
+     "line": "Signed in as Hunter · View only",
+     "lineColor": "rgb(138, 150, 163)",
+     "nameBold": false,
+     "switchBtn": null,
+     "buttons": [
+      "Logout"
+     ],
+     "sqnLine": "150 · View only",
+     "pages": [
+      "viewsched",
+      "help"
+     ]
+    }
+   },
+   "pics": [
+    "R2m-hunter-150-menu-0.png",
+    "R2m-hunter-150-menu.png",
+    "19-R2m-hunter-150-menu-acct.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}
