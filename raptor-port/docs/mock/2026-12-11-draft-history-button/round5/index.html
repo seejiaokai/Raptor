@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A day's History button — for your look</title>
+<meta name="claude:search" content="A look page for a scheduling app: one question with pictures of the real app on a phone and a desktop, comparing today's solid orange 'new' count on a day's heading with the same count drawn in the quieter amber of the 'pending' count, and a recommended answer.">
+<style>
+/* VOICE: plain, calm, short cards — the question, an example, the pictures, A, B, C
+   COLOUR and TYPE: the app's dark ground, cyan for what a picture marks, gold for "recommended"; system font
+   LAYOUT: one column; what to answer at the top; one card */
+:root{color-scheme:dark;--bg:#0d1117;--card:#161b22;--line:#2b3440;--ink:#e6edf3;--soft:#9aa7b4;--cyan:#22d3ee;--gold:#e3c14a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:28px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:0 0 8px;text-wrap:balance}
+h4{font-size:16px;margin:18px 0 0}
+p{margin:6px 0}
+.soft{color:var(--soft)}
+.now{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 26px}
+.now ol{margin:6px 0 0;padding-left:0;list-style:none}
+.qn{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;border-radius:6px;padding:0 8px;margin-right:6px}
+.q{margin:22px 0 0;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ex{margin:8px 0}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.choice{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+.choice.rec{border-color:var(--gold)}
+.letter{font-weight:800;color:var(--cyan);margin-right:4px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#1a1400;background:var(--gold);border-radius:5px;padding:0 6px;margin-left:6px;vertical-align:2px}
+figure{margin:10px 0 0}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+figcaption{font-size:14px;color:var(--soft);margin-top:4px}
+.new{color:var(--cyan);font-weight:700}
+ul.facts{margin:14px 0 0;padding-left:20px}
+ul.facts li{margin:6px 0}
+.done{margin-top:30px;padding-top:12px;border-top:2px solid var(--line);color:var(--soft);font-size:15px}
+a{color:var(--cyan)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;z-index:9}
+#zoom.on{display:flex}
+#zoom .bar{display:flex;justify-content:flex-end;padding:10px}
+#zoom button{font:600 16px system-ui;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer}
+#zoom .wrap{flex:1;overflow:auto;padding:0 10px 20px}
+#zoom img{display:block;max-width:none;width:min(100%,1600px);margin:0 auto}
+@media(max-width:600px){h1{font-size:24px}#zoom img{width:auto;max-width:200%}}
+</style>
+</head>
+<body>
+<main>
+<h1>A day's "new" count: the pending colours?</h1>
+<p class="soft">Round 5 · 12 Dec 26 · pictures of the real app. In the "Drawn" pictures only the "new" count's colours are changed; everything else is the app as built. The dashed cyan line only marks what to look at.</p>
+
+<div class="now">
+<strong>What to answer now: one question</strong>
+<ol>
+<li><span class="qn">R2</span>"N new" in the pending colours instead of solid orange? <b>Recommend A</b>, yes, the heading's count only. <a href="#r2">Card</a></li>
+</ol>
+</div>
+
+<div class="q" id="r2">
+<h3><span class="qn">R2</span>Should a day's "N new" use the same colours as "N pending"?</h3>
+<p class="ex"><b>When it happens:</b> every time someone opens a schedule page after another person changed a day. A scheduler sees it many times a day.</p>
+<p class="ex"><b>Example:</b> Saber (admin) opens Edit Schedule. Tuesday reads "2 new": someone else changed it since Saber last looked. Wednesday reads "1 pending".</p>
+
+<h4>On your iPhone</h4>
+<div class="pair">
+<figure><img src="img/r5/new-P-edit-tue-1-today.png" alt="Tuesday's heading on a phone: 2 new as a solid orange pill, marked"><figcaption>1 · Today: "2 new", solid orange.</figcaption></figure>
+<figure><img src="img/r5/new-P-edit-tue-2-proposed.png" alt="The same heading: 2 new in light amber on a faint tint with a thin outline, marked"><figcaption>2 · <span class="new">Drawn:</span> "2 new" in the pending colours.</figcaption></figure>
+</div>
+<figure><img src="img/r5/new-P-edit-wed-pending.png" alt="Wednesday's heading on a phone with 1 pending marked" style="max-width:50%;min-width:280px"><figcaption>3 · For comparison: Wednesday's "1 pending", as built.</figcaption></figure>
+
+<h4>On your PC</h4>
+<figure><img src="img/r5/new-D-edit-tue-1-today.png" alt="Tuesday's heading on a PC: 2 new solid orange, marked"><figcaption>4 · Today.</figcaption></figure>
+<figure><img src="img/r5/new-D-edit-tue-2-proposed.png" alt="Tuesday's heading on a PC: 2 new in the pending colours, marked"><figcaption>5 · <span class="new">Drawn.</span></figcaption></figure>
+
+<h4>A member on View-only Sched, Monday's working draft</h4>
+<div class="pair">
+<figure><img src="img/r5/new-P-view-mon-1-today.png" alt="Monday's working draft on a phone: 7 new solid orange, marked"><figcaption>6 · Today: "7 new" (the picture you looked at).</figcaption></figure>
+<figure><img src="img/r5/new-P-view-mon-2-proposed.png" alt="Monday's working draft on a phone: 7 new in the pending colours, marked"><figcaption>7 · <span class="new">Drawn.</span></figcaption></figure>
+</div>
+
+<ul class="facts">
+<li>A day never shows "N new" and "N pending" at the same time: it shows one or the other. So the word tells them apart.</li>
+<li>The same change on Edit Schedule, View-only Sched and the Scheduler Board.</li>
+</ul>
+
+<h4>Also solid orange today, left as they are unless you say</h4>
+<figure><img src="img/r5/new-P-window-tags.png" alt="The changes window: a group's solid NEW tag and gold dots before each new line, marked by position"><figcaption>8 · Inside the changes window: the solid "NEW" tag on a group, and a gold dot before each new line. The admin's top-bar clock also shows its number in solid orange, and the gold dot inside "1 pending" stays gold.</figcaption></figure>
+
+<div class="choice rec"><span class="letter">A</span><b>Yes, the heading's count only.</b> The window's "NEW" tags stay solid: in a long list they are what makes a new group easy to find. <span class="tag">Recommended</span></div>
+<div class="choice"><span class="letter">B</span><b>Yes, and the window's "NEW" tags and the clock's number too.</b></div>
+<div class="choice"><span class="letter">C</span><b>Keep today's solid orange.</b></div>
+</div>
+
+<p class="done"><b>Answered:</b> R1, the History button on View-only's published day, built as drawn (your "R1 A").</p>
+</main>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><div class="bar"><button type="button" id="zclose">Close</button></div><div class="wrap"><img id="zimg" alt=""></div></div>
+<script>
+{
+const z = document.getElementById('zoom'), zi = document.getElementById('zimg'), zc = document.getElementById('zclose')
+let opener = null
+document.querySelectorAll('figure img').forEach(img => img.addEventListener('click', () => { opener = img; zi.src = img.src; zi.alt = img.alt; z.classList.add('on'); zc.focus() }))
+const shut = () => { z.classList.remove('on'); if (opener) opener.focus() }
+zc.addEventListener('click', shut)
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) shut() })
+}
+</script>
+</body>
+</html>

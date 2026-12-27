@@ -1,8 +1,8 @@
 # [DRAFT-COUNT-HANDOVER] His idea for "N new": the copy taken when you leave the day (chat 606, 26 Dec 26)
 
-A trial held in memory. Nothing was built, pushed or drawn; no app file changed; no browser. App code 9540e93caa.
-
 **Corrected the same evening:** two of the 45 expectations were wrong against his rulings (D4199, D4292). See `chat-606-astra-design.md`, "The host's check".
+
+A trial held in memory. Nothing was built, pushed or drawn; no app file changed; no browser. App code 9540e93caa.
 
 ## For him
 
@@ -33,7 +33,7 @@ A trial held in memory. Nothing was built, pushed or drawn; no app file changed;
 | You open the day and go on without marking | 1 (D170) | **0** | 1 | 1 |
 | His one change unmarked, you add two of your own, leave | 1 | **0** | **3** | 1 |
 
-**His one choice, if "new" ever comes back: does a glance clear it, or does it stay until you press "Mark as seen"?** Recommended: it stays until you mark it. The app would also have to record your own changes as you make them; his idea hoped to do without that, and it cannot.
+**His one choice, if "new" ever comes back: does a glance clear it, or does it stay until you press "Mark as seen"?** Answered 26 Dec 26: B, it stays (D4586). Recommended: it stays until you mark it. The app would also have to record your own changes as you make them; his idea hoped to do without that, and it cannot.
 
 ## For the host
 

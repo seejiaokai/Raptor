@@ -1,0 +1,104 @@
+/* A NUMBER THAT COUNTS ONLY WHAT THE LIST SHOWS (a fresh Fable's sketch for chat 600, 26 Dec 26; nothing ships from here).
+
+   It reads the change history's own lines and nothing else: never the schedule as it stands, never a copy of what anyone
+   last knew. So it cannot decide that a change "ended where it began" and drop it, which is how three counts hid a change.
+
+   WHAT IS LISTED AS NEW TO YOU on a day: every line of that day's history that
+     1. someone else wrote and you have not marked seen (state/changes.ts isNewToMe), and
+     2. is not one of the kinds his rulings keep out of "new" (signing, publishing, calendar notes, documents, the LATE mark,
+        balances and grades: D4192, D4193, D4195, D4571), and
+     3. was not taken back by an Undo you have not seen either, WITH NOTHING OF YOUR OWN BETWEEN the change and its Undo
+        (D3462, D4133). With a line of yours between them, both stay listed: you may have built on what he took back.
+   An Undo's or a Redo's own line is silent only when everything it reaches is new to you and taken back as in 3. It is
+   listed whenever it reaches a line you had seen or made (D4073: "someone else's Undo or Redo of a change you saw
+   counts"), a line that still stands (D4150), or lines that cannot be found; it is filed with the change it reaches.
+   A change typed back by hand stays listed, both steps (D4073). Your own later change settles nothing (D4074).
+   Every line of an input is listed on the day the input stands on now, its filing too (D4079).
+
+   WHAT ONE IS: one item of the list, the block "Group by: Item" draws: a flying line, a wave, a duty row, a Ground item, a
+   note, an input, "the day". A row's own "added" / "removed" line is filed with its row, so a new item filled in is one.
+   The number is the count of those blocks; it is above nothing exactly when the list is empty. */
+import { ELOG, elogRowsForDates, elogInputDays, rowTouches, weekDates, type ELogRow } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { isNewToMe } from '../state/changes'
+import { me } from '../state/perms'
+import { histKind, type HistKind } from '../engine/histclass'
+import { itemOf } from './changesmodel'
+
+/* the kinds that are never news (ui/changesmodel.ts NEVER_NEW, copied: it is not exported) */
+const NEVER_NEW: ReadonlySet<HistKind> = new Set<HistKind>([
+  'signOff', 'issue', 'calendarNote', 'clearedClutter', 'inputDocuments', 'lateMark',
+  'leaveFigure', 'leaveSetup', 'bidOrAward', 'otherTick', 'planCreated',
+])
+
+/* the lines listed as new to `pid` on any of `dates`, oldest first */
+export function newRows(dates: string[], pid: string | null = me()): ELogRow[] {
+  if (!pid) return []
+  const all = ELOG.rows, at = new Map(all.map((r, i) => [r, i] as const))
+  const isNew = (r: ELogRow) => isNewToMe(r, pid)
+  /* the Undo line each step stands undone by now, and each step's own lines */
+  const undoneBy = new Map<string, ELogRow>(), lines = new Map<string, ELogRow[]>()
+  for (const r of all) {
+    if (r.rv === 'undo') for (const s of r.steps || []) undoneBy.set(s, r)
+    else if (r.rv === 'redo') for (const s of r.steps || []) undoneBy.delete(s)
+    else if (r.step) lines.set(r.step, [...(lines.get(r.step) || []), r])
+  }
+  const mineBetween = (a: ELogRow, b: ELogRow) => all.slice(at.get(a)! + 1, at.get(b)!).some(x => x.pid === pid)
+  /* a change taken back by an Undo you have not seen either, nothing of yours between: nothing to show */
+  const takenBack = (r: ELogRow) => { const u = r.step ? undoneBy.get(r.step) : undefined; return !!u && isNew(u) && !mineBetween(r, u) }
+  /* the day's lines, and with them EVERY line of an input that stands on the day now: its filing too, so a meeting someone
+     else filed is new on the day it is on, whoever moved it there (D4079, D4571). elogRowsForDates brings its details only */
+  const here = new Set(elogRowsForDates(dates)), live = elogInputDays(dates)
+  /* an Undo's or a Redo's own line is silent only when all it reaches is new to you and taken back: nothing is left to show */
+  const shown = (r: ELogRow): boolean => {
+    if (!isNew(r) || NEVER_NEW.has(histKind(r))) return false
+    if (!r.rv) return !takenBack(r)
+    const reached = (r.steps || []).flatMap(s => lines.get(s) || [])
+    return !reached.length || reached.some(l => !isNew(l) || !takenBack(l))
+  }
+  const inputs = new Set(all.filter(r => r.iid && live.has('inp:' + r.iid)))
+  const withUndo = all.filter(r => r.rv && (r.steps || []).some(s => (lines.get(s) || []).some(l => inputs.has(l))))
+  return all.filter(r => (here.has(r) || inputs.has(r) || withUndo.includes(r)) && shown(r))
+}
+
+const isRid = (s: string | undefined) => !!s && /^r[a-z0-9]{8,}$/.test(s)
+/* the part of an item's id that is its own row's hidden id, by the item's kind (ui/changesmodel.ts itemOf) */
+const OWN: Record<string, (p: string[]) => string | undefined> = {
+  F: p => p[1], W: p => p[0], D: p => p[1], DB: p => p[0], S: p => p[1], A: p => p[0], G: p => p[0],
+}
+/* the block of the list a line belongs to, on the day it is listed under */
+export function unitOf(r: ELogRow, day: string): string {
+  /* a row's own line (added, removed, several rows of one line): with its row; a jet is its flying line's */
+  if (!r.iid && r.pl?.startsWith('row:')) {
+    const chain = r.pl.slice(4).split('|')[0]!.split('.'), rid = chain.length >= 3 ? chain[1] : chain.at(-1)
+    if (isRid(rid)) return `${day}|R|${rid}`
+  }
+  const id = itemOf(r, day).id, m = /^([^|]*)\|(F|W|D|DB|S|A|G)\|(.*)$/.exec(id)
+  if (m) { const rid = OWN[m[2]!]!(m[3]!.split('.')); if (isRid(rid)) return `${day}|R|${rid}` }
+  const n = /^([^|]*)\|N\|(.*)$/.exec(id)
+  if (n) { const rid = n[2]!.split('.').at(-1); if (isRid(rid)) return `${day}|R|${rid}` }
+  return id
+}
+
+/* an Undo's or a Redo's own line is filed with the first line it reaches, so a change undone and redone is one block */
+const homeOf = (r: ELogRow): ELogRow => (!r.rv ? r : ELOG.rows.find(x => !x.rv && !!x.step && (r.steps || []).includes(x.step)) || r)
+
+export type Reading = { lines: number; details: number; items: number }
+/* the three things "one" could be, over the same listed lines */
+export function readDay(day: string, pid: string | null = me()): Reading {
+  const rows = newRows([day], pid), units = new Map<string, ELogRow[]>()
+  for (const r of rows) { const h = homeOf(r), u = unitOf(h, day); units.set(u, [...(units.get(u) || []), h]) }
+  let details = 0
+  for (const rs of units.values()) {
+    /* a plain form of D4073: a thing added or removed is one with all its details; else each box touched is one */
+    details += rs.some(r => !r.rv && r.pl?.startsWith('row:')) ? 1 : new Set(rs.map(r => r.key || r.pl || r.lineId)).size
+  }
+  return { lines: rows.length, details, items: units.size }
+}
+/* the number: a day's, and the week's (each block under the first of the week's days its line touches) */
+export const newItems = (day: string, pid: string | null = me()): number => readDay(day, pid).items
+export function newItemsWeek(pid: string | null = me()): number {
+  const wk = weekDates(CURWEEK), seen = new Set<string>()
+  for (const r of newRows(wk, pid)) { const h = homeOf(r); seen.add(unitOf(h, wk.find(d => rowTouches(h, d)) || h.date || '')) }
+  return seen.size
+}

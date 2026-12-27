@@ -32,6 +32,7 @@ import { storeBackend, HOOKS } from '../engine/hooks'
 import { stashClear } from '../engine/weekstash'
 import { SCHED, signOf, dayShownPendCount, dayPendingItems, dayDiscardCount, dayDelta, alCount, itemCounts, dayCurVer } from '../engine/publish'
 import { loadVersionToWorkingCopy, inputsLeftSaid } from '../engine/drafts'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { schedWrite, SCHED_TYPES } from './sched-commit'
 import { afterSchedMutate } from './view'
 import { ridKey, ensureRowIds } from '../engine/rowids'
@@ -109,6 +110,7 @@ async function boot() {
 
 const cs = (p: string) => String((PEOPLE as any)[p].cs)
 const TITLE = 'Range safety brief'
+const HEAD = `<span class="pl-where">${TITLE}</span>`
 const dOf = (di: number) => (di === SAT ? 'Jul 18' : 'Jul 15')
 const recs = (di = WED) => INPUTS.filter((x: any) => x.title === TITLE && x.date === dOf(di)) as any[]
 const rec = (di = WED) => { const l = recs(di); expect(l, 'ONE record').toHaveLength(1); return l[0] }
@@ -332,8 +334,8 @@ describe('the line: one line, naming its people (D736, D663) (GI18)', () => {
     expect(html).toContain(`${TITLE} · 4 people`)
     const names = FOUR.map(cs).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).join(', ')
     expect(html).toContain(`<span class="pl-names">${names}</span>`)
-    expect(html).toContain('14:00–15:00')
-    expect(html).toContain('14:30–15:00')
+    expect(html, 'the box that moved, old then new (D4295)').toContain('<span class="pl-chg">Start · <s>14:00</s> → <b>14:30</b></span>')
+    expect(html, 'the end did not move').not.toContain('15:00')
     expect(html, 'a tap goes to the row').toMatch(/<button class="pl-item" data-plix="0"/)
     expect(html, 'never one person\'s name in front of the input\'s').not.toContain(`${cs('bane')} · ${TITLE}`)
   })
@@ -341,14 +343,16 @@ describe('the line: one line, naming its people (D736, D663) (GI18)', () => {
     await boot(); file(FOUR); publish(WED)
     take('pike')
     let html = pendListHTML(WED)
-    expect(html).toContain(`${cs('pike')} · ${TITLE}`)
-    expect(html).toContain('taken out')
+    expect(html).toContain('1 change<')
+    expect(html, 'headed by the input, as drawn (DR3 of D4295)').toContain(HEAD)
+    expect(html).toContain(`<span class="pl-chg">${cs('pike')} taken out</span>`)
     expect(html).not.toContain('pl-names')
-    add('ignite')
+    globalUndo(); add('ignite')
     html = pendListHTML(WED)
-    expect(html).toContain('2 changes<')
-    expect(html).toContain(`${cs('ignite')} · ${TITLE}`)
-    expect(html).toContain('added')
+    expect(html).toContain('1 change<')
+    expect(html).toContain(HEAD)
+    expect(html).toContain(`<span class="pl-chg">${cs('ignite')} added</span>`)
+    expect(html).not.toContain('pl-names')
   })
   it('a swap of the only person says who for whom', async () => {
     await boot(); fileOne('bane'); publish(WED)
@@ -508,8 +512,8 @@ describe('ALL AVAIL / ALL as one of an input\'s people — what a published day 
       expect(behind(di), 'free now: one of the men behind it').toEqual(CROWD)
       expect(waiting(di), 'the man taken out: one act, one change').toBe(1)
       const html = pendListHTML(di)
-      expect(html).toContain(`${cs('bane')} · ${TITLE}`)
-      expect(html).toContain('taken out')
+      expect(html).toContain(HEAD)
+      expect(html).toContain(`<span class="pl-chg">${cs('bane')} taken out</span>`)
       expect(html).not.toMatch(/came off/i)
       expect(html, 'never the nameless line').not.toContain('A placeholder')
       undo()
@@ -572,14 +576,18 @@ describe('ALL AVAIL / ALL as one of an input\'s people — what a published day 
     /* (2) grouprow-count: "an ORDINARY request with ALL AVAIL in its name box, made a group of two: ONE — the man
        added … but a hand that then takes the puck off that row is its own change, never swallowed". Then the puck was
        the row's own (D46) and stood in the name box in its man's place; D755: it is one of the input's people, beside
-       him. What the case pinned survives: a man added is ONE, and the puck taken off afterwards is its OWN change. */
-    it(`${day}: a one-person input that went out with ALL AVAIL beside its man: a man added — 1; ALL AVAIL then taken off — 2, never swallowed`, async () => {
+       him. What the case pinned survives, as D4166 now counts it: a man added is ONE, and the puck taken off afterwards makes
+       the two of them one replacement within one list, still ONE, its line naming both, so it is never swallowed. */
+    it(`${day}: a one-person input that went out with ALL AVAIL beside its man: a man added — 1; ALL AVAIL then taken off — he replaces it, still 1, both named (D4166), never swallowed`, async () => {
       await world(di); fileP(['pike'], di); add(A, di); publish(di)
       expect(waiting(di)).toBe(0)
       add('split', di)
       expect(waiting(di), 'one man added — and nothing more').toBe(1)
       take(A, di)
-      expect(waiting(di), 'the puck taken off is its own change').toBe(2)
+      expect(waiting(di), 'one for the other within one list (D4166; 2 before it)').toBe(1)
+      const html = pendListHTML(di)
+      expect(html, 'the puck\'s going is said').toContain(`<span class="pl-chg">${cs('split')} replaces ${cs(A)}</span>`)
+      expect(html).toContain(HEAD)
     })
   }
 
@@ -700,17 +708,18 @@ describe('ALL AVAIL / ALL as one of an input\'s people — what a published day 
       expect(waiting(di), 'gone out as AL1').toBe(0)
       commitUnpublish(di)
       expect(waiting(di), 'AL1 withdrawn').toBe(1)
-      expect(pendListHTML(di)).toContain(`ALL AVAIL · ${TITLE}`)
+      expect(pendListHTML(di)).toContain(HEAD)
+      expect(pendListHTML(di)).toContain('<span class="pl-chg">ALL AVAIL added</span>')
     })
   }
 
-  it('the line: ALL AVAIL put in or taken out is its own line, led by its name and the input\'s — "added", "taken out"', async () => {
+  it('the line: ALL AVAIL put in or taken out is its own line, headed by the input — "ALL AVAIL added", "ALL AVAIL taken out" (DR3 of D4295)', async () => {
     await world(WED); fileP(['pike', 'split'], WED); publish(WED)
     add(A, WED)
     let html = pendListHTML(WED)
     expect(html).toContain('1 change<')
-    expect(html).toContain(`ALL AVAIL · ${TITLE}`)
-    expect(html).toContain('added')
+    expect(html).toContain(HEAD)
+    expect(html).toContain('<span class="pl-chg">ALL AVAIL added</span>')
     expect(html, 'no second line for the men behind it').not.toContain('who it stands for')
     expect(html, 'a tap goes to its puck').toMatch(/<button class="pl-item" data-plix="0"/)
     sign(WED); commitPublishALDay(WED)
@@ -718,8 +727,8 @@ describe('ALL AVAIL / ALL as one of an input\'s people — what a published day 
     take(A, WED)
     html = pendListHTML(WED)
     expect(html).toContain('1 change<')
-    expect(html).toContain(`ALL AVAIL · ${TITLE}`)
-    expect(html).toContain('taken out')
+    expect(html).toContain(HEAD)
+    expect(html).toContain('<span class="pl-chg">ALL AVAIL taken out</span>')
     expect(html).not.toContain('who it stands for')
   })
 
@@ -892,5 +901,98 @@ describe('the tag is on the new man alone, whatever order the others left and ca
     expect(waiting()).toBe(1)
     expect([ground()[riOf()].who, ...(ground()[riOf()].more || [])], 'the two left stand in their issued order').toEqual(['bane', 'pike'])
     expect(pendListHTML(WED)).toContain('taken out')
+  })
+})
+
+/* WHAT THE OWNER'S LATER RULINGS MADE OF THE SAME ACTS ([DRAFT-COUNT-HANDOVER] step 2, 24 Dec 26). The app counts by them since
+   27 Dec 26 (engine/unitswitch.ts), and so does every case above; a case here that sets the switch off holds the count of
+   before beside it. */
+describe('the count of D4165 and D4166: what it changed, and the ruling that changed it', () => {
+  const A = 'allavail'
+  beforeEach(() => { setUnitsV2ForTest(true) })
+  afterEach(() => { setUnitsV2ForTest(null) })
+  it('D4166 — one person taken out and another added are ONE, naming both: 2 before', async () => {
+    await boot(); file(FOUR); publish(WED)
+    take('pike')
+    const took = pendListHTML(WED)
+    expect(took).toContain(TITLE)
+    expect(took).toContain(`${cs('pike')} taken out`)
+    add('ignite')
+    expect(waiting()).toBe(1)
+    const html = pendListHTML(WED)
+    expect(html).toContain('1 change<')
+    expect(html).toContain(`${cs('ignite')} replaces ${cs('pike')}`)
+  })
+  it('D4166 — and a man taken off with ALL AVAIL put in, or the other way round, the same', async () => {
+    for (const [ppl, out, came] of [[['pike', 'split'], 'split', A], [['pike', A], A, 'split']] as const) {
+      resetWorld(); oilOn([], ['bane', 'stiff']); await boot(); file([...ppl]); publish(WED)
+      add(came); expect(waiting(), 'one put in').toBe(1)
+      take(out); expect(waiting(), 'and one taken off').toBe(1)
+      expect(pendListHTML(WED)).toContain(`${cs(came)} replaces ${cs(out)}`)
+    }
+  })
+  it('on a day that earns, what the day earns rides on the input that moved it, as it did before: never a second line', async () => {
+    /* TAKEN OFF THE PROGRAMME was two lines, the OIL one by itself, and still is with the switch off. One press is one change
+       (D114), as deleting it is, so with the switch on it is one: turned 27 Dec 26, after the last read. */
+    for (const [what, act, lines] of [['re-timed', retime, [[false, true]]], ['taken off the programme', takeOffWhole, [[false, false], [true, false]]],
+      ['deleted', deleteWhole, [[false, true]]], ['a person taken out', () => take('pike', SAT), [[false, true]]]] as const) {
+      const run = async (state: boolean) => {
+        resetWorld(); setUnitsV2ForTest(state); await boot(); oilOn([SAT]); file(FOUR, SAT); publish(SAT)
+        act(SAT)
+        expect(dayDelta(SAT).some((e: any) => String(e.addr).startsWith('oil:')), `${what}: the record holds what it earns`).toBe(true)
+        return dayPendingItems(SAT).map(x => [x.axis === 'oil', !!x.oilFold])
+      }
+      expect(await run(false), what + ', before').toEqual(lines)
+      expect(await run(true), what).toEqual(what === 'taken off the programme' ? [[false, true]] : lines)
+    }
+  })
+  it('and where the men behind ALL AVAIL moved for another reason, what the day earns is a line of its own beside the input\'s, as before', async () => {
+    const run = async (state: boolean) => {
+      resetWorld(); setUnitsV2ForTest(state)
+      Object.assign(DAYS[SAT] as any, { waves: [], dutywaves: [], sims: {}, ground: [], allhands: [], oild: undefined })
+      ensureRowIds(DAYS); oilOn([SAT], ['bane', 'stiff']); await boot(); file([...FOUR.slice(1), A], SAT); publish(SAT)
+      retime(SAT)
+      const alone = dayPendingItems(SAT).map(x => x.axis === 'oil')
+      HOOKS.oilSentinel = () => ['bane', 'plasma']
+      return [alone, dayPendingItems(SAT).map(x => x.axis === 'oil')]
+    }
+    const before = await run(false)
+    expect(before).toEqual([[false], [false, true]])
+    expect(await run(true)).toEqual(before)
+  })
+  it('an Unpublish, its Undo and its Redo, by the app\'s own Undo: the amendment and its stamp come back as they were, never counted again', async () => {
+    await boot(); file(FOUR); publish(WED)
+    retime(); take('split'); add('glass')
+    expect(waiting()).toBe(2)
+    sign(WED); commitPublishALDay(WED)
+    const book = JSON.stringify(SCHED.als), stamp = () => (SCHED.als as any[]).map(a => [a.units, a.uv])
+    expect(stamp()).toEqual([[2, 2]])
+    commitUnpublish(WED)
+    const withdrawn = JSON.stringify(SCHED.retired)
+    expect((Object.values(SCHED.retired as any) as any[]).map(e => [e.units, e.uv, e.rec.uv])).toEqual([[2, 2, 2]])
+    expect([stamp(), waiting()]).toEqual([[], 2])
+    /* with the count turned off meanwhile: what comes back is the record, not a new count of it */
+    setUnitsV2ForTest(false)
+    globalUndo()
+    expect(JSON.stringify(SCHED.als)).toBe(book)
+    expect(Object.keys(SCHED.retired as any)).toEqual([])
+    globalRedo()
+    expect([stamp(), JSON.stringify(SCHED.retired)]).toEqual([[], withdrawn])
+    globalUndo()
+    expect(stamp()).toEqual([[2, 2]])
+  })
+  it('D4165 — a re-time and a new remark are two; D4295 — each box says its own old and new time', async () => {
+    await boot(); file(FOUR); publish(WED)
+    retime()
+    expect(waiting()).toBe(1)
+    let html = pendListHTML(WED)
+    expect(html).toContain(`${TITLE} · 4 people`)
+    expect(html).toContain('Start · <s>14:00</s> → <b>14:30</b>')
+    expect(html, 'the end did not move').not.toContain('15:00')
+    expect(html).toContain(`<span class="pl-names">${FOUR.map(cs).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' })).join(', ')}</span>`)
+    expect(reqRowText(`gr:${WED}.${riOf()}.rmks`, 'Room 4')).toBe('saved')
+    expect(waiting()).toBe(2)
+    html = pendListHTML(WED)
+    expect(html).toContain('Remarks · <s>“Bring your logbook”</s> → <b>“Room 4”</b>')
   })
 })

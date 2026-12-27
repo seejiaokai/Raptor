@@ -8,7 +8,7 @@ Nothing is built. "New" is out of the app and comes back only on his word (D4585
 - Astra's design, one shared record of changes and a bookmark a person, and the host's check of it (`chat-606-astra-design.md`; the trial beside it as `zz-astra-*.txt`, `zz-check-*.txt`).
 - The logbook test at Microsoft (his "yes", 27 Dec; run by chat 609). Branch `claude/db-limits-test-398`, `raptor-port/docs/superpowers/briefs/2026-12-25-db-limits-report.md`, the row "A logbook for N new". An edit 0.32 s, with the line in the save's own row 0.34. A week 0.15 s, unchanged; the bookmark and 200 lines in after 0.31 s, 2,000 after 0.93. One count for each day gave the right order, 5 of 5. Microsoft's own `versionnumber` is not proven: do not design on it.
 
-## His yes, 27 Dec 26, typed in chat 606
+## His yes, 27 Dec 26, typed in chat 606 (recorded as D4588)
 **His exact word:** "Yes"
 
 **The question, as he saw it:** "One answer I still need: shall we make Astra's design the plan for "new"? Yes (recommended): a fresh chat writes the plan and two fresh readers check it. Nothing gets built until you say so. No: the design and test results are kept, and "new" stays out with no plan."

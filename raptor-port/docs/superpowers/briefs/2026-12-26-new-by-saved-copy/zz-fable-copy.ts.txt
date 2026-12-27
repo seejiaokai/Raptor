@@ -1,0 +1,83 @@
+/* "NEW" AS "PENDING" RUN AGAINST A COPY OF THE DAY AS YOU LAST KNEW IT (a fresh Fable's trial for chat 600, 26 Dec 26;
+   memory only, nothing ships from here; his D4163).
+
+   Each person holds, for each day, a copy in the very shape a published day's issued copy has (engine/publish.ts daySnap:
+   the day, its filings, its inputs as they stood). What is new to her is what "N pending" would count between that copy and
+   the day as it stands: the app's own comparison (dayPendingItemsIn), not a second one.
+
+   WHEN THE COPY MOVES:
+     · she presses Mark as seen: her copy becomes the day;
+     · she changes something herself: every BOX her change moved is set in her copy to what she set, and nothing else. A row
+       she added goes in; a row she took away goes out; a row she re-ordered is re-ordered. A row that is not in her copy
+       (someone added it and she has not marked it) stays out, whatever she types on it (D4571);
+     · she presses Undo or Redo: the same, and where her change had written over something she had not seen, her Undo puts
+       her copy back to what it held (so the other person's change is new again);
+     · anyone else does anything: her copy does not move. */
+import { DAYS } from '../engine/data'
+import { CURWEEK } from '../engine/waves'
+import { dayIso } from '../engine/verid'
+import { daySnap, dayPendingItemsIn, type PendItem } from '../engine/publish'
+
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+const J = (v: unknown) => JSON.stringify(v === undefined ? null : v)
+const clone = <T,>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)))
+const isPlain = (v: unknown): v is Record<string, Any> => !!v && typeof v === 'object' && !Array.isArray(v)
+const isRows = (v: unknown): v is Any[] => Array.isArray(v) && v.every(x => isPlain(x) && typeof x.rid === 'string' && x.rid)
+type Back = (() => void)[]
+
+/* her change, from `b` to `a`, laid on her copy `p`, box by box; `back` — what her Undo must put back in the copy */
+function patchObj(b: Any, a: Any, p: Any, back: Back): void {
+  for (const k of new Set([...Object.keys(b || {}), ...Object.keys(a || {})])) {
+    const bv = b?.[k], av = a?.[k]
+    if (J(bv) === J(av)) continue
+    if (isRows(bv ?? []) && isRows(av ?? []) && ((bv ?? []).length || (av ?? []).length)) {
+      if (!Array.isArray(p[k])) p[k] = []
+      patchRows(bv ?? [], av ?? [], p[k], back); continue
+    }
+    if (isPlain(bv) && isPlain(av) && isPlain(p[k])) { patchObj(bv, av, p[k], back); continue }
+    const had = k in p, old = p[k]
+    if (J(old) !== J(bv)) back.push(() => { if (had) p[k] = old; else delete p[k] })
+    if (av === undefined) delete p[k]; else p[k] = clone(av)
+  }
+}
+function patchRows(b: Any[], a: Any[], p: Any[], back: Back): void {
+  const bi = new Map(b.map(r => [r.rid, r])), ai = new Map(a.map(r => [r.rid, r])), at = (rid: string) => p.findIndex(x => x && x.rid === rid)
+  for (const r of b) if (!ai.has(r.rid)) {
+    const i = at(r.rid), old = i >= 0 ? p[i] : undefined
+    if (i >= 0) p.splice(i, 1)
+    /* her Undo brings the row back as SHE knew it, or not at all if she never had it */
+    back.push(() => { const j = at(r.rid); if (old === undefined) { if (j >= 0) p.splice(j, 1) } else if (j >= 0) p[j] = old; else p.push(old) })
+  }
+  for (const r of a) if (!bi.has(r.rid) && at(r.rid) < 0) p.splice(Math.min(a.indexOf(r), p.length), 0, clone(r))
+  for (const r of a) { const br = bi.get(r.rid), i = at(r.rid); if (br && i >= 0) patchObj(br, r, p[i], back) }
+  /* the rows both hold, re-ordered by her: the same rows of her copy take that order, in the places they hold */
+  const both = (xs: Any[]) => xs.filter(r => bi.has(r.rid) && ai.has(r.rid)).map(r => r.rid)
+  if (J(both(b)) !== J(both(a))) {
+    const want = new Map(a.map((r, i) => [r.rid, i])), slots = p.map((r, i) => (want.has(r.rid) ? i : -1)).filter(i => i >= 0)
+    const moved = slots.map(i => p[i]).sort((x, y) => want.get(x.rid)! - want.get(y.rid)!)
+    slots.forEach((i, n) => { p[i] = moved[n] })
+  }
+}
+
+export type Snap = Any
+export const snapNow = (di: number): Snap => daySnap(di)
+export class DayCopy {
+  pic: Snap
+  private back = new Map<number, Back>()
+  constructor(readonly di: number) { this.pic = snapNow(di) }
+  mark(): void { this.pic = snapNow(this.di); this.back.clear() }
+  own(before: Snap, after: Snap, op: number, kind: 'do' | 'undo' | 'redo'): void {
+    const back: Back = []
+    patchObj(before, after, this.pic, back)
+    /* (one step of hers may be several acts the app folds into one Undo: what each wrote over is kept together) */
+    if (kind === 'undo') { for (const f of (this.back.get(op) || []).slice().reverse()) f() }
+    else this.back.set(op, [...(kind === 'do' ? this.back.get(op) || [] : []), ...back])
+  }
+  /* what "N pending" would list between her copy and the day as it stands */
+  items(): PendItem[] {
+    const di = this.di, id = `${dayIso(CURWEEK, di)}#0`
+    const sc = { dayOK: { [di]: true }, cur: { [di]: id }, orig: { [di]: { ...this.pic, id } }, als: [] }
+    return dayPendingItemsIn(sc, di, CURWEEK).filter(x => x.axis === 'content' || x.axis === 'filing' || x.axis === 'input')
+  }
+  count(): number { return DAYS[this.di] ? this.items().length : 0 }
+}

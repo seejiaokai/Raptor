@@ -389,7 +389,7 @@ ineligible by the record they write AND by their command type (`NOT_UNDONE_TYPES
 (`NOT_UNDONE_HERE`); an older step taken past one says the later one stays. A roster / settings restore re-checks one
 callsign on the roster (D286), the accounts' guards and a man still named somewhere — before the snap and again inside the
 restore (`state/roster-restore.ts`); a delete stays dead for the man and his account (`person-delete.ts`).
-**Never a step** (`NOT_STEPS`): each person's own seen marks — the changes window's "Mark all as seen", the bell's
+**Never a step** (`NOT_STEPS`): each person's own seen marks — the bell's
 "Mark all read" and a tap on one of its lines (`notices.seen`, 12 Oct 26), the admins'
 bell, the welcome-back note, the war's "OK, seen" — and a waiting person's own request. **And never UNDONE by another
 step** (the two final code reads, 29 Sep 26 — Fable F4, Astra F1): three of them write into a record an older step also

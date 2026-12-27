@@ -77,8 +77,9 @@ export default defineConfig(({ mode }) => ({
           include: ['src/**/*.test.{ts,tsx}'],
           exclude: ['**/node_modules/**', 'src/leavewar/**'],
           /* the marks guard ([WARN-HIDE-KEPT], 1 Oct 26): after every validate() of every test, each puck flag must
-             belong to a warning of its own — src/testing/marks-guard.ts */
-          setupFiles: ['src/testing/marks-guard.ts'],
+             belong to a warning of its own — src/testing/marks-guard.ts. The stamp guard (D4204): every line the change
+             history keeps must be of a kind its table holds — src/testing/histstamp-guard.ts */
+          setupFiles: ['src/testing/marks-guard.ts', 'src/testing/histstamp-guard.ts'],
           /* 20s like leavewar's, for the same reason: headroom on a slow
              shared runner, not a target. The default 5s failed main's deploy
              on 19 Aug 26 — a board.test.tsx test that runs ~1s locally timed

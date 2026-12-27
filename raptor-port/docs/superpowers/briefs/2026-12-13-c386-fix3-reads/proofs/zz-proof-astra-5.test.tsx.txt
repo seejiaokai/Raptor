@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, toggleWarnOff } from './state/view'
+import { chgDayNew } from './ui/changesmodel'
+import { boardMbtn } from './ui/board'
+import { writeSlot, writeText } from './state/store'
+import { validate, workingWarn } from './engine/validate'
+import { hideKey, hideDetail } from './engine/warnhide'
+import { schedWriteValue, SCHED_TYPES } from './state/sched-commit'
+
+useMsqWorld()
+it('a hide still visible on a second row counts beside the first removal', async () => {
+  const as = (who: 'saber' | 'hunter') => {
+    signInAs(who); setPage('editsched'); setBoardDay(0)
+  }
+  const press = (data: object) => {
+    const b = document.createElement('button')
+    b.className = 'mbtn'
+    Object.assign(b.dataset, data)
+    document.body.append(b)
+    boardMbtn({ target: b } as any)
+    b.remove()
+  }
+  as('saber')
+  const i = DAYS[0].ground.length
+  for (const n of [i, i + 1]) {
+    press({ gradd: '0' })
+    writeText('gr:0.' + n + '.prog', 'Review')
+    writeSlot('g:0.' + n, 'divot')
+  }
+  await Promise.resolve()
+  validate()
+  as('hunter')
+  const warnings = () => workingWarn().byDay[0].warns
+  const w = warnings().find((x: any) => x.key === 'g:0.' + i)
+  expect(w).toBeTruthy()
+  const key = hideKey(w)
+  schedWriteValue(SCHED_TYPES.warnMute, () => toggleWarnOff(key),
+    { key: hideDetail(true, 0, w.msg) })
+  await Promise.resolve()
+  validate()
+  press({ grdel: '0.' + i })
+  await Promise.resolve()
+  validate()
+  expect(DAYS[0].ground).toHaveLength(i + 1)
+  expect(warnings().find((x: any) => hideKey(x) === key)?.off).toBeTruthy()
+  as('saber')
+  expect(chgDayNew(0)).toBe(2)
+})

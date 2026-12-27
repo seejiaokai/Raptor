@@ -1,0 +1,131 @@
+// @vitest-environment jsdom
+/* A fresh Fable's probes of way B (the gold dot and "New to you" straight from the history), chat 600, 26 Dec 26.
+   Throwaway: every change of person is a sign-out and a sign-in, the mark is the window's own press (what it lists). */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, signOut, on, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { writeText } from '../state/store'
+import { globalUndo, globalRedo } from '../undo/timeline'
+import { INPUTS, idsOf } from '../engine/inputs'
+import { setPage, setBoardDay, VWORK, DPREV } from '../state/view'
+import { markSeen } from '../state/changes'
+import { chgDayNew, linesFor, weekNew } from './changesmodel'
+import { commitNewInput, commitInput, draftOf } from './inputedit'
+import { SCHED } from '../engine/publish'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+
+const MON = 0, TUE = 1, WED = 2, THU = 3, FRI = 4
+const wk = () => weekDates(CURWEEK)
+const day = (i: number) => wk()[i]!
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+let HOUR = 9
+/* a real change of person: the one in signs out, the clock moves an hour, the next signs in on Edit Schedule */
+const as = (who: 'saber' | 'hunter' | 'ranger') => { signOut(); on(15, ++HOUR); signInAs(who); setPage('editsched'); setBoardDay(FLY() < 0 ? FRI : FLY()) }
+beforeEach(() => { HOUR = 9 })
+/* what a day's window lists under "New to you" */
+const news = (di: number) => linesFor([day(di)]).filter(l => l.fresh).map(l => `${l.title} ${l.from} → ${l.to}`.replace(/\s+/g, ' ').trim())
+const weekNews = () => linesFor(wk()).filter(l => l.fresh).map(l => `${l.title} ${l.from} → ${l.to}`.replace(/\s+/g, ' ').trim())
+/* the dots: one for each day of the week, then the top clock's */
+const dots = () => [...wk().map((_, i) => (chgDayNew(i) ? 1 : 0)), weekNew() ? 1 : 0]
+/* the window's own press, on one day's window or the week's (ChangesWindow: markSeen(lines.flatMap(l => l.rows))) */
+const markDay = (di: number) => markSeen(linesFor([day(di)]).flatMap(l => l.rows))
+const markWeek = () => markSeen(linesFor(wk()).flatMap(l => l.rows))
+/* the first day of the week that has a flying line, and that line's take-off box; another day with a programme row */
+const FLY = () => (DAYS as any[]).findIndex(d => d.waves?.[0]?.formations?.[0])
+const TO = () => `ff:${FLY()}.0.0.to`
+const toNow = () => String((DAYS[FLY()] as any).waves[0].formations[0].to)
+const OTHER = () => (DAYS as any[]).findIndex((d, i) => i !== FLY() && d.allhands?.[0])
+const type = async (key: string, v: string) => { expect(writeText(key, v), `${key} = ${v}`).toBe(true); await settle() }
+const zz = () => (INPUTS as any[]).find(r => r.title === 'Zz')
+const file = async (a: string, b = a) => {
+  expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zz', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), start: a, end: b })).toBe(true); await settle()
+}
+const save = async (patch: object) => { expect(commitInput(zz(), { ...draftOf(zz()), ...patch } as any, idsOf(zz()).map(String))).toBe(true); await settle() }
+
+describe('way B: what it shows', () => {
+  it('1. C\'s own case: Hunter 14:20, Saber 14:10, Hunter back to the first time: B shows the dot and his lines', async () => {
+    as('saber'); markWeek()
+    const first = toNow()
+    as('hunter'); await type(TO(), '14:20')
+    as('saber'); await type(TO(), '14:10')
+    as('hunter'); await type(TO(), first)
+    as('saber')
+    console.log('CASE 1', FLY(), first, dots(), news(FLY()))
+    expect(chgDayNew(FLY())).toBeGreaterThan(0)
+    expect(news(FLY()).length).toBe(2)
+  })
+  it('2. his change and his own Undo: nothing; and Redo: the dot again', async () => {
+    as('saber'); markWeek()
+    as('hunter'); await type(TO(), '14:20'); expect(globalUndo().ok).toBe(true); await settle()
+    as('saber'); const undone = dots()
+    as('hunter'); await type(TO(), '14:20'); expect(globalUndo().ok).toBe(true); await settle(); expect(globalRedo().ok).toBe(true); await settle()
+    as('saber')
+    console.log('CASE 2', undone, dots(), news(FLY()))
+    expect(undone[FLY()]).toBe(0)
+    expect(chgDayNew(FLY())).toBeGreaterThan(0)
+  })
+  it('3. she marks one day\'s window: another day\'s dot stays', async () => {
+    as('saber'); markWeek()
+    as('hunter'); await type(TO(), '14:20'); await type(`ap:${OTHER()}.0.str`, '06:06')
+    as('saber')
+    const before = dots(); markDay(FLY())
+    console.log('CASE 3', FLY(), OTHER(), before, dots())
+    expect(chgDayNew(OTHER())).toBeGreaterThan(0); expect(chgDayNew(FLY())).toBe(0)
+  })
+})
+
+describe('way B: can it hide another person\'s change?', () => {
+  it('4. Hunter changes a meeting\'s time on Thursday, saves, then moves it to Friday: is the time change NEW on Friday, where the meeting now is?', async () => {
+    as('hunter'); await file(day(THU))
+    as('saber'); markWeek(); expect(dots()).toEqual([0, 0, 0, 0, 0, 0, 0, 0])
+    as('hunter')
+    await save({ s: 780, e: 840, sTime: '13:00', eTime: '14:00' })
+    await save({ start: day(FRI), end: day(FRI) })
+    as('saber')
+    const before = dots(), fri = news(FRI), thu = news(THU)
+    const listedFri = linesFor([day(FRI)]).map(l => `${l.fresh ? 'NEW ' : ''}${l.title} ${l.from} → ${l.to}`.replace(/\s+/g, ' ').trim())
+    markDay(FRI)
+    const after = dots(), thuAfter = news(THU)
+    console.log('CASE 4', JSON.stringify({ before, fri, thu, listedFri, after, thuAfter }, null, 1))
+    expect(fri.some(t => /times/.test(t)), 'the time change is under "New to you" on Friday').toBe(true)
+  })
+  it('5. the same, the meeting brought in from next week: is the time change NEW anywhere in this week?', async () => {
+    as('hunter'); await file('2026-07-21')
+    as('saber'); markSeen(linesFor(['2026-07-21']).flatMap(l => l.rows)); markWeek()
+    as('hunter')
+    await save({ s: 780, e: 840, sTime: '13:00', eTime: '14:00' })
+    await save({ start: day(FRI), end: day(FRI) })
+    as('saber')
+    const before = dots(), week = weekNews()
+    const listed = linesFor(wk()).map(l => `${l.fresh ? 'NEW ' : ''}${l.title} ${l.from} → ${l.to}`.replace(/\s+/g, ' ').trim())
+    markWeek()
+    const left = linesFor(['2026-07-21']).filter(l => l.fresh).length
+    console.log('CASE 5', JSON.stringify({ before, week, listed, after: dots(), stillNewNextWeek: left }, null, 1))
+    expect(week.some(t => /times/.test(t)), 'the time change is under "New to you" for the week').toBe(true)
+  })
+})
+
+describe('way B: how often the dot is on', () => {
+  it('6. one course Monday to Friday filed by Hunter; a member\'s own appointment', async () => {
+    as('saber'); markWeek()
+    as('hunter'); await file(day(MON), day(FRI))
+    as('saber'); const course = dots(); markDay(WED); const afterWed = dots()
+    as('ranger')
+    expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Dentist', date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), start: day(TUE), end: day(TUE) })).toBe(true); await settle()
+    as('saber')
+    console.log('CASE 6', JSON.stringify({ course, afterWed, member: dots(), tue: news(TUE) }))
+    expect(course.slice(0, 5)).toEqual([1, 1, 1, 1, 1])
+    expect(afterWed.slice(0, 5), 'one press on Wednesday clears the one line from all five days').toEqual([0, 0, 0, 0, 0])
+    expect(dots()[TUE], 'a member filing his own appointment lights the dot for a scheduler').toBe(1)
+    expect(news(TUE).length).toBe(1)
+  })
+})
