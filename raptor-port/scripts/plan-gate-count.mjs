@@ -43,8 +43,8 @@ export const switchedOn = (root, main) => { const t = rows(gitAt(root)('log', '-
 
 /** The slips this branch brings: { name, mark, plan, files, no }, or { name, mark, his }. One that `main` ever held is spent. */
 export function slipsOf(g, main, tip) {
-  const list = (ref) => rows(g('ls-tree', '--name-only', ref, '--', `${SLIPS}/`)).filter((p) => p.endsWith('.json')), old = new Set(list(main))
-  return list(tip).filter((p) => !old.has(p) && !g('log', '-1', '--format=%H', main, '--', p).trim()).map((path) => {
+  const list = (ref) => rows(g('ls-tree', '--name-only', ref, '--', `${SLIPS}/`)).filter((p) => p.endsWith('.json'))
+  return list(tip).filter((p) => !g('log', '-1', '--first-parent', '--format=%H', main, '--', p).trim()).map((path) => {
     const at = { path, name: basename(path), at: rows(g('log', '--full-history', '--diff-filter=A', '--format=%H', `${main}..${tip}`, '--', path)).at(-1), lines: 0, no: null, changed: false }
     let s = null
     const text = g('show', `${tip}:${path}`)
@@ -63,7 +63,7 @@ function plans(g, main, tip, slips, fetch) {
     if (now !== null && is(now)) continue
     s.changed = true
     const raw = g('log', '--full-history', '-m', '--raw', '--no-abbrev', '--no-renames', '--format=', tip, main, '--', s.plan), ids = idsIn(raw)
-    fetch(ids)
+    fetch?.(ids)
     if (!ids.some((id) => is(g('cat-file', 'blob', id)))) s.no = 'the plan it names stands in no commit of this branch, nor on main, with the text that was cleared'
   }
 }
@@ -78,19 +78,19 @@ function reach(g, root, main, tip, slips, line) {
       // after a rebase the commit he was asked about is gone: what stood before the slip stands for it
       const all = under(parents.has(s.holds) ? [s.holds] : parents.get(s.at) ?? [])
       s.for = (c) => all.has(c)
-    } else { const before = onLine(root, main, s.at, line) ? new Set() : up(s.at); s.for = (c) => before.has(c) || up(c).has(s.at) }
+    } else { const before = line && onLine(root, main, s.at, line) ? new Set() : up(s.at); s.for = (c) => before.has(c) || up(c).has(s.at) }
   }
 }
 /** What `tip` brings to `main` in risky places: { files: [{ file, why, lines, left }], total, open, plans, his, back, line, since }. `lines`, what
  *  the branch changes there; `left`, what of it no cleared plan covers; `open`, all of that; `back`, files put back as `main` once had them.
  *  `own`: on the multi-squadron line, whose whole difference is years of nobody's one plan, the sum of its own commits since the check was
- *  switched on. `fetch(ids)` brings texts this copy lacks. */
-export function count(root, base, head, { line = LINE, own = false, fetch = () => {} } = {}) {
-  const g = gitAt(root), [main, tip] = rows(g('rev-parse', '--verify', `${base}^{commit}`)).concat(rows(g('rev-parse', '--verify', `${head}^{commit}`))), onIt = onLine(root, main, tip, line), alone = own && onIt
+ *  switched on. `brief`: a small sum is enough, whatever slips there are. `fetch(ids)` brings texts this copy lacks. */
+export function count(root, base, head, { line = LINE, own = false, brief = false, fetch = null } = {}) {
+  const g = gitAt(root), [main, tip] = rows(g('rev-parse', `${base}^{commit}`, `${head}^{commit}`)), onIt = onLine(root, main, tip, line), alone = own && onIt
   const since = alone ? switchedOn(root, main) : null, range = `${main}..${tip}`, FORM = ['--numstat', '-z', '-M', '-w'], RAW = ['--raw', '--no-abbrev', '--no-renames']
   const commits = () => {
     const span = ['--no-merges', ...(alone ? [`--since=${since}`] : []), range, '--', ...PLACES]
-    fetch(idsIn(g('log', '--format=', ...RAW, ...span)))
+    if (fetch) fetch(idsIn(g('log', '--format=', ...RAW, ...span)))
     return g('log', '--format=%x01%H', ...FORM, ...span).split('\x01').slice(1).map((t) => ({ c: t.slice(0, 40), its: numstat(t.slice(40)).filter((x) => whyOf(x.names)) }))
   }
   let done = null, all
@@ -101,26 +101,21 @@ export function count(root, base, head, { line = LINE, own = false, fetch = () =
     all = [...by.values()].map((x) => ({ ...x, file: x.names.at(-1) }))
   } else {
     const span = [`${main}...${tip}`, '--', ...PLACES]
-    fetch(idsIn(g('diff', ...RAW, ...span)))
+    if (fetch) fetch(idsIn(g('diff', ...RAW, ...span)))
     all = numstat(g('diff', ...FORM, ...span)).filter((x) => x.lines && whyOf(x.names)).map((x) => ({ ...x, file: x.names.at(-1) }))
   }
   const sum = (xs, k) => xs.reduce((a, x) => a + x[k], 0), files = all.map((x) => ({ ...x, why: whyOf(x.names), left: x.lines })).sort((a, z) => z.lines - a.lines)
   const out = { files, total: sum(files, 'lines'), plans: [], his: [], back: [], line: onIt, since }
-  if (out.total > SMALL && !alone) {
-    // put back as `main` once had it, a file is as it was looked at then
-    const names = files.map((f) => f.file), had = new Map(), now = new Map(rows(g('ls-tree', '-r', tip, '--', ...names)).map((l) => { const [, id, path] = /^\d+ blob (\w+)\t(.*)$/.exec(l) ?? []; return [path, id] }))
-    for (const l of rows(g('log', '--first-parent', '-m', ...RAW, '--format=', main, '--', ...files.flatMap((f) => f.names)))) { const m = /^:\d+ \d+ (\w+) (\w+) \w+\t(.*)$/.exec(l); if (m) had.set(m[3], [...(had.get(m[3]) ?? []), m[1], m[2]]) }
-    for (const f of files) if (now.has(f.file) && f.names.some((n) => had.get(n)?.includes(now.get(f.file)))) { f.left = 0; f.back = true; out.back.push(f.file) }
-  }
+  if (brief && out.total <= SMALL) return { ...out, open: out.total }
   const slips = slipsOf(g, main, tip)
   if (slips.length) {
     plans(g, main, tip, slips, fetch)
-    if (sum(files, 'left') > SMALL) {
+    if (out.total > SMALL) {
       const good = slips.filter((s) => !s.no)
-      reach(g, root, main, tip, good, line)
+      reach(g, root, main, tip, good, onIt ? line : null)
       done ??= commits()
       for (const f of files) {
-        const its = f.back ? [] : good.filter((s) => s.his || f.names.some((n) => s.files.includes(n))), wrote = its.length ? done.flatMap(({ c, its: xs }) => xs.filter((x) => x.names.some((n) => f.names.includes(n))).map((x) => ({ c, lines: x.lines }))) : []
+        const its = good.filter((s) => s.his || f.names.some((n) => s.files.includes(n))), wrote = its.length ? done.flatMap(({ c, its: xs }) => xs.filter((x) => x.names.some((n) => f.names.includes(n))).map((x) => ({ c, lines: x.lines }))) : []
         if (!its.length) continue
         f.left = Math.min(f.lines, sum(wrote.filter(({ c }) => !its.some((s) => s.for(c))), 'lines'))
         // told of the first that speaks for them, a plan before his word
@@ -129,6 +124,12 @@ export function count(root, base, head, { line = LINE, own = false, fetch = () =
       }
     }
     out.plans = slips.filter((s) => !s.his); out.his = slips.filter((s) => s.his)
+  }
+  if (sum(files, 'left') > SMALL && !alone) {
+    // put back as `main` once had it, a file is as it was looked at then; asked last, for `main` is long
+    const open = files.filter((f) => f.left), names = open.map((f) => f.file), had = new Map(), now = new Map(rows(g('ls-tree', '-r', tip, '--', ...names)).map((l) => { const [, id, path] = /^\d+ blob (\w+)\t(.*)$/.exec(l) ?? []; return [path, id] }))
+    for (const l of rows(g('log', '--first-parent', '-m', ...RAW, '--format=', main, '--', ...open.flatMap((f) => f.names)))) { const m = /^:\d+ \d+ (\w+) (\w+) \w+\t(.*)$/.exec(l); if (m) had.set(m[3], [...(had.get(m[3]) ?? []), m[1], m[2]]) }
+    for (const f of open) if (now.has(f.file) && f.names.some((n) => had.get(n)?.includes(now.get(f.file)))) { f.left = 0; f.back = true; out.back.push(f.file) }
   }
   return { ...out, open: sum(files, 'left') }
 }

@@ -24,7 +24,7 @@ const quiet = ({ tool_name: tool = '', tool_input: i } = {}) => SHELLS.test(tool
 const SAVES = /^(?:commit|cherry-pick|am|merge|push)$/, NAMES_ONE = /\bgit\b[^]*\b(?:commit|cherry-pick|am|merge|push)\b/
 /** What the guard says to one call: the hook's output, or null for a call that goes through untouched. */
 export async function answer(input, given) {
-  if (/^PostToolUse/.test(input?.hook_event_name ?? '')) return SHELLS.test(input.tool_name) && NAMES_ONE.test(input.tool_input?.command ?? '') ? after(input, given) : null
+  if (/^PostToolUse/.test(input?.hook_event_name ?? '')) return SHELLS.test(input.tool_name) && NAMES_ONE.test(input.tool_input?.command ?? '') ? after(input, given).catch(() => told(input, [UNCOUNTED])) : null
   if (quiet(input)) return null
   const tool = input.tool_name
   let P, S, where
@@ -46,9 +46,10 @@ export async function answer(input, given) {
 }
 
 /* ---------- what a branch brings, told after a command that saves ---------- */
+const UNCOUNTED = 'NOT CHECKED: the plan check could not count what this branch brings in risky places. Nothing was refused or lost: run plan-gate.mjs risky, and say so in your report if it breaks too.'
+const told = (input, words) => words.length ? { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: words.join('\n\n') } } : null
 async function after(input, given) {
   const { steps, gitOf } = await import('./push-guard.mjs'), S = await import('../../raptor-port/scripts/ask-gate-store.mjs'), cwd = input.cwd ?? '.'
-  const say = (words) => words.length ? { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: words.join('\n\n') } } : null
   // the folder this is asked from may be the one the command itself went into: a step's own folder is looked for from there, then this one taken
   const roots = [...new Set(steps(input.tool_input.command, cwd, input.tool_name, { there: existsSync }).flatMap((step) => { const g = gitOf(step); return g && SAVES.test(g.word) ? [S.rootOf(g.cwd) ?? S.rootOf(step.stood) ?? S.rootOf(cwd)] : [] }).filter(Boolean))]
   if (!roots.length) return null
@@ -57,15 +58,15 @@ async function after(input, given) {
     const its = { branch: S.branchOf(root), session: input.session_id, agent: input.agent_id ?? null }, was = (key) => s.plans().some((l) => l[key] && l.branch === its.branch && l.session === its.session && (l.agent ?? null) === its.agent)
     try {
       if (was('told')) continue
-      const C = await import('../../raptor-port/scripts/plan-gate-count.mjs'), P = await import('../../raptor-port/scripts/plan-gate-lib.mjs'), r = C.count(root, 'origin/main', 'HEAD', { own: true })
+      const C = await import('../../raptor-port/scripts/plan-gate-count.mjs'), P = await import('../../raptor-port/scripts/plan-gate-lib.mjs'), r = C.count(root, 'origin/main', 'HEAD', { own: true, brief: true })
       if (r.open <= P.SMALL) continue
       s.plan([{ told: r.open, ...its }]); out.push(P.toldOf(r))
     } catch (e) {
       try { if (was('uncounted')) continue; s.plan([{ uncounted: true, broke: `${input.hook_event_name}: ${String(e?.stderr || e?.message || e).slice(0, 200)}`, ...its }]) } catch { /* not even that */ }
-      out.push('NOT CHECKED: the plan check could not count what this branch brings in risky places. Nothing was refused or lost: run plan-gate.mjs risky, and say so in your report if it breaks too.')
+      out.push(UNCOUNTED)
     }
   }
-  return say(out)
+  return told(input, out)
 }
 
 /* ---------- a walker's start ---------- */

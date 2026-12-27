@@ -127,6 +127,10 @@ inWorld('c2 the folder is followed: by cd, by git -C, after a push that failed, 
   for (const c of ['git status', 'echo "git commit"', 'git log --grep commit', 'npm test']) assert.deepEqual(await after(w, c, { session_id: '6' }), {}, c)
   assert.deepEqual(await after(w, 'git commit -m x', { cwd: w.dir, session_id: '7' }), {})
 })
+inWorld('c4 what breaks before the count is said, never a quiet pass', async (w) => {
+  projectOf(w); const { answer } = await import('./plan-gate.mjs'), o = await answer({ tool_name: 'Bash', tool_input: { command: 'git commit -m x' }, cwd: w.app, session_id: 's', hook_event_name: 'PostToolUse' }, { get home() { throw new Error('no store') } })
+  assert.match(o.hookSpecificOutput.additionalContext, /NOT CHECKED: the plan check could not count/); assert.equal(o.hookSpecificOutput.hookEventName, 'PostToolUse')
+})
 inWorld('c3 a cleared plan\'s slip, committed, says nothing more; a count that cannot be made says so, once', async (w) => {
   const g = projectOf(w), plan = 'raptor-port/docs/superpowers/plans/rights.md', f = `${w.app}/${plan}`; g.save({ [PERMS]: many(90), [plan]: '# Build plan\n\nRisky files: state/perms.ts\n\nSo that D4590 holds.\n' }); await w.cleared(f); await go(w, 'build', f); g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.deepEqual(await after(w, 'git commit -m x'), {})
   g.git('update-ref', '-d', 'refs/remotes/origin/main'); assert.match((await after(w, 'git commit -m x')).additionalContext, /NOT CHECKED: the plan check could not count/); assert.deepEqual(await after(w, 'git commit -m x'), {})

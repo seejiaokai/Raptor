@@ -194,10 +194,13 @@ export function rootOf(cwd) {
 /** One name for a project whatever folder it is worked in: the main folder's, read from a copy's own `.git` file. */
 export const repoName = (root) => basename(/^gitdir:\s*(.+?)[\\/]\.git[\\/]/m.exec(readText(`${root}/.git`) ?? '')?.[1] ?? root)
 const git = (root, args, opts = {}) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, ...opts })
-/** The branch a folder is on; a commit by itself where it is on none; null where it is no project of git's. */
+/** The branch a folder is on; a commit by itself where it is on none; null where it is no project of git's. Read from git's own file, for it is
+ *  asked at every commit of every chat, and starting git for it would cost more than the rest. */
 export function branchOf(root) {
-  if (!existsSync(`${root}/.git`)) return null
-  try { return git(root, ['symbolic-ref', '--short', '-q', 'HEAD'], { timeout: 5000 }).trim() } catch { try { return git(root, ['rev-parse', '--short=10', 'HEAD'], { timeout: 5000 }).trim() } catch { return null } }
+  try {
+    const dot = `${root}/.git`, dir = statSync(dot).isDirectory() ? dot : resolve(root, /^gitdir: (.+)$/m.exec(readFileSync(dot, 'utf8'))[1].trim()), head = readFileSync(`${dir}/HEAD`, 'utf8').trim()
+    return /^ref: refs\/heads\/(.+)$/.exec(head)?.[1] ?? (head.slice(0, 10) || null)
+  } catch { return null }
 }
 /** The list of what nobody can do today: this folder's own, `main`'s only where it has none — the branch that builds a step
  *  must not be told the step cannot happen. */
