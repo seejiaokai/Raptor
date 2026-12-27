@@ -48,6 +48,17 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 - New words, reviewed by a fresh Opus (D4345: A3's sentence replaced, the city and the number's refusal kept), then to his look: A3's sentence, A4's city.
 - With it, GitHub's long test parts first (D4632, `.github/workflows/deploy.yml`). Before: run 52070012642, 06:38 to 07:00, 21 minutes; four unit parts waited 2 to 5 minutes for a machine.
 
+## The short check of the fixes, 27 Dec, evening (seven blind readers on the fix alone, one cloud walk)
+
+Finds sorted as they come; none mended without his word (D4613 (1)).
+
+- S1, made by B1 (Astra 1): a number pasted too long is cut to five in the box and saved so, where D3330 wants it refused with a note. Mend: no limit on the box; the door refuses in words.
+- S2, made by A4 (Astra 1): with a place literally named "Camp (Darwin)" beside a "Camp" in Darwin, the note can still call a standing move undone. Mend: compare name and time zone, not the finished words.
+- S3, made by A3 (Astra 1): where what he had picked is exactly what the Undo put back, the note calls it lost. Mend: count against what stands now.
+- S4, there before the fixes, new in this build (Opus 3): a pick made with the Approvals bar up counts as his visit to the other squadron, so its new bids read "New 0" later. Mend: write the visit only while the page shows.
+- S5, there before (Opus 3): a row put out of sight on Admin (Data opened over it) with one box typed: an Undo of that man drops it with no word.
+- S6, made by A2, rare (security, Opus 1): D13 below.
+
 ## D. For his later list (the live app does the same, or rare and harmless)
 
 - D1, live too, near the top: a Tracker pace typed within two seconds of an Undo leaves Redo alive, and Redo overwrites it (reader 1). The host ran its test, not the screen.
