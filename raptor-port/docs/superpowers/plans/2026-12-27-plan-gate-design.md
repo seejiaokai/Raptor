@@ -290,3 +290,18 @@ First, failing: the three readers' own, the merge case turned round; a `.sh` tha
 The multi-squadron count (one telling, no number), rollbacks, unknown-slip warnings, `score`'s token costs, telling each helper apart.
 
 **The host's additions.** (1) A save is never refused, whatever stands beside it in the command (Astra's too). (2) Every `Not a walk:` is kept with its chat, so that one written on a walk can be counted in the ten real jobs. (3) The multi-squadron build is printed, not refused, as he was told; it is likely live before this is, and then its case comes out of the code. (4) A walk's own order file, its version and the walker's copy stay as they were tried; the text a checker reads changes in nothing but the version line. (5) The trial of §5 is the host's, its mark as fixed there. **If it fails, or the next code reads stop it at the root again, the work stops and he is told (D4597).**
+
+## 9. Version 5 (28 Dec 26, his D4643): two parts cut out, the small finds mended
+Version 4 met its trial (§8, 5: twenty fresh chats) and was stopped by its code reads (`D:/raptor-work/616/readers/2-*-report.md`) at two parts that had failed in version 3 too: Astra's starts, known by reading typed commands (all three readers), and his word's lines, which another file could use up (both Astras). The Opus reader called the design itself sound. By D4597 the work stopped and he chose A: cut both out. **Where this differs from §8, this wins.**
+
+- **No start of Astra is watched.** The guard looks at no command before it runs. An order for a walk by Astra is cleared first by the guide alone; `state` still prints its command.
+- **His word on a build covers whole files as they stood** when he was asked: the slip names each with its content, GitHub covers a file only if it stands so at the tip, whatever became of the commits. Any other counts whole, and he is asked again.
+- **A hold given only in a checker's closing word** belongs to no part, so the next version is read whole.
+- **A code file git gives no count for** is past 40, never 0. **Spaces inside a line** count.
+- **"Before or after the code"** is counted when the CLEARS comes in, not when the slip is written.
+- **His word answers only the last thing said to him:** any message of his, or a question put in a box, ends the line shown before.
+- **Told, not silent:** a report that cannot be kept, cut short or not; by `risky`, a slip whose plan stands held since.
+- **A cloud start with the walker's sentence and words beside it** (`append_system_prompt`) is refused. **A list of rulings that does not say where each stands** is made anew before an order is written.
+- **Known and left:** Astra's starts; `start_session`'s `background`; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a save made by a script goes untold, GitHub counts it all the same.
+
+**The mark:** three new blind code reads of version 5. If they stop it at the root again, the work stops and "force nothing" is recommended to him, as he was told.

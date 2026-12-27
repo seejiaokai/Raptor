@@ -26,26 +26,28 @@ six-part walk, desktop and phone, started by itself and came back whole.
 1. Push the commit to walk; the task clones `main` and the order fetches your commit. While your pull request's checks run
    (D151), push it to a spare branch instead.
 2. Copy `D:/raptor-work/cloud-walks-2/task-template.json`. Fill the name, the time (`date -u` plus 3 minutes), a new uuid, this account’s own environment (`list_start_targets` names it: each of his two accounts has its own, and the other’s is refused with "does not exist", 27 Dec) and,
-   as the whole prompt, the walker's sentence from step 2 of the next section, nothing before or behind it. Read the filled file back: it must still say `${CLAUDE_EFFORT:-none}`, not a level your own shell put in its place. Keep `clear_mcp_connections` true: it switches off his connected apps. Then `RemoteTrigger` `create`. Go on only
+   as the whole prompt, the walker's sentence from step 2 of the next section, nothing before or behind it. Read the filled file back: its prompt is that sentence and nothing else. Keep `clear_mcp_connections` true: it switches off his connected apps. Then `RemoteTrigger` `create`. Go on only
    if the answer shows `"mcp_connections":[]`; if not, `update` the task with `"enabled": false` and walk on the PC. Fill the time last: it must
    still be ahead when you send. Never copy the create answer into the project: it carries his account's details.
 3. Tell him in one line that it is set to start and when, what it walks, and his weekly figure. Say it has started only once its run shows (4).
 4. After the start time, `list_runs` with the `id` from the create answer (`trig_…`) gives the run's `id` (`cse_…`), which
    `get_run_log` takes as `session_id`. No run 5 minutes after it: `update` the task with `"enabled": false`, then walk on the PC,
    and note it.
-A start refused or failed is never worked round: walk on the PC, and note the reason. One task a walker. Never a repeating task (no
+A start that the cloud refuses, or that fails, is never worked round: walk on the PC, and note the reason. One that the plan check refuses is refused on
+the PC too: do what it says. One task a walker. Never a repeating task (no
 `cron_expression`), never a task for anything but a walk. A finished task switches itself off; only he can delete it from
 https://claude.ai/code/routines. Never use a helper with `isolation` "remote": it runs on his PC.
 
-## The order — one file, checked, then the sentence alone (D4642)
-1. Put all of the list below in one file a walker. Have it cleared: `node raptor-port/scripts/plan-gate.mjs check <file>`, a fresh helper
-   started with the words it prints. Commit the cleared file to a spare branch, never the job's own while its checks run, and push it.
+## The order — one file, checked, then the sentence alone (D4643)
+1. Put all of the list below in one file a walker, no space in its path. It must say `${CLAUDE_EFFORT:-none}` as typed here, not a level your own
+   shell put in its place. Have it cleared: `node raptor-port/scripts/plan-gate.mjs check <file>`, a fresh helper
+   started with the words it prints. Commit the cleared file where you stand, switching no branch, and push it under a spare name:
+   `git push origin HEAD:refs/heads/claude/cloud-walk-<chat>-orders`, never the job's own while its checks run.
 2. `node raptor-port/scripts/plan-gate.mjs state <file>` then prints the prompt for the cloud: the walker's sentence, naming the order by its full
    commit and path (`git fetch origin <full commit>`, `git show <full commit>:<path>`), never by a branch, which can move after the check. What
    differs from run to run rides in it as `Run facts: name=value`, no spaces. Any other word of the prompt is refused.
 3. Do all three from a folder on the job's own branch: an order cleared for one branch starts nobody from another.
-4. Any start must say what it is. A cloud task that is no walk has the first line `Not a walk: <what it is>`. All else is refused.
-5. No helper to clear the order: the refusal prints a line for him. Put it to him word for word. Only his `start it unchecked`, right behind
+4. No helper to clear the order: send the start all the same, in the words `state` prints. It is refused, and the refusal holds a line for him. Put it to him word for word. Only his `start it unchecked`, right behind
    that message, lets the walk by, and its report says NOT CHECKED.
 
 **What the file holds:**

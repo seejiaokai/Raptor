@@ -49,8 +49,8 @@ named commits and check its paths against their changes. Never include working e
    the four traps met running the checks by hand). Never install through any link (D4121). Start each independent reader
    as its own copy passes these checks. Keep the time spent preparing the copy.
 4. **Read back the saved brief, then launch separately with its file as input.** `codex exec -m gpt-6.3-astra -c model_reasoning_effort=high
-   -s read-only -C <copy> -o <report> - < "<brief-file>" > <log> 2>&1 # Not a walk: <what it is>` — without those last words, or a
-   cleared walk order's saved copy as its input, the start is refused (D4642); the effort is `high`, or `xhigh`
+   -s read-only -C <copy> -o <report> - < "<brief-file>" > <log> 2>&1` — a walk's order is cleared first (`walk-scripts.md` §2, D4643), though nothing stops one that is not;
+   the effort is `high`, or `xhigh`
    (extra) in the cases D4486 lists, never `ultra` or `max`. Set
    `model_reasoning_effort` explicitly on every Astra run because his Codex defaults to `ultra`, and name the chosen
    level in the brief or report (the agent's reading) (D4486); without `-m` his PC's default model reads
@@ -99,7 +99,7 @@ named commits and check its paths against their changes. Never include working e
      starts where the chat started (the trap in `AGENTS.md`):
 
      ```
-     cd "<folder>" && mkdir -p "$(cygpath -m ~)/.raptor-gates-lock.record" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && preload=$(node -p "require('node:url').pathToFileURL('raptor-port/scripts/pc-browser.mjs').href") && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -c "shell_environment_policy.set.NODE_OPTIONS='--import=$preload'" -s workspace-write --add-dir "$(cygpath -m ~)/.raptor-gates-lock.record" -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1 # Not a walk: a build
+     cd "<folder>" && mkdir -p "$(cygpath -m ~)/.raptor-gates-lock.record" && node raptor-port/scripts/astra-rules.mjs --order "D:/raptor-work/375-x/order.md" --out "D:/raptor-work/375-x/full.md" --screen --item LOOK-CLOSE-KEYS raptor-port/src/ui/interactions.ts raptor-port/src/ui/SchedBoard.tsx && preload=$(node -p "require('node:url').pathToFileURL('raptor-port/scripts/pc-browser.mjs').href") && codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -c "shell_environment_policy.set.NODE_OPTIONS='--import=$preload'" -s workspace-write --add-dir "$(cygpath -m ~)/.raptor-gates-lock.record" -C "$(pwd -W)" --json -o "D:/raptor-work/375-x/report.md" - < "D:/raptor-work/375-x/full.md" > "D:/raptor-work/375-x/log.txt" 2>&1
      ```
 
      The effort is `high`, or `xhigh` in the cases D4486 lists, never `ultra` or `max`.

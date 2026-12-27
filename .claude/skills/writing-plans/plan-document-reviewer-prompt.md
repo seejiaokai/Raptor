@@ -6,6 +6,9 @@ Use this template when dispatching a plan document reviewer subagent.
 
 **Dispatch after:** The complete plan is written.
 
+A reader who also clears the plan for its build (D4643: the second of two) begins with the sentence that `node raptor-port/scripts/plan-gate.mjs check
+<plan>` prints, in place of the first line below.
+
 ```
 Subagent (general-purpose):
   description: "Review plan document"

@@ -337,6 +337,8 @@ Remove and verify exclusions from this and earlier rounds, including summaries, 
 and host check (automation filed as `[CHECK-TOOLS-HARDEN]` (g)).
 
 **Before a brief leaves** — a brief is the one place a wrong sentence is multiplied by every reader of it:
+- A helper's first line says what it is for, `Not a walk: <what it is>`, or its start is refused. A walker's brief is cleared first:
+  `walk-scripts.md` §2 (D4643).
 - Read back the saved brief before launching in a separate step. Ask for a whole final reply. Name a job-specific
   file only for a writable role. The host saves and verifies every report outside other readers' reach.
   Proof scripts take their checkout and tool paths as inputs and identify the copy tested.
