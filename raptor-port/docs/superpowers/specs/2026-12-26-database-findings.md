@@ -1,7 +1,7 @@
 # What we found out about the database
 <!-- D4601: kept up to date; a try's result, or a feature that needs something at Microsoft, changes this page in the same job. The measurements: ../briefs/2026-12-25-db-limits-report.md -->
 
-27 Dec 26. For the owner and every chat that designs a feature.
+27 Dec 26. For you, and for every chat that designs a feature.
 
 **How far to trust this:** seen once or a few times, on a Microsoft trial account, with made-up data, on practice pages or a throwaway copy of TALON. The workplace has its own rules and speed. TALON's real database part is not built.
 
@@ -19,11 +19,11 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 **Seeing others' changes: Works.** Looking every 5 seconds, a change showed after 1.5 to 5.9 seconds, without a reload.
 *So when we build it:* one small look each time, at the speeds you chose. If Microsoft says "slow down", wait as told.
 
-**Postings on their date: Works.** With every page closed, a job at Microsoft posted out the man due that day and one overdue, not tomorrow's. One made to fail did not stop the others.
+**Postings on their date: Works.** With every page closed, a job at Microsoft posted out the person due that day and one overdue, not tomorrow's. One made to fail did not stop the others.
 *So when we build it:* one job for all that is due, never one for each posting. Every step can safely run twice; "done" is marked last. The job must tell somebody when it fails: Microsoft mostly sends only a weekly email.
 
-**Teams messages: Works in this way.** Each message our practice page saved was sent by one job within 3 to 23 seconds: to one person and to a group chat, by Microsoft's robot and by an ordinary account. Your locked iPhone showed all the words, and the link at the end opened the app. A message muted in the app was never sent; the others still came. Thirty at once all arrived: by the account in 33 seconds, by the robot in 5 minutes 24. The robot's messages come from "Workflows", the account's from the account's own name. A Yes/No question in Teams, started by hand, worked too, but the phone said only "Card".
-*So when we build it (decided, D4603):* TALON decides who is told and saves the finished sentence, ending with the link; one job sends it, always from one account named "TALON", and the words name who acted. No group chat: squadron news goes to each person. Questions are answered in TALON. A muted message stays in TALON's bell and never reaches the job. The first tap on a link asks each person which browser to use, and may ask which Microsoft account. A link to the exact question is not tried.
+**Teams messages: Works in this way.** A job at Microsoft sent each message our practice page saved, to one person or to a group chat, within 23 seconds when sent one at a time. Your locked iPhone showed all the words, and the link at the end opened the app. A message muted in the app was never sent; the others still came. Each person's chat can be opened once and kept, so a later message is one step: tried on 27 December, works. Up to 240 went out in one go and none was lost, but one account is slow: section 4 has the times. Messages from Microsoft's robot come from "Workflows", an account's from the account's own name. A Yes/No question in Teams, started by hand, worked too, but the phone said only "Card".
+*So when we build it (decided, D4603):* TALON decides who is told and saves the finished sentence, ending with the link; one job sends it, always from one account named "TALON", and the words name who acted. No group chat: squadron news goes to each person. Send in small groups at a steady pace, and open a kept chat again if it stops working. Questions are answered in TALON. A message muted only in Teams stays in TALON's bell; one muted in both shows in neither; a few that need the person to act always stay in the bell. A muted message never reaches the job. The first tap on a link asks each person which browser to use, and may ask which Microsoft account.
 
 **Photos and PDFs: Works in this way.** Six of six files, up to 8 MB, came back exactly the same, in 1.4 seconds at most. Microsoft still calls this "preview": not finished. A 3.8 MB test photo shrank to a readable 0.26 MB.
 *So when we build it:* shrink photos first. Show files a new way: Microsoft's usual safety rules blocked TALON's present one.
@@ -34,8 +34,13 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 **Two years of data: Works.** Opening a week took 0.15 seconds (0.14 when nearly empty). Only the word search slowed, from 0.14 to 0.69. As many looks as 60 people make, all from one account, brought no "slow down".
 *So when we build it:* load only what the screen needs. Search recent months first.
 
-**A logbook for "3 new": Works in this way.** One small line for every change, written in the same save, and a bookmark for each person. With the line inside the save, a small edit took 0.34 seconds, without it 0.32; as a record of its own, 0.39. A week still showed after 0.15 seconds. The lines after the bookmark came later: 200 of them after 0.31 seconds, 2,000 after 0.93. 20,000 older lines, about 12 weeks of one squadron, changed almost nothing. **With numbered lines of the real size (27 December, afternoon)** an edit took 0.59 seconds, without them 0.35. A week still showed after 0.16 seconds with 3,000 lines waiting; they were in and counted after 1.55 seconds, nearly all of it fetching: the counting itself took 2 thousandths of a second. A meeting moved from Tuesday to Thursday saved on both days and the meeting together, or not at all, and two changes to one meeting at the same moment were both kept. Two moves over the same days at the same moment came out right, but took up to 4.8 seconds. The cause was the order: with both saves naming the days in one fixed order, the first took 0.6 seconds and the other 1.4, without the numbered lines 0.3 and 0.8. So TALON should always save in one fixed order, with or without "new". You tried a made-up number: 3,000 waiting felt the same as 1,000.
-*So if "new" is ever built (it is out until you say so, D4585):* put the line inside the save. Show the week first, the number when it comes. Count each day's changes by the day's own number, which only one save can take (5 of 5 right); the bookmark then holds a number for each day. Do not trust Microsoft's own running number: our test did not settle it.
+**A count of what is new ("3 new"): Works in this way.** This is out of TALON until you ask for it. TALON would save one small line for each change, and remember for each person how far they have looked.
+- **Saving gets slower:** 0.59 seconds, against 0.35 without it.
+- **Opening a week does not:** 0.16 seconds, even with 3,000 changes waiting. The count was ready after 1.55 seconds. You felt no difference between 1,000 and 3,000.
+- **Nearly all of that is fetching.** Counting took almost no time. The full comparing was not part of this test.
+- **Nothing was lost.** A meeting moved from Tuesday to Thursday saved whole or not at all. Two changes to one meeting at the same moment were both kept.
+- **Two moves over the same days at the same moment** took up to 5.7 seconds. With both saves naming the days in the same order, usually 1.4.
+*So when we build it (only after TALON is on the database, and on your word; D4585, D4630):* save the line together with the change, in the same save. Show the week first, the count when it comes. Count each day by its own number, which only one save can take, not by Microsoft's running number. Always save in one fixed order; that helps with or without "new".
 
 **Who may do what, and adding a new person: Works in this way.** An account that may only look was refused when it changed something. One button in TALON gave a person that right; to press it, a TALON admin needs an extra Microsoft right, which IT may refuse. IT says its basic right already allows almost everything.
 *So when we build it:* TALON checks every rule at every save, against the person's rights then. Microsoft can lock whole tables or single columns, not "this day is published". Keeping squadrons apart is TALON's job (D2209). A refused change leaves the screen, with TALON's own words. Licences stay with IT.
@@ -94,7 +99,7 @@ Most of this is built when TALON moves to the database. Each new screen or butto
 | Two people on one day | Nothing holds a day | One edits, the others read. Freed after 30 minutes with no change, by Done editing or sign-out | Decided |
 | Postings out | Happen when somebody opens TALON | A job at Microsoft does them on the day, and any overdue* | Tried with a practice job, works |
 | Notifications | The bell in TALON | The bell, and the same message in Teams, to the same person, with a link to TALON | Decided; tried, works |
-| Day published or amended | The bell says nothing | One short message to each person in the squadron, which he can mute; no group chat | Decided; one to a person tried, works |
+| Day published or amended | The bell says nothing | One short line in the bell*, and the same in Teams, to each person in the squadron, which they can mute; no group chat | Decided; one to a person tried, works |
 | Photos | Kept as they are, up to 8 MB | Saved as a medium JPEG, longer side at most 2,000 pixels | Decided; needs no database* |
 | Word search | Looks through everything | Recent months first, then "Search older" | Decided |
 | Old data and files | Stay, but an admin can clear old calendar pucks and day notes | Archived by period; deleted up to a chosen date*. No Undo for a delete | Decided |
@@ -111,10 +116,26 @@ From Microsoft's pages; the 2,000 is from your IT side.
 | 40,000 requests a day | each person (Premium licence) | 8 hours of looking: 2% at 30 seconds, 14% at 5, 36% at 2 |
 | 6,000 requests in 5 minutes, 52 at once | each person | Big imports and deletes go slowly |
 | 2,000 records in one answer | each request | Ask page by page |
-| Teams, in 5 minutes: 25 messages by Microsoft's robot (seen), 300 steps by an ordinary account, and it seems about one message a second | the job's own account, not the scheduler or receiver | A group message is one step; one to a person was two in the test: open the chat, then send. So TALON should open each chat once and remember it: tried, works. Tried on 27 December, all at once from one account, none lost: 60 messages, half after 17 seconds, the last after 2 minutes 12; 240, half after 6 minutes 21, the last after 9 minutes 36. At a steady pace, one every 1.2 seconds, also tried, none lost: 60 in 1 minute 8, 240 in 6 minutes 43. The 240 stood still for 2 minutes on the way; 180 in six groups of 30, all to one person, did not: 4 minutes 3. Eight groups of 30 sent without a steady pace took 6 minutes 6, some quick, some held for over a minute. So TALON should send in small groups at a steady pace: worked out, 240 in about 5.5 minutes from one account; two accounts might halve it |
+| Teams, in 5 minutes: 25 messages by Microsoft's robot (seen), 300 steps by an ordinary account | the job's own account, not the scheduler or receiver | Opening a chat is one step, sending is another. So each chat is opened once and kept |
 | 20 GB for records, 20 GB for files, plus 250 MB and 2 GB for each Premium licence | the whole organisation, shared | Files fill it, not schedules |
 
-## 5. Decided, leaning, not decided
+### How fast one account sends Teams messages
+
+Tried on 27 December, all to two test people. None was lost.
+
+| Messages | How they were sent | Half were out after | The last after |
+|---|---|---|---|
+| 60 | All at once, each chat opened again | 1 min 14 s | 2 min 6 s |
+| 60 | All at once, chats kept | 17 s | 2 min 12 s |
+| 60 | Steady, one every 1.2 seconds | 33 s | 1 min 8 s |
+| 240 | All at once, chats kept | 6 min 21 s | 9 min 36 s |
+| 240 | Steady, one every 1.2 seconds | 2 min 29 s | 6 min 43 s, after standing still for 2 minutes |
+| 240 | Eight groups of 30, no steady pace | Not noted | 6 min 6 s, uneven |
+| 180 | Six groups of 30, steady, all to one person | Not noted | 4 min 3 s, no stop |
+
+One account seems held to about one message a second. In small groups at a steady pace, 240 people would take about 5.5 minutes: worked out, not tried. One account is enough; a second can be added later.
+
+## 5. Decided and not decided
 
 **Decided by you**
 - The database comes last, tested in full on a new trial account; IT then gets the same table list (D473, D4525).
@@ -125,20 +146,19 @@ From Microsoft's pages; the 2,000 is from your IT side.
 - Master admins, admins, members (D1971). A person is matched once, by work email, at first sign-in (D4534).
 - The purple bar is hidden for everyone (D4584), but not yet.
 - Each person chooses his bell lines, except a few that need him to act (D2200).
-- Phone alerts are Teams messages from one account named TALON: text with a link, questions answered in TALON. Each person gets his own bell lines, and a short message when a day of his squadron is published or amended. No group chat. Each person's chat is opened once and kept (D4603).
-- Every kind of notification has a fixed answer to who gets it, such as management or schedulers only; each person can mute it in Teams, or in Teams and the bell (D4604).
+- Phone alerts are Teams messages from one account named TALON: text with a link, questions answered in TALON. Each person gets their own bell lines, and a short message when a day of his squadron is published or amended. No group chat. Each person's chat is opened once and kept (D4603).
+- Every kind of notification has a fixed answer to who gets it, such as management or schedulers only; each person can mute it in Teams, or in Teams and the bell, except the few that need them to act (D4604).
 
-**Waiting for you**
-1. How people get their right at Microsoft. Recommended: members by the group that opens TALON, a few admins in a second team; if IT refuses, TALON alone.
-2. Who may turn a kind of Teams message off for a squadron (suggested: master admins).
-3. The wall screen: which account, who may start it, which schedule.
-4. Whether a document opens inside TALON or in SharePoint.
+**Yours to decide later.** Nothing to answer now: each comes to you with an example, and with a drawing where it is about a screen.
+1. When an admin adds a new person: how that person also gets their right at Microsoft. My suggestion: members get it from the same Microsoft group that lets them open TALON, and the few admins are put in a second group. If IT refuses, only TALON checks who may do what. The brand-new member test comes first.
+2. Who may switch a kind of Teams message off for a whole squadron. My suggestion: master admins.
+3. The schedule on a wall screen all day: which account it is signed in with, who may start it, and whether it shows the published schedule or the working copy. My suggestion for the account: one that may only look.
 
-**Waiting for IT:** how they take the jobs (one IT person refuses a file he cannot look inside), which account owns them, and its licence.
+**Waiting for IT:** how they take the jobs (one IT person refuses a file that cannot be looked inside), which account owns them, and its licence; whether TALON may send Teams messages; whether files are kept in TALON's database or in SharePoint (you decided that a document opens inside TALON).
 
 ## 6. Not tried
 - **Needs TALON's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
-- **Teams:** a link to the exact question, 60 or more messages at once, a group chat the sending account is not in, Android, the job switched off for a while (a message saved then is not expected to go later).
-- **The logbook for "new":** two years of lines (about 177,000 for one squadron), a phone, two people on two PCs saving at the same moment.
+- **Teams:** a link to the exact question, sending to many different people (all went to two test people), a kept chat that stops working, Android, the job switched off for a while (a message saved then is not expected to go later).
+- **The count of what is new:** two years of lines (about 177,000 for one squadron), a phone, two people on two PCs saving at the same moment.
 - **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
 - **Also:** someone Microsoft's database has never seen, 60 real people at once, editing on a phone, and the workplace's real rights, limits and speed.
