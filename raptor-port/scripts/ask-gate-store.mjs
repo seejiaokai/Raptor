@@ -164,9 +164,10 @@ export function answered(log) {
     const out = []
     let id = null, before = ''
     for (const l of linesOf(log)) {
+      if (!l.endsWith('}')) { before = ''; id = null; continue }   // cut short: it may have been another question, or a word of his
       if (l.includes('"assistant"') && /"text"|AskUserQuestion|wrap_up/.test(l)) {
         let j
-        try { j = JSON.parse(l) } catch { continue }
+        try { j = JSON.parse(l) } catch { before = ''; id = null; continue }
         if (j.type === 'assistant' && !j.isSidechain && Array.isArray(j.message?.content)) for (const x of j.message.content) {
           const box = x?.type === 'tool_use' && /(?:^AskUserQuestion|wrap_up)$/.test(x.name), said = box ? JSON.stringify(x.input) : x?.type === 'text' ? x.text : ''
           if (said) { before = !box && j.message.id === id ? `${before}\n${said}` : said; id = j.message.id }

@@ -4,7 +4,7 @@
 // Run: node --test raptor-port/scripts/plan-gate.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, truncateSync, utimesSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, truncateSync, utimesSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as P from './plan-gate-lib.mjs'
 import * as S from './ask-gate-store.mjs'
@@ -264,6 +264,8 @@ test('his words let by the last line the chat\'s last message before them showed
 
 /* ---------- the commands, and a checker's report handed back: in a pretend PC ---------- */
 const inWorld = (name, fn) => test(name, async () => { const w = planWorld(); try { await fn(w) } finally { w.end() } })
+  // the last place that asks him for these words is the question, whoever's it is: one of another chat, one worded anew, or the words named once more
+  for (const last of [two.ask.replace('W2', 'W7'), two.ask.replace('walk order', 'order of the walk'), 'If you agree, type "Start it unchecked".']) assert.deepEqual(its([said(`${one.ask}\n${last}`)]), [], last)
 
 inWorld('the road: a file is checked by a fresh helper, and only then `state` gives the words that start its walker, on the saved copy', async (w) => {
   const f = w.file('W1.md', PLAN), out = await go(w, 'check', f), [start] = startOf(out)
@@ -543,3 +545,5 @@ inWorld('checked for main, a ruling that stands on another branch alone is marke
   works(w, A, start); assert.equal(back(w, A, 'U1 APART D8001: it stands on the other branch only', 'U1 AGREES D8002 "The arrow stays grey while the bell is open": step 1', `CLEARS ${w.plans().find((l) => l.seen).seen}`), null); assert.match(await go(w, 'state', f), /CLEARED/)
   g.on('claude/line'); const there = readFileSync(orderFile(startOf(await go(w, 'check', f))[0]), 'utf8'); assert.doesNotMatch(there.slice(there.indexOf('### U1')), /ON THIS BUILD|in force on this build/i); assert.match(there, /archived, so not in force: D8002/)
 })
+  // a line of the log cut short, or two run into one: what stood there may have been another question, or a word of his
+  const log = `${w.projects}/p/${SESSION}.jsonl`; for (const cut of ['{"type":"user","origin":{"kind":"human"},"message":{"content":"Wait\n', '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"AskUserQuestion","input":\n', '{"type":"assistant","message":{"content":[{"type":"text","text":"Two']) { w.chat('One.', 0); appendFileSync(log, cut); if (!cut.endsWith('\n')) w.chat('Three.', 0); he('start it unchecked'); assert.equal(heard(), '', cut) }

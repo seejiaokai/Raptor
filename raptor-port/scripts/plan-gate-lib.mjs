@@ -448,18 +448,18 @@ const clock = (at) => new Date(at).toLocaleString('en-GB', { day: 'numeric', mon
 export const askWalk = (name, held, now) => `${held ? 'Held by a checker' : 'Unchecked'}: the walk order ${name}, as of ${clock(now)}. To start it all the same, type: ${HIS_WORDS}`
 export const askBuild = (lines, branch, now) => `Unchecked: ${lines.toLocaleString('en')} lines of code on ${branch}, counted ${clock(now)}. To let them go live, type: ${HIS_WORDS}`
 const bareWords = (t) => squeeze(String(t).replace(/[*_`>]/g, ''))
-/** What he let by: [{ at, line }]. His whole message says so, within the day, and the chat's last message before it (`before`) showed him the line a refusal
- *  of this chat had kept: of several the last alone, for that is what he was asked. A line that stood for two things says neither. */
+/** What he let by: [{ at, line }]. His whole message says so, within the day, and the last place where the chat's message before it (`before`) holds these words is what he was asked: it lets by
+ *  what a line stands for that a refusal of this chat had kept and that ends just there. Any other line there, another chat's or one worded anew, lets nothing by, nor does one that stood for two things. */
 export function letBy(typed, lines, session, now) {
   const asks = lines.filter((l) => l.ask && l.session === session), one = (l) => asks.every((x) => bareWords(x.ask) !== bareWords(l.ask) || x.for === l.for)
   return (typed ?? []).filter((h) => now - h.at < 24 * 3600e3 && onlyWords(h.text)).flatMap((h) => {
-    const said = bareWords(h.before), at = (l) => l.at <= h.at ? said.lastIndexOf(bareWords(l.ask)) : -1, last = Math.max(0, ...asks.map(at))
-    return asks.filter((l) => at(l) === last && one(l)).map((line) => ({ at: h.at, line }))
+    const said = bareWords(h.before), last = [...said.matchAll(/start it unchecked/gi)].at(-1), asked = last ? said.slice(0, last.index) + last[0] : ''
+    return asks.filter((l) => l.at <= h.at && asked.endsWith(bareWords(l.ask)) && one(l)).map((line) => ({ at: h.at, line }))
   })
 }
 const CMD = 'node raptor-port/scripts/plan-gate.mjs'
 /** How he is asked, the lines for him last. */
-export const askHim = (asks) => [`If no helper can be had, ask him: your message to him holds what follows, word for word. Only his own message "${HIS_WORDS}", and nothing else, right behind yours lets by what it names, for a day; it is kept as NOT CHECKED. One such line a message: of several, his word answers the last alone. In an unattended run it waits, and the run goes on with the rest.`, ...asks.map((a) => `  ${a}`)]
+export const askHim = (asks) => [`If no helper can be had, ask him: your message to him holds what follows, word for word. Only his own message "${HIS_WORDS}", and nothing else, right behind yours lets by what it names, for a day; it is kept as NOT CHECKED. One such line a message: of several, his word answers the last alone, and none if these words stand once more behind it. In an unattended run it waits, and the run goes on with the rest.`, ...asks.map((a) => `  ${a}`)]
 /** To a start that does not say what it is. */
 export const UNSAID = `PLAN GATE (his D4643): not started. Its first line must say what it is. A read, a build, a drawing: \`Not a walk: <what it is>\`, and send it again. If somebody presses the app and reports what it does, it is a walk: \`${CMD} check <file>\`, then \`state <file>\` prints its start.`
 /** A walker's start that does not go: `why`, what stands of its order's version (`state`, lines), and the lines for him, where his word could let it by. */
