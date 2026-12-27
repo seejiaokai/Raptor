@@ -88,7 +88,7 @@ it('(a) control — the same typing left by an ordinary blur counts on the chip 
   expect(chip(0)?.textContent).toMatch(/^1\s*pending/)
 })
 
-it('(a) the Scheduler Board: the same press marks the day "Not yet signed" in its sign strip at once',async()=>{
+it('(a) the Scheduler Board: the same press marks the day "To sign" in its sign strip at once (D3495)',async()=>{
   await publishedWithCue()
   await click(q('#eWeek .sb-open[data-sbday="0"]')!);await settle()
   expect(q('#sbSign .nysmark'),'nothing waiting before the typing').toBeNull()
@@ -101,7 +101,7 @@ it('(a) the Scheduler Board: the same press marks the day "Not yet signed" in it
   expect(txtGet('fr:0.0.0.0')).toBe('DS FOR BRAVO')
   expect(q('.mission-role-question')).toBeTruthy()
   expect(document.activeElement).toBe(box())
-  expect(q('#sbSign .nysmark')?.textContent,'the board’s strip says the published day has changes not yet signed').toBe('Not yet signed')
+  expect(q('#sbSign .nysmark')?.textContent,'the board’s strip says the published day has changes not yet signed').toBe('To sign')
 })
 
 /* (b) The week's Templates button and a saved plan being looked at. On Edit Schedule a saved plan is never looked at — the

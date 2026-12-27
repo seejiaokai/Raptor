@@ -1,0 +1,48 @@
+// @vitest-environment jsdom
+/* PROOF 2 (D2, D170) — someone else's sign-off I never marked seen stops counting after my own change and its put-back.
+   Hunter signs CUR CK on Friday: Saber reads "1 new". Saber adds a ground row (the box empties) and takes it back — by
+   Undo, or by deleting the row by hand. The box shows Hunter again, the changes window still lists his signature as new
+   to her, yet Friday reads nothing new. */
+import { it, expect, describe, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, linesFor } from './ui/changesmodel'
+import { DAYS } from './engine/data'
+import { SCHED, signShown } from './engine/publish'
+import { writeSign } from './ui/oilsign'
+import { globalUndo } from './undo/timeline'
+import { boardMbtn } from './ui/board'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const FRI = 4, fri = '2026-07-17'
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const cur = () => String((signShown(FRI) as any).cur || '')
+const press = (data: Record<string, string>) => {
+  const b = document.createElement('button')
+  b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b)
+  boardMbtn({ target: b } as any); b.remove()
+}
+
+describe('PROOF 2 — Hunter\'s signature, never marked seen, after my own change and its put-back', () => {
+  for (const how of ['Undo', 'by hand'] as const) it(`I add a ground row and take it back (${how}): Friday must still read "1 new"`, async () => {
+    as('hunter'); writeSign(FRI, 'cur', PID.hunter); await settle()
+    as('saber')
+    expect(chgDayNew(FRI), 'Hunter signed and I have not marked it seen').toBe(1)
+    press({ gradd: String(FRI) }); await settle()
+    expect(cur(), 'my row emptied the box').toBe('')
+    if (how === 'Undo') expect(globalUndo().ok).toBe(true)
+    else press({ grdel: `${FRI}.${DAYS[FRI].ground.length - 1}` })
+    await settle()
+    expect(cur(), 'my put-back: the box shows Hunter again').toBe(PID.hunter)
+    const sig = linesFor([fri]).filter(l => l.fresh && l.rows.some(r => r.lbl.startsWith('Signed · ')))
+    expect(sig.length, 'the window still lists his signature as new to me').toBe(1)
+    expect(chgDayNew(FRI), 'his signature stands and I never marked it seen: "1 new"').toBe(1)
+  })
+})

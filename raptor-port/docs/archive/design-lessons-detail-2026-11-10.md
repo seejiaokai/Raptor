@@ -190,3 +190,14 @@ same letters (the same build covers it); (2) the SANS calendar's opened day, whe
 puck and remark; (3) the crew list's struck reasons for other kinds of man (leave, rest, a clash) when a short mark
 follows them. *Its reader's notes (one fresh Opus reader, 25 Nov 26):* the first line stated the general case as his
 and dropped "the SANS section"; rewritten in his rulings' words, the general case kept as the agent's reading.
+
+## Lesson 180, added 12 Dec 26 (chat 371)
+
+*Said of:* the day heading's "N new" count, looking at round 5's picture of Monday's working draft on View-only Sched
+("7 new", a solid orange pill) on his look page; drawn in the "N pending" chip's colours on the real app and put to him
+as R2, answered A (D3963, D3964). *Other places the same improvement may apply (the agent's reading, suggested, never
+changed unasked, D852):* the changes window's solid "NEW" tags and the admin's top-bar clock number were put to him in
+the same question (B) and kept solid by his pick; no other place is known to this chat. *Its reader's notes (one fresh
+Fable reader, 12 Dec 26):* "loud solid orange" made his "very orange", "takes" his "uses"; a stated point behind it (a
+heading count drawn quietly) removed as a reason he did not give; what A keeps stated as his pick, only the gold dot
+marked as the agent's reading.

@@ -1,0 +1,270 @@
+// @vitest-environment jsdom
+/* HIS IDEA FOR "N NEW", RANDOM SESSIONS (chat 606, 26 Dec 26). Two or three schedulers move about the app (the week page, the
+   Day Board of Thursday or Friday, the Inputs page, signed out) and change things at random through the app's own doors: the
+   acts are those of the earlier trial's random test, on two days. Where each of them stands is read from the app after every
+   act, so an Undo that takes her to another day counts as her going there. After every step each person's number for Wed to Sat
+   is set beside zz-idea-model.ts, the same rule said plainly.
+     IDEA_FAM=ground,air   IDEA_FROM=1   IDEA_N=20   IDEA_STEPS=24   IDEA_UNITS=new */
+import { describe, it, expect, vi, afterAll } from 'vitest'
+import { useMsqWorld, signInAs, PID, at } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ELOG, logAction, weekDates } from '../engine/editlog'
+import { curDraftId, dayDrafts, draftDup } from '../engine/drafts'
+import { CURWEEK } from '../engine/waves'
+import { ensureRowIds } from '../engine/rowids'
+import { afterSchedMutate, writeText, writeSlot } from '../state/store'
+import { globalUndo, globalRedo, _timelineEntries, endUndoSession } from '../undo/timeline'
+import { INPUTS, idsOf } from '../engine/inputs'
+import { setPage, setBoardDay, VWORK, DPREV, CURPAGE, SBDAY } from '../state/view'
+import { addWave, boardMbtn, cxCommit, switchDraft } from './board'
+import { writeSign } from './oilsign'
+import { commitNewInput, commitInput, draftOf, removeInput } from './inputedit'
+import { SCHED, dayApproved, markInTimes } from '../engine/publish'
+import { schedWriteValue, SCHED_TYPES, commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
+import { setMe } from '../state/auth'
+import { slotVal } from '../engine/slots'
+import { PEOPLE } from '../engine/people'
+import { Eyes, WAYS, snapNow, blindTo, type Way } from './zz-idea'
+blindTo(process.env.IDEA_BLIND || '')
+import { Memory, dayOf } from './zz-idea-model'
+
+const WEEK0 = JSON.stringify(DAYS)
+useMsqWorld()
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+type Row = Any
+const THU = 3, FRI = 4, W7 = [0, 1, 2, 3, 4, 5, 6], LOOK = [2, 3, 4, 5]
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as unknown as MouseEvent); b.remove() }
+const rng = (seed: number) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+const mine = () => (INPUTS as Any[]).filter(x => /^Zz/.test(x.title || ''))
+const pick = <T,>(a: readonly T[], r: number): T => a[Math.floor(r * a.length)]!
+
+/* ---- what one of them does on day `F` (the earlier trial's acts, its Friday made any day) ---- */
+const FAMS: Record<string, string[]> = {
+  ground: ['ground'], lists: ['ground', 'allhands', 'notes'], desk: ['duty', 'sim'], air: ['waves', 'waves', 'intimes'],
+  sched: ['ground', 'allhands', 'duty', 'sim', 'notes', 'waves', 'waves', 'intimes'],
+  inputs: ['inputs'], saves: ['saves'], plans: ['ground', 'allhands', 'waves', 'plans'], publish: ['ground', 'notes', 'waves', 'publish'],
+  all: ['ground', 'allhands', 'duty', 'notes', 'waves', 'intimes', 'inputs', 'inputs', 'saves', 'plans'],
+}
+const BYINPUT = ['inputs', 'saves']
+const TIMES = ['07:10', '07:20'], WORDS = ['A', 'B', '']
+let MEN: string[] = [], n0 = 0
+const newInput = (sp: number[]) => { const wk = weekDates(CURWEEK); commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'Zz' + ++n0, date: 'Jul 17', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any), start: wk[sp[0]!]!, end: wk[sp[1]!]! }); return `files Zz${n0} ${sp}` }
+const change = (kind: string, F: number, a: number, b: number, c: number, onBoard: boolean): string => {
+  const d = DAYS[F] as Any, i2 = (a * 97) % 1, spans = [[4, 4], [3, 3], [3, 4], [2, 4], [4, 5]]
+  const cx = (r: Row, data: Record<string, string>) => { press(data); cxCommit(!r.cx, r.cx ? '' : 'WX') }
+  const seat = (key: string, was: unknown) => { const p = was ? '' : pick(MEN.slice(0, 2), c); writeSlot(key, p); return `${key} = ${p || 'nobody'}` }
+  if (kind === 'publish') {
+    if (dayApproved(F)) { commitUnpublish(F); return `takes the publish of ${F} back` }
+    for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(F, r, PID.saber); commitSetDayApproved(F, true); return `publishes ${F}`
+  }
+  if (kind === 'plans') {
+    const l = dayDrafts(F)
+    if (!l.length || (b < .2 && l.length < 3)) { const t = draftDup(F)!; logAction(F, `Plan "${t.name}" created — a copy of the day as it stood`); afterSchedMutate(); return `makes ${t.name} on ${F}` }
+    const t = pick(l.filter((p: Any) => p.id !== curDraftId(F)), c); switchDraft(F, t.id); return `picks ${t.name} on ${F}`
+  }
+  if (kind === 'intimes') {
+    const w = d.waves[0]; if (!w) return ''
+    if (b < .3) { press({ sortsec: `w.${F}.0` }); return `sorts wave 0 of ${F}` }
+    const was = (w.intimes || []).slice(), L = ['0600H: VL IN TIME', '0700H: RU IN TIME', '06:30H: RALLY'], line = pick(L, c)
+    const next = was.includes(line) ? was.filter((s: string) => s !== line) : [...was, line]
+    schedWriteValue(SCHED_TYPES.text, () => { w.intimes = next; markInTimes(F, 0, was); afterSchedMutate(); return true }, { key: `it:${F}.0` })
+    return `In-time "${line}" ${was.includes(line) ? 'off' : 'on'} ${F}`
+  }
+  if (kind === 'inputs') {
+    const wk = weekDates(CURWEEK), xs = mine(), x = xs.length ? pick(xs, i2) : null, sp = pick(spans, c)
+    if (!x || b < .12) return newInput(sp)
+    if (b < .24) { removeInput(x); return `deletes ${x.title}` }
+    const save = (patch: object, people = idsOf(x).map(String)) => { commitInput(x, { ...draftOf(x), ...patch } as Any, people) }
+    const at1 = d.ground.findIndex((r: Row) => r.src === x.iid), one = draftOf(x) as Any
+    if (onBoard && b < .32 && at1 >= 0 && (one.end || one.start) === one.start) { press({ grdel: `${F}.${at1}` }); return `takes ${x.title}'s row off ${F}` }
+    if (onBoard && b < .38 && at1 >= 0) { cx(d.ground[at1], { grcx: `${F}.${at1}` }); return `cancels or restores ${x.title}'s row` }
+    if (b < .48) { const p = MEN[2 + (+x.title.slice(2) % 4)]!, ids = idsOf(x).map(String); save({}, ids.includes(p) ? ids.filter(q => q !== p) : [...ids, p]); return `${x.title}: ${p} in or out` }
+    if (b < .62) { const v = pick(WORDS, c); save({ remarks: v }); return `${x.title} remarks "${v}"` }
+    if (b < .68) { const t = pick([{ s: 540, e: 600, sTime: '09:00', eTime: '10:00' }, { s: 600, e: 660, sTime: '10:00', eTime: '11:00' }], c); save(t); return `${x.title} time ${t.sTime}` }
+    save({ start: wk[sp[0]!]!, end: wk[sp[1]!]! }); return `${x.title} to ${sp}`
+  }
+  if (kind === 'saves') {
+    const wk = weekDates(CURWEEK), xs = mine(), x = xs.length ? pick(xs, i2) : null, sp = pick(spans, c)
+    if (!x || b < .08) return newInput(sp)
+    if (b < .14) { removeInput(x); return `deletes ${x.title}` }
+    const dice = (i: number) => (b * 1000 * (i + 1) + c * 7919 * (i + 3)) % 1, ids = idsOf(x).map(String), no = parseInt(x.title.slice(2), 10), man = MEN[2 + no % 4]!
+    const patch: Any = {}, said: string[] = []
+    if (dice(0) < .8) { Object.assign(patch, { start: wk[sp[0]!]!, end: wk[sp[1]!]! }); said.push('to ' + sp) }
+    if (dice(1) < .35) { patch.type = pick(['Meeting', 'Event', 'Training'], dice(6)); said.push('kind ' + patch.type) }
+    if (dice(2) < .35) { patch.title = 'Zz' + no + pick(['', ' B', ' C'], dice(7)); said.push('title ' + patch.title) }
+    if (dice(3) < .35) { Object.assign(patch, pick([{ sTime: '09:00', eTime: '10:00' }, { sTime: '10:00', eTime: '11:00' }], dice(8))); said.push('time ' + patch.sTime) }
+    if (dice(4) < .35) { patch.remarks = pick(WORDS, dice(9)); said.push(`remarks "${patch.remarks}"`) }
+    const swap = dice(5) < .45; if (swap) said.push(man + ' in or out')
+    commitInput(x, { ...draftOf(x), ...patch } as Any, !swap ? ids : ids.includes(man) ? ids.filter(q => q !== man) : [...ids, man])
+    return `Zz${no}, one Save: ${said.join(', ') || 'nothing'}`
+  }
+  if (kind === 'waves') {
+    const ws = d.waves, wi = Math.floor(i2 * ws.length), w = ws[wi]
+    if (!w || b < .08) { addWave(F, null); return `adds a wave to ${F}` }
+    const fi = Math.floor(c * w.formations.length), f = w.formations[fi]
+    if (b < .14) { press({ gdel: `${F}.${wi}` }); return `deletes wave ${F}.${wi}` }
+    if (!f || b < .24) { press({ gline: `${F}.${wi}` }); return `adds a line to wave ${F}.${wi}` }
+    const ai = Math.floor(((c * 31) % 1) * f.aircraft.length), k = `${F}.${wi}.${fi}.${ai}`
+    if (b < .32) { press({ lac: `${F}.${wi}.${fi}` }); return `adds a jet to ${F}.${wi}.${fi}` }
+    if (b < .44) { press({ ldel: k }); return `deletes jet ${k}` }
+    if (b < .54) { cx(f.aircraft[ai], { lcx: k }); return `cancels or restores jet ${k}` }
+    if (b < .68) return seat(k + '.p', slotVal(k + '.p'))
+    if (b < .88) { const g = pick(['to', 'cs'], i2), v = g === 'to' ? pick(TIMES, c) : pick(['VL', 'RU'], c); if (f[g] !== v) writeText(`ff:${F}.${wi}.${fi}.${g}`, v); return `ff ${F}.${wi}.${fi}.${g} = ${v}` }
+    const v = pick(WORDS, i2); if ((f.aircraft[ai].rmks || '') !== v) writeText('fr:' + k, v); return `fr ${k} = ${v}`
+  }
+  const L: Record<string, { rows: Row[]; add: Record<string, string>; del: string; at: string; txt: string; cx?: string; man?: string; f: string[] }> = {
+    ground: { rows: d.ground.filter((r: Row) => !r.src), add: { gradd: `${F}` }, del: 'grdel', at: `${F}.`, txt: 'gr', cx: 'grcx', man: 'g', f: ['str', 'rmks'] },
+    allhands: { rows: d.allhands, add: { padd: `${F}` }, del: 'pdel', at: `${F}.`, txt: 'ap', cx: 'pcx', f: ['str', 'rmks'] },
+    notes: { rows: d.notes, add: { nadd: `${F}` }, del: 'ndel', at: `${F}.`, txt: 'dn', f: [''] },
+    duty: { rows: d.dutywaves[0].rows, add: { dradd: `${F}.0` }, del: 'drdel', at: `${F}.0.`, txt: 'dr', man: 'd', f: ['str', 'role'] },
+    sim: { rows: d.sims.amt, add: c < .5 ? { sblkadd: `${F}` } : { sradd: `${F}.amt` }, del: 'srdel', at: `${F}.amt.`, txt: 'sr', cx: 'srcx', f: ['str', 'label'] },
+  }
+  const l = L[kind]!, r = l.rows.length ? pick(l.rows, i2) : null
+  if (!r || b < .2) { press(l.add); return `adds to ${kind} ${F}` }
+  const all: Row[] = kind === 'ground' ? d.ground : l.rows, i = all.indexOf(r)
+  if (b < .4) { press({ [l.del]: l.at + i }); return `deletes ${kind} ${F}.${i}` }
+  if (b < .52 && l.cx) { cx(r, { [l.cx]: l.at + i }); return `cancels or restores ${kind} ${F}.${i}` }
+  if (b < .66 && kind === 'allhands') {
+    const at1 = [0, 1, 2, 3, 4, 5].map(k => String(slotVal(`a:${F}.${i}.${k}`) || '')), free = MEN.slice(0, 3).filter(p => !at1.includes(p)), k = at1.map(Boolean).lastIndexOf(true)
+    if (k >= 0 && (c < .5 || !free.length)) { const j = Math.floor(c * 2 * (k + 1)) % (k + 1); if (at1[j]) writeSlot(`a:${F}.${i}.${j}`, ''); return `takes ${at1[j] || 'nobody'} off allhands ${F}.${i}` }
+    const p = pick(free, (c * 5) % 1), j = at1.indexOf('') < k ? at1.indexOf('') : k + 1; writeSlot(`a:${F}.${i}.${j}`, p); return `puts ${p} on allhands ${F}.${i}`
+  }
+  if (b < .66 && l.man) return seat(`${l.man}:${l.at}${i}`, slotVal(`${l.man}:${l.at}${i}`))
+  const f = pick(l.f, c), v = f === 'str' ? pick(TIMES, (c * 7) % 1) : pick(['A', 'B', 'C'], (c * 7) % 1), now = f ? r[f] : r.t
+  if (now !== v) writeText(`${l.txt}:${l.at}${i}${f ? '.' + f : ''}`, v)
+  return `${kind} ${F}.${i}${f ? '.' + f : ''} = ${v}`
+}
+
+/* ---- the tallies ---- */
+type T = { read: number; new: number; hid: number; ghost: number; sh: Set<number>; sg: Set<number> }
+let SEED = 0
+const zero = (): T => ({ read: 0, new: 0, hid: 0, ghost: 0, sh: new Set(), sg: new Set() })
+const TALLY: Record<string, Record<string, T>> = {}, SHOWN: Record<string, string[]> = {}, FRONT: Record<string, { leaves: number; with: number; changes: number }> = {}, WRITES: Record<string, { left: number; tosave: number }> = {}
+const count = (fam: string, what: string, n: number, m: Map<string, string>, say: () => string) => {
+  const t = ((TALLY[fam] ||= {})[what] ||= zero())
+  t.read++; if (m.size) t.new++
+  const kind = m.size && !n ? 'hid' : !m.size && n ? 'ghost' : ''
+  if (!kind) return
+  t[kind as 'hid' | 'ghost']++; (kind === 'hid' ? t.sh : t.sg).add(SEED)
+  const k = `${kind} · ${what} · ${fam}`, l = (SHOWN[k] ||= [])
+  if (l.length < 2) l.push(say())
+}
+
+/* the news of one kind alone: readings, and those that read nothing */
+const ALONE: Record<string, number[]> = {}
+/* ---- one run ---- */
+type Place = 'week' | 'inputs' | 'out' | number
+type P = { who: string; name: string; place: Place; eyes: Record<Way, Eyes>; mem: Record<'left' | 'marked' | 'nothing new', Memory>; open: Set<number>; far: Set<number> }
+const put = (p: Place) => { if (p === 'inputs' || p === 'out') { setPage('inputs'); setBoardDay(null) } else { setPage('editsched'); setBoardDay(p === 'week' ? null : p) } }
+const where = (p: Place): Place => (p === 'out' ? 'out' : CURPAGE !== 'editsched' ? 'inputs' : SBDAY != null ? +SBDAY : 'week')
+const drawn = (p: Place): number[] => (p === 'week' ? W7 : typeof p === 'number' ? [p] : [])
+let CLOCK = 0
+const run = async (fam: string, seed: number, len: number) => {
+  SEED = seed
+  const R = rng(seed * 7919 + fam.length), kinds = FAMS[fam]!
+  setUnitsV2ForTest(process.env.IDEA_UNITS === 'new' ? true : null)
+  signInAs('saber'); put(FRI)
+  for (const x of mine()) removeInput(x)
+  await settle()
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  Object.assign(SCHED, { dayOK: {}, orig: {}, cur: {}, sign: {}, signBind: {}, als: [], pending: {}, changes: {}, added: {}, drafts: {}, curDraft: {} })
+  VWORK.clear(); DPREV.clear(); n0 = 0
+  const jet = () => ({ p: '', w: '', area: '', rmks: '', opts: {} })
+  for (const F of [THU, FRI]) Object.assign(DAYS[F] as Any, {
+    waves: [{ label: 'AM', night: false, intimes: ['0600H: VL IN TIME'], traffic: [], formations: [{ cs: 'VL', msn: 'BFM', to: '14:00', ld: '15:00', aircraft: [jet(), jet()] }] }],
+    dutywaves: [{ label: 'SC DAY', rows: [{ role: 'SDO', id: '', str: '13:00', end: '19:00' }] }], sims: { amt: [], oft: [] }, notes: [],
+    allhands: [{ prog: 'SODB', str: '10:00', end: '11:00', who: '' }], ground: [{ prog: 'PLANNING', str: '11:00', end: '12:00', who: '' }, { prog: 'ACADEMICS', str: '09:00', end: '10:00', who: '' }], gman: true,
+  })
+  ensureRowIds(DAYS); afterSchedMutate(); await settle()
+  const WHO: [string, string][] = [[PID.saber, 'Saber'], [PID.hunter, 'Hunter'], [PID.ranger, 'Third']]
+  MEN = Object.keys(PEOPLE).filter(p => !WHO.some(w => w[0] === p)).slice(0, 6)
+  if (seed % 5 === 0 && fam !== 'publish') { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber); commitSetDayApproved(FRI, true); await settle(); expect(dayApproved(FRI)).toBe(true) }
+  ELOG.rows.length = 0; endUndoSession()
+  const wk = weekDates(CURWEEK), flat = () => W7.map(i => dayOf(i, wk))
+  let snaps = W7.map(snapNow), live = snaps.map(s => JSON.stringify(s)), now = flat()
+  const people: P[] = WHO.slice(0, seed % 3 === 0 ? 3 : 2).map(([who, name]) => ({
+    who, name, place: 'inputs' as Place, open: new Set<number>(), far: new Set<number>(), eyes: Object.fromEntries(WAYS.map(w => [w, new Eyes(w)])) as Record<Way, Eyes>,
+    mem: { left: new Memory('left', now), marked: new Memory('marked', now), 'nothing new': new Memory('nothing new', now) },
+  }))
+  const log: string[] = [], ops = new Map<unknown, number>()
+  /* she is now at `to`: the days no longer drawn are left, those newly drawn are opened */
+  const move = (p: P, to: Place) => {
+    p.place = to; const days = drawn(to)
+    for (const d of [...p.open]) if (!days.includes(d)) {
+      p.open.delete(d); p.far.delete(d)
+      { const w = (WRITES[fam] ||= { left: 0, tosave: 0 }); w.left++; if (JSON.stringify(p.eyes.idea.copy[d]!.pic) !== live[d]) w.tosave++ }
+      for (const m of Object.values(p.mem)) { const f = m.left(d, now[d]!); if (m === p.mem.left) { const t = (FRONT[fam] ||= { leaves: 0, with: 0, changes: 0 }); t.leaves++; if (f.length) { t.with++; t.changes += f.length } } }
+    }
+    for (const w of WAYS) p.eyes[w].look(days, live)
+    for (const d of days) if (!p.open.has(d)) { p.open.add(d); for (const m of Object.values(p.mem)) m.opened(d, now[d]!) }
+  }
+  for (let n = 0; n < len; n++) {
+    at('2026-07-15', 0, 10); vi.setSystemTime(Date.now() + ++CLOCK * 2000)
+    const p = people[Math.floor(R() * people.length)]!, k = R(), a = R(), b = R(), c = R(), e = R()
+    setMe(p.who); put(p.place)
+    const outside = kinds.some(x => BYINPUT.includes(x))
+    const wander = (): Place => (a < .2 ? 'week' : a < .42 ? THU : a < .72 ? FRI : a < .92 ? 'inputs' : 'out')
+    if (k < .34 || p.place === 'out' || (p.place === 'inputs' && !outside)) {
+      const to = p.place === 'out' && a >= .92 ? FRI : wander(); put(to); await settle(); move(p, to); log.push(`${n}. ${p.name} → ${to}`)
+    } else if (k < .4) {
+      const days = [...p.open]; if (!days.length) continue
+      for (const w of WAYS) p.eyes[w].mark()
+      for (const d of days) for (const m of Object.values(p.mem)) m.marked(d, now[d]!)
+      log.push(`${n}. ${p.name} marks ${days}`)
+    } else {
+      const before = now, snapB = snaps, top = _timelineEntries().at(-1)
+      let said = '', kind: 'do' | 'undo' | 'redo' = 'do', op = 0
+      if (k < .52) {
+        kind = k < .48 ? 'undo' : 'redo'
+        const r = (kind === 'undo' ? globalUndo() : globalRedo()) as { ok: boolean; entry?: unknown }
+        await settle(); if (!r.ok) continue
+        op = ops.get(r.entry) ?? -1; said = `${kind} of ${op}`
+      } else {
+        const can = kinds.filter(x => (p.place === 'inputs' ? BYINPUT.includes(x) : true)), F = typeof p.place === 'number' ? p.place : b < .5 ? THU : FRI
+        said = change(pick(can, e), F, a, (b * 13) % 1, c, p.place !== 'inputs'); await settle()
+        const t = _timelineEntries().at(-1); if (t !== top || !ops.has(t)) ops.set(t, n); op = ops.get(t)!
+      }
+      snaps = W7.map(snapNow); live = snaps.map(s => JSON.stringify(s)); now = flat()
+      log.push(`${n}. ${p.name}@${p.place} ${said}`)
+      for (const q of people) if (q === p) { for (const m of Object.values(q.mem)) m.own(before, now, op, kind); for (const w of WAYS) q.eyes[w].own(snapB, snaps, op, kind) } else for (const m of Object.values(q.mem)) m.others(before, now)
+      for (const d of W7) if (!p.open.has(d) && JSON.stringify([...before[d]!.at]) !== JSON.stringify([...now[d]!.at])) p.far.add(d)
+      move(p, where(p.place))
+    }
+    /* every person's number for every day, beside the plain model */
+    for (const q of people) {
+      setMe(q.who)
+      for (const d of LOOK) {
+        const isOpen = q.open.has(d), when = isOpen ? 'open' : 'away', mem = q.mem, N = Object.fromEntries(Object.entries(mem).map(([w, m]) => [w, m.news(d, now[d]!)])) as Record<string, Map<string, string>>
+        const say = (w: Way, m: Map<string, string>, x: number) => () => `seed ${seed}, day ${d}, ${q.name} (${when}): reads ${x}, the plain model [${[...m.keys()].join(', ')}] | ${log.join(' / ')} | ${q.eyes[w].words(d)}`
+        const one = (w: Way, label: string, m: Map<string, string>, x: number) => count(fam, `${w} · ${label}`, x, m, say(w, m, x))
+        if (!isOpen && !q.far.has(d) && N.left!.size) {
+          const only = [...new Set([...N.left!.keys()].map(k => k[0] === 'C' ? 'C ' + k.split('|')[2] : k[0]!))].sort().join('+')
+          const t = (ALONE[only] ||= [0, 0]); t[0]!++; if (!q.eyes.idea.live(d, live[d])) t[1]!++
+        }
+        for (const w of WAYS) {
+          const e = q.eyes[w], n1 = e.live(d, live[d]), his = w.startsWith('idea') ? N.left! : w === 'middle' ? N['nothing new']! : N.marked!
+          one(w, `${when}, by its own rule`, his, n1)
+          if (w === 'idea' && !isOpen) one(w, q.far.has(d) ? 'away, her own hand reached it from another page' : 'away, she did nothing to it from another page', his, n1)
+          if (isOpen && !e.follows) one(w, 'open, the number standing', his, e.frozen(d, live[d]))
+          if (!isOpen) one(w, 'away, by "new until marked" (D170)', N.marked!, n1)
+        }
+      }
+    }
+  }
+}
+
+describe('his idea, random sessions', () => {
+  const N = +(process.env.IDEA_N || 10), FROM = +(process.env.IDEA_FROM || 1), LEN = +(process.env.IDEA_STEPS || 24), fams = (process.env.IDEA_FAM || Object.keys(FAMS).join()).split(',')
+  afterAll(() => {
+    const pad = (s: unknown, n: number) => String(s).padStart(n)
+    let out = `\nIDEA-RANDOM fams ${fams}, seeds ${FROM} to ${FROM + N - 1}, ${LEN} steps, ${process.env.IDEA_UNITS === 'new' ? 'new' : 'old'} pending units\n  readings | with news | hidden | in sessions | false | in sessions | what\n`
+    for (const [f, t] of Object.entries(TALLY)) for (const [w, x] of Object.entries(t)) out += `${pad(x.read, 10)} |${pad(x.new, 10)} |${pad(x.hid, 7)} |${pad(x.sh.size, 12)} |${pad(x.ghost, 6)} |${pad(x.sg.size, 12)} | ${f} · ${w}\n`
+    out += 'IDEA-FRONT days left, of them with something changed in front of her that no number told: ' + JSON.stringify(FRONT) + '\nIDEA-FRONT days left, and of them with a copy that differed and had to be saved: ' + JSON.stringify(WRITES) + '\n'
+    for (const [k, l] of Object.entries(SHOWN)) for (const s of l) out += `IDEA-SHOW ${k} | ${s}\n`
+    out += 'IDEA-ALONE one kind of news alone, [readings, read nothing]: ' + JSON.stringify(ALONE) + '\n'
+    process.stderr.write(out)
+  })
+  it.each(fams.flatMap(f => Array.from({ length: N }, (_, i) => [f, FROM + i] as const)))('%s, seed %i', async (f, s) => { await run(f, s, LEN) }, 60000)
+})

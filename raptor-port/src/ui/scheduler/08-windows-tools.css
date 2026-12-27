@@ -491,11 +491,6 @@
 .dip-stat.draft{background:rgba(138,150,163,.10);border:1px solid var(--edge-2);color:var(--ink-2)}
 .dip-stat .dip-pend{margin-left:auto;font-size:10.5px;font-weight:700;color:#F2D699;
   background:rgba(229,194,74,.13);border:1px solid rgba(229,194,74,.4);padding:2px 7px;border-radius:6px}
-/* a day not yet published: the day chip's words — gold when something on it is new to you, quiet otherwise
-   ([DRAFT-PENDING], Fable P7) */
-.dip-stat .dip-chg{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ink-2);
-  border:1px solid var(--edge-2);padding:2px 7px;border-radius:6px}
-.dip-stat .dip-chg.new{color:#F2D699;background:rgba(229,194,74,.13);border-color:rgba(229,194,74,.4)}
 .dip-h{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
   color:var(--ink-3);margin:14px 0 6px}
 .dip-als{display:flex;flex-wrap:wrap;gap:6px}

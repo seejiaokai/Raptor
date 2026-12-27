@@ -5503,8 +5503,8 @@ test.describe('the Inputs month calendar', () => {
    between these … keep it similar"). The head used to be one wrapping flex
    row, so the extra width of "· Today" moved the 4x4 badge and the publish
    cluster to different rows on different days. Pinned: every control sits
-   at the same offset within the head on the Today day and any other day,
-   and the desktop head stays one row. scheduler.css's ordered break — and
+   at the same offset within the head on the Today day and any other day.
+   The stylesheet's ordered break — and
    the reason this is an e2e pin: the fix first landed inside the WRONG
    media block (the desktop one) and no unit test can see a media query.
    The two control spans (.dhtpl/.dstat) are display:contents on phone (owner,
@@ -5512,7 +5512,7 @@ test.describe('the Inputs month calendar', () => {
    their own: the controls are measured through their pills (a Templates
    button, the publish control), not the vanished span wrappers. */
 test.describe('the day-head lays out the same on every day', () => {
-  test('phone: Today does not move the controls; desktop: one row', async ({ page }) => {
+  test('phone: Today does not move the controls; desktop: fixed places on two rows', async ({ page }) => {
     await page.setViewportSize(PHONE)
     await login(page)
     await go(page, 'editsched')
@@ -5535,8 +5535,13 @@ test.describe('the day-head lays out the same on every day', () => {
     expect(mon.tpl!.top, 'Templates/Drafts hold row two').toBeGreaterThan(30)
     await page.setViewportSize(DESK)
     await page.waitForTimeout(400)
+    // D3498 puts Templates and Publish on a fixed second row below the badge on desktop.
     const wide = await head(0)
-    expect(Math.abs(wide.badge!.top - wide.tpl!.top), 'desktop keeps one row').toBeLessThanOrEqual(4)
+    expect(wide, 'Today does not move the desktop controls').toEqual(await head(1))
+    expect(wide.badge!.top, 'the badge holds row one').toBeLessThan(30)
+    expect(wide.tpl!.top, 'Templates holds row two').toBeGreaterThan(30)
+    expect(Math.abs(wide.stat!.top - wide.tpl!.top), 'Publish shares the buttons row').toBeLessThanOrEqual(4)
+    expect(wide.stat!.left, 'Publish stands to the right of Templates').toBeGreaterThan(wide.tpl!.left)
   })
 })
 

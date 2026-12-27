@@ -1,0 +1,17 @@
+# [DRAFT-COUNT-HANDOVER]: a pressed change lands in sight, its ring whole (chat 595, 25 Dec 26)
+
+For a fresh Opus, high thinking, in D:/raptor-work/chats/Raptor/hungry-blackwell-1f3d7f (branch claude/draft-count-handover-360). Tests first. No commit, no push. By D99 and D107 a press on a change takes the view to it and marks it there.
+
+**1. The changes window hides what it lands on (desktop).** Ranger, View-only Sched, 1229 wide: Hunter's remark on Tuesday's OPS BRIEFER, pressed in the window: the page scrolls down, not across, and the ring is wholly behind the window. Of 28 landings 7 were wholly hidden and 6 partly; Edit Schedule too. Pictures: D:/raptor-work/595/walks/2026-12-25-last-cloud-2/r-ordinary-week.png, d-saber-k-01, d-saber-k-10, d-edit-k-00.
+- After a press the ringed box stands clear of the window wherever there is room: the week pans sideways, or the page scrolls further, just enough. The window never moves by itself and never changes size. Nothing moves when the box is already in sight and clear.
+- On Edit Schedule, View-only Sched and the Board; the window where it opens, dragged elsewhere, and made larger; the last day of the week, where the week cannot pan further: then the best that can be done, the most of the box in sight. The bars at the top and the foot, and the CREW tab, count as covering too, as they do today.
+- His PC is 1536 wide at 125% scaling: measure there as well as 1229 and 1920. On a phone the window folds to its bar: the box stays clear of the bar and the toast as today.
+- Where: `raptor-port/src/ui/interactions.ts jumpToChange` (`bringIntoView`, and the Board's own `scrollIntoView`). One place for the rule, not one a page. Read `raptor-port/docs/design-practices.md` on landing and motion, and the scheduler page's rulings on the week's snapping (`grep -n "snap" .claude/rules/decisions/scheduler.md`), before choosing how it pans. Less motion is respected as today.
+
+**2. The ring round a remark is cut (phone; View-only and Edit Schedule).** Programme, duty, sim and ground remarks lose both sides, and on View-only the foot; an In-time box loses its sides; a jet's remark is whole. Pictures: the same folder, r-phone-view-form-10, r-phone-edit-form-10, r-phone-view-remark-10, p-saber-pk-15. The ring (`.chgflash`, `raptor-port/src/ui/scheduler/03-week.css`) is drawn outside a box whose cell cuts it. It should be whole on all four sides, the same colour, width and time as now, without moving or resizing anything, and not hidden by an inner mark. The History dot in the box may stand over it.
+
+**Leave alone:** `ui/changesmodel.ts` and its tests (being redesigned); the exact count's files; ports 3580 and 3581, and any browser you did not open.
+
+**Checks:** one test file at a time on this PC; a browser test that presses each kind on a desktop at 1229 and 1536 and measures that the box is not under the window, failing first, and one on a phone that the ring is not clipped; `npm run lint:changed`; `npm run build` last. Then drive the built app at 1229, 1536 (started at 125%) and 402 and look at the pictures yourself: put before and after of the first case and of the phone's ring in D:/raptor-work/595/walks/2026-12-25-landing/. One wait a step, at most 4 minutes.
+
+**Report, at most 300 words:** what changed and where; landings hidden before and after, by page and width; tests with counts; what still lands covered and why; anything a person would notice moving that did not before.

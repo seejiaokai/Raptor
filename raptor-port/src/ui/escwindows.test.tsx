@@ -63,7 +63,7 @@ const boardChip = () => $('#sbBoard [data-oilsent]')
 const availUp = () => !!AVAILWIN && !!$('.availwin:not([hidden])')
 const chgUp = () => !!view.CHGWIN && !!$('.chgwin:not([hidden])')
 const boardOpen = () => view.SBDAY != null && !($('#schedBoard') as any).hidden
-const openChg = async () => { await click($('#chgBtn') || $$('button').find(b => b.querySelector('.chgnum') || /changes/i.test(b.getAttribute('aria-label') || '')) || null) }
+const openChg = async () => { await click($$('button').find(b => /changes/i.test(b.getAttribute('aria-label') || '')) || null) }
 
 beforeAll(async () => {
   HOOKS.oilSentinel = () => ['bane', 'freak']

@@ -448,7 +448,8 @@ describe('on a published day ALL AVAIL put in or taken out is ONE change waiting
       expect(rowMove(keyOf(who, di), `${rowKey(di, 'Second brief')}.+`)).toBe('done')
       expect(waiting(di), 'one — not "taken out" and "added"').toBe(1)
       const w = pendItemWords(di, dayPendingItems(di)[0]!)
-      expect([w.where, w.from, w.to], 'who, from where, to where — as a move reads everywhere else').toEqual([cs(who), TITLE, 'Second brief'])
+      /* …and on a day that earns, that what it earns moved with him (D45); on a weekday nothing is earned, so nothing is said of it */
+      expect([w.where, w.from, w.to], 'who, from where, to where — as a move reads everywhere else').toEqual([cs(who), TITLE, 'Second brief' + (di === SAT ? ' · what the day earns changes with it' : '')])
       expect(globalUndo()).toBeTruthy()
       expect(waiting(di)).toBe(0)
     })
@@ -462,7 +463,7 @@ describe('on a published day ALL AVAIL put in or taken out is ONE change waiting
     expect(rowPut(`${rowKey(WED, 'Second brief')}.+`, 'bane')).toBe('done')
     expect(waiting(WED)).toBe(2)
   })
-  it('…and a move, then the man taken out of where he went: he is simply out of the first — 1, "taken out"', async () => {
+  it('…and a move, then the man taken out of where he went: he is simply out of the first — 1, headed by the first, "Vandal taken out" (DR3 of D4295)', async () => {
     oilOn(); await boot(); setBoardDay(WED)
     file(['pike', 'split'], WED)
     expect(commitInput(null, DRAFT(WED, { title: 'Second brief' }), ['rocky'])).toBe(true)
@@ -470,7 +471,8 @@ describe('on a published day ALL AVAIL put in or taken out is ONE change waiting
     expect(rowMove(keyOf('split', WED), `${rowKey(WED, 'Second brief')}.+`)).toBe('done')
     expect(rowTake(keyOf('split', WED, 'Second brief'))).toBe('done')
     expect(waiting(WED)).toBe(1)
-    expect(pendItemWords(WED, dayPendingItems(WED)[0]!).to).toBe('taken out')
+    const w = pendItemWords(WED, dayPendingItems(WED)[0]!)
+    expect([w.where, w.from, w.to]).toEqual([TITLE, '', `${cs('split')} taken out`])
   })
 
   it('THE CONTROL: a man of the crowd who files leave of his own is still his own change — and the crowd\'s with it, one line', async () => {

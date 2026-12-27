@@ -15,7 +15,7 @@ import { dayApproved, dayDelta, signClear, markEdit, markInTimes, dayCurVer, day
 import { verSeq } from '../engine/verid'
 import { posKey } from '../engine/rowids'
 import { closePendList } from './pendlist'
-import { openChanges } from './changesopen'
+import { openChanges, doorTab } from './changesopen'
 import { weekDates } from '../engine/editlog'
 import { dayDrafts, loadVersionToWorkingCopy, LOADLEFT, loadMovedNow, ROWSLEFT, rowsLeftSentences, inputsLeftSaid, reconcileIssuedMarks } from '../engine/drafts'
 import { HOOKS } from '../engine/hooks'
@@ -27,6 +27,7 @@ import { refuseForTime } from '../state/timeguard'
 import { gapBoxesIn } from './timegap-paint'
 import { oilCreditBidAgainst, createOilPeriodFor, showPeriodOf } from '../leavewar/sync'
 import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoView } from './highlights'
+import { landChange } from './changeland'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
@@ -43,6 +44,7 @@ import { openAvailWinFrom } from './availopen'
 import { withDaySnap, lateMates } from './html'
 import { openScheduler, openSchedulerByKeys, toggleSbwarn, boardTab, dayTplMenu, planMenu, switchDraft, noteOilPlan, takeOilPlan, SBWOPEN } from './board'
 import { findInputCell, hideHistBub, pinHistBubAt, findHistCell, findSeatRow, isSeatKey, onlyOn } from './histbubble'
+import { readOnlyDay, rowOfUndrawn } from './viewland'
 import { pickRosDay, hsSync } from './pan'
 import { isStandalone, saTyped, saFlies, CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
@@ -113,8 +115,7 @@ function jumpToWarnLine(k: string, di: any) {
     if (board && root && /^(auto|scroll|overlay)$/.test(getComputedStyle(board).overflowY)) {
       const r = row.getBoundingClientRect(), b = root.getBoundingClientRect()
       root.scrollTo({ top: root.scrollTop + (r.top - b.top) - (b.height - r.height) / 2, behavior: 'smooth' })
-    } else if (onBoard) { if (typeof row.scrollIntoView === 'function') row.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
-    else bringIntoView(root, row, warnWeekId())
+    } else landChange(row, onBoard ? null : document.getElementById(warnWeekId()), () => flashChange(row, di))
     flashChange(row, di)
   }, 0)
 }
@@ -233,7 +234,8 @@ function scrollBoardWarnToSel() {
        bubble pinned open.
      · ON THE WEEK (the board is not open) — it NEVER opens the board. The cell is found inside that day on the
        week, the week is stepped sideways to the day if it is off screen (a phone shows one day at a time), the
-       cell scrolled in — the warning jump's own recipe, highlights.ts bringIntoView.
+       cell scrolled in.
+   Where it comes to rest, clear of the changes window, is one rule on every page: ui/changeland.ts.
    Either way the cell wears a brief mark in the colour of the AL it will go out as, so the eye finds it.
    `key` may be a list of addresses to try in order — the change's own cell, then its row's head — for a change
    whose own cell a surface does not draw. A change that cannot be shown says why, on screen, rather than doing
@@ -278,6 +280,10 @@ export function jumpToChange(key: string | string[], di: any) {
     const root: any = onBoard
       ? document.querySelector('.sb-boardwrap')
       : document.querySelector(`#${warnWeekId()} .day[data-day="${di}"]`)
+    /* VIEW-ONLY SCHED PRINTS NO ADDRESSES ([VIEWONLY-CHANGE-JUMP]): the place is found on a copy of the day that has them,
+       by the same steps as on the other two pages, and the landing is that spot of the page (ui/viewland.ts) */
+    const ro = root && !onBoard && view.CURPAGE === 'viewsched' ? readOnlyDay(root, +di) : null
+    const on: any = ro ? ro.copy : root
     let el: HTMLElement | null = null
     /* THE SEAT IS EMPTY NOW ([HIST-JUMP-EMPTY-SEAT] — the owner's find, 10 Oct 26: "It says the detail is shown on the
        scheduler board. But when I go to the schedule board and click the same thing it says the detail is shown on the
@@ -289,18 +295,19 @@ export function jumpToChange(key: string | string[], di: any) {
        the place's first cell, its main seat, its row's name), and trying them all as cells first landed an extra man's
        removal on the desk's OWN man, with his History pinned open (Astra's scenario read, 10 Oct 26). */
     let empty = false, onRow = false
-    if (root) for (const k of cands) {
+    if (on) for (const k of cands) {
       /* the exact cell; else, for an input's line, the line of that INPUT whoever of its people it is addressed by
          (ui/histbubble.ts findInputCell) */
-      el = findHistCell(root, k) || findHistCell(root, posKey(k, DAYS) ?? k) || (k.startsWith('iu:') ? findInputCell(root, k) : null); if (el) break
+      el = findHistCell(on, k) || findHistCell(on, posKey(k, DAYS) ?? k) || (k.startsWith('iu:') ? findInputCell(on, k) : null) || (ro && rowOfUndrawn(ro.copy, k)); if (el) break
       const pk = posKey(k, DAYS); if (pk == null || !isSeatKey(pk)) continue
       /* "empty" is said only of a seat nobody is in. A man who IS there, on a row this page draws no people on (the
          board's AMT brief and debrief rows), lands on his row all the same, and nothing is said */
       const who = slotVal(pk), vacant = !who
-      el = findSeatRow(root, pk, who)
+      el = findSeatRow(on, pk, who)
       if (el) { onRow = true; empty = vacant; break }
       empty = empty || vacant
     }
+    if (el && ro) el = ro.onPage(el)
     if (!el) {
       /* why it is not here: its row was deleted since (today's words); its seat is empty and this page draws nothing of
          its row to land on (View-only Sched, a row nobody is left on); or this page does not draw that box — and only
@@ -318,31 +325,49 @@ export function jumpToChange(key: string | string[], di: any) {
       return
     }
     if (onRow && empty) HOOKS.toast('That seat is empty now', 'warn')
-    if (onBoard) {
-      if (!onRow) pinHistBubAt(el)
-      /* the bubble is already up, so the smooth scroll's own events re-anchor it
-         the whole way in (histbubble's document-level scroll listener).
-         GUARDED because jsdom does not implement scrollIntoView at all — it has
-         no scrolling to implement it with. Unguarded it threw out of this
-         deferred callback, where no test could catch it: every assertion still
-         passed and the run failed on two unhandled errors, which is a shape
-         worth recognising. Where the scroll is REAL it is measured in
-         e2e/geometry.spec.ts, which is the only place it can be. */
-      if (typeof el.scrollIntoView === 'function')
-        el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    } else bringIntoView(root, el, warnWeekId())
+    /* the bubble is up first, so the smooth scroll's own events re-anchor it
+       the whole way in (histbubble's document-level scroll listener) */
+    if (onBoard && !onRow) pinHistBubAt(el)
+    landChange(el, onBoard ? null : document.getElementById(warnWeekId()), () => flashChange(el, di))
     flashChange(el, di)
   }, 0)
 }
+/* THE CELLS THAT WOULD CUT THE RING (25 Dec 26): it is drawn just outside the box, and some cells of the week hide what
+   passes their edge — a remark's cell is exactly its box, a wave's frame exactly its In-time lines — so a phone's ring
+   lost its sides. Those cells let it out while it shows (03-week.css .chgroom); nothing in them moves or changes size.
+   Never the day itself, nor a frame that scrolls and has something to scroll: let out, it would jump back to its start. On
+   the board too, whose wave cuts its In-time line's left and right the same way (the walk of 26 Dec 26). */
+function cutting(el: HTMLElement): HTMLElement[] {
+  const out: HTMLElement[] = [], b = el.getBoundingClientRect(), day = el.closest('.day, .sb-board')
+  for (let p = el.parentElement; day && p && p !== day; p = p.parentElement) {
+    const s = getComputedStyle(p), q = p.getBoundingClientRect()
+    if (s.overflowX === 'visible' && s.overflowY === 'visible') continue
+    const near = b.left - q.left < 4 || b.top - q.top < 4 || q.right - b.right < 4 || q.bottom - b.bottom < 4
+    const scrolled = /auto|scroll/.test(s.overflowX + s.overflowY) && (p.scrollWidth > p.clientWidth || p.scrollHeight > p.clientHeight)
+    if (near && !scrolled) out.push(p)
+  }
+  return out
+}
 /* the brief mark (the approved mock-up's "marks it for a moment"): a ring in the colour of the AL the day's
-   changes go out as, fading over ~1.4 s, then gone — never left behind as a second meaning on the cell */
+   changes go out as, fading over ~1.4 s, then gone — never left behind as a second meaning on the cell. One at a time: a
+   second press ends the first's, whose timer would otherwise cut the second short in the same box or cell */
+let endFlash: (() => void) | null = null
 function flashChange(el: HTMLElement, di: any) {
   /* on the cell (a seat wraps its puck exactly), never the puck: every puck ring rule carries !important, which
      an animation cannot out-rank, so a mark drawn on the puck would never show */
   const tgt = el
+  endFlash?.()
   tgt.style.setProperty('--chgc', alColor(nextSeq(+di)))
   tgt.classList.remove('chgflash'); void tgt.offsetWidth; tgt.classList.add('chgflash')
-  setTimeout(() => { tgt.classList.remove('chgflash'); tgt.style.removeProperty('--chgc') }, 1600)
+  const cells = cutting(tgt)
+  for (const c of cells) c.classList.add('chgroom')
+  const end = () => {
+    clearTimeout(timer); endFlash = null
+    tgt.classList.remove('chgflash'); tgt.style.removeProperty('--chgc')
+    for (const c of cells) c.classList.remove('chgroom')
+  }
+  const timer = setTimeout(end, 1600)
+  endFlash = end
 }
 
 /* HOLD THE SCREEN STILL ON SELECTION (owner, 7 Aug 26 — "it should just turn
@@ -1115,8 +1140,8 @@ export function routeClick(e: MouseEvent) {
   }
 
   /* THE DAY'S CHIP OPENS THE ONE CHANGES WINDOW ([DRAFT-PENDING], 28 Sep 26 — the owner's D168, D171 (3)): "N pending"
-     on the tab that lists what will go out (D99, D100 — the list that used to pop up under it), "N new" on New to you,
-     "N changes" on All changes, for that day. Drawn by every day heading (html.ts dayStatHTML) — the edit week, the
+     on what will go out (D99, D100 — the list that used to pop up under it); the day's History clock on All changes —
+     which tab is changesopen.ts doorTab's (D4290, D4585). Drawn by every day heading (html.ts dayStatHTML) — the edit week, the
      board's strip, View-only Sched — so routed here, at the document. A tap on a line goes through the ONE jump below;
      the window stays open (D167). */
   const pl = t.closest('[data-pendlist],[data-chgday]') as HTMLElement | null
@@ -1124,7 +1149,7 @@ export function routeClick(e: MouseEvent) {
     e.stopPropagation()
     const di = +(pl.dataset.pendlist ?? pl.dataset.chgday!)
     const iso = weekDates(CURWEEK)[di]
-    if (iso) openChanges(iso, pl.dataset.pendlist != null ? 'out' : (pl.dataset.chgtab === 'new' ? 'new' : 'all'))
+    if (iso) openChanges(iso, doorTab(pl.dataset.pendlist != null ? 'pending' : 'history'))
     return
   }
 
@@ -2250,7 +2275,7 @@ export function routeClick(e: MouseEvent) {
       const was = a.role || (a.spare ? 'SPARE' : 'MAIN')
       a.spare = !a.spare
       a.role = a.spare ? 'SPARE' : 'MAIN'
-      markEdit(`fr:${di}.${gi}.${li}.${ai}`, was, a.role)   // fr:, not st: — the role lives in the row's fr: composite (restore.ts); st: is reconciled away on a published day (the read's F1)
+      markEdit(`fr:${di}.${gi}.${li}.${ai}`, was, a.role, 'role')   // fr:, not st: — the role lives in the row's fr: composite (restore.ts); st: is reconciled away on a published day (the read's F1)
       view.afterSchedMutate(); notify()
       /* a row that flies stays fully checked as either role ([STANDBY-FLIES], D1045) — the note must not say otherwise */
       const fl = saFlies(DAYS[di!].waves[gi!], DAYS[di!].waves[gi!].formations[li!], a)
@@ -2274,7 +2299,7 @@ export function routeClick(e: MouseEvent) {
     if (a && w && isStandalone(w) && !saTyped(f)) {
       const was = a.fly ? 'Flies' : 'Standing by'
       if (a.fly) delete a.fly; else a.fly = true
-      markEdit(`fr:${di}.${gi}.${li}.${ai}`, was, a.fly ? 'Flies' : 'Standing by')   // the tick lives in the row's fr: composite (the read's F1)
+      markEdit(`fr:${di}.${gi}.${li}.${ai}`, was, a.fly ? 'Flies' : 'Standing by', 'fly')   // the tick lives in the row's fr: composite (the read's F1)
       view.afterSchedMutate(); notify()
       /* the redraw replaces the chip: a keyboard press keeps the keyboard on it (walker A, 19 Oct 26 — a second Enter
          needed a re-Tab); a mouse or finger press (detail > 0) leaves focus where the browser puts it */

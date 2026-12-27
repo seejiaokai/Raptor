@@ -1,0 +1,138 @@
+/* Independent day-by-day oracle. In the test only, each reader keeps actual
+   private pictures, updated eagerly. Start from the old oracle's direct
+   schedule reader. Read meetings once from their editing forms instead. */
+import { type Day } from './zz-idea-model'
+import { DAYS } from '../engine/data'
+import { INPUTS, idsOf, tillShown } from '../engine/inputs'
+import { curDraftId, dayDrafts } from '../engine/drafts'
+import { dayApproved } from '../engine/publish'
+import { draftOf } from './inputedit'
+type A=any
+type Picture=Map<string,string>
+const days=[2,3,4,5]
+export function picture(raw:Day[],wk:string[]){
+  const appointments=new Map<string,Picture>()
+  for(const r of INPUTS as A[]){
+    if(!/^Zz/.test(r.title)||r.acc==='r') continue
+    const form=draftOf(r) as A, start=wk.indexOf(form.start), end=wk.indexOf(form.end||form.start)
+    const entry:Picture=new Map([['exists','yes'],['title',r.title],['type',r.type],['remarks',r.remarks||''],
+      ['begin',String(r.s)],['finish',String(r.e)],['cancelled',r.cx?'yes':'no'],['printed',tillShown(r)?String(end):'']])
+    for(const p of idsOf(r)) entry.set('man'+p,'yes')
+    for(let i=start;i<=end;i++) entry.set('on'+i,'yes')
+    appointments.set(r.iid,entry)
+  }
+  const board=raw.map((day,d)=>{
+    const boxes=new Map(day.at)
+    for(const key of boxes.keys()) if(appointments.has(key.split('|')[1]!)) boxes.delete(key)
+    for(const w of (DAYS[d] as A).waves||[]){
+      boxes.delete('C|'+w.rid+'|intimes')
+      const times:string[]=w.intimes||[]
+      for(const line of times){
+        boxes.set('C|'+w.rid+'|in '+line,'yes')
+        for(const other of times) if(other<line) boxes.set('C|'+w.rid+'|order '+other+line,String(times.indexOf(other)<times.indexOf(line)))
+      }
+    }
+    return {boxes,up:day.up,branch:dayDrafts(d).findIndex(t=>t.id===curDraftId(d))<1?'original':String(curDraftId(d)),out:dayApproved(d)}
+  })
+  return {board,appointments}
+}
+type World=ReturnType<typeof picture>
+class Recall {
+  knew:Picture
+  met=new Set<string>()
+  undo=new Map<number,{pic:Picture;met:Set<string>}>()
+  constructor(boxes:Picture){this.knew=new Map(boxes)}
+  copy(){const r=new Recall(this.knew);r.met=new Set(this.met);r.undo=new Map(this.undo);return r}
+  edit(b:Picture,a:Picture,op:number,kind:string,up?:Day['up']){
+    const changes=[...new Set([...b.keys(),...a.keys()])].filter(k=>a.get(k)!==b.get(k))
+    if(!changes.length) return
+    const old=this.undo.get(op)
+    if(kind==='undo' && old){
+      // Nothing else the reader saved can follow the step being undone on this stack.
+      this.knew=new Map(old.pic); this.met=new Set(old.met);this.undo.delete(op);return
+    }
+    if(!old||kind==='redo') this.undo.set(op,{pic:new Map(this.knew),met:new Set(this.met)})
+    for(const k of changes){
+      if(a.has(k)) this.knew.set(k,a.get(k)!); else this.knew.delete(k)
+      if(!up){
+        if(!a.size) this.met.clear()
+        else {
+          this.met.add('appointment')
+          for(const d of days){
+            const name='on'+d
+            if(a.has(name)) this.met.add(name)
+            else if(b.has(name)) this.met.delete(name)
+          }
+        }
+        continue
+      }
+      const row=k.split('|')[1]!
+      for(const r of [row,...(up.get(row)||[])]) if(a.has('R|'+r)) this.met.add(r); else this.met.delete(r)
+    }
+  }
+  boardChanges(today:Picture){
+    const changed=new Set<string>()
+    for(const r of this.met) if(!today.has('R|'+r)) changed.add(r)
+    for(const k of new Set([...today.keys(),...this.knew.keys()])){
+      if(this.knew.get(k)===today.get(k)) continue
+      const row=k.split('|')[1]!
+      if(k.startsWith('R|') || this.knew.has('R|'+row)&&today.has('R|'+row)) changed.add(row)
+    }
+    return changed
+  }
+}
+export class Plain {
+  views:Recall[]
+  plans:Map<string,Recall>[]
+  out:boolean[]
+  files=new Map<string,Recall>()
+  deleted=new Map<string,Picture>()
+  constructor(w:World){
+    this.views=w.board.map(d=>new Recall(d.boxes))
+    this.plans=w.board.map(d=>new Map([[d.branch,new Recall(d.boxes)]]))
+    this.out=w.board.map(d=>d.out)
+    for(const [id,x] of w.appointments) this.files.set(id,new Recall(x))
+  }
+  update(b:World,a:World,mine:boolean,op:number,kind:string){
+    for(const d of days){
+      const now=a.board[d]!, was=b.board[d]!, list=this.plans[d]!
+      if(!list.has(now.branch)) list.set(now.branch,list.get(was.branch)!.copy())
+      if(!mine) continue
+      if(was.out!==now.out) this.out[d]=now.out
+      if(was.branch!==now.branch) this.views[d]=list.get(now.branch)!.copy() // selecting does not mean marking
+      else for(const r of [this.views[d]!,list.get(now.branch)!]) r.edit(was.boxes,now.boxes,op,kind,now.up)
+    }
+    for(const id of new Set([...a.appointments.keys(),...b.appointments.keys()])){
+      if(!this.files.has(id)) this.files.set(id,new Recall(new Map()))
+      const was=b.appointments.get(id)||new Map(), now=a.appointments.get(id)||new Map()
+      if(!now.size) this.deleted.set(id,was)
+      if(mine) this.files.get(id)!.edit(was,now,op,kind)
+    }
+  }
+  meeting(id:string,d:number,a:World){
+    const r=this.files.get(id)!, expected=r.knew, real=a.appointments.get(id), on='on'+d
+    if(!real) return !!((expected.has('exists')||r.met.size) && (this.deleted.get(id)?.has(on)||expected.has(on)||r.met.has(on)))
+    if(!real.has(on)) return expected.has(on)||r.met.has(on)
+    if(!expected.has(on)||!expected.has('exists')) return true
+    for(const k of new Set([...expected.keys(),...real.keys()])) if(!/^on\d/.test(k)&&real.get(k)!==expected.get(k)) return true
+    return false
+  }
+  mark(d:number,a:World){
+    const day=a.board[d]!
+    this.views[d]=new Recall(day.boxes)
+    this.plans[d]!.set(day.branch,new Recall(day.boxes))
+    this.out[d]=day.out
+    for(const id of this.files.keys()){
+      const x=a.appointments.get(id)
+      if(x?.has('on'+d)||this.meeting(id,d,a)) this.files.set(id,new Recall(x||new Map()))
+    }
+  }
+  news(d:number,a:World){
+    const day=a.board[d]!, changed=this.views[d]!.boardChanges(day.boxes)
+    for(const r of this.plans[d]!.get(day.branch)!.boardChanges(day.boxes)) changed.add(r)
+    for(const id of this.files.keys()) if(this.meeting(id,d,a)) changed.add('meeting '+id)
+    if(this.out[d]&&!day.out) changed.add('withdrawal')
+    return changed
+  }
+}
+

@@ -508,11 +508,13 @@ test.describe('one press after a changed box — the rest', () => {
     await login(page); await go(page, 'editsched')
     await page.evaluate(() => {
       const w = window as any, g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
-      w.setDayApproved(0, true); w.txtSet('fr:0.0.0.0', 'ONE PRESS'); w.txtSet('fr:0.0.0.1', 'THE OTHER'); w.afterSchedMutate()
+      w.setDayApproved(0, true); w.txtSet('fr:0.0.0.0', 'ONE PRESS'); w.txtSet('fr:0.0.0.1', 'THE OTHER'); w.txtSet('fr:0.0.1.0', 'ANOTHER FLIGHT'); w.afterSchedMutate()
     })
     await page.locator('#eWeek .day[data-day="0"] [data-pendlist]').first().click()
     const out = page.locator('.chgwin .pl-item')
+    /* a flight's words count once together (D4165): the two remarks of the first are one line, the other flight's is the second */
     await expect(out).toHaveCount(2)
+    await expect(out.filter({ hasText: 'ONE PRESS' })).toContainText('THE OTHER')
     const box = page.locator('#eWeek [data-txt="ff:0.0.0.to"]').first()
     await box.click(); await box.fill('1243')
     await out.filter({ hasText: 'ONE PRESS' }).click()

@@ -274,7 +274,8 @@ describe('the three actions that carried no key at all', () => {
     const row = newest()
     expect(row, 'and it reached the list').toBeTruthy()
     expect(row!.lbl).toContain('weather')
-    expect(row!.lbl).toContain('this line')
+    expect(row!.lbl, 'and names the line (his answer 6 of 25 Dec 26, in place of D346 (1): it said "this line")').toBe('VL BFM · #1 CX DUE weather')
+    expect(row!.key, 'and carries its place, so a press goes there').toMatch(/^fr:0\./)
     expect(row!.di, 'filed against the day it happened on').toBe(0)
 
     await act(async () => { cxCommit(false, '') })   // leave the demo day alone

@@ -40,6 +40,7 @@ const RECORDS: Record<string, string> = {
   'engine/medical.ts': 'the medical lists and trim plans: it hands the records themselves to the one applier and tells them apart by identity — a medical kind holds one person',
   'engine/canonical.ts': 'a request\'s row in the published comparison',
   'engine/drafts.ts': 'loads: a version or a plan against the live requests',
+  'engine/editlog.ts': 'which days an input stands on now in the squadron in view (elogInputDays)',
   'engine/lookahead.ts': 'a comment only — its reads go through the week bundle',
   'engine/oilev.ts': 'OIL: one claim a record',
   'engine/overlay.ts': 'a request\'s row, made from its record',
@@ -87,6 +88,7 @@ const RECORDS: Record<string, string> = {
   'ui/pendlist.ts': 'the pending list',
   'ui/pops.ts': 'a window\'s open-flag naming a request',
   'ui/sanscal-model.ts': 'the SANS day\'s list: each entry carries its record to the window that changes it',
+  'ui/SansDay.tsx': 'the input records for the signed-in person\'s squadron on the selected SANS day',
   'leavewar/sansunfiled.ts': 'one man\'s own SANS availability records, walked by their dates — the days still shown before and after a posting\'s change, to say which it hid (owner D2341)',
   'ui/SansCal.tsx': 'the SANS calendar',
   'ui/Shell.tsx': 'a comment only',
@@ -117,11 +119,11 @@ const WRITERS: Record<string, string> = {
 
 /* …and the Leave War's typed doorway to the same list (leavewar/schedrecs.ts — 31 Oct 26): a file that reaches the inputs
    through it reaches them as surely as one that names INPUTS, so the guard reads its names too */
-const NAMES = /\bINPUTS\b|\binputsOn\(|\binputLinesOn\(|\binputLines\(|\binpById\(|\binputOn\(|\bwarInputs\(|\bwarLines\(/
+const NAMES = /\bINPUTS\b|\binputsOn(?:Day)?\(|\binputLinesOn\(|\binputLines\(|\binpById\(|\binputOn\(|\bwarInputs\(|\bwarLines\(/
 /* a line, a block and a JSX comment, taken out before a file is searched for what it DOES */
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1')
 const WRITES = /\b(?:INPUTS|warInputs\(\))\.(?:splice|push|unshift|pop|shift|sort|reverse|indexOf)\(|\b(?:INPUTS|warInputs\(\))\.length\s*=[^=]/
-const RECORD_READS = /\bINPUTS\b|\binputsOn\(|\binpById\(|\binputOn\(|\bwarInputs\(/
+const RECORD_READS = /\bINPUTS\b|\binputsOn(?:Day)?\(|\binpById\(|\binputOn\(|\bwarInputs\(/
 
 function files(dir: string, out: string[] = []): string[] {
   for (const f of readdirSync(dir)) {

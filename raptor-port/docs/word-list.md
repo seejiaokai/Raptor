@@ -53,11 +53,13 @@ This page translates between the app’s words, their everyday meaning and the n
 | CUR CK / SKED CK | The currency-check and schedule-check sign-offs on the working day. | `SIGN_ROLES`, `SignSet`, `setSign` |
 | PLANNED BY / APPROVED BY | The planner’s and approver’s sign-offs on the working day. | `SIGN_ROLES`, `SignSet`, `setSign` |
 | Signed | Shows who signed the particular issued version being read. | `signedLineHTML`, `verSigners` |
-| Not yet signed | The working copy contains changes that still need sign-off and publication. | `nysMarkHTML`, `daySigned` |
-| Not yet published | The working copy has all four signatures but has not been issued. | `nysMarkHTML`, `daySigned` |
+| To sign | The working copy contains changes that still need sign-off and publication. Read "Not yet signed" until his D3495 (built 12 Dec 26); sits on the line of amendments after the waiting amendment (D3497). | `nysMarkHTML`, `daySigned` |
+| To publish | The working copy has all four signatures but has not been issued. Read "Not yet published" until his D3495 (built 12 Dec 26). | `nysMarkHTML`, `daySigned` |
+| History button | A day heading's clock alone, with no number: the way into the changes window on a day with nothing waiting, in place of the plain "N changes" (his D3501, D3502). | `dayStatParts`, `.dhist` |
 | History / Changes — two names on screen | Opens the record of changes and who made them. | `ChangesWindow`, `ELOG`, `HISTMODE` |
-| New to you | Changes the signed-in person has not yet seen. | `ChangesWindow`, `changesmodel.ts` |
 | All changes | Every recorded change within the chosen day or week. | `ChangesWindow`, `ELOG` |
+| Affects schedule | The view of All changes holding only what changes the schedule: what it says or publishes, who is available or qualified, a warning, or which version is out or signed (his D4204). Edit Schedule and the Scheduler Board start on it. | `engine/histclass.ts`, `ELogRow.affects` |
+| Everything | The view of All changes holding every line, such as leave balances, grades and calendar notes too. View-only Sched starts on it. | `ChgWin.view`, `ChangesWindow` |
 | To go out | Changes on published days waiting for their next amendment. | `dayPendingItems`, `ChangesWindow` |
 | Group by: Item / Who | Groups the change list by the thing changed or the person who changed it. | `ChangesWindow`, `changesmodel.ts` |
 | Undo / Redo | Takes back or reapplies an eligible change by the signed-in person. | `UndoPair`, `globalUndoEngine`, `trackerUndoEngine` |

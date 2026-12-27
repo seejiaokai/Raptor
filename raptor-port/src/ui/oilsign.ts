@@ -51,12 +51,14 @@ export function writeSign(di: number, role: string, who: string): void {
      persist still runs (latched, phase 8). The daySigned reads and reflow
      stay outside (they read, they don't write). */
   schedWrite(SCHED_TYPES.sign, () => {
+    // A21f, A23 (D3466): preserve the people in the visible box, even across renames and expired signatures.
+    const before = signNow(di, role)
     setSign(di, role, who)   // AM-06: binds the signature to the content it signed
     HOOKS.histPush()
     /* the change history's line for a sign-off, inside the command so a refused one leaves none ([DRAFT-PENDING] —
        Fable F3 / Astra DP-07: signing is an official act on the day, and every member reads who did it, D169) */
     const label = (SIGN_ROLES.find((r: any) => r[0] === role) || [])[1] || 'Sign-off'
-    logAction(di, who ? `Signed · ${label} · ${(PEOPLE as any)[who]?.cs || who}` : `Sign-off cleared · ${label}`, { sect: 'day' })
+    logAction(di, who ? `Signed · ${label} · ${(PEOPLE as any)[who]?.cs || who}` : `Sign-off cleared · ${label}`, { sect: 'day', pl: `sign:${role}`, pv: [before, signNow(di, role)] })
   })
   /* R2 (owner, 15 Sep 26): completing the four sign-offs on an ALREADY-published
      day with nothing pending correctly shows NO publish button — which reads like
