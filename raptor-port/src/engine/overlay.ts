@@ -84,12 +84,12 @@ export function stripPersonFromDay(d: any, id: string, srcs: Set<string>): boole
   return changed
 }
 /* the OIL mode's per-man switches on a day (`oild.people`, keyed `<id>|<item>` — engine/oilev.ts), and the holding
-   stamps beside them (`oild.pa`, phase 6 (a)) */
+   stamps and the remembered credits beside them (`oild.pa`, phase 6 (a); `oild.kept`) */
 export function stripOilSwitches(d: any, id: string): boolean {
   const pp = d && d.oild && d.oild.people
   if (!pp || typeof pp !== 'object') return false
   let changed = false
-  for (const k of Object.keys(pp)) if (k.startsWith(`${id}|`)) { delete pp[k]; if (d.oild.pa) delete d.oild.pa[k]; changed = true }
+  for (const k of Object.keys(pp)) if (k.startsWith(`${id}|`)) { delete pp[k]; if (d.oild.pa) delete d.oild.pa[k]; if (d.oild.kept) delete d.oild.kept[k]; changed = true }
   return changed
 }
 /* a sign-off record ({cur, sked, plan, appr}) and its bindings: his name cleared, its binding with it */
