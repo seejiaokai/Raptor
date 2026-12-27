@@ -186,6 +186,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Public holidays and Off days come in by file, since the app runs on a network with no internet: the app exports a sheet, he has it filled offline and imports it, the import first listing what it will add, and the holidays fill in by themselves, several days where one runs so; the squadron's events get the Events list [D1155, D1500, D1501, D1512].
 
 ## Not built yet
+- In "Edit presets", Done also adds a preset typed but not yet added with ＋. If it can't be added, the window stays open and says why, as ＋ does. With no name typed Done just closes, and anything else filled in for the new preset is dropped. Not built — [LW-SILENT-DROPS] [D4622].
 - Marriage, maternity, shared parental, no-pay maternity and adoption leave join the whole app as kinds of leave — the Leave War's windows and Balances, the Inputs page and its window, the schedule — each a short code clashing with none the app uses; FCL, CL and PL stay; built once the multi-squadron work is complete — [LW-LEAVE-KINDS] [D3201, D3202].
 - Their design note and build plan: Opus drafts, a fresh Fable revises and decides the high-risk steps (counting, balances, the published schedule), then Astra and a fresh Opus read it blind [D3231].
 - Their codes: MRL marriage, MAT maternity, NPM no-pay maternity, SPL shared parental, ADL adoption leave [D3204].
