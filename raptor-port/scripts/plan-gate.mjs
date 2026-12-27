@@ -145,7 +145,12 @@ const COMMANDS = {
   },
   risky(w, { words }) {
     if (![0, 2].includes(words.length)) refuse('risky [<base> <head>]')
-    const [base, head] = words.length ? words : ['origin/main', 'HEAD'], r = C.count(w.root, base, head), out = [C.counted(r), ...r.slips.filter((s) => s.v && s.lines).flatMap((s) => { const state = P.standsOf(w.s.plans(), s.v); return [...(state.standing.length ? [`NOT CHECKED: a helper holds this plan since, which GitHub cannot know. ${told(w, { name: s.path, v: s.v }, state).join('\n')}`] : []), P.holdLine(s.path)] })]
+    const [base, head] = words.length ? words : ['origin/main', 'HEAD'], r = C.count(w.root, base, head), out = [C.counted(r)]
+    for (const s of r.slips.filter((x) => x.v && x.lines)) {
+      const state = P.standsOf(w.s.plans(), s.v)
+      if (state.standing.length) out.push(`NOT CHECKED: a helper holds this plan since, which GitHub cannot know. ${told(w, { name: s.path, v: s.v }, state).join('\n')}`)
+      out.push(P.holdLine(s.path))
+    }
     if (r.open <= P.SMALL) return out.join('\n')
     if (words.length || !w.session) return [...out, P.toldOf(r)].join('\n')
     const ask = P.askBuild(r.open, w.branch(), w.now)
