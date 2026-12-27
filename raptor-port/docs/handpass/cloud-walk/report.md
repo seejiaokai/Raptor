@@ -6,7 +6,7 @@
 - The app's date: the browser's clock read Tue 14 Jul 2026, 09:00, GMT+08:00, and the Leave War marks TUE 14. Three places read their own fixed demo day instead: the Medical tab says "as of 13 Jul", the week strip marks the week of Jul 13, and the calendars' "Go to today" button shows 13.
 - Browser: Google Chrome for Testing 159.0.8154.112, desktop 1536 × 864. WebKit was not installed or used: none of these five has a phone part.
 - `thinking=high`
-- Start 09:50 UTC, end 10:12 UTC, 27 Dec 2026.
+- Start 09:50 UTC, end 10:09 UTC, 27 Dec 2026.
 - Two departures from the order. In 48 and 52 I jumped the clock on 10 minutes at the change of person, so that the two men's times could be told apart (20 minutes in my own path 5). Two browsers ran side by side, each with its own worlds.
 - No error appeared in the browser's console in any world.
 
