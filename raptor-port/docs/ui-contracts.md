@@ -1539,7 +1539,7 @@ history).
   taking a man off a place and the other putting the same man on another, read "moved from A to B" and count one. A
   swap is two lines (D109). A move put back is two lines — the history is the working record (D263 (3)). The window lists line by line (D3501, D3958).
 - **"New" is out (D4585)**, parked, not ended: no count, tab, button, tag or dot says what a person has not yet seen
-  (D170, D172, D4047, D4569 and D4571 are parked with it; D4028 and D4076 were replaced before). How it counted:
+  (D170, D172, D4047, D4569 and D4571 are parked with it; D4615 and D4076 were replaced before). How it counted:
   `git show f07762b24b:raptor-port/docs/ui-contracts.md`. The "seen" marks (`settings/seen:<pid>`) are no longer written;
   their place in the store (`state/changes.ts`) and its guard are left asleep, and old marks are never read again if "new"
   returns. A new account still keeps where the history stood when it was made (`seenFrom`); nothing on screen reads it.

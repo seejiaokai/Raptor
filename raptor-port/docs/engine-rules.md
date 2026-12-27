@@ -3675,7 +3675,7 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   - **OFF, for tests alone:** the next paragraph, "The unit counted in with the switch OFF".
   - **ON, live:** `penditems.ts pendItemsOf` counts through `units.ts unitsOf`. On an item kept, its changed times are
     1, its words and marks 1, each person in, out, moved or replaced 1, each in-time or traffic line 1, each new order 1
-    (D4165, D4166, D4197, D4210, D4308, D4531). An input filed, taken off, arriving or leaving is 1 with its row (D114);
+    (D4165, D4166, D4197, D4210, D4308, D4531). An ALL AVAIL row moved within the day or re-timed is 1, and 1 more, on the line "who it stands for", where the people behind it then differ from what went out, whatever changed them (D4620; `publish.ts crowdOwners`, `state/pendcrowd.test.ts`). An input filed, taken off, arriving or leaving is 1 with its row (D114);
     where it stays on the day and its filing moves, its times and words ride that 1. An input's people are ONE place under
     its id, row or no row, in the same pairing as every other place, so a man replaced on it is 1 and one dragged to it
     from a jet is 1. A person given a part of his own of a shared input (D4540) is 1, his own line, whatever

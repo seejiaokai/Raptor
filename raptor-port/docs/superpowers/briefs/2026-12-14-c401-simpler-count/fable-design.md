@@ -1,7 +1,7 @@
-# A simpler "N new" count — design for his D4029 (a fresh Fable 5.2 helper, chat 401, 14 Dec 26)
+# A simpler "N new" count — design for his D4616 (a fresh Fable 5.2 helper, chat 401, 14 Dec 26)
 
 Read-only work: nothing run, nothing edited, no test written. Read: the scheduler page §History and undo; the full rows
-of D170, D118, D172, D3461, D3462, D3465, D3466, D3501, D338, D3954–D3957, D3959, D3964, D4028, D4029; the 12 Dec
+of D170, D118, D172, D3461, D3462, D3465, D3466, D3501, D338, D3954–D3957, D3959, D3964, D4615, D4616; the 12 Dec
 design; round 4's three reads whole and round 3's findings; `state/changes.ts` whole, and `engine/editlog.ts` and
 `ui/changesmodel.ts` as far as the line shape, the step ids, the listing and the item grouping.
 
@@ -15,7 +15,7 @@ changes window.*
 picture of the day ("what you last knew, place by place", rebuilt by replaying the history), and that picture drifted
 from the lines the changes window lists. The new count has no picture of the day. It is worked out **from the same
 lines the window lists as new**, by throwing away the ones that were taken back. So it can never count something the
-window does not list, and opening the window (D4028) always clears it.
+window does not list, and opening the window (D4615) always clears it.
 
 **The exact rule (for the builder and the red team).**
 
@@ -51,7 +51,7 @@ with none is its own action).
    with a live line in the loaded week, each once. The gold dot inside "N pending" = that day's "N new" is above 0.
    The heading stays D3501's: "N pending", else "N new", else the History button.
 7. **The "OG" corner tag:** a puck wears it when the live line of its cell is someone else's and put that man there.
-8. **When it stops counting:** when its lines are seen (D4028: a changes window that lists them is opened), when it is
+8. **When it stops counting:** when its lines are seen (D4615: a changes window that lists them is opened), when it is
    undone, when the cell is put back, or when you change that same cell yourself.
 9. **If the rule cannot classify a line, the line counts 1 while unseen.** It fails towards showing, never hiding.
 
@@ -113,7 +113,7 @@ Tests that must hold for any sequence of actions (Fable's round-4 random-run too
   themselves, and moves, crowds, swaps and replacements are the one area where rounds 3 and 4 found nothing.
 - *Counting the window's bold item headings marked NEW*: a move is two headings (the place left and the place
   reached), against D118's "a move 1".
-- *A saved copy of each day per person*: not drafted — he answered "B" alone (D4029's reading).
+- *A saved copy of each day per person*: not drafted — he answered "B" alone (D4616's reading).
 
 ## 3. His rulings, one by one
 
@@ -142,7 +142,7 @@ Tests that must hold for any sequence of actions (Fable's round-4 random-run too
 | D3957 — a day someone else published, not looked at since: "1 new" | The same — the publish is one unseen action | SAME |
 | D3959 — the History button on View-only Sched's issued face | Not touched | SAME |
 | D3964 — "N new" in "N pending"'s colours | Not touched | SAME |
-| D4028 — opening the changes window marks as seen | The rule is built on it | SAME |
+| D4615 — opening the changes window marks as seen | The rule is built on it | SAME |
 | D3465 — see what changed since you last saw it, and what the previous scheduler did | The same; every line stays in the window | SAME |
 
 **Of the 15 rulings, 13 read the same in full; 2 read differently in part** — D170 (one clause) and D3466 (two
@@ -184,12 +184,12 @@ opened the changes window; Saber restores it herself.
 
 ## 4. "Mark all as seen"
 
-**Recommend: the button goes.** The case that decides it: Saber taps Tuesday's "3 new". Under D4028 the three are
+**Recommend: the button goes.** The case that decides it: Saber taps Tuesday's "3 new". Under D4615 the three are
 marked seen as the window opens, so the button is grey every time anyone could reach it. It could only ever light for
 a change that arrives while the window is already open — and the same rule covers that: what the window lists as new
 is seen.
 
-Two things the build of D4028 must then get right (put to him as questions 5 and 6):
+Two things the build of D4615 must then get right (put to him as questions 5 and 6):
 - the NEW tags inside the window must not vanish in the instant it opens, or he cannot tell which lines brought him;
 - the clock opens the whole week, so one tap clears every day's "N new".
 
@@ -276,7 +276,7 @@ Today's app cannot draw the new way's numbers — those are drawn on the picture
 - **History limits, as today:** past 2,000 lines the oldest leave; an Undo whose change has left counts 1 until seen
   (the old design read nothing). "Clear edit history" leaves nothing new.
 - **Between devices** nothing changes: until the database, another device never sees these lines.
-- **D172's tag going on opening** (Q5) is a consequence of D4028, not of this count; it needs his look either way.
+- **D172's tag going on opening** (Q5) is a consequence of D4615, not of this count; it needs his look either way.
 - The window's own words and numbers ("entries", the NEW tags on a cancelled pair) are the next round's, as before:
   a never-seen change and its Undo show no count in the heading and both lines still tagged NEW in the window —
   D3462's recorded reading, unchanged.

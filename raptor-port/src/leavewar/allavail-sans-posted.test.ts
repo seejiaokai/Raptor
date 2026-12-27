@@ -417,3 +417,29 @@ describe('a SANS man named with us counts whatever his posting window on the war
     expect(off).not.toContain('rocky')
   })
 })
+
+/* (Astra's blind read, 27 Dec 26: his return was hidden behind the row's new hours; D4620) */
+it('undoing a posting after a slip past an existing job must name the returning man', () => {
+  onlyTheEvent(SAT)
+  plan(SAT, 'rocky', '1000', '1100')
+  expect(setPostOut('rocky', FRI_ISO, 'none'), 'stored with no choice (practice data, D56: the posting door refuses it, D3164)').toBe(true)
+  raptorNotify()
+
+  sign(SAT)
+  commitSetDayApproved(SAT, true)
+  expect(dayPendingItems(SAT)).toHaveLength(0)
+
+  const later: [number, number] = [900, 960]
+  const day = DAYS[SAT] as any
+  Object.assign(day.allhands[0], { str: '1500', end: '1600' })
+  afterSchedMutate()
+
+  expect(availableFor(SAT_ISO, later, day)).not.toContain('rocky')
+  expect(dayPendingItems(SAT)).toHaveLength(1)
+
+  expect(undoPostOut('rocky')).toBe(true)
+  raptorNotify()
+  expect(availableFor(SAT_ISO, later, day)).toContain('rocky')
+  expect(dayPendingItems(SAT).filter(i => i.axis === 'oil')).toHaveLength(1)
+  expect(dayPendingItems(SAT)).toHaveLength(2)
+})

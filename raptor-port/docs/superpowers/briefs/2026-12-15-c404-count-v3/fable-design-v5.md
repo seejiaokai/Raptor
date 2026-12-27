@@ -152,7 +152,7 @@ Fable 13). Three rounds, no fall.
 in v5's new parts. The cause is not carelessness in any one draft: "put back by hand counts nothing, counted as
 pending counts" asks the app to rebuild *what the day looked like to you* out of a list of lines that was never
 written to carry it (boxes emptied without a line, men shuffling up, plans swapped whole, steps undone across days).
-Each gap needs a rule, each rule has edges. The design is no longer simple, and D4029 asked for simple.
+Each gap needs a rule, each rule has edges. The design is no longer simple, and D4616 asked for simple.
 
 **A smaller count he could be offered.** Both keep everything he has ruled about *seeing*: only the changes window's
 lines (D4048), on the day stored on the line (D4049), a signature until marked seen (D4049), nothing marked by opening,

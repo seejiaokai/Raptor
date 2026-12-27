@@ -19,7 +19,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 
 - Before a wide local run state why GitHub cannot cover it. Keep required affected-area runs (D1086, D4341).
   For notes-only classification inspect the complete diff from the merge base to the pushed tip, both paths of
-  renames included. A capped file list cannot establish eligibility. Apply shipping-steps including D4072.
+  renames included. A capped file list cannot establish eligibility. Apply shipping-steps including D4623.
 - Rehearse a guarded operation through the same approved entry point as real work. Prepare separately, invoke
   the guarded action on its own and verify the outcome. Record what actually passed through the guard.
 - **The browser jobs run in Playwright's own image (12 Nov 26, [CI-BROWSER-DEPS-DOWNLOAD]):** the eight `geometry` (seven until 11 Dec 26, [CI-SPEED]) and two
@@ -429,8 +429,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 - **Before joining branches**, check mergeability if runs are absent. Compare all new ruling numbers on
   both sides. Commit this branch's necessary renumbering before the records merge reads the tip.
   Check the combined size against each shared limit. Commit the merge with every limit as `main` had it.
-  Rerun the document check after the merge commit. Then raise any rulings page limit the joined lines need
-  in a separate notes-only commit (D29, D3601, D4072). How we work or a guide section over: make room first, as
+  Rerun the document check after the merge commit. Then raise any size limit the joined lines need
+  in a separate notes-only commit (D29, D4623). How we work or a guide section over: make room first, as
   `how-we-work-room.md` says, a fresh Opus comparing, and raise only if it still does not fit (D4502). Check again.
 - For code clashes resolve the hunk, never `--ours` or `--theirs` on a whole file. Compare the result
   against both branches' intended changes.

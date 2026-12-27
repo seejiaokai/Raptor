@@ -18,7 +18,7 @@ lands on the short form, which names the section here. The rulings behind each l
   wait for the pull request's run to pass. Merge by the four steps below and say so in the report. Without waiting
   for the chat to close, merge each rules-diet step that only rewrites or shortens his rulings as a separate notes
   job once green and its blind reads find no meaning changed.
-  Tell him what it rewrote or shortened and any limit raised (D60, D1407, D4072, D3601, D3603, D1980).
+  Tell him what it rewrote or shortened and any limit raised (D60, D1407, D4623, D3601, D3603, D1980).
   A chat's notes go with its job's next merge on his "merge live". A notes-only chat merges once, at its close.
   Notes he asks to go live at once still do (D4230). An unattended run's notes wait till morning unless he gave
   "auto merge live" (D1093, D1980).
@@ -27,7 +27,7 @@ lands on the short form, which names the section here. The rulings behind each l
   the picture folders) and the other reference documents under `raptor-port/docs/` — never a working guide, and never
   the unscoped `.claude/rules/*.md` (this merge rule among them), `.claude/hooks/`, `.claude/settings*.json`,
   `.claude/skills/`, `.claude/agents/`, `.claude/launch.json`, `AGENTS.md`, `raptor-port/CLAUDE.md` or anything under
-  `.github/` (D1407, D1980, D4072). A raise of the size limit of a rulings page under `.claude/rules/decisions/` counts as notes when a line needs the room, never ahead (D3601, D4072). How we work's is raised only after making room, in `raptor-port/docs/how-we-work-room.md`, never under D3601 (D4502). Before merging, check the diff of `raptor-port/scripts/docsize.mjs` line by line. Only that page's new limit in each list holding it, its `by` mark (D3601) and the note of the raise qualify. Any other change to the script, including a check, a message or another file's row, waits for his "merge live". Name each raise in the closing report (D3601). Vercel builds this change, so wait for READY as under "Done" below.
+  `.github/` (D1407, D1980, D4623). A raise of any size limit on the project's notes counts as notes when a line needs the room, never ahead (D4623). How we work's and its guide's are raised only after making room, in `raptor-port/docs/how-we-work-room.md` (D4502). Before merging, check the diff of `raptor-port/scripts/docsize.mjs` line by line. Only a file's new limit in each list holding it, a rulings page's `by` mark (D3601) and the note of the raise qualify. Any other change to the script, including a check or a message, waits for his "merge live". Name each raise in the closing report (D4623). Vercel builds a change to `docsize.mjs`, so wait for READY as under "Done" below; one to notes alone it skips: confirm the skip there.
 - Before such a merge — since a few checks read documents (the permissions table in `raptor-port/docs/data-model.md`
   §11, `engine-rules.md`, `remarks-vocabulary.md`, the behaviour registers) and the gates skip a notes-only pull
   request — the agent runs `npm run rulecheck` and the unit tests that read documents (sent to GitHub, or one file at a time on his PC, D4430), until
@@ -364,7 +364,7 @@ lands on the short form, which names the section here. The rulings behind each l
   always reports, so GitHub can require it beside the Docs guard, D4270 — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
   (`docs-guard.yml`) still runs on every pull request and every push to `main`.
 - The exemption covers the gates only. For when notes may merge by themselves, including a rules-diet step that
-  only rewrites or shortens his rulings, follow §"Push" and "merge live" (D1407, D4072, D3603, D1980, D4230).
+  only rewrites or shortens his rulings, follow §"Push" and "merge live" (D1407, D4623, D3603, D1980, D4230).
   A rule that governs the agent, a hook, a setting, a working guide or a workflow still needs his "merge live".
 - A pull request that mixes code and docs runs everything — and GitHub judges the whole pull request, so once it
   carries code even a notes-only push re-runs every gate (D151).

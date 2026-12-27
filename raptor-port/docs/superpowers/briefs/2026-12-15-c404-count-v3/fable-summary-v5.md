@@ -59,7 +59,7 @@ Round 3 gave 48 findings (Astra 25, Opus 10, Fable 13), merged into 37 rows.
 - **What holds:** no reader in any round found a count that "Mark all as seen" cannot clear.
 - **What does not:** about 22 of round 3's findings are faults in the rule. Almost all sit in the parts v4 added to answer round 2. Seven are hidden changes: the day differs from what she knew and the heading shows nothing.
 - **v5 adds six more mechanisms of the same kind.** I expect another round to find 25–40 findings, a few of them hidden changes.
-- **Why:** "put back by hand counts nothing, counted as pending counts" asks the app to rebuild what the day looked like to you from lines that were never written to carry it. Boxes empty without a line, men shuffle up, plans swap whole. This is no longer the simple count D4029 asked for.
+- **Why:** "put back by hand counts nothing, counted as pending counts" asks the app to rebuild what the day looked like to you from lines that were never written to carry it. Boxes empty without a line, men shuffle up, plans swap whole. This is no longer the simple count D4616 asked for.
 
 ## A smaller count he could be offered
 

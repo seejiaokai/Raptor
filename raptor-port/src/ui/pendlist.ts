@@ -29,8 +29,8 @@ import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
 import type { FacePart } from '../engine/faceparts'
-import { ELOG, elogWhen, elogWho, keyLabel, rowTouches, weekDates } from '../engine/editlog'
-import { lineNames } from '../engine/lineinput'
+import { ELOG, elogWhen, elogWho, keyLabel, lineReaches, lineRuns, rowTouches, weekDates } from '../engine/editlog'
+import { lineIds, lineNames } from '../engine/lineinput'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { posKey, ridKey } from '../engine/rowids'
@@ -42,6 +42,14 @@ import { oilRuleValsNow } from '../engine/oil'
 import { RULE_SPEC, ruleFmt, ruleWhoNow } from '../engine/rules'
 import { standsOn } from '../engine/overlay'
 import { rowPlaces, slotVal } from '../engine/slots'
+import type { ELogRow } from '../engine/editlog'
+import { isPersonAddr, inputRowIds, placeOf as personPlace } from '../engine/canonical'
+import { rowIdsOfKey } from '../engine/rowids'
+import { iuParts } from '../engine/keys'
+import { verSeq } from '../engine/verid'
+import { fmtHM } from '../engine/time'
+import { storesText } from '../engine/stores'
+import { remarksTyped, tillShown } from '../engine/inputs'
 import { esc, escMsg, CURPAGE, SBDAY } from '../state/view'
 
 let items: PendItem[] = []
@@ -190,24 +198,606 @@ function lastEdit(keys: string[], about?: (r: any) => boolean) {
   for (let i = ELOG.rows.length - 1; i >= 0; i--) { const r = ELOG.rows[i]!; if (r.key && set.has(r.key) && (!about || about(r))) return r }
   return null
 }
-/* WHICH HISTORY LINES ARE ABOUT THIS ONE CHANGE (the last read of 27 Dec 26, both Astras; walker B's F4): an input's times, its
-   words and each of its people wait on lines of their own, and so does each person of one row's list, so the newest line of the
-   whole input, or of the whole row, can be someone else's edit. A person's line is one that puts that person in or takes them
-   out; an input's detail is named by its line's own place (`inp:<id>:<detail>`, state/changelines.ts). A line that names no
-   detail (filed, deleted, moved on the Leave War) is about all of it. Null where the change is the whole input or the whole
-   row: any line of it is about it. */
-const WHEN = new Set(['times', 'dates', 'till'])
-function aboutOnly(it: PendItem): { input: (r: any) => boolean, cell?: (r: any) => boolean } | null {
-  const u = it.unit
-  if (!u || it.inp || String(it.entry?.addr || '').startsWith('inp:')) return null
-  const detail = (r: any) => String(r.pl || '').startsWith(`inp:${r.iid}:`) ? String(r.pl).slice(`inp:${r.iid}:`.length) : ''
-  if (u.aspect === 'who') {
-    const ids = new Set(u.boxes.flatMap(b => [b.from, b.to]).filter(Boolean).map(v => String(whoId(v) || v)))
-    const names = (v: any) => ids.has(String(whoId(v) || v))
-    return { input: r => { const d = detail(r); return !d || (d === 'people' && names(r.sub)) }, cell: r => names(r.from) || names(r.to) }
+type Stamp = { t: number, who?: any, pid?: string | null }
+type Evidence = { row: ELogRow, value: string, plan: number }
+type BoxOfChange = NonNullable<PendItem['unit']>['boxes'][number]
+
+const placeKey = (...parts: string[]) => JSON.stringify(parts)
+const plainValue = (v: any) => v == null || v === '—' ? '' : String(v)
+const personValue = (v: any) => {
+  const s = plainValue(v)
+  return s ? String(whoId(s) || s) : ''
+}
+
+function newest(rows: Array<ELogRow | null | undefined>): ELogRow | null {
+  let best: ELogRow | null = null
+  for (const r of rows) {
+    if (r && (!best || r.t > best.t ||
+      (r.t === best.t && r.seq > best.seq))) best = r
   }
-  if (it.axis !== 'input' || (u.aspect !== 'when' && u.aspect !== 'what')) return null
-  return { input: r => { const d = detail(r); return !d || (d !== 'people' && WHEN.has(d) === (u.aspect === 'when')) } }
+  return best
+}
+
+function arrayValue(s: string | null | undefined): string[] | null {
+  try {
+    const a: unknown = JSON.parse(s || '')
+    return Array.isArray(a) ? a.map(x => String(x ?? '')) : null
+  } catch (_) {
+    return null
+  }
+}
+
+function clockValue(k: string, v: string): string {
+  const s = plainValue(v)
+  return /\.(to|ld|rl|br|str|end)$/.test(k) ? fmtHM(s) || s : s
+}
+
+/* Both the record and its history are read as separate clock boxes.
+   One later change of the end cannot renew the start. */
+function clockParts(s: string): string[] {
+  const m = /^(\d\d:\d\d)–(\d\d:\d\d)$/.exec(s)
+  return m ? ['timed', m[1]!, m[2]!] : [s, '', '']
+}
+
+function inputClock(r: any): string[] {
+  return clockParts(r.allday
+    ? r.half === 'am' ? 'morning' : r.half === 'pm' ? 'afternoon' : 'all day'
+    : `${hm(r.s)}–${hm(r.e)}`)
+}
+
+/* Only the parts that can actually supply the input's words. */
+function inputDetails(r: any): Record<string, string> {
+  return {
+    type: String(r.type || ''),
+    title: titleOf(r.type, r.title) || '',
+    to: isFly(r.type) ? toOf(r.to) || '' : '',
+    remarks: remarksTyped(r.remarks, r) || '',
+    cx: r.cx ? `cancelled${r.cxr ? ' — ' + String(r.cxr) : ''}` : 'not cancelled',
+    flag: r.flag ? 'on' : 'off',
+    info: r.info ? 'yes' : 'no',
+    offer: isSansAvail(r.type) ? sansLetters(r) || '—' : '',
+  }
+}
+
+/* The history sometimes holds only a sentence for a whole change of plan.
+   Recognise the actual writers, never the words of an ordinary edit. */
+function changedPlan(r: ELogRow, di: number): boolean {
+  if (r.key || r.pl || r.iid || r.sect) return false
+  const dow = DAYS[di].dow
+  const s = String(r.lbl || '')
+  return s.startsWith(`${dow} is now "`) ||
+    s.startsWith(`${dow} is back to `) ||
+    /^Day template ".*" applied$/.test(s)
+}
+
+/* A list's added and removed words, with multiplicity. */
+function wordCounts(a: string[]): Map<string, number> {
+  const out = new Map<string, number>()
+  for (const v of a) out.set(v, (out.get(v) || 0) + 1)
+  return out
+}
+
+function historyFor(di: number) {
+  const iso = weekDates(CURWEEK)[di] || ''
+  const issued = issuedDays(di) || DAYS
+  const inputRows = inputRowIds(issued[di], DAYS[di])
+  const rows = ELOG.rows
+  const undone = new Set<string>()
+
+  /* Undo can be on another day and can play several commands at once. */
+  for (const r of rows) {
+    if (!r.rv) continue
+    for (const step of r.steps || []) {
+      if (r.rv === 'undo') undone.add(step)
+      else undone.delete(step)
+    }
+  }
+
+  const active = (r: ELogRow) => !r.rv && !(r.step && undone.has(r.step))
+  const ver = dayCurVer(di)
+  const seq = ver == null ? null : verSeq(ver)
+  const published = seq == null ? '' : `Published — ${seq ? 'AL' + seq : 'the Original'}`
+  let boundary = -1
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]!
+    if (active(r) && r.date === iso && r.sect === 'day' &&
+      published && r.lbl === published) boundary = i
+  }
+
+  const facts = new Map<string, Evidence>()
+  const plans: ELogRow[] = []
+  const own = new Map<string, ELogRow>()
+  const marks = new Map<string, ELogRow>()
+  const postings = new Map<string, ELogRow>()
+
+  /* First net the seat writes of each command. Moving a name along the
+     same list is not taking it out and putting it back. */
+  type Member = {
+    key: string
+    row: ELogRow
+    plan: number
+    delta: number
+  }
+  const members = new Map<string, Member>()
+  const order = new Map<string, Map<string, Evidence>>()
+
+  const put = (r: ELogRow, k: string, a: string, b: string) => {
+    if (a !== b) facts.set(k, { row: r, value: b, plan: plans.length })
+  }
+
+  const member = (r: ELogRow, place: string, id: string, delta: number) => {
+    if (!id) return
+    const key = placeKey('member', place, id)
+    const group = placeKey(r.step || r.lineId || String(r.seq), key)
+    const old = members.get(group)
+    members.set(group, {
+      key, row: r, plan: plans.length, delta: (old?.delta || 0) + delta,
+    })
+  }
+
+  const people = (r: ELogRow, id: string, a: string, b: string) => {
+    const before = arrayValue(a), after = arrayValue(b)
+    if (!before || !after) return
+    const left = new Set(before.map(personValue))
+    const came = new Set(after.map(personValue))
+    for (const p of left) {
+      if (!came.has(p)) put(r, placeKey('member', 'iu:' + id, p), '1', '')
+    }
+    for (const p of came) {
+      if (!left.has(p)) put(r, placeKey('member', 'iu:' + id, p), '', '1')
+    }
+  }
+
+  const coverage = (r: ELogRow, id: string, before: boolean, after: boolean) => {
+    put(r, placeKey('day', id), before ? '1' : '', after ? '1' : '')
+  }
+
+  const input = (r: ELogRow) => {
+    const id = String(r.iid || '')
+    if (!id) return
+    const root = 'inp:' + id
+    /* The exact days it left and reached, never the span around them. */
+    const runs = lineRuns(r)
+    const oldDay = lineReaches({ runs: runs.was }, iso)
+    const newDay = lineReaches({ runs: runs.now }, iso)
+    const [a, b] = r.pv || [r.from, r.to]
+
+    if (r.pl === root) {
+      if (newDay) coverage(r, id, a === '1', b === '1')
+      put(r, placeKey('record', id), a, b)
+      return
+    }
+
+    if (r.pl?.startsWith(root + ':')) {
+      const f = r.pl.slice(root.length + 1)
+      if (f === 'people') {
+        /* No list of names: the input has left this squadron, whose line
+           keeps only that (D4432; state/changelines.ts placeFor). */
+        if (r.pv) people(r, id, a, b)
+        else coverage(r, id, true, false)
+      } else if (f === 'dates') {
+        coverage(r, id, oldDay, newDay)
+        const start = r.wdate || r.date || ''
+        put(r, placeKey('input', id, 'startDate'), start, r.date || '')
+        put(r, placeKey('input', id, 'endDate'),
+          r.wend || start, r.end || r.date || '')
+      } else if (f === 'times') {
+        const x = clockParts(a), y = clockParts(b)
+        y.forEach((v, i) => put(r, placeKey('time', id, String(i)), x[i]!, v))
+      } else {
+        /* One press can change the same words of several inputs.
+           The line names them all. */
+        for (const k of lineIds(r)) put(r, placeKey('input', k, f), a, b)
+      }
+      return
+    }
+
+    /* The Leave War names every record that contributed, but only the
+       actual runs of days it left or reached. */
+    if (r.pl) return
+    const ids = lineIds(r)
+    if (r.fld === 'moved') {
+      for (const k of ids) {
+        coverage(r, k, oldDay, newDay)
+        if (oldDay && newDay && runs.now.length === 1 && runs.was.length === 1) {
+          put(r, placeKey('input', k, 'endDate'),
+            r.wend || r.wdate || '', r.end || r.date || '')
+        }
+      }
+    } else if (r.fld === 'deleted' || r.fld === 'back') {
+      if (newDay) for (const k of ids) coverage(r, k, true, false)
+    } else if (!r.fld && r.sect === 'abs' && newDay &&
+      /approved on the Leave War/.test(r.lbl || '')) {
+      for (const k of ids) coverage(r, k, false, true)
+    } else if (!r.fld && !r.date && !r.key) {
+      /* Older whole-record evidence is useful only for the person's
+         own newly separated record. It proves no individual detail. */
+      own.set(id, r)
+    }
+  }
+
+  const list = (r: ELogRow, k: string) => {
+    const sep = k.startsWith('it:') ? ' / ' : ' · '
+    const split = (s: string) => plainValue(s) ? plainValue(s).split(sep) : []
+    const a = split(r.from), b = split(r.to)
+    const x = wordCounts(a), y = wordCounts(b)
+    let same = true
+    for (const word of new Set([...x.keys(), ...y.keys()])) {
+      const n = x.get(word) || 0, m = y.get(word) || 0
+      if (n === m) continue
+      same = false
+      const key = placeKey('line', k, word)
+      /* A joined history string cannot identify which equal copy moved. */
+      if (n > 1 || m > 1) facts.delete(key)
+      else put(r, key, String(n), String(m))
+    }
+    if (same) put(r, placeKey('order', k), JSON.stringify(a), JSON.stringify(b))
+  }
+
+  const board = (r: ELogRow) => {
+    const k = r.key || ''
+    const pl = r.pl || ''
+    const [a, b] = r.pv || [plainValue(r.from), plainValue(r.to)]
+
+    if (changedPlan(r, di)) {
+      plans.push(r)
+      return
+    }
+    if (pl.startsWith('row:')) {
+      for (const p of pl.split('|')) {
+        if (p.startsWith('row:')) put(r, placeKey('row', p.slice(4)), a, b)
+      }
+      return
+    }
+    if (pl.startsWith('hide:') || pl.startsWith('hide-row:')) {
+      const key = pl.replace(/^hide-row:[^:]*:|^hide:/, '')
+      put(r, placeKey('hide', key), a, b)
+      return
+    }
+    if (pl.startsWith('note:')) {
+      put(r, placeKey('note', pl.slice(5)), a, b)
+      return
+    }
+    if (!k) return
+
+    if (isPersonAddr(k)) {
+      const place = personPlace(k, inputRows)
+      const x = personValue(a), y = personValue(b)
+      if (x === y) return
+      member(r, place, x, -1)
+      member(r, place, y, 1)
+      if (/\.[LP]$/.test(place)) {
+        const cells = order.get(place) || new Map<string, Evidence>()
+        cells.set(k, { row: r, value: y, plan: plans.length })
+        order.set(place, cells)
+      }
+      return
+    }
+    if (/^(it|tr):/.test(k)) {
+      list(r, k)
+      return
+    }
+    if (pl === 'wave' && r.pv) {
+      const x = a.split(U), y = b.split(U)
+      y.forEach((v, i) => put(r, placeKey('wave', k, String(i)), x[i] || '', v))
+      return
+    }
+    if (pl.startsWith('cx:')) {
+      put(r, placeKey('cx', pl.slice(3)), a, b)
+      return
+    }
+    if (pl === 'role' || pl === 'fly') {
+      put(r, placeKey(pl, k), a, b)
+      return
+    }
+    if (NOTE_PREFIX.has(k.split(':')[0]!) &&
+      String(r.lbl || '').endsWith(' · view-only')) {
+      put(r, placeKey('public', k), a, b)
+      return
+    }
+    if (!pl) {
+      put(r, placeKey('cell', k), clockValue(k, a), clockValue(k, b))
+    }
+  }
+
+  for (let i = boundary + 1; i < rows.length; i++) {
+    const r = rows[i]!
+    if (!active(r)) continue
+    if (r.sub && r.fld) {
+      if (r.sect === 'quals') marks.set(placeKey(r.sub, r.fld), r)
+      if (r.fld === 'posting') postings.set(r.sub, r)
+    }
+    if (r.iid) input(r)
+    else if (iso && r.date === iso) board(r)
+  }
+
+  for (const m of members.values()) {
+    if (!m.delta) continue
+    facts.set(m.key, {
+      row: m.row, value: m.delta > 0 ? '1' : '', plan: m.plan,
+    })
+  }
+
+  /* A plan boundary is not itself evidence about every box.
+     One known before and one known after can establish what it did.
+     Two opaque boundaries in succession cannot. */
+  const resolve = (
+    e: Evidence | undefined, value: string, onBoard = false,
+    publishedValue?: string,
+  ): ELogRow | null => {
+    if (!onBoard || !plans.length || e?.plan === plans.length) {
+      return e?.value === value ? e.row : null
+    }
+    if (e && e.plan === plans.length - 1) {
+      return e.value === value ? e.row : plans[plans.length - 1]!
+    }
+    if (!e && plans.length === 1 && boundary >= 0 &&
+      publishedValue !== undefined && publishedValue !== value) return plans[0]!
+    return null
+  }
+
+  const get = (key: string, value: string) => resolve(facts.get(key), value)
+  const cell = (key: string, from: string, to: string) =>
+    from === to ? null : resolve(facts.get(key), to, true, from)
+
+  return { issued, inputRows, get, cell, resolve, facts, own, marks, postings, order }
+}
+
+type PendingHistory = ReturnType<typeof historyFor>
+
+function inputEdit(
+  h: PendingHistory, it: PendItem, was: any, now: any,
+  own = false,
+): ELogRow | null {
+  const u = it.unit!
+  const oldId = String(was?.iid || inputIdOf(it) || '')
+  const id = String(now?.iid || oldId)
+  const found: Array<ELogRow | null | undefined> = []
+  const before = offDay(was), after = offDay(now)
+  const filing = !!it.inp || String(it.entry?.addr || '').startsWith('inp:')
+  const whole = own || filing || before !== after ||
+    it.kind === 'add' || it.kind === 'delete'
+
+  if (!now) return h.get(placeKey('day', oldId), '')
+  if (before !== after) {
+    found.push(h.get(placeKey('day', after ? oldId : id), after ? '' : '1'))
+  }
+  if (whole && (was?.acc || '') !== (now.acc || '')) {
+    found.push(h.get(placeKey('input', id, 'filed'), now.acc || ''))
+  }
+
+  /* A new record can supply the new side of a matched change. The
+     disappearance of its predecessor cannot supply the new words. */
+  if (own || id !== oldId || !was) {
+    found.push(h.get(placeKey('record', id), '1'))
+    found.push(h.get(placeKey('day', id), '1'))
+    if (own) found.push(h.own.get(id))
+  }
+  if (!was || before) return newest(found)
+
+  if (whole || u.aspect === 'when') {
+    const a = inputClock(was), b = inputClock(now)
+    b.forEach((v, i) => {
+      if (a[i] !== v) found.push(h.get(placeKey('time', id, String(i)), v))
+    })
+
+    if (remarkParts(was).till !== remarkParts(now).till) {
+      const x = inputSpanIso(was), y = inputSpanIso(now)
+      if (x && y && x[1] !== y[1]) {
+        found.push(h.get(placeKey('input', id, 'endDate'), y[1]))
+      }
+      if (tillShown(was) !== tillShown(now)) {
+        found.push(h.get(placeKey('input', id, 'till'),
+          tillShown(now) ? 'shown' : 'hidden'))
+        if (was.type !== now.type) {
+          found.push(h.get(placeKey('input', id, 'type'), String(now.type)))
+        }
+      }
+    }
+  }
+
+  if (whole || u.aspect === 'what') {
+    const a = inputDetails(was), b = inputDetails(now)
+    for (const f of Object.keys(b)) {
+      if (a[f] === b[f]) continue
+      if (f === 'remarks' && remarkParts(was).words === remarkParts(now).words) continue
+      if (f === 'to' && !isFly(now.type)) continue
+      if (f === 'offer' && !(isSansAvail(was.type) && isSansAvail(now.type))) continue
+      found.push(h.get(placeKey('input', id, f), b[f]!))
+    }
+  }
+  return newest(found)
+}
+
+function structuralEdit(
+  h: PendingHistory, item: string, added: boolean,
+): ELogRow | null {
+  const path = item.startsWith('note:')
+    ? [item.slice(5)] : rowIdsOfKey(item)
+  const a = added ? '' : '1', b = added ? '1' : ''
+  /* Removing a whole wave can remove the flight or jet with it. */
+  for (let n = path.length; n > 0; n--) {
+    const k = placeKey('row', path.slice(0, n).join('.'))
+    if (h.facts.has(k)) return h.cell(k, a, b)
+  }
+  return path.length ? h.cell(placeKey('row', path.join('.')), a, b) : null
+}
+
+function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
+  const u = it.unit!
+  if (it.own) return inputEdit(h, it, it.was, it.own, true)
+  const found: Array<ELogRow | null> = []
+
+  for (const box of u.boxes) {
+    const input = iuParts(box.addr)
+    const key = input ? '' : ridKey(box.addr, box.was ? h.issued : DAYS)
+    const place = input ? 'iu:' + input.iid : personPlace(key, h.inputRows)
+
+    const side = (value: string | null, on: boolean) => {
+      const person = personValue(value)
+      if (!person) return
+      const k = placeKey('member', place, person)
+      const was = on ? '' : '1', now = on ? '1' : ''
+      if (input) {
+        const member = h.get(k, now)
+        if (member) found.push(member)
+        else if (!h.facts.has(k)) {
+          found.push(h.get(placeKey('day', input.iid), now))
+        }
+      } else {
+        const member = h.cell(k, was, now)
+        if (member) found.push(member)
+        else if (!h.facts.has(k)) {
+          found.push(structuralEdit(h, key, on))
+        }
+      }
+    }
+
+    side(box.from, false)
+    side(box.to, true)
+  }
+  return newest(found)
+}
+
+/* A person moving up because another left is not a deliberate
+   reorder. Look only at pairs whose relative order actually changed. */
+function peopleOrderEdit(
+  h: PendingHistory, place: string, box: BoxOfChange,
+): ELogRow | null {
+  const a = arrayValue(box.from), b = arrayValue(box.to)
+  const cells = h.order.get(place)
+  if (!a || !b || !cells) return null
+  const old = new Map<string, number>()
+  const live = new Map<string, number>()
+  a.forEach((v, i) => { if (v) old.set(personValue(v), i) })
+  b.forEach((v, i) => { if (v) live.set(personValue(v), i) })
+  const common = b.map(personValue).filter(v => v && old.has(v))
+  const moved = new Set<string>()
+  let high = -1
+  for (const p of common) {
+    const at = old.get(p)!
+    if (at < high) moved.add(p)
+    high = Math.max(high, at)
+  }
+  let low = Infinity
+  for (let i = common.length - 1; i >= 0; i--) {
+    const p = common[i]!, at = old.get(p)!
+    if (at > low) moved.add(p)
+    low = Math.min(low, at)
+  }
+  const found: Array<ELogRow | null> = []
+  for (const [key, e] of cells) {
+    const at = key.match(/\.(?:x)?(\d+)$/)
+    if (!at || !moved.has(e.value)) continue
+    if (live.get(e.value) !== Number(at[1])) continue
+    found.push(h.resolve(e, e.value, true))
+  }
+  return newest(found)
+}
+
+function listEdit(h: PendingHistory, it: PendItem): ELogRow | null {
+  const u = it.unit!, box = u.boxes[0]
+  if (!box) return null
+  if (it.order) return peopleOrderEdit(h, u.item, box)
+  const k = ridKey(box.addr, box.was ? h.issued : DAYS)
+  if (!/^(it|tr):/.test(k)) return null
+  const sep = k.startsWith('it:') ? ' / ' : ' · '
+
+  if (u.aspect === 'order') {
+    const a = arrayValue(box.from), b = arrayValue(box.to)
+    if (!a || !b || [...a, ...b].some(s => s.includes(sep))) return null
+    return h.cell(placeKey('order', k), JSON.stringify(a), JSON.stringify(b))
+  }
+
+  const found: Array<ELogRow | null> = []
+  if (box.from != null && box.from && !box.from.includes(sep)) {
+    found.push(h.cell(placeKey('line', k, box.from), '1', '0'))
+  }
+  if (box.to != null && box.to && !box.to.includes(sep)) {
+    found.push(h.cell(placeKey('line', k, box.to), '0', '1'))
+  }
+  return newest(found)
+}
+
+function boxEdit(
+  h: PendingHistory, box: BoxOfChange, item: string,
+): ELogRow | null {
+  if (box.addr.startsWith('iu:')) return null
+  const k = ridKey(box.addr, box.was ? h.issued : DAYS)
+  const p = k.split(':')[0]!
+  const a = String(box.from ?? ''), b = String(box.to ?? '')
+  if (a === b) return null
+
+  if (item.startsWith('note:')) {
+    return h.cell(placeKey('note', item.slice(5)), a, b)
+  }
+
+  const found: Array<ELogRow | null> = []
+  const part = (kind: string, key: string, x: string, y: string) => {
+    if (x !== y) found.push(h.cell(placeKey(kind, key), x, y))
+  }
+  const cell = (key: string, x: string, y: string) =>
+    part('cell', key, clockValue(key, x), clockValue(key, y))
+
+  if (p === 'fa' || p === 'ft' || p === 'st') {
+    try {
+      const value = (s: string) => {
+        const v = JSON.parse(s)
+        return p === 'st' ? storesText(v) : String(v ?? '')
+      }
+      cell(k.replace(/^fa:/, 'ar:').replace(/^ft:/, 'at:'), value(a), value(b))
+    } catch (_) {
+      return null
+    }
+    return newest(found)
+  }
+
+  if (p === 'aa' || p === 'au') return null
+
+  const x = a.split(U), y = b.split(U)
+  const at = (s: string[], i: number) => s[i] || ''
+
+  if (NOTE_PREFIX.has(p)) {
+    cell(k, at(x, 0), at(y, 0))
+    const visibility = (v: string[]) => at(v, 1) === 'public' ? 'public' : 'scheduler-only'
+    part('public', k, visibility(x), visibility(y))
+    return newest(found)
+  }
+
+  if (p === 'wl') {
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+      const v = at(x, i), w = at(y, i)
+      if (v !== w) found.push(h.cell(placeKey('wave', k, String(i)), v, w))
+    }
+    return newest(found)
+  }
+
+  if (x.length === 1 && y.length === 1) {
+    cell(k, a, b)
+    return newest(found)
+  }
+
+  cell(k, at(x, 0), at(y, 0))
+
+  /* The name, cancellation, role and Flies tick share addresses,
+     but their history keeps separate values. */
+  const cxParts: Record<string, [number, number]> = {
+    ap: [1, 2], gr: [1, 4], dr: [1, 3],
+    sr: [2, 4], ff: [1, 3], fr: [1, 2],
+  }
+  const cx = cxParts[p]
+  if (cx) {
+    const cancelled = (s: string[]) =>
+      at(s, cx[0]) === '1' ? 'cx:' + at(s, cx[1]).trim() : ''
+    part('cx', k, cancelled(x), cancelled(y))
+  }
+  if (p === 'sr') cell(k.replace(/\.label$/, '.who'), at(x, 1), at(y, 1))
+  if (p === 'fr') {
+    part('role', k, at(x, 4), at(y, 4))
+    const fly = (s: string[]) => at(s, 6) === 'F' ? 'Flies' : 'Standing by'
+    part('fly', k, fly(x), fly(y))
+  }
+  return newest(found)
 }
 /* THE ONE ANSWER TO "WHO MADE THIS PENDING CHANGE, AND WHEN" — for the words and for the order alike, so the two cannot
    disagree. An INPUT's change (its details, its filing, a request's row with its filing) has no cells of its own: it is
@@ -215,27 +805,74 @@ function aboutOnly(it: PendItem): { input: (r: any) => boolean, cell?: (r: any) 
    line that touches this day; a cell change keeps its own cells' newest line (Astra's final read, ASTRA-DP-FINAL-02 —
    a leave filed after publishing named nobody and sorted below older work). The input's id comes from engine/publish.ts
    inputIdOf, the one place a pending item's address is read back to its input. */
-function editRowOf(di: number, it: PendItem) {
-  if (it.face) return faceEdit(it.face)
-  const about = aboutOnly(it)
-  /* (a person's own part, only with the switch on: his own record's line before the shared input's) */
-  for (const id of [it.own && String(inpId(it.own)), inputIdOf(it)]) {
-    if (!id) continue
-    const iso = weekDates(CURWEEK)[di]
-    /* a line about this very change first; else (kept before its details were named) the newest of the input, as ever */
-    for (const fits of about && !it.own ? [about.input, null] : [null]) {
-      let any: any = null
-      for (let i = ELOG.rows.length - 1; i >= 0; i--) {
-        const r = ELOG.rows[i]!; if (!lineNames(r, id) || (fits && !fits(r))) continue
-        if (!iso || rowTouches(r, iso)) return r
-        if (!any) any = r
-      }
-      if (any) return any
-    }
-    /* (a war move re-files the moved days as a new record; its line keeps the record it left too — `iids` — so it is
-       found above by id: Fable FF4, Astra R3-02 — never by guessing from the man, which would borrow an unrelated edit) */
+function editRowOf(
+  di: number, it: PendItem, h: PendingHistory = historyFor(di),
+): Stamp | null {
+  if (it.face) return faceEdit(it.face, h)
+
+  if (it.kind === 'hide') {
+    const key = it.jump[0]?.replace(/^warnline:/, '')
+    return key ? h.get(placeKey('hide', key),
+      it.entry?.to === 'hidden' ? 'h' : '') : null
   }
-  return (about?.cell && lastEdit(it.keys || [], about.cell)) || lastEdit(it.keys || [])
+  if (it.kind === 'oil' || it.kind === 'warn') return null
+
+  const u = it.unit
+  if (!u) {
+    /* The former counting body is available to its tests alone. */
+    const id = inputIdOf(it)
+    if (id) {
+      const iso = weekDates(CURWEEK)[di]
+      for (let i = ELOG.rows.length - 1; i >= 0; i--) {
+        const r = ELOG.rows[i]!
+        if (!lineNames(r, id)) continue
+        if (!iso || rowTouches(r, iso)) return r
+      }
+      return null
+    }
+    return lastEdit(it.keys || [])
+  }
+
+  if (u.aspect === 'who') return personEdit(h, it)
+  if (u.aspect === 'order' || u.aspect === 'line') return listEdit(h, it)
+
+  if (it.pplApart) {
+    const by = inputEdit(h, it, it.was, it.now)
+    const row = u.aspect === 'add' || u.aspect === 'remove'
+      ? structuralEdit(h, u.item, u.aspect === 'add') : null
+    if (by || row) return newest([by, row])
+
+    /* A row-only difference can survive with the input unchanged.
+       A missing detail must never fall back to another input edit. */
+    if (!u.item.startsWith('iu:')) {
+      return newest(u.boxes.map(b => boxEdit(h, b, u.item)))
+    }
+    return null
+  }
+
+  if (u.aspect === 'add' || u.aspect === 'remove') {
+    const row = structuralEdit(h, u.item, u.aspect === 'add')
+    if (u.item.startsWith('note:') && u.aspect === 'add') {
+      return newest([row, ...u.boxes.map(b => boxEdit(h, b, u.item))])
+    }
+    return row
+  }
+
+  /* The red box of an input row may be its own input detail. */
+  if (it.axis === 'input') {
+    const found: Array<ELogRow | null> = []
+    for (const b of u.boxes) {
+      if (!/^gr:.*\.prog$/.test(b.addr)) continue
+      const x = String(b.from || '').split(U), y = String(b.to || '').split(U)
+      const id = y[5] || x[5]
+      if (id && x[2] !== y[2]) {
+        found.push(h.get(placeKey('input', id, 'flag'), y[2] === '1' ? 'on' : 'off'))
+      }
+    }
+    return newest(found)
+  }
+
+  return newest(u.boxes.map(b => boxEdit(h, b, u.item)))
 }
 const whoWhen = (r: any): { who: string; when: string } => r ? { who: elogWho(r), when: elogWhen(r.t) } : { who: '', when: '' }
 /* AN INPUT CHANGED SINCE THE DAY WAS ISSUED ([LEAVE-LATE-PUBLISHED], owner D178 — every member input change after
@@ -371,10 +1008,22 @@ function qualsLine(id: any, f: string) {
 /* WHO CHANGED ONE PRINTED THING, AND WHEN (only with the switch on): a person's marks, the newest Quals line among those that
    changed; the brief setting, whoever last moved it, from the Logic record itself (engine/rules.ts ruleWhoNow — D4293 T7). A
    warning is nobody's: the change that raised it has its own line. */
-function faceEdit(f: FacePart): { t: number, who?: any, pid?: string | null } | null {
+function faceEdit(f: FacePart, h: PendingHistory): Stamp | null {
   if (f.kind === 'brief') return ruleWhoNow().briefLead ?? null
   if (f.kind !== 'person') return null
-  return (f.marks || []).map(m => qualsLine(f.id, m.mark)).reduce((a, b) => !a || (b && b.seq > a.seq) ? b : a, null)
+  const found: Array<ELogRow | null | undefined> = []
+  for (const m of f.marks || []) {
+    const row = h.marks.get(placeKey(f.id, m.mark))
+    const value = typeof m.to === 'boolean'
+      ? m.to ? 'yes' : 'no'
+      : m.to == null || m.to === '' ? '—' : String(m.to)
+    if (row && (row.to === value ||
+      (value === 'no' && row.to === '—'))) found.push(row)
+    else if (!row && BY_POSTING.has(m.mark)) {
+      found.push(h.postings.get(f.id))
+    }
+  }
+  return newest(found)
 }
 /* …AND WHAT ITS LINE SAYS, as drawn on DR5 (D4295): a person with one mark changed is headed by both, with more by himself; the
    brief setting names its flights, the first three and how many more where there are over five, and opens to them all; a
@@ -671,14 +1320,45 @@ function ofContent(di: number, it: PendItem, by: By): Words {
 const olderWords = (it: PendItem) => it.kind === 'move' || it.kind === 'oil' || it.kind === 'warn' || it.kind === 'hide'
   || (!it.pplApart && (it.unit!.aspect === 'add' || it.unit!.aspect === 'remove') && !it.unit!.boxes[0]?.addr.startsWith('dn:'))
   || (it.kind === 'people' && !!it.order)
-function unitWords(di: number, it: PendItem): Words | null {
-  if (it.face) return ofFace(di, it.face, { ...whoWhen(editRowOf(di, it)), jump: false })
-  if (!it.unit || olderWords(it)) return null
-  const edit = editRowOf(di, it), by = { ...(edit || inputIdOf(it) ? whoWhen(edit) : { who: 'earlier', when: '' }), jump: it.jump.length > 0 }
-  const w = it.unit.aspect === 'who' ? ofPerson(di, it, by) : it.pplApart ? ofInput(di, it, by) : ofContent(di, it, by)
-  /* what the day earns is on whichever line it was folded into (D45): nothing else says it. A day that earns nothing keeps who
-     ALL AVAIL stands for all the same, and there the words would be untrue */
-  return it.oilFold && HOOKS.oilEarningDay(di) ? { ...w, ...boxes([...w.lines!, { said: 'what the day earns changes with it' }]) } : w
+function unitWords(
+  di: number, it: PendItem, chosen?: Stamp | null,
+): Words | null {
+  if (!it.unit && !it.face) return null
+  const edit = chosen === undefined ? editRowOf(di, it) : chosen
+  if (it.face) return ofFace(di, it.face, { ...whoWhen(edit), jump: false })
+  if (!it.unit) return null
+
+  const jump = it.jump.length > 0
+  const by = {
+    ...(edit || inputIdOf(it) ? whoWhen(edit) : { who: 'earlier', when: '' }),
+    jump,
+  }
+
+  if (olderWords(it)) {
+    if (it.kind === 'oil' || it.kind === 'warn') return null
+    if (it.kind === 'hide') {
+      const e = it.entry!
+      const x = hidePending(di).find(v => v.entry.addr === e.addr)
+      const nm = x ? x.who.map((id: string) => cs(id)).filter(Boolean).join(', ') : ''
+      const where = x ? `Warning · ${nm}${nm ? ' — ' : ''}${x.msg}` : 'A warning'
+      return {
+        where, from: e.to === 'hidden' ? 'flagged' : 'hidden',
+        to: e.to === 'hidden' ? 'hidden' : 'flagged again',
+        ...whoWhen(edit), jump,
+      }
+    }
+    if (it.kind === 'people' && it.order) {
+      return { where: placeName(it.place || ''), from: '', to: 'order changed', ...by }
+    }
+    /* These older structural wordings do no history search. */
+    return { ...pendItemWords(di, { ...it, unit: undefined }), ...whoWhen(edit) }
+  }
+
+  const w = it.unit.aspect === 'who' ? ofPerson(di, it, by)
+    : it.pplApart ? ofInput(di, it, by) : ofContent(di, it, by)
+  return it.oilFold && HOOKS.oilEarningDay(di)
+    ? { ...w, ...boxes([...w.lines!, { said: 'what the day earns changes with it' }]) }
+    : w
 }
 export function pendItemWords(di: number, it: PendItem): Words {
   const inUnits = unitWords(di, it)
@@ -930,15 +1610,17 @@ const RANK = (it: PendItem) => {
 export const lineHTML = (l: Line) => `<span class="pl-chg">${l.said != null ? escMsg(l.said) : (l.label ? esc(l.label) + ' · ' : '')
   + (l.from ? `<s>${esc(l.from)}</s>` : '') + (l.from && l.to ? ' → ' : '') + (l.to ? `<b>${esc(l.to)}</b>` : '')}</span>`
 export function pendListHTML(di: number): string {
-  /* NEWEST FIRST (the owner's D119, 25 Sep 26 — "Shouldn't the latest change for pending be at the top? Just like
-     history list"): by when each change was last made (the edit record's time); a change the record has no time for
-     ("earlier", what the day earns, a filing) goes below the timed ones, in the day's own order (the old RANK) */
-  const tOf = (it: PendItem) => { const r = editRowOf(di, it); return r ? r.t : -1 }
-  items = dayPendingItems(di).map((x, i) => ({ x, i, t: tOf(x) }))
-    .sort((a, b) => (b.t - a.t) || (RANK(a.x) - RANK(b.x)) || (a.i - b.i)).map(o => o.x)
+  /* Resolve each line once. Its position and its printed time must agree. */
+  const history = historyFor(di)
+  const sorted = dayPendingItems(di).map((x, i) => {
+    const edit = editRowOf(di, x, history)
+    return { x, i, edit, t: edit ? edit.t : -1 }
+  }).sort((a, b) => (b.t - a.t) || (RANK(a.x) - RANK(b.x)) || (a.i - b.i))
+
+  items = sorted.map(o => o.x)
   const n = items.length, seq = nextSeq(di)
   const rows = items.map((it, i) => {
-    let w = pendItemWords(di, it)
+    let w = unitWords(di, it, sorted[i]!.edit) ?? pendItemWords(di, it)
     /* a line about an input with no place of its own goes to the input's row, where this page draws it (drawnRowKeys) —
        a man split out of a shared input to his own record first (`lead`) */
     /* …but never a man taken out of an input with no record of his own left: his row is gone, and the input's own address
@@ -953,12 +1635,14 @@ export function pendListHTML(di: number): string {
       const k = drawnRowKeys(di, it)
       if (k) w = { ...w, jump: true, keys: [...(w.lead || []), ...k] } as Words
     }
-    /* a line that found its own place to go (the crowd behind a placeholder) carries it for the tap */
-    if (w.jump && !(it.jump && it.jump.length) && (w as any).keys) items[i] = { ...it, jump: (w as any).keys }
+    if (w.jump && !(it.jump && it.jump.length) && (w as any).keys) {
+      items[i] = { ...it, jump: (w as any).keys }
+    }
     const chg = w.lines ? w.lines.map(lineHTML).join('') : w.from || w.to
       ? `<span class="pl-chg">${w.from ? `<s>${esc(w.from)}</s>` : ''}${w.from && w.to ? ' → ' : ''}${w.to ? `<b>${esc(w.to)}</b>` : ''}</span>` : ''
-    const who = w.who ? `<span class="pl-who">${esc(w.who)}${w.when ? `<br>${esc(w.when)}` : ''}</span>` : '<span class="pl-who"></span>'
-    /* a shared input's line names its people under it, A to Z (D736; the changes window's `cw-names` is its twin) */
+    const who = w.who
+      ? `<span class="pl-who">${esc(w.who)}${w.when ? `<br>${esc(w.when)}` : ''}</span>`
+      : '<span class="pl-who"></span>'
     const ppl: string[] | undefined = (w as any).names
     const body = `<span class="pl-where">${esc(w.where)}</span>${who}${ppl && ppl.length ? `<span class="pl-names">${esc(ppl.join(', '))}</span>` : ''}${chg}`
     const rows: CrowdRow[] | undefined = (w as any).rows
@@ -970,8 +1654,6 @@ export function pendListHTML(di: number): string {
           + `${r.note ? `<span class="pl-note">${esc(r.note)}</span>` : ''}</button>`).join('')
         + `</div>`
     }
-    /* a line that shortens a list opens to the whole of it (DR5, brief-long): the browser's own fold, so it needs no click
-       handler. (tabindex: the Board's round of Tab knows a stop by it — ui/boardescape.ts) */
     if (w.all) return `<details class="pl-item still pl-more"><summary tabindex="0">${body}</summary><span class="pl-all"><b>${esc(w.all.head)}</b><span>${w.all.names.map(esc).join(' · ')}</span></span></details>`
     return w.jump
       ? `<button class="pl-item" data-plix="${i}" title="Go to this change">${body}</button>`

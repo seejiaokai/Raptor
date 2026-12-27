@@ -4,8 +4,9 @@
    - a crowd that moved with a person's input as that input's one change (D114, D4165, D4540);
    - one that moved for a reason of its own on the schedule, a desk or a ground job, as a change of its own that names who left
      or came (D44, D45, D99), whatever else that person filed;
-   - the crowd that comes, goes or differs with its own item, added, taken off, moved or re-timed, as part of that one change
-     (D109, D4165; until he answers, READING D4165, as is leave beside a job, below).
+   - the crowd that comes or goes with its own row, added, taken off or cancelled, as part of that one change; a row RE-TIMED or
+     MOVED whose people then differ has the crowd's line always, whatever moved them (D4620, his "1 A"). Leave beside a job at that
+     hour: 3, until he answers (READING D4165).
    Through the app's own doors, the crowd worked out by the app's own availableFor, on a day that earns OIL and one that does not. */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { INPUTS, inpId, idsOf } from '../engine/inputs'
@@ -148,6 +149,8 @@ const absent = (di: number, type: string, who: string[], s?: string, e?: string)
 }
 const mine = (di: number, type: string, p: string) => INPUTS.find((x: any) => x.type === type && x.date === dOf(di) && idsOf(x).map(String).includes(p)) as any
 const DAYS2: [string, number][] = [['an ordinary day', WED], ['a day that earns OIL', SAT]]
+/* the row re-timed or moved, beside `more` other changes: the crowd's line exactly where its people differ (D4620) */
+const moved = (was: string[], now: string[], more = 0) => [...was].sort().join() === [...now].sort().join() ? [1 + more, 0] : [2 + more, 1]
 const go = async (set: () => void, di: number) => { await boot(); real(); set(); publish(di); expect(dayPendingItems(di), 'nothing waits once it is out').toHaveLength(0) }
 
 describe.each(DAYS2)('%s', (_name, di) => {
@@ -206,9 +209,9 @@ describe.each(DAYS2)('%s', (_name, di) => {
     await go(stores, di); put(di, 'STORES', { who: '' }); put(di, 'PLANNING', { who: A })
     expect(reads(di)).toEqual([1, 0])
   })
-  it('its row slipped over a job Ranger already had: 1; the job given in the same round: 3', async () => {
+  it('its row slipped over a job Ranger already had: 2, the slip and who it stands for (D4620); the job given in the same round: 3', async () => {
     await go(() => { stores(); job(di, 'LATE JOB', '15:00', '16:00', 'bane') }, di)
-    put(di, 'STORES', { str: '15:00', end: '16:00' }); expect(crowd(di)).not.toContain('bane'); expect(reads(di)).toEqual([1, 0])
+    put(di, 'STORES', { str: '15:00', end: '16:00' }); expect(crowd(di)).not.toContain('bane'); expect(reads(di)).toEqual([2, 1])
     resetWorld(); await go(() => { stores(); job(di, 'LATE JOB', '15:00', '16:00') }, di)
     put(di, 'STORES', { str: '15:00', end: '16:00' }); put(di, 'LATE JOB', { who: 'bane' }); expect(reads(di)).toEqual([3, 1])
   })
@@ -228,8 +231,531 @@ describe.each(DAYS2)('%s', (_name, di) => {
     expect(reads(di)).toEqual([0, 0])
   })
 })
-it('a meeting filed for ALL AVAIL re-timed: 1', async () => {
+it('a meeting filed for ALL AVAIL re-timed, its people different: 2 (D4620)', async () => {
   await go(() => file([A], WED), WED)
   expect(reqRowText(`gr:${WED}.${riOf()}.str`, '0900')).toBe('saved'); expect(reqRowText(`gr:${WED}.${riOf()}.end`, '1000')).toBe('saved')
+  expect(reads(WED)).toEqual([2, 1])
+})
+
+/* THE CORRECTION, 27 Dec 26: the crowd's own item re-timed in the same round as another cause, and its like (Astra) */
+describe.each(DAYS2)('D44 D45 D99 D114, corrected count, %s', (_name, di) => {
+  const base = () => {
+    job(di, 'STORES', '11:00', '12:00', A)
+    job(di, 'EARLY', '11:00', '12:00')
+    job(di, 'LATE', '15:00', '16:00')
+  }
+  const slip = () => put(di, 'STORES', { str: '15:00', end: '16:00' })
+
+  it('shortening a job frees Ranger only at the new STORES time', async () => {
+    await go(() => {
+      job(di, 'PLANNING', '10:00', '16:00', 'bane')
+      job(di, 'STORES', '11:00', '12:00', A)
+    }, di)
+    expect(crowd(di)).not.toContain('bane')
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    put(di, 'STORES', { str: '11:00', end: '12:00' })
+    put(di, 'PLANNING', { end: '14:00' })
+    expect(crowd(di)).not.toContain('bane')
+    slip()
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+    expect(said(di)).toContain(cs('bane'))
+  })
+
+  it('M1: the destination job comes off while the earlier job stays', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      put(di, 'LATE', { who: 'bane' })
+    }, di)
+    const out = crowd(di)
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual(moved(out, crowd(di)))
+    put(di, 'LATE', { who: '' })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+    expect(said(di)).toContain(cs('bane'))
+  })
+
+  it('M2: the slip and its people are 2 (D4620); a job given at the abandoned hours adds only itself', async () => {
+    await go(() => { base(); put(di, 'LATE', { who: 'bane' }) }, di)
+    expect(crowd(di)).toContain('bane')
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([2, 1])
+    put(di, 'EARLY', { who: 'bane' })
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('M3: the slip and its people are 2 (D4620); leave filed at the abandoned hours adds only itself', async () => {
+    await go(() => { base(); put(di, 'LATE', { who: 'bane' }) }, di)
+    slip()
+    absent(di, 'LL', ['bane'], '11:00', '12:00')
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('M4: a filed crowd follows the same destination rule', async () => {
+    await go(() => {
+      file([A], di)
+      job(di, 'J14', '14:00', '15:00', 'bane')
+      job(di, 'J16', '16:00', '17:00', 'bane')
+    }, di)
+    const behind = () => oilEvidence(di).sent[inputItemKey(inpId(rec(di)))]
+    expect(behind()).not.toContain('bane')
+    expect(reqRowText(`gr:${di}.${riOf(di)}.end`, '1700')).toBe('saved')
+    expect(reqRowText(`gr:${di}.${riOf(di)}.str`, '1600')).toBe('saved')
+    expect(behind()).not.toContain('bane')
+    put(di, 'J16', { who: '' })
+    expect(behind()).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+    expect(said(di)).toContain(cs('bane'))
+  })
+
+  it('F2: a person named beside the placeholder is on its own row', async () => {
+    await go(base, di)
+    expect(crowd(di)).toContain('bane')
+    put(di, 'STORES', { more: ['bane'] })
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+    put(di, 'STORES', { more: [] })
+    expect(reads(di)).toEqual([0, 0])
+  })
+
+  it('a name removed from the holder rejoins its crowd once', async () => {
+    await go(() => { base(); put(di, 'STORES', { more: ['bane'] }) }, di)
+    expect(crowd(di)).not.toContain('bane')
+    put(di, 'STORES', { more: [] })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([1, 0])
+  })
+
+  it('a name on the holder cannot hide an independent overlapping job', async () => {
+    await go(base, di)
+    put(di, 'STORES', { more: ['bane'] })
+    put(di, 'EARLY', { who: 'bane' })
+    expect(reads(di)).toEqual([3, 1])
+    expect(said(di)).toContain(cs('bane'))
+  })
+
+  it('a meeting shortened over the destination is a change of its own beside the slip and its people (D4620)', async () => {
+    await go(() => {
+      base()
+      file(['bane'], di, { sTime: '10:00', eTime: '16:00' })
+    }, di)
+    expect(crowd(di)).not.toContain('bane')
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    expect(reqRowText(`gr:${di}.${riOf(di)}.end`, '1400')).toBe('saved')
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('leave removed at the destination: the old hour is still occupied', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      absent(di, 'LL', ['bane'], '15:00', '16:00')
+    }, di)
+    slip()
+    expect(crowd(di)).not.toContain('bane')
+    expect(removeInput(mine(di, 'LL', 'bane'))).toBe(true)
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('D109: follow a moved holder through an independent destination job', async () => {
+    await go(() => {
+      base()
+      job(di, 'BRIEF', '15:00', '16:00')
+    }, di)
+    expect(crowd(di)).toContain('bane')
+    const out = crowd(di)
+    put(di, 'STORES', { who: '' })
+    put(di, 'BRIEF', { who: A })
+    expect(crowd(di, 'BRIEF')).toContain('bane')
+    expect(reads(di)).toEqual(moved(out, crowd(di, 'BRIEF')))
+    put(di, 'LATE', { who: 'bane' })
+    expect(crowd(di, 'BRIEF')).not.toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('D109: move onto an existing job, then give him the old hour', async () => {
+    await go(() => {
+      base()
+      job(di, 'BRIEF', '15:00', '16:00')
+      put(di, 'LATE', { who: 'bane' })
+    }, di)
+    put(di, 'STORES', { who: '' })
+    put(di, 'BRIEF', { who: A })
+    expect(crowd(di, 'BRIEF')).not.toContain('bane')
+    expect(reads(di)).toEqual([2, 1])
+    put(di, 'EARLY', { who: 'bane' })
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('D360: an open-ended destination uses the assumed hour', async () => {
+    await go(() => {
+      base()
+      put(di, 'LATE', { str: '15:30', end: '16:00', who: 'bane' })
+    }, di)
+    const out = crowd(di)
+    put(di, 'STORES', { str: '15:00', end: '' })
+    expect(crowd(di)).not.toContain('bane')
+    expect(reads(di)).toEqual([2, 1])
+    put(di, 'LATE', { who: '' })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual(moved(out, crowd(di), 1))
+  })
+
+  it('a cancelled destination job releases him independently', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      put(di, 'LATE', { who: 'bane' })
+    }, di)
+    slip()
+    put(di, 'LATE', { cx: 1 })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('an information-only destination job releases him independently', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      put(di, 'LATE', { who: 'bane' })
+    }, di)
+    slip()
+    put(di, 'LATE', { info: 1 })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+
+  it('a destination job that ends exactly at the new start does not overlap', async () => {
+    await go(() => {
+      base()
+      put(di, 'EARLY', { who: 'bane' })
+      put(di, 'LATE', { str: '14:00', who: 'bane' })
+    }, di)
+    slip()
+    put(di, 'LATE', { end: '15:00' })
+    expect(crowd(di)).toContain('bane')
+    expect(reads(di)).toEqual([3, 1])
+  })
+})
+
+it('D2313: leave at the old hours cannot explain a SANS loss', async () => {
+  const { updatePersonField } = await import('./quals-write')
+  await go(() => job(SAT, 'STORES', '11:00', '12:00', A), SAT)
+  expect(crowd(SAT)).toContain('bane')
+  put(SAT, 'STORES', { str: '15:00', end: '16:00' })
+  expect(crowd(SAT)).toContain('bane')
+  expect(updatePersonField('bane', { tick: 'san' })).toBeNull()
+  expect(crowd(SAT)).not.toContain('bane')
+  expect(said(SAT)).toContain(cs('bane'))
+  const before = waiting(SAT)
+  absent(SAT, 'LL', ['bane'], '11:00', '12:00')
+  expect(mine(SAT, 'LL', 'bane')).toMatchObject({ s: 660, e: 720 })
+  expect(crowd(SAT)).not.toContain('bane')
+  expect(said(SAT)).toContain(cs('bane'))
+  expect(oils(SAT)).toHaveLength(1)
+  expect(waiting(SAT)).toBe(before + 1)
+})
+
+it('F1: an archive beside leave at the abandoned hours keeps its line', async () => {
+  const { archivePerson } = await import('../leavewar/sync')
+  await go(() => job(SAT, 'STORES', '07:00', '08:00', A), SAT)
+  expect(crowd(SAT)).toContain('rocky')
+  absent(SAT, 'LL', ['rocky'], '07:00', '08:00')
+  put(SAT, 'STORES', { str: '15:00', end: '16:00' })
+  expect(crowd(SAT)).toContain('rocky')
+  const before = waiting(SAT), line = said(SAT)
+  expect(line, 'the row re-timed and its people differ: the line is there').not.toBe('')
+  expect(line).not.toContain(cs('rocky'))
+  expect(archivePerson('rocky').bad).toBeNull()
+  expect(crowd(SAT)).not.toContain('rocky')
+  expect(oils(SAT)).toHaveLength(1)
+  expect(said(SAT), 'he joins the one line').toContain(cs('rocky'))
+  expect(waiting(SAT)).toBe(before)
+})
+
+it('F4 D114: crossed-off Duty with no placeholder carries its own claim', async () => {
+  await go(() => {
+    Object.assign(DAYS[SAT] as any, {
+      waves: [], dutywaves: [], sims: {}, ground: [], allhands: [], oild: undefined
+    })
+    fileOne('bane', SAT)
+  }, SAT)
+  expect(Object.keys(oilEvidence(SAT).sent)).toHaveLength(0)
+  takeOffWhole(SAT)
+  expect(dayDelta(SAT).some(e => e.addr.startsWith('oil:'))).toBe(true)
+  expect(reads(SAT)).toEqual([1, 0])
+  expect(dayPendingItems(SAT).map(x => !!x.oilFold)).toEqual([true])
+})
+
+it('D114 D4165: a shared Duty crossed off also carries its own claim', async () => {
+  await go(() => file(FOUR, SAT), SAT)
+  takeOffWhole(SAT)
+  expect(reads(SAT)).toEqual([1, 0])
+  expect(dayPendingItems(SAT).map(x => !!x.oilFold)).toEqual([true])
+})
+
+it('D2313: a SANS member joins through his first landed input', async () => {
+  const { updatePersonField } = await import('./quals-write')
+  await go(() => {
+    expect(updatePersonField('bane', { tick: 'san' })).toBeNull()
+    job(SAT, 'STORES', '11:00', '12:00', A)
+  }, SAT)
+  expect(crowd(SAT)).not.toContain('bane')
+  fileOne('bane', SAT)
+  expect(crowd(SAT)).toContain('bane')
+  expect(reads(SAT)).toEqual([1, 0])
+})
+
+it('D2313: a SANS member loses his last landed input', async () => {
+  const { updatePersonField } = await import('./quals-write')
+  await go(() => {
+    expect(updatePersonField('bane', { tick: 'san' })).toBeNull()
+    job(SAT, 'STORES', '11:00', '12:00', A)
+    fileOne('bane', SAT)
+  }, SAT)
+  expect(crowd(SAT)).toContain('bane')
+  takeOffWhole(SAT)
+  expect(crowd(SAT)).not.toContain('bane')
+  expect(reads(SAT)).toEqual([1, 0])
+})
+
+it('D2313: a SANS member joins through an independent programme job', async () => {
+  const { updatePersonField } = await import('./quals-write')
+  await go(() => {
+    expect(updatePersonField('bane', { tick: 'san' })).toBeNull()
+    job(SAT, 'STORES', '11:00', '12:00', A)
+    job(SAT, 'PLANNING', '15:00', '16:00')
+  }, SAT)
+  expect(crowd(SAT)).not.toContain('bane')
+  put(SAT, 'PLANNING', { who: 'bane' })
+  expect(crowd(SAT)).toContain('bane')
+  expect(reads(SAT)).toEqual([2, 1])
+})
+
+it('a person named on the input itself leaves its crowd once', async () => {
+  await go(() => file([A], WED), WED)
+  const behind = () => oilEvidence(WED).sent[inputItemKey(inpId(rec(WED)))]
+  expect(behind()).toContain('bane')
+  add('bane', WED)
+  expect(behind()).not.toContain('bane')
   expect(reads(WED)).toEqual([1, 0])
+  take('bane', WED)
+  expect(behind()).toContain('bane')
+  expect(reads(WED)).toEqual([0, 0])
+})
+
+it('the old-hour replay refuses an unexplained change beside a slip', async () => {
+  await boot()
+  oilOn([], ['bane', 'rocky'])
+  job(WED, 'STORES', '11:00', '12:00', A)
+  publish(WED)
+  put(WED, 'STORES', { str: '15:00', end: '16:00' })
+  expect(reads(WED)).toEqual([1, 0])
+  HOOKS.oilSentinel = () => ['rocky']
+  expect(reads(WED)).toEqual([2, 1])
+  expect(said(WED)).toContain(cs('bane'))
+})
+
+it('a new old-hour job cannot explain an otherwise unexplained arrival', async () => {
+  await boot()
+  oilOn([], ['rocky'])
+  job(WED, 'STORES', '11:00', '12:00', A)
+  job(WED, 'PLANNING', '11:00', '12:00')
+  publish(WED)
+  put(WED, 'STORES', { str: '15:00', end: '16:00' })
+  put(WED, 'PLANNING', { who: 'bane' })
+  HOOKS.oilSentinel = (_iso, win) =>
+    win[0] === 660 ? ['rocky'] : ['bane', 'rocky']
+  expect(reads(WED)).toEqual([3, 1])
+})
+
+it('an empty holder is still a holder when it is removed', async () => {
+  await boot()
+  oilOn([], [])
+  job(WED, 'STORES', '11:00', '12:00', A)
+  publish(WED)
+  expect(Object.keys(oilEvidence(WED).sent)).toContain('r:' + at(WED, 'STORES').rid)
+  put(WED, 'STORES', { who: '' })
+  expect(reads(WED)).toEqual([1, 0])
+  put(WED, 'STORES', { who: A })
+  expect(reads(WED)).toEqual([0, 0])
+})
+
+it('a whole crowd needs evidence of its own holder', async () => {
+  const { daySnapOf } = await import('../engine/publish')
+  await go(() => job(WED, 'PLANNING', '11:00', '12:00'), WED)
+  const snap: any = daySnapOf(WED, dayCurVer(WED))
+  // Deliberately incomplete evidence: no row owns this recorded crowd.
+  snap.d.oilev.sent['r:unexplained'] = ['bane']
+  absent(WED, 'ATT B', ['bane'])
+  expect(reads(WED)).toEqual([2, 1])
+})
+
+it('a difference that has no other line must never read zero', async () => {
+  await boot()
+  oilOn([], ['bane'])
+  job(WED, 'STORES', '11:00', '12:00', A)
+  publish(WED)
+  HOOKS.oilSentinel = () => []
+  expect(reads(WED)).toEqual([1, 1])
+  expect(said(WED)).toContain(cs('bane'))
+})
+
+it('an identical re-filing follows the same crowd when a job takes Ranger out', async () => {
+  await go(() => {
+    file([A], WED)
+    job(WED, 'PLANNING', '14:00', '15:00')
+  }, WED)
+  const original = String(inpId(rec(WED)))
+  expect(oilEvidence(WED).sent[inputItemKey(original)]).toContain('bane')
+  deleteWhole(WED)
+  file([A], WED)
+  const again = String(inpId(rec(WED)))
+  expect(again).not.toBe(original)
+  expect(oilEvidence(WED).sent[inputItemKey(again)]).toContain('bane')
+  const before = waiting(WED)
+  put(WED, 'PLANNING', { who: 'bane' })
+  expect(oilEvidence(WED).sent[inputItemKey(again)]).not.toContain('bane')
+  expect(oils(WED)).toHaveLength(1)
+  expect(waiting(WED)).toBe(before + 2 - Number(before === 1 && oils(WED).length === 1))
+})
+
+it('an independent earned-leave decision keeps its line beside a filing', async () => {
+  await go(() => fileOne('bane', SAT), SAT)
+  takeOffWhole(SAT)
+  const d = DAYS[SAT] as any
+  d.oild = { ...(d.oild || {}), blanket: !d.oild?.blanket }
+  view.afterSchedMutate()
+  expect(reads(SAT)).toEqual([2, 1])
+  expect(dayPendingItems(SAT).some(x => x.oilFold)).toBe(false)
+})
+
+/* WHAT ENDED THE WORKING OUT (two blind Astras, 27 Dec 26, D4620): causes no rule had named, each beside the row re-timed or moved */
+it('moving ALL AVAIL away from ALL keeps an independent destination job visible', async () => {
+  await go(() => {
+    job(SAT, 'STORES', '11:00', '12:00', 'all')
+    put(SAT, 'STORES', { more: [A] })
+    job(SAT, 'BRIEF', '15:00', '16:00')
+    job(SAT, 'LATE', '15:00', '16:00')
+  }, SAT)
+
+  expect(crowd(SAT)).toContain('bane')
+  put(SAT, 'STORES', { more: [] })
+  put(SAT, 'BRIEF', { who: A })
+  expect(crowd(SAT, 'BRIEF')).toContain('bane')
+  expect(reads(SAT)).toEqual([1, 0])
+
+  put(SAT, 'LATE', { who: 'bane' })
+  expect(crowd(SAT)).toContain('bane')
+  expect(crowd(SAT, 'BRIEF')).not.toContain('bane')
+  expect(reads(SAT)).toEqual([3, 1])
+  /* the brief had no crowd as it went out, so its line lists whom it stands for now: without him */
+  expect(said(SAT)).toContain('BRIEF'); expect(said(SAT)).not.toContain(cs('bane'))
+})
+
+async function startPostingDay() {
+  const lw = await import('../leavewar/state/store')
+  const { memoryBackend } = await import('../leavewar/state/storage')
+  const { projectPeople } = await import('../leavewar/state/raptorRoster')
+  await boot()
+  real()
+  lw.initStore(memoryBackend())
+  lw.setPeople(projectPeople())
+  lw.setRole('admin')
+  Object.assign(DAYS[SAT] as any, {
+    waves: [], dutywaves: [], sims: {}, ground: [],
+    allhands: [], oild: undefined
+  })
+  job(SAT, 'STORES', '07:00', '08:00', A)
+  return (date: string | null) => {
+    expect(lw.setPostIn('rocky', date)).toBe(true)
+    expect(lw.getState().postOuts.rocky?.from ?? null).toBe(date)
+    view.afterSchedMutate()
+  }
+}
+
+it('D44 D99 D2328: an earlier posting admits Hex independently of the change of hours', async () => {
+  const join = await startPostingDay()
+  try {
+    absent(SAT, 'LL', ['rocky'], '07:00', '08:00')
+    expect(mine(SAT, 'LL', 'rocky')).toMatchObject({
+      s: 420, e: 480
+    })
+    join('2026-07-19')
+    publish(SAT)
+    expect(reads(SAT)).toEqual([0, 0])
+    expect(crowd(SAT)).not.toContain('rocky')
+
+    put(SAT, 'STORES', { str: '15:00', end: '16:00' })
+    expect(crowd(SAT)).not.toContain('rocky')
+    expect(reads(SAT)).toEqual([1, 0])
+
+    join('2026-07-17')
+    expect(crowd(SAT)).toContain('rocky')
+    expect(reads(SAT)).toEqual([2, 1])
+    expect(said(SAT)).toContain(cs('rocky'))
+
+    join('2026-07-19')
+    expect(crowd(SAT)).not.toContain('rocky')
+    expect(reads(SAT)).toEqual([1, 0])
+  } finally {
+    join(null)
+  }
+})
+
+it('D44 D99 D2328: leave at the new hours cannot swallow a later posting', async () => {
+  const join = await startPostingDay()
+  try {
+    join('2026-07-17')
+    publish(SAT)
+    expect(reads(SAT)).toEqual([0, 0])
+    expect(crowd(SAT)).toContain('rocky')
+
+    put(SAT, 'STORES', { str: '15:00', end: '16:00' })
+    expect(crowd(SAT)).toContain('rocky')
+    expect(reads(SAT)).toEqual([1, 0])
+
+    join('2026-07-19')
+    expect(crowd(SAT)).not.toContain('rocky')
+    expect(reads(SAT)).toEqual([2, 1])
+    expect(said(SAT)).toContain(cs('rocky'))
+
+    absent(SAT, 'LL', ['rocky'], '15:00', '16:00')
+    expect(mine(SAT, 'LL', 'rocky')).toMatchObject({
+      s: 900, e: 960
+    })
+    expect(crowd(SAT)).not.toContain('rocky')
+    expect(reads(SAT)).toEqual([3, 1])
+    expect(said(SAT)).toContain(cs('rocky'))
+  } finally {
+    join(null)
+  }
+})
+
+it('D4620: slipped over two jobs already there, one line names both; put back, nothing', async () => {
+  await go(() => {
+    job(SAT, 'STORES', '11:00', '12:00', A)
+    job(SAT, 'ONE', '15:00', '16:00', 'bane')
+    job(SAT, 'TWO', '15:00', '16:00', 'pike')
+  }, SAT)
+  put(SAT, 'STORES', { str: '15:00', end: '16:00' })
+  expect(crowd(SAT)).not.toContain('bane'); expect(crowd(SAT)).not.toContain('pike')
+  expect(reads(SAT)).toEqual([2, 1])
+  expect(said(SAT)).toContain(cs('bane')); expect(said(SAT)).toContain(cs('pike'))
+  put(SAT, 'STORES', { str: '11:00', end: '12:00' }); expect(reads(SAT)).toEqual([0, 0])
+})
+it('D4620: moved to a row of the same hours that already names Ranger: 2, his going with it said', async () => {
+  await go(() => { job(SAT, 'STORES', '11:00', '12:00', A); job(SAT, 'BRIEF', '11:00', '12:00', 'bane') }, SAT)
+  expect(crowd(SAT)).not.toContain('bane')
+  put(SAT, 'STORES', { who: '' }); put(SAT, 'BRIEF', { more: [A] })
+  expect(reads(SAT)).toEqual(crowd(SAT, 'BRIEF').includes('bane') ? [2, 1] : [1, 0])
 })

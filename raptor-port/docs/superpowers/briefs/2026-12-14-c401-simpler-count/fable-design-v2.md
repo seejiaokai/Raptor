@@ -1,4 +1,4 @@
-# A simpler "N new" count — design v2 for his D4029 (a fresh Fable 5.2 helper, chat 401, 14 Dec 26)
+# A simpler "N new" count — design v2 for his D4616 (a fresh Fable 5.2 helper, chat 401, 14 Dec 26)
 
 Revision round 1, after two blind red-team reads (`D:/raptor-work/401/redteam/opus.md`, 10 findings; `astra.md`, 16).
 Read-only: nothing run, nothing edited. Beyond v1's reading I opened `engine/editlog.ts logEdit` / `logAction`, the
@@ -169,7 +169,7 @@ Taken out, against today's count:
 | D3956 — the agent's reading: every unseen change to one input's details is one | Kept, as a reading; a man into or out of it counts one each (D736) | SAME |
 | D3957 — a day someone else published: "1 new" | The same, the four signatures before it included | SAME |
 | D3957 — the agent's reading: changes before the publish still count across it | The same | SAME |
-| D4028 — opening marks seen | Built on it; its reading for the week is Q7 | SAME |
+| D4615 — opening marks seen | Built on it; its reading for the week is Q7 | SAME |
 | D3465 | The same | SAME |
 
 **Of the 16 rulings (D3465 included), 14 read the same in every clause; 2 read differently in one clause each**
@@ -196,7 +196,7 @@ Ranger's meeting. Saber, without opening the window, moves the meeting to Thursd
 
 ## 5. "Mark all as seen", and the questions
 
-**The button: recommend it goes.** The deciding case: Saber taps Tuesday's "3 new"; D4028 marks the three seen as
+**The button: recommend it goes.** The deciding case: Saber taps Tuesday's "3 new"; D4615 marks the three seen as
 the window opens, so nothing is left for the button. A change arriving while the window is open (possible only after
 the database step) is listed with its NEW tag and marked seen as it is listed — the window is showing it to her.
 
@@ -232,7 +232,7 @@ reverses it); a swap (2); two drags making one move (1); a template (one line, "
 - **A (recommended):** they stay until you close the window, so the schedule still shows what the list is about.
 - B: they go the moment it opens, with the heading's count.
 
-**Q7. To confirm a recorded reading of your D4028:** the clock at the top opens the whole week, so that one tap
+**Q7. To confirm a recorded reading of your D4615:** the clock at the top opens the whole week, so that one tap
 marks the whole week seen and Tuesday to Friday lose their "N new".
 *When:* Monday morning, taking over a week Hex planned.
 - **A (recommended):** confirmed — one rule: what the window listed is seen.
@@ -246,7 +246,7 @@ marks the whole week seen and Tuesday to Friday lose their "N new".
 ## 6. The cases a picture must show
 
 **Set-up.** A built app at `/` (not `?fresh=1`). Sign in `ad` / `a` (Saber); Admin → Users: add a second admin,
-Hex. A week with no day published. **Before each case** (D4028 is not built): as Saber, open the week's changes
+Hex. A week with no day published. **Before each case** (D4615 is not built): as Saber, open the week's changes
 window, press "✓ Mark all as seen", close it, and check every day's heading shows no "N new"; sign out. Hex signs in,
 does the steps (any Undo before signing out), signs out. Saber signs in; picture the heading, the window opened from
 it, and — after "Mark all as seen", labelled on the picture as "what opening will do" — the heading again. Where v2's

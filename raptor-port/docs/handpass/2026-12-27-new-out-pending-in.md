@@ -19,43 +19,43 @@
 
 | Ruling | In the app's words | Carried by | Result |
 |---|---|---|---|
-| D4585 | Nothing of "new" anywhere; all else in the window stays | | |
-| D4290, D4585 | "N pending" opens "To go out"; every clock opens "All changes" | | |
-| D3501, D3959, D3964 | One place in the heading: "N pending", else the clock; View-only's issued face the clock alone | | |
-| D3960, D4585 | The ⓘ panel shows no count on a day with nothing waiting | | |
-| D4572 | A cancelled row under its own name | | |
-| D4204, D4293 | "Affects schedule · Everything", its number, kept until close | | |
-| D4165, D4197, D4210, D4293 | Whole items 1; times 1 together; words and marks 1 together; in-time and traffic lines each | | |
-| D4166, D4308, D109 | A replacement 1, a swap 2, two different places 2, a move 1 | | |
-| D4167 | A plan switch, a template, a saved version: each difference; Sort all once a list | | |
-| D4309, D4531, D4532 | In-time lines matched wherever they stand in their list | | |
-| D4205, D4208 | What the day prints: 1 a person, 1 for the brief setting, 1 a kept warning | | |
-| D4540 | One person's own hours on a shared input: 1, on his line | | |
-| D4192, D4296, D4292 | Sign-offs, publishing, its Undo and a withdrawal add nothing | | |
-| D4206, D4207 | An amendment issued before keeps its number | | |
+| D4585 | Nothing of "new" anywhere; all else in the window stays | B1, B7 | PASS |
+| D4290, D4585 | "N pending" opens "To go out"; every clock opens "All changes" | B2 | PASS |
+| D3501, D3959, D3964 | One place in the heading: "N pending", else the clock; View-only's issued face the clock alone | B2, B4 | PASS |
+| D3960, D4585 | The ⓘ panel shows no count on a day with nothing waiting | B4 | PASS |
+| D4572 | A cancelled row under its own name | A4 | PASS |
+| D4204, D4293 | "Affects schedule · Everything", its number, kept until close | B2, B8 | PASS |
+| D4165, D4197, D4210, D4293 | Whole items 1; times 1 together; words and marks 1 together; in-time and traffic lines each | A1, A2, A4, A5 | PASS |
+| D4166, D4308, D109 | A replacement 1, a swap 2, two different places 2, a move 1 | A3 | PASS |
+| D4167 | A plan switch, a template, a saved version: each difference; Sort all once a list | A6 | PASS |
+| D4309, D4531, D4532 | In-time lines matched wherever they stand in their list | A5 | PASS |
+| D4205, D4208 | What the day prints: 1 a person, 1 for the brief setting, 1 a kept warning | A9; a kept warning: B6 | PASS |
+| D4540 | One person's own hours on a shared input: 1, on his line | A8 | PASS |
+| D4192, D4296, D4292 | Sign-offs, publishing, its Undo and a withdrawal add nothing | B5 | PASS |
+| D4206, D4207 | An amendment issued before keeps its number | B7 | PASS |
 
 ## Roll-call: every place that shows the count, the clock or the window
 
 | Place | Must show | Must not show | Works there | What else is drawn there | Walked |
 |---|---|---|---|---|---|
-| Edit Schedule's day heading, PC and phone | "N pending" on a published day, else the clock once the day has a history line | "N new", a gold dot | | | |
-| The Scheduler Board's heading | the same | the same | | | |
-| View-only Sched, Working draft face | the same | the same | | | |
-| View-only Sched, issued face | the clock alone | any count | | | |
-| A look at an older version, a saved plan, the next-week preview | as before: no count, no clock | "new" | | | |
-| ⓘ Day details | "N unpublished edits" where some wait, else nothing | "N new" | | | |
-| Edit Schedule's top clock and the week tab | a plain clock, admins only | a number | | | |
-| The Board's own History button | a plain clock | | | | |
-| The changes window: its tabs, day picker, foot, phone bar | "All changes"; "To go out" on a published day | "New to you", "Mark all as seen", NEW, dots on the days | | | |
-| "To go out": tab, heading, lines | the one number, a line a change | | | | |
-| The line of amendments ("To sign", "To publish") | unchanged | | | | |
-| The Amendments panel (Edit Schedule's right side) | the same number, by kind | | | | |
-| The publish message, "Discard N edits", the plan-switch message | the same number | | | | |
-| The amendment's stored number, after a reload | the number when it went out | | | | |
-| A changed puck on a draft day | no corner tag | OG | | | |
-| A changed puck on a published day | its AL tag | OG | | | |
-| The History bubble | gold dots: who changed each detail | | | | |
-| Help, the bell, Logic, print, the app's own words | nothing of "new to you" | | | | |
+| Edit Schedule's day heading, PC and phone | "N pending" on a published day, else the clock once the day has a history line | "N new", a gold dot | opens "To go out" | the four names, "To sign" | A0, B1, B2 |
+| The Scheduler Board's heading | the same | the same | the same | the same | A0, B2 |
+| View-only Sched, Working draft face | the same | the same | the same | the issued face beside it | B3, B4 |
+| View-only Sched, issued face | the clock alone | any count | the clock opens "All changes" | the Signed line | B4 |
+| A look at an older version, a saved plan, the next-week preview | as before: no count, no clock | "new" | nothing to press | the look banner | B4 (F3: the Board shows no count there, live the same) |
+| ⓘ Day details | "N unpublished edits" where some wait, else nothing | "N new" | read only | the day's facts | B4, B5 |
+| Edit Schedule's top clock and the week tab | a plain clock, admins only | a number | opens the week | the bell, Undo, Redo | B2 |
+| The Board's own History button | a plain clock | nothing named | opens the day | nothing else | B2 |
+| The changes window: its tabs, day picker, foot, phone bar | "All changes"; "To go out" on a published day | "New to you", "Mark all as seen", NEW, dots on the days | tabs, day picker, Hide, Show | nothing else | B1, B2 |
+| "To go out": tab, heading, lines | the one number, a line a change | nothing named | each line lands on its place | who and when | B3 (F1, F2 lead nowhere, live the same), the press |
+| The line of amendments ("To sign", "To publish") | unchanged | nothing named | read only | nothing else | B5 |
+| The Amendments panel (Edit Schedule's right side) | the same number, by kind | nothing named | read only | nothing else | A0 to A9, on the PC |
+| The publish message, "Discard N edits", the plan-switch message | the same number | nothing named | read only | nothing else | A6, B5, B6 |
+| The amendment's stored number, after a reload | the number when it went out | nothing named | read only | nothing else | A0, B5, B7 |
+| A changed puck on a draft day | no corner tag | OG | read only | nothing else | B1 |
+| A changed puck on a published day | its AL tag | OG | read only | nothing else | B1, B4 |
+| The History bubble | gold dots: who changed each detail | nothing named | read only | nothing else | B3 |
+| Help, the bell, Logic, print, the app's own words | nothing of "new to you" | nothing named | read only | nothing else | B1, B4 |
 
 ## The five sizing lines
 
@@ -71,15 +71,29 @@
 
 ## The orders walked
 
+Two fresh Opuses in the cloud, thinking=high, blind to each other, on 340ee7b0d9 (the switch on), 27 Dec 26, 00:36 to 02:07: Walker A, steps A0 to A9, 86 minutes, signs off; Walker B, B1 to B9 with 27 rounds of its own, 61 minutes. Order: `../superpowers/briefs/2026-12-26-release-b/walk.md`. Reports, steps and 732 pictures: `D:/raptor-work/601/walks/2026-12-27-pending-a` and `-b`.
+
+**What the later mends touched was pressed again by the host** (chat 611, 27 Dec, 06:46, the build of 4001be250a, scripted, on the walker's own gestures): nine cases, all right. A job at the crowd's hour 2, Undo 0, Redo 2; ATT B and a job 3; the row re-timed 2, a job then taken off 3 (D4620); a name on the crowd's own row 1; the cross on an accepted duty 1 (D114); two hands on one meeting, each its own name; Undo gives Saber back, Redo Hunter; the ring on the emptied place (D733); the same number on a phone. Pictures and words: `D:/raptor-work/611/walks/2026-12-27-press`.
+
 ## Cases carried by a test
+
+The arithmetic: `state/pendcrowd.test.ts` (81), `state/inputcount.test.ts`, `engine/units*.test.ts`, `ui/unitswitch-*.test.ts*`, `ui/pendprint.test.tsx`. Who and when: `ui/pendwho.test.tsx` (27, eight of them random rounds of two hands against a yardstick of their own; 75 more rounds run once, clean). ALL AVAIL: some 2,500 random counts with D4620 in the yardstick, none hidden, none unnamed.
 
 ## Pictures
 
+Kept on D for two weeks after the release (D3391), in the folders above.
+
 ## Break tests
+
+None run apart: each mend was seen red before it and green after.
 
 ## Errors seen
 
+None: no page error, no failed request, no refused save in either walk or the press.
+
 ## What the walk found, each with its disposition
+
+No wrong number, nothing hidden, nothing of "new". A's finding and leads and B's F1 to F3, F5: in the live app too, filed as [DRAFT-COUNT-PREEXISTING] (13) to (23). B's F4 (a line naming the wrong person): mended, D99, `ui/pendwho.test.tsx`.
 
 ## The reads
 
@@ -91,8 +105,14 @@
 | 2, from press to result | Fable | the same fault, blind to seat 1; words and test selectors of "new" left behind | yes; mended; tidied |
 | 3, who may act, his rulings, the tests | Opus | no fault in the app; one rule left without a test (D4190) | the test added, seen to fail |
 
-**The better "pending"** (4368f89d33): one Astra, one Fable, one Opus, in chat 604, still reading. Astra's: three finds, one filed as a known limit ([DRAFT-COUNT-PREEXISTING] 10), two being mended.
+**The better "pending"** (4368f89d33): one Astra, one Fable, one Opus, in chat 604. Reports: `../superpowers/briefs/2026-12-26-release-b/read-1-astra.md` to `read-3-opus.md`; the disposition of each is on that count's own sheet.
+
+**The joined app and each mend since,** all on high, blind to each other; every finding run by the host before it counted. The last read (340ee7b0d9): two Astras, one Opus: who made a change, and ALL AVAIL's people. The mends' read (e2f1813cc1): the same seats; both sent to Astra for a redesign (D4587, D4589). The corrected rule's read (8200399f20): the same seats; stopped, put to him, answered by D4620. **The final read (4001be250a):** two Astras, one Opus: `../superpowers/briefs/2026-12-26-release-b/last-read-1-astra.md`, `last-read-2-astra.md`. The Astras: one that read as a hidden change and, tested by the host, is none (ALL already stood for the same people), [DRAFT-COUNT-PREEXISTING] (29); the rest rare or a name only, filed (30) to (34). The Opus (`last-read-3-opus.md`): 1,788 random checks of ALL AVAIL and some 25,000 lines of names against its own yardsticks, 0 wrong; 700 damaged histories, the list always opened; the list costs 9.9 ms with 2,000 history lines (5.4 before), 5.8 ms with 50; one name left blank, filed (35).
 
 ## What was not walked, and why
 
+One finger carrying a person from Tuesday to Wednesday on a phone (the two days are never on one screen; done as two presses instead). A real iPhone: his look. After the last mends the two walks were not repeated whole; the nine cases above are what those mends touch.
+
 ## Gates
+
+GitHub's full run green on 340ee7b0d9, 8200399f20 and 8f6ba359d3; the last commit's run: the closing report.
