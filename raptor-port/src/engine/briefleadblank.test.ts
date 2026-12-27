@@ -93,6 +93,7 @@ describe('D103 D186 — the four names stand on the brief the working copy print
     VCONF.briefLead = lead
     expect(daySigned(di)).toBe(true)
     /* kept with the week: read back from its saved text the names are held the same */
+    // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the names' hold as it is saved and read back: a structuredClone would keep a field left undefined, which the saved text never holds
     SCHED.signBind = JSON.parse(JSON.stringify(SCHED.signBind))
     expect(daySigned(di)).toBe(true)
     VCONF.briefLead = lead + 15

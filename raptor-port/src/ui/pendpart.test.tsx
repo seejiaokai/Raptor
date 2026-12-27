@@ -70,6 +70,7 @@ describe('the person taken out of a shared input, whose own part then goes: whoe
     expect(globalRedo().ok).toBe(true); await settle()
     expect(who()).toEqual(['Hunter'])
     /* the kept history read back from its saved text says the same */
+    // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the history as it is saved and read back: a structuredClone would keep a field left undefined, which the saved text never holds
     ELOG.rows = JSON.parse(JSON.stringify(ELOG.rows))
     expect(who()).toEqual(['Hunter'])
   })

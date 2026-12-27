@@ -80,7 +80,7 @@ it('D98 D103 — deselecting the only Stores option restores the published and s
 /* WHAT A JET CARRIES IS WHAT IS COMPARED (D98), never how its record came to say so */
 describe('D98 — two records of the same load are the same load', () => {
   const st = (opts: any) => {
-    const d = JSON.parse(JSON.stringify(DAYS[di])); d.waves[0].formations[0].aircraft[0].opts = opts
+    const d = structuredClone(DAYS[di]); d.waves[0].formations[0].aircraft[0].opts = opts
     return dayKeys(d, di).get(`st:${di}.0.0.0`)
   }
   it('a store ticked and unticked is no store; ticked in another order, or kept as 1 or true, it is the same load', () => {
