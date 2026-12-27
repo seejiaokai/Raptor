@@ -1,0 +1,59 @@
+# The one full check of the multi-squadron build (pull request 826), 27 Dec 26 — evidence sheet, in the making
+
+Walked and read at `4bb4f20913` (bundle `index-6G1nOxk6.js`), chat 614. Plan, briefs: `docs/superpowers/briefs/2026-12-27-msq-full-check-*`. The finish line: D4612, D4613.
+Raw reports and pictures, not in the project: `D:/raptor-work/614/walks/` (W1 to W12), `614-s1`, `-s2`, `-s4`, `-s7` (Astra), `614/reads/1` to `7.md`, the host's presses `614/host/` with its `shots/`, the numbered log `614/cloud.md`.
+
+**Size:** FULL. 53 scenarios, 12 fresh Opus 5.6 in the cloud (all `thinking=high`, about 3,300 pictures), four second walks by Astra on his PC (S2 with 47, S4, S1, S7), seven code readers (Astra twice, Fable, four Opus, one of them security). S5, S3 and S8 were to go only if the four found something real that the first walkers had not.
+
+## A. To fix in the one round (new in this build; each pressed by the host unless marked)
+
+| No | What is wrong | Found by | Host's press | Where |
+|---|---|---|---|---|
+| A1 | "Move…" on one squadron's Leave War event stays armed after a pick; the next tap moves the other squadron's holiday, saved, no question | reader 6 | `host/warmove.mjs`: 149's 1 Jan holiday on 8 Jan, there after a reload | `leavewar/ui/Matrix.tsx` 705 (and 710): add `worldUnit()` |
+| A2 | View or Plan taken away, the man archived (or posted overseas), one Undo: he holds the right again, live once restored (D2311) | reader 4 | `host/arch.mjs arch`: Plan of 149 back after Restore and a reload | `state/perms.ts restoreLeavesOut` 2744: also refuse an archived man |
+| A3 | Undo or Redo with a man's row open on Admin → Users goes through, but says "…row changed while it was open, so nothing was saved"; pressed again, an older change goes | W1, W4, W11, W12, Astra S1 | `host/rowopen.mjs`: role undone, that note, then the day note taken | [UNDO-RECEIPT-REPLACED]; `ui/UsersPanel.tsx` about 1093; words by D4345 |
+| A4 | Two places of one name: "Already undone. 142's place is still set to Home base, not Home base." while the move stands | reader 1 | `host/arch.mjs place`: word for word | `state/undo-ended.ts` placeSaid, thingOf, same |
+| A5 | After a pick, the Leave War's Approvals bar counts by the other squadron's last visit and misses "New 1" | reader 2 | **not pressed yet**; its test fails on the host's run | `leavewar/ui/ApprovalsPage.tsx` SlimBar, VISIT |
+
+## B. Host leans to mend with them (small, in the same places)
+
+- B1: a squadron number takes 12 characters, D3330 says 5; nothing on screen renames or removes a squadron (readers 3, 7; the test fails on the host's run). [NEW-SQN-NUMBER-TEXT]
+- B2: the ended note reads "Hunter has View of 149 now.", his approved words "Hunter has only View of 149 now." (W7, twice).
+
+## C. Still to press, here and on the live app, then sort
+
+- C1: "deleted" beside the wrong man's name on a published day, after one man shortens a leave and another deletes it (W8 lead 1).
+- C2: a press on an empty PEOPLE box straight after typing a time is lost on the board (W3 lead 2).
+- C3: "+ Note" typed without clicking the blue box is not kept after Done and a reload (Astra S1).
+- C4: after a man is deleted, Undo sticks on a step no hand can put right; the older note is never reached (W10 lead 2).
+- C5: "Quals saved" after a refused callsign (W2, W3, Astra S7).
+- C6: the "is back" band stands on the other squadron's Quals; "Check his quals" there loses the reminder (W2 lead 3, Astra S1).
+- C7: a man posted out stays on a meeting or in a seat after his date, nothing warns (W5 lead 1).
+- C8: a pick made while an attachment saves never goes through (reader 2, LATER by its own sort).
+- C9: a new squadron opens with the demo's exercise week, past bidding dates and two Tracker students (W4; D3607, D2622). Demo data, or what a real new squadron would get?
+- C10: 150's only admin cannot be made a master admin (W2, Astra S7); his bell then has 150 on and 149 off.
+- C11: "Discard them" keeps a moved ball and empties the Tracker's Undo (W9 lead 1).
+- C12: Hunter's own bell: "Suspended" and "Plan of 149 ended: archived" name nobody after an overseas posting (W7, Astra S7; D2251, D2319).
+
+## D. For his later list (the live app does the same, or rare and harmless)
+
+- D1, live too, near the top: a Tracker pace typed within two seconds of an Undo leaves Redo alive, and Redo overwrites it (reader 1). The host ran its test, not the screen.
+- D2, live too, near the top: a half-typed afternoon bid's attachment is dropped with no question when the morning bid is shown at ✕ or Escape (reader 2).
+- D3, live too: after an Undo of a publish, four Undo presses read "Undid: a sign-off" and change nothing seen, the next takes a real change (W1; `host/so.mjs`, the same on the live app).
+- D4, live too by the reader: a 149 man deleted from 142: his calendar note's line filed under 142 (reader 5), his seats leave no line in 149's history (reader 7).
+- D5: "Rearrange the grid" stays on after a pick (reader 6): his to decide, end at a pick or Done alone.
+- D6: View or Plan taken, the man archived and restored, then Undo: the right comes back (reader 4): his to decide, its advice is that it stays ended.
+- D7: a click on a Tracker line's bend that moves nothing ends Redo (reader 1, live too).
+- D8: two Unpublish presses take a whole day back to draft, no question (W5, Astra S4).
+- D9: ruled, not built, all filed: D4215, D4217, D4218, D4219, D4221, D3331, D2620 with D2642 (the number's fade at a pick).
+- D10, small: the bell opens on 142's lines while 149 is on screen; the Leave War opens past today after a pick; a figure typed in the Inputs or SANS gear, or a remark, goes without a question at a pick; "Undid" does not say which kind; a member's row order after a reload.
+
+## E. Reported as failed, and right by his rulings (the expected line was wrong)
+
+11 and 12 (the grey Redo names 149, which holds one: D4248), 15 (the window stays open, so nothing is asked: D3413), 22 ("awarded" and "earned" never stood side by side; the two credits read apart), 52 ("Kestrel replaces Osprey" is the app's form for one replacement: D4166), 44 and 35 to be held against D3613 and the Tracker's own rules, 37 and 41 step 1 (the refusal has a tail, the posting its own waiting sentence).
+
+**Everything else passed:** see each report's table.
+
+## Owed before the closing report
+
+A5 pressed; C pressed and sorted; the drawing check of the Undo notes; fit and wrapping on his PC; 13p on the phone engine by the host; the click guide's reads (Astra, a fresh Opus) for the checklist's step 7; the ledger row; a score line for each cloud walk; the lessons for what the walks missed; this check's own ruling number (D4635).
