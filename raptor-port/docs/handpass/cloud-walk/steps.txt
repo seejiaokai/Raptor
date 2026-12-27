@@ -1,0 +1,1440 @@
+[x] lib ready
+[12] --- fresh world 2026-07-14T09:00:00+08:00
+[12] press username box
+[12] press password box
+[12] press sign in as ad
+[12] app date: Tue Jul 14 2026 09:00:01 GMT+0800 (GMT+08:00)
+[12] press squadron picker
+[12] press pick 149
+[12] picker now: 149 | TALON
+[12] press page editsched
+[12]   (wheeled 4 times to bring open board Fri into sight)
+[12] press open board Fri
+[12] press + Note Fri
+[12] press box dn:4.0
+[12] type "other"
+[12] press outside
+[12] press ✓ Done
+[12] week shows Fri notes: other
+[12] picture 12-1-149-note
+[12] REST #undoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Nothing to redo.»
+[12] press #undoBtn → note: "Undid: a day note" ()
+[12] after undo 1: (none)
+[12] note gone after 1 undo press(es)
+[12] REST #redoBtn → #undoBtn LIT «Undo — a change to the schedule»  #redoBtn LIT «Redo — a day note»
+[12] picture 12-1-149-undone
+[12] press squadron picker
+[12] press pick 142
+[12] picker now: 142 | TALON
+[12] press page editsched
+[12] press open board Fri
+[12] press box dn:4.0
+[12] type " a"
+[12] press outside
+[12] press ✓ Done
+[12] week shows Fri notes: NO FLYING - GROUND TRAINING DAY a / ORDERS: FLYING ORDERS SECTION 5
+[12] press open board Fri
+[12] press first COMMON PROGRAMME line, + ADD
+[12] press Blade in the crew list
+[12] line 1 people: Blade | IP | + ADD
+[12] picture 12-2-blade-on
+[12] press #sbUndo → note: "Undid: a change to the schedule" ()
+[12] picture 12-2-blade-undone
+[12] line 1 people: + ADD
+[12] press ✓ Done
+[12]   (wheeled 4 times to bring open board Wed into sight)
+[12] press open board Wed
+[12] press box dn:2.0
+[12] type " w"
+[12] press outside
+[12] press ✓ Done
+[12] week shows Wed notes: ORDERS: FLYING ORDERS SECTION 2 w
+[12] REST #undoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[12] press #undoBtn → note: "Undid: a day note" ()
+[12] after undo 1: ORDERS: FLYING ORDERS SECTION 2
+[12] note gone after 1 undo press(es)
+[12] REST #redoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn LIT «Redo — a day note»
+[12] picture 12-2-before-publish
+[12] press open board Fri
+[12] sign Fri cur = Ace (of 60 offered)
+[12] sign Fri sked = Anvil (of 16 offered)
+[12] sign Fri plan = Anvil (of 16 offered)
+[12] sign Fri appr = Anvil (of 16 offered)
+[12] boxes: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[12] picture 12-3-signed
+[12] publish button reads: Publish day
+[12] press publish Fri
+[12] picture 12-3-published
+[12] chip: ORIG; note: "Friday published and approved"
+[12] REST #sbRedo → #sbUndo LIT «Undo — publishing a day»  #sbRedo GREY «Pick 149 to redo what you undid there.»
+[12] picture 12-3-board-redo-rest
+[12] press ✓ Done
+[12] REST #redoBtn → #undoBtn LIT «Undo — publishing a day»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[12] picture 12-3-top-redo-rest
+[12] REST #undoBtn → #undoBtn LIT «Undo — publishing a day»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[12] lib ready
+[12] --- fresh world 2026-07-14T09:00:00+08:00
+[12s6] --- fresh world 2026-07-14T09:00:00+08:00
+[12] press username box
+[12s6] press username box
+[12] press password box
+[12s6] press password box
+[12] press sign in as ad
+[12s6] press sign in as ad
+[12] app date: Tue Jul 14 2026 09:00:01 GMT+0800 (GMT+08:00)
+[12] press squadron picker
+[12s6] press page editsched
+[12] press pick 149
+[12s6] press week Jul 20
+[12] picker now: 149 | TALON
+[12] press page editsched
+[12s6] Mon 20 heading: Monday | Jul 20 | DRAFT | 4 X 2 | Live working copy | ▾ | i | Templates | Publish day | SIGN-OFF | CUR CK | — name — | — name — | Ace ;; notes DEMO — SECOND SCHEDULE WEEK / ORDERS: FLYING ORDERS SECTION 2
+[12s6] press open board Mon
+[12s6] press box dn:0.0
+[12]   (wheeled 4 times to bring open board Fri into sight)
+[12] press open board Fri
+[12s6] type " b"
+[12s6] press outside
+[12s6] press ✓ Done
+[12] press + Note Fri
+[12s6] week shows Mon notes: DEMO — SECOND SCHEDULE WEEK b / ORDERS: FLYING ORDERS SECTION 2
+[12] press box dn:4.0
+[12s6] picture 12s6-1-note
+[12] type "other"
+[12] press outside
+[12] press ✓ Done
+[12s6] REST #undoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Nothing to redo.»
+[12s6] press #undoBtn → note: "Undid: a day note" ()
+[12] week shows Fri notes: other
+[12] picture 12-1-149-note
+[12s6] after undo 1: DEMO — SECOND SCHEDULE WEEK / ORDERS: FLYING ORDERS SECTION 2
+[12] REST #undoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Nothing to redo.»
+[12s6] REST #redoBtn → #undoBtn GREY «Nothing to undo.»  #redoBtn LIT «Redo — a day note»
+[12] press #undoBtn → note: "Undid: a day note" ()
+[12s6] picture 12s6-2-redo-lit
+[12s6] press week Jul 13
+[12] after undo 1: (empty line)
+[12] REST #undoBtn → #undoBtn LIT «Undo — a change to the schedule»  #redoBtn LIT «Redo — a day note»
+[12] press #undoBtn → note: "Undid: a change to the schedule" ()
+[12s6]   (wheeled 4 times to bring open board Fri into sight)
+[12s6] press open board Fri
+[12] after undo 2: (none)
+[12] note gone after 2 undo press(es)
+[12s6] sign Fri cur = Ace (of 60 offered)
+[12] REST #redoBtn → #undoBtn GREY «Nothing to undo.»  #redoBtn LIT «Redo — a change to the schedule»
+[12] picture 12-1-149-undone
+[12] press squadron picker
+[12s6] sign Fri sked = Anvil (of 16 offered)
+[12] press pick 142
+[12s6] sign Fri plan = Anvil (of 16 offered)
+[12s6] sign Fri appr = Anvil (of 16 offered)
+[12] picker now: 142 | TALON
+[12] press page editsched
+[12s6] boxes: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[12s6] publish button reads: Publish day
+[12s6] press publish Fri
+[12] press open board Fri
+[12s6] picture 12s6-3-published
+[12s6] chip: ORIG; note: "Friday published and approved"
+[12s6] press ✓ Done
+[12] press box dn:4.0
+[12] type " a"
+[12s6] press week Jul 20
+[12] press outside
+[12] press ✓ Done
+[12] week shows Fri notes: NO FLYING - GROUND TRAINING DAY a / ORDERS: FLYING ORDERS SECTION 5
+[12] press open board Fri
+[12s6] REST #redoBtn → #undoBtn LIT «Undo — publishing a day»  #redoBtn GREY «Nothing to redo.»
+[12s6] picture 12s6-4-DECIDES-redo-rest
+[12] press first COMMON PROGRAMME line, + ADD
+[12s6] REST #undoBtn → #undoBtn LIT «Undo — publishing a day»  #redoBtn GREY «Nothing to redo.»
+[12s6] Mon 20 notes: DEMO — SECOND SCHEDULE WEEK / ORDERS: FLYING ORDERS SECTION 2
+[12] press Blade in the crew list
+[12] line 1 people: Blade | IP | + ADD
+[12] picture 12-2-blade-on
+[12] press #sbUndo → note: "Undid: a change to the schedule" ()
+[12] picture 12-2-blade-undone
+[12] line 1 people: + ADD
+[12] press ✓ Done
+[12]   (wheeled 4 times to bring open board Wed into sight)
+[12] press open board Wed
+[12] press box dn:2.0
+[12] type " w"
+[12] press outside
+[12] press ✓ Done
+[12] week shows Wed notes: ORDERS: FLYING ORDERS SECTION 2 w
+[12] REST #undoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[12] press #undoBtn → note: "Undid: a day note" ()
+[12] after undo 1: ORDERS: FLYING ORDERS SECTION 2
+[12] note gone after 1 undo press(es)
+[12] REST #redoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn LIT «Redo — a day note»
+[12] picture 12-2-before-publish
+[12] press open board Fri
+[12] sign Fri cur = Ace (of 60 offered)
+[12] sign Fri sked = Anvil (of 16 offered)
+[12] sign Fri plan = Anvil (of 16 offered)
+[12] sign Fri appr = Anvil (of 16 offered)
+[12] boxes: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[12] picture 12-3-signed
+[12] publish button reads: Publish day
+[12] press publish Fri
+[12] picture 12-3-published
+[12] chip: ORIG; note: "Friday published and approved"
+[12] REST #sbRedo → #sbUndo LIT «Undo — publishing a day»  #sbRedo GREY «Pick 149 to redo what you undid there.»
+[12] picture 12-3-board-redo-rest
+[12] press ✓ Done
+[12] REST #redoBtn → #undoBtn LIT «Undo — publishing a day»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[12] picture 12-3-top-redo-rest
+[12] REST #undoBtn → #undoBtn LIT «Undo — publishing a day»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[12] press page viewsched
+[12] 4a View-only Fri: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY a | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:45 | 08:00 | SQN PT | 15:00 | 16:30 | MASS DEBRIEF + BEER CALL | 17:00 | 18:00 | No flying — ground day. | DUTIES | NAME | START | END | PEOPLE | RMKS | DUTY | SDO | 07:30 | 17:30 | Bolt | C | SXO | 07:30 | 17:30 | Ri
+[12] picture 12-4a-view
+[12] press Fri ⓘ
+[12] 4a ⓘ: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 5 | Leave / downchit | 2 | Free all day | 50 | ISSUES ON THIS DAY | Nothing flagged — this day is clean ✓ | Close
+[12] picture 12-4a-info
+[12] arrows on View-only: #undoBtn absent  #redoBtn absent visible=false
+[12] press page editsched
+[12] Edit Fri before undo: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Live working copy | ▾ | i | Templates | Unpublish | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil
+[12] REST #redoBtn → #undoBtn LIT «Undo — publishing a day»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[12] picture 12-4-DECIDES-edit-fri-grey-redo
+[12] REST #undoBtn → #undoBtn LIT «Undo — publishing a day»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[12] press #undoBtn → note: "Undid: publishing a day" ()
+[12] picture 12-4-undo-pressed
+[12] Edit Fri after undo: Friday | Jul 17 | DRAFT | 0 X 0 X 0 | Live working copy | ▾ | i | Templates | Publish day | SIGN-OFF | CUR CK | — name — | — name — | Ace
+[12] Fri notes: NO FLYING - GROUND TRAINING DAY a / ORDERS: FLYING ORDERS SECTION 5
+[12] picture 12-4-undo-settled
+[12] REST #undoBtn → #undoBtn LIT «Undo — a sign-off»  #redoBtn LIT «Redo — publishing a day»
+[12] REST #redoBtn → #undoBtn LIT «Undo — a sign-off»  #redoBtn LIT «Redo — publishing a day»
+[12] picture 12-4-redo-rest-after
+[12] press open board Fri
+[12] the four boxes after the Undo: cur=— name —, sked=— name —, plan=— name —, appr=— name —; chip DRAFT; first line people: + ADD
+[12] picture 12-4-boxes-after
+[12] press ✓ Done
+[12] press page viewsched
+[12] 4b View-only Fri: Friday | Jul 17 | DRAFT | 0 X 0 X 0 | i | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY a | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:45 | 08:00 | SQN PT | 15:00 | 16:30 | MASS DEBRIEF + BEER CALL | 17:00 | 18:00 | No flying — ground day. | DUTIES | NAME | START | END | PEOPLE | RMKS | DUTY | SDO | 07:30 | 17:30 | Bolt | C | SXO | 07:30 | 17:30 | Ridge | C | SIMS | NAME | START | END | PEOPLE | RMKS | OFT | SIMS (EXT SQN) | 09:00 | 10:30 | EXT SQN | EP-6 | 14:00 | 15:30 |
+[12] picture 12-4b-view
+[12] press Fri ⓘ
+[12] 4b ⓘ: Friday · Jul 17 · 0 X 0 X 0 | ✕ | Draft — not yet published | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 5 | Leave / downchit | 2 | Free all day | 50 | ISSUES ON THIS DAY | Nothing flagged — this day is clean ✓ | Close
+[12] picture 12-4b-info
+[12] press squadron picker
+[12] press pick 149
+[12] picker now: 149 | TALON
+[12] press page editsched
+[12] 149 Fri notes before Redo: (none)
+[12] REST #redoBtn → #undoBtn GREY «Pick 142 to undo your last change there.»  #redoBtn LIT «Redo — a change to the schedule»
+[12] picture 12-5-149-before-redo
+[12] press #redoBtn → note: "Redid: a change to the schedule" ()
+[12] picture 12-5-149-redo1
+[12] 149 Fri notes: (empty line)
+[12] press #redoBtn → note: "Redid: a day note" ()
+[12] picture 12-5-149-redo2
+[12] 149 Fri notes: other
+[12] REST #redoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Pick 142 to redo what you undid there.»
+[12] picture 12-5-149-after
+[12] 149 Fri: Friday | Jul 17 | DRAFT | 2 | Live working copy | ▾ | i | Templates | Publish day | SIGN-OFF | CUR CK | — name — | — name — | Condor
+[12] press page viewsched
+[12] picture 12-5-149-view
+[12] press squadron picker
+[12] press pick 142
+[12] picker now: 142 | TALON
+[12] --- reload
+[12] press username box
+[12] press password box
+[12] press sign in as ad
+[12]   (wheeled 5 times to bring #vWeek button.dinfobtn[data-dayinfo="4"] into sight)
+[12] picture 12-6-reload-view
+[12] after reload, View-only Fri: Friday | Jul 17 | DRAFT | 0 X 0 X 0 | i | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY a | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:45 | 08:00 | SQN PT | 15:00 | 16:30 | MASS DEBRIEF + BEER CALL | 17:00 | 18:00 | No flying — ground day. | DUTIES | NAME |
+[12] press page editsched
+[12] after reload, Edit Fri: Friday | Jul 17 | DRAFT | 0 X 0 X 0 | Live working copy | ▾ | i | Templates | Publish day | SIGN-OFF | CUR CK | — name — | — name — | Ace ;; notes NO FLYING - GROUND TRAINING DAY a / ORDERS: FLYING ORDERS SECTION 5
+[12] picture 12-6-reload-edit
+[12s6] lib ready
+[11] --- fresh world 2026-07-14T09:00:00+08:00
+[own1] --- fresh world 2026-07-14T09:00:00+08:00
+[11] press username box
+[own1] press username box
+[11] press password box
+[own1] press password box
+[11] press sign in as ad
+[own1] press sign in as ad
+[11] press squadron picker
+[own1] press page editsched
+[11] press pick 149
+[11] picker now: 149 | TALON
+[11] press page editsched
+[own1]   (wheeled 4 times to bring open board Fri into sight)
+[own1] press open board Fri
+[own1] press box dn:4.0
+[own1] type " a"
+[11]   (wheeled 4 times to bring open board Fri into sight)
+[11] press open board Fri
+[own1] press outside
+[own1] press ✓ Done
+[11] press + Note Fri
+[own1] week shows Fri notes: NO FLYING - GROUND TRAINING DAY a / ORDERS: FLYING ORDERS SECTION 5
+[own1] press open board Fri
+[11] press box dn:4.0
+[11] type "keep"
+[own1] sign Fri cur = Ace (of 60 offered)
+[11] press outside
+[11] press ✓ Done
+[own1] sign Fri sked = Anvil (of 16 offered)
+[11] week shows Fri notes: keep
+[own1] sign Fri plan = Anvil (of 16 offered)
+[11] press #undoBtn → note: "Undid: a day note" ()
+[own1] sign Fri appr = Anvil (of 16 offered)
+[11] after undo 1: (empty line)
+[11] press #undoBtn → note: "Undid: a change to the schedule" ()
+[own1] boxes: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[own1] publish button reads: Publish day
+[own1] press publish Fri
+[11] after undo 2: (none)
+[own1] chip: ORIG; note: "Friday published and approved"
+[own1] picture own1-1-published
+[own1] published: chip ORIG; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — publishing a day»  #sbRedo GREY «Nothing to redo.»; first note NO FLYING - GROUND TRAINING DAY a
+[own1] press #sbUndo → note: "Undid: publishing a day" ()
+[own1] picture own1-undo1
+[11] REST #redoBtn → #undoBtn GREY «Nothing to undo.»  #redoBtn LIT «Redo — a change to the schedule»
+[11] picture 11-1-149
+[11] press squadron picker
+[own1] undo 1: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — publishing a day»; first note NO FLYING - GROUND TRAINING DAY a
+[own1] press #sbUndo → note: "Undid: a sign-off" ()
+[11] press pick 142
+[own1] picture own1-undo2
+[own1] undo 2: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»; first note NO FLYING - GROUND TRAINING DAY a
+[own1] press #sbUndo → note: "Undid: a sign-off" ()
+[own1] picture own1-undo3
+[11] picker now: 142 | TALON
+[11] press page editsched
+[own1] undo 3: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»; first note NO FLYING - GROUND TRAINING DAY a
+[own1] press #sbUndo → note: "Undid: a sign-off" ()
+[own1] picture own1-undo4
+[own1] undo 4: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»; first note NO FLYING - GROUND TRAINING DAY a
+[own1] press #sbUndo → note: "Undid: a sign-off" ()
+[own1] picture own1-undo5
+[own1] undo 5: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a day note»  #sbRedo LIT «Redo — a sign-off»; first note NO FLYING - GROUND TRAINING DAY a
+[11]   (wheeled 8 times to bring open board Mon into sight)
+[11] press open board Mon
+[own1] press #sbUndo → note: "Undid: a day note" ()
+[own1] picture own1-undo6
+[own1] undo 6: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo GREY «Nothing to undo.»  #sbRedo LIT «Redo — a day note»; first note NO FLYING - GROUND TRAINING DAY
+[11] press box dn:0.0
+[own1] press #sbRedo → note: "Redid: a day note" ()
+[own1] picture own1-redo1
+[11] type " m"
+[own1] redo 1: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a day note»  #sbRedo LIT «Redo — a sign-off»; first note NO FLYING - GROUND TRAINING DAY a
+[11] press outside
+[own1] press #sbRedo → note: "Redid: a sign-off" ()
+[11] press ✓ Done
+[own1] picture own1-redo2
+[own1] redo 2: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»; first note NO FLYING - GROUND TRAINING DAY a
+[11] week shows Mon notes: EP: ENGINE FIRE ON TAKE OFF m / ORDERS: FLYING ORDERS SECTION 2
+[own1] press #sbRedo → note: "Redid: a sign-off" ()
+[own1] picture own1-redo3
+[11] press #undoBtn → note: "Undid: a day note" ()
+[own1] redo 3: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»; first note NO FLYING - GROUND TRAINING DAY a
+[11] after undo 1: EP: ENGINE FIRE ON TAKE OFF / ORDERS: FLYING ORDERS SECTION 2
+[own1] press #sbRedo → note: "Redid: a sign-off" ()
+[own1] picture own1-redo4
+[own1] redo 4: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»; first note NO FLYING - GROUND TRAINING DAY a
+[11] REST #redoBtn → #undoBtn GREY «Nothing to undo.»  #redoBtn LIT «Redo — a day note»
+[own1] press #sbRedo → note: "Redid: a sign-off" ()
+[own1] picture own1-redo5
+[11] press open board Tue
+[own1] redo 5: chip DRAFT; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — publishing a day»; first note NO FLYING - GROUND TRAINING DAY a
+[own1] press #sbRedo → note: "Redid: publishing a day" ()
+[own1] picture own1-redo6
+[11] press box dn:1.0
+[11] type " t"
+[own1] redo 6: chip ORIG; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; #sbUndo LIT «Undo — publishing a day»  #sbRedo GREY «Nothing to redo.»; first note NO FLYING - GROUND TRAINING DAY a
+[11] press outside
+[11] press ✓ Done
+[11] week shows Tue notes: ORDERS: FLYING ORDERS SECTION 3 t
+[11] REST #redoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[11] picture 11-2-rest
+[11] Mon: EP: ENGINE FIRE ON TAKE OFF / ORDERS: FLYING ORDERS SECTION 2 ;; Tue: ORDERS: FLYING ORDERS SECTION 3 t
+[11] press page inputs
+[11] press List
+[11] press + Input
+[11]   (wheeled 1 times to bring date 22 into sight)
+[11] press date 22
+[11] press date 22 again
+[11] press Add (CSE for slash)
+[11] picture 11-3-cse
+[11] list: Blade 22 Jul 06:00–18:00 CSE LATEBy Saber now 
+[11] press #undoBtn → note: "Undid: Blade’s CSE" ()
+[11] picture 11-3-undo
+[11] list: (none of Blade or Cinder)
+[11] REST #redoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn LIT «Redo — Blade’s CSE»
+[11] press + Input
+[11]   (wheeled 1 times to bring date 23 into sight)
+[11] press date 23
+[11] press date 23 again
+[11] press Add (Duty for ammo)
+[11] picture 11-3-duty
+[11] list: Cinder 23 Jul 06:00–18:00 DUTY LATEBy Saber now 
+[11] REST #redoBtn → #undoBtn LIT «Undo — Cinder’s Duty»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[11] picture 11-3-rest
+[11] press page leavewar
+[11] press AUG
+[11]   (wheeled 3 times to bring cell ammo 11 Aug into sight)
+[11] press cell ammo 11 Aug
+[11] press LL
+[11] cell ammo 11: LL
+[11] dialogs: null
+[11] picture 11-4-cinder
+[11] press #undoBtn → note: "Undid: placing and approving leave" ()
+[11] picture 11-4-undo
+[11] cinder 11: (empty)
+[11] REST #redoBtn → #undoBtn LIT «Undo — Cinder’s Duty»  #redoBtn LIT «Redo — placing and approving leave»
+[11] press cell dj 12 Aug
+[11] press LL
+[11] cell dj 12: LL
+[11] dialogs: null
+[11] REST #redoBtn → #undoBtn LIT «Undo — placing and approving leave»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[11] picture 11-4-DECIDES-rest
+[11] cinder 11: (empty), ace 12: LL
+[11] press page quals
+[11] press Edit
+[11] press TF box of Ace
+[11] press Done
+[11] TF Ace: ✓
+[11] picture 11-5-ace
+[11] press #undoBtn → note: "Undid: Ace’s quals" ()
+[11] picture 11-5-undo
+[11] TF Ace: (no tick)
+[11] REST #redoBtn → #undoBtn LIT «Undo — placing and approving leave»  #redoBtn LIT «Redo — Ace’s quals»
+[11] press Edit
+[11] press TF box of Blade
+[11] press Done
+[11] TF Blade: ✓
+[11] REST #redoBtn → #undoBtn LIT «Undo — Blade’s quals»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[11] picture 11-5-rest
+[11] TF Ace: (no tick), Blade: ✓
+[11] press page leavewar
+[11]   (wheeled 3 times to bring AUG into sight)
+[11] press AUG
+[11]   (wheeled 3 times to bring cell ammo 13 Aug into sight)
+[11] press cell ammo 13 Aug
+[11] press LL
+[11] cell ammo 13: LL
+[11] dialogs: null
+[11] press #undoBtn → note: "Undid: placing and approving leave" ()
+[11] picture 11-6-undo
+[11] cinder 13: (empty)
+[11] press page quals
+[11] press Edit
+[11] press TF box of Ace
+[11] press Done
+[11] TF Ace: ✓
+[11] REST #redoBtn → #undoBtn LIT «Undo — Ace’s quals»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[11] picture 11-6-rest
+[11] press page editsched
+[11] press open board Wed
+[11] press box dn:2.0
+[11] type " w"
+[11] press outside
+[11] press ✓ Done
+[11] week shows Wed notes: ORDERS: FLYING ORDERS SECTION 2 w
+[11] press #undoBtn → note: "Undid: a day note" ()
+[11] after undo 1: ORDERS: FLYING ORDERS SECTION 2
+[11] press open board Wed
+[11] picture 11-7-board-wed
+[11] folds:
+
+[11] press ✓ Done
+[11] press page quals
+[11] press page inputs
+[11] press page editsched
+[11] REST #redoBtn → #undoBtn LIT «Undo — Ace’s quals»  #redoBtn LIT «Redo — a day note»
+[11] picture 11-7-before-redo
+[11] press #redoBtn → note: "Redid: a day note" ()
+[11] picture 11-7-redo
+[11] Wed: ORDERS: FLYING ORDERS SECTION 2 w
+[own1] lib ready
+[11] press #undoBtn → note: "Undid: a day note" ()
+[11] Wed: ORDERS: FLYING ORDERS SECTION 2
+[11] press open board Wed
+[11] press wave 1: Traffic
+[11] picture 11-7-wave-open
+[11] picture 11-7-wave-closed
+[11] REST #sbRedo → #sbUndo LIT «Undo — Ace’s quals»  #sbRedo LIT «Redo — a day note»
+[11] press ✓ Done
+[11] press page leavewar
+[11] press page editsched
+[11] REST #redoBtn → #undoBtn LIT «Undo — Ace’s quals»  #redoBtn LIT «Redo — a day note»
+[11] press #redoBtn → note: "Redid: a day note" ()
+[11] picture 11-7-redo-after-wave
+[11] Wed: ORDERS: FLYING ORDERS SECTION 2 w
+[11] REST #redoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[11] press squadron picker
+[11] press pick 149
+[11] picker now: 149 | TALON
+[11] press #redoBtn → note: "Redid: a change to the schedule" ()
+[11] picture 11-8-redo1
+[11] 149 Fri: (empty line)
+[11] press #redoBtn → note: "Redid: a day note" ()
+[11] picture 11-8-redo2
+[11] 149 Fri: keep
+[11] REST #redoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Nothing to redo.»
+[11] picture 11-8-DECIDES-keep-back
+[11] press squadron picker
+[11] press pick 142
+[11] picker now: 142 | TALON
+[11] --- reload
+[11] press username box
+[11] press password box
+[11] press sign in as ad
+[11] press page editsched
+[11] reload. Mon: EP: ENGINE FIRE ON TAKE OFF / ORDERS: FLYING ORDERS SECTION 2 ;; Tue: ORDERS: FLYING ORDERS SECTION 3 t ;; Wed: ORDERS: FLYING ORDERS SECTION 2 w
+[11] picture 11-9-reload-week
+[11] press the clock (Changes)
+[11] press Everything
+[11] picture 11-9-changes
+[11] Changes: ⠿ | Changes · week of 13/7 | 12 entries this week | ✕ | All changes 12 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Affects schedule | Everything | GROUP BY | Item | Who | ▾ | Wed · The day · 4 | 09:01 | Redo — a day note | Saber · 14/7 09:01 | Undo — a day note | Saber · 14/7 09:01 | Redo — a day note | Saber · 14/7 09:01 | Undo — a day note | Saber · 14/7 09:01 | Wed · Day note | Saber · 14/7 09:01 | ORDERS: FLYING ORDERS SECTION 2 → ORDERS: FLYING ORDERS SECTION 2 w | ▾ | Tue · Quals · Ace · 2 | 09:01 | TFno → yes | Saber · 14/7 09:01 | TFno → yes | Saber · 14/7 09:00 | Tue · Quals · Blade | Saber · 14/7 09:01 | TFno → yes | Tue · The day | Saber · 14/7 09:00 | Undo — Ace’s quals | Tue · Day note | Saber · 14/7 09:00 | ORDERS: FLYING ORDERS SECTION 3 → ORDERS: FLYING ORDERS SECTION 3 t | Mon · The day | Saber · 14/7 09:00 | Undo — a day note | Mon · Day note | Saber · 14/7 09:00 | EP: ENGINE FIRE ON TAKE OFF → EP: ENGINE FIRE ON TAKE OFF m | Tap a change to go to it — the window stays open.
+[11] press page inputs
+[11] press List
+[11] list: Cinder 23 Jul 06:00–18:00 DUTY LATEBy Saber now 
+[11] picture 11-9-inputs
+[11] press page leavewar
+[11] press AUG
+[11] cinder 11 (empty), 13 (empty), ace 12 LL
+[11]   (wheeled 1 times to bring [data-testid="cell-dj-2026-08-12"] into sight)
+[11] picture 11-9-war
+[11] press page quals
+[11] picture 11-9-quals
+[11] dj TF ✓, slash TF ✓
+[11] press squadron picker
+[11] press pick 149
+[11] picker now: 149 | TALON
+[11] press page editsched
+[11] 149 Fri: keep
+[15] --- fresh world 2026-07-14T09:00:00+08:00
+[15] press username box
+[15] press password box
+[15] press sign in as ad
+[15] press page editsched
+[15]   (wheeled 4 times to bring open board Fri into sight)
+[15] press open board Fri
+[15] press box dn:4.0
+[15] type " one"
+[15] press outside
+[15] press ✓ Done
+[15] week shows Fri notes: NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5
+[15] press page admin
+[15] press search
+[15] type "Ranger"
+[15] press Ranger’s row
+[15] press View (149)
+[15] press Save
+[15] picture 15-1-ranger-view
+[15] row: Ranger | us | · Pilot · CAT IP | MEMBER
+[15] press squadron picker
+[15] press pick 149
+[15] picker now: 149 | TALON
+[15] press page admin
+[15] press search
+[15] type "Osprey"
+[15] press Osprey’s row
+[15] press Suspend
+[15] picture 15-1-osprey-suspend
+[15] row: Osprey | us9 | · Pilot · CAT A | MEMBER ; button null ; cards (none)
+[15] press squadron picker
+[15] press pick 142
+[15] picker now: 142 | TALON
+[15] press page inputs
+[15] press List
+[15] press + Input
+[15] press Remarks
+[15] type "my words"
+[15] picture 15-1-window
+[15] window open: person Cinder, type OL, remark «my words», focus inpEditRmk
+[15] REST #undoBtn → #undoBtn LIT «Undo — View of 149 given · Ranger»  #redoBtn GREY «Nothing to redo.»
+[15] press #undoBtn → note: "Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note." ()
+[15] picture 15-2-DECIDES-after-first-press
+[15] window open: person Cinder, type OL, remark «my words», focus undoBtn
+[15] page: Inputs
+[15] cards: floatwin inpedwin front: ⠿ | New input | ✕ | PERSON | Ace | Anvil | Basher | Blade | Bolt | Cinch | Cinder | Cobra | Comet | Cotter | Cutter | Dash | Diesel | Drifter | Echo | Fable | F
+[15] REST #undoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Nothing to redo.»
+[15] press #undoBtn → note: "Undid: a day note" ()
+[15] picture 15-2-second-press
+[15] window open: person Cinder, type OL, remark «my words», focus DIV New input
+✕
+PERSON
+A
+[15] page: Edit Schedule
+[15] cards: (none)
+[15] picture 15-2-question
+[15ctl] --- fresh world 2026-07-14T09:00:00+08:00
+[15again] --- fresh world 2026-07-14T09:00:00+08:00
+[15ctl] press username box
+[15again] press username box
+[15ctl] press password box
+[15again] press password box
+[15ctl] press sign in as ad
+[15again] press sign in as ad
+[15ctl] press page editsched
+[15again] press page editsched
+[15ctl]   (wheeled 4 times to bring open board Fri into sight)
+[15again]   (wheeled 4 times to bring open board Fri into sight)
+[15ctl] press open board Fri
+[15again] press open board Fri
+[15ctl] press box dn:4.0
+[15again] press box dn:4.0
+[15ctl] type " one"
+[15again] type " one"
+[15ctl] press outside
+[15again] press outside
+[15ctl] press ✓ Done
+[15again] press ✓ Done
+[15ctl] week shows Fri notes: NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5
+[15again] week shows Fri notes: NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5
+[15ctl] press page inputs
+[15again] press page admin
+[15ctl] press List
+[15again] press search
+[15ctl] press + Input
+[15again] type "Ranger"
+[15again] press Ranger’s row
+[15ctl] press Remarks
+[15again] press View (149)
+[15again] press Save
+[15ctl] type "my words"
+[15ctl] window open: person Cinder, type OL, remark «my words», focus inpEditRmk
+[15ctl] press #undoBtn → note: "Undid: a day note" ()
+[15ctl] picture 15ctl-1-one-undo
+[15again] picture 15again-1-ranger-view
+[15again] row: Ranger | us | · Pilot · CAT IP | MEMBER
+[15again] press squadron picker
+[15ctl] window open: person Cinder, type OL, remark «my words», focus DIV ; page Edit Schedule ; no question
+[15ctl] picture 15ctl-1-settled
+[15ctl] visible questions/dialogs: 
+[15again] press pick 149
+[15again] picker now: 149 | TALON
+[15again] press page admin
+[15again] press search
+[15again] type "Osprey"
+[15again] press Osprey’s row
+[15again] press Suspend
+[15again] picture 15again-1-osprey-suspend
+[15again] row: Osprey | us9 | · Pilot · CAT A | MEMBER ; button null ; cards (none)
+[15again] press squadron picker
+[15again] press pick 142
+[15again] picker now: 142 | TALON
+[15again] press page inputs
+[15again] press List
+[15again] press + Input
+[15again] press Remarks
+[15again] type "my words"
+[15again] picture 15again-1-window
+[15again] window open: person Cinder, type OL, remark «my words», focus inpEditRmk
+[15again] REST #undoBtn → #undoBtn LIT «Undo — View of 149 given · Ranger»  #redoBtn GREY «Nothing to redo.»
+[15again] press #undoBtn → note: "Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note." ()
+[15again] picture 15again-2-DECIDES-after-first-press
+[15again] window open: person Cinder, type OL, remark «my words», focus undoBtn
+[15again] page: Inputs
+[15again] cards: floatwin inpedwin front: ⠿ | New input | ✕ | PERSON | Ace | Anvil | Basher | Blade | Bolt | Cinch | Cinder | Cobra | Comet | Cotter | Cutter | Dash | Diesel | Drifter | Echo | Fable | F
+[15again] REST #undoBtn → #undoBtn LIT «Undo — a day note»  #redoBtn GREY «Nothing to redo.»
+[15again] press #undoBtn → note: "Undid: a day note" ()
+[15again] picture 15again-2-second-press
+[15again] window open: person Cinder, type OL, remark «my words», focus DIV New input
+✕
+PERSON
+A
+[15again] page: Edit Schedule
+[15again] cards: (none)
+[15again] picture 15again-2-question
+[15own] --- fresh world 2026-07-14T09:00:00+08:00
+[15own] press username box
+[15again] key Control+z → note "Undid: a day note"
+[15again] Control+z: window open: person Cinder, type OL, remark «my words», focus DIV New input
+✕
+PERSON
+A ; page Edit Schedule ; Cancel ;; no question ; Fri NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5
+[15own] press password box
+[15own] press sign in as ad
+[15again] key Control+y → note "Undid: a day note"
+[15again] Control+y: window open: person Cinder, type OL, remark «my words», focus DIV New input
+✕
+PERSON
+A ; page Edit Schedule ; Cancel ;; no question ; Fri NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5
+[15again] key Control+Shift+Z → note "Undid: a day note"
+[15again] Control+Shift+Z: window open: person Cinder, type OL, remark «my words», focus DIV New input
+✕
+PERSON
+A ; page Edit Schedule ; Cancel ;; no question ; Fri NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5
+[15again] the top bar Undo under the window: {"x":1040.390625,"y":28.5,"w":34,"h":28,"inV":true,"ok":false,"over":"DIV.airpop#inpEditPop","c":null}
+[15again] Redo: {"x":1080.390625,"y":28.5,"w":34,"h":28,"inV":true,"ok":false,"over":"DIV.airpop#inpEditPop","c":null}
+[15again] Escape: window open: person Cinder, type OL, remark «my words», focus BUTTON Keep editing ; page Edit Schedule ; Discard and close, Keep editing, Cancel ;; Close it and lose them? ; Fri NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5
+[15again] picture 15again-3-escape
+[15own] press page editsched
+[15own]   (wheeled 4 times to bring open board Fri into sight)
+[15own] press open board Fri
+[15own] press box dn:4.0
+[15own] type " one"
+[15own] press outside
+[15own] press ✓ Done
+[15own] week shows Fri notes: NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5
+[15own] press page leavewar
+[15own] press AUG
+[15own]   (wheeled 3 times to bring Cinder 11 Aug into sight)
+[15own] press Cinder 11 Aug
+[15own] press LL
+[15own] press page inputs
+[15own] press List
+[15own] press + Input
+[15own] press Remarks
+[15own] type "my words"
+[15own] press #undoBtn → note: "Undid: placing and approving leave" ()
+[15own] picture 15own-1-undo-of-leave
+[15own] after Undo of the leave: window open: person Cinder, type OL, remark «my words», focus DIV ; page Leave War ; no question
+[15own] picture 15own-1-settled
+[15again] Keep editing: on screen true, uncovered true
+[15s4] --- fresh world 2026-07-14T09:00:00+08:00
+[15again] pressed Keep editing twice, 0.15 s apart; under the second press: LABEL.inped-k «TYPE»
+[15s4] press username box
+[15s4] press password box
+[15s4] press sign in as ad
+[15again] after Keep editing twice: window open: person Cinder, type OL, remark «my words», focus inpEditPerson ; page Edit Schedule ; Cancel ;; no question ; Fri NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5
+[15again] picture 15again-3-keep-twice
+[15s4] press squadron picker
+[15again] question up, the three keys pressed: window open: person Cinder, type OL, remark «my words», focus BUTTON Keep editing ; page Edit Schedule ; Discard and close, Keep editing, Cancel ;; Close it and lose them? ; Fri NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5
+[15s4] press pick 149
+[15again] picture 15again-3-keys-on-question
+[15again] Discard and close: on screen true, uncovered true
+[15again] pressed Discard and close twice, 0.15 s apart; under the second press: DIV.day-head dh-ed «Saturday
+Jul 18
+DRAFT
+0 X 0 X »
+[15again] after Discard twice: window gone ; page Edit Schedule ;  ;; no question ; Fri NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5
+[15s4] picker now: 149 | TALON
+[15again] picture 15again-3-discard-twice
+[15again] #undoBtn GREY «Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users.»  #redoBtn LIT «Redo — a day note»
+[15s4] press page admin
+[15s4] press search
+[15s4] type "Osprey"
+[15s4] press Osprey’s row
+[15s4] press View (142)
+[15again] --- reload
+[15again] press username box
+[15s4] press Save
+[15again] press password box
+[15again] press sign in as ad
+[15s4] saved: row closed ; toast "Saved" ; no question
+[15s4] press Osprey’s row
+[15s4] open: role Member; line View; text SIGN-IN | ROSTER | Osprey | us9 | · Pilot · CAT A | MEMBER | SIGN-IN (DEFENCE MAIL) | ROLE | Member | Admin | Master admin | 142 | None | View | Plan | Plan is for admins only. | 149 | Home squadron | What each role allows | Save | Suspend | Archive | Delete | Cancel ; toast "Saved" ; no question
+[15s4] press Role
+[15again] press page editsched
+[15s4] role Admin picked, unsaved: role Admin; line View; text SIGN-IN | ROSTER | Osprey | us9 | · Pilot · CAT A | MEMBER | SIGN-IN (DEFENCE MAIL) | ROLE | Member | Admin | Master admin | 142 | None | View | Plan | 149 | Home squadron | What each role allows | Save | Suspend | Archive | Delete | Cancel ; toast "Saved" ; no question
+[15s4] picture 15s4-4-role-picked
+[15s4] press #undoBtn → note: "Osprey’s row changed while it was open, so nothing was saved. Open it again." ()
+[15s4] picture 15s4-4-undo
+[15again] reload, Fri: NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5
+[15again] press page inputs
+[15s4] after Undo: row closed ; toast "Osprey’s row changed while it was open, so nothing was saved. Open it again." ; no question
+[15s4] picture 15s4-4-undo-settled
+[15s4] no Save on screen
+[15again] press List
+[15again] picture 15again-5-reload-inputs
+[15again] inputs with my words: false
+[15again] press page admin
+[15again] press search
+[15again] type "Ranger"
+[15again] press Ranger’s row
+[15again] picture 15again-5-reload-ranger
+[15again] Ranger 149 line: View
+[15s4] arrows: #undoBtn GREY «Nothing to undo.»  #redoBtn LIT «Redo — View of 142 given · Osprey»
+[15s4] press Osprey’s row
+[15s4again] --- fresh world 2026-07-14T09:00:00+08:00
+[15s4again] press username box
+[15s4again] press password box
+[15s4] opened again: role Member; line None
+[15s4again] press sign in as ad
+[15s4] picture 15s4-4-opened-again
+[15s4] press Save
+[15s4] note: "Saved" ; row closed
+[15s4] picture 15s4-4-fresh-save
+[15s4] row: Osprey | us9 | · Pilot · CAT A | ADMIN
+[15s4] arrows: #undoBtn LIT «Undo — Osprey’s role»  #redoBtn GREY «Nothing to redo.»
+[15s4again] press squadron picker
+[15s4again] press pick 149
+[15s4again] picker now: 149 | TALON
+[15s4again] press page admin
+[15s4] --- reload
+[15s4] press username box
+[15s4] press password box
+[15s4] press sign in as ad
+[15s4again] press search
+[15s4again] type "Osprey"
+[15s4again] press Osprey’s row
+[15s4] picker after reload: 142 | TALON
+[15s4] press squadron picker
+[15s4] press pick 149
+[15s4again] press View (142)
+[15s4again] press Save
+[15s4] picker now: 149 | TALON
+[15s4] press page admin
+[15s4again] saved: row closed ; toast "Saved" ; no question
+[15s4again] press Osprey’s row
+[15s4] press search
+[15s4again] open: role Member; line View; text SIGN-IN | ROSTER | Osprey | us9 | · Pilot · CAT A | MEMBER | SIGN-IN (DEFENCE MAIL) | ROLE | Member | Admin | Master admin | 142 | None | View | Plan | Plan is for admins only. | 149 | Home squadron | What each role allows | Save | Suspend | Archive | Delete | Cancel ; toast "Saved" ; no question
+[15s4again] press Role
+[15s4again] role Admin picked, unsaved: role Admin; line View; text SIGN-IN | ROSTER | Osprey | us9 | · Pilot · CAT A | MEMBER | SIGN-IN (DEFENCE MAIL) | ROLE | Member | Admin | Master admin | 142 | None | View | Plan | 149 | Home squadron | What each role allows | Save | Suspend | Archive | Delete | Cancel ; toast "Saved" ; no question
+[15s4again] picture 15s4again-4-role-picked
+[15s4] type "Osprey"
+[15s4] press Osprey’s row
+[15s4again] press #undoBtn → note: "Osprey’s row changed while it was open, so nothing was saved. Open it again." ()
+[15s4again] picture 15s4again-4-undo
+[15s4] after reload: role Admin; line None ; Osprey | us9 | · Pilot · CAT A | ADMIN | SIGN-IN (DEFENCE MAIL) | ROLE | Member | Admin | Master admin | 142 | None | View | Plan | 149 | Home squadron | What each role allows | Save | Suspend | Archive | Delete | Cancel
+[15s4] picture 15s4-5-reload-osprey
+[15s4] press squadron picker
+[15s4again] after Undo: row closed ; toast "Osprey’s row changed while it was open, so nothing was saved. Open it again." ; no question
+[15s4again] picture 15s4again-4-undo-settled
+[15s4again] no Save on screen
+[15s4] press pick 142
+[15s4] picker now: 142 | TALON
+[15s4] press page admin
+[15s4] press search
+[15s4] type "Osprey"
+[15s4] 142, search Osprey: null
+[15s4] picture 15s4-5-reload-142
+[15s4again] lib ready
+[47] --- fresh world 2026-07-14T09:00:00+08:00
+[47] press username box
+[47] press password box
+[47] press sign in as ad
+[47] press page editsched
+[47]   (wheeled 4 times to bring open board Fri into sight)
+[47] press open board Fri
+[47] sign Fri cur = Ace (of 60 offered)
+[47] sign Fri sked = Anvil (of 16 offered)
+[47] sign Fri plan = Anvil (of 16 offered)
+[47] sign Fri appr = Anvil (of 16 offered)
+[47] boxes: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[47] publish button reads: Publish day
+[47] press publish Fri
+[47] chip: ORIG; note: "Friday published and approved"
+[47] press ✓ Done
+[47] press squadron picker
+[47] press pick 149
+[47] picker now: 149 | TALON
+[47] press page editsched
+[47] press open board Fri
+[47] sign Fri cur = Condor (of 10 offered)
+[47] sign Fri sked = Kestrel (of 2 offered)
+[47] sign Fri plan = Kestrel (of 2 offered)
+[47] sign Fri appr = Kestrel (of 2 offered)
+[47] boxes: cur=Condor, sked=Kestrel, plan=Kestrel, appr=Kestrel
+[47] publish button reads: Publish day
+[47] press publish Fri
+[47] chip: ORIG; note: "Friday published and approved"
+[47] picture 47-1-149-published
+[47] 149 Fri duty lines: dr:4.0.0.end=15:00 Merlin B + ADD
+[47] press ✓ Done
+[47] press squadron picker
+[47] press pick 142
+[47] picker now: 142 | TALON
+[47] press page editsched
+[47] press open board Fri
+[47] press + ADD on SODB
+[47] press Cinder
+[47] press box ap:4.0.str
+[47] type "0750"
+[47] press outside
+[47] press box ap:4.0.end
+[47] type "0805"
+[47] press outside
+[47] press box ap:4.0.rmks
+[47] type "ROOM 2"
+[47] press outside
+[47] picture 47-1-142-changes
+[47] picture 47-1-142-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-1-142-info
+[47] press the count on Fri
+[47] picture 47-1-142-togo
+[47] press page viewsched
+[47] picture 47-1-142-view-issued
+[47] picture 47-1-142-view-draft
+[47] press page editsched
+[47] COUNT 1-142: 
+   board: 3 pending
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: Publish AL1
+   week: 3 pending
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | 3 unpublished edits | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downch
+   togo: ⠿ | Changes · Friday 17/7 | Published · 3 changes waiting to go out as AL1 | ✕ | All changes 9 | To go out · AL1 3 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 3 changes | SODB | Saber | 14/7 09:00 | Remarks · ROOM 2 | SODB · Times | Saber | 14/7 09:00 | Start · 07:45 → 07:50 | End · 08:00 → 08:05 | SODB | Saber | 14/7 09:00 | Cinder added | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 WAITING | To sign | 3 pending | Viewing Working draft — not issued · the issued schedule is Original | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50 | 
+[47] picture 47-2-DECIDES-142-before-visit
+[47] 142 Fri before the visit: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Live working copy | ▾ | i | Templates | Unpublish | 3 pending | Publish AL1 | SIGNED | ORIG | CUR CKAce
+[47] press the count on Fri: To go out
+[47] press squadron picker
+[47] press pick 149
+[47] picker now: 149 | TALON
+[47] 149, the window: (window shut)
+[47] picture 47-2-149-window-after-pick
+[47] press page editsched
+[47] press open board Fri
+[47]   (wheeled 1 times to bring box dr:4.0.0.end into sight)
+[47] press box dr:4.0.0.end
+[47] type "1530"
+[47] press outside
+[47] picture 47-2-149-merlin
+[47] picture 47-2-149-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-2-149-info
+[47] press the count on Fri
+[47] picture 47-2-149-togo
+[47] press page viewsched
+[47] picture 47-2-149-view-issued
+[47] picture 47-2-149-view-draft
+[47] press page editsched
+[47] COUNT 2-149: 
+   board: 1 pending
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: Publish AL1
+   week: 1 pending
+   info: Friday · Jul 17 · 2 | ✕ | ✓ Published — APPROVED | 1 unpublished edit | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 0 | Squadron-wide | 0 | Aircrew tasked | 5 | Leave / downchit | 1 | 
+   togo: ⠿ | Changes · Friday 17/7 | Published · 1 change waiting to go out as AL1 | ✕ | All changes 6 | To go out · AL1 1 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 1 change | SDO | Saber | 14/7 09:00 | End · 15:00 → 15:30 | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 2 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 2 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKCondor | SKED CKKestrel | PLANNEDKestrel | APPROVEDKestrel | ORIG | AL1 WAITING | To sign | 1 pending | Viewing Working draft — not issued · the issued schedule is Original | WAVE 1 | Traffic | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | HK | BFM | 07:20 | 09:40 | 11:05 | Harrier | C | Shrike | C | 1B: BFM-3
+[47] press squadron picker
+[47] press pick 142
+[47] picker now: 142 | TALON
+[47] press page editsched
+[47] picture 47-2-DECIDES-142-after-visit
+[47] 142 Fri after the visit: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Live working copy | ▾ | i | Templates | Unpublish | 3 pending | Publish AL1 | SIGNED | ORIG | CUR CKAce
+[47] press open board Fri
+[47] picture 47-2-142-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-2-142-info
+[47] press the count on Fri
+[47] picture 47-2-142-togo
+[47] press page viewsched
+[47] picture 47-2-142-view-issued
+[47] picture 47-2-142-view-draft
+[47] press page editsched
+[47] COUNT 2-142: 
+   board: 3 pending
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: Publish AL1
+   week: 3 pending
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | 3 unpublished edits | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downch
+   togo: ⠿ | Changes · Friday 17/7 | Published · 3 changes waiting to go out as AL1 | ✕ | All changes 9 | To go out · AL1 3 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 3 changes | SODB | Saber | 14/7 09:00 | Remarks · ROOM 2 | SODB · Times | Saber | 14/7 09:00 | Start · 07:45 → 07:50 | End · 08:00 → 08:05 | SODB | Saber | 14/7 09:00 | Cinder added | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 WAITING | To sign | 3 pending | Viewing Working draft — not issued · the issued schedule is Original | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50 | 
+[47] press squadron picker
+[47] press pick 149
+[47] picker now: 149 | TALON
+[47] press page editsched
+[47] REST #undoBtn → #undoBtn LIT «Undo — an end time»  #redoBtn GREY «Nothing to redo.»
+[47] press #undoBtn → note: "Undid: an end time" ()
+[47] picture 47-3-149-undo
+[47] press open board Fri
+[47] picture 47-3-149-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-3-149-info
+[47] press page viewsched
+[47] picture 47-3-149-view-issued
+[47] picture 47-3-149-view-draft
+[47] press page editsched
+[47] COUNT 3-149: 
+   board: (clock/none)
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: null
+   week: (clock/none)
+   info: Friday · Jul 17 · 2 | ✕ | ✓ Published — APPROVED | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 0 | Squadron-wide | 0 | Aircrew tasked | 5 | Leave / downchit | 1 | Free all day | 4 | IS
+   vissued: Friday | Jul 17 | ORIG | 2 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 2 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKCondor | SKED CKKestrel | PLANNEDKestrel | APPROVEDKestrel | Viewing Working draft — not issued · the issued schedule is Original | WAVE 1 | Traffic | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | HK | BFM | 07:20 | 09:40 | 11:05 | Harrier | C | Shrike | C | 1B: BFM-3 | 2 TKS | Kestrel | IP | Falcon | IW | 2A:
+[47] press squadron picker
+[47] press pick 142
+[47] picker now: 142 | TALON
+[47] press page editsched
+[47] press open board Fri
+[47] picture 47-3-142-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-3-142-info
+[47] press the count on Fri
+[47] picture 47-3-142-togo
+[47] press page viewsched
+[47] picture 47-3-142-view-issued
+[47] picture 47-3-142-view-draft
+[47] press page editsched
+[47] COUNT 3-142: 
+   board: 3 pending
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: Publish AL1
+   week: 3 pending
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | 3 unpublished edits | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downch
+   togo: ⠿ | Changes · Friday 17/7 | Published · 3 changes waiting to go out as AL1 | ✕ | All changes 9 | To go out · AL1 3 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 3 changes | SODB | Saber | 14/7 09:00 | Remarks · ROOM 2 | SODB · Times | Saber | 14/7 09:00 | Start · 07:45 → 07:50 | End · 08:00 → 08:05 | SODB | Saber | 14/7 09:00 | Cinder added | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 WAITING | To sign | 3 pending | Viewing Working draft — not issued · the issued schedule is Original | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50 | 
+[47] REST #undoBtn → #undoBtn LIT «Undo — a detail on the schedule»  #redoBtn GREY «Pick 149 to redo what you undid there.»
+[47] press #undoBtn → note: "Undid: a detail on the schedule" ()
+[47] picture 47-3-142-undo
+[47] press open board Fri
+[47] picture 47-3-142-undone-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-3-142-undone-info
+[47] press the count on Fri
+[47] picture 47-3-142-undone-togo
+[47] press page viewsched
+[47] picture 47-3-142-undone-view-issued
+[47] picture 47-3-142-undone-view-draft
+[47] press page editsched
+[47] COUNT 3-142-undone: 
+   board: 2 pending
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: Publish AL1
+   week: 2 pending
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | 2 unpublished edits | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downch
+   togo: ⠿ | Changes · Friday 17/7 | Published · 2 changes waiting to go out as AL1 | ✕ | All changes 10 | To go out · AL1 2 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 2 changes | SODB · Times | Saber | 14/7 09:00 | Start · 07:45 → 07:50 | End · 08:00 → 08:05 | SODB | Saber | 14/7 09:00 | Cinder added | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 WAITING | To sign | 2 pending | Viewing Working draft — not issued · the issued schedule is Original | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50 | 
+[47] press #redoBtn → note: "Redid: a detail on the schedule" ()
+[47] picture 47-3-142-redo
+[47] press open board Fri
+[47] picture 47-3-142-redone-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-3-142-redone-info
+[47] press the count on Fri
+[47] picture 47-3-142-redone-togo
+[47] press page viewsched
+[47] picture 47-3-142-redone-view-issued
+[47] picture 47-3-142-redone-view-draft
+[47] press page editsched
+[47] COUNT 3-142-redone: 
+   board: 3 pending
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: Publish AL1
+   week: 3 pending
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | 3 unpublished edits | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downch
+   togo: ⠿ | Changes · Friday 17/7 | Published · 3 changes waiting to go out as AL1 | ✕ | All changes 11 | To go out · AL1 3 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 3 changes | SODB | Saber | 14/7 09:00 | Remarks · ROOM 2 | SODB · Times | Saber | 14/7 09:00 | Start · 07:45 → 07:50 | End · 08:00 → 08:05 | SODB | Saber | 14/7 09:00 | Cinder added | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 WAITING | To sign | 3 pending | Viewing Working draft — not issued · the issued schedule is Original | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50 | 
+[47] press open board Fri
+[47]   (wheeled 1 times to bring sign cur into sight)
+[47] sign Fri cur = Ace (of 60 offered)
+[47] sign Fri sked = Anvil (of 16 offered)
+[47] sign Fri plan = Anvil (of 16 offered)
+[47] sign Fri appr = Anvil (of 16 offered)
+[47] boxes: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[47] picture 47-4-142-signed
+[47] press ✓ Done
+[47] press squadron picker
+[47] press pick 149
+[47] picker now: 149 | TALON
+[47] press page editsched
+[47] press #redoBtn → note: "Redid: an end time" ()
+[47] picture 47-4-149-redo
+[47] press open board Fri
+[47] sign Fri cur = Condor (of 10 offered)
+[47] sign Fri sked = Kestrel (of 2 offered)
+[47] sign Fri plan = Kestrel (of 2 offered)
+[47] sign Fri appr = Kestrel (of 2 offered)
+[47] boxes: cur=Condor, sked=Kestrel, plan=Kestrel, appr=Kestrel
+[47] publish button reads: Publish AL1
+[47] press publish Fri
+[47] picture 47-4-149-al1
+[47] chip: AL1; note: "Published AL1 · 1 item on Fri only · approved by Kestrel"
+[47] picture 47-4-149-al1-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-4-149-al1-info
+[47] press page viewsched
+[47] picture 47-4-149-al1-view-issued
+[47] picture 47-4-149-al1-view-draft
+[47] press page editsched
+[47] COUNT 4-149-al1: 
+   board: (clock/none)
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: AL1
+   pub: null
+   week: (clock/none)
+   info: Friday · Jul 17 · 2 | ✕ | ✓ Published — APPROVED · at AL1 | AL VERSIONS COVERING FRIDAY | AL1 | 1 item | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 0 | Squadron-wide | 0 | Aircrew tasked | 5 | Leave / downchit | 1 | Free all day | 4 | ISSUES ON THIS DAY
+   vissued: Friday | Jul 17 | AL1 | 2 | AL1 — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | AL1 | 2 | AL1 — as issued | Working draft — not issued | i | SIGNED | AL1 | CUR CKCondor | SKED CKKestrel | PLANNEDKestrel | APPROVEDKestrel | ORIG | AL1 | Viewing Working draft — not issued · the issued schedule is AL1 | WAVE 1 | Traffic | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | HK | BFM | 07:20 | 09:40 | 11:05 | Harrier | C | Shrike | C | 1B: BFM-3 | 2 TKS | Kestrel | IP | Falcon | IW | 2A
+[47] press squadron picker
+[47] press pick 142
+[47] picker now: 142 | TALON
+[47] press page editsched
+[47] press open board Fri
+[47] 142 names after 149 went out: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[47] picture 47-4-DECIDES-142-names-stand
+[47] picture 47-4-142-before-al1-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-4-142-before-al1-info
+[47] press the count on Fri
+[47] picture 47-4-142-before-al1-togo
+[47] press page viewsched
+[47] picture 47-4-142-before-al1-view-issued
+[47] picture 47-4-142-before-al1-view-draft
+[47] press page editsched
+[47] COUNT 4-142-before-al1: 
+   board: 3 pending
+   boxes: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+   chip: ORIG
+   pub: Publish AL1
+   week: 3 pending
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | 3 unpublished edits | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downch
+   togo: ⠿ | Changes · Friday 17/7 | Published · 3 changes waiting to go out as AL1 | ✕ | All changes 15 | To go out · AL1 3 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 3 changes | SODB | Saber | 14/7 09:00 | Remarks · ROOM 2 | SODB · Times | Saber | 14/7 09:00 | Start · 07:45 → 07:50 | End · 08:00 → 08:05 | SODB | Saber | 14/7 09:00 | Cinder added | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 WAITING | To publish | 3 pending | Viewing Working draft — not issued · the issued schedule is Original | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50
+[47] press open board Fri
+[47] names: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[47] publish button reads: Publish AL1
+[47] press publish Fri
+[47] picture 47-4-142-al1
+[47] chip: AL1; note: "Published AL1 · 3 items on Fri only · approved by Anvil"
+[47] picture 47-4-142-al1-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-4-142-al1-info
+[47] press page viewsched
+[47] picture 47-4-142-al1-view-issued
+[47] picture 47-4-142-al1-view-draft
+[47] press page editsched
+[47] COUNT 4-142-al1: 
+   board: (clock/none)
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: AL1
+   pub: null
+   week: (clock/none)
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED · at AL1 | AL VERSIONS COVERING FRIDAY | AL1 | 3 items | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downchit | 2 | Free all day | 49 | ISSUES O
+   vissued: Friday | Jul 17 | AL1 | 0 X 0 X 0 | AL1 — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | AL1 | 0 X 0 X 0 | AL1 — as issued | Working draft — not issued | i | SIGNED | AL1 | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 | Viewing Working draft — not issued · the issued schedule is AL1 | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50 | 08:05 | Cinder | B | , changed in AL1 | RO
+[47] REST #undoBtn → #undoBtn LIT «Undo — publishing an amendment»  #redoBtn GREY «Nothing to redo.»
+[47] press #undoBtn → note: "Undid: publishing an amendment" ()
+[47] picture 47-4-142-undo-al1
+[47] press open board Fri
+[47] picture 47-4-142-after-undo-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-4-142-after-undo-info
+[47] press the count on Fri
+[47] picture 47-4-142-after-undo-togo
+[47] press page viewsched
+[47] picture 47-4-142-after-undo-view-issued
+[47] picture 47-4-142-after-undo-view-draft
+[47] press page editsched
+[47] COUNT 4-142-after-undo: 
+   board: 3 pending
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: Publish AL1
+   week: 3 pending
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | 3 unpublished edits | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downch
+   togo: ⠿ | Changes · Friday 17/7 | Published · 3 changes waiting to go out as AL1 | ✕ | All changes 17 | To go out · AL1 3 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 3 changes | SODB | Saber | 14/7 09:00 | Remarks · ROOM 2 | SODB · Times | Saber | 14/7 09:00 | Start · 07:45 → 07:50 | End · 08:00 → 08:05 | SODB | Saber | 14/7 09:00 | Cinder added | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 WAITING | To sign | 3 pending | Viewing Working draft — not issued · the issued schedule is Original | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50 | 
+[47] press squadron picker
+[47] press pick 149
+[47] picker now: 149 | TALON
+[47] press page editsched
+[47] press open board Fri
+[47] picture 47-4-149-last-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-4-149-last-info
+[47] press page viewsched
+[47] picture 47-4-149-last-view-issued
+[47] picture 47-4-149-last-view-draft
+[47] press page editsched
+[47] COUNT 4-149-last: 
+   board: (clock/none)
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: AL1
+   pub: null
+   week: (clock/none)
+   info: Friday · Jul 17 · 2 | ✕ | ✓ Published — APPROVED · at AL1 | AL VERSIONS COVERING FRIDAY | AL1 | 1 item | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 0 | Squadron-wide | 0 | Aircrew tasked | 5 | Leave / downchit | 1 | Free all day | 4 | ISSUES ON THIS DAY
+   vissued: Friday | Jul 17 | AL1 | 2 | AL1 — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | AL1 | 2 | AL1 — as issued | Working draft — not issued | i | SIGNED | AL1 | CUR CKCondor | SKED CKKestrel | PLANNEDKestrel | APPROVEDKestrel | ORIG | AL1 | Viewing Working draft — not issued · the issued schedule is AL1 | WAVE 1 | Traffic | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | HK | BFM | 07:20 | 09:40 | 11:05 | Harrier | C | Shrike | C | 1B: BFM-3 | 2 TKS | Kestrel | IP | Falcon | IW | 2A
+[47] press squadron picker
+[47] press pick 142
+[47] picker now: 142 | TALON
+[47] --- reload
+[47] press username box
+[47] press password box
+[47] press sign in as ad
+[47] press page editsched
+[47]   (wheeled 4 times to bring open board Fri into sight)
+[47] press open board Fri
+[47] picture 47-5-142-reload-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-5-142-reload-info
+[47] press the count on Fri
+[47] picture 47-5-142-reload-togo
+[47] press page viewsched
+[47] picture 47-5-142-reload-view-issued
+[47] picture 47-5-142-reload-view-draft
+[47] press page editsched
+[47] COUNT 5-142-reload: 
+   board: 3 pending
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: ORIG
+   pub: Publish AL1
+   week: 3 pending
+   info: Friday · Jul 17 · 0 X 0 X 0 | ✕ | ✓ Published — APPROVED | 3 unpublished edits | AL VERSIONS COVERING FRIDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 0 | Formations | 0 | Aircraft lines | 0 | Sim rows | 2 | Duties | 2 | Ground items | 2 | Squadron-wide | 3 | Aircrew tasked | 6 | Leave / downch
+   togo: ⠿ | Changes · Friday 17/7 | Published · 3 changes waiting to go out as AL1 | ✕ | All changes 17 | To go out · AL1 3 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 3 changes | SODB | Saber | 14/7 09:00 | Remarks · ROOM 2 | SODB · Times | Saber | 14/7 09:00 | Start · 07:45 → 07:50 | End · 08:00 → 08:05 | SODB | Saber | 14/7 09:00 | Cinder added | Tap a change to go to it.
+   shut: (window shut)
+   vissued: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Original — as issued | Working draft — not issued | i | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil | APPROVEDAnvil | ORIG | AL1 WAITING | To sign | 3 pending | Viewing Working draft — not issued · the issued schedule is Original | COMMON PROGRAMME | NO FLYING - GROUND TRAINING DAY | ORDERS: FLYING ORDERS SECTION 5 | NAME | START | END | PEOPLE | RMKS | SODB | 07:50 | 
+[47] press squadron picker
+[47] press pick 149
+[47] picker now: 149 | TALON
+[47] press page editsched
+[47] press open board Fri
+[47] picture 47-5-149-reload-board
+[47] press ✓ Done
+[47] press Fri ⓘ
+[47] picture 47-5-149-reload-info
+[47] press page viewsched
+[47] picture 47-5-149-reload-view-issued
+[47] picture 47-5-149-reload-view-draft
+[47] press page editsched
+[47] COUNT 5-149-reload: 
+   board: (clock/none)
+   boxes: cur=— name —, sked=— name —, plan=— name —, appr=— name —
+   chip: AL1
+   pub: null
+   week: (clock/none)
+   info: Friday · Jul 17 · 2 | ✕ | ✓ Published — APPROVED · at AL1 | AL VERSIONS COVERING FRIDAY | AL1 | 1 item | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 0 | Squadron-wide | 0 | Aircrew tasked | 5 | Leave / downchit | 1 | Free all day | 4 | ISSUES ON THIS DAY
+   vissued: Friday | Jul 17 | AL1 | 2 | AL1 — as issued | Working draft — not issued | i
+   vdraft: Friday | Jul 17 | AL1 | 2 | AL1 — as issued | Working draft — not issued | i | SIGNED | AL1 | CUR CKCondor | SKED CKKestrel | PLANNEDKestrel | APPROVEDKestrel | ORIG | AL1 | Viewing Working draft — not issued · the issued schedule is AL1 | WAVE 1 | Traffic | CS | MSN | R | B | TO | LD | FCP / RCP | RMKS | HK | BFM | 07:20 | 09:40 | 11:05 | Harrier | C | Shrike | C | 1B: BFM-3 | 2 TKS | Kestrel | IP | Falcon | IW | 2A
+[own2] --- fresh world 2026-07-14T09:00:00+08:00
+[own3] --- fresh world 2026-07-14T09:00:00+08:00
+[own2] press username box
+[own3] press username box
+[own2] press password box
+[own3] press password box
+[own2] press sign in as ad
+[own3] press sign in as ad
+[own2] press page inputs
+[own3] press squadron picker
+[own3] press pick 149
+[own2] press List
+[own3] picker now: 149 | TALON
+[own3] press page editsched
+[own2] press + Input
+[own2] press Remarks
+[own3]   (wheeled 4 times to bring open board Fri into sight)
+[own3] press open board Fri
+[own2] type "course of 142"
+[own2] press 16 Jul
+[own3] sign Fri cur = Condor (of 10 offered)
+[own2] press 16 Jul
+[own3] sign Fri sked = Kestrel (of 2 offered)
+[own2] picture own2-1-typed
+[own2] window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142»
+[own2] press squadron picker
+[own3] sign Fri plan = Kestrel (of 2 offered)
+[own2] picture own2-2-menu
+[own2] press pick 149
+[own3] sign Fri appr = Kestrel (of 2 offered)
+[own3] boxes: cur=Condor, sked=Kestrel, plan=Kestrel, appr=Kestrel
+[own3] publish button reads: Publish day
+[own3] press publish Fri
+[own2] picker 142 | TALON ; window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142» ; Discard what you typed?
+[own2] picture own2-3-after-pick
+[own2] note: undefined
+[own2] question buttons: Discard, Keep editing
+[own2] press Add
+[own3] chip: ORIG; note: "Friday published and approved"
+[own3]   (wheeled 1 times to bring box dr:4.0.0.end into sight)
+[own3] press box dr:4.0.0.end
+[own2] after Add: window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142»
+[own2] picture own2-4-after-add
+[own2] 149 list has it: false
+[own3] type "1530"
+[own3] press outside
+[own3] press board tab Fri
+[own3]   (wheeled 1 times to bring sign cur into sight)
+[own3] sign Fri cur = Condor (of 10 offered)
+[own3] sign Fri sked = Kestrel (of 2 offered)
+[own3] sign Fri plan = Kestrel (of 2 offered)
+[own3] sign Fri appr = Kestrel (of 2 offered)
+[own3] boxes: cur=Condor, sked=Kestrel, plan=Kestrel, appr=Kestrel
+[own3] publish button reads: Publish AL1
+[own3] press publish Fri
+[own3] chip: AL1; note: "Published AL1 · 1 item on Fri only · approved by Kestrel"
+[own3] AL1 out: chip AL1; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; end 15:30; #sbUndo LIT «Undo — publishing an amendment»  #sbRedo GREY «Nothing to redo.»
+[own3] press #sbUndo → note: "Undid: publishing an amendment" ()
+[own3] picture own3-undo1
+[own3] undo 1: chip ORIG; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; end 15:30; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — publishing an amendment»
+[own3] press #sbUndo → note: "Undid: a sign-off" ()
+[own3] picture own3-undo2
+[own3] undo 2: chip ORIG; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; end 15:30; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»
+[own3] press #sbUndo → note: "Undid: a sign-off" ()
+[own3] picture own3-undo3
+[own3] undo 3: chip ORIG; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; end 15:30; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»
+[own3] press #sbUndo → note: "Undid: a sign-off" ()
+[own3] picture own3-undo4
+[own3] undo 4: chip ORIG; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; end 15:30; #sbUndo LIT «Undo — a sign-off»  #sbRedo LIT «Redo — a sign-off»
+[own3] press #sbUndo → note: "Undid: a sign-off" ()
+[own3] picture own3-undo5
+[own3] undo 5: chip ORIG; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; end 15:30; #sbUndo LIT «Undo — an end time»  #sbRedo LIT «Redo — a sign-off»
+[own3] press #sbUndo → note: "Undid: an end time" ()
+[own3] picture own3-undo6
+[own3] undo 6: chip ORIG; boxes cur=— name —, sked=— name —, plan=— name —, appr=— name —; end 15:00; #sbUndo LIT «Undo — publishing a day»  #sbRedo LIT «Redo — an end time»
+[own2b] --- fresh world 2026-07-14T09:00:00+08:00
+[own2b] press username box
+[own2b] press password box
+[own2b] press sign in as ad
+[own2b] press page inputs
+[own2b] press List
+[own2b] press + Input
+[own2b] press Remarks
+[own2b] type "course of 142"
+[own2b] press 16 Jul
+[own2b] press 16 Jul
+[own2b] picture own2b-1-typed
+[own2b] window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142»
+[own2b] press squadron picker
+[own2b] picture own2b-2-menu
+[own2b] press pick 149
+[own2b] picker 142 | TALON ; window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142» ; Discard what you typed?
+[own2b] picture own2b-3-after-pick
+[own2b] note: undefined
+[own2b] question buttons: Discard, Keep editing
+[own2b] press Add
+[own2b] after Add: window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142»
+[own2b] picture own2b-4-after-add
+[own2b] 149 list has it: false
+[own2b] start: picker 142 | TALON ; window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142» ; no question
+[own2b] press squadron picker
+[own2b] press pick 149
+[own2b] asked: picker 142 | TALON ; window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142» ; Discard what you typed?
+[own2b] under the second press: TD#. «14 Jul»
+[own2b] pressed Keep editing twice, 0.15 s apart
+[own2b] Keep editing twice: picker 142 | TALON ; window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142» ; no question
+[own2b] picture own2b-5-keep-twice
+[own2b] press squadron picker
+[own2b] press pick 149
+[own2b] three keys with the question up: picker 142 | TALON ; window open: person Cinder (of 61: Ace,Anvil,Basher,Blade), type CSE, remark «course of 142» ; Discard what you typed?
+[own2b] picture own2b-6-keys
+[own2b] under the second press: TD#. «Heron»
+[own2b] pressed /^Discard$/ twice, 0.15 s apart
+[own2b] Discard twice: picker 149 | TALON ; window gone ; no question
+[own2b] picture own2b-7-discard-twice
+[own2b] arrows #undoBtn GREY «Nothing to undo.»  #redoBtn GREY «Nothing to redo.»
+[own2b] 149 holds the words: false
+[own2b] press squadron picker
+[own2b] press pick 142
+[own2b] picker now: 142 | TALON
+[own2b] 142 holds the words: false
+[own5] --- fresh world 2026-07-14T09:00:00+08:00
+[own4] --- fresh world 2026-07-14T09:00:00+08:00
+[own5] press username box
+[own4] press username box
+[own5] press password box
+[own4] press password box
+[own5] press sign in as ad
+[own4] press sign in as ad
+[own5] press page editsched
+[own4] press page editsched
+[own5]   (wheeled 4 times to bring open board Fri into sight)
+[own4]   (wheeled 4 times to bring open board Fri into sight)
+[own5] press open board Fri
+[own4] press open board Fri
+[own4] press box dn:4.0
+[own5] sign Fri cur = Ace (of 60 offered)
+[own4] type " one"
+[own5] sign Fri sked = Anvil (of 16 offered)
+[own4] press outside
+[own4] press ✓ Done
+[own5] sign Fri plan = Anvil (of 16 offered)
+[own5] sign Fri appr = Anvil (of 16 offered)
+[own4] week shows Fri notes: NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5
+[own4] press page inputs
+[own5] boxes: cur=Ace, sked=Anvil, plan=Anvil, appr=Anvil
+[own5] publish button reads: Publish day
+[own5] press publish Fri
+[own4] press List
+[own5] chip: ORIG; note: "Friday published and approved"
+[own5] press ✓ Done
+[own4] press + Input
+[own5] press squadron picker
+[own4] press Remarks
+[own5] press pick 149
+[own4] type "my words"
+[own4] press 16 Jul
+[own5] picker now: 149 | TALON
+[own5] press page editsched
+[own4] press 16 Jul
+[own4] press #undoBtn → note: "Undid: a day note" ()
+[own4] picture own4-1-undo
+[own5] REST #undoBtn → #undoBtn GREY «Pick 142 to undo your last change there.»  #redoBtn GREY «Nothing to redo.»
+[own5] picture own5-1-149-undo-rest
+[own5] 149 Fri: Friday | Jul 17 | DRAFT | 2 | Live working copy | ▾ | i | Templates | Publish day | SIGN-OFF | CUR CK | — name — | — name — | Condor
+[own5] press squadron picker
+[own4]   (wheeled 1 times to bring Add into sight)
+[own4] press Add
+[own5] press pick 142
+[own4] window: null ; note "Input added"
+[own4] picture own4-2-after-add
+[own4] press page inputs
+[own5] picker now: 142 | TALON
+[own5] press page editsched
+[own4] 142 list: Cinder 16 Jul 06:00–18:00 CSE LATEmy wordsBy Saber now 
+[own4] picture own4-3-list
+[own4] #undoBtn LIT «Undo — Cinder’s CSE»  #redoBtn GREY «Nothing to redo.»
+[own4] press squadron picker
+[own5] press week Jul 20
+[own4] press pick 149
+[own4] picker now: 149 | TALON
+[own4] 149 list: (not there)
+[own4] press squadron picker
+[own5] press #undoBtn → note: "Undid: publishing a day" ()
+[own5] picture own5-2-undo-from-20-jul
+[own4] press pick 142
+[own5] week on screen, Fri: Friday | Jul 17 | DRAFT | 0 X 0 X 0 | Live working copy | ▾ | i | Templates | Publish day | SIGN-OFF | CUR CK | — name — | — name — | Ace
+[own5] press #redoBtn → note: "Redid: publishing a day" ()
+[own5] picture own5-3-redo
+[own4] picker now: 142 | TALON
+[own5] Fri: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Live working copy | ▾ | i | Templates | Unpublish | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil
+[own5] picture own5-3-settled
+[own5] press squadron picker
+[own5] press pick 149
+[own5] picker now: 149 | TALON
+[own5] press page editsched
+[own4] --- reload
+[own4] press username box
+[own5] 149 Fri: Friday | Jul 17 | DRAFT | 2 | Live working copy | ▾ | i | Templates | Publish day | SIGN-OFF | CUR CK | — name — | — name — | Condor
+[own5] press squadron picker
+[own4] press password box
+[own4] press sign in as ad
+[own5] press pick 142
+[own5] picker now: 142 | TALON
+[own4] press page inputs
+[own4] press List
+[own4] 142 list after reload: Cinder 16 Jul 06:00–18:00 CSE LATEmy wordsBy Saber now 
+[own5] --- reload
+[own5] press username box
+[own5] press password box
+[own5] press sign in as ad
+[own5] press page editsched
+[own5] after reload 142 Fri: Friday | Jul 17 | ORIG | 0 X 0 X 0 | Live working copy | ▾ | i | Templates | Unpublish | SIGNED | ORIG | CUR CKAce | SKED CKAnvil | PLANNEDAnvil
