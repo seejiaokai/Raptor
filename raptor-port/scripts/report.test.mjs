@@ -10,7 +10,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
-import { asked, dressed, gather, printed } from './report.mjs'
+import { asked, dressed, gather, printed, runner } from './report.mjs'
 
 /* ---------- the inputs, as the cases file gives them ---------- */
 const his = t => Date.parse(`2026-12-${t.replace(' ', 'T')}+08:00`)   // '25 00:53:29', his time
@@ -309,6 +309,17 @@ test('gather: a named test is found by its words, capitals and spacing aside, in
 test('gather: with no job only the folder is read, and GitHub is asked nothing', async () => {
   const w = world(), f = await gather({ jobs: [], cwd: 'C:/x', ...w })
   assert.deepEqual(f.pc, CLEAN); assert.ok(w.said.every(a => a[0] === '-C' && a[1] === 'C:/x'))
+})
+
+test('one deadline for every question: a program that hangs, or leaves one behind that holds its answer back, is no answer', async () => {
+  const start = Date.now(), go = runner(start + 1500), sleep = 'setTimeout(() => {}, 6000)'
+  const child = `require('child_process').spawn(process.execPath, ['-e', ${JSON.stringify(sleep)}], { stdio: 'inherit' }); ${sleep}`
+  assert.deepEqual((await Promise.all([go(process.execPath, ['-e', sleep]), go(process.execPath, ['-e', child]), go('no-such-program', [])])).map(r => r.code), [null, null, null])
+  assert.ok(Date.now() - start < 4000, `${Date.now() - start} ms`)
+  assert.equal((await go(process.execPath, ['-e', ''])).code, null, 'past it nothing is asked any more')
+  assert.equal((await runner(Date.now() + 9000)(process.execPath, ['-e', 'process.exit(3)'])).code, 3, 'a refusal is an answer')
+  // what looks like a command to a shell stays one argument
+  assert.equal((await runner(Date.now() + 9000)(process.execPath, ['-e', 'process.stdout.write(process.argv[1])', '$(x) `y` & "z"'])).out, '$(x) `y` & "z"')
 })
 
 test('what may be asked', () => {

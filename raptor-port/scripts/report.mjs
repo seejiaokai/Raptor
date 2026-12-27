@@ -97,7 +97,7 @@ export const dressed = lines => lines.map(l => l.replace(/[\\`*_~[\]<>|&$]/g, '\
 
 /* ---------- the asking ---------- */
 /** One command, its words as arguments and never through a shell: { code, out, err }, `code` null where it could not run or the time was up. */
-const runner = end => (cmd, args, cwd) => new Promise(done => {
+export const runner = end => (cmd, args, cwd) => new Promise(done => {
   const left = end - Date.now(), up = { code: null, out: '', err: '' }
   if (left <= 0) return done(up)
   setTimeout(done, left, up).unref()   // a program that git itself started can outlive it, and hold the answer back
