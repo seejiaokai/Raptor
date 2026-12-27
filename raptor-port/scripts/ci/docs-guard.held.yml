@@ -7,6 +7,7 @@ name: Docs guard
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   docs-guard:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -64,6 +65,12 @@ jobs:
         run: node --test raptor-port/scripts/ask-gate.test.mjs
       - name: The ask gate's guard's tests
         run: node --test .claude/hooks/ask-gate.test.mjs
+      - name: The plan check's rules and commands' tests, and its list of risky places
+        run: node --test raptor-port/scripts/plan-gate.test.mjs
+      - name: The plan check's guard's tests
+        run: node --test .claude/hooks/plan-gate.test.mjs
+      - name: The plan check's count's tests
+        run: node --test raptor-port/scripts/plan-gate-count.test.mjs
       - name: The history download and proof tests
         run: node --test raptor-port/scripts/docsize-history.test.mjs
       - name: Download the old document versions together
@@ -89,3 +96,8 @@ jobs:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
+      - name: No large risky change without a cleared plan
+        if: github.event_name == 'pull_request'
+        env:
+          PULL_IS_DRAFT: ${{ github.event.pull_request.draft }}
+        run: node raptor-port/scripts/plan-gate-count.mjs

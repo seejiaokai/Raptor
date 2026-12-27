@@ -11,6 +11,9 @@ const squeeze = (t) => String(t).replace(/\s+/g, ' ').trim()
 /** A version's mark: the file's whole text, white space squeezed. The same text is the same version wherever it stands. */
 export const versionOf = (text) => `V-${mark(squeeze(text)).slice(0, 8)}`
 
+/** The build a checked file is for: the branch its first line names, or null. The program puts that line there (`check`). */
+export const buildOf = (text) => /^\uFEFF?Build: (\S+)[ \t]*(?:\r?\n|$)/.exec(String(text))?.[1] ?? null
+
 /* ---------- a file cut into parts ---------- */
 /** One part holds this many letters at most: a longer stretch is cut between its lines, so that a line is never parted. */
 export const LONG = 4000
@@ -423,7 +426,7 @@ export const RISKY = {
   OIL: 'engine/oil* leavewar/engine/credit leavewar/engine/charge leavewar/engine/counters leavewar/engine/leaveyear leavewar/engine/oiltracker',
   'the rules engine': 'engine/validate engine/rules engine/avail engine/overlay engine/weekctx engine/world',
   Undo: 'undo/ state/history state/undo-wire',
-  'safety guards': 'state/timeguard state/typing-hold state/inputgate-hook leavewar/inputgate /.claude/hooks/ /.claude/settings /raptor-port/scripts/ask-gate* /raptor-port/scripts/plan-gate* /raptor-port/scripts/gatelock /raptor-port/scripts/pc-door /raptor-port/scripts/pc-places /raptor-port/scripts/pc-install /raptor-port/scripts/docsize',
+  'safety guards': 'state/timeguard state/typing-hold state/inputgate-hook leavewar/inputgate /.claude/hooks/ /.claude/settings /raptor-port/scripts/ask-gate* /raptor-port/scripts/plan-gate* /raptor-port/scripts/gatelock /raptor-port/scripts/pc-door /raptor-port/scripts/pc-places /raptor-port/scripts/pc-install /raptor-port/scripts/docsize* /raptor-port/scripts/records-merge /raptor-port/scripts/live-check /raptor-port/scripts/ci/ /.github/workflows/',
 }
 /** Looked at and left off: words, looks, order, counts, templates, the demo's own data, and what is saved or judged only by way of the places above. */
 export const HARMLESS = {
@@ -434,7 +437,8 @@ export const HARMLESS = {
 }
 /** The folders of which every app file stands on one of the two lists. */
 export const LOOKED = ['state', 'storage', 'engine', 'command', 'undo', 'leavewar', 'leavewar/engine', 'leavewar/state', 'tracker', 'tracker/app'].map((d) => `raptor-port/src/${d}`)
-const TESTS = /\.(?:test|suite|spec)\.|(?:^|\/)(?:_fake|testkit|test-setup)\.|\.css$|\.md$/
+// a workflow's held copy, the document check's own test and the list of how long tests take would count one change twice, or a mere measurement
+const TESTS = /\.(?:test|suite|spec)\.|(?:^|\/)(?:_fake|testkit|test-setup|docsize-selftest|e2e-times)\.|\.held\.yml$|\.css$|\.md$/
 export const isAppFile = (rel) => !TESTS.test(rel)
 export const placesOf = (list) => Object.entries(list).flatMap(([why, ps]) => ps.split(' ').map((place) => {
   const at = (place.startsWith('/') ? place.slice(1) : `raptor-port/src/${place}`).replace(/[.+()[\]{}^$|\\]/g, '\\$&').replace(/\*/g, '[^/]*')
@@ -443,6 +447,13 @@ export const placesOf = (list) => Object.entries(list).flatMap(([why, ps]) => ps
 const RISKS = placesOf(RISKY)
 /** Why a file, by its path from the project's root, is a risky place; null where it is none. A test is none. */
 export const riskOf = (rel) => isAppFile(rel) ? RISKS.find((p) => p.is.test(rel))?.why ?? null : null
+/** So many uncovered risky lines go live unasked: what counts as a small fix (the agent's number, told to him). */
+export const SMALL = 40
+/** What a chat is told of a branch past that, and what GitHub says of it: `r`, what `count` gives; `calm`, what became of the work. */
+export const toldOf = (r, calm = 'Nothing was refused or lost.') => {
+  const open = r.files.filter((f) => f.left).map((f) => f.file.replace(/^raptor-port\/(?:src\/)?/, ''))
+  return `PLAN GATE (D4641): NOT CHECKED. This branch brings ${r.open.toLocaleString('en')} lines in risky places (${open.slice(0, 8).join(', ')}${open.length > 8 ? ` and ${open.length - 8} files more` : ''}) under no cleared plan. ${calm} Before building further: the plan in one file with its line "Risky files:", then plan-gate.mjs check <plan>, its second reader, build <plan>, and commit the slip it writes. Until then your report says NOT CHECKED, and GitHub's docs-guard keeps it out of main.`
+}
 /** The risky files a plan names: { files, unclear }. `all`, the risky files there are. One may be named by the end of its path, without its ending
  *  where a folder stands before it; a file yet to be made, by a path that is risky; a bare name that fits two is `unclear`, and names neither. */
 export function filesNamed(text, all) {

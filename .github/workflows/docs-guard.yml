@@ -12,8 +12,10 @@ on:
   # NO path filter (Astra, 23 Sep 26): the gate reads more than docs — rulecheck.mjs's rule map, and
   # any file a ruling names as its home, which can be a source file a code-only PR deletes. So it
   # runs on every PR and every push to main.
+  # ready_for_review: the plan check lets a draft of the multi-squadron line be, so it counts the moment it stops being one.
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -29,8 +31,8 @@ jobs:
   docs-guard:
     runs-on: ubuntu-latest
     # On 19 and 20 Dec 26 the whole job took 170 to 248 seconds in one process and 105 to 143 in four parts.
-    # Eight minutes leaves room for a slow run. A timeout fails the check (D4259).
-    timeout-minutes: 8
+    # Twelve minutes leave room for a slow run and for the plan check's own look at a large branch. A timeout fails the check (D4259).
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -119,6 +121,8 @@ jobs:
         run: node --test raptor-port/scripts/plan-gate.test.mjs
       - name: The plan check's guard's tests
         run: node --test .claude/hooks/plan-gate.test.mjs
+      - name: The plan check's count's tests
+        run: node --test raptor-port/scripts/plan-gate-count.test.mjs
       - name: The history download and proof tests
         run: node --test raptor-port/scripts/docsize-history.test.mjs
       - name: Download the old document versions together
@@ -147,3 +151,11 @@ jobs:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
+      # The plan check's refusal (his D4641): over 40 lines in risky places under no cleared plan, and with no "start it unchecked" of his, stay
+      # out of main, by whatever road they come. Last, so that its red hides no other; for three days after it came to main it only counts. A
+      # push to main has nothing left to refuse.
+      - name: No large risky change without a cleared plan
+        if: github.event_name == 'pull_request'
+        env:
+          PULL_IS_DRAFT: ${{ github.event.pull_request.draft }}
+        run: node raptor-port/scripts/plan-gate-count.mjs

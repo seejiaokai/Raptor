@@ -282,7 +282,7 @@ test('his words let by what this chat was refused since his message before, for 
 /* ---------- the list of risky places, level with the app ---------- */
 test('the lists of risky places are level with the app', () => {
   const root = fileURLToPath(new URL('../../', import.meta.url)).replace(/\\/g, '/'), ls = (d) => readdirSync(root + d, { withFileTypes: true }), FIX = 'in raptor-port/scripts/plan-gate-lib.mjs'
-  const deep = (d) => ls(d).flatMap((f) => f.isDirectory() ? deep(`${d}/${f.name}`) : [`${d}/${f.name}`]), tops = ['raptor-port/src', '.claude/hooks'], all = [...tops.flatMap(deep), ...['.claude', 'raptor-port/scripts'].flatMap((d) => ls(d).filter((f) => f.isFile()).map((f) => `${d}/${f.name}`))].filter(P.isAppFile)
+  const deep = (d) => ls(d).flatMap((f) => f.isDirectory() ? deep(`${d}/${f.name}`) : [`${d}/${f.name}`]), tops = ['raptor-port/src', 'raptor-port/scripts/ci', '.claude/hooks', '.github/workflows'], all = [...tops.flatMap(deep), ...['.claude', 'raptor-port/scripts'].flatMap((d) => ls(d).filter((f) => f.isFile()).map((f) => `${d}/${f.name}`))].filter(P.isAppFile)
   const risky = P.placesOf(P.RISKY), fine = P.placesOf(P.HARMLESS)
   for (const [list, ps] of [['RISKY', risky], ['HARMLESS', fine]]) for (const p of ps) assert.ok(all.some((f) => p.is.test(f)), `${p.place} is not there any more: take it out of ${list} ${FIX}, or put its new name there`)
   for (const d of P.LOOKED) for (const f of ls(d).filter((x) => x.isFile()).map((x) => `${d}/${x.name}`).filter(P.isAppFile)) {
