@@ -2106,7 +2106,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   own "Close it and lose them?" under its ✕: the menus' dark surface and edge, 320 wide (304 on a 320 phone; the Input window's own 281 there), 14 of
   room round it, the question 13px bold, a second line 12px in the third ink, a list of names broken into lines of about one length. **The answers fill the
   row and share the words' margins:** two alike in width, three by the length of their words, 8 apart, 36 tall and 44 on a phone, the safe one last. No card
-  has a look of its own; what is left of one is the Leave War posting's dashed grey Delete (below). `AskCard` keeps a card 4 inside its window and
+  has a look of its own: the Leave War posting's Delete is the red one too since D4660 (below). `AskCard` keeps a card 4 inside its window and
   narrows it to a window of 312 to 327; a narrower window is no frame and the card keeps 8 from the screen's edges. Held by
   `e2e/inputs-leavewar-question-cards.spec.ts` and `ui/qcard-one-style.test.tsx`. A window that fills the screen, such as the OIL question, keeps its own look.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
@@ -7755,8 +7755,9 @@ squadron"), the one line on a strip (`.po-line`), an amber line (the last admin,
 button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main`; his 18 Aug 26 grey hatched chip set
 aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
 design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
-card's Delete is the Leave War's dashed grey Delete (`.abtn.po-del`, D2732 Q4, D332), on the three sheets' cards, and
-"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue. **To build: on these question cards Delete becomes red, as in most of the app (his D4660, 28 Dec 26).** A press on the day under an open posting
+card's Delete is the app's own reddish Delete (`.abtn.danger`), as on an input's question, on the three sheets' cards, and
+"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue (his D4660, built 28 Dec 26 — was the dashed grey
+of D2732 Q4 and D2744; every other Delete on the Leave War keeps that, D332). Held by `e2e/posting-delete-red-leavewar.spec.ts`. A press on the day under an open posting
 closes it, the next opens the day afresh (Q3). "Place leave or OIL here instead…" is gone from both posting sheets (his
 D2727): an admin's tap on a BARE day outside a man's time opens the posting sheet only; a gone day that already holds an
 entry opens what that day opens on any other day (D1722, D1725). In `e2e/leavewar.spec.ts`, R3b and D1541's case

@@ -133,7 +133,7 @@ for (const [name, width, height] of [['the narrowest phone, 320', 320, 690], ['h
     await cell.scrollIntoViewIfNeeded(); await cell.click()
     await pressMore(page, 'bid-postout'); await page.getByTestId('po-delete').click(); await page.getByTestId('po-confirm').click()
     await oneStyle(w, 'po-delete-ask', 'the posting\'s "Delete Static?"')
-    expect(await page.locator(t('po-delete-go')).evaluate(e => getComputedStyle(e).borderTopStyle), 'its Delete the dashed grey as built (red with D4660, a later step)').toBe('dashed')
+    expect(await page.locator(t('po-delete-go')).evaluate(e => [getComputedStyle(e).borderTopStyle, getComputedStyle(e).color]), 'its Delete the red one (D4660 — was the dashed grey)').toEqual(['solid', 'rgb(251, 180, 185)'])
     await press(t('po-delete-cancel'))
 
     await login(page); await go(page, 'viewsched'); await page.evaluate(() => (window as any).go('admin'))
