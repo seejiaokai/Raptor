@@ -48,6 +48,9 @@ project('the count is of the branch, whoever wrote it, and of the larger of adde
   p.save({ [PERMS]: more(25) }); p.save({ [PERMS]: lines(5, 'old') }); p.save({ [PERMS]: more(25) }); assert.equal(p.open(), 25)
   p.save({ [STORE]: 'one\ntwo\n' }); assert.equal(p.open(), 30)   // five taken away, two written
 })
+project('lines only set in or out count nothing', (p) => {
+  p.on('main').save({ [PERMS]: lines(90) }); p.on('c', 'main').save({ [PERMS]: lines(90).replace(/^/gm, '  ') + 'one\n' }); assert.equal(p.open(), 1)
+})
 project('main brought in, a rebase, a base left behind: none of it adds a line of main\'s own', (p) => {
   p.save({ [PERMS]: more(10) }); p.on('main').save({ [STORE]: more(300) }); assert.equal(p.open('b'), 10)
   p.on('b').join('main'); assert.equal(p.open(), 10); p.on('c', 'b~1'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 10)
