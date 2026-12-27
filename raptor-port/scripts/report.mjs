@@ -16,8 +16,8 @@ import { SMALL } from './plan-gate-lib.mjs'
 import { notesOnly } from './ci/checks-passed.mjs'
 const SELF = fileURLToPath(import.meta.url), ROOT = fileURLToPath(new URL('../..', import.meta.url))
 export const ASKING = 94_000 /* of the 100 seconds: the rest is for starting, writing down and ending */
-const PLAN_CHECK = 'raptor-port/scripts/plan-gate-count.mjs', TESTS = ['*.test.ts', '*.test.tsx', '*.test.mjs', '*.spec.ts']
-const SUMMARY = 'checks passed', GUARD = 'docs-guard', REQUIRED = ['Deploy to GitHub Pages', 'Docs guard'] /* the two workflows GitHub requires, and the part of each that it requires */
+const PLAN_CHECK = 'raptor-port/scripts/plan-gate-count.mjs', TESTS = ['*.test.ts', '*.test.tsx', '*.test.mjs', '*.spec.ts', '*selftest.mjs']
+const SUMMARY = 'checks passed', GUARD = 'docs-guard', REQUIRED = ['Deploy to GitHub Pages', 'Docs guard'], OWN = { [SUMMARY]: REQUIRED[0], [GUARD]: REQUIRED[1] } /* the two workflows GitHub requires, and the part of each that it requires */
 /* ---------- the words ---------- */
 const WHY = { silent: 'GitHub did not answer.', git: 'git did not answer.', broken: 'The program broke on this job.', moved: 'The job changed on GitHub while this was being read.',
   inside: 'It came in with another job: name that one.', other: 'It was not merged the project\'s usual way.',
@@ -27,7 +27,7 @@ const NOT = 'NOT CHECKED. ', BEHIND = ' Vercel is behind: its daily limit refuse
 const clock = ms => { const t = new Date(ms + 8 * 3600e3).toISOString(); return `${+t.slice(8, 10)} ${MONTHS[t.slice(5, 7) - 1]} ${t.slice(11, 16)}` }
 /** What somebody typed on GitHub, as text of one line, an address alone hidden: a title is public, and a key in one must be changed, not masked (D3904). */
 const plain = t => String(t).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ').replace(/\b[a-z][\w+.-]*:\/\/\S+|\bwww\.\S+|\S+@\S+\.\w+/gi, '(an address)').replace(/\s+/g, ' ').trim()
-const title = t => plain(t.replace(/\[[^\]]*\]/g, '').replace(/\(\s*D\d+(?:(?:\s*[,;&–-]\s*|\s+(?:and|to)\s+)D\d+)*\s*\)/g, '')) || plain(t)
+const title = t => plain(t.replace(/\[[^\]]*\]/g, '').replace(/\(\s*(?:,\s*(?:his\s+)?)?D\d+(?:(?:\s*[,;&–-]\s*|\s+(?:and|to)\s+)D\d+)*\s*\)/g, '')) || plain(t)
 const many = (n, one, more) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
 const STEP = { checks: 'the checks', 'GitHub link': 'GitHub\'s link', 'notes check': 'the document check', Vercel: 'Vercel', 'the merge\'s files': 'the list of its files' }
 function liveLine(j) {
@@ -46,10 +46,10 @@ function liveLine(j) {
 function checksLine({ state, base, runs, clash, files }) {
   if (base !== 'main' || !runs) return NOT + (base !== 'main' ? 'Nothing has started: this job is not set to join the live version.' : WHY.silent)
   const last = rs => clock(Math.max(...rs.map(r => r.ended))), unsure = clash === null && state === 'open' ? ' Whether it clashes with the live version is not known yet.' : ''
-  const going = runs.filter(r => r.status !== 'COMPLETED'), ran = runs.filter(r => r.status === 'COMPLETED' && r.conclusion !== 'SKIPPED'), green = ran.filter(r => [SUMMARY, GUARD].includes(r.name) && r.conclusion === 'SUCCESS')
+  const going = runs.filter(r => r.status !== 'COMPLETED'), ran = runs.filter(r => r.status === 'COMPLETED' && r.conclusion !== 'SKIPPED'), green = ran.filter(r => OWN[r.name] && (r.flow ?? OWN[r.name]) === OWN[r.name] && r.conclusion === 'SUCCESS')
   // the summary's failure may be an older attempt's while a part of its own workflow runs again
   const bad = ran.filter(r => ['FAILURE', 'CANCELLED', 'TIMED_OUT', 'STARTUP_FAILURE'].includes(r.conclusion) && !(r.name === SUMMARY && going.some(o => o.flow === r.flow))), parts = bad.filter(r => r.name !== SUMMARY)
-  if (bad.length) return `FAILED ${last(bad)}: ${[...new Set(parts.map(r => plain(r.name.replace(/\s*\([^)]*\)/g, '')) || plain(r.name)))].join(', ') || 'GitHub\'s own summary'}.`
+  if (bad.length) return `FAILED ${last(ran)}: ${[...new Set(parts.map(r => plain(r.name.replace(/\s*\([^)]*\)/g, '')) || plain(r.name)))].join(', ') || 'GitHub\'s own summary'}.`
   if (going.length) return `${NOT}Still running, started ${clock(Math.min(...runs.map(r => r.started).filter(Boolean)))}.`
   if (green.length === 2) return `PASSED ${last(green)}.${files && notesOnly(files) ? ' Notes only: the document check.' : ''}${clash ? ' But it now clashes with the live version.' : unsure}`
   if (ran.length) return `${NOT}No result so far. The parts that ran ended by ${last(ran)}.`
@@ -103,16 +103,16 @@ export const runner = end => (cmd, args, cwd) => new Promise(done => {
 export const fetcher = end => (url, more) => fetch(url, { ...more, signal: AbortSignal.any([more.signal, AbortSignal.timeout(Math.max(1, end - Date.now()))]) }) /* a page, asked for no longer than the deadline */
 const FIELDS = 'title,state,headRefOid,baseRefName,baseRefOid,mergeCommit,mergedAt,mergeable,url,statusCheckRollup'
 const sha = t => /^[0-9a-f]{40}$/.test(t ?? '') ? t : null, cells = t => t.split('\0').filter(Boolean), begun = t => { const ms = Date.parse(t ?? ''); return ms > 0 ? ms : null }
-const same = t => t.replace(/[\s\\]+/g, '').toLowerCase(), whole = t => /^\d+\s*$/.test(t) ? +t : null
-/** Of all GitHub lists on a version, the parts that count: of each of the two required workflows its newest run, and in it each part's newest attempt. Null where a part
- *  lacks its workflow (an app's own check names an empty one), its name, state, link or the time of its state. */
+const same = t => /[\p{L}\p{N}]/u.test(t) ? t.replace(/\\(?=['"`])|\s+/g, '').toLowerCase() : '', whole = t => /^\d+\s*$/.test(t) ? +t : null
+/** Of all GitHub lists on a version, the parts that count: of each of the two required workflows its newest run, and in it each part's newest attempt. Null where an
+ *  entry is missing, or a part lacks its workflow (an app's own check names an empty one), its name, state, link, the time of its state or, ended, its outcome. */
 export function chosen(rollup) {
-  if (!Array.isArray(rollup)) return null
+  if (!Array.isArray(rollup) || rollup.some(c => !c?.__typename)) return null
   const all = rollup.filter(c => c?.__typename === 'CheckRun' && (typeof c.workflowName !== 'string' || REQUIRED.includes(c.workflowName))).map(c => {
     const [run, job] = /\/runs\/(\d+)\/job\/(\d+)/.exec(c.detailsUrl)?.slice(1).map(Number) ?? []
     return { flow: c.workflowName, run, job, name: c.name, status: c.status, conclusion: c.conclusion ?? '', started: begun(c.startedAt), ended: begun(c.completedAt) }
   })
-  if (all.some(r => !r.flow || !r.name || !r.status || !r.job || !(r.status === 'COMPLETED' ? r.ended : r.started))) return null
+  if (all.some(r => !r.flow || !r.name || !r.status || !r.job || !(r.status === 'COMPLETED' ? r.ended && r.conclusion : r.started))) return null
   const newest = all.filter(r => !all.some(o => o.flow === r.flow && o.run > r.run))
   return newest.filter(r => !newest.some(o => o.flow === r.flow && o.name === r.name && o.job > r.job))
 }
@@ -132,19 +132,19 @@ async function folder(git, cwd, tip, main) {
   const rows = cells(status.out)   // a file moved stands there twice, its old name behind it
   return status.code !== 0 || unsent === null || apart === null ? null : { unsaved: rows.filter((_, i) => !/^(?:[RC].|.[RC]) /.test(rows[i - 1] ?? '')).length, unsent, apart }
 }
-export async function gather({ jobs, tests = [], cwd, run, get = fetch, now = Date.now }) {
-  const git = (at, ...args) => run('git', ['-C', at, '-c', 'core.quotePath=false', ...args], at)
+export async function gather({ jobs, tests = [], cwd, run, look = run, get = fetch, now = Date.now }) {
+  const by = to => (at, ...args) => to('git', ['-C', at, '-c', 'core.quotePath=false', ...args], at), git = by(run), mainId = to => by(to)(ROOT, 'ls-remote', 'origin', 'refs/heads/main').then(r => sha(r.out.slice(0, 40)))
   const has = async what => (await git(ROOT, 'cat-file', '-e', what)).code === 0, words = new Map()
   const held = async id => id !== null && (await has(`${id}^{commit}`) || (await git(ROOT, 'fetch', '--no-tags', '--no-write-fetch-head', '--no-auto-gc', '--refmap=', 'origin', id)).code === 0)
   // main as GitHub has it now, asked so that nothing this PC remembers of GitHub is changed: its own line of merges, and whether the plan check is on it (null: not known)
-  const mainNow = !jobs.length ? null : git(ROOT, 'ls-remote', 'origin', 'refs/heads/main').then(async r => {
-    const id = sha(r.out.slice(0, 40)); if (!await held(id)) return null
+  const mainNow = !jobs.length ? null : mainId(run).then(async id => {
+    if (!await held(id)) return null
     const [check, line] = await Promise.all([git(ROOT, 'cat-file', '-e', `${id}:${PLAN_CHECK}`), git(ROOT, 'rev-list', '--first-parent', '--parents', id)])
     return { id, live: check.code === null ? null : check.code === 0, line: line.code === 0 ? new Map(line.out.trim().split('\n').map(l => l.split(' ')).map(([c, ...from]) => [c, from])) : null }
   })
   /* one look at a pull request, or no more than `state` where GitHub did not give it whole */
-  const view = async n => {
-    const r = await run('gh', ['pr', 'view', String(n), '--json', FIELDS], ROOT); if (r.code !== 0) return { state: /Could not resolve to a PullRequest/.test(r.err) ? 'unknown' : 'silent' }
+  const view = async (n, to = run) => {
+    const r = await to('gh', ['pr', 'view', String(n), '--json', FIELDS], ROOT); if (r.code !== 0) return { state: /Could not resolve to a PullRequest/.test(r.err) ? 'unknown' : 'silent' }
     let p; try { p = JSON.parse(r.out) ?? {} } catch { p = {} }
     const last = sha(p.headRefOid), tip = p.state === 'MERGED' ? sha(p.mergeCommit?.oid) : last, repo = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/\d+$/.exec(p.url ?? '')
     return !['OPEN', 'CLOSED', 'MERGED'].includes(p.state) || !tip || !last || !repo || !p.title || !p.baseRefName ? { state: 'silent' } : { state: p.state.toLowerCase(), title: p.title, base: p.baseRefName, from: sha(p.baseRefOid), merged: begun(p.mergedAt), clash: { CONFLICTING: true, MERGEABLE: false }[p.mergeable] ?? null, runs: chosen(p.statusCheckRollup), tip, last, repo }
@@ -177,13 +177,14 @@ export async function gather({ jobs, tests = [], cwd, run, get = fetch, now = Da
       merged && joins && !odd ? asker(`${repo[1]}/${repo[2]}`, `https://${repo[1]}.github.io/${repo[2]}/`, tip, ask, get).facts().catch(() => null) : null,
       merged && joins && !odd ? takenBack(tip, main.id) : false, merged ? null : folder(git, cwd, tip, main?.id), tests.length ? diff('-U0', `${base}...${tip}`, '--', ...TESTS) : null])
     const files = names === null ? null : cells(names); words.set(n, linesIn(tested))
-    return { n, ...p, files, plan, live: live && { ...live, files }, odd, back, pc }
+    return { n, ...p, onto: joins && !merged ? main?.id : null, files, plan, live: live && { ...live, files }, odd, back, pc }
   }
   const pc = jobs.length ? null : await folder(git, cwd, null), its = await Promise.all(jobs.map(n => read(n).catch(() => ({ n, state: 'broken' }))))
-  // the last look, and nothing is read after it: it alone gives the runs and the clash
+  // the last look, and nothing is read after it: it alone gives the runs and the clash. Main is asked again too: GitHub keeps an old version of it on a job
+  const again = its.some(j => j.onto) ? mainId(look) : null
   await Promise.all(its.map(async j => {
-    if (!j.tip || j.state === 'merged') return; const p = await view(j.n)
-    Object.assign(j, { runs: p.runs, clash: p.clash, gone: !p.tip ? 'silent' : p.state !== j.state || p.tip !== j.tip || p.base !== j.base ? 'moved' : null })
+    if (!j.tip || j.state === 'merged') return; const [p, onto] = await Promise.all([view(j.n, look), j.onto && again])
+    Object.assign(j, { runs: p.runs, clash: p.clash, gone: !p.tip ? 'silent' : p.state !== j.state || p.tip !== j.tip || p.base !== j.base || p.from !== j.from || (onto && onto !== j.onto) ? 'moved' : j.onto && !onto ? 'git' : null })
   }))
   const found = text => {
     const w = same(text), why = j => j.state === 'silent' || j.state === 'broken' ? j.state : j.gone ?? j.odd ?? (j.tip && !words.get(j.n) ? 'unheld' : null)
@@ -198,14 +199,15 @@ export function asked(argv) {
   for (let i = 0; i < argv.length; i++) if (argv[i] === '--test' && same(argv[i + 1] ?? '')) tests.push(argv[++i]); else if (/^[1-9]\d{0,6}$/.test(argv[i])) jobs.add(+argv[i]); else return null
   return { jobs: [...jobs], tests }
 }
-export async function main(argv, { end = Date.now() + ASKING, run = runner(end), write = (t, then) => process.stdout.write(t, then), exit = c => process.exit(c) } = {}) {
+export async function main(argv, { end = Date.now() + ASKING, at = runner, write = (t, then) => process.stdout.write(t, then), exit = c => process.exit(c) } = {}) {
   // the plan's count waits for git without a pause, so it runs as a program of its own, which the deadline can end
   if (argv[0] === '--count') {
     const [{ count }, { bring, partial }] = await Promise.all([import('./plan-gate-count.mjs'), import('./docsize-history.mjs')])
     return process.stdout.write(JSON.stringify(count(ROOT, argv[1], argv[2], { fetch: partial() ? bring : undefined })))
   }
   const what = asked(argv); if (!what) { console.error('usage: node raptor-port/scripts/report.mjs [<pull request number>...] [--test "<words of a test>"]...'); process.exitCode = 1; return }
-  const facts = await gather({ ...what, cwd: process.cwd(), run, get: fetcher(end) }), text = dressed(printed(facts)), dir = join(homedir(), '.claude', 'report-printed')
+  // the reading ends 15 seconds before the last look: a slow job then takes nothing from one that has answered
+  const facts = await gather({ ...what, cwd: process.cwd(), run: at(end - 15_000), look: at(end), get: fetcher(end - 15_000) }), text = dressed(printed(facts)), dir = join(homedir(), '.claude', 'report-printed')
   try { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, `${new Date(facts.now).toISOString().replace(/[:.]/g, '-')}-${process.pid}.md`), text) } catch { console.error('report: no copy of this print could be kept') }
   write(text, () => exit(0))   // not waiting for a command the deadline left behind
 }

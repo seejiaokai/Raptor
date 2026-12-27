@@ -292,6 +292,7 @@ test('MADE UP: a title is text: one line, no tag, no ruling number, no address; 
   assert.equal(title('write to a.b@c.de or www.x.y/z'), 'Job 1: write to (an address) or (an address)')
   assert.equal(title('Copies go in D:/raptor-work/<chat>: password: x'), 'Job 1: Copies go in D:/raptor-work/<chat>: password: x', 'only an address is hidden: titles are public')
   assert.equal(title('and/or 7:30, 24/7, N/A: src/ui/x.ts'), 'Job 1: and/or 7:30, 24/7, N/A: src/ui/x.ts')
+  assert.equal(title('Chat 466: the trim ([HANDOFF-TRIM], his D4232)'), 'Job 1: Chat 466: the trim'); assert.equal(title('a ([X-Y], D1-D3) b (his D7)'), 'Job 1: a b (his D7)')
   assert.equal(title('[ONLY-A-TAG]'), 'Job 1: [ONLY-A-TAG]')
   assert.equal(dressed(['first', 'Job 1: **b** _i_ `c` <img src=x> [l](u) & | ~ \\', 'last']),
     '- **first**\n- Job 1: \\*\\*b\\*\\* \\_i\\_ \\`c\\` \\<img src=x\\> \\[l\\](u) \\& \\| \\~ \\\\\n- **last**\n')
@@ -345,7 +346,7 @@ test('gather: an open job: every question, word for word', async () => {
     'git (the project) ls-remote origin refs/heads/main', `git (the project) cat-file -e ${MAIN}^{commit}`, `git (the project) cat-file -e ${HEAD}^{commit}`,
     `git (the project) cat-file -e ${MAIN}:raptor-port/scripts/plan-gate-count.mjs`, `git (the project) rev-list --first-parent --parents ${MAIN}`,
     `git (the project) diff --no-renames --no-ext-diff --no-color --name-only -z ${MAIN}...${HEAD}`,
-    `git (the project) diff --no-renames --no-ext-diff --no-color -U0 ${MAIN}...${HEAD} -- *.test.ts *.test.tsx *.test.mjs *.spec.ts`,
+    `git (the project) diff --no-renames --no-ext-diff --no-color -U0 ${MAIN}...${HEAD} -- *.test.ts *.test.tsx *.test.mjs *.spec.ts *selftest.mjs`,
     'git (his folder) rev-parse --verify HEAD', `git (his folder) merge-base --is-ancestor ${HEAD} HEAD`, 'git (his folder) status --porcelain=v1 -z --untracked-files=all',
     `git (his folder) rev-list --count HEAD --not --remotes ${HEAD}`, `git (his folder) rev-list --count HEAD --not ${HEAD} ${MAIN}`].sort())
   assert.equal(w.said.at(-1), view, 'the version is asked again last of all'); assert.equal(w.said.filter(x => x === view).length, 2)
@@ -383,6 +384,8 @@ test('gather: each by its newest run, and in it by its newest attempt', async ()
 test('gather: each workflow alone, the worse winning', async () => {
   assert.equal(await checksOf([check(GUARD, 'docs-guard', ''), check(DEPLOY, 'checks passed', 'FAILURE')]), 'GitHub\'s checks: FAILED 28 Dec 03:03: GitHub\'s own summary.', 'the other one still running hides no failure')
   assert.equal(await checksOf([check(GUARD, 'docs-guard', 'SUCCESS'), check(DEPLOY, 'checks passed', 'FAILURE', at(10, 1)), check(DEPLOY, 'unit', '', at(10, 2))]), 'GitHub\'s checks: NOT CHECKED. Still running, started 28 Dec 03:00.')
+  assert.equal(await checksOf([GREEN[0], check(GUARD, 'checks passed', 'SUCCESS', at(10, 101))]), 'GitHub\'s checks: NOT CHECKED. No result so far. The parts that ran ended by 28 Dec 03:03.', 'each required part from its own workflow alone')
+  assert.equal(await checksOf([check(GUARD, 'docs-guard', 'FAILURE'), { ...GREEN[1], completedAt: '2026-12-27T19:15:00Z' }]), 'GitHub\'s checks: FAILED 28 Dec 03:15: docs-guard.', 'the latest end of all that ran')
   assert.equal(await checksOf([GREEN[0], check(DEPLOY, 'unit (raptor 1/4)', 'SUCCESS'), check(DEPLOY, 'deploy', 'SKIPPED')]), 'GitHub\'s checks: NOT CHECKED. No result so far. The parts that ran ended by 28 Dec 03:03.', '505: a run that had no summary')
 })
 test('the two workflows are named as the project\'s own files name them', () => {
@@ -394,11 +397,22 @@ test('the two workflows are named as the project\'s own files name them', () => 
 /* the last look */
 test('gather: the last look: another version, state or base, or none at all: nothing read first is passed off as the job\'s, and nothing is read after it', async () => {
   const diff = { '-U0': OK('+test(\'a\', () => {})') }, moved = 'NOT CHECKED. The job changed on GitHub while this was being read.', silent = 'NOT CHECKED. GitHub did not answer.'
-  for (const [last, why] of [[{ ...VIEW, headRefOid: 'c'.repeat(40) }, moved], [MERGED, moved], [{ ...VIEW, state: 'CLOSED' }, moved], [{ ...VIEW, baseRefName: 'side' }, moved], [NO(null), silent], ['{}', silent]]) {
+  for (const [last, why] of [[{ ...VIEW, headRefOid: 'c'.repeat(40) }, moved], [MERGED, moved], [{ ...VIEW, state: 'CLOSED' }, moved], [{ ...VIEW, baseRefName: 'side' }, moved], [{ ...VIEW, baseRefOid: WAS }, moved], [NO(null), silent], ['{}', silent]]) {
     const w = world(diff, VIEW, last), f = await asks(w, { tests: ['a'] })
     assert.deepEqual(f.lines, ['Job 7: x', `Live: ${why}`, `GitHub's checks: ${why}`, PLAN, `This PC: ${why}`, `Test "a": ${why}`]); assert.ok(w.said.at(-1).startsWith('gh pr view'))
   }
   assert.equal((await facts({}, { ...VIEW, statusCheckRollup: [] }, VIEW)).lines[2], PASS, 'the runs are those of the last look')
+})
+test('gather: main asked again with the last look: another job merged meanwhile, or no answer, and no line stands', async () => {
+  const mains = (...ids) => () => ids.length > 1 ? ids.shift() : ids[0], tip = id => OK(`${id}\trefs/heads/main\n`), all = why => ['Live', 'GitHub\'s checks', 'Plan', 'This PC'].map(l => l === 'Plan' ? PLAN : `${l}: NOT CHECKED. ${why}`)
+  assert.deepEqual((await facts({ 'ls-remote': mains(tip(MAIN), tip(WAS)) })).lines.slice(1), all('The job changed on GitHub while this was being read.'))
+  assert.deepEqual((await facts({ 'ls-remote': mains(tip(MAIN), NO(null)) })).lines.slice(1), all('git did not answer.'))
+  assert.equal((await facts({ 'ls-remote': mains(tip(MAIN), tip(WAS)) }, { ...VIEW, baseRefName: 'side' })).job.gone, null, 'a job on another branch is held against that one')
+})
+test('gather: a slow job ends the reading, and the last look still speaks for the others', async () => {
+  const w = world({}, VIEW), slow = world({}, MERGED); let over = false
+  const run = async (c, a) => { if (c === 'gh' && a[0] !== 'pr') over = true; return over ? NO(null) : c === 'gh' && a[2] === '8' ? slow.run(c, a) : w.run(c, a) }
+  const f = await asks({ run }, { jobs: [7, 8], look: w.run }); assert.ok(over); assert.equal(f.lines[2], PASS)
 })
 test('gather: one job merged while another moved: neither inherits what was read first', async () => {
   const w = world({}, VIEW, MERGED), f = await asks({ run: async (c, a) => c === 'gh' && a[2] === '8' ? OK(JSON.stringify({ ...VIEW, url: 'https://github.com/o/r/pull/8', ...(w.said.filter(q => q.startsWith('gh')).length > 1 ? { headRefOid: WAS } : {}) })) : w.run(c, a) }, { jobs: [7, 8] })
@@ -417,7 +431,7 @@ test('gather: a silence is a silence, a number not known is said so', async () =
   for (const v of [NO(null), '<html>', '{}', 'null', { ...VIEW, title: null }, { ...VIEW, state: 'NEW' }, { ...VIEW, url: null }, { ...VIEW, baseRefName: '' }]) assert.equal((await facts({}, v)).job.state, 'silent', JSON.stringify(v))
   assert.equal((await facts({}, NO(1, 'GraphQL: Could not resolve to a PullRequest with the number of 7.'))).job.state, 'unknown')
   const lacks = more => [{ ...GREEN[0], ...more }, GREEN[1]], waits = { status: 'QUEUED', conclusion: '' }
-  for (const half of [null, lacks({ name: undefined }), lacks({ status: undefined }), lacks({ workflowName: null }), lacks({ detailsUrl: null }), lacks({ completedAt: null }), lacks({ ...waits, startedAt: null }), [...GREEN, check(DEPLOY, 'unit', '', { detailsUrl: '' })]]) assert.equal(await checksOf(half), 'GitHub\'s checks: NOT CHECKED. GitHub did not answer.')
+  for (const half of [null, [...GREEN, null], lacks({ __typename: undefined }), lacks({ conclusion: null }), lacks({ conclusion: '' }), lacks({ name: undefined }), lacks({ status: undefined }), lacks({ workflowName: null }), lacks({ detailsUrl: null }), lacks({ completedAt: null }), lacks({ ...waits, startedAt: null }), [...GREEN, check(DEPLOY, 'unit', '', { detailsUrl: '' })]]) assert.equal(await checksOf(half), 'GitHub\'s checks: NOT CHECKED. GitHub did not answer.')
   assert.equal(await checksOf([...GREEN, { __typename: 'CheckRun', workflowName: '', name: 'Vercel Preview Comments', status: 'COMPLETED' }]), PASS, 'an app\'s own check names no workflow, and none is asked of it')
 })
 test('gather: git out of reach, or a version this PC cannot get, is not read as "none"', async () => {
@@ -489,8 +503,8 @@ test('gather: to "Live: yes", GitHub answering only for the right project, its w
 /* words of a test */
 const finds = async (diff, words, views = [VIEW], jobs = [7]) => (await asks(world({ '-U0': typeof diff === 'function' ? diff : OK(diff) }, ...views), { tests: words, jobs })).tests.map(t => t.job ?? t.why ?? null)
 test('gather: the words stand on a line the job adds to a test file, capitals and spacing aside, and on none it removes', async () => {
-  const diff = 'diff --git a/a.test.ts b/a.test.ts\n--- a/a.test.ts\n+++ b/a.test.ts\n@@ -1,2 +1,3 @@ a line above\n-it.skip(\'switched on\', () => {\n+it(\'switched on\', () => {\n+  it(\'It\\\'s  one [LINE]\', () => {\n+  inWorld(\'by a helper\', () => {\n--- old words\n'
-  assert.deepEqual(await finds(diff, ['it\'s one [line]', 'by a helper', 'switched on', 'old words', 'a.test.ts', 'a line above', 'it\'s one [line] by a helper', '\\']), [7, 7, null, null, null, null, null, null])
+  const diff = 'diff --git a/a.test.ts b/a.test.ts\n--- a/a.test.ts\n+++ b/a.test.ts\n@@ -1,2 +1,3 @@ a line above\n-it.skip(\'switched on\', () => {\n+it(\'switched on\', () => {\n+  it(\'It\\\'s  one [LINE]\', () => {\n+  inWorld(\'by a helper\', () => {\n+  read(\'E:\\job\\order.md\')\n--- old words\n'
+  assert.deepEqual(await finds(diff, ['it\'s one [line]', 'by a helper', 'switched on', 'old words', 'a.test.ts', 'a line above', 'it\'s one [line] by a helper', '\\', 'job order.md', 'job\\order.md']), [7, 7, null, null, null, null, null, null, null, 7], 'a backslash is ignored before a quotation mark alone')
 })
 test('gather: of two jobs the one that adds them is named; a job since changed or silent is given nothing', async () => {
   const other = { ...VIEW, headRefOid: WAS, url: 'https://github.com/o/r/pull/8' }, w = world({ '-U0': q => OK(q.includes(HEAD) ? '-test(\'moved\', () => {})\n+test(\'moved\', () => {})' : '+test(\'moved\', () => {})') })
@@ -514,7 +528,7 @@ test('git asks nobody, takes no lock, and gives up a line that says nothing by t
 })
 test('once it is printed it ends, whatever still runs', async () => {
   const home = mkdtempSync(join(tmpdir(), 'report-')), was = [process.env.HOME, process.env.USERPROFILE]; process.env.HOME = process.env.USERPROFILE = home
-  try { const did = []; await main(['7'], { run: world().run, write: (t, then) => { did.push(t.split('\n').length); then() }, exit: c => did.push(c) }); assert.deepEqual(did, [8, 0]) }
+  try { const did = []; const w = world(); await main(['7'], { end: 5e12, at: e => { did.push(e); return w.run }, write: (t, then) => { did.push(t.split('\n').length); then() }, exit: c => did.push(c) }); assert.deepEqual(did, [5e12 - 15_000, 5e12, 8, 0], 'the reading ends 15 seconds before the last look') }
   finally { for (const [k, v] of [['HOME', was[0]], ['USERPROFILE', was[1]]]) if (v === undefined) delete process.env[k]; else process.env[k] = v; rmSync(home, { recursive: true, force: true }) }
 })
 test('one deadline for every question: a program that hangs, or leaves one behind that holds its answer back, is no answer', async () => {
@@ -530,7 +544,7 @@ test('one deadline for every question: a program that hangs, or leaves one behin
 
 test('what may be asked', () => {
   assert.deepEqual(asked(['1085', '--test', 'a b', '1086', '1085']), { jobs: [1085, 1086], tests: ['a b'] })
-  for (const bad of [['x'], ['0'], ['--test'], ['--test', ' '], ['--test', '\\'], ['1085;ls'], ['--fast']]) assert.equal(asked(bad), null, bad.join(' '))
+  for (const bad of [['x'], ['0'], ['--test'], ['--test', ' '], ['--test', '\\'], ['--test', '\'\\ .'], ['1085;ls'], ['--fast']]) assert.equal(asked(bad), null, bad.join(' '))
 })
 
 /* the whole command, in a home of its own: gh cannot be found, and it still prints, keeps its copy and ends well */
