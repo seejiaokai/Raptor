@@ -12,7 +12,7 @@
 //     risky [<base> <head>]  the lines of code this branch brings, and what of them no cleared plan covers: the number GitHub counts, and the line
 //                        that puts them to him
 //     his-word           after "start it unchecked" from him, in answer to that line: writes his slip
-//     score [--days 14]  what was checked, held, started, refused and let by, and what it cost
+//     score [--days 14]  what was checked, held, started, refused and let by, and each "Not a walk" with its chat
 // Exit 0 done, 2 refused, 1 its own failure. The rules: plan-gate-lib.mjs; the disk: ask-gate-store.mjs (~/.claude/ask-gate, moved by
 // ASK_GATE_HOME: plans-<month>.jsonl and plan-orders/). Tests: plan-gate.test.mjs.
 import { execFileSync } from 'node:child_process'

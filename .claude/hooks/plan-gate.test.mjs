@@ -42,6 +42,7 @@ inWorld('d1 a walker starts with the sentence `state` prints, once its order is 
   const f = w.file('W1.md', PLAN), start = await w.cleared(f)
   passes(await w.agent(start)); assert.deepEqual([w.last().how, w.last().by, w.last().walker, w.last().door], ['cleared', [A], 'W1', 'Agent'])
   passes(await w.session(start.replace('W1.', 'w-2.').replace(' Thinking', ' Run facts: port=4610, folder=D:/x/w2. Thinking')))
+  passes(await w.door('mcp__scheduled-tasks__create_scheduled_task', { taskId: 'w3', prompt: start }))   // the app's own tasks run on this PC, where the saved copy stands
   assert.match(await go(w, 'state', f), /Started [^\n]*walker W1 \(Agent\): cleared by helper aaaaaaa[\s\S]*walker w-2 \([^\n]*cleared by/)
 })
 inWorld('d2 the 27 Dec order as it was sent does not start: not in the prompt, not by its own file, not before it is cleared, and not while it is held', async (w) => {

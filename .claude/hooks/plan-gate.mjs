@@ -15,7 +15,7 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const SHELLS = /^(?:Bash|PowerShell)$/, HERE = /^(?:Agent|mcp__ccd_session__start_session)$/, CLOUD = /^mcp__(?:claude-code-remote__create_(?:session|trigger)|scheduled-tasks__create_scheduled_task)$/
+const SHELLS = /^(?:Bash|PowerShell)$/, HERE = /^(?:Agent|mcp__ccd_session__start_session|mcp__scheduled-tasks__create_scheduled_task)$/, CLOUD = /^mcp__claude-code-remote__create_(?:session|trigger)$/
 const deny = (why) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: why } })
 const tell = (words) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: words } })
 const UNCHECKED = 'NOT CHECKED: the plan check broke at this start. The call went on all the same: say so in your report.'
