@@ -2,7 +2,8 @@
 /* "PENDING" COUNTED THROUGH THE UNIT FUNCTION, BEHIND THE SWITCH ([DRAFT-COUNT-HANDOVER] step 2, 24 Dec 26). The switch ships ON
    since 27 Dec 26 (D4585: "new" went out, so "pending" is on alone, D4207). SAFEGUARD: passed before the change too. RED FIRST:
    failed before it. With it off, which only a test can do, nothing seen, stored or signed over moves by one byte: what the count
-   said before is in testing/pendbefore.ts (testing/pendgolden.ts), written from the code as it was.
+   said before is in testing/pendbefore.ts (testing/pendgolden.ts), written from the code as it was. ONE DIFFERENCE since, by his
+   rulings and listed day by day: the word `no` in the OIL entry of a day that cannot earn (madeDays, below).
    The worked cases and their numbers: testing/pendcases.ts. The made-up days: testing/pendworld.ts. The count they are held
    against, written apart from the code: testing/pendcount.ts. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -22,6 +23,7 @@ import { pendListHTML } from '../ui/pendlist'
 import { CASES, fixedDay, rec, runCase, wed } from '../testing/pendcases'
 import { DAYS_MADE, goldenCase, goldenDay, issued } from '../testing/pendgolden'
 import { countApart } from '../testing/pendcount'
+import { oilEvidence } from './oilev'
 import { anyPartDay, input, land, ownPartDay, randomDay, resetPendWorld, setPeople, shuffleInputs, signAll, source, turnPeople, WED } from '../testing/pendworld'
 
 /* (found by a glob, so that this file could be run on the code before the switch existed) */
@@ -33,6 +35,29 @@ const text = (html: string) => { const d = document.createElement('div'); d.inne
 /* the lines of "To go out": the place, then each changed box as a person reads it */
 const lines = () => [...text(pendListHTML(WED)).querySelectorAll('.pl-item')].map(l =>
   [l.querySelector('.pl-where')!.textContent, ...[...l.querySelectorAll(':scope > .pl-chg')].map(c => c.textContent)])
+
+/* THE ONE DIFFERENCE FROM WHAT WAS WRITTEN DOWN (the look-back's R1-1, 28 Dec 26 — D2, D43, D142, D45, D103). A day that cannot earn
+   now says so in its OIL key (oilev.ts oilEvidenceKey): without it a holiday declared or taken away on a published day with only
+   ALL AVAIL on it left nothing waiting. So on a made-up day that cannot earn and whose crowd changed, the OIL entry that was already
+   waiting carries `no` where nothing stood. What was written down is not touched: the word is taken out of each text, and all the
+   rest must be what it was, to the byte. The days that carry it are held by number, with how often it stands in the items, in the
+   list drawn (never: nobody reads it) and in what is stored and signed over (each side of the entry, in both). */
+const CANNOT = '2026-07-15|no||', AS_WRITTEN = '2026-07-15|||'
+function madeDays() {
+  const said: string[] = [], word: Record<string, number[]> = {}
+  for (let i = 0; i < DAYS_MADE; i++) {
+    const times: number[] = []
+    said.push(goldenDay(i, text => { const cut = text.split(CANNOT); times.push(cut.length - 1); return cut.join(AS_WRITTEN) }))
+    if (!times.some(Boolean)) continue
+    ;(word[times.join(' ')] ||= []).push(i)
+    expect(oilEvidence(WED).earns, `day ${i} cannot earn`).toBe(false)
+  }
+  return { said, word }
+}
+/* the crowd left the day with its ALL AVAIL: one side of the entry has the word, the other is empty */
+const CROWD_GONE = [99, 136, 269, 327, 440, 444, 454, 540, 655, 661, 707, 794, 874, 929, 937, 938, 1006, 1041, 1060, 1070, 1163, 1196]
+/* another crowd, or fewer in it: both sides have it */
+const CROWD_OTHER = [176, 318, 593, 646, 1000]
 
 /* one moment, the same on every machine: an Unpublish writes the time down, and it is in what was written before */
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(Date.UTC(2026, 6, 13, 1, 0, 0)) })
@@ -89,8 +114,10 @@ describe('OFF, for tests alone: the count of before, to the byte', () => {
   })
   it('SAFEGUARD: on the made-up days the items whole, the list drawn, the discard count, what is stored and signed', () => {
     turn(false)
-    const said = Array.from({ length: DAYS_MADE }, (_, i) => goldenDay(i))
-    expect(said).toEqual(golden.days)
+    const { said, word } = madeDays()
+    expect(said, 'the word taken out, all as it was').toEqual(golden.days)
+    /* (387: the OIL entry is a line of its own there, so the items hold it too) */
+    expect(word, 'the days that carry it').toEqual({ '0 0 2': [16, ...CROWD_GONE, 878].sort((a, b) => a - b), '0 0 4': CROWD_OTHER, '2 0 4': [387] })
     expect(new Set(golden.days.map(d => d.split(' ')[4])).size, 'different days').toBeGreaterThan(1000)
   }, 60000)
   it('SAFEGUARD: an amendment issued has no stamp of the new unit, nor has its withdrawal', () => {
@@ -108,7 +135,10 @@ describe('ON: what is stored and what a signature binds to does not move', () =>
   it('SAFEGUARD: dayDelta and the signature\'s pending part are the ones of before, on every worked case and made-up day', () => {
     turn(true)
     for (const [name] of CASES) expect(goldenCase(name).kept, name).toBe(golden.cases[name].kept)
-    for (let i = 0; i < DAYS_MADE; i++) expect(goldenDay(i).split(' ')[4], 'day ' + i).toBe(golden.days[i]!.split(' ')[4])
+    const { said, word } = madeDays()
+    for (let i = 0; i < DAYS_MADE; i++) expect(said[i]!.split(' ')[4], 'day ' + i).toBe(golden.days[i]!.split(' ')[4])
+    /* (on, the items of 16 and 878 hold it, and those of 387 no longer do) */
+    expect(word, 'the days that carry it').toEqual({ '0 0 2': CROWD_GONE, '0 0 4': [...CROWD_OTHER, 387].sort((a, b) => a - b), '1 0 2': [16, 878] })
   }, 60000)
   it('RED FIRST: an amendment stores the new number, its split and uv 2, and everything else as before; so does its withdrawal', () => {
     for (const [name, n] of CASES) {
