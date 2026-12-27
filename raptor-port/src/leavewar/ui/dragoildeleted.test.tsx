@@ -10,9 +10,10 @@ import { notify } from '../../state/store'
 import { deletePerson } from '../../state/person-delete'
 import { undoMark } from '../../undo'
 import { deletedSince } from '../../engine/people'
+import { postOut, runPoOutcomes } from '../sync'
 import { makeWar } from '../engine'
 import { fileAbsence } from '../testkit'
-import { awardsOnDay, getState, loadWars, selectWar, setDayAward, setWarDeletedProbe } from '../state/store'
+import { awardsOnDay, clearRecordById, getState, loadWars, selectWar, setDayAward, setWarDeletedProbe } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { Matrix } from './Matrix'
 import { PHONE_QUERY } from './phone'
@@ -158,5 +159,46 @@ describe('the one-day window over an entry of several days, all of them picked (
     const err = el('oil-err')
     expect(err.textContent).toBe('Blocked: Piston was deleted from 14 Jul. Nothing was saved. Pick only days before 14 Jul.')
     expect(err.matches('.bp-err.bp-blocked'), 'grey, as every "Blocked:" is (D1668)').toBe(true)
+  })
+})
+
+/* A PRESS THAT OPENS NOTHING LEAVES NOTHING WAITING (the OIL walk of 28 Dec 26, C20). Posted out from 10 Jul and deleted on the 15th, a bare day
+   of his between the two has no window: the posting's own is not drawn for someone deleted. The grid still remembered the day pressed, so OIL
+   given over it a moment later opened that day's window by itself, over the whole note. */
+describe('a bare day pressed after he had left (the walk of 28 Dec 26)', () => {
+  const GAP = '2026-07-11'
+  const left = () => {
+    signInAs('saber')
+    expect(postOut(RANGER, '2026-07-10', 'overseas')).toBe(true)
+    act(() => { runPoOutcomes(); notify() })
+    expect(deletePerson(RANGER)).toBeNull()
+    act(() => { notify() })
+    setLwOnScreen(true)
+    render(<Matrix />)
+  }
+  const windows = () => document.querySelectorAll('.bidsheet').length
+
+  it('opens nothing, and OIL given over it by a drag opens no window: the note alone stands', () => {
+    left()
+    click(`cell-${RANGER}-${GAP}`)
+    expect(windows(), 'the press opens nothing').toBe(0)
+    dragged([RANGER, '2026-07-08'], [RANGER, DAYS[2]])
+    give()
+    expect(awardsOnDay(RANGER, GAP).length, 'the OIL is his').toBe(1)
+    expect(windows(), 'no window by itself').toBe(0)
+    expect(el('oil-left-words').textContent).toBe('OIL granted for 8–14 Jul only. Ranger was deleted from 15 Jul.')
+    click(`cell-${RANGER}-${GAP}`)
+    expect(el('bid-picker'), 'pressed now, the day opens as any day that holds OIL').toBeTruthy()
+  })
+
+  it('a day whose only OIL goes while its window is open: the window goes, and does not come back with the next award', () => {
+    left()
+    act(() => { expect(setDayAward(RANGER, GAP, 1, { note: 'earlier' })).toBeNull() })
+    click(`cell-${RANGER}-${GAP}`)
+    expect(el('bid-picker')).toBeTruthy()
+    act(() => { clearRecordById(RANGER, GAP, awardsOnDay(RANGER, GAP)[0]!.id) })
+    expect(windows()).toBe(0)
+    act(() => { expect(setDayAward(RANGER, GAP, 1, { note: 'again' })).toBeNull() })
+    expect(windows(), 'nothing was pressed since').toBe(0)
   })
 })
