@@ -1,0 +1,13 @@
+# His words on the one full check's walkers (chat 614, 27 Dec 26)
+
+Saved as said, before any rule line is written from them (D4349).
+
+1. *"just do all walks in cloud? let me know your plan first before starting"*. Told: yes, all of them, but for fit and wrapping, which the chat looks at itself on his PC; 18 first and 10 second walkers, two sent first.
+2. *"which walk u think astra can take over? because its the best bug checker. to cut abit of cost, how can we cut down the number of walkers? or u suggest to keep the same"*. Told, recommended: 12 Opus first walkers in the cloud on all 46 scenarios; Astra does 7 second walks on his PC, one at a time (sets S1, S2, S3, S4, S5, S7, S8), on his ChatGPT account; the other 3 second walks (S6, S9, S10) dropped, two high-risk scenarios among them then walked once: an old Quals tick under a changed callsign (19), a leave from bid to schedule (25). About 40% less Claude walking. If his ChatGPT allowance runs low, Astra's two code reads come first and some of its walks may drop off, and he is told. "Your rule makes the second walker an Opus, so your yes would change that for this check only."
+3. *"Also do u think its worth to use sonnet in some areas based on track record"*. Told: not for walking in this check; for running the test sets, checking each walker sent back all its pictures, and filling in the records.
+4. *"who is designing the walk scenario?"*. Told: Astra and a fresh Opus, done, 46 combined; the new "N pending" count and the faults mended while joining it still need a short list, by Astra and a fresh Opus, blind to each other.
+5. *"who not fable designing it too?"*. Told: his ruling of 22 Dec gave that seat to Opus; Fable is one of the seven readers; recommended leaving it so; if he wants Fable designing, the short new list is the place.
+6. **"go, add fable for the short new list"**: his go on the whole plan of 2 to 4, with Fable a third designer of the short new list.
+7. *"Also even tho there is a walk design, the models are allowed to go off track if they find something amiss right? or thought of a new path to check?"* Told: yes; written into the walkers' order the same hour (about a quarter of a walker's time, every written scenario still walked).
+
+The plan he said go to: the chat's own presses; the short new list by Astra, a fresh Opus and Fable; the final size and time to him; two cloud walkers; then the other ten if those two come back sound; Astra's seven second walks and the seven code readers alongside; one round of fixes, one short check, his look. The weekly allowance is read after the first two walkers and told to him before the ten go.

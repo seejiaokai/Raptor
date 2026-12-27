@@ -73,6 +73,7 @@ Their passwords are in `raptor-port/src/state/accounts.ts` (`SEED_PASS`), and th
 - **Before a FAIL is written,** ask why: what does the world really hold; what did the script really press; what did the box really read? Then do it a second time in a fresh world. Say "twice" or "once of two".
 - Never guess. "I did not see it" is an answer.
 - **A fault met in passing** is a lead: who, page, every press, what was seen, the picture. Then click a little further in: does it happen on the other squadron, and after a reload?
+- **Leave the script when something looks wrong, or when you think of a path nobody wrote down.** You are asked to, not only allowed. Follow what looks wrong until you can say what happens and when. For a path of your own, finish the scenario you are in first, then try it in a fresh world. Keep both to about a quarter of your time, so that every written scenario is still walked; with time left at the end, use it on your best remaining ideas. Report each as a lead under "My own paths": why you tried it, every press, what you saw, its picture, tried twice. One that found nothing gets one line.
 
 ## Not findings
 
@@ -92,7 +93,7 @@ Their passwords are in `raptor-port/src/state/accounts.ts` (`SEED_PASS`), and th
 1. The commit, the bundle, the app's date, the browsers and their versions, the `thinking=` line, start and end times. No model name.
 2. One row a scenario: number, PASS / FAIL / NOT DONE, the deciding picture's name, one or two plain sentences on what was seen. A scenario with one failed line is FAIL: name the line.
 3. Every RECORD, with the exact words and its picture.
-4. Leads.
+4. Leads, and "My own paths".
 5. Where you had to look for a control, and where it was.
 6. What you did not look at, and why.
 7. The number of pictures, the branch, and as the very last line: `END: <done> of <N>`.
