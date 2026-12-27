@@ -61,6 +61,30 @@
             "timeout": 20
           }
         ]
+      },
+      {
+        "matcher": "Agent|mcp__ccd_session__start_session|RemoteTrigger|mcp__claude-code-remote__create_session|mcp__claude-code-remote__create_trigger|SubagentHandback",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": false,
+            "command": "if command -v node >/dev/null 2>&1 && node \"$CLAUDE_PROJECT_DIR/.claude/hooks/plan-gate.mjs\"; then exit 0; fi; printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"NOT CHECKED: the plan check did not start at this call. The call went on all the same: say so in your report.\"}}'",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": false,
+            "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/plan-gate.mjs\"; [ -f \"$h\" ] || exit 0; x=$(cat); case \"$x\" in *codex*) ;; *) exit 0;; esac; if command -v node >/dev/null 2>&1 && node \"$h\" <<<\"$x\"; then exit 0; fi; printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"NOT CHECKED: the plan check did not start at this call. The call went on all the same: say so in your report.\"}}'",
+            "timeout": 20
+          }
+        ]
       }
     ],
     "SessionStart": [
@@ -152,6 +176,18 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": false,
+            "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/plan-gate.mjs\"; [ -f \"$h\" ] || exit 0; x=$(cat); case \"$x\" in *git*commit*|*git*cherry-pick*|*git*am*|*git*merge*|*git*push*) ;; *) exit 0;; esac; if command -v node >/dev/null 2>&1 && node \"$h\" <<<\"$x\"; then exit 0; fi; printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"NOT CHECKED: the plan check could not start, so the lines of code this branch brings were not counted. Nothing was refused or lost: say so in your report.\"}}'",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "Stop": [
@@ -214,6 +250,20 @@
             "async": false,
             "command": "if [ -f \"$CLAUDE_PROJECT_DIR/.claude/hooks/compact-guard.mjs\" ] && command -v node >/dev/null 2>&1; then node \"$CLAUDE_PROJECT_DIR/.claude/hooks/compact-guard.mjs\"; else exit 0; fi",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "async": false,
+            "command": "h=\"$CLAUDE_PROJECT_DIR/.claude/hooks/plan-gate.mjs\"; [ -f \"$h\" ] || exit 0; x=$(cat); case \"$x\" in *git*commit*|*git*cherry-pick*|*git*am*|*git*merge*|*git*push*) ;; *) exit 0;; esac; if command -v node >/dev/null 2>&1 && node \"$h\" <<<\"$x\"; then exit 0; fi; printf '%s' '{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUseFailure\",\"additionalContext\":\"NOT CHECKED: the plan check could not start, so the lines of code this branch brings were not counted. Nothing was refused or lost: say so in your report.\"}}'",
+            "timeout": 30
           }
         ]
       }
