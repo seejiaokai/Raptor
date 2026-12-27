@@ -103,6 +103,7 @@ project('his word covers the lines he was asked about, through a merge of main t
   p.word(p.save({ [PERMS]: more(60) })); assert.equal(p.open(), 0); p.on('main').save({ [PERMS]: 'a new top\n' + lines(5, 'old') }); p.on('b').join('main')
   const { code, out } = p.step(); assert.equal(code, 0, out); assert.match(out, /NOT CHECKED, ON HIS WORD[^\n]*60 lines/)
   p.save({ [PERMS]: 'a new top\n' + lines(5, 'old') + lines(60).replace('x 7 of 60', 'mended') }); assert.equal(p.open(), 1); p.save({ [AUTH]: more(41) }); assert.equal(p.open(), 42); assert.equal(p.step().code, 1)
+  p.save({ [FINAL]: 'x 8 of 60\n'.repeat(30) }); assert.equal(p.open(), 72)   // a line he let by, written thirty times more
 })
 project('after a rebase his word is void, and the count says to ask him again; so it is when the commit he was asked about is amended', (p) => {
   const c = p.save({ [PERMS]: more(60) }); p.save({ [STORE]: more(41) }); p.word(c); assert.equal(p.open(), 41); p.on('main').save({ 'n.md': 'x\n' }); p.on('b'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 101); assert.match(p.count().slips[0].no, /ask him again/); assert.equal(p.step().code, 1)
