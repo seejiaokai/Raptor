@@ -360,3 +360,77 @@ I would not use a cheaper model, or one helper for several plans.
 Weekly cost: about 0.2–0.5% of your Claude week and 3–5 minutes a plan.
 
 FINDS: none
+
+---
+
+## File cost-astra (third round: the cost)
+
+## My recommendation
+
+I would build the lean version first. **Budget 10–20 hours to build everything, and roughly 1–6% more Claude allowance each week** for the full version. I think we can keep that below 2% with the changes below.
+
+##### 1. Day-to-day cost
+
+I counted three complete weeks, 6–26 December. A typical week had **52 merges, 16 new plan documents and 12 walks**. The earlier page study counted about 66 pages weekly. The latest seven days had 88 successful page publications and updates.
+
+Today's 17 page reviews actually consumed **2.43 million tokens and 37 reviewer minutes**. First reviews took 103–270 seconds and 204,000–309,000 tokens. Follow-ups took 42–103 seconds and 25,000–99,000 additional tokens.
+
+These costs are already being paid.
+
+**Estimated additional costs**
+
+| Job | Extra Claude tokens | Increase per job | Weekly allowance |
+|---|---:|---:|---:|
+| Small fix | 5–15k | 1–2% | Under 0.01% |
+| Normal job | 305–665k | 6–14% | 0.04–0.25% |
+| Big job | 705k–1.47m | 6–13% | 0.09–0.55% |
+| Question to you | None | 0% | 0% |
+
+I used recent chat costs of roughly 630k, 4.9m and 11.6m as substitutes for job costs. Complete job totals are unavailable.
+
+**Normal week: 7–15 million extra tokens, roughly 1–6% of Claude's allowance.** The percentage is particularly uncertain. I used today's 3% reading and the different costs of writing and rereading tokens. No additional routine Astra review.
+
+##### 2. Additional time
+
+| Job | You wait | Alongside other work |
+|---|---:|---:|
+| Small fix | 0–1 min | Under 1 min |
+| Normal | 3–15 min | 5–20 min |
+| Big | 10–30 min | 15–40 min |
+| Question | None | None |
+
+These estimates include pressing uncertain behaviour before accepting the plan.
+
+##### 3. Building it
+
+Based on the recent page checker and smaller safeguards, including their corrections and reviews.
+
+| Step | Chat hours | Claude tokens |
+|---|---:|---:|
+| Extend clearance to plans | 4–7 | 5–12m |
+| Automatic reports | 2–4 | 2–5m |
+| Both missing-item lists | 2–5 | 2–6m |
+| Four blind comparisons | 1–2 | 0.6–1.5m |
+| Review after ten jobs | ½–2 | 0.3–2m |
+
+All can run alongside other work. The first three need your approval before going live.
+
+##### 4. Savings
+
+On 20 December, incorrect expectations caused a repeat run and two investigations. Today, three correct behaviours were reported as faults. Their full wasted time was never recorded. **I cannot establish payback.**
+
+##### 5. Cheaper options, best first
+
+1. **Use existing independent plan readers.** Saves 200–400k per plan. Less time for their open-ended review.
+2. **Let programs settle anything already proven.** Saves an estimated 30–50% of checking. Tests can encode wrong assumptions.
+3. **Recheck affected parts of plans.** Saves roughly 100–250k per revision. Risk of overlooking wider effects.
+4. **Lean helpers for ordinary plans.** About one-sixth cheaper in the small trial. Requires your approval and risks missing context.
+
+##### 6. What I would actually run
+
+- Automatic proof and reports everywhere.
+- Existing independent readers clear plans, with extra scrutiny for risky work.
+- Press uncertain answers once. **Estimated weekly increase 0.3–1.7%.**
+
+Rulings: None.  
+Not checked: No tests, implementation or new model trials.

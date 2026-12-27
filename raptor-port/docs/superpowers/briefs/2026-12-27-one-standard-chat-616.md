@@ -9,7 +9,7 @@ LEAVE D3330 (a squadron-number fault named in the papers below: chat 614 has it;
 **Read first**, on chat 614's branch `claude/msq-older-599`, not on `main` (set `MSYS_NO_PATHCONV=1` before `git show ref:path`):
 - `raptor-port/docs/superpowers/briefs/2026-12-27-rules-skipped-his-words.md`: his exact words, 1 to 11.
 - `raptor-port/docs/superpowers/briefs/2026-12-27-one-standard-advice.md`: both advisers, both rounds, and Fable's costs.
-- Astra's costs: `D:/raptor-work/614/rule/cost-astra.md`, still being written at 19:05. If it is empty, wait for it; start no other run. The question both answered: `cost-brief.md` beside it.
+- Astra's costs: `D:/raptor-work/614/rule/cost-astra.md`, in since 19:10, and at the end of the advice file above. The question both answered: `cost-brief.md` beside it.
 - The project's own way: `HANDOFF.md`; `raptor-port/docs/how-we-work-when-needed.md` §The rules diet (its heading on guards) and §Readers and checks; the live page check, `raptor-port/scripts/ask-gate*.mjs` and `.claude/hooks/ask-gate*.mjs`, its designs `raptor-port/docs/superpowers/plans/2026-12-2*ask-gate*`.
 
 **Step 1, before building anything: one short, plain message to him** with (a) Fable's and Astra's costs side by side, as a share of his week and in minutes, for a small fix, a normal job, a big job, and to build it; where they differ, which is believed and why; (b) the leanest version recommended; (c) one question: go or not. He has approved nothing beyond moving the work here.
