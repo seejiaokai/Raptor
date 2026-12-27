@@ -93,6 +93,11 @@ inWorld('n1 an earlier version, a later one, one put back: each stands by its ow
   const sent = words(await go(w, 'state', f)); assert.equal(sent, one.replace(V, P.versionOf(two, 'none'))); refused(await w.agent(sent), /NOT CHECKED/); askOf(await w.agent(sent))   // what `state` prints before is refused, with the line for him
   await w.cleared(f, B); w.file('W1.md', PLAN); passes(await w.agent(words(await go(w, 'state', f))))
 })
+inWorld('n1a a ruling changed since the order was cleared: its walker does not start, by a saved copy or a pushed commit, until that part is looked at again', async (w) => {
+  const { sha } = repo(w, { 'orders/W1.md': PLAN }), f = w.file('W1.md', PLAN), start = await w.cleared(f), far = cloudly(await go(w, 'state', f)); assert.ok(far.includes(sha)); passes(await w.agent(start)); passes(await w.cloud(far))
+  const at = `${w.app}/.claude/decisions-full/undo.md`; w.put(at, readFileSync(at, 'utf8').replace('D3442 | 26 Dec 26 | *"yes to all"* | **', 'D3442 | 26 Dec 26 | *"yes to all"* | **— NARROWED 28 Dec 26: search boxes count now.** **'))
+  for (const r of [await w.agent(start), await w.cloud(far)]) { refused(r, /changed since it was cleared[^\n]*15\. Typed words/); askOf(r) } await w.cleared(f, B); passes(await w.agent(start)); passes(await w.cloud(far))
+})
 inWorld('n2 another chat, several walkers of one order, the same order given again after a stop, a walk again after a fix: no second check', async (w) => {
   const start = await w.cleared(w.file('W1.md', PLAN))
   for (const more of [{}, {}, { session_id: 'another-chat' }, { agent_id: B }]) passes(await w.agent(start, more))

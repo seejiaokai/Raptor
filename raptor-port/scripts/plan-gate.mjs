@@ -55,9 +55,20 @@ export function told(w, f, state) {
     ...state.standing.map((l) => `  Helper ${short(l.agent)}: ${objection(w, l)}`),
     ...(state.standing.length > barred.size ? ['  Mend the file and check it again: only what changed is looked at. Where the helper is mistaken, or asked for a press, tell that same helper why, or what you saw, with the picture: no other can take it back, and it sends its whole report again.'] : []),
     ...[...barred].map(([a, no]) => `  Helper ${short(a)} was no checker of this file (${no}), so no word of its own can take that back: the way out is to change its text, if only by a word, and check it again.`),
+    ...(state.ruled.length ? [`  A ruling beside a part has changed since it was cleared, so check hands that part out again: ${cut(state.ruled.map((x) => x.title).join('; '), 400)}.`] : []),
     ...state.uncounted.map((l) => `  The CLEARS of helper ${short(l.agent)} does not count: ${l.no}.`),
   ]
 }
+
+/** What a file is held against, as it is now: the list, its rows in force, their ties; `marks(parts)`, what the rulings beside each part rule. */
+function rulingsOf(r) {
+  const live = [...r.units.filter((u) => u.kind === 'ruling'), ...r.revived], rowsOf = (d) => live.filter((u) => u.id === d)
+  // an archived row counts here too: it alone may say which ruling took its place
+  const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows)
+  return { rows, rowsOf, has, ties, marks: (parts) => parts.map((p) => P.ruledBy(P.beside(p, { ties, has, search: () => [] }), { bodies: (d) => rowsOf(d).map((u) => u.body), dead: (d) => r.deadRows[d] })) }
+}
+/** Where a version stands under the rulings as they are now. They are read only where it would be cleared, for that takes half a second. */
+export const standsNow = (lines, v, parts, w) => { const s = P.standsOf(lines, v); return s.cleared ? P.standsOf(lines, v, rulingsOf(w.placed()).marks(parts)) : s }
 
 /** A walker's name, by its order's file. */
 const nameOf = (f) => f.name.replace(/\.\w+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 40)
@@ -75,28 +86,29 @@ function oddOf(w, f) {
 const COMMANDS = {
   check(w, { words: paths }) {
     if (!paths.length) refuse('check <file>... : each walker\'s order, or the plan of a build')
-    const out = [], todo = [], its = new Map()
-    for (const f of paths.map((p) => fileOf(w, p)).map((x) => (oddOf(w, x), x))) {
-      const lines = w.s.plans()
-      // seen anew each time it takes another's place in that file: what a later version is compared with is the newest before it
-      if (lines.findLast((l) => l.seen && l.file === f.file)?.seen !== f.v) w.s.plan([{ seen: f.v, build: f.build, name: f.name, file: f.file, copy: f.copy, session: w.session, parts: f.parts.map((p) => [p.mark, p.title]) }])
+    const out = [], todo = [], its = new Map(), files = paths.map((p) => fileOf(w, p)).map((x) => (oddOf(w, x), x)), r = w.placed(), { rows, rowsOf, has, ties, marks } = rulingsOf(r), changed = P.changersOf(rows)
+    for (const f of files) {
+      const lines = w.s.plans(), rules = marks(f.parts), last = lines.findLast((l) => l.seen && l.file === f.file)
+      f.parts = f.parts.map((p, i) => ({ ...p, rules: rules[i] })); f.rules = rules
+      // seen anew each time it takes another's place in that file, or its rulings changed: what a later version is compared with is the newest before it
+      if (last?.seen !== f.v || rules.some((x, i) => x !== last.parts[i][2])) w.s.plan([{ seen: f.v, build: f.build, name: f.name, file: f.file, copy: f.copy, session: w.session, parts: f.parts.map((p) => [p.mark, p.title, p.rules]) }])
       if (!its.has(f.v)) its.set(f.v, f)
     }
-    const lines = w.s.plans(), r = w.placed(), live = [...r.units.filter((u) => u.kind === 'ruling'), ...r.revived], rowsOf = (d) => live.filter((u) => u.id === d)
-    // an archived row counts here too: it alone may say which ruling took its place
-    const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows), changed = P.changersOf(rows)
+    const lines = w.s.plans()
     for (const f of its.values()) {
-      const state = P.standsOf(lines, f.v), base = P.baseOf(lines, f.v, f.file, f.build), since = base && P.changedSince(base.parts, f.parts, base.held)
+      const state = P.standsOf(lines, f.v, f.rules), base = P.baseOf(lines, f.v, f.file, f.build), since = base && P.changedSince(base.parts, f.parts, base.held)
       out.push(...told(w, f, state))
       if (P.namesNone(f.text)) out.push(`  It calls itself the plan of a build and names no file of code, so its clearance will cover nothing. If it is one, write the line first, or that version is checked anew: "Files it changes:" and each file's whole path from the project's root.`)
       if (state.cleared) continue
       // only whole parts can be looked at: where nothing is new but what went or moved, the whole file is read
       const part = since?.look.length ? since : null, open = state.standing.length ? state.unread : state.left
-      const look = (part?.look ?? f.parts.map((_, i) => ({ i, why: null }))).filter((x) => open.includes(x.i))
+      const all = f.parts.map((_, i) => ({ i, why: state.ruled.some((x) => x.i === i) ? P.RULED : null })), still = (xs) => xs.filter((x) => open.includes(x.i)), some = still(part?.look ?? all)
+      // what is open here may stand cleared in the version it is compared with: then it is handed out all the same
+      const look = some.length ? some : still(all)
       if (!look.length) continue
       const before = [...state.standing.map((l) => `Helper ${short(l.agent)} holds this very version: ${objection(w, l)}`), ...state.earlier.slice(-12).reverse().map((l) => `Helper ${short(l.agent)} held ${l.mark}: ${objection(w, l, 300)}`)]
       todo.push({
-        v: f.v, name: f.name, copy: f.copy, of: f.parts.length, base: part && { v: base.v, copy: S.readText(base.copy) === null ? null : base.copy }, gone: part?.gone ?? [], moved: part?.moved ?? [], before,
+        v: f.v, name: f.name, copy: f.copy, of: f.parts.length, rules: f.rules, base: part && { v: base.v, copy: S.readText(base.copy) === null ? null : base.copy }, gone: part?.gone ?? [], moved: part?.moved ?? [], before,
         skip: part ? f.parts.flatMap((_, i) => part.look.some((x) => x.i === i) ? [] : [i]) : [], parts: look.map(({ i, why }) => ({ ...f.parts[i], i, why, beside: P.beside(f.parts[i], { ties, has, search: r.rulings }) })),
       })
     }
@@ -106,7 +118,7 @@ const COMMANDS = {
     const orders = P.shareOut(todo, (files) => write(files).text.length <= P.ROOM)
     for (const files of orders) {
       const o = write(files), path = w.s.put(`${FOLDER}/${o.mark}.md`, o.text), owed = Object.values(o.owed).flat().length
-      if (!lines.some((l) => l.files && l.order === o.mark)) w.s.plan([{ order: o.mark, session: w.session, owed: o.owed, files: placed(files).map((f) => ({ v: f.v, first: f.first, of: f.of, given: f.parts.map((p) => p.i), skip: f.skip })) }])
+      if (!lines.some((l) => l.order === o.mark && l.files?.[0].rules)) w.s.plan([{ order: o.mark, session: w.session, owed: o.owed, files: placed(files).map((f) => ({ v: f.v, first: f.first, of: f.of, given: f.parts.map((p) => p.i), skip: f.skip, rules: f.rules })) }])
       out.push('', `To check ${files.map((f) => `${f.name} (${f.parts.length === f.of ? 'whole' : `${f.parts.length} of its ${f.of} parts`})`).join(', ')}: ${o.text.length.toLocaleString('en')} letters, ${owed} lines owed. The first words of a fresh helper's prompt (Agent, Opus, thinking level high; never the one that wrote the file), or of its next message to the one that checked it before:`, `  "${P.startChecker(path)}"`)
     }
     return [...out, '', ...(orders.length ? ['Nothing may stand before those words, or its CLEARS does not count; a plan\'s second reader has your own brief behind them. Its report is read as it comes in. Then: state <file>.'] : []), r.about].join('\n')
@@ -115,7 +127,7 @@ const COMMANDS = {
     if (!words.length) refuse('state <file>...')
     const lines = w.s.plans()
     return words.map((p) => fileOf(w, p)).flatMap((f) => {
-      const state = P.standsOf(lines, f.v), others = [...new Set(lines.filter((l) => l.seen && l.file === f.file && l.seen !== f.v).map((l) => l.seen))], before = others.findLast((v) => P.standsOf(lines, v).cleared)
+      const state = standsNow(lines, f.v, f.parts, w), others = [...new Set(lines.filter((l) => l.seen && l.file === f.file && l.seen !== f.v).map((l) => l.seen))], before = others.findLast((v) => P.standsOf(lines, v).cleared)
       const starts = lines.filter((l) => l.started && [f.v, ...others].includes(l.started)).map((l) => `  Started ${new Date(l.at).toISOString().slice(0, 16)}Z: walker ${l.walker ?? '?'} (${l.door})${l.started === f.v ? '' : `, on ${l.started}`}: ${startedHow(l)}.`)
       const name = nameOf(f), at = pushedAt(w.root, f.text) ?? pushedAt(w.root, f.raw)
       if (!state.cleared) return [
@@ -133,7 +145,7 @@ const COMMANDS = {
   },
   build(w, { words }) {
     if (words.length !== 1) refuse('build <plan>')
-    const f = fileOf(w, words[0]), named = P.filesNamed(f.text) ?? refuse(`${f.name} has no line "Files it changes: <each file's whole path>": only that line names what its clearance covers. Write it, and have that version checked`), state = P.standsOf(w.s.plans(), f.v)
+    const f = fileOf(w, words[0]), named = P.filesNamed(f.text) ?? refuse(`${f.name} has no line "Files it changes: <each file's whole path>": only that line names what its clearance covers. Write it, and have that version checked`), state = standsNow(w.s.plans(), f.v, f.parts, w)
     if (!state.cleared) { const [head, ...more] = told(w, f, state); refuse([`only a cleared plan leaves a slip. ${head}`, ...more, '  check <plan> says who may clear it.'].join('\n')) }
     if (!named.files.length) refuse(`the line "Files it changes:" of ${f.name} names no file of code, so there is nothing to cover`)
     const at = (n) => `${C.SLIPS}/${f.v}${n > 1 ? `-${n}` : ''}.md`, new_ = named.files.filter((x) => !existsSync(`${w.root}/${x}`))
@@ -143,7 +155,7 @@ const COMMANDS = {
     const there = S.readText(`${w.root}/${at(n)}`)
     if (there !== null && P.readSlip(there).v === f.v) return [`Its slip stands already in this folder, and is not spent: ${at(n)}. Is it committed? It is for`, ...about].join('\n')
     // as it stood when the word came in by which it is cleared now: the one behind the last at which it was not
-    const lines = w.s.plans(), its = lines.flatMap((l, i) => l.torn || (l.says && l.v === f.v) ? [i] : []), wrote = lines[its[its.findLastIndex((i) => !P.standsOf(lines.slice(0, i + 1), f.v).cleared) + 1]].wrote ?? null
+    const lines = w.s.plans(), rules = rulingsOf(w.placed()).marks(f.parts), its = lines.flatMap((l, i) => l.torn || (l.says && l.v === f.v) ? [i] : []), wrote = lines[its[its.findLastIndex((i) => !P.standsOf(lines.slice(0, i + 1), f.v, rules).cleared) + 1]].wrote ?? null
     w.put(at(n), P.slipOf({ copy: f.text, v: f.v, by: state.by[0], wrote })); w.s.plan([{ slip: at(n), version: f.v, session: w.session }])
     return [`${f.name}, ${f.v}, was ${P.when(wrote)}: its slip is ${at(n)}, the plan as it was cleared.${there === null ? '' : ' What stood there covered nothing, its text being another, so it is written again.'} The slip is public, the whole plan in it. Commit it. The working plan may go on changing. All that this branch writes in these files goes live under it:`, ...about].join('\n')
   },
@@ -207,7 +219,7 @@ function pushedAt(root, text) {
 }
 /** The rulings, each with where it stands. A list an older copy of the page check wrote does not say; it is read anew first, as it is where there is none
  *  yet, some seconds. Without one a ruling of another branch would be missing from the order with no word of it. */
-function placed({ s, root, now, refresh }) {
+export function placed({ s, root, now, refresh }) {
   const r = S.rulings({ s, root, now })
   if (r.saved?.where || refresh === false) return r
   let why = 'another chat is at it'

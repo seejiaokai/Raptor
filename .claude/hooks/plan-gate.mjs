@@ -85,16 +85,16 @@ function wordsOf({ P, tool, given }) {
 }
 /** Where an order stands that a walker is to start on: { v, walker, by }, with `no`, why it does not start; `open`, the line for him, where it is only not cleared, and `is`, what that line stands for: told of an order that
  *  nobody has checked, he has not let by the one a checker holds. */
-function standing(w, v, name) {
-  const lines = w.s.plans(), state = w.P.standsOf(lines, v), its = lines.findLast((l) => l.seen === v)?.name ?? `${name}`
+function standing(w, v, name, text) {
+  const lines = w.s.plans(), state = w.G.standsNow(lines, v, w.P.partsOf(w.P.copyOf(text, w.branch)), { placed: () => w.G.placed({ s: w.s, root: w.root, now: w.now, refresh: w.where.refresh }) }), its = lines.findLast((l) => l.seen === v)?.name ?? `${name}`
   return { v, walker: name, by: state.by, ...(state.cleared ? {} : { no: 'Its order is not cleared', is: state.standing.length ? `${v} held` : v, open: w.P.askWalk(its, state.standing.length > 0, w.now), state: w.G.told(w, { name: `Its order (${name})`, v }, state) }) }
 }
 /** The same of a saved copy, by its mark: what stands in it now is what counts. */
 function saved(w, v, name) {
   const { P, S } = w, at = `${w.s.home}/plan-orders/${v}.md`, text = S.readText(at), copy = P.readCopy(text), is = (no) => ({ v, walker: name, no })
   if (copy?.v !== v) return is(`The saved copy ${at} is ${text === null ? 'not there' : 'changed'}: state <file> writes it anew`)
-  const { wrong } = P.onBranch(text, w.branch)
-  return wrong ? is(wrong) : standing(w, v, name)
+  const { wrong, text: own } = P.onBranch(text, w.branch)
+  return wrong ? is(wrong) : standing(w, v, name, own)
 }
 /** One start by the program's sentence. */
 function walk(w, s) {
@@ -104,8 +104,8 @@ function walk(w, s) {
   if (s.commit) {
     const got = G.committed(w.root, s.commit, s.path), here = `${s.commit.slice(0, 10)}:${s.path}`
     if (got.text === null) return is(`${here} is not there: this PC knows no such commit, or it holds no such file`)
-    const { wrong, v } = P.onBranch(got.text, w.branch)
-    return wrong ? is(wrong) : got.pushed ? standing(w, v, s.name) : is(`${here} stands on no pushed branch, so the cloud cannot fetch it: push it first`)
+    const { wrong, v, text: own } = P.onBranch(got.text, w.branch)
+    return wrong ? is(wrong) : got.pushed ? standing(w, v, s.name, own) : is(`${here} stands on no pushed branch, so the cloud cannot fetch it: push it first`)
   }
   if (cloud) return is('Claude\'s cloud cannot read a file of this PC: state <file> prints the words for a cloud task')
   const v = /[\\/](V-[0-9a-f]{8})\.md$/.exec(s.copy)?.[1]

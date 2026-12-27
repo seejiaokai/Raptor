@@ -63,14 +63,16 @@ export function partsOf(md) {
   if (over.some((l) => !readCopy(l))) add(HEAD.exec(over.at(-1))?.[2] ?? '', over)
   return parts
 }
-/** What of a later version is to be looked at, against an earlier one: `look`, the parts that are new, changed or were held then ({ i, why });
+/** Why a part whose words are the same is looked at again. */
+export const RULED = 'its ruling changed'
+/** What of a later version is to be looked at, against an earlier one: `look`, the parts that are new, changed or were held then, or whose rulings (`rules`, their mark) changed ({ i, why });
  *  `gone` and `moved`, by title. `held`, the marks of the parts held then. The parts moved are the fewest that explain the new order. */
 export function changedSince(was, now, held = new Set()) {
   const places = new Map()
   was.forEach((p, i) => places.set(p.mark, [...(places.get(p.mark) ?? []), i]))
   const from = now.map((p) => places.get(p.mark)?.shift() ?? null), left = was.filter((_, i) => !from.includes(i)), look = []
   now.forEach((p, i) => {
-    if (from[i] !== null) { if (held.has(p.mark)) look.push({ i, why: 'held then' }); return }
+    if (from[i] !== null) { if (held.has(p.mark)) look.push({ i, why: 'held then' }); else if (was[from[i]].rules !== p.rules) look.push({ i, why: RULED }); return }
     const at = left.findIndex((x) => x.title === p.title)
     if (at >= 0) left.splice(at, 1)
     look.push({ i, why: at >= 0 ? 'changed' : 'new' })
@@ -112,6 +114,12 @@ export function beside(part, { ties, has, search }) {
 }
 /** Of a ruling's row, what it means and what changed it: his words and where it lives are left to the command that prints the row. */
 export const meaning = (row) => { const c = String(row).split(' | '); return (c.length > 4 ? c.slice(3, -1).join(' | ') : c.slice(3).join(' | ') || String(row)).trim() }
+
+/** What the rulings beside a part rule, in one mark: of each it names or is tied to, the letters of what it means, or that it is archived or not known. Where
+ *  a row stands is not in it, nor the numbers it cites. */
+export const ruledBy = ({ named, tied, lost }, { bodies, dead }) => mark([
+  ...[...named, ...tied].sort().map((d) => `${d} ${bodies(d).map((r) => letters(meaning(r).replace(/\bD\d+\b/g, ''))).sort().join(' ')}`), ...lost.map((d) => `${d} ${dead(d) ? 'archived' : 'not known'}`),
+].join('\n')).slice(0, 12)
 
 /* ---------- the checker's order ---------- */
 /** One order holds this many letters at most, parts and rulings together. */
@@ -166,6 +174,7 @@ export function checkOrder({ files, script, rule, mean, by, dead, where = () => 
     `## ${f.name}, version ${f.v}`, `The whole file, as whoever starts on it will read it: ${f.copy}`,
     ...(f.base ? [`An earlier version, ${f.base.v}, was gone through whole${f.base.copy ? ` (${f.base.copy})` : ''}. Here stand only the parts that are new, changed or were held since. Read the whole file first: a changed setup or short form may alter what an unchanged part should expect, and such a part is yours to speak of too, by its place in the file (U${f.first + 1} is its first part, U${f.first + f.of} its last).`]
       : f.parts.length < f.of ? ['Its other parts are with another helper. Read them in the file for the state they set; no line is owed for them.'] : []),
+    ...(f.parts.some((p) => p.why === RULED) ? [`A part marked "${RULED}" was cleared under a ruling that has changed since: hold it against the rulings as they stand here.`] : []),
     ...(f.gone.length ? [`Taken away since, so ask what rested on it: ${f.gone.map((t) => `"${t}"`).join(', ')}.`] : []), ...(f.moved.length ? [`Moved since, so ask what now stands before it: ${f.moved.map((t) => `"${t}"`).join(', ')}.`] : []),
     ...(f.before.length ? ['What was held before, for you to look for; it binds you to nothing:', ...f.before.map((t) => `- ${t}`)] : []), '',
     ...f.parts.flatMap((p) => partOf(f, p)),
@@ -297,13 +306,12 @@ function saidOf(lines, v) {
     : !l.run ? 'its own log could not be read, and missing proof is no proof'
       : never(l) ?? (!partsIn(orders.get(l.order), v) ? 'its log does not show the first and the last line of a checker\'s order for this version'
         : l.lacks?.length ? `its report lacked something still: ${cut(l.lacks.join('; '), 300)}` : null)
-  return said.map((l) => { const f = partsIn(orders.get(l.order), v); return { ...l, no: why(l), never: never(l), given: f?.given ?? [], cover: [...(f?.given ?? []), ...(f?.skip ?? [])] } })
+  return said.map((l) => { const f = partsIn(orders.get(l.order), v); return { ...l, no: why(l), never: never(l), rules: f?.rules, given: f?.given ?? [], cover: [...(f?.given ?? []), ...(f?.skip ?? [])] } })
 }
-/** Where a version stands: `cleared`, by a helper for every part and held by none; `by`, those who cleared it or some of it; `standing`, those who
- *  hold it, each by its last word (`never`, why no CLEARS of that helper could take it back); `earlier`, what was held of the file's other versions; `uncounted`, the CLEARS that do not count; `left`, the
- *  parts nobody has cleared; `unread`, those of which no helper that counts has spoken; `holds`, every objection not taken back. The rule is the
- *  page check's own (`clearance`): an objection holds, whoever makes it, and only its own helper takes it back, by clearing the parts it held. */
-export function standsOf(lines, v) {
+const KNOWN = new WeakMap()
+/** What was said of every version, and that as the page check's lines: worked out once for one reading of the store, or `score` would take minutes. */
+function allOf(lines) {
+  if (KNOWN.has(lines)) return KNOWN.get(lines)
   const all = [...new Set(lines.filter((l) => l.seen).map((l) => l.seen))].flatMap((x) => {
     const open = new Map()
     return saidOf(lines, x).map((l) => {
@@ -315,11 +323,22 @@ export function standsOf(lines, v) {
     })
   })
   const page = [...lines.filter((l) => l.seen).map((l) => ({ want: l.seen, of: [l.file], paths: [], ids: [] })), ...all.map((l) => ({ says: l.says, mark: l.v, agent: l.agent, why: l.why, order: l.order, never: l.never, ...(l.stays ? { no: l.stays } : {}) }))]
-  const its = all.filter((l) => l.v === v), clears = its.filter((l) => l.says === 'CLEARS' && !l.no), seen = lines.findLast((l) => l.seen === v)
+  KNOWN.set(lines, { all, page })
+  return { all, page }
+}
+/** Where a version stands: `cleared`, by a helper for every part and held by none; `by`, those who cleared it or some of it; `standing`, those who
+ *  hold it, each by its last word (`never`, why no CLEARS of that helper could take it back); `earlier`, what was held of the file's other versions; `uncounted`, the CLEARS that do not count; `left`, the
+ *  parts nobody has cleared; `unread`, those of which no helper that counts has spoken; `holds`, every objection not taken back; `ruled`, the
+ *  parts cleared under rulings that have changed since. `rules`, the mark of the rulings beside each part as they are now, or else as `check` last saw them: a word
+ *  on a part is for the rulings its order showed. The rule is the page check's own (`clearance`): an objection holds, whoever makes it, and only its own helper takes it back, by clearing the parts it held. */
+export function standsOf(lines, v, rules = null) {
+  const { all, page } = allOf(lines), its = all.filter((l) => l.v === v), clears = its.filter((l) => l.says === 'CLEARS' && !l.no), seen = lines.findLast((l) => l.seen === v)
   // a version nobody was asked about is known to no line yet
   const places = seen?.parts.map((_, i) => i) ?? [], c = seen ? clearance(page, { want: v }) : { standing: [], earlier: [], uncounted: [] }
-  const left = places.filter((i) => !clears.some((l) => l.cover.includes(i))), unread = places.filter((i) => !its.some((l) => !l.no && l.given.includes(i)))
-  return { cleared: places.length > 0 && !left.length && !c.standing.length, by: [...new Set(clears.map((l) => l.agent))], standing: c.standing, earlier: c.earlier, uncounted: c.uncounted, left, unread, holds: [...(its[0]?.open.values() ?? [])].flat() }
+  const same = (l, i) => l.rules?.[i] === (rules ? rules[i] : seen.parts[i][2]), fresh = (l, i) => l.cover.includes(i) && same(l, i)
+  const left = places.filter((i) => !clears.some((l) => fresh(l, i))), unread = places.filter((i) => !its.some((l) => !l.no && l.given.includes(i) && same(l, i)))
+  const ruled = left.filter((i) => clears.some((l) => l.cover.includes(i))).map((i) => ({ i, title: seen.parts[i][1] }))
+  return { cleared: places.length > 0 && !left.length && !c.standing.length, by: [...new Set(clears.filter((l) => places.some((i) => fresh(l, i))).map((l) => l.agent))], ruled, standing: c.standing, earlier: c.earlier, uncounted: c.uncounted, left, unread, holds: [...(its[0]?.open.values() ?? [])].flat() }
 }
 /** What a new version of a file is compared with: { v, copy, parts, held }, the newest other version of the same file, for the same build, of which helpers that count
  *  spoke part by part, all of it; `held`, the marks of the parts held then or in any version since. Null: the whole file is read, as it is where an
@@ -330,7 +349,7 @@ export function baseOf(lines, v, file, build = null) {
     const { unread, holds } = standsOf(lines, x), { parts, copy } = seen.findLast((l) => l.seen === x)
     if (holds.some((h) => !h.held?.length)) return null
     for (const h of holds) for (const i of h.held) if (parts[i]) held.add(parts[i][0])
-    if (parts.length && !unread.length) return { v: x, copy, parts: parts.map(([m, title]) => ({ mark: m, title })), held }
+    if (parts.length && !unread.length) return { v: x, copy, parts: parts.map(([m, title, rules]) => ({ mark: m, title, rules })), held }
   }
   return null
 }

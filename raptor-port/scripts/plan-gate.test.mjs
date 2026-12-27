@@ -289,6 +289,40 @@ inWorld('held in the closing word alone, no line saying which part: the next ver
   const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); works(w, A, start); assert.equal(back(w, A, ...linesFor(w, P.checkerOf(start)), `HOLDS ${V}: U3 sends the walker elsewhere for its answer`), null)
   const out = await go(w, 'check', w.file('W1.md', PLAN.replace('a remark', 'two remarks'))); assert.match(out, /W1\.md \(whole\)/); assert.ok(w.plans().findLast((l) => l.files).owed.U3)
 })
+const UNDO = '.claude/decisions-full/undo.md', NEW = '| D4700 | 28 Dec 26 | *"no, keep Redo"* | **A new change on a squadron no longer ends Redo there: the arrow goes on naming what can be redone.** Replaces D4590. | a page |\n'
+/** He rules anew, as the project records it: the old row is marked, the new one says what it replaces. */
+const anew = (w) => { w.now += 30 * MIN; const at = `${w.app}/${UNDO}`; w.put(at, readFileSync(at, 'utf8').replace('**Changes can be undone', '**— REPLACED 28 Dec 26 BY D4700.** **Changes can be undone') + NEW) }
+/** A whole report on the newest order, each line owed a reason. */
+const apart = (w, id, start) => { works(w, id, start); const o = w.plans().findLast((l) => l.order === P.checkerOf(start) && l.owed); return back(w, id, ...Object.entries(o.owed).flatMap(([u, ds]) => ds.map((d) => `${u} APART ${d}: read whole and nothing here rests on it`)), ...o.files.map((f) => `CLEARS ${f.v}`)) }
+inWorld('one step is held, he rules anew, that step alone is mended: the other one that rests on the same ruling is looked at again too, and told so', async (w) => {
+  const text = '# Walk order W1\n\nOne walker.\n\n**11. Redo on 149**\n- EXPECTED (D4590): grey.\n\n**12. Redo on 142**\n- EXPECTED (D4590): grey there too.\n\n**13. The bell**\n- EXPECTED (D3442): quiet.\n', f = w.file('W1.md', text), [one] = startOf(await go(w, 'check', f))
+  works(w, A, one); assert.equal(back(w, A, ...linesFor(w, P.checkerOf(one)), 'U2 BREAKS D4590 "A real new change on a squadron ends Redo there": step 11, ask him', `HOLDS ${P.versionOf(text, 'none')}: step 11`), null); anew(w)
+  w.file('W1.md', text.replace('(D4590): grey.', '(D4700): "Redo on 149".')); const [two] = startOf(await go(w, 'check', f)), order = readFileSync(orderFile(two), 'utf8')
+  assert.match(order, /### U2 \(changed\)/); assert.match(order, /### U3 \(its ruling changed\)[\s\S]*U3 owes a line for each of: D4590, [^\n]*D4700/); assert.match(order, /cleared under a ruling that has changed since/); assert.doesNotMatch(order, /### U4/)
+  assert.equal(apart(w, B, two), null); assert.match(await go(w, 'state', f), /CLEARED by helper bbbbbbb/)
+})
+inWorld('the same text once the ruling of one part has changed: neither `state` nor `build` calls it cleared, `check` hands that part out alone, and then it is; so with a ruling archived or found', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); assert.equal(clears(w, A, start), null); assert.match(await go(w, 'state', f), /CLEARED/); anew(w)
+  const out = await go(w, 'state', f); assert.match(out, /NOT CHECKED[\s\S]*ruling[^\n]*changed since it was cleared[^\n]*11\. A new change ends Redo there/); assert.doesNotMatch(out, /15\. Typed words[^\n]*$/m); assert.match((await run(['build', w.file('W1.md', PLAN)], w.where)).out, /no line "Files|NOT CHECKED/)
+  const again = await go(w, 'check', f), [two] = startOf(again); assert.match(again, /1 of its 4 parts/); assert.match(readFileSync(orderFile(two), 'utf8'), /U3 \(its ruling changed\)/); assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.equal(apart(w, B, two), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  // the old row leaves for the archive, as such a row does
+  const at = `${w.app}/${UNDO}`, rows = readFileSync(at, 'utf8').split('\n'), old = rows.find((l) => l.startsWith('| D4590')); w.put(at, rows.filter((l) => l !== old).join('\n')); w.put(`${w.app}/DECISIONS-ARCHIVE.md`, `${old}\n`); assert.match(await go(w, 'state', f), /NOT CHECKED/)
+})
+inWorld('a ruling that gained a citation, another home or another file is the same ruling: what was cleared under it stays so', async (w) => {
+  const f = w.file('W1.md', PLAN), at = `${w.app}/${UNDO}`; assert.equal(clears(w, A, startOf(await go(w, 'check', f))[0]), null)
+  const text = readFileSync(at, 'utf8').replace('for every kind of change.**', 'for every kind of change** [D3380, D4611].').replaceAll('| a page |', '| another page, undo.md |'); w.put(at, text); assert.match(await go(w, 'state', f), /CLEARED/)
+  rmSync(at); w.put(`${w.app}/.claude/decisions-full/moved.md`, text.split('\n').reverse().join('\n') + '\n'); assert.match(await go(w, 'state', f), /CLEARED/); assert.deepEqual(startOf(await go(w, 'check', f)), [])
+})
+inWorld('a held version, a ruling changed beside another part: the one that held it takes that back by its own order, and the changed part is cleared by its own', async (w) => {
+  const f = w.file('W1.md', PLAN), [one] = startOf(await go(w, 'check', f)); works(w, A, one); assert.equal(back(w, A, ...linesFor(w, P.checkerOf(one)), 'U4 PRESS D3413 "the Input window asks at one change": step 1, press it', `HOLDS ${V}: U4`), null); anew(w)
+  const [two] = startOf(await go(w, 'check', f)); assert.equal(apart(w, B, two), null); assert.match(await go(w, 'state', f), /HELD by helper aaaaaaa/); assert.equal(clears(w, A, one), null); assert.match(await go(w, 'state', f), /CLEARED by helper bbbbbbb and aaaaaaa|CLEARED by helper aaaaaaa and bbbbbbb/)
+})
+inWorld('an earlier text put back whose ruling changed since, the later one cleared meanwhile: there is always something to hand out; and what an older program kept, with no mark of the rulings, is checked again', async (w) => {
+  const f = w.file('W1.md', PLAN); assert.equal(clears(w, A, startOf(await go(w, 'check', f))[0]), null); w.file('W1.md', PLAN.replace('a remark', 'two remarks')); assert.equal(clears(w, A, startOf(await go(w, 'check', f))[0]), null); anew(w); assert.equal(apart(w, A, startOf(await go(w, 'check', f))[0]), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  w.file('W1.md', PLAN); assert.match(await go(w, 'state', f), /NOT CHECKED/); const [back_] = startOf(await go(w, 'check', f)); assert.ok(back_); assert.equal(apart(w, B, back_), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  const p = `${w.home}/plans-2026-12.jsonl`; w.put(p, readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => { const j = JSON.parse(l); if (j.seen) j.parts = j.parts.map((x) => x.slice(0, 2)); for (const x of Array.isArray(j.files) ? j.files : []) delete x.rules; return JSON.stringify(j) + '\n' }).join(''))
+  assert.match(await go(w, 'state', f), /NOT CHECKED/); const [last] = startOf(await go(w, 'check', f)); assert.equal(apart(w, B, last), null); assert.match(await go(w, 'state', f), /CLEARED/)
+})
 inWorld('a setup taken out, or parts put in another order, with nothing else new: the whole file is gone through again, never a look at nothing', async (w) => {
   const f = w.file('W1.md', PLAN); clears(w, A, startOf(await go(w, 'check', f))[0]); assert.match(await go(w, 'state', f), /CLEARED/)
   const out = await go(w, 'check', w.file('W1.md', PLAN.replace(/## The world\n.*\n/, ''))); assert.match(out, /W1\.md \(whole\)/); assert.match(readFileSync(orderFile(startOf(out)[0]), 'utf8'), /Typed words in the way/)
@@ -398,7 +432,8 @@ inWorld('the list made anew by an older program while a checker is at work, whic
   const g = projectOf(w), FILE = '.claude/decisions-full/line.md', f = w.file('W1.md', '# Order\n**1. The arrow**\n- EXPECTED (D8002): grey.\n'), one = '| D8002 | 1 Dec 26 | *"keep it grey"* | **The arrow stays grey while the bell is open, whatever is pressed.** | a page |', two = '| D8001 | 2 Dec 26 | *"make it name one"* | **The arrow names a squadron while the bell is open.** Replaces D8002. | a page |'
   const dead = '| D8003 | 1 Dec 26 | *"ring it"* | **— REPLACED.** **The old bell rang at every change of the day.** | a page |\n'; g.on('main'); g.save({ [FILE]: one + '\n', 'DECISIONS-ARCHIVE.md': dead }); g.live(); g.on('claude/line', 'main'); g.save({ [FILE]: two + '\n', 'DECISIONS-ARCHIVE.md': dead + one.replace('| **', '| **— REPLACED BY D8001.** **') + '\n' }); g.git('update-ref', 'refs/remotes/origin/claude/line', 'claude/line'); g.on('main'); S.refresh(S.store(w.where), w.app, w.now)
   const [start] = startOf(await go(w, 'check', f)), at = `${w.home}/list-app.json`, list = JSON.parse(readFileSync(at, 'utf8')), { where, deadOn, ...older } = list; assert.ok(where && deadOn); works(w, A, start); w.put(at, JSON.stringify({ ...older, units: older.units.map(({ on, ...u }) => u) }))
-  assert.equal(back(w, A, 'U1 AGREES D8002 "The arrow stays grey while the bell is open": step 1', 'U1 APART D8001: it stands on the other branch only', `CLEARS ${w.plans().find((l) => l.seen).seen}`), null); w.put(at, JSON.stringify(list)); assert.match(await go(w, 'state', f), /CLEARED/)
+  assert.equal(back(w, A, 'U1 AGREES D8002 "The arrow stays grey while the bell is open": step 1', 'U1 APART D8001: it stands on the other branch only', `CLEARS ${w.plans().find((l) => l.seen).seen}`), null)
+  const seen = await run(['state', f], { ...w.where, now: w.now, refresh: true }); assert.match(seen.out, /CLEARED/); assert.ok(JSON.parse(readFileSync(at, 'utf8')).where)   // made anew first, or that ruling would look archived, and so changed
   // an archived one that nobody was asked about proves nothing still
   works(w, B, start); assert.match(back(w, B, 'U1 AGREES D8002 "The arrow stays grey while the bell is open": step 1', 'U1 APART D8001: it stands on the other branch only', 'U1 AGREES D8003 "The old bell rang at every change of the day": step 1', `CLEARS ${w.plans().find((l) => l.seen).seen}`) ?? '', /D8003[^\n]*does not stand/)
 })
@@ -440,6 +475,10 @@ inWorld('a plan that calls itself a build and names no file, or leaves its line 
   const said = async (t) => /names no file/.test(await go(w, 'check', w.file('p.md', t)))
   for (const t of ['# Build plan\n\nThe rights.\n', '# The rights: design and build plan\n\nThe rights.\n', '# Plan\n\nFiles it changes:\n\nThe rights.\n', BUILD.replace(PERMS, 'raptor-port/docs/x.md')]) assert.equal(await said(t), true, t)
   for (const t of [BUILD, PLAN, '# Walk order\n\n## 1. The build plan\'s steps\nPress Undo.\n']) assert.equal(await said(t), false, t)
+})
+inWorld('a plan cleared under a ruling that changed before its slip was made leaves none until it is looked at again; the slip then counts from that later word', async (w) => {
+  const g = projectOf(w), f = w.file('rights.md', BUILD); await cleared(w, f); g.save({ [PERMS]: many(70) }); anew(w); assert.match(await no(w, 'build', f), /only a cleared plan[\s\S]*changed since it was cleared/); assert.deepEqual(slipsIn(w), [])
+  assert.equal(apart(w, B, startOf(await go(w, 'check', f))[0]), null); assert.match(await go(w, 'build', f), /cleared after 7\d lines/)
 })
 inWorld('a clearance is for one branch: the same plan on another is checked again there, and an objection made there is not got round by it', async (w) => {
   const g = projectOf(w), f = w.file('rights.md', BUILD); await cleared(w, f); g.on('claude/two', 'claude/rights'); assert.match(await no(w, 'build', f), /only a cleared plan[\s\S]*NOT CHECKED/)
