@@ -43,7 +43,10 @@ https://claude.ai/code/routines. Never use a helper with `isolation` "remote": i
 2. `node raptor-port/scripts/plan-gate.mjs state <file>` then prints the prompt for the cloud: the walker's sentence, naming the order by its full
    commit and path (`git fetch origin <full commit>`, `git show <full commit>:<path>`), never by a branch, which can move after the check. What
    differs from run to run rides in it as `Run facts: name=value`, no spaces. Any other word of the prompt is refused.
-3. A cloud task taken for a walk that is none says so in its first line: `Not a walk: <what it is>`.
+3. Do all three from a folder on the job's own branch: an order cleared for one branch starts nobody from another.
+4. Any start must say what it is. A cloud task that is no walk has the first line `Not a walk: <what it is>`. All else is refused.
+5. No helper to clear the order: the refusal prints a line for him. Put it to him word for word. Only his `start it unchecked`, right behind
+   that message, lets the walk by, and its report says NOT CHECKED.
 
 **What the file holds:**
 1. A live walk for `<job>`, not a bug check of its own: write no project records. Never stop to ask. Send no notification. Use no connector
