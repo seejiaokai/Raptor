@@ -7,7 +7,7 @@
 - The app's date: Tue Jul 14 2026 09:00:01 GMT+0800 (GMT+08:00), clock left running.
 - Browser: Google Chrome for Testing 159.0.8154.112, desktop 1536 × 864. No phone engine was installed: all four scenarios are desktop ones.
 - `thinking=high`
-- Start 09:08 UTC, end about 09:30 UTC, 27 Dec 2026.
+- Start 09:08 UTC, end 09:27 UTC, 27 Dec 2026.
 - Browser console: no errors in any world.
 
 ## 2. The scenarios
