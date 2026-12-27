@@ -1,0 +1,114 @@
+/* TRIAL ONLY (chat 610, round 3, point 4). THE SAME BOOK, FED BY WHAT THE COMMAND HANDS OVER AND NOTHING ELSE: the record-level
+   changes of its envelope, each with its before and after (command/types.ts CommitEnvelope). It never looks at the screen's world
+   while recording. What the app worked out after a command, on no envelope, shows as a `before` that is not the last `after`: it is
+   taken in silently, as a consumer that trusts each envelope would, and noted. */
+import { commandStream } from '../command'
+import type { CommitEnvelope } from '../command/types'
+import { viewOfWeek } from '../engine/overlay'
+import { dayApproved, dayCurVer, daySnapOf } from '../engine/publish'
+import { schedRecordsNow } from '../state/sched-commit'
+import { PEOPLE } from '../engine/people'
+import { inView } from '../engine/unitview'
+import { CURWEEK } from '../engine/waves'
+import { Book, type Kind, type Src, type Step } from './zz-plan-book'
+import { canon, ownerOf, restOf, type Any, type Change, type Facts } from './zz-plan-boxes'
+
+const clone = <T,>(v: T): T => v === undefined ? v : JSON.parse(JSON.stringify(v))
+class Shadow implements Src {
+  recs = new Map<string, Any>(); week = ''
+  /* the days as their holder last saved them: what the app works the week on screen out from (state/holderbase.ts) */
+  base: Any[] = []
+  constructor() { this.fill() }
+  /* a week come onto the screen is read whole: that is nobody's change */
+  fill() {
+    this.week = String(CURWEEK); this.recs.clear()
+    for (const [k, r] of schedRecordsNow()) this.recs.set(k, clone(r.value))
+    for (const p of Object.keys(PEOPLE)) this.recs.set('people/' + p, clone((PEOPLE as Any)[p]))
+    this.base = [0, 1, 2, 3, 4, 5, 6].map(di => clone(this.day(di)))
+  }
+  /* WHAT THE APP WILL DO TO THE WEEK AFTER THIS COMMAND, done here from the same base by the app's own function: a request's row made,
+     re-made or taken away, a deleted man taken off, his seat in a parked plan with it. `named`: the days whose record the command wrote */
+  derive(named: Set<number>) {
+    for (const di of named) this.base[di] = clone(this.day(di))
+    const days = this.base.map(clone), drafts = Object.fromEntries(days.map((_, di) => [di, this.plans(di)]))
+    viewOfWeek(this.week, days, { loaded: true, issued: (di: number) => { if (!dayApproved(di)) return null; const v = dayCurVer(di); return (v != null ? daySnapOf(di, v) : null) || {} }, book: { sign: {}, signBind: {}, drafts } } as Any)
+    days.forEach((d, di) => { this.recs.set(`days/${inView(this.week)}#${di}`, d); if (named.has(di)) this.base[di] = clone(d) })
+  }
+  private at = (c: string, di: number) => this.recs.get(`${c}/${inView(this.week)}#${di}`)
+  day = (di: number) => this.at('days', di) || {}
+  plans = (di: number) => this.at('sched.book', di)?.dr || []
+  cur = (di: number) => this.at('sched.book', di)?.cd
+  ver = (di: number) => { const b = this.at('sched.book', di); return b?.ok ? b.cv ?? null : null }
+  inputs = () => [...this.recs].flatMap(([k, v]) => k.startsWith('inputs/') ? [v] : [])
+  people = () => Object.fromEntries([...this.recs].flatMap(([k, v]) => k.startsWith('people/') ? [[k.slice(7), v]] : []))
+}
+export interface Drift { type: string, key: string }
+export class StreamBook extends Book {
+  at = commandStream().length
+  drift: Drift[] = []
+  types: string[] = []
+  /* `worked`: with the app's own working-out done at the command's end; without it, the command's bare changes */
+  constructor(track?: number[], readonly worked = false) { super(track, new Shadow()) }
+  private get shadow() { return this.src as Shadow }
+  /* the things as the record holds them, with no step written */
+  private absorb() {
+    for (const di of this.track) {
+      const t = this.days.get(this.iso(di))!
+      t.plans.set(t.front, this.dayFacts(this.src.day(di), t.front, 'do')); t.raws.clear()
+      for (const p of this.src.plans(di)) { const id = t.ids.get(String(p.id)); if (id && id !== t.front) t.plans.set(id, this.dayFacts(p.d, id, 'do')) }
+    }
+    const live = new Map(this.src.inputs().map(x => [String(x.iid), x]))
+    for (const [id, t] of this.inputs) t.now = live.has(id) ? this.inputFacts(live.get(id), t.now) : new Map()
+  }
+  override look() { if (this.shadow.week !== String(CURWEEK)) this.shadow.fill(); super.look() }
+  override save(by: string, op: number, kind: Kind = 'do') {
+    this.types = []
+    const l = commandStream() as readonly CommitEnvelope[]
+    for (; this.at < l.length; this.at++) {
+      const env = l[this.at]!, mine = env.changes.filter(c => ['days', 'sched.book', 'inputs', 'people'].includes(c.collection)); this.types.push(env.type)
+      let moved = false
+      for (const c of mine) {
+        const k = `${c.collection}/${c.id}`, had = this.shadow.recs.get(k)
+        if (canon(had) === canon(c.before)) continue
+        this.drift.push({ type: env.type, key: k }); moved = true
+        if (c.before === undefined) this.shadow.recs.delete(k); else this.shadow.recs.set(k, clone(c.before))
+      }
+      if (moved) this.absorb()
+      for (const c of mine) { const k = `${c.collection}/${c.id}`; if (c.op === 'delete') this.shadow.recs.delete(k); else this.shadow.recs.set(k, clone(c.after)) }
+      if (this.worked) this.shadow.derive(new Set(mine.flatMap(c => c.collection === 'days' || c.collection === 'sched.book' ? [Number(c.id.slice(c.id.indexOf('#') + 1))] : [])))
+      if (env.type === 'sched.load') this.absorb(); else super.save(by, op, kind)
+    }
+  }
+}
+
+/* ---- the steps of one act, both ways ---- */
+export type Counts = Map<string, number>
+export const countsOf = (b: Book): Counts => new Map([...[...b.days].map(([k, t]): [string, number] => ['day ' + k, t.n]), ...[...b.inputs].map(([k, t]): [string, number] => ['input ' + k, t.n]), ...[...b.men].map(([k, t]): [string, number] => ['man ' + k, t.n])])
+const things = (b: Book): [string, { steps: Step[] }][] => [...[...b.days].map(([k, t]): [string, Any] => ['day ' + k, t]), ...[...b.inputs].map(([k, t]): [string, Any] => ['input ' + k, t]), ...[...b.men].map(([k, t]): [string, Any] => ['man ' + k, t])]
+/* what the act did to each thing, its steps run together: box -> before and after. Plans are named in the order met, for each book names its own */
+const net = (b: Book, was: Counts): Map<string, string> => {
+  const out = new Map<string, string>()
+  for (const [k, t] of things(b)) {
+    const all = new Map<string, [string | null, string | null]>(), names = b.days.get(k.slice(4))
+    const planName = (p: string) => k.startsWith('day ') ? (p === names!.front ? 'front' : 'parked') : ''
+    const put = (at: string, set: Change[]) => { for (const [x, w, is] of set) { const o = all.get(at + x); all.set(at + x, [o ? o[0] : w, is]) } }
+    for (const s of t.steps) if (s.n > (was.get(k) ?? 0)) { put(planName(s.plan ?? '') + '§', s.set); for (const [p, set] of s.more || []) put(planName(p) + '§', set); put('head§', (s.head || []).map(c => c[0] === 'front' ? ['front', '', 'moved'] : c)) }
+    for (const [x, [w, is]] of all) if (w !== is) out.set(k.split(' ')[0] + '§' + (k.startsWith('input') ? 'of' : k.slice(4)) + '§' + x, JSON.stringify([w, is]))
+  }
+  return out
+}
+/* a box named by its kind: whose row, which detail */
+const kindOf = (key: string, real: Facts | undefined): string => {
+  const [thing, , ...r] = key.split('§'), where = r.length > 1 ? r[0] + ' ' : '', box = r.at(-1)!
+  if (!box.includes('|')) return `${thing} ${where}${box.replace(/\|.*/, '')}`
+  const o = ownerOf(box), up = real?.get(o + '|^'), list = up ? restOf(up) : ''
+  return `${thing} ${where}${o === '-' ? '' : (list || 'row') + '.'}${restOf(box).replace(/\[.*/, '[one]').replace(/^stand\..*/, 'stand').replace(/^@in:.*/, '@in')}`
+}
+export const compare = (whole: Book, stream: Book, w0: Counts, s0: Counts): { only: string[], extra: string[], other: string[] } => {
+  const a = net(whole, w0), b = net(stream, s0), only: string[] = [], extra: string[] = [], other: string[] = []
+  const realOf = (k: string) => { const t = whole.days.get(k.split('§')[1]!); return t?.plans.get(t.front) }
+  for (const [k, v] of a) if (!b.has(k)) only.push(kindOf(k, realOf(k))); else if (b.get(k) !== v) other.push(kindOf(k, realOf(k)))
+  for (const k of b.keys()) if (!a.has(k)) extra.push(kindOf(k, realOf(k)))
+  const uniq = (l: string[]) => [...new Set(l)].sort()
+  return { only: uniq(only), extra: uniq(extra), other: uniq(other) }
+}

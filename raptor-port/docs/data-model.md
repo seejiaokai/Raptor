@@ -692,6 +692,11 @@ after it marked seen one by one, by `lineId`). Written only by that person (own 
 Its place in the app is the rows `settings/seen:<pid>`, holding each squadron's cursor under `units` (they were one shared record,
 `changeseen`, until 30 Sep 26, then one cursor for every squadron until 18 Nov 26).
 
+> **If "new" comes back (the plan he kept, D4630: `docs/superpowers/plans/2026-12-27-n-new-plan.md`, sections 3 and 8; not built, his word first), the tables need, beside what is here:**
+> - a table of **steps**: the thing (a day, an input, a person's printed marks, the Logic settings), its next number, who, the save's id, do / undo / redo and of which save, and each changed detail before and after;
+> - a table of **bookmarks**, one row a person: the last number seen of each thing, for a day also of each plan. It takes this table's place;
+> - **lasting identities**, before the format is written (D453's order): an id on each in-time and traffic line, a plan id never used twice, and on an input made by a move or a cut the id it came from.
+
 | Field | Type | Req | Meaning |
 |---|---|---|---|
 | `seq` | bigint | yes | the store's own number for the line — only rises, **store-assigned** (`changeSeq`); what `EditLogSeen.upTo` points at once the database assigns it |

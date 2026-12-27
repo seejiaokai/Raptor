@@ -1,0 +1,32 @@
+// @vitest-environment jsdom
+/* TRIAL F (chat 610). TIME: a whole week's seven numbers with 200 and with 2,000 steps after the bookmark; one save; bytes a step. */
+import { describe, expect, it } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ensureRowIds } from '../engine/rowids'
+import { INPUTS } from '../engine/inputs'
+import { afterSchedMutate } from '../state/store'
+import { Book } from './zz-plan-book'
+import type { Any } from './zz-plan-boxes'
+const WEEK0 = JSON.stringify(DAYS)
+useMsqWorld()
+const mid = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1]!
+describe('F · time', () => {
+  it('200 and 2,000 steps after the bookmark', { timeout: 220000 }, async () => {
+    signInAs('saber'); DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)); ensureRowIds(DAYS); afterSchedMutate(); await Promise.resolve(); await Promise.resolve()
+    const jets = (d: number) => (DAYS[d]!.waves as Any[]).flatMap(w => w.formations as Any[]), saves: number[] = []
+    const seven = (b: Book) => { const t: number[] = []; let n = 0; for (let k = 0; k < 7; k++) { const s = performance.now(); n = 0; for (let d = 0; d < 7; d++) n += b.news(PID.saber, d).n; t.push(performance.now() - s) } return `${mid(t).toFixed(1)} ms (worst ${Math.max(...t).toFixed(1)}), ${n} new in all` }
+    for (const [name, pickDay] of [['spread over the five working days', (i: number) => i % 5], ['all on one day', () => 2]] as const) {
+      const b = new Book(); process.stderr.write(`F ${name}: nothing after the bookmark ${seven(b)}\n`)
+      for (let i = 1; i <= 2000; i++) {
+        const d = pickDay(i), f = jets(d), x = f.length ? f[(i * 7) % f.length] : { aircraft: [(DAYS[d] as Any).allhands[0] || {}] }, xs = (INPUTS as Any[]).filter(q => q.type !== 'SANS'), who = i % 5 ? PID.hunter : PID.saber
+        if (i % 10 === 3) xs[i % xs.length].remarks = 'R' + i; else if (i % 10 === 6) x.aircraft[0].rmks = 'K' + i; else if (i % 10 === 9) (DAYS[d] as Any).ground.push({ prog: 'X' + i, str: '09:00', end: '10:00', who: '', rid: 'zz' + i }); else (f.length ? x : (DAYS[d] as Any).ground[0])[f.length ? 'to' : 'str'] = `${String(8 + i % 10).padStart(2, '0')}:${String(i % 60).padStart(2, '0')}`
+        if (i % 20 === 0) { const g = (DAYS[d] as Any).ground, k = g.findIndex((r: Any) => String(r.rid).startsWith('zz')); if (k >= 0) g.splice(k, 1) }
+        const s = performance.now(); b.save(who, i); saves.push(performance.now() - s)
+        if (i === 200 || i === 2000) process.stderr.write(`F ${name}: ${i} steps after it ${seven(b)}\n`)
+      }
+      const y = b.bytes.sort((p, q) => p - q); process.stderr.write(`F ${name}: bytes a step: middle ${y[y.length >> 1]}, 95% ${y[Math.floor(y.length * .95)]}, most ${y.at(-1)}; one save recorded in ${mid(saves).toFixed(1)} ms\n`)
+      expect(b.bytes.length).toBeGreaterThan(1900)
+    }
+  })
+})

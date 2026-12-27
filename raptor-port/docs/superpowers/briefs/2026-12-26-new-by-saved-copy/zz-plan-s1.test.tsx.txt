@@ -1,0 +1,45 @@
+// @vitest-environment jsdom
+/* SPEED (chat 610). A person who never pressed "Mark as seen": one day, the week, one save after. S_BIG=1: a busier squadron.
+   S_CUTS: the cuts switched on, letters (zz-plan-fast.ts). S_PROF=n: a profile at n steps. */
+import { it, vi } from 'vitest'
+import { Session } from 'node:inspector'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { ensureRowIds } from '../engine/rowids'
+import { afterSchedMutate } from '../state/store'
+import { Book } from './zz-plan-book'
+import { CUT, FastBook } from './zz-plan-fast'
+import type { Any } from './zz-plan-boxes'
+import { bigger, fill, issue, listed, oneSave, start, stepsOf } from './zz-plan-s-week'
+const WEEK0 = JSON.stringify(DAYS), SETS = (process.env.S_CUTS ?? 'old').split(','), MINE = (process.env.S_MINE ?? '0,25').split(',').map(Number), UP = (process.env.S_UP ?? '0,200,1000,3000').split(',').map(Number)
+useMsqWorld()
+const mid = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1]!, f1 = (n: number) => n.toFixed(1), mm = (a: number[]) => `${f1(mid(a))} (best ${f1(Math.min(...a))})`, say = (s: string) => process.stderr.write(s + '\n')
+const W7 = [0, 1, 2, 3, 4, 5, 6]
+const prof = (what: string, go: () => void) => {
+  const s = new Session(); s.connect(); s.post('Profiler.enable'); s.post('Profiler.setSamplingInterval', { interval: 200 }); s.post('Profiler.start'); go()
+  s.post('Profiler.stop', (_e, r) => {
+    const p = (r as Any).profile, kids = new Map<number, Any>(p.nodes.map((n: Any) => [n.id, n])), total = new Map<string, number>()
+    const walk = (n: Any, up: Set<string>): number => { const k = n.callFrame.functionName; let c = n.hitCount; const u2 = new Set([...up, k]); for (const x of n.children || []) c += walk(kids.get(x), u2); if (!up.has(k)) total.set(k, (total.get(k) || 0) + c); return c }
+    walk(p.nodes[0], new Set()); const all = p.nodes.reduce((x: number, n: Any) => x + n.hitCount, 0)
+    say(`PROFILE ${what}: ` + ['news', 'knownInput', 'layInput', 'knownDay', 'lay', 'effective', 'listed', 'pendItemsOf', 'implode', 'spanOf', 'tidy', 'said', 'people'].map(k => [k, total.get(k) || 0] as const).map(([k, v]) => `${k} ${(100 * v / all).toFixed(1)}`).join(', '))
+  })
+}
+for (const cuts of SETS) for (const mine of MINE) it(`${cuts} ${mine}`, { timeout: 550000 }, async () => {
+  signInAs('saber'); vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 6, 15, 9) }); DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0)); ensureRowIds(DAYS); afterSchedMutate(); await Promise.resolve(); await Promise.resolve()
+  if (process.env.S_BIG) bigger()
+  for (const d of [0, 1, 2]) issue(d, PID.saber)
+  await Promise.resolve(); await Promise.resolve(); vi.useRealTimers()
+  for (const k of Object.keys(CUT)) (CUT as Any)[k] = cuts.includes(k)
+  const b = cuts === 'old' ? new Book() : new FastBook(), st = start(), by = { her: PID.saber, others: [PID.hunter, 'kes9', 'viper1'] }
+  const her = PID.saber, forget = () => { (b as Any).forget?.() }
+  const say1 = (n: number) => {
+    const wk: number[] = [], one: number[] = [], after: number[] = [], after2: number[] = []; let news: number[] = []
+    for (let k = 0; k < 15; k++) { forget(); const s = performance.now(); news = W7.map(d => b.news(her, d).n); wk.push(performance.now() - s) }
+    for (let k = 0; k < 15; k++) { forget(); const s = performance.now(); b.news(her, 2); one.push(performance.now() - s) }
+    if (n) for (let k = 0; k < 15; k++) { oneSave(b as Any, by.others[0]!, st); const s = performance.now(); W7.forEach(d => b.news(her, d)); after.push(performance.now() - s) }
+    if (n) for (let k = 0; k < 7; k++) { oneSave(b as Any, her, st); const s = performance.now(); W7.forEach(d => b.news(her, d)); after2.push(performance.now() - s) }
+    say(`S1 [${cuts}]${process.env.S_BIG ? ' BIG' : ''} hers ${mine}% | ${n} steps (${st.saves} saves, ${stepsOf(b as Any)} now, ${listed()} inputs) | day ${mm(one)} | week ${mm(wk)} (first ${f1(wk[0]!)}, worst ${f1(Math.max(...wk))}) | after another's save ${n ? mm(after) : '-'} | after her own ${n ? mm(after2) : '-'} | record a save ${st.ms.length ? f1(mid(st.ms)) : '-'} | news ${news}`)
+  }
+  for (const n of UP) { fill(b as Any, n, by, mine, st, () => performance.now()); say1(n); if ((process.env.S_PROF || '').split(',').includes(String(n))) prof(`${cuts} ${mine}% ${n}`, () => { for (let k = 0; k < 40; k++) { forget(); W7.forEach(d => b.news(her, d)) } }) }
+  if (process.env.S_BYTES) (await import('./zz-plan-s-bytes')).bytes(b as Any, her, say)
+})

@@ -1,0 +1,114 @@
+/* TRIAL ONLY (chat 610, the plan for "N new"). ANY THING TURNED INTO BOXES AND BACK. No detail is named here: whatever a row
+   holds is walked. A box is `owner|path` -> its value as JSON; the owner is a row's `rid`, or '-' for the thing itself.
+     r|^          a row is there, and its value is the list it stands in (`owner|path`)
+     r|a.b        a plain detail (nested objects by their path)
+     r|a.b{       a nested object is there, even empty
+     r|a~         the order of a list: the ids of what is in it
+     r|a[id       one thing in a list that is not a row: a person, or a line of text under its own id
+   Two shapes the app stores in two ways are made one first: a crowd of one is a bare word (`who:'nact'`), of two a list. */
+export type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+export type Facts = Map<string, string>
+export type Change = [box: string, was: string | null, is: string | null]
+/* the ids of the text lines of one list, kept by whoever records (a build keeps them on the lines: {rid,t}) */
+export type LineIds = (owner: string, field: string, texts: string[]) => string[]
+
+const enc = (s: string) => encodeURIComponent(s).replace(/[.~!'()*]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())
+const dec = decodeURIComponent
+const plain = (v: unknown): v is Record<string, Any> => !!v && typeof v === 'object' && !Array.isArray(v)
+export const LINES = new Set(['intimes', 'traffic'])
+export const ownerOf = (box: string) => box.slice(0, box.indexOf('|'))
+export const restOf = (box: string) => box.slice(box.indexOf('|') + 1)
+
+/* `skip`: rows that are another thing's (an input's row on the day) — only their place in the list is the day's */
+export function explode(thing: Any, lineIds: LineIds, skip: (row: Any) => boolean = () => false): Facts {
+  const m: Facts = new Map()
+  const list = (owner: string, path: string, key: string, arr: Any[]) => {
+    const at = `${owner}|${path}`
+    if (LINES.has(key)) {
+      const ids = lineIds(owner, key, arr.map(String))
+      ids.forEach((id, i) => m.set(`${at}[${id}`, JSON.stringify(arr[i])))
+      m.set(at + '~', JSON.stringify(ids)); return
+    }
+    if (arr.every(x => typeof x === 'string')) {
+      const seen = new Map<string, number>(), ids = arr.map(x => { const n = seen.get(x) || 0; seen.set(x, n + 1); return enc(x) + '#' + n })
+      ids.forEach((id, i) => m.set(`${at}[${id}`, JSON.stringify(arr[i])))
+      m.set(at + '~', JSON.stringify(ids)); return
+    }
+    /* a list of {p: person, …} (an input's people) */
+    if (arr.every(x => plain(x) && !x.rid && x.p != null)) {
+      const ids = arr.map(x => enc(String(x.p)))
+      ids.forEach((id, i) => m.set(`${at}[${id}`, JSON.stringify(arr[i])))
+      m.set(at + '~', JSON.stringify(ids)); return
+    }
+    if (arr.every(x => plain(x) && typeof x.rid === 'string' && x.rid)) {
+      m.set(at + '~', JSON.stringify(arr.map(x => skip(x) ? 'in:' + x.src : x.rid)))      // an input's row is named by its input: the app gives it a new rid each time it lands
+      for (const r of arr) { if (skip(r)) continue; m.set(`${r.rid}|^`, at); walk(r.rid, '', r, key) }
+      return
+    }
+    m.set(at, JSON.stringify(arr))
+  }
+  const walk = (owner: string, path: string, o: Any, inside: string) => {
+    for (const k of Object.keys(o)) {
+      const v = o[k], p = path + enc(k)
+      if (v === undefined || (k === 'rid' && !path)) continue
+      if (k === 'who' && inside === 'allhands') {
+        if (!Array.isArray(v)) m.set(`${owner}|${p}:word`, '1')
+        list(owner, p, k, Array.isArray(v) ? v : v ? [v] : [])
+      }
+      else if (Array.isArray(v)) list(owner, p, k, v)
+      else if (plain(v)) { m.set(`${owner}|${p}{`, '1'); walk(owner, p + '.', v, k) }
+      else m.set(`${owner}|${p}`, JSON.stringify(v))
+    }
+  }
+  walk('-', '', thing, '')
+  return m
+}
+
+/* …and back. A row whose list is gone goes with it. */
+export function implode(m: Facts): Any {
+  const objs = new Map<string, Any>([['-', {}]]), kids = new Map<string, Map<string, Any>>(), words: string[] = []
+  const kid = (at: string, id: string, v: Any) => { let k = kids.get(at); if (!k) kids.set(at, k = new Map()); k.set(id, v) }
+  for (const k of m.keys()) if (k.endsWith('|^')) objs.set(ownerOf(k), {})
+  for (const [k, v] of m) if (k.endsWith('|^')) kid(v, ownerOf(k), objs.get(ownerOf(k)))
+  const set = (owner: string, path: string, v: Any) => {
+    let o = objs.get(owner); if (!o) return
+    const parts = path.split('.').map(dec), last = parts.pop()!
+    for (const p of parts) o = plain(o[p]) ? o[p] : (o[p] = {})
+    o[last] = v
+  }
+  const lists: [string, string][] = []
+  for (const [k, v] of m) {
+    const owner = ownerOf(k), rest = restOf(k)
+    if (rest === '^' || rest.startsWith('@')) continue           // `-|@row`: when an input's row starts, for the order alone; the row is not the day's
+    if (rest.endsWith('~')) { lists.push([k.slice(0, -1), v]); set(owner, rest.slice(0, -1), []); continue }
+    if (rest.endsWith('{')) { const p = rest.slice(0, -1); set(owner, p, {}); continue }
+    if (rest.endsWith(':word')) { words.push(k.slice(0, -5)); continue }
+    const b = rest.indexOf('[')
+    if (b >= 0) { kid(`${owner}|${rest.slice(0, b)}`, rest.slice(b + 1), JSON.parse(v)); continue }
+    set(owner, rest, JSON.parse(v))
+  }
+  for (const [at, order] of lists) {
+    const k = kids.get(at), ids: string[] = JSON.parse(order), out: Any[] = []
+    if (k) { for (const id of ids) if (k.has(id)) out.push(k.get(id)); for (const [id, v] of k) if (!ids.includes(id)) out.push(v) }
+    set(ownerOf(at), restOf(at), out)
+  }
+  for (const [id, o] of objs) if (id !== '-') o.rid = id
+  for (const at of words) {
+    const o = objs.get(ownerOf(at)), f = dec(restOf(at))
+    if (o && Array.isArray(o[f]) && o[f].length < 2) o[f] = o[f][0] ?? ''
+  }
+  return objs.get('-')
+}
+export const changes = (a: Facts, b: Facts): Change[] => {
+  const out: Change[] = []
+  for (const [k, v] of b) if (a.get(k) !== v) out.push([k, a.get(k) ?? null, v])
+  for (const [k, v] of a) if (!b.has(k)) out.push([k, v, null])
+  return out
+}
+/* one save put back: every box as it stood before it */
+export const goBack = (m: Facts, set: Change[]) => { for (const [k, was] of set) if (was === null) m.delete(k); else m.set(k, was) }
+export const goOn = (m: Facts, set: Change[]) => { for (const [k, , is] of set) if (is === null) m.delete(k); else m.set(k, is) }
+/* the same thing whatever order its details were written in */
+export const canon = (v: Any): string => v == null || typeof v !== 'object' ? JSON.stringify(v ?? null)
+  : Array.isArray(v) ? '[' + v.map(canon).join() + ']'
+  : '{' + Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join() + '}'

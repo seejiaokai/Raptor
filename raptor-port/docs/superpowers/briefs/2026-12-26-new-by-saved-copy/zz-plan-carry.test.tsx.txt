@@ -1,0 +1,27 @@
+// @vitest-environment jsdom
+/* Her Duplicate, her Mark, his change on the copy, then her Undo of the Duplicate: his change goes over to the plan it was made from. Is it still new? */
+import { expect, it } from 'vitest'
+import { signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { curDraftId, draftDup } from '../engine/drafts'
+import { logAction } from '../engine/editlog'
+import { afterSchedMutate } from '../state/store'
+import { setMe } from '../state/auth'
+import { schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { globalUndo, endUndoSession } from '../undo/timeline'
+import { Book } from './zz-plan-book'
+import { Ref } from './zz-plan-ref'
+import { useCaseWorld, put, settle, FRI } from './zz-plan-world'
+useCaseWorld()
+const w0 = () => (DAYS[4] as any).waves[0]
+for (const marked of [false, true]) it('marked ' + marked, async () => {
+  signInAs('saber'); put(FRI); endUndoSession(); const b = new Book([4]), r = new Ref([PID.saber, PID.hunter], [4])
+  const save = async (w: string, o: number, k: 'do' | 'undo') => { await settle(); b.save(w, o, k); r.step(w, o, k) }
+  draftDup(FRI); logAction(FRI, 'Plan B created'); afterSchedMutate(); await save(PID.saber, 1, 'do')
+  if (marked) { b.ticket(PID.saber, [4])(); r.mark(PID.saber, [4]) }
+  setMe(PID.hunter); schedWriteValue(SCHED_TYPES.text, () => { w0().traffic = ['HIS LINE']; afterSchedMutate(); return true }, { key: `tt:${FRI}.0` }); await save(PID.hunter, 2, 'do')
+  const before = [b.news(PID.saber, 4).n, r.read(PID.saber, 4).n]
+  setMe(PID.saber); const u = globalUndo() as any; await save(PID.saber, 1, 'undo')
+  process.stderr.write(`CARRIED marked ${marked}: after his change ${before}; her Undo ${u.ok} ${u.reason || ''}, front ${curDraftId(FRI)}, traffic ${JSON.stringify(w0().traffic)}; record ${b.news(PID.saber, 4).n} reference ${r.read(PID.saber, 4).n}\n`)
+  expect(u.ok).toBe(true)
+})

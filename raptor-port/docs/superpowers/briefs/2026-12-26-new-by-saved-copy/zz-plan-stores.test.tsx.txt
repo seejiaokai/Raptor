@@ -1,0 +1,105 @@
+// @vitest-environment jsdom
+/* TRIAL G (chat 610). THE APP AS IT IS: a published day, a new flying line whose jet has no stores; a store ticked and unticked. Does the
+   day read "1 pending" though nothing differs? Through the real buttons. The way in is ui/putback-marks.test.tsx's own. */
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { App } from './App'
+import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
+import { SCHED, setSign, daySigned, dayShownPendCount, dayDelta } from '../engine/publish'
+import { ensureRowIds } from '../engine/rowids'
+import { ELOG } from '../engine/editlog'
+import { validate, dayEvents } from '../engine/validate'
+import { initStore, wireStore, weekstashStore, notify, writeSlot } from '../state/store'
+import { setSession } from '../state/auth'
+import { schedStore, schedPostRestore, commitSetDayApproved, commitPublishALDay } from '../state/sched-commit'
+import { setPage, afterSchedMutate } from '../state/view'
+import { commandStream } from '../command'
+import { installUndo, registerUndoStore, setCutoverModules, setUndoHooks } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
+import { applyMove } from '../engine/reorder'
+import { acceptInput, unacceptInput } from '../engine/slots'
+import { openScheduler, closeScheduler, addWave, cxCommit } from './board'
+
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+const SCHED_COLLS = ['days', 'sched.book', 'sched.mutes', 'sched.week', 'sched.issuance', 'sched.retraction', 'inputs', 'plan', 'notices', 'weekstash']
+const DSNAP = JSON.stringify(DAYS), ISNAP = JSON.stringify(INPUTS)
+const editable = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'isContentEditable')
+let host: HTMLDivElement, root: Root
+const WEEK = '#eWeek', BOARD = '#sbBoard'
+const $ = (sel: string) => { const el = document.querySelector(sel) as HTMLElement | null; expect(el, sel).toBeTruthy(); return el! }
+const wait = (ms = 15) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+const click = async (sel: string) => { await act(async () => { $(sel).click() }); await wait() }
+const wave = (): any => DAYS[0].waves[0]
+const jet = (): any => wave().formations[0].aircraft[0]
+/* a box typed in and left, as a person does it */
+const type = async (sel: string, words: string) => {
+  const el = $(sel)
+  await act(async () => { el.focus() })
+  await act(async () => { el.textContent = words; el.dispatchEvent(new Event('input', { bubbles: true })) })
+  await act(async () => { el.blur() }); await wait()
+}
+const sign = () => act(async () => { for (const [k, v] of [['cur', 'ignite'], ['sked', 'bane'], ['plan', 'stiff'], ['appr', 'pump']]) setSign(0, k, v); notify() })
+const publish = async () => { await sign(); await act(async () => { commitSetDayApproved(0, true); notify() }); await sign(); await wait() }
+const publishAL = async () => { await sign(); await act(async () => { expect((commitPublishALDay(0) as any).ok).toBe(true); notify() }); await sign(); await wait() }
+/* every mark drawn on Monday: the waiting ones (data-alp: a changed place; the head's own "Publish AL1" has only data-aln) */
+const day = (r: string) => r === WEEK ? $(`${WEEK} .day[data-day="0"]`) : $(BOARD)
+const waiting = (r: string) => [...day(r).querySelectorAll('[data-alp]')].map(e => e.textContent)
+const issued = (r: string) => [...day(r).querySelectorAll('[data-alc]')].map(e => `${e.getAttribute('data-alc')}|${e.getAttribute('data-alo') || ''}|${e.textContent}`)
+const clean = (r: string, why: string) => {
+  expect([waiting(r), Object.keys(SCHED.pending), dayShownPendCount(0), daySigned(0)], why).toEqual([[], [], 0, true])
+}
+
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'isContentEditable', { configurable: true, get() {
+    const at = (this as HTMLElement).closest('[contenteditable]')
+    return !!at && at.getAttribute('contenteditable') !== 'false'
+  } })
+  host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host)
+})
+/* `made`: Monday holds one wave, made by "+ Wave" (jets with no stores, no area), else the demo week's own Monday */
+const start = async (r: string, made: boolean) => {
+  /* the other six days emptied, and Monday's other rows where they play no part: they only make every redraw slow */
+  DAYS.slice(made ? 0 : 1).forEach((d: any) => Object.assign(d, { waves: [], dutywaves: [], sims: { amt: [], oft: [] }, ground: [], allhands: [], notes: [] }))
+  ensureRowIds(DAYS as any); initStore(); wireStore(); setSession({ user: 'ad', role: 'admin' } as any); setPage('editsched')
+  _resetTimeline(); installUndo(); setUndoHooks({ postRestore: schedPostRestore })
+  registerUndoStore(schedStore, SCHED_COLLS); registerUndoStore(weekstashStore, ['weekstash']); setCutoverModules(['sched', 'inputs', 'plan'])
+  await act(async () => { root.render(<App />) }); await wait()
+  if (made) { await act(async () => { addWave(0, null) }); wave().formations[0].to = '10:00'; wave().formations[0].ld = '11:00'; wave().formations[0].cs = 'VL' }
+  await act(async () => { wave().intimes = []; if (r === BOARD) openScheduler(0); notify() }); await wait()
+}
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(DSNAP)); INPUTS.length = 0; ELOG.rows.length = 0
+  Object.assign(SCHED, { pending: {}, changes: {}, added: {}, als: [], al: 0, dayOK: {}, sign: {}, signBind: {}, orig: {}, cur: {}, drafts: {}, curDraft: {}, retired: {}, correcting: {} })
+})
+afterEach(async () => {
+  document.querySelectorAll('.stmenu').forEach(x => x.remove())
+  await act(async () => { closeScheduler(); root.render(null) }); _resetTimeline()
+})
+afterAll(() => {
+  act(() => root.unmount()); host.remove()
+  if (editable) Object.defineProperty(HTMLElement.prototype, 'isContentEditable', editable); else delete (HTMLElement.prototype as any).isContentEditable
+  DAYS.splice(0, DAYS.length, ...JSON.parse(DSNAP)); INPUTS.splice(0, INPUTS.length, ...JSON.parse(ISNAP))
+})
+
+for (const [where, r] of [['Edit Schedule', WEEK], ['the Scheduler Board', BOARD]] as const) describe(where, () => {
+  const JET = '0.0.1.0', at = () => wave().formations[1].aircraft[0]
+  it('a store ticked and unticked on a new line, after publishing', async () => {
+    await start(r, true)
+    if (r === WEEK) { const f = wave().formations; f.push({ ...JSON.parse(JSON.stringify(f[0])), rid: undefined, aircraft: [{ p: '', w: '' }] }); await act(async () => { ensureRowIds(DAYS as any); afterSchedMutate(); notify() }) } else await click(`${r} [data-gline="0.0"]`)
+    const made = JSON.stringify(at().opts), n0 = wave().formations.length; await publish(); clean(r, 'as published')
+    await click(`${r} [data-stcfg="${JET}"]`); await click('.stmenu [data-cfg="tk2"]'); const on = dayShownPendCount(0)
+    await click('.stmenu [data-cfg="tk2"]'); const off = dayShownPendCount(0)
+    process.stderr.write(`G ${where}: lines ${n0}; the new jet's stores as made ${made}; ticked: ${on} pending; unticked: ${off} pending, stores now ${JSON.stringify(at().opts)}, chips drawn ${document.querySelectorAll(`${r} [data-store^="${JET}."]`).length}, the four names ${daySigned(0) ? 'stand' : 'fallen'}\n`)
+    expect(on).toBe(1); expect(off).toBeGreaterThanOrEqual(0)
+  })
+  it('the same tick on a jet that had that store when it was published', async () => {
+    await start(r, true); at0().opts = { tk2: true }; await act(async () => { notify() }); await publish()
+    await click(`${r} [data-stcfg="0.0.0.0"]`); await click('.stmenu [data-cfg="tk2"]'); await click('.stmenu [data-cfg="tk2"]')
+    process.stderr.write(`G ${where}: a store it was published with, off and on: ${dayShownPendCount(0)} pending\n`); expect(dayShownPendCount(0)).toBe(0)
+  })
+})
+const at0 = () => jet()
+void type; void publishAL; void issued; void validate; void dayEvents; void writeSlot; void setSession; void commandStream; void applyMove; void acceptInput; void unacceptInput; void addWave; void cxCommit; void dayDelta

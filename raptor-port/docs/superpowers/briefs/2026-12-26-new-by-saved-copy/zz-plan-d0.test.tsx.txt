@@ -1,0 +1,15 @@
+// @vitest-environment jsdom
+/* TRIAL D0 (chat 610). WOULD THE REFERENCE SEE A FAULT? One part of the record broken at a time; the random sessions must fail each time. */
+import { describe, expect, it } from 'vitest'
+import { useMsqWorld } from '../test-support/msq-world'
+import { BREAK } from './zz-plan-book'
+import { T, session } from './zz-plan-watch'
+useMsqWorld()
+describe('D0 · the reference sees a broken record', () => {
+  for (const [part, fam, from] of [['undo', 'p_mix', 9501], ['order', 'q_order', 9511], ['worked', 'q_order', 9521], ['planmark', 'q_plans', 9531], ['first', 'p_pub', 9541], ['came', 'q_plans', 9551]] as const)
+    it(part, { timeout: 120000 }, async () => {
+      const was = T.day + T.number; let n = 0
+      BREAK[part] = true; try { for (let s = from; s < from + 14 && T.day + T.number === was; s++) { await session(fam, s, 40); n++ } } finally { BREAK[part] = false }
+      process.stderr.write(`D0 ${part} broken: ${T.day + T.number - was} readings wrong, after ${n} sessions\n`); expect(T.day + T.number).toBeGreaterThan(was)
+    })
+})

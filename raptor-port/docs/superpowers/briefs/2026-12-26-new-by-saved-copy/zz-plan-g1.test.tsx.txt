@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+/* TRIAL G1 (chat 610, round 3, point 1). WHAT AN UNDO CARRIES. An Undo of a Duplicate is a copy the other way: nothing on anybody's
+   screen moves, so nobody's number may move, and a Redo hands it across again. Every order of his typing and of the Marks. */
+import { describe, expect, it } from 'vitest'
+import { signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { SCHED } from '../engine/publish'
+import { dayDrafts, draftDelete, draftDup } from '../engine/drafts'
+import { addDayTpl, applyDayTpl } from '../engine/daytpl'
+import { afterSchedMutate } from '../state/store'
+import { setMe } from '../state/auth'
+import { schedWrite, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
+import { globalUndo, globalRedo, endUndoSession } from '../undo/timeline'
+import { switchDraft } from './board'
+import { Book } from './zz-plan-book'
+import { Ref } from './zz-plan-ref'
+import { file, save as saveIn, useCaseWorld, put, settle, type, seat, press, TO, FRI, MEN } from './zz-plan-world'
+useCaseWorld()
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+const S = PID.saber, H = PID.hunter, T = PID.ranger, ALL = [S, H, T]
+const w0 = () => (DAYS[4] as Any).waves[0]
+let b: Book, r: Ref, op = 0
+const open = () => { signInAs('saber'); put(FRI); endUndoSession(); b = new Book([3, 4]); r = new Ref(ALL, [3, 4]); op = 0 }
+const save = async (w: string, o: number, k: 'do' | 'undo' | 'redo') => { await settle(); b.save(w, o, k); r.step(w, o, k) }
+const act = async (w: string, fn: () => unknown) => { setMe(w); fn(); await save(w, ++op, 'do'); return op }
+const undo = async (w: string, o: number) => { setMe(w); const u = globalUndo() as Any; if (u.ok) await save(w, o, 'undo'); return u }
+const redo = async (w: string, o: number) => { setMe(w); const u = globalRedo() as Any; if (u.ok) await save(w, o, 'redo'); return u }
+const mark = (w: string) => { b.ticket(w, [4])(); r.mark(w, [4]) }
+const rec = () => ALL.map(w => b.news(w, 4).n), ref = () => ALL.map(w => r.read(w, 4).n)
+const dup = () => { schedWrite(SCHED_TYPES.mutate, () => { draftDup(FRI); afterSchedMutate() }) }
+const line = (t: string) => () => schedWriteValue(SCHED_TYPES.text, () => { w0().traffic = [...(w0().traffic || []), t]; afterSchedMutate(); return true }, { key: `tt:${FRI}.0` })
+const pickA = () => { expect(switchDraft(FRI, dayDrafts(FRI)[0].id)).not.toBe(false) }
+const perms = (l: string[]): string[][] => l.length < 2 ? [l] : l.flatMap((x, i) => perms([...l.slice(0, i), ...l.slice(i + 1)]).map(p => [x, ...p]))
+const clear = async (day0: string) => {
+  endUndoSession(); setMe(S); (DAYS as Any)[4] = JSON.parse(day0)
+  for (const k of ['drafts', 'curDraft', 'pending', 'changes', 'added', 'sign', 'signBind']) (SCHED as Any)[k] = {}
+  afterSchedMutate(); await settle()
+}
+const say = (s: string) => process.stderr.write(s + '\n')
+
+const typed: Record<string, () => unknown> = { line: line('HIS LINE'), time: type(TO, '14:10'), gone: () => press({ grdel: `${FRI}.0` }), seat: () => seat(`a:${FRI}.0.0`, MEN()[0]!)(),
+  store: () => schedWrite(SCHED_TYPES.mutate, () => { w0().formations[0].aircraft[0].opts = { tpod: true }; afterSchedMutate() }),
+  name: () => schedWrite(SCHED_TYPES.mutate, () => { (DAYS[4] as Any).ground[0].more = [MEN()[1]!]; afterSchedMutate() }) }
+const bad: string[] = []
+const same = (what: string, x: number[], y: number[]) => { if (x.join() !== y.join()) bad.push(`${what}: ${x} => ${y}`) }
+const agree = (what: string) => { if (rec().join() !== ref().join()) bad.push(`${what}: record ${rec()} reference ${ref()}`) }
+
+describe('G1 · an Undo of a Duplicate, and its Redo, move nobody\'s number', () => {
+  for (const kind of Object.keys(typed)) for (const older of [false, true]) for (const second of [false, true]) it(`his ${kind}${older ? ', over an earlier change of his she has not seen' : ''}${second ? ', the day had plans before' : ''}`, { timeout: 60000 }, async () => {
+    bad.length = 0; let n = 0, moved = 0, no = 0; const seen = new Set<string>()
+    for (const orders of perms(['X', 'S', 'T'])) for (const drop of ['', 'S', 'T', 'ST']) {
+      const run = orders.filter(x => !drop.includes(x)); if (seen.has(run.join())) continue; seen.add(run.join())
+      const day0 = JSON.stringify(DAYS[4])
+      signInAs('saber'); put(FRI); if (second) { dup(); await settle() }
+      open()
+      if (older) { await act(H, type(TO, '14:20')); await act(H, type(`gr:${FRI}.1.rmks`, 'OLD')) }
+      const d = await act(S, dup)
+      for (const x of run) if (x === 'X') await act(H, typed[kind]!); else mark(x === 'S' ? S : T)
+      const at = `${kind} ${older} ${run.join('')}`, before = rec(), before2 = ref()
+      const still = (what: string) => { same(at + ' ' + what, before, rec()); if (before2.join() !== ref().join()) moved++; agree(at + ' ' + what) }
+      const u = await undo(S, d); if (!u.ok) { no++; await clear(day0); continue } n++; still('undo')
+      const back = await redo(S, d); expect(back.ok, at + ' redo ' + back.reason).toBe(true); still('redo')
+      const again = await undo(S, d); expect(again.ok).toBe(true); still('undone again')
+      mark(S); const s = b.news(S, 4).n; if (s) bad.push(at + ' marked, still ' + s)
+      await clear(day0)
+    }
+    say(`G1 ${kind} older ${older} second ${second}: ${n} orders gone through, ${no} refused by the app; ${bad.length} wrong; the reference's own number moved ${moved} times`); for (const x of bad.slice(0, 6)) say('    ' + x)
+    expect(bad).toEqual([])
+  })
+})
+/* two plans just the same: picking one writes no row of the day, so the app lets the pick be undone after he has typed on it */
+describe('G1 · an Undo of a pick between two plans just the same', () => {
+  for (const kind of ['line', 'store', 'name']) it('his ' + kind, { timeout: 60000 }, async () => {
+    bad.length = 0; let n = 0, no = 0; const seen = new Set<string>(), day0 = JSON.stringify(DAYS[4])
+    for (const orders of perms(['X', 'S', 'T'])) for (const drop of ['', 'S', 'T', 'ST']) {
+      const run = orders.filter(x => !drop.includes(x)); if (seen.has(run.join())) continue; seen.add(run.join())
+      signInAs('saber'); put(FRI); dup(); await settle(); pickA(); await settle(); switchDraft(FRI, dayDrafts(FRI)[1].id); await settle(); open(); mark(S); mark(H); mark(T)
+      const d = await act(S, pickA); for (const x of run) if (x === 'X') await act(H, typed[kind]!); else mark(x === 'S' ? S : T)
+      const at = kind + ' ' + run.join(''), before = rec(), still = (what: string) => { same(at + ' ' + what, before, rec()); agree(at + ' ' + what) }; agree(at)
+      const u = await undo(S, d); if (!u.ok) { no++; await clear(day0); continue } n++; still('undo')
+      if ((await redo(S, d)).ok) still('redo'); mark(S); if (b.news(S, 4).n) bad.push(at + ' marked, still new'); await clear(day0)
+    }
+    say(`G1 a pick between two plans just the same, his ${kind}: ${n} orders gone through, ${no} refused; ${bad.length} wrong`); for (const x of bad.slice(0, 8)) say('    ' + x)
+    expect(n).toBeGreaterThan(0); expect(bad).toEqual([])
+  })
+})
+/* after the Redo Plan A is parked again, as it stood when she duplicated it: what is new on it to her is what was new on it then */
+describe('G1 · Plan A picked after the Redo', () => {
+  for (const [what, older, marks, want] of [
+        ['an earlier change of his on Plan A, unseen', true, '', 2], ['the same, she marked after the Undo with his later time on it', true, 'after', 1], ['the same, she marked before the Duplicate', true, 'before', 0],
+  ] as const) it(`${what}: ${want}`, async () => {
+    open(); if (older) { await act(H, type(TO, '14:20')); await act(H, type(`gr:${FRI}.1.rmks`, 'OLD')) }
+    if (marks === 'before') mark(S)
+    const d = await act(S, dup); await act(H, type(TO, '14:10')); expect((await undo(S, d)).ok).toBe(true)
+    if (marks === 'after') mark(S)
+    expect((await redo(S, d)).ok).toBe(true); await act(S, pickA)
+    const x = [b.news(S, 4), r.read(S, 4)] as Any; say(`G1 Plan A after the Redo, ${what}: record ${x[0].n} reference ${x[1].n}`); expect(x[0].n).toBe(want); expect(x[1].n).toBe(want)
+  })
+})
+/* which Undos the app lets through after someone else has worked */
+describe('G1 · what else an Undo could carry', () => {
+  const tried = async (what: string, hers: () => unknown, his: () => unknown, prep?: () => unknown) => {
+    signInAs('saber'); put(FRI); if (prep) { prep(); await settle() }
+    open(); const o = await act(S, hers); await act(H, his); const before = rec(), day = JSON.stringify(DAYS[4]), u = await undo(S, o)
+    say(`G1 ${what}: her Undo ${u.ok ? 'goes through' : 'is refused: ' + u.reason}; numbers ${before} => ${rec()}, reference ${ref()}; the day ${day === JSON.stringify(DAYS[4]) ? 'did not move' : 'moved'}`)
+    if (u.ok) expect(rec()).toEqual(ref())
+    return u.ok as boolean
+  }
+  const two = () => { dup(); type(TO, '14:10')() }          // Plan B in front, one time apart from Plan A
+  it('a plan pick, then he types on the plan picked', async () => { expect(await tried('a pick of a plan that differs', pickA, line('HIS LINE'), two)).toBe(false) })
+  it('a pick of a plan just the same, then he types on it', async () => { expect(await tried('a pick of a plan just the same', pickA, line('HIS LINE'), dup)).toBe(false) })
+  it('an edit of an input, then his edit of the same input; and then his typing on the day alone', async () => {
+    expect(await tried('an edit of a meeting, after he edited it too', saveIn({ remarks: 'HERS' }), saveIn({ remarks: 'HERS', sTime: '10:00', eTime: '11:00', s: 600, e: 660 }), file(FRI))).toBe(false)
+  })
+  it('an edit of an input, then his typing on the day', async () => { expect(await tried('an edit of a meeting, after he typed on the day', saveIn({ remarks: 'HERS' }), line('HIS LINE'), file(FRI))).toBe(true) })
+  it('a day template put on, then he types on the day', async () => {
+    expect(await tried('a day template put on, after he typed on the day', () => schedWrite(SCHED_TYPES.mutate, () => { expect(applyDayTpl(FRI, addDayTpl(3, 'T')!.id)).toBe(true); afterSchedMutate() }), line('HIS LINE'))).toBe(false)
+  })
+  it('a plan deleted by her, then he types on the day', async () => {
+    const drop = () => schedWrite(SCHED_TYPES.mutate, () => { expect(draftDelete(FRI, dayDrafts(FRI)[0].id)).toBe(true); afterSchedMutate() })
+    expect(await tried('one of three plans deleted, after he typed on the day', drop, line('HIS LINE'), () => { dup(); dup() })).toBe(true)
+    expect(await tried('one of two plans deleted, after he typed on the day', drop, line('HIS SECOND'), () => { while (dayDrafts(FRI).length > 2) drop() })).toBe(true)
+  })
+  it('her Duplicate, then he picks Plan A, types there and goes back', async () => {
+    signInAs('saber'); put(FRI); open(); const d = await act(S, dup); await act(H, pickA); await act(H, type(TO, '14:10')); await act(H, () => { switchDraft(FRI, dayDrafts(FRI)[1].id) })
+    const u = await undo(S, d); say(`G1 a Duplicate, after he changed Plan A's rows and came back: ${u.ok ? 'goes through' : 'is refused: ' + u.reason}`); expect(u.ok).toBe(false)
+  })
+})

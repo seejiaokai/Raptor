@@ -1,0 +1,19 @@
+/* SPEED (chat 610). What a phone must load: every step after her bookmark, or one "before" for each box that changed since. */
+import type { Any } from './zz-plan-boxes'
+import type { BookLike } from './zz-plan-s-week'
+const len = (v: unknown) => new TextEncoder().encode(JSON.stringify(v)).length
+export function bytes(b: BookLike, her: string, say: (s: string) => void) {
+  let whole = 0, steps = 0, boxes = 0, first = 0, named = 0, own = 0, ownN = 0; const each: number[] = []
+  for (const [id, t] of [...b.days, ...b.inputs, ...b.men] as [string, Any][]) {
+    const one = new Map<string, string | null>(), last = new Map<string, [string, number]>()
+    for (const s of t.steps) {
+      const l = len([id, s.n, s.by, s.op, s.kind, s.plan ?? 0, s.set, ...(s.head?.length ? [s.head] : []), ...(s.copy ? [s.copy] : []), ...(s.more ? [s.more] : [])]); whole += l; steps++; each.push(l)
+      if (s.by === her) { own += l; ownN++ }
+      for (const [p, set] of [[s.plan ?? '', s.set], ['head', s.head || []], ...(s.more || [])] as [string, Any[]][]) for (const [k, w] of set) { const at = p + '§' + k; if (!one.has(at)) one.set(at, w); if (s.by !== her) last.set(at, [s.by, s.op]) }
+    }
+    if (!one.size) continue
+    boxes += one.size; first += len([id, t.n, [...one]]); named += len([...last.values()])
+  }
+  each.sort((x, y) => x - y)
+  say(`S5 ${steps} steps, ${whole} letters (middle ${each[each.length >> 1]}, 95% ${each[Math.floor(each.length * .95)]}, most ${each.at(-1)}) | ${boxes} boxes changed, one before each ${first} letters, with who and when ${first + named} | her own steps ${ownN}, ${own} letters`)
+}

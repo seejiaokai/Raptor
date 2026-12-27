@@ -29,13 +29,6 @@ the later merge keeps both (D78).
 - **Rulings:** D4623 (replaces D4072) · **Next free:** D4624, after checking every branch · **Walk:** none, no app change · **Next chat number:** 612 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
-<!-- now:claude/serene-vaughan-8e6637 -->
-### CHAT 587: THE LIGHTER HELPER, TRIED AND DROPPED ([LIGHT-HELPER]): finished 25 Dec 26, its records live on his "merge live" of that day (pull request 1066) — verify before use
-- **State:** done. A helper type that starts at 53,000 tokens, not 96,000, was tried on one real build beside the usual one: 3% dearer, and one small fault the other lacked. Dropped; its file is not in the project or in his personal Claude folder. All of it: `raptor-port/docs/superpowers/plans/2026-12-25-lighter-helper.md`.
-- **Left by it:** a written fix for [BOARD-COUNT-HELD], on `claude/board-count-held-591` and `claude/count-in-place-591`, neither checked nor merged; the item says which part of each to take.
-- **Rulings:** none; his one-off yeses are in the plan · **Limit raised (D3601):** the backlog 4168 to 4171, three lines added to two open items · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 594 (check the titles) · **Model:** Opus 5.6, high.
-<!-- /now -->
-
 <!-- now:claude/peaceful-bose-1ec8c8 -->
 ### CHAT 586: THE LOOSE COPIES AT THE TOP OF D ([COPY-CLEANUP-STEPS]): cleared; the guide step and the guard built and read by two, wait for his "merge live" — written 25 Dec 26 — verify before use
 - **State:** no app change, nothing on screen. Pull request 1063. The reads: `raptor-port/docs/superpowers/briefs/2026-12-25-copy-place-guard-reads.md`. What was deleted, what was saved and what is left of the item: the backlog item. `D:/r500-design` and `D:/r517-d2` stay till pull request 1021 is live.
@@ -43,12 +36,6 @@ the later merge keeps both (D78).
 - **Rulings:** none new · **Walk:** none, no app change · **Reads owed:** Astra's later read, [ASTRA-LATE-READS] · **Next chat number:** 587 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
-<!-- now:claude/tests-send-pictures-582 -->
-### CHAT 582: TEST SENDS STOP UPLOADING UNUSED SCREENSHOTS ([TESTS-SEND-PICTURES]): built, read, sent for real; waits for his "merge live" — written 25 Dec 26 — verify before use
-- **State:** nothing is half done. No app change, nothing on screen to look at. The measures, the reads and what was done with each find: `raptor-port/docs/superpowers/briefs/2026-12-24-tests-send-pictures-reads.md`.
-- **After "merge live":** the four merge steps; `main`'s own runs; one line to every running chat (D4401): a test send no longer uploads `docs/img`, `docs/handpass` or `docs/mock`; a chat gets this once it brings `main` in, chat 570 first (its sends were 1.15 GiB each); `private-files.test.ts` is run on the PC (`shipping-steps.md`). Then delete `D:/raptor-work/582` but for its written results, its worktree `trial` by `git worktree remove`.
-- **Rulings:** none new · **Limits raised (D3601):** the backlog 4120 to 4134 (where `main` stood), this file 285 to 291 · **Walk:** none, no app change · **Reads owed:** Astra's later read of the guide passage, [ASTRA-LATE-READS] · **Next chat number:** 583 · **Model:** Opus 5.6, high.
-<!-- /now -->
 <!-- now:claude/msq-faults-486 -->
 ### CHAT 552 (after 543, 539, 536 and 515) — the multi-squadron faults, crew lists, sign-off boxes and the input window's OIL questions: built, walked, read; `main` in; JOINED into the guard branch by chat 550, where the work goes on; this branch is finished but for merging with it — written 23 Dec 26, about 18:00 — verify before use
 - **Running notes, newest last:** `D:/raptor-work/552/state.md`, before it `D:/raptor-work/543/state.md`, before it `D:/raptor-work/539-msq/state.md`, `D:/raptor-work/536/state.md` and `D:/raptor-work/515/state.md`.
@@ -1046,7 +1033,7 @@ pass (the sheet §12). The join into the batch: chat 344's. Supersedes the "Unfi
   - **Rules met today:** every page to him goes through `node raptor-port/scripts/ask-gate.mjs hold <name>=<path>` and a second fresh helper's clearance (D4594, D4599, D4617). A size limit on notes rises unasked when a line needs the room, How we work and its guide after a tidy (D4623, D4502). Run `npx tsc -b` plainly to check types: with `--noEmit false` it writes 2,190 compiled copies beside the source, which the tests then read.
   - **Settled:** "Your access is suspended" shown to an admin in good standing was the test tool, never the app. `e2e/monthline-leavewar.spec.ts` goes red now and then on sound code.
   - **Copies to delete once live:** chat 599's list below; `D:/raptor-work/603` (`after`, `join965/job`, `undo5` are worktrees), `D:/raptor-work/605`. Unlink any `node_modules` link first.
-  - **Not checked:** nothing of the joined day count has been pressed in a browser by hand; that is the full check. **Rulings:** none new in chat 605; D4075, D4587, D4589 and D3967 archived as spent. Next free D4624, after checking every branch. **Questions waiting for him:** none. **Next chat number:** 612 (check the live titles). **Model:** Opus 5.6, high.
+  - **Not checked:** nothing of the joined day count has been pressed in a browser by hand; that is the full check. **Rulings:** none new in chat 605; D4075, D4587, D4589 and D3967 archived as spent. Next free D4631, after checking every branch. **Questions waiting for him:** none. **Next chat number:** 612 (check the live titles). **Model:** Opus 5.6, high.
 - **CHAT 599 — 26 DEC 26 (Opus 5.6, high): the night's three jobs, then his answers of the day and five drawings, approved. HANDED OFF to chat 603 on his word, 26 Dec, about 20:15.** Read this line, `D:/raptor-work/599/state.md` (newest lines last) and what it names. Nothing is live, nothing merges without his "merge live".
   - **Where it stands:** `claude/msq-older-599` (no pull request; released: its checkout `D:/raptor-work/599/d` is detached) holds the whole guard (`claude/msq-guard-496`, draft pull request 1021, `91bf676340`) and five older faults, built, read and walked (sheet `raptor-port/docs/handpass/2026-12-26-msq-older-599.md`), and today's records. GitHub's whole check was NOT run on it (no pull request); today's commits are records and drawings only, no app code.
   - **His answers, recorded:** D4590 (Undo, "D as changed"), D4591 (Delete), D4592 (an archived man), D4593 (the reminder), D4610 (an archived student marked on the Tracker), D4611 (the five drawings approved as drawn, with any data he needs in the reminder); his words `raptor-port/docs/superpowers/briefs/2026-12-26-undo-students-takeover-answers.md`.

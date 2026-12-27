@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+/* TRIAL G4R (chat 610, round 3, point 4). RANDOM SESSIONS, EVERY SAVE RECORDED BOTH WAYS: from the settled world, and from the command's own
+   changes alone. How often the steps differ, by kind of save, and how often the number would. */
+import { afterAll, beforeEach, describe, it } from 'vitest'
+import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
+import { SCHED } from '../engine/publish'
+import { onCommit } from '../command'
+import { useMsqWorld } from '../test-support/msq-world'
+import { Book } from './zz-plan-book'
+import { StreamBook, compare, countsOf } from './zz-plan-stream'
+import { LOOK, run } from './zz-plan-gen'
+useMsqWorld()
+/* IS THE WORLD SETTLED WHEN THE ROW WRITER IS CALLED (command/commit.ts phase 9, state/rowmap.ts), inside the command's one saved group? */
+const sig = () => JSON.stringify([DAYS, SCHED.drafts, SCHED.curDraft, SCHED.dayOK, SCHED.cur, INPUTS, PEOPLE])
+let seen = '', byWhom = '', calls = 0
+beforeEach(() => { onCommit(env => { seen = sig(); byWhom = String(env.actor.personId ?? env.actor.role); calls++ }) })
+const N = +(process.env.PLAN_N || 6), FROM = +(process.env.PLAN_FROM || 960101), LEN = +(process.env.PLAN_LEN || 45)
+const S = { n: 0, not: 0, who: [] as string[] }, T = { saves: 0, differ: 0, read: 0, wrong: 0, less: 0 }, kinds = new Map<string, { n: number, all: number, what: Map<string, number> }>(), drift = new Map<string, number>(), first: string[] = []
+describe('G4R · random sessions both ways', () => {
+  afterAll(() => {
+    const out = [`G4R from ${FROM}${process.env.PLAN_WORKED ? ", the app's own working-out done at the command's end" : ""}: ${T.saves} saves, ${T.differ} with steps that differ; ${T.read} readings, the number from the command alone differs in ${T.wrong} (reads less in ${T.less})`]
+    for (const [k, v] of [...kinds].sort((a, b) => b[1].n - a[1].n)) out.push(`   ${k}: ${v.n} of ${v.all}` + [...v.what].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([w, n]) => `; ${w} ${n}`).join(''))
+    out.push(`   the row writer called in ${S.n} saves; the world not yet settled then in ${S.not}; made by someone else than who pressed in ${S.who.length} ${[...new Set(S.who)]}`)
+    out.push('   a before that is not the last after: ' + [...drift].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join('; ')); process.stderr.write([...out, ...first.map(x => '   ' + x)].join('\n') + '\n')
+  })
+  for (const fam of ['q_plans', 'q_mix', 'p_meet', 'p_pub', 'p_sched']) it.each(Array.from({ length: N }, (_, i) => FROM + i))(fam + ' %i', { timeout: 120000 }, async seed => {
+    let a!: Book, b!: StreamBook, told = false
+    await run(fam, seed, LEN, {
+      begin: () => { a = new Book(LOOK); b = new StreamBook(LOOK, !!process.env.PLAN_WORKED) },
+      save: (who, op, kind) => {
+        const w0 = countsOf(a), s0 = countsOf(b), d0 = b.drift.length; a.save(who, op, kind); b.save(who, op, kind); T.saves++
+        if (calls) { S.n++; if (seen !== sig()) S.not++; if (byWhom !== who) S.who.push(b.types.join('+') + ': ' + byWhom) } calls = 0
+        for (const d of b.drift.slice(d0)) { const k = d.key.split('/')[0]! + ' met by ' + d.type; drift.set(k, (drift.get(k) || 0) + 1) }
+        const c = compare(a, b, w0, s0), k = ([...new Set(b.types)].join('+') || 'NO COMMAND') + (kind === 'do' ? '' : ' (' + kind + ')'), e = kinds.get(k) || { n: 0, all: 0, what: new Map() }; kinds.set(k, e); e.all++
+        const l = [...c.only.map(x => 'missing ' + x), ...c.extra.map(x => 'beside ' + x), ...c.other.map(x => 'otherwise ' + x)]
+        if (l.length) { e.n++; T.differ++; for (const x of l) e.what.set(x, (e.what.get(x) || 0) + 1) }
+      },
+      mark: (who, days) => { const d = days.filter(x => LOOK.includes(x)); a.ticket(who, d)(); b.ticket(who, d)() },
+      read: (who, di, log) => {
+        const x = a.news(who, di), y = b.news(who, di); T.read++
+        if (x.n === y.n) return
+        T.wrong++; if (y.n < x.n) T.less++
+        if (!told && first.length < 8) { told = true; first.push(`${fam} ${seed} day ${di}: settled ${x.n} [${x.items.map(i => `${i.kind} ${i.unit?.aspect}`)}; ${x.extra}] command alone ${y.n} [${y.items.map(i => `${i.kind} ${i.unit?.aspect}`)}; ${y.extra}] after ${log.slice(-3).join(' / ')}`) }
+      },
+    })
+  })
+})
