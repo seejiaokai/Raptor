@@ -3,7 +3,7 @@
 Walked and read at `4bb4f20913` (bundle `index-6G1nOxk6.js`), chat 614. Plan, briefs: `docs/superpowers/briefs/2026-12-27-msq-full-check-*`. The finish line: D4612, D4613.
 Raw reports and pictures, not in the project: `D:/raptor-work/614/walks/` (W1 to W12), `614-s1`, `-s2`, `-s4`, `-s7` (Astra), `614/reads/1` to `7.md`, the host's presses `614/host/` with its `shots/`, the numbered log `614/cloud.md`.
 
-**Size:** FULL. 53 scenarios, 12 fresh Opus 5.6 in the cloud (all `thinking=high`, about 3,300 pictures), four second walks by Astra on his PC (S2 with 47, S4, S1, S7), seven code readers (Astra twice, Fable, four Opus, one of them security). S5, S3 and S8 were to go only if the four found something real that the first walkers had not.
+**Size:** FULL. 53 scenarios, 12 fresh Opus 5.6 in the cloud (all `thinking=high`, about 3,300 pictures), seven second walks by Astra on his PC (S2 with 47, S4, S1, S7; then S8, S3 and S5 on his word, "Astra’s last three walks" below), seven code readers (Astra twice, Fable, four Opus, one of them security).
 
 ## A. To fix in the one round (new in this build; each pressed by the host unless marked)
 
@@ -89,6 +89,9 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 - D20, the step's Opus reader: an Undo of a callsign goes to Quals, and one box typed in that man's open row goes with no word (quiet by D3349).
 - D21, the final read (Opus, YES), rare, words only: a request that opens on New person, given on the roster instead, taken back, "On the roster" alone pressed again, then Redo: the note says that choice was lost, though it stands. Its one-term cure, not tried: `linked` in `giveLost` without the man.
 - D22, from the short check of the fixes ("met again" above), all there before the fixes: a space typed before a squadron’s number is taken off, not refused; an event added on 142 rings 149’s event for six seconds after a pick; two dates picked with Shift and an arrow on the Inputs or SANS calendar stay picked over the other squadron; after an archive the refused Undo says "Something else changed this after your action" where "Hunter is archived now" is written already; a man made a member, then archived, stops the Undo list (live too).
+- D23, made by this build, found again by chat 617 in [MSQ-NIGHT-153-OPEN] (a blind Opus read of 24 Nov, its F1) and pressed on both builds: on the Tracker, Edit chart layout, Ctrl+Z pressed while a ball is still being dragged ends the drag AND takes back the change before it; the live app takes back the drag alone. Redo brings the earlier change back. `tracker/app/core.js endPressForStep`; the reader’s fix: where ending the press moved the chart, that was the Undo.
+- D24, live too, pressed on both: in the same place, another tool chosen by the keyboard with a ball still being dragged leaves the move drawn, never saved, and nothing says so (`endPressesOnRedraw`; the same reads, Opus F3 and Astra 1).
+- D25, his to decide: 142 reads "People · 61" on Admin → Users and "60 people" on Admin → Squadrons in a fresh world: Users counts every name listed, Squadrons leaves out a man whose posting-out date has passed with no outcome (D3100, U6’s fix round 3). Recorded on 3 Dec as a card for him; no sign it was ever put.
 - D11, from C: C1, C2, C3, C4, C5 (the live app too), C8, C9, C10, C11.
 
 ## E. Reported as failed, and right by his rulings (the expected line was wrong)
@@ -101,9 +104,15 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 
 Done, 27 Dec, evening: **the drawing check of the Undo notes** (drawings 1 to 4 of `docs/mock/2026-12-27-undo-notes/` pressed on the final build in WebKit at 402 wide: word for word, amber, whole, nothing cut; the older change named last reads "a change to the schedule" where the drawing's was a day note, as the press made it; drawing 5's words by `undo-access-words.test.ts`), **fit** (the two new notes at 1536 and 402, these four at 402), **13p** (the grey arrow with three squadrons, tapped on the week: "Undo your changes on 150 first.", since adding 150 was his last step on 142); `host/draws.mjs`, `host/fit.mjs`, `shots/`. **The click guide’s step** (D4634): read by Astra and a fresh Opus, both NO on the same two lines (when the route or the reason is due; the walker’s brief still quoting the replaced ruling), mended in their words and read again. **The ledger row** and a score line for each cloud walk: written. **Lessons 66 to 69** in the bug-check order §7.11, from A1, A2, A4 and A5, which the readers found and no scenario tried. **D4635**, this check’s one-off, recorded and archived as spent. **The later list** is [MSQ-LATER-LIST] in the backlog.
 
-**Astra’s three walks held back (S3, S5, S8): his choice, 27 Dec about 23:05, run them before the merge** (the risk told: high-risk scenarios walked once only). Chat 617 runs them on the finished build; its results go here.
+**Astra’s last three walks (S8, S3, S5), on his word of 27 Dec about 23:05** (the risk told: high-risk scenarios walked once only). Run by chat 617 on the finished build (`index-BAofMZy2.js`), 27 Dec 23:23 to 28 Dec 00:38, one after another, desktop; thinking high; reports and 4,220 pictures in `D:/raptor-work/614-s8`, `-s3`, `-s5`, the main ones opened by the host. **Nine of nine scenarios right, no fault that holds the build.**
 
-**His look:** a page of its own (`D:/raptor-work/614/lookpage/`): the two new messages with pictures, D1 and D2 first, his five choices, every other entry of the later list in plain words, what is ruled and not built, what was not checked (three of Astra’s seven second walks, held back by the host’s choice; a real iPhone).
+- Before they went, the nine EXPECTED lines were held against his rulings’ full rows and the orders corrected (`D:/raptor-work/617/host/correct_orders.py`): 24 cannot be pressed on Sat 18 (an input filed on an off day has no "Later"), 40’s bell has no line for one asker, 20 needs Kestrel’s Plan to Hunter first, 26 counts him in three places in two ways, 18’s fuller words (D2402) are not built.
+- S8 (4, 18, 40): PASS. Its one lead is D16.
+- S3 (16, 26, 28): two lines marked FAIL, both the host’s wrong words. 16: the Input window’s own "Close it and lose them?" is right (D1622, kept by D3413). 26: the bell’s name and date stand with no dot between, as his approved drawing has it (D1690, `docs/mock/2026-11-05-postout-bell/img/2b-bell-manfirst-desk-close.png`).
+- S5 (20, 23, 24): PASS, no lead.
+- Beside them the host read [MSQ-NIGHT-153-OPEN], which still said "fix before merge live": D23 and D24 come from it; D25 from the second walk’s figures.
+
+**His look:** a page of its own (`D:/raptor-work/614/lookpage/`): the two new messages with pictures, D1 and D2 first, his choices, every other entry of the later list in plain words, what is ruled and not built, what was not checked. Made true again by chat 617 after the last three walks (D23 to D25 added, the three walks no longer among what was not checked).
 
 **The closing records’ own run, 52117836634: one test red of 1,838, by a slow machine** (a double-tap test counting its half second on the real clock; [LW-DOUBLETAP-LEFTOVERS] 5). The app’s bundle was the one that had passed. The test is now on a clock of its own, no expectation changed; read by Astra (`D:/raptor-work/614/reads-mend/clock-astra.md`).
 
