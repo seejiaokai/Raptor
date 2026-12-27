@@ -727,3 +727,883 @@ press: Save  <#accEdSave>
   [picture 30-04-ranger-view-of-149-settled.png]
 press: Logout  <#logout>
 signed out
+window narrowed to 402
+press: #luser  <#luser>
+  typed: us9
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as us9: in
+press: #burger  <#burger>
+press: Inputs  <#drawer [data-page="inputs"]>
+press: List  <#inListBtn>
+press: + Input  <#inNew>
+choose in #inpEditType: offered ["LL","OL","OIL","CCL","PL","FCL","EL","CL","HL","OML","ATT C","ATT B","Upchit","Training","CSE","Meeting","Attach","Personal","Appointment","Duty","Event","OD","Other"]; chose ATT C
+press: 16  <[data-testid="inpEdCal-day-2026-07-16"]>
+press: 16  <[data-testid="inpEdCal-day-2026-07-16"]>
+  [picture 30-10-osprey-form-1.png]
+  fields: ["inTypeHelp=?","inpEditType=ATT C","spanbtn on=ALL DAY","spanbtn=AM","spanbtn=PM","spanbtn=CUSTOM","abtn docbtn=Document","inpEditRmk=","inpEditTill=on","inpEdCal-title=July 2026\n›","inpEdCal-today=13","inpEdCal-prev=‹","inpEdCal-next=›","inpEdCal-day-2026-07-01=1","inpEdCal-day-2026-07-02=2","inpEdCal-day-2026-07-03=3","inpEdCal-day-2026-07-04=4","inpEdCal-day-2026-07-05=5","inpEdCal-day-2026-07-06=6","inpEdCal-day-2026-07-07=7","inpEdCal-day-2026-07-08=8","inpEdCal-day-2026-07-09=9","inpEdCal-day-2026-07-10=10","inpEdCal-day-2026-07-11=11","inpEdCal-day-2026-07-12=12","inpEdCal-day-2026-07-13=13","inpEdCal-day-2026-07-14=14","inpEdCal-day-2026-07-15=15","inpEdCal-day-2026-07-16=16","inpEdCal-day-2026-07-17=17","inpEdCal-day-2026-07-18=18","inpEdCal-day-2026-07-19=19","inpEdCal-day-2026-07-20=20","inpEdCal-day-2026-07-21=21","inpEdCal-day-2026-07-22=22","inpEdCal-day-2026-07-23=23","inpEdCal-day-2026-07-24=24","inpEdCal-day-2026-07-25=25","inpEdCal-day-2026-07-26=26","inpEdCal-day-2026-07-27=27","inpEdCal-day-2026-07-28=28","inpEdCal-day-2026-07-29=29","inpEdCal-day-2026-07-30=30","inpEdCal-day-2026-07-31=31","inpEditCancel=Cancel","inpEditSave=Add"]
+press: #inpEditRmk  <#inpEditRmk>
+  typed: sprained ankle
+  [picture 30-11-osprey-form-filled.png]
+press: Add  <#inpEditSave>
+  [picture 30-12-osprey-add-at.png]
+  note on screen: none
+  [picture 30-12-osprey-add-settled.png]
+press: No document  <[data-testid="docconf-nodoc"]>
+  [picture 30-13-osprey-no-document-at.png]
+  note on screen: none
+  [picture 30-13-osprey-no-document-settled.png]
+  a question on screen after filing: []
+  reads #inList: THU 16 JUL / 1 input / No document / All day / OspreyATT C / sprained ankle
+press: #burger  <#burger>
+press: View-only Sched  <#drawer [data-page="viewsched"]>
+  [picture 30-14-osprey-view-only.png]
+press: #burger  <#burger>
+press: Logout  <#drawerLogout>
+signed out
+press: #luser  <#luser>
+  typed: us
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as us: in
+  [picture 30-15-ranger-lands.png]
+press: #burger  <#burger>
+  [picture 30-16-ranger-menu.png]
+press: 142 TALON  <#drawerSqnBtn>
+press: 149 View only  <#drawerSqnList .sqm-row>
+  [picture 30-17-ranger-149.png]
+  controls: ["{}wknav-mbtn filt-cal=","{}hl-tog=","viewSchedMore=⋯","{}dverroom=","{\"dayinfo\":\"0\"}dinfobtn=i","{\"air\":\"0|0\"}airbtn=Traffic","{}dverroom=","{\"dayinfo\":\"1\"}dinfobtn=i","{\"air\":\"1|0\"}airbtn=Traffic","{}dverroom=","{\"dayinfo\":\"2\"}dinfobtn=i","{\"air\":\"2|0\"}airbtn=Traffic","{\"vwork\":\"3\"}dver=Original — as issued Work","{\"chgday\":\"3\",\"chgtab\":\"all\"}dpend dpendbtn dchg dhist=","{\"dayinfo\":\"3\"}dinfobtn=i","{\"air\":\"3|0\",\"airver\":\"2026-07-16#0\"}airbtn=Traffic","{}dverroom=","{\"dayinfo\":\"4\"}dinfobtn=i","{\"air\":\"4|0\"}airbtn=Traffic","{}dverroom=","{\"dayinfo\":\"5\"}dinfobtn=i","{}dverroom=","{\"dayinfo\":\"6\"}dinfobtn=i","{\"day\":\"0\"}on=","{\"day\":\"1\"}=","{\"day\":\"2\"}=","{\"day\":\"3\"}=","{\"day\":\"4\"}=","{\"day\":\"5\"}=","{\"day\":\"6\"}="]
+press: beside the menu, to close it
+press: the dot for Thursday  <#page-viewsched button[data-day="3"]>
+  [picture 30-18-ranger-before-thu-first-face.png]
+  Thu reads: Thursday / Jul 16 / ORIG / 2 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / Condor / Kestrel / Kestrel / Kestrel / WAVE 1 / Traffic / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 07:20 / 09:40 / 11:05 / Osprey / A / Heron / A / 1B: BFM-4 / 2 TKS / Merlin / B / Raven / B / 2A: BFM-4 / 2 TKS / AREA / WEST · SOUTH / 0940-1105 / DUTIES / NAME / START / PEOPLE / RMKS / 1ST WAVE / SDO / 07:00 / 15:00 / Harrier / C / UNAVAILABLE / Nil
+press: the face button: Original — as issued Working draft — not issued  <>
+  [picture 30-18-ranger-before-thu-other-face.png]
+  Thu reads: Thursday / Jul 16 / ORIG / 2 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / Condor / Kestrel / Kestrel / Kestrel / WAVE 1 / Traffic / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 07:20 / 09:40 / 11:05 / Osprey / A / Heron / A / 1B: BFM-4 / 2 TKS / Merlin / B / Raven / B / 2A: BFM-4 / 2 TKS / AREA / WEST · SOUTH / 0940-1105 / DUTIES / NAME / START / PEOPLE / RMKS / 1ST WAVE / SDO / 07:00 / 15:00 / Harrier / C / UNAVAILABLE / Nil
+  no ATT C in sight on this face
+press: the ⓘ on Thursday  <#vWeek .day[data-day="3"] [data-dayinfo="3"]>
+  [picture 30-18-ranger-before-day-info.png]
+  reads #dayPop: Thursday · Jul 16 · 2 / ✕ / ✓ Published — APPROVED / AL VERSIONS COVERING THURSDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 0 / Aircrew tasked / 5 / Leave / downchit / 0 / Free all day / 5 / ISSUES ON THIS DAY / Nothing flagged — this day is clean ✓ / Close
+press: the clock / number on Thursday  <#vWeek .day[data-day="3"] [data-chgday="3"]>
+  [picture 30-18-ranger-before-changes.png]
+  reads .chgwin: ⠿ / Changes · Thursday 16/7 / Published · 1 change waiting to go out as AL1 / Hide ▾ / ✕ / All changes 6 / To go out · AL1 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Input · Osprey · ATT C / Osprey · 14/7 09:01 / ATT C added · 16 Jul / ▾ / The day · 5 / 09:00 / Published — the Original / Saber · 14/7 09:00 / Signed · APPROVED BY · Kestrel / Saber · 14/7 09:00 / Signed · PLANNED BY · Kestrel / Saber · 14/7 09:00 / Signed · SKED CK · Kestrel / Saber · 14/7 09:00 / Signed · CUR CK · Condor / Saber · 14/7 09:00
+press: the ✕ of Changes  <>
+choose in #vWeek .day[data-day="3"] select[data-vwork]: offered ["Original — as issued","Working draft — not issued"]; chose Working draft — not issued
+  [picture 30-19-ranger-before-thu-working-draft.png]
+  Thu reads: Thursday / Jul 16 / ORIG / 2 / Original — as issued / Working draft — not issued / 1 pending / i / SIGNED / ORIG / Condor / Kestrel / Kestrel / Kestrel / ORIG / AL1 WAITING / To sign / Viewing Working draft — not issued · the issued schedule is Original / ⚠ 1 issue / · 1 warning / ▼ / WAVE 1 / Traffic / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 07:20 / 09:40 / 11:05 / C / Osprey / A / Heron / A / 1B: BFM-4 / 2 TKS / Merlin / B / Raven / B / 2A: BFM-4 / 2 TKS / AREA / WEST · SOUTH / 0940-1105 / DUTIES / NAME / START / PEOPLE / RMKS / 1ST WAVE / SDO / 07:00 / 15:00 / Harrier / C / UNAVAILABLE / NAME / START / PEOPLE / RMKS / ATT C / all day / C / Osprey / A / sprained ankle till 16 Jul
+press: the medical (ATT C) on the day  <>
+  [picture 30-19-ranger-before-medical-pressed.png]
+  windows: []
+press: the ⓘ on Thursday  <#vWeek .day[data-day="3"] [data-dayinfo="3"]>
+  [picture 30-19-ranger-before-day-info-draft.png]
+  reads #dayPop: Thursday · Jul 16 · 2 / ✕ / ✓ Published — APPROVED / 1 unpublished edit / AL VERSIONS COVERING THURSDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 0 / Aircrew tasked / 5 / Leave / downchit / 1 / Free all day / 5 / ISSUES ON THIS DAY / 1 WARNING / Warning · Downchit + planned / Osprey — Downchit + planned: HK BFM (T/O 09:40). Reason: sprained ankle / Close
+press: ⋯  <#page-viewsched #viewSchedMore>
+  [picture 30-19-ranger-before-more.png]
+press: Insights  <>
+  [picture 30-19-ranger-before-insights.png]
+  reads #insightModal: Week insights · Jul 13 – Jul 19 / ✕ / 10 / SORTIES / 5 / FORMATIONS / 10 / AIRCREW FLYING / 0 / 0 WARNING / FLYING LOAD · SORTIES THIS WEEK / Falcon / 3 / Kestrel / 3 / Harrier / 2 / Heron / 2 / Merlin / 2 / Osprey / 2 / Raven / 2 / Shrike / 2 / Condor / 1 / Gannet / 1 / WORK HOURS · REPORT TO DEBRIEF, THIS WEEK / Merlin / 28h50 / Kestrel / 27h15 / Harrier / 20h50 / Osprey / 20h50 / Falcon / 19h15 / Heron / 12h50 / Raven / 12h50 / Shrike / 12h50 / Gannet / 7h25 / Condor / 6h25 / NOT ON THE FLYING PROGRAMME · 0 AVAILABLE / everyone is scheduled / CONFLICTS BY TYPE / No conflicts flagged. ✓ / BY DAY / Monday / 2 sorties · 1 formations · clear / Tuesday / 2 sorties · 1 formations · clear / Wednesday / 2 sorties · 1 formations · clear / Thursday / 2 sorties · 1 formations · clear / Friday / 2 sorties · 1 formations · clear / Saturday / 0 sorties · 0 formations · clear / Sunday / 0 sorties · 0 formations · clear
+press: #burger  <#burger>
+press: 149 TALON  <#drawerSqnBtn>
+press: 142 Your squadron  <#drawerSqnList .sqm-row>
+press: #burger  <#burger>
+press: View-only Sched  <#drawer [data-page="viewsched"]>
+  (not in sight: #page-viewsched button[data-day="3"]; under "off screen" - scrolled with the wheel to reach it)
+press: the dot for Thursday  <#page-viewsched button[data-day="3"]>
+  142 Thu: Thursday / Jul 16 / ORIG / 4 X 4 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / Ace / Anvil / Anvil / Anvil / ⚠ 7 issues / · 3 warnings / ▼ / COMMON PROGRAMME / EXAM PERIOD RESTRICTIONS / 21 JUL 0700H - 24 JUL 1800H / ORDERS: FLYING 
+  [picture 30-20-ranger-before-142-thu.png]
+press: #burger  <#burger>
+press: Inputs  <#drawer [data-page="inputs"]>
+press: List  <#inListBtn>
+  reads #inList: THU 16 JUL / 1 input / 17:00–18:30 / RangerAPPOINTMENT / Medical / PHA / THU 23 JUL / 1 input / 10:00–11:00 / Drifter, Echo, Ranger, SaberMEETING / Flight safety brief / By Saber
+  [picture 30-20-ranger-before-own-inputs-142.png]
+press: #burger  <#burger>
+press: Logout  <#drawerLogout>
+signed out
+window back to 1536 x 864
+press: #luser  <#luser>
+  typed: ad9
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad9: in
+  [picture 30-21-kestrel-lands.png]
+press: Inputs  <#topnav [data-page="inputs"]>
+press: Medical  <#inMedBtn>
+  reads #medView: as of 13 Jul / + Medical / MEDICALLY DOWN / 0 / Nobody is medically down on this date. / PENDING UPCHIT / 0 / Nobody is owing an upchit. / UPCHIT COMPLETE / 0 / the past 30 days, newest first / No upchits in the past 30 days.
+  [picture 30-22-kestrel-medical.png]
+  no ✕ on Medical
+  the browser's own date: Tue Jul 14 2026 09:02:30 GMT+0800 (GMT+08:00)
+press: as of 13 Jul  <#medCalBtn>
+  [picture 30-22b-medical-calendar.png]
+press: 16  <#medView button>
+  reads #medView: as of 16 Jul / Today / + Medical / MEDICALLY DOWN / 1 / Osprey / A / ATT C / 16 Jul / sprained ankle / PENDING UPCHIT / 0 / Nobody is owing an upchit. / UPCHIT COMPLETE / 0 / the past 30 days, newest first / No upchits in the past 30 days.
+  [picture 30-22c-kestrel-medical-16-jul.png]
+press: Inputs  <#inMemberMode>
+press: List  <#inListBtn>
+  [picture 30-23-kestrel-list.png]
+  Osprey in the list: ["Osprey\t16 Jul\t\tATT C\tsprained ankle till 16 Jul\tnow\tNo document"]
+press: Calendar  <#inCalBtn>
+  [picture 30-24-kestrel-calendar.png]
+  16 Jul on the calendar: [""]
+press: Leave War  <#topnav [data-page="leavewar"]>
+press: JUL  <[data-testid="month-JUL"]>
+  [picture 30-26-kestrel-war-july.png]
+  cells on 16 Jul: ["head-2026-07-16=THU 16","req-p-2026-07-16=–","req-w-2026-07-16=–","avail-p-2026-07-16=4","avail-w-2026-07-16=5","event-0-2026-07-16=＋","event-1-2026-07-16=＋","cell-osp9-2026-07-16=C"]
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="3"]; under "off screen" - scrolled with the wheel to reach it)
+  [picture 30-27-kestrel-edit-thu-pending-DECIDES.png]
+  no change button in #eWeek .day[data-day="3"]
+  Thu: Thursday / Jul 16 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / ORIG / AL1 WAITING / To sign / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Osprey / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⚠ 1 issue / · 1 warning / ▼ / ⠿ / COMMON PROGRAMME / Nothing squadron-wide yet — add notes and programme items from the scheduler board. / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / C / Osprey / A / Heron / A / 1B: BFM-4 / 2 TKS / C / Merli
+press: the ⓘ on Thursday  <#eWeek .day[data-day="3"] [data-dayinfo="3"]>
+  reads #dayPop: Thursday · Jul 16 · 2 / ✕ / ✓ Published — APPROVED / 1 unpublished edit / AL VERSIONS COVERING THURSDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 0 / Aircrew tasked / 5 / Leave / downchit / 1 / Free all day / 5 / ISSUES ON THIS DAY / 1 WARNING / Warning · Down
+  [picture 30-28-kestrel-day-info.png]
+press: Jul 16  <#eWeek [data-sbday="3"]>
+  [picture 30-29-kestrel-board-thu.png]
+  no change button in #schedBoard
+choose in #schedBoard [data-sign="cur"]: offered ["— name —","Condor","Falcon","Gannet","Harrier","Heron","Kestrel","Merlin","Osprey","Raven","Shrike"]; chose Falcon
+choose in #schedBoard [data-sign="sked"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+choose in #schedBoard [data-sign="plan"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+choose in #schedBoard [data-sign="appr"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+  [picture 30-31-kestrel-signed.png]
+  a question on screen: []
+press: Publish AL1  <#schedBoard [data-alpub="3"]>
+  [picture 30-32-kestrel-publish-al1-at.png]
+  note on screen: {"t":"Published AL1 · 1 item on Thu only · approved by Kestrel","show":"","o":"1","v":"visible","d":"block"}
+  [picture 30-32-kestrel-publish-al1-settled.png]
+  reads #schedBoard .verchip: AL1 / --- / AL1
+  change button in #schedBoard: "" title "History: the changes on Thursday, and who made them"
+press: ✓ Done  <#sbDone>
+  change button in #eWeek .day[data-day="3"]: "" title "History: the changes on Thursday, and who made them"
+  [picture 30-33-kestrel-after-al1.png]
+press: Insights  <#insightBtn>
+  reads #insightModal: Week insights · Jul 13 – Jul 19 / ✕ / 10 / SORTIES / 5 / FORMATIONS / 10 / AIRCREW FLYING / 1 / 1 WARNING / FLYING LOAD · SORTIES THIS WEEK / Falcon / 3 / Kestrel / 3 / Harrier / 2 / Heron / 2 / Merlin / 2 / Osprey / 2 / Raven / 2 / Shrike / 2 / Condor / 1 / Gannet / 1 / WORK HOURS · REPORT TO DEBRIEF, THIS WEEK / Merlin / 28h50 / Kestrel / 27h15 / Harrier / 20h50 / Osprey / 20h50 / Falcon / 19h15 / Heron / 12h50 / Raven / 12h50 / Shrike / 12h50 / Gannet / 7h25 / Condor / 6h25 / NOT ON THE FLYING PROGRAMME · 0 AVAILABLE / everyone is scheduled / CONFLICTS BY TYPE / Downchit + planned / 1 / BY DAY / Monday / 2 sorties · 1 formations · clear / Tuesday / 2 sorties · 1 formations · clear / Wednesday / 2 sorties · 1 formations · clear / Thursday / 2 sorties · 1 formations · 1 issue / Friday / 2 sorties · 1 formations · clear / Saturday / 0 sorties · 0 formations · clear / Sunday / 0 sorties · 0 formations · clear
+  [picture 30-34-kestrel-insights.png]
+press: Logout  <#logout>
+signed out
+window narrowed to 402
+press: #luser  <#luser>
+  typed: us
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as us: in
+press: #burger  <#burger>
+press: 142 TALON  <#drawerSqnBtn>
+press: 149 View only  <#drawerSqnList .sqm-row>
+press: the dot for Thursday  <#page-viewsched button[data-day="3"]>
+  [picture 30-40-ranger-after-al1-DECIDES.png]
+  Thu: Thursday / Jul 16 / AL1 / 2 / AL1 — as issued / Working draft — not issued / i / SIGNED / AL1 / Falcon / Kestrel / Kestrel / Kestrel / ORIG / AL1 / ⚠ 1 issue / · 1 warning / ▼ / WAVE 1 / Traffic / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 07:20 / 09:40 / 11:05 / C / Osprey / A / Heron / A / 1B: BFM-4 / 2 TKS / Merlin / B / Raven / B / 2A: BFM-4 / 2 TKS / AREA / WEST · SOUTH / 0940-1105 / DUTIES / NAME / START / PEOPLE / RMKS / 1ST WAVE / SDO / 07:00 / 15:00 / Harrier / C / UNAVAILABLE / NAME / START / PEOPLE / RMKS / ATT C / all day / C / Osprey / A / sprained ankle till 16 Jul
+press: ⓘ  <#vWeek .day[data-day="3"] [data-dayinfo="3"]>
+  [picture 30-41-ranger-after-day-info.png]
+  reads #dayPop: Thursday · Jul 16 · 2 / ✕ / ✓ Published — APPROVED · at AL1 / AL VERSIONS COVERING THURSDAY / AL1 / 1 item / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 0 / Aircrew tasked / 5 / Leave / downchit / 1 / Free all day / 5 / ISSUES ON THIS DAY / 1 WARNING / Warning · Downchit + planned / Osprey — Downchit + planned: HK BFM (T/O 09:40). Reason: sprained ankle / Close
+press: the clock  <#vWeek .day[data-day="3"] [data-chgday="3"]>
+  [picture 30-42-ranger-after-changes.png]
+  reads .chgwin: ⠿ / Changes · Thursday 16/7 / Published · nothing waiting to go out / Hide ▾ / ✕ / All changes 11 / To go out · AL2 0 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / ▾ / The day · 10 / 09:02 / Published — AL1 / Kestrel · 14/7 09:02 / Signed · APPROVED BY · Kestrel / Kestrel · 14/7 09:02 / Signed · PLANNED BY · Kestrel / Kestrel · 14/7 09:02 / Signed · SKED CK · Kestrel / Kestrel · 14/7 09:02 / Signed · CUR CK · Falcon / Kestrel · 14/7 09:02 / Published — the Original / Saber · 14/7 09:00 / Signed · APPROVED BY · Kestrel / Saber · 14/7 09:00 / Signed · PLANNED BY · Kestrel / Saber · 14/7 09:00 / Signed · SKED CK · Kestrel / Saber · 14/7 09:00 / Signed · CUR CK · Condor / Saber · 14/7 09:00 / Input · Osprey · ATT C / Osprey · 14/7 09:01 / ATT C added · 16 Jul
+press: ✕  <>
+press: ⋯  <#page-viewsched #viewSchedMore>
+press: Insights  <>
+  [picture 30-43-ranger-after-insights.png]
+  reads #insightModal: Week insights · Jul 13 – Jul 19 / ✕ / 10 / SORTIES / 5 / FORMATIONS / 10 / AIRCREW FLYING / 1 / 1 WARNING / FLYING LOAD · SORTIES THIS WEEK / Falcon / 3 / Kestrel / 3 / Harrier / 2 / Heron / 2 / Merlin / 2 / Osprey / 2 / Raven / 2 / Shrike / 2 / Condor / 1 / Gannet / 1 / WORK HOURS · REPORT TO DEBRIEF, THIS WEEK / Merlin / 28h50 / Kestrel / 27h15 / Harrier / 20h50 / Osprey / 20h50 / Falcon / 19h15 / Heron / 12h50 / Raven / 12h50 / Shrike / 12h50 / Gannet / 7h25 / Condor / 6h25 / NOT ON THE FLYING PROGRAMME · 0 AVAILABLE / everyone is scheduled / CONFLICTS BY TYPE / Downchit + planned / 1 / BY DAY / Monday / 2 sorties · 1 formations · clear / Tuesday / 2 sorties · 1 formations · clear / Wednesday / 2 sorties · 1 formations · clear / Thursday / 2 sorties · 1 formations · 1 issue / Friday / 2 sorties · 1 formations · clear / Saturday / 0 sorties · 0 formations · clear / Sunday / 0 sorties · 0 formations · clear
+press: #burger  <#burger>
+press: 149 TALON  <#drawerSqnBtn>
+press: 142 Your squadron  <#drawerSqnList .sqm-row>
+press: #burger  <#burger>
+press: View-only Sched  <#drawer [data-page="viewsched"]>
+  (not in sight: #page-viewsched button[data-day="3"]; under "off screen" - scrolled with the wheel to reach it)
+press: the dot for Thursday  <#page-viewsched button[data-day="3"]>
+  142 Thu: Thursday / Jul 16 / ORIG / 4 X 4 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / Ace / Anvil / Anvil / Anvil / ⚠ 7 issues / · 3 warnings / ▼ / COMMON PROGRAMME / EXAM PERIOD RESTRICTIONS / 21 JUL 0700H - 24 JUL 1800H / ORDERS: FLYING 
+  [picture 30-44-ranger-after-142-thu.png]
+press: #burger  <#burger>
+press: Inputs  <#drawer [data-page="inputs"]>
+press: List  <#inListBtn>
+  reads #inList: THU 16 JUL / 1 input / 17:00–18:30 / RangerAPPOINTMENT / Medical / PHA / THU 23 JUL / 1 input / 10:00–11:00 / Drifter, Echo, Ranger, SaberMEETING / Flight safety brief / By Saber
+  [picture 30-44-ranger-after-own-inputs-142.png]
+press: #burger  <#burger>
+  [picture 30-45-ranger-142-menu.png]
+RELOADED
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="3"]; under "off screen" - scrolled with the wheel to reach it)
+  [picture 30-46-142-thu-after-reload.png]
+  142 Thu: Thursday / Jul 16 / ORIG / 4 X 4 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKAce / SKED CKAnvil / PLANNEDAnvil / APPROVEDAnvil / SIGN-OFF / CUR CK / — name — / — name — | Osprey on 142 Thu: false
+press: Leave War  <#topnav [data-page="leavewar"]>
+  142 war, Osprey anywhere: false
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  [picture 30-47-149-thu-after-reload.png]
+  149 Thu: Thursday / Jul 16 / AL1 / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / AL1 / CUR CKFalcon / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / ORIG / AL1 / SIGN-OFF / CUR CK / — n
+press: Leave War  <#topnav [data-page="leavewar"]>
+press: JUL  <[data-testid="month-JUL"]>
+  149 available pilots Thu 16: 4
+  [picture 30-48-149-war-after-reload.png]
+press: Inputs  <#topnav [data-page="inputs"]>
+press: Medical  <#inMedBtn>
+press: as of 13 Jul  <#medCalBtn>
+press: 16  <#medView button>
+  reads #medView: as of 16 Jul / Today / + Medical / MEDICALLY DOWN / 1 / Osprey / A / ATT C / 16 Jul / sprained ankle / PENDING UPCHIT / 0 / Nobody is owing an upchit. / UPCHIT COMPLETE / 0 / the past 30 days, newest 
+  [picture 30-49-medical-after-reload.png]
+
+=== WORLD for scenario 31 (plain address) ===
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+press: + New squadron  <#sqNew>
+press: #sqNewNum  <#sqNewNum>
+  typed: 150
+choose in #sqNewPlace: offered ["Home base","+ New place…"]; chose Home base
+choose in #sqNewAdmin: offered ["Pick an admin…","Hunter · 142","Kestrel · 149"]; chose Hunter · 142
+press: Save  <#sqNewSave>
+  [picture 31-01-new-squadron-at.png]
+  note on screen: none
+  [picture 31-01-new-squadron-settled.png]
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+press: Logout  <#logout>
+signed out
+press: #luser  <#luser>
+  typed: ad2
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad2: in
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  [picture 31-02-empty-edit-schedule.png]
+  edit-schedule: 5241 letters on the page; names of 142 or 149 on it: none
+    says: Jul 06 / Jul 13 / Jul 20 / Jul 27 / CAT / TYPE / QUALS / AMENDMENTS / No pending changes / No amendments published yet. / LEGEND — COLOURS & FLAGS / Monday / Jul 13 / DRAFT / 0 X 0 X 0 / Live working copy / ▾ / i / Templates / Pub
+press: View-only Sched  <#topnav [data-page="viewsched"]>
+  [picture 31-02-empty-view-only.png]
+  view-only: 957 letters on the page; names of 142 or 149 on it: none
+    says: Jul 06 / Jul 13 / Jul 20 / Jul 27 / CAT / TYPE / QUALS / LEGEND — COLOURS & FLAGS / Monday / Jul 13 / DRAFT / 0 X 0 X 0 / i / No flying — ground day. / UNAVAILABLE / Nil / Tuesday / Jul 14 / DRAFT / 0 X 0 X 0 / i / No flying — gro
+press: Inputs  <#topnav [data-page="inputs"]>
+  [picture 31-02-empty-inputs-calendar.png]
+  inputs-calendar: 400 letters on the page; names of 142 or 149 on it: none
+    says: Inputs / Inputs / SANS / Medical / ‹ / JULY 2026 / › / Today / Calendar / List / Everyone / ALL AVAIL / ALL / All types / All leave / LL / OL / OIL / CCL / PL / FCL / EL / CL / All medical / HL / OML / ATT C / ATT B / Upchit / All
+press: List  <#inListBtn>
+  [picture 31-02-empty-inputs-list.png]
+  inputs-list: 338 letters on the page; names of 142 or 149 on it: none
+    says: Inputs / Inputs / SANS / Medical / Calendar / List / Everyone / ALL AVAIL / ALL / All types / All leave / LL / OL / OIL / CCL / PL / FCL / EL / CL / All medical / HL / OML / ATT C / ATT B / Upchit / All duty & commitments / Traini
+press: SANS  <#inSansMode>
+  [picture 31-02-empty-sans.png]
+  sans: 842 letters on the page; names of 142 or 149 on it: none
+    says: Inputs / Inputs / SANS / Medical / ‹ / JULY 2026 / › / Today / Highlight / How this works / Pilots · WSOs still needed: / 1–2 / 3–4 / 5+ / MON / TUE / WED / THU / FRI / SAT / SUN / 1 / – / F / 0 / 0 / O / 0 / 0 / A / 0 / 0 / 2 / –
+press: Medical  <#inMedBtn>
+  [picture 31-02-empty-medical.png]
+  medical: 230 letters on the page; names of 142 or 149 on it: none
+    says: Inputs / Inputs / SANS / Medical / as of 13 Jul / + Medical / MEDICALLY DOWN / 0 / Nobody is medically down on this date. / PENDING UPCHIT / 0 / Nobody is owing an upchit. / UPCHIT COMPLETE / 0 / the past 30 days, newest first / N
+press: Quals  <#topnav [data-page="quals"]>
+  [picture 31-02-empty-quals.png]
+  quals: 414 letters on the page; names of 142 or 149 on it: none
+    says: Edit / Export to Excel / VIEWING / Pilots / WSOs / Personnel / All / + Add person / CALLSIGN/NAME▲	INITIALS	FLIGHT	CAT	SANS	SXO	MANAGEMENT	SCHEDULER	SC DAY	SC NIGHT	DAAR	NAAR	NVG	IMC	TF	REMARKS / NO PILOTS IN 150 / CALLSIGN/NAME▲	
+press: Logic  <#topnav [data-page="logic"]>
+  [picture 31-02-empty-logic.png]
+  logic: 13434 letters on the page; names of 142 or 149 on it: none
+    says: Logic / Filter / Edit / SETTINGS / Crew rest and the working day / Crew rest / 12h / The rest a flyer needs before his day starts. The crew-rest warning and the tight crew-rest advisory move with it. / Days in a row / 6 days / A d
+press: Leave War  <#topnav [data-page="leavewar"]>
+  [picture 31-02-empty-war-grid.png]
+  war-grid: 13585 letters on the page; names of 142 or 149 on it: none
+    says: Grid / Approvals / Balances / OIL / VIEW / + New period / JAN - DEC 26 / JAN - DEC 27 / ▾ Manning / Bidding closed / Legend / JAN / FEB / MAR / APR / MAY / JUN / JUL / AUG / SEP / OCT / NOV / DEC / 2026 / CS/Name / +LVE / JAN / TH
+press: Approvals  <[data-testid="lw-tab-approvals"]>
+  [picture 31-02-empty-war-approvals.png]
+  war-approvals: 213 letters on the page; names of 142 or 149 on it: none
+    says: Grid / Approvals / Balances / OIL / VIEW / + New period / JAN - DEC 26 / JAN - DEC 27 / Approvals / 0 pending / New 0 / DATES / All / Jan / Feb / Mar / Apr / May / Jun / Jul / Aug / Sep / Oct / Nov / Dec / Pick dates… / Approve al
+press: Balances  <[data-testid="lw-tab-balances"]>
+  [picture 31-02-empty-war-balances.png]
+  war-balances: 155 letters on the page; names of 142 or 149 on it: none
+    says: Grid / Approvals / Balances / OIL / VIEW / + New period / JAN - DEC 26 / JAN - DEC 27 / Balances / Days taken / Grades… / Lock for members / No one on the Leave War in this period
+press: OIL  <[data-testid="oil-tracker"], [data-testid="lw-tab-oil"]>
+  [picture 31-02-empty-war-oil.png]
+  war-oil: 416 letters on the page; names of 142 or 149 on it: none
+    says: Grid / Approvals / Balances / OIL / VIEW / + New period / JAN - DEC 26 / JAN - DEC 27 / Balances / Days taken / Grades… / Lock for members / No one on the Leave War in this period / OIL TRACKER / one row per person · the oldest cr
+press: Tracker  <#topnav [data-page="tracker"]>
+  [picture 31-02-empty-tracker.png]
+  tracker: 2769 letters on the page; names of 142 or 149 on it: none
+    says: CREW / STUDENT A / STUDENT B / COURSE / 26ABSG / SYLLABUS / 2024 / 2026 / Tx 2026 / A/G - A/A 2026 / Show All / Legend / File ▾ / ✕ / ● saved / ST-01 / ST-02 / ACG-01 / ACG-02 / ACG-03 / ACG-04 / ACG-05 / ACG-06 / ACG-07 / ACG-08 
+press: Help  <#topnav [data-page="help"]>
+  [picture 31-02-empty-help.png]
+  help: 275 letters on the page; names of 142 or 149 on it: none
+    says: Help / REPORT A PROBLEM / Spotted something wrong, or something that could work better? Only the master admins see your report. / CATEGORY / Schedule board / Inputs & calendar / Quals / Leave War / Warnings & checks / Display & la
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+  [picture 31-02-empty-admin-users.png]
+  admin-users: 447 letters on the page; names of 142 or 149 on it: none
+    says: Admin / Users / Sign-in and roster / People / 0 / From other squadrons / 2 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / USERS / Filter / + Add a pers
+  could not open admin-squadrons: locator.waitFor: Timeout 4000ms exceeded.
+Call log:
+[2m  - waiting for locator('.adm-cat'
+  could not open admin-squadron-config: locator.waitFor: Timeout 4000ms exceeded.
+Call log:
+[2m  - waiting for locator('.adm-cat'
+  could not open admin-data: locator.waitFor: Timeout 4000ms exceeded.
+Call log:
+[2m  - waiting for locator('.adm-cat'
+  could not open admin-display: locator.waitFor: Timeout 4000ms exceeded.
+Call log:
+[2m  - waiting for locator('.adm-cat'
+press: Squadrons  <.adm-cat>
+  [picture 31-02-empty-admin-squadrons.png]
+  admin Squadrons: 324 letters on the page; names of 142 or 149 on it: none
+    says: Admin / Users / Sign-in and roster / People / 0 / From other squadrons / 2 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 3 / 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people / PLACES · 1 / Home base / 142 · 149 · 150 · Perth · GMT+8
+press: Squadron config  <.adm-cat>
+  [picture 31-02-empty-admin-squadron-config.png]
+  admin Squadron config: 1291 letters on the page; names of 142 or 149 on it: none
+    says: Admin / Users / Sign-in and roster / People / 0 / From other squadrons / 2 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRON CONFIG · 150 / DEFAULT ARRANGEMENT / Section order / ▲▼Overall notes1 / ▲▼Common Programme2 / ▲▼Flying waves3 / ▲▼Duties4 / ▲▼Sims5 / ▲▼Ground Programme6 / ▲▼Personal Inputs7 / ▲▼Available crew8 / ▲▼SANS availability9 / ▲▼Unavailable10 / The order the day’s panels show in. The schedule sec
+press: Data  <.adm-cat>
+  [picture 31-02-empty-admin-data.png]
+  admin Data: 816 letters on the page; names of 142 or 149 on it: none
+    says: Admin / Users / Sign-in and roster / People / 0 / From other squadrons / 2 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / DATA / OLD CLUTTER / PERIOD / Anything older than a date / A specific date / A date range / OLDER THAN / Pick a date / ▾ / Clear old clutter… / Removes only old calendar pucks and day notes in the chosen period. It never deletes a leave, medical or duty entry (so no balance changes), never a saved 
+press: Display  <.adm-cat>
+  [picture 31-02-empty-admin-display.png]
+  admin Display: 360 letters on the page; names of 142 or 149 on it: none
+    says: Admin / Users / Sign-in and roster / People / 0 / From other squadrons / 2 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / DISPLAY / SQUADRON COLOURS / How each squadron looks on your bell. Only you see your colours. / 142 / 150 / PREVIEW / HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / 1 min / Show / 142 / 150
+press: 150 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+press: Tracker  <#topnav [data-page="tracker"]>
+  [picture 31-03-tracker-of-150.png]
+  Tracker of 150: CREW / STUDENT A / STUDENT B / COURSE / 26ABSG / SYLLABUS / 2024 / 2026 / Tx 2026 / A/G - A/A 2026 / Show All / Legend / File ▾ / ✕ / ● saved / ST-01 / ST-02 / 
+  lists: ["activeSel: STUDENT A | STUDENT B","courseSel: 26ABSG","sylSel: 2024 | 2026 | Tx 2026 | A/G - A/A 2026"]
+press: 150 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+press: Tracker  <#topnav [data-page="tracker"]>
+  [picture 31-03-tracker-of-142.png]
+  Tracker of 142: CREW / STUDENT A / STUDENT B / COURSE / 26ABSG / SYLLABUS / 2024 / 2026 / Tx 2026 / A/G - A/A 2026 / Show All / Legend / File ▾ / ✕ / ST-01 / ST-02 / ACG-01 / A
+  lists: ["activeSel: STUDENT A | STUDENT B","courseSel: 26ABSG","sylSel: 2024 | 2026 | Tx 2026 | A/G - A/A 2026"]
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: + Add a person  <#accAddOpen>
+  [picture 31-10-bandit-form.png]
+  fields: ["accFind","accFilter","accAddCs","accAddIni","accAddSeat:Pick…|Pilot|WSO|Personnel (ground crew)","accAddCat:Pick…","accAddName","accAddPostIn","accAdd","accAddCancel"]
+press: #accAddCs  <#accAddCs>
+  typed: Bandit
+press: #accAddIni  <#accAddIni>
+  typed: BD
+choose in #accAddSeat: offered ["Pick…","Pilot","WSO","Personnel (ground crew)"]; chose Pilot
+choose in #accAddCat: offered ["Pick…","OCU","D","C","B","A","IP","IR","FI"]; chose OCU
+  sign-in box: accAddName
+press: #accAddName  <#accAddName>
+  typed: bandit
+  [picture 31-10-bandit-filled.png]
+press: Add person and sign-in  <#accAdd>
+  [picture 31-10-bandit-added-at.png]
+  note on screen: {"t":"Bandit added — bandit can sign in now","show":"","o":"1","v":"visible","d":"block"}
+  [picture 31-10-bandit-added-settled.png]
+  [picture 31-11-viper-form.png]
+  fields: ["accFind","accFilter","accAddCs","accAddIni","accAddSeat:Pick…|Pilot|WSO|Personnel (ground crew)","accAddCat:Pick…","accAddName","accAddPostIn","accAdd","accAddCancel"]
+press: #accAddCs  <#accAddCs>
+  typed: Viper
+press: #accAddIni  <#accAddIni>
+  typed: VP
+choose in #accAddSeat: offered ["Pick…","Pilot","WSO","Personnel (ground crew)"]; chose WSO
+choose in #accAddCat: offered ["Pick…","OCU","D","C","B","A","IW","FI"]; chose OCU
+  [picture 31-11-viper-filled.png]
+press: Add person  <#accAdd>
+  [picture 31-11-viper-added-at.png]
+  note on screen: {"t":"Viper added to the roster — set flight and quals on the Quals page","show":"","o":"1","v":"visible","d":"block"}
+  [picture 31-11-viper-added-settled.png]
+  reads #accList: SIGN-IN / ROSTER / Bandit / bandit / · Pilot · CAT OCU / MEMBER / Viper / no sign-in · WSO · CAT OCU
+press: Quals  <#topnav [data-page="quals"]>
+press: All  <button>
+press: Edit  <#qEdit>
+  [picture 31-12-quals-edit.png]
+  Bandit row html: <td class="qname" data-person="pmrjy46pimt99x1" title=""><input class="qcs" data-cs="pmrjy46pimt99x1" value="Bandit" maxlength="14" aria-label="Callsign/Name for Bandit" style=""></td><td class="qinitc"><input class="qinit" data-init="pmrjy46pimt99x1" value="BD" maxlength="12" aria-label="Initials for Bandit" style=""></td><td class="qfltc"><input class="qinit qflt" data-flt="pmrjy46pimt99x1" value="-" maxlength="10" aria-label="Flight for Bandit" style=""></td><td><select class="qlvlsel" data-lvl="pmrjy46pimt99x1" aria-label="CAT for Bandit"><option selected="">OCU</option><option>D</option><option>C</option><option>B</option><option>A</option><option>IP</option><option>IR</option><option>FI</option></select></td><td class="qcell" data-q="pmrjy46pimt99x1|san"></td><td class="qcell" data-q="pmrjy46pimt99x1|sxo"></td><td class="qcell" data-q="pmrjy46pimt99x1|mgmt"></td><td class="qcell" data-q="pmrjy46pimt99x1|sched"></td><td class="qcell" data-q="pmrjy46pimt99x1|scDay"></td><td class="qcell" data-q="pmrjy46pimt99x1|scNight"></td><td class="qcell" data-q="pmrjy46pimt99x1|daar"></td><td class="qcell" data-q="pmrjy46pimt99x1|naar"></td><td class="qcell" data-q="pmrjy46pimt99x1|nvg"></td><td class="qcell" data-q="pmrjy46pimt99x1|imc"></td><td class="qcell" data-q="pmrjy46pimt99x1|tf"></td><td style="text-align:left;color:var(--ink-3)">OCU (ab-initio)</td>
+  ids: Bandit pmrjy46pimt99x1, Viper pmrjy48mdlx2ad1
+press: Bandit's SCHEDULER box  <[data-q="pmrjy46pimt99x1|sched"]>
+press: Bandit's NVG box  <[data-q="pmrjy46pimt99x1|nvg"]>
+press: Viper's NVG box  <[data-q="pmrjy48mdlx2ad1|nvg"]>
+press: Done  <#qSave>
+  [picture 31-13-quals-done.png]
+press: Inputs  <#topnav [data-page="inputs"]>
+press: Inputs  <#topnav [data-page="inputs"]>
+press: Inputs  <#inMemberMode>
+press: List  <#inListBtn>
+press: + Input  <#inNew>
+  [picture 31-14-new-input.png]
+  person box: ["Pick…","Bandit","Viper"]
+choose in #inpEditPerson: offered ["Pick…","Bandit","Viper"]; chose Viper
+choose in #inpEditType: offered ["LL","OL","OIL","CCL","PL","FCL","EL","CL","HL","OML","ATT C","ATT B","Upchit","Training","CSE","Meeting","Attach","Personal","Appointment","Duty","Event","OD","Other"]; chose CSE
+press: 16  <[data-testid="inpEdCal-day-2026-07-16"]>
+press: 16  <[data-testid="inpEdCal-day-2026-07-16"]>
+press: Add  <#inpEditSave>
+  [picture 31-15-viper-course-at.png]
+  note on screen: {"t":"Quals saved","show":"","o":"0","v":"visible","d":"block"}
+  [picture 31-15-viper-course-settled.png]
+  on screen: []
+  reads #intbl: NAME	START▲	END	TYPE	REMARKS	CHANGED	 / Viper	16 Jul 06:00–18:00		CSE	LATEBy Hunter	now	
+press: Leave War  <#topnav [data-page="leavewar"]>
+press: Grid  <>
+press: Bidding closed  <[data-testid="open-chip"]>
+press: AUG  <[data-testid="od-month-2026-08"]>
+  [picture 31-17-aug-open-at.png]
+  note on screen: {"t":"Quals saved","show":"","o":"0","v":"visible","d":"block"}
+  [picture 31-17-aug-open-settled.png]
+  Aug state: open
+  windows open: ["Open for bidding / JAN - DEC 26 / ✕ / JAN / FEB / MAR / APR / MAY / JUN / JUL / AUG / SEP / OCT / NOV / DEC / 1 Jan – 31 Mar / past / 1 Aug – 31 Aug / 31 days / + Open more dates"]
+  windows open: []
+press: AUG  <[data-testid="month-AUG"]>
+press: Bandit, 12 Aug  <[data-testid="cell-pmrjy46pimt99x1-2026-08-12"]>
+press: LL –  <[data-testid="bid-LL"]>
+  [picture 31-18-bandit-ll-at.png]
+  note on screen: {"t":"Quals saved","show":"","o":"0","v":"visible","d":"block"}
+  [picture 31-18-bandit-ll-settled.png]
+  windows open: []
+  [picture 31-19-war-aug.png]
+  Bandit's 12 Aug: LL
+  [picture 31-19b-war-aug-after.png]
+press: Logic  <#topnav [data-page="logic"]>
+press: Edit  <#lgEdit>
+press: [data-lgset="maxRun"]  <[data-lgset="maxRun"]>
+  typed: 5
+press: Done  <#lgDone>
+  [picture 31-20-logic-days-in-a-row-at.png]
+  note on screen: {"t":"Editing rules — the schedule rechecks as you type","show":"","o":"1","v":"visible","d":"block"}
+  [picture 31-20-logic-days-in-a-row-settled.png]
+  reads [data-lgkey="maxRun"]: Days in a row / 5 days / A day on the programme beyond this many in a row raises the red break-day warning. / Standard 6 days
+press: Tracker  <#topnav [data-page="tracker"]>
+press: the pencil beside Course  <.menu button, button[title^="Edit courses"]>
+press: + Add course  <#addCourse>
+  [picture 31-21-add-course.png]
+  windows open: ["New course name (e.g. 26BBSG): / Cancel / OK"]
+  typed: 26BBSG
+press: OK  <[role=dialog] button>
+  windows open: []
+  [picture 31-22-course-added.png]
+press: + Add  <#addStu, [data-testid="trk-first-student"]>
+  [picture 31-23-add-student.png]
+  windows open: ["Add a crew member / Course start / Tue 14 Jul 26 / ▾ / From the squadron roster / Bandit / Pilot · OCU / Viper / WSO · OCU / Cancel / OK"]
+press: Viper WSO · OCU  <[role=dialog] button, [role=dialog] [role=option], [role=dialog] li>
+  [picture 31-24-viper-added.png]
+  windows open: []
+  lists: ["activeSel: VIPER => VIPER","courseSel: 26BBSG | 26ABSG => 26BBSG","sylSel: 2024 | 2026 | Tx 2026 | A/G - A/A 2026 => 2026"]
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+press: Jul 17  <#eWeek [data-sbday="4"]>
+press: + Wave  <#sbBoard [data-wvadd="4"]>
+  [picture 31-25-wave-menu.png]
+press: Flying wave  <.wavemenu .wm-row button>
+  [picture 31-26-wave-added.png]
+  seats: ["4.0.0.0.p","4.0.0.0.w"]
+  wave boxes: ["pn:4=","ff:4.0.0.cs=","ff:4.0.0.msn=","ff:4.0.0.rl=","ff:4.0.0.br=","ff:4.0.0.to=","ff:4.0.0.ld=","fr:4.0.0.0=","dtn:4=","sn:4=","gn:4="]
+press: the seat 4.0.0.0.p  <#sbBoard [data-slot="4.0.0.0.p"]>
+press: Bandit O  <#sbRoster [data-person]>
+press: the seat 4.0.0.0.w  <#sbBoard [data-slot="4.0.0.0.w"]>
+press: Viper O  <#sbRoster [data-person]>
+press: #sbBoard [data-bfld="ff:4.0.0.cs"]  <#sbBoard [data-bfld="ff:4.0.0.cs"]>
+  typed: HK
+press: #sbBoard [data-bfld="ff:4.0.0.msn"]  <#sbBoard [data-bfld="ff:4.0.0.msn"]>
+  typed: BFM
+press: #sbBoard [data-bfld="ff:4.0.0.to"]  <#sbBoard [data-bfld="ff:4.0.0.to"]>
+  typed: 0940
+press: #sbBoard [data-bfld="ff:4.0.0.ld"]  <#sbBoard [data-bfld="ff:4.0.0.ld"]>
+  typed: 1105
+press: the notes box (leaves the time)  <#sbBoard [data-bfld="fr:4.0.0.0"]>
+  typed: 1A: BFM-1
+press: outside the line (the OVERALL NOTES heading)
+  [picture 31-27-friday-built.png]
+  EACH SIGN-OFF BOX OFFERS: {"cur":["— name —","Bandit","Viper"],"sked":["— name —","Bandit","Saber · 142"],"plan":["— name —","Bandit","Saber · 142"],"appr":["— name —","Bandit","Saber · 142"]}
+choose in #schedBoard [data-sign="cur"]: offered ["— name —","Bandit","Viper"]; chose Bandit
+choose in #schedBoard [data-sign="sked"]: offered ["— name —","Bandit","Saber · 142"]; chose Bandit
+choose in #schedBoard [data-sign="plan"]: offered ["— name —","Bandit","Saber · 142"]; chose Bandit
+choose in #schedBoard [data-sign="appr"]: offered ["— name —","Bandit","Saber · 142"]; chose Bandit
+  [picture 31-28-friday-signed.png]
+press: Publish day  <#schedBoard [data-beak="4"]>
+  [picture 31-29-friday-publish-at.png]
+  note on screen: {"t":"Friday published and approved","show":"","o":"1","v":"visible","d":"block"}
+  [picture 31-29-friday-publish-settled.png]
+  reads #schedBoard .verchip: ORIG / --- / ORIG
+press: ✓ Done  <#sbDone>
+  [picture 31-30-friday-published-DECIDES.png]
+press: Jul 17  <#eWeek [data-sbday="4"]>
+press: the notes box  <#sbBoard [data-bfld="fr:4.0.0.0"]>
+  typed:  low level
+press: outside the line (the OVERALL NOTES heading)
+  [picture 31-31-board-1-pending.png]
+  the board says: undefined
+press: the "pending" button  <#schedBoard .dpend>
+  [picture 31-32-pending-menu.png]
+press: To go out  <>
+  reads .chgwin: ⠿ / Changes · Friday 17/7 / Published · 1 change waiting to go out as AL1 / ✕ / All changes 14 / To go out · AL1 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Waiting to go out as / AL1 / · 1 change / HK BFM / Hunter / 14/7 09:03 / Remarks · 1A: BFM-1 → 1A: BFM-1 low level / Tap a change to go to it.
+  [picture 31-33-to-go-out.png]
+press: ✕  <>
+press: ✓ Done  <#sbDone>
+  [picture 31-34-week-1-pending.png]
+  Fri on Edit Schedule: Friday / Jul 17 / ORIG / 1 / Live working copy / ▾ / i / Templates / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKBandit / SKED CKBandit / PLANNE
+press: ⓘ  <#eWeek .day[data-day="4"] [data-dayinfo="4"]>
+  reads #dayPop: Friday · Jul 17 · 1 / ✕ / ✓ Published — APPROVED / 1 unpublished edit / AL VERSIONS COVERING FRIDAY / No amendment has touched this day yet / WHAT THIS DAY IS T
+press: View-only Sched  <#topnav [data-page="viewsched"]>
+  Fri, issued: 
+  [picture 31-35-view-issued.png]
+choose in #vWeek .day[data-day="4"] select[data-vwork]: offered ["Original — as issued","Working draft — not issued"]; chose Working draft — not issued
+  Fri, draft: 
+  [picture 31-36-view-draft.png]
+press: Logout  <#logout>
+signed out
+window narrowed to 402
+press: #luser  <#luser>
+  typed: bandit
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as bandit: in
+  [picture 31-37-bandit-lands.png]
+press: #burger  <#burger>
+  [picture 31-38-bandit-menu.png]
+  Bandit's menu: 150 / TALON / 150 · Your squadron / MENU / View-only Sched / Inputs / Quals / Logic / Leave War / Tracker / Help / ACCOUNT / Signed in as Bandit · Member / Logout
+  the squadron number does not open
+  [picture 31-39-bandit-squadron-number.png]
+  list: 
+press: #burger  <#burger>
+press: View-only Sched  <#drawer [data-page="viewsched"]>
+  Bandit on 150: View-only Sched: 759 letters on the page; names of 142 or 149 on it: Bandit, Viper
+press: #burger  <#burger>
+press: Inputs  <#drawer [data-page="inputs"]>
+press: Inputs  <#inMemberMode>
+press: List  <#inListBtn>
+press: 14 Jul → 28 Jul  <#inRangeBtn>
+press: All dates  <#inRangeAll>
+  Bandit on 150: Inputs list, all dates: 147 letters on the page; names of 142 or 149 on it: Bandit
+  [picture 31-40-bandit-inputs.png]
+press: #burger  <#burger>
+press: Quals  <#drawer [data-page="quals"]>
+press: All  <>
+  Bandit on 150: Quals: 504 letters on the page; names of 142 or 149 on it: Bandit, Viper
+  [picture 31-40-bandit-quals.png]
+press: #burger  <#burger>
+press: Logic  <#drawer [data-page="logic"]>
+  Bandit on 150: Days in a row: Days in a row / 5 days / A day on the pr
+press: #burger  <#burger>
+press: Leave War  <#drawer [data-page="leavewar"]>
+  Bandit on 150: Leave War grid: 4729 letters on the page; names of 142 or 149 on it: Bandit, Viper
+press: SEP  <[data-testid="month-SEP"]>
+  [picture 31-40-bandit-war-sep.png]
+  Bandit on 150: bidding chip: Open
+1 Aug – 31 Aug; events: event-row-0=EVENT 1																																										
+PH
+																																				Exercise week																																																																																																	
+PH, event-0-2026-08-09=PH, event-blocked-2026-09-14=Exercise week, event-0-2026-12-25=PH, event-row-1=EVENT 2
+press: #burger  <#burger>
+press: Tracker  <#drawer [data-page="tracker"]>
+  Bandit on 150: Tracker lists: ["activeSel: VIPER","courseSel: 26BBSG | 26ABSG"]
+  [picture 31-40-bandit-tracker.png]
+  Bandit has an Edit Schedule or an Admin: 0
+press: #burger  <#burger>
+press: View-only Sched  <#drawer [data-page="viewsched"]>
+press: the dot for Friday  <#page-viewsched button[data-day="4"]>
+  [picture 31-41-bandit-fri.png]
+press: #burger  <#burger>
+press: Logout  <#drawerLogout>
+signed out
+window back to 1536 x 864
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+  [picture 31-50-142-fri.png]
+press: View-only Sched  <#topnav [data-page="viewsched"]>
+  142: View-only Sched: 13213 letters on the page; names of 142 or 149 on it: Ace, Anvil, Basher, Blade, Bolt, Cinch, Cinder, Cobra, Comet, Cutter, Dash, Diesel, Drifter, Echo, Fable, Forge, Gambit, Ghost, Grit, Havoc, Hex, Ledger, Nomad, Outlaw, Piston, Quill, Ranger, Reaper, Recon, Relay, Ridge, Rune, Ryder, Saint, Scope, Sidewinder, Static, Talisman, Trident, Vapor, Vector, Warden, Wildcard, Wisp
+press: Inputs  <#topnav [data-page="inputs"]>
+press: Inputs  <#inMemberMode>
+press: List  <#inListBtn>
+press: 14 Jul → 28 Jul  <#inRangeBtn>
+press: All dates  <#inRangeAll>
+  142: Inputs list, all dates: 3552 letters on the page; names of 142 or 149 on it: Ace, Anvil, Basher, Blade, Bolt, Cinch, Cinder, Cobra, Comet, Cotter, Cutter, Dash, Diesel, Drifter, Echo, Fable, Forge, Gambit, Ghost, Grit, Havoc, Hex, Ledger, Nomad, Outlaw, Piston, Quill, Ranger, Reaper, Recon, Relay, Ridge, Rune, Ryder, Saint, Scope, Sidewinder, Static, Talisman, Trident, Vandal, Vapor, Vector, Warden, Wildcard, Wisp
+  [picture 31-51-142-inputs.png]
+press: Quals  <#topnav [data-page="quals"]>
+press: All  <>
+  142: Quals: 3212 letters on the page; names of 142 or 149 on it: Ace, Anvil, Basher, Blade, Bolt, Cinch, Cinder, Cobra, Comet, Cotter, Cutter, Dash, Diesel, Drifter, Echo, Fable, Forge, Gambit, Ghost, Grit, Havoc, Hex, Ledger, Nomad, Outlaw, Piston, Quill, Ranger, Reaper, Recon, Relay, Ridge, Rune, Ryder, Saint, Scope, Sidewinder, Static, Talisman, Trident, Vandal, Vapor, Vector, Warden, Wildcard, Wisp
+  [picture 31-51-142-quals.png]
+press: Logic  <#topnav [data-page="logic"]>
+  142: Days in a row: Days in a row / 6 days / A day on the pr
+press: Leave War  <#topnav [data-page="leavewar"]>
+  142: Leave War grid: 33543 letters on the page; names of 142 or 149 on it: Ace, Anvil, Basher, Blade, Cinch, Cinder, Cobra, Comet, Cotter, Cutter, Dash, Diesel, Drifter, Echo, Fable, Forge, Gambit, Ghost, Grit, Havoc, Hex, Ledger, Nomad, Outlaw, Piston, Quill, Ranger, Reaper, Recon, Relay, Ridge, Rune, Ryder, Saint, Scope, Sidewinder, Static, Talisman, Trident, Vandal, Vapor, Vector, Warden, Wildcard, Wisp
+press: SEP  <[data-testid="month-SEP"]>
+  [picture 31-51-142-war-sep.png]
+  142: bidding chip: Bidding closed; events: event-row-0=EVENT 1		
+PH
+	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	
+PH
+	
+PH
+	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	Exercise week	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	
+press: Tracker  <#topnav [data-page="tracker"]>
+  142: Tracker lists: ["activeSel: STUDENT A | STUDENT B","courseSel: 26ABSG"]
+  [picture 31-51-142-tracker.png]
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  [picture 31-52-149-fri.png]
+press: View-only Sched  <#topnav [data-page="viewsched"]>
+  149: View-only Sched: 2153 letters on the page; names of 142 or 149 on it: Osprey, Kestrel, Merlin, Harrier, Condor, Gannet, Raven, Shrike, Falcon, Heron
+press: Inputs  <#topnav [data-page="inputs"]>
+press: Inputs  <#inMemberMode>
+press: List  <#inListBtn>
+press: 14 Jul → 28 Jul  <#inRangeBtn>
+press: All dates  <#inRangeAll>
+  149: Inputs list, all dates: 491 letters on the page; names of 142 or 149 on it: Osprey, Kestrel, Merlin, Harrier, Condor, Gannet, Raven, Shrike, Falcon, Heron
+  [picture 31-53-149-inputs.png]
+press: Quals  <#topnav [data-page="quals"]>
+press: All  <>
+  149: Quals: 868 letters on the page; names of 142 or 149 on it: Osprey, Kestrel, Merlin, Harrier, Condor, Gannet, Raven, Shrike, Falcon, Heron
+  [picture 31-53-149-quals.png]
+press: Logic  <#topnav [data-page="logic"]>
+  149: Days in a row: Days in a row / 6 days / A day on the pr
+press: Leave War  <#topnav [data-page="leavewar"]>
+  149: Leave War grid: 17505 letters on the page; names of 142 or 149 on it: Osprey, Kestrel, Merlin, Harrier, Condor, Gannet, Raven, Shrike, Falcon, Heron
+press: SEP  <[data-testid="month-SEP"]>
+  [picture 31-53-149-war-sep.png]
+  149: bidding chip: Bidding closed; events: event-row-0=EVENT 1		
+PH
+	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	
+PH
+	
+PH
+	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	Exercise week	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	
+press: Tracker  <#topnav [data-page="tracker"]>
+  149: Tracker lists: ["activeSel: STUDENT A | STUDENT B","courseSel: 26ABSG"]
+  [picture 31-53-149-tracker.png]
+RELOADED
+press: #luser  <#luser>
+  typed: ad2
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad2: in
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+  [picture 31-60-150-fri-after-reload.png]
+  150 Fri: Friday / Jul 17 / ORIG / 1 / Live working copy / ▾ / i / Templates / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKBandit / SKED CKBandit / PLANNEDBandit / 
+press: View-only Sched  <#topnav [data-page="viewsched"]>
+  150 after the reload: View-only Sched: 1210 letters on the page; names of 142 or 149 on it: Bandit, Viper
+press: Inputs  <#topnav [data-page="inputs"]>
+press: Inputs  <#inMemberMode>
+press: List  <#inListBtn>
+press: 14 Jul → 28 Jul  <#inRangeBtn>
+press: All dates  <#inRangeAll>
+  150 after the reload: Inputs list, all dates: 413 letters on the page; names of 142 or 149 on it: Bandit, Viper
+  [picture 31-61-150-after-reload-inputs.png]
+press: Quals  <#topnav [data-page="quals"]>
+press: All  <>
+  150 after the reload: Quals: 510 letters on the page; names of 142 or 149 on it: Bandit, Viper
+  [picture 31-61-150-after-reload-quals.png]
+press: Logic  <#topnav [data-page="logic"]>
+  150 after the reload: Days in a row: Days in a row / 5 days / A day on the pr
+press: Leave War  <#topnav [data-page="leavewar"]>
+  150 after the reload: Leave War grid: 14385 letters on the page; names of 142 or 149 on it: Bandit, Viper
+press: SEP  <[data-testid="month-SEP"]>
+  [picture 31-61-150-after-reload-war-sep.png]
+  150 after the reload: bidding chip: Open for bidding 1 Aug – 31 Aug; events: event-row-0=EVENT 1		
+PH
+	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	
+PH
+	
+PH
+	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	Exercise week	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	＋	
+press: Tracker  <#topnav [data-page="tracker"]>
+  150 after the reload: Tracker lists: ["activeSel: VIPER","courseSel: 26BBSG | 26ABSG"]
+  [picture 31-61-150-after-reload-tracker.png]
+press: Logout  <#logout>
+signed out
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 2 people
+  reads #sqPlaces: Home base / 142 · 149 · 150 · Perth · GMT+8
+  [picture 31-62-squadrons-counts.png]
+
+=== WORLD for scenario own (plain address) ===
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+press: + New squadron  <#sqNew>
+press: #sqNewNum  <#sqNewNum>
+  typed: 150
+choose in #sqNewPlace: offered ["Home base","+ New place…"]; chose Home base
+choose in #sqNewAdmin: offered ["Pick an admin…","Hunter · 142","Kestrel · 149"]; chose Hunter · 142
+press: Save  <#sqNewSave>
+  note on screen: none
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+press: undoBtn  <#undoBtn>
+  note on screen: {"t":"Undid: adding 150","show":"","o":"1","v":"visible","d":"block"}
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Hunter
+press: Hunter ad2 · Pilot · CAT IP  <#page-admin .acc-row .acc-tap>
+  -- Hunter's row is open, nothing typed in it
+press: redoBtn  <#redoBtn>
+  [picture own-01-redo-with-hunters-row-open-at.png]
+  note on screen: {"t":"Hunter’s row changed while it was open, so nothing was saved. Open it again.","show":"","o":"0.983558","v":"visible","d":"block"}
+  [picture own-01-redo-with-hunters-row-open-settled.png]
+  note on screen: {"t":"Hunter’s row changed while it was open, so nothing was saved. Open it again.","show":"","o":"1","v":"visible","d":"block"}
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+press: undoBtn  <#undoBtn>
+  [picture own-02-undo-with-list-at.png]
+  note on screen: {"t":"Undid: adding 150","show":"","o":"1","v":"visible","d":"block"}
+  [picture own-02-undo-with-list-settled.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Ranger
+press: Ranger us · Pilot · CAT IP  <#page-admin .acc-row .acc-tap>
+  -- Ranger's row is open
+press: redoBtn  <#redoBtn>
+  [picture own-03-redo-with-rangers-row-open-at.png]
+  note on screen: {"t":"Ranger’s row changed while it was open, so nothing was saved. Open it again.","show":"","o":"0.963168","v":"visible","d":"block"}
+  [picture own-03-redo-with-rangers-row-open-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Hunter
+press: Hunter ad2 · Pilot · CAT IP · also plans 150  <#page-admin .acc-row .acc-tap>
+  -- Hunter's row is open again; now Undo
+press: undoBtn  <#undoBtn>
+  [picture own-04-undo-with-hunters-row-open-at.png]
+  note on screen: {"t":"Hunter’s row changed while it was open, so nothing was saved. Open it again.","show":"","o":"1","v":"visible","d":"block"}
+  [picture own-04-undo-with-hunters-row-open-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access
+press: Quals  <#topnav [data-page="quals"]>
+press: redoBtn (on Quals)  <#redoBtn>
+  [picture own-05-redo-on-quals-at.png]
+  note on screen: {"t":"Redid: adding 150","show":"","o":"1","v":"visible","d":"block"}
+  [picture own-05-redo-on-quals-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+press: Leave War  <#topnav [data-page="leavewar"]>
+press: SEP  <[data-testid="month-SEP"]>
+  [picture own-06-150-war-sep-DECIDES.png]
+press: Bidding closed  <[data-testid="open-chip"]>
+  [picture own-07-150-bidding.png]
+  bidding: Open for bidding / JAN - DEC 26 / ✕ / JAN / FEB / MAR / APR / MAY / JUN / JUL / AUG / SEP / OCT / NOV / DEC / 1 Jan – 31 Mar / past / + Open more dates
+press: Tracker  <#topnav [data-page="tracker"]>
+  [picture own-08-150-tracker-DECIDES.png]
+press: ST-01 on the chart  <#flowSvg [data-id="ST-01"]>
+press: DCO  <#pop [data-g="dco"]>
+  [picture own-09-150-st01-done.png]
+  reads .sidecol: STUDENTS /  Reorder / + Add / 1 / STUDENT A / 2 / STUDENT B / 26ABSG / STUDENT A / STUDENT B / OVERALL / — STUDENT A / 0.5% / COMPLETE / 1 / DONE / 209 / REMAINING / Flights / 0/41 · 0% / Acad / Spec / 1/106 · 1% / Sims / 0/31 · 0% / IAT/CFT/EPT / 0/18 · 0% / 
+press: 150 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+press: Tracker  <#topnav [data-page="tracker"]>
+  [picture own-10-142-tracker-after.png]
+  reads .sidecol: STUDENTS /  Reorder / + Add / 1 / STUDENT A / 2 / STUDENT B / 26ABSG / STUDENT A / STUDENT B / OVERALL / — STUDENT A / 0.0% / COMPLETE / 0 / DONE / 210 / REMAINING / Flights / 0/41 · 0% / Acad / Spec / 0/106 · 0% / Sims / 0/31 · 0% / IAT/CFT/EPT / 0/18 · 0% / 
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+press: Jul 17  <#eWeek [data-sbday="4"]>
+  EMPTY 150, EACH BOX OFFERS: {"cur":["— none appointed —"],"sked":["— name —","Saber · 142"],"plan":["— name —","Saber · 142"],"appr":["— name —","Saber · 142"]}
+  [picture own-11-150-empty-sign-boxes.png]
+
+=== WORLD for scenario own (plain address) ===
+press: #luser  <#luser>
+  typed: ad9
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad9: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="3"]; under "off screen" - scrolled with the wheel to reach it)
+press: Jul 16  <#eWeek [data-sbday="3"]>
+choose in #schedBoard [data-sign="cur"]: offered ["— name —","Condor","Falcon","Gannet","Harrier","Heron","Kestrel","Merlin","Osprey","Raven","Shrike"]; chose Condor
+choose in #schedBoard [data-sign="sked"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+choose in #schedBoard [data-sign="plan"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+choose in #schedBoard [data-sign="appr"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+press: Publish day  <#schedBoard [data-beak="3"]>
+  note on screen: {"t":"Thursday published and approved","show":"","o":"1","v":"visible","d":"block"}
+press: ✓ Done  <#sbDone>
+press: Logout  <#logout>
+signed out
+press: #luser  <#luser>
+  typed: us9
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as us9: in
+press: Inputs  <#topnav [data-page="inputs"]>
+press: List  <#inListBtn>
+press: + Input  <#inNew>
+choose in #inpEditType: offered ["LL","OL","OIL","CCL","PL","FCL","EL","CL","HL","OML","ATT C","ATT B","Upchit","Training","CSE","Meeting","Attach","Personal","Appointment","Duty","Event","OD","Other"]; chose ATT C
+press: 16  <[data-testid="inpEdCal-day-2026-07-16"]>
+press: 16  <[data-testid="inpEdCal-day-2026-07-16"]>
+press: Add  <#inpEditSave>
+press: No document  <[data-testid="docconf-nodoc"]>
+press: View-only Sched  <#topnav [data-page="viewsched"]>
+  (not in sight: #vWeek .day[data-day="3"] select[data-vwork]; under "off screen" - scrolled with the wheel to reach it)
+choose in #vWeek .day[data-day="3"] select[data-vwork]: offered ["Original — as issued","Working draft — not issued"]; chose Working draft — not issued
+  [picture own-20-osprey-draft-with-warning.png]
+press: Insights  <#insightBtn>
+  [picture own-21-osprey-insights-on-draft.png]
+  Insights: AIRCREW FLYING / 0 / 0 WARNING / FLYING LOAD ... CONFLICTS BY TYPE / No conflicts flagged. ✓ / BY DAY / Monday / 2 s
+press: Logout  <#logout>
+signed out
+press: #luser  <#luser>
+  typed: ad9
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad9: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="3"]; under "off screen" - scrolled with the wheel to reach it)
+press: the "1 pending" button  <#eWeek .day[data-day="3"] .dpend>
+press: To go out  <>
+  reads .chgwin: ⠿ / Changes · Thursday 16/7 / Published · 1 change waiting to go out as AL1 / ✕ / All changes 6 / To go out · AL1 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Waiting to go out as / AL1 / · 1 change / Osprey · ATT C / Osprey / 14/7 09:00 / filed / Tap a change to go to it.
+  [picture own-22-149-thu-to-go-out.png]
+press: ✕  <>
+press: Insights  <#insightBtn>
+  Kestrel's Insights: AIRCREW FLYING / 0 / 0 WARNING / FLYING LOAD ... CONFLICTS BY TYPE / No conflicts flagged. ✓ / BY DAY / Monday / 2 s
+  [picture own-23-kestrel-insights-pending.png]
