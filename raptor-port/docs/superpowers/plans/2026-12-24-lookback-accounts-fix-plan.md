@@ -11,7 +11,7 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3 of `../briefs/2026-12-22-look-back-fix-bri
 | R7-5, the SXO words | **Fix**: Quals outlives the database move |
 
 **His answers, 24 Dec 26, "all as recommended":** question 1 is A (D4492), question 2 A (D4493), question 3 A (D4494), question 4 A (D4495). None is his go to
-build: this job still waits for the joined branch and his word. Two bell lines are still to be drawn for him first: Saber's when Outlaw is taken off, and the one for ALL AVAIL alone.
+build: this job still waits for the joined branch and his word. Drawn and agreed on 28 Dec 26 (D4662): the bell line for the scheduler whose person was taken off (D4493), "Outlaw taken off · Ranger" and "Deleted with only Outlaw left in it · Ranger"; the one for an ALL AVAIL input deleted (D4495), "Deleted for ALL AVAIL · Ranger"; and the SXO words on Quals (R7-5), "the Highlight filters, and the SXO group and Manning counters on the Leave War". The red Delete on the posting's cards (D4660) is still to be shown to him.
 
 **The question card's new look is ruled and drawn, not built, on the joined branch:** only "Discard what you typed?" has the dark card, with the old small buttons. So
 [QCARD-BIG-BUTTONS] is step 1 here: the warning is the first three-button card, and both write `AskCard.tsx`, its styles and `InputWindow.tsx`.
@@ -139,7 +139,7 @@ takes someone off, and after he takes himself out; an input filed on time stays 
 **What reads SXO today:** the SXO highlight button and the Inputs calendar's puck picker (`personMatchesCat`); a puck's hover words; the Leave War's SXO group (heading, order,
 gold), its "(S)" after a man's CAT, its Manning rows for SXO and its SC DAY and SC NIGHT teams; the lines that say what changed (the change history, the pending list, a published
 day's record). The Tracker is handed it and shows nothing by it.
-**Words, reviewed by a different fresh Opus with that list:** `the Highlight filters, and the Leave War's SXO group and Manning counts`. It reads after both "used by …" and
+**Words, reviewed by a different fresh Opus with that list:** `the Highlight filters, and the SXO group and Manning counters on the Leave War` (as agreed, D4662). It reads after both "used by …" and
 "SXO is read by …. Press REMOVE?…". One picture of both places goes with step 1's.
 [QUALS-SANS-ASK] (D4421) and [ASK-TWICE-AMBER] place 8 write `WIRED` too: one writer. The demo's start-up line in `engine/people.ts` stays. **Tests.** `R7-5.test.ts` moves beside the Quals tests, unweakened; the ✕'s second press still
 removes the column, Undo brings it back.

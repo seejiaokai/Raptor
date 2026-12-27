@@ -27,7 +27,7 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3. The plan: `2026-12-24-lookback-accounts-f
   (published record): no overlap. Its R2-5 fix reads the history rows of a man's own part, so the build of `commitInput` must keep them: `inp:<shared id>:people` with `inp:<part id>` pv ['','1'] and him in `sub`, in one step; a delete's pv ['1','']; a Reject's `inp:<part id>:filed` pv ['','r']. Message it first if one must change. 618: the trim is live; its successor, 622, says when the faster checks are, and messages before splitting a test file. Its later
   master admin rule may need `perms.ts` and `undo-wire.ts` and it asks first; new tests go in new files, not into `escmembers-*`, `escpairs`, `inputafter`, `msq-guard-*`,
   `histjump` or `changes-doors`.
-- **Astra:** ask him before each use (D4595, on `origin/claude/ask-astra-first-602`, not on `main`); until then a fresh, blind Opus or Fable takes its seat.
+- **Astra:** in all its Model C seats, no asking (D4598, 26 Dec 26, ended D4595’s hold).
 - **Seen, not in this job:** [QUALS-SANS-ASK]'s line could be drawn with the next Quals round; [ASK-TWICE-AMBER] place 8 and [BELL-WORDS-CLEAR] will reuse these words.
 - **Not checked:** nothing built, so nothing walked; the look-back's saved tests were not run again here (chat 615 ran them on this same commit).
-- **Rulings:** none new.
+- **Rulings:** D4660 (the red Delete), D4661 (question 5), D4662 (the drawn words). D4663 to D4669 free for this job.

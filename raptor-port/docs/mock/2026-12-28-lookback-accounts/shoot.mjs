@@ -138,6 +138,10 @@ const parts = {
     const red = await card.evaluate(k => { const b = k.querySelector('.po-del'); b.classList.remove('po-del'); b.classList.add('danger'); const s = getComputedStyle(b); return [b.className, s.borderStyle, s.borderColor, s.color, s.backgroundColor] })
     await sleep(200); const g = await card.evaluate(k => [...k.querySelectorAll('button')].map(x => { const r = x.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) }))
     console.log('  red', JSON.stringify(red), JSON.stringify(g)); assert.deepEqual(g, f.buttons); assert.equal(red[1], 'solid')
+    /* marked for him: an amber outline a little outside the button, the change named beside it (D853, D1222) */
+    await card.evaluate(k => { const r = k.querySelector('.danger').getBoundingClientRect(), a = (css, t) => { const e = document.createElement('div'); e.textContent = t; e.style.cssText = 'position:fixed;z-index:99999;pointer-events:none;' + css; document.body.append(e) }
+      a(`left:${r.left - 5}px;top:${r.top - 5}px;width:${r.width + 10}px;height:${r.height + 10}px;border:2px solid #f6b73c;border-radius:13px;box-sizing:border-box`, '')
+      a(`left:${r.left + 112}px;top:${r.top - 24}px;height:19px;padding:0 8px;border-radius:6px;background:#f6b73c;color:#1a1204;font:700 12px/19px system-ui,sans-serif;white-space:nowrap`, 'Delete is now red') })
     await crop('post-red'); await w.context.close()
   },
   async sxo() {
