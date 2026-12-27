@@ -24,11 +24,14 @@ Every print begins `PRINTED CHECK, <day month hour:minute>. Written by a program
 ## The rules behind the lines, fixed now
 
 1. **Order.** Jobs in the order the chat gave them, each under its `Job` line; any `Test` lines after the last job.
-2. **GitHub's checks,** on the last version GitHub holds, in this order: a run of it ended in failure, cancelled or timed out: FAILED, with the time of the latest end and the failed parts by GitHub's own names, less their brackets; else `checks passed` and `docs-guard` both green: PASSED, the later end; else a run has begun: still running, the earliest start; else nothing has started.
-3. **Live,** once merged: the steps `judge` gives, named "the checks", "GitHub's link", "the document check", "Vercel", in that order. All done: yes. A build that Vercel's daily limit refused (`judge` gives that step as done, "BEHIND") is named as behind, never as done, and is no step still open: with every other step asked for done, yes. A part with no steps is left out. One that GitHub or Vercel says failed: FAILED. Otherwise NOT CHECKED, the done, the not done and those that could not be read named, each apart. Whatever Vercel has not finished reads "not done yet", never "building".
+2. **GitHub's checks,** on the last version GitHub holds, asked again as the last thing before it prints (another version there by then: said, and nothing of the first is passed off as the job's). Only the two workflows GitHub requires count, "Deploy to GitHub Pages" (its part `checks passed`) and "Docs guard" (`docs-guard`), each by its newest run on that version and in it by each part's newest attempt: another workflow, the link and previews above all, starts nothing and passes nothing. In this order: a part of them ended in failure, cancelled or timed out: FAILED, with the time of the latest end and the failed parts by GitHub's own names, less their brackets, `checks passed` never among them unless nothing else is named; else one of them is running or waiting, or `checks passed` is still to come: still running, the earliest start; else both green: PASSED, the later end; else they ended without a result; else nothing has started. A job not set to join `main` has no check of its own, whatever ran on its version.
+3. **Live,** once merged: the steps `judge` gives, named "the checks", "GitHub's link", "the document check", "Vercel", in that order. All done: yes. A build that Vercel's daily limit refused (`judge` gives that step as done, "BEHIND") is named as behind, never as done, and is no step still open: with every other step asked for done, yes. A part with no steps is left out. One that GitHub or Vercel says failed: FAILED. Otherwise NOT CHECKED, the done, the not done and those that could not be read named, each apart. Whatever Vercel has not finished reads "not done yet", never "building". Only a job that came to `main` by a merge of its own, as the project does it, is judged so: that merge stands on `main`'s own line, its second parent the job's last version. Any other is NOT CHECKED, its `Plan` and `Test` lines too: it came in with another job, or not by such a merge. A change on `main` since that says "This reverts commit" of that merge, in git's own words and with its whole number, itself not reverted since: taken back.
 4. **Notes only** is `notesOnly()` of `checks-passed.mjs` on git's list of the job's files: the rule GitHub's own check goes by.
-5. **Test:** a line added to a test file that begins a test and holds the words, capitals and spacing aside.
-6. **This PC:** the folder holds the job's version when that version is the folder's own or stands behind it. Not saved: the files git's status lists. Not sent: saved changes on no branch at GitHub, as this PC last heard. With no job named the folder is read as it is, and there is no `Live`, checks or `Plan` line.
+5. **Test:** the title itself of a test that runs, which that file did not have before, holds the words, capitals and spacing aside: no comment, no set-up, no `describe`. A test that is a todo, is skipped or runs only at times is said to be there and not found. Words of nothing are refused.
+6. **This PC:** the folder holds the job's version when that version is the folder's own or stands behind it. Not saved: the files git's status lists. Not sent: saved changes on no branch at GitHub, as this PC last heard. Where the folder holds saved changes that the job lacks and that went out on another branch, all that it lacks are counted, `main`'s own left out. With no job named the folder is read as it is, and there is no `Live`, checks or `Plan` line.
+
+7. **An answer that is missing or half is unknown,** and says who did not answer: never "nothing", "1 Jan" or "not live yet".
+8. **In a title, a test's words or a run's name** an address prints as `(an address)`, a folder of a PC as `(a folder)`, a password or key as `(a secret)`. `D:/raptor-work/<chat>` (H5) is a pattern, no folder: it stays.
 
 ## Lines no case has: their words, fixed now
 
@@ -42,20 +45,37 @@ Live: yes, merged <time>. Done: the document check. Vercel is behind: its daily 
 Live: NOT CHECKED. Merged <time>. Done: <steps>. Not done yet: <steps>. Vercel is behind: its daily limit refused the build.   (a step still open)
 Live: no. Merged, but not into the live version.
 Live: NOT CHECKED. GitHub did not answer.
+Live: NOT CHECKED. git did not answer.
+Live: NOT CHECKED. It came in with another job: name that one.
+Live: NOT CHECKED. It was not merged the project's usual way.
+Live: NOT CHECKED. Merged <time>, and a later change takes it back.
+Live: NOT CHECKED. Merged <time>. Done: nothing yet. Could not be read: the list of its files.
 GitHub's checks: FAILED <time>: <parts>.
+GitHub's checks: FAILED <time>: GitHub's own summary.   (nothing else named)
 GitHub's checks: PASSED <time>. But it now clashes with the live version.
+GitHub's checks: PASSED <time>. Whether it clashes with the live version is not known yet.
+GitHub's checks: NOT CHECKED. Nothing has started yet. Whether it clashes with the live version is not known yet.
+GitHub's checks: NOT CHECKED. Its runs ended without a result.
+GitHub's checks: NOT CHECKED. A newer version was sent while this was being read.   (`Plan`, `This PC` and `Test` say the same)
 GitHub's checks: NOT CHECKED. Nothing has started yet.
 GitHub's checks: NOT CHECKED. Nothing has started: this job is not set to join the live version.
 GitHub's checks: NOT CHECKED. GitHub did not answer.
 Test "<words>": found in job <n>.
 Test "<words>": NOT CHECKED. This PC does not hold that version.
+Test "<words>": NOT CHECKED. A test of that name is there, but it does not run, or not always.
+Test "<words>": NOT CHECKED. No job was named.
 Plan: not needed, no code changed.
 Plan: not needed, a small change (<N> lines of code).
 Plan: checked by a second helper before the code was written.
 Plan: checked by a second helper after <N> lines of the code were written.
 Plan: NOT CHECKED. <N> lines of code under no checked plan.
 Plan: NOT CHECKED. Let by on your word "start it unchecked".
+Plan: NOT CHECKED. The count could not be read.
+Plan: NOT CHECKED. It came in with another job: name that one.   (or: It was not merged the project's usual way.)
 This PC: NOT CHECKED. git did not answer.
+This PC: this folder holds <n> saved changes that are not in this job.   (then, where so: " <n> of them not yet sent to GitHub." and " <n> files changed and not saved.")
+Job <n>: NOT CHECKED. GitHub did not answer.   (its other lines and `Test` say the same)
+Job <n>: NOT CHECKED. The program broke on this job.
 ```
 
 ## Where each input comes from
