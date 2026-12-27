@@ -48,3 +48,7 @@ one job, first the break tests, started by hand
 ; for [PC-PLACES] step 4 only, ask him before using his PC for the check, count that check as the walk, keep screenshots and logs for every step and the usual walk record, and skip only the separate walk of the app’s unchanged screens [D4081]; for [PC-PLACES] step 4 alone, don’t reread fixes unless his PC check finds a real fault. Prove each finding from both blind reads with a failing test. Fix faults in normal use. Show him a list of very rare faults and why each is accepted. The Fable planner looks for design cuts to prevent faults. Read fixes in one round, then check on his PC. [D4184].
 
  The only extra read before his PC check is one blind read by a fresh Fable standing in for Astra of piece B alone, after Astra builds the fix that keeps a walk's adopted preview port on its booking so no one can release or take it mid-walk [D4224]. Only after its own open read is Fable asked to check that the reservation expires 12 hours after it was made even while a walk uses the port [D4225].
+
+## 27 Dec 26 (chat 616) — from §Readers and checks, "Choosing and comparing models": the change to Model C is done, so its first two sentences left; the line as it stood
+
+- A piece already handed to Astra or Fable when a chat learns of Model C finishes as ordered. The next piece starts on Model C, and an order written but not started goes to Opus (the agent's readings). Look at the Claude cost again when the doubled usage ends, 4 Jan 27, about 8 am his time [D4340, D4597].
