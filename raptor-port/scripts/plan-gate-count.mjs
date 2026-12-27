@@ -4,7 +4,7 @@
 // a chat, and the last step of docs-guard (this file, run by itself) refuses, by the same number. It reads what stands in the pull request, never which
 // commit wrote it: a rebase, a merge and a rename each made lines pass unseen while it did. It needs git and the project's own files, not this PC's
 // store: a cleared plan is itself the slip (SLIPS), and its own mark says whether that text is the one that was cleared. One can be written by hand:
-// this holds back forgetting, not forging. The rules: plan-gate-lib.mjs. The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md, §8.
+// this holds back forgetting, not forging. Nor can GitHub know of an objection made since a slip was written: `risky` says it, on the PC that keeps the record. The rules: plan-gate-lib.mjs. The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md, §8.
 // Tests: plan-gate-count.test.mjs.
 import { spawnSync } from 'node:child_process'
 import { readFileSync, realpathSync } from 'node:fs'

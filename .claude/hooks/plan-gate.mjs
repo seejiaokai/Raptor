@@ -72,7 +72,7 @@ async function after(input, given) {
 /* ---------- a start ---------- */
 /** The words a call sets somebody to work with, or null where it sets nobody. */
 function wordsOf({ P, tool, given }) {
-  if (tool !== 'RemoteTrigger') return String(given.prompt ?? '').trim() ? given.prompt : null
+  if (tool !== 'RemoteTrigger') return String(given.prompt ?? '').trim() ? [given.prompt, given.append_system_prompt].filter(Boolean).join('\n') : null
   let body = given.body
   if (typeof body === 'string') try { body = JSON.parse(body) } catch { /* its words as they stand */ body = { content: body } }
   // a task switched off, or set to another time, gives its walker nothing new

@@ -322,12 +322,14 @@ export function standsOf(lines, v) {
   return { cleared: places.length > 0 && !left.length && !c.standing.length, by: [...new Set(clears.map((l) => l.agent))], standing: c.standing, earlier: c.earlier, uncounted: c.uncounted, left, unread, holds: [...(its[0]?.open.values() ?? [])].flat() }
 }
 /** What a new version of a file is compared with: { v, copy, parts, held }, the newest other version of the same file, for the same build, of which helpers that count
- *  spoke part by part, all of it; `held`, the marks of the parts held then or in any version since. Null: the whole file is read. */
+ *  spoke part by part, all of it; `held`, the marks of the parts held then or in any version since. Null: the whole file is read, as it is where an
+ *  objection stands that no line ties to a part: which one it means, its words alone say. */
 export function baseOf(lines, v, file, build = null) {
   const seen = lines.filter((l) => l.seen && l.file === file && (l.build ?? null) === build), versions = [...new Set(seen.map((l) => l.seen).reverse())].filter((x) => x !== v), held = new Set()
   for (const x of versions) {
     const { unread, holds } = standsOf(lines, x), { parts, copy } = seen.findLast((l) => l.seen === x)
-    for (const h of holds) for (const i of h.held ?? []) if (parts[i]) held.add(parts[i][0])
+    if (holds.some((h) => !h.held?.length)) return null
+    for (const h of holds) for (const i of h.held) if (parts[i]) held.add(parts[i][0])
     if (parts.length && !unread.length) return { v: x, copy, parts: parts.map(([m, title]) => ({ mark: m, title })), held }
   }
   return null
@@ -378,18 +380,20 @@ export function filesNamed(text) {
   const all = [...new Set(line.split(/[\s,;]+/).map((x) => x.replace(/^[`*_]+|[`*_.]+$/g, '')).filter(Boolean))]
   return { files: all.filter((x) => PATH.test(x) && isCode(x)), odd: all.filter((x) => !PATH.test(x)) }
 }
-/** The slip of a cleared plan is the plan itself, as it was cleared, under who cleared it and how many lines of its files were written by then. */
-export const slipOf = ({ copy, v, by, wrote }) => `Cleared: ${v} by helper ${by}, ${wrote} lines of its files written before\n${copy}`
+/** The slip of a cleared plan is the plan itself, as it was cleared, under who cleared it and how many lines of its files were written by then (`wrote`; null where nobody could count them). */
+export const slipOf = ({ copy, v, by, wrote }) => `Cleared: ${v} by helper ${by}, ${wrote === null ? '' : `${wrote} `}lines of its files written before${wrote === null ? ': not counted' : ''}\n${copy}`
 /** His word's: the commit he was asked about, each file no plan covered there with git's own mark of what stood in it, or "deleted", and the line he answered. */
 export const wordSlip = ({ commit, lines, files, ask }) => `On his word "${HIS_WORDS}": ${commit}, ${lines} lines in these files, exactly as they stood there:\n${files.join('\n')}\nHe was asked: ${ask}\n`
 /** A slip read: { v, by, wrote, files } of a plan, { commit, files } of his word, each file behind its mark, or { files: [], no }, why it covers nothing. */
 export function readSlip(slip) {
-  const text = even(slip), his = /^On his word "start it unchecked": ([0-9a-f]{40}), \d+ lines[^\n]*\n([^]*)\nHe was asked: /.exec(text), plan = /^Cleared: (V-[0-9a-f]{8}) by helper (\S+), (\d+) lines [^\n]*\n([^]*)$/.exec(text), copy = plan && readCopy(plan[4])
+  const text = even(slip), his = /^On his word "start it unchecked": ([0-9a-f]{40}), \d+ lines[^\n]*\n([^]*)\nHe was asked: /.exec(text), plan = /^Cleared: (V-[0-9a-f]{8}) by helper (\S+), (?:(\d+) )?lines [^\n]*\n([^]*)$/.exec(text), copy = plan && readCopy(plan[4])
   if (his) return { commit: his[1], files: his[2].split('\n') }
-  return copy?.v !== undefined && copy.v === plan[1] ? { v: copy.v, by: plan[2], wrote: +plan[3], files: filesNamed(copy.text)?.files ?? [] } : { files: [], no: 'its text is not the one that was cleared' }
+  return copy?.v !== undefined && copy.v === plan[1] ? { v: copy.v, by: plan[2], wrote: plan[3] ? +plan[3] : null, files: filesNamed(copy.text)?.files ?? [] } : { files: [], no: 'its text is not the one that was cleared' }
 }
-/** What is said of a cleared plan with what it covers: whether it was cleared before the code, or after how much of it. */
-export const planLine = (s) => `${s.path} (by helper ${s.by.slice(0, 7)}), for ${s.files.join(', ') || 'no file'}: ${s.lines ? `${s.lines.toLocaleString('en')} lines, cleared ${s.wrote ? `after ${s.wrote.toLocaleString('en')} lines of its files were written` : 'before the code'}` : 'no line yet'}.`
+/** Whether a plan was cleared before the code, or after how much of it. */
+export const when = (wrote) => wrote === null ? 'cleared, whether before the code or after it nobody could count' : wrote ? `cleared after ${wrote.toLocaleString('en')} lines of its files were written` : 'cleared before the code'
+/** What is said of a cleared plan with what it covers. */
+export const planLine = (s) => `${s.path} (by helper ${s.by.slice(0, 7)}), for ${s.files.join(', ') || 'no file'}: ${s.lines ? `${s.lines.toLocaleString('en')} lines, ${when(s.wrote)}` : 'no line yet'}.`
 /** For the brief of whoever reads the finished work. */
 export const holdLine = (plan) => `For the reader's brief: Hold the finished work against ${plan}: what it does that the plan does not say, and what the plan says that it does not do.`
 /** What a chat is told of a branch past that, and what GitHub says of it: `r`, what `count` gives; `calm`, what became of the work. */

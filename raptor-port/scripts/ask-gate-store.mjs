@@ -158,18 +158,18 @@ export const chatLog = ({ projects, session, transcript: given }) => {
 /** What he typed in this chat, oldest first, or null where its log cannot be read. */
 export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } catch { return null } }
 
-/** What he typed in this chat, each with the chat's own last message before it: [{ at, text, before }], oldest first, or null where its log cannot be read. */
+/** What he typed in this chat, each with the chat's own last message since the one he typed before ('' where it said nothing in between; a question it put in a box is a message): [{ at, text, before }], oldest first, or null where its log cannot be read. */
 export function answered(log) {
   try {
     const out = []
     let id = null, before = ''
     for (const l of linesOf(log)) {
-      if (l.includes('"assistant"') && l.includes('"text"')) {
+      if (l.includes('"assistant"') && /"text"|AskUserQuestion|wrap_up/.test(l)) {
         let j
         try { j = JSON.parse(l) } catch { continue }
-        const said = j.type === 'assistant' && !j.isSidechain && Array.isArray(j.message?.content) ? j.message.content.filter((x) => x?.type === 'text').map((x) => x.text).join('\n') : ''
+        const said = j.type === 'assistant' && !j.isSidechain && Array.isArray(j.message?.content) ? j.message.content.flatMap((x) => x?.type === 'text' ? [x.text] : x?.type === 'tool_use' && /(?:^AskUserQuestion|wrap_up)$/.test(x.name) ? [JSON.stringify(x.input)] : []).join('\n') : ''
         if (said) { before = j.message.id === id ? `${before}\n${said}` : said; id = j.message.id }
-      } else if (l.includes('"human"')) out.push(...hisLines([l]).map((h) => ({ ...h, before })))
+      } else if (l.includes('"human"')) for (const h of hisLines([l])) { out.push({ ...h, before }); before = ''; id = null }
     }
     return out
   } catch { return null }

@@ -57,6 +57,8 @@ export function told(w, f, state) {
   ]
 }
 
+/** A walker's name, by its order's file. */
+const nameOf = (f) => f.name.replace(/\.\w+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 40)
 /** Does `main` hold this file? */
 const onMain = (w, path) => { try { C.gitAt(w.root)('cat-file', '-e', `origin/main:${path}`); return true } catch { return false } }
 /** What stands on a plan's line "Files it changes:" and is no whole path, each with the paths that end so. */
@@ -114,9 +116,10 @@ const COMMANDS = {
       const starts = lines.filter((l) => l.started && [f.v, ...others].includes(l.started)).map((l) => `  Started ${new Date(l.at).toISOString().slice(0, 16)}Z: walker ${l.walker ?? '?'} (${l.door})${l.started === f.v ? '' : `, on ${l.started}`}: ${startedHow(l)}.`)
       if (!state.cleared) return [
         ...told(w, f, state), ...(before ? [`  An earlier version of this file, ${before}, was cleared: this text is another.`] : []),
-        lines.some((l) => l.seen === f.v) ? `  Not gone through yet by a helper that counts: ${state.unread.length ? cut(state.unread.map((i) => f.parts[i].title).join('; '), 400) : 'nothing'}.` : '  Nobody was asked yet: check <file>.', ...starts,
+        lines.some((l) => l.seen === f.v) ? `  Not gone through yet by a helper that counts: ${state.unread.length ? cut(state.unread.map((i) => f.parts[i].title).join('; '), 400) : 'nothing'}.` : '  Nobody was asked yet: check <file>.',
+        ...(P.filesNamed(f.text) ? [] : ['  If no helper can be had, send the walker\'s start all the same. It is refused, and the refusal holds the line to put to him:', `    ${P.startWalker(nameOf(f), { copy: f.copy })}`]), ...starts,
       ]
-      const name = f.name.replace(/\.\w+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 40), at = pushedAt(w.root, f.text) ?? pushedAt(w.root, f.raw)
+      const name = nameOf(f), at = pushedAt(w.root, f.text) ?? pushedAt(w.root, f.raw)
       return [
         ...told(w, f, state), 'Each of these is the walker\'s whole instruction. Its name may be another. What differs from run to run rides in it, no space in any: "... do it. Run facts: port=4610, folder=D:/x. Thinking level high."',
         '  A helper on this PC (Agent, start_session):', `    ${P.startWalker(name, { copy: f.copy })}`,
@@ -135,13 +138,14 @@ const COMMANDS = {
     while (onMain(w, at(n))) n++   // one that main holds is spent
     const about = [...named.files.map((x) => `  ${x}`), ...(new_.length ? [`  not there yet: ${new_.join(', ')}`] : []), P.holdLine(at(n))]
     if (existsSync(`${w.root}/${at(n)}`)) return [`Its slip stands already in this folder, and is not spent: ${at(n)}. Is it committed? It is for`, ...about].join('\n')
-    const wrote = C.writtenIn(w.root, 'origin/main', named.files)
+    // as it stood when the word came in by which it is cleared now: the one behind the last at which it was not
+    const lines = w.s.plans(), its = lines.flatMap((l, i) => l.torn || (l.says && l.v === f.v) ? [i] : []), wrote = lines[its[its.findLastIndex((i) => !P.standsOf(lines.slice(0, i + 1), f.v).cleared) + 1]].wrote ?? null
     w.put(at(n), P.slipOf({ copy: f.text, v: f.v, by: state.by[0], wrote })); w.s.plan([{ slip: at(n), version: f.v, session: w.session }])
-    return [`${f.name}, ${f.v}, is cleared: its slip is ${at(n)}, the plan as it was cleared${wrote ? `, ${wrote.toLocaleString('en')} lines of its files being written by now` : ', before any line of its files'}. Commit it. The working plan may go on changing. All that this branch writes in these files goes live under it:`, ...about].join('\n')
+    return [`${f.name}, ${f.v}, was ${P.when(wrote)}: its slip is ${at(n)}, the plan as it was cleared. Commit it. The working plan may go on changing. All that this branch writes in these files goes live under it:`, ...about].join('\n')
   },
   risky(w, { words }) {
     if (![0, 2].includes(words.length)) refuse('risky [<base> <head>]')
-    const [base, head] = words.length ? words : ['origin/main', 'HEAD'], r = C.count(w.root, base, head), out = [C.counted(r), ...r.slips.filter((s) => s.v && s.lines).map((s) => P.holdLine(s.path))]
+    const [base, head] = words.length ? words : ['origin/main', 'HEAD'], r = C.count(w.root, base, head), out = [C.counted(r), ...r.slips.filter((s) => s.v && s.lines).flatMap((s) => { const state = P.standsOf(w.s.plans(), s.v); return [...(state.standing.length ? [`NOT CHECKED: a helper holds this plan since, which GitHub cannot know. ${told(w, { name: s.path, v: s.v }, state).join('\n')}`] : []), P.holdLine(s.path)] })]
     if (r.open <= P.SMALL) return out.join('\n')
     if (words.length || !w.session) return [...out, P.toldOf(r)].join('\n')
     const ask = P.askBuild(r.open, w.branch(), w.now)
@@ -199,7 +203,7 @@ function placed({ s, root, now, refresh }) {
   let why = 'another chat is at it'
   try { S.refresh(s, root, now) } catch (e) { why = String(e?.message ?? e).slice(0, 200) }
   const again = S.rulings({ s, root, now })
-  return again.saved ? again : refuse(`the list of every branch's rulings is not there, and could not be made (${why}): with none, a ruling would be missing from the order and nobody would know. Run check again in a minute`)
+  return again.saved?.where ? again : refuse(`the list of every branch's rulings is not there, or does not say where each stands, and could not be made anew (${why}): a ruling would be missing from the order, or stand in it unmarked, and nobody would know. Run check again in a minute`)
 }
 const once = (f) => { let v; return () => (v ??= [f()])[0] }
 /** One command: { code, out }. */
@@ -212,15 +216,23 @@ export async function run(argv, where = S.realWhere()) {
 }
 
 /* ---------- a checker's report, as it is handed back ---------- */
+/** How many lines of a build plan's files stand written as its CLEARS comes in; undefined for a walk's order, and where it cannot be counted: the helper stands in a folder of another branch, say. */
+function writtenBy(s, v, cwd) {
+  try {
+    const copy = P.readCopy(S.readText(`${s.home}/${FOLDER}/${v}.md`)), root = S.rootOf(cwd), named = P.filesNamed(copy.text)
+    return named?.files.length && copy.v === v && S.branchOf(root) === copy.branch ? C.writtenIn(root, 'origin/main', named.files) : undefined
+  } catch { return undefined }
+}
 /** For the guard, at `SubagentHandback`: the words to send the report back with, once, or null when it goes through. It keeps what the helper
  *  said of each version; what that amounts to is worked out when it is asked. A report of anybody else is not looked at. Where its word cannot be kept,
  *  the report goes back once, to say so itself. */
 export function handed(input, where = S.realWhere()) {
   const s = S.store(where), id = String(input?.agent_id ?? '').replace(/^agent-/, '')
   if (!id) return null
+  let run = null
   try {
     const text = String(input.tool_input?.message ?? ''), said = P.linesIn(text), log = S.chatLog({ projects: where.projects, session: input.session_id, transcript: input.transcript_path })
-    const run = log ? S.helperRun(log, id, { started: P.checkerOf, seen: P.edgesIn }) : null
+    run = log ? S.helperRun(log, id, { started: P.checkerOf, seen: P.edgesIn }) : null
     if (!run?.order && !said.words.length) return null
     const lines = s.plans(), orders = new Map(lines.filter((l) => l.order && l.files).map((l) => [l.order, l])), whole = P.wholeOf(run?.read ?? []).filter((o) => orders.has(o)), on = (o, v) => orders.get(o).files.some((f) => f.v === v)
     // the order this report does: of those it read whole, the last that holds a version it speaks of
@@ -242,7 +254,7 @@ export function handed(input, where = S.realWhere()) {
     const copy = () => { try { for (const { v } of words) s.add(`${FOLDER}/${v}-said-${short(id)}.md`, text.slice(0, 2e5)) } catch (e) { s.plan([{ broke: `a report's copy: ${String(e?.message ?? e).slice(0, 200)}`, agent: id }]) } }
     let was = { refused: 1 }
     try { was = s.handed(`${id}-plan`) } catch { /* not to be read: taken as it is, or it would be sent back for ever */ }
-    const keep = (xs) => s.plan(xs.map(({ lacks, ...x }) => ({ ...x, agent: id, session: input.session_id, order: order?.files.some((f) => f.v === x.v) ? order.order : null, run: run && { order: run.order, fork: run.fork, wrote: [...run.wrote] }, ...(lacks.length ? { lacks } : {}) })))
+    const keep = (xs) => s.plan(xs.map(({ lacks, ...x }) => ({ ...x, ...(x.says === 'CLEARS' ? { wrote: writtenBy(s, x.v, input.cwd) } : {}), agent: id, session: input.session_id, order: order?.files.some((f) => f.v === x.v) ? order.order : null, run: run && { order: run.order, fork: run.fork, wrote: [...run.wrote] }, ...(lacks.length ? { lacks } : {}) })))
     if (problems.length && !was.refused) {
       // an objection holds at once, whatever else its report lacks: another helper may clear that version meanwhile
       keep(words.filter((x) => x.says === 'HOLDS')); copy()
@@ -255,9 +267,9 @@ export function handed(input, where = S.realWhere()) {
     return null
   } catch (e) {
     try { s.plan([{ broke: `SubagentHandback: ${String(e?.message ?? e).slice(0, 200)}`, agent: id }]) } catch { /* not even that */ }
-    // a word that was given and stands nowhere must not be lost without a sound: an earlier clearance would stand
-    const text = String(input.tool_input?.message ?? '')
-    return P.linesIn(text).words.length && !P.saysNotKept(text) ? P.NOT_KEPT : null
+    // a word that was given and stands nowhere must not be lost without a sound: an earlier clearance would stand. Nor a checker's report cut short of its word
+    const text = String(input.tool_input?.message ?? ''), { words, lines } = P.linesIn(text)
+    return (run?.order || words.length || lines.length) && !P.saysNotKept(text) ? P.NOT_KEPT : null
   }
 }
 

@@ -59,6 +59,7 @@ inWorld('d3 a cloud task names its order by a full, pushed commit, read here for
   const start = cloudly(await go(w, 'state', f)); assert.ok(start.includes(sha) && start.includes('orders/W1.md'), start); passes(await w.cloud(start)); assert.equal(w.last().door, 'RemoteTrigger')
   refused(await w.cloud(`git fetch origin claude/orders\ngit show FETCH_HEAD:orders/W1.md > /tmp/W1.md\nThen do it.`)); refused(await w.cloud(start.replaceAll(sha, 'claude/orders')), /something else/)
   refused(await w.cloud(words(await go(w, 'state', f))), /cannot read/); refused(await w.cloud(start.replaceAll(sha, 'a'.repeat(40))), /not there/); refused(await w.cloud(start.replace('W1.md`', 'W9.md`')), /not there/)
+  const chat = (more) => w.door('mcp__claude-code-remote__create_session', { title: 'x', prompt: start, ...more }); passes(await chat()); refused(await chat({ append_system_prompt: 'Also step 9: press Undo twice.' }), /something else/); passes(await chat({ prompt: 'Not a walk: a read\nRead it.', append_system_prompt: 'In few words.' }))
   refused(await w.cloud(`${start} Press Undo twice.`), /something else/); passes(await w.cloud(start, { action: 'update' }))
   w.put(`${w.app}/orders/W1.md`, `${PLAN}\nStep 9: press Undo.`); git('add', '-f', 'orders/W1.md'); git('commit', '-qm', 'later'); const later = git('rev-parse', 'HEAD')
   refused(await w.cloud(start.replaceAll(sha, later)), /no pushed branch/); git('update-ref', 'refs/remotes/origin/claude/orders', later); refused(await w.cloud(start.replaceAll(sha, later)), /NOT CHECKED/)
@@ -83,7 +84,7 @@ inWorld('d6 every door asks the same: what is no walk says so on its first line,
 inWorld('n1 an earlier version, a later one, one put back: each stands by its own words, whatever the others came to', async (w) => {
   const f = w.file('W1.md', PLAN), one = await w.cleared(f), two = PLAN.replace('a remark', 'two remarks')
   w.file('W1.md', two); passes(await w.agent(one))   // the earlier one is cleared still, and the walker reads that copy
-  assert.equal(words(await go(w, 'state', f)), undefined); refused(await w.agent(one.replace(V, P.versionOf(two, 'none'))), /NOT CHECKED/)
+  const sent = words(await go(w, 'state', f)); assert.equal(sent, one.replace(V, P.versionOf(two, 'none'))); refused(await w.agent(sent), /NOT CHECKED/); askOf(await w.agent(sent))   // what `state` prints before is refused, with the line for him
   await w.cleared(f, B); w.file('W1.md', PLAN); passes(await w.agent(words(await go(w, 'state', f))))
 })
 inWorld('n2 another chat, several walkers of one order, the same order given again after a stop, a walk again after a fix: no second check', async (w) => {
