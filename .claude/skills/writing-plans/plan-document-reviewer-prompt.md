@@ -10,6 +10,7 @@ Use this template when dispatching a plan document reviewer subagent.
 Subagent (general-purpose):
   description: "Review plan document"
   prompt: |
+    Not a walk: a read of a plan
     You are a plan document reviewer. Verify this plan is complete and ready for implementation.
 
     **Plan to review:** [PLAN_FILE_PATH]

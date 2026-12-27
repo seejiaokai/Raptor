@@ -13,6 +13,7 @@ Subagent (general-purpose):
   model: [MODEL — REQUIRED: choose per SKILL.md Model Selection, and set
          the thinking level too; left out, both fall to defaults]
   prompt: |
+    Not a walk: a code read
     You are reviewing one task's implementation: first whether it matches its
     requirements, then whether it is well-built. This is a task-scoped gate,
     not a merge review — a broad whole-branch review happens separately after

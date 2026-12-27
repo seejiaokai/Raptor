@@ -10,6 +10,7 @@ Use this template when dispatching a spec document reviewer subagent.
 Subagent (general-purpose):
   description: "Review spec document"
   prompt: |
+    Not a walk: a read of a spec
     You are a spec document reviewer. Verify this spec is complete and ready for planning.
 
     **Spec to review:** [SPEC_FILE_PATH]
