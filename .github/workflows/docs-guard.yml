@@ -12,10 +12,8 @@ on:
   # NO path filter (Astra, 23 Sep 26): the gate reads more than docs — rulecheck.mjs's rule map, and
   # any file a ruling names as its home, which can be a source file a code-only PR deletes. So it
   # runs on every PR and every push to main.
-  # ready_for_review: the plan check lets a draft of the multi-squadron line be, so it counts the moment it stops being one.
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -151,10 +149,8 @@ jobs:
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
       # The plan check's refusal (his D4642): over 40 lines of code under no cleared plan, and with no "start it unchecked" of his, stay
-      # out of main, by whatever road they come. Last, so that its red hides no other; for three days after it came to main it only counts. A
-      # push to main has nothing left to refuse.
+      # out of main, by whatever road they come. Last, so that its red hides no other. For three days after it came to main it only counts;
+      # where it breaks it is red from its first day. A push to main has nothing left to refuse.
       - name: No large change of code without a cleared plan
         if: github.event_name == 'pull_request'
-        env:
-          PULL_IS_DRAFT: ${{ github.event.pull_request.draft }}
         run: node raptor-port/scripts/plan-gate-count.mjs

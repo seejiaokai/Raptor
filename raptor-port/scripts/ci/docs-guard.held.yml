@@ -7,7 +7,6 @@ name: Docs guard
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -98,6 +97,4 @@ jobs:
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
       - name: No large change of code without a cleared plan
         if: github.event_name == 'pull_request'
-        env:
-          PULL_IS_DRAFT: ${{ github.event.pull_request.draft }}
         run: node raptor-port/scripts/plan-gate-count.mjs
