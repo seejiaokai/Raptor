@@ -73,6 +73,8 @@ export function store({ home, now, dry }) {
     patient(() => appendFileSync(p, (cut ? '\n' : '') + lines.map((l) => JSON.stringify(l) + '\n').join('')))
   }
   const parsed = (t) => t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }), lines = (name) => parsed(readText(`${home}/${name}`) ?? '')
+  /** One kind of the gates' lines, every month's, in the order they came. Throws where they are there and cannot be read. */
+  const monthly = (kind) => sure(() => readdirSync(home), []).filter((n) => n.startsWith(`${kind}-`) && n.endsWith('.jsonl')).sort().flatMap((n) => parsed(sure(() => readFileSync(`${home}/${n}`, 'utf8'), '')))
   const names = (dir) => { try { return readdirSync(`${home}/${dir}`) } catch { return [] } }
   // of two by one name, sent from two folders, he gets both: each then stands in a folder of its own; null for a name that leads out of it
   const spotsOf = (folder, files) => {
@@ -90,8 +92,12 @@ export function store({ home, now, dry }) {
     note: (session, entries) => append(`looked/${session}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** Every page whose list was whole ({ want }), each time a chat was refused one ({ asked }) and what helpers said of it ({ says }), of
      *  every chat, in the order they came (D4599); and the files a version was read from before its list was whole ({ seen }). Throws where they are there and cannot be read: taken for none, they would hold a cleared page. */
-    pages: () => sure(() => readdirSync(home), []).filter((n) => /^pages-.*\.jsonl$/.test(n)).sort().flatMap((n) => parsed(sure(() => readFileSync(`${home}/${n}`, 'utf8'), ''))),
+    pages: () => monthly('pages'),
     page: (entries) => append(`pages-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
+    /** The plan check's own lines (D4640): what it saw of each file ({ seen }), the orders it wrote for checkers ({ order }) and what helpers
+     *  said of a version ({ says }), of every chat. What they amount to: plan-gate-lib.mjs. */
+    plans: () => monthly('plans'),
+    plan: (entries) => append(`plans-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** An order for a reviewer, or a picture of it; one that stands there already is left alone. */
     put: (name, data) => { let was = null; try { was = readFileSync(`${home}/${name}`) } catch { /* not yet */ } if (!was || !was.equals(Buffer.from(data))) raw(name, data); return `${slashed(home)}/${name}` },
     /** A helper's report that holds a version, behind what it said of it before: nothing it said is written over. */
@@ -138,7 +144,8 @@ function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`, { recursive: true }) } catch { /* another chat was quicker */ } }
   for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
   gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|bmp|svg|bin|tmp)$|^P-[0-9a-f]{8}-page$/, 14)
-  gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
+  gone(`${home}/plan-orders`, /\.(?:md|tmp)$/, 14)
+  gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages|plans)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
 }
 
 /* ---------- the chats' logs ---------- */
@@ -155,13 +162,14 @@ export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } c
 export const pathKey = (p) => { const s = slashed(resolve(slashed(p))); return process.platform === 'win32' ? s.toLowerCase() : s }
 /** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction is to do, or null; `read`, the marks of
  *  those that came before its eyes, one after the other; `fork`, is it a copy of the chat; `wrote`, the files it wrote with the file tools (few
- *  pages are: most are made by a script). Null where there is no log. */
-export function helperRun(log, id) {
+ *  pages are: most are made by a script). Null where there is no log. The page check's orders, unless told how another kind is known:
+ *  `started(first instruction)` and `seen(text)`. */
+export function helperRun(log, id, { started = reviewerOf, seen = ordersIn } = {}) {
   try {
     const p = `${log.replace(/\.jsonl$/, '')}/subagents/agent-${id}`, wrote = new Set(), read = []
     let first = null
     for (const l of linesOf(`${p}.jsonl`)) {
-      const orders = ordersIn(l)
+      const orders = seen(l)
       if (first !== null && !orders.length && !/"(?:Multi)?Edit"|"Write"/.test(l)) continue
       let j
       try { j = JSON.parse(l) } catch { continue }
@@ -173,7 +181,7 @@ export function helperRun(log, id) {
     if (first === null) return null
     let meta = {}
     try { meta = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')) } catch { /* none kept */ }
-    return { order: reviewerOf(first), read, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
+    return { order: started(first), read, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
   } catch { return null }
 }
 

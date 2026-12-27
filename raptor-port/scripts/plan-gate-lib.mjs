@@ -142,7 +142,7 @@ export function checkOrder({ files, script, rule, mean, by, dead }) {
       owes.length ? `**${u} owes a line for each of: ${owes.join(', ')}.** Named: ${list(b.named)}. Tied to those: ${list(b.tied)}.` : `${u} names no ruling: it owes no line.`,
       ...(old.length ? [`Named, but archived, so not in force: ${old.join(', ')}.`] : []), ...(none.length ? [`Named, but no ruling of that number is known here: ${none.join(', ')}.`] : []),
       ...b.many.map((x) => `${x.id} hangs together with ${x.ties.length} others, no line owed: ${x.ties.join(', ')}.`),
-      ...(b.found.length ? ['Nearest by words, no line owed:', ...b.found.map((d) => shown.has(d) ? `- ${d}: it stands above` : (shown.add(`${d}?`), `- ${d}: ${rule(d)}`))] : []), '',
+      ...(b.found.length ? [`Nearest by words, no line owed: ${b.found.join(', ')}.`, ...b.found.filter((d) => !shown.has(d) && !shown.has(`${d}?`)).map((d) => (shown.add(`${d}?`), `- ${d}: ${rule(d)}`))] : []), '',
       ...b.named.flatMap((d) => ruling(d, 'named')), ...b.tied.flatMap((d) => ruling(d, `tied to ${list(to(d))}`)),
     ]
   }
@@ -293,7 +293,9 @@ export function standsOf(lines, v) {
     })
   })
   const page = [...lines.filter((l) => l.seen).map((l) => ({ want: l.seen, of: [l.file], paths: [], ids: [] })), ...all.map((l) => ({ says: l.says, mark: l.v, agent: l.agent, why: l.why, order: l.order, ...(l.stays ? { no: l.stays } : {}) }))]
-  const its = all.filter((l) => l.v === v), clears = its.filter((l) => l.says === 'CLEARS' && !l.no), places = (lines.findLast((l) => l.seen === v)?.parts ?? []).map((_, i) => i), c = clearance(page, { want: v })
+  const its = all.filter((l) => l.v === v), clears = its.filter((l) => l.says === 'CLEARS' && !l.no), seen = lines.findLast((l) => l.seen === v)
+  // a version nobody was asked about is known to no line yet
+  const places = seen?.parts.map((_, i) => i) ?? [], c = seen ? clearance(page, { want: v }) : { standing: [], earlier: [], uncounted: [] }
   const left = places.filter((i) => !clears.some((l) => l.cover.includes(i))), unread = places.filter((i) => !its.some((l) => !l.no && l.given.includes(i)))
   return { cleared: places.length > 0 && !left.length && !c.standing.length, by: [...new Set(clears.map((l) => l.agent))], standing: c.standing, earlier: c.earlier, uncounted: c.uncounted, left, unread, holds: [...(its[0]?.open.values() ?? [])].flat() }
 }

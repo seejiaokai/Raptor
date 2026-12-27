@@ -4,7 +4,12 @@
 // Run: node --test raptor-port/scripts/plan-gate.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import * as P from './plan-gate-lib.mjs'
+import * as S from './ask-gate-store.mjs'
+import { handed, run } from './plan-gate.mjs'
+import { world, MIN, SESSION } from './ask-gate-fixtures/world.mjs'
 
 /* ---------- a plan, and the rulings beside it ---------- */
 const row = (id, meaning, his = '*"yes to all"*') => `| ${id} | 26 Dec 26 | ${his} | ${meaning} | a page |`
@@ -193,4 +198,125 @@ test('what a later version is compared with: the newest earlier version of the s
   assert.deepEqual(based([...look, says('CLEARS', 'V-1', A, 'C-1')]), ['V-1', []])   // taken back by its own helper
   assert.equal(based([seen('V-1'), order('C-1', 'V-1'), says('HOLDS', 'V-1', A, 'C-1', { lacks: ['x'] })]), null)   // it did not speak of every part
   assert.equal(based([seen('V-1'), order('C-1', 'V-1'), says('CLEARS', 'V-1', A, 'C-1', { run: null })]), null)
+})
+
+/* ---------- the commands, and a checker's report handed back: in a pretend PC ---------- */
+const inWorld = (name, fn) => test(name, async () => {
+  const w = world()
+  w.put(`${w.app}/.claude/decisions-full/undo.md`, Object.values(ROWS).join('\n') + '\n')
+  w.put(`${w.app}/.claude/rules/decisions/undo.md`, '# Undo\n\n## Redo\n- A new change on a squadron ends what could be redone on that one squadron, and nowhere else [D4590].\n')
+  w.file = (name, text) => w.put(`${w.dir}/orders/${name}`, text)
+  w.plans = () => S.store(w.where).plans()
+  try { await fn(w) } finally { w.end() }
+})
+const go = async (w, ...argv) => { const r = await run(argv, w.where); assert.equal(r.code, 0, r.out); return r.out }
+const startOf = (out) => [...out.matchAll(/"(You check an order[^"]*)"/g)].map((m) => m[1]), orderFile = (start) => /file (\S+): read/.exec(start)[1]
+/** A checker at work: its log opens with its first instruction, then holds what it read, as the Read tool hands a file over; or it reads on. */
+const works = (w, id, start, { shows = ['first', 'last'], wrote = [], type = 'general-purpose', session = SESSION } = {}) => {
+  const p = `${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, all = P.checkerOf(start) ? readFileSync(orderFile(start), 'utf8').split('\n') : []
+  const pages = [...(shows.includes('first') ? [all.slice(0, 5)] : []), ...(shows.includes('last') ? [all.slice(-5)] : [])]
+  const lines = [{ type: 'user', message: { role: 'user', content: start } }, ...pages.map((ls, i) => ({ type: 'user', message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: `r${i}`, content: ls.map((l, n) => `${n + 1}\t${l}`).join('\n') }] } })),
+    ...wrote.map((file_path) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: 'w', name: 'Edit', input: { file_path } }] } }))]
+  mkdirSync(dirname(p), { recursive: true }); writeFileSync(p.replace('.jsonl', '.meta.json'), JSON.stringify({ agentType: type })); appendFileSync(p, lines.map((l) => JSON.stringify(l) + '\n').join(''))
+}
+const back = (w, id, ...lines) => handed(w.input('SubagentHandback', { message: lines.join('\n') }, { agent_id: id }), w.where)
+/** A whole report on the plan of these tests: what each part owes, by the order itself. */
+const WORDS = { D4590: 'AGREES D4590 "A real new change on a squadron ends Redo there": step 1', D4248: 'APART D4248: it speaks of steps on the other squadron', D3413: 'AGREES D3413 "the Input window asks at one change": step 1', D3442: 'APART D3442: no search box stands open here' }
+const linesFor = (w, mark) => Object.entries(w.plans().findLast((l) => l.order === mark && l.owed).owed).flatMap(([u, ds]) => ds.map((d) => `${u} ${WORDS[d]}`))
+const clears = (w, id, start, ...more) => { const mark = P.checkerOf(start), o = w.plans().findLast((l) => l.order === mark && l.owed); works(w, id, start); return back(w, id, ...linesFor(w, mark), ...more, ...o.files.map((f) => `CLEARS ${f.v}`), 'FINDS: none') }
+
+inWorld('the road: a file is checked by a fresh helper, and only then `state` gives the words that start its walker, on the saved copy', async (w) => {
+  const f = w.file('W1.md', PLAN), out = await go(w, 'check', f), [start] = startOf(out)
+  assert.match(out, new RegExp(`${V}[^\n]*NOT CHECKED`)); assert.match(out, /4 lines owed/); assert.equal(readFileSync(`${w.home}/plan-orders/${V}.md`, 'utf8'), PLAN)
+  assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.doesNotMatch(await go(w, 'state', f), /You are walker/)
+  assert.equal(clears(w, A, start), null)
+  assert.match(await go(w, 'state', f), new RegExp(`CLEARED[\\s\\S]*You are walker <name>\\. Your whole order is the file \\S*plan-orders/${V}\\.md: read it whole`))
+  // the same text passes wherever it turns up, in whatever chat; nothing new is written for it
+  const n = w.plans().filter((l) => l.order && l.files).length, again = await go(w, 'check', w.file('second/W1.md', PLAN.replace(/\n/g, '\r\n')))
+  assert.match(again, /CLEARED/); assert.deepEqual(startOf(again), []); assert.equal(w.plans().filter((l) => l.order && l.files).length, n)
+  assert.match(await go(w, 'state', w.file('W1.md', PLAN.replace('REST', 'rest the mouse'))), /NOT CHECKED[\s\S]*earlier version/)
+})
+inWorld('held: `state` and `check` say by whom and why; the mended file is looked at where it changed, and is shown what was held', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f))
+  works(w, A, start); assert.equal(back(w, A, ...linesFor(w, P.checkerOf(start)).filter((l) => !/D4248/.test(l)), 'U3 BREAKS D4248 "the grey arrow names the last squadron he changed": the arrow should read "Pick 149 to redo what you undid there."', `HOLDS ${V}: U3`), null)
+  for (const out of [await go(w, 'state', f), await go(w, 'check', f)]) { assert.match(out, /HELD by helper aaaaaaa/); assert.match(out, /U3 BREAKS D4248/); assert.deepEqual(startOf(out), []) }
+  const two = PLAN.replace('grey, "Nothing to redo."', 'grey, "Pick 149 to redo what you undid there." (D4248)'), out = await go(w, 'check', w.file('W1.md', two)), [next] = startOf(out), text = readFileSync(orderFile(next), 'utf8')
+  assert.match(text, /U3 \(changed\)/); assert.doesNotMatch(text, /Typed words in the way/); assert.match(text, /Helper aaaaaaa held V-[0-9a-f]{8}[^\n]*U3 BREAKS D4248/); assert.match(text, /whole report: \S+\.md/)
+  assert.equal(clears(w, B, next), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  assert.match(await go(w, 'state', w.file('W1.md', PLAN)), /HELD/)   // the version held before, put back, is held still
+})
+inWorld('a setup taken out, or parts put in another order, with nothing else new: the whole file is gone through again, never a look at nothing', async (w) => {
+  const f = w.file('W1.md', PLAN); clears(w, A, startOf(await go(w, 'check', f))[0]); assert.match(await go(w, 'state', f), /CLEARED/)
+  const out = await go(w, 'check', w.file('W1.md', PLAN.replace(/## The world\n.*\n/, ''))); assert.match(out, /W1\.md \(whole\)/); assert.match(readFileSync(orderFile(startOf(out)[0]), 'utf8'), /Typed words in the way/)
+})
+inWorld('the words of an objection made by a helper that did no order of ours are found again too', async (w) => {
+  const f = w.file('W1.md', PLAN); await go(w, 'check', f); works(w, A, 'Read the plan.'); assert.equal(back(w, A, `HOLDS ${V}: step 2 cannot be pressed`), null)
+  const at = /its whole report: (\S+\.md)/.exec(await go(w, 'state', f))[1]; assert.match(readFileSync(at, 'utf8'), /step 2 cannot be pressed/)
+})
+inWorld('what a report lacks is sent back once, with what is lacking; the second time it goes through and the file stays unchecked', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), few = linesFor(w, P.checkerOf(start)).filter((l) => !/D4248/.test(l))
+  works(w, A, start); assert.match(back(w, A, ...few, `CLEARS ${V}`), /not delivered yet[\s\S]*U3: no line for D4248/)
+  assert.equal(back(w, A, ...few, `CLEARS ${V}`), null); assert.match(await go(w, 'state', f), /NOT CHECKED[\s\S]*aaaaaaa does not count[^\n]*U3: no line for D4248/)
+  // put right at the second sending it counts
+  works(w, B, start); assert.ok(back(w, B, ...few, `CLEARS ${V}`)); assert.equal(back(w, B, ...linesFor(w, P.checkerOf(start)), `CLEARS ${V}`), null); assert.match(await go(w, 'state', f), /CLEARED/)
+})
+inWorld('an objection holds at once, though its report is sent back for something else', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); works(w, A, start)
+  assert.ok(back(w, A, 'U4 PRESS D3413 "would close the form": step 1, press Undo and see', `HOLDS ${V}: U4`)); assert.match(await go(w, 'state', f), /HELD by helper aaaaaaa/)
+  assert.equal(clears(w, B, start), null); assert.match(await go(w, 'state', f), /HELD/)   // another's CLEARS does not lift it
+  assert.equal(clears(w, A, start), null); assert.match(await go(w, 'state', f), /CLEARED/)
+})
+inWorld('an order not read to both its ends: told so once, and its CLEARS does not count; read on, it does', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), said = [...linesFor(w, P.checkerOf(start)), `CLEARS ${V}`]
+  works(w, A, start, { shows: ['first'] }); assert.match(back(w, A, ...said), /first and the last line[\s\S]*plan-orders\/C-/); assert.equal(back(w, A, ...said), null); assert.match(await go(w, 'state', f), /NOT CHECKED/)
+  works(w, A, start, { shows: ['last'] }); assert.equal(back(w, A, ...said), null); assert.match(await go(w, 'state', f), /CLEARED/)
+})
+inWorld('a word that proves nothing: the one that wrote the file, a copy of the chat, a helper not started with the sentence, one with no log', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), said = [...linesFor(w, P.checkerOf(start)), `CLEARS ${V}`]
+  works(w, A, start, { wrote: [f] }); back(w, A, ...said); works(w, B, start, { type: 'fork' }); back(w, B, ...said)
+  works(w, 'ccccccc3', `Mend the plan, then: ${start}`); back(w, 'ccccccc3', ...said); back(w, 'ddddddd4', ...said)
+  const out = await go(w, 'state', f); assert.match(out, /NOT CHECKED/); for (const x of [/aaaaaaa does not count[^\n]*wrote/, /bbbbbbb does not count[^\n]*copy/, /ccccccc does not count[^\n]*first instruction/, /ddddddd does not count[^\n]*log/]) assert.match(out, x)
+})
+inWorld('any other helper\'s report is nobody\'s business here; nor is a checker\'s later word on another matter', async (w) => {
+  works(w, A, 'Your order: count the buttons.'); assert.equal(back(w, A, 'Seven buttons.', 'FINDS: none'), null); assert.deepEqual(w.plans(), [])
+  const [start] = startOf(await go(w, 'check', w.file('W1.md', PLAN)))
+  works(w, B, start); assert.match(back(w, B, 'All is well.'), /no word on V-/); assert.equal(clears(w, B, start), null); assert.equal(back(w, B, 'The third step is on page two.'), null)
+})
+inWorld('several files of one walk share an order, their parts numbered through; one report clears each by itself', async (w) => {
+  const a = w.file('W1.md', PLAN), b = w.file('W2.md', '# Walk order W2\nOne walker.\n**20. The bell** · Saber\n- EXPECTED: grey (D4590).\n'), out = await go(w, 'check', a, b), [start, more] = startOf(out)
+  assert.equal(more, undefined); works(w, A, start)
+  const v2 = P.versionOf(readFileSync(b, 'utf8')), said = linesFor(w, P.checkerOf(start)); assert.ok(said.some((l) => /^U6 AGREES D4590/.test(l)), said.join('\n'))
+  assert.equal(back(w, A, ...said, `HOLDS ${V}: step 2 cannot be pressed as written`, `CLEARS ${v2}`), null)
+  assert.match(await go(w, 'state', a), /HELD/); assert.match(await go(w, 'state', b), /CLEARED/)
+})
+inWorld('a file too large for one order goes to several helpers, and is cleared by all of them or not at all', async (w) => {
+  const big = Array.from({ length: 50 }, (_, i) => `**${i + 1}. Step ${i + 1}**\n${`press ${i} and look `.repeat(210)}\nEXPECTED (D4590): grey.`).join('\n'), f = w.file('big.md', big), starts = startOf(await go(w, 'check', f))
+  assert.equal(starts.length, 2); for (const s of starts) assert.ok(readFileSync(orderFile(s), 'utf8').length <= P.ROOM)
+  assert.equal(clears(w, A, starts[0]), null); assert.match(await go(w, 'state', f), /NOT CHECKED/)
+  assert.deepEqual(startOf(await go(w, 'check', f)).length, 1)   // only what nobody has gone through yet
+  assert.equal(clears(w, B, starts[1]), null); assert.match(await go(w, 'state', f), /CLEARED/)
+})
+inWorld('asked twice, the same order stands once; a file that is not there or says nothing is refused', async (w) => {
+  const f = w.file('W1.md', PLAN); assert.equal(await go(w, 'check', f), await go(w, 'check', f)); assert.equal(w.plans().length, 2)
+  for (const argv of [['check'], ['check', `${w.dir}/none.md`], ['state', `${w.dir}/none.md`], ['check', w.file('empty.md', '---\n')], ['nothing']]) assert.equal((await run(argv, w.where)).code, 2, argv.join(' '))
+})
+inWorld('a quotation may come from the page\'s line that states the ruling, though its row words it otherwise', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), said = linesFor(w, P.checkerOf(start)).map((l) => l.replace('A real new change on a squadron ends Redo there', 'ends what could be redone on that one squadron'))
+  works(w, A, start); assert.equal(back(w, A, ...said, `CLEARS ${V}`), null)
+})
+inWorld('it breaks inside: the report goes through, the file stays unchecked, and the store says it broke', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), said = [...linesFor(w, P.checkerOf(start)), `CLEARS ${V}`]; works(w, A, start)
+  assert.equal(handed({ ...w.input('SubagentHandback', { message: said.join('\n') }, { agent_id: A }), get cwd() { throw new Error('no folder') } }, w.where), null)
+  assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.match(w.plans().at(-1).broke, /no folder/)
+})
+inWorld('what the store learned changes nothing for the page check: each sees its own orders alone, and what is old goes', async (w) => {
+  const [start] = startOf(await go(w, 'check', w.file('W1.md', PLAN))), log = `${w.projects}/p/${SESSION}.jsonl`; works(w, A, start); w.helper(B, { order: 'P-12345678' })
+  const C = { started: P.checkerOf, seen: P.edgesIn }, mark = P.checkerOf(start)
+  assert.deepEqual([S.helperRun(log, A).order, S.helperRun(log, A).read], [null, []]); assert.deepEqual([S.helperRun(log, B).order, S.helperRun(log, B).read], ['P-12345678', ['P-12345678']])
+  assert.deepEqual([S.helperRun(log, A, C).order, S.helperRun(log, A, C).read], [mark, [`${mark} first`, `${mark} last`]]); assert.deepEqual([S.helperRun(log, B, C).order, S.helperRun(log, B, C).read], [null, []])
+  assert.deepEqual(S.store(w.where).pages(), [])
+  const old = (n, days) => { const p = `${w.home}/${n}`, t = (Date.now() - days * 24 * 60 * MIN) / 1000; w.put(p, '{}\n'); utimesSync(p, t, t); return p }
+  const gone = [old('plans-2026-09.jsonl', 61), old(`plan-orders/V-00000000.md`, 15), old('plan-orders/x.tmp', 15)], kept = [old('plans-2026-11.jsonl', 40), old('plan-orders/V-00000001.md', 13)]
+  try { S.refresh(S.store(w.where), w.app, w.now) } catch { /* no branches here: what is old has gone before that */ }
+  assert.deepEqual(gone.map(existsSync), [false, false, false]); assert.deepEqual(kept.map(existsSync), [true, true])
 })
