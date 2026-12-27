@@ -11,8 +11,9 @@ Raptor's design, and the questions it raises for the IT side. The screenshots we
 - **Code apps run under Microsoft's standard browser rules there:** the content security policy is enforced, every rule at
   its default. The hosting trial's plan (`../plans/2026-12-04-m365-hosting-trial.md`, T3) already assumes exactly this — no
   internet calls of the app's own, no script written into the page, no file addresses the app makes itself.
-- **The workplace's connector rules allow Microsoft Dataverse, Microsoft Teams, Office 365 Outlook and Notifications in the
-  same group,** so an app may combine them: the bell's alerts as Teams messages (his lean, D2602) and email are allowed
+- **The workplace's usual connector rule allows, in the same group, Microsoft Dataverse, Microsoft Teams, Office 365
+  Outlook and Notifications, and also Microsoft Entra ID, Office 365 Groups, Office 365 Users and SharePoint** (corrected
+  28 Dec 26 from his second look; D4645; the whole list is on his PC only), so an app may combine them: the bell's alerts as Teams messages (his lean, D2602) and email are allowed
   under the rule set that covers his environment. Everything not on a short allow-list is blocked, new connectors
   included — so any other connector a design needs is an IT request, not a given.
 - **The environments are managed and grouped by the IT side;** a group's rules (sharing among them) are not visible to his

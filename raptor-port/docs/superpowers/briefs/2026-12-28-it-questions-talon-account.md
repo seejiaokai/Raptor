@@ -1,6 +1,6 @@
 # Questions for the IT side, 28 Dec 26: one account for TALON, and adding new people
 
-Filed as [IT-QUESTIONS]. His "ok we need to ask them this" (28 Dec 26, chat 612), after what he wants: "add the new user to have Microsoft permission to access the app automatically when the app admin adds a new member via the app only". He sends it; the answers are recorded in `OUTSTANDING.md` [IT-QUESTIONS]. It takes the place of questions 3, 4, 5 and 9 of `2026-11-10-it-questions-v4.md` (no record that those were sent); its question 3 there, two levels of rights, is ended by D4643. Not yet a ruling: whether an account that only owns the group can change it by a job is tried by hand on his test account first.
+Filed as [IT-QUESTIONS]. His "ok we need to ask them this" (28 Dec 26, chat 612), after what he wants: "add the new user to have Microsoft permission to access the app automatically when the app admin adds a new member via the app only". He sends it; the answers are recorded in `OUTSTANDING.md` [IT-QUESTIONS]. It takes the place of questions 3, 4, 5 and 9 of `2026-11-10-it-questions-v4.md` (no record that those were sent); its question 3 there, two levels of rights, is ended by D4643. The ruling: D4644; tried for adding on 28 Dec 26.
 
 ```
 QUESTIONS FOR THE IT SIDE: ONE ACCOUNT FOR TALON, AND ADDING NEW PEOPLE
@@ -25,8 +25,8 @@ QUESTIONS
 
 2. May that account be the owner of the one security group that opens TALON, so that a job can add and remove its members?
    Owner of that one group only. We are not asking for any admin role. It would need to be a plain security group made in Microsoft 365: not mail-enabled, not one that can hold admin roles, and not filled by an automatic rule.
-   We are thinking of the "Microsoft Entra ID" connector in Power Automate, with its actions "Add user to group" and "Remove Member From Group". Microsoft's page for it asks for wide administrator permissions (Group.ReadWrite.All, User.ReadWrite.All and Directory.ReadWrite.All). Microsoft also says that the owner of a group may change its members. We have not found out whether being the owner is enough for the connector, and are going to try it on a test account.
-   - Is this connector allowed, and would you have to approve it first?
+   We are thinking of the "Microsoft Entra ID" connector in Power Automate, with its actions "Add user to group" and "Remove Member From Group". Microsoft's page for it asks for wide administrator permissions (Group.ReadWrite.All, User.ReadWrite.All and Directory.ReadWrite.All). Microsoft also says that the owner of a group may change its members. We tried it on a test account on 28 December: an account with no admin role added a person through a job. It owned only the group, and could make jobs in the environment (Environment Maker, Basic User). No approval was asked for on our test organisation; yours may differ. Taking a person out is not tried yet.
+   - We understand that your usual connector rule allows it. Will TALON's own environment get that rule? Would you have to approve the connector first?
    - If it is not possible, is there another way you would accept?
    - If there is none, may our unit manage the group by hand?
    Why we ask: people post in and out often. We do not want to send you a request each time, or forget to remove someone who has left.
