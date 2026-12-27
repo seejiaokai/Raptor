@@ -1477,3 +1477,489 @@ A
 , changed, waiting to go out as AL1
 + ADD · note Osprey planned
 [52-a] STEP STOPPED: Cannot read properties of null (reading 'x')
+[52-a] board still open after Escape: false
+[52-a] PRESS open Tue 14 «#eWeek [data-sbday="1"]»
+[own1-a] --- new world own1-a, clock 2026-07-14T09:00:00+08:00
+[own1-a] PRESS into username «#luser»
+[52-a] PICTURE 52-3-before-drag.png
+[own1-a] TYPE "ad"
+[own1-a] PRESS into password «#lpass»
+[own1-a] TYPE (hidden)
+[52-a] PICTURE 52-3-dragging.png
+[52-a] DRAG Kestrel off the desk to the crew list
+[own1-a] PRESS Sign in «#loginForm button[type=submit]»
+[52-a] PICTURE 52-3-kestrel-off.png
+[52-a] SDO people: ["Osprey | A | , changed, waiting to go out as AL1 | , Empty, changed, waiting to go out as AL1 | + ADD"] · note Kestrel removed
+[52-a] PRESS Done «#sbDone»
+[own1-a] signed in as ad: SABER · ADMIN
+[own1-a] PRESS squadron picker «#sqnMenuBtn»
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[52-a] COUNT Tue 14 · Edit Schedule heading: 2 pending
+[52-a] PRESS the count or clock «#eWeek .day[data-day="1"] [data-pendlist], #eWeek .day[data-day="1"] .dhead button:has(svg), #eWeek .day[data-day="1"] button:has(svg)»
+[own1-a] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[52-a] COUNT Tue 14 · the window: ["⠿ | Changes · Tuesday 14/7 | Published · 2 changes waiting to go out as AL1 | ✕ | All changes 7 | To go out · AL1 2 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 2 changes | SDO | Hunter | 14/7 09:16 | Kestrel taken off | SDO · extras | Hunter | 14/7 09:15 | Osprey added | Tap a change to go to it."]
+[52-a] PICTURE 52-3-tue-list.png
+[52-a] PRESS close the window «.chgwin button:has-text("✕"), .chgwin .x»
+[own1-a] picker now: 149 | TALON
+[own1-a] PRESS page logic «#topnav [data-page="logic"]»
+[52-a] PRESS ⓘ «#eWeek button.dinfobtn[data-dayinfo="1"]»
+[52-a] COUNT Tue 14 · ⓘ: Tuesday · Jul 14 · 2 | ✕ | ✓ Published — APPROVED | 2 unpublished edits | AL VERSIONS COVERING TUESDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 1 | Squadron-wide | 0 | Aircrew tasked | 6 | Leave / downchit | 0 | Free all day | 4 | ISSUES ON THIS DAY | Nothing flagged — this day is clean ✓ | Close
+[52-a] PICTURE 52-3-tue-info.png
+[own1-a] PRESS Edit «#lgEdit»
+[52-a] PRESS open the board «#eWeek [data-sbday="1"]»
+[own1-a] PRESS into brief on 149 «[data-lgset="briefLead"]»
+[52-a] COUNT Tue 14 · board: 2 pending + Publish AL1
+[52-a] PICTURE 52-3-tue-board.png
+[own1-a] TYPE "120"
+[52-a] PRESS Done «#sbDone»
+[own1-a] PRESS squadron picker «#sqnMenuBtn»
+[52-a] PRESS page viewsched «#topnav [data-page="viewsched"]»
+[own1-a] PRESS PICK 142 with Edit still open «#sqnMenu .sqm-row:has-text("142")»
+[own1-a] PICTURE own1-pick-a.png
+[52-a] COUNT Tue 14 · View-only, issued: clock
+[52-a] PICTURE 52-3-tue-view.png
+[52-a] CHOOSE #vWeek [data-vwork="1"] → "Working draft — not issued"
+[own1-a] PICTURE own1-pick.png
+[own1-a] picker 142 | TALON · note Editing rules — the schedule rechecks as you type · question [] · Done showing false
+[own1-a] 142 brief: Brief before take-off | 2h20 | Sets the 
+[own1-a] 142 brief: Brief before take-off | 2h20 | Sets the 
+[52-a] COUNT Tue 14 · View-only, Working draft: 2 pending
+[own1-a] PRESS squadron picker «#sqnMenuBtn»
+[52-a] PICTURE 52-3-tue-draft.png
+[52-a] CHOOSE #vWeek [data-vwork="1"] → "Original — as issued"
+[own1-a] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[own1-a] picker now: 149 | TALON
+[own1-a] 149 brief: Brief before take-off | 2h | Sets the su
+[own1-a] PICTURE own1-149.png
+[own1-a] REST #undoBtn: "Undo — a rule on the Logic page" greyed=false 
+[own1-a] PRESS page quals «#topnav [data-page="quals"]»
+[own1-a] PRESS Edit «#qEdit»
+[own1-a] PRESS into callsign «[data-cs="osp9"]»
+[own1-a] TYPE "Nova"
+[own1-a] PRESS squadron picker «#sqnMenuBtn»
+[own1-a] PRESS PICK 142 with Quals Edit open «#sqnMenu .sqm-row:has-text("142")»
+[own1-a] PICTURE own1-quals-pick-a.png
+[own1-a] PICTURE own1-quals-pick.png
+[own1-a] picker 142 | TALON · question [] · Done showing false · Nova on 142: false
+[own1-a] names on 142: ASSIGNED PILOTS · 34,Ace,Anvil,Blade,Bolt
+[own1-a] PRESS squadron picker «#sqnMenuBtn»
+[own1-a] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[own1-a] picker now: 149 | TALON
+[own1-a] names on 149: ASSIGNED PILOTS · 5,Condor,Harrier,Kestrel,Merlin,Nova
+[own1-a] PICTURE own1-quals-149.png
+[own1-a] REST #undoBtn: "Undo — Osprey’s callsign" greyed=false 
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[own2-a] --- new world own2-a, clock 2026-07-14T09:00:00+08:00
+[own2-a] PRESS into username «#luser»
+[own2-a] TYPE "ad"
+[own2-a] PRESS into password «#lpass»
+[52-a] PRESS open Thu 16 «#eWeek [data-sbday="3"]»
+[own2-a] TYPE (hidden)
+[own2-a] PRESS Sign in «#loginForm button[type=submit]»
+[52-a] times before ["ff:3.0.0.to=09:40","ff:3.0.0.ld=11:05","ff:3.0.0.to=09:40","ff:3.0.0.ld=11:05"]
+[52-a] PRESS ff:3.0.0.to «#sbBoard [data-bfld="ff:3.0.0.to"]»
+[52-a] TYPE 0950
+[52-a] PRESS ff:3.0.0.ld «#sbBoard [data-bfld="ff:3.0.0.ld"]»
+[own2-a] signed in as ad: SABER · ADMIN
+[own2-a] PRESS squadron picker «#sqnMenuBtn»
+[52-a] TYPE 1115
+[own2-a] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[52-a] times after ["ff:3.0.0.to=09:50","ff:3.0.0.ld=11:15","ff:3.0.0.to=09:40","ff:3.0.0.ld=11:05"]
+[52-a] PICTURE 52-4-times.png
+[52-a] PRESS Osprey's seat «#sbBoard [data-slot="3.0.0.0.p"]»
+[52-a] PICTURE 52-4-armed.png
+[52-a] PRESS Kestrel in the crew list «#sbRoster [data-person="kes9"]»
+[own2-a] picker now: 149 | TALON
+[own2-a] PRESS page inputs «#topnav [data-page="inputs"]»
+[52-a] PICTURE 52-4-kestrel-in-a.png
+[52-a] PICTURE 52-4-kestrel-in.png
+[52-a] seat: Osprey | A · note Kestrel removed [faded]
+[52-a] PRESS Done «#sbDone»
+[own2-a] PRESS List «#inListBtn»
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[own2-a] PRESS Gannet «#intbl .in-open:has-text("Gannet")»
+[52-a] COUNT Thu 16 · Edit Schedule heading: 1 pending
+[52-a] PRESS the count or clock «#eWeek .day[data-day="3"] [data-pendlist], #eWeek .day[data-day="3"] .dhead button:has(svg), #eWeek .day[data-day="3"] button:has(svg)»
+[own2-a] CHOOSE #inpEditType → "Other"
+[52-a] COUNT Thu 16 · the window: ["⠿ | Changes · Thursday 16/7 | Published · 1 change waiting to go out as AL1 | ✕ | All changes 7 | To go out · AL1 1 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 1 change | HK BFM · Times | Hunter | 14/7 09:16 | Take-off · 09:40 → 09:50 | Landing · 11:05 → 11:15 | Tap a change to go to it."]
+[52-a] PICTURE 52-4-DECIDES-list.png
+[52-a] PRESS close the window «.chgwin button:has-text("✕"), .chgwin .x»
+[own2-a] PRESS Unavailable «[data-testid="inpEdit-goes-u"]»
+[own2-a] Other, Unavailable: {"type":"Other","title":"Other","start":"14:00","end":"15:00","remarks":"Dental appt","goes":"Unavailable"}
+[52-a] PRESS ⓘ «#eWeek button.dinfobtn[data-dayinfo="3"]»
+[own2-a] PRESS Save «#inpEditSave»
+[52-a] COUNT Thu 16 · ⓘ: Thursday · Jul 16 · 2 | ✕ | ✓ Published — APPROVED | 1 unpublished edit | AL VERSIONS COVERING THURSDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 0 | Squadron-wide | 0 | Aircrew tasked | 5 | Leave / downchit | 0 | Free all day | 5 | ISSUES ON THIS DAY | Nothing flagged — this day is clean ✓ | Close
+[own2-a] LIST: ["Gannet\t14 Jul 14:00–15:00\t\tOTHER\tLATEDental appt\tnow"]
+[52-a] PICTURE 52-4-DECIDES-info.png
+[own2-a] PRESS Gannet «#intbl .in-open:has-text("Gannet")»
+[52-a] PRESS open the board «#eWeek [data-sbday="3"]»
+[own2-a] opened: {"type":"Other","title":"Other","start":"14:00","end":"15:00","remarks":"Dental appt","goes":"Unavailable"}
+[own2-a] PRESS Ground Programme «[data-testid="inpEdit-goes-g"]»
+[52-a] COUNT Thu 16 · board: 1 pending + Publish AL1
+[52-a] PICTURE 52-4-DECIDES-board.png
+[own2-a] PRESS into Remarks «#inpEditRmk»
+[52-a] PRESS Done «#sbDone»
+[own2-a] TYPE "Fitting"
+[own2-a] place and remark changed: {"type":"Other","title":"Other","start":"14:00","end":"15:00","remarks":"Fitting","goes":"Ground Programme"}
+[52-a] PRESS page viewsched «#topnav [data-page="viewsched"]»
+[own2-a] PICTURE own2-undo.png
+[own2-a] UNDO → "Undid: Gannet’s Other" (128 ms)
+[52-a] COUNT Thu 16 · View-only, issued: clock
+[52-a] PICTURE 52-4-DECIDES-view.png
+[52-a] CHOOSE #vWeek [data-vwork="3"] → "Working draft — not issued"
+[own2-a] after Undo: {"type":"Appointment","title":"Appointment","start":"14:00","end":"15:00","remarks":"Fitting","goes":""}
+[own2-a] PICTURE own2-window-before-save.png
+[own2-a] PRESS Save «#inpEditSave»
+[52-a] COUNT Thu 16 · View-only, Working draft: 1 pending
+[52-a] PICTURE 52-4-DECIDES-draft.png
+[own2-a] PICTURE own2-row-after-a.png
+[52-a] CHOOSE #vWeek [data-vwork="3"] → "Original — as issued"
+[own2-a] PICTURE own2-row-after.png
+[own2-a] window still up: false
+[own2-a] LIST: ["Gannet\t14 Jul 14:00–15:00\t\tAPPOINTMENT\tLATEFitting\tnow"]
+[own2-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[own2-a] TUE ground:  | To take an input off, press Reject on it in Personal Inputs below. | NAME | START | END | PEOPLE | RMKS | APPOINTMENT | 14:00 | 15:00 | Gannet | O | + ADD | LATE | Fitting | SCHEDULER NOTES | MAKE PUBLIC | ⠿ | PERSONAL INPUTS | 1 input · 1 on programme ⌄ | 
+[own2-a] TUE unavailable:  | Nil
+[own2-a] PICTURE own2-tue.png
+[own2-a] REST #undoBtn: "Undo — Gannet’s Appointment" greyed=false 
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[own3-a] --- new world own3-a, clock 2026-07-14T09:00:00+08:00
+[own3-a] PRESS into username «#luser»
+[own3-a] TYPE "ad"
+[own3-a] PRESS into password «#lpass»
+[own3-a] TYPE (hidden)
+[52-a] PRESS open Thu 16 «#eWeek [data-sbday="3"]»
+[own3-a] PRESS Sign in «#loginForm button[type=submit]»
+[52-a] PICTURE 52-4-before-seat.png
+[52-a] PRESS Kestrel in the crew list «#sbRoster [data-person="kes9"]»
+[52-a] PRESS Osprey's seat «#sbBoard [data-slot="3.0.0.0.p"]»
+[52-a] PICTURE 52-4-kestrel-in2-a.png
+[own3-a] signed in as ad: SABER · ADMIN
+[own3-a] PRESS squadron picker «#sqnMenuBtn»
+[52-a] PICTURE 52-4-kestrel-in2.png
+[52-a] seat: Osprey | A · note Kestrel removed [faded]
+[52-a] PRESS Kestrel once more «#sbRoster [data-person="kes9"]»
+[own3-a] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[52-a] PRESS Osprey's seat «#sbBoard [data-slot="3.0.0.0.p"]»
+[own3-a] picker now: 149 | TALON
+[52-a] seat: Osprey | A
+[52-a] PRESS Done «#sbDone»
+[own3-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[52-a] COUNT Thu 16 · Edit Schedule heading: 1 pending
+[52-a] PRESS the count or clock «#eWeek .day[data-day="3"] [data-pendlist], #eWeek .day[data-day="3"] .dhead button:has(svg), #eWeek .day[data-day="3"] button:has(svg)»
+[52-a] COUNT Thu 16 · the window: ["⠿ | Changes · Thursday 16/7 | Published · 1 change waiting to go out as AL1 | ✕ | All changes 7 | To go out · AL1 1 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 1 change | HK BFM · Times | Hunter | 14/7 09:16 | Take-off · 09:40 → 09:50 | Landing · 11:05 → 11:15 | Tap a change to go to it."]
+[52-a] PICTURE 52-4-DECIDES-list.png
+[own3-a] PRESS open Thu 16 «#eWeek [data-sbday="3"]» (wheel scrolled 2)
+[52-a] PRESS close the window «.chgwin button:has-text("✕"), .chgwin .x»
+[own3-a] PRESS line 1 to «locator('#sbBoard [data-bfld="ff:3.0.0.to"]').first()»
+[52-a] PRESS ⓘ «#eWeek button.dinfobtn[data-dayinfo="3"]»
+[own3-a] TYPE 0950
+[52-a] COUNT Thu 16 · ⓘ: Thursday · Jul 16 · 2 | ✕ | ✓ Published — APPROVED | 1 unpublished edit | AL VERSIONS COVERING THURSDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 0 | Squadron-wide | 0 | Aircrew tasked | 5 | Leave / downchit | 0 | Free all day | 5 | ISSUES ON THIS DAY | Nothing flagged — this day is clean ✓ | Close
+[own3-a] PRESS line 1 ld «locator('#sbBoard [data-bfld="ff:3.0.0.ld"]').first()»
+[52-a] PICTURE 52-4-DECIDES-info.png
+[own3-a] TYPE 1115
+[52-a] PRESS open the board «#eWeek [data-sbday="3"]»
+[own3-a] after Tab: to=09:50 ld=11:15 to=09:40 ld=11:05
+[52-a] COUNT Thu 16 · board: 1 pending + Publish AL1
+[52-a] PICTURE 52-4-DECIDES-board.png
+[52-a] PRESS Done «#sbDone»
+[52-a] PRESS page viewsched «#topnav [data-page="viewsched"]»
+[52-a] COUNT Thu 16 · View-only, issued: clock
+[52-a] PICTURE 52-4-DECIDES-view.png
+[52-a] CHOOSE #vWeek [data-vwork="3"] → "Working draft — not issued"
+[own3-a] KEY Tab 14 times, through: bombs | ff:3.0.0.cs | ff:3.0.0.msn | ff:3.0.0.rl | ff:3.0.0.br | ff:3.0.0.to | ff:3.0.0.ld | fr:3.0.0.1 | bombs | areacell | timecell | dl:3.0 | dr:3.0.0.role | dr:3.0.0.str
+[own3-a] then: to=09:50 ld=11:15 to=09:50 ld=11:15
+[own3-a] PICTURE own3-a-tabbed.png
+[own3-a] PRESS outside «#sbBoard :text("FLYING WAVES")»
+[52-a] COUNT Thu 16 · View-only, Working draft: 1 pending
+[52-a] PICTURE 52-4-DECIDES-draft.png
+[52-a] CHOOSE #vWeek [data-vwork="3"] → "Original — as issued"
+[own3-a] settled: to=09:50 ld=11:15 to=09:50 ld=11:15
+[own3-a] PRESS Done «#sbDone»
+[own3-a] week:  | HK | BFM | 09:50 | 11:15 | Osprey | A
+[own3-a] PICTURE own3-a-week.png
+[own3-b] --- new world own3-b, clock 2026-07-14T09:00:00+08:00
+[own3-b] PRESS into username «#luser»
+[own3-b] TYPE "ad"
+[own3-b] PRESS into password «#lpass»
+[own3-b] TYPE (hidden)
+[own3-b] PRESS Sign in «#loginForm button[type=submit]»
+[own3-b] signed in as ad: SABER · ADMIN
+[own3-b] PRESS squadron picker «#sqnMenuBtn»
+[own3-b] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[own3-b] picker now: 149 | TALON
+[own3-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[own3-b] PRESS open Thu 16 «#eWeek [data-sbday="3"]» (wheel scrolled 2)
+[own3-b] PRESS line 1 to «locator('#sbBoard [data-bfld="ff:3.0.0.to"]').first()»
+[own3-b] TYPE 0950
+[own3-b] PRESS line 1 ld «locator('#sbBoard [data-bfld="ff:3.0.0.ld"]').first()»
+[own3-b] TYPE 1115
+[own3-b] after Tab: to=09:50 ld=11:15 to=09:40 ld=11:05
+[own3-b] KEY Tab 14 times, through: bombs | ff:3.0.0.cs | ff:3.0.0.msn | ff:3.0.0.rl | ff:3.0.0.br | ff:3.0.0.to | ff:3.0.0.ld | fr:3.0.0.1 | bombs | areacell | timecell | dl:3.0 | dr:3.0.0.role | dr:3.0.0.str
+[own3-b] then: to=09:50 ld=11:15 to=09:50 ld=11:15
+[own3-b] PICTURE own3-b-tabbed.png
+[own3-b] PRESS outside «#sbBoard :text("FLYING WAVES")»
+[own3-b] PRESS line 1 to «locator('#sbBoard [data-bfld="ff:3.0.0.to"]').first()»
+[own3-b] PRESS straight into line 2 to «locator('#sbBoard [data-bfld="ff:3.0.0.to"]').nth(1)»
+[own3-b] line 2 box: to=10:00 ld=11:15 to=10:00 ld=11:15
+[own3-b] PRESS line 2 ld «locator('#sbBoard [data-bfld="ff:3.0.0.ld"]').nth(1)»
+[own3-b] then: to=10:00 ld=11:15 to=10:00 ld=11:15
+[own3-b] PRESS outside «#sbBoard :text("FLYING WAVES")»
+[own3-b] settled: to=10:00 ld=11:15 to=10:00 ld=11:15
+[own3-b] PRESS Done «#sbDone»
+[own3-b] week:  | HK | BFM | 10:00 | 11:15 | Osprey | A
+[own3-b] PICTURE own3-b-week.png
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[own2-b] --- new world own2-b, clock 2026-07-14T09:00:00+08:00
+[own2-b] PRESS into username «#luser»
+[own2-b] TYPE "ad"
+[own2-b] PRESS into password «#lpass»
+[own2-b] TYPE (hidden)
+[52-a] PRESS open Thu 16 «#eWeek [data-sbday="3"]»
+[own2-b] PRESS Sign in «#loginForm button[type=submit]»
+[52-a] PICTURE 52-4-dragging.png
+[own2-b] signed in as ad: SABER · ADMIN
+[own2-b] PRESS squadron picker «#sqnMenuBtn»
+[52-a] DRAG Kestrel from the crew list onto Osprey's seat
+[own2-b] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[52-a] PICTURE 52-4-kestrel-in3.png
+[52-a] seat: Kestrel | IP | , changed, waiting to go out as AL1 · note Kestrel removed [faded]
+[52-a] PRESS Done «#sbDone»
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[own2-b] picker now: 149 | TALON
+[own2-b] PRESS page inputs «#topnav [data-page="inputs"]»
+[52-a] COUNT Thu 16 · Edit Schedule heading: 2 pending
+[52-a] PRESS the count or clock «#eWeek .day[data-day="3"] [data-pendlist], #eWeek .day[data-day="3"] .dhead button:has(svg), #eWeek .day[data-day="3"] button:has(svg)»
+[52-a] COUNT Thu 16 · the window: ["⠿ | Changes · Thursday 16/7 | Published · 2 changes waiting to go out as AL1 | ✕ | All changes 8 | To go out · AL1 2 | Week | Mon | Tue | Wed | Thu | Fri | Sat | Sun | Waiting to go out as | AL1 | · 2 changes | HK BFM · #1 FCP | Hunter | 14/7 09:18 | Kestrel replaces Osprey | HK BFM · Times | Hunter | 14/7 09:16 | Take-off · 09:40 → 09:50 | Landing · 11:05 → 11:15 | Tap a change to go to it."]
+[52-a] PICTURE 52-4-DECIDES-list.png
+[52-a] PRESS close the window «.chgwin button:has-text("✕"), .chgwin .x»
+[own2-b] PRESS List «#inListBtn»
+[52-a] PRESS ⓘ «#eWeek button.dinfobtn[data-dayinfo="3"]»
+[own2-b] PRESS Gannet «#intbl .in-open:has-text("Gannet")»
+[52-a] COUNT Thu 16 · ⓘ: Thursday · Jul 16 · 2 | ✕ | ✓ Published — APPROVED | 2 unpublished edits | AL VERSIONS COVERING THURSDAY | No amendment has touched this day yet | WHAT THIS DAY IS TASKING | Waves | 1 | Formations | 1 | Aircraft lines | 2 | Sim rows | 0 | Duties | 1 | Ground items | 0 | Squadron-wide | 0 | Aircrew tasked | 5 | Leave / downchit | 0 | Free all day | 5 | ISSUES ON THIS DAY | Nothing flagged — this day is clean ✓ | Close
+[52-a] PICTURE 52-4-DECIDES-info.png
+[own2-b] CHOOSE #inpEditType → "Other"
+[own2-b] PRESS Unavailable «[data-testid="inpEdit-goes-u"]»
+[52-a] PRESS open the board «#eWeek [data-sbday="3"]»
+[52-a] COUNT Thu 16 · board: 2 pending + Publish AL1
+[52-a] PICTURE 52-4-DECIDES-board.png
+[own2-b] PRESS Save «#inpEditSave»
+[52-a] PRESS Done «#sbDone»
+[own2-b] PRESS Gannet «#intbl .in-open:has-text("Gannet")»
+[52-a] PRESS page viewsched «#topnav [data-page="viewsched"]»
+[52-a] COUNT Thu 16 · View-only, issued: clock
+[own2-b] PRESS Ground Programme «[data-testid="inpEdit-goes-g"]»
+[52-a] PICTURE 52-4-DECIDES-view.png
+[52-a] CHOOSE #vWeek [data-vwork="3"] → "Working draft — not issued"
+[52-a] COUNT Thu 16 · View-only, Working draft: 2 pending
+[52-a] PICTURE 52-4-DECIDES-draft.png
+[own2-b] PICTURE own2b-undo.png
+[own2-b] UNDO → "Undid: Gannet’s Other" (111 ms)
+[52-a] CHOOSE #vWeek [data-vwork="3"] → "Original — as issued"
+[52-a] PRESS squadron picker «#sqnMenuBtn»
+[own2-b] after Undo: kind Appointment · place (no place shown)
+[own2-b] PRESS Cancel «#inpEditCancel»
+[own2-b] PRESS Gannet «#intbl .in-open:has-text("Gannet")»
+[52-a] PRESS PICK 142 «#sqnMenu .sqm-row:has-text("142")»
+[own2-b] CHOOSE #inpEditType → "Other"
+[own2-b] PRESS Save «#inpEditSave»
+[52-a] picker now: 142 | TALON
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[own2-b] PRESS Gannet «#intbl .in-open:has-text("Gannet")»
+[own2-b] PRESS Unavailable «[data-testid="inpEdit-goes-u"]»
+[52-a] PICTURE 52-4-thu142.png
+[52-a] 142 Thu: Thursday | Jul 16 | ORIG | 4 X 4 | Live working copy | ▾ | i | Templates | Unpublish | SIGNED | ORIG | CUR CKAce | SKED  · numbers in the week 0
+[own2-b] PRESS Save «#inpEditSave»
+[own2-b] PRESS Gannet «#intbl .in-open:has-text("Gannet")»
+[own2-b] PRESS into Title «#inpEditOwnTitle»
+[own2-b] TYPE "Fitting"
+[own2-b] PRESS into Remarks «#inpEditRmk»
+[own2-b] TYPE "Bring kit"
+[own2-b] PICTURE own2b-undo2.png
+[own2-b] UNDO → "Undid: Gannet’s Other" (93 ms)
+[own2-b] after Undo: kind Other · place Ground Programme · title Fitting · remarks Bring kit
+[own2-b] PRESS Save «#inpEditSave»
+[own2-b] PICTURE own2b-saved-a.png
+[own2-b] PICTURE own2b-saved.png
+[own2-b] LIST ["Gannet\t14 Jul 14:00–15:00 | Fitting | OTHER\tLATEBring kit\tnow","Heron\t17 Jul\t\tLL\tLocal leave till 17 Jul\t24 Jun 26\tNo document"]
+[own2-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[own2-b] TUE ground: . | NAME | START | END | PEOPLE | RMKS | FITTING | OTHER | 14:00 | 15:00 | Gannet | O | + ADD | LATE | Bring kit | SCHEDULER NOTES | MAKE PUBLIC | ⠿ | PERSONAL IN · unavailable:  | Nil
+[own2-b] PRESS squadron picker «#sqnMenuBtn»
+[own2-b] PRESS PICK 142 «#sqnMenu .sqm-row:has-text("142")»
+[own2-b] picker now: 142 | TALON
+[own2-b] PRESS page inputs «#topnav [data-page="inputs"]»
+[own2-b] Gannet on 142: false
+[52-b] --- new world 52-b, clock 2026-07-14T09:00:00+08:00
+[52-b] PRESS into username «#luser»
+[52-b] TYPE "ad"
+[52-b] PRESS into password «#lpass»
+[52-b] TYPE (hidden)
+[52-b] PRESS Sign in «#loginForm button[type=submit]»
+[52-a] RELOAD
+[52-a] PRESS into username «#luser»
+[52-b] signed in as ad: SABER · ADMIN
+[52-b] PRESS squadron picker «#sqnMenuBtn»
+[52-a] TYPE "ad2"
+[52-a] PRESS into password «#lpass»
+[52-a] TYPE (hidden)
+[52-b] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[52-a] PRESS Sign in «#loginForm button[type=submit]»
+[52-b] picker now: 149 | TALON
+[52-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[52-a] signed in as ad2: HUNTER · ADMIN
+[52-a] PRESS squadron picker «#sqnMenuBtn»
+[52-a] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[52-b] PRESS open Thu 16 «#eWeek [data-sbday="3"]» (wheel scrolled 2)
+[52-a] picker now: 149 | TALON
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[52-b] offered CUR CK ["Condor","Falcon","Gannet","Harrier","Heron","Kestrel","Merlin","Osprey","Raven","Shrike"]
+[52-b] CHOOSE #schedBoard [data-sign="cur"][data-signday="3"], #schedBoard [data-sign="cur"] → "Condor"
+[52-b] offered sked ["Kestrel","Saber · 142"]
+[52-b] CHOOSE #schedBoard [data-sign="sked"][data-signday="3"], #schedBoard [data-sign="sked"] → "Kestrel"
+[52-b] offered plan ["Kestrel","Saber · 142"]
+[52-b] CHOOSE #schedBoard [data-sign="plan"][data-signday="3"], #schedBoard [data-sign="plan"] → "Kestrel"
+[52-a] PRESS the count «#eWeek .day[data-day="1"] [data-pendlist]»
+[52-b] offered appr ["Kestrel","Saber · 142"]
+[52-b] CHOOSE #schedBoard [data-sign="appr"][data-signday="3"], #schedBoard [data-sign="appr"] → "Kestrel"
+[52-a] RELOADED tue: 2 pending ·  | AL1 | · 2 changes | SDO | Hunter | 14/7 09:16 | Kestrel taken off | SDO · extras | Hunter | 14/7 09:15 | Osprey added | Tap a change to go to it.
+[52-a] PICTURE 52-r-tue.png
+[52-a] PRESS close «.chgwin .x, .chgwin button:has-text("✕")»
+[52-b] SIGNED Thu 16 by Condor / Kestrel / Kestrel / Kestrel
+[52-b] PRESS Publish «#schedBoard [data-beak="3"]»
+[52-a] PRESS the count «#eWeek .day[data-day="2"] [data-pendlist]» (wheel scrolled 1)
+[52-b] after publish: ORIG · note Thursday published and approved
+[52-b] PRESS HK to «locator('#sbBoard [data-bfld="ff:3.0.0.to"]').first()»
+[52-b] TYPE 0950
+[52-a] RELOADED wed: 1 pending ·  | AL1 | · 1 change | Condor · LL | Hunter | 14/7 09:14 | his own now, 08:00–12:00 | Tap a change to go to it.
+[52-b] PRESS HK ld «locator('#sbBoard [data-bfld="ff:3.0.0.ld"]').first()»
+[52-a] PICTURE 52-r-wed.png
+[52-a] PRESS close «.chgwin .x, .chgwin button:has-text("✕")»
+[52-b] TYPE 1115
+[52-b] PRESS outside «#sbBoard :text("FLYING WAVES")»
+[52-a] PRESS the count «#eWeek .day[data-day="3"] [data-pendlist]»
+[52-a] RELOADED thu: 2 pending ·  | AL1 | · 2 changes | HK BFM · #1 FCP | Hunter | 14/7 09:18 | Kestrel replaces Osprey | HK BFM · Times | Hunter | 14/7 09:16 | Take-off · 09:40 → 09:50 | Landing · 11:05 → 11:15 | Tap a change to go to it.
+[52-a] PICTURE 52-r-thu.png
+[52-a] PRESS close «.chgwin .x, .chgwin button:has-text("✕")»
+[52-b] DRAG Kestrel onto Osprey's seat
+[52-a] Condor row:  | NAME | START | END | PEOPLE | RMKS | LL | C | Osprey | A | LATE | till 15 Jul | LL | C | Gannet | O | LATE | till 15 Jul | LL | 08:00 | 12:00 | C | Condor | O | LATE | till 15 Jul
+[52-a] PRESS page logic «#topnav [data-page="logic"]»
+[52-b] seat Kestrel | IP | , changed, waiting to go out as AL1
+[52-b] PRESS Done «#sbDone»
+[52-b] PRESS the count «#eWeek .day[data-day="3"] [data-pendlist]»
+[52-a] 149 brief Brief before take-off | 2h20 | Set
+[52-a] PRESS squadron picker «#sqnMenuBtn»
+[52-b] AGAIN:  | AL1 | · 2 changes | HK BFM · #1 FCP | Saber | 14/7 09:00 | Kestrel replaces Osprey | HK BFM · Times | Saber | 14/7 09:00 | Take-off · 09:40 → 09:50 | Landing · 11:05 → 11:15 | Tap a change to go to it.
+[52-b] PICTURE 52-4-second-world.png
+[52-b] ALL CHANGES: 
+[52-b] PRESS All changes «.chgwin .win-tab:has-text("All changes")»
+[52-a] PRESS PICK 142 «#sqnMenu .sqm-row:has-text("142")»
+[52-b]  | Item | Who | ▾ | Flying · HK BFM · 3 | 09:00 | #1 FCPOsprey → Kestrel | Saber · 14/7 09:00 | Land11:05 → 11:15 | Saber · 14/7 09:00 | Take-off09:40 → 09:50 | Saber · 14/7 09:00 | ▾ | The day · 5 | 09:00 | Published — the Original | Saber · 14/7 09:00 | Signed · APPROVED BY · Kestrel | Saber · 14/7 09:00 | Signed · PLANNED BY · Kestrel | Saber · 14/7 09:00 | Signed · SKED CK · Kestrel | Saber · 14/7 09:00 | Signed · CUR CK · Condor | Saber · 14/7 09:00 | Tap a change to go to it — the window stays open.
+[52-b] PICTURE 52-4-second-allchanges.png
+[52-a] picker now: 142 | TALON
+[52-a] 142 brief Brief before take-off | 2h20 | Set
+[52-a] PRESS page editsched «#topnav [data-page="editsched"]»
+[52-a] PICTURE 52-r-142.png
+[52-a] 142 numbers in the week: 0
+[own5-b] --- new world own5-b, clock 2026-07-14T09:00:00+08:00
+[own4-b] --- new world own4-b, clock 2026-07-14T09:00:00+08:00
+[own5-b] PRESS into username «#luser»
+[own4-b] PRESS into username «#luser»
+[own5-b] TYPE "ad"
+[own4-b] TYPE "ad"
+[own5-b] PRESS into password «#lpass»
+[own4-b] PRESS into password «#lpass»
+[own5-b] TYPE (hidden)
+[own4-b] TYPE (hidden)
+[own5-b] PRESS Sign in «#loginForm button[type=submit]»
+[own4-b] PRESS Sign in «#loginForm button[type=submit]»
+[own5-b] signed in as ad: SABER · ADMIN
+[own4-b] signed in as ad: SABER · ADMIN
+[own5-b] PRESS squadron picker «#sqnMenuBtn»
+[own4-b] PRESS squadron picker «#sqnMenuBtn»
+[own5-b] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[own4-b] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[own5-b] picker now: 149 | TALON
+[own4-b] picker now: 149 | TALON
+[own5-b] PRESS page leavewar «#topnav [data-page="leavewar"]»
+[own4-b] PRESS page inputs «#topnav [data-page="inputs"]»
+[own4-b] PRESS List «#inListBtn»
+[own5-b] PRESS JUL «[data-testid="month-JUL"]»
+[own4-b] PRESS + Input «#inNew»
+[own4-b] CHOOSE #inpEditType → "LL"
+[own4-b] PRESS Several people «[data-testid="pp-several"]»
+[own5-b] DRAG «[data-testid="cell-con9-2026-07-16"]» to «[data-testid="cell-con9-2026-07-17"]»
+[own4-b] PRESS osp9 «#inpEditPop [data-person="osp9"], #inpEditPop [data-pid="osp9"], #inpEditPop button:has-text("Osprey")»
+[own5-b] PRESS LL «[data-testid="sel-LL"]»
+[own4-b] PRESS con9 «#inpEditPop [data-person="con9"], #inpEditPop [data-pid="con9"], #inpEditPop button:has-text("Condor")»
+[own4-b] PRESS gan9 «#inpEditPop [data-person="gan9"], #inpEditPop [data-pid="gan9"], #inpEditPop button:has-text("Gannet")»
+[own5-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[own4-b] PRESS Wed 15 «[data-testid="inpEdCal-day-2026-07-15"]» (wheel scrolled 1)
+[own4-b] PRESS Add «#inpEditSave»
+[own4-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[own5-b] PRESS open Fri 17 «#eWeek [data-sbday="4"]» (wheel scrolled 3)
+[own5-b] offered CUR CK ["Condor","Falcon","Gannet","Harrier","Heron","Kestrel","Merlin","Osprey","Raven","Shrike"]
+[own5-b] CHOOSE #schedBoard [data-sign="cur"][data-signday="4"], #schedBoard [data-sign="cur"] → "Condor"
+[own4-b] before: LL | C | Osprey | A | LATE | till 15 Jul // LL | C | Condor | O | LATE | till 15 Jul // LL | C | Gannet | O | LATE | till 15 Jul
+[own5-b] offered sked ["Kestrel","Saber · 142"]
+[own5-b] CHOOSE #schedBoard [data-sign="sked"][data-signday="4"], #schedBoard [data-sign="sked"] → "Kestrel"
+[own4-b] PRESS START «#eWeek .day[data-day="2"] [data-inprow]:has([data-person="con9"]) .t-s» (wheel scrolled 2)
+[own5-b] offered plan ["Kestrel","Saber · 142"]
+[own5-b] CHOOSE #schedBoard [data-sign="plan"][data-signday="4"], #schedBoard [data-sign="plan"] → "Kestrel"
+[own5-b] offered appr ["Kestrel","Saber · 142"]
+[own5-b] CHOOSE #schedBoard [data-sign="appr"][data-signday="4"], #schedBoard [data-sign="appr"] → "Kestrel"
+[own4-b] PRESS END «#eWeek .day[data-day="2"] [data-inprow]:has([data-person="con9"]) .t-e»
+[own5-b] SIGNED Fri 17 by Condor / Kestrel / Kestrel / Kestrel
+[own5-b] PRESS Publish «#schedBoard [data-beak="4"]»
+[own4-b] PRESS outside «#eWeek .day[data-day="2"] :text("UNAVAILABLE")»
+[own4-b] his own hours: LL | C | Osprey | A | LATE | till 15 Jul // LL | 08:00 | 12:00 | C | Condor | O | LATE | till 15 Jul // LL | C | Gannet | O | LATE | till 15 Jul
+[own5-b] after publish: ORIG · note Friday published and approved
+[own5-b] PRESS Done «#sbDone»
+[own4-b] PICTURE own4-before.png
+[own5-b] PRESS page inputs «#topnav [data-page="inputs"]»
+[own4-b] RELOAD
+[own5-b] PRESS List «#inListBtn»
+[own5-b] PRESS Condor «#intbl [data-iid]:has-text("Condor") .in-open»
+[own4-b] PRESS into username «#luser»
+[own4-b] TYPE "ad"
+[own5-b] PRESS Thu 16 «[data-testid="inpEdCal-day-2026-07-16"]»
+[own4-b] PRESS into password «#lpass»
+[own4-b] TYPE (hidden)
+[own5-b] PRESS Thu 16 again «[data-testid="inpEdCal-day-2026-07-16"]»
+[own4-b] PRESS Sign in «#loginForm button[type=submit]»
+[own5-b] PRESS Save «#inpEditSave»
+[own4-b] signed in as ad: SABER · ADMIN
+[own5-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[own4-b] PRESS squadron picker «#sqnMenuBtn»
+[own4-b] PRESS PICK 149 «#sqnMenu .sqm-row:has-text("149")»
+[own5-b] PRESS the count «#eWeek .day[data-day="4"] [data-pendlist]»
+[own5-b] after Saber:  | AL1 | · 1 change | Condor · LL | Saber | 14/7 09:00 | no longer on this day
+[own4-b] picker now: 149 | TALON
+[own5-b] PICTURE own5-after-Saber.png
+[own5-b] PRESS close «.chgwin .x, .chgwin button:has-text("✕")»
+[own4-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[own5-b] PRESS Logout «#logout»
+[own4-b] after the reload: LL | C | Osprey | A | LATE | till 15 Jul // LL | C | Gannet | O | LATE | till 15 Jul // LL | 08:00 | 12:00 | C | Condor | O | LATE | till 15 Jul
+[own5-b] PRESS into username «#luser»
+[own5-b] TYPE "ad9"
+[own4-b] PICTURE own4-after.png
+[own5-b] PRESS into password «#lpass»
+[own5-b] TYPE (hidden)
+[own5-b] PRESS Sign in «#loginForm button[type=submit]»
+[own5-b] signed in as ad9: KESTREL · ADMIN
+[own5-b] PRESS page leavewar «#topnav [data-page="leavewar"]»
+[own5-b] PRESS JUL «[data-testid="month-JUL"]»
+[own5-b] PRESS Condor Thu 16 «[data-testid="cell-con9-2026-07-16"]» (wheel scrolled 1)
+[own5-b] PRESS Delete «[data-testid="bid-delete"], [data-testid="bid-del"], button:has-text("Delete")»
+[own5-b] cell now «»
+[own5-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[own5-b] PRESS the count «#eWeek .day[data-day="4"] [data-pendlist]» (wheel scrolled 3)
+[own5-b] after Kestrel:  | AL1 | · 1 change | Condor · LL | Saber | 14/7 09:00 | deleted
+[own5-b] PICTURE own5-after-Kestrel.png
+[own5-b] PRESS close «.chgwin .x, .chgwin button:has-text("✕")»
+[own5-b] PRESS page editsched «#topnav [data-page="editsched"]»
+[own5-b] PRESS the count «#eWeek .day[data-day="4"] [data-pendlist]»
+[own5-b] PRESS All changes «.chgwin .win-tab:has-text("All changes")»
+[own5-b] all changes after Kestrel:  | Item | Who | ▾ | Input · Condor · LL · 2 | 09:00 | LL · dates 16 Jul–17 Jul → 16 Jul | Saber · 14/7 09:00 | LL approved on the Leave War · 16 Jul–17 Jul | Saber · 14/7 09:00 | ▾ | The day · 5 | 09:00 | Published — the Original | Saber · 14/7 09:00 | Signed · APPROVED BY · Kestrel | Saber · 14/7 09:00 | Signed · PLANNED BY · Kestrel | Saber · 14/7 09:00 | Signed · SKED CK · Kestrel | Saber · 14/7 09:00 | Signed · CUR CK · Condor | Saber · 14/7 09:00
+[own5-b] PICTURE own5-all-changes-after-Kestrel.png
+[own5-b] PRESS close «.chgwin .x, .chgwin button:has-text("✕")»
