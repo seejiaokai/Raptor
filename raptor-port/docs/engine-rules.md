@@ -3035,6 +3035,11 @@ were `FS`/`HS` until the 28 Aug 26 rename.
   is what happened: a later amendment or EOD that takes a man off a past day takes that day’s OIL away
   (confirmed by him), and an issued EOD is the final word on the day. It superseded the 11 Sep "lock earned
   OIL on an already-worked day" lean (backlog item `[OIL]`, archived 24 Sep 26); there is no lock to build.
+- **A holiday declared or taken away on a published day waits for an amendment, whoever is on it** (D2, D43, D142; the look-back's
+  R1-1, 28 Dec 26). A day's OIL key says whether the day can earn at all (`oilev.ts oilEvidenceKey`: `no` where the decisions would
+  stand). Without it a day whose whole work was an ALL / ALL AVAIL puck keyed the same as an earning day with nothing decided, so it
+  read 0 pending and the crew's OIL never followed. The four names over the day do not fall for the people behind the puck alone,
+  as before: the crowd is still the key's last field, cut from what a signature holds. Pinned by `src/engine/oilholidaycrowd.test.ts`.
 - **A published day keeps the Logic values its OIL was worked out from** (owner, D592 (4), 5 Oct 26 —
   `[OIL-WORK-START]`; D48, D142; confirmed for all three, as built, by D2044, 14 Nov 26 — D2014 had asked whether the
   full-day line should wait for the next amendment on the untrue premise that it moved published OIL at once). Three Logic values enter the arithmetic: the nominal report lead (read only where a

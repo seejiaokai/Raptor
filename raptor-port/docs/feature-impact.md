@@ -639,7 +639,9 @@ one holding him on a day to come — on screen or not — refuses the whole dele
 every day BEFORE the cutoff, and every published version (a record — never rewritten), so a past published day never
 reads pending for the delete (`publish.ts peopleAttrsNow` — his issued attributes) and ALL AVAIL counts him there by date.
 **What must never bring him back:** a version loaded or a plan switched onto a day from the cutoff, and an Undo step
-(`undo/timeline.ts deadRefusal` — passed over, and said). A new surface that lists people must skip `deleted` (the
+(`undo/timeline.ts deadRefusal` — passed over, and said), and an OIL award on a day from the cutoff (D4491: a NEW door that gives
+OIL asks `leavewar/state/store.ts deletedAwardWhy`, and the save check `state/perms.ts deletedAwardViolation` stands behind it; one
+answer to "was he deleted by that day", `engine/people.ts deletedOn`). A new surface that lists people must skip `deleted` (the
 roster filters already do, since `archived` rides the mark).
 
 **Every flow ends by repainting through `notify()` (or the board lane).** State
