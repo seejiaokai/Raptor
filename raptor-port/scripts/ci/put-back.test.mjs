@@ -68,8 +68,8 @@ test('a merge of notes alone, a squash, and a commit that is not a whole id are 
   refuses(/usage/, {}, p => p.merge.slice(0, 9)); refuses(/usage/, {}, () => undefined)
   refuses(/is not here/, {}, () => 'a'.repeat(40))
 })
-test('a merge that also changed the chats\' own hooks or settings is refused: they would stay, and may call on what goes', () => {
-  for (const f of ['.claude/hooks/guard.mjs', '.claude/settings.json']) refuses(/how chats work/, { change: p => { p.write('raptor-port/scripts/lib.mjs', 'x'); p.write(f, 'x') } })
+test('a merge that also changed code that counts as a note is refused: it would stay, and may call on what goes', () => {
+  for (const f of ['.claude/hooks/guard.mjs', '.claude/settings.json', '.github/workflows/docs-guard.yml', 'raptor-port/scripts/docsize.mjs', 'raptor-port/scripts/backlog-archive.mjs', 'raptor-port/scripts/records-merge.mjs']) refuses(/counts as a note/, { change: p => { p.write('raptor-port/scripts/lib.mjs', 'x'); p.write(f, 'x') } })
 })
 test('a copy laid down without some folders, as the chats\' are, is put back whole', () => project(p => {
   p.git('sparse-checkout', 'set', '--no-cone', '/*', '!/raptor-port/docs/img/')
@@ -77,7 +77,21 @@ test('a copy laid down without some folders, as the chats\' are, is put back who
   putBack(p.merge, p.dir)
   assert.equal(p.git('diff', '--cached', '--name-only', p.before), 'HANDOFF.md')
 }, { change: p => { p.write('raptor-port/docs/img/new.png', 'a picture'); p.write('raptor-port/docs/img/old.png', 'changed'); p.write('raptor-port/src/a.ts', 'new a'); p.write('HANDOFF.md', 'new notes') } }))
+test('later work standing where a file would go back, and kept out of sight by git, is refused and stays as it is', () => {
+  const kept = (f, hide, change) => project(p => {
+    hide(p); p.write(f, 'somebody\'s later work')
+    const staged = p.git('ls-files', '-s')
+    assert.throws(() => putBack(p.merge, p.dir), /uncommitted|stands where/, f)
+    assert.equal(p.read(f), 'somebody\'s later work'); assert.equal(p.git('ls-files', '-s'), staged)
+  }, { change })
+  const gone = 'raptor-port/src/gone.ts', ignored = f => p => p.write('.git/info/exclude', f)
+  kept(gone, p => p.git('config', 'status.showUntrackedFiles', 'no')); kept(gone, ignored('gone.ts'))
+  // a file where its folder was, and a folder where it was
+  const alone = p => { p.git('checkout', '-q', 'main'); p.write('raptor-port/src/dir/x.ts', 'x'); p.before = p.save('a folder of one'); p.git('checkout', '-q', '-B', 'job'); p.git('rm', '-q', 'raptor-port/src/dir/x.ts') }
+  kept('raptor-port/src/dir', ignored('dir'), alone); kept(gone + '/in.txt', ignored('in.txt'))
+})
 test('uncommitted work, and a branch without the merge, are refused', () => {
   project(p => { p.write('raptor-port/src/a.ts', 'half done'); assert.throws(() => putBack(p.merge, p.dir), /uncommitted/); assert.equal(p.read('raptor-port/src/a.ts'), 'half done') })
+  project(p => { p.git('config', 'status.showUntrackedFiles', 'no'); p.write('raptor-port/src/mine.ts', 'mine'); assert.throws(() => putBack(p.merge, p.dir), /uncommitted/) })
   project(p => { p.git('checkout', '-q', p.before); assert.throws(() => putBack(p.merge, p.dir), /not in this branch/); assert.equal(p.read('raptor-port/src/a.ts'), 'old a') })
 })
