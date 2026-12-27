@@ -34,7 +34,7 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 **Two years of data: Works.** Opening a week took 0.15 seconds (0.14 when nearly empty). Only the word search slowed, from 0.14 to 0.69. As many looks as 60 people make, all from one account, brought no "slow down".
 *So when we build it:* load only what the screen needs. Search recent months first.
 
-**A count of what is new ("3 new"): Works in this way.** This is out of TALON until you ask for it. TALON would save one small line for each change, and remember for each person how far they have looked.
+**A count of what is new ("3 new"): Works in this way.** This is out of TALON until you ask for it. TALON would save one small line for each change, and remember for each person what they last marked as seen.
 - **Saving gets slower:** 0.59 seconds, against 0.35 without it.
 - **Opening a week does not:** 0.16 seconds, even with 3,000 changes waiting. The count was ready after 1.55 seconds. You felt no difference between 1,000 and 3,000.
 - **Nearly all of that is fetching.** Counting took almost no time. The full comparing was not part of this test.
@@ -42,7 +42,7 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 - **Two moves over the same days at the same moment** took up to 5.7 seconds. With both saves naming the days in the same order, usually 1.4.
 *So when we build it (only after TALON is on the database, and on your word; D4585, D4630):* save the line together with the change, in the same save. Show the week first, the count when it comes. Count each day by its own number, which only one save can take, not by Microsoft's running number. Always save in one fixed order; that helps with or without "new".
 
-**Who may do what, and adding a new person: Works in this way.** An account that may only look was refused when it changed something. One button in TALON gave a person that right; to press it, a TALON admin needs an extra Microsoft right, which IT may refuse. IT says its basic right already allows almost everything.
+**Who may do what, and adding a new person: Works in this way.** An account that may only look was refused when it changed something. On 27 December a person Microsoft's database had never seen could read the data at the first sign-in, only by being in a Microsoft group; nobody pressed anything. That person signed in on Microsoft's own page, not through TALON's link. One button in TALON gave a person that right; to press it, a TALON admin needs an extra Microsoft right, which IT may refuse. IT says its basic right already allows almost everything.
 *So when we build it:* TALON checks every rule at every save, against the person's rights then. Microsoft can lock whole tables or single columns, not "this day is published". Keeping squadrons apart is TALON's job (D2209). A refused change leaves the screen, with TALON's own words. Licences stay with IT.
 
 **Signing in and out: Works in this way.** Only Sign out in Microsoft's purple bar signed you out. After Microsoft's general sign-out page, TALON still opened without asking.
@@ -149,8 +149,8 @@ One account seems held to about one message a second. In small groups at a stead
 - Phone alerts are Teams messages from one account named TALON: text with a link, questions answered in TALON. Each person gets their own bell lines, and a short message when a day of his squadron is published or amended. No group chat. Each person's chat is opened once and kept (D4603).
 - Every kind of notification has a fixed answer to who gets it, such as management or schedulers only; each person can mute it in Teams, or in Teams and the bell, except the few that need them to act (D4604).
 
-**Yours to decide later.** Nothing to answer now: each comes to you with an example, and with a drawing where it is about a screen.
-1. When an admin adds a new person: how that person also gets their right at Microsoft. My suggestion: members get it from the same Microsoft group that lets them open TALON, and the few admins are put in a second group. If IT refuses, only TALON checks who may do what. The brand-new member test comes first.
+**Yours to decide.** Number 1 is ready for you now, and is asked in the chat. The others come later, each with an example, and with a drawing where it is about a screen.
+1. When an admin adds a new person: how that person also gets their right at Microsoft. My suggestion: members get it from the same Microsoft group that lets them open TALON, and the few admins are put in a second group. If IT refuses, only TALON checks who may do what. The part for members worked on 27 December with a brand-new person.
 2. Who may switch a kind of Teams message off for a whole squadron. My suggestion: master admins.
 3. The schedule on a wall screen all day: which account it is signed in with, who may start it, and whether it shows the published schedule or the working copy. My suggestion for the account: one that may only look.
 
@@ -161,4 +161,4 @@ One account seems held to about one message a second. In small groups at a stead
 - **Teams:** a link to the exact question, sending to many different people (all went to two test people), a kept chat that stops working, Android, the job switched off for a while (a message saved then is not expected to go later).
 - **The count of what is new:** two years of lines (about 177,000 for one squadron), a phone, two people on two PCs saving at the same moment.
 - **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
-- **Also:** someone Microsoft's database has never seen, 60 real people at once, editing on a phone, and the workplace's real rights, limits and speed.
+- **Also:** a new person who opens TALON's own link first, a person taken out of the Microsoft group, 60 real people at once, editing on a phone, and the workplace's real rights, limits and speed.
