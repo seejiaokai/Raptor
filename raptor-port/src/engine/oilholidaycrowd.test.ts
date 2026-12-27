@@ -125,6 +125,20 @@ it('D44 — a crowd that changed as well is still one pending change, and it sta
   expect(kinds()).toEqual([])
 })
 
+/* the crowd is read off the end of the day's mark (publish.ts dayPendingItems), so a working day's mark must keep it there: else
+   a crowd that moved by itself is folded into any other change waiting on the day, and nobody is told of it */
+it('D44 — on a working day a crowd that moved by itself keeps its own line beside another change', () => {
+  let crowd = CREW
+  publishWith([duty('allavail'), duty('stiff', { prog: 'Range' })], () => crowd)
+  DAYS[WED].ground[1].prog = 'Admin'
+  const other = kinds()
+  expect(other).toHaveLength(1)
+  expect(other).not.toContain('oil')
+  crowd = ['bane']
+  expect(kinds().filter(k => k === 'oil'), 'the crowd says so itself').toHaveLength(1)
+  expect(kinds()).toHaveLength(2)
+})
+
 it('a crowd beside a named person reads one change, not two', () => {
   publishWith([duty('allavail'), duty('stiff', { prog: 'Range' })])
   setDayEvent(ISO, 0, 'PH')
