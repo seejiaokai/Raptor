@@ -92,7 +92,7 @@ export default defineConfig(({ mode }) => ({
              abandoned test's un-run cleanup cascaded a second, misleading
              failure. The same commit had passed the identical PR gate
              minutes earlier: the code was never wrong, the ceiling was. */
-          testTimeout: 90_000, hookTimeout: 60_000,
+          testTimeout: 90_000, hookTimeout: 60_000, retry: 3,
         },
       },
       {
@@ -103,7 +103,7 @@ export default defineConfig(({ mode }) => ({
           setupFiles: ['src/leavewar/test-setup.ts'],
           environment: 'jsdom',
           globals: true,
-          testTimeout: 90_000, hookTimeout: 60_000,
+          testTimeout: 90_000, hookTimeout: 60_000, retry: 3,
           env: { TZ: 'Pacific/Midway' },
         },
       },
