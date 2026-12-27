@@ -11941,7 +11941,8 @@ own rows are unchanged.
   a tap on either switches his OIL for the shift. His cancelled SPARE row wears none and a tap on it takes nothing away, as
   on any flying line where he sits on two rows, one cancelled. Built 28 Dec 26: `ui/oilmode.ts oilItemOfKey`,
   `oilev.ts spanDefault`; pinned by `ui/oilseatrow.test.tsx`. Two taps put back what stood, a credit given by hand on
-  the SPARE included, so it is still there once he leaves MAIN: `ui/oilkeepcredit.test.tsx`.) Green now means "this
+  the SPARE included, so it is still there once he leaves MAIN: `ui/oilkeepcredit.test.tsx`. The line's own switch counts him
+  once too (`oilev.ts itemState`): with him alone on the shift, one press on its name takes his OIL off.) Green now means "this
   row counted towards his day", which is what the mode already says when a puck is
   tapped off. The owner asked for this on being shown an ⓘ row wearing a bar: *"I
   thought the green should show for individual pucks on individual events?"* The
@@ -13706,7 +13707,9 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   day's window, D1548 — `Matrix.tsx openHeld`, its one entry's id passed as `heldEntry`) opens on that entry's days in a row
   within the period (`store.ts heldRunAt`, a run of `kind: 'held'` with no records of the war's own): its dates in the title,
   its days marked, "All <n> days" (picked) or the day tapped in place of "Pick a range". On "All", Grant OIL gives one award
-  on each day, one reason for all (`grantOilDays`, as the drag window does, D1394 — awards add up, D82); CSE, OD and the ⋯'s
+  on each day, one reason for all (`grantOilDays`, as the drag window does, D1394 — awards add up, D82), and so it does over a
+  range picked on a one-day window (D335; built 28 Dec 26, until then the day tapped alone got it: `rangegrantoil.test.tsx`);
+  on a leave placed on the war "All" is for Approve, Refuse, Move and Delete, and Grant OIL gives the day tapped; CSE, OD and the ⋯'s
   filings file over every day; a leave button, where the war takes leave over the entry (an OD, a course, an Other), places
   it on every day; the grey date after Remarks reads the entry's last day. On the day tapped, everything is as on a one-day
   held window. The entry itself is the Inputs page's (D1548): no Approve, Refuse, Move or Delete on either choice. A day

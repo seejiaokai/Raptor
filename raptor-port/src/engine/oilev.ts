@@ -329,11 +329,13 @@ export function itemState(day: any, ev: OilEvidence, item: string): 'on' | 'off'
   if (mark === 1) return 'on'
   let on = 0, off = 0
   const work = oilDayWork(day, ev)
+  /* BY THE PERSON, NOT BY THE ROW (the look-back's OIL walk, 28 Dec 26 — D4497): somebody on both MAIN and SPARE of one
+     shift is one event, and he earns (spanDefault). Counted twice he read as one on and one off, so with him alone on
+     the line its name said "part", and the press meant to stop his OIL forced the whole line on instead. */
   for (const person of Object.keys(work)) {
-    for (const w of work[person]) {
-      if (String(w.item || '') !== item) continue
-      if (w.dflt === false) off++; else on++
-    }
+    const spans = work[person].filter(w => String(w.item || '') === item)
+    if (!spans.length) continue
+    if (spans.some(w => w.dflt !== false)) on++; else off++
   }
   if (off && on) return 'mixed'
   if (off) return 'off'

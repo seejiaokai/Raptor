@@ -474,9 +474,11 @@ export function BidPicker({
   const grantOil = () => {
     if (!flushWords()) return   // the words first, so one Undo takes the award and leaves them (the narrow read's N2)
     /* ON "ALL" OVER AN ENTRY FILED ON THE INPUTS PAGE (his D1565): one grant on each of its days, one reason for all, as
-       the drag window grants (D1394) — awards add up (D82); the day tapped keeps the one-day panel's own award */
+       the drag window grants (D1394) — awards add up (D82); the day tapped keeps the one-day panel's own award.
+       …AND OVER A RANGE PICKED (D335: it widens what the sheet acts on, as a drag across those days does; the look-back's
+       OIL walk, 28 Dec 26): the press gave the day tapped alone and closed without a word. Pinned by rangegrantoil.test.tsx */
     const w = wholeNow()
-    if (w && w.kind === 'held') {
+    if (span || (w && w.kind === 'held')) {
       const n = oilDays.trim() ? oilN : 1   // a blank box is a day, as the one-day panel and the drag window read it
       if (!Number.isFinite(n)) { setOilErr('Type how many days'); return }
       const answer = grantOilDays(cellsOf(w), n, { note: oilNote, givenBy: oilGiven })

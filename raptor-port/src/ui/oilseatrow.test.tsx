@@ -16,7 +16,8 @@ import { sbSlot } from '../ui/board-html'
 import { slotCell, withDaySnap } from '../ui/html'
 import { rowItemKey } from '../engine/oil'
 import { dayApproved, dayCurVer, setDayApproved, setSign } from '../engine/publish'
-import { oilDayFigures, oilEligible, toggleOilPerson } from '../ui/oilmode'
+import { itemState, oilEvidence } from '../engine/oilev'
+import { oilDayFigures, oilEligible, toggleOilItem, toggleOilPerson } from '../ui/oilmode'
 
 useMsqWorld()
 
@@ -161,4 +162,26 @@ it('no OIL address can never earn, even beside a row with no id of its own', () 
   stand(wave)
   delete DAYS[SAT].waves[0].formations[0].rid
   expect(oilEligible(SAT, MAN, '')).toBe(false)
+})
+
+it('D4497 — the switch of the line itself counts him once: one press on its name takes his OIL off, one more puts it back', () => {
+  stand(shiftWith())
+  setOilDay(SAT)
+  const name = rowItemKey(DAYS[SAT].waves[0].formations[0].rid), state = () => itemState(DAYS[SAT], oilEvidence(SAT), name)
+  expect(state(), 'the only person on it earns').toBe('on')
+  toggleOilItem(SAT, name)
+  expect([figure(), state()]).toEqual(['none', 'off'])
+  toggleOilItem(SAT, name)
+  expect([figure(), state(), DAYS[SAT].oild]).toEqual(['HO', 'on', undefined])
+})
+
+it('D24 — with somebody else on the other SPARE the switch still reads part, and one press credits everyone on it', () => {
+  const wave = shiftWith()
+  wave.formations[0].aircraft[3].p = 'pump'
+  stand(wave)
+  setOilDay(SAT)
+  const name = rowItemKey(DAYS[SAT].waves[0].formations[0].rid), state = () => itemState(DAYS[SAT], oilEvidence(SAT), name)
+  expect([state(), figure(), oilDayFigures(SAT)['pump'] ?? 'none']).toEqual(['mixed', 'HO', 'none'])
+  toggleOilItem(SAT, name)
+  expect([state(), figure(), oilDayFigures(SAT)['pump']]).toEqual(['on', 'HO', 'HO'])
 })
