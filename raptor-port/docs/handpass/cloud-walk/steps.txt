@@ -1,0 +1,1116 @@
+[39] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39] type #luser "ad"
+[4] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39] type #lpass (hidden)
+[4] type #luser "ad"
+[4] type #lpass (hidden)
+[39] sign in as ad; the card is gone
+[39] press #topnav [data-page="admin"]
+[4] sign in as ad; the card is gone
+[4] press #topnav [data-page="editsched"]
+[39] type #accFind "Hunter"
+[4]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[4] press #eWeek [data-sbday="4"]
+[39] press [aria-label="Access to 149"] [data-line="plan"]
+[4] type at the end of #sbBoard [data-bfld="dn:4.0"]: " one"
+[4] press #sbBoard [data-bfld="dn:4.1"]
+[39] press #accEdSave [pic 1-grant-plan] passing note: "Saved"
+[4] press #sbDone
+[4] press #topnav [data-page="editsched"]
+[39] press #logout
+[4] Friday reads: Friday | Jul 17 | DRAFT | 0 X 0 X 0 | Live working copy | i | Templates | Publish day | SIGN-OFF | CUR CK |  name  |  name  | Ace | Anvil | Basher | Blade | Bolt | Cinch | Cinder | Cobra | Comet | Cotter | Cutter | Dash | Diesel | Drifter | Echo | Fable | Forge | Gambit | Ghost | Grit | Havoc | Hex | Hunter | Jester | Kraken | Ledger | Marlin | Nomad | Otter | Outlaw | Piston | Pixel | Quill | Ran
+[4] press #topnav [data-page="admin"]
+[39] type #luser "ad2"
+[4] type #accFind "Blade"
+[39] type #lpass (hidden)
+[4] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[39] sign in as ad2; the card is gone
+[39] PICK: the picker now reads "149\nTALON"
+[39] press #topnav [data-page="inputs"]
+[39] press #inListBtn
+[39] press #inNew
+[39] choose #inpEditPerson = "Osprey"
+[39] choose #inpEditType = "Duty"
+[4] type #accGiveName "blade"
+[4] press [data-editing] button:has-text("Give sign-in") [pic 1-give] passing note: "Blade can sign in now"
+[4] type #accFind "Blade"
+[4] row Blade: "Blade\nblade\n· Pilot · CAT IP\nMEMBER"
+[4] press #topnav [data-page="admin"]
+[4] type #accFind "Ranger"
+[4] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[4] type #accEdName "ranger2"
+[4] press #accEdSave [pic 1-rename] passing note: "Saved"
+[4] press #topnav [data-page="admin"]
+[4] type #accFind "Ranger"
+[4] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[4] choose #accEdRole = "Admin"
+[4] press #accEdSave [pic 1-ranger-admin] passing note: "Saved"
+[4] press #topnav [data-page="admin"]
+[4] type #accFind "Hunter"
+[4] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[4] press #accEdOnOff [pic 1-hunter-suspend] passing note: "Hunter suspended"
+[4] press #topnav [data-page="admin"]
+[4] type #accFind "Blade"
+[4] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[4] choose #accEdRole = "Admin"
+[4] press [aria-label="Access to 149"] [data-line="plan"]
+[4] press #accEdSave [pic 1-blade-both] passing note: "Saved"
+[4] press #topnav [data-page="quals"]
+[4] press #qEdit
+[4] type [data-cs="dj"] "Nova"
+[4] press #qSave
+[4] Quals row now: Nova			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL
+[4] PICK: the picker now reads "149\nTALON"
+[4] press #topnav [data-page="admin"]
+[4] type #accFind "Osprey"
+[4] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[4] press #accEdOnOff [pic small-149] passing note: "Osprey suspended"
+[4] PICK: the picker now reads "142\nTALON"
+[4] press #topnav [data-page="admin"]
+[4] REST #undoBtn: {"words":"Undo — Ace’s callsign","disabled":false}
+[4] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals." [pic 2-undo1]
+[4] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Check Blade’s sign-in, role, View and Plan on Admin → Users." [pic 2-undo2]
+[4] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Hunter’s sign-in is still suspended. Change it back on Admin → Users." [pic 2-undo3]
+[4] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Ranger’s role is still Admin. Change it back on Admin → Users." [pic 2-undo4]
+[4] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Ranger still has the new sign-in name. Change it back on Admin → Users." [pic 2-undo5]
+[4] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Blade can still sign in. Suspend him on Admin → Users. Press Undo again for your older change: a day note." [pic 2-undo6]
+[4] #undoBtn pressed -> "Undid: a day note" [pic 2-undo7]
+[4] REST #undoBtn: {"words":"Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals.","disabled":true}
+[4] REST #redoBtn: {"words":"Redo — a day note","disabled":false}
+[39] type #inpEditOwnTitle "STORES CHECK"
+[4b] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39] press [data-testid="inpEdCal-day-2026-07-16"]
+[39] press [data-testid="inpEdCal-day-2026-07-16"]
+[4b] type #luser "ad"
+[4b] type #lpass (hidden)
+[39] press #inpEditSave [pic 1-filed] passing note: null
+[39] press #logout
+[4b] sign in as ad; the card is gone
+[4b] press #topnav [data-page="editsched"]
+[39] type #luser "ad"
+[4b]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[4b] press #eWeek [data-sbday="4"]
+[39] type #lpass (hidden)
+[4b] type at the end of #sbBoard [data-bfld="dn:4.0"]: " one"
+[4b] press #sbBoard [data-bfld="dn:4.1"]
+[4b] press #sbDone
+[39] sign in as ad; the card is gone
+[39] press #topnav [data-page="admin"]
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Blade"
+[39] type #accFind "Hunter"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[4b] type #accGiveName "blade"
+[39] press #accEdOnOff [pic 2-suspend] passing note: "Hunter suspended"
+[4b] press [data-editing] button:has-text("Give sign-in")
+[39] type #accFind "Hunter"
+[4b] press #topnav [data-page="admin"]
+[39] row Hunter: "Hunter\nad2\n· Pilot · CAT IP\n· also plans 149\nADMIN"
+[4b] type #accFind "Ranger"
+[39] press #logout
+[4b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[39] type #luser "ad2"
+[4b] type #accEdName "ranger2"
+[39] type #lpass (hidden)
+[4b] press #accEdSave
+[4b] press #topnav [data-page="admin"]
+[39] sign in as ad2; the card is gone
+[4b] type #accFind "Ranger"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[4b] choose #accEdRole = "Admin"
+[4b] press #accEdSave
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Hunter"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[4b] press #accEdOnOff
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Blade"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[4b] choose #accEdRole = "Admin"
+[4b] press [aria-label="Access to 149"] [data-line="plan"]
+[4b] press #accEdSave
+[4b] press #topnav [data-page="quals"]
+[4b] press #qEdit
+[4b] type [data-cs="dj"] "Nova"
+[4b] press #qSave
+[4b] Quals row now: Nova			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL
+[4b] PICK: the picker now reads "149\nTALON"
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Osprey"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[4b] press #accEdOnOff [pic small-149] passing note: "Osprey suspended"
+[4b] PICK: the picker now reads "142\nTALON"
+[4b] press #topnav [data-page="quals"]
+[4b] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals." [pic undo1-DECIDES]
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Blade"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[4b] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Check Blade’s sign-in, role, View and Plan on Admin → Users." [pic undo2-DECIDES]
+[4b] REST #undoBtn: {"words":"Undo — suspending Hunter’s sign-in","disabled":false}
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Hunter"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[4b] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Hunter’s sign-in is still suspended. Change it back on Admin → Users." [pic undo3-DECIDES]
+[4b] REST #undoBtn: {"words":"Undo — Ranger’s role","disabled":false}
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Ranger"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[4b] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Ranger’s role is still Admin. Change it back on Admin → Users." [pic undo4-DECIDES]
+[4b] REST #undoBtn: {"words":"Undo — Ranger’s sign-in name","disabled":false}
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Ranger"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[4b] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Ranger still has the new sign-in name. Change it back on Admin → Users." [pic undo5-DECIDES]
+[4b] REST #undoBtn: {"words":"Undo — giving a sign-in","disabled":false}
+[4b] press #topnav [data-page="admin"]
+[4b] type #accFind "Blade"
+[4b] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[4b] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Blade can still sign in. Suspend him on Admin → Users. Press Undo again for your older change: a day note." [pic undo6-DECIDES]
+[4b] REST #undoBtn: {"words":"Undo — a day note","disabled":false}
+[4b] press #topnav [data-page="editsched"]
+[4b] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY one\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN P"
+[4b] #undoBtn pressed -> "Undid: a day note" [pic undo7-DECIDES]
+[4b] press #topnav [data-page="editsched"]
+[4b] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN PT\n15"
+[39] press #accOut
+[4] press #topnav [data-page="admin"]
+[4] type #accFind "Blade"
+[39] type #luser "ad"
+[4] row Blade: "Blade\nblade\n· Pilot · CAT IP\n· also plans 149\nADMIN"
+[39] type #lpass (hidden)
+[4] type #accFind "Ranger"
+[4] row Ranger: "Ranger\nranger2\n· Pilot · CAT IP\nADMIN"
+[4] type #accFind "Hunter"
+[39] sign in as ad; the card is gone
+[4] row Hunter: "Hunter\nad2\n· Pilot · CAT IP\nADMIN"
+[39] press #topnav [data-page="admin"]
+[4] type #accFind "Nova"
+[4] row Nova: "Nova\nno sign-in · Pilot · CAT A"
+[39] type #accFind "Hunter"
+[4] press #topnav [data-page="editsched"]
+[4] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN PT\n15"
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39] press #accEdOnOff [pic 2-enable] passing note: "Hunter can sign in again"
+[4] PICK: the picker now reads "149\nTALON"
+[39] type #accFind "Hunter"
+[4] press #topnav [data-page="editsched"]
+[39] row Hunter: "Hunter\nad2\n· Pilot · CAT IP\n· also plans 149\nADMIN"
+[4] Friday, squadron 149, reads: "COMMON PROGRAMME\nNothing squadron-wide yet — add notes and programme items from the scheduler board.\nSCHEDULER NOTES\nMAKE PUBLIC\n⠿\nFLYING WA"
+[4] press #topnav [data-page="admin"]
+[39] press #logout
+[4] type #accFind "Osprey"
+[39] type #luser "ad2"
+[4] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[39] type #lpass (hidden)
+[39] sign in as ad2; the card is gone
+[4] PICK: the picker now reads "142\nTALON"
+[39] PICK: the picker now reads "149\nTALON"
+[39] press #topnav [data-page="inputs"]
+[4] RELOADED
+[39] press #inListBtn
+[4] type #luser "ad"
+[39] press #notifyBell [pic 2-hunter-bell] passing note: null
+[39] BELL: HunterTue 14 Jul
+Enabled · Saber
+now
+HunterTue 14 Jul
+Suspended · Saber
+1 min
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+2 min
+Show
+142
+149
+Mark all read
+[4] type #lpass (hidden)
+[39] press #logout
+[4] sign in as ad; the card is gone
+[4] press #topnav [data-page="admin"]
+[39] type #luser "ad"
+[39] type #lpass (hidden)
+[4] type #accFind "Blade"
+[4] row Blade: "Blade\nblade\n· Pilot · CAT IP\n· also plans 149\nADMIN"
+[4] type #accFind "Ranger"
+[4] row Ranger: "Ranger\nranger2\n· Pilot · CAT IP\nADMIN"
+[39] sign in as ad; the card is gone
+[39] press #topnav [data-page="admin"]
+[4] type #accFind "Hunter"
+[4] row Hunter: "Hunter\nad2\n· Pilot · CAT IP\nADMIN"
+[4] type #accFind "Nova"
+[39] type #accFind "Hunter"
+[4] row Nova: "Nova\nno sign-in · Pilot · CAT A"
+[4] press #topnav [data-page="admin"]
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39] press [aria-label="Access to 149"] [data-line="view"]
+[4] type #accFind "Blade"
+[39] press #accEdSave [pic 3-lower-to-view] passing note: "Saved"
+[4] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[39] press #logout
+[4] press #topnav [data-page="admin"]
+[4] type #accFind "Ranger"
+[39] type #luser "ad2"
+[39] type #lpass (hidden)
+[4] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[4] type #accFind "Hunter"
+[39] sign in as ad2; the card is gone
+[4] press #topnav [data-page="editsched"]
+[39] press #notifyBell [pic 3-hunter-bell-on142] passing note: null
+[4]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[4] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN PT\n15"
+[39] BELL: HunterTue 14 Jul
+Given View of 149 · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+now
+HunterTue 14 Jul
+Enabled · Saber
+now
+HunterTue 14 Jul
+Suspended · Saber
+1 min
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+2 min
+Mark all read
+[4] press #topnav [data-page="quals"]
+[4] press #qEdit
+[4] type [data-cs="dj"] "Ace"
+[4] press #qSave
+[4] Quals row now: Ace			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL
+[4] RELOADED
+[4] type #luser "ad"
+[4] type #lpass (hidden)
+[4] sign in as ad; the card is gone
+[4] press #topnav [data-page="quals"]
+[39] PICK: the picker now reads "149\nTALON"
+[39] press #notifyBell [pic 3-hunter-bell-on149] passing note: null
+[39] BELL: HunterTue 14 Jul
+Given View of 149 · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+now
+HunterTue 14 Jul
+Enabled · Saber
+now
+HunterTue 14 Jul
+Suspended · Saber
+2 min
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+3 min
+Mark all read
+[39] press #burger [pic 3-view-drawer] passing note: null
+[39] press #logout
+[39] type #luser "ad"
+[39] type #lpass (hidden)
+[39] sign in as ad; the card is gone
+[39] press #topnav [data-page="admin"]
+[39] type #accFind "Hunter"
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5b] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39] press [aria-label="Access to 149"] [data-line="none"]
+[5b] type #luser "ad"
+[39] press #accEdSave [pic 3-none] passing note: "Saved"
+[5b] type #lpass (hidden)
+[39] type #accFind "Hunter"
+[39] row Hunter: "Hunter\nad2\n· Pilot · CAT IP\nADMIN"
+[5b] sign in as ad; the card is gone
+[5] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39] press #logout
+[5b] press #topnav [data-page="editsched"]
+[5] type #luser "ad"
+[5b]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[5] type #lpass (hidden)
+[39] type #luser "ad2"
+[5b] press #eWeek [data-sbday="4"]
+[39] type #lpass (hidden)
+[5b] type at the end of #sbBoard [data-bfld="dn:4.0"]: " one"
+[5b] press #sbBoard [data-bfld="dn:4.1"]
+[5] sign in as ad; the card is gone
+[5b] press #sbDone
+[5] press #topnav [data-page="editsched"]
+[39] sign in as ad2; the card is gone
+[5b] press #topnav [data-page="admin"]
+[5]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[39] press #notifyBell [pic 3-none-bell] passing note: null
+[5] press #eWeek [data-sbday="4"]
+[39] BELL: HunterTue 14 Jul
+View of 149 ended · Saber
+now
+HunterTue 14 Jul
+Given View of 149 · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+now
+HunterTue 14 Jul
+Enabled · Saber
+1 min
+HunterTue 14 Jul
+Suspended · Saber
+2 min
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+3 min
+Mark all read
+[5b] type #accFind "Hunter"
+[5] type at the end of #sbBoard [data-bfld="dn:4.0"]: " one"
+[5] press #sbBoard [data-bfld="dn:4.1"]
+[5b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5] press #sbDone
+[5b] press [aria-label="Access to 149"] [data-line="view"]
+[5] press #topnav [data-page="admin"]
+[5b] press #accEdSave [pic 3-view1] passing note: "Saved"
+[5b] press #topnav [data-page="admin"]
+[5] type #accFind "Ranger"
+[5] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[5b] type #accFind "Hunter"
+[5] choose #accEdRole = "Admin"
+[5b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5] press #accEdSave [pic 1-r-admin] passing note: "Saved"
+[5b] press [aria-label="Access to 149"] [data-line="plan"]
+[5] press #topnav [data-page="admin"]
+[5b] press #accEdSave [pic 3-plan] passing note: "Saved"
+[5b] press #topnav [data-page="admin"]
+[5] type #accFind "Ranger"
+[5] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[5b] type #accFind "Hunter"
+[5] choose #accEdRole = "Member"
+[5b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5] press #accEdSave [pic 1-r-member] passing note: "Saved"
+[5b] press [aria-label="Access to 149"] [data-line="view"]
+[5] press #topnav [data-page="quals"]
+[5b] press #accEdSave [pic 3-view2] passing note: "Saved"
+[5] press #qEdit
+[5] type [data-cs="dj"] "Rocket"
+[5b] PICK: the picker now reads "149\nTALON"
+[5] press #qSave
+[5] Quals row now: Rocket			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL
+[5b] press #topnav [data-page="admin"]
+[5] press #topnav [data-page="quals"]
+[5b] type #accFind "Osprey"
+[5] press #qEdit
+[5]    (scrolled by wheel to reach [data-cs="dj"])
+[5b] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[5] type [data-cs="dj"] "Nova"
+[5]    (scrolled by wheel to reach #qSave)
+[5] press #qSave
+[5b] press #accEdOnOff [pic small-149] passing note: "Osprey suspended"
+[5] Quals row now: Nova			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL
+[5] press #topnav [data-page="admin"]
+[5b] PICK: the picker now reads "142\nTALON"
+[5b] press #topnav [data-page="admin"]
+[5] type #accFind "Hunter"
+[5] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5b] type #accFind "Hunter"
+[5] press [aria-label="Access to 149"] [data-line="plan"]
+[5b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5] press #accEdSave [pic 1-h-plan] passing note: "Saved"
+[5] press #topnav [data-page="admin"]
+[5b] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Hunter still has only View of 149. Change it back on Admin → Users." [pic 3-undo1-DECIDES]
+[5b] #undoBtn pressed -> "Already undone. Hunter has only View of 149 now." [pic 3-undo2-DECIDES]
+[5] type #accFind "Ranger"
+[5b] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Hunter still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note." [pic 3-undo3-DECIDES]
+[5] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[5b] press #topnav [data-page="editsched"]
+[5] press [aria-label="Access to 149"] [data-line="view"]
+[5b] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY one\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN P"
+[5] press #accEdSave [pic 1-r-view] passing note: "Saved"
+[5b] #undoBtn pressed -> "Undid: a day note" [pic 3-undo4]
+[5b] press #topnav [data-page="editsched"]
+[5b] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN PT\n15"
+[5] PICK: the picker now reads "149\nTALON"
+[5] press #topnav [data-page="admin"]
+[5b] REST #undoBtn: {"words":"Can’t undo that, because you’ve changed access on 149 since. Hunter still has only View of 149. Change it back on Admin → Users.","disabled":true}
+[5] type #accFind "Hunter"
+[5] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5b] RELOADED
+[5] press [aria-label="Access to 149"] [data-line="view"]
+[5b] type #luser "ad"
+[5] press #accEdSave [pic 2-h-view] passing note: "Saved"
+[5] press #topnav [data-page="admin"]
+[5b] type #lpass (hidden)
+[5] type #accFind "Ranger"
+[5b] sign in as ad; the card is gone
+[5b] press #topnav [data-page="admin"]
+[5] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[5] press [aria-label="Access to 149"] [data-line="none"]
+[5b] type #accFind "Hunter"
+[5] press #accEdSave [pic 2-r-none] passing note: "Saved"
+[5b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5] PICK: the picker now reads "142\nTALON"
+[5b] type #accFind "Hunter"
+[5] press #topnav [data-page="admin"]
+[5b] row Hunter: "Hunter\nad2\n· Pilot · CAT IP\nADMIN\nSIGN-IN (DEFENCE MAIL)\nROLE\nMember\nAdmin\nMaster admin\n142\nHome squadron\n149\nNone\nView\n"
+[5b] press #topnav [data-page="editsched"]
+[5] type #accFind "Ranger"
+[5b]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[5b] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN PT\n15"
+[5] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[5] REST #undoBtn: {"words":"Undo — View of 149 given · Ranger","disabled":false}
+[5] #undoBtn pressed -> "Already undone. Ranger no longer has View of 149." [pic 2-undo1]
+[5] press #topnav [data-page="admin"]
+[5] type #accFind "Hunter"
+[5] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5] REST #undoBtn: {"words":"Undo — Plan of 149 given · Hunter","disabled":false}
+[5] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Hunter has View of 149 now." [pic 2-undo2-DECIDES]
+[5] press #topnav [data-page="quals"]
+[5] REST #undoBtn: {"words":"Undo — Rocket’s callsign","disabled":false}
+[5] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Rocket. Change it back on Quals." [pic 2-undo3]
+[5] REST #undoBtn: {"words":"Undo — Ace’s callsign","disabled":false}
+[5] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. The callsign is Nova now." [pic 2-undo4-DECIDES]
+[5] press #topnav [data-page="admin"]
+[5] type #accFind "Ranger"
+[5] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[5] REST #undoBtn: {"words":"Undo — Ranger’s role","disabled":false}
+[5] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Ranger’s role is still Member. Change it back on Admin → Users." [pic 2-undo5]
+[5] REST #undoBtn: {"words":"Undo — Ranger’s role","disabled":false}
+[5] #undoBtn pressed -> "Already undone. Ranger’s role is Member now. Press Undo again for your older change: a day note." [pic 2-undo6]
+[5] press #topnav [data-page="editsched"]
+[5] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY one\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN P"
+[5] REST #undoBtn: {"words":"Undo — a day note","disabled":false}
+[5] #undoBtn pressed -> "Undid: a day note" [pic 2-undo7]
+[5] press #topnav [data-page="editsched"]
+[5] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN PT\n15"
+[5] REST #undoBtn: {"words":"Already undone. Ranger no longer has View of 149.","disabled":true}
+[5] REST #redoBtn: {"words":"Redo — a day note","disabled":false}
+[5] PICK: the picker now reads "149\nTALON"
+[5] press #topnav [data-page="editsched"]
+[5] Friday, squadron 149, reads: "COMMON PROGRAMME\nNothing squadron-wide yet — add notes and programme items from the scheduler board.\nSCHEDULER NOTES\nMAKE PUBLIC\n⠿\nFLYING WA"
+[5] REST #undoBtn: {"words":"Undo — View of 149 ended · Ranger","disabled":false}
+[5] PICK: the picker now reads "142\nTALON"
+[5] RELOADED
+[5] type #luser "ad"
+[5] type #lpass (hidden)
+[5] sign in as ad; the card is gone
+[5] press #topnav [data-page="admin"]
+[5] type #accFind "Ranger"
+[5] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[5] type #accFind "Ranger"
+[5] row Ranger: "Ranger\nus\n· Pilot · CAT IP\nMEMBER\nSIGN-IN (DEFENCE MAIL)\nROLE\nMember\nAdmin\nMaster admin\n142\nHome squadron\n149\nNone\nView\n"
+[5] press #topnav [data-page="admin"]
+[5] type #accFind "Hunter"
+[5] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5] type #accFind "Hunter"
+[5] row Hunter: "Hunter\nad2\n· Pilot · CAT IP\nADMIN\nSIGN-IN (DEFENCE MAIL)\nROLE\nMember\nAdmin\nMaster admin\n142\nHome squadron\n149\nNone\nView\n"
+[5] press #topnav [data-page="quals"]
+[5] Quals Nova			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL
+[5] press #topnav [data-page="editsched"]
+[5]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[5] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN PT\n15"
+[5] puck Nova on the schedule: 12, Ace: 0
+[39] press #logout
+[39] type #luser "ad"
+[39] type #lpass (hidden)
+[39] sign in as ad; the card is gone
+[39] press #topnav [data-page="admin"]
+[5c] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39] type #accFind "Hunter"
+[5c] type #luser "ad"
+[5c] type #lpass (hidden)
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39] press [aria-label="Access to 149"] [data-line="plan"]
+[5c] sign in as ad; the card is gone
+[39] press #accEdSave [pic 4-plan-again] passing note: "Saved"
+[39] press #topnav [data-page="admin"]
+[5c] press #topnav [data-page="editsched"]
+[5c]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[39] type #accFind "Hunter"
+[5c] press #eWeek [data-sbday="4"]
+[5c] type at the end of #sbBoard [data-bfld="dn:4.0"]: " one"
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5c] press #sbBoard [data-bfld="dn:4.1"]
+[39] choose #accEdRole = "Member"
+[5c] press #sbDone
+[5c] press #topnav [data-page="admin"]
+[39] press #accEdSave [pic 4-member] passing note: "Saved"
+[39] type #accFind "Hunter"
+[39] row Hunter: "Hunter\nad2\n· Pilot · CAT IP\nMEMBER"
+[5c] type #accFind "Ranger"
+[5c] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[39] press #logout
+[40] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[5c] choose #accEdRole = "Admin"
+[5c] press #accEdSave
+[40] press #loginForm button[type=submit] [pic 1-empty-signin] passing note: null
+[5c] press #topnav [data-page="admin"]
+[39] type #luser "ad2"
+[40] type #luser "bandit"
+[39] type #lpass (hidden)
+[5c] type #accFind "Ranger"
+[40] type #lpass (hidden)
+[5c] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[9] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39] sign in as ad2; the card is gone
+[5c] choose #accEdRole = "Member"
+[9] type #luser "ad"
+[40] sign in as bandit; the card is gone
+[5c] press #accEdSave
+[39] press #notifyBell [pic 4-member-bell] passing note: null
+[9] type #lpass (hidden)
+[39] BELL: HunterTue 14 Jul
+Plan of 149 ended · Saber
+now
+HunterTue 14 Jul
+Made a member · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+HunterTue 14 Jul
+View of 149 ended · Saber
+1 min
+HunterTue 14 Jul
+Given View of 149 · Saber
+2 min
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+2 min
+HunterTue 14 Jul
+Enabled · Saber
+3 min
+HunterTue 14 Jul
+Suspended · Saber
+4 min
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+5 min
+Mark all read
+[5c] press #topnav [data-page="quals"]
+[40] press button:has-text("Request access") [pic 1-request-form] passing note: null
+[5c] press #qEdit
+[9] sign in as ad; the card is gone
+[39] press #logout
+[5c] type [data-cs="dj"] "Rocket"
+[9] press #topnav [data-page="editsched"]
+[5c] press #qSave
+[5c] Quals row now: Rocket			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL
+[9]    (scrolled by wheel to reach #eWeek [data-sbday="4"])
+[39] type #luser "ad"
+[5c] press #topnav [data-page="quals"]
+[9] press #eWeek [data-sbday="4"]
+[39] type #lpass (hidden)
+[9] type at the end of #sbBoard [data-bfld="dn:4.0"]: " one"
+[5c] press #qEdit
+[5c]    (scrolled by wheel to reach [data-cs="dj"])
+[9] press #sbBoard [data-bfld="dn:4.1"]
+[5c] type [data-cs="dj"] "Nova"
+[9] press #sbDone
+[39] sign in as ad; the card is gone
+[5c]    (scrolled by wheel to reach #qSave)
+[5c] press #qSave
+[9] press #topnav [data-page="admin"]
+[39] press #topnav [data-page="admin"]
+[5c] Quals row now: Nova			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL
+[5c] press #topnav [data-page="admin"]
+[9] type #accFind "Ranger"
+[39] type #accFind "Hunter"
+[9] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5c] type #accFind "Hunter"
+[39] choose #accEdRole = "Admin"
+[9] press [aria-label="Access to 149"] [data-line="view"]
+[5c] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39] press #accEdSave [pic 5-admin] passing note: "Saved"
+[9] press #accEdSave [pic 1-r-view] passing note: "Saved"
+[5c] press [aria-label="Access to 149"] [data-line="plan"]
+[39] press #topnav [data-page="admin"]
+[9] press #topnav [data-page="admin"]
+[5c] press #accEdSave
+[5c] press #topnav [data-page="admin"]
+[39] type #accFind "Hunter"
+[9] type #accFind "Ranger"
+[5c] type #accFind "Ranger"
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[9] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[5c] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[39] press #accEdCancel
+[39] press #topnav [data-page="admin"]
+[9] press #accEdArchive [pic 1-archive] passing note: "Ranger archived — his sign-in is suspended"
+[5c] press [aria-label="Access to 149"] [data-line="view"]
+[9] press #topnav [data-page="admin"]
+[5c] press #accEdSave
+[39] type #accFind "Hunter"
+[9] type #accFind "Blade"
+[5c] PICK: the picker now reads "149\nTALON"
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5c] press #topnav [data-page="admin"]
+[9] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[39] press [aria-label="Access to 149"] [data-line="plan"]
+[39] press #accEdSave [pic 5-plan] passing note: "Saved"
+[9] type #accGiveName "blade"
+[5c] type #accFind "Hunter"
+[39] press #topnav [data-page="leavewar"]
+[9] press [data-editing] button:has-text("Give sign-in") [pic 1-give] passing note: "Blade can sign in now"
+[5c] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[9] press #topnav [data-page="admin"]
+[5c] press [aria-label="Access to 149"] [data-line="view"]
+[5c] press #accEdSave
+[5c] press #topnav [data-page="admin"]
+[9] type #accFind "Blade"
+[39] press [data-testid="month-JUL"]
+[39]    (scrolled by wheel to reach [data-testid="cell-prowler-2026-07-14"])
+[9] press #page-admin .acc-row .acc-tap:has-text("Blade")
+[5c] type #accFind "Ranger"
+[39] press [data-testid="cell-prowler-2026-07-14"]
+[9] press [data-editing] button:has-text("Delete") [pic 1-delete-armed] passing note: ""
+[39] press [aria-label="More"]
+[5c] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[39] press [data-testid="bid-postout"]
+[5c] press [aria-label="Access to 149"] [data-line="none"]
+[9] press [data-editing] .danger [pic 1-delete] passing note: "Blade deleted"
+[39] press [data-testid="po-overseas"]
+[5c] press #accEdSave
+[9] press #topnav [data-page="admin"]
+[5c] PICK: the picker now reads "142\nTALON"
+[9] type #accFind "Hunter"
+[5c] press #topnav [data-page="admin"]
+[9] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[9] press [aria-label="Access to 149"] [data-line="plan"]
+[5c] type #accFind "Hunter"
+[9] press #accEdSave [pic 1-h-plan] passing note: "Saved"
+[5c] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[9] press #topnav [data-page="admin"]
+[5c] #undoBtn pressed -> "Already undone. Ranger no longer has View of 149." [pic 2-again-undo1]
+[9] type #accFind "Hunter"
+[5c] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Hunter has View of 149 now." [pic 2-again-undo2-DECIDES]
+[9] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5c] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Rocket. Change it back on Quals." [pic 2-again-undo3]
+[9] choose #accEdRole = "Master admin"
+[5c] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. The callsign is Nova now." [pic 2-again-undo4]
+[9] press #accEdSave [pic 1-h-master] passing note: "Saved"
+[5own] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[5own] type #luser "ad"
+[9] PICK: the picker now reads "149\nTALON"
+[5own] type #lpass (hidden)
+[9] press #topnav [data-page="admin"]
+[9] type #accFind "Osprey"
+[5own] sign in as ad; the card is gone
+[5own] press #topnav [data-page="admin"]
+[9] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[9] press #accEdOnOff [pic small-149] passing note: "Osprey suspended"
+[5own] type #accFind "Hunter"
+[5own] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[9] PICK: the picker now reads "142\nTALON"
+[5own] press [aria-label="Access to 149"] [data-line="plan"]
+[9] press #topnav [data-page="admin"]
+[5own] press #accEdSave
+[9] type #accFind "Hunter"
+[5own] PICK: the picker now reads "149\nTALON"
+[9] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[5own] press #topnav [data-page="admin"]
+[9] REST #undoBtn: {"words":"Undo — Made a master admin, Plan of 149 ended · Hunter","disabled":false}
+[5own] type #accFind "Hunter"
+[9] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Check Hunter’s sign-in, role, View and Plan on Admin → Users." [pic 2-undo1]
+[5own] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[9] REST #undoBtn: {"words":"Undo — Plan of 149 given · Hunter","disabled":false}
+[5own] press [aria-label="Access to 149"] [data-line="none"]
+[9] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Hunter is a master admin now, with full access." [pic 2-undo2-DECIDES]
+[5own] press #accEdSave
+[9] type #accFind ""
+[9] REST #undoBtn: {"words":"Undo — giving a sign-in","disabled":false}
+[5own] PICK: the picker now reads "142\nTALON"
+[5own] press #topnav [data-page="admin"]
+[9] #undoBtn pressed -> "Blade has been deleted — that change can’t be undone." [pic 2-undo3-DECIDES]
+[9] REST #undoBtn: {"words":"Undo — View of 149 given · Ranger","disabled":false}
+[5own] type #accFind "Hunter"
+[9] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Ranger is archived now. Press Undo again for your older change: a day note." [pic 2-undo4-DECIDES]
+[5own] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[9] press #topnav [data-page="editsched"]
+[9] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY one\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN P"
+[5own] REST #undoBtn: {"words":"Already undone. Hunter no longer has Plan of 149.","disabled":true}
+[9] press #topnav [data-page="admin"]
+[5own] #undoBtn pressed -> "" [pic plan-then-none]
+[5own] press #topnav [data-page="admin"]
+[9] REST #undoBtn: {"words":"Undo — a day note","disabled":false}
+[9] #undoBtn pressed -> "Undid: a day note — the later delete stays; it isn’t undone here." [pic 2-undo5]
+[5own] type #accFind "Hunter"
+[9] press #topnav [data-page="editsched"]
+[5own] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[9] Friday, squadron 142, reads: "COMMON PROGRAMME\nNO FLYING - GROUND TRAINING DAY\nORDERS: FLYING ORDERS SECTION 5\nNAME\nSTART\nEND\nPEOPLE\nRMKS\nSODB\n07:45\n08:00\n+ ADD\nSQN PT\n15"
+[9] REST #undoBtn: {"words":"Can’t undo that, because you’ve changed access on 149 since. Check Hunter’s sign-in, role, View and Plan on Admin → Users.","disabled":true}
+[9] press #topnav [data-page="admin"]
+[39] press [data-testid="po-confirm"] [pic 5-postout] passing note: ""
+[39] press #topnav [data-page="admin"]
+[5own] press #topnav [data-page="quals"]
+[39] type #accFind "Hunter"
+[5own] press #topnav [data-page="admin"]
+[39] press #logout
+[5own]    (scrolled by wheel to reach #page-admin .acc-row .acc-tap:has-text("Hunter"))
+[5own] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39] type #luser "ad2"
+[5own] press [aria-label="Access to 149"] [data-line="view"]
+[39] type #lpass (hidden)
+[5own] press #accEdSave [pic give-view] passing note: "Saved"
+[39] sign in as ad2; the card is gone
+[5own] PICK: the picker now reads "149\nTALON"
+[39] press #accOut
+[9] PICK: the picker now reads "149\nTALON"
+[5own] press #topnav [data-page="quals"]
+[39] type #luser "ad9"
+[9] press #topnav [data-page="editsched"]
+[9] Friday, squadron 149, reads: "COMMON PROGRAMME\nNothing squadron-wide yet — add notes and programme items from the scheduler board.\nSCHEDULER NOTES\nMAKE PUBLIC\n⠿\nFLYING WA"
+[5own] press #topnav [data-page="admin"]
+[39] type #lpass (hidden)
+[9] press #topnav [data-page="admin"]
+[5own] type #accFind "Hunter"
+[39] sign in as ad9; the card is gone
+[9] REST #undoBtn: {"words":"Undo — suspending Osprey’s sign-in","disabled":false}
+[5own] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39] press #notifyBell [pic 5-DECIDES-kestrel-bell] passing note: null
+[39] BELL: HunterTue 14 Jul
+Plan of 149 ended: posted out overseas · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+1 min
+HunterTue 14 Jul
+Plan of 149 ended: made a member · Saber
+1 min
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+1 min
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+4 min
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+6 min
+Mark all read
+[5own] press [aria-label="Access to 149"] [data-line="plan"]
+[39] press #topnav [data-page="inputs"]
+[9] PICK: the picker now reads "142\nTALON"
+[5own] press #accEdSave [pic raise-149] passing note: "Saved"
+[39] press #inListBtn
+[40] type #accCs "Bandit"
+[40] type #accIni "BD"
+[5own] PICK: the picker now reads "142\nTALON"
+[40] choose #accSeat = "Pilot"
+[39] press #logout
+[40] choose #accCat = "C"
+[5own] press #topnav [data-page="quals"]
+[9] RELOADED
+[40] press #accSend [pic 1-DECIDES-no-squadron] passing note: null
+[40] choose #accSqn = "149"
+[9] type #luser "ad"
+[5own] press #topnav [data-page="admin"]
+[39] type #luser "ad"
+[9] type #lpass (hidden)
+[40] press #accSend [pic 1-sent] passing note: null
+[39] type #lpass (hidden)
+[5own] REST #undoBtn: {"words":"Undo — View of 149 given · Hunter","disabled":false}
+[5own] #undoBtn pressed -> "Can’t undo that, because you’ve changed access on 149 since. Hunter has Plan of 149 now." [pic view-then-plan]
+[9] sign in as ad; the card is gone
+[39] sign in as ad; the card is gone
+[9] press #topnav [data-page="admin"]
+[40] type #luser "bandit"
+[39] press #topnav [data-page="admin"]
+[5own] PICK: the picker now reads "149\nTALON"
+[40] type #lpass (hidden)
+[9] type #accFind "Ranger"
+[5own] press #topnav [data-page="admin"]
+[39] type #accFind "Hunter"
+[9] Ranger:  | Storage & cleanup | Display | Squadron colours | USERS | Filter | + Add a person | ▾ Archived · 1 | SIGN-IN | ROSTER | Ranger | us | · Pilot · CAT IP | Archived 14 Jul 26 by Saber | MEMBER
+[40] sign in as bandit; the card is gone
+[9] type #accFind "Blade"
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter") [pic 5-archived-row] passing note: null
+[5own] REST #undoBtn: {"words":"Undo — Plan of 149 given · Hunter","disabled":false}
+[9] Blade:  | Storage & cleanup | Display | Squadron colours | USERS | Filter | + Add a person |  | Nobody matches.
+[40] press #accOut
+[5own] #undoBtn pressed -> "Undid: Plan of 149 given · Hunter" [pic undo-on-149]
+[9] type #accFind "Hunter"
+[9] Hunter:  | Storage & cleanup | Display | Squadron colours | USERS | Filter | + Add a person | PEOPLE · 59 | SIGN-IN | ROSTER | Hunter | ad2 | · Pilot · CAT IP | ADMIN
+[40] type #luser "swift"
+[5own] type #accFind "Hunter"
+[5own] row Hunter: "Hunter142\nPilot · CAT IP\n · admin\n · also views 149"
+[9b] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[40] type #lpass (hidden)
+[9b] type #luser "ad"
+[9b] type #lpass (hidden)
+[40] sign in as swift; the card is gone
+[40] choose #accSqn = "149"
+[40] type #accCs "Swift"
+[9b] sign in as ad; the card is gone
+[40] type #accIni "SW"
+[40] choose #accSeat = "WSO"
+[40] choose #accCat = "C"
+[9b] PICK: the picker now reads "149\nTALON"
+[40] press #accSend [pic 1-swift-waiting] passing note: null
+[9b] press #topnav [data-page="admin"]
+[40] press #accOut
+[9b] type #accFind "Hunter"
+[40] type #luser "viper"
+[9b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[40] type #lpass (hidden)
+[9b] press [aria-label="Access to 149"] [data-line="plan"]
+[40] sign in as viper; the card is gone
+[9b] press #accEdSave [pic 3-plan-from-149] passing note: "Saved"
+[40] choose #accSqn = "142"
+[40] type #accCs "Viper"
+[9b] PICK: the picker now reads "142\nTALON"
+[40] type #accIni "VP"
+[9b] press #topnav [data-page="admin"]
+[40] choose #accSeat = "Pilot"
+[40] choose #accCat = "C"
+[40] press #accSend [pic 1-viper-waiting] passing note: null
+[9b] type #accFind "Hunter"
+[40] press #accOut
+[9b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[40] type #luser "ad2"
+[9b] press #accEdArchive [pic 3-archive] passing note: "Hunter archived — his sign-in is suspended"
+[40] type #lpass (hidden)
+[9b] PICK: the picker now reads "149\nTALON"
+[9b] press #topnav [data-page="admin"]
+[40] sign in as ad2; the card is gone
+[40] press #notifyBell [pic 2-DECIDES-hunter-bell-pressed] passing note: "1 waiting for access to 142"
+[9b] REST #undoBtn: {"words":"Can’t undo that, because you’ve changed the roster on 142 since. Hunter is archived now.","disabled":true}
+[9b] press #logout
+[9b] type #luser "ad9"
+[9b] type #lpass (hidden)
+[9b] sign in as ad9; the card is gone
+[9b] press #notifyBell [pic 3-DECIDES-kestrel-bell] passing note: null
+[9b] BELL: HunterTue 14 Jul
+Plan of 149 ended: archived · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+now
+Mark all read
+[9b] press #logout
+[9b] type #luser "ad2"
+[9b] type #lpass (hidden)
+[9b] sign in as ad2; the card is gone
+[39] press #accArRestore [pic 5-restore] passing note: "Hunter restored — he can sign in, and he'll be asked to check his quals and CAT"
+[39] press #topnav [data-page="quals"]
+[39] press #topnav [data-page="admin"]
+[39] type #accFind "Hunter"
+[39] press #topnav [data-page="admin"]
+[40] press #accAddOpen
+[39] type #accFind "Hunter"
+[40] type #accAddCs "Finch"
+[39] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[40] type #accAddIni "FN"
+[40] choose #accAddSeat = "Pilot"
+[40] choose #accAddCat = "C"
+[39] press #topnav [data-page="quals"]
+[39] Quals Hunter: Hunter			IPIP					✓	✓	✓	✓	✓	✓		IP · instructor pilot
+[40] press #accAdd [pic 2-added] passing note: "Finch added to the roster — set flight and quals on the Quals page"
+[40] type #accFind "Finch"
+[39] press #logout
+[40] press #page-admin .acc-row .acc-tap:has-text("Finch")
+[40] type #accGiveName "bandit"
+[40]    (scrolled by wheel to reach [data-editing] button:has-text("Give sign-in"))
+[39] type #luser "ad2"
+[39] type #lpass (hidden)
+[40] press [data-editing] button:has-text("Give sign-in") [pic 2-DECIDES-refused] passing note: "He asked to join 149 — only an admin of 149 can answer it."
+[40] press #notifyBell [pic 2-hunter-bell-with-search] passing note: "He asked to join 149 — only an admin of 149 can answer it."
+[39] sign in as ad2; the card is gone
+[40] press #logout
+[39] press #notifyBell [pic 5-hunter-bell] passing note: null
+[39] BELL: HunterTue 14 Jul
+Enabled · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended: archived
+1 min
+HunterTue 14 Jul
+Suspended
+1 min
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+2 min
+HunterTue 14 Jul
+Made an admin of 142 · Saber
+2 min
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+2 min
+HunterTue 14 Jul
+Made a member · Saber
+2 min
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+2 min
+HunterTue 14 Jul
+View of 149 ended · Saber
+4 min
+HunterTue 14 Jul
+Given View of 149 · Saber
+5 min
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+5 min
+HunterTue 14 Jul
+Enabled · Saber
+5 min
+HunterTue 14 Jul
+Suspended · Saber
+6 min
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+7 min
+↓ 5 more
+Mark all read
+[40] type #luser "ad9"
+[39] press #topnav [data-page="leavewar"]
+[40] type #lpass (hidden)
+[40] sign in as ad9; the card is gone
+[39] press [data-testid="month-JUL"]
+[40] press #notifyBell [pic 3-DECIDES-kestrel-bell-pressed] passing note: "2 waiting for access to 149"
+[39] press #logout
+[39] type #luser "ad9"
+[39] type #lpass (hidden)
+[39] sign in as ad9; the card is gone
+[39] press #notifyBell [pic 5-kestrel-bell-end] passing note: null
+[39] BELL: HunterTue 14 Jul
+Plan of 149 ended: posted out overseas · Saber
+1 min
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+2 min
+HunterTue 14 Jul
+Plan of 149 ended: made a member · Saber
+2 min
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+2 min
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+5 min
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+7 min
+Mark all read
+[39] press #topnav [data-page="inputs"]
+[39] press #inListBtn
+[39] press #logout
+[39] type #luser "ad"
+[39] type #lpass (hidden)
+[39] sign in as ad; the card is gone
+[39] RELOADED
+[39] type #luser "ad"
+[39] type #lpass (hidden)
+[39] sign in as ad; the card is gone
+[39] press #topnav [data-page="admin"]
+[39] type #accFind "Hunter"
+[39] type #accFind ""
+[40] press #notifyBell [pic 3-kestrel-bell-second] passing note: ""
+[39b] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39b] type #luser "ad"
+[39b] type #lpass (hidden)
+[39b] sign in as ad; the card is gone
+[39b] press #topnav [data-page="admin"]
+[39b] type #accFind "Hunter"
+[39b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39b] press [aria-label="Access to 149"] [data-line="plan"]
+[39b] press #accEdSave
+[39b] press #topnav [data-page="leavewar"]
+[39b] press [data-testid="month-JUL"]
+[39b]    (scrolled by wheel to reach [data-testid="cell-prowler-2026-07-14"])
+[39b] press [data-testid="cell-prowler-2026-07-14"]
+[39b] press [aria-label="More"]
+[39b] press [data-testid="bid-postout"]
+[39b] press [data-testid="po-overseas"]
+[39b] press [data-testid="po-confirm"] [pic overseas-postout] passing note: ""
+[39b] press #logout
+[39b] type #luser "ad9"
+[39b] type #lpass (hidden)
+[39b] sign in as ad9; the card is gone
+[39b] press #notifyBell [pic overseas-kestrel] passing note: null
+[39b] BELL: HunterTue 14 Jul
+Plan of 149 ended: posted out overseas · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+now
+Mark all read
+[39b] press #logout
+[39b] type #luser "ad"
+[39b] type #lpass (hidden)
+[39b] sign in as ad; the card is gone
+[39b] press #topnav [data-page="admin"]
+[39b] type #accFind "Hunter"
+[39b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39b] press #accArRestore [pic overseas-restore] passing note: "Hunter restored — he can sign in, and he'll be asked to check his quals and CAT"
+[39b] press #logout
+[39b] type #luser "ad2"
+[39b] type #lpass (hidden)
+[39b] sign in as ad2; the card is gone
+[39b] press #notifyBell [pic overseas-hunter-bell-DECIDES] passing note: null
+[39b] BELL: HunterTue 14 Jul
+Enabled · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended: archived
+now
+HunterTue 14 Jul
+Suspended
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Mark all read
+[39b] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[39b] type #luser "ad"
+[39b] type #lpass (hidden)
+[39b] sign in as ad; the card is gone
+[39b] press #topnav [data-page="admin"]
+[39b] type #accFind "Hunter"
+[39b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39b] press [aria-label="Access to 149"] [data-line="plan"]
+[39b] press #accEdSave
+[39b] press #topnav [data-page="admin"]
+[39b] type #accFind "Hunter"
+[39b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39b] press #accEdArchive [pic archive-pressed] passing note: "Hunter archived — his sign-in is suspended"
+[39b] press #logout
+[39b] type #luser "ad9"
+[39b] type #lpass (hidden)
+[39b] sign in as ad9; the card is gone
+[39b] press #notifyBell [pic archive-kestrel] passing note: null
+[39b] BELL: HunterTue 14 Jul
+Plan of 149 ended: archived · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+now
+Mark all read
+[39b] press #logout
+[39b] type #luser "ad"
+[39b] type #lpass (hidden)
+[39b] sign in as ad; the card is gone
+[39b] press #topnav [data-page="admin"]
+[39b] type #accFind "Hunter"
+[39b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39b] press #accArRestore [pic archive-restore] passing note: "Hunter restored — he can sign in, and he'll be asked to check his quals and CAT"
+[39b] press #logout
+[39b] type #luser "ad2"
+[39b] type #lpass (hidden)
+[39b] sign in as ad2; the card is gone
+[39b] press #notifyBell [pic archive-hunter-bell-DECIDES] passing note: null
+[39b] BELL: HunterTue 14 Jul
+Enabled · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended: archived
+now
+HunterTue 14 Jul
+Suspended · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Mark all read
+[40] press #topnav [data-page="viewsched"]
+[40] press #notifyBell [pic 3-kestrel-bell-from-sched] passing note: ""
+[40] press #topnav [data-page="quals"]
+[40] press #topnav [data-page="admin"]
+[40] type #accFind "Osprey"
+[40] type #accFind "zzz"
+[40] type #accFind ""
+[40] press .acc-row.req:has-text("bandit") [data-approve] [pic 3-give-access] passing note: ""
