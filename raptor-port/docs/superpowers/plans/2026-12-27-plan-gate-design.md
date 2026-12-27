@@ -162,3 +162,52 @@ One ADDS makes the file HOLDS, as a PRESS does; its quotation is checked as the 
 5. Tokens and minutes beside the first trial's.
 
 If 1, 2, 3 or 4 fails, or five cases cannot be found: the step, the line and their part of the order come out, the check goes live without them, and he is told. The better search stays only if it spoils nothing in 3 and 4.
+
+## 6. Version 3, part two: risky work, and another branch's rulings (D4641, point 2)
+A fresh Fable's redesign (`D:/raptor-work/616/design-3-fable.md`), read by Astra and a fresh Opus, apart (`read3-astra.md`, `read3-opus.md`), rewritten by the host with their MUSTs in. It replaces §2 E's last row and its counting, and the words of §2 that a risky build does not START; the rest of version 2 stands.
+
+**What was measured.** In 14 days the file tools wrote about 420 of 6,340 risky app lines: a door on edits holds nothing. 101 of 104 merges into `main` were a `gh pr merge <number>` typed by a chat on this PC; three came by another road. `main` has no required checks on GitHub.
+
+### A. One count, used everywhere
+`risky(base, head)`: `git diff --numstat -z -M -w <base>...<head>` over `raptor-port/src`, `raptor-port/scripts`, `.claude`, `.github`. For each file `riskOf` names, by its old or its new name: the larger of lines added and removed. A file whose content at the head equals an earlier version of it on the base is a rollback: not counted. Less the files covered by a cleared plan (B). **40 stays** (the agent's number). No store, no folder's record and no meter of a chat's own: the number told is the number refused.
+The list of risky places gains the checks that guard the project (`.github/workflows`, the test guard's scripts): pull request 1042 weakened nothing, but its 49 such lines would have scored 2.
+
+### B. What a cleared plan covers
+- A build plan carries one line `Risky files: <paths>`. Only that line names files; a mention elsewhere ties nothing. `build` refuses a plan without it, and a walk order.
+- The tie keeps the plan's version, its files, the branch and the chat. At every watched commit or push (C) the program keeps `{commit, branch, ties}`: the ties then in force on that branch. At the merge a tie counts if it is the head branch's, or stands on a kept commit within `base..head`: so a branch joined into another, renamed or merged as one brings its plans with it.
+- A tie is spent once its commits stand in `origin/main`, never because a merge was tried. Ties and what cleared them are kept until then, past the 60 days.
+- **The limit, said openly:** more work in a listed file, by another job on the same branch, passes under the first plan. So the door and the look after a merge print, for each plan, its files and how many lines it covered.
+
+### C. When the chat is told
+PostToolUse and PostToolUseFailure on `Bash` and `PowerShell`, only where the push guard's `steps` (exported; folder changes followed, `git -C` too) finds a `git commit`, `cherry-pick`, `am`, `merge` or `push` that ran: `risky(origin/main, HEAD)` of that folder. The first time a branch stands past 40 uncovered, and at a chat's first such command on a branch already past it:
+`PLAN GATE (D4641): NOT CHECKED. This branch brings <n> lines in risky places (<files>) under no cleared plan. Nothing was refused or lost. Before building further: write the plan in one file with its line "Risky files:", then plan-gate.mjs check <plan>, its second reader, build <plan>. Until then your report says NOT CHECKED, and it does not merge into main.`
+On the multi-squadron line, which is not `main`'s child in one step, the sum is of its own commits since this was switched on (`git log --no-merges --numstat -z <that commit>..HEAD --not origin/main`): told, never refused, until it merges into `main`.
+`plan-gate.mjs risky` prints the same sum for a report.
+
+### D. The door
+PreToolUse on a typed `gh pr merge`, and on `mcp__ccd_pr__set_auto_merge`, **into `main` only**. The head's exact commit and the base from `gh pr view`, then `git fetch`, 6 s each; where the fetch fails, the count is of what is here. Past 40:
+`PLAN GATE (D4641): not merged. Pull request <n> brings <m> lines in risky places under no cleared plan: <files>. Nothing is lost. Release the merge lock only if an earlier command of yours took it. Then: check <plan>, its second reader, build <plan>, merge again.` Then the words on "start it unchecked".
+- **It breaks inside** (no answer from GitHub, the store unreadable): not merged, saying that the check broke and that nothing is lost; try again, or his word. A hold at the merge loses nothing; a quiet pass is what he was promised would not happen. (Everywhere else version 2's §F stands: work goes on, NOT CHECKED said.) What the program cannot hold: the app stopping a guard that takes too long lets the command through, so its 30 s stand well above its own 12.
+- **His typed "start it unchecked"** frees that pull request at that very commit, once; kept as NOT CHECKED.
+
+### E. By another road
+GitHub's own button, a cloud chat, a script, another program: not held. `live-check.mjs`, which every chat runs after a merge, runs `risky` on each merge into `main` since the last one it looked at, whoever made it, and says NOT CHECKED for each uncovered one past 40, to be told to him at once. A check on GitHub was weighed and left out: `main` has none required, it could only repeat a mark the chats' own sign-in had put there, and a fault in it would stop every merge. If the look after a merge finds one in the ten real jobs, it is taken up.
+
+### F. A ruling of another branch, and a clearance's own build
+- The saved copy of every checked file begins `Build: <branch>`, put there by the program from the folder `check` runs in where the file does not say; it is part of the text, so of the version. A walk cleared for `main` is not cleared for the multi-squadron build.
+- `buildList` keeps for each row, archived row and "changed by" where it stands. A row is **of this build** if it stands in that folder's files or on `main`. Any other prints `NOT ON THIS BUILD: its row stands on <branch> and <n> more`, in the order, the nearest list, `near` and `row`, and beside "Changed by D…" too. A row archived on another branch only prints `Replaced on <branch> only: in force on this build`; the page check, which asks what his last word is, goes on reading it as replaced.
+- The helper is told, once, after "the ruling wins": Fable's words (its §4). `judged` is unchanged.
+- "Ruled, not built yet" on `main` is not the same: that row binds this build; nothing is added.
+
+### G. Before it holds anybody
+1. A fresh reader who has not seen the list sorts the 104 merges: did it change, by more than a small fix, something whose failure could hurt unseen? The door must hold each such one past 40 lines and at most one in twenty of the rest.
+2. The door on every open pull request; those already finished are put to him once, together, before it is switched on.
+3. The zoom walk twice, from `main`: cleared, or held for something else that is true. W1 and S2 from the multi-squadron folder at their commit: the three lines still caught.
+4. Three days of telling and counting only, nothing refused; then the door.
+5. A watched command takes at most 0.3 s longer; any other at most 0.1 s.
+
+### H. Tests first
+Fable's §6 and, from the readers: a tie made on a branch merged into another covers at the merge; a failed merge spends no tie; a rollback of 300 lines goes; a rename of a risky file counts; "do not touch perms.ts" ties nothing; a walk order is refused by `build`; `cd <folder> && git commit`, `git -C <folder> commit` and a commit whose push failed are all seen; a cherry-pick finished after a clash is counted; the same 25 lines written twice count 25; two refused pull requests need two words of his; a new commit after his word needs a new one; the store unreadable at the merge: held, and says so; a merge into another branch is never held; `live-check` names a merge made on GitHub's own page; the same file checked from `main` and from the multi-squadron folder gives two versions.
+
+### I. What he is told
+It cannot stop risky work being started. A chat hears of it at its next save after 40 lines, its report says NOT CHECKED, and a chat on this PC cannot make it live until the plan is cleared or he types "start it unchecked". About 3 merges in 100 went by another road: those are found just after, not stopped. The multi-squadron chats are only told until that build goes live.
