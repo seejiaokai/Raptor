@@ -216,10 +216,9 @@ test('nothing rides along with the sentence: words behind it or in it, a fact wi
     [c.replaceAll(SHA, 'claude/cloud-walk-614-orders'), /something else/], [c.replaceAll(SHA, 'FETCH_HEAD'), /something else/], [c.replaceAll(SHA, SHA.slice(0, 12)), /something else/], [c.replace(SHA, SHA.replace('4', '5')), /one commit and reads another/], [s.replace('W1', '<name>'), /name is not put in/]]) assert.match(P.walkerOf(t)?.wrong ?? 'none', why, t)
   for (const t of ['You are walker G1 of the permissions walk. Read D:/x/brief.md.', 'You are the PC walker.', `Send this: ${s}`, '', null]) assert.equal(P.walkerOf(t), null, String(t))
 })
-test('a start that is no walk says so on its first line and nowhere else; behind a command it says so after a "#", or at the head of a line', () => {
+test('a start that is no walk says so on its first line and nowhere else', () => {
   assert.equal(P.notAWalk('Not a walk: a reader of the cloud guide\nYou are walker 1.'), 'a reader of the cloud guide'); assert.equal(P.notAWalk('\n  Not a walk: a code read'), 'a code read')
   for (const t of ['Not a walk:', 'Not a walk: x', 'This is not a walk: a look', 'Read this.\nNot a walk: a code read', '']) assert.equal(P.notAWalk(t), null, t)
-  assert.equal(P.notAWalk('codex exec - < a.md > b.txt 2>&1 # Not a walk: a code read', true), 'a code read'); assert.equal(P.notAWalk("codex exec - <<'EOF'\nNot a walk: a code read\nEOF", true), 'a code read'); assert.equal(P.notAWalk('codex exec "This is Not a walk: at all"', true), null)
   for (const gone of ['looksAWalker', 'hasRole', 'namedWalker', 'firstFile', 'handedIn', 'seenAs']) assert.equal(P[gone], undefined, gone)
 })
 test('all the words of a cloud task are read, wherever they stand', () => {

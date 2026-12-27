@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // PreToolUse hook — [PLAN-GATE], his D4643 (27 Dec 26). That day three correct behaviours came back to him as faults, because the
 // walk's order expected something else and nobody but its writer had held it against his rulings. So:
-//  1. EVERY START SAYS WHAT IT IS: a helper or a chat here, a task in Claude's cloud, Astra by `codex exec`. No walk: `Not a walk: <what it is>` on its
-//     first line, kept with its chat. A walk: the program's one sentence alone, on a saved copy (or a pushed commit) of an order that a fresh helper
+//  1. EVERY START SAYS WHAT IT IS: a helper or a chat here, a task in Claude's cloud. No walk: `Not a walk: <what it is>` on its first line, kept with
+//     its chat. A walk: the program's one sentence alone, on a saved copy (or a pushed commit) of an order that a fresh helper
 //     has CLEARED in that very version, for the branch this folder is on. Nothing is guessed from a start's own words.
 //  2. A CHECKER'S REPORT is read as it is handed back, and sent back once with what it lacks.
 //  3. A BRANCH THAT BRINGS OVER 40 LINES OF CODE under no cleared plan: its chat is told at its next commit, merge or push, once, and its helpers
-//     once. Nothing is refused here: docs-guard on GitHub keeps such work out of main, and a command that saves is never refused at all.
+//     once. Nothing is refused here, and nothing said before a shell command: docs-guard on GitHub keeps such work out of main.
+// KNOWN AND LEFT: a start of Astra (his D4643); `background` of `start_session`; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a save made by a script (GitHub counts it all the same).
 // It stands against haste, not bad faith. ANY ERROR lets the call through, says NOT CHECKED to the caller and is kept: it must never be what
 // stops all work, and never a quiet pass, for a walk with no *started* line in `state` is NOT CHECKED.
 // The rules: raptor-port/scripts/plan-gate-lib.mjs, what counts as code among them; the commands and `handed`: plan-gate.mjs there. The
 // design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md. Tests: node --test .claude/hooks/plan-gate.test.mjs
-import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const SHELLS = /^(?:Bash|PowerShell)$/, HERE = /^(?:Agent|mcp__ccd_session__start_session|mcp__scheduled-tasks__create_scheduled_task)$/, CLOUD = /^mcp__claude-code-remote__create_(?:session|trigger)$/
@@ -20,7 +20,7 @@ const deny = (why) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', perm
 const tell = (words) => ({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: words } })
 const UNCHECKED = 'NOT CHECKED: the plan check broke at this start. The call went on all the same: say so in your report.'
 /** Most calls are none of its business: they are let go before anything else of the program is loaded. */
-const quiet = ({ tool_name: tool = '', tool_input: i } = {}) => SHELLS.test(tool) ? !/codex|\.sh\b|\.ps1\b/i.test(i?.command ?? '') : tool !== 'RemoteTrigger' && tool !== 'SubagentHandback' && !HERE.test(tool) && !CLOUD.test(tool)
+const quiet = ({ tool_name: tool = '' } = {}) => tool !== 'RemoteTrigger' && tool !== 'SubagentHandback' && !HERE.test(tool) && !CLOUD.test(tool)
 
 const SAVES = /^(?:commit|cherry-pick|am|merge|push|revert)$/, NAMES_ONE = /\bgit\b[^]*\b(?:commit|cherry-pick|am|merge|push|revert)\b/
 /** What the guard says to one call: the hook's output, or null for a call that goes through untouched. */
@@ -70,20 +70,6 @@ async function after(input, given) {
 }
 
 /* ---------- a start ---------- */
-const isAstra = ({ w }) => { const i = w.findIndex((x) => /(?:^|[\\/])codex(?:\.(?:exe|cmd|ps1|js))?$/i.test(x)); return i >= 0 && w.slice(i + 1).includes('exec') }
-/** The script file a step runs, one level deep: { text, cwd, tool }; null where it runs none, or one that cannot be read. */
-function scriptOf({ w, cwd }) {
-  const i = w.findIndex((x) => !/^\w+=/.test(x)), own = w[i] ?? '', is = /\.(?:sh|ps1)$/i, at = is.test(own) ? own : /(?:^|[\\/])(?:bash|sh|powershell|pwsh)(?:\.exe)?$/i.test(own) ? w.slice(i + 1).find((x) => is.test(x)) : null
-  try { const p = resolve(cwd ?? '.', at.replace(/^\/([a-z])\//i, '$1:/')); return statSync(p).size < 2e5 ? { text: readFileSync(p, 'utf8'), cwd, tool: /ps1$/i.test(p) ? 'PowerShell' : 'Bash' } : null } catch { return null }
-}
-/** What a command says of the Astra it starts: { notwalk, marks, saves }, `marks` the versions it names; null where it starts none. */
-async function astraOf({ P, tool, given, cwd }) {
-  const { steps, gitOf } = await import('./push-guard.mjs'), read = (text, at, by) => steps(text, at, by, { there: existsSync }), own = read(given.command, cwd, tool)
-  const files = own.map(scriptOf).filter(Boolean), all = [...own, ...files.flatMap((f) => read(f.text, f.cwd, f.tool))]
-  if (!all.some(isAstra)) return null
-  const text = [given.command, ...files.map((f) => f.text)].join('\n')
-  return { notwalk: P.notAWalk(text, true), marks: [...new Set(text.match(/\bV-[0-9a-f]{8}\b/g) ?? [])], saves: all.some((s) => SAVES.test(gitOf(s)?.word ?? '')) }
-}
 /** The words a call sets somebody to work with, or null where it sets nobody. */
 function wordsOf({ P, tool, given }) {
   if (tool !== 'RemoteTrigger') return String(given.prompt ?? '').trim() ? given.prompt : null
@@ -120,30 +106,21 @@ function walk(w, s) {
   return v && S.pathKey(s.copy) === S.pathKey(`${w.s.home}/plan-orders/${v}.md`) ? saved(w, v, s.name) : is(`It names ${s.copy}, which is no saved copy: that file may change under its walker. state <file> prints the words with the copy`)
 }
 async function start(w) {
-  const { P, S, tool } = w, at = { door: tool, session: w.session, ...(w.input.agent_id ? { agent: w.input.agent_id } : {}) }
+  const { P, S, tool } = w, at = { door: tool, session: w.session, ...(w.input.agent_id ? { agent: w.input.agent_id } : {}) }, text = wordsOf(w)
+  if (text === null || P.checkerOf(text) || (await import('../../raptor-port/scripts/ask-gate-lib.mjs')).reviewerOf(text)) return null
   w.branch = S.branchOf(w.root) ?? 'none'
-  const shell = SHELLS.test(tool), astra = shell ? await astraOf(w) : null, text = shell ? null : wordsOf(w)
-  if (shell ? !astra : text === null) return null
-  if (text && (P.checkerOf(text) || (await import('../../raptor-port/scripts/ask-gate-lib.mjs')).reviewerOf(text))) return null
-  const s = text === null ? null : P.walkerOf(text), notwalk = astra ? astra.notwalk : P.notAWalk(text)
+  const notwalk = P.notAWalk(text), s = P.walkerOf(text)
   if (notwalk) { w.s.plan([{ notwalk, ...at }]); return null }
-  const all = astra ? astra.marks.map((v) => saved(w, v, 'Astra')) : s ? [walk(w, s)] : []
-  if (!all.length) {
-    w.s.plan([{ unsaid: String(text ?? w.given.command).trim().slice(0, 80), ...at }])
-    return astra?.saves ? tell(`${BESIDE} It does not say what it is: "# Not a walk: <what it is>" behind it, if it is none.`) : deny(P.UNSAID)
+  if (!s) { w.s.plan([{ unsaid: text.trim().slice(0, 80), ...at }]); return deny(P.UNSAID) }
+  // his own typed words, read only when it is about to be refused, and only for what stands unchanged
+  const x = walk(w, s), his = x.open && P.letBy(S.answered(S.chatLog({ projects: w.where.projects, session: w.session, transcript: w.input.transcript_path })), w.s.plans(), w.session, w.now).some(({ line }) => line.for === x.is)
+  if (x.no && !his) {
+    w.s.plan([{ refused: x.v ?? 'no version', why: x.no.slice(0, 200), ...(x.open ? { ask: x.open, for: x.is } : {}), ...at }])
+    return deny(P.notStarted(x.no, x.state, x.open ? [x.open] : []))
   }
-  // his own typed words, read only when something is about to be refused, and only for what stands unchanged
-  const bad = all.filter((x) => x.no), his = bad.some((x) => x.open) ? P.letBy(S.answered(S.chatLog({ projects: w.where.projects, session: w.session, transcript: w.input.transcript_path })), w.s.plans(), w.session, w.now) : []
-  for (const x of bad) x.how = x.open && his.some(({ line }) => line.for === x.is) ? 'his word' : astra?.saves ? 'beside a save' : null
-  const no = bad.filter((x) => !x.how)
-  if (no.length) {
-    w.s.plan(no.map((x) => ({ refused: x.v ?? 'no version', why: x.no.slice(0, 200), ...(x.open ? { ask: x.open, for: x.is } : {}), ...at })))
-    return deny(P.notStarted(no[0].no, no.flatMap((x) => x.state ?? []), no.flatMap((x) => x.open ?? [])))
-  }
-  w.s.plan(all.map((x) => ({ started: x.v, walker: x.walker, how: x.how ?? 'cleared', ...(x.how ? {} : { by: x.by }), ...at })))
-  return bad.some((x) => x.how === 'beside a save') ? tell(`${BESIDE} ${bad[0].no}.`) : bad.length ? tell('NOT CHECKED: this walk starts on his own word, its order not cleared. Say so in its `Walk:` line.') : null
+  w.s.plan([{ started: x.v, walker: x.walker, ...(his ? { how: 'his word' } : { how: 'cleared', by: x.by }), ...at }])
+  return his ? tell('NOT CHECKED: this walk starts on his own word, its order not cleared. Say so in its `Walk:` line.') : null
 }
-const BESIDE = 'NOT CHECKED: this command saves, so it was not refused, and Astra started with it. Say so in your report.'
 
 // Run by the app, not brought in by a test: the whole path is compared, links followed, and on Windows whatever its letter case.
 const real = (p) => { try { const r = realpathSync.native(p); return process.platform === 'win32' ? r.toLowerCase() : r } catch { return null } }

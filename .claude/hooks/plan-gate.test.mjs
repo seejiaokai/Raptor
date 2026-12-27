@@ -19,7 +19,7 @@ const inWorld = (name, fn) => test(name, async () => {
   const w = planWorld(), ask = async (tool, input, more) => (await answer({ ...w.input(tool, input), ...more }, w.where))?.hookSpecificOutput ?? {}
   const door = async (...a) => { w.now += 1000; const o = await ask(...a); return o.permissionDecision === 'deny' ? o.permissionDecisionReason : null }
   Object.assign(w, {
-    ask, door, agent: (prompt, more) => door('Agent', { description: 'x', prompt }, more), session: (prompt) => door('mcp__ccd_session__start_session', { title: 'x', prompt }), sh: (command, more) => door('Bash', { command }, more),
+    ask, door, agent: (prompt, more) => door('Agent', { description: 'x', prompt }, more), session: (prompt) => door('mcp__ccd_session__start_session', { title: 'x', prompt }),
     cloud: (content, more = {}) => door('RemoteTrigger', { action: 'create', body: { name: 'Cloud walk 1', job_config: { ccr: { events: [{ data: { message: { role: 'user', content } } }] } } }, ...more }),
     /** An order cleared by a fresh helper, and the words that start its walker. */
     cleared: async (f, id = A) => { for (const start of startOf(await go(w, 'check', f))) assert.equal(clears(w, id, start), null); return words(await go(w, 'state', f)) },
@@ -67,27 +67,11 @@ inWorld('d3 a cloud task names its order by a full, pushed commit, read here for
   refused(await w.cloud('Look at the bell.', { action: 'update' }))
 })
 inWorld('d4 with no pushed commit for a cloud task, `state` says in one line what to do', async (w) => { repo(w, { 'x.md': 'x' }); const f = w.file('W1.md', PLAN); await w.cleared(f); const out = await go(w, 'state', f); assert.equal(cloudly(out), undefined); assert.match(out, /stands on no pushed commit\. Commit[^\n]*run state again/) })
-inWorld('d5 Astra starts only with what it is said behind the command: a saved copy by its mark, each one cleared, or no walk', async (w) => {
-  const f = w.file('s2/order.md', PLAN), at = `${w.home}/plan-orders/${V}.md`
-  refused(await w.sh(`codex exec -m gpt-6.3-astra - < "${at}"`), /not there/); await go(w, 'check', f); refused(await w.sh(`codex exec - < "${at}"`), /NOT CHECKED/); assert.deepEqual(w.started(), []); await w.cleared(f)
-  passes(await w.sh(`codex exec -m gpt-6.3-astra - < "${at}"`)); assert.deepEqual([w.last().how, w.last().door], ['cleared', 'Bash']); passes(await w.sh(`O=${w.home}/plan-orders; for v in ${V}; do codex exec - < "$O/$v.md" & done; wait`)); refused(await w.sh(`O=${w.home}/plan-orders; for v in ${V} V-00ab34cd; do codex exec - < "$O/$v.md" & done; wait`), /not there/)
-  passes(await w.sh(`codex exec - < ${f} > l.txt 2>&1 # Not a walk: a code read`)); assert.equal(w.last().notwalk, 'a code read'); passes(await w.sh('npm test')); passes(await w.sh(`cat ${f}`))
-})
-inWorld('d5a every way of spelling a start of Astra is one, and says nothing by itself; a mention of one is none', async (w) => {
-  const f = w.file('w1.md', PLAN), PS = 'PowerShell', dir = `${w.dir}/orders`
-  for (const [cmd, tool = 'Bash'] of [[`codex exec - < "${f}" &`], [`for p in ${dir}/w*.md; do codex exec - < "$p" & done; wait`], [`(cd ${dir} && codex exec - < w1.md) &`], ['codex exec "You are walker 1. Press Undo."'], [`bash -c 'codex exec - < ${f}'`], [`W=${f}; codex exec - < "$W" & W=${dir}/r.md; codex exec - < "$W" & wait`], [`< "${f}" codex exec -`], ['codex exec - < /d/none/such.md'], ["codex exec -m gpt - <<'EOF'\nYou are walker 2 of a live walk.\nPress on.\nEOF"],
-    [`Get-Content -Raw "${f}" | codex exec -`, PS], [`Get-Content -Raw -LiteralPath "${f}" | codex exec -`, PS], [`Get-Content "${f}" -Raw | codex.cmd exec -`, PS]]) refused(await w.door(tool, { command: cmd }), /first line must say what it is|behind the command/)
-  const n = w.plans().length; for (const cmd of ['grep -n "codex exec" raptor-port/docs/codex-guide.md | head', 'git commit -m "Document codex exec and its use. You are walker 1. Press undo."', `cat ${f} | wc -l; codex login`, 'node codex-guide.mjs exec']) passes(await w.sh(cmd)); assert.equal(w.plans().length, n)
-})
-inWorld('d5b Astra started by a script file the command runs is seen too; the script may say what it is, and one only read or mended starts nobody', async (w) => {
-  const f = w.file('w1.md', PLAN), sh = w.put(`${w.dir}/astra.sh`, `#!/bin/bash\ncodex exec -m gpt-6.3-astra - < "$1" > log.txt\n`), ps = w.put(`${w.dir}/astra.ps1`, 'Get-Content -Raw $args[0] | codex exec -\n'), said = w.put(`${w.dir}/read.sh`, '# Not a walk: a code read\ncodex exec - < read.md\n')
-  for (const c of [`bash ${sh} ${f}`, `cd ${w.dir} && bash astra.sh ${f}`, `sleep 1; ${sh} ${f}`, `powershell -NoProfile -File ${ps} ${f}`]) refused(await w.sh(c)); passes(await w.sh(`bash ${said}`)); assert.equal(w.last().notwalk, 'a code read'); passes(await w.sh(`bash ${sh} ${f} # Not a walk: a code read`))
-  for (const c of [`cat ${sh}`, `sed -n 1,3p ${sh}`, `bash ${w.put('' + w.dir + '/other.sh', 'npm test\n')}`, `bash ${w.dir}/none.sh`]) passes(await w.sh(c))
-})
-inWorld('d5c a command that saves is never refused, whatever stands beside it: Astra goes with it, and the chat is told NOT CHECKED', async (w) => {
-  const f = w.file('w1.md', PLAN); await go(w, 'check', f); const told = async (command) => { const o = await w.ask('Bash', { command }); assert.equal(o.permissionDecision, undefined); assert.match(o.additionalContext, /NOT CHECKED/); return w.last() }
-  assert.ok((await told(`git add -A && git commit -qm "x" && codex exec - < ${f}`)).unsaid); const l = await told(`git push -q; codex exec - < "${w.home}/plan-orders/${V}.md"`); assert.deepEqual([l.started, l.how], [V, 'beside a save']); assert.match(await go(w, 'state', f), /Started [^\n]*NOT CHECKED, it stood beside a save/)
-  assert.deepEqual(await w.ask('Bash', { command: `git commit -qm "x"; codex exec - < ${f} # Not a walk: a read` }), {})
+inWorld('d5 nothing is said before a shell command, whatever starts in it: Astra, by itself, by a script or beside a save; nor is anything kept', async (w) => {
+  const f = w.file('w1.md', PLAN), sh = w.put(`${w.dir}/astra.sh`, 'codex exec - < "$1"\n')
+  for (const [command, tool = 'Bash'] of [[`codex exec - < ${f} &`], [`bash ${sh} ${f}`], [`git commit -qm "x" && codex exec - < ${f}`], [`Get-Content -Raw "${f}" | codex exec -`, 'PowerShell'], ['npm test']]) assert.deepEqual(await w.ask(tool, { command }), {}, command)
+  assert.deepEqual(w.plans(), []); assert.doesNotMatch(P.UNSAID, /Astra/)
+  await w.cleared(f); assert.match(await go(w, 'state', f), new RegExp(`Astra\\. Nothing watches this start[^\\n]*cleared first[^\\n]*\\n *codex exec [^\\n]*${V}\\.md`))
 })
 inWorld('d6 every door asks the same: what is no walk says so on its first line, goes, and is kept with its chat; steps with no such line do not', async (w) => {
   const steps = 'Open the running app in Playwright, sign in as Saber, press Undo. EXPECTED: nothing to redo. Return PASS or FAIL with pictures.', DOORS = ['Agent', 'mcp__ccd_session__start_session', 'mcp__claude-code-remote__create_session', 'mcp__claude-code-remote__create_trigger', 'mcp__scheduled-tasks__create_scheduled_task']
@@ -122,8 +106,8 @@ inWorld('n5 a saved copy written over, or cleaned away: refused, and `state` wri
   refused(await w.agent(start.replace(copy, w.file(`plan-orders/${V}.md`, `${PLAN}\nStep 9.`))), /no saved copy/)   // nor does a name alone make a copy
 })
 inWorld('n6 an order cleared on one branch starts nobody from a folder on another, by no door', async (w) => {
-  const g = projectOf(w); g.on('main'); const f = w.file('W1.md', PLAN), start = await w.cleared(f), v = P.versionOf(PLAN, 'main'); passes(await w.agent(start)); g.on('claude/rights'); assert.match(await go(w, 'state', f), /NOT CHECKED/)
-  refused(await w.agent(start), /for main, and this folder is on claude\/rights/); refused(await w.sh(`codex exec - < "${w.home}/plan-orders/${v}.md"`), /for main, and/); g.on('main'); passes(await w.agent(start))
+  const g = projectOf(w); g.on('main'); const f = w.file('W1.md', PLAN), start = await w.cleared(f); passes(await w.agent(start)); g.on('claude/rights'); assert.match(await go(w, 'state', f), /NOT CHECKED/)
+  refused(await w.agent(start), /for main, and this folder is on claude\/rights/); g.on('main'); passes(await w.agent(start))
 })
 
 /* ---------- a build ---------- */
@@ -195,7 +179,7 @@ inWorld('u4 `score` counts what was checked, held, started, refused and let by, 
 })
 test('u5 run by the app: a call that is none of its business says nothing, and neither does one it cannot read; a program that cannot load says NOT CHECKED', () => {
   const run = (input, file = HOOK) => spawnSync(process.execPath, [file], { input: typeof input === 'string' ? input : JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ASK_GATE_HOME: `${process.env.TEMP ?? '/tmp'}/plan-gate-none` } })
-  for (const x of [{ tool_name: 'Bash', tool_input: { command: 'git status' } }, { tool_name: 'Bash', tool_input: { command: 'bash D:/none/such.sh' } }, { tool_name: 'Edit', tool_input: { file_path: 'D:/x/raptor-port/docs/a.md', old_string: 'a', new_string: 'b' } }, 'not json', '']) { const r = run(x); assert.deepEqual([r.status, r.stdout], [0, '']) }
+  for (const x of [{ tool_name: 'Bash', tool_input: { command: 'git status' } }, { tool_name: 'Bash', tool_input: { command: 'codex exec - < a.md' } }, { tool_name: 'Edit', tool_input: { file_path: 'D:/x/raptor-port/docs/a.md', old_string: 'a', new_string: 'b' } }, 'not json', '']) { const r = run(x); assert.deepEqual([r.status, r.stdout], [0, '']) }
   const w = planWorld(); try { const lone = w.put(`${w.dir}/lone/.claude/hooks/plan-gate.mjs`, readFileSync(HOOK, 'utf8')), r = run({ tool_name: 'Agent', tool_input: { prompt: 'You are walker 1.' } }, lone); assert.equal(r.status, 0); assert.match(r.stdout, /NOT CHECKED: the plan check broke at this start/) } finally { w.end() }
 })
 
@@ -206,7 +190,6 @@ test('the settings hold every door and every save, each by a command that says N
   const hears = (event, tool, input) => of(event).filter((h) => h.is.test(tool)).map((h) => spawnSync('bash', ['--noprofile', '--norc', '-c', h.command], { input: JSON.stringify({ hook_event_name: event, tool_name: tool, tool_input: input }), encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: '/none/such' } }).stdout).join('')
   for (const t of ['Agent', 'SubagentHandback', 'RemoteTrigger', 'mcp__ccd_session__start_session', 'mcp__claude-code-remote__create_session', 'mcp__claude-code-remote__create_trigger', 'mcp__scheduled-tasks__create_scheduled_task']) assert.match(hears('PreToolUse', t, { prompt: 'x' }), /NOT CHECKED/, t)
   for (const t of ['Bash', 'PowerShell']) {
-    for (const command of ['codex exec - < a.md', 'bash astra.sh', 'powershell -File astra.ps1']) assert.match(hears('PreToolUse', t, { command }), /NOT CHECKED/, command); assert.equal(hears('PreToolUse', t, { command: 'npm test' }), '')
     for (const event of ['PostToolUse', 'PostToolUseFailure']) { for (const c of ['commit', 'cherry-pick', 'am', 'merge', 'push', 'revert']) assert.match(hears(event, t, { command: `git ${c} x` }), /NOT CHECKED/, c); assert.equal(hears(event, t, { command: 'npm test' }), '') }
   }
 })

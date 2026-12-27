@@ -121,7 +121,7 @@ const COMMANDS = {
         ...told(w, f, state), 'Each of these is the walker\'s whole instruction. Its name may be another. What differs from run to run rides in it, no space in any: "... do it. Run facts: port=4610, folder=D:/x. Thinking level high."',
         '  A helper on this PC (Agent, start_session):', `    ${P.startWalker(name, { copy: f.copy })}`,
         ...(at ? ['  A task in Claude\'s cloud (RemoteTrigger):', `    ${P.startWalker(name, at)}`] : ['  A task in Claude\'s cloud: this text stands on no pushed commit. Commit the file to a spare branch, push that (git push origin HEAD:refs/heads/claude/cloud-walk-<chat>-orders) and run state again.']),
-        '  Astra:', `    codex exec <its options> - < "${f.copy}"`, ...starts,
+        '  Astra. Nothing watches this start, so have the order cleared first, each version of it:', `    codex exec <its options> - < "${f.copy}"`, ...starts,
       ]
     }).join('\n')
   },
@@ -169,8 +169,7 @@ const COMMANDS = {
     ].join('\n')
   },
 }
-const HOW = { 'his word': 'on his own word', 'beside a save': 'it stood beside a save, which is never refused' }
-export const startedHow = (l) => l.how === 'cleared' ? `cleared by helper ${(l.by ?? []).map(short).join(' and ')}` : `NOT CHECKED, ${HOW[l.how] ?? 'the plan check broke'}`
+export const startedHow = (l) => l.how === 'cleared' ? `cleared by helper ${(l.by ?? []).map(short).join(' and ')}` : `NOT CHECKED, ${l.how === 'his word' ? 'on his own word' : 'the plan check broke'}`
 
 /* ---------- what stands in the project ---------- */
 const git = (root, args, opts = {}) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, timeout: 10e3, ...opts })

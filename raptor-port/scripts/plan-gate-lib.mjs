@@ -350,9 +350,8 @@ export function walkerOf(prompt) {
   if (commit !== again) return wrong('It fetches one commit and reads another')
   return commit ? { name, commit, path } : { name, copy }
 }
-const SAYS = /^\s*Not a walk:[ \t]*(\S[^\n]{2,})/, BEHIND = /(?:^[ \t]*|#[ \t]*)Not a walk:[ \t]*(\S[^\n]{2,})/m
-/** What a start says it is that is no walk: on its first line; or, in a command that starts Astra (`anywhere`), behind a "#" or at the head of a line. */
-export const notAWalk = (text, anywhere = false) => { const m = (anywhere ? BEHIND : SAYS).exec(String(text ?? '')); return m ? cut(m[1], 160) : null }
+/** What a start says on its first line that it is, where it is no walk; or null. */
+export const notAWalk = (text) => { const m = /^\s*Not a walk:[ \t]*(\S[^\n]{2,})/.exec(String(text ?? '')); return m && cut(m[1], 160) }
 /** All the words a cloud task gives its helper, wherever its order keeps them. */
 export function cloudWords(body) {
   const out = [], walk = (x, key = '') => { if (typeof x === 'string') { if (/^(?:content|text)$|prompt/i.test(key) && x.trim()) out.push(x) } else if (Array.isArray(x)) x.forEach((y) => walk(y, key)); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) walk(v, k) }
@@ -416,7 +415,7 @@ const CMD = 'node raptor-port/scripts/plan-gate.mjs'
 /** How he is asked, the lines for him last. */
 export const askHim = (asks) => [`If no helper can be had, ask him: your message to him holds what follows, word for word. Only his own message "${HIS_WORDS}", and nothing else, right behind yours lets by what it names, for a day; it is kept as NOT CHECKED. In an unattended run it waits, and the run goes on with the rest.`, ...asks.map((a) => `  ${a}`)]
 /** To a start that does not say what it is. */
-export const UNSAID = `PLAN GATE (his D4643): not started. Its first line must say what it is. A read, a build, a drawing: \`Not a walk: <what it is>\`, and send it again. If somebody presses the app and reports what it does, it is a walk: \`${CMD} check <file>\`, then \`state <file>\` prints its start. For Astra the same words stand behind the command: \`# Not a walk: <what it is>\`.`
+export const UNSAID = `PLAN GATE (his D4643): not started. Its first line must say what it is. A read, a build, a drawing: \`Not a walk: <what it is>\`, and send it again. If somebody presses the app and reports what it does, it is a walk: \`${CMD} check <file>\`, then \`state <file>\` prints its start.`
 /** A walker's start that does not go: `why`, what stands of its order's version (`state`, lines), and the lines for him, where his word could let it by. */
 export const notStarted = (why, state = [], asks = []) => [
   `PLAN GATE (his D4643): not started. ${why}.`, ...state,
