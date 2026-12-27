@@ -50,7 +50,7 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 
 ## The short check of the fixes, 27 Dec, evening (seven blind readers on the fix alone, one cloud walk)
 
-Finds sorted as they come; none mended without his word (D4613 (1)).
+**His yes, 27 Dec about 20:20 (D4636): S1 to S5 mended and the 14 older tests turned, in one last small step.** Each mend had a failing test first; the readers' own ten failing test files pass on it; all five pressed by the host on the built app (`host/mend.mjs`, `shots/mend-*.png`).
 
 - S1, made by B1 (Astra 1): a number pasted too long is cut to five in the box and saved so, where D3330 wants it refused with a note. Mend: no limit on the box; the door refuses in words.
 - S2, made by A4 (Astra 1): with a place literally named "Camp (Darwin)" beside a "Camp" in Darwin, the note can still call a standing move undone. Mend: compare name and time zone, not the finished words.
@@ -58,8 +58,12 @@ Finds sorted as they come; none mended without his word (D4613 (1)).
 - S4, there before the fixes, new in this build (Opus 3): a pick made with the Approvals bar up counts as his visit to the other squadron, so its new bids read "New 0" later. Mend: write the visit only while the page shows.
 - S5, there before (Opus 3): a row put out of sight on Admin (Data opened over it) with one box typed: an Undo of that man drops it with no word.
 - Met again: S2 by Astra 2, S4 and S5 by Opus 2, S5 by Astra 2 too, "Give access" the same. Smaller, there before, for D: " A123" with a space is taken as A123 (Astra 2); an event added on 142 rings 149's for six seconds after a pick; two dates picked by Shift and an arrow on the Inputs or SANS calendar stay picked over the other squadron (Astra 2); after an archive the refused Undo says "Something else changed this after your action" where "Hunter is archived now" is written already (Fable); a man made a member, then archived, stops the Undo list, live too (Fable).
-- **GitHub, run 52102984647: red, 14 older tests,** all holding the old words after his own Undo (`msq-s2-rejudge4`, `-6`, `-7`, `msq-s2-u2-row`; D2730 Q13): turned by A3 on purpose, on his word alone (D4503). The host ran ten near files, not these four. Timing: 20 minutes from start to end; every unit part had a machine at once.
+- **GitHub, run 52102984647: red, 14 older tests,** all holding the old words after his own Undo (`msq-s2-rejudge4`, `-6`, `-7`, `msq-s2-u2-row`; D2730 Q13): turned by A3 on purpose, on his word alone (D4503). The host ran ten near files, not these four. Timing: 20 minutes from start to end; every unit part had a machine at once. Run 52110144647 on the last small step (`be73219b94`): every test green, the 14 among them; red only on the code check, a reason comment a line out of place, mended (`158a825d7e`).
 - S6, made by A2, rare (security, Opus 1): D13 below.
+
+**The cloud walk of the fixes, W13** (one fresh Opus 5.6, 10 scenarios, 21 minutes, commit `dfe35a1d5a`; report and 356 pictures on `claude/cloud-walk-614-w13`): **9 of 10 pass, every scenario that presses a fix among them**, scenario 5 and 8 on the phone engine too. Its one FAIL, a single box typed on Admin → Users going quietly at a pick, is right by D3349 (one question from two boxes on): the order's expected line was wrong, the host's. Its leads: D15 to D19.
+
+**The step's own reads:** one Astra and one Opus on the changed lines. Opus YES, no fault made by it. Astra NO, two rare cases where the note still said "lost" and nothing was (a sign-in name in other capitals; a request given just as picked): mended. Read again, the last fifteen lines alone: Astra NO, the request's new line judged the form whole and could stay silent over a choice that was lost; now judged box by box, and Astra's own failing tests pass on it. Reports `D:/raptor-work/614/reads-mend/`.
 
 ## D. For his later list (the live app does the same, or rare and harmless)
 
@@ -77,6 +81,12 @@ Finds sorted as they come; none mended without his word (D4613 (1)).
 - D12, his to decide, found by the words' reviewer in the code: two places of one name stand alike in the Place list of a squadron's move and of "+ New squadron"; its advice is the city after each, as the note now says.
 - D13, made by the fixes, rare, found blind by two readers: a man suspended first, then in one Save his sign-in name changed and View or Plan of 149 taken, then archived; Undo rightly puts back the name alone, but its note names both. The saved record is right.
 - D14, his to decide, live too: an Undo can make an archived man a master admin again (made one, suspended, taken off, archived, Undo); D2311 speaks of View and Plan only.
+- D15, live too, W13's lead 2, pressed by the host on both: on the Scheduler Board a man pressed first and then a duty's empty box places nobody and says nothing; the box first, then the man, works.
+- D16, W13: a note said on one squadron still stands for a few seconds after another is picked.
+- D17, W13: a new squadron is made while "Type the squadron number…" from the press before still stands, and no note says it was made.
+- D18, W13: an Undo of a moved holiday reads "Undid: the war’s dates or name"; it does put the holiday back.
+- D19, W13: "the later archive stays; it isn’t undone here" is said of an archive that has nothing to do with the day note taken back.
+- D20, the step's Opus reader: an Undo of a callsign goes to Quals, and one box typed in that man's open row goes with no word (quiet by D3349).
 - D11, from C: C1, C2, C3, C4, C5 (the live app too), C8, C9, C10, C11.
 
 ## E. Reported as failed, and right by his rulings (the expected line was wrong)
@@ -87,4 +97,4 @@ Finds sorted as they come; none mended without his word (D4613 (1)).
 
 ## Owed before the closing report
 
-The drawing check of the Undo notes; fit and wrapping on his PC (the two new notes done, 27 Dec: whole at 1536 and at 402 wide, `host/fit.mjs`, `shots/fit-*.png`; the rest to do); 13p on the phone engine by the host; the click guide's reads (Astra, a fresh Opus) for the checklist's step 7; the ledger row; a score line for each cloud walk; the lessons for what the walks missed; this check's own ruling number (D4635).
+Done, 27 Dec, evening: **the drawing check of the Undo notes** (drawings 1 to 4 of `docs/mock/2026-12-27-undo-notes/` pressed on the final build in WebKit at 402 wide: word for word, amber, whole, nothing cut; the older change named last reads "a change to the schedule" where the drawing's was a day note, as the press made it; drawing 5's words by `undo-access-words.test.ts`), **fit** (the two new notes at 1536 and 402, these four at 402), **13p** (the grey arrow with three squadrons, tapped on the week: "Undo your changes on 150 first.", since adding 150 was his last step on 142); `host/draws.mjs`, `host/fit.mjs`, `shots/`. Still owed: the click guide's reads (Astra, a fresh Opus) for the checklist's step 7; the ledger row; a score line for each cloud walk; the lessons for what the walks missed; this check's own ruling number (D4635).
