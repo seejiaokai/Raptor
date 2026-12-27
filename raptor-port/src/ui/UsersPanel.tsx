@@ -31,6 +31,8 @@ import { lastCaret, caretBack } from './lastcaret'
 import { UsersJumps, useWide, usePinnedTop, useListRemade, useNameInSight, atPage, keyScrolls } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
+import { undoNoteReplaced } from '../state/undo-wire'
+import { useUndoMark } from './undofollow'
 import { elogWhen } from '../engine/editlog'
 import {
   accountOfPid, linkablePeople, addAccount, updateAccount, waitingHere, unseenRequests,
@@ -41,7 +43,7 @@ import {
 } from '../state/accounts'
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
-  accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords,
+  accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords, notSavedWords,
   notAddedWords, memberNotAddedWords, newDayWords, accessMark, accessChangedSince, type RolePick, type AccessMark,
 } from './useraccess-model'
 import {
@@ -1793,9 +1795,11 @@ function useOpenWorkJudged(
   work: OpenWork, setWork: (w: OpenWork) => void, see: (s: SeenAt) => void,
   j: { closedNow: boolean; seen: SeenAt | null; now: PageAt; shown: boolean; openAdd: boolean; openFor: string | null },
 ): void {
-  const [note, setNote] = useState<{ seq: number; sentences: string[] } | null>(null)
+  const [note, setNote] = useState<{ seq: number; owed: Owed[] } | null>(null)
+  /* (his own Undo or Redo since the last draw — ui/undofollow.ts) */
+  const undone = useUndoMark(), undoneSeen = useRef(undone)
   let next = work
-  const owed: string[] = []
+  const owed: Owed[] = []
   const r = work.row
   if (r && j.closedNow) next = { ...next, row: null }
   else if (r) {
@@ -1814,7 +1818,7 @@ function useOpenWorkJudged(
     const lost = why === 'ok' && !j.now.still
     if (why !== 'ok' || left || lost) {
       next = { ...next, row: null }
-      if (wasDrawn && (left || noteOwed({ kind: 'row', ...r }, why, true))) owed.push(changedWhileOpenWords(cs(pid)))
+      if (wasDrawn && (left || noteOwed({ kind: 'row', ...r }, why, true))) owed.push({ says: changedWhileOpenWords(cs(pid)), afterUndo: unsaved(cs(pid), 'row', rowBoxes(pid, on, t)) })
     } else {
       if (pickNowHeld(pid, on, t)) next = { ...next, row: { ...r, typed: { ...t, pick: null } } }
       /* (the list as it stood is taken afresh only on a draw the row is on the page; out of sight it is carried) */
@@ -1838,7 +1842,7 @@ function useOpenWorkJudged(
     const why = judge({ kind: 'give', ...g }, 'draw')
     if (why !== 'ok') {
       next = { ...next, give: null }
-      if (noteOwed({ kind: 'give', ...g }, why, g.drawn.onScreen)) owed.push(changedWhileOpenWords(g.callsign))
+      if (noteOwed({ kind: 'give', ...g }, why, g.drawn.onScreen)) owed.push({ says: changedWhileOpenWords(g.callsign), afterUndo: unsaved(g.callsign, 'request', giveBoxes(g)) })
     } else if (g.drawn.onScreen !== j.shown) next = { ...next, give: { ...g, drawn: { onScreen: j.shown } } }
   }
   const a = work.add
@@ -1847,7 +1851,7 @@ function useOpenWorkJudged(
     const why = judge(e, 'draw')
     if (why !== 'ok') {
       next = { ...next, add: null }
-      if (noteOwed(e, why, true)) owed.push(sentenceOf(e))
+      if (noteOwed(e, why, true)) { const says = sentenceOf(e); owed.push({ says, afterUndo: says }) }
     } else {
       /* (HIS HOME TAKEN AFRESH where the form is kept though his home today is not the one it holds — his own move onto
          the form's very squadron, kept by his D2960 (fix round 3 — Astra F2, Fable F1, the security reader's S2): the
@@ -1862,11 +1866,22 @@ function useOpenWorkJudged(
     }
   } else if (j.openAdd && adminThere(pageUnit('own'))) next = { ...next, add: addFrom() }
   if (next !== work) setWork(next)
-  if (owed.length) setNote({ seq: (note?.seq ?? 0) + 1, sentences: owed })
+  if (owed.length) setNote({ seq: (note?.seq ?? 0) + 1, owed })
+  /* HIS OWN UNDO KEEPS ITS NOTE: "Undid: Ranger’s role" was replaced here by "Ranger’s row changed while it was open, so nothing
+     was saved.", so he pressed again and an older change went (the full check, 27 Dec 26, [UNDO-RECEIPT-REPLACED]). What he
+     had typed is said after it, in the one note (his D4359's way, state/undo-wire.ts undoNoteReplaced); nothing typed,
+     nothing more. */
   useEffect(() => {
-    if (note) sayChanged(note.sentences)
+    if (!note) return
+    if (undone !== undoneSeen.current) undoNoteReplaced(note.owed.flatMap(o => (o.afterUndo ? [o.afterUndo] : [])))
+    else sayChanged(note.owed.map(o => o.says))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- said once a note: an Undo that owes none must not say the last one again
   }, [note])
+  useEffect(() => { undoneSeen.current = undone })
 }
+/* a note owed: its words, and what is said in its place after his own Undo's (none: nothing of his was lost) */
+type Owed = { says: string; afterUndo: string | null }
+const unsaved = (callsign: string, what: 'row' | 'request', boxes: number): string | null => (boxes ? notSavedWords(callsign, what, boxes) : null)
 /* THE NOTE WHEN THE APP ITSELF TAKES THE ADMIN PAGE AWAY (the third round — the Opus read 1, the Fable read 1). The list
    is drawn only while the app is on the Admin page (ui/Shell.tsx). A right of his lowered — his Plan of the squadron in
    view made a View — moves his own pages home and, in the same step, lands him on that squadron's View-only Sched (a

@@ -1148,7 +1148,7 @@ Owner: **Shell**. New 17 Nov 26 (multi-squadron batch 1, step 1). A squadron (a 
 | Field | Type | Req | Meaning |
 |---|---|---|---|
 | `id` | text | yes | `u` + base 36 (`u142`) — never a hyphen, a tilde or a dot, so it can sit inside a key that splits on them |
-| `num` | text | yes | the number a person reads ("142"); letters and digits, at most 12; unique |
+| `num` | text | yes | the number a person reads ("142"); letters and digits, at most 5 (D3330); unique |
 | `kind` | choice `sqn` | yes | a squadron (a detachment's kind comes with batch 2) |
 | `parent` | ref Unit | no | a detachment's squadron (batch 2) |
 | `slot` | whole number, 1 to 9,999 | yes on every squadron made from 5 Dec 26 — the gate refuses a new squadron's row without one; absent only on a row saved before that day | its STARTING SLOT (the bell section's step BL1, 5 Dec 26 — his D2652 N2 b, D2731 Q3c): what the bell's starting colour for this squadron is read from, the same for everyone until a person picks his own (step BL2). Written once, when the squadron is made — the lowest slot no squadron holds; unique across squadrons; never changed after, and never taken off a row that carries it. The demo's 142 holds 1 and 149 holds 2 (in memory, as their rows are); a shared store's first squadron is written with 1 at its first boot. |

@@ -38,7 +38,7 @@ import { actorIsMaster } from './useraccess-model'
 import { squadronRows, placeRows, tzChoices, firstAdminChoices, newSqnNote, NUM_EXAMPLE, NEW_PLACE } from './squadrons-model'
 import { useVersion } from './useStore'
 import { useGuardSection, useGuardOpen } from './guard'
-import { UNIT_PFX, PLACE_PFX } from '../state/units-model'
+import { UNIT_PFX, PLACE_PFX, MAX_UNIT_NUM } from '../state/units-model'
 
 /* a door's answer said: refused — its words in the warning toast, the form kept; saved — the toast's words if any, then
    `then`. A save the command queued (a commit in flight) is answered when it lands. */
@@ -135,7 +135,7 @@ function NewSquadron(p: { onClose: () => void; onMade: (id: string) => void }) {
         <div className="adm-2col">
           <div className="mfield"><label htmlFor="sqNewNum">Squadron number</label>
             {/* eslint-disable-next-line react-doctor/no-autofocus -- "+ New squadron" is pressed to type a number: the caret waits in its box, as the request card's first box takes it */}
-            <input id="sqNewNum" value={num} placeholder={NUM_EXAMPLE} maxLength={12} autoComplete="off" autoFocus
+            <input id="sqNewNum" value={num} placeholder={NUM_EXAMPLE} maxLength={MAX_UNIT_NUM} autoComplete="off" autoFocus
               onChange={e => setNum(e.target.value)} /></div>
           <div className="mfield"><label htmlFor="sqNewPlace">Place</label>
             <select id="sqNewPlace" value={pick.place} onChange={e => setPick({ ...pick, place: e.target.value })}><PlaceOptions /></select></div>

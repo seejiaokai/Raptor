@@ -12,7 +12,7 @@ import { validate } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
 import { isAdmin, mayEditQualsOf, mayManageRoster, mayRenameCallsign, mayTickManagement, mayTickScheduler, pageUnit } from '../state/perms'
 import { rosterOf, rosterToday } from '../engine/roster'
-import { unitById } from '../state/units'
+import { homeOn, todayIso, unitById } from '../state/units'
 import { catsFor, CALLSIGN_LABEL } from '../state/roster-add'
 import './postout.css'
 import { openAdminUsers } from './adminopen'
@@ -1274,7 +1274,9 @@ export function QualsPage() {
       {/* D284 (26 Sep 26): he's back — restored, or his account enabled — and the admin is asked to check his quals and
           CAT, with a way straight to his row; lined up with the table (D294 (3)). It changes nothing. */}
       {/* round 1, Fable F15: a man archived again before the tap is not prompted */}
-      {admin && BACKPROMPT.filter(id => PEOPLE[id] && !PEOPLE[id].deleted && !PEOPLE[id].archived).map(id => (
+      {/* …and on his own squadron's page alone: on another's, "Check his quals" had no row of his to go to, and spent the
+          reminder (the full check, 27 Dec 26) */}
+      {admin && BACKPROMPT.filter(id => PEOPLE[id] && !PEOPLE[id].deleted && !PEOPLE[id].archived && (homeOn(id, todayIso()) ?? qualsPageUnit()) === qualsPageUnit()).map(id => (
         <div className="back-prompt" key={id} data-testid={`back-${id}`}>
           <span><b>{PEOPLE[id].cs} is back</b> — quals and CAT as he left them.</span>
           <button className="abtn primary" data-back-check={id} onClick={() => checkBack(id)}>Check his quals</button>

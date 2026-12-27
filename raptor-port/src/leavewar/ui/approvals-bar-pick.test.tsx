@@ -1,0 +1,34 @@
+// @vitest-environment jsdom
+/* THE APPROVALS BAR AFTER A PICK (his D1231, D2622 — the full check of 27 Dec 26, its second reader; pressed on the running app: the
+   bar read "1 pending" over 149 while its page, one press on, said "1 new"). The bar counts by his own last visit to the squadron
+   on view. */
+import { it, afterEach, expect } from 'vitest'
+import { act } from '@testing-library/react'
+import { withThird, signInAs, PID, on } from '../../test-support/msq-world'
+import { app, guardTeardown, goLeaveWar, press, tid, topPick, settle } from '../../test-support/msq-guard-testkit'
+import { setCell, worldUnit, openDates } from '../state/store'
+import { apprSeenAt } from '../../state/apprseen'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+withThird()
+afterEach(guardTeardown)
+it('D1231 D2622: after 149 is picked the bar counts what is new since his visit to 149', async () => {
+  signInAs('kestrel'); openDates('2026-07-15', '2026-07-31')
+  signInAs('osprey'); expect(setCell(PID.osprey, '2026-07-17', 'LL')).toBe(true)
+  signInAs('saber'); openDates('2026-07-15', '2026-07-31')
+  signInAs('ranger'); expect(setCell(PID.ranger, '2026-07-17', 'LL')).toBe(true)
+  on(15, 10)
+  await app('saber'); await goLeaveWar()
+  await press(tid('lw-tab-approvals')); await press(tid('lw-tab-grid')); await press(tid('lw-tab-approvals'))
+  expect([apprSeenAt(PID.saber, 'u142') > 0, apprSeenAt(PID.saber, 'u149')], 'the premise: 142 seen, 149 not').toEqual([true, 0])
+  expect(tid('appr-new')?.textContent).toContain('New 0')
+  await press(tid('appr-dates'))
+  expect(tid('appr-slim')?.textContent, 'nothing new on 142').not.toContain('new')
+  await topPick('u149')
+  await act(async () => { await new Promise(r => setTimeout(r, 650)) }); await settle()
+  expect(worldUnit()).toBe('u149')
+  const slim = tid('appr-slim')?.textContent
+  await press(tid('appr-back'))
+  const n = Number(tid('appr-new')?.textContent?.match(/\d+/)?.[0])
+  expect(n).toBeGreaterThan(0)
+  expect(slim).toContain(`${n} new`)
+}, 30000)

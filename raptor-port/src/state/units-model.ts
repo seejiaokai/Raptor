@@ -56,10 +56,10 @@ export const isUnitId = (s: unknown): s is string => typeof s === 'string' && UN
 export const isPlaceId = (s: unknown): s is string => typeof s === 'string' && PLACE_ID.test(s)
 const isStr = (s: unknown): s is string => typeof s === 'string' && s.trim() !== ''
 
-/* a unit's number is what a person reads ("142"); short, plain letters and digits */
-export const MAX_UNIT_NUM = 12
+/* a unit's number is what a person reads ("142"); letters and digits, five at most (his D3330) */
+export const MAX_UNIT_NUM = 5
 export const MAX_PLACE_NAME = 60
-export const validUnitNum = (s: unknown): s is string => typeof s === 'string' && /^[0-9A-Za-z]{1,12}$/.test(s)
+export const validUnitNum = (s: unknown): s is string => typeof s === 'string' && /^[0-9A-Za-z]{1,5}$/.test(s)
 
 /* A TIME ZONE IS ONE THE BROWSER KNOWS — asked of Intl itself, never a list kept here that could drift from it */
 export function validTz(tz: unknown): tz is string {

@@ -238,7 +238,7 @@ export function putNewHome(pid: string, adderPid: string | null, named?: string)
    "+ New squadron", one Undo step — batch 1's second half §6 item 4, D2308, R-O8b) */
 export function addUnit(numIn: string, place: string | NewPlace, firstAdmin?: string, ask = false): UnitSave {
   const num = String(numIn ?? '').trim()
-  if (!validUnitNum(num)) return no('Type the squadron number — letters and digits, at most 12')
+  if (!validUnitNum(num)) return no('Type the squadron number — letters and digits, at most 5')
   if (units().some(u => u.num === num)) return no(`Squadron ${num} is already set up`)
   const np = typeof place === 'string' ? null : place
   const npBad = np ? newPlaceProblem(np) : null

@@ -86,8 +86,18 @@ function collectPending(env: CommitEnvelope, ids: Set<string>) {
 }
 
 /* the visit's own facts the slim bar reads too (it lives outside the page) — `pending` the page's own count, the period
-   on view, as its header says it (the scenario designer's 17); -1 before the page has drawn */
-let VISIT = { prev: 0, newCount: 0, pending: -1 }
+   on view, as its header says it (the scenario designer's 17); -1 before the page has drawn. The bar is drawn again when
+   they change: after a pick the page learns 149's own visit a moment later, and the bar went on saying "1 pending" with
+   149's new bid unsaid (the full check, 27 Dec 26) */
+let VISIT = { newCount: 0, pending: -1 }
+const VISIT_SUBS = new Set<() => void>()
+const visitNow = () => VISIT
+const onVisit = (f: () => void) => { VISIT_SUBS.add(f); return () => { VISIT_SUBS.delete(f) } }
+function tellVisit(newCount: number, pending: number): void {
+  if (VISIT.newCount === newCount && VISIT.pending === pending) return
+  VISIT = { newCount, pending }
+  for (const f of VISIT_SUBS) f()
+}
 
 /* NEW — placed since he last looked, by someone else: what he placed himself is no news to him (the scenario designer's
    16; the same as "Also since you last looked", which never lists what he did himself) */
@@ -312,7 +322,8 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const mePid = pid != null ? String(pid) : null
   const isNew = (r: Row) => isNewFor(r.line, seen, mePid)
   const newCount = rows.filter(isNew).length
-  VISIT = { prev: seen, newCount, pending: rows.length }
+  const pendingHere = rows.length
+  useLayoutEffect(() => { tellVisit(newCount, pendingHere) }, [newCount, pendingHere])
   const shownRows = rows.filter(r => inFilter(r.line, filter, seen, mePid))
   // D4013: reveal the pending requests restored by this step and land on the first.
   const requests = new Set(landing?.requestIds)
@@ -697,7 +708,8 @@ export function SlimBar() {
   useVersion()
   useSyncExternalStore(subscribeLwNav, apprMode, apprMode)
   /* the page's own count — the period on view, as its header says it (17); the tab carries every period's */
-  const n = VISIT.pending >= 0 ? VISIT.pending : pendingCount()
+  const visit = useSyncExternalStore(onVisit, visitNow, visitNow)
+  const n = visit.pending >= 0 ? visit.pending : pendingCount()
   /* on a desktop the compact bar of his drawing (his D1432, r22-4-desk); a phone keeps its own until he rules on it */
   const phone = usePhone()
   return (
@@ -705,7 +717,7 @@ export function SlimBar() {
       <span className="appr-dot" aria-hidden="true" />
       <b>Approvals</b>
       {/* "15 pending · 3 new", as both drawings write it (r22-4-desk, r22-6-phone — his D1432, D1440) */}
-      <span className="appr-slim-n">{n} pending{VISIT.newCount ? ` · ${VISIT.newCount} new` : ''}</span>
+      <span className="appr-slim-n">{n} pending{visit.newCount ? ` · ${visit.newCount} new` : ''}</span>
       <span className="appr-spring" />
       <button type="button" className="appr-back" data-testid="appr-back" onClick={() => setApprMode('page')}>Back ▴</button>
       <button type="button" className="appr-x" data-testid="appr-slim-x" aria-label="Close Approvals" onClick={() => setApprMode('off')}>✕</button>

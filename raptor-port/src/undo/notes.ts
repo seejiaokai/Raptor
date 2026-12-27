@@ -71,7 +71,7 @@ export function endedNote(n: EndedNote): string {
   if (n.several) return n.several.back ? already : `${cant} ${n.several.of ? `Check ${n.several.of}’s sign-in, role, View and Plan on Admin → Users.` : 'Check the squadron and its place on Admin → Squadrons.'}`
   if (n.master) return `${cant} ${n.master} is a master admin now, with full access.`
   const t = n.thing!, first = t.now === t.want ? already : cant
-  return `${first} ${t.now === t.other ? WORDS[t.kind].still(t, n.dir) + where(t, n.dir) : WORDS[t.kind].now(t, n.dir)}`.trim()
+  return `${first} ${t.now === t.other && t.now !== t.want ? WORDS[t.kind].still(t, n.dir) + where(t, n.dir) : WORDS[t.kind].now(t, n.dir)}`.trim()
 }
 
 /** the tail of anything said once: the change the very next press takes */

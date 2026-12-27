@@ -18,7 +18,7 @@ Raw reports and pictures, not in the project: `D:/raptor-work/614/walks/` (W1 to
 ## B. Host leans to mend with them (small, in the same places)
 
 - B1: a squadron number takes 12 characters, D3330 says 5; nothing on screen renames or removes a squadron (readers 3, 7; the test fails on the host's run). [NEW-SQN-NUMBER-TEXT]
-- B2: the ended note reads "Hunter has View of 149 now.", his approved words "Hunter has only View of 149 now." (W7, twice).
+- B2: right after all: "Hunter has View of 149 now." is his approved row for a man who had nothing before he was given Plan; "only View" is the row for a change between View and Plan (the approved table, `docs/superpowers/briefs/2026-12-27-undo-notes-words.md`). The scenario's line was wrong (W7). E.
 
 - B3: the "Osprey is back — quals and CAT as he left them" band stands on the other squadron's Quals, and "Check his quals" there loses the reminder (W2, Astra S1: C6). `ui/QualsPage.tsx`: show it only on his own squadron's page.
 
@@ -39,6 +39,14 @@ Raw reports and pictures, not in the project: `D:/raptor-work/614/walks/` (W1 to
 - C11, "Discard them" keeps a moved ball and empties the Tracker's Undo: a move saves itself, so it was never an unsaved edit. D.
 - C12, "Suspended" and "Plan of 149 ended: archived" with no name on his own bell: RIGHT, word for word D2319 (no name on "Suspended" is an overseas posting's). E.
 
+## The one round of fixes, 27 Dec, evening (built by chat 614)
+
+Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/file-map.md`, chat 614):
+
+- A1 `Matrix.tsx`: a pick ends a move, and closes a sheet, as an Undo does. A2 `perms.ts restoreLeavesOut`: an archived man is left out. A3 `UsersPanel.tsx`: his own Undo keeps its note; what he had typed is said after it, "Your change to Hex’s row was not saved."; somebody else's change says what it said before. A4 `undo-ended.ts placesSaid`: two places of one name carry their city. A5 `ApprovalsPage.tsx`: the bar is drawn again when the page's counts change. B1: five at most, at the door, in the box and at the first set-up. B3: on his own squadron's Quals alone.
+- New words, through D4345 and then to his look: A3's sentence, A4's city.
+- With it, GitHub's long test parts first (D4632, `.github/workflows/deploy.yml`). Before: run 52070012642, 06:38 to 07:00, 21 minutes; four unit parts waited 2 to 5 minutes for a machine.
+
 ## D. For his later list (the live app does the same, or rare and harmless)
 
 - D1, live too, near the top: a Tracker pace typed within two seconds of an Undo leaves Redo alive, and Redo overwrites it (reader 1). The host ran its test, not the screen.
@@ -56,7 +64,7 @@ Raw reports and pictures, not in the project: `D:/raptor-work/614/walks/` (W1 to
 
 ## E. Reported as failed, and right by his rulings (the expected line was wrong)
 
-11 and 12 (the grey Redo names 149, which holds one: D4248), 15 (the window stays open, so nothing is asked: D3413), 22 ("awarded" and "earned" never stood side by side; the two credits read apart), 52 ("Kestrel replaces Osprey" is the app's form for one replacement: D4166), 44 and 35 to be held against D3613 and the Tracker's own rules, 39 (his own bell: D2319), 37 and 41 step 1 (the refusal has a tail, the posting its own waiting sentence).
+11 and 12 (the grey Redo names 149, which holds one: D4248), 15 (the window stays open, so nothing is asked: D3413), 22 ("awarded" and "earned" never stood side by side; the two credits read apart), 5 step 2 (B2 above), 52 ("Kestrel replaces Osprey" is the app's form for one replacement: D4166), 44 and 35 to be held against D3613 and the Tracker's own rules, 39 (his own bell: D2319), 37 and 41 step 1 (the refusal has a tail, the posting its own waiting sentence).
 
 **Everything else passed:** see each report's table.
 

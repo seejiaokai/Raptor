@@ -206,7 +206,7 @@ function bootstrapFirstAdmin(wb: Whiteboard, policy: BootPolicy): void {
   if (storedAccountNamed(name)) return
   /* THE FIRST UNIT (multi-squadron batch 1, step 1): checked before anything is made, so a wrong value writes nothing */
   const u = { num: '142', place: 'Home base', tz: 'Australia/Perth', ...(b.unit ?? {}) }
-  if (!validUnitNum(u.num)) throw new BootConfigError("the first squadron's number (unit.num) must be 1 to 12 letters or digits.")
+  if (!validUnitNum(u.num)) throw new BootConfigError("the first squadron's number (unit.num) must be 1 to 5 letters or digits.")
   if (!u.place || u.place.length > MAX_PLACE_NAME) throw new BootConfigError(`the first squadron's place (unit.place) must be 1 to ${MAX_PLACE_NAME} characters.`)
   if (!validTz(u.tz)) throw new BootConfigError("the first squadron's time zone (unit.tz) is not one this browser knows — for example Australia/Perth.")
   let pid: string

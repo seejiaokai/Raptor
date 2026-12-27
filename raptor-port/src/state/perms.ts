@@ -2742,6 +2742,10 @@ export function restoreLeavesOut(c: Change, ctx: RestoreGrantCtx, rows: UnitRows
   const now: any = accountImagesNow().find(y => y && y.id === String(n.account))
   const h = ctx.holder ?? (now ? { id: String(n.account), pid: String(now.pid), pidFrom: now.pidFrom } : undefined)
   if (!h || !now || String(now.pid) !== h.pid) return true
+  /* 5. archived since, posted overseas included, his View and Plan have ended "as on a move" (his D2311): never put back on
+     him by an Undo or a Redo. The archive found no right left to end, so nothing else here saw that he had gone (the full
+     check's security read, 27 Dec 26) */
+  if ((PEOPLE as any)[h.pid]?.archived) return true
   return homeChangesBefore(h.pid, grantStart(s, h.pidFrom), today, rows).length > 0
 }
 /* WHAT THE GATE KNOWS OF A RESTORE'S STEP (helper "undo & roles" installs it with the leave-out's wiring: the step's

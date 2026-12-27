@@ -292,10 +292,14 @@ jobs:
   # Type-check + bundle and the 728-assertion parity suite. Under a minute; the
   # test jobs run beside it. On a push to main it still uploads the Pages bundle
   # the switched-off `deploy` job would publish — nothing reads it today.
+  # LONG PARTS FIRST (his D4632, 27 Dec 26): GitHub runs about 20 of our jobs at once, and there are more; in run 52067014252
+  # three unit parts of 12 to 13 minutes waited 2 to 5 for a machine while jobs of 4 to 8 minutes had one. So the unit parts
+  # start at once, and `build`, `geometry` and `tracker` wait for the code check (about 2 minutes), then run whatever it said:
+  # `!cancelled()`, since without it a red or skipped code check (it is skipped on every run of main) would skip them too.
   build:
-    needs: changes
+    needs: [changes, code-check]
     if: >-
-      needs.changes.outputs.code == 'true' && (
+      !cancelled() && needs.changes.outputs.code == 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
@@ -532,11 +536,12 @@ jobs:
   #   - setup-node still puts Node 22 first (the image's own Node is 24) and `npm ci` still installs the packages, so
   #     the tests run the same Playwright, Vite and Node as before; only where the browser and its libraries come from
   #     changed. The old "Cache Playwright browser" step went with it (the browser is in the image).
+  # (after the code check: long parts first, build's note)
   geometry:
     name: geometry (${{ matrix.project }}${{ (matrix.shard || matrix.part) && format(' {0}', matrix.shard || matrix.part) || '' }})
-    needs: changes
+    needs: [changes, code-check]
     if: >-
-      needs.changes.outputs.code == 'true' && (
+      !cancelled() && needs.changes.outputs.code == 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
@@ -702,11 +707,12 @@ jobs:
   # Raptor's login and tab (scripts/tracker/smoke.mjs). Its own job so it
   # runs beside the geometry legs rather than after them; it builds and
   # serves the bundle itself like they do.
+  # (after the code check: long parts first, build's note)
   tracker:
     name: tracker (smoke)
-    needs: changes
+    needs: [changes, code-check]
     if: >-
-      needs.changes.outputs.code == 'true' && (
+      !cancelled() && needs.changes.outputs.code == 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner

@@ -29,7 +29,14 @@ function laterOf(by: UndoEntry): EndedNote['later'] {
 }
 
 /* a place by its name on screen; one no longer there (its adding undone), by the name it had */
-const placeSaid = (e: UndoEntry, id: unknown): string | null => (id == null ? null : placeById(String(id))?.name ?? said(image(e, PLACE_PFX + String(id))?.name))
+const placeOf = (e: UndoEntry, id: unknown): { name: string; tz: string } | null => (id == null ? null : placeById(String(id)) ?? image(e, PLACE_PFX + String(id)))
+const placeSaid = (e: UndoEntry, id: unknown): string | null => said(placeOf(e, id)?.name)
+/* …and places said beside each other: two of one name take their city too, "Home base (Darwin)", else the note read "still set to Home base, not Home base" and called a
+   move that stood already undone (the full check, 27 Dec 26). Two of one name and one time zone are the same to him. */
+const placesSaid = (e: UndoEntry, ids: unknown[]): (string | null)[] => {
+  const ps = ids.map(id => placeOf(e, id))
+  return ps.map(p => (p && ps.some(q => q && q.name === p.name && q.tz !== p.tz) ? `${p.name} (${cityOf(p.tz)})` : said(p?.name)))
+}
 /* where a squadron would then have been without the move: where its other rows put it, where it had no move of its own for that day before */
 const wasAt = (f: Fact): unknown => {
   if (f.was != null) return f.was
@@ -80,7 +87,8 @@ function thingOf(e: UndoEntry, facts: Fact[], dir: Way): NoteThing | null {
     case 'at': {
       /* (the place that counts from tomorrow: what the squadron's own form shows, and what a move made there changes) */
       const was = wasAt(f), to = undo ? was : f.is, num = unitById(of)?.num, next = placeIdOn(unitRows(), of, moveFrom(todayIso()))
-      return num && placeSaid(e, was) && placeSaid(e, f.is) ? { kind: 'at', about: num, ...sides(placeSaid(e, was), placeSaid(e, f.is)), now: placeSaid(e, next), page: ask(SQUADRONS, !moveUnit(of, String(to), true).ok) } : null
+      const [before, after, now] = placesSaid(e, [was, f.is, next])
+      return num && before && after ? { kind: 'at', about: num, ...sides(before, after), now: now ?? null, page: ask(SQUADRONS, !moveUnit(of, String(to), true).ok) } : null
     }
     case 'placeName': case 'placeTz': {
       const p = placeById(of); if (!p) return null
@@ -111,7 +119,8 @@ export function endedOf(e: UndoEntry, by: UndoEntry, dir: Way): EndedNote {
 /* one of several things, back as he would have it */
 function same(e: UndoEntry, f: Fact, dir: Way): boolean {
   if (f.kind !== 'at') return standsNow(f) === (dir === 'undo' ? f.was : f.is)
-  return placeSaid(e, placeIdOn(unitRows(), f.of, moveFrom(todayIso()))) === placeSaid(e, dir === 'undo' ? wasAt(f) : f.is)
+  const [now, want] = placesSaid(e, [placeIdOn(unitRows(), f.of, moveFrom(todayIso())), dir === 'undo' ? wasAt(f) : f.is])
+  return now === want
 }
 
 /** a squadron's move this step holds: its number and the place it moved to, as read today. A squadron added holds none: its first place is no move. */

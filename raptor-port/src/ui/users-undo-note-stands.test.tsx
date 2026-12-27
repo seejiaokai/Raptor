@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+/* HIS OWN UNDO KEEPS ITS NOTE OVER AN OPEN ROW ON ADMIN → USERS ([UNDO-RECEIPT-REPLACED], the full check of 27 Dec 26: four walkers).
+   With a man's row open, Undo went through and the note said "…row changed while it was open, so nothing was saved. Open it again.";
+   pressed again, an older change went. Now the Undo's own note stands, and says after itself only what of his was not saved. */
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'
+import { act, fireEvent } from '@testing-library/react'
+import { withThird } from '../test-support/msq-world'
+import { HOOKS } from '../engine/hooks'
+import { accountById, updateAccount } from '../state/accounts'
+import { globalUndo } from '../undo/timeline'
+import { toast, toastBatch } from './toast'
+import { $, app, press, settle, typeIn, doing, guardTeardown, goAdmin } from '../test-support/msq-guard-testkit'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+withThird()
+const HEX = 'rocky', HEX_ACCT = 'achex', OUTLAW_ACCT = 'acoutlaw'
+const was = { toast: HOOKS.toast, batch: HOOKS.toastBatch }
+beforeEach(() => { HOOKS.toast = ((m: any, k: any) => toast(m, k)) as any; HOOKS.toastBatch = toastBatch as any })
+afterEach(async () => { await guardTeardown(); HOOKS.toast = was.toast; HOOKS.toastBatch = was.batch; document.getElementById('toastEl')?.remove() })
+const note = () => document.getElementById('toastEl')?.textContent ?? ''
+const openPid = () => $('[data-editing]')?.closest('[data-person]')?.getAttribute('data-person') ?? null
+const arrow = async (sel: string) => { await act(async () => { ($(sel) as HTMLElement).focus() }); await press($(sel), sel); await settle() }
+async function openHex() {
+  await goAdmin(); await press($(`[data-person="${HEX}"]:not([data-archived]) .acc-tap`), 'Hex\'s row')
+  expect(openPid(), 'the premise: his row open').toBe(HEX)
+}
+const rename = async () => { await doing(() => { expect(updateAccount(HEX_ACCT, { name: 'hex.renamed' })).toBeNull() }) }
+
+describe('an Undo or a Redo that changes the man whose row is open', () => {
+  for (const dir of ['Undo', 'Redo'] as const) it(`${dir}, nothing typed: it goes through, the row closes, and its own note stands alone`, async () => {
+    await app('hunter'); await rename()
+    if (dir === 'Redo') await doing(() => { globalUndo() })
+    await openHex(); await arrow(dir === 'Undo' ? '#undoBtn' : '#redoBtn')
+    expect([accountById(HEX_ACCT)!.name === 'hex.renamed', openPid()]).toEqual([dir === 'Redo', null])
+    expect(note()).toMatch(dir === 'Undo' ? /^Undid: / : /^Redid: /)
+    expect(note()).not.toMatch(/nothing was saved|not saved|Open it again/)
+  })
+  it('one box typed: the note says it was not saved, after the Undo\'s own words', async () => {
+    await app('hunter'); await rename(); await openHex(); await typeIn('#accEdName', 'hex.typed@mail')
+    await arrow('#undoBtn')
+    expect(openPid()).toBeNull()
+    expect(note()).toMatch(/^Undid: .*\. Your change to Hex’s row was not saved\.$/)
+  })
+  it('a second Undo, no row open, says its own words alone', async () => {
+    await app('hunter'); await doing(() => { expect(updateAccount(OUTLAW_ACCT, { name: 'out.renamed' })).toBeNull() }); await rename()
+    await openHex(); await typeIn('#accEdName', 'hex.typed@mail'); await arrow('#undoBtn'); await arrow('#undoBtn')
+    expect(note()).toMatch(/^Undid: /); expect(note()).not.toMatch(/Hex/)
+  })
+  it('(control) changed by somebody else while open: the note is as it was', async () => {
+    await app('hunter'); await openHex(); await rename(); await settle()
+    expect(openPid()).toBeNull()
+    expect(note()).toBe('Hex’s row changed while it was open, so nothing was saved. Open it again.')
+  })
+  it('(control) an Undo first, then changed by somebody else: the note is as it was', async () => {
+    await app('hunter'); await doing(() => { expect(updateAccount(OUTLAW_ACCT, { name: 'out.renamed' })).toBeNull() })
+    await openHex(); await arrow('#undoBtn'); expect(openPid(), 'another man\'s step leaves the row').toBe(HEX)
+    await rename(); await settle()
+    expect(note()).toBe('Hex’s row changed while it was open, so nothing was saved. Open it again.')
+  })
+})
+void fireEvent
