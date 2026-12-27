@@ -3,8 +3,8 @@
    window's Delete (ui/InputWindow.tsx) and the Delete key on an opened day's line (ui/InputsCal.tsx). Each had its own words, its
    own count and its own way to take a person out until 28 Dec 26. The card itself: ui/SharedDeleteCard.tsx. No right is decided
    here: commitInput and removeInput ask state/perms.ts. */
-import { INPUTS, idsOf } from '../engine/inputs'
-import { PEOPLE, isSpecial } from '../engine/people'
+import { INPUTS, idsOf, inputSpanIso } from '../engine/inputs'
+import { PEOPLE, isSpecial, sansOn } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { isMe, me } from '../state/perms'
 import { commitInput, draftOf, howMany, removeInput } from './inputedit'
@@ -39,9 +39,11 @@ export function takeMeOutOf(r: any): boolean {
   const rest = idsOf(live).map(String).filter(p => !isMe(p))
   if (!rest.length || rest.length === idsOf(live).length || !commitInput(live, draftOf(live), rest)) return false
   /* ALL AVAIL (or ALL) left in it still takes in whoever is free, him too: said, or "out" would be untrue. Not to one of the ground
-     crew, whom neither ever counts (leavewar/sync.ts availableFor) */
+     crew, whom neither ever counts; and a man who is SANS that day is counted by either only when a scheduler has put him on that
+     day's programme (his D2329; leavewar/sync.ts availableFor, the one body for both). Such an input is one day long (D711). */
   const ph = rest.find(p => isSpecial(p)), mine = me()
-  HOOKS.toast(ph && mine != null && !PEOPLE[mine]?.pers ? `Your name is off this input. ${cs(ph)} still counts you when you are free.` : 'You are out of this input', 'ok')
+  const counts = sansOn(mine, inputSpanIso(live)?.[0]) ? 'counts you only when you are on the programme that day' : 'still counts you when you are free'
+  HOOKS.toast(ph && mine != null && !PEOPLE[mine]?.pers ? `Your name is off this input. ${cs(ph)} ${counts}.` : 'You are out of this input', 'ok')
   return true
 }
 

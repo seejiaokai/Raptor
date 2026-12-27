@@ -10392,8 +10392,9 @@ above with these — it is left as written:*
   admin; the input's ONLY person, with nobody and no ALL AVAIL / ALL beside him (`engine/inputs.ts onlyNamed`),
   whoever filed it; or its FILER (`filedForOther`) — the members' switch on and a kind a member may file for others —
   also after a scheduler has put someone in beside others (D4239) and after he has taken himself out of it (D4492), both
-  since 28 Dec 26. Every scheduler in the squadron but the one who pressed Delete is to be told once anyone has deleted it
-  (D4347, D4490, to build). An input for several people, or for ALL AVAIL, is nobody's own.*
+  since 28 Dec 26. Every scheduler in the squadron but the one who pressed Delete is told once anyone has deleted it (D4347,
+  D4490, built 28 Dec 26: the bell's section). A scheduler who replaces its only person, who filed it, is its filer from
+  then on (D759 reading 7), by any door. An input for several people, or for ALL AVAIL, is nobody's own.*
 - *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
   ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
@@ -10434,7 +10435,7 @@ no Save; what differs is the foot and what stands outside the form:*
 - *"TAKE ME OUT" (`inped-takeout`) stands in the foot, outside the inert form, for a reader who is in the input — it
   asks first ("Take yourself out of this input? It stays for the other 2 people.") and then says "You are out of
   this input" (where ALL AVAIL or ALL stays in it: "Your name is off this input. ALL AVAIL still counts you when you are
-  free." — D4345). Beside Close and the paperclip it is the only live control in his window.*
+  free."; to a man who is SANS that day "… ALL AVAIL counts you only when you are on the programme that day.", D2329 — D4345). Beside Close and the paperclip it is the only live control in his window.*
 - *The OIL line states the input's ONE answer and has no button for a reader: "Change…" and "Answer…" are drawn only
   for whoever may change the input (not drawn at all for a reader since 10 Oct 26, `[CAL-CHECK-SEEN]` — it is not
   "dimmed rather than removed"). There is no "Your OIL" line and no answer of a man's own (D762).*

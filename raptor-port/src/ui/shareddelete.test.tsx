@@ -199,6 +199,21 @@ for (const d of DOORS) describe(`the warning before a shared input is deleted: $
     try { await click(tid(d.ids[2])) } finally { delete PEOPLE[RANGER].pers }
     expect(said).toEqual(['You are out of this input'])
   })
+  it('a man who is SANS on the input’s day is told ALL AVAIL (or ALL) counts him only when he is on the programme (D2329); one SANS from a later day, as anyone', async () => {
+    const out = async (over: Record<string, unknown>, ph = 'allavail') => {
+      const id = await shared([RANGER, HEX, ph])
+      await as('member'); await d.ask(id); said.length = 0
+      Object.assign(PEOPLE[RANGER], over)
+      try { await click(tid(d.ids[2])) } finally { for (const k of Object.keys(over)) delete PEOPLE[RANGER][k] }
+      expect(inIt(id)).toEqual([HEX, ph])
+      return said.join(' | ')
+    }
+    const only = (name: string) => `Your name is off this input. ${name} counts you only when you are on the programme that day.`
+    expect(await out({ san: true })).toBe(only('ALL AVAIL'))
+    expect(await out({ san: true }, 'all')).toBe(only('ALL'))
+    expect(await out({ san: true, sanFrom: '2026-10-13' }), 'SANS from that very day').toBe(only('ALL AVAIL'))
+    expect(await out({ san: true, sanFrom: '2026-10-14' })).toBe('Your name is off this input. ALL AVAIL still counts you when you are free.')
+  })
   it('the people change behind the card: it closes, and nothing is deleted; Escape is Keep', async () => {
     const id = await shared([RANGER, HEX])
     await as('member'); await d.ask(id)
