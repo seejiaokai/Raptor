@@ -245,6 +245,9 @@ export const LINE_KINDS: Record<string, Opens> = {
   sansdue: sansLine, sansback: sansLine,
   acct: () => null,
   sqplan: planLine,
+  /* a shared input deleted, on a scheduler's bell (D4347): the input is gone, so the tap reads the line and says so, as an
+     input's own "Deleted" line does, and enters no squadron. One about a person taken off (D4493) names the input, and opens it */
+  sqinp: inputLine,
 }
 const kindOf = (n: Notice): string => String(((n.what || [])[0] as any)?.k ?? '')
 /* a line that will open nothing whatever squadron is in view (openNotice asks it before entering — KR's FULL check, FX1):

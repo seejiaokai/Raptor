@@ -2106,7 +2106,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   own "Close it and lose them?" under its ✕: the menus' dark surface and edge, 320 wide (304 on a 320 phone; the Input window's own 281 there), 14 of
   room round it, the question 13px bold, a second line 12px in the third ink, a list of names broken into lines of about one length. **The answers fill the
   row and share the words' margins:** two alike in width, three by the length of their words, 8 apart, 36 tall and 44 on a phone, the safe one last. No card
-  has a look of its own; what is left of one is the Leave War posting's dashed grey Delete (below). `AskCard` keeps a card 4 inside its window and
+  has a look of its own: the Leave War posting's Delete is the red one too since D4660 (below). `AskCard` keeps a card 4 inside its window and
   narrows it to a window of 312 to 327; a narrower window is no frame and the card keeps 8 from the screen's edges. Held by
   `e2e/inputs-leavewar-question-cards.spec.ts` and `ui/qcard-one-style.test.tsx`. A window that fills the screen, such as the OIL question, keeps its own look.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
@@ -5749,6 +5749,22 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
 - **Who is told:** every named person in the input before or after the change, and whoever filed it — never whoever
   made the change, never the men behind ALL AVAIL / ALL, never a man archived or deleted. A leave the Leave War
   approves makes no notice (the war tells it on its own page).
+- **…and a squadron's schedulers, of a shared input deleted (his D4347, D4490, D4495, D4662; built 28 Dec 26):** an input
+  for several people, or for ALL AVAIL or ALL alone, deleted by a member or a scheduler puts one line on the bell of every
+  scheduler of its squadron but whoever pressed Delete: the input in bold and its day, then "Deleted for all 5 people ·
+  Ranger" (two people "both people"; with ALL AVAIL "3 people and ALL AVAIL", "Hex and ALL AVAIL", "ALL AVAIL" alone). One
+  who is in the input, or filed it, reads "Deleted" as before and no second line. It is a scheduler's line: it leaves
+  with the right, follows his Show buttons, and is not in the member view. A tap marks it read, says "That input is gone"
+  and enters no squadron. Undo of the delete takes it back and a Redo puts it back; neither is refused because a reader
+  stopped being a scheduler. "Take only me out", a person deleted or posted out, and the Undo of a filing write none.
+- **…and the scheduler whose person the filer took off (his D4493, D4662; built 28 Dec 26):** a member who filed an input
+  takes off someone a scheduler added, and that scheduler alone reads "Outlaw taken off · Ranger" (two named, three or
+  more "3 people taken off"), only of his own people. A tap opens the input. The filer emptying it to that one person and
+  then deleting it: "Deleted with only Outlaw left in it · Ranger", the tap as above. None where that scheduler is in the
+  input: today's line tells him. Undo, Redo, the right and the member view as the line above.
+  Built: `state/notices.ts sqInpLinesOwed` (the one body), `state/sched-commit.ts tellPass`, `state/perms.ts
+  sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-undo.test.ts`,
+  `ui/shareddelete-belltap.test.tsx`.
 - **The "Show" buttons (batch 1's second half §7 item 3 — 8a, 8c; his D2198, D2202, D2321; built night job 4, 23 Nov
   26 — the approved pictures `docs/mock/2026-11-22-msq-b1-screens/img/p3a-*`, `p3c-d`, `f5a-p`):** whoever's bell may
   show lines of more than one squadron — his home and every squadron whose admin lines reach him, read from the one
@@ -7739,8 +7755,9 @@ squadron"), the one line on a strip (`.po-line`), an amber line (the last admin,
 button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main`; his 18 Aug 26 grey hatched chip set
 aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
 design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
-card's Delete is the Leave War's dashed grey Delete (`.abtn.po-del`, D2732 Q4, D332), on the three sheets' cards, and
-"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue. **To build: on these question cards Delete becomes red, as in most of the app (his D4660, 28 Dec 26).** A press on the day under an open posting
+card's Delete is the app's own reddish Delete (`.abtn.danger`), as on an input's question, on the three sheets' cards, and
+"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue (his D4660, built 28 Dec 26 — was the dashed grey
+of D2732 Q4 and D2744; every other Delete on the Leave War keeps that, D332). Held by `e2e/posting-delete-red-leavewar.spec.ts`. A press on the day under an open posting
 closes it, the next opens the day afresh (Q3). "Place leave or OIL here instead…" is gone from both posting sheets (his
 D2727): an admin's tap on a BARE day outside a man's time opens the posting sheet only; a gone day that already holds an
 entry opens what that day opens on any other day (D1722, D1725). In `e2e/leavewar.spec.ts`, R3b and D1541's case
