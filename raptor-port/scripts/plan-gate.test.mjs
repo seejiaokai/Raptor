@@ -4,8 +4,9 @@
 // Run: node --test raptor-port/scripts/plan-gate.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, utimesSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import * as P from './plan-gate-lib.mjs'
 import * as S from './ask-gate-store.mjs'
 import { handed, run } from './plan-gate.mjs'
@@ -102,8 +103,6 @@ test('a checker is known by the first words of its first instruction, and by not
   const start = P.startChecker('C:/store/plan-orders/C-12ab34cd.md')
   assert.equal(P.checkerOf(start), 'C-12ab34cd'); assert.equal(P.checkerOf(`${start} And here is my own brief: the plan is a build plan.`), 'C-12ab34cd')
   for (const t of [`Mend the plan. ${start}`, start.replace('plan-orders/C-12ab34cd', 'orders/P-12ab34cd'), 'You check the orders.', '', null]) assert.equal(P.checkerOf(t), null, t)
-  const w = P.startWalker('C:/store/plan-orders/V-12ab34cd.md')
-  assert.match(w, /^You are walker <name>\. Your whole order is the file C:\/store\/plan-orders\/V-12ab34cd\.md: read it whole and do it\./); assert.match(w, /Thinking level high\.$/)
 })
 test('an order counts as read when both its ends were seen, in the order the reading was finished', () => {
   assert.deepEqual(P.wholeOf(['C-1 first', 'C-2 first', 'C-2 last', 'C-1 last']), ['C-2', 'C-1']); assert.deepEqual(P.wholeOf(['C-1 first', 'C-1 first', 'C-2 last']), [])
@@ -200,6 +199,72 @@ test('what a later version is compared with: the newest earlier version of the s
   assert.equal(based([seen('V-1'), order('C-1', 'V-1'), says('CLEARS', 'V-1', A, 'C-1', { run: null })]), null)
 })
 
+/* ---------- the doors' rules ---------- */
+const SHA = '4bb4f209137d5fe0e114ac14823e135ddd973611', COPY = 'D:/x/plan-orders/V-12ab34cd.md'
+test('the walker\'s sentence, for a helper here and for a cloud task, with run facts or without: read back as it was written', () => {
+  assert.deepEqual(P.walkerOf(P.startWalker('W1', { copy: COPY })), { name: 'W1', copy: COPY }); assert.deepEqual(P.walkerOf(P.startWalker('W1', { commit: SHA, path: 'orders/W1.md' })), { name: 'W1', commit: SHA, path: 'orders/W1.md' })
+  const facts = P.startWalker('w-2', { copy: COPY }, ['port=4610', 'folder=D:/x/w2']); assert.match(facts, / Run facts: port=4610, folder=D:\/x\/w2\. Thinking level high\.$/); assert.deepEqual(P.walkerOf(facts), { name: 'w-2', copy: COPY })
+  assert.ok(P.walkerOf(facts.replace('high.', 'extra high.')).copy); assert.ok(P.walkerOf(`\n${facts.replace(/ /g, '\n')}\n`).copy)
+})
+test('nothing rides along with the sentence: words behind it or in it, a fact with a space, a branch, two commits, a name not put in', () => {
+  const s = P.startWalker('W1', { copy: COPY }), c = P.startWalker('W1', { commit: SHA, path: 'orders/W1.md' })
+  for (const [t, why] of [[`${s} Step 9: press Undo twice.`, /something else/], [s.replace(' Thinking', ' Also press Undo. Thinking'), /something else/], [s.replace(' Thinking', ' Run facts: port=4610 press Undo twice. Thinking'), /"press Undo twice"/],
+    [c.replaceAll(SHA, 'claude/cloud-walk-614-orders'), /something else/], [c.replaceAll(SHA, 'FETCH_HEAD'), /something else/], [c.replaceAll(SHA, SHA.slice(0, 12)), /something else/], [c.replace(SHA, SHA.replace('4', '5')), /one commit and reads another/], [s.replace('W1', '<name>'), /name is not put in/]]) assert.match(P.walkerOf(t)?.wrong ?? 'none', why, t)
+  for (const t of ['You are walker G1 of the permissions walk. Read D:/x/brief.md.', 'You are the PC walker.', `Send this: ${s}`, '', null]) assert.equal(P.walkerOf(t), null, String(t))
+})
+test('a start that forgot the sentence is known by its own first words; whoever reads, designs, sorts or sends a walk is not', () => {
+  for (const t of ['You are walker **w1** of chat 452\'s second walk round.', 'You are Walker 1. You drive the real app.', 'You are a walker, a fresh Opus: you press a running app.', 'You are one walker of a live walk of a web app.', 'You are one of three walkers.', 'You are the PC walker. First record the time.',
+    'You are a fresh Opus 5.6 walker, effort high, for chat 590.', '# Walk order W1\n\nYou are one walker of a live walk', 'BRIEF START - Astra\'s own walk. You walk the running app; you change no file.', 'This is a WALK, not a build.']) assert.equal(P.looksAWalker(t), true, t)
+  for (const t of ['You are a fresh reader of the walkers\' guide.', 'You are one of two scenario designers for the walkers of tomorrow.', 'You are a fresh, blind reader. The order begins "You are one walker of a live walk".', 'A rote sending job: send four cloud walk orders. Change no file.', 'You are the combiner of the walker\'s lists.',
+    P.startChecker('D:/x/plan-orders/C-12ab34cd.md'), 'Your order is D:/x/order.md: read it whole.', '']) assert.equal(P.looksAWalker(t), false, t)
+  assert.equal(P.notAWalk('Not a walk: a reader of the cloud guide\nYou are walker 1.'), 'a reader of the cloud guide'); for (const t of ['Not a walk:', 'Not a walk: x', 'This is not a walk: a look', '']) assert.equal(P.notAWalk(t), null, t)
+})
+test('what a shell command hands to Codex: by a full path, by a folder kept in a name, by a loop, by a pipe, typed in it', () => {
+  const at = { cwd: 'D:/app', home: 'C:/Users/x' }, files = (t) => P.handedIn(t, at)?.files
+  assert.deepEqual(files('W=D:/raptor-work/614-s2; codex exec -m gpt -C "$W" -o "$W/final.md" - < $W/order.md > $W/log.txt 2>&1; echo "exit $?"'), ['D:/raptor-work/614-s2/order.md'])
+  assert.deepEqual(files('cd /d/raptor-work/x && codex exec - < brief.md'), ['D:/raptor-work/x/brief.md']); assert.deepEqual(files('codex exec - < "$HOME/a b.md"'), ['C:/Users/x/a b.md'])
+  assert.deepEqual(files('R=/d/w; for s in s1 s2; do codex exec -m gpt - < "$R/$s/order.md" & done'), ['D:/w/s1/order.md', 'D:/w/s2/order.md'])
+  assert.deepEqual(files('cat /d/w/o.md | codex exec -'), ['D:/w/o.md']); assert.deepEqual(files('codex -m gpt exec "$(cat /d/w/o.md)"'), ['D:/w/o.md']); assert.deepEqual(files('$W = "D:\\w"; Get-Content "$W\\o.md" | codex.cmd exec -'), ['D:/w/o.md'])
+  assert.deepEqual(P.handedIn('codex exec - <<\'EOF\'\nYou are walker 1.\nPress on.\nEOF', at).words, ['You are walker 1.\nPress on.'])
+  for (const t of ['git status', 'codex login', 'node codex-guide.mjs exec']) assert.equal(files(t), undefined, t)
+})
+test('all the words of a cloud task are read, wherever they stand', () => {
+  const body = { name: 'Cloud walk 1', job_config: { ccr: { session_context: { model: 'x', append_system_prompt: 'Press Undo twice.' }, events: [{ data: { message: { role: 'user', content: 'One.' } } }, { data: { message: { content: [{ type: 'text', text: 'Two.' }] } } }] } } }
+  assert.equal(P.cloudWords(body), 'Press Undo twice.\nOne.\nTwo.'); assert.equal(P.cloudWords({ enabled: false }), '')
+})
+test('a risky place is known by its path, a test in it is none; lines are counted once, a moved one not at all', () => {
+  const s = 'raptor-port/src/'
+  for (const [f, why] of [['state/perms.ts', /permissions/], ['state/roster-add.ts', /permissions/], ['storage/any/new.ts', /saved/], ['engine/oilev.ts', /OIL/], ['leavewar/state/store.ts', /saved/], ['tracker/app/core.js', /saved/]]) assert.match(P.riskOf(s + f) ?? '', why, f)
+  assert.match(P.riskOf('.claude/hooks/push-guard.mjs'), /guards/); assert.match(P.riskOf('raptor-port/scripts/plan-gate-lib.mjs'), /guards/)
+  for (const f of [`${s}state/perms.test.ts`, `${s}state/view.ts`, `${s}ui/html.ts`, 'raptor-port/docs/file-map.md', '.claude/hooks/push-guard.test.mjs', `${s}xstate/perms.ts`, 'other/raptor-port/src/state/perms.ts']) assert.equal(P.riskOf(f), null, f)
+  assert.equal(P.linesChanged('a\nb\nc', 'a\nx\ny\nc'), 2); assert.equal(P.linesChanged('a\nb\nc', 'c'), 2); assert.equal(P.linesChanged('a\n\nb', 'b\n  a\n\n\n'), 0); assert.equal(P.linesChanged(null, 'a\na'), 2)
+})
+test('the files a plan names: by a path, by the end of one, by a bare name that fits one alone, and one yet to be made', () => {
+  const all = ['raptor-port/src/state/store.ts', 'raptor-port/src/leavewar/state/store.ts', 'raptor-port/src/state/perms.ts', '.claude/hooks/push-guard.mjs'], n = (t) => P.filesNamed(t, all)
+  assert.deepEqual(n('Change `perms.ts` and D:/work/copy/raptor-port/src/leavewar/state/store.ts.').files, [all[2], all[1]]); assert.deepEqual(n('In `state/perms`, and push-guard.mjs').files, [all[2], all[3]])
+  assert.deepEqual(n('Change store.ts'), { files: [], unclear: ['store.ts'] }); assert.deepEqual(n('New: src/storage/ledger.ts, and ui/new.ts').files, ['raptor-port/src/storage/ledger.ts'])
+  assert.deepEqual(n('The perms and the store are changed.').files, [])
+})
+test('his words let by what this chat was refused since his message before, for a day, and only as his whole message', () => {
+  const H = 3600e3, let1 = (typed, refused = [{ refused: 'V-1', session: 's', at: 5 * H }], key = 'V-1', now = 7 * H, session = 's') => P.letBy(typed, refused, key, session, now), said = (at, text = '"Start it unchecked".') => ({ at: at * H, text })
+  assert.equal(let1([said(6)]), true); assert.equal(let1([said(1, 'go'), said(6)]), true); assert.equal(let1([said(6)], undefined, undefined, 31 * H), false)
+  for (const no of [[], [said(4)], [said(5.5, 'and the port?'), said(6)], [said(6, 'start it unchecked please')], [said(6, 'do not start it unchecked')]]) assert.equal(let1(no), false, JSON.stringify(no))
+  assert.equal(let1([said(6)], undefined, 'V-2'), false); assert.equal(let1([said(6)], undefined, 'V-1', 7 * H, 'other'), false)
+})
+
+/* ---------- the list of risky places, level with the app ---------- */
+test('the lists of risky places are level with the app', () => {
+  const root = fileURLToPath(new URL('../../', import.meta.url)).replace(/\\/g, '/'), ls = (d) => readdirSync(root + d, { withFileTypes: true }), FIX = 'in raptor-port/scripts/plan-gate-lib.mjs'
+  const deep = (d) => ls(d).flatMap((f) => f.isDirectory() ? deep(`${d}/${f.name}`) : [`${d}/${f.name}`]), tops = ['raptor-port/src', '.claude/hooks'], all = [...tops.flatMap(deep), ...['.claude', 'raptor-port/scripts'].flatMap((d) => ls(d).filter((f) => f.isFile()).map((f) => `${d}/${f.name}`))].filter(P.isAppFile)
+  const risky = P.placesOf(P.RISKY), fine = P.placesOf(P.HARMLESS)
+  for (const [list, ps] of [['RISKY', risky], ['HARMLESS', fine]]) for (const p of ps) assert.ok(all.some((f) => p.is.test(f)), `${p.place} is not there any more: take it out of ${list} ${FIX}, or put its new name there`)
+  for (const d of P.LOOKED) for (const f of ls(d).filter((x) => x.isFile()).map((x) => `${d}/${x.name}`).filter(P.isAppFile)) {
+    const on = [risky.some((p) => p.is.test(f)), fine.some((p) => p.is.test(f))], short = f.replace(/^raptor-port\/src\//, '').replace(/\.\w+$/, '')
+    assert.notDeepEqual(on, [false, false], `${f} is new: add "${short}" to RISKY ${FIX} if a fault in it could harm sign-in, permissions, saved data, the published record, OIL, the rules engine, Undo or a guard; if not, to HARMLESS there`)
+    assert.notDeepEqual(on, [true, true], `${f} stands on both lists: take it off one of them ${FIX}`)
+  }
+})
+
 /* ---------- the commands, and a checker's report handed back: in a pretend PC ---------- */
 const inWorld = (name, fn) => test(name, async () => {
   const w = world()
@@ -230,7 +295,7 @@ inWorld('the road: a file is checked by a fresh helper, and only then `state` gi
   assert.match(out, new RegExp(`${V}[^\n]*NOT CHECKED`)); assert.match(out, /4 lines owed/); assert.equal(readFileSync(`${w.home}/plan-orders/${V}.md`, 'utf8'), PLAN)
   assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.doesNotMatch(await go(w, 'state', f), /You are walker/)
   assert.equal(clears(w, A, start), null)
-  assert.match(await go(w, 'state', f), new RegExp(`CLEARED[\\s\\S]*You are walker <name>\\. Your whole order is the file \\S*plan-orders/${V}\\.md: read it whole`))
+  assert.match(await go(w, 'state', f), new RegExp(`CLEARED[\\s\\S]*You are walker W1\\. Your whole order is the file \\S*plan-orders/${V}\\.md: read it whole`))
   // the same text passes wherever it turns up, in whatever chat; nothing new is written for it
   const n = w.plans().filter((l) => l.order && l.files).length, again = await go(w, 'check', w.file('second/W1.md', PLAN.replace(/\n/g, '\r\n')))
   assert.match(again, /CLEARED/); assert.deepEqual(startOf(again), []); assert.equal(w.plans().filter((l) => l.order && l.files).length, n)

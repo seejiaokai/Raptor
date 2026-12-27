@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 // THE PLAN GATE'S COMMANDS — [PLAN-GATE], his D4640. No walker starts on an order, and no risky build on a plan, until a fresh helper that did
 // not write it has cleared that very version against his rulings. A chat writes each walker's order as one file and has it checked here; the
-// checker's report is read as it is handed back (`handed`, called by the guard).
+// checker's report is read as it is handed back (`handed`, called by the guard .claude/hooks/plan-gate.mjs, which keeps the doors).
 // The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md.
 //   node raptor-port/scripts/plan-gate.mjs <command>
 //     check <file>...    a walk's files, in one call: saves each version, writes the checker's order (as few as hold them) and gives its start line
-//     state <file>...    where the file's version stands; once cleared, the words that start its walker
+//     state <file>...    where the file's version stands and which walkers started on it; once cleared, the words that start one: here, in
+//                        Claude's cloud, or Astra
+//     build <plan>       ties a cleared plan to this chat: the risky files it names may then be changed past the 40 lines of a small fix
+//     score [--days 14]  what was checked, held, started, refused and let by, and what it cost
 // Exit 0 done, 2 refused, 1 its own failure. The rules: plan-gate-lib.mjs; the disk: ask-gate-store.mjs (~/.claude/ask-gate, moved by
 // ASK_GATE_HOME: plans-<month>.jsonl and plan-orders/). Tests: plan-gate.test.mjs.
-import { realpathSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readdirSync, realpathSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { cut } from './ask-gate-lib.mjs'
+import { DAY, cut } from './ask-gate-lib.mjs'
 import * as S from './ask-gate-store.mjs'
 import * as P from './plan-gate-lib.mjs'
 
@@ -33,7 +38,7 @@ function fileOf(w, path) {
 const reportOf = (w, l) => { const n = `${l.mark}-said-${short(l.agent)}.md`; return w.s.names(FOLDER).includes(n) ? `${w.s.home}/${FOLDER}/${n}`.replace(/\\/g, '/') : null }
 const objection = (w, l, n = 600) => { const at = reportOf(w, l); return `"${cut(l.why || 'it gave no reason', n)}"${at ? ` (its whole report: ${at})` : ''}` }
 /** A version in words, each line of them; `state`, what `standsOf` gives. */
-function told(w, f, state) {
+export function told(w, f, state) {
   const head = `${f.name}: ${f.v}, `
   if (state.cleared) return [`${head}CLEARED by helper ${state.by.map(short).join(' and ')}.`]
   return [
@@ -46,7 +51,7 @@ function told(w, f, state) {
 
 /* ---------- the commands ---------- */
 const COMMANDS = {
-  check(w, paths) {
+  check(w, { words: paths }) {
     if (!paths.length) refuse('check <file>... : each walker\'s order, or the plan of a risky build')
     const out = [], todo = [], its = new Map()
     for (const f of paths.map((p) => fileOf(w, p))) {
@@ -83,25 +88,92 @@ const COMMANDS = {
     }
     return [...out, '', ...(orders.length ? ['Nothing may stand before those words, or its CLEARS does not count; a plan\'s second reader has your own brief behind them. Its report is read as it comes in. Then: state <file>.'] : []), r.about].join('\n')
   },
-  state(w, paths) {
-    if (!paths.length) refuse('state <file>...')
+  state(w, { words }) {
+    if (!words.length) refuse('state <file>...')
     const lines = w.s.plans()
-    return paths.map((p) => fileOf(w, p)).flatMap((f) => {
-      const state = P.standsOf(lines, f.v), before = lines.findLast((l) => l.seen && l.file === f.file && l.seen !== f.v && P.standsOf(lines, l.seen).cleared)
-      if (state.cleared) return [...told(w, f, state), 'The walker\'s whole instruction, its name put in, and what differs from run to run as name=value (none: leave that sentence out):', `  "${P.startWalker(f.copy)}"`]
+    return words.map((p) => fileOf(w, p)).flatMap((f) => {
+      const state = P.standsOf(lines, f.v), others = [...new Set(lines.filter((l) => l.seen && l.file === f.file && l.seen !== f.v).map((l) => l.seen))], before = others.findLast((v) => P.standsOf(lines, v).cleared)
+      const starts = lines.filter((l) => l.started && [f.v, ...others].includes(l.started)).map((l) => `  Started ${new Date(l.at).toISOString().slice(0, 16)}Z: walker ${l.walker ?? '?'} (${l.door})${l.started === f.v ? '' : `, on ${l.started}`}: ${startedHow(l)}.`)
+      if (!state.cleared) return [
+        ...told(w, f, state), ...(before ? [`  An earlier version of this file, ${before}, was cleared: this text is another.`] : []),
+        lines.some((l) => l.seen === f.v) ? `  Not gone through yet by a helper that counts: ${state.unread.length ? cut(state.unread.map((i) => f.parts[i].title).join('; '), 400) : 'nothing'}.` : '  Nobody was asked yet: check <file>.', ...starts,
+      ]
+      const name = f.name.replace(/\.\w+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 40), at = pushedAt(w.root, f.text)
       return [
-        ...told(w, f, state), ...(before ? [`  An earlier version of this file, ${before.seen}, was cleared: this text is another.`] : []),
-        lines.some((l) => l.seen === f.v) ? `  Not gone through yet by a helper that counts: ${state.unread.length ? cut(state.unread.map((i) => f.parts[i].title).join('; '), 400) : 'nothing'}.` : '  Nobody was asked yet: check <file>.',
+        ...told(w, f, state), 'Each of these is the walker\'s whole instruction. Its name may be another. What differs from run to run rides in it, no space in any: "... do it. Run facts: port=4610, folder=D:/x. Thinking level high."',
+        '  A helper on this PC (Agent, start_session):', `    ${P.startWalker(name, { copy: f.copy })}`,
+        ...(at ? ['  A task in Claude\'s cloud (RemoteTrigger):', `    ${P.startWalker(name, at)}`] : ['  A task in Claude\'s cloud: this text stands on no pushed commit. Commit the file to a spare branch, push that (git push origin HEAD:refs/heads/claude/cloud-walk-<chat>-orders) and run state again.']),
+        '  Astra:', `    codex exec <its options> - < "${f.copy}"`, ...starts,
       ]
     }).join('\n')
   },
+  build(w, { words }) {
+    if (words.length !== 1) refuse('build <plan>')
+    if (!w.session) refuse('this shell does not say which chat it belongs to (CLAUDE_CODE_SESSION_ID), so nothing can be tied to it')
+    const f = fileOf(w, words[0]), state = P.standsOf(w.s.plans(), f.v)
+    if (!state.cleared) refuse([`only a cleared plan is tied. ${told(w, f, state)[0]}`, ...told(w, f, state).slice(1), '  check <plan> says who may clear it.'].join('\n'))
+    const { files, unclear } = P.filesNamed(f.text, riskyFiles(w.root)), odd = unclear.length ? [`These bare names fit more than one risky file, so they tie none: ${unclear.join(', ')}. Write the folder before them.`] : []
+    if (!files.length) refuse([`${f.name} names no risky file by its path, so there is nothing to tie. Name each in the plan, and have that version checked.`, ...odd].join(' '))
+    w.s.plan([{ tied: f.v, name: f.name, session: w.session, files }])
+    return [`Tied to this chat and its helpers: ${f.name}, ${f.v}. It stays tied while the plan is mended; a file more needs a plan that names it.`, ...files.map((x) => `  ${x} (${P.riskOf(x)})`), ...odd].join('\n')
+  },
+  score(w, { o }) {
+    const days = +(o.days ?? 14), lines = w.s.plans().filter((l) => l.at >= w.now - days * DAY), of = (k) => lines.filter((l) => l[k]), n = (xs) => new Set(xs).size, name = new Map(w.s.plans().filter((l) => l.seen).map((l) => [l.seen, basename(l.file)]))
+    const holds = of('says').filter((l) => l.says === 'HOLDS'), starts = of('started'), runs = [...new Map(of('says').filter((l) => l.order).map((l) => [`${l.agent} ${l.order}`, l])).values()].map((l) => costOf(w, l)).filter(Boolean)
+    const mid = (xs) => [...xs].sort((a, z) => a - z)[xs.length >> 1] ?? 0, k = (x) => Math.round(x / 1000).toLocaleString('en'), by = (xs) => { const m = new Map(); for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1); return [...m].map(([x, c]) => `${x} ${c}`).join(', ') || 'none' }
+    const refused = of('refused'), edits = refused.filter((l) => l.refused === 'build'), walks = refused.filter((l) => l.refused !== 'build')
+    return [
+      `THE PLAN GATE, the last ${days} days, ${n(starts.map((l) => l.session))} jobs with a walk`,
+      `Checks: ${of('order').filter((l) => l.files).length} orders written for ${n(of('seen').map((l) => l.seen))} versions of ${n(of('seen').map((l) => l.file))} files; cleared ${n(of('says').filter((l) => P.standsOf(w.s.plans(), l.v).cleared).map((l) => l.v))} versions, held ${n(holds.map((l) => l.v))}; reports sent back ${of('back').length}`,
+      `Checkers' runs: ${runs.length}, ${k(runs.reduce((a, r) => a + r.fresh, 0))} thousand tokens (what was read again from the cache not counted), half of them over ${k(mid(runs.map((r) => r.fresh)))} thousand and ${mid(runs.map((r) => r.minutes)).toFixed(1)} minutes`,
+      `Walkers started: ${by(starts.map((l) => l.how))}. Starts refused: ${n(walks.map((l) => l.refused))} orders, ${walks.length} times (${by(walks.map((l) => l.door))})`,
+      `Builds: ${of('tied').length} plans tied; ${n(edits.map((l) => l.session))} chats stopped past ${P.SMALL} lines; ${of('wrote').reduce((a, l) => a + l.wrote, 0)} lines written in risky places with no plan`,
+      `Said to be no walk: ${of('notwalk').length}. Broke inside: ${of('broke').length}`,
+      ...(holds.length ? ['Held, and why:', ...holds.slice(-20).map((l) => `  ${name.get(l.v) ?? l.v}: ${cut(l.why, 240)}`)] : []), ...of('notwalk').slice(-10).map((l) => `  No walk (${l.door}): ${l.notwalk}`), ...of('broke').slice(-5).map((l) => `  Broke: ${l.broke}`),
+    ].join('\n')
+  },
+}
+export const startedHow = (l) => l.how === 'cleared' ? `cleared by helper ${(l.by ?? []).map(short).join(' and ')}` : l.how === 'his word' ? 'NOT CHECKED, on his own word' : 'NOT CHECKED, the plan check broke'
+/** What a checker's run took, by its own log; null where that is gone. */
+function costOf(w, { agent, session }) {
+  try {
+    const use = new Map(), at = []
+    for (const l of S.linesOf(`${S.chatLog({ projects: w.projects, session }).replace(/\.jsonl$/, '')}/subagents/agent-${agent}.jsonl`)) { let j; try { j = JSON.parse(l) } catch { continue } if (j.timestamp) at.push(Date.parse(j.timestamp)); const u = j.message?.usage; if (u) use.set(j.message.id, (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.output_tokens ?? 0)) }
+    return use.size ? { fresh: [...use.values()].reduce((a, x) => a + x, 0), minutes: (Math.max(...at) - Math.min(...at)) / 60e3 } : null
+  } catch { return null }
+}
+
+/* ---------- what stands in the project ---------- */
+const git = (root, args, opts = {}) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, timeout: 10e3, ...opts })
+/** A file of a commit, by this PC's own copy of the project, never the network: { text, pushed }; `text` null where commit or file is not there. */
+export function committed(root, commit, path) {
+  let text = null
+  try { text = git(root, ['show', `${commit}:${path}`]) } catch { return { text, pushed: false } }
+  try { return { text, pushed: git(root, ['for-each-ref', '--contains', commit, '--count=1', 'refs/remotes/origin']).trim() !== '' } } catch { return { text, pushed: false } }
+}
+/** Where this very text stands on a pushed branch, the newest 60 looked at: { commit, path }, or null. */
+function pushedAt(root, text) {
+  try {
+    const ids = [text, text.replace(/\r\n/g, '\n')].map((t) => { const b = Buffer.from(t); return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex') })
+    if (!git(root, ['cat-file', '--batch-check'], { input: ids.join('\n') + '\n' }).split('\n').some((l) => / blob /.test(l))) return null
+    for (const commit of git(root, ['for-each-ref', '--sort=-committerdate', '--count=60', '--format=%(objectname)', 'refs/remotes/origin']).trim().split('\n').filter(Boolean)) {
+      const l = git(root, ['ls-tree', '-r', commit]).split('\n').find((x) => ids.some((id) => x.includes(id)) && !/["\s]/.test(x.split('\t')[1]))
+      if (l) return { commit, path: l.split('\t')[1] }
+    }
+  } catch { /* no project here, or no branches */ }
+  return null
+}
+/** Every risky file there is in this copy of the project. */
+function riskyFiles(root) {
+  const deep = (d) => { try { return readdirSync(`${root}/${d}`, { withFileTypes: true }).flatMap((f) => f.isDirectory() ? (f.name === 'node_modules' ? [] : deep(`${d}/${f.name}`)) : [`${d}/${f.name}`]) } catch { return [] } }
+  return ['raptor-port/src', 'raptor-port/scripts', '.claude'].flatMap(deep).filter(P.riskOf)
 }
 /** One command: { code, out }. */
 export async function run(argv, where = S.realWhere()) {
   try {
-    const [name, ...paths] = argv, command = Object.hasOwn(COMMANDS, name ?? '') ? COMMANDS[name] : refuse(`commands: ${Object.keys(COMMANDS).join(', ')} (see the head of raptor-port/scripts/plan-gate.mjs)`)
+    const [name, ...rest] = argv, i = rest.indexOf('--days'), o = i < 0 ? {} : { days: rest.splice(i, 2)[1] }, command = Object.hasOwn(COMMANDS, name ?? '') ? COMMANDS[name] : refuse(`commands: ${Object.keys(COMMANDS).join(', ')} (see the head of raptor-port/scripts/plan-gate.mjs)`)
     const { now, cwd, session } = where, root = S.rootOf(cwd) ?? S.rootOf(resolve(S.SCRIPT, '..')), s = S.store(where)
-    return { code: 0, out: await command({ cwd, session, s, rulings: () => S.rulings({ s, root, now }) }, paths) }
+    return { code: 0, out: await command({ cwd, session, now, projects: where.projects, root, s, rulings: () => S.rulings({ s, root, now }) }, { words: rest, o }) }
   } catch (e) { return e instanceof Refused ? { code: 2, out: `plan-gate: ${e.message}` } : { code: 1, out: `plan-gate failed: ${e.stack}` } }
 }
 

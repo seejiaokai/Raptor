@@ -186,8 +186,8 @@ export const startChecker = (path) => `${LEAD}${path}${DO} Thinking level high.`
 /** The mark of the checker's order a prompt is to do, or null: the prompt BEGINS with the program's own sentence. A helper told to mend a plan
  *  may be shown that sentence further down. */
 export const checkerOf = (prompt) => { const t = String(prompt ?? '').trimStart(), end = t.indexOf(DO); return t.startsWith(LEAD) && end > 0 ? /^(?:(?!\.md\b).)*[\\/]plan-orders[\\/](C-[0-9a-f]{8})\.md$/.exec(t.slice(LEAD.length, end))?.[1] ?? null : null }
-/** A walker's whole instruction. A run fact (the commit, a port, a folder) holds no space, so that no step fits there. */
-export const startWalker = (copy) => `You are walker <name>. Your whole order is the file ${copy}${DO} Run facts: <name=value ...>. Thinking level high.`
+/** A walker's whole instruction: its order is a saved copy here ({ copy }), or a file of a pushed commit for a cloud task ({ commit, path }). */
+export const startWalker = (name, { copy, commit, path }, facts = []) => `You are walker ${name}. Your whole order is the file ${copy ?? `that \`git fetch origin ${commit}\` and then \`git show ${commit}:${path}\` give`}${DO}${facts.length ? ` Run facts: ${facts.join(', ')}.` : ''} Thinking level high.`
 
 /* ---------- a checker's report ---------- */
 const count = (t) => String(t).split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).length
@@ -310,3 +310,137 @@ export function baseOf(lines, v, file) {
   }
   return null
 }
+
+/* ---------- a walk's start ---------- */
+const SENTENCE = /^You are walker (\S{1,40})\. Your whole order is the file (?:that `git fetch origin ([0-9a-f]{40})` and then `git show ([0-9a-f]{40}):([^\s`]+)` give|(\S+)): read it whole and do it\.(?: Run facts: (.{1,900}?)\.)? Thinking level (?:extra )?high\.$/
+const FACT = /^[\w.-]+=[^\s,]{1,160}$/
+/** What a start says by the program's sentence: { name, copy } or { name, commit, path }, with `wrong`, why it may not go, where something stands
+ *  in it or behind it that the checked file does not hold; null where it does not begin so. A run fact holds no space, so that no step fits there. */
+export function walkerOf(prompt) {
+  const t = squeeze(prompt ?? '')
+  if (!/^You are walker \S+?\. Your whole order is the file /.test(t)) return null
+  const m = SENTENCE.exec(t), wrong = (why) => ({ wrong: why })
+  if (!m) return wrong('Its start holds the sentence and something else besides: whatever a walker is to know or do stands in its order, where it is checked')
+  const [, name, commit, again, path, copy, facts] = m
+  if (/[<>]/.test(name)) return wrong('Its name is not put in')
+  const odd = facts?.split(/,? /).filter((x) => !FACT.test(x)) ?? []
+  if (odd.length) return wrong(`A run fact is one name=value with no space in it, and this is none: "${cut(odd.join(' '), 80)}"`)
+  if (commit !== again) return wrong('It fetches one commit and reads another')
+  return commit ? { name, commit, path } : { name, copy }
+}
+const NO_WALK = /^\s*Not a walk:[ \t]*(\S[^\n]{2,})/
+/** What a start says it is, in its first line, where it is taken for a walk and is none. */
+export const notAWalk = (text) => { const m = NO_WALK.exec(String(text ?? '')); return m ? cut(m[1], 160) : null }
+const role = (t) => /\byou are\b((?:(?![;:\n]|\.\s)[\s\S]){0,140})/i.exec(String(t).slice(0, 1500).replace(/[*_`#]/g, ''))?.[1] ?? null
+const WALKER = /^\s+(?:now\s+)?(?:one of (?:the )?\w+\s+)?(?:(?!(?:of|for|to|who|that|by|with|and|in|on)\b)[\w.'’-]+,?\s+){0,6}walkers?\b(?!['’]s)/i
+/** Does an order make its helper a walker? Only for a start that forgot the sentence: its first "You are …" says so, or one of two sentences in its
+ *  first 600 letters. A reader of a walk and one who designs or sorts it are something else by their own first words. */
+export const looksAWalker = (text) => /\byou walk the running app\b|\ba walk, not a\b/i.test(String(text ?? '').slice(0, 600)) || WALKER.test(role(text) ?? '')
+/** Has it a role of its own? If not, the file it names says what it is. */
+export const hasRole = (text) => role(text) !== null
+const PATHS = /(?:[A-Za-z]:[\\/]|\/[a-z]\/)[^\s"'`<>|*?()]+?\.(?:md|txt)\b/
+/** The first file an order names near its head: often it is the whole order. */
+export const firstFile = (text) => PATHS.exec(String(text ?? '').slice(0, 900))?.[0].replace(/^\/([a-z])\//, (_, x) => `${x.toUpperCase()}:/`) ?? null
+
+const CODEX = /\bcodex(?:\.(?:exe|cmd|ps1))?["']?\s+(?:-[^\n;|]*?\s)?exec\b/, WORD_ = `("[^"\\n]+"|'[^'\\n]+'|[^\\s;|&<>()]+)`
+/** What a shell command hands to `codex exec`: `files`, by full path, and `words`, what is typed in the command itself; null where it starts none.
+ *  A folder kept in a shell name is followed, and so is each turn of a `for`: Astra's four walks of 27 Dec came in by `< $W/order.md`. */
+export function handedIn(command, { cwd = '', home = '' } = {}) {
+  const t = String(command ?? '')
+  if (!CODEX.test(t)) return null
+  const names = new Map([['HOME', [home]], ['PWD', [cwd]]]), bare = (x) => x.replace(/^(["'])(.*)\1$/, '$2')
+  const open = (x) => { let all = [x]; for (let n = 0; n < 5 && all.some((y) => /\$\{?\w/.test(y)); n++) all = all.flatMap((y) => { const m = /\$\{?(\w+)\}?/.exec(y); return m && names.has(m[1]) ? names.get(m[1]).map((v) => y.replace(m[0], () => v)) : [y] }).slice(0, 40); return all }
+  for (const m of t.matchAll(new RegExp(`(?:^|[\\s;&(])(?:for\\s+(\\w+)\\s+in\\s+([^;\\n]+)|\\$?([A-Za-z_]\\w*)\\s?=\\s?${WORD_})`, 'g'))) names.set(m[1] ?? m[3], m[1] ? m[2].trim().split(/\s+/).flatMap((x) => open(bare(x))) : open(bare(m[4])))
+  const full = (p, at) => /^(?:[A-Za-z]:|\/)/.test(p) ? p.replace(/^\/([a-z])(?=\/)/, (_, x) => `${x.toUpperCase()}:`) : `${at}/${p.replace(/^\.\//, '')}`
+  const cds = [...t.matchAll(new RegExp(`(?:^|[\\s;&(])cd\\s+${WORD_}`, 'g'))].map((m) => ({ i: m.index, to: open(bare(m[1]))[0] })), folder = (i) => cds.filter((c) => c.i < i).reduce((at, c) => full(c.to.replace(/^~/, home), at), cwd)
+  const files = [...t.matchAll(new RegExp(`(?<![<\\d])<(?![<(&])\\s*${WORD_}|\\b(?:cat|type|Get-Content|gc)\\s+(?:-Raw\\s+)?${WORD_}\\s*(?=[|)])`, 'g'))].flatMap((m) => open(bare(m[1] ?? m[2])).map((p) => full(p.replace(/^~/, home), folder(m.index)).replace(/\\/g, '/')))
+  const words = [...[...t.matchAll(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n([\s\S]*?)\n\s*\1\b/g)].map((m) => m[2]), ...[...t.matchAll(/"((?:[^"\\]|\\.){40,})"|'([^']{40,})'/g)].map((m) => m[1] ?? m[2])]
+  return { files: [...new Set(files)], words }
+}
+/** All the words a cloud task gives its helper, wherever its order keeps them. */
+export function cloudWords(body) {
+  const out = [], walk = (x, key = '') => { if (typeof x === 'string') { if (/^(?:content|text)$|prompt/i.test(key) && x.trim()) out.push(x) } else if (Array.isArray(x)) x.forEach((y) => walk(y, key)); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) walk(v, k) }
+  walk(body)
+  return out.join('\n')
+}
+
+/* ---------- risky places ---------- */
+// THE ONE LIST (D4341: sign-in, permissions, what one person sees of another, saved data, the published record, OIL, the rules engine, safety
+// guards). A place is a file without its ending, a folder with "/" behind it, or a name with a "*"; under raptor-port/src, or with a "/" before it
+// from the project's root. plan-gate.test.mjs fails when a place is gone, and when a file of the folders in LOOKED stands on neither list.
+export const RISKY = {
+  'sign-in, permissions, what one person sees of another': 'state/accounts state/auth state/perms state/lastadmin state/units* state/roster-* state/person-delete state/memberfile state/quals-write state/sign-more state/notices engine/roster engine/unitview command/ powerapps/ leavewar/engine/access leavewar/approvals tracker/role',
+  'saved data': 'storage/ state/store state/persist state/sched-commit state/holderbase state/weekrows state/rowmap state/settingsrows state/people-settings-* state/changebatch state/docs state/plan-foreign engine/schema engine/rowids engine/weekstash engine/quarantine leavewar/state/ leavewar/sync leavewar/absences leavewar/schedrecs leavewar/engine/warrecs tracker/storage tracker/fold tracker/app/core tracker/app/rows tracker/app/ids tracker/app/courseIds tracker/app/sylIds tracker/app/file*',
+  'the published record': 'engine/publish engine/canonical engine/verid engine/faceattrs state/disclosure',
+  OIL: 'engine/oil* leavewar/engine/credit leavewar/engine/charge leavewar/engine/counters leavewar/engine/leaveyear leavewar/engine/oiltracker',
+  'the rules engine': 'engine/validate engine/rules engine/avail engine/overlay engine/weekctx engine/world',
+  Undo: 'undo/ state/history state/undo-wire',
+  'safety guards': 'state/timeguard state/typing-hold state/inputgate-hook leavewar/inputgate /.claude/hooks/ /.claude/settings /raptor-port/scripts/ask-gate* /raptor-port/scripts/plan-gate* /raptor-port/scripts/gatelock /raptor-port/scripts/pc-door /raptor-port/scripts/pc-places /raptor-port/scripts/pc-install /raptor-port/scripts/docsize',
+}
+/** Looked at and left off: words, looks, order, counts, templates, the demo's own data, and what is saved or judged only by way of the places above. */
+export const HARMLESS = {
+  state: 'state/apprseen state/lwseen state/noticeseen state/changelines state/changes state/cutoff state/demoseed state/seeds state/dropflag state/flyplan* state/idle state/inputstamp state/mission-roles state/plan state/reports state/view',
+  engine: 'engine/count engine/cxreasons engine/data engine/*tpl engine/drafts engine/editlog engine/events engine/faceparts engine/grouprows engine/hidedetail engine/histclass engine/hooks engine/index engine/input* engine/insights* engine/intimeread engine/keys engine/lineup engine/listmatch engine/lookahead engine/markcheck engine/medical engine/mission-role engine/newid engine/note engine/order engine/ownparts engine/penditems engine/people engine/qualcols engine/reorder engine/reporting engine/restore engine/rowinput engine/slots engine/stores engine/time engine/timegaps engine/trafficmarks engine/units engine/unitswitch engine/warnhide engine/waves engine/week1* engine/week2 engine/weeks-data',
+  'the Leave War': 'leavewar/LeaveWarPage leavewar/sansunfiled leavewar/engine/avail* leavewar/engine/bids leavewar/engine/codes leavewar/engine/dayview leavewar/engine/e* leavewar/engine/fixedrows leavewar/engine/groups leavewar/engine/holiday* leavewar/engine/index leavewar/engine/months leavewar/engine/opendates leavewar/engine/people leavewar/engine/period leavewar/engine/requirements leavewar/engine/seed leavewar/engine/wars leavewar/engine/whatif',
+  'the Tracker': 'tracker/App tracker/TrackerPage tracker/people* tracker/undo-bridge tracker/app/event* tracker/app/popPlace',
+}
+/** The folders of which every app file stands on one of the two lists. */
+export const LOOKED = ['state', 'storage', 'engine', 'command', 'undo', 'leavewar', 'leavewar/engine', 'leavewar/state', 'tracker', 'tracker/app'].map((d) => `raptor-port/src/${d}`)
+const TESTS = /\.(?:test|suite|spec)\.|(?:^|\/)(?:_fake|testkit|test-setup)\.|\.css$|\.md$/
+export const isAppFile = (rel) => !TESTS.test(rel)
+export const placesOf = (list) => Object.entries(list).flatMap(([why, ps]) => ps.split(' ').map((place) => {
+  const at = (place.startsWith('/') ? place.slice(1) : `raptor-port/src/${place}`).replace(/[.+()[\]{}^$|\\]/g, '\\$&').replace(/\*/g, '[^/]*')
+  return { why, place, is: new RegExp(`^${at}${place.endsWith('/') ? '' : '\\.\\w+$'}`) }
+}))
+const RISKS = placesOf(RISKY)
+/** Why a file, by its path from the project's root, is a risky place; null where it is none. A test is none. */
+export const riskOf = (rel) => isAppFile(rel) ? RISKS.find((p) => p.is.test(rel))?.why ?? null : null
+/** So many lines a chat and its helpers may write in risky places with no checked plan: what counts as a small fix (the agent's reading). */
+export const SMALL = 40
+/** How many lines a change writes or takes away, the larger of the two; a line only moved, or blank, is none. */
+export function linesChanged(before, after) {
+  const all = (t) => String(t ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean), left = new Map(), was = all(before)
+  for (const l of was) left.set(l, (left.get(l) ?? 0) + 1)
+  let added = 0, kept = 0
+  for (const l of all(after)) { const n = left.get(l) ?? 0; if (n) { left.set(l, n - 1); kept++ } else added++ }
+  return Math.max(added, was.length - kept)
+}
+/** The risky files a plan names: { files, unclear }. `all`, the risky files there are. One may be named by the end of its path, without its ending
+ *  where a folder stands before it; a file yet to be made, by a path that is risky; a bare name that fits two is `unclear`, and names neither. */
+export function filesNamed(text, all) {
+  const files = new Set(), unclear = new Set()
+  for (const [, x] of String(text).replace(/\\/g, '/').matchAll(/(?<![\w./-])([\w@.:/-]*\w)/g)) {
+    const ending = /\.(?:tsx?|jsx?|mjs|cjs|sh|json)$/.test(x), t = x.replace(/^\.\//, '')
+    if (!ending && !t.includes('/')) continue
+    const fits = all.filter((f) => { const g = ending ? f : f.replace(/\.\w+$/, ''); return g === t || g.endsWith(`/${t}`) || t.endsWith(`/${g}`) })
+    if (fits.length > 1 && !t.includes('/')) { unclear.add(t); continue }
+    for (const f of fits) files.add(f)
+    if (!fits.length && ending && t.includes('/')) for (const f of [t.replace(/^.*?(?=raptor-port\/|\.claude\/)/, ''), `raptor-port/${t}`, `raptor-port/src/${t}`]) if (/^(?:raptor-port|\.claude)\//.test(f) && riskOf(f)) { files.add(f); break }
+  }
+  return { files: [...files], unclear: [...unclear] }
+}
+
+/* ---------- his own words, and what a refusal says ---------- */
+export const HIS_WORDS = 'start it unchecked'
+const onlyWords = (t) => /^[\s"'“”‘’«»*_.,!]*start\s+it\s+unchecked[\s"'“”‘’«»*_.,!]*$/i.test(String(t).normalize('NFKC'))
+/** Did he let this by? His whole message says so, within the day, and this chat was refused this very thing (`key`) between his message before
+ *  and that one: what is refused after it, he was not asked about. `typed`, what he typed here, oldest first. */
+export const letBy = (typed, lines, key, session, now) => (typed ?? []).some((h, i) => now - h.at < 24 * 3600e3 && onlyWords(h.text) && lines.some((l) => l.refused === key && l.session === session && l.at < h.at && l.at > (typed[i - 1]?.at ?? 0)))
+const CMD = 'node raptor-port/scripts/plan-gate.mjs'
+const ASK_HIM = (what) => `If no helper can be had, tell him so: only a message of his own that says "${HIS_WORDS}", and nothing else, lets by what this chat was refused since his message before it, for a day; it is kept as NOT CHECKED. In an unattended run ${what} waits, and the run goes on with the rest.`
+/** A walker's start that does not go: `why`, and what stands of its order's version (`state`, lines). */
+export const notStarted = (why, state = []) => [
+  `PLAN GATE (his D4640): not started. ${why}.`, ...state,
+  'No walker starts on an order until a fresh helper that did not write it has cleared that very version against his rulings. So:',
+  '  1. One file holds the whole order: the world, the short forms, every scenario and what it expects. It sends its walker to no other file for those.',
+  `  2. ${CMD} check <file...> writes the checker's order and prints the words that start the checker.`,
+  `  3. Cleared: ${CMD} state <file> prints the walker's start, for a helper here, for a cloud task and for Astra. Start it with exactly those words: the commit, a port or a folder ride along as "Run facts: name=value".`,
+  'If this is no walk, say so in its first line, "Not a walk: <what it is>", and it goes.', ASK_HIM('the walk'),
+].join('\n')
+/** An edit in a risky place that does not go. */
+export const notWritten = ({ rel, why, had, now, tied }) => [
+  `PLAN GATE (his D4640): not written. ${rel} is a risky place (${why}). This chat and its helpers have written ${had} lines in such places with no checked plan, and this is ${now} more: up to ${SMALL} pass as a small fix.`,
+  ...(tied.length ? [`The plan tied to this chat does not name this file (it names ${cut(tied.join(', '), 500)}).`] : []),
+  `The build needs a plan that a fresh helper has cleared: ${CMD} check <plan>, its second reader started with the words that prints and your own brief behind them; then ${CMD} build <plan>, which ties the risky files the plan names to this chat.`, ASK_HIM('the build'),
+].join('\n')
+export const BROKE = (what) => `NOT CHECKED: the plan check broke at this ${what}. It goes on all the same; say so in your report.`
