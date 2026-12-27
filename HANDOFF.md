@@ -36,7 +36,7 @@ the later merge keeps both (D78).
 <!-- now:claude/lookback-accounts -->
 ### CHAT 621 — 28 DEC 26: the look-back fixes for accounts and shared inputs — started, four drawings first, no app file changed — verify before use
 - **His go for this job is given.** Where it stands, what is next, the files agreed with chats 618, 619 and 620: `raptor-port/docs/superpowers/plans/2026-12-28-lookback-accounts-state.md`. Read it first.
-- **In hand:** the page of four drawings (two bell lines, the Leave War's Delete card, the SXO words on Quals), `raptor-port/docs/mock/2026-12-28-lookback-accounts/`, being cleared by a fresh helper before he sees it. **His answer to it is needed before any build.**
+- **In hand:** the page of four drawings (two bell lines, the Leave War's Delete card, the SXO words on Quals), `raptor-port/docs/mock/2026-12-28-lookback-accounts/`, cleared, and with him: https://claude.ai/artifact/Q123sDmTSjFM6kiHK6sfMm **His answer to it is needed before any build.**
 - **Waits:** `state/perms.ts`, `BidPicker.tsx` and `SelectSheet.tsx` until chat 619 says OIL's last step has landed.
 - **Branch:** `claude/lookback-accounts`, no pull request yet · **Rulings:** none new · **Walk:** none, no app change · **Not checked:** nothing built · **Reads owed:** none · **Model:** Opus 5.6, high
 <!-- /now -->
