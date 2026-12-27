@@ -21,8 +21,8 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/lookback-published -->
-### CHAT 620 — THE LOOK-BACK'S PUBLISHED-RECORD FIXES: all five steps BUILT; next the pull request and the FULL check, in his 10-hour night run — written 28 Dec 26, 03:50 — verify before use
-- **Where it started:** his go of 28 Dec 26 (through chat 615) for the table's published-record row. Nothing goes live without his "merge live", or his "auto merge live" given for the night.
+### CHAT 626 (took over from 620, archived) — THE LOOK-BACK'S PUBLISHED-RECORD FIXES: all five steps BUILT; next the pull request and the FULL check, in his 10-hour night run — written 28 Dec 26 — verify before use
+- **Where it started:** his go of 28 Dec 26 (through chat 615) for the table's published-record row. **He gave "Auto merge live when complete" for this job (28 Dec 26, to chat 626; an advance word under D1093, no new ruling):** once the FULL check is done, its faults fixed and GitHub's run on the last commit green, merge it without a second word; no other job is covered.
 - **Built, each fix seen failing first, one commit each:** Stores put back (R2-7); the brief setting and the hold on the four names (R2-9); a person's own part taken off by another (R2-5b); a day note's history through an Undo; the red box, Info only and a new order (R2-3). What, where and why: `raptor-port/docs/superpowers/plans/2026-12-28-lookback-published-rest-plan.md`, §9 the newest part; its "Step 3 as it is to be written" is now BUILT (`src/ui/rowlines.ts`, `marklines.test.tsx`, 12 tests).
 - **Branch:** `claude/lookback-published`, level with `main` when written, no pull request yet; released here (`git switch --detach`).
 - **Checks:** on his PC, after step 3: `npm run build` clean, and single files green: marklines 12, notelines 7, pendpart 11, pendwho 27, changes-kept 60, changesmodel 43, editlog-writers 15, unitswitch-words 88; before step 3 some 45 more files of the history, the waiting list and the signatures (logs `D:/raptor-work/620/t/`). NOT run: the whole suite, browser tests, `lint:changed`, `rulecheck`, the walk, any code read.
