@@ -462,7 +462,7 @@ D2046, 16 Nov 26, absent on an older version — plus `shiftHard`, the SC MAIN c
 it, only the rule value it prints, a blank brief's lead) and `ros` (the aircrew roster at issue, for the day panel's "free
 all day"). The face, the CSV and the print draw `pa` and `rv.briefLead` (`engine/faceattrs.ts`); the validator judges the
 published day by `rv` (`faceattrs.ts withDayRules`, D2005); the pending comparison measures today's `pa` against them, and
-only `rv.briefLead` where a flying line prints a suggested brief (D186) — a change of any other setting reads nothing
+only `rv.briefLead` where a flying line prints a suggested brief, so one with a take-off that reads as a time and no brief typed (D186) — a change of any other setting reads nothing
 pending; `ros` is drawn, never compared. A retired issuance keeps all of them (`publish.ts retireIssued`). Size: a copy of
 a day's few inputs and its warning list per version — measured in the evidence sheet. Declared in `src/engine/schema.ts`
 `DaySnapshot` / `WarnSlice`.
@@ -512,7 +512,7 @@ each request's own `acc: 'r'` mark, `store.ts takenOff` — `[DB-READINESS]` gro
 | `al` | `al` | the week's AL bookkeeping |
 | `ok` | `dayOK` | per-day published state |
 | `sg` | `sign` | the four live sign-off slots per day |
-| **`sb`** | **`signBind`** | **what each signature signed — digest, date, issued base id, plan revision. A signature is valid only while all four still match** — and, since 6 Oct 26 (`[OIL-WORK-START]`), `orv`: the three Logic values the day's OIL was worked out from when it was signed (`{ reportLead, debrief, oilFullMin }`, earning days only, else null); the signature falls while the day as it stands would write anyone's OIL record differently under those values than under today's |
+| **`sb`** | **`signBind`** | **what each signature signed — digest, date, issued base id, plan revision. A signature is valid only while all four still match** — and, since 6 Oct 26 (`[OIL-WORK-START]`), `orv`: the three Logic values the day's OIL was worked out from when it was signed (`{ reportLead, debrief, oilFullMin }`, earning days only, else null); the signature falls while the day as it stands would write anyone's OIL record differently under those values than under today's. Since 28 Dec 26 also `bl`: the brief setting (minutes) at signing, kept only where the working copy of a published day prints a suggested brief and the issued day printed none, else null; the signature falls while the setting differs (D103, D186) |
 | `o` | `orig` | the frozen Original per day |
 | `cv` | `cur` | which version each day shows (a verId) |
 | `dr` | `drafts` | the parked alternate plans per day |

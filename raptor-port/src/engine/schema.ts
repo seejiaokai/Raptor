@@ -570,7 +570,9 @@ export type SignBinding = { dg: string; iso: string; base: string; rev: string; 
   /** the Logic values the day's OIL was worked out from at signing (D592 (4)); null on a day that earns nothing */
   orv?: Record<string, number> | null
   /** each input's OIL answer as it stood at signing, null for a question still open (D2800, D2868, D2869) */
-  oa?: Record<string, number | null> | null }
+  oa?: Record<string, number | null> | null
+  /** the brief setting at signing, where the working copy of a published day prints a suggested brief and the issued day printed none; else null (D103, D186) */
+  bl?: number | null }
 /** Per-day, per-role bindings — only roles signed through `setSign` appear. */
 export type SignBindSet = Record<number, Partial<Record<keyof SignSet, SignBinding>>>
 

@@ -11,6 +11,7 @@ import type { DeltaEntry, PendUnit } from './canonical'
 import { matchByPart, type InputMatch } from './ownparts';
 import { pendItemsOf, type InputChange } from './penditems'
 import { faceParts, type FacePart } from './faceparts'
+import { parseHM } from './time'
 import type { Unit } from './units'
 import { unitsV2 } from './unitswitch'
 import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, inpWin, inputSilent, unavRowKey, unavRowKeys, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
@@ -1198,9 +1199,11 @@ export function faceRuleVals(d:any):any{
    a suggested brief — a blank B on a flying line. A standby line (SC / AVALON / BB) prints no brief on the face, and a
    blank B there is its normal state (24 Aug 26), so one Logic-page change would otherwise make every published day with a
    standby wave pending for nothing visible. The CSV printed a computed brief on a standby line until D1039 (19 Oct 26) — it prints
-   only a typed one now. */
+   only a typed one now. …AND ONLY WHERE THE FLIGHT HAS A TAKE-OFF TO WORK IT OUT FROM (28 Dec 26, the look-back's R2-9): a line
+   with no take-off, or one that reads as no time, prints no brief, so no setting moves it — the same question faceparts.ts asks
+   when it names the flights. */
 export function faceRuleValsCompared(d:any):boolean{
-  return ((d&&d.waves)||[]).some((w:any)=>!isStandalone(w)&&blankB(w));}
+  return ((d&&d.waves)||[]).some((w:any)=>!isStandalone(w)&&((w&&w.formations)||[]).some((f:any)=>f&&!String(f.br||'').trim()&&parseHM(f.to)!=null));}
 /* person id → the callsign a slice's warnings name him by */
 export function warnCallsigns(w:any):any{const out:any={};
   (((w&&w.byDay&&w.byDay.warns)||[]) as any[]).forEach((x:any)=>{ ([] as any[]).concat(x.who||[]).forEach((id:any)=>{ const p=(PEOPLE as any)[id]; if(p&&p.cs)out[id]=p.cs; }); });
@@ -2096,7 +2099,16 @@ function currentBindNow(di:any){ const d=DAYS[di];
      equality — a Logic change that touches no record on this day leaves the four standing (D103: only a change that
      shows). Both plan challenges asked for it (Astra's finding 1, Sol's finding 1). */
   const oev=oilEvidence(di);
-  return {dg:d?digest(shown,di):'', iso:dayIso(CURWEEK,di), base:dayCurVer(di)||'', rev:(SCHED.curDraft||{})[di]||'', fil:filingKey(di), oil:oilSignKey(oev,d), gord:'', pd:pendingKey(di), orv:oev.earns?oilKeptVals(oev):null, oa:oev.earns?oilAnsKept(oev):null};}
+  return {dg:d?digest(shown,di):'', iso:dayIso(CURWEEK,di), base:dayCurVer(di)||'', rev:(SCHED.curDraft||{})[di]||'', fil:filingKey(di), oil:oilSignKey(oev,d), gord:'', pd:pendingKey(di), orv:oev.earns?oilKeptVals(oev):null, oa:oev.earns?oilAnsKept(oev):null, bl:briefBind(di)};}
+/* …AND THE BRIEF SETTING, WHERE ONLY THE WORKING COPY PRINTS A BRIEF WORKED OUT FROM IT (`bl` — Astra's read of the look-back
+   plan, find 7, 28 Dec 26). On a published day the pending comparison (`pd`) carries the setting only where the ISSUED day printed
+   one (warnDelta). A day that went out with an empty line, or with every brief typed, and since has a flight with a take-off and
+   no brief, shows a suggested brief the four sign over and the comparison never sees move. So the setting stands in the binding
+   there, and there alone: null on every other day, whose names hold and fall as before. */
+function briefBind(di:any):number|null{
+  if(!((SCHED.dayOK||{})[di])||!faceRuleValsCompared(DAYS[di]))return null;
+  const ver=dayCurVer(di), snap=ver!=null?daySnapOf(di,ver):null;
+  return snap&&snap.d&&!faceRuleValsCompared(snap.d)?+(VCONF as any).briefLead:null;}
 /* ANY PENDING CHANGE WIPES THE SIGN-OFFS (owner, D103, 25 Sep 26 — his own idea: "why dont we just wipe the
    sign offs for any changes to the schedule?"). ONE rule: something waiting means sign again. So a signature on
    a PUBLISHED day also binds to the whole pending comparison itself — every entry of dayDelta, the same body
@@ -2186,7 +2198,7 @@ function signBoundOk(di:any,role:any,cur?:any){const b=(SCHED.signBind||{})[+di]
      rides `dg`. Every new binding carries gord ''; one stored while it existed re-signs once (demo data — D56) */
   /* …and the pending comparison (D103): a binding written before it existed reads '' — which is exactly what a
      day with nothing waiting has, so it stands there and falls the moment anything is pending */
-  return x.dg===c.dg&&x.iso===c.iso&&x.base===c.base&&x.rev===c.rev&&x.fil===c.fil&&(x.gord||'')===(c.gord||'')&&oilAnsBoundOk(x.oa,c.oa)&&pdBoundOk(di,x,c)&&oilBoundOk(di,x.oil,c.oil)&&oilRvBoundOk(di,x.orv,x.oa);}
+  return x.dg===c.dg&&x.iso===c.iso&&x.base===c.base&&x.rev===c.rev&&x.fil===c.fil&&(x.gord||'')===(c.gord||'')&&oilAnsBoundOk(x.oa,c.oa)&&pdBoundOk(di,x,c)&&oilBoundOk(di,x.oil,c.oil)&&oilRvBoundOk(di,x.orv,x.oa)&&(x.bl??null)===(c.bl??null);}
 /* the day as it stands now, under the Logic values it was signed with against today's: the same question, and the same
    body, the pending comparison asks of an issued day (oilev.ts oilRuleShift) — so the two cannot disagree about what
    "this Logic change moves somebody's OIL" means. A binding with no kept values — a day that earned nothing when it was
