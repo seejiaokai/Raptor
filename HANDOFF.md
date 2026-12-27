@@ -20,6 +20,18 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/lookback-published -->
+### CHAT 620 — THE LOOK-BACK'S PUBLISHED-RECORD FIXES: planned, two readers and one picture running, NO APP CODE YET — written 28 Dec 26, about 03:15 — verify before use
+- **His go is given for this job** (28 Dec 26, through chat 615). Nothing goes live without his "merge live". Branch off `main`; `main` with the notes' trim is in it. No pull request yet.
+- **The plan is the state:** `raptor-port/docs/superpowers/plans/2026-12-28-lookback-published-rest-plan.md`. It replaces the 24 Dec plan for what is left. Five steps, in this order: 4 Stores put back (R2-7), 5 the brief lead (R2-9), 1 a man's own part deleted or rejected (R2-5b), 2 a day note's lines after an Undo, 3 red box, Info only and a new order (R2-3). Each with its test seen failing first; one commit each.
+- **Proved on this base:** those five fail; R2-5's and R2-6's own tests pass. The scratch copies stand uncommitted in `raptor-port/src/lookback/` and `raptor-port/src/ui/zz-history-lines.test.tsx`: they move to their homes with the fix, or are deleted; never committed as they are (`zz-dump.test.ts` is a probe).
+- **Running when written:** (1) Astra's read of the plan, report `D:/raptor-work/620/plan-astra-report.md`; (2) a fresh Opus's read of it, in its final message (save it as `D:/raptor-work/620/plan-opus-report.md`); (3) an Opus drawing `raptor-port/docs/mock/2026-12-28-mark-lines/`. The brief both readers had: `D:/raptor-work/620/plan-brief.md`. **If they are gone:** start each again from those files.
+- **Next:** hold each finding against the code, correct the plan, build steps 4, 5, 1, 2. The picture: a different fresh Opus reviews it (D4599), then it goes to him; it asks nothing (D116, D345 and D4572 settle that a changed detail wears the dot), but step 3's dot and bubble are not built before he has seen it (D1625). Then the FULL check, the plan's §8.
+- **Readers of the code:** two Astras and an Opus (D4341), called unasked: the hold on Astra (D4595) ended with D4598.
+- **Files, settled:** chat 618 changes none of ours and asks for new test files beside the longest ones, not edits in them (`histjump`, `changes-doors`, `putback-marks`, `intimesplit`, `intimehide`); chat 622 builds the faster checks and messages before splitting any. Chats 619 (OIL, `engine/publish.ts` its possible meeting point) and 621 (accounts) were asked at 02:52 and had not answered.
+- **To tell him:** step 5 also cures [DRAFT-COUNT-PREEXISTING] (24); step 3 is its (2) and (4). An EOD version is not in the app, so "who made this change" has nothing to say of one; a published day refuses a day template (D96).
+- **Rulings:** none new · **Walk:** not yet · **Reads owed:** none · **Model:** Opus 5.6, high
+<!-- /now -->
 <!-- now:claude/msq-after-617 -->
 ### CHAT 618 (after 617) — 28 DEC 26: THE NOTES' TRIM (this branch), then GitHub's checks made faster, then HOLD — verify before use
 - **The multi-squadron build is LIVE since 02:02, 28 Dec** (pull request 826, `2dc7bd4d8d`); chat 617 is archived.

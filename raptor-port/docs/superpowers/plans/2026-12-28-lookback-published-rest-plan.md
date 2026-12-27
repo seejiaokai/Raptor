@@ -78,6 +78,7 @@ amendment's stored difference; loading the issued version back; Undo; reload.
 **Cause.** `faceRuleValsCompared` asks only for a flying line with no brief typed. With no take-off none is printed (`minus` gives '').
 **Fix.** It asks for a take-off that reads as a time too, as `faceparts.ts` does when it names the flights. The same function serves the
 pending count, the four names, the checks (`validate.ts`) and the week's (`weekctx.ts`), so they stay in step.
+It also cures [DRAFT-COUNT-PREEXISTING] (24): a typed brief beside an empty flight.
 Rulings: D186, D2005, D4205. **Tests** (new `engine/briefleadblank.test.ts`): R2-9 unweakened; "TBD" as take-off; one line with a take-off beside one without; a
 standby line; a take-off typed after the lead changed.
 
