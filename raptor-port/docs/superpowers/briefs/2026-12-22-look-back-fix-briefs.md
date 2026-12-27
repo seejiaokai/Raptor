@@ -104,11 +104,17 @@ The 42 saved tests on `main` at `2dc7bd4d8d`, with the multi-squadron build (826
 | Job | Cured | Still there |
 |---|---|---|
 | OIL | R1-5 (its test with the one change below), R1-6, R1-7 | R1-1, R1-3, R1-4 |
-| Published record | R2-1's signatures, R2-4, R2-8 (counts 1 now; its old test wants other words), R2-10, R2-11; R2-5 and R2-6 but for Undo | R2-3; R2-5 and R2-6 after an Undo of a day note's delete or drag; R2-7; R2-9 |
+| Published record | R2-1's signatures, R2-4, R2-8 (counts 1 now; its old test wants other words), R2-10, R2-11; R2-5 and R2-6 but for the two cases beside | R2-3; R2-5 where another scheduler deletes or rejects a man's own part; R2-5 and R2-6 after an Undo of a day note's delete or drag; R2-7; R2-9 |
 | Accounts and shared inputs | none | R7-1 (the build of D4239), R7-5; R7-2 needs a line and a test alone (D4494); R7-3 and R7-4 accepted (D4182) |
 
 - **R2-7 and R2-9 are in no plan yet:** the published plan left them to the count. Plan them before building.
-- **R2-1 (b), the words:** the saved test's one check of the words passes now. Its rejected-part case (the backlog item) has not been run again.
+- **R2-1 (b), the words:** cured where run: the saved test's check of the words, and the rejected part re-timed (`tests/R2-5b.test.ts` A).
+- **R2-5, still wrong on `main`, met by no saved test (`tests/R2-5b.test.ts` B and E, both fail):** Saber gives Hex his own part of a shared overseas duty, Hunter then deletes
+  or rejects it: "To go out" reads "Hex taken out", Saber. By the published plan §2 rule 3 (D99, D119) it is Hunter's. Hunter only re-wording the part is named rightly (F).
+- **What cured the rest:** the pending count's work (pull request 965: `ui/pendwho.test.tsx`, `engine/ownparts.test.ts`), read from its tests, not traced commit by commit; do that when each
+  test moves home (Part A step 6). Of the plan §2's other cases, a day template, a saved plan and an EOD version were not run.
+- **The OIL plan against today's code (read 28 Dec):** its three causes stand. `engine/oilev.ts` and `ui/oilmode.ts` are unchanged since it was written, so steps 1 and 2 stand as they are. Step 4's
+  store, sync and permission files changed much; `grantOilDays` still refuses the whole press by a sentence and its two callers still read that: read step 4 again before building it.
 - **The Undo half of R2-5 and R2-6:** `D:/raptor-work/592/history-lines/zz-history-lines.test.tsx`, run from `src/ui/` without its two uses of
   `chgDayCounts` (gone with "new"): "delete, then Undo" and "drag, then Undo" fail, the controls pass.
 - **The other failing tests are not these jobs':** R4-2 to R4-4 and R1-8 not findings, R2-2 and R5-5 parked for him, R3-5 cured (its old test
