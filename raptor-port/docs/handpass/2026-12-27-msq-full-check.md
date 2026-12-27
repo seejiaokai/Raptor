@@ -103,4 +103,6 @@ Done, 27 Dec, evening: **the drawing check of the Undo notes** (drawings 1 to 4 
 
 **His look:** a page of its own (`D:/raptor-work/614/lookpage/`): the two new messages with pictures, D1 and D2 first, his five choices, every other entry of the later list in plain words, what is ruled and not built, what was not checked (three of Astra’s seven second walks, held back by the host’s choice; a real iPhone).
 
+**The closing records’ own run, 52117836634: one test red of 1,838, by a slow machine** (a double-tap test counting its half second on the real clock; [LW-DOUBLETAP-LEFTOVERS] 5). The app’s bundle was the one that had passed. The test is now on a clock of its own, no expectation changed; read by Astra (`D:/raptor-work/614/reads-mend/clock-astra.md`).
+
 **A lapse of the host’s, no new rule:** after A3 changed what a note says, only the ten nearest test files were run; the bug-check order’s wording roll-call (§6) already says to search every test folder for the old words. GitHub’s run then met 14 older tests holding them, an hour later. Given to chat 616 as a case for its standard.
