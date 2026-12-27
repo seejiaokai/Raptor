@@ -602,12 +602,19 @@ none.
 (`logAction`) can carry two optional fields. `pl` names the place. Where the displayed `from` and `to` need more detail,
 `pv` holds the underlying values as two strings, `[before, after]`. `elogLoad` keeps both fields on the same line.
 
-- A cell keeps its `key`. A day's note also stores `note:<rid>`, and the role and Flies switches sharing an address
+- A cell keeps its `key`. A day's note also stores `note:<rid>`, and since 28 Dec 26 its place on the day is worked out from that
+  id each time the line is read (`editlog.ts lineKey`): the `key` it keeps, `dn:<di>.<n>`, is only where it stood when written, never
+  renumbered after. A note no longer on the day has no place: its line is listed and leads nowhere. The role and Flies switches sharing an address
   store `role` and `fly` respectively. A wave heading (`wl:`) stores `wave` when the wave is found. Each value in `pv`
   joins label, night, kind, standalone and noconf with `␟`, using 1 or 0 for the switches (`restore.ts waveValue`).
 - A row added or removed stores `row:<rid path>`, parent first, e.g. `<wave>.<formation>.<jet>`. A line naming several
   rows joins their places with `|`. Presence is `'1'` or `''`. A cancel or restore stores `cx:<rid key>` and values
-  `cx:<trimmed reason>` or `''` (`src/ui/board.ts`). A signature stores `sign:<role>` and person ids or `''`.
+  `cx:<trimmed reason>` or `''` (`src/ui/board.ts`). Since 28 Dec 26 the red box and information only store
+  `mark:flag:<rid key>` and `mark:info:<rid key>`, `'1'` or `''`, with the row's `key` (`src/ui/rowlines.ts logMark`). A signature stores `sign:<role>` and person ids or `''`.
+- A list of a day put in another order (28 Dec 26, `src/ui/rowlines.ts logOrders`) stores `order:<kind>[.<parent rids>]`: `wave`,
+  `formation.<wave>`, `aircraft.<wave>.<formation>`, `intimes.<wave>`, `dutyblock`, `duty.<block>`, `sim.<kind>`, `programme`, `ground`
+  or `note`. Several lists moved by one press join with `|`. Each value in `pv` is a JSON list with one entry a list, in the order `pl`
+  names them: its rows' ids as drawn (an In-time line, which has no id, by its words). It has no `key`.
 - A warning hidden or flagged again stores `hide-row:<rid>:<mute key>` if every contributor belongs to one row.
   Otherwise the row is `*`. Older lines and lines without a matching warning keep `hide:<mute key>`.
   The values are `'h'` and `''`. A clash's mute key includes both items.
@@ -617,7 +624,8 @@ none.
   JSON. Date spans and OIL answers also use JSON. Documents carry comma-separated ids. Title, destination, remarks
   and filing carry their underlying text or code, with `''` for empty.
 
-A Leave War decision, a Quals change, a posting, “sorted”, a template applied and an OIL switch carry no place.
+A Leave War decision, a Quals change, a posting, a template applied and an OIL switch carry no place, nor does a sort that moved no
+list as drawn.
 Without `pv`, the line's own `from` and `to` give the
 values (times, till, cx, flag, info, late, offer and type). What a person reads from these extra fields: a cancelled or
 restored row stands under its own name, with its reason or "Restored" (`cxWords` in `src/ui/changesmodel.ts`, D4572); an

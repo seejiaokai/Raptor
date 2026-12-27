@@ -958,7 +958,7 @@ its container the day and wave) and the drop is `engine/reorder.ts moveInTime` �
 published day a new order is a change waiting and the sign-offs fall; dragged back, it nets to nothing. Edit Schedule's week
 draws no grip and shows the board's order; View-only Sched shows it read only. Auto sort (the wave's own ⇅) and Sort all order
 the lines by `engine/reporting.ts reportingSortKeys` — earliest first, an evening-before clock (D503) before the same day's, a
-line with no clock last — Sort all writing ONE history line for the whole sort. "To go out" names the lines that differ
+line with no clock last — Sort all writing ONE history line for the whole sort, which keeps each list it moved. "To go out" names the lines that differ
 (`ui/pendlist.ts reportingLineWords`; a pure reorder reads "order changed"). **"All changes" writes a wave's lines with " / "
 between them (D4406, 23 Dec 26)**, before and after, whatever changed them, through the one writer `engine/publish.ts markInTimes`:
 with a comma, a line split at its comma read the same twice and got no line at all. Only where the lines hold " / " themselves
@@ -1568,6 +1568,25 @@ history).
   and the detail, so a rename since never loses it; an item listing several things names the newest — Fable P6, Astra
   03), **and for an input changed since the day went out** (a leave filed, edited, deleted, a request's filing — by the
   input's id), and sorts it by that time, newest first (Astra 02).
+- **The red box, information only and a new order have a history line** (28 Dec 26, [ASTRA-LOOK-BACK-FAULTS] R2-3; the words D4135,
+  D4078, one body `ui/rowlines.ts`). A mark is its ROW's change, as a cancel is (D4572): "VL BFM · #2 · red box off → on", "Ground · SODB
+  · information only no → yes"; a press goes to the row, whose box wears the dot, and the bubble, headed by the row's name, says "red
+  box off → on". A row drag, the arrows and a sort name each list whose DRAWN order changed, "AM · order changed" (a wave's flying
+  lines), under "The day"; an Auto sort says "Ground · Auto sorted", Sort all one line for the day. Nothing moved: no line from a drag or
+  the arrows. An In-time line dragged keeps its own line. A new mover or mark calls `logOrders` or `logMark` BEFORE `afterSchedMutate`,
+  so the edit and its line are one Undo. Pins: `ui/marklines.test.tsx`.
+- **"To go out" names whoever made the change that stands** (D4585): a mark by its own fact, apart from the row's words and cancel; a new
+  order PAIR BY PAIR (`pendlist.ts rowOrderEdit`), so a row of your own dragged to the top never puts your name on two rows someone else
+  swapped, and a Ground pair its times alone turned is nobody's; a person's own part of a shared input deleted, rejected or moved off the
+  day by whoever did that, not by whoever gave them the part (`partGone`), and by nobody where no line says who (a posting out that runs
+  by itself). Pins: `ui/marklines.test.tsx`, `ui/pendpart.test.tsx`.
+- **A day note's lines follow the note** (28 Dec 26): through a delete or a drag of another, an Undo, a day template and a switch of plans,
+  by the note's own id (`engine/editlog.ts lineKey`). A reader asks `lineKey(r)`, never `r.key`, where a line stands. The note gone, its
+  line is listed, is no button and wears no dot. Pins: `ui/notelines.test.tsx`.
+- **Nothing to go out** (28 Dec 26, D98): stores ticked and unticked back to what went out; a changed "Brief before take-off" on a day
+  whose flights print no suggested brief, one with no take-off included (D186, D4205). The four names fall with that setting where the
+  working copy alone prints one (`publish.ts briefBind`, D103). A store is said by its name, "2 TKS". Pins: `engine/storesback.test.ts`,
+  `engine/briefleadblank.test.ts`.
 - **A tap on an input's line** lands on its row wherever it is drawn NOW — the programme, Unavailable, or Personal Inputs
   (whose folded panel it opens on that day) — on the chosen day when it is drawn there, else the first day it is (a line
   shown on Monday by the day a leave LEFT goes to Tuesday, where it is — Astra's read of the fixes, 03); drawn on no day

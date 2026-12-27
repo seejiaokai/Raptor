@@ -672,6 +672,9 @@ Run this before building and again before calling it done. Most answers are
   past speed round did and why.
 - **History / edit log** — is this a new schedule write? Then it must reach
   `markEdit` **with both from/to values** (a key with no values logs nothing),
+  — or, for a switch on a row, `ui/rowlines.ts logMark`, and for a new way to
+  move rows, `logOrders`, both before `afterSchedMutate` (28 Dec 26: the red
+  box, information only and a dragged row had no line, so nobody was named),
   and a new text-key family wants a line in `keyOf` and, if the board can't
   draw it as a cell, in `NO_BOARD_CELL`.
 - **Undo / redo** — does the write go through a command (a `write*Batch`, a `commit*` helper, a settings `store.set`)?
