@@ -1,4 +1,4 @@
-/* FIND YOUR WAY — where to click for the common tasks, kept in ONE place (his D4372, 23 Dec 26; [FIND-YOUR-WAY]).
+/* FIND YOUR WAY — where to click for the common tasks, kept in ONE place (his D4634, 23 Dec 26; [FIND-YOUR-WAY]).
 
    Two readers, so they cannot disagree:
    - scripts/find-your-way/page.mjs writes docs/find-your-way.md, the page an agent or a walker reads;
@@ -61,6 +61,21 @@ export const ROUTES = [
     ],
     shows: { see: '#vWeek .day', say: 'View-only Sched, with the week on it' },
     trap: 'The two demo sign-ins, an admin and a member, are in `raptor-port/CLAUDE.md` §Build & verify. Never print them on a picture or in a report.',
+  },
+  {
+    id: 'pick-squadron', area: 'around', task: 'See another squadron\'s schedule, or go back to your own', who: 'admin', start: 'editsched',
+    steps: [
+      { tap: '#sqnMenuBtn', only: 'desk', say: 'Press the squadron\'s number at the top left (**142 ▾**)' },
+      { tap: '#sqnMenu .sqm-row:has-text("149")', only: 'desk', say: 'Press the other squadron (here **149**)' },
+      { tap: '#burger', only: 'phone', say: 'Press **☰**' },
+      { tap: '#drawerSqnBtn', only: 'phone', say: 'Press the squadron\'s number beside the app\'s mark' },
+      { tap: '#drawerSqnList .sqm-row:has-text("149")', only: 'phone', say: 'Press the other squadron (here **149**), then close the menu' },
+    ],
+    shows: {
+      see: '#sqnMenuBtn', text: '149', say: 'That squadron\'s number at the top left, and every page now its own',
+      phone: { see: '#drawerSqnBtn', text: '149', say: 'That squadron\'s number in the menu, and every page now its own' },
+    },
+    trap: 'Only squadrons you may see are listed; with one, the number does not open. Undo and Redo reach only the squadron on screen. The changes you see and make are that squadron\'s alone.',
   },
   {
     id: 'member-view', area: 'around', task: 'See the app as a member does, while signed in as an admin', who: 'admin', start: 'viewsched',
@@ -341,6 +356,19 @@ export const ROUTES = [
     trap: 'Pressing the kind of leave files it at once: there is no Save. For an admin **Auto-approve** starts on, so it goes in approved. A kind that wants a document asks first. A member can bid only on his own row, on days that are open for bidding and not over; an admin can use any day.',
   },
   {
+    id: 'post-out', area: 'leave', task: 'Post a person out', who: 'admin', start: 'leavewar',
+    steps: [
+      { tap: T('month-DEC'), rest: '2026-12-16', say: 'Press the month' },
+      { tap: T('cell-ammo-2026-12-16'), say: 'Press the day he leaves on his row (here Cinder, 16 Dec)' },
+      { tap: '[aria-label="More"]', say: 'Press the **⋯** in the window\'s corner' },
+      { tap: T('bid-postout'), say: 'Press **Post out**' },
+      { tap: T('po-overseas'), say: 'Choose where he goes (here **Overseas Sqn**)' },
+      { tap: T('po-confirm'), say: 'Check **PO from**, then press **Post out**' },
+    ],
+    shows: { see: T('cell-ammo-2026-12-16'), text: 'PO', say: '**PO** on the day' },
+    trap: 'The date is his first day away, not his last day here.',
+  },
+  {
     id: 'approve-leave', area: 'leave', task: 'Approve leave that is waiting', who: 'admin', start: 'leavewar',
     steps: [
       { tap: T('lw-tab-approvals'), say: 'Press **Approvals**' },
@@ -433,6 +461,44 @@ export const ROUTES = [
     ],
     shows: { see: '#accList .acc-row', text: 'Newman', say: 'His row in PEOPLE' },
     trap: 'The form stays open, empty, for the next person: **Cancel** closes it. **+ Add person** on Quals brings you here with the form already open. Leave the sign-in empty if he won\'t use the app.',
+  },
+  {
+    id: 'squadron-access', area: 'people', task: 'Give a person View or Plan of another squadron, or end it', who: 'admin', start: 'admin',
+    steps: [
+      { tap: '.adm-cat:has-text("Users")', only: 'phone', say: 'Press **Users** (a desktop opens on it)' },
+      { type: '#accFind', text: 'Ranger', say: 'Type his callsign in the search' },
+      { tap: '#page-admin .acc-row .acc-tap:has-text("Ranger")', say: 'Press his row' },
+      { tap: '[aria-label="Access to 149"] [data-line="view"]', say: 'On the other squadron\'s line press **View** or **Plan** (**None** ends it)' },
+      { tap: '#accEdSave', say: 'Press **Save**' },
+      { tap: '#page-admin .acc-row .acc-tap:has-text("Ranger")', say: 'Press his row again to see it' },
+    ],
+    shows: { see: '[aria-label="Access to 149"] [data-line="view"][aria-pressed="true"]', say: 'The choice you made is the lit one' },
+    trap: 'The closed row does not say it. **View** reads the schedule and changes nothing; **Plan** works there as its admin does. A person with no sign-in cannot be given either.',
+  },
+  {
+    id: 'add-squadron', area: 'people', task: 'Add a squadron', who: 'admin', start: 'admin',
+    steps: [
+      { tap: '.adm-cat:has-text("Squadrons")', say: 'Press **Squadrons**' },
+      { tap: '#sqNew', say: 'Press **+ New squadron** under the list' },
+      { type: '#sqNewNum', text: '150', say: 'Type its number' },
+      { pick: '#sqNewPlace', option: 'Home base', say: 'Choose its **Place** (**+ New place…** adds one, with its time)' },
+      { pick: '#sqNewAdmin', option: 'Hunter · 142', say: 'Choose its **First admin**' },
+      { tap: '#sqNewSave', say: 'Press **Save**' },
+    ],
+    shows: { see: '#sqList .acc-row[data-unit]', text: '150', say: 'Its row in the list' },
+    trap: 'Only a master admin sees **+ New squadron**.',
+  },
+  {
+    id: 'move-squadron', area: 'people', task: 'Change a squadron\'s place, and so its time', who: 'admin', start: 'admin',
+    steps: [
+      { tap: '.adm-cat:has-text("Squadrons")', say: 'Press **Squadrons**' },
+      { tap: '#sqList .acc-tap:has-text("142")', say: 'Press the squadron' },
+      { pick: '#sqPlace', option: '+ New place…', say: 'Choose its **Place** (here **+ New place…**)' },
+      { type: '#sqPlaceName', text: 'East base', say: 'For a new place, type its name' },
+      { tap: '#sqMoveSave', say: 'Press **Save**' },
+    ],
+    shows: { see: '#sqPlaces .acc-row', text: 'East base', say: 'The place under PLACES' },
+    trap: 'The new place applies from tomorrow, so the squadron\'s own row still reads the old one today.',
   },
   {
     id: 'change-rule', area: 'people', task: 'Change one of the rules the checks use', who: 'admin', start: 'logic',
