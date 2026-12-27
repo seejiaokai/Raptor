@@ -172,16 +172,16 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Who reads, and what Astra is given
 
-- Astra (his Codex settings kept [D3907]) is the standing reviewer, with no end date. Call Astra unasked for each job's code read, every walk's scenarios, and wherever a read or redesign here or on the general page names him. Where a plan or a guide needs two readers, Astra reads first and Sol 6.1 second only on his call, otherwise a fresh, blind Opus (the agent's reading) [D4598, D1770, D3471, D1734, D1738, D1739, D1761, D2042, D3464, D3468, D4349, D4341].
-- The rules loader puts the general how-we-work page, the rules pages for every part of the app the job touches and, for screen work, the design rules into every work order for Astra [D3942].
+- Astra (his Codex settings kept [D3907]) is the standing reviewer, no end date. Call Astra unasked for each job's code read, every walk's scenarios, and wherever a read or redesign here or on the general page names him. Where a plan or a guide needs two readers, Astra reads first and Sol 6.1 second only on his call, otherwise a fresh, blind Opus (the agent's reading) [D4598, D1770, D3471, D1734, D1738, D1739, D1761, D2042, D3464, D3468, D4349, D4341].
+- The rules loader puts into every work order for Astra the How we work page, the rules pages of every part of the app the job touches and, for screen work, the design rules [D3942].
 - A Fable helper is always a fresh, blind one, never the chat that wrote the piece [D2255, D2258, D2440, D4340, D4597, D2257]. Its brief names what to read and leaves how deep to Fable, never "read the files whole", its report saying what it skipped — no model cuts a corner [D4060, D4035, D4438, D4599].
 - A simple read or check goes to one helper, never split across several loading the same context, unless the parts need different context or are too big for one, the reason said (the agent's reading) [D3489].
 
 ### Arranging a code read, by risk
 
-- High risk covers sign-in, permissions, what one person sees of another, saved data, the published record, OIL, the rules engine and safety guards. Astra 1 checks the saved record, including after Undo, Redo and reload. Astra 2 traces each action from button to saved record by every route, lists every refusal and shows each still works. With one Astra, it does both jobs. Each Astra runs every test in the affected areas and names the file and function [D4341].
+- High risk is listed at the top of How we work. Astra 1 checks the saved record, including after Undo, Redo and reload. Astra 2 traces each action from button to saved record by every route, lists every refusal and shows each still works. With one Astra, it does both jobs. Each Astra runs every test in the affected areas and names the file and function [D4341].
 - Opus checks who may act, whether anyone can reach another person's or squadron's data, whether the change follows his rulings and whether any test was weakened. This is the security read, with no extra reader. It also checks safety and lost work, and may say the design itself is wrong; at high risk give every affected area to two different fresh readers of that round (both the agent's readings) [D4341, D1411].
-- At every level each reader has a main job and checks the host's list of past misses after its own open read. Mark each fix "fixed", "still broken" or "fixed but broke something else". Important-plan and working-guide reads stay as before [D4341, D4340, D4597, D1734, D1738, D1739, D1761, D1770, D2042, D3471, D3464, D3468, D4349].
+- At every level each reader has a main job and checks the host's list of past misses after its own open read. Mark each fix "fixed", "still broken" or "fixed but broke something else". [D4341].
 - A helper ends each fault it reports with one line: who is signed in, on which screen and what they press, or that nobody can do this today; it is handed the shapes as it starts. An automatic check holds the main chat to those lines [D4573, D4594]. The agent's readings: an order that carries a report on names its file or the helper's id, and for each find marked "not today" or "ruled, not built" carries a line with its list name or ruling number: `LEAVE <it>` (no work on it), `BUILDS <it>` (this order works on that step or ruling) or `HIS WORD <it>: "<three or more of his words>"` (he raised it). A find marked wrongly is put right by a new report, ordered with `BUILDS <it>`.
 - The code read of an ordinary change the agent ranks low risk, touching none of the high-risk subjects above, is Astra's alone, covering both Astra jobs. A large build is ranked at least medium risk. Every other change keeps its required readers [D3471, D4341].
 - A reviewer's open findings outrank the planned job list [D23]; a reviewer's claim is a finding only with a concrete failure, its cause and its fix; the final code read carries a tidiness note — three questions of the changed lines, no size number, never the rules engine, filed not fixed [D489].
@@ -189,7 +189,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Arranging a plan's or a working guide's readers
 
-- The read of a working-guide change has a narrow brief — does each change say what its note meant, does it contradict a guide or a ruling, does it drop a safeguard or add bulk; it is a read of documents and never replaces walking the app for code changes. His named exception to the two readers: a line of his design lessons is read by one fresh reader and not put to him first [D941, D1417]. Design red-team loops keep their cap of about three rounds [D70, D590, D601, D790, D3471, D903, D811, D941, D1417, D1761, D4341].
+- The read of a working-guide change has a narrow brief — does each change say what its note meant, does it contradict a guide or a ruling, does it drop a safeguard or add bulk; it never replaces walking the app for code changes. His named exception to the two readers: a line of his design lessons is read by one fresh reader and not put to him first [D941, D1417]. Design red-team loops keep their cap of about three rounds [D70, D590, D601, D790, D3471, D903, D811, D941, D1417, D1761, D4341].
 - Each working guide points a chat to just the lessons for its step, nothing extra loading at a chat's start [D4173].
 
 ### When a reader cannot run, and the reads-owed list
@@ -202,15 +202,15 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Closing a job: the counts
 
-- As each job closes, the host records separately for each reader and the walk which of its finds the host reproduced, how many of those it alone found and its cost in tokens where known – the count started on 15 Dec 26, has no end date and changes no reader or read [D4122, D4341].
+- As each job closes, the host records separately for each reader and the walk which of its finds the host reproduced, how many of those it alone found and its cost in tokens where known – counted from 15 Dec 26, no end date, changing no reader or read [D4122, D4341].
 - For each job the host names the plan writer and helpers, records each helper's role and what it alone added, and traces each later fault to the build or to the part of the plan that caused it - the count has no end date, compares only jobs at the same risk level and changes no planner, helper, reader or read [D4123].
 - Every fault he found that a check missed becomes a case in the code reader's test set; a changed reader is scored on it and kept only if it catches as many [D1410].
 
 ### Choosing and comparing models
 
 - A helper for a records fix, drawing or page check starts as type `lean-helper`: no rule files, the rules that apply in its order. Others start as before. The agent's readings: the chat writes them in (a page check's, the checker); never for a ruling's or rule's words; type unknown, an ordinary one [D4618].
-- A piece already handed to Astra or Fable when a chat learns of Model C finishes as ordered. The next piece starts on Model C, and an order written but not started goes to Opus (the agent's readings). Look at the Claude cost again when the doubled usage ends, 4 Jan 27, about 8 am his time [D4340, D4597].
-- Keep a running score of the best model mix for each kind of job, from history. Adjust the mix to it, and test again when new models come out [D4125, D4340, D4597].
+- A piece already handed to Astra or Fable when a chat learns of Model C finishes as ordered. The next piece starts on Model C, and an order not started goes to Opus (the agent's readings). Recheck the Claude cost when the doubled usage ends, 4 Jan 27, 8 am his time [D4340, D4597].
+- From history, keep a running score of the best model mix for each kind of job, adjust the mix to it and test again when new models come out [D4125, D4340, D4597].
 - The next suitable new medium-risk job is built twice, by Opus 5.6 and by Astra, from one work order, apart and blind, with the same readers and walk for both. Only the better build ships, and later faults count against it [D4124, D4340, D4597].
 
 ## Walks and his PC
@@ -274,14 +274,6 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 - One-off, the two faults split off from the Leave War Undo landing: [UNDO-DAY-ROW-LOST], and the published-day leak (142's next amendment publishes what 149 types on a meeting that has become 149's). A fresh Opus at extra high thinking makes the redesign, in Fable's place, as a job of its own; his four answers (D4510's stop, D4511, D4512, D4514) are finished first, without it. The agent's readings: this job only; the design is read blind before it is built, and Opus builds it; if one of these faults comes back after that, stop and tell him [D4515, D4340, D4597, D4336, D4486].
 
 - The look-back, [ASTRA-LOOK-BACK]: Astra reads today's code of each past high-risk area — OIL and the published record first, then the multi-squadron permissions and build so far, and the reads-owed jobs that went without its read — and walks each as a third walker beside two Sonnet walkers, Sonnet's walk signing off, its finds counting once the host reproduces them, on his PC one at a time. Who walks, and where, now follows D4342, D4365 and D4424 [D3968, D4342, D4365, D4424].
-
-- One-off, the draft count's design revision: For [DRAFT-COUNT-HANDOVER] only, Astra and a fresh Fable revise the design and build plan to the same brief, each blind to the other, and a fresh Opus compares the two on one checklist. Fable's stays the design of record unless Astra's is clearly better, and the result goes in the Model B trial's tally as a lean. [D4075].
-
-- One-off, [DRAFT-COUNT-HANDOVER]'s better "pending" count only, until its release is live: if there are issues again, the chat may ask Astra to redesign without asking him first; Opus builds it, with one exception: the code for the rule on when a change in who an ALL AVAIL stands for is a change of its own. Astra writes that code only; the host puts it in exactly as written and tests it; a failing test goes back to Astra; a fresh Opus and a different Astra read it, blind to each other. The agent's readings: of that rule, two Astras read, neither the writer, beside the Opus (D4341), and the chat stops and tells him if the same fault is still there after Astra's correction; "issues again" is a fix that fails, a fault that comes back or a reader saying the design is wrong; it may go to Astra even where D4597 would have the chat stop and tell him; where D4597 has a fresh Opus and a fresh Astra both redesign, both still do; if Astra's redesign fails too, stop and tell him; the removal of "new" is not covered [D4597, D4587, D4589].
-
-- One-off, the draft count's re-walk: two Sonnet walkers and Astra as a third, Sonnet's walk signing off — Astra from the walkers' briefs only, never its own code read; about five scenarios first, the host opening their pictures before it goes on; the host reproduces every finding; every known fault kept, to prove each fix on screen, what passed and the fixes do not touch skipped. Who walks, and where, now follows D4342, D4365 and D4424 [D3968, D4342, D4365, D4424].
-
-- One-off, the draft count's fix round: Astra builds it; the risky fixes — how the change history is saved or "new" counted, the published record, the security fix — read by a fresh, blind Fable and a fresh, blind Opus, the lower-risk ones by a fresh, blind Opus alone; nothing owed; the sorting his, confirmed [D3967].
 
 ### Bringing `main` into the batch
 
