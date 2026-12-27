@@ -21,6 +21,28 @@ const face = () => (document.getElementById('toastEl') as HTMLElement | null)
 const text = () => face()?.textContent || ''
 const tint = () => face()?.style.color || ''
 
+/* A NOTE'S TIME ENDS AFTER ITS PAGE IS GONE (27 Dec 26, GitHub's run 52067014252): a test file ended with a note up, its page
+   was taken down, and the note's own timer then asked for it: every test passed and the whole group went red. */
+describe('a note still up when a test’s page is taken down', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); clearToast() })
+  it('its time runs out without an error', () => {
+    vi.useFakeTimers()
+    toast('Saved', undefined)
+    vi.stubGlobal('document', undefined)
+    let thrown: unknown = null
+    try { vi.advanceTimersByTime(13_000) } catch (e) { thrown = e }
+    vi.unstubAllGlobals()                                    // the page back before the checkers that run after each test
+    expect(thrown).toBe(null)
+  })
+  it('with the page still there, the note fades as before', () => {
+    vi.useFakeTimers()
+    toast('Saved', undefined)
+    expect(face()?.style.opacity).toBe('1')
+    vi.advanceTimersByTime(13_000)
+    expect(face()?.style.opacity).toBe('0')
+  })
+})
+
 describe('toastBatch — the toast module', () => {
   afterEach(() => clearToast())
   it('joins every message said inside it, in order, into ONE line, when it returns', () => {

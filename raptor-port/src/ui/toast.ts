@@ -416,6 +416,8 @@ export function toast(msg:any,kind:any,part?:ToastPart){
   const hold=Math.min(HOLD_MAX,Math.max(tint||blocked?4200:2600,String(msg).length*60+1200));
   toastEnd=performance.now()+hold; toastUp={msg:String(msg==null?'':msg),kind};
   if(toastT)clearTimeout(toastT); toastT=setTimeout(()=>{ toastEnd=0; toastUp=null; t.style.opacity='0';
+    /* a test's page may be gone before its note's time is up (GitHub's run 52067014252: every test passed, the group red) */
+    if(typeof document==='undefined')return;
     /* the reader's copy goes with it, where it is still this note's — no stale words for a reader to meet later */
     const r=$('srSay'); if(r&&r.textContent===String(msg==null?'':msg))r.textContent='' },hold);
 }
