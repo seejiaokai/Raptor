@@ -171,6 +171,8 @@ One ADDS makes the file HOLDS, as a PRESS does; its quotation is checked as the 
 
 If 1, 2, 3 or 4 fails, or five cases cannot be found: the step, the line and their part of the order come out, the check goes live without them, and he is told. The better search stays only if it spoils nothing in 3 and 4.
 
+**RESULT, 27 Dec, 22:45: FAILED, so out.** Mark 1: J1 missed by both helpers. Mark 2: three of six (C, D, E caught; A, B, F missed), five needed. The step, the ADDS line and their part of the order come out. The better search comes out with them (the host's choice): it put no settling ruling beside these seven cases, made the orders 40% longer, and without it the words and the search are version 2's, which marks 3 and 4 were already met with (the sheet). The mark was not moved. The cases one by one: the sheet.
+
 ## 6. Version 3, part two: risky work, and another branch's rulings (D4641, point 2)
 A fresh Fable's redesign (`D:/raptor-work/616/design-3-fable.md`), read by Astra and a fresh Opus, apart (`read3-astra.md`, `read3-opus.md`); the host's first rewrite read by another fresh Opus (`read4-opus.md`), which found its ground false: it said GitHub requires no check. This is the second, with the same reader's seven further MUSTs in (`read5-opus.md`). It replaces §2 E's last row and its counting, and the words of §2 that a risky build does not START; the rest of version 2 stands.
 
