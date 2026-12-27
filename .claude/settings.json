@@ -63,7 +63,7 @@
         ]
       },
       {
-        "matcher": "Agent|mcp__ccd_session__start_session|RemoteTrigger|mcp__claude-code-remote__create_session|mcp__claude-code-remote__create_trigger|mcp__scheduled-tasks__create_scheduled_task|SubagentHandback",
+        "matcher": "Agent|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|RemoteTrigger|mcp__claude-code-remote__create_session|mcp__claude-code-remote__create_trigger|mcp__scheduled-tasks__create_scheduled_task|SubagentHandback",
         "hooks": [
           {
             "type": "command",
