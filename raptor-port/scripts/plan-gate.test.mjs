@@ -4,7 +4,7 @@
 // Run: node --test raptor-port/scripts/plan-gate.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, readdirSync, utimesSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, truncateSync, utimesSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import * as P from './plan-gate-lib.mjs'
 import * as S from './ask-gate-store.mjs'
@@ -41,9 +41,10 @@ test('a ruling with more than ten ties lists them and owes a line for none; one 
 })
 
 /* ---------- a version, and what changed since another ---------- */
-test('a version is known by its words: spaces and line ends are nothing, one word is another version', () => {
-  assert.match(P.versionOf(PLAN), /^V-[0-9a-f]{8}$/)
-  assert.equal(P.versionOf(PLAN.replace(/\n/g, '\r\n') + '\n\n'), P.versionOf(PLAN)); assert.notEqual(P.versionOf(PLAN.replace('REST', 'Rest')), P.versionOf(PLAN))
+test('a version is one text for one branch: only the ends of its lines are evened; a letter, a line joined to the next, another branch is another', () => {
+  const v = P.versionOf(PLAN, 'b'); assert.match(v, /^V-[0-9a-f]{8}$/); assert.equal(P.versionOf('\uFEFF' + PLAN.replace(/\n/g, '\r\n') + '\n\n', 'b'), v)
+  for (const t of [PLAN.replace('REST', 'Rest'), PLAN.replace('\n- EXPECTED', ' - EXPECTED'), PLAN.replace('a note', 'a  note')]) assert.notEqual(P.versionOf(t, 'b'), v); assert.notEqual(P.versionOf(PLAN, 'c'), v)
+  const copy = P.copyOf(PLAN, 'b'); assert.equal(copy, `Build: b\n${PLAN}`); assert.deepEqual([P.readCopy(copy).branch, P.readCopy(copy).v], ['b', v]); assert.notEqual(P.readCopy(copy.replace('REST', 'TEST')).v, v); assert.equal(P.readCopy(PLAN), null)
 })
 const parts = (...ts) => ts.map((t) => ({ title: t.split(':')[0], mark: t }))
 test('against an earlier version: new, changed and held parts are looked at; those taken away or moved are named', () => {
@@ -57,7 +58,7 @@ test('the same part a second time is a new one; two parts of one title are each 
 })
 
 /* ---------- the checker's order ---------- */
-const V = P.versionOf(PLAN), CMD = 'C:/x/ask-gate.mjs'
+const V = P.versionOf(PLAN, 'none'), CMD = 'C:/x/ask-gate.mjs'
 const filed = (more = {}) => { const all = P.partsOf(PLAN); return { v: V, name: 'W1.md', copy: `C:/store/plan-orders/${V}.md`, first: 0, of: all.length, base: null, gone: [], moved: [], before: [], parts: all.map((p, i) => ({ ...p, i, why: null, beside: beside(p) })), ...more } }
 const RULES = { rule: (d) => `the rule of ${d}`, mean: (d) => P.meaning(ROWS[d]), by: (d) => [...(P.changersOf(rowsOf).get(d) ?? [])], dead: () => null }
 const written = (files = [filed()]) => P.checkOrder({ files, script: CMD, ...RULES })
@@ -70,6 +71,8 @@ test('the order: its own mark on its first and its last line, each part whole, e
   assert.match(o.text, /#### D4248[^\n]*tied to D4590/); assert.match(o.text, /#### D4248[\s\S]{0,200}Changed by D4590/)
   assert.deepEqual(o.owed, { U3: ['D4590', 'D4248'], U4: ['D3413', 'D3442'] })
   assert.equal(written().mark, o.mark)   // the same look asked for twice is one order
+  // its mark is made of its words: one letter changed since it was written, and it is no longer that order
+  assert.equal(P.orderIs(o.mark, o.text), true); assert.equal(P.orderIs(o.mark, o.text.replace('REST', 'TEST')), false); assert.equal(P.orderIs(o.mark, null), false)
 })
 test('the order says what the design has it say: presses first, conditions, the ruling wins, an order that points elsewhere is held, and the app\'s own form at its end', () => {
   const { text } = written()
@@ -195,6 +198,10 @@ test('what a later version is compared with: the newest earlier version of the s
   assert.equal(based([seen('V-1'), order('C-1', 'V-1'), says('HOLDS', 'V-1', A, 'C-1', { lacks: ['x'] })]), null)   // it did not speak of every part
   assert.equal(based([seen('V-1'), order('C-1', 'V-1'), says('CLEARS', 'V-1', A, 'C-1', { run: null })]), null)
 })
+test('a CLEARS older than a torn line of the record does not count, for that line may have been an objection; one given since does', () => {
+  const torn = [...base, says('CLEARS', 'V-1', A, 'C-1'), { torn: true }], s = at(...torn); assert.equal(s.cleared, false); assert.match(s.no.join(), /torn/); assert.deepEqual(s.left, [0, 1, 2, 3])
+  assert.equal(at(...torn, says('CLEARS', 'V-1', A, 'C-1')).cleared, true); assert.deepEqual(at(...base, says('HOLDS', 'V-1', A, 'C-1'), { torn: true }).held, [A])
+})
 
 /* ---------- the doors' rules ---------- */
 const SHA = '4bb4f209137d5fe0e114ac14823e135ddd973611', COPY = 'D:/x/plan-orders/V-12ab34cd.md'
@@ -209,23 +216,11 @@ test('nothing rides along with the sentence: words behind it or in it, a fact wi
     [c.replaceAll(SHA, 'claude/cloud-walk-614-orders'), /something else/], [c.replaceAll(SHA, 'FETCH_HEAD'), /something else/], [c.replaceAll(SHA, SHA.slice(0, 12)), /something else/], [c.replace(SHA, SHA.replace('4', '5')), /one commit and reads another/], [s.replace('W1', '<name>'), /name is not put in/]]) assert.match(P.walkerOf(t)?.wrong ?? 'none', why, t)
   for (const t of ['You are walker G1 of the permissions walk. Read D:/x/brief.md.', 'You are the PC walker.', `Send this: ${s}`, '', null]) assert.equal(P.walkerOf(t), null, String(t))
 })
-test('a start that forgot the sentence is known by its own first words; whoever reads, designs, sorts or sends a walk is not', () => {
-  for (const t of ['You are walker **w1** of chat 452\'s second walk round.', 'You are Walker 1. You drive the real app.', 'You are a walker, a fresh Opus: you press a running app.', 'You are one walker of a live walk of a web app.', 'You are one of three walkers.', 'You are the PC walker. First record the time.',
-    'You are a fresh Opus 5.6 walker, effort high, for chat 590.', '# Walk order W1\n\nYou are one walker of a live walk', 'BRIEF START - Astra\'s own walk. You walk the running app; you change no file.', 'This is a WALK, not a build.',
-    '# Work order - Astra, a WALK (not a build): round 15, group G4', '# Work order — Astra, a walk — not a build', 'You drive the RAPTOR app in a real browser on this Windows PC: you prove four routes.',
-    'BRIEF START - chat 475, Astra\'s own walk of the hidden readout. You walk; you change no project file.', '# A live walk of the running app: OIL answers (part w2a)', 'A short live re-walk of one fix on the Quals page. Write no project records.']) assert.equal(P.looksAWalker(t), true, t)
-  for (const t of ['You are a fresh reader of the walkers\' guide.', 'You are one of two scenario designers for the walkers of tomorrow.', 'You are a fresh, blind reader. The order begins "You are one walker of a live walk".', 'A rote sending job: send four cloud walk orders. Change no file.', 'You are the combiner of the walker\'s lists.', 'You take pictures of the real built app.', 'Size this: a live walk of the app is due.', 'You size a walk of the app and write its list; you do not walk it.',
-    P.startChecker('D:/x/plan-orders/C-12ab34cd.md'), 'Your order is D:/x/order.md: read it whole.', '']) assert.equal(P.looksAWalker(t), false, t)
-  assert.equal(P.notAWalk('Not a walk: a reader of the cloud guide\nYou are walker 1.'), 'a reader of the cloud guide'); for (const t of ['Not a walk:', 'Not a walk: x', 'This is not a walk: a look', '']) assert.equal(P.notAWalk(t), null, t)
-})
-test('what a shell command hands to Codex: by a full path, by a folder kept in a name, by a loop, by a pipe, typed in it', () => {
-  const at = { cwd: 'D:/app', home: 'C:/Users/x' }, files = (t) => P.handedIn(t, at)?.files
-  assert.deepEqual(files('W=D:/raptor-work/614-s2; codex exec -m gpt -C "$W" -o "$W/final.md" - < $W/order.md > $W/log.txt 2>&1; echo "exit $?"'), ['D:/raptor-work/614-s2/order.md'])
-  assert.deepEqual(files('cd /d/raptor-work/x && codex exec - < brief.md'), ['D:/raptor-work/x/brief.md']); assert.deepEqual(files('codex exec - < "$HOME/a b.md"'), ['C:/Users/x/a b.md'])
-  assert.deepEqual(files('R=/d/w; for s in s1 s2; do codex exec -m gpt - < "$R/$s/order.md" & done'), ['D:/w/s1/order.md', 'D:/w/s2/order.md'])
-  assert.deepEqual(files('cat /d/w/o.md | codex exec -'), ['D:/w/o.md']); assert.deepEqual(files('codex -m gpt exec "$(cat /d/w/o.md)"'), ['D:/w/o.md']); assert.deepEqual(files('$W = "D:\\w"; Get-Content "$W\\o.md" | codex.cmd exec -'), ['D:/w/o.md'])
-  assert.deepEqual(P.handedIn('codex exec - <<\'EOF\'\nYou are walker 1.\nPress on.\nEOF', at).words, ['You are walker 1.\nPress on.'])
-  for (const t of ['git status', 'codex login', 'node codex-guide.mjs exec']) assert.equal(files(t), undefined, t)
+test('a start that is no walk says so on its first line and nowhere else; behind a command it says so after a "#", or at the head of a line', () => {
+  assert.equal(P.notAWalk('Not a walk: a reader of the cloud guide\nYou are walker 1.'), 'a reader of the cloud guide'); assert.equal(P.notAWalk('\n  Not a walk: a code read'), 'a code read')
+  for (const t of ['Not a walk:', 'Not a walk: x', 'This is not a walk: a look', 'Read this.\nNot a walk: a code read', '']) assert.equal(P.notAWalk(t), null, t)
+  assert.equal(P.notAWalk('codex exec - < a.md > b.txt 2>&1 # Not a walk: a code read', true), 'a code read'); assert.equal(P.notAWalk("codex exec - <<'EOF'\nNot a walk: a code read\nEOF", true), 'a code read'); assert.equal(P.notAWalk('codex exec "This is Not a walk: at all"', true), null)
+  for (const gone of ['looksAWalker', 'hasRole', 'namedWalker', 'firstFile', 'handedIn', 'seenAs']) assert.equal(P[gone], undefined, gone)
 })
 test('all the words of a cloud task are read, wherever they stand', () => {
   const body = { name: 'Cloud walk 1', job_config: { ccr: { session_context: { model: 'x', append_system_prompt: 'Press Undo twice.' }, events: [{ data: { message: { role: 'user', content: 'One.' } } }, { data: { message: { content: [{ type: 'text', text: 'Two.' }] } } }] } } }
@@ -237,23 +232,23 @@ test('what counts is code, known by where it stands and its ending; there is no 
   for (const f of [`${s}state/perms.test.ts`, `${s}engine/rules.suite.ts`, `${s}command/_fake.ts`, `${s}leavewar/testkit.ts`, `${s}ui/datecal-testkit.ts`, `${s}leavewar/test-setup.ts`, `${s}testing/drawn.ts`, `${s}leavewar/testing/eleven.ts`, `${s}test-support/world.ts`, `${s}ui/scheduler.css`, `${s}engine/seed.json`, 'raptor-port/docs/file-map.md', '.claude/hooks/push-guard.test.mjs', '.claude/skills/a/x.mjs', '.claude/rules/shipping.md', '.github/README.md', 'raptor-port/scripts/ci/deploy.held.yml', 'raptor-port/scripts/handpass/w1.mjs', 'raptor-port/scripts/ask-gate-fixtures/plan.mjs', 'raptor-port/scripts/ci/e2e-times.json', 'other/raptor-port/src/state/perms.ts', 'raptor-port/e2e/app.ts']) assert.equal(P.isCode(f), false, f)
   for (const gone of ['RISKY', 'HARMLESS', 'LOOKED', 'riskOf']) assert.equal(P[gone], undefined, gone)
 })
-test('the files a plan names: by a path, by the end of one, by a bare name that fits one alone, and one yet to be made', () => {
-  const all = ['raptor-port/src/state/store.ts', 'raptor-port/src/leavewar/state/store.ts', 'raptor-port/src/state/perms.ts', '.claude/hooks/push-guard.mjs'], n = (t) => P.filesNamed(t, all)
-  assert.deepEqual(n('Change `perms.ts` and D:/work/copy/raptor-port/src/leavewar/state/store.ts.').files, [all[2], all[1]]); assert.deepEqual(n('perms.ts, and push-guard.mjs').files, [all[2], all[3]])
-  assert.deepEqual(n('Change store.ts'), { files: [], unclear: ['store.ts'] }); assert.deepEqual(n('New: src/storage/ledger.ts, and ui/new.ts').files, ['raptor-port/src/storage/ledger.ts', 'raptor-port/src/ui/new.ts'])
-  // a folder covers nothing, nor does a name without its ending, nor a note
-  assert.deepEqual(n('src/, src/state, state/perms, docs/a.md, perms.ts'), { files: [all[2]], unclear: ['src/', 'src/state', 'state/perms', 'docs/a.md'] })
-  assert.deepEqual(n('The perms and the store are changed.').files, [])
+test('the files a plan names: each by its whole path; anything else on that line is said to be no path, and covers nothing', () => {
+  const n = (line) => { const { files, odd } = P.filesNamed(`# Plan\nDo not touch raptor-port/src/state/auth.ts.\n${line}\nMore.`); return { files, odd } }
+  assert.deepEqual(n('**Files it changes:** `raptor-port/src/state/perms.ts`, .claude/hooks/push-guard.mjs, raptor-port/src/ui/new.ts.'), { files: ['raptor-port/src/state/perms.ts', '.claude/hooks/push-guard.mjs', 'raptor-port/src/ui/new.ts'], odd: [] })
+  assert.deepEqual(n('- Files it changes: raptor-port/src/state/perms.test.ts, raptor-port/docs/a.md, raptor-port/src/state/perms.ts'), { files: ['raptor-port/src/state/perms.ts'], odd: [] })   // what does not count needs no cover
+  for (const odd of ['state/store.ts', 'store.ts', 'raptor-port/src/', 'raptor-port/src/state', 'raptor-port/src/*.ts', 'raptor-port/src/../src/a.ts', 'D:/copy/raptor-port/src/a.ts', 'src/state/perms.ts']) assert.deepEqual(n(`Files it changes: ${odd}`), { files: [], odd: [odd] }, odd)
+  // a line joined to it brings its words along, and those are no paths
+  assert.deepEqual(n('Files it changes: raptor-port/src/state/perms.ts Do not change raptor-port/src/state/store.ts').odd, ['Do', 'not', 'change'])
+  for (const t of ['Do not touch perms.ts.', 'Its line "Files it changes: x" is missing.', 'Files it changes:\n']) assert.equal(P.filesNamed(t), null, t)
 })
-test('a build plan names the files it changes in one line, and nowhere else', () => {
-  assert.equal(P.filesLine('# Plan\nDo not touch perms.ts.\n**Files it changes:** `state/perms.ts`, state/auth.ts\n'), '`state/perms.ts`, state/auth.ts'); assert.equal(P.filesLine('- Files it changes: a/b.ts\n'), 'a/b.ts')
-  for (const t of ['Do not touch perms.ts.', 'Its line "Files it changes: x" is missing.', 'Files it changes:\n']) assert.equal(P.filesLine(t), null, t)
-})
-test('his words let by what this chat was refused since his message before, for a day, and only as his whole message', () => {
-  const H = 3600e3, let1 = (typed, refused = [{ refused: 'V-1', session: 's', at: 5 * H }], key = 'V-1', now = 7 * H, session = 's') => P.letBy(typed, refused, key, session, now), said = (at, text = '"Start it unchecked".') => ({ at: at * H, text })
-  assert.equal(let1([said(6)]), true); assert.equal(let1([said(1, 'go'), said(6)]), true); assert.equal(let1([said(6)], undefined, undefined, 31 * H), false)
-  for (const no of [[], [said(4)], [said(5.5, 'and the port?'), said(6)], [said(6, 'start it unchecked please')], [said(6, 'do not start it unchecked')]]) assert.equal(let1(no), false, JSON.stringify(no))
-  assert.equal(let1([said(6)], undefined, 'V-2'), false); assert.equal(let1([said(6)], undefined, 'V-1', 7 * H, 'other'), false)
+test('his words let by what the chat\'s last message before them showed him, that alone, for a day, and only as his whole message', () => {
+  const H = 3600e3, one = { ask: 'Unchecked: the walk order W1.md, as of 28 Dec 14:32:07. To start it all the same, type: start it unchecked', for: 'V-1', session: 's', at: 5 * H }, two = { ...one, ask: one.ask.replace('W1', 'W2'), for: 'V-2' }, three = { ...one, ask: one.ask.replace('W1', 'W3'), for: 'V-3' }
+  const said = (before, text = '"Start it unchecked".', at = 6) => ({ at: at * H, text, before }), its = (typed, { now = 7 * H, session = 's', lines = [one, two, three] } = {}) => P.letBy(typed, lines, session, now).map((x) => x.line.for).sort()
+  assert.deepEqual(its([said(`Two walks wait.\n\n- **${one.ask}**\n- ${two.ask.replace(/ /g, '  ')}`)]), ['V-1', 'V-2'])   // two shown to him, one not
+  assert.deepEqual(its([said('It was refused: shall I go on?')]), []); assert.deepEqual(its([said(one.ask), said('And the port?', 'the port is 4610', 6.5)]), ['V-1'])
+  for (const no of [said(one.ask, 'start it unchecked please'), said(one.ask, 'do not start it unchecked'), said(one.ask, undefined, 4)]) assert.deepEqual(its([no]), [], JSON.stringify(no))
+  assert.deepEqual(its([said(one.ask)], { now: 31 * H }), []); assert.deepEqual(its([said(one.ask)], { session: 'other' }), []); assert.deepEqual(its(null), [])
+  assert.deepEqual(its([said(one.ask)], { lines: [one, { ...one, for: 'V-9' }] }), [])   // one line that stood for two things says neither
 })
 
 /* ---------- the commands, and a checker's report handed back: in a pretend PC ---------- */
@@ -261,7 +256,7 @@ const inWorld = (name, fn) => test(name, async () => { const w = planWorld(); tr
 
 inWorld('the road: a file is checked by a fresh helper, and only then `state` gives the words that start its walker, on the saved copy', async (w) => {
   const f = w.file('W1.md', PLAN), out = await go(w, 'check', f), [start] = startOf(out)
-  assert.match(out, new RegExp(`${V}[^\n]*NOT CHECKED`)); assert.match(out, /4 lines owed/); assert.equal(readFileSync(`${w.home}/plan-orders/${V}.md`, 'utf8'), PLAN)
+  assert.match(out, new RegExp(`${V}[^\n]*NOT CHECKED`)); assert.match(out, /4 lines owed/); assert.equal(readFileSync(`${w.home}/plan-orders/${V}.md`, 'utf8'), `Build: none\n${PLAN}`)
   assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.doesNotMatch(await go(w, 'state', f), /You are walker/)
   assert.equal(clears(w, A, start), null)
   assert.match(await go(w, 'state', f), new RegExp(`CLEARED[\\s\\S]*You are walker W1\\. Your whole order is the file \\S*plan-orders/${V}\\.md: read it whole`))
@@ -319,7 +314,7 @@ inWorld('any other helper\'s report is nobody\'s business here; nor is a checker
 inWorld('several files of one walk share an order, their parts numbered through; one report clears each by itself', async (w) => {
   const a = w.file('W1.md', PLAN), b = w.file('W2.md', '# Walk order W2\nOne walker.\n**20. The bell** · Saber\n- EXPECTED: grey (D4590).\n'), out = await go(w, 'check', a, b), [start, more] = startOf(out)
   assert.equal(more, undefined); works(w, A, start)
-  const v2 = P.versionOf(readFileSync(b, 'utf8')), said = linesFor(w, P.checkerOf(start)); assert.ok(said.some((l) => /^U6 AGREES D4590/.test(l)), said.join('\n'))
+  const v2 = P.versionOf(readFileSync(b, 'utf8'), 'none'), said = linesFor(w, P.checkerOf(start)); assert.ok(said.some((l) => /^U6 AGREES D4590/.test(l)), said.join('\n'))
   assert.equal(back(w, A, ...said, `HOLDS ${V}: step 2 cannot be pressed as written`, `CLEARS ${v2}`), null)
   assert.match(await go(w, 'state', a), /HELD/); assert.match(await go(w, 'state', b), /CLEARED/)
 })
@@ -338,10 +333,31 @@ inWorld('a quotation may come from the page\'s line that states the ruling, thou
   const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), said = linesFor(w, P.checkerOf(start)).map((l) => l.replace('A real new change on a squadron ends Redo there', 'ends what could be redone on that one squadron'))
   works(w, A, start); assert.equal(back(w, A, ...said, `CLEARS ${V}`), null)
 })
-inWorld('it breaks inside: the report goes through, the file stays unchecked, and the store says it broke', async (w) => {
+inWorld('it breaks inside: the word goes back once to say so itself, the file stays unchecked, and the store says it broke', async (w) => {
   const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), said = [...linesFor(w, P.checkerOf(start)), `CLEARS ${V}`]; works(w, A, start)
-  assert.equal(handed({ ...w.input('SubagentHandback', { message: said.join('\n') }, { agent_id: A }), get cwd() { throw new Error('no folder') } }, w.where), null)
+  const hand = (message) => handed({ ...w.input('SubagentHandback', { message }, { agent_id: A }), get cwd() { throw new Error('no folder') } }, w.where); assert.match(hand(said.join('\n')), /NOT KEPT/); assert.equal(hand(`NOT KEPT: it could not be written down.\n${said.join('\n')}`), null)
   assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.match(w.plans().at(-1).broke, /no folder/)
+})
+inWorld('an objection is kept before its report is, and one that cannot be kept at all goes back once, to say so at the head of the report', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); assert.equal(clears(w, A, start), null); works(w, B, start); const said = [...linesFor(w, P.checkerOf(start)), `HOLDS ${V}: step 11 is wrong`]
+  mkdirSync(`${w.home}/plan-orders/${V}-said-${B.slice(0, 7)}.md`); assert.equal(back(w, B, ...said), null); assert.match(await go(w, 'state', f), /HELD by helper bbbbbbb/)
+  // the record itself cannot be written: a folder stands in its place
+  const p = `${w.home}/plans-2026-12.jsonl`; rmSync(p); mkdirSync(p); assert.match(back(w, B, ...said), /NOT KEPT[\s\S]*NOT CHECKED/); assert.equal(back(w, B, 'NOT KEPT: the plan check could not write this down.', ...said), null); assert.equal(back(w, 'ccccccc3', 'Seven buttons.'), null)
+})
+inWorld('an objection torn in the record: whatever was cleared before it is unchecked again, and says why', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); assert.equal(clears(w, A, start), null); works(w, B, start); assert.equal(back(w, B, ...linesFor(w, P.checkerOf(start)), `HOLDS ${V}: step 11 is wrong`), null)
+  const p = `${w.home}/plans-2026-12.jsonl`; truncateSync(p, readFileSync(p).length - 12); assert.match(await go(w, 'state', f), /NOT CHECKED[\s\S]*aaaaaaa does not count[^\n]*torn/)
+  const [again] = startOf(await go(w, 'check', f)); assert.equal(clears(w, B, again), null); assert.match(await go(w, 'state', f), /CLEARED by helper bbbbbbb/)
+})
+inWorld('a checker\'s order written over since: the CLEARS that rests on it does not count', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), at = orderFile(start), text = readFileSync(at, 'utf8'); writeFileSync(at, text.replace('REST', 'TEST')); assert.equal(clears(w, A, start), null)
+  assert.match(await go(w, 'state', f), /NOT CHECKED[\s\S]*aaaaaaa does not count[^\n]*changed since it was written/); await go(w, 'check', f); assert.equal(readFileSync(at, 'utf8'), text); assert.equal(clears(w, B, start), null); assert.match(await go(w, 'state', f), /CLEARED/)
+})
+inWorld('with no list of every branch\'s rulings it is made first; where it cannot be made, no order is written', async (w) => {
+  const g = projectOf(w), FILE = '.claude/decisions-full/line.md', f = w.file('W1.md', '# Order\n**1. The arrow**\n- EXPECTED (D8002): grey.\n'), where = { ...w.where, now: w.now, refresh: true }
+  g.save({ [FILE]: '| D8002 | 1 Dec 26 | *"keep it grey"* | **The arrow stays grey while the bell is open.** | a page |\n' }); g.git('update-ref', 'refs/remotes/origin/claude/line', 'HEAD'); g.on('main'); rmSync(`${w.home}/list-app.json`)
+  const r = await run(['check', f], where); assert.equal(r.code, 0, r.out); assert.match(readFileSync(orderFile(startOf(r.out)[0]), 'utf8'), /#### D8002 \(named\)\nNOT ON THIS BUILD: its row stands on claude\/line\.\n/)
+  rmSync(`${w.home}/list-app.json`); g.git('update-ref', '-d', 'refs/remotes/origin/main'); const no = await run(['check', w.file('W2.md', '# Order\nThe bell (D8002).\n')], where); assert.equal(no.code, 2); assert.match(no.out, /list of every branch's rulings/)
 })
 inWorld('what the store learned changes nothing for the page check: each sees its own orders alone, and what is old goes', async (w) => {
   const [start] = startOf(await go(w, 'check', w.file('W1.md', PLAN))), log = `${w.projects}/p/${SESSION}.jsonl`; works(w, A, start); w.helper(B, { order: 'P-12345678' })
@@ -355,51 +371,51 @@ inWorld('what the store learned changes nothing for the page check: each sees it
   assert.deepEqual(gone.map(existsSync), [false, false, false]); assert.deepEqual(kept.map(existsSync), [true, true])
 })
 
-/* ---------- a large change of code: the slip a cleared plan leaves, and his word's ---------- */
-const PLANS = 'raptor-port/docs/superpowers/plans/', BUILD = '# Build plan\n\nFiles it changes: `state/perms.ts`, store.ts\n\n## 1. The rights\nChange them so that D4590 holds. Do not touch state/auth.ts.\n'
-const HOLD = /Hold the finished work against raptor-port\/docs\/superpowers\/plans\/rights\.md: what it does that the plan does not say, and what the plan says that it does not do\./
+/* ---------- a large change of code: the slip is the cleared plan; his word's ---------- */
+const AT = '.claude/plan-clearances/', BUILD = `# Build plan\n\nFiles it changes: ${PERMS}\n\n## 1. The rights\nChange them so that D4590 holds. Do not touch raptor-port/src/state/auth.ts.\n`
 const no = async (w, ...argv) => { const r = await run(argv, w.where); assert.equal(r.code, 2, r.out); return r.out }
 const cleared = async (w, f, id = A) => { for (const s of startOf(await go(w, 'check', f))) assert.equal(clears(w, id, s), null) }
-const slipsIn = (w) => { try { return readdirSync(`${w.app}/.claude/plan-clearances`).sort() } catch { return [] } }
-inWorld('build: only a build plan with its line, committed where plans stand and cleared, leaves a slip; with it the branch is covered', async (w) => {
-  const g = projectOf(w), f = `${w.app}/${PLANS}rights.md`; g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD })
-  assert.match(await no(w, 'build', f), /only a cleared plan/); await cleared(w, f); assert.match(await go(w, 'risky'), /90 lines[\s\S]*NOT CHECKED/)
-  const out = await go(w, 'build', f), [name] = slipsIn(w); assert.match(name, /^V-[0-9a-f]{8}-claude-rights-1\.json$/); assert.match(out, /^ {2}raptor-port\/src\/state\/perms\.ts$/m); assert.match(out, /cover nothing[^\n]*store\.ts/); assert.ok(out.includes(name)); assert.match(out, HOLD)
-  const s = JSON.parse(readFileSync(`${w.app}/.claude/plan-clearances/${name}`, 'utf8')); assert.deepEqual([s.plan, s.build, s.branch, s.files, s.by], [`${PLANS}rights.md`, 'claude/rights', 'claude/rights', [PERMS], A])
-  assert.match(await go(w, 'build', f), /stands already/); assert.equal(slipsIn(w).length, 1)
-  g.save({ [`.claude/plan-clearances/${name}`]: JSON.stringify(s) + '\n' })   // written by hand, word for word almost
-  const said = await go(w, 'risky'); assert.match(said, /Cleared: [^\n]*rights\.md[^\n]*90 lines, cleared after 90 of its 90 lines were written/); assert.match(said, HOLD)
+const slipsIn = (w) => { try { return readdirSync(`${w.app}/${AT}`).sort() } catch { return [] } }, keep = (w, g) => { g.git('add', '-f', AT); g.save({}) }
+inWorld('build: a cleared plan leaves itself in the project, word for word, under who cleared it and how much of its files was written by then', async (w) => {
+  const g = projectOf(w), f = w.file('rights.md', BUILD), v = P.versionOf(BUILD, 'claude/rights'); g.save({ [PERMS]: many(90) })
+  assert.match(await no(w, 'build', f), /only a cleared plan/); await cleared(w, f); assert.match(await go(w, 'risky'), /90 lines[\s\S]*NOT CHECKED/); w.put(`${w.app}/${PERMS}`, many(95))   // five of them not committed yet
+  const out = await go(w, 'build', f), [name] = slipsIn(w), hold = `Hold the finished work against ${AT}${v}.md: what it does that the plan does not say, and what the plan says that it does not do.`; assert.equal(name, `${v}.md`); assert.ok(out.includes(`${AT}${name}`)); assert.ok(out.includes(PERMS)); assert.ok(out.includes(hold), out)
+  assert.equal(readFileSync(`${w.app}/${AT}${name}`, 'utf8'), `Cleared: ${v} by helper ${A}, 95 lines of its files written before\nBuild: claude/rights\n${BUILD}`)
+  assert.match(await go(w, 'build', f), /stands already/); assert.equal(slipsIn(w).length, 1); keep(w, g); w.file('rights.md', BUILD + '\nDone so far: all.\n')   // the working plan goes on changing
+  const said = await go(w, 'risky'); assert.doesNotMatch(said, /PLAN GATE/); assert.match(said, new RegExp(`Cleared: [^\\n]*${v}\\.md[^\\n]*90 lines, cleared after 95 lines of its files were written`)); assert.ok(said.includes(hold))
 })
-inWorld('build refuses a plan with no such line, a walk order, one not committed as it stands, one that stands elsewhere, one that names no file of code', async (w) => {
-  const g = projectOf(w), plan = (n, t, save = true) => { const p = `${PLANS}${n}.md`; if (save) g.save({ [p]: t }); else w.put(`${w.app}/${p}`, t); return `${w.app}/${p}` }
-  assert.match(await no(w, 'build', plan('none', '# Build plan\n\nDo not touch state/perms.ts (D4590).\n')), /no line "Files it changes:/)
-  assert.match(await no(w, 'build', plan('walk', PLAN + '\nFiles it changes: state/perms.ts\n')), /walk order/)
-  assert.match(await no(w, 'build', plan('open', BUILD, false)), /not committed/); const f = plan('open', BUILD); await cleared(w, f); plan('open', BUILD + 'More.\n', false); assert.match(await no(w, 'build', f), /not committed/)
-  assert.match(await no(w, 'build', w.file('rights.md', BUILD)), /docs\/superpowers\/plans/)
-  const ui = plan('ui', '# Build plan\n\nFiles it changes: src/ui/, docs/x.md\n\nThe bell (D4590).\n'); await cleared(w, ui); assert.match(await no(w, 'build', ui), /names no file of code/); assert.deepEqual(slipsIn(w), [])
+inWorld('a plan cleared before the code says so, a file still to be made and written since among them', async (w) => {
+  const g = projectOf(w), f = w.file('ui.md', BUILD.replace(PERMS, `${PERMS}, raptor-port/src/ui/new.ts`)); await cleared(w, f); assert.match(await go(w, 'build', f), /not there yet: raptor-port\/src\/ui\/new\.ts/); keep(w, g); g.save({ 'raptor-port/src/ui/new.ts': many(70) }); assert.match(await go(w, 'risky'), /70 lines, cleared before the code/)
+  const h = w.file('late.md', `${BUILD}\nAnd the bell.\n`.replace(PERMS, 'raptor-port/src/ui/late.ts')); w.put(`${w.app}/raptor-port/src/ui/late.ts`, many(33)); await cleared(w, h); await go(w, 'build', h); assert.match(readFileSync(`${w.app}/${AT}${P.versionOf(readFileSync(h, 'utf8'), 'claude/rights')}.md`, 'utf8'), /33 lines of its files written before/)   // git does not know that file yet
 })
-inWorld('a plan built over two pull requests leaves a slip in each: the first is spent by its merge, another branch takes the same clearance', async (w) => {
-  const g = projectOf(w), f = `${w.app}/${PLANS}rights.md`; g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD }); await cleared(w, f); await go(w, 'build', f); g.git('add', '-f', '.claude/plan-clearances'); g.save({})
-  g.on('main'); g.git('merge', '-q', '--no-ff', '-m', 'live', 'claude/rights'); g.live(); g.on('claude/rights-2', 'main'); g.save({ [PERMS]: many(90) + many(60, 'more') })
-  assert.match(await go(w, 'risky'), /60 lines[\s\S]*NOT CHECKED/); await go(w, 'build', f); assert.equal(slipsIn(w).length, 2); g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
-  g.on('claude/rights'); g.git('merge', '-q', 'main'); g.save({ [PERMS]: many(200, 'again') }); await go(w, 'build', f); assert.ok(slipsIn(w).some((n) => /-claude-rights-2\.json$/.test(n)), slipsIn(w).join())   // the first name was on main: it is spent for good
+inWorld('a short path, a folder or a word on the line "Files it changes:" is refused before anybody is asked, with the whole paths that fit', async (w) => {
+  projectOf(w); const f = w.file('p.md', BUILD.replace(PERMS, 'state/store.ts, raptor-port/src/ui/, perms.ts')), out = await no(w, 'check', f)
+  assert.match(out, /state\/store\.ts: raptor-port\/src\/leavewar\/state\/store\.ts, raptor-port\/src\/state\/store\.ts/); assert.match(out, /raptor-port\/src\/ui\/: no file/); assert.match(out, /perms\.ts: raptor-port\/src\/state\/perms\.ts/); assert.deepEqual(w.plans(), [])
+  for (const [t, why] of [['# Build plan\n\nDo not touch the rights (D4590).\n', /no line "Files it changes:/], [BUILD.replace(PERMS, 'raptor-port/docs/x.md'), /names no file of code/]]) { const p = w.file('q.md', t); await cleared(w, p); assert.match(await no(w, 'build', p), why) }
+  assert.deepEqual(slipsIn(w), [])
 })
-inWorld('files met while building go into the plan: its second version, its changed lines alone checked again, covers them too', async (w) => {
-  const g = projectOf(w), f = `${w.app}/${PLANS}rights.md`, line = 'Files it changes: src/state/perms.ts', text = `# Build plan\n\n## 1. Files\n${line}\n\n## 2. The rights\nSo that D4590 holds.\n`, keep = () => { g.git('add', '-f', '.claude/plan-clearances'); g.save({}) }
-  g.save({ [`${PLANS}rights.md`]: text }); await cleared(w, f); await go(w, 'build', f); keep(); g.save({ [PERMS]: many(60), 'raptor-port/src/ui/met.ts': many(70) }); assert.match(await go(w, 'risky'), /70 of them under no cleared plan/)
-  g.save({ [`${PLANS}rights.md`]: text.replace(line, `${line}, src/ui/met.ts`) }); assert.match(await go(w, 'check', f), /1 of its 2 parts/); await cleared(w, f); await go(w, 'build', f); keep()
-  const out = await go(w, 'risky'); assert.doesNotMatch(out, /PLAN GATE/); assert.equal(slipsIn(w).length, 2); assert.match(out, /cleared before the code/); assert.match(out, /cleared after 70 of its 70 lines/)
+inWorld('a clearance is for one branch: the same plan on another is checked again there, and an objection made there is not got round by it', async (w) => {
+  const g = projectOf(w), f = w.file('rights.md', BUILD); await cleared(w, f); g.on('claude/two', 'claude/rights'); assert.match(await no(w, 'build', f), /only a cleared plan[\s\S]*NOT CHECKED/)
+  const [s] = startOf(await go(w, 'check', f)); works(w, B, s); assert.equal(back(w, B, ...linesFor(w, P.checkerOf(s)), `HOLDS ${P.versionOf(BUILD, 'claude/two')}: wrong on this branch`), null); assert.match(await no(w, 'build', f), /HELD by helper bbbbbbb/); assert.deepEqual(slipsIn(w), []); g.on('claude/rights'); await go(w, 'build', f)
 })
-inWorld('a slip this PC\'s store knows nothing of is named NOT CHECKED, by `risky` and by `score`, though GitHub takes it', async (w) => {
-  const g = projectOf(w); g.save({ [PERMS]: many(90), [`${PLANS}rights.md`]: BUILD, '.claude/plan-clearances/by-hand.json': JSON.stringify({ plan: `${PLANS}rights.md`, version: P.versionOf(BUILD), build: null, files: [PERMS], branch: 'claude/rights', by: 'nobody', at: 1 }) })
-  const out = await go(w, 'risky'); assert.match(out, /Cleared: [^\n]*90 lines/); assert.match(out, /NOT CHECKED: [^\n]*by-hand\.json/); assert.match(await go(w, 'score'), /NOT CHECKED: [^\n]*by-hand\.json/)
+inWorld('a slip that main holds is spent: the same plan, on the same branch once more, leaves another beside it', async (w) => {
+  const g = projectOf(w), f = w.file('rights.md', BUILD); g.save({ [PERMS]: many(90) }); await cleared(w, f); await go(w, 'build', f); keep(w, g); g.on('main'); g.git('merge', '-q', '--no-ff', '-m', 'live', 'claude/rights'); g.live()
+  g.on('claude/rights'); g.git('merge', '-q', 'main'); g.save({ [PERMS]: many(200, 'again') }); assert.match(await go(w, 'risky'), /NOT CHECKED/); await go(w, 'build', f); assert.match(slipsIn(w).join(), /-2\.md/); keep(w, g); assert.doesNotMatch(await go(w, 'risky'), /PLAN GATE/)
 })
-inWorld('his word: only after a refusal kept for this branch, once, for what the branch held then; later lines of code need another', async (w) => {
-  const g = projectOf(w); g.save({ [PERMS]: many(90) }); w.he('Start it unchecked.', 0); w.now += MIN; assert.match(await no(w, 'his-word'), /risky[\s\S]*first/)
-  await go(w, 'risky'); w.now += MIN; w.he('start it unchecked', 0); w.now += MIN; const held = g.git('rev-parse', 'HEAD'); g.save({ 'raptor-port/src/state/store.ts': many(80, 'late') })
-  const out = await go(w, 'his-word'), [name] = slipsIn(w); assert.match(name, /^his-word-claude-rights-1\.json$/); assert.match(out, /NOT CHECKED, ON HIS WORD/); assert.equal(JSON.parse(readFileSync(`${w.app}/.claude/plan-clearances/${name}`, 'utf8')).holds, held)
-  g.git('add', '-f', '.claude/plan-clearances'); g.save({}); assert.match(await go(w, 'risky'), /80 of them[\s\S]*ON HIS WORD[^\n]*90 lines/)
-  w.now += MIN; assert.match(await no(w, 'his-word'), /used/); g.on('claude/other', 'main'); assert.match(await no(w, 'his-word'), /first/)
+inWorld('files met while building go into the plan: its second version, its changed part alone checked again, covers them too', async (w) => {
+  const g = projectOf(w), text = `# Build plan\n\n## 1. Files\nFiles it changes: ${PERMS}\n\n## 2. The rights\nSo that D4590 holds.\n`, f = w.file('rights.md', text); await cleared(w, f); await go(w, 'build', f); keep(w, g); g.save({ [PERMS]: many(60), 'raptor-port/src/ui/met.ts': many(70) }); assert.match(await go(w, 'risky'), /70 of them under no cleared plan/)
+  w.file('rights.md', text.replace(PERMS, `${PERMS}, raptor-port/src/ui/met.ts`)); assert.match(await go(w, 'check', f), /1 of its 2 parts/); await cleared(w, f); await go(w, 'build', f); keep(w, g); const out = await go(w, 'risky'); assert.doesNotMatch(out, /PLAN GATE/); assert.equal(slipsIn(w).length, 2)
+})
+const askOf = (out) => /^ *(Unchecked: .*start it unchecked)$/m.exec(out)[1]
+inWorld('his word for lines of code: only when the chat\'s last message showed him that count, and for what was counted then', async (w) => {
+  const g = projectOf(w); g.save({ [PERMS]: many(90) }); const ask = askOf(await go(w, 'risky')); assert.match(ask, /^Unchecked: 90 lines of code on claude\/rights, counted \d+ Dec \d\d:\d\d:\d\d\. To let them go live, type: start it unchecked$/)
+  w.now += MIN; w.he('start it unchecked', 0); w.now += MIN; assert.match(await no(w, 'his-word'), /risky[\s\S]*word for word/)   // only the chat had looked it up: he heard nothing of it
+  w.chat(`The plan is not checked.\n\n${ask}`, 0); w.now += MIN; w.he('Start it unchecked.', 0); w.now += MIN; const held = g.git('rev-parse', 'HEAD'); g.save({ 'raptor-port/src/state/store.ts': many(80, 'late') })
+  const out = await go(w, 'his-word'), [name] = slipsIn(w); assert.equal(name, `his-word-${held.slice(0, 10)}.md`); assert.match(out, /NOT CHECKED, ON HIS WORD/); assert.equal(readFileSync(`${w.app}/${AT}${name}`, 'utf8'), `On his word "start it unchecked": ${held}, 90 lines in ${PERMS}\nHe was asked: ${ask}\n`)
+  keep(w, g); assert.match(await go(w, 'risky'), /80 of them[\s\S]*ON HIS WORD[^\n]*90 lines/); await go(w, 'his-word'); assert.equal(slipsIn(w).length, 1); g.on('claude/other', 'main'); assert.match(await no(w, 'his-word'), /risky/)
+})
+inWorld('his word for a walk is no word for the lines of code that the chat alone had looked up', async (w) => {
+  const g = projectOf(w); g.save({ [PERMS]: many(500) }); await go(w, 'risky'); w.now += MIN; w.chat('Unchecked: the walk order W1.md, as of 28 Dec 14:32:07. To start it all the same, type: start it unchecked', 0); w.now += MIN; w.he('start it unchecked', 0); w.now += MIN; await no(w, 'his-word'); assert.deepEqual(slipsIn(w), [])
 })
 
 /* ---------- the build a file is checked for ---------- */
@@ -407,7 +423,7 @@ inWorld('the same file checked on two branches is two versions, each saved with 
   const g = projectOf(w), f = w.file('W1.md', PLAN); g.on('main'); await cleared(w, f); assert.match(await go(w, 'state', f), /CLEARED/); const [one] = w.plans().filter((l) => l.seen)
   assert.equal(readFileSync(one.copy, 'utf8'), `Build: main\n${PLAN}`); assert.equal(one.parts.length, 4)
   g.on('claude/rights'); assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.match(await go(w, 'check', f), /W1\.md \(whole\)/); assert.notEqual(w.plans().findLast((l) => l.seen).seen, one.seen)
-  w.file('W2.md', `Build: main\n${PLAN}`); assert.match(await no(w, 'check', `${w.dir}/orders/W2.md`), /names the build main[\s\S]*claude\/rights/); g.on('main'); assert.match(await go(w, 'state', `${w.dir}/orders/W2.md`), /CLEARED/)
+  w.file('W2.md', `Build: main\n${PLAN}`); assert.match(await no(w, 'check', `${w.dir}/orders/W2.md`), /for main, and this folder is on claude\/rights/); g.on('main'); assert.match(await go(w, 'state', `${w.dir}/orders/W2.md`), /CLEARED/)
 })
 inWorld('checked for main, a ruling that stands on another branch alone is marked, one replaced there is in force and may be quoted; checked for that branch, neither is', async (w) => {
   const g = projectOf(w), FILE = '.claude/decisions-full/line.md', f = w.file('W1.md', '# Order\n**1. The arrow**\n- EXPECTED (D8001, D8002): grey.\n'), one = '| D8002 | 1 Dec 26 | *"keep it grey"* | **The arrow stays grey while the bell is open, whatever is pressed.** | a page |', two = '| D8001 | 2 Dec 26 | *"make it name one"* | **The arrow names a squadron while the bell is open.** Replaces D8002. | a page |'

@@ -27,6 +27,8 @@ export function planWorld() {
   w.put(`${w.app}/.claude/rules/decisions/undo.md`, '# Undo\n\n## Redo\n- A new change on a squadron ends what could be redone on that one squadron, and nowhere else [D4590].\n')
   w.file = (name, text) => w.put(`${w.dir}/orders/${name}`, text)
   w.plans = () => S.store(w.where).plans()
+  /** What the chat says to him, `ago` minutes since, as its log keeps it. */
+  w.chat = (text, ago) => w.log({ type: 'assistant', message: { id: `m${text.length}-${w.now}`, role: 'assistant', content: [{ type: 'text', text }] } }, ago)
   return w
 }
 /** The pretend project as a real one, on a branch of its own: `main` as origin has it holds five lines in each of three files, and the

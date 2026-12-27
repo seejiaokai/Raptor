@@ -9,9 +9,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as C from './plan-gate-count.mjs'
-import { HIS_WORDS, versionOf } from './plan-gate-lib.mjs'
+import * as P from './plan-gate-lib.mjs'
 
-const PERMS = 'raptor-port/src/state/perms.ts', AUTH = 'raptor-port/src/state/auth.ts', STORE = 'raptor-port/src/state/store.ts', PLAN = 'raptor-port/docs/superpowers/plans/rights.md', STEP = 'raptor-port/scripts/plan-gate-count.mjs'
+const PERMS = 'raptor-port/src/state/perms.ts', AUTH = 'raptor-port/src/state/auth.ts', STORE = 'raptor-port/src/state/store.ts', LW = 'raptor-port/src/leavewar/state/store.ts', FINAL = 'raptor-port/src/ui/final.ts', STEP = 'raptor-port/scripts/plan-gate-count.mjs', WALK = 'raptor-port/scripts/handpass/w1.mjs'
 const lines = (n, x = 'x') => Array.from({ length: n }, (_, i) => `${x} ${i} of ${n}`).join('\n') + '\n', DAY = 86400, T0 = 1766800000
 /** A project of its own: `main` holds the step since T0; the clock of its commits goes on by a minute each. */
 function project(name, fn) {
@@ -21,16 +21,20 @@ function project(name, fn) {
     p.put = (f, t) => { mkdirSync(dirname(`${dir}/${f}`), { recursive: true }); writeFileSync(`${dir}/${f}`, t) }
     /** Files written, or taken away (null), and committed. */
     p.save = (files) => { p.at += 60; for (const [f, t] of Object.entries(files)) if (t === null) p.git('rm', '-q', f); else { p.put(f, t); p.git('add', '-f', f) } p.git('commit', '-qm', 'x', '--allow-empty'); return p.git('rev-parse', 'HEAD') }
+    p.move = (a, b) => { p.at += 60; mkdirSync(dirname(`${dir}/${b}`), { recursive: true }); p.git('mv', a, b); p.git('commit', '-qm', 'moved') }
     p.on = (b, from) => { p.git('checkout', '-q', ...(from ? ['-b', b, from] : [b])); return p }
     p.join = (b) => { p.at += 60; p.git('merge', '-q', '--no-ff', '-m', 'join', b); return p }
-    /** The slip a cleared plan leaves, committed with other files if any. */
-    p.slip = (n, files, more = {}, over = {}) => p.save({ [`${C.SLIPS}/${n}.json`]: JSON.stringify({ plan: PLAN, version: versionOf(`Build: b\n${p.plan}`), build: 'b', files, branch: 'b', by: 'aaaaaaa1', at: 1, ...over }), ...more })
-    p.plan = `# The rights\n\nFiles it changes: ${PERMS}\n`
-    p.open = (...a) => C.count(dir, 'main', a[0] ?? 'HEAD', a[1]).open
+    /** A merge of `b` with files written into its own commit, as a mended clash is. */
+    p.mend = (b, files) => { p.at += 60; try { p.git('merge', '--no-ff', '--no-commit', b) } catch { /* it clashes, as it should */ } return p.save(files) }
+    /** The slip of a cleared plan that names this line of files, committed; its path. */
+    p.slip = (line, { branch = 'b', wrote = 0, more = {} } = {}) => { const text = `# The rights\n\nFiles it changes: ${line}\nDo not change ${STORE}.\n`, v = P.versionOf(text, branch), at = `${C.SLIPS}/${v}.md`; p.save({ [at]: P.slipOf({ copy: P.copyOf(text, branch), v, by: 'aaaaaaa1', wrote }), ...more }); return at }
+    /** His word for what was open at that commit, committed. */
+    p.word = (commit) => { const r = C.count(dir, 'main', commit); p.save({ [`${C.SLIPS}/his-word-${commit.slice(0, 10)}.md`]: P.wordSlip({ commit, lines: r.open, files: r.files.filter((f) => f.left).map((f) => f.file), ask: 'Unchecked: as he was shown it' }) }) }
+    p.count = (tip = 'HEAD', o) => C.count(dir, 'main', tip, o); p.open = (...a) => p.count(...a).open
     /** GitHub's trial merge of the branch, and what the step says on it, four days after it came to main unless told otherwise. */
-    p.step = (branch, { days = 4, ...o } = {}) => { p.git('checkout', '-q', '--detach', 'main'); p.join(branch); const r = C.docsGuard({ root: dir, now: (T0 + days * DAY) * 1000, ...o }); p.git('checkout', '-q', branch); return r }
+    p.step = (branch = 'b', { days = 4, ...o } = {}) => { p.git('checkout', '-q', '--detach', 'main'); p.join(branch); const r = C.docsGuard({ root: dir, now: (T0 + days * DAY) * 1000, ...o }); p.git('checkout', '-q', branch); return r }
     try {
-      p.git('init', '-q', '-b', 'main'); p.save({ [PERMS]: lines(5, 'old'), [AUTH]: lines(5, 'old'), [STORE]: lines(5, 'old'), 'raptor-port/src/ui/x.ts': 'x\n', [STEP]: 'the step\n' }); p.on('b', 'main')
+      p.git('init', '-q', '-b', 'main'); p.save({ [PERMS]: lines(5, 'old'), [AUTH]: lines(5, 'old'), [STORE]: lines(5, 'old'), [LW]: lines(5, 'old'), [WALK]: lines(300, 'walk'), [STEP]: 'the step\n' }); p.on('b', 'main')
       await fn(p)
     } finally { rmSync(dir, { recursive: true, force: true }) }
   })
@@ -40,13 +44,14 @@ const more = (n, x) => lines(5, 'old') + lines(n, x)
 /* ---------- the count ---------- */
 project('41 uncovered lines of code are red, 40 green; notes, tests, style sheets and data count nothing', (p) => {
   p.save({ [PERMS]: more(40), 'raptor-port/src/state/perms.test.ts': lines(90), 'raptor-port/docs/a.md': lines(90), 'raptor-port/src/ui/x.css': lines(90), 'raptor-port/src/engine/seed.json': lines(90) }); assert.equal(p.open(), 40)
-  const green = p.step('b'); assert.equal(green.code, 0, green.out); assert.match(green.out, /40/)
-  p.save({ [AUTH]: more(1) }); const r = C.count(p.dir, 'main', 'HEAD'); assert.equal(r.open, 41); assert.deepEqual(r.files.map((f) => [f.file, f.left]), [[PERMS, 40], [AUTH, 1]])
-  const red = p.step('b'); assert.equal(red.code, 1); assert.match(red.out, /NOT CHECKED[^\n]*41 lines of code \([^\n]*state\/perms\.ts/); assert.match(red.out, /Files it changes:/); assert.doesNotMatch(red.out, /risky place/); assert.match(red.out, /start it unchecked/)
+  const green = p.step(); assert.equal(green.code, 0, green.out); assert.match(green.out, /40/)
+  p.save({ [AUTH]: more(1) }); const r = p.count(); assert.equal(r.open, 41); assert.deepEqual(r.files.map((f) => [f.file, f.left]), [[PERMS, 40], [AUTH, 1]])
+  const red = p.step(); assert.equal(red.code, 1); assert.match(red.out, /NOT CHECKED[^\n]*41 lines of code \([^\n]*state\/perms\.ts/); assert.match(red.out, /Files it changes:/); assert.match(red.out, /start it unchecked/)
 })
 project('the count is of the branch, whoever wrote it, and of the larger of added and taken away; the same lines written twice count once', (p) => {
   p.save({ [PERMS]: more(25) }); p.save({ [PERMS]: lines(5, 'old') }); p.save({ [PERMS]: more(25) }); assert.equal(p.open(), 25)
   p.save({ [STORE]: 'one\ntwo\n' }); assert.equal(p.open(), 30)   // five taken away, two written
+  p.on('c', 'main').save({ [PERMS]: null }); assert.equal(p.open(), 5)
 })
 project('lines only set in or out count nothing', (p) => {
   p.on('main').save({ [PERMS]: lines(90) }); p.on('c', 'main').save({ [PERMS]: lines(90).replace(/^/gm, '  ') + 'one\n' }); assert.equal(p.open(), 1)
@@ -54,114 +59,71 @@ project('lines only set in or out count nothing', (p) => {
 project('main brought in, a rebase, a base left behind: none of it adds a line of main\'s own', (p) => {
   p.save({ [PERMS]: more(10) }); p.on('main').save({ [STORE]: more(300) }); assert.equal(p.open('b'), 10)
   p.on('b').join('main'); assert.equal(p.open(), 10); p.on('c', 'b~1'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 10)
-  p.on('main').save({ [AUTH]: more(200) }); assert.match(p.step('b').out, /\b10\b/)   // a stale base, on GitHub's own trial merge
+  p.on('main').save({ [AUTH]: more(200) }); assert.match(p.step().out, /\b10\b/)   // a stale base, on GitHub's own trial merge
 })
-project('a file of code under another name counts, by what it was or by what it is; one moved and left as it was counts nothing', (p) => {
-  mkdirSync(`${p.dir}/raptor-port/src/testing`); p.git('mv', AUTH, 'raptor-port/src/testing/sign.ts'); p.save({}); assert.equal(p.open(), 0)
-  p.save({ 'raptor-port/src/testing/sign.ts': more(4) }); const [f] = C.count(p.dir, 'main', 'HEAD').files; assert.deepEqual([f.file, f.lines], ['raptor-port/src/testing/sign.ts', 4])
-})
-project('a rollback of 300 lines goes: a file put back as main once had it is not counted; a file taken away is', (p) => {
-  p.on('main').save({ [PERMS]: more(300) }); p.save({ [PERMS]: more(300) + 'more\n' }); p.on('c', 'main').save({ [PERMS]: lines(5, 'old') })
-  const r = C.count(p.dir, 'main', 'HEAD'); assert.equal(r.open, 0); assert.deepEqual(r.back, [PERMS])
-  p.save({ [PERMS]: lines(5, 'old') + 'one line more\n' }); assert.equal(p.open(), 301)
-  p.on('d', 'main').save({ [PERMS]: null }); assert.equal(p.open(), 306)
+project('a file moved counts whole, under the name it had and the one it has: so does a walk\'s script that comes to stand among the project\'s own', (p) => {
+  p.move(AUTH, 'raptor-port/src/state/sign.ts'); assert.deepEqual(p.count().files.map((f) => [f.file, f.lines]).sort(), [[AUTH, 5], ['raptor-port/src/state/sign.ts', 5]])
+  p.on('c', 'main').move(WALK, 'raptor-port/scripts/w1.mjs'); assert.equal(p.open(), 300); assert.equal(p.step('c').code, 1)
 })
 project('a new app file nobody has listed counts, one of words too; so do the guards and scripts that keep the project; held copies, timings and one walk\'s scripts do not', (p) => {
   p.save({ 'raptor-port/src/newtab/deep/any.tsx': lines(7), 'raptor-port/src/ui/words.ts': lines(5) }); assert.equal(p.open(), 12); p.save({ 'raptor-port/src/newtab/deep/any.tsx': null, 'raptor-port/src/ui/words.ts': null })
   p.save({ '.github/workflows/deploy.yml': lines(9), 'raptor-port/scripts/ci/checks-passed.mjs': lines(9), 'raptor-port/scripts/docsize.mjs': lines(9), 'raptor-port/scripts/records-merge.mjs': lines(9), 'raptor-port/scripts/live-check.mjs': lines(9) }); assert.equal(p.open(), 45)
-  p.save({ 'raptor-port/scripts/ci/deploy.held.yml': lines(99), 'raptor-port/scripts/handpass/w1.mjs': lines(99), 'raptor-port/scripts/ci/e2e-times.json': lines(99) }); assert.equal(p.open(), 45)
+  p.save({ 'raptor-port/scripts/ci/deploy.held.yml': lines(99), 'raptor-port/scripts/handpass/w2.mjs': lines(99), 'raptor-port/scripts/ci/e2e-times.json': lines(99) }); assert.equal(p.open(), 45)
+})
+project('a branch of very many files is counted', (p) => {
+  for (let i = 0; i < 700; i++) p.put(`raptor-port/src/ui/a-rather-long-name-of-a-screen-file/number-${i}.ts`, 'one\n'); p.git('add', '-f', 'raptor-port'); const c = p.save({}); assert.equal(p.open(), 700); p.word(c); assert.equal(p.open(), 0)
 })
 
 /* ---------- what a cleared plan covers ---------- */
-project('a slip covers the files it lists, before it and after it on its own line, and no other; the count names the plan, its files and the lines', (p) => {
-  p.save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s', [PERMS], { [PERMS]: more(90) }); p.save({ [PERMS]: more(120), [AUTH]: more(41) })
-  const r = C.count(p.dir, 'main', 'HEAD'); assert.equal(r.open, 41); assert.deepEqual(r.plans.map((x) => [x.plan, x.lines, x.changed, x.no]), [[PLAN, 120, false, null]])
-  const { out, code } = p.step('b'); assert.equal(code, 1); assert.match(out, /rights\.md[^\n]*perms\.ts[^\n]*120 lines/); assert.doesNotMatch(out.split('\n').find((l) => /NOT CHECKED/.test(l)), /perms\.ts/)
-  p.save({ [AUTH]: more(40) }); assert.equal(p.step('b').code, 0)
+project('a slip covers the files its own text names, and no other; the count names it, its files and the lines, and says whether it came before the code', (p) => {
+  const at = p.slip(`${PERMS}, ${FINAL}`); p.save({ [PERMS]: more(120), [AUTH]: more(41) }); const r = p.count(); assert.equal(r.open, 41); assert.deepEqual(r.slips.map((s) => [s.path, s.lines, s.wrote, s.no]), [[at, 120, 0, null]])
+  const { out, code } = p.step(); assert.equal(code, 1); assert.ok(out.includes(`Cleared: ${at}`), out); assert.match(out, /perms\.ts[^\n]*120 lines, cleared before the code\./); assert.doesNotMatch(out.split('\n').find((l) => /NOT CHECKED/.test(l)), /perms\.ts/)
+  p.save({ [AUTH]: more(40) }); assert.equal(p.step().code, 0)
+  p.on('c', 'main'); p.slip(PERMS, { wrote: 60, more: { [PERMS]: more(80) } }); assert.match(p.step('c').out, /80 lines, cleared after 60 lines of its files were written\./)
 })
-project('the count says whether a plan was cleared before the code, or after how many of its lines; what comes in the slip\'s own commit was written by then', (p) => {
-  p.save({ [PLAN]: p.plan }); p.slip('s', [PERMS]); p.save({ [PERMS]: more(80) }); assert.match(p.step('b').out, /80 lines, cleared before the code\./)
-  p.on('c', 'main').save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s', [PERMS]); p.save({ [PERMS]: more(60) + lines(20, 'then') }); assert.match(p.step('c').out, /80 lines, cleared after 60 of its 80 lines were written\./)
-  p.on('d', 'main').save({ [PLAN]: p.plan }); p.slip('s', [PERMS], { [PERMS]: more(50) }); assert.match(p.step('d').out, /cleared after 50 of its 50 lines/)
+project('a rebase after the clearance, and main brought in, change nothing of what a plan covers', (p) => {
+  p.slip(PERMS); p.save({ [PERMS]: more(80) }); p.on('main').save({ [AUTH]: more(9) }); p.on('b').join('main'); assert.equal(p.open(), 0); p.on('c', 'b~1'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 0); assert.equal(p.count().slips[0].lines, 80)
 })
-project('a branch of very many files is counted: their names together are too long for one command', (p) => {
-  for (let i = 0; i < 700; i++) p.put(`raptor-port/src/ui/a-rather-long-name-of-a-screen-file/number-${i}.ts`, 'one\n'); p.git('add', '-f', 'raptor-port'); p.save({}); assert.equal(p.open(), 700)
+project('a slip whose text is no longer the one that was cleared covers nothing, one line joined to the next among it; nor does one that cannot be read', (p) => {
+  const at = p.slip(PERMS), text = p.git('show', `HEAD:${at}`); p.save({ [at]: text.replace('\nDo not', ' Do not'), [STORE]: more(55) }); const r = p.count(); assert.equal(r.open, 55); assert.match(r.slips[0].no, /not the one that was cleared/); assert.match(p.step().out, /covers nothing: its text is not the one/)
+  for (const bad of ['', '{', 'Cleared: V-00000000 by helper aaaaaaa1, 0 lines of its files written before', text.replace('Build: b', 'Build: c')]) { p.save({ [at]: bad }); assert.equal(p.open(), 55, bad) }
 })
-project('a plan changed since it was cleared covers still, and the count says so; one whose text stands nowhere covers nothing', (p) => {
-  p.save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s', [PERMS]); p.save({ [PLAN]: p.plan + 'More.\n' })
-  const r = C.count(p.dir, 'main', 'HEAD'); assert.equal(r.open, 0); assert.equal(r.plans[0].changed, true); assert.match(p.step('b').out, /changed since it was cleared/)
-  p.on('c', 'main').save({ [PLAN]: p.plan + 'Another text.\n', [PERMS]: more(60) }); p.slip('s', [PERMS])
-  const no = C.count(p.dir, 'main', 'HEAD'); assert.equal(no.open, 60); assert.match(no.plans[0].no, /stands in no commit/)
-  p.on('d', 'main').save({ [PERMS]: more(60), [`${C.SLIPS}/broken.json`]: '{' }); assert.equal(p.open(), 60); assert.match(C.count(p.dir, 'main', 'HEAD').plans[0].no, /cannot be read/)
+project('a short path on a plan\'s line covers neither of the two stores it could mean', (p) => { p.slip('state/store.ts'); p.save({ [LW]: more(55) }); assert.equal(p.open(), 55) })
+project('a slip is spent by its merge: on main already it covers nothing; a branch joined into another brings its own', (p) => {
+  const at = p.slip(PERMS, { more: { [PERMS]: more(60) } }); p.on('main').join('b'); p.on('c', 'main').save({ [PERMS]: more(60) + lines(60, 'second') }); assert.equal(p.open(), 60); assert.deepEqual(p.count().slips, [])
+  p.save({ [at.replace('.md', '-2.md')]: p.git('show', `HEAD:${at}`) + '\n' }); assert.equal(p.open(), 0)
+  p.on('side', 'main'); p.slip(AUTH, { branch: 'side', more: { [AUTH]: more(70) } }); p.on('d', 'main').save({ [STORE]: more(1) }); p.join('side'); assert.equal(p.open(), 1)
 })
-project('a slip is spent by its merge: on main already it covers nothing, taken off main since or not; a plan built over two pull requests leaves one in each', (p) => {
-  p.save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s-1', [PERMS]); p.on('main').join('b'); p.on('c', 'main').save({ [PERMS]: more(60) + lines(60, 'second') }); assert.equal(p.open(), 60)
-  p.slip('s-2', [PERMS]); assert.equal(p.open(), 0)   // the plan itself stands on main alone by now
-  p.on('main').save({ [`${C.SLIPS}/s-1.json`]: null }); p.on('d', 'main'); p.slip('s-1', [PERMS], { [PERMS]: more(200) }); assert.ok(p.open() > 40)
-})
-project('a branch joined into another brings its slip, for its own commits and not for the other\'s', (p) => {
-  p.on('side', 'b').save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s', [PERMS]); p.on('b').save({ [AUTH]: more(1) }); p.join('side'); assert.equal(p.open(), 1)
-  // the same file, written on the branch that joined it: those lines count, up to the file's own sum
-  p.save({ [PERMS]: more(60) + lines(45, 'mine') }); assert.equal(p.open(), 46)
-  p.on('other', 'main').save({ [PERMS]: lines(50, 'above') + lines(5, 'old') }); p.join('side'); const [f] = C.count(p.dir, 'main', 'HEAD').files; assert.deepEqual([f.lines, f.left], [110, 50])
-})
-
-/* ---------- the multi-squadron line ---------- */
-project('on the multi-squadron line a slip covers only what comes after it; the sum here is of the line\'s own commits since the check was switched on', (p) => {
-  const line = p.save({ 'raptor-port/docs/line.md': 'the line begins\n' }); p.at = T0 - 9 * DAY; p.save({ [STORE]: more(500) }); p.at = T0 + DAY
-  p.save({ [PLAN]: p.plan, [PERMS]: more(60) }); p.slip('s', [PERMS]); p.save({ [PERMS]: more(60) + lines(70, 'later') })
-  const own = C.count(p.dir, 'main', 'HEAD', { line, own: true }); assert.equal(own.line, true); assert.equal(own.open, 60); assert.ok(!own.files.some((f) => f.file === STORE))
-  assert.equal(C.count(p.dir, 'main', 'HEAD', { line }).open, 560)   // what GitHub counts, the moment it is to go live
-  const draft = p.step('b', { line, draft: true }); assert.equal(draft.code, 0); assert.match(draft.out, /560[\s\S]*draft of the multi-squadron line/); assert.equal(p.step('b', { line }).code, 1)
-  p.on('c', 'main').save({ [PERMS]: more(41) }); assert.equal(p.step('c', { line, draft: true }).code, 1)   // any other draft is counted like the rest
+project('lived with, and said by the count: what a merge adds to a file that a plan names goes under that plan', (p) => {
+  p.on('side', 'main'); p.slip(PERMS, { branch: 'side' }); p.save({ [PERMS]: more(50) }); p.on('b').mend('side', { [PERMS]: more(50) + lines(70, 'extra') }); assert.equal(p.open(), 0); assert.match(p.step().out, /perms\.ts: 120 lines/)
 })
 
 /* ---------- his word ---------- */
-project('his word covers what the branch held when it was refused, through a merge of main and a rebase, and no later line of code', (p) => {
-  const holds = p.save({ [PERMS]: more(60) }), word = { [`${C.SLIPS}/his.json`]: JSON.stringify({ word: HIS_WORDS, branch: 'b', holds, at: 1 }) }
-  p.save(word); const r = C.count(p.dir, 'main', 'HEAD'); assert.equal(r.open, 0); assert.equal(r.his[0].lines, 60)
-  p.on('main').save({ [STORE]: more(9) }); p.on('b').join('main'); const { code, out } = p.step('b'); assert.equal(code, 0); assert.match(out, /NOT CHECKED, ON HIS WORD[^\n]*60 lines/)
-  p.save({ [AUTH]: more(41) }); assert.equal(p.open(), 41); assert.equal(p.step('b').code, 1)
-  p.on('c', 'b~2'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 0)
+project('his word covers the lines he was asked about, through a merge of main that touched the same file, and none written later', (p) => {
+  p.word(p.save({ [PERMS]: more(60) })); assert.equal(p.open(), 0); p.on('main').save({ [PERMS]: 'a new top\n' + lines(5, 'old') }); p.on('b').join('main')
+  const { code, out } = p.step(); assert.equal(code, 0, out); assert.match(out, /NOT CHECKED, ON HIS WORD[^\n]*60 lines/)
+  p.save({ [PERMS]: 'a new top\n' + lines(5, 'old') + lines(60).replace('x 7 of 60', 'mended') }); assert.equal(p.open(), 1); p.save({ [AUTH]: more(41) }); assert.equal(p.open(), 42); assert.equal(p.step().code, 1)
 })
-
-/* ---------- git's answers, got together and kept (the guard's, plan-gate-ahead.mjs) ---------- */
-// what is kept between two calls stands in the store as JSON: by way of JSON the test meets it as the program does
-// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the round trip is what is tested, not a copy
-const plain = (r) => JSON.parse(JSON.stringify(r))
-/** The count made with what was kept, held against the count made afresh: { r, kept, started }, how many times git was started for it. */
-const both = async (p, was) => {
-  const { ahead } = await import('./plan-gate-ahead.mjs'), a = await ahead(p.dir, 'main', 'HEAD', was), r = C.count(p.dir, 'main', 'HEAD', { own: true, ask: a.ask })
-  assert.deepEqual(plain(r), plain(C.count(p.dir, 'main', 'HEAD', { own: true }))); return { r, kept: plain(a.keep()), started: a.started() }
-}
-/** Every answer kept made false: whoever still goes by one counts wrong. */
-const spoilt = (kept) => ({ ...kept, answers: kept.answers.map(([k]) => [k, { status: 0, out: '' }]) })
-project('what git said is kept by the commits it was asked of: a new head, a new base, a slip changed or gone, and it is asked again', async (p) => {
-  p.save({ [PLAN]: p.plan, [PERMS]: more(90) }); p.slip('one', [PERMS]); let k = await both(p); assert.equal(k.r.open, 0)
-  // the same head, base and slips: git is asked only which commits these are, and what was kept is what is gone by
-  const same = await both(p, k.kept); assert.equal(same.started, 2)   // and the first commit of the multi-squadron line, which this pretend project has not: no answer, so none is kept
- ; const { ahead } = await import('./plan-gate-ahead.mjs'), bad = await ahead(p.dir, 'main', 'HEAD', spoilt(k.kept)); assert.notDeepEqual(plain(C.count(p.dir, 'main', 'HEAD', { own: true, ask: bad.ask })), plain(k.r))
-  p.save({ [AUTH]: more(50) }); k = await both(p, k.kept); assert.equal(k.r.open, 50)                     // a new head
-  p.save({ [`${C.SLIPS}/one.json`]: '{' }); k = await both(p, k.kept); assert.equal(k.r.open, 140)       // the slip changed
-  p.save({ [`${C.SLIPS}/one.json`]: null }); k = await both(p, k.kept); assert.equal(k.r.plans.length, 0); assert.equal(k.r.open, 140)
-  p.slip('two', [PERMS, AUTH]); k = await both(p, k.kept); assert.equal(k.r.open, 0)
-  // a new base alone: main takes the slip in by another road, so it is spent, while the branch stands as it stood
-  const text = p.git('show', `HEAD:${C.SLIPS}/two.json`); p.on('main').save({ [`${C.SLIPS}/two.json`]: text }); p.on('b'); k = await both(p, k.kept); assert.equal(k.r.open, 140); assert.equal(k.r.plans.length, 0)
-  p.on('main').save({ [PERMS]: more(90) }); p.on('b'); k = await both(p, k.kept); assert.deepEqual(k.r.back, [PERMS]); assert.equal(k.r.open, 50)   // and a file put back as main now has it
+project('after a rebase his word is void, and the count says to ask him again; so it is when the commit he was asked about is amended', (p) => {
+  const c = p.save({ [PERMS]: more(60) }); p.save({ [STORE]: more(41) }); p.word(c); assert.equal(p.open(), 41); p.on('main').save({ 'n.md': 'x\n' }); p.on('b'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 101); assert.match(p.count().slips[0].no, /ask him again/); assert.equal(p.step().code, 1)
+  const d = p.on('c', 'main').save({ [PERMS]: more(60) }); p.put(FINAL, lines(500, 'later')); p.git('add', '-A'); p.git('commit', '-q', '--amend', '-m', 'x'); p.save({ [`${C.SLIPS}/his.md`]: P.wordSlip({ commit: d, lines: 60, files: [PERMS], ask: 'x' }) }); assert.equal(p.open(), 560)
 })
-project('no answer is kept that names a branch, nor one that failed; answers of an earlier head are gone once a newer is asked', async (p) => {
-  p.save({ [PLAN]: p.plan, [PERMS]: more(90) }); const old = p.slip('one', [PERMS]); let k = await both(p); p.git('rm', '-q', PLAN); p.save({}); k = await both(p, k.kept)
-  assert.ok(k.kept.answers.length); for (const [q, x] of k.kept.answers) { assert.doesNotMatch(q, /\bHEAD\b|(?:^|[\0.])main\b|rev-parse/); assert.ok(x.status === 0 || /merge-base/.test(q), q); assert.ok(!q.includes(old), q) }
+project('after his word, lines written into a merge count: a clash mended with more, a new file of the merge\'s own commit', (p) => {
+  p.word(p.save({ [PERMS]: more(60), [STORE]: lines(5, 'other') })); p.on('main').save({ [STORE]: lines(9, 'new') }); p.on('b').mend('main', { [STORE]: lines(9, 'new') + lines(41, 'followup') }); assert.equal(p.open(), 41); assert.equal(p.step().code, 1)
+  p.on('c', 'main'); p.word(p.save({ [PERMS]: more(55) })); p.on('main').save({ 'n.md': 'base\n' }); p.on('c').mend('main', { [FINAL]: lines(62, 'added') }); assert.equal(p.open(), 62)
 })
-project('the multi-squadron line, counted with what was kept, is counted the same', async (p) => {
-  const { ahead } = await import('./plan-gate-ahead.mjs'), line = p.save({ [STORE]: more(300) }); p.at = T0 + 5 * DAY; p.save({ [PERMS]: more(60) }); let was
-  for (let i = 0; i < 3; i++) { const a = await ahead(p.dir, 'main', 'HEAD', was), said = C.count(p.dir, 'main', 'HEAD', { own: true, line, ask: a.ask }); assert.deepEqual(plain(said), plain(C.count(p.dir, 'main', 'HEAD', { own: true, line }))); was = plain(a.keep()); p.save({ [AUTH]: more(10 + i) }) }
+project('after his word, a file renamed once or twice hides nothing', (p) => {
+  p.word(p.save({ [PERMS]: more(50) })); p.save({ 'raptor-port/src/ui/draft.ts': lines(500, 'later') }); p.move('raptor-port/src/ui/draft.ts', FINAL); assert.equal(p.open(), 500)
+  p.on('main').save({ 'raptor-port/src/a.ts': lines(200, 'a') }); p.on('c', 'main'); p.word(p.save({ [PERMS]: more(50) })); p.move('raptor-port/src/a.ts', 'raptor-port/src/b.ts'); p.save({ 'raptor-port/src/b.ts': lines(200, 'a') + lines(59, 'new') }); p.move('raptor-port/src/b.ts', 'raptor-port/src/c.ts'); assert.equal(p.step('c').code, 1)
+})
+project('his word is for the lines no plan covered then, not for the rest', (p) => {
+  const at = p.slip(PERMS); p.save({ [PERMS]: more(200) }); p.word(p.save({ [STORE]: more(60) })); assert.equal(p.open(), 0); p.save({ [at]: null }); assert.equal(p.open(), 200)
 })
 
 /* ---------- the step ---------- */
 project('for three days after it came to main the step says what it would do and stays green; not on main yet, the same', (p) => {
   p.save({ [PERMS]: more(41) }); const early = p.step('b', { days: 2.9 }); assert.equal(early.code, 0); assert.match(early.out, /41 lines[\s\S]*only counts until 2025-12-30/); assert.equal(p.step('b', { days: 3.1 }).code, 1)
-  p.on('main').save({ [STEP]: null }); p.on('main').save({ [STEP]: 'back again\n' }); assert.equal(p.step('b', { days: 3.1 }).code, 1)   // its first day counts
+  p.on('main').save({ [STEP]: null }); p.save({ [STEP]: 'back again\n' }); assert.equal(p.step('b', { days: 3.1 }).code, 1)   // its first day counts
 })
 test('the step on a main that never held it: green, and says so', () => {
   const dir = mkdtempSync(join(tmpdir(), 'plancount-')).replace(/\\/g, '/'), git = (...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { stdio: ['ignore', 'pipe', 'pipe'] })
@@ -170,17 +132,23 @@ test('the step on a main that never held it: green, and says so', () => {
     const r = C.docsGuard({ root: dir, now: Date.now() }); assert.equal(r.code, 0); assert.match(r.out, /41 lines[\s\S]*not on main yet/)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
-project('the step breaking is red and says that nothing is lost; run by GitHub it reads its own folder and ends as it should', (p) => {
-  p.save({ [PERMS]: more(41) }); const r = C.docsGuard({ root: p.dir, now: (T0 + 4 * DAY) * 1000 })   // no trial merge stands here
-  assert.equal(r.code, 1); assert.match(r.out, /the plan check broke; nothing is lost/)
+project('the multi-squadron build is printed and never refused, until main holds it; any other branch is counted as ever', (p) => {
+  const line = p.save({ 'raptor-port/docs/line.md': 'the line begins\n' }); p.save({ [STORE]: more(500) }); const r = p.step('b', { line }); assert.equal(r.code, 0); assert.match(r.out, /NOT CHECKED[^\n]*multi-squadron build/)
+  p.on('c', 'main').save({ [PERMS]: more(41) }); assert.equal(p.step('c', { line }).code, 1); p.on('main').join('b'); p.on('d', 'main').save({ [PERMS]: more(41) }); assert.equal(p.step('d', { line }).code, 1)
+})
+project('the step breaking is red from its first day and says that nothing is lost; run by GitHub it reads its own folder and ends as it should', (p) => {
+  p.save({ [PERMS]: more(41) }); for (const days of [1, 4]) { const r = C.docsGuard({ root: p.dir, now: (T0 + days * DAY) * 1000 }); assert.equal(r.code, 1); assert.match(r.out, /the plan check broke; nothing is lost/) }   // no trial merge stands here
+  const r = p.step('b', { days: 1, fetch: () => { throw new Error('the download failed') } }); assert.equal(r.code, 1); assert.match(r.out, /the download failed/)
   p.git('checkout', '-q', '--detach', 'main'); p.join('b')
-  const run = spawnSync(process.execPath, [fileURLToPath(new URL('./plan-gate-count.mjs', import.meta.url))], { cwd: p.dir, encoding: 'utf8', env: { ...process.env, PULL_IS_DRAFT: 'false' } })
+  const run = spawnSync(process.execPath, [fileURLToPath(new URL('./plan-gate-count.mjs', import.meta.url))], { cwd: p.dir, encoding: 'utf8' })
   assert.equal(run.status, 1, run.stderr); assert.match(run.stdout, /41 lines of code/)
+})
+project('what the count will read is fetched in one go before it is read: the branch\'s own, and what he was asked about', (p) => {
+  const asked = [], c = p.save({ [PERMS]: more(60) }); p.word(c); p.count('HEAD', { fetch: (ids) => asked.push(ids) }); const id = p.git('rev-parse', `${c}:${PERMS}`); assert.equal(asked.length, 2); for (const ids of asked) assert.ok(ids.includes(id))
 })
 
 /* ---------- the workflow ---------- */
-test('the step stands last in docs-guard, on a pull request alone, told whether it is a draft, and counts again when one is made ready', () => {
+test('the step stands last in docs-guard, on a pull request alone, and asks nobody whether it is a draft', () => {
   const y = readFileSync(new URL('../../.github/workflows/docs-guard.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), last = y.slice(y.lastIndexOf('\n      - '))
-  assert.match(last, /plan-gate-count\.mjs/); assert.match(last, /if: github\.event_name == 'pull_request'/); assert.match(last, /PULL_IS_DRAFT: \$\{\{ github\.event\.pull_request\.draft \}\}/)
-  assert.match(y, /types: \[opened, synchronize, reopened, ready_for_review\]/); assert.match(y, /timeout-minutes: 12\n/)
+  assert.match(last, /plan-gate-count\.mjs/); assert.match(last, /if: github\.event_name == 'pull_request'/); assert.doesNotMatch(y, /DRAFT|ready_for_review/); assert.match(y, /timeout-minutes: 12\n/)
 })
