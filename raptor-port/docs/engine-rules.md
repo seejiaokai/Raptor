@@ -4693,13 +4693,15 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
 - **"The man himself" is an input's ONE person, with nobody and nothing beside him** (`inputs.ts onlyNamed`): the only
   named person beside ALL AVAIL does not change the input for everyone — he reads it and may take himself out
   (reading R19).
-- **The filer** changes it for everyone while every entry of its list was put in by him (`filedWhole`); he is to keep
-  changing and deleting it after a scheduler has put someone in, a member's delete first warning him who it removes,
-  with a "take only me out" choice, a scheduler's delete naming them too, and every scheduler in the squadron but the one who pressed Delete told once anyone has deleted it (D4239, D4347, D4490, to build — until then the app keeps the old rule:
-  from then on changing it for everyone is the scheduler's, D755 (3), and the window says so,
-  `ui/inputedit.tsx sharedRefusal`). `byAfterLeaving` is the one body for who filed it after its filer takes himself
-  out — it passes to whoever put in the newest entry that is not the filer's own (to build, D4492: a filer who takes himself
-  out stays its filer). The only person of an input someone
+- **The filer** changes and deletes it for everyone, also after a scheduler has put someone in (D4239, built 28 Dec 26; the old
+  lock, `allPutBy` / `filedWhole` and its sentence, is gone), and after he has taken himself out of it, alone or with others
+  (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). A scheduler who takes the
+  filer out becomes its filer (D759 reading 7); a deleted filer's passes on by `byAfterLeaving`, to whoever put in the newest
+  entry not his own, where no admin's delete takes it. What still stops him: the kinds and the members' switch (D655, D658), and
+  where a scheduler moved it (D1388, D1398). Every scheduler in the squadron but the one who pressed Delete is to be told once
+  anyone has deleted it (D4347, D4490, to build). Why the filer may not, said to him and to everyone who may not
+  (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone" first, then the switch's
+  sentence; an admin's own filing still names him. The only person of an input someone
   else filed may add people to it, and is its filer from then on (`takesOn`); a hand-over to another person by a
   member is refused.
 - **The scheduler's marks on an input** — cancelled with its reason, the red box, information only — are never a

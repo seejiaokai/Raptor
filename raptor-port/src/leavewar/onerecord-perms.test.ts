@@ -2,16 +2,19 @@
    docs/superpowers/plans/2026-10-11-one-rule-plan.md §4.9, §4.5 "By Saber" — its tests T9, T13, T19; Fable F4, F5, F12,
    F13). His rulings:
    D655 — "the man himself, whoever filed it and an admin may change or delete it";
-   D755 (3) — the member "may always withdraw himself, and changing it for everyone, once the scheduler has added others,
-              is the scheduler's";
+   D755 (3) — the member "may always withdraw himself" (its last clause, changing it for everyone is the scheduler's once
+              he has added others, ended with D4239);
+   D4239 — whoever filed it and a scheduler change or delete it, also after a scheduler has added people to it;
+   D4492 — whoever filed it stays its filer after taking himself out of it;
    D762 — one OIL answer for everyone in an input, given by whoever filed it or an admin;
    D763 — "who is in an input is changed only by whoever filed it or by a scheduler: a person who is in a shared input he
            did not file does not add anyone to it — he may always take himself out";
    D759 reading 7 — "by Ranger" passes to the scheduler who takes him out.
+   (The cases of D4239 and D4492 whole, by every door: state/shareddelete-perms.test.ts.)
 
    THE TABLE (§4.9), row by row:
      change it for everyone (its fields, its people, its OIL answer, delete it) — an admin; its ONLY named person, in
-       full, whoever filed it; its filer, while every entry of its list was put in by him — and, where it holds anyone
+       full, whoever filed it; its filer, whoever put the others in (D4239) — and, where it holds anyone
        but himself, only a kind a member may file for others, with the members' switch on;
      take himself out — anyone in it, always; nothing else is his;
      the check on what a member's command really changed says the same of a hand-made write.
@@ -83,7 +86,7 @@ beforeEach(() => {
 })
 afterEach(() => { HOOKS.toast = toast; _resetTimeline(); resetSession(null) })
 
-describe('its filer changes it for everyone while every entry of its list is his (D655; the plan §4.9)', () => {
+describe('its filer changes it for everyone (D655; the plan §4.9)', () => {
   /* SINCE THE BELL'S NOTICES (the one-rule build's step 7, 12 Oct 26 — owner D755 (3), D769; the plan §4.10): every one
      of these changes also tells the people in it, each notice made inside the MEMBER's own command and let through the
      same commit gate that holds him to his own filing — the case counts them, so a gate that began refusing a filer's
@@ -126,37 +129,45 @@ describe('its filer changes it for everyone while every entry of its list is his
   })
 })
 
-describe('once a scheduler has put someone in, changing it for everyone is the scheduler\'s (D755 (3)) (OR22)', () => {
-  it('Ranger files for himself; Saber adds Tally: Ranger may no longer change it for everyone — he may still take himself out', () => {
+/* TURNED BY HIS D4239 (13 Dec 26, built 28 Dec 26): both cases said the filer could no longer change it once a scheduler had
+   put someone in ("A scheduler has changed who is in this — ask an admin…"). He can: "whoever filed it and a scheduler
+   change or delete it, also after a scheduler has added people to it". */
+describe('once a scheduler has put someone in, its filer still changes it for everyone (D4239) (OR22)', () => {
+  it('Ranger files for himself; Saber adds Outlaw: Ranger still changes it for everyone, and may take himself out', () => {
     ranger()
     expect(commitInput(null, D(), ['bane'])).toBe(true)
     saber()
     expect(change({}, ['bane', 'casper'])).toBe(true)
     ranger()
-    expect(mayEditInput(the())).toBe(false); expect(mayDeleteInput(the())).toBe(false)
-    said = []
-    expect(change({ remarks: 'mine again' })).toBe(false)
-    expect(said.join(' '), 'he is told who can').toMatch(/A scheduler has changed who is in this — ask an admin to change it for everyone/)
-    expect(sharedRefusal([the()], 'change this for everyone')).toMatch(/A scheduler has changed who is in this/)
+    expect(mayEditInput(the())).toBe(true); expect(mayDeleteInput(the())).toBe(true)
+    expect(change({ remarks: 'mine again' })).toBe(true)
+    expect(the().remarks).toBe('mine again')
     expect(change({}, ['casper']), 'he takes himself out').toBe(true)
     expect(idsOf(the())).toEqual(['casper'])
   })
-  it('Ranger files for two others; Saber adds a third: the same — and a hand-made write is rolled back', () => {
+  it('Ranger files for two others; Saber adds a third: the same — and a hand-made write is his too, a man in it who did not file it rolled back', () => {
     ranger()
     expect(commitInput(null, D(), ['rocky', 'casper'])).toBe(true)
     saber()
     expect(change({}, ['rocky', 'casper', 'harpoon'])).toBe(true)
     ranger()
+    expect(mayEditInput(the())).toBe(true)
+    expect(writeInputs(() => { the().remarks = 'by hand' })).toBe(true)
+    expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'harpoon') })).toBe(true)
+    hex()
     const was = copy(the())
     expect(mayEditInput(the())).toBe(false)
+    expect(sharedRefusal([the()], 'change this for everyone')).toBe('Only Ranger — who filed it — or an admin can change this for everyone')
     expect(writeInputs(() => { the().remarks = 'forged' })).toBe(false)
-    expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'harpoon') })).toBe(false)
+    expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'casper') })).toBe(false)
     expect(copy(the())).toEqual(was)
   })
 })
 
-describe('"by" passes on when the filer leaves, so the OIL question still reaches someone who can answer (Fable F13; T19) (OR18)', () => {
-  it('the filer takes HIMSELF out of an input a scheduler has put someone in: "by" passes to whoever put in the newest entry that is not his', () => {
+/* THE FIRST CASE TURNED BY HIS D4492 (24 Dec 26, built 28 Dec 26): it said "by" passed to Saber, who had put in the newest
+   entry. A filer who takes himself out stays its filer; the OIL question of an input of one asks that one, as before. */
+describe('who filed it, once its filer leaves: still he where he takes himself out, the scheduler who takes him out (D4492, D759 reading 7) (OR18)', () => {
+  it('the filer takes HIMSELF out of an input a scheduler has put someone in: he stays its filer (D4492)', () => {
     ranger()
     expect(commitInput(null, D({ start: SAT, type: 'Duty' }), ['bane'])).toBe(true)
     saber()
@@ -164,7 +175,7 @@ describe('"by" passes on when the filer leaves, so the OIL question still reache
     expect(the('Duty').by, 'still Ranger\'s filing').toBe('bane')
     ranger()
     expect(commitInput(the('Duty'), draftOf(the('Duty')), ['casper'])).toBe(true)
-    expect(the('Duty').by, 'by Saber now').toBe('stiff')
+    expect(the('Duty').by, 'still Ranger\'s').toBe('bane')
     expect(oilPendingFor('casper').map(x => x.iid), 'an input of one person asks that person').toEqual([the('Duty').iid])
     /* his own Undo puts him back, and the filing is his again (the Undo list is his sign-in's — he has not signed out) */
     expect(globalUndo().ok).toBe(true)

@@ -1550,9 +1550,9 @@ export function InputEditor() {
           {!isNew && r && rowDocIds(r).some(id => !!docGet(id)) && <button type="button" className="abtn inped-doc" data-testid="inped-docview"
             aria-label="View the document" title="View the document" onClick={() => { setDocView({ row: r }); notify() }}><ClipIcon /></button>}
           {readOnly && <span className="inped-ro" data-testid="inped-ro">{recPpl.length > 1 || (!!r && isPlaceholderInput(r))
-            /* an input of several, or one for ALL AVAIL, names whoever may change it for everyone — its filer, or (once
-               a scheduler has changed who is in it — D755 (3)) an admin; to the FILER, kept out by the members' switch
-               alone, that the switch is off (D731 (8)). One body with every other door: `sharedRefusal`, above. */
+            /* an input of several, or one for ALL AVAIL, names whoever may change it for everyone: its filer or an admin; where
+               its filer may not, why — its kind, or the members' switch (D731 (8), D4345). One body with every other door:
+               `sharedRefusal`, above. */
             ? sharedRefusal([r], 'change this for everyone') + (/[.!]$/.test(sharedRefusal([r], 'change this for everyone')) ? '' : '.')
             /* one man's: him, whoever filed it for him while he may, an admin (his D2856, D2855 — round 3's F3) */
             : r ? oneManRefusal(r, 'change this') : `Only ${who || 'its owner'} or an admin can change this.`}</span>}

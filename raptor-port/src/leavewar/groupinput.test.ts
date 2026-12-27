@@ -15,7 +15,7 @@
    (D759 reading 10, D56). Where a ruling changed the rule itself the case says so:
      D763 — who is in an input is changed only by whoever filed it or by a scheduler: a person who did not file it
             adds nobody; its filer changes who is in it, each entry in his own name;
-     D755 (3) — once a scheduler has put someone in, changing it for everyone is the scheduler's;
+     D4239 — whoever filed it and a scheduler change or delete it, also after a scheduler has added people to it;
      D762 — one OIL answer for everyone in an input (the cases here are inputs of ONE person, whose own request it is).
    The filer's rules on an input of SEVERAL, row by row: leavewar/onerecord-perms.test.ts; the writer: groupwrite.test.ts.
 
@@ -446,8 +446,8 @@ describe('the filer\'s Undo and Redo — his own step, though the record is anot
     expect(copy(one('rocky'))).toEqual(now)
   })
   /* RE-EXPRESSED UNDER THE NEW RULES (D755 (3), D762). This case was "Ranger's entry; Saber added Hex to it, and Hex
-     answered his own OIL question; the entry's filer takes him off, and Undo puts back exactly what was there". Once a
-     scheduler has put someone in, the delete is no longer the filer's (D755 (3) — groupwrite.test.ts, "an admin adds a
+     answered his own OIL question; the entry's filer takes him off, and Undo puts back exactly what was there". The
+     filer deletes an input a scheduler has put someone in (D4239 — groupwrite.test.ts, "an admin adds a
      man to a member's input"), and a man in a shared input gives no answer of his own (D762). What survives is the
      Undo's rule: a filer's Undo of his own delete puts back, to the letter, a record carrying something he did NOT
      write — here the answer the man himself gave to his own request — which a forward command of his never could. */

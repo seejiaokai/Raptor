@@ -16,7 +16,7 @@ import { fmt } from './inputedit'
 import { TODAY, keyToIso } from './weeknav'
 import { docGet, rowDocIds } from '../state/docs'
 import { canEditOwn } from '../state/auth'
-import { isMe } from '../state/perms'
+import { isMe, mayEditInput } from '../state/perms'
 import { notify } from '../state/store'
 import { DOCVIEW, setDocView, setInpEdit } from './pops'
 import { useVersion } from './useStore'
@@ -134,6 +134,9 @@ export function DocViewer() {
      (leavewar/sync.ts openRequestDocs) */
   const ro = !!(v && v.readOnly)
   const mine = r && !ro && (canEditOwn() || isMe(pid))
+  /* "Edit input" is offered to whoever may change it (the one rule): the filer of a shared input who was not the first named in it was
+     offered none, and a man merely first in it was offered one that opened read only (D655, D4239) */
+  const edits = r && !ro && (canEditOwn() || mayEditInput(r))
   const edit = () => { setDocView(null); showInputWin(r) }
   /* the pending card's own Upchit path (owner, 27 Aug 26 — "the user can
      click on their own puck and upload their document to upchit"): a seed
@@ -187,7 +190,7 @@ export function DocViewer() {
         </div>}
         <div className="airpop-foot">
           {mine && up && <button className="abtn" id="docViewUpchit" onClick={upchit}>Upchit</button>}
-          {mine && <button className="abtn ghost" id="docViewEdit" onClick={edit}>Edit input</button>}
+          {edits && <button className="abtn ghost" id="docViewEdit" onClick={edit}>Edit input</button>}
           <span style={{ flex: 1 }}></span>
           <button className="abtn" id="docViewDone" onClick={close}>Close</button>
         </div>

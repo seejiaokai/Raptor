@@ -42,7 +42,7 @@ import { rosterOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { keyToIso, mondayOf } from './weeknav'
 import { canEditOwn, canEditSched } from '../state/auth'
-import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerSwitchedOff, filedWhole, filedForOther, byAfterLeaving, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerSwitchedOff, filedForOther, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
 import { accountOfPid, isAdminAccount } from '../state/accounts'
 import { unitById, homeOn, homeChangesOn } from '../state/units'
 import { pageIsHome } from '../state/inputsqn'
@@ -2375,15 +2375,21 @@ export function upchitDeleteAsk(r: any): { who: string; dateLabel: string; effec
    opened day's line (ui/InputsCal.tsx), a bar's drag (ui/caldrag.ts). "Only Saber — who filed it — or an admin can
    <do this>". TO THE FILER HIMSELF, WITH THE MEMBERS' SWITCH OFF (owner D731 (8), 10 Oct 26): that sentence named HIM as
    the one who could — "Only Ranger — who filed it — or an admin can change this", read by Ranger. He is told what is
-   true: the switch is off. No right is decided here (state/perms.ts filerSwitchedOff — the reason, never the rule). */
+   true: the switch is off. No right is decided here (state/perms.ts filerSwitchedOff — the reason, never the rule).
+   A FILER WHO MAY NOT IS NEVER NAMED AS ONE WHO CAN (the final words of 28 Dec 26, D4345): a member's filing a scheduler has
+   made a kind a member may not file for others (LL) says so, to him and to everyone else, before the switch's sentence, which
+   would be untrue of it; with the switch off the others read what its filer reads. An admin's own filing still names him: he
+   can change it, whatever the kind and the switch. "Changed who is in this" went with the lock (his D4239). */
 export const FILING_OFF = 'Filing for other people is switched off — an admin can change this.'
 export function sharedRefusal(rows: any[], what: string): string {
-  if (filerSwitchedOff(rows)) return FILING_OFF
-  /* an input whose list a scheduler has changed is no longer wholly its filer's (owner D755 (3); the one-rule plan §4.9) */
-  { const r = rows.find(x => x && Array.isArray(x.people)); if (r && r.by != null && !filedWhole(r)) return 'A scheduler has changed who is in this — ask an admin to change it for everyone' }
   const by = rows.find(r => r && r.grpBy)?.grpBy ?? rows.find(r => r && r.by)?.by
+  const adminFiled = by != null && isAdminAccount(accountOfPid(String(by)))
+  const kind = rows.find(r => r && !memberFilesForOthers(r.type))
+  if (kind && (!adminFiled || isMe(by))) return `This is ${String(kind.type ?? '')}, so only an admin can ${what.replace(' this ', ' it ')}`
+  if (filerSwitchedOff(rows)) return FILING_OFF
   /* a filer who can no longer sign in — his account suspended, or he archived — is left out (his D2947, 29 Nov 26) */
   if (PEOPLE[by] && signedOut(String(by))) return `Only an admin can ${what}`
+  if (!membersFileOn() && PEOPLE[by] && !adminFiled) return FILING_OFF
   return `Only ${PEOPLE[by] ? PEOPLE[by].cs : 'whoever filed it'} — who filed it — or an admin can ${what}`
 }
 /* CAN NO LONGER SIGN IN (his D2947, 29 Nov 26 — the round-3 look, Q1): his account suspended, or he archived or deleted.
@@ -2587,10 +2593,10 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            documents only), never saw the change */
         const unitWas = inputUnitOf(r)
         if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, { ...opts, peopleAfter: next })) stop()
-        /* who filed it passes on with its filer (state/perms.ts byAfterLeaving — Fable F13): to the scheduler who takes
-           him out (D759 reading 7); to whoever put in the newest entry not his own, when he takes himself out */
+        /* who filed it passes to the scheduler who takes its filer out (D759 reading 7). A filer who takes HIMSELF out, alone,
+           with others or with someone added, stays its filer: he arranged it (his D4492) */
         const filer = r.by == null ? null : String(r.by)
-        if (filer && gone.includes(filer)) { toPeople(r); const by = scheduler && mine != null ? String(mine) : byAfterLeaving(r, filer); if (by != null) r.by = by }
+        if (filer && gone.includes(filer)) { toPeople(r); if (scheduler && mine != null) r.by = String(mine) }
         for (const p of gone) takePerson(r, p)
         const st: any = added.length ? stampOf() : null
         /* only the person added can be late: his own date, where this save is the input's own window and falls after

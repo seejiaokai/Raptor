@@ -10373,11 +10373,10 @@ above with these — it is left as written:*
   (`ui/inputscal-model.ts inputPassesPerson`), so he lands on the inputs he is IN as well as the ones that are his.*
 - *Whose an input is — `state/perms.ts mayEditInput(record)` / `mayDeleteInput(record)`, both `mayChangeInput`: an
   admin; the input's ONLY person, with nobody and no ALL AVAIL / ALL beside him (`engine/inputs.ts onlyNamed`),
-  whoever filed it; or its FILER (`filedForOther`) — the members' switch on, a kind a member may file for others, and
-  everyone else in it put in by him (`allPutBy`). Its filer is to keep changing and deleting it after a scheduler has
-  put someone in beside others, a member's delete first warning him who it removes, with a "take only me out" choice,
-  a scheduler's delete naming them too, and every scheduler in the squadron but the one who pressed Delete told once anyone has deleted it (D4239, D4347, D4490, to build — until then the app keeps the old rule: from then on changing it for
-  everyone is the scheduler's, D755 (3)). He is to stay its filer after taking himself out (D4492, to build). An input for several people, or for ALL AVAIL, is nobody's own.*
+  whoever filed it; or its FILER (`filedForOther`) — the members' switch on and a kind a member may file for others —
+  also after a scheduler has put someone in beside others (D4239) and after he has taken himself out of it (D4492), both
+  since 28 Dec 26. Every scheduler in the squadron but the one who pressed Delete is to be told once anyone has deleted it
+  (D4347, D4490, to build). An input for several people, or for ALL AVAIL, is nobody's own.*
 - *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
   ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
@@ -10410,10 +10409,11 @@ and one where he is the only named person beside ALL AVAIL / ALL. The form is `i
 no Save; what differs is the foot and what stands outside the form:*
 - *The sentence. For an input of ONE person it is still "Only Tally or an admin can change this." For an input of
   several, or one that holds ALL AVAIL / ALL, it is the one body every door says, `ui/inputedit.tsx sharedRefusal`:
-  "Only Saber — who filed it — or an admin can change this for everyone."; once a scheduler has changed who is in it
-  (`perms.ts filedWhole` is false), "A scheduler has changed who is in this — ask an admin to change it for
-  everyone."; and to the filer himself, kept out by the members' switch alone, "Filing for other people is switched
-  off — an admin can change this." (D731 (8)).*
+  "Only Saber — who filed it — or an admin can change this for everyone."; where a member filed it and its kind is one only
+  an admin files for others (a scheduler made it LL), "This is LL, so only an admin can change it for everyone." (move, delete
+  at those doors), to everyone; else, the members' switch off, "Filing for other people is switched off — an admin can change
+  this.", to its filer (D731 (8)) and to everyone else (D4345). "A scheduler has changed who is in this…" went on 28 Dec 26
+  (D4239).*
 - *"TAKE ME OUT" (`inped-takeout`) stands in the foot, outside the inert form, for a reader who is in the input — it
   asks first ("Take yourself out of this input? It stays for the other 2 people.") and then says "You are out of
   this input". Beside Close and the paperclip it is the only live control in his window.*
@@ -12744,7 +12744,8 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     this." (D731 (8)).** One sentence (`inputedit.tsx FILING_OFF`) wherever he was told "Only <himself> — who filed it
     — or an admin can …": the window's foot (a shared input, and one he filed for ALL AVAIL / ALL), Delete for
     everyone, a save, the Delete key on the opened day's line, a bar's drag — every door but the foot through one body,
-    `sharedRefusal`. The reason is asked of `state/perms.ts filerSwitchedOff`, which decides no right: "Take me out"
+    `sharedRefusal`. (Since 28 Dec 26 the others read it too, where a member filed it: "Only Ranger — who filed it —…" was
+    untrue while Ranger could not. An admin's filing still names him — D4345.) The reason is asked of `state/perms.ts filerSwitchedOff`, which decides no right: "Take me out"
     is offered exactly where the rules already offer it.
   - **Escape while a note is typed leaves the note box only (D731 (9)).** In an opened day the note box (a new note's,
     and an existing note's being edited) takes Escape first: the box is put away, nothing is written — a new note is
@@ -13026,9 +13027,9 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
 - **A man in it who did not file it** reads it and has ONE thing of his own — "Take me out" (`inped-takeout`, asked
   first: `inped-takeout-ask`). He adds nobody (D763) and has no OIL answer of his own. The same holds for the only
   NAMED person beside ALL AVAIL: he does not change the input for everyone (reading R19).
-- **Who changes it for everyone:** an admin; its only person, whoever filed it; its filer while everyone in it was put
-  in by him. Once a scheduler has put someone in, the window says "A scheduler has changed who is in this — ask an
-  admin to change it for everyone" (`sharedRefusal`); otherwise "Only Saber — who filed it — or an admin can …".
+- **Who changes it for everyone:** an admin; its only person, whoever filed it; its filer, also after a scheduler has put
+  someone in (D4239) and after he has taken himself out (D4492). Anyone else reads `sharedRefusal`: "Only Saber — who filed
+  it — or an admin can …", or why its filer may not (its kind, the members' switch).
 - **The window's title** is one body, `inputWho(rec)`: the one person's callsign, or the first NAMED person A to Z
   and "+N" for the rest — never whoever joined first. A sentence that counts who is in it never counts ALL AVAIL as
   a person (`howMany`): "for 2 people and ALL AVAIL".
