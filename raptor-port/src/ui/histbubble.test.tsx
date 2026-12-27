@@ -225,6 +225,14 @@ describe('the bubble', () => {
     await click($('#sbHist'))
     expect(bub()).toBe(null)
   })
+  it('…by any way History is switched off, not only by its own button (the phone\'s bar, the Changes window)', async () => {
+    const el = await editedSeat()
+    await act(async () => { view.setHistMode(true); notify() })
+    await hover($(`#sbBoard [data-slot="${el.dataset.slot}"]`))
+    expect(bub()).toBeTruthy()
+    await act(async () => { view.setHistMode(false); notify() })
+    expect(bub()).toBe(null)
+  })
 
   /* PHONE, COLLAPSED IS THE LAST THREE — chronological, not just the newest.
      The middle li has to be edit #4, which is exactly what a slice(-3) proves

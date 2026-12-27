@@ -1,0 +1,25 @@
+{
+ "fold": {
+  "x": 37,
+  "y": 183.5,
+  "w": 119.046875,
+  "h": 30
+ },
+ "harrier": {
+  "x": 37,
+  "y": 360.5,
+  "w": 328,
+  "h": 46,
+  "pid": "har9",
+  "text": "HarrierPilot · CAT C"
+ },
+ "after": {
+  "x": 37,
+  "y": 360.5,
+  "w": 328,
+  "h": 47,
+  "pid": "har9",
+  "text": "HarrierPilot · CAT Cposted out 16 Jul"
+ },
+ "errs": []
+}

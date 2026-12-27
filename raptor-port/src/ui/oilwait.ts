@@ -12,7 +12,9 @@
    ui/caldrag.ts) has already tried its own save and thrown it away (inputedit.tsx dryRun — so the question is never
    put for a change that would be refused), writes nothing, and hands the change here. ui/OilWaitSheet.tsx draws the
    question; this file is what its buttons do:
-     · answered      → the door's own call again, with the answer: the change and the answer in ONE command, one Undo;
+     · answered      → the door's own call again, with the answer: the change and the answer in ONE command, one Undo —
+                       where its gate would still put this same question (ui/oilkey.ts); otherwise nothing is written, and
+                       the sheet's kind says so (CHANGED, below);
      · not answered  → nothing is written; the places flash (ui/lift.ts — the app's own landing flash) and the bar
                        stays (ui/OilWaitSheet.tsx OilBar) until "Answer OIL" (the door asked afresh) or "OK" (it only closes).
    The waiting change and the bar live in state/view.ts, with the resets that take them away. */
@@ -23,6 +25,7 @@ import { notify } from '../state/store'
 import { OILWAIT, OILBAR, setOilWait, setOilBar, type OilWait, type OilWaitKind } from '../state/view'
 import { landOn } from './lift'
 import { clearToast } from './toast'
+import { stillAsks } from './oilkey'
 
 /** the three kinds' words: the sheet's two buttons, and the bar */
 export const WAIT_WORDS: Record<OilWaitKind, { no: string; yes: string; not: string }> = {
@@ -82,13 +85,15 @@ function flash(places: readonly string[]): void {
   }
 }
 
-/** ANSWERED — the change and the answer, in one command. True when it was made. */
-export function answerOilWait(oil: Record<string, number>): boolean {
+/** ANSWERED — the change and the answer, in one command. True when it was made. THE SAME QUESTION, OR NOTHING (his D762, D783;
+ *  ui/oilkey.ts): the gate is asked again here, at the write, for whatever calls it; `same` is what the sheet saw while the
+ *  question stood (ui/OilConfirm.tsx) — a question gone and come back is not the one he picked in. */
+export function answerOilWait(oil: Record<string, number>, same = true): boolean {
   const w = OILWAIT
   if (!w) return false
   setOilWait(null)
   const pre = w.pre ? w.pre() : undefined
-  const a = w.redo(oil)
+  const a = same && stillAsks(w.asked, w.gateNow) ? w.redo(oil) : 'none'
   if (a === 'done') { if (w.post) w.post(pre, w.landed ?? null) }
   else if (a !== 'refused') HOOKS.toast(CHANGED[w.kind], 'warn')
   notify()

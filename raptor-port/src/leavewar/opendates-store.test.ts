@@ -363,6 +363,20 @@ describe('D1263 — a member\'s Undo or Redo never puts his bid back on a day cl
   afterEach(() => { _resetTimeline(); setSession(null); setMe(null as any); setMemberTodayForTests('2000-01-01') })
   const closeByTime = () => { setMemberTodayForTests('2026-02-15'); expect(canBidOn(pid, day)).toBe(false) }
 
+  it('D4069 — after the day closes, Undo of his replacement restores the refusal alone', () => {
+    expect(setCell(pid, day, 'LL', { remarks: 'Wedding', docIds: ['paper'] })).toBe(true)
+    setSession({ user: 'ad', role: 'admin' }); asAdmin()
+    setBidState(pid, day, 'refused')
+    const old = structuredClone(requests(pid, day))
+    expect(old).toMatchObject([{ state: 'refused', remarks: 'Wedding', docIds: ['paper'] }])
+    setSession({ user: 'us', role: 'main' }); setMe(pid); asMember(pid)
+    expect(setCell(pid, day, 'OL')).toBe(true)
+    expect(requests(pid, day)).toMatchObject([{ state: 'pending', code: 'OL' }])
+    closeByTime()
+    expect(globalUndo().ok).toBe(true)
+    expect(requests(pid, day)).toEqual(old)
+  })
+
   it('bid while open, the day closes, his Undo takes the bid off; his Redo is refused and the day stays empty', () => {
     expect(setCell(pid, day, 'LL')).toBe(true)
     closeByTime()
@@ -387,7 +401,7 @@ describe('D1263 — a member\'s Undo or Redo never puts his bid back on a day cl
     closeByTime()
     const u = globalUndo()
     expect(u.ok).toBe(false)
-    expect(u.reason).toMatch(/^Bidding is closed on that day, so your bid can’t go back on it\. Press Undo again for: /)   // his bid step is next
+    expect(u.reason).toBe('Bidding is closed on that day, so your bid can’t go back on it.')   // his bid step is next, and rests on this one: no press is promised (D4611)
     expect(requests(pid, day)).toHaveLength(0)
   })
 
@@ -414,10 +428,10 @@ describe('D1263 — a member\'s Undo or Redo never puts his bid back on a day cl
     expect(canBidOn(pid, '2026-02-20')).toBe(true)
     const u1 = globalUndo()
     expect(u1.ok).toBe(false)
-    expect(u1.reason).toMatch(/^Bidding is closed on that day, so your bid can’t go back on it\. Press Undo again for: /)
+    expect(u1.reason).toBe('Bidding is closed on that day, so your bid can’t go back on it.')   // (B, next, is refused too: no press is promised, D4611)
     const u2 = globalUndo()                                                    // B shares 10 Feb with the blocked C
     expect(u2.ok).toBe(false)
-    expect(u2.reason).toMatch(/Press Undo again for: /)
+    expect(u2.reason).toMatch(/Press Undo again for your older change: /)
     expect(globalUndo().ok).toBe(true)                                         // A
     expect(requests(pid, '2026-02-20')).toHaveLength(0)
     expect(requests(pid, day)).toHaveLength(0)
@@ -449,10 +463,10 @@ describe('D1263 — a member\'s Undo or Redo never puts his bid back on a day cl
     closeByTime()
     const r1 = globalRedo()                                                    // A onto 10 Feb — closed since
     expect(r1.ok).toBe(false)
-    expect(r1.reason).toMatch(/^Bidding is closed on that day, so your bid can’t go back on it\. Press Redo again for: /)
+    expect(r1.reason).toBe('Bidding is closed on that day, so your bid can’t go back on it.')   // (B, next, is refused too: no press is promised, D4611)
     const r2 = globalRedo()                                                    // B shares 10 Feb with the blocked A
     expect(r2.ok).toBe(false)
-    expect(r2.reason).toMatch(/can’t be redone\. Press Redo again for: /)
+    expect(r2.reason).toMatch(/can’t be redone\. Press Redo again for your newer change: /)
     expect(globalRedo().ok).toBe(true)                                         // C
     expect(requests(pid, '2026-02-20')).toHaveLength(1)
     expect(requests(pid, day)).toHaveLength(0)

@@ -1,0 +1,105 @@
+[
+ {
+  "id": "F-S12 / A-S18 (gap, untouched) - setSystemTime",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "clock Thu Jul 16 2026 00:00:00 +300ms; box at press Wed 15 Jul 26 ▾; said [\"Bandit’s row changed while it was open, so nothing was saved. Open it again.\"]; drawn {\"text\":\"Bandit’s row changed while it was open, so nothing was saved. Open it again.\",\"opacity\":\"1\",\"inside\":true,\"box\":{\"x\":541,\"y\":800,\"w\":454,\"h\":38}}; form closed true, opener true; after resume+focus said [\"Bandit’s row changed while it was open, so nothing was saved. Open it again.\"]; saved []; form false",
+  "pics": [
+   "gap-F-S12-at-press-d.png",
+   "gap-F-S12-press-tap-d.png",
+   "gap-F-S12-press-d.png"
+  ]
+ },
+ {
+  "id": "F-S12 (then open afresh, type the same, Add)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "reopened cs='' box Thu 16 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nmgpzq4qox\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "gap-F-S12-again-d.png"
+  ]
+ },
+ {
+  "id": "F-S12",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "F-S12 / A-S18 (gap, untouched) - setSystemTime",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "clock Thu Jul 16 2026 00:00:00 +300ms; box at press Wed 15 Jul 26 ▾; said [\"Bandit’s row changed while it was open, so nothing was saved. Open it again.\"]; drawn {\"text\":\"Bandit’s row changed while it was open, so nothing was saved. Open it again.\",\"opacity\":\"1\",\"inside\":true,\"box\":{\"x\":12,\"y\":768,\"w\":366,\"h\":50}}; form closed true, opener true; after resume+focus said [\"Bandit’s row changed while it was open, so nothing was saved. Open it again.\"]; saved []; form false",
+  "pics": [
+   "gap-F-S12-at-press-p.png",
+   "gap-F-S12-press-tap-p.png",
+   "gap-F-S12-press-p.png"
+  ]
+ },
+ {
+  "id": "F-S12 (then open afresh, type the same, Add)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "reopened cs='' box Thu 16 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nmvl2tzk75\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "gap-F-S12-again-p.png"
+  ]
+ },
+ {
+  "id": "F-S12",
+  "dev": "p",
+  "errs": []
+ },
+ {
+  "id": "F-S12b (gap, no callsign) - setSystemTime",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "clock Thu Jul 16 2026 00:00:00 +300ms; box at press Wed 15 Jul 26 ▾; said [\"Type the callsign or name\"]; form kept open=true seat=FCP cat=C; after resume box Thu 16 Jul 26 ▾",
+  "pics": [
+   "gap-F-S12b-press-d.png"
+  ]
+ },
+ {
+  "id": "F-S12b (then Bandit typed, Add: goes with 16 Jul)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nlkb1v00rz\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "gap-F-S12b-then-d.png"
+  ]
+ },
+ {
+  "id": "F-S12b",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "F-S12c / A-S18 picked (gap, the shown day picked)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "clock Thu Jul 16 2026 00:00:00 +300ms; box Wed 15 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; after resume said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9ngocm6pqmc\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "gap-F-S12c-press-tap-d.png",
+   "gap-F-S12c-press-d.png"
+  ]
+ },
+ {
+  "id": "F-S12c",
+  "dev": "d",
+  "errs": []
+ },
+ {
+  "id": "F-S12c / A-S18 picked (gap, the shown day picked)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "clock Thu Jul 16 2026 00:00:00 +300ms; box Wed 15 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; after resume said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9ngocfr84np\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "gap-F-S12c-press-tap-p.png",
+   "gap-F-S12c-press-p.png"
+  ]
+ },
+ {
+  "id": "F-S12c",
+  "dev": "p",
+  "errs": []
+ }
+]

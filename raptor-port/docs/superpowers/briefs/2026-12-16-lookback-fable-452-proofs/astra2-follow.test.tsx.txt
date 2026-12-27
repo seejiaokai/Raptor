@@ -1,0 +1,142 @@
+// @vitest-environment jsdom
+import { it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { useMsqWorld, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from '../ui/UsersPanel'
+import { SquadronsPanel } from '../ui/SquadronsPanel'
+import { BellList } from '../ui/topbits'
+import { setBellList } from '../ui/pops'
+import { useVersion } from '../ui/useStore'
+import { pickSquadron } from '../state/pick'
+import { accountById, accountsLoad, requestAccess, requestByName, saveAccess } from '../state/accounts'
+import { unitsLoad, units, homeOn, todayIso } from '../state/units'
+import { noticesFor, NOTICES } from '../state/notices'
+import { pageUnit } from '../state/perms'
+import { commandStream } from '../command'
+import { PEOPLE, nameToId } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+import { archivePerson } from '../leavewar/sync'
+
+useMsqWorld()
+afterEach(() => { cleanup(); setBellList(false); vi.restoreAllMocks() })
+function Live() { useVersion(); return <UsersPanel shown /> }
+const $ = (sel:string) => document.querySelector<HTMLElement>(sel)!
+const click = async (s:string) => { expect($(s), s).toBeTruthy(); await act(async()=>{ fireEvent.click($(s)) }) }
+const type = async (s:string, value:string) => { await act(async()=>{ fireEvent.change($(s), {target:{value}}) }) }
+const open = async (id:string) => click('[data-testid="acc-groups"] .acc-row[data-person="'+id+'"] .acc-tap')
+const pick = async (u:string) => { await act(async()=>{ await pickSquadron(u) }); expect(pageUnit('own')).toBe(u) }
+
+import { globalUndoEngine } from '../ui/topstate'
+import { QualsPage } from '../ui/QualsPage'
+import { App } from '../ui/App'
+import { notify, setPage } from '../state/store'
+import { CURPAGE } from '../state/view'
+import { levelIn } from '../state/accounts'
+import { INPUTS } from '../engine/inputs'
+import { commitNewInput } from '../ui/inputedit'
+import { schedWrite } from '../state/sched-commit'
+import { txtSet } from '../engine/slots'
+import { HOOKS } from '../engine/hooks'
+
+async function app(page:string) {
+  signInAs('saber')
+  render(<App />)
+  await act(async()=>{setPage(page); notify()})
+  expect(CURPAGE).toBe(page)
+}
+const action = async (kind:'undo'|'redo',key=false)=>{
+  const btn=$('#'+kind+'Btn') as HTMLButtonElement
+  expect(btn).toBeTruthy()
+  const offered=!btn.disabled
+  const title=btn.title
+  const start=commandStream().length
+  await act(async()=>{
+    if (key) fireEvent.keyDown(document.body,{key:kind==='undo'?'z':'y',ctrlKey:true})
+    else btn.click()
+    await new Promise(r=>setTimeout(r,20))
+  })
+  return {offered,title,writes:commandStream().slice(start).map(e=>e.type)}
+}
+function grant() {
+  signInAs('saber')
+  expect(saveAccess(ACCT.hunter,{grants:{u149:'plan'}})).toBeNull()
+  unitsLoad(); accountsLoad()
+}
+function request(cs:string) {
+  signInAs('newuser@mail')
+  expect(requestAccess({cs,ini:'AA',seat:'FCP',cat:'C'},'u149')).toBeNull()
+  accountsLoad()
+  expect(requestByName('newuser@mail')?.unit).toBe('u149')
+}
+
+
+import { ELOG } from '../engine/editlog'
+import { accountOfPid } from '../state/accounts'
+import { _timelineEntries } from '../undo/timeline'
+const log=()=>({changes:ELOG.rows.length,commands:commandStream().length,steps:_timelineEntries().length,lines:NOTICES.length})
+for(const via of ['Add a person','Give access']) it('D3328 new admin gets his own bell through '+via,async()=>{
+  if(via==='Give access')request('Cloud')
+  signInAs('kestrel')
+  render(<Live />)
+  const before=log()
+  if(via==='Give access'){
+    await click('[data-approve]')
+    await type('#apvRole','admin')
+    await click('#apvGo')
+    expect(requestByName('newuser@mail')).toBeFalsy()
+  }else{
+    await click('#accAddOpen')
+    await type('#accAddCs','Cloud')
+    await type('#accAddIni','AA')
+    await type('#accAddSeat','FCP')
+    await type('#accAddCat','C')
+    await type('#accAddName','cloud@mail')
+    await type('#accAddRole','admin')
+    await click('#accAdd')
+  }
+  accountsLoad();unitsLoad()
+  const pid=nameToId('Cloud')!
+  expect(accountOfPid(pid)?.role).toBe('admin')
+  expect(homeOn(pid,todayIso())).toBe('u149')
+  const told=noticesFor(pid).flatMap(n=>n.what).filter((p:any)=>p.k==='acct'&&p.c==='admin')
+  console.log(via,before,log())
+  expect(told).toHaveLength(1)
+})
+it('D2593 Plan holder cannot undo a 142 meeting on 149',async()=>{
+  grant()
+  signInAs('hunter')
+  render(<App />)
+  await act(async()=>{setPage('inputs');notify()})
+  const read=()=>INPUTS.some((r:any)=>r.remarks==='brief142')
+  const before=log()
+  await act(async()=>{expect(commitNewInput({person:PID.ranger,type:'Meeting',allday:true,half:'',start:'2026-07-21',end:'2026-07-21',sTime:'',eTime:'',remarks:'brief142',sans:null,docIds:[],u:'u142'})).toBe(true);notify()})
+  expect(read()).toBe(true)
+  const after=log()
+  await pick('u149')
+  expect(CURPAGE).toBe('inputs')
+  const result=await action('undo')
+  console.log('meeting',before,after,log())
+  expect({...result,kept:read()}).toMatchObject({offered:false,writes:[],kept:true})
+})
+it('D2593 Plan holder cannot redo a 142 Quals edit on 149',async()=>{
+  grant()
+  signInAs('hunter')
+  render(<App />)
+  await act(async()=>{setPage('quals');notify()})
+  await click('#qViewA')
+  await click('#qEdit')
+  const before=log()
+  const read=()=>(PEOPLE as any)[PID.ranger].initials
+  const original=read()
+  await type('#qtbl [data-init="'+PID.ranger+'"]','ZZ')
+  expect(read()).toBe('ZZ')
+  await click('#qSave')
+  const after=log()
+  await action('undo')
+  expect(read()).toBe(original)
+  const undone=log()
+  await pick('u149')
+  const result=await action('redo')
+  console.log('Quals',before,after,undone,log())
+  expect({...result,initials:read()}).toMatchObject({offered:false,writes:[],initials:original})
+})

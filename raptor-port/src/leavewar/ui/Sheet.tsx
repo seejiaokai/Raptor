@@ -12,16 +12,20 @@
 // the grid, and the manning counts behind an open sheet are exactly what
 // somebody is reading while they decide.
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import './bidpicker.css'
 import { setWarWindowsProbe, warWindowGone, subscribeBands, warBand } from '../../state/typing-hold'
+import { setWarSheetsProbe, whileLeavingBy, type FormCount, type WarSheet } from '../../state/guard'
 import { MoveBandView } from '../../ui/MoveBand'
+import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
-import { holdPageScroll } from '../../ui/floatwin'
-import { screenBox } from '../../ui/kbscroll'
-import { topSheet } from '../../ui/sheetfocus'
+import { belowWarning, holdPageScroll, titleRoom, warningBand } from '../../ui/floatwin'
+import { fixedOrigin, screenBox } from '../../ui/kbscroll'
+import { escToTop, inNewer, tabHeldOver, useGivesBack, useTurn } from '../../ui/sheetfocus'
+import { lwEscCloses } from './lwescape'
 import { usePhone } from './phone'
+import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
 
 /* THE PAGE STAYS FULLY SCROLLABLE UNDER A SHEET (owner, 28 Aug 26 — "enable
    me to still scroll up and down when this window is opened … on the desktop
@@ -48,6 +52,17 @@ const OPEN: HTMLElement[] = []
    an open war window holds the war's swap when his squadron changes under it — his own move at midnight — whatever is
    typed in it, so no form has to report its typing */
 setWarWindowsProbe(() => OPEN.length)
+/* …AND BESIDE EACH, ITS SHOW-ONLY MARK AND ITS OWN CLOSER (the guard rail, his D2740 — the plan §3.2 (f)): the two sheets
+   that only show things (a leave filed on the Inputs page, an OIL award) are opened `showOnly`, and close by themselves at
+   a pick; every other sheet refuses it. Kept by panel, read in OPEN's order, handed to the guard's seam (state/guard.ts);
+   the count above, which holds the war's swap, is every sheet's, marked or not, as before. */
+/* (G1-1 — and, for a sheet whose words a door would lose, its `count`: how many of its boxes differ from how it opened,
+   read when asked — the sheet's `count` prop, his D3349, D3613 Q-A, Q-B; state/guard.ts WarSheet) */
+/* (G1-4 — and `goesAt`, the sheet's own word that every applied Undo or Redo closes it: the `goesAt` prop below) */
+const MARK = new Map<HTMLElement, WarSheet>()
+/* (each with its panel as its `key`: the guard's loop that closes every sheet — state/guard.ts closeWarAll, step KR — asks
+   by it whether the sheet it closed has left; a sheet leaves OPEN only as it unmounts, so the list stays honest) */
+setWarSheetsProbe(() => OPEN.map(n => ({ ...(MARK.get(n) ?? { showOnly: false, close: () => {}, count: () => null }), key: n })))
 
 /* THE BAND ACROSS AN OPEN WINDOW WHEN HIS SQUADRON CHANGES UNDER IT (his D2243 Q7, "as drawn" — docs/mock/
    2026-11-20-multi-sqn-reshape/page.html §7, pictures q7b-d and q7b-p, D1478). While the war loaded is no longer the page's
@@ -77,6 +92,18 @@ function useMoveBand(panelRef: { current: HTMLDivElement | null }, onClose: () =
     setSlot(el)
     return () => { el.remove(); setSlot(null) }
   }, [panelRef, up])
+  /* A WINDOW OPEN AT A PICK (batch 1's second half §16 D2; his D2323 — the drawing f7a): the band reads "This is 142's. You
+     picked 149 — close this to go on." and the window under it is read only, every control greyed — its title strip with
+     the ✕ and the band's Close still working (ui/heldro.ts); picking 142 again gives the window back as it was */
+  const ro = !!band?.ro
+  /* …AND "DISCARD WHAT YOU TYPED?", DRAWN INSIDE IT, STAYS LIVE (G1-6a — the second check's F8; his D3442 reading 17: "the
+     window's own ✕ asks"): the card for the ✕ is a part drawn later inside the window, and the lock catches those — dead, its
+     ✕ could never close the window. Live, as the Input window keeps its own card (ui/InputWindow.tsx) */
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    if (!ro || !slot || !panel) return
+    return holdReadOnly(panel, '.bidsheet-hd, .moveband-slot, .askcard')
+  }, [panelRef, ro, slot])
   if (!band || !slot) return null
   return createPortal(<MoveBandView band={band} onClose={onClose} testid="move-band" closeClass="pchip" />, slot)
 }
@@ -133,7 +160,7 @@ export const KEYBOARD_MIN = 120
    produces them; `click` is the one the shield also acts on. */
 const SHIELDED = ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu'] as const
 
-function useGridPan(movedRef: { current: boolean }, closeRef: { current: () => void }) {
+function useGridPan(movedRef: { current: boolean }, tapRef: { current: (t: EventTarget | null) => void }, panelRef: { current: HTMLElement | null }, turn: number) {
   const scrimRef = useRef<HTMLDivElement>(null)
   // A layout effect: the scrim must be out of the finger's way, and the
   // shield in place, before a finger can land on the freshly-opened sheet.
@@ -160,27 +187,23 @@ function useGridPan(movedRef: { current: boolean }, closeRef: { current: () => v
       if (pg && !pg.classList.contains('on')) return
       const t = e.target
       if (!(t instanceof Node)) return
-      // Not "under the sheet": the scrim itself, and ANY sheet panel — two are
-      // never up at once, but a lower one's shield must not eat the upper's taps.
-      if (scrim.contains(t)) return
+      /* Not "under the sheet": the scrim itself, this sheet, AND WHATEVER OPENED OVER IT SINCE, read from the app's one list
+         (ui/sheetfocus.ts inNewer). It was a list of names here - another sheet, the date calendar, the Events list's note, a question,
+         a pop-up - each added after its own taps had been eaten and the sheet behind it closed instead; the floating windows never
+         were, so "No to all" in the OIL list closed the Events list under it (round 15's reads, row 13). What is in the list is drawn
+         over this sheet, so a tap there is a tap on it. */
+      if (scrim.contains(t) || panelRef.current?.contains(t) || inNewer(turn, t)) return
       const el = t instanceof Element ? t : t.parentElement
-      /* nor the app's date calendar, which a sheet's date box floats over the whole page (ui/DateBox.tsx — a layer on
-         <body>, so not inside any sheet): shielded, a tap on one of its dates would be eaten and would CLOSE the sheet
-         whose date was being picked */
-      /* …nor a sheet's own part drawn on the page outside its panel (`.sheet-part`): the Events list's note with Undo after a
-         delete stands at the foot of the screen, and shielded, its Undo was eaten and the list CLOSED (the Events walk's F1,
-         29 Oct 26) */
-      if (el?.closest('.bidsheet, .dcal-layer, .sheet-part')) return
-      /* …nor a pop-up of the app's own (`.airpop` on <body> — the document viewer a document chip opens, ui/DocViewer.tsx;
-         the OIL question and its kin): every one is drawn ABOVE every sheet — a raised sheet included (bidpicker.css lifts
-         them over it while it is up) — so a tap there is a tap on it, as the mouse's scrim, lying under it, already makes it.
-         Shielded, the viewer's Close, its ✕ and its own dark surround were eaten and the window BEHIND closed instead; the
-         viewer went only on a second tap (his find on his iPhone, 2 Nov 26 — docviewer-sheet.test.tsx). */
-      /* Timing sits outside the sheet too. Its tap lost the picked bidding date (chat 481, 19 Dec 26). */
-      if (el?.closest('.airpop, #timingRoot')) return
+      // A reachable Undo or Redo owns the question and must resume that step on Discard (D4005).
+      if (el?.closest('#undoBtn:enabled, #redoBtn:enabled')) return
+      /* Timing sits outside the sheet too, and outside the list. Its tap lost the picked bidding date (chat 481, 19 Dec 26). */
+      /* nor is the date calendar's see-through patch, which nobody opens: it takes the second half of the tap that opened the calendar or
+         picked a date (ui/DateBox.tsx), and a tap let past it closed the window he was typing in (the read of 23 Dec 26) */
+      if (el?.closest('#timingRoot, .dcal-patch')) return
       e.stopPropagation()
       if (e.type === 'mousedown') e.preventDefault()
-      if (e.type === 'click') closeRef.current()
+      /* the tap closes the sheet — by its way out that asks first (G1-6a: the tap handed on, for the control it landed on) */
+      if (e.type === 'click') tapRef.current(t)
     }
     if (coarse) for (const type of SHIELDED) document.addEventListener(type, shield, true)
 
@@ -248,7 +271,7 @@ function useGridPan(movedRef: { current: boolean }, closeRef: { current: () => v
       scrim.removeEventListener('pointercancel', upOrCancel)
       scrim.removeEventListener('wheel', wheel)
     }
-  }, [movedRef, closeRef])
+  }, [movedRef, tapRef, panelRef, turn])
   return scrimRef
 }
 
@@ -279,6 +302,38 @@ function useSheetDrag(enabled = true) {
       panel.style.setProperty('--lw-dx', `${dx}px`)
       panel.style.setProperty('--lw-dy', `${dy}px`)
     }
+    /* BELOW "NOT SAVED" (his D4437; the rule is ui/floatwin.ts belowWarning, every movable window's). How far the app has it down is an offset
+       of its own beside his, never written into his, so it goes back by itself. Taller than the room left, it is held shorter: by its height,
+       which nothing else writes (its greatest height is the keyboard follower's, below), its foot no lower than where a window of the war
+       stands, over Approvals' slim bar or the screen's foot. Nothing is measured while no save has failed. */
+    let low = 0, short = false, since = false          // `since`: he has moved it since the app put it down
+    const topOf = () => panel.getBoundingClientRect().top - fixedOrigin().top
+    const clearOfWarning = () => {
+      if (dragging) return
+      const band = warningBand()
+      if (!band && !low && !short) return
+      /* let go while held short: as short until the warning goes, then its own size, its title where he put it */
+      if (band && since && short && topOf() >= band.bottom) return
+      const at = since && short ? topOf() : null
+      panel.style.removeProperty('--lw-warn')
+      if (short) panel.style.height = ''
+      low = 0; short = since = false
+      if (at != null) { dy += at - topOf(); setVars() }
+      const h = panel.getBoundingClientRect().height, to = belowWarning(topOf(), h, band)
+      if (to == null) return
+      const slim = document.querySelector('[data-testid="appr-slim"]')?.getBoundingClientRect()
+      const room = Math.max(0, (slim?.height ? slim.top - fixedOrigin().top - 8 : window.innerHeight - 14) - to)
+      if (h > room) { panel.style.height = `${room}px`; short = true }
+      low = to - topOf()
+      panel.style.setProperty('--lw-warn', `${low}px`)
+    }
+    /* the warning comes and goes with a resize (ui/Shell.tsx), on which a window may dock itself again (PersonWindow.tsx): read once they
+       all have; and as it opens or changes its size */
+    let frame = 0
+    const soon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(clearOfWarning) }
+    window.addEventListener('resize', soon)
+    const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(clearOfWarning)
+    sized?.observe(panel)
     const down = (e: PointerEvent) => {
       // The ✕ and any control on the header keep doing their own job — a tick and its words too ("Approve what I enter",
       // M3's walk, fault A1: the drag captured the press, so a mouse click or a Safari tap never reached the tick).
@@ -291,6 +346,12 @@ function useSheetDrag(enabled = true) {
     }
     const move = (e: PointerEvent) => {
       if (!dragging || !rect0) return
+      /* moved, not only pressed: where the app has put it is his place now */
+      if ((low || short) && !since && (Math.abs(e.clientX - px) > 3 || Math.abs(e.clientY - py) > 3)) {
+        since = true
+        dy0 += low; low = 0
+        panel.style.removeProperty('--lw-warn')
+      }
       const rawDx = dx0 + (e.clientX - px)
       const rawDy = dy0 + (e.clientY - py)
       // Clamp against the viewport so at least a strip of the handle always
@@ -310,7 +371,8 @@ function useSheetDrag(enabled = true) {
       const vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight
       const left0 = rect0.left, top0 = rect0.top
       const minLeft = vLeft + KEEP - rect0.width, maxLeft = vLeft + vw - KEEP
-      const minTop = Math.max(topbar, vTop), maxTop = vTop + vh - KEEP
+      /* (…nor let go over "Not saved", nor with its title behind the phone's slim Changes bar: ui/floatwin.ts titleRoom, every movable window's) */
+      const room = titleRoom(), minTop = Math.max(topbar, vTop, room.top), maxTop = Math.max(minTop, Math.min(vTop + vh - KEEP, room.foot))
       const clampedLeft = Math.min(Math.max(left0 + (rawDx - dx0), minLeft), maxLeft)
       const clampedTop = Math.min(Math.max(top0 + (rawDy - dy0), minTop), maxTop)
       dx = dx0 + (clampedLeft - left0)
@@ -321,6 +383,7 @@ function useSheetDrag(enabled = true) {
     const up = (e: PointerEvent) => {
       dragging = false
       try { handle.releasePointerCapture(e.pointerId) } catch { /* ignore */ }
+      clearOfWarning()
     }
     handle.addEventListener('pointerdown', down)
     handle.addEventListener('pointermove', move)
@@ -335,6 +398,11 @@ function useSheetDrag(enabled = true) {
          drag offset goes with it, so the sheet it becomes opens where a sheet always does */
       panel.style.removeProperty('--lw-dx')
       panel.style.removeProperty('--lw-dy')
+      cancelAnimationFrame(frame)
+      window.removeEventListener('resize', soon)
+      sized?.disconnect()
+      panel.style.removeProperty('--lw-warn')
+      if (short) panel.style.height = ''
     }
   }, [enabled])
   return panelRef
@@ -416,6 +484,75 @@ function useKeyboardInset(panelRef: { current: HTMLDivElement | null }) {
   }, [panelRef])
 }
 
+/* "DISCARD WHAT YOU TYPED?" AT THE WINDOW'S OWN WAYS OUT (G1-6a — his D3413 140 A, 7 Dec 26: "✕ and Escape ask on every window
+   as a tap outside does (D3613's 121), Cancel never"; D3613 121 A: a tap outside a sheet that closes on it asks too, two or
+   more boxes lost; the G1-6 brief's Revision 3 and its two Fable checks). Asked at the way out — the head ✕, a tap outside
+   (the scrim's click on a desktop, the shield's on a touch screen) and Escape — never inside the window's close, which is
+   also its Save's, its Cancel's and the doors' own closer (MARK, above; the first check's F3). The window's own count
+   decides (`count`, two boxes or a file picked — sheetask.ts sheetCountAsks); fewer, it closes at once as before.
+   - THE ✕ is every window's own guarded close, handed down to its head (SheetX, below — every head ✕ of the Leave War uses
+     it, counted or not, for the box left first: the check's question 5 and F6; a roll-call test holds the list).
+   - WHERE THE CARD HANGS: from the ✕ pressed; at Escape from the window's own ✕ (READING D1628, of a key, told to him on
+     card 154 part 1); at a tap outside from what the tap landed on where that is a control (round three's 121 picture 2,
+     the squadron button; a grid day — sheetask.ts tappedControl), else from the ✕ (121 picture 4, a desktop's click
+     beside the window). A control inside one of the scheduler's movable windows lies under a sheet that opened over it
+     (ui/layers.ts): there the card hangs from the ✕ (the second check's browser case 6 — the
+     builder's choice, put to him in the G1-6a report).
+   - DISCARD closes it exactly as that way out does today, and does nothing more: the shield or the scrim took the tap, so
+     the squadron menu is not opened, the day not opened (the check's "traps", Discard does what the press does today).
+   - BLUR FIRST at the ✕ and a tap outside, never at Escape (sheetask.ts blurIn — the survey's finding 1, as the
+     builder took it; put to him in the G1-6a report). */
+const SheetX_CTX = createContext<((at: HTMLElement) => void) | null>(null)
+
+/** THE HEAD ✕ OF A LEAVE WAR WINDOW — its own guarded close (above). Drawn by each window in its head (`.bidsheet-hd`), in
+ *  place of a bare button: what Discard closes by is the window's own `onClose`, the very close its ✕ called before. */
+/* (`glyph` — what the button shows, ✕ unless said: the presets window opened by itself shows "‹", its only head control,
+   which closes the window — G1-fix2 item 8, EventSheet.tsx) */
+export function SheetX({ testid, label, glyph = '✕' }: { testid: string; label: string; glyph?: string }) {
+  const press = useContext(SheetX_CTX)
+  return (
+    <button type="button" className="x" data-sheet-x="" data-testid={testid} aria-label={label} onClick={e => press?.(e.currentTarget)}>
+      {glyph}
+    </button>
+  )
+}
+
+// D3613, D4276. Catch a day on the grid itself, after the document has swallowed
+// a drag's trailing click but before the day's own handler can open anything.
+function useGridDayClose(
+  modal: boolean, closeMayStay: boolean, panelRef: RefObject<HTMLElement | null>,
+  countRef: RefObject<FormCount | null>, closeRef: RefObject<WarSheet['close']>,
+) {
+  useLayoutEffect(() => {
+    if (modal) return
+    const grid = document.querySelector<HTMLElement>('.mx-wrap')
+    if (!grid) return
+    /* (the day pressed again after Discard passes untouched, whatever the close left on the page) */
+    let passing = false
+    const onClick = (e: MouseEvent) => {
+      const day = gridDay(e.target)
+      const panel = panelRef.current
+      if (passing || !day || !panel) return
+      blurIn(panel)
+      // Required keeps its usual bubble listener below the question threshold.
+      if (!sheetCountAsks(countRef.current)) {
+        if (closeMayStay && !closeForDay(closeRef.current)) { e.stopPropagation(); e.preventDefault() }
+        return
+      }
+      e.stopPropagation()
+      e.preventDefault()
+      void askSheet(panel, day, countRef.current).then(go => {
+        if (!go || !closeForDay(closeRef.current)) return
+        /* (the one helper the OIL tracker's click-away shares — G1-fix2 item 4, sheetask.ts pressAgain: a day is pressed
+           itself, as before, and nothing once it has left the page) */
+        pressAgain(day, on => { passing = on })
+      })
+    }
+    grid.addEventListener('click', onClick, true)
+    return () => grid.removeEventListener('click', onClick, true)
+  }, [modal, panelRef, closeMayStay, countRef, closeRef])
+}
+
 export function Sheet({
   testid,
   label,
@@ -423,13 +560,21 @@ export function Sheet({
   narrow,
   full,
   modal = true,
-  raised = false,
+  asked,
   page = false,
+  showOnly = false,
+  count = null,
+  lost,
+  goesAt,
+  closeOnSignOut,
+  closeMayStay = false,
   children,
 }: {
   testid: string
   label: string
-  onClose: () => void
+  onClose: WarSheet['close']
+  /** D4276. Only Selected days can answer false and keep the day behind it shut. */
+  closeMayStay?: boolean
   /** A read-only info sheet (a figure breakdown, a person's figures) — drawn
    *  narrower and tighter, since its rows are read, not tapped (owner,
    *  28 Aug 26: "make all the window smaller … theres alot of empty space"). */
@@ -447,16 +592,32 @@ export function Sheet({
    *  (`OUTSTANDING.md` `[LW-WINDOWS-NONBLOCKING]`). This sets aside, for those two, the 4 Sep 26 rule that a click
    *  outside closes a pop-up (the later instruction wins — `docs/guide-full.md` carries the exception). */
   modal?: boolean
-  /** Drawn ABOVE the scheduler's movable windows (Days, "Every <weekday>", the holiday form — layers 410 / 411), for
-   *  the one sheet that is asked for FROM such a window: the New-period sheet the Holidays list opens for dates no
-   *  leave period covers (ui/warask.ts). A sheet is a question to be answered; under the window that asked for it, it
-   *  could not be seen — on a phone Days fills the screen. Every other sheet keeps its own layer. */
-  raised?: boolean
   /** ON A PHONE, A FULL PAGE FROM THE TOP (owner D1264, 23 Oct 26 — "put the open for bidding at the top full page. So that
    *  when the dates below jumps it doesn't affect the user to chase the buttons"). A sheet docked at the foot grows UPWARD,
    *  so buttons near its top move each time what is under them grows or shrinks; this one fills the screen from the top and
    *  grows down, its buttons where they were. Not movable there (it fills the screen). A desktop keeps the floating sheet. */
   page?: boolean
+  /** A WINDOW THAT ONLY SHOWS THINGS (his D2740): nothing in it to type, pick or save, so a pick of another squadron, the
+   *  member-view switch or another squadron's bell line closes it by its own closer and goes through, where every other
+   *  window refuses the press (ui/guard.ts, the `lwshow` row). Two sheets carry it — a leave filed on the Inputs page and
+   *  an OIL award (BidPicker.tsx); a sheet added later carries it only on his ruling (the roll-call's R3 and R8). */
+  showOnly?: boolean
+  /** WHAT IT WAS ASKED FOR, a new value at each asking (the days dragged, the name pressed) and the same one at a redraw: a window that leaves the grid
+   *  working and is asked for again, up already, comes to the front (his D2112, D4258; the app's own windows, ui/FloatWindow.tsx) */
+  asked?: unknown
+  /** WHAT A DOOR WOULD LOSE OF IT (G1-1 — his D3349, D3613 Q-A: "a Leave War sheet that loses its words" is a form): its
+   *  boxes filled or changed since it opened, from the sheet's own state, given on every draw; none (the default) for a
+   *  sheet that holds nothing a close drops — it only shows, or saves as it changes or as it closes (Q-G). */
+  count?: FormCount | null
+  /** D3413. Ask at Undo or Redo about edits an ordinary close would keep. */
+  lost?: () => FormCount | null
+  /** EVERY APPLIED UNDO OR REDO CLOSES IT (G1-4 — his D3413, an Undo or Redo that would close the form asks first, drawn for
+   *  this panel on card 154 part 1; the G1-4 brief's second Fable check F1): the panel
+   *  for a block of picked days, whose selection the step's own signal drops — so the Undo's question asks about it
+   *  (state/guard.ts WarSheet). None for every other sheet */
+  goesAt?: 'restore'
+  /** A bid may still have words and files to save before the session ends. */
+  closeOnSignOut?: boolean
   children: ReactNode
 }) {
   // A drag that scrolled the grid ends in a trailing click on the scrim
@@ -467,18 +628,60 @@ export function Sheet({
   // a touch screen, the tap shield in useGridPan.
   const closeRef = useRef(onClose)
   useLayoutEffect(() => { closeRef.current = onClose })
-  const scrimRef = useGridPan(movedRef, closeRef)
+  /* (its count as of its last draw, read by the guard when asked — G1-1) */
+  const countRef = useRef<FormCount | null>(count)
+  useLayoutEffect(() => { countRef.current = count })
+  const lostRef = useRef(lost)
+  useLayoutEffect(() => { lostRef.current = lost })
   const phone = usePhone()
   const asPage = page && phone
   const panelRef = useSheetDrag(!full && !asPage)
+  /* LEAVING BY A WAY OUT THAT ASKS (G1-6a, above): `how` the way, `at` the control the card hangs from (none: the window's
+     own ✕), `close` what Discard runs — the window's own close of the moment. The box holding the keys left first at a
+     press, never at Escape; then the count, as that left it */
+  const leave = (how: 'x' | 'tap' | 'esc', at: HTMLElement | null, close: () => void = () =>
+    whileLeavingBy(how === 'esc' ? 'esc' : 'x', () => closeRef.current())) => {
+    const panel = panelRef.current
+    if (how !== 'esc') blurIn(panel)
+    if (!panel || !sheetCountAsks(countRef.current)) { close(); return }
+    const x = panel.querySelector<HTMLElement>('[data-sheet-x]') ?? panel.querySelector<HTMLElement>('.bidsheet-hd button.x')
+    /* (its count handed in: a window of two forms names each that asks, as a door does — G1-fix2 item 6, sheetask.ts) */
+    void askSheet(panel, at && at.isConnected ? at : x, countRef.current).then(go => { if (go) close() })
+  }
+  const leaveRef = useRef(leave)
+  useLayoutEffect(() => { leaveRef.current = leave })
+  /* a tap outside on a touch screen: the card from the control the tap landed on, where it is one and lies above this
+     window's layer — never inside one of the scheduler's movable windows under it (above) */
+  const tapRef = useRef((t: EventTarget | null) => {
+    const c = tappedControl(t)
+    leaveRef.current('tap', c && !c.closest('.floatwin') ? c : null)
+  })
+  const mine = useTurn(true), turn = mine.at, { back } = mine
+  useGivesBack(() => panelRef.current, true, mine, modal)
+  const scrimRef = useGridPan(movedRef, tapRef, panelRef, turn)
+  /* the head ✕'s press, handed down to SheetX — one function for the window's life, the latest `leave` read through its ref */
+  const xPress = useRef((at: HTMLElement) => leaveRef.current('x', at)).current
   useKeyboardInset(panelRef)
   useEffect(() => {
     const n = panelRef.current
     if (!n) return
     OPEN.push(n)
-    /* a window going lets a swap it held run (state/typing-hold.ts — only while a band is up) */
+    /* a window going lets what it held run — the war's swap, or the landing off a page no longer offered
+       (state/typing-hold.ts warWindowGone; the page decides whether anything waited) */
     return () => { const i = OPEN.lastIndexOf(n); if (i >= 0) OPEN.splice(i, 1); warWindowGone() }
   }, [panelRef])
+  /* ITS SHOW-ONLY MARK, KEPT APART (his D2740): an effect of its own, so a change of the mark never runs the cleanup
+     above — which tells the war a window went (warWindowGone) though none did. Set at mount, before the effect above;
+     a sheet with no mark in MARK reads as unmarked, with a closer that does nothing (the probe's fallback). */
+  useLayoutEffect(() => {
+    const n = panelRef.current
+    if (!n) return
+    MARK.set(n, {
+      showOnly, close: () => closeRef.current(), count: () => countRef.current,
+      lost: () => lostRef.current?.() ?? null, closeOnSignOut, ...(goesAt ? { goesAt } : {}),
+    })
+    return () => { MARK.delete(n) }
+  }, [panelRef, showOnly, goesAt, closeOnSignOut])
   const moveBand = useMoveBand(panelRef, () => closeRef.current())
   /* A FINGER ON THE WINDOW NEVER SCROLLS THE PAGE BEHIND IT (owner D686, 9 Oct 26; found on this window on his iPhone,
      22 Oct 26 — "I could scroll the page behind this page somehow vertically"). The inner list's `overscroll-behavior:
@@ -493,7 +696,8 @@ export function Sheet({
   }, [panelRef])
   const onScrimClick = () => {
     if (movedRef.current) { movedRef.current = false; return }
-    onClose()
+    /* a desktop's click beside the window lands on the scrim — no control: the card from the ✕ (121 picture 4) */
+    leave('tap', null)
   }
   /* ESCAPE CLOSES IT (bug sweep, 28 Aug 26). Every other dismissible surface in
      the app already answers Escape — the input editor peels one layer at a
@@ -513,36 +717,28 @@ export function Sheet({
      keyboard-holding windows (ui/sheetfocus.ts — the "No document" question and the rest), are not Leave War sheets, so
      the topmost-sheet guard below never saw them: one Escape closed the viewer AND the person window under it, this
      listener being heard first on the same document. While such a window opened AFTER this sheet stands, Escape is left
-     to it; one that was already up when this sheet opened is under it, and changes nothing. */
-  useEffect(() => {
-    const under = topSheet()
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      const top = topSheet()
-      if (top && top !== under && !panelRef.current?.contains(top)) return
-      /* KEPT-MOUNTED guard (bug-hunt fix, 1 Sep 26): since the Leave War tab
-         stays mounted behind a tab switch (LeaveWarPage), a sheet left open
-         when the reader switched away keeps this capture listener alive on a
-         RAPTOR page — where its stopPropagation used to swallow the Escape
-         that Raptor's own cell editing (textedit.ts) restores on, and close
-         the hidden sheet behind the reader's back. Act only while the Leave
-         War section is the one showing; no wrapper (the standalone app) means
-         always. */
-      const pg = document.getElementById('page-leavewar')
-      if (pg && !pg.classList.contains('on')) return
-      if (OPEN.length && OPEN[OPEN.length - 1] !== panelRef.current) return
-      /* Escape on a sheet's own part drawn on the page (`.sheet-part` — the Events list's note) closes that part only: it
-         opened last (the design guide §3); the part answers it itself (the Events fix's narrow read, 29 Oct 26) */
-      if ((e.target as Element | null)?.closest?.('.sheet-part')) return
-      /* …and a question hanging from one of its buttons (owner D1628 — the posting's "Delete Hex?", ui/AskCard.tsx) opened
-         last too: it answers Escape itself, with its safe answer, and the sheet stays (the walk of 4 Nov 26, S5) */
-      if (panelRef.current?.querySelector('.askcard')) return
-      e.stopPropagation()
-      closeRef.current()
-    }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  }, [panelRef])
+     to it; one that was already up when this sheet opened is under it, and changes nothing.
+     ITS PLACE IS TAKEN AS IT IS FIRST DRAWN, so the keys and the eye agree: a window that opens in the same go is over it. A holiday
+     saved from the Events list draws that list again and opens the OIL list on it at once; read after both had joined, the OIL
+     list counted as under it (chat 514, 22 Dec 26).
+     IT STANDS IN THE APP'S ONE LIST since round 15's redesign (ui/sheetfocus.ts: only the newest thing in sight answers, and one place
+     says which), and so does everything that can open over it: a question, the Events list's note, a pop-up. Escape asks as
+     the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs at a key that presses no control is not in his words
+     (READING D1628; told to him on card 154 part 1) — and leaves no box first: Escape abandons (the first check's F1).
+     THE LIST DRAWS IT TOO, whichever kind of window it is: over what it opened over, its veil with it. Until 22 Dec 26 only a window
+     that blocks was lifted, by a class worked out here at each draw, and the four that leave the grid working (Selected days, Required,
+     a man's window, Grades) opened BEHIND the Calendar while Escape closed them first (row 14; round 15's reads, row 6). */
+  useLayoutEffect(() => lwEscCloses(() => panelRef.current, () => leaveRef.current('esc', null), null, { at: turn, back, ...(modal ? { holds: 'itself' as const } : { id: `lw-${turn}` }) }), [panelRef, turn, back, modal])
+  /* A WINDOW THAT LEAVES THE GRID WORKING COMES FORWARD WHEN IT IS PRESSED, as the app's movable windows do (ui/FloatWindow.tsx; his D641,
+     D2112): Selected days, Required, a man's window and Grades, opened before the Calendar, stayed behind it however often they were pressed.
+     One that blocks has nothing newer beside it but what opened over it, and keeps its place. */
+  const askedFor = useRef(asked)
+  useLayoutEffect(() => {
+    if (askedFor.current === asked) return
+    askedFor.current = asked
+    if (!modal) escToTop(`lw-${turn}`)
+  }, [asked, modal, turn])
+  const pressed = modal ? undefined : (e: React.PointerEvent) => { if (e.currentTarget.contains(e.target as Node)) escToTop(`lw-${turn}`) }
   /* TAB STAYS IN THE SHEET (the absence-record re-test, W5-F3, 26 Sep 26 — found by the orders walker). The scrim
      keeps a MOUSE off the war behind an open sheet; the keyboard was never held — Tab walked out to the Period picker,
      Stage advance and the rest, and a war switched there left this sheet open and live, its next bid landing in the war
@@ -554,41 +750,31 @@ export function Sheet({
      that one button — its ✕ and ‹ never reached. One already up when this sheet opened is under it, and changes nothing. */
   useEffect(() => {
     if (!modal) return          // a window that does not block the page does not hold the keyboard either (D641)
-    const under = topSheet()
     const trap = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return
-      const top = topSheet()
-      if (top && top !== under && !panelRef.current?.contains(top)) return
       const pg = document.getElementById('page-leavewar')
       if (pg && !pg.classList.contains('on')) return
       const panel = panelRef.current
-      if (!panel || (OPEN.length && OPEN[OPEN.length - 1] !== panel)) return
+      /* (another of the war's windows, a question, a pop-up, or a floating window the keys are in: whatever is newer in the one list) */
+      if (!panel) return
+      const inside = (el: Element) => panel.contains(el) || !!el.closest('.sheet-part')
+      if (tabHeldOver(turn, panel, inside)) return
       const SEL = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
       /* the sheet's own parts drawn on the page (`.sheet-part` — the Events list's note with Undo) are in the round too, after
          the panel's own: the keyboard reaches them and comes back to them (the Events fix's narrow read, 29 Oct 26) */
       const parts = [...document.querySelectorAll<HTMLElement>('.sheet-part')].flatMap(p => [...p.querySelectorAll<HTMLElement>(SEL)])
-      const f = [...panel.querySelectorAll<HTMLElement>(SEL), ...parts].filter(el => !el.closest('[hidden], [inert]'))
-      const inside = (el: HTMLElement) => panel.contains(el) || !!el.closest('.sheet-part')
+      const f = [...panel.querySelectorAll<HTMLElement>(SEL), ...parts].filter(el => el.tabIndex >= 0 && !el.closest('[hidden], [inert]'))   // (a month's days: one stop between them)
+      const at = document.activeElement as HTMLElement | null
       if (!f.length) { e.preventDefault(); return }
       const first = f[0]!, last = f[f.length - 1]!
-      const at = document.activeElement as HTMLElement | null
       if (!at || !inside(at)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return }
       if (!e.shiftKey && at === last) { e.preventDefault(); first.focus() }
       else if (e.shiftKey && at === first) { e.preventDefault(); last.focus() }
     }
     document.addEventListener('keydown', trap, true)
     return () => document.removeEventListener('keydown', trap, true)
-  }, [panelRef, modal])
-  /* A SHEET THAT BLOCKS IS DRAWN OVER A WINDOW OF THE SCHEDULER'S THAT IS UP - whoever asked for it. The "Calendar" window
-     leaves the grid behind it working (D641), so a press on the grid opens the Event sheet, a bid, a move - and at this
-     sheet's own layer each came up BEHIND the window (the calendar job's bug check, 8 Oct 26 - walker C). Only the one
-     sheet the Holidays list asks for was raised (`raised`). A blocking sheet is the question now being asked; a window
-     cannot open while it stands (its veil takes every press), so what is read here at the draw holds for its life.
-     A panel that does not block stays at its own layer - the window may lie over it and be dragged aside.
-     AND OVER THE WAR'S OWN NON-BLOCKING PANEL (M1's walk, S29): with a drag-selected block's panel up, the "Open for
-     bidding" window (a blocking sheet, opened from the chip above the grid) came up at the panel's own layer, under it,
-     unseen - the chip seemed to do nothing, and the panel took the presses meant for the window's months. */
-  const over = raised || (modal && typeof document !== 'undefined' && !!document.querySelector('.floatwin, .bidsheet.nonmodal'))
+  }, [panelRef, modal, turn])
+  useGridDayClose(modal, closeMayStay, panelRef, countRef, closeRef)
   return (
     <>
       {/* Not a button and not focusable: it carries nothing a screen reader
@@ -598,10 +784,10 @@ export function Sheet({
           falls through to the grid and its click here never fires there. */}
       {/* NO scrim for a non-blocking window: with nothing mounted, useGridPan arms neither the mouse's interceptor
           nor the touch screen's tap shield (both hang off the scrim's own node), so every press reaches the grid. */}
-      {modal && <div ref={scrimRef} className={`sheetscrim${over ? ' raised' : ''}`} data-testid="sheet-scrim" aria-hidden="true" onClick={onScrimClick} />}
+      {modal && <div ref={scrimRef} className="sheetscrim" data-testid="sheet-scrim" aria-hidden="true" onClick={onScrimClick} />}
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a <dialog> opens in the browser's top layer, above the app's own stacking order, with its own backdrop and focus rules; the Leave War's windows are layered and placed on purpose (a raised window over another, the non-blocking ones) */}
-      <div ref={panelRef} className={`bidsheet${narrow ? ' narrow' : ''}${full ? ' full' : ''}${asPage ? ' fullpage' : ''}${modal ? '' : ' nonmodal'}${over ? ' raised' : ''}`} data-testid={testid} role="dialog" aria-label={label}>
-        {children}
+      <div ref={panelRef} className={`bidsheet${narrow ? ' narrow' : ''}${full ? ' full' : ''}${asPage ? ' fullpage' : ''}${modal ? '' : ' nonmodal'}`} data-testid={testid} role="dialog" aria-label={label} onPointerDownCapture={pressed}>
+        <SheetX_CTX.Provider value={xPress}>{children}</SheetX_CTX.Provider>
       </div>
       {moveBand}
     </>

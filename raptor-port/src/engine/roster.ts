@@ -58,7 +58,7 @@ export const rosterToday = (): string => {
    answer his first-ever squadron — so in tests and development builds such a day throws, naming the reader; a
    production build reads it as before. */
 const CHECK_DAYS: boolean = !!(import.meta as any).env?.DEV
-const DAY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
+export const DAY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/
 export function needDay(iso: unknown, reader: string): void {
   if (!CHECK_DAYS) return
   if (typeof iso === 'string' && DAY_RE.test(iso)) return
@@ -89,6 +89,18 @@ export const onRosterOf = (id: unknown, unit: string, iso: string): boolean => {
 export function rosterOf(unit: string, iso: string): string[] {
   needDay(iso, 'rosterOf')
   return Object.keys(PEOPLE).filter(id => isSentinel(id) || homeOnDay(id, iso) === unit)
+}
+
+/* D2328, D4280, D4281. Live crew and sign-off choices ask about posting windows. */
+type WithUs=(unit:string,iso:string)=>(id:string)=>{ours:boolean}
+let WITH_US:WithUs|null=null;
+export function setWithUs(fn:WithUs|null){WITH_US=fn;}
+export function withOwnSquadron(id:string,home:string|null,iso:string):boolean{
+  return !WITH_US||!!home&&WITH_US(home,iso)(id).ours;
+}
+export function crewOf(unit:string,iso:string):string[]{
+  const ids=rosterOf(unit,iso); if(!WITH_US)return ids;
+  const present=WITH_US(unit,iso); return ids.filter(id=>isSentinel(id)||present(id).ours);
 }
 
 /** the same roster as a people record (id → the person, the very objects PEOPLE holds) — for a model that takes a

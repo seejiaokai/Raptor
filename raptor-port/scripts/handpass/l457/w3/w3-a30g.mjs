@@ -1,0 +1,26 @@
+// w3-a30g v1: A30 phase G - Gannet's Delete posting set for 24 Dec, brought to today, first question cancelled; Osprey's Undo post out
+import { mk, done, closeAll, signIn, signOut, as, go, pick, vis, sleep, say, J, shot, hit, users, noteNow, curPage, save, load, lw, openPost, closeSheet, rowsText, bell, map, compact, bellOpen, bellClose, rowTap } from './w3-h.mjs'
+say('w3-a30g v1')
+const s = await mk({ state: load() })
+const sh = async () => J(await s.page.evaluate(() => [...document.querySelectorAll('[data-testid^="postout"], [data-testid^="po-"]')].filter(b => b.getBoundingClientRect().width > 1).map(b => b.dataset.testid + '|' + b.textContent.trim().slice(0, 130))))
+const gan = async () => J((await rowsText(s, '#page-admin .acc-row[data-person], #accArchList .acc-row')).filter(t => /^Gannet/.test(t)))
+try {
+  await signIn(s, 'ad'); await pick(s, '149'); await lw(s)
+  await openPost(s, 'gan9', '2026-12-24')
+  await hit(s, '[data-testid="po-delete"]', 500)
+  await hit(s, '[data-testid="po-confirm"]', 800)
+  await hit(s, '[data-testid="po-delete-go"]', 1200)
+  say('Delete posting set (24 Dec): note', await noteNow(s))
+  await shot(s, 'a30-60-gannet-delete-set')
+  await openPost(s, 'gan9', '2026-12-24')
+  say('reopened:', await sh())
+  await shot(s, 'a30-61-gannet-reopen')
+  await hit(s, '[data-testid="postout-date"]', 600)
+  await hit(s, '[data-testid="dcal-day-2026-12-17"]', 900)
+  say('after date -> today:', await sh(), 'note', await noteNow(s))
+  await shot(s, 'a30-62-gannet-date-today')
+  say('asks:', J(await s.page.evaluate(() => [...document.querySelectorAll('[data-testid*="ask"], [data-testid*="del-"], [data-testid*="delete-"]')].filter(b => b.getBoundingClientRect().width > 1).map(b => b.dataset.testid + '|' + b.textContent.trim().slice(0, 100)))))
+} catch (e) { say('ERROR', e.message.split('\n')[0]); await shot(s, 'a30g-error').catch(() => {}) }
+await save(s).catch(() => {})
+say('errs', J(s.errs))
+await done(s); await closeAll()

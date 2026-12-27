@@ -5,6 +5,7 @@ import { ArrowHeadGlyph, ConnectGlyph, EditLinesGlyph, FitGlyph, HandGlyph, Line
    ╱ ❐ ➤ ⤢ ↺ 📋 (an iPhone drew some as coloured emoji) are marks in the app's line style (Glyphs.jsx); Merge and Unmerge are
    their words alone. A space after each mark, as the typed ones had. */
 import * as core from '../app/core.js';
+import { useTrkWindow } from './useTrkWindow.js';
 
 const TOOLS = [
   { t: 'move', label: <><HandGlyph /> Move</>, title: 'Drag balls to reposition' },
@@ -53,6 +54,7 @@ const SHORT = {
 const LABEL = Object.fromEntries([...TOOLS, ...TOOLS2, { t: 'merge', label: 'Merge' }, { t: 'unmerge', label: 'Unmerge' }].map(o => [o.t, o.label]));
 
 export default function ArrangeTools() {
+  useTrkWindow('arrTools');
   const wrap = useRef(null);
   /* a press outside the open set closes it (the standing rule for a click-open
      popup — CLAUDE.md §Standing UI rules) */

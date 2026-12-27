@@ -1,0 +1,100 @@
+{
+ "lot": "a1b-saber",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:15:25.146Z",
+ "results": [
+  {
+   "id": "C2b-saved",
+   "verdict": "RECORD",
+   "saw": {
+    "sw": "rgb(104, 152, 248)",
+    "real": "150+ rgb(104, 152, 248)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C2 Reset (D3359): 150 on the approved blue at once, kept, on his bell (150 shown), row open",
+   "verdict": "PASS",
+   "saw": {
+    "sw": "rgb(59, 130, 246)",
+    "real": "150+ rgb(59, 130, 246)",
+    "st": {
+     "open": "150",
+     "hue": {
+      "v": 217,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 68,
+      "min": 68,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "BODY"
+    },
+    "undo": {
+     "title": "Undo — adding a squadron",
+     "disabled": false
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C13b-149-reaches-142",
+   "verdict": "RECORD",
+   "saw": {
+    "hue142": {
+     "v": 30,
+     "min": 0,
+     "max": 359
+    },
+    "light142": {
+     "v": 55,
+     "min": 49,
+     "max": 88
+    },
+    "hue149": {
+     "v": 30,
+     "min": 0,
+     "max": 359
+    },
+    "light149": {
+     "v": 53,
+     "min": 53,
+     "max": 88
+    },
+    "sw142": "rgb(242, 140, 40)",
+    "sw149": "rgb(214, 140, 66)",
+    "equal": false
+   },
+   "pics": []
+  },
+  {
+   "id": "C13b-saved-near-142",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [],
+    "band": null,
+    "sw149": "rgb(214, 140, 66)",
+    "sw142": "rgb(242, 140, 40)"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

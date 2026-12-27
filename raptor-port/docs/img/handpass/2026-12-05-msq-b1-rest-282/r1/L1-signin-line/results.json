@@ -1,0 +1,662 @@
+{
+ "lot": "L1-signin-line",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:28:32.706Z",
+ "results": [
+  {
+   "id": "C01 note \"Merlin can sign in now\" (as today); Undo reads \"Undo — giving a sign-in\"; his row an admin",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Merlin can sign in now"
+    ],
+    "undo": {
+     "title": "Undo — giving a sign-in",
+     "disabled": false
+    },
+    "sub": "Merlinmerlin@mail · Admin · Pilot · CAT BAdminSign-in (defence mail)RoleMemberAdminMaster admin149Home squadron142NoneViewPlanOnly an admin of 142 can give access to 142.What each role allowsView and Plan give access to another squadron.MemberAdminViewPlanMaster adminEdit Schedule—✓—✓✓View-only SchedreadreadreadreadreadLogicread✓—✓✓Inputs✓1✓—✓✓Quals✓2✓—✓✓Leave War✓3✓—✓✓Tracker✓4✓—✓✓Admin—✓5—✓5✓✓ can change · read: can see, not change · — cannot openOwn inputs, and duties and commitments for others while the admin allows it. Sees everyone's.Own row only: not the callsign, Management or Scheduler tick.Bids for own leave. Sees everyone's leave.Everything but the flex settings.Only a master admin makes squadrons or master admins. Only a squadron's own admins or a master admin can give Plan of it or make its admins.SaveSuspendArchiveDeleteCancel"
+   },
+   "pics": []
+  },
+  {
+   "id": "C01 Kestrel (who gave it) gains no line about it",
+   "verdict": "PASS",
+   "saw": {
+    "lines": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C01 Osprey (another of 149) gains no line about it",
+   "verdict": "PASS",
+   "saw": {
+    "lines": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C01 Merlin's bell lit before he presses it, ONE unread line telling him he was made an admin, naming Kestrel (D2952, D2251)",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "lines": [
+     [
+      "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel",
+      true
+     ]
+    ]
+   },
+   "pics": [
+    "C01-merlin-bell-list.png"
+   ]
+  },
+  {
+   "id": "C01 RECORD (reading (c), the reading's case — shown to him): the line's exact words — D2952 quotes \"Made an admin · <who>\"",
+   "verdict": "RECORD",
+   "saw": {
+    "words": "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel"
+   },
+   "pics": [
+    "C01-merlin-bell-list.png"
+   ]
+  },
+  {
+   "id": "C01 one squadron: no Show row, no number, no column (D2624 \"with one squadron shown, no numbers, as today\")",
+   "verdict": "PASS",
+   "saw": {
+    "show": [],
+    "line": {
+     "id": "bell-line-nmx9hp4dk14dj",
+     "words": "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel",
+     "unread": true,
+     "top": 55,
+     "bottom": 106.8,
+     "inView": true,
+     "col": null,
+     "num": null,
+     "name": {
+      "left": 906,
+      "t": "Merlin"
+     },
+     "after": null,
+     "dot": {
+      "bg": "rgb(59, 198, 232)",
+      "w": 7
+     },
+     "ago": "now"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C01 a tap on his account line opens nothing — the page, the squadron and the windows as before; the line read (as today: an own-account tap)",
+   "verdict": "PASS",
+   "saw": {
+    "before": {
+     "page": "viewsched",
+     "picked": null,
+     "bellOpen": true,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "after": {
+     "page": "viewsched",
+     "picked": null,
+     "bellOpen": true,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "read": true,
+    "same": true
+   },
+   "pics": [
+    "C01-tap-account-line-0.png",
+    "C01-tap-account-line.png"
+   ]
+  },
+  {
+   "id": "C02 Osprey's bell: one line \"Made an admin of 149 · Kestrel\" (D2319's words, as today)",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Saved"
+    ],
+    "lines": [
+     "Osprey / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C02-osprey-bell-list.png"
+   ]
+  },
+  {
+   "id": "C02 two places that must agree (D2952 \"as a Role change tells him\"): C01's line and this one, letter for letter but for the name and day",
+   "verdict": "PASS",
+   "saw": {
+    "C01": "<who> / <day> / Made an admin of 149 · Kestrel",
+    "C02": "<who> / <day> / Made an admin of 149 · Kestrel"
+   },
+   "pics": []
+  },
+  {
+   "id": "C03 given a MEMBER sign-in: his bell dark and \"Nothing new\" (D2952 says \"as an admin\"; D2251 lists no \"given a sign-in\")",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Harrier can sign in now"
+    ],
+    "lit": false,
+    "lines": []
+   },
+   "pics": [
+    "C03-harrier-bell-member-list.png"
+   ]
+  },
+  {
+   "id": "C03 then made an admin by the Role box: exactly ONE line, the Role change's — never two",
+   "verdict": "PASS",
+   "saw": {
+    "lines": [
+     "Harrier / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C03-harrier-bell-admin-list.png"
+   ]
+  },
+  {
+   "id": "C04 the stranger's pass reads \"Waiting for an admin\" (as today)",
+   "verdict": "PASS",
+   "saw": {
+    "pass": "Waiting for an adminFalconInitialsFASeatWSOCATOCURequest sentAn admin approvesYou're on the scheduleSign outSigned in as falcon@mail"
+   },
+   "pics": []
+  },
+  {
+   "id": "C04 Kestrel's bell lit; its press goes to Admin → Users, \"Waiting for access\" (as today — the access request takes the press)",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "w": {
+     "page": "admin",
+     "picked": null,
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "Users22 waiting for access›"
+    },
+    "notes": [
+     "2 waiting for access to 149"
+    ],
+    "waitHead": "Waiting for access"
+   },
+   "pics": [
+    "C04-kestrel-presses-bell.png"
+   ]
+  },
+  {
+   "id": "C04 the note \"falcon@mail can sign in now\" (as today)",
+   "verdict": "PASS",
+   "saw": {
+    "note": [
+     "falcon@mail can sign in now"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C04 Falcon lands in the app (not on the pass), his bell lit with ONE unread line \"Made an admin …\", naming Kestrel (D2952: \"Built with the writers (… Approve a request)\")",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "lines": [
+     "Falcon / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C04-falcon-bell-list.png"
+   ]
+  },
+  {
+   "id": "C04 RECORD (reading (c)): the approval's line's exact words, beside C01's",
+   "verdict": "RECORD",
+   "saw": {
+    "C04": "Falcon / Sat 5 Dec / Made an admin of 149 · Kestrel",
+    "C01": "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel"
+   },
+   "pics": []
+  },
+  {
+   "id": "C04 the member twin (Gannet approved On the roster as a Member): bell dark, \"Nothing new\"",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "quokka@mail can sign in now"
+    ],
+    "lit": false,
+    "lines": []
+   },
+   "pics": [
+    "C04-gannet-bell-list.png"
+   ]
+  },
+  {
+   "id": "C05 Undo: the note \"Undid: giving a sign-in\"; Heron's row back to \"no sign-in\"",
+   "verdict": "PASS",
+   "saw": {
+    "undid": [
+     "Undid: giving a sign-in"
+    ],
+    "sub": "Heronno sign-in · WSO · CAT ASign-in (defence mail)RoleMemberAdminMaster admin149Home squadron142NoneViewPlanGive him a sign-in first to give access.What each role allowsView and Plan give access to another squadron.MemberAdminViewPlanMaster adminEdit Schedule—✓—✓✓View-only SchedreadreadreadreadreadLogicread✓—✓✓Inputs✓1✓—✓✓Quals✓2✓—✓✓Leave War✓3✓—✓✓Tracker✓4✓—✓✓Admin—✓5—✓5✓✓ can change · read: can see, not change · — cannot openOwn inputs, and duties and commitments for others while the admin allows it. Sees everyone's.Own row only: not the callsign, Management or Scheduler tick.Bids for own leave. Sees everyone's leave.Everything but the flex settings.Only a master admin makes squadrons or master admins. Only a squadron's own admins or a master admin can give Plan of it or make its admins.Give sign-inArchiveDeleteCancel"
+   },
+   "pics": []
+  },
+  {
+   "id": "C05 two places that agree: between Undo and Redo heron@mail meets the \"Request access\" card (he has no sign-in)",
+   "verdict": "PASS",
+   "saw": {
+    "card": true
+   },
+   "pics": [
+    "C05-heron-second-window-request-card.png"
+   ]
+  },
+  {
+   "id": "C05 after Redo: his sign-in back and his bell holds EXACTLY one line, unread (data-model §11 Notice: \"an Undo takes the step's line away by its verified replay\"; D2952)",
+   "verdict": "PASS",
+   "saw": {
+    "lines": [
+     [
+      "Heron / Sat 5 Dec / Made an admin of 149 · Kestrel",
+      true
+     ]
+    ]
+   },
+   "pics": [
+    "C05-heron-bell-list.png"
+   ]
+  },
+  {
+   "id": "C06 RECORD (reading (d), the reading's case — shown to him): Raven's bell after he read the line and Kestrel pressed Undo then Redo (between them Raven cannot sign in at all)",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [
+     [
+      "Raven / Sat 5 Dec / Made an admin of 149 · Kestrel",
+      "read"
+     ]
+    ],
+    "signedIn": true
+   },
+   "pics": [
+    "C06-raven-bell-after-redo-list.png"
+   ]
+  },
+  {
+   "id": "C06 RECORD (the other side — contract: \"writes the opposite line inside the restore where he had read it\"): Osprey's bell after reading \"Made an admin\" and Kestrel's Undo",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [
+     [
+      "Osprey / Sat 5 Dec / Made a member · Kestrel",
+      "unread"
+     ],
+     [
+      "Osprey / Sat 5 Dec / Made an admin of 149 · Kestrel",
+      "unread"
+     ]
+    ]
+   },
+   "pics": [
+    "C06-osprey-bell-after-undo-list.png"
+   ]
+  },
+  {
+   "id": "C07 Undo (\"Undo — giving access\"): the request waits again under \"Waiting for access\", Shrike's row has no sign-in (the contract's \"the request waits again\")",
+   "verdict": "PASS",
+   "saw": {
+    "ut": {
+     "title": "Undo — giving access",
+     "disabled": false
+    },
+    "waiting": true,
+    "sub": "Shrikeno sign-in · WSO · CAT CSign-in (defence mail)RoleMemberAdminMaster admin149Home squadron142NoneViewPlanGive him a sign-in first to give access.What each role allowsView and Plan give access to another squadron.MemberAdminViewPlanMaster adminEdit Schedule—✓—✓✓View-only SchedreadreadreadreadreadLogicread✓—✓✓Inputs✓1✓—✓✓Quals✓2✓—✓✓Leave War✓3✓—✓✓Tracker✓4✓—✓✓Admin—✓5—✓5✓✓ can change · read: can see, not change · — cannot openOwn inputs, and duties and commitments for others while the admin allows it. Sees everyone's.Own row only: not the callsign, Management or Scheduler tick.Bids for own leave. Sees everyone's leave.Everything but the flex settings.Only a master admin makes squadrons or master admins. Only a squadron's own admins or a master admin can give Plan of it or make its admins.Give sign-inArchiveDeleteCancel"
+   },
+   "pics": []
+  },
+  {
+   "id": "C07 RECORD: whether Kestrel's bell lights again for the request that waits again",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false
+   },
+   "pics": []
+  },
+  {
+   "id": "C07 RECORD: the card shrike@mail meets between Undo and Redo (a waiting request owes \"Waiting for an admin\")",
+   "verdict": "RECORD",
+   "saw": {
+    "card": "Waiting for an adminShrikeInitialsSHSeatWSOCATOCURequest sentAn admin approvesYou're on the scheduleSign outSigned in as shrike@mail"
+   },
+   "pics": [
+    "C07-shrike-between.png"
+   ]
+  },
+  {
+   "id": "C07 after Redo: the request gone, Shrike signs in, his bell holds exactly one line",
+   "verdict": "PASS",
+   "saw": {
+    "waiting2": false,
+    "lines": [
+     "Shrike / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C07-shrike-bell-list.png"
+   ]
+  },
+  {
+   "id": "C08 note \"Viper added — viper@mail can sign in now\"; Undo greyed with its tooltip (as today)",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "Viper added — viper@mail can sign in now"
+    ],
+    "undo": {
+     "title": "Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final.",
+     "disabled": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C08 RECORD (reading (b), the reading's case — shown to him; the other side C01, a man already on the roster: told): Viper's bell, added as an admin in one step",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "lines": []
+   },
+   "pics": [
+    "C08-viper-bell-list.png"
+   ]
+  },
+  {
+   "id": "C08 RECORD (reading (b)): the request door's New person as an Admin — his bell",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [
+     "Wombat added — talon@mail can sign in now"
+    ],
+    "lit": false,
+    "lines": []
+   },
+   "pics": [
+    "C08-wombat-bell-list.png"
+   ]
+  },
+  {
+   "id": "C09 Hunter (Plan of 149): the Role box will not make Condor an admin of 149 (D2730 Q8: \"only a squadron's own admins or a master admin make a man its admin, no Plan holder\")",
+   "verdict": "PASS",
+   "saw": {
+    "adminDisabled": true,
+    "present": true,
+    "why": "Only 149's own admins or a master admin can make an admin of 149. | Give him a sign-in first to give access."
+   },
+   "pics": [
+    "C09-hunter-condor-role.png"
+   ]
+  },
+  {
+   "id": "C09 RECORD: the words that say why, if any",
+   "verdict": "RECORD",
+   "saw": {
+    "adminDisabled": true,
+    "present": true,
+    "why": "Only 149's own admins or a master admin can make an admin of 149. | Give him a sign-in first to give access."
+   },
+   "pics": []
+  },
+  {
+   "id": "C09 Condor's line names 149 (his own squadron, not Saber's 142) and Saber",
+   "verdict": "PASS",
+   "saw": {
+    "words": "Condor / Sat 5 Dec / Made an admin of 149 · Saber"
+   },
+   "pics": [
+    "C09-condor-bell-list.png"
+   ]
+  },
+  {
+   "id": "C10 a Show row \"149 142\" (home first, D2730 Q1), both on",
+   "verdict": "PASS",
+   "saw": {
+    "order": [
+     "149",
+     "142"
+    ],
+    "show": [
+     {
+      "t": "149",
+      "on": true,
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)",
+      "left": 924.6,
+      "top": 221.3,
+      "w": 44
+     },
+     {
+      "t": "142",
+      "on": true,
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)",
+      "left": 974.6,
+      "top": 221.3,
+      "w": 44
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C10 his own account's lines wear no number (D2624 \"His own account's lines … still wear none\"; D2319)",
+   "verdict": "PASS",
+   "saw": {
+    "acct": [
+     {
+      "id": "bell-line-nmx9huuah102b",
+      "words": "Merlin / Sat 5 Dec / Given Plan of 142: full access to 142 · Saber",
+      "unread": true,
+      "top": 55,
+      "bottom": 106.8,
+      "inView": true,
+      "col": {
+       "left": 906,
+       "w": 31.1
+      },
+      "num": null,
+      "name": {
+       "left": 944.1,
+       "t": "Merlin"
+      },
+      "after": null,
+      "dot": {
+       "bg": "rgb(59, 198, 232)",
+       "w": 7
+      },
+      "ago": "now"
+     },
+     {
+      "id": "bell-line-nmx9hp4dk14dj",
+      "words": "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel",
+      "unread": false,
+      "top": 158.5,
+      "bottom": 210.3,
+      "inView": true,
+      "col": {
+       "left": 906,
+       "w": 31.1
+      },
+      "num": null,
+      "name": {
+       "left": 944.1,
+       "t": "Merlin"
+      },
+      "after": null,
+      "dot": {
+       "bg": "rgba(0, 0, 0, 0)",
+       "w": 7
+      },
+      "ago": "4 min"
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C10 RECORD (the contract draws no column in a list of own-account lines only — unsourced in his words): is a column kept, and where do the names start",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [
+     {
+      "w": "Merlin / Sat 5 Dec / Given Plan of 142: full access to 142 · Saber",
+      "col": {
+       "left": 906,
+       "w": 31.1
+      },
+      "nameLeft": 944.1
+     },
+     {
+      "w": "Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel",
+      "col": {
+       "left": 906,
+       "w": 31.1
+      },
+      "nameLeft": 944.1
+     },
+     {
+      "w": "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel",
+      "col": {
+       "left": 906,
+       "w": 31.1
+      },
+      "nameLeft": 944.1
+     }
+    ]
+   },
+   "pics": [
+    "C10-merlin-bell-list.png"
+   ]
+  },
+  {
+   "id": "C11 no control moves Kestrel's sign-in to Numbat: \"ad9\" still signs in as Kestrel (D2266)",
+   "verdict": "PASS",
+   "saw": {
+    "notes": [
+     "ad9 already has an account"
+    ],
+    "me": "Kestrel · Admin"
+   },
+   "pics": []
+  },
+  {
+   "id": "C11 RECORD: what the row said when a sign-in another man holds was typed (reading (a): a true re-link has no door on screen — not walkable)",
+   "verdict": "RECORD",
+   "saw": {
+    "notes": [
+     "ad9 already has an account"
+    ]
+   },
+   "pics": [
+    "C11-numbat-typed-ad9.png"
+   ]
+  },
+  {
+   "id": "C13 after a double press on Give sign-in: one line on his bell — never two (D2952, told once)",
+   "verdict": "PASS",
+   "saw": {
+    "lines": [
+     "Dingo / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C13-dingo-bell-list.png"
+   ]
+  },
+  {
+   "id": "C14 RECORD (D2251: \"a suspended man reads it once enabled again\"): the lines and their order when he first signs in",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [
+     "Possum / Sat 5 Dec / Enabled · Kestrel",
+     "Possum / Sat 5 Dec / Suspended · Kestrel",
+     "Possum / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C14-possum-bell-list.png"
+   ]
+  },
+  {
+   "id": "C15 on a no-sign-in row \"Master admin\" is greyed (as today)",
+   "verdict": "PASS",
+   "saw": {
+    "o2": {
+     "present": true,
+     "disabled": true,
+     "label": "Master admin"
+    },
+    "other": {
+     "present": false,
+     "disabled": null
+    }
+   },
+   "pics": [
+    "C15-bilby-role-box.png"
+   ]
+  },
+  {
+   "id": "C12 phone: one unread \"Made an admin\" line; the panel spans the screen (inside its 8px gutter, as today); no words cut or off the screen",
+   "verdict": "PASS",
+   "saw": {
+    "fit": {
+     "listLeft": 8,
+     "listRight": 394,
+     "vw": 402,
+     "cut": []
+    },
+    "lines": [
+     "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C12-phone-merlin-bell-list.png"
+   ]
+  },
+  {
+   "id": "C12 phone: the request door's line on Falcon's bell",
+   "verdict": "PASS",
+   "saw": {
+    "lines": [
+     "Falcon / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "C12-phone-falcon-bell-list.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

@@ -278,9 +278,11 @@ describe('D2391 — the take-back lines say plainly what changed', () => {
     expect(due().length).toBe(1)
     expect(noticeWords(due()[0]!).name).toBe('You\'re SANS from Thu 16 Jul.')
   })
-  it('E, another outcome', () => {
+  /* (the other outcome was "none" until his D3164 refused a posting with no choice: Overseas Sqn now — its date still to
+     come, so nothing runs; only the SANS posting is gone) */
+  it('E, another outcome (Overseas Sqn)', () => {
     filed()
-    expect(postOut('rocky', FRI, 'none')).toBe(true); raptorNotify()
+    expect(postOut('rocky', FRI, 'overseas')).toBe(true); raptorNotify()
     expect(noticeWords(backs()[0]!)).toEqual({ name: 'You\'re no longer posted out as SANS.', day: '· Saber', who: '',
       what: 'The SANS availability you filed for Fri 17, Sat 18 Jul is hidden while you\'re not SANS those days.' })
   })

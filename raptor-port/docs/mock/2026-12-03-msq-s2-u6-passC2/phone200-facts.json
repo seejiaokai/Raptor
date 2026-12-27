@@ -1,0 +1,153 @@
+{
+ "size": "phone200",
+ "window": {
+  "w": 201,
+  "h": 437,
+  "dpr": 6,
+  "phone": true
+ },
+ "world": {
+  "heads": [
+   "Waiting for access",
+   "People · 59",
+   "▾ Outgoing · 1",
+   "▾ Incoming · 1",
+   "▾ From other squadrons · 1"
+  ],
+  "row": [
+   "People59",
+   "Outgoing1",
+   "Incoming1",
+   "Others1"
+  ],
+  "look": "two-bare"
+ },
+ "font": {
+  "family": "Inter Tight, sans-serif",
+  "set": 271.75,
+  "drawn": [
+   "Arial",
+   "Helvetica"
+  ]
+ },
+ "rest": {
+  "phone": true,
+  "y": 0,
+  "max": 10449,
+  "barFoot": 49,
+  "barVar": 49,
+  "part": {
+   "top": 135,
+   "bottom": 241,
+   "h": 106,
+   "left": 37,
+   "right": 164,
+   "position": "sticky"
+  },
+  "partBelowBar": 86,
+  "fill": {
+   "top": 119,
+   "bottom": 249
+  },
+  "stuck": false,
+  "hairline": null,
+  "head": {
+   "top": 68,
+   "bottom": 119
+  },
+  "pad": 176,
+  "padRule": "calc(var(--topbar-h, 0px) + 127px)"
+ },
+ "rest-head": {
+  "bad": [],
+  "back": true
+ },
+ "rest-fill-vs-head": {
+  "fillTop": 119,
+  "headFoot": 119,
+  "over": 0
+ },
+ "mid": {
+  "phone": true,
+  "y": 5225,
+  "max": 10449,
+  "barFoot": 49,
+  "barVar": 49,
+  "part": {
+   "top": 59,
+   "bottom": 165,
+   "h": 106,
+   "left": 37,
+   "right": 164,
+   "position": "sticky"
+  },
+  "partBelowBar": 10,
+  "fill": {
+   "top": 43,
+   "bottom": 175
+  },
+  "stuck": true,
+  "hairline": {
+   "top": 175,
+   "h": 1
+  },
+  "head": {
+   "top": -5157,
+   "bottom": -5106
+  },
+  "pad": 176,
+  "padRule": "calc(var(--topbar-h, 0px) + 127px)"
+ },
+ "mid-band": {
+  "foot": 176,
+  "height": 127,
+  "padLessBar": 127
+ },
+ "mid-leak": {
+  "points": 889,
+  "bad": [],
+  "nBad": 0
+ },
+ "filter-mid": {
+  "top": 101,
+  "bottom": 429,
+  "h": 328,
+  "scrolls": true,
+  "inner": 515,
+  "foot": 437,
+  "clearOff": 8,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 416
+ },
+ "filter-mid-leak": {
+  "points": 889,
+  "bad": [],
+  "nBad": 0
+ },
+ "filter-top": {
+  "top": 177,
+  "bottom": 429,
+  "h": 252,
+  "scrolls": true,
+  "inner": 515,
+  "foot": 437,
+  "clearOff": 8,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 416
+ },
+ "filter-top-scrolled": {
+  "top": 101,
+  "bottom": 429,
+  "h": 328,
+  "scrolls": true,
+  "inner": 515,
+  "foot": 437,
+  "clearOff": 8,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 416
+ },
+ "errors": []
+}

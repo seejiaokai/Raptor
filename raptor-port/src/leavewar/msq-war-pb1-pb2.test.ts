@@ -5,11 +5,12 @@
    - PB1: the posting take-back (Kestrel's "Undo post out") strikes the line of an admin holding Plan of 149, as it does a
      149 admin's — it read the reader's home alone;
    - PB2: the "off the manpower" line, which each admin's bell works out from the postings, is worked out for a Plan holder
-     too — the loaded war's from its postings, another squadron's from its stored ones.
+     too — the loaded war's from its postings, another squadron's from its stored ones. Since his D3164 (3 Dec 26) no door
+     makes such a posting; one already stored is practice data (D56) the bell still reads, so PB2 writes it with the store.
    No repro file: written here red first (red on e89c7833a, before helper "war"'s A5 change). The world:
    test-support/msq-world.ts — Wed 15 Jul 26; Hunter (142's admin, person `prowler`) given Plan of 149 by Saber. */
 import { describe, expect, it, vi } from 'vitest'
-import { worldUnit } from './state/store'
+import { setPostOut, worldUnit } from './state/store'
 import { postOut, undoPostOut } from './sync'
 import { setGrant, unitsLoad } from '../state/units'
 import { NOTICES, noticesFor } from '../state/notices'
@@ -45,7 +46,7 @@ describe('PB2 — the "off the manpower" line reaches a Plan holder', () => {
   it('a 149 posting with nothing to run, its date come: Hunter (Plan of 149, 142 loaded) has the line; a 142 member not', () => {
     planOf149()
     signInAs('kestrel')
-    expect(postOut(PID.osprey, '2026-07-16', 'none')).toBe(true)
+    expect(setPostOut(PID.osprey, '2026-07-16', 'none'), 'a posting stored with no choice — practice data (D56); the door refuses a new one (D3164)').toBe(true)
     vi.setSystemTime(new Date(2026, 6, 16, 9, 0, 0)); unitsLoad()
     signInAs('hunter')
     expect(worldUnit(), '142’s war loaded').toBe('u142')
@@ -57,7 +58,7 @@ describe('PB2 — the "off the manpower" line reaches a Plan holder', () => {
   it('the loaded war’s own posting: Hunter (Plan of 149) has the line while 149 is the war loaded', () => {
     planOf149()
     signInAs('kestrel')
-    expect(postOut(PID.osprey, '2026-07-16', 'none')).toBe(true)
+    expect(setPostOut(PID.osprey, '2026-07-16', 'none'), 'stored with no choice — practice data (D56, D3164)').toBe(true)
     vi.setSystemTime(new Date(2026, 6, 16, 9, 0, 0)); unitsLoad()
     signInAs('kestrel')
     expect(noticesFor(PID.hunter).some(n => n.id === `po:${PID.osprey}:2026-07-16`)).toBe(true)

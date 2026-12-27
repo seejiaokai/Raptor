@@ -1,0 +1,48 @@
+{
+ "lot": "judge-drawd",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:50:39.705Z",
+ "results": [
+  {
+   "id": "draw d: Saber, three on, unread",
+   "verdict": "RECORD",
+   "saw": {
+    "g": [
+     "Saved"
+    ],
+    "sab": true,
+    "lines": [
+     "142|Duty / Wed 9 Dec / You were added · Hunter||U",
+     "149|Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel|142|U"
+    ],
+    "show": [
+     "142:rgb(242, 140, 40)",
+     "149:rgb(212, 175, 55)",
+     "150:rgb(59, 130, 246)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "draw d: one line read",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [
+     "142|Duty / Wed 9 Dec / You were added · Hunter|r",
+     "149|Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel|U"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

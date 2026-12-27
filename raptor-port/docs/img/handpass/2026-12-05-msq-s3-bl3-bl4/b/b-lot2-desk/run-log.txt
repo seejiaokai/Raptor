@@ -1,0 +1,38 @@
+a283-b-lot2 v3 · lot b-lot2-desk · base http://localhost:4762 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\b\b-lot2-desk · 2026-12-05T03:09:46.877Z
+  signed in ad 
+  [PASS] world: 150 made (first admin Kestrel · 149), Hunter Plan 149 + View 150, Ranger View 149 + 150 — read back :: {"menu":["142","149","150"],"lines":{"Hunter":"Access to 149: plan|Access to 150: view","Ranger":"Access to 149: view|Access to 150: view"}}
+  signed in us9 
+  signed in ad 
+  [PASS] W21 set-up: Saber adds Mako (142, sign-in mk, Admin) and switches "Master admin" on for him :: {"add":["Mako added — mk can sign in now"],"made":["Saved"],"mRole":"master"}
+  signed in us 
+  ranger picked 150 true ["Report sent — thank you"]
+  signed in ad 
+  [PASS] W16/A-S16 Saber, on 142 having never had 150 in view: Help lists 150's report (NEW) with 149's; bell lit before, out after :: {"home":"142","lit":true,"list":{"count":"2 reports, newest first.","rows":[["150","NEW","5/12 11:10 · Ranger","R1 Ranger from 150 in view"],["149","","5/12 11:10 · Osprey","R0 Osprey before Mako is master"]]},"after":false}
+  signed in ad 
+  signed in ad 
+  [PASS] W15/F-S16 "seen" kept: bell out after a reload, on another page and at a new sign-in; the list still there, no NEW :: {"signInAskedAfterReload":true,"litAfterReload":false,"listAfterReload":{"count":"2 reports, newest first.","rows":[["150","","5/12 11:10 · Ranger","R1 Ranger from 150 in view"],["149","","5/12 11:10 · Osprey","R0 Osprey before Mako is master"]]},"litOtherPage":false,"litNewSignIn":false}
+  signed in mk 
+  [PASS] W15/F-S15 Mako (made a master admin): a report still rings him after Saber's look (the bell's press: "N new bug report", Help); R1 NEW to him; no report ring after his look :: {"k1":{"lit":true,"bug":true,"said":["2 new bug reports"],"page":"help","list":{"count":"2 reports, newest first.","rows":[["150","NEW","5/12 11:10 · Ranger","R1 Ranger from 150 in view"],["149","NEW","5/12 11:10 · Osprey","R0 Osprey before Mako is master"]]}},"after":{"lit":true,"bug":false,"said":[],"page":"help"}}
+  [RECORD] W21/F-S24 RECORD: R0, filed before Mako was made a master admin — is it new to him? :: {"said":["2 new bug reports"],"r0":["149","NEW","5/12 11:10 · Osprey","R0 Osprey before Mako is master"]}
+  signed in ad 
+  [PASS] W15/F-S15 Saber at his next sign-in: his bell stays out (nothing new since his look) :: {"lit":false}
+  signed in us 
+  signed in mk 
+  [PASS] W15/A-S13 Mako looks first this time (by the bell): "1 new bug report", only R2 NEW; no report ring after :: {"k2":{"lit":true,"bug":true,"said":["1 new bug report"],"page":"help","list":{"count":"3 reports, newest first.","rows":[["142","NEW","5/12 11:10 · Ranger","R2 Ranger from 142"],["150","","5/12 11:10 · Ranger","R1 Ranger from 150 in view"],["149","","5/12 11:10 · Osprey","R0 Osprey before Mako is master"]]}},"after":{"lit":true,"bug":false,"said":[],"page":"help"}}
+  signed in ad 
+  [PASS] W15/A-S14 the later report rings Saber although Mako looked first; his look at R0/R1 did not cover R2; all three listed newest first (142, 150, 149), "3 reports, newest first." :: {"lit":true,"list":{"count":"3 reports, newest first.","rows":[["142","NEW","5/12 11:10 · Ranger","R2 Ranger from 142"],["150","","5/12 11:10 · Ranger","R1 Ranger from 150 in view"],["149","","5/12 11:10 · Osprey","R0 Osprey before Mako is master"]]}}
+  [PASS] F-S30 Help already open: Saber's own new report appears at the top at once, wearing "149", without a reload :: {"pk":true,"pageAfterPick":"help","notes":["Report sent — thank you"],"top":{"id":"bmx9u5gw1faboqc","num":{"t":"149","color":"rgb(182, 192, 203)","bg":"rgba(255, 255, 255, 0.08)","left":457,"top":488,"right":488},"cat":"Display & layout","catTop":485,"isNew":false,"when":"5/12 11:11 · Saber","text":"R3 Saber himself from 149","textLen":25,"left":445,"right":1091,"buttons":0},"mine":null,"litOnHelp
+  [RECORD] W21/F-S25 + F-S30 RECORD: Saber's own report — his bell while he stays on Help, after he leaves it, after Help again; "Your reports" for him (a master admin) :: {"litOnHelp":true,"litAfterLeaving":true,"litAfterHelpAgain":false,"yourReportsShown":false,"headings":["Help","Report a problem","Bug reports"]}
+  signed in mk 
+  [PASS] W21/F-S25 the other master admin is rung for a report a master admin filed; it lists Saber with 149 :: {"lit":true,"bug":true,"said":["1 new bug report"],"page":"help","list":{"count":"4 reports, newest first.","rows":[["149","NEW","5/12 11:11 · Saber","R3 Saber himself from 149"],["142","","5/12 11:10 · Ranger","R2 Ranger from 142"],["150","","5/12 11:10 · Ranger","R1 Ranger from 150 in view"],["149","","5/12 11:10 · Osprey","R0 Osprey before Mako is master"]]}}
+  signed in ad 
+  signed in us9 
+  signed in mk 
+  [PASS] W21/F-S24/A-S20 switched off (Role back to Admin): Mako has no Bug reports list and no report ring :: {"role":"admin","off":["Saved"],"ring":{"lit":true,"bug":false,"said":[],"page":"viewsched"},"admin":null,"headings":["Help","Report a problem"]}
+  [RECORD] W21 RECORD: what Mako, no longer a master admin, sees of reports — "Your reports"? :: {"mine":null,"headings":["Help","Report a problem"]}
+  signed in ad 
+  signed in mk 
+  [PASS] W21/F-S24 switched on again: his earlier looks kept — only R4 (filed while he was not one) is NEW; R0–R3 not NEW :: {"lit":true,"bug":true,"said":["1 new bug report"],"page":"help","list":{"count":"5 reports, newest first.","rows":[["149","NEW","5/12 11:11 · Osprey","R4 Osprey while Mako is not master"],["149","","5/12 11:11 · Saber","R3 Saber himself from 149"],["142","","5/12 11:10 · Ranger","R2 Ranger from 142"],["150","","5/12 11:10 · Ranger","R1 Ranger from 150 in view"],["149","","5/12 11:10 · Osprey","R0
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+b-lot2-desk: 13 PASS · 0 FAIL · 3 RECORD · 0 NOT WALKED

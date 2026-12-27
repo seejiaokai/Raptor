@@ -1,0 +1,119 @@
+// @vitest-environment jsdom
+/* Seat C's probes (read 21, chat 599): orders of presses the random test does not make. Not for keeping. */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import * as core from '../tracker/app/core.js'
+import * as FMT from '../tracker/app/fileFormat.js'
+import { setStorageImpl, setSaveHealth } from '../tracker/storage.js'
+import { setPeople, setGonePeople, getGonePeople } from '../tracker/people.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+import { wireRows } from '../state/persist'
+const C: any = core, F: any = FMT
+let board: HTMLDivElement
+const tick = () => new Promise(r => setTimeout(r, 0))
+const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
+const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
+const raw = (k: string) => C.storedRecordForTests(k)
+const listOf = async (c: string, s: string) => JSON.parse((await raw(`v3:${c}:${s}:roster`)) || '[]')
+const namesOn = async (c: string, s: string) => (await listOf(c, s)).map((r: any) => r.name).sort()
+async function addMember(pid: string) { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose({ pick: pid }); await p; await settle() }
+async function newCourse(name: string, ...on: string[]) { const p = C.addCourse(); await until(() => C.dlg); C.dlgClose(name); await p; await settle(); for (const x of on) await addMember(x); return C.course as string }
+const idOf = (pid: string) => C.roster.find((r: any) => r.pid === pid).id
+const allDone = () => { const all: any = {}; C.SYL.forEach((e: any) => { all[e.id] = { g: 'dco', f: 0, d: '2026-11-03' } }); return all }
+async function finish(pid: string) { const id = idOf(pid), all = allDone(); C.marks[id] = all; await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${id}`, JSON.stringify(all)); await tick() }
+async function chart(s: string) { await C.switchSyllabus(s); await settle(); expect(C.curSylId()).toBe(s) }
+const otherChart = (s: string) => C.orderedSylIds().find((x: string) => x !== s) as string
+const del = async (...m: string[]) => { setGonePeople([...getGonePeople(), ...m]); await settle() }
+const restart = async () => { C.resetInitForTests(); await C.init(); await settle() }
+async function yes(go: () => Promise<any>, answer: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(answer); await p; await settle() }
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file
+const backup = async () => JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-26T00:00:00Z', charts: await C.collectCharts([C.curSylId()], {}), students: await C.collectStudents() })))
+async function imp(file: any, how: any = true, newName = '') {
+  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(file) })
+  const said: string[] = []
+  try {
+    let over = false; const p = C.importClick().then(() => { over = true })
+    while (!over) { await until(() => C.dlg || over); if (over) break
+      const m = String(C.dlg.msg); said.push(m)
+      if (/already exists/.test(m)) C.dlgClose(how); else if (/^Name for/.test(m)) C.dlgClose(newName); else C.dlgClose(true)
+      await tick() }
+    await p
+  } finally { delete (window as any).__pickOpenForTests }
+  await settle(); return said
+}
+const people = (extra: any[] = []) => [...Array.from({ length: 30 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })), ...extra]
+beforeAll(async () => {
+  const wb = new Whiteboard(); wireRows(wb); setStorageImpl(trackerTarget(wb))
+  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  setPeople(people() as any)
+  await C.init(); await settle()
+})
+afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
+
+describe('seat C probes', () => {
+  it('P1 — a course is deleted, two of its men are deleted, the backup from before comes in: the finished one is on it with his marks, the other is not', async () => {
+    const c = await newCourse('P ONE', 'p0', 'p1', 'p2'), s = C.curSylId(); await finish('p0'); const a = idOf('p0'), was = await raw(`v3:${c}:${s}:m:${a}`)
+    const file = await backup()
+    await newCourse('P ONE KEEP'); await C.switchCourse(c); await settle(); await yes(() => C.delCourse())
+    expect(C.COURSES.some((e: any) => e.id === c), 'deleted').toBe(false)
+    await del('p0', 'p1')
+    expect(await namesOn(c, s), 'the deleted course, tested while away').toEqual(['MAN0', 'MAN2'])
+    const said = await imp(file)
+    console.log('P1 said', said.map(x => x.slice(0, 70)))
+    console.log('P1 courses', JSON.stringify(C.COURSES), 'del', JSON.stringify(C.DELCOURSES))
+    const cs = C.COURSES.filter((e: any) => e.name.startsWith('P ONE')), ids = cs.map((e: any) => e.id)
+    for (const id of ids) console.log('P1 list', id, await namesOn(id, s))
+    expect(await namesOn(c, s)).toEqual(['MAN0', 'MAN2'])
+    expect(await raw(`v3:${c}:${s}:m:${a}`)).toEqual(was)
+    await restart(); expect(await namesOn(c, s)).toEqual(['MAN0', 'MAN2'])
+    if (C.DELCOURSES.some((e: any) => e.id === c)) { await C.restoreCourse(c); await settle(); console.log('P1 after restore', JSON.stringify(C.COURSES.map((e: any) => e.name))) }
+  })
+
+  it('P2 — the finished man stays; a new man is given his callsign and is picked in + Add on that course: what the app says', async () => {
+    const c = await newCourse('P TWO', 'p3', 'p4'), s = C.curSylId(); await finish('p3'); await del('p3')
+    expect(await namesOn(c, s)).toEqual(['MAN3', 'MAN4'])
+    setPeople(people([{ id: 'n3', cs: 'MAN3', seat: 'FCP', q: 'OCU', sxo: false }]).filter(p => p.id !== 'p3') as any); await settle()
+    const p = C.addStudent(); await until(() => C.dlg); C.dlgClose({ pick: 'n3' }); await until(() => C.dlg); const msg = String(C.dlg.msg); C.dlgClose(true); await p; await settle()
+    console.log('P2 alert:', msg)
+    expect((await listOf(c, s)).map((r: any) => r.pid)).toContain('n3')
+  })
+
+  it('P3 — a man with events to do is deleted and leaves; a new man takes his callsign and is added; the backup from before then comes in: the living take the file’s marks', async () => {
+    const c = await newCourse('P THREE', 'p5', 'p6'), s = C.curSylId(), file = await backup(); await del('p5')
+    expect(await namesOn(c, s)).toEqual(['MAN6'])
+    setPeople(people([{ id: 'n5', cs: 'MAN5', seat: 'FCP', q: 'OCU', sxo: false }]).filter(p => p.id !== 'p5') as any); await settle()
+    await addMember('n5'); expect(await namesOn(c, s)).toEqual(['MAN5', 'MAN6'])
+    await finish('p6'); const said = await imp(file)
+    console.log('P3 said', said.map(x => x.slice(0, 200)))
+    expect(said.some(m => /could not be brought in/.test(m)), 'the import of the students is not refused').toBe(false)
+  })
+
+  it('P4 — finished on one chart and marked; the same file twice with "Add as new", then a restart: he is on neither new chart with events to do, and still on his own', async () => {
+    const c = await newCourse('P FOUR', 'p7', 'p8'), s = C.curSylId(), file = await backup(); await finish('p7'); await del('p7')
+    await imp(file, '__alt__', 'P4 A'); await imp(file, '__alt__', 'P4 B'); await restart()
+    expect(await namesOn(c, s)).toEqual(['MAN7', 'MAN8'])
+    expect(await namesOn(c, C.sylIdOf('P4 A'))).toEqual(['MAN8']); expect(await namesOn(c, C.sylIdOf('P4 B'))).toEqual(['MAN8'])
+  })
+
+  it('P5 — he is on two charts, both finished, deleted and marked on both; an older backup (events to do on both) comes in "Replace it": both places and both records stand', async () => {
+    const c = await newCourse('P FIVE', 'p9', 'p10'), s = C.curSylId(), y = otherChart(s)
+    await chart(y); await addMember('p9'); await addMember('p10'); await chart(s); const file = await backup()
+    await finish('p9'); await chart(y); await finish('p9'); const a = idOf('p9'); await chart(s)
+    const was = [await raw(`v3:${c}:${s}:m:${a}`), await raw(`v3:${c}:${y}:m:${a}`)]
+    await del('p9'); await imp(file); await restart()
+    expect(await namesOn(c, s)).toEqual(['MAN10', 'MAN9']); expect(await namesOn(c, y)).toEqual(['MAN10', 'MAN9'])
+    expect([await raw(`v3:${c}:${s}:m:${a}`), await raw(`v3:${c}:${y}:m:${a}`)]).toEqual(was)
+  })
+
+  it('P6 — a new, empty chart with a student on it; he is deleted; the chart is then drawn (an event added, Save changes) and the app restarts: he is not on it with everything to do', async () => {
+    const c = await newCourse('P SIX'); await yes(() => C.addSyl(), 'EMPTY 6'); const s = C.curSylId()
+    expect(C.SYL.length, 'the premise: the new chart has no event').toBe(0)
+    await addMember('p11'); await addMember('p12'); expect(await namesOn(c, s)).toEqual(['MAN11', 'MAN12'])
+    await del('p11')
+    console.log('P6 after the delete', JSON.stringify(await listOf(c, s)))
+    const arr: any[] = [{ id: 'ZZ-6', type: 'sim', seq: 1, prereqs: [], phase: 'P' }]
+    const err = await C.saveSylText(JSON.stringify(arr)); console.log('P6 save', err); await C.persistSyl(); await settle(); await restart()
+    console.log('P6 chart', JSON.stringify(C.SYL), JSON.stringify(await listOf(c, s)))
+    expect(await namesOn(c, s)).toEqual(['MAN12'])
+  })
+})

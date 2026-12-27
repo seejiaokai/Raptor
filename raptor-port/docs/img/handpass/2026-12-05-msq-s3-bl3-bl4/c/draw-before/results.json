@@ -1,0 +1,258 @@
+{
+ "lot": "draw-before",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-05T03:22:51.120Z",
+ "results": [
+  {
+   "id": "draw e11b-d-chosen: the PLANNED BY box chosen reads \"Hunter · 142\" (the build's own words, signed for real)",
+   "verdict": "FAIL",
+   "saw": {
+    "day": "0",
+    "offered": [
+     "— name —",
+     "Kestrel",
+     "Hunter",
+     "Saber"
+    ],
+    "picked": "— name —",
+    "head": null,
+    "chose": true,
+    "oilListOpened": false,
+    "closedBox": {
+     "v": "Hunter",
+     "cls": "sgn on sch"
+    }
+   },
+   "pics": [
+    "draw/e11b-d-chosen-build.png"
+   ]
+  },
+  {
+   "id": "draw m6-p-plannedby-chosen: the PLANNED BY box chosen reads \"Hunter · 142\" (the build's own words, signed for real)",
+   "verdict": "FAIL",
+   "saw": {
+    "day": "0",
+    "offered": [
+     "— name —",
+     "Kestrel",
+     "Hunter",
+     "Saber"
+    ],
+    "picked": "— name —",
+    "head": null,
+    "chose": true,
+    "oilListOpened": false,
+    "closedBox": {
+     "v": "Hunter",
+     "cls": "sgn on sch"
+    }
+   },
+   "pics": [
+    "draw/m6-p-plannedby-chosen-build.png"
+   ]
+  },
+  {
+   "id": "draw t4-desk-edit-drawn: 149's Monday published; its Signed line names \"Saber · 142\"",
+   "verdict": "FAIL",
+   "saw": {
+    "signed": [
+     [
+      "cur",
+      "Kestrel",
+      true
+     ],
+     [
+      "sked",
+      "Kestrel",
+      true
+     ],
+     [
+      "plan",
+      "Saber · 142",
+      true
+     ],
+     [
+      "appr",
+      "Kestrel",
+      true
+     ]
+    ],
+    "line": [
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDSaberAPPROVEDKestrel"
+    ],
+    "at": {
+     "line": {
+      "x": 21,
+      "y": 285,
+      "w": 550,
+      "h": 27
+     },
+     "names": [
+      {
+       "t": "CUR CKKestrel",
+       "x": 154,
+       "y": 290,
+       "w": 78,
+       "h": 14
+      },
+      {
+       "t": "SKED CKKestrel",
+       "x": 242,
+       "y": 290,
+       "w": 84,
+       "h": 14
+      },
+      {
+       "t": "PLANNEDSaber",
+       "x": 336,
+       "y": 290,
+       "w": 82,
+       "h": 14
+      },
+      {
+       "t": "APPROVEDKestrel",
+       "x": 428,
+       "y": 290,
+       "w": 95,
+       "h": 14
+      }
+     ]
+    }
+   },
+   "pics": [
+    "draw/t4-desk-edit-drawn-build.png"
+   ]
+  },
+  {
+   "id": "draw t2-phone-view-drawn: 149's Monday published; its Signed line names \"Saber · 142\"",
+   "verdict": "FAIL",
+   "saw": {
+    "signed": [
+     [
+      "cur",
+      "Kestrel",
+      true
+     ],
+     [
+      "sked",
+      "Kestrel",
+      true
+     ],
+     [
+      "plan",
+      "Saber · 142",
+      true
+     ],
+     [
+      "appr",
+      "Kestrel",
+      true
+     ]
+    ],
+    "line": [
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDSaberAPPROVEDKestrel"
+    ],
+    "at": {
+     "line": {
+      "x": 1,
+      "y": 210,
+      "w": 376,
+      "h": 27
+     },
+     "names": [
+      {
+       "t": "CUR CKKestrel",
+       "x": 128,
+       "y": 215,
+       "w": 37,
+       "h": 14
+      },
+      {
+       "t": "SKED CKKestrel",
+       "x": 172,
+       "y": 215,
+       "w": 37,
+       "h": 14
+      },
+      {
+       "t": "PLANNEDSaber",
+       "x": 216,
+       "y": 215,
+       "w": 30,
+       "h": 14
+      },
+      {
+       "t": "APPROVEDKestrel",
+       "x": 253,
+       "y": 215,
+       "w": 37,
+       "h": 14
+      }
+     ]
+    }
+   },
+   "pics": [
+    "draw/t2-phone-view-drawn-build.png"
+   ]
+  },
+  {
+   "id": "the build's cuts and their places",
+   "verdict": "RECORD",
+   "saw": {
+    "e8-d-badge-r": {
+     "x": 1086,
+     "y": 0,
+     "width": 444,
+     "height": 74
+    },
+    "e8b-d-badge-149": {
+     "x": 966,
+     "y": 0,
+     "width": 564,
+     "height": 74
+    },
+    "e8-p-menu-r": {
+     "x": 2,
+     "y": 174,
+     "width": 335,
+     "height": 124
+    },
+    "e11b-d-chosen": {
+     "x": 0,
+     "y": 309,
+     "width": 706,
+     "height": 67
+    },
+    "m6-p-plannedby-chosen": {
+     "x": 0,
+     "y": 210,
+     "width": 402,
+     "height": 168
+    },
+    "t4-desk-edit-drawn": [
+     20,
+     212,
+     572,
+     318
+    ],
+    "t2-phone-view-drawn": [
+     0,
+     120,
+     402,
+     250
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

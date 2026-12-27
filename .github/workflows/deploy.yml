@@ -292,10 +292,14 @@ jobs:
   # Type-check + bundle and the 728-assertion parity suite. Under a minute; the
   # test jobs run beside it. On a push to main it still uploads the Pages bundle
   # the switched-off `deploy` job would publish — nothing reads it today.
+  # LONG PARTS FIRST (his D4632, 27 Dec 26): GitHub runs about 20 of our jobs at once, and there are more; in run 52067014252
+  # three unit parts of 12 to 13 minutes waited 2 to 5 for a machine while jobs of 4 to 8 minutes had one. So the unit parts
+  # start at once, and `build`, `geometry` and `tracker` wait for the code check (about 2 minutes), then run whatever it said:
+  # `!cancelled()`, since without it a red or skipped code check (it is skipped on every run of main) would skip them too.
   build:
-    needs: changes
+    needs: [changes, code-check]
     if: >-
-      needs.changes.outputs.code == 'true' && (
+      !cancelled() && needs.changes.outputs.code == 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
@@ -393,8 +397,10 @@ jobs:
       || github.actor != github.repository_owner
       || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
     runs-on: ubuntu-latest
-    # a time limit (see build's note): each part 3 to 6 minutes, 7.5 at most
-    timeout-minutes: 20
+    # a time limit (see build's note): each raptor part was 13 to 20 minutes in six (25 Dec 26), so about 10 to 15 in eight;
+    # 30, not 20, since 27 Dec 26: with the day count in, two parts were cut at 20 with every test passed (run 52062614216);
+    # one file alone, src/ui/histjump.test.tsx, takes 10 to 14 minutes
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -402,18 +408,25 @@ jobs:
           # four shards since 13 Oct 26 (D822): one runner took 17 to 19 minutes for 473 files; six since 20 Oct 26
           # (D1089): the four ran 3 to 6 1/2 minutes of tests each, the slowest of the run's test legs; split by time, not
           # by a hash of the path, since 21 Oct 26 (see the header) — both projects
+          # raptor in EIGHT since 25 Dec 26: the multi-squadron guard's own tests had brought the six to 13 to 20 minutes,
+          # and on slow machines a share was cut at the 20 below with every test passed (runs 51662793620, 51666938937,
+          # 51719703703)
           - project: raptor
-            shard: 1/6
+            shard: 1/8
           - project: raptor
-            shard: 2/6
+            shard: 2/8
           - project: raptor
-            shard: 3/6
+            shard: 3/8
           - project: raptor
-            shard: 4/6
+            shard: 4/8
           - project: raptor
-            shard: 5/6
+            shard: 5/8
           - project: raptor
-            shard: 6/6
+            shard: 6/8
+          - project: raptor
+            shard: 7/8
+          - project: raptor
+            shard: 8/8
           # the Leave War in four too (13 Oct 26, the first run with the split above): its heavier half took 15m28s on that
           # run - 4 to 8 minutes on the day's earlier ones - and was the slowest leg by seven minutes. Tried in THREE on
           # 11 Dec 26 ([CI-SPEED]) to free a machine: a share then took 11.1 minutes of tests, not the 6.3 its file times
@@ -523,11 +536,12 @@ jobs:
   #   - setup-node still puts Node 22 first (the image's own Node is 24) and `npm ci` still installs the packages, so
   #     the tests run the same Playwright, Vite and Node as before; only where the browser and its libraries come from
   #     changed. The old "Cache Playwright browser" step went with it (the browser is in the image).
+  # (after the code check: long parts first, build's note)
   geometry:
     name: geometry (${{ matrix.project }}${{ (matrix.shard || matrix.part) && format(' {0}', matrix.shard || matrix.part) || '' }})
-    needs: changes
+    needs: [changes, code-check]
     if: >-
-      needs.changes.outputs.code == 'true' && (
+      !cancelled() && needs.changes.outputs.code == 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
@@ -693,11 +707,12 @@ jobs:
   # Raptor's login and tab (scripts/tracker/smoke.mjs). Its own job so it
   # runs beside the geometry legs rather than after them; it builds and
   # serves the bundle itself like they do.
+  # (after the code check: long parts first, build's note)
   tracker:
     name: tracker (smoke)
-    needs: changes
+    needs: [changes, code-check]
     if: >-
-      needs.changes.outputs.code == 'true' && (
+      !cancelled() && needs.changes.outputs.code == 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner

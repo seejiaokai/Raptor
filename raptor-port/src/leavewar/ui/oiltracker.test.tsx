@@ -401,7 +401,13 @@ describe('crediting OIL (admin)', () => {
     // not in the bar) cancels the pick and folds the bar away with no save.
     fireEvent.click(screen.getByTestId('oil-name-ramp'))
     expect(screen.queryByTestId('oil-credit-panel')).not.toBeNull()
+    /* RE-POINTED (G1-6a — the second Fable check's F5; his D2176's rule — a slide of the list closes nothing, the award
+       editor's — carried to the credit bar as the builder's change, the builder's reading, not his words — READING D2176): the fold is heard on the click,
+       the let-go, never the press that starts it, so a slide of the list folds nothing; a man picked alone is one box (his
+       D3442 reading 7), so the click folds it quietly, as the press did */
     fireEvent.pointerDown(screen.getByTestId('oil-window'))
+    expect(screen.queryByTestId('oil-credit-panel'), 'the press alone folds nothing').not.toBeNull()
+    fireEvent.click(screen.getByTestId('oil-window'))
     expect(screen.queryByTestId('oil-credit-panel')).toBeNull()
   })
 

@@ -1,0 +1,38 @@
+import * as K from '../kr-d-lib.mjs'
+import { observe, tagBtn } from './wb-lib.mjs'
+const { say, sleep, pressAt, vis, bringAndPress } = K
+const J = x => JSON.stringify(x)
+const s = await K.open('wb3', { path: '/?savefail' })
+await K.signIn(s, 'ad2')
+const { page } = s
+await K.pick(s, 150); await sleep(1000)
+say('on 150', J(await observe(page)))
+say('nav', J(await page.evaluate(() => [...document.querySelectorAll('#topnav a')].filter(a => a.getBoundingClientRect().width > 1).map(a => a.dataset.page))))
+await K.shot(s, 'w34e-0-on150')
+await pressAt(s, '#notifyBell', 900)
+say('bell', J(await page.evaluate(() => document.querySelector('.bell-list')?.innerText)))
+await K.shot(s, 'w34e-1-bell150')
+// try mark all read
+await pressAt(s, await tagBtn(page, '^Mark all read$', 'mar'), 1500)
+say('after mark all read', J(await observe(page)))
+await K.shot(s, 'w34e-2-markread')
+const nt = () => page.evaluate(() => { const t = document.getElementById('toastEl'); if (!t) return null; const r = t.getBoundingClientRect(); const cs = getComputedStyle(t); return { text: t.textContent.replace(/\s+/g, ' ').trim(), vis: r.width > 1 && cs.opacity !== '0', box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] } })
+say('undo/redo', J(await page.evaluate(() => ['undoBtn', 'redoBtn'].map(i => i + ':' + document.getElementById(i)?.disabled))))
+await sleep(4500)
+await K.pick(s, 142); await sleep(1600)
+say('pick 142 on 150', J({ o: (await observe(page)).unit, t: await nt() }))
+await K.shot(s, 'w34e-3-pick142')
+await sleep(4500)
+// page door: a bell line of his own 142 input
+await pressAt(s, '#notifyBell', 800)
+const idx = await page.evaluate(() => { const l = [...document.querySelectorAll('.bl-line')].find(e => /You were added/.test(e.textContent)); if (!l) return null; l.setAttribute('data-wb', 'ownline'); return 1 })
+say('own line found', idx)
+await pressAt(s, '[data-wb="ownline"]', 1600)
+const o2 = await observe(page)
+say('own 142 line pressed on 150', J({ unit: o2.unit, page: o2.page, t: await nt(), band: o2.band.length, focus: o2.focus, badge: o2.badge }))
+await K.shot(s, 'w34e-4-ownline')
+if (await vis(s, '#undoBtn').count()) await pressAt(s, '#undoBtn', 900); const o3 = await observe(page)
+say('undo on 150', J({ unit: o3.unit, page: o3.page, t: await nt(), focus: o3.focus }))
+await K.shot(s, 'w34e-5-undo')
+say('errs', J(s.errs))
+await K.done(s); await K.closeAll()

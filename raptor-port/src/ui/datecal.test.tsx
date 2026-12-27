@@ -759,18 +759,24 @@ describe('D1012 — Escape with the lists open closes only the lists', () => {
   })
 })
 
-/* the night's fresh read of job 5 (4): with the lists open, an Escape typed in a box elsewhere on the page is that box's */
+/* the night's fresh read of job 5 (4): with the lists open, an Escape in a box elsewhere on the page that he has TYPED in is that box's
+   (D4258, 20 Dec 26: typing elsewhere, Escape cancels only what was typed). One he has typed nothing in owns nothing: the lists, opened
+   last, are what the press closes (D2112) */
 describe('D1012 — the lists take only their own Escape', () => {
-  it('an Escape from a box outside the calendar leaves the lists open and reaches the box', () => {
+  it('an Escape in a box outside the calendar he has typed in is the box’s, the lists left open; in one he has not, the lists’', () => {
     render(<div><input data-testid="outside" /><DateCal value="2026-11-05" today="2026-11-03" onPick={() => {}} /></div>)
     fireEvent.click(t('dcal-title'))
     const box = t('outside') as HTMLInputElement
     box.focus()
     const heard = vi.fn()
-    box.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Escape') heard() })
+    box.addEventListener('keydown', (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); box.value = ''; heard() } })
+    fireEvent.input(box, { target: { value: 'half a word' } })
     fireEvent.keyDown(box, { key: 'Escape' })
     expect(heard).toHaveBeenCalledTimes(1)
     expect(t('dcal-lists'), 'the lists stay open').toBeTruthy()
+    fireEvent.keyDown(box, { key: 'Escape' })
+    expect(q('dcal-lists'), 'its words back as they were, it owns nothing: the lists').toBeNull()
+    expect(heard).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -33,6 +33,8 @@ const TOUCH_TAP_WAIT = 400  // ms the swallow waits for the tap a finger leaves 
 const SLOWARM = 140     // ms down after which a slide past GIVEUP arms a
                         // SELECT instead of ceding — a slow, deliberate drag,
                         // never a quick scroll flick (owner, 27 Aug 26)
+import { lwEscCloses } from './lwescape'
+import { escHeld } from '../../ui/sheetfocus'
 import { EDGE, EDGE_STEP, TOUCH_EDGE, TOUCH_STEP_MAX } from '../../ui/edgescroll'
 
 const GIVEUP = 26       // a pre-arm slide past this is a scroll, not a select
@@ -421,8 +423,11 @@ function wireGesture<A, P>(wrap: HTMLElement, spec: GestureSpec<A, P>): () => vo
     if (armed) raf = requestAnimationFrame(edgeScroll)
   }
 
+  /* A BLOCK BEING DRAWN IS IN THE HAND (D1581, D2112): Escape lets it go before anything behind closes, and letting go then opens nothing */
+  let letGo: (() => void) | null = null
   const arm = () => {
     armed = true
+    letGo ??= escHeld(() => { teardown(); clearPaint() })
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null }
     if (slowTimer) { clearTimeout(slowTimer); slowTimer = null }
     // Capture the pointer only now that a DRAG is real. Taking it on
@@ -552,6 +557,7 @@ function wireGesture<A, P>(wrap: HTMLElement, spec: GestureSpec<A, P>): () => vo
   const onCtxMenu = (e: Event) => { if (armed) e.preventDefault() }
 
   function teardown() {
+    letGo?.(); letGo = null
     if (holdTimer) { clearTimeout(holdTimer); holdTimer = null }
     if (slowTimer) { clearTimeout(slowTimer); slowTimer = null }
     slowReady = false
@@ -959,7 +965,9 @@ export function wireMove(
     e.stopPropagation(); e.preventDefault()   // never open the cell's own sheet
     opts.onPick(date)
   }
-  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); opts.onCancel() } }
+  /* ESCAPE ENDS THE MOVE IN ITS TURN (lwescape.ts; row 13): a window opened over the grid since answers first, and a standing
+     "Discard what you typed?" is the card's (its Keep editing, the move kept - G1-6a) */
+  const offEsc = lwEscCloses(() => wrap, () => opts.onCancel(), null, { inPlace: true })
   // Right-click cancels the move on a desktop (owner, 27 Aug 26 — "if I want to
   // cancel, I can just right click to deselect what I selected"): swallow the
   // browser context menu and drop the block, the mouse equivalent of Escape.
@@ -970,14 +978,13 @@ export function wireMove(
   document.addEventListener('pointerdown', onDown, true)
   document.addEventListener('click', onClick, true)   // capture — beat React's cell onClick
   document.addEventListener('contextmenu', onCtx, true)
-  document.addEventListener('keydown', onKey, true)
   return () => {
     document.removeEventListener('mousemove', onMouseMove)
     document.documentElement.removeEventListener('mouseleave', onLeaveDoc)
     document.removeEventListener('pointerdown', onDown, true)
     document.removeEventListener('click', onClick, true)
     document.removeEventListener('contextmenu', onCtx, true)
-    document.removeEventListener('keydown', onKey, true)
+    offEsc()
     if (hoverRaf) { cancelAnimationFrame(hoverRaf); hoverRaf = 0 }
     dragOff()
     ghost?.remove()

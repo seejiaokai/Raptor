@@ -1,0 +1,411 @@
+{
+  "F1a": {
+    "pair": "Input window (remark + type) + Calendar's Add a holiday (name + date), both open on the Inputs page",
+    "reachable": true,
+    "before": {
+      "inputWindow": {
+        "window": true,
+        "pop": true,
+        "remark": "Dental check",
+        "type": "LL"
+      },
+      "settings": true,
+      "calendar": true,
+      "holidayForm": true,
+      "holidayName": "Founders Day"
+    },
+    "after": {
+      "bar": "149TALON",
+      "page": "page-inputs",
+      "inputWindow": {
+        "window": false,
+        "pop": false,
+        "remark": null,
+        "type": null
+      },
+      "settings": false,
+      "calendar": false,
+      "holidayForm": false,
+      "note": ""
+    }
+  },
+  "F1b": {
+    "route": "input window typed on Inputs → Admin pressed",
+    "after": {
+      "page": "page-admin",
+      "inputWindow": {
+        "window": false,
+        "pop": true,
+        "remark": "Dental check",
+        "type": "LL"
+      },
+      "underAddOpen": "DIV#inpEditPop.airpop",
+      "underInputsLink": "DIV#inpEditPop.airpop"
+    },
+    "addAPersonOpened": false
+  },
+  "F1c": {
+    "route": "Add a person typed → Inputs → Admin",
+    "addAPersonAfter": {
+      "form": false,
+      "cs": null,
+      "ini": null
+    }
+  },
+  "F1d": {
+    "pair": "Calendar's Add a holiday (name + date) + Admin → Users' Add a person (callsign + initials)",
+    "reachable": true,
+    "before": {
+      "holidayForm": true,
+      "holidayName": "Founders Day",
+      "holidayDates": [
+        "2026-12-21",
+        "2026-12-21"
+      ],
+      "addAPersonUnderTheCalendar": "BUTTON.days-wd",
+      "add": {
+        "form": true,
+        "cs": "Bandit",
+        "ini": "BK"
+      }
+    },
+    "after": {
+      "bar": "149TALON",
+      "page": "page-admin",
+      "holidayForm": false,
+      "calendar": false,
+      "add": {
+        "form": false,
+        "cs": null,
+        "ini": null
+      },
+      "note": ""
+    }
+  },
+  "F2-desktop": {
+    "logoutIs": {
+      "text": "Logout",
+      "at": [
+        1314,
+        14,
+        67,
+        28
+      ],
+      "in": "the top bar, right, before the role chip"
+    },
+    "askedAnything": false,
+    "afterSignInAgain": {
+      "form": false,
+      "cs": null,
+      "ini": null
+    }
+  },
+  "F2-phone": {
+    "logoutIs": {
+      "text": "Logout",
+      "at": [
+        16,
+        508,
+        67,
+        28
+      ],
+      "in": "the ☰ menu (#drawer)"
+    },
+    "askedAnything": false,
+    "afterSignInAgain": {
+      "form": false,
+      "cs": null,
+      "ini": null
+    }
+  },
+  "F3a": {
+    "press": "Anvil's row with Ace's row holding a sign-in name and a role",
+    "after": {
+      "aceOpen": false,
+      "anvilOpen": true
+    },
+    "aceReopened": {
+      "name": "",
+      "role": "main"
+    },
+    "note": ""
+  },
+  "F3b": {
+    "press": "149's row with \"+ New squadron\" holding 249 and an admin picked (the Place list has only Home base, already picked, and \"+ New place…\")",
+    "placesOffered": [
+      "Home base",
+      "+ New place…"
+    ],
+    "after": {
+      "newSquadronForm": false,
+      "num": null,
+      "rowOpen": [
+        "sqPlace"
+      ]
+    },
+    "reopened": {
+      "num": "",
+      "admin": ""
+    }
+  },
+  "F4a": {
+    "undoAfterAddingBandit": {
+      "disabled": true,
+      "title": "Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final."
+    },
+    "undoAfterGivingSignIn": {
+      "disabled": false,
+      "title": "Undo — giving a sign-in"
+    },
+    "afterUndoWithRowChanged": {
+      "rowOpen": false,
+      "name": null,
+      "line": "Banditno sign-in · Pilot · CAT C"
+    }
+  },
+  "F4b": {
+    "trackerUndoUnderTheWindow": "the window's dark surround (#infoOverlay)",
+    "afterPress": {
+      "detailsOpen": false,
+      "undo": {
+        "disabled": false,
+        "title": "Undo a chart edit (Ctrl+Z)"
+      },
+      "saveChanges": 1
+    },
+    "afterCtrlZ": {
+      "detailsOpen": true,
+      "hrs": "2.0 Hrs",
+      "undo": {
+        "disabled": false,
+        "title": "Undo a chart edit (Ctrl+Z)"
+      },
+      "acadStill": 1
+    }
+  },
+  "F5-note-medical-words": {
+    "notesBefore": 0,
+    "presses": [
+      {
+        "dayWindow": false,
+        "picker": false,
+        "month": null,
+        "medicalTab": "true",
+        "noteBox": null
+      }
+    ],
+    "dayAgain": [
+      "Brief prep"
+    ]
+  },
+  "F5-note-medical-words-and-people": {
+    "notesBefore": 0,
+    "presses": [
+      {
+        "dayWindow": true,
+        "picker": false,
+        "month": "December 2026",
+        "medicalTab": "false",
+        "noteBox": null
+      },
+      {
+        "dayWindow": false,
+        "picker": false,
+        "month": null,
+        "medicalTab": "true",
+        "noteBox": null
+      }
+    ],
+    "dayAgain": [
+      "Brief prep"
+    ]
+  },
+  "F5-note-month-words": {
+    "notesBefore": 0,
+    "presses": [
+      {
+        "dayWindow": true,
+        "picker": false,
+        "month": "January 2027",
+        "medicalTab": "false",
+        "noteBox": null
+      }
+    ],
+    "dayAgain": [
+      "Brief prep"
+    ]
+  },
+  "F5-note-month-words-and-people": {
+    "notesBefore": 0,
+    "presses": [
+      {
+        "dayWindow": true,
+        "picker": true,
+        "month": "December 2026",
+        "medicalTab": "false",
+        "noteBox": null
+      },
+      {
+        "dayWindow": true,
+        "picker": true,
+        "month": "December 2026",
+        "medicalTab": "false",
+        "noteBox": null
+      }
+    ],
+    "dayAgain": [
+      "Brief prep"
+    ]
+  },
+  "F5-inputwindow-medical": {
+    "inputWindow": {
+      "window": true,
+      "pop": true,
+      "remark": "Dental check",
+      "type": "LL"
+    },
+    "month": null,
+    "note": ""
+  },
+  "F5-inputwindow-month": {
+    "inputWindow": {
+      "window": true,
+      "pop": true,
+      "remark": "Dental check",
+      "type": "LL"
+    },
+    "month": "January 2027",
+    "note": ""
+  },
+  "F5-inputwindow-sans": {
+    "inputWindow": {
+      "window": true,
+      "pop": true,
+      "remark": "Dental check",
+      "type": "LL"
+    },
+    "month": null,
+    "note": ""
+  },
+  "F6-forms": {
+    "addperson": {
+      "x": "there is no ✕",
+      "escape": {
+        "after": {
+          "form": false,
+          "cs": null,
+          "ini": null
+        },
+        "askCard": null,
+        "note": ""
+      },
+      "cancel": {
+        "after": {
+          "form": false,
+          "cs": null,
+          "ini": null
+        },
+        "askCard": null,
+        "note": ""
+      }
+    },
+    "usersrow": {
+      "x": "there is no ✕",
+      "escape": {
+        "after": {
+          "open": false,
+          "name": null
+        },
+        "askCard": null,
+        "note": ""
+      },
+      "cancel": {
+        "after": {
+          "open": false,
+          "name": null
+        },
+        "askCard": null,
+        "note": ""
+      }
+    },
+    "newleavewar": {
+      "x": {
+        "after": {
+          "open": false,
+          "name": null
+        },
+        "askCard": null,
+        "note": ""
+      },
+      "escape": {
+        "after": {
+          "open": false,
+          "name": null
+        },
+        "askCard": null,
+        "note": ""
+      },
+      "cancel": "there is no Cancel"
+    },
+    "editdetails": {
+      "x": "there is no ✕",
+      "escape": {
+        "after": {
+          "open": false,
+          "hrs": null
+        },
+        "askCard": null,
+        "note": ""
+      },
+      "cancel": {
+        "after": {
+          "open": false,
+          "hrs": null
+        },
+        "askCard": null,
+        "note": ""
+      }
+    }
+  },
+  "F6-inputwindow-x-one-change": {
+    "card": {
+      "q": "This input has unsaved changes. Close it and lose them?",
+      "buttons": [
+        "Discard and close",
+        "Keep editing"
+      ]
+    },
+    "escapeOnCard": {
+      "window": true,
+      "pop": true,
+      "remark": "Dental check",
+      "type": "OL"
+    },
+    "escapeOnWindowAsks": "This input has unsaved changes. Close it and lose them?"
+  },
+  "F7": [
+    {
+      "press": "the squadron button (1st)",
+      "details": false,
+      "menu": false,
+      "hrs": null
+    },
+    {
+      "press": "the squadron button (2nd)",
+      "menu": true
+    },
+    {
+      "press": "149",
+      "question": {
+        "text": "You have unsaved chart edits on “2026”.\n\nSave them before switching to 149?",
+        "buttons": [
+          "Stay",
+          "Discard them",
+          "Save them"
+        ]
+      },
+      "askcard": null,
+      "bar": "142TALON"
+    }
+  ]
+}

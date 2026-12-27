@@ -1,0 +1,129 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 D:/wt/a223-u3/raptor-port
+
+stderr | src/ui/zz-fable-1-f3.test.tsx > Fable 1 — Escape on an Archived-fold row whose man was deleted unseen: the keys never on nothing > two archived (Merlin, Osprey): Kestrel opens Merlin in the Archived fold; Merlin is deleted with nothing redrawn; Escape — the keys on the Archived fold's button, which still stands over Osprey
+An update to Live inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Live inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Live inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/ui/zz-fable-1-f3.test.tsx > Fable 1 — Escape on an Archived-fold row whose man was deleted unseen: the keys never on nothing > the only archived man: the same, the Archived fold gone with him — the keys in the search box
+An update to Live inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Live inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Live inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ❯ |raptor| src/ui/zz-fable-1-f3.test.tsx (2 tests | 2 failed) 1548ms
+     × two archived (Merlin, Osprey): Kestrel opens Merlin in the Archived fold; Merlin is deleted with nothing redrawn; Escape — the keys on the Archived fold's button, which still stands over Osprey 915ms
+     × the only archived man: the same, the Archived fold gone with him — the keys in the search box 608ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/ui/zz-fable-1-f3.test.tsx > Fable 1 — Escape on an Archived-fold row whose man was deleted unseen: the keys never on nothing > two archived (Merlin, Osprey): Kestrel opens Merlin in the Archived fold; Merlin is deleted with nothing redrawn; Escape — the keys on the Archived fold's button, which still stands over Osprey
+AssertionError: expected 'the page body' to be 'accArchToggle' // Object.is equality
+
+Expected: "accArchToggle"
+Received: "the page body"
+
+ ❯ src/ui/zz-fable-1-f3.test.tsx:47:21
+     45|     expect(archRow(p, 'mer9'), 'his row gone on the draw that follows'…
+     46|     expect(p.$('#accArchToggle'), 'the fold still stands (Osprey)').no…
+     47|     expect(where()).toBe('accArchToggle')
+       |                     ^
+     48|   })
+     49|   it('the only archived man: the same, the Archived fold gone with him…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |raptor| src/ui/zz-fable-1-f3.test.tsx > Fable 1 — Escape on an Archived-fold row whose man was deleted unseen: the keys never on nothing > the only archived man: the same, the Archived fold gone with him — the keys in the search box
+AssertionError: expected 'the page body' to be 'accFind' // Object.is equality
+
+Expected: "accFind"
+Received: "the page body"
+
+ ❯ src/ui/zz-fable-1-f3.test.tsx:60:21
+     58|     expect(p.$('.acc-edit')).toBeNull()
+     59|     expect(p.$('#accArchToggle'), 'no Archived fold left').toBeNull()
+     60|     expect(where()).toBe('accFind')
+       |                     ^
+     61|   })
+     62| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  08:36:35
+   Duration  25.32s (transform 21.02s, setup 344ms, import 21.61s, tests 1.55s, environment 1.36s)
+

@@ -1,0 +1,6 @@
+a288-r-help v1 · lot r4-before · base http://localhost:4788 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\a288-bl3-bl4\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\r\r4-before · 2026-12-05T05:19:00.863Z
+  signed in ad 
+  [RECORD] R4a AS IT WAS (build a283): Saber sends a report from Help — listed? the bell lit? :: {"before":{"lit":false,"log":[]},"send":{"notes":["Report sent — thank you"],"cat":"Inputs & calendar"},"listed":true,"lit":[true,true],"list":{"head":"1 report, newest first.","rows":[{"id":"bmrifeojzxbtqsf","t":"142Inputs & calendar13/7 07:30 · SaberWalk R4a: Saber's own report from Help.","isNew":false}]}}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+r4-before: 1 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

@@ -107,6 +107,14 @@ describe('the clash pair is read in the sentence’s order', () => {
     expect(clashPairOrder([medical, approved]).map(x => x.id)).toEqual(['m', 'a'])
     expect(clashPairOrder([medical, bid]).map(x => x.id)).toEqual(['m', 'b'])
   })
+  /* the walk of 25 Dec 26 (chat 593): an ATT C filed beside a waiting LL read "The input is LL (AM), but the bid is C (AM)" */
+  it('a bid is always "the bid", whichever the day holds first: beside a medical, and beside leave the war approved', () => {
+    const approved = c('a', 'absence', 'LL', 'y2026'), medical = c('m', 'absence', 'C'), bid = c('b', 'request', 'LL'), credit = c('k', 'credit', 'HO')
+    expect(clashPairOrder([bid, medical]).map(x => x.id)).toEqual(['m', 'b'])
+    expect(clashPairOrder([bid, approved]).map(x => x.id)).toEqual(['a', 'b'])
+    expect(clashPairOrder([approved, bid]).map(x => x.id)).toEqual(['a', 'b'])
+    expect(clashPairOrder([bid, credit]).map(x => x.id)).toEqual(['k', 'b'])
+  })
 })
 
 describe('every clash line names where it can be undone — the words of record (D827, D837)', () => {

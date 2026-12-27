@@ -1,0 +1,15 @@
+You are a fresh, blind code reader (you did not write this change and have seen no other reader's report). Read only: change no file except your report; commit nothing, push nothing, never switch branches, never `git stash`.
+
+The change to read: `git diff 5b9e9e6cb..f51b151bd -- raptor-port/src` in `C:/Users/User/projects/Raptor/.claude/worktrees/al-traffic-lines-bug-check-ec060e` (four files: `state/store.ts`, `tracker/role.js`, `tracker/app/core.js`, `ui/msq-guard-doors-switch.test.tsx`). Do NOT open `raptor-port/docs/superpowers/briefs/2026-12-06-msq-s1-kr6-report.md` (the builder's report) or any `*-kr6-read-*.md` — stay blind.
+
+What it was meant to do — its brief: `raptor-port/docs/superpowers/briefs/2026-12-06-msq-s1-kr6-brief.md` (its closing section wins). In short, the owner's D2827 B: the Tracker's "Edit chart layout" editor, left open with nothing moved, closes when an admin switches to the member view on his OWN squadron too, as it already did where the switch moves his pages (another squadron in view). With chart moves unsaved, the Tracker's question ("Save them before switching…? Stay / Discard them / Save them") still asks first; Stay leaves everything; a "Not saved" refusal closes nothing. Two readings, not his rule, built so and marked open on his D2827 row: the editor closes on the way BACK to the admin view too; a finger still held on the chart at the switch is ended first. Open his row: `grep -h '^| D2827 |' .claude/decisions-full/*.md`; search `.claude/rules/decisions/people-accounts.md` and `.claude/rules/decisions/tracker.md` for D2827, D2627 A20, D2654 E3, D2403.
+
+Your questions, most important first:
+1. Can a chart move he made be lost, or saved into the wrong place, by this change — any path: the question's three answers, a save still going, a Tracker window or name box up, the editor open on another page, the phone layout, the Input window's "Back to the admin view" chip, a switch refused or stayed? Trace `enterRoleView` → `trackerEndArrange` → `core.js`'s closer → `toggleArrange`.
+2. Does the close happen anywhere it should not — a switch that moves his pages (it must not run twice), `switchRoleViewRaw`, a refresh of his access, a pick, the bell, Undo?
+3. Do the tests fail before and pass after for the right reason (each premise asserted before the press), and was any older test loosened? The old pin at the B14 block's end was rewritten as test 1 — check it was the old behaviour and nothing else.
+4. Anything touched outside the four files, or a comment that states a reading without `READING D2827`?
+
+Not a finding (his D56): a problem that lives only in data already stored, where the code is correct going forward. A finding counts only with the exact place, a concrete failure (what a person would see or lose), its cause and the fix. Run a test before claiming it fails or passes (`npx vitest run <file>` from `raptor-port/`, one file, `--maxWorkers=2`; never the whole suite or a build). Close with a short tidiness note (filed, not fixed).
+
+Write your report to the file named in your task line and give the same as your final reply.

@@ -1,0 +1,8 @@
+﻿import original from '../../vite.config'
+export default (env:any) => {
+  const config = original(env)
+  // No workstation accounting in a blind export. Keep both projects and all test setup.
+  config.test.globalSetup = []; delete config.test.sequence
+  return {...config, cacheDir: 'src/zz-scratch-astra2/cache'}
+}
+

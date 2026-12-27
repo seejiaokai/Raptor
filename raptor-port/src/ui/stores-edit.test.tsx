@@ -266,7 +266,7 @@ describe('the pen edits the LIST, not the schedule', () => {
   it('opening the stores popup clears an open wave-picker menu, symmetrically', async () => {
     await click(editTab())
     const stray = document.createElement('div')
-    stray.className = 'wavemenu'
+    stray.className = 'wavemenu'; stray.dataset.standIn = ''
     document.body.appendChild(stray)
     await click($('#eWeek .stcfg[data-stcfg]'))
     expect(document.body.contains(stray), 'a stray wave-picker box is cleared when the stores popup opens').toBe(false)

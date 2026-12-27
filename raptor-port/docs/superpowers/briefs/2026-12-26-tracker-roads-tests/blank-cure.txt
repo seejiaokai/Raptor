@@ -1,0 +1,7 @@
+The cure one reader tried on the empty chart, in leaveRunningCoursesNow (src/tracker/app/core.js): `from` becomes `to`.
+
+const from = `        if (!evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; })) continue;
+        ch.owes.add(e.id); if (sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);`
+const to = `        const todo = evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; });
+        if (!todo && evs.length) continue;
+        ch.owes.add(e.id); if (todo && sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);`

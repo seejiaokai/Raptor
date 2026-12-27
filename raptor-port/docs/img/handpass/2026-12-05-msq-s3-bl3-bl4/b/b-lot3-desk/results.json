@@ -1,0 +1,669 @@
+{
+ "lot": "b-lot3-desk",
+ "base": "http://localhost:4763",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:06:20.669Z",
+ "results": [
+  {
+   "id": "world: 150 made (first admin Kestrel · 149), Hunter Plan 149 + View 150, Ranger View 149 + 150 — read back",
+   "verdict": "PASS",
+   "saw": {
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ],
+    "lines": {
+     "Hunter": "Access to 149: plan|Access to 150: view",
+     "Ranger": "Access to 149: view|Access to 150: view"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "W18/F-S19 three rows, newest first, wearing 142, 149, 150 from the top (the squadron in view when sent), no squadron headings",
+   "verdict": "PASS",
+   "saw": {
+    "sent": [
+     {
+      "n": 150,
+      "ok": true,
+      "picked": "150",
+      "notes": [
+       "Report sent — thank you"
+      ]
+     },
+     {
+      "n": 149,
+      "ok": true,
+      "picked": "149",
+      "notes": [
+       "Report sent — thank you"
+      ]
+     },
+     {
+      "n": 142,
+      "ok": true,
+      "picked": "142",
+      "notes": [
+       "Report sent — thank you"
+      ]
+     }
+    ],
+    "l1": {
+     "count": "3 reports, newest first.",
+     "rows": [
+      [
+       "142",
+       "",
+       "5/12 11:04 · Saber",
+       "S-142 Saber with 142 in view"
+      ],
+      [
+       "149",
+       "",
+       "5/12 11:04 · Saber",
+       "S-149 Saber with 149 in view"
+      ],
+      [
+       "150",
+       "",
+       "5/12 11:03 · Saber",
+       "S-150 Saber with 150 in view"
+      ]
+     ]
+    }
+   },
+   "pics": [
+    "w18-saber-three"
+   ]
+  },
+  {
+   "id": "W18/A-S17 after returning to 142 and a reload, the report sent with 150 in view still wears 150 and names Saber",
+   "verdict": "PASS",
+   "saw": {
+    "count": "3 reports, newest first.",
+    "rows": [
+     [
+      "142",
+      "NEW",
+      "5/12 11:04 · Saber",
+      "S-142 Saber with 142 in view"
+     ],
+     [
+      "149",
+      "NEW",
+      "5/12 11:04 · Saber",
+      "S-149 Saber with 149 in view"
+     ],
+     [
+      "150",
+      "NEW",
+      "5/12 11:03 · Saber",
+      "S-150 Saber with 150 in view"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "W18/F-S20 RECORD: Help is among the pages offered on a squadron he only views (Hunter 150 View, Ranger 149 View)",
+   "verdict": "RECORD",
+   "saw": [
+    {
+     "u": "ad2",
+     "n": 150,
+     "helpLink": true,
+     "badge": {
+      "t": "Hunter · View only",
+      "tag": "SPAN"
+     }
+    },
+    {
+     "u": "ad2",
+     "n": 149,
+     "helpLink": true,
+     "badge": {
+      "t": "Hunter · Admin",
+      "tag": "BUTTON"
+     }
+    },
+    {
+     "u": "us",
+     "n": 149,
+     "helpLink": true,
+     "badge": {
+      "t": "Ranger · View only",
+      "tag": "SPAN"
+     }
+    }
+   ],
+   "pics": [
+    "w18-ad2-150-bar",
+    "w18-us-149-bar"
+   ]
+  },
+  {
+   "id": "W18/A-S18 each filer from another squadron: \"Report sent — thank you\", no Bug reports list for them, only their own under Your reports",
+   "verdict": "PASS",
+   "saw": [
+    {
+     "u": "ad2",
+     "n": 150,
+     "ok": true,
+     "picked": "150",
+     "badge": {
+      "t": "Hunter · View only",
+      "tag": "SPAN"
+     },
+     "helpLink": true,
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "adminList": false,
+     "mine": [
+      [
+       null,
+       "V-ad2-150 from 150 in view"
+      ]
+     ]
+    },
+    {
+     "u": "ad2",
+     "n": 149,
+     "ok": true,
+     "picked": "149",
+     "badge": {
+      "t": "Hunter · Admin",
+      "tag": "BUTTON"
+     },
+     "helpLink": true,
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "adminList": false,
+     "mine": [
+      [
+       null,
+       "V-ad2-149 from 149 in view"
+      ],
+      [
+       null,
+       "V-ad2-150 from 150 in view"
+      ]
+     ]
+    },
+    {
+     "u": "us",
+     "n": 149,
+     "ok": true,
+     "picked": "149",
+     "badge": {
+      "t": "Ranger · View only",
+      "tag": "SPAN"
+     },
+     "helpLink": true,
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "adminList": false,
+     "mine": [
+      [
+       null,
+       "V-us-149 from 149 in view"
+      ]
+     ]
+    }
+   ],
+   "pics": [
+    "w18-ad2-150-send",
+    "w18-ad2-149-send",
+    "w18-us-149-send"
+   ]
+  },
+  {
+   "id": "W18/F-S20 Saber's list: Hunter's two wear 150 and 149, Ranger's 149, each with its filer's own callsign",
+   "verdict": "PASS",
+   "saw": {
+    "vRows": [
+     [
+      "149",
+      "NEW",
+      "5/12 11:04 · Ranger",
+      "V-us-149 from 149 in view"
+     ],
+     [
+      "149",
+      "NEW",
+      "5/12 11:04 · Hunter",
+      "V-ad2-149 from 149 in view"
+     ],
+     [
+      "150",
+      "NEW",
+      "5/12 11:04 · Hunter",
+      "V-ad2-150 from 150 in view"
+     ]
+    ]
+   },
+   "pics": [
+    "w24-saber-six"
+   ]
+  },
+  {
+   "id": "W24/F-S28/A-S26 one list, newest first by time, squadrons interleaved (149, 149, 150, 142, 149, 150 from the top), \"6 reports, newest first.\", numbers grey",
+   "verdict": "PASS",
+   "saw": {
+    "l2": {
+     "count": "6 reports, newest first.",
+     "rows": [
+      [
+       "149",
+       "NEW",
+       "5/12 11:04 · Ranger",
+       "V-us-149 from 149 in view"
+      ],
+      [
+       "149",
+       "NEW",
+       "5/12 11:04 · Hunter",
+       "V-ad2-149 from 149 in view"
+      ],
+      [
+       "150",
+       "NEW",
+       "5/12 11:04 · Hunter",
+       "V-ad2-150 from 150 in view"
+      ],
+      [
+       "142",
+       "",
+       "5/12 11:04 · Saber",
+       "S-142 Saber with 142 in view"
+      ],
+      [
+       "149",
+       "",
+       "5/12 11:04 · Saber",
+       "S-149 Saber with 149 in view"
+      ],
+      [
+       "150",
+       "",
+       "5/12 11:03 · Saber",
+       "S-150 Saber with 150 in view"
+      ]
+     ]
+    },
+    "colours": [
+     "rgb(182, 192, 203)",
+     "rgb(182, 192, 203)",
+     "rgb(182, 192, 203)",
+     "rgb(182, 192, 203)",
+     "rgb(182, 192, 203)",
+     "rgb(182, 192, 203)"
+    ]
+   },
+   "pics": [
+    "w24-saber-six"
+   ]
+  },
+  {
+   "id": "W24/A-S26 the same six, same order, from 149, 150 and 142 in view",
+   "verdict": "PASS",
+   "saw": {
+    "142": "149,149,150,142,149,150",
+    "149": "149,149,150,142,149,150",
+    "150": "149,149,150,142,149,150"
+   },
+   "pics": []
+  },
+  {
+   "id": "W20/F-S23 RECORD: Saber in the member view with an unseen report — the bell, Help, and the bell back in the admin view",
+   "verdict": "RECORD",
+   "saw": {
+    "litAdmin": true,
+    "sw1": "bar",
+    "badge": {
+     "t": "Saber · Member",
+     "tag": "BUTTON"
+    },
+    "litMember": false,
+    "helpMember": {
+     "admin": null,
+     "mine": [
+      "S-142 Saber with 142 in view",
+      "S-149 Saber with 149 in view",
+      "S-150 Saber with 150 in view"
+     ],
+     "headings": [
+      "Help",
+      "Report a problem",
+      "Your reports"
+     ]
+    },
+    "sw2": "bar",
+    "badgeBack": {
+     "t": "Saber · Admin",
+     "tag": "BUTTON"
+    },
+    "litBack": false
+   },
+   "pics": [
+    "w20-saber-member-bar",
+    "w20-saber-member-help",
+    "w20-saber-back-bar"
+   ]
+  },
+  {
+   "id": "W20/F-S23 (the ruled part): opening Help in the member view, where the list is not shown, does not put his bell out — lit again back in the admin view",
+   "verdict": "FAIL",
+   "saw": {
+    "litAdmin": true,
+    "sw1": "bar",
+    "badge": {
+     "t": "Saber · Member",
+     "tag": "BUTTON"
+    },
+    "litMember": false,
+    "helpMember": {
+     "admin": null,
+     "mine": [
+      "S-142 Saber with 142 in view",
+      "S-149 Saber with 149 in view",
+      "S-150 Saber with 150 in view"
+     ],
+     "headings": [
+      "Help",
+      "Report a problem",
+      "Your reports"
+     ]
+    },
+    "sw2": "bar",
+    "badgeBack": {
+     "t": "Saber · Admin",
+     "tag": "BUTTON"
+    },
+    "litBack": false
+   },
+   "pics": [
+    "w20-saber-member-help",
+    "w20-saber-back-bar"
+   ]
+  },
+  {
+   "id": "W17/F-S18/A-S25 Undo takes back the input (not the look), the bell stays out; Redo puts it back, bell still out; the report still listed",
+   "verdict": "FAIL",
+   "saw": {
+    "iso": "2026-12-16",
+    "cell0": "",
+    "undo0": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "file": [],
+    "cell1": "",
+    "undo1": {
+     "title": "Undo — Saber’s Training",
+     "disabled": false
+    },
+    "litBefore": true,
+    "litHelp": false,
+    "undoOnHelp": null,
+    "cell2": "",
+    "litAfterUndo": false,
+    "undo2": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "cell3": "",
+    "litAfterRedo": false,
+    "listAfter": [
+     [
+      "149",
+      "",
+      "5/12 11:04 · Osprey",
+      "U-1 Osprey for the Undo test"
+     ]
+    ]
+   },
+   "pics": [
+    "w17-saber-input",
+    "w17-saber-help-seen",
+    "w17-saber-undo",
+    "w17-saber-redo"
+   ]
+  },
+  {
+   "id": "W27/A-S30 the report with punctuation and three lines reads the same after reading, squadron switches, another account and a reload; no row has any control (no edit, no delete)",
+   "verdict": "PASS",
+   "saw": {
+    "filed": [
+     "Report sent — thank you"
+    ],
+    "t1": "Line one; \"quoted\" & <b>not bold</b>\nLine two — 50% of 0730's wave\n  indented line three",
+    "t2": "Line one; \"quoted\" & <b>not bold</b>\nLine two — 50% of 0730's wave\n  indented line three",
+    "expected": "Line one; \"quoted\" & <b>not bold</b>\nLine two — 50% of 0730's wave\n  indented line three",
+    "cat": "Something else",
+    "num": "142",
+    "controlsInRows": 0,
+    "rangerSees": "Line one; \"quoted\" & <b>not bold</b>\nLine two — 50% of 0730's wave\n  indented line three"
+   },
+   "pics": [
+    "w27-odd-report"
+   ]
+  },
+  {
+   "id": "W27/F-S33 RECORD: Admin → Data's controls, and what \"Clear edit history…\" did",
+   "verdict": "RECORD",
+   "saw": {
+    "ctl": [
+     ":UsersSign-in and roster›",
+     ":People 61",
+     ":From other squadrons 0",
+     ":SquadronsPlaces›",
+     ":Squadron configDuty, day & wave template",
+     ":DataStorage & cleanup›",
+     "admWipeMode:Anything older than a dateA specific dat",
+     "admWipeDate:Pick a date▾",
+     "admWipe:Clear old clutter…",
+     "admLogMode:Anything older than a dateA specific dat",
+     "admLogDate:Pick a date▾",
+     "admLog:Clear edit history…"
+    ],
+    "clear": {
+     "dataOk": true,
+     "arm": {
+      "label": "Tap again to clear 3 entries",
+      "notes": [],
+      "first": "2026-12-01",
+      "last": "2026-12-05"
+     },
+     "done": [
+      "Cleared 3 entries"
+     ]
+    }
+   },
+   "pics": [
+    "w27-admin-data",
+    "w27-clear-arm",
+    "w27-clear-done"
+   ]
+  },
+  {
+   "id": "W27/F-S33 \"Clear edit history…\" does not remove reports nor relight the bell",
+   "verdict": "PASS",
+   "saw": {
+    "clear": {
+     "dataOk": true,
+     "arm": {
+      "label": "Tap again to clear 3 entries",
+      "notes": [],
+      "first": "2026-12-01",
+      "last": "2026-12-05"
+     },
+     "done": [
+      "Cleared 3 entries"
+     ]
+    },
+    "before": "9 reports, newest first.",
+    "after": "9 reports, newest first.",
+    "litAfterClear": false
+   },
+   "pics": [
+    "w27-help-after-clear"
+   ]
+  },
+  {
+   "id": "W27/F-S33 neither a filing nor a look is a line in the change history",
+   "verdict": "FAIL",
+   "saw": {
+    "hist": []
+   },
+   "pics": [
+    "w27-history-open",
+    "w27-history-all"
+   ]
+  },
+  {
+   "id": "W27/F-S32 a person waiting for access has no Help and files nothing; Saber's list gains no row",
+   "verdict": "PASS",
+   "saw": {
+    "w": {
+     "pass": "Waiting for an adminWaitmanInitialsWMSeatWSOCATOCURequest sentAn admin approvesYou're on the scheduleSign outSigned in as waitman",
+     "helpLink": false,
+     "help": false
+    },
+    "rows": 10,
+    "expected": 10
+   },
+   "pics": [
+    "w27-waiting-pass",
+    "w27-waiting-screen"
+   ]
+  },
+  {
+   "id": "W19/F-S21/A-S22 RECORD: Kestrel (149's own admin) — the whole Help page before; what he keeps of his own report after sending, after leaving and coming back, after Logout",
+   "verdict": "RECORD",
+   "saw": {
+    "before": "Help\nREPORT A PROBLEM\nSpotted something wrong, or something that could work better? The schedulers see every report.\nCATEGORY\nSchedule board\nInputs & calendar\nQuals\nLeave War\nWarnings & checks\nDisplay & layout\nSpeed & loading\nSomething else\nWHAT HAPPENED\nSend report",
+    "notes": [
+     "Report sent — thank you"
+    ],
+    "after": [
+     [
+      null,
+      "Display & layout",
+      "5/12 11:05",
+      "K-1 Kestrel his own report"
+     ]
+    ],
+    "back": [
+     "K-1 Kestrel his own report"
+    ],
+    "afterSignIn": [
+     "K-1 Kestrel his own report"
+    ],
+    "headings": [
+     "Help",
+     "Report a problem",
+     "Your reports"
+    ]
+   },
+   "pics": [
+    "w19-kestrel-help-before",
+    "w19-kestrel-send",
+    "w19-kestrel-help-after",
+    "w19-kestrel-help-new-sign-in"
+   ]
+  },
+  {
+   "id": "W19/F-S21 (the ruled part): no Bug reports list for Kestrel; only his own report under \"Your reports\"",
+   "verdict": "PASS",
+   "saw": {
+    "mine": [
+     "K-1 Kestrel his own report"
+    ],
+    "admin": false
+   },
+   "pics": [
+    "w19-kestrel-help-new-sign-in"
+   ]
+  },
+  {
+   "id": "W19 RECORD: the sentence under \"Report a problem\", word for word",
+   "verdict": "RECORD",
+   "saw": {
+    "lead": [
+     "Spotted something wrong, or something that could work better? The schedulers see every report."
+    ]
+   },
+   "pics": [
+    "w19-kestrel-help-before"
+   ]
+  },
+  {
+   "id": "W19/F-S22/A-S21 Osprey and Ranger: each sees only his own under Your reports, no number, kept past Logout; no list, no report bell",
+   "verdict": "PASS",
+   "saw": {
+    "us9": {
+     "mine": [
+      [
+       null,
+       "H-1 Osprey for the history look"
+      ],
+      [
+       null,
+       "U-1 Osprey for the Undo test"
+      ],
+      [
+       null,
+       "M-1 Osprey while Saber is in the member view"
+      ]
+     ],
+     "admin": false,
+     "sameAfterSignIn": true,
+     "ring": {
+      "lit": false,
+      "bug": false,
+      "said": [],
+      "page": "help"
+     }
+    },
+    "us": {
+     "mine": [
+      [
+       null,
+       "Line one; \"quoted\" & <b>not bold</b>\nLine two — 50% of 0730's wave\n  indented line three"
+      ],
+      [
+       null,
+       "V-us-149 from 149 in view"
+      ]
+     ],
+     "admin": false,
+     "sameAfterSignIn": true,
+     "ring": {
+      "lit": true,
+      "bug": false,
+      "said": [],
+      "page": "help"
+     }
+    }
+   },
+   "pics": [
+    "w19-us9-your-reports",
+    "w19-us-your-reports"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

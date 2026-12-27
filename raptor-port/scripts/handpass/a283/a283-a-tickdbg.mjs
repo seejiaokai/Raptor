@@ -1,0 +1,35 @@
+// a283-a-tickdbg v1 (Walker A) — why Hunter's Scheduler tick on Quals does not stay: each read after each press
+import * as L from './a283-a-lib.mjs'
+const { sleep, say } = L
+L.lot('tickdbg', 'a283-a-tickdbg v1')
+const p = await L.profile()
+const s = await L.win(p)
+await L.signIn(s, 'ad')
+await L.go(s, 'quals'); await sleep(500)
+const cell = '[data-q="prowler|sched"]'
+const read = async tag => { const r = await s.page.evaluate(c => { const e = document.querySelector(c); if (!e) return null; const b = e.getBoundingClientRect(); return { cls: e.className, txt: e.textContent, y: Math.round(b.top), editing: !!e.closest('table')?.classList.contains('editing') } }, cell); say(tag, r); return r }
+await read('start')
+await L.press(s, '#qEdit', 'edit', 600)
+await read('after Edit')
+const m = await L.notesMark(s)
+await L.press(s, cell, 'tick', 300)
+await read('after press 300ms')
+await sleep(1200)
+await read('after press 1.5s')
+say('notes', await L.notesSince(s, m))
+const hit = await s.page.evaluate(c => { const e = document.querySelector(c); const b = e.getBoundingClientRect(); const h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return h ? h.outerHTML.slice(0, 200) : null }, cell)
+say('element at the cell', hit)
+await L.shot(s, 'after-tick')
+const done = await s.page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.getBoundingClientRect().width > 1 && /Done/.test(b.textContent)).map(b => b.id + ':' + b.textContent.trim()))
+say('done buttons', done)
+await L.press(s, '#qSave', 'done', 800)
+await read('after Done')
+await L.edit(s)
+say('142 Mon sked (1)', (await L.boxes(s, '#eWeek', 0)).find(b => b.k === 'sked').opts.join('|'))
+await L.go(s, 'quals'); await sleep(500); await read('quals again')
+await s.page.reload(); await s.page.waitForSelector('#luser, #vWeek .day', { timeout: 30000 }); await sleep(600)
+if (await L.shown(s, '#luser')) { s.who = null; await L.signIn(s, 'ad') }
+await L.go(s, 'quals'); await sleep(500); await read('quals after reload')
+await L.edit(s)
+say('142 Mon sked', (await L.boxes(s, '#eWeek', 0)).find(b => b.k === 'sked').opts.join('|'))
+await L.finish()

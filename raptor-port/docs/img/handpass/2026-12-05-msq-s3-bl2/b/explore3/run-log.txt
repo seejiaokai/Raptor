@@ -1,0 +1,8 @@
+v2 · lot explore3 · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\explore3 · 2026-12-05T17:13:55.142Z
+  signed in ad 
+  world: Hunter plan 149 ["Saved"]
+  signed in us 
+  signed in ad2 
+  [RECORD] file-2026-12-08-Training :: {"notes":[],"hunterLines":["Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 · Saber"]}
+  signed in us 
+  signOut: no sign-in card

@@ -1,0 +1,255 @@
+{
+  "159-today-ace-desktop": {
+    "open": false,
+    "sub": "no sign-in · Pilot · CAT A",
+    "note": "",
+    "cards": 0,
+    "reopened": {
+      "row": [
+        597,
+        310,
+        604,
+        300
+      ],
+      "head": [
+        607,
+        318,
+        388,
+        34
+      ],
+      "edit": [
+        607,
+        358,
+        584,
+        243
+      ],
+      "boxes": [
+        "accGiveName= @607,385 287x40",
+        "accGiveRole=main @904,385 287x40"
+      ],
+      "open": true,
+      "shown": true,
+      "sub": "no sign-in · Pilot · CAT A"
+    }
+  },
+  "159-today-add-desktop": {
+    "open": false,
+    "note": "",
+    "cards": 0,
+    "reopened": {
+      "form": true,
+      "cs": "",
+      "ini": ""
+    }
+  },
+  "159-today-ace-phone": {
+    "open": false,
+    "sub": "no sign-in · Pilot · CAT A",
+    "note": "Couldn't save that document: your browser storage may be full, so it may not be here after a reload.",
+    "cards": 0,
+    "reopened": {
+      "row": [
+        27,
+        388,
+        348,
+        290
+      ],
+      "head": [
+        37,
+        396,
+        216,
+        29
+      ],
+      "edit": [
+        37,
+        431,
+        328,
+        238
+      ],
+      "boxes": [
+        "accGiveName= @37,455 159x40",
+        "accGiveRole=main @206,455 159x40"
+      ],
+      "open": true,
+      "shown": true,
+      "sub": "no sign-in · Pilot · CAT A"
+    }
+  },
+  "159-today-add-phone": {
+    "open": false,
+    "note": "Couldn't save that document: your browser storage may be full, so it may not be here after a reload.",
+    "cards": 0,
+    "reopened": {
+      "form": true,
+      "cs": "",
+      "ini": ""
+    }
+  },
+  "160-today-desktop": {
+    "open": false,
+    "note": "",
+    "cards": 0,
+    "reopened": {
+      "row": [
+        597,
+        310,
+        604,
+        300
+      ],
+      "head": [
+        607,
+        318,
+        388,
+        34
+      ],
+      "edit": [
+        607,
+        358,
+        584,
+        243
+      ],
+      "boxes": [
+        "accGiveName= @607,385 287x40",
+        "accGiveRole=main @904,385 287x40"
+      ],
+      "open": true,
+      "shown": true,
+      "sub": "no sign-in · Pilot · CAT A"
+    }
+  },
+  "160-today-phone": {
+    "open": false,
+    "note": "Couldn't save that document: your browser storage may be full, so it may not be here after a reload.",
+    "cards": 0,
+    "reopened": {
+      "row": [
+        27,
+        388,
+        348,
+        290
+      ],
+      "head": [
+        37,
+        396,
+        216,
+        29
+      ],
+      "edit": [
+        37,
+        431,
+        328,
+        238
+      ],
+      "boxes": [
+        "accGiveName= @37,455 159x40",
+        "accGiveRole=main @206,455 159x40"
+      ],
+      "open": true,
+      "shown": true,
+      "sub": "no sign-in · Pilot · CAT A"
+    }
+  },
+  "161-today": {
+    "before": {
+      "shown": [
+        "Anvil"
+      ]
+    },
+    "anvilOpen": true,
+    "cards": 0,
+    "note": "",
+    "aceAfterSearchCleared": {
+      "row": [
+        607,
+        310,
+        584,
+        51
+      ],
+      "head": [
+        607,
+        318,
+        388,
+        34
+      ],
+      "boxes": [],
+      "open": false,
+      "shown": true,
+      "sub": "no sign-in · Pilot · CAT A"
+    }
+  },
+  "161A-staged": {
+    "search": "",
+    "ace": {
+      "row": [
+        597,
+        310,
+        604,
+        300
+      ],
+      "head": [
+        607,
+        318,
+        388,
+        34
+      ],
+      "edit": [
+        607,
+        358,
+        584,
+        243
+      ],
+      "boxes": [
+        "accGiveName=ace @607,385 287x40",
+        "accGiveRole=admin @904,385 287x40"
+      ],
+      "open": true,
+      "shown": true,
+      "sub": "no sign-in · Pilot · CAT A"
+    },
+    "keysIn": "accGiveName"
+  },
+  "161B-staged": {
+    "search": "anv",
+    "shown": [
+      "Anvil"
+    ]
+  },
+  "159-cal-today": {
+    "staged": {
+      "inputs": "January 2027",
+      "calendar": "December 2026",
+      "name": "Founders Day"
+    },
+    "month": "January 2027",
+    "holidayForm": false,
+    "windows": [
+      [
+        "win-days",
+        14,
+        96,
+        1094,
+        547,
+        "411"
+      ],
+      [
+        "win-inputsset",
+        1120,
+        96,
+        400,
+        504,
+        "410"
+      ]
+    ],
+    "note": "",
+    "cards": 0,
+    "addAgain": ""
+  },
+  "159-cal-kept-staged": {
+    "month": "January 2027",
+    "name": "Founders Day",
+    "dates": [
+      "2026-12-21",
+      "2026-12-21"
+    ]
+  }
+}

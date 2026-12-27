@@ -1,0 +1,39 @@
+// Check of Q9 step 2 on a phone: after "Move" and a tap on the new day, where does the move's Confirm stand
+// against the "Approvals · Back" bar? Reads only; pictures go to page-check/out.
+import { mkdirSync } from 'node:fs'
+import { open, signIn, sleep, T, AP, tap, linesOnScreen } from '../page/scripts/lib.mjs'
+import { stageScene } from '../page/scripts/scene.mjs'
+
+const OUT = 'D:/raptor-work/399/page-check/out'
+mkdirSync(OUT, { recursive: true })
+const { b, P, phone } = await open('phone')
+await signIn(P, 'admin')
+await stageScene(P, phone)
+const { openApprovals } = await import('../page/scripts/lib.mjs')
+await openApprovals(P, phone)
+console.log('lines', JSON.stringify((await linesOnScreen(P)).map(l => [l.who, l.dates])))
+await tap(P, phone, `${AP} ${T('appr-m-2026-02')}`)
+await tap(P, phone, `${AP} [data-testid="appr-line-rocky"] [data-testid="appr-dates"]`, { wait: 1300 })
+await tap(P, phone, T('cell-rocky-2026-02-20'), { wait: 1000 })
+await P.screenshot({ path: `${OUT}/q9-a-window.png` })
+await P.locator('.bidsheet button', { hasText: 'Move' }).filter({ visible: true }).first().tap(); await sleep(700)
+await P.screenshot({ path: `${OUT}/q9-b-moving.png` })
+await tap(P, phone, T('cell-rocky-2026-03-05'), { wait: 800 })
+await P.screenshot({ path: `${OUT}/q9-c-picked.png` })
+const r = await P.evaluate(() => {
+  const box = e => { if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) } }
+  const c = document.querySelector('[data-testid="move-confirm"]')
+  const slim = document.querySelector('.appr-slim')
+  let hit = null
+  if (c) { const r = c.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); hit = e ? (e.dataset.testid || e.className || e.tagName) + ' | inside confirm: ' + (c.contains(e)) : null }
+  return { confirm: box(c), slim: box(slim), hit, vh: innerHeight }
+})
+console.log(JSON.stringify(r))
+// a real finger's tap on Confirm
+let tapped = 'ok'
+try { await P.locator(T('move-confirm')).tap({ timeout: 4000 }) } catch (e) { tapped = String(e).slice(0, 400) }
+await sleep(900)
+console.log('tap:', tapped)
+console.log('moved:', await P.locator(`${T('cell-rocky-2026-03-05')} .c`).count())
+await P.screenshot({ path: `${OUT}/q9-d-after.png` })
+await b.close()

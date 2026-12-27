@@ -1,0 +1,68 @@
+// @vitest-environment jsdom
+/* opus probe 1 — R2-1 by the admin's OWN Undo (the brief names "or by an Undo"), and R2-2 with the keys on the heading
+   when the row was put away and brought back before Escape */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { changedWhileOpenWords } from './useraccess-model'
+import { accountsLoad, levelIn, saveAccess } from '../state/accounts'
+import { todayIso, unitsLoad } from '../state/units'
+import { notify } from '../state/store'
+import { globalUndo } from '../undo/timeline'
+import { HOOKS } from '../engine/hooks'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+function Live() { useVersion(); return <UsersPanel shown /> }
+const fold = (u: string) => `[data-testid="acc-folds"] [data-fold="${u}"]`
+const under = (u: string, pid: string) => `[data-testid="acc-folds"] .acc-list[data-unit="${u}"] .acc-row[data-person="${pid}"]`
+const onPeople = (pid: string) => `[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`
+
+describe('opus probe 1', () => {
+  it('R2-1 by his own Undo: Kestrel ends Hunter\'s Plan of 149, opens his row under 142, picks View, puts it away, Undo gives the Plan back, search cleared — closed, the Plan stands, no note', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    const click = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
+    const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+    await act(async () => { expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); reload(); notify() })
+    expect($(onPeople(PID.hunter)), 'premise: off People').toBeNull()
+    await click(fold('u142'))
+    await click(`${under('u142', PID.hunter)} .acc-tap`)
+    await click('.acc-edit[data-short="1"] [data-line="view"]')
+    expect($('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved')).toBe('true')
+    await find('zzzz')
+    expect($('.acc-edit')).toBeNull()
+    await act(async () => { expect(globalUndo().ok).toBe(true); reload(); notify() })
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: the Undo gave the Plan back').toBe('admin')
+    vi.mocked(HOOKS.toast).mockClear()
+    await find('')
+    const reopened = !!$('.acc-edit')
+    if ($('#accEdSave')) await click('#accEdSave')
+    reload()
+    expect({ reopened, held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }).toEqual({ reopened: false, held: 'admin', note: 0 })
+  })
+  it('R2-2 after a put-away: Kestrel opens Ranger under 142 (search), types a search hiding him, clears it, Escape — closed, 142 folded, keys on the 142 heading', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+    await find('ranger')
+    await act(async () => { fireEvent.click($(`${under('u142', PID.ranger)} .acc-tap`)!) })
+    await find('zzzz')
+    expect($('.acc-edit'), 'put away').toBeNull()
+    await find('')
+    const cancel = $(`${under('u142', PID.ranger)} #accEdCancel`)!
+    expect(cancel, 'back, still open under 142').not.toBeNull()
+    cancel.focus()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect($('.acc-edit')).toBeNull()
+    expect($(fold('u142'))!.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe($(fold('u142')))
+  })
+})

@@ -1,0 +1,37 @@
+// WB6 — Undo of "+ New squadron" 150 while 150 is shown, Logic and Inputs filtered on 150: the landing RECORDED, every page whole; Redo RECORDED.
+const L = await import('./fb-lib.mjs')
+const P = await import('./fb-pages.mjs')
+const { A, sleep, say, mk, check, row, shot } = L
+A.lot('wb6', 'fb-wb6 v1')
+for (const size of [A.DESK, A.PHONE]) {
+  const tag = size.touch ? 'p' : 'd'
+  const s = await mk(size, 'base')
+  await A.signIn(s, 'ad')
+  const n = await A.newSquadron(s, 150, 'Kestrel · 149', { name: `${tag}-1-new150` }); say(tag, 'new150 notes', n)
+  const w0 = await A.where(s)
+  say(tag, 'after create', JSON.stringify(w0))
+  if (w0.picked !== '150') { await L.pickVia(s, 150, `${tag}-2-pick150`) }
+  say(tag, 'picked', await L.barNum(s))
+  await P.setFilter(s, 'logic', 'zzz')
+  const lg = await L.val(s, '#lgSearch'); const p1 = await shot(s, `${tag}-3-logic-on-150`)
+  // Inputs last, then Undo from there (the bar's Undo is on every page)
+  await P.setFilter(s, 'inputs', 'zzz')
+  const inp = await L.val(s, '#inFSearch'); const inBtn = await L.txt(s, '#inFiltersBtn'); const p2 = await shot(s, `${tag}-4-inputs-on-150`)
+  say(tag, 'undo state', JSON.stringify(await A.undoTitle(s)))
+  await A.undo(s, `${tag}-5-undo`)
+  await sleep(900)
+  const w1 = await A.where(s); const bar1 = await L.barNum(s)
+  const p3 = await shot(s, `${tag}-6-after-undo`)
+  row(`${tag} WB6: Undo of "+ New squadron" 150 with 150 shown — the landing`, 'RECORD', { before: { logic: lg, inputs: inp, inBtn }, landed: w1, bar: bar1, redoState: await A.redoTitle(s) }, [p3])
+  const all = await P.readAll(s, ['inputs', 'logic', 'balances', 'editsched'])
+  const notWhole = Object.entries(all).filter(([k, v]) => !P.isWhole(v)).map(([k]) => k)
+  const q = await (async () => { await A.go(s, 'quals'); await sleep(600); return L.val(s, '#qFilter') })()
+  const p4 = await shot(s, `${tag}-7-pages-after-undo`)
+  check(`${tag} WB6: after Undo bar is ${bar1} (not 150), every page whole`, bar1 !== '150' && notWhole.length === 0 && (q === '' || q === null), { lg, inp, all, quals: q, notWhole }, [p1, p2, p4])
+  await A.redo(s, `${tag}-8-redo`); await sleep(900)
+  const w2 = await A.where(s); const bar2 = await L.barNum(s)
+  const p5 = await shot(s, `${tag}-9-after-redo`)
+  const all2 = await P.readAll(s, ['logic', 'inputs'])
+  row(`${tag} WB6: Redo — the landing`, 'RECORD', { landed: w2, bar: bar2, offered150: await A.menuOrder(s).catch(() => null), all2 }, [p5])
+}
+await A.finish()

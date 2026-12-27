@@ -1,0 +1,42 @@
+// @vitest-environment jsdom
+/* U6 PASS 0 — THE MODEL AS U5 BUILT IT, READ (a scratch read, never committed under src: kept in
+   docs/mock/2026-12-03-msq-s2-u6-pass0/model-read.test.ts.txt, its output model-read.txt). For each of the four groups a
+   jump would read — people, outgoing, incoming, others — onPage, shows, count (and rows' length, open) with no search, a
+   search that hides it, and a Filter tick that empties it; and viewonly's parent. The world: withThird, Kestrel on 149,
+   the U5 model test's five postings (Raven, Shrike, Merlin, Harrier out; Heron in from 14 Dec). */
+import { describe, it, expect } from 'vitest'
+import { writeFileSync } from 'node:fs'
+import { withThird, signInAs } from '../test-support/msq-world'
+import { usersView, withPage, NO_FILTER, type UsersFilter } from './usersfilter-model'
+import { accountsLoad } from '../state/accounts'
+import { unitsLoad, todayIso } from '../state/units'
+import { archivePerson, restoreArchivedPerson, postOut } from '../leavewar/sync'
+import { notify as raptorNotify } from '../state/store'
+
+withThird()
+const reload = () => { unitsLoad(); accountsLoad() }
+const fivePostings = () => {
+  signInAs('kestrel')
+  expect(postOut('rav9', '2027-01-04', 'overseas')).toBe(true)
+  expect(postOut('shr9', '2027-01-11', 'sans')).toBe(true)
+  expect(postOut('mer9', '2027-01-18', 'delete')).toBe(true)
+  expect(postOut('har9', '2026-07-20', 'none')).toBe(true)
+  expect(archivePerson('her9').bad).toBeNull()
+  expect(restoreArchivedPerson('her9', '2026-12-14')).toBe(true)
+  reload(); signInAs('kestrel'); raptorNotify()
+}
+const PILOTS: UsersFilter = { seat: ['Pilots'], cat: [], role: [] }
+const PERSONNEL: UsersFilter = { seat: ['Personnel'], cat: [], role: [] }
+const row = (q: string, f: UsersFilter) => {
+  const v = withPage(usersView('u149', todayIso(), q, f), q, {})
+  const g = (k: string) => { const x = v.order.find(o => o.key === k)!; return { onPage: x.onPage, shows: x.shows, count: x.count, rows: x.rows.length, open: x.open, ...(x.parent ? { parent: x.parent } : {}) } }
+  return { q, f: f.seat.join(',') || '-', people: g('people'), outgoing: g('outgoing'), incoming: g('incoming'), others: g('others'), viewonly: g('viewonly'), headPeople: v.people, nobody: v.nobody }
+}
+describe('U6 Pass 0 — the model read', () => {
+  it('prints the table', () => {
+    fivePostings()
+    const out = [row('', NO_FILTER), row('rav', NO_FILTER), row('hun', NO_FILTER), row('zzqq', NO_FILTER), row('', PILOTS), row('', PERSONNEL)]
+    writeFileSync('.tmp/p0-model.json', JSON.stringify(out))
+    expect(out.length).toBe(6)
+  })
+})

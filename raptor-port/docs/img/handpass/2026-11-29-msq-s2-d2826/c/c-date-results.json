@@ -1,0 +1,646 @@
+[
+ {
+  "id": "F-S10 (midnight)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before: Wed 15 Jul 26 ▾ cs=Bandit; after: open=true cs=Bandit seat=FCP cat=C box=Thu 16 Jul 26 ▾ (2026-07-16); said across midnight+focus+6s: []",
+  "pics": [
+   "F-S10-before-d.png",
+   "F-S10-after-midnight-d.png"
+  ]
+ },
+ {
+  "id": "F-S10 (Add) / A-S15 Saber 142",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9npkvbcsqi6\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]; form after: open=true cs='' box=Thu 16 Jul 26 ▾",
+  "pics": [
+   "F-S10-add-tap-d.png",
+   "F-S10-add-d.png"
+  ]
+ },
+ {
+  "id": "A-S15 Saber 142 (Users, Quals)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "on Users list: true; Quals rows naming Bandit: 2",
+  "pics": [
+   "F-S10-quals-d.png"
+  ]
+ },
+ {
+  "id": "F-S10",
+  "errs": []
+ },
+ {
+  "id": "F-S10 (midnight)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "before: Wed 15 Jul 26 ▾ cs=Bandit; after: open=true cs=Bandit seat=FCP cat=C box=Thu 16 Jul 26 ▾ (2026-07-16); said across midnight+focus+6s: []",
+  "pics": [
+   "F-S10-before-p.png",
+   "F-S10-after-midnight-p.png"
+  ]
+ },
+ {
+  "id": "F-S10 (Add) / A-S15 Saber 142",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nprp046s8j\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]; form after: open=true cs='' box=Thu 16 Jul 26 ▾",
+  "pics": [
+   "F-S10-add-tap-p.png",
+   "F-S10-add-p.png"
+  ]
+ },
+ {
+  "id": "A-S15 Saber 142 (Users, Quals)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "on Users list: true; Quals rows naming Bandit: 1",
+  "pics": [
+   "F-S10-quals-p.png"
+  ]
+ },
+ {
+  "id": "F-S10",
+  "errs": []
+ },
+ {
+  "id": "F-S10b",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "seat before RCP after RCP; open true; box Thu 16 Jul 26 ▾; said []",
+  "pics": [
+   "F-S10b-after-midnight-d.png"
+  ]
+ },
+ {
+  "id": "F-S10b",
+  "errs": []
+ },
+ {
+  "id": "F-S10b",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "seat before RCP after RCP; open true; box Thu 16 Jul 26 ▾; said []",
+  "pics": [
+   "F-S10b-after-midnight-p.png"
+  ]
+ },
+ {
+  "id": "F-S10b",
+  "errs": []
+ },
+ {
+  "id": "A-S14 (Saber)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before Wed 15 Jul 26 ▾; after midnight open=true Thu 16 Jul 26 ▾; said []; Cancel: closed=true opener=true; reopened Thu 16 Jul 26 ▾ cs='' seat='' cat=''",
+  "pics": [
+   "A-S14-saber-before-d.png",
+   "A-S14-saber-after-midnight-d.png",
+   "A-S14-saber-reopened-d.png"
+  ]
+ },
+ {
+  "id": "A-S14:ad",
+  "errs": []
+ },
+ {
+  "id": "A-S14 (Hunter)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before Wed 15 Jul 26 ▾; after midnight open=true Thu 16 Jul 26 ▾; said []; Cancel: closed=true opener=true; reopened Thu 16 Jul 26 ▾ cs='' seat='' cat=''",
+  "pics": [
+   "A-S14-hunter-before-d.png",
+   "A-S14-hunter-after-midnight-d.png",
+   "A-S14-hunter-reopened-d.png"
+  ]
+ },
+ {
+  "id": "A-S14:ad2",
+  "errs": []
+ },
+ {
+  "id": "A-S14 (Saber)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "before Wed 15 Jul 26 ▾; after midnight open=true Thu 16 Jul 26 ▾; said []; Cancel: closed=true opener=true; reopened Thu 16 Jul 26 ▾ cs='' seat='' cat=''",
+  "pics": [
+   "A-S14-saber-before-p.png",
+   "A-S14-saber-after-midnight-p.png",
+   "A-S14-saber-reopened-p.png"
+  ]
+ },
+ {
+  "id": "A-S14:ad",
+  "errs": []
+ },
+ {
+  "id": "A-S14 (Hunter)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "before Wed 15 Jul 26 ▾; after midnight open=true Thu 16 Jul 26 ▾; said []; Cancel: closed=true opener=true; reopened Thu 16 Jul 26 ▾ cs='' seat='' cat=''",
+  "pics": [
+   "A-S14-hunter-before-p.png",
+   "A-S14-hunter-after-midnight-p.png",
+   "A-S14-hunter-reopened-p.png"
+  ]
+ },
+ {
+  "id": "A-S14:ad2",
+  "errs": []
+ },
+ {
+  "id": "A-S15 (Hunter on 142)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "bar 142TALON; box after midnight Thu 16 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nm2dfxeaw2\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S15-h142-add-tap-d.png",
+   "A-S15-h142-add-d.png"
+  ]
+ },
+ {
+  "id": "A-S15:h142",
+  "errs": []
+ },
+ {
+  "id": "A-S15 (Hunter on 142)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "bar 142TALON; box after midnight Thu 16 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nm8fobnlhd\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S15-h142-add-tap-p.png",
+   "A-S15-h142-add-p.png"
+  ]
+ },
+ {
+  "id": "A-S15:h142",
+  "errs": []
+ },
+ {
+  "id": "A-S15 (Saber on 149)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "bar 149TALON; box after midnight Thu 16 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u149\",\"pid\":\"pmrm9nm2fds55dl\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S15-s149-add-tap-d.png",
+   "A-S15-s149-add-d.png"
+  ]
+ },
+ {
+  "id": "A-S15:s149",
+  "errs": []
+ },
+ {
+  "id": "A-S15 (Hunter on 149)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "bar 149TALON; box after midnight Thu 16 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u149\",\"pid\":\"pmrm9nm21ilylc9\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S15-h149-add-tap-d.png",
+   "A-S15-h149-add-d.png"
+  ]
+ },
+ {
+  "id": "A-S15:h149",
+  "errs": []
+ },
+ {
+  "id": "F-S11 (Saber, picked 2026-07-15)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "box before Wed 15 Jul 26 ▾ (2026-07-15); after midnight Wed 15 Jul 26 ▾ (2026-07-15); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nm42kutfvc\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "F-S11-before-d.png",
+   "F-S11-after-midnight-d.png",
+   "F-S11-added-d.png"
+  ]
+ },
+ {
+  "id": "F-S11",
+  "errs": []
+ },
+ {
+  "id": "F-S11 (Saber, picked 2026-07-15)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "box before Wed 15 Jul 26 ▾ (2026-07-15); after midnight Wed 15 Jul 26 ▾ (2026-07-15); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nmb06u4c6m\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "F-S11-calpick0-tap-p.png",
+   "F-S11-before-p.png",
+   "F-S11-after-midnight-p.png",
+   "F-S11-added-p.png"
+  ]
+ },
+ {
+  "id": "F-S11",
+  "errs": []
+ },
+ {
+  "id": "F-S11b (Saber, picked 2026-07-20)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "box before Mon 20 Jul 26 ▾ (2026-07-20); after midnight Mon 20 Jul 26 ▾ (2026-07-20); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nm4etrhfe3\",\"from\":\"2026-07-20\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "F-S11b-before-d.png",
+   "F-S11b-after-midnight-d.png",
+   "F-S11b-added-d.png"
+  ]
+ },
+ {
+  "id": "F-S11b",
+  "errs": []
+ },
+ {
+  "id": "A-S16-18 (Saber, picked 2026-07-18)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "box before Sat 18 Jul 26 ▾ (2026-07-18); after midnight Sat 18 Jul 26 ▾ (2026-07-18); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nm47mscfs7\",\"from\":\"2026-07-18\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S16-18-before-d.png",
+   "A-S16-18-after-midnight-d.png",
+   "A-S16-18-added-d.png"
+  ]
+ },
+ {
+  "id": "A-S16-18",
+  "errs": []
+ },
+ {
+  "id": "A-S16-18to15 (Saber, picked 2026-07-18→2026-07-15)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "box before Wed 15 Jul 26 ▾ (2026-07-15); after midnight Wed 15 Jul 26 ▾ (2026-07-15); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nm4xrjw0yt\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S16-18to15-before-d.png",
+   "A-S16-18to15-after-midnight-d.png",
+   "A-S16-18to15-added-d.png"
+  ]
+ },
+ {
+  "id": "A-S16-18to15",
+  "errs": []
+ },
+ {
+  "id": "A-S16-18to15 (Saber, picked 2026-07-18→2026-07-15)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "box before Wed 15 Jul 26 ▾ (2026-07-15); after midnight Wed 15 Jul 26 ▾ (2026-07-15); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nmbalipcb6\",\"from\":\"2026-07-15\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S16-18to15-calpick0-tap-p.png",
+   "A-S16-18to15-before-p.png",
+   "A-S16-18to15-after-midnight-p.png",
+   "A-S16-18to15-added-p.png"
+  ]
+ },
+ {
+  "id": "A-S16-18to15",
+  "errs": []
+ },
+ {
+  "id": "A-S16-16 (Saber, picked 2026-07-16)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "box before Thu 16 Jul 26 ▾ (2026-07-16); after midnight Thu 16 Jul 26 ▾ (2026-07-16); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nm4ddgng45\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S16-16-before-d.png",
+   "A-S16-16-after-midnight-d.png",
+   "A-S16-16-added-d.png"
+  ]
+ },
+ {
+  "id": "A-S16-16",
+  "errs": []
+ },
+ {
+  "id": "A-S16-16 (Saber, picked 2026-07-16)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "box before Thu 16 Jul 26 ▾ (2026-07-16); after midnight Thu 16 Jul 26 ▾ (2026-07-16); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nmc96tv7f2\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S16-16-calpick0-tap-p.png",
+   "A-S16-16-before-p.png",
+   "A-S16-16-after-midnight-p.png",
+   "A-S16-16-added-p.png"
+  ]
+ },
+ {
+  "id": "A-S16-16",
+  "errs": []
+ },
+ {
+  "id": "A-S16-h18 (Hunter, picked 2026-07-18)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "box before Sat 18 Jul 26 ▾ (2026-07-18); after midnight Sat 18 Jul 26 ▾ (2026-07-18); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nm58mejw2s\",\"from\":\"2026-07-18\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S16-h18-before-d.png",
+   "A-S16-h18-after-midnight-d.png",
+   "A-S16-h18-added-d.png"
+  ]
+ },
+ {
+  "id": "A-S16-h18",
+  "errs": []
+ },
+ {
+  "id": "A-S16-h16 (Hunter, picked 2026-07-16)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "box before Thu 16 Jul 26 ▾ (2026-07-16); after midnight Thu 16 Jul 26 ▾ (2026-07-16); said at midnight []; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nmbolg1yl8\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "A-S16-h16-calpick0-tap-p.png",
+   "A-S16-h16-before-p.png",
+   "A-S16-h16-after-midnight-p.png",
+   "A-S16-h16-added-p.png"
+  ]
+ },
+ {
+  "id": "A-S16-h16",
+  "errs": []
+ },
+ {
+  "id": "F-S12 / A-S18 (gap, untouched)",
+  "dev": "d",
+  "verdict": "NOT EXERCISED",
+  "saw": "the box already read Thu 16 Jul 26 ▾ at the press (clock Thu Jul 16 2026 00:00:00 +300ms) - the pre-redraw branch was not reached",
+  "pics": [
+   "F-S12-gap-before-press-d.png"
+  ]
+ },
+ {
+  "id": "F-S12",
+  "dev": "d",
+  "verdict": "NOT EXERCISED",
+  "saw": "script stopped: TimeoutError: locator.click: Timeout 8000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "F-S12",
+  "errs": []
+ },
+ {
+  "id": "F-S12 / A-S18 (gap, untouched)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "clock at press Thu Jul 16 2026 00:00:00 +300ms; box at press Wed 15 Jul 26 ▾; said [\"Bandit’s row changed while it was open, so nothing was saved. Open it again.\"]; drawn Bandit’s row changed while it was open, so nothing was saved. Open it again. [op 1, inside true]; form after open=false opener=true; saved []; said after resume+focus [\"Bandit’s row changed while it was open, so nothing was saved. Open it again.\"] - RECORD: R names \"Bandit’s row\" where no row exists (Fable M3), for his look",
+  "pics": [
+   "F-S12-gap-before-press-p.png",
+   "F-S12-press-tap-p.png",
+   "F-S12-press-p.png"
+  ]
+ },
+ {
+  "id": "F-S12 (after: open afresh, add again)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "reopened: cs='' box Thu 16 Jul 26 ▾; Add said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9nn83ms7oqf\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "F-S12-again-added-p.png"
+  ]
+ },
+ {
+  "id": "F-S12",
+  "errs": []
+ },
+ {
+  "id": "F-S12b (gap, no callsign)",
+  "dev": "d",
+  "verdict": "NOT EXERCISED",
+  "saw": "clock Thu Jul 16 2026 00:00:00 +300ms; box at press Thu 16 Jul 26 ▾; said [\"Type the callsign or name\"]; form after open=true seat=FCP cat=C; after resume box Thu 16 Jul 26 ▾",
+  "pics": [
+   "F-S12b-press-d.png"
+  ]
+ },
+ {
+  "id": "F-S12b (then Bandit typed, Add)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved [{\"unit\":\"u142\",\"pid\":\"pmrm9niuowpshoz\",\"from\":\"2026-07-16\",\"seat\":\"pilot\",\"q\":\"C\"}]",
+  "pics": [
+   "F-S12b-then-added-d.png"
+  ]
+ },
+ {
+  "id": "F-S12b",
+  "errs": []
+ },
+ {
+  "id": "F-S12c / A-S18 (gap, day picked)",
+  "dev": "d",
+  "verdict": "FAIL",
+  "saw": "clock Thu Jul 16 2026 00:00:00 +300ms; box Wed 15 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved []",
+  "pics": [
+   "F-S12c-press-tap-d.png",
+   "F-S12c-press-d.png"
+  ]
+ },
+ {
+  "id": "F-S12c",
+  "errs": []
+ },
+ {
+  "id": "F-S12c / A-S18 (gap, day picked)",
+  "dev": "p",
+  "verdict": "FAIL",
+  "saw": "clock Thu Jul 16 2026 00:00:00 +300ms; box Wed 15 Jul 26 ▾; said [\"Bandit added to the roster — set flight and quals on the Quals page\"]; saved []",
+  "pics": [
+   "F-S12c-press-tap-p.png",
+   "F-S12c-press-p.png"
+  ]
+ },
+ {
+  "id": "F-S12c",
+  "errs": []
+ },
+ {
+  "id": "A-S17 untouched (jul)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before Fri 31 Jul 26 ▾; after Sat 1 Aug 26 ▾; reopened calendar on {\"month\":\"2026-08\",\"title\":\"August 2026›\"}",
+  "pics": [
+   "A-S17-jul-untouched-after-d.png",
+   "A-S17-jul-reopened-cal-d.png"
+  ]
+ },
+ {
+  "id": "A-S17:jul",
+  "errs": []
+ },
+ {
+  "id": "A-S17 untouched (dec)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before Thu 31 Dec 26 ▾; after Fri 1 Jan 27 ▾; reopened calendar on {\"month\":\"2027-01\",\"title\":\"January 2027›\"}",
+  "pics": [
+   "A-S17-dec-untouched-after-d.png",
+   "A-S17-dec-reopened-cal-d.png"
+  ]
+ },
+ {
+  "id": "A-S17:dec",
+  "errs": []
+ },
+ {
+  "id": "A-S17 untouched (dec)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "before Thu 31 Dec 26 ▾; after Fri 1 Jan 27 ▾; reopened calendar on {\"month\":\"2027-01\",\"title\":\"January 2027›\"}",
+  "pics": [
+   "A-S17-dec-untouched-after-p.png",
+   "A-S17-dec-reopened-cal-p.png"
+  ]
+ },
+ {
+  "id": "A-S17:dec",
+  "errs": []
+ },
+ {
+  "id": "A-S17 picked (jul)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "picked 2026-07-31; after midnight Fri 31 Jul 26 ▾ (2026-07-31)",
+  "pics": [
+   "A-S17-jul-picked-after-d.png"
+  ]
+ },
+ {
+  "id": "A-S17:jul-picked",
+  "errs": []
+ },
+ {
+  "id": "A-S17 picked (dec)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "picked 2026-12-31; after midnight Thu 31 Dec 26 ▾ (2026-12-31)",
+  "pics": [
+   "A-S17-dec-picked-after-d.png"
+  ]
+ },
+ {
+  "id": "A-S17:dec-picked",
+  "errs": []
+ },
+ {
+  "id": "A-S23 (Saber, untouched, hidden by Squadrons)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before: cs='' seat='' box Wed 15 Jul 26 ▾; said while hidden []; returned: open=true cs='' seat='' box Thu 16 Jul 26 ▾",
+  "pics": [
+   "A-S23-untouched-hidden-d.png",
+   "A-S23-untouched-hidden-after-d.png",
+   "A-S23-untouched-returned-d.png"
+  ]
+ },
+ {
+  "id": "A-S23:untouched",
+  "errs": []
+ },
+ {
+  "id": "A-S23 (Saber, callsign, hidden by Squadrons)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before: cs='Bandit' seat='' box Wed 15 Jul 26 ▾; said while hidden []; returned: open=true cs='Bandit' seat='' box Thu 16 Jul 26 ▾",
+  "pics": [
+   "A-S23-callsign-hidden-d.png",
+   "A-S23-callsign-hidden-after-d.png",
+   "A-S23-callsign-returned-d.png"
+  ]
+ },
+ {
+  "id": "A-S23:callsign",
+  "errs": []
+ },
+ {
+  "id": "A-S23 (Saber, seat, hidden by Data)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before: cs='' seat='RCP' box Wed 15 Jul 26 ▾; said while hidden []; returned: open=true cs='' seat='RCP' box Thu 16 Jul 26 ▾",
+  "pics": [
+   "A-S23-seat-hidden-d.png",
+   "A-S23-seat-hidden-after-d.png",
+   "A-S23-seat-returned-d.png"
+  ]
+ },
+ {
+  "id": "A-S23:seat",
+  "errs": []
+ },
+ {
+  "id": "A-S23 (Saber, picked, hidden by Squadron config)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before: cs='' seat='' box Sat 18 Jul 26 ▾; said while hidden []; returned: open=true cs='' seat='' box Sat 18 Jul 26 ▾",
+  "pics": [
+   "A-S23-picked-hidden-d.png",
+   "A-S23-picked-hidden-after-d.png",
+   "A-S23-picked-returned-d.png"
+  ]
+ },
+ {
+  "id": "A-S23:picked",
+  "errs": []
+ },
+ {
+  "id": "A-S23 (Saber, callsign-cats, hidden by cats)",
+  "dev": "p",
+  "verdict": "PASS",
+  "saw": "before: cs='Bandit' seat='' box Wed 15 Jul 26 ▾; said while hidden []; returned: open=true cs='Bandit' seat='' box Thu 16 Jul 26 ▾",
+  "pics": [
+   "A-S23-callsign-cats-hidden-p.png",
+   "A-S23-callsign-cats-hidden-after-p.png",
+   "A-S23-callsign-cats-returned-p.png"
+  ]
+ },
+ {
+  "id": "A-S23:callsign-cats",
+  "errs": []
+ },
+ {
+  "id": "A-S23 (Saber, callsign-quals, hidden by quals)",
+  "dev": "d",
+  "verdict": "FAIL",
+  "saw": "before: cs='Bandit' seat='' box Wed 15 Jul 26 ▾; said while hidden []; returned: open=true cs='' seat='' box Thu 16 Jul 26 ▾",
+  "pics": [
+   "A-S23-callsign-quals-hidden-d.png",
+   "A-S23-callsign-quals-hidden-after-d.png",
+   "A-S23-callsign-quals-returned-d.png"
+  ]
+ },
+ {
+  "id": "A-S23:callsign-quals",
+  "errs": []
+ },
+ {
+  "id": "A-S23 (Saber, callsign-quals, hidden by quals)",
+  "dev": "p",
+  "verdict": "FAIL",
+  "saw": "before: cs='Bandit' seat='' box Wed 15 Jul 26 ▾; said while hidden []; returned: open=true cs='' seat='' box Thu 16 Jul 26 ▾",
+  "pics": [
+   "A-S23-callsign-quals-hidden-p.png",
+   "A-S23-callsign-quals-hidden-after-p.png",
+   "A-S23-callsign-quals-returned-p.png"
+  ]
+ },
+ {
+  "id": "A-S23:callsign-quals",
+  "errs": []
+ },
+ {
+  "id": "A-S23 (Hunter, h-callsign, hidden by Squadron config)",
+  "dev": "d",
+  "verdict": "PASS",
+  "saw": "before: cs='Bandit' seat='' box Wed 15 Jul 26 ▾; said while hidden []; returned: open=true cs='Bandit' seat='' box Thu 16 Jul 26 ▾",
+  "pics": [
+   "A-S23-h-callsign-hidden-d.png",
+   "A-S23-h-callsign-hidden-after-d.png",
+   "A-S23-h-callsign-returned-d.png"
+  ]
+ },
+ {
+  "id": "A-S23:h-callsign",
+  "errs": []
+ }
+]

@@ -65,7 +65,7 @@ describe('the bubble and a window over the page (F1), Show pressed twice (F2)', 
     expect(bubble()).toBeTruthy()
     await act(async () => { await new Promise(r => setTimeout(r, 0)) })
     const pop = document.createElement('div')
-    pop.className = 'airpop test-pop'
+    pop.className = 'airpop test-pop'; pop.dataset.standIn = ''
     const btn = document.createElement('button')
     pop.appendChild(btn)
     document.body.appendChild(pop)
@@ -83,7 +83,7 @@ describe('the bubble and a window over the page (F1), Show pressed twice (F2)', 
     const toggle = screen.getByTestId('counts-toggle')
     toggle.getBoundingClientRect = () => ({ top: 100, bottom: 127, left: 26, right: 106, width: 80, height: 27, x: 26, y: 100, toJSON: () => ({}) }) as DOMRect
     const pop = document.createElement('div')
-    pop.className = 'airpop test-pop'
+    pop.className = 'airpop test-pop'; pop.dataset.standIn = ''
     document.body.appendChild(pop)
     const was = document.elementFromPoint
     ;(document as any).elementFromPoint = () => pop

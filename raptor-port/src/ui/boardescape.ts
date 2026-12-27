@@ -1,12 +1,15 @@
 /* ESCAPE CLOSES THE SCHEDULER BOARD, AS ✓ DONE DOES ([BOARD-ESCAPE-CLOSE], found by the walk of 24 Oct 26; built 30 Oct 26).
    The design guide §2 (D812): Escape closes what opened last — and with nothing open over it, the board is what opened
    last. D349's reading (a), told to him with "✓ Done only", was that Escape still closes the board; it never did.
-   ONLY WITH THE KEYBOARD NOWHERE, OR ON A BUTTON. In one of the board's own boxes Escape is that box's: it puts the old
+   NEVER OVER WORDS HE HAS TYPED. In one of the board's own boxes, changed and not saved, Escape is that box's: it puts the old
    time or words back and leaves the box (D1011, ui/textedit.ts routeKeyDown) and the board stays — the next Escape
-   closes it. The board's search box has nothing to put back, so Escape there only leaves it (its words, and the
-   highlight they make, stay).
+   closes it. A box he has typed nothing in takes the press too, and is only left (as it always was; D4258's own test holds
+   it). One he typed in and saved with Enter, or put back by hand, is done with: the board closes at once (walk W1's E-02,
+   23 Dec 26 — a time saved with Enter took the next Escape for itself). The board's search box has nothing to put back, so Escape there only leaves it (its words, and the
+   highlight they make, stay). A drop-down (a wave's name, a sign-off) the same; a switch or a tick box is a button, and the board closes:
+   taken for boxes he types in, neither answered Escape at all (the read of 23 Dec 26).
    AND ONLY WITH NOTHING OVER THE BOARD. Every window, sheet and menu that can lie over it answers its own Escape, or
-   ignores it, first: a window that closes on Escape (useEscClose, ui/FloatWindow.tsx), a question sheet, the ⋯ menu, a
+   ignores it, first: a window that closes on Escape (ui/sheetfocus.ts), a question sheet, the ⋯ menu, a
    date box's calendar, and since 3 Nov 26 the Traffic and day-details windows and the small menus of + Block, Templates,
    the plans selector, a jet's stores and + Wave (sheetfocus.ts escCloses, [VEILED-WINDOWS-BAR]), and since 17 Nov 26 the
    changes and ALL AVAIL windows ([ALLAVAIL-ESCAPE], his D2112). The bell's list takes its Escape before the board
@@ -19,37 +22,29 @@
    window closed by the first must not take the board with it on the second.
    THE KEYBOARD COMES BACK (the design guide §2): when the board closes, by Escape or ✓ Done, the keyboard goes back to
    where it was when the board opened, if that is still on the page (SchedBoard.tsx). */
-import { SBDAY, CURPAGE, ARM, AVAILWIN, CHGWIN } from '../state/view'
-import { windowOverSchedule, BELLLIST, OILLIST } from './pops'
-import { topSheet, openedFrom } from './sheetfocus'
+import { SBDAY, CURPAGE } from '../state/view'
+import { windowOverSchedule } from './pops'
+import { STOPS, doneWith, escUp, inNewer, openedFrom, topSheet, typingBox } from './sheetfocus'
 import { closeScheduler } from './board'
 
 const TYPING = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
-/* what can lie over the board that its own flags do not say: the small menus (+ Block, Templates, the plans selector, a
-   jet's stores — `.wavemenu`), the ⋯ menu, the bell's list, a date box's calendar, a movable window, any veiled window.
-   NOT the ?timing readout's window (`data-bystander`, FloatWindow.tsx): up since the app started, it was opened before
-   the board, so the board is the newer and answers first (his D2112; the walk of 24 Nov 26, W19 (f)); with the keys
-   inside it, the Escape is its own (boardEscapeWants, below) */
-const OVER = '.wavemenu, #sbMoreMenu, .bell-list, .dcal-layer:not(.dcal-patch), .floatwin:not([hidden]):not([data-bystander]), .airpop:not([hidden])'
-
 /* something stands over the board, and Escape is its to answer */
 export function overBoard(): boolean {
-  if (windowOverSchedule() || topSheet() || AVAILWIN || CHGWIN || BELLLIST || OILLIST) return true
-  if (typeof document === 'undefined') return false
-  if (document.querySelector(OVER)) return true
-  /* a puck or a row being dragged */
-  return document.body.classList.contains('tdrag') || document.body.classList.contains('dnd') || !!document.querySelector('.rowdrag, .secdrag')
+  /* the app's one list (ui/sheetfocus.ts) knows whatever is up, a picked seat and a puck in the hand too; `windowOverSchedule`, what is asked for and not drawn yet */
+  return windowOverSchedule() || escUp()
 }
 
 type Want = '' | 'close' | 'leave'
 /* what this Escape is for, read where the keyboard is and what stands over the board as the key goes down */
 export function boardEscapeWants(target: EventTarget | null): Want {
-  if (SBDAY == null || CURPAGE !== 'editsched' || ARM || overBoard()) return ''
+  if (SBDAY == null || CURPAGE !== 'editsched' || overBoard()) return ''
   const t = target as HTMLElement | null
   if (t && t.nodeType === 1 && typeof t.closest === 'function') {
     if (t.closest('.floatwin')) return ''        // the keys inside a movable window: its Escape (the code read of chat 165)
     if (t.id === 'searchB' && t.closest('#schedBoard')) return 'leave'
-    if (t.closest(TYPING) || t.isContentEditable) return ''
+    const box = t.closest<HTMLElement>(TYPING) ?? (t.isContentEditable ? t : null)
+    if (box?.matches('select')) return 'leave'
+    if (box) return !typingBox(box) || doneWith(box) ? 'close' : ''
   }
   return 'close'
 }
@@ -70,12 +65,11 @@ export function boardEscapeWants(target: EventTarget | null): Want {
    into the window, Tab inside it is the browser's own, Tab from its last stop goes on to the board's next control and
    Shift+Tab from its first back to the one it was opened from — never past the page's end, into the week behind the board.
    One whose opener is not on the board (opened on the week, or its control redrawn away) comes after the board's last. */
-const STOPS = 'button,a[href],input,select,textarea,[tabindex]:not([tabindex="-1"]),[contenteditable="true"],[contenteditable=""]'
-const LAYERS = '.wavemenu, #sbMoreMenu, .bell-list, .dcal-layer, .floatwin, .airpop, .modal'
+const BOARD_STOPS = `${STOPS},[contenteditable="true"],[contenteditable=""]`
 const BESIDE = '.chgwin:not([hidden]), .availwin:not([hidden])'
 const stopsOf = (box: HTMLElement): HTMLElement[] => {
   const drawn = box.getClientRects().length > 0
-  return [...box.querySelectorAll<HTMLElement>(STOPS)].filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled
+  return [...box.querySelectorAll<HTMLElement>(BOARD_STOPS)].filter(n => n.tabIndex >= 0 && !(n as HTMLButtonElement).disabled
     && !n.closest('[hidden], [inert]') && (!drawn || n.getClientRects().length > 0))
 }
 export function keepTabOnBoard(e: KeyboardEvent): void {
@@ -85,7 +79,8 @@ export function keepTabOnBoard(e: KeyboardEvent): void {
   if (!board || board.hidden) return
   const at = document.activeElement as HTMLElement | null
   const inBoard = !!at && board.contains(at)
-  if (!inBoard && at && at !== document.body && typeof at.closest === 'function' && at.closest(LAYERS)) return
+  /* (the two windows beside the board are in the app's one list too, and are in the board's round all the same: below) */
+  if (!inBoard && at && at !== document.body && !at.closest?.(BESIDE) && (inNewer(0, at) || at.closest?.('[data-bystander]'))) return
   const stops = stopsOf(board)
   const first = stops[0], last = stops[stops.length - 1]
   if (!first || !last) return
@@ -118,7 +113,13 @@ export function keepTabOnBoard(e: KeyboardEvent): void {
 
 export function wireBoardEscape(): () => void {
   let want: Want = ''
-  const down = (e: KeyboardEvent) => { want = e.key === 'Escape' && !e.repeat && !e.isComposing ? boardEscapeWants(e.target) : '' }
+  const down = (e: KeyboardEvent) => {
+    want = e.key === 'Escape' && !e.repeat && !e.isComposing && !e.defaultPrevented ? boardEscapeWants(e.target) : ''
+    /* in a box he is done with the board takes the press here: the box would take it for its own, and only let the keys go */
+    if (want !== 'close' || !(e.target as Element).closest?.(TYPING)) return
+    want = ''; e.stopPropagation(); e.preventDefault()
+    closeScheduler()
+  }
   const up = (e: KeyboardEvent) => {
     const w = want; want = ''
     if (e.key !== 'Escape' || !w || e.defaultPrevented) return

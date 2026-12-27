@@ -1,0 +1,274 @@
+{
+ "lot": "g2-phone-own",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:25:11.426Z",
+ "results": [
+  {
+   "id": "set-up (phone): Saber signs 149 Monday in the phone's boxes and publishes",
+   "verdict": "RECORD",
+   "saw": {
+    "closed": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "publish": {
+     "pressed": true,
+     "attr": "data-beak",
+     "confirm": null,
+     "dlg": []
+    }
+   },
+   "pics": [
+    "01-setup-saber-phone-mon-boxes.png"
+   ]
+  },
+  {
+   "id": "W5 F-S7 phone (Osprey, 149 member, View-only Sched): \"Saber · 142\" in plain letters, the dot with a space each side, the same colour as Kestrel's name, no box; names only on the phone",
+   "verdict": "PASS",
+   "saw": {
+    "names": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "roles": [
+     "(hidden:CUR CK)",
+     "(hidden:SKED CK)",
+     "(hidden:PLANNED)",
+     "(hidden:APPROVED)"
+    ],
+    "colors": [
+     "rgb(182, 192, 203)/rgba(0, 0, 0, 0)"
+    ],
+    "rows": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "box": {
+     "left": 1,
+     "top": 210,
+     "w": 376,
+     "h": 27,
+     "right": 377
+    },
+    "vw": 402
+   },
+   "pics": [
+    "04-W5-FS7-osprey-phone-mon-view.png",
+    "05-W5-FS7-osprey-phone-mon-view-line.png"
+   ]
+  },
+  {
+   "id": "W5 F-S7 phone (Kestrel): the phone's edit week and board read the same \"Saber · 142\" as View-only Sched, names only",
+   "verdict": "PASS",
+   "saw": {
+    "edit": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "board": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ],
+    "editRoles": [
+     "(hidden:CUR CK)",
+     "(hidden:SKED CK)",
+     "(hidden:PLANNED)",
+     "(hidden:APPROVED)"
+    ],
+    "boardRoles": [
+     "(hidden:CUR CK)",
+     "(hidden:SKED CK)",
+     "(hidden:PLANNED)",
+     "(hidden:APPROVED)"
+    ]
+   },
+   "pics": [
+    "06-W5-kestrel-phone-edit-mon.png",
+    "07-W5-kestrel-phone-edit-mon-line.png",
+    "08-W5-kestrel-phone-board-mon.png",
+    "09-W5-kestrel-phone-board-mon-line.png"
+   ]
+  },
+  {
+   "id": "W10 phone: the four lists on 149 Saturday on Kestrel's phone (the browser's own <select>, drawn see-through over the pill)",
+   "verdict": "RECORD",
+   "saw": [
+    {
+     "k": "cur",
+     "opts": [
+      "Condor",
+      "Falcon",
+      "Gannet",
+      "Harrier",
+      "Heron",
+      "Kestrel",
+      "Merlin",
+      "Osprey",
+      "Raven",
+      "Shrike"
+     ],
+     "tag": "SELECT",
+     "opacity": "0"
+    },
+    {
+     "k": "sked",
+     "opts": [
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "tag": "SELECT",
+     "opacity": "0"
+    },
+    {
+     "k": "plan",
+     "opts": [
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "tag": "SELECT",
+     "opacity": "0"
+    },
+    {
+     "k": "appr",
+     "opts": [
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "tag": "SELECT",
+     "opacity": "0"
+    }
+   ],
+   "pics": [
+    "10-W10-phone-sat-boxes.png"
+   ]
+  },
+  {
+   "id": "W10 F-S39/A-S8 phone: each closed box reads the option's words — \"Saber · 142\" for the outsider, local names plain — one colour, no box; reopening the list and closing it without a choice keeps the choice",
+   "verdict": "PASS",
+   "saw": [
+    {
+     "k": "sked",
+     "chose": "Saber · 142",
+     "closed": "Saber · 142",
+     "afterCancel": "Saber · 142",
+     "valueKept": true,
+     "color": "rgb(223, 246, 231)"
+    },
+    {
+     "k": "plan",
+     "chose": "Kestrel",
+     "closed": "Kestrel",
+     "afterCancel": "Kestrel",
+     "valueKept": true,
+     "color": "rgb(223, 246, 231)"
+    },
+    {
+     "k": "appr",
+     "chose": "Saber · 142",
+     "closed": "Saber · 142",
+     "afterCancel": "Saber · 142",
+     "valueKept": true,
+     "color": "rgb(223, 246, 231)"
+    },
+    {
+     "k": "cur",
+     "chose": "Osprey",
+     "closed": "Osprey",
+     "afterCancel": "Osprey",
+     "valueKept": true,
+     "color": "rgb(223, 246, 231)"
+    }
+   ],
+   "pics": [
+    "11-W10-phone-sked-chosen.png",
+    "12-W10-phone-sked-reopen-0.png",
+    "13-W10-phone-sked-after-cancel.png",
+    "14-W10-phone-plan-chosen.png",
+    "15-W10-phone-plan-reopen-0.png",
+    "16-W10-phone-plan-after-cancel.png",
+    "17-W10-phone-appr-chosen.png",
+    "18-W10-phone-appr-reopen-0.png",
+    "19-W10-phone-appr-after-cancel.png",
+    "20-W10-phone-cur-chosen.png",
+    "21-W10-phone-cur-reopen-0.png",
+    "22-W10-phone-cur-after-cancel.png"
+   ]
+  },
+  {
+   "id": "W7 F-S10 phone: 142 Monday's SKED CK list on Kestrel's phone",
+   "verdict": "RECORD",
+   "saw": {
+    "inView": "142",
+    "sked": [
+     "— name —",
+     "Anvil",
+     "Basher",
+     "Bolt",
+     "Cinch",
+     "Drifter",
+     "Echo",
+     "Forge",
+     "Piston",
+     "Ranger",
+     "Reaper",
+     "Ridge",
+     "Saber",
+     "Sidewinder",
+     "Static",
+     "Trident",
+     "Warden",
+     "Kestrel · 149"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "W7 F-S10 phone: Kestrel's closed SKED CK box reads \"Kestrel · 149\"; Ranger (142 member) reads 142 Monday's Signed line \"Kestrel · 149\", Saber plain",
+   "verdict": "PASS",
+   "saw": {
+    "access": [
+     "Saved"
+    ],
+    "closed": [
+     "Ace",
+     "Kestrel · 149",
+     "Saber",
+     "Anvil"
+    ],
+    "published": true,
+    "ranger": [
+     "Ace",
+     "Kestrel · 149",
+     "Saber",
+     "Anvil"
+    ],
+    "inView": "142"
+   },
+   "pics": [
+    "25-W7-FS10-phone-142-mon-boxes.png",
+    "28-W7-FS10-ranger-phone-142-mon-view.png",
+    "29-W7-FS10-ranger-phone-142-mon-view-line.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

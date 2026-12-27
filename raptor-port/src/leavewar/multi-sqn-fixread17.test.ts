@@ -105,6 +105,21 @@ const bidOn28 = (refuse: boolean) => {
 }
 
 describe('R1 — a member and his own refused bid (D1177: a member moves his own bid while it waits)', () => {
+  it('D4069 — leave on a day now belonging to 149 leaves the refusal in 142 intact', () => {
+    const old = structuredClone(bidOn28(true))
+    signInAs('ad', 'a')
+    expect(setHome('bane', 'u149').ok).toBe(true)
+    expect(homeOn('bane', '2026-07-28')).toBe('u149')
+    signInAs('us', 'us')
+    expect(dayRecs('2026-07-28')).toEqual([old])
+    expect(writeInputsBatch(() => {
+      INPUTS.push({ iid: 'ipd-ol', person: 'bane', type: 'OL', date: 'Jul 28', yr: 2026, allday: true, remarks: '', mod: '2026-07-15' })
+    })).toBe(true)
+    expect(dayRecs('2026-07-28')).toEqual([old])
+    expect(globalUndo().ok).toBe(true)
+    expect(dayRecs('2026-07-28')).toEqual([old])
+  })
+
   it('no Move is offered to the member on his refused bid', () => {
     bidOn28(true)
     expect(movableRecords([{ personId: 'bane', date: '2026-07-28' }]), 'Move offered on a refused bid').toEqual([])

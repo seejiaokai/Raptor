@@ -7,27 +7,48 @@
    his account switched off; on no list (ask for access); or asked and waiting (D204 —
    the guest view a switch once opened to a person waiting is removed, D2239). The card
    itself is unchanged (the 7 Aug 26 "login page stays simple"). */
-import { useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { signIn, sessionFor } from '../state/accounts'
-import { resetSession, notify } from '../state/store'
-import { setPage } from '../state/view'
+import { resetSession, notify, setPage } from '../state/store'
 import { takeReopen } from './pagedownload'
 import { timingOn, timingMark, now as timingNow } from './timing'
 import { SaveBand, useBandUp } from './SaveStatus'
-import { signInWaitsForReload } from './logout'
+import { saveWaiting, saveSending, onlyDocWritesWaiting, saveRefused, onSaveStatus } from '../storage/savewait'
+import { signedOutHere, keepNameForReload, signInWaitsForReload, onReloadAsked, signOutStillWaiting } from './logout'
 import { whoKey } from '../state/docs'
+import { peekKeptName, dropKeptName, noteKeptName } from './signinhold'
+
+/* the words of the held sign-in (his D2205, D2322 — pictures 10, f6b, f6a) */
+const HELD_WAITING = 'Waiting for the last change on this page to save.'
+const HELD_NOT_YET = 'The last change has not saved yet — check the connection. Sign in waits until it saves.'
+const KEPT_SAVED = 'Saved. Press Sign in again.'
+/* WHAT THE HOLD WAITS FOR: A CHANGE — a text save refused, not yet sent, or on its way (step G; his D2205 M2, D2322), as
+   storage/savewait.ts saveSettling read it before the bring-in of main, 11 Dec 26. A document write not yet confirmed
+   now counts as "waiting" there too (the hosting trial), and that wait is not this hold's: it ends by itself within
+   three seconds, and sign-out's own gate holds the press for it (ui/logout.ts signInWaitsForReload — a press that does
+   nothing on screen, so another person's press can still take the last person's warning down at once, his D3469) */
+const changeSettling = (): boolean => saveSending() || (saveWaiting() && !onlyDocWritesWaiting())
 
 export function Login() {
-  const [user, setUser] = useState('')
+  /* the page after the owed reload: his name kept (ui/signinhold.ts — read, thrown away at the press of Sign in), with
+     "Saved. Press Sign in again." until he presses it */
+  const [user, setUser] = useState(() => peekKeptName() || '')
   const [pass, setPass] = useState('')
   const [err, setErr] = useState('')
+  const [kept, setKept] = useState(() => !!peekKeptName())
+  /* A SIGN-IN HELD WHILE THE LAST CHANGE ON THIS PAGE SAVES (batch 1's second half §8 — step G; his D2205 M2, D2322;
+     picture 10): after sign-out the page still holds the last person's squadron. The next person needs a fresh page,
+     but reloading over an unfinished save would lose it. Hold the press until sign-out asks for that reload, keeping
+     only the name for the next page. A save waiting at startup alone never holds Sign in. */
+  const [held, setHeld] = useState(false)
+  const [, redraw] = useReducer((n: number) => n + 1, 0)
   /* a save that failed shows here too, across the top, the page moved down under it (D1657); a browser's "Not kept" band the same (D1901) */
   const bandUp = useBandUp()
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
-    const r = signIn(user, pass)
-    if (r.kind === 'bad') { setErr('Incorrect username or password.'); return }
+  /* true: let in on this page. false: a wrong password, or sign-out's reload comes first (the gate, below) */
+  const enter = (u: string, p: string): boolean => {
+    const r = signIn(u, p)
+    if (r.kind === 'bad') { setErr('Incorrect username or password.'); return false }
     /* the ?timing readout's mark (D2481): sign in pressed and accepted — nothing at all without the switch */
     if (timingOn()) timingMark({ kind: 'signin', t: timingNow() })
     setErr('')
@@ -42,7 +63,8 @@ export function Login() {
        are his; anyone else gets the reload with no wait for a warning — at once, or once a save still on its way has
        ended — and from his press the warning is off the page (T1 of chat 352's third read, U1 of its fourth, D3459). */
     const next = sessionFor(r)
-    if (signInWaitsForReload(whoKey(next))) return
+    if (signInWaitsForReload(whoKey(next))) return false
+    keepNameForReload('')
     /* resetSession (state/store.ts), not the bare setSession — a login must land
        the incoming session on a clean view, not whatever page/selection/preview
        the PREVIOUS session (on a shared browser) left behind. */
@@ -52,7 +74,62 @@ export function Login() {
     const back = takeReopen()
     if (back && r.kind === 'ok') setPage(back)
     notify()
+    return true
   }
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (held) return
+    const wasKept = kept
+    /* a wrong name or password is said at once, never held — and drops nothing: on the "Saved. Press Sign in again."
+       card a mistyped password keeps the card and his kept name, so the reload on its way, or his next press, still
+       keeps it (D2322 — the narrow read of the kept-name fix, chat 361, 12 Dec 26) */
+    const r = signIn(user, pass)
+    if (r.kind === 'bad') { setErr('Incorrect username or password.'); return }
+    setKept(false); dropKeptName()
+    if (signedOutHere() && changeSettling()) {
+      setErr('')
+      /* JOINED WITH THE HOSTING TRIAL'S GATE (the bring-in of main, 11 Dec 26): the held press is still a press of Sign in
+         with a right password, so sign-out's gate is told of it now, not only when the hold ends — from another person's
+         press the last person's document warning is off the page at once, and the reload is arranged for the moment the
+         save lands (ui/logout.ts signInWaitsForReload; his D3469). Its answer is not needed here: the press is held
+         either way (his D2205, D2322). Only a fresh press can sign anyone in. */
+      signInWaitsForReload(whoKey(sessionFor(r)))
+      keepNameForReload(user)
+      setHeld(true)
+      return
+    }
+    /* the kept card's press keeps his name for any reload the gate asks again inside enter (ui/logout.ts reAskReload —
+       Astra's F1 of the same reads); a press that lets him in clears it */
+    keepNameForReload(wasKept ? user : '')
+    if (enter(user, pass) || !wasKept) return
+    /* the press the "Saved. Press Sign in again." card asked for, held by sign-out's gate all the same — the owed reload
+       on its way, or a document warning of his still on screen (ui/logout.ts signInWaitsForReload): nobody is let in, and
+       the page after the reload keeps his name, as D2322 says, never an empty card (the bring-in of main's reads, 12 Dec
+       26 — the fresh Opus read's F1, the security read's F2): kept for a reload still to come, and written now for one
+       already asked */
+    noteKeptName(user)
+    setPass(''); setKept(true)
+  }
+  /* A held press never starts a session. Even if the browser stops the reload,
+     leave the same card the new page would show, ready for another press. */
+  useEffect(() => {
+    if (!held) return
+    const release = () => {
+      setHeld(false)
+      setPass('')
+      setKept(true)
+    }
+    const offReload = onReloadAsked(release)
+    const check = () => {
+      // Fall back to the same card if the save landed with no reload left to ask.
+      if (!changeSettling() && !signOutStillWaiting()) release()
+      else redraw()
+    }
+    const offSave = onSaveStatus(check)
+    // The save may have landed between the press and the subscriptions.
+    if (!changeSettling()) check()
+    return () => { offSave(); offReload() }
+  }, [held])
 
   return (
     <div className={'login' + (bandUp ? ' band-up' : '')} id="login">
@@ -76,11 +153,15 @@ export function Login() {
           {/* eslint-disable-next-line react-doctor/no-autofocus -- the sign-in card is the whole page and the username its first box: the caret waits there so a person types straight away, as the app has always opened (the 7 Aug 26 "login page stays simple") */}
           <input id="luser" autoComplete="username" placeholder="username" autoFocus
             value={user} onChange={e => setUser(e.target.value)} />
+          {/* the page after the owed reload (picture f6a): one line under the kept name */}
+          {kept && <p className="lnote kept" id="lkept">{KEPT_SAVED}</p>}
           <label htmlFor="lpass">Password</label>
           <input id="lpass" type="password" autoComplete="current-password" placeholder="password"
             value={pass} onChange={e => setPass(e.target.value)} />
           <div className="err" id="lerr">{err}</div>
-          <button className="go" type="submit">Sign in</button>
+          <button className="go" type="submit" disabled={held}>{held ? 'Signing in…' : 'Sign in'}</button>
+          {/* held (pictures 10, f6b): one line under the button, "not saved yet" once a save was refused */}
+          {held && changeSettling() && <p className="lnote" id="lheld" role="status">{saveRefused() ? HELD_NOT_YET : HELD_WAITING}</p>}
           {/* the demo-credentials hint (a/a · user/user) is deliberately NOT
               printed here any more (owner, 24 Aug 26 — "can u not show the
               admin and user login on the front page?"). The accounts

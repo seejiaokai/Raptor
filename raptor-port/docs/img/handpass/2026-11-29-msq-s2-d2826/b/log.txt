@@ -1,0 +1,520 @@
+b-lib v1 (29 Nov 26) - url http://localhost:4861/ pictures C:\Users\User\projects\Raptor\raptor-port\docs\img\handpass\2026-11-29-msq-s2-d2826\b
+b-walk v1 (29 Nov 26)
+
+=== F-S2-d ===
+b-lib v1 (29 Nov 26) - url http://localhost:4861/ pictures C:\Users\User\projects\Raptor\raptor-port\docs\img\handpass\2026-11-29-msq-s2-d2826\b
+b-walk v1 (29 Nov 26)
+
+=== F-S2-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpw1ccj","hmrm8xqpxxsll"]}
+signed in ad2
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqyks1jp","hmrm8xqyl07d3"]}
+signed in ad2
+FACT F-S2-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT F-S2-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT F-S2-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT F-S2-p.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | F-S2 | d | {"seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"syncMarks":["Sync · slow"],"curPage":"viewsched","tabs":["viewsched","inputs","quals","logic","leavewar","tracker","help"]} | F-S2-d-before.png F-S2-d-2359.png F-S2-d-first.png F-S2-d-note.png F-S2-d-note-close.png
+ROW PASS | A-S02 | d | {"page":"viewsched","tabs":["viewsched","inputs","quals","logic","leavewar","tracker","help"],"badge":"Hunter · Member","bar":"150TALON"} | F-S2-d-landed.png
+ROW PASS | F-S2 | p | {"seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"syncMarks":["Sync · slow"],"curPage":"viewsched","tabs":["viewsched","inputs","quals","logic","leavewar","tracker","help"]} | F-S2-p-before.png F-S2-p-2359.png F-S2-p-first.png F-S2-p-note.png F-S2-p-note-close.png
+ROW PASS | A-S02 | p | {"page":"viewsched","tabs":["viewsched","inputs","quals","logic","leavewar","tracker","help"],"badge":"Hunter · Member","bar":"150TALON"} | F-S2-p-landed.png
+ROW PASS | F-S2 | d | {"step":"never again after focus, two page changes, 15 s","said":[]} | F-S2-d-after15s.png
+signed out
+signed in ad
+FACT picked={"want":149,"bar":"149TALON"}
+ROW PASS | F-S2 | p | {"step":"never again after focus, two page changes, 15 s","said":[]} | F-S2-p-after15s.png
+FACT picked={"want":150,"bar":"150TALON"}
+signed out
+signed in ad
+ROW PASS | F-S2 | d | {"step":"nothing added (Saber, Users of 142/149/150 searched; Quals)","look":[{"sq":142,"rows":[],"nobodyMatches":true},{"sq":149,"rows":[],"nobodyMatches":true},{"sq":150,"rows":[],"nobodyMatches":true}],"qualsHasBandit":false} | F-S2-d-saber-142-search.png F-S2-d-saber-149-search.png F-S2-d-saber-150-search.png
+signed out
+signed in ad9
+ROW PASS | F-S23 | d | {"lines":["HunterThu 16 Jul Plan of 149 ended: he moved to 150 now","HunterWed 15 Jul Given Plan of 149 · Saber 2 h","KestrelWed 15 Jul Given Plan of 150: full access to 150 · Saber 2 h"]} | F-S2-d-kestrel-bell.png
+FACT F-S2-d.errs=[]
+
+=== F-S2b-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqptznmv","hmrm8xqpuckei"]}
+signed in ad2
+FACT picked={"want":149,"bar":"149TALON"}
+FACT F-S2b-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT F-S2b-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT picked={"want":150,"bar":"150TALON"}
+ROW PASS | F-S2 | p | {"step":"nothing added (Saber, Users of 142/149/150 searched; Quals)","look":[{"sq":142,"rows":[],"nobodyMatches":true},{"sq":149,"rows":[],"nobodyMatches":true},{"sq":150,"rows":[],"nobodyMatches":true}],"qualsHasBandit":false} | F-S2-p-saber-142-search.png F-S2-p-saber-149-search.png F-S2-p-saber-150-search.png
+FACT F-S2-p.errs=[]
+
+=== F-S2b-p ===
+ROW PASS | F-S2b | d | {"want":null,"seen":false,"said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S2b-d-before.png F-S2b-d-2359.png
+FACT F-S2b-d.errs=[]
+
+=== F-S2c-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqz5rjnf","hmrm8xqz60eng"]}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqph9pcx","hmrm8xqpiqk93"]}
+signed in ad2
+signed in ad2
+FACT F-S2c-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT F-S2c-d.formTyped={"open":true,"cs":"","ini":"","seat":"RCP","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT F-S2b-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT F-S2b-p.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | F-S2b | p | {"want":null,"seen":false,"said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S2b-p-before.png F-S2b-p-2359.png
+FACT F-S2b-p.errs=[]
+
+=== F-S2c-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqzzb3nd","hmrm8xr00qtws"]}
+ROW PASS | F-S2c | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S2c-d-before.png F-S2c-d-2359.png F-S2c-d-first.png F-S2c-d-note.png F-S2c-d-note-close.png
+FACT F-S2c-d.errs=[]
+
+=== A-S06-ini-d ===
+signed in ad2
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpna7dk","hmrm8xqpogmrl"]}
+signed in ad2
+FACT A-S06-ini-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S06-ini-d.formTyped={"open":true,"cs":"","ini":"BD","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT F-S2c-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT F-S2c-p.formTyped={"open":true,"cs":"","ini":"","seat":"RCP","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S06-ini | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S06-ini-d-before.png A-S06-ini-d-2359.png A-S06-ini-d-first.png A-S06-ini-d-note.png A-S06-ini-d-note-close.png
+FACT A-S06-ini-d.errs=[]
+
+=== A-S06-seatcat-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqphktps","hmrm8xqpigkgz"]}
+ROW PASS | F-S2c | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S2c-p-before.png F-S2c-p-2359.png F-S2c-p-first.png F-S2c-p-note.png F-S2c-p-note-close.png
+FACT F-S2c-p.errs=[]
+
+=== A-S06-ini-p ===
+signed in ad2
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqzp8gjh","hmrm8xqzq7af6"]}
+signed in ad2
+FACT A-S06-seatcat-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S06-seatcat-d.formTyped={"open":true,"cs":"","ini":"","seat":"RCP","cat":"B","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT A-S06-ini-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT A-S06-ini-p.formTyped={"open":true,"cs":"","ini":"BD","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S06-seatcat | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S06-seatcat-d-before.png A-S06-seatcat-d-2359.png A-S06-seatcat-d-first.png A-S06-seatcat-d-note.png A-S06-seatcat-d-note-close.png
+FACT A-S06-seatcat-d.errs=[]
+
+=== A-S06-signin-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpr7bpe","hmrm8xqpsanec"]}
+signed in ad2
+FACT A-S06-signin-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+ROW PASS | A-S06-ini | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S06-ini-p-before.png A-S06-ini-p-2359.png A-S06-ini-p-first.png A-S06-ini-p-note.png A-S06-ini-p-note-close.png
+FACT A-S06-ini-p.errs=[]
+
+=== A-S06-seatcat-p ===
+FACT A-S06-signin-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"newguy","role":"main","postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr40j9z3","hmrm8xr423zb8"]}
+signed in ad2
+FACT A-S06-seatcat-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT A-S06-seatcat-p.formTyped={"open":true,"cs":"","ini":"","seat":"RCP","cat":"B","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S06-signin | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S06-signin-d-before.png A-S06-signin-d-2359.png A-S06-signin-d-first.png A-S06-signin-d-note.png A-S06-signin-d-note-close.png
+FACT A-S06-signin-d.errs=[]
+
+=== A-S06-signinrole-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqrcwjuh","hmrm8xqrdi98q"]}
+signed in ad2
+FACT A-S06-signinrole-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S06-signinrole-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"newguy","role":"admin","postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S06-seatcat | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S06-seatcat-p-before.png A-S06-seatcat-p-2359.png A-S06-seatcat-p-first.png A-S06-seatcat-p-note.png A-S06-seatcat-p-note-close.png
+FACT A-S06-seatcat-p.errs=[]
+
+=== A-S06-signin-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xrcfthj2","hmrm8xrcg2ryl"]}
+signed in ad2
+ROW PASS | A-S06-signinrole | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S06-signinrole-d-before.png A-S06-signinrole-d-2359.png A-S06-signinrole-d-first.png A-S06-signinrole-d-note.png A-S06-signinrole-d-note-close.png
+FACT A-S06-signinrole-d.errs=[]
+
+=== A-S07-d15-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqrlf3h8","hmrm8xqrm2942"]}
+signed in ad2
+FACT A-S06-signin-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT A-S06-signin-p.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"newguy","role":"main","postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT A-S07-d15-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S07-d15-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S06-signin | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S06-signin-p-before.png A-S06-signin-p-2359.png A-S06-signin-p-first.png A-S06-signin-p-note.png A-S06-signin-p-note-close.png
+FACT A-S06-signin-p.errs=[]
+
+=== A-S06-signinrole-p ===
+ROW PASS | A-S07-d15 | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S07-d15-d-before.png A-S07-d15-d-2359.png A-S07-d15-d-first.png A-S07-d15-d-note.png A-S07-d15-d-note-close.png
+FACT A-S07-d15-d.errs=[]
+
+=== A-S07-d18-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr7cmazo","hmrm8xr7dushf"]}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqq0kg4d","hmrm8xqq1mvmw"]}
+signed in ad2
+signed in ad2
+FACT A-S07-d18-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S07-d18-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-18","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT A-S06-signinrole-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT A-S06-signinrole-p.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"newguy","role":"admin","postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S07-d18 | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S07-d18-d-before.png A-S07-d18-d-2359.png A-S07-d18-d-first.png A-S07-d18-d-note.png A-S07-d18-d-note-close.png
+FACT A-S07-d18-d.errs=[]
+
+=== A-S07-d18then15-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqqb60c1","hmrm8xqqci2wo"]}
+signed in ad2
+ROW PASS | A-S06-signinrole | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S06-signinrole-p-before.png A-S06-signinrole-p-2359.png A-S06-signinrole-p-first.png A-S06-signinrole-p-note.png A-S06-signinrole-p-note-close.png
+FACT A-S06-signinrole-p.errs=[]
+
+=== A-S07-d15-p ===
+FACT A-S07-d18then15-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr0elqmo","hmrm8xr0fp6al"]}
+signed in ad2
+FACT A-S07-d18then15-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT A-S07-d15-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT A-S07-d15-p.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S07-d18then15 | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S07-d18then15-d-before.png A-S07-d18then15-d-2359.png A-S07-d18then15-d-first.png A-S07-d18then15-d-note.png A-S07-d18then15-d-note-close.png
+FACT A-S07-d18then15-d.errs=[]
+
+=== F-S3-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpcsucq","hmrm8xqpd41gj"]}
+signed in ad2
+FACT picked={"want":149,"bar":"149TALON"}
+FACT F-S3-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+ROW PASS | A-S07-d15 | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S07-d15-p-before.png A-S07-d15-p-2359.png A-S07-d15-p-first.png A-S07-d15-p-note.png A-S07-d15-p-note-close.png
+FACT A-S07-d15-p.errs=[]
+
+=== A-S07-d18-p ===
+FACT F-S3-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr2cf7ve","hmrm8xr2dnf8a"]}
+signed in ad2
+FACT A-S07-d18-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT A-S07-d18-p.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-18","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | F-S3 | d | {"want":"You are 150’s from today, so Bandit was not added to 149.","seen":true,"text":"You are 150’s from today, so Bandit was not added to 149.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 150’s from today, so Bandit was not added to 149."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S3-d-before.png F-S3-d-2359.png F-S3-d-first.png F-S3-d-note.png F-S3-d-note-close.png
+ROW PASS | A-S07-d18 | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S07-d18-p-before.png A-S07-d18-p-2359.png A-S07-d18-p-first.png A-S07-d18-p-note.png A-S07-d18-p-note-close.png
+FACT A-S07-d18-p.errs=[]
+
+=== A-S07-d18then15-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr0lfqzi","hmrm8xr0m36sl"]}
+signed in ad2
+FACT A-S07-d18then15-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT A-S07-d18then15-p.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S07-d18then15 | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S07-d18then15-p-before.png A-S07-d18then15-p-2359.png A-S07-d18then15-p-first.png A-S07-d18then15-p-note.png A-S07-d18then15-p-note-close.png
+FACT A-S07-d18then15-p.errs=[]
+
+=== F-S3-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqzm09sg","hmrm8xqzoclj7"]}
+signed in ad2
+FACT picked={"want":149,"bar":"149TALON"}
+FACT F-S3-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT F-S3-p.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S04 | d | {"step":"his Plan of 149 gone after the move (the picker)","pickerRows":[],"before":[]} | F-S3-d-picker.png
+FACT F-S3-d.errs=[]
+
+=== F-S14-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpiqne8","hmrm8xqpkg7oh"]}
+ROW PASS | F-S3 | p | {"want":"You are 150’s from today, so Bandit was not added to 149.","seen":true,"text":"You are 150’s from today, so Bandit was not added to 149.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so Bandit was not added to 149."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S3-p-before.png F-S3-p-2359.png F-S3-p-first.png F-S3-p-note.png F-S3-p-note-close.png
+signed in ad2
+FACT F-S14-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT F-S14-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT F-S14-d.hidden={"cats":["Users1 1 waiting for access","Squadrons Places","Squadron config Duty, day & wave templates","Data Storage & cleanup"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | F-S14 | d | {"want":"You are 150’s from today, so Bandit was not added to 142.","seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S14-d-before.png F-S14-d-2359.png F-S14-d-first.png F-S14-d-note.png F-S14-d-note-close.png
+FACT F-S14-d.errs=[]
+
+=== A-S08-seat-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpjqzec","hmrm8xqpkzcl7"]}
+signed in ad2
+FACT A-S08-seat-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S08-seat-d.formTyped={"open":true,"cs":"","ini":"","seat":"RCP","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT A-S08-seat-d.hidden={"cats":["Users1 1 waiting for access","Squadrons Places","Squadron config Duty, day & wave templates","Data Storage & cleanup"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S08-seat | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S08-seat-d-before.png A-S08-seat-d-2359.png A-S08-seat-d-first.png A-S08-seat-d-note.png A-S08-seat-d-note-close.png
+FACT A-S08-seat-d.errs=[]
+
+=== A-S05-hidden-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqp0pdgv","hmrm8xqp103r1"]}
+ROW PASS | A-S04 | p | {"step":"his Plan of 149 gone after the move (the picker)","pickerRows":[],"before":[]} | F-S3-p-picker.png
+FACT F-S3-p.errs=[]
+
+=== F-S14-p ===
+signed in ad2
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr13ohnh","hmrm8xr146p3s"]}
+signed in ad2
+FACT A-S05-hidden-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S05-hidden-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT A-S05-hidden-d.hidden={"cats":["Users1 1 waiting for access","Squadrons Places","Squadron config Duty, day & wave templates","Data Storage & cleanup"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT F-S14-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT F-S14-p.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+ROW PASS | A-S05-hidden | d | {"want":null,"seen":false,"said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S05-hidden-d-before.png A-S05-hidden-d-2359.png
+FACT A-S05-hidden-d.errs=[]
+
+=== ST-vis-csdate-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpoja2x","hmrm8xqppvmzx"]}
+FACT F-S14-p.hidden={"cats":["Users1 1 waiting for access ›","Squadrons Places ›","Squadron config Duty, day & wave templates ›","Data Storage & cleanup ›"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+signed in ad2
+FACT ST-vis-csdate-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT ST-vis-csdate-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-18","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | F-S14 | p | {"want":"You are 150’s from today, so Bandit was not added to 142.","seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S14-p-before.png F-S14-p-2359.png F-S14-p-first.png F-S14-p-note.png F-S14-p-note-close.png
+FACT F-S14-p.errs=[]
+
+=== A-S08-seat-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr00arva","hmrm8xr01plon"]}
+signed in ad2
+ROW PASS | ST-vis-csdate | d | {"want":"You are 150’s from today, so Bandit was not added to 142.","seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | ST-vis-csdate-d-before.png ST-vis-csdate-d-2359.png ST-vis-csdate-d-first.png ST-vis-csdate-d-note.png ST-vis-csdate-d-note-close.png
+FACT ST-vis-csdate-d.errs=[]
+
+=== ST-vis-seatdate-d ===
+FACT A-S08-seat-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqplkydo","hmrm8xqpm1107"]}
+FACT A-S08-seat-p.formTyped={"open":true,"cs":"","ini":"","seat":"RCP","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+signed in ad2
+FACT A-S08-seat-p.hidden={"cats":["Users1 1 waiting for access ›","Squadrons Places ›","Squadron config Duty, day & wave templates ›","Data Storage & cleanup ›"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT ST-vis-seatdate-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT ST-vis-seatdate-d.formTyped={"open":true,"cs":"","ini":"","seat":"RCP","cat":"","name":"","role":null,"postIn":"2026-07-18","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S08-seat | p | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S08-seat-p-before.png A-S08-seat-p-2359.png A-S08-seat-p-first.png A-S08-seat-p-note.png A-S08-seat-p-note-close.png
+FACT A-S08-seat-p.errs=[]
+
+=== A-S05-hidden-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr3h0h2s","hmrm8xr3itf04"]}
+ROW PASS | ST-vis-seatdate | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | ST-vis-seatdate-d-before.png ST-vis-seatdate-d-2359.png ST-vis-seatdate-d-first.png ST-vis-seatdate-d-note.png ST-vis-seatdate-d-note-close.png
+FACT ST-vis-seatdate-d.errs=[]
+
+=== ST-vis-returned-d ===
+signed in ad2
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpwzl22","hmrm8xqpxtlux"]}
+signed in ad2
+FACT A-S05-hidden-p.formOpened={"top":220,"inView":true,"focus":""}
+FACT A-S05-hidden-p.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT ST-vis-returned-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S05-hidden-p.hidden={"cats":["Users1 1 waiting for access ›","Squadrons Places ›","Squadron config Duty, day & wave templates ›","Data Storage & cleanup ›"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT ST-vis-returned-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S05-hidden | p | {"want":null,"seen":false,"said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | A-S05-hidden-p-before.png A-S05-hidden-p-2359.png
+FACT A-S05-hidden-p.errs=[]
+
+=== A-S10-p ===
+ROW PASS | ST-vis-returned | d | {"want":null,"seen":false,"said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | ST-vis-returned-d-before.png ST-vis-returned-d-2359.png
+FACT ST-vis-returned-d.errs=[]
+
+=== ST-hid-date-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqr1wf12","hmrm8xqr28xw2"]}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr7jgo0s","hmrm8xr7kyqyi"]}
+signed in ad2
+signed in ad2
+FACT ST-hid-date-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT ST-hid-date-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-18","opener":false}
+FACT ST-hid-date-d.hidden={"cats":["Users1 1 waiting for access","Squadrons Places","Squadron config Duty, day & wave templates","Data Storage & cleanup"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | ST-hid-date | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | ST-hid-date-d-before.png ST-hid-date-d-2359.png ST-hid-date-d-first.png ST-hid-date-d-note.png ST-hid-date-d-note-close.png
+FACT ST-hid-date-d.errs=[]
+
+=== ST-hid-csdate-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpvcrc2","hmrm8xqpw2x49"]}
+FACT A-S10-p.pieces={"row":"usx","giveCat":"B","add":"Bandit"}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+signed in ad2
+FACT ST-hid-csdate-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT ST-hid-csdate-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-18","opener":false}
+FACT ST-hid-csdate-d.hidden={"cats":["Users1 1 waiting for access","Squadrons Places","Squadron config Duty, day & wave templates","Data Storage & cleanup"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S10 | p | {"pieces":{"row":"usx","giveCat":"B","add":"Bandit"},"seen":true,"text":"Ranger’s row changed while it was open, so nothing was saved. Open it again. · Newface’s row changed while it was open, so nothing was saved. Open it again. · You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":740,"w":366,"h":78},"said":["Ranger’s row changed while it was open, so nothing was saved. Open it again. · Newface’s row changed while it was open, so nothing was saved. Open it again. · You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"order":[0,79,159],"notStored":true} | A-S10-p-before.png A-S10-p-2359.png A-S10-p-first.png A-S10-p-note.png A-S10-p-note-close.png
+FACT A-S10-p.errs=[]
+
+=== A-S10-hidden-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr15vuvw","hmrm8xr16wktx"]}
+signed in ad2
+ROW PASS | ST-hid-csdate | d | {"want":"You are 150’s from today, so Bandit was not added to 142.","seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | ST-hid-csdate-d-before.png ST-hid-csdate-d-2359.png ST-hid-csdate-d-first.png ST-hid-csdate-d-note.png ST-hid-csdate-d-note-close.png
+FACT ST-hid-csdate-d.errs=[]
+
+=== ST-hid-seatdate-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqsfnwg7","hmrm8xqsg2r81"]}
+signed in ad2
+FACT ST-hid-seatdate-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT ST-hid-seatdate-d.formTyped={"open":true,"cs":"","ini":"","seat":"RCP","cat":"","name":"","role":null,"postIn":"2026-07-18","opener":false}
+FACT ST-hid-seatdate-d.hidden={"cats":["Users1 1 waiting for access","Squadrons Places","Squadron config Duty, day & wave templates","Data Storage & cleanup"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT A-S10-hidden-p.pieces={"row":"usx","giveCat":"B","add":"Bandit"}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | ST-hid-seatdate | d | {"want":"You are 150’s from today, so no one was added to 142.","seen":true,"text":"You are 150’s from today, so no one was added to 142.","op":1,"inside":true,"at":"foot","box":{"x":602,"y":800,"w":333,"h":38},"said":["You are 150’s from today, so no one was added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | ST-hid-seatdate-d-before.png ST-hid-seatdate-d-2359.png ST-hid-seatdate-d-first.png ST-hid-seatdate-d-note.png ST-hid-seatdate-d-note-close.png
+FACT ST-hid-seatdate-d.errs=[]
+
+=== ST-hid-returned-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqrr1m4m","hmrm8xqrswkwc"]}
+signed in ad2
+FACT ST-hid-returned-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+ROW PASS | A-S10-hidden | p | {"pieces":{"row":"usx","giveCat":"B","add":"Bandit"},"seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false}} | A-S10-hidden-p-before.png A-S10-hidden-p-2359.png A-S10-hidden-p-first.png A-S10-hidden-p-note.png A-S10-hidden-p-note-close.png
+FACT A-S10-hidden-p.errs=[]
+
+=== A-S12-quals-p ===
+FACT ST-hid-returned-d.formTyped={"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr252qq9","hmrm8xr26reht"]}
+FACT ST-hid-returned-d.hidden={"cats":["Users1 1 waiting for access","Squadrons Places","Squadron config Duty, day & wave templates","Data Storage & cleanup"],"formDrawn":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+signed in ad2
+ROW PASS | ST-hid-returned | d | {"want":null,"seen":false,"said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | ST-hid-returned-d-before.png ST-hid-returned-d-2359.png
+FACT ST-hid-returned-d.errs=[]
+
+=== F-S34a-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"u149","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqq9sf2o","hmrm8xqqashf0"]}
+signed in ad2
+ROW PASS | A-S12-quals | p | {"step":"Quals opener lands on Users with the form in view; typed","proof":{"page":"admin","top":220,"inView":true},"f1":{"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}} | A-S12-quals-p-quals.png A-S12-quals-p-landed-users.png
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT F-S34a-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT F-S34a-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S12-quals | p | {"seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false}} | A-S12-quals-p-2359.png A-S12-quals-p-first.png A-S12-quals-p-note.png A-S12-quals-p-note-close.png
+FACT A-S12-quals-p.errs=[]
+
+=== A-S12-again-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr7gdmca","hmrm8xr7h9ae7"]}
+signed in ad2
+ROW PASS | F-S34a | d | {"want":"You are 149’s from today, so Bandit was not added to 142.","seen":true,"text":"You are 149’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 149’s from today, so Bandit was not added to 142."],"after":{"bar":"149TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S34a-d-before.png F-S34a-d-2359.png F-S34a-d-first.png F-S34a-d-note.png F-S34a-d-note-close.png
+FACT F-S34a-d.errs=[]
+
+=== F-S34b-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"u149","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqtkyxfd","hmrm8xqtld89k"]}
+signed in ad2
+FACT picked={"want":149,"bar":"149TALON"}
+FACT F-S34b-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT F-S34b-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW RECORD | A-S12-again | p | {"step":"typed (Quals opener), away to Quals and back by the top bar, then the Quals opener again","f1":{"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false},"fBack":{"open":false,"opener":true},"f2":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"openerShownWithForm":0} | A-S12-again-p-typed.png A-S12-again-p-back-by-tab.png A-S12-again-p-reopened.png
+FACT A-S12-again-p.errs=[]
+
+=== A-S12-empty-p ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr0geccx","hmrm8xr0hul75"]}
+ROW RECORD | F-S34b | d | {"want":"You are 149’s from today, so Bandit was not added to 149.","seen":true,"text":"You are 149’s from today, so Bandit was not added to 149.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 149’s from today, so Bandit was not added to 149."],"after":{"bar":"149TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[]} | F-S34b-d-before.png F-S34b-d-2359.png F-S34b-d-first.png F-S34b-d-note.png F-S34b-d-note-close.png
+FACT F-S34b-d.errs=[]
+
+=== F-S8-d ===
+signed in ad2
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpepppb","hmrm8xqpf0rtt"]}
+signed in ad2
+FACT F-S8-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT F-S8-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT F-S8-d.afterPrepare={"form":{"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false},"at":"Wed Jul 15 2026 23:40:07 GMT+0800 (Singapore Standard Time)"}
+FACT F-S8-d.at235959={"form":{"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false},"log":[]}
+FACT F-S8-d.log=[]
+FACT F-S8-d.gap={"at":"Thu Jul 16 2026 00:00:00 GMT+0800 (Singapore Standard Time)","form":{"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false},"bar":"142TALON","badge":"Hunter · Admin"}
+FACT F-S8-d.atPress={"note":{"shown":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"inside":true,"vw":1536,"vh":864},"form":{"open":false,"opener":true},"bar":"142TALON","badge":"Hunter · Admin","page":"admin","stored":[]}
+FACT A-S12-empty-p.added={"receipt":"Jolt added to the roster — set flight and quals on the Quals page","form":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"stored":["raptor:leavewar/u142@profile:pmrm8xzz9z0ftxm","raptor:people/pmrm8xzz9z0ftxm"]}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | F-S8 | d | {"atPress":{"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"form":false,"bar":"142TALON","badge":"Hunter · Admin"},"saidAcrossWake":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false}} | F-S8-d-before.png F-S8-d-gap-before-press.png F-S8-d-gap-pressed.png F-S8-d-gap-note.png F-S8-d-gap-note-close.png F-S8-d-after-wake.png
+FACT F-S8-d.errs=[]
+
+=== A-S10-d ===
+ROW PASS | A-S12-empty | p | {"receipt":"Jolt added to the roster — set flight and quals on the Quals page","formAfterAdd":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"seen":false,"text":"Jolt added to the roster — set flight and quals on the Quals page","said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"joltStored":true} | A-S12-empty-p-receipt.png A-S12-empty-p-2359.png
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpucits","hmrm8xqpvzegx"]}
+FACT A-S12-empty-p.errs=[]
+
+=== A-S12-second-p ===
+signed in ad2
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xr2xkxvt","hmrm8xr2ylxed"]}
+signed in ad2
+FACT A-S10-d.pieces={"row":"usx","giveCat":"B","add":"Bandit"}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT A-S12-second-p.added={"receipt":"Jolt added to the roster — set flight and quals on the Quals page","form":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"stored":["raptor:leavewar/u142@profile:pmrm8xzz9mllvm1","raptor:people/pmrm8xzz9mllvm1"]}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S10 | d | {"pieces":{"row":"usx","giveCat":"B","add":"Bandit"},"seen":true,"text":"Ranger’s row changed while it was open, so nothing was saved. Open it again. · Newface’s row changed while it was open, so nothing was saved. Open it again. · You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":384,"y":784,"w":768,"h":54},"said":["Ranger’s row changed while it was open, so nothing was saved. Open it again. · Newface’s row changed while it was open, so nothing was saved. Open it again. · You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"order":[0,79,159],"notStored":true} | A-S10-d-before.png A-S10-d-2359.png A-S10-d-first.png A-S10-d-note.png A-S10-d-note-close.png
+FACT A-S10-d.errs=[]
+
+=== A-S10-hidden-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpxqtx1","hmrm8xqpyodab"]}
+signed in ad2
+ROW PASS | A-S12-second | p | {"receipt":"Jolt added to the roster — set flight and quals on the Quals page","seen":true,"text":"You are 150’s from today, so Vortex was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":12,"y":782,"w":366,"h":36},"said":["You are 150’s from today, so Vortex was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false}} | A-S12-second-p-receipt.png A-S12-second-p-before.png A-S12-second-p-2359.png A-S12-second-p-first.png A-S12-second-p-note.png A-S12-second-p-note-close.png
+FACT A-S12-second-p.errs=[]
+
+=== A-S29-p ===
+signed in ad
+FACT A-S10-hidden-d.pieces={"row":"usx","giveCat":"B","add":"Bandit"}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S10-hidden | d | {"pieces":{"row":"usx","giveCat":"B","add":"Bandit"},"seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false}} | A-S10-hidden-d-before.png A-S10-hidden-d-2359.png A-S10-hidden-d-first.png A-S10-hidden-d-note.png A-S10-hidden-d-note-close.png
+FACT A-S10-hidden-d.errs=[]
+
+=== A-S12-quals-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqqizyl0","hmrm8xqqj000r"]}
+signed in ad2
+ROW PASS | A-S12-quals | d | {"step":"Quals opener lands on Users with the form in view; typed","proof":{"page":"admin","top":223,"inView":true},"f1":{"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}} | A-S12-quals-d-quals.png A-S12-quals-d-landed-users.png
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S12-quals | d | {"seen":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 150’s from today, so Bandit was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false}} | A-S12-quals-d-2359.png A-S12-quals-d-first.png A-S12-quals-d-note.png A-S12-quals-d-note-close.png
+FACT A-S12-quals-d.errs=[]
+
+=== A-S12-again-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqqdxwjx","hmrm8xqqe1ik0"]}
+signed in ad2
+ROW RECORD | A-S12-again | d | {"step":"typed (Quals opener), away to Quals and back by the top bar, then the Quals opener again","f1":{"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false},"fBack":{"open":false,"opener":true},"f2":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"openerShownWithForm":0} | A-S12-again-d-typed.png A-S12-again-d-back-by-tab.png A-S12-again-d-reopened.png
+FACT A-S12-again-d.errs=[]
+
+=== A-S12-empty-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpsznc2","hmrm8xqptpxwj"]}
+signed in ad2
+FACT A-S12-empty-d.added={"receipt":"Jolt added to the roster — set flight and quals on the Quals page","form":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"stored":["raptor:leavewar/u142@profile:pmrm8xvhooruxr3","raptor:people/pmrm8xvhooruxr3"]}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S12-empty | d | {"receipt":"Jolt added to the roster — set flight and quals on the Quals page","formAfterAdd":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"seen":false,"text":"Jolt added to the roster — set flight and quals on the Quals page","said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false},"joltStored":true} | A-S12-empty-d-receipt.png A-S12-empty-d-2359.png
+FACT A-S12-empty-d.errs=[]
+
+=== A-S12-second-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqqkp7aa","hmrm8xqql3ag3"]}
+signed in ad2
+FACT A-S29-p.posted={"chips":["Sync · slow:false","✓ Overseas Sqn:true","Delete:false","SANS:false"],"d0":"2026-07-16","date":null,"poLine":"On 16 Jul: archived, account suspended."}
+FACT A-S12-second-d.added={"receipt":"Jolt added to the roster — set flight and quals on the Quals page","form":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"stored":["raptor:leavewar/u142@profile:pmrm8xvja6w6z20","raptor:people/pmrm8xvja6w6z20"]}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+signed out
+signed in ad2
+FACT A-S29-p.formOpened={"top":220,"inView":true,"focus":""}
+ROW PASS | A-S12-second | d | {"receipt":"Jolt added to the roster — set flight and quals on the Quals page","seen":true,"text":"You are 150’s from today, so Vortex was not added to 142.","op":1,"inside":true,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"said":["You are 150’s from today, so Vortex was not added to 142."],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false}} | A-S12-second-d-receipt.png A-S12-second-d-before.png A-S12-second-d-2359.png A-S12-second-d-first.png A-S12-second-d-note.png A-S12-second-d-note-close.png
+FACT A-S12-second-d.errs=[]
+
+=== ST-hid-emptied-d ===
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqq6zd4w","hmrm8xqq7b1l1"]}
+signed in ad2
+FACT A-S29-p.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+FACT ST-hid-emptied-d.added={"receipt":"Jolt added to the roster — set flight and quals on the Quals page","form":{"open":true,"cs":"","ini":"","seat":"","cat":"","name":"","role":null,"postIn":"2026-07-15","opener":false},"stored":["raptor:leavewar/u142@profile:pmrm8xvob78i1py","raptor:people/pmrm8xvob78i1py"]}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S29 | p | {"poLine":"On 16 Jul: archived, account suspended.","seen":false,"said":[],"after":{"bar":null,"badge":null,"page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[],"onSignIn":0} | A-S29-p-sheet.png A-S29-p-posted.png A-S29-p-before.png A-S29-p-2359.png A-S29-p-end.png
+FACT A-S29-p.errs=[]
+
+ERRORS []
+ROW PASS | ST-hid-emptied | d | {"receipt":"Jolt added to the roster — set flight and quals on the Quals page","seen":false,"text":"Jolt added to the roster — set flight and quals on the Quals page","said":[],"after":{"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","admin":false,"form":false,"opener":false}} | ST-hid-emptied-d-receipt.png ST-hid-emptied-d-2359.png
+FACT ST-hid-emptied-d.errs=[]
+
+=== A-S29-d ===
+signed in ad
+FACT A-S29-d.posted={"chips":["Sync · slow:false","✓ Overseas Sqn:true","Delete:false","SANS:false"],"d0":"2026-07-16","date":null,"poLine":"On 16 Jul: archived, account suspended."}
+signed out
+signed in ad2
+FACT A-S29-d.formOpened={"top":223,"inView":true,"focus":"accAddCs"}
+FACT A-S29-d.formTyped={"open":true,"cs":"Bandit","ini":"BD","seat":"FCP","cat":"C","name":"","role":null,"postIn":"2026-07-15","opener":false}
+FACT clock={"at":"Wed Jul 15 2026 23:59:57 GMT+0800 (Singapore Standard Time)"}
+ROW PASS | A-S29 | d | {"poLine":"On 16 Jul: archived, account suspended.","seen":false,"said":[],"after":{"bar":null,"badge":null,"page":"viewsched","admin":false,"form":false,"opener":false},"storedHits":[],"onSignIn":0} | A-S29-d-sheet.png A-S29-d-posted.png A-S29-d-before.png A-S29-d-2359.png A-S29-d-end.png
+FACT A-S29-d.errs=[]
+
+ERRORS []
+b-lib v1 (29 Nov 26) - url http://localhost:4861/ pictures C:\Users\User\projects\Raptor\raptor-port\docs\img\handpass\2026-11-29-msq-s2-d2826\b
+b-jump v1
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqptndwl","hmrm8xqpuk6nr"]}
+signed in ad2
+FACT a at 00:00:00.300={"now":"Thu Jul 16 2026 00:00:00 GMT+0800 (Singapore Standard Time)","form":{"open":false,"opener":true},"bar":"142TALON","badge":"Hunter · Admin","page":"admin","note":{"shown":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"inside":true,"vw":1536,"vh":864},"log":[["made","You are 150’s from today, so Bandit was not added to 142.","1"]]}
+FACT a after wake={"form":{"open":false,"opener":false},"bar":"150TALON","badge":"Hunter · Member","page":"viewsched","log":[["made","You are 150’s from today, so Bandit was not added to 142.","1"],["style","You are 150’s from today, so Bandit was not added to 142.","0"]]}
+FACT PLANTED move={"pid":"prowler","from":"u142","to":"umrm5d8kh1nr6eb","day":"2026-07-16","hadRow":false,"wrote":["hmrm8xqpnonle","hmrm8xqpo15r9"]}
+signed in ad2
+FACT d at 00:00:00.300={"now":"Thu Jul 16 2026 00:00:00 GMT+0800 (Singapore Standard Time)","form":{"open":false,"opener":true},"bar":"142TALON","badge":"Hunter · Admin","page":"admin","note":{"shown":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"inside":true,"vw":1536,"vh":864},"log":[["made","You are 150’s from today, so Bandit was not added to 142.","1"]]}
+FACT d opener pressed in the gap={"form":{"open":false,"opener":false},"note":{"shown":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"inside":true,"vw":1536,"vh":864},"log":[["made","You are 150’s from today, so Bandit was not added to 142.","1"]]}
+FACT d after 100ms of clock={"form":{"open":false,"opener":false},"note":{"shown":true,"text":"You are 150’s from today, so Bandit was not added to 142.","op":1,"at":"foot","box":{"x":593,"y":800,"w":351,"h":38},"inside":true,"vw":1536,"vh":864}}
+ERR Error: the form did not open in the gap

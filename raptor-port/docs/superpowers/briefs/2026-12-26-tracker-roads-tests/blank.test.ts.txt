@@ -1,0 +1,107 @@
+// @vitest-environment jsdom
+/* A MAN DELETED ON ADMIN → USERS, ON THE TRACKER (owner D981, D299) — chat 599, 26 Dec 26, the second redesign.
+   The rule in one sentence: he stays on a course only if all his events there were done when that Tracker first found him
+   on it as a deleted man; from then on only a hand on the Tracker changes his place or his record there, and a file that
+   brings him in anew is judged the same way.
+   How: where he stays his own entry on that chart's list is marked (`goneKept`), and an import passes a marked entry by,
+   with his marks, dates, pace and lull periods (core.js leaveRunningCoursesNow, applyStudents). That he LEFT is not kept.
+   One file: `npx vitest run src/tracker/gone-kept.test.ts`. Its random companion: gone-random.test.ts.
+   KEEP = right at 5fa39c9966 too, and must stay so. FAULT = red there, for the reason its title says (the two of a file
+   opened where he is LIVING: red at cf01ad1795). */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import * as core from '../tracker/app/core.js'
+import * as FMT from '../tracker/app/fileFormat.js'
+import { setStorageImpl, setSaveHealth } from '../tracker/storage.js'
+import { setPeople, setGonePeople, getGonePeople } from '../tracker/people.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+import { wireRows } from '../state/persist'
+const C: any = core, F: any = FMT
+let board: HTMLDivElement, shipped = { c: '', s: '' }   /* the course and chart the app opens on, its students linked to nobody */
+const tick = () => new Promise(r => setTimeout(r, 0))
+const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
+const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
+const raw = (k: string) => C.storedRecordForTests(k)
+const listOf = async (c: string, s: string) => JSON.parse((await raw(`v3:${c}:${s}:roster`)) || '[]')
+const namesOn = async (c: string, s: string) => (await listOf(c, s)).map((r: any) => r.name).sort()
+async function addMember(pid: string) { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose({ pick: pid }); await p; await settle() }
+async function newCourse(name: string, ...on: string[]) { const p = C.addCourse(); await until(() => C.dlg); C.dlgClose(name); await p; await settle(); for (const x of on) await addMember(x); return C.course as string }
+const idOf = (pid: string) => C.roster.find((r: any) => r.pid === pid).id
+const allDone = () => { const all: any = {}; C.SYL.forEach((e: any) => { all[e.id] = { g: 'dco', f: 0, d: '2026-11-03' } }); return all }
+async function finish(pid: string) { const id = idOf(pid), all = allDone(); C.marks[id] = all; await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${id}`, JSON.stringify(all)); await tick() }
+async function chart(s: string) { await C.switchSyllabus(s); await settle(); expect(C.curSylId()).toBe(s) }
+const otherChart = (s: string) => C.orderedSylIds().find((x: string) => x !== s) as string
+const del = async (...m: string[]) => { setGonePeople([...getGonePeople(), ...m]); await settle() }
+const restart = async () => { C.resetInitForTests(); await C.init(); await settle() }
+async function yes(go: () => Promise<any>, answer: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(answer); await p; await settle() }
+const remove = (pid: string) => yes(() => C.removeStudent(idOf(pid)))
+const delChart = () => yes(() => C.delSyl())
+async function dup(name: string) { await yes(() => C.dupSyl(), name); return C.curSylId() as string }
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file: what comes back is exactly its JSON text
+const backup = async (ids?: string[]) => JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-26T00:00:00Z', charts: await C.collectCharts(ids || [C.curSylId()], ids ? { deleted: true } : {}), students: ids ? undefined : await C.collectStudents() })))
+/* the same file as another Tracker holds it: the course under an id and a name of its own, with no list of it here */
+let copies = 0
+const asNewCourse = (file: any, c: string, name: string, id = 'c' + Date.now().toString(36) + 'copy' + copies++) => {
+  const f = structuredClone(file); f.students.courses = [{ id, name }]; f.students.byCourse = { [id]: f.students.byCourse[c] }; return { id, f }
+}
+/* a chart gains an event, through the chart's own list editor and ✓ Save changes (D474) */
+async function addBall(id: string) {
+  const arr = structuredClone(C.SYL); arr.push({ id, type: 'sim', seq: 999, prereqs: [], phase: arr[0].phase })
+  expect(await C.saveSylText(JSON.stringify(arr))).toBeNull(); await C.persistSyl(); await settle()
+}
+/* the File menu's own Import; how = the answer to "already exists" (true = Replace it, '__alt__' = Add as new) */
+async function imp(file: any, how: any = true, newName = '') {
+  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(file) })
+  const said: string[] = []
+  try {
+    let over = false; const p = C.importClick().then(() => { over = true })
+    while (!over) { await until(() => C.dlg || over); if (over) break
+      const m = String(C.dlg.msg); said.push(m)
+      if (/already exists/.test(m)) C.dlgClose(how); else if (/^Name for/.test(m)) C.dlgClose(newName); else C.dlgClose(true)
+      await tick() }
+    await p
+  } finally { delete (window as any).__pickOpenForTests }
+  await settle(); return said
+}
+/* built-in chart 2024 put away by a backup that names it deleted, its lists kept; `on` puts the men on it first */
+async function putAway(on: () => Promise<void>) {
+  const id = C.sylIdOf('2024') as string; await chart(id); await delChart()
+  const file = await backup(C.orderedSylIds()); expect(file.charts.deleted).toContain(id)
+  await C.restoreHiddenSyl(id); await chart(id); await on()
+  await imp(file); expect(C.orderedSylIds(), 'put away by the import').not.toContain(id)
+  return id
+}
+beforeAll(async () => {
+  const wb = new Whiteboard(); wireRows(wb); setStorageImpl(trackerTarget(wb))
+  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  setPeople(Array.from({ length: 50 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })) as any)
+  await C.init(); await settle(); shipped = { c: C.course, s: C.curSylId() }
+})
+afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
+
+/* a new, empty syllabus: + Add syllabus */
+async function blank(name: string) { await yes(() => C.addSyl(), name); expect(C.SYL.length, 'the premise: no events').toBe(0); return C.curSylId() as string }
+async function draw(id: string) {
+  expect(await C.saveSylText(JSON.stringify([{ id, type: 'sim', seq: 1, prereqs: [], phase: 'P' }]))).toBeNull(); await C.persistSyl(); await settle()
+}
+describe('R21-B: a chart that has no events yet', () => {
+  it('E1 a man on a new chart with no events yet is deleted; the chart is then drawn: a deleted man who did nothing is not a student on it', async () => {
+    const c = await newCourse('E1'), s = await blank('BLANK 1'); await addMember('p0'); await addMember('p1')
+    await del('p0'); console.log('E1 at the delete', JSON.stringify(await listOf(c, s)))
+    await draw('EV-1'); await restart()
+    expect(await namesOn(c, s)).toEqual(['MAN1'])
+  })
+  it('E2 he had finished one chart of the course and stood on a new one with no events yet: he keeps the first, and is not on the second once drawn', async () => {
+    const c = await newCourse('E2', 'p2', 'p3'), a = C.curSylId(); await finish('p2')
+    const s = await blank('BLANK 2'); await addMember('p2'); await addMember('p3')
+    await del('p2'); await draw('EV-2'); await restart()
+    expect(await namesOn(c, a), 'the chart he finished').toEqual(['MAN2', 'MAN3'])
+    expect(await namesOn(c, s), 'the chart drawn since').toEqual(['MAN3'])
+  })
+  it('E3 the events are drawn but not saved yet when he is deleted; then Save changes', async () => {
+    const c = await newCourse('E3'), s = await blank('BLANK 3'); await addMember('p4'); await addMember('p5')
+    expect(await C.saveSylText(JSON.stringify([{ id: 'EV-3', type: 'sim', seq: 1, prereqs: [], phase: 'P' }]))).toBeNull()
+    await del('p4'); await C.persistSyl(); await settle()
+    expect(await namesOn(c, s)).toEqual(['MAN5'])
+  })
+})

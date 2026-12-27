@@ -208,7 +208,8 @@ describe('a holiday on a date no leave period covers WAITS — and is saved by i
     open(`${FREE}-03-01`); fill(`${FREE}-08-09`)
     fireEvent.click(t('hol-save'))
     expect(t('hol-err').textContent).toBe(`No leave period covers 9 Aug ${String(FREE).slice(2)} yet.`)
-    expect(t('hol-waiting').textContent).toBe('It is kept here, and saved by itself as soon as a leave period covers it.')
+    /* his D2900 (settling D2837's words): the holiday is held only by its open form, and the line says so */
+    expect(t('hol-waiting').textContent).toBe('It is kept only while this window stays open, and saved by itself as soon as a leave period covers it.')
     expect(t('hol-wait-create').textContent).toBe(`Create the ${FREE} leave period`)
     expect(q('hol-wait-period')).toBeNull()
     fireEvent.click(t('hol-wait-create'))
@@ -690,5 +691,22 @@ describe('holidays by file — the walk’s findings', () => {
     fireEvent.click(t('hol-pv-add'))
     expect(q('hol-preview')).toBeNull()
     expect(lines(2026).some(h => h.from === '2026-05-05')).toBe(true)
+  })
+})
+
+/* "OFF DAYS STAY EACH SQUADRON'S OWN" (his D2190 point 2 — the approved drawing b1-8,
+   docs/mock/2026-11-22-msq-b1-screens/redraw-b1.mjs b8): on the Kind label's own row, at its right, a quiet line in the
+   Days window's hint look — on that row so the window grows no taller. The group is still named "Kind" alone; the line
+   describes it. On adding and on changing a holiday alike (the line has no condition). Red first: it was not built. */
+describe('the Kind row\'s quiet line', () => {
+  it('reads "Off days stay each squadron\'s own", inside the Kind label\'s row, describing the group', () => {
+    open(); add()
+    const hint = t('hol-kind-hint')
+    expect(hint.textContent).toBe('Off days stay each squadron\'s own')
+    const lab = t('win-holiday').querySelector('.every-lab.hol-kind-lab')!
+    expect(lab.contains(hint), 'on the Kind label\'s row').toBe(true)
+    const grp = t('win-holiday').querySelector('[role="group"][aria-labelledby="holKindLab"]')!
+    expect(document.getElementById('holKindLab')!.textContent, 'the group is named Kind alone').toBe('Kind')
+    expect(grp.getAttribute('aria-describedby')).toBe(hint.id)
   })
 })

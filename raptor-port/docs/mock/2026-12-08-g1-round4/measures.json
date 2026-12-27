@@ -1,0 +1,512 @@
+{
+  "R5-input-desktop": {
+    "card": {
+      "left": 921,
+      "top": 116,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 883,
+      "top": 55,
+      "right": 1221,
+      "bottom": 106.8,
+      "text": "LLThu 17 DecYou were added · Hunternow"
+    },
+    "side": "below",
+    "gapControlToCard": 9.2,
+    "cardLeftMinusControlLeft": 38,
+    "cardRightMinusControlRight": 0,
+    "layer": "505",
+    "wrap": "bell-list",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "R5-input-phone": {
+    "card": {
+      "left": 13,
+      "top": 112,
+      "width": 300,
+      "height": 119.7
+    },
+    "control": {
+      "left": 13,
+      "top": 51,
+      "right": 389,
+      "bottom": 102.8,
+      "text": "LLThu 17 DecYou were added · Hunternow"
+    },
+    "side": "below",
+    "gapControlToCard": 9.2,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": -76,
+    "layer": "505",
+    "wrap": "bell-list",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 44
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 44
+    },
+    "cardInsideScreen": true
+  },
+  "R5-leave-desktop": {
+    "card": {
+      "left": 921,
+      "top": 116,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 883,
+      "top": 55,
+      "right": 1221,
+      "bottom": 106.8,
+      "text": "Your leaveTue 22 DecLL added and approved · Hunternow"
+    },
+    "side": "below",
+    "gapControlToCard": 9.2,
+    "cardLeftMinusControlLeft": 38,
+    "cardRightMinusControlRight": 0,
+    "layer": "505",
+    "wrap": "bell-list",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "R6-plan-line-ace-row-desktop": {
+    "card": {
+      "left": 921,
+      "top": 116,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 883,
+      "top": 55,
+      "right": 1221,
+      "bottom": 106.8,
+      "text": "KestrelTue 8 DecGiven Plan of 142 · Hunternow"
+    },
+    "side": "below",
+    "gapControlToCard": 9.2,
+    "cardLeftMinusControlLeft": 38,
+    "cardRightMinusControlRight": 0,
+    "layer": "505",
+    "wrap": "bell-list",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Ace",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "R8-check-my-quals-desktop": {
+    "card": {
+      "left": 347,
+      "top": 115,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 346.9,
+      "top": 78,
+      "right": 464.2,
+      "bottom": 106,
+      "text": "Check my quals"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 0.1,
+    "cardRightMinusControlRight": 182.8,
+    "layer": "70",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "R9-add-leave-period-desktop": {
+    "card": {
+      "left": 41,
+      "top": 591,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 41,
+      "top": 711.9,
+      "right": 371,
+      "bottom": 751.9,
+      "text": "Add a leave period for 1 Feb – 31 Dec…"
+    },
+    "side": "above",
+    "gapControlToCard": 9.1,
+    "cardLeftMinusControlLeft": 0,
+    "cardRightMinusControlRight": -30,
+    "layer": "420",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a person",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "Q1-every-friday-desktop": {
+    "card": {
+      "left": 459,
+      "top": 263,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 458.3,
+      "top": 224,
+      "right": 564.8,
+      "bottom": 254,
+      "text": "Fri▾"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 0.7,
+    "cardRightMinusControlRight": 194.2,
+    "layer": "420",
+    "wrap": "in-cal",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Add a holiday",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "Q2-default-window-quals-tab-desktop": {
+    "card": {
+      "left": 443,
+      "top": 53,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 442.4,
+      "top": 12,
+      "right": 502,
+      "bottom": 44,
+      "text": "Quals"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": 0.6,
+    "cardRightMinusControlRight": 241,
+    "layer": "65",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Default window",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "Q3-clear-old-clutter-inputs-tab-desktop": {
+    "card": {
+      "left": 377,
+      "top": 53,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 377.1,
+      "top": 12,
+      "right": 440.4,
+      "bottom": 44,
+      "text": "Inputs"
+    },
+    "side": "below",
+    "gapControlToCard": 9,
+    "cardLeftMinusControlLeft": -0.1,
+    "cardRightMinusControlRight": 236.6,
+    "layer": "65",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Clear old clutter",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  },
+  "LW-events-undo-desktop": {
+    "card": {
+      "left": 535,
+      "top": 686,
+      "width": 300,
+      "height": 111.7
+    },
+    "control": {
+      "left": 778.9,
+      "top": 807,
+      "right": 835.6,
+      "bottom": 835,
+      "text": "Undo"
+    },
+    "side": "above",
+    "gapControlToCard": 9.3,
+    "cardLeftMinusControlLeft": -243.9,
+    "cardRightMinusControlRight": -0.6,
+    "layer": "487",
+    "wrap": "",
+    "lookA": {
+      "background": "rgb(20, 24, 29)",
+      "border": "rgb(57, 66, 77) 1px",
+      "shadow": "rgba(0, 0, 0, 0.5) 0px 10px 28px 0px",
+      "radius": "12px"
+    },
+    "question": {
+      "text": "Discard what you typed?",
+      "fontSize": "13px",
+      "fontWeight": "700"
+    },
+    "second": {
+      "text": "Selected days",
+      "fontSize": "12px",
+      "color": "rgb(138, 150, 163)",
+      "lines": 1
+    },
+    "buttons": [
+      "Discard",
+      "Keep editing"
+    ],
+    "discard": {
+      "w": 70,
+      "h": 36
+    },
+    "keepEditing": {
+      "w": 98,
+      "h": 36
+    },
+    "cardInsideScreen": true
+  }
+}

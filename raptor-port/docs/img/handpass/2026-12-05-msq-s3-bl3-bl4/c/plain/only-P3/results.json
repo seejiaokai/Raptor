@@ -1,0 +1,173 @@
+{
+ "lot": "plain",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:24:45.329Z",
+ "results": [
+  {
+   "id": "P3 (d) Kestrel signs 149's Monday: each box shows the name chosen, PLANNED BY \"Hunter · 142\"",
+   "verdict": "PASS",
+   "saw": {
+    "signed": [
+     {
+      "k": "cur",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     },
+     {
+      "k": "sked",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     },
+     {
+      "k": "plan",
+      "who": "Hunter · 142",
+      "ok": true,
+      "shown": "Hunter · 142",
+      "win": []
+     },
+     {
+      "k": "appr",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     }
+    ]
+   },
+   "pics": [
+    "P3d-boxes-signed.png"
+   ]
+  },
+  {
+   "id": "P3 (d) Publish day: the Signed line on Edit Schedule reads \"… PLANNED Hunter · 142 …\"",
+   "verdict": "PASS",
+   "saw": {
+    "pub": {
+     "at": {
+      "x": 187,
+      "y": 265
+     },
+     "confirmed": null,
+     "win": []
+    },
+    "sl": [
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"
+    ]
+   },
+   "pics": [
+    "P3d-publish-0.png",
+    "P3d-publish.png",
+    "04-P3d-edit-signed-line.png"
+   ]
+  },
+  {
+   "id": "P3 (d) View-only Sched draws the same Signed line",
+   "verdict": "PASS",
+   "saw": {
+    "sv": [
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel",
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"
+    ]
+   },
+   "pics": [
+    "05-P3d-view-signed-line.png"
+   ]
+  },
+  {
+   "id": "P3 (d) the Scheduler Board draws the same Signed line, and ✓ Done closes it",
+   "verdict": "PASS",
+   "saw": {
+    "sb": [
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"
+    ],
+    "done": true,
+    "closed": true
+   },
+   "pics": [
+    "P3d-board-open.png",
+    "08-P3d-board-signed-line.png",
+    "P3d-board-done.png"
+   ]
+  },
+  {
+   "id": "P3 (p) Osprey (149's member) on his phone: View-only Sched's Signed line names \"Hunter · 142\" (names only on a phone)",
+   "verdict": "PASS",
+   "saw": {
+    "so": [
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"
+    ]
+   },
+   "pics": [
+    "10-P3p-osprey-view-signed-line.png"
+   ]
+  },
+  {
+   "id": "P3 (p) Kestrel on the phone signs 149's Tuesday (PLANNED BY \"Hunter · 142\") and publishes it; the Signed line names him",
+   "verdict": "PASS",
+   "saw": {
+    "sp": [
+     {
+      "k": "cur",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     },
+     {
+      "k": "sked",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     },
+     {
+      "k": "plan",
+      "who": "Hunter · 142",
+      "ok": true,
+      "shown": "Hunter · 142",
+      "win": []
+     },
+     {
+      "k": "appr",
+      "who": "Kestrel",
+      "ok": true,
+      "shown": "Kestrel",
+      "win": []
+     }
+    ],
+    "pubp": {
+     "at": {
+      "x": 62,
+      "y": 206
+     },
+     "confirmed": null,
+     "win": []
+    },
+    "slp": [
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel",
+     "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDHunter · 142APPROVEDKestrel"
+    ]
+   },
+   "pics": [
+    "P3p-boxes-signed.png",
+    "P3p-publish-0.png",
+    "P3p-publish.png",
+    "14-P3p-edit-signed-line.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

@@ -258,7 +258,7 @@ describe('the working, on a tap of an Available cell', () => {
     render(<Matrix />)
     open('avail-p', TUE); fireEvent.pointerDown(screen.getByTestId('event-0-2026-01-08'))
     expect(screen.queryByTestId('fly-working')).toBeNull()
-    open('avail-p', TUE); fireEvent.keyDown(window, { key: 'Escape' })
+    open('avail-p', TUE); fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(screen.queryByTestId('fly-working')).toBeNull()
     open('avail-p', TUE); fireEvent.scroll(window)
     expect(screen.queryByTestId('fly-working')).toBeNull()

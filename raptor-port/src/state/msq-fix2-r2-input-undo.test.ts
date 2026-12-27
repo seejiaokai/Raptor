@@ -74,7 +74,7 @@ it('the unreachable Meeting is blocked once, in the words Undo already says, and
   takePlan()
   const first = globalUndo() as { ok: boolean; reason?: string }
   expect(first.ok).toBe(false)
-  expect(first.reason).toMatch(/^Something else changed this after your action — it can’t be undone now\. Press Undo again for: /)
+  expect(first.reason).toMatch(/^Something else changed this after your action — it can’t be undone now\. Press Undo again for your older change: /)
   expect(meetings(PID.osprey)).toHaveLength(1)
   expect((globalUndo() as { ok: boolean }).ok).toBe(true)
   expect(unitRows().grants.some(g => g.account === ACCT.osprey && g.unit === 'u142')).toBe(false)

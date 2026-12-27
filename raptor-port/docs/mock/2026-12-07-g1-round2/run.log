@@ -1,0 +1,446 @@
+g1-round2 draw v1 — 2026-12-07T15:09:09.677Z — origin http://localhost:4295/ 
+
+== F1a desktop: the input window + the Calendar window's "Add a holiday", then 149 ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: #inpEditRmk = "Dental check"
+    on screen: #inpEditType picked "LL"
+    the gear under the open input window: itself
+    on screen: [data-testid="hol-name"] = "Founders Day"
+    on screen: the holiday form's dates read ["2026-12-21","2026-12-21"]
+    before the pick: {"inputWindow":{"window":true,"pop":true,"remark":"Dental check","type":"LL"},"settings":true,"calendar":true,"holidayForm":true,"holidayName":"Founders Day"}
+    picture F1a-two-forms-open-desktop.png
+    picture F1a-two-forms-open-desktop-crop.png
+    after 149 pressed: {"bar":"149TALON","page":"page-inputs","inputWindow":{"window":false,"pop":false,"remark":null,"type":null},"settings":false,"calendar":false,"holidayForm":false,"note":""}
+    picture F1a-after-149-desktop.png
+  FACT F1a: {"pair":"Input window (remark + type) + Calendar's Add a holiday (name + date), both open on the Inputs page","reachable":true,"before":{"inputWindow":{"window":true,"pop":true,"remark":"Dental check","type":"LL"},"settings":true,"calendar":true,"holidayForm":true,"holidayName":"Founders Day"},"after":{"bar":"149TALON","page":"page-inputs","inputWindow":{"window":false,"pop":false,"remark":null,"type":null},"settings":false,"calendar":false,"holidayForm":false,"note":""}}
+
+== F1b desktop: the input window open, then Admin ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: #inpEditRmk = "Dental check"
+    on screen: #inpEditType picked "LL"
+    after Admin pressed: {"page":"page-admin","inputWindow":{"window":false,"pop":true,"remark":"Dental check","type":"LL"},"underAddOpen":"DIV#inpEditPop.airpop","underInputsLink":"DIV#inpEditPop.airpop"}
+    picture F1b-inputwindow-follows-to-admin-desktop.png
+    picture F1b-inputwindow-follows-to-admin-desktop-crop.png
+    "+ Add a person" could not be pressed: something stands over it
+  FACT F1b: {"route":"input window typed on Inputs → Admin pressed","after":{"page":"page-admin","inputWindow":{"window":false,"pop":true,"remark":"Dental check","type":"LL"},"underAddOpen":"DIV#inpEditPop.airpop","underInputsLink":"DIV#inpEditPop.airpop"},"addAPersonOpened":false}
+
+== F1c desktop: "Add a person" typed, Inputs pressed, back to Admin ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    back on Admin: {"form":false,"cs":null,"ini":null}
+  FACT F1c: {"route":"Add a person typed → Inputs → Admin","addAPersonAfter":{"form":false,"cs":null,"ini":null}}
+
+== F1d desktop: "Add a holiday" typed, then Admin and "Add a person" typed, then 149 ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: [data-testid="hol-name"] = "Founders Day"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    both open: {"holidayForm":true,"holidayName":"Founders Day","holidayDates":["2026-12-21","2026-12-21"],"addAPersonUnderTheCalendar":"BUTTON.days-wd","add":{"form":true,"cs":"Bandit","ini":"BK"}}
+    picture F1d-holiday-and-addperson-open-desktop.png
+    picture F1d-holiday-and-addperson-open-desktop-crop.png
+    after 149: {"bar":"149TALON","page":"page-admin","holidayForm":false,"calendar":false,"add":{"form":false,"cs":null,"ini":null},"note":""}
+  FACT F1d: {"pair":"Calendar's Add a holiday (name + date) + Admin → Users' Add a person (callsign + initials)","reachable":true,"before":{"holidayForm":true,"holidayName":"Founders Day","holidayDates":["2026-12-21","2026-12-21"],"addAPersonUnderTheCalendar":"BUTTON.days-wd","add":{"form":true,"cs":"Bandit","ini":"BK"}},"after":{"bar":"149TALON","page":"page-admin","holidayForm":false,"calendar":false,"add":{"form":false,"cs":null,"ini":null},"note":""}}
+
+== F2 desktop: "Add a person" typed, then Logout ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    Logout on the desktop: {"text":"Logout","at":[1314,14,67,28],"in":"the top bar, right, before the role chip"}
+    after Logout: the sign-in screen (the page reloaded)
+    picture F2-after-logout-desktop.png
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    signed in again, Admin → Users: {"form":false,"cs":null,"ini":null}
+  FACT F2-desktop: {"logoutIs":{"text":"Logout","at":[1314,14,67,28],"in":"the top bar, right, before the role chip"},"askedAnything":false,"afterSignInAgain":{"form":false,"cs":null,"ini":null}}
+
+== F2 phone: "Add a person" typed, then Logout ==
+  [phone] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    top-bar #logout shown on the phone: false
+    Logout on the phone: {"text":"Logout","at":[16,508,67,28],"in":"the ☰ menu (#drawer)"} the form behind the ☰ menu: {"form":true,"cs":"Bandit","ini":"BK"}
+    picture F2-logout-in-menu-phone.png
+    picture F2-logout-in-menu-phone-crop.png
+    after Logout: the sign-in screen (the page reloaded)
+    picture F2-after-logout-phone.png
+  [phone] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    signed in again, Admin → Users: {"form":false,"cs":null,"ini":null}
+  FACT F2-phone: {"logoutIs":{"text":"Logout","at":[16,508,67,28],"in":"the ☰ menu (#drawer)"},"askedAnything":false,"afterSignInAgain":{"form":false,"cs":null,"ini":null}}
+
+== F3a desktop: Ace's Users row, two boxes changed, then Anvil's row ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: .acc-row[data-person="dj"] #accGiveName = "ace"
+    on screen: .acc-row[data-person="dj"] #accGiveRole picked "Admin"
+    Ace's row is headed "Ace"
+    after Anvil's row pressed: {"aceOpen":false,"anvilOpen":true} note: 
+    Ace's row opened again: {"name":"","role":"main"}
+  FACT F3a: {"press":"Anvil's row with Ace's row holding a sign-in name and a role","after":{"aceOpen":false,"anvilOpen":true},"aceReopened":{"name":"","role":"main"},"note":""}
+
+== F3b desktop: "+ New squadron" typed, then 149's row ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #sqNewNum = "249"
+    the Place list offers: ["Home base","+ New place…"] — Home base is already picked as it opens
+    on screen: #sqNewAdmin picked "Hunter · 142"
+    after 149's row pressed: {"newSquadronForm":false,"num":null,"rowOpen":["sqPlace"]} note: 
+    picture F3b-after-149-row-desktop.png
+    picture F3b-after-149-row-desktop-crop.png
+    "+ New squadron" opened again: {"num":"","admin":""}
+  FACT F3b: {"press":"149's row with \"+ New squadron\" holding 249 and an admin picked (the Place list has only Home base, already picked, and \"+ New place…\")","placesOffered":["Home base","+ New place…"],"after":{"newSquadronForm":false,"num":null,"rowOpen":["sqPlace"]},"reopened":{"num":"","admin":""}}
+
+== F4a desktop: Bandit added; his row, two boxes changed; Undo ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    on screen: #accAddSeat picked "Pilot"
+    on screen: #accAddCat picked "C"
+    Bandit added (pmxdepfxbzzstp7); the note "Bandit added to the roster — set flight and quals on the Quals page"; Undo: {"disabled":true,"title":"Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final."}
+    picture F4a-undo-after-adding-bandit-desktop.png
+    picture F4a-undo-after-adding-bandit-desktop-crop.png
+    on screen: .acc-row[data-person="pmxdepfxbzzstp7"] #accGiveName = "bandit"
+    a sign-in given: "Bandit can sign in now"; Undo: {"disabled":false,"title":"Undo — giving a sign-in"}
+    on screen: .acc-row[data-person="pmxdepfxbzzstp7"] #accEdName = "bandit.k"
+    on screen: .acc-row[data-person="pmxdepfxbzzstp7"] #accEdRole picked "Admin"
+    after Undo pressed: {"rowOpen":false,"name":null,"line":"Banditno sign-in · Pilot · CAT C"} note: Bandit’s row changed while it was open, so nothing was saved. Open it again. Undo now: {"disabled":true,"title":"Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final."}
+    picture F4a-after-undo-desktop.png
+    picture F4a-after-undo-desktop-crop.png
+  FACT F4a: {"undoAfterAddingBandit":{"disabled":true,"title":"Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final."},"undoAfterGivingSignIn":{"disabled":false,"title":"Undo — giving a sign-in"},"afterUndoWithRowChanged":{"rowOpen":false,"name":null,"line":"Banditno sign-in · Pilot · CAT C"}}
+
+== F4b desktop: the Tracker — a chart edit (Undo lit), "Edit details" open and changed, then its Undo ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page tracker
+    on screen: #dlgInput = "NEW ACAD"
+    a chart edit made (+ Acad "NEW ACAD"); "Save changes" shown: true
+    Tracker Undo after a chart edit: {"disabled":false,"title":"Undo a chart edit (Ctrl+Z)"}
+    on screen: #ifHrs = "2.0 Hrs"
+    on screen: #ifCrew = "UP/UW"
+    the Tracker's Undo under the open window: DIV#infoOverlay.overlay
+    after a press on the Tracker's Undo: {"detailsOpen":false,"undo":{"disabled":false,"title":"Undo a chart edit (Ctrl+Z)"},"saveChanges":1}
+    picture F4b-tracker-undo-press-desktop.png
+    on screen: #ifHrs = "2.0 Hrs"
+    on screen: #ifCrew = "UP/UW"
+    after Ctrl+Z in the Hours box: {"detailsOpen":true,"hrs":"2.0 Hrs","undo":{"disabled":false,"title":"Undo a chart edit (Ctrl+Z)"},"acadStill":1}
+  FACT F4b: {"trackerUndoUnderTheWindow":"the window's dark surround (#infoOverlay)","afterPress":{"detailsOpen":false,"undo":{"disabled":false,"title":"Undo a chart edit (Ctrl+Z)"},"saveChanges":1},"afterCtrlZ":{"detailsOpen":true,"hrs":"2.0 Hrs","undo":{"disabled":false,"title":"Undo a chart edit (Ctrl+Z)"},"acadStill":1}}
+
+== F5 desktop: a new note (words only), then the Medical tab ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: [data-testid="win-inputsday"] .ic-poppuck-edit = "Brief prep"
+    under #inMedBtn: itself
+    picture F5-medical-words-before-desktop.png
+    picture F5-medical-words-before-desktop-crop.png
+    after press 1: {"dayWindow":false,"picker":false,"month":null,"medicalTab":"true","noteBox":null}
+    picture F5-medical-words-after-desktop.png
+    15 Dec opened again, its note: ["Brief prep"]
+    picture F5-medical-words-day-again-desktop.png
+    picture F5-medical-words-day-again-desktop-crop.png
+  FACT F5-note-medical-words: {"notesBefore":0,"presses":[{"dayWindow":false,"picker":false,"month":null,"medicalTab":"true","noteBox":null}],"dayAgain":["Brief prep"]}
+
+== F5 desktop: a new note (words + Ace ticked in its people picker), then the Medical tab ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: [data-testid="win-inputsday"] .ic-poppuck-edit = "Brief prep"
+    the picker shows ticked: ["AceA"]
+    under #inMedBtn: DIV.ic-pickwrap
+    picture F5-medical-words-and-people-before-desktop.png
+    picture F5-medical-words-and-people-before-desktop-crop.png
+    after press 1: {"dayWindow":true,"picker":false,"month":"December 2026","medicalTab":"false","noteBox":null}
+    after press 2: {"dayWindow":false,"picker":false,"month":null,"medicalTab":"true","noteBox":null}
+    picture F5-medical-words-and-people-after-desktop.png
+    15 Dec opened again, its note: ["Brief prep"]
+    picture F5-medical-words-and-people-day-again-desktop.png
+    picture F5-medical-words-and-people-day-again-desktop-crop.png
+  FACT F5-note-medical-words-and-people: {"notesBefore":0,"presses":[{"dayWindow":true,"picker":false,"month":"December 2026","medicalTab":"false","noteBox":null},{"dayWindow":false,"picker":false,"month":null,"medicalTab":"true","noteBox":null}],"dayAgain":["Brief prep"]}
+
+== F5 desktop: a new note (words only), then the next month ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: [data-testid="win-inputsday"] .ic-poppuck-edit = "Brief prep"
+    under #icNext: itself
+    picture F5-month-words-before-desktop.png
+    picture F5-month-words-before-desktop-crop.png
+    after press 1: {"dayWindow":true,"picker":false,"month":"January 2027","medicalTab":"false","noteBox":null}
+    picture F5-month-words-after-desktop.png
+    15 Dec opened again, its note: ["Brief prep"]
+    picture F5-month-words-day-again-desktop.png
+    picture F5-month-words-day-again-desktop-crop.png
+  FACT F5-note-month-words: {"notesBefore":0,"presses":[{"dayWindow":true,"picker":false,"month":"January 2027","medicalTab":"false","noteBox":null}],"dayAgain":["Brief prep"]}
+
+== F5 desktop: a new note (words + Ace ticked in its people picker), then the next month ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: [data-testid="win-inputsday"] .ic-poppuck-edit = "Brief prep"
+    the picker shows ticked: ["AceA"]
+    under #icNext: DIV.ic-pick-head
+    picture F5-month-words-and-people-before-desktop.png
+    picture F5-month-words-and-people-before-desktop-crop.png
+    after press 1: {"dayWindow":true,"picker":true,"month":"December 2026","medicalTab":"false","noteBox":null}
+    after press 2: {"dayWindow":true,"picker":true,"month":"December 2026","medicalTab":"false","noteBox":null}
+    picture F5-month-words-and-people-after-desktop.png
+    (the picker still up: closed by its own Cancel to look at the day)
+    15 Dec opened again, its note: ["Brief prep"]
+    picture F5-month-words-and-people-day-again-desktop.png
+    picture F5-month-words-and-people-day-again-desktop-crop.png
+  FACT F5-note-month-words-and-people: {"notesBefore":0,"presses":[{"dayWindow":true,"picker":true,"month":"December 2026","medicalTab":"false","noteBox":null},{"dayWindow":true,"picker":true,"month":"December 2026","medicalTab":"false","noteBox":null}],"dayAgain":["Brief prep"]}
+
+== F5 desktop: the input window (2 boxes), then medical ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: #inpEditRmk = "Dental check"
+    on screen: #inpEditType picked "LL"
+    #inMedBtn under the open window: itself
+    after: {"inputWindow":{"window":true,"pop":true,"remark":"Dental check","type":"LL"},"month":null,"note":""}
+    picture F5-inputwindow-medical-after-desktop.png
+  FACT F5-inputwindow-medical: {"inputWindow":{"window":true,"pop":true,"remark":"Dental check","type":"LL"},"month":null,"note":""}
+
+== F5 desktop: the input window (2 boxes), then month ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: #inpEditRmk = "Dental check"
+    on screen: #inpEditType picked "LL"
+    #icNext under the open window: itself
+    after: {"inputWindow":{"window":true,"pop":true,"remark":"Dental check","type":"LL"},"month":"January 2027","note":""}
+  FACT F5-inputwindow-month: {"inputWindow":{"window":true,"pop":true,"remark":"Dental check","type":"LL"},"month":"January 2027","note":""}
+
+== F5 desktop: the input window (2 boxes), then sans ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: #inpEditRmk = "Dental check"
+    on screen: #inpEditType picked "LL"
+    #inSansMode under the open window: itself
+    after: {"inputWindow":{"window":true,"pop":true,"remark":"Dental check","type":"LL"},"month":null,"note":""}
+  FACT F5-inputwindow-sans: {"inputWindow":{"window":true,"pop":true,"remark":"Dental check","type":"LL"},"month":null,"note":""}
+
+== F6 desktop: addperson, two boxes, then x ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    no ✕ on this form
+
+== F6 desktop: addperson, two boxes, then escape ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    after escape: {"after":{"form":false,"cs":null,"ini":null},"askCard":null,"note":""}
+
+== F6 desktop: addperson, two boxes, then cancel ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    after cancel: {"after":{"form":false,"cs":null,"ini":null},"askCard":null,"note":""}
+
+== F6 desktop: usersrow, two boxes, then x ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: .acc-row[data-person="dj"] #accGiveName = "ace"
+    on screen: .acc-row[data-person="dj"] #accGiveRole picked "Admin"
+    no ✕ on this form
+
+== F6 desktop: usersrow, two boxes, then escape ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: .acc-row[data-person="dj"] #accGiveName = "ace"
+    on screen: .acc-row[data-person="dj"] #accGiveRole picked "Admin"
+    after escape: {"after":{"open":false,"name":null},"askCard":null,"note":""}
+
+== F6 desktop: usersrow, two boxes, then cancel ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: .acc-row[data-person="dj"] #accGiveName = "ace"
+    on screen: .acc-row[data-person="dj"] #accGiveRole picked "Admin"
+    after cancel: {"after":{"open":false,"name":null},"askCard":null,"note":""}
+
+== F6 desktop: newleavewar, two boxes, then x ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page leavewar
+    on screen: dates 2028-01-01 to 2028-01-28, the sheet reads "1 Jan 28 – 28 Jan 28"
+    on screen: [data-testid="war-name"] = "Winter block"
+    after x: {"after":{"open":false,"name":null},"askCard":null,"note":""}
+
+== F6 desktop: newleavewar, two boxes, then escape ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page leavewar
+    on screen: dates 2028-01-01 to 2028-01-28, the sheet reads "1 Jan 28 – 28 Jan 28"
+    on screen: [data-testid="war-name"] = "Winter block"
+    after escape: {"after":{"open":false,"name":null},"askCard":null,"note":""}
+
+== F6 desktop: newleavewar, two boxes, then cancel ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page leavewar
+    on screen: dates 2028-01-01 to 2028-01-28, the sheet reads "1 Jan 28 – 28 Jan 28"
+    on screen: [data-testid="war-name"] = "Winter block"
+    no Cancel on this form
+
+== F6 desktop: editdetails, two boxes, then x ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page tracker
+    on screen: #ifHrs = "2.0 Hrs"
+    on screen: #ifCrew = "UP/UW"
+    no ✕ on this form
+
+== F6 desktop: editdetails, two boxes, then escape ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page tracker
+    on screen: #ifHrs = "2.0 Hrs"
+    on screen: #ifCrew = "UP/UW"
+    after escape: {"after":{"open":false,"hrs":null},"askCard":null,"note":""}
+
+== F6 desktop: editdetails, two boxes, then cancel ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page tracker
+    on screen: #ifHrs = "2.0 Hrs"
+    on screen: #ifCrew = "UP/UW"
+    after cancel: {"after":{"open":false,"hrs":null},"askCard":null,"note":""}
+  FACT F6-forms: {"addperson":{"x":"there is no ✕","escape":{"after":{"form":false,"cs":null,"ini":null},"askCard":null,"note":""},"cancel":{"after":{"form":false,"cs":null,"ini":null},"askCard":null,"note":""}},"usersrow":{"x":"there is no ✕","escape":{"after":{"open":false,"name":null},"askCard":null,"note":""},"cancel":{"after":{"open":false,"name":null},"askCard":null,"note":""}},"newleavewar":{"x":{"after":{"open":false,"name":null},"askCard":null,"note":""},"escape":{"after":{"open":false,"name":null},"askCard":null,"note":""},"cancel":"there is no Cancel"},"editdetails":{"x":"there is no ✕","escape":{"after":{"open":false,"hrs":null},"askCard":null,"note":""},"cancel":{"after":{"open":false,"hrs":null},"askCard":null,"note":""}}}
+
+== F6 desktop: the input window, ONE change, its ✕ ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: #inpEditRmk = "Dental check"
+    the card: {"q":"This input has unsaved changes. Close it and lose them?","buttons":["Discard and close","Keep editing"]}
+    Escape on the card: {"window":true,"pop":true,"remark":"Dental check","type":"OL"} Escape again on the window: This input has unsaved changes. Close it and lose them?
+  FACT F6-inputwindow-x-one-change: {"card":{"q":"This input has unsaved changes. Close it and lose them?","buttons":["Discard and close","Keep editing"]},"escapeOnCard":{"window":true,"pop":true,"remark":"Dental check","type":"OL"},"escapeOnWindowAsks":"This input has unsaved changes. Close it and lose them?"}
+
+== F7 desktop: two chart edits, Edit details changed, then 149 ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page tracker
+    on screen: #dlgInput = "NEW ACAD 1"
+    a chart edit made (+ Acad "NEW ACAD 1"); "Save changes" shown: true
+    on screen: #dlgInput = "NEW ACAD 2"
+    a chart edit made (+ Acad "NEW ACAD 2"); "Save changes" shown: true
+    on screen: #ifHrs = "2.0 Hrs"
+    on screen: #ifCrew = "UP/UW"
+    the squadron button under the open window: DIV#infoOverlay.overlay
+    after the 1st press: {"press":"the squadron button (1st)","details":false,"menu":false,"hrs":null}
+    after 149: {"press":"149","question":{"text":"You have unsaved chart edits on “2026”.\n\nSave them before switching to 149?","buttons":["Stay","Discard them","Save them"]},"askcard":null,"bar":"142TALON"}
+    picture F7-question-after-149-desktop.png
+  FACT F7: [{"press":"the squadron button (1st)","details":false,"menu":false,"hrs":null},{"press":"the squadron button (2nd)","menu":true},{"press":"149","question":{"text":"You have unsaved chart edits on “2026”.\n\nSave them before switching to 149?","buttons":["Stay","Discard them","Save them"]},"askcard":null,"bar":"142TALON"}]
+
+== P1 desktop: Undo ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    on screen: #accAddSeat picked "Pilot"
+    on screen: #accAddCat picked "C"
+    on screen: .acc-row[data-person="pmxdes8y7haf1oo"] #accGiveName = "bandit"
+    on screen: .acc-row[data-person="pmxdes8y7haf1oo"] #accEdName = "bandit.k"
+    on screen: .acc-row[data-person="pmxdes8y7haf1oo"] #accEdRole picked "Admin"
+    the row is headed "Bandit"; Undo reads {"disabled":false,"title":"Undo — giving a sign-in"}
+    card: {"side":"below","z":65,"wrap":"body"}
+    measures P1-undo-desktop: {"card":{"left":806,"top":51,"width":300,"height":111.7},"control":{"left":1071.4,"top":13.5,"right":1105.4,"bottom":42.5},"side":"below","gapControlToCard":8.5,"cardLeftMinusControlLeft":-265.4,"cardRightMinusControlRight":0.6,"lookA":{"background":"rgb(20, 24, 29)","border":"rgb(57, 66, 77) 1px","shadow":"rgba(0, 0, 0, 0.5) 0px 10px 28px 0px","radius":"12px","menuBackgroundForComparison":null},"question":{"text":"Discard what you typed?","fontSize":"13px","fontWeight":"700","lines":1},"second":{"text":"Bandit","fontSize":"12px","color":"rgb(138, 150, 163)","lines":1},"discard":{"w":70,"h":36},"keepTyping":{"w":94.7,"h":36},"cardInsideScreen":true}
+    picture 01-undo-desktop.png
+    picture 01-undo-desktop-crop.png
+
+== P2 phone: Logout ==
+  [phone] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    the form behind: {"form":true,"cs":"Bandit","ini":"BK"}
+    card: {"side":"below","z":445,"wrap":"body"}
+    measures P2-logout-phone: {"card":{"left":16,"top":546,"width":300,"height":119.7},"control":{"left":16,"top":508.3,"right":82.7,"bottom":536.3},"side":"below","gapControlToCard":9.8,"cardLeftMinusControlLeft":0,"cardRightMinusControlRight":233.3,"lookA":{"background":"rgb(20, 24, 29)","border":"rgb(57, 66, 77) 1px","shadow":"rgba(0, 0, 0, 0.5) 0px 10px 28px 0px","radius":"12px","menuBackgroundForComparison":null},"question":{"text":"Discard what you typed?","fontSize":"13px","fontWeight":"700","lines":1},"second":{"text":"Add a person","fontSize":"12px","color":"rgb(138, 150, 163)","lines":1},"discard":{"w":70,"h":44},"keepTyping":{"w":94.7,"h":44},"cardInsideScreen":true}
+    picture 02-logout-phone.png
+    picture 02-logout-phone-crop.png
+
+== P2 desktop: Logout ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    the form behind: {"form":true,"cs":"Bandit","ini":"BK"}
+    card: {"side":"below","z":65,"wrap":"body"}
+    measures P2-logout-desktop: {"card":{"left":1081,"top":51,"width":300,"height":111.7},"control":{"left":1314.4,"top":14,"right":1381.1,"bottom":42},"side":"below","gapControlToCard":9,"cardLeftMinusControlLeft":-233.4,"cardRightMinusControlRight":-0.1,"lookA":{"background":"rgb(20, 24, 29)","border":"rgb(57, 66, 77) 1px","shadow":"rgba(0, 0, 0, 0.5) 0px 10px 28px 0px","radius":"12px","menuBackgroundForComparison":null},"question":{"text":"Discard what you typed?","fontSize":"13px","fontWeight":"700","lines":1},"second":{"text":"Add a person","fontSize":"12px","color":"rgb(138, 150, 163)","lines":1},"discard":{"w":70,"h":36},"keepTyping":{"w":94.7,"h":36},"cardInsideScreen":true}
+    picture 02-logout-desktop.png
+    picture 02-logout-desktop-crop.png
+
+== P3 desktop: another Users row ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: .acc-row[data-person="dj"] #accGiveName = "ace"
+    on screen: .acc-row[data-person="dj"] #accGiveRole picked "Admin"
+    Ace's row is headed "Ace", the row pressed "Anvil"
+    card: {"side":"below","z":35,"wrap":"body"}
+    measures P3-otherrow-desktop: {"card":{"left":695,"top":660,"width":300,"height":111.7},"control":{"left":607,"top":617,"right":995,"bottom":651},"side":"below","gapControlToCard":9,"cardLeftMinusControlLeft":88,"cardRightMinusControlRight":0,"lookA":{"background":"rgb(20, 24, 29)","border":"rgb(57, 66, 77) 1px","shadow":"rgba(0, 0, 0, 0.5) 0px 10px 28px 0px","radius":"12px","menuBackgroundForComparison":null},"question":{"text":"Discard what you typed?","fontSize":"13px","fontWeight":"700","lines":1},"second":{"text":"Ace","fontSize":"12px","color":"rgb(138, 150, 163)","lines":1},"discard":{"w":70,"h":36},"keepTyping":{"w":94.7,"h":36},"cardInsideScreen":true}
+    picture 03-otherrow-desktop.png
+    picture 03-otherrow-desktop-crop.png
+
+== P4 phone: New leave war, ✕ ==
+  [phone] signed in as ad; squadron button reads "142TALON"
+  on page leavewar
+    on screen: dates 2028-01-01 to 2028-01-28, the sheet reads "1 Jan 28 – 28 Jan 28"
+    on screen: [data-testid="war-name"] = "Winter block"
+    read back: {"name":"Winter block","sel":"1 Jan 28 – 28 Jan 28","title":"New leave war"}
+    card: {"side":"below","z":85,"wrap":"[data-testid=\"war-sheet\"]"}
+    measures P4-newleavewar-x-phone: {"card":{"left":77,"top":358.5,"width":300,"height":119.7},"control":{"left":358.4,"top":332.5,"right":377,"bottom":349.5},"side":"below","gapControlToCard":9,"cardLeftMinusControlLeft":-281.4,"cardRightMinusControlRight":0,"lookA":{"background":"rgb(20, 24, 29)","border":"rgb(57, 66, 77) 1px","shadow":"rgba(0, 0, 0, 0.5) 0px 10px 28px 0px","radius":"12px","menuBackgroundForComparison":null},"question":{"text":"Discard what you typed?","fontSize":"13px","fontWeight":"700","lines":1},"second":{"text":"New leave war","fontSize":"12px","color":"rgb(138, 150, 163)","lines":1},"discard":{"w":70,"h":44},"keepTyping":{"w":94.7,"h":44},"cardInsideScreen":true}
+    picture 04-newleavewar-x-phone.png
+    picture 04-newleavewar-x-phone-crop.png
+
+== P5 phone: the input window's real ✕ card ==
+  [phone] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: #inpEditRmk = "Dental check"
+    the real card reads: {"q":"This input has unsaved changes. Close it and lose them?","buttons":["Discard and close","Keep editing"]}
+    picture 05-inputwindow-x-real-phone.png
+    picture 05-inputwindow-x-real-phone-crop.png
+
+== P6 phone: out of sight — card ==
+  [phone] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    scrolled: {"formBottom":-173,"barBottom":49,"scrollY":702}
+    card: {"side":"below","z":495,"wrap":".sqm-wrap"}
+    measures P6-outofsight-card-phone: {"card":{"left":9,"top":166,"width":300,"height":119.7},"control":{"left":9,"top":119,"right":393,"bottom":157},"side":"below","gapControlToCard":9,"cardLeftMinusControlLeft":0,"cardRightMinusControlRight":-84,"lookA":{"background":"rgb(20, 24, 29)","border":"rgb(57, 66, 77) 1px","shadow":"rgba(0, 0, 0, 0.5) 0px 10px 28px 0px","radius":"12px","menuBackgroundForComparison":"rgb(20, 24, 29)"},"question":{"text":"Discard what you typed?","fontSize":"13px","fontWeight":"700","lines":1},"second":{"text":"Add a person","fontSize":"12px","color":"rgb(138, 150, 163)","lines":1},"discard":{"w":70,"h":44},"keepTyping":{"w":94.7,"h":44},"cardInsideScreen":true}
+    picture 06-outofsight-card-phone.png
+    picture 06-outofsight-card-phone-crop.png
+
+== P6 phone: out of sight — A ==
+  [phone] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    scrolled: {"formBottom":-173,"barBottom":49,"scrollY":702}
+    A — brought back: {"formTop":141,"pinnedBottom":131,"scrollY":76}
+    A — Initials: {"ok":true,"at":[206,180,159,40],"under":"INPUT#accAddIni."}
+    A — the form reads: {"form":true,"cs":"Bandit","ini":"BK"}
+    picture 06A-keeptyping-broughtback-phone.png
+    picture 06A-keeptyping-broughtback-phone-crop.png
+
+== P6 phone: out of sight — B ==
+  [phone] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    scrolled: {"formBottom":-173,"barBottom":49,"scrollY":702}
+    B — left where it was: {"formBottom":-173,"barBottom":49,"scrollY":702,"menu":false}
+    picture 06B-keeptyping-leftwhereitwas-phone.png
+    picture 06B-keeptyping-leftwhereitwas-phone-crop.png
+
+== P7 desktop: the two cards ==
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page inputs
+    on screen: #inpEditRmk = "Dental check"
+    the real card: This input has unsaved changes. Close it and lose them?Discard and closeKeep editing
+    picture 07a-real-closeit-desktop-crop.png
+  [desktop] signed in as ad; squadron button reads "142TALON"
+  on page admin
+    on screen: #accAddCs = "Bandit"
+    on screen: #accAddIni = "BK"
+    measures P7-drawn-at-149-desktop: {"card":{"left":25,"top":183,"width":300,"height":111.7},"control":{"left":25,"top":136,"right":283,"bottom":174},"side":"below","gapControlToCard":9,"cardLeftMinusControlLeft":0,"cardRightMinusControlRight":42,"lookA":{"background":"rgb(20, 24, 29)","border":"rgb(57, 66, 77) 1px","shadow":"rgba(0, 0, 0, 0.5) 0px 10px 28px 0px","radius":"12px","menuBackgroundForComparison":"rgb(20, 24, 29)"},"question":{"text":"Discard what you typed?","fontSize":"13px","fontWeight":"700","lines":1},"second":{"text":"Add a person","fontSize":"12px","color":"rgb(138, 150, 163)","lines":1},"discard":{"w":70,"h":36},"keepTyping":{"w":94.7,"h":36},"cardInsideScreen":true}
+    picture 07b-drawn-discard-desktop-crop.png
+    picture 07-two-cards-desktop-crop.png

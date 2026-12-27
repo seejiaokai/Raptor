@@ -1,0 +1,58 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 D:/wt/a223-u3/raptor-port
+
+stdout | src/ui/zz-fable-1.test.tsx > fable 1 — a put-away short row whose man was GIVEN Plan meanwhile > Kestrel: Hunter holds nothing of 149; row open under 142, View picked; put away by the search; Saber gives Hunter Plan of 149; search cleared — the row must not come back open with View picked, and no Save may lower the Plan
+FABLE-1 {"reopened":true,"where":"fold","pick":"view","unsaved":"true","after":"view","note":0}
+
+ ❯ |raptor| src/ui/zz-fable-1.test.tsx (1 test | 1 failed) 419ms
+     × Kestrel: Hunter holds nothing of 149; row open under 142, View picked; put away by the search; Saber gives Hunter Plan of 149; search cleared — the row must not come back open with View picked, and no Save may lower the Plan 416ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/ui/zz-fable-1.test.tsx > fable 1 — a put-away short row whose man was GIVEN Plan meanwhile > Kestrel: Hunter holds nothing of 149; row open under 142, View picked; put away by the search; Saber gives Hunter Plan of 149; search cleared — the row must not come back open with View picked, and no Save may lower the Plan
+AssertionError: expected { reopened: true, after: 'view' } to deeply equal { reopened: false, after: 'admin' }
+
+- Expected
++ Received
+
+  {
+-   "after": "admin",
+-   "reopened": false,
++   "after": "view",
++   "reopened": true,
+  }
+
+ ❯ src/ui/zz-fable-1.test.tsx:63:58
+     61|     const got = { reopened, where, pick, unsaved, after: levelIn(ACCT.…
+     62|     console.log('FABLE-1', JSON.stringify(got))
+     63|     expect({ reopened: got.reopened, after: got.after }).toEqual({ reo…
+       |                                                          ^
+     64|   })
+     65| })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  07:47:04
+   Duration  5.40s (transform 3.63s, setup 102ms, import 4.02s, tests 419ms, environment 702ms)
+

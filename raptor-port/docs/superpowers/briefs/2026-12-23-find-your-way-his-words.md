@@ -29,3 +29,9 @@ Backlog item: `OUTSTANDING.md` [FIND-YOUR-WAY]. In the order he said them:
 8. *"what if sometimes my change also affects something else i did not mentioned. would this rule make it restricted"* Told: as first worded, yes. The better wording put to him: "Change what he asked for, and anything that has to change because of it. Tell him each of those. Leave everything else as it was, and say what doesn't match." The examples: a bigger Delete button no longer fits beside Cancel, so Cancel moves below it and he is told; the same button on two other screens is not changed, he is told and asked; a heading the agent would like in another colour is left alone, a suggestion at most.
 9. *"Include it"* — to: "Shall I include point 4 with the new wording, along with the guide and the testing limit?"
 10. *"1 and 3 as recommended"*
+
+## 27 Dec 26, about 5:15 pm (chat 614, the full check of the multi-squadron build, its first two walks running)
+
+1. *"Did u also use something as created the last time that already sets where to press in the app? So u dont need to rework again. But there are definitely new buttons from this build"*
+   Told to him: all walkers are told to use the guide; it has nothing on the new squadron buttons (picking another squadron, adding one, its place and time, giving and taking away View and Plan, posting out); those presses were written into the walkers' own orders instead; the builder's step was missed and he had not been told.
+2. *"Ok we also need to make sure when we build something new for a build, at which point that guide gets an update and then would it make sense to update that guide first then make the walk? And seems like u started walking without referencing that guide, so it's a lapse we should fix too?"*

@@ -14,7 +14,7 @@ import { commitSetDayApproved } from '../state/sched-commit'
 import { afterSchedMutate } from '../state/view'
 import { updatePersonField } from '../state/quals-write'
 import { deletePerson } from '../state/person-delete'
-import { getState, initStore as lwInitStore, setPeople, setPostIn, setShowSans } from './state/store'
+import { getState, initStore as lwInitStore, setPeople, setPostIn, setPostOut, setShowSans } from './state/store'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
 import { archivePerson, availableFor, postOut, restoreArchivedPerson, runOilPass, wireLeaveWarSync } from './sync'
@@ -168,9 +168,9 @@ describe('Q2: states the function already handled', () => {
     inBoth(THU_ISO, THU, 'rocky', true)
     inBoth(SAT_ISO, SAT, 'rocky', false)
   })
-  it('no chip posting (Fri): in on Thu, out on Sat — both ways', () => {
+  it('a posting stored with no choice (Fri — practice data, D56; D3164 refuses a new one): in on Thu, out on Sat — both ways', () => {
     onlyTheEvent(THU); onlyTheEvent(SAT); plan(SAT, 'rocky')
-    expect(postOut('rocky', FRI_ISO, 'none')).toBe(true); raptorNotify()
+    expect(setPostOut('rocky', FRI_ISO, 'none')).toBe(true); raptorNotify()
     inBoth(THU_ISO, THU, 'rocky', true)
     inBoth(SAT_ISO, SAT, 'rocky', false)
   })

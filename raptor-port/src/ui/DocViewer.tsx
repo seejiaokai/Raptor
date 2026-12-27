@@ -15,13 +15,14 @@ import { inpMeta, baseYear, leadOf, remarksTyped, inpById } from '../engine/inpu
 import { fmt } from './inputedit'
 import { TODAY, keyToIso } from './weeknav'
 import { docGet, rowDocIds } from '../state/docs'
-import { canEditSched } from '../state/auth'
+import { canEditOwn } from '../state/auth'
 import { isMe } from '../state/perms'
 import { notify } from '../state/store'
 import { DOCVIEW, setDocView, setInpEdit } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
-import { useSheetFocus } from './sheetfocus'
+import { useSheet } from './sheetfocus'
+import { showInputWin } from './winorder'
 import { useBarFree } from './barfree'
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one window for a document and the entries beside it (turn, upchit, close), whose state and effects run in one order; split, that order would move
@@ -114,13 +115,6 @@ export function DocViewer() {
     setUrl(u)
     return () => URL.revokeObjectURL(u)
   }, [doc])
-  useEffect(() => {
-    if (!r) return
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); close() } }
-    document.addEventListener('keydown', esc, true)
-    return () => document.removeEventListener('keydown', esc, true)
-  }, [r])
-
   const close = () => { setDocView(null); notify() }
   /* the input an undo took away: the viewer goes with it, never showing a record that no longer stands */
   useEffect(() => { if (gone) { setDocView(null); notify() } }, [gone])
@@ -129,9 +123,9 @@ export function DocViewer() {
      change closes it (pops.ts DOCVIEW_NAV). */
   const popRef = useRef<HTMLDivElement>(null)
   useBarFree(popRef, !!r, close)
-  /* it takes and keeps the keyboard while it is up ([WINDOWS-KEEP-KEYS] — ui/sheetfocus.ts); its own Escape is above */
+  /* it takes and keeps the keyboard while it is up ([WINDOWS-KEEP-KEYS] — ui/sheetfocus.ts), and Escape closes it in its turn */
   const boxRef = useRef<HTMLDivElement>(null)
-  useSheetFocus(boxRef, !!r)
+  useSheet(boxRef, r ? v : false, close)   // (`v`, a new one at each opening: opened again while it is up, it is the newest again)
   /* a medical entry is ONE person's (D655 reading 4): its person is the first of its people — engine/inputs.ts leadOf,
      which answers for a record stored before the one-rule build (one `person`) and one after it alike */
   const pid = r ? leadOf(r) : undefined
@@ -139,8 +133,8 @@ export function DocViewer() {
      is no input, so its foot has no "Edit input" and no "Upchit" — its papers change in its own bid window
      (leavewar/sync.ts openRequestDocs) */
   const ro = !!(v && v.readOnly)
-  const mine = r && !ro && (canEditSched() || isMe(pid))
-  const edit = () => { setDocView(null); setInpEdit(r); notify() }
+  const mine = r && !ro && (canEditOwn() || isMe(pid))
+  const edit = () => { setDocView(null); showInputWin(r) }
   /* the pending card's own Upchit path (owner, 27 Aug 26 — "the user can
      click on their own puck and upload their document to upchit"): a seed
      row for the shared editor in its upchit context, person fixed */

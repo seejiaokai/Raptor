@@ -1,0 +1,68 @@
+a282 lot6-plain-round v3 · lot L6-plain-round · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\r1\L6-plain-round · 2026-12-04T21:31:44.696Z
+  signed in ad 
+  signed in ad9 
+  signed in ad2 
+  [PASS] C55d the same list, numbers, colours and foot from every page and from the board's own bell (two places that must agree; the shared-bell contract) :: {"pages":["viewsched","editsched","inputs","quals","logic","leavewar","tracker","help","admin","board"],"differ":1}
+  [PASS] C55d Escape and a press outside close it on every page; on the board the list stands on top (not behind the board) :: {"viewsched":{"esc":true,"out":true,"at":{"listTop":50,"bellBottom":44,"listRight":1218,"bellRight":1218}},"editsched":{"esc":true,"out":true,"at":{"listTop":51,"bellBottom":45,"listRight":1218,"bellRight":1218}},"inputs":{"esc":true,"out":true,"at":{"listTop":50,"bellBottom":44,"listRight":1218,"bellRight":1218}},"quals":{"esc":true,"out":true,"at":{"listTop":50,"bellBottom":44,"listRight":1218,"
+  signed in ad 
+  signed in ad9 
+  signed in ad2 
+  no Done
+  [PASS] C55p the same list, numbers, colours and foot from every page and from the board's own bell (two places that must agree; the shared-bell contract) :: {"pages":["viewsched","editsched","inputs","quals","logic","leavewar","tracker","help","admin","board"],"differ":1}
+  [PASS] C55p Escape and a press outside close it on every page; on the board the list stands on top (not behind the board) :: {"viewsched":{"esc":true,"out":true,"at":{"listTop":46,"bellBottom":40,"listRight":394,"bellRight":388}},"editsched":{"esc":true,"out":true,"at":{"listTop":46,"bellBottom":40,"listRight":394,"bellRight":388}},"inputs":{"esc":true,"out":true,"at":{"listTop":46,"bellBottom":40,"listRight":394,"bellRight":388}},"quals":{"esc":true,"out":true,"at":{"listTop":46,"bellBottom":40,"listRight":394,"bellRig
+  signed in ad 
+  signed in ad9 
+  signed in ad2 
+  [PASS] C56p lit on arrival; 149 off and on again brings back the same list (the Show contract: kept, back as he left it) :: {"lit":true,"n0":3,"off":1}
+  [PASS] C56p a tap on the Plan line opens 149's Admin → Users (D2730 Q4) — proved on screen before anything in it is pressed :: {"page":"admin","picked":"149","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"UsersSign-in and roster›"}
+  [PASS] C56p Mark all read: the bell dark, every line read, the Show row still there :: {"lit2":false,"show":true}
+  [PASS] C56p the bell closes by its own button and by Escape :: {"byBell":true,"byEsc":true}
+  signed in us 
+  [PASS] C56p signed out; Ranger on the same tab: nothing of Hunter's shows — no Show row, no Plan lines :: {"lines":[]}
+  signed in ad 
+  signed in ad9 
+  signed in ad 
+  [PASS] C56d lit on arrival; 149 off and on again brings back the same list (the Show contract: kept, back as he left it) :: {"lit":true,"n0":1,"off":0}
+  [PASS] C56d a tap on the Plan line opens 149's Admin → Users (D2730 Q4) — proved on screen before anything in it is pressed :: {"page":"admin","picked":"149","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"UsersSign-in and roster›"}
+  [PASS] C56d Mark all read: the bell dark, every line read, the Show row still there :: {"lit2":false,"show":true}
+  [PASS] C56d the bell closes by its own button and by Escape :: {"byBell":true,"byEsc":true}
+  signed in us 
+  [PASS] C56d signed out; Ranger on the same tab: nothing of Saber's shows — no Show row, no Plan lines :: {"lines":[]}
+  signed in ad9 
+  [PASS] C57 "Find a callsign or sign-in" finds Merlin; his row opens and Cancel closes it :: {"found":["Merlin"],"stillOpen":false}
+  [RECORD] C57 RECORD: "What each role allows" opened and closed :: {"fold":true}
+  press: not drawn #accAddOpen
+  [RECORD] C57 RECORD: each door's note (as today) :: {"member":["Gannet can sign in now"],"admin":["Merlin can sign in now"],"rename":["Saved"],"roleOut":["Saved"],"roleBack":["Saved"],"addNoSign":["Quoll added to the roster — set flight and quals on the Quals page"],"addSign":["Echidna added — echidna@mail can sign in now"]}
+  signed in gannet@mail 
+  signed in merlin2@mail 
+  signed in us9 
+  signed in echidna@mail 
+  [PASS] C57 each man's own bell says what D2251 lists and nothing twice: Gannet (member sign-in) nothing; Merlin one "Made an admin" (a rename adds nothing); Osprey "Made an admin" then "Made a member"; Echidna (added with a member sign-in) nothing :: {"gannet@mail":[],"merlin2@mail":["Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel"],"us9":["Osprey / Sat 5 Dec / Made a member · Kestrel","Osprey / Sat 5 Dec / Made an admin of 149 · Kestrel"],"echidna@mail":[]}
+  signed in r1@mail (no app or access card seen)
+  signed in r2@mail (no app or access card seen)
+  signed in r3@mail (no app or access card seen)
+  signed in ad9 
+  [RECORD] C57 RECORD: each request answered (On the roster, New person, Refuse) — the notes and what is left waiting :: {"a1":["r1@mail can sign in now"],"a2":["Wallaby added — r2@mail can sign in now"],"refused":true,"waitLeft":""}
+  signed in r1@mail 
+  signed in r2@mail 
+  [PASS] C57 the two approved as members: no line about a sign-in on either bell (D2952 is "as an admin") :: {"r1":[],"r2":[]}
+  signed in dbl@mail (no app or access card seen)
+  signed in ad9 
+  signed in dbl@mail 
+  [PASS] C58 a double press on Give access: one sign-in, ONE line on his bell — never two (D2952) :: {"lines":["Raven / Sat 5 Dec / Made an admin of 149 · Kestrel"]}
+  [RECORD] C58 RECORD: browser Back and Forward after the note — what the page shows :: {}
+  signed in ad 
+  signed in ad9 
+  signed in ad2 
+  [PASS] C59 Enter on the bell opens the list (the guide's keyboard rules) :: {"opened":true}
+  [PASS] C59 Tab reaches a Show button; Space toggles it :: {"btns":2,"ring":{"id":"","tag":"BUTTON","t":"142","inShow":true,"outline":"solid rgb(59, 198, 232) 2px","shadow":"none","pressed":"true"},"toggled":"false"}
+  [PASS] C59 the keyboard's ring on a coloured Show button is PAINTED in the app's cyan (D1646 — BL0's pin) :: {"ring":{"id":"","tag":"BUTTON","t":"142","inShow":true,"outline":"solid rgb(59, 198, 232) 2px","shadow":"none","pressed":"true"}}
+  [RECORD] C59 RECORD: after Escape, where the keys are — closed: true, focus on: (nothing) :: {"back":""}
+  signed in ad 
+  signed in ad9 
+  signed in ad 
+  [PASS] C60 across midnight no line changes the squadron it wears, nor its home number (a line's own day) :: {"before":[["Kite / Sat 5 Dec / Plan of 149 ended · Kestrel","149","142","now"]],"open":[["Kite / Sat 5 Dec / Plan of 149 ended · Kestrel","149","142","3 min"]],"re":[["Kite / Sat 5 Dec / Plan of 149 ended · Kestrel","149","142","3 min"]]}
+  [RECORD] C60 RECORD (reading (i)): the ages before and after midnight, open and reopened; a man moving home after the line's day is NOT WALKABLE here (Transfer to Sqn not built — Post out "To squadron" not tried by script) :: {"before":["now"],"open":["3 min"],"re":["3 min"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+L6-plain-round: 23 PASS · 0 FAIL · 6 RECORD · 0 NOT WALKED

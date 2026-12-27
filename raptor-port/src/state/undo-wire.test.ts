@@ -26,7 +26,7 @@ import { VCONF, RULE_SPEC, rulesSave, rulesResetMem } from '../engine/rules'
 import { storeBackend } from '../engine/hooks'
 import { waveTplLoad } from '../engine'
 import { addWaveTpl, delWaveTpl, setWaveHidden, waveTplSave, WAVETPL_CFG, WAVEHIDE } from '../engine/wavetpl'
-import { installGlobalUndo, _snapView } from './undo-wire'
+import { installGlobalUndo, _snapView, _lwPersonOf, _lwLandingOf } from './undo-wire'
 import { setDayRemark } from './plan'
 import { boardChange } from '../ui/board'
 import { routeFocusOut } from '../ui/textedit'
@@ -280,8 +280,8 @@ describe('Undo and the sign-offs a publish spent (walk W3 — F-w3-1, F-w3-2)', 
   })
 
   /* The sign-offs are one record PER DAY since [DB-READINESS] group A, phase 1 (plan §2.9): a new change REPLACES an
-     undone step only on the same day's record. So the walk's W3 case is replayed on one day (Friday's CUR CK undone, then
-     a NEW change to Friday's sign-offs), and a change on another day now leaves the undone step redoable. */
+     undone step on the same day's record. So the walk's W3 case is replayed on one day (Friday's CUR CK undone, then
+     a NEW change to Friday's sign-offs). Since his D4590 a new change on another day ends the undone step's Redo too. */
   it('Redo is never stuck behind a step a new change replaced (F-w3-2, AM39b)', () => {
     signCmd(4, 'cur', 'ignite')                         // Friday CUR CK
     expect(globalUndo().ok).toBe(true)                  // …undone
@@ -296,17 +296,16 @@ describe('Undo and the sign-offs a publish spent (walk W3 — F-w3-1, F-w3-2)', 
     expect(undoState().canRedo).toBe(false)             // nothing left to redo
   })
 
-  it('a change on ANOTHER day replaces nothing: the undone step stays redoable, in its turn', () => {
+  it('a change on ANOTHER day ends the undone step’s Redo as well (D4590)', () => {
     signCmd(4, 'cur', 'ignite')                         // Friday CUR CK
     expect(globalUndo().ok).toBe(true)                  // …undone
     signCmd(5, 'cur', 'ignite')                         // Saturday CUR CK — another day's record
     expect(globalUndo().ok).toBe(true)                  // …undone
     expect(globalRedo().ok).toBe(true)                  // the most recently undone first: Saturday's
     expect(signOf(5).cur).toBe('ignite')
-    expect(undoState().canRedo, "Friday's was never replaced").toBe(true)
-    expect(globalRedo().ok).toBe(true)
-    expect(signOf(4).cur).toBe('ignite')
-    expect(undoState().canRedo).toBe(false)
+    expect(undoState().canRedo, "Friday's ended when Saturday was signed").toBe(false)
+    expect(globalRedo().ok).toBe(false)
+    expect(signOf(4).cur).toBe('')
   })
 })
 
@@ -662,5 +661,53 @@ describe('B8 — Undo says what came back', () => {
     const k = Object.keys(RULE_SPEC)[0], spec = RULE_SPEC[k]
     VCONF[k] = VCONF[k] === spec.hi ? spec.lo : spec.hi; rulesSave()
     expect(undoState().undoLabel).toBe('a rule on the Logic page')
+  })
+})
+
+/* D672 — an Undo or a Redo of a Leave War step brings the MAN'S ROW into view too, not only the day's column (chat 358's
+   re-walk of [LW-RETURN-KEEPS-SEARCH]: an Undo pressed on Inputs for a man far down showed the right day, but his row was
+   below the window). Whose row: the man whose change the step took back, read in the order the day is read. */
+describe('whose row an Undo of a Leave War step brings into view (D672)', () => {
+  it('a war record names the man in its cell id; an OIL award its own person; a holiday or an event no one', () => {
+    const cell = { type: 'lw.bid', forward: [{ collection: 'lw.cell', id: 'w26:slipway:2026-02-09', before: null, after: [{ id: 'r1' }] }] } as any
+    expect(_lwPersonOf(cell)).toBe('slipway')
+    const award = { type: 'lw.award', forward: [{ collection: 'lw.ledger', id: 'l1', before: null, after: { personId: 'ranger', date: '2026-03-07' } }] } as any
+    expect(_lwPersonOf(award)).toBe('ranger')
+    const gone = { type: 'lw.award', forward: [{ collection: 'lw.ledger', id: 'l1', before: { personId: 'hex', date: '2026-03-07' }, after: null }] } as any
+    expect(_lwPersonOf(gone), 'a deleted award still names its man').toBe('hex')
+    const hol = { type: 'lw.holiday.add', detail: JSON.stringify({ from: '2026-05-01' }), forward: [{ collection: 'lw.cell', id: 'w26:ev:2026-05-01', before: null, after: [] }] } as any
+    expect(_lwPersonOf(hol)).toBeNull()
+    const ev = { type: 'lw.event.move', forward: [] } as any
+    expect(_lwPersonOf(ev)).toBeNull()
+  })
+  it('leave approved on the war is an input: the first man named in it, a placeholder never; a step with no man moves nothing', () => {
+    const one = { type: 'lw.placeApproved', forward: [{ collection: 'inputs', id: 'i1', before: null, after: { iid: 'i1', type: 'LL', date: 'Feb 9', yr: 2026, people: [{ p: 'slipway' }] } }] } as any
+    expect(_lwPersonOf(one)).toBe('slipway')
+    const del = { type: 'lw.deleteApproved', forward: [{ collection: 'inputs', id: 'i1', before: { iid: 'i1', type: 'LL', date: 'Feb 9', yr: 2026, people: [{ p: 'slipway' }] }, after: null }] } as any
+    expect(_lwPersonOf(del), 'a deleted leave still names its man').toBe('slipway')
+    const group = { type: 'lw.placeApproved', forward: [{ collection: 'inputs', id: 'i2', before: null, after: { iid: 'i2', type: 'LL', date: 'Feb 9', yr: 2026, people: [{ p: 'hex' }, { p: 'ranger' }] } }] } as any
+    expect(_lwPersonOf(group), 'several: the first of them').toBe('hex')
+    const old = { type: 'lw.placeApproved', forward: [{ collection: 'inputs', id: 'i3', before: null, after: { iid: 'i3', type: 'LL', date: 'Feb 9', yr: 2026, person: 'bolt' } }] } as any
+    expect(_lwPersonOf(old), 'a record in the old one-person shape').toBe('bolt')
+    const notWar = { type: 'input.edit', forward: [{ collection: 'inputs', id: 'i1', before: null, after: { iid: 'i1', type: 'LL', date: 'Feb 9', yr: 2026, people: [{ p: 'slipway' }] } }] } as any
+    expect(_lwPersonOf(notWar), 'a step of the Inputs page is not the war’s').toBeNull()
+    expect(_lwPersonOf({ type: 'lw.balance', forward: [{ collection: 'lw.profile', id: 'p', before: null, after: {} }] } as any)).toBeNull()
+  })
+  /* BOTH BLIND READS OF THIS BUILD (chat 375 — Astra F2, the fresh Opus F4): the day and the man were read by two separate
+     searches — the day the earliest changed over ALL the step's inputs, the man the first input's — so one step over two
+     men's approved leave (a block deleted, a drag moved) asked for one man's row on the OTHER man's day, a cell that never
+     changed. Read in one pass: the earliest day changed, and the man whose input changed it. */
+  it("one step over two men's approved leave: the earliest day changed, and the man whose day it is", () => {
+    const leave = (iid: string, p: string, date: string) => ({ iid, type: 'LL', date, yr: 2026, people: [{ p }] })
+    const del = { type: 'lw.clear', forward: [
+      { collection: 'inputs', id: 'a', before: leave('a', 'hex', 'Feb 26'), after: null },
+      { collection: 'inputs', id: 'b', before: leave('b', 'slipway', 'Feb 9'), after: null },
+    ] } as any
+    expect(_lwLandingOf(del, false)).toEqual({ date: '2026-02-09', person: 'slipway' })
+    const back = { ...del, forward: [...del.forward].reverse() }
+    expect(_lwLandingOf(back, false), 'the order the step wrote them in does not matter').toEqual({ date: '2026-02-09', person: 'slipway' })
+    /* a war record's cell id still names its own man and day */
+    const cell = { type: 'lw.edit', forward: [{ collection: 'lw.cell', id: 'w26:slipway:2026-02-09', before: null, after: [{ id: 'r1' }] }] } as any
+    expect(_lwLandingOf(cell, false)).toEqual({ date: '2026-02-09', person: 'slipway' })
   })
 })

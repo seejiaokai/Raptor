@@ -91,6 +91,11 @@ function makeStore(unit: string): ForeignWar {
   const store: ForeignWar = {
     key: `lw-foreign:${unit}`,
     unit,
+    /* a man's part is read in from the squadron's stored war inside the command that then enlists this store (`load`,
+       below — the delete's, the posting's), so its image has moved since the command began, by design; the engine's
+       "joins as it stood when the command began" test is not asked of it (command/commit.ts enlist — U2 fix round 12).
+       A kept copy: saved only from a command's recorded changes, read afresh at every load. */
+    loadsAsItJoins: true,
     capture: () => deepClone(slots),
     restore: snap => { slots = deepClone(snap as Record<string, Slot>) },
     records: () => {

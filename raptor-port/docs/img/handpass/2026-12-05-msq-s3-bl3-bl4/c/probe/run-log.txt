@@ -1,0 +1,17 @@
+a283-c-probe v1 · lot probe · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\probe · 2026-12-05T02:54:29.071Z
+  signed in ad 
+  [RECORD] world ad :: {"badge":"Saber · Admin","badgeTag":"BUTTON","picker":"142TALON","mark":"142TALON","page":"viewsched","menu":["142","149"]}
+  signed in ad2 
+  [RECORD] world ad2 :: {"badge":"Hunter · Admin","badgeTag":"BUTTON","picker":null,"mark":"142TALON","page":"viewsched","menu":null}
+  signed in ad9 
+  [RECORD] world ad9 :: {"badge":"Kestrel · Admin","badgeTag":"BUTTON","picker":null,"mark":"149TALON","page":"viewsched","menu":null}
+  signed in us 
+  [RECORD] world us :: {"badge":"Ranger · Member","badgeTag":"SPAN","picker":null,"mark":"142TALON","page":"viewsched","menu":null}
+  signed in us9 
+  [RECORD] world us9 :: {"badge":"Osprey · Member","badgeTag":"SPAN","picker":null,"mark":"149TALON","page":"viewsched","menu":null}
+  signed in ad 
+  [RECORD] Saber Users rows :: {"n":61,"rows":["Aceno sign-in · Pilot · CAT A","Anvilno sign-in · Pilot · CAT IP","Basherno sign-in · WSO · CAT IW","Bladeno sign-in · Pilot · CAT IP","Boltno sign-in · Pilot · CAT C","Cinchno sign-in · Pilot · CAT IP","Cinderno sign-in · WSO · CAT B","Cobrano sign-in · Pilot · CAT IP","Cometno sign-in · Pilot · CAT IP","Cotterno sign-in · Personnel","Cutterno sign-in · WSO · CAT C","Dashno sign-
+  [RECORD] Hunter access lines :: {"hr":["142Home squadron149NoneViewPlan"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+probe: 1 PASS · 0 FAIL · 7 RECORD · 0 NOT WALKED

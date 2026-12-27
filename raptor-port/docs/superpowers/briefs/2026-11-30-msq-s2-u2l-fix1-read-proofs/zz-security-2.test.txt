@@ -1,0 +1,93 @@
+// @vitest-environment jsdom
+/* SECURITY READ, U2L fix round 1 — proof 2: the Undo's answers now go only to readers still in the squadron's audience
+   (acctlines.ts planFollowUps, inAudience). Pressed through the app's own controls: is a reader who stayed still answered,
+   one who left and came back answered, one made a master admin in between answered, and the honest Undo never refused? */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, SIGN, on, mem, type Who } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, setMaster, accountsLoad, levelIn, signIn, sessionFor } from './accounts'
+import { setSession, setMe, SESSION } from './auth'
+import { unitsLoad, todayIso } from './units'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => { const w = noticeWords(n); return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}` }).sort()
+const hasReadAll = (pid: string): void => { mem[`sqn142_${NOTICESEEN_PFX}${pid}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(String(r)); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+function elsewhere(who: Who, fn: () => void): void {
+  const mine = SESSION
+  const [name, pw] = SIGN[who]
+  setSession(sessionFor(signIn(name, pw))); setMe((PID as any)[who])
+  try { fn() } finally { setSession(mine); setMe(PID.saber); reload() }
+}
+const about = (to: string): string[] => sq().filter(l => l.startsWith(`${cs(to)} ← Hunter`))
+
+describe('security 2 — the Undo\'s answers after fix round 1', () => {
+  it('both read; Mako then leaves 149\'s readers: Kestrel (still a reader) is answered, Mako is not, the Undo goes through', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako); hasReadAll(PID.kestrel)
+    on(15, 10, 10)
+    elsewhere('kestrel', () => { expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } })).toBeNull() })
+    on(15, 10, 30)
+    let ok = false
+    const said = gateSays(() => { ok = globalUndo().ok })
+    console.log('A gate:', said, 'ok:', ok, 'lines:', sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+    expect(about(PID.kestrel)).toEqual(['Kestrel ← Hunter · Given Plan of 149 · Saber'])
+    expect(about(PID.mako)).toEqual([])
+  })
+  it('Mako read; Kestrel ends Mako\'s Plan of 149 and then gives it back: Mako is a reader again and is answered', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    elsewhere('kestrel', () => { expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } })).toBeNull() })
+    on(15, 10, 15)
+    elsewhere('kestrel', () => { expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } })).toBeNull() })
+    expect(levelIn(ACCT.mako, 'u149', todayIso())).toBe('admin')
+    on(15, 10, 30)
+    let ok = false
+    const said = gateSays(() => { ok = globalUndo().ok })
+    console.log('B gate:', said, 'ok:', ok, 'lines:', sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+    expect(about(PID.mako)).toEqual(['Mako ← Hunter · Given Plan of 149 · Saber'])
+  })
+  it('Mako read; Saber (on his own device elsewhere? no — the presser himself) makes Mako a master admin; Mako still reads 149 as a master: answered, Undo of Hunter\'s mark not refused', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    expect(setMaster(ACCT.mako, true).ok, 'Saber makes Mako a master admin').toBe(true)
+    on(15, 10, 30)
+    /* (Saber's Undo list: the newest step is Mako's mark — undo it first, then Hunter's, each by the app's own Undo) */
+    let r1: any = null, r2: any = null
+    const said = gateSays(() => { r1 = globalUndo(); r2 = globalUndo() })
+    console.log('C gate:', said, 'r1:', r1?.ok, r1?.reason ?? r1?.message, 'r2:', r2?.ok, r2?.reason ?? r2?.message, 'lines:', sq())
+    expect(said).toEqual([])
+  })
+})

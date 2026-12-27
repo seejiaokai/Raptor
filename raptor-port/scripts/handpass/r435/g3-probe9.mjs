@@ -1,0 +1,18 @@
+// g3-probe9 v1 — opening an existing Inputs leave to edit it; the Document control; Several people (setup only)
+import * as G from './g3-world.mjs'
+const { sleep, say, press, T } = G
+console.log('g3-probe9 v1')
+const phone = process.argv.includes('--phone'); const d = G.tag({ phone })
+G.lot('probe9-' + d, 'g3-probe9 v1')
+const p = await G.mkP(phone); const s = await G.win(p)
+const pid = await G.worldList(s, [{ iso: '2026-02-04', portion: 'pm' }])
+await G.signIn(s, 'us')
+const r = await G.fileLeave(s, { person: pid, type: 'LL', start: '2026-02-04', portion: 'AM', name: d + '-p9-file' })
+say('filed', r)
+await G.inputsMonth(s, '2026-02-04')
+say('bars', await s.page.evaluate(() => [...document.querySelectorAll('[data-testid^="ib-bar"], .icbar, [data-icbar]')].filter(e => e.getBoundingClientRect().width > 1).map(e => `${e.dataset.testid || ''}|${e.className}|${e.textContent.trim().slice(0, 30)}`)))
+say('day cell', await G.boxOf(s, '[data-icday="2026-02-04"]'))
+await press(s, '[data-icday="2026-02-04"]', d + '-p9-day', 800)
+say('popup text', await s.page.evaluate(() => (document.querySelector('[data-testid="win-inputsday"]')?.textContent || 'none').replace(/\s+/g, ' ').slice(0, 300)))
+say('popup ctrl', (await G.within(s, '[data-testid="win-inputsday"]')).join(' ;; '))
+await G.finish()

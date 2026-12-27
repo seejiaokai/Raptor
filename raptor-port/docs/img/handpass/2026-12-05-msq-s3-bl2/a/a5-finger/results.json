@@ -1,0 +1,193 @@
+{
+ "lot": "a5-finger",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:26:11.448Z",
+ "results": [
+  {
+   "id": "C10-slow-drag-colour",
+   "verdict": "RECORD",
+   "saw": {
+    "hue": 275,
+    "sw": "rgb(196, 146, 232)",
+    "previewFollows": true,
+    "previewInSight": {
+     "top": 469,
+     "bottom": 597,
+     "innerH": 874,
+     "inSight": true
+    },
+    "handleAtFinger": 0.708913649025078
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-slow-drag-brightness",
+   "verdict": "RECORD",
+   "saw": {
+    "light": {
+     "v": 87,
+     "min": 70,
+     "max": 88
+    },
+    "before": {
+     "v": 74,
+     "min": 70,
+     "max": 88
+    },
+    "sw": "rgb(225, 200, 243)",
+    "rowBox": {
+     "save": {
+      "x": 37,
+      "y": 404.5,
+      "w": 54,
+      "h": 28
+     },
+     "reset": {
+      "x": 97,
+      "y": 404.5,
+      "w": 58.7,
+      "h": 28
+     },
+     "hue": {
+      "x": 46,
+      "y": 303.5,
+      "w": 310,
+      "h": 14
+     },
+     "light": {
+      "x": 46,
+      "y": 365.5,
+      "w": 310,
+      "h": 14
+     },
+     "row": {
+      "x": 23,
+      "y": 234.5,
+      "w": 356,
+      "h": 212
+     },
+     "scrollY": 0,
+     "pageScroller": 0
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-quick-flick-colour",
+   "verdict": "RECORD",
+   "saw": {
+    "hueRightAfter": 180,
+    "hueSettled": 180,
+    "sw": "rgb(54, 212, 212)",
+    "note": "lesson 2: a flick that keeps rolling, or a handle that hops back"
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-tap-track-far",
+   "verdict": "RECORD",
+   "saw": {
+    "hue": 333,
+    "sw": "rgb(226, 121, 168)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-drag-starts-above-the-track",
+   "verdict": "RECORD",
+   "saw": {
+    "hue": [
+     46,
+     46
+    ],
+    "moved": false,
+    "pageScrolled": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-drag-starts-below-the-track",
+   "verdict": "RECORD",
+   "saw": {
+    "hue": [
+     46,
+     193
+    ],
+    "moved": true,
+    "pageScrolled": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-drag-starts-above-30-the-track",
+   "verdict": "RECORD",
+   "saw": {
+    "hue": [
+     46,
+     46
+    ],
+    "moved": false,
+    "pageScrolled": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-scroll-starting-on-slider",
+   "verdict": "RECORD",
+   "saw": {
+    "scrollBefore": {
+     "y": 0,
+     "can": 0
+    },
+    "scrollAfter": 0,
+    "hue": 44,
+    "note": "a vertical swipe starting on the Colour handle: does it move the handle (it must not) and the page?"
+   },
+   "pics": []
+  },
+  {
+   "id": "C10 no sideways scroll, no page zoom, with a row open",
+   "verdict": "PASS",
+   "saw": {
+    "ov": {
+     "docW": 402,
+     "innerW": 402,
+     "vv": 1
+    },
+    "ov2": {
+     "sx": 0,
+     "vv": 1
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C10 Save's colour is on the real bell (shown on)",
+   "verdict": "PASS",
+   "saw": {
+    "real": "149+ rgb(54, 212, 133)",
+    "saved": "rgb(54, 212, 133)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-card-inside",
+   "verdict": "RECORD",
+   "saw": {
+    "right": 379,
+    "iw": 402
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}
