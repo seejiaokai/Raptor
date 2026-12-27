@@ -285,6 +285,7 @@ function giveBoxes(g: GiveWork): number {
    the request was in fact given with is no loss: the man, the role. (A new person's boxes always are: adding him is no step an
    Undo or Redo takes, so none gives the request with them.) */
 function giveLost(g: GiveWork): number {
+  // eslint-disable-next-line react-doctor/no-unsafe-json-parse -- the form's own copy of the request, written by reqKey as it opened, never read from a store
   const t = g.typed, s = t.set, r = JSON.parse(g.on.req) as AccessRequest, a = accountByName(r.name)
   const linked = !!a && t.mode === 'roster' && a.pid === t.pid
   return (s.mode && t.mode !== g.on.mode0 && !linked ? 1 : 0) + (s.pid && t.pid !== '' && a?.pid !== t.pid ? 1 : 0)
