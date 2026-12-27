@@ -5,7 +5,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AskCard, resetAnswerTwin } from '../ui/AskCard'
-import { cardLoaded } from './press-eaters'
+import { cardLoaded } from './card-loaded'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 const TAIL = 400
