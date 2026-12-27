@@ -199,13 +199,16 @@ const textBoxOf = (t: any): HTMLElement | null => {
    all seven days for nothing (docs/performance.md — a gesture that only moves the view never notifies). */
 export const CARET_GONE = 'raptor-caret-gone'
 let PRESSING = false
+/* the wait after a lift is that press's own: a press on another box ends it, or the first tap's would let go of the second
+   box before its focus came, and the block be redrawn under the finger (27 Dec 26) */
+let LETTING: ReturnType<typeof setTimeout> | undefined
 const letGo = () => { if (ARRIVING && document.activeElement !== ARRIVING) { ARRIVING = null; document.dispatchEvent(new Event(CARET_GONE)); turnedSoon() } }
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', e => { PRESSING = true; const b = textBoxOf(e.target); if (b && document.activeElement !== b) ARRIVING = b }, true)
+  document.addEventListener('pointerdown', e => { PRESSING = true; const b = textBoxOf(e.target); if (b && document.activeElement !== b) { clearTimeout(LETTING); ARRIVING = b } }, true)
   document.addEventListener('pointercancel', () => { PRESSING = false; letGo(); turnedSoon() }, true)
   /* a finger's lift and the mouse-style events that then move the focus come as separate steps (the walk's phone board,
      19 Oct 26): let go of the box only well after a touch, at once after a mouse */
-  document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; turnedSoon(); if (ARRIVING && document.activeElement !== ARRIVING) setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) }, true)
+  document.addEventListener('pointerup', (e: PointerEvent) => { PRESSING = false; turnedSoon(); if (ARRIVING && document.activeElement !== ARRIVING) { clearTimeout(LETTING); LETTING = setTimeout(letGo, e.pointerType === 'mouse' ? 0 : 600) } }, true)
 }
 
 /* A TITLE HAS TURNED ITS WAVE AND THE CARET WENT STRAIGHT ON TO ANOTHER BOX (owner D4459, D4425; the first walk of the typed
