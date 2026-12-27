@@ -107,6 +107,10 @@ inWorld('n1a a ruling changed since the order was cleared: its walker does not s
   const at = `${w.app}/.claude/decisions-full/undo.md`; w.put(at, readFileSync(at, 'utf8').replace('D3442 | 26 Dec 26 | *"yes to all"* | **', 'D3442 | 26 Dec 26 | *"yes to all"* | **— NARROWED 28 Dec 26: search boxes count now.** **'))
   for (const r of [await w.agent(start), await w.cloud(far)]) { refused(r, /changed since it was cleared[^\n]*15\. Typed words/); askOf(r) } await w.cleared(f, B); passes(await w.agent(start)); passes(await w.cloud(far))
 })
+inWorld('n1d a ruling changed since, and now no list of the rulings to be had: refused as it last stood, not let through as a check that broke', async (w) => {
+  const f = w.file('W1.md', PLAN), start = await w.cleared(f), at = `${w.app}/.claude/decisions-full/undo.md`; w.put(at, readFileSync(at, 'utf8').replace('search boxes never', 'search boxes always')); await go(w, 'check', f)
+  rmSync(`${w.home}/list-app.json`); w.where.refresh = true; refused(await w.agent(start), /changed since it was cleared/); assert.deepEqual(w.plans().filter((l) => l.broke), [])
+})
 inWorld('n1b a report no guard heard starts no walker, whatever it says; nor does a cleared order whose other checker has one, till that one is heard', async (w) => {
   const f = w.file('W1.md', PLAN), [s] = startOf(await go(w, 'check', f)), start = P.startWalker('W1', { copy: `${w.home}/plan-orders/${V}.md` }), yes = [...linesFor(w, P.checkerOf(s)), `CLEARS ${V}`]
   works(w, A, s); for (const how of [{}, { tool: 't1' }]) { ends(w, A, yes, how); refused(await w.agent(start), /HELD by helper aaaaaaa/) } assert.equal(back(w, A, ...yes), null); passes(await w.agent(start))
