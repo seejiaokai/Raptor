@@ -1,0 +1,936 @@
+[1-7] --- new world 2026-12-27T09:52:32.320Z 159.0.8154.112
+[1] --- new world 2026-12-27T09:52:32.321Z 159.0.8154.112
+[1] press username 
+[1-7] press username 
+[1] press password 
+[1-7] press password 
+[1] press sign in as ad 
+[1-7] press sign in as ad 
+[1] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[1-7] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[1-7] press page admin 
+[1] press page editsched 
+[1-7] press Admin > Users 
+[1]   (wheeled 4 times to reach it)
+[1-7] press search 
+[1] press date Fri 17 
+[1-7] type Ranger
+[1] press first OVERALL NOTES line 
+[1-7] press row Ranger 
+[1] type  one
+[1-7] press line 149 view 
+[1] Fri 17 notes on the board of 142 ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[1] press ✓ Done 
+[1-7] press Save 
+[1-7] note after Save: "Saved"
+[1] pic 1-01-note.png
+[1] press page admin 
+[1-7] pic 1-7-01-ranger-view.png
+[1-7] press picker 
+[1] press Admin > Users 
+[1-7] press pick 149 
+[1] press search 
+[1-7] squadron now 149
+[1-7] press page admin 
+[1] type Hunter
+[1-7] press Admin > Users 
+[1] press row Hunter 
+[1-7] press search 
+[1] press line 149 plan 
+[1-7] type Osprey
+[1] press Save 
+[1] note after Save: "Saved"
+[1-7] press row Osprey 
+[1] pic 1-02-granted.png
+[1-7] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER SIGN-IN (DEFENCE MAIL) ROLE Member Admin Master admin 142 None View Plan Plan is for admins only. 149 Home squadron What each role allows Save Suspend Archive Delete Cancel"]
+[1] press picker 
+[1-7] press Role 
+[1] press pick 149 
+[1] squadron now 149
+[1-7] Role reads Admin
+[1] press search 
+[1-7] pic 1-7-02-osprey-admin-unsaved.png
+[1-7] press Save 
+[1-7] note after Save: "Saved"
+[1-7] pic 1-7-03-osprey-admin.png
+[1] type Hunter
+[1-7] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A ADMIN"]
+[1] press row Hunter 
+[1] Hunter on 149 before: None · View · Plan*
+[1] pic 1-03-hunter-on-149.png
+[1] press line 149 none 
+[1-7] REST undo on 149 {"title":"Undo — Osprey’s role","grey":false,"cls":"abtn hbtn","op":"1"}
+[1-7] PRESS undo on 149 -> note: "Undid: Osprey’s role"
+[1-7] pic 1-7-04-osprey-undone.png
+[1] press Save 
+[1] note after Save: "Saved"
+[1] pic 1-04-ended.png
+[1-7] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER"]
+[1-7] press picker 
+[1] Users rows in sight on 149 ["Hunter Pilot · CAT IP · admin"]
+[1] press picker 
+[1-7] press pick 142 
+[1] press pick 142 
+[1-7] squadron now 142
+[1] squadron now 142
+[1] press page editsched 
+[1-7] REST undo on 142 {"title":"Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[1-7] pic 1-7-05-142-grey.png
+[1-7] pic 1-7-7-DECIDES.png
+[1-7] Users rows in sight on 142 ["Ace no sign-in · Pilot · CAT A","Anvil no sign-in · Pilot · CAT IP","Basher no sign-in · WSO · CAT IW","Blade no sign-in · Pilot · CAT IP"]
+[1-7] PRESS undo on 142 -> note: ""
+[1-7] pic 1-7-06-grey-click.png
+[1] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY one ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMK"
+[1-7] press page admin 
+[1] REST undo on 142 {"title":"Undo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[1] pic 1-05-rest-lit.png
+[1] PRESS undo on 142 -> note: "Already undone. Hunter no longer has Plan of 149. Press Undo again for your older change: a day note."
+[1-7] press Admin > Users 
+[1] pic 1-06-first-press-at-once.png
+[1-7] press search 
+[1] pic 1-3-DECIDES.png
+[1] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY one ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMK"
+[1] PRESS undo on 142 -> note: "Undid: a day note"
+[1] pic 1-07-second-press.png
+[1-7] type Ranger
+[1] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMKS SO"
+[1-7] press row Ranger 
+[1-7] Ranger's line for 149, seen on 142 : None · View* · Plan
+[1-7] pic 1-7-07-ranger-row.png
+[1] REST undo on 142 {"title":"Already undone. Hunter no longer has Plan of 149.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[1] pic 1-08-grey.png
+[1] PRESS undo on 142 -> note: "Undid: a day note"
+[1] pic 1-09-grey-click.png
+[1-7] RELOADED; sign-in card
+[1]   note 0.6 s later: ""
+[1] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMKS SO"
+[1-7] press username 
+[1] press picker 
+[1-7] press password 
+[1] press pick 149 
+[1] squadron now 149
+[1-7] press sign in as ad 
+[1] REST undo on 149 {"title":"Undo — Plan of 149 ended · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[1] pic 1-10-149-undo.png
+[1-7] app clock: Tue Jul 14 2026 09:00:25 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[1] PRESS undo on 149 -> note: "Undid: Plan of 149 ended · Hunter"
+[1-7] press page admin 
+[1] pic 1-11-149-undone.png
+[1-7] press Admin > Users 
+[1] press page admin 
+[1-7] press search 
+[1] press Admin > Users 
+[1-7] type Ranger
+[1] press search 
+[1-7] press row Ranger 
+[1] type Hunter
+[1-7] Ranger's line for 149, seen on 142 : None · View* · Plan
+[1-7] pic 1-7-08-ranger-after-reload.png
+[1-7] press picker 
+[1] press row Hunter 
+[1] Hunter's line for 149, seen on 149 : None · View · Plan*
+[1] Users rows in sight on 149 ["Hunter142 Pilot · CAT IP · admin · also plans 149 149 None View Plan Full access to 149, every page, except making its admins, changing their sign-ins or who has Plan. Save Cancel Edit on 142 →"]
+[1] pic 1-12-hunter-plan-again.png
+[1-7] press pick 149 
+[1] press picker 
+[1-7] squadron now 149
+[1-7] press page admin 
+[1] press pick 142 
+[1-7] press Admin > Users 
+[1] squadron now 142
+[1-7] press search 
+[1] REST undo on 142 {"title":"Can’t undo that, because you’ve changed access on 149 since. Hunter still has Plan of 149. Change it back on Admin → Users.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[1] pic 1-13-4-142-grey.png
+[1] press page admin 
+[1-7] type Osprey
+[1-7] press row Osprey 
+[1] press Admin > Users 
+[1-7] Osprey's line for 142, seen on 149 : None* · View · Plan
+[1-7] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER SIGN-IN (DEFENCE MAIL) ROLE Member Admin Master admin 142 None View Plan Plan is for admins only. 149 Home squadron What each role allows Save Suspend Archive Delete Cancel"]
+[1-7] pic 1-7-09-osprey-after-reload.png
+[1-7] console errors in this world: 0
+[1] press search 
+[1] type Hunter
+[1] press row Hunter 
+[1] Hunter's line for 149, seen on 142 : None · View · Plan*
+[1] pic 1-14-hunter-row-142.png
+[1] RELOADED; sign-in card
+[1] press username 
+[1] press password 
+[1] press sign in as ad 
+[1] app clock: Tue Jul 14 2026 09:00:38 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[1] press page editsched 
+[1] REST undo on 142 {"title":"Nothing to undo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[1] pic 1-15-5-142-undo.png
+[1] REST redo on 142 {"title":"Nothing to redo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[1] pic 1-16-5-142-redo.png
+[1] press page editsched 
+[1] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMKS SO"
+[1] press page admin 
+[1] press Admin > Users 
+[1] press search 
+[1] type Hunter
+[1] press row Hunter 
+[1] Hunter's line for 149, seen on 142 : None · View · Plan*
+[1] pic 1-17-5-hunter-142.png
+[1] press picker 
+[1] press pick 149 
+[1] squadron now 149
+[1] REST undo on 149 {"title":"Nothing to undo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[1] pic 1-18-5-149-undo.png
+[1] REST redo on 149 {"title":"Nothing to redo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[1] pic 1-19-5-149-redo.png
+[1] press page admin 
+[1] press Admin > Users 
+[1] press search 
+[1] type Hunter
+[1] press row Hunter 
+[1] Hunter's line for 149, seen on 149 : None · View · Plan*
+[1] pic 1-20-5-hunter-149.png
+[1] press page editsched 
+[1] Fri 17 on the week of 149 : "COMMON PROGRAMME Nothing squadron-wide yet — add notes and programme items from the scheduler board. SCHEDULER"
+[1] pic 1-21-149-friday.png
+[1] press Logout 
+[1] press username 
+[1] press password 
+[1] press sign in as ad2 
+[1] app clock: Tue Jul 14 2026 09:00:57 GMT+0800 (GMT+08:00) badge: HUNTER · ADMIN
+[1] press picker 
+[1] PICKER: "SCHEDULES\n142\nYour squadron\n149\nFull access"
+[1] pic 1-22-6-hunter-picker.png
+[1] press bell 
+[1] BELL LIST: ["HunterTue 14 Jul","Given Plan of 149: full access to 149 · Saber","now","Show","142","149","Mark all read"]
+[1] pic 1-23-6-hunter-bell.png
+[1] console errors in this world: 0
+[14d] --- new world 2026-12-27T09:54:52.488Z 159.0.8154.112
+[3] --- new world 2026-12-27T09:54:52.531Z 159.0.8154.112
+[14d] press username 
+[3] press username 
+[14d] press password 
+[3] press password 
+[14d] press sign in as ad 
+[3] press sign in as ad 
+[14d] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[3] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[14d] press page admin 
+[3] press page editsched 
+[14d] press Admin > Users 
+[3]   (wheeled 4 times to reach it)
+[14d] press search 
+[3] press date Fri 17 
+[14d] type Hunter
+[3] press first OVERALL NOTES line 
+[14d] press row Hunter 
+[3] type  one
+[14d] press line 149 plan 
+[3] Fri 17 notes on the board of 142 ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[3] press ✓ Done 
+[14d] press Save 
+[14d] note after Save: "Saved"
+[3] press page admin 
+[14d] pic 14d-01-switch1-before.png
+[14d] press badge: to the member view 
+[3] press Admin > Users 
+[14d] pic 14d-02-switch1-after.png
+[14d] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[14d] REST undo : no arrow in sight
+[14d] pic 14d-03-1-rest.png
+[14d] no arrows on this page; opening Inputs
+[3] press search 
+[14d] press page inputs 
+[3] type Hunter
+[3] press row Hunter 
+[14d] REST undo on 142 {"title":"Undo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[14d] pic 14d-04-1-rest-inputs.png
+[3] press line 149 plan 
+[14d] PRESS undo on 142 -> note: "Switch back to the admin view to undo that."
+[14d] pic 14d-05-1-press.png
+[3] press Save 
+[3] note after Save: "Saved"
+[14d] press picker 
+[3] press picker 
+[14d] press pick 149 
+[3] press pick 149 
+[14d] squadron now 149
+[14d] pic 14d-06-149-member.png
+[14d] press picker 
+[3] squadron now 149
+[3] press page editsched 
+[14d] PICKER: "SCHEDULES\n142\nYour squadron\n149\nView only"
+[14d] pic 14d-07-149-member-picker.png
+[14d] press page viewsched 
+[3] press page viewsched 
+[14d] pic 14d-08-149-member-viewsched.png
+[3] press page inputs 
+[3] press page quals 
+[3] press page logic 
+[3] press page leavewar 
+[14d] NOT IN SIGHT page inputs
+[14d] pic 14d-09-missing.png
+[14d] STOPPED: Error: missing page inputs |     at w.press (file:///tmp/claude-0/-home-user-Raptor/95cb1079-8132-50b5-9734-7d1fd620b2e7/scratchpad/w/h.mjs:27:155) |     at async w.go (file:///tmp/claude-0/-home-user-Raptor/95cb1079-8132-50b5-9734-7d1fd620b2e7/scratchpad/w/h.mjs:58:24) |     at async file:///tmp/claude-0/-home-user-Raptor/95cb1079-8132-50b5-9734-7d1fd620b2e7/scratchpad/w/s14.mjs:10:68 |     at async w.run (file:///tmp/claude-0/-home-user-Raptor/95cb1079-8132-50b5-9734-7d1fd620b2e7/scratchpad/w/x.mjs:30:30)
+[14d] pic 14d-10-stopped.png
+[14d] console errors in this world: 0
+[3] press page tracker 
+[3] press page help 
+[3] press page admin 
+[3] press Admin > Users 
+[3] press page admin 
+[3] press Admin > Squadrons 
+[3] press page admin 
+[3] press Admin > Squadron config 
+[3] press page admin 
+[3] press Admin > Display 
+[3] press page admin 
+[3] press Admin > Data 
+[3] pic 3-01-looked.png
+[3] press page admin 
+[3] press Admin > Users 
+[3] press search 
+[3] type Osprey
+[3] press row Osprey 
+[3] press Role 
+[3] Role reads Admin
+[3] press Role 
+[3] Role reads Member
+[3] press Cancel 
+[3] pic 3-02-role-cancel.png
+[3] press search 
+[3] type Osprey
+[3] press row Osprey 
+[3] press Save (nothing changed) 
+[3] note: 
+[3] pic 3-03-empty-save.png
+[3] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER"]
+[3] REST undo on 149 {"title":"Pick 142 to undo your last change there.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[3] press page quals 
+[3] press Edit 
+[3] press Condor Initials 
+[3] typed one space in Condor Initials
+[3] Condor Initials now holds "" note: 
+[3] press Condor Flight 
+[3] typed one space in Condor Flight
+[3] Condor Flight now holds "" note: 
+[3] Remarks: no box on 149, its men are all aircrew
+[3] pic 3-04-quals-spaces.png
+[3] press Done 
+[3] note: Quals saved
+[3] REST undo on 149 {"title":"Pick 142 to undo your last change there.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[3] pic 3-05-after-quals.png
+[3] press page admin 
+[3] press Display 
+[3] press 149 colour row 
+[3] press Colour slider 
+[3] press Save colour 
+[3] pic 3-06-colour.png
+[3] press bell 
+[3] BELL LIST: ["Nothing new","Show","142","149"]
+[3] press Show 149 
+[3] pic 3-07-show-on.png
+[3] press Show 149 
+[3] press badge: member view 
+[3] pic 3-08-member.png
+[3] press badge: back 
+[3] badge SABER · ADMIN
+[3] press page editsched 
+[3] press date Fri 17 
+[3] press + Note 
+[3] press the new line 
+[3] type nine
+[3] Fri 17 notes on the board of 149 ["nine"]
+[3] press ✓ Done 
+[3] REST undo on 149 {"title":"Undo — a day note","grey":false,"cls":"abtn hbtn","op":"1"}
+[3] pic 3-09-149-nine.png
+[3] press picker 
+[3] press pick 142 
+[3] squadron now 142
+[3] press page admin 
+[3] press Admin > Users 
+[3] press search 
+[3] type Osprey
+[3] press row Osprey 
+[3] pic 3-10-osprey-on-142.png
+[3] press Edit on 149 → 
+[3] squadron now 149
+[3] pic 3-11-edit-on-149.png
+[3] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Gannet no sign-in · WSO · CAT OCU","Harrier no sign-in · Pilot · CAT C"]
+[3] press picker 
+[3] press pick 142 
+[3] squadron now 142
+[3] press page admin 
+[3] press Admin > Users 
+[3] press search 
+[3] type Hunter
+[3] press row Hunter 
+[3] Hunter's line for 149, seen on 142 : None · View · Plan*
+[3] REST undo on 142 {"title":"Undo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[3] pic 3-12-rest-142.png
+[3] PRESS undo on 142 -> note: "Hunter’s row changed while it was open, so nothing was saved. Open it again."
+[3] pic 3-6-DECIDES.png
+[3] Hunter's line now null
+[3] Users rows in sight on 142 ["Hunter ad2 · Pilot · CAT IP ADMIN"]
+[3] PRESS redo on 142 -> note: "Redid: Plan of 149 given · Hunter"
+[3] pic 3-13-redo.png
+[3] Hunter's line now null
+[3] press page editsched 
+[3] PRESS undo on 142 -> note: "Undid: Plan of 149 given · Hunter"
+[3] pic 3-14-undo-plan.png
+[3] PRESS undo on 142 -> note: "Undid: a day note"
+[3] pic 3-15-undo-note.png
+[3] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMKS SO"
+[3] REST undo on 142 {"title":"Pick 149 to undo your last change there.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[3] press page admin 
+[3] press Admin > Users 
+[3] press search 
+[3] type Hunter
+[3] press row Hunter 
+[3] Hunter's line for 149, seen on 142 : None* · View · Plan
+[3] pic 3-16-hunter-none.png
+[3] press picker 
+[3] press pick 149 
+[3] squadron now 149
+[3] press page editsched 
+[3] Fri 17 on the week of 149 : "COMMON PROGRAMME nine SCHEDULER NOTES MAKE PUBLIC ⠿ FLYING WAVES ⠿ WAVE 1 Traffic + In-time CS MSN R B TO LD F"
+[3] REST undo on 149 {"title":"Undo — a day note","grey":false,"cls":"abtn hbtn","op":"1"}
+[3] pic 3-17-149-rest.png
+[3] REST undo on 149 {"title":"Undo — a day note","grey":false,"cls":"abtn hbtn","op":"1"}
+[3] PRESS undo on 149 -> note: "Undid: a day note"
+[3] pic 3-18-7-undo1.png
+[3] Fri 17 on the week of 149 : "COMMON PROGRAMME SCHEDULER NOTES MAKE PUBLIC ⠿ FLYING WAVES ⠿ WAVE 1 Traffic + In-time CS MSN R B TO LD FCP / "
+[3] REST undo on 149 {"title":"Undo — a change to the schedule","grey":false,"cls":"abtn hbtn","op":"1"}
+[3] PRESS undo on 149 -> note: "Undid: a change to the schedule"
+[3] pic 3-19-7-undo2.png
+[3] Fri 17 on the week of 149 : "COMMON PROGRAMME Nothing squadron-wide yet — add notes and programme items from the scheduler board. SCHEDULER"
+[3] REST undo on 149 {"title":"Nothing to undo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[3] RELOADED; sign-in card
+[3] press username 
+[3] press password 
+[3] press sign in as ad 
+[3] app clock: Tue Jul 14 2026 09:01:27 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[3] press page admin 
+[3] press Admin > Users 
+[3] press search 
+[3] type Hunter
+[3] press row Hunter 
+[3] Hunter's line for 149, seen on 142 : None* · View · Plan
+[3] pic 3-20-reload-hunter.png
+[3] press picker 
+[3] press pick 149 
+[3] squadron now 149
+[3] press page quals 
+[3] press Edit 
+[3] Condor initials / flight after reload ["",""]
+[3] pic 3-21-reload-quals.png
+[3] press Done 
+[3] press page editsched 
+[3] Fri 17 on the week of 149 : "COMMON PROGRAMME Nothing squadron-wide yet — add notes and programme items from the scheduler board. SCHEDULER"
+[3] pic 3-22-reload-149-fri.png
+[3] console errors in this world: 0
+[3b] --- new world 2026-12-27T09:56:53.326Z 159.0.8154.112
+[14d-b] --- new world 2026-12-27T09:56:53.333Z 159.0.8154.112
+[3b] press username 
+[14d-b] press username 
+[3b] press password 
+[14d-b] press password 
+[3b] press sign in as ad 
+[14d-b] press sign in as ad 
+[3b] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[14d-b] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[3b] press picker 
+[14d-b] press page admin 
+[3b] press pick 149 
+[14d-b] press Admin > Users 
+[3b] squadron now 149
+[14d-b] press search 
+[3b] press page admin 
+[14d-b] type Hunter
+[3b] press Admin > Users 
+[14d-b] press row Hunter 
+[3b] press + Add a person 
+[14d-b] press line 149 plan 
+[3b] press Callsign 
+[14d-b] press Save 
+[14d-b] note after Save: "Saved"
+[3b] type Rocket
+[3b] press seat 
+[14d-b] pic 14d-b-01-switch1-before.png
+[14d-b] press badge: to the member view 
+[14d-b] pic 14d-b-02-switch1-after.png
+[14d-b] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[14d-b] REST undo : no arrow in sight
+[14d-b] pic 14d-b-03-1-rest.png
+[14d-b] no arrows on this page; opening Inputs
+[3b] press Add person 
+[14d-b] press page inputs 
+[3b] pic 3b-01-rocket-added.png
+[3b] press Cancel (form) 
+[3b] press picker 
+[14d-b] REST undo on 142 {"title":"Undo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[14d-b] pic 14d-b-04-1-rest-inputs.png
+[14d-b] PRESS undo on 142 -> note: "Switch back to the admin view to undo that."
+[14d-b] pic 14d-b-05-1-press.png
+[3b] press pick 142 
+[3b] squadron now 142
+[14d-b] press picker 
+[3b] press page editsched 
+[14d-b] press pick 149 
+[3b]   (wheeled 4 times to reach it)
+[14d-b] squadron now 149
+[14d-b] pic 14d-b-06-149-member.png
+[3b] press date Fri 17 
+[14d-b] press picker 
+[14d-b] PICKER: "SCHEDULES\n142\nYour squadron\n149\nView only"
+[14d-b] pic 14d-b-07-149-member-picker.png
+[3b] press first OVERALL NOTES line 
+[14d-b] 149 in the member view, pages offered: ["viewsched","help"]
+[14d-b] press page viewsched 
+[3b] type  one
+[3b] Fri 17 notes on the board of 142 ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[3b] press ✓ Done 
+[14d-b] pic 14d-b-08-149-member-viewsched.png
+[14d-b] press page help 
+[3b] press page admin 
+[14d-b] pic 14d-b-09-149-member-help.png
+[14d-b] 149 in the member view, words in the top bar: 149 TALON View-only Sched Help Sync · slow Insights Logout SABER · VIEW ONLY
+[14d-b] press picker 
+[3b] press Admin > Users 
+[3b] press search 
+[14d-b] press pick 142 
+[14d-b] squadron now 142
+[14d-b] pic 14d-b-10-switch2-before.png
+[3b] type Hunter
+[14d-b] press badge: back to admin 
+[14d-b] pic 14d-b-11-switch2-after.png
+[3b] press row Hunter 
+[14d-b] badge reads SABER · ADMIN | squadron 142 | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+[14d-b] press page admin 
+[3b] press line 149 plan 
+[14d-b] press Admin > Users 
+[3b] press Save 
+[3b] note after Save: "Saved"
+[14d-b] press search 
+[3b] press picker 
+[14d-b] type Hunter
+[3b] press pick 149 
+[14d-b] press row Hunter 
+[3b] squadron now 149
+[14d-b] Hunter's line for 149, seen on 142 : None · View · Plan*
+[14d-b] PRESS undo on 142 -> note: "Hunter’s row changed while it was open, so nothing was saved. Open it again."
+[3b] press page editsched 
+[14d-b] pic 14d-b-12-2-undo.png
+[14d-b] line null
+[14d-b] pic 14d-b-13-switch3-before.png
+[3b] press page viewsched 
+[14d-b] press badge: to the member view 
+[14d-b] pic 14d-b-14-switch3-after.png
+[14d-b] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[3b] press page inputs 
+[14d-b] press page inputs 
+[3b] press page quals 
+[14d-b] REST redo on 142 {"title":"Redo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[14d-b] pic 14d-b-15-2-redo-rest.png
+[14d-b] PRESS redo on 142 -> note: "Switch back to the admin view to redo that."
+[14d-b] pic 14d-b-16-2-redo-press.png
+[3b] press page logic 
+[3b] press page leavewar 
+[14d-b] REST undo on 142 {"title":"Nothing to undo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[14d-b] pic 14d-b-17-switch4-before.png
+[14d-b] press badge: back to admin 
+[14d-b] pic 14d-b-18-switch4-after.png
+[14d-b] badge reads SABER · ADMIN | squadron 142 | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+[14d-b] press page admin 
+[3b] press page tracker 
+[14d-b] press Admin > Users 
+[14d-b] press search 
+[14d-b] type Hunter
+[3b] press page help 
+[14d-b] press row Hunter 
+[14d-b] Hunter's line for 149, seen on 142 : None* · View · Plan
+[14d-b] PRESS redo on 142 -> note: "Hunter’s row changed while it was open, so nothing was saved. Open it again."
+[3b] press page admin 
+[14d-b] pic 14d-b-19-2-redo-admin.png
+[14d-b] line null
+[3b] press Admin > Users 
+[14d-b] press picker 
+[3b] press page admin 
+[14d-b] press pick 149 
+[14d-b] squadron now 149
+[3b] press Admin > Squadrons 
+[14d-b] press page admin 
+[3b] press page admin 
+[14d-b] press Admin > Users 
+[3b] press Admin > Squadron config 
+[14d-b] press search 
+[3b] press page admin 
+[14d-b] type Osprey
+[14d-b] press row Osprey 
+[3b] press Admin > Display 
+[14d-b] press Suspend 
+[14d-b] note Osprey suspended
+[3b] press page admin 
+[14d-b] pic 14d-b-20-3-suspend.png
+[14d-b] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER"]
+[14d-b] press picker 
+[3b] press Admin > Data 
+[3b] pic 3b-02-looked.png
+[14d-b] press pick 142 
+[3b] press page admin 
+[14d-b] squadron now 142
+[14d-b] pic 14d-b-21-switch5-before.png
+[3b] press Admin > Users 
+[14d-b] press badge: to the member view 
+[14d-b] pic 14d-b-22-switch5-after.png
+[3b] press search 
+[14d-b] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[14d-b] press page inputs 
+[3b] type Osprey
+[3b] press row Osprey 
+[3b] press Role 
+[14d-b] REST undo on 142 {"title":"Switch back to the admin view to undo that.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[14d-b] pic 14d-b-3-DECIDES.png
+[14d-b] PRESS undo on 142 -> note: ""
+[14d-b] pic 14d-b-23-3-press.png
+[14d-b] pic 14d-b-24-switch6-before.png
+[3b] Role reads Admin
+[3b] press Role 
+[14d-b] press badge: back to admin 
+[14d-b] pic 14d-b-25-switch6-after.png
+[14d-b] badge reads SABER · ADMIN | squadron 142 | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+[3b] Role reads Member
+[3b] press Cancel 
+[14d-b] REST undo on 142 {"title":"Can’t undo that, because you’ve changed access on 149 since. Hunter still has Plan of 149. Change it back on Admin → Users.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[14d-b] pic 14d-b-26-3-admin-rest.png
+[14d-b] pic 14d-b-27-switch7-before.png
+[3b] pic 3b-03-role-cancel.png
+[14d-b] press badge: member again 
+[3b] press search 
+[14d-b] pic 14d-b-28-switch7-after.png
+[14d-b] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[3b] type Osprey
+[14d-b] press picker 
+[3b] press row Osprey 
+[14d-b] press pick 149 
+[3b] press Save (nothing changed) 
+[3b] note: 
+[14d-b] squadron now 149
+[3b] pic 3b-04-empty-save.png
+[3b] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER"]
+[14d-b] pic 14d-b-29-switch8-before.png
+[14d-b] press badge: back to admin on 149 
+[14d-b] pic 14d-b-30-switch8-after.png
+[14d-b] badge reads SABER · ADMIN | squadron 149 | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+[14d-b] press picker 
+[3b] REST undo on 149 {"title":"Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[3b] press page quals 
+[14d-b] press pick 142 
+[3b] press Edit 
+[14d-b] squadron now 142
+[14d-b] press page admin 
+[3b] press Condor Initials 
+[3b] typed one space in Condor Initials
+[14d-b] press Admin > Users 
+[3b] Condor Initials now holds "" note: 
+[3b] press Condor Flight 
+[14d-b] press search 
+[3b] typed one space in Condor Flight
+[14d-b] type Hunter
+[3b] Condor Flight now holds "" note: 
+[3b] press Personnel tab 
+[14d-b] press row Hunter 
+[14d-b] Hunter's line for 149, seen on 142 : None · View · Plan*
+[14d-b] pic 14d-b-31-hunter.png
+[3b] press Rocket Remarks 
+[3b] typed one space in Rocket Remarks
+[3b] Rocket Remarks now holds "" note: 
+[3b] pic 3b-05-remarks.png
+[3b] pic 3b-06-quals-spaces.png
+[3b] press Done 
+[3b] note: Quals saved
+[14d-b] RELOADED; sign-in card
+[14d-b] press username 
+[14d-b] press password 
+[3b] REST undo on 149 {"title":"Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[3b] pic 3b-07-after-quals.png
+[3b] press page admin 
+[14d-b] press sign in as ad 
+[3b] press Display 
+[14d-b] app clock: Tue Jul 14 2026 09:00:53 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[3b] press 149 colour row 
+[14d-b] press page admin 
+[3b] press Colour slider 
+[14d-b] press Admin > Users 
+[3b] press Save colour 
+[14d-b] press search 
+[3b] pic 3b-08-colour.png
+[3b] press bell 
+[14d-b] type Hunter
+[3b] BELL LIST: ["Nothing new","Show","142","149"]
+[14d-b] press row Hunter 
+[3b] press Show 149 
+[14d-b] Hunter's line for 149, seen on 142 : None · View · Plan*
+[14d-b] pic 14d-b-32-reload-hunter.png
+[3b] pic 3b-09-show-on.png
+[14d-b] press picker 
+[3b] press Show 149 
+[14d-b] press pick 149 
+[14d-b] squadron now 149
+[3b] press badge: member view 
+[14d-b] press page admin 
+[3b] pic 3b-10-member.png
+[14d-b] press Admin > Users 
+[3b] press badge: back 
+[3b] badge SABER · ADMIN
+[14d-b] press search 
+[3b] press page editsched 
+[14d-b] type Osprey
+[3b] press date Fri 17 
+[14d-b] press row Osprey 
+[14d-b] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER SIGN-IN (DEFENCE MAIL) ROLE Member Admin Master admin 142 None View Plan Plan is for admins only. 149 Home squadron What each role allows Save Enable Archive Delete Cancel"]
+[14d-b] pic 14d-b-33-reload-osprey-149.png
+[14d-b] console errors in this world: 0
+[3b] press + Note 
+[3b] press the new line 
+[3b] type nine
+[3b] Fri 17 notes on the board of 149 ["nine"]
+[3b] press ✓ Done 
+[3b] REST undo on 149 {"title":"Undo — a day note","grey":false,"cls":"abtn hbtn","op":"1"}
+[3b] pic 3b-11-149-nine.png
+[3b] press picker 
+[3b] press pick 142 
+[3b] squadron now 142
+[3b] press page admin 
+[3b] press Admin > Users 
+[3b] press search 
+[3b] type Osprey
+[3b] press row Osprey 
+[3b] pic 3b-12-osprey-on-142.png
+[3b] press Edit on 149 → 
+[3b] squadron now 149
+[3b] pic 3b-13-edit-on-149.png
+[3b] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Gannet no sign-in · WSO · CAT OCU","Harrier no sign-in · Pilot · CAT C"]
+[3b] press picker 
+[3b] press pick 142 
+[3b] squadron now 142
+[3b] press page admin 
+[3b] press Admin > Users 
+[3b] press search 
+[3b] type Hunter
+[3b] REST undo on 142 {"title":"Undo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[3b] pic 3b-14-rest-142.png
+[3b] PRESS undo on 142 -> note: "Undid: Plan of 149 given · Hunter"
+[3b] pic 3b-6-DECIDES.png
+[3b] press row Hunter 
+[3b] pic 3b-15-6-line.png
+[3b] line None* · View · Plan
+[3b] press Cancel 
+[3b] Hunter's line now null
+[3b] Users rows in sight on 142 ["Hunter ad2 · Pilot · CAT IP ADMIN"]
+[3b] PRESS redo on 142 -> note: "Redid: Plan of 149 given · Hunter"
+[3b] pic 3b-16-redo.png
+[3b] Hunter's line now null
+[3b] press page editsched 
+[3b] PRESS undo on 142 -> note: "Undid: Plan of 149 given · Hunter"
+[3b] pic 3b-17-undo-plan.png
+[3b] PRESS undo on 142 -> note: "Undid: a day note"
+[3b] pic 3b-18-undo-note.png
+[3b] Fri 17 on the week of 142 : "COMMON PROGRAMME NO FLYING - GROUND TRAINING DAY ORDERS: FLYING ORDERS SECTION 5 NAME START END PEOPLE RMKS SO"
+[3b] REST undo on 142 {"title":"Pick 149 to undo your last change there.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[3b] press page admin 
+[3b] press Admin > Users 
+[3b] press search 
+[3b] type Hunter
+[3b] press row Hunter 
+[3b] Hunter's line for 149, seen on 142 : None* · View · Plan
+[3b] pic 3b-19-hunter-none.png
+[3b] press picker 
+[3b] press pick 149 
+[3b] squadron now 149
+[3b] press page editsched 
+[3b] Fri 17 on the week of 149 : "COMMON PROGRAMME nine SCHEDULER NOTES MAKE PUBLIC ⠿ FLYING WAVES ⠿ WAVE 1 Traffic + In-time CS MSN R B TO LD F"
+[3b] REST undo on 149 {"title":"Undo — a day note","grey":false,"cls":"abtn hbtn","op":"1"}
+[3b] pic 3b-20-149-rest.png
+[3b] REST undo on 149 {"title":"Undo — a day note","grey":false,"cls":"abtn hbtn","op":"1"}
+[3b] PRESS undo on 149 -> note: "Undid: a day note"
+[3b] pic 3b-21-7-undo1.png
+[3b] Fri 17 on the week of 149 : "COMMON PROGRAMME SCHEDULER NOTES MAKE PUBLIC ⠿ FLYING WAVES ⠿ WAVE 1 Traffic + In-time CS MSN R B TO LD FCP / "
+[3b] REST undo on 149 {"title":"Undo — a change to the schedule","grey":false,"cls":"abtn hbtn","op":"1"}
+[3b] PRESS undo on 149 -> note: "Undid: a change to the schedule"
+[3b] pic 3b-22-7-undo2.png
+[3b] Fri 17 on the week of 149 : "COMMON PROGRAMME Nothing squadron-wide yet — add notes and programme items from the scheduler board. SCHEDULER"
+[3b] REST undo on 149 {"title":"Adding, archiving or restoring a person, and a posting, aren’t undone here — use Restore, Delete or the posting sheet’s own Undo. A delete is final.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[3b] RELOADED; sign-in card
+[3b] press username 
+[3b] press password 
+[3b] press sign in as ad 
+[3b] app clock: Tue Jul 14 2026 09:01:37 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[3b] press page admin 
+[3b] press Admin > Users 
+[3b] press search 
+[3b] type Hunter
+[3b] press row Hunter 
+[3b] Hunter's line for 149, seen on 142 : None* · View · Plan
+[3b] pic 3b-23-reload-hunter.png
+[3b] press picker 
+[3b] press pick 149 
+[3b] squadron now 149
+[3b] press page quals 
+[3b] press Edit 
+[3b] Condor initials / flight after reload ["",""]
+[3b] press Personnel tab 
+[3b] Rocket Remarks after reload ""
+[3b] pic 3b-24-reload-quals.png
+[3b] press Done 
+[3b] press page editsched 
+[3b] Fri 17 on the week of 149 : "COMMON PROGRAMME Nothing squadron-wide yet — add notes and programme items from the scheduler board. SCHEDULER"
+[3b] STOPPED: page.screenshot: Target page, context or browser has been closed | Call log: | [2m  - taking page screenshot[22m | [2m  - waiting for fonts to load...[22m | [2m  - fonts loaded[22m
+[3b] console errors in this world: 0
+[14d] --- new world 2026-12-27T09:58:50.538Z 159.0.8154.112
+[14d] press username 
+[14d] press password 
+[14d] press sign in as ad 
+[14d] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[14d] press page admin 
+[14d] press Admin > Users 
+[14d] press search 
+[14d] type Hunter
+[14d] press row Hunter 
+[14d] press line 149 plan 
+[14d] press Save 
+[14d] note after Save: "Saved"
+[14d] pic 14d-01-switch1-before.png
+[14d] press badge: to the member view 
+[14d] pic 14d-02-switch1-after.png
+[14d] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[14d] REST undo : no arrow in sight
+[14d] pic 14d-03-1-rest.png
+[14d] no arrows on this page; opening Inputs
+[14d] press page inputs 
+[14d] REST undo on 142 {"title":"Undo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[14d] pic 14d-04-1-rest-inputs.png
+[14d] PRESS undo on 142 -> note: "Switch back to the admin view to undo that."
+[14d] pic 14d-05-1-press.png
+[14d] press picker 
+[14d] press pick 149 
+[14d] squadron now 149
+[14d] pic 14d-06-149-member.png
+[14d] press picker 
+[14d] PICKER: "SCHEDULES\n142\nYour squadron\n149\nView only"
+[14d] pic 14d-07-149-member-picker.png
+[14d] 149 in the member view, pages offered: ["viewsched","help"]
+[14d] press page viewsched 
+[14d] pic 14d-08-149-member-viewsched.png
+[14d] press page help 
+[14d] pic 14d-09-149-member-help.png
+[14d] 149 in the member view, words in the top bar: 149 TALON View-only Sched Help Sync · slow Insights Logout SABER · VIEW ONLY
+[14d] press picker 
+[14d] press pick 142 
+[14d] squadron now 142
+[14d] pic 14d-10-switch2-before.png
+[14d] press badge: back to admin 
+[14d] pic 14d-11-switch2-after.png
+[14d] badge reads SABER · ADMIN | squadron 142 | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+[14d] press page admin 
+[14d] press Admin > Users 
+[14d] press search 
+[14d] type Hunter
+[14d] press row Hunter 
+[14d] Hunter's line for 149, seen on 142 : None · View · Plan*
+[14d] PRESS undo on 142 -> note: "Hunter’s row changed while it was open, so nothing was saved. Open it again."
+[14d] pic 14d-12-2-undo.png
+[14d] line null
+[14d] pic 14d-13-switch3-before.png
+[14d] press badge: to the member view 
+[14d] pic 14d-14-switch3-after.png
+[14d] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[14d] press page inputs 
+[14d] REST redo on 142 {"title":"Redo — Plan of 149 given · Hunter","grey":false,"cls":"abtn hbtn","op":"1"}
+[14d] pic 14d-15-2-redo-rest.png
+[14d] PRESS redo on 142 -> note: "Switch back to the admin view to redo that."
+[14d] pic 14d-16-2-redo-press.png
+[14d] REST undo on 142 {"title":"Nothing to undo.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[14d] pic 14d-17-switch4-before.png
+[14d] press badge: back to admin 
+[14d] pic 14d-18-switch4-after.png
+[14d] badge reads SABER · ADMIN | squadron 142 | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+[14d] press page admin 
+[14d] press Admin > Users 
+[14d] press search 
+[14d] type Hunter
+[14d] press row Hunter 
+[14d] Hunter's line for 149, seen on 142 : None* · View · Plan
+[14d] PRESS redo on 142 -> note: "Hunter’s row changed while it was open, so nothing was saved. Open it again."
+[14d] pic 14d-19-2-redo-admin.png
+[14d] line null
+[14d] press picker 
+[14d] press pick 149 
+[14d] squadron now 149
+[14d] press page admin 
+[14d] press Admin > Users 
+[14d] press search 
+[14d] type Osprey
+[14d] press row Osprey 
+[14d] press Suspend 
+[14d] note Osprey suspended
+[14d] pic 14d-20-3-suspend.png
+[14d] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER"]
+[14d] press picker 
+[14d] press pick 142 
+[14d] squadron now 142
+[14d] pic 14d-21-switch5-before.png
+[14d] press badge: to the member view 
+[14d] pic 14d-22-switch5-after.png
+[14d] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[14d] press page inputs 
+[14d] REST undo on 142 {"title":"Switch back to the admin view to undo that.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[14d] pic 14d-3-DECIDES.png
+[14d] PRESS undo on 142 -> note: ""
+[14d] pic 14d-23-3-press.png
+[14d] pic 14d-24-switch6-before.png
+[14d] press badge: back to admin 
+[14d] pic 14d-25-switch6-after.png
+[14d] badge reads SABER · ADMIN | squadron 142 | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+[14d] REST undo on 142 {"title":"Can’t undo that, because you’ve changed access on 149 since. Hunter still has Plan of 149. Change it back on Admin → Users.","grey":true,"cls":"abtn hbtn","op":"0.35"}
+[14d] pic 14d-26-3-admin-rest.png
+[14d] pic 14d-27-switch7-before.png
+[14d] press badge: member again 
+[14d] pic 14d-28-switch7-after.png
+[14d] badge reads SABER · MEMBER | squadron 142 | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+[14d] press picker 
+[14d] press pick 149 
+[14d] squadron now 149
+[14d] pic 14d-29-switch8-before.png
+[14d] press badge: back to admin on 149 
+[14d] pic 14d-30-switch8-after.png
+[14d] badge reads SABER · ADMIN | squadron 149 | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+[14d] press picker 
+[14d] press pick 142 
+[14d] squadron now 142
+[14d] press page admin 
+[14d] press Admin > Users 
+[14d] press search 
+[14d] type Hunter
+[14d] press row Hunter 
+[14d] Hunter's line for 149, seen on 142 : None · View · Plan*
+[14d] pic 14d-31-hunter.png
+[14d] RELOADED; sign-in card
+[14d] press username 
+[14d] press password 
+[14d] press sign in as ad 
+[14d] app clock: Tue Jul 14 2026 09:00:53 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[14d] press page admin 
+[14d] press Admin > Users 
+[14d] press search 
+[14d] type Hunter
+[14d] press row Hunter 
+[14d] Hunter's line for 149, seen on 142 : None · View · Plan*
+[14d] pic 14d-32-reload-hunter.png
+[14d] press picker 
+[14d] press pick 149 
+[14d] squadron now 149
+[14d] press page admin 
+[14d] press Admin > Users 
+[14d] press search 
+[14d] type Osprey
+[14d] press row Osprey 
+[14d] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER SIGN-IN (DEFENCE MAIL) ROLE Member Admin Master admin 142 None View Plan Plan is for admins only. 149 Home squadron What each role allows Save Enable Archive Delete Cancel"]
+[14d] pic 14d-33-reload-osprey-149.png
+[14d] console errors in this world: 0
