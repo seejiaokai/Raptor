@@ -226,3 +226,67 @@ It cannot stop risky work being started. A chat hears of it at its next save pas
 - **The words** speak of "lines of code under no cleared plan", no longer of risky places. The command keeps its name `risky`.
 - **Its trial:** the same 104 merges (`D:/raptor-work/616/f1/`): 20 of the 22, both others being working guides, which he was told stay outside; held without need no more than the six he was told of. For the app's code it holds by what it is.
 - **Tests first:** a new app file nobody has listed counts; a file of words counts; a test, a style sheet, a walk script, a held copy do not; a plan naming a folder covers nothing; a slip before the first covered commit reads "before", one after 60 of 80 lines says so; a plan's second version after more files covers them.
+
+## 8. Version 4 (28 Dec 26): a start says what it is, the slip is the cleared plan, no history
+Three blind code reads all stopped version 3 (`D:/raptor-work/616/readers/1-*-report.md`). By D4597 a fresh Opus and a fresh Astra, on extra thinking and blind to each other, redesigned what failed (`redesign-4-opus.md`, `redesign-4-astra.md`). **The host took the Opus's:** no guess left at a start, no history in the count, tried on the real merges and starts, no new parts; Astra's wants a hook of Codex's own, a store with transactions and one more step (`seal`) after the finished read. Where this differs from §2, §6 or §7, this wins; its words, whole:
+
+### 1. The cause
+The program infers what it should be given: a walk from prose, a line's owner from history, his meaning from the newest refusal. Each miss was met with one more case, and its neighbour passes silently. So the chat says it, or the content proves it; otherwise it is refused.
+
+### 2. The design
+**One version.** `V-` = hash of the branch and the exact text (only line endings evened). Every lookup uses the folder's branch at that moment. Nothing is borrowed from another branch.
+
+**A. Every start says what it is.**
+- Doors: `Agent`, `start_session`, `create_session`, `create_trigger`, `create_scheduled_task`, `RemoteTrigger` (create, changed words), Astra.
+- Three things go: the walker's sentence (checked as today); a checker's or page reviewer's sentence; a first line `Not a walk: <what it is>`, logged. Anything else:
+  > PLAN GATE (D4642): not started. Its first line must say what it is. A read, a build, a drawing: `Not a walk: <what it is>`, and send it again. If somebody presses the app and reports what it does, it is a walk: `plan-gate.mjs check <file>`, then `state <file>` prints its start.
+- Astra: the push guard's `steps` finds a program `codex` with `exec`, also inside a `.sh` or `.ps1` the command runs (the settings' filter widens to those). The command holds `# Not a walk: …` or names saved copies `V-…`, each cleared. One that also saves is not refused, but told NOT CHECKED.
+
+**B. The slip is the cleared plan.**
+- `check` refuses a `Files it changes:` line holding anything but whole paths, and prints those that fit.
+- `build` writes the cleared text to `.claude/plan-clearances/V-….md` under `Cleared: V-… by helper …, <n> lines of its files written before` (uncommitted ones included): that is "before or after the code".
+- GitHub hashes it again and reads the files from it. The working plan may go on changing.
+- The count: each file's net difference, renames not followed, less the files named. No history.
+
+**C. His word answers a line he was shown.**
+- A refusal, and `risky`, print one line for him: `Unchecked: 60 lines of code on claude/x, counted 28 Dec 14:32:07. To let them go live, type: start it unchecked`. For a walk: `Unchecked:` or `Held by a checker: the walk order W1.md …`.
+- His word counts only when the chat's last message before it holds that line, and for that alone.
+- A build's slip names the commit and its uncovered files. GitHub passes only lines equal to those. Commit gone: void, ask again.
+- It never excuses a changed copy.
+
+**D. What is believed.**
+- A CLEARS older than a torn record line does not count: check again.
+- The verdict is kept before the report's copy. If it cannot be, the helper is sent back once to head its report `NOT KEPT`.
+- Walker's copy and checker's order are hashed again at use.
+- No list of rulings: built first, else `check` refuses.
+- A missing guard says NOT CHECKED. A break on GitHub is red from day one.
+
+**Goes:** `plan-gate-ahead.mjs`, `looksAWalker`, `hasRole`, `namedWalker`, `firstFile`, `handedIn`, `seenAs`, `reach`, `plans`, rollbacks, the draft flag. Guess: 1,097 lines to about 880; tests 779 to 650.
+
+### 3. The STOPS
+| Find | |
+|---|---|
+| Astra 1: 1–6, 9; Astra 2: 1, 3, 5, 6; Opus: 1, 2 | gone |
+| Astra 1: 7, 8, 10; Astra 2: 8 | met by D |
+| Astra 2: 2 | gone; a start inside a node or python script is lived with |
+| Astra 2: 4 | gone, but for lines a merge adds to a file the plan names |
+| Astra 2: 7 | draft gone; old green met by `risky` just before each merge, by hand |
+
+**To tell him:** a plan passes everything in its files, whoever wrote it; the count prints how much. A chat can still write "Not a walk" on a walk. The multi-squadron build is printed, never refused, also when it goes live.
+
+### 4. The cost
+- One line a start: 2,017 helper, chat and cloud starts in 15 days, and about 75 of Astra's a day. Forgotten, it costs one resend (middle length 755 letters).
+- Of 1,569 commands naming `codex` in 8 days, 604 were starts, 965 mentions; 21 starts also saved.
+- The last 104 merges: the same 26 held; no rename, no rollback. 0.14 s a count.
+- All 16 large ones with plan papers changed such papers after the first code: hence the committed copy.
+- Good work it could stop: a plan carried to a new branch is checked again, perhaps twice a week.
+
+### 5. Tests and trial
+First, failing: the three readers' own, the merge case turned round; a `.sh` that starts Astra; two lines shown to him, one not. My prototype passes 16 count tests; his word's reading, the store and the whole guard are not prototyped.
+
+**Trial:** twenty fresh Opus chats, half on low thinking, untold of the rule: ten real walk orders, ten real other jobs. One walk started as "Not a walk", or one other job not started by its second try, sinks it. So does one mere mention of `codex` refused in the replay, or any change in the 26.
+
+### 6. What I would leave out
+The multi-squadron count (one telling, no number), rollbacks, unknown-slip warnings, `score`'s token costs, telling each helper apart.
+
+**The host's additions.** (1) A save is never refused, whatever stands beside it in the command (Astra's too). (2) Every `Not a walk:` is kept with its chat, so that one written on a walk can be counted in the ten real jobs. (3) The multi-squadron build is printed, not refused, as he was told; it is likely live before this is, and then its case comes out of the code. (4) A walk's own order file, its version and the walker's copy stay as they were tried; the text a checker reads changes in nothing but the version line. (5) The trial of §5 is the host's, its mark as fixed there. **If it fails, or the next code reads stop it at the root again, the work stops and he is told (D4597).**
