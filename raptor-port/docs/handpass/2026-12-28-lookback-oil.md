@@ -115,3 +115,7 @@ WebKit has no `system-ui`, which every such note asks for; an iPhone has it.
 ## 12. Not walked, and why
 
 ## 13. Gates
+- **Pull request 1087, run 52158727380 on `3ab3ff5ed7`:** 11 of 12 unit groups, all browser-test groups, the Tracker, build, code check and document check green; `unit (raptor 7/8)` red: `src/engine/unitswitch.test.ts`, two
+  safeguards that compare what is stored on 1,200 made-up days with values frozen on 24 Dec. Cause, proved day by day by a fresh Opus: R1-1's mark on a day that cannot earn stands in the stored OIL entry of 30 of them; with that word taken out all
+  1,200 equal the frozen values. No count, line or discard moved. The test now takes the word out, compares everything else to the byte and holds the 30 days by number; five breaks of the key each turn it red. The frozen values are untouched.
+- **Why nobody saw it before the push:** the 296 "neighbouring" files were chosen by name and area; this one reads the OIL key through the pending list. (For the lessons at the close.)
