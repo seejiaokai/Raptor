@@ -337,6 +337,26 @@ jobs:
             /raptor-port/scripts/handpass/**/*break*.mjs
             /raptor-port/scripts/handpass/**/*break*.py
             /raptor-port/scripts/handpass/not_run.py
+      # WHICH FILES THIS RUN TESTED (28 Dec 26, [MAIN-REPEAT-RUN]): every job of a pull request's run checks out one commit, GitHub's
+      # trial merge into main. Git's id of its whole contents is kept as the name of a small record, so that pages.yml can
+      # prove, when the merge lands, that main holds exactly the files these tests passed on (raptor-port/scripts/ci/
+      # early-link.mjs) and show it on the GitHub link at once. No record, or another id: the link waits for main's own run.
+      - name: Record which files this run tests
+        if: github.event_name == 'pull_request'
+        id: tested
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "$tree" > "$RUNNER_TEMP/tested-tree.txt"
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-tree-${{ steps.tested.outputs.tree }}
+          path: ${{ runner.temp }}/tested-tree.txt
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -375,6 +395,11 @@ jobs:
       - name: Chosen tests send
         working-directory: raptor-port
         run: node --test scripts/ci/tests-send.test.mjs
+      # the GitHub link's early update: its six proofs, each broken by itself, and the put-back of an app change whose repeat
+      # fails (seconds; the live check's own tests run in the Docs guard)
+      - name: Early link and put-back
+        working-directory: raptor-port
+        run: node --test scripts/ci/early-link.test.mjs scripts/ci/put-back.test.mjs
       # The PC's door asks whether GitHub could take this folder: a commit shared with origin/main, which this download of one
       # commit has not got ([PC-DOOR], D4430). Its own commit stands in.
       - name: Give the door a main to compare with

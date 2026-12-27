@@ -1,0 +1,83 @@
+/* The tests of put-back.mjs (28 Dec 26, [MAIN-REPEAT-RUN]), on a small project of their own: after it the app is as it was before the
+ * merge, every note is as the merge left it, and where that cannot be sure it touches nothing.
+ *
+ * Run alone: node --test raptor-port/scripts/ci/put-back.test.mjs (deploy.yml's job `build` runs it) */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { putBack } from './put-back.mjs'
+
+/** a project whose main holds one merge of an app change with its notes; `more` may do something after it */
+function project(run, { change, squash = false, more } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'put-back-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  const write = (f, s) => { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), s) }
+  const read = f => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8') : null)
+  const save = m => { git('add', '-A'); git('commit', '-q', '-m', m); return git('rev-parse', 'HEAD') }
+  const p = { dir, git, write, read, save }
+  try {
+    git('init', '-q', '-b', 'main'); git('config', 'user.name', 't'); git('config', 'user.email', 't@t'); git('config', 'core.autocrlf', 'false')
+    write('raptor-port/src/a.ts', 'old a'); write('raptor-port/src/gone.ts', 'was here'); write('raptor-port/src/moved.ts', 'a long line of code that moves\n'.repeat(9)); write('raptor-port/src/n one.ts', 'a name the next one would match as a pattern'); write('raptor-port/docs/img/old.png', 'as it was'); write('HANDOFF.md', 'old notes'); write('raptor-port/docs/held-by-tests.md', 'old register')
+    p.before = save('before')
+    git('checkout', '-q', '-b', 'job')
+    if (change) change(p); else {
+      write('raptor-port/src/a.ts', 'new a'); write('raptor-port/src/[new] one.ts', 'new'); git('rm', '-q', 'raptor-port/src/gone.ts'); git('mv', 'raptor-port/src/moved.ts', 'raptor-port/src/there.ts')
+      write('HANDOFF.md', 'new notes'); write('.claude/rules/decisions/oil.md', 'a ruling'); write('raptor-port/docs/held-by-tests.md', 'new register')
+    }
+    save('the job')
+    git('checkout', '-q', 'main')
+    if (squash) { git('merge', '-q', '--squash', 'job'); save('squashed') } else git('merge', '-q', '--no-ff', '-m', 'Merge', 'job')
+    p.merge = git('rev-parse', 'HEAD')
+    more?.(p)
+    git('checkout', '-q', '-b', 'back')
+    return run(p)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+
+test('changed, added, deleted and moved app files go back; every note stays; it is staged and not committed', () => project(p => {
+  const head = p.git('rev-parse', 'HEAD'), r = putBack(p.merge, p.dir)
+  assert.deepEqual([r.back.length, r.out.length, r.notes], [4, 2, 2])
+  assert.equal(p.read('raptor-port/src/a.ts'), 'old a'); assert.equal(p.read('raptor-port/src/gone.ts'), 'was here')
+  assert.equal(p.read('raptor-port/src/[new] one.ts'), null); assert.equal(p.read('raptor-port/src/there.ts'), null); assert.match(p.read('raptor-port/src/moved.ts'), /code that moves/)
+  // the register of rules held by tests is a document the tests are read from, so it goes with the app
+  assert.equal(p.read('raptor-port/docs/held-by-tests.md'), 'old register')
+  assert.equal(p.read('HANDOFF.md'), 'new notes'); assert.equal(p.read('.claude/rules/decisions/oil.md'), 'a ruling')
+  assert.equal(p.git('rev-parse', 'HEAD'), head)
+  assert.equal(p.git('diff', '--name-only'), '', 'nothing left unstaged')
+  assert.equal(p.git('diff', '--cached', '--name-only', p.before), '.claude/rules/decisions/oil.md\nHANDOFF.md')
+}))
+
+test('notes that came after the merge stay too', () => project(p => {
+  putBack(p.merge, p.dir)
+  assert.equal(p.read('HANDOFF.md'), 'later notes'); assert.equal(p.read('raptor-port/src/a.ts'), 'old a')
+}, { more: p => { p.write('HANDOFF.md', 'later notes'); p.save('notes') } }))
+
+/* each of these leaves the project as it stood */
+const refuses = (words, how, of = p => p.merge) => project(p => {
+  const before = p.git('status', '--porcelain') + p.git('rev-parse', 'HEAD')
+  assert.throws(() => putBack(of(p), p.dir), words)
+  assert.equal(p.git('status', '--porcelain') + p.git('rev-parse', 'HEAD'), before)
+}, how)
+test('an app change since the merge is never undone with it', () => refuses(/has changed since that merge \(1 files, raptor-port\/src\/b\.ts/, { more: p => { p.write('raptor-port/src/b.ts', 'later'); p.save('a later merge') } }))
+test('a merge of notes alone, a squash, and a commit that is not a whole id are refused', () => {
+  refuses(/notes alone/, { change: p => p.write('HANDOFF.md', 'new notes') })
+  refuses(/no merge of a pull request/, { squash: true })
+  refuses(/usage/, {}, p => p.merge.slice(0, 9)); refuses(/usage/, {}, () => undefined)
+  refuses(/is not here/, {}, () => 'a'.repeat(40))
+})
+test('a merge that also changed the chats\' own hooks or settings is refused: they would stay, and may call on what goes', () => {
+  for (const f of ['.claude/hooks/guard.mjs', '.claude/settings.json']) refuses(/how chats work/, { change: p => { p.write('raptor-port/scripts/lib.mjs', 'x'); p.write(f, 'x') } })
+})
+test('a copy laid down without some folders, as the chats\' are, is put back whole', () => project(p => {
+  p.git('sparse-checkout', 'set', '--no-cone', '/*', '!/raptor-port/docs/img/')
+  assert.equal(p.read('raptor-port/docs/img/new.png'), null, 'the premise: the picture is not here')
+  putBack(p.merge, p.dir)
+  assert.equal(p.git('diff', '--cached', '--name-only', p.before), 'HANDOFF.md')
+}, { change: p => { p.write('raptor-port/docs/img/new.png', 'a picture'); p.write('raptor-port/docs/img/old.png', 'changed'); p.write('raptor-port/src/a.ts', 'new a'); p.write('HANDOFF.md', 'new notes') } }))
+test('uncommitted work, and a branch without the merge, are refused', () => {
+  project(p => { p.write('raptor-port/src/a.ts', 'half done'); assert.throws(() => putBack(p.merge, p.dir), /uncommitted/); assert.equal(p.read('raptor-port/src/a.ts'), 'half done') })
+  project(p => { p.git('checkout', '-q', p.before); assert.throws(() => putBack(p.merge, p.dir), /not in this branch/); assert.equal(p.read('raptor-port/src/a.ts'), 'old a') })
+})

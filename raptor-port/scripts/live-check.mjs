@@ -1,16 +1,21 @@
 /* IS A MERGE LIVE YET? — one check for every chat, in place of a watch each chat wrote by hand (25 Dec 26, chat 569).
  *
- *   node raptor-port/scripts/live-check.mjs <pull request | full merge commit> [--once] [--minutes N]
+ *   node raptor-port/scripts/live-check.mjs <pull request | full merge commit> [--link] [--once] [--minutes N]
  *
  * It waits, says something only when something changed, and ALWAYS ends:
  *   exit 0  LIVE         every part below is done
  *   exit 1  PROBLEM      GitHub or Vercel SAYS a part failed or can no longer come, or could not be read: look at it now
  *   exit 2  STILL GOING  past the stop, or --once: the last line names what is still going and for how long. Look at
  *                        why, tell him, and ask again: it then waits one more stop
+ *   exit 4  ON THE LINK  only with --link: the link shows the merge, the notes check and Vercel are done, and main's own
+ *                        repeat of the checks still runs. The merge is LIVE only once that repeat is green
  *   exit 3               asked wrongly, not merged into main, or GitHub could not be reached at the start
  *
  * The parts (docs/shipping-steps.md, "Done" means LIVE): main's own checks; the notes check; the GitHub link's page
  * published AND served; Vercel. A later merge that holds this one counts for each (its run cancels the older one).
+ *
+ * THE LINK MAY COME BEFORE MAIN'S OWN CHECKS ARE DONE (28 Dec 26, [MAIN-REPEAT-RUN]: ci/early-link.mjs), so it is judged by
+ * itself. If the merge's own repeat then fails, that is a PROBLEM at once, a later merge's run or not: the link shows it.
  *
  * Four traps, each met on a real merge:
  *  - A merge that leaves the app the same publishes nothing new: the step says "unchanged". That is done.
@@ -55,11 +60,11 @@ function gate(runs, now, tip) {
 /* `published`: the version a finished run put up, null when it said it put up none, undefined when that could not be read. */
 function linkPart(f, checked) {
   if (!f.link || !f.checks) return unread
-  if (checked.state !== 'ok') return wait('comes after the checks')
   const up = f.link.find(r => r.conclusion === 'success' && r.holds)
   if (up && (f.served == null || f.page == null)) return unread
   if (up) return f.served.trim() === f.page.trim() ? ok('serves it') : wait('published ' + mins(f.now - up.updated) + ' ago, but the address still shows the page before it')
   if (f.link.some(r => r.conclusion === 'success' && r.published === undefined)) return unread
+  if (checked.state !== 'ok') return wait('comes after the checks')
   // not published yet: the link runs since the green checks; then the later app merge a finished one left it to
   const green = f.checks.findIndex(r => r.conclusion === 'success')
   const runs = f.link.filter(r => r.created >= f.checks[green].updated - MIN && r.conclusion !== 'skipped'), mine = runs.filter(r => r.conclusion !== 'success')
@@ -87,10 +92,16 @@ function vercelPart(f) {
 export function judge(f) {
   if (!f.files) return { parts: [{ name: 'the merge\'s files', ...unread }], unread: true, result: 'waiting' }
   const kind = !f.files.length || notesOnly(f.files) ? NOTES : APP, parts = []
-  if (kind === APP) { const c = gate(f.checks, f.now, f.tip); parts.push({ name: 'checks', ...c }, { name: 'GitHub link', ...linkPart(f, c) }) }
+  if (kind === APP) {
+    const c = gate(f.checks, f.now, f.tip), l = linkPart(f, c)
+    // the link already shows this merge, so a later merge's run is no reason to wait with its own red one
+    const red = l.state === 'ok' && !f.checks.some(r => r.conclusion === 'success') && f.checks.find(r => r.sha === f.sha && r.status === 'completed' && r.conclusion !== 'cancelled')
+    parts.push({ name: 'checks', ...(red ? bad('its own repeat ended in ' + red.conclusion + '; the link already shows it') : c) }, { name: 'GitHub link', ...l })
+  }
   parts.push({ name: 'notes check', ...gate(f.guard, f.now, f.tip) }, { name: 'Vercel', ...vercelPart(f) })
   const any = s => parts.some(p => p.state === s)
-  return { kind, parts, unread: any('unread'), result: any('bad') ? 'problem' : any('wait') || any('unread') ? 'waiting' : 'live' }
+  const onLink = kind === APP && parts.every(p => p.state === (p.name === 'checks' ? 'wait' : 'ok')) && f.checks.some(r => r.status !== 'completed')
+  return { kind, parts, onLink, unread: any('unread'), result: any('bad') ? 'problem' : any('wait') || any('unread') ? 'waiting' : 'live' }
 }
 
 /* The usual time and the stop, from past merges [{ mins, attempt }]; a run repeated by hand is left out. The stop is half
@@ -106,13 +117,13 @@ export function usual(past) {
 export function publishedBy(log) {
   if (!log) return undefined
   const said = log.indexOf('[pages-publish] published the root (main)')
-  if (said < 0) return log.includes('[pages-publish] main link: nothing published') ? null : undefined
+  if (said < 0) return ['[pages-publish] main link: nothing published', '[early-link] not proved'].some(w => log.includes(w)) ? null : undefined
   return log.slice(0, said).match(/\sSHA: [0-9a-f]{40}/g)?.at(-1).slice(-40)
 }
 
 const line = r => r.parts.map(p => p.name + ': ' + p.say).join(' · ')
 
-export async function watch({ facts, history, minutes, once = false, now, sleep, say }) {
+export async function watch({ facts, history, minutes, once = false, link: early = false, now, sleep, say }) {
   const past = {}, start = now(); let last = '', unreadFor = 0
   for (;;) {
     const f = await facts(), r = judge(f)
@@ -121,6 +132,7 @@ export async function watch({ facts, history, minutes, once = false, now, sleep,
       if (u || !again) say(r.kind + '. ' + (u ? `The last ${u.count} such merges took ${u.middle} min as a rule, ${u.slowest} at most.` : 'No past merges could be read.'))
     }
     if (r.result === 'live') { say('LIVE. ' + line(r)); return { code: 0 } }
+    if (early && r.onLink) { say('ON THE LINK. ' + line(r) + '. LIVE once the repeat is green.'); return { code: 4 } }
     if (r.result === 'problem') { say('PROBLEM. ' + line(r)); return { code: 1 } }
     unreadFor = r.unread ? unreadFor + 1 : 0
     if (unreadFor >= UNREAD) { say('PROBLEM: GitHub or the page could not be read ' + UNREAD + ' times running. ' + line(r)); return { code: 1 } }
@@ -136,10 +148,10 @@ export async function watch({ facts, history, minutes, once = false, now, sleep,
 }
 
 export function forList(argv) {
-  const usage = () => { throw new Error('usage: node raptor-port/scripts/live-check.mjs <pull request number | full merge commit> [--once] [--minutes N]') }
+  const usage = () => { throw new Error('usage: node raptor-port/scripts/live-check.mjs <pull request number | full merge commit> [--link] [--once] [--minutes N]') }
   const out = { once: false, minutes: undefined }, names = []
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--once') out.once = true
+    if (argv[i] === '--once' || argv[i] === '--link') out[argv[i].slice(2)] = true
     else if (argv[i] === '--minutes') { out.minutes = Number(argv[++i]); if (!(out.minutes > 0 && out.minutes < Infinity)) usage() }
     else names.push(argv[i])
   }

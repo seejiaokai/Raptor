@@ -313,6 +313,67 @@ test('it speaks only when something changed', async () => {
   const r = await looped(running); assert.ok(r.said.length <= 4, r.said.join('\n'))
 })
 
+/* THE LINK BEFORE MAIN'S OWN CHECKS (28 Dec 26, [MAIN-REPEAT-RUN]): a merge its pull request tested file for file is published at once
+   (ci/early-link.mjs), and main's repeat of the checks ends later. Every state of the link against every state of the repeat */
+const early = (over = {}) => ({ ...done(M, '17:14', '17:16'), published: M, holds: true, ...over })
+const LINKS = {
+  'not published': { link: [] }, 'published, not served': { link: [early()], served: 'the old page' }, served: { link: [early()] },
+  unread: { link: [early({ published: undefined, holds: false })] }, failed: { link: [early({ conclusion: 'failure', published: null, holds: false })] },
+}
+const REPEATS = {
+  'none listed': { checks: [] }, queued: { checks: [run(M, 'queued', null, '17:13')] }, running: { checks: [run(M, 'in_progress', null, '17:13')] },
+  green: {}, failed: { checks: [run(M, 'completed', 'failure', '17:13', '17:30')] },
+  'cancelled by a later merge': { tip: LATER, checks: [run(LATER, 'in_progress', null, '17:31'), run(M, 'completed', 'cancelled', '17:13', '17:31')] },
+}
+/* what the check says of each: [the whole, the checks, the link]; * where the link shows it and only the repeat is left */
+const TABLE = {
+  'not published': ['waiting wait wait', 'waiting wait wait', 'waiting wait wait', 'waiting ok wait', 'problem bad wait', 'waiting wait wait'],
+  'published, not served': ['waiting wait wait', 'waiting wait wait', 'waiting wait wait', 'waiting ok wait', 'problem bad wait', 'waiting wait wait'],
+  served: ['waiting wait ok', 'waiting wait ok *', 'waiting wait ok *', 'live ok ok', 'problem bad ok', 'waiting wait ok *'],
+  unread: ['waiting wait unread', 'waiting wait unread', 'waiting wait unread', 'waiting ok unread', 'problem bad unread', 'waiting wait unread'],
+  failed: ['waiting wait wait', 'waiting wait wait', 'waiting wait wait', 'waiting ok wait', 'problem bad wait', 'waiting wait wait'],
+}
+for (const [l, link] of Object.entries(LINKS)) {
+  test(`the link ${l}, against every state of the repeat`, () => {
+    Object.entries(REPEATS).forEach(([name, repeat], i) => {
+      const r = judge(live({ ...repeat, ...link })), [result, checks, shown, only] = TABLE[l][i].split(' ')
+      assert.deepEqual([r.result, part(r, 'checks').state, part(r, 'GitHub link').state, r.onLink], [result, checks, shown, only === '*'], name + ': ' + JSON.stringify(r.parts))
+    })
+  })
+}
+test('the link shows a merge whose own repeat failed: a problem at once, though a later merge\'s run is going', () => {
+  const red = [run(LATER, 'in_progress', null, '17:29'), run(M, 'completed', 'failure', '17:13', '17:30')]
+  says({ checks: red, link: [early()], tip: LATER }, 'problem', 'checks', 'bad', /its own repeat ended in failure; the link already shows it/)
+  says({ checks: red.map(r => (r.conclusion ? { ...r, conclusion: 'timed_out' } : r)), link: [early()], tip: LATER }, 'problem', 'checks', 'bad', /timed_out/)
+  // no link served yet, or a later run that holds it and passed: as before
+  says({ checks: red, link: [early()], served: 'the old page', tip: LATER }, 'waiting', 'checks', 'wait', /running/)
+  says({ checks: [done(LATER, '17:29', '17:33'), red[1]], link: [early()], tip: LATER }, 'live')
+  // asked for again, it is no longer ended
+  says({ checks: [run(M, 'in_progress', null, '17:13')], link: [early()] }, 'waiting', 'checks', 'wait', /running/)
+})
+test('the notes check and Vercel must be done before the link is spoken of as done', () => {
+  const repeat = { checks: [run(M, 'in_progress', null, '17:13')], link: [early()] }
+  assert.equal(judge(live(repeat)).onLink, true)
+  assert.equal(judge(live({ ...repeat, guard: [run(M, 'in_progress', null, '17:13')] })).onLink, false)
+  assert.equal(judge(live({ ...repeat, vercel: [{ state: 'pending', text: '' }] })).onLink, false)
+  assert.equal(judge(live({ ...repeat, files: ['HANDOFF.md'] })).onLink, false)
+})
+test('--link ends ON THE LINK while the repeat runs; without it the same merge waits for the repeat', async () => {
+  const facts = now => live({ now, checks: now < at('17:35') ? [run(M, 'in_progress', null, '17:13')] : [done(M, '17:13', '17:35')], link: now < at('17:16') ? [] : [early()] })
+  const go = async more => { let now = at('17:13'); const said = []; const r = await watch({ facts: async () => facts(now), history: async () => usual([{ mins: 30, attempt: 1 }]), now: () => now, sleep: async ms => { now += ms }, say: s => said.push(s), ...more }); return { code: r.code, last: said.at(-1), took: (now - at('17:13')) / 60000 } }
+  const link = await go({ link: true }); assert.equal(link.code, 4); assert.match(link.last, /^ON THE LINK/); assert.ok(link.took < 5, String(link.took))
+  const whole = await go({}); assert.equal(whole.code, 0); assert.match(whole.last, /^LIVE/); assert.ok(whole.took >= 22, String(whole.took))
+  // a merge already live, and one with a problem, say so with the flag too
+  const said = async f => (await watch({ facts: async () => live(f), history: async () => null, link: true, now: () => at('17:34'), sleep: async () => {}, say: () => {} })).code
+  assert.equal(await said({}), 0); assert.equal(await said({ checks: [run(M, 'completed', 'failure', '17:13', '17:30')], link: [early()] }), 1)
+  assert.deepEqual(forList(['1060', '--link']), { pr: 1060, link: true, once: false, minutes: undefined })
+})
+test('an early update that was not proved put up nothing: its log is read, not taken for unread', () => {
+  assert.equal(publishedBy('the main GitHub link\tz   SHA: ' + M + '\nthe main GitHub link\tz [early-link] not proved (2 its record: no record): the link waits for main\'s own checks'), null)
+  // proved, published: the version is the one the step names
+  assert.equal(publishedBy('x\tz [early-link] the link may show it now\nx\tz   SHA: ' + M + '\nx\tz [pages-publish] published the root (main): pushed'), M)
+})
+
 test('a merge is named by its pull request or its commit, nothing else', () => {
   assert.deepEqual(forList(['1060']), { pr: 1060, once: false, minutes: undefined })
   assert.deepEqual(forList([M, '--once']), { sha: M, once: true, minutes: undefined })
