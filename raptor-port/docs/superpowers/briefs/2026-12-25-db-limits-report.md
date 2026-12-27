@@ -51,7 +51,7 @@ row's version along with a change, so Microsoft's own check of old versions is n
 3. **Saves must wait in line** and go one after another, each at most once, as the copy does it.
 4. **Closing the page while saves wait loses them** in the copy, which keeps them in memory only. Raptor's design keeps them; to be proven when it is built.
 5. **A refusal needs Raptor's own words, and the change must not stay on the screen as if it were saved.** Microsoft's words are ids and codes.
-6. **Microsoft can lock tables, a squadron's own records and single columns, not screens, buttons or rules that depend on a state** (`wp-security-cds`, `field-level-security`, read 25 Dec 26). So: members against admins at Microsoft, everything finer in Raptor. To be put to him once the one-button try is done.
+6. **Microsoft can lock tables, a squadron's own records and single columns, not screens, buttons or rules that depend on a state** (`wp-security-cds`, `field-level-security`, read 25 Dec 26). He chose one right for everybody at Microsoft, who may do what held by Raptor alone (D4643, 28 Dec 26).
 7. **Microsoft's limits,** by its own pages (25 Dec 26): 6,000 requests in 5 minutes and 52 at once for one person, and 40,000 a day with his unit's licence (D1570). One person looking for 8 hours uses 960 at 30 s, 5,760 at 5 s, 14,400 at 2 s. No limit is named for everybody together. Past a limit Microsoft says "slow down", and Raptor must wait as told.
 8. **Not in the app library yet,** by the same page: alternate keys, FetchXML, a link that may point to several tables, making or changing tables.
 

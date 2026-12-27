@@ -96,8 +96,9 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 ## Roles and permissions
 - An admin switches to the member view and back by tapping his name badge [D292, D166].
 - One place in the app answers "may this person do this?", mirroring the data model's permissions table (§11), which matches every ruling. A test fails if app and table differ. On Quals test each column - a member edits only his own row [D200, D149, D218, D1510, D1651, D1589].
-- The database's security roles are the agent's to design at the database step, not before — each table's permissions per role, row ownership set by the app, the protected columns, what stands in for a rule a role cannot hold; IT enters them, a member-only account tests them; IT's 8 Nov 26 answers (database rights theirs, who may do what the app's roles) are put to him, `[DB-SECURITY-ROLES]` [D1653].
-- Three levels: a few master admins (developers, into the database directly), admins, members; both admin levels create accounts and set rights, not IT [D1971].
+- At the database step everyone in the one Microsoft group that opens TALON gets the same full access to TALON's own data, and this gives them nothing else at Microsoft. TALON alone decides who may do what: its admins choose each person's account type, by the rules already set [D4643].
+- From the database step on nobody can edit or delete TALON's change history. He accepts that someone could change TALON's other records by opening its tables directly, not through TALON; Microsoft's own record would show who, once IT has it on for TALON's tables. The agent's readings: the agent writes that one role then, not before, IT enters it, and an account that is only a member in TALON tests TALON's own checks, `[DB-SECURITY-ROLES]` [D4643].
+- Three levels: a few master admins (developers, into the database directly), admins, members; both admin levels create accounts and set rights, not IT [D1971, D4643].
 - A master admin is never made a member while he holds the mark: refused, "Saber is a master admin — take that off first" [D2260].
 - Always "master admin", on screen and to him, never "master" alone; where a master admin may act for a squadron, so may an admin with Plan of it, both named [D2240, D2241, D2201].
 

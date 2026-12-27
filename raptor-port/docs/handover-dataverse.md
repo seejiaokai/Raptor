@@ -24,7 +24,8 @@ code early, ~~what basic access allows on the app's tables~~ (answered 19 Nov 26
 **READ ALSO (19 Nov 26) — how code apps work, from every page of Microsoft's guide and the wider web, set against our
 plan:** `docs/superpowers/specs/2026-11-19-power-apps-code-apps-research.md` (`OUTSTANDING.md` `[CODE-APPS-RESEARCH]`).
 Each call carries the person's own account, so the database's role decides what a person can do directly; your answer
-(19 Nov 26): your basic user role allows almost everything, and the app's own roles decide who may do what.
+(19 Nov 26): your basic user role allows almost everything, and the app's own roles decide who may do what. So one role for
+everybody on the app's tables is asked of you, its change history read and add only (his D4643, 28 Dec 26; the IT guide, section 4).
 
 **READ ALSO (26 Dec 26, his D4601):** what was tried on his Microsoft test account and the rule each feature is built to,
 `docs/superpowers/specs/2026-12-26-database-findings.md`; the draft guide for you, each function you switch on or set up, step by step,
@@ -156,7 +157,7 @@ Tracker's work the app is first put on his own M365 with no database — a hosti
   D297). A man who leaves flying for good is deleted: his `User` goes and his `Person` row is KEPT with the tombstone set
   (and the first day he is gone, `deletedFrom`) — invisible everywhere, his callsign free for someone new, never restored.
   Every day he already flew keeps pointing at him (the published record stays true); days from `deletedFrom` lose him.
-  So the security roles need no hard delete on `Person`; the delete is an update, and the same row must still be
+  So the app needs no hard delete on `Person` (the one role of D4643 may still allow it; the app never uses it); the delete is an update, and the same row must still be
   readable wherever a past day is drawn. An account can also be **suspended** (`enabled` false — D280, D285) and enabled
   again when he is back; one suspended by a posting out is marked so (the app enables only that one by itself).
   Callsigns are unique among the people ON the roster, not across archived or deleted rows (D286), and — with more

@@ -1,12 +1,12 @@
 # What we found out about the database
 <!-- D4601: kept up to date; a try's result, or a feature that needs something at Microsoft, changes this page in the same job. The measurements: ../briefs/2026-12-25-db-limits-report.md -->
 
-27 Dec 26. For you, and for every chat that designs a feature.
+28 Dec 26. For you, and for every chat that designs a feature.
 
 **How far to trust this:** seen once or a few times, on a Microsoft trial account, with made-up data, on practice pages or a throwaway copy of TALON. The workplace has its own rules and speed. TALON's real database part is not built.
 
 ## 1. The answer
-So far, TALON's plan works with Microsoft's database: nothing we tried was impossible, though some things work only in a certain way. Still open: people's rights at Microsoft, signing out, what your IT side allows, and what can only be tried once built.
+So far, TALON's plan works with Microsoft's database: nothing we tried was impossible, though some things work only in a certain way. Still open: signing out, what your IT side allows, and what can only be tried once built.
 
 ## 2. By feature
 
@@ -42,8 +42,12 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 - **Two moves over the same days at the same moment** took up to 5.7 seconds. With both saves naming the days in the same order, usually 1.4.
 *So when we build it (only after TALON is on the database, and on your word; D4585, D4630):* save the line together with the change, in the same save. Show the week first, the count when it comes. Count each day by its own number, which only one save can take, not by Microsoft's running number. Always save in one fixed order; that helps with or without "new".
 
-**Who may do what, and adding a new person: Works in this way.** An account that may only look was refused when it changed something. On 27 December a person Microsoft's database had never seen could read the data at the first sign-in, only by being in a Microsoft group; nobody pressed anything. That person signed in on Microsoft's own page, not through TALON's link. One button in TALON gave a person that right; to press it, a TALON admin needs an extra Microsoft right, which IT may refuse. IT says its basic right already allows almost everything.
-*So when we build it:* TALON checks every rule at every save, against the person's rights then. Microsoft can lock whole tables or single columns, not "this day is published". Keeping squadrons apart is TALON's job (D2209). A refused change leaves the screen, with TALON's own words. Licences stay with IT.
+**Who may do what, and adding a new person: Works in this way.** On 27 December someone Microsoft's database had never seen could read the data at the first sign-in, only by being in a Microsoft group; nobody pressed anything. That was on Microsoft's own page, not through TALON's link, and nothing was saved. An account that may only look was refused when it changed something. IT says its basic right already allows almost everything.
+- **Everyone gets the same access.** You decided that everyone in the Microsoft group that lets people open TALON gets full access to TALON's data, and to nothing else at Microsoft. Making someone an admin changes nothing there.
+- **Outside TALON, its rules do not hold.** Someone in that group could go to the tables without TALON, and read or change records there. That includes a paper on a group leave, which TALON shows only to its owner and the admins. You accepted this, as nothing there is sensitive. It also includes a person in the group whom no admin has approved in TALON yet. Microsoft's record would show who changed something, once IT has it switched on for TALON's tables.
+- **The change history is kept safe:** this access lets nobody edit or delete it, if IT's basic right does not reach it. IT's own admins, and anyone with the direct right below, may still be able to.
+- **The few master admins,** TALON's developers, may also go into the database directly. That is a separate right, which IT gives.
+*So when we build it (decided, D4643):* TALON alone decides who may do what; its admins choose each person's account type. TALON checks every rule at every save, against the person's rights then, and keeps squadrons apart (D2209). A refused change leaves the screen, with TALON's own words. Licences stay with IT.
 
 **Signing in and out: Works in this way.** Only Sign out in Microsoft's purple bar signed you out. After Microsoft's general sign-out page, TALON still opened without asking.
 *So when we build it:* TALON's Logout must really sign out, above all on shared PCs. The best idea, a tiny "Sign out" app, is not tried.
@@ -143,18 +147,18 @@ One account seems held to about one message a second. In small groups at a stead
 - Others' changes arrive every 30 seconds; admins may choose 5 or 2; a master admin can change this (D4548). Untouched for 30 minutes: 60 seconds. A "Show on a screen" view (D4549).
 - Photos become medium JPEGs; PDFs stay as they are (D4575).
 - Old data can be archived or deleted, old files deleted; no Undo for a delete (D4576, D4577). "Clear edit history" goes (D1752).
-- Master admins, admins, members (D1971). A person is matched once, by work email, at first sign-in (D4534).
+- Everyone in the Microsoft group that lets people open TALON gets the same full access to TALON's data. TALON alone decides who may do what. Nobody can edit or delete its change history (D4643).
+- Master admins, admins, members. Only the few master admins also go into the database directly; IT gives that right (D1971). A person is matched once, by work email, at first sign-in (D4534).
 - The purple bar is hidden for everyone (D4584), but not yet.
 - Each person chooses his bell lines, except a few that need him to act (D2200).
 - Phone alerts are Teams messages from one account named TALON: text with a link, questions answered in TALON. Each person gets their own bell lines, and a short message when a day of his squadron is published or amended. No group chat. Each person's chat is opened once and kept (D4603).
 - Every kind of notification has a fixed answer to who gets it, such as management or schedulers only; each person can mute it in Teams, or in Teams and the bell, except the few that need them to act (D4604).
 
-**Yours to decide.** Number 1 is ready for you now, and is asked in the chat. The others come later, each with an example, and with a drawing where it is about a screen.
-1. When an admin adds a new person: how that person also gets their right at Microsoft. My suggestion: members get it from the same Microsoft group that lets them open TALON, and the few admins are put in a second group. If IT refuses, only TALON checks who may do what. The part for members worked on 27 December with a brand-new person.
-2. Who may switch a kind of Teams message off for a whole squadron. My suggestion: master admins.
-3. The schedule on a wall screen all day: which account it is signed in with, who may start it, and whether it shows the published schedule or the working copy. My suggestion for the account: one that may only look.
+**Yours to decide later.** Nothing to answer now: each comes to you with an example, and with a drawing where it is about a screen.
+1. Who may switch a kind of Teams message off for a whole squadron. My suggestion: master admins.
+2. The schedule on a wall screen all day: which account it is signed in with, who may start it, and whether it shows the published schedule or the working copy. My suggestion for the account: one that may only look in TALON.
 
-**Waiting for IT:** how they take the jobs (one IT person refuses a file that cannot be looked inside), which account owns them, and its licence; whether TALON may send Teams messages; whether files are kept in TALON's database or in SharePoint (you decided that a document opens inside TALON).
+**Waiting for IT:** whether everyone in the group may have this same access to TALON's data; whether their basic right reaches TALON's change history; whether Microsoft's record of who changed what covers TALON's tables; how they take the jobs (one IT person refuses a file that cannot be looked inside), which account owns them, and its licence; whether TALON may send Teams messages; whether files are kept in TALON's database or in SharePoint (you decided that a document opens inside TALON).
 
 ## 6. Not tried
 - **Needs TALON's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
