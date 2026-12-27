@@ -85,7 +85,7 @@ const COMMANDS = {
       if (lines.findLast((l) => l.seen && l.file === f.file)?.seen !== f.v) w.s.plan([{ seen: f.v, raw: P.versionOf(f.raw), build: f.build, line: w.onLine(), name: f.name, file: f.file, copy: f.copy, session: w.session, parts: f.parts.map((p) => [p.mark, p.title]) }])
       if (!its.has(f.v)) its.set(f.v, f)
     }
-    const lines = w.s.plans(), r = w.rulings(), live = r.units.filter((u) => u.kind === 'ruling')
+    const lines = w.s.plans(), r = w.placed(), live = [...r.units.filter((u) => u.kind === 'ruling'), ...r.revived], rowsOf = (d) => live.filter((u) => u.id === d)
     // an archived row counts here too: it alone may say which ruling took its place
     const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows), changed = P.changersOf(rows)
     for (const f of its.values()) {
@@ -104,7 +104,7 @@ const COMMANDS = {
     }
     // a part's number is its place in its file, behind the files before it in the same order
     const placed = (files) => { let first = 0; return files.map((f) => { const x = { ...f, first }; first += f.of; return x }) }
-    const write = (files) => P.checkOrder({ files: placed(files), script: S.SCRIPT, rule: (d) => S.rulingLine(r, d).slice(d.length + 1), mean: (d) => r.rows(d).map(P.meaning).join('\n=== another ruling of the same number, or another version\n'), by: (d) => [...(changed.get(d) ?? [])].filter(has), dead: (d) => r.deadRows[d]?.[0] ?? null })
+    const write = (files) => P.checkOrder({ files: placed(files), script: S.SCRIPT, rule: (d) => S.rulingLine(r, d).slice(d.length + 1), where: (d) => S.whereOf(r, d), mean: (d) => rowsOf(d).map((u, _, all) => [all.length > 1 && S.standsOn(u) ? `${S.standsOn(u)}.` : '', P.meaning(u.body)].filter(Boolean).join('\n')).join('\n=== another ruling of the same number, or another version\n'), by: (d) => [...(changed.get(d) ?? [])].filter(has), dead: (d) => r.deadRows[d]?.[0] ?? null })
     const orders = P.shareOut(todo, (files) => write(files).text.length <= P.ROOM)
     for (const files of orders) {
       const o = write(files), path = w.s.put(`${FOLDER}/${o.mark}.md`, o.text), owed = Object.values(o.owed).flat().length
@@ -216,13 +216,20 @@ function riskyFiles(root) {
   const deep = (d) => { try { return readdirSync(`${root}/${d}`, { withFileTypes: true }).flatMap((f) => f.isDirectory() ? (f.name === 'node_modules' ? [] : deep(`${d}/${f.name}`)) : [`${d}/${f.name}`]) } catch { return [] } }
   return C.PLACES.flatMap(deep).filter(P.riskOf)
 }
+/** The rulings, each with where it stands. A list an older copy of the page check wrote does not say: it is read anew first, some seconds. */
+function placed({ s, root, now, refresh }) {
+  const r = S.rulings({ s, root, now })
+  if (!r.saved || r.saved.where || refresh === false) return r
+  try { S.refresh(s, root, now) } catch { return r }
+  return S.rulings({ s, root, now })
+}
 const once = (f) => { let v; return () => (v ??= [f()])[0] }
 /** One command: { code, out }. */
 export async function run(argv, where = S.realWhere()) {
   try {
     const [name, ...rest] = argv, i = rest.indexOf('--days'), o = i < 0 ? {} : { days: rest.splice(i, 2)[1] }, command = Object.hasOwn(COMMANDS, name ?? '') ? COMMANDS[name] : refuse(`commands: ${Object.keys(COMMANDS).join(', ')} (see the head of raptor-port/scripts/plan-gate.mjs)`)
     const { now, cwd, session } = where, root = S.rootOf(cwd) ?? S.rootOf(resolve(S.SCRIPT, '..')), s = S.store(where)
-    return { code: 0, out: await command({ branch: once(() => S.branchOf(root)), onLine: once(() => { try { return C.onLine(root, 'origin/main', 'HEAD') } catch { return false } }), cwd, session, now, projects: where.projects, root, s, rulings: () => S.rulings({ s, root, now }) }, { words: rest, o }) }
+    return { code: 0, out: await command({ branch: once(() => S.branchOf(root)), onLine: once(() => { try { return C.onLine(root, 'origin/main', 'HEAD') } catch { return false } }), cwd, session, now, projects: where.projects, root, s, placed: () => placed({ s, root, now, refresh: where.refresh }) }, { words: rest, o }) }
   } catch (e) { return e instanceof Refused ? { code: 2, out: `plan-gate: ${e.message}` } : { code: 1, out: `plan-gate failed: ${e.stack}` } }
 }
 
@@ -243,7 +250,7 @@ export function handed(input, where = S.realWhere()) {
     if (order && !said.words.length && !said.lines.length && lines.some((l) => l.says && l.agent === id && l.order === order.order)) return null   // it has said its word: this is about something else
     const elsewhere = said.words.filter((x) => !order?.files.some((f) => f.v === x.v) && lines.some((l) => l.seen === x.v)), words = [], problems = []
     if (order) {
-      const r = S.rulings({ s, root: S.rootOf(input.cwd) ?? S.rootOf(resolve(S.SCRIPT, '..')), now: where.now }), stated = (d) => [...r.rows(d), ...r.units.filter((u) => u.kind === 'page' && (u.body.match(/\bD\d+\b/g) ?? []).includes(d)).map((u) => u.body)]
+      const r = S.rulings({ s, root: S.rootOf(input.cwd) ?? S.rootOf(resolve(S.SCRIPT, '..')), now: where.now }), stated = (d) => [...r.rows(d), ...r.revived.filter((u) => u.id === d).map((u) => u.body), ...r.units.filter((u) => u.kind === 'page' && (u.body.match(/\bD\d+\b/g) ?? []).includes(d)).map((u) => u.body)]
       const j = P.judged({ said: { ...said, words: said.words.filter((x) => !elsewhere.includes(x)) }, order, stands: (d, quote) => P.quoteStands(stated(d), quote) })
       words.push(...j.words); problems.push(...j.problems)
     }

@@ -229,16 +229,18 @@ const saying = (row) => plain([...(row.split(' | ')[2] ?? '').matchAll(/["“]([
  *  other words it is another ruling, both kept), an item by its name, a page line by the rulings it states. */
 const keyOf = (u) => u.kind === 'ruling' || u.kind === 'dead' ? `${u.kind} ${u.id} ${saying(u.body)}` : u.kind === 'page' ? `p ${u.id} ${(u.body.match(/\bD\d+\b/g) ?? []).sort().join(' ')}` : `${u.kind} ${u.id}`
 const marks = (u) => u.kind === 'ruling' ? (u.body.match(MARKS) ?? []).length : 0
-/** `sources`: [{ path, text, at }]. The archived rows come apart, by number. */
-export function joinUnits(sources) {
-  const best = new Map()
+/** `sources`: [{ path, text, at, refs }], `refs` the branches that hold it, if that is asked. The archived rows come apart, by number, and
+ *  `deadOn` says of each, in their order, where it stands. `on(refs)` puts branches in words, or gives null for one of `main`'s own. */
+export function joinUnits(sources, on = () => null) {
+  const best = new Map(), at = new Map()
   for (const s of sources) for (const u of cutFile(s.path, s.text)) {
     const k = keyOf(u), was = best.get(k), m = marks(u)
+    if (s.refs) { if (!at.has(k)) at.set(k, new Set()); for (const r of s.refs) at.get(k).add(r) }
     if (!was || m > was.m || (m === was.m && s.at > was.at)) best.set(k, { ...u, m, at: s.at })
   }
-  const all = [...best.values()], done = new Set(all.filter((u) => u.kind === 'done').map((u) => u.id)), deadRows = {}
-  for (const u of all) if (u.kind === 'dead') (deadRows[u.id] ??= []).push(u.body)
-  return { units: all.filter((u) => u.kind === 'ruling' || u.kind === 'page' || (u.kind === 'item' && !done.has(u.id))).map(({ kind, id, body }) => ({ kind, id, body })), deadRows }
+  const all = [...best].map(([k, u]) => ({ ...u, on: /^(?:ruling|dead)$/.test(u.kind) ? on(at.get(k)) : null })), done = new Set(all.filter((u) => u.kind === 'done').map((u) => u.id)), deadRows = {}, deadOn = {}
+  for (const u of all) if (u.kind === 'dead') { (deadRows[u.id] ??= []).push(u.body); (deadOn[u.id] ??= []).push(u.on) }
+  return { units: all.filter((u) => u.kind === 'ruling' || u.kind === 'page' || (u.kind === 'item' && !done.has(u.id))).map(({ kind, id, body, on }) => ({ kind, id, body, ...(on ? { on } : {}) })), deadRows, deadOn }
 }
 /** Is this ruling the one archived under its number? One number has stood for two on two branches (11 of them, 25 Dec 26), so his
  *  words must agree: the archive may cut them short or put a title before them. A row that quotes nothing goes by its number. */
@@ -269,25 +271,27 @@ function* blobs(root, ids, size) {
 export function buildList({ root, now }) {
   const refsOf = (...more) => git(root, ['for-each-ref', '--format=%(objectname) %(committerdate:unix) %(refname)', ...more]).trim().split('\n').filter(Boolean)
   if (!refsOf('refs/remotes/origin/main').length) throw new Error('no origin/main here: the list of rulings stays as it is')
-  const refs = [...refsOf('refs/remotes/origin/main'), ...refsOf('--no-merged=refs/remotes/origin/main', 'refs/remotes/origin')].filter((r) => r && !/\/(?:HEAD|gh-pages)$/.test(r)).map((r) => { const [sha, at] = r.split(' '); return { sha, at: at * 1000 } })
-  const asks = refs.flatMap((r) => WANT.map((p) => ({ p, at: r.at, q: `${r.sha}:${p}` })))
+  const refs = [...refsOf('refs/remotes/origin/main'), ...refsOf('--no-merged=refs/remotes/origin/main', 'refs/remotes/origin')].filter((r) => r && !/\/(?:HEAD|gh-pages)$/.test(r)).map((r) => { const [sha, at, name] = r.split(' '); return { sha, at: at * 1000, name: name.replace('refs/remotes/origin/', '') } })
+  const asks = refs.flatMap((r, ref) => WANT.map((p) => ({ p, ref, at: r.at, q: `${r.sha}:${p}` })))
   const size = new Map(), files = new Map(), trees = new Map()
-  const take = (p, id, at) => { const was = files.get(id); if (!was || was.at < at) files.set(id, { path: p, at }) }
+  const keep = (all, path, id, at, refs) => { const was = all.get(id), of = was?.refs ?? new Set(); for (const r of refs) of.add(r); all.set(id, was && was.at >= at ? was : { path, at, refs: of }) }
   // git says "missing" of a path that never was and of one it has lost: what main's own folders list must be there
   const listed = new Set(git(root, ['ls-tree', '--name-only', 'refs/remotes/origin/main', '--', ...WANT]).split('\n'))
   if (asks.length) batch(root, asks.map((a) => a.q), '--batch-check').toString().trim().split('\n').forEach((l, i) => {
     const [id, type, bytes] = l.split(' ')
     if (i < WANT.length && listed.has(asks[i].p) && !/^(?:blob|tree)$/.test(type)) throw new Error('git has lost a file of main')
-    if (type === 'blob') { size.set(id, +bytes); take(asks[i].p, id, asks[i].at) }
-    if (type === 'tree') { const was = trees.get(id); if (!was || was.at < asks[i].at) trees.set(id, { path: asks[i].p, at: asks[i].at }) }
+    if (type === 'blob') { size.set(id, +bytes); keep(files, asks[i].p, id, asks[i].at, [asks[i].ref]) }
+    if (type === 'tree') keep(trees, asks[i].p, id, asks[i].at, [asks[i].ref])
   })
   for (const [id, buf] of blobs(root, [...trees.keys()], size)) {
-    const { path, at } = trees.get(id)
+    const { path, at, refs: its } = trees.get(id)
     // a tree is `<mode> <name>\0<20 bytes>`, again and again
-    for (let i = 0; i < buf.length;) { const sp = buf.indexOf(32, i), z = buf.indexOf(0, sp), name = buf.subarray(sp + 1, z).toString(); if (name.endsWith('.md')) take(`${path}/${name}`, buf.subarray(z + 1, z + 21).toString('hex'), at); i = z + 21 }
+    for (let i = 0; i < buf.length;) { const sp = buf.indexOf(32, i), z = buf.indexOf(0, sp), name = buf.subarray(sp + 1, z).toString(); if (name.endsWith('.md')) keep(files, `${path}/${name}`, buf.subarray(z + 1, z + 21).toString('hex'), at, its); i = z + 21 }
   }
   const sources = function* () { for (const [id, buf] of blobs(root, [...files.keys()], size)) yield { ...files.get(id), text: buf.toString('utf8') } }
-  return { at: now, branches: refs.length, ...joinUnits(sources()) }
+  // the first is `main`; of the others the youngest is named, and how many more there are
+  const on = (its) => { if (!its || its.has(0)) return null; const [r, ...more] = [...its].map((i) => refs[i]).sort((a, z) => z.at - a.at); return [r.name, more.length] }
+  return { at: now, branches: refs.length, where: true, ...joinUnits(sources(), on) }
 }
 /** This folder's own files, uncommitted rows too. */
 const ownFiles = (root) => WANT.flatMap((p) => p.endsWith('.md') ? [p] : (() => { try { return readdirSync(`${root}/${p}`).map((n) => `${p}/${n}`) } catch { return [] } })())
@@ -303,11 +307,24 @@ export function rulings({ s, root, now }) {
   const deadRows = { ...(saved?.deadRows ?? {}) }
   for (const [id, rows] of Object.entries(mine.deadRows)) deadRows[id] = [...new Set([...rows, ...(deadRows[id] ?? [])])]
   const units = [...mine.units, ...(saved?.units ?? []).filter((u) => !keys.has(keyOf(u)) && !(u.kind === 'item' && done.has(u.id))).map((u) => u.kind === 'page' && pages.has(u.id.split(' §')[0]) ? { ...u, here: false } : u)]
-    .filter((u) => u.kind !== 'ruling' || !archived(u, deadRows))
-  const live = new Set(units.filter((u) => u.kind === 'ruling').map((u) => u.id))
-  const about = saved ? `The list of rulings: ${saved.branches} branches, read ${Math.max(0, Math.round((now - saved.at) / 60e3))} minutes ago.` : 'There is no list of every branch yet: only this folder was searched.'
-  return { ...search(units, Object.keys(deadRows).filter((id) => !live.has(id))), deadRows, own, about, saved }
+  // A row is of this build if this folder or `main` holds it. One archived on another branch alone is in force on this build: `revived`, for the
+  // plan check, which asks what the app at hand is built to. The page check asks what his last word is, and goes on reading it as replaced.
+  const here = { ...mine.deadRows }, revived = []
+  for (const [id, rows] of Object.entries(saved?.deadRows ?? {})) here[id] = [...(here[id] ?? []), ...rows.filter((_, i) => !saved.deadOn?.[id]?.[i])]
+  const kept = units.filter((u) => {
+    if (u.kind !== 'ruling' || !archived(u, deadRows)) return true
+    if (!u.on && !archived(u, here)) revived.push({ ...u, gone: (saved.deadOn[u.id] ?? []).find(Boolean) ?? ['another branch', 0] })
+    return false
+  })
+  const live = new Set(kept.filter((u) => u.kind === 'ruling').map((u) => u.id))
+  const about = saved ? `The list of rulings: ${saved.branches} branches, read ${Math.max(0, Math.round((now - saved.at) / 60e3))} minutes ago.${saved.where ? '' : ' It does not say on which branch a ruling stands: list --refresh.'}` : 'There is no list of every branch yet: only this folder was searched.'
+  return { ...search(kept, Object.keys(deadRows).filter((id) => !live.has(id))), deadRows, revived, own, about, saved }
 }
+const more = ([name, n]) => `${name}${n ? ` and ${n} more` : ''}`
+/** Where a row that is not of this folder's build stands, or one replaced elsewhere alone, in words; '' for any other. */
+export const standsOn = (u) => u?.gone ? `Replaced on ${more(u.gone)} only: in force on this build` : u?.on ? `NOT ON THIS BUILD: its row stands on ${more(u.on)}` : ''
+/** The same of a number: nothing where one of its rows is of this build. */
+export function whereOf(r, id) { const its = [...r.units.filter((u) => u.kind === 'ruling' && u.id === id), ...r.revived.filter((u) => u.id === id)]; return its.length && its.every(standsOn) ? standsOn(its[0]) : '' }
 /** Starts the list anew behind this call when it is over `stale` old: ten minutes at a look, thirty at any other call, so that the
  *  first look of a morning does not stand on last evening's rulings. The guard never waits for it. */
 export function refreshBehind(s, root, now, how, stale = STALE) {

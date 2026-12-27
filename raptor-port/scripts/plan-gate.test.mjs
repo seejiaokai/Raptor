@@ -71,8 +71,13 @@ test('the order: its own mark on its first and its last line, each part whole, e
 })
 test('the order says what the design has it say: presses first, conditions, the ruling wins, an order that points elsewhere is held, and the app\'s own form at its end', () => {
   const { text } = written()
-  for (const x of ['**You are that helper.**', '**The presses, before what is expected.**', '**Each ruling beside the part, named and tied alike.**', 'A condition neither shows is not met by a likely guess: that is PRESS.', 'the ruling wins', 'sends its walker to another file for a scenario or an expected answer: HOLDS',
+  for (const x of ['**You are that helper.**', '**The presses, before what is expected.**', '**Each ruling beside the part, named and tied alike.**', 'A condition neither shows is not met by a likely guess: that is PRESS.', 'the ruling wins', 'sends its walker to another file for a scenario or an expected answer: HOLDS', '**Marked NOT ON THIS BUILD:** he ruled it, but the app this file is for is not built to it. What a walk expects of the app is never wrong for going against it: `APART`, saying where it stands. Where the part itself names it for an expected answer: `PRESS`, to be seen in this build. A plan that builds against it: `BREAKS`, as with any ruling.',
     'One BREAKS or PRESS makes it HOLDS. CLEARS has no conditions. Taste holds nothing.', 'FINDS: none', `node "${CMD}" near`, `C:/store/plan-orders/${V}.md`]) assert.ok(text.includes(x), x)
+})
+test('a ruling of another branch is marked in the order wherever it stands: under its name, among the nearest, beside what it changed', () => {
+  const where = (d) => ({ D4590: 'NOT ON THIS BUILD: its row stands on claude/line and 3 more', D4248: 'Replaced on claude/line only: in force on this build' })[d] ?? '', o = P.checkOrder({ files: [filed()], script: CMD, ...RULES, where })
+  assert.match(o.text, /#### D4590 \(named\)\nNOT ON THIS BUILD: its row stands on claude\/line and 3 more\.\n/); assert.match(o.text, /#### D4248 \(tied to D4590\)\nReplaced on claude\/line only: in force on this build\.\nChanged by D4590 \(NOT ON THIS BUILD: its row stands on claude\/line and 3 more\)\.\n/)
+  const near = P.checkOrder({ files: [filed({ parts: filed().parts.slice(0, 1) })], script: CMD, ...RULES, where }).text; assert.match(near, /- D4590: the rule of D4590 NOT ON THIS BUILD: its row stands on claude\/line and 3 more\n/); assert.deepEqual(o.owed, written().owed)
 })
 test('the order of a later version holds the parts to look at alone, names what was taken away or moved, and what was held before', () => {
   const all = P.partsOf(PLAN), o = written([filed({ base: { v: 'V-00000001', copy: null }, gone: ['The setup'], moved: ['The world'], before: ['Helper aaaaaaa held V-00000001: "steps 2 to 6"'], parts: [{ ...all[2], i: 2, why: 'changed', beside: beside(all[2]) }] })])
@@ -405,4 +410,12 @@ inWorld('the same file checked on two branches is two versions, each saved with 
   assert.equal(readFileSync(one.copy, 'utf8'), `Build: main\n${PLAN}`); assert.equal(one.parts.length, 4)
   g.on('claude/rights'); assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.match(await go(w, 'check', f), /W1\.md \(whole\)/); assert.notEqual(w.plans().findLast((l) => l.seen).seen, one.seen)
   w.file('W2.md', `Build: main\n${PLAN}`); assert.match(await no(w, 'check', `${w.dir}/orders/W2.md`), /names the build main[\s\S]*claude\/rights/); g.on('main'); assert.match(await go(w, 'state', `${w.dir}/orders/W2.md`), /CLEARED/)
+})
+inWorld('checked for main, a ruling that stands on another branch alone is marked, one replaced there is in force and may be quoted; checked for that branch, neither is', async (w) => {
+  const g = projectOf(w), FILE = '.claude/decisions-full/line.md', f = w.file('W1.md', '# Order\n**1. The arrow**\n- EXPECTED (D8001, D8002): grey.\n'), one = '| D8002 | 1 Dec 26 | *"keep it grey"* | **The arrow stays grey while the bell is open, whatever is pressed.** | a page |', two = '| D8001 | 2 Dec 26 | *"make it name one"* | **The arrow names a squadron while the bell is open.** Replaces D8002. | a page |'
+  g.on('main'); g.save({ [FILE]: one + '\n', 'DECISIONS-ARCHIVE.md': '' }); g.live(); g.on('claude/line', 'main'); g.save({ [FILE]: two + '\n', 'DECISIONS-ARCHIVE.md': one.replace('| **', '| **— REPLACED BY D8001.** **') + '\n' }); g.git('update-ref', 'refs/remotes/origin/claude/line', 'claude/line'); g.on('main')
+  S.refresh(S.store(w.where), w.app, w.now); const [start] = startOf(await go(w, 'check', f)), text = readFileSync(orderFile(start), 'utf8')
+  assert.match(text, /#### D8001 \(named\)\nNOT ON THIS BUILD: its row stands on claude\/line\.\n/); assert.match(text, /#### D8002 \(named\)\nReplaced on claude\/line only: in force on this build\.\nChanged by D8001 \(NOT ON THIS BUILD/)
+  works(w, A, start); assert.equal(back(w, A, 'U1 APART D8001: it stands on the other branch only', 'U1 AGREES D8002 "The arrow stays grey while the bell is open": step 1', `CLEARS ${w.plans().find((l) => l.seen).seen}`), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  g.on('claude/line'); const there = readFileSync(orderFile(startOf(await go(w, 'check', f))[0]), 'utf8'); assert.doesNotMatch(there.slice(there.indexOf('### U1')), /ON THIS BUILD|in force on this build/i); assert.match(there, /archived, so not in force: D8002/)
 })

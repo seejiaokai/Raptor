@@ -135,10 +135,11 @@ export const wholeOf = (edges) => {
 const list = (xs) => xs.length ? xs.join(', ') : 'none'
 /** The checker's whole order: { mark, text, owed }, `owed` the rulings each part owes a line for. `files`: { v, name, copy, first, of, parts:
  *  [{ i, title, text, why, beside }], base, gone, moved, before }: a part's number is its place in the file, behind the files before it (`first`).
- *  Of a ruling: `rule(id)`, its rule in a line; `mean(id)`, all it means; `by(id)`, what changed it; `dead(id)`, its row where it is archived. */
-export function checkOrder({ files, script, rule, mean, by, dead }) {
+ *  Of a ruling: `rule(id)`, its rule in a line; `mean(id)`, all it means; `by(id)`, what changed it; `dead(id)`, its row where it is archived; `where(id)`,
+ *  on which branch its row stands, in words, where that is none of this build's. */
+export function checkOrder({ files, script, rule, mean, by, dead, where = () => '' }) {
   const cmd = `node "${script}"`, shown = new Set(), owed = {}, MARK = '\u0000'
-  const ruling = (d, how) => shown.has(d) ? [] : (shown.add(d), [`#### ${d} (${how})`, ...(by(d).length ? [`Changed by ${by(d).join(', ')}.`] : []), mean(d), ''])
+  const ruling = (d, how) => shown.has(d) ? [] : (shown.add(d), [`#### ${d} (${how})`, ...(where(d) ? [`${where(d)}.`] : []), ...(by(d).length ? [`Changed by ${by(d).map((x) => where(x) ? `${x} (${where(x)})` : x).join(', ')}.`] : []), mean(d), ''])
   const partOf = (f, p) => {
     const u = `U${f.first + p.i + 1}`, b = p.beside, owes = [...b.named, ...b.tied], to = (d) => b.named.filter((n) => by(n).includes(d) || by(d).includes(n)), old = b.lost.filter(dead), none = b.lost.filter((d) => !dead(d))
     if (owes.length) owed[u] = owes
@@ -147,7 +148,7 @@ export function checkOrder({ files, script, rule, mean, by, dead }) {
       owes.length ? `**${u} owes a line for each of: ${owes.join(', ')}.** Named: ${list(b.named)}. Tied to those: ${list(b.tied)}.` : `${u} names no ruling: it owes no line.`,
       ...(old.length ? [`Named, but archived, so not in force: ${old.join(', ')}.`] : []), ...(none.length ? [`Named, but no ruling of that number is known here: ${none.join(', ')}.`] : []),
       ...b.many.map((x) => `${x.id} hangs together with ${x.ties.length} others, no line owed: ${x.ties.join(', ')}.`),
-      ...(b.found.length ? [`Nearest by words, no line owed: ${b.found.join(', ')}.`, ...b.found.filter((d) => !shown.has(d) && !shown.has(`${d}?`)).map((d) => (shown.add(`${d}?`), `- ${d}: ${rule(d)}`))] : []), '',
+      ...(b.found.length ? [`Nearest by words, no line owed: ${b.found.join(', ')}.`, ...b.found.filter((d) => !shown.has(d) && !shown.has(`${d}?`)).map((d) => (shown.add(`${d}?`), `- ${d}: ${rule(d)}${where(d) ? ` ${where(d)}` : ''}`))] : []), '',
       ...b.named.flatMap((d) => ruling(d, 'named')), ...b.tied.flatMap((d) => ruling(d, `tied to ${list(to(d))}`)),
     ]
   }
@@ -170,6 +171,7 @@ export function checkOrder({ files, script, rule, mean, by, dead }) {
     '4. **Only then the expected answer:** compare, word for word where the screen\'s words are given.',
     `5. Search once yourself (\`${cmd} near "<words>"\`) for a ruling nobody named. A ruling's whole row, his own words with it: \`${cmd} row D<n>\`.`, '',
     'Where a source the order names and a ruling differ, the ruling wins. An order that sends its walker to another file for a scenario or an expected answer: HOLDS.', '',
+    '**Marked NOT ON THIS BUILD:** he ruled it, but the app this file is for is not built to it. What a walk expects of the app is never wrong for going against it: `APART`, saying where it stands. Where the part itself names it for an expected answer: `PRESS`, to be seen in this build. A plan that builds against it: `BREAKS`, as with any ruling.', '',
     'This order is long: read it page by page to its last line, for your word counts only if your own log shows both ends of it. Each ruling stands once, under the first part it is beside.', '',
     '**Your report:** a line for each expected answer, by part and step, and at least one for every named and tied ruling of the part:',
     '`U3 AGREES D100 "<six or more of the ruling\'s words>": step 7`', '`U3 BREAKS D100 "<its words>": step 4 should read …`', '`U3 PRESS D100 "<the condition\'s words>": step 5, press … and see whether …`', '`U3 APART D100: <what it rules, and why no answer here rests on it>`',
