@@ -9555,3 +9555,535 @@ something new he will see); a short walk. The cross-squadron half waits for the 
 **Where:** the passing note (`ui/toast.ts`), Undo / Redo, Admin → Users; a note's words — filed under the coordinator's limit, not held for the database step.
 **CLOSED 27 Dec 26 (chat 614), built with pull request 826 by his D4636:** his own Undo’s note stands and the page’s "changed while it was open" note is not said over it; where something typed or picked was lost, the Undo’s note adds "Your unsaved change to Ranger’s row was lost." (`src/ui/users-undo-note-stands.test.tsx`). The "To do" above, both notes joined on one line, was not built.
 
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([SIGNOUT-JOIN-UNPROVEN]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [SIGNOUT-JOIN-UNPROVEN] Five unproven points on this branch's sign-out join, to prove or disprove by test (chat 425's held review, 16 Dec 26; taken by chat 420) — OPEN
+
+**What:** a fresh Fable's read of the sign-out join on `claude/msq-s1-guard-340` (chat 425's held reviews under his D4128; report `D:/raptor-work/425/r1-report.md` §Unproven claims) left five points unproven: U1 (would be medium) the held sign-in has no way out while a text save keeps failing, and a page that starts with a failed save holds every sign-in for good; U2 the card signs a person in by itself from the name and password kept in memory when the hold ends, however long ago he pressed; U3 "Saved. Press Sign in again." shows while the document warning still holds him, each press wiping his password; U4 an unknown name with any password counts as another person (a built cell, `logout-cells.test.ts` — maybe his question, not a fault); U5 sign-out's `flushSaves` has no time limit for a store that never answers. **To do:** Astra writes one test per point asserting the right behaviour, app untouched (the order: `D:/raptor-work/420/astra/order-G.md`); the host runs them; each that fails is a finding — sign-in is high risk, so a fresh Fable finds its cause and Astra writes the fix (D4128, D3991); tell chat 425 which hold. Also from chat 425, done in round 15's step 2 order: the Approvals landing tests' lost discrimination (`D:/raptor-work/425/r4-report.md`).
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([D4127-WORDS-RIPPLE]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [D4127-WORDS-RIPPLE] The documents that still say a fresh Fable reviews the app's words (his D4127, 16 Dec 26, chat 417) — OPEN
+
+**What:** his D4127 narrows D2441 for the Model B trial: Astra, not Fable, reviews and adjusts the words people read in the app, following the app's wording for the same kind of line or writing its own where none exists, a fresh Fable standing in only when Astra is out of allowance. The How we work page states it (chat 417). These still state D2441 alone and need a pointer or a restated line, each change read as any working-guide change is (Astra first, a fresh Opus second, never the writer — Astra writes the lines under D4037, so a fresh Fable takes Astra's seat as reader): `.claude/rules/ui-design.md` (its short form, item 2), `raptor-port/CLAUDE.md` (its MODELS line), `AGENTS.md`, `raptor-port/docs/codex-guide.md`, `raptor-port/docs/design-practices.md`, `raptor-port/docs/bug-check-order.md`, `raptor-port/docs/guide-full.md`, and the scheduler page's line citing D2441 (search each for "D2441" and for "Fable" beside "words"). A working-guide change merges only on his "merge live". **Until it is done:** the How we work page wins (it is the newer ruling, D90).
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([LW-DRAG-UNDO-DROPS-WORDS]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [LW-DRAG-UNDO-DROPS-WORDS] An applied Undo drops typed words and a turned till over a bid without asking (filed 17 Dec 26, chat 455 — round 15's third-round designer, N1) — OPEN
+
+**20 Dec 26, chat 485: BUILT on `claude/msq-guard-485`, not live, not yet read or walked** — Undo and Redo count the typed words; another period, a new period and Logout save them first. Still to build: Open for bidding (D4274), and what a refused save does at a close (his to answer: the CHAT 485 line of `HANDOFF.md`, point 1).
+
+**His go, 20 Dec 26 (chat 485's opening message):** it joins round 15's fix round 4, built after that round's stage 1b; a fresh Fable plans it, Astra builds it.
+
+**What:** on the Leave War, a drag over a man's days that hold a bid (Ranger, LL on Mon 20 Jul, remark "Old"); in the drag window type "Family trip" and turn the till tick — two boxes changed; then press the top bar's Undo of an unrelated step. Nothing asks "Discard what you typed?", the window closes and both are gone: the bid keeps "Old", its till unchanged, "Family trip" saved nowhere. The window tells the guard it holds 0 boxes, because a door that closes it keeps the words on the bids (`SelectSheet.tsx`, the Discard count) — but an applied Undo or Redo, a change of period and a change of the open dates cannot keep them (writing after a restore is forbidden, G1-4's F2), so the count is wrong for exactly those exits. Reads against D3413 and D3613 (two boxes changed are never lost silently). Older than round 15's third fix round, which leaves the count as it is. Reproduced by the host on the second fix round's code: the probe and its output, `raptor-port/docs/superpowers/briefs/2026-12-17-n1-undo-drops-drag-words/`. **To do (the designer's shape, for the plan):** the window hands the guard a second count, "what an exit that cannot keep would lose", and the Undo's and the period switch's question read that one; its own roll-call of every exit that cannot keep (`raptor-port/docs/superpowers/plans/2026-12-17-lw-round15-fixround3-plan.md` §1, the exits table's last row); red first; after [LW-UNDO-LANDING-GAPS] closes, or as its own round on this branch if he says so. High risk (saved data, the guard).
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([REDO-OVER-NEWER-WORK]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [REDO-OVER-NEWER-WORK] A Redo goes over newer work of his, on one squadron (filed 26 Dec 26, chat 599: seats A and E of the read of the Undo redesign) — OPEN
+
+**27 Dec 26 (chat 603):** Its faults 1 to 3 are closed by the Undo of D4590, built and joined, not live: a new change on a squadron ends Redo there. The full check is still owed.
+
+**None is new: each was so before the redesign of 26 Dec 26, one squadron is enough, and each can be met today.** Tests kept in `D:/raptor-work/599/read17/A/tests/` and `E/tests/` (to be copied with the first of these jobs).
+1. **A Leave War period is lost (saved data).** Saber (master admin), Leave War: "+ New period" 1 Jan to 30 Jun 28, Create, Undo; "+ New period" 1 Apr to 30 Sep 28, Create; Redo. Both stand, which the app's own window refuses ("already covered by…"); after a reload only the first is there, the one he made last and kept is gone. No restore rule asks about overlapping periods. Test `find3.test.ts`, first case.
+2. **A man's Duty goes off a published day's working copy.** Edit Schedule: Monday's day note typed twice, Undo; a Duty filed for Ranger (142's member) on that Monday; sign and publish; Redo. The note comes back and Ranger's row is gone, shown as a removal waiting to be published. The step holds the whole day as it stood before. Right change by the reader: publishing a day ends the Redo of every undone step that holds that day's content (`undo/timeline.ts abandonForkedRedo`). Test `find2.test.ts`.
+3. **Two every-weekday flying rules for one weekday from one date,** made the same way (`state/undo-wire.ts aboutOf` does not know the rule). Test `find3.test.ts`, second case.
+4. **Small:** as the very first change in a store never saved to, a Save that changes nothing ("US" typed over "us") makes an Undo step of every demo sign-in (`asRead`, its last line). Test `virgin.test.ts`.
+**Place:** with the Undo across squadrons, D4590 ([UNDO-REFRESH-ANSWERS]): its second rule, something new ends Redo there and a publish ends the Redo of that day's changes, should cure 1, 2 and 3 (to be proved by their tests); item 1 loses saved work, so it goes first if that waits. High risk (saved data).
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([R15-QUESTIONS-13-15]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [R15-QUESTIONS-13-15] Three questions for him, being drawn (filed 23 Dec 26, chat 530) — OPEN, his answers
+
+**Question 13 is ANSWERED (23 Dec 26, his yes to the Save page): A, "Discard" drops the remark too (D4480); built with the Save button, [LW-DRAG-LISTS-LEAVE].**
+
+None holds the build. Each is pressed in the running app before it is put to him.
+- **13, "Discard" in the Leave War's drag window.** Saber (142's admin) drags Ranger's (142's member) waiting LL, changes the remark "Trip" to "Family" and fills two boxes that would be lost, presses ✕, then "Discard". Today the two boxes are dropped but "Family" is saved over "Trip". A (recommended): "Discard" drops the remark too. B: as today, saved because closing this window saves it. D3349, D4240 and D1339 bear on it; the new day window ([LW-DRAG-LISTS-LEAVE]) follows the answer.
+- **14, Escape in Traffic, on the schedule.** Saber (142's admin) starts changing a line and presses Escape. Today the window closes and the half-typed words stay on the schedule; the board's time boxes put the old time back (D1011). A (recommended): the first Escape puts the old line back, a second closes the window. B: as today. The window's other faults: [TRAFFIC-WIN-LEADS].
+- **15, a window moved to where "Not saved" then appears.** Saber (142's admin) has dragged "Changes" to the top of the screen; later a save fails and the band appears under that window, its words hidden. A window never moved goes down by itself; one a person moved keeps its place (D1523). A (recommended): it moves down too, and may be moved again. B: it keeps its place.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([LW-R15-INPUTS-ESC-TAB]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [LW-R15-INPUTS-ESC-TAB] Two older faults on the Inputs side the six reads found, taken with round 15's Escape redesign (filed 22 Dec 26, chat 530; chat 515 asked us to take both once the branches are joined)
+(a) `ui/InputWindow.tsx`: "Close it and lose them?" does not hold Tab, being drawn by hand and not with `AskCard`. (b) `ui/InputsPage.tsx`: the list's dates pop-up keeps its own Escape listener, so with the squadron list or the Calendar opened over it by keyboard, Escape closes the older one (D2112, D4258). Rows 4 and 11 of `raptor-port/docs/superpowers/briefs/2026-12-22-lw-round15-six-reads-findings.md`; failing tests in `D:/raptor-work/530/host-tests/` (zz-host-s/f-tab, zz-host-o2/a, T3). Chat 515's D4360 job also edits (b)'s part of that file: whoever is second takes the other's version first.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([LW-SELDAYS-AFTER-HOME]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [LW-SELDAYS-AFTER-HOME] "Selected days" for a 149 man stays open over 142's war after a lowered right sends him home (filed 9 Dec 26, chat 325 — the security read of G1's fix round 4, side observation) — OPEN
+
+**What:** older than G1. Hunter on 149 (his Plan) opens "Selected days" on a 149 man (Kes); another admin lowers his Plan of 149
+to View; the app takes him home to 142 — the war becomes 142's, but the panel for Kes stays open over it, showing Kes's figures
+and every action for one more moment. Nothing can be written ("Nothing could be written. Those cells are already holding leave
+or a medical."), so nothing lands in the wrong squadron.
+**To do:** whether the panel closes when the war changes squadron is a question for the war-swap design; red first once settled.
+**Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1e-read-security.md` (its section 5, side observation;
+proof `sec5-held-war`); the evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10 (b).
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MSQ-B1-CENSUS]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MSQ-B1-CENSUS] What is left before the multi-squadron build (pull request 826) goes live — the census of 26 Dec 26 (chat 603), sorted by his finish line (D4612, D4613) — OPEN
+
+**What:** every open item of this build held against the code, by three fresh Opus readers, one area each; the host checked what is marked to fix first: `raptor-port/docs/superpowers/briefs/2026-12-26-msq-census-603.md` (what comes before, what waits until after, what nobody can meet today, which items are finished). It takes the place of the census of 5 Dec 26 (`raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-census.md`), whose pieces are all built and joined but Admin → Users' step U7, the number's two flashes and the guard rail's steps for a moved man.
+**The one full check, prepared 27 Dec 26 (chat 603):** `raptor-port/docs/superpowers/briefs/2026-12-27-msq-full-check-walk-plan.md` (46 scenarios of two blind lists, 18 parts; §8 what the host presses first; §9 the place for 965's promises), `…-walker-brief.md`, `…-reader-brief.md`. **(1) and (2) BUILT and joined 27 Dec 26 (chat 603), the full check still owed.** **Before "merge live":** (1) the Undo of D4590 with its notes ([UNDO-REFRESH-ANSWERS] 2, [REDO-OVER-NEWER-WORK] 1 to 3); (2) on Inputs, SANS, with another squadron picked, the day window signs a filing "someone no longer listed for Merlin" though Saber filed it: `ui/sanscal-model.ts` hands `placedLine` the picked squadron's people only, so look the filer up in the whole roster, a failing test first; (3) nothing: "Your access is suspended" shown to an admin in good standing was the test tool, not the app ([R15-LAST-WALKS-FINDS] 8); (4) `main` brought in after the other chats' merges; (5) the one full check, one round of fixes, one short check; (6) his look.
+**Joined 26 Dec 26:** `claude/msq-b1-screens-135` moved forward to `claude/msq-older-599`, which holds every section's branch; GitHub's whole check green on it at `8f70903c3d` (one unsteady test, `e2e/leavewar.spec.ts` "the box whose number changed flashes, once", passed on its second run).
+**To do:** strike each piece as it lands; the finished items the census names leave for the archive at the merge; its "after" list is shown to him before his "merge live" (D4612).
+**Where:** the batch branch `claude/msq-b1-screens-135`; work on `claude/msq-older-599`.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([NEW-SQN-NUMBER-TEXT]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [NEW-SQN-NUMBER-TEXT] "+ New squadron" takes any text as the squadron's number (5 Dec 26, seen at chat A282's walk; not checked on an earlier build) — OPEN; his D3330 (5 Dec 26): letters and digits only, at most five — to build
+**27 Dec 26 (chat 614): built with pull request 826.** At the door, in the box and at the first set-up a number is letters and digits, five at most; a longer one is kept in the box and refused at Save, "Type the squadron number — letters and digits, at most 5" (`sqn-number-five.test.ts`). Left: a space typed before it is taken off, not refused; renaming and removing a squadron are [SQN-PLACE-MANAGE]’s.
+
+**What:** on Admin → Squadrons, "+ New squadron" saved "ABCDEFGH1234" as a squadron's number with no note; that text is then what the top bar, every badge and every bell number show. His D2308 says the form asks "the squadron's number" and no ruling says what a number may be. **His question, not put:** digits only, and how many? **Evidence:** the same sheet §11, picture `judge/judge-C47d/23-C47j-twelve.png`.
+**Where:** `state/units.ts`, `state/units-model.ts`, the Squadrons panel.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([PLAN-PRESS-SILENT]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [PLAN-PRESS-SILENT] A Plan press that saves nothing and says nothing (5 Dec 26, chat A283's walker C) — OPEN
+
+**What:** Kestrel, made 150's first admin by "+ New squadron" (so a Plan holder of 150), pressed Plan for Hunter on 150's Users and Save: no "Saved", no refusal note, nothing changed. A Plan holder never passes Plan on (D2211), so the refusal may be right — but a press that does nothing must say why. **To do:** reproduce; the refusal's words drawn first if new (D1625). **Evidence:** the walker's report, `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4-reports/walk-c-report.md` (no picture of that press).
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([ACCT-TOLD-OTHER-LINES]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [ACCT-TOLD-OTHER-LINES] The app's "tell him" pass may carry an unchecked bell line past the save check (27 Nov 26, found building Admin → Users' step U2 Pass B; filed by chat 205 on chat 206's word) — OPEN
+**What:** the commit gate checks an `account.told` command (the app's pass that writes a man's own account lines, and the move-day lines) only through `acctLineViolation`, and only where the command carries an `acct` line; the system actor is asked nothing else. So a lone forged line of another kind riding an `account.told` command went through — the U2 Pass B builder showed it on the commit before e042c5d58 for the new squadron-Plan line (`sqplan`), now closed by `planLineViolation`. Whether any other line kind (an admin's line, a posting's, an input's) can ride `account.told` alone has not been checked.
+**To do:** the security reader of U2's code read (or the next security read of the gate) writes a failing test per line kind ridden on a bare `account.told`; any that goes through is refused by name at the gate, red first. Nothing a person can do on screen today makes such a command — it needs a forged write, so it matters at the database step's shared store.
+**Where:** `state/perms.ts` (the commit gate), the bell's lines; People & accounts.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([SIGNIN-ADMIN-TOLD]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [SIGNIN-ADMIN-TOLD] A man given a new sign-in as an admin is told on his bell (29 Nov 26, his D2952, answering question 2 of chat A217's night — from round 8's read, the fresh Fable reader's finding 5) — OPEN
+
+**26 Dec 26 (chat 599), on `claude/msq-older-599`: the brand-new man is built (D3328)**, by "+ Add a person" and by a request approved as a new person. Nothing of this item is left to build but its close at the merge.
+**His D3328 (5 Dec 26, questions 97–98):** a brand-new man given an admin sign-in in one step is told too; a line he read stays when the sign-in is undone.
+
+**What:** Kestrel (149's admin) gives Osprey (149's member), already on the roster, a new sign-in as an admin (Add a sign-in, or Approve a request linking him) — today his bell says nothing; a Role change says "Made an admin · Kestrel" (D2251). His ruling: he is told the same. "+ New squadron"'s first admin keeps its own lines.
+**To do:** after U2's fix round 12: the writers (`state/accounts.ts addAccount`, the Approve doors) write the line, and the commit gate owes it (`state/perms.ts madeHere`, `acctLineViolation`), together, red first; the round-8 proof `a217/u2fix8read/fable/zz-fable-proof-5` (the two presses) turned to expect the line; the words are the existing line's, so no new drawing (D1625: nothing new a person sees).
+**Where:** People & accounts — Admin → Users, the bell.
+**5 Dec 26 (chat A282's night) — BUILT, red first, on `claude/msq-b1-rest-282` (`d8f6339f2`, `aa102a792`); its FULL check closed the same night, no fault found (the sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`); waits for the branch to join the batch:** the writer and the commit gate share one body (`state/acctlines.ts newSignInWas`); the line is the Role change's own, "Made an admin of 149 · Kestrel"; `src/state/msq-signin-admin-told.test.ts` (23), the R8-5 pin re-pointed. The builder's report, with every door and twin path: `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-joba-build-report.md`. **For him (parked, not built):** a brand-new man added as an admin in one step is still told nothing — his words say "already on the roster"; a line he has read is not answered when the sign-in is undone; his words quote "Made an admin · <who>", the app's line reads "Made an admin of 149 · Kestrel".
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([SAVEFAIL-SWITCH-SIGNIN]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [SAVEFAIL-SWITCH-SIGNIN] The ?savefail test switch no longer gets past sign-in (27 Nov 26, found by chat 204's drawing helper; filed by chat 206) — OPEN
+
+**His D3328 (5 Dec 26, question 106):** as built by chat A282 — "Not saved" shows only after a change.
+**What:** with ?savefail on, sign-in waits for a save that never lands, so he cannot use the switch to see the "Not saved" band on his iPhone (D1666). Likely cause: a sign-in waits for the last person's pending save (D2205). `raptor-port/scripts/handpass/mgb-savefail.mjs` assumes the switch still works.
+**To do:** reproduce red first; let the test switch fail only saves made after sign-in, or sign-in not wait on a switched-off save; check the walk script.
+**Where:** the save layer and sign-in; with the multi-squadron batch's fixes.
+**5 Dec 26 (chat A282's night) — BUILT, red first, on `claude/msq-b1-rest-282` (`ca493c785`); its check closed the same night, no fault found (the same sheet); waits for the branch to join the batch. The cause was not the one written above:** on a browser that had never opened the app, the app's own first write was refused by the switch before anyone signed in, and the sign-in then waited on it for good; a browser that had opened the app before was not caught. Now the switch refuses a person's saves, never the app's own start (`storage/boot.ts armSaveFail`; `src/savefail-signin.test.tsx`, `src/storage/savefail-arm.test.ts`); without the switch nothing changes. The walk script `mgb-savefail.mjs` corrected, not run. **For him (parked):** after a refused change, signing out and in again on the same page still waits for good under the switch — the app's true behaviour for a failed save; opening the link afresh starts clean.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([GH-PAGES-PREVIEW-DOCS]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [GH-PAGES-PREVIEW-DOCS] A preview on GitHub Pages — the documents and the steps (27 Nov 26, chat 206, his D2832) — OPEN
+**What:** his D2832 lets a preview for his look be published on GitHub Pages (public, one site, each preview replacing the last); the live app stays on Vercel. `.github/workflows/deploy.yml`'s head and `raptor-port/docs/gates-and-deploy.md` still say there is no GitHub Pages site (D343).
+**To do:** correct both, and write in gates-and-deploy.md how a preview is published there (built with the site's sub-path, pushed to the `gh-pages` branch, Pages set to serve it) as first done for pull request 857; his D2839 makes it the usual preview link, so `.claude/rules/shipping.md`'s link steps change too (a rule file — his "merge live").
+**Where:** `.github/workflows/deploy.yml` (merges only on his "merge live"), `raptor-port/docs/gates-and-deploy.md`.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([ROW-STALE-PICK-UNDER-RAISE]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [ROW-STALE-PICK-UNDER-RAISE] An open row saves a pick made before another admin raised the same right (29 Nov 26, chat 222 — U2 Pass A's report, "unclear" 2, never filed) — OPEN, a question for him later
+**What:** Kestrel (149's admin) opens Mako's row (150's admin, View of 149, found by search) and picks None; Saber (master admin) then raises Mako's View of 149 to Plan; nothing on Kestrel's screen is redrawn; Kestrel presses Save: "Saved", and Mako's Plan of 149 is gone. By D2626 Kestrel, 149's own admin, may end Plan of 149, so the door is right; the open question is whether the row's guard ("…row changed while it was open, so nothing was saved. Open it again.", D2730 Q13) should stop a pick he made before the line changed. Chat 205's outside security pin S3 (`side-session-notes/local_eeb07289-…/s2-chat205/fixread10/security/zz-security-proof-1.test.tsx`) still asserts the pre-D2626 rule and fails by design since U2 Pass A `b7c49ac3d` (re-run by chat 222 on 9ee2f6dfc: passes; b7c49ac3d onwards: fails); U2's `rejudge3` was re-pointed to "saved". Reached only when another person's change arrives with nothing redrawn (the database step).
+**To do:** put to him when he asks for the backlog's questions (D994), with a picture and the worked example; on his answer, re-point or retire S3 and, if the guard is to stop it, build it red first.
+**Where:** People & accounts, Admin → Users' open row; `ui/UsersPanel.tsx` (the row's judge), `state/accounts.ts saveAccess`.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MSQ-S2-U6-CARDS]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users — **round 4 answered 5 Dec 26: D3304 (85, as built), D3226 (88, as built); D3305 (86: Filter ticks that hide everyone in a group pressed from another Admin page go) TO BUILD; D3225 (87) on [ASKCARD-TAP-OUTSIDE]** (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
+
+**What he ruled** (questions page v13, "all as recommended"): 84 A (D3166), 78 A (D3167, as built), 77 A (D3168, as
+built), 82 A (D3169), 83 A (D3170, as built); and on his "Go" (D3222) two builder's calls.
+**To build**, on a branch cut from S2 `claude/msq-s2-users-685735`, with [PO-NEED-OUTCOME] beside it, one bug check for
+the lot sized by the bug-check order (postings are saved records):
+1. **D3166 — each other squadron's list laid out as its own page:** opened, People · n, then Outgoing · n over men
+   leaving on a date to come (the tag his own page draws, "posting out <date>"), then Incoming · n over men joining
+   (keeping "posting in <date>"); a list with nobody moving stays one list. The fold's heading unchanged (D3128).
+   Desktop and phone, as drawn (`raptor-port/docs/mock/2026-12-03-msq-s2-u6-cards2/c84-a-d.png`, `c84-a-p.png`);
+   the drawing check run against them. Fix what D3128 left (D201): code comments, `ui-contracts.md` on the fold.
+2. **D3169 — the jumps on the other Admin pages:** all four always pressable; a press opens Users at that group with
+   the search cleared (`c82-other-d.png`).
+3. **D3222 — the builder's calls:** after picking another squadron the lit jump follows what is in view, and look at
+   opening the picked squadron's Users at its top (shown to him either way); a row opened half under the search slides
+   just enough to show the man's name, on PC and phone (`c81-other-d.png`).
+4. **Nothing to build** for D3167, D3168, D3170 — as built; their tests stay.
+**BUILT 4 Dec 26 (chat 242)** on `claude/msq-s2-u6c-242` (the cards on `…-cards`, tip `0bdc8121a`, merged in): 1–3 red first (`src/ui/msq-s2-u6c-cards.test.tsx`, 13; two browser cases); card 84 drawing check 0 differences over 2px (`docs/mock/2026-12-04-msq-s2-u6c-build/c84-side-*.png`); builder's call: a picked squadron opens Users at its top with People lit (`c75-build-d.png`, to show him). **Left: the FULL check with [PO-NEED-OUTCOME]** — walk, reads, his look (the HANDOFF block of `claude/msq-s2-u6c-242`).
+**FULL check (chats 244–248, 4–5 Dec 26):** walked, four reads in, every finding fixed red first and re-walked (evidence
+sheet `raptor-port/docs/handpass/2026-12-04-msq-s2-u6c.md` §9, §15). **Filed from Fable's read (notes, not faults):**
+(N1) add to `postout-outcomes.test.ts` three cases — a SANS posting that ran, changed ON its date to Overseas Sqn (tick
+lifted, archived) and to Delete (gone); an Overseas Sqn ahead changed to SANS today — and to `postout-takeback.test.ts` the
+bell-line twin (the "now SANS" line taken back on a change to Overseas Sqn): the code is right (Fable's proof 3 passed),
+the turned tests stopped saying so — DONE 5 Dec 26, the commit "Chat 248 night: Fable's N1 and N2" (all four cases
+passed first time); (N2) a squadron picked by hand within the six seconds a bell landing's ring stays on
+does not open at its top (`UsersPanel.tsx`, the pick effect's `|| ringPid`) — test the landing that came WITH the pick
+(the ring's `seq` new on this draw), not the ring being on — DONE 5 Dec 26, the same commit (seen failing first,
+`msq-s2-u6c-cards.test.tsx` "Fable N2"). **Left:** the second round's narrow read if not named done in
+§14/§15, the merge into S2 and the batch, SHOW HIM to him with pictures.
+**Round 4's D3305 BUILT 4 Dec 26 (chat 253; its check closed by chat 270)** on `claude/msq-s2-u6d-252`: a jump from
+another Admin page lets go of the Filter's ticks that hide everyone in its group, red first; walked (jumps-walk 26/0,
+gaps-jumps G1–G7). Evidence: `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`. **Still open, his look:** the reading R2.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([PO-NEED-OUTCOME]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [PO-NEED-OUTCOME] No posting out with nothing picked (his D4439, in place of D3164 of 3 Dec 26, chat 238, which replaced D303) — OPEN
+
+**What he ruled:** a man cannot be posted out with no choice picked. Nobody uses the app yet, so the stopgap "off the
+manpower, nothing else" (how a move to another squadron was recorded) goes; a move waits for "Transfer to Sqn".
+**To build** (with the U6 card answers, on the branch cut from S2; Opus builds — postings are saved records, so the
+check is sized by the bug-check order with that in mind):
+1. Every Post out sheet keeps one choice lit, but where a picked SANS stops being offered (D4439: none lit, "Post out" dim) — it opens on Overseas Sqn as now; tapping the lit chip does nothing (the
+   Leave War's sheet, Admin → Users' Post out, the one-day sheet, the drag window).
+2. The posting writer refuses a posting with no outcome, whichever door it comes by (the backstop; a failing test first).
+3. Code comments, test names and words that describe the no-choice posting as live corrected; the paths that only serve
+   it (a posted-out man left on the roster with no outcome, his count and tag) removed or left guarded — the builder's
+   call, said in the report. Check whether the bell's "off the manpower" line (D1696) is only this posting's.
+4. Postings already stored with no outcome are practice data — not fixed (D56).
+**Where it is marked:** `raptor-port/docs/ui-contracts.md` (the Post out sheet's chips; the day a posting lands),
+`raptor-port/docs/data-model.md` (`poOutcome`), the People & accounts and Leave War pages.
+**BUILT 4 Dec 26 (chat 242)** on `claude/msq-s2-u6c-242`: 1 the lit chip sends nothing (OutcomeChips); 2 `sync.ts postOutProblem` refuses any outcome but the three, every door (red first: `leavewar/ui/po-need-outcome.test.tsx`, two cases of `postout-outcomes.test.ts`); 3 builder's call: the paths that read a posting stored with none are left as they are (practice data, D56) — the "off the manpower" bell line (D1696) serves only such a posting; 70 older test cases brought in line, none weakened (`docs/superpowers/briefs/2026-12-04-po-need-outcome-tests-report.md`); the new refusal "Pick Overseas Sqn, Delete or SANS first." read by a fresh Fable, unchanged — its cold read owed (the walk). **Left: the FULL check** with [MSQ-S2-U6-CARDS].
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([ASKCARD-TAP-OUTSIDE]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [ASKCARD-TAP-OUTSIDE] Does a question card close on a tap elsewhere in its sheet? **ANSWERED 5 Dec 26, his D3225: yes — to build** (a click or tap off the card closes it as its Cancel; a tap that lands on another control presses nothing — the agent's reading, told him at the build). (4 Dec 26, chat 244's walk — walker D; reproduced by chat 246) — OPEN, a question for him
+
+**What:** "Delete X?" hanging from the Delete chip stays up when the sheet beside it is tapped; it goes by Cancel,
+Escape, another chip, or a tap outside the whole sheet (which closes both). Every question card in the app (D1626–D1628)
+works so, `main` too. The project's "a click-open popup closes on a click outside it" may or may not cover a question.
+**To do:** put to him with pictures (`docs/img/handpass/2026-12-04-msq-s2-u6c/d/D1-13…D1-16`), recommendation first.
+**BUILT 4 Dec 26 (chats 253–266; its check closed by chat 270; the sixth read's fix by chat 272)** on `claude/msq-s2-u6d-252`, code tip `327af2e35`: every
+question card closes on a press off it as its Cancel, the press reaching nothing else (`ui/AskCard.tsx useOffCard`),
+reshaped by chat 266 after three rounds of reads (plan `raptor-port/docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md`).
+Evidence: `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`. **ANSWERED 4 Dec 26, "All as recommended" (chat 275): R1 as built (D3286), F37 a small fix (D3287 — built `e202bbe45`, re-walked; the read's two gaps fixed `212d2c777`), the second finger left as built (D3288). The re-walk of `212d2c777` DONE by chat 276 (4 Dec 26, the sheet's §9: two new cases, each failing on the build before; every earlier walk of the press-off code again, nothing new failing), then pushed into S2 and the batch. The two fixes READ on his word (D3291, "Yes R4", 4 Dec 26) by GPT-6 Astra and a fresh Opus, each blind — no fault in either (the sheet's §14; reports `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6d-r4-read-*`); the held window's Save given its test. LEFT: his look with the batch, and one reading both readers leave to him, **R-A — ANSWERED 4 Dec 26, his D3292, "Ok A": keep as built — a press on one of the four blocking questions in front of any question card is that question's, one press; nothing to build.** As it was put — his F37 words (D3287) name the input window's "Close it and lose them?" and its OIL question; as built, a press on any of the four blocking questions (OIL, upchit summary, medical clash, document ask), wherever opened, passes a card standing behind it, the card closed as its Cancel; a press on the question's dark surround closes both; other screens that can stand in front of a card (the document viewer, the day's OIL list, a window opened by the keyboard) keep D3286's plain rule. Put to him through the coordinator with pictures (`raptor-port/docs/img/handpass/2026-12-05-msq-s2-u6d/look-276/`); nothing built on it until he answers. Filed from the read, not fixed: three tidiness notes (the blocking-question mark is a styling class that now carries behaviour — a named marker would say so; the new constant's comment names only the input window's questions; `inpwin-f37read-opus-2` and `-3` carry another file's header comment), and one line outside the brief, not reproduced by the host: with "Delete this input?" up in the opened day, the Delete key on an upchit's line moves that card to hang from the upchit's line. As it was put to him:** the reading R1 with F37 (the OIL
+question under the ✕ card takes two presses), a second finger dragging a sheet's or window's handle while the first rests on
+the card, A38i (a text box pressed off a card needs a second press to type) — the sheet's §15, put to him 4 Dec 26 on
+https://claude.ai/artifact/37NxMcnnNkBTJmc8wbczYs. **The sixth read's fault — FIXED 4 Dec 26 (chat 272, Fable), `327af2e35`:** the re-read of `726729628`'s two
+one-line fixes (his "270 yes") found, by both readers, that the let-go listener lost its "primary only" test — a later
+second finger given the raising press's old pointer number renews its let-go and a new tap is eaten (the card left up,
+nothing pressed or saved). Fixed red first, with its two sibling doors: the let-go is stamped once, by the press's own
+primary pointer (the readers' tests `src/ui/askcard-twofix-{astra,opus}.test.tsx`, the fixer's
+`askcard-letgo-once.test.tsx`); re-walked on `D:/wt/u6d-dist-327af2e35` (the sheet's §9). **The fix was read on his word (D3290, 4 Dec 26, chat 275): sound, both readers; off the reads-owed list.** Reports `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6d-twofix-read-*`. **Tidiness, filed not fixed (the plan's §9):** a page-wide press tracker in the
+card's file beside `ui/lastpress.ts`'s; two variables named `lastPress`.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([USERS-SWITCH-CLEARS-FILTER]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [USERS-SWITCH-CLEARS-FILTER] Admin → Users: switching squadron clears the Filter's ticks and the search box (his D3293, 4 Dec 26, chat 276)
+**What it is:** today a master admin (or an admin with access to another squadron) who has Filter ticks on, or words in the
+search box, on Admin → Users and switches squadron with the picker at the top left sees the squadron picked with the
+same ticks and search still on ("Filter · 1" lit, the list already narrowed) — the builder's choice when the Squadron
+ticks were retired (D2654; the test `raptor-port/src/ui/msq-users-filter.test.tsx`, its case (j), holds it). His D3293:
+the pick clears both, the squadron picked opening with its whole list — "it's a new page". **To do, in order:** draw it
+for him before and after on the real app, a phone and a desktop (D1625, D853); then build red first (that test's case
+(j) turned round; the Filter's model `raptor-port/src/ui/usersfilter-model.ts`, the page `src/ui/UsersPanel.tsx`), its
+bug check sized as a control's changed behaviour. **Open reading, to put to him with the drawing:** only Admin → Users'
+own Filter and search — no other page's filter (the row's READING, OPEN). **Not changed by it:** the jump buttons inside
+one squadron (D3305, D3289) and a bell tap (D3007). **Where:** the multi-squadron batch (`claude/msq-b1-screens-135`), a
+fresh chat's, on a branch from it; the People & accounts page's line for it is one clause on the filter's line, as
+written on the batch's page (the coordinator lifted the pause on the rulings pages, 4 Dec). **DRAWN 4 Dec 26 (chat A278,
+branch `claude/squadron-switch-filter-clear-0b5a3c`):** `raptor-port/docs/mock/2026-12-04-users-switch-clears/`, his
+page https://claude.ai/artifact/QvV4AFb53KpGVyXVPuYXCg. **His answers 5 Dec 26, "A1 B2":** D3315 — every change of the
+squadron in view clears Users' ticks and search (BUILT red first on that branch, 5 Dec: `src/ui/UsersPanel.tsx`, test
+`src/ui/msq-users-switch-clears.test.tsx`, case (j) turned round); D3316 — every page's filter and search clear too,
+each page drawn for him first: the inventory and the readings to put with the drawings,
+`raptor-port/docs/superpowers/plans/2026-12-05-switch-clears-every-filter.md` (Inputs, Quals, Logic, the Leave War's
+Balances, the week's search boxes). **The night of 5 Dec (chat A278):** Users CHECKED (WALK) — no fault; sheet
+`raptor-port/docs/handpass/2026-12-05-users-switch-clears.md`, his look page https://claude.ai/artifact/APfG9BCJWLFnL2KxfGY8Mw
+(six as-built points A–F, all recommended kept); the other five pages DRAWN, his page
+https://claude.ai/artifact/RdSLokPAVFkhuSEUwjfjVo (A–G). **Left:** his answers on both pages; then build the pages he
+says yes to, with their own check; his midnight move walked once Transfer exists (D2659); his "merge live" with the batch.
+**11 Dec 26 (chat 344's helper):** the batch brought in (`6fe3e1e29`, from `3795ae026`); the other pages CHECKED (WALK —
+two Sonnet walkers, 26 steps, both devices; three blind code reads: Astra, a fresh Opus, a fresh Fable): no fault of the
+clear on screen; the reads found 2, fixed red first and re-walked (`2f767919a`): the SANS calendar's Highlight kept across
+142 → 149 → 142 made off its tab (now let go at every change of the page's squadron), Balances' grade list left open
+across a change nobody pressed (now shut with the search). Sheet `raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md`
+(its §17 the look card). **Left:** his look (the card, with D3318's two Fable readings and the readings the walk
+recorded) [ANSWERED 11 Dec 26, his "All as recommended": the readings kept as built — D3607 (Q4 a, b, d, e); Q4 c — D3605, D3606, filed as [LW-RETURN-KEEPS-SEARCH]]; [ANSWERED 11 Dec 26, his "Q3 B": the words kept, as built — D3604] his question — a change of WEEK on Edit Schedule clears what the search lit but keeps the typed words
+(recommended: empty the box too); for chat 344 — the page line "its six details kept [D3315, D3319]" against D3319's
+"a half-typed new person refuses the pick", now asked by "Discard what you typed?" (D3349, D3413 — D201); filed: Quals'
+and Logic's edit mode carried over a change nobody pressed (his midnight move, no door yet — the guard rail's ground);
+to check, not reproduced: Inputs' new-input form's own calendar opening on July 2026, and View-only Sched showing
+Edit Schedule's lit pucks with its own box empty; tidiness — five bodies answer "did this page's squadron change"
+(D489, filed). Then the join into the batch (chat 344).
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([USERS-JUDGE-THREE-COPIES]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [USERS-JUDGE-THREE-COPIES] Admin → Users' "judge the rest" written three times — a tidiness note (27 Nov 26, the eleventh read; filed by chat 205) — OPEN
+**What:** the page's judging of the other open work at a press is written three times — `closedAtPress`, the 'row' / 'give' arms of `pressPaths.afterWrite`, and its 'add' arm (the same as `closedAtPress` with nothing pressed). Today the three agree; a later change to one (the order of the notes, a new list check) could miss the others. Also: the 'add' arm assumes its write never closes a slot itself (true for Add and Refuse today) — worth a comment line.
+**To do:** fold them into one `closedAtPress(w, pressed: 'row' | 'give' | null, x)` that every arm calls; the S2 tests unchanged and green. Filed, not fixed (D489's tidiness note).
+**Where:** `raptor-port/src/ui/UsersPanel.tsx`; with the next Admin → Users job.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MSQ-VIEWONLY-TRK-ASK]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MSQ-VIEWONLY-TRK-ASK] D2637's build, and the member-view band's words (23 Nov 26, chat 151) — OPEN
+**What it is:** (1) his D2637: a pick of a squadron he only views, with unsaved chart edits on his own Tracker, asks "Save them before switching to 149?" (Save them / Discard them / Stay) as D2318's pick does — today it asks nothing and the edits wait (`raptor-port/docs/handpass/2026-11-23-msq-view-only-menu/t1-d/q5-01-after-pick-149.png`). Likely `tracker/role.js` trackerSwitchNeeds / the core's `needs` and `state/pick.ts pickWillAsk` counting a View-only pick. (2) Question 3 of chat 151's report: the member-view switch puts "This change could not be saved." on a held Input or Leave War window though nothing was tried (`rewalk/r-war-d/a-person-x-02-after-switch.png`); his D2389: "Member view." / "Switch back to the admin view to change this, or close it." — drawn first (D1625), then built.
+**To do:** red first; the bug check by its tier. **Where:** People & accounts, Tracker; `raptor-port/src/tracker/role.js`, `tracker/app/core.js`, `state/pick.ts`, `state/store.ts` heldWindowBand.
+**State (24 Nov 26, chat 153):** D2637's question and D2389's band built and checked on `claude/msq-b1-screens-135`, pull request 826 (the night's sheet `raptor-port/docs/handpass/2026-11-24-msq-night-check.md`); archive it when that merges.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MSQ-TRK-FOLLOWS-PICK]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MSQ-TRK-FOLLOWS-PICK] The Tracker follows the squadron picked (23 Nov 26, chat 151) — OPEN
+**What it is:** his D2395 — with Plan of 149 or as a master admin, picking 149 shows and edits 149's Tracker, picking 142 brings 142's back, no sign-out; with only View it is not offered (D2381). Today it keeps the squadron it loaded until sign-out, with the bands "This is 142's Tracker. Pick 142 to change it. To open 149's, sign out and in." and "You can't open 149's Tracker any more…" — both go. Unsaved chart edits are asked about first (D2318, D2637, the latter built in [MSQ-VIEWONLY-TRK-ASK]).
+**To do:** the Tracker unloads and loads a squadron's charts and students cleanly at a pick (its own memory, its saves, its Undo), red first; the cover and its bands removed; a FULL bug check (training records). **Where:** Tracker, People & accounts; `raptor-port/src/tracker/` (the core's load and session end, `role.js`), `state/store.ts` (the Tracker cover), `state/typing-hold.ts` trackerCover.
+**State (24 Nov 26, chat 153):** the Tracker following the pick built and checked on `claude/msq-b1-screens-135`, pull request 826 (the night's sheet `raptor-port/docs/handpass/2026-11-24-msq-night-check.md`); archive it when that merges.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([TRK-LEAVEFLOW-DISCARD]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [TRK-LEAVEFLOW-DISCARD] The Tracker's other Discard leaves dropped edits drawn (23 Nov 26, chat 151) — OPEN
+**What it is:** the fresh Opus reader of the walk fixes (outside its change): `leaveFlowEdits` ("Discard them and add a course?", "…rename the course?") clears the unsaved mark without reloading the chart; if the next prompt is then cancelled, `addCourse` and `renCourse` return early, so the dropped edits stay drawn, now marked saved, and the bar can keep "● unsaved flow edits". Older. The pick's and the sign-out's Discard were fixed together (`discardChartEdits`, `c2bcdb990`).
+**To do:** red first — the same reload as `discardChartEdits`. **Where:** Tracker; `raptor-port/src/tracker/app/core.js`.
+**State (24 Nov 26, chat 153):** this Discard built and checked on `claude/msq-b1-screens-135`, pull request 826 (the night's sheet `raptor-port/docs/handpass/2026-11-24-msq-night-check.md`); archive it when that merges.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([ROLE-BOX-CUT-IPHONE]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [ROLE-BOX-CUT-IPHONE] Admin → Users' Role box cuts its words off on an iPhone (22 Nov 26, chat 137) — OPEN
+**What it is:** today's app, a person's opened row on Admin → Users at an iPhone's width (402): the Role box is half the row wide and shows "Admin — schedule…", the rest of "Admin — schedules and manages" cut off. Seen in the redrawn approved picture `raptor-port/docs/mock/2026-11-22-msq-b1-screens/img/p1a-p.png`; found by the host opening a helper's picture, confirmed by chat 137's fresh reader.
+**To do:** if he takes question C of batch 1's second-half page (the Role choices shortened to "Member", "Admin", "Master admin", the long words moved into "What each role allows"), the fault goes with it; if he keeps the long words, fix the box's fit on a phone anyway. Either way, a test that the Role box's text is not cut off at a phone's width.
+**Where:** People & accounts; `raptor-port/src/ui/UsersPanel.tsx` (the Role choice); with batch 1's second half ([MULTI-SQN-DESIGN]).
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([LW-EVENTS-NOTE-UNDER]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [LW-EVENTS-NOTE-UNDER] The events window's "deleted" note and its Undo sit hidden under the window while days are picked (filed 8 Dec 26, chat 323) — OPEN
+
+**What:** pressed on the running app by round four's drawing helper (`raptor-port/docs/mock/2026-12-08-g1-round4/README.md`,
+"Looked like a fault"; `facts.json` `LW-note-hidden`, `X12-no-panel`): on the Leave War, with the picked-days panel
+open (days dragged for a person), the war's gear → "Events…" → a holiday deleted: the window is lifted above the panel
+(layer 481) while its note "PH deleted" with its Undo stays at 420 — under the window, unseen and unclickable for its 7
+seconds; the top bar's Undo still takes the delete back. With no days picked the window stays at 80 and the note shows.
+Today's fault, on `main` as on the guard branch; not G1's — G1-4 pins it and builds the question for that Undo (his
+D3413 137 A) so it comes the day the note can be pressed. **To do:** lift the note with its window (one rule in the Leave
+War's window layers), red first, a picture of the note over the window; a job of its own, his look on the picture.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MULTI-SQN-VIEW-ONLY-TABS]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MULTI-SQN-VIEW-ONLY-TABS] A View holder sees only the other squadron's View-only Sched and Help (his D2381, 23 Nov 26)
+**What:** while a squadron he holds only View of is picked, a person's top bar and phone ☰ menu offer only that squadron's View-only Sched (read only) and Help — no Edit Schedule, Inputs, Quals, Logic, Leave War, Tracker or Admin; picking his own squadron brings them back; a member and an admin alike; in the member view on another squadron, the same (D2253, the agent's reading). Today (checked 23 Nov 26, chat 149, Ranger with View of 149): every tab but Edit Schedule and Admin stays, Inputs, Quals, Leave War and Tracker showing his own squadron's under the number "149"; an admin's Admin tab stays, 149's Squadron config greyed. **To do:** draw the top bar and the ☰ menu for a View holder with 149 picked, desktop and iPhone, for his look first (D1625) — beside his two side-menu ideas of 23 Nov 26 (the squadron shown at the top of the ☰ menu, and picked from there), put to him with a recommendation; then build — the tabs (`ui/Shell.tsx`), the ☰ menu (`ui/Drawer.tsx`), a pick made on a page that goes lands on that squadron's View-only Sched (the agent's reading), the roles table (`ui/rolestable.ts`, its View column), the gate unchanged (View already writes nothing of 149); the roll-call names every page that hides; the morning questions (a) and (i) of the night of 22–23 Nov fall away with it. **Place:** batch 1's second half, branch `claude/msq-b1-screens-135`, before its "merge live".
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([LW-NEW-SQN-EMPTY]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [LW-NEW-SQN-EMPTY] A newly added squadron's Leave War is empty from the second visit (the walk, 20 Dec 26, chat 488) — FIXED 21 Dec on claude/msq-faults-486, not live; archive at merge
+**What:** add a squadron on Admin → Squadrons, put people in it, open its Leave War (they are there), go to another page and come back: no section, no man, Available P and W 0 on every day, until a reload. 142 and 149 are fine. Older than the join of 20 Dec. **Cause found 21 Dec:** leaving the page on a desktop throws the grid's sideways place back (July to February) in every squadron, and a new squadron's people have no row in February; nothing saved is wrong (`raptor-port/docs/superpowers/briefs/2026-12-21-lw-new-sqn-empty-cause-fable.md`).
+**Done 21 Dec:** Astra's fix in `src/leavewar/ui/Matrix.tsx`; held by `src/leavewar/msq-new-sqn-second-visit.test.tsx` and four tests in `e2e/leavewar.spec.ts` ("Returning from Inputs after pressing…"). **Left:** the four blind reads of the finished code.
+**Where:** the Leave War; the proof `D:/raptor-work/488/w/host/h-150.mjs`, written up as O-F1 in `raptor-port/docs/handpass/2026-12-20-msq-faults-486.md`.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([CHECKS-SMALL-515]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [CHECKS-SMALL-515] Two troubles of the checks (filed 22 Dec 26, chat 515) — OPEN, small
+
+**1. A dead light job keeps its place for 15 minutes.** A test whose program had died held its light place on his PC until the place expired by itself (`raptor-port/scripts/pc-places.mjs`, EXPIRY), and chat 525's queued run waited about 15 minutes behind it on 22 Dec 26; the heavy lock notices a dead holder at once. **Cure:** the same look at the holder's program for a light place. **Place:** [PC-PLACES]' next change.
+**2. GitHub's sixth group of unit tests is close to its 20-minute limit:** cut off once on 22 Dec 26 on a slow machine with nothing failed, green on the second try; `ui/msq-guard-discard-warswitch.test.tsx` alone took about 15 minutes there. **Cure:** find why that file is slow, or split it. **Place:** with the test diet's next step. **DONE another way 25 Dec 26 on `claude/msq-guard-496`, not live:** the scheduler's six groups are eight (`.github/workflows/deploy.yml`).
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([INPUT-UNDO-FOLLOWS]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [INPUT-UNDO-FOLLOWS] His own Undo or Redo behind an input's open window: the window shows what it went back to (his D4359, 22 Dec 26, chat 515) — BUILT on `claude/msq-faults-486`, its walk and his "merge live" to come
+
+**What:** today such an Undo brings the "Changed while this window was open" box up over what he had typed, and carried to Edit Schedule the box is not drawn while Save refuses, so his words are lost (proved by hand's presses, phone and desktop, 22 Dec 26: `D:/raptor-work/515/reads/choice-card.md`). **To build:** his D4359: the parts the Undo or Redo changed take what it went back to, in the window on Inputs and as the schedule's pop-up; the people too, as its fourth open reading says; the rest of what he typed stays; no box; the Undo note says a typed part was replaced (its words drafted, then reviewed, D4345).
+An Undo that takes the input away stays D3413's. **Its four open readings** (his own drag on the calendar; a picked date or kind; a remark kept when his Undo puts another person back; a man he had just added) are on its full row.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([TRAFFIC-PERM-MSQ5]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [TRAFFIC-PERM-MSQ5] The Traffic window's editing check asks `isAdmin()`, not the page's own permission (the security read of [TRAFFIC-FROZEN], 3 Dec 26, chat 240) — OPEN
+**What:** `ui/Modals.tsx airEditable()` asks `isAdmin()`; `state/perms.ts maySchedEditPage()` is called by nothing today. Once multi-squadron step 5 moves the schedule pages onto `maySchedEditPage()`, an admin with View only of another squadron could still type traffic into its working copy. Not active today (one squadron).
+**To do:** with multi-squadron step 5, swap that one check, with a test of the View-only admin of the other squadron.
+**Where:** multi-squadron, step 5 — the schedule pages' edit permission.
+**5 Dec 26 (chat 248, bringing `main` into the batch):** on the batch the check already reads `canEditSched()` — the squadron in view (step A, D2317) — kept with main's frozen-face term; whether that closes this, with the View-only admin's test, stays for step 5.
+**5 Dec 26 (chat A282's night) — the test is written, no hole found:** `src/ui/msq-traffic-viewonly.test.tsx` (10, on `claude/msq-b1-rest-282`, `2c2655881`) — an admin with View only of 149, and a member with View of 149, get the plain read list, no Edit Schedule, and the write refused. The night's check closed with no fault; to archive once `claude/msq-b1-rest-282` is in the batch.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([ACCOUNT-STATUS-TOLD]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [ACCOUNT-STATUS-TOLD] A person told on his own bell when his account status changes (his D2251, 21 Nov 26, chat 128) — OPEN
+**What it is:** his D2251 — "the players should be informed when their account status changes": a line on the person's own bell whenever he is made an admin or a member, suspended or enabled, given or losing View or Plan of a squadron (a move, or a change to member, ending it included — D2203, D2250), made or unmade a master admin; it names what changed and who changed it.
+**To do:** draw the line and what a tap on it opens for him first (D1625), with the agent's reading of "account status" listed on the page for him to correct; a suspended man reads it once enabled again; it sits beside D2200's per-person choice of notifications, on by default. Then build red first (the bell lines in `raptor-port/src/state/notices.ts`; the doors in `raptor-port/src/state/accounts.ts` and `raptor-port/src/state/units.ts`), the gate's bell-line rule (`raptor-port/src/state/perms.ts` §7e) letting the line reach the man himself.
+**Where:** People & accounts; with the multi-squadron batches (the Plan screen, step 5) or before — his order.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MSQ-PLAN-AUDIT]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MSQ-PLAN-AUDIT] Everything built and planned, checked for an admin with Plan of a squadron (20 Nov 26, chat 125) — OPEN
+**What it is:** his D2242 — after the agent wrote "only a master admin" where an admin with Plan may act too (D2241), a dedicated run checks the whole many-squadron work for every place that leaves out, or wrongly lets in, an admin with Plan of a squadron (D2201: full access to it, its people and sign-ins included, D2211). **The job, first in the next chat, before the reshape is built:** (1) a roll-call of every place that decides who may act for a squadron — the gate (`state/perms.ts`: `levelInForce`, `levelBefore`, the sections on accounts, inputs, the war, units, the posting pass), the doors (`state/accounts.ts`, `state/units.ts`, `state/person-delete.ts`), the bell's audiences (`state/notices.ts`, `leavewar/sync.ts` `ownSchedulerIds`, `adminsOf`), the pages' squadron (`pageUnit`), the Leave War and Tracker doors, Admin → Users' lists and buttons, the reshape plan's rules, the documents (`data-model.md` §11) and the drawings — each written has it / must not, because… / missing; (2) Astra and a fresh Opus reader, blind, given the roll-call, for places it missed; (3) a walk signed in as Hunter (142's admin) with Plan of 149, every 149 page pressed, desktop and iPhone; (4) every fault run red first, fixed in the app or folded into the reshape plan (its §12 and §10); places a ruling keeps Plan holders out on purpose are named, not changed. FULL tier (permissions). Also: Admin → Users' access buttons need a line per squadron once there are more than two (D2241) — a drawing for him when built.
+**Progress, chat 126 (20 Nov 26):** (1) the roll-call DONE — 171 places (`raptor-port/docs/superpowers/briefs/2026-11-20-msq-plan-audit-rollcall-{gate,doors,bell-war}.md`, brief beside them), every left-out, wrongly-let-in and wording row checked in the code; the proofs PA1–PA3 run red (`…/2026-11-20-msq-plan-audit-repro/`); every finding folded into the reshape plan §19 (PA1–PA3, PB1–PB5, PC1, PD1, PE1, PH1 built with the reshape; PF1, PG1, PK1 filed under [MULTI-SQN-DESIGN]); the plan's and the documents' sentences fixed (D2241). Evidence sheet `raptor-port/docs/handpass/2026-11-20-msq-plan-audit.md`. (2) the blind read DONE — Astra and a fresh Opus reader (`…/2026-11-20-msq-plan-audit-read-{astra,opus}.md`), 13 merged findings in the plan §19b (R1 a Plan holder moving himself or the master admin, and the Opus reader's O2 and O4, run red); (3) the walk DONE — Hunter with Plan of 149 acts on 149's man with no refusal, every kept-out door refuses (sheet §The orders walked). **Left:** R8 (may a Plan holder sign a 149 day's boxes? the rulings clash) and R12 (the last-admin words for a Plan-only squadron) put to him; then this item is archived — its lasting facts in the plan §19 and §19b and the sheet. The build: chat 127, by his D2244.
+**Where:** `state/{perms,accounts,units,units-model,notices,person-delete,store}.ts`, `leavewar/sync.ts`, `leavewar/state/{store,foreign}.ts`, `tracker/`, `ui/` (Admin → Users), the reshape plan, `docs/data-model.md` §11.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([SEED-UNDO-DROPS-ACCOUNT]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [SEED-UNDO-DROPS-ACCOUNT] An Undo of a seeded account's first saved change may take the account's row (20 Nov 26, chat 118) — OPEN
+**What it is:** fix read 9's builder (night of 19–20 Nov 26), writing its tests, saw that in the demo's seeded state an
+Undo of the first change saved for a seeded account removed that account's stored row with it — outside its brief, not
+reproduced by a host. It may be the seed's own shape (a seeded account has no stored row until its first change), and so
+D56's demo-data case, or a real fault for any account whose first change is undone. **The job:** reproduce it with a
+failing test; if new data would be hurt, fix it red first; if it lives only in seeded data, say so and close it.
+**Where:** `raptor-port/src/state/` (the accounts' store and the Undo timeline, `undo/timeline.ts`).
+**PROVED AND CURED 26 Dec 26 on `claude/msq-guard-496`, not live:** it was real for the demo's sign-ins (the first change stores every one, and its Undo took them all away). A sign-in or place never stored is now read as the demo's own (`state/undo-wire.ts` `asRead`; `state/msq-undo-first-write.test.ts`, `state/msq-undo-one-question.test.ts`). Closes when that branch is live; whichever way he chooses for Undo keeps this.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MSQ-FIXREAD4-OPEN]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MSQ-FIXREAD4-OPEN] Fix read 4's claims on the multi-squadron fixes, to reproduce and fix red first (19 Nov 26, chat 109) — OPEN: all five fixed, a fresh read owed
+**Done 19 Nov 26 (chat 111), each red first:** claim 1 (`ebbd4aea6`) — an admin's own input on the days of a squadron
+he is not admin of now keeps a member's own-input rules there; claims 2–4 (`5b8357f92`), by his answer to the question,
+D2218 — a moved man's old squadron's lines leave his bell on his move day (one read rule, `state/notices.ts
+noticeLeftBell`), a take-back tells only who would be told today, a Redo never puts such a line back, fix read 3's A2
+undone and Astra's forged posting command refused. Claim 5 (the desktop click during the whole-year fill) — chat 112, its own
+session: `caba6a269`, `ae4c632a3`, `44426c5c0` on `claude/lw-monthjump-click`, merged into this branch; besides the click, the
+landing at a 125% screen and a rare redraw race; read by Astra and a fresh Opus reader up to `ae4c632a3`; evidence
+`raptor-port/docs/handpass/2026-11-19-lw-monthjump-click.md`. **Left:** a fresh read of the claims 1–4 fixes and of `44426c5c0`.
+**What it is:** the night's last read (Astra and a fresh, blind Opus reader of fix read 3's five fixes, `ea68a8f48`; reports `raptor-port/docs/superpowers/briefs/2026-11-19-multi-sqn-b1-fixread4-{astra,opus}.md`), none yet reproduced by a host: (1) O1 lets an admin's own input skip every own-input rule on another squadron's days — clear the other squadron's cancel mark or the war's approval on his own leave (Opus 1, proof fails; the worst); (2) O2: a Redo puts 149's "Bidding open" back on a man since moved to 142, and an Undo may put back a line its step took away (Opus 2, proof fails); (3) Undo after a moved man READ the war's line removes it silently, no "taken back" (Astra 2); (4) the posting take-back exception may delete an OLDER run's line from another squadron's bell (Astra 1); (5) O3 on a desktop: a click during the whole-year fill ends the exact landing, so the old drift can return (Opus 3). Plus a question for him (Opus 4): a moved admin's "taken back" line about a posting of his old squadron — owed by D1693, D1699, or not crossing by D2194 (the later). **The job:** each reproduced red first, fixed at its cause by the readers' fix steps, the multi-squadron unit files, the build, the Leave War browser file; then a fresh read of those fixes. **Where:** `raptor-port/src/state/perms.ts`, `timeline.ts`, `leavewar/sync.ts`, `undo-wire.ts`, `leavewar/ui/reanchor.ts`, `Matrix.tsx`. Nothing of it can be reached from a screen yet (a move of squadron is saved by no screen); pull request 806 does not merge before it.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MSQ-FIXREAD17-OPEN]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MSQ-FIXREAD17-OPEN] Fix read 17's, the core read's and the full review's faults, all reproduced red, not yet fixed (20 Nov 26, chat 124) — OPEN
+**What it is:** 35 faults in seven cause families, each run red by the host; the table, families and readers are in the evidence sheet `raptor-port/docs/handpass/2026-11-18-multi-sqn-b1.md` §Fix read 17, the proofs (as text) in `raptor-port/docs/superpowers/briefs/2026-11-20-multi-sqn-b1-repro/`. **The job — his D2238 (20 Nov 26, "reshape and fable"):** first a plan reshaping where the families come from (one which-squadron-on-a-day answer, the day always given; homes, places and rights as dated rows under one check; one last-admin rule; passes over every squadron), read by Astra, a fresh Opus reader and Fable, blind, before anything of it is built — the plan: `raptor-port/docs/superpowers/plans/2026-11-20-multi-sqn-b1-reshape.md` (its readers' brief `…/briefs/2026-11-20-multi-sqn-b1-reshape-read-brief.md`); R1 fixed now beside the plan (`19608876a`); then each fix red first, a repeat of a fault an earlier fix meant to close Fable's (D2233), a new one Opus's; one combined fix read (all four readers, D2236).
+**Held out of the fixes, the host's calls:** K2, K3 (the gate trusting the page's own memory — anyone who can alter it can skip the gate itself) → the database step, where the saved copy is the one source; A3 (people made on a shared store before its first boot belong to no squadron) → the database step's first boot; B7 ("Request access" names no squadron — batch 1's step 5, unbuilt) → built with step 5; C7 (sign-out's reload can sign out the next person) → with D2205's M2; C10 (measured 1.9× per edit at 4 × 40, not a fault at batch size) → a measure, kept.
+**Questions for him with the fixes:** C3 (an ALL AVAIL meeting follows its filer's move — no ruling); C5 (sign-off boxes: the day's people or today's — no ruling); R2 (a move taken back the same day: refuse it and require Undo, or give the rights back); A7's master case (D2221's reading — only a master or the man may change leave across a move).
+**The plan (D2238), 20 Nov 26, chat 125:** `raptor-port/docs/superpowers/plans/2026-11-20-multi-sqn-b1-reshape.md`, red-teamed in three blind rounds (Astra, a fresh Opus reader, Fable; reports `…/briefs/2026-11-20-multi-sqn-b1-reshape-read{,2,3}-*.md`) and revised after each (§16–§18) — the red team closed. R2 now closes without a question (rights end on the move day). His eight questions (Q1–Q8: C3, C5, A7, the rights' timing, B2's stop-gap, A1's look, the midnight band, the words for leave across a move) are on the page https://claude.ai/artifact/X256rjVbhS1sNDb96ZY4kH (`raptor-port/docs/mock/2026-11-20-multi-sqn-reshape/`). Then the build in a fresh chat by the plan's §10. **Q1–Q4, Q6, Q7 answered as recommended by his D2243 (20 Nov 26); Q8 by D2240–D2241.** **Q5 answered by his D2239 (20 Nov 26): the guest view is removed** — its Admin switch, the waiting screen's button into it, the guest session and the guest role's cells, a one-by-one job of the build (the plan §8); B2 closes by it; B7 (the request names its squadron) stays with step 5.
+**Found while drawing (chat 125, to check, not one of the 35):** a Delete posting set but not yet run did not refuse an Undo that put Havoc's approved leave back on a day after the posting's date (reached through the Leave War's own Delete and Undo) — find out whether that is by design.
+**Progress, chat 128 (21 Nov 26):** phase 2's five helpers built and merged on `claude/multi-sqn-b1-107` (each proof re-run red by the host): "own pages" items 2–3, "session" (routed planning writer, B1, `enterSquadron` trigger off), "war" (A1/A7, A5, A6, PB1, PB2, `oilOpenOn` by day; pass 2 the flying plan and Quals columns by the war's squadron), "undo & roles" pass 1 (A-v, K4 + B5), "schedule" (A-i, C3, C4, C5 + R8, C6, C8). **Done, chat 129 (his D2250, replacing D2248):** R7's refusal and the gate's R7 line removed; the gate's member's drop added (`perms.ts accountMadeMember`, a Plan row only); `state/piece-b-tables.test.ts` R7 and `state/reshape-r1-r7-words.test.ts` R7 rewritten red first, with a forged-command case. Also chat 129: `restoreLeavesOut` rule 4 (a Plan row put back only by a master admin's restore — D2250's Undo gives back the role only; the agent's reading of D2199, told him); "undo & roles" pass 2 built and merged (`8fac965bb`, each proof re-run red by the host; its suite 15,499 passed, 0 failed, F11-4 green): the planning record's per-record store, Piece B's restore lines with D2250's Undo, A7's line, the Quals line by the man's squadron's columns, an own-page step's Undo under another pick. "Own pages" item 4 built and merged (`bb51e259d`, both proofs re-run red by the host; its suite 15,513 passed, 0 failed): the Inputs calendar by the page's own squadron (`ui/owncal.ts`), the flying plan by it on the own pages — **phase 2 done.** **Owed, phase 3 (core):** Admin → Data's "clear the period" (`ui/inputedit.tsx` about l.2299) still clears only the loaded calendar; `flyAnswer`/`flyMonth`'s `dayFacts` reads the loaded war's holidays (A4); `engine/inputs.ts inputsOnFirstDay` (then `state/store.ts landingInputs` on it — session's ask) and `perms.ts pickStandsOn` (R6's pick half); an input's late mark by its OWN squadron's cut-off (`isLateInput` reads the loaded Logic); `storage/keyowner.ts`'s stale `lookahead` comment; optional `perms.ts ownPart` accepting a `u` stamp on a member's own take-out. **A named one-by-one (plan §14 item 3):** the Tracker cannot be re-read in place — after his own move at midnight it moves at the next sign-in, the war and schedule at midnight (to tell him with the phase-3 switch). **Evidence sheet owed:** the helpers' proofs into `raptor-port/docs/handpass/2026-11-21-msq-reshape.md`'s "cases carried by a test".
+**Where:** `state/{perms,units,notices,accounts,store,persist,person-delete}.ts`, `engine/{roster,inputs,faceattrs,publish,weekstash}.ts`, `leavewar/{sync.ts,state/store.ts,state/raptorRoster.ts}`, `ui/{inputedit.tsx,InputsPage.tsx,logout.ts}`, `undo/timeline.ts`, `testing/enumguard.ts`, `boot.ts`.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([MSQ-PICK-GUARD]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [MSQ-PICK-GUARD] The guard rail: a squadron pick or a change of view closes what is open, only "Not saved" refusing (his D2403, 24 Nov 26, chat 162; since D2825, 27 Nov 26) — OPEN
+
+**Chat 325 (9 Dec 26) — round five answered, his D3492 ("all as recommended", cards 159–161):** Escape on a changed Admin row or "Add a person" asks, the card at the form's top right corner (159 A); a row's own name pressed again asks first (160 A); Keep editing clears a search or Filter tick hiding the form (161); "Calendar…" asked again keeps a half-typed form. NOT built — 159 A, 160 A, 161 go to G1-5 (its brief's Revision 2, part (g)); the Calendar line to G1-6d part (b).
+
+**Chat 325 (8 Dec 26) — round four answered, his D3446 ("as recommended", cards 156–158 on https://claude.ai/artifact/3EtHvaYjrfkopBamNqhAYc):** card 157 A — another Calendar form taking a half-typed "Add a holiday"'s place (a weekday's heading, "+ Add" again, a holiday in the list) asks first; NOT built — G1-6b pinned today's quiet drop, so it is built next with that pin re-pointed. Also G1's to build: the Inputs page's "Default window" and Admin → Data's two clear forms count (grey lines "Default window", "Clear old clutter", "Clear edit history"); no second note after Discard at a Redo, as at an Undo. G1-6b built by chat 323's helper (report `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-6b-report.md`).
+
+**Chat 321 (8 Dec 26, the night) — G1-1 finished, G1-2a built:** the count reaches every form, the Leave War's twelve
+sheets included; "Discard what you typed?" asks at the top bar's squadron menu (G1-2a, red first, its browser file 3/3
+and the build passed under the lock at 07:30). G1-2b is now the bell alone; G1-3, G1-4 and G1-6's briefs are at
+revision 2, each with its fresh Fable check folded (`raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-*`).
+**Found, MISSING, for his look (G1-6's Fable check F2):** the schedule's own Input pop-up — the commonest form of all —
+asks nothing at its ✕, Escape or a tap outside, though D3613 has every form he fills ask with two boxes changed; drawn
+8 Dec 26 (`raptor-port/docs/mock/2026-12-08-g1-round3/` 09a, 09b), put to him as card 151 — **withdrawn the same day
+(a fresh Fable read on his question, `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-cards-149-151-152-fable-read.md`):
+his D3413 140 A and 141 A already rule it, so it is a gap to close, told on card 154, and it is built WITH this batch,
+inside the merge boundary (the coordinator's call, the plan §16.3), never after it.** **G1-3's Logout part built** (red first, 8 Dec 26; report
+`raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-report.md`); its other presses wait for his yes to the
+round-three drawings. Three older silent drops the count found on the Leave War: [LW-SILENT-DROPS].
+
+**Chat 314 (8 Dec 26) — G1-1, the count, mostly built** (the KR plan §16.3's "Built so far"; `src/ui/msq-guard-count.test.tsx`
+red first): every form but the Leave War's sheets and the Tracker's "Edit details" reports its boxes; nothing on screen
+changes until G1-2. **Found, for his look (not a fault for G1):** the Input window open on the Inputs page FOLLOWS a page
+change — on Admin it comes back as the full-screen dialog over the page names (chat 308's F1b,
+`raptor-port/docs/mock/2026-12-07-g1-round2/` `F1b-inputwindow-follows-to-admin-desktop`); his D1645 already has the
+Input window keep the top bar covered and nothing typed is lost, so G1-3 counts it as a form a page change does not lose;
+whether the floating window should change shape there is put to him with that picture at his look. (Met again by three walkers, 23 Dec 26, chat 530, W3, W5 and W15: as that dialog it covers the bell, the page links and Logout until the edit is answered. Is it meant?) **D2592's Logout
+question ("Close it and lose them?" first) is not built** — G1-3's now (chat 321's revision 2 of its brief: the Input
+window's own question at Logout waits for his answer, and its phone road stays open), with D3413's 138 A.
+
+**Chats 301 and 302 (6–7 Dec 26):** KR-5 Part A (the unused refusal words out) and KR-6 (D2827 B: "Edit chart layout"
+closes at the view switch on his own squadron too, both ways, a held press let go first — his D3379) built and checked,
+each with its look and three blind reads, none owed. **KR-8, the records (chat 302):** the stale comments the reads
+listed put right; D2741, D2813, D2814 replaced by D2825 and archived, D2740, D2654, D2627, D2729 marked narrowed, a
+fresh reader's check of each pair (`raptor-port/docs/superpowers/briefs/2026-12-07-msq-s1-kr8-pairs-read.md`);
+the Build 1 plan's §21.1 block "KR (D2825)" with pointers at §1, §3.1, §3.2, §4.1, §4.2, §4.6; `docs/file-map.md`;
+`docs/feature-impact.md`'s guard rail entry (the limit, and finding 5 below). **For group B's Undo (D2636), from the KR
+plan §14 risk 7:** the Undo of "+ New squadron" with 151 picked runs no wait, no Tracker question and no
+save-after-close wait (its hook is synchronous, `undo/timeline.ts` left alone): a value the closing writes goes to 151,
+never 142; if that save fails "Not saved" shows on 142 and Retry re-sends 151's change; unsaved chart edits on 151's
+Tracker are not asked about — making that Undo a door that waits needs `timeline.ts`, group B's, named to him with
+group B. **Left:** KR-5 Part B (the helpers kept for G1-1 — `whatIsOpen`'s order re-pinned without words, a Leave War
+sheet counted with another page showing, `askBeforeEntering`); KR-7 waits on Q1; G1 waits on his round-two answers
+(D994); the join into the batch (tell the bell chat first, then give it the word for D3360 + D3363's Display row);
+`ui/guardnote.ts`'s header still describes refusals for open windows — the bell chat's file too, put right at the join;
+K12's browser list (the Build 1 plan §21.1's KR block).
+
+**The night of 6 Dec 26 (chat A300):** KR-3 (`99a9606a2`) and KR-4 (`f3fd5255c`) built — every door refuses only "Not
+saved" (D2825, D2594); their one FULL check closed (`raptor-port/docs/handpass/2026-12-06-msq-s1-kr/README.md`, 1269
+pictures), four faults fixed red first (`dcef54612`). **Filed by that check, not fixed (each outside KR's change):**
+(1) **W22a (cured on `claude/msq-guard-496`, not live: the step waits on 142, `state/msq-undo-own-page.test.ts`)** — Hunter on 149 presses Undo and his own 142 leave is undone with 149 still in view: against D2593, in the
+Undo timeline (`undo/timeline.ts`, the bell chat's file while it runs) — a fault to fix with group B's Undo (D2636);
+(2) **W35/W44** — Logout asks nothing with a window open or under "Not saved": D2592's Logout question is not built (the
+guard's Part C) — confirm it is on the guard's list; (3) **W19** — the SANS reminder lights only 142's bell, so pressing
+it from another squadron cannot happen: whether it follows him to another squadron is his question, at the bell's next
+round; (4) **W27** — 149's Tracker shows 142's demo course: demo data (D56) unless D2167 breaks — check at the batch's
+FULL check; (5) the entry checker cannot see show-only windows or unchanged Admin rows — a test-tool gap, KR-8's
+records (recorded 7 Dec 26 in `docs/feature-impact.md`'s guard rail entry and `docs/file-map.md`; the gap itself stays
+open). **Left for KR:** KR-5 (unused code out; keep chat 299's two `ui/guardnote.ts` lines), KR-6 (D2827 B), KR-8
+(records), then the join into the batch (tell chat 299 first; give it the word for D3360 + D3363's Display row).
+
+**His D3349 and D3350 (5 Dec 26, "G1-3 as recommended. Fable A", to C286; chat A285):** G1 — an open form with two or more boxes filled or changed asks "Discard what you typed?" (Discard / Keep typing) at every way of leaving, a page change within one squadron included; fewer close quietly; nothing refused; the card drawn for him first, with five readings put to him (R1–R5); and Opus builds from the plans written, fresh Fable helpers only checking high-risk steps, reading the code and designing the walk. G1's steps G1-0 … G1-5: the KR plan §16 (`raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md`). **Joined to the batch before KR-4 (D3325), so the 58 failing-first door tests in `msq-guard-drops.test.tsx` are marked expected-to-fail by title (`it.fails`): each must still fail, or the run goes red; KR-3 and KR-4 take each title off as its door is converted, the list empty after KR-4.**
+
+**His D3325 (5 Dec 26, question 91):** the guard rail's remaining steps (KR-1b on) go now to a fresh Opus chat as orchestrator, fresh Fable helpers on each high-risk step; its three finished steps on `claude/msq-s1-guard-6ae5e1` joined to the batch first.
+**His answers of 25 Nov 26 (chat 175, after the night):** D2596 and D2597 — the six windows that only show things close by themselves at a pick or the view switch; D2598 — A5, Admin → Users' half-done states count, "Add a person" with a Cancel that clears it; D2599 — "Add a person" at the top of Admin → Users; D2620 — the squadron number at the top left flashes twice, fading, at every change of squadron; D2621 — A17, the Inputs page with another squadron picked lists none of his own inputs of a squadron he can still pick, a bell line switching first; D2622 — separate squadrons, separate views, unless a man is deliberately planned onto another: a roll-call of every place one squadron still shows another's things, each put to him; D2623 — Help's bug reports one list, split by squadron when an admin views it (its readings drawn and put to him); D2624 — C1, whenever the bell shows more than one squadron every line of a squadron wears its number, his home's too (the build changes `lineSqnMark` and its pins in `ui/msq-bell-show.test.tsx`; drawn first). The last three are drawn and shown to him before anything is built (D1625); their open readings go on the page's next round. **Then D2625 (C9)** — on a squadron's Admin → Users a man of another squadron shows only his callsign, squadron number, seat, CAT and that squadron's access line; today, for Hunter (142's admin holding Plan of 149) on 149's page, Ranger's sign-in mail and Role show and Save, Suspend, Archive and Delete work — fixed in the build; Kestrel's view pressed again first. **And D2626** — Plan of a squadron given and taken away by its own admins or a master admin, never passed on by a Plan holder, its admins told on the bell: the build changes every place that keeps Plan to a master admin (Admin → Users' access line and its greyed reason, the roles table's note, giving, taking away, Undo and Redo, the commit gate) and adds the bell line; the new words drawn and read by a fresh Fable first (D1625, D2441). **And D2627** — all of group A as recommended (Fable's change where it made one), each answer in the ruling's full row; with it a fault found by A4, Quals still showing Done after the member-view switch, fixed in the build. **And D2628** — group C as recommended (Fable's change where it made one), C6 held back and put to him (it clashes with D286: an archived man's callsign may go to a new person); the colour code answered no (narrowed 26 Nov 26 by D2638: the bell's number wears its squadron's colour, as its Show button, the unread dot blue — drawn, `e3d-*`; each admin picks his own colours on a new Admin page, Display, by D2639 — drawn first, its readings put to him; Display built as sections, more to come, D2640); D2620's and D2623's open points answered; each in the ruling's full row. **And D2629** — other squadrons' people folded under one closed heading each on Admin → Users, shown to whoever may give access there; drawn first. **And D2630** — every example, drawing, scenario and walk of this work considers more than two squadrons (142, 149, 150) and a person with rights in several at once. **And D2631** — a master admin's "All squadrons" on Admin → Users opens his own primary squadron, every other folded. **And D2632 (C6)** — another squadron's archived callsign: "it's him" asks that squadron's admins to bring him back and move him (the move waits for the Transfer build), "someone new" adds him and asks them to delete the old one; words read by a fresh Fable first. **And D2633** — "It's him" waits for the Transfer step (batch 4); this build has only "Someone new: add him" and "If this is him, ask 142's admin" (Fable's words and missing cases: `raptor-port/docs/superpowers/briefs/2026-11-25-msq-c6-words-fable-report.md`). **And D2635** — the folded headings seen only by those who may give access there. **And D2636 — remind him:** group B (B1–B12) is put to him once Build 1 is built; none of it built before.
+
+**Chat 175, the night of 24–25 Nov 26 — the second questions page PUT TO HIM, Build 1's plan written and red-teamed; nothing built.** The page: https://claude.ai/artifact/QpPTfwiib8u5Mao2GoEXYB (source `raptor-port/docs/mock/2026-11-25-msq-pick-guard-q2/page.html`) — 32 questions, each pressed on today's app by five Opus pressers (`raptor-port/docs/superpowers/briefs/2026-11-25-msq-pick-guard-q2-press-p1.md` … `-p5.md`, scripts `raptor-port/scripts/handpass/n175/`), the drawings owed made by a fresh Fable (`…-q2-draw-report.md`, `…-draw-report2.md`), eight new sentences reviewed by a fresh Fable (`…-msq-pick-guard-words3-fable.md`): A1–A20 are what Build 1 waits on (H2, H3, H7, H8, H11, the host's calls his D2611 moved to him, and the plan's N1–N5), B1–B12 the later builds' (Logout, Undo, the refresh card). Build 1's plan: `raptor-port/docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md` (a fresh Fable; four families of doors, not three; one table over the flags each window is already drawn from; about 21 hours), read by Astra, a fresh Opus and a fresh Fable, each blind (`…-build1-read-{astra,opus,fable}.md`) and revised to them (its §15). Faults met while pressing, to fix in these builds: 142's OIL list stays live under a bar reading 149 and writes 142's records (part F); Quals keeps Done in the member view and Logic's and Quals' edit mode carries onto 149's page (A4); on a phone a tap on ☰ over Place a bid closes the bid and opens no menu; Undo of "+ New squadron" with that squadron in view drops him to 142 (B7). The branch's code check is red for [CODE-CHECK-FILE-LIMIT]. **Next: his answers to A1–A20, then Build 1 by the revised plan — the latest Fable, high.**
+**Chat 171, 24 Nov 26 — the words read, the scenario list and the size, DONE; nothing built.** (a) A fresh Fable read the draft words (`raptor-port/docs/superpowers/briefs/2026-11-24-msq-pick-guard-words2-fable.md`, its brief `…-words2-brief.md`): the greyed Undo "Pick 142 to undo your changes there."; the row's note "Blocked: save or cancel the open row, then pick 149." (the row has no Close; shutting it drops the typing unasked); "Blocked: press Retry to save your changes, then pick 149."; and one doubted fact for him — Logout with a change not saved loses nothing today (the band and Retry stay, the next sign-in waits, D2322), so the draft's "lose it" is untrue. (b) The walk's scenarios, by Astra and a fresh Fable, blind (`…-scenarios-astra.md`, 56; `…-scenarios-fable.md`, 58), combined by the host into 56 rows: `…-msq-pick-guard-scenarios.md` — its §2 holds thirteen questions for him (H1–H13: Logout's unsaved change kept or lost; what counts as a window; how far the Users row reaches; Logout over a window with no question; the phone's way to Logout; and the edges of Undo, the refresh card, the note's place, a drag, a save still going), its §3 the host's technical calls. (c) The reading of the code, the parts A–H and the size — about 34 hours of building in three builds, an estimate: `raptor-port/docs/superpowers/plans/2026-11-24-msq-pick-guard-build.md`; the tier FULL with the security reader, told to him. **Next: the questions page for H1–H13 with the drawings owed (D1625), and Build 1's plan (parts A, B, F) red-teamed by Astra and a second reader, then built — the latest Fable, high.**
+**His D2591–D2595, D2996, 24 Nov 26 ("as recommended for all", chat 166; the page https://claude.ai/artifact/1LB8oWAE6RBT2WGUCqnmWj, version 3, source `raptor-port/docs/mock/2026-11-24-msq-pick-guard/page.html`; steps 1–2 DONE — pressed, `…/briefs/2026-11-24-msq-pick-guard-press-report.md`, re-run by the host; drawn, `…/drawn/`):** D2996 the refusal is the grey "Blocked:" note under the control pressed on a desktop, at the foot on a phone, its words as drawn; D2591 the refresh note a shaded card, one Refresh button, its words as drawn; D2592 Logout never refused — the window's own question, then the Tracker's, one at a time, Logout reachable on a phone with a window open; D2593 Undo and Redo reach only the squadron in view, the greyed Undo saying why (narrows D148); D2594 a change not saved refuses a pick, the view switch and a bell line till Retry saves, Logout asking, "Not kept" never blocking; D2595 an opened Admin → Users row with typing counts as a window. The draft words of D2593–D2595 go to a fresh Fable before the build (D2441). **Next: the scenario list (below), then step 3, the build — the latest Fable, high risk.**
+**His D2405, 24 Nov 26 ("Yes refresh for those"):** where the squadron in view or his rights change without his press (his own move at midnight, a right taken away, the Tracker failing part-way through a switch) the app stops under one note asking him to refresh, with its own Refresh button; unsaved work is lost and the note says so; so the greyed windows, their two bands and the Tracker's hold at his own move are REMOVED by this build, not kept; the note and button drawn for him first, the midnight case pressed before the drawing. **His words on its scope, 24 Nov 26:** the note shown when the guard refuses, and why it is refused, is to be worked on; "also still think of any potential bugs that may still happen when switch roles/sqns". So before the build: the scenario list for every switch of squadron or view (Astra and a fresh Fable, blind, D2443), from chat 162's ten seeds — a page with unsaved typing that is not a window (an opened row on Admin → Users, a text box on Edit Schedule, Logic, Quals); a drag in progress; a save still going or failed ("Not saved" with Retry); a second switch pressed during the first; a window that opens after the guard has looked (a bell tap under a question); Undo and Redo of one squadron's steps pressed on another; the bell's lines of the other squadron; a change he did not make with a window open; sign-out and the next person; the phone, where a window covers the control.
+**What it is:** his D2403, "Yes guard rail." — a pick of another squadron, and the switch to or from the member view, is refused while an Input, Leave War or other window (the OIL list among them) is open, a note saying to close it first; unsaved Tracker chart edits are asked about at both, with the question a pick asks today; a bell line that would take him to another squadron follows the same rule. It replaces, for a switch he makes himself, the greyed windows and their bands (D2323, D2389) and the Tracker held in the member view (D2318), each narrowed; a change he did not make (his own move at midnight, a right taken away, sign-out) keeps today's handling.
+**To do, in order:** (1) press on the running app every case the guard would refuse, at 1536 and 402, and every window a pick or the view switch can be reached over (the night's sheet says the Leave War's and the Export window's shades already cover the squadron control, and the Input window fills an upright phone: confirm each); (2) draw the refusal's note on the real screens, its words drafted by Opus and adjusted by a fresh Fable (D2441), and show him (D1625) — the app's grey "Blocked:" note is the ruled look for a refusal of one change (D1667, D1668); (3) build, failing test first: the pick's door (`raptor-port/src/state/pick.ts`, `state/store.ts` `enterSquadron`, `switchRoleView`), the bell's `enterForLine` (`state/belltap.ts`), the question at the view switch (`tracker/role.js`, `tracker/TrackerPage.tsx`); what of the held-window code stays for the changes he did not make is decided there and said in the report; (4) the FULL bug check with [MSQ-NIGHT-153-OPEN]'s fixes, one check for the batch (D485). What a Fable helper had found for the security faults before it was stopped (D1613) is in its hand-back, saved by chat 162 beside the plan if it arrived, else `raptor-port/.tmp/fix162-held-partial.patch`.
+**Where:** People & accounts, Inputs, Leave War, Tracker; with [MSQ-NIGHT-153-OPEN] on pull request 826.
+**18 Dec 26 (chat 461) — his word: the Refresh card (D2405, D2591) is the NEXT job on `claude/msq-s1-guard-340`, after round 15 of [LW-UNDO-LANDING-GAPS] lands; not in parallel (same branch and files).** Checked that day: not built on this branch or on `main` (no "Your access has changed" in `raptor-port/src`). High risk (rights): a fresh Fable designs and plans, Astra builds, the full readers (D4128). Before planning, read this item's KR plan (`raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` §1 item 1, "Build 2's refresh card") against D2825 and say what is left of it. His words: `raptor-port/docs/superpowers/briefs/2026-12-17-lw-round15-fixround4-his-answers.md`.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([G1-FIX8]). Forward facts: `raptor-port/docs/superpowers/briefs/2026-12-28-notes-trim-618.md`.*
+
+### [G1-FIX8] G1's fix round 8: the presses that are not the bell's judge again whether they still stand (filed 9 Dec 26, chat 325 — the reads of fix round 7) — BUILT (fix rounds 8 and 9, chat 332), the walk owed
+
+**State (chat 332, 9 Dec 26):** fix round 8 built by Fable (`815e146cc`…`bacebeaf4`) — the four presses and O2, each red
+first; its blind reads: security no rights hole and one latent weakness (S9-1), the fresh Opus no high or medium (L1, L2 are
+readings), Astra one high (the man **deleted** while the card stands). The host reproduced both. Fix round 9 by Fable
+(`fc2fef389`, `128ab1b41`) closed them; its narrow reads — Astra, a fresh Opus, the security reader — found nothing. Full
+unit suite on `bacebeaf4`: 21795 passed, 0 failed; the original app's 728 passed. Evidence: the G1 sheet §8–§11, findings
+56–60. The short walk of fixes 6–9 DONE (W6, chat 332 — the sheet §7f: every step walked PASS; the moved-man step and
+every "another admin meanwhile" half NOT WALKED, no move control until Transfer and no live sync until the database).
+**Left:** (1) —; (2) his readings with pictures (D994 — when he says) — fix round 1's four marks now on the rows (D1626, D3413, D3442, D3613, READING, OPEN, chat 340): O1, Opus L1 (the Calendar's buttons
+silent when the dates were covered), fix 8's builder's readings (a right lowered → nothing picked, Opus L2); (3) filed notes,
+no current code reaches them: the merged page door runs the kept press's `gone` for the caller's failure (security note,
+Opus N1 — fix: each press's own `gone` for its own failure); a door-less caller's `discard`/`skip`/`asks` still dropped on a
+reused door (Opus N2); the dates' check untested on the Tracker-question and save-wait roads (Opus N3); Astra's seven
+test-strengthening inputs (`docs/superpowers/briefs/2026-12-09-msq-guard-g1j-read-astra.md` "Exact host checks"); the
+next structural step — a page-door call with a `then` must hand `still` or a named "always, because …" by the code's types
+(fix 8 report "The shape").
+
+**What:** fix round 7 built "does this tap still stand" into every bell press by default (the page door judges it again after
+its card, a save wait and a landing). Its three blind reads found no rights hole, but the same family one step out — presses
+that are not the bell's, whose target can go while "Discard what you typed?" stands: (1) "Edit on 142 →" (`ui/UsersPanel.tsx`
+~l.1101, `state/pick.ts` ~l.117, l.148) checks the man's new home only after the other form was discarded and 142 picked; (2) the
+access-request bell, after Discard, re-picks the newest waiting request (`state/belltap.ts` ~l.97, l.134) — maybe another than
+the one pressed, so Help's report is lost for a request already answered; the bell's OIL tap restarts the whole tap the same way;
+(3) the Calendar's "Add a leave period for …" buttons (`ui/HolidaysPanel.tsx` ~l.221, l.445) hand no check — a period made over
+those dates meanwhile, Discard drops the page's form and opens the new-period window, whose Create then refuses; their roll-call
+rows say "must not" though their reason says the target can go; (4) the bug-report bell tap (`ui/topstate.ts` ~l.100) carries no
+door name, so the test-set-up check cannot see it. Also Opus's O2 (a test premise — the line unread before the press — never
+asserted) and O1, a reading for him: a page tab whose page stops being offered while the card stands lands him on View-only
+Sched with Help's form gone — does the press "go through" (D3349)?
+**To do:** Fable builds it (his D2233 — a returning fault; this family has come back after rounds 4–7), red first from Astra's
+proposed proofs (`edit-on-target-moves-during-question`, `access-request-does-not-retarget-after-discard`,
+`calendar-gap-covered-during-question`) and Opus's L1, L2 fixes: each press captures its target at the press and hands a check
+judged after every wait, before anything closes; the request bound to its own id and squadron; the Calendar rows "hands"; the
+bug tap named `door: 'bell'`. Readers: Astra, a fresh Opus and the security reader (D1411 — rights are read). Then the short walk
+owed for fixes 6–8 (the sheet's §7f), and O1 put to him with a picture.
+**Sources:** `raptor-port/docs/superpowers/briefs/2026-12-09-msq-guard-g1h-read-astra.md` (its 2–4),
+`…-g1h-read-opus.md` (L1, L2, O1, O2), `…-g1h-read-security.md` (leftovers), `…-g1-fix7-report.md` ("Not changed, noted"); the
+evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10, findings 56–58.
+
