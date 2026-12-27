@@ -2313,3 +2313,131 @@ button #admWipe DISABLED «Clear old clutter…»
 select #admLogMode aria-label=Which period to clear «*Anything older than a date|A specific date|A date range»
 button #admLogDate type=button data-value= aria-label=Older than: no date picked «Pick a date / ▾»
 button #admLog DISABLED «Clear edit history…»
+=== Own path 3: 149's admin clears her edit history; is 142's kept?
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="editsched"]]
+  press  [#eWeek [data-sbday="4"]]
+  press  [#sbBoard [data-nadd="4"]]
+  press  [#sbBoard [data-bfld="dn:4.2"]]
+  pic own3-note-typed.png
+  press  [#sbDone]
+  press  [#topnav [data-page="editsched"]]
+  press  [#eWeek [data-chgday="4"]]
+  press  [locator('.chgwin button').filter({ hasText: /^Week$/ })]
+  pic own3-142-before-a.png
+  pic own3-142-before-b.png
+  press 142-before [locator('.chgwin button').filter({ hasText: /^Everything$/ })]
+142 before: ⠿ / Changes · week of 13/7 / 2 entries this week / ✕ / All changes 2 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Fri · Day note / Saber · 14/7 09:00 / — → one from 142 / Fri · The day / Saber · 14/7 09:00 / Note added / Tap a change to go to it — the window stays open.
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="editsched"]]
+  press  [#eWeek [data-sbday="4"]]
+  press  [#sbBoard [data-nadd="4"]]
+  press  [#sbBoard [data-bfld="dn:4.0"]]
+  pic own3-note-typed.png
+  press  [#sbDone]
+  press  [#logout]
+  signed out
+  signed in ad9: badge KESTREL · ADMIN sqn null still-login=false
+  press  [#topnav [data-page="editsched"]]
+  press  [#eWeek [data-chgday="4"]]
+  press  [locator('.chgwin button').filter({ hasText: /^Week$/ })]
+  pic own3-149-before-a.png
+  pic own3-149-before-b.png
+  press 149-before [locator('.chgwin button').filter({ hasText: /^Everything$/ })]
+149 before: ⠿ / Changes · week of 13/7 / 2 entries this week / ✕ / All changes 2 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Fri · Day note / Saber · 14/7 09:00 / — → one from 149 / Fri · The day / Saber · 14/7 09:00 / Note added / Tap a change to go to it — the window stays open.
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Data")]
+  choose #admLogMode -> A specific date
+  press  [#admLogDate]
+dates: dcal-day-2026-07-14|Tue 14 Jul 2026, today
+  pic own3-3-date.png
+  press  [[data-testid="dcal-day-2026-07-14"]]
+  pic own3-4-clear-a.png
+  pic own3-4-clear-b.png
+  press 4-clear [#admLog]
+asks: admWipe«Clear old clutter…» ; admLog«Tap again to clear 2 entries» | balance changes), never a saved week, and never the week you're viewing. Anything only partly inside the period is kept whole. / EDIT HISTORY / PERIOD / Anything older than a date / A specific date / A date range / DATE / Tue 14 Jul 26 / ▾ / Tap again to clear 2 entries / Permanently removes entries from the edit history — the record of who changed what — made in the chosen period. The schedule itself is not touched.
+  pic own3-5-clear-yes-a.png
+  pic own3-5-clear-yes-b.png
+  press 5-clear-yes [locator('button:visible').filter({ hasText: /^(Clear \d|Clear \w+ entr|Yes|Remove|Tap agai] note: "Cleared 2 entries"
+y (so no balance changes), never a saved week, and never the week you're viewing. Anything only partly inside the period is kept whole. / EDIT HISTORY / PERIOD / Anything older than a date / A specific date / A date range / DATE / Tue 14 Jul 26 / ▾ / Clear edit history… / Permanently removes entries from the edit history — the record of who changed what — made in the chosen period. The schedule itself is not touched.
+  press  [#topnav [data-page="editsched"]] note: "Cleared 2 entries"
+  STEP ERROR TimeoutError: locator.evaluate: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#eWeek [data-sbday="4"]').filter({ visible: true }).first()[22m
+
+  pic own3-dbg.png
+page-admin 7 
+  pic own3-5-asked-after-clear-a.png
+  pic own3-5-asked-after-clear-b.png
+  press 5-asked-after-clear [getByText('Discard', { exact: true })]
+  pic own3-6-149-after.png
+149 after the clear: no History mark on Friday
+149 keeps its note: true
+  press  [#logout]
+  signed out
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="editsched"]]
+  pic own3-6-142-after-DECIDES-a.png
+  pic own3-6-142-after-DECIDES-b.png
+  press 6-142-after-DECIDES [#eWeek [data-chgday="4"]]
+142 after the clear on 149: ⠿ / Changes · Friday 17/7 / Not yet published / ✕ / All changes 2 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Day note / Saber · 14/7 09:00 / — → one from 142 / The day / Saber · 14/7 09:00 / Note added / Tap a change to go to it — the window stays open.
+142 keeps its note: true
+=== Own path 4, second try: does a finished clear still ask "Discard what you typed?"
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#topnav [data-page="editsched"]]
+  press  [#eWeek [data-sbday="4"]]
+  press  [#sbBoard [data-nadd="4"]]
+  press  [#sbBoard [data-bfld="dn:4.2"]]
+  pic own4-note-typed.png
+  press  [#sbDone]
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Data")]
+  choose #admLogMode -> A specific date
+  press  [#admLogDate]
+  press  [[data-testid="dcal-day-2026-07-14"]]
+  press  [#admLog]
+  pic own4-1-cleared-a.png
+  pic own4-1-cleared-b.png
+  press 1-cleared [#admLog] note: "Cleared 2 entries"
+  pic own4-2-leaving-DECIDES-a.png
+  pic own4-2-leaving-DECIDES-b.png
+  press 2-leaving-DECIDES [#topnav [data-page="quals"]] note: "Cleared 2 entries"
+on page-admin question up: true
+--- 41, each refusal read alone, the last note gone first
+== new world D cr 159.0.8154.112 app clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+  signed in ad: badge SABER · ADMIN sqn 142
+TALON still-login=false
+  press  [#sqnMenuBtn]
+  press  [locator('#sqnMenu .sqm-row').filter({ hasText: '149' })]
+  PICK 149: now 149
+TALON
+  press  [#topnav [data-page="admin"]]
+  press  [.adm-cat:has-text("Users")]
+  press  [#accFind]
+  typed "Kestrel" in #accFind
+  press  [locator('.acc-row .acc-tap').filter({ hasText: 'Kestrel' })]
+  note before the press: none
+  pic 41n-suspend-DECIDES-a.png
+  pic 41n-suspend-DECIDES-b.png
+  press suspend-DECIDES [#accEdOnOff] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+  note before the press: none
+  pic 41n-archive-DECIDES-a.png
+  pic 41n-archive-DECIDES-b.png
+  press archive-DECIDES [#accEdArchive] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+  note before the press: none
+  pic 41n-delete1-a.png
+  pic 41n-delete1-b.png
+  press delete1 [#accEdDel]
+  note before the press: none
+  pic 41n-delete2-DECIDES-a.png
+  pic 41n-delete2-DECIDES-b.png
+  press delete2-DECIDES [#accEdDel] note: "Kestrel is 149's last admin. Make another admin of 149 first."
+Kestrel / ad9 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / None / View / Plan / 149 / Home squadron / What each role allows / Save / Suspend / Archive / Tap again to delete Kestrel / Cancel / Goes: his account, his Quals row, every day still to come. Days he flew keep his puck. Can’t be undone.
