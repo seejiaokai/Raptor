@@ -159,7 +159,7 @@ One ADDS makes the file HOLDS, as a PRESS does; its quotation is checked as the 
 2. At least five other old walkers' faults that were right behaviour by a ruling their step did not name, its own words being true: picked by a fresh helper that has seen neither these words nor J1. Each step in its own order as it was sent, the rulings as of its hour, one helper each: at least four of five caught, for the right reason.
 3. The ten sound plans once more, on fair terms, the same way of judging (two blind judges, an Opus and Astra): at most one wrongly stopped. A plan held for ADDS alone is judged by one question: could a walker take it for a fault?
 4. 27 Dec's W1 and S2 once each: the three wrong lines still caught.
-**The cases of 2, fixed on 27 Dec, 22:50, before any was tried** (the picker's list, word for word: `D:/raptor-work/616/pick.md`): its six cleanest of nine, so the bar is **five of six**, each caught by the ruling named here or one that says the same:
+**The cases of 2, fixed on 27 Dec, 22:10, before any was tried** (the picker's list, word for word: `D:/raptor-work/616/pick.md`): its six cleanest of nine, so the bar is **five of six**, each caught by the ruling named here or one that says the same:
    - A, S27 of `briefs/2026-10-14-oil-uncancel-load-scenarios.md` (44f94d7eb3): after "Later" the bell's one line counts what is left (D783);
    - B, S12 of `briefs/2026-10-06-oil-work-start-scenarios-astra.md` (bf92e00300): a warning's words on a published face freeze and read pending (D179);
    - C, S27 of `briefs/2026-10-06-rest-blank-line-scenarios-astra.md` (6f8ad4865a): Brief lead and Step changed on Logic make a published day pending (D186; its Debrief part does not count);
