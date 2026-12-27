@@ -11,3 +11,4 @@
 4. **"Low or Medium?"** Recommended, and his own word: Medium.
 
 He was also told: nothing merges and nothing touches the live app; the times were guesses; if time runs short, job 3 is the one left unfinished; the other multi-squadron fixes stay held.
+- 03:39: *"After job 1 and 2 is done auto merge live"*. His "auto merge live" for this run (D1093), for jobs 1 and 2 only, their records with them; each merges once it is finished, checked and green, by the four merge steps (the agent's reading: each as it is done, not the pair together; told to him at once). Job 3 (C10) stays on its branch for his "merge live". A one-off permission, for this run only.
