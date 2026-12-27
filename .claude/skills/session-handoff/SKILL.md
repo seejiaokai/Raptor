@@ -334,7 +334,8 @@ Same structure every time. Write "none" rather than dropping a line — stable s
   more items is presumed to. An unattended run
   stays in one chat, saving its state at clean points and carrying on through compaction (D667, D867).
 - How a job ships is decided by the files it will change, checked against the "only notes" list of
-  `raptor-port/docs/shipping-steps.md` — a size-tripwire raise changes a script and waits for "merge live".
+  `raptor-port/docs/shipping-steps.md` — a raise of a notes file's size limit in
+  `docsize.mjs` counts as notes, on that list's conditions (D4623).
 - A step that removed a field, a mark or a rule ran its area's whole suite (or searched the tests for the removed
   name) before the block says green.
 - A brief written for another chat — a side session, the next chat's helpers — names the branch and commit its
