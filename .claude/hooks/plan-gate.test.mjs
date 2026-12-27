@@ -1,4 +1,4 @@
-// [PLAN-GATE], his D4642: the door. A walker starts only on an order that a fresh helper has cleared, in this very version; writing is never held, a
+// [PLAN-GATE], his D4643: the door. A walker starts only on an order that a fresh helper has cleared, in this very version; writing is never held, a
 // chat only hears of the lines of code its branch brings under no cleared plan.
 // First the road, then its neighbours, each a way a chat that means well has gone, or a chat in a
 // hurry would go, tried together; then what happens when it cannot check. The rules by themselves: raptor-port/scripts/plan-gate.test.mjs.

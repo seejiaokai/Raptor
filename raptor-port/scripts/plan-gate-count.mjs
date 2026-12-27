@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THE PLAN GATE'S COUNT — [PLAN-GATE], his D4642: no large change of code goes live until its plan is cleared, or he types "start it
+// THE PLAN GATE'S COUNT — [PLAN-GATE], his D4643: no large change of code goes live until its plan is cleared, or he types "start it
 // unchecked". How many lines of code a branch brings, less what a cleared plan covers, is counted here and nowhere else: `plan-gate.mjs risky` tells
 // a chat, and the last step of docs-guard (this file, run by itself) refuses, by the same number. It reads what stands in the pull request, never which
 // commit wrote it: a rebase, a merge and a rename each made lines pass unseen while it did. It needs git and the project's own files, not this PC's
@@ -102,7 +102,7 @@ export function docsGuard({ root, now, fetch }) {
     const on = switchedOn(gitAt(root), 'HEAD^1'), wait = on === null || now / 1000 < on + DAYS
     const until = on === null ? 'The check is not on main yet: it only counts, and refuses nothing.' : `It only counts until ${new Date((on + DAYS) * 1000).toISOString().slice(0, 16)}Z: from then on this is refused.`
     return { code: wait ? 0 : 1, out: [said, toldOf(r, 'Nothing is lost.'), `If he wants it live as it is: plan-gate.mjs risky here prints the line to put to him. Once he has answered it with "${HIS_WORDS}", and nothing else, plan-gate.mjs his-word writes his slip. Commit it and push.`, ...(wait ? [until] : [])].join('\n') }
-  } catch (e) { return { code: 1, out: `PLAN GATE (D4642): the plan check broke; nothing is lost. Run it again, or mend it in this pull request, for the step runs from its own files: ${String(e?.message ?? e).trim().slice(0, 600)}` } }
+  } catch (e) { return { code: 1, out: `PLAN GATE (D4643): the plan check broke; nothing is lost. Run it again, or mend it in this pull request, for the step runs from its own files: ${String(e?.message ?? e).trim().slice(0, 600)}` } }
 }
 
 const real = (p) => { try { const r = realpathSync.native(p); return process.platform === 'win32' ? r.toLowerCase() : r } catch { return null } }

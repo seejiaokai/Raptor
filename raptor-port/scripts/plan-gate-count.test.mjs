@@ -1,4 +1,4 @@
-// [PLAN-GATE], his D4642: the count of a branch's lines of code and the step of docs-guard that rests on it, each case in a throwaway project of
+// [PLAN-GATE], his D4643: the count of a branch's lines of code and the step of docs-guard that rests on it, each case in a throwaway project of
 // real commits. The number a chat is told here is the number GitHub counts, so every case asks the one function both use.
 // Run: node --test raptor-port/scripts/plan-gate-count.test.mjs
 import { test } from 'node:test'

@@ -1,4 +1,4 @@
-// THE PLAN GATE'S RULES — [PLAN-GATE], his D4642 (27 Dec 26). That day a walk plan said "every EXPECTED line was held against its ruling",
+// THE PLAN GATE'S RULES — [PLAN-GATE], his D4643 (27 Dec 26). That day a walk plan said "every EXPECTED line was held against its ruling",
 // three were not, and three correct behaviours came back as faults. So a program lays his rulings beside each part of what a walker will read,
 // a helper that did not write it holds every part against them, and no walker starts on a version without that helper's CLEARS. This file holds
 // the rules alone: it reads no file and writes none. The commands and the hand-back: plan-gate.mjs. What it shares with
@@ -173,7 +173,7 @@ export function checkOrder({ files, script, rule, mean, by, dead, where = () => 
   const body = files.flatMap(fileOf), marks = files.map((f) => f.v)
   const text = [
     `# ${FIRST} (${MARK})`, '',
-    'By his rule (D4642) no walker starts on an order, and no risky build on a plan, until a helper that did not write it has cleared that very version against his rulings. **You are that helper.** What it expects are claims, not findings: such orders have sent correct behaviour back to him as faults. Change nothing, start nobody. Thinking level high.', '',
+    'By his rule (D4643) no walker starts on an order, and no risky build on a plan, until a helper that did not write it has cleared that very version against his rulings. **You are that helper.** What it expects are claims, not findings: such orders have sent correct behaviour back to him as faults. Change nothing, start nobody. Thinking level high.', '',
     'For each part, in this order:',
     '1. **The presses, before what is expected.** Write down what stands just before each read or press: who is signed in, which squadron is picked, what he changed or undid on another squadron and has not put back, which window is open with what typed in it, and what this press itself takes back or closes. Earlier steps, the world and the short forms count.',
     '2. **Each ruling beside the part, named and tied alike.** Read its rule to the full stop: what does it make the screen show in that state? A ruling that narrows another leaves the rest of the other standing.',
@@ -274,11 +274,11 @@ export function judged({ said, order, stands }) {
   return { words, problems }
 }
 /** The words a report is sent back with, once. The app may hand over only the head of a very long refusal. */
-export const sendBack = (problems) => `PLAN GATE (his D4642): your report is not delivered yet. What it lacks:\n${problems.slice(0, 40).map((p) => `  ${cut(p, 220)}`).join('\n')}${problems.length > 40 ? `\n  and ${problems.length - 40} more` : ''}\n` +
+export const sendBack = (problems) => `PLAN GATE (his D4643): your report is not delivered yet. What it lacks:\n${problems.slice(0, 40).map((p) => `  ${cut(p, 220)}`).join('\n')}${problems.length > 40 ? `\n  and ${problems.length - 40} more` : ''}\n` +
   'Look again at what is named here, do not only add the words. Then send the whole report again, every line of it: what is not in it is not read. It goes through the next time whatever it holds, but a file whose lines still lack something stays unchecked.'
 
 /** The words a report is sent back with when nothing of it could be written down: once it says so itself, it goes. */
-export const NOT_KEPT = 'PLAN GATE (his D4642): your word could not be written down, so it counts for nothing. Send the whole report again with this as its first line, and it goes through: "NOT KEPT: the plan check could not write this down, so what it speaks of is NOT CHECKED."'
+export const NOT_KEPT = 'PLAN GATE (his D4643): your word could not be written down, so it counts for nothing. Send the whole report again with this as its first line, and it goes through: "NOT KEPT: the plan check could not write this down, so what it speaks of is NOT CHECKED."'
 export const saysNotKept = (message) => /\bNOT KEPT\b/.test(message)
 
 /* ---------- where a version stands ---------- */
@@ -361,7 +361,7 @@ export function cloudWords(body) {
 }
 
 /* ---------- a large change of code ---------- */
-// No list says which code matters (D4642, his "yes, every app change over 40 lines"): one stood here for a day, and seven of the 22 harmful merges
+// No list says which code matters (D4643, his "yes, every app change over 40 lines"): one stood here for a day, and seven of the 22 harmful merges
 // it was tried on passed by files nobody had put on it.
 const TESTS = /\.(?:test|suite|spec)\.|(?:^|\/)(?:_fake|test-setup)\.|testkit\.|\/(?:testing|test-support|[\w-]*fixtures)\//
 const NOT = /\.held\.yml$|\.(?:css|md|html|txt|jsonl?|ndjson|png)$|^raptor-port\/scripts\/handpass\//, CODE = /^raptor-port\/src\/.*\.[jt]sx?$|^raptor-port\/scripts\/|^\.claude\/hooks\/|^\.github\//
@@ -396,7 +396,7 @@ export const holdLine = (plan) => `For the reader's brief: Hold the finished wor
 /** What a chat is told of a branch past that, and what GitHub says of it: `r`, what `count` gives; `calm`, what became of the work. */
 export const toldOf = (r, calm = 'Nothing was refused or lost.') => {
   const open = r.files.filter((f) => f.left).map((f) => f.file.replace(/^raptor-port\/(?:src\/)?/, ''))
-  return `PLAN GATE (D4642): NOT CHECKED. This branch brings ${r.open.toLocaleString('en')} lines of code (${open.slice(0, 8).join(', ')}${open.length > 8 ? ` and ${open.length - 8} files more` : ''}) under no cleared plan. ${calm} Before building further: the plan in one file, with the line "Files it changes:" and each file's whole path behind it, then plan-gate.mjs check <plan>, its second reader, build <plan>, and commit the slip it writes. Until then your report says NOT CHECKED, and GitHub's docs-guard keeps it out of main.`
+  return `PLAN GATE (D4643): NOT CHECKED. This branch brings ${r.open.toLocaleString('en')} lines of code (${open.slice(0, 8).join(', ')}${open.length > 8 ? ` and ${open.length - 8} files more` : ''}) under no cleared plan. ${calm} Before building further: the plan in one file, with the line "Files it changes:" and each file's whole path behind it, then plan-gate.mjs check <plan>, its second reader, build <plan>, and commit the slip it writes. Until then your report says NOT CHECKED, and GitHub's docs-guard keeps it out of main.`
 }
 /* ---------- his own words, and what a refusal says ---------- */
 export const HIS_WORDS = 'start it unchecked'
@@ -416,10 +416,10 @@ const CMD = 'node raptor-port/scripts/plan-gate.mjs'
 /** How he is asked, the lines for him last. */
 export const askHim = (asks) => [`If no helper can be had, ask him: your message to him holds what follows, word for word. Only his own message "${HIS_WORDS}", and nothing else, right behind yours lets by what it names, for a day; it is kept as NOT CHECKED. In an unattended run it waits, and the run goes on with the rest.`, ...asks.map((a) => `  ${a}`)]
 /** To a start that does not say what it is. */
-export const UNSAID = `PLAN GATE (his D4642): not started. Its first line must say what it is. A read, a build, a drawing: \`Not a walk: <what it is>\`, and send it again. If somebody presses the app and reports what it does, it is a walk: \`${CMD} check <file>\`, then \`state <file>\` prints its start. For Astra the same words stand behind the command: \`# Not a walk: <what it is>\`.`
+export const UNSAID = `PLAN GATE (his D4643): not started. Its first line must say what it is. A read, a build, a drawing: \`Not a walk: <what it is>\`, and send it again. If somebody presses the app and reports what it does, it is a walk: \`${CMD} check <file>\`, then \`state <file>\` prints its start. For Astra the same words stand behind the command: \`# Not a walk: <what it is>\`.`
 /** A walker's start that does not go: `why`, what stands of its order's version (`state`, lines), and the lines for him, where his word could let it by. */
 export const notStarted = (why, state = [], asks = []) => [
-  `PLAN GATE (his D4642): not started. ${why}.`, ...state,
+  `PLAN GATE (his D4643): not started. ${why}.`, ...state,
   'No walker starts on an order until a fresh helper that did not write it has cleared that very version against his rulings. So:',
   '  1. One file holds the whole order: the world, the short forms, every scenario and what it expects. It sends its walker to no other file for those.',
   `  2. ${CMD} check <file...> writes the checker's order and prints the words that start the checker.`,

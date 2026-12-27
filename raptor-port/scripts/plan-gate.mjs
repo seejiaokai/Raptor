@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// THE PLAN GATE'S COMMANDS — [PLAN-GATE], his D4642. No walker starts on an order until a fresh helper that did not write it has cleared
+// THE PLAN GATE'S COMMANDS — [PLAN-GATE], his D4643. No walker starts on an order until a fresh helper that did not write it has cleared
 // that very version against his rulings. A chat writes each walker's order as one file and has it checked here; the
 // checker's report is read as it is handed back (`handed`, called by the guard .claude/hooks/plan-gate.mjs, which keeps the doors).
 // The design: raptor-port/docs/superpowers/plans/2026-12-27-plan-gate-design.md.

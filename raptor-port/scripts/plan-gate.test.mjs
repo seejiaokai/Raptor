@@ -1,4 +1,4 @@
-// [PLAN-GATE], his D4642: no walker starts on an order that no fresh helper has held against his rulings.
+// [PLAN-GATE], his D4643: no walker starts on an order that no fresh helper has held against his rulings.
 // The rules (plan-gate-lib.mjs) by themselves, then the commands and the hand-back (plan-gate.mjs) in a pretend PC (world.mjs): a chat, its
 // helpers' logs, and what they hand back. The rulings are the real ones that three wrong answers of 27 Dec 26 went against, cut short.
 // Run: node --test raptor-port/scripts/plan-gate.test.mjs

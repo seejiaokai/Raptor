@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PreToolUse hook — [PLAN-GATE], his D4642 (27 Dec 26). That day three correct behaviours came back to him as faults, because the
+// PreToolUse hook — [PLAN-GATE], his D4643 (27 Dec 26). That day three correct behaviours came back to him as faults, because the
 // walk's order expected something else and nobody but its writer had held it against his rulings. So:
 //  1. EVERY START SAYS WHAT IT IS: a helper or a chat here, a task in Claude's cloud, Astra by `codex exec`. No walk: `Not a walk: <what it is>` on its
 //     first line, kept with its chat. A walk: the program's one sentence alone, on a saved copy (or a pushed commit) of an order that a fresh helper
