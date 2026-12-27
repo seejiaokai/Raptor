@@ -1,0 +1,182 @@
+/* EVERY QUESTION CARD IN THE ONE STYLE, IN A REAL BROWSER (his D4346, 22 Dec 26: "dark card with big buttons"; the drawing of
+   record docs/mock/2026-12-22-shared-delete/, phone-final and desktop-final). Each card is raised by its own presses and
+   measured as drawn, at 320 (the narrowest phone), 402 (his iPhone's width) and a desktop: jsdom lays nothing out. What jsdom
+   can say of it: ui/qcard-one-style.test.tsx.
+
+   HEIGHTS, "none taller than today": measured on the build before this change (28 Dec 26, 5b5c6aa71e), every button of all eight
+   cards below was 36 tall on a desktop and 44 at 402 and at 320. The cards were 300 wide, their buttons at the right: "Delete" 62
+   and "Keep" 55.3, "Discard and close" 128.7 and "Keep editing" 98. */
+import { expect, test, type Browser, type Page } from '@playwright/test'
+import { go, login, openLeaveWar, pressMore } from './app'
+
+const WIN = '[data-testid="win-inputedit"]', ISO = '2026-07-15', TITLE = 'Range safety brief'
+const FIVE = ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally']
+const TODAY = { desktop: 36, phone: 44 }                       // the figures above
+const t = (id: string) => `[data-testid="${id}"]`
+
+async function at(browser: Browser, baseURL: string | undefined, width: number, height: number) {
+  const phone = width <= 620
+  const context = await browser.newContext({ baseURL, viewport: { width, height }, ...(phone ? { isMobile: true, hasTouch: true } : {}) })
+  await context.clock.setFixedTime(new Date('2026-07-06T09:00:00+08:00'))
+  const page = await context.newPage()
+  const press = (sel: string) => (phone ? page.locator(sel).first().tap() : page.locator(sel).first().click())
+  return { context, page, press, tall: phone ? TODAY.phone : TODAY.desktop }
+}
+type World = Awaited<ReturnType<typeof at>>
+
+const read = (page: Page, id: string) => page.evaluate(k => {
+  const c = document.querySelector<HTMLElement>(`[data-testid="${k}"]`)!, r = c.getBoundingClientRect(), s = getComputedStyle(c)
+  const q = c.querySelector<HTMLElement>('.askcard-q')!, qr = q.getBoundingClientRect()
+  const b = [...c.querySelectorAll('button')].map(x => { const o = x.getBoundingClientRect(); return { words: x.textContent, w: o.width, h: o.height, left: o.left, right: o.right, cut: x.scrollWidth > x.clientWidth } })
+  const f = c.parentElement?.closest('.floatwin, .bidsheet')?.getBoundingClientRect() ?? null
+  return {
+    left: r.left, right: r.right, wide: r.width, edge: s.borderLeftWidth, look: [s.backgroundColor, s.borderTopColor, s.borderRadius, s.boxShadow, getComputedStyle(q).fontSize],
+    words: { left: qr.left, right: qr.right }, b, frame: f ? { left: f.left, right: f.right, wide: f.width } : null,
+    onScreen: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+  }
+}, id)
+/* the menus' surface and edge (18-oil-board.css .sb-moremenu: --panel, --edge-2) and their shadow */
+const LOOK = ['rgb(20, 24, 29)', 'rgb(57, 66, 77)', '12px', 'rgba(0, 0, 0, 0.5) 0px 10px 28px 0px', '13px']
+
+async function oneStyle(w: World, id: string, what: string) {
+  await expect(w.page.locator(t(id)), `${what}: it asks`).toBeVisible()
+  /* (a sheet still coming up carries its card with it) */
+  await expect.poll(async () => (await read(w.page, id)).onScreen, { message: `${what}: whole on the screen` }).toBe(true)
+  const m = await read(w.page, id)
+  expect(m.look, `${what}: the dark card`).toEqual(LOOK)
+  const first = m.b[0]!, last = m.b.at(-1)!
+  expect(Math.abs(first.left - m.words.left), `${what}: the first button starts where the words do`).toBeLessThanOrEqual(0.6)
+  expect(Math.abs(last.right - (m.right - (m.words.left - m.left))), `${what}: the last ends at the same margin`).toBeLessThanOrEqual(0.6)
+  for (let i = 1; i < m.b.length; i++) expect(Math.abs(m.b[i]!.left - m.b[i - 1]!.right - 8), `${what}: 8 between them, nothing left over`).toBeLessThanOrEqual(0.6)
+  for (const x of m.b) {
+    expect(x.h, `${what}: "${x.words}" no taller than before D4346`).toBeLessThanOrEqual(w.tall + 0.1)
+    expect(x.h, `${what}: "${x.words}" a finger's size still`).toBeGreaterThanOrEqual(w.tall - 0.1)
+    expect(x.cut, `${what}: "${x.words}" whole`).toBe(false)
+  }
+  if (m.b.length === 2) expect(Math.abs(first.w - last.w), `${what}: two answers, one width (${first.w}, ${last.w})`).toBeLessThanOrEqual(0.6)
+  return m
+}
+/* real Tab presses: the keys stay on the card's own answers, both ways round */
+async function tabStays(page: Page, id: string, what: string) {
+  for (const k of ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) {
+    await page.keyboard.press(k)
+    expect(await page.evaluate(c => !!document.activeElement?.closest(`[data-testid="${c}"] button`), id), `${what}: ${k} stays on the question`).toBe(true)
+  }
+}
+async function file(w: World) {
+  const { page, press } = w
+  await go(page, 'inputs')
+  if (await page.locator('#inListBtn[aria-pressed="false"]').count()) await press('#inListBtn')
+  await press('#inNew'); await expect(page.locator(WIN)).toBeVisible()
+  await page.selectOption('#inpEditType', 'Meeting'); await press(`${WIN} ${t('pp-several')}`)
+  const ids: string[] = await page.evaluate(ns => ns.map((cs: string) => Object.keys((window as any).PEOPLE).find(id => (window as any).PEOPLE[id].cs === cs)!), FIVE)
+  for (const id of ids) if ((await page.locator(`${WIN} [data-pp="${id}"]`).getAttribute('aria-pressed')) !== 'true') await press(`${WIN} [data-pp="${id}"]`)
+  const on: string[] = await page.evaluate(sel => [...document.querySelectorAll(`${sel} [data-pp][aria-pressed="true"]`)].map(b => b.getAttribute('data-pp')!), WIN)
+  for (const id of on) if (!ids.includes(id)) await press(`${WIN} [data-pp="${id}"]`)
+  await press(`#inpEdCal [data-iso="${ISO}"]`); await press(`#inpEdCal [data-iso="${ISO}"]`)
+  if (await page.locator('#inpEditAllday').count() && await page.locator('#inpEditAllday').isChecked()) await press('#inpEditAllday')
+  await page.fill('#inpEditStart', '14:00'); await page.fill('#inpEditEnd', '15:00'); await page.fill('#inpEditOwnTitle', TITLE)
+  await press('#inpEditSave'); await expect(page.locator(WIN)).toHaveCount(0)
+  await expect.poll(() => page.evaluate(x => (window as any).INPUTS.filter((r: any) => r.title === x).map((r: any) => r.people.length), TITLE)).toEqual([5])
+}
+async function open(w: World) {
+  await go(w.page, 'inputs')
+  if (await w.page.locator('#inListBtn[aria-pressed="false"]').count()) await w.press('#inListBtn')
+  const line = w.page.getByText(TITLE, { exact: true }).filter({ visible: true }).first()
+  if (w.tall === TODAY.phone) await line.tap(); else await line.click()
+  await expect(w.page.locator(WIN)).toBeVisible()
+}
+
+for (const [name, width, height] of [['the narrowest phone, 320', 320, 690], ['his iPhone\'s width, 402', 402, 874], ['a desktop', 1536, 864]] as const) {
+  test(`D4346 at ${name}: the Input window's four questions and the Delete key's in the opened day, each in the one style, Tab staying on its answers`, async ({ browser, baseURL }) => {
+    const w = await at(browser, baseURL, width, height), { page, press } = w
+    await login(page); await file(w); await open(w)
+
+    await press('#inpEditDel')
+    await oneStyle(w, 'inped-delall', '"Delete this input for all 5 people?"')
+    await expect(page.locator(t('inped-delall-no'))).toBeFocused()
+    await tabStays(page, 'inped-delall', '"Delete this input for all 5 people?"')
+    /* THREE ANSWERS, READY FOR THE SHARED DELETE (his D4347, the drawing's "Take only me out"; no card asks with three yet): the third put
+       between the two as drawn, with everyone's names under the question */
+    await page.evaluate(([card, names]) => {
+      const c = document.querySelector(card!)!, b = document.createElement('button')
+      b.type = 'button'; b.className = 'abtn'; b.textContent = 'Take only me out'; c.querySelector('.danger')!.after(b)
+      const s = document.createElement('span'); s.className = 'askcard-sub'; s.textContent = names!; c.querySelector('.askcard-q')!.after(s)
+      window.dispatchEvent(new Event('resize'))
+    }, [t('inped-delall'), 'Diesel, Drifter, Gambit, Hunter, Outlaw, Piston, Ratchet, Sidewinder, Talisman, Trident, Wildcard and you'])
+    const three = await oneStyle(w, 'inped-delall', 'three answers')
+    expect(three.b.map(b => b.words)).toEqual(['Delete', 'Take only me out', 'Keep'])
+    expect(three.b[1]!.w, 'the longest words have the widest button').toBeGreaterThan(three.b[0]!.w)
+    expect(three.b[0]!.w, '…and the shortest the narrowest').toBeGreaterThan(three.b[2]!.w)
+    /* "YOU" NEVER ALONE ON THE LAST LINE: twelve names, the drawing's own case */
+    const lines: number[] = await page.evaluate(sel => {
+      const r = document.createRange(); r.selectNodeContents(document.querySelector(sel)!)
+      const by = new Map<number, number>(); for (const x of r.getClientRects()) by.set(Math.round(x.top), Math.max(by.get(Math.round(x.top)) ?? 0, x.width))
+      return [...by.values()]
+    }, `${t('inped-delall')} .askcard-sub`)
+    expect(lines.length, 'the premise: twelve names take more than one line').toBeGreaterThan(1)
+    expect(lines.at(-1)!, `the last line is a line, not a word (${lines.map(Math.round).join(', ')})`).toBeGreaterThan(Math.max(...lines) / 2)
+    await page.evaluate(card => { const c = document.querySelector(card)!; c.querySelector('.abtn:nth-child(2)')!.remove(); c.querySelector('.askcard-sub')!.remove() }, t('inped-delall'))
+    await press(t('inped-delall-no'))
+
+    await page.fill('#inpEditOwnTitle', TITLE + ' 2'); await page.keyboard.press('Escape')
+    const own = await oneStyle(w, 'inped-escask', '"Close it and lose them?"')
+    expect(own.left >= own.frame!.left && own.right <= own.frame!.right, `inside its window (${JSON.stringify([own.left, own.right, own.frame])})`).toBe(true)
+    await tabStays(page, 'inped-escask', '"Close it and lose them?"')
+    await press(t('inped-escask-stay'))
+
+    await page.locator('#inNew').focus(); await page.keyboard.press('Enter')
+    await oneStyle(w, 'inped-swap', '"Open a new input and lose them?"')
+    await press(t('inped-swap-stay'))
+    await press(t('win-inputedit-x')); await press(t('inped-escask-go')); await expect(page.locator(WIN)).toHaveCount(0)
+
+    /* Ranger, who is in it and did not file it */
+    await login(page, 'user'); await open(w)
+    await page.locator(`${WIN} button`, { hasText: 'Take me out' }).first().click()
+    await oneStyle(w, 'inped-takeout-ask', '"Take yourself out of this input?"')
+    await press(t('inped-takeout-no')); await press(t('win-inputedit-x')); await expect(page.locator(WIN)).toHaveCount(0)
+
+    await press('#inCalBtn'); await press(`#inpCal [data-icday="${ISO}"]`)
+    const line = page.locator('[data-testid^="idy-row-"]').filter({ hasText: TITLE }).locator(t('idy-open')).first()
+    await expect(line).toBeVisible(); await line.focus(); await page.keyboard.press('Delete')
+    await oneStyle(w, 'idy-ask', 'the Delete key\'s question in the opened day')
+    await tabStays(page, 'idy-ask', 'the Delete key\'s question')
+    await w.context.close()
+  })
+
+  test(`D4346 at ${name}: "Discard what you typed?" and the Leave War posting's "Delete Static?", in the one style`, async ({ browser, baseURL }) => {
+    const w = await at(browser, baseURL, width, height), { page, press } = w
+    await openLeaveWar(page, 'a')
+    await page.locator('[data-testid="month-DEC"]').click()
+    const cell = page.locator('[data-testid="cell-snap-2026-12-14"]')
+    await cell.scrollIntoViewIfNeeded(); await cell.click()
+    await pressMore(page, 'bid-postout'); await page.getByTestId('po-delete').click(); await page.getByTestId('po-confirm').click()
+    await oneStyle(w, 'po-delete-ask', 'the posting\'s "Delete Static?"')
+    expect(await page.locator(t('po-delete-go')).evaluate(e => getComputedStyle(e).borderTopStyle), 'its Delete the dashed grey as built (red with D4660, a later step)').toBe('dashed')
+    await press(t('po-delete-cancel'))
+
+    await login(page); await go(page, 'viewsched'); await page.evaluate(() => (window as any).go('admin'))
+    const cat = page.locator('#page-admin .adm-cat', { hasText: 'Users' }).first()
+    await expect(page.locator('#page-admin')).toBeVisible()
+    if (await cat.isVisible()) await cat.click()
+    await page.locator('#accAddOpen').click()
+    await page.locator('#accAddCs').fill('Bandit'); await page.locator('#accAddIni').fill('BK')
+    await press('#sqnMenuBtn'); await press('#sqnMenu .sqm-row[data-unit="u149"]')
+    await oneStyle(w, 'discard-card', '"Discard what you typed?"')
+    await w.context.close()
+  })
+}
+
+/* A WINDOW NARROWER THAN THE CARD NEEDS: on a phone the Input window is the screen less 24, so 354 gives a window 330 wide, 351 one of
+   327, 340 one of 316. The card is 320 where it was 300, and place() called 316 wide enough */
+for (const width of [340, 351, 354, 359]) {
+  test(`D4346: a phone ${width} wide: "Delete this input for all 5 people?" hangs over neither edge of its window`, async ({ browser, baseURL }) => {
+    const w = await at(browser, baseURL, width, 740)
+    await login(w.page); await file(w); await open(w); await w.press('#inpEditDel')
+    const m = await oneStyle(w, 'inped-delall', 'the card')
+    expect(m.frame!.wide, 'the premise: the window is the screen less 24').toBeCloseTo(width - 24, 0)
+    expect(m.left, 'its left edge').toBeGreaterThanOrEqual(m.frame!.left)
+    expect(m.right, 'its right edge').toBeLessThanOrEqual(m.frame!.right)
+    await w.context.close()
+  })
+}

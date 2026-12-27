@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
-   it"; which questions, D1627 and D1628, 4 Nov 26). The card is the input window's ✕ card (`.inped-xask`) made to hang
+   it"; which questions, D1627 and D1628, 4 Nov 26). ONE STYLE FOR EVERY CARD (his D4346, 22 Dec 26: "dark card with big buttons";
+   27-ask-card.css .ac-panel), the input window's own ✕ card (`.inped-xask`) among them. The card hangs
    from any control: below it where there is room, else above it, its small pointer at the control's middle, kept inside
    the window or sheet the control sits in. It is drawn inside that window or sheet (so a press on it is a press inside,
    and a sheet that closes on a press outside stays up); `portal` draws it in the control's own window or page instead, for
@@ -13,6 +14,8 @@ import { onAnswered, useStands } from './sheetfocus'
 
 const GAP = 9         // from the control's edge to the card's, the pointer in between
 const EDGE = 8         // the card never comes nearer the screen's edge than this
+const SIDE = 4         // nor its own window's than this
+const NARROWEST = 304  // the card on the narrowest phone there is, 320 less EDGE each side: three answers fit it. Never narrowed further
 const FRAME = '.floatwin, .bidsheet, [role="dialog"], dialog'
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
@@ -298,11 +301,9 @@ export interface AskCardProps {
   question: ReactNode
   /** a second line under the question, in the card's lighter grey */
   sub?: ReactNode
-  /** the answers, right-aligned: the safe one last, filled (`abtn primary`), given the keyboard by useQuestion: no `autoFocus` */
+  /** the answers, filling the row (two alike, three by the length of their words — his D4346): the safe one last, filled
+   *  (`abtn primary`), given the keyboard by useQuestion: no `autoFocus` */
   children: ReactNode
-  /** look A, "Panel" (his D3614): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
-   *  makes it every card's look (the G1-2 brief's Fable check F7) */
-  look?: 'panel'
 }
 
 /** WHAT EVERY QUESTION CARD IS, in one place: `cancel`, its safe answer, is a press off it and is Escape; it stands in the app's one
@@ -321,7 +322,7 @@ export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: (
   useStands(card, on, cancel, { holds: 'each' })
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, look }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
   useQuestion(card, onCancel)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
@@ -350,8 +351,17 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       /* the frame it keeps inside: the control's own window or sheet, where that is wide enough for the card */
       const fw = ctl ? ctl.closest(FRAME) as HTMLElement | null : null
       const fr = fw ? fw.getBoundingClientRect() : null
-      const lo = fr && fr.width >= 316 ? Math.max(EDGE, fr.left + 4) : EDGE
-      const hi = fr && fr.width >= 316 ? Math.min(vw - EDGE, fr.right - 4) : vw - EDGE
+      const own = ctl ? null : c.parentElement?.closest(FRAME) as HTMLElement | null
+      const orr = own ? own.getBoundingClientRect() : null
+      /* …AND WHERE THAT WINDOW IS NARROWER THAN THE CARD, THE CARD IS DRAWN AS WIDE AS THE WINDOW ALLOWS (his D4346: 320 wide where
+         it was 300). "Wide enough" was 316, a figure made for the 300 card: in a window of 316 to 327 the new one hung over the
+         edge. A window that leaves it less than the narrowest phone does is no frame, as before: the card keeps to the screen */
+      const w = fr ?? orr
+      const inside = !!w && w.width - 2 * SIDE >= NARROWEST
+      const room = inside ? `${w.width - 2 * SIDE}px` : ''
+      if (c.style.maxWidth !== room) c.style.maxWidth = room
+      const lo = fr && inside ? Math.max(EDGE, fr.left + SIDE) : EDGE
+      const hi = fr && inside ? Math.min(vw - EDGE, fr.right - SIDE) : vw - EDGE
       /* the card's size as drawn, parts of a pixel kept (chat 344): offsetWidth and offsetHeight are whole pixels, so a card
          112.3 tall hung above its control stood 9.3 from it, and one at the control's right edge a part of a pixel off it */
       const o = c.getBoundingClientRect()
@@ -365,9 +375,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
         if (r.bottom + GAP + H <= vh - EDGE || r.top - GAP - H < EDGE) top = r.bottom + GAP
         else { top = r.top - GAP - H; side = 'above' }
       } else {
-        const own = c.parentElement?.closest(FRAME) as HTMLElement | null
-        const orr = own ? own.getBoundingClientRect() : { left: 0, top: 0, right: vw }
-        left = Math.min(Math.max(orr.right - W - 8, EDGE), vw - W - EDGE); top = orr.top + 48
+        left = Math.min(Math.max((orr ? orr.right : vw) - W - 8, orr && inside ? orr.left + SIDE : EDGE, EDGE), vw - W - EDGE); top = (orr ? orr.top : 0) + 48
       }
       const px = r ? Math.min(Math.max((r.left + r.right) / 2 - left, 14), W - 14) : W - 22
       /* a sheet moved by a transform is the fixed card's frame of reference: where the card stands now, less the left and
@@ -406,7 +414,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
 
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
-    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}${look === 'panel' ? ' ac-panel' : ''}`} data-testid={testid}
+    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ac-panel ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}`} data-testid={testid}
       onFocus={() => { hadFocus.current = true }}
       style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>

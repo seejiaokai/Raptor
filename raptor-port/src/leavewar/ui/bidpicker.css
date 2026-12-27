@@ -418,6 +418,9 @@
   border: 1px dashed var(--ink-3);
 }
 .bidsheet .askcard .abtn.po-del:hover { color: var(--ink); border-color: var(--ink-2); }
+/* …and its surface, its big buttons and the rest are every question card's one style (his D4346 — ui/scheduler/27-ask-card.css). Its
+   second line is a sentence, not a list of names: its lines break where they fill, as drawn (docs/mock/2026-12-28-lookback-accounts) */
+.bidsheet .askcard .askcard-sub { text-wrap: wrap; }
 @media (max-width: 520px) {
   .bidsheet .po-chips { grid-template-columns: 1fr 1fr; }
 }

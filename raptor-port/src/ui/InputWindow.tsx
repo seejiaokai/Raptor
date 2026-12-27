@@ -1662,16 +1662,18 @@ export function InputEditor() {
      stands where the hand already is, pointing at the ✕, and covers the form's top only while it is up. Its
      anchor has no height and sticks to the top of the window's body, so the form never moves and a scrolled
      form still shows the card under the ✕. ONE CARD, DRAWN IN BOTH SHAPES (G1-6c — his D3442 reading 14, card 154 part 1;
-     drawn: round three's 09a, 09b): in the schedule's pop-up it stands right under the pop-up's head, under its ✕. */
+     drawn: round three's 09a, 09b): in the schedule's pop-up it stands right under the pop-up's head, under its ✕.
+     ITS STYLE IS EVERY QUESTION CARD'S (his D4346): the same classes, so the one set of rules (27-ask-card.css); its own class
+     only places it. */
   /* (its two answers, and the swap question's: the second tap of a double tap presses nothing that arrives under the finger — his design
      lesson 51, ui/AskCard.tsx eatAnswerTwin. "Keep editing" twice lit an answer on the OIL list behind it, "Discard and close" twice
      opened the input under it — the walk of 23 Dec 26) */
   const xCard = escAsk && !swap && (
     <div className="inped-xask-at">
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question inside this window: it leaves the page behind working (D641) and hangs from the window's own ✕; a <dialog> would open in the top layer over every window */}
-      <div ref={escCard} className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
-        <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
-        <span className="inped-xask-btns">
+      <div ref={escCard} className="inped-xask ac-panel" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
+        <span className="inped-xask-q askcard-q">This input has unsaved changes. Close it and lose them?</span>
+        <span className="inped-xask-btns askcard-btns">
           <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={() => { eatAnswerTwin(); close() }}>Discard and close</button>
           <button type="button" className="abtn primary" data-testid="inped-escask-stay" onClick={() => { eatAnswerTwin(); keepX() }}>Keep editing</button>
         </span>

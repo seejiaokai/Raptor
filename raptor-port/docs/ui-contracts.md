@@ -2101,6 +2101,14 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
 - **How a new thing joins.** `useSheet(box, open, close)` — a sheet that takes the keys. `useQuestion` — a question card (every `AskCard`, and
   the Input window's own). `useStands` — anything else a component draws. `escCloses` — what is drawn from strings. On the Leave War
   `lwEscCloses` (`lwescape.ts`), on the Tracker `useTrkWindow`. A thing drawn in the page's own flow says `inPlace` and has no layer.
+- **How a question card looks (his D4346, 22 Dec 26, in D3614's place; the drawing of record `docs/mock/2026-12-22-shared-delete/`, phone-final and
+  desktop-final; `ui/scheduler/27-ask-card.css .ac-panel`).** One style for every card that hangs from a pressed control and for the Input window's
+  own "Close it and lose them?" under its ✕: the menus' dark surface and edge, 320 wide (304 on a 320 phone; the Input window's own 281 there), 14 of
+  room round it, the question 13px bold, a second line 12px in the third ink, a list of names broken into lines of about one length. **The answers fill the
+  row and share the words' margins:** two alike in width, three by the length of their words, 8 apart, 36 tall and 44 on a phone, the safe one last. No card
+  has a look of its own; what is left of one is the Leave War posting's dashed grey Delete (below). `AskCard` keeps a card 4 inside its window and
+  narrows it to a window of 312 to 327; a narrower window is no frame and the card keeps 8 from the screen's edges. Held by
+  `e2e/inputs-leavewar-question-cards.spec.ts` and `ui/qcard-one-style.test.tsx`. A window that fills the screen, such as the OIL question, keeps its own look.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
   too), come to show something else (another date, another input, another new input), or asked for again while it was up, last: a door to an
   input's window is `winorder.ts showInputWin` (the bell's line about an input and "Edit input" under its papers too), a Leave War window
