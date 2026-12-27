@@ -1,0 +1,1486 @@
+[8] browser 159.0.8154.112
+[8] press #luser
+[8] type "bandit" in #luser
+[8] press #lpass
+[8] type "…" in #lpass
+[8] press #loginForm button[type=submit]
+[8] signed in as bandit; badge: null
+[8] stranger meets: Request access / Signed in as bandit / You're not on the squadron's list yet. Tell the admins who you are and they'll give you access. / SQUADRON / Pick… / 142 / 149 / DISPLAYED CALLSIGN/NAME / INITIALS / PILOT, WSO OR PERSONNEL / Pick… / Pilot / WSO / Personnel (ground crew) / CAT / Pick… / Request access / Sign out
+[8] choose "149" in #accSqn
+[8] press #accCs
+[8] type "Bandit" in #accCs
+[8] press #accIni
+[8] type "BD" in #accIni
+[8] choose "Pilot" in #accSeat
+[8] choose "C" in #accCat
+[8] press stranger_sent
+[8] stranger after: TALON / Waiting for an admin / BANDIT / INITIALS / BD / SEAT / Pilot / CAT / C / Request sent / An admin approves / You're on the schedule / Sign out / Signed in as bandit
+[8] press #accOut
+[8] press #luser
+[8] type "ad" in #luser
+[8] press #lpass
+[8] type "…" in #lpass
+[8] press #loginForm button[type=submit]
+[8] signed in as ad; badge: SABER · ADMIN
+[8] press #topnav [data-page="editsched"]
+[8] page editsched
+[8]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[8] press #eWeek [data-sbday="4"]
+[8] press #sbBoard [data-bfld="dn:4.0"]
+[8] press #schedBoard .verchip, #sbBoard
+[8] Fri first OVERALL NOTES line on the board: ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[8] press #sbDone
+[8] NOTE Fri "one" on 142 / TALON
+[8] ===== ROUND 1
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] Ranger's 149 line before: None* View Plan
+[8] press [aria-label="Access to 149"] [data-line="view"]
+[8] press #accEdSave
+[8] GRANT Ranger view of 149: saved; note "Saved"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="quals"]
+[8] page quals
+[8] press #qEdit
+[8] press #qtbl [data-q="osp9|naar"]
+[8] press #qSave
+[8] tick naar for osp9: "Osprey			AA					✓	✓	✓		✓	✓		A · 4-ship FL"
+[8] press #qEdit
+[8] CAT was A
+[8] choose "B" in [data-lvl="osp9"]
+[8] press #qSave
+[8] press #topnav [data-page="quals"]
+[8] page quals
+[8] QUALS row osp9: Osprey · · BB · · · · ✓ ✓ ✓ · ✓ ✓ · B · 2-ship FL
+[8] press #topnav [data-page="editsched"]
+[8] page editsched
+[8] press #eWeek [data-sbday="4"]
+[8] press #sbBoard [data-nadd="4"]
+[8] press locator('#sbBoard [data-bfld^="dn:4."]').filter({ visible: true }).last()
+[8] press #schedBoard .verchip, #sbBoard
+[8] Fri notes on the board: ["one"]
+[8] press #sbDone
+[8] + NOTE Fri "one" on 149 / TALON
+[8] press #topnav [data-page="inputs"]
+[8] page inputs
+[8] press #inListBtn
+[8] press #inNew
+[8] choose "Osprey" in #inpEditPerson
+[8] choose "CSE" in #inpEditType
+[8]    scrolled by wheel (1) to reach [data-testid="inpEdCal-day-2026-07-22"]
+[8] press [data-testid="inpEdCal-day-2026-07-22"]
+[8] press [data-testid="inpEdCal-day-2026-07-23"]
+[8] press r1_course_added
+[8] list: NAME	START▲	END	TYPE	REMARKS	CHANGED / Gannet	14 Jul 14:00–15:00		APPOINTMENT	Dental appt	26 Jun 26 / Heron	17 Jul		LL	Local leave till 17 Jul	24 Jun 26	No document / Osprey	22 Jul 06:00	23 Jul 18:00	CSE	LATEtill 23 JulBy Saber	now
+[8] press #topnav [data-page="logic"]
+[8] page logic
+[8] press #lgEdit
+[8] max run was 6 days
+[8] press [data-lgset="maxRun"]
+[8] type "4" in [data-lgset="maxRun"]
+[8] press r1_logic
+[8] Days in a row on 149: Days in a row / 4 days / A day on the programme beyond this many in a row raises the red break-day warning. / Standard 6 days
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Condor" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Condor")
+[8] press condor_archived
+[8] Condor condor_archived: note "Condor archived"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type " " in #accFind
+[8] press #accArchToggle
+[8]    scrolled by wheel (1) to reach #accArchList .acc-tap:has-text("Condor")
+[8] press condor_restored_open
+[8] restore form: CALLSIGN/NAME / POST IN / Tue 14 Jul 26 / ▾ / The Leave War counts him from the post-in date. / Restore / Delete / Cancel
+[8] press condor_restored
+[8] Restore Condor: note "Condor restored — he'll be asked to check his quals and CAT"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Condor" in #accFind
+[8] ROW Condor (1): Condor / no sign-in · Pilot · CAT OCU {Change Condor; No sign-in; On the roster}
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("142")
+[8] picked 142; top left reads "142 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] REST undo [r1-rest]: live "Undo — View of 149 given · Ranger"
+[8] PRESS undo [r1-undo-DECIDES] on 142 / TALON: note = "Undid: View of 149 given · Ranger"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] ===== ROUND 2
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] Ranger's 149 line before: None* View Plan
+[8] press [aria-label="Access to 149"] [data-line="view"]
+[8] press #accEdSave
+[8] GRANT Ranger view of 149: saved; note "Saved"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] waiting: bandit / asked as / Bandit / · BD · Pilot · CAT C · 14/7 09:00 / Give access / Refuse
+[8] press bandit_refused
+[8] note Refused bandit
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("142")
+[8] picked 142; top left reads "142 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] REST undo [r2-rest]: live "Undo — View of 149 given · Ranger"
+[8] PRESS undo [r2-undo-DECIDES] on 142 / TALON: note = "Undid: View of 149 given · Ranger"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] ===== ROUND 3
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] Ranger's 149 line before: None* View Plan
+[8] press [aria-label="Access to 149"] [data-line="view"]
+[8] press #accEdSave
+[8] GRANT Ranger view of 149: saved; note "Saved"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="quals"]
+[8] page quals
+[8] press #qEdit
+[8] press #qtbl [data-cs="osp9"]
+[8] type "Nova" in #qtbl [data-cs="osp9"]
+[8] press #qSave
+[8] renamed osp9: row now "Nova			BB					✓	✓	✓		✓	✓		B · 2-ship FL" note "Quals saved"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("142")
+[8] picked 142; top left reads "142 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] REST undo [r3-rest]: live "Undo — View of 149 given · Ranger"
+[8] PRESS undo [r3-undo-DECIDES] on 142 / TALON: note = "Can’t undo that, because you’ve changed the roster on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note."
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None View* Plan
+[8] press #accEdCancel
+[8] ===== ROUND 4
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None View* Plan
+[8] press #accEdCancel
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] Ranger's 149 line before: None View* Plan
+[8] press [aria-label="Access to 149"] [data-line="none"]
+[8] press #accEdSave
+[8] GRANT Ranger none of 149: saved; note "Saved"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Nova" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Nova")
+[8] press nova_archived
+[8] Nova nova_archived: note "Nova archived — his sign-in is suspended"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("142")
+[8] picked 142; top left reads "142 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] REST undo [r4-rest]: live "Undo — View of 149 ended · Ranger"
+[8] PRESS undo [r4-undo-DECIDES] on 142 / TALON: note = "Can’t undo that, because you’ve changed the roster on 149 since. Ranger still has no View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note." (before: "Nova archived — his sign-in is suspended")
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] ===== ROUND 5
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] Ranger's 149 line before: None* View Plan
+[8] press [aria-label="Access to 149"] [data-line="view"]
+[8] press #accEdSave
+[8] GRANT Ranger view of 149: saved; note "Saved"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type " " in #accFind
+[8] press #accArchToggle
+[8] press nova_restored_open
+[8] restore form: CALLSIGN/NAME / POST IN / Tue 14 Jul 26 / ▾ / He can sign in at once; the Leave War counts him from the post-in date. / Restore / Delete / Cancel
+[8]    scrolled by wheel (1) to reach #accArPostIn
+[8] press nova_restored_postin
+[8] press locator('[data-iso="2026-07-14"]').filter({ visible: true }).first()
+[8] post in box: Tue 14 Jul 26
+▾
+[8] press nova_restored
+[8] Restore Nova: note "Nova restored — he can sign in, and he'll be asked to check his quals and CAT"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Nova" in #accFind
+[8] ROW Nova (1): Nova / us9 / · Pilot · CAT B / MEMBER {Change Nova; Can sign in; On the roster}
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("142")
+[8] picked 142; top left reads "142 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] REST undo [r5-rest]: live "Undo — View of 149 given · Ranger"
+[8] PRESS undo [r5-undo-DECIDES] on 142 / TALON: note = "Can’t undo that, because you’ve changed the roster on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note." (before: "Nova restored — he can sign in, and he'll be asked to check his quals and CAT")
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None View* Plan
+[8] press #accEdCancel
+[8] ===== ROUND 6
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None View* Plan
+[8] press #accEdCancel
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] Ranger's 149 line before: None View* Plan
+[8] press [aria-label="Access to 149"] [data-line="none"]
+[8] press #accEdSave
+[8] GRANT Ranger none of 149: saved; note "Saved"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press .adm-cat:has-text("Squadrons")
+[8] press #sqList .acc-tap:has-text("149")
+[8] choose "+ New place…" in #sqPlace
+[8] press #sqPlaceName
+[8] type "South base" in #sqPlaceName
+[8] time zone: Perth · GMT+8
+[8] press south_base
+[8] note "Saved"; Admin / Users / Sign-in and roster / People / 10 / From other squadrons / 1 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / Home base / 142 · 149 · Perth · GMT+8 / South base / 149 · Perth · GMT+8
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("142")
+[8] picked 142; top left reads "142 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] REST undo [r6-rest]: live "Undo — View of 149 ended · Ranger"
+[8] PRESS undo [r6-undo-DECIDES] on 142 / TALON: note = "Can’t undo that, because you’ve changed a place on 149 since. Ranger still has no View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note."
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press .adm-cat:has-text("Users")
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] ===== ROUND 7
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None* View Plan
+[8] press #accEdCancel
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] Ranger's 149 line before: None* View Plan
+[8] press [aria-label="Access to 149"] [data-line="view"]
+[8] press #accEdSave
+[8] GRANT Ranger view of 149: saved; note "Saved"
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press .adm-cat:has-text("Squadrons")
+[8] press #sqNew
+[8] press #sqNewNum
+[8] type "151" in #sqNewNum
+[8] choose "Home base" in #sqNewPlace
+[8] choose "Hunter · 142" in #sqNewAdmin
+[8] press sqn_151
+[8] note "null"; & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 3 / 142 / Home base · 60 people / 149 / Home base · 10 people / 151 / Home base · 0 people / + New squadron / PLACES · 2 / Home base / 142 · 149 · 151 · Perth · GMT+8 / South base / 149 · Perth · GMT+8
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("142")
+[8] picked 142; top left reads "142 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] REST undo [r7-rest]: live "Undo — View of 149 given · Ranger"
+[8] PRESS undo [r7-undo-DECIDES] on 142 / TALON: note = "Can’t undo that, because you’ve added a squadron on 149 since. Ranger still has View of 149. Change it back on Admin → Users. Press Undo again for your older change: a day note."
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press .adm-cat:has-text("Users")
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None View* Plan
+[8] press #accEdCancel
+[8] press #topnav [data-page="editsched"]
+[8] page editsched
+[8] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="editsched"]
+[8] page editsched
+[8] Fri on 149 / TALON: Friday / Jul 17 / DRAFT / 2 / Live working copy / ▾ / i / Te … COMMON PROGRAMME / one / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("142")
+[8] picked 142; top left reads "142 / TALON"
+[8] RELOADED
+[8] press #luser
+[8] type "ad" in #luser
+[8] press #lpass
+[8] type "…" in #lpass
+[8] press #loginForm button[type=submit]
+[8] signed in as ad; badge: SABER · ADMIN
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Ranger" in #accFind
+[8] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[8] READ Ranger's 149 line: None View* Plan
+[8] press #accEdCancel
+[8] press #sqnMenuBtn
+[8] press #sqnMenu .sqm-row:has-text("149")
+[8] picked 149; top left reads "149 / TALON"
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Condor" in #accFind
+[8] ROW Condor (1): Condor / no sign-in · Pilot · CAT OCU {Change Condor; No sign-in; On the roster}
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Nova" in #accFind
+[8] ROW Nova (1): Nova / us9 / · Pilot · CAT B / MEMBER {Change Nova; Can sign in; On the roster}
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type "Osprey" in #accFind
+[8] ROW Osprey (0): 
+[8] press #topnav [data-page="admin"]
+[8] page admin
+[8] press #accFind
+[8] type " " in #accFind
+[8] 149 people: Admin / Users / Sign-in and roster / People / 10 / From other squadrons / 2 / Squadrons / Places / Squadron config / Duty, day & wave templates / Data / Storage & cleanup / Display / Squadron colours / USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 10 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Nova / us9 / · Pilot · CAT B / MEMBER / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▾ / FROM OTHER SQUADRONS · 2 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ View only · 1 person / ▸ 142 · 60 people
+[8] end
+
+[10a] browser 159.0.8154.112
+[10a] press #luser
+[10a] type "ad" in #luser
+[10a] press #lpass
+[10a] type "…" in #lpass
+[10a] press #loginForm button[type=submit]
+[10a] signed in as ad; badge: SABER · ADMIN
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] press #accFind
+[10a] type "Ranger" in #accFind
+[10a] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[10a] Ranger's 149 line before: None* View Plan
+[10a] press [aria-label="Access to 149"] [data-line="view"]
+[10a] press #accEdSave
+[10a] GRANT Ranger view of 149: saved; note "Saved"
+[10a] press #topnav [data-page="editsched"]
+[10a] page editsched
+[10a]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[10a] press #eWeek [data-sbday="4"]
+[10a] press #sbBoard [data-bfld="dn:4.0"]
+[10a] press #schedBoard .verchip, #sbBoard
+[10a] Fri first OVERALL NOTES line on the board: ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[10a] press #sbDone
+[10a] NOTE Fri "one" on 142 / TALON
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] PRESS undo [1-undo1] on 142 / TALON: note = "Undid: a day note"
+[10a] PRESS undo [1-undo2] on 142 / TALON: note = "Undid: View of 149 given · Ranger" (before: "Undid: a day note")
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] press #accFind
+[10a] type "Ranger" in #accFind
+[10a] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[10a] READ Ranger's 149 line: None* View Plan
+[10a] press #accEdCancel
+[10a] press #topnav [data-page="editsched"]
+[10a] page editsched
+[10a] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[10a] press #sqnMenuBtn
+[10a] press #sqnMenu .sqm-row:has-text("149")
+[10a] picked 149; top left reads "149 / TALON"
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] press #accFind
+[10a] type "Osprey" in #accFind
+[10a] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[10a] press osprey_suspended
+[10a] Osprey: pressed Suspend/Enable; row "Osprey / us9 / · Pilot · CAT A / MEMBER" note "Osprey suspended"
+[10a] press #sqnMenuBtn
+[10a] press #sqnMenu .sqm-row:has-text("142")
+[10a] picked 142; top left reads "142 / TALON"
+[10a] press #topnav [data-page="editsched"]
+[10a] page editsched
+[10a] REST redo [1-rest-before-redo]: live "Redo — View of 149 given · Ranger"
+[10a] PRESS redo [1-redo1-DECIDES] on 142 / TALON: note = "Can’t redo that, because you’ve changed access on 149 since. Ranger still has no View of 149. Change it on Admin → Users. Press Redo again for your newer change: a day note."
+[10a] PRESS redo [1-redo2] on 142 / TALON: note = "Redid: a day note" (before: "Can’t redo that, because you’ve changed access on 149 since. Ranger still has no View of 149. Change it on Admin → Users. Press Redo again for your newer change: a day note.")
+[10a] press #topnav [data-page="editsched"]
+[10a] page editsched
+[10a] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15
+[10a] REST redo [1-rest-redo-grey]: GREY "Can’t redo that, because you’ve changed access on 149 since. Ranger still has no View of 149. Change it on Admin → Users."
+[10a] REST undo: live "Undo — a day note"
+[10a] PRESS undo [2-undo-note] on 142 / TALON: note = "Undid: a day note"
+[10a] press #topnav [data-page="editsched"]
+[10a] page editsched
+[10a] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[10a] press #sqnMenuBtn
+[10a] press #sqnMenu .sqm-row:has-text("149")
+[10a] picked 149; top left reads "149 / TALON"
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] press #accFind
+[10a] type "Ranger" in #accFind
+[10a] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[10a] Ranger's 149 line before: None* View Plan
+[10a] press [aria-label="Access to 149"] [data-line="view"]
+[10a] press #accEdSave
+[10a] GRANT Ranger view of 149: saved; note "Saved"
+[10a] press #sqnMenuBtn
+[10a] press #sqnMenu .sqm-row:has-text("142")
+[10a] picked 142; top left reads "142 / TALON"
+[10a] REST redo [2-rest-redo]: live "Redo — a day note"
+[10a] PRESS redo [2-redo-DECIDES] on 142 / TALON: note = "Redid: a day note"
+[10a] REST redo [2-rest-redo-again]: GREY "Already redone. Ranger has View of 149 now."
+[10a] press #topnav [data-page="editsched"]
+[10a] page editsched
+[10a] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] press #accFind
+[10a] type "Ranger" in #accFind
+[10a] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[10a] READ Ranger's 149 line: None View* Plan
+[10a] press #accEdCancel
+[10a] press #sqnMenuBtn
+[10a] press #sqnMenu .sqm-row:has-text("149")
+[10a] picked 149; top left reads "149 / TALON"
+[10a] press #topnav [data-page="editsched"]
+[10a] page editsched
+[10a] Fri on 149 / TALON: Friday / Jul 17 / DRAFT / 2 / Live working copy / ▾ / i / Te … COMMON PROGRAMME / Nothing squadron-wide yet — add notes and programme items from the scheduler board. / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / T
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] press #accFind
+[10a] type "Osprey" in #accFind
+[10a] ROW Osprey (1): Osprey / us9 / · Pilot · CAT A / MEMBER {Change Osprey; Sign-in suspended; On the roster}
+[10a] RELOADED
+[10a] press #luser
+[10a] type "ad" in #luser
+[10a] press #lpass
+[10a] type "…" in #lpass
+[10a] press #loginForm button[type=submit]
+[10a] signed in as ad; badge: SABER · ADMIN
+[10a] press #topnav [data-page="editsched"]
+[10a] page editsched
+[10a]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[10a] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY one / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] press #accFind
+[10a] type "Ranger" in #accFind
+[10a] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[10a] READ Ranger's 149 line: None View* Plan
+[10a] press #accEdCancel
+[10a] press #topnav [data-page="admin"]
+[10a] page admin
+[10a] press #accFind
+[10a] type "Ranger" in #accFind
+[10a] ROW Ranger (1): Ranger / us / · Pilot · CAT IP / MEMBER {Change Ranger; Can sign in; On the roster}
+[10a] end
+
+[10b] browser 159.0.8154.112
+[10b] press #luser
+[10b] type "ad" in #luser
+[10b] press #lpass
+[10b] type "…" in #lpass
+[10b] press #loginForm button[type=submit]
+[10b] signed in as ad; badge: SABER · ADMIN
+[10b] press #topnav [data-page="admin"]
+[10b] page admin
+[10b] press #accFind
+[10b] type "Ranger" in #accFind
+[10b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[10b] press ranger_suspend
+[10b] Ranger: pressed Suspend/Enable; row "Ranger / us / · Pilot · CAT IP / MEMBER" note "Ranger suspended"
+[10b] press #topnav [data-page="admin"]
+[10b] page admin
+[10b] press #accFind
+[10b] type "Ranger" in #accFind
+[10b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[10b] press ranger_enable
+[10b] Ranger: pressed Suspend/Enable; row "Ranger / us / · Pilot · CAT IP / MEMBER" note "Ranger can sign in again"
+[10b] PRESS undo [3-undo] on 142 / TALON: note = "Undid: enabling Ranger’s sign-in" (before: "Ranger can sign in again")
+[10b] press #topnav [data-page="admin"]
+[10b] page admin
+[10b] press #accFind
+[10b] type "Ranger" in #accFind
+[10b] ROW Ranger (1): Ranger / us / · Pilot · CAT IP / MEMBER {Change Ranger; Sign-in suspended; On the roster}
+[10b] press #sqnMenuBtn
+[10b] press #sqnMenu .sqm-row:has-text("149")
+[10b] picked 149; top left reads "149 / TALON"
+[10b] press #topnav [data-page="admin"]
+[10b] page admin
+[10b] press #accFind
+[10b] type "Osprey" in #accFind
+[10b] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[10b] press osprey_suspended
+[10b] Osprey: pressed Suspend/Enable; row "Osprey / us9 / · Pilot · CAT A / MEMBER" note "Osprey suspended"
+[10b] press #sqnMenuBtn
+[10b] press #sqnMenu .sqm-row:has-text("142")
+[10b] picked 142; top left reads "142 / TALON"
+[10b] press #topnav [data-page="admin"]
+[10b] page admin
+[10b] press #accFind
+[10b] type "Ranger" in #accFind
+[10b] ROW Ranger (1): Ranger / us / · Pilot · CAT IP / MEMBER {Change Ranger; Sign-in suspended; On the roster}
+[10b] REST redo [3-rest-redo-DECIDES]: GREY "Can’t redo that, because you’ve changed access on 149 since. Ranger’s sign-in is still suspended. Change it on Admin → Users."
+[10b] press #sqnMenuBtn
+[10b] press #sqnMenu .sqm-row:has-text("149")
+[10b] picked 149; top left reads "149 / TALON"
+[10b] press #topnav [data-page="admin"]
+[10b] page admin
+[10b] press #accFind
+[10b] type "Osprey" in #accFind
+[10b] ROW Osprey (1): Osprey / us9 / · Pilot · CAT A / MEMBER {Change Osprey; Sign-in suspended; On the roster}
+[10b] REST redo [3-redo-on-149]: GREY "Nothing to redo."
+[10b] press #sqnMenuBtn
+[10b] press #sqnMenu .sqm-row:has-text("142")
+[10b] picked 142; top left reads "142 / TALON"
+[10b] RELOADED
+[10b] press #luser
+[10b] type "ad" in #luser
+[10b] press #lpass
+[10b] type "…" in #lpass
+[10b] press #loginForm button[type=submit]
+[10b] signed in as ad; badge: SABER · ADMIN
+[10b] press #topnav [data-page="admin"]
+[10b] page admin
+[10b] press #accFind
+[10b] type "Ranger" in #accFind
+[10b] ROW Ranger (1): Ranger / us / · Pilot · CAT IP / MEMBER {Change Ranger; Sign-in suspended; On the roster}
+[10b] press #logout
+[10b] signed out
+[10b] press #luser
+[10b] type "us" in #luser
+[10b] press #lpass
+[10b] type "…" in #lpass
+[10b] press #loginForm button[type=submit]
+[10b] signed in as us; badge: null
+[10b] Ranger meets: TALON / Your access is suspended / Signed in as us / Ask an admin to enable it when you’re back. / Sign out
+[10b] end
+
+[19] browser 159.0.8154.112
+[19] press #luser
+[19] type "ad" in #luser
+[19] press #lpass
+[19] type "…" in #lpass
+[19] press #loginForm button[type=submit]
+[19] signed in as ad; badge: SABER · ADMIN
+[19] press #topnav [data-page="admin"]
+[19] page admin
+[19] press #accFind
+[19] type "Hunter" in #accFind
+[19] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[19] Hunter's 149 line before: None* View Plan
+[19] press [aria-label="Access to 149"] [data-line="plan"]
+[19] press #accEdSave
+[19] GRANT Hunter plan of 149: saved; note "Saved"
+[19] press #topnav [data-page="admin"]
+[19] page admin
+[19] press #accFind
+[19] type "Hunter" in #accFind
+[19] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[19] READ Hunter's 149 line: None View Plan*
+[19] press #accEdCancel
+[19] press #logout
+[19] signed out
+[19] press #luser
+[19] type "ad2" in #luser
+[19] press #lpass
+[19] type "…" in #lpass
+[19] press #loginForm button[type=submit]
+[19] signed in as ad2; badge: HUNTER · ADMIN
+[19] press #topnav [data-page="editsched"]
+[19] page editsched
+[19]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[19] press #eWeek [data-sbday="4"]
+[19] press #sbBoard [data-bfld="dn:4.0"]
+[19] press #schedBoard .verchip, #sbBoard
+[19] Fri first OVERALL NOTES line on the board: ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[19] press #sbDone
+[19] NOTE Fri "one" on 142 / TALON
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] QUALS row dj: Ace · · AA · · · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] press #qEdit
+[19] press #qtbl [data-q="dj|imc"]
+[19] press #qSave
+[19] tick imc for dj: "Ace			AA					✓	✓	✓	✓	✓			A · 4-ship FL"
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] press #qEdit
+[19] press #qtbl [data-cs="dj"]
+[19] type "Nova" in #qtbl [data-cs="dj"]
+[19] press #qSave
+[19] renamed dj: row now "Nova			AA					✓	✓	✓	✓	✓			A · 4-ship FL" note "Quals saved"
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] QUALS row dj: Nova · · AA · · · · ✓ ✓ ✓ ✓ ✓ · · A · 4-ship FL
+[19] press #sqnMenuBtn
+[19] press #sqnMenu .sqm-row:has-text("149")
+[19] picked 149; top left reads "149 / TALON"
+[19] press #topnav [data-page="admin"]
+[19] page admin
+[19] press #accFind
+[19] type "Ranger" in #accFind
+[19] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[19] Ranger's 149 line before: None* View Plan
+[19] press [aria-label="Access to 149"] [data-line="view"]
+[19] press #accEdSave
+[19] GRANT Ranger view of 149: saved; note "Saved"
+[19] press #sqnMenuBtn
+[19] press #sqnMenu .sqm-row:has-text("142")
+[19] picked 142; top left reads "142 / TALON"
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] REST undo [2-rest-before]: live "Undo — Ace’s callsign"
+[19] PRESS undo [2-undo1-DECIDES] on 142 / TALON: note = "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals."
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] QUALS row dj: Nova · · AA · · · · ✓ ✓ ✓ ✓ ✓ · · A · 4-ship FL
+[19] REST undo: live "Undo — Ace’s quals"
+[19] PRESS undo [2-undo2-DECIDES] on 142 / TALON: note = "A later change touches the same thing and can’t be undone. Press Undo again for your older change: a day note." (before: "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals.")
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] QUALS row dj: Nova · · AA · · · · ✓ ✓ ✓ ✓ ✓ · · A · 4-ship FL
+[19] REST undo: live "Undo — a day note"
+[19] PRESS undo [2-undo3] on 142 / TALON: note = "Undid: a day note" (before: "A later change touches the same thing and can’t be undone. Press Undo again for your older change: a day note.")
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] QUALS row dj: Nova · · AA · · · · ✓ ✓ ✓ ✓ ✓ · · A · 4-ship FL
+[19] REST undo: GREY "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals."
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] QUALS row dj: Nova · · AA · · · · ✓ ✓ ✓ ✓ ✓ · · A · 4-ship FL
+[19] press #topnav [data-page="editsched"]
+[19] page editsched
+[19] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[19] REST redo [2-rest-redo]: live "Redo — a day note"
+[19] press #sqnMenuBtn
+[19] press #sqnMenu .sqm-row:has-text("149")
+[19] picked 149; top left reads "149 / TALON"
+[19] press #topnav [data-page="admin"]
+[19] page admin
+[19] REST undo [3-rest-149]: live "Undo — View of 149 given · Ranger"
+[19] PRESS undo [3-undo-on-149] on 149 / TALON: note = "Undid: View of 149 given · Ranger"
+[19] press #topnav [data-page="admin"]
+[19] page admin
+[19] press #accFind
+[19] type "Ranger" in #accFind
+[19] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[19] READ Ranger's 149 line: None* View Plan
+[19] press #accEdCancel
+[19] press #topnav [data-page="editsched"]
+[19] page editsched
+[19] Fri on 149 / TALON: Friday / Jul 17 / DRAFT / 2 / Live working copy / ▾ / i / Te … COMMON PROGRAMME / Nothing squadron-wide yet — add notes and programme items from the scheduler board. / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / T
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] Nova on 149 Quals? false boxes CALLSIGN/NAME▲	INITIALS	FLIGHT	CAT	SANS	SXO	MANAGEMENT	SCHEDULER	SC DAY	SC NIGHT	DAAR	NAAR	NVG	IMC	TF	REMARKS / ASSIGNED PILOTS · 5 / Condor			OOCU												OCU (ab-initio) / Harrier			CC					✓		✓		
+[19] press #sqnMenuBtn
+[19] press #sqnMenu .sqm-row:has-text("142")
+[19] picked 142; top left reads "142 / TALON"
+[19] RELOADED
+[19] press #luser
+[19] type "ad2" in #luser
+[19] press #lpass
+[19] type "…" in #lpass
+[19] press #loginForm button[type=submit]
+[19] signed in as ad2; badge: HUNTER · ADMIN
+[19] press #topnav [data-page="quals"]
+[19] page quals
+[19] QUALS row dj: Nova · · AA · · · · ✓ ✓ ✓ ✓ ✓ · · A · 4-ship FL
+[19] press #topnav [data-page="editsched"]
+[19] page editsched
+[19] pucks reading Nova / Ace on 142: [18,0]
+[19] press #topnav [data-page="editsched"]
+[19] page editsched
+[19]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[19] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[19] end
+
+[19b] browser 159.0.8154.112
+[19b] press #luser
+[19b] type "ad" in #luser
+[19b] press #lpass
+[19b] type "…" in #lpass
+[19b] press #loginForm button[type=submit]
+[19b] signed in as ad; badge: SABER · ADMIN
+[19b] press #topnav [data-page="admin"]
+[19b] page admin
+[19b] press #accFind
+[19b] type "Hunter" in #accFind
+[19b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[19b] Hunter's 149 line before: None* View Plan
+[19b] press [aria-label="Access to 149"] [data-line="plan"]
+[19b] press #accEdSave
+[19b] GRANT Hunter plan of 149: saved; note "Saved"
+[19b] press #topnav [data-page="admin"]
+[19b] page admin
+[19b] press #accFind
+[19b] type "Hunter" in #accFind
+[19b] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[19b] READ Hunter's 149 line: None View Plan*
+[19b] press #accEdCancel
+[19b] press #logout
+[19b] signed out
+[19b] press #luser
+[19b] type "ad2" in #luser
+[19b] press #lpass
+[19b] type "…" in #lpass
+[19b] press #loginForm button[type=submit]
+[19b] signed in as ad2; badge: HUNTER · ADMIN
+[19b] press #topnav [data-page="editsched"]
+[19b] page editsched
+[19b]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[19b] press #eWeek [data-sbday="4"]
+[19b] press #sbBoard [data-bfld="dn:4.0"]
+[19b] press #schedBoard .verchip, #sbBoard
+[19b] Fri first OVERALL NOTES line on the board: ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[19b] press #sbDone
+[19b] NOTE Fri "one" on 142 / TALON
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] QUALS row dj: Ace · · AA · · · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] press #qEdit
+[19b] press #qtbl [data-q="dj|sxo"]
+[19b] press #qSave
+[19b] tick sxo for dj: "Ace			AA		✓			✓	✓	✓	✓	✓	✓		A · 4-ship FL"
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] press #qEdit
+[19b] press #qtbl [data-cs="dj"]
+[19b] type "Nova" in #qtbl [data-cs="dj"]
+[19b] press #qSave
+[19b] renamed dj: row now "Nova			AA		✓			✓	✓	✓	✓	✓	✓		A · 4-ship FL" note "Quals saved"
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] QUALS row dj: Nova · · AA · ✓ · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[19b] press #sqnMenuBtn
+[19b] press #sqnMenu .sqm-row:has-text("149")
+[19b] picked 149; top left reads "149 / TALON"
+[19b] press #topnav [data-page="admin"]
+[19b] page admin
+[19b] press #accFind
+[19b] type "Ranger" in #accFind
+[19b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[19b] Ranger's 149 line before: None* View Plan
+[19b] press [aria-label="Access to 149"] [data-line="view"]
+[19b] press #accEdSave
+[19b] GRANT Ranger view of 149: saved; note "Saved"
+[19b] press #sqnMenuBtn
+[19b] press #sqnMenu .sqm-row:has-text("142")
+[19b] picked 142; top left reads "142 / TALON"
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] REST undo [2-rest-before]: live "Undo — Ace’s callsign"
+[19b] PRESS undo [2-undo1-DECIDES] on 142 / TALON: note = "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals."
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] QUALS row dj: Nova · · AA · ✓ · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[19b] REST undo: live "Undo — Ace’s quals"
+[19b] PRESS undo [2-undo2-DECIDES] on 142 / TALON: note = "A later change touches the same thing and can’t be undone. Press Undo again for your older change: a day note." (before: "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals.")
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] QUALS row dj: Nova · · AA · ✓ · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[19b] REST undo: live "Undo — a day note"
+[19b] PRESS undo [2-undo3] on 142 / TALON: note = "Undid: a day note" (before: "A later change touches the same thing and can’t be undone. Press Undo again for your older change: a day note.")
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] QUALS row dj: Nova · · AA · ✓ · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[19b] REST undo: GREY "Can’t undo that, because you’ve changed access on 149 since. The callsign is still Nova, not Ace. Change it back on Quals."
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] QUALS row dj: Nova · · AA · ✓ · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[19b] press #topnav [data-page="editsched"]
+[19b] page editsched
+[19b] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[19b] REST redo [2-rest-redo]: live "Redo — a day note"
+[19b] press #sqnMenuBtn
+[19b] press #sqnMenu .sqm-row:has-text("149")
+[19b] picked 149; top left reads "149 / TALON"
+[19b] press #topnav [data-page="admin"]
+[19b] page admin
+[19b] REST undo [3-rest-149]: live "Undo — View of 149 given · Ranger"
+[19b] PRESS undo [3-undo-on-149] on 149 / TALON: note = "Undid: View of 149 given · Ranger"
+[19b] press #topnav [data-page="admin"]
+[19b] page admin
+[19b] press #accFind
+[19b] type "Ranger" in #accFind
+[19b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[19b] READ Ranger's 149 line: None* View Plan
+[19b] press #accEdCancel
+[19b] press #topnav [data-page="editsched"]
+[19b] page editsched
+[19b] Fri on 149 / TALON: Friday / Jul 17 / DRAFT / 2 / Live working copy / ▾ / i / Te … COMMON PROGRAMME / Nothing squadron-wide yet — add notes and programme items from the scheduler board. / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / T
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] Nova on 149 Quals? false boxes CALLSIGN/NAME▲	INITIALS	FLIGHT	CAT	SANS	SXO	MANAGEMENT	SCHEDULER	SC DAY	SC NIGHT	DAAR	NAAR	NVG	IMC	TF	REMARKS / ASSIGNED PILOTS · 5 / Condor			OOCU												OCU (ab-initio) / Harrier			CC					✓		✓		
+[19b] press #sqnMenuBtn
+[19b] press #sqnMenu .sqm-row:has-text("142")
+[19b] picked 142; top left reads "142 / TALON"
+[19b] RELOADED
+[19b] press #luser
+[19b] type "ad2" in #luser
+[19b] press #lpass
+[19b] type "…" in #lpass
+[19b] press #loginForm button[type=submit]
+[19b] signed in as ad2; badge: HUNTER · ADMIN
+[19b] press #topnav [data-page="quals"]
+[19b] page quals
+[19b] QUALS row dj: Nova · · AA · ✓ · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[19b] press #topnav [data-page="editsched"]
+[19b] page editsched
+[19b] pucks reading Nova / Ace on 142: [18,0]
+[19b] press #topnav [data-page="editsched"]
+[19b] page editsched
+[19b]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[19b] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[19b] end
+
+[16] browser 159.0.8154.112
+[16] press #luser
+[16] type "ad" in #luser
+[16] press #lpass
+[16] type "…" in #lpass
+[16] press #loginForm button[type=submit]
+[16] signed in as ad; badge: SABER · ADMIN
+[16] press #topnav [data-page="admin"]
+[16] page admin
+[16] press .adm-cat:has-text("Squadrons")
+[16] press #sqList .acc-tap:has-text("142")
+[16] choose "+ New place…" in #sqPlace
+[16] press #sqPlaceName
+[16] type "East base" in #sqPlaceName
+[16] time zone: Perth · GMT+8
+[16] press 1_east_base
+[16] note "Saved"; / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 142 · 149 · Perth · GMT+8
+[16] press #topnav [data-page="inputs"]
+[16] page inputs
+[16] press #inListBtn
+[16] press #inNew
+[16] choose "CSE" in #inpEditType
+[16] no Attached to box
+[16] press #inpEditRmk
+[16] type "keep these words" in #inpEditRmk
+[16] form: [["inpEditPerson","stiff"],["inpEditType","CSE"],["inpEditOwnTitle","CSE"],["inpEditAllday",false],["inpEditStart","06:00"],["inpEditEnd","18:00"],["inpEditRmk","keep these words"]]
+[16] REST undo [1-rest-before-midnight]: live "Undo — moving a squadron"
+[16] clock brought to Tue Jul 14 2026 23:59:00
+[16] clock now Wed Jul 15 2026 00:00:08
+[16] form after midnight unchanged: true
+[16] REST undo [2-rest-undo]: live "Undo — moving a squadron"
+[16] PRESS undo [2-undo1-DECIDES] on 142 / TALON: note = "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."
+[16] page still Inputs: true; form unchanged: true; discard question: false
+[16] REST undo [2-rest-after-1]: GREY "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."
+[16] press 2_undo2_grey_pressed
+[16] second press on the grey arrow: note "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."
+[16] form unchanged: true [["inpEditPerson","stiff"],["inpEditType","CSE"],["inpEditOwnTitle","CSE"],["inpEditAllday",false],["inpEditStart","06:00"],["inpEditEnd","18:00"],["inpEditRmk","keep these words"]]
+[16] press [data-testid="win-inputedit"] [aria-label="Close"], #inpEditCancel
+[16] window: []
+[16] press #topnav [data-page="admin"]
+[16] page admin
+[16] press .adm-cat:has-text("Squadrons")
+[16] press #sqList .acc-tap:has-text("149")
+[16] choose "East base" in #sqPlace
+[16] press 3_149_to_east
+[16] note "Saved"; ve templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · 149 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[16] PRESS undo [3-undo-149-move] on 142 / TALON: note = "Undid: moving a squadron" (before: "Saved")
+[16] page: y & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[16] clock brought to Wed Jul 15 2026 23:59:00
+[16] clock now Thu Jul 16 2026 00:00:08
+[16] REST redo [3-rest-redo]: live "Redo — moving a squadron"
+[16] press #topnav [data-page="admin"]
+[16] page admin
+[16] press .adm-cat:has-text("Users")
+[16] press #accAddOpen
+[16] add form ids: ["accAddCs","accAddIni","accAddSeat","accAddCat","accAddName"]
+[16] press #accAddCs
+[16] type "Bandit" in #accAddCs
+[16] press #accAddIni
+[16] type "BD" in #accAddIni
+[16] PRESS redo [3-redo1-DECIDES] on 142 / TALON: note = "The day for 149’s move to East base has already begun, so it can’t be redone. Change it on Admin → Squadrons."
+[16] add form keeps: Bandit / BD
+[16] REST redo [3-rest-redo-after]: GREY "The day for 149’s move to East base has already begun, so it can’t be redone. Change it on Admin → Squadrons."
+[16] press 3_redo2_grey_pressed
+[16] second press on the grey arrow: note "The day for 149’s move to East base has already begun, so it can’t be redone. Change it on Admin → Squadrons."
+[16] add form keeps: Bandit / BD | discard question: false
+[16] press #accAddCancel
+[16] press #topnav [data-page="admin"]
+[16] page admin
+[16] press .adm-cat:has-text("Squadrons")
+[16] squadrons: y & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[16] press #topnav [data-page="inputs"]
+[16] page inputs
+[16] press #inCalBtn
+[16] today on 142: calendar "2026-07-16"
+[16] press #sqnMenuBtn
+[16] press #sqnMenu .sqm-row:has-text("149")
+[16] picked 149; top left reads "149 / TALON"
+[16] press #topnav [data-page="inputs"]
+[16] page inputs
+[16] press #inCalBtn
+[16] today on 149: calendar "2026-07-16"
+[16] press #sqnMenuBtn
+[16] press #sqnMenu .sqm-row:has-text("142")
+[16] picked 142; top left reads "142 / TALON"
+[16] RELOADED
+[16] press #luser
+[16] type "ad" in #luser
+[16] press #lpass
+[16] type "…" in #lpass
+[16] press #loginForm button[type=submit]
+[16] signed in as ad; badge: SABER · ADMIN
+[16] press #topnav [data-page="admin"]
+[16] page admin
+[16] press .adm-cat:has-text("Squadrons")
+[16] squadrons: y & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[16] press #topnav [data-page="admin"]
+[16] page admin
+[16] press .adm-cat:has-text("Users")
+[16] press #accFind
+[16] type "Bandit" in #accFind
+[16] ROW Bandit (0): 
+[16] end
+
+[16b] browser 159.0.8154.112
+[16b] press #luser
+[16b] type "ad" in #luser
+[16b] press #lpass
+[16b] type "…" in #lpass
+[16b] press #loginForm button[type=submit]
+[16b] signed in as ad; badge: SABER · ADMIN
+[16b] press #topnav [data-page="admin"]
+[16b] page admin
+[16b] press .adm-cat:has-text("Squadrons")
+[16b] press #sqList .acc-tap:has-text("142")
+[16b] choose "+ New place…" in #sqPlace
+[16b] press #sqPlaceName
+[16b] type "East base" in #sqPlaceName
+[16b] time zone: Perth · GMT+8
+[16b] press 1_east_base
+[16b] note "Saved"; / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 142 · 149 · Perth · GMT+8
+[16b] press #topnav [data-page="inputs"]
+[16b] page inputs
+[16b] press #inListBtn
+[16b] press #inNew
+[16b] choose "CSE" in #inpEditType
+[16b] press #inpEditOwnTitle
+[16b] type "Staff course" in #inpEditOwnTitle
+[16b] press #inpEditRmk
+[16b] type "keep these words" in #inpEditRmk
+[16b] form: [["inpEditPerson","stiff"],["inpEditType","CSE"],["inpEditOwnTitle","Staff course"],["inpEditAllday",false],["inpEditStart","06:00"],["inpEditEnd","18:00"],["inpEditRmk","keep these words"]]
+[16b] REST undo [1-rest-before-midnight]: live "Undo — moving a squadron"
+[16b] clock brought to Tue Jul 14 2026 23:59:00
+[16b] clock now Wed Jul 15 2026 00:00:08
+[16b] form after midnight unchanged: true
+[16b] REST undo [2-rest-undo]: live "Undo — moving a squadron"
+[16b] PRESS undo [2-undo1-DECIDES] on 142 / TALON: note = "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."
+[16b] page still Inputs: true; form unchanged: true; discard question: false
+[16b] REST undo [2-rest-after-1]: GREY "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."
+[16b] press 2_undo2_grey_pressed
+[16b] second press on the grey arrow: note "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."
+[16b] form unchanged: true [["inpEditPerson","stiff"],["inpEditType","CSE"],["inpEditOwnTitle","Staff course"],["inpEditAllday",false],["inpEditStart","06:00"],["inpEditEnd","18:00"],["inpEditRmk","keep these words"]]
+[16b] press 3_window_cancel
+[16b] question on Cancel: null
+[16b] window: []
+[16b] press #topnav [data-page="admin"]
+[16b] page admin
+[16b] press .adm-cat:has-text("Squadrons")
+[16b] press #sqList .acc-tap:has-text("149")
+[16b] choose "East base" in #sqPlace
+[16b] press 3_149_to_east
+[16b] note "Saved"; ve templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · 149 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[16b] PRESS undo [3-undo-149-move] on 142 / TALON: note = "Undid: moving a squadron" (before: "Saved")
+[16b] page: y & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[16b] clock brought to Wed Jul 15 2026 23:59:00
+[16b] clock now Thu Jul 16 2026 00:00:08
+[16b] REST redo [3-rest-redo]: live "Redo — moving a squadron"
+[16b] press #topnav [data-page="admin"]
+[16b] page admin
+[16b] press .adm-cat:has-text("Users")
+[16b] press #accAddOpen
+[16b] add form ids: ["accAddCs","accAddIni","accAddSeat","accAddCat","accAddName"]
+[16b] press #accAddCs
+[16b] type "Bandit" in #accAddCs
+[16b] press #accAddIni
+[16b] type "BD" in #accAddIni
+[16b] PRESS redo [3-redo1-DECIDES] on 142 / TALON: note = "The day for 149’s move to East base has already begun, so it can’t be redone. Change it on Admin → Squadrons."
+[16b] add form keeps: Bandit / BD
+[16b] REST redo [3-rest-redo-after]: GREY "The day for 149’s move to East base has already begun, so it can’t be redone. Change it on Admin → Squadrons."
+[16b] press 3_redo2_grey_pressed
+[16b] second press on the grey arrow: note "The day for 149’s move to East base has already begun, so it can’t be redone. Change it on Admin → Squadrons."
+[16b] add form keeps: Bandit / BD | discard question: false
+[16b] press #accAddCancel
+[16b] press #topnav [data-page="admin"]
+[16b] page admin
+[16b] press .adm-cat:has-text("Squadrons")
+[16b] squadrons: y & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[16b] press #topnav [data-page="inputs"]
+[16b] page inputs
+[16b] press #inCalBtn
+[16b] today on 142: calendar "2026-07-16"
+[16b] press #sqnMenuBtn
+[16b] press #sqnMenu .sqm-row:has-text("149")
+[16b] picked 149; top left reads "149 / TALON"
+[16b] press #topnav [data-page="inputs"]
+[16b] page inputs
+[16b] press #inCalBtn
+[16b] today on 149: calendar "2026-07-16"
+[16b] press #sqnMenuBtn
+[16b] press #sqnMenu .sqm-row:has-text("142")
+[16b] picked 142; top left reads "142 / TALON"
+[16b] RELOADED
+[16b] press #luser
+[16b] type "ad" in #luser
+[16b] press #lpass
+[16b] type "…" in #lpass
+[16b] press #loginForm button[type=submit]
+[16b] signed in as ad; badge: SABER · ADMIN
+[16b] press #topnav [data-page="admin"]
+[16b] page admin
+[16b] press .adm-cat:has-text("Squadrons")
+[16b] squadrons: y & wave templates / Data / Storage & cleanup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[16b] press #topnav [data-page="admin"]
+[16b] page admin
+[16b] press .adm-cat:has-text("Users")
+[16b] press #accFind
+[16b] type "Bandit" in #accFind
+[16b] ROW Bandit (0): 
+[16b] end
+
+[ownA] browser 159.0.8154.112
+[ownA] press #luser
+[ownA] type "ad" in #luser
+[ownA] press #lpass
+[ownA] type "…" in #lpass
+[ownA] press #loginForm button[type=submit]
+[ownA] signed in as ad; badge: SABER · ADMIN
+[ownA] press #topnav [data-page="admin"]
+[ownA] page admin
+[ownA] 142 Users lists 61: Ace, Anvil, Basher, Blade, Bolt, Cinch, Cinder, Cobra, Comet, Cotter, Cutter, Dash, Diesel, Drifter, Echo, Fable, Forge, Gambit, Ghost, Grit, Havoc, Hex, Hunter, Jester, Kraken, Ledger, Marlin, Nomad, Otter, Outlaw, Piston, Pixel, Quill, Ranger, Ratchet, Reaper, Rebel, Recon, Relay, Ridge, Rune, Ryder, Saber, Saint, Scope, Scribe, Sidewinder, Static, Talisman, Tally, Torch, Trident, Vandal, Vapor, Vector, Warden, Widget, Wildcard, Wisp, Zenith, Zulu
+[ownA] head: PEOPLE · 61
+[ownA] press #topnav [data-page="admin"]
+[ownA] page admin
+[ownA] press .adm-cat:has-text("Squadrons")
+[ownA] 142 / Home base · 60 people / 149 / Home base · 10 people
+[ownA] press #sqnMenuBtn
+[ownA] press #sqnMenu .sqm-row:has-text("149")
+[ownA] picked 149; top left reads "149 / TALON"
+[ownA] press #topnav [data-page="admin"]
+[ownA] page admin
+[ownA] press .adm-cat:has-text("Users")
+[ownA]    scrolled by wheel (1) to reach locator('[data-testid="acc-folds"] button[aria-expanded]:has-text("142")').filter({ visible: true }).first()
+[ownA] press fold_142
+[ownA] 142 fold seen from 149 lists 61; missing from it: 
+[ownA] end
+
+[ownB] browser 159.0.8154.112
+[ownB] press #luser
+[ownB] type "ad" in #luser
+[ownB] press #lpass
+[ownB] type "…" in #lpass
+[ownB] press #loginForm button[type=submit]
+[ownB] signed in as ad; badge: SABER · ADMIN
+[ownB] press #topnav [data-page="admin"]
+[ownB] page admin
+[ownB] press #accFind
+[ownB] type "Ranger" in #accFind
+[ownB] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[ownB] Ranger's 149 line before: None* View Plan
+[ownB] press [aria-label="Access to 149"] [data-line="view"]
+[ownB] press #accEdSave
+[ownB] GRANT Ranger view of 149: saved; note "Saved"
+[ownB] press #sqnMenuBtn
+[ownB] press #sqnMenu .sqm-row:has-text("149")
+[ownB] picked 149; top left reads "149 / TALON"
+[ownB] press #topnav [data-page="admin"]
+[ownB] page admin
+[ownB] press #accFind
+[ownB] type "Osprey" in #accFind
+[ownB] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[ownB] press suspend
+[ownB] Osprey: pressed Suspend/Enable; row "Osprey / us9 / · Pilot · CAT A / MEMBER" note "Osprey suspended"
+[ownB] PRESS undo [undo-on-149] on 149 / TALON: note = "Undid: suspending Osprey’s sign-in" (before: "Osprey suspended")
+[ownB] press #topnav [data-page="admin"]
+[ownB] page admin
+[ownB] press #accFind
+[ownB] type "Osprey" in #accFind
+[ownB] ROW Osprey (1): Osprey / us9 / · Pilot · CAT A / MEMBER {Change Osprey; Can sign in; On the roster}
+[ownB] press #sqnMenuBtn
+[ownB] press #sqnMenu .sqm-row:has-text("142")
+[ownB] picked 142; top left reads "142 / TALON"
+[ownB] REST undo [rest]: GREY "Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users."
+[ownB] PRESS undo [undo-142-DECIDES] on 142 / TALON: note = "null"
+[ownB] press #topnav [data-page="admin"]
+[ownB] page admin
+[ownB] press #accFind
+[ownB] type "Ranger" in #accFind
+[ownB] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[ownB] READ Ranger's 149 line: None View* Plan
+[ownB] press #accEdCancel
+[ownB] press #topnav [data-page="quals"]
+[ownB] page quals
+[ownB] press #qEdit
+[ownB] press #qtbl [data-cs="dj"]
+[ownB] type "Falcon" in #qtbl [data-cs="dj"]
+[ownB] press #qSave
+[ownB] renamed dj: row now "Ace			AA					✓	✓	✓	✓	✓	✓		A · 4-ship FL" note "Quals saved"
+[ownB] page says: nothing
+[ownB] press #topnav [data-page="quals"]
+[ownB] page quals
+[ownB] QUALS row dj: Ace · · AA · · · · ✓ ✓ ✓ ✓ ✓ ✓ · A · 4-ship FL
+[ownB] press #sqnMenuBtn
+[ownB] press #sqnMenu .sqm-row:has-text("149")
+[ownB] picked 149; top left reads "149 / TALON"
+[ownB] press #topnav [data-page="admin"]
+[ownB] page admin
+[ownB] press #accFind
+[ownB] type "Falcon" in #accFind
+[ownB] ROW Falcon (1): Falcon / no sign-in · WSO · CAT IW {Change Falcon; No sign-in; On the roster}
+[ownB] end
+
+[ownC] browser 159.0.8154.112
+[ownC] press #luser
+[ownC] type "ad" in #luser
+[ownC] press #lpass
+[ownC] type "…" in #lpass
+[ownC] press #loginForm button[type=submit]
+[ownC] signed in as ad; badge: SABER · ADMIN
+[ownC] press #topnav [data-page="admin"]
+[ownC] page admin
+[ownC] press .adm-cat:has-text("Squadrons")
+[ownC] press #sqList .acc-tap:has-text("142")
+[ownC] choose "+ New place…" in #sqPlace
+[ownC] press #sqPlaceName
+[ownC] type "East base" in #sqPlaceName
+[ownC] press moved
+[ownC] press #topnav [data-page="admin"]
+[ownC] page admin
+[ownC] press .adm-cat:has-text("Users")
+[ownC] press #accFind
+[ownC] type "Ranger" in #accFind
+[ownC] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[ownC] Ranger's 149 line before: None* View Plan
+[ownC] press [aria-label="Access to 149"] [data-line="view"]
+[ownC] press #accEdSave
+[ownC] GRANT Ranger view of 149: saved; note "Saved"
+[ownC] press #sqnMenuBtn
+[ownC] press #sqnMenu .sqm-row:has-text("149")
+[ownC] picked 149; top left reads "149 / TALON"
+[ownC] press #topnav [data-page="admin"]
+[ownC] page admin
+[ownC] press #accFind
+[ownC] type "Osprey" in #accFind
+[ownC] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[ownC] press suspend
+[ownC] Osprey: pressed Suspend/Enable; row "Osprey / us9 / · Pilot · CAT A / MEMBER" note "Osprey suspended"
+[ownC] press #sqnMenuBtn
+[ownC] press #sqnMenu .sqm-row:has-text("142")
+[ownC] picked 142; top left reads "142 / TALON"
+[ownC] REST undo [rest-before]: live "Undo — View of 149 given · Ranger"
+[ownC] PRESS undo [undo1] on 142 / TALON: note = "Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users."
+[ownC] REST undo: GREY "Can’t undo that, because you’ve changed access on 149 since. Check the squadron and its place on Admin → Squadrons."
+[ownC] PRESS undo [undo2] on 142 / TALON: note = "Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users." (before: "Can’t undo that, because you’ve changed access on 149 since. Ranger still has View of 149. Change it back on Admin → Users.")
+[ownC] press #topnav [data-page="admin"]
+[ownC] page admin
+[ownC] press .adm-cat:has-text("Squadrons")
+[ownC]  colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 142 · 149 · Perth · GMT+8
+[ownC] Wed Jul 15 2026 00:00:06
+[ownC] REST undo [rest-after-DECIDES]: GREY "Can’t undo that, because you’ve changed access on 149 since. Check the squadron and its place on Admin → Squadrons."
+[ownC] press press_after
+[ownC] note "null"
+[ownC] press #topnav [data-page="admin"]
+[ownC] page admin
+[ownC] press .adm-cat:has-text("Squadrons")
+[ownC] uadron colours / SQUADRONS / SQUADRONS · 2 / 142 / East base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 2 / East base / 142 · Perth · GMT+8 / Home base / 149 · Perth · GMT+8
+[ownC] end
+
+[ownD] browser 159.0.8154.112
+[ownD] press #luser
+[ownD] type "ad" in #luser
+[ownD] press #lpass
+[ownD] type "…" in #lpass
+[ownD] press #loginForm button[type=submit]
+[ownD] signed in as ad; badge: SABER · ADMIN
+[ownD] press #topnav [data-page="admin"]
+[ownD] page admin
+[ownD] press #accFind
+[ownD] type "Torch" in #accFind
+[ownD] ROW Torch (1): Torch / no sign-in · Pilot · CAT C / POSTED OUT 13 JAN {Change Torch; No sign-in; On the roster}
+[ownD] press torch-open
+[ownD] Torch open: SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / None / View / Plan / Give him a sign-in first to give access. / What each role allows / Give sign-in / Archive / Delete / Cancel
+[ownD] press #accEdCancel
+[ownD] press #topnav [data-page="quals"]
+[ownD] page quals
+[ownD] press #qEdit
+[ownD] press #qtbl [data-cs="dj"]
+[ownD] type "Falcon" in #qtbl [data-cs="dj"]
+[ownD] typed Falcon: note "null"
+[ownD] press Falcon-done
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD] press #topnav [data-page="quals"]
+[ownD] page quals
+[ownD] press #qEdit
+[ownD] press #qtbl [data-cs="dj"]
+[ownD] type "Blade" in #qtbl [data-cs="dj"]
+[ownD] typed Blade: note "null"
+[ownD] press Blade-done
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD]   note "Quals saved"; box/row "row:Ace"
+[ownD] end
+
+[ownE] browser 159.0.8154.112
+[ownE] press #luser
+[ownE] type "ad" in #luser
+[ownE] press #lpass
+[ownE] type "…" in #lpass
+[ownE] press #loginForm button[type=submit]
+[ownE] signed in as ad; badge: SABER · ADMIN
+[ownE] press #topnav [data-page="quals"]
+[ownE] page quals
+[ownE] press #qEdit
+[ownE] press #qtbl [data-cs="dj"]
+[ownE] type "Falcon" in #qtbl [data-cs="dj"]
+[ownE] typed Falcon, left by elsewhere first: notes in order ["Falcon is already taken — callsigns must be unique"]; box now "Ace"
+[ownE] press #qSave
+[ownE] press #topnav [data-page="quals"]
+[ownE] page quals
+[ownE] press #qEdit
+[ownE] press #qtbl [data-cs="dj"]
+[ownE] type "Falcon" in #qtbl [data-cs="dj"]
+[ownE] typed Falcon, left by Done: notes in order [null,"Falcon is already taken — callsigns must be unique","Quals saved"]; box now "Ace"
+[ownE] press #topnav [data-page="quals"]
+[ownE] page quals
+[ownE] press #qEdit
+[ownE] press #qtbl [data-cs="dj"]
+[ownE] type "Blade" in #qtbl [data-cs="dj"]
+[ownE] typed Blade, left by Done: notes in order [null,"Blade is already taken — callsigns must be unique","Quals saved"]; box now "Ace"
+[ownE] press #topnav [data-page="quals"]
+[ownE] page quals
+[ownE] press #qEdit
+[ownE] press #qtbl [data-cs="dj"]
+[ownE] type "Blade" in #qtbl [data-cs="dj"]
+[ownE] typed Blade, left by page change: notes in order [null,"Blade is already taken — callsigns must be unique"]; box now "undefined"
+[ownE] end
+
+[ownF] browser 159.0.8154.112
+[ownF] press #luser
+[ownF] type "ad" in #luser
+[ownF] press #lpass
+[ownF] type "…" in #lpass
+[ownF] press #loginForm button[type=submit]
+[ownF] signed in as ad; badge: SABER · ADMIN
+[ownF] press #sqnMenuBtn
+[ownF] press #sqnMenu .sqm-row:has-text("149")
+[ownF] picked 149; top left reads "149 / TALON"
+[ownF] press #topnav [data-page="editsched"]
+[ownF] page editsched
+[ownF]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[ownF] press #eWeek [data-sbday="4"]
+[ownF] press #sbBoard [data-padd="4"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.prog"]
+[ownF] type "BRIEF" in #sbBoard [data-bfld="ap:4.0.prog"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.str"]
+[ownF] type "0800" in #sbBoard [data-bfld="ap:4.0.str"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.end"]
+[ownF] type "0900" in #sbBoard [data-bfld="ap:4.0.end"]
+[ownF] == straight from the time box; focus before: {"cls":"ppl","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"ap:4.0.end"}
+[ownF] press box-1-straight from the time box
+[ownF] after press 1: {"cls":"ppl","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownF] press man-straight from the time box
+[ownF] after the man: "+ ADD"
+[ownF] press box-2-straight from the time box
+[ownF] after pressing the box again: "+ ADD"
+[ownF] press #sbBoard [data-pdel="4.0"]
+[ownF] press #sbDone
+[ownF] press #topnav [data-page="editsched"]
+[ownF] page editsched
+[ownF] press #eWeek [data-sbday="4"]
+[ownF] press #sbBoard [data-padd="4"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.prog"]
+[ownF] type "BRIEF" in #sbBoard [data-bfld="ap:4.0.prog"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.str"]
+[ownF] type "0800" in #sbBoard [data-bfld="ap:4.0.str"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.end"]
+[ownF] type "0900" in #sbBoard [data-bfld="ap:4.0.end"]
+[ownF] == after Tab; focus before: {"cls":"ppl oktake","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"ap:4.0.rmks"}
+[ownF] press box-1-after Tab
+[ownF] after press 1: {"cls":"ppl oktake","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownF] press man-after Tab
+[ownF] after the man: "+ ADD"
+[ownF] press box-2-after Tab
+[ownF] after pressing the box again: "+ ADD"
+[ownF] press #sbBoard [data-pdel="4.0"]
+[ownF] press #sbDone
+[ownF] press #topnav [data-page="editsched"]
+[ownF] page editsched
+[ownF] press #eWeek [data-sbday="4"]
+[ownF] press #sbBoard [data-padd="4"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.prog"]
+[ownF] type "BRIEF" in #sbBoard [data-bfld="ap:4.0.prog"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.str"]
+[ownF] type "0800" in #sbBoard [data-bfld="ap:4.0.str"]
+[ownF] press #sbBoard [data-bfld="ap:4.0.end"]
+[ownF] type "0900" in #sbBoard [data-bfld="ap:4.0.end"]
+[ownF] == after a press elsewhere; focus before: {"cls":"ppl","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownF] press box-1-after a press elsewhere
+[ownF] after press 1: {"cls":"ppl armed","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownF] press man-after a press elsewhere
+[ownF] after the man: "Osprey\nA\n+ ADD"
+[ownF] press #sbBoard [data-pdel="4.0"]
+[ownF] press #sbDone
+[ownF] press #topnav [data-page="editsched"]
+[ownF] page editsched
+[ownF] press #eWeek [data-sbday="4"]
+[ownF] press #sbBoard [data-padd="4"]
+[ownF] == nothing typed; focus before: {"cls":"ppl","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownF] press box-1-nothing typed
+[ownF] after press 1: {"cls":"ppl armed","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownF] press man-nothing typed
+[ownF] after the man: "Osprey\nA\n+ ADD"
+[ownF] press #sbBoard [data-pdel="4.0"]
+[ownF] press #sbDone
+[ownF] end
+
+[ownG] browser 159.0.8154.112
+[ownG] press #luser
+[ownG] type "ad" in #luser
+[ownG] press #lpass
+[ownG] type "…" in #lpass
+[ownG] press #loginForm button[type=submit]
+[ownG] signed in as ad; badge: SABER · ADMIN
+[ownG] press #topnav [data-page="editsched"]
+[ownG] page editsched
+[ownG]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[ownG] press #eWeek [data-sbday="4"]
+[ownG] 142 start: box ppl "+ ADD"
+[ownG] press 142-man
+[ownG] 142 man pressed: box ppl oktake "+ ADD"; note "null"; bar "null"
+[ownG] press 142-box
+[ownG] 142 box pressed: box ppl armed "+ ADD"; note "null"
+[ownG] press 142-box2
+[ownG] 142 box pressed again: box ppl oktake "+ ADD"; note "null"
+[ownG] press #sbDone
+[ownG] press #sqnMenuBtn
+[ownG] press #sqnMenu .sqm-row:has-text("149")
+[ownG] picked 149; top left reads "149 / TALON"
+[ownG] press #topnav [data-page="editsched"]
+[ownG] page editsched
+[ownG] press #eWeek [data-sbday="4"]
+[ownG] press #sbBoard [data-padd="4"]
+[ownG] 149 start: box ppl "+ ADD"
+[ownG] press 149-man
+[ownG] 149 man pressed: box ppl oktake "+ ADD"; note "null"; bar "null"
+[ownG] press 149-box
+[ownG] 149 box pressed: box ppl armed "+ ADD"; note "null"
+[ownG] press 149-box2
+[ownG] 149 box pressed again: box ppl oktake "+ ADD"; note "null"
+[ownG] press #sbDone
+[ownG] end
