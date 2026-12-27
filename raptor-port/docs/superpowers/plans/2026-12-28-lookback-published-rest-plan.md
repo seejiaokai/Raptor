@@ -37,7 +37,9 @@ Rulings: D99, D119, D4585 ("names whoever made the change that stands").
 **Tests** (`ui/pendwho.test.tsx`, new block): B and E as saved; moved off the day; rejected by Hunter then deleted by Ranger: Hunter; rejected, put
 back, deleted: the deleter; Undo of the delete: Saber's cut again, "his own now"; Redo; reload; two men cut out, one part deleted; the control F; an ATT C
 that cut him out of a shared LL, then deleted by Hunter: still Saber's; a posting-out trim, whose piece is on earlier days; a part Mon to Fri split by an ATT C on
-Wednesday, its Thu–Fri piece deleted by Ranger: Thursday's line is Ranger's.
+Wednesday, its Thu–Fri piece deleted by Ranger: Thursday's line is Ranger's. **From chat 621:** its
+build lets a member who filed the input delete or change it again after a scheduler has added people (D4239), and keeps the filer (`by`) when a member takes the
+filer out (D4492). So the lookup reads neither `by` nor who may act, and one test has a member delete the part: the member is named.
 
 ## 3. Step 2: a day note's lines after an Undo
 **Cause.** A note's line is stored by its place on the day (`dn:4.1`). A delete or a drag renumbers the stored lines (`elogRemap`); an Undo puts the
