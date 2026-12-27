@@ -100,6 +100,8 @@ could go ahead alone and what it would cost; do not start it unasked.
 ## The order he set, 28 Dec 26 (to chat 615; his order of work, no ruling number, D4229) — over "held until the faster checks" in the handoff block
 - **His words:** "Anyway the multi sqn also has alot of outstanding fixes. make sure the multi sqn chat knows what we are fix and hold those things they are fixing once their checks speed job is done".
 - **As read and told to chat 618:** it does the notes' trim and the faster checks, then starts none of its multi-squadron fixes (D1, D2, C10, the rest of [MSQ-LATER-LIST] and its neighbours) until he says so.
+- **Two released, 28 Dec 26:** "Yes, release both", to "Shall I tell chat 618 it may fix the Tracker pace and the master admin rule after the speed job, and keep the rest held?" So D1 and C10 (D4637) follow the faster checks; D2, D26 and the rest stay held. Chat 618 told, and it has confirmed the hold.
+- **D26 meets OIL's last step** (from chat 618): files past the 20th are dropped at Refuse, `leavewar/sync.ts doorDecideApproved` (D4338); held, not ours to fix.
 - **The three jobs here** may run side by side, each chat opened by him with a prompt that gives his go for that job: OIL on `claude/lookback-notes-569`, the published record on `claude/lookback-published`, accounts on `claude/lookback-accounts`.
 - **Between the three:** OIL's last step and the accounts job both write `BidPicker.tsx`, `SelectSheet.tsx` and `state/perms.ts`: OIL first, accounts after it has landed; accounts begins with its drawings and the SXO words.
 - **HANDOFF.md and OUTSTANDING.md:** nobody here edits them until chat 618 says its trim is live.
