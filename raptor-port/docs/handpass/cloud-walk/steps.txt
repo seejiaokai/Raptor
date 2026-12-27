@@ -791,3 +791,186 @@
    tap search
    tap Osprey row
    Osprey after Undo Suspend
+--- world s34 (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 34p step 1
+   signed in as us9
+   open page help
+   picture 34p-1a-help.png (132 ms)
+   tap what happened
+   tap Send report
+   note Report sent — thank you
+   picture 34p-1b-sent.png (149 ms)
+   signed out
+   signed in as ad
+   open page admin
+   tap Squadrons
+   tap + New squadron
+   tap number
+   Place Home base; First admin Hunter · 142
+   tap Save
+   list: 142 Home base · 60 people | 149 Home base · 10 people | 150 Home base · 0 people
+   open page admin
+   NOT FOUND .adm-cat:has-text("Users")
+   tap back to the categories
+   open page admin
+   tap Users
+   tap search
+   tap Hunter row
+   tap 149 line: plan
+   tap Save (Hunter plan of 149)
+   open page admin
+   tap search
+   tap Hunter row
+   Hunter 149 line reads plan
+   PICK 149
+   open page leavewar
+   tap JUL
+   tap Gannet 14 Jul
+   tap ⋯
+   tap Post out
+   tap Overseas Sqn
+   picture 34p-1c-Gannet-window.png (384 ms)
+   tap Post out
+   Gannet (gan9) today reads PO | note Saved
+   picture 34p-1d-Gannet-out.png (293 ms)
+   PICK 142
+   open page leavewar
+   tap JUL
+   (scrolled 400px to reach Cutter 14 Jul)
+   tap Cutter 14 Jul
+   tap ⋯
+   tap Post out
+   tap Overseas Sqn
+   picture 34p-1c-Cutter-window.png (294 ms)
+   tap Post out
+   Cutter (psy) today reads PO | note Saved
+   picture 34p-1d-Cutter-out.png (275 ms)
+   signed out
+=== 34p step 2 (Hunter)
+   signed in as ad2
+   picture 34p-2a-signed-in.png (291 ms)
+   tap the bell
+   picture 34p-2b-bell-100ms.png (309 ms)
+   picture 34p-2b-bell-DECIDES.png (316 ms)
+   bell: 142 / CutterTue 14 Jul / Posted out · archived / now / 149 / GannetTue 14 Jul / Posted out · archived / now / HunterTue 14 Jul / Given Plan of 149: full access to 149 · Saber / now / HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / now / Show / 142 / 149 / 150 / Mark all read
+   tap Show 149 (off)
+   149 off: 142 / CutterTue 14 Jul / Posted out · archived / now / HunterTue 14 Jul / Given Plan of 149: full access to 149 · Saber / now / HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / now / Show / 142 / 149 / 150 / Mark all read
+   picture 34p-2c-149-off.png (319 ms)
+   NOT FOUND [data-testid="bell-list"] .fchip.sqc:text-is("149")
+   tap Show 149 (on)
+   149 on: 142 / CutterTue 14 Jul / Posted out · archived / now / 149 / GannetTue 14 Jul / Posted out · archived / now / HunterTue 14 Jul / Given Plan of 149: full access to 149 · Saber / now / HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / now / Show / 142 / 149 / 150 / Mark all read
+   picture 34p-2d-149-on.png (276 ms)
+   tap 149's line, Gannet
+   picture 34p-2e-tap-100ms.png (200 ms)
+   at once: row "Gannet no sign-in · WSO · CAT OCU Archived 14 Jul 26 by his posting (Overseas Sqn)" class acc-row od-row acc-ring top 468; ring acc-row od-row acc-ring
+   picture 34p-2e-tap-DECIDES.png (165 ms)
+   picker 149TALON
+   7 s later: row "Gannet no sign-in · WSO · CAT OCU Archived 14 Jul 26 by his posting (Overseas Sqn)" class acc-row od-row top 468; ring 3px none rgb(241, 244, 247) / none
+   open page quals
+   open page admin
+   picture 34p-2f-back-100ms.png (178 ms)
+   back on Admin: no Gannet row in sight | categories true
+   tap Users
+   Users: no Gannet row in sight
+   picture 34p-2g-users.png (180 ms)
+   tap Archived · 1
+   unfolded: row "Gannet no sign-in · WSO · CAT OCU Archived 14 Jul 26 by his posting (Overseas Sqn)" class acc-row od-row top 919; ring 3px none rgb(241, 244, 247) / none
+   picture 34p-2g-no-second-ring.png (175 ms)
+   PICK 142
+   picker 142TALON
+   tap the bell
+   unread lines 3 142 / CutterTue 14 Jul / Posted out · archived / now / 149 / GannetTue 14 Jul / Posted out · archived / now / HunterTue 14 Jul / Given Plan of 149: full access to 149 · Saber / 1 min / HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / 1 min / Show / 142 / 149 / 150 / Mark all read
+   tap Mark all read
+   unread after Mark all read 0
+   picture 34p-2h-all-read.png (200 ms)
+   tap Show 150 (off)
+   reload
+   signed in as ad2
+   picture 34p-3a-reload.png (281 ms)
+   tap the bell
+   after reload: show 142 on, 149 on, 150 off | unread 0 | 142 / CutterTue 14 Jul / Posted out · archived / now / 149 / GannetTue 14 Jul / Posted out · archived / now / HunterTue 14 Jul / Given Plan of 149: full access to 149 · Saber / 1 min / HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / 1 min / Show / 142 / 149 / 150
+   picture 34p-3b-after-reload-DECIDES.png (314 ms)
+   PICK 149
+   the bell with 149 picked: 142 on, 149 on, 150 off | unread 0 | 142 / CutterTue 14 Jul / Posted out · archived / now / 149 / GannetTue 14 Jul / Posted out · archived / 1 min / HunterTue 14 Jul / Given Plan of 149: full access to 149 · Saber / 1 min / HunterTue 14 Jul / Given Plan of 150: full access to 150 · Saber / 1 min / Show / 142 / 149 / 150
+   picture 34p-3c-149.png (233 ms)
+   signed out
+   signed in as ad
+   picture 34p-3d-saber.png (254 ms)
+   tap Saber’s bell
+   Saber: page/bell closed | show  | page Help
+   picture 34p-3e-saber-bell.png (178 ms)
+   signed out
+   signed in as ad9
+   Kestrel: GannetTue 14 Jul / Posted out · archived / 1 min / HunterTue 14 Jul / Given Plan of 149 · Saber / 1 min / Mark all read
+   picture 34p-3f-kestrel-bell.png (209 ms)
+   open page help
+   Kestrel Help shows the report: false
+   picture 34p-3g-kestrel-help.png (150 ms)
+--- world own2 (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== own path 2: half typed on 142, box still open, then PICK 149
+   signed in as ad
+   open page editsched
+   PICK 149
+   PICK 142
+   (scrolled 1170px to reach callsign box)
+   tap callsign box
+   picture own2-1-typed.png (261 ms)
+   PICK 149
+   picture own2-2-picked.png (274 ms)
+   changed on 149: nothing | note  | arrows #undoBtn grey "Pick 142 to undo your last change there." ; #redoBtn grey "Nothing to redo."
+   PICK 142
+   changed on 142: ff:3.0.0.cs "VL"->"QQVL"
+   reload
+   signed in as ad
+   open page editsched
+   PICK 142
+   after reload 142: ff:3.0.0.cs "VL"->"QQVL"
+   PICK 149
+   after reload 149: nothing
+--- world own2b (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== own path 2: half typed on 149, box still open, then PICK 142
+   signed in as ad
+   open page editsched
+   PICK 142
+   PICK 149
+   (scrolled 1560px to reach callsign box)
+   tap callsign box
+   picture own2b-1-typed.png (243 ms)
+   PICK 142
+   picture own2b-2-picked.png (266 ms)
+   changed on 142: nothing | note  | arrows #undoBtn grey "Pick 149 to undo your last change there." ; #redoBtn grey "Nothing to redo."
+   PICK 149
+   changed on 149: ff:4.0.0.cs "HK"->"QQHK"
+   reload
+   signed in as ad
+   open page editsched
+   PICK 149
+   after reload 149: ff:4.0.0.cs "HK"->"QQHK"
+   PICK 142
+   after reload 142: nothing
+--- world own3 (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== own path 3: reach the menu button with the input window open (touch in Chrome)
+   signed in as us
+   open page inputs
+   type Meeting
+   window as it opens: 3 of 30 px of the menu button can be touched; window top at 13
+   picture own3-1-open.png (86 ms)
+   after dragging it down 60 px: 30 of 30 px of the menu button can be touched; window top at 73
+   picture own3-2-dragged.png (74 ms)
+--- world own3b (T), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== own path 3: reach the menu button with the input window open (touch in Chrome)
+   signed in as us
+   open page inputs
+   type Meeting
+   window as it opens: 3 of 30 px of the menu button can be touched; window top at 13
+   picture own3b-1-open.png (69 ms)
+   after dragging it down 60 px: 30 of 30 px of the menu button can be touched; window top at 73
+   picture own3b-2-dragged.png (69 ms)
+--- world own1d (D), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== own path 1 on a desktop
+   signed in as ad
+   open page admin
+   149 line plan
+   note "Hunter’s row changed while it was open, so nothing was saved. Open it again."
+   picture own1-desktop-DECIDES.png (65 ms)
+   149 line after Undo none
