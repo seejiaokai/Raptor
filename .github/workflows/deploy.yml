@@ -124,8 +124,9 @@ permissions:
 # group per pull request instead of joining it, so a new push to one pull request
 # cancels only that pull request's older run, never main's.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
-  cancel-in-progress: true
+  # TRIAL (chat 622, never merged): a group of its own, so this trial neither cancels main's run nor is cancelled by it
+  group: trial-622-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   # THE GATES RUN ON THE OWNER'S OWN PC (D89, 23 Sep 26). When the repo went
