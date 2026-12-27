@@ -278,3 +278,212 @@
    picture 2-4b-DECIDES.png (341 ms)
     #undoBtn clear, #redoBtn clear, #notifyBell clear; note from 811 to 848 of 874
    after Redo Fri note reads NO FLYING - GROUND TRAINING DAY one
+   reload
+   signed in as ad
+   open page editsched
+   PICK 142
+   (step 4 world) after reload Fri note reads NO FLYING - GROUND TRAINING DAY one
+=== 43 set-up (Saber, phone)
+--- world s43 (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+   signed in as ad
+   open page admin
+   tap Users
+   tap search
+   tap Ranger row
+   tap 149 line: view
+   tap Save (Ranger view of 149)
+   open page leavewar
+   tap Bidding closed chip
+   tap AUG
+   picture 43-0-aug-open.png (483 ms)
+   tap close
+   chip reads Open
+1 Aug – 31 Aug
+   signed out
+=== 43 step 2 (Ranger, without the guide)
+   signed in as us
+   picture 43-2a-signed-in.png (246 ms)
+   picture 43-2b-menu.png (227 ms)
+   tap the bell
+   picture 43-2c-bell.png (224 ms)
+   (scrolled 390px to reach i on Tue 14)
+   tap i on Tue 14
+   picture 43-2d-info.png (271 ms)
+   open page inputs
+   tap List
+   tap + Input
+   type CSE
+   tap Remarks
+   tap day 2026-07-21
+   tap day 2026-07-22
+   picture 43-2e-course.png (233 ms)
+   tap Add
+   note: 
+   picture 43-2f-course-added.png (138 ms)
+   tap + Input
+   type Meeting
+   tap Remarks
+   tap day 2026-07-24
+   picture 43-2g-second-typed.png (206 ms)
+   form: type Meeting; remarks "half typed remark"; days 2026-07-24; top 70 bottom 951; active 
+   picture 43-2h-tap-top-edge-of-menu.png (215 ms)
+   picture 43-2i-menu-over-form.png (201 ms)
+   tap TALON mark
+   tap 149
+   picture 43-2j-question-DECIDES.png (185 ms)
+   Keep editing twice, 94 ms apart
+   picture 43-2k-keep-100ms.png (214 ms)
+   picture 43-2k-keep-DECIDES.png (217 ms)
+   form after Keep editing: type Meeting; remarks "half typed remark"; days 2026-07-24; top 70 bottom 951; active inpEditRmk | squadron 
+   tap 149 again
+   tap Discard
+   picture 43-2l-discard-100ms.png (188 ms)
+   picture 43-2l-after-discard-DECIDES.png (201 ms)
+=== 43 step 3
+   picture 43-3a-149-fri.png (157 ms)
+   149 Fri: controls that could change it: 0 ; text Friday / Jul 17 / DRAFT / 2 / i / WAVE 1 / Traffic / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 07:20 / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TKS / AREA / NORTH · SOUTH / 0940-
+   PICK 142
+   open page inputs
+   142 Inputs list: Inputs / Inputs / SANS / Medical / 2 / 1 / + Input / 14 Jul → 28 Jul / Calendar / List / Filters1 / Ranger / Clear filters / THU 16 JUL / 1 input / 17:00–18:30 / RangerAPPOINTMENT / Medical / PHA / TUE 21 JUL / 1 input / LATE / 06:00–18:00 · till 22 Jul / RangerCSE / survival course / THU 23 JUL / 1 input / 10:00–11:00 / Drifter, Echo, Ranger, SaberMEETING / Flight safety brief / By Saber
+   tap + Input
+   type OL
+   tap 27 Jul
+   tap Add
+   picture 43-3b-ol-document-question.png (238 ms)
+   tap No document
+   picture 43-3c-ol-added.png (153 ms)
+   list: Ranger / Clear filters / THU 16 JUL / 1 input / 17:00–18:30 / RangerAPPOINTMENT / Medical / PHA / TUE 21 JUL / 1 input / LATE / 06:00–18:00 · till 22 Jul / RangerCSE / survival course / THU 23 JUL / 1 input / 10:00–11:00 / Drifter, Echo, Ranger, SaberMEETING / Flight safety brief / By Saber / MON 27 JUL / 1 input / LATE / No document / All day / RangerOL
+   open page leavewar
+   tap AUG
+   picture 43-3d-aug.png (455 ms)
+   tap own 12 Aug
+   picture 43-3e-bid-sheet.png (440 ms)
+   tap Remarks
+   tap LL
+   picture 43-3f-bid-placed.png (433 ms)
+   after LL: cell "LL" title "" | note none
+   tap the bid again
+   tap Remarks
+   tap close (✕)
+   note 
+   tap the bid
+   remark now "second remark"
+   picture 43-3g-remark-changed.png (418 ms)
+   tap Delete
+   cell after Delete ""
+   picture 43-3h-bid-cleared.png (455 ms)
+   tap the empty day
+   tap Remarks
+   tap OL
+   cell after bidding again "OL"
+   picture 43-3i-bid-again.png (396 ms)
+   tap Hunter's 12 Aug
+   picture 43-3j-hunter-day.png (342 ms)
+   tap MY LEAVE
+   picture 43-3k-my-leave.png (481 ms)
+   tap close
+   tap Balances
+   picture 43-3l-balances.png (189 ms)
+   tap his OIL figure
+   picture 43-3m-oil-figure.png (244 ms)
+   tap close
+   (scrolled 643px to reach Hunter's War bal)
+   tap Hunter's War bal
+   focus BODY editable fields on Hunter row 0 any other man bal-row-bane
+   picture 43-3n-hunter-figures.png (247 ms)
+   tap Hunter's name
+   picture 43-3o-hunter-window.png (300 ms)
+   open page tracker
+   tap Flex settings
+   picture 43-3p-flex.png (244 ms)
+   tap Track flex
+   Track flex before/after: tflex-swread on / tflex-swread on | note "none"
+   picture 43-3q-track-flex-pressed.png (209 ms)
+   tap close
+   ST-02 before #ffffff,#ffffff  ST-02
+   tap event ST-02
+   ST-02 after #ffffff,#ffffff  ST-02
+   picture 43-3r-tracker-mark.png (182 ms)
+   open page quals
+   open page tracker
+   tap event ST-02
+   tap DCO
+   ST-02 after DCO #000000,#ffffff  ST-02
+   picture 43-3s-tracker-marked.png (201 ms)
+   open page quals
+   tap Edit
+   Ranger row in Edit: qname=Ranger qinitc=(box) qfltc=(box) -=IP(box) san= sxo=✓ mgmt= sched=✓ scDay=✓ scNight=✓ daar=✓ naar=✓ nvg=✓ imc=✓ tf= -=IP · instructor pilot
+   Hunter row in Edit: qname=Hunter qinitc= qfltc= -=IPIP san= sxo= mgmt= sched= scDay=✓ scNight=✓ daar=✓ naar=✓ nvg=✓ imc=✓ tf= -=IP · instructor pilot
+   picture 43-3t-quals-edit.png (182 ms)
+   (scrolled 934px to reach own TF box)
+   tap own TF box
+   own TF ticked: true
+   picture 43-3u-own-tick.png (185 ms)
+   (scrolled 556px to reach own Management)
+   tap own Management
+   own Management: false -> false; note: Only an admin can tick Management
+   picture 43-3v-own-Management.png (179 ms)
+   tap own Scheduler
+   own Scheduler: true -> true; note: Only an admin can appoint a scheduler
+   picture 43-3v-own-Scheduler.png (181 ms)
+   (scrolled 255px to reach own SANS)
+   COVERED or out of sight: #page-quals [data-q="bane|san"] {"x":61.796875,"y":437.78125,"w":60.78125,"h":40.65625,"inside":true,"hit":false,"top":"TD#.qname","left":31.40625,"topy":417.453125}
+   (own SANS box not pressed: my scroll left it under the pinned name column; not part of the order)
+   (scrolled 556px to reach Hunter's TF)
+   tap Hunter's TF
+   Hunter's TF: false -> false; note: You can only edit your own row
+   picture 43-3v-Hunter-TF.png (198 ms)
+   tap own Callsign/Name
+   focus BODY note You can only edit your own row name field? false
+   picture 43-3w-own-name.png (207 ms)
+   Undo title before: Undo — Ranger’s quals
+   picture 43-3x-undo-tick-100ms.png (232 ms)
+   tap #undoBtn (lit, title "Undo — Ranger’s bid" after) -> note: "Undid: Ranger’s quals"
+   picture 43-3x-undo-tick-DECIDES.png (202 ms)
+    #undoBtn clear, #redoBtn clear, #notifyBell clear; note from 811 to 848 of 874
+   own TF after Undo: false | Undo title now: Undo — Ranger’s bid
+   NOT FOUND #qEdit
+=== 43 step 4
+   signed in as us
+   picker 142TALON
+   open page inputs
+   tap List
+   picture 43-4a-inputs-DECIDES.png (219 ms)
+   Inputs: → 28 Jul / Calendar / List / Filters1 / Ranger / Clear filters / THU 16 JUL / 1 input / 17:00–18:30 / RangerAPPOINTMENT / Medical / PHA / TUE 21 JUL / 1 input / LATE / 06:00–18:00 · till 22 Jul / RangerCSE / survival course / THU 23 JUL / 1 input / 10:00–11:00 / Drifter, Echo, Ranger, SaberMEETING / Flight safety brief / By Saber / MON 27 JUL / 1 input / LATE / No document / All day / RangerOL
+   open page leavewar
+   tap AUG
+   12 Aug OL | Hunter 12 Aug ""
+   remark third remark
+   picture 43-4b-bid-DECIDES.png (503 ms)
+   picture 43-4c-july.png (228 ms)
+   27 Jul OL | 21 Jul CSE | 24 Jul ""
+   open page tracker
+   ST-02 #000000,#ffffff  ST-02
+   picture 43-4d-tracker-DECIDES.png (281 ms)
+   open page quals
+   picture 43-4e-quals-DECIDES.png (237 ms)
+   Ranger row qname=Ranger qinitc= qfltc= -=IPIP san= sxo=✓ mgmt= sched=✓ scDay=✓ scNight=✓ daar=✓ naar=✓ nvg=✓ imc=✓ tf= -=IP · instructor pilot
+   Hunter row qname=Hunter qinitc= qfltc= -=IPIP san= sxo= mgmt= sched= scDay=✓ scNight=✓ daar=✓ naar=✓ nvg=✓ imc=✓ tf= -=IP · instructor pilot
+   PICK 149
+   picture 43-4f-149.png (285 ms)
+   149 page nothing of his course; Ranger on 149 schedule: false
+   PICK 142
+   open page quals
+   tap Edit
+   before: note none
+   tap own Callsign/Name, nothing else pressed before
+   note: none
+   picture 43-5a-own-name-fresh.png (205 ms)
+   tap own TF
+   Edit/Done button while ticking: Edit {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}visible undefined
+   tap Undo
+   Edit/Done button after Undo: Edit {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}visible undefined
+   picture 43-5b-after-undo.png (224 ms)
+   scrolled to the top: Edit {"x":0,"y":0,"width":0,"height":0,"top":0,"right":0,"bottom":0,"left":0}visible undefined
+   picture 43-5c-top.png (264 ms)
+   signed out
+   signed in as us
+   open page leavewar
+   after a real Logout and sign-in: 12 Aug OL
+   open page quals
+   Ranger row qname=Ranger qinitc= qfltc= -=IPIP san= sxo=✓ mgmt= sched=✓ scDay=✓ scNight=✓ daar=✓ naar=✓ nvg=✓ imc=✓ tf= -=IP · instructor pilot
