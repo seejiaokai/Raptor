@@ -1,8 +1,9 @@
 # THE GITHUB LINK AND EACH JOB'S PREVIEW LINK — his D3353, D3355, D3356 (5 Dec 26), [PAGES-FOLLOWS-MAIN].
 #
 # GitHub Pages serves the `gh-pages` branch (Settings → Pages: "Deploy from a branch", gh-pages, the root):
-#   - https://seejiaokai.github.io/Raptor/            the main GitHub link: `main`, rebuilt after every merge whose own
-#                                                       checks (deploy.yml, "Deploy to GitHub Pages") passed;
+#   - https://seejiaokai.github.io/Raptor/            the main GitHub link: `main`, rebuilt after every merge: at once
+#                                                       where the pull request's checks tested the same files, else
+#                                                       when main's own (deploy.yml, "Deploy to GitHub Pages") pass;
 #   - https://seejiaokai.github.io/Raptor/pr/<number>/ one preview link per open pull request, rebuilt on each push to
 #                                                       it, removed when it closes — each keeping its own saved data on
 #                                                       the phone (VITE_DATA_SPACE, src/storage/dataspace.ts) until
@@ -17,14 +18,37 @@
 # trial merge of the pull request into `main` (what goes live on his "merge live"), so a branch that has not brought
 # `main` in still gets the separate-data code — and the build is refused if that code is not in it (Fable's scenario
 # 18, chat 292). A pull request whose change is notes only has its preview taken down (nothing of the app to look at,
-# and one left from an earlier push would show app changes it no longer holds — Fable's scenario 17). The main link
-# waits for main's own checks and publishes main's newest commit when it is the checked one or only notes came after
+# and one left from an earlier push would show app changes it no longer holds — Fable's scenario 17).
+#
+# THE MAIN LINK, AT ONCE OR LATER. A push to main asks raptor-port/scripts/ci/early-link.mjs first (28 Dec 26,
+# [MAIN-REPEAT-RUN]): where its six proofs hold — the pull request's run tested exactly the files main now has, passed
+# today, main's own repeat of the checks has begun and has not failed, and nothing came after — the link shows the merge
+# within minutes, and the proofs that can change are asked again after the build. Anything not proved publishes nothing
+# there. Main's own run still tests every merge and, when green, comes here as it always did: the way that needs no such
+# proof, which after an early update finds nothing to change. If that run is red after an early update the link already
+# shows the merge: raptor-port/scripts/live-check.mjs says so to the chat that merged it, and ci/put-back.mjs takes the app
+# change back out.
+# That way waits for main's own checks and publishes main's newest commit when it is the checked one or only notes came after
 # it (a notes-only merge starts no checks, so it must not strand an app merge — chat 293's code reads); a late re-run of
 # an older check never puts an older build back (Fable's scenario 16), and a rebuild by hand publishes only a commit
 # whose checks passed (raptor-port/scripts/pages-publish.mjs mainLinkGo, tested).
 name: GitHub link and previews
 
 on:
+  # an app change on main: the early update, if it can be proved. The same list as deploy.yml's own push (a test holds the two
+  # the same), so it never asks about a merge that starts no checks; deploy.yml says why it is written this way
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!**.md'
+      - '!.claude/**'
+      - '!.impeccable/**'
+      - '!raptor-port/scripts/docsize*.mjs'
+      - '!raptor-port/scripts/backlog-archive.mjs'
+      - '!raptor-port/scripts/records-merge*'
+      - '!.github/workflows/docs-guard.yml'
+      - 'raptor-port/docs/held-by-tests.md'
   workflow_run:
     workflows: ['Deploy to GitHub Pages']
     types: [completed]
@@ -43,6 +67,7 @@ jobs:
     name: the main GitHub link
     if: >-
       github.event_name == 'workflow_dispatch'
+      || github.event_name == 'push'
       || (github.event_name == 'workflow_run'
           && github.event.workflow_run.conclusion == 'success'
           && github.event.workflow_run.event == 'push'
@@ -73,8 +98,13 @@ jobs:
           TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          EVENT: ${{ github.event_name }}
+          PUSHED: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
+          # a push to main: its checks have only begun, so the early update's proof decides, and nothing below is asked
+          if [ "$EVENT" = push ]; then GH_TOKEN="$TOKEN" SHA="$PUSHED" node raptor-port/scripts/ci/early-link.mjs prove; exit 0; fi
           tip=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/commits/main" -q .sha)
           # mainLinkGo: tested in raptor-port/scripts/pages-publish.test.mjs
           decide() {
@@ -123,7 +153,16 @@ jobs:
         name: Build for the main GitHub link
         working-directory: raptor-port
         run: npm run build -- --base /Raptor/
-      - if: steps.newest.outputs.go == 'true'
+      # the build took minutes: main may have moved on, or its own run of the checks failed, since the proof
+      - if: steps.newest.outputs.go == 'true' && github.event_name == 'push'
+        name: Still proved
+        id: still
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ steps.newest.outputs.sha }}
+        run: node raptor-port/scripts/ci/early-link.mjs still
+      - if: steps.newest.outputs.go == 'true' && (github.event_name != 'push' || steps.still.outputs.go == 'true')
         name: Publish at the root, keeping every preview
         env:
           TOKEN: ${{ github.token }}

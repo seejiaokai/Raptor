@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { asker, prove, still, holds, JOBS } from './early-link.mjs'
+import { asker, prove, still, holds, JOBS, RECORD } from './early-link.mjs'
 
 const id = c => c.repeat(40), M = id('a'), BEFORE = id('b'), HEAD = id('c'), TREE = id('d'), LATER = id('e')
 const NOW = Date.parse('2026-12-28T06:00:00Z'), REPO = 'o/r'
@@ -167,6 +167,25 @@ test('an answer that is not read is asked for three times, ten seconds apart, an
 test('runs GitHub lists that are not of the commit asked for are never counted', async () => {
   await refused({ pulls: [pull({ head_sha: LATER })] }, '2 its run', /could not be read/)
   await refused({ pushes: [push({ head_sha: LATER })] }, '5 the repeat', /could not be read/)
+})
+
+/* pages.yml is what acts on the answer: on a push the proof alone decides, and it is asked again after the build */
+test('pages.yml: a push to main is decided by the proof alone, asked again before the write; the other ways in are as they were', () => {
+  const yml = readFileSync(new URL('../../../.github/workflows/pages.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+  const job = yml.slice(yml.indexOf('\n  main-link:\n'), yml.indexOf('\n  preview:\n')), steps = job.split(/\n      - /).slice(1)
+  const at = words => { const i = steps.findIndex(s => s.includes(words)); assert.ok(i >= 0, 'no step says ' + words); return i }
+  const decides = steps[at('early-link.mjs prove')], asks = steps[at('early-link.mjs still')], writes = steps[at('pages-publish.mjs --slot main')]
+  assert.match(decides, /if \[ "\$EVENT" = push \]; then GH_TOKEN="\$TOKEN" SHA="\$PUSHED" node raptor-port\/scripts\/ci\/early-link\.mjs prove; exit 0; fi\n/)
+  assert.ok(decides.indexOf('early-link.mjs prove') < decides.indexOf('decide()'), 'before the way by main\'s own checks')
+  assert.match(decides, /BEFORE: \$\{\{ github\.event\.before \}\}\n/); assert.match(decides, /PUSHED: \$\{\{ github\.sha \}\}\n/)
+  assert.ok(at('npm run build') < at('early-link.mjs still') && at('early-link.mjs still') < at('pages-publish.mjs --slot main'))
+  assert.match(asks, /^if: steps\.newest\.outputs\.go == 'true' && github\.event_name == 'push'\n/); assert.match(asks, /\n        id: still\n/)
+  assert.match(writes, /^if: steps\.newest\.outputs\.go == 'true' && \(github\.event_name != 'push' \|\| steps\.still\.outputs\.go == 'true'\)\n/)
+})
+test('deploy.yml keeps the record under the name the proof looks for, on a pull request alone', () => {
+  const yml = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
+  assert.match(yml, new RegExp(`      - if: github\\.event_name == 'pull_request'\\n        uses: actions/upload-artifact@v4\\n        with:\\n          name: ${RECORD}\\$\\{\\{ steps\\.tested\\.outputs\\.tree \\}\\}\\n`))
+  assert.match(yml, /tree=\$\(git rev-parse 'HEAD\^\{tree\}'\)\n/)
 })
 
 /* the command itself, where GitHub cannot be asked at all: nothing proved, said so, and the step does not fail */
