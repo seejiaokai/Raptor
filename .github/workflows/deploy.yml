@@ -393,8 +393,10 @@ jobs:
       || github.actor != github.repository_owner
       || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
     runs-on: ubuntu-latest
-    # a time limit (see build's note): each raptor part was 13 to 20 minutes in six (25 Dec 26), so about 10 to 15 in eight
-    timeout-minutes: 20
+    # a time limit (see build's note): each raptor part was 13 to 20 minutes in six (25 Dec 26), so about 10 to 15 in eight;
+    # 30, not 20, since 27 Dec 26: with the day count in, two parts were cut at 20 with every test passed (run 52062614216);
+    # one file alone, src/ui/histjump.test.tsx, takes 10 to 14 minutes
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
