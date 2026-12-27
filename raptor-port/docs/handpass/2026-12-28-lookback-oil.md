@@ -64,13 +64,31 @@ Marks: YES, NO because, MISSING. Blank: not walked yet.
 | The note: its six seconds, another press, a page left, a phone's keys | | | |
 
 ## 4. The five sizing lines (§7.0)
-1. The type of change:
-2. What only a walk could find here:
-3. What the ledger says:
-4. The walk chosen:
-5. After the walk:
+1. **The type of change: D leads** (a green edge and a pending count, each drawn in several places), with **G** (publish, amend, withdraw, load, reload), **A** (one shared OIL calculation), **C** (a note with a six-second life and its own Undo) and **H** at the edge (a save check in the permissions file). FULL, high risk: OIL, the published record, saved data.
+2. **What only a walk could find here:** a place that draws the count or the edge and was not told (the issued face, the plans' list, the board's head, the changes window); a holiday brought in by the file while another week is on screen; two pucks of one person disagreeing after a tap; the note standing over another page, coming back, or its Undo taking a different step; the delete that runs at midnight under an open window; what is really saved after a reload. The tests already hold the rule itself through the writers (10 for the holiday, 11 for the edge, 13 for the grant, 4 real presses in the drag window). They draw no layout, and none presses a holiday form, the file door or the one-day window's part-given grant.
+3. **What the ledger says:** type D found a fault on 10 walks of 10, C on 8 of 15, G on 4 of 7, H on 2 of 2, A on 5 of 9 (only 2 of those faults in the change). Nearest rows: the input window's second walk, 23 Dec 26 (A, D; eight cloud Opus walkers, 24 to 50 min each, 3 real finds, all by the walk alone); the cut-out sign-offs, 24 Dec 26 (G, A; two cloud walkers, 18 scenarios, 18 and 19 min, 0 in the change, 3 older); the squadron Undo job, 26 to 27 Dec 26 (cloud walkers of 4 to 6 scenarios, about 20 to 45 min each). Its advice for next time, "load the version back too", is C27.
+4. **The walk chosen:** 29 scenarios and the plain-user round, six fresh Opus walkers in Claude's cloud, high thinking, all at once if he has the room, about 4½ hours of walking in all and about an hour by the clock with the start-up.
+
+   | Walker | Scenarios | Estimate | Each about |
+   |---|---|---|---|
+   | w1a, first walk: the schedule's edge and OIL Earn | C1 to C5 (5) | 42 min | 8 min |
+   | w1b, first walk: the holiday's doors and readers | C6 to C10 (5) | 45 min | 9 min |
+   | w1c, first walk: the plain-user round, then the file, the placements, the OIL question | P, C11 to C13 (4) | 45 min | P 15, the rest 10 |
+   | w1d, first walk: the grant windows and the note | C14 to C19 (6) | 47 min | 8 min |
+   | w2a, second walk: deletes, midnight, Undo | C20 to C24 (5) | 42 min | 8 min |
+   | w2b, second walk: squadrons, last presses, totals | C25 to C29 (5) | 45 min | 9 min |
+
+   The minutes are estimates from the rows above, not measured. If w1d runs over, C18 and C19 are the ones to hand to another walker. The first walk signs off; the second is for bad data, the last press after a switch, and what was saved.
+   **Extra sizes:** touch in Chrome at 402 for finger drags and scrolls (C14, C16, C17). **His PC** (`order-pc.md`, 7 rows, about 25 min): the note turned sideways, 1536 × 700, a real window at 125%, wider letters, the four drawings of fault 2 never yet set beside the build.
+   **Repeated cases a test carries** (none stands in for a press): the overnight line and the AVALON and BB defaults, `src/engine/oilexempt.test.ts`; B and R hour sums, `src/engine/oilscintime.test.ts`; a refusal in the middle of a grant and a forged award, `src/leavewar/deletedaward.test.ts`; a placeholder standing for nobody, `src/engine/oilholidaycrowd.test.ts`. What each proves: `combined.md` §3.
+5. **After the walk:** (open)
+
+**The lessons of §7.11, one line each:** `docs/superpowers/briefs/2026-12-28-lookback-oil-sizing.md`.
 
 ## 5. Scenarios (Astra and a fresh Opus, blind), and any set aside with its reason
+26 from each, blind to each other (`docs/superpowers/briefs/2026-12-28-lookback-oil-scenarios-astra.md`, `…-scenarios-opus.md`), combined by a fresh Opus into 29 and
+the plain-user round (`…-scenarios-combined.md`): its §1 says where each source went, §2 what the lists had wrong, §3 the parts carried by a test or set aside, with
+why, §4 which scenario fills each cell of §3 here.
 
 ## 6. Orders walked: what the screen said, what the OIL said
 
