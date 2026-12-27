@@ -126,12 +126,13 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      looked at, read "New 0" when he opened them (the short check, 27 Dec 26, D1231). Back from the bar is the same visit. */
   const visitOf = useRef<{ war: string; opened: boolean } | null>(null)
   const war = worldUnit()
-  // eslint-disable-next-line react-hooks/exhaustive-deps, react-doctor/rendering-hydration-no-flicker -- once per visit of each squadron's war: opening writes the moment he opened it, so a re-run would move his "since you last looked" mark mid-visit — another squadron's war loaded under the page is a visit of its own; and that write to storage is a side effect no render may make — until it runs nothing is marked new, so nothing flashes
+  // eslint-disable-next-line react-doctor/rendering-hydration-no-flicker -- once per visit of each squadron's war: opening writes the moment he opened it, so a re-run would move his "since you last looked" mark mid-visit — another squadron's war loaded under the page is a visit of its own; and that write to storage is a side effect no render may make — until it runs nothing is marked new, so nothing flashes
   useEffect(() => {
     const who = pid != null ? String(pid) : null, v = visitOf.current
     if (v && v.war === war && (v.opened || !shown)) return
     visitOf.current = { war, opened: shown }
     setPrev(shown ? openApprovals(who, war) : apprSeenAt(who, war))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- (the same: who he is never changes while this page is drawn, and a re-run would move his mark)
   }, [war, shown])
   const [filter, setFilterRaw] = useState<Filter>({ kind: 'all' })
   const [picking, setPicking] = useState(false)
