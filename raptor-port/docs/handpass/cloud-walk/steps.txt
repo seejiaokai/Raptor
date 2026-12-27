@@ -487,3 +487,307 @@
    after a real Logout and sign-in: 12 Aug OL
    open page quals
    Ranger row qname=Ranger qinitc= qfltc= -=IPIP san= sxo=✓ mgmt= sched=✓ scDay=✓ scNight=✓ daar=✓ naar=✓ nvg=✓ imc=✓ tf= -=IP · instructor pilot
+   (false alarms cleared: on Edit the button is a separate Done, always in place; the "own row" note was left over from the press on Hunter)
+--- world s13 (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 13p step 1
+   signed in as ad
+   open page admin
+   tap Squadrons
+   tap + New squadron
+   tap number
+   Place Home base; First admin Hunter · 142
+   picture 13p-1-new-sqn.png (190 ms)
+   tap Save
+   list: 142 Home base · 60 people | 149 Home base · 10 people | 150 Home base · 0 people
+   reload
+   signed in as ad
+   PICK 149
+   open page editsched
+   (scrolled 1560px to reach Fri 17 date)
+   tap Fri 17 date
+   tap + Note
+   tap the new line
+   tap Done
+   149 Fri notes: nine | Undo title Undo — a day note
+   PICK 150
+   open page editsched
+   tap Fri 17 date
+   tap + Note
+   tap the new line
+   tap Done
+   150 Fri notes: fifty | Undo title Undo — a day note
+   PICK 142
+   on 142: <button class="abtn hbtn" id="undoBtn" data-own-leave="true" aria-label="Undo" title="Pick 150 to undo your last change there." aria-disabled="true"><span class="bi">↶</span><span class="bl"> Undo</span></button>
+   picture 13p-1-ready.png (285 ms)
+=== 13p steps 2 to 4, by taps
+   open page editsched
+   picture 13p-2a-week-undo-100ms.png (297 ms)
+   picture 13p-2a-week-undo-DECIDES.png (315 ms)
+   tap #undoBtn: note "Pick 150 to undo your last change there."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   picture 13p-2b-week-redo-100ms.png (304 ms)
+   picture 13p-2b-week-redo-DECIDES.png (290 ms)
+   tap #redoBtn: note "Nothing to redo."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   tap Fri 17 date
+   picture 13p-2c-board-undo-100ms.png (257 ms)
+   picture 13p-2c-board-undo-DECIDES.png (229 ms)
+   tap #sbUndo: note "Pick 150 to undo your last change there."; #sbUndo clear, #sbRedo clear, #schedBoard .bellbtn clear, #sbDone clear (note 811-848)
+   open page tracker
+   open page inputs
+   tap List
+   tap + Input
+   input window open: Undo stands 9 to 39 ; window starts 13 ; Undo can be touched from 9 to 11
+   picture 13p-4a-input-open.png (260 ms)
+   picture 13p-4b-undo-with-input-100ms.png (293 ms)
+   picture 13p-4b-undo-with-input-DECIDES.png (261 ms)
+   first tap note {"text":"Pick 150 to undo your last change there.","shown":true,"op":"1","top":10,"bottom":47,"cls":""} ; second {"text":"Pick 150 to undo your last change there.","shown":true,"op":"1","top":10,"bottom":47,"cls":""} ; form type OL; remarks ""
+   tap Cancel
+   reload
+   signed in as ad
+   open page editsched
+   after reload, 142: #undoBtn grey "Nothing to undo." ; #redoBtn grey "Nothing to redo."
+   picture 13p-5a-reload-undo-100ms.png (256 ms)
+   picture 13p-5a-reload-undo-DECIDES.png (296 ms)
+   tap #undoBtn: note "Nothing to undo."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   picture 13p-5b-reload-redo-100ms.png (261 ms)
+   picture 13p-5b-reload-redo-DECIDES.png (297 ms)
+   tap #redoBtn: note "Nothing to redo."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   PICK 149
+   after reload, 149 Fri notes: nine | #undoBtn grey "Nothing to undo." ; #redoBtn grey "Nothing to redo."
+   PICK 150
+   after reload, 150 Fri notes: fifty | #undoBtn grey "Nothing to undo." ; #redoBtn grey "Nothing to redo."
+--- world s13b (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 13p steps 2 and 3 again, fresh world, with the Tracker
+   signed in as ad
+   open page admin
+   tap Squadrons
+   tap + New squadron
+   tap number
+   Place Home base; First admin Hunter · 142
+   tap Save
+   list: 142 Home base · 60 people | 149 Home base · 10 people | 150 Home base · 0 people
+   reload
+   signed in as ad
+   PICK 149
+   open page editsched
+   (scrolled 1560px to reach Fri 17 date)
+   tap Fri 17 date
+   tap + Note
+   tap the new line
+   tap Done
+   149 Fri notes: nine | Undo title Undo — a day note
+   PICK 150
+   open page editsched
+   tap Fri 17 date
+   tap + Note
+   tap the new line
+   tap Done
+   150 Fri notes: fifty | Undo title Undo — a day note
+   PICK 142
+   open page tracker
+   Tracker arrows: [{"id":"trUndoBtn","title":"Nothing to undo.","grey":"true"},{"id":"trRedoBtn","title":"Nothing to redo.","grey":"true"}]
+   picture 13p-2d-tracker-undo-100ms.png (330 ms)
+   picture 13p-2d-tracker-undo-DECIDES.png (271 ms)
+   tap #trUndoBtn: note "Nothing to undo."; #trUndoBtn clear, #trRedoBtn clear, #notifyBell clear (note 811-848)
+   picture 13p-2e-tracker-redo-100ms.png (254 ms)
+   picture 13p-2e-tracker-redo-DECIDES.png (311 ms)
+   tap #trRedoBtn: note "Nothing to redo."; #trUndoBtn clear, #trRedoBtn clear, #notifyBell clear (note 811-848)
+   open page editsched
+   PICK 150
+   tap Undo 1
+   note "Undid: a day note"
+   tap Undo 2
+   note "Undid: a change to the schedule"
+   150 Fri notes: none | 0 lines | #undoBtn grey "Pick 149 to undo your last change there." ; #redoBtn lit? "Redo — a change to the schedule"
+   picture 13p-3a-150-undone.png (295 ms)
+   PICK 142
+   picture 13p-3b-undo-100ms.png (364 ms)
+   picture 13p-3b-undo-DECIDES.png (310 ms)
+   tap #undoBtn: note "Pick 149 to undo your last change there."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   picture 13p-3c-redo-100ms.png (352 ms)
+   picture 13p-3c-redo-DECIDES.png (302 ms)
+   tap #redoBtn: note "Pick 150 to redo what you undid there."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   PICK 149
+   tap Undo 1
+   note "Undid: a day note"
+   tap Undo 2
+   note "Undid: a change to the schedule"
+   149 Fri notes: none | 0 lines | #undoBtn grey "Nothing to undo." ; #redoBtn lit? "Redo — a change to the schedule"
+   PICK 142
+   picture 13p-3d-undo-100ms.png (344 ms)
+   picture 13p-3d-undo-DECIDES.png (325 ms)
+   tap #undoBtn: note "Nothing to undo."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   picture 13p-3e-redo-100ms.png (306 ms)
+   picture 13p-3e-redo-DECIDES.png (279 ms)
+   tap #redoBtn: note "Pick 149 to redo what you undid there."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   open page tracker
+   picture 13p-3f-tracker-undo-100ms.png (292 ms)
+   picture 13p-3f-tracker-undo-DECIDES.png (305 ms)
+   tap #trUndoBtn: note "Nothing to undo."; #trUndoBtn clear, #trRedoBtn clear, #notifyBell clear (note 811-848)
+   picture 13p-3g-tracker-redo-100ms.png (256 ms)
+   picture 13p-3g-tracker-redo-DECIDES.png (335 ms)
+   tap #trRedoBtn: note "Nothing to redo."; #trUndoBtn clear, #trRedoBtn clear, #notifyBell clear (note 811-848)
+   reload
+   signed in as ad
+   open page editsched
+   after reload: #undoBtn grey "Nothing to undo." ; #redoBtn grey "Nothing to redo."
+   PICK 149
+   149: none | #undoBtn grey "Nothing to undo." ; #redoBtn grey "Nothing to redo."
+   PICK 150
+   150: none | #undoBtn grey "Nothing to undo." ; #redoBtn grey "Nothing to redo."
+--- world s14 (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== 14p step 1
+   signed in as ad
+   open page admin
+   tap Users
+   tap search
+   tap Hunter row
+   tap 149 line: plan
+   tap Save (Hunter plan of 149)
+   open page admin
+   tap search
+   tap Hunter row
+   Hunter 149 line reads plan
+   picture 14p-1a-menu.png (198 ms)
+   tap "Switch to the member view"
+   menu now: 142 TALON | Signed in as Saber · Member | Back to the admin view | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+   picture 14p-1a-menu-after.png (277 ms)
+   open page inputs
+   arrows #undoBtn lit? "Undo — Plan of 149 given · Hunter" ; #redoBtn grey "Nothing to redo."
+   picture 14p-1b-undo-member-100ms.png (186 ms)
+   picture 14p-1b-undo-member-DECIDES.png (180 ms)
+   tap #undoBtn: note "Switch back to the admin view to undo that."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+=== 14p step 2
+   PICK 149
+   picture 14p-2a-149-menu.png (226 ms)
+   on 149 in the member view: 149 / TALON / 149 · View only / MENU / View-only Sched / Help / ACCOUNT / Signed in as Saber · View only / Back to the admin view / Logout
+   picture 14p-2b-149.png (214 ms)
+   PICK 142
+   tap "Back to the admin view"
+   menu now: 142 TALON | Signed in as Saber · Admin | Switch to the member view | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+   open page admin
+   tap Users
+   tap search
+   tap Hunter row
+   Hunter 149 line reads plan
+   picture 14p-2c-undo-admin-100ms.png (187 ms)
+   picture 14p-2c-undo-admin-DECIDES.png (177 ms)
+   tap #undoBtn: note "Hunter’s row changed while it was open, so nothing was saved. Open it again."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 796-848)
+   open page admin
+   tap search
+   tap Hunter row
+   Hunter 149 line reads none
+   picture 14p-2d-hunter-none.png (184 ms)
+   tap "Switch to the member view"
+   menu now: 142 TALON | Signed in as Saber · Member | Back to the admin view | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+   open page inputs
+   arrows #undoBtn grey "Nothing to undo." ; #redoBtn lit? "Redo — Plan of 149 given · Hunter"
+   picture 14p-2e-redo-member-100ms.png (196 ms)
+   picture 14p-2e-redo-member-DECIDES.png (219 ms)
+   tap #redoBtn: note "Switch back to the admin view to redo that."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   tap "Back to the admin view"
+   menu now: 142 TALON | Signed in as Saber · Admin | Switch to the member view | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+   open page admin
+   tap Users
+   tap search
+   tap Hunter row
+   Hunter 149 line reads none
+   picture 14p-2f-redo-admin-100ms.png (195 ms)
+   picture 14p-2f-redo-admin-DECIDES.png (163 ms)
+   tap #redoBtn: note "Hunter’s row changed while it was open, so nothing was saved. Open it again."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 796-848)
+   open page admin
+   tap search
+   tap Hunter row
+   Hunter 149 line reads plan
+=== 14p step 3
+   PICK 149
+   open page admin
+   tap search
+   tap Osprey row
+   tap Suspend Osprey
+   PICK 142
+   tap "Switch to the member view"
+   menu now: 142 TALON | Signed in as Saber · Member | Back to the admin view | pages View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help
+   open page inputs
+   arrows #undoBtn grey "Switch back to the admin view to undo that." ; #redoBtn grey "Nothing to redo."
+   picture 14p-3a-undo-member-100ms.png (195 ms)
+   picture 14p-3a-undo-member-DECIDES.png (174 ms)
+   tap #undoBtn: note "Switch back to the admin view to undo that."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   open page leavewar
+   picture 14p-3b-undo-member-leavewar-100ms.png (581 ms)
+   picture 14p-3b-undo-member-leavewar-DECIDES.png (481 ms)
+   tap #undoBtn: note "Switch back to the admin view to undo that."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   picture 14p-3c-menu.png (468 ms)
+   tap "Back to the admin view"
+   menu now: 142 TALON | Signed in as Saber · Admin | Switch to the member view | pages Edit Schedule, View-only Sched, Inputs, Quals, Logic, Leave War, Tracker, Help, Admin
+   picture 14p-3c-menu-after.png (495 ms)
+   open page inputs
+   arrows #undoBtn grey "Can’t undo that, because you’ve changed access on 149 since. Hunter still has Plan of 149. Change it back on Admin → Users." ; #redoBtn grey "Nothing to redo."
+   picture 14p-3d-undo-admin-100ms.png (252 ms)
+   picture 14p-3d-undo-admin-DECIDES.png (247 ms)
+   tap #undoBtn: note "Can’t undo that, because you’ve changed access on 149 since. Hunter still has Plan of 149. Change it back on Admin → Users."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 781-848)
+   arrows after #undoBtn grey "Can’t undo that, because you’ve changed access on 149 since. Hunter still has Plan of 149. Change it back on Admin → Users." ; #redoBtn grey "Nothing to redo."
+   open page admin
+   tap Users
+   tap search
+   tap Hunter row
+   Hunter 149 line reads plan
+   picture 14p-3e-hunter.png (205 ms)
+   reload
+   signed in as ad
+   role after reload Signed in as Saber · Admin
+   open page admin
+   tap Users
+   tap search
+   tap Hunter row
+   Hunter 149 line reads plan
+   picture 14p-4a-hunter-after-reload.png (186 ms)
+   PICK 149
+   open page admin
+   tap search
+   tap Osprey row
+   Osprey button after reload Enable
+   picture 14p-4b-149-after-reload.png (180 ms)
+--- world own1 (P), app date Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+=== own path 1: Undo of an access change while that man’s row is open, nothing typed
+   signed in as ad
+   open page admin
+   tap Users
+   tap search
+   tap Hunter row
+   tap 149 line: plan
+   tap Save (Hunter plan of 149)
+   picture own-1a-row-closed-100ms.png (158 ms)
+   picture own-1a-row-closed-DECIDES.png (173 ms)
+   tap #undoBtn: note "Undid: Plan of 149 given · Hunter"; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   picture own-1b-row-closed-redo-100ms.png (212 ms)
+   picture own-1b-row-closed-redo-DECIDES.png (183 ms)
+   tap #redoBtn: note "Redid: Plan of 149 given · Hunter"; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 811-848)
+   open page admin
+   tap search
+   tap Hunter row
+   Hunter 149 line reads plan
+   picture own-1c-row-open.png (189 ms)
+   picture own-1d-row-open-undo-100ms.png (201 ms)
+   picture own-1d-row-open-undo-DECIDES.png (190 ms)
+   tap #undoBtn: note "Hunter’s row changed while it was open, so nothing was saved. Open it again."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 796-848)
+   row still open: false
+   open page admin
+   tap search
+   tap Hunter row
+   Hunter 149 line reads none
+   PICK 149
+   open page admin
+   tap search
+   tap Osprey row
+   tap Suspend Osprey
+   open page admin
+   tap search
+   tap Osprey row
+   Osprey Enable
+   picture own-1e-149-row-open-undo-100ms.png (222 ms)
+   picture own-1e-149-row-open-undo-DECIDES.png (180 ms)
+   tap #undoBtn: note "Osprey’s row changed while it was open, so nothing was saved. Open it again."; #undoBtn clear, #redoBtn clear, #notifyBell clear (note 796-848)
+   open page admin
+   tap search
+   tap Osprey row
+   Osprey after Undo Suspend
