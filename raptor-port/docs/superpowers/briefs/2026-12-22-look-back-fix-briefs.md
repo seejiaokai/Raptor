@@ -97,6 +97,27 @@ could go ahead alone and what it would cost; do not start it unasked.
 
 **Parked, his to decide, not yours (D994):** R2-2 and R5-5.
 
+## Which faults are still there on `main` (chat 615, 28 Dec 26, about 01:45) — this one is current
+The 42 saved tests on `main` at `2dc7bd4d8d`, with the multi-squadron build (826) and the pending count (965) in it, on GitHub (runs
+52146341432 and 52146341433): 24 fail, 18 pass. Unit tests only: nothing was walked. A failing test was then held against today's code and rulings:
+
+| Job | Cured | Still there |
+|---|---|---|
+| OIL | R1-5 (its test with the one change below), R1-6, R1-7 | R1-1, R1-3, R1-4 |
+| Published record | R2-1's signatures, R2-4, R2-8 (counts 1 now; its old test wants other words), R2-10, R2-11; R2-5 and R2-6 but for Undo | R2-3; R2-5 and R2-6 after an Undo of a day note's delete or drag; R2-7; R2-9 |
+| Accounts and shared inputs | none | R7-1 (the build of D4239), R7-5; R7-2 needs a line and a test alone (D4494); R7-3 and R7-4 accepted (D4182) |
+
+- **R2-7 and R2-9 are in no plan yet:** the published plan left them to the count. Plan them before building.
+- **R2-1 (b), the words:** the saved test's one check of the words passes now. Its rejected-part case (the backlog item) has not been run again.
+- **The Undo half of R2-5 and R2-6:** `D:/raptor-work/592/history-lines/zz-history-lines.test.tsx`, run from `src/ui/` without its two uses of
+  `chgDayCounts` (gone with "new"): "delete, then Undo" and "drag, then Undo" fail, the controls pass.
+- **The other failing tests are not these jobs':** R4-2 to R4-4 and R1-8 not findings, R2-2 and R5-5 parked for him, R3-5 cured (its old test
+  reads a changed list), R5-4 [UNDO-BOXES-FOLLOW], R6-1 and R6-2 with [XFER], R6-3 turned over by D4247.
+- **Files, compared the same night:** no open chat's branch changes an app file of the three plans. To come: chat 618 (`claude/msq-after-617`), probably
+  `leavewar/ui/BidPicker.tsx`, which OIL's step 4 and the accounts plan's step 1 write; whoever starts second waits. OIL's step 4 and the
+  accounts plan's steps 2 and 4 both write `state/perms.ts`: one after the other.
+- **The base is `main` now,** not a joined branch: Part A's steps 4, 12 and 13 are read so.
+
 ## Which faults are still there (chat 569, 23 Dec 26, 23:17, on the joined branch)
 The 42 saved tests were run on GitHub on `claude/msq-guard-496` at `758755568b`, which holds `claude/msq-faults-486`'s
 work (run 51366419760): 35 fail, 7 pass. Unit tests only: nothing was walked. **The join lost no cure:** the seven that
