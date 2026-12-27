@@ -934,3 +934,529 @@
 [14d] Users rows in sight on 149 ["Osprey us9 · Pilot · CAT A MEMBER SIGN-IN (DEFENCE MAIL) ROLE Member Admin Master admin 142 None View Plan Plan is for admins only. 149 Home squadron What each role allows Save Enable Archive Delete Cancel"]
 [14d] pic 14d-33-reload-osprey-149.png
 [14d] console errors in this world: 0
+[45] --- new world 2026-12-27T10:00:38.646Z 159.0.8154.112
+[45] press username 
+[45] press password 
+[45] press sign in as ad 
+[45] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[45] press picker 
+[45] press pick 149 
+[45] squadron now 149
+[45] press page admin 
+[45] press Admin > Users 
+[45] press + Add a person 
+[45] press Callsign 
+[45] type Nova
+[45] press Initials 
+[45] type NV
+[45] press #accAddSeat 
+[45] typed form: {"cs":"Nova","ini":"NV","seat":"Pilot","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddSeat"} | squadron 149
+[45] pic 45-01-half.png
+[45] press picker 
+[45] press pick 142 
+[45] QUESTION: "Discard what you typed?\nAdd a person\nDiscard\nKeep editing"
+[45] pic 45-1-DECIDES.png
+[45] press Keep editing 
+[45] after Keep editing form: {"cs":"Nova","ini":"NV","seat":"Pilot","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddSeat"} | squadron 149
+[45] pic 45-02-kept.png
+[45] "+ Add a person" is not in sight while the form is open
+[45] press Squadrons 
+[45] QUESTION: null
+[45] pic 45-03-to-squadrons.png
+[45] press picker 
+[45] press pick 142 
+[45] QUESTION: "Discard what you typed?\nAdd a person\nDiscard\nKeep editing"
+[45] pic 45-04-from-squadrons.png
+[45] press Keep editing 
+[45] after Keep editing from Squadrons form: {"cs":"Nova","ini":"NV","seat":"Pilot","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddSeat"} | squadron 149
+[45] pic 45-05-kept-from-squadrons.png
+[45] press picker 
+[45] press pick 142 
+[45] QUESTION: "Discard what you typed?\nAdd a person\nDiscard\nKeep editing"
+[45] press Discard 
+[45] squadron now 142
+[45] after Discard form: {"cs":null,"ini":null,"seat":null,"cat":null,"signin":null,"role":null,"inView":false,"focus":"sqnMenuBtn"} | squadron 142
+[45] pic 45-06-discarded.png
+[45] note 
+[45] press page admin 
+[45] press Users 
+[45] press search 
+[45] type Nova
+[45] search "Nova" on 142 " Nobody matches."
+[45] press + Add a person 
+[45] 142's form: {"cs":"","ini":"","seat":"Pick…","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddCs"} | squadron 142
+[45] pic 45-07-142-empty-form.png
+[45] press Cancel 
+[45] press picker 
+[45] press pick 149 
+[45] squadron now 149
+[45] press page admin 
+[45] press Admin > Users 
+[45] press search 
+[45] type Nova
+[45] search "Nova" on 149 " Nobody matches."
+[45] press #accFind 
+[45] press + Add a person 
+[45] 149's, reopened form: {"cs":"","ini":"","seat":"Pick…","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddCs"} | squadron 149
+[45] press Callsign 
+[45] type Nova
+[45] press Initials 
+[45] type NV
+[45] press #accAddSeat 
+[45] press #accAddCat 
+[45] press sign-in name 
+[45] type nova
+[45] form fields now: ["accAddBlock=ADD A PERSON\nCALLSIGN/NAME\nINITIALS\nPILOT, WSO OR PERSONNEL\nPick…\nPilot\nWSO\nPersonnel (ground crew)\nCAT\nPick…\nOCU\nD\nC\nB\nA\nIP\nIR\nFI\nSIGN-IN (DEFENCE MAIL)\nPOST IN\nTue 14 Jul 26\n▾\nROLE\nMember\nAdmin\n\nMakes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date.\n\nAdd person and sign-in\nCancel","accAddCs=Nova","accAddIni=NV","accAddSeat=Pick…/*Pilot/WSO/Personnel (ground crew)","accAddCat=Pick…/OCU/D/*C/B/A/IP/IR/FI","accAddName=nova","accAddPostIn=Tue 14 Jul 26\n▾","accAddRole=*Member/Admin","accAddNote=Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date.","accAdd=Add person and sign-in","accAddCancel=Cancel"]
+[45] pic 45-08-filled.png
+[45] press Add person 
+[45] note: Nova added — nova can sign in now
+[45] pic 45-09-added.png
+[45] press search 
+[45] type Nova
+[45] search "Nova" on 149 "Admin Users Sign-in and roster People 11 From other squadrons 1 Squadrons Places Squadron config Duty, day & wave templates Data Storage & cleanup Display Squadron colours USERS Filter ADD A PERSON CALLSIGN/NAME INITIALS PILOT, WSO OR PERSONNEL Pick… Pilot WSO Personnel (ground crew) CAT Pick… SIGN-IN (DEFENCE MAIL) POST IN Tue 14 Jul 26 ▾ Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date. Add person Cancel PEOPLE · 11 SIGN-IN ROSTER Nova nova · Pilot · CAT C MEMBER"
+[45] pic 45-2-DECIDES.png
+[45] press row Nova 
+[45] press sign-in name 
+[45] type nova2
+[45] press line 142 view 
+[45] press search 
+[45] pic 45-10-two-boxes.png
+[45]   (wheeled 1 times to reach it)
+[45] press row Osprey 
+[45] QUESTION: "Discard what you typed?\nNova\nDiscard\nKeep editing"
+[45] pic 45-11-row-question.png
+[45] press Keep editing 
+[45] name nova2 line None · View* · Plan
+[45] pic 45-12-row-kept.png
+[45] press row Osprey 
+[45] QUESTION: "Discard what you typed?\nNova\nDiscard\nKeep editing"
+[45] press Discard 
+[45] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Gannet no sign-in · WSO · CAT OCU","Harrier no sign-in · Pilot · CAT C"]
+[45] open row name us9
+[45] pic 45-13-row-discarded.png
+[45] press Cancel 
+[45] press search 
+[45] type Nova
+[45] search "Nova" on 149 "Admin Users Sign-in and roster People 11 From other squadrons 1 Squadrons Places Squadron config Duty, day & wave templates Data Storage & cleanup Display Squadron colours USERS Filter ADD A PERSON CALLSIGN/NAME INITIALS PILOT, WSO OR PERSONNEL Pick… Pilot WSO Personnel (ground crew) CAT Pick… SIGN-IN (DEFENCE MAIL) POST IN Tue 14 Jul 26 ▾ Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date. Add person Cancel PEOPLE · 11 SIGN-IN ROSTER Nova nova · Pilot · CAT C MEMBER"
+[45] press row Nova 
+[45] Nova holds nova None* · View · Plan
+[45] pic 45-14-nova-as-saved.png
+[45] press Cancel 
+[45] press page quals 
+[45] 149 Quals has Nova: true
+[45] pic 45-15-149-quals.png
+[45] press page leavewar 
+[45] 149 war has Nova: 4015 cells, Nova: true
+[45] pic 45-16-149-war.png
+[45] press page editsched 
+[45] 149 crew list has Nova: true
+[45] pic 45-17-149-crew.png
+[45] press page admin 
+[45] press Squadrons 
+[45] Squadrons: 142 Home base · 60 people 149 Home base · 11 people
+[45] pic 45-18-squadrons.png
+[45] press picker 
+[45] press pick 142 
+[45] squadron now 142
+[45] press page admin 
+[45] press Admin > Users 
+[45] press search 
+[45] type Nova
+[45] search "Nova" on 142 " ▾ 149 · 11 people Nova Pilot · CAT C"
+[45] pic 45-3-DECIDES.png
+[45] press page quals 
+[45] 142 Quals has Nova: false
+[45] press page leavewar 
+[45] 142 war has Nova: false
+[45] press page editsched 
+[45] 142 crew list has Nova: true
+[45] pic 45-19-142-crew.png
+[45] press Logout 
+[45] press username 
+[45] press password 
+[45] press sign in as nova 
+[45] app clock: Tue Jul 14 2026 09:00:57 GMT+0800 (GMT+08:00) badge: NOVA · MEMBER
+[45] Nova is on squadron (no picker) top bar: 149 TALON View-only Sched Inputs Quals Logic Leave War Tracker Help Sync · slow Insights Logout NOVA · MEMBER
+[45] pic 45-4-DECIDES.png
+[45] press Logout 
+[45] press username 
+[45] press password 
+[45] press sign in as ad 
+[45] app clock: Tue Jul 14 2026 09:01:01 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[45] press picker 
+[45] press pick 149 
+[45] squadron now 149
+[45] press page admin 
+[45] press Admin > Users 
+[45] press search 
+[45] type Nova
+[45] search "Nova" on 149 " PEOPLE · 11 SIGN-IN ROSTER Nova nova · Pilot · CAT C MEMBER"
+[45] pic 45-20-149-after.png
+[45] press picker 
+[45] press pick 142 
+[45] squadron now 142
+[45] press page admin 
+[45] press Admin > Users 
+[45] press search 
+[45] type Nova
+[45] search "Nova" on 142 " ▾ 149 · 11 people Nova Pilot · CAT C"
+[45] pic 45-21-142-after.png
+[45] console errors in this world: 0
+[45b] --- new world 2026-12-27T10:01:57.663Z 159.0.8154.112
+[45b] press username 
+[45b] press password 
+[45b] press sign in as ad 
+[45b] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[45b] press picker 
+[45b] press pick 149 
+[45b] squadron now 149
+[45b] press page admin 
+[45b] press Admin > Users 
+[45b] press + Add a person 
+[45b] press Callsign 
+[45b] type Nova
+[45b] press Initials 
+[45b] type NV
+[45b] press #accAddSeat 
+[45b] press #accAddCat 
+[45b] press Add person 
+[45b] pic 45b-01-added.png
+[45b] press page editsched 
+[45b] 149 Edit Schedule: [["Nova",693,1273,"SPAN.nm < SPAN.puck sm < SPAN.seat < DIV.ap-grid < DIV.availpuck sec sec-avail < DIV.dsec"],["Nova",1335,1158,"SPAN.nm < SPAN.puck sm < SPAN.seat < DIV.ap-grid < DIV.availpuck sec sec-avail < DIV.dsec"],["Nova",1821,1158,"SPAN.nm < SPAN.puck sm < SPAN.seat < DIV.ap-grid < DIV.availpuck sec sec-avail < DIV.dsec"],["Nova",2385,1158,"SPAN.nm < SPAN.puck sm < SPAN.seat < DIV.ap-grid < DIV.availpuck sec sec-avail < DIV.dsec"],["Nova",3183,892,"SPAN.nm < SPAN.puck sm < SPAN.seat < DIV.ap-grid < DIV.availpuck sec sec-avail < DIV.dsec"],["Nova",3747,892,"SPAN.nm < SPAN.puck sm < SPAN.seat < DIV.ap-grid < DIV.availpuck sec sec-avail < DIV.dsec"]]
+[45b] pic 45b-02-149-crew.png
+[45b] press picker 
+[45b] press pick 142 
+[45b] squadron now 142
+[45b] 142 Edit Schedule: []
+[45b] pic 45b-03-142-crew.png
+[45b] press name / callsign 
+[45b] type Nova
+[45b] pic 45b-04-142-search.png
+[45b] after the search: []
+[45b] console errors in this world: 0
+[34d] --- new world 2026-12-27T10:02:52.547Z 159.0.8154.112
+[45c] --- new world 2026-12-27T10:02:52.581Z 159.0.8154.112
+[34d] press username 
+[45c] press username 
+[34d] press password 
+[45c] press password 
+[34d] press sign in as us9 
+[45c] press sign in as ad 
+[34d] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: OSPREY · MEMBER
+[45c] app clock: Tue Jul 14 2026 09:00:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[34d] press page help 
+[45c] press picker 
+[34d] press report box 
+[45c] press pick 149 
+[45c] squadron now 149
+[45c] press page admin 
+[34d] type Wrong brief time on Thursday
+[34d] press Send report 
+[45c] press Admin > Users 
+[34d] pic 34d-01-report.png
+[45c] press + Add a person 
+[34d] press Logout 
+[45c] press Callsign 
+[45c] type Nova
+[45c] press Initials 
+[34d] press username 
+[45c] type NV
+[45c] press #accAddSeat 
+[34d] press password 
+[34d] press sign in as ad 
+[45c] typed form: {"cs":"Nova","ini":"NV","seat":"Pilot","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddSeat"} | squadron 149
+[45c] pic 45c-01-half.png
+[45c] press picker 
+[34d] app clock: Tue Jul 14 2026 09:00:09 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[45c] press pick 142 
+[34d] press page admin 
+[45c] QUESTION: "Discard what you typed?\nAdd a person\nDiscard\nKeep editing"
+[45c] pic 45c-1-DECIDES.png
+[45c] press Keep editing 
+[34d] press Squadrons 
+[45c] after Keep editing form: {"cs":"Nova","ini":"NV","seat":"Pilot","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddSeat"} | squadron 149
+[45c] pic 45c-02-kept.png
+[45c] "+ Add a person" is not in sight while the form is open
+[45c] press Squadrons 
+[34d] press + New squadron 
+[34d] press number 
+[45c] QUESTION: null
+[45c] pic 45c-03-to-squadrons.png
+[45c] press picker 
+[34d] type 150
+[34d] press Place 
+[45c] press pick 142 
+[34d] press First admin 
+[45c] QUESTION: "Discard what you typed?\nAdd a person\nDiscard\nKeep editing"
+[45c] pic 45c-04-from-squadrons.png
+[45c] press Keep editing 
+[45c] after Keep editing from Squadrons form: {"cs":"Nova","ini":"NV","seat":"Pilot","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddSeat"} | squadron 149
+[45c] pic 45c-05-kept-from-squadrons.png
+[34d] pic 34d-02-new-150.png
+[45c] press picker 
+[34d] press Save 
+[34d] note  | Squadrons 142 Home base · 60 people 149 Home base · 10 people 150 Home base · 0 people
+[34d] pic 34d-03-150-made.png
+[45c] press pick 142 
+[34d] press page admin 
+[45c] QUESTION: "Discard what you typed?\nAdd a person\nDiscard\nKeep editing"
+[34d] press Admin > Users 
+[45c] press Discard 
+[34d] press search 
+[45c] squadron now 142
+[45c] after Discard form: {"cs":null,"ini":null,"seat":null,"cat":null,"signin":null,"role":null,"inView":false,"focus":"sqnMenuBtn"} | squadron 142
+[45c] pic 45c-06-discarded.png
+[45c] note 
+[45c] press page admin 
+[34d] type Hunter
+[45c] press Users 
+[34d] press row Hunter 
+[45c] press search 
+[34d] press line 149 plan 
+[45c] type Nova
+[34d] press Save 
+[45c] search "Nova" on 142 " Nobody matches."
+[34d] note after Save: "Saved"
+[45c] press + Add a person 
+[34d] press picker 
+[45c] 142's form: {"cs":"","ini":"","seat":"Pick…","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddCs"} | squadron 142
+[45c] pic 45c-07-142-empty-form.png
+[45c] press Cancel 
+[34d] press pick 149 
+[45c] press picker 
+[34d] squadron now 149
+[34d] press page leavewar 
+[45c] press pick 149 
+[45c] squadron now 149
+[45c] press page admin 
+[45c] press Admin > Users 
+[34d]   (wheeled 1 times to reach it)
+[34d] press Gannet's row, Tue 14 Jul 
+[45c] press search 
+[34d] press ⋯ 
+[45c] type Nova
+[45c] search "Nova" on 149 " Nobody matches."
+[45c] press #accFind 
+[34d] press Post out 
+[45c] press + Add a person 
+[34d] press Overseas Sqn 
+[45c] 149's, reopened form: {"cs":"","ini":"","seat":"Pick…","cat":"Pick…","signin":"","role":null,"inView":true,"focus":"accAddCs"} | squadron 149
+[34d] pic 34d-04-posting-Gannet.png
+[45c] press Callsign 
+[34d] press Post out (confirm) 
+[34d] note 
+[34d] pic 34d-05-posted-Gannet.png
+[45c] type Nova
+[45c] press Initials 
+[34d] press picker 
+[45c] type NV
+[45c] press #accAddSeat 
+[34d] press pick 142 
+[45c] press #accAddCat 
+[34d] squadron now 142
+[34d] press page leavewar 
+[45c] press sign-in name 
+[45c] type nova
+[45c] form fields now: ["accAddBlock=ADD A PERSON\nCALLSIGN/NAME\nINITIALS\nPILOT, WSO OR PERSONNEL\nPick…\nPilot\nWSO\nPersonnel (ground crew)\nCAT\nPick…\nOCU\nD\nC\nB\nA\nIP\nIR\nFI\nSIGN-IN (DEFENCE MAIL)\nPOST IN\nTue 14 Jul 26\n▾\nROLE\nMember\nAdmin\n\nMakes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date.\n\nAdd person and sign-in\nCancel","accAddCs=Nova","accAddIni=NV","accAddSeat=Pick…/*Pilot/WSO/Personnel (ground crew)","accAddCat=Pick…/OCU/D/*C/B/A/IP/IR/FI","accAddName=nova","accAddPostIn=Tue 14 Jul 26\n▾","accAddRole=*Member/Admin","accAddNote=Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date.","accAdd=Add person and sign-in","accAddCancel=Cancel"]
+[45c] pic 45c-08-filled.png
+[45c] press Add person 
+[45c] note: Nova added — nova can sign in now
+[45c] pic 45c-09-added.png
+[34d]   (wheeled 3 times to reach it)
+[34d] press Cutter's row, Tue 14 Jul 
+[45c] press search 
+[34d] press ⋯ 
+[45c] type Nova
+[45c] search "Nova" on 149 "Admin Users Sign-in and roster People 11 From other squadrons 1 Squadrons Places Squadron config Duty, day & wave templates Data Storage & cleanup Display Squadron colours USERS Filter ADD A PERSON CALLSIGN/NAME INITIALS PILOT, WSO OR PERSONNEL Pick… Pilot WSO Personnel (ground crew) CAT Pick… SIGN-IN (DEFENCE MAIL) POST IN Tue 14 Jul 26 ▾ Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date. Add person Cancel PEOPLE · 11 SIGN-IN ROSTER Nova nova · Pilot · CAT C MEMBER"
+[45c] pic 45c-2-DECIDES.png
+[45c] press row Nova 
+[34d] press Post out 
+[45c] press sign-in name 
+[34d] press Overseas Sqn 
+[45c] type nova2
+[34d] pic 34d-06-posting-Cutter.png
+[45c] press line 142 view 
+[34d] press Post out (confirm) 
+[34d] note 
+[45c] press search 
+[34d] pic 34d-07-posted-Cutter.png
+[45c] pic 45c-10-two-boxes.png
+[45c]   (wheeled 1 times to reach it)
+[34d] press Logout 
+[45c] press row Osprey 
+[45c] QUESTION: "Discard what you typed?\nNova\nDiscard\nKeep editing"
+[45c] pic 45c-11-row-question.png
+[45c] press Keep editing 
+[34d] press username 
+[45c] name nova2 line None · View* · Plan
+[45c] pic 45c-12-row-kept.png
+[45c] press row Osprey 
+[34d] press password 
+[45c] QUESTION: "Discard what you typed?\nNova\nDiscard\nKeep editing"
+[34d] press sign in as ad2 
+[45c] press Discard 
+[45c] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Gannet no sign-in · WSO · CAT OCU","Harrier no sign-in · Pilot · CAT C"]
+[45c] open row name us9
+[45c] pic 45c-13-row-discarded.png
+[45c] press Cancel 
+[34d] app clock: Tue Jul 14 2026 09:00:38 GMT+0800 (GMT+08:00) badge: HUNTER · ADMIN
+[34d] press bell 
+[45c] press search 
+[34d] BELL LIST: ["142","CutterTue 14 Jul","Posted out · archived","now","149","GannetTue 14 Jul","Posted out · archived","now","HunterTue 14 Jul","Given Plan of 149: full access to 149 · Saber","now","HunterTue 14 Jul","Given Plan of 150: full access to 150 · Saber","now","Show","142","149","150","Mark all read"]
+[34d] Hunter bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(212, 175, 55)","unread":true,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 on rgb(59, 130, 246)"]
+[34d] pic 34d-2-DECIDES.png
+[34d] press Show 149 
+[45c] type Nova
+[34d] 149 off bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 off rgb(182, 192, 203)","150 on rgb(59, 130, 246)"]
+[45c] search "Nova" on 149 "Admin Users Sign-in and roster People 11 From other squadrons 1 Squadrons Places Squadron config Duty, day & wave templates Data Storage & cleanup Display Squadron colours USERS Filter ADD A PERSON CALLSIGN/NAME INITIALS PILOT, WSO OR PERSONNEL Pick… Pilot WSO Personnel (ground crew) CAT Pick… SIGN-IN (DEFENCE MAIL) POST IN Tue 14 Jul 26 ▾ Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date. Add person Cancel PEOPLE · 11 SIGN-IN ROSTER Nova nova · Pilot · CAT C MEMBER"
+[34d] pic 34d-08-149-off.png
+[45c] press row Nova 
+[34d] press Show 149 
+[45c] Nova holds nova None* · View · Plan
+[45c] pic 45c-14-nova-as-saved.png
+[34d] 149 on bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(212, 175, 55)","unread":true,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber now"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 on rgb(59, 130, 246)"]
+[45c] press Cancel 
+[34d] press 149's line (Gannet) 
+[34d] pic 34d-09-tap-at-once.png
+[45c] press page quals 
+[34d] squadron 149
+[34d] pic 34d-10-tap-settled.png
+[34d] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Harrier no sign-in · Pilot · CAT C","Heron no sign-in · WSO · CAT A"]
+[34d] ring: ["DIV.acc-row od-row acc-ring"]
+[34d] press page quals 
+[45c] 149 Quals has Nova: true
+[45c] pic 45c-15-149-quals.png
+[45c] press page leavewar 
+[34d] pic 34d-11-quals.png
+[34d] press page admin 
+[34d] pic 34d-12-back-to-users.png
+[34d] ring on coming back: []
+[34d] Users rows in sight on 149 ["Condor no sign-in · Pilot · CAT OCU","Falcon no sign-in · WSO · CAT IW","Harrier no sign-in · Pilot · CAT C","Heron no sign-in · WSO · CAT A"]
+[34d] press Display 
+[34d] colours u142 142 rgb(242, 140, 40) | u149 149 rgb(212, 175, 55) | umrjy2iiqg4gngp 150 rgb(59, 130, 246)
+[45c] 149 war has Nova: 4015 cells, Nova: true
+[45c] pic 45c-16-149-war.png
+[34d] press 149 colour row 
+[45c] press page editsched 
+[34d] press 149 Colour slider 
+[45c] 149 AIRCREW list, Monday, has Nova: true
+[34d] press Save 
+[45c] 149 AIRCREW list, one day on, has Nova: true
+[45c] pic 45c-17-149-crew.png
+[45c] press page admin 
+[34d] 149 saved: u142 142 rgb(242, 140, 40) | u149 149 rgb(195, 125, 227) | umrjy2iiqg4gngp 150 rgb(59, 130, 246)
+[34d] pic 34d-13-149-colour.png
+[34d] press 150 colour row 
+[45c] press Squadrons 
+[34d] press 150 Colour slider 
+[45c] Squadrons: 142 Home base · 60 people 149 Home base · 11 people
+[45c] pic 45c-18-squadrons.png
+[45c] press picker 
+[34d] 150 slid, not saved: u142 142 rgb(242, 140, 40) | u149 149 rgb(195, 125, 227) | umrjy2iiqg4gngp 150 rgb(60, 246, 119)
+[34d] pic 34d-14-150-slid.png
+[34d] press picker 
+[45c] press pick 142 
+[34d] press pick 142 
+[45c] squadron now 142
+[34d] squadron 142 question up: false
+[45c] press page admin 
+[34d] pic 34d-15-150-dropped.png
+[34d] press page admin 
+[45c] press Admin > Users 
+[34d] press Display 
+[45c] press search 
+[34d] colours after the switch: u142 142 rgb(242, 140, 40) | u149 149 rgb(195, 125, 227) | umrjy2iiqg4gngp 150 rgb(59, 130, 246)
+[34d] press 149 colour row 
+[45c] type Nova
+[45c] search "Nova" on 142 " ▾ 149 · 11 people Nova Pilot · CAT C"
+[34d] press Reset 
+[45c] pic 45c-3-DECIDES.png
+[34d] 149 reset: u142 142 rgb(242, 140, 40) | u149 149 rgb(212, 175, 55) | umrjy2iiqg4gngp 150 rgb(59, 130, 246)
+[34d] pic 34d-16-149-reset.png
+[45c] press page quals 
+[34d] press 149 colour row 
+[45c] 142 Quals has Nova: false
+[45c] press page leavewar 
+[45c] 142 war has Nova: false
+[45c] press page editsched 
+[45c] 142 AIRCREW list has Nova: false
+[45c] pic 45c-19-142-crew.png
+[45c] press Logout 
+[45c] press username 
+[45c] press password 
+[45c] press sign in as nova 
+[45c] app clock: Tue Jul 14 2026 09:00:58 GMT+0800 (GMT+08:00) badge: NOVA · MEMBER
+[45c] Nova is on squadron (no picker) top bar: 149 TALON View-only Sched Inputs Quals Logic Leave War Tracker Help Sync · slow Insights Logout NOVA · MEMBER
+[45c] pic 45c-4-DECIDES.png
+[45c] press Logout 
+[45c] press username 
+[45c] press password 
+[45c] press sign in as ad 
+[45c] app clock: Tue Jul 14 2026 09:01:02 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[45c] press picker 
+[45c] press pick 149 
+[45c] squadron now 149
+[45c] press page admin 
+[45c] press Admin > Users 
+[45c] press search 
+[45c] type Nova
+[45c] search "Nova" on 149 " PEOPLE · 11 SIGN-IN ROSTER Nova nova · Pilot · CAT C MEMBER"
+[45c] pic 45c-20-149-after.png
+[45c] press picker 
+[45c] press pick 142 
+[45c] squadron now 142
+[45c] press page admin 
+[45c] press Admin > Users 
+[45c] press search 
+[45c] type Nova
+[45c] search "Nova" on 142 " ▾ 149 · 11 people Nova Pilot · CAT C"
+[45c] pic 45c-21-142-after.png
+[45c] console errors in this world: 0
+[34d] press 149 colour row 
+[34d] pic 34d-17-149-again.png
+[34d] colours left: u142 142 rgb(242, 140, 40) | u149 149 rgb(212, 175, 55) | umrjy2iiqg4gngp 150 rgb(59, 130, 246)
+[34d] press bell 
+[34d] BELL LIST: ["142","CutterTue 14 Jul","Posted out · archived","now","149","GannetTue 14 Jul","Posted out · archived","now","HunterTue 14 Jul","Given Plan of 149: full access to 149 · Saber","1 min","HunterTue 14 Jul","Given Plan of 150: full access to 150 · Saber","1 min","Show","142","149","150","Mark all read"]
+[34d] before Mark all read bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(212, 175, 55)","unread":false,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber 1 min"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber 1 min"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 on rgb(59, 130, 246)"]
+[34d] press Show 150 
+[34d] press Mark all read 
+[34d] after Mark all read, 150 off bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":false,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(212, 175, 55)","unread":false,"words":"149 GannetTue 14 Jul Posted out · archived now"},{"sqn":"(no number)","unread":false,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber 1 min"},{"sqn":"(no number)","unread":false,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber 1 min"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 off rgb(182, 192, 203)"]
+[34d] pic 34d-18-all-read.png
+[34d] RELOADED; sign-in card
+[34d] press username 
+[34d] press password 
+[34d] press sign in as ad2 
+[34d] app clock: Tue Jul 14 2026 09:01:28 GMT+0800 (GMT+08:00) badge: HUNTER · ADMIN
+[34d] press bell 
+[34d] BELL LIST: ["142","CutterTue 14 Jul","Posted out · archived","now","149","GannetTue 14 Jul","Posted out · archived","1 min","HunterTue 14 Jul","Given Plan of 149: full access to 149 · Saber","1 min","HunterTue 14 Jul","Given Plan of 150: full access to 150 · Saber","1 min","Show","142","149","150"]
+[34d] Hunter after the reload bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":false,"words":"142 CutterTue 14 Jul Posted out · archived now"},{"sqn":"149 rgb(212, 175, 55)","unread":false,"words":"149 GannetTue 14 Jul Posted out · archived 1 min"},{"sqn":"(no number)","unread":false,"words":"HunterTue 14 Jul Given Plan of 149: full access to 149 · Saber 1 min"},{"sqn":"(no number)","unread":false,"words":"HunterTue 14 Jul Given Plan of 150: full access to 150 · Saber 1 min"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 off rgb(182, 192, 203)"]
+[34d] pic 34d-19-hunter-reload.png
+[34d] press Logout 
+[34d] press username 
+[34d] press password 
+[34d] press sign in as ad9 
+[34d] app clock: Tue Jul 14 2026 09:01:33 GMT+0800 (GMT+08:00) badge: KESTREL · ADMIN
+[34d] press bell 
+[34d] BELL LIST: ["GannetTue 14 Jul","Posted out · archived","1 min","HunterTue 14 Jul","Given Plan of 149 · Saber","1 min","Mark all read"]
+[34d] Kestrel bell lines: [{"sqn":"(no number)","unread":true,"words":"GannetTue 14 Jul Posted out · archived 1 min"},{"sqn":"(no number)","unread":true,"words":"HunterTue 14 Jul Given Plan of 149 · Saber 1 min"}] | Show: []
+[34d] pic 34d-20-kestrel-bell.png
+[34d] press page help 
+[34d] Kestrel Help has Osprey's report: false
+[34d] pic 34d-21-help-Kestrel.png
+[34d] press Logout 
+[34d] press username 
+[34d] press password 
+[34d] press sign in as ad 
+[34d] app clock: Tue Jul 14 2026 09:01:38 GMT+0800 (GMT+08:00) badge: SABER · ADMIN
+[34d] press bell 
+[34d] bell opened: page page-editsched,page-help
+[34d] pic 34d-22-saber-bell-1.png
+[34d] press bell again 
+[34d] Saber bell lines: [{"sqn":"(no number)","unread":true,"words":"CutterTue 14 Jul Posted out · archived 1 min"}] | Show: ["142 on rgb(59, 198, 232)","149 off rgb(182, 192, 203)","150 off rgb(182, 192, 203)"]
+[34d] press Show 149 
+[34d] Saber, 149 on bell lines: [{"sqn":"142 rgb(242, 140, 40)","unread":true,"words":"142 CutterTue 14 Jul Posted out · archived 1 min"},{"sqn":"149 rgb(212, 175, 55)","unread":true,"words":"149 GannetTue 14 Jul Posted out · archived 1 min"}] | Show: ["142 on rgb(242, 140, 40)","149 on rgb(212, 175, 55)","150 off rgb(182, 192, 203)"]
+[34d] pic 34d-23-saber-bell-149.png
+[34d] press page help 
+[34d] Saber Help has Osprey's report: true
+[34d] pic 34d-24-help-Saber.png
+[34d] console errors in this world: 0
