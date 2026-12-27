@@ -3718,7 +3718,8 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
     one of the parts. The lines (`ui/pendlist.ts unitWords`): each case is written out there, with the few that keep the older
     words and why; what the day earns is said on whichever line it folded into (D45). An amendment issued this way stores `uv: 2` beside `units` and `ukinds`, and is never recounted.
   Tests: `engine/unitswitch.test.ts`, `engine/ownparts.test.ts` (a part, and what then became of the input), `ui/unitswitch-doors.test.tsx`, `ui/unitswitch-lines.test.tsx`, `ui/unitswitch-words.test.tsx`; what the day prints: `ui/pendprint.test.tsx`, `engine/faceparts.test.ts`. What OFF must go on giving is
-  `testing/pendbefore.ts`, written from the code before the switch and never written again.
+  `testing/pendbefore.ts`, written from the code before the switch and never written again. One difference since (28 Dec 26: D2, D43, D142): the
+  `no` in the OIL key of a day that cannot earn, which `unitswitch.test.ts` takes out before it compares and holds to 30 made-up days by number.
 - **The unit counted in with the switch OFF (D109, AM23).** Every count of a published day's waiting changes reads ONE body,
   `publish.ts dayPendingItems`: the same comparison publication uses (`dayDeltaIn` — the canonical diff against the
   current issued version, the filing axis, the OIL axis), counted by `canonical.ts canonicalUnits` in the unit a
