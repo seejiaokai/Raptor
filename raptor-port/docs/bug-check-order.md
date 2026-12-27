@@ -1466,6 +1466,24 @@ typed?" (9 Dec 26; the findings are numbered in its evidence sheet, `docs/handpa
    saved. **Lesson:** where a pick stands on something that can shrink and grow, take part away and give it back while the
    pick stands. What is lit, what the heading counts and what Save writes must agree; a test that expects them to differ is
    itself the fault.
+66. **A button still waiting for its second tap when the squadron changed (the full check of pull request 826, 27 Dec 26;
+   reader 6, A1).** "Move…" was pressed on one squadron's holiday, the other squadron picked, a day tapped: the other
+   squadron's own holiday moved, saved, with no question. The scenarios picked a squadron over open windows and typed boxes,
+   and with only one button half used, "Clear edit history…" (33), because it had failed before. **Lesson:** each control that
+   waits for a second press is left waiting while the squadron, the page, the period and the member view change; the
+   roll-call finds every such control by a search (lesson 59). The next press must change nothing it was not started for.
+67. **A right taken away came back by Undo, because the man had changed in between (the same check; reader 4, A2).** Plan was
+   taken, the man archived, then one Undo pressed: he held Plan again once restored. The scenarios archived a man after a
+   right was given, never after one was taken. **Lesson:** an Undo that gives something back to a person is tried after he is
+   archived, suspended or posted overseas, and what he may do is looked at after he is restored too.
+68. **A note that named two things by one name (the same check; reader 1, A4).** Two places were both called "Home base", so
+   the note said a move was "Already undone" while it stood. The demo has one place, and no scenario made two alike.
+   **Lesson:** wherever the app lets two things share a name, the walk makes two; what the sentence says happened is held
+   against what is saved, and the words tell the two apart.
+69. **A figure read only on its full page (the same check; reader 2, A5).** The Leave War's Approvals bar counted from the other
+   squadron's last visit after a pick, and missed "1 new"; the page itself was right. **Lesson:** a figure shown in more than one
+   place is read in each after a pick, with something new waiting on one squadron only, the bar over the grid too, and
+   compared with the page opened fresh.
 
 ## 8. Making the checks FIND rather than CONFIRM
 
@@ -1574,7 +1592,7 @@ If nothing is left, say so and name what was covered. Keep every claim in the re
 what was checked (the agent's reading, D4301).
 
 `Guide:` On a change people see, at any size of check, name the routes added to or corrected in
-`docs/find-your-way.md`, or say why none was needed (D4634).
+`docs/find-your-way.md`, or say why none was needed (the agent's reading, D4634).
 
 **And two lines about the documents, copied from the output of `npm run docsize`, never retyped**
 ([DOCS-GUARD], Fable F3/F8, 23 Sep 26). The first says whether every filed record survived the

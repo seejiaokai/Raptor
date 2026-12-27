@@ -1,4 +1,4 @@
-/* FIND YOUR WAY — where to click for the common tasks, kept in ONE place (his D4634, 23 Dec 26; [FIND-YOUR-WAY]).
+/* FIND YOUR WAY — where to click for the common tasks, kept in ONE place (his D4634, 27 Dec 26; [FIND-YOUR-WAY]).
 
    Two readers, so they cannot disagree:
    - scripts/find-your-way/page.mjs writes docs/find-your-way.md, the page an agent or a walker reads;

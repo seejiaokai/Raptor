@@ -9545,3 +9545,13 @@ something new he will see); a short walk. The cross-squadron half waits for the 
 **DRAWN 26 Dec 26 (chat 598), waiting for his yes to the look:** drawing 1 on https://claude.ai/artifact/Q5vrA7cvDZkFJiUtZEfiPS (private to him), branch `claude/drawings-598`, `raptor-port/docs/mock/2026-12-26-sim-overlap-insights-key/`, no pull request: it joins the branch that builds it.
 **CLOSED 26 Dec 26 by his D4582 (chat 600): no such warning, nothing to build; the drawing is not used.** The half that stays, the other squadron's sessions showing on yours, is under [MULTI-SQN-DESIGN].
 
+
+*Moved here 2026-12-27 by backlog-archive.mjs ([UNDO-RECEIPT-REPLACED]). Forward facts: `.claude/rules/decisions/people-accounts.md`.*
+
+### [UNDO-RECEIPT-REPLACED] His own Undo's "Undid: …" replaced by a page's note on the redraw (27 Nov 26, the eleventh read of Admin → Users' step U1; filed by chat 205) — OPEN
+**What:** an admin changes Ranger through his row's Save, opens the row again and types, then presses Undo (or Redo) in the top bar: "Undid: Ranger’s role" shows, the redraw finds the open row changed and says "Ranger’s row changed while it was open, so nothing was saved. Open it again." in a note of its own — the passing note is one element, so the Undo's receipt is replaced. Nothing written wrongly, the typed work closes with its note; only the Undo's own words are lost. One person. Proof: `fixread11/opus2/zz-opus2-proof-2.test.tsx` in chat 205's shared notes (2 failing).
+**Cause:** `state/undo-wire.ts` `installGlobalUndo`'s `showBubble` toasts the receipt at once; `ui/UsersPanel.tsx useOpenWorkJudged` says its note after the redraw. The same may hold for any page whose redraw raises a note after an Undo — an app-wide shape, not this page's alone.
+**To do:** a note raised since the last draw and still showing is joined by the draw's own note on one line (the reader's fix: `ui/toast.ts` records the last unbatched note — `lastShown()` — and `useOpenWorkJudged` joins it when it says its note); check the other pages that say a note on a redraw; red first.
+**Where:** the passing note (`ui/toast.ts`), Undo / Redo, Admin → Users; a note's words — filed under the coordinator's limit, not held for the database step.
+**CLOSED 27 Dec 26 (chat 614), built with pull request 826 by his D4636:** his own Undo’s note stands and the page’s "changed while it was open" note is not said over it; where something typed or picked was lost, the Undo’s note adds "Your unsaved change to Ranger’s row was lost." (`src/ui/users-undo-note-stands.test.tsx`). The "To do" above, both notes joined on one line, was not built.
+

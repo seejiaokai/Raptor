@@ -80,7 +80,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   the brief's take-off button was not on the board, and the card with "Accept" sat in a folded panel; the host's own
   browser test of the route failed three times on exactly those steps before anything of the app was wrong).
 - **It names the area's part of `docs/find-your-way.md`** — where to click for the common tasks, each route pressed on
-  GitHub's run — so the walker does not hunt for controls (D4372). **Never for the plain-user round:** that round finds
+  GitHub's run — and every route new since `main` (the agent's reading), so the walker does not hunt for controls (D4634). **Never for the plain-user round:** that round finds
   its own way, and says what was hard to find. A walker doing both does that round first and opens the guide only after. The report also names any other place the walker got stuck, for the guide.
 - **Scope and stopping:** the number of scenarios; one picture per assertion that matters; "stop and report after N
   failed attempts at one gesture"; "send your report ONCE, after stopping every script and browser you started".

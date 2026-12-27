@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* WRITES docs/find-your-way.md FROM THE ROUTES (his D4634, 23 Dec 26; [FIND-YOUR-WAY]) — routes.mjs beside this file is
+/* WRITES docs/find-your-way.md FROM THE ROUTES (his D4634, 27 Dec 26; [FIND-YOUR-WAY]) — routes.mjs beside this file is
    the one source; the page is never edited by hand, so the page and the check that presses the routes cannot disagree.
 
      node scripts/find-your-way/page.mjs           write the page
@@ -25,7 +25,7 @@ control's own name for a script; what should show; and the trap, where there is 
 **A walker does the plain-user round WITHOUT this page** (D4634): finding things as a person would is what that round
 tests. A place that was hard to find is a note in the walk's report, and a task missing here is named there too.
 
-**Built something people will set out to do?** Add its route in the same job, before the walk, in \`routes.mjs\` (its head says how), then
+**Built something people will set out to do?** Add its route in the same job, before any walk of it (the agent's reading: before the walk is sized or, with no walk, before the report), in \`routes.mjs\` (its head says how), then
 \`node scripts/find-your-way/page.mjs\`. **A route went red?** Find out why first: correct it only if the change was meant;
 otherwise the app is what broke.
 

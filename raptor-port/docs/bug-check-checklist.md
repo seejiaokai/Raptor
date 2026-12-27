@@ -46,9 +46,11 @@ on failure and Finish before reporting. Use the project rules for roles and appr
    in the builder's brief.
 7. **Build, then open the pull request into `main`** — GitHub's run is the gates while the repo is public (§5, D1086).
    Built something people will set out to do? Put its route in `docs/find-your-way.md` in the same job (its head says
-   how), before the walk is sized. Each walker's order names the guide and any new route, for use only after the
-   plain-user round. No route needed: write why (D4634). A route that went red: find out why. Correct it only if the
-   change was meant; otherwise fix the app.
+   how), before any walk of it; walkers do the plain-user round without the guide (D4634). The agent's readings: the
+   route, or the written reason none is needed, is in before the walk is sized or, with no walk, before the report.
+   Each walker's order names the guide and every route new since `main`, for use only after the plain-user round. A
+   route found missing during a walk goes in at once for the walkers still to start; the running walk is not stopped.
+   A route that went red: find out why. Correct it only if the change was meant; otherwise fix the app.
 8. **The roll-call** — open **§6**. **Its table** (WALK with a shared drawer, and FULL), with **§2a** opened whole
    (its table for the kind of work): name the thing; list every place the app draws it; three columns — does it SHOW,
    is the gesture USABLE, what else is PAINTED there; each cell YES / NO-because / MISSING, no blanks. **Its rows by
@@ -100,7 +102,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
 19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
     `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or
-    corrected, or why none, D4634),
+    corrected, or why none; the agent's reading, D4634),
     each reversed test's old and new answers and his ruling (ask him before release if none, D4503),
     and the `Docs:` and `docsize:` lines copied from `npm run docsize`. No `Walk:` line, no "ready for merge live".
 21. **Before calling it bug-checked** — open **§12** and tick every box; nothing stands in for an unticked one.
