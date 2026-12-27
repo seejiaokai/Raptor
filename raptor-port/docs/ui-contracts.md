@@ -3446,7 +3446,7 @@ this is, not which day it sits on, so it stays inside what the dialog
 already keeps in view, unlike a date move — the row you are looking at is
 still the row you are looking at afterwards, just under a different name.
 The footer reads "The dates are changed on the Inputs page" for a
-scheduler, and the old two-field sentence for anyone else.
+scheduler, and the old two-field sentence for anyone else (since 28 Dec 26 a member whose people picker stands there and saves reads the scheduler's).
 *(As of the one-rule build, 12 Oct 26 — D755 (2), D756, D762: the `<select>` (`#inpEditPerson`) is the Person field of
 an input of ONE person only. Picking another name there is a hand-over — `commitInputEdit` → `engine/inputown.ts
 swapPerson`: the list becomes the new person, the OIL answer is void (it was the first man's own) and the holding

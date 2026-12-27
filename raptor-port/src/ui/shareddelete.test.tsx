@@ -30,6 +30,8 @@ import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 import { _resetFloatWins } from './winorder'
 import { setDocView, setInpEdit } from './pops'
+import { oilAskPlan } from '../leavewar/sync'
+import { setOilPlan } from '../state/inputgate-hook'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 let host: HTMLDivElement, root: Root
@@ -39,7 +41,7 @@ const realToast = HOOKS.toast
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null
 const tid = (id: string) => $(`[data-testid="${id}"]`)
 const win = () => tid('win-inputedit')
-const SABER = 'stiff', RANGER = 'bane', HEX = 'rocky', OUTLAW = 'casper'
+const SABER = 'stiff', RANGER = 'bane', HEX = 'rocky', OUTLAW = 'casper', DRIFTER = 'slipway'
 const live = (iid: string) => INPUTS.find((r: any) => r.iid === iid) as any
 const inIt = (iid: string) => (live(iid) ? idsOf(live(iid)).map(String) : []) as string[]
 const click = async (el: Element | null) => { expect(el, 'click target').toBeTruthy(); await act(async () => { (el as HTMLElement).click() }) }
@@ -312,6 +314,16 @@ describe('one man for another in the people picker, by whoever may change its li
     await click($('#inpEditSave'))
     expect([inIt(id), live(id).by, win()]).toEqual([[OUTLAW], RANGER, null])
   })
+  for (const [was, oil] of [['not answered', undefined], ['answered No for the last man', { '2026-10-17': 0 }]] as const) it(`on a Saturday, ${was}: the OIL question is asked for the new man and the Save keeps its answer (D762)`, async () => {
+    const id = await shared([DRIFTER], { type: 'Duty', date: 'Oct 17', ...(oil ? { oil } : {}) })
+    await as('member'); await openOn(id); await swap(DRIFTER, HEX); said.length = 0
+    await click($('#inpEditSave'))
+    expect([inIt(id), !!tid('oilconf')], 'asked, nothing saved yet').toEqual([[DRIFTER], true])
+    await click(tid('oil-yes'))
+    /* (the save check prices an answer by this body, which the running app wires with the Leave War: leavewar/sync.ts) */
+    setOilPlan(oilAskPlan); try { await click(tid('oilconf-save')) } finally { setOilPlan(null) }
+    expect([inIt(id), live(id).by, live(id).oil, win(), tid('oilconf'), said.includes(MOVED)]).toEqual([[HEX], RANGER, { '2026-10-17': 0.5 }, null, null, false])
+  })
   for (const [by, name] of [[RANGER, 'himself'], [SABER, 'Saber']] as const) it(`his own one-person input, filed by ${name}, is never handed on so: a scheduler moves it`, async () => {
     const id = await shared([RANGER], { by })
     await as('member'); await openOn(id); await swap(RANGER, OUTLAW); said.length = 0
@@ -323,6 +335,33 @@ describe('one man for another in the people picker, by whoever may change its li
     await as('admin'); await openOn(id); await swap(RANGER, OUTLAW)
     await click($('#inpEditSave'))
     expect([inIt(id), live(id).by, win()]).toEqual([[OUTLAW], SABER, null])
+  })
+})
+
+/* the walk of 28 Dec 26: carried to the schedule, the window said "The person and the dates are changed on the Inputs page." under a people
+   picker that works and saves */
+describe('the foot of the window carried to the schedule says only what is changed elsewhere (D654, D4239, D4492)', () => {
+  const foot = () => $('.inped-hint')?.textContent
+  const toSchedule = async () => act(async () => { setPage('viewsched'); notify() })
+  it('whoever may change its list: "The dates are changed on the Inputs page.", and the picker there does save; in it or not', async () => {
+    for (const people of [[RANGER, HEX], [HEX, DRIFTER]]) {
+      const id = await shared(people, { type: 'Duty' })
+      await as('member'); await openOn(id); await toSchedule()
+      expect([!!tid('pp'), foot()]).toEqual([true, 'The dates are changed on the Inputs page.'])
+      await click(tid('pp')!.querySelector(`[data-pp="${OUTLAW}"]`)); await click($('#inpEditSave'))
+      expect(inIt(id)).toEqual([...people, OUTLAW])
+      await act(async () => { setPage('inputs'); notify() })
+    }
+  })
+  it('as before: whoever may not reads the old words', async () => {
+    const id = await shared([RANGER, HEX], { type: 'Duty' })
+    await as('hex'); await openOn(id); await toSchedule()
+    expect([$('#inpEditSave'), foot()]).toEqual([null, 'The person and the dates are changed on the Inputs page.'])
+  })
+  it('…and so does he over his own one-person input, whose person he may not change: no picker is drawn there', async () => {
+    const own = await shared([RANGER], { type: 'Duty' })
+    await as('member'); await openOn(own); await toSchedule()
+    expect([tid('pp'), foot()]).toEqual([null, 'The person and the dates are changed on the Inputs page.'])
   })
 })
 

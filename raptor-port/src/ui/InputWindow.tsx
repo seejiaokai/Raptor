@@ -1538,7 +1538,8 @@ export function InputEditor() {
               ? recPpl.length > 1 ? (recPpl.some(p => isSpecial(p)) ? `Date changes apply to ${howMany(recPpl)}.` : `Date changes apply to all ${recPpl.length}.`) : ''
             : isSansAvail(draft.type)
               ? when !== savedWhen ? '' : 'To change its dates, delete it and add it again on the SANS calendar.'
-            : canEditOwn() || heldMv
+            /* (…and a member whose people picker stands here and saves, as over an input he filed for several: the walk of 28 Dec 26) */
+            : canEditOwn() || heldMv || (picker && !readOnly)
               ? 'The dates are changed on the Inputs page.'
               : 'The person and the dates are changed on the Inputs page.')}
         </div>}
