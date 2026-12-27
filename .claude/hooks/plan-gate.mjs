@@ -7,7 +7,7 @@
 //  2. A CHECKER'S REPORT is read as it is handed back, and sent back once with what it lacks.
 //  3. A BRANCH THAT BRINGS OVER 40 LINES OF CODE under no cleared plan: its chat is told at its next commit, merge or push, once, and its helpers
 //     once. Nothing is refused here, and nothing said before a shell command: docs-guard on GitHub keeps such work out of main.
-// KNOWN AND LEFT: a start of Astra (his D4643); `background` of `start_session`; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a ruling fetched since
+// KNOWN AND LEFT: a start of Astra (his D4643); `background` of `start_session`, and the new folder it gives a chat by itself, whose branch the call does not name; `fire_trigger`, `update_trigger`, `update_scheduled_task`; a message to a helper at work; a ruling fetched since
 // the list of rulings was made; a checker that mends a file by a shell command is not seen to have written it. Untold, but counted by GitHub all the same: a save
 // made by a script, a `git pull` that merges, a save followed by a switch of branch in one command.
 // It stands against haste, not bad faith. ANY ERROR lets the call through, says NOT CHECKED to the caller and is kept: it must never be what
@@ -86,7 +86,7 @@ function wordsOf({ P, tool, given }) {
 /** Where an order stands that a walker is to start on: { v, walker, by }, with `no`, why it does not start; `open`, the line for him, where it is only not cleared, and `is`, what that line stands for: told of an order that
  *  nobody has checked, he has not let by the one a checker holds. */
 function standing(w, v, name, text) {
-  const lines = w.s.plans(), state = w.G.standsNow(lines, v, w.P.partsOf(w.P.copyOf(text, w.branch)), { placed: () => w.G.placed({ s: w.s, root: w.root, now: w.now, refresh: w.where.refresh }) }), its = lines.findLast((l) => l.seen === v)?.name ?? `${name}`
+  const state = w.G.standsNow(w, v, w.P.copyOf(text, w.branch)), its = w.s.plans().findLast((l) => l.seen === v)?.name ?? `${name}`
   return { v, walker: name, by: state.by, ...(state.cleared ? {} : { no: 'Its order is not cleared', is: state.standing.length ? `${v} held` : v, open: w.P.askWalk(its, state.standing.length > 0, w.now), state: w.G.told(w, { name: `Its order (${name})`, v }, state) }) }
 }
 /** The same of a saved copy, by its mark: what stands in it now is what counts. */
@@ -114,7 +114,7 @@ function walk(w, s) {
 async function start(w) {
   const { P, S, tool } = w, at = { door: tool, session: w.session, ...(w.input.agent_id ? { agent: w.input.agent_id } : {}) }, text = wordsOf(w)
   if (text === null || P.checkerOf(text) || (await import('../../raptor-port/scripts/ask-gate-lib.mjs')).reviewerOf(text)) return null
-  w.branch = S.branchOf(w.root) ?? 'none'
+  w.branch = (tool.endsWith('start_session') && w.given.source_branch) || (S.branchOf(w.root) ?? 'none')   // a chat with a new folder of its own stands on the branch the call has it cut from
   const notwalk = P.notAWalk(text), s = P.walkerOf(text)
   if (notwalk) { w.s.plan([{ notwalk, ...at }]); return null }
   if (!s) { w.s.plan([{ unsaid: text.trim().slice(0, 80), ...at }]); return deny(P.UNSAID) }

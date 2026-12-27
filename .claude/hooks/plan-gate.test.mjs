@@ -12,7 +12,7 @@ import { answer } from './plan-gate.mjs'
 import * as P from '../../raptor-port/scripts/plan-gate-lib.mjs'
 import { askHelper } from '../../raptor-port/scripts/ask-gate-lib.mjs'
 import { MIN } from '../../raptor-port/scripts/ask-gate-fixtures/world.mjs'
-import { PERMS, PLAN, back, clears, go, linesFor, many, planWorld, projectOf, startOf, works } from '../../raptor-port/scripts/ask-gate-fixtures/plan.mjs'
+import { PERMS, PLAN, back, clears, ends, go, linesFor, many, planWorld, projectOf, startOf, works } from '../../raptor-port/scripts/ask-gate-fixtures/plan.mjs'
 
 const V = P.versionOf(PLAN, 'none'), A = 'aaaaaaa1', B = 'bbbbbbb2', HOOK = fileURLToPath(new URL('./plan-gate.mjs', import.meta.url))
 const inWorld = (name, fn) => test(name, async () => {
@@ -98,6 +98,11 @@ inWorld('n1a a ruling changed since the order was cleared: its walker does not s
   const at = `${w.app}/.claude/decisions-full/undo.md`; w.put(at, readFileSync(at, 'utf8').replace('D3442 | 26 Dec 26 | *"yes to all"* | **', 'D3442 | 26 Dec 26 | *"yes to all"* | **— NARROWED 28 Dec 26: search boxes count now.** **'))
   for (const r of [await w.agent(start), await w.cloud(far)]) { refused(r, /changed since it was cleared[^\n]*15\. Typed words/); askOf(r) } await w.cleared(f, B); passes(await w.agent(start)); passes(await w.cloud(far))
 })
+inWorld('n1b a checker that ended with last words, no guard having seen them: its walker starts by them, and does not where they hold it or lack something', async (w) => {
+  const f = w.file('W1.md', PLAN), [s] = startOf(await go(w, 'check', f)), start = P.startWalker('W1', { copy: `${w.home}/plan-orders/${V}.md` }), all = linesFor(w, P.checkerOf(s)); refused(await w.agent(start), /NOT CHECKED/)
+  works(w, A, s); ends(w, A, [...all.slice(1), `CLEARS ${V}`]); refused(await w.agent(start), /aaaaaaa does not count[^\n]*no line for D/); works(w, B, s); ends(w, B, [...all, `CLEARS ${V}`, 'FINDS: none']); passes(await w.agent(start)); assert.deepEqual([w.last().how, w.last().by], ['cleared', [B]])
+  works(w, 'ccccccc3', s); ends(w, 'ccccccc3', [...all, `HOLDS ${V}: step 11`]); refused(await w.agent(start), /HELD by helper ccccccc/)
+})
 inWorld('n2 another chat, several walkers of one order, the same order given again after a stop, a walk again after a fix: no second check', async (w) => {
   const start = await w.cleared(w.file('W1.md', PLAN))
   for (const more of [{}, {}, { session_id: 'another-chat' }, { agent_id: B }]) passes(await w.agent(start, more))
@@ -122,6 +127,8 @@ inWorld('n6 an order cleared on one branch starts nobody from a folder on anothe
   refused(await w.agent(start), /for main, and this folder is on claude\/rights/); g.on('main'); passes(await w.agent(start))
   // the folder a chat is to work in counts, not the one it is started from
   g.git('worktree', 'add', '-q', '-b', 'claude/two', `${w.dir}/two`); const at = (cwd) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt: start, cwd }); refused(await at(`${w.dir}/two`), /for main, and this folder is on claude\/two/); passes(await at(w.app)); refused(await at(w.home), /no folder of this project/)
+  // a chat with a new folder of its own stands on the branch that one is cut from, where the call names it
+  const cut = (source_branch) => w.door('mcp__ccd_session__start_session', { title: 'x', prompt: start, use_worktree: true, source_branch }); refused(await cut('claude/two'), /for main, and this folder is on claude\/two/); passes(await cut('main')); assert.match(await go(w, 'state', f), /start_session[^\n]*use_worktree false/)
 })
 
 /* ---------- a build ---------- */

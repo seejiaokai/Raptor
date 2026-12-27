@@ -10,7 +10,7 @@ import { clearance, cut } from './ask-gate-lib.mjs'
 const mark = (t) => createHash('sha256').update(t).digest('hex')
 const squeeze = (t) => String(t).replace(/\s+/g, ' ').trim()
 /** A text with the ends of its lines evened, and nothing else: a line joined to the next is another text. */
-const even = (t) => String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trimEnd()
+export const even = (t) => String(t).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trimEnd()
 /** A version's mark: one exact text for one branch. Another branch has another app and other rulings, so a text cleared there is not cleared here. */
 export const versionOf = (text, branch) => `V-${mark(`${branch}\n${even(text)}`).slice(0, 8)}`
 /** A text as it is saved, its branch on the first line. */
@@ -115,10 +115,12 @@ export function beside(part, { ties, has, search }) {
 /** Of a ruling's row, what it means and what changed it: his words and where it lives are left to the command that prints the row. */
 export const meaning = (row) => { const c = String(row).split(' | '); return (c.length > 4 ? c.slice(3, -1).join(' | ') : c.slice(3).join(' | ') || String(row)).trim() }
 
-/** What the rulings beside a part rule, in one mark: of each it names or is tied to, the letters of what it means, or that it is archived or not known. Where
- *  a row stands is not in it, nor the numbers it cites. */
-export const ruledBy = ({ named, tied, lost }, { bodies, dead }) => mark([
-  ...[...named, ...tied].sort().map((d) => `${d} ${bodies(d).map((r) => letters(meaning(r).replace(/\bD\d+\b/g, ''))).sort().join(' ')}`), ...lost.map((d) => `${d} ${dead(d) ? 'archived' : 'not known'}`),
+/** What a ruling's words mean: its letters and figures, and of the signs those that change a figure or a limit. */
+const sense = (t) => (t.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}<>=≤≥≠]|(?<=\p{N})[.,](?=\p{N})|[-+±−–](?=\p{N})/gu) ?? []).join('')
+/** What the rulings beside a part rule, in one mark: of each it names or is tied to, the sense of what it means and whether it is on this build (`away`, it is not), or that it is archived or not
+ *  known; of one with too many ties to show, their numbers. The rulings a row cites are not in it, nor the file it stands in. */
+export const ruledBy = ({ named, tied, many, lost }, { bodies, dead, away }) => mark([
+  ...[...named, ...tied].sort().map((d) => `${d} ${away(d) ? 'not here ' : ''}${bodies(d).map((r) => sense(meaning(r).replace(/\bD\d+\b/g, ''))).sort().join(' ')}`), ...many.map((x) => `${x.id} ${[...x.ties].sort()}`), ...lost.map((d) => `${d} ${dead(d) ? 'archived' : 'not known'}`),
 ].join('\n')).slice(0, 12)
 
 /* ---------- the checker's order ---------- */
@@ -423,11 +425,11 @@ export const namesNone = (text) => !filesNamed(text)?.files.length && (/\bbuild 
 export const slipOf = ({ copy, v, by, wrote }) => `Cleared: ${v} by helper ${by}, ${wrote === null ? '' : `${wrote} `}lines of its files written before${wrote === null ? ': not counted' : ''}\n${copy}`
 /** His word's: the commit he was asked about, each file no plan covered there with git's own mark of what stood in it, or "deleted", and the line he answered. */
 export const wordSlip = ({ commit, lines, files, ask }) => `On his word "${HIS_WORDS}": ${commit}, ${lines} lines in these files, exactly as they stood there:\n${files.join('\n')}\nHe was asked: ${ask}\n`
-/** A slip read: { v, by, wrote, files } of a plan, { commit, files } of his word, each file behind its mark, or { files: [], no }, why it covers nothing. */
+/** A slip read: { v, by, wrote, files, text } of a plan, { commit, files } of his word, each file behind its mark, or { files: [], no }, why it covers nothing. */
 export function readSlip(slip) {
   const text = even(slip), his = /^On his word "start it unchecked": ([0-9a-f]{40}), \d+ lines[^\n]*\n([^]*)\nHe was asked: /.exec(text), plan = /^Cleared: (V-[0-9a-f]{8}) by helper (\S+), (?:(\d+) )?lines [^\n]*\n([^]*)$/.exec(text), copy = plan && readCopy(plan[4])
   if (his) return { commit: his[1], files: his[2].split('\n') }
-  return copy?.v !== undefined && copy.v === plan[1] ? { v: copy.v, by: plan[2], wrote: plan[3] ? +plan[3] : null, files: filesNamed(copy.text)?.files ?? [] } : { files: [], no: 'its text is not the one that was cleared' }
+  return copy?.v !== undefined && copy.v === plan[1] ? { v: copy.v, by: plan[2], wrote: plan[3] ? +plan[3] : null, files: filesNamed(copy.text)?.files ?? [], text: plan[4] } : { files: [], no: 'its text is not the one that was cleared' }
 }
 /** Whether a plan was cleared before the code, or after how much of it. */
 export const when = (wrote) => wrote === null ? 'cleared, whether before the code or after it nobody could count' : wrote ? `cleared after ${wrote.toLocaleString('en')} lines of its files were written` : 'cleared before the code'

@@ -204,6 +204,19 @@ export function helperRun(log, id, { started = reviewerOf, seen = ordersIn } = {
     return { order: started(first), read, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
   } catch { return null }
 }
+/** What a helper last reported, by its own log: { text, last }, the words of its last hand-back and that call's id, or, where it has made none, those its last turn ended with and that message's.
+ *  Null where it has reported nothing yet, and where a line behind that is cut short: nobody knows what it held. Throws where the log cannot be read. */
+export function lastWords(path) {
+  let handed = null, ended = null, j
+  for (const l of linesOf(path, null, 1 << 20)) {
+    if (l.endsWith('}') && !(l.includes('"type":"assistant"') && /"name":"SubagentHandback"|"stop_reason":"end_turn"/.test(l))) continue
+    try { j = JSON.parse(l) } catch { handed = ended = null; continue }
+    const m = j.message, its = j.type === 'assistant' && Array.isArray(m?.content) ? m.content : [], text = its.flatMap((x) => x?.type === 'text' ? [x.text] : []).join('\n')
+    for (const x of its) if (x?.type === 'tool_use' && x.name === 'SubagentHandback') handed = { text: String(x.input?.message ?? ''), last: x.id }
+    if (m?.stop_reason === 'end_turn' && text) ended = { text: ended?.last === m.id ? `${ended.text}\n${text}` : text, last: m.id }
+  }
+  return handed ?? ended
+}
 
 /* ---------- the project folder the work stands in, and the list ---------- */
 /** The top of the working folder `cwd` stands in, or null outside the project. */

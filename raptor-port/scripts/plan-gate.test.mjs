@@ -10,7 +10,7 @@ import * as P from './plan-gate-lib.mjs'
 import * as S from './ask-gate-store.mjs'
 import { handed, run } from './plan-gate.mjs'
 import { MIN, SESSION } from './ask-gate-fixtures/world.mjs'
-import { PERMS, PLAN, ROWS, back, clears, go, linesFor, many, orderFile, planWorld, projectOf, startOf, works } from './ask-gate-fixtures/plan.mjs'
+import { PERMS, PLAN, ROWS, back, clears, ends, go, linesFor, many, orderFile, planWorld, projectOf, startOf, works } from './ask-gate-fixtures/plan.mjs'
 
 /* ---------- a plan, and the rulings beside it ---------- */
 const rowsOf = Object.entries(ROWS).map(([id, body]) => ({ id, body })), ties = P.tiesOf(rowsOf), has = (d) => Object.hasOwn(ROWS, d)
@@ -41,6 +41,13 @@ test('a ruling with more than ten ties lists them and owes a line for none; one 
   const hub = Array.from({ length: 11 }, (_, i) => `D${900 + i}`), all = new Set(['D50', 'D51', ...hub]), t = P.tiesOf([...hub.map((id) => ({ id, body: 'Narrows D50.' })), { id: 'D51', body: 'Narrows D900.' }])
   const b = P.beside({ ids: ['D50', 'D51'], text: '' }, { ties: t, has: (d) => all.has(d), search: () => [] })
   assert.deepEqual(b.many, [{ id: 'D50', ties: hub }]); assert.deepEqual(b.tied, ['D900'])
+})
+
+test('the rulings beside a part in one mark: a point or comma in a figure, a sign before one, the sign of a limit and coming to this build are in it; its dress, its citations and its place are not', () => {
+  const of = (rule, away = false, many = []) => P.ruledBy({ named: ['D50'], tied: [], lost: [], many }, { bodies: () => [`| D50 | 1 Dec 26 | *"yes"* | ${rule} | a page |`], dead: () => null, away: () => away }), was = of('**The bar waits 1.5 seconds at >= 2 letters, and moves -3.**')
+  for (const same of ['The bar   waits **1.5** seconds, at >= 2 letters and moves -3', '**The bar waits 1.5 seconds at >= 2 letters, and moves -3** [D3380, D4611].']) assert.equal(of(same), was, same)
+  for (const other of ['15 seconds at >= 2 letters, and moves -3', '1,5 seconds at >= 2 letters, and moves -3', '1.5 seconds at > 2 letters, and moves -3', '1.5 seconds at ≥ 2 letters, and moves -3', '1.5 seconds at >= 2 letters, and moves 3']) assert.notEqual(of(`**The bar waits ${other}.**`), was, other)
+  assert.notEqual(of('≠ 2'), of('= 2')); assert.notEqual(of('x', true), of('x')); const hub = (...ties) => [{ id: 'D50', ties }]; assert.notEqual(of('x', false, hub('D1', 'D2')), of('x', false, hub('D1', 'D2', 'D3'))); assert.equal(of('x', false, hub('D2', 'D1')), of('x', false, hub('D1', 'D2')))
 })
 
 /* ---------- a version, and what changed since another ---------- */
@@ -248,6 +255,8 @@ test('the files a plan names: each by its whole path; anything else on that line
   for (const t of [`Files it changes: ${A},\n${B}`, `Files it changes: ${A}\n  , ${B}`, `Files it changes: ${A}\n${B}`, `Files it changes:\n- ${A}\n- ${B}`, `## Files it changes:\n\n* \`${A}\`\n\n* \`${B}\`,\n\n`, `Files it changes:\n1. ${A}\n2. ${B}`, `**Files it changes:**\n\`\`\`\n${A}\n${B}\n\`\`\``, `> Files it changes: ${A},\n> ${B}`, `- Files it changes: ${A}\n  ${B}\n- The bell stays.`]) assert.deepEqual(n(t), both, t)
   assert.deepEqual(n(`Files it changes:\n- ${A}: the board\n- ${B}`).odd, [`${A}:`, 'the', 'board']); assert.deepEqual(n(`Files it changes: ${A}, and\nstate/b.tsx`).odd, ['and', 'state/b.tsx']); assert.deepEqual(n(`Files it changes: ${A},\nstate/b.tsx`).odd, ['state/b.tsx'])
   assert.deepEqual(n(`Files it changes: ${A}\n\n${B} stays as it is.`), { files: [A], odd: [] })   // another paragraph
+  // a point less indented than the list's first is another matter; the colon may stand behind the bold
+  for (const t of [`- Files it changes:\n  - ${A}\n  - ${B}\n- Tests to run: the build check.`, `- Files it changes:\n  - ${A}\n\n  - ${B}\n\n- raptor-port/src/ui/c.tsx stays`, `> - Files it changes:\n>   1. ${A}\n>   2. ${B}\n> - The bell stays`, `**Files it changes**:\n- ${A}\n- ${B}`, `_Files it changes_: ${A}, ${B}`, `\`Files it changes\`: ${A}, ${B}`]) assert.deepEqual(n(t), both, t)
   for (const t of ['Do not touch perms.ts.', 'Its line "Files it changes: x" is missing.', 'Files it changes:\n']) assert.equal(P.filesNamed(t), null, t)
 })
 test('his words let by the last line the chat\'s last message before them showed him, that alone, for a day, and only as his whole message', () => {
@@ -255,8 +264,8 @@ test('his words let by the last line the chat\'s last message before them showed
   const said = (before, text = '"Start it unchecked".', at = 6) => ({ at: at * H, text, before }), its = (typed, { now = 7 * H, session = 's', lines = [one, two, three] } = {}) => P.letBy(typed, lines, session, now).map((x) => x.line.for).sort()
   assert.deepEqual(its([said(`Two walks wait.\n\n- **${one.ask}**\n- ${two.ask.replace(/ /g, '  ')}`)]), ['V-2'])   // of two shown to him the last alone
   assert.deepEqual(its([said(`${two.ask}\n${one.ask}\nThe port is 4610.`)]), ['V-1'])
-  // a point less indented than the list's first is another matter; the colon may stand behind the bold
-  for (const t of [`- Files it changes:\n  - ${A}\n  - ${B}\n- Tests to run: the build check.`, `- Files it changes:\n  - ${A}\n\n  - ${B}\n\n- raptor-port/src/ui/c.tsx stays`, `> - Files it changes:\n>   1. ${A}\n>   2. ${B}\n> - The bell stays`, `**Files it changes**:\n- ${A}\n- ${B}`, `_Files it changes_: ${A}, ${B}`, `\`Files it changes\`: ${A}, ${B}`]) assert.deepEqual(n(t), both, t)
+  // the last place that asks him for these words is the question, whoever's it is: one of another chat, one worded anew, or the words named once more
+  for (const last of [two.ask.replace('W2', 'W7'), two.ask.replace('walk order', 'order of the walk'), 'If you agree, type "Start it unchecked".']) assert.deepEqual(its([said(`${one.ask}\n${last}`)]), [], last)
   assert.deepEqual(its([said('It was refused: shall I go on?')]), []); assert.deepEqual(its([said(one.ask), said('And the port?', 'the port is 4610', 6.5)]), ['V-1'])
   for (const no of [said(one.ask, 'start it unchecked please'), said(one.ask, 'do not start it unchecked'), said(one.ask, undefined, 4)]) assert.deepEqual(its([no]), [], JSON.stringify(no))
   assert.deepEqual(its([said(one.ask)], { now: 31 * H }), []); assert.deepEqual(its([said(one.ask)], { session: 'other' }), []); assert.deepEqual(its(null), [])
@@ -266,8 +275,6 @@ test('his words let by the last line the chat\'s last message before them showed
 
 /* ---------- the commands, and a checker's report handed back: in a pretend PC ---------- */
 const inWorld = (name, fn) => test(name, async () => { const w = planWorld(); try { await fn(w) } finally { w.end() } })
-  // the last place that asks him for these words is the question, whoever's it is: one of another chat, one worded anew, or the words named once more
-  for (const last of [two.ask.replace('W2', 'W7'), two.ask.replace('walk order', 'order of the walk'), 'If you agree, type "Start it unchecked".']) assert.deepEqual(its([said(`${one.ask}\n${last}`)]), [], last)
 
 inWorld('the road: a file is checked by a fresh helper, and only then `state` gives the words that start its walker, on the saved copy', async (w) => {
   const f = w.file('W1.md', PLAN), out = await go(w, 'check', f), [start] = startOf(out)
@@ -316,6 +323,13 @@ inWorld('a ruling that gained a citation, another home or another file is the sa
   const f = w.file('W1.md', PLAN), at = `${w.app}/${UNDO}`; assert.equal(clears(w, A, startOf(await go(w, 'check', f))[0]), null)
   const text = readFileSync(at, 'utf8').replace('for every kind of change.**', 'for every kind of change** [D3380, D4611].').replaceAll('| a page |', '| another page, undo.md |'); w.put(at, text); assert.match(await go(w, 'state', f), /CLEARED/)
   rmSync(at); w.put(`${w.app}/.claude/decisions-full/moved.md`, text.split('\n').reverse().join('\n') + '\n'); assert.match(await go(w, 'state', f), /CLEARED/); assert.deepEqual(startOf(await go(w, 'check', f)), [])
+})
+inWorld('a ruling that comes to apply here, and a new tie of one that has many: the part that rests on it is looked at again', async (w) => {
+  const g = projectOf(w), SIDE = '.claude/decisions-full/side.md', f = w.file('W1.md', '# Order\n**1. The bell**\n- EXPECTED (D3442): quiet.\n\n**2. Redo**\n- EXPECTED (D4590): grey.\n'), hub = Array.from({ length: 11 }, (_, i) => `| D${5100 + i} | 1 Dec 26 | *"a${i}"* | **A side matter ${i}.** Narrows D4590. | a page |\n`).join('')
+  g.save({ '.claude/decisions-full/hub.md': hub }); g.on('side', 'main'); g.save({ [SIDE]: '| D8101 | 26 Dec 26 | *"keep it"* | **The bell must always ring after an undo.** Narrows D3442. | a page |\n' }); g.git('update-ref', 'refs/remotes/origin/side', 'side'); g.on('claude/rights'); S.refresh(S.store(w.where), w.app, w.now)
+  const [one] = startOf(await go(w, 'check', f)); assert.match(readFileSync(orderFile(one), 'utf8'), /#### D8101[^\n]*\nNOT ON THIS BUILD/); assert.equal(apart(w, A, one), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  g.git('merge', '-q', '--no-ff', '-m', 'take it', 'side'); assert.match(await go(w, 'state', f), /changed since it was cleared[^\n]*: 1\. The bell\./); assert.equal(apart(w, B, startOf(await go(w, 'check', f))[0]), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  w.put(`${w.app}/.claude/decisions-full/hub.md`, `${hub}| D4700 | 28 Dec 26 | *"no, keep Redo"* | **Redo never ends.** Replaces D4590. | a page |\n`); assert.match(await go(w, 'state', f), /changed since it was cleared[^\n]*: 2\. Redo\./)
 })
 inWorld('a held version, a ruling changed beside another part: the one that held it takes that back by its own order, and the changed part is cleared by its own', async (w) => {
   const f = w.file('W1.md', PLAN), [one] = startOf(await go(w, 'check', f)); works(w, A, one); assert.equal(back(w, A, ...linesFor(w, P.checkerOf(one)), 'U4 PRESS D3413 "the Input window asks at one change": step 1, press it', `HOLDS ${V}: U4`), null); anew(w)
@@ -366,6 +380,49 @@ inWorld('a word that proves nothing: the one that wrote the file, a copy of the 
   works(w, A, start, { wrote: [f] }); back(w, A, ...said); works(w, B, start, { type: 'fork' }); back(w, B, ...said)
   works(w, 'ccccccc3', `Mend the plan, then: ${start}`); back(w, 'ccccccc3', ...said); back(w, 'ddddddd4', ...said)
   const out = await go(w, 'state', f); assert.match(out, /NOT CHECKED/); for (const x of [/aaaaaaa does not count[^\n]*wrote/, /bbbbbbb does not count[^\n]*copy/, /ccccccc does not count[^\n]*first instruction/, /ddddddd does not count[^\n]*log/]) assert.match(out, x)
+})
+/* a report that no guard saw: the helper's own log is the proof */
+const wholly = (w, start, ...more) => [...linesFor(w, P.checkerOf(start)), ...more], said = (w) => w.plans().filter((l) => l.says)
+inWorld('a checker that ends with last words alone, having no hand-back: `state` takes them in from its log, once, by the same rules; so does a hand-back that no guard saw', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); works(w, A, start); assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.deepEqual(said(w), [])   // at work still
+  ends(w, A, wholly(w, start, `HOLDS ${V}: step 11`)); assert.match(await go(w, 'state', f), /HELD by helper aaaaaaa[^]*step 11[^]*its whole report/); await go(w, 'state', f); await go(w, 'check', f); assert.equal(said(w).length, 1); assert.ok(said(w)[0].last)
+  works(w, B, start); ends(w, B, wholly(w, start, `CLEARS ${V}`), { tool: 'toolu_1' }); assert.match(await go(w, 'state', f), /HELD/); ends(w, A, wholly(w, start, `CLEARS ${V}`)); assert.match(await go(w, 'state', f), /CLEARED by helper bbbbbbb and aaaaaaa/); assert.equal(said(w).length, 3)
+  // what the guard has seen is not taken in again: kept, or sent back
+  const two = w.file('W2.md', PLAN.replace('REST', 'rest')), [next] = startOf(await go(w, 'check', two)), hand = (id, tool, ...ls) => { ends(w, id, ls, { tool }); return handed(w.input('SubagentHandback', { message: ls.join('\n') }, { agent_id: id, tool_use_id: tool }), w.where) }, n = said(w).length
+  works(w, 'ccccccc3', next); assert.match(hand('ccccccc3', 'toolu_2', 'All is well.'), /not delivered/); await go(w, 'state', two); assert.equal(said(w).length, n); assert.equal(hand('ccccccc3', 'toolu_3', ...wholly(w, next), `CLEARS ${P.versionOf(PLAN.replace('REST', 'rest'), 'none')}`), null); assert.match(await go(w, 'state', two), /CLEARED/); assert.equal(said(w).length, n + 1)
+  works(w, 'ddddddd4', next); ends(w, 'ddddddd4', [...wholly(w, next), `CLEARS ${P.versionOf(PLAN.replace('REST', 'rest'), 'none')}`], { tool: 'toolu_4' }); back(w, 'ddddddd4', ...wholly(w, next), `CLEARS ${P.versionOf(PLAN.replace('REST', 'rest'), 'none')}`); await go(w, 'state', two); assert.equal(said(w).length, n + 2)   // an app that names no call to the guard
+})
+inWorld('last words prove no more than a hand-back: what they lack is told and nothing is sent back; the writer of the file, a copy of the chat, a helper not started with the sentence, an order not read whole do not clear', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), all = wholly(w, start, `CLEARS ${V}`)
+  works(w, A, start); ends(w, A, all.filter((l) => !/D4248/.test(l))); assert.match(await go(w, 'state', f), /NOT CHECKED[^]*aaaaaaa does not count[^\n]*U3: no line for D4248/); assert.deepEqual(w.plans().filter((l) => l.back), []); assert.equal(existsSync(`${w.home}/handback`), false)
+  works(w, B, start, { wrote: [f] }); ends(w, B, all); works(w, 'ccccccc3', start, { type: 'fork' }); ends(w, 'ccccccc3', all); works(w, 'ddddddd4', `Mend the plan, then: ${start}`); ends(w, 'ddddddd4', all); works(w, 'eeeeeee5', start, { shows: ['first'] }); ends(w, 'eeeeeee5', all)
+  const out = await go(w, 'state', f); assert.match(out, /NOT CHECKED/); for (const x of [/bbbbbbb does not count[^\n]*wrote/, /ccccccc does not count[^\n]*copy/, /ddddddd does not count[^\n]*first instruction/, /eeeeeee does not count[^\n]*first and the last line/]) assert.match(out, x)
+})
+inWorld('held by last words alone and mended at once: `check` takes them in for the version before too, so that only what changed is looked at again, and is shown what was held', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); works(w, A, start); ends(w, A, wholly(w, start, 'U3 BREAKS D4590 "A real new change on a squadron ends Redo there": step 11', `HOLDS ${V}: step 11`))
+  const out = await go(w, 'check', w.file('W1.md', PLAN.replace('grey, "Nothing', 'grey and "Nothing'))); assert.match(out, /1 of its 4 parts/); assert.match(readFileSync(orderFile(startOf(out)[0]), 'utf8'), /Helper aaaaaaa held V-[^\n]*step 11/)
+})
+inWorld('a log cut short, one of another kind, one older than the order, a folder in its place: each is passed by, and nothing breaks', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)), dir = `${w.projects}/p/${SESSION}/subagents`, all = wholly(w, start, `CLEARS ${V}`), log = (id) => `${dir}/agent-${id}.jsonl`
+  works(w, A, start); ends(w, A, all); truncateSync(log(A), readFileSync(log(A)).length - 9); works(w, B, start); ends(w, B, all); appendFileSync(log(B), '{"type":"assistant","message":{"content":[{"type":"text","text":"HOLDS')
+  works(w, 'ccccccc3', 'Count the buttons.'); ends(w, 'ccccccc3', [`CLEARS ${V}`]); works(w, 'ddddddd4', start); ends(w, 'ddddddd4', all); utimesSync(log('ddddddd4'), w.now / 1000 - 60, w.now / 1000 - 60); mkdirSync(log('eeeeeee5'))
+  assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.deepEqual(said(w), []); assert.deepEqual(w.plans().filter((l) => l.broke), [])
+  assert.deepEqual([S.lastWords(log(A)), S.lastWords(log(B))], [null, null]); assert.equal(S.lastWords(log('ccccccc3')).text, `CLEARS ${V}`)
+  // one message in several lines, as the app keeps it; what it said between two tools is no report
+  const say = (text, stop_reason, id = 'm9') => appendFileSync(log('ccccccc3'), `${JSON.stringify({ type: 'assistant', message: { id, role: 'assistant', content: [text ? { type: 'text', text } : { type: 'thinking', thinking: 'x' }], stop_reason } })}\n`); say('', 'end_turn'); say('One.', 'end_turn'); say('Two.', 'end_turn'); say('On I go.', 'tool_use', 'm10'); assert.deepEqual(S.lastWords(log('ccccccc3')), { text: 'One.\nTwo.', last: 'm9' })
+})
+inWorld('the chat that took the work over: the checker it started itself on an order the first chat had written is taken in too', async (w) => {
+  const f = w.file('W1.md', PLAN), [start] = startOf(await go(w, 'check', f)); w.put(`${w.projects}/p/second.jsonl`, ''); works(w, A, start, { session: 'second' }); ends(w, A, wholly(w, start, `CLEARS ${V}`), { session: 'second' })
+  assert.match(await go(w, 'state', f), /NOT CHECKED/); assert.match((await run(['state', f], { ...w.where, now: w.now, session: 'second' })).out, /CLEARED/)
+})
+inWorld('a quotation from another ruling that once had the same number does not stand: only what the order itself showed of it, and its row in force', async (w) => {
+  const g = projectOf(w), FILE = '.claude/decisions-full/arrow.md', live = '| D8002 | 1 Dec 26 | *"keep it grey"* | **The arrow stays grey while the bell is open, whatever is pressed.** | a page |\n', gone = '| D8002 | 2 Dec 26 | *"give it a name"* | **— REPLACED BY D8005.** **The arrow names a squadron while the bell is open.** | a page |\n'
+  g.on('main'); g.save({ [FILE]: live }); g.live(); g.on('side', 'main'); g.save({ [FILE]: '', 'DECISIONS-ARCHIVE.md': gone }); g.git('update-ref', 'refs/remotes/origin/side', 'side'); g.on('main'); S.refresh(S.store(w.where), w.app, w.now)
+  const [start] = startOf(await go(w, 'check', w.file('W1.md', '# Order\nThe arrow names a squadron (D8002).\n'))), v = w.plans().find((l) => l.seen).seen; works(w, A, start); assert.match(back(w, A, 'U1 AGREES D8002 "The arrow names a squadron while the bell is open": step 1', `CLEARS ${v}`) ?? '', /D8002[^\n]*does not stand/); assert.equal(back(w, A, 'U1 AGREES D8002 "The arrow stays grey while the bell is open": step 1', `CLEARS ${v}`), null)
+})
+inWorld('an order that was pushed keeps its words for the cloud when its branch has moved on: they name the commit that holds it', async (w) => {
+  const g = projectOf(w), f = w.file('W1.md', PLAN), at = 'refs/remotes/origin/claude/orders', sha = g.save({ 'orders/W1.md': PLAN }); g.git('update-ref', at, g.save({ 'orders/W1.md': `${PLAN}more\n` })); assert.ok((await go(w, 'state', f)).includes(P.startWalker('W1', { commit: sha, path: 'orders/W1.md' })))
+  g.git('update-ref', at, 'main'); assert.doesNotMatch(await go(w, 'state', f), /git show/)   // on no pushed branch any more
 })
 inWorld('any other helper\'s report is nobody\'s business here; nor is a checker\'s later word on another matter', async (w) => {
   works(w, A, 'Your order: count the buttons.'); assert.equal(back(w, A, 'Seven buttons.', 'FINDS: none'), null); assert.deepEqual(w.plans(), [])
@@ -518,6 +575,8 @@ inWorld('the line he answers is in the chat\'s last message since his own before
   const both = (...content) => w.log({ type: 'assistant', message: { id: 'both', role: 'assistant', content } }, 0), text = { type: 'text', text: 'One.' }, asks = { type: 'tool_use', id: 'q', name: 'AskUserQuestion', input: { questions: [{ question: 'Two?' }] } }
   for (const say of [() => both(text, asks), () => { both(text); both(asks) }]) { say(); he('start it unchecked'); assert.match(heard(), /Two\?/); assert.doesNotMatch(heard(), /One/) } both(asks, text); he('start it unchecked'); assert.match(heard(), /One/)
   w.chat('One.', 0); he([{ type: 'image', source: { type: 'url', url: 'x.png' } }]); he('start it unchecked'); assert.equal(heard(), '')
+  // a line of the log cut short, or two run into one: what stood there may have been another question, or a word of his
+  const log = `${w.projects}/p/${SESSION}.jsonl`; for (const cut of ['{"type":"user","origin":{"kind":"human"},"message":{"content":"Wait\n', '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"AskUserQuestion","input":\n', '{"type":"assistant","message":{"content":[{"type":"text","text":"Two']) { w.chat('One.', 0); appendFileSync(log, cut); if (!cut.endsWith('\n')) w.chat('Three.', 0); he('start it unchecked'); assert.equal(heard(), '', cut) }
   const g = projectOf(w); g.save({ [PERMS]: many(50) }); w.chat(askOf(await go(w, 'risky')), 0); he('Wait.'); he('start it unchecked'); w.now += MIN; await no(w, 'his-word')
 })
 inWorld('his word for a walk is no word for the lines of code that the chat alone had looked up', async (w) => {
@@ -528,8 +587,20 @@ inWorld('his word for a walk is no word for the lines of code that the chat alon
 
 inWorld('a plan held since its slip was made: `risky` says NOT CHECKED of it, and what the checker said, whatever GitHub counts', async (w) => {
   const g = projectOf(w), f = w.file('rights.md', BUILD), v = P.versionOf(BUILD, 'claude/rights'), [start] = startOf(await go(w, 'check', f)); assert.equal(clears(w, A, start), null); await go(w, 'build', f); keep(w, g); g.save({ [PERMS]: many(70) }); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
-  works(w, B, start); assert.equal(back(w, B, ...linesFor(w, P.checkerOf(start)), `HOLDS ${v}: the arrow names 149`), null); const out = await go(w, 'risky'); assert.match(out, new RegExp(`NOT CHECKED: [^\\n]*${v}\\.md: ${v}, HELD by helper bbbbbbb[\\s\\S]*the arrow names 149`)); assert.match(out, /Cleared: /)
+  works(w, B, start); assert.equal(back(w, B, ...linesFor(w, P.checkerOf(start)), `HOLDS ${v}: the arrow names 149`), null); const out = await go(w, 'risky'); assert.match(out, new RegExp(`NOT CHECKED since its slip[^\\n]*${v}\\.md: ${v}, HELD by helper bbbbbbb[\\s\\S]*the arrow names 149`)); assert.match(out, /Cleared: /)
   assert.equal(clears(w, B, start), null); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
+})
+inWorld('he rules anew after the slip: `risky` says NOT CHECKED of it and why, nothing is refused; cleared once more, the slip is written anew by that later word', async (w) => {
+  const g = projectOf(w), f = w.file('rights.md', BUILD); await cleared(w, f); await go(w, 'build', f); keep(w, g); g.save({ [PERMS]: many(70) }); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/); const at = `${w.app}/${AT}${slipsIn(w)[0]}`; anew(w)
+  const out = await go(w, 'risky'); assert.match(out, /NOT CHECKED since its slip, which GitHub cannot know[^]*NOT CHECKED\.\n[^\n]*changed since it was cleared/); assert.match(out, /Cleared: /); assert.doesNotMatch(out, /PLAN GATE/); assert.match(await no(w, 'build', f), /only a cleared plan/)
+  assert.equal(apart(w, B, startOf(await go(w, 'check', f))[0]), null); assert.match(await go(w, 'build', f), /written again/); assert.match(readFileSync(at, 'utf8'), /^Cleared: V-[0-9a-f]{8} by helper bbbbbbb2, 70 lines of its files written before\n/); assert.match(await go(w, 'build', f), /stands already/); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
+  // its head alone damaged; one a checkout gave other line ends; and one this PC's record does not know
+  const good = readFileSync(at, 'utf8'); w.put(at, good.replace('70 lines', '0 lines')); assert.match(await go(w, 'build', f), /written again/); assert.equal(readFileSync(at, 'utf8'), good); w.put(at, good.replace(/\n/g, '\r\n')); assert.match(await go(w, 'build', f), /stands already/); w.put(at, good); keep(w, g)
+  rmSync(`${w.home}/plans-2026-12.jsonl`); assert.doesNotMatch(await go(w, 'risky'), /NOT CHECKED/)
+})
+inWorld('a plan cleared by last words, read after code was written: no slip says how much stood before, for nobody saw it; with none written, that it was before', async (w) => {
+  const g = projectOf(w), f = w.file('rights.md', BUILD), slip = () => readFileSync(`${w.app}/${AT}${P.versionOf(readFileSync(f, 'utf8'), 'claude/rights')}.md`, 'utf8').split('\n')[0], round = async () => { const [s] = startOf(await go(w, 'check', f)); works(w, A, s); ends(w, A, [...linesFor(w, P.checkerOf(s)), `CLEARS ${P.versionOf(readFileSync(f, 'utf8'), 'claude/rights')}`]) }
+  await round(); await go(w, 'build', f); assert.match(slip(), /, 0 lines of its files written before/); w.file('rights.md', `${BUILD}\nTwo.\n`); await round(); g.save({ [PERMS]: many(70) }); await go(w, 'build', f); assert.match(slip(), /written before: not counted/)
 })
 
 /* ---------- the build a file is checked for ---------- */
@@ -547,5 +618,3 @@ inWorld('checked for main, a ruling that stands on another branch alone is marke
   works(w, A, start); assert.equal(back(w, A, 'U1 APART D8001: it stands on the other branch only', 'U1 AGREES D8002 "The arrow stays grey while the bell is open": step 1', `CLEARS ${w.plans().find((l) => l.seen).seen}`), null); assert.match(await go(w, 'state', f), /CLEARED/)
   g.on('claude/line'); const there = readFileSync(orderFile(startOf(await go(w, 'check', f))[0]), 'utf8'); assert.doesNotMatch(there.slice(there.indexOf('### U1')), /ON THIS BUILD|in force on this build/i); assert.match(there, /archived, so not in force: D8002/)
 })
-  // a line of the log cut short, or two run into one: what stood there may have been another question, or a word of his
-  const log = `${w.projects}/p/${SESSION}.jsonl`; for (const cut of ['{"type":"user","origin":{"kind":"human"},"message":{"content":"Wait\n', '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"AskUserQuestion","input":\n', '{"type":"assistant","message":{"content":[{"type":"text","text":"Two']) { w.chat('One.', 0); appendFileSync(log, cut); if (!cut.endsWith('\n')) w.chat('Three.', 0); he('start it unchecked'); assert.equal(heard(), '', cut) }

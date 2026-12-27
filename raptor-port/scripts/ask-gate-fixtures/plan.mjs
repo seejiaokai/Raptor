@@ -52,6 +52,12 @@ export const works = (w, id, start, { shows = ['first', 'last'], wrote = [], typ
     ...wrote.map((file_path) => ({ type: 'assistant', message: { role: 'assistant', content: [{ type: 'tool_use', id: 'w', name: 'Edit', input: { file_path } }] } }))]
   mkdirSync(dirname(p), { recursive: true }); writeFileSync(p.replace('.jsonl', '.meta.json'), JSON.stringify({ agentType: type })); appendFileSync(p, lines.map((l) => JSON.stringify(l) + '\n').join(''))
 }
+/** Its report, seen by no guard: its log ends with those words, as its last ones, or as a hand-back by the tool (`tool`, that call's id). */
+let turns = 0
+export const ends = (w, id, lines, { tool = null, session = SESSION } = {}) => {
+  const content = tool ? [{ type: 'tool_use', id: tool, name: 'SubagentHandback', input: { message: lines.join('\n') } }] : [{ type: 'text', text: lines.join('\n') }]
+  appendFileSync(`${w.projects}/p/${session}/subagents/agent-${id}.jsonl`, JSON.stringify({ type: 'assistant', agentId: id, message: { id: `msg-${turns++}`, role: 'assistant', content, stop_reason: tool ? 'tool_use' : 'end_turn' } }) + '\n')
+}
 export const back = (w, id, ...lines) => handed(w.input('SubagentHandback', { message: lines.join('\n') }, { agent_id: id }), w.where)
 /** A whole report on the plan of these tests: what each part owes, by the order itself. */
 const WORDS = { D4590: 'AGREES D4590 "A real new change on a squadron ends Redo there": step 1', D4248: 'APART D4248: it speaks of steps on the other squadron', D3413: 'AGREES D3413 "the Input window asks at one change": step 1', D3442: 'APART D3442: no search box stands open here' }
