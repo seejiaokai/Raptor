@@ -301,6 +301,14 @@ test('gather: a merged job is judged on git\'s files, never on GitHub\'s list', 
   assert.equal(f.jobs[0].state, 'merged'); assert.deepEqual(f.jobs[0].live.files, ['raptor-port/src/a.ts'])
   assert.equal(printed(f)[2], 'Live: NOT CHECKED. Merged 28 Dec 03:01. Done: nothing yet. Not done yet: Vercel. Could not be read: the checks, GitHub\'s link, the document check.')
 })
+test('gather: which later run holds the merge is asked of git, for GitHub will not compare across the merge of 826; what git cannot say, GitHub is asked', async () => {
+  const sha = 'd'.repeat(40), later = 'e'.repeat(40), apart = 'f'.repeat(40), away = '9'.repeat(40), at = '2026-12-27T19:05:00Z'
+  const runs = JSON.stringify({ workflow_runs: [later, apart, away].map((s, id) => ({ id, head_sha: s, status: 'completed', conclusion: 'success', created_at: at, updated_at: at })) })
+  const view = OK(JSON.stringify({ ...VIEW, state: 'MERGED', mergedAt: '2026-12-27T19:01:22Z', mergeCommit: { oid: sha } }))
+  const over = { 'gh pr view': view, [`compare/${sha}...${away}`]: OK('{"status":"ahead"}'), '/compare/': NO(1, 'taking too long'), 'docs-guard.yml': OK(runs), [`/commits/${sha}`]: OK(JSON.stringify({ commit: { committer: { date: '2026-12-27T19:01:22Z' } }, files: [] })), 'gh api': NO(1),
+    [`cat-file -e ${away}`]: NO(128), [`--is-ancestor ${sha} ${apart}`]: NO(1) }
+  assert.deepEqual((await facts(over)).jobs[0].live.guard.map(r => r.sha), [later, away])
+})
 test('gather: a named test is found by its words, capitals and spacing aside, in an added line that begins a test', async () => {
   const diff = '+++ b/x.test.ts\n+  it.each([1])(\'It\\\'s  one LINE\', () => {\n+  // the other words\n-test(\'gone away\', () => {\n'
   const f = await facts({ '-U0': OK(diff) }, { tests: ['it\'s one line', 'the other words', 'gone away'] })

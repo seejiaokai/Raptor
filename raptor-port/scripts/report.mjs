@@ -9,7 +9,7 @@
  * proved, reads NOT CHECKED, never "none" and never an error page: it ends with exit 0 whenever it printed (1: asked wrongly, nothing printed).
  * One deadline holds for all of it, 100 seconds. A copy is kept in ~/.claude/report-printed/.
  *
- * Files come from git, never from GitHub's lists: of a merge of 28,343 files (pull request 826) GitHub names none, and it would pass for notes.
+ * Files come from git: of a merge of 28,343 files (pull request 826) GitHub names none, and it would pass for notes.
  * The design and the cases: docs/superpowers/plans/2026-12-28-report-printed-design.md, …-cases.md. Tests: report.test.mjs. */
 import { execFile } from 'node:child_process'
 import { mkdirSync, realpathSync, writeFileSync } from 'node:fs'
@@ -20,8 +20,7 @@ import { NOTES, asker, judge } from './live-check.mjs'
 import { SMALL } from './plan-gate-lib.mjs'
 import { notesOnly } from './ci/checks-passed.mjs'
 
-const SELF = fileURLToPath(import.meta.url), ROOT = fileURLToPath(new URL('../..', import.meta.url))
-const ASKING = 94_000 /* of the 100 seconds: the rest is for starting, writing down and ending */
+const SELF = fileURLToPath(import.meta.url), ROOT = fileURLToPath(new URL('../..', import.meta.url)), ASKING = 94_000 /* of the 100 seconds: the rest is for starting, writing down and ending */
 const PLAN_CHECK = 'raptor-port/scripts/plan-gate-count.mjs', TESTS = ['*.test.*', '*.spec.*', '*/e2e/*'], BEGINS = /^\+\s*(?:test|it)(?:\.\w+)*\s*\(/
 
 /* ---------- the words ---------- */
@@ -135,7 +134,9 @@ export async function gather({ jobs, tests = [], cwd, run, get = fetch, now = Da
     const from = p.baseRefName === 'main' ? main?.id ?? null : sha(p.baseRefOid), here = await held(tip) && (merged || await held(from)), base = merged ? `${tip}^1` : from
     const diff = async (...args) => { const d = here ? await git(ROOT, 'diff', '--no-renames', '--no-ext-diff', '--no-color', ...args) : null; return d?.code === 0 ? d.out : null }
     const count = async () => { const c = here && main ? await run(process.execPath, [SELF, '--count', base, tip], ROOT) : null; try { return JSON.parse(c.out) } catch { return null } }
-    const ask = async args => { const a = await run('gh', args, ROOT); return a.code === 0 ? a.out : null }
+    // whether one version holds another is git's to say: GitHub will not compare two with the merge of 826 between them ("taking too long")
+    const holds = async ([, a, b]) => (await has(`${b}^{commit}`)) ? { 0: '{"status":"ahead"}', 1: '{"status":"diverged"}' }[(await git(ROOT, 'merge-base', '--is-ancestor', a, b)).code] : null
+    const ask = async args => { const two = /\/compare\/([0-9a-f]{40})\.{3}([0-9a-f]{40})\?/.exec(args[1]), said = two && await holds(two); if (said) return said; const a = await run('gh', args, ROOT); return a.code === 0 ? a.out : null }
     const [names, plan, facts, pc, lines] = await Promise.all([
       diff('--name-only', '-z', `${base}...${tip}`), off ?? count(),
       merged && p.baseRefName === 'main' ? asker(`${repo[1]}/${repo[2]}`, `https://${repo[1]}.github.io/${repo[2]}/`, tip, ask, get).facts().catch(() => null) : null,
