@@ -1,0 +1,670 @@
+[s25] opened a new world, clock 2026-07-14T09:00:00+08:00 browser 159.0.8154.112
+[s25] press Username
+[s25] type "ad9"
+[s25] press Password
+[s25] type (hidden)
+[s25] press Sign in
+[s25] signed in as ad9 | badge KESTREL · ADMIN | picker (absent)
+[s25] press page leavewar
+[s25] press Bidding closed
+[s25] press AUG in the bidding window
+[s25] picture 25-1-bidding-aug-149.png
+[s25] key Escape
+[s25] read [data-testid="open-chip"] => Open for bidding 1 Aug – 31 Aug
+[s25] press Logout
+[s25] press Username
+[s25] type "us9"
+[s25] press Password
+[s25] type (hidden)
+[s25] press Sign in
+[s25] signed in as us9 | badge (absent) | picker (absent)
+[s25] press ☰
+[s25] press Leave War
+[s25] press AUG
+[s25] press Osprey own row, Mon 3 Aug
+[s25] STOPPED locator.waitFor: Timeout 2500ms exceeded.
+[s25] press Remarks box
+[s25] type "family trip"
+[s25] press LL
+[s25] picture 25-1-osprey-bid-first.png
+[s25] picture 25-1-osprey-bid.png
+[s25] note on screen: []
+[s25] read [data-testid="cell-osp9-2026-08-03"] => LL
+[s25] read [data-testid="my-leave"] => MY LEAVE · next 3 Aug | LVE – · OIL 0 · 1 pending | ›
+[s25] press Undo
+[s25] picture 25-1-osprey-undo-first.png
+[s25] picture 25-1-osprey-undo.png
+[s25] note on screen: ["Undid: Osprey’s bid"]
+[s25] read [data-testid="cell-osp9-2026-08-03"] => 
+[s25] press Redo
+[s25] picture 25-1-osprey-redo-first.png
+[s25] picture 25-1-osprey-redo.png
+[s25] note on screen: ["Redid: Osprey’s bid"]
+[s25] read [data-testid="cell-osp9-2026-08-03"] => LL
+[s25] read [data-testid="my-leave"] => MY LEAVE · next 3 Aug | LVE – · OIL 0 · 1 pending | ›
+[s25] press ☰
+[s25] press Logout
+[s25] press Username
+[s25] type "us"
+[s25] press Password
+[s25] type (hidden)
+[s25] press Sign in
+[s25] signed in as us | badge (absent) | picker (absent)
+[s25] press ☰
+[s25] press Leave War
+[s25] press AUG
+[s25] read [data-testid="open-chip"] => Bidding closed
+[s25] press Ranger's own Mon 3 Aug
+[s25] picture 25-1-ranger-mon3-first.png
+[s25] picture 25-1-ranger-mon3.png
+[s25] note on screen: []
+[s25] read [data-testid="cell-bane-2026-08-03"] => 
+[s25] bid window open? 0
+[s25] CANNOT PRESS ☰ covered by DIV#.sheetscrim
+[s25] STOPPED cannot press ☰: covered by DIV#.sheetscrim
+[s25] press the window ✕
+[s25] press ☰
+[s25] press Logout
+[s25] press Username
+[s25] type "ad9"
+[s25] press Password
+[s25] type (hidden)
+[s25] press Sign in
+[s25] signed in as ad9 | badge KESTREL · ADMIN | picker (absent)
+[s25] press the bell
+[s25] picture 25-2-kestrel-bell-first.png
+[s25] picture 25-2-kestrel-bell.png
+[s25] read [data-testid="bell-list"] => Nothing new
+[s25] key Escape
+[s25] press page leavewar
+[s25] read [data-testid="lw-tab-approvals"] => Approvals | 1
+[s25] press Approvals
+[s25] picture 25-2-approvals.png
+[s25] read [data-testid="appr-line-osp9"] => Osprey | A | LL | Mon 3 Aug › | 1 day | – | P | 4 | 14 Jul 09:00 | Approve | Refuse
+[s25] press Approve Osprey's
+[s25] picture 25-2-approved-first.png
+[s25] picture 25-2-approved.png
+[s25] note on screen: ["Approved Osprey's LL · Mon 3 Aug"]
+[s25] the note had gone while I looked at pictures; the top bar Undo puts the bid back, then I approve again to use the note
+[s25] press Undo (top bar)
+[s25] picture 25-2-topundo-first.png
+[s25] picture 25-2-topundo.png
+[s25] note on screen: ["Undid: a decision on a bid"]
+[s25] read [data-testid="appr-line-osp9"] => Osprey | A | LL | Mon 3 Aug › | 1 day | – | P | 4 | 14 Jul 09:00 | Approve | Refuse
+[s25] press Approve Osprey's
+[s25] note on screen: ["Approved Osprey's LL · Mon 3 Aug"]
+[s25] press Undo on the passing note
+[s25] picture 25-2-note-undo-first.png
+[s25] picture 25-2-note-undo.png
+[s25] note on screen: ["Approved Osprey's LL · Mon 3 Aug"]
+[s25] read [data-testid="appr-scroll"] => Nothing waiting for a decision.
+[s25] read [data-testid="appr-sub"] => 0 pending
+[s25] STOPPED locator.waitFor: Timeout 2500ms exceeded.
+[s25] press Undo (top bar)
+[s25] note on screen: ["Undid: a decision on a bid"]
+[s25] waiting line there: 1
+[s25] press Approve Osprey's
+[s25] note Undo pressed 1500 ms after Approve, at 972 817 in sight
+[s25] press Undo on the note
+[s25] note on screen: ["Undid: a decision on a bid"]
+[s25] after it, waiting line back: 1
+[s25] picture 25-2-note-undo-after-1500ms.png
+[s25] waiting line there: 1
+[s25] press Approve Osprey's
+[s25] note Undo pressed 550 ms after Approve, at 972 817 in sight
+[s25] press Undo on the note
+[s25] note on screen: ["Approved Osprey's LL · Mon 3 Aug"]
+[s25] after it, waiting line back: 0
+[s25] picture 25-2-note-undo-after-550ms.png
+[s25] press Undo (top bar)
+[s25] note on screen: ["Undid: a decision on a bid"]
+[s25] waiting line there: 1
+[s25] press Approve Osprey's
+[s25] note Undo pressed 200 ms after Approve, at 972 817 in sight
+[s25] press Undo on the note
+[s25] note on screen: ["Approved Osprey's LL · Mon 3 Aug"]
+[s25] after it, waiting line back: 0
+[s25] picture 25-2-note-undo-after-200ms.png
+[s25] press Undo (top bar)
+[s25] note on screen: ["Undid: a decision on a bid"]
+[s25] waiting line there: 1
+[s25] press Approve Osprey's
+[s25] note Undo pressed 900 ms after Approve, at 972 817 in sight
+[s25] press Undo on the note
+[s25] note on screen: ["Undid: a decision on a bid"]
+[s25] after it, waiting line back: 1
+[s25] picture 25-2-note-undo-after-900ms.png
+[s25] press Approve again
+[s25] picture 25-2-approved-again-first.png
+[s25] picture 25-2-approved-again.png
+[s25] note on screen: ["Approved Osprey's LL · Mon 3 Aug"]
+[s25] read [data-testid="appr-scroll"] => Nothing waiting for a decision.
+[s25] press Logout
+[s25] press Username
+[s25] type "us9"
+[s25] press Password
+[s25] type (hidden)
+[s25] press Sign in
+[s25] signed in as us9 | badge (absent) | picker (absent)
+[s25] press the bell
+[s25] picture 25-2-osprey-bell-DECIDES-first.png
+[s25] picture 25-2-osprey-bell-DECIDES.png
+[s25] read [data-testid="bell-list"] => Your leaveMon 3 Aug | LL approved · Kestrel | now | Leave War1 Aug – 31 Aug | Bidding open · Kestrel | 1 min | Mark all read
+[s25] press the line "LL approved · Kestrel"
+[s25] picture 25-2-osprey-bell-tap-first.png
+[s25] picture 25-2-osprey-bell-tap.png
+[s25] press MY LEAVE
+[s25] picture 25-2-osprey-myleave-first.png
+[s25] picture 25-2-osprey-myleave.png
+[s25] read [data-testid="person-window"] => Osprey | ✕ | BALANCES | LVE | 0 taken | Official bal | Pending | War bal | – | – | incl. | carried fwd | till 31 Dec | Only leave after post-in is deducted. | OIL | 0 | › | MED | 0 | days | CCL | FCL | PL | EL | CL | LEAVE | 2026 and ahead | LL | Mon 3 Aug | 1 | Approved | approved by Kestrel · today 09:01
+[s25] press ✕
+[s25] press ☰
+[s25] press Inputs
+[s25] press › next month
+[s25] press Mon 3 Aug
+[s25] press Osprey's card
+[s25] press Tue 4
+[s25] picture 25-2-osprey-pick4-first.png
+[s25] picture 25-2-osprey-pick4.png
+[s25] read .rc-read => Aug 4
+[s25] press Save
+[s25] picture 25-2-osprey-moved-first.png
+[s25] picture 25-2-osprey-moved.png
+[s25] note on screen: []
+[s25] press ✕
+[s25] press ☰
+[s25] press Logout
+[s25] press Username
+[s25] type "ad9"
+[s25] press Password
+[s25] type (hidden)
+[s25] press Sign in
+[s25] signed in as ad9 | badge KESTREL · ADMIN | picker (absent)
+[s25] press Jump to a date
+[s25] press › August
+[s25] press Mon 3 Aug
+[s25] picture 25-3-149-viewsched-week3aug.png
+[s25] press the bell
+[s25] read [data-testid="bell-list"] => LLTue 4 Aug | Now Tue 4 Aug · Osprey | now | Mark all read
+[s25] picture 25-3-kestrel-bell2.png
+[s25] key Escape
+[s25] press page editsched
+[s25] picture 25-3-149-week3aug-DECIDES.png
+[s25] words on the page matching /Osprey|Aug|change/ => ["Aug 03","Aug 10","Aug 17","No pending changes","Aug 3","Osprey","Osprey","Aug 4","Osprey","Osprey","family triptill 4 Aug","Aug 5","Osprey","Osprey","Aug 6","Osprey","Osprey","Aug 7","Osprey","Osprey","Aug 8","Osprey","Osprey","Aug 9","Osprey","Osprey","Aug 10","Aug 11","Aug 12","Aug 13","Aug 14","Aug 15","Aug 16","Osprey"]
+[s25] press page inputs
+[s25] press List
+[s25] press the dates button
+[s25] press All dates
+[s25] picture 25-3-149-inputs-all.png
+[s25] words on the page matching /Osprey|Kestrel|Heron|LL|Aug/ => ["ALL AVAIL","ALL","Heron","Kestrel","Osprey","LL","Heron\t17 Jul\t\tLL\tLocal leave till 17 Jul\t24 Jun 26\tNo document","Osprey\t4 Aug\t\tLL\tfamily trip till 4 AugBy Kestrel\tnow\tNo document"]
+[s25] press page leavewar
+[s25] press Balances
+[s25] picture 25-3-149-balances.png
+[s25] read [data-testid="bal-scroll"] => Only leave after post-in is deducted. | LVE		OTHER LEAVE | NAME	GRADE · AUTO + LVE ON 1 JAN	OFFICIAL BAL	INCL. CARRIED FWD	PENDING APPROVAL	WAR BAL	OIL	CCL	FCL	PL	EL	CL | SXO1 | Kestrel | IP | No grade | – | – | 0 | › | OPS P3 | Osprey | A | No grade | – | – | 0 | › | Merlin | B | No grade | – | – | 0 | › | Harrier | C | No grade | – | – | 0 | › | IWSO1 | Falcon | IW | No grade | – | – | 0 | › | OPS W3 | Heron | A | No grade | – | – | 0 | › | Raven | B | No grade | – | – | 0 | › | Shrike | C | No grade | – | – | 0 | › | OCU2 | Condor | O | No grade | – | – | 0 | › | Gannet | O | No grade | – | – | 0 | › | 
+[s25] press Grid
+[s25] press AUG
+[s25] picture 25-3-149-grid-aug.png
+[s25] Osprey LL days on the grid: ["cell-osp9-2026-08-04=LL"]
+[s25] press page editsched
+[s25] scrolled the week by wheel to UNAVAILABLE
+[s25] picture 25-3-149-week3aug-unavailable-DECIDES.png
+[s25] press Logout
+[s25] press Username
+[s25] type "ad"
+[s25] press Password
+[s25] type (hidden)
+[s25] press Sign in
+[s25] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s25] press page leavewar
+[s25] read [data-testid="lw-tab-approvals"] => Approvals | 13
+[s25] press AUG
+[s25] picture 25-4-142-grid-aug.png
+[s25] 142 grid, filled cells 1-9 Aug: ["cell-ammo-2026-08-08=HO"]
+[s25] 149 names anywhere in the grid: false
+[s25] press page editsched
+[s25] press Jump to a date
+[s25] press › August
+[s25] press Mon 3 Aug
+[s25] picture 25-4-142-week3aug-DECIDES.png
+[s25] words on the page matching /Osprey|Kestrel|family/ => []
+[s25] press page inputs
+[s25] press List
+[s25] press the dates button
+[s25] press All dates
+[s25] picture 25-4-142-inputs-all.png
+[s25] words on the page matching /Osprey|Kestrel|family|Aug/ => []
+[s25] press the bell
+[s25] read [data-testid="bell-list"] => Nothing new | Show | 142 | 149
+[s25] picture 25-4-saber-bell.png
+[s25] key Escape
+[s44] opened a new world, clock 2026-07-14T09:00:00+08:00 browser 159.0.8154.112
+[s44] press Username
+[s25] reloaded
+[s25] press Username
+[s44] type "ad"
+[s44] press Password
+[s25] type "ad9"
+[s44] type (hidden)
+[s25] press Password
+[s44] press Sign in
+[s25] type (hidden)
+[s25] press Sign in
+[s44] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s44] press page admin
+[s25] signed in as ad9 | badge KESTREL · ADMIN | picker (absent)
+[s25] press page leavewar
+[s44] press search on Users
+[s25] press AUG
+[s44] type "Hunter"
+[s44] press Hunter's row
+[s25] Osprey on the grid: ["cell-osp9-2026-08-04=LL"]
+[s25] picture 25-5-reload-grid.png
+[s25] read [data-testid="lw-tab-approvals"] => Approvals
+[s25] press Balances
+[s44] press 149 · Plan
+[s25] press Osprey's name on Balances
+[s44] picture 44-1-grant.png
+[s44] press Save
+[s25] read [data-testid="person-window"] => Osprey | ✕ | BALANCES | LVE | 0 taken | Official bal | Pending | War bal | – | – | incl. | carried fwd · till 31 Dec | Only leave after post-in is deducted. | OIL | 0 | › | MED | 0 | days | CCL | FCL | PL | EL | CL | LEAVE | 2026 and ahead | LL | Tue 4 Aug | 1 | Approved
+[s25] picture 25-5-reload-balances.png
+[s25] press ✕
+[s44] note on screen: ["Saved"]
+[s44] press Logout
+[s25] press page inputs
+[s44] press Username
+[s25] press List
+[s44] type "ad2"
+[s44] press Password
+[s25] press the dates button
+[s44] type (hidden)
+[s25] press All dates
+[s44] press Sign in
+[s25] picture 25-5-reload-inputs.png
+[s25] words on the page matching /Osprey.*LL/ => ["Osprey\t4 Aug\t\tLL\tfamily trip till 4 AugBy Kestrel\tnow\tNo document"]
+[s25] press page editsched
+[s44] signed in as ad2 | badge HUNTER · ADMIN | picker 142 | TALON
+[s44] press page leavewar
+[s25] press Jump to a date
+[s25] press › August
+[s44] press Approvals
+[s25] press Tue 4 Aug
+[s44] picture 44-1-approvals142.png
+[s44] read [data-testid="appr-scroll"] => NAME | KIND | DATES | DAYS | LVE BAL | LOWEST AVAIL | PLACED | Static | IW | LL | Thu 8 Jan › | 1 day | 19 | W | 17 | — | Approve | Refuse | Gambit | C | LL | Fri 23 Jan, AM › | 0.5 day | 17.5 | P | 27.5 | — | Approve | Refuse | Ranger | IP | LL | Thu 29 Jan, AM › | 0.5 day | 12.5 | P | 27.5 | — | Approve | Refuse | Blade | IP | LL | Mon 2 Feb › | 1 day | 31.5 | P | 27 | — | Approve | Refuse | Blade | IP | LL | Tue 3 Feb, PM › | 0.5 day | 31.5 | P | 27.5 | — | Approve | Refuse | Drifter | A | OIL | Tue 10 Feb, AM › | 0.5 day | OIL 4 | P | 27.5 | — | Approve | Refuse | Ranger | IP | LL | Thu 12 – Fri 13 Feb › | 2 days | 12.5 | P | 27 | — | Approve | Refuse | Gambit | C | OIL | Tue 24 Feb › | 1 day | OIL 3.5 | P | 27 | — | Approve | Refuse | Ranger | IP | CCL | Mon 2 Mar › | 1 day | CCL 2 | P | 26 | — | Approve | Refuse | Ranger | IP | PL | Mon 16 Mar, AM › | 0.5 day | PL 1.5 | P | 27.5 | — | Approve | Refuse | Ranger | IP | CL | Tue 17 Mar › | 1 day | CL 0 | P | 27 | — | Approve | Refuse
+[s25] picture 25-5-reload-schedule.png
+[s25] words on the page matching /family|^LL$/ => ["LL","family triptill 4 Aug"]
+[s44] press Approve Static's
+[s44] picture 44-1-approve-first.png
+[s44] picture 44-1-approve.png
+[s44] note on screen: ["Approved Static's LL · Thu 8 Jan"]
+[s44] press Refuse Drifter's
+[s44] picture 44-1-refuse-first.png
+[s44] picture 44-1-refuse.png
+[s44] note on screen: ["Refused Drifter's OIL (AM) · Tue 10 Feb"]
+[s44] press Undo on the note
+[s44] picture 44-1-note-undo-first.png
+[s44] picture 44-1-note-undo.png
+[s44] note on screen: ["Undid: a decision on a bid"]
+[s44] waiting: Static 0 Drifter 1
+[s44] read [data-testid="appr-sub"] => 10 pending
+[s44] press Balances
+[s44] picture 44-1-balances142.png
+[s44] press Blade's official balance
+[s44] key Control+a
+[s44] type "40"
+[s44] key Enter
+[s44] note on screen: []
+[s44] read [data-testid="bal-war-slash"] => 38.5
+[s44] picture 44-1-blade40.png
+[s44] press Grid
+[s44] press AUG
+[s44] press Anvil's Wed 5 Aug
+[s44] press Remarks
+[s44] type "swap with Cinch"
+[s44] picture 44-2-remark.png
+[s44] CANNOT PRESS squadron picker covered by DIV#.sheetscrim
+[s44] STOPPED cannot press squadron picker: covered by DIV#.sheetscrim
+[s44] read [data-testid="bid-remarks"] => 
+[s44] press where "142 ▾" stands (the window's dark surround lies over it)
+[s44] picture 44-2-pick-attempt-first.png
+[s44] picture 44-2-pick-attempt.png
+[s44] note on screen: []
+[s44] window still up: 0 squadron menu up: 0 any question: (absent)
+[s44] press Anvil's Wed 5 Aug again
+[s44] the remark box now holds: ""
+[s44] picture 44-2-remark-reopened.png
+[s44] press ✕
+[s44] press squadron picker
+[s44] press pick 149
+[s44] picker now 149 | TALON
+[s44] picture 44-2-149-grid.png
+[s44] cells with words on 149 in Aug: []
+[s44] press Approvals
+[s44] picture 44-2-149-approvals.png
+[s44] read [data-testid="approvals-page"] => Approvals | 0 pending | New 0 | DATES | All | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec | Pick dates… | Approve all 0 | Nothing waiting for a decision.
+[s44] press Balances
+[s44] picture 44-2-149-balances.png
+[s44] press squadron picker
+[s44] press pick 142
+[s44] picture 44-2-balances-to142-DECIDES-first.png
+[s44] picture 44-2-balances-to142-DECIDES.png
+[s44] frame by frame, 149 to 142 on Balances
+[s44]    1ms 149 TALON :: Kestrel IP No grade – – 0 › #,,,,, Osprey A No grade – – 0 › #,,,,, Merlin B No grade – – 0 › #,,,,, Harrier C No grade – – 0 › #,,,,, Falcon IW No grade – – 0 
+[s44]    199ms 142 TALON :: Reaper IR Senior pilot +36 – 22 0 › #22,1,,,, Anvil IP Senior pilot +36 – 19 0 › #19,2,2,,, Cinch IP Senior pilot +36 – 23.5 0 › #23.5,4,3,,, Piston IP Senior p
+[s44] press squadron picker
+[s44] press pick 149
+[s44] picture 44-2-balances-to149-DECIDES-first.png
+[s44] picture 44-2-balances-to149-DECIDES.png
+[s44] frame by frame, 142 to 149 on Balances
+[s44]    2ms 142 TALON :: Reaper IR Senior pilot +36 – 22 0 › #22,1,,,, Anvil IP Senior pilot +36 – 19 0 › #19,2,2,,, Cinch IP Senior pilot +36 – 23.5 0 › #23.5,4,3,,, Piston IP Senior p
+[s44]    142ms 149 TALON :: Kestrel IP No grade – – 0 › #,,,,, Osprey A No grade – – 0 › #,,,,, Merlin B No grade – – 0 › #,,,,, Harrier C No grade – – 0 › #,,,,, Falcon IW No grade – – 0 
+[s44] press OIL
+[s44] press Osprey's name
+[s44] press reason
+[s44] type "weekend cover"
+[s44] press Osprey's name again (one box typed)
+[s44] picture 44-3-one-box-close-first.png
+[s44] picture 44-3-one-box-close.png
+[s44] question on screen: ["Discard what you typed? OIL credits · Osprey Discard Keep editing","Discard what you typed? OIL credits · Osprey Discard Keep editing"]
+[s44] note on screen: []
+[s44] award bar up: 1
+[s44] press Osprey's name
+[s44] reason box holds: "weekend cover"
+[s44] press reason
+[s44] key Control+a
+[s44] type "weekend cover"
+[s44] press given by
+[s44] type "Kestrel"
+[s44] press Osprey's name again (two boxes typed)
+[s44] picture 44-3-two-boxes-first.png
+[s44] picture 44-3-two-boxes.png
+[s44] question on screen: ["Discard what you typed? OIL credits · Osprey Discard Keep editing","Discard what you typed? OIL credits · Osprey Discard Keep editing"]
+[s44] press Keep editing
+[s44] boxes after Keep editing: weekend cover | Kestrel
+[s44] the squadron picker while the OIL tracker is open: covered by SPAN#.who
+[s44] press ✕ of the OIL tracker
+[s44] picture 44-3-x-asks-first.png
+[s44] picture 44-3-x-asks.png
+[s44] question on screen: ["Discard what you typed? OIL credits · Osprey Discard Keep editing"]
+[s44] press Discard
+[s44] picture 44-3-discarded-first.png
+[s44] picture 44-3-discarded.png
+[s44] tracker still up: 0
+[s44] press OIL
+[s44] press Osprey's name
+[s44] boxes on reopening: "" ""
+[s44] press given by
+[s44] type "Kestrel"
+[s44] press Osprey's name again, only 'given by' typed
+[s44] picture 44-3-one-box-given-first.png
+[s44] picture 44-3-one-box-given.png
+[s44] question on screen: ["Discard what you typed? OIL credits · Osprey Discard Keep editing"]
+[s44] award bar up: 1
+[s44] press Discard
+[s44] tracker still up: 1 award bar up: 0
+[s44] press ✕
+[s44] press Grid
+[s44] press JUL
+[s44] press Osprey's Sat 18 Jul
+[s44] press ⋯
+[s44] press Grant OIL
+[s44] press Grant OIL
+[s44] press why
+[s44] type "weekend cover"
+[s44] press given by
+[s44] type "Kestrel"
+[s44] press on "149 ▾" at the top left (covered by DIV#.sheetscrim)
+[s44] picture 44-3-pick142-asks.png
+[s44] question on screen: ["Discard what you typed? Osprey, Sat 18 Jul Discard Keep editing"]
+[s44] window up: 1 | squadron menu up: 0 | picker says 149 | TALON
+[s44] press Keep editing
+[s44] boxes kept: "weekend cover" "Kestrel"
+[s44] window up: 1 | squadron menu up: 0 | picker says 149 | TALON
+[s44] press on "149 ▾" at the top left (covered by DIV#.sheetscrim)
+[s44] picture 44-3-pick142-asks-again.png
+[s44] question on screen: ["Discard what you typed? Osprey, Sat 18 Jul Discard Keep editing"]
+[s44] window up: 1 | squadron menu up: 0 | picker says 149 | TALON
+[s44] press Discard
+[s44] picture 44-3-pick142-discarded.png
+[s44] window up: 0 | squadron menu up: 0 | picker says 149 | TALON
+[s44] press Osprey's Sat 18 Jul
+[s44] press Grant OIL
+[s44] press why
+[s44] type "weekend cover"
+[s44] press on "149 ▾" with one box typed
+[s44] question: 0 window up: 0
+[s44] picture 44-3-daywindow-one-box.png
+[s44] press OIL
+[s44] press Osprey's name
+[s44] press reason
+[s44] type "weekend cover"
+[s44] press given by
+[s44] type "Kestrel"
+[s44] press Save
+[s44] picture 44-3-award149-first.png
+[s44] picture 44-3-award149.png
+[s44] note on screen: []
+[s44] read [data-testid="oil-bal-osp9"] => 1
+[s44] read [data-testid="oil-row-osp9"] => Osprey | A | 1 | + | 1 | +1 | 14 Jul | Kestrel | weekend cover | 1 left | 
+[s44] press ✕
+[s44] REST on #undoBtn {"grey":false,"words":"Undo — Osprey’s OIL award"}
+[s44] press squadron picker
+[s44] press pick 142
+[s44] picker now 142 | TALON
+[s44] press OIL
+[s44] picture 44-3-oil142.png
+[s44] 142 OIL tracker holds the award or Osprey: false
+[s44] press ✕
+[s44] press squadron picker
+[s44] press pick 149
+[s44] picker now 149 | TALON
+[s44] press Undo on 149
+[s44] picture 44-3-undo149-first.png
+[s44] picture 44-3-undo149.png
+[s44] note on screen: ["Undid: Osprey’s OIL award"]
+[s44] REST on #undoBtn {"grey":true,"words":"Pick 142 to undo your last change there."}
+[s44] press OIL
+[s44] read [data-testid="oil-bal-osp9"] => 0
+[s44] picture 44-3-oil149-after-undo.png
+[s44] press ✕
+[s44] press squadron picker
+[s44] press pick 142
+[s44] picker now 142 | TALON
+[s44] REST on #undoBtn {"grey":false,"words":"Undo — LVE balance 33 → 40"}
+[s44] press Undo on 142
+[s44] picture 44-3-undo142-first.png
+[s44] picture 44-3-undo142.png
+[s44] note on screen: ["Undid: LVE balance 33 → 40"]
+[s44] press Balances
+[s44] Blade's official balance: 33
+[s44] picture 44-3-balances142-after-undo.png
+[s44] press Redo on 142
+[s44] note on screen: ["Redid: LVE balance 33 → 40"]
+[s44] Blade's official balance: 40
+[s44] press squadron picker
+[s44] press pick 149
+[s44b] opened a new world, clock 2026-07-14T09:00:00+08:00 browser 159.0.8154.112
+[s44b] press Username
+[s44] picker now 149 | TALON
+[s44] press page leavewar
+[s44b] type "ad9"
+[s44b] press Password
+[s44b] type (hidden)
+[s44b] press Sign in
+[s44b] signed in as ad9 | badge KESTREL · ADMIN | picker (absent)
+[s44b] press page leavewar
+[s44] STOPPED locator.waitFor: Timeout 2500ms exceeded.
+[s44b] press OIL
+[s44b] press Osprey's name
+[s44b] press Osprey's name again, nothing typed
+[s44b] question on screen: [] award bar up: 0
+[s44b] press Osprey's name
+[s44b] press reason
+[s44b] type "weekend cover"
+[s44b] press Osprey's name again, one box typed
+[s44b] picture 44-3-one-box-fresh-world-DECIDES-first.png
+[s44b] picture 44-3-one-box-fresh-world-DECIDES.png
+[s44b] question on screen: ["Discard what you typed? OIL credits · Osprey Discard Keep editing"] award bar up: 1
+[s44b] press Keep editing
+[s44b] press ✕, one box typed
+[s44b] question on screen: ["Discard what you typed? OIL credits · Osprey Discard Keep editing"] award bar up: 1
+[s44b] picture 44-3-one-box-x-fresh-world.png
+[s44b] world closed
+[s44] press VIEW
+[s44] picture 44-4-view149-before.png
+[s44] VIEW lists: SELECT: + New period | JAN - DEC 26 | JAN - DEC 27
+[s44] key Escape
+[s44] press page inputs
+[s44] press List
+[s44] press + Input
+[s44] types: ["LL=LL","OL=OL","OIL=OIL","CCL=CCL","PL=PL","FCL=FCL","EL=EL","CL=CL","HL=HL","OML=OML","ATT C=ATT C","ATT B=ATT B","Upchit=Upchit","Training=Training","CSE=CSE","Meeting=Meeting","Attach=Attach","Personal=Personal","Appointment=Appointment","Duty=Duty","Event=Event","OD=OD","Other=Other"]
+[s44] persons: ["Pick…","Condor","Falcon","Gannet","Harrier","Heron","Kestrel","Merlin","Osprey","Raven","Shrike"]
+[s44] press the list #inpEditPerson
+[s44] chose in #inpEditPerson: "Osprey" (typed "Osp", Enter)
+[s44] press the list #inpEditType
+[s44] chose in #inpEditType: "Duty" (typed "Duty", Enter)
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] read [data-testid="inpEdCal-title"] => January 2028 | ›
+[s44] press Sat 8 Jan 2028
+[s44] read .rc-read => Jan 8 28
+[s44] press Remarks
+[s44] type "guard duty"
+[s44] picture 44-4-duty-form.png
+[s44] press Add
+[s44] picture 44-4-duty-add-first.png
+[s44] picture 44-4-duty-add.png
+[s44] note on screen: []
+[s44] press Yes: credit FO
+[s44] press Add
+[s44] picture 44-4-duty-filed-first.png
+[s44] picture 44-4-duty-filed.png
+[s44] note on screen: []
+[s44] press page leavewar
+[s44] press VIEW
+[s44] picture 44-4-view149-after-filing.png
+[s44] VIEW lists: SELECT: + New period | JAN - DEC 26 | JAN - DEC 27
+[s44] key Escape
+[s44] press OIL
+[s44] read [data-testid="oil-row-osp9"] => Osprey | A | 0 | 
+[s44] press ✕
+[s44] press page editsched
+[s44] press Jump to a date
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press ›
+[s44] press Sat 8 Jan 2028
+[s44] picture 44-4-week-jan28.png
+[s44] words on the page matching /Osprey|period|2028|Jan|leave war|guard/i => ["Jan 03","Jan 10","Jan 17","Jan 3","Osprey","Osprey","Jan 4","Osprey","Osprey","Jan 5","Osprey","Osprey","Jan 6","Osprey","Osprey","Jan 7","Osprey","Osprey","Jan 8","Osprey","Osprey","guard duty","Jan 9","Osprey","Osprey","Jan 10","Jan 11","Jan 12","Jan 13","Jan 14","Jan 15","Jan 16","Osprey"]
+[s44] press 1 issue
+[s44] picture 44-4-issue-first.png
+[s44] picture 44-4-issue.png
+[s44] words on the page matching /period|Leave War|OIL|2028/i => ["No OIL — no Leave War period covers this date","No Leave War period for 2028, so no OIL can be earned for this day. Create the period on the Leave War.","Create the 2028 period"]
+[s44] signing lists offer: ["cur: — name —, Condor, Falcon, Gannet, Harrier, Heron, Kestrel, Merlin, Osprey, Raven, Shrike","sked: — name —, Kestrel, Saber · 142","plan: — name —, Kestrel, Saber · 142","appr: — name —, Kestrel, Saber · 142"]
+[s44] press the list #page-editsched [data-sign="cur"][data-signday="5"]
+[s44] chose in #page-editsched [data-sign="cur"][data-signday="5"]: "Condor" (typed "Condor", Enter)
+[s44] press the list #page-editsched [data-sign="sked"][data-signday="5"]
+[s44] chose in #page-editsched [data-sign="sked"][data-signday="5"]: "Kestrel" (typed "Kestrel", Enter)
+[s44] press the list #page-editsched [data-sign="plan"][data-signday="5"]
+[s44] chose in #page-editsched [data-sign="plan"][data-signday="5"]: "Kestrel" (typed "Kestrel", Enter)
+[s44] press the list #page-editsched [data-sign="appr"][data-signday="5"]
+[s44] chose in #page-editsched [data-sign="appr"][data-signday="5"]: "Saber · 142" (typed "Saber", Enter)
+[s44] press Publish day
+[s44] picture 44-4-publish-first.png
+[s44] picture 44-4-publish.png
+[s44] note on screen: ["Saturday published and approved · No Leave War period for 2028, so no OIL can be earned for this day. Create the period on the Leave War."]
+[s44] press Create the 2028 period
+[s44] picture 44-4-period-made-first.png
+[s44] picture 44-4-period-made.png
+[s44] note on screen: ["The 2028 Leave War period is created. Open its dates for bidding here."]
+[s44] words on the page matching /period|OIL|issue/i => []
+[s44] press page leavewar
+[s44] press VIEW
+[s44] picture 44-4-view149-DECIDES.png
+[s44] VIEW lists: SELECT: + New period | JAN - DEC 26 | JAN - DEC 27 | 2028
+[s44] key Escape
+[s44] press OIL
+[s44] read [data-testid="oil-row-osp9"] => Osprey | A | 1 | + | 1 | +1 | 8 Jan | AUTO | Duty input | Duty · 06:00–18:00 | 1 left | 
+[s44] picture 44-4-oil149.png
+[s44] press ✕
+[s44] press squadron picker
+[s44] press pick 142
+[s44] picker now 142 | TALON
+[s44] press VIEW
+[s44] picture 44-4-view142-DECIDES.png
+[s44] VIEW lists: SELECT: + New period | JAN - DEC 26 | JAN - DEC 27
+[s44] key Escape
+[s44] press OIL
+[s44] 142 tracker mentions Osprey or 2028: false
+[s44] press ✕
+[s44] reloaded
+[s44] press Username
+[s44] type "ad2"
+[s44] press Password
+[s44] type (hidden)
+[s44] press Sign in
+[s44] signed in as ad2 | badge HUNTER · ADMIN | picker 142 | TALON
+[s44] press page leavewar
+[s44] press VIEW
+[s44] picture 44-5-reload-view142.png
+[s44] VIEW lists: SELECT: + New period | JAN - DEC 26 | JAN - DEC 27
+[s44] key Escape
+[s44] press Balances
+[s44] Blade's official balance: 40
+[s44] press Approvals
+[s44] waiting: Static 0 Drifter 1
+[s44] picture 44-5-reload-approvals142.png
+[s44] press squadron picker
+[s44] press pick 149
+[s44] picker now 149 | TALON
+[s44] press VIEW
+[s44] picture 44-5-reload-view149.png
+[s44] VIEW lists: SELECT: + New period | JAN - DEC 26 | JAN - DEC 27 | 2028
+[s44] key Escape
+[s44] press OIL
+[s44] read [data-testid="oil-row-osp9"] => Osprey | A | 1 | + | 1 | +1 | 8 Jan | AUTO | Duty input | Duty · 06:00–18:00 | 1 left | 
+[s44] picture 44-5-reload-oil149.png
+[s42] opened a new world, clock 2026-07-14T09:00:00+08:00 browser 159.0.8154.112
+[s42] press Username
+[s42] type "ad"
+[s42] press Password
+[s42] type (hidden)
+[s42] press Sign in
+[s42] signed in as ad | badge SABER · ADMIN | picker 142 | TALON
+[s42] press page editsched
+[s42] (scrolled by wheel, 3 notches, to find it)
+[s42] press Thursday's date
+[s42] picture 42-1-board-open.png
+[s42] press + Wave
+[s42] picture 42-1-addwave-first.png
+[s42] picture 42-1-addwave.png
