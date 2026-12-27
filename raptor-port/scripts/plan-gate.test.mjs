@@ -43,11 +43,11 @@ test('a ruling with more than ten ties lists them and owes a line for none; one 
   assert.deepEqual(b.many, [{ id: 'D50', ties: hub }]); assert.deepEqual(b.tied, ['D900'])
 })
 
-test('the rulings beside a part in one mark: a point or comma in a figure, a sign before one, the sign of a limit and coming to this build are in it; its dress, its citations and its place are not', () => {
-  const of = (rule, away = false, many = []) => P.ruledBy({ named: ['D50'], tied: [], lost: [], many }, { bodies: () => [`| D50 | 1 Dec 26 | *"yes"* | ${rule} | a page |`], dead: () => null, away: () => away }), was = of('**The bar waits 1.5 seconds at >= 2 letters, and moves -3.**')
-  for (const same of ['The bar   waits **1.5** seconds, at >= 2 letters and moves -3', '**The bar waits 1.5 seconds at >= 2 letters, and moves -3** [D3380, D4611].']) assert.equal(of(same), was, same)
-  for (const other of ['15 seconds at >= 2 letters, and moves -3', '1,5 seconds at >= 2 letters, and moves -3', '1.5 seconds at > 2 letters, and moves -3', '1.5 seconds at ≥ 2 letters, and moves -3', '1.5 seconds at >= 2 letters, and moves 3']) assert.notEqual(of(`**The bar waits ${other}.**`), was, other)
-  assert.notEqual(of('≠ 2'), of('= 2')); assert.notEqual(of('x', true), of('x')); const hub = (...ties) => [{ id: 'D50', ties }]; assert.notEqual(of('x', false, hub('D1', 'D2')), of('x', false, hub('D1', 'D2', 'D3'))); assert.equal(of('x', false, hub('D2', 'D1')), of('x', false, hub('D1', 'D2')))
+test('the rulings beside a part in one mark, letter for letter: a sign, a space, a capital, a citation, coming to this build, another row of that number; not the order they stand in', () => {
+  const of = (...bodies) => P.ruledBy({ named: ['D50'], tied: [], lost: [], many: [] }, { bodies: () => bodies, dead: () => null }), was = of('Waits 1.5 seconds at GMT + 8.')
+  assert.equal(of('Waits 1.5 seconds at GMT + 8.'), was); assert.equal(of('a', 'b'), of('b', 'a'))
+  for (const other of [['Waits 15 seconds at GMT + 8.'], ['Waits 1.5 seconds at GMT - 8.'], ['Waits 1.5 seconds at GMT +8.'], ['waits 1.5 seconds at GMT + 8.'], ['Waits 1.5 seconds at GMT + 8 [D3380].'], ['not here Waits 1.5 seconds at GMT + 8.'], ['Waits 1.5 seconds at GMT + 8.', 'b'], []]) assert.notEqual(of(...other), was, String(other))
+  const hub = (...ties) => P.ruledBy({ named: [], tied: [], lost: [], many: [{ id: 'D50', ties }] }, { bodies: () => [], dead: () => null }); assert.notEqual(hub('D1', 'D2'), hub('D1', 'D2', 'D3')); assert.equal(hub('D2', 'D1'), hub('D1', 'D2'))
 })
 
 /* ---------- a version, and what changed since another ---------- */
@@ -128,9 +128,12 @@ test('a whole report clears its file; the marks a helper puts about its lines ar
   assert.equal(clean(read(...GOOD, `CLEARS ${V}`, 'FINDS: none')).says, 'CLEARS')
   assert.equal(clean(read('| x |', ...GOOD.map((l) => `- **${l.replace(' "', '** “').replace('":', '”:')}`), `\`CLEARS ${V}.\``)).says, 'CLEARS')
 })
-test('a quotation is compared by letters and figures alone; an ellipsis parts it, and each piece must stand; six words in all', () => {
-  for (const q of ['a REAL new change, on a squadron: ends **Redo** there', 'Changes can be undone … for every kind of change', 'Changes can be ... ends Redo there']) assert.equal(stands('D4590', q), true, q)
-  for (const q of ['A real new change on a squadron ends Undo there', 'Changes can be undone … for some kinds of change', 'ends Redo there', '', '… … …']) assert.equal(stands('D4590', q), false, q)
+test('a quotation is an exact copy, capitals and the marks for bold or code aside, cut between two words, with the sign before a figure; an ellipsis parts it, and each piece must stand; six words in all', () => {
+  for (const q of ['a REAL new change on a squadron ends **Redo** there', 'Changes can be undone … for every kind of change', 'Changes can be ... ends Redo there']) assert.equal(stands('D4590', q), true, q)
+  for (const q of ['a real new change, on a squadron: ends Redo there', 'A real new change on a squadron ends Undo there', 'Changes can be undone … for some kinds of change', 'ends Redo there', '', '… … …']) assert.equal(stands('D4590', q), false, q)
+  const q = (t) => P.quoteStands(['| D1 | x | y | **Up to 1.5 or ≥ 2 % … of -3 at “A” `b` (GMT + 8), then 40.** | h |'], t)
+  for (const t of ['Up to 1.5 or ≥ 2 % … of -3 at', '1.5 or ≥ 2 % … of -3 at', 'of -3 at “A” b (GMT + 8), then 40', '**Up to 1.5** or ≥ 2 % ... then 40.']) assert.equal(q(t), true, t)
+  for (const t of ['Up to 15 or ≥ 2 % … of -3 at', 'Up to 1.5 or ≤ 2 % … of -3 at', '5 or ≥ 2 % … of -3 at', '3 at “A” b (GMT + 8), then 40', '2 % … of -3 at “A” b (GMT + 8)', '8), then 40 … 1.5 or ≥ 2 % at “A” b', 'of -3 at “A” b (GMT - 8), then 40', 'of -3 at “A” b (GMT + 8), then 4', 'Up to 1 … of -3 at “A” b']) assert.equal(q(t), false, t)
   assert.equal(stands('D1', 'a real new change on a squadron'), false)
   // the ruling's own words hold quotation marks, and so may what stands behind the quotation
   const [, two] = GOOD
@@ -257,6 +260,8 @@ test('the files a plan names: each by its whole path; anything else on that line
   assert.deepEqual(n(`Files it changes: ${A}\n\n${B} stays as it is.`), { files: [A], odd: [] })   // another paragraph
   // a point less indented than the list's first is another matter; the colon may stand behind the bold
   for (const t of [`- Files it changes:\n  - ${A}\n  - ${B}\n- Tests to run: the build check.`, `- Files it changes:\n  - ${A}\n\n  - ${B}\n\n- raptor-port/src/ui/c.tsx stays`, `> - Files it changes:\n>   1. ${A}\n>   2. ${B}\n> - The bell stays`, `**Files it changes**:\n- ${A}\n- ${B}`, `_Files it changes_: ${A}, ${B}`, `\`Files it changes\`: ${A}, ${B}`]) assert.deepEqual(n(t), both, t)
+  // numbers set to end below each other: the tenth stands further left than the first
+  const ten = Array.from({ length: 10 }, (_, i) => `raptor-port/src/ui/f${i + 1}.tsx`), set = (by) => ten.map((x, i) => `${by}${String(i + 1).padStart(2)}. ${x}`).join('\n'); for (const t of [`Files it changes:\n${set('')}`, `- Files it changes:\n${set('  ')}\n- The bell stays.`]) assert.deepEqual(n(t), { files: ten, odd: [] }, t)
   for (const t of ['Do not touch perms.ts.', 'Its line "Files it changes: x" is missing.', 'Files it changes:\n']) assert.equal(P.filesNamed(t), null, t)
 })
 test('his words let by the last line the chat\'s last message before them showed him, that alone, for a day, and only as his whole message', () => {
@@ -319,9 +324,10 @@ inWorld('the same text once the ruling of one part has changed: neither `state` 
   // the old row leaves for the archive, as such a row does
   const at = `${w.app}/${UNDO}`, rows = readFileSync(at, 'utf8').split('\n'), old = rows.find((l) => l.startsWith('| D4590')); w.put(at, rows.filter((l) => l !== old).join('\n')); w.put(`${w.app}/DECISIONS-ARCHIVE.md`, `${old}\n`); assert.match(await go(w, 'state', f), /NOT CHECKED/)
 })
-inWorld('a ruling that gained a citation, another home or another file is the same ruling: what was cleared under it stays so', async (w) => {
-  const f = w.file('W1.md', PLAN), at = `${w.app}/${UNDO}`; assert.equal(clears(w, A, startOf(await go(w, 'check', f))[0]), null)
-  const text = readFileSync(at, 'utf8').replace('for every kind of change.**', 'for every kind of change** [D3380, D4611].').replaceAll('| a page |', '| another page, undo.md |'); w.put(at, text); assert.match(await go(w, 'state', f), /CLEARED/)
+inWorld('a ruling that gained another home or another file is the same ruling: what was cleared under it stays so; one letter, sign or citation of it is another, and put back it is the old one again, with no second look', async (w) => {
+  const f = w.file('W1.md', PLAN), at = `${w.app}/${UNDO}`, set = (t) => w.put(at, t), signs = readFileSync(at, 'utf8').replace('for every kind of change', 'for 1.5 x 2 at GMT + 8 or <= 3'); set(signs); assert.equal(clears(w, A, startOf(await go(w, 'check', f))[0]), null)
+  for (const [a, b] of [['+ 8', '- 8'], ['<=', '>='], ['1.5', '15'], ['GMT + 8', 'GMT  + 8'], ['or <=', 'OR <='], ['<= 3.**', '<= 3.** [D3380]']]) { set(signs.replace(a, () => b)); assert.match(await go(w, 'state', f), /NOT CHECKED/, b); assert.equal(startOf(await go(w, 'check', f)).length, 1, b); set(signs); assert.match(await go(w, 'state', f), /CLEARED/, `${b}, put back`) }
+  const text = signs.replaceAll('| a page |', '| another page, undo.md |'); set(text); assert.match(await go(w, 'state', f), /CLEARED/)
   rmSync(at); w.put(`${w.app}/.claude/decisions-full/moved.md`, text.split('\n').reverse().join('\n') + '\n'); assert.match(await go(w, 'state', f), /CLEARED/); assert.deepEqual(startOf(await go(w, 'check', f)), [])
 })
 inWorld('a ruling that comes to apply here, and a new tie of one that has many: the part that rests on it is looked at again', async (w) => {
@@ -419,6 +425,14 @@ inWorld('a quotation from another ruling that once had the same number does not 
   const g = projectOf(w), FILE = '.claude/decisions-full/arrow.md', live = '| D8002 | 1 Dec 26 | *"keep it grey"* | **The arrow stays grey while the bell is open, whatever is pressed.** | a page |\n', gone = '| D8002 | 2 Dec 26 | *"give it a name"* | **— REPLACED BY D8005.** **The arrow names a squadron while the bell is open.** | a page |\n'
   g.on('main'); g.save({ [FILE]: live }); g.live(); g.on('side', 'main'); g.save({ [FILE]: '', 'DECISIONS-ARCHIVE.md': gone }); g.git('update-ref', 'refs/remotes/origin/side', 'side'); g.on('main'); S.refresh(S.store(w.where), w.app, w.now)
   const [start] = startOf(await go(w, 'check', w.file('W1.md', '# Order\nThe arrow names a squadron (D8002).\n'))), v = w.plans().find((l) => l.seen).seen; works(w, A, start); assert.match(back(w, A, 'U1 AGREES D8002 "The arrow names a squadron while the bell is open": step 1', `CLEARS ${v}`) ?? '', /D8002[^\n]*does not stand/); assert.equal(back(w, A, 'U1 AGREES D8002 "The arrow stays grey while the bell is open": step 1', `CLEARS ${v}`), null)
+})
+inWorld('a heading in the file itself, worded as the order heads a ruling, is no ruling: what stands under it cannot be quoted as one', async (w) => {
+  const bad = '# Order\nThe bell.\n\n#### D4590 (Redo)\nAny change anywhere ends Redo on every squadron at once (D4590).\n', [s] = startOf(await go(w, 'check', w.file('W1.md', bad))), [u] = Object.keys(w.plans().find((l) => l.order).owed); works(w, A, s)
+  assert.match(back(w, A, `${u} AGREES D4590 "Any change anywhere ends Redo on every squadron at once": step 1`, `${u} APART D4248: it speaks of steps on the other squadron`, `CLEARS ${P.versionOf(bad, 'none')}`) ?? '', /does not stand/)
+})
+inWorld('two rulings under one number: when the second comes to this build, the part that rests on them is looked at again', async (w) => {
+  const g = projectOf(w), f = w.file('W.md', 'Check the bell after Undo (D8002).'), row = (his, t) => `| D8002 | 1 Dec 26 | *"${his}"* | ${t} | home |\n`; g.save({ '.claude/decisions-full/arrow.md': row('grey', '**The grey arrow goes at the top.**') }); g.on('side', 'main'); g.save({ '.claude/decisions-full/bell.md': row('ring', '**The bell must always ring after an undo.**') }); g.git('update-ref', 'refs/remotes/origin/side', 'side'); g.on('claude/rights'); S.refresh(S.store(w.where), w.app, w.now)
+  assert.equal(apart(w, A, startOf(await go(w, 'check', f))[0]), null); assert.match(await go(w, 'state', f), /CLEARED/); g.git('update-ref', 'refs/remotes/origin/main', 'side'); S.refresh(S.store(w.where), w.app, w.now); assert.match(await go(w, 'state', f), /changed since it was cleared/); assert.equal(startOf(await go(w, 'check', f)).length, 1)
 })
 inWorld('an order that was pushed keeps its words for the cloud when its branch has moved on: they name the commit that holds it', async (w) => {
   const g = projectOf(w), f = w.file('W1.md', PLAN), at = 'refs/remotes/origin/claude/orders', sha = g.save({ 'orders/W1.md': PLAN }); g.git('update-ref', at, g.save({ 'orders/W1.md': `${PLAN}more\n` })); assert.ok((await go(w, 'state', f)).includes(P.startWalker('W1', { commit: sha, path: 'orders/W1.md' })))

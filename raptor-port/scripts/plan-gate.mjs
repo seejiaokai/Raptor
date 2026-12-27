@@ -65,7 +65,7 @@ function rulingsOf(r) {
   const live = [...r.units.filter((u) => u.kind === 'ruling'), ...r.revived], rowsOf = (d) => live.filter((u) => u.id === d)
   // an archived row counts here too: it alone may say which ruling took its place
   const rows = [...live, ...Object.entries(r.deadRows).flatMap(([id, bodies]) => bodies.map((body) => ({ id, body })))], ids = new Set(live.map((u) => u.id)), has = (d) => ids.has(d), ties = P.tiesOf(rows)
-  return { r, rows, rowsOf, has, ties, marks: (parts) => parts.map((p) => P.ruledBy(P.beside(p, { ties, has, search: () => [] }), { bodies: (d) => rowsOf(d).map((u) => u.body), dead: (d) => r.deadRows[d], away: (d) => S.whereOf(r, d).startsWith('NOT') })) }
+  return { r, rows, rowsOf, has, ties, marks: (parts) => parts.map((p) => P.ruledBy(P.beside(p, { ties, has, search: () => [] }), { bodies: (d) => rowsOf(d).map((u) => `${S.standsOn(u).startsWith('NOT') ? 'not here ' : ''}${P.meaning(u.body)}`), dead: (d) => r.deadRows[d] })) }
 }
 /** Reports no guard saw, of a chat whose helpers have no hand-back to make or whose folder lacks the guard: the checkers' own logs are the proof. Of the chats that asked for a look at this file, in this version
  *  or one before, and of the one that asks now, each helper that was given such an order and has reported since is taken in once, by the very rules of a hand-back. A log that cannot be read is passed by. */
@@ -280,8 +280,8 @@ export function handed(input, where = S.realWhere(), taken = null) {
     const elsewhere = said.words.filter((x) => !order?.files.some((f) => f.v === x.v) && lines.some((l) => l.seen === x.v)), words = [], problems = []
     if (order) {
       const r = taken?.() ?? S.rulings({ s, root: S.rootOf(input.cwd) ?? S.rootOf(resolve(S.SCRIPT, '..')), now: where.now }), given = S.readText(`${s.home}/${FOLDER}/${order.order}.md`)
-      // what the order itself showed of a ruling counts, whatever became of its row since: a list an older program made meanwhile takes one replaced on another branch alone for an archived one
-      const shown = (given ?? '').split(/\n(?=#{2,4} )/), stated = (d) => [...shown.filter((x) => x.startsWith(`#### ${d} (`)), ...r.rows(d), ...r.revived.filter((u) => u.id === d).map((u) => u.body), ...r.units.filter((u) => u.kind === 'page' && (u.body.match(/\bD\d+\b/g) ?? []).includes(d)).map((u) => u.body)]
+      // what the order itself showed of a ruling counts, the text of its files left out, whatever became of its row since: a list an older program made meanwhile takes one replaced on another branch alone for an archived one
+      const shown = (given ?? '').replace(/^<<< (U\d+) begins$[^]*?^>>> \1 ends$/gm, '').split(/\n(?=#{2,4} )/), stated = (d) => [...shown.filter((x) => x.startsWith(`#### ${d} (`)), ...r.rows(d), ...r.revived.filter((u) => u.id === d).map((u) => u.body), ...r.units.filter((u) => u.kind === 'page' && (u.body.match(/\bD\d+\b/g) ?? []).includes(d)).map((u) => u.body)]
       const j = P.judged({ said: { ...said, words: said.words.filter((x) => !elsewhere.includes(x)) }, order, stands: (d, quote) => P.quoteStands(stated(d), quote) })
       words.push(...j.words); problems.push(...j.problems)
       // what it cannot put right by itself: the file it was given to read is not the order that was written
