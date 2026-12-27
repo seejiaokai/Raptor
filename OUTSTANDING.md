@@ -5163,6 +5163,7 @@ defaulting to today's real date (C); the shared toasts end with no full stop whe
 7. **A holiday set or taken away is in no history list,** though it is what the day waits on: with [HIST-PER-PAGE].
 8. **The i window's "Free all day 57"** counts the 11 SANS people the crew list greys out, beside ALL AVAIL 46.
 9. **Phone:** "— name —" in the APPROVED BY box runs into its arrow; "— FCP empty —" breaks onto a second line in OIL Earn.
+10. **An idea, left by the OIL plan (§2, "Seen, left"):** with one person alone on MAIN and SPARE, the shift's own name in OIL Earn reads "Part of this row earns", so the first press switches the whole shift on ("SC earns OIL again") and only the second stops their OIL; on a phone no hover says so. Counting by the person in `engine/oilev.ts itemState` makes the first press stop it (tried 28 Dec 26, one test red then green, commit 804e5898ec, taken out again: D4497 speaks of the pucks and the green mark, not of this switch).
 **Place:** (1) with the next board batch, before [SANS-STANDBY-WALK-LEADS]' others; the words with [UI-SLEEK-PASS]; the rest with the job each names.
 
 ### [OIL-EARN-HOVER-WORDS] OIL Earn's hovers name nobody as the one who answered (his D2948, 29 Nov 26)
