@@ -557,7 +557,7 @@ start 2026-12-27 09:51:30 UTC
 - press Data
   picture 33-05-149-admin-data.png
 - press Clear edit history… (first press, on 149)
-  picture 33-06-DECIDES-149-second-question.png
+  picture 33-06-149-button-grey-no-date.png (the button was grey: no date picked yet)
 - press the squadron picker
 - press PICK 142
   picture 33-07-142-button-after-pick.png
@@ -816,3 +816,164 @@ start 2026-12-27 09:51:30 UTC
   picture 51-30-DECIDES-reload-149.png
 - press the count
   picture 51-31-reload-149-lines.png
+
+==== own1: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+- press the username box
+- press the password box
+- press sign in as saber
+- press page inputs
+- press List
+- press + Input
+- choose "Ranger" in Person
+- choose "Duty" in Type
+- type 08:00 in #inpEditStart, reads 08:00
+- type 13:00 in #inpEditEnd, reads 13:00
+- press first date 2026-07-17
+- press last date 2026-07-17
+- press Add
+- press page leavewar
+- press EVENT 1 on the 17
+- press PH
+- press Save
+- press Later
+- press the squadron picker
+- press PICK 149
+- press page inputs
+- press List
+- press + Input
+- choose "Osprey" in Person
+- choose "Duty" in Type
+- type 08:00 in #inpEditStart, reads 08:00
+- type 13:00 in #inpEditEnd, reads 13:00
+- press first date 2026-07-17
+- press last date 2026-07-17
+- press Add
+- press page leavewar
+- press EVENT 1 on the 17
+- press PH
+- press Save
+- press Yes · HO on Osprey (149), not saved
+  picture own1-01-149-yes-unsaved.png
+- press the squadron picker
+- press PICK 142
+  picture own1-02-list-open-pick-142.png
+- press page editsched
+- choose "Ace" in CUR CK on the week (142 Fri)
+  picture own1-03-142-held-on-week.png
+- press the squadron picker
+- press PICK 149
+  picture own1-04-held-then-pick-149.png
+- press the squadron picker
+- press PICK 142
+  picture own1-05-back-on-142.png
+- press the squadron picker
+- press PICK 149
+- press the bell
+  picture own1-06-149-bell.png
+- press Show 149
+  picture own1-07-149-bell-both.png
+- press 142’s bell line, on 149
+  picture own1-08-142-line-pressed-on-149.png
+
+==== own2: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+- press the username box
+- press the password box
+- press sign in as kestrel
+- press page inputs
+- press List
+- press + Input
+- choose "Osprey" in Person
+- choose "Duty" in Type
+- type 08:00 in #inpEditStart, reads 08:00
+- type 13:00 in #inpEditEnd, reads 13:00
+- press first date 2026-07-15
+- press last date 2026-07-15
+- press Add
+- press + Input
+- choose "Heron" in Person
+- choose "Duty" in Type
+- type 08:00 in #inpEditStart, reads 08:00
+- type 13:00 in #inpEditEnd, reads 13:00
+- press first date 2026-07-16
+- press last date 2026-07-16
+- press Add
+- press page leavewar
+- press EVENT 1 Wed 15
+- press PH
+- press A range
+- press Thu 16
+- press Save
+- press Yes on the first row
+- press Yes on the second row
+  picture own2-01-both-yes-lit.png
+- press the PH bar, the list still open
+- press Edit
+  picture own2-02-editing-behind-list.png
+- press Wed 15
+- press Wed 15
+- press Save (Wed only)
+  picture own2-03-shortened-list-open.png
+- press PH on Wed 15
+- press Edit
+- press A range
+- press Thu 16
+- press Save (both days again)
+  picture own2-04-both-days-again.png
+- press Save on the list
+  note on screen: "OIL answered for 1 input"
+  picture own2-05-list-saved.png
+- press page inputs
+  picture own2-06-inputs-after.png
+- press the bell
+  picture own2-07-bell.png
+- reload
+- press the username box
+- press the password box
+- press sign in as kestrel
+  after the reload:
+- press page inputs
+- press the bell
+  picture own2-08-reload-bell.png
+
+==== own3: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+- press the username box
+- press the password box
+- press sign in as saber
+- press page inputs
+- press the gear
+- press Calendar…
+- press + Add
+- press Fri 24
+- press Fri 24
+- press the name box
+- type "Alpha Day" in the holiday name
+- press the squadron picker
+- press PICK 149
+  picture own3-01-holiday-form-open-then-149.png
+- press the squadron picker
+- press the picker
+- press PICK 149
+- press Discard
+  picture own3-02-after-discard.png
+- press page leavewar
+- press JUL
+- press EVENT 1 Fri 24 (149)
+- press PH
+
+==== own4: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+- press the username box
+- press the password box
+- press sign in as saber
+- press page editsched
+- press the date of day 4, opening the board (scrolled to it)
+- press the first duty line’s end (142 Fri)
+- type "1800" in the end box
+- press Done
+- press the clock
+  picture own4-01-142-time-line.png
+- press close Changes
+- press page leavewar
+  picture own4-02-142-war.png
+- press the squadron picker
+- press PICK 149
+  picture own4-03-149-war-after-pick.png
