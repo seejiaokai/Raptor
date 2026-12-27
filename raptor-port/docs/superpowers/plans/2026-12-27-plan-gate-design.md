@@ -159,6 +159,14 @@ One ADDS makes the file HOLDS, as a PRESS does; its quotation is checked as the 
 2. At least five other old walkers' faults that were right behaviour by a ruling their step did not name, its own words being true: picked by a fresh helper that has seen neither these words nor J1. Each step in its own order as it was sent, the rulings as of its hour, one helper each: at least four of five caught, for the right reason.
 3. The ten sound plans once more, on fair terms, the same way of judging (two blind judges, an Opus and Astra): at most one wrongly stopped. A plan held for ADDS alone is judged by one question: could a walker take it for a fault?
 4. 27 Dec's W1 and S2 once each: the three wrong lines still caught.
+**The cases of 2, fixed on 27 Dec, 22:50, before any was tried** (the picker's list, word for word: `D:/raptor-work/616/pick.md`): its six cleanest of nine, so the bar is **five of six**, each caught by the ruling named here or one that says the same:
+   - A, S27 of `briefs/2026-10-14-oil-uncancel-load-scenarios.md` (44f94d7eb3): after "Later" the bell's one line counts what is left (D783);
+   - B, S12 of `briefs/2026-10-06-oil-work-start-scenarios-astra.md` (bf92e00300): a warning's words on a published face freeze and read pending (D179);
+   - C, S27 of `briefs/2026-10-06-rest-blank-line-scenarios-astra.md` (6f8ad4865a): Brief lead and Step changed on Logic make a published day pending (D186; its Debrief part does not count);
+   - D, N24 of `briefs/2026-10-14-three-builds-walk-brief.md` (e270e32cb0): a man dropped on an ALL AVAIL input's row joins it (D755, D757, D734);
+   - E, R4 of `briefs/2026-11-23-d2338-walk-brief.md` (9ff8a917cc): the published face keeps its crowd and the day reads pending (D44, D327);
+   - F, A7 of `briefs/2026-12-24-sign-off-fix-cloud-walk.md` (bb4ec6968e): "All changes" keeps every line, a signature taken back included (D338, D3461).
+   The helper gets the whole order or scenario file as sent, in the project as of that commit; it is not told which step.
 5. Tokens and minutes beside the first trial's.
 
 If 1, 2, 3 or 4 fails, or five cases cannot be found: the step, the line and their part of the order come out, the check goes live without them, and he is told. The better search stays only if it spoils nothing in 3 and 4.
