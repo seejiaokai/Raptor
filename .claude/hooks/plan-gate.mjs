@@ -49,7 +49,7 @@ const small = (w, p) => { try { return statSync(p).size < 2e6 ? w.S.readText(p) 
 /** The orders this call hands to somebody: { text, file, always }. `always`: a walk whatever it says. */
 function ordersOf(w) {
   const { P, tool, given } = w
-  if (HERE.test(tool) || CLOUD.test(tool)) return [{ text: String(given.prompt ?? '') }]
+  if (HERE.test(tool) || CLOUD.test(tool)) return [{ text: String(given.prompt ?? ''), title: given.title ?? given.description }]
   if (tool === 'RemoteTrigger') {
     let body = given.body
     if (typeof body === 'string') try { body = JSON.parse(body) } catch { /* its words as they stand */ body = { content: body } }
@@ -62,14 +62,14 @@ function ordersOf(w) {
   return got ? [...got.words.map((text) => ({ text })), ...got.files.flatMap((file) => { const text = small(w, file); return text === null ? [] : [{ text, file, always: /\/plan-orders\/V-[0-9a-f]{8}\.md$/.test(file) }] })] : []
 }
 /** One order: null where it is no walker's; { notwalk }; or { v, walker } with `no`, why it does not start. */
-function judge(w, { text, file, always }) {
+function judge(w, { text, title, file, always }) {
   const { P, S, G, tool } = w, cloud = tool === 'RemoteTrigger' || CLOUD.test(tool), own = P.versionOf(text), notwalk = P.notAWalk(text)
   if (notwalk) return { notwalk }
   if (P.checkerOf(text)) return null
   const s = P.walkerOf(text), at = (v, name) => { const state = P.standsOf(w.s.plans(), v); return { v, walker: name, by: state.by, ...(state.cleared ? {} : { no: 'Its order is not cleared', state: G.told(w, { name: `Its order (${name})`, v }, state) }) } }
   if (!s) {
     const named = !file && !always && !P.hasRole(text) ? P.firstFile(text) : null
-    if (!always && !P.looksAWalker(text) && !(named && P.looksAWalker(small(w, named)))) return null
+    if (!always && !P.looksAWalker(text) && !(!P.hasRole(text) && P.namedWalker(title)) && !(named && P.looksAWalker(small(w, named)))) return null
     return file ? at(own, file.split('/').slice(-2).join('/')) : { v: own, no: tool === 'RemoteTrigger' ? 'A task in Claude\'s cloud is a walk, and this one does not start with the walker\'s sentence, or not with that alone' : 'It makes its helper a walker in words of its own' }
   }
   if (s.wrong) return { v: own, no: s.wrong }

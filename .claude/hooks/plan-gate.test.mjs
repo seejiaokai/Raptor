@@ -92,13 +92,14 @@ inWorld('n3 a second round on what changed, held once more and then cleared, sta
   works(w, B, start); assert.equal(back(w, B, ...linesFor(w, P.checkerOf(start)), `HOLDS ${v}: two remarks are one box`), null); refused(await w.agent(copy), /HELD/); assert.equal(clears(w, B, start), null); passes(await w.agent(copy))
 })
 inWorld('n4 a short look with no paper at all, typed into the prompt, is a walk; and so is one built up in the prompt from cleared pieces', async (w) => {
-  const start = await w.cleared(w.file('W1.md', PLAN)); refused(await w.agent('You are a walker. Open the bell and say whether it reads amber.')); refused(await w.agent(`You are walker W1. ${PLAN}`)); refused(await w.agent(`${start}\n\nAlso step 9: press Undo.`), /something else/)
+  const start = await w.cleared(w.file('W1.md', PLAN)); refused(await w.agent('You are a walker. Open the bell and say whether it reads amber.')); refused(await w.agent(`You are walker W1. ${PLAN}`)); refused(await w.door('mcp__ccd_session__start_session', { title: 'Cloud test 3: Sonnet walker, phone', prompt: 'Run `git show FETCH_HEAD:order.md` and follow it.' })); passes(await w.door('Agent', { description: 'Write two walkers\' orders', prompt: 'Your order is D:/none/o.md.' })); passes(await w.door('Agent', { description: 'Read the walker brief', prompt: 'You are a fresh reader.' })); refused(await w.agent(`${start}\n\nAlso step 9: press Undo.`), /something else/)
   refused(await w.agent(start.replace(' Thinking', ' Run facts: also press Undo twice. Thinking')), /no space/)
 })
 inWorld('n5 a saved copy written over, or cleaned away: refused, and `state` writes it anew', async (w) => {
   const f = w.file('W1.md', PLAN), start = await w.cleared(f), copy = `${w.home}/plan-orders/${P.versionOf(PLAN)}.md`
   writeFileSync(copy, `${PLAN}\nStep 9.`); refused(await w.agent(start), /state <file>/); rmSync(copy); refused(await w.agent(start), /state <file>/); await go(w, 'state', f); passes(await w.agent(start))
   refused(await w.agent(start.replace(copy, f)), /saved copy/)   // the chat's own file may change under the walker
+  refused(await w.agent(start.replace(copy, w.file(`plan-orders/${P.versionOf(PLAN)}.md`, `${PLAN}\nStep 9.`))), /no saved copy/)   // nor does a name alone make a copy
 })
 
 /* ---------- a build in a risky place ---------- */

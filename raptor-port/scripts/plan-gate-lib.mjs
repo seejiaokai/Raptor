@@ -333,11 +333,13 @@ const NO_WALK = /^\s*Not a walk:[ \t]*(\S[^\n]{2,})/
 export const notAWalk = (text) => { const m = NO_WALK.exec(String(text ?? '')); return m ? cut(m[1], 160) : null }
 const role = (t) => /\byou are\b((?:(?![;:\n]|\.\s)[\s\S]){0,140})/i.exec(String(t).slice(0, 1500).replace(/[*_`#]/g, ''))?.[1] ?? null
 const WALKER = /^\s+(?:now\s+)?(?:one of (?:the )?\w+\s+)?(?:(?!(?:of|for|to|who|that|by|with|and|in|on)\b)[\w.'’-]+,?\s+){0,6}walkers?\b(?!['’]s)/i
-/** Does an order make its helper a walker? Only for a start that forgot the sentence: its first "You are …" says so, or one of two sentences in its
+/** Does an order make its helper a walker? Only for a start that forgot the sentence: its first "You are …" says so, or one of four sentences in its
  *  first 600 letters. A reader of a walk and one who designs or sorts it are something else by their own first words. */
-export const looksAWalker = (text) => /\byou walk the running app\b|\ba walk, not a\b/i.test(String(text ?? '').slice(0, 600)) || WALKER.test(role(text) ?? '')
+export const looksAWalker = (text) => /^[\s#]*a (?:short )?live (?:re-?)?walk (?:of|for)\b|\byou walk(?: the running app\b|[;.])|\byou drive the (?:[\w-]+,? ){0,3}app\b|\ba walk\W{1,3}not a\b/i.test(String(text ?? '').slice(0, 600)) || WALKER.test(role(text) ?? '')
 /** Has it a role of its own? If not, the file it names says what it is. */
 export const hasRole = (text) => role(text) !== null
+/** The name a start goes by ("Cloud test 3: Sonnet walker"), heard only where its words give it no role. */
+export const namedWalker = (title) => /\bwalker\b(?!['’]s)/i.test(String(title ?? ''))
 const PATHS = /(?:[A-Za-z]:[\\/]|\/[a-z]\/)[^\s"'`<>|*?()]+?\.(?:md|txt)\b/
 /** The first file an order names near its head: often it is the whole order. */
 export const firstFile = (text) => PATHS.exec(String(text ?? '').slice(0, 900))?.[0].replace(/^\/([a-z])\//, (_, x) => `${x.toUpperCase()}:/`) ?? null
