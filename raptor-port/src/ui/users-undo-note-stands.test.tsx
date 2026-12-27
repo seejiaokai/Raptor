@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /* HIS OWN UNDO KEEPS ITS NOTE OVER AN OPEN ROW ON ADMIN → USERS ([UNDO-RECEIPT-REPLACED], the full check of 27 Dec 26: four walkers).
    With a man's row open, Undo went through and the note said "…row changed while it was open, so nothing was saved. Open it again.";
-   pressed again, an older change went. Now the Undo's own note stands, and says after itself only what of his was not saved. */
+   pressed again, an older change went. Now the Undo's own note stands, and says after itself only what of his is lost. */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest'
-import { act, fireEvent } from '@testing-library/react'
+import { act } from '@testing-library/react'
 import { withThird } from '../test-support/msq-world'
 import { HOOKS } from '../engine/hooks'
 import { accountById, updateAccount } from '../state/accounts'
@@ -32,13 +32,13 @@ describe('an Undo or a Redo that changes the man whose row is open', () => {
     await openHex(); await arrow(dir === 'Undo' ? '#undoBtn' : '#redoBtn')
     expect([accountById(HEX_ACCT)!.name === 'hex.renamed', openPid()]).toEqual([dir === 'Redo', null])
     expect(note()).toMatch(dir === 'Undo' ? /^Undid: / : /^Redid: /)
-    expect(note()).not.toMatch(/nothing was saved|not saved|Open it again/)
+    expect(note()).not.toMatch(/saved|lost|Open it again/)
   })
-  it('one box typed: the note says it was not saved, after the Undo\'s own words', async () => {
+  it('one box typed: the note says it is lost, after the Undo\'s own words', async () => {
     await app('hunter'); await rename(); await openHex(); await typeIn('#accEdName', 'hex.typed@mail')
     await arrow('#undoBtn')
     expect(openPid()).toBeNull()
-    expect(note()).toMatch(/^Undid: .*\. Your change to Hex’s row was not saved\.$/)
+    expect(note()).toMatch(/^Undid: .*\. Your unsaved change to Hex’s row was lost\.$/)
   })
   it('a second Undo, no row open, says its own words alone', async () => {
     await app('hunter'); await doing(() => { expect(updateAccount(OUTLAW_ACCT, { name: 'out.renamed' })).toBeNull() }); await rename()
@@ -57,4 +57,3 @@ describe('an Undo or a Redo that changes the man whose row is open', () => {
     expect(note()).toBe('Hex’s row changed while it was open, so nothing was saved. Open it again.')
   })
 })
-void fireEvent

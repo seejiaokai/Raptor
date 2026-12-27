@@ -20,6 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/quirky-boyd-60328f -->
+### CHAT 613 (after 610): THE PLAN FOR "N NEW" HOLDS THE DATABASE RESULTS; NOTHING LEFT TO DO UNTIL THE DATABASE STEP ([DRAFT-COUNT-HANDOVER], D4630, D4633) — written 27 Dec 26 — verify before use
+- **Done, notes only:** the plan's section 9 (what the tries showed, what was not tried, two untried ideas: a lighter save, the number sooner); one fixed order for every save, a rule of the plan and of the table list (`raptor-port/docs/data-model.md` §9, "The order inside a save"), named in [DB-STEP].
+- **Next, at the database step, not before (D473, D4567):** the lasting identities, the fixed order, the lighter save tried, all before the tables' format is written. "New" itself only on his word, told the save times first (D4162).
+- **Not tried:** a phone, two real PCs. The three rare false "1 new" wait for the build, its first tests.
+- **Rulings:** D4633 · **Next free:** D4634, after checking every branch · **Walk:** none, no app change · **Next chat number:** 616 (612 the database test, 614 the multi-squadron chat, 615 the look-back fixes) · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/all-limits-607 -->
 ### CHAT 607: THE PAGE CHECKER, "NO SKIP" AND THE LEAN HELPERS ARE LIVE; NOTHING OWED ([ASK-GATE], D4594, D4599, D4617, D4618) — written 27 Dec 26, about 12:20 — verify before use
 - **Live:** the list and the second helper's clearance (pull request 1073, 27 Dec, 06:01); no skip for small redraws and the helper type `.claude/agents/lean-helper.md` (1078, 27 Dec, 12:09). The main folder is level, the running chats told, the job's project copies deleted; reports in `D:/raptor-work/602` and `607`, the readers' tests in `607/kept`.

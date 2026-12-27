@@ -43,7 +43,7 @@ import {
 } from '../state/accounts'
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
-  accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords, notSavedWords,
+  accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords, unsavedLostWords,
   notAddedWords, memberNotAddedWords, newDayWords, accessMark, accessChangedSince, type RolePick, type AccessMark,
 } from './useraccess-model'
 import {
@@ -1881,7 +1881,7 @@ function useOpenWorkJudged(
 }
 /* a note owed: its words, and what is said in its place after his own Undo's (none: nothing of his was lost) */
 type Owed = { says: string; afterUndo: string | null }
-const unsaved = (callsign: string, what: 'row' | 'request', boxes: number): string | null => (boxes ? notSavedWords(callsign, what, boxes) : null)
+const unsaved = (callsign: string, what: 'row' | 'request', boxes: number): string | null => (boxes ? unsavedLostWords(callsign, what, boxes) : null)
 /* THE NOTE WHEN THE APP ITSELF TAKES THE ADMIN PAGE AWAY (the third round — the Opus read 1, the Fable read 1). The list
    is drawn only while the app is on the Admin page (ui/Shell.tsx). A right of his lowered — his Plan of the squadron in
    view made a View — moves his own pages home and, in the same step, lands him on that squadron's View-only Sched (a

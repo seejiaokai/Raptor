@@ -695,7 +695,8 @@ Its place in the app is the rows `settings/seen:<pid>`, holding each squadron's 
 > **If "new" comes back (the plan he kept, D4630: `docs/superpowers/plans/2026-12-27-n-new-plan.md`, sections 3 and 8; not built, his word first), the tables need, beside what is here:**
 > - a table of **steps**: the thing (a day, an input, a person's printed marks, the Logic settings), its next number, who, the save's id, do / undo / redo and of which save, and each changed detail before and after;
 > - a table of **bookmarks**, one row a person: the last number seen of each thing, for a day also of each plan. It takes this table's place;
-> - **lasting identities**, before the format is written (D453's order): an id on each in-time and traffic line, a plan id never used twice, and on an input made by a move or a cut the id it came from.
+> - **lasting identities**, before the format is written (D453's order): an id on each in-time and traffic line, a plan id never used twice, and on an input made by a move or a cut the id it came from;
+> - **tried before the format is written (section 9 of the plan, "A lighter save"):** the step as a column of the thing's own saved copy, and that copy's number as the thing's number, in place of a row for each, where the thing itself is saved. As tried, "new" costs about 0.3 s for one to three steps.
 
 | Field | Type | Req | Meaning |
 |---|---|---|---|
@@ -1551,6 +1552,21 @@ today's backoff; only a version mismatch takes the reject-and-reload path.
 On Dataverse the version is `versionnumber`, sent as `If-Match`; the reject
 is the platform's 412.
 
+**The order inside a save (his D4633, 27 Dec 26; not built).** Every save writes its records in ONE fixed order. *Why:* two
+saves of the same moved meeting at the same moment, one naming Tuesday first and the other Thursday, held each other up
+for as long as 4.8 s; in one order the first was in after 0.28 s and the other, refused once, after 0.84 (10 pairs each).
+It does not depend on "new". *How far it was tried:* new rows in ONE table, a clash refused by a taken id, one page and
+one account; not an order across tables, not `If-Match`, not two PCs or a phone
+(`docs/superpowers/plans/2026-12-27-n-new-plan.md` section 9).
+How (the agent's design): "every save" is a save from any page, and one by a job at Microsoft on the same tables. First by
+table, by one list of ALL the tables, a row that others point to before those rows; inside a table by something no save
+changes: days by their date (not by index: a save may touch two weeks), every other table by the record's own id, **never
+by an input's date**, which a move changes, so that two saves could sort the same inputs in opposite orders. For the
+schedule: the week, the days, the amendment, its sign-offs. Inputs, people, Leave War and Tracker records have their place
+in the same list; the steps of "new", if it is ever built, come just before `ChangeBatch`, which is last. The adapter
+sorts, once, where the save is sent; no screen orders its own. A test sends the same records shuffled and expects one
+order. *To settle when it is built:* where a removal stands (the Undo of a publish removes an issue: its sign-offs must go before it, section 10).
+
 **Conflict policy, per table.** Reject-and-reload is the floor; some tables
 can do better.
 
@@ -1601,8 +1617,8 @@ D450–D452:
    takes the other day too if it is free (D451)** and refuses, naming the holder, if not — the next week's days
    included. **A day someone else holds cannot be published** ("Ranger is editing Tuesday"). A changeset carries no
    read: each written row's new version comes back in the reply (`Prefer: return=representation`); its rows are always
-   written in one fixed order — the week, the days by index, the amendment, its sign-offs, the change log — so two
-   commands never deadlock. The biggest commands fit easily (Dataverse allows 1,000 requests in a batch): creating a
+   written in one fixed order — the week, the days by date, the amendment, its sign-offs, the change log last — so two
+   commands never deadlock ("The order inside a save", above: the same for every save, of any page). The biggest commands fit easily (Dataverse allows 1,000 requests in a batch): creating a
    week is 9, "Edit days…" at most 8, a publish 7, a Delete some tens.
    **A publish is checked against what the day reads, not only the day row (round 2, Astra 2).** Inputs and people
    change what a day shows without writing it (rule 9), so the publish carries the client's place in the change log,

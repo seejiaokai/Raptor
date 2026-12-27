@@ -67,11 +67,11 @@ export const noSignInWords = (homeNum: string): string => `No sign-in. Ask ${hom
    the callsign from the row) */
 export const changedWhileOpenWords = (callsign: string): string =>
   `${callsign}’s row changed while it was open, so nothing was saved. Open it again.`
-/* …and where his own Undo or Redo changed that man: the Undo's own note stands, and says after itself only what of his was not
-   saved (the full check, 27 Dec 26: "so nothing was saved" was read of the Undo, which had gone through). `what`: the row, or
-   a request being given access */
-export const notSavedWords = (callsign: string, what: 'row' | 'request', boxes: number): string =>
-  `Your ${boxes > 1 ? 'changes' : 'change'} to ${callsign}’s ${what} ${boxes > 1 ? 'were' : 'was'} not saved.`
+/* …and where his own Undo or Redo changed that man: the Undo's own note stands, and says after itself only what of his is
+   gone (the full check, 27 Dec 26: "so nothing was saved" was read of the Undo, which had gone through; "unsaved", since the
+   change just undone was his change to that row too). `what`: the row, or a request being given access */
+export const unsavedLostWords = (callsign: string, what: 'row' | 'request', boxes: number): string =>
+  `Your unsaved ${boxes > 1 ? 'changes' : 'change'} to ${callsign}’s ${what} ${boxes > 1 ? 'were' : 'was'} lost.`
 /* the passing note when "Add a person", half typed, closed because his own move to another squadron landed (his D2826 —
    these words exactly; with no callsign typed his D2902's). `newNum` — his home's number today; `cs` — the callsign as
    typed, trimmed; `oldNum` — the squadron the form was opened on. Used by Admin → Users alone (UsersPanel's judgeAdd). */

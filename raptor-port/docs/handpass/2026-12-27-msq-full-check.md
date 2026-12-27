@@ -43,8 +43,8 @@ Raw reports and pictures, not in the project: `D:/raptor-work/614/walks/` (W1 to
 
 Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/file-map.md`, chat 614):
 
-- A1 `Matrix.tsx`: a pick ends a move, and closes a sheet, as an Undo does. A2 `perms.ts restoreLeavesOut`: an archived man is left out. A3 `UsersPanel.tsx`: his own Undo keeps its note; what he had typed is said after it, "Your change to Hex’s row was not saved."; somebody else's change says what it said before. A4 `undo-ended.ts placesSaid`: two places of one name carry their city. A5 `ApprovalsPage.tsx`: the bar is drawn again when the page's counts change. B1: five at most, at the door, in the box and at the first set-up. B3: on his own squadron's Quals alone.
-- New words, through D4345 and then to his look: A3's sentence, A4's city.
+- A1 `Matrix.tsx`: a pick ends a move, and closes a sheet, as an Undo does. A2 `perms.ts restoreLeavesOut`: an archived man is left out. A3 `UsersPanel.tsx`: his own Undo keeps its note; what he had typed is said after it, "Your unsaved change to Hex’s row was lost."; somebody else's change says what it said before. A4 `undo-ended.ts placesSaid`: two places of one name carry their city. A5 `ApprovalsPage.tsx`: the bar is drawn again when the page's counts change. B1: five at most, at the door, in the box and at the first set-up. B3: on his own squadron's Quals alone.
+- New words, reviewed by a fresh Opus (D4345: A3's sentence replaced, the city and the number's refusal kept), then to his look: A3's sentence, A4's city.
 - With it, GitHub's long test parts first (D4632, `.github/workflows/deploy.yml`). Before: run 52070012642, 06:38 to 07:00, 21 minutes; four unit parts waited 2 to 5 minutes for a machine.
 
 ## D. For his later list (the live app does the same, or rare and harmless)
@@ -60,6 +60,7 @@ Each with its test seen failing first on `4bb4f20913` (the tests named in `docs/
 - D9: ruled, not built, all filed: D4215, D4217, D4218, D4219, D4221, D3331, D2620 with D2642 (the number's fade at a pick).
 - D10, small: the bell opens on 142's lines while 149 is on screen; the Leave War opens past today after a pick; a figure typed in the Inputs or SANS gear, or a remark, goes without a question at a pick; "Undid" does not say which kind; a member's row order after a reload.
 
+- D12, his to decide, found by the words' reviewer in the code: two places of one name stand alike in the Place list of a squadron's move and of "+ New squadron"; its advice is the city after each, as the note now says.
 - D11, from C: C1, C2, C3, C4, C5 (the live app too), C8, C9, C10, C11.
 
 ## E. Reported as failed, and right by his rulings (the expected line was wrong)
