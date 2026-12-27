@@ -1114,3 +1114,290 @@ Mark all read
 [40] type #accFind "zzz"
 [40] type #accFind ""
 [40] press .acc-row.req:has-text("bandit") [data-approve] [pic 3-give-access] passing note: ""
+[40] press #apvGo [pic 3-added] passing note: "Bandit added — bandit can sign in now"
+[40] press #logout
+[40] type #luser "ad"
+[40] type #lpass (hidden)
+[40] sign in as ad; the card is gone
+[39c] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[40] press #topnav [data-page="admin"]
+[39c] type #luser "ad"
+[39c] type #lpass (hidden)
+[40] press .acc-row.req:has-text("viper") [data-decline] [pic 4-refuse] passing note: "Refused viper"
+[39c] sign in as ad; the card is gone
+[40] press #logout
+[39c] press #topnav [data-page="admin"]
+[40] type #luser "viper"
+[39c] type #accFind "Hunter"
+[40] type #lpass (hidden)
+[39c] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39c] press [aria-label="Access to 149"] [data-line="plan"]
+[40] sign in as viper; the card is gone
+[39c] press #accEdSave
+[40] press #accOut
+[40] type #luser "swift"
+[39c] press #logout
+[40] type #lpass (hidden)
+[39c] type #luser "us9"
+[40] sign in as swift; the card is gone
+[39c] type #lpass (hidden)
+[40] press #accOut
+[40] type #luser "bandit"
+[39c] sign in as us9; the card is gone
+[39c] press #topnav [data-page="inputs"]
+[40] type #lpass (hidden)
+[39c] press #inListBtn
+[39c] press #inNew
+[40] sign in as bandit; the card is gone
+[39c] choose #inpEditType = "Duty"
+[40] press #topnav [data-page="viewsched"]
+[39c] type #inpEditOwnTitle "RANGE"
+[39c] press [data-testid="inpEdCal-day-2026-07-15"]
+[40] Bandit on viewsched: 142 names seen: []; "142" on the page: false; Bandit there: false
+[39c] press [data-testid="inpEdCal-day-2026-07-15"]
+[40] press #topnav [data-page="inputs"]
+[39c] press #inpEditSave [pic osprey-files] passing note: null
+[40] Bandit on inputs: 142 names seen: []; "142" on the page: false; Bandit there: true
+[39c] press #logout
+[40] press #topnav [data-page="quals"]
+[40] Bandit on quals: 142 names seen: []; "142" on the page: false; Bandit there: true
+[39c] type #luser "ad9"
+[40] press #topnav [data-page="logic"]
+[39c] type #lpass (hidden)
+[40] Bandit on logic: 142 names seen: []; "142" on the page: false; Bandit there: false
+[40] press #topnav [data-page="leavewar"]
+[39c] sign in as ad9; the card is gone
+[39c] press #notifyBell [pic kestrel-bell] passing note: null
+[40] Bandit on leavewar: 142 names seen: []; "142" on the page: false; Bandit there: true
+[39c] BELL: HunterTue 14 Jul
+Given Plan of 149 · Saber
+now
+Mark all read
+[40] press #topnav [data-page="tracker"]
+[40] Bandit on tracker: 142 names seen: []; "142" on the page: false; Bandit there: false
+[39c] press #logout
+[40] press #topnav [data-page="help"]
+[39c] type #luser "ad2"
+[40] Bandit on help: 142 names seen: []; "142" on the page: false; Bandit there: false
+[39c] type #lpass (hidden)
+[39c] sign in as ad2; the card is gone
+[39c] press #notifyBell [pic hunter-plan-on142] passing note: null
+[39c] BELL: HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Show
+142
+149
+Mark all read
+[39c] PICK: the picker now reads "149\nTALON"
+[39c] press #notifyBell [pic hunter-plan-on149] passing note: null
+[39c] BELL: HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Show
+142
+149
+Mark all read
+[39c] press #logout
+[39c] type #luser "ad"
+[39c] type #lpass (hidden)
+[39c] sign in as ad; the card is gone
+[39c] press #topnav [data-page="admin"]
+[39c] type #accFind "Hunter"
+[39c] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39c] press [aria-label="Access to 149"] [data-line="view"]
+[39c] press #accEdSave
+[39c] press #logout
+[39c] type #luser "ad2"
+[39c] type #lpass (hidden)
+[39c] sign in as ad2; the card is gone
+[39c] press #notifyBell [pic hunter-view-on142-DECIDES] passing note: null
+[39c] BELL: HunterTue 14 Jul
+Given View of 149 · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Mark all read
+[39c] PICK: the picker now reads "149\nTALON"
+[39c] press #notifyBell [pic hunter-view-on149-DECIDES] passing note: null
+[39c] BELL: HunterTue 14 Jul
+Given View of 149 · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Mark all read
+[40] press #logout
+[40] type #luser "ad9"
+[40] type #lpass (hidden)
+[40] sign in as ad9; the card is gone
+[39d] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[40] press #topnav [data-page="editsched"]
+[39d] type #luser "ad"
+[39d] type #lpass (hidden)
+[39d] sign in as ad; the card is gone
+[39d] press #topnav [data-page="admin"]
+[40] RELOADED
+[40] type #luser "ad9"
+[39d] type #accFind "Hunter"
+[40] type #lpass (hidden)
+[39d] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[39d] press [aria-label="Access to 149"] [data-line="plan"]
+[40] sign in as ad9; the card is gone
+[39d] press #accEdSave
+[40] press #topnav [data-page="admin"]
+[39d] press #topnav [data-page="admin"]
+[40] type #accFind "bandit"
+[39d] type #accFind "Ranger"
+[39d] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[40] type #accFind ""
+[39d] choose #accEdRole = "Admin"
+[39d] press #accEdSave
+[40] press #logout
+[39d] press #topnav [data-page="admin"]
+[40] type #luser "ad"
+[39d] type #accFind "Ranger"
+[40] type #lpass (hidden)
+[39d] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[39d] press [aria-label="Access to 149"] [data-line="plan"]
+[39d] press #accEdSave
+[40] sign in as ad; the card is gone
+[40] press #topnav [data-page="quals"]
+[39d] press #logout
+[40] press #topnav [data-page="editsched"]
+[39d] type #luser "ad9"
+[40] press #topnav [data-page="admin"]
+[39d] type #lpass (hidden)
+[40] type #accFind "bandit"
+[39d] sign in as ad9; the card is gone
+[40] type #accFind ""
+[39d] press #notifyBell [pic kestrel-bell] passing note: null
+[39d] BELL: RangerTue 14 Jul
+Given Plan of 149 · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149 · Saber
+now
+Mark all read
+[40] press #logout
+[39d] press #logout
+[40] type #luser "ad2"
+[40] type #lpass (hidden)
+[39d] type #luser "ad2"
+[39d] type #lpass (hidden)
+[40] sign in as ad2; the card is gone
+[40] press #topnav [data-page="quals"]
+[39d] sign in as ad2; the card is gone
+[40] press #topnav [data-page="admin"]
+[39d] press #notifyBell [pic hunter-plan-142] passing note: null
+[39d] BELL: 149
+Ranger142Tue 14 Jul
+Given Plan of 149 · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Show
+142
+149
+Mark all read
+[40] type #accFind "Finch"
+[40] press #page-admin .acc-row .acc-tap:has-text("Finch")
+[39d] PICK: the picker now reads "149\nTALON"
+[40] type #accGiveName "SWIFT"
+[39d] press #notifyBell [pic hunter-plan-149] passing note: null
+[39d] BELL: 149
+Ranger142Tue 14 Jul
+Given Plan of 149 · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Show
+142
+149
+Mark all read
+[40] press [data-editing] button:has-text("Give sign-in") [pic own-name-0] passing note: "He asked to join 149 — only an admin of 149 can answer it."
+[40] press #topnav [data-page="quals"]
+[40] press #topnav [data-page="admin"]
+[39d] press #logout
+[40] type #accFind "Finch"
+[39d] type #luser "ad"
+[40] press #page-admin .acc-row .acc-tap:has-text("Finch")
+[39d] type #lpass (hidden)
+[40] type #accGiveName " swift "
+[40] press [data-editing] button:has-text("Give sign-in") [pic own-name-1] passing note: "He asked to join 149 — only an admin of 149 can answer it."
+[39d] sign in as ad; the card is gone
+[40] press #topnav [data-page="quals"]
+[39d] press #topnav [data-page="admin"]
+[40] press #topnav [data-page="admin"]
+[39d] type #accFind "Hunter"
+[39d] press #page-admin .acc-row .acc-tap:has-text("Hunter")
+[40] type #accFind "Finch"
+[39d] press [aria-label="Access to 149"] [data-line="view"]
+[40] press #page-admin .acc-row .acc-tap:has-text("Finch")
+[39d] press #accEdSave
+[40] type #accGiveName "bandit"
+[39d] press #logout
+[40] press [data-editing] button:has-text("Give sign-in") [pic own-name-2] passing note: "bandit already has an account"
+[40] press #logout
+[39d] type #luser "ad2"
+[39d] type #lpass (hidden)
+[40] type #luser "viper"
+[40] type #lpass (hidden)
+[39d] sign in as ad2; the card is gone
+[39d] press #notifyBell [pic hunter-view-142-DECIDES] passing note: null
+[39d] BELL: HunterTue 14 Jul
+Given View of 149 · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Mark all read
+[40] sign in as viper; the card is gone
+[40] choose #accSqn = "149"
+[40] type #accCs "Viper"
+[39d] PICK: the picker now reads "149\nTALON"
+[40] type #accIni "VP"
+[40] choose #accSeat = "Pilot"
+[40] choose #accCat = "C"
+[39d] press #notifyBell [pic hunter-view-149-DECIDES] passing note: null
+[39d] BELL: HunterTue 14 Jul
+Given View of 149 · Saber
+now
+HunterTue 14 Jul
+Plan of 149 ended · Saber
+now
+HunterTue 14 Jul
+Given Plan of 149: full access to 149 · Saber
+now
+Mark all read
+[40] press #accSend [pic own-viper-asks-149] passing note: null
+[40] press #accOut
+[40] type #luser "ad2"
+[40] type #lpass (hidden)
+[40] sign in as ad2; the card is gone
+[40] press #topnav [data-page="admin"]
+[40] press #logout
+[40] type #luser "ad9"
+[40] type #lpass (hidden)
+[40] sign in as ad9; the card is gone
+[40] press #topnav [data-page="admin"]
+[40] press #topnav [data-page="editsched"]
+[40] press the crew list's › (next day)
+[40] press #logout
+[40] --- new world, browser clock Tue Jul 14 2026 09:00:00 GMT+0800 (GMT+08:00)
+[40] press details summary [pic 1-card-build-fold] passing note: null
+[40] type #luser "ad"
+[40] type #lpass (hidden)
+[40] sign in as ad; the card is STILL THERE
