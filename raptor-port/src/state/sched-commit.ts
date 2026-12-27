@@ -528,13 +528,12 @@ function tellPass(): void {
   const list: readonly any[] = INPUTS                  // read once, for the two passes below
   noticePass(t.before, list, { actor: pid, app: APP_ACTS.has(env.type), skipLw: warDoor(env.type), replaced: replacedBidsOf(env) })
   /* …AND THE SQUADRON'S SCHEDULERS, OF A SHARED INPUT DELETED (his D4347, D4490, D4495), AND THE ONE WHOSE PERSON ITS FILER
-     TOOK OFF (D4493): worked out from the same two images, an input the command made among them (no image before), taken back and written afresh with the rest at a later end, so a command tells each of them once */
+     TOOK OFF (D4493): worked out from the same two images, taken back and written afresh with the rest at a later end, so a command tells
+     each of them once */
   if (pid) {
     const live = new Map<string, unknown>()
     for (const r of list) if (r && r.iid != null) live.set(String(r.iid), r)
-    const pairs: Array<readonly [unknown, unknown]> = [...t.before].map(([id, b]) => [b, live.get(id) ?? null] as const)
-    for (const [id, r] of live) if (!t.before.has(id)) pairs.push([null, r])
-    noticeSqInp(sqInpLinesOwed(pairs, sqInpActor(env.actor), schedulersAsSaved), pid)
+    noticeSqInp(sqInpLinesOwed([...t.before].map(([id, b]) => [b, live.get(id) ?? null] as const), sqInpActor(env.actor), schedulersAsSaved), pid)
   }
   for (let i = from; i < NOTICES.length; i++) t.made.add(NOTICES[i]!.id)
   notePassMade(env, t.made)                            // the gate's word for "the pass wrote it" (notices.ts passMade — fault M)

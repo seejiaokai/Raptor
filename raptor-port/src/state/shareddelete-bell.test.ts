@@ -158,14 +158,23 @@ describe('the scheduler whose person is taken off by the member who filed it (D4
     expect(people('ranger', without(OUTLAW))).toBe(true)
     expect(toldWhole(SABER)).toEqual(['Safety brief · Wed 15 Jul — Outlaw taken off · Ranger'])
   })
-  it('a man given an input of his own out of it was not taken off: nothing owed', () => {
-    filed('ranger', brief); added('saber', [OUTLAW])
-    const b = structuredClone(the()), a = structuredClone(b), own = structuredClone(b)
-    a.people = a.people.filter((e: { p: string }) => e.p !== OUTLAW)
-    Object.assign(own, { iid: 'own', person: OUTLAW, people: b.people.filter((e: { p: string }) => e.p === OUTLAW) })
-    const ranger = { pid: RANGER, member: true }, all = () => [SABER, HUNTER]
-    expect(sqInpLinesOwed([[b, a]], ranger, all).map(l => l.to), 'the control: taken off').toEqual([SABER])
-    expect(sqInpLinesOwed([[b, a], [null, own]], ranger, all)).toEqual([])
+  /* TURNED ROUND, 28 Dec 26 (the blind reads' Opus, finding 2): it said that a man given an input of his own out of this one was not
+     taken off, so nothing was owed. No door of the app does that in a member's command — a man's own part is cut out of a shared
+     input by a scheduler's row, by sick leave on a man's OWN leave and by a delete (every caller of engine/inputown.ts ownInputOf)
+     — so all the exception did was let a hand-made save take Saber's man off and leave Saber's line out. */
+  it('a member’s hand-made save that takes him off into an input of his own still owes the scheduler who added him the line (D4493)', () => {
+    const cutOut = () => {
+      const r = the(), own = structuredClone(r)
+      Object.assign(own, { iid: 'ipown', person: OUTLAW, people: own.people.filter((e: { p: string }) => e.p === OUTLAW) })
+      r.people = r.people.filter((e: { p: string }) => e.p !== OUTLAW)
+      INPUTS.push(own)
+    }
+    filed('ranger', brief); added('saber', [OUTLAW]); signInAs('ranger')
+    const r = forged(() => { for (const n of lines()) NOTICES.splice(NOTICES.indexOf(n), 1) }, cutOut)
+    expect([r.ok, /a scheduler's line of a shared input this change owes, missing/.test(r.why)], r.why).toEqual([false, true])
+    expect(idsNow().includes(OUTLAW), 'nothing kept').toBe(true)
+    expect(forged(() => {}, cutOut), 'with the line the app writes').toEqual({ ok: true, why: '' })
+    expect(told(SABER)).toEqual(['Outlaw taken off · Ranger'])
   })
   it('owed only of a member who filed it: a scheduler who filed it and takes the man off, or a member who did not, owes none', () => {
     filed('hunter', brief); added('saber', [OUTLAW])

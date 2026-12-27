@@ -705,7 +705,7 @@ export type SqInpPart = Extract<NoticePart, { k: 'sqinp' }>
 export interface SqInpLine { to: string; iid: string; name: string; day: string; what: SqInpPart[]; u: string }
 /** WHICH LINES A PERSON'S OWN COMMAND OWES THE SCHEDULERS — the ONE body, asked by the writer (state/sched-commit.ts tellPass)
  *  and by the save check (state/perms.ts sqInpLineViolation), so the two cannot disagree. `changes` — each input the command
- *  may have changed or made, as it stood before and as it stands after (null: not there). `actor` — the person whose command
+ *  may have changed, as it stood before and as it stands after (null: not there). `actor` — the person whose command
  *  it is, and whether he acts as a member (the role in force); none (the app, a posting on its date): nothing is owed. `audience` — a squadron's schedulers as saved before the command
  *  (accounts.ts adminLineAudience).
  *  AN INPUT OF SEVERAL GONE WHOLE, or one for ALL AVAIL or ALL alone (D4495): every scheduler of the input's squadron
@@ -715,21 +715,21 @@ export interface SqInpLine { to: string; iid: string; name: string; day: string;
  *  A MEMBER WHO FILED IT TAKES OFF SOMEONE A SCHEDULER ADDED (D4493): that scheduler alone, of his own people only — who
  *  added a person is that person's own entry's `by` (the latest to put him in), and only while he is a scheduler of the
  *  squadron. None where he is in the input, before or after: today's line tells him ("Outlaw taken off", "You were taken
- *  off"). The filer emptying it to that one man and then deleting it tells him too. A man cut into an input of his own out
- *  of it was not taken off (noticePass's splitFrom), and a placeholder is nobody's person: not ruled. */
+ *  off"). The filer emptying it to that one man and then deleting it tells him too. A placeholder is nobody's person: not
+ *  ruled. (No member's command of the app gives another man an input of his own out of a shared one, so a save that does is
+ *  made by hand and owes the line like any other.) */
 export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { pid: string; member: boolean } | null, audience: (u: string) => readonly string[]): SqInpLine[] {
   const out: SqInpLine[] = []
   if (!actor) return out
-  const me = actor.pid, all = [...changes]
+  const me = actor.pid
   const line = (to: string, iid: string, r: any, part: SqInpPart, u: string) => { out.push({ to, iid, name: String(inpLabel(r)), day: firstDay(r), what: [part], u }) }
-  for (const [b, a] of all) {
+  for (const [b, a] of changes) {
     if (!b) continue
     const id = String(b.iid), his = actor.member && b.by != null && String(b.by) === me
     if (a) {
       if (!his) continue
       const is = new Set(ids(a)), was = new Set(ids(b))
-      const cut = (p: string) => all.some(([x, y]) => !x && y && y.type === b.type && !phOf(y) && ids(y).length === 1 && ids(y)[0] === p)
-      const gone = namedOf(b).filter((e: any) => e.by != null && String(e.p) !== me && !is.has(String(e.p)) && !cut(String(e.p)))
+      const gone = namedOf(b).filter((e: any) => e.by != null && String(e.p) !== me && !is.has(String(e.p)))
       const u = gone.length ? inputUnitOf(a) : null
       if (!u) continue
       for (const to of audience(u)) {
