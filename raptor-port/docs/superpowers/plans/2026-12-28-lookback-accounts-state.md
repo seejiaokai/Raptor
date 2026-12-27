@@ -8,9 +8,9 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3. The plan: `2026-12-24-lookback-accounts-f
   Outlaw off, "Outlaw taken off · Ranger" (D4493), and the emptied brief's line, never shown to him before, "Deleted with only Outlaw left in it · Ranger"; 2, "Deleted for ALL AVAIL ·
   Ranger" (D4495); 3, the Leave War's "Delete Static?" card in D4346's look; 4, the SXO words on Quals (R7-5), "the Highlight filters, and the SXO group and Manning counters on the
   Leave War". A fresh Opus reviewed the words (D4345).
-- **Next, in order:** (a) a second fresh Opus is clearing the page, its order `P-ebfcf14a`: CLEARS, publish it with every picture in one sending; HOLDS, put it right, sign the list again,
+- **Next, in order:** (a) the first check held the page back on five points, all put right 28 Dec; the same helper looks again, its order `P-95d80a2f`: CLEARS, publish it with every picture in one sending; HOLDS, put it right, sign the list again,
   run `node raptor-port/scripts/ask-gate.mjs hold` and have it looked at once more; (b) his link, one notification; (c) his answers recorded as rulings, or as look-only choices.
-- **For the build, from the word review:** three or more people taken off at once read "3 people taken off", as the bell does today (told to him on the page); a scheduler who filed the
+- **For the build, from the word review:** the line names only people that scheduler added (D4493); three or more of those at once read "3 people taken off", as the bell does today (both told to him on the page); a scheduler who filed the
   input keeps today's "Deleted", one line, not two; an input of exactly two would read "Deleted for all 2 people" by the agreed pattern, and "both people" reads better: draft it with
   step 4. The plan's §5 is wrong that the Leave War shows "(S)" after a man's CAT: only a test calls that code.
 - **Then build** by the plan's §6. Step 1's card, step 3 and step 6 are free once he has answered. Step 2 and step 4 write `state/perms.ts`: wait.
