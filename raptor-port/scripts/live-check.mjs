@@ -34,6 +34,7 @@ import { isNote } from './vercel-ignore.mjs'
 
 export const APP = 'app files changed', NOTES = 'notes alone'
 const MIN = 60_000, PAST = 10 /* merges the usual time is worked out from */, EVERY = 45_000, UNREAD = 5
+const MORE = '(more files than GitHub lists)' // the name of no note, so the merge counts as an app change
 const short = sha => sha.slice(0, 9)
 const mins = ms => Math.max(0, Math.round(ms / MIN)) + ' min'
 const ok = say => ({ state: 'ok', say }), wait = say => ({ state: 'wait', say }), bad = say => ({ state: 'bad', say })
@@ -160,8 +161,13 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
   const mine = async list => { if (!list) return null; const h = await Promise.all(list.map(r => holds(r.sha))); return h.includes(null) ? null : list.filter((_, i) => h[i]) }
   const main = 'branch=main&event=push'
   let commit = null, files = null
-  /* GitHub gives a commit's files 300 to a page, 3000 at most; a list it cut short is no list */
-  const allFiles = async () => { const all = []; for (let page = 1; page <= 10; page++) { const got = page === 1 ? commit.files : (await api(`${R}/commits/${sha}?page=${page}`))?.files; if (!got) return null; all.push(...got); if (got.length < 300) return all.flatMap(x => [x.filename, ...(x.previous_filename ? [x.previous_filename] : [])]) } return null }
+  /* GitHub gives a commit's files 300 to a page, 3000 at most; a list it cut short is no list. For a merge too big for that
+     page it gives none at all (pull request 826: 28,343 files, 0 listed, [LIVE-CHECK-EMPTY-LIST]), so an empty list is asked
+     of its comparison with the commit before, which stops at 300: a full one has more behind it, and those are never taken
+     for notes. Empty there too: the merge changed nothing */
+  const names = list => list.flatMap(x => [x.filename, ...(x.previous_filename ? [x.previous_filename] : [])])
+  const compared = async () => { const got = (await api(`${R}/compare/${sha}~1...${sha}`))?.files; return got ? [...names(got), ...(got.length >= 300 ? [MORE] : [])] : null }
+  const allFiles = async () => { const all = []; for (let page = 1; page <= 10; page++) { const got = page === 1 ? commit.files : (await api(`${R}/commits/${sha}?page=${page}`))?.files; if (!got) return null; all.push(...got); if (got.length < 300) return all.length ? names(all) : compared() } return null }
   return {
     async facts() {
       commit ??= await api(`${R}/commits/${sha}`); if (!commit) throw new Error('GitHub does not know the commit ' + short(sha) + ', or could not be reached')

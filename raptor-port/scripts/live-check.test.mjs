@@ -162,6 +162,22 @@ test('a long list of files is read page by page, and one cut short is no list', 
   assert.equal((await asked({ [M + '?page=2']: null, ['/commits/' + M]: p => (p.endsWith('/status') ? github()(p.split(' ')) : body(some(300, 'a'))) }).facts()).files, null)
 })
 
+/* pull request 826, 28 Dec 26 ([LIVE-CHECK-EMPTY-LIST]): GitHub's page of a commit gave 0 files for a merge of 28,343, and the check called it "notes
+   alone": it would have said LIVE without the checks or the link. GitHub's comparison with the commit before it lists 300 of them */
+test('a merge too big for GitHub\'s page of a commit is never taken for notes alone', async () => {
+  const empty = p => (p.endsWith('/status') ? github()(p.split(' ')) : JSON.stringify({ commit: { committer: { date: '2026-12-24T17:13:00Z' } }, files: [] }))
+  const compared = v => asked({ ['compare/' + M + '~1...' + M]: v, ['/commits/' + M]: empty })
+  const some = (n, end) => JSON.stringify({ files: Array.from({ length: n }, (_, i) => ({ filename: 'raptor-port/a' + i + end })) })
+  assert.equal((await judged(compared(some(2, '.ts')))).kind, APP)
+  // 300 is where GitHub stops listing: 300 notes there say nothing of the rest
+  assert.equal((await judged(compared(some(299, '.md')))).kind, NOTES)
+  assert.equal((await judged(compared(some(300, '.md')))).kind, APP)
+  // a merge that truly changes nothing keeps its reading; one not read stays unread, and is asked again
+  assert.equal((await judged(compared(some(0, '')))).kind, NOTES)
+  let first = true; const a = compared(() => { if (first) { first = false; return null } return some(1, '.ts') })
+  assert.equal((await judged(a)).kind, undefined); assert.equal((await judged(a)).kind, APP)
+})
+
 /* the third read's cases, and the rules it found no test held */
 test('the page is asked for after the link runs: two old pages read before the publish are not live', async () => {
   let listed = false; const old = async () => ({ ok: true, text: async () => 'the page before it' })
