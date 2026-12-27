@@ -4696,7 +4696,8 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
 - **The filer** changes and deletes it for everyone, also after a scheduler has put someone in (D4239, built 28 Dec 26; the old
   lock, `allPutBy` / `filedWhole` and its sentence, is gone), and after he has taken himself out of it, alone or with others
   (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). A scheduler who takes the
-  filer out becomes its filer (D759 reading 7); a deleted filer's passes on by `byAfterLeaving`, to whoever put in the newest
+  filer out becomes its filer (D759 reading 7), and so does one who replaces him as its only person, by its window, its
+  Unavailable row, its row on the schedule or a medical's question (`commitInputEdit`, `reqdoor.ts replace`); a deleted filer's passes on by `byAfterLeaving`, to whoever put in the newest
   entry not his own, where no admin's delete takes it. What still stops him: the kinds and the members' switch (D655, D658), and
   where a scheduler moved it (D1388, D1398). Every scheduler in the squadron but the one who pressed Delete is to be told once
   anyone has deleted it (D4347, D4490, to build). Why the filer may not, said to him and to everyone who may not
