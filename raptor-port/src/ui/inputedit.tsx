@@ -1694,8 +1694,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
     /* …AND WHO FILED IT PASSES TO THE SCHEDULER WHO REPLACES ITS FILER (his D759 reading 7, D755 (2)), as the swap of one man of
        several does (reassignInput, commitInput). Here, so every door that hands one person's input over has it: its window, its
        Unavailable row, a medical's question. Until 28 Dec 26 the man replaced stayed its filer, and with D4239 could change and
-       delete it for whoever was put in after him. A man replaced who did not file it leaves the filer as he was. */
-    if (handed && me() != null && canEditOwn() && String(r.by ?? '') === String(wasPerson)) r.by = String(me())
+       delete it for whoever was put in after him. A man replaced who did not file it leaves the filer as he was.
+       (Whoever reaches here is a scheduler: a member's hand-over was refused above.) */
+    if (handed && me() != null && String(r.by ?? '') === String(wasPerson)) r.by = String(me())
     /* (handed to ALL AVAIL / ALL alone, it stays on the squadron it was — C3; handed to a man, it follows him) */
     settleStamp(r, unitWas)
     r.type = draft.type; r.allday = draft.allday
