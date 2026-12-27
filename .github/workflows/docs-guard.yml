@@ -112,7 +112,7 @@ jobs:
         run: node --test raptor-port/scripts/ask-gate.test.mjs
       - name: The ask gate's guard's tests
         run: node --test .claude/hooks/ask-gate.test.mjs
-      # The plan check's own tests ([PLAN-GATE], his D4640, 27 Dec 26): the guard that starts no walker, and no large risky build, on a plan no
+      # The plan check's own tests ([PLAN-GATE], his D4641, 27 Dec 26): the guard that starts no walker on an order no
       # fresh helper has held against his rulings. It fails open too. Among them, the list of risky places held level with the app: a place gone,
       # or a new app file on neither list, fails here and says what to add where, so nobody has to keep the list by hand.
       - name: The plan check's rules and commands' tests, and its list of risky places
