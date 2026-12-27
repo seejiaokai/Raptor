@@ -1,0 +1,279 @@
+{
+ "lot": "a2-hunter-c5",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:20:12.129Z",
+ "results": [
+  {
+   "id": "setup",
+   "verdict": "RECORD",
+   "saw": {
+    "g1": [
+     "Saved"
+    ],
+    "g2": [
+     "Saved"
+    ],
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "setup-hunter-bell",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     "142+",
+     "149+",
+     "150+"
+    ],
+    "lines": [
+     "Hunter / Sun 6 Dec / Given Plan of 150: full access to 150 · Saber",
+     "Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 · Saber"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C5-colour-users-in-admin-list",
+   "verdict": "RECORD",
+   "saw": {
+    "slid": "rgb(212, 206, 54)",
+    "whereAfterLeave": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "UsersSign-in and roster›"
+    },
+    "back": {
+     "adminReopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null,
+     "save": null,
+     "real149": "149+ rgb(212, 175, 55)"
+    },
+    "afterAnotherPage": {
+     "reopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null
+    },
+    "note": "reading (c) — shown to him"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5 colour-users-in-admin-list: saved colours intact, the slide not saved",
+   "verdict": "PASS",
+   "saw": {
+    "a1": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+    "a2": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5-colour-edit-schedule-top-bar",
+   "verdict": "RECORD",
+   "saw": {
+    "slid": "rgb(212, 206, 54)",
+    "whereAfterLeave": {
+     "page": "editsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "back": {
+     "adminReopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null,
+     "save": null,
+     "real149": "149+ rgb(212, 175, 55)"
+    },
+    "afterAnotherPage": {
+     "reopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null
+    },
+    "note": "reading (c) — shown to him"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5 colour-edit-schedule-top-bar: saved colours intact, the slide not saved",
+   "verdict": "PASS",
+   "saw": {
+    "a1": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+    "a2": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5-colour-reload",
+   "verdict": "RECORD",
+   "saw": {
+    "slid": "rgb(212, 206, 54)",
+    "whereAfterLeave": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "back": {
+     "adminReopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null,
+     "save": null,
+     "real149": "149+ rgb(212, 175, 55)"
+    },
+    "afterAnotherPage": {
+     "reopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null
+    },
+    "note": "reading (c) — shown to him"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5 colour-reload: saved colours intact, the slide not saved",
+   "verdict": "PASS",
+   "saw": {
+    "a1": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+    "a2": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5-both-users-in-admin-list",
+   "verdict": "RECORD",
+   "saw": {
+    "slid": "rgb(215, 210, 70)",
+    "whereAfterLeave": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "UsersSign-in and roster›"
+    },
+    "back": {
+     "adminReopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null,
+     "save": null,
+     "real149": "149+ rgb(212, 175, 55)"
+    },
+    "afterAnotherPage": {
+     "reopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null
+    },
+    "note": "reading (c) — shown to him"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5 both-users-in-admin-list: saved colours intact, the slide not saved",
+   "verdict": "PASS",
+   "saw": {
+    "a1": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+    "a2": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5-both-edit-schedule-top-bar",
+   "verdict": "RECORD",
+   "saw": {
+    "slid": "rgb(215, 210, 70)",
+    "whereAfterLeave": {
+     "page": "editsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "back": {
+     "adminReopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null,
+     "save": null,
+     "real149": "149+ rgb(212, 175, 55)"
+    },
+    "afterAnotherPage": {
+     "reopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null
+    },
+    "note": "reading (c) — shown to him"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5 both-edit-schedule-top-bar: saved colours intact, the slide not saved",
+   "verdict": "PASS",
+   "saw": {
+    "a1": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+    "a2": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5-both-reload",
+   "verdict": "RECORD",
+   "saw": {
+    "slid": "rgb(215, 210, 70)",
+    "whereAfterLeave": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "back": {
+     "adminReopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null,
+     "save": null,
+     "real149": "149+ rgb(212, 175, 55)"
+    },
+    "afterAnotherPage": {
+     "reopenedOnDisplay": false,
+     "rows": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+     "open": null
+    },
+    "note": "reading (c) — shown to him"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5 both-reload: saved colours intact, the slide not saved",
+   "verdict": "PASS",
+   "saw": {
+    "a1": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)",
+    "a2": "142:rgb(242, 140, 40) 149:rgb(212, 175, 55) 150:rgb(59, 130, 246)"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

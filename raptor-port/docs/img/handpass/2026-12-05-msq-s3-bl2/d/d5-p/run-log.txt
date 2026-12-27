@@ -1,0 +1,36 @@
+v1 · lot d5-p · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d5-p · 2026-12-05T17:32:52.269Z
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in us9 
+  [RECORD] C41.0 Osprey (149) files a bug report :: {"top":{"badge":"Osprey · Member","nav":[]},"notes":["Report sent — thank you"],"listAsOsprey":"HelpReport a problemSpotted something wrong, or something that could work better? Only the master admins see your report.CategorySchedule boardInputs & calendarQualsLeave WarWarnings & checksDisplay & layoutSpeed & loadingSomething elseWhat happenedSend reportYour reportsSchedule board6/12 01:33ZQ41"}
+  signed in ad 
+  [RECORD] C41.1 the colours saved (what is scanned for) :: {"rows":[["142","rgb(244, 72, 244)","rgb(244, 72, 244)"],["149","rgb(133, 212, 54)","rgb(133, 212, 54)"]],"scan":["rgb(244, 72, 244)","rgb(133, 212, 54)"]}
+  [PASS] C41.2 calibration: the scan on Display itself finds the colours :: {"scanned":97,"leaks":[{"tag":"SPAN","cls":"bl-sqn sqc","id":"","text":"142","prop":"color","v":"rgb(244, 72, 244)"},{"tag":"SPAN","cls":"dsp-swatch","id":"","text":"","prop":"backgroundColor","v":"rgb(244, 72, 244)"},{"tag":"SPAN","cls":"bl-sqn sqc","id":"","text":"149","prop":"color","v":"rgb(133, 212, 54)"},{"tag":"SPAN","cls":"dsp-swatch","id":"","text":"","prop":"backgroundColor","v":"rgb(133
+  [PASS] C41.3 Help's bug-report list (one filed from 149): EXPECTED grey numbers, no saved colour :: {"page":"help","scanned":82,"leaks":[],"count":0}
+  [RECORD] C41.3b Help's list words and numbers, read as Saber :: {"text":"HelpReport a problemSpotted something wrong, or something that could work better? Only the master admins see your report.CategorySchedule boardInputs & calendarQualsLeave WarWarnings & checksDisplay & layoutSpeed & loadingSomething elseWhat happenedSend reportBug reports1 report, newest first.149Schedule boardNEW6/12 01:33 · OspreyZQ41 the schedule view looks odd on my phone","numbers":[[
+  [PASS] C41.4 Edit Schedule (the sign-off boxes) : EXPECTED no saved colour :: {"page":"editsched","scanned":4639,"leaks":[],"count":0}
+  [RECORD] C41.5 a sign-off box pressed :: {"box":"CUR CK","selects":[{"id":"","opts":["— name —","Ace","Anvil","Basher","Blade","Bolt","Cinch","Cinder"]},{"id":"","opts":["— name —","Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge"]},{"id":"","opts":["— name —","Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge"]},{"id":"","opts":["— name —","Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge"]},{"id":"","opts":["— name —"
+  [PASS] C41.5b the sign-off pick open: EXPECTED no saved colour :: {"page":"editsched","scanned":4639,"leaks":[],"count":0}
+  [NOT WALKED] C41.5c the Signed line ("Hunter · 142") on a published day :: {"why":"a published day needs a full sign-off and a publish; not made in this world (Walker D set-ups only through the app's own controls and this chain was not reached); the four unsigned boxes were scanned (C41.4)"}
+  [PASS] C41.6 Admin -> Users (headings, rows): EXPECTED no saved colour :: {"page":"admin","scanned":5188,"leaks":[],"count":0}
+  [PASS] C41.6b Admin -> Users with a fold opened :: {"page":"admin","scanned":5188,"leaks":[],"count":0}
+  [PASS] C41.7 Admin -> Squadrons: EXPECTED no saved colour :: {"page":"admin","scanned":4661,"leaks":[],"count":0}
+  [PASS] C41.7b Admin -> Squadrons has no colour control (D3331 not built) :: {"ranges":0,"colourWordsOutsideTheList":[]}
+  [PASS] C41.8 the "142" Schedules list open: EXPECTED no saved colour :: {"page":"admin","scanned":4673,"leaks":[],"count":0}
+  [RECORD] C41.8b the Schedules list rows :: {"menu":[{"t":"142Your squadron","num":"rgb(241, 244, 247)"},{"t":"149Full access","num":"rgb(241, 244, 247)"}]}
+  [RECORD] C41.9a the Scheduler Board opened :: {"via":{"id":"","t":"Jul 13 · Today","title":"Open scheduler board"},"onBoard":true}
+  [PASS] C41.9 the board's bar and bell button: EXPECTED no saved colour :: {"page":"editsched","scanned":6302,"leaks":[],"count":0}
+  [RECORD] C41.10 Saber's bell read as Saber (a bug report rings him though 149 is off) :: {"show":[["142","on","rgb(59, 198, 232)"],["149","off","rgb(182, 192, 203)"]],"lines":[],"empty":true,"more":null}
+  signed in us 
+  [PASS] C41.11 Ranger's page and top bar: EXPECTED no saved colour :: {"page":"viewsched","scanned":2404,"leaks":[],"count":0}
+  [RECORD] C41.11b Ranger's bell read as Ranger (a member: the grey number) :: {"top":{"badge":"Ranger · Member","nav":[]},"bell":{"show":[],"lines":[],"empty":true,"more":null}}
+  signed in ad2 
+  [RECORD] C41.12 Hunter's bell: a fresh account-change line read as Hunter (his colours, not Saber's) :: {"bell":{"show":[["142","on","rgb(242, 140, 40)"],["149","on","rgb(212, 175, 55)"]],"lines":[{"w":"Hunter / Sun 6 Dec / Given Plan of 149: full access to 149 · Saber","num":null,"after":null,"unread":true,"dot":"rgb(59, 198, 232)"}],"empty":false,"more":null},"saberColours":["rgb(244, 72, 244)","rgb(133, 212, 54)"]}
+  signed in ad9 
+  [PASS] C41.13 Kestrel's one-squadron bell: EXPECTED no leading number, none of Saber's colours :: {"show":[],"lines":[{"w":"Hunter / Sun 6 Dec / Given Plan of 149 · Saber","num":null,"after":null,"unread":true,"dot":"rgb(59, 198, 232)"}],"empty":false,"more":null}
+  [PASS] C41.13b Kestrel's Admin page: EXPECTED no saved colour :: {"page":"admin","scanned":104,"leaks":[],"count":0}
+  [RECORD] C41.13c Kestrel's Admin list :: {"kcats":["UsersSign-in and roster›","SquadronsPlaces›","Squadron configDuty, day & wav","DataStorage & cleanup›"]}
+  [NOT WALKED] C41.14 a posting line (no home number) :: {"why":"the posting door lives on the Leave War / Edit Schedule drag sheet and was not built into this walk's set-up; no posting line made, none read"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d5-p: 14 PASS · 0 FAIL · 10 RECORD · 2 NOT WALKED

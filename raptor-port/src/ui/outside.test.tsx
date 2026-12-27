@@ -66,7 +66,7 @@ describe('a pop-up window closes on its surround only when the press began on th
     const windows: Array<[string, any]> = [
       ['doc', <DocConfirm who="Ranger" typeLabel="Downchit" onUpload={say('doc')} onNoDoc={() => {}} />],
       ['upchit', <UpchitConfirm who="Ranger" dateLabel="14 Jul" effects={{ plan: [], leftovers: [] }} onSave={() => {}} onCancel={say('upchit')} />],
-      ['oil', <OilConfirm who="Ranger" typeLabel="Duty" plan={[{ iso: '2026-07-18', amt: 1 }]} prev={{}} onSave={() => {}} onCancel={say('oil')} />],
+      ['oil', <OilConfirm who="Ranger" typeLabel="Duty" plan={[{ iso: '2026-07-18', amt: 1 }]} prev={{}} asked={{ kind: 'ask' }} again={() => ({ kind: 'ask' })} onSave={() => {}} onCancel={say('oil')} />],
       ['medclash', <MedClashConfirm who="Ranger" newType="Downchit" span="14 Jul" clashes={[]} aOrd={0} bOrd={0} onSave={() => {}} onCancel={say('medclash')} />],
     ]
     for (const [name, el] of windows) {

@@ -45,23 +45,17 @@
   touch-action: pan-y;
 }
 
-/* A SHEET RAISED ABOVE THE SCHEDULER'S MOVABLE WINDOWS (Sheet.tsx `raised` — the New-period sheet the Holidays list in
-   Days asks for, ui/warask.ts). Those windows sit at 410 / 411 (ui/scheduler/22-float-windows.css) and on a phone Days
-   fills the screen, so at this sheet's own layer (79 / 80) it would open unseen behind the window that asked for it.
-   480 / 481: above the windows and the scheduler's own modal (470) — it is the question now being asked.
-   (Kept HERE, inside the file's #page-leavewar wrapper: written after the wrapper's close it loses to the id-scoped
-   `.bidsheet` rule below and the sheet stays at 80 — seen in the first look, on a phone, where Days hid it whole.) */
-.sheetscrim.raised { z-index: 480; }
-.bidsheet.raised { z-index: 481; }
-
+/* OVER ANOTHER WINDOW it stands on a layer of its own: the app's one list writes it on the box and on the veil before it, one over what
+   it opened over (ui/layers.ts). The 79 and 80 here are its own where nothing older is up. */
 .bidsheet {
   position: fixed;
   z-index: 80;
   left: 50%;
   /* translateX(-50%) centres it; the --lw-dx/--lw-dy pair is the DRAG offset
      (owner, 28 Aug 26 — the panel is movable, Sheet.tsx:useSheetDrag). Both
-     default to 0, so an untouched panel opens exactly where it always did. */
-  transform: translateX(-50%) translate(var(--lw-dx, 0px), var(--lw-dy, 0px));
+     default to 0, so an untouched panel opens exactly where it always did.
+     --lw-warn is not his: how far the app has it down, below "Not saved" (D4437). */
+  transform: translateX(-50%) translate(var(--lw-dx, 0px), calc(var(--lw-dy, 0px) + var(--lw-warn, 0px)));
   bottom: 14px;
   width: min(560px, calc(100vw - 24px));
   background: var(--panel);
@@ -195,6 +189,20 @@
 .bidsheet-hd .x:hover {
   color: var(--ink-2);
 }
+
+/* D4271. The figure box's grey note, in the row flow. Already inside #page-leavewar. It hangs over nothing here, so it has no layer: with the figure
+   box's own (6, balances.css) it covered the ⋯ menu opened after it (e2e/leavewar-blocked.spec.ts) */
+.bidsheet .bp-err.bp-blocked.in-sheet {
+  position: static;
+  z-index: auto;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  line-height: 16px;
+}
+.bidsheet .bp-err.bp-blocked.in-sheet .bk-words { min-width: 0; overflow-wrap: anywhere; }
+.bidsheet .bp-err.bp-blocked.in-sheet .bk-rest { color: var(--ink-2); font-weight: 500; }
 
 .bidsheet-row {
   display: flex;
@@ -1164,7 +1172,9 @@
   .bidsheet .ev-tx .hol-name { white-space: normal; }
 }
 /* the note after a delete (fix 2): the app's bar with a button (`.secdef-snack`, as "Set as default"), one line on a
-   phone too — as wide as its words, never wider than the screen less its margins; drawn over the full-page window */
+   phone too — as wide as its words, never wider than the screen less its margins; drawn over the full-page window. It stands in the
+   app's one list, so its layer is given from there (ui/layers.ts) */
+.secdef-snack.sheet-part { z-index: 420; }
 .secdef-snack.ev-undo { flex-wrap: nowrap; gap: 14px; white-space: nowrap; width: max-content; max-width: calc(100vw - 32px); }
 /* a name too long for the note ends in "…", its Undo always whole (the Events walk's F2: it ran both off a phone's screen) */
 .secdef-snack.ev-undo .secdef-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -1432,9 +1442,12 @@
    over them, so the armed Delete keeps the height walked; and its `white-space: normal` weighed with `:where()`, so it
    still loses to the window rows' `nowrap` (`.bp-acts > .dchip`, `.dl-acts.bp-acts .dchip`) as it did outside the
    wrapper, the two halves still breaking at their own block spans */
-.bidsheet .dchip.del.armed { line-height: 1.15; }
+.bidsheet .dchip.del.armed, .bidsheet .dchip.del.held { line-height: 1.15; }
 :where(.bidsheet .dchip.del.armed) { white-space: normal; }
-.bidsheet .dchip.del.armed .del-l { display: block; }
+.bidsheet .dchip.del.armed .del-l, .bidsheet .dchip.del.held .del-l { display: block; }
+.bidsheet .dchip.del.held { display: grid; place-items: center; }
+.bidsheet .dchip.del.held > * { grid-area: 1 / 1; }
+.bidsheet .dchip.del.held .del-ghost { visibility: hidden; }
 
 /* the list's Delete keeps the one dashed Delete look (D332) — the grey list chip above would otherwise draw it solid */
 .bidsheet .dl-acts .dchip.del {
@@ -1950,8 +1963,7 @@
 .dec-ic { width: 14px; height: 14px; flex: none; margin-right: 5px; }
 .dec-ring { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bidsheet .dchip.dec.dec-off,
-.bidsheet .dl-acts .dchip.dec.dec-off,
-.appr-btns > .dec-off { color: #7d8794; border-color: var(--edge); }
+.bidsheet .dl-acts .dchip.dec.dec-off { color: #7d8794; border-color: var(--edge); }
 /* THE KEYBOARD ON A DECIDE BUTTON (his D842 "one ring, never two" — a picked answer with the keys on it shows ONE ring, a
    little thicker; D1646 / D1771 the app's cyan focus ring; D2881 the decided one's ring). The decided one: the same cyan
    ring in the same place, 3px with the keys on it, so the keys show and it is still one ring. Any other decide button —
@@ -1961,9 +1973,7 @@
 .bidsheet .dchip.dec:focus-visible,
 .appr-btns > .appr-ok:focus-visible,
 .appr-btns > .appr-no:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
-.bidsheet .dchip.dec.dec-ring:focus-visible,
-.appr-btns > .appr-ok.dec-ring:focus-visible,
-.appr-btns > .appr-no.dec-ring:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bidsheet .dchip.dec.dec-ring:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* on a phone the mark and the window's decide words a little smaller, as drawn (E3-*-phone: 12px, the words .9 of the
    row's), and the decide buttons' side padding 2px with no letter spacing (the four even columns kept — D1330), so
    "Approved" or "Refused" and its mark stand inside the edge down to 360 wide (his D1387, lesson 59) */
@@ -2114,14 +2124,27 @@
 .bidsheet .oil-picks { display: inline-flex; gap: 6px; }
 .bidsheet .oil-amount .oil-other { min-width: 0; }
 
-}
+/* ROUND 15, STEP 5 — THE NOTE ABOUT A REFUSED BID A LEAVE WOULD REPLACE (his D4185–D4116, D4118–D4120; the approved
+   drawing docs/mock/2026-12-15-lw-refused-note/).
+   · the note's own line, directly above the Duration row: the window's one amber line (`.note.warn`), a row of its own,
+     no room kept when it is absent (D4185);
+   · a Placed / Decided line starts with its leave as the grid's own box (D4113, D4114, D4119): the box sits on the words'
+     line — never a taller line because of it — and in the several-people window the man's name leads it (D4120);
+   · the refused bid's remark and files, read only, on one quiet line under its line (D4115): the words at the left in the
+     window's small grey, the paperclip with its count at the right, as wide as the Document button's short form under it. */
+/* (the note's lines are a whole number of pixels tall — 17, the window's notes' 16.675 rounded — so a window at its full
+   height, which scrolls its contents by the note's height to keep the leave buttons still, moves them by no part of a pixel) */
+.bidsheet .bp-refnote .note { line-height: 17px; }
+.bidsheet .bp-placed .bp-placedentry { display: contents; }
+/* the leave on a line of words: the grid's own box for that leave — its colours, a refused one's strike — drawn the size of
+   the words (11px bold in a 14px line, as the drawing's), never a cell-sized frame that would make the line taller */
+.bidsheet .bp-placed .bp-placedlead { white-space: nowrap; }
+.bidsheet .bp-placed .bp-placedline .leg-box { position: static; display: inline; width: auto; height: auto; border: 0; background: none; }
+.bidsheet .bp-placed .bp-placedline .leg-box .c { position: static; inset: auto; display: inline-block; overflow: visible; padding: 0 3px; border-radius: 3px; font-size: 11px; line-height: 14px; letter-spacing: normal; }
+.bidsheet .bp-placed .bp-placedwho { color: var(--ink-2); font-weight: 600; }
+.bidsheet .bp-placed .bp-refwords { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; font-size: 12.5px; color: var(--ink-3); }
+.bidsheet .bp-placed .bp-refwords-text { min-width: 0; overflow-wrap: anywhere; }
+.bidsheet .bp-placed .bp-refclip { flex: 0 0 auto; min-width: 94px; min-height: 30px; justify-content: center; }
+.bidsheet .bp-placed .bp-refclip span { font-weight: 600; }
 
-/* THE APP'S POP-UPS STAND ABOVE A RAISED WINDOW (the fresh read of his find of 2 Nov 26 — the document viewer's Close). A
-   blocking window opened while the person window or the Inputs "Calendar" is up is raised (480 / 481, above); the pop-ups a
-   window of it opens — the document viewer (460), the OIL question and its kin (470), "No document" (472) — were drawn UNDER
-   it, the viewer's Close landing on the veil, which closed the window behind and left the viewer up. While a raised window is
-   up they stand above it, in the same order among themselves. Here, OUTSIDE the page's wrapper: a pop-up lives on <body>.
-   Pinned: raisedpop-css.test.ts; walked: lw-nb-docclose.mjs R9. */
-body:has(.bidsheet.raised) .airpop { z-index: 482; }
-body:has(.bidsheet.raised) .airpop.upconf-pop { z-index: 483; }
-body:has(.bidsheet.raised) .airpop.docconf-pop { z-index: 484; }
+}

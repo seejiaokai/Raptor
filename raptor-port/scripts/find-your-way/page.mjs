@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* WRITES docs/find-your-way.md FROM THE ROUTES (his D4372, 23 Dec 26; [FIND-YOUR-WAY]) — routes.mjs beside this file is
+/* WRITES docs/find-your-way.md FROM THE ROUTES (his D4634, 27 Dec 26; [FIND-YOUR-WAY]) — routes.mjs beside this file is
    the one source; the page is never edited by hand, so the page and the check that presses the routes cannot disagree.
 
      node scripts/find-your-way/page.mjs           write the page
@@ -16,16 +16,16 @@ export const PAGE = fileURLToPath(new URL('../../docs/find-your-way.md', import.
 const HEAD = `# Find your way — where to click, by area
 
 **Written by a script from \`raptor-port/scripts/find-your-way/routes.mjs\` — never edit this page by hand.** Every route here
-is pressed on the built app, on a desktop and on a phone, by \`e2e/find-your-way.spec.ts\` on GitHub's run (D4372).
+is pressed on the built app, on a desktop and on a phone, by \`e2e/find-your-way.spec.ts\` on GitHub's run (D4634).
 
 **How to use it.** Find your area below and read only that part. Each route gives the presses in order and, in \`code\`, the
 control's own name for a script; what should show; and the trap, where there is one. The app's words for things:
 \`docs/word-list.md\`. Traps of scripts: \`docs/walk-scripts.md\`.
 
-**A walker does the plain-user round WITHOUT this page** (D4372): finding things as a person would is what that round
+**A walker does the plain-user round WITHOUT this page** (D4634): finding things as a person would is what that round
 tests. A place that was hard to find is a note in the walk's report, and a task missing here is named there too.
 
-**Built something people will set out to do?** Add its route in the same job, in \`routes.mjs\` (its head says how), then
+**Built something people will set out to do?** Add its route in the same job, before any walk of it (the agent's reading: before the walk is sized or, with no walk, before the report), in \`routes.mjs\` (its head says how), then
 \`node scripts/find-your-way/page.mjs\`. **A route went red?** Find out why first: correct it only if the change was meant;
 otherwise the app is what broke.
 

@@ -328,14 +328,90 @@ the step whose repaint woke it. A stateless revision check refuses a stale recor
 barrier from its undo's restore (`undoneSeq`). A step blocked by such a sticky barrier refuses ONCE, naming the step the
 next press takes, then is passed over — still guarding older steps (the plan's §11.5; on his look card). In one browser
 another person's change never reaches the list (it empties at every sign-in); the unit models are `timeline-cr.test.ts`.
+**One question decides whether an Undo or Redo may put leave back** (`state/undo-wire.ts leaveConflict`, 25 Dec 26): would it put on the same
+hours two entries of one man that the rules keep apart, and that stood together neither when he pressed nor now? What stood beside the step is
+kept with it in memory (`UndoEntry.beside`), read as he presses, as he undoes and as he redoes. An entry is known by its id or by when it was
+placed, the one coming back like the one there (`heldBids`, `heldInput`: one maker each), so a leave cut, moved or shared out since is known under its
+new id; a refusal by who made it and when. The question is asked of each pair, the entry coming back and the entry there: an ATT B beside a
+waiting bid is no answer for the ATT C it is made since, and only the entry coming back, standing beside the other now, may return to that half
+of the day, or to both where its hours cross noon. The newer entry stays and whoever made it is named (D148, D4093, D4510); a newer medical is named
+itself, whoever filed it, and leave no command of this session wrote names nobody. The man named is whoever put leave on those hours; where nobody has, whoever changed it last
+(`leaveWriter`); of a medical, its last writer. His day is read in the war of the squadron he is in that day, stored or on screen. Someone else's change to the step's own record is named first, save where a refused bid is one
+of the two. His own later step that holds the entry in the way is undone first; where it can never be undone, the older one is said once and passed
+over. Where another person's entry stands in the way too, that one is said, since his own can still go. Held by the tables
+(`state/undo-leave-table*.test.ts`), by one person's presses alone (`state/undo-leave-own-redo.test.ts`) and at random, the answer worked out apart from the app's ids (`state/undo-leave-random*.test.ts`).
 
-**And of the unit in view (multi-squadron batch 1, step 2, 18 Nov 26).** There is still ONE change stream and one
-timeline — never a stack per unit. The next step is chosen among his own entries that touched the unit in view
-(`undo/timeline.ts inUnitView`: an entry whose records name the unit in view — `storage/unitid.ts unitOf` of each
-change's id — or name no unit at all, a roster or an input change), so his Undo on 142's schedule never steps back what
-he did on 149's, and back on 149 that step is still his to undo. A step that touched two units is ONE step, taken from
-either. Redo is chosen the same way. Undo never changes the unit in view: a change to another unit's week is put back
-through the stash, as an off-week one is (`state/undo-wire.ts loadContext`). Pinned by `state/units-switch.test.ts`.
+**Undo and Redo reach only the squadron picked (his D2593, 24 Nov 26; D4248, D4249; whole since chat 596, 25 Dec 26).** There is ONE change
+stream and one timeline, never a list per squadron. A step belongs to the squadron he had PICKED when he made it (`UndoEntry.madeOn`), whatever
+its records name: an input, a sign-in, a right and "+ New squadron" as much as a week or a plan. His Undo or Redo takes only steps of the
+squadron picked now (`undo/timeline.ts inUnitView`), and, for the Leave War and the Tracker, only while that squadron's own is loaded
+(`stampHolds`). One exception: a step whose records name no squadron, made on a squadron he has since left, is his where he is, as the input
+itself is (D2621).
+
+**Changes to who may do what are undone on ONE squadron at a time, and a new change ends Redo on its squadron (his D4590, D4611, built 27 Dec
+26; the plan `docs/superpowers/plans/2026-12-26-undo-one-squadron-at-a-time.md`, whose section 16 wins).** Both are marked as a change is
+made, in one place (`undo/timeline.ts newChange`), so nothing is ever looked for on another squadron when he presses:
+1. **An access change** (a sign-in, its name, its role, the master mark, whether it is switched on; View or Plan; a squadron, its place; a place's
+   name or time zone; a man's callsign; and archiving, restoring, posting out or deleting a man with a sign-in, whatever it does to the sign-in, D4614) **ends the Undo and Redo of every access change he made on any OTHER squadron, for good**
+   (`UndoEntry.endedBy`). So the ones that can still be taken were always made on one squadron, and none can stand in the way of another.
+   What is one is read inside the records and never off the command (`state/access-change.ts`; `access-change.test.ts` classes every field, row and
+   door by hand). Looking at another squadron ends nothing.
+2. **Any new change of his** ends the Redo of everything he had undone on that squadron, without a word. One that wrote Tracker records alone ends
+   nothing (D349). Somebody else's change is judged as before (D148, above). A save that changes nothing as the app reads it is no change
+   (`asRead`) and makes no step.
+
+An ended change stays in the list: older steps on its records rest on it, and he is owed its note once, however often he had heard another refusal
+of it before. `nextStep` offers it while anything is left behind it; the last one left greys the arrow, which says the note. The words are all in
+`undo/notes.ts`, as he approved them (D4611, D4614; `superpowers/briefs/2026-12-27-undo-notes-words.md`; held whole, sentence by sentence, by
+`state/undo-access-words.test.ts`), made from what stands as they are said (`state/undo-ended.ts`): what the later change was, what his own thing is
+today, compared by what he reads on screen and never by a record's id, and the page to change it on, only where that page's own door, asked with
+nothing saved (its `ask`), would take it. None is changed or joined another way without him.
+
+- **May this step go, and if not what does he do?** is one question (`undo/timeline.ts refusalOf`), worked out at every press, for Undo and Redo
+  alike (D4551). Nothing of the answer is kept but that he was told it (`UndoEntry.told`).
+- **It is asked of the rules, then of the save gate itself, before anything moves:** the restore of that one step is run to the gate's last word and put
+  back whole (`gateSays`), so a refusal leaves his page, his squadron and what he typed as they were. Where it stops short of the gate (a week not
+  loaded) it is no answer: the press goes on and the write asks again. No rule of the gate is copied for Undo. Never asked while a page is drawn, nor
+  of a second step but the one a tail would name.
+- **The grey arrow** names the last squadron he changed that he can still pick for that step, in the role in force (`pickHint`): "Pick 149 to
+  undo your last change there.", "Pick 149 to redo what you undid there.", else "Nothing to undo." / "Nothing to redo.". Never for an ended change. A
+  reason of D350's, or of a step here that can never be taken, is said first.
+- **The tail** of anything said once ("Press Undo again for your older change: a day note.", D4611) is added only where the very next press takes that
+  change.
+- **"+ New squadron"** waits for every step of his made on that squadron (`state/undo-wire.ts workOn`), its Tracker's as `trackerWork` says. The
+  squadron named is the one the step in the way was made on (`inTheWay`), read off that step.
+- "Not saved" stops the Undo that removes a squadron, wherever it is pressed (D4249, D2825).
+- The Tracker's steps are in a list of their own (D349), kept for each squadron: its arrow says the same words by the same rule
+  (`ui/topstate.ts trackerWhy`), and work left on a new squadron's Tracker
+  stops the Undo that would remove it: "Undo your changes on 151’s Tracker first." while its own Undo can take it back (`undo-bridge.js trackerWaitsOn`), else
+  said once and passed over (a student added, a chart saved: `state/undo-wire.ts trackerWork`, that squadron's writes less its own Undo's; in doubt
+  it is work and the squadron stays). Once that work is taken off again the squadron's adding can be undone after all (`passedOver`).
+- On a screen that cannot hover, a grey arrow hears the tap and says its reason in a passing note (`ui/topbits.tsx PairButton`, `greyTap`; D4252).
+- Undo never changes the squadron picked.
+
+**Every refusal.** "Once": said, then passed over while it stands and offered again once it does not (`passedOver`). "Stands": said at every press.
+
+| What he did | What he sees | |
+|---|---|---|
+| an access change here, then one on another squadron | the ended note; in the member view "Switch back to the admin view to undo that." | once; the last one left, on the grey arrow |
+| "+ New squadron" here, then work there that is no access change | "Undo your changes on 151 first."; on its Tracker "…on 151’s Tracker first." | stands |
+| a step whose records an ended change, or one said once, still holds (a Quals tick before a callsign) | "A later change touches the same thing and can’t be undone."; a Redo: "An earlier undone change touches the same thing and can’t be redone." | once |
+| the same behind an archive, a delete, a restore, a posting or a person added | "A later change to a person (added, archived, restored or posted) touches the same thing…" | stands ([UNDO-LIST-MOVES-ON]) |
+| a callsign since taken | "Ranger is taken on the roster now, so this can’t be undone." ("…redone."): never "rename one of them first", whose rename is itself the next thing Undo takes, or ends this change (D4614) | stands (the same) |
+| a sign-in name since taken; a squadron's last admin | the app's own sentence | stands (the same) |
+| a squadron's move whose day has begun (`hooks.begunNote`) | "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."; its Redo, "The day for 142’s move to East base has already begun…" | once, for good |
+| a right its sign-in could no longer bear (`unbearable`) | "Something else changed this after your action…", or whoever did, named | once; named, it stands |
+| the day published since, the publish not undone | "A day on this week was published after that change — tap Unpublish on that day first…" | stands |
+| somebody else changed the same thing since | he is named (D148) | once |
+| only the save gate knows why | a day closed for bidding: said once, for good; of a person's record or a setting: once, asked again when one of those changes; else its words | as said |
+| a change on a week's saved copy, that week on screen | "…Open a different week first, then undo it." | stands |
+| adding, archiving, restoring, deleting, a posting (D350) | grey: "Adding, archiving or restoring a person… aren’t undone here…" | on the grey arrow |
+
+**The fallback, built and off (D4613):** `undo/timeline.ts FALLBACK`. Turned on, an access change ends itself as it is made: none is ever undone, every
+other Undo and Redo works as above, and the note is one sentence (`state/undo-access-fallback.test.ts`).
+
+Held by `state/undo-access-*.test.ts` (the random walk among them), `state/undo-redo-ends.test.ts`, `state/undo-empty-save*.test.ts`, the `state/msq-undo-*`
+files, `tracker/undo-grey-words.test.tsx` and `state/units-switch.test.ts`.
 
 **An input is ONE record — since the one-rule build (12 Oct 26, `[ALL-AVAIL-AS-MEMBER]`; owner D756, D759 reading 9;
 the plan `superpowers/plans/2026-10-11-one-rule-plan.md` §4.9, §4.11).** An input filed for several people was one
@@ -396,6 +472,12 @@ step** (the two final code reads, 29 Sep 26 — Fable F4, Astra F1): three of th
 holds (his roster record's `back`, a war day's list, the requests' `seenBy`), so each seen mark is carried onto every saved
 image of that record (`timeline.ts carrySeen` + the `seenOverlay` hook in `state/undo-wire.ts`) — an Undo or a Redo of
 that older step never brings the note, the notice or the bell back.
+**What a restore itself took away or put back** (U2L fix round 2, 30 Nov 26): inside the restore, just before its write,
+the timeline asks the `linesStood` hook which of the records it is about to write stand now, and hands the answer, with
+the changes it wrote (what the leave-out left out is not among them), to `reversed` as its third argument. The bell
+reads it (`state/undo-wire.ts` → `state/acctlines.ts linesMoved`): an Undo answers only a read line that very Undo took
+away, a Redo only one it put back — never a line already gone since an earlier Undo, nor one that stood all along because
+the restore left it out. A hook that is not wired hands `stood: null`, and every line of the step counts, as before.
 **Where an undo lands** (AM39b; `undo-wire.ts landingOf`): the page of the ACT, read from the step's own area, never from
 a consequence folded into it (Astra F2 — a weekend publish carries the war's OIL credit and must still land on Edit
 Schedule, the board on its day, the day read out of the week's sign-off record where that is what changed); an input's

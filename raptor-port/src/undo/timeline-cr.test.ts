@@ -183,7 +183,7 @@ describe('B6.7 (§11.5) — said once, then the next press moves on, and says so
     remote(s.store, { module: 'people' }, () => s.set('pA', { q: 'B' }), A('admin', 'hawk'))
     const r1 = globalUndo()
     expect(r1.ok).toBe(false)
-    expect(r1.reason).toMatch(/^Hawk changed this after your action — it can’t be undone now\. Press Undo again for: /)
+    expect(r1.reason).toMatch(/^Hawk changed this after your action — it can’t be undone now\. Press Undo again for your older change: /)
     expect(undoState().canUndo).toBe(true)
     const r2 = globalUndo()
     expect(r2.ok).toBe(true)                                // e1 taken
@@ -233,11 +233,11 @@ describe('§11.3 (Astra’s red team 2) — the restore rules are asked again IN
     registerUndoStore(s.store, ['settings']); setCutoverModules(['settings'])
     edit(s.store, { module: 'settings' }, () => s.set('x', { v: 2 }))
     let asked = 0
-    setUndoHooks({ currentActor: () => BOSS, restoreRefusal: () => (++asked >= 2 ? 'Hex is taken on the roster now — rename one of them first.' : null) })
+    setUndoHooks({ currentActor: () => BOSS, restoreRefusal: () => (++asked >= 2 ? 'Hex is taken on the roster now, so this can’t be undone.' : null) })
     const r = globalUndo()
     expect(asked).toBe(2)
     expect(r.ok).toBe(false)
-    expect(r.reason).toBe('Hex is taken on the roster now — rename one of them first.')
+    expect(r.reason).toBe('Hex is taken on the roster now, so this can’t be undone.')
     expect(s.get('x')).toEqual({ v: 2 })
     expect(_timelineEntries()[0].undone).toBe(false)
   })

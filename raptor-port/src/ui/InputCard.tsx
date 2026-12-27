@@ -45,7 +45,7 @@ export function InputCard({ id, facts, when, late, oil, tid, row, onOpen, onDoc,
   /** the LATE tag's note; '' where it is not late (inputcard-model.ts lateNoteOf) */
   late: string
   /** the "OIL?" tag's note — nobody has answered its OIL question, and this reader may; '' or absent: no tag
-   *  (ui/inputedit.tsx oilSignNote) */
+   *  (ui/inputedit.tsx oilSignWords) */
   oil?: string
   /** the prefix of its test ids — 'idy' on the opened day, 'inl' on the list */
   tid: string

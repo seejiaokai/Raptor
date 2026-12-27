@@ -35,10 +35,13 @@ export const PROBE = async ({ spill, keep }) => {
     return a
   }
   const isPos = e => axesOf(e) !== ''
-  /* the box a sticky part sticks in: its nearest ancestor that clips or scrolls, else the page */
+  /* the box a sticky part sticks in: its nearest ancestor that scrolls (or hides, which makes a scroll box all the same),
+     else the page. Never one that only CLIPS (`overflow: clip`): that is no scroll box, and a sticky part inside it sticks
+     to the page (S2's step U6, Pass C2 — the Admin card clips for its round edge and the rows of Admin → Users stick to the
+     window through it; counted as their box, the sweep found them pinning nothing and never probed them) */
   function stickyBox(e) {
     for (let x = e.parentElement; x && x !== document.body && x !== document.documentElement; x = x.parentElement) {
-      const c = css(x); if (/(auto|scroll|hidden|clip)/.test(c.overflowX + c.overflowY)) return x
+      const c = css(x); if (/(auto|scroll|hidden)/.test(c.overflowX + c.overflowY)) return x
     }
     return document.documentElement
   }
@@ -75,9 +78,10 @@ export const PROBE = async ({ spill, keep }) => {
   const pinnedOf = e => { for (let x = e; x && x !== document.documentElement; x = x.parentElement) if (isPos(x)) return x; return null }
   const opOf = e => { let o = 1; for (let x = e; x; x = x.parentElement) { const c = css(x); o *= +c.opacity; if (c.visibility === 'hidden' || c.display === 'none') return 0 } return o }
   const alpha = e => { const c = css(e); if (c.backgroundImage && c.backgroundImage !== 'none') return 1; const m = c.backgroundColor.match(/[\d.]+/g); return !m ? 0 : m.length >= 4 ? +m[3] : 1 }
+  /* (the same: a box that only clips is no scroller — U6 Pass C2) */
   const scrollerOf = e => {
     for (let x = e.parentElement; x && x !== document.body && x !== document.documentElement; x = x.parentElement) {
-      const c = css(x); if (/(auto|scroll|hidden|clip)/.test(c.overflowX + c.overflowY)) return x
+      const c = css(x); if (/(auto|scroll|hidden)/.test(c.overflowX + c.overflowY)) return x
     }
     return document.documentElement
   }

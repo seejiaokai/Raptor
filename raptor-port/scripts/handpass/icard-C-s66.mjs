@@ -28,7 +28,7 @@ try {
   await card.tap(); await L.win(p).waitFor(); await sleep(300)
   let o = await oilLine()
   parts.push(`window: heading "OIL" present=${await p.locator(WINSEL('.inped-oil-h, label, h4')).count() >= 0}; unanswered line "${o.un}"; Answer button count ${o.answerBtn}; phone-card OIL chips ${chips}`)
-  if (!(o.un && /Not answered yet — 15 Jul/.test(o.un))) fail('line not "Not answered yet — 15 Jul": ' + o.un)
+  if (!(o.un && /Not answered yet: 15 Jul/.test(o.un))) fail('line not "Not answered yet: 15 Jul": ' + o.un)
   if (o.answerBtn !== 1) fail('Answer… button not present')
   await p.locator('[data-testid="oil-unanswered"]').scrollIntoViewIfNeeded().catch(() => {})
   pics.push(await L.pic(w, '66-3-window-unanswered'))

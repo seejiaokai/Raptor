@@ -58,6 +58,7 @@ function put(parent: Element, tag: string, at: At, o: { id?: string; cls?: strin
   const el = document.createElement(tag), [, , w, h] = at, [hw, hh] = o.holds || [w, h], s = new Scroller(() => [Math.max(0, hw - w), Math.max(0, hh - h)])
   if (o.id) el.id = o.id
   if (o.cls) el.className = o.cls
+  if (o.cls?.startsWith('chgwin')) el.dataset.standIn = ''   // drawn by hand to be measured, no window behind it (testing/escape-checker.ts)
   if (o.look) looks.set(el, o.look)
   if (o.zoom) zooms.set(el, o.zoom)
   if (o.holds) scrollers.set(el, s)

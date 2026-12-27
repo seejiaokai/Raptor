@@ -1,0 +1,62 @@
+// @vitest-environment jsdom
+/* zz-opus-1 — the fresh Opus reader's proof: rejudge5 §33's harm comes back through the Plan holder's OTHER row (his
+   home's folded group), the one U3 adds. Same man, same acts as §33's case; only which of his two rows was pressed. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, third, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, saveAccess, levelIn } from '../state/accounts'
+import { unitsLoad, todayIso } from '../state/units'
+import { pickSquadron } from '../state/pick'
+import { globalUndo } from '../undo/timeline'
+import { notify } from '../state/store'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function Live() { useVersion(); return <UsersPanel shown /> }
+
+async function setUp(where: 'people' | 'fold') {
+  signInAs('saber')
+  await act(async () => { await pickSquadron('u149') })
+  expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: Saber gives Mako Plan of 149').toBeNull(); reload()
+  const page = render(<Live />)
+  const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+  const click = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
+  const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+  if (where === 'fold') {
+    await click(`[data-testid="acc-folds"] [data-fold="${third.u150}"]`)
+    await click(`[data-testid="acc-folds"] .acc-list[data-unit="${third.u150}"] .acc-row[data-person="${PID.mako}"] .acc-tap`)
+  } else {
+    await click(`[data-testid="acc-groups"] .acc-row[data-person="${PID.mako}"] .acc-tap`)
+  }
+  expect($('.acc-edit')?.getAttribute('data-short'), 'premise: his short row').toBe('1')
+  /* pick View, to LOWER his Plan (rejudge5 §33's set-up, word for word) */
+  const n = $('[data-testid="acc-sq"] .acc-sq-n[data-unit="u149"]')!
+  await act(async () => { fireEvent.click((n.nextElementSibling as HTMLElement).querySelector('[data-line="view"]')!) })
+  expect($('.acc-edit')?.getAttribute('data-unsaved'), 'premise: View picked, not saved').toBe('true')
+  /* put away by his own search, then his own Undo takes the Plan away */
+  await find('zzzz')
+  expect($('.acc-edit'), 'premise: put away').toBeNull()
+  await act(async () => { expect(globalUndo().ok).toBe(true); reload(); notify() })
+  expect(levelIn(ACCT.mako, 'u149', todayIso()), 'premise: Mako holds nothing of 149').toBeNull()
+  /* brought back by the search cleared */
+  await find('')
+  if (where === 'fold' && !$(`[data-testid="acc-folds"] .acc-list[data-unit="${third.u150}"]`))
+    await click(`[data-testid="acc-folds"] [data-fold="${third.u150}"]`)
+  const reopened = !!$('.acc-edit')
+  if ($('#accEdSave')) await click('#accEdSave')
+  reload()
+  return { reopened, after: levelIn(ACCT.mako, 'u149', todayIso()) }
+}
+
+describe('zz-opus-1 — a Plan holder\'s short row put away, his Plan taken: brought back it is closed, whichever of his two rows was pressed', () => {
+  it('control (rejudge5 §33): pressed on People — brought back closed, nothing given', async () => {
+    expect(await setUp('people')).toEqual({ reopened: false, after: null })
+  })
+  it('pressed under his home\'s group (150) — must be the same: brought back closed, nothing given', async () => {
+    expect(await setUp('fold')).toEqual({ reopened: false, after: null })
+  })
+})

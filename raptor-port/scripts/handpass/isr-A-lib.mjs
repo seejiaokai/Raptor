@@ -1,6 +1,6 @@
 // Inputs seen-again recheck, walker A (3 Nov 26) — shared setup, copied from inputs-small-fixes-walk.mjs.
 // Writes go through the app controls; the probe bridge (window.INPUTS / PEOPLE / DAYS) is only READ.
-import { chromium } from '@playwright/test'
+import { chromium, webkit } from '@playwright/test'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,7 +12,9 @@ export const URL = process.env.LOOK_URL || 'http://localhost:4241/'
 export const clean = () => { rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true }) }
 if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true })
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
-export const browser = await chromium.launch(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {})
+/* ISR_ENGINE=webkit (chat 256): the same walk in WebKit, his iPhone's engine — for a script that uses no Chrome-only
+   session (no CDP touch); unset, Chromium as always */
+export const browser = process.env.ISR_ENGINE === 'webkit' ? await webkit.launch() : await chromium.launch(existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {})
 export const results = [], errs = []
 export const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 export const SIZES = { desktop: [{ viewport: { width: 1440, height: 900 } }, false], phone: [{ viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true }, true] }

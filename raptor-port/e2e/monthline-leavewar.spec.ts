@@ -77,6 +77,19 @@ async function toMonth(page: Page, m: number) {
   await page.mouse.move(2, 2)
 }
 
+/* WITH APRIL IN VIEW, NO MONTH IS LEFT TO COME OR GO (24 Dec 26). The grid draws and drops the months off the screen one at
+   a time, each when the browser is next idle (up to half a second), and holds every date on the screen still while it does
+   (Matrix.tsx, the fill engine) — so gridAtRest, which watches one date there, cannot tell. A test that reads every date
+   twice then met January in one read and not in the other: on a phone it was dropped in between, on a desktop drawn. A
+   phone ends with March to July, and February if it was drawn already; a desktop with the whole year. */
+async function aprilMonthsDrawn(page: Page) {
+  const heads = '.mx-wrap > table.mx .mxhead th', day = (d: string) => page.locator(`${heads}.day[data-d="${d}"]`)
+  if (!isPhone()) return expect(page.locator(`${heads}.lwph`), 'the whole year is drawn').toHaveCount(0, { timeout: 20000 })
+  await expect(day('2026-07-31'), 'three months ahead are drawn').toHaveCount(1, { timeout: 20000 })
+  await expect(day('2026-03-01'), 'the month before is drawn').toHaveCount(1, { timeout: 20000 })
+  await expect(day('2026-01-31'), 'January, too far back, is dropped').toHaveCount(0, { timeout: 20000 })
+}
+
 /* every line runs from the date row's top to the grid's foot, as it stands now */
 async function whole(page: Page, what: string) {
   const b = await page.evaluate(() => {
@@ -180,6 +193,18 @@ test('where the months not drawn yet begin there is one line, where the next mon
   for (const [i, x] of [...at.heads, at.join].entries()) expect(Math.abs(lines[i]! - x)).toBeLessThanOrEqual(1)
 })
 
+test('a line standing past the end of the grid adds nothing to how far it scrolls (D3024, D672)', async ({ page }) => {
+  /* as one does for a moment each time the grid is drawn narrower: the lines are placed after the months (Matrix.tsx placeMonthLines) */
+  await toMonth(page, 12)
+  const w = await page.evaluate(() => {
+    const wrap = document.querySelector<HTMLElement>('.mx-wrap')!, line = document.querySelector<HTMLElement>('[data-testid="month-lines"] > :last-child')!
+    const before = wrap.scrollWidth
+    line.style.transform = `translateX(${before + 500}px)`
+    return { before, after: wrap.scrollWidth }
+  })
+  expect(w.after).toBe(w.before)
+})
+
 test('the line adds nothing to a day box and never shows on a pinned column (D3024, D1518)', async ({ page }) => {
   await toMonth(page, 4)
   await expect(page.locator('[data-testid="month-lines"]')).toHaveCount(1)
@@ -193,6 +218,7 @@ test('the line adds nothing to a day box and never shows on a pinned column (D30
     const wrap = document.querySelector<HTMLElement>('.mx-wrap')!, th = document.querySelector(`[data-testid="head-${d}"]`)!
     wrap.scrollLeft += th.getBoundingClientRect().left - wrap.getBoundingClientRect().left - 60
   }, iso(4))
+  await aprilMonthsDrawn(page)
   await gridAtRest(page, iso(4))
   const names = await page.evaluate(() => {
     const w = document.querySelector('.mx-wrap')!.getBoundingClientRect(), bar = document.querySelector('[data-testid="sticky-head"]')!.getBoundingClientRect()

@@ -5,14 +5,13 @@
    (part 1) or is built (part 2). A failure here is therefore good news and never a test to mend: take the line off the list
    in the same change, then this test with it. The document check (scripts/docsize.mjs) fails a line whose test is gone.
    The line `borrowed-man` is held by ui/msq-fix-w4f2-drag-day.test.tsx. */
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'fs'
 import { join, resolve } from 'path'
 import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
-import { INPUTS, leadOf } from '../engine/inputs'
-import { switchUnit, writeInputsBatch } from './store'
-import { homeOn, todayIso } from './units'
-import { globalUndo, undoState } from '../undo/timeline'
+import { $, app, doing, goAdmin, guardTeardown, press, typeIn } from '../test-support/msq-guard-testkit'
+import { switchUnit } from './store'
+import { homeOn, moveUnit, placeById, places, todayIso } from './units'
 import { pickRoster } from '../ui/peoplepick-model'
 import { chooseBackend } from '../storage/boot'
 import { MemoryBackend } from '../storage/memory'
@@ -80,20 +79,22 @@ describe('part 1: what nobody can do today', () => {
 })
 
 describe('part 2: what he has ruled that is not built yet', () => {
-  /* undo-inputs. His rule: Undo reaches only the squadron in view (D2593, D4248, D4252). Inputs do not keep to it yet. */
-  describe('undo-inputs', () => {
+  /* undo-boxes. His rule: a box, form or window left open over his own Undo shows what the thing went back to, and an undone value never
+     returns at the next Save (D4360). Only an input's window follows yet. A place's row on Admin → Squadrons stands for the rest. */
+  describe('undo-boxes', () => {
     useMsqWorld()
-    it('an input changed on 142 is still offered to Undo with 149 in view, and taken back', () => {
-      signInAs('saber')
-      switchUnit('u142')
-      const his = INPUTS.find((x: any) => String(leadOf(x)) === PID.ranger && (!Array.isArray(x.people) || x.people.length === 1)) as any
-      expect(his, 'Ranger (142\'s member) has an input of his own in the demo').toBeTruthy()
-      const before = his.remarks
-      expect(writeInputsBatch(() => { his.remarks = 'changed on 142' })).toBeTruthy()
-      switchUnit('u149')
-      expect(undoState().canUndo, 'the arrow is lit').toBe(true)
-      expect(globalUndo().ok).toBe(true)
-      expect((INPUTS.find((x: any) => x.iid === his.iid) as any).remarks).toBe(before)
+    afterEach(guardTeardown)
+    it('a place renamed, its row opened again, the rename undone, a new time zone saved: the undone name is saved again', async () => {
+      await app('saber'); await goAdmin('Squadrons')
+      await doing(() => { expect(moveUnit('u142', { name: 'North', tz: 'Asia/Singapore' })).toMatchObject({ ok: true }) })
+      const id = places().find(p => p.name === 'North')!.id
+      const open = () => press($(`#sqPlaces [data-place="${id}"] .acc-tap`), 'the place')
+      await open(); await typeIn('#plName', 'South'); await press($('#plSave'), 'Save')
+      await open(); await typeIn('#plTz', 'Australia/Darwin')
+      await press($('#undoBtn'), 'Undo')
+      expect(placeById(id), 'the rename is undone').toMatchObject({ name: 'North', tz: 'Asia/Singapore' })
+      await press($('#plSave'), 'Save')
+      expect(placeById(id)).toMatchObject({ name: 'South', tz: 'Australia/Darwin' })
     })
   })
 })

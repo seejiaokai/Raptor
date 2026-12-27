@@ -1,0 +1,24 @@
+// @vitest-environment jsdom
+/* PROOF 1 (fresh Opus reader of U5): Admin → Squadrons' "149 · Home base · N people" is, by the contract
+   (docs/ui-contracts.md, Admin → Squadrons: "the count Users' "People · N" reads, ui/userslist-model.ts") and by
+   ui/squadrons-model.ts's own head ("so the two never disagree"), the very count Admin → Users' "People · N" shows.
+   Since U5's Pass C (D3081) People leaves out the men under Outgoing and Incoming; Squadrons still counts them. */
+import { it, expect } from 'vitest'
+import { withThird, signInAs } from '../test-support/msq-world'
+import { usersView, NO_FILTER } from './usersfilter-model'
+import { accountsLoad } from '../state/accounts'
+import { unitsLoad, todayIso } from '../state/units'
+import { postOut } from '../leavewar/sync'
+import { notify } from '../state/store'
+import { squadronRows } from './squadrons-model'
+
+withThird()
+
+it('Kestrel posts Raven out from 4 Jan: Admin → Users reads "People · 9" while Admin → Squadrons still reads "10 people" for 149', () => {
+  signInAs('kestrel')
+  expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven out overseas from 4 Jan').toBe(true)
+  unitsLoad(); accountsLoad(); signInAs('kestrel'); notify()
+  const users = usersView('u149', todayIso(), '', NO_FILTER).people
+  const sq = squadronRows(todayIso()).find(r => r.id === 'u149')!.sub
+  expect(sq).toBe(`Home base · ${users} people`)
+})

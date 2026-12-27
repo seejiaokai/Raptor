@@ -1,0 +1,18 @@
+// w2-p2 v1 - phone Inputs as a member: press Filters, Show every input, Clear filters; prove what each opens, then filter (F12/A34 phone)
+import { mk, done, closeAll, say, shot, signIn, signOut, go, sleep, J, vis, hit, press, noteNow } from './w2-lib.mjs'
+say('w2-p2 v1')
+const s = await mk({ phone: true })
+await signIn(s, 'us')
+await go(s, 'inputs'); await sleep(1200)
+await hit(s, '#inListBtn', 800)
+await shot(s, 'p2-0-list')
+const cl = () => s.page.evaluate(() => [...document.querySelectorAll('#page-inputs button, #page-inputs select, #page-inputs input, .floatwin button, .floatwin select, .floatwin input, [role=dialog] button, [role=dialog] select, [role=dialog] input')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 }).map(e => e.tagName[0] + '#' + (e.id || '') + '|' + (e.textContent || e.value || e.placeholder || '').trim().replace(/\s+/g, ' ').slice(0, 30)).join(' ; '))
+say('LIST CTLS', await cl())
+say('LIST TEXT', await s.page.evaluate(() => document.querySelector('#page-inputs').innerText.replace(/\s+/g, ' ').slice(0, 600)))
+// press Filters
+const f = await press(s, '#inFiltersBtn', 'p2-1-filters', 900); say('pics', J(f))
+say('AFTER FILTERS: panels', await s.page.evaluate(() => [...document.querySelectorAll('[class*=filt],[id*=ilt],.floatwin,[role=dialog],.sheet,.popover')].filter(e => e.getBoundingClientRect().width > 1).map(e => e.tagName + '#' + e.id + '.' + (e.className + '').slice(0, 30) + '|' + e.innerText.replace(/\s+/g, ' ').slice(0, 250)).join(' || ')))
+say('CTLS NOW', await cl())
+say('selects', J(await s.page.evaluate(() => ['inFPerson', 'inFType', 'inFSearch'].map(id => { const e = document.getElementById(id); if (!e) return id + ':none'; const r = e.getBoundingClientRect(); return id + ':' + Math.round(r.width) + 'x' + Math.round(r.height) + '@' + Math.round(r.left) + ',' + Math.round(r.top) }))))
+await shot(s, 'p2-2-settled')
+await done(s); await closeAll()

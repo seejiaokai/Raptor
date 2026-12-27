@@ -1,0 +1,71 @@
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+[33m(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vite.config.ts:2:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/timed-sequencer.ts:10:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/shard-plan.ts:12:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+  - ESM syntax in a file loaded as CommonJS (src/testing/unit-times.ts:4:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+ RUN  v4.1.10 C:/Users/User/projects/Raptor/.claude/worktrees/elegant-mendel-77ccc9/raptor-port
+
+ ❯ |raptor| src/state/zz-fable-4.test.ts (6 tests | 2 failed) 1150ms
+     × SANS today (it runs; his Plan stays), then the sheet changed to Overseas Sqn: saved, he is archived, 149 told "… posted out overseas · Saber" 159ms
+     × …and changed to Delete: saved, he is deleted, 149 told "… deleted · Saber" 168ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/state/zz-fable-4.test.ts > fable 4 — a posting that ran SANS, changed to Overseas Sqn / Delete on the same date > SANS today (it runs; his Plan stays), then the sheet changed to Overseas Sqn: saved, he is archived, 149 told "… posted out overseas · Saber"
+AssertionError: the change to Overseas Sqn is not refused: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/state/zz-fable-4.test.ts:66:102
+     64|     expect(sq(), 'a SANS posting: no line').toEqual([])
+     65|     on(15, 9, 30)
+     66|     expect(postOut(PID.hunter, todayIso(), 'overseas'), 'the change to…
+       |                                                                                                      ^
+     67|     reload()
+     68|     expect((PEOPLE as any)[PID.hunter].archived, 'the posting ran').to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |raptor| src/state/zz-fable-4.test.ts > fable 4 — a posting that ran SANS, changed to Overseas Sqn / Delete on the same date > …and changed to Delete: saved, he is deleted, 149 told "… deleted · Saber"
+AssertionError: the change to Delete is not refused: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/state/zz-fable-4.test.ts:75:94
+     73|     expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+     74|     on(15, 9, 30)
+     75|     expect(postOut(PID.hunter, todayIso(), 'delete'), 'the change to D…
+       |                                                                                              ^
+     76|     expect((PEOPLE as any)[PID.hunter].deleted, 'the posting ran').toB…
+     77|     expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: delet…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  00:33:38
+   Duration  6.23s (transform 3.80s, setup 110ms, import 4.06s, tests 1.15s, environment 686ms)
+

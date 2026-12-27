@@ -1,0 +1,94 @@
+{
+  "heading": "Admin → Users: 4 new questions",
+  "sub": "From 3 Dec 26. **70–73** are new, about the jumps and the page's counts, planned but not built yet. **62–69** are answered — listed at the foot. Tap a picture to see all of it. Reply with the numbers and your choice, e.g. \"70 A, 72 B\", or \"all as recommended\".",
+  "foot": "Numbers carry on from the last questions page (cards up to 61), which belongs to your other account.",
+  "cards": [
+    {
+      "n": 73,
+      "kind": "the jumps, planned",
+      "short": "What should a screen reader call the list under Users?",
+      "rec": "Recommended: \"In Users\".",
+      "title": "What should a screen reader call the list under \"Users\"?",
+      "when": "An admin who uses a screen reader (it reads the screen aloud) moves down Admin's left column on his PC. Rare — only someone who uses one.",
+      "example": "Hunter (admin of 142) has his PC's screen reader on. He is on Admin → Squadrons and moves to the list under Users.",
+      "seen": "As planned he would hear \"On this page, list, 4 items\" — but the page open is Squadrons, not Users. (You ruled that the list stays under Users on every Admin page.) On Users itself the name was true; it is untrue only on the other three Admin pages.",
+      "pics": [
+        { "file": "c73-squadrons-d.png", "cap": "Your PC. Admin → Squadrons open. The list under Users (ringed) — People 59, Outgoing 1, Incoming 1, From other squadrons 1 — is not about the page beside it. (Squadrons still reads \"10 people\" for 149 today; see 72.)" }
+      ],
+      "a": "\"In Users\". He hears: \"In Users, list, 4 items\", then \"People, 59\", \"Outgoing, 1\"…",
+      "b": "\"Jump to a part of Users\". He hears: \"Jump to a part of Users, list, 4 items\", then the same four.",
+      "meanwhile": "Until you choose: built as A."
+    },
+    {
+      "n": 72,
+      "kind": "Admin → Users as built today",
+      "short": "Should another squadron's heading count a man who has not joined yet?",
+      "rec": "Recommended: no — \"9 people\", and his row says \"posting in 14 Dec\".",
+      "title": "On Admin → Users, should another squadron's heading count a man who has not joined yet?",
+      "when": "An admin looks at the foot of his Admin → Users, where the other squadrons are folded, while another squadron has a man posting in — for the days or weeks between his post-in being entered and the date itself.",
+      "example": "Hunter (admin of 142) opens 142's Admin → Users on 3 Dec. Heron (WSO) joins 149 on 14 Dec. You ruled that Admin → Squadrons counts 149 as 9 people until 14 Dec (being built now; it still shows 10 today).",
+      "seen": "Today, at the foot of the page: \"149 · 10 people\". Opened, it lists 10 names, Heron among them, with nothing saying he joins on 14 Dec. On 149's own page Heron already stands under Incoming with \"posting in 14 Dec\".",
+      "pics": [
+        { "file": "c72-a-d.png", "cap": "A, your PC: \"149 · 9 people\" (ringed). The 1 above counts the man from another squadron who can view 142." },
+        { "file": "c72-a-open-d.png", "cap": "A, opened: all ten names still listed; Heron's row (ringed) says \"posting in 14 Dec\", as on 149's own page." },
+        { "file": "c72-b-d.png", "cap": "B, as built: \"149 · 10 people\" (ringed)." },
+        { "file": "c72-b-open-d.png", "cap": "B, opened: ten names; Heron's row (ringed) looks like the other nine." }
+      ],
+      "a": "\"149 · 9 people\", as Admin → Squadrons will say, and Heron's row says \"posting in 14 Dec\", as on 149's own page. All ten are still listed, so he can still be given access ahead.",
+      "b": "As built — \"10 people\", Heron's row unmarked. Until 14 Dec the two Admin pages give different counts for 149.",
+      "meanwhile": "Until you choose: left as built, B."
+    },
+    {
+      "n": 71,
+      "kind": "Admin → Users as built today",
+      "short": "When People has nobody in it, do its two column heads stay?",
+      "rec": "Recommended: they stay, with no gap under them.",
+      "title": "When People has nobody in it, do its two column heads stay?",
+      "when": "An admin opens Admin → Users while every one of his squadron's own men has a posting date coming. Rare.",
+      "example": "Mako (admin of 150, and its only man) has a posting-out date of 4 Jan. He opens 150's Admin → Users.",
+      "seen": "\"People · 0\". The line \"Nobody matches.\" under it goes, as you ruled. The two column heads, SIGN-IN and ROSTER, still stand under it, with no row beneath. Just below, under Outgoing, is Mako's own row with its two dots.",
+      "pics": [
+        { "file": "c71-keep-d.png", "cap": "A, your PC: \"People · 0\" and its two heads (ringed), with nothing under them taking any space. Mako's row under Outgoing sits just below, its two dots under those heads." },
+        { "file": "c71-gone-d.png", "cap": "B, your PC: \"People · 0\" alone (ringed)." },
+        { "file": "c71-keep-p.png", "cap": "A, your phone." },
+        { "file": "c71-gone-p.png", "cap": "B, your phone, from the same place on the page: a line shorter." }
+      ],
+      "a": "Keep the two heads, with no gap under them. Here they sit just above Mako's row, so they name his two dots. (On a normal day People has dozens of rows between the heads and Outgoing, so Outgoing's dots are far from their heads anyway.) Nothing else on the page moves.",
+      "b": "The heads go too. \"People · 0\" stands alone, a line shorter, and the dots below have no heads on the page.",
+      "meanwhile": "Until you choose: built as A."
+    },
+    {
+      "n": 70,
+      "kind": "the jumps, planned",
+      "short": "On an iPhone zoomed in, the four jump buttons do not fit one row.",
+      "rec": "Recommended: two rows of two, all in sight.",
+      "title": "On an iPhone zoomed in, how should the jump buttons fit?",
+      "when": "An admin who has made Safari's pages bigger on his iPhone (the \"aA\" button, 150% or more) opens Admin → Users. Every visit, for as long as he keeps that zoom. Few people zoom this far.",
+      "example": "Hunter (admin of 142) keeps Safari's page zoom at 150% and opens 142's Admin → Users on his iPhone.",
+      "seen": "As planned: under the search, four jump buttons — People, Outgoing, Incoming, Others. At normal size they share the row with their counts. At 125% the counts no longer fit, so they leave the buttons (the group headings still show them), and the four words fit. At 150% the four words no longer fit: \"Others\" runs past the right edge. At 200% it is worse — \"Incoming\" is cut in half and \"Others\" cannot be seen at all. A real iPhone draws wider letters than the browser these pictures were taken in, so on your phone all of this starts a little sooner.",
+      "notes": ["At 200% the list of people under the buttons is already hard to read today — each callsign breaks a few letters to a line. That is a separate fault, not this card."],
+      "pics": [
+        { "file": "c70-over-z150.png", "cap": "As planned, your phone at 150%: \"Others\" (ringed row) runs past the right edge." },
+        { "file": "c70-over-z200.png", "cap": "As planned, at 200%: \"Incoming\" is cut in half; \"Others\" cannot be seen." },
+        { "file": "c70-wrap-z150.png", "cap": "A, at 150%: two rows of two (ringed), all four in sight, and the counts fit again — People 59, Outgoing 1, Incoming 1, Others 1." },
+        { "file": "c70-wrap-z200.png", "cap": "A, at 200%: two rows of two, all four in sight." },
+        { "file": "c70-slide-z150.png", "cap": "B, at 150%: one row that slides sideways (ringed). \"Incoming\" fades at the edge; \"Others\" is reached by sliding the row with a finger." },
+        { "file": "c70-slide-z200.png", "cap": "B, at 200%: only \"People\" and part of \"Outgoing\" are in sight." }
+      ],
+      "a": "Two rows of two — every jump in sight, one tap away; the counts come back wherever they fit (at 150% they do). It costs one more row: at 150%, the part that stays at the top while he scrolls takes 31% of the screen instead of 25% (at 200%, 41% instead of 33%). On a real iPhone at 200% \"Outgoing\" may not fit half a row; the buttons would then stand one to a row, about half the screen.",
+      "b": "One row that slides sideways — it keeps one row, but the jumps that do not fit are out of sight until he slides.",
+      "after": "Shorter words (\"Out\", \"In\") were tried: they fit at 150%, but at 200% they still run past the edge, and \"In\" is too small a button to tap.",
+      "meanwhile": "Until you choose: built as A."
+    }
+  ],
+  "answered": [
+    { "n": 69, "q": "Does the list under Users stay when another Admin page is open?", "ans": "As recommended: it stays under Users on every Admin page." },
+    { "n": 68, "q": "Which jump is lit at the end of the page?", "ans": "As recommended: over the last screenful it steps on to Outgoing, then Incoming, then From other squadrons." },
+    { "n": 67, "q": "On a desktop, keep the search in reach while he scrolls?", "ans": "As recommended: the search, Filter and \"+ Add a person\" stay under the top bar." },
+    { "n": 66, "q": "A Save that quietly undoes another admin's change", "ans": "As recommended: that Save stops too, with the same note." },
+    { "n": 65, "q": "What should Admin → Squadrons count?", "ans": "As recommended: the people who are the squadron's today — 149 reads 9, Heron added on 14 Dec." },
+    { "n": 64, "q": "The line under Plan", "ans": "A: \"Full access to 149, every page, except making its admins, changing their sign-ins or who has Plan.\"" },
+    { "n": 63, "q": "What People shows when it is empty and nothing is searched", "ans": "As recommended: no line under it — \"People · 0\" says it." },
+    { "n": 62, "q": "After a search is cleared, bring his open row back into view?", "ans": "As recommended: the page scrolls to his open row." }
+  ]
+}

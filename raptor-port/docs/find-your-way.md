@@ -1,16 +1,16 @@
 # Find your way — where to click, by area
 
 **Written by a script from `raptor-port/scripts/find-your-way/routes.mjs` — never edit this page by hand.** Every route here
-is pressed on the built app, on a desktop and on a phone, by `e2e/find-your-way.spec.ts` on GitHub's run (D4372).
+is pressed on the built app, on a desktop and on a phone, by `e2e/find-your-way.spec.ts` on GitHub's run (D4634).
 
 **How to use it.** Find your area below and read only that part. Each route gives the presses in order and, in `code`, the
 control's own name for a script; what should show; and the trap, where there is one. The app's words for things:
 `docs/word-list.md`. Traps of scripts: `docs/walk-scripts.md`.
 
-**A walker does the plain-user round WITHOUT this page** (D4372): finding things as a person would is what that round
+**A walker does the plain-user round WITHOUT this page** (D4634): finding things as a person would is what that round
 tests. A place that was hard to find is a note in the walk's report, and a task missing here is named there too.
 
-**Built something people will set out to do?** Add its route in the same job, in `routes.mjs` (its head says how), then
+**Built something people will set out to do?** Add its route in the same job, before any walk of it (the agent's reading: before the walk is sized or, with no walk, before the report), in `routes.mjs` (its head says how), then
 `node scripts/find-your-way/page.mjs`. **A route went red?** Find out why first: correct it only if the change was meant;
 otherwise the app is what broke.
 
@@ -40,6 +40,22 @@ From **the sign-in card**. Route `sign-in`.
 **Shows:** View-only Sched, with the week on it — `#vWeek .day`
 
 **Trap:** The two demo sign-ins, an admin and a member, are in `raptor-port/CLAUDE.md` §Build & verify. Never print them on a picture or in a report.
+
+### See another squadron's schedule, or go back to your own
+
+From **Edit Schedule**, as an admin. Route `pick-squadron`.
+
+1. *desktop:* Press the squadron's number at the top left (**142 ▾**) — `#sqnMenuBtn`
+2. *desktop:* Press the other squadron (here **149**) — `#sqnMenu .sqm-row:has-text("149")`
+1. *phone:* Press **☰** — `#burger`
+2. *phone:* Press the squadron's number beside the app's mark — `#drawerSqnBtn`
+3. *phone:* Press the other squadron (here **149**), then close the menu — `#drawerSqnList .sqm-row:has-text("149")`
+
+**Shows:** That squadron's number at the top left, and every page now its own — `#sqnMenuBtn`
+
+**On a phone:** That squadron's number in the menu, and every page now its own — `#drawerSqnBtn`
+
+**Trap:** Only squadrons you may see are listed; with one, the number does not open. Undo and Redo reach only the squadron on screen. The changes you see and make are that squadron's alone.
 
 ### See the app as a member does, while signed in as an admin
 
@@ -368,6 +384,21 @@ From **Leave War**, as an admin. Route `place-leave`.
 
 **Trap:** Pressing the kind of leave files it at once: there is no Save. For an admin **Auto-approve** starts on, so it goes in approved. A kind that wants a document asks first. A member can bid only on his own row, on days that are open for bidding and not over; an admin can use any day.
 
+### Post a person out
+
+From **Leave War**, as an admin. Route `post-out`.
+
+1. Press the month — `[data-testid="month-DEC"]`
+2. Press the day he leaves on his row (here Cinder, 16 Dec) — `[data-testid="cell-ammo-2026-12-16"]`
+3. Press the **⋯** in the window's corner — `[aria-label="More"]`
+4. Press **Post out** — `[data-testid="bid-postout"]`
+5. Choose where he goes (here **Overseas Sqn**) — `[data-testid="po-overseas"]`
+6. Check **PO from**, then press **Post out** — `[data-testid="po-confirm"]`
+
+**Shows:** **PO** on the day — `[data-testid="cell-ammo-2026-12-16"]`
+
+**Trap:** The date is his first day away, not his last day here.
+
 ### Approve leave that is waiting
 
 From **Leave War**, as an admin. Route `approve-leave`.
@@ -375,9 +406,9 @@ From **Leave War**, as an admin. Route `approve-leave`.
 1. Press **Approvals** — `[data-testid="lw-tab-approvals"]`
 2. Press **Approve** on the person's line (here Static's) — `[data-testid="appr-line-wolf"] [data-testid="appr-approve"]`
 
-**Shows:** The button lit and reading **Approved**, the line staying where it was — `[data-testid="appr-line-wolf"] [data-testid="appr-approve"][aria-pressed="true"]`
+**Shows:** His line leaves the list, the lines below move up, and a short note at the foot reads **Approved Static's LL · Thu 8 Jan** — `[data-testid="appr-note-words"]`
 
-**Trap:** The page lists the leave period chosen in **VIEW**. Leave waiting in another period is only counted, at the top.
+**Trap:** The list shows only leave still waiting. A wrong press is taken back with **Undo** on that note, which goes after a few seconds, or with the top bar's **Undo** arrow. The page lists the leave period chosen in **VIEW**; leave waiting in another period is only counted, at the top.
 
 ### Refuse leave that is waiting
 
@@ -386,9 +417,9 @@ From **Leave War**, as an admin. Route `refuse-leave`.
 1. Press **Approvals** — `[data-testid="lw-tab-approvals"]`
 2. Press **Refuse** on the person's line (here Drifter's) — `[data-testid="appr-line-slipway"] [data-testid="appr-refuse"]`
 
-**Shows:** The button lit and reading **Refused** — `[data-testid="appr-line-slipway"] [data-testid="appr-refuse"][aria-pressed="true"]`
+**Shows:** His line leaves the list, the lines below move up, and a short note at the foot reads **Refused Drifter's OIL (AM) · Tue 10 Feb** — `[data-testid="appr-note-words"]`
 
-**Trap:** Pressing the lit button again puts the leave back to waiting.
+**Trap:** To put the leave back to waiting, press **Undo** on that note, which goes after a few seconds, or the top bar's **Undo** arrow.
 
 ### See or change everyone's leave balances
 
@@ -467,15 +498,60 @@ From **Quals**, as an admin. Route `change-cat`.
 From **Admin**, as an admin. Route `add-person`.
 
 1. *phone:* Press **Users** (a desktop opens on it) — `.adm-cat:has-text("Users")`
-2. Under ADD A PERSON, below the list of people, type the **Callsign/Name** — `#accAddCs`
-3. Type the **Initials** — `#accAddIni`
-4. Choose **Pilot**, **WSO** or **Personnel** — `#accAddSeat`
-5. Choose the **CAT** — `#accAddCat`
-6. Press **Add person** — `#accAdd`
+2. Press **+ Add a person** at the top of the page — `#accAddOpen`
+3. Under ADD A PERSON, type the **Callsign/Name** — `#accAddCs`
+4. Type the **Initials** — `#accAddIni`
+5. Choose **Pilot**, **WSO** or **Personnel** — `#accAddSeat`
+6. Choose the **CAT** — `#accAddCat`
+7. Press **Add person** — `#accAdd`
 
 **Shows:** His row in PEOPLE — `#accList .acc-row`
 
-**Trap:** **+ Add person** on Quals only brings you here. Leave the sign-in empty if he won't use the app.
+**Trap:** The form stays open, empty, for the next person: **Cancel** closes it. **+ Add person** on Quals brings you here with the form already open. Leave the sign-in empty if he won't use the app.
+
+### Give a person View or Plan of another squadron, or end it
+
+From **Admin**, as an admin. Route `squadron-access`.
+
+1. *phone:* Press **Users** (a desktop opens on it) — `.adm-cat:has-text("Users")`
+2. Type his callsign in the search — `#accFind`
+3. Press his row — `#page-admin .acc-row .acc-tap:has-text("Ranger")`
+4. On the other squadron's line press **View** or **Plan** (**None** ends it) — `[aria-label="Access to 149"] [data-line="view"]`
+5. Press **Save** — `#accEdSave`
+6. Press his row again to see it — `#page-admin .acc-row .acc-tap:has-text("Ranger")`
+
+**Shows:** The choice you made is the lit one — `[aria-label="Access to 149"] [data-line="view"][aria-pressed="true"]`
+
+**Trap:** The closed row does not say it. **View** reads the schedule and changes nothing; **Plan** works there as its admin does. A person with no sign-in cannot be given either.
+
+### Add a squadron
+
+From **Admin**, as an admin. Route `add-squadron`.
+
+1. Press **Squadrons** — `.adm-cat:has-text("Squadrons")`
+2. Press **+ New squadron** under the list — `#sqNew`
+3. Type its number — `#sqNewNum`
+4. Choose its **Place** (**+ New place…** adds one, with its time) — `#sqNewPlace`
+5. Choose its **First admin** — `#sqNewAdmin`
+6. Press **Save** — `#sqNewSave`
+
+**Shows:** Its row in the list — `#sqList .acc-row[data-unit]`
+
+**Trap:** Only a master admin sees **+ New squadron**.
+
+### Change a squadron's place, and so its time
+
+From **Admin**, as an admin. Route `move-squadron`.
+
+1. Press **Squadrons** — `.adm-cat:has-text("Squadrons")`
+2. Press the squadron — `#sqList .acc-tap:has-text("142")`
+3. Choose its **Place** (here **+ New place…**) — `#sqPlace`
+4. For a new place, type its name — `#sqPlaceName`
+5. Press **Save** — `#sqMoveSave`
+
+**Shows:** The place under PLACES — `#sqPlaces .acc-row`
+
+**Trap:** The new place applies from tomorrow, so the squadron's own row still reads the old one today.
 
 ### Change one of the rules the checks use
 

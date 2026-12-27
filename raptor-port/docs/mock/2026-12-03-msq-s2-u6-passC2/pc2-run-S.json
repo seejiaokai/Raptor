@@ -1,0 +1,96 @@
+{
+ "phone": {
+  "engine": "webkit",
+  "phone": true,
+  "flick": {
+   "how": "the browser's own smooth scroll (WebKit takes no outside gesture)",
+   "frames": 21,
+   "ms": 399,
+   "scrolls": 11,
+   "gapsOver25ms": 5,
+   "litSequence": [
+    "people",
+    "others"
+   ],
+   "litWentBack": false,
+   "endY": 2848
+  },
+  "jump": {
+   "frames": 24,
+   "ms": 218,
+   "scrolls": 13,
+   "movingFrames": 13,
+   "gapsOver25ms": 2,
+   "litFromMs": 17,
+   "heldEveryFrameAfter": true,
+   "lits": [
+    "people",
+    "others"
+   ]
+  },
+  "errors": []
+ },
+ "pc": {
+  "engine": "chromium",
+  "phone": false,
+  "flick": {
+   "how": "the mouse wheel through Chrome's own input, a 100px notch a frame",
+   "frames": 110,
+   "ms": 1832,
+   "scrolls": 33,
+   "gapsOver25ms": 0,
+   "litSequence": [
+    "people",
+    "outgoing",
+    "others"
+   ],
+   "litWentBack": false,
+   "endY": 3229
+  },
+  "jump": {
+   "frames": 74,
+   "ms": 1066,
+   "scrolls": 63,
+   "movingFrames": 63,
+   "gapsOver25ms": 0,
+   "litFromMs": 25,
+   "heldEveryFrameAfter": true,
+   "lits": [
+    "others"
+   ]
+  },
+  "errors": []
+ },
+ "pc200": {
+  "engine": "chromium",
+  "phone": true,
+  "flick": {
+   "how": "the mouse wheel through Chrome's own input, a 100px notch a frame",
+   "frames": 119,
+   "ms": 1982,
+   "scrolls": 36,
+   "gapsOver25ms": 0,
+   "litSequence": [
+    "people",
+    "outgoing",
+    "incoming",
+    "others"
+   ],
+   "litWentBack": false,
+   "endY": 3599
+  },
+  "jump": {
+   "frames": 101,
+   "ms": 1517,
+   "scrolls": 90,
+   "movingFrames": 89,
+   "gapsOver25ms": 0,
+   "litFromMs": 15,
+   "heldEveryFrameAfter": true,
+   "lits": [
+    "others"
+   ]
+  },
+  "errors": []
+ }
+}

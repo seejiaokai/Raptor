@@ -1,0 +1,15 @@
+a283-c-draw v4 · lot draw · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\draw · 2026-12-05T03:19:51.372Z
+  signed in ad2 
+  signed in ad2 
+  signed in ad9 
+  [PASS] draw e11b-d-chosen: the PLANNED BY box chosen reads "Hunter · 142" (the build's own words, signed for real) :: {"day":"0","offered":["— name —","Kestrel","Hunter · 142","Saber · 142"],"picked":"— name —","head":null,"chose":true,"oilListOpened":false,"closedBox":{"v":"Hunter · 142","cls":"sgn on sch"}}
+  signed in ad9 
+  [PASS] draw m6-p-plannedby-chosen: the PLANNED BY box chosen reads "Hunter · 142" (the build's own words, signed for real) :: {"day":"0","offered":["— name —","Kestrel","Hunter · 142","Saber · 142"],"picked":"— name —","head":null,"chose":true,"oilListOpened":false,"closedBox":{"v":"Hunter · 142","cls":"sgn on sch"}}
+  signed in ad 
+  [PASS] draw t4-desk-edit-drawn: 149's Monday published; its Signed line names "Saber · 142" :: {"signed":[["cur","Kestrel",true],["sked","Kestrel",true],["plan","Saber · 142",true],["appr","Kestrel",true]],"line":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDSaber · 142APPROVEDKestrel"],"at":{"line":{"x":21,"y":285,"w":550,"h":27},"names":[{"t":"CUR CKKestrel","x":154,"y":290,"w":78,"h":14},{"t":"SKED CKKestrel","x":242,"y":290,"w":84,"h":14},{"t":"PLANNEDSaber · 142","x":336,"y":290,"w":10
+  signed in ad 
+  [PASS] draw t2-phone-view-drawn: 149's Monday published; its Signed line names "Saber · 142" :: {"signed":[["cur","Kestrel",true],["sked","Kestrel",true],["plan","Saber · 142",true],["appr","Kestrel",true]],"line":["SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDSaber · 142APPROVEDKestrel"],"at":{"line":{"x":1,"y":210,"w":376,"h":27},"names":[{"t":"CUR CKKestrel","x":128,"y":215,"w":37,"h":14},{"t":"SKED CKKestrel","x":172,"y":215,"w":37,"h":14},{"t":"PLANNEDSaber · 142","x":216,"y":215,"w":58,
+  [RECORD] the build's cuts and their places :: {"e8-d-badge-r":{"x":1064,"y":0,"width":466,"height":74},"e8b-d-badge-149":{"x":966,"y":0,"width":564,"height":74},"e8-p-menu-r":{"x":2,"y":174,"width":335,"height":96},"e11b-d-chosen":{"x":0,"y":309,"width":706,"height":67},"m6-p-plannedby-chosen":{"x":0,"y":210,"width":402,"height":168},"t4-desk-edit-drawn":[20,212,572,318],"t2-phone-view-drawn":[0,120,402,250]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+draw: 5 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

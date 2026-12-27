@@ -608,7 +608,7 @@ describe('oilPendingFor — the bell\'s derived scan', () => {
     expect(oilPendingFor('bane')).toEqual([])
     setRole('admin')
     setDayEvent('2026-07-15', 0, 'PH')                  // the retro case — the whole feature
-    expect(oilPendingFor('bane')).toEqual([{ iid: r.iid, iso: '2026-07-15' }])
+    expect(oilPendingFor('bane')).toEqual([{ iid: r.iid, iso: '2026-07-15', days: ['2026-07-15'] }])
     r.oil = { '2026-07-15': 0 }                          // an explicit No IS an answer
     expect(oilPendingFor('bane')).toEqual([])
   })

@@ -1,0 +1,104 @@
+[
+ {
+  "surface": "users142-top",
+  "dir": "out",
+  "when": "mid-pinch",
+  "leaks": [],
+  "parts": 2
+ },
+ {
+  "surface": "users142-top",
+  "dir": "out",
+  "when": "after the lift",
+  "leaks": [],
+  "parts": 2
+ },
+ {
+  "surface": "users142-top",
+  "dir": "in",
+  "when": "mid-pinch",
+  "leaks": [],
+  "parts": 2
+ },
+ {
+  "surface": "users142-top",
+  "dir": "in",
+  "when": "after the lift",
+  "leaks": [],
+  "parts": 2
+ },
+ {
+  "surface": "users142-top",
+  "when": "page errors",
+  "errors": [],
+  "leaks": []
+ },
+ {
+  "surface": "users142-mid",
+  "dir": "out",
+  "when": "mid-pinch",
+  "leaks": [],
+  "parts": 2
+ },
+ {
+  "surface": "users142-mid",
+  "dir": "out",
+  "when": "after the lift",
+  "leaks": [],
+  "parts": 2
+ },
+ {
+  "surface": "users142-mid",
+  "dir": "in",
+  "when": "mid-pinch",
+  "leaks": [],
+  "parts": 2
+ },
+ {
+  "surface": "users142-mid",
+  "dir": "in",
+  "when": "after the lift",
+  "leaks": [],
+  "parts": 2
+ },
+ {
+  "surface": "users142-mid",
+  "when": "page errors",
+  "errors": [],
+  "leaks": []
+ },
+ {
+  "surface": "users142-filter",
+  "dir": "out",
+  "when": "mid-pinch",
+  "leaks": [],
+  "parts": 3
+ },
+ {
+  "surface": "users142-filter",
+  "dir": "out",
+  "when": "after the lift",
+  "leaks": [],
+  "parts": 3
+ },
+ {
+  "surface": "users142-filter",
+  "dir": "in",
+  "when": "mid-pinch",
+  "leaks": [],
+  "parts": 3
+ },
+ {
+  "surface": "users142-filter",
+  "dir": "in",
+  "when": "after the lift",
+  "leaks": [],
+  "parts": 3
+ },
+ {
+  "surface": "users142-filter",
+  "when": "page errors",
+  "errors": [],
+  "leaks": []
+ }
+]

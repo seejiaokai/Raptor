@@ -1,0 +1,32 @@
+a283-c-bell v3 · lot bell · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\bell · 2026-12-05T03:09:17.905Z
+  signed in ad 
+  [PASS] world laid (this build): 150 in Saber's Schedules menu :: {"menu":["142","149","150"]}
+  signed in us 
+  signed in us9 
+  signed in newbie@mail (no app or access card seen)
+  signed in ad 
+  signed in ad9 
+  fileInput: person not offered bane
+  signed in ad2 
+  [RECORD] the lines made — what each door said :: {"kv":["Saved"],"kp":["Saved"],"k150":[],"iR":false,"h142":["Saved"],"fR":[],"fO":[],"req":"Waiting for an adminNewbieInitialsNBSeatWSOCATOCURequest sentAn admin approvesYou're on the scheduleSign outSigned in as newbie@mail","apv":["Newbie added — newbie@mail can sign in now"],"gM":["Merlin can sign in now"],"undo":{"title":"Undo — giving a sign-in","disabled":false},"redo":{"title":"Redo — givin
+  signed in merlin@mail 
+  [PASS] W33 A-S38: after Give sign-in, Undo and Redo, Merlin's bell holds ONE "Made an admin" line (no fresh line for the Redo) :: {"lines":[["Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel",true],["Hunter / Sat 5 Dec / Plan of 149 ended · Kestrel",true],["Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel",true]],"undo":{"title":"Undo — giving a sign-in","disabled":false},"redo":{"title":"Redo — giving a sign-in","disabled":false}}
+  signed in us9 
+  [PASS] W33 A-S38: Osprey's line reads "Made an admin of 149 · Kestrel" :: {"line":"Osprey / Sat 5 Dec / Made an admin of 149 · Kestrel","all":["Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel","Hunter / Sat 5 Dec / Plan of 149 ended · Kestrel","Osprey / Sat 5 Dec / Made an admin of 149 · Kestrel"]}
+  signed in us 
+  [RECORD] W33 A-S38 RECORD: Ranger's (a member with View of 149 and 150) bell — Show row, numbers and their colours :: {"show":[],"showRow":false,"lines":[{"words":"Ranger / <day> / Given View of 150 · Saber","num":null,"after":null,"col":false,"unread":true},{"words":"Ranger / <day> / Given View of 149 · Saber","num":null,"after":null,"col":false,"unread":true}]}
+  [PASS] W33 A-S38: a member's number, where one stands, keeps its grey (not a squadron's colour) :: {"nums":[]}
+  signed in ad 
+  [PASS] W33 A-S37 (d) three on: every squadron line numbered; 142 orange, 149 gold, 150 the approved blue :: {"show":[{"t":"142","on":true,"color":"rgb(242, 140, 40)","bg":"rgba(242, 140, 40, 0.16)","border":"rgba(242, 140, 40, 0.6)"},{"t":"149","on":true,"color":"rgb(212, 175, 55)","bg":"rgba(212, 175, 55, 0.16)","border":"rgba(212, 175, 55, 0.6)"},{"t":"150","on":true,"color":"rgb(59, 130, 246)","bg":"rgba(59, 130, 246, 0.16)","border":"rgba(59, 130, 246, 0.6)"}],"nums":[["142","rgb(242, 140, 40)","Kes
+  [PASS] W33 A-S37 (d) two on (150 off): numbers still shown on the lines; the off button plain grey :: {"show":[{"t":"142","on":true,"color":"rgb(242, 140, 40)","bg":"rgba(242, 140, 40, 0.16)","border":"rgba(242, 140, 40, 0.6)"},{"t":"149","on":true,"color":"rgb(212, 175, 55)","bg":"rgba(212, 175, 55, 0.16)","border":"rgba(212, 175, 55, 0.6)"},{"t":"150","on":false,"color":"rgb(182, 192, 203)","bg":"rgb(26, 31, 38)","border":"rgb(42, 49, 58)"}],"nums":[["142","rgb(242, 140, 40)"],["149","rgb(212, 1
+  [PASS] W33 A-S37 (d) one on (142 alone): no line wears a number; the one on button the app's light blue (rgb(59, 198, 232)); the two off buttons plain grey :: {"show":[{"t":"142","on":true,"color":"rgb(59, 198, 232)","bg":"rgba(59, 198, 232, 0.16)","border":"rgba(59, 198, 232, 0.6)"},{"t":"149","on":false,"color":"rgb(182, 192, 203)","bg":"rgb(26, 31, 38)","border":"rgb(42, 49, 58)"},{"t":"150","on":false,"color":"rgb(182, 192, 203)","bg":"rgb(26, 31, 38)","border":"rgb(42, 49, 58)"}],"nums":[null]}
+  [NOT WALKED] W33 A-S38 (d) RECORD: any posting line on Saber's bell, and whether a home number follows its name :: {"why":"no posting line on this bell; the posting door (the Leave War's posting sheet) was not driven in this walk"}
+  signed in ad 
+  [PASS] W33 A-S37 (p) three on: every squadron line numbered; 142 orange, 149 gold, 150 the approved blue :: {"show":[{"t":"142","on":true,"color":"rgb(242, 140, 40)","bg":"rgba(242, 140, 40, 0.16)","border":"rgba(242, 140, 40, 0.6)"},{"t":"149","on":true,"color":"rgb(212, 175, 55)","bg":"rgba(212, 175, 55, 0.16)","border":"rgba(212, 175, 55, 0.6)"},{"t":"150","on":true,"color":"rgb(59, 130, 246)","bg":"rgba(59, 130, 246, 0.16)","border":"rgba(59, 130, 246, 0.6)"}],"nums":[["142","rgb(242, 140, 40)","Kes
+  [PASS] W33 A-S37 (p) two on (150 off): numbers still shown on the lines; the off button plain grey :: {"show":[{"t":"142","on":true,"color":"rgb(242, 140, 40)","bg":"rgba(242, 140, 40, 0.16)","border":"rgba(242, 140, 40, 0.6)"},{"t":"149","on":true,"color":"rgb(212, 175, 55)","bg":"rgba(212, 175, 55, 0.16)","border":"rgba(212, 175, 55, 0.6)"},{"t":"150","on":false,"color":"rgb(182, 192, 203)","bg":"rgb(26, 31, 38)","border":"rgb(42, 49, 58)"}],"nums":[["142","rgb(242, 140, 40)"],["149","rgb(212, 1
+  [PASS] W33 A-S37 (p) one on (142 alone): no line wears a number; the one on button the app's light blue (rgb(59, 198, 232)); the two off buttons plain grey :: {"show":[{"t":"142","on":true,"color":"rgb(59, 198, 232)","bg":"rgba(59, 198, 232, 0.16)","border":"rgba(59, 198, 232, 0.6)"},{"t":"149","on":false,"color":"rgb(182, 192, 203)","bg":"rgb(26, 31, 38)","border":"rgb(42, 49, 58)"},{"t":"150","on":false,"color":"rgb(182, 192, 203)","bg":"rgb(26, 31, 38)","border":"rgb(42, 49, 58)"}],"nums":[null]}
+  [NOT WALKED] W33 A-S38 (p) RECORD: any posting line on Saber's bell, and whether a home number follows its name :: {"why":"no posting line on this bell; the posting door (the Leave War's posting sheet) was not driven in this walk"}
+  [NOT WALKED] W33 A-S38 a "moved to" line :: {"why":"no move control reached by the app's own doors (Transfer to Sqn not built; a posting \"To squadron\" not driven) — A-S38 names this NOT WALKED"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+bell: 11 PASS · 0 FAIL · 2 RECORD · 3 NOT WALKED

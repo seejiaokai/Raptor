@@ -70,7 +70,7 @@ const top = async (page, { origin }) => stage(page, origin)
 /* the drawing's list scrolled 230 inside the page */
 const scrolled = async (page, { origin }) => { const w = await stage(page, origin); if (w) return w; await setList(page, 230); await sleep(300) }
 /* the drawing's own pick: at 230, the first line wholly in view (60px clear of the headings and the foot) with no new dot,
-   approved by the mouse at its own point, then its dates; Back */
+   approved by the mouse at its own point, then the next pending request's dates; Back */
 async function decideAndOpen(page, origin) {
   const w = await stage(page, origin); if (w) return w
   await setList(page, 230); await sleep(300)
@@ -80,12 +80,15 @@ async function decideAndOpen(page, origin) {
     const under = document.querySelector(`${AP} .appr-cols`).getBoundingClientRect().bottom
     const inView = ls.filter(l => { const r = l.getBoundingClientRect(); return r.top > under + 60 && r.bottom < box.bottom - 60 })
     const plain = inView.find(l => !l.querySelector('.appr-dot:not(.none)')) || inView[0]
-    if (plain) plain.setAttribute('data-zz-target', '1')
-    return !!plain
+    if (!plain || !ls[ls.indexOf(plain) + 1]) return false
+    plain.setAttribute('data-zz-decided', '1')
+    ls[ls.indexOf(plain) + 1].setAttribute('data-zz-target', '1')
+    return true
   }, [AP, SC])
   if (!ok) return 'no line wholly in view at 230'
   const at = async sel => { const r = await page.evaluate(s => { const b = document.querySelector(s).getBoundingClientRect(); return { x: b.left + Math.min(b.width / 2, 30), y: b.top + b.height / 2 } }, sel); await page.mouse.click(r.x, r.y) }
-  await at('[data-zz-target] [data-testid="appr-approve"]'); await sleep(600)
+  await at('[data-zz-decided] [data-testid="appr-approve"]'); await sleep(600)
+  if (await page.locator('[data-zz-decided]').count()) return 'approved request still on the list'
   await at('[data-zz-target] [data-testid="appr-dates"]'); await sleep(1200)
   if (!(await page.locator(q('appr-slim')).count())) return 'no "Back to Approvals" bar after the dates were pressed'
   return null
@@ -110,9 +113,9 @@ const lineParts = [
   P('line', 'a request\'s line, the first in the list', `${AP} [data-testid^="appr-line-"]`, `${AP} [data-testid^="appr-line-"]`, ['place', 'size'], { rel: 'box' }),
   P('approve', 'its Approve', `${AP} [data-testid^="appr-line-"] [data-testid="appr-approve"]`, `${AP} [data-testid^="appr-line-"] [data-testid="appr-approve"]`, ['place', 'size', 'fill', 'colour'], { rel: 'line' }),
 ]
-const litParts = [
-  P('lit', 'the approved line, still lit', '[data-zz-target]', '[data-zz-target]', ['place', 'size'], { rel: 'box' }),
-  P('lit-button', 'its lit "Approved"', '[data-zz-target] [data-testid="appr-approve"]', '[data-zz-target] [data-testid="appr-approve"]', ['place', 'size', 'fill', 'text'], { rel: 'lit' }),
+const nextParts = [
+  P('next', 'next pending request in the vacated place', '[data-zz-target]', '[data-zz-target]', ['place', 'size'], { rel: 'box' }),
+  P('next-button', 'its Approve', '[data-zz-target] [data-testid="appr-approve"]', '[data-zz-target] [data-testid="appr-approve"]', ['place', 'size'], { rel: 'next' }),
 ]
 const slimParts = [
   P('slim', 'the slim "Back to Approvals" bar', q('appr-slim'), q('appr-slim'), ['place', 'size', 'fill', 'edge']),
@@ -128,8 +131,8 @@ export default {
   states: [
     { id: 'desk-top', title: 'Picture 2 — the page fitted to the screen, the list at its top', drawing: { script: S, shot: 'desk-after-top' }, reach: top, parts: [...pageParts, ...lineParts] },
     { id: 'desk-scrolled', title: 'Picture 1 — the list scrolled 230 inside the page, the window still', drawing: { script: S, shot: 'desk-after-scrolled' }, reach: scrolled, parts: [...pageParts, ...lineParts] },
-    { id: 'desk-slim', title: 'Picture 3, left — the grid after the approved request\'s dates, the slim bar', drawing: { script: S, shot: 'desk-after-grid-slimbar' }, reach: slim, parts: slimParts },
-    { id: 'desk-back', title: 'Picture 3, right — Back: the same place in the list, the approved line lit', drawing: { script: S, shot: 'desk-after-back' }, reach: back, parts: [...pageParts, ...litParts] },
+    { id: 'desk-slim', title: 'Picture 3, left — the grid after the next pending request\'s dates, the slim bar', drawing: { script: S, shot: 'desk-after-grid-slimbar' }, reach: slim, parts: slimParts },
+    { id: 'desk-back', title: 'Picture 3, right — Back: the same place in the list, the next request in place', drawing: { script: S, shot: 'desk-after-back' }, reach: back, parts: [...pageParts, ...nextParts] },
     { id: 'desk-short', title: 'Picture 4 — a short list (March): the card still reaches the screen\'s foot', drawing: { script: S, shot: 'desk-after-short' }, reach: short, parts: [...pageParts, ...lineParts] },
   ],
   accepted: [],

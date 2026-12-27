@@ -33,8 +33,9 @@ const $ = (s: string) => document.querySelector(s) as HTMLElement | null
 const tid = (t: string) => $(`[data-testid="${t}"]`)
 const text = (t: string) => (tid(t)?.textContent || '').replace(/\s+/g, ' ').trim()
 const tab = async (shift = false) => { await act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: shift, bubbles: true, cancelable: true })) }) }
+const put = () => ({ kind: 'ask', plan: [{ iso: '2026-07-18', amt: 0.5 }] })
 const sheet = (over: Partial<Parameters<typeof OilConfirm>[0]> = {}) => (
-  <OilConfirm who="Tally" typeLabel="Range brief" plan={[{ iso: '2026-07-18', amt: 0.5 }]} prev={{}}
+  <OilConfirm who="Tally" typeLabel="Range brief" plan={[{ iso: '2026-07-18', amt: 0.5 }]} prev={{}} asked={put()} again={put}
     onSave={() => {}} onCancel={() => {}} {...over} />
 )
 

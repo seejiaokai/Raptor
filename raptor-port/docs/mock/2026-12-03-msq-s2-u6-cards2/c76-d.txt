@@ -1,0 +1,55 @@
+{
+ "world": "cards",
+ "day": "16 Jul 27 (the clock moved - a stand-in)",
+ "posting": {
+  "cs": "Harrier",
+  "outcome": null,
+  "d0": "2026-12-03",
+  "d1": "2027-07-16",
+  "ok": true,
+  "line": "On 16 Jul: off the manpower, nothing else.",
+  "note": ""
+ },
+ "own149": {
+  "x": 606.7999877929688,
+  "y": 461.70001220703125,
+  "w": 584.4000244140625,
+  "h": 51.20000076293945,
+  "pid": "har9",
+  "text": "Harrierno sign-in · Pilot · CAT Cposted out 16 Jul"
+ },
+ "tag": {
+  "text": "posted out 16 Jul",
+  "html": "<span class=\"od-po\" data-testid=\"po-tag-har9\">posted out 16 Jul</span>",
+  "cls": "od-po"
+ },
+ "heads142": [
+  "Waiting for access",
+  "People · 60",
+  "▾ From other squadrons · 1",
+  "▸ 149 · 9 people",
+  "▸ 150 · 1 person"
+ ],
+ "foldNames": [
+  "Condor",
+  "Falcon",
+  "Gannet",
+  "Harrier",
+  "Heron",
+  "Kestrel",
+  "Merlin",
+  "Osprey",
+  "Raven",
+  "Shrike"
+ ],
+ "harrierInFold": {
+  "x": 606.7999877929688,
+  "y": 330.8999938964844,
+  "w": 584.4000244140625,
+  "h": 51.20000076293945,
+  "pid": "har9",
+  "text": "HarrierPilot · CAT C"
+ },
+ "injected": true,
+ "errs": []
+}

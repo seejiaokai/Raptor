@@ -58,8 +58,22 @@ export async function bootStorage(backend: Backend): Promise<{ wb: Whiteboard; p
 /* the store as it is for reading, with every write refused as a full store refuses it (D1666 — ?savefail) — but only
    once the app has started (`armSaveFail`, called by main.tsx after the boot): the boot itself writes (the schema's
    stamp, a journal), and a refusal there would stop the app before its sign-in */
+/* …AND ONLY ONCE THE BOOT'S OWN WRITES HAVE LANDED ([SAVEFAIL-SWITCH-SIGNIN], 5 Dec 26). The boot's writes do not land
+   while it runs: the saver (storage/postman.ts) sends a group 300 ms after it is made, and on a browser that has never
+   opened the app the boot's group is the whole first world. The switch was armed the moment the boot returned, so that
+   group was refused: the saver read "failed" before anyone had signed in, and a sign-in — held while a change on the
+   page has not saved (ui/Login.tsx, his D2205 M2) — waited for good at "Signing in…". No one's change was waiting;
+   the switch had refused the app's own start. So, where the switch is on and main.tsx hands the saver over, whatever
+   the boot queued is sent first and the refusal starts after it — "refuses every save" means every save a person
+   makes, as D1666 meant it. Without the switch nothing is sent early and nothing changes (the flag is read by the
+   refusing store alone). `saver` not handed in (a test of the store by itself): armed at once, as before. */
 let saveFailArmed = false
-export function armSaveFail(): void { saveFailArmed = true }
+let saveFailChosen = false
+export function armSaveFail(saver?: { flush(): Promise<void> }): void {
+  if (!saveFailChosen || !saver) { saveFailArmed = true; return }
+  const arm = (): void => { saveFailArmed = true }
+  void saver.flush().then(arm, arm)
+}
 function refusingWrites(store: Storage): Storage {
   const no = (write: () => void) => { if (saveFailArmed) throw new DOMException('Not saved: the ?savefail test switch is on', 'QuotaExceededError'); write() }
   return {
@@ -108,7 +122,7 @@ export function chooseBackend(
        full or locked browser storage does, so the "Not saved" band, its Retry and the pass's "Not sent yet" (D1655, D1657,
        D1664) can be seen on a real phone. Reading still works, so the app opens on what is saved; Retry is refused again
        while the switch is on; the link without it ends the test. Like ?swdebug and ?kbdebug, nobody without it is touched. */
-    if (/[?&]savefail(=[^&]*)?(&|$)/.test(search)) return new BrowserBackend(refusingWrites(store))
+    if (/[?&]savefail(=[^&]*)?(&|$)/.test(search)) { saveFailChosen = true; return new BrowserBackend(refusingWrites(store)) }
     return new BrowserBackend(store)
   } catch (e) {
     refused = true

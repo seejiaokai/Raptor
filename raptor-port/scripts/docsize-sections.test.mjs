@@ -190,8 +190,9 @@ test('a general line reworded with a new ruling is not a new line; a brand-new o
   const page = real(RL.GENERAL_PAGE), guide = real(RL.WHEN_NEEDED)
   const old = page.split('\n').find(l => l.startsWith('- At the database step Admin → Data'))
   assert.ok(old, 'the database-step line is no longer on the page in these words: update this test')
-  const reworded = old.replace('so nobody erases', 'so that nobody ever erases').replace(/\[D1752\]/, '[D1752, D9998]')
+  const reworded = old.replace('so nobody erases', 'so that nobody ever erases').replace(/\[D1752(?=[,\]])/, '[D1752, D9998')
   assert.notEqual(reworded, old)
+  assert.ok(reworded.includes('D9998'))
   const got = RL.sortProblems({ pageNow: page.replace(old, reworded), pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
   assert.deepEqual(got.filter(p => p.strong), [])
   const fresh = page.replace('## Records\n', '## Records\n- At the database step the bell sends a Teams message for every new line [D9997].\n')
@@ -281,8 +282,12 @@ test('the 11 Dec 26 bring-in: each line that had to be sorted by hand is named w
   assert.notEqual(night, page, 'the overnight line is no longer on the page in these words: update this test')
   const got0 = RL.sortProblems({ pageNow: night, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
   assert.deepEqual(got0.map(p => `${p.d}:${p.sections.map(s => s.name)}:${p.strong}`), ['D9001:Overnight runs:true'])
-  /* and security and access went onto the database line itself */
-  const db = page.replace('Before any work on, plan for or answer about the database step', 'Before any work on, plan for or answer about security, access [D9006], the database step')
+  /* and security and access went onto the database line itself — on `main` the line still reads without them; on the
+     multi-squadron batch, where that day's words landed (chat 353's bring-in of `main`, 11 Dec 26), it already holds
+     "security, access", so there the new ruling is added at the same place */
+  const db = page.includes('plan for or answer about security, access, the database step')
+    ? page.replace('plan for or answer about security, access, the database step', 'plan for or answer about security, access [D9006], the database step')
+    : page.replace('Before any work on, plan for or answer about the database step', 'Before any work on, plan for or answer about security, access [D9006], the database step')
   assert.notEqual(db, page, 'the database line is no longer on the page in these words: update this test')
   const got1 = RL.sortProblems({ pageNow: db, pageBase: page, guideNow: guide, rows: new Map(), allowed: new Set() })
   assert.deepEqual(got1.map(p => `${p.d}:${p.sections.filter(s => s.strong).map(s => s.name)}`), ['D9006:The platform and the database'])

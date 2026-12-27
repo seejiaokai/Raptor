@@ -232,8 +232,6 @@ describe('an Undo or a Redo (Astra DP-04)', () => {
     const man = { cs: 'Ranger', q: 'B', initials: 'RG', quals: { tf: false } }
     it.each<[string, any[], string, boolean]>([
       ['calendar notes alone', [notes], 'inputs', false],
-      ['a bid placed', [placed], 'leavewar', false],
-      ['a bid placed on a day with a credit already there', [put('lw.cell', 'w1:bane:2026-07-17', [credit], [credit, bid])], 'leavewar', false],
       ['a bid placed and the bell told', [placed, put('notices', 'x', null, { id: 'x' })], 'leavewar', false],
       ['a man’s initials', [put('people', 'bane', man, { ...man, initials: 'RR' })], 'quals', false],
       ['a note and a bid', [notes, placed], 'schedule', true],
@@ -250,6 +248,16 @@ describe('an Undo or a Redo (Astra DP-04)', () => {
       for (const dir of ['undo', 'redo'] as const) logReversed({ label: 'it', forward }, dir)
       await turnEnds()
       expect(ELOG.rows.map(r => [r.rv, r.page, r.affects])).toEqual([['undo', page, affects], ['redo', page, affects]])
+    })
+    /* (these two were in the list above, their Undo and Redo under "Everything" alone, until the day count joined the two-squadron
+       work, 27 Dec 26: placing a bid is not listed, so neither is taking it back — D4435, D4511, later than D4204) */
+    it.each<[string, any[]]>([
+      ['a bid placed', [placed]],
+      ['a bid placed on a day with a credit already there', [put('lw.cell', 'w1:bane:2026-07-17', [credit], [credit, bid])]],
+    ])('%s: no line of its Undo or its Redo at all', async (_name, forward) => {
+      for (const dir of ['undo', 'redo'] as const) logReversed({ label: 'it', forward }, dir)
+      await turnEnds()
+      expect(ELOG.rows).toEqual([])
     })
   })
 

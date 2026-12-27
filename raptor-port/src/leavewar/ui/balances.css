@@ -301,7 +301,7 @@
   /* where it stands: on a desktop under "Grades…", its right edge on the button's (GradesSheet.tsx writes left and top); on a
      phone in the middle of the screen (D997 — the app's float windows' own way: both edges, automatic margins, its height) */
   .bidsheet[data-testid="grades-sheet"] {
-    width: 470px; max-width: calc(100vw - 24px); bottom: auto; transform: translate(var(--lw-dx, 0px), var(--lw-dy, 0px));
+    width: 470px; max-width: calc(100vw - 24px); bottom: auto; transform: translate(var(--lw-dx, 0px), calc(var(--lw-dy, 0px) + var(--lw-warn, 0px)));
     padding: 0; background: #161b22; border: 1px solid #2f3a46; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .6);
     color: #c9d1d9; font: 13px system-ui;
   }

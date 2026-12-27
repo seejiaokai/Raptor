@@ -15,7 +15,7 @@
    to be new: a sentence filed under "The day", and a field of a man's Leave War or Quals line that nobody has named. A new
    sentence with no section is read as the schedule's, and a new detail of an input as the input's: shown too, not failed.
    Few imports, all light: this is asked for every line kept. */
-import type { ELogRow } from './editlog'
+import { lineRuns, type ELogRow } from './editlog'   // a function only, asked as a line is kept: the import loop is safe
 import { QUALS_THE_SCHEDULE_READS } from './people'
 import { DEFAULT_QUAL_COLS, qualColsOf } from './qualcols'
 import { UNIT } from './unitview'
@@ -104,11 +104,11 @@ export function histKind(r: Line, words = true): HistKind {
   return words && PLAN_CREATED.test(r.lbl) ? 'planCreated' : 'scheduleAct'
 }
 
-const over = (a: string | null | undefined, b: string | null | undefined, from: string, to: string) => !!a && a <= to && from <= (b && b > a ? b : a)
-/* does a line stand on any day between these two? */
-const between = (r: Partial<ELogRow>, from: string, to: string) =>
-  (r.days ? r.days.some(d => from <= d && d <= to) : over(r.date, r.end, from, to))
-  || (r.wdays ? r.wdays.some(d => from <= d && d <= to) : over(r.wdate, r.wend, from, to))
+/* does a line stand on any day between these two? (its days as it keeps them, runs among them: the one reading, lineRuns) */
+const between = (r: Partial<ELogRow>, from: string, to: string) => {
+  const x = lineRuns(r)
+  return [...x.now, ...x.was].some(([a, b]) => a <= to && from <= b)
+}
 
 /* THE STAMP OF A LINE. `reversed` — for an Undo's or a Redo's own line, the lines of the steps it took back or brought back:
    it goes with the change it reverses (D4204), day by day where that change stood on several; one yes is enough, as for any

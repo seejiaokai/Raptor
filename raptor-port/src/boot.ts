@@ -206,7 +206,7 @@ function bootstrapFirstAdmin(wb: Whiteboard, policy: BootPolicy): void {
   if (storedAccountNamed(name)) return
   /* THE FIRST UNIT (multi-squadron batch 1, step 1): checked before anything is made, so a wrong value writes nothing */
   const u = { num: '142', place: 'Home base', tz: 'Australia/Perth', ...(b.unit ?? {}) }
-  if (!validUnitNum(u.num)) throw new BootConfigError("the first squadron's number (unit.num) must be 1 to 12 letters or digits.")
+  if (!validUnitNum(u.num)) throw new BootConfigError("the first squadron's number (unit.num) must be 1 to 5 letters or digits.")
   if (!u.place || u.place.length > MAX_PLACE_NAME) throw new BootConfigError(`the first squadron's place (unit.place) must be 1 to ${MAX_PLACE_NAME} characters.`)
   if (!validTz(u.tz)) throw new BootConfigError("the first squadron's time zone (unit.tz) is not one this browser knows — for example Australia/Perth.")
   let pid: string
@@ -229,7 +229,9 @@ function bootstrapFirstAdmin(wb: Whiteboard, policy: BootPolicy): void {
   const [key, row] = firstAdminRow(name, pid, true)
   wb.set('settings', key, JSON.stringify(row))
   const unit = 'u' + u.num.toLowerCase(), place = newId('p'), up = newId('up'), home = newId('h'), from = todayIso()
-  wb.set('settings', UNIT_PFX + unit, JSON.stringify({ id: unit, num: u.num, kind: 'sqn' }))
+  /* (its starting slot, the first — every squadron's is written when it is made, the bell section's step BL1:
+     state/units-model.ts slotsIn; a shared store's first squadron starts on the first colour, as the demo's 142 does) */
+  wb.set('settings', UNIT_PFX + unit, JSON.stringify({ id: unit, num: u.num, kind: 'sqn', slot: 1 }))
   wb.set('settings', PLACE_PFX + place, JSON.stringify({ id: place, name: u.place, tz: u.tz }))
   wb.set('settings', UNITPLACE_PFX + up, JSON.stringify({ id: up, unit, place, from }))
   wb.set('settings', HOME_PFX + home, JSON.stringify({ id: home, pid, unit, from }))

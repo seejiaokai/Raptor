@@ -12,7 +12,7 @@
 //     they change (`lw.reqmeta` — the one change the commit lets through on a closed day, perms.ts onlyChangesWords).
 
 import { useState } from 'react'
-import { codeInWords, type RequestRec } from '../engine'
+import { codeInWords, tooManyFiles, type RequestRec } from '../engine'
 import { fileStraight, setCell, setRequestWords } from '../state/store'
 import { DutyButtons } from './LeaveButtons'
 import { MoreButton } from './BidBits'
@@ -20,7 +20,7 @@ import { ReqWordsRows } from './ReqWords'
 import { draftOf, heldRequest, patchOf, type ReqDraft } from './reqdraft'
 import { openInputsPage } from '../sync'
 import { DeleteChip } from './SheetActions'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { dayLabel } from './dates'
 
 export const CLOSED_NOTE = 'Bidding is closed. To change your leave, seek management’s approval, then file it on the Inputs page. Your approved leave updates here by itself.'
@@ -66,7 +66,7 @@ export function ClosedNoteSheet({ personId, callsign, date, pending, onClose }: 
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <span className="dt when">{dayLabel(date)}</span>
-        <button className="x" data-testid="closed-note-close" onClick={closeKeeping} aria-label="Close">✕</button>
+        <SheetX testid="closed-note-close" label="Close" />
       </div>
       {pending.length ? (
         <>
@@ -89,6 +89,9 @@ export function ClosedNoteSheet({ personId, callsign, date, pending, onClose }: 
                 if (how === 'type') return setEdit(e => ({ ...e, [r.id]: next }))
                 const patch = patchOf(draftOf(r), next)
                 if (patch) setRequestWords(personId, date, r.id, patch)
+                /* D4338: a new file past 20 saves nothing (the store's own answer); the remark typed with it stays in the box */
+                const was = draftOf(r).docIds
+                if (tooManyFiles(was, next.docIds)) return setEdit(e => ({ ...e, [r.id]: { ...next, docIds: was } }))
                 setEdit(e => { const { [r.id]: _gone, ...rest } = e; return rest })
               }} />
           ))}

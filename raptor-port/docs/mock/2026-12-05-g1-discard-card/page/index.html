@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discard what you typed?</title>
+<style>
+/* VOICE: a quiet questions sheet, plain words, one decision a card.
+   IDEA: the app's own question card, enlarged — dark surface, cyan for the recommended answer.
+   PICTURE: the real app, cropped to the card or the sheet the question is about.
+   COLOUR and TYPE: the app's dark navy ground, white ink, cyan accent; system sans.
+   LAYOUT: one column of cards, newest round on top; pictures inside their card, tap to zoom. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0b0f14);--card:light-dark(#fff,#151b23);--ink:light-dark(#121820,#e8edf2);--mute:light-dark(#5a6573,#9aa7b4);--line:light-dark(#d9dfe6,#26313d);--cy:light-dark(#0b7a96,#3cc6e6);--cybg:light-dark(#e3f5fa,#0f2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 18px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:22px}
+.top b{display:block;margin-bottom:4px}
+.top ol{margin:0;padding-left:20px}.top li{margin:2px 0}
+.top a{color:var(--cy);text-decoration:none}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;scroll-margin-top:12px}
+.q h2{font-size:19px;line-height:1.25;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.n{flex:none;background:var(--cy);color:#06141a;font-weight:700;font-size:14px;border-radius:6px;padding:1px 7px}
+.ex,.today{margin:0 0 10px}.ex b,.today b{color:var(--mute);font-weight:600}
+.ch{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.ch.rec{border-color:var(--cy);background:var(--cybg)}
+.ch .l{font-weight:700}.ch .rtag{color:var(--cy);font-weight:600;font-size:14px}
+figure{margin:10px 0 4px}figure img{width:100%;max-width:360px;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:600}details ul{margin:8px 0 0;padding-left:20px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;overflow:auto;z-index:9}
+#zoom.on{display:block}#zoom img{display:block;max-width:none;width:min(1200px,200vw);margin:60px auto 30px}
+#zoom button{position:fixed;top:10px;right:10px;font:600 17px/1 inherit;padding:12px 18px;border-radius:10px;border:0;background:#fff;color:#000;min-height:44px}
+@media(max-width:600px){h1{font-size:26px}.pair{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Discard what you typed? — round one</h1>
+<p class="lede">Your rule of 5 Dec: when a half-filled form would be lost, one question comes first. Before anything is built, six details of how it works. Nothing changes until you answer.</p>
+
+<div class="top"><b>To answer now (my recommendation after each):</b>
+<ol>
+<li><a href="#q123">123</a> <b>New:</b> the question card's new look, used everywhere — <b>B, Night</b></li>
+<li><a href="#q116">116</a> Which windows does the question cover? — <b>A, every window you fill in</b></li>
+<li><a href="#q117">117</a> Is a date range one box or two? — <b>A, one box</b></li>
+<li><a href="#q118">118</a> Ask before losing an imported holiday sheet? — <b>A, always ask</b></li>
+<li><a href="#q119">119</a> Should the question name the form? — <b>B, name the form</b></li>
+<li><a href="#q120">120</a> Should a box that saves itself count? — <b>A, no</b></li>
+<li><a href="#q121">121</a> Should a tap outside a half-filled window ask too? — <b>A, ask there too</b></li>
+<li><a href="#q122">122</a> On a phone, how should the question look? — <b>A, Teams' way</b></li>
+</ol>
+Reply with the numbers and letters, e.g. "123B 116A 117A 118A 119B 120A 121A 122A". If you answer 116 B, skip 118, 120 and 121.</div>
+
+<section class="q" id="q123"><h2><span class="n">123</span>Which new look for the question card?</h2>
+<p class="ex"><b>When you see it:</b> every time a question hangs from a button you pressed. For example, you close an input window with words typed and it asks "Close it and lose them?", or you pick 149 with "Add a person" half typed and it asks "Discard what you typed?". You asked for this look to change everywhere, and to see it first. These pictures are the real app; only the card is restyled.</p>
+<figure><img src="img/q123-today-discard-phone-crop.png" alt="Today's question card: grey card, Discard and Keep typing at its right"><figcaption>Today, on your iPhone.</figcaption></figure>
+<div class="ch"><span class="l">A — Panel</span> — closest to today. The card takes the menus' own dark surface and edge; the buttons stay exactly as they are. Hard to tell from today at a glance.
+<figure><img src="img/q123-A-discard-phone-crop.png" alt="Look A: the card on the menu's dark surface, buttons unchanged"><figcaption>A on your iPhone.</figcaption></figure></div>
+<div class="ch rec"><span class="l">B — Night</span> <span class="rtag">recommended</span> — the darker, cooler one. Blue-black, darker than the page, with one cool slate edge and a deeper shadow under it (no glow). The two answers fill the card as two equal halves, still the safe one on the right. No taller than today. It makes the buttons wider (same height), and your rule is that button sizes don't change without your word, so answering B is that word.
+<div class="pair">
+<figure><img src="img/q123-B-discard-phone-crop.png" alt="Look B: blue-black card, slate edge, Discard and Keep typing as two equal halves"><figcaption>B on your iPhone, at the squadron pick.</figcaption></figure>
+<figure><img src="img/q123-B-close-desktop-crop.png" alt="Look B on a desktop: Close it and lose them? in the input window"><figcaption>B on a desktop: "Close it and lose them?" in an input window.</figcaption></figure>
+</div></div>
+<div class="ch"><span class="l">C — Stack</span> — the answers as full-width rows, the safe one at the bottom, as on iPhone. The card grows about one row taller, so it covers more of the page.
+<figure><img src="img/q123-C-discard-phone-crop.png" alt="Look C: answers stacked as full-width rows, Keep typing at the bottom"><figcaption>C on your iPhone.</figcaption></figure></div>
+<p class="today"><b>Also:</b> I've read "everywhere" as every card that hangs from a button you pressed. The full-screen questions, like the OIL question, keep their look; say if you meant those too. Want it bolder still? Say so and I'll push further before anything is built.</p>
+</section>
+<p class="lede">In the pictures the pink outline and "New" are my marks, not part of the app. The grey over the page behind the question is the squadron menu's own dimming, as today. Only the squadron pick is drawn so far; the question at Undo, a page change and the bell is drawn before those are built.</p>
+
+<section class="q" id="q116"><h2><span class="n">116</span>Which windows does the question cover?</h2>
+<p class="ex"><b>Example:</b> Saber (admin) opens the Input window, picks Leave and two dates, then picks 149 in the squadron menu.</p>
+<figure><img src="img/02-wordsA-phone-crop.png" alt="The question hanging from the 149 row in the squadron menu, on an iPhone"><figcaption>The question as drawn. Shown over "Add a person"; the Input window's is not drawn yet.</figcaption></figure>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — every window you fill in: the Input window, a Users row, "Add a person", "+ New squadron", calendar settings, a holiday, a Leave War window, the Tracker's Edit details. You will see the question far more often than for "Add a person" alone.</div>
+<div class="ch"><span class="l">B</span> — only "Add a person" and "+ New squadron". In the example the Input window closes and its leave is lost without a word.</div>
+</section>
+
+<section class="q" id="q117"><h2><span class="n">117</span>Is a date range one box or two?</h2>
+<p class="ex"><b>Example:</b> In the Input window Saber (admin) picks 15–19 Dec and nothing else, then picks 149.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — one box, however many dates or ticks it holds. The example closes quietly; with a second box filled, the question comes. A box put back as it was does not count.</div>
+<div class="ch"><span class="l">B</span> — every date and tick counts on its own. The example already asks.</div>
+</section>
+
+<section class="q" id="q118"><h2><span class="n">118</span>Ask before losing a holiday sheet you imported?</h2>
+<p class="ex"><b>Example:</b> In the Calendar window's Holidays list, Saber (admin) presses Import sheet and picks next year's file. The holidays are listed. Before pressing "Add 12 holidays" he picks 149.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — always ask. A whole sheet is the most work a form can hold.</div>
+<div class="ch"><span class="l">B</span> — it counts as one box: it closes quietly and he imports the sheet again.</div>
+</section>
+
+<section class="q" id="q119"><h2><span class="n">119</span>Should the question name the form?</h2>
+<p class="ex"><b>Example:</b> On his phone Saber (admin) has "Add a person" half typed, scrolls down the list so the form is off the screen, then picks 149.</p>
+<div class="pair">
+<figure><img src="img/04b-outofsight-wordsA-phone-crop.png" alt="Question reading Discard what you typed?, the form scrolled out of sight"><figcaption>A — your words alone.</figcaption></figure>
+<figure><img src="img/04d-outofsight-wordsC-phone-crop.png" alt="Question reading Discard what you typed?, with Add a person on a lighter second line"><figcaption>B — your words, the form's name under them.</figcaption></figure>
+</div>
+<div class="ch"><span class="l">A</span> — "Discard what you typed?" and nothing else.</div>
+<div class="ch rec"><span class="l">B</span> <span class="rtag">recommended</span> — your question unchanged, the form's name on a lighter line under it. The form may be out of sight, as here.</div>
+</section>
+
+<section class="q" id="q120"><h2><span class="n">120</span>Should a box that saves itself count?</h2>
+<p class="ex"><b>Example:</b> On the Leave War, Saber (admin) types remarks on a bid he has placed, then picks 149. The app saves the remarks on 142 as the window closes.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — no. Nothing is lost, so nothing is asked.</div>
+<div class="ch"><span class="l">B</span> — yes, count it. The question would then come though there is nothing to discard.</div>
+</section>
+
+<section class="q" id="q121"><h2><span class="n">121</span>Should a tap outside a half-filled window ask too?</h2>
+<p class="ex"><b>Example:</b> On his phone Saber (admin) fills "New leave war" (name Winter block, 1–28 Jan), then taps the squadron button. Today the window closes, its name and dates gone, nothing asked; the menu does not even open. The Tracker's Edit details does the same on a phone.</p>
+<div class="pair">
+<figure><img src="img/04x1-newleavewar-half-filled-phone-crop.png" alt="New leave war window with a name and dates filled"><figcaption>Before the tap: name and dates filled.</figcaption></figure>
+<figure><img src="img/04x2-newleavewar-after-press-phone-crop.png" alt="The Leave War grid with the window gone"><figcaption>After one tap on the squadron button: the window and its typing are gone.</figcaption></figure>
+</div>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — with two boxes filled, the tap asks "Discard what you typed?" first. Keep typing leaves the window open; Discard closes it as today. This changes two rules of yours, for half-filled windows only: 4 Sep (a popup closes on a tap outside) and 17 Nov (a click outside the OIL award editor drops its change). Menus and pickers still close on a tap outside. Drawn for you before it is built.</div>
+<div class="ch"><span class="l">B</span> — leave it: a tap outside closes the window quietly, as today.</div>
+</section>
+
+<section class="q" id="q122"><h2><span class="n">122</span>On a phone, how should the question look?</h2>
+<p class="ex"><b>Example:</b> On his phone Saber (admin) has "New leave war" half filled and taps outside it. (You sent Teams' way: the form stays in view and a panel comes up from the bottom.)</p>
+<div class="pair">
+<figure><img src="img/121-A-sheet-phone-crop.png" alt="A panel from the bottom: Discard what you typed?, New leave war, Discard in red, and Keep typing below"><figcaption>A — Teams' way: a panel from the bottom, the window still in view.</figcaption></figure>
+<figure><img src="img/121-B-card-phone-crop.png" alt="The app's question card hanging from the squadron button"><figcaption>B — the app's question card, at the button tapped.</figcaption></figure>
+</div>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — Teams' way, for every "Discard what you typed?" on a phone, the pick of 149 too, so it looks one way. Your thumb is already there, and it works after a stray tap anywhere. It sets aside, on a phone and for this question only, your rule that a question hangs from the control pressed.</div>
+<div class="ch"><span class="l">B</span> — the app's own question card, hanging from what was pressed, as every question in the app does today.</div>
+</section>
+
+<details><summary>No answer needed — how it works around these</summary><ul>
+<li>A refresh or closing the tab cannot show the question: a half-filled form is lost there, as today.</li>
+<li>Something you did not press — midnight, another admin's change — asks nothing. What then happens to the half-filled window comes to you in round two.</li>
+<li>Where the Input window already asks its own question ("Close it and lose them?"), this one does not ask again. Its ✕ and Escape, and every other window's, come to you in round two.</li>
+<li>One press asks once, however many forms it would lose.</li>
+<li>On a desktop the question is the app's card, hanging from what you pressed (for a click outside, from the window's ✕); Escape or a click off it means Keep typing.</li>
+<li>My reading, yours to correct: a box the app fills by itself (a new leave war's name, made from its dates) is not counted.</li>
+</ul></details>
+</main>
+<div id="zoom" role="dialog" aria-label="Picture, full size"><button type="button" id="zc">Close</button></div>
+<script>{const z=document.getElementById('zoom'),zi=z.appendChild(document.createElement('img'));
+for(const i of document.querySelectorAll('figure img'))i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.classList.add('on');document.getElementById('zc').focus()});
+const shut=()=>z.classList.remove('on');document.getElementById('zc').addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}</script>
+</body></html>

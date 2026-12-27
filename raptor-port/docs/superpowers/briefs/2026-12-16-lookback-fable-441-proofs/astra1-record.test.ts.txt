@@ -1,0 +1,253 @@
+// @vitest-environment jsdom
+import { it, expect, beforeEach, afterEach } from 'vitest'
+import { useMsqWorld, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { accountByName, requestAccess, ACCESS_REQS, adminNow,
+  saveAccess, updateAccount, accountsLoad, accountOfPid, addAccount } from '../state/accounts'
+import { unitsLoad, homeOn, todayIso, unitRows } from '../state/units'
+import { Whiteboard } from '../storage/whiteboard'
+import { wireRows } from '../state/persist'
+import { noticeWords } from '../state/notices'
+import { globalUndo, globalRedo, undoState } from '../undo/timeline'
+
+import { render, fireEvent, cleanup } from '@testing-library/react'
+import { createElement } from 'react'
+import { UsersPanel } from '../ui/UsersPanel'
+useMsqWorld()
+afterEach(cleanup)
+function users(){
+  const host=render(createElement(UsersPanel,{shown:true})).container
+  const find=(selector:string)=>{
+    const el=host.querySelector(selector) as HTMLInputElement
+    expect(el,selector).toBeTruthy()
+    expect(el.disabled||el.readOnly,selector).toBeFalsy()
+    return el
+  }
+  return {
+    press:(selector:string)=>fireEvent.click(find(selector)),
+    set:(selector:string,value:string)=>fireEvent.change(find(selector),{target:{value}})
+  }
+}
+let wb: Whiteboard
+beforeEach(() => { wb = new Whiteboard(); wireRows(wb) })
+const reload = () => { unitsLoad(); accountsLoad() }
+const messages = (pid: string) => Array.from(wb.keys('notices')).map(id=>JSON.parse(wb.get('notices',id)!))
+  .filter(n=>n.to===pid && n.what[0].k==='acct').map(n=>{const a=noticeWords(n);return [a.what,a.who]})
+for (const path of ['add','approve','existing']) it('D3328 first admin bell via '+path, () => {
+  const person = { cs:'Blaze', ini:'BZ', seat:'FCP', cat:'C' } as const
+  const name = 'blaze@mail'
+  if (path==='approve') {
+    signInAs(name)
+    expect(requestAccess(person,'u149')).toBeNull()
+  }
+  signInAs('kestrel')
+  const day=todayIso()
+  const {press,set}=users()
+  if(path==='add'){
+    press('#accAddOpen')
+    set('#accAddCs',person.cs)
+    set('#accAddIni',person.ini)
+    set('#accAddSeat',person.seat)
+    set('#accAddCat',person.cat)
+    set('#accAddName',name)
+    set('#accAddRole','admin')
+    press('#accAdd')
+  } else if(path==='approve'){
+    press('[data-approve]')
+    set('#apvRole','admin')
+    press('#apvGo')
+  } else expect(addAccount(name,'mer9','admin')).toBeNull()
+  cleanup()
+  reload()
+  const a=accountByName(name)!
+  expect(adminNow(a)).toBe(true)
+  expect(homeOn(a.pid,day)).toBe('u149')
+  expect(ACCESS_REQS.some(x=>x.name===name)).toBe(false)
+  expect(messages(a.pid)).toEqual([['Made an admin of 149','Kestrel']])
+})
+const cases = ['member','member and name','member and Plan','member and Plan and name','promote','master to member','name']
+for (const path of cases) it('D2402 '+path, () => {
+  signInAs('saber')
+  const promote=path==='promote'
+  const pid=promote?PID.ranger:PID.hunter
+  const id=promote?ACCT.ranger:ACCT.hunter
+  const master=path==='master to member'
+  const plan=path.includes('Plan')
+  const name=path.includes('name')
+  if (plan) expect(saveAccess(id,{grants:{u149:'plan'}})).toBeNull()
+  if (master) expect(saveAccess(id,{master:true})).toBeNull()
+  const before=accountOfPid(pid)!
+  const {press,set}=users()
+  press('#accList [data-person="'+pid+'"] .acc-tap')
+  if (name) set('#accEdName','new@mail')
+  if (path!=='name') set('#accEdRole',promote?'admin':'main')
+  press('#accEdSave')
+  cleanup()
+  reload()
+  const snapshot=()=>[accountOfPid(pid)?.role,accountOfPid(pid)?.name,!!accountOfPid(pid)?.master,unitRows().grants.some(g=>g.account===id && g.unit==='u149' && g.level==='admin')]
+  const after=[promote||path==='name'?'admin':'main',name?'new@mail':before.name,false,false]
+  expect(snapshot()).toEqual(after)
+  const undo=undoState().undoLabel
+  expect(globalUndo()).toMatchObject({ok:true})
+  reload()
+  expect(snapshot()).toEqual([before.role,before.name,master,plan])
+  const redo=undoState().redoLabel
+  expect(globalRedo()).toMatchObject({ok:true})
+  reload()
+  expect(snapshot()).toEqual(after)
+  const title=promote?'Made an admin of 142 · Ranger':master?'Master admin taken off, made a member · Hunter':path==='name'?'Sign-in name changed · Hunter':'Made a member'+(plan?', Plan of 149 ended':'')+(name?', sign-in name changed':'')+' · Hunter'
+  expect({undo,redo}).toEqual({undo:title,redo:title})
+})
+
+import { updatePersonField } from '../state/quals-write'
+import { ELOG, elogFlush, elogLoad, elogClear } from '../engine/editlog'
+import { PEOPLE } from '../engine/people'
+const history = () => { elogFlush(); elogLoad(); return ELOG.rows.map(x=>({label:x.lbl,day:x.date,field:x.fld,person:x.sub,action:x.rv||'edit'})) }
+for (const field of ['initials','flight','remarks','q']) it('D338 Quals history '+field, () => {
+  const pers=field==='remarks'
+  const pid=pers?Object.keys(PEOPLE).find(id=>PEOPLE[id].pers&&!PEOPLE[id].archived&&!PEOPLE[id].deleted&&homeOn(id,todayIso())==='u142')!:PID.ranger
+  signInAs(pers?'saber':'ranger')
+  elogClear()
+  const prev=PEOPLE[pid][field]
+  const value=field==='q'?(prev==='C'?'B':'C'):pers?'on course':field==='flight'?'Q':'ZZ'
+  expect(prev).not.toBe(value)
+  const change=field==='q'?{cat:value}:{[field]:value}
+  expect(updatePersonField(pid,change as any)).toBeNull()
+  const saved=()=>JSON.parse(wb.get('people',pid)!)[field]
+  expect(saved()).toBe(value)
+  const initial=history()
+  expect(globalUndo()).toMatchObject({ok:true})
+  expect(saved()).toBe(prev)
+  expect(globalRedo()).toMatchObject({ok:true})
+  expect(saved()).toBe(value)
+  const after=history()
+  expect.soft(initial).toContainEqual(expect.objectContaining({person:pid,field,day:todayIso(),action:'edit'}))
+  expect(after.map(x=>x.action)).toEqual(['edit','undo','redo'])
+})
+
+import { SquadronsPanel } from '../ui/SquadronsPanel'
+import { _timelineEntries } from '../undo/timeline'
+for(const num of ['SQ1234','SQ123','A-12']) it('D3330 new squadron '+num,()=>{
+  signInAs('saber')
+  const before=_timelineEntries().length
+  const host=render(createElement(SquadronsPanel,{shown:true})).container
+  const el=(id:string)=>host.querySelector('#sqNew'+id)!
+  fireEvent.click(el(''))
+  fireEvent.change(el('Num'),{target:{value:num}})
+  fireEvent.change(el('Admin'),{target:{value:ACCT.hunter}})
+  fireEvent.click(el('Save'))
+  cleanup()
+  reload()
+  const squadron=()=>unitRows().units.find(u=>u.num===num)
+  const state=()=>({number:squadron()?.num,first:unitRows().grants.filter(g=>g.unit===squadron()?.id&&g.first).map(g=>g.account),bell:messages(PID.hunter).map(x=>x[0])})
+  if(num!=='SQ123'){
+    expect({...state(),steps:_timelineEntries().length-before}).toEqual({number:undefined,first:[],bell:[],steps:0})
+    return
+  }
+  const saved=state()
+  expect(saved.number).toBe(num)
+  expect(saved.first).toEqual([ACCT.hunter])
+  expect(saved.bell).toContain('Given Plan of '+num+': full access to '+num)
+  expect(globalUndo()).toMatchObject({ok:true})
+  reload()
+  expect(state()).toEqual({number:undefined,first:[],bell:[]})
+  expect(globalRedo()).toMatchObject({ok:true})
+  reload()
+  expect(state()).toEqual(saved)
+})
+
+import { archivePerson, restoreArchivedPerson } from '../leavewar/sync'
+import { deletePerson } from '../state/person-delete'
+import { declineRequest } from '../state/accounts'
+import { on } from '../test-support/msq-world'
+
+for (const path of ['suspend','archive','delete']) it('D2311 and D2808 '+path+' after Plan',()=>{
+  signInAs('saber')
+  const id=ACCT.hunter,pid=PID.hunter
+  expect(saveAccess(id,{grants:{u149:'plan'}})).toBeNull()
+  const state=()=>{
+    reload()
+    return {on:accountOfPid(pid)?.on,plan:unitRows().grants.some(g=>g.account===id&&g.unit==='u149'&&g.level==='admin')}
+  }
+  expect(state()).toEqual({on:true,plan:true})
+  expect(messages(pid).map(m=>m[0])).toEqual(['Given Plan of 149: full access to 149'])
+  on(15,10)
+  if(path==='suspend'){
+    expect(updateAccount(id,{on:false})).toBeNull()
+    expect(state()).toEqual({on:false,plan:true})
+    expect(messages(pid).map(m=>m[0])).toContain('Suspended')
+    expect(globalUndo()).toMatchObject({ok:true})
+    expect(state()).toEqual({on:true,plan:true})
+    expect(messages(pid).map(m=>m[0])).not.toContain('Suspended')
+    expect(globalRedo()).toMatchObject({ok:true})
+    expect(state()).toEqual({on:false,plan:true})
+    expect(updateAccount(id,{on:true})).toBeNull()
+    expect(state()).toEqual({on:true,plan:true})
+    expect(messages(pid).map(m=>m[0])).toContain('Enabled')
+    return
+  }
+  if(path==='archive'){
+    expect(archivePerson(pid).bad).toBeNull()
+    expect(state()).toEqual({on:false,plan:false})
+    expect(JSON.parse(wb.get('people',pid)!).archived).toBe(true)
+    on(16)
+    expect(restoreArchivedPerson(pid,todayIso())).toBe(true)
+    expect(state()).toEqual({on:true,plan:false})
+    expect(JSON.parse(wb.get('people',pid)!).archived).toBeFalsy()
+  }else{
+    expect(deletePerson(pid)).toBeNull()
+    expect(state()).toEqual({on:undefined,plan:false})
+    expect(JSON.parse(wb.get('people',pid)!).deleted).toBe(true)
+  }
+  const sq=wb.keys('notices').map(k=>JSON.parse(wb.get('notices',k)!)).filter(n=>n.to===PID.kestrel&&n.what[0].k==='sqplan')
+  expect(sq.map(n=>n.what[0].c).sort()).toEqual([path+'d','given'])
+})
+
+it('waiting request refused, undone and redone',()=>{
+  const name='blaze@mail'
+  signInAs(name)
+  expect(requestAccess({cs:'Blaze',ini:'BZ',seat:'FCP',cat:'C'} as any,'u149')).toBeNull()
+  signInAs('kestrel')
+  const req=ACCESS_REQS.find(r=>r.name===name)!
+  expect(req.unit).toBe('u149')
+  const saved=()=>{reload();expect(accountByName(name)).toBeFalsy();return ACCESS_REQS.filter(r=>r.name===name).map(r=>r.unit)}
+  expect(declineRequest(req.id)).toBeNull()
+  expect(saved()).toEqual([])
+  expect(globalUndo()).toMatchObject({ok:true})
+  expect(saved()).toEqual(['u149'])
+  expect(globalRedo()).toMatchObject({ok:true})
+  expect(saved()).toEqual([])
+})
+
+import { mem } from '../test-support/msq-world'
+import { commitInput } from '../ui/inputedit'
+import { INPUTS, idsOf } from '../engine/inputs'
+it('Users duplicate name with Plan saves nothing',()=>{
+  signInAs('saber')
+  const {press,set}=users()
+  press('#accList [data-person="'+PID.hunter+'"] .acc-tap')
+  press('[data-testid="acc-sq"] .acc-sq-n[data-unit="u149"] + * [data-line="plan"]')
+  set('#accEdName','us')
+  const records=()=>({store:{...mem},bell:wb.keys('notices'),steps:_timelineEntries().length,history:ELOG.rows.map(x=>x.lineId)})
+  const before=records()
+  press('#accEdSave')
+  expect(document.querySelector('#accEdSave')).toBeTruthy()
+  expect(records()).toEqual(before)
+  reload()
+  expect(accountOfPid(PID.hunter)?.name).toBe('ad2')
+  expect(unitRows().grants.filter(g=>g.account===ACCT.hunter)).toEqual([])
+})
+it('D263 member own input saved and reversed',()=>{
+  signInAs('ranger')
+  const person=PID.ranger
+  const draft={person,type:'Meeting',allday:true,half:'',start:'2026-08-11',end:'',sTime:'06:00',eTime:'18:00',remarks:'Review meeting'}
+  expect(commitInput(null,draft,[person])).toBe(true)
+  const row=INPUTS.find(x=>x.remarks==='Review meeting')!
+  expect(idsOf(row)).toEqual([person])
+  const saved=()=>JSON.parse(wb.get('inputs',row.iid)??'null')
+  expect(idsOf(saved())).toEqual([person]); expect(saved().remarks).toBe(draft.remarks)
+  expect(history().some(x=>x.action==='edit')).toBe(true)
+  expect(globalUndo()).toMatchObject({ok:true})
+  expect(saved()).toBeNull()
+  expect(globalRedo()).toMatchObject({ok:true})
+  expect(idsOf(saved())).toEqual([person]); expect(saved().remarks).toBe(draft.remarks)
+})

@@ -1,0 +1,369 @@
+/* [ROLE-BOX-CUT-IPHONE] (his D2305, 22 Nov 26 — "Ends [ROLE-BOX-CUT-IPHONE]'s cut words; its fit test still owed"; batch 1's
+   second half §4 item 9): on his iPhone's width (402), a person's opened row on Admin → Users — every Role choice
+   ("Member", "Admin", "Master admin") fits its box, and every squadron line ("142 Home squadron", "149 None · View ·
+   Plan", "Full access", the grey line under it) fits the row: no text wider than its box, each line's buttons on one row.
+   Measured in a real browser — jsdom has no layout. Eight squadrons (D2321 — a line per squadron; picture f5b-p), made
+   through the real door by the bridge's raptorAddUnit, as Saber; the roles fold opened, its grid within the row too. */
+import { expect, test, type Page } from '@playwright/test'
+import { login, openLeaveWar, pickDate, pressMore } from './app'
+
+async function users(page: Page) {
+  await page.evaluate(() => (window as any).go('admin'))
+  await page.waitForFunction(() => (window as any).CURPAGE === 'admin')
+  const cat = page.locator('#page-admin .adm-cat', { hasText: 'Users' }).first()
+  if (await cat.isVisible()) await cat.click()
+  await page.waitForSelector('#accList')
+}
+/* every text in the opened row that is wider than its own box, and every squadron line whose buttons wrap */
+const misfits = (page: Page) => page.evaluate(() => {
+  const ed = document.querySelector<HTMLElement>('#page-admin .acc-edit')!
+  const er = ed.getBoundingClientRect()
+  const bad: string[] = []
+  const ctx = document.createElement('canvas').getContext('2d')!
+  /* the Role box: each choice's words against the box's room for them (its width less its padding and its arrow) */
+  const role = ed.querySelector<HTMLSelectElement>('#accEdRole, #accGiveRole')!
+  const cs = getComputedStyle(role)
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+  const room = role.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+  for (const o of role.options) {
+    const w = ctx.measureText(o.textContent || '').width
+    if (w > room + 0.5) bad.push(`Role "${o.textContent}" ${w.toFixed(1)} > ${room.toFixed(1)}`)
+  }
+  if (role.getBoundingClientRect().right > er.right + 0.5) bad.push('the Role box runs past the row')
+  /* the squadron lines: the number, "Home squadron" / "Full access", each button, the grey line under */
+  const sq = ed.querySelector<HTMLElement>('[data-testid="acc-sq"]')!
+  for (const el of sq.querySelectorAll<HTMLElement>('.acc-sq-n, .acc-sq-home, .abtn, .acc-sq-note')) {
+    if (el.scrollWidth > el.clientWidth + 1) bad.push(`"${el.textContent}" ${el.scrollWidth} > ${el.clientWidth}`)
+    if (el.getBoundingClientRect().right > er.right + 0.5) bad.push(`"${el.textContent}" runs past the row`)
+  }
+  for (const g of sq.querySelectorAll<HTMLElement>('.acc-acts')) {
+    const tops = new Set([...g.children].map(b => Math.round(b.getBoundingClientRect().top)))
+    if (tops.size !== 1) bad.push(`${g.getAttribute('aria-label')}: its buttons on ${tops.size} rows`)
+  }
+  return { bad, lines: sq.querySelectorAll('.acc-sq-n').length, editor: Math.round(er.height) }
+})
+
+test('[ROLE-BOX-CUT-IPHONE] at 402: every Role choice and every squadron line fits — two squadrons, then eight', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 })
+  await login(page)
+  await users(page)
+  /* Saber opens Hunter (142's admin): Member · Admin · Master admin; 142 Home squadron; 149 None · View · Plan */
+  await page.locator('#accList [data-person="prowler"] .acc-tap').click()
+  await page.waitForSelector('#page-admin .acc-edit [data-testid="acc-sq"]')
+  let m = await misfits(page)
+  expect(m.lines).toBe(2)
+  expect(m.bad).toEqual([])
+  /* Plan picked: its line under the buttons wraps inside the row, never past it */
+  await page.locator('[data-testid="acc-sq"] .acc-acts[aria-label="Access to 149"] [data-line="plan"]').click()
+  expect((await misfits(page)).bad).toEqual([])
+  /* Master admin picked: every other squadron reads "Full access" */
+  await page.selectOption('#accEdRole', 'master')
+  expect((await misfits(page)).bad).toEqual([])
+  /* the roles fold opened: its grid within the row (picture k2) */
+  await page.selectOption('#accEdRole', 'admin')
+  await page.locator('[data-testid="acc-roles"] summary').click()
+  const t = await page.evaluate(() => {
+    const d = document.querySelector<HTMLElement>('[data-testid="acc-roles"]')!, tb = d.querySelector<HTMLElement>('table')!
+    return { table: tb.scrollWidth, room: d.clientWidth, right: tb.getBoundingClientRect().right, edge: document.querySelector('#page-admin .acc-edit')!.getBoundingClientRect().right }
+  })
+  expect(t.table).toBeLessThanOrEqual(t.room + 1)
+  expect(t.right).toBeLessThanOrEqual(t.edge + 0.5)
+  await page.click('#accEdCancel')
+
+  /* eight squadrons (D2321): 150 to 155 made through the real door, Hunter their first admin (Plan of each) */
+  for (let n = 150; n <= 155; n++) {
+    const r = await page.evaluate(x => (window as any).raptorAddUnit(String(x), 'acad2'), n)
+    expect(r, `${n} made`).toMatchObject({ ok: true })
+  }
+  await page.locator('#accList [data-person="prowler"] .acc-tap').click()
+  await page.waitForSelector('#page-admin .acc-edit [data-testid="acc-sq"]')
+  m = await misfits(page)
+  expect(m.lines).toBe(8)
+  expect(m.bad).toEqual([])
+  /* and Ranger, a member: Plan greyed with its line, "Plan is for admins only." (D2306) — within the row */
+  await page.click('#accEdCancel')
+  await page.locator('#accList [data-person="bane"] .acc-tap').click()
+  await page.waitForSelector('#page-admin .acc-edit [data-testid="acc-sq"]')
+  expect((await misfits(page)).bad).toEqual([])
+})
+
+/* THE FOLD SITS WHERE IT WAS DRAWN (the drawing check of 23 Nov 26, its line 4 — k1, k3, k4, k5, rB1–rB4: the build left
+   6px more than the drawing): draw-roles.mjs gives the squadron lines `margin: 12px 0 4px`, the grey line under a squadron
+   line `margin: -2px 0 2px`, and the fold `margin: 4px 0 12px` — so from the last grey line's foot to "▸ What each role
+   allows" is 2 + 4 = 6px (the lines' foot and the fold's top meet in one 4px), and from the Role box's foot to the first
+   line 12px, as before. Ranger, a member, opened by Saber: his 149 line ends in "Plan is for admins only." (D2306). */
+/* HIS D2401 (24 Nov 26 — the drawing docs/mock/2026-11-24-msq-new-words/filter-look/): a filter that is on looks switched
+   on, in the app's own recipe (.fchip.on, the Logic page's filter): pale blue, blue words and funnel, blue border; on
+   Admin → Users as tall as the search box beside it, on or off. No glow. Red first: 30 high, solid blue when on. */
+const FILTER_ON = { bg: 'rgba(59, 198, 232, 0.16)', border: 'rgba(59, 198, 232, 0.6)' }
+const lookOf = (page: Page, sel: string) => page.evaluate(s => {
+  const e = document.querySelector<HTMLElement>(s)!
+  const c = getComputedStyle(e)
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
+  const probe = document.createElement('i'); probe.style.color = accent; document.body.appendChild(probe)
+  const blue = getComputedStyle(probe).color; probe.remove()
+  return { h: Math.round(e.getBoundingClientRect().height), bg: c.backgroundColor, border: c.borderTopColor, color: c.color, blue, shadow: c.boxShadow,
+    icon: getComputedStyle(e.querySelector('svg')!).stroke, text: (e.textContent || '').trim() }
+}, sel)
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`D2401: Admin → Users' Filter is as tall as the search box, on or off, and lit in the chips' look (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    const search = () => page.evaluate(() => Math.round(document.querySelector<HTMLElement>('#page-admin .od-find')!.getBoundingClientRect().height))
+    expect(await search()).toBe(36)
+    expect((await lookOf(page, '#accFilter')).h, 'off').toBe(36)
+    await page.locator('#accFilter').click()
+    await page.locator('#accFilterPanel [data-ftick="seat:Pilots"]').click()
+    await page.keyboard.press('Escape')
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+    await page.mouse.move(0, 0)
+    const on = await lookOf(page, '#accFilter')
+    expect(on.text).toBe('Filter · 1')
+    expect(on.h, 'on').toBe(36)
+    expect(on.bg).toBe(FILTER_ON.bg)
+    expect(on.border).toBe(FILTER_ON.border)
+    expect(on.color, 'blue words').toBe(on.blue)
+    expect(on.icon, 'a blue funnel').toBe(on.blue)
+    expect(on.shadow, 'nothing glows').toBe('none')
+  })
+}
+test('D2401: the Inputs filter button on a phone is lit the same while a filter is set, its small number kept', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 })
+  await login(page)
+  await page.evaluate(() => (window as any).go('inputs'))
+  await page.waitForSelector('#inFiltersBtn')
+  if (await page.locator('#inListBtn[aria-pressed="false"]').count()) await page.locator('#inListBtn').click()
+  const off = await lookOf(page, '#inFiltersBtn')
+  expect(off.bg).not.toBe(FILTER_ON.bg)
+  await page.locator('#inFiltersBtn').click()
+  await page.locator('#inFSearch').fill('a')
+  await page.locator('#inFiltersBtn').click()
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.mouse.move(0, 0)
+  const on = await lookOf(page, '#inFiltersBtn')
+  expect(on.bg).toBe(FILTER_ON.bg)
+  expect(on.border).toBe(FILTER_ON.border)
+  expect(on.color).toBe(on.blue)
+  expect(on.icon).toBe(on.blue)
+  expect(on.shadow).toBe('none')
+  expect(on.h, 'its height does not change').toBe(off.h)
+  expect(await page.locator('#inFiltersBtn .inputs-filter-count').textContent()).toBe('1')
+})
+
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`the roles fold sits 6px under the last squadron line's grey line, as drawn (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="bane"] .acc-tap').click()
+    await page.waitForSelector('#page-admin .acc-edit [data-testid="acc-roles"]')
+    const g = await page.evaluate(() => {
+      const ed = document.querySelector<HTMLElement>('#page-admin .acc-edit')!
+      const notes = [...ed.querySelectorAll<HTMLElement>('[data-testid="acc-sq"] .acc-sq-note')]
+      const last = notes[notes.length - 1]
+      const sum = ed.querySelector<HTMLElement>('[data-testid="acc-roles"] summary')!
+      const sq = ed.querySelector<HTMLElement>('[data-testid="acc-sq"]')!
+      const two = ed.querySelector<HTMLElement>('.adm-2col')!
+      return {
+        note: last ? last.textContent : null,
+        gap: last ? Math.round(sum.getBoundingClientRect().top - last.getBoundingClientRect().bottom) : null,
+        above: Math.round(sq.getBoundingClientRect().top - two.getBoundingClientRect().bottom),
+      }
+    })
+    expect(g.note).toBe('Plan is for admins only.')
+    expect(g.gap, 'the grey line\'s foot to the fold').toBe(6)
+    expect(g.above, 'the Role box\'s foot to the first squadron line, unchanged').toBe(12)
+  })
+}
+
+/* HIS D3004 (1 Dec 26, U4's Q1 — "the older gap"): with nothing matching the search, the page's own "Nobody matches."
+   stands under the top row at the gap "Waiting for access" has there — 18px from the top row's foot to its box (the
+   Waiting heading's own rule, postout.css), not the 12 U4 built from q2-recA; on a desktop that puts its words 22px under
+   the top row, as the drawing s2-07 has them. Desktop and his iPhone's width alike. */
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`D3004 at ${name}: "Nobody matches." 18px under the top row, the gap "Waiting for access" has`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'zzqq')
+    await page.waitForSelector('#admUsers > #accNoMatch')
+    /* U6 — D2652 way A (S2's step U6, Pass C1 — its brief's decision 6 a): on a phone the top row is no box of its own
+       (`display: contents`, so the search and the row of jumps can stick down the whole page), and its box measures
+       nothing — its foot is its children's outer edge, a part that is itself no box read through to its own children */
+    const gap = await page.evaluate(() => {
+      const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
+      const n = document.querySelector<HTMLElement>('#admUsers > #accNoMatch')!
+      const top = n.previousElementSibling as HTMLElement
+      return { after: top.className, gap: n.getBoundingClientRect().top - foot(top) }
+    })
+    expect(gap.after).toContain('od-top')
+    expect(Math.abs(gap.gap - 18), `gap ${gap.gap}`).toBeLessThanOrEqual(0.5)
+  })
+}
+
+/* S2'S STEP U5, PASS B1 — HIS D3004 AND D3006, "one gap for the page's first line, whichever line it is" (the U5 brief's
+   R7 and O6; Pass 0's item 28 — "People · n" first under the top row stood about 12px from its foot, the top row's own
+   margin; the orchestrator's answer to it): with a search typed and nobody waiting, "People · n" stands first under the
+   top row, and with a search that matches only a man of another squadron "From other squadrons" does — each 18px from
+   the top row's foot to its box, as "Waiting for access" and "Nobody matches." stand. Desktop and his iPhone's width.
+   Saber (master admin, home 142) signed in. "hunter" on 142's page is Hunter (142's admin) alone — no other callsign or
+   sign-in on 142 holds it, and no request waits. On 149's page (picked in the Schedules menu at a desktop's width, then
+   the width set) "saber" is Saber alone: in "From other squadrons" (a master admin of another squadron, D2652 N3 d) and
+   under "▸ 142", never on 149's People (149's sign-ins are ad9 and us9). Seen failing first on the page before B1. */
+/* (U6 — D2652 way A, Pass C1: the top row's foot is its children's outer edge — on a phone it is no box of its own; above) */
+const firstUnderTop = (page: Page, sel: string) => page.evaluate(s => {
+  const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
+  const top = document.querySelector<HTMLElement>('#admUsers > .od-top')!
+  const el = document.querySelector<HTMLElement>(s)
+  /* the first thing drawn under the top row (an empty list drawn as nothing is passed over, as the eye passes it) */
+  const after = [...document.querySelectorAll<HTMLElement>('#admUsers > *')]
+  const next = after.slice(after.indexOf(top) + 1).find(e => e.getBoundingClientRect().height > 0)
+  return { there: !!el, first: !!el && next === el, gap: el ? el.getBoundingClientRect().top - foot(top) : null }
+}, sel)
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`D3004 at ${name}: "People · n" first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'hunter')
+    await page.waitForSelector('#accList [data-person="prowler"]')
+    const g = await firstUnderTop(page, '#admUsers > .od-head')
+    expect(g.first, '"People · n" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  test(`D3004 at ${name}: "From other squadrons" first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page)
+    await page.locator('#sqnMenuBtn:visible').first().click()
+    await page.locator('#sqnMenu .sqm-row', { hasText: '149' }).first().click()
+    await page.setViewportSize({ width: w, height: h })
+    await users(page)
+    await page.fill('#accFind', 'saber')
+    await page.waitForSelector('[data-testid="acc-others"] [data-person="stiff"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-others"]')
+    expect(g.first, '"From other squadrons" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  /* …and the Archived fold (the orchestrator's read of B1, 1 Dec 26: one gap whatever line stands first — it stood at the
+     top row's own 12). Saber archives Hex (142's member — the seed's `rocky`, sign-in "hex"), as [ONE-DOOR] does; then
+     "hex", which no other callsign, sign-in or request holds (only Hex's callsign and his own sign-in), matches him alone:
+     nobody waiting, People's list empty and drawn as nothing, no block, no squadron fold — "▾ Archived · 1" stands first. */
+  test(`D3004 at ${name}: the Archived fold first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await expect(page.locator('#accList [data-person="rocky"]')).toHaveCount(0)
+    await page.fill('#accFind', 'hex')
+    await page.waitForSelector('#accArchList [data-person="rocky"]')
+    const g = await firstUnderTop(page, '#admUsers > #accArchived')
+    expect(g.first, 'the Archived fold the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  /* …and Outgoing and Incoming (S2's step U5, Pass C — his D3081: a man coming or going stands there alone, so a search
+     for him alone puts his group first). The clock fixed at 27 Sep 26, as [ONE-DOOR] fixes it, so a date in October is
+     still to come. Incoming: Saber (master admin) archives Hex (142's member, the seed's `rocky`) and restores him with a
+     post-in of 19 Oct, as [ONE-DOOR] does; "hex" is his alone (above). Outgoing: Saber posts Cinch (142's pilot, the seed's
+     `snap`) out from 19 Oct through the Leave War's own posting sheet, as the posting sheet's own test does (overseas, the
+     sheet's first choice); "cinch" is his callsign alone — no other callsign, sign-in or request on 142 holds it. Each 18px
+     from the top row's foot, as the three above. */
+  const SEP27 = new Date(2026, 8, 27, 9, 0, 0)
+  test(`D3004 at ${name}: "Incoming" first under the top row stands 18px under it (U5 C)`, async ({ page }) => {
+    await page.clock.setFixedTime(SEP27)
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await expect(page.locator('#accList [data-person="rocky"]')).toHaveCount(0)
+    await page.click('#accArchToggle')
+    await page.locator('#accArchList [data-person="rocky"] .acc-tap').click()
+    await pickDate(page, '#accArPostIn', '2026-10-19')
+    await page.click('#accArRestore')
+    await page.fill('#accFind', 'hex')
+    await page.waitForSelector('[data-testid="acc-incoming"] [data-person="rocky"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-incoming"]')
+    expect(g.first, '"Incoming" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  test(`D3004 at ${name}: "Outgoing" first under the top row stands 18px under it (U5 C)`, async ({ page }) => {
+    await page.clock.setFixedTime(SEP27)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openLeaveWar(page, 'a')
+    await page.locator('[data-testid="month-OCT"]').click()
+    const cell = page.locator('[data-testid="cell-snap-2026-10-19"]')
+    await cell.scrollIntoViewIfNeeded()
+    await cell.click()
+    await pressMore(page, 'bid-postout')
+    await page.getByTestId('po-confirm').click()
+    await expect(cell).toHaveClass(/gone/)
+    await page.setViewportSize({ width: w, height: h })
+    await users(page)
+    await page.fill('#accFind', 'cinch')
+    await page.waitForSelector('[data-testid="acc-outgoing"] [data-person="snap"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-outgoing"]')
+    expect(g.first, '"Outgoing" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  /* …and a squadron heading (U5 fix round 1 — walkers E and P: "▾ 142 · 61 people" on 149's page for "outlaw", "▾ 149 · 10
+     people" on 142's for "rav", each 12px under the top row, the fold's own margin). A search matching only another
+     squadron's man who holds nothing of the page's squadron puts his squadron's heading first: nobody waiting, People's
+     list empty and drawn as nothing, no Archived, Outgoing, Incoming or block, no rule. Saber (master admin, home 142) on
+     142's page: "rav" is Raven (149's WSO) alone — no callsign, sign-in or request on 142 holds it, and Raven holds
+     nothing of 142. The heading's button stands 18px under the top row, as every first line does. Seen failing first
+     (12) on U5's code. */
+  test(`D3004 at ${name}: a squadron's heading first under the top row stands 18px under it (U5 fix round 1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'rav')
+    await page.waitForSelector('[data-testid="acc-folds"] .acc-row[data-person="rav9"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-folds"]')
+    const btn = await page.evaluate(() => {
+      /* (U6 — D2652 way A, Pass C1: the top row's foot is its children's outer edge — on a phone it is no box of its own) */
+      const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
+      const top = document.querySelector<HTMLElement>('#admUsers > .od-top')!
+      const b = document.querySelector<HTMLElement>('[data-testid="acc-folds"] [data-fold]')!
+      return { words: (b.textContent ?? '').trim(), gap: b.getBoundingClientRect().top - foot(top) }
+    })
+    expect(g.first, 'the squadron heading the first line under the top row').toBe(true)
+    expect(btn.words).toMatch(/^▾ 149 · /)
+    expect(Math.abs(btn.gap - 18), `gap ${btn.gap}`).toBeLessThanOrEqual(0.5)
+  })
+}
+
+/* [MSQ-S2-FILTER-CLIPPED] (found by D3004's walk, F1, 1 Dec 26): with "Nobody matches." alone the Users card is short, and
+   the card's frame — which hides what sticks out so its corners stay round — cut the open Filter panel off after "Seat",
+   its other ticks out of reach. Every tick and "Clear all" must be the thing under its own centre, on a desktop and his
+   iPhone's width alike. */
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`[MSQ-S2-FILTER-CLIPPED] at ${name}: on a short page every Filter tick and "Clear all" can be pressed`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'zzqq')
+    await page.waitForSelector('#admUsers > #accNoMatch')
+    await page.locator('#accFilter').click()
+    await page.waitForSelector('#accFilterPanel')
+    const hidden = await page.evaluate(() => {
+      const out: string[] = []
+      for (const b of document.querySelectorAll<HTMLElement>('#accFilterPanel [data-ftick], #accFilterClear')) {
+        /* no scrollIntoView: inside the card's hiding frame it would scroll the card itself, which no person can do,
+           and so hide the fault (the first draft of this test passed on the cut-off panel) */
+        const r = b.getBoundingClientRect()
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        if (!at || !b.contains(at)) out.push(b.getAttribute('data-ftick') || b.id)
+      }
+      return out
+    })
+    expect(hidden).toEqual([])
+    /* and a press where the last tick is drawn lands on it: it lights (a mouse at its place, never Playwright's own
+       click, which would scroll the card to reach it) */
+    const last = page.locator('#accFilterPanel [data-ftick]').last()
+    const r = (await last.boundingBox())!
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2)
+    await expect(last).toHaveAttribute('aria-pressed', 'true')
+  })
+}

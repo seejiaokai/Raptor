@@ -1,0 +1,33 @@
+v1 · lot d-d · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\c\d-d · 2026-12-05T17:24:13.326Z
+  signed in ad 
+  Hunter 149 ["Saved"]
+  new 150 (Hunter) ["Saved"] ["142","149","150"]
+  signed in ad2 
+  signed in ad 
+  take 149 ["Saved"]
+  signed in ad2 
+  [PASS] C50 D Hunter signs in without 149 :: {"landedOn":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"rows":[["142","rgb(242, 140, 40)"],["150","rgb(59, 130, 246)"]]}
+  signed in ad 
+  give 149 back ["Saved"]
+  signed in ad2 
+  [PASS] C50 D Plan back: his green returns with the right (142 Save made meanwhile) :: {"green":"rgb(54, 212, 54)","rows":[["142","rgb(203, 116, 247)"],["149","rgb(54, 212, 54)"],["150","rgb(59, 130, 246)"]],"s142Saved":"rgb(203, 116, 247)","startOf149":"rgb(212, 175, 55)","landedAfterSignIn":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"adminAfterGoAdmin":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":fa
+  [RECORD] C50 D Hunter's bell after the Plan came back :: {"show":[["142",true,"rgb(203, 116, 247)"],["149",true,"rgb(54, 212, 54)"],["150",true,"rgb(59, 130, 246)"]]}
+  signed in ad 
+  Kestrel 142 ["Saved"]
+  new 150 (Kestrel) ["Saved"] ["142","149","150"]
+  signed in ad9 
+  [PASS] C52 D Kestrel: Show row and Display read 149 · 142 · 150 :: {"show":["149","142","150"],"display":["149","142","150"],"menu":["149","142","150"]}
+  [PASS] C52 D 142 off: Display keeps all three :: {"show":[["149",true,"rgb(212, 175, 55)"],["142",false,"rgb(241, 244, 247)"],["150",true,"rgb(59, 130, 246)"]],"display":["149","142","150"],"preview":{"boxes":[],"words":"PreviewKestrelSun 6 DecGiven Plan of 150: full access to 150 · SabernowKestrelSun 6 DecGiven Plan of 142: full access to 142 · SabernowShow149142150"}}
+  signed in ad 
+  Hunter 149 ["Saved"]
+  add Wren ["Wren added — wren can sign in now"]
+  Wren 149 ["Saved"]
+  signed in ad 
+  [PASS] C53 D Saber (Saber · Admin): 142 orange, 149 gold everywhere :: {"hasDisplay":true,"rows":["rgb(242, 140, 40)","rgb(212, 175, 55)"],"previewBoxes":[],"showButtons":[["142",true,"rgb(242, 140, 40)"],["149",true,"rgb(212, 175, 55)"]],"lineNums":[]}
+  signed in ad2 
+  [PASS] C53 D Hunter (Hunter · Admin): 142 orange, 149 gold everywhere :: {"hasDisplay":true,"rows":["rgb(242, 140, 40)","rgb(212, 175, 55)"],"previewBoxes":[["149","rgba(212, 175, 55, 0.16)"],["142","rgba(242, 140, 40, 0.16)"]],"showButtons":[["142",true,"rgb(242, 140, 40)"],["149",true,"rgb(212, 175, 55)"]],"lineNums":[["149","rgb(212, 175, 55)"]]}
+  signed in wren 
+  [PASS] C53 D Wren (Wren · Admin): 142 orange, 149 gold everywhere :: {"hasDisplay":true,"rows":["rgb(242, 140, 40)","rgb(212, 175, 55)"],"previewBoxes":[],"showButtons":[["142",true,"rgb(242, 140, 40)"],["149",true,"rgb(212, 175, 55)"]],"lineNums":[]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d-d: 8 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

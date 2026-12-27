@@ -1,0 +1,9 @@
+v1 · lot a1b-saber · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\a\a1b-saber · 2026-12-05T17:15:07.517Z
+  signed in ad 
+  [RECORD] C2b-saved :: {"sw":"rgb(104, 152, 248)","real":"150+ rgb(104, 152, 248)"}
+  [PASS] C2 Reset (D3359): 150 on the approved blue at once, kept, on his bell (150 shown), row open :: {"sw":"rgb(59, 130, 246)","real":"150+ rgb(59, 130, 246)","st":{"open":"150","hue":{"v":217,"min":0,"max":359},"light":{"v":68,"min":68,"max":88},"save":{"lit":false},"reset":{"lit":false},"focus":"BODY"},"undo":{"title":"Undo — adding a squadron","disabled":false}}
+  [RECORD] C13b-149-reaches-142 :: {"hue142":{"v":30,"min":0,"max":359},"light142":{"v":55,"min":49,"max":88},"hue149":{"v":30,"min":0,"max":359},"light149":{"v":53,"min":53,"max":88},"sw142":"rgb(242, 140, 40)","sw149":"rgb(214, 140, 66)","equal":false}
+  [RECORD] C13b-saved-near-142 :: {"notes":[],"band":null,"sw149":"rgb(214, 140, 66)","sw142":"rgb(242, 140, 40)"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+a1b-saber: 2 PASS · 0 FAIL · 3 RECORD · 0 NOT WALKED

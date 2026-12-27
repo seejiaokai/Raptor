@@ -5,7 +5,8 @@
    window, wherever its open state lives (`Matrix` itself, `FlyRows`, the day panel's host, `StageBar`, `Topbar`), tells
    it when one of its windows goes, through `useGuardOnClose`. Kept in a file of its own so those files reach it without
    importing `Matrix` (which draws them). */
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { eatAnswerTwin } from '../../ui/AskCard'
 
 /* WHERE A PRESS COUNTS AS INSIDE A WINDOW — read by `Matrix`'s press listener. The guard arms only for a window closed
    by a press inside it (a tap beside it, on the grid, is the grid's own — the built guard's N1): every Leave War window
@@ -15,17 +16,11 @@ import { useEffect, useRef } from 'react'
    (`.appr-slim`) and the scheduler's Calendar window, opened from ⚙ (`.dayswin`) — the two blind reads of 15 Nov 26. */
 export const WINDOW_PRESS = '.bidsheet, .evpeek, .lwday, .flypad, .umlist, .mv-banner, .appr-slim, .dayswin'
 
-/* THE LAST KEY PRESSED, heard on the WINDOW's capture from the moment this file loads (Astra's F1, 15 Nov 26). A window
-   closed by a key leaves no press to guard (the built guard's N2), and `Matrix` forgot the press on a key — but its
-   listener was on the document, and the number pad's Escape (FlyEdit.tsx, the window's capture) stops the key before the
-   document hears it: the pad's going then armed the guard at the digit a finger had pressed, and a deliberate tap there
-   was eaten. Every Leave War window's own key listener is added later than this one (when it opens), so none can stop it
-   first. A count, not a time: a press keeps the count it saw, and any key since moves it on. */
-let keys = 0
-if (typeof window !== 'undefined') window.addEventListener('keydown', () => { keys++ }, true)
-/** how many keys have gone down since the file loaded — `Matrix` keeps it with each press, and a press whose count has
- *  moved on closed nothing since */
-export function keyCount(): number { return keys }
+/* HAS A KEY GONE DOWN SINCE THAT PRESS (Astra's F1, 15 Nov 26)? A window closed by a key leaves no press to guard (the built guard's N2). `Matrix`
+   keeps the count with each press, and a press whose count has moved on closed nothing since. A count, not a time. It is the app's one Escape
+   list that counts, before it answers (ui/sheetfocus.ts keysDown): a listener of this file's own was heard after it, when the number pad
+   had already gone and the guard had asked, so a day he meant to open was eaten (23 Dec 26). */
+export { keysDown as keyCount } from '../../ui/sheetfocus'
 
 let arm: (() => void) | null = null
 /** `Matrix` only: the guard to arm, or null once the grid is gone (nothing then to guard) */
@@ -40,5 +35,57 @@ export function useGuardOnClose(up: number): void {
   useEffect(() => {
     if (was.current & ~up) arm?.()
     was.current = up
+  }, [up])
+}
+
+/* WHAT STOOD UNDER HIS FINGER BEFORE THE PRESS: the control he pressed, and every control within reach of a second tap with the place it had. Undo
+   pressed twice, a window changing at the first, took back one step only (a blind read, 25 Dec 26): Undo had not come, it stood there */
+const controlAt = (n: EventTarget | null): Element | null => (n instanceof Element ? n.closest('button, a, input, select, textarea, label, td, th') ?? n : null)
+const REACH = [-24, -16, -8, 0, 8, 16, 24]
+let pressedOn: Element | null = null
+let around = new Map<Element, DOMRect>()
+const look = (e: PointerEvent): void => {
+  if (e.isPrimary === false) return
+  pressedOn = controlAt(e.target)
+  around = new Map()
+  if (typeof document.elementFromPoint !== 'function') return
+  for (const dx of REACH) for (const dy of REACH) {
+    const c = controlAt(document.elementFromPoint(e.clientX + dx, e.clientY + dy))
+    if (c && !around.has(c)) around.set(c, c.getBoundingClientRect())
+  }
+}
+const stoodThere = (e: PointerEvent): boolean => {
+  const c = controlAt(e.target), was = c && around.get(c)
+  return !!c && (c === pressedOn || (!!was && e.clientX >= was.left && e.clientX <= was.right && e.clientY >= was.top && e.clientY <= was.bottom))
+}
+/** The second tap of a double tap presses nothing in what CAME under the finger (his design lesson 51; the one rule and code of the question
+ *  cards, `eatAnswerTwin`). What stood there before the first press, unmoved, is pressed as ever. */
+export const eatSecondTap = (): void => eatAnswerTwin(stoodThere)
+
+/** A NOTE AT THE FOOT OF A WINDOW COME, GONE OR CHANGED AT A PRESS. The window stands on the screen's foot, so its buttons moved by the note's
+ *  height: "Refuse" pressed twice on a phone fell on "OL" and placed leave (the fit walk of 25 Dec 26). `line`: what the note says, '' for none. */
+export function useFootNoteGuard(line: string): void {
+  const was = useRef(line)
+  useLayoutEffect(() => {
+    if (was.current === line) return
+    was.current = line
+    eatSecondTap()
+  }, [line])
+}
+
+/** ONE WINDOW COME IN ANOTHER'S PLACE AT A PRESS. The grid's guard never touches a window, so "Delete" pressed twice in the day's list placed a
+ *  leave from the one-day window that followed (the walk of 25 Dec 26). `up`: the names of the windows open now, a space between. */
+export function useSwapGuard(up: string): void {
+  const was = useRef(up), any = up !== ''
+  /* (heard after the question of the second tap, which is asked on the window) */
+  useEffect(() => {
+    if (!any) return
+    document.addEventListener('pointerdown', look, true)
+    return () => document.removeEventListener('pointerdown', look, true)
+  }, [any])
+  useLayoutEffect(() => {
+    const before = new Set(was.current.split(' ').filter(Boolean)), now = new Set(up.split(' ').filter(Boolean))
+    was.current = up
+    if ([...before].some(x => !now.has(x)) && [...now].some(x => !before.has(x))) eatSecondTap()
   }, [up])
 }

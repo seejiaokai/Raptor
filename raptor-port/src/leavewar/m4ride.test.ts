@@ -6,6 +6,9 @@
    · "Also since you last looked": a member's withdrawn pending bid and leave filed on the Inputs page;
    · a member never writes who placed a request or a leave as anyone but himself. */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createElement } from 'react'
+import { render } from '@testing-library/react'
+import { DayListSheet } from './ui/DayList'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { INPUTS } from '../engine/inputs'
@@ -19,11 +22,11 @@ import { NOTICES, noticesFor, noticeWords } from '../state/notices'
 import { noticeSeenLoad } from '../state/noticeseen'
 import { ownershipViolation } from '../state/perms'
 import { setLeaveRemarks } from '../ui/inputedit'
-import { clearCells, getState, initStore as lwInitStore, installDemoCounters, lwHistInit, recordsAt, selectWar, setCell, setPeople, setRequestWords } from './state/store'
+import { leaveFiguresOf, setTypedBalance, setBidStates, clearCells, getState, initStore as lwInitStore, installDemoCounters, lwHistInit, recordsAt, selectWar, setCell, setPeople, setRequestWords } from './state/store'
 import { type NoticeRec, type RequestRec } from './engine'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { alsoSince, openWarAt, replacedCarry, wireLeaveWarSync } from './sync'
+import { dayFacts, alsoSince, openWarAt, replacedCarry, wireLeaveWarSync } from './sync'
 import { takeLwAsk } from './ui/lwnav'
 import { figuresOf, linesOfWar, pendingCount, pendingElsewhere } from './approvals'
 
@@ -251,4 +254,26 @@ describe('the Approvals figures and the other periods\u2019 count', () => {
     const inNext = linesOfWar(getState().wars.find(w => w.period.id === getState().period.id)!).length
     expect(pendingCount(), 'the tab counts every period').toBe(inFirst + inNext)
   })
+})
+
+it('D4013, D1192 — refusing a two-day grid approval keeps both dates and frees both days', () => {
+  expect(setTypedBalance('bane', 'LVE', 20, 0)).toBe(true)
+  const cells = [D, '2026-02-11'].map(date => ({ personId: 'bane', date }))
+  const free = cells.map(c => dayFacts(c.date).availP!)
+  for (const { date } of cells) expect(setCell('bane', date, 'LL')).toBe(true)
+  expect(setBidStates(cells, 'approved').decided).toBe(2)
+  expect(cells.map(c => dayFacts(c.date).availP)).toEqual(free.map(n => n - 1))
+  expect(setBidStates(cells, 'refused').decided).toBe(2)
+  expect(cells.map(c => reqs('bane', c.date).map(r => [r.code, r.state]))).toEqual([[['LL', 'refused']], [['LL', 'refused']]])
+  expect(cells.map(c => dayFacts(c.date).availP)).toEqual(free)
+  expect(leaveFiguresOf('bane').kinds.LVE.war).toBe(20)
+  const st = getState()
+  for (const { date } of cells) {
+    const sheet = render(createElement(DayListSheet, { personId: 'bane', callsign: 'Ranger', date,
+      view: st.views.bane![date]!, role: 'admin', viewer: 'stiff', period: st.period, onClose() {} }))
+    try {
+      expect(sheet.getByTestId('dl-refuse-' + reqs('bane', date)[0]!.id).textContent).toBe('Refused')
+    } finally { sheet.unmount() }
+  }
+  expect(linesOfWar(getState().wars.find(w => w.period.id === getState().period.id)!).filter(l => l.personId === 'bane')).toEqual([])
 })

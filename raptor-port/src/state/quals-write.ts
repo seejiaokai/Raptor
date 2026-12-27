@@ -69,6 +69,8 @@ export function updatePersonField(pid: string, op: QualsOp): string | null {
   if ('tick' in op && op.tick === MGMT_KEY && !mayTickManagement()) { HOOKS.toast(MGMT_ADMIN_ONLY, 'warn'); return MGMT_ADMIN_ONLY }   // D1510
   if ('tick' in op && op.tick === SCHED_KEY && !mayTickScheduler()) { HOOKS.toast(SCHED_ADMIN_ONLY, 'warn'); return SCHED_ADMIN_ONLY }   // D1651
   let refused: string | null = null
+  /* (a box left as it reads, one space typed into a blank one, writes nothing: a save that changes nothing is no change, his D4590) */
+  const put = (k: 'initials' | 'flight' | 'remarks', v: string) => { if (String(p[k] ?? '') !== v) p[k] = v }
   const r: any = commitPeopleIntent(PEOPLE_TYPES.edit, { owner: pid }, (txn: any) => {
     if ('tick' in op) {
       const k = op.tick
@@ -114,11 +116,11 @@ export function updatePersonField(pid: string, op: QualsOp): string | null {
     } else if ('cat' in op) {
       p.q = op.cat; deriveQuals(p); validate()
     } else if ('initials' in op) {
-      p.initials = String(op.initials).trim().toUpperCase()
+      put('initials', String(op.initials).trim().toUpperCase())
     } else if ('flight' in op) {
-      p.flight = String(op.flight).trim().toUpperCase()
+      put('flight', String(op.flight).trim().toUpperCase())
     } else if ('remarks' in op) {
-      p.remarks = String(op.remarks).trim()
+      put('remarks', String(op.remarks).trim())
     } else if ('callsign' in op) {
       const was = p.cs, want = String(op.callsign).trim()
       if (!renameCallsign(pid, want)) { refused = want && want !== was ? `${want} is already taken — callsigns must be unique` : ''; return }

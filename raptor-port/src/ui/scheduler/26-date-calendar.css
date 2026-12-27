@@ -35,7 +35,7 @@ button.datebox:disabled{opacity:.55;cursor:default}
 .inped-f > .datebox{width:100%}
 
 /* ---- THE FLOATING LAYER: a veil over the whole screen and the card on it. Above every window and sheet a date box can
-   stand in (the windows shell 410 / 411, the modal 470, the Leave War's raised sheet 481, the passing note 520). The
+   stand in (the windows and the Leave War's sheets, 411 and up — ui/layers.ts; the modal 470; the passing note 540). The
    veil takes no finger's move: a swipe on it must not scroll the page behind. ---- */
 .dcal-layer{position:fixed;inset:0;z-index:600}
 .dcal-scrim{position:absolute;inset:0;background:rgba(4,7,10,.3);touch-action:none}

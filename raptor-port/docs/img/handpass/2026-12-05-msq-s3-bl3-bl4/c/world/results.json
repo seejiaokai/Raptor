@@ -1,0 +1,98 @@
+{
+ "lot": "world",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T02:57:26.129Z",
+ "results": [
+  {
+   "id": "world: 150 made by \"+ New squadron\", in the Schedules menu",
+   "verdict": "PASS",
+   "saw": {
+    "first": "Kestrel · 149",
+    "n150": [],
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ]
+   },
+   "pics": [
+    "w-new-150.png"
+   ]
+  },
+  {
+   "id": "world: Hunter Plan of 149, View of 150; Ranger View of 149 and 150 (read back on their rows)",
+   "verdict": "PASS",
+   "saw": {
+    "hr": [
+     "Access to 149: plan",
+     "Access to 150: view"
+    ],
+    "rr": [
+     "Access to 149: view",
+     "Access to 150: view"
+    ]
+   },
+   "pics": [
+    "w-hunter-row.png",
+    "w-ranger-row.png"
+   ]
+  },
+  {
+   "id": "world: Hunter's Scheduler tick on (Quals)",
+   "verdict": "PASS",
+   "saw": {
+    "hid": {
+     "q": "prowler|sched",
+     "on": false
+    },
+    "tick": {
+     "q": "prowler|sched",
+     "on": true
+    }
+   },
+   "pics": [
+    "w-quals-hunter-sched.png"
+   ]
+  },
+  {
+   "id": "world: Kestrel View of 142",
+   "verdict": "PASS",
+   "saw": {
+    "kn": [
+     "Saved"
+    ],
+    "kr": [
+     "Access to 142: view",
+     "Access to 150: plan"
+    ]
+   },
+   "pics": [
+    "w-kestrel-row.png"
+   ]
+  },
+  {
+   "id": "world saved",
+   "verdict": "RECORD",
+   "saw": {
+    "file": "C:/Users/User/AppData/Local/Temp/claude/s/215878684019/scratchpad/walk-c/world.json",
+    "keys": [
+     [
+      "http://localhost:4749",
+      386
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

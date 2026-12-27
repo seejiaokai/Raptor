@@ -1,0 +1,54 @@
+{
+ "lot": "probe2",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:06:32.215Z",
+ "results": [
+  {
+   "id": "member form",
+   "verdict": "RECORD",
+   "saw": {
+    "title": "⠿New input · Dec 9✕PersonRangerType?LLOLOILCCLPLFCLELCLHLOMLATT CATT BUpchitTrainingCSEMeetingAttachPersonalAppointmentDutyEventODOtherDurationAll dayAMPMCustomDocumentDocumentRemarkstill 9 DecDatesDe",
+    "person": [],
+    "personShown": false,
+    "types": [
+     "LL",
+     "OL",
+     "OIL",
+     "CCL",
+     "PL",
+     "FCL",
+     "EL",
+     "CL",
+     "HL",
+     "OML",
+     "ATT C",
+     "ATT B",
+     "Upchit",
+     "Training",
+     "CSE",
+     "Meeting",
+     "Attach",
+     "Personal",
+     "Appointment",
+     "Duty",
+     "Event",
+     "OD",
+     "Other"
+    ]
+   },
+   "pics": [
+    "form.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

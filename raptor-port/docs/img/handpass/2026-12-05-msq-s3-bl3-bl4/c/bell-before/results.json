@@ -1,0 +1,438 @@
+{
+ "lot": "bell-before",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-05T03:13:03.416Z",
+ "results": [
+  {
+   "id": "world laid (before): 150 in Saber's Schedules menu",
+   "verdict": "PASS",
+   "saw": {
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "the lines made — what each door said",
+   "verdict": "RECORD",
+   "saw": {
+    "kv": [
+     "Saved"
+    ],
+    "kp": [
+     "Saved"
+    ],
+    "k150": [],
+    "iR": false,
+    "h142": [
+     "Saved"
+    ],
+    "fR": [],
+    "fO": [],
+    "req": "Waiting for an adminNewbieInitialsNBSeatWSOCATOCURequest sentAn admin approvesYou're on the scheduleSign outSigned in as newbie@mail",
+    "apv": [
+     "Newbie added — newbie@mail can sign in now"
+    ],
+    "gM": [
+     "Merlin can sign in now"
+    ],
+    "undo": {
+     "title": "Undo — giving a sign-in",
+     "disabled": false
+    },
+    "redo": {
+     "title": "Redo — giving a sign-in",
+     "disabled": false
+    },
+    "undoAfter": {
+     "title": "Undo — giving a sign-in",
+     "disabled": false
+    },
+    "rO": [
+     "Saved"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "W33 A-S38: after Give sign-in, Undo and Redo, Merlin's bell holds ONE \"Made an admin\" line (no fresh line for the Redo)",
+   "verdict": "PASS",
+   "saw": {
+    "lines": [
+     [
+      "Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel",
+      true
+     ],
+     [
+      "Hunter / Sat 5 Dec / Plan of 149 ended · Kestrel",
+      true
+     ],
+     [
+      "Merlin / Sat 5 Dec / Made an admin of 149 · Kestrel",
+      true
+     ]
+    ],
+    "undo": {
+     "title": "Undo — giving a sign-in",
+     "disabled": false
+    },
+    "redo": {
+     "title": "Redo — giving a sign-in",
+     "disabled": false
+    }
+   },
+   "pics": [
+    "19-A38-merlin-bell-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S38: Osprey's line reads \"Made an admin of 149 · Kestrel\"",
+   "verdict": "PASS",
+   "saw": {
+    "line": "Osprey / Sat 5 Dec / Made an admin of 149 · Kestrel",
+    "all": [
+     "Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel",
+     "Hunter / Sat 5 Dec / Plan of 149 ended · Kestrel",
+     "Osprey / Sat 5 Dec / Made an admin of 149 · Kestrel"
+    ]
+   },
+   "pics": [
+    "22-A38-osprey-bell-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S38 RECORD: Ranger's (a member with View of 149 and 150) bell — Show row, numbers and their colours",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [],
+    "showRow": false,
+    "lines": [
+     {
+      "words": "Ranger / <day> / Given View of 150 · Saber",
+      "num": null,
+      "after": null,
+      "col": false,
+      "unread": true
+     },
+     {
+      "words": "Ranger / <day> / Given View of 149 · Saber",
+      "num": null,
+      "after": null,
+      "col": false,
+      "unread": true
+     }
+    ]
+   },
+   "pics": [
+    "25-A38-ranger-bell-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S38: a member's number, where one stands, keeps its grey (not a squadron's colour)",
+   "verdict": "PASS",
+   "saw": {
+    "nums": []
+   },
+   "pics": [
+    "25-A38-ranger-bell-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S37 (d) three on: every squadron line numbered; 142 orange, 149 gold, 150 the approved blue",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "on": true,
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)"
+     },
+     {
+      "t": "149",
+      "on": true,
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)"
+     },
+     {
+      "t": "150",
+      "on": true,
+      "color": "rgb(59, 130, 246)",
+      "bg": "rgba(59, 130, 246, 0.16)",
+      "border": "rgba(59, 130, 246, 0.6)"
+     }
+    ],
+    "nums": [
+     [
+      "142",
+      "rgb(242, 140, 40)",
+      "Kestrel / <day> / Given Plan of 142 · Hu"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)",
+      "Hunter / <day> / Given Plan of 149 · Kes"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)",
+      "Hunter / <day> / Plan of 149 ended · Kes"
+     ]
+    ]
+   },
+   "pics": [
+    "28-A37d-three-on-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S37 (d) two on (150 off): numbers still shown on the lines; the off button plain grey",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "on": true,
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)"
+     },
+     {
+      "t": "149",
+      "on": true,
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)"
+     },
+     {
+      "t": "150",
+      "on": false,
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgb(26, 31, 38)",
+      "border": "rgb(42, 49, 58)"
+     }
+    ],
+    "nums": [
+     [
+      "142",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ]
+   },
+   "pics": [
+    "31-A37d-two-on-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S37 (d) one on (142 alone): no line wears a number; the one on button the app's light blue (rgb(59, 198, 232)); the two off buttons plain grey",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "on": true,
+      "color": "rgb(59, 198, 232)",
+      "bg": "rgba(59, 198, 232, 0.16)",
+      "border": "rgba(59, 198, 232, 0.6)"
+     },
+     {
+      "t": "149",
+      "on": false,
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgb(26, 31, 38)",
+      "border": "rgb(42, 49, 58)"
+     },
+     {
+      "t": "150",
+      "on": false,
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgb(26, 31, 38)",
+      "border": "rgb(42, 49, 58)"
+     }
+    ],
+    "nums": [
+     null
+    ]
+   },
+   "pics": [
+    "34-A37d-one-on-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S38 (d) RECORD: any posting line on Saber's bell, and whether a home number follows its name",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "why": "no posting line on this bell; the posting door (the Leave War's posting sheet) was not driven in this walk"
+   },
+   "pics": []
+  },
+  {
+   "id": "W33 A-S37 (p) three on: every squadron line numbered; 142 orange, 149 gold, 150 the approved blue",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "on": true,
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)"
+     },
+     {
+      "t": "149",
+      "on": true,
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)"
+     },
+     {
+      "t": "150",
+      "on": true,
+      "color": "rgb(59, 130, 246)",
+      "bg": "rgba(59, 130, 246, 0.16)",
+      "border": "rgba(59, 130, 246, 0.6)"
+     }
+    ],
+    "nums": [
+     [
+      "142",
+      "rgb(242, 140, 40)",
+      "Kestrel / <day> / Given Plan of 142 · Hu"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)",
+      "Hunter / <day> / Given Plan of 149 · Kes"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)",
+      "Hunter / <day> / Plan of 149 ended · Kes"
+     ]
+    ]
+   },
+   "pics": [
+    "37-A37p-three-on-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S37 (p) two on (150 off): numbers still shown on the lines; the off button plain grey",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "on": true,
+      "color": "rgb(242, 140, 40)",
+      "bg": "rgba(242, 140, 40, 0.16)",
+      "border": "rgba(242, 140, 40, 0.6)"
+     },
+     {
+      "t": "149",
+      "on": true,
+      "color": "rgb(212, 175, 55)",
+      "bg": "rgba(212, 175, 55, 0.16)",
+      "border": "rgba(212, 175, 55, 0.6)"
+     },
+     {
+      "t": "150",
+      "on": false,
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgb(26, 31, 38)",
+      "border": "rgb(42, 49, 58)"
+     }
+    ],
+    "nums": [
+     [
+      "142",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ],
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ]
+   },
+   "pics": [
+    "40-A37p-two-on-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S37 (p) one on (142 alone): no line wears a number; the one on button the app's light blue (rgb(59, 198, 232)); the two off buttons plain grey",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     {
+      "t": "142",
+      "on": true,
+      "color": "rgb(59, 198, 232)",
+      "bg": "rgba(59, 198, 232, 0.16)",
+      "border": "rgba(59, 198, 232, 0.6)"
+     },
+     {
+      "t": "149",
+      "on": false,
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgb(26, 31, 38)",
+      "border": "rgb(42, 49, 58)"
+     },
+     {
+      "t": "150",
+      "on": false,
+      "color": "rgb(182, 192, 203)",
+      "bg": "rgb(26, 31, 38)",
+      "border": "rgb(42, 49, 58)"
+     }
+    ],
+    "nums": [
+     null
+    ]
+   },
+   "pics": [
+    "43-A37p-one-on-list.png"
+   ]
+  },
+  {
+   "id": "W33 A-S38 (p) RECORD: any posting line on Saber's bell, and whether a home number follows its name",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "why": "no posting line on this bell; the posting door (the Leave War's posting sheet) was not driven in this walk"
+   },
+   "pics": []
+  },
+  {
+   "id": "W33 A-S38 a \"moved to\" line",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "why": "no move control reached by the app's own doors (Transfer to Sqn not built; a posting \"To squadron\" not driven) — A-S38 names this NOT WALKED"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

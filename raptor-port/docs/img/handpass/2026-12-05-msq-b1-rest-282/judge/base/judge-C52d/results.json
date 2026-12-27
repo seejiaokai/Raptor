@@ -1,0 +1,174 @@
+{
+ "lot": "judge-C52d",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/u6d-dist-212d2c777",
+ "at": "2026-12-04T21:47:04.183Z",
+ "results": [
+  {
+   "id": "C52j d 2 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 890,
+     "right": 1022.7,
+     "cw": 133,
+     "sw": 133,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 878,
+     "right": 1226,
+     "w": 348
+    },
+    "vw": 1536,
+    "btns": [
+     "142 rgb(59, 198, 232) 38.6-82.6 h28 top0",
+     "149 rgb(59, 198, 232) 88.6-132.7 h28 top0"
+    ],
+    "wheel": null,
+    "tabEnd": null
+   },
+   "pics": [
+    "01-C52j-d-2-start.png",
+    "02-C52j-d-2-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "C52j d 3 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 890,
+     "right": 1072.7,
+     "cw": 183,
+     "sw": 183,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 878,
+     "right": 1226,
+     "w": 348
+    },
+    "vw": 1536,
+    "btns": [
+     "142 rgb(59, 198, 232) 38.6-82.6 h28 top0",
+     "149 rgb(59, 198, 232) 88.6-132.7 h28 top0",
+     "150 rgb(59, 198, 232) 138.7-182.7 h28 top0"
+    ],
+    "wheel": null,
+    "tabEnd": null
+   },
+   "pics": [
+    "03-C52j-d-3-start.png",
+    "04-C52j-d-3-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "C52j d 5 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 890,
+     "right": 1172.8,
+     "cw": 283,
+     "sw": 283,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 878,
+     "right": 1226,
+     "w": 348
+    },
+    "vw": 1536,
+    "btns": [
+     "142 rgb(59, 198, 232) 38.6-82.6 h28 top0",
+     "145 rgb(59, 198, 232) 88.6-132.7 h28 top0",
+     "146 rgb(59, 198, 232) 138.7-182.7 h28 top0",
+     "149 rgb(59, 198, 232) 188.7-232.7 h28 top0",
+     "150 rgb(59, 198, 232) 238.7-282.8 h28 top0"
+    ],
+    "wheel": null,
+    "tabEnd": null
+   },
+   "pics": [
+    "05-C52j-d-5-start.png",
+    "06-C52j-d-5-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "C52j d 8 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 890,
+     "right": 1214,
+     "cw": 324,
+     "sw": 433,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 878,
+     "right": 1226,
+     "w": 348
+    },
+    "vw": 1536,
+    "btns": [
+     "142 rgb(59, 198, 232) 38.6-82.6 h28 top0",
+     "145 rgb(59, 198, 232) 88.6-132.7 h28 top0",
+     "146 rgb(59, 198, 232) 138.7-182.7 h28 top0",
+     "147 rgb(59, 198, 232) 188.7-232.7 h28 top0",
+     "148 rgb(59, 198, 232) 238.7-282.8 h28 top0",
+     "149 rgb(59, 198, 232) 288.8-332.8 h28 top0 PART hidden",
+     "150 rgb(59, 198, 232) 338.8-382.8 h28 top0 hidden",
+     "151 rgb(59, 198, 232) 388.8-432.9 h28 top0 hidden"
+    ],
+    "wheel": {
+     "before": 0,
+     "after": 0,
+     "stillOpen": true
+    },
+    "tabEnd": {
+     "focused": "151",
+     "last": {
+      "t": "151",
+      "c": "rgb(59, 198, 232)",
+      "on": true,
+      "left": 279.8,
+      "right": 323.9,
+      "w": 44,
+      "h": 28,
+      "top": 0,
+      "textCut": false,
+      "inSight": true,
+      "part": false
+     }
+    }
+   },
+   "pics": [
+    "07-C52j-d-8-start.png",
+    "08-C52j-d-8-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

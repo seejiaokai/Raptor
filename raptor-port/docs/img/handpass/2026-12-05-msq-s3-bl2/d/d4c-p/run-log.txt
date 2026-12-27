@@ -1,0 +1,9 @@
+v1 · lot d4c-p · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d4c-p · 2026-12-05T17:28:17.267Z
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in ad2 
+  [RECORD] C39.8p the ☰ menu items :: {"items":[{"id":"drawerSqnBtn","t":"142TALON"},{"id":"","t":"Edit Schedule"},{"id":"","t":"View-only Sched"},{"id":"","t":"Inputs"},{"id":"","t":"Quals"},{"id":"","t":"Logic"},{"id":"","t":"Leave War"},{"id":"","t":"Tracker"},{"id":"","t":"Help"},{"id":"","t":"Admin"},{"id":"drawerRole","t":"Switch to the member view"},{"id":"drawerLogout","t":"Logout"}]}
+  [RECORD] C39.8p the member-view switch on the phone while "Not saved" is up :: {"control":"drawerRole","notes":["Blocked: press Retry to save your changes, then switch to the member view."],"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"band":"Not saved — keep this page openRetry"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d4c-p: 1 PASS · 0 FAIL · 2 RECORD · 0 NOT WALKED

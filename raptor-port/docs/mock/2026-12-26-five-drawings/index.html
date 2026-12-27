@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five drawings before I build</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f4f6fa;--sub:#bbc6d2;--cyan:#66daf2;--rule:#36424f;--card:#161c23;--new:#b98cff;font:16px/1.5 system-ui,-apple-system,sans-serif}
+body{margin:0;color:var(--ink);background:#0c1015}
+main{margin:auto;max-width:900px;padding:24px 18px 64px}
+h1,h2,h3,p,figure,ul{margin:0}
+h1,h2{line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:1.8rem;margin-bottom:12px}
+h2{font-size:1.4rem}
+h3{font-size:1.06rem;line-height:1.36}
+a{color:var(--cyan)}
+nav a{display:block;padding:11px 0;min-height:46px;text-decoration:none;border-top:1px solid var(--rule);color:var(--ink)}
+nav a:last-of-type{border-bottom:1px solid var(--rule)}
+nav b,.id{color:var(--cyan);font-weight:730}
+nav em{color:var(--cyan);font-style:normal;display:block}
+.key{color:var(--sub);margin-top:14px;font-size:.94rem}
+.key i{display:inline-block;width:26px;height:14px;border:2px dashed var(--new);border-radius:4px;vertical-align:-2px;margin-right:4px}
+.sec{margin:44px 0 0;font-size:1.5rem}
+.sec+p{color:var(--sub);margin-top:8px}
+article{scroll-margin-top:12px;background:var(--card);border:1px solid #303b46;border-radius:16px;padding:22px;margin-top:18px}
+article>p,section p{margin-top:10px;color:#d6dfe8}
+article>p b,section p b{color:var(--ink)}
+.when b:first-child{color:var(--cyan)}
+.new b:first-child{color:var(--new)}
+.pics{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;align-items:flex-start}
+figure{flex:1 1 280px;min-width:0;max-width:440px}
+figure.wide{flex-basis:380px;max-width:620px}
+button{font:inherit;color:inherit;cursor:pointer}
+.pic{display:block;background:#090c10;padding:0;width:100%;border:1px solid #404c59;border-radius:9px;overflow:hidden;cursor:zoom-in}
+.pic img{width:100%;height:auto;display:block}
+figcaption{color:var(--sub);font-size:.91rem;margin-top:6px;line-height:1.4}
+section{padding:16px;margin-top:16px;border:1px solid #414c58;border-radius:12px;background:#11171e}
+section.rec{background:#10242c;border-color:#377986}
+.t{overflow-x:auto;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-top:1px solid var(--rule)}
+th{color:var(--sub);font-weight:600;border-top:0}
+td:first-child{min-width:104px;font-weight:600}
+:focus-visible{outline:3px solid #f6c273;outline-offset:3px}
+dialog{background:#090c11;color:var(--ink);position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0}
+dialog[open]{display:flex;flex-direction:column}
+body:has(dialog[open]){overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;gap:16px;border-bottom:1px solid var(--rule)}
+#close{font-weight:700;min-height:48px;min-width:105px;border:0;border-radius:10px;background:var(--cyan);color:#0b1b24}
+#pane{overflow:auto;overscroll-behavior:contain;flex:1;display:flex;touch-action:pan-x pan-y pinch-zoom}
+#large{flex:none;display:block;height:auto;align-self:flex-start;max-width:100%;margin:auto;cursor:zoom-in}
+#large.zoom{max-width:none;cursor:zoom-out}
+@media(max-width:580px){main{padding:20px 10px 48px}nav,.sec,.sec+p{padding-inline:5px}article{padding:16px 13px}section{padding:13px 11px}
+.t table,.t tbody,.t tr,.t td{display:block}.t thead{display:none}.t tr{border-top:1px solid var(--rule);padding:9px 0}.t td{border:0;padding:0 0 3px}}
+
+article h3{margin-top:20px;color:var(--cyan)}
+section h3{margin-top:0;color:var(--ink)}
+.tag{display:inline-block;margin-top:10px;padding:3px 10px;border:1px solid var(--new);border-radius:20px;color:var(--new)!important;font-size:.9rem;font-weight:600}
+.pics.two figure{flex:1 1 220px;max-width:300px}
+@media(max-width:580px){.pics{gap:12px;margin-top:12px}.pics.two{flex-wrap:nowrap}.pics.two figure{flex:1 1 0}h2{font-size:1.2rem}article{margin-top:12px;padding-block:13px}.tag{margin-top:8px}main{padding-bottom:24px}}
+</style>
+</head><body><main>
+<nav aria-label="The question"><h1>Five drawings before I build</h1>
+<a href="#qa"><b>Question A</b> · Good to build as drawn? <em>I recommend yes, all five. ↓</em></a>
+</nav>
+<p class="key"><i></i> marks what is new, drawn on the real app. Nothing is built yet. Tap a picture to enlarge it.</p>
+
+<article id="d1"><h2><span class="id">1 ·</span> Undo, after access changes on two squadrons</h2>
+<p class="when"><b>When</b> Rare. Saber (master admin) changes someone’s access on 142, then someone’s access on 149, then goes back to 142 and presses Undo.</p>
+<div class="pics">
+<figure><button class="pic" type="button" data-name="1a, something to put right" aria-label="Enlarge picture: 1a, something to put right"><img src="img/1a-first-p.png" width="804" height="660" alt="1a · Something to put right. Saber (master admin) gave Ranger (142’s member) View of 149, then on 149 changed the access of Osprey (149’s member). The first press changes nothing and says this once. The next takes back his older change on 142."></button><figcaption><b>1a · Something to put right.</b> Saber (master admin) gave Ranger (142’s member) View of 149, then on 149 changed the access of Osprey (149’s member). The first press changes nothing and says this once. The next takes back his older change on 142.</figcaption></figure>
+<figure><button class="pic" type="button" data-name="1b, nothing to put right" aria-label="Enlarge picture: 1b, nothing to put right"><img src="img/1b-nothing-p.png" width="804" height="330" alt="1b · Nothing to put right. Your own case: Saber (master admin) gave Hunter (142’s admin) Plan of 149, then took it away on 149."></button><figcaption><b>1b · Nothing to put right.</b> Your own case: Saber (master admin) gave Hunter (142’s admin) Plan of 149, then took it away on 149.</figcaption></figure>
+<figure><button class="pic" type="button" data-name="1c, no older change" aria-label="Enlarge picture: 1c, no older change"><img src="img/1c-grey-p.png" width="804" height="372" alt="1c · The same, with no older change on 142. The arrow is grey. A tap on it, or resting the mouse on it, says why."></button><figcaption><b>1c · The same, with no older change on 142.</b> The arrow is grey. A tap on it, or resting the mouse on it, says why.</figcaption></figure>
+</div>
+<p class="new"><b>New</b> The three notes. For a squadron added by mistake, 1a leaves out “Change it back on Admin → Users”, because the app has no way to remove a squadron by hand.</p>
+<p>When a change can no longer be undone, it can no longer be redone either.</p>
+</article>
+
+<article id="d2"><h2><span class="id">2 ·</span> The reminder before a posting out</h2>
+<p class="when"><b>When</b> Recon (142’s OCU pilot) is posted to an Overseas Sqn from Wed 14 Oct. The line comes on his own bell.</p>
+<div class="pics">
+<figure><button class="pic" type="button" data-name="2a, two weeks before" aria-label="Enlarge picture: 2a, two weeks before"><img src="img/2a-two-weeks-p.png" width="752" height="270" alt="2a · Two weeks before. For a man on no Tracker course, “and Tracker progress” is left out."></button><figcaption><b>2a · Two weeks before.</b> For a man on no Tracker course, “and Tracker progress” is left out.</figcaption></figure>
+<figure><button class="pic" type="button" data-name="2b, the day before" aria-label="Enlarge picture: 2b, the day before"><img src="img/2b-day-before-p.png" width="752" height="184" alt="2b · The day before. It takes the place of the first line."></button><figcaption><b>2b · The day before.</b> It takes the place of the first line.</figcaption></figure>
+</div>
+<p class="new"><b>New</b> The line. Only a man who will lose his sign-in gets it: Overseas Sqn or Delete.</p>
+</article>
+
+<article id="d3"><h2><span class="id">3 ·</span> Two students with the same callsign</h2>
+<p class="when"><b>When</b> Uncommon. A new man, also called Recon (142’s new OCU pilot), joins a course the old Recon (142’s OCU pilot) is still on. An archived man stays on all his courses, a deleted man on the ones he finished.</p>
+<div class="pics two">
+<figure><button class="pic" type="button" data-name="3a, archived" aria-label="Enlarge picture: 3a, archived"><img src="img/3b-arch-p.png" width="408" height="366" alt="3a · Archived with 1 event to do on 26ABSG."></button><figcaption><b>3a · Archived</b> with 1 event to do on 26ABSG.</figcaption></figure>
+<figure><button class="pic" type="button" data-name="3b, deleted" aria-label="Enlarge picture: 3b, deleted"><img src="img/3a-crew-p.png" width="408" height="366" alt="3b · Deleted after he finished 25ABSG."></button><figcaption><b>3b · Deleted</b> after he finished 25ABSG.</figcaption></figure>
+</div>
+<div class="pics two">
+<figure><button class="pic" type="button" data-name="3c, the student box" aria-label="Enlarge picture: 3c, the student box"><img src="img/3c-list-p.png" width="496" height="444" alt="3c · The box that picks the student says “arch” (or “del”) to save room. Your iPhone draws the list its own way."></button><figcaption><b>3c · The box that picks the student</b> says “arch” (or “del”) to save room. Your iPhone draws the list its own way.</figcaption></figure>
+</div>
+<p class="new"><b>New</b> The grey word by an archived or deleted man’s name, wherever the Tracker names him, even if nobody shares his callsign. “archived” goes when he is restored. The new man can join (refused today), each with his own marks.</p>
+</article>
+
+<article id="d4"><h2><span class="id">4 ·</span> Importing an old Tracker backup</h2>
+<p class="tag">New, say if you don’t want it</p>
+<p class="when"><b>When</b> Rare. On 12 Aug, Hunter (142’s admin) imports a backup made on 3 Aug. Recon (142’s OCU pilot) was on 26ABSG then, and has been deleted since.</p>
+<div class="pics">
+<figure><button class="pic" type="button" data-name="4a, the question" aria-label="Enlarge picture: 4a, the question"><img src="img/4a-ask-p.png" width="740" height="116" alt="4a · The question now says how old the file is. The rest of it stays."></button><figcaption><b>4a · The question</b> now says how old the file is. The rest of it stays.</figcaption></figure>
+<figure><button class="pic" type="button" data-name="4b, after the import" aria-label="Enlarge picture: 4b, after the import"><img src="img/4b-done-p.png" width="740" height="166" alt="4b · After the import, it says who was left out, and of which course."></button><figcaption><b>4b · After the import</b>, it says who was left out, and of which course.</figcaption></figure>
+</div>
+</article>
+
+<article id="d5"><h2><span class="id">5 ·</span> Deleting a man who is on the Tracker</h2>
+<p class="tag">New, say if you don’t want it</p>
+<p class="when"><b>When</b> Hunter (142’s admin) deletes Recon (142’s OCU pilot), who has 1 event to do on 26ABSG and has finished 25ABSG. He stays on 25ABSG either way.</p>
+<div class="pics">
+<figure><button class="pic" type="button" data-name="5a, on Admin → Users" aria-label="Enlarge picture: 5a, on Admin → Users"><img src="img/5a-amber-p.png" width="804" height="388" alt="5a · On Admin → Users, after the first tap on Delete, in the amber look you approved on 23 Dec."></button><figcaption><b>5a · On Admin → Users</b>, after the first tap on Delete, in the amber look you approved on 23 Dec.</figcaption></figure>
+<figure><button class="pic" type="button" data-name="5b, when posting him out" aria-label="Enlarge picture: 5b, when posting him out"><img src="img/5b-new-p.png" width="780" height="338" alt="5b · When posting him out with Delete picked. He may still finish before the date."></button><figcaption><b>5b · When posting him out</b> with Delete picked. He may still finish before the date.</figcaption></figure>
+</div>
+</article>
+
+<article id="qa"><h2><span class="id">Question A ·</span> Good to build as drawn?</h2>
+<section class="rec"><h3>I recommend yes, all five</h3>
+<p>Answer “A yes” for all five. Or name what you don’t want or want changed, for example “A yes, but not 4” or “change 1b”.</p></section>
+</article>
+</main>
+<dialog id="dlg" aria-label="Enlarged picture"><header><strong id="name"></strong><button id="close" type="button">Close</button></header><div id="pane"><img id="large" alt=""></div></dialog>
+<script>
+const dlg = document.getElementById('dlg'), large = document.getElementById('large')
+let from = null
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pic'); if (!b) return
+  const i = b.querySelector('img'); from = b
+  large.src = i.src; large.alt = i.alt; large.style.width = i.getAttribute('width') / 2 + 'px'; large.classList.remove('zoom')
+  document.getElementById('name').textContent = b.dataset.name; dlg.showModal()
+})
+document.getElementById('close').onclick = () => dlg.close()
+large.onclick = () => { const z = large.classList.toggle('zoom'); large.style.width = large.naturalWidth / (z ? 1 : 2) + 'px' }
+dlg.addEventListener('close', () => { large.removeAttribute('src'); if (from) from.focus({ preventScroll: true }) })
+</script>
+</body></html>

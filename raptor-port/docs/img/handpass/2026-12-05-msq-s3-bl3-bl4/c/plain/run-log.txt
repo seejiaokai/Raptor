@@ -1,0 +1,40 @@
+a283-c-plain v1 · lot plain · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\plain · 2026-12-05T03:21:07.651Z
+  signed in us 
+  [RECORD] P1 (d) RECORD: Help's lead sentence under "Report a problem" (known word question — the brief) :: {"lead":"Spotted something wrong, or something that could work better? The schedulers see every report."}
+  [PASS] P1 (d) Send with nothing typed is refused with a note and files nothing :: {"notes":["Describe the problem first — a sentence is plenty"]}
+  [PASS] P1 (d) a category and words, Send: "Report sent — thank you", the box emptied, the report under "Your reports" (its category and words); no Undo step :: {"notes":["Report sent — thank you"],"mine":["Inputs & calendar5/12 11:21Walk C d: the week did not scroll after Jump to a date."],"undo":[null,null]}
+  signed in us 
+  [PASS] P1 (d) after a reload and signing in again, "Your reports" still holds it :: {"mine":["Inputs & calendar5/12 11:21Walk C d: the week did not scroll after Jump to a date."]}
+  [PASS] P1 (d) Logout signs him out to the sign-in card :: {}
+  signed in ad 
+  [PASS] P2 (d) Saber: the bell lit by Ranger's report; a press takes him to it (Help) or opens the list; Help's "Bug reports" lists it NEW with its squadron "142"; the bell dark after :: {"lit":true,"pressedTo":"help","listOpen":false,"list":{"head":"1 report, newest first.","rows":["142Inputs & calendarNEW5/12 11:21 · RangerWalk C d: the week did not scroll after Jump to a date."],"nums":[["142","rgb(182, 192, 203)"]],"fresh":1},"lit2":false}
+  [RECORD] P2 (d) RECORD: where a press on his lit bell took him, and the list's head :: {"where":{"page":"help","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"head":"1 report, newest first.","fresh":1}
+  signed in us 
+  [PASS] P1 (p) the ☰ menu opens, and closes by Escape, by a tap on its shade, and by a page link (which opens Help) :: {"esc0":true,"escClosed":true,"shadeClosed":true,"linkClosed":true,"onHelp":true}
+  [RECORD] P1 (p) RECORD: Help's lead sentence under "Report a problem" (known word question — the brief) :: {"lead":"Spotted something wrong, or something that could work better? The schedulers see every report."}
+  [PASS] P1 (p) Send with nothing typed is refused with a note and files nothing :: {"notes":["Describe the problem first — a sentence is plenty"]}
+  [PASS] P1 (p) a category and words, Send: "Report sent — thank you", the box emptied, the report under "Your reports" (its category and words); no Undo step :: {"notes":["Report sent — thank you"],"mine":["Inputs & calendar5/12 11:21Walk C p: the week did not scroll after Jump to a date."],"undo":[null,null]}
+  signed in us 
+  [PASS] P1 (p) after a reload and signing in again, "Your reports" still holds it :: {"mine":["Inputs & calendar5/12 11:21Walk C p: the week did not scroll after Jump to a date."]}
+  [PASS] P1 (p) Logout signs him out to the sign-in card :: {}
+  signed in ad 
+  [PASS] P2 (p) Saber: the bell lit by Ranger's report; a press takes him to it (Help) or opens the list; Help's "Bug reports" lists it NEW with its squadron "142"; the bell dark after :: {"lit":true,"pressedTo":"help","listOpen":false,"list":{"head":"1 report, newest first.","rows":["142Inputs & calendarNEW5/12 11:21 · RangerWalk C p: the week did not scroll after Jump to a date."],"nums":[["142","rgb(182, 192, 203)"]],"fresh":1},"lit2":false}
+  [RECORD] P2 (p) RECORD: where a press on his lit bell took him, and the list's head :: {"where":{"page":"help","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"head":"1 report, newest first.","fresh":1}
+  signed in ad9 
+  select failed select[data-sign="plan"][data-signday="0"] {"label":"Hunter · 142"} TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('select[data-sign="p
+  [FAIL] P3 (d) Kestrel signs 149's Monday: each box shows the name chosen, PLANNED BY "Hunter · 142" :: {"signed":[{"k":"cur","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]},{"k":"sked","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]},{"k":"plan","who":"Hunter · 142","ok":false,"shown":"— name —","win":[]},{"k":"appr","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]}]}
+  [FAIL] P3 (d) Publish day: the Signed line on Edit Schedule reads "… PLANNED Hunter · 142 …" :: {"pub":{"at":{"x":195,"y":265},"confirmed":null,"win":[]},"sl":[]}
+  [FAIL] P3 (d) View-only Sched draws the same Signed line :: {"sv":[]}
+  [FAIL] P3 (d) the Scheduler Board draws the same Signed line, and ✓ Done closes it :: {"sb":[],"done":true,"closed":true}
+  signed in us9 
+  [FAIL] P3 (p) Osprey (149's member) on his phone: View-only Sched's Signed line names "Hunter · 142" (names only on a phone) :: {"so":[]}
+  signed in ad9 
+  select failed select[data-sign="plan"][data-signday="1"] {"label":"Hunter · 142"} TimeoutError: locator.selectOption: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('select[data-sign="p
+  [FAIL] P3 (p) Kestrel on the phone signs 149's Tuesday (PLANNED BY "Hunter · 142") and publishes it; the Signed line names him :: {"sp":[{"k":"cur","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]},{"k":"sked","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]},{"k":"plan","who":"Hunter · 142","ok":false,"shown":"— name —","win":[]},{"k":"appr","who":"Kestrel","ok":true,"shown":"Kestrel","win":[]}],"pubp":{"at":{"x":69,"y":206},"confirmed":null,"win":[]},"slp":[]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+plain: 12 PASS · 6 FAIL · 4 RECORD · 0 NOT WALKED

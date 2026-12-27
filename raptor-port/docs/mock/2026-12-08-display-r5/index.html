@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squadron colours: your look</title>
+<meta name="claude:search" content="A short questions page about the Display page's squadron colours: numbered question cards, each with an example, pictures of the real app and one-line choices, the recommended one first. Dark cards like the app's own screens; tap a picture to see it large.">
+<style>
+/* VOICE: plain, short, one decision a card.
+   IDEA: the app's own dark cards, one per question.
+   PICTURE: real app pictures, cropped and ringed in red.
+   COLOUR and TYPE: the app's dark navy, cyan for the card number, system font.
+   LAYOUT: one column, top list first, then the cards; each choice a box with its own pictures. */
+:root{color-scheme:dark;--bg:#0b0d12;--card:#151a22;--line:#262e3a;--ink:#e8edf3;--mute:#9aa6b5;--cyan:#3bc6e8;--rec:#1d3b2c;--recl:#3fbf7f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:26px;line-height:1.15;margin:4px 0 6px}
+.sub{color:var(--mute);margin:0 0 18px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:22px}
+.top h2{font-size:15px;margin:0 0 8px;color:var(--cyan)}
+.top ol{margin:0;padding-left:0;list-style:none}
+.top li{padding:6px 0;border-top:1px solid var(--line)}
+.top li:first-child{border-top:0}
+.top a{color:var(--ink);text-decoration:none}
+.top b{color:var(--cyan);margin-right:6px}
+.top .r{color:var(--recl);font-size:14px;display:block}
+.later{color:var(--mute);font-size:14px;margin:10px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 18px;scroll-margin-top:12px}
+.card h3{font-size:19px;line-height:1.25;margin:0 0 10px}
+.num{display:inline-block;background:var(--cyan);color:#06222b;font-weight:700;border-radius:8px;padding:1px 9px;margin-right:8px;font-size:16px}
+.card p{margin:6px 0}
+.lbl{font-weight:700}
+figure{margin:12px 0;padding:0}
+figure img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;cursor:zoom-in;background:#000}
+figcaption{color:var(--mute);font-size:14px;margin-top:5px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+@media(max-width:520px){.pair{grid-template-columns:minmax(0,1fr)}}
+.note{color:var(--mute);font-size:15px;margin:10px 0}
+.ch{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.ch.rec{border-color:var(--recl);background:var(--rec)}
+.ch > p{margin:0}
+.ch b{margin-right:4px}
+.ch figure{margin:10px 0 2px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;z-index:9;overflow:auto;padding:64px 8px 20px}
+#zoom.on{display:block}
+#zoom img{max-width:none;width:min(1400px,200%);display:block;margin:0 auto}
+#zoom button{position:fixed;top:10px;right:10px;font:600 17px/1 inherit;background:var(--cyan);color:#06222b;border:0;border-radius:10px;padding:12px 20px;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+<h1>Squadron colours: your look</h1>
+<p class="sub">Admin → Display, where each admin picks how every squadron looks on his own bell. Each card shows the real app, with the part in question ringed in red.</p>
+
+<div class="top">
+<h2>Look at now: one question, with a recommendation</h2>
+<ol>
+<li><a href="#q155"><b>155</b>With more squadrons than fit in one row, the preview's Show buttons run off its edge</a><span class="r">Recommended A: they wrap onto a second line, so every colour shows</span></li>
+</ol>
+<p class="later">Cards 128 to 136 were answered on 7 Dec, all as recommended, and have left this page.</p>
+</div>
+
+<section class="card" id="q155">
+<h3><span class="num">155</span>With more squadrons than fit in one row, the preview's Show buttons run off its edge</h3>
+<p><span class="lbl">When:</span> rarely — someone whose bell shows seven or more squadrons (six or more on a phone), such as a master admin, is choosing colours on Admin → Display, usually at a desk.</p>
+<p><span class="lbl">Example:</span> Saber (master admin) has eight squadrons on his bell. He opens 153 in the list and slides its colour to pink.</p>
+<p><span class="lbl">Today:</span> on a desktop the preview's row of Show buttons ends at 151. On a phone it ends at 150, with the next button cut off at the edge. The preview can't be slid, so Saber never sees 153's new pink in it. On a desktop nothing tells him more buttons are hidden.</p>
+<div class="pair">
+<figure><img src="img/q155-D-today.png" alt="Desktop: 153 open and slid to pink on the left, ringed; the preview's Show row ending at 151, ringed"><figcaption>Desktop: 153 slid to pink (left); the preview's row ends at 151 (right).</figcaption></figure>
+<figure><img src="img/q155-P-today.png" alt="Phone: the preview's Show row cut after 150, ringed"><figcaption>Phone: the row cut after 150.</figcaption></figure>
+</div>
+<p class="note">Your bell itself stays one row that slides sideways (your choice of 22 Nov). Only the preview on Admin → Display would change.</p>
+
+<div class="ch rec"><p><b>A (recommended):</b> the preview's Show buttons wrap onto a second line, so every squadron's colour shows at once.</p>
+<div class="pair">
+<figure><img src="img/q155-D-A-wraps.png" alt="Desktop: the preview's eight Show buttons on two lines, 152 and 153 on the second, under 142"><figcaption>Desktop: 152 and 153 on a second line.</figcaption></figure>
+<figure><img src="img/q155-P-A-wraps.png" alt="Phone: the preview's eight Show buttons on two lines, 151 to 153 on the second, under 142"><figcaption>Phone: 151 to 153 on a second line.</figcaption></figure>
+</div></div>
+
+<div class="ch"><p><b>B:</b> the preview's row moves along to the squadron he has open; the word "Show" and the first squadrons go off the left.</p>
+<div class="pair">
+<figure><img src="img/q155-D-B-follows.png" alt="Desktop: the preview's row moved along to 153; 142 and the word Show gone, 143 cut at the left edge"><figcaption>Desktop: moved to 153; 142 gone, 143 cut.</figcaption></figure>
+<figure><img src="img/q155-P-B-follows.png" alt="Phone: the preview's row moved along to 153; 142 and the word Show gone, 143 cut at the left edge"><figcaption>Phone: moved to 153; 142 gone, 143 cut.</figcaption></figure>
+</div></div>
+
+<div class="ch"><p><b>C:</b> leave it as it is — the last squadrons' colours stay out of the preview.</p></div>
+</section>
+</main>
+<div id="zoom" role="dialog" aria-label="Picture, large"><button type="button" id="zclose">Close</button><img alt=""></div>
+<script>
+{
+  const z = document.getElementById('zoom'), zi = z.querySelector('img'), zc = document.getElementById('zclose')
+  const close = () => { z.classList.remove('on'); zi.removeAttribute('src') }
+  document.querySelectorAll('figure img').forEach(im => im.addEventListener('click', () => { zi.src = im.src; zi.alt = im.alt; z.classList.add('on'); zc.focus() }))
+  zc.addEventListener('click', close)
+  z.addEventListener('click', e => { if (e.target === z) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close() })
+}
+</script>
+</body>
+</html>

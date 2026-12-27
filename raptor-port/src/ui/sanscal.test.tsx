@@ -27,6 +27,7 @@ import { memoryBackend } from '../leavewar/state/storage'
 import { flyAnswer, holidayAdd } from '../leavewar/sync'
 import { INPEDIT, SANSSET, setDaysWin, setInpEdit, setSansSet } from './pops'
 import { _resetFloatWins } from './winorder'
+import { escCloses } from './sheetfocus'
 import { SansCal } from './SansCal'
 import { GEAR_INNER } from './glyphs'
 import { drawnAs } from '../testing/drawn'
@@ -241,10 +242,12 @@ describe('opening a day', () => {
     show()
     fireEvent.keyDown(day(WED), { key: 'Enter' })
     expect(q('win-sansday')).toBeTruthy()
-    raiseWin('sansset')
+    const el = document.createElement('div'); document.body.append(el)
+    const off = escCloses(() => el, () => {}, null, { id: 'sansset', win: true })   // really standing (22 Dec 26)
     fireEvent.keyDown(day(WED), { key: 'Escape' })
     expect(q('win-sansday'), 'the day behind stays').toBeTruthy()
     raiseWin('sansday')
+    off(); el.remove()
     fireEvent.keyDown(day(WED), { key: 'Escape' })
     expect(q('win-sansday'), 'in front again: the date closes it').toBeNull()
   })

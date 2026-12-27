@@ -1,0 +1,20 @@
+// c-probe4 v1 - the waiting list and Give access, as drawn now; the archived list; Undo's state after an add.
+import * as L from './c-lib.mjs'
+const { world, signIn, adminCat, shot, say, sleep, tap, close, closeAll, noteNow, controls, requestAccess } = L
+say('c-probe4 v1')
+const w = await world({})
+await requestAccess(w, 'newface', { cs: 'Newface' })
+await signIn(w, 'ad')
+await adminCat(w, 'Users')
+say('WAIT', await controls(w, '#admWaiting'))
+await shot(w, 'p4-wait')
+const give = w.page.locator('#admWaiting button').filter({ hasText: /give access/i }).first()
+await tap(w, give, 700)
+say('GIVE', await controls(w, '#admWaiting'))
+await shot(w, 'p4-give')
+await tap(w, '#apvCancel', 400)
+await tap(w, '#accArchToggle', 500).catch(e => say('no arch toggle', String(e).slice(0, 80)))
+say('ARCH', await controls(w, '#accArchived'))
+say('UNDO title', await w.page.evaluate(() => ({ dis: document.querySelector('#undoBtn')?.disabled, title: document.querySelector('#undoBtn')?.title })))
+say('errs', w.errs)
+await close(w); await closeAll()

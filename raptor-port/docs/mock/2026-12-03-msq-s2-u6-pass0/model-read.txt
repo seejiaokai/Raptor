@@ -1,0 +1,36 @@
+search "" · tick - · "People · 5" · nobody false
+   people   {"onPage":true,"shows":true,"count":5,"rows":5,"open":true}
+   outgoing {"onPage":true,"shows":true,"count":4,"rows":4,"open":true}
+   incoming {"onPage":true,"shows":true,"count":1,"rows":1,"open":true}
+   others   {"onPage":true,"shows":true,"count":3,"rows":2,"open":true}
+   viewonly {"onPage":true,"shows":true,"count":1,"rows":1,"open":false,"parent":"others"}
+search "rav" · tick - · "People · 5" · nobody false
+   people   {"onPage":true,"shows":false,"count":5,"rows":0,"open":true}
+   outgoing {"onPage":true,"shows":true,"count":4,"rows":1,"open":true}
+   incoming {"onPage":true,"shows":false,"count":1,"rows":0,"open":true}
+   others   {"onPage":true,"shows":false,"count":3,"rows":0,"open":true}
+   viewonly {"onPage":true,"shows":false,"count":1,"rows":0,"open":false,"parent":"others"}
+search "hun" · tick - · "People · 5" · nobody false
+   people   {"onPage":true,"shows":false,"count":5,"rows":0,"open":true}
+   outgoing {"onPage":true,"shows":false,"count":4,"rows":0,"open":true}
+   incoming {"onPage":true,"shows":false,"count":1,"rows":0,"open":true}
+   others   {"onPage":true,"shows":true,"count":3,"rows":1,"open":true}
+   viewonly {"onPage":true,"shows":false,"count":1,"rows":0,"open":false,"parent":"others"}
+search "zzqq" · tick - · "People · 5" · nobody true
+   people   {"onPage":true,"shows":false,"count":5,"rows":0,"open":true}
+   outgoing {"onPage":true,"shows":false,"count":4,"rows":0,"open":true}
+   incoming {"onPage":true,"shows":false,"count":1,"rows":0,"open":true}
+   others   {"onPage":true,"shows":false,"count":3,"rows":0,"open":true}
+   viewonly {"onPage":true,"shows":false,"count":1,"rows":0,"open":false,"parent":"others"}
+search "" · tick Pilots · "People · 5" · nobody false
+   people   {"onPage":true,"shows":true,"count":5,"rows":3,"open":true}
+   outgoing {"onPage":true,"shows":true,"count":4,"rows":2,"open":true}
+   incoming {"onPage":true,"shows":true,"count":1,"rows":0,"open":true}
+   others   {"onPage":true,"shows":true,"count":3,"rows":2,"open":true}
+   viewonly {"onPage":true,"shows":true,"count":1,"rows":1,"open":false,"parent":"others"}
+search "" · tick Personnel · "People · 5" · nobody false
+   people   {"onPage":true,"shows":true,"count":5,"rows":0,"open":true}
+   outgoing {"onPage":true,"shows":true,"count":4,"rows":0,"open":true}
+   incoming {"onPage":true,"shows":true,"count":1,"rows":0,"open":true}
+   others   {"onPage":true,"shows":true,"count":3,"rows":0,"open":true}
+   viewonly {"onPage":true,"shows":true,"count":1,"rows":0,"open":false,"parent":"others"}

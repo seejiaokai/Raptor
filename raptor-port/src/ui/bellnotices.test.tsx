@@ -42,7 +42,7 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { _resetDisclosure } from '../state/disclosure'
 import { setPage, setBoardDay } from '../state/view'
 import * as view from '../state/view'
-import { ownershipViolation } from '../state/perms'
+import { ownershipViolation, setStoredRowsWhole } from '../state/perms'
 import { commitInput, draftOf, removeInput } from './inputedit'
 import { rowPut, rowTake } from './reqdoor'
 import { boardMbtn, cxCommit, CXT } from './board'
@@ -478,7 +478,8 @@ describe('T18 — the notice and Undo (Fable F9; D148): reading is each person\'
 describe('who may write a notice (the plan §4.10 — state/perms.ts ownershipViolation; docs/data-model.md §11) (OR50)', () => {
   const env = (changes: any[], type = 'inputs.write', origin = 'user') => ({ seq: 1, at: '', actor: { id: 'us', role: 'member', personId: RANGER, session: null }, origin, scope: {}, type, changes } as any)
   const inp = { iid: 'i1', people: [{ p: RANGER, by: RANGER }, { p: HEX, by: RANGER }], type: 'Training', date: 'Jul 15', yr: 2026, by: RANGER }
-  const note = (over: any = {}) => ({ id: 'n1', to: HEX, by: RANGER, at: Date.now(), iid: 'i1', name: 'Training', day: '2026-07-15', what: [{ k: 'in' }], ...over })
+  /* (stamped with the input's squadron, as the pass stamps it — batch 1's second half, §7 item 1) */
+  const note = (over: any = {}) => ({ id: 'n1', to: HEX, by: RANGER, at: Date.now(), iid: 'i1', name: 'Training', day: '2026-07-15', what: [{ k: 'in' }], u: 'u142', ...over })
   it('a member\'s notice rides his own change to that input, names him as its maker, and is addressed to someone else', () => {
     const ok = env([{ op: 'put', collection: 'inputs', id: 'i1', after: inp }, { op: 'put', collection: 'notices', id: 'n1', after: note() }])
     expect(ownershipViolation(ok)).toBeNull()
@@ -491,10 +492,32 @@ describe('who may write a notice (the plan §4.10 — state/perms.ts ownershipVi
     expect(ownershipViolation(withInput({ op: 'put', collection: 'notices', id: 'n1', before: note(), after: note({ what: [{ k: 'del' }] }) }))).toMatch(/notice/)
     expect(ownershipViolation(withInput({ op: 'delete', collection: 'notices', id: 'n1', before: note() }))).toMatch(/notice/)
   })
-  it('his own Undo takes away the notices his own change made — and no one else\'s', () => {
+  it('his own Undo takes away the notices his own change made — and no one else\'s', async () => {
+    /* HIS OWN UNDO, A REAL ONE (U2 fix round 9, R8-4 — Fable's 4, the fresh Opus reader's 2): this first assertion was a
+       hand-made envelope labelled `restore` with no Undo behind it, and it pinned exactly the label-only pass the gate
+       has now lost — a member's hand-made "restore" took a line he had made away. Its point is kept on the timeline's
+       own Undo: Ranger files a training naming Hex, so Hex is told; Ranger presses Undo, and the line his change made
+       goes with it. */
+    await boot()
+    member(RANGER)
+    file([RANGER, HEX]); tick()
+    expect(told(HEX), 'his change told Hex').toEqual([`${TITLE} · Wed 15 Jul — You were added · ${cs(RANGER)}`])
+    const u = globalUndo()
+    expect(u.ok, 'his own Undo — ' + String((u as any).reason || '')).toBe(true)
+    expect({ filed: INPUTS.some((x: any) => x.title === TITLE), hex: told(HEX) }, 'the input and the notice it made are gone').toEqual({ filed: false, hex: [] })
     const undo = (n: any) => env([{ op: 'put', collection: 'inputs', id: 'i1', before: inp, after: { ...inp, people: [inp.people[0]] } }, n], 'undo', 'restore')
-    expect(ownershipViolation(undo({ op: 'delete', collection: 'notices', id: 'n1', before: note() }))).toBeNull()
-    expect(ownershipViolation(undo({ op: 'delete', collection: 'notices', id: 'n1', before: note({ by: SABER }) }))).toMatch(/notice/)
+    /* (U2 fix round 8, R7-1: these envelopes are made by hand over records no saved row holds, with no timeline behind
+       them, and since that fix the saved-row pass judges such a "restore" as a person's command — "a record never
+       saved" — before the notice rules this test is about are reached. So they are judged as on a saved copy not yet
+       whole, where that pass asks nothing (perms.ts setStoredRowsWhole); the test's point — whose line an Undo may take
+       away — and both verdicts are as they were. A real Undo's own lines: bellnotices' Undo tests above, and
+       state/msq-s2-u2fix8-gate.test.ts) */
+    setStoredRowsWhole(false)
+    try {
+      /* (…and the same removal by a command that only CALLS itself a restore is refused now, his own line or another's) */
+      expect(ownershipViolation(undo({ op: 'delete', collection: 'notices', id: 'n1', before: note() }))).toMatch(/notice/)
+      expect(ownershipViolation(undo({ op: 'delete', collection: 'notices', id: 'n1', before: note({ by: SABER }) }))).toMatch(/notice/)
+    } finally { setStoredRowsWhole(true) }
   })
   it('what he has read is his own record, written by "notices.seen" alone', () => {
     const seen = (id: string, type = 'notices.seen') => env([{ op: 'put', collection: 'settings', id, after: { upto: 1, ids: [] } }], type)

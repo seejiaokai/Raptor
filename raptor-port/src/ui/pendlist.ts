@@ -23,12 +23,14 @@
 import { DAYS } from '../engine/data'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { PEOPLE, whoId, isSpecial } from '../engine/people'
-import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, idsOf, holds, placeholderOf, remarksShown, remarkParts, listedUnavail, listedPersonal, isSansAvail, sansLetters, inputSpanIso, placeOf } from '../engine/inputs'
+import { isOD, INPUTS, inpId, inpLabel, goneRequestName, isFly, titleOf, toOf, inputCoversDate, inputOnDay, idsOf, holds, placeholderOf, remarksShown, remarkParts, listedUnavail, listedPersonal, isSansAvail, sansLetters, inputSpanIso, placeOf } from '../engine/inputs'
+import { UNIT } from '../engine/unitview'
 import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
 import type { FacePart } from '../engine/faceparts'
-import { ELOG, elogWhen, elogWho, keyLabel, rowTouches, weekDates } from '../engine/editlog'
+import { ELOG, elogWhen, elogWho, keyLabel, lineReaches, lineRuns, rowTouches, weekDates } from '../engine/editlog'
+import { lineIds, lineNames } from '../engine/lineinput'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { posKey, ridKey } from '../engine/rowids'
@@ -39,7 +41,8 @@ import { oilEvidence, oilKeptVals, oilRuleShift } from '../engine/oilev'
 import { oilRuleValsNow } from '../engine/oil'
 import { RULE_SPEC, ruleFmt, ruleWhoNow } from '../engine/rules'
 import { standsOn } from '../engine/overlay'
-import type { ELogRow } from '../engine/editlog'
+import { rowPlaces, slotVal } from '../engine/slots'
+import type { DayRun, ELogRow } from '../engine/editlog'
 import { isPersonAddr, inputRowIds, placeOf as personPlace } from '../engine/canonical'
 import { rowIdsOfKey } from '../engine/rowids'
 import { iuParts } from '../engine/keys'
@@ -349,16 +352,18 @@ function historyFor(di: number) {
     put(r, placeKey('day', id), before ? '1' : '', after ? '1' : '')
   }
 
+  /* the first and the last day of a line's runs, '' when it has none */
+  const firstDay = (rs: readonly DayRun[]) => rs[0]?.[0] ?? ''
+  const lastDay = (rs: readonly DayRun[]) => rs[rs.length - 1]?.[1] ?? ''
+
   const input = (r: ELogRow) => {
     const id = String(r.iid || '')
     if (!id) return
     const root = 'inp:' + id
-    const oldDay = rowTouches({
-      date: r.wdate || null, end: r.wend, days: r.wdays,
-    }, iso)
-    const newDay = rowTouches({
-      date: r.date, end: r.end, days: r.days,
-    }, iso)
+    /* The exact days it left and reached, never the span around them. */
+    const runs = lineRuns(r)
+    const oldDay = lineReaches({ runs: runs.was }, iso)
+    const newDay = lineReaches({ runs: runs.now }, iso)
     const [a, b] = r.pv || [r.from, r.to]
 
     if (r.pl === root) {
@@ -370,18 +375,23 @@ function historyFor(di: number) {
     if (r.pl?.startsWith(root + ':')) {
       const f = r.pl.slice(root.length + 1)
       if (f === 'people') {
-        people(r, id, a, b)
+        /* No list of names: the input has left this squadron, whose line
+           keeps only that (D4432; state/changelines.ts placeFor). */
+        if (r.pv) people(r, id, a, b)
+        else coverage(r, id, true, false)
       } else if (f === 'dates') {
         coverage(r, id, oldDay, newDay)
-        const start = r.wdate || r.date || ''
-        put(r, placeKey('input', id, 'startDate'), start, r.date || '')
+        const start = firstDay(runs.was) || firstDay(runs.now)
+        put(r, placeKey('input', id, 'startDate'), start, firstDay(runs.now))
         put(r, placeKey('input', id, 'endDate'),
-          r.wend || start, r.end || r.date || '')
+          lastDay(runs.was) || start, lastDay(runs.now))
       } else if (f === 'times') {
         const x = clockParts(a), y = clockParts(b)
         y.forEach((v, i) => put(r, placeKey('time', id, String(i)), x[i]!, v))
       } else {
-        put(r, placeKey('input', id, f), a, b)
+        /* One press can change the same words of several inputs.
+           The line names them all. */
+        for (const k of lineIds(r)) put(r, placeKey('input', k, f), a, b)
       }
       return
     }
@@ -389,13 +399,13 @@ function historyFor(di: number) {
     /* The Leave War names every record that contributed, but only the
        actual runs of days it left or reached. */
     if (r.pl) return
-    const ids = new Set([id, ...(r.iids || [])])
+    const ids = lineIds(r)
     if (r.fld === 'moved') {
       for (const k of ids) {
         coverage(r, k, oldDay, newDay)
-        if (oldDay && newDay && !r.days && !r.wdays) {
+        if (oldDay && newDay && runs.now.length === 1 && runs.was.length === 1) {
           put(r, placeKey('input', k, 'endDate'),
-            r.wend || r.wdate || '', r.end || r.date || '')
+            lastDay(runs.was), lastDay(runs.now))
         }
       }
     } else if (r.fld === 'deleted' || r.fld === 'back') {
@@ -819,7 +829,7 @@ function editRowOf(
       const iso = weekDates(CURWEEK)[di]
       for (let i = ELOG.rows.length - 1; i >= 0; i--) {
         const r = ELOG.rows[i]!
-        if (r.iid !== id && !r.iids?.includes(id)) continue
+        if (!lineNames(r, id)) continue
         if (!iso || rowTouches(r, iso)) return r
       }
       return null
@@ -886,6 +896,9 @@ function inputRowKeys(inp: any, it: PendItem): string[] {
   const id = String(inpId(inp)), p = came ?? (it.pp && it.pp.p != null ? String(it.pp.p) : '')
   return (p && idsOf(inp).length > 1 && holds(inp, p) ? [`iu:${id}~${p}`] : []).concat(`iu:${id}`)
 }
+/* IS THIS DAY OF THE INPUT THE SQUADRON IN VIEW'S NOW (D2194, D4432; the History's tap asks the same, engine/lineinput.ts)? Leave on 142's
+   published day of a man who is 149's there since has left 142's day: "moved off this day", no button, and none of the words 149 types of it */
+const oursOn = (x: any, di: number): boolean => { const iso = weekDates()[di]; return !iso || inputOnDay(x, UNIT, iso) }
 /* A LINE ABOUT AN INPUT THAT FOUND NO PLACE OF ITS OWN GOES TO THE INPUT'S ROW — WHERE THE PAGE DRAWS ONE (the walk of
    8 Nov 26, W1b S30: "Bolt · LL · filed" stood still, the same on main's build, while its row wears the waiting mark —
    where what that row says changed, his D4498; the History window's twin is ui/changesjump.ts jumpOf). Worked out once, for every line, after
@@ -901,7 +914,7 @@ function drawnRowKeys(di: number, it: PendItem): string[] | null {
   const id = inputIdOf(it)
   if (!id || !DAYS[di]) return null
   const now: any = it.own || it.now || INPUTS.find((x: any) => inpId(x) === id) || null
-  if (!now || !INPUTS.some((x: any) => inpId(x) === inpId(now)) || !inputCoversDate(now, (DAYS[di] as any).dt)) return null
+  if (!now || !INPUTS.some((x: any) => inpId(x) === inpId(now)) || !inputCoversDate(now, (DAYS[di] as any).dt) || !oursOn(now, di)) return null
   const drawn = listedUnavail(now) || (listedPersonal(now) && (CURPAGE === 'editsched' || SBDAY != null))
   return drawn ? inputRowKeys(now, it) : null
 }
@@ -911,7 +924,7 @@ function inputWords(di: number, it: PendItem): Words {
      tail, Fable F2), so it comes off the item before the record by this id */
   const snap: any = daySnapOf(di, dayCurVer(di)), was = it.was || (snap && snap.inp && snap.inp[id]) || null
   const now = it.now || INPUTS.find((x: any) => inpId(x) === id) || null
-  const here = !!now && !!DAYS[di] && inputCoversDate(now, (DAYS[di] as any).dt)
+  const here = !!now && !!DAYS[di] && inputCoversDate(now, (DAYS[di] as any).dt) && oursOn(now, di)
   /* a line whose input re-landed a row on this day takes the view to it (Fable F4); one with no programme row goes to the
      input's own row where the page draws it — worked out after the words, for every line (drawnRowKeys) */
   const none = { ...whoWhen(editRowOf(di, it)), jump: !!(it.jump && it.jump.length) }
@@ -1205,7 +1218,7 @@ type By = Omit<Words, 'where' | 'from' | 'to'>
    ("Planning", DR3 of D4295); off it, or filed, taken off or deleted, or with another of its name on the programme that day, it
    says whose it is. */
 const twinOnDay = (rec: any) => DAYS.some((d: any) => standsOn(d, rec.iid) && d.ground.some((g: any) => {
-  const other = g.src && g.src !== rec.iid && INPUTS.find((r: any) => r.iid === g.src)
+  const other = g.src && g.src !== rec.iid && INPUTS.find((x: any) => inpId(x) === g.src)
   return other && inpLabel(other) === inpLabel(rec) && standsOn(d, other.iid, other)
 }))
 function inputLine(rec: any, ids: any[], lines: Line[], by: By, goesOn = false): Words {
@@ -1547,6 +1560,16 @@ function crowdChange(di: number): CrowdRow[] | null {
       to: x.on.length ? names(x.on) : 'no longer free', keys: row ? row.keys : [] }
   })
 }
+/* a place of a row nobody stands in: a tap sent there lands on the row's people box and says the seat is empty
+   (interactions.ts jumpToChange) — for a line about somebody the row no longer holds, whose place the others have closed over */
+function emptyPlace(row: string): string {
+  let n = 0; const at = () => row.startsWith('a:') ? `${row}.${n}` : `${row}.x${n}`
+  while (slotVal(at())) n++
+  return at()
+}
+/* the places a line about the men behind a row's PLACEHOLDER goes to: the puck, wherever on the row it stands — its first
+   place may be a named man's (chat 593, 25 Dec 26) — else no man's; then the row's name */
+const puckPlaces = (row: string, name: string): string[] => [rowPlaces(row).find(p => isSpecial(p.id))?.key ?? emptyPlace(row), name]
 /* an OIL item key (`r:<row id>`) back to its row on the live day: the row's name and its cells, puck first */
 function rowByItem(d: any, di: number, item: string): { name: string, keys: string[] } | null {
   /* A REQUEST's row is addressed by its request (`i:<request id>`), not by a row id ([DB-READINESS] phase 7, Fable's final
@@ -1555,21 +1578,21 @@ function rowByItem(d: any, di: number, item: string): { name: string, keys: stri
   if (d && String(item).startsWith('i:')) {
     const src = String(item).slice(2)
     const gi = (d.ground || []).findIndex((r: any) => r && String(r.src || '') === src && !r.kept)
-    return gi >= 0 ? { name: d.ground[gi].prog || 'request', keys: [`g:${di}.${gi}`, `gr:${di}.${gi}.prog`] } : null
+    return gi >= 0 ? { name: d.ground[gi].prog || 'request', keys: puckPlaces(`g:${di}.${gi}`, `gr:${di}.${gi}.prog`) } : null
   }
   const rid = String(item).startsWith('r:') ? String(item).slice(2) : ''
   if (!rid || !d) return null
   let i = (d.ground || []).findIndex((r: any) => r && r.rid === rid)
-  if (i >= 0) return { name: d.ground[i].prog || 'ground item', keys: [`g:${di}.${i}`, `gr:${di}.${i}.prog`] }
+  if (i >= 0) return { name: d.ground[i].prog || 'ground item', keys: puckPlaces(`g:${di}.${i}`, `gr:${di}.${i}.prog`) }
   i = (d.allhands || []).findIndex((r: any) => r && r.rid === rid)
-  if (i >= 0) return { name: d.allhands[i].prog || 'programme item', keys: [`a:${di}.${i}.0`, `ap:${di}.${i}.prog`] }
+  if (i >= 0) return { name: d.allhands[i].prog || 'programme item', keys: puckPlaces(`a:${di}.${i}`, `ap:${di}.${i}.prog`) }
   for (const [wi, b] of ((d.dutywaves || []) as any[]).entries()) {
     const ri = (b.rows || []).findIndex((r: any) => r && r.rid === rid)
-    if (ri >= 0) return { name: b.rows[ri].role || 'duty row', keys: [`d:${di}.${wi}.${ri}`, `dr:${di}.${wi}.${ri}.role`] }
+    if (ri >= 0) return { name: b.rows[ri].role || 'duty row', keys: puckPlaces(`d:${di}.${wi}.${ri}`, `dr:${di}.${wi}.${ri}.role`) }
   }
   for (const k of Object.keys(d.sims || {})) {
     const si = (d.sims[k] || []).findIndex((r: any) => r && r.rid === rid)
-    if (si >= 0) return { name: `${k.toUpperCase()} ${d.sims[k][si].label || ''}`.trim(), keys: [`s:${di}.${k}.${si}.x0`, `sr:${di}.${k}.${si}.label`] }
+    if (si >= 0) return { name: `${k.toUpperCase()} ${d.sims[k][si].label || ''}`.trim(), keys: puckPlaces(`s:${di}.${k}.${si}`, `sr:${di}.${k}.${si}.label`) }
   }
   return null
 }
@@ -1602,8 +1625,16 @@ export function pendListHTML(di: number): string {
   const n = items.length, seq = nextSeq(di)
   const rows = items.map((it, i) => {
     let w = unitWords(di, it, sorted[i]!.edit) ?? pendItemWords(di, it)
-    const takenOut = !!it.pp && it.pp.role === 'off' && !it.own &&
-      !(w.lead && w.lead.length)
+    /* a line about an input with no place of its own goes to the input's row, where this page draws it (drawnRowKeys) —
+       a man split out of a shared input to his own record first (`lead`) */
+    /* …but never a man taken out of an input with no record of his own left: his row is gone, and the input's own address
+       would land on the first man still in it (the narrow re-read of the fixes, 8 Nov 26 — Sol 6.1 and Astra, the same
+       finding). A man split out to his own record has `lead`, and goes there. */
+    const takenOut = !!it.pp && it.pp.role === 'off' && !it.own && !(w.lead && w.lead.length)
+    /* …nor, on the programme, on the first man still on the input's row: the row itself (chat 593, 25 Dec 26). (One with a part of
+       his own goes to that part's row, where he stands.) */
+    const onRow = it.pp?.role === 'off' && !it.own && /^g:[0-9]+[.][0-9]+$/.test(it.jump[0] || '') ? it.jump[0]! : ''
+    if (onRow) items[i] = { ...it, jump: [emptyPlace(onRow), ...it.jump] }
     if (!w.jump && !(w as any).rows && !(it.jump && it.jump.length) && !takenOut) {
       const k = drawnRowKeys(di, it)
       if (k) w = { ...w, jump: true, keys: [...(w.lead || []), ...k] } as Words
