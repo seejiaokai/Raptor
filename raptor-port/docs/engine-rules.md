@@ -4697,8 +4697,11 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   lock, `allPutBy` / `filedWhole` and its sentence, is gone), and after he has taken himself out of it, alone or with others
   (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). A scheduler who takes the
   filer out becomes its filer (D759 reading 7), and so does one who replaces him as its only person, by its window, its
-  Unavailable row, its row on the schedule or a medical's question (`commitInputEdit`, `reqdoor.ts replace`); a deleted filer's passes on by `byAfterLeaving`, to whoever put in the newest
-  entry not his own, where no admin's delete takes it. What still stops him: the kinds and the members' switch (D655, D658), and
+  Unavailable row, its row on the schedule or a medical's question (`commitInputEdit`, `reqdoor.ts replace`); a deleted filer's passes to
+  the admin who deletes him, whether or not he is in it, where any day of it is on or after his last; a delete that runs by
+  itself passes it by `byAfterLeaving`, to whoever put in the newest entry not his own (none: it keeps his name). One for
+  men of a squadron the admin holds no right in stays as it is, and so does a leave the Leave War approved, whose `by` is
+  its approver (`person-delete.ts applyDelete`). What still stops him: the kinds and the members' switch (D655, D658), and
   where a scheduler moved it (D1388, D1398). Every scheduler in the squadron but the one who pressed Delete is to be told once
   anyone has deleted it (D4347, D4490, to build). Why the filer may not, said to him and to everyone who may not
   (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone" first, then the switch's

@@ -66,7 +66,7 @@ import { units } from './units'
 import { commit, CmdRefused, isWritingOwnChanges, isInReducer } from '../command'
 import { peopleStore, settingsStore, finishPeopleWrite } from './people-settings-commit'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist } from './sched-commit'
-import { mayDeletePerson, byAfterLeaving } from './perms'
+import { mayDeletePerson, byAfterLeaving, inputWhoProblemNow } from './perms'
 import { deleteAccountProblem, dropAccountOfPid, accountsAfter, accountOfPid } from './accounts'
 import { tellMovesFirst, accessWas, tellAccess } from './acctlines'
 import { saidOf } from './roster-add'
@@ -246,9 +246,9 @@ export function applyDelete(id: string, cutoff: string): void {
      red in leavewar/trialread.test.ts; he was told, D759 reading 7: "'by Ranger' stays while Ranger is in it and passes
      to the scheduler who takes him out"). The input's own window and the row's door do it (ui/inputedit.tsx commitInput);
      this door left an input the others still hold reading "By <a man who is gone>", its OIL question his alone. To the
-     admin whose delete this is; for a posting that runs by itself on its date there is nobody acting, and it passes as
-     it does when a filer takes himself out (state/perms.ts byAfterLeaving). His OWN part of an input that spans his
-     cutoff keeps him as its filer — those days are his record (D299). */
+     admin whose delete this is; for a posting that runs by itself on its date there is nobody acting, and it passes to
+     whoever put in the newest person not his own (state/perms.ts byAfterLeaving; none, and it keeps his name). His OWN
+     part of an input that spans his cutoff keeps him as its filer — those days are his record (D299). */
   const passBy = (r: any): void => {
     if (String(r.by ?? '') !== String(id)) return
     const who = stampWho()
@@ -262,6 +262,21 @@ export function applyDelete(id: string, cutoff: string): void {
   for (const r of left) { passBy(r); const unitWas = inputUnitOf(r); takePerson(r, id); settleStamp(r, unitWas); stampChanged(r) }
   /* …and one that spans his cutoff: his own part of it, which ends the day before like any input of his */
   for (const r of split) { const unitWas = inputUnitOf(r); const own = ownInputOf(r, id); if (own) { passBy(r); settleStamp(r, unitWas); stampChanged(r); ended.push(own) } }
+  /* …AND ONE HE FILED AND IS NOT IN — he took himself out and stayed its filer (his D4492), or never stood in it — passes on
+     the same way where any day of it is on or after his cutoff; one that ended before is his record. An admin may delete a
+     man who filed for ANOTHER squadron's men (Plan of it, held then) and hold no right there himself: the save check would
+     refuse the whole delete for that one name, so such an input is left as it is. So is a leave the Leave War approved: its
+     `by` is who APPROVED it (leavewar/ui/placedfacts.ts), and he did. Nothing else of the input moves: who
+     filed it is no part of the day's OIL switches (engine/oilev.ts pruneHandedOverDecisions) nor of what a day prints. */
+  for (const r of INPUTS as any[]) {
+    if (!r || r.lw || String(r.by ?? '') !== String(id) || inInput(r, id)) continue
+    const last = dateOrd(r.endDate || r.date, r.yr)
+    if (last == null || last < cut) continue
+    const next = { ...r }
+    passBy(next)
+    if (String(next.by) === String(id) || (stampWho() && inputWhoProblemNow(r, next))) continue
+    r.by = next.by; stampChanged(r)
+  }
   for (const r of ended) {
     const a = dateOrd(r.date, r.yr) as number
     const end = ordShift(cut, -1) as number
