@@ -15,7 +15,7 @@ const PERMS = 'raptor-port/src/state/perms.ts', AUTH = 'raptor-port/src/state/au
 const lines = (n, x = 'x') => Array.from({ length: n }, (_, i) => `${x} ${i} of ${n}`).join('\n') + '\n', DAY = 86400, T0 = 1766800000
 /** A project of its own: `main` holds the step since T0; the clock of its commits goes on by a minute each. */
 function project(name, fn) {
-  test(name, () => {
+  test(name, async () => {
     const dir = mkdtempSync(join(tmpdir(), 'plancount-')).replace(/\\/g, '/'), p = { dir, at: T0 }
     p.git = (...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.autocrlf=false', '-c', 'commit.gpgsign=false', '-c', 'merge.conflictStyle=merge', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, GIT_AUTHOR_DATE: `${p.at} +0000`, GIT_COMMITTER_DATE: `${p.at} +0000` } }).trim()
     p.put = (f, t) => { mkdirSync(dirname(`${dir}/${f}`), { recursive: true }); writeFileSync(`${dir}/${f}`, t) }
@@ -31,7 +31,7 @@ function project(name, fn) {
     p.step = (branch, { days = 4, ...o } = {}) => { p.git('checkout', '-q', '--detach', 'main'); p.join(branch); const r = C.docsGuard({ root: dir, now: (T0 + days * DAY) * 1000, ...o }); p.git('checkout', '-q', branch); return r }
     try {
       p.git('init', '-q', '-b', 'main'); p.save({ [PERMS]: lines(5, 'old'), [AUTH]: lines(5, 'old'), [STORE]: lines(5, 'old'), 'raptor-port/src/ui/x.ts': 'x\n', [STEP]: 'the step\n' }); p.on('b', 'main')
-      fn(p)
+      await fn(p)
     } finally { rmSync(dir, { recursive: true, force: true }) }
   })
 }
@@ -114,6 +114,37 @@ project('his word covers what the branch held when it was refused, through a mer
   p.on('main').save({ [STORE]: more(9) }); p.on('b').join('main'); const { code, out } = p.step('b'); assert.equal(code, 0); assert.match(out, /NOT CHECKED, ON HIS WORD[^\n]*60 lines/)
   p.save({ [AUTH]: more(41) }); assert.equal(p.open(), 41); assert.equal(p.step('b').code, 1)
   p.on('c', 'b~2'); p.git('rebase', '-q', 'main'); assert.equal(p.open(), 0)
+})
+
+/* ---------- git's answers, got together and kept (the guard's, plan-gate-ahead.mjs) ---------- */
+const plain = (r) => JSON.parse(JSON.stringify(r))
+/** The count made with what was kept, held against the count made afresh: { r, kept, started }, how many times git was started for it. */
+const both = async (p, was) => {
+  const { ahead } = await import('./plan-gate-ahead.mjs'), a = await ahead(p.dir, 'main', 'HEAD', was), r = C.count(p.dir, 'main', 'HEAD', { own: true, ask: a.ask })
+  assert.deepEqual(plain(r), plain(C.count(p.dir, 'main', 'HEAD', { own: true }))); return { r, kept: JSON.parse(JSON.stringify(a.keep())), started: a.started() }
+}
+/** Every answer kept made false: whoever still goes by one counts wrong. */
+const spoilt = (kept) => ({ ...kept, answers: kept.answers.map(([k]) => [k, { status: 0, out: '' }]) })
+project('what git said is kept by the commits it was asked of: a new head, a new base, a slip changed or gone, and it is asked again', async (p) => {
+  p.save({ [PLAN]: p.plan, [PERMS]: more(90) }); p.slip('one', [PERMS]); let k = await both(p); assert.equal(k.r.open, 0)
+  // the same head, base and slips: git is asked only which commits these are, and what was kept is what is gone by
+  const same = await both(p, k.kept); assert.equal(same.started, 2)   // and the first commit of the multi-squadron line, which this pretend project has not: no answer, so none is kept
+ ; const { ahead } = await import('./plan-gate-ahead.mjs'), bad = await ahead(p.dir, 'main', 'HEAD', spoilt(k.kept)); assert.notDeepEqual(plain(C.count(p.dir, 'main', 'HEAD', { own: true, ask: bad.ask })), plain(k.r))
+  p.save({ [AUTH]: more(50) }); k = await both(p, k.kept); assert.equal(k.r.open, 50)                     // a new head
+  p.save({ [`${C.SLIPS}/one.json`]: '{' }); k = await both(p, k.kept); assert.equal(k.r.open, 140)       // the slip changed
+  p.save({ [`${C.SLIPS}/one.json`]: null }); k = await both(p, k.kept); assert.equal(k.r.plans.length, 0); assert.equal(k.r.open, 140)
+  p.slip('two', [PERMS, AUTH]); k = await both(p, k.kept); assert.equal(k.r.open, 0)
+  // a new base alone: main takes the slip in by another road, so it is spent, while the branch stands as it stood
+  const text = p.git('show', `HEAD:${C.SLIPS}/two.json`); p.on('main').save({ [`${C.SLIPS}/two.json`]: text }); p.on('b'); k = await both(p, k.kept); assert.equal(k.r.open, 140); assert.equal(k.r.plans.length, 0)
+  p.on('main').save({ [PERMS]: more(90) }); p.on('b'); k = await both(p, k.kept); assert.deepEqual(k.r.back, [PERMS]); assert.equal(k.r.open, 50)   // and a file put back as main now has it
+})
+project('no answer is kept that names a branch, nor one that failed; answers of an earlier head are gone once a newer is asked', async (p) => {
+  p.save({ [PLAN]: p.plan, [PERMS]: more(90) }); const old = p.slip('one', [PERMS]); let k = await both(p); p.git('rm', '-q', PLAN); p.save({}); k = await both(p, k.kept)
+  assert.ok(k.kept.answers.length); for (const [q, x] of k.kept.answers) { assert.doesNotMatch(q, /\bHEAD\b|(?:^|[\0.])main\b|rev-parse/); assert.ok(x.status === 0 || /merge-base/.test(q), q); assert.ok(!q.includes(old), q) }
+})
+project('the multi-squadron line, counted with what was kept, is counted the same', async (p) => {
+  const { ahead } = await import('./plan-gate-ahead.mjs'), line = p.save({ [STORE]: more(300) }); p.at = T0 + 5 * DAY; p.save({ [PERMS]: more(60) }); let was
+  for (let i = 0; i < 3; i++) { const a = await ahead(p.dir, 'main', 'HEAD', was), said = C.count(p.dir, 'main', 'HEAD', { own: true, line, ask: a.ask }); assert.deepEqual(plain(said), plain(C.count(p.dir, 'main', 'HEAD', { own: true, line }))); was = JSON.parse(JSON.stringify(a.keep())); p.save({ [AUTH]: more(10 + i) }) }
 })
 
 /* ---------- the step ---------- */

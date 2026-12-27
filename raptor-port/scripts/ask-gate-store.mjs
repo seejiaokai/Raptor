@@ -142,7 +142,7 @@ export function store({ home, now, dry }) {
 /** What is old goes, or his PC would keep every call for good: only the gate's own files, by their names. */
 function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`, { recursive: true }) } catch { /* another chat was quicker */ } }
-  for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
+  for (const d of ['looked', 'finds', 'handback', 'counted']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
   gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|bmp|svg|bin|tmp)$|^P-[0-9a-f]{8}-page$/, 14)
   gone(`${home}/plan-orders`, /\.(?:md|tmp)$/, 14)
   gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages|plans)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)

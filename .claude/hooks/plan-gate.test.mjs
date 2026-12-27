@@ -6,7 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { answer } from './plan-gate.mjs'
 import * as P from '../../raptor-port/scripts/plan-gate-lib.mjs'
@@ -126,6 +126,11 @@ inWorld('c2 the folder is followed: by cd, by git -C, after a push that failed, 
   assert.match((await after(w, 'git -c a=b cherry-pick --continue', { session_id: '4' })).additionalContext, /41/); assert.match((await w.ask('PowerShell', { command: `Set-Location ${w.app}; git am x.patch` }, { hook_event_name: 'PostToolUse', ...n('5') })).additionalContext, /41/)
   for (const c of ['git status', 'echo "git commit"', 'git log --grep commit', 'npm test']) assert.deepEqual(await after(w, c, { session_id: '6' }), {}, c)
   assert.deepEqual(await after(w, 'git commit -m x', { cwd: w.dir, session_id: '7' }), {})
+})
+inWorld('c5 what git said is kept in the store for this branch, and what is kept there broken, or of another shape, costs nothing but time', async (w) => {
+  const g = projectOf(w); g.save({ [PERMS]: many(30) }); assert.deepEqual(await after(w, 'git commit -m x'), {}); const at = `${w.home}/counted`, [name] = readdirSync(at), kept = JSON.parse(readFileSync(`${at}/${name}`, 'utf8')); assert.ok(kept.answers.length && kept.asked.length)
+  for (const bad of ['{', '{"answers":7,"asked":"x"}', '{"answers":[[1]],"asked":[[2]]}', '[]']) { w.put(`${at}/${name}`, bad); assert.deepEqual(await after(w, 'git commit -m x'), {}, bad) }
+  g.save({ 'raptor-port/src/state/store.ts': many(30) }); assert.match((await after(w, 'git commit -m x')).additionalContext, /60 lines/); g.on('claude/two', 'claude/rights'); await after(w, 'git commit -m x'); assert.equal(readdirSync(at).length, 2)
 })
 inWorld('c4 what breaks before the count is said, never a quiet pass', async (w) => {
   projectOf(w); const { answer } = await import('./plan-gate.mjs'), o = await answer({ tool_name: 'Bash', tool_input: { command: 'git commit -m x' }, cwd: w.app, session_id: 's', hook_event_name: 'PostToolUse' }, { get home() { throw new Error('no store') } })

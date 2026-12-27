@@ -49,23 +49,33 @@ export async function answer(input, given) {
 const UNCOUNTED = 'NOT CHECKED: the plan check could not count what this branch brings in risky places. Nothing was refused or lost: run plan-gate.mjs risky, and say so in your report if it breaks too.'
 const told = (input, words) => words.length ? { hookSpecificOutput: { hookEventName: input.hook_event_name, additionalContext: words.join('\n\n') } } : null
 async function after(input, given) {
-  const { steps, gitOf } = await import('./push-guard.mjs'), S = await import('../../raptor-port/scripts/ask-gate-store.mjs'), cwd = input.cwd ?? '.'
+  const S = await import('../../raptor-port/scripts/ask-gate-store.mjs'), cwd = input.cwd ?? '.', s = S.store(given ?? S.realWhere()), out = []
+  const of = (root) => ({ branch: S.branchOf(root), session: input.session_id, agent: input.agent_id ?? null }), was = (key, its) => s.plans().some((l) => l[key] && l.branch === its.branch && l.session === its.session && (l.agent ?? null) === its.agent)
+  const ask = async (root) => {
+    const { ahead } = await import('../../raptor-port/scripts/plan-gate-ahead.mjs'), name = `counted/${root.replace(/\W+/g, '-')}-${of(root).branch?.replace(/\W+/g, '-')}.json`
+    return { name, git: await ahead(root, 'origin/main', 'HEAD', s.read(name)) }
+  }
+  // most saves are of the folder the chat stands in: git is asked about that one while the command is still being read
+  const here = S.rootOf(cwd), early = here && !was('told', of(here)) ? ask(here) : null
+  early?.catch(() => { /* said below, if it is this folder that was saved */ })
+  const { steps, gitOf } = await import('./push-guard.mjs')
   // the folder this is asked from may be the one the command itself went into: a step's own folder is looked for from there, then this one taken
-  const roots = [...new Set(steps(input.tool_input.command, cwd, input.tool_name, { there: existsSync }).flatMap((step) => { const g = gitOf(step); return g && SAVES.test(g.word) ? [S.rootOf(g.cwd) ?? S.rootOf(step.stood) ?? S.rootOf(cwd)] : [] }).filter(Boolean))]
-  if (!roots.length) return null
-  const where = given ?? S.realWhere(), s = S.store(where), out = []
+  const roots = [...new Set(steps(input.tool_input.command, cwd, input.tool_name, { there: existsSync }).flatMap((step) => { const g = gitOf(step); return g && SAVES.test(g.word) ? [S.rootOf(g.cwd) ?? S.rootOf(step.stood) ?? here] : [] }).filter(Boolean))]
   for (const root of roots) {
-    const its = { branch: S.branchOf(root), session: input.session_id, agent: input.agent_id ?? null }, was = (key) => s.plans().some((l) => l[key] && l.branch === its.branch && l.session === its.session && (l.agent ?? null) === its.agent)
+    const its = of(root)
     try {
-      if (was('told')) continue
-      const C = await import('../../raptor-port/scripts/plan-gate-count.mjs'), P = await import('../../raptor-port/scripts/plan-gate-lib.mjs'), r = C.count(root, 'origin/main', 'HEAD', { own: true, brief: true })
+      if (was('told', its)) continue
+      const { name, git } = await (root === here && early ? early : ask(root)), C = await import('../../raptor-port/scripts/plan-gate-count.mjs'), P = await import('../../raptor-port/scripts/plan-gate-lib.mjs'), r = C.count(root, 'origin/main', 'HEAD', { own: true, brief: true, ask: git.ask })
+      s.write(name, git.keep())
       if (r.open <= P.SMALL) continue
       s.plan([{ told: r.open, ...its }]); out.push(P.toldOf(r))
     } catch (e) {
-      try { if (was('uncounted')) continue; s.plan([{ uncounted: true, broke: `${input.hook_event_name}: ${String(e?.stderr || e?.message || e).slice(0, 200)}`, ...its }]) } catch { /* not even that */ }
+      try { if (was('uncounted', its)) continue; s.plan([{ uncounted: true, broke: `${input.hook_event_name}: ${String(e?.stderr || e?.message || e).slice(0, 200)}`, ...its }]) } catch { /* not even that */ }
       out.push(UNCOUNTED)
     }
   }
+  // nothing is left running behind the answer
+  await early?.catch(() => { /* it was not asked for */ })
   return told(input, out)
 }
 
