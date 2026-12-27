@@ -47,7 +47,8 @@ https://claude.ai/code/routines. Never use a helper with `isolation` "remote": i
    commit and path (`git fetch origin <full commit>`, `git show <full commit>:<path>`), never by a branch, which can move after the check. What
    differs from run to run rides in it as `Run facts: name=value`, no spaces. Any other word of the prompt is refused.
 3. Do all three from a folder on the job's own branch: an order cleared for one branch starts nobody from another.
-4. No helper to clear the order: send the start all the same, in the words `state` prints. It is refused, and the refusal holds a line for him. Put it to him word for word. Only his `start it unchecked`, right behind
+4. No helper to clear the order: send the start all the same, as step 2's sentence with the pushed order's full commit and path
+   (`state` prints that one only once cleared). It is refused, and the refusal holds a line for him. Put it to him word for word. Only his `start it unchecked`, right behind
    that message, lets the walk by, and its report says NOT CHECKED.
 
 **What the file holds:**

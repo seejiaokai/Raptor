@@ -107,7 +107,8 @@ itself puts the new chat on its branch, then "Read `HANDOFF.md` — the `claude/
   and its helpers' project copies and app builds by step 6 of `raptor-port/docs/codex-guide.md` §Reading a commit that is not the branch head; if
   not, name them in the block for the next chat to delete by the same step once it is (D3373). Never tell him to archive this chat
   himself. Leave the sentence out only when this chat stays open by design (below).
-- A chat the agent starts itself (`start_session`) has the first line `Not a walk: <the job>`, or it is refused (D4643).
+- A chat the agent starts itself (`start_session`) for any job but a walk has the first line `Not a walk: <the job>`; a walk only by the sentence
+  printed for its cleared order (`raptor-port/docs/walk-scripts.md` §2, D4643).
 - **Every opening line the agent writes — at a handoff or in any reply that opens a chat beside this one — carries this
   sentence whole, its condition and its write test with it, never the fallback alone as an order:** "First list the
   live chats (`ListAgents`; where this chat has no such tool, say whose the folder is cannot be checked, and take the
