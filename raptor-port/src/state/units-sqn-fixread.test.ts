@@ -23,6 +23,9 @@ import { commitSettingsIntent } from './people-settings-commit'
 import { isNewToMe, markSeen, changesLoad } from './changes'
 import { switchUnit } from './store'
 import { rosterToday } from '../engine/roster'
+import { madeUpLines } from '../testing/histstamp-guard'
+
+madeUpLines('149 unread probe', '142 read probe', 'old-shape probe')
 
 const mem: Record<string, string> = {}
 const fake = {

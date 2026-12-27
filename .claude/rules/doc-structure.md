@@ -84,7 +84,7 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   is refused — a new job: level with `main`; an unmerged branch continuing: that `claude/<name>` branch; a just-merged
   branch: never (D975). Compaction, if it happens, is the same: persist first.
 - **Unattended runs** — when he leaves a job to run while he is asleep or away, see
-  `raptor-port/docs/doc-budget.md` §5 (D596, D667, D766). The overnight guide carries the same rulings.
+  `raptor-port/docs/doc-budget.md` §5 (D596, D667, D4579, D766); a chat that has already compacted hands off before a night. The overnight guide carries the same rulings.
 - **Parallel chats** each touch only their own `## Now` block, their own backlog items and their own D-number range;
   they never clash in anything and never merge at once — each merge under the merge lock, after a level check
   (`shipping.md`) — and the later merge brings `main` in first (D78, D1746).

@@ -298,15 +298,16 @@ describe('a published day: cancelled, republished, brought back — the count ea
     expect(waiting(WED)).toBe(0)
   })
 
-  it('cancelled AND re-timed is still ONE (one input, one item); cancelled and a person added is TWO (D736 — a person is one each)', async () => {
+  it('cancelled AND re-timed are TWO, its marks and its times (D4165); a person added makes THREE (a person is one each)', async () => {
     await boot()
     file(['bane', 'pike'])
     publish(WED)
     cx(WED, 'WX')
+    expect(waiting(WED), 'cancelled').toBe(1)
     expect(reqRowText(`gr:${WED}.${riOf()}.str`, '1330')).toBe('saved')
-    expect(waiting(WED), 'cancelled and re-timed').toBe(1)
+    expect(waiting(WED), 'and re-timed').toBe(2)
     expect(rowPut(`${rowKey()}.+`, 'split')).toBe('done')
-    expect(waiting(WED), '…and a person added').toBe(2)
+    expect(waiting(WED), '…and a person added').toBe(3)
   })
 
   it('the red box on a published day: ONE waiting and the sign-offs fall — the row\'s content moved, though what the input SAYS did not', async () => {

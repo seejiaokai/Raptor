@@ -2,14 +2,12 @@
 /* [DRAFT-PENDING] — THE DEFECTS FABLE'S SCENARIO DESIGN PREDICTED (28 Sep 26, docs/handpass/2026-09-28-draft-pending.md §8),
    each pinned red first through the app's own code before its fix.
 
-   P1  the OG tag follows its ROW after a reorder (it was kept by position, so a row dragged above another handed the
-       tag to whoever slid into the old place)
+   P1, P4  the OG tag's own faults: the tag is out (his D4585), and stays out
    P3  a member's tap on a line about a published day, on View-only Sched, goes to the day's working draft (the issued
        face draws nothing to land on; the tap said "open it on the board" — a member has none)
-   P4  a look at a saved plan or an older version wears no OG tag (a preview reads a document, not your news)
    P5  the board's Unavailable rows carry the input's address, so an absence line lands there too (Astra DP-08)
    P6  a Quals change on "To go out" names who made it and when (review log F5)
-   P7  the ⓘ day panel on a day not yet published speaks the chip's words, never the raw count (D118)
+   P7  the ⓘ day panel on a day not yet published counts nothing, never the raw count (D118, D4585)
    D488 draft edits keep their marks; the separate clearing action is removed
    P12 a door's reason never outlives the command it was handed in for */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -71,37 +69,25 @@ function rangerFills(di: number, ri: number) {
   return who
 }
 
-describe('P1 — the OG tag follows its row, not its place', () => {
-  it('a duty row dragged below the next keeps its tag; the man who slid into the old place gets none', () => {
+describe('P1, P4 — the OG tag is out (D4585)', () => {
+  it('a desk someone else filled wears none; neither does the desk after its row is dragged down', () => {
     const di = draftDay()
     const who = rangerFills(di, 0)
-    expect(alAttr(`d:${di}.0.0`), 'the new-to-you desk wears the tag').toContain('data-og')
+    expect(alAttr(`d:${di}.0.0`)).toBe('')
     moveDutyRow(di, 0, 0, 1)
     expect((DAYS as any)[di].dutywaves[0].rows[1].id, 'the row moved').toBe(who)
-    expect(alAttr(`d:${di}.0.1`), 'the tag went with it').toContain('data-og')
-    expect(alAttr(`d:${di}.0.0`), 'and the desk that slid up is not new to anyone').not.toContain('data-og')
+    expect(alAttr(`d:${di}.0.0`) + alAttr(`d:${di}.0.1`)).toBe('')
   })
 })
 
-describe('P4 — a look at a plan wears no OG tag', () => {
-  it('the saved plan of the day, previewed, shows none — even on the desk that is new to you live', () => {
-    const di = draftDay()
-    rangerFills(di, 0)
-    expect(alAttr(`d:${di}.0.0`)).toContain('data-og')
-    const dr: any = draftDup(di)
-    const id = dr && (dr.id ?? dr)
-    const inLook = withDaySnap(di, 'd:' + id, (ok: any) => { expect(ok, 'the plan resolves').toBe(true); return alAttr(`d:${di}.0.0`) })
-    expect(inLook, 'a preview reads a document').not.toContain('data-og')
-  })
-})
-
-describe('P7 — the ⓘ panel on a day not yet published speaks the chip\'s words', () => {
-  it('"1 new", never "N unpublished edits"', () => {
+describe('P7 — the ⓘ panel on a day not yet published counts nothing, as its heading does', () => {
+  it('no "1 new" (D4585) and never "N unpublished edits" (D118)', () => {
     const di = draftDay()
     rangerFills(di, 0)
     const t = el(dayInfoHTML(di)).textContent || ''
     expect(t).not.toMatch(/unpublished edit/)
-    expect(t).toMatch(/1\s+new/)
+    expect(t).toMatch(/^Draft — not yet published/)
+    expect(t).not.toMatch(/\d\s+new/)
   })
 })
 
@@ -139,23 +125,30 @@ describe('P6 — a Quals change on "To go out" says who and when', () => {
     } finally { updatePersonField(man, { cat: q0 }) }
   })
 
-  it('…and when the item lists several things at once, it still names who', () => {
+  it('…two people\'s CATs are two lines, each naming who; one person\'s CAT and SXO are one line that lists both, and it still names who (D4205)', () => {
     as('ad', 'a')
     const g = signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
     setDayApproved(0, true)
-    /* two men flying Monday have their CAT changed — the day's "what it shows" item lists both (the walk met the same
-       shape with a CAT change and the warning it raised) */
+    /* two men flying Monday have their CAT changed: until D4205 the day's one "what it shows" item listed both */
     const onMon: string[] = []
     ;(DAYS as any)[0].waves.forEach((w: any) => (w.formations || []).forEach((f: any) => (f.aircraft || []).forEach((a: any) => { for (const id of [a.p, a.w]) if (id && !onMon.includes(id)) onMon.push(id) })))
     const two = onMon.filter(id => (PEOPLE as any)[id] && !(PEOPLE as any)[id].special).slice(0, 2)
-    const q0 = two.map(id => (PEOPLE as any)[id].q)
+    const q0 = two.map(id => (PEOPLE as any)[id].q), sxo0 = (PEOPLE as any)[two[0]!].sxo
     try {
       two.forEach((id, i) => expect(updatePersonField(id, { cat: q0[i] === 'C' ? 'B' : 'C' })).toBeNull())
-      const html = el(pendListHTML(0))
-      const multi = html.querySelector('.pl-multi')
-      expect(multi, 'several things on one item').toBeTruthy()
-      expect(multi!.querySelector('.pl-who')?.textContent || '').toContain('Saber')
-    } finally { two.forEach((id, i) => { updatePersonField(id, { cat: q0[i] }) }) }
+      const line = (where: string) => [...el(pendListHTML(0)).querySelectorAll('.pl-item')].filter(l => l.querySelector('.pl-where')!.textContent === where)
+      const cs = (id: string) => (PEOPLE as any)[id].cs
+      for (const id of two) {
+        expect(line(`${cs(id)} · CAT`), 'a line of his own').toHaveLength(1)
+        expect(line(`${cs(id)} · CAT`)[0]!.querySelector('.pl-who')?.textContent || '').toContain('Saber')
+      }
+      expect(updatePersonField(two[0]!, { tick: 'sxo' })).toBeNull()
+      expect(line(`${cs(two[0]!)} · CAT`), 'no longer the CAT alone').toHaveLength(0)
+      const both = line(cs(two[0]!))
+      expect(both, 'several things on one item').toHaveLength(1)
+      expect([...both[0]!.querySelectorAll('.pl-chg')].map(c => c.textContent!.split(' · ')[0])).toEqual(['CAT', 'SXO'])
+      expect(both[0]!.querySelector('.pl-who')?.textContent || '').toContain('Saber')
+    } finally { (PEOPLE as any)[two[0]!].sxo = sxo0; two.forEach((id, i) => { updatePersonField(id, { cat: q0[i] }) }) }
   })
 
   /* [HIST-PHONE-HIDE] + [CHG-BY-ITEM], Astra's final read (FR-01): a man posted out (archived) or made SANS BY A POSTING —

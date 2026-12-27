@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+// Proof 1 (fix round 2, B4): a sign-off box you had SEEN signed, emptied by an unseen change, then signed again by the
+// same person, shows exactly what you last knew — yet the day counts the box as one more thing new.
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, weekRows } from './ui/changesmodel'
+import { SCHED, signShown } from './engine/publish'
+import { markSeen } from './state/changes'
+import { applyDrop, setDrag } from './ui/drag'
+import { writeSign } from './ui/oilsign'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const FRI = 4
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(FRI) }
+const freeRows = (): number[] => ((DAYS[FRI] as any).allhands as any[]).map((r, i) => (!r.who ? i : -1)).filter(i => i >= 0)
+const cellOn = (row: number): HTMLElement => { const cell = document.createElement('div'); cell.dataset.fill = `a:${FRI}.${row}.+`; document.body.append(cell); return cell }
+const fromCrewList = (pid: string, row: number) => { setDrag({ kind: 'roster', id: pid }); expect(applyDrop(cellOn(row), 0, 0)).toBe(true) }
+
+describe('proof 1 — B4: a box signed again as you last knew it is not one more thing new', () => {
+  it('Hunter signs (Saber marks it seen), changes the day, signs again: the day reads "1 new" (the change), not 2', async () => {
+    as('hunter')
+    writeSign(FRI, 'cur', PID.hunter); await settle()
+    as('saber')
+    expect(chgDayNew(FRI), 'the signature, unseen').toBe(1)
+    expect(markSeen(weekRows())).toBe(true); await settle()
+    expect(chgDayNew(FRI), 'Saber has seen Hunter\'s name in the box').toBe(0)
+    as('hunter')
+    fromCrewList(PID.ranger, freeRows()[0]!); await settle()
+    expect((signShown(FRI) as any).cur || '', 'the change emptied the box, with no line').toBe('')
+    as('saber')
+    expect(chgDayNew(FRI), 'the man put on, unseen — the emptied box does not count by itself').toBe(1)
+    as('hunter')
+    writeSign(FRI, 'cur', PID.hunter); await settle()
+    expect((signShown(FRI) as any).cur, 'the box shows Hunter again — exactly what Saber last knew').toBe(PID.hunter)
+    as('saber')
+    expect(chgDayNew(FRI), 'the box is as Saber last knew it: only the man put on is new').toBe(1)
+  })
+})

@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+// PROOF 5 (Fable, blind read of fix round 3) - C4, the next case of the same kind: the hidden warning goes away because
+// the MAN is taken off the row, the row staying. Everything on screen is as the viewer last knew it (the row, empty; no
+// warning), and the day still reads "1 new" for the hide of a warning that no longer exists.
+// C4 takes a hidden warning away only with a REMOVED ROW (changesmodel.ts newPlaces, `warningRow` and `present`).
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, VWORK, DPREV, toggleWarnOff } from './state/view'
+import { chgDayNew, weekRows } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { markSeen } from './state/changes'
+import { boardMbtn } from './ui/board'
+import { writeSlot, writeText } from './state/store'
+import { validate, workingWarn } from './engine/validate'
+import { hideKey, hideDetail } from './engine/warnhide'
+import { schedWriteValue, SCHED_TYPES } from './state/sched-commit'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const MON = 0
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(MON) }
+const press = (data: Record<string, string>) => {
+  const b = document.createElement('button')
+  b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b)
+  boardMbtn({ target: b } as any); b.remove()
+}
+
+describe('C4, the next case - the man is taken off the row, the row stays', () => {
+  it('Hunter puts a man on, hides his warning, takes the man off again - all unseen: nothing is new to Saber', async () => {
+    as('hunter')
+    press({ gradd: '0' })
+    const i = DAYS[MON].ground.length - 1
+    writeText(`gr:0.${i}.prog`, 'Review'); await settle()
+    as('saber'); expect(markSeen(weekRows())).toBe(true); await settle()
+    expect(chgDayNew(MON), 'Saber knows the row, with nobody on it').toBe(0)
+    as('hunter')
+    writeSlot(`g:0.${i}`, 'divot'); await settle(); validate()   // medically down on the demo Monday
+    const warning = () => workingWarn().byDay[MON].warns.find((w: { key: string }) => w.key === `g:0.${i}`)
+    const w = warning()
+    expect(w).toBeTruthy()
+    schedWriteValue(SCHED_TYPES.warnMute, () => toggleWarnOff(hideKey(w)), { key: hideDetail(true, MON, w.msg) })
+    await settle(); validate()
+    expect(warning().off).toBeTruthy()
+    writeSlot(`g:0.${i}`, ''); await settle(); validate()
+    expect(warning(), 'the warning is gone with the man').toBeUndefined()
+    as('saber')
+    expect(chgDayNew(MON), 'the row is empty as Saber left it and no warning stands: a change and its put-back he never saw').toBe(0)
+  })
+})

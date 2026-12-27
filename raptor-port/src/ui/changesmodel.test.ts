@@ -1,7 +1,7 @@
 /* THE ONE CHANGES WINDOW'S LINES ([DRAFT-PENDING], 28 Sep 26 — D168, D170; the approved mock-up
    docs/mock/changes-window.html, option A). What a line says, how a move reads as ONE line (Fable F2), the two
    groupings (Item = one group per item, every line item-first — D340, D345, [CHG-BY-ITEM]; Who = by person and
-   sitting), what is new to you, and the counts the day chip and the admin's icon show. */
+   sitting). Every line is listed, whoever made it: what was "new to you", and its counts, are out (his D4585). */
 import { PEOPLE } from '../engine/people'
 import { INPUTS } from '../engine/inputs'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -9,28 +9,27 @@ import { ELOG, elogClear, type ELogRow } from '../engine/editlog'
 import { setCurWeek, makeStandalone } from '../engine/waves'
 import { DAYS as DAYS_SF } from '../engine/data'
 import { ridKey as ridKeySF } from '../engine/rowids'
-import { linesFor, byWho, byItem, itemOf, entriesOf, whoEntry, dayCounts, weekNew } from './changesmodel'
+import { linesFor, byWho, byItem, itemOf, entriesOf, whoEntry } from './changesmodel'
 
 let n = 0
 const row = (x: Partial<ELogRow>): ELogRow => ({
   seq: ++n, t: 1_000_000 + n * 1000, who: 'Hex', pid: 'rocky', di: 1, date: '2026-07-14', key: '', lbl: '', from: '', to: '', ...x,
 } as ELogRow)
 const put = (...rows: ELogRow[]) => { rows.forEach(r => ELOG.rows.push(r)); ELOG.next = n + 1 }
-const newTo = (pid: string) => (r: ELogRow) => !!r.pid && r.pid !== pid   // no seen record: everything by others is new
 
 beforeEach(() => { elogClear(); n = 0; setCurWeek('13/07/2026') })
 
 describe('what a line says', () => {
   it('a man put on a seat: his name, then where', () => {
     put(row({ key: '1.0.0.0.p', lbl: 'RU BFM · #1 FCP', from: '—', to: 'bane' }))
-    const [l] = linesFor(['2026-07-14'], newTo('stiff'))
+    const [l] = linesFor(['2026-07-14'])
     expect(l!.title).toBe('Ranger')
     expect(l!.text).toBe('put on RU BFM · #1 FCP')
   })
 
   it('a man taken off a seat: his name, then where he left', () => {
     put(row({ key: '1.0.0.0.p', lbl: 'RU BFM · #1 FCP', from: 'bane', to: '—' }))
-    expect(linesFor(['2026-07-14'], newTo('stiff'))[0]!.text).toBe('taken off RU BFM · #1 FCP')
+    expect(linesFor(['2026-07-14'])[0]!.text).toBe('taken off RU BFM · #1 FCP')
   })
 
   it('a MOVE — off one place and onto another by the same person, together — is ONE line (Fable F2)', () => {
@@ -38,7 +37,7 @@ describe('what a line says', () => {
       row({ key: 'a:1.3.0', lbl: 'Programme · MET + NOTAM BRIEF', from: 'bane', to: '—' }),
       row({ key: 'a:1.5.0', lbl: 'Programme · SODB', from: '—', to: 'bane' }),
     )
-    const ls = linesFor(['2026-07-14'], newTo('stiff'))
+    const ls = linesFor(['2026-07-14'])
     expect(ls).toHaveLength(1)
     expect(ls[0]!.title).toBe('Ranger')
     expect(ls[0]!.text).toBe('moved from Programme · MET + NOTAM BRIEF to Programme · SODB')
@@ -46,15 +45,15 @@ describe('what a line says', () => {
   })
 
   /* Fable's final read (F7): a man taken off MONDAY and put on TUESDAY is one change on EACH day (the owner's D109), so the
-     week must not pair them into one line — the admin's icon would then read 1 while the two days' chips read 1 + 1 */
+     week must not pair them into one line — it would then list one where the two days list one each */
   it('a man moved to ANOTHER day is one line on each day — never paired into one for the week', () => {
     put(
       row({ di: 0, date: '2026-07-13', key: 'a:0.3.0', lbl: 'Programme · MET + NOTAM BRIEF', from: 'bane', to: '—' }),
       row({ di: 1, date: '2026-07-14', key: 'a:1.5.0', lbl: 'Programme · SODB', from: '—', to: 'bane' }),
     )
     const week = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-18', '2026-07-19']
-    expect(linesFor(week, newTo('stiff'))).toHaveLength(2)
-    expect(weekNew(newTo('stiff'))).toBe(2)
+    expect(linesFor(week)).toHaveLength(2)
+    for (const day of week.slice(0, 2)) expect(linesFor([day])).toHaveLength(1)
   })
 
   it('two different people\'s edits are never paired into a move', () => {
@@ -62,25 +61,25 @@ describe('what a line says', () => {
       row({ key: 'a:1.3.0', lbl: 'Programme · MET', from: 'bane', to: '—' }),
       row({ key: 'a:1.5.0', lbl: 'Programme · SODB', from: '—', to: 'bane', pid: 'stiff', who: 'Saber' }),
     )
-    expect(linesFor(['2026-07-14'], newTo('x'))).toHaveLength(2)
+    expect(linesFor(['2026-07-14'])).toHaveLength(2)
   })
 
   it('a typed value: where, then from → to', () => {
     put(row({ key: 'gr:1.2.str', lbl: 'Ground · MASS BRIEF · start', from: '06:00', to: '06:15' }))
-    const [l] = linesFor(['2026-07-14'], newTo('stiff'))
+    const [l] = linesFor(['2026-07-14'])
     expect(l!.title).toBe('Ground · MASS BRIEF · start')
     expect([l!.from, l!.to]).toEqual(['06:00', '06:15'])
   })
 
   it('newest first', () => {
     put(row({ lbl: 'one' }), row({ lbl: 'two' }))
-    expect(linesFor(['2026-07-14'], newTo('stiff')).map(l => l.title)).toEqual(['two', 'one'])
+    expect(linesFor(['2026-07-14']).map(l => l.title)).toEqual(['two', 'one'])
   })
 
   it('only the days asked for — and a line that spans days on each of them', () => {
     put(row({ lbl: 'Mon', date: '2026-07-13' }), row({ lbl: 'span', date: '2026-07-13', end: '2026-07-15', sect: 'abs' }))
-    expect(linesFor(['2026-07-14'], newTo('stiff')).map(l => l.title)).toEqual(['span'])
-    expect(linesFor(['2026-07-13'], newTo('stiff')).map(l => l.title)).toEqual(['span', 'Mon'])
+    expect(linesFor(['2026-07-14']).map(l => l.title)).toEqual(['span'])
+    expect(linesFor(['2026-07-13']).map(l => l.title)).toEqual(['span', 'Mon'])
   })
 })
 
@@ -154,7 +153,7 @@ describe('THE ITEM of a line — from its row-anchored key, never its words (D34
       expect(live.id, 'grouped with the same line').toBe(sibling.id)
       expect(live.detail).toBe('Mission role')
       put(role({ sub: 'rw7live', lbl: `${f.cs} · mission role · Working copy` }), role({ sub: 'rw7live', lbl: `${f.cs} · mission role · copied with the day template`, from: 'Red', to: 'Blue' }))
-      const ls = linesFor([T], newTo('stiff'))
+      const ls = linesFor([T])
       const es = ls.flatMap(l => entriesOf(l))
       expect(es.map(e => [e.title, e.detail, e.text, e.from, e.to]).sort()).toEqual([
         [`Flying · ${f.cs} ${f.msn}`, 'Mission role', 'Working copy', 'Unresolved', 'Red'],
@@ -177,7 +176,7 @@ describe('THE ITEM of a line — from its row-anchored key, never its words (D34
       row({ key: '', sub: 'bane', sect: 'abs', fld: 'posting', lbl: 'Leave War · Ranger · posting out 14 Jul · Overseas Sqn' }),
       row({ key: '', sub: 'bane', sect: 'quals', fld: 'roster', lbl: 'Ranger · added to the roster' }),
     )
-    const es = linesFor(['2026-07-14'], newTo('stiff')).flatMap(l => entriesOf(l))
+    const es = linesFor(['2026-07-14']).flatMap(l => entriesOf(l))
     expect(es.map(e => [e.title, e.detail, e.text])).toEqual([
       ['Quals · Ranger', '', 'added to the roster'],
       ['Leave War · Ranger', '', 'posting out 14 Jul · Overseas Sqn'],
@@ -187,7 +186,7 @@ describe('THE ITEM of a line — from its row-anchored key, never its words (D34
   it('a leave begun the week before is filed under its first day IN this week (Fable F9)', () => {
     put(row({ key: '', iid: 'in9', sub: 'bane', sect: 'abs', date: '2026-07-09', end: '2026-07-15', lbl: 'Ranger · LL added · 9 Jul–15 Jul' }))
     const week = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-18', '2026-07-19']
-    expect(byItem(linesFor(week, newTo('stiff')), true, week).map(g => g.title)).toEqual(['Mon · Input · Ranger'])
+    expect(byItem(linesFor(week), true, week).map(g => g.title)).toEqual(['Mon · Input · Ranger'])
   })
 
   it('the SAME name on two rows is two items; the same row renamed between two changes is ONE (identity is the row)', () => {
@@ -196,7 +195,7 @@ describe('THE ITEM of a line — from its row-anchored key, never its words (D34
       row({ key: 'ap:1.1.prog', lbl: 'Programme · MASS BRIEF · item', from: 'MASS BRIEF', to: 'SODB' }),
       row({ key: 'ap:1.1.str', lbl: 'Programme · SODB · start', from: '06:00', to: '06:10' }),
     )
-    const g = byItem(linesFor(['2026-07-14'], newTo('stiff')), false)
+    const g = byItem(linesFor(['2026-07-14']), false)
     expect(g.map(x => x.key)).toEqual(['item:2026-07-14|A|1', 'item:2026-07-14|A|0'])
     expect(g[0]!.entries).toHaveLength(2)
   })
@@ -207,9 +206,9 @@ describe('THE ITEM of a line — from its row-anchored key, never its words (D34
       row({ di: 1, date: '2026-07-14', key: 'ap:1.0.str', lbl: 'Programme · SODB · start', from: '05:45', to: '05:50' }),
     )
     const week = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-18', '2026-07-19']
-    const g = byItem(linesFor(week, newTo('stiff')), true)
+    const g = byItem(linesFor(week), true)
     expect(g.map(x => x.title)).toEqual(['Tue · Programme · SODB', 'Mon · Programme · SODB'])
-    expect(byItem(linesFor(['2026-07-14'], newTo('stiff')), false)[0]!.title).toBe('Programme · SODB')
+    expect(byItem(linesFor(['2026-07-14']), false)[0]!.title).toBe('Programme · SODB')
   })
 })
 
@@ -220,7 +219,7 @@ describe('GROUP BY ITEM — the latest-changed item on top, a line per change, i
       row({ key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start', from: '06:00', to: '06:15', t: 2_000_000 }),
       row({ key: 'a:1.0.1', lbl: 'Programme · SODB', from: '—', to: 'casper', t: 3_000_000 }),
     )
-    const g = byItem(linesFor(['2026-07-14'], newTo('stiff')), false)
+    const g = byItem(linesFor(['2026-07-14']), false)
     expect(g.map(x => [x.title, x.one, x.entries.length])).toEqual([['Programme · SODB', false, 2], ['Programme · MASS BRIEF', true, 1]])
     expect(g[0]!.entries.map(e => e.text)).toEqual(['Outlaw put on', 'Ranger put on'])   // casper's callsign is Outlaw
     const mass = g[1]!.entries[0]!
@@ -232,7 +231,7 @@ describe('GROUP BY ITEM — the latest-changed item on top, a line per change, i
       row({ key: 'a:1.0.0', lbl: 'Programme · SODB', from: 'bane', to: '—' }),
       row({ key: '1.0.0.0.w', lbl: 'VL BFM · #1 RCP', from: 'bane', to: 'casper' }),
     )
-    const es = linesFor(['2026-07-14'], newTo('stiff')).flatMap(l => entriesOf(l))
+    const es = linesFor(['2026-07-14']).flatMap(l => entriesOf(l))
     const seat = es.find(e => e.title === 'Flying · VL BFM')!
     expect([seat.detail, seat.text, seat.from, seat.to]).toEqual(['#1 RCP', '', 'Ranger', 'Outlaw'])
     expect(es.find(e => e.title === 'Programme · SODB')!.text).toBe('Ranger taken off')
@@ -243,7 +242,7 @@ describe('GROUP BY ITEM — the latest-changed item on top, a line per change, i
       row({ key: 'a:1.1.0', lbl: 'Programme · MASS BRIEF', from: 'bane', to: '—' }),
       row({ key: 'a:1.0.0', lbl: 'Programme · SODB', from: '—', to: 'bane' }),
     )
-    const ls = linesFor(['2026-07-14'], newTo('stiff'))
+    const ls = linesFor(['2026-07-14'])
     expect(ls).toHaveLength(1)                                   // the tab's count
     const g = byItem(ls, false)
     const by = Object.fromEntries(g.map(x => [x.title, x.entries[0]!]))
@@ -258,7 +257,7 @@ describe('GROUP BY ITEM — the latest-changed item on top, a line per change, i
       row({ key: 'd:1.0.0', lbl: 'Duty · SDO', from: 'bane', to: '—' }),
       row({ key: 'a:1.0.0', lbl: 'Programme · SODB', from: '—', to: 'bane' }),
     )
-    const g2 = byItem(linesFor(['2026-07-14'], newTo('stiff')), false)
+    const g2 = byItem(linesFor(['2026-07-14']), false)
     expect(g2.find(x => x.title === 'Programme · SODB')!.entries[0]!.text).toBe('Ranger moved in from Duty · SDO')
   })
 
@@ -274,7 +273,7 @@ describe('GROUP BY ITEM — the latest-changed item on top, a line per change, i
     for (const [from, to, a, b] of cases) {
       elogClear(); n = 0
       put(row({ key: from, lbl: 'x', from: 'bane', to: '—' }), row({ key: to, lbl: 'x', from: '—', to: 'bane' }))
-      const e = byItem(linesFor(['2026-07-14'], newTo('stiff')), false)[0]!.entries[0]!
+      const e = byItem(linesFor(['2026-07-14']), false)[0]!.entries[0]!
       expect([e.text, e.from, e.to], `${from} → ${to}`).toEqual(['Ranger moved', a, b])
     }
   })
@@ -284,7 +283,7 @@ describe('GROUP BY ITEM — the latest-changed item on top, a line per change, i
       row({ key: '1.0.0.0.p', lbl: 'VL BFM · #1 FCP', from: 'bane', to: '—' }),
       row({ key: '1.0.0.0.w', lbl: 'VL BFM · #1 RCP', from: '—', to: 'bane' }),
     )
-    const g = byItem(linesFor(['2026-07-14'], newTo('stiff')), false)
+    const g = byItem(linesFor(['2026-07-14']), false)
     expect(g).toHaveLength(1)
     expect(g[0]!.one).toBe(true)
     const e = g[0]!.entries[0]!
@@ -297,7 +296,7 @@ describe('GROUP BY ITEM — the latest-changed item on top, a line per change, i
       row({ key: '', sub: 'bane', sect: 'abs', lbl: 'Leave War · Ranger · LL 20 Jul: refused', date: '2026-07-14' }),
       row({ key: '', sub: 'rocky', fld: 'q', sect: 'quals', lbl: 'Hex · CAT', from: 'B', to: 'A' }),
     )
-    const es = linesFor(['2026-07-14'], newTo('stiff')).flatMap(l => entriesOf(l))
+    const es = linesFor(['2026-07-14']).flatMap(l => entriesOf(l))
     expect(es.find(e => e.title === 'Input · Ranger')!.text).toBe('LL added · 14 Jul')
     expect(es.find(e => e.title === 'Leave War · Ranger')!.text).toBe('LL 20 Jul: refused')
     const q = es.find(e => e.title === 'Quals · Hex')!
@@ -312,7 +311,7 @@ describe('Group by Who — by person and SITTING', () => {
       row({ lbl: 'c', t: 1_000_000 + 60 * 60_000 }),
       row({ lbl: 'd', t: 1_000_000 + 61 * 60_000, pid: 'stiff', who: 'Saber' }),
     )
-    const g = byWho(linesFor(['2026-07-14'], newTo('x')))
+    const g = byWho(linesFor(['2026-07-14']))
     expect(g.map(x => [x.pid, x.lines.map(l => l.title).join('')])).toEqual([['stiff', 'd'], ['rocky', 'c'], ['rocky', 'ba']])
   })
 })
@@ -324,7 +323,7 @@ describe('Group by Who keeps its sittings, its lines item-first (D345 (6))', () 
       row({ key: 'a:1.0.0', lbl: 'Programme · SODB', from: '—', to: 'bane' }),
       row({ key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start', from: '06:00', to: '06:15' }),
     )
-    const [g] = byWho(linesFor(['2026-07-14'], newTo('stiff')))
+    const [g] = byWho(linesFor(['2026-07-14']))
     const es = g!.lines.map(l => whoEntry(l, false))
     expect(es.map(e => [e.title, e.detail, e.text])).toEqual([
       ['Programme · MASS BRIEF', 'Start', ''],
@@ -334,73 +333,48 @@ describe('Group by Who keeps its sittings, its lines item-first (D345 (6))', () 
   })
 })
 
-describe('the counts', () => {
-  it('the day counts what is new to you and what changed; the week counts a line once', () => {
-    put(row({ lbl: 'x', date: '2026-07-14' }), row({ lbl: 'mine', pid: 'stiff', date: '2026-07-14' }),
-      row({ lbl: 'span', date: '2026-07-13', end: '2026-07-15', sect: 'abs' }))
-    const c = dayCounts(newTo('stiff'))
-    expect(c['2026-07-14']).toEqual({ fresh: 2, all: 3 })
-    expect(c['2026-07-16']).toEqual({ fresh: 0, all: 0 })
-    expect(weekNew(newTo('stiff'))).toBe(2)
-  })
-})
-
-/* THE COUNTS READ THE NET CHANGE ([DRAFT-COUNT-AFTER-UNDO] — his D3461, D3462; D118, D170). The plan's fresh Fable read
-   (docs/superpowers/briefs/2026-12-11-draft-count-plan-fable-read.md) — F2: a published day's gold dot; F3: a change you saw,
-   put back since, is still new to you. The window's lists are unchanged (linesFor lists every line — D338 (4)). */
-describe('the counts read the net change (D3461, D3462)', () => {
+/* EVERY LINE IS LISTED (D338 (4), D3461, D3501; his D4585): your own beside everyone else's, a change beside what put it
+   back. Through the app's own doors: changes-kept.test.tsx. */
+describe('every line is listed', () => {
   const TUE = '2026-07-14'
   const SODB = { key: 'a:1.5.0', lbl: 'Programme · SODB' }
-  it('a step undone counts nothing, nor its Undo line; a Redo brings it back (D3461)', () => {
+  it('whoever made it; a line spanning several days is on each of them, and in the week once', () => {
+    const week = ['2026-07-13', TUE, '2026-07-15', '2026-07-16', '2026-07-17', '2026-07-18', '2026-07-19']
+    put(row({ lbl: 'x' }), row({ lbl: 'mine', pid: 'stiff', who: 'Saber' }),
+      row({ lbl: 'span', date: '2026-07-13', end: '2026-07-15', sect: 'abs', fld: 'posting' }))
+    expect(linesFor([TUE]).map(l => l.title)).toEqual(['span', 'mine', 'x'])
+    expect(linesFor(['2026-07-16'])).toEqual([])
+    expect(linesFor(week).map(l => l.title)).toEqual(['span', 'mine', 'x'])
+  })
+  it('a step, its Undo and its Redo', () => {
     put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s1'] }))
-    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 0, all: 0 })
-    expect(linesFor([TUE], newTo('stiff')), 'the window still lists both').toHaveLength(2)
+    expect(linesFor([TUE]).map(l => l.title)).toEqual(['Undo — x', 'Ranger'])
     put(row({ lbl: 'Redo — x', sect: 'day', rv: 'redo', steps: ['p.s1'] }))
-    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 1, all: 1 })
+    expect(linesFor([TUE]).map(l => l.title)).toEqual(['Redo — x', 'Undo — x', 'Ranger'])
   })
-  it('an Undo line kept before the marks existed counts as it always did (D56)', () => {
-    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Undo — x', sect: 'day' }))
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
-  })
-  it('a time typed and typed back counts nothing; typed twice to a new value counts one', () => {
-    const STR = { key: 'ap:1.1.str', lbl: 'Programme · MASS BRIEF · start' }
-    put(row({ ...STR, from: '06:00', to: '06:15' }), row({ ...STR, from: '06:15', to: '06:00' }))
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
-    put(row({ ...STR, from: '06:00', to: '06:30' }), row({ ...STR, from: '06:30', to: '06:45' }))
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(1)
-  })
-  it('F2: a published day keeps its gold dot — put on, published, then taken off by someone else is a change', () => {
-    put(row({ ...SODB, from: '—', to: 'bane', pid: 'stiff' }), row({ lbl: 'Published — the Original', sect: 'day', pid: 'stiff' }),
-      row({ ...SODB, from: 'bane', to: '—', pid: 'rocky' }))
-    expect(dayCounts(newTo('stiff'))[TUE], 'the put-on, the publish\'s own line, the take-off').toEqual({ fresh: 1, all: 3 })
-  })
-  it('F3: a move you have seen, dragged back by someone else since, is still new to you', () => {
-    put(row({ key: 'a:1.3.0', lbl: 'Programme · MET', from: 'bane', to: '—' }), row({ ...SODB, from: '—', to: 'bane' }))
-    const seen = n
-    put(row({ ...SODB, from: 'bane', to: '—' }), row({ key: 'a:1.3.0', lbl: 'Programme · MET', from: '—', to: 'bane' }))
-    const isNew = (r: ELogRow) => r.seq > seen
-    expect(dayCounts(isNew)[TUE], 'nothing changed on the day; one move new to you').toEqual({ fresh: 1, all: 0 })
-  })
-  it('D3462: someone else\'s change and their Undo, never seen in between: nothing new', () => {
-    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s2' }), row({ lbl: 'Undo — x', sect: 'day', rv: 'undo', steps: ['p.s2'] }))
-    expect(weekNew(newTo('stiff'))).toBe(0)
-  })
-  /* chat 345's FULL check, walker W2-1 (11 Dec 26; Fable's M1, designed blind, reproduced on the built app — the history
-     the probe dumped: the put-on, "Published — the Original" (its step undone by the next line), the take-off by hand):
-     a publish taken back by Undo leaves the day not yet published, so it is no cut — the man put on before it and taken
-     off by hand after it net to nothing, as on any draft day (D3461, D118) */
-  it('a publish taken back by Undo is no cut: on before it, off after it by hand, counts nothing (D3461)', () => {
+  it('a publish taken back by Undo, and one withdrawn by the Unpublish button, with a man put on before and taken off after', () => {
     put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Published — the Original', sect: 'day', step: 'p.s6' }),
       row({ lbl: 'Undo — publishing a day', sect: 'day', rv: 'undo', steps: ['p.s6'] }), row({ ...SODB, from: 'bane', to: '—', step: 'p.s8' }))
-    expect(dayCounts(newTo('stiff'))[TUE]).toEqual({ fresh: 0, all: 0 })
-    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all four').toHaveLength(4)
+    expect(linesFor([TUE])).toHaveLength(4)
+    elogClear(); n = 0
+    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Published — the Original', sect: 'day', step: 'p.s6' }),
+      row({ lbl: 'The Original withdrawn', sect: 'day', step: 'p.s7' }), row({ ...SODB, from: 'bane', to: '—', step: 'p.s8' }))
+    expect(linesFor([TUE])).toHaveLength(4)
+  })
+  /* state/changelines.ts keeps the switch's line under the note's own key ("pn:<day>") — the key its words ride too */
+  it('a note made public, its words changed, made scheduler-only again: three', () => {
+    const NOTE = { key: 'pn:1', lbl: 'Programme notes' }, PUB = { ...NOTE, lbl: 'Programme notes · view-only' }
+    put(row({ ...PUB, from: 'scheduler-only', to: 'public', step: 'p.s1' }),
+      row({ ...NOTE, from: 'old words', to: 'new words', step: 'p.s2' }),
+      row({ ...PUB, from: 'public', to: 'scheduler-only', step: 'p.s3' }))
+    expect(linesFor([TUE]).map(l => [l.from, l.to])).toEqual([['public', 'scheduler-only'], ['old words', 'new words'], ['scheduler-only', 'public']])
   })
 })
 
 /* SEVERAL PEOPLE FILED TOGETHER ARE ONE ITEM (owner D663, 7 Oct 26: "in the changes window a group filing is one item —
    its kind and how many people, the names listed under it — not a line for each man"). The history still writes a line
    for each man (the plan §3.13: "To go out" finds a line by its man); each carries its record's group id, and "Group
-   by: Item" keys a grouped record by its group. "Group by: Who" is unchanged, and so is the day's count.
+   by: Item" keys a grouped record by its group. "Group by: Who" is unchanged.
 
    SINCE THE ONE-RULE BUILD (owner D756, 11 Oct 26 — an input is ONE record with the list of its people) THIS BLOCK, AND
    THE ONE AFTER IT, PIN THE STORED HISTORY: lines written before that build carry a group id (`grp`), and the records
@@ -423,19 +397,19 @@ describe('a group filing is one item (D663)', () => {
      shows: ONE line, "Meeting added - 14 Jul", and the names listed under it. */
   it('four men filed together: ONE item, "Input · Meeting · 4 people" — ONE line for the filing, the four names listed under it', () => {
     four()
-    const groups = byItem(linesFor([T], () => false), false, [T]).filter(g => g.key.includes('|IG|'))
+    const groups = byItem(linesFor([T]), false, [T]).filter(g => g.key.includes('|IG|'))
     expect(groups).toHaveLength(1)
     expect(groups[0]!.title).toBe('Input · Meeting · 4 people')
     expect(groups[0]!.entries, 'one line, not one for each man').toHaveLength(1)
     expect(groups[0]!.one).toBe(true)
     expect(groups[0]!.entries[0]!.text, 'the change, said once, naming nobody').toBe('Meeting added · 14 Jul')
     expect(groups[0]!.entries[0]!.names, 'the names under it, A to Z').toEqual(MEN.map(cs).sort((a, b) => a.localeCompare(b)))
-    expect(byItem(linesFor([T], () => false), false, [T]).some(g => g.key.includes('|I|g')), 'no item of one man’s').toBe(false)
+    expect(byItem(linesFor([T]), false, [T]).some(g => g.key.includes('|I|g')), 'no item of one man’s').toBe(false)
   })
   it('a later change to one man alone is its own line under the item, naming him', () => {
     four()
     put(filed('g2', 'stiff', { lbl: `${cs('stiff')} · Meeting 14 Jul · remarks`, from: 'brief', to: 'room 2' }, 2_600_000))
-    const g = byItem(linesFor([T], () => false), false, [T]).find(x => x.key.includes('|IG|'))!
+    const g = byItem(linesFor([T]), false, [T]).find(x => x.key.includes('|IG|'))!
     expect(g.entries, 'the filing, and his own change').toHaveLength(2)
     expect(g.title, 'still four people').toBe('Input · Meeting · 4 people')
     const own = g.entries.find(e => e.to === 'room 2')!
@@ -452,7 +426,7 @@ describe('a group filing is one item (D663)', () => {
       put(filed('g1', 'bane'), filed('g2', 'stiff'), filed('g3', 'casper'))
       INPUTS.push({ iid: 'g1', person: 'bane', type: 'Meeting', date: 'Jul 14', yr: 2026, grp: 'gA', grpBy: 'stiff' } as any,
         { iid: 'g2', person: 'stiff', type: 'Meeting', date: 'Jul 14', yr: 2026, grp: 'gA', grpBy: 'stiff' } as any)
-      const g = byItem(linesFor([T], () => false), false, [T]).find(x => x.key.includes('|IG|'))!
+      const g = byItem(linesFor([T]), false, [T]).find(x => x.key.includes('|IG|'))!
       expect(g.entries[0]!.names).toHaveLength(3)
       expect(g.title).toBe('Input · Meeting · 3 people')
     } finally { INPUTS.length = 0; JSON.parse(was).forEach((r: any) => INPUTS.push(r)) }
@@ -460,21 +434,19 @@ describe('a group filing is one item (D663)', () => {
   it('the same words written at ANOTHER time are another line: two filings an hour apart are never merged', () => {
     put(filed('g1', 'bane'), filed('g2', 'stiff'))
     put(filed('g3', 'casper', {}, 2_000_000 + 3_600_000), filed('g4', 'dj', {}, 2_000_000 + 3_600_000))
-    const g = byItem(linesFor([T], () => false), false, [T]).find(x => x.key.includes('|IG|'))!
+    const g = byItem(linesFor([T]), false, [T]).find(x => x.key.includes('|IG|'))!
     expect(g.entries.map(e => (e.names || []).length)).toEqual([2, 2])
   })
-  it('the same words by ANOTHER person are another line, and a fresh one among them marks the line new', () => {
+  it('the same words by ANOTHER person are another line', () => {
     put(filed('g1', 'bane', { pid: 'rocky' }), filed('g2', 'stiff', { pid: 'rocky' }), filed('g3', 'casper', { pid: 'stiff', who: 'Saber' }))
-    const g = byItem(linesFor([T], r => r.sub === 'stiff'), false, [T]).find(x => x.key.includes('|IG|'))!
+    const g = byItem(linesFor([T]), false, [T]).find(x => x.key.includes('|IG|'))!
     expect(g.entries).toHaveLength(2)
-    const two = g.entries.find(e => e.names)!
-    expect(two.names).toHaveLength(2)
-    expect(two.fresh, 'new to you if any man’s line is').toBe(true)
+    expect(g.entries.find(e => e.names)!.names).toHaveLength(2)
     expect(g.entries.find(e => !e.names)!.text, 'one man alone keeps his name in the line').toBe(`${cs('casper')} · Meeting added · 14 Jul`)
   })
   it('"Group by: Who" is unchanged — a line each, under whoever made it; and four men are four changes', () => {
     four()
-    const lines = linesFor([T], () => false)
+    const lines = linesFor([T])
     expect(lines).toHaveLength(4)
     expect(byWho(lines).reduce((n, w) => n + w.lines.length, 0)).toBe(4)
   })
@@ -531,7 +503,7 @@ describe('an input for several people is one item, titled with its people (the o
   it('four people filed together: ONE item — "Input · <everyone, A to Z> · Meeting" — and ONE line, the change said once', () => {
     withInputs([shared('s1', MEN)], () => {
       put(line('s1', 'stiff', `${az(MEN)} · Meeting added · 14 Jul`))
-      const groups = byItem(linesFor([T], () => false), false, [T])
+      const groups = byItem(linesFor([T]), false, [T])
       expect(groups).toHaveLength(1)
       expect(groups[0]!.key, 'the input’s own item — no group id is read').toContain(`${T}|I|s1`)
       expect(groups[0]!.title).toBe(`Input · ${az(MEN)} · Meeting`)
@@ -543,7 +515,7 @@ describe('an input for several people is one item, titled with its people (the o
     withInputs([shared('s1', MEN)], () => {
       put(line('s1', 'stiff', `${az(MEN.slice(0, 3))} · Meeting added · 14 Jul`),
         line('s1', 'dj', `${cs('dj')} · Meeting 14 Jul · added`, { one: 1 }))
-      const g = byItem(linesFor([T], () => false), false, [T])[0]!
+      const g = byItem(linesFor([T]), false, [T])[0]!
       expect(g.entries).toHaveLength(2)
       expect(g.title, 'everyone it holds now').toBe(`Input · ${az(MEN)} · Meeting`)
       expect(g.entries.map(e => e.text)).toContain(`${cs('dj')} · Meeting 14 Jul · added`)
@@ -557,7 +529,7 @@ describe('an input for several people is one item, titled with its people (the o
       expect(itemOf(l1, T)).toMatchObject({ id: `${T}|I|o1`, title: 'Input · Ranger · LL' })
       expect(itemOf(l2, T).title).toBe(itemOf(l1, T).title)
       put(l1)
-      expect(byItem(linesFor([T], () => false), false, [T])[0]!.entries[0]!.text).toBe('LL added · 14 Jul')
+      expect(byItem(linesFor([T]), false, [T])[0]!.entries[0]!.text).toBe('LL added · 14 Jul')
     })
   })
   it('named people and ALL AVAIL: the names first, the placeholder last', () => {
@@ -596,58 +568,5 @@ describe('a standby row on the changes window', () => {
     expect(itemOf(row({ key: 'ff:1.9.0.ld', lbl: 'AV · end' })).detail, 'a standby row gone since').toBe('End')
     expect(itemOf(row({ key: 'ff:1.9.0.to', lbl: 'VL · take-off' })).detail, 'a flying row gone since').toBe('Take-off')
     expect(itemOf(row({ key: 'ff:1.0.0.to', lbl: 'VL · take-off' })).detail, 'a live flying row').toBe('Take-off')
-  })
-})
-
-describe('R1 (chat 346 reads — Opus 1, Fable F1): a publish withdrawn by the Unpublish button is no netting point', () => {
-  const SODB = { key: 'a:1.5.0', lbl: 'Programme · SODB' }
-  const TUE = '2026-07-14'
-  it('put on before the publish, the Original withdrawn, taken off after → no count (the man is where he started)', () => {
-    put(row({ ...SODB, from: '—', to: 'bane', step: 'p.s1' }), row({ lbl: 'Published — the Original', sect: 'day', step: 'p.s6' }),
-      row({ lbl: 'The Original withdrawn', sect: 'day', step: 'p.s7' }), row({ ...SODB, from: 'bane', to: '—', step: 'p.s8' }))
-    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all four').toHaveLength(4)
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
-  })
-  it('a published day whose amendment is withdrawn: the netting point goes back to the Original\'s publish', () => {
-    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }),
-      row({ ...SODB, from: 'bane', to: 'hex' }), row({ lbl: 'Published — AL1', sect: 'day' }),
-      row({ lbl: 'AL1 withdrawn', sect: 'day' }), row({ ...SODB, from: 'hex', to: 'bane' }))
-    /* after the Original: bane → hex, then hex → bane — put back; the AL1 publish and its withdrawal count nothing; before
-       the Original's publish (the put-on and the publish's own line) counts as it always did (F2 above) */
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
-  })
-  it('(left as it was) a publish still standing is the netting point: put on, published, taken off → 3 (F2 above)', () => {
-    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }), row({ ...SODB, from: 'bane', to: '—' }))
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(3)
-  })
-  it('(left as it was) the Undo of an Unpublish leaves the publish standing', () => {
-    put(row({ ...SODB, from: '—', to: 'bane' }), row({ lbl: 'Published — the Original', sect: 'day' }),
-      row({ lbl: 'The Original withdrawn', sect: 'day', step: 'p.s7' }), row({ lbl: 'Undo — Unpublish', sect: 'day', rv: 'undo', steps: ['p.s7'] }),
-      row({ ...SODB, from: 'bane', to: '—' }))
-    expect(dayCounts(newTo('stiff'))[TUE]!.all, 'the put-on, the publish, the take-off — the withdrawal and its Undo nothing').toBe(3)
-  })
-})
-
-describe('R5 (chat 346 reads — Astra 4, Fable F3): a note’s words and its public / scheduler-only switch count apart', () => {
-  /* state/changelines.ts keeps the switch's line under the note's own key ("pn:<day>") — the key its words ride too */
-  const NOTE = { key: 'pn:1', lbl: 'Programme notes' }
-  const PUB = { ...NOTE, lbl: 'Programme notes · view-only' }
-  const TUE = '2026-07-14'
-  it('made public, its words changed, made scheduler-only again → "1 change" (the words)', () => {
-    put(row({ ...PUB, from: 'scheduler-only', to: 'public', step: 'p.s1' }),
-      row({ ...NOTE, from: 'old words', to: 'new words', step: 'p.s2' }),
-      row({ ...PUB, from: 'public', to: 'scheduler-only', step: 'p.s3' }))
-    expect(linesFor([TUE], newTo('stiff')), 'the window still lists all three').toHaveLength(3)
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(1)
-  })
-  it('its words changed, then made public → "2 changes"', () => {
-    put(row({ ...NOTE, from: 'old words', to: 'new words', step: 'p.s2' }),
-      row({ ...PUB, from: 'scheduler-only', to: 'public', step: 'p.s1' }))
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(2)
-  })
-  it('words typed back by hand, then public and back again → no count (before: "1 change")', () => {
-    put(row({ ...NOTE, from: 'old words', to: 'new words' }), row({ ...NOTE, from: 'new words', to: 'old words' }),
-      row({ ...PUB, from: 'scheduler-only', to: 'public' }), row({ ...PUB, from: 'public', to: 'scheduler-only' }))
-    expect(dayCounts(newTo('stiff'))[TUE]!.all).toBe(0)
   })
 })

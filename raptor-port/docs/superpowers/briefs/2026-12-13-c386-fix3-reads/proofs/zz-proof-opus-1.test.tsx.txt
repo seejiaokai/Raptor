@@ -1,0 +1,53 @@
+// @vitest-environment jsdom
+/* Proof 1 (C2): a remark made while the input stood in ANOTHER week now counts on the day it comes back to — but its
+   line is never in this week's rows, so "Mark all as seen" in this week can never clear it: the day reads "1 new"
+   for ever, with no line on that day new to the viewer. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs, PID } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { chgDayNew, weekNew, weekRows } from './ui/changesmodel'
+import { SCHED } from './engine/publish'
+import { markSeen, isNewToMe } from './state/changes'
+import { weekDates, ELOG, rowTouches } from './engine/editlog'
+import { CURWEEK } from './engine/waves'
+import { INPUTS } from './engine/inputs'
+import { commitNewInput, commitInput, draftOf } from './ui/inputedit'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const THU = 3
+const as = (who: 'saber' | 'hunter') => { signInAs(who); setPage('editsched'); setBoardDay(THU) }
+const meeting = () => (INPUTS as any[]).find(r => r.title === 'Review')
+const save = async (change: Record<string, unknown>) => {
+  expect(commitInput(meeting(), { ...draftOf(meeting()), ...change }, [PID.ranger])).toBe(true); await settle()
+}
+
+describe('proof 1 — a remark made in another week can never be marked seen from the week it came back to', () => {
+  it('Hunter moves the meeting to next week, adds a remark there, moves it back; Saber marks all seen: Thursday still reads "1 new"', async () => {
+    as('saber')
+    const wk = weekDates(CURWEEK)
+    const draft = draftOf({ person: PID.ranger, type: 'Meeting', title: 'Review', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' })
+    expect(commitNewInput({ ...draft, start: wk[THU]! })).toBe(true); await settle()
+    as('hunter')
+    await save({ start: '2026-07-21' })
+    await save({ remarks: 'Bring the folder' })
+    await save({ start: wk[THU]! })
+    as('saber')
+    expect(chgDayNew(THU), 'before marking: the remark is new to Saber').toBe(1)
+    expect(markSeen(weekRows())).toBe(true); await settle()
+    const thu = wk[THU]!
+    const newOnThu = ELOG.rows.filter(r => rowTouches(r, thu) && isNewToMe(r))
+    expect(newOnThu, 'no line on Thursday is new to Saber after Mark all as seen').toEqual([])
+    expect(markSeen(weekRows()), 'and the window has nothing left to mark').toBe(false)
+    // the promise (D170, D3501): a day reads new only while a line on it is new to you, until you mark it seen
+    expect(chgDayNew(THU), 'Thursday after Mark all as seen').toBe(0)
+    expect(weekNew(), 'the clock after Mark all as seen').toBe(0)
+  })
+})

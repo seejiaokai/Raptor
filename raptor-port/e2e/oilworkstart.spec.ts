@@ -85,7 +85,7 @@ async function logicSet(page: Page, key: string, value: string, minutes: number)
   await expect.poll(() => page.evaluate(k => (window as any).VCONF[k], key)).toBe(minutes)
   await go(page, 'editsched')
 }
-const pendChip = (page: Page) => page.locator(`${day} .dpend:not(.dnew):not(.dchg)`).first()
+const pendChip = (page: Page) => page.locator(`${day} .dpend:not(.dchg)`).first()
 
 test.describe('a published day keeps the OIL it went out with (D592)', () => {
   test.use({ viewport: DESK })

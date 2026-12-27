@@ -314,7 +314,10 @@ const rectOf = (page: Page, sel: string) => page.evaluate(s => {
   const r = w.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }
 }, sel)
 
-for (const [label, size] of [['1440×900', PREVIEW_DESK], ['1440×700', { width: 1440, height: 700 }]] as const) {
+/* 1024×600: the board's own bar runs to more rows there and the look banner stands lower, so the room left under it is less
+   than the changes window's smallest height — its foot hung below the screen (the read of 25 Dec 26) */
+const SHORT = { width: 1024, height: 600 }
+for (const [label, size] of [['1440×900', PREVIEW_DESK], ['1440×700', { width: 1440, height: 700 }], ['1024×600', SHORT]] as const) {
   for (const [name, sel] of [['ALL AVAIL', '.availwin'], ['changes', '.chgwin']] as const) {
     test(`desktop ${label}: the ${name} window opens clear of the board's preview bar, and follows it`, async ({ page }) => {
       await page.setViewportSize(size)
@@ -355,6 +358,71 @@ for (const [label, size] of [['1440×900', PREVIEW_DESK], ['1440×700', { width:
     })
   }
 }
+
+/* THE SMALLEST HEIGHT GIVES WAY TO THE ROOM UNDER A BAR, AND COMES BACK — wherever the cap comes and goes. Read off the
+   changes window at 1024×600, where the room under the look banner (346) is less than its smallest height (371) */
+test('desktop 1024×600: the changes window\'s smallest height gives way under the look banner, resized too, and is its own again after', async ({ page }) => {
+  await page.setViewportSize(SHORT)
+  await publishedBoard(page)
+  await previewOriginal(page)
+  await page.click('#sbHist')
+  const win = page.locator('.chgwin:not([hidden])')
+  const least = () => win.evaluate(e => parseFloat(getComputedStyle(e).minHeight))
+  const redraw = async () => { await page.evaluate(() => (window as any).afterSchedMutate()); await page.waitForTimeout(150) }
+  const under = async () => {
+    const top = (await rectOf(page, '.chgwin')).top, bar = (await barHits(page)).bar!
+    expect(top, 'below the banner').toBeGreaterThanOrEqual(Math.round(bar[3]))
+    expect((await rectOf(page, '.chgwin')).bottom, 'and its foot on the screen').toBeLessThanOrEqual(SHORT.height)
+    expect(await least(), 'the room left there').toBe(SHORT.height - top - 12)
+  }
+  await under()
+  /* the banner gone, and back; a taller screen, and back */
+  await page.click('#schedBoard .dprev-bar [data-golive]'); await page.waitForTimeout(250)
+  expect(await least(), 'no banner').toBe(371)
+  await previewOriginal(page); await page.waitForTimeout(250); await under()
+  await page.setViewportSize({ width: 1024, height: 800 }); await page.waitForTimeout(250)
+  expect(await least(), 'room enough').toBe(371)
+  await page.setViewportSize(SHORT); await page.waitForTimeout(250); await under()
+  /* made narrower by its corner, never moved: the size is his, the place and the room the app's */
+  const b = (await win.boundingBox())!
+  await page.mouse.move(b.x + b.width - 4, b.y + b.height - 4); await page.mouse.down()
+  await page.mouse.move(b.x + b.width - 64, b.y + b.height - 4, { steps: 5 }); await page.mouse.up()
+  await redraw()
+  expect(Math.round((await win.boundingBox())!.width), 'narrower').toBeLessThan(330)
+  await under()
+  /* opened again: its own size, the room said afresh */
+  await page.click('.chgwin .win-x'); await page.click('#sbHist'); await under()
+  /* the phone's panel, and back */
+  await page.setViewportSize(PHONE); await page.waitForTimeout(250)
+  expect(await win.evaluate(e => (e as HTMLElement).style.getPropertyValue('--win-room')), 'the phone\'s panel is the stylesheet\'s').toBe('')
+  await page.setViewportSize(SHORT); await page.waitForTimeout(250); await under()
+  /* dragged: where he puts it is his */
+  const t = (await page.locator('.chgwin .win-ttl').boundingBox())!
+  await page.mouse.move(t.x + 20, t.y + 8); await page.mouse.down()
+  await page.mouse.move(t.x - 200, t.y - 200, { steps: 5 }); await page.mouse.up()
+  await redraw()
+  expect(await least(), 'dragged').toBe(371)
+})
+
+/* DRAGGED SIDEWAYS, STILL WHOLE ON THE SCREEN: the app must not then grow it past the edge (the read of 25 Dec 26) — its smallest
+   height came back over the size he let go of, and the next redraw stood it at 613 of 600 */
+test('desktop 1024×600: the changes window dragged from under the look banner keeps the size he let go of, its foot on the screen', async ({ page }) => {
+  await page.setViewportSize(SHORT)
+  await publishedBoard(page)
+  await previewOriginal(page)
+  await page.click('#sbHist')
+  const was = await rectOf(page, '.chgwin')
+  const t = (await page.locator('.chgwin .win-ttl').boundingBox())!
+  await page.mouse.move(t.x + 20, t.y + 8); await page.mouse.down()
+  await page.mouse.move(t.x - 280, t.y + 8, { steps: 6 }); await page.mouse.up()
+  for (const what of ['let go', 'a redraw', 'and another']) {
+    await page.waitForTimeout(150)
+    const w = await rectOf(page, '.chgwin')
+    expect(w.left, `${what}: moved`).toBeLessThan(was.left - 200)
+    expect([Math.round(w.bottom), Math.round(w.bottom - w.top)], what).toEqual([Math.round(was.bottom), Math.round(was.bottom - was.top)])
+    await page.evaluate(() => (window as any).afterSchedMutate())
+  }
+})
 
 test('desktop: a window he dragged is NOT moved when a preview starts under it', async ({ page }) => {
   await page.setViewportSize(PREVIEW_DESK)

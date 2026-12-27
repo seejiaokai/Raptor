@@ -1,0 +1,59 @@
+// @vitest-environment jsdom
+/* PROOF 2 (opusreader): the Day details panel (ⓘ) over a saved plan's look on Edit Schedule now shows the PLAN's day
+   (A31) — but its "Issues on this day" list is still the LIVE day's warnings. A clash that exists only on the live day
+   (a programme item the plan does not have) is listed in the panel beside the plan's tasking. Before the patch the whole
+   panel was the live day; now one panel mixes two days. A plan look draws no warnings (html.ts withVersionFlags: "A parked
+   plan ... stay flag-free"), so the panel should list none of the live day's. */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { useMsqWorld, signInAs } from './test-support/msq-world'
+import { DAYS } from './engine/data'
+import { ensureRowIds } from './engine/rowids'
+import { draftDup, dayDrafts, curDraftId } from './engine/drafts'
+import { setPage, setBoardDay, VWORK, DPREV } from './state/view'
+import { afterSchedMutate } from './state/store'
+import { SCHED } from './engine/publish'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { DayPop } from './ui/Modals'
+import { setDayPop } from './ui/pops'
+
+const WEEK0 = JSON.stringify(DAYS)
+beforeEach(() => {
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.als = []; SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+const FRI = 4
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const panel = () => { setDayPop(FRI); try { return el(renderToStaticMarkup(<DayPop />)) } finally { setDayPop(null) } }
+
+describe('Day details over a saved plan (A31, D187, D3960)', () => {
+  it('lists only what the plan on screen shows — never a live-only clash', async () => {
+    signInAs('saber'); setPage('editsched'); setBoardDay(FRI)
+    expect(draftDup(FRI)).toBeTruthy()
+    afterSchedMutate(); await settle()
+    const saved = dayDrafts(FRI).find((p: any) => p.id !== curDraftId(FRI))
+    expect(saved).toBeTruthy()
+    /* the live day (not the plan) gets a programme item at the time of SQN PT, Bane on both: a clash on the live day only */
+    const d: any = DAYS[FRI]
+    const pt = d.allhands.findIndex((r: any) => r.prog === 'SQN PT')
+    expect(pt).toBeGreaterThanOrEqual(0)
+    d.allhands[pt].who = 'bane'
+    d.allhands.push({ prog: 'LIVE ONLY CLASH', str: '1500', end: '1600', who: 'bane' })
+    ensureRowIds(DAYS)
+    afterSchedMutate(); await settle()
+    const live = panel()
+    const liveIssues = live.querySelectorAll('.witem').length
+    expect(liveIssues, 'the live day has the clash').toBeGreaterThan(0)
+    /* now a look at the saved plan, as the version selector sets it */
+    DPREV.set(FRI, 'd:' + saved.id)
+    const look = panel()
+    const text = look.textContent || ''
+    /* the panel is the plan's day: its tasking counts the plan's programme, without the live-only item */
+    const wide = (root: HTMLElement) => [...root.querySelectorAll('.dip-r')].find(r => /Squadron-wide/.test(r.textContent || ''))?.textContent
+    expect(wide(look), 'the tasking is the plan\'s, one programme item fewer than the live day').not.toBe(wide(live))
+    /* …so its issues must not be the live day's clash */
+    expect(look.querySelectorAll('.witem').length, `issues listed over the plan: ${text.slice(text.indexOf('Issues'), text.indexOf('Issues') + 200)}`).toBe(0)
+  })
+})

@@ -27,6 +27,7 @@ import { stashClear } from '../engine/weekstash'
 import { SCHED, setSign, dayCurVer, daySnapOf, dayDelta, dayPendingItems, dayShownPendCount, dayHasChanges, daySigned, dayDiscardCount, itemCounts } from '../engine/publish'
 import { validate, workingWarn, rawWarn, officialWarn, withOfficialWarn, versionFaceWarn, sevOf, chipOf, traceOf } from '../engine/validate'
 import { loadVersionToWorkingCopy } from '../engine/drafts'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { setSlotVal } from '../engine/slots'
 import { ELOG } from '../engine/editlog'
 import { shownWarns, hideDetail } from '../engine/warnhide'
@@ -508,3 +509,26 @@ describe("the marks that cross the week's edge follow next Monday's own hide (As
    the world is reset, so the test reads the world it was written for (testing/sanscover.ts). Registered last, so it
    runs after the reset above. */
 beforeEach(() => { coverSans() })
+
+/* [DRAFT-COUNT-HANDOVER] step 2 (24 Dec 26): the two lines of a day's warnings are one each with the new count on as well
+   (engine/unitswitch.ts, which ships off). */
+describe('with the new count ON: a hidden warning is one, and what a person\'s changed CAT does to the day is one, as before', () => {
+  afterEach(() => { setUnitsV2ForTest(null) })
+  it('the same two lines in either state', async () => {
+    const run = async (state: boolean) => {
+      resetWorld(); setUnitsV2ForTest(state)
+      await boot(new MemoryBackend())
+      publish(TUE)
+      tap(byCode(TUE, 'LONGDAY'))
+      const one = dayPendingItems(TUE).map((x: any) => x.kind)
+      expect((dayPendingItems(TUE)[0] as any).jump, 'its tap goes to the warning\'s own line (D99)').toEqual([`warnline:${view.warnMuteKey(byCode(TUE, 'LONGDAY'))}`])
+      const id = (DAYS[TUE] as any).waves[0].formations[0].aircraft[0].p
+      PEOPLE[id].q = PEOPLE[id].q === 'A' ? 'B' : 'A'
+      validate()
+      return [one, dayPendingItems(TUE).map((x: any) => x.kind).sort()]
+    }
+    const before = await run(false)
+    expect(before).toEqual([['hide'], ['hide', 'warn']])
+    expect(await run(true)).toEqual(before)
+  })
+})

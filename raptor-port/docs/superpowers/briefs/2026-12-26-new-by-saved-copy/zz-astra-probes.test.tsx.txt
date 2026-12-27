@@ -1,0 +1,157 @@
+// @vitest-environment jsdom
+/* Original 45 actions and wants, new observer only. */
+import { describe, it, expect, beforeEach, afterAll } from 'vitest'
+import { useMsqWorld, signInAs, PID } from '../test-support/msq-world'
+import { DAYS } from '../engine/data'
+import { weekDates } from '../engine/editlog'
+import { CURWEEK } from '../engine/waves'
+import { PEOPLE } from '../engine/people'
+import { ensureRowIds } from '../engine/rowids'
+import { afterSchedMutate, writeText, writeSlot } from '../state/store'
+import { globalUndo } from '../undo/timeline'
+import { INPUTS } from '../engine/inputs'
+import { setPage, setBoardDay, VWORK, DPREV, CURPAGE, SBDAY } from '../state/view'
+import { boardMbtn, switchDraft } from './board'
+import { commitNewInput, commitInput, draftOf, removeInput } from './inputedit'
+import { SCHED, markInTimes, dayApproved } from '../engine/publish'
+import { dayDrafts, draftDup, curDraftId } from '../engine/drafts'
+import { schedWriteValue, SCHED_TYPES, commitSetDayApproved, commitUnpublish } from '../state/sched-commit'
+import { setUnitsV2ForTest } from '../engine/unitswitch'
+import { writeSign } from './oilsign'
+import { Book } from './zz-astra-book'
+
+type Any = any // eslint-disable-line @typescript-eslint/no-explicit-any
+const WEEK0 = JSON.stringify(DAYS), V2 = process.env.IDEA_UNITS === 'new'
+beforeEach(() => {
+  setUnitsV2ForTest(V2 ? true : null)
+  DAYS.splice(0, DAYS.length, ...JSON.parse(WEEK0))
+  Object.assign(SCHED, { dayOK: {}, orig: {}, cur: {}, sign: {}, signBind: {}, als: [], pending: {}, changes: {}, added: {}, drafts: {}, curDraft: {} })
+  VWORK.clear(); DPREV.clear()
+})
+useMsqWorld()
+
+const THU = 3, FRI = 4, WK = [0, 1, 2, 3, 4, 5, 6]
+const day = (i = FRI) => weekDates(CURWEEK)[i]!, D = () => DAYS[FRI] as Any
+const settle = async () => { await Promise.resolve(); await Promise.resolve() }
+type Who = 'saber' | 'hunter'
+type Place = 'inputs' | 'week' | number
+let book:Book, OP=0, at:Who|null=null, PLACE:Record<Who, Place>
+const days = (): number[] => (CURPAGE !== 'editsched' ? [] : SBDAY != null ? [+SBDAY] : WK)
+const put = (p: Place) => { if (p === 'inputs') { setPage('inputs'); setBoardDay(null) } else { setPage('editsched'); setBoardDay(p === 'week' ? null : p) } }
+/* one of them is at her own machine: a real sign-in, her own page. The other's page stays as it was on his */
+const sit = (who: Who) => { if (at !== who) { signInAs(who); at = who; put(PLACE[who]) } }
+const go = async (who: Who, p: Place) => { sit(who); PLACE[who] = p; put(p); await settle() }
+const act = async (who: Who, fn: () => unknown, kind: 'do' | 'undo' = 'do') => {
+  sit(who)
+  await fn(); await settle()
+  book.save(who, kind==='undo'?OP:++OP,kind)
+}
+const his = (fn: () => unknown, kind: 'do' | 'undo' = 'do') => act('hunter', fn, kind), hers = (fn: () => unknown, kind: 'do' | 'undo' = 'do') => act('saber', fn, kind)
+const press = (data: Record<string, string>) => { const b = document.createElement('button'); b.className = 'mbtn'; Object.assign(b.dataset, data); document.body.appendChild(b); boardMbtn({ target: b } as Any); b.remove() }
+const MEN = () => Object.keys(PEOPLE).filter(p => !([PID.saber, PID.hunter, PID.ranger] as string[]).includes(p)).slice(0, 3)
+const type = (key: string, v: string) => () => { expect(writeText(key, v), key + ' = ' + v).toBe(true) }
+const seat = (key: string, who: string) => () => { writeSlot(key, who) }
+const intimes = (lines: () => string[]) => () => {
+  const next = lines()
+  schedWriteValue(SCHED_TYPES.text, () => { const w = D().waves[0], was = w.intimes.slice(); w.intimes = next; markInTimes(FRI, 0, was); afterSchedMutate(); return true }, { key: `it:${FRI}.0` })
+}
+const VL = '0600H: FIRST WAVE VL IN TIME + WX/NOTAMS', RU = '0700H: FIRST WAVE RU IN TIME + WX/NOTAMS', HERS = '06:00H: IN TIME + WX/NOTAMS'
+const TO = `ff:${FRI}.0.0.to`
+const m = () => (INPUTS as Any[]).find(x => x.title === 'RANGE BRIEF')
+const file = (d: number) => () => { expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'RANGE BRIEF', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any), start: day(d), end: day(d) } as Any)).toBe(true) }
+const file2 = () => () => { expect(commitNewInput({ ...draftOf({ person: PID.ranger, type: 'Meeting', title: 'RANGE BRIEF', date: 'Jul 16', yr: 2026, allday: false, s: 540, e: 600, remarks: '' } as Any), start: day(THU), end: day(FRI) } as Any)).toBe(true) }
+const save = (patch: object) => () => { expect(commitInput(m(), { ...draftOf(m()), ...patch } as Any, [PID.ranger])).toBe(true) }
+const publish = () => { for (const r of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, r, PID.saber); commitSetDayApproved(FRI, true); expect(dayApproved(FRI)).toBe(true) }
+const twoPlans = () => { draftDup(FRI); afterSchedMutate(); expect(dayDrafts(FRI).length).toBeGreaterThan(1) }
+const pickOther = () => { const t = dayDrafts(FRI).find((p: Any) => p.id !== curDraftId(FRI)); expect(switchDraft(FRI, t.id)).not.toBe(false) }
+
+const board = async () => {
+  signInAs('saber'); at = 'saber'; PLACE = { saber: 'inputs', hunter: FRI }; put(FRI)
+  const jet = () => ({ p: '', w: '', area: '', rmks: '', opts: {} })
+  Object.assign(D(), {
+    waves: [{ label: 'WAVE 1', night: false, intimes: [VL, RU], traffic: [], formations: [{ cs: 'VL', msn: 'SAT', to: '14:40', ld: '15:40', aircraft: [jet()] }, { cs: 'RU', msn: 'ACM', to: '14:40', ld: '15:40', aircraft: [jet()] }] }],
+    dutywaves: [{ label: 'SC DAY', rows: [{ role: 'SDO', id: '', str: '13:00', end: '19:00' }] }], sims: { amt: [], oft: [] }, notes: [],
+    allhands: [{ prog: 'SODB', str: '10:00', end: '11:00', who: '' }],
+    ground: [{ prog: 'OPS BRIEFER / EP SUP', str: '05:00', end: '06:00', who: '' }, { prog: 'ACADEMICS', str: '09:00', end: '10:00', who: '' }], gman: true,
+  })
+  ensureRowIds(DAYS); afterSchedMutate(); await settle()
+}
+const begin = async () => { sit('saber'); put('inputs'); PLACE.saber = 'inputs'; book=new Book(); OP=0 }
+
+import {globalRedo} from '../undo/timeline'
+import {dayOf,Memory} from './zz-idea-model'
+const now=(d=FRI)=> book.news('saber',d).size
+const mark=(d=FRI)=>book.ticket('saber',[d])()
+describe('Adversarial checks outside the 45',()=>{
+  beforeEach(board)
+  it('delayed Mark never clears a later save or rolls a newer mark back',async()=>{
+    await begin(); await his(type(TO,'14:10'))
+    const delayed=book.ticket('saber',[FRI])
+    await his(type(TO,'14:20')); delayed();expect(now()).toBe(1)
+    mark(); delayed();expect(now()).toBe(0)
+    await his(type(TO,'14:10'));expect(now()).toBe(1)
+  })
+  it('identical initial and final time, same final author, different answers',async()=>{
+    await begin();await his(type(TO,'14:10'));await his(type(TO,'14:40'));expect(now()).toBe(0)
+    await hers(type(TO,'14:10'));await his(type(TO,'14:40'));expect(now()).toBe(1)
+  })
+  it('own undo uncovers an overwritten value, redo settles it',async()=>{
+    await begin();await his(type(TO,'14:10'));await hers(type(TO,'14:20'));expect(now()).toBe(0)
+    await hers(()=>expect(globalUndo().ok).toBe(true),'undo');expect(now()).toBe(1)
+    expect(globalRedo().ok).toBe(true);await settle();book.save('saber',OP,'redo');expect(now()).toBe(0)
+  })
+  it('another time box on same line survives, words count separately',async()=>{
+    await begin(); await his(type(TO,'14:10'));await hers(type('ff:4.0.0.ld','16:00')); expect(now()).toBe(1)
+    await his(type('ff:4.0.0.cs','AA'));expect(now()).toBe(2)
+    await hers(type(TO,'14:40'));expect(now()).toBe(1)
+  })
+  it('addition stays one, becomes deletion when touched',async()=>{
+    await begin();await his(file(THU));await hers(save({remarks:'mine'}));expect(now(THU)).toBe(1)
+    await hers(save({ start:day(FRI),end:day(FRI) }));expect([now(THU),now()]).toEqual([0,1])
+    await his(()=>removeInput(m()));expect([now(THU),now()]).toEqual([0,1])
+  })
+  it('move away remains after her onward move. Mark either end',async()=>{
+    file(2)();await settle();await begin()
+    await his(save({remarks:'Bring card'}));await his(save({ start:day(THU),end:day(THU) }))
+    await hers(save({start:day(FRI),end:day(FRI)}))
+    expect([now(2),now(THU),now()]).toEqual([1,0,1])
+    mark(2);expect([now(2),now(THU),now()]).toEqual([0,0,0])
+  })
+  it('mark visible plan, keep other until marked',async()=>{
+    twoPlans();await settle();await begin();await his(type(TO,'14:20'));await his(pickOther)
+    await go('saber',FRI);mark();await hers(pickOther);expect(now()).toBe(1);mark();expect(now()).toBe(0)
+  })
+  it('someone moves away an unseen addition I edited',async()=>{
+    await begin();await his(file(THU));await hers(save({remarks:'mine'}))
+    await his(save({start:day(FRI),end:day(FRI)}))
+    expect([now(THU),now()]).toEqual([1,1])
+  })
+  it('he fills an item, I select the other plan and return, no double count',async()=>{
+    twoPlans();await settle();await begin();await his(()=>press({gradd:'4'}))
+    await go('saber',FRI);await hers(pickOther);await hers(pickOther)
+    await his(type('gr:4.2.prog','DRILL'));expect(now()).toBe(1)
+  })
+  it('selecting a plan does not acknowledge a temporary addition',async()=>{
+    twoPlans();await settle();await begin();await his(()=>press({gradd:'4'}))
+    await go('saber',FRI);await hers(pickOther);await hers(pickOther)
+    await his(()=>press({grdel:'4.2'}));expect(now()).toBe(0)
+  })
+  it('only his switch counts differences between previously known plans',async()=>{
+    twoPlans();await settle();await begin()
+    await go('saber',FRI);await hers(type(TO,'14:10'));await hers(pickOther)
+    expect(now()).toBe(0);await his(pickOther);expect(now()).toBe(1)
+    await his(pickOther);expect(now()).toBe(0)
+  })
+  it('the day-local oracle loses the remark on her own move',async()=>{
+    file(THU)();await settle();m().title='Zz1';await begin()
+    const snap=()=>WK.map(i=>dayOf(i,weekDates(CURWEEK)))
+    // The original oracle recognises Zz fixtures only.
+    const before=snap(), old=new Memory('marked',before)
+    const x=()=>(INPUTS as Any[]).find(r=>r.title==='Zz1')
+    const amend=(patch:object)=>()=>expect(commitInput(x(),{...draftOf(x()),...patch} as Any,[PID.ranger])).toBe(true)
+    await his(amend({remarks:'Bring card'}));const middle=snap();old.others(before,middle)
+    await hers(amend({start:day(FRI),end:day(FRI)}));const end=snap();old.own(middle,end,2,'do')
+    expect(old.news(FRI,end[FRI]!).size).toBe(0);expect(now()).toBe(1)
+  })
+})
+
