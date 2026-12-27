@@ -42,7 +42,7 @@ import { oilRuleValsNow } from '../engine/oil'
 import { RULE_SPEC, ruleFmt, ruleWhoNow } from '../engine/rules'
 import { standsOn } from '../engine/overlay'
 import { rowPlaces, slotVal } from '../engine/slots'
-import type { ELogRow } from '../engine/editlog'
+import type { DayRun, ELogRow } from '../engine/editlog'
 import { isPersonAddr, inputRowIds, placeOf as personPlace } from '../engine/canonical'
 import { rowIdsOfKey } from '../engine/rowids'
 import { iuParts } from '../engine/keys'
@@ -352,6 +352,10 @@ function historyFor(di: number) {
     put(r, placeKey('day', id), before ? '1' : '', after ? '1' : '')
   }
 
+  /* the first and the last day of a line's runs, '' when it has none */
+  const firstDay = (rs: readonly DayRun[]) => rs[0]?.[0] ?? ''
+  const lastDay = (rs: readonly DayRun[]) => rs[rs.length - 1]?.[1] ?? ''
+
   const input = (r: ELogRow) => {
     const id = String(r.iid || '')
     if (!id) return
@@ -377,10 +381,10 @@ function historyFor(di: number) {
         else coverage(r, id, true, false)
       } else if (f === 'dates') {
         coverage(r, id, oldDay, newDay)
-        const start = r.wdate || r.date || ''
-        put(r, placeKey('input', id, 'startDate'), start, r.date || '')
+        const start = firstDay(runs.was) || firstDay(runs.now)
+        put(r, placeKey('input', id, 'startDate'), start, firstDay(runs.now))
         put(r, placeKey('input', id, 'endDate'),
-          r.wend || start, r.end || r.date || '')
+          lastDay(runs.was) || start, lastDay(runs.now))
       } else if (f === 'times') {
         const x = clockParts(a), y = clockParts(b)
         y.forEach((v, i) => put(r, placeKey('time', id, String(i)), x[i]!, v))
@@ -401,7 +405,7 @@ function historyFor(di: number) {
         coverage(r, k, oldDay, newDay)
         if (oldDay && newDay && runs.now.length === 1 && runs.was.length === 1) {
           put(r, placeKey('input', k, 'endDate'),
-            r.wend || r.wdate || '', r.end || r.date || '')
+            lastDay(runs.was), lastDay(runs.now))
         }
       }
     } else if (r.fld === 'deleted' || r.fld === 'back') {
