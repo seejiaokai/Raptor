@@ -317,3 +317,18 @@ Version 4 met its trial (§8, 5: twenty fresh chats) and was stopped by its code
 - `build` writes the slip anew where the word that cleared the plan, or the slip's text, is no longer what stands in it. A pushed order is found on any commit of the last 14 days.
 
 **Known and left besides §9's:** a walker chat given its own new worktree with no branch named is not held to its branch; a cleared walk reads NOT CHECKED while an older chat's program remakes the list of rulings; a ruling fetched since the list was made; a checker told to mend a file, which does it by a shell command.
+
+## 11. Version 7: only what it can see (28 Dec 26, by D4597: an Opus's and an Astra's redesign, blind, the same three rules; the Opus's built by a fresh Opus; it wins over §10, §9 and §8)
+**The cause of what came back:** each time the program worked out what a thing meant (a log's last words, which signs matter, whose branch), and every miss got one more case. Now it asks only what it can see: heard or not, the same letters or not, this folder or not.
+
+- **A checker with a report no guard heard counts as an objection; only its own heard word lifts it.** No log ever clears (§10's `takeIn` is gone). Before a version stands, the logs of every chat's helpers since the file's first order are looked at: one that began as a checker of any version of this file, and has no word kept, or a report or last words the guard did not hear (matched call by call), holds it; so does a torn log. Past 3 seconds in the logs a start is refused, in words that say "once more".
+- **The same means letter for letter:** of a ruling's row, for a part cleared under it; of a quotation, capitals and bold marks aside, never cut just behind a sign before a figure.
+- **A walker works in the folder its order is cleared for.** A start with a folder, a branch or a machine of its own, or by handing a task off, is refused, in words that say what to do.
+- **An archived ruling stands for what took its place,** however often replaced: a plan that names it answers the newest, its whole row read. Each row of a number is looked at by itself.
+- **Mended beside them:** a ruling put back as it was lets its clearance stand again at once; `risky` looks at every plan's slip; a pushed order is found on any commit of the last 14 days that holds it; a plan's own heading is no ruling; a right-aligned list keeps its tenth file.
+
+**What it stops that §10 did not:** a checker stopped or silent holds its order until it reports or the text changes (1 of 63 in his own chats); a chat started by a typed command, with no guard, cannot get a walk cleared (the app's chats can).
+
+**Known and left besides §9's:** a log deleted or unreadable; an unheard objection by a helper that did not begin as a checker; one answer covers both rulings of one number (16 numbers stand for two); a ruling changed after a build's slip, told by `risky`, let through by GitHub (§10); a ruling fetched since the list was made; a checker told to mend a file, which does it by a shell command.
+
+**The last try:** if its code reads stop it at the same places, nobody tries again; he is told, and "force nothing" is recommended.
