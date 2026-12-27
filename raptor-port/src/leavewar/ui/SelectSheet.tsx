@@ -79,7 +79,7 @@ import { refusedBelowZero, refusedNote, type NoteFacts } from './refusedwords'
 import { useKeepBelowStill, useKeepRowStill } from './keepbelow'
 import { SECOND_TAP_MS, tapClock } from './secondtap'
 import { BlockedNote } from './BlockedNote'
-import { sayOilLeft } from './OilLeftNote'
+import { sayOilLeft } from './oilleftsay'
 import { sheetCountAsks } from './sheetask'
 import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDays, weekRefusal, type BlockedFacts, type Refusal } from './blockedwords'
 

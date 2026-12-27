@@ -3512,6 +3512,7 @@ function oilLeftOut(cells: readonly { personId: string; date: string }[]): OilLe
     if (from == null || c.date < from) continue
     const l = out.get(c.personId)
     if (l) l.dates.push(c.date)
+    // eslint-disable-next-line react-doctor/js-index-maps -- once for each deleted person in a drag, never for each cell
     else out.set(c.personId, { personId: c.personId, from, dates: [c.date], callsign: state.people.find(p => p.id === c.personId)?.callsign ?? HIDDEN_IDENTITY?.(c.personId)?.callsign ?? c.personId })
   }
   for (const l of out.values()) l.dates.sort()

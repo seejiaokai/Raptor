@@ -33,7 +33,7 @@ import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDa
 import { filesRefusal, keptByWeek } from './wordskeeper'
 import { SaidNote } from './BlockedNote'
 import { OilAmount } from './OilAmount'
-import { sayOilLeft } from './OilLeftNote'
+import { sayOilLeft } from './oilleftsay'
 import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { RangePicker, type Range } from './RangePicker'
