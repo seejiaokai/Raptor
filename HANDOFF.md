@@ -34,11 +34,15 @@ the later merge keeps both (D78).
 <!-- /now -->
 
 <!-- now:claude/lookback-accounts -->
-### CHAT 621 — 28 DEC 26: the look-back fixes for accounts and shared inputs — started, four drawings first, no app file changed — verify before use
-- **His go for this job is given.** Where it stands, what is next, the files agreed with chats 618, 619 and 620: `raptor-port/docs/superpowers/plans/2026-12-28-lookback-accounts-state.md`. Read it first.
-- **In hand:** the page of four drawings (two bell lines, the Leave War's Delete card, the SXO words on Quals), `raptor-port/docs/mock/2026-12-28-lookback-accounts/`, cleared, and with him: https://claude.ai/artifact/Q123sDmTSjFM6kiHK6sfMm **His answer to it is needed before any build.**
-- **Waits:** `state/perms.ts`, `BidPicker.tsx` and `SelectSheet.tsx` until chat 619 says OIL's last step has landed.
-- **Branch:** `claude/lookback-accounts`, no pull request yet · **Rulings:** none new · **Walk:** none, no app change · **Not checked:** nothing built · **Reads owed:** none · **Model:** Opus 5.6, high
+### CHAT 621, then 623 — THE NIGHT OF 28 DEC 26 (his "/overnight 10", 03:20): the look-back fixes for accounts and shared inputs, no app file changed yet — verify before use
+- **After a compaction:** re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
+- **Chat 621 has compacted (28 Dec, before 03:00), so a fresh chat, 623, runs the night (D4579).** If he has not started it 30 minutes after the list was sent, chat 621 runs it and the morning report says so. Whichever runs: his 10 hours count from 03:20, the last hour for the report. Nothing merges.
+- **Read first, whole:** `raptor-port/docs/superpowers/plans/2026-12-28-lookback-accounts-state.md` (where it stands, the files agreed with chats 619, 620 and 622, the night's jobs in order), then the plan beside it, `2026-12-24-lookback-accounts-fix-plan.md`.
+- **His go for this job is given; the drawings are answered** (D4660 the red Delete, D4661, D4662). The red Delete's own drawing, `raptor-port/docs/mock/2026-12-28-lookback-accounts/red-delete.html`: put to him with the night's list; the Leave War's four posting cards turn red only once he has said yes to it (D3080).
+- **The night's jobs, as recommended (his selection replaces this line):** 1 the question card; 2 the SXO words, the LATE line and test, the two accepted faults' notes; 3 the delete warning; 4 who may delete, the refused filer, the bell lines, the Leave War's cards; 5 the FULL check, sheet and pull request. Recommended: all five, Medium.
+- **Waits:** job 4 for chat 619's word that `state/perms.ts`, `BidPicker.tsx`, `SelectSheet.tsx` and `bidpicker.css` are final on `claude/lookback-notes-569` (pull request 1087); asked 28 Dec 03:22, no answer yet. Then bring that branch in and build on it: it goes live first, this job after it.
+- **Questions waiting for him:** the red Delete's drawing.
+- **Branch:** `claude/lookback-accounts`, no pull request yet · **Rulings:** D4660 to D4662; D4663 to D4669 free · **Walk:** none, no app change · **Not checked:** nothing built · **Reads owed:** none · **Model:** Opus 5.6, high · **Next chat number:** 624
 <!-- /now -->
 <!-- now:claude/live-check-569 -->
 ### CHAT 569 (took over from 518) — the shared live check, and the look-back fixes held (OIL, the published record, accounts) — written 25 Dec 26 — verify before use

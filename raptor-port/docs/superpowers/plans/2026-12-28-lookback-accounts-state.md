@@ -8,7 +8,7 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3. The plan: `2026-12-24-lookback-accounts-f
   Outlaw off, "Outlaw taken off · Ranger" (D4493), and the emptied brief's line, never shown to him before, "Deleted with only Outlaw left in it · Ranger"; 2, "Deleted for ALL AVAIL ·
   Ranger" (D4495); 3, the Leave War's "Delete Static?" card in D4346's look; 4, the SXO words on Quals (R7-5), "the Highlight filters, and the SXO group and Manning counters on the
   Leave War". A fresh Opus reviewed the words (D4345).
-- **With him since 28 Dec 26:** https://claude.ai/artifact/Q123sDmTSjFM6kiHK6sfMm (version 1798398533-ec56, cleared as `P-95d80a2f`): four numbered drawings, each recommended as drawn. His answer is awaited.
+- **With him since 28 Dec 26:** https://claude.ai/artifact/Q123sDmTSjFM6kiHK6sfMm (version 1798398533-ec56, cleared as `P-95d80a2f`): four numbered drawings, each recommended as drawn. Answered: below.
 - **His words so far, 28 Dec 26, to chat 621:** on drawing 3, *"3 the delete button for the rest of the app is it red?"*; told that most of the app's Delete is reddish and the Leave War's posting
   cards are dashed grey by his own choice (D332, D2732, D2744), and asked "Question 3: should Delete on the Leave War's posting cards be red?", A make it red (recommended; the leave and bid
   sheets stay grey; drawn for him before it is built), B keep it dashed grey: *"A"*. Recorded as D4660; the red card is still to be drawn for him.
@@ -16,12 +16,18 @@ For [ASTRA-LOOK-BACK-FAULTS], Part B3. The plan: `2026-12-24-lookback-accounts-f
   Tried in the running app: "sxo" and "sc day" typed back bring the column and its ticks; "SC-DAY" makes a new empty column no rule reads. Put to him as question 5: A (recommended), delete stays
   and near spellings bring the real column back; B, as today; C, no delete for the columns the rules read. **His answers, 28 Dec 26, to chat 621:** *"Q5 B"* (delete stays exactly as today, the name must match),
   then *"the rest as recommended"* (drawings 1, 2 and 4 built as drawn). **All four drawings are answered; only the red Delete card is still to be drawn for him.** Rulings range: D4660 to D4669.
-- **Next, on his answer:** record it (a ruling, or a look-only choice of this job: `record-decisions.md` §The rule), then build what is free, below. A changed drawing is drawn again,
-  its list signed again (`node raptor-port/scripts/ask-gate.mjs hold`) and cleared by a fresh helper before he sees it.
+- **The red Delete's drawing** (D4660): `red-delete.html` beside the four drawings, its pictures `img/*-post-red.png` (part "post" of `shoot.mjs`: the app's own `.abtn.danger`, nothing else changed). A changed page is
+  signed again (`node raptor-port/scripts/ask-gate.mjs hold`) and cleared by a fresh helper before he sees it.
+- **THE NIGHT OF 28 DEC 26, the jobs in order, rough times a guess:** all on this one branch, one builder at a time, checked once at the riskiest tier, FULL.
+  1. The question card, one style (plan §1), without the Leave War's files: 1 h. 2. The SXO words (D4662), the LATE line and test (D4494), R7-3 and R7-4 noted as accepted: 30 min.
+  3. The delete warning (plan §2b): 1½ h. 4. The lock goes, the refused filer, the bell (plan §2a, §2c), and the Leave War's posting cards in the new style: 2½ h, after 619's word.
+  5. The FULL check (plan §7): the roll-call, scenarios by Astra and a fresh Opus, each blind; two fresh Opus walkers in Claude's cloud; two Astra sessions and one fresh Opus reading the code, with
+  the security read (D4341; the multi-squadron build is live, so not its seven seats); fixes, re-walk, the sheet, the pull request: 3 h.
+  **If 619 is not done by about 07:00:** finish and check 1 and 2 alone; 3 goes live only with 4 (plan §6), so it stays built and unchecked, and the morning report says so.
+  **New sentences the build brings** (the refused filer's; the warning with ALL AVAIL): reviewed by a different fresh Opus (D4345), shown to him in the morning as built, his to change.
 - **For the build, from the word review:** the line names only people that scheduler added (D4493); three or more of those at once read "3 people taken off", as the bell does today (both told to him on the page); a scheduler who filed the
   input keeps today's "Deleted", one line, not two; an input of exactly two would read "Deleted for all 2 people" by the agreed pattern, and "both people" reads better: draft it with
   step 4. The plan's §5 is wrong that the Leave War shows "(S)" after a man's CAT: only a test calls that code.
-- **Then build** by the plan's §6. Step 1's card, step 3 and step 6 are free once he has answered. Step 2 and step 4 write `state/perms.ts`: wait.
 - **Agreed with the other chats, 28 Dec 26:** 619 (OIL) goes first on `leavewar/ui/BidPicker.tsx`, `leavewar/ui/SelectSheet.tsx`, `state/perms.ts`, `leavewar/state/store.ts`,
   `leavewar/sync.ts`, `state/person-delete.ts`, `state/plan.ts`, `ui/caldrag.ts`, and will message when its last step has landed; `bidpicker.css` waits with them. 620
   (published record): no overlap. Its R2-5 fix reads the history rows of a man's own part, so the build of `commitInput` must keep them: `inp:<shared id>:people` with `inp:<part id>` pv ['','1'] and him in `sub`, in one step; a delete's pv ['1','']; a Reject's `inp:<part id>:filed` pv ['','r']. Message it first if one must change. 618: the trim is live; its successor, 622, says when the faster checks are, and messages before splitting a test file. Its later
