@@ -268,7 +268,7 @@ it('the save check asks of an OIL award alone, and passes an entry left exactly 
 
 it('the save check reads his delete from the rows as saved and as the same command leaves them, never from memory', () => {
   signInAs('hunter')
-  const p = (PEOPLE as any)[PID.ranger], row = JSON.parse(JSON.stringify(p))
+  const p = (PEOPLE as any)[PID.ranger], row = structuredClone(p)
   const gone = { ...row, deleted: true, deletedFrom: D[1] }
   expect(forged([put(award())]), 'nobody deleted').not.toMatch(/deleted by then/)
   expect(forged([{ store: 'raptor', collection: 'people', id: PID.ranger, op: 'put', before: row, after: gone }, put(award())]), 'deleted by the command that gives it').toMatch(/deleted by then/)

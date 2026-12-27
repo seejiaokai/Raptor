@@ -111,6 +111,10 @@ wide letters; the refusal with one and with two deleted; MAIN and SPARE beside t
 at the grid's foot and in a real window at 125%; nothing left see-through after a press. The host opened four of the deciding pictures. The refusal's row pushes the boxes above it up (34 px desktop, 50 px phone); Give, Days and the window's foot stand.
 
 ## 9. Break tests
+By a fresh Opus that built nothing (chat 623; its report: `docs/handpass/parts/2026-12-28-lookback-oil-breaks.md`). **64 breaks, one a wired line, in `scripts/handpass/breaks/lookback-oil.json`; every one turns a test red.** The first run (GitHub 52160949038) of 66 left
+28 green: 26 were gaps and got a test (`oilholidaycrowd`, `deletedaward`, `dragoildeleted`, `oilleftnote-css`), two decide nothing today and left the list (the day an award would END on, since no door changes a date yet; the hidden name in `oilLeftOut`). The second run (52164801570): 63 of 64, the
+one left being a wrong new test, put right and rerun on his PC with its two neighbours, 3 of 3. No app code and no assertion of an older test changed. **One of ours was hollow:** "an award given before the delete and undone never comes back by Redo" stays green without the Redo check, because a delete by
+hand ends every Redo (D4590); the new midnight test holds it.
 
 ## 10. The reads (D4341: two Astra sessions, one fresh Opus)
 
@@ -118,6 +122,8 @@ at the grid's foot and in a real window at 125%; nothing left see-through after 
 | # | Found by | What | Disposition |
 |---|---|---|---|
 | 1 | GitHub's first full run | the count's safeguard met R1-1's new mark (§13) | the test settled, no app fault |
+| 1b | the break tests | 26 lines of the three fixes that no test watched, the one-day window's part-given grant among them | 26 tests added; no app fault |
+| 1c | the break-test helper | OLDER: one Undo step of someone since deleted is refused each time and every earlier step is out of reach | filed already: `OUTSTANDING.md`, the last seven walks' list of 24 Dec, item 10, part of [UNDO-LIST-MOVES-ON] |
 | 2 | PC walker, seen by the host | OLDER, not this change: on a phone's day board the words "— name —" run into the arrow of APPROVED BY | to the backlog with the closing records |
 | 3 | PC walker, seen by the host | OLDER, not this change: on a phone's day board in OIL Earn "— FCP empty —" and "— RCP empty —" break, a lone dash on a second line | to the backlog with the closing records |
 
