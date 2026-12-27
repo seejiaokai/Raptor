@@ -1146,6 +1146,800 @@
 [16b] ROW Bandit (0): 
 [16b] end
 
+[26d] browser 159.0.8154.112
+[26d] press #luser
+[26d] type "ad" in #luser
+[26d] press #lpass
+[26d] type "…" in #lpass
+[26d] press #loginForm button[type=submit]
+[26d] signed in as ad; badge: SABER · ADMIN
+[26d] press #sqnMenuBtn
+[26d] press #sqnMenu .sqm-row:has-text("149")
+[26d] picked 149; top left reads "149 / TALON"
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[26d] press #eWeek [data-sbday="4"]
+[26d] press 1_item
+[26d] fields: [["ap:4.0.prog",""],["ap:4.0.str",""],["ap:4.0.end",""],["ap:4.0.rmks",""],["ff:4.0.0.cs","HK"],["ff:4.0.0.msn","BFM"],["ff:4.0.0.rl",""],["ff:4.0.0.br",""],["ff:4.0.0.to","09:40"],["ff:4.0.0.ld","11:05"],["fr:4.0.0.0","1B: BFM-3"],["ff:4.0.0.cs","HK"],["ff:4.0.0.msn","BFM"],["ff:4.0.0.rl",""],["ff:4.0.0.br",""],["ff:4.0.0.to","09:40"],["ff:4.0.0.ld","11:05"],["fr:4.0.0.1","2A: BFM-5"],["dl:4.0","1st wave"],["dr:4.0.0.role","SDO"],["dr:4.0.0.str","07:00"],["dr:4.0.0.end","15:00"],["dr:4.0.0.rmks",""]]
+[26d] press #sbBoard [data-bfld="ap:4.0.prog"]
+[26d] type "SAFETY BRIEF" in #sbBoard [data-bfld="ap:4.0.prog"]
+[26d] press #sbBoard [data-bfld="ap:4.0.str"]
+[26d] type "0800" in #sbBoard [data-bfld="ap:4.0.str"]
+[26d] press #sbBoard [data-bfld="ap:4.0.end"]
+[26d] type "0900" in #sbBoard [data-bfld="ap:4.0.end"]
+[26d] press #sbBoard [data-fill="a:4.0.+"]
+[26d] press 1_osprey_on_fri
+[26d] Osprey on the line after box then man: 1
+[26d] choose "Condor" in #schedBoard [data-sign="cur"]
+[26d] cur: Condor
+[26d] choose "Kestrel" in #schedBoard [data-sign="sked"]
+[26d] sked: Kestrel
+[26d] choose "Kestrel" in #schedBoard [data-sign="plan"]
+[26d] plan: Kestrel
+[26d] choose "Kestrel" in #schedBoard [data-sign="appr"]
+[26d] appr: Kestrel
+[26d] press 1_publish
+[26d] after publish: chip ORIG note Friday published and approved
+[26d] press #sbDone
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d] 1-fri-published Edit Schedule: head [Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel] line [SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD]
+[26d] press 1-fri-published_i
+[26d] 1-fri-published i-window: Friday · Jul 17 · 2 / ✕ / ✓ Published — APPROVED / AL VERSIONS COVERING FRIDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 1 / Aircrew tasked / 6 / Leave / downchit / 1 / Free all day / 3 / ISSUES ON THIS DAY / Nothing flagged — this day is clean ✓ / Close
+[26d] press #eWeek [data-sbday="4"]
+[26d] 1-fri-published board top: Calendar / Friday Jul 17 · scheduler board149 / ‹ / Mon 13 / Tue 14 / Wed 15 / Thu 16 / Fri 17 / Sat 18 / Sun 19 / › / Templates / Sort all / ↶ / ↷ / Insights / ✓ / Done / CAT / TYPE / QUALS / ORIG / Live working copy / ▾ / i / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / 
+[26d] press #sbDone
+[26d] press #topnav [data-page="viewsched"]
+[26d] page viewsched
+[26d] 1-fri-published View-only: head [Friday / Jul 17 / ORIG / 2 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / COMMON PROGRAMME] line [SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / WAVE 1]
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d] Fri on 149 / TALON: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 
+[26d] 1-fri-published: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Osprey / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TKS / C / AREA / NORTH · SOUTH / 0940-1105 / ⠿ / D"
+[26d] 1-fri-published: Osprey pucks on Fri 2; "pending" 
+[26d] press #topnav [data-page="leavewar"]
+[26d] page leavewar
+[26d] press [data-testid="month-JUL"]
+[26d] press [data-testid="cell-osp9-2026-07-15"]
+[26d] press [aria-label="More"]
+[26d] press [data-testid="bid-postout"]
+[26d] press [data-testid="po-overseas"]
+[26d] PO: Wed 15 Jul 26 / ▾ / On 15 Jul: archived, account suspended.
+[26d] press 1_posted_out
+[26d] note "null"; day reads "PO"
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press #accFind
+[26d] type " " in #accFind
+[26d] 149 users before: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▾ / OUTGOING · 1 / Osprey / us9 / · Pilot · CAT A / POSTING OUT 15 JUL · OVERSEAS SQN / MEMBER / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press .adm-cat:has-text("Squadrons")
+[26d] 1-squadrons-before: nup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26d] press #sqnMenuBtn
+[26d] press #sqnMenu .sqm-row:has-text("142")
+[26d] picked 142; top left reads "142 / TALON"
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press .adm-cat:has-text("Users")
+[26d] press #accFind
+[26d] type "Osprey" in #accFind
+[26d] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[26d] Osprey's 142 line before: None* View Plan
+[26d] press [aria-label="Access to 142"] [data-line="view"]
+[26d] press #accEdSave
+[26d] GRANT Osprey view of 142: saved; note "Saved"
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press #accFind
+[26d] type "Ranger" in #accFind
+[26d] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[26d] Ranger's 149 line before: None* View Plan
+[26d] press [aria-label="Access to 149"] [data-line="view"]
+[26d] press #accEdSave
+[26d] GRANT Ranger view of 149: saved; note "Saved"
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d] press #eWeek [data-sbday="4"]
+[26d] press #sbBoard [data-bfld="dn:4.0"]
+[26d] press #schedBoard .verchip, #sbBoard
+[26d] Fri first OVERALL NOTES line on the board: ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[26d] press #sbDone
+[26d] NOTE Fri "one" on 142 / TALON
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press #accFind
+[26d] type " " in #accFind
+[26d] #accOtherHead exists: "▾ / FROM OTHER SQUADRONS · 1"
+[26d] [data-testid="acc-others"] [aria-expanded] exists: "▾ / FROM OTHER SQUADRONS · 1"
+[26d]    scrolled by wheel (6) to reach locator('[data-testid="acc-folds"] button[aria-expanded]:has-text("149")').filter({ visible: true }).first()
+[26d] press 2_heading_149
+[26d] 142 users before: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 61 / SIGN-IN / ROSTER / Ace / no sign-in · Pilot · CAT A / Anvil / no sign-in · Pilot · CAT IP / Basher / no sign-in · WSO · CAT IW / Blade / no sign-in · Pilot · CAT IP / Bolt / no sign-in · Pilot · CAT C / Cinch / no sign-in · Pilot · CAT IP / Cinder / no sign-in · WSO · CAT B / Cobra / no sign-in · Pilot · CAT IP / Comet / no sign-in · Pilot · CAT IP / Cotter / no sign-in · Personnel / Cutter / no sign-in · WSO · CAT C / Dash / no sign-in · WSO · CAT C / Diesel / no sign-in · Pilot · CAT D / Drifter / no sign-in · Pilot · CAT A / Echo / no sign-in · WSO · CAT IW / Fable / no sign-in · WSO · CAT C / Forge / no sign-in · Pilot · CAT IP / Gambit / no sign-in · Pilot · CAT C / Ghost / no sign-in · WSO · CAT C / Grit / no sign-in · WSO · CAT C / Havoc / no sign-in · Pilot · CAT IP / Hex / hex / · WSO · CAT C / MEMBER / Hunter / ad2 / · Pilot · CAT IP / ADMIN / Jester / no sign-in · Pilot · CAT B / Kraken / no sign-in · Pilot · CAT D / Ledger / no sign-in · WSO · CAT IW / Marlin / no sign-in · WSO · CAT A / Nomad / no sign-in · Pilot · CAT C / Otter / no sign-in · WSO · CAT D / Outlaw / outlaw / · Pilot · CAT C / MEMBER / Piston / no sign-in · Pilot · CAT IP / Pixel / no sign-in · WSO · CAT D / Quill / no sign-in · WSO · CAT IW / Ranger / us / · Pilot · CAT IP / MEMBER / Ratchet / no si
+[26d] clock Tue Jul 14 2026 23:59:00
+[26d] clock Wed Jul 15 2026 00:00:10
+[26d] 142 users after: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 61 / SIGN-IN / ROSTER / Ace / no sign-in · Pilot · CAT A / Anvil / no sign-in · Pilot · CAT IP / Basher / no sign-in · WSO · CAT IW / Blade / no sign-in · Pilot · CAT IP / Bolt / no sign-in · Pilot · CAT C / Cinch / no sign-in · Pilot · CAT IP / Cinder / no sign-in · WSO · CAT B / Cobra / no sign-in · Pilot · CAT IP / Comet / no sign-in · Pilot · CAT IP / Cotter / no sign-in · Personnel / Cutter / no sign-in · WSO · CAT C / Dash / no sign-in · WSO · CAT C / Diesel / no sign-in · Pilot · CAT D / Drifter / no sign-in · Pilot · CAT A / Echo / no sign-in · WSO · CAT IW / Fable / no sign-in · WSO · CAT C / Forge / no sign-in · Pilot · CAT IP / Gambit / no sign-in · Pilot · CAT C / Ghost / no sign-in · WSO · CAT C / Grit / no sign-in · WSO · CAT C / Havoc / no sign-in · Pilot · CAT IP / Hex / hex / · WSO · CAT C / MEMBER / Hunter / ad2 / · Pilot · CAT IP / ADMIN / Jester / no sign-in · Pilot · CAT B / Kraken / no sign-in · Pilot · CAT D / Ledger / no sign-in · WSO · CAT IW / Marlin / no sign-in · WSO · CAT A / Nomad / no sign-in · Pilot · CAT C / Otter / no sign-in · WSO · CAT D / Outlaw / outlaw / · Pilot · CAT C / MEMBER / Piston / no sign-in · Pilot · CAT IP / Pixel / no sign-in · WSO · CAT D / Quill / no sign-in · WSO · CAT IW / Ranger / us / · Pilot · CAT IP / MEMBER / Ratchet / no si
+[26d] note standing: "null"
+[26d] REST undo [2-rest]: live "Undo — a day note"
+[26d] PRESS undo [2-undo1] on 142 / TALON: note = "Undid: a day note"
+[26d] REST undo [2-rest2]: live "Undo — View of 149 given · Ranger"
+[26d] PRESS undo [2-undo2] on 142 / TALON: note = "Undid: View of 149 given · Ranger" (before: "Undid: a day note")
+[26d] REST undo: live "Undo — View of 142 given · Osprey"
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press #accFind
+[26d] type "Ranger" in #accFind
+[26d] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[26d] READ Ranger's 149 line: None* View Plan
+[26d] press #accEdCancel
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press .adm-cat:has-text("Squadrons")
+[26d] 3-squadrons-after: anup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 9 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26d] press #sqnMenuBtn
+[26d] press #sqnMenu .sqm-row:has-text("149")
+[26d] picked 149; top left reads "149 / TALON"
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press .adm-cat:has-text("Users")
+[26d] press #accFind
+[26d] type " " in #accFind
+[26d] 149 users after: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▸ Archived · 1 / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26d] press #topnav [data-page="leavewar"]
+[26d] page leavewar
+[26d] press [data-testid="month-JUL"]
+[26d] Osprey row on Leave War: true 15 Jul "PO"
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d] 3-fri-149 Edit Schedule: head [Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKCondor] line [SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD]
+[26d] press 3-fri-149_i
+[26d] 3-fri-149 i-window: Friday · Jul 17 · 2 / ✕ / ✓ Published — APPROVED / 1 unpublished edit / AL VERSIONS COVERING FRIDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 1 / Aircrew tasked / 6 / Leave / downchit / 1 / Free all day / 3 / ISSUES ON THIS DAY / Nothing flagged — this day is clean ✓ / Close
+[26d] press #eWeek [data-sbday="4"]
+[26d] 3-fri-149 board top: Calendar / Friday Jul 17 · scheduler board149 / ‹ / Mon 13 / Tue 14 / Wed 15 / Thu 16 / Fri 17 / Sat 18 / Sun 19 / › / Templates / Sort all / ↶ / ↷ / Insights / ✓ / Done / CAT / TYPE / QUALS / ORIG / Live working copy / ▾ / i / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / ORIG / AL1 WAITING / To sign / SIGN-OFF / CUR CK / — name — / — name — 
+[26d] press #sbDone
+[26d] press #topnav [data-page="viewsched"]
+[26d] page viewsched
+[26d] 3-fri-149 View-only: head [Friday / Jul 17 / ORIG / 2 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / COMMON PROGRAMME] line [SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / WAVE 1]
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d] Fri on 149 / TALON: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 
+[26d] 3-fri-149: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / ORIG / AL1 WAITING / To sign / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TK"
+[26d] 3-fri-149: Osprey pucks on Fri 1; "pending" 
+[26d] press 3_history
+[26d] press 3_history_everything
+[26d] window (Everything): ⠿ / Changes · week of 13/7 / 11 entries this week / ✕ / All changes 11 / To go out 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Wed · Leave War · Osprey / Saber · 14/7 23:30 / posting out 15 Jul · Overseas Sqn / ▾ / Fri · The day · 6 / 23:30 / Published — the Original / Saber · 14/7 23:30 / Signed · APPROVED BY · Kestrel / Saber · 14/7 23:30 / Signed · PLANNED BY · Kestrel / Saber · 14/7 23:30 / Signed · SKED CK · Kestrel / Saber · 14/7 23:30 / Signed · CUR CK · Condor / Saber · 14/7 23:30 / Programme item added / Saber · 14/7 23:30 / ▾ / Fri · Programme · SAFETY BRIEF · 4 / 23:30 / Osprey put on / Saber · 14/7 23:30 / End— → 09:00 / Saber · 14/7 23:30 / Start— → 08:00 / Saber · 14/7 23:30 / Item— → SAFETY BRIEF / Saber · 14/7 23:30 / Tap a change to go to it — the window stays open.
+[26d] press 3_to_go_out
+[26d] Changes window: ⠿ / Changes · week of 13/7 / 11 entries this week / ✕ / All changes 11 / To go out 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Friday 1 waiting to go out as AL1
+[26d] press #logout
+[26d] signed out
+[26d] press #luser
+[26d] type "ad9" in #luser
+[26d] press #lpass
+[26d] type "…" in #lpass
+[26d] press #loginForm button[type=submit]
+[26d] signed in as ad9; badge: KESTREL · ADMIN
+[26d] press 4-kestrel
+[26d] BELL 4-kestrel: OspreyWed 15 Jul / Posted out · archived, account suspended / now / Mark all read
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[26d] 4-kestrel-fri Edit Schedule: head [Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKCondor] line [SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD]
+[26d]    scrolled by wheel (1) to reach #eWeek button.dinfobtn[data-dayinfo="4"]
+[26d] press 4-kestrel-fri_i
+[26d] 4-kestrel-fri i-window: Friday · Jul 17 · 2 / ✕ / ✓ Published — APPROVED / 1 unpublished edit / AL VERSIONS COVERING FRIDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 1 / Aircrew tasked / 6 / Leave / downchit / 1 / Free all day / 3 / ISSUES ON THIS DAY / Nothing flagged — this day is clean ✓ / Close
+[26d] press #eWeek [data-sbday="4"]
+[26d] 4-kestrel-fri board top: Calendar / Friday Jul 17 · scheduler board149 / ‹ / Mon 13 / Tue 14 / Wed 15 / Thu 16 / Fri 17 / Sat 18 / Sun 19 / › / Templates / Sort all / ↶ / ↷ / Insights / ✓ / Done / CAT / TYPE / QUALS / ORIG / Live working copy / ▾ / i / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / ORIG / AL1 WAITING / To sign / SIGN-OFF / CUR CK / — name — / — name — 
+[26d] press #sbDone
+[26d] press #topnav [data-page="viewsched"]
+[26d] page viewsched
+[26d] 4-kestrel-fri View-only: head [Friday / Jul 17 / ORIG / 2 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / COMMON PROGRAMME] line [SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / WAVE 1]
+[26d] press #topnav [data-page="editsched"]
+[26d] page editsched
+[26d] Fri on null: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 
+[26d] 4-kestrel-fri: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / 1 pending / Publish AL1 / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / ORIG / AL1 WAITING / To sign / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / Osprey / A / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TK"
+[26d] 4-kestrel-fri: Osprey pucks on Fri 1; "pending" 
+[26d] press #logout
+[26d] signed out
+[26d] press #luser
+[26d] type "ad2" in #luser
+[26d] press #lpass
+[26d] type "…" in #lpass
+[26d] press #loginForm button[type=submit]
+[26d] signed in as ad2; badge: HUNTER · ADMIN
+[26d] press 4-hunter
+[26d] BELL 4-hunter: Nothing new
+[26d] press #logout
+[26d] signed out
+[26d] press #luser
+[26d] type "us9" in #luser
+[26d] press #lpass
+[26d] type "…" in #lpass
+[26d] press #loginForm button[type=submit]
+[26d] signed in as us9; badge: null
+[26d] Osprey meets: TALON / Your access is suspended / Signed in as us9 / Ask an admin to enable it when you’re back. / Sign out
+[26d] press #accOut, #logout
+[26d] RELOADED
+[26d] press #luser
+[26d] type "ad" in #luser
+[26d] press #lpass
+[26d] type "…" in #lpass
+[26d] press #loginForm button[type=submit]
+[26d] signed in as ad; badge: SABER · ADMIN
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press .adm-cat:has-text("Squadrons")
+[26d] reload-squadrons: anup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 9 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26d] press #sqnMenuBtn
+[26d] press #sqnMenu .sqm-row:has-text("149")
+[26d] picked 149; top left reads "149 / TALON"
+[26d] press #topnav [data-page="admin"]
+[26d] page admin
+[26d] press .adm-cat:has-text("Users")
+[26d] press #accFind
+[26d] type " " in #accFind
+[26d] 149 users reload: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▸ Archived · 1 / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26d] press #logout
+[26d] signed out
+[26d] press #luser
+[26d] type "ad9" in #luser
+[26d] press #lpass
+[26d] type "…" in #lpass
+[26d] press #loginForm button[type=submit]
+[26d] signed in as ad9; badge: KESTREL · ADMIN
+[26d] press reload-kestrel
+[26d] BELL reload-kestrel: OspreyWed 15 Jul / Posted out · archived, account suspended / 1 min / Mark all read
+[26d] end
+
+[26e] browser 159.0.8154.112
+[26e] press #luser
+[26e] type "ad" in #luser
+[26e] press #lpass
+[26e] type "…" in #lpass
+[26e] press #loginForm button[type=submit]
+[26e] signed in as ad; badge: SABER · ADMIN
+[26e] press #sqnMenuBtn
+[26e] press #sqnMenu .sqm-row:has-text("149")
+[26e] picked 149; top left reads "149 / TALON"
+[26e] press #topnav [data-page="editsched"]
+[26e] page editsched
+[26e]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[26e] press #eWeek [data-sbday="4"]
+[26e] press #sbBoard [data-padd="4"]
+[26e] press #sbBoard [data-bfld="ap:4.0.prog"]
+[26e] type "SAFETY BRIEF" in #sbBoard [data-bfld="ap:4.0.prog"]
+[26e] press #sbBoard [data-bfld="ap:4.0.str"]
+[26e] type "0800" in #sbBoard [data-bfld="ap:4.0.str"]
+[26e] press #sbBoard [data-bfld="ap:4.0.end"]
+[26e] type "0900" in #sbBoard [data-bfld="ap:4.0.end"]
+[26e] press #sbBoard [data-fill="a:4.0.+"]
+[26e] press osprey_on_fri
+[26e] choose "Condor" in #schedBoard [data-sign="cur"]
+[26e] choose "Kestrel" in #schedBoard [data-sign="sked"]
+[26e] choose "Kestrel" in #schedBoard [data-sign="plan"]
+[26e] choose "Kestrel" in #schedBoard [data-sign="appr"]
+[26e] press publish
+[26e] press #sbDone
+[26e] press #topnav [data-page="leavewar"]
+[26e] page leavewar
+[26e] press [data-testid="month-JUL"]
+[26e] press [data-testid="cell-osp9-2026-07-15"]
+[26e] press [aria-label="More"]
+[26e] press [data-testid="bid-postout"]
+[26e] press [data-testid="po-overseas"]
+[26e] press posted_out
+[26e] press #sqnMenuBtn
+[26e] press #sqnMenu .sqm-row:has-text("142")
+[26e] picked 142; top left reads "142 / TALON"
+[26e] press #topnav [data-page="editsched"]
+[26e] page editsched
+[26e] Wed Jul 15 2026 00:00:08
+[26e] press 142-changes
+[26e] 142 Changes window: ⠿ / Changes · week of 13/7 / 0 entries this week / ✕ / All changes 0 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / No changes this week yet.
+[26e] press #sqnMenuBtn
+[26e] press #sqnMenu .sqm-row:has-text("149")
+[26e] picked 149; top left reads "149 / TALON"
+[26e] press #topnav [data-page="editsched"]
+[26e] page editsched
+[26e] press #histBtn
+[26e] press .chgwin .win-tab:has-text("To go out")
+[26e] press friday-line
+[26e] Fri waiting line: ⠿ / Changes · Friday 17/7 / Published · 1 change waiting to go out as AL1 / ✕ / All changes 10 / To go out · AL1 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Waiting to go out as / AL1 / · 1 change / Osprey / Saber / 14/7 23:50 / Posted out
+[26e] titles: ["This change has no place of its own on the schedule to go to"]
+[26e] press .chgwin .win-tab:has-text("All changes")
+[26e] press .chgwin .cw-view .fchip:has-text("Everything")
+[26e] All changes: ⠿ / Changes · Friday 17/7 / Published · 1 change waiting to go out as AL1 / ✕ / All changes 10 / To go out · AL1 1 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / ▾ / The day · 6 / 23:50 / Published — the Original / Saber · 14/7 23:50 / Signed · APPROVED BY · Kestrel / Saber · 14/7 23:50 / Signed · PLANNED BY · Kestrel / Saber · 14/7 23:50 / Signed · SKED CK · Kestrel / Saber · 14/7 23:50 / Signed · CUR CK · Condor / Saber · 14/7 23:50 / Programme item added / Saber · 14/7 23:50 / ▾ / Programme · SAFETY BRIEF · 4 / 23:50 / Osprey put on / Saber · 14/7 23:50 / End— → 09:00 / Saber · 14/7 23:50 / Start— → 08:00 / Saber · 14/7 23:50 / I
+[26e] end
+
+[26] browser 159.0.8154.112
+[26] press #luser
+[26] type "ad" in #luser
+[26] press #lpass
+[26] type "…" in #lpass
+[26] press #loginForm button[type=submit]
+[26] signed in as ad; badge: SABER · ADMIN
+[26] press #sqnMenuBtn
+[26] press #sqnMenu .sqm-row:has-text("149")
+[26] picked 149; top left reads "149 / TALON"
+[26] press #topnav [data-page="editsched"]
+[26] page editsched
+[26]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[26] press #eWeek [data-sbday="4"]
+[26] press 1_item
+[26] fields: [["ap:4.0.prog",""],["ap:4.0.str",""],["ap:4.0.end",""],["ap:4.0.rmks",""],["ff:4.0.0.cs","HK"],["ff:4.0.0.msn","BFM"],["ff:4.0.0.rl",""],["ff:4.0.0.br",""],["ff:4.0.0.to","09:40"],["ff:4.0.0.ld","11:05"],["fr:4.0.0.0","1B: BFM-3"],["ff:4.0.0.cs","HK"],["ff:4.0.0.msn","BFM"],["ff:4.0.0.rl",""],["ff:4.0.0.br",""],["ff:4.0.0.to","09:40"],["ff:4.0.0.ld","11:05"],["fr:4.0.0.1","2A: BFM-5"],["dl:4.0","1st wave"],["dr:4.0.0.role","SDO"],["dr:4.0.0.str","07:00"],["dr:4.0.0.end","15:00"],["dr:4.0.0.rmks",""]]
+[26] press #sbBoard [data-bfld="ap:4.0.prog"]
+[26] type "SAFETY BRIEF" in #sbBoard [data-bfld="ap:4.0.prog"]
+[26] press #sbBoard [data-bfld="ap:4.0.str"]
+[26] type "0800" in #sbBoard [data-bfld="ap:4.0.str"]
+[26] press #sbBoard [data-bfld="ap:4.0.end"]
+[26] type "0900" in #sbBoard [data-bfld="ap:4.0.end"]
+[26] press #sbBoard [data-fill="a:4.0.+"]
+[26] press 1_osprey_on_fri
+[26] choose "Condor" in #schedBoard [data-sign="cur"]
+[26] cur: Condor
+[26] choose "Kestrel" in #schedBoard [data-sign="sked"]
+[26] sked: Kestrel
+[26] choose "Kestrel" in #schedBoard [data-sign="plan"]
+[26] plan: Kestrel
+[26] choose "Kestrel" in #schedBoard [data-sign="appr"]
+[26] appr: Kestrel
+[26] press 1_publish
+[26] after publish: chip ORIG note Friday published and approved
+[26] press #sbDone
+[26] press #topnav [data-page="editsched"]
+[26] page editsched
+[26] Fri on 149 / TALON: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / +
+[26] 1-fri-published: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Osprey / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TKS / C / AREA / NORTH · SOUTH / 0940-1105 / ⠿ / DUTIES / NAME "
+[26] 1-fri-published: Osprey pucks on Fri 2; "pending" 
+[26] press #topnav [data-page="leavewar"]
+[26] page leavewar
+[26] press [data-testid="month-JUL"]
+[26] press [data-testid="cell-osp9-2026-07-15"]
+[26] press [aria-label="More"]
+[26] press [data-testid="bid-postout"]
+[26] press [data-testid="po-overseas"]
+[26] PO: Wed 15 Jul 26 / ▾ / On 15 Jul: archived, account suspended.
+[26] press 1_posted_out
+[26] note "null"; day reads "PO"
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press #accFind
+[26] type " " in #accFind
+[26] 149 users before: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▾ / OUTGOING · 1 / Osprey / us9 / · Pilot · CAT A / POSTING OUT 15 JUL · OVERSEAS SQN / MEMBER / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press .adm-cat:has-text("Squadrons")
+[26] 1-squadrons-before: nup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26] press #sqnMenuBtn
+[26] press #sqnMenu .sqm-row:has-text("142")
+[26] picked 142; top left reads "142 / TALON"
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press .adm-cat:has-text("Users")
+[26] press #accFind
+[26] type "Osprey" in #accFind
+[26] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[26] Osprey's 142 line before: None* View Plan
+[26] press [aria-label="Access to 142"] [data-line="view"]
+[26] press #accEdSave
+[26] GRANT Osprey view of 142: saved; note "Saved"
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press #accFind
+[26] type "Ranger" in #accFind
+[26] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[26] Ranger's 149 line before: None* View Plan
+[26] press [aria-label="Access to 149"] [data-line="view"]
+[26] press #accEdSave
+[26] GRANT Ranger view of 149: saved; note "Saved"
+[26] press #topnav [data-page="editsched"]
+[26] page editsched
+[26] press #eWeek [data-sbday="4"]
+[26] press #sbBoard [data-bfld="dn:4.0"]
+[26] press #schedBoard .verchip, #sbBoard
+[26] Fri first OVERALL NOTES line on the board: ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[26] press #sbDone
+[26] NOTE Fri "one" on 142 / TALON
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press #accFind
+[26] type " " in #accFind
+[26] #accOtherHead exists: "▾ / FROM OTHER SQUADRONS · 1"
+[26] [data-testid="acc-others"] [aria-expanded] exists: "▾ / FROM OTHER SQUADRONS · 1"
+[26]    scrolled by wheel (6) to reach locator('[data-testid="acc-folds"] button[aria-expanded]:has-text("149")').filter({ visible: true }).first()
+[26] press 2_heading_149
+[26] 142 users before: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 61 / SIGN-IN / ROSTER / Ace / no sign-in · Pilot · CAT A / Anvil / no sign-in · Pilot · CAT IP / Basher / no sign-in · WSO · CAT IW / Blade / no sign-in · Pilot · CAT IP / Bolt / no sign-in · Pilot · CAT C / Cinch / no sign-in · Pilot · CAT IP / Cinder / no sign-in · WSO · CAT B / Cobra / no sign-in · Pilot · CAT IP / Comet / no sign-in · Pilot · CAT IP / Cotter / no sign-in · Personnel / Cutter / no sign-in · WSO · CAT C / Dash / no sign-in · WSO · CAT C / Diesel / no sign-in · Pilot · CAT D / Drifter / no sign-in · Pilot · CAT A / Echo / no sign-in · WSO · CAT IW / Fable / no sign-in · WSO · CAT C / Forge / no sign-in · Pilot · CAT IP / Gambit / no sign-in · Pilot · CAT C / Ghost / no sign-in · WSO · CAT C / Grit / no sign-in · WSO · CAT C / Havoc / no sign-in · Pilot · CAT IP / Hex / hex / · WSO · CAT C / MEMBER / Hunter / ad2 / · Pilot · CAT IP / ADMIN / Jester / no sign-in · Pilot · CAT B / Kraken / no sign-in · Pilot · CAT D / Ledger / no sign-in · WSO · CAT IW / Marlin / no sign-in · WSO · CAT A / Nomad / no sign-in · Pilot · CAT C / Otter / no sign-in · WSO · CAT D / Outlaw / outlaw / · Pilot · CAT C / MEMBER / Piston / no sign-in · Pilot · CAT IP / Pixel / no sign-in · WSO · CAT D / Quill / no sign-in · WSO · CAT IW / Ranger / us / · Pilot · CAT IP / MEMBER / Ratchet / no si
+[26] clock Tue Jul 14 2026 23:59:00
+[26] clock Wed Jul 15 2026 00:00:10
+[26] 142 users after: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 61 / SIGN-IN / ROSTER / Ace / no sign-in · Pilot · CAT A / Anvil / no sign-in · Pilot · CAT IP / Basher / no sign-in · WSO · CAT IW / Blade / no sign-in · Pilot · CAT IP / Bolt / no sign-in · Pilot · CAT C / Cinch / no sign-in · Pilot · CAT IP / Cinder / no sign-in · WSO · CAT B / Cobra / no sign-in · Pilot · CAT IP / Comet / no sign-in · Pilot · CAT IP / Cotter / no sign-in · Personnel / Cutter / no sign-in · WSO · CAT C / Dash / no sign-in · WSO · CAT C / Diesel / no sign-in · Pilot · CAT D / Drifter / no sign-in · Pilot · CAT A / Echo / no sign-in · WSO · CAT IW / Fable / no sign-in · WSO · CAT C / Forge / no sign-in · Pilot · CAT IP / Gambit / no sign-in · Pilot · CAT C / Ghost / no sign-in · WSO · CAT C / Grit / no sign-in · WSO · CAT C / Havoc / no sign-in · Pilot · CAT IP / Hex / hex / · WSO · CAT C / MEMBER / Hunter / ad2 / · Pilot · CAT IP / ADMIN / Jester / no sign-in · Pilot · CAT B / Kraken / no sign-in · Pilot · CAT D / Ledger / no sign-in · WSO · CAT IW / Marlin / no sign-in · WSO · CAT A / Nomad / no sign-in · Pilot · CAT C / Otter / no sign-in · WSO · CAT D / Outlaw / outlaw / · Pilot · CAT C / MEMBER / Piston / no sign-in · Pilot · CAT IP / Pixel / no sign-in · WSO · CAT D / Quill / no sign-in · WSO · CAT IW / Ranger / us / · Pilot · CAT IP / MEMBER / Ratchet / no si
+[26] note standing: "null"
+[26] REST undo [2-rest]: live "Undo — a day note"
+[26] PRESS undo [2-undo1] on 142 / TALON: note = "Undid: a day note"
+[26] REST undo [2-rest2]: live "Undo — View of 149 given · Ranger"
+[26] PRESS undo [2-undo2] on 142 / TALON: note = "Undid: View of 149 given · Ranger" (before: "Undid: a day note")
+[26] REST undo: live "Undo — View of 142 given · Osprey"
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press #accFind
+[26] type "Ranger" in #accFind
+[26] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[26] READ Ranger's 149 line: None* View Plan
+[26] press #accEdCancel
+[26] press #topnav [data-page="editsched"]
+[26] page editsched
+[26] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press .adm-cat:has-text("Squadrons")
+[26] 3-squadrons-after: anup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 9 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26] press #sqnMenuBtn
+[26] press #sqnMenu .sqm-row:has-text("149")
+[26] picked 149; top left reads "149 / TALON"
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press .adm-cat:has-text("Users")
+[26] press #accFind
+[26] type " " in #accFind
+[26] 149 users after: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▸ Archived · 1 / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26] press #topnav [data-page="leavewar"]
+[26] page leavewar
+[26] press [data-testid="month-JUL"]
+[26] Osprey row on Leave War: true 15 Jul "PO"
+[26] press #topnav [data-page="editsched"]
+[26] page editsched
+[26] Fri on 149 / TALON: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / +
+[26] 3-fri-149: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TKS / C / AREA / NORTH · SOUTH / 0940-1105 / ⠿ / DUTIES / NAME / START /"
+[26] 3-fri-149: Osprey pucks on Fri 0; "pending" 
+[26] press 3_history
+[26] press 3_history_everything
+[26] Changes window: ⠿ / Changes · week of 13/7 / 10 entries this week / ✕ / All changes 10 / To go out 0 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Wed · Leave War · Osprey / Saber · 14/7 23:30 / posting out 15 Jul · Overseas Sqn / ▾ / Fri · The day · 6 / 23:30 / Published — the Original / Saber · 14/7 23:30 / Signed · APPROVED BY · Kestrel / Saber · 14/7 23:30 / Signed · PLANNED BY · Kestrel / Saber · 14/7 23:30 / Signed · SKED CK · Kestrel / Saber · 14/7 23:30 / Signed · CUR CK · Condor / Saber · 14/7 23:30 / Programme item added / Saber · 14/7 23:30 / ▾ / Fri · Programme · SAFETY BRIEF · 3 / 23:30 / End— → 09:00 / Saber · 14/7 23:30 / Start— → 08:00 / Saber · 14/7 23:30 / Item— → SAFETY BRIEF / Saber · 14/7 23:30 / Tap a change to go to it — the window stays open.
+[26] press #logout
+[26] signed out
+[26] press #luser
+[26] type "ad9" in #luser
+[26] press #lpass
+[26] type "…" in #lpass
+[26] press #loginForm button[type=submit]
+[26] signed in as ad9; badge: KESTREL · ADMIN
+[26] press 4-kestrel
+[26] BELL 4-kestrel: OspreyWed 15 Jul / Posted out · archived, account suspended / now / Mark all read
+[26] press #topnav [data-page="editsched"]
+[26] page editsched
+[26]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[26] Fri on null: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / +
+[26] 4-kestrel-fri: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TKS / C / AREA / NORTH · SOUTH / 0940-1105 / ⠿ / DUTIES / NAME / START /"
+[26] 4-kestrel-fri: Osprey pucks on Fri 0; "pending" 
+[26] press #logout
+[26] signed out
+[26] press #luser
+[26] type "ad2" in #luser
+[26] press #lpass
+[26] type "…" in #lpass
+[26] press #loginForm button[type=submit]
+[26] signed in as ad2; badge: HUNTER · ADMIN
+[26] press 4-hunter
+[26] BELL 4-hunter: Nothing new
+[26] press #logout
+[26] signed out
+[26] press #luser
+[26] type "us9" in #luser
+[26] press #lpass
+[26] type "…" in #lpass
+[26] press #loginForm button[type=submit]
+[26] signed in as us9; badge: null
+[26] Osprey meets: TALON / Your access is suspended / Signed in as us9 / Ask an admin to enable it when you’re back. / Sign out
+[26] press #accOut, #logout
+[26] RELOADED
+[26] press #luser
+[26] type "ad" in #luser
+[26] press #lpass
+[26] type "…" in #lpass
+[26] press #loginForm button[type=submit]
+[26] signed in as ad; badge: SABER · ADMIN
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press .adm-cat:has-text("Squadrons")
+[26] reload-squadrons: anup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 9 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26] press #sqnMenuBtn
+[26] press #sqnMenu .sqm-row:has-text("149")
+[26] picked 149; top left reads "149 / TALON"
+[26] press #topnav [data-page="admin"]
+[26] page admin
+[26] press .adm-cat:has-text("Users")
+[26] press #accFind
+[26] type " " in #accFind
+[26] 149 users reload: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▸ Archived · 1 / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26] press #logout
+[26] signed out
+[26] press #luser
+[26] type "ad9" in #luser
+[26] press #lpass
+[26] type "…" in #lpass
+[26] press #loginForm button[type=submit]
+[26] signed in as ad9; badge: KESTREL · ADMIN
+[26] press reload-kestrel
+[26] BELL reload-kestrel: OspreyWed 15 Jul / Posted out · archived, account suspended / now / Mark all read
+[26] end
+
+[26b] browser 159.0.8154.112
+[26b] press #luser
+[26b] type "ad" in #luser
+[26b] press #lpass
+[26b] type "…" in #lpass
+[26b] press #loginForm button[type=submit]
+[26b] signed in as ad; badge: SABER · ADMIN
+[26b] press #sqnMenuBtn
+[26b] press #sqnMenu .sqm-row:has-text("149")
+[26b] picked 149; top left reads "149 / TALON"
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[26b] press #eWeek [data-sbday="4"]
+[26b] press 1_item
+[26b] fields: [["ap:4.0.prog",""],["ap:4.0.str",""],["ap:4.0.end",""],["ap:4.0.rmks",""],["ff:4.0.0.cs","HK"],["ff:4.0.0.msn","BFM"],["ff:4.0.0.rl",""],["ff:4.0.0.br",""],["ff:4.0.0.to","09:40"],["ff:4.0.0.ld","11:05"],["fr:4.0.0.0","1B: BFM-3"],["ff:4.0.0.cs","HK"],["ff:4.0.0.msn","BFM"],["ff:4.0.0.rl",""],["ff:4.0.0.br",""],["ff:4.0.0.to","09:40"],["ff:4.0.0.ld","11:05"],["fr:4.0.0.1","2A: BFM-5"],["dl:4.0","1st wave"],["dr:4.0.0.role","SDO"],["dr:4.0.0.str","07:00"],["dr:4.0.0.end","15:00"],["dr:4.0.0.rmks",""]]
+[26b] press #sbBoard [data-bfld="ap:4.0.prog"]
+[26b] type "SAFETY BRIEF" in #sbBoard [data-bfld="ap:4.0.prog"]
+[26b] press #sbBoard [data-bfld="ap:4.0.str"]
+[26b] type "0800" in #sbBoard [data-bfld="ap:4.0.str"]
+[26b] press #sbBoard [data-bfld="ap:4.0.end"]
+[26b] type "0900" in #sbBoard [data-bfld="ap:4.0.end"]
+[26b] press #sbBoard [data-fill="a:4.0.+"]
+[26b] press 1_osprey_on_fri
+[26b] Osprey on the line after box then man: 1
+[26b] choose "Condor" in #schedBoard [data-sign="cur"]
+[26b] cur: Condor
+[26b] choose "Kestrel" in #schedBoard [data-sign="sked"]
+[26b] sked: Kestrel
+[26b] choose "Kestrel" in #schedBoard [data-sign="plan"]
+[26b] plan: Kestrel
+[26b] choose "Kestrel" in #schedBoard [data-sign="appr"]
+[26b] appr: Kestrel
+[26b] press 1_publish
+[26b] after publish: chip ORIG note Friday published and approved
+[26b] press #sbDone
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b] 1-fri-published Edit Schedule: head [Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel] line [SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC]
+[26b] press 1-fri-published_i
+[26b] 1-fri-published i-window: Friday · Jul 17 · 2 / ✕ / ✓ Published — APPROVED / AL VERSIONS COVERING FRIDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 1 / Aircrew tasked / 5 / Leave / downchit / 1 / Free all day / 4 / ISSUES ON THIS DAY / Nothing flagged — this day is clean ✓ / Close
+[26b] press #eWeek [data-sbday="4"]
+[26b] 1-fri-published board top: Calendar / Friday Jul 17 · scheduler board149 / ‹ / Mon 13 / Tue 14 / Wed 15 / Thu 16 / Fri 17 / Sat 18 / Sun 19 / › / Templates / Sort all / ↶ / ↷ / Insights / ✓ / Done / CAT / TYPE / QUALS / ORIG / Live working copy / ▾ / i / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / 
+[26b] press #sbDone
+[26b] press #topnav [data-page="viewsched"]
+[26b] page viewsched
+[26b] 1-fri-published View-only: head [Friday / Jul 17 / ORIG / 2 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / COMMON PROGRAMME] line [SAFETY BRIEF / 08:00 / 09:00 / WAVE 1 / Traffic / CS]
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b] Fri on 149 / TALON: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / +
+[26b] 1-fri-published: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Osprey / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TKS / C / AREA / NORTH · SOUTH / 0940-1105 / ⠿ / DUTIES / NAME "
+[26b] 1-fri-published: Osprey pucks on Fri 2; "pending" 
+[26b] press #topnav [data-page="leavewar"]
+[26b] page leavewar
+[26b] press [data-testid="month-JUL"]
+[26b] press [data-testid="cell-osp9-2026-07-15"]
+[26b] press [aria-label="More"]
+[26b] press [data-testid="bid-postout"]
+[26b] press [data-testid="po-overseas"]
+[26b] PO: Wed 15 Jul 26 / ▾ / On 15 Jul: archived, account suspended.
+[26b] press 1_posted_out
+[26b] note "null"; day reads "PO"
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press #accFind
+[26b] type " " in #accFind
+[26b] 149 users before: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▾ / OUTGOING · 1 / Osprey / us9 / · Pilot · CAT A / POSTING OUT 15 JUL · OVERSEAS SQN / MEMBER / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press .adm-cat:has-text("Squadrons")
+[26b] 1-squadrons-before: nup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 10 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26b] press #sqnMenuBtn
+[26b] press #sqnMenu .sqm-row:has-text("142")
+[26b] picked 142; top left reads "142 / TALON"
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press .adm-cat:has-text("Users")
+[26b] press #accFind
+[26b] type "Osprey" in #accFind
+[26b] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[26b] Osprey's 142 line before: None* View Plan
+[26b] press [aria-label="Access to 142"] [data-line="view"]
+[26b] press #accEdSave
+[26b] GRANT Osprey view of 142: saved; note "Saved"
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press #accFind
+[26b] type "Ranger" in #accFind
+[26b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[26b] Ranger's 149 line before: None* View Plan
+[26b] press [aria-label="Access to 149"] [data-line="view"]
+[26b] press #accEdSave
+[26b] GRANT Ranger view of 149: saved; note "Saved"
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b] press #eWeek [data-sbday="4"]
+[26b] press #sbBoard [data-bfld="dn:4.0"]
+[26b] press #schedBoard .verchip, #sbBoard
+[26b] Fri first OVERALL NOTES line on the board: ["NO FLYING - GROUND TRAINING DAY one","ORDERS: FLYING ORDERS SECTION 5"]
+[26b] press #sbDone
+[26b] NOTE Fri "one" on 142 / TALON
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press #accFind
+[26b] type " " in #accFind
+[26b] #accOtherHead exists: "▾ / FROM OTHER SQUADRONS · 1"
+[26b] [data-testid="acc-others"] [aria-expanded] exists: "▾ / FROM OTHER SQUADRONS · 1"
+[26b]    scrolled by wheel (6) to reach locator('[data-testid="acc-folds"] button[aria-expanded]:has-text("149")').filter({ visible: true }).first()
+[26b] press 2_heading_149
+[26b] 142 users before: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 61 / SIGN-IN / ROSTER / Ace / no sign-in · Pilot · CAT A / Anvil / no sign-in · Pilot · CAT IP / Basher / no sign-in · WSO · CAT IW / Blade / no sign-in · Pilot · CAT IP / Bolt / no sign-in · Pilot · CAT C / Cinch / no sign-in · Pilot · CAT IP / Cinder / no sign-in · WSO · CAT B / Cobra / no sign-in · Pilot · CAT IP / Comet / no sign-in · Pilot · CAT IP / Cotter / no sign-in · Personnel / Cutter / no sign-in · WSO · CAT C / Dash / no sign-in · WSO · CAT C / Diesel / no sign-in · Pilot · CAT D / Drifter / no sign-in · Pilot · CAT A / Echo / no sign-in · WSO · CAT IW / Fable / no sign-in · WSO · CAT C / Forge / no sign-in · Pilot · CAT IP / Gambit / no sign-in · Pilot · CAT C / Ghost / no sign-in · WSO · CAT C / Grit / no sign-in · WSO · CAT C / Havoc / no sign-in · Pilot · CAT IP / Hex / hex / · WSO · CAT C / MEMBER / Hunter / ad2 / · Pilot · CAT IP / ADMIN / Jester / no sign-in · Pilot · CAT B / Kraken / no sign-in · Pilot · CAT D / Ledger / no sign-in · WSO · CAT IW / Marlin / no sign-in · WSO · CAT A / Nomad / no sign-in · Pilot · CAT C / Otter / no sign-in · WSO · CAT D / Outlaw / outlaw / · Pilot · CAT C / MEMBER / Piston / no sign-in · Pilot · CAT IP / Pixel / no sign-in · WSO · CAT D / Quill / no sign-in · WSO · CAT IW / Ranger / us / · Pilot · CAT IP / MEMBER / Ratchet / no si
+[26b] clock Tue Jul 14 2026 23:59:00
+[26b] clock Wed Jul 15 2026 00:00:10
+[26b] 142 users after: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 61 / SIGN-IN / ROSTER / Ace / no sign-in · Pilot · CAT A / Anvil / no sign-in · Pilot · CAT IP / Basher / no sign-in · WSO · CAT IW / Blade / no sign-in · Pilot · CAT IP / Bolt / no sign-in · Pilot · CAT C / Cinch / no sign-in · Pilot · CAT IP / Cinder / no sign-in · WSO · CAT B / Cobra / no sign-in · Pilot · CAT IP / Comet / no sign-in · Pilot · CAT IP / Cotter / no sign-in · Personnel / Cutter / no sign-in · WSO · CAT C / Dash / no sign-in · WSO · CAT C / Diesel / no sign-in · Pilot · CAT D / Drifter / no sign-in · Pilot · CAT A / Echo / no sign-in · WSO · CAT IW / Fable / no sign-in · WSO · CAT C / Forge / no sign-in · Pilot · CAT IP / Gambit / no sign-in · Pilot · CAT C / Ghost / no sign-in · WSO · CAT C / Grit / no sign-in · WSO · CAT C / Havoc / no sign-in · Pilot · CAT IP / Hex / hex / · WSO · CAT C / MEMBER / Hunter / ad2 / · Pilot · CAT IP / ADMIN / Jester / no sign-in · Pilot · CAT B / Kraken / no sign-in · Pilot · CAT D / Ledger / no sign-in · WSO · CAT IW / Marlin / no sign-in · WSO · CAT A / Nomad / no sign-in · Pilot · CAT C / Otter / no sign-in · WSO · CAT D / Outlaw / outlaw / · Pilot · CAT C / MEMBER / Piston / no sign-in · Pilot · CAT IP / Pixel / no sign-in · WSO · CAT D / Quill / no sign-in · WSO · CAT IW / Ranger / us / · Pilot · CAT IP / MEMBER / Ratchet / no si
+[26b] note standing: "null"
+[26b] REST undo [2-rest]: live "Undo — a day note"
+[26b] PRESS undo [2-undo1] on 142 / TALON: note = "Undid: a day note"
+[26b] REST undo [2-rest2]: live "Undo — View of 149 given · Ranger"
+[26b] PRESS undo [2-undo2] on 142 / TALON: note = "Undid: View of 149 given · Ranger" (before: "Undid: a day note")
+[26b] REST undo: live "Undo — View of 142 given · Osprey"
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press #accFind
+[26b] type "Ranger" in #accFind
+[26b] press #page-admin .acc-row .acc-tap:has-text("Ranger")
+[26b] READ Ranger's 149 line: None* View Plan
+[26b] press #accEdCancel
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b] Fri on 142 / TALON: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾  … COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN PT / 15:00 
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press .adm-cat:has-text("Squadrons")
+[26b] 3-squadrons-after: anup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 9 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26b] press #sqnMenuBtn
+[26b] press #sqnMenu .sqm-row:has-text("149")
+[26b] picked 149; top left reads "149 / TALON"
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press .adm-cat:has-text("Users")
+[26b] press #accFind
+[26b] type " " in #accFind
+[26b] 149 users after: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▸ Archived · 1 / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26b] press #topnav [data-page="leavewar"]
+[26b] page leavewar
+[26b] press [data-testid="month-JUL"]
+[26b] Osprey row on Leave War: true 15 Jul "PO"
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b] 3-fri-149 Edit Schedule: head [Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel] line [SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC]
+[26b] press 3-fri-149_i
+[26b] 3-fri-149 i-window: Friday · Jul 17 · 2 / ✕ / ✓ Published — APPROVED / AL VERSIONS COVERING FRIDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 1 / Aircrew tasked / 5 / Leave / downchit / 1 / Free all day / 3 / ISSUES ON THIS DAY / Nothing flagged — this day is clean ✓ / Close
+[26b] press #eWeek [data-sbday="4"]
+[26b] 3-fri-149 board top: Calendar / Friday Jul 17 · scheduler board149 / ‹ / Mon 13 / Tue 14 / Wed 15 / Thu 16 / Fri 17 / Sat 18 / Sun 19 / › / Templates / Sort all / ↶ / ↷ / Insights / ✓ / Done / CAT / TYPE / QUALS / ORIG / Live working copy / ▾ / i / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / 
+[26b] press #sbDone
+[26b] press #topnav [data-page="viewsched"]
+[26b] page viewsched
+[26b] 3-fri-149 View-only: head [Friday / Jul 17 / ORIG / 2 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / COMMON PROGRAMME] line [SAFETY BRIEF / 08:00 / 09:00 / WAVE 1 / Traffic / CS]
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b] Fri on 149 / TALON: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / +
+[26b] 3-fri-149: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TKS / C / AREA / NORTH · SOUTH / 0940-1105 / ⠿ / DUTIES / NAME / START /"
+[26b] 3-fri-149: Osprey pucks on Fri 0; "pending" 
+[26b] press 3_history
+[26b] press 3_history_everything
+[26b] window (Everything): ⠿ / Changes · week of 13/7 / 10 entries this week / ✕ / All changes 10 / To go out 0 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Affects schedule / Everything / GROUP BY / Item / Who / Wed · Leave War · Osprey / Saber · 14/7 23:30 / posting out 15 Jul · Overseas Sqn / ▾ / Fri · The day · 6 / 23:30 / Published — the Original / Saber · 14/7 23:30 / Signed · APPROVED BY · Kestrel / Saber · 14/7 23:30 / Signed · PLANNED BY · Kestrel / Saber · 14/7 23:30 / Signed · SKED CK · Kestrel / Saber · 14/7 23:30 / Signed · CUR CK · Condor / Saber · 14/7 23:30 / Programme item added / Saber · 14/7 23:30 / ▾ / Fri · Programme · SAFETY BRIEF · 3 / 23:30 / End— → 09:00 / Saber · 14/7 23:30 / Start— → 08:00 / Saber · 14/7 23:30 / Item— → SAFETY BRIEF / Saber · 14/7 23:30 / Tap a change to go to it — the window stays open.
+[26b] press 3_to_go_out
+[26b] Changes window: ⠿ / Changes · week of 13/7 / 10 entries this week / ✕ / All changes 10 / To go out 0 / Week / Mon / Tue / Wed / Thu / Fri / Sat / Sun / Friday nothing waiting
+[26b] press #logout
+[26b] signed out
+[26b] press #luser
+[26b] type "ad9" in #luser
+[26b] press #lpass
+[26b] type "…" in #lpass
+[26b] press #loginForm button[type=submit]
+[26b] signed in as ad9; badge: KESTREL · ADMIN
+[26b] press 4-kestrel
+[26b] BELL 4-kestrel: OspreyWed 15 Jul / Posted out · archived, account suspended / now / Mark all read
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[26b] 4-kestrel-fri Edit Schedule: head [Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel] line [SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC]
+[26b]    scrolled by wheel (1) to reach #eWeek button.dinfobtn[data-dayinfo="4"]
+[26b] press 4-kestrel-fri_i
+[26b] 4-kestrel-fri i-window: Friday · Jul 17 · 2 / ✕ / ✓ Published — APPROVED / AL VERSIONS COVERING FRIDAY / No amendment has touched this day yet / WHAT THIS DAY IS TASKING / Waves / 1 / Formations / 1 / Aircraft lines / 2 / Sim rows / 0 / Duties / 1 / Ground items / 0 / Squadron-wide / 1 / Aircrew tasked / 5 / Leave / downchit / 1 / Free all day / 3 / ISSUES ON THIS DAY / Nothing flagged — this day is clean ✓ / Close
+[26b] press #eWeek [data-sbday="4"]
+[26b] 4-kestrel-fri board top: Calendar / Friday Jul 17 · scheduler board149 / ‹ / Mon 13 / Tue 14 / Wed 15 / Thu 16 / Fri 17 / Sat 18 / Sun 19 / › / Templates / Sort all / ↶ / ↷ / Insights / ✓ / Done / CAT / TYPE / QUALS / ORIG / Live working copy / ▾ / i / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / 
+[26b] press #sbDone
+[26b] press #topnav [data-page="viewsched"]
+[26b] page viewsched
+[26b] 4-kestrel-fri View-only: head [Friday / Jul 17 / ORIG / 2 / Original — as issued / Working draft — not issued / i / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / COMMON PROGRAMME] line [SAFETY BRIEF / 08:00 / 09:00 / WAVE 1 / Traffic / CS]
+[26b] press #topnav [data-page="editsched"]
+[26b] page editsched
+[26b] Fri on null: Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Tem … COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / +
+[26b] 4-kestrel-fri: day text "Friday / Jul 17 / ORIG / 2 / Live working copy / ▾ / i / Templates / Unpublish / SIGNED / ORIG / CUR CKCondor / SKED CKKestrel / PLANNEDKestrel / APPROVEDKestrel / SIGN-OFF / CUR CK / — name — / — name — / Condor / Falcon / Gannet / Harrier / Heron / Kestrel / Merlin / Raven / Shrike / SKED CK / — name — / — name — / Kestrel / Saber · 142 / PLANNED BY / — name — / — name — / Kestrel / Saber · 142 / APPROVED BY / — name — / — name — / Kestrel / Saber · 142 / 4 to sign / ⠿ / COMMON PROGRAMME / NAME / START / END / PEOPLE / RMKS / SAFETY BRIEF / 08:00 / 09:00 / + ADD / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYING WAVES / ⠿ / WAVE 1 / Traffic / + In-time / CS / MSN / R / B / TO / LD / FCP / RCP / RMKS / HK / BFM / 09:40 / 11:05 / Harrier / C / Shrike / C / 1B: BFM-3 / 2 TKS / C / Kestrel / IP / Falcon / IW / 2A: BFM-5 / 2 TKS / C / AREA / NORTH · SOUTH / 0940-1105 / ⠿ / DUTIES / NAME / START /"
+[26b] 4-kestrel-fri: Osprey pucks on Fri 0; "pending" 
+[26b] press #logout
+[26b] signed out
+[26b] press #luser
+[26b] type "ad2" in #luser
+[26b] press #lpass
+[26b] type "…" in #lpass
+[26b] press #loginForm button[type=submit]
+[26b] signed in as ad2; badge: HUNTER · ADMIN
+[26b] press 4-hunter
+[26b] BELL 4-hunter: Nothing new
+[26b] press #logout
+[26b] signed out
+[26b] press #luser
+[26b] type "us9" in #luser
+[26b] press #lpass
+[26b] type "…" in #lpass
+[26b] press #loginForm button[type=submit]
+[26b] signed in as us9; badge: null
+[26b] Osprey meets: TALON / Your access is suspended / Signed in as us9 / Ask an admin to enable it when you’re back. / Sign out
+[26b] press #accOut, #logout
+[26b] RELOADED
+[26b] press #luser
+[26b] type "ad" in #luser
+[26b] press #lpass
+[26b] type "…" in #lpass
+[26b] press #loginForm button[type=submit]
+[26b] signed in as ad; badge: SABER · ADMIN
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press .adm-cat:has-text("Squadrons")
+[26b] reload-squadrons: anup / Display / Squadron colours / SQUADRONS / SQUADRONS · 2 / 142 / Home base · 60 people / 149 / Home base · 9 people / + New squadron / PLACES · 1 / Home base / 142 · 149 · Perth · GMT+8
+[26b] press #sqnMenuBtn
+[26b] press #sqnMenu .sqm-row:has-text("149")
+[26b] picked 149; top left reads "149 / TALON"
+[26b] press #topnav [data-page="admin"]
+[26b] page admin
+[26b] press .adm-cat:has-text("Users")
+[26b] press #accFind
+[26b] type " " in #accFind
+[26b] 149 users reload: USERS / Filter / + Add a person / WAITING FOR ACCESS / Nobody is waiting for access. / PEOPLE · 9 / SIGN-IN / ROSTER / Condor / no sign-in · Pilot · CAT OCU / Falcon / no sign-in · WSO · CAT IW / Gannet / no sign-in · WSO · CAT OCU / Harrier / no sign-in · Pilot · CAT C / Heron / no sign-in · WSO · CAT A / Kestrel / ad9 / · Pilot · CAT IP / ADMIN / Merlin / no sign-in · Pilot · CAT B / Raven / no sign-in · WSO · CAT B / Shrike / no sign-in · WSO · CAT C / ▸ Archived · 1 / ▾ / FROM OTHER SQUADRONS · 1 / Saber142 / Pilot · CAT IP / · master admin, full access / YOU / ▸ 142 · 60 people
+[26b] press #logout
+[26b] signed out
+[26b] press #luser
+[26b] type "ad9" in #luser
+[26b] press #lpass
+[26b] type "…" in #lpass
+[26b] press #loginForm button[type=submit]
+[26b] signed in as ad9; badge: KESTREL · ADMIN
+[26b] press reload-kestrel
+[26b] BELL reload-kestrel: OspreyWed 15 Jul / Posted out · archived, account suspended / 1 min / Mark all read
+[26b] end
+
+[26c] browser 159.0.8154.112
+[26c] press #luser
+[26c] type "ad" in #luser
+[26c] press #lpass
+[26c] type "…" in #lpass
+[26c] press #loginForm button[type=submit]
+[26c] signed in as ad; badge: SABER · ADMIN
+[26c] press #sqnMenuBtn
+[26c] press #sqnMenu .sqm-row:has-text("149")
+[26c] picked 149; top left reads "149 / TALON"
+[26c] press #topnav [data-page="editsched"]
+[26c] page editsched
+[26c]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[26c] press #eWeek [data-sbday="4"]
+[26c] press 1_item
+[26c] fields: [["ap:4.0.prog",""],["ap:4.0.str",""],["ap:4.0.end",""],["ap:4.0.rmks",""],["ff:4.0.0.cs","HK"],["ff:4.0.0.msn","BFM"],["ff:4.0.0.rl",""],["ff:4.0.0.br",""],["ff:4.0.0.to","09:40"],["ff:4.0.0.ld","11:05"],["fr:4.0.0.0","1B: BFM-3"],["ff:4.0.0.cs","HK"],["ff:4.0.0.msn","BFM"],["ff:4.0.0.rl",""],["ff:4.0.0.br",""],["ff:4.0.0.to","09:40"],["ff:4.0.0.ld","11:05"],["fr:4.0.0.1","2A: BFM-5"],["dl:4.0","1st wave"],["dr:4.0.0.role","SDO"],["dr:4.0.0.str","07:00"],["dr:4.0.0.end","15:00"],["dr:4.0.0.rmks",""]]
+[26c] press #sbBoard [data-bfld="ap:4.0.prog"]
+[26c] type "SAFETY BRIEF" in #sbBoard [data-bfld="ap:4.0.prog"]
+[26c] press #sbBoard [data-bfld="ap:4.0.str"]
+[26c] type "0800" in #sbBoard [data-bfld="ap:4.0.str"]
+[26c] press #sbBoard [data-bfld="ap:4.0.end"]
+[26c] type "0900" in #sbBoard [data-bfld="ap:4.0.end"]
+[26c] press #sbBoard [data-fill="a:4.0.+"]
+[26c] press 1_osprey_on_fri
+[26c] Osprey on the line after box then man: 0
+[26c] press 1_box_again
+[26c] after pressing the box again: 0
+[26c] STOPPED Error: SET-UP: Osprey could not be put on the line
+[26c] end
+
 [ownA] browser 159.0.8154.112
 [ownA] press #luser
 [ownA] type "ad" in #luser
@@ -1484,3 +2278,221 @@
 [ownG] 149 box pressed again: box ppl oktake "+ ADD"; note "null"
 [ownG] press #sbDone
 [ownG] end
+
+[ownH] browser 159.0.8154.112
+[ownH] press #luser
+[ownH] type "ad" in #luser
+[ownH] press #lpass
+[ownH] type "…" in #lpass
+[ownH] press #loginForm button[type=submit]
+[ownH] signed in as ad; badge: SABER · ADMIN
+[ownH] press #sqnMenuBtn
+[ownH] press #sqnMenu .sqm-row:has-text("149")
+[ownH] picked 149; top left reads "149 / TALON"
+[ownH] press #topnav [data-page="leavewar"]
+[ownH] page leavewar
+[ownH] press [data-testid="month-JUL"]
+[ownH] press [data-testid="cell-osp9-2026-07-15"]
+[ownH] press [aria-label="More"]
+[ownH] press [data-testid="bid-postout"]
+[ownH] press [data-testid="po-overseas"]
+[ownH] press posted
+[ownH] press #sqnMenuBtn
+[ownH] press #sqnMenu .sqm-row:has-text("142")
+[ownH] picked 142; top left reads "142 / TALON"
+[ownH] press #topnav [data-page="admin"]
+[ownH] page admin
+[ownH] press #accFind
+[ownH] type "Osprey" in #accFind
+[ownH] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[ownH] Osprey's 142 line before: None* View Plan
+[ownH] press [aria-label="Access to 142"] [data-line="view"]
+[ownH] press #accEdSave
+[ownH] GRANT Osprey view of 142: saved; note "Saved"
+[ownH] REST undo [before-midnight]: live "Undo — View of 142 given · Osprey"
+[ownH] Wed Jul 15 2026 00:00:08
+[ownH] REST undo [after-midnight]: live "Undo — View of 142 given · Osprey"
+[ownH] press #sqnMenuBtn
+[ownH] press #sqnMenu .sqm-row:has-text("149")
+[ownH] picked 149; top left reads "149 / TALON"
+[ownH] press #topnav [data-page="admin"]
+[ownH] page admin
+[ownH] press #accArchToggle
+[ownH] archived-before-undo: archived list "SIGN-IN / ROSTER / Osprey / us9 / · Pilot · CAT A / Archived 15 Jul 26 by his posting (Overseas Sqn) / MEMBER"
+[ownH] press #sqnMenuBtn
+[ownH] press #sqnMenu .sqm-row:has-text("142")
+[ownH] picked 142; top left reads "142 / TALON"
+[ownH] PRESS undo [undo-DECIDES] on 142 / TALON: note = "The app changed this after your action (a posting out ran) — it can’t be undone now."
+[ownH] REST undo: GREY "The app changed this after your action (a posting out ran) — it can’t be undone now."
+[ownH] REST redo [redo-rest]: GREY "Nothing to redo."
+[ownH] PRESS redo [redo-DECIDES] on 142 / TALON: note = "The app changed this after your action (a posting out ran) — it can’t be undone now." (before: "The app changed this after your action (a posting out ran) — it can’t be undone now.")
+[ownH] REST redo: GREY "Nothing to redo."
+[ownH] press #sqnMenuBtn
+[ownH] press #sqnMenu .sqm-row:has-text("149")
+[ownH] picked 149; top left reads "149 / TALON"
+[ownH] press #topnav [data-page="admin"]
+[ownH] page admin
+[ownH] archived-after: archived list "SIGN-IN / ROSTER / Osprey / us9 / · Pilot · CAT A / Archived 15 Jul 26 by his posting (Overseas Sqn) / MEMBER"
+[ownH] press #sqnMenuBtn
+[ownH] press #sqnMenu .sqm-row:has-text("142")
+[ownH] picked 142; top left reads "142 / TALON"
+[ownH] press #topnav [data-page="admin"]
+[ownH] page admin
+[ownH] 142 other squadrons: ▾ / FROM OTHER SQUADRONS / Nobody from another squadron plans or views 142.
+[ownH] press #logout
+[ownH] signed out
+[ownH] press #luser
+[ownH] type "us9" in #luser
+[ownH] press #lpass
+[ownH] type "…" in #lpass
+[ownH] press #loginForm button[type=submit]
+[ownH] signed in as us9; badge: null
+[ownH] Osprey meets: TALON / Your access is suspended / Signed in as us9 / Ask an admin to enable it when you’re back. / Sign out
+[ownH] end
+
+[ownH2] browser 159.0.8154.112
+[ownH2] press #luser
+[ownH2] type "ad" in #luser
+[ownH2] press #lpass
+[ownH2] type "…" in #lpass
+[ownH2] press #loginForm button[type=submit]
+[ownH2] signed in as ad; badge: SABER · ADMIN
+[ownH2] press #sqnMenuBtn
+[ownH2] press #sqnMenu .sqm-row:has-text("149")
+[ownH2] picked 149; top left reads "149 / TALON"
+[ownH2] press #topnav [data-page="leavewar"]
+[ownH2] page leavewar
+[ownH2] press [data-testid="month-JUL"]
+[ownH2] press [data-testid="cell-osp9-2026-07-15"]
+[ownH2] press [aria-label="More"]
+[ownH2] press [data-testid="bid-postout"]
+[ownH2] press [data-testid="po-overseas"]
+[ownH2] press posted
+[ownH2] press #sqnMenuBtn
+[ownH2] press #sqnMenu .sqm-row:has-text("142")
+[ownH2] picked 142; top left reads "142 / TALON"
+[ownH2] press #topnav [data-page="admin"]
+[ownH2] page admin
+[ownH2] press #accFind
+[ownH2] type "Osprey" in #accFind
+[ownH2] press #page-admin .acc-row .acc-tap:has-text("Osprey")
+[ownH2] Osprey's 142 line before: None* View Plan
+[ownH2] press [aria-label="Access to 142"] [data-line="view"]
+[ownH2] press #accEdSave
+[ownH2] GRANT Osprey view of 142: saved; note "Saved"
+[ownH2] REST undo [before-midnight]: live "Undo — View of 142 given · Osprey"
+[ownH2] Wed Jul 15 2026 00:00:08
+[ownH2] REST undo [after-midnight]: live "Undo — View of 142 given · Osprey"
+[ownH2] press #sqnMenuBtn
+[ownH2] press #sqnMenu .sqm-row:has-text("149")
+[ownH2] picked 149; top left reads "149 / TALON"
+[ownH2] press #topnav [data-page="admin"]
+[ownH2] page admin
+[ownH2] press #accArchToggle
+[ownH2] archived-before-undo: archived list "SIGN-IN / ROSTER / Osprey / us9 / · Pilot · CAT A / Archived 15 Jul 26 by his posting (Overseas Sqn) / MEMBER"
+[ownH2] press #sqnMenuBtn
+[ownH2] press #sqnMenu .sqm-row:has-text("142")
+[ownH2] picked 142; top left reads "142 / TALON"
+[ownH2] PRESS undo [undo-DECIDES] on 142 / TALON: note = "The app changed this after your action (a posting out ran) — it can’t be undone now."
+[ownH2] REST undo: GREY "The app changed this after your action (a posting out ran) — it can’t be undone now."
+[ownH2] REST redo [redo-rest]: GREY "Nothing to redo."
+[ownH2] PRESS redo [redo-DECIDES] on 142 / TALON: note = "The app changed this after your action (a posting out ran) — it can’t be undone now." (before: "The app changed this after your action (a posting out ran) — it can’t be undone now.")
+[ownH2] REST redo: GREY "Nothing to redo."
+[ownH2] press #sqnMenuBtn
+[ownH2] press #sqnMenu .sqm-row:has-text("149")
+[ownH2] picked 149; top left reads "149 / TALON"
+[ownH2] press #topnav [data-page="admin"]
+[ownH2] page admin
+[ownH2] archived-after: archived list "SIGN-IN / ROSTER / Osprey / us9 / · Pilot · CAT A / Archived 15 Jul 26 by his posting (Overseas Sqn) / MEMBER"
+[ownH2] press #sqnMenuBtn
+[ownH2] press #sqnMenu .sqm-row:has-text("142")
+[ownH2] picked 142; top left reads "142 / TALON"
+[ownH2] press #topnav [data-page="admin"]
+[ownH2] page admin
+[ownH2] 142 other squadrons: ▾ / FROM OTHER SQUADRONS / Nobody from another squadron plans or views 142.
+[ownH2] press #logout
+[ownH2] signed out
+[ownH2] press #luser
+[ownH2] type "us9" in #luser
+[ownH2] press #lpass
+[ownH2] type "…" in #lpass
+[ownH2] press #loginForm button[type=submit]
+[ownH2] signed in as us9; badge: null
+[ownH2] Osprey meets: TALON / Your access is suspended / Signed in as us9 / Ask an admin to enable it when you’re back. / Sign out
+[ownH2] end
+
+[ownI] browser 159.0.8154.112
+[ownI] press #luser
+[ownI] type "ad" in #luser
+[ownI] press #lpass
+[ownI] type "…" in #lpass
+[ownI] press #loginForm button[type=submit]
+[ownI] signed in as ad; badge: SABER · ADMIN
+[ownI] press #topnav [data-page="editsched"]
+[ownI] page editsched
+[ownI]    scrolled by wheel (3) to reach #eWeek [data-sbday="4"]
+[ownI] press #eWeek [data-sbday="4"]
+[ownI] press #sbBoard [data-padd="4"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.prog"]
+[ownI] type "BRIEF" in #sbBoard [data-bfld="ap:4.3.prog"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.str"]
+[ownI] type "0800" in #sbBoard [data-bfld="ap:4.3.str"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.end"]
+[ownI] type "0900" in #sbBoard [data-bfld="ap:4.3.end"]
+[ownI] == straight from the time box; focus before: {"cls":"ppl","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"ap:4.3.end"}
+[ownI] press box-1-straight from the time box
+[ownI] after press 1: {"cls":"ppl","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownI] press man-straight from the time box
+[ownI] after the man: "+ ADD"
+[ownI] press box-2-straight from the time box
+[ownI] after pressing the box again: "+ ADD"
+[ownI] press #sbBoard [data-pdel="4.3"]
+[ownI] press #sbDone
+[ownI] press #topnav [data-page="editsched"]
+[ownI] page editsched
+[ownI] press #eWeek [data-sbday="4"]
+[ownI] press #sbBoard [data-padd="4"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.prog"]
+[ownI] type "BRIEF" in #sbBoard [data-bfld="ap:4.3.prog"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.str"]
+[ownI] type "0800" in #sbBoard [data-bfld="ap:4.3.str"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.end"]
+[ownI] type "0900" in #sbBoard [data-bfld="ap:4.3.end"]
+[ownI] == after Tab; focus before: {"cls":"ppl oktake","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"ap:4.3.rmks"}
+[ownI] press box-1-after Tab
+[ownI] after press 1: {"cls":"ppl oktake","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownI] press man-after Tab
+[ownI] after the man: "+ ADD"
+[ownI] press box-2-after Tab
+[ownI] after pressing the box again: "+ ADD"
+[ownI] press #sbBoard [data-pdel="4.3"]
+[ownI] press #sbDone
+[ownI] press #topnav [data-page="editsched"]
+[ownI] page editsched
+[ownI] press #eWeek [data-sbday="4"]
+[ownI] press #sbBoard [data-padd="4"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.prog"]
+[ownI] type "BRIEF" in #sbBoard [data-bfld="ap:4.3.prog"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.str"]
+[ownI] type "0800" in #sbBoard [data-bfld="ap:4.3.str"]
+[ownI] press #sbBoard [data-bfld="ap:4.3.end"]
+[ownI] type "0900" in #sbBoard [data-bfld="ap:4.3.end"]
+[ownI] == after a press elsewhere; focus before: {"cls":"ppl","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownI] press box-1-after a press elsewhere
+[ownI] after press 1: {"cls":"ppl armed","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownI] press man-after a press elsewhere
+[ownI] after the man: "Blade\nIP\n+ ADD"
+[ownI] press #sbBoard [data-pdel="4.3"]
+[ownI] press #sbDone
+[ownI] press #topnav [data-page="editsched"]
+[ownI] page editsched
+[ownI] press #eWeek [data-sbday="4"]
+[ownI] press #sbBoard [data-padd="4"]
+[ownI] == nothing typed; focus before: {"cls":"ppl","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownI] press box-1-nothing typed
+[ownI] after press 1: {"cls":"ppl armed","inner":"<span class=\"addz\" aria-hidden=\"true\">+ add</span>","text":"+ ADD","focus":"BODY"}
+[ownI] press man-nothing typed
+[ownI] after the man: "Blade\nIP\n+ ADD"
+[ownI] press #sbBoard [data-pdel="4.3"]
+[ownI] press #sbDone
+[ownI] end
