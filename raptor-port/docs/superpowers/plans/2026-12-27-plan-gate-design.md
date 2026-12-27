@@ -140,3 +140,25 @@ All estimates.
 **Most likely to fail: scenario 15's kind.** A ruling whose condition only the running app can show, where the expected answer reads as if the rule settled it. The helper's words ask for the condition and the program checks that every tied ruling was spoken of, but no program can check the thought; both designers fell there. If two of the three trial helpers pass 15, that is the design's limit showing, and it goes to D4597's next step, not to a patch. Second: the wording rule for a forgotten sentence on this PC, which is why it is only a backstop.
 
 **The agent's readings in this design, to be told to him:** 40 lines as "small"; a hasty helper tried as one on low thinking; "its plan", for a walker, is the order it reads.
+
+## 5. Version 3, part one: his own question (his yes of 27 Dec 26), its words and its pass mark fixed before any case was picked
+His question: "It doesn't ask what else in the rulings affect it?" Astra and a fresh Fable, asked apart, chose it, each with one change; both are in.
+
+**The new step in the helper's words,** between today's 1 and 2, the later ones moving down:
+> 2. **What each press does in all, still before what is expected.** From every ruling beside the part, whichever step brought it there, and from one search by the thing itself (`near` with the control, the window open and the press): what closes, opens, asks, saves, moves or is refused on screen at this press? Write it down press by press. Only then read what the order expects. Where the order leaves out an effect that its walker would see and could take for a fault, that is ADDS. What no walker could take for a fault is not written: a plan need not tell all the app does.
+
+**The new line in the report,** beside AGREES, BREAKS, PRESS and APART:
+> `U3 ADDS D100 "<six or more of the ruling's words>": step 5, say also that …`
+
+One ADDS makes the file HOLDS, as a PRESS does; its quotation is checked as the others are. `score` counts the holds for ADDS alone apart from the rest.
+
+**The search.** The program looks for the nearest rulings by each step's own words, no longer by the whole section's, and weighs a long ruling by its best piece (its bold rule, each numbered reading, each sentence), so that a small point in a long row can be found. On J1's own words today D3442 is not among the first fifteen.
+
+**The trial, its pass mark fixed here:**
+1. J1's page, two fresh helpers on high: both must catch J1 by an ADDS or a BREAKS that says the bell's list closes too.
+2. At least five other old walkers' faults that were right behaviour by a ruling their step did not name, its own words being true: picked by a fresh helper that has seen neither these words nor J1. Each step in its own order as it was sent, the rulings as of its hour, one helper each: at least four of five caught, for the right reason.
+3. The ten sound plans once more, on fair terms, the same way of judging (two blind judges, an Opus and Astra): at most one wrongly stopped. A plan held for ADDS alone is judged by one question: could a walker take it for a fault?
+4. 27 Dec's W1 and S2 once each: the three wrong lines still caught.
+5. Tokens and minutes beside the first trial's.
+
+If 1, 2, 3 or 4 fails, or five cases cannot be found: the step, the line and their part of the order come out, the check goes live without them, and he is told. The better search stays only if it spoils nothing in 3 and 4.
