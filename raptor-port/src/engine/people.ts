@@ -398,12 +398,14 @@ export function nameToId(nm:any){const k=(nm||'').toLowerCase().trim();return ID
    guards (people uniqueness) still refuse a callsign that collides with an id, so
    this is belt-and-suspenders — both, per the red-team. Free text ("EXT SQN") and
    an empty string resolve to undefined, unchanged. */
+export function whoId(v:any){return (v!=null&&v!==''&&PEOPLE[v])?v:nameToId(v);}
 /* IS THIS MAN DELETED, AND FROM WHICH DAY? (the look-back's R1-3, 28 Dec 26 — D299, D321, D4491). The date is his delete's,
-   never his row's last day: a man posted out on 1 Jul and deleted on 15 Jul may still be given OIL for 10 Jul. One body for
-   every door that must not put him back on a day he had gone (state/plan.ts, the Leave War's awards, the Undo check). */
+   never his row's last day: a man posted out on 1 Jul and deleted on 15 Jul may still be given OIL for 10 Jul. Asked by the
+   schedule's boards (state/plan.ts deletedOn) and the Leave War's awards (sync.ts hands deletedSince to its store). Two checks
+   behind them compare the same day by themselves: the save check (state/perms.ts deletedAwardViolation) off the rows as saved and
+   as the same command leaves them, never from memory, and the Undo check (state/person-delete.ts deletedRestoreProblem). */
 export function deletedSince(pid:any):string|null{const p=PEOPLE[pid];return p&&p.deleted?String(p.deletedFrom||''):null;}
 export function deletedOn(pid:any,iso:any):boolean{const d=deletedSince(pid);return d!=null&&String(iso)>=d;}
-export function whoId(v:any){return (v!=null&&v!==''&&PEOPLE[v])?v:nameToId(v);}
 /* ---------------------------------------------------------------------------
    AAR from the remarks
    A line's remarks say whether it is refuelling. Remarks are written in seat
