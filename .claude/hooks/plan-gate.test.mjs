@@ -150,10 +150,6 @@ inWorld('c2 the folder is followed: by cd, by git -C, after a push that failed, 
   for (const c of ['git status', 'echo "git commit"', 'git log --grep commit', 'npm test']) assert.deepEqual(await after(w, c, { session_id: '6' }), {}, c)
   assert.deepEqual(await after(w, 'git commit -m x', { cwd: w.dir, session_id: '7' }), {})
 })
-inWorld('c5 the multi-squadron build\'s chats are told once that nobody counts there, with no number, and nothing is refused', async (w) => {
-  const g = projectOf(w), line = g.save({ [PERMS]: many(90) }), save = async (more) => (await answer({ ...w.input('Bash', { command: 'git commit -m x' }), hook_event_name: 'PostToolUse', ...more }, { ...w.where, line }))?.hookSpecificOutput.additionalContext ?? null
-  assert.match(await save(), /multi-squadron build[\s\S]*NOT CHECKED/); assert.equal(await save(), null); assert.doesNotMatch(await save({ session_id: 'other' }), /\b9\d lines/)
-})
 inWorld('c6 what is told says of a plan that covers a part whether it was cleared before the code', async (w) => {
   const g = projectOf(w), f = w.file('rights.md', `Files it changes: ${PERMS}\n`); g.save({ [PERMS]: many(60) }); await w.cleared(f); await go(w, 'build', f); g.git('add', '-f', '.claude/plan-clearances'); g.save({ 'raptor-port/src/ui/other.ts': many(41) })
   assert.match((await after(w, 'git commit -m x')).additionalContext, /41 lines of code \(ui\/other\.ts\)[\s\S]*perms\.ts[^\n]*cleared after 60 lines of its files were written/)

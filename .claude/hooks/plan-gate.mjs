@@ -58,9 +58,9 @@ async function after(input, given) {
     const its = { branch: S.branchOf(root), session: input.session_id, by: input.agent_id ? 'helper' : 'chat' }, was = (key) => s.plans().some((l) => l[key] && l.branch === its.branch && l.session === its.session && l.by === its.by)
     try {
       if (was('told')) continue
-      const C = await import(`${at}plan-gate-count.mjs`), P = await import(`${at}plan-gate-lib.mjs`), r = C.count(root, 'origin/main', 'HEAD', { line: given?.line })
-      if (r.open <= P.SMALL && !r.line) continue
-      s.plan([{ told: r.open || true, ...its }]); out.push(r.line ? P.NOT_COUNTED : [P.toldOf(r), ...r.slips.filter((x) => x.v && x.lines).map((x) => `Cleared: ${P.planLine(x)}`)].join('\n'))
+      const C = await import(`${at}plan-gate-count.mjs`), P = await import(`${at}plan-gate-lib.mjs`), r = C.count(root, 'origin/main', 'HEAD')
+      if (r.open <= P.SMALL) continue
+      s.plan([{ told: r.open, ...its }]); out.push([P.toldOf(r), ...r.slips.filter((x) => x.v && x.lines).map((x) => `Cleared: ${P.planLine(x)}`)].join('\n'))
     } catch (e) {
       try { if (was('uncounted')) continue; s.plan([{ uncounted: true, broke: `${input.hook_event_name}: ${String(e?.message ?? e).slice(0, 200)}`, ...its }]) } catch { /* not even that */ }
       out.push(UNCOUNTED)

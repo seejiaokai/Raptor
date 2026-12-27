@@ -9,14 +9,12 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { HIS_WORDS, NOT_COUNTED, SMALL, isCode, planLine, readSlip, toldOf } from './plan-gate-lib.mjs'
+import { HIS_WORDS, SMALL, isCode, planLine, readSlip, toldOf } from './plan-gate-lib.mjs'
 
 /** Where all code stands that counts, so that nothing else is compared. */
 export const PLACES = ['raptor-port/src', 'raptor-port/scripts', '.claude', '.github']
 /** The slips cleared plans leave, and his word's. */
 export const SLIPS = '.claude/plan-clearances'
-/** The first commit of the multi-squadron build: a branch that holds it, while `main` does not, is of that build. */
-export const LINE = 'dfd2685b39c131c62d3f0a7ede95b30b3f7d5e0d'
 /** This file on `main`: the check was switched on by the commit that brought it there. */
 const STEP = 'raptor-port/scripts/plan-gate-count.mjs', DAYS = 3 * 86400
 
@@ -52,12 +50,11 @@ const slipsOf = (g, main, tip) => rows(g('diff', '--name-only', '--no-renames', 
 /** Since when `main` holds this check, in seconds, or null. The commit that first brought it: taken away and put back, it is no younger. */
 const switchedOn = (g, main) => { const t = rows(g('log', '--first-parent', '-m', '--diff-filter=A', '--format=%ct', main, '--', STEP)).at(-1); return t ? +t : null }
 
-/** The code `tip` brings to `main`: { files: [{ file, lines, left }], total, open, slips }, or { line: true } on the multi-squadron build. `lines`, what the
+/** The code `tip` brings to `main`: { files: [{ file, lines, left }], total, open, slips }. `lines`, what the
  *  branch changes in it; `left`, what of it neither a cleared plan nor his word covers; `open`, all of that. A plan covers the files it names, whoever
  *  wrote in them. His word covers lines like those he was asked about, each once. `fetch(ids)` brings texts this copy lacks. */
-export function count(root, base, head, { line = LINE, fetch = null } = {}) {
+export function count(root, base, head, { fetch = null } = {}) {
   const g = gitAt(root), [main, tip] = rows(g('rev-parse', `${base}^{commit}`, `${head}^{commit}`)), range = `${main}...${tip}`, sum = (k) => files.reduce((a, f) => a + f[k], 0)
-  if (g.holds(tip, line) && !g.holds(main, line)) return { line: true, files: [], total: 0, open: 0, slips: [] }
   fetch?.(texts(g, range))
   const files = numbers(g, range).map((f) => ({ ...f, left: f.lines })).sort((a, z) => z.lines - a.lines), total = sum('lines')
   if (total <= SMALL) return { files, total, open: total, slips: [] }
@@ -86,7 +83,6 @@ export function writtenIn(root, base, files) {
 }
 /** The count in words: what is open, by file, then every plan with its files and lines, for all that is written in a listed file passes under it. */
 export function counted(r) {
-  if (r.line) return NOT_COUNTED
   const open = r.files.filter((f) => f.left), n = (x) => `${x.toLocaleString('en')} lines`
   return [
     `The plan check: this branch brings ${n(r.total)} of code, ${r.open === r.total ? 'all' : r.open.toLocaleString('en')} of them under no cleared plan. Up to ${SMALL} are a small fix.`,
@@ -99,9 +95,9 @@ export function counted(r) {
 /** On GitHub's trial merge of a pull request: { code, out }. Red past 40 uncovered lines, but for three days after it came to `main`, when it only says
  *  what it would do. Red where it breaks, from its first day: a quiet pass is what he was promised would not happen, and the step comes from the pull
  *  request's own files, so a mend can be pushed. */
-export function docsGuard({ root, now, line = LINE, fetch }) {
+export function docsGuard({ root, now, fetch }) {
   try {
-    const r = count(root, 'HEAD^1', 'HEAD^2', { line, fetch }), said = counted(r)
+    const r = count(root, 'HEAD^1', 'HEAD^2', { fetch }), said = counted(r)
     if (r.open <= SMALL) return { code: 0, out: said }
     const on = switchedOn(gitAt(root), 'HEAD^1'), wait = on === null || now / 1000 < on + DAYS
     const until = on === null ? 'The check is not on main yet: it only counts, and refuses nothing.' : `It only counts until ${new Date((on + DAYS) * 1000).toISOString().slice(0, 16)}Z: from then on this is refused.`

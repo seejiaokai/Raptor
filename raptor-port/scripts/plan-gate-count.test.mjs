@@ -133,10 +133,6 @@ test('the step on a main that never held it: green, and says so', () => {
     const r = C.docsGuard({ root: dir, now: Date.now() }); assert.equal(r.code, 0); assert.match(r.out, /41 lines[\s\S]*not on main yet/)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
-project('the multi-squadron build is printed and never refused, until main holds it; any other branch is counted as ever', (p) => {
-  const line = p.save({ 'raptor-port/docs/line.md': 'the line begins\n' }); p.save({ [STORE]: more(500) }); const r = p.step('b', { line }); assert.equal(r.code, 0); assert.match(r.out, /NOT CHECKED[^\n]*multi-squadron build/)
-  p.on('c', 'main').save({ [PERMS]: more(41) }); assert.equal(p.step('c', { line }).code, 1); p.on('main').join('b'); p.on('d', 'main').save({ [PERMS]: more(41) }); assert.equal(p.step('d', { line }).code, 1)
-})
 project('the step breaking is red from its first day and says that nothing is lost; run by GitHub it reads its own folder and ends as it should', (p) => {
   p.save({ [PERMS]: more(41) }); for (const days of [1, 4]) { const r = C.docsGuard({ root: p.dir, now: (T0 + days * DAY) * 1000 }); assert.equal(r.code, 1); assert.match(r.out, /the plan check broke; nothing is lost/) }   // no trial merge stands here
   const r = p.step('b', { days: 1, fetch: () => { throw new Error('the download failed') } }); assert.equal(r.code, 1); assert.match(r.out, /the download failed/)
@@ -151,5 +147,5 @@ project('what the count will read is fetched in one go before it is read: the br
 /* ---------- the workflow ---------- */
 test('the step stands last in docs-guard, on a pull request alone, and asks nobody whether it is a draft', () => {
   const y = readFileSync(new URL('../../.github/workflows/docs-guard.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), last = y.slice(y.lastIndexOf('\n      - '))
-  assert.match(last, /plan-gate-count\.mjs/); assert.match(last, /if: github\.event_name == 'pull_request'/); assert.doesNotMatch(y, /DRAFT|ready_for_review/); assert.match(y, /timeout-minutes: 12\n/)
+  assert.match(last, /plan-gate-count\.mjs/); assert.match(last, /if: github\.event_name == 'pull_request'/); assert.doesNotMatch(y, /DRAFT|ready_for_review/); assert.match(y, /timeout-minutes: 15\n/)
 })

@@ -393,8 +393,6 @@ export function readSlip(slip) {
 export const planLine = (s) => `${s.path} (by helper ${s.by.slice(0, 7)}), for ${s.files.join(', ') || 'no file'}: ${s.lines ? `${s.lines.toLocaleString('en')} lines, cleared ${s.wrote ? `after ${s.wrote.toLocaleString('en')} lines of its files were written` : 'before the code'}` : 'no line yet'}.`
 /** For the brief of whoever reads the finished work. */
 export const holdLine = (plan) => `For the reader's brief: Hold the finished work against ${plan}: what it does that the plan does not say, and what the plan says that it does not do.`
-/** Said on the multi-squadron build, which is told and never refused until it is live (his D4642). */
-export const NOT_COUNTED = 'PLAN GATE (D4642): NOT CHECKED. This is the multi-squadron build, whose lines of code nobody counts here. A change of over 40 needs its plan cleared all the same: with none, your report says NOT CHECKED. Nothing is refused.'
 /** What a chat is told of a branch past that, and what GitHub says of it: `r`, what `count` gives; `calm`, what became of the work. */
 export const toldOf = (r, calm = 'Nothing was refused or lost.') => {
   const open = r.files.filter((f) => f.left).map((f) => f.file.replace(/^raptor-port\/(?:src\/)?/, ''))
