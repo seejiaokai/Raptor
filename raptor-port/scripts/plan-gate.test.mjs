@@ -318,10 +318,15 @@ inWorld('a held version, a ruling changed beside another part: the one that held
   const [two] = startOf(await go(w, 'check', f)); assert.equal(apart(w, B, two), null); assert.match(await go(w, 'state', f), /HELD by helper aaaaaaa/); assert.equal(clears(w, A, one), null); assert.match(await go(w, 'state', f), /CLEARED by helper bbbbbbb and aaaaaaa|CLEARED by helper aaaaaaa and bbbbbbb/)
 })
 inWorld('an earlier text put back whose ruling changed since, the later one cleared meanwhile: there is always something to hand out; and what an older program kept, with no mark of the rulings, is checked again', async (w) => {
-  const f = w.file('W1.md', PLAN); assert.equal(clears(w, A, startOf(await go(w, 'check', f))[0]), null); w.file('W1.md', PLAN.replace('a remark', 'two remarks')); assert.equal(clears(w, A, startOf(await go(w, 'check', f))[0]), null); anew(w); assert.equal(apart(w, A, startOf(await go(w, 'check', f))[0]), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  const two = PLAN.replace('a remark', 'two remarks'), f = w.file('W1.md', two), round = async (id) => assert.equal(apart(w, id, startOf(await go(w, 'check', f))[0]), null); await round(A); w.file('W1.md', PLAN); await round(A); anew(w); w.file('W1.md', two); await round(A); assert.match(await go(w, 'state', f), /CLEARED/)
   w.file('W1.md', PLAN); assert.match(await go(w, 'state', f), /NOT CHECKED/); const [back_] = startOf(await go(w, 'check', f)); assert.ok(back_); assert.equal(apart(w, B, back_), null); assert.match(await go(w, 'state', f), /CLEARED/)
-  const p = `${w.home}/plans-2026-12.jsonl`; w.put(p, readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => { const j = JSON.parse(l); if (j.seen) j.parts = j.parts.map((x) => x.slice(0, 2)); for (const x of Array.isArray(j.files) ? j.files : []) delete x.rules; return JSON.stringify(j) + '\n' }).join(''))
+  const p = `${w.home}/plans-2026-12.jsonl`, h = w.file('W2.md', '# Order W2\nThe bell is quiet (D3442).\n'), asked = await go(w, 'check', h); w.put(p, readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => { const j = JSON.parse(l); if (j.seen) j.parts = j.parts.map((x) => x.slice(0, 2)); for (const x of Array.isArray(j.files) ? j.files : []) delete x.rules; return JSON.stringify(j) + '\n' }).join(''))
   assert.match(await go(w, 'state', f), /NOT CHECKED/); const [last] = startOf(await go(w, 'check', f)); assert.equal(apart(w, B, last), null); assert.match(await go(w, 'state', f), /CLEARED/)
+  // an order it had written already is the same order still, and counts once it is asked for anew
+  const [same] = startOf(await go(w, 'check', h)); assert.equal(same, startOf(asked)[0]); assert.equal(apart(w, B, same), null); assert.match(await go(w, 'state', h), /CLEARED/)
+})
+inWorld('a ruling changed between the first order and the one that is done: the later one clears the file', async (w) => {
+  const f = w.file('W1.md', PLAN); await go(w, 'check', f); anew(w); assert.equal(apart(w, A, startOf(await go(w, 'check', f))[0]), null); assert.match(await go(w, 'state', f), /CLEARED/)
 })
 inWorld('a setup taken out, or parts put in another order, with nothing else new: the whole file is gone through again, never a look at nothing', async (w) => {
   const f = w.file('W1.md', PLAN); clears(w, A, startOf(await go(w, 'check', f))[0]); assert.match(await go(w, 'state', f), /CLEARED/)
