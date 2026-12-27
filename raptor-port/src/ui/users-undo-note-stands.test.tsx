@@ -4,9 +4,9 @@
    pressed again, an older change went. Now the Undo's own note stands, and says after itself only what of his is lost. */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { act } from '@testing-library/react'
-import { withThird } from '../test-support/msq-world'
+import { withThird, signInAs } from '../test-support/msq-world'
 import { HOOKS } from '../engine/hooks'
-import { accountById, updateAccount } from '../state/accounts'
+import { accountById, accountOfPid, requestAccess, updateAccount } from '../state/accounts'
 import { globalUndo } from '../undo/timeline'
 import { toast, toastBatch } from './toast'
 import { $, app, press, settle, typeIn, doing, guardTeardown, goAdmin } from '../test-support/msq-guard-testkit'
@@ -53,6 +53,30 @@ describe('an Undo or a Redo that changes the man whose row is open', () => {
     await arrow('#undoBtn')
     expect(note(), 'the row put out of sight, Data in its place').toMatch(/^Undid: .*\. Your unsaved change to Hex’s row was lost\.$/)
   })
+  it('the same sign-in name in other capitals is the one Save would keep: nothing is lost', async () => {
+    await app('hunter'); const name = accountById(HEX_ACCT)!.name
+    await rename(); await openHex(); await typeIn('#accEdName', ` ${name.toUpperCase()}`); await arrow('#undoBtn')
+    expect(accountById(HEX_ACCT)!.name).toBe(name)
+    expect(note()).toMatch(/^Undid: /); expect(note()).not.toMatch(/lost/)
+  })
+  for (const [picked, lost] of [['the same man', false], ['another man', true]] as const) for (const hidden of [false, true])
+    it(`Give access given, taken back, ${picked} picked again${hidden ? ', out of sight' : ''}: his Redo gives it, and ${lost ? 'the other pick is said to be lost' : 'nothing is said to be lost'}`, async () => {
+      signInAs('newface@mail')
+      expect(requestAccess({ cs: 'Nomad', ini: 'NM', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull()
+      await app('hunter'); await goAdmin()
+      const give = async (pid: string) => { await press($('[data-approve]')); await typeIn('#apvPid', pid) }
+      await give('pike'); await press($('#apvGo'))
+      expect(accountOfPid('pike')?.name).toBe('newface@mail')
+      await arrow('#undoBtn'); expect(accountOfPid('pike')).toBeUndefined()
+      await press($('[data-approve]'))
+      const other = [...($('#apvPid') as HTMLSelectElement).options].map(o => o.value).find(v => v && v !== 'pike')!
+      await typeIn('#apvPid', lost ? other : 'pike')
+      if (hidden) await goAdmin('Data')
+      await arrow('#redoBtn')
+      expect([accountOfPid('pike')?.name, $('#apvPid')]).toEqual(['newface@mail', null])
+      expect(note()).toMatch(lost ? /^Redid: .*\. Your unsaved change to Nomad’s request was lost\.$/ : /^Redid: /)
+      if (!lost) expect(note()).not.toMatch(/lost/)
+    }, 30000)
   it('(control) out of sight and changed by somebody else: silent, as before', async () => {
     await app('hunter'); await openHex(); await typeIn('#accEdName', 'hex.typed@mail'); await goAdmin('Data'); const before = note()
     await rename(); await settle()

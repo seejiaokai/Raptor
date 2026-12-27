@@ -39,7 +39,7 @@ import {
   approveRequest, approveRequestNew, addPersonAndAccount, declineRequest, saveAccess,
   requestSummary, accessAlert, markRequestsSeen, MAX_SIGNIN, isAdminAccount, signedInAccount, levelIn, sessionLapsed, sessionNow, mayGivePlanNow,
   REQ_PFX, type Account, type AccountRole, type AccessRequest, type AccessSave, type AccessLine,
-  ACCOUNTS_LIST, ACCOUNT_PFX, accountRowsNow, accountsReadFrom, adminNow, levelAcct, normName,
+  ACCOUNTS_LIST, ACCOUNT_PFX, accountByName, accountRowsNow, accountsReadFrom, adminNow, levelAcct, normName,
 } from '../state/accounts'
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
@@ -280,6 +280,13 @@ function giveBoxes(g: GiveWork): number {
   let n = (s.mode && t.mode !== g.on.mode0 ? 1 : 0) + (s.pid && t.pid !== '' ? 1 : 0) + (s.role && t.role !== GIVE_ROLE0 ? 1 : 0) + (s.postIn ? 1 : 0)
   if (s.np) { const r = JSON.parse(g.on.req) as AccessRequest; n += npBoxes(t.np, { cs: r.cs, ini: r.ini, seat: r.seat, cat: r.cat }) }
   return n
+}
+/* …and how many are LOST where his own Undo or Redo closes the form (lostBoxes below, the row's): none where the request now
+   stands given just as he had it picked — the same man, or the same new person, with the same role */
+function giveLost(g: GiveWork): number {
+  const t = g.typed, a = accountByName((JSON.parse(g.on.req) as AccessRequest).name), p = a && a.role === t.role ? P(a.pid) : null
+  const asPicked = !!a && !!p && (t.mode === 'roster' ? a.pid === t.pid : !t.set.postIn && NP_BOXES.every(k => String(p[k] ?? '') === String(t.np[k] ?? '').trim()))
+  return asPicked ? 0 : giveBoxes(g)
 }
 function giveDiffers(g: GiveWork): boolean {
   const t = g.typed, s = t.set
@@ -1279,7 +1286,9 @@ function lostBoxes(pid: string, on: OpenedOn, t: Typed): number {
   if (kindOf(on) === 'arch') return (t.set.box && t.box.trim() !== was.box && t.box.trim() !== now.box ? 1 : 0) + (t.set.postIn ? 1 : 0)
   const line = (l: Record<string, AccessLine>, u: string) => JSON.stringify(l[u] ?? null)
   const units = t.set.lines ? [...new Set([...Object.keys(t.lines), ...Object.keys(was.lines)])] : []
-  return (t.set.name && t.name !== was.name && t.name !== now.name ? 1 : 0) + (t.set.role && t.role !== was.role && t.role !== now.role ? 1 : 0)
+  /* (the name as Save keeps it: capitals and spaces round it are no other name) */
+  const name = normName(t.name)
+  return (t.set.name && name !== was.name && name !== now.name ? 1 : 0) + (t.set.role && t.role !== was.role && t.role !== now.role ? 1 : 0)
     + units.filter(u => line(t.lines, u) !== line(was.lines, u) && line(t.lines, u) !== line(now.lines, u)).length
 }
 function rowWork(pid: string | null, on: OpenedOn | null, t: Typed | null): 'user' | 'arch' | null {
@@ -1857,7 +1866,7 @@ function useOpenWorkJudged(
     const why = judge({ kind: 'give', ...g }, 'draw')
     if (why !== 'ok') {
       next = { ...next, give: null }
-      if (noteOwed({ kind: 'give', ...g }, why, true)) owed.push({ says: g.drawn.onScreen ? changedWhileOpenWords(g.callsign) : null, afterUndo: unsaved(g.callsign, 'request', giveBoxes(g)) })
+      if (noteOwed({ kind: 'give', ...g }, why, true)) owed.push({ says: g.drawn.onScreen ? changedWhileOpenWords(g.callsign) : null, afterUndo: unsaved(g.callsign, 'request', giveLost(g)) })
     } else if (g.drawn.onScreen !== j.shown) next = { ...next, give: { ...g, drawn: { onScreen: j.shown } } }
   }
   const a = work.add
