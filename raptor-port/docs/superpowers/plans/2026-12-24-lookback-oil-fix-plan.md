@@ -219,10 +219,10 @@ No file here is on the change count's branch but `engine/publish.ts`, which this
 - **Step 4: written and committed, not yet checked wide.** The one question is `engine/people.ts deletedSince` / `deletedOn`; the words `leavewar/engine/oilleft.ts`; the doors in `leavewar/state/store.ts` (`oilLeftOut`,
   `deletedAwardWhy`); the save check `state/perms.ts deletedAwardViolation`; Undo and Redo in `state/person-delete.ts`; the note `leavewar/ui/OilLeftNote.tsx`, drawn by `Matrix.tsx`, said by `SelectSheet` and `BidPicker`.
   `ui/caldrag.ts` needed no change: it asks `planMoveBlock`. `leavewar/deletedaward.test.ts` holds R1-3 unweakened and six neighbours (7 pass).
-- **Next, in order:** (1) read the wide test run 52155775880 (steps 1 and 2; sent before step 4), then send again with step 4 in (`scripts/ci/tests-send.mjs --chat 619`: the OIL, award, delete, Undo, permission, drag-window and
-  Approvals tests). (2) Tests still owed from §3: the real Grant OIL press in the drag window (note shown, window closed, no second press), a drag of barred days alone (grey note above Days), a Delete posting run and not yet run, posted
-  out earlier than the delete, a removal's Undo after the delete, another squadron's man, one war alone. (3) Tell chat 621 (`local_8b4682f6-fc6b-4097-bfac-095c2aa4368d`) that step 4 has landed. (4) The contracts of §5,
-  `docs/file-map.md` (three new source files) and `docs/find-your-way.md`'s route or why none. (5) The note beside its drawing, phone and desktop. (6) FULL check: the checklist's steps 2 to 21; its sheet; scenarios by Astra and a fresh
-  Opus. (7) `npm run lint:changed`, then the pull request, his look.
-- **Unsure, to test:** `grantOilDays` answers "could not be saved" when the last check takes a part-given grant back, but null as before when nobody was left out (older than this job).
-- **Chat 615** is not archived: check it has stopped and that its folder holds nothing found nowhere else.
+- **Done since (28 Dec 26):** the wide tests with step 4 in (296 files, all green); the tests owed from §3 (`leavewar/ui/dragoildeleted.test.tsx`, `leavewar/deletedaward.test.ts`); the contracts, the file map; the note beside its drawing at both sizes
+  (`scripts/handpass/lbo619-note.mjs`). **No route in `docs/find-your-way.md`:** nothing new a person sets out to do; the one new thing on screen, the note, comes by itself after a press that was there before.
+- **Where the save check takes a part-given grant back,** `grantOilDays` says "This change could not be saved." and gives nothing: tested. Where nobody was left out it still answers null, as before this job.
+- **The award Move of D3021, not built, meets no gap:** `updateLedgerEntry` already refuses an award that would end on a barred day, and the first test of `deletedaward.test.ts` holds it.
+- **Next, in order:** (1) the evidence sheet `docs/handpass/2026-12-28-lookback-oil.md` and the roll-call (checklist steps 4, 6, 8, 9). (2) Scenarios: Astra and a fresh Opus, blind to each other. (3) Size the walk, tell him the firm size, then the walks: a fresh
+  Opus and a second fresh Opus, in Claude's cloud (D4424), after opening the pull request so its checks run meanwhile. (4) The reads: two Astra sessions and one fresh Opus, which also reads the two "not built" marks taken off `oil.md`. (5) Break tests. (6) Tell chat 621
+  (`local_8b4682f6-fc6b-4097-bfac-095c2aa4368d`) that the third fix has landed. (7) The closing records, his look.
