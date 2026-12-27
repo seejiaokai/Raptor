@@ -78,7 +78,7 @@ Pictures for single lines:
 - **Restored man, other squadron:** tried because the restore's note promises a check later. Gave lead 3.
 - **A finished clear still asks to discard.** Tried to see whether clearing 149's history touches 142's. Kestrel: Admin, Data, Edit history, "A specific date", 14 Jul, "Clear edit history…", second press, "Cleared 2 entries". 149's history went and 142's stayed whole (`own3-6-142-after-DECIDES-a.png`). But leaving the page then asks "Discard what you typed? Clear edit history", though the clear is done. Twice (`own4-2-leaving-DECIDES-b.png`).
 - **"+ Add a person" half filled on 149, then 142 picked:** it asks "Discard" or "Keep editing", and 142's form opens empty. Nothing found.
-- **Ranger's own unsaved Undo step on 142, then Ctrl+Z on 149:** nothing undone on either. Nothing found.
+- **Ranger files a course on 142 (so an Undo step waits), then presses Ctrl+Z on 149:** nothing undone on either. Nothing found.
 
 ## 5. Where a control had to be looked for
 
