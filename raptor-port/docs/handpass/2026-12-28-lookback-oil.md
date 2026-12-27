@@ -13,55 +13,55 @@ grid. 7. Roles: NO right changes; the save check is in the permissions file, so 
 ## 2. The rulings that apply
 | Ruling | What the running app must do | Seen |
 |---|---|---|
-| D2, D142 | A holiday declared after publication waits for a new publication; one taken away never removes OIL silently | |
-| D43, D44 | ALL / ALL AVAIL earn as named people do; the crowd is frozen at publication | |
-| D45, D103 | The change reads pending, the four sign-offs fall, and putting it back restores both | |
-| D1, D4497 | MAIN and SPARE of one shift are one event; a cancelled row wears no edge and a tap on it takes nothing away | |
-| D24 | Someone on SPARE alone still earns nothing by default | |
-| D1783 | A tap on a puck that cannot earn says why in the plain passing note | |
-| D299, D321, D4491 | No OIL from the day of the delete; everyone else gets theirs; the note, its Undo; days between a posting out and the delete still allowed | |
-| D82 | A second press cannot give anyone theirs twice: the window closes | |
-| D1667, D1668 | A refusal is the app's grey "Blocked:" note, above Days | |
-| D2193, D4215 | The holiday forms' green warning names the published days, unchanged | |
+| D2, D142 | A holiday declared after publication waits for a new publication; one taken away never removes OIL silently | C6, C7, C9, C10, C11, C27: "1 pending", no OIL till the amendment; taken away, the 46 HOs stay till the next one |
+| D43, D44 | ALL / ALL AVAIL earn as named people do; the crowd is frozen at publication | C6, C8, C12: 46 people, frozen at publication; Vector on a course changes the working copy alone |
+| D45, D103 | The change reads pending, the four sign-offs fall, and putting it back restores both | C6, C10: the four names go and come back by themselves, by Undo, Delete, an Off day, a date change |
+| D1, D4497 | MAIN and SPARE of one shift are one event; a cancelled row wears no edge and a tap on it takes nothing away | C1, C2, C4, C5; R1, R2, S1, S2 |
+| D24 | Someone on SPARE alone still earns nothing by default | C2, C4; and a credit given by hand on SPARE alone now outlives two taps (find 7, R1, S1) |
+| D1783 | A tap on a puck that cannot earn says why in the plain passing note | C1, C4 (a), R6: the plain note, nothing taken away |
+| D299, D321, D4491 | No OIL from the day of the delete; everyone else gets theirs; the note, its Undo; days between a posting out and the delete still allowed | C14 to C25; R5, S3 (e), S4 |
+| D82 | A second press cannot give anyone theirs twice: the window closes | C14 step 2, R4 (e): the second press gives nothing |
+| D1667, D1668 | A refusal is the app's grey "Blocked:" note, above Days | C15; the PC's rows |
+| D2193, D4215 | The holiday forms' green warning names the published days, unchanged | C6, C7: unchanged; its new words are the next job |
 
 ## 3. The roll-call
-Marks: YES, NO because, MISSING. Blank: not walked yet.
+Marks: YES, NO because, MISSING. The C numbers are the scenarios of §5, all pressed on the running app; D desktop, P phone.
 
 ### A. A published day whose OIL no longer matches (R1-1)
 | Place that draws "N pending" or acts on it | Shows | Usable | What else is painted there |
 |---|---|---|---|
-| Edit Schedule, the day's head: "N pending", "To sign" / "To publish" | | | |
-| The Scheduler Board, the same head | | | |
-| View-only Sched: the issued face, and its working copy | | | |
-| The four sign-off boxes fall, and come back when the holiday is taken away | | | |
-| The Publish AL panel and its count | | | |
-| The changes window, "To go out": the line's words | | | |
-| The saved plans' list count | | | |
-| The amber "Publish this day again…" line (D2003, D2004) | | | |
-| The Leave War's FO / HO and the OIL tracker after the amendment, both ways | | | |
-| The three doors: Inputs → Holidays; the war's New event → PH; the holidays file | | | |
+| Edit Schedule, the day's head: "N pending", "To sign" / "To publish" | YES: C6, C7, C10, C12, D and P | YES: "To sign" and "Publish AL1" follow it | the plans menu, the bell: apart |
+| The Scheduler Board, the same head | YES: C6, C8, D and P | YES | OIL Earn, the issues line: apart |
+| View-only Sched: the issued face, and its working copy | YES: C3, C8: the issued face keeps what went out, the working one says pending | YES, the plans menu | the version's name |
+| The four sign-off boxes fall, and come back when the holiday is taken away | YES: C6, C10, both ways; R2 | YES, signed again | — |
+| The Publish AL panel and its count | YES: C8 | YES; unsigned it does nothing (C6) | — |
+| The changes window, "To go out": the line's words | YES: C6, C8, C12, C13: "What this day earns · changed" | YES | the crowd's own line, where both changed |
+| The saved plans' list count | YES: C8, C27 | YES | — |
+| The amber "Publish this day again…" line (D2003, D2004) | YES: C6, C7, both ways | YES; on a phone behind "1 issue" | the day's other issues |
+| The Leave War's FO / HO and the OIL tracker after the amendment, both ways | YES: C6, C7, C11, C29 | YES | the PH mark on the date |
+| The three doors: Inputs → Holidays; the war's New event → PH; the holidays file | YES: C6 (Holidays), C7 (the war), C11 (the file) | YES, and Undo of each | — |
 
 ### B. A flying puck's green edge and its OIL switch (R1-4)
 | Place | Shows | Usable | What else is painted there |
 |---|---|---|---|
-| Edit Schedule's week, a flying line and an SC line | | | |
-| The Scheduler Board, the same | | | |
-| View-only Sched, working and issued | | | |
-| OIL Earn on the board: the puck, the row's switch, the day's figure | | | |
-| The ALL AVAIL window's earning half | | | |
-| His other pucks that day (a desk, a ground row) | | | |
+| Edit Schedule's week, a flying line and an SC line | YES: C1, C4 (g); S2 (b) | YES | the amendment's own mark |
+| The Scheduler Board, the same | YES: C1, C2, C4, D and P | YES | the conflict's red ring, by its own rule |
+| View-only Sched, working and issued | YES: C3, and the member's view on a phone | NO because it is read-only | — |
+| OIL Earn on the board: the puck, the row's switch, the day's figure | YES: C1, C2, C4, C5; R1, S1 | YES; the desktop hover "tap to credit him" is never reached (find 8) | — |
+| The ALL AVAIL window's earning half | YES: C5 step 4 | YES | — |
+| His other pucks that day (a desk, a ground row) | YES: C4 (h), C5 step 4 | YES, each its own switch | — |
 
 ### C. OIL given by hand to someone deleted (R1-3)
 | Door, or way back | Shows | Usable | What else is painted there |
 |---|---|---|---|
-| The drag window: several people, one deleted | | | |
-| The drag window: his row alone, some days barred; all barred | | | |
-| The one-day window over an entry of several days, "All n days" | | | |
-| The one-day window on a barred day; the day's list editor | | | |
-| The OIL tracker's form and editor | | | |
-| Undo and Redo, in the top bar and on the note | | | |
-| A reload, a sign-out, another admin | | | |
-| The note: its six seconds, another press, a page left, a phone's keys | | | |
+| The drag window: several people, one deleted | YES: C14, C18, C25, D, P and by finger | YES | the note over the grid, never over a window (find 4) |
+| The drag window: his row alone, some days barred; all barred | YES: C15, C20 | YES | the "Blocked:" note above Days |
+| The one-day window over an entry of several days, "All n days" | YES: C19 step 1, C21; R4 (the overseas duty); over a picked range R3, S3 | YES | — |
+| The one-day window on a barred day; the day's list editor | YES: C23, C20; a bare day of theirs opens nothing | YES | — |
+| The OIL tracker's form and editor | YES: C19 step 4, C24 | YES; someone deleted has no row there (find 10) | — |
+| Undo and Redo, in the top bar and on the note | YES: C14, C16, C21, C22; R5, S4 | YES | — |
+| A reload, a sign-out, another admin | YES: C16 (i), C25, S3 (g), and the last line of every scenario | YES | — |
+| The note: its six seconds, another press, a page left, a phone's keys | YES: C16, C17, D, P and by finger; keys: C15 step 7 | YES; a double tap no longer falls through (find 5) | after its Undo, "Undid: OIL awards" may lie across a day window's buttons for a moment; they still work |
 
 ## 4. The five sizing lines (§7.0)
 1. **The type of change: D leads** (a green edge and a pending count, each drawn in several places), with **G** (publish, amend, withdraw, load, reload), **A** (one shared OIL calculation), **C** (a note with a six-second life and its own Undo) and **H** at the edge (a save check in the permissions file). FULL, high risk: OIL, the published record, saved data.
@@ -81,7 +81,7 @@ Marks: YES, NO because, MISSING. Blank: not walked yet.
    The minutes are estimates from the rows above, not measured. If w1d runs over, C18 and C19 are the ones to hand to another walker. The first walk signs off; the second is for bad data, the last press after a switch, and what was saved.
    **Extra sizes:** touch in Chrome at 402 for finger drags and scrolls (C14, C16, C17). **His PC** (`order-pc.md`, 7 rows, about 25 min): the note turned sideways, 1536 × 700, a real window at 125%, wider letters, the four drawings of fault 2 never yet set beside the build.
    **Repeated cases a test carries** (none stands in for a press): the overnight line and the AVALON and BB defaults, `src/engine/oilexempt.test.ts`; B and R hour sums, `src/engine/oilscintime.test.ts`; a refusal in the middle of a grant and a forged award, `src/leavewar/deletedaward.test.ts`; a placeholder standing for nobody, `src/engine/oilholidaycrowd.test.ts`. What each proves: `combined.md` §3.
-5. **After the walk:** (open)
+5. **After the walk:** all 30 scenarios done, 2,578 pictures, about 25 to 43 minutes a walker with the start-up, side by side; four finds in this job (two of the new note, one Undo road, one lost credit), two of OIL going missing that the live app has too, the rest older; two lines of the orders were wrong. The re-walk of the cures: 12 scenarios, two fresh Opus, 846 pictures, 22 and 26 minutes; nothing in the change, one line of the order wrong.
 
 **The lessons of §7.11, one line each:** `docs/superpowers/briefs/2026-12-28-lookback-oil-sizing.md`.
 
@@ -91,14 +91,28 @@ the plain-user round (`…-scenarios-combined.md`): its §1 says where each sour
 why, §4 which scenario fills each cell of §3 here.
 
 ## 6. Orders walked: what the screen said, what the OIL said
+Each walker's own table, with its deciding pictures: `docs/handpass/parts/2026-12-28-lookback-oil-walk-<w>.md`. In every scenario the screen and the OIL agreed, on the grid, in the tracker and after a reload.
+
+| Walk | Build | Scenarios | Result |
+|---|---|---|---|
+| w1a to w1d, the first walk (fresh Opus, cloud) | `3ab3ff5ed7` | C1 to C19 and the plain-user round | 18 of 20 pass; C2 fails on a hover no mouse reaches (find 8), the plain-user round on a lost first press (find 9), both older |
+| w2a, w2b, the second walk (bad data, midnight, the last press, both squadrons, what is saved) | `3ab3ff5ed7` | C20 to C29 | 7 of 10 pass; C20 (find 4), C22 (find 6), C28 (the order was wrong, find 7b) |
+| His PC, the drawings and the window sizes | `3ab3ff5ed7` | 6 rows | 6 of 6 (§8) |
+| r1, the re-walk of the cures, first (fresh Opus, cloud) | `e956fbbeed` | R1 to R6: two taps, a published day, a range, ranges over other days, the note, the neighbours | 6 of 6, D and P |
+| r2, the re-walk, second | `e956fbbeed` | S1 to S6: what can come between two taps, a line that flies for a while, ranges pressed badly, Undo past someone deleted, 149, a plain-user round | 6 of 6; S4 was marked failed by a wrong line of the order: OIL for 13 Jul may come back to someone deleted from the 15th, being before the delete (D4491); for the 20th it does not |
+
+The host opened the deciding pictures of every find and of the re-walk, and pressed finds 4 to 7 and 7a itself on the build before and after its cure (`D:/raptor-work/623/repro/`).
 
 ## 7. Carried by a test
 | Claim | Test | Through the real controls? |
 |---|---|---|
-| A holiday declared, taken away, put back; ALL AVAIL alone, ALL alone, with named people; an amended day | `src/engine/oilholidaycrowd.test.ts` (10) | No: the writers |
-| MAIN and SPARE, one cancelled, either way round; SPARE alone; an ordinary line | `src/ui/oilseatrow.test.tsx` (11) | The board's own tap for some |
-| Every store door, the save check in both stores, Undo and Redo, a Delete posting run and not run, 149's own, one war alone | `src/leavewar/deletedaward.test.ts` (13) | No: the store's doors |
-| The real drag and Grant OIL press; the window gone; the note; its Undo; the "Blocked:" note above Days | `src/leavewar/ui/dragoildeleted.test.tsx` (4) | Yes, in a browser without layout |
+| A holiday declared, taken away, put back; ALL AVAIL alone, ALL alone, with named people; an amended day | `src/engine/oilholidaycrowd.test.ts` (11) | No: the writers |
+| MAIN and SPARE, one cancelled, either way round; SPARE alone; an ordinary line | `src/ui/oilseatrow.test.tsx` (12) | The board's own tap for some |
+| Every store door, the save check in both stores, Undo and Redo, a Delete posting run and not run, 149's own, one war alone | `src/leavewar/deletedaward.test.ts` (26) | No: the store's doors |
+| The real drag and Grant OIL press; the window gone; the note; its Undo, pressed once and twice; the "Blocked:" note above Days; a pressed day of someone deleted that must not wait | `src/leavewar/ui/dragoildeleted.test.tsx` (15) | Yes, in a browser without layout |
+| Two taps put back a credit given by hand, through a reload, Undo, a hand-over, a plan | `src/ui/oilkeepcredit.test.tsx` (10) | The board's own taps |
+| Grant OIL over a picked range, with someone deleted in it too | `src/leavewar/ui/rangegrantoil.test.tsx` (5) | Yes, the one-day window |
+| The Undo list goes on past an OIL award that can never come back, and past nothing else | `src/leavewar/deletedaward-undolist.test.ts` (5) | No: the list itself |
 
 ## 8. The drawings beside the build
 The note and the "Blocked:" line (`docs/mock/2026-12-24-lookback-questions/img/q1-a-*`, `q1-none-*`), 28 Dec 26, by
@@ -115,6 +129,7 @@ By a fresh Opus that built nothing (chat 623; its report: `docs/handpass/parts/2
 28 green: 26 were gaps and got a test (`oilholidaycrowd`, `deletedaward`, `dragoildeleted`, `oilleftnote-css`), two decide nothing today and left the list (the day an award would END on, since no door changes a date yet; the hidden name in `oilLeftOut`). The second run (52164801570): 63 of 64, the
 one left being a wrong new test, put right and rerun on his PC with its two neighbours, 3 of 3. No app code and no assertion of an older test changed. **One of ours was hollow:** "an award given before the delete and undone never comes back by Redo" stays green without the Redo check, because a delete by
 hand ends every Redo (D4590); the new midnight test holds it.
+**The cures of the walk's finds: 14 more (65 to 78), every one CAUGHT** (runs 52173376745, where the first ten were 65 to 72, 75 and 76, and 52175175711): 78 in the list.
 
 ## 10. The reads (D4341: two Astra sessions, one fresh Opus)
 
@@ -124,13 +139,30 @@ hand ends every Redo (D4590); the new midnight test holds it.
 | 1 | GitHub's first full run | the count's safeguard met R1-1's new mark (§13) | the test settled, no app fault |
 | 1b | the break tests | 26 lines of the three fixes that no test watched, the one-day window's part-given grant among them | 26 tests added; no app fault |
 | 1c | the break-test helper | OLDER: one Undo step of someone since deleted is refused each time and every earlier step is out of reach | filed already: `OUTSTANDING.md`, the last seven walks' list of 24 Dec, item 10, part of [UNDO-LIST-MOVES-ON] |
-| 2 | PC walker, seen by the host | OLDER, not this change: on a phone's day board the words "— name —" run into the arrow of APPROVED BY | to the backlog with the closing records |
+| 2 | PC walker, seen by the host | OLDER, not this change (now (9) of [OIL-WALK-LEADS-623]): on a phone's day board the words "— name —" run into the arrow of APPROVED BY | to the backlog with the closing records |
 | 3 | PC walker, seen by the host | OLDER, not this change: on a phone's day board in OIL Earn "— FCP empty —" and "— RCP empty —" break, a lone dash on a second line | to the backlog with the closing records |
+| 4 | w2a, C20; the host on both builds | **LIVE TOO.** A press on a bare day of someone deleted opened nothing but was kept; OIL given over it later opened that day's window by itself, over the note that says who was left out | cured, red first (`Matrix.tsx`); R5 |
+| 5 | w1d, C16; the host | **NEW, this job's note.** Its Undo pressed twice fast: the second tap fell through and opened another person's day (nothing saved) | cured, red first (`OilLeftNote.tsx`, the app's own second-tap rule); R5, by mouse and finger |
+| 6 | w2a, C22; the host on both builds | One Undo step under an OIL award that can never come back was refused at every press, so every earlier step was out of reach. One road to it was opened by this job; the others are live | the new road cured, red first (`undo/timeline.ts inTheWay`, `person-delete.ts onlyHisAwardBack`); the rest is [UNDO-LIST-MOVES-ON], held by him; S4 |
+| 7 | w1a, C5's record; the host on both builds | **NEW, this job's.** OIL given by hand to someone on SPARE alone was lost by an off and an on once they stood on MAIN too: two taps did not end where they began | cured, red first: the refusal remembers the credit (`oilmode.ts`, `oild.kept`); R1, R2, S1, S2 |
+| 7a | w1d, C19; the host on both builds | **LIVE TOO.** "Pick a range" in the one-day window, then Grant OIL, gave the first day only and said nothing: someone owed three days got one | cured, red first (`BidPicker.tsx`; D335 with D1394, the agent's reading, named to him); R3, R4, S3. Over a leave placed on the war the same press still gives one day: his question Q1 |
+| 7b | w2b, C28 | A remark and OIL given in one press go back by one Undo | no fault: D4240; the order's line was wrong. Its note names only the leave, never the OIL: filed, [OIL-WALK-LEADS-623] |
+| 8, 9, 10 | w1a; w1c and w2b; w2a and w2b | OLDER: a hover never reached; a first press lost after a time is typed; two people of one callsign, one deleted | filed, [OIL-WALK-LEADS-623] (5), (2), (3) |
+| 11 | w1c, on the phone; the host's walker on both builds | **LIVE TOO.** A tap just under the ALL AVAIL puck picks the puck, and the person chosen next replaces it: 1 HO in place of 46 | filed first of [OIL-WALK-LEADS-623]: the board's own strip, one cause with a sim's extra place |
+| 12 | r1, r2 | Words and small things, older: "earns OIL again" on a first credit or with nobody earning; a cancelled row's reason does not say it is cancelled; a range picked backwards starts again at the earlier day while the title still names the day tapped | filed, [OIL-WALK-LEADS-623] (6), (10), (11) |
+| 13 | r2 | A typed reason, the only box filled, goes when another person's day is pressed | no fault today: one box alone goes unasked (D3613); D4480 has it ask once the Save button is built |
 
 ## 12. Not walked, and why
+- **His iPhone.** The phone was WebKit on a Linux machine: letters, the real keyboard and a real finger's double tap are his look.
+- **Two people signed in at once, on two devices:** nobody can today (`docs/cannot-happen-today.md`).
+- **The re-walk's phone part** took R1 to R5, S2, S3 (a), (b) and S6; the overseas duty over a range, 149 and the Undo list were pressed on a desktop only: the same code draws both.
+- **Print:** upright print printed another week in the walker's browser only; no print code changed.
+- **Midnight** was walked for the delete (C21), not again after the cures: none of them reads the clock.
 
 ## 13. Gates
 - **Pull request 1087, run 52158727380 on `3ab3ff5ed7`:** 11 of 12 unit groups, all browser-test groups, the Tracker, build, code check and document check green; `unit (raptor 7/8)` red: `src/engine/unitswitch.test.ts`, two
   safeguards that compare what is stored on 1,200 made-up days with values frozen on 24 Dec. Cause, proved day by day by a fresh Opus: R1-1's mark on a day that cannot earn stands in the stored OIL entry of 30 of them; with that word taken out all
   1,200 equal the frozen values. No count, line or discard moved. The test now takes the word out, compares everything else to the byte and holds the 30 days by number; five breaks of the key each turn it red. The frozen values are untouched.
 - **Why nobody saw it before the push:** the 296 "neighbouring" files were chosen by name and area; this one reads the OIL key through the pending list. (For the lessons at the close.)
+- **Run 52165340397 on `935be872c1`:** all green. **Run 52168030012 on `d9dcb8067b`:** one group red on two tests of other work that wait on a slow machine (`changes-doors.test.tsx`, a 20 s limit in a file that took 979 s; `undo-grey-tap.test.tsx`, a double tap), no app code moved since the green run before it; both green in the next.
+- **Run on `e956fbbeed`, the walk's cures in it:** ALL GREEN, 28 passed, 4 skipped (read 06:20, 28 Dec 26).
