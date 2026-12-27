@@ -77,6 +77,20 @@ describe('an Undo or a Redo that changes the man whose row is open', () => {
       expect(note()).toMatch(lost ? /^Redid: .*\. Your unsaved change to Nomad’s request was lost\.$/ : /^Redid: /)
       if (!lost) expect(note()).not.toMatch(/lost/)
     }, 30000)
+  for (const [box, value, lost] of [['#apvRole', 'admin', false], ['#apvPid', 'pike', false], ['#apvModeNew', '', true]] as const)
+    it(`Give access given with Admin, taken back, ${lost ? 'New person pressed instead' : `only ${box} set again`}: his Redo ${lost ? 'says that choice is lost' : 'keeps it, and says nothing is lost'}`, async () => {
+      signInAs('newface@mail')
+      expect(requestAccess({ cs: 'Nomad', ini: 'NM', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull()
+      await app('hunter'); await goAdmin()
+      await press($('[data-approve]')); await typeIn('#apvPid', 'pike'); await typeIn('#apvRole', 'admin'); await press($('#apvGo'))
+      expect(accountOfPid('pike')?.role).toBe('admin')
+      await arrow('#undoBtn'); await press($('[data-approve]'))
+      if (lost) await press($(box)); else await typeIn(box, value)
+      await arrow('#redoBtn')
+      expect([accountOfPid('pike')?.role, $('#apvRole')]).toEqual(['admin', null])
+      if (lost) expect(note()).toMatch(/^Redid: .*\. Your unsaved change to Nomad’s request was lost\.$/)
+      else { expect(note()).toMatch(/^Redid: /); expect(note()).not.toMatch(/lost/) }
+    }, 30000)
   it('(control) out of sight and changed by somebody else: silent, as before', async () => {
     await app('hunter'); await openHex(); await typeIn('#accEdName', 'hex.typed@mail'); await goAdmin('Data'); const before = note()
     await rename(); await settle()

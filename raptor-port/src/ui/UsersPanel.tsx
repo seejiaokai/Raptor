@@ -281,12 +281,14 @@ function giveBoxes(g: GiveWork): number {
   if (s.np) { const r = JSON.parse(g.on.req) as AccessRequest; n += npBoxes(t.np, { cs: r.cs, ini: r.ini, seat: r.seat, cat: r.cat }) }
   return n
 }
-/* …and how many are LOST where his own Undo or Redo closes the form (lostBoxes below, the row's): none where the request now
-   stands given just as he had it picked — the same man, or the same new person, with the same role */
+/* …and how many are LOST where his own Undo or Redo closes the form (lostBoxes below, the row's), box by box: one whose value
+   the request was in fact given with is no loss — the man, the role, a new person's own boxes */
 function giveLost(g: GiveWork): number {
-  const t = g.typed, a = accountByName((JSON.parse(g.on.req) as AccessRequest).name), p = a && a.role === t.role ? P(a.pid) : null
-  const asPicked = !!a && !!p && (t.mode === 'roster' ? a.pid === t.pid : !t.set.postIn && NP_BOXES.every(k => String(p[k] ?? '') === String(t.np[k] ?? '').trim()))
-  return asPicked ? 0 : giveBoxes(g)
+  const t = g.typed, s = t.set, r = JSON.parse(g.on.req) as AccessRequest, a = accountByName(r.name), p = a ? P(a.pid) : null
+  const linked = !!a && t.mode === 'roster' && a.pid === t.pid
+  return (s.mode && t.mode !== g.on.mode0 && !linked ? 1 : 0) + (s.pid && t.pid !== '' && a?.pid !== t.pid ? 1 : 0)
+    + (s.role && t.role !== GIVE_ROLE0 && a?.role !== t.role ? 1 : 0) + (s.postIn ? 1 : 0)
+    + (s.np ? NP_BOXES.filter(k => t.np[k] !== r[k] && !(p && String(p[k] ?? '') === String(t.np[k] ?? '').trim())).length : 0)
 }
 function giveDiffers(g: GiveWork): boolean {
   const t = g.typed, s = t.set
