@@ -3,7 +3,7 @@
    button, so the second tap fell on "OL" and leave was placed and approved for both men on the empty day beside the one he was deciding. A note
    there that comes, goes or changes its length moves the buttons, so what it brings under the finger takes nothing from the same double tap. */
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { notify, writeInputs } from '../../state/store'
 import { resetAnswerTwin } from '../../ui/AskCard'
@@ -13,20 +13,25 @@ import { Matrix } from './Matrix'
 
 useMsqWorld()
 const pointed = document.elementFromPoint
-afterEach(() => { resetAnswerTwin(); cleanup(); document.elementFromPoint = pointed })
+/* The guard's half second is counted on a clock of the test's own, which only `wait` moves. The real one ran on while a slow machine drew the
+   window, so a third tap meant inside the half second came after it and was rightly taken as his own (GitHub, 27 Dec 26). */
+let clock = 0
+beforeEach(() => { clock = 1_000_000; vi.spyOn(performance, 'now').mockImplementation(() => clock) })
+afterEach(() => { resetAnswerTwin(); cleanup(); document.elementFromPoint = pointed; vi.restoreAllMocks() })
+const at = <E extends Event>(e: E): E => Object.defineProperty(e, 'timeStamp', { value: clock })
 const MEN = ['bane', 'pump'] as const, THU = '2026-07-23', FRI = '2026-07-24'
 const el = (id: string) => screen.getByTestId(id)
-const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)); clock += ms })
 const find = (pid: string, name: string) => leaveInputsAt(pid, FRI).find(r => String(r.remarks) === name) as any
 const thu = () => MEN.map(pid => [leaveInputsAt(pid, THU).length, recordsAt(pid, THU).length])
 const EMPTY = [[0, 0], [0, 0]]
 /* a press as a browser sends it, all at one spot unless told */
 const tap = (id: string, kind = 'mouse', y = 700, x = 300) => {
-  const at = el(id), ev = { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind, isPrimary: true, button: 0, clientX: x, clientY: y }
-  document.elementFromPoint = () => at
-  act(() => { at.dispatchEvent(new PointerEvent('pointerdown', ev)) })
-  act(() => { at.dispatchEvent(new PointerEvent('pointerup', ev)) })
-  act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: x, clientY: y })) })
+  const on = el(id), ev = { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind, isPrimary: true, button: 0, clientX: x, clientY: y }
+  document.elementFromPoint = () => on
+  act(() => { on.dispatchEvent(at(new PointerEvent('pointerdown', ev))) })
+  act(() => { on.dispatchEvent(at(new PointerEvent('pointerup', ev))) })
+  act(() => { on.dispatchEvent(at(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: x, clientY: y }))) })
 }
 /* Ranger and Piston each hold 8 to 9 and 10 to 11 on the Friday, the Thursday empty, and both days of both are dragged */
 function dragged(state?: 'pending', noCl = false) {
@@ -40,12 +45,12 @@ function dragged(state?: 'pending', noCl = false) {
     if (state) expect(changeAbsenceById(pid, FRI, String(find(pid, 'Dentist').iid), state)).toBeNull()
   }
   act(() => { notify() }); render(<Matrix />)
-  const a = el(`cell-${MEN[0]}-${THU}`), b = el(`cell-${MEN[1]}-${FRI}`), at = { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: 5, clientY: 5 }
+  const a = el(`cell-${MEN[0]}-${THU}`), b = el(`cell-${MEN[1]}-${FRI}`), spot = { pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: 5, clientY: 5 }
   document.elementFromPoint = () => b
-  act(() => { a.dispatchEvent(new PointerEvent('pointerdown', { ...at, bubbles: true })) })
-  act(() => { window.dispatchEvent(new PointerEvent('pointermove', { ...at, clientX: 40 })) })
-  act(() => { window.dispatchEvent(new PointerEvent('pointerup', { ...at, clientX: 40 })) })
-  act(() => { b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: 5, clientY: 5 })) })
+  act(() => { a.dispatchEvent(at(new PointerEvent('pointerdown', { ...spot, bubbles: true }))) })
+  act(() => { window.dispatchEvent(at(new PointerEvent('pointermove', { ...spot, clientX: 40 }))) })
+  act(() => { window.dispatchEvent(at(new PointerEvent('pointerup', { ...spot, clientX: 40 }))) })
+  act(() => { b.dispatchEvent(at(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: 5, clientY: 5 }))) })
   expect(el('sel-who').textContent).toMatch(/Ranger.*Piston|Piston.*Ranger|2 people/)
   expect(thu()).toEqual(EMPTY)
 }
