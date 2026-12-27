@@ -31,6 +31,8 @@ test('beside a part: what it names, what hangs together with that, the nearest b
   assert.deepEqual(beside(eleven), { named: ['D4590'], tied: ['D4248'], many: [], found: ['D3442'], lost: [] })
   assert.deepEqual(beside(fifteen).tied, ['D3442'])
   assert.deepEqual(beside({ ids: ['D1', 'D4590'], text: '' }).lost, ['D1'])
+  // a branch's name says nothing of what the part is about
+  const asked = []; beside({ ids: [], text: 'Build: claude/the-bell\n# The arrow\nBuild: a wall' }, { search: (t) => (asked.push(t), []) }); assert.deepEqual(asked, ['# The arrow\nBuild: a wall'])
 })
 test('a ruling with more than ten ties lists them and owes a line for none; one tied by way of another is still owed', () => {
   const hub = Array.from({ length: 11 }, (_, i) => `D${900 + i}`), all = new Set(['D50', 'D51', ...hub]), t = P.tiesOf([...hub.map((id) => ({ id, body: 'Narrows D50.' })), { id: 'D51', body: 'Narrows D900.' }])

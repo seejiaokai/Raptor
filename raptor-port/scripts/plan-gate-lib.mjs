@@ -100,7 +100,7 @@ export const FOUND = 6, MANY = 10
 export function beside(part, { ties, has, search }) {
   const named = part.ids.filter(has), its = named.map((id) => ({ id, ties: [...(ties.get(id) ?? [])].filter(has) })), many = its.filter((x) => x.ties.length > MANY)
   const tied = [...new Set(its.filter((x) => !many.includes(x)).flatMap((x) => x.ties))].filter((d) => !named.includes(d))
-  return { named, tied, many, found: search(part.text).filter((d) => !named.includes(d) && !tied.includes(d)).slice(0, FOUND), lost: part.ids.filter((d) => !has(d)) }
+  return { named, tied, many, found: search(buildOf(part.text) ? part.text.slice(part.text.indexOf('\n') + 1) : part.text).filter((d) => !named.includes(d) && !tied.includes(d)).slice(0, FOUND), lost: part.ids.filter((d) => !has(d)) }
 }
 /** Of a ruling's row, what it means and what changed it: his words and where it lives are left to the command that prints the row. */
 export const meaning = (row) => { const c = String(row).split(' | '); return (c.length > 4 ? c.slice(3, -1).join(' | ') : c.slice(3).join(' | ') || String(row)).trim() }
