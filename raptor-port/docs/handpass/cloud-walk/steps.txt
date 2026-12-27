@@ -1,0 +1,729 @@
+
+=== WORLD for scenario 7 (plain address) ===
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+  [picture 7-00-signed-in.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  [picture 7-01-squadrons.png]
+press: + New squadron  <#sqNew>
+press: #sqNewNum  <#sqNewNum>
+  typed: 150
+choose in #sqNewPlace: offered ["Home base","+ New place…"]; chose Home base
+choose in #sqNewAdmin: offered ["Pick an admin…","Hunter · 142","Kestrel · 149"]; chose Hunter · 142
+  [picture 7-02-new-squadron-filled.png]
+press: Save  <#sqNewSave>
+  [picture 7-03-saved-at.png]
+  note on screen: none
+  [picture 7-03-saved-settled.png]
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+  reads #sqPlaces: Home base / 142 · 149 · 150 · Perth · GMT+8
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+rest on undoBtn: {"title":"Pick 142 to undo your last change there.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+  [picture 7-04-on-150-undo-rest.png]
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  [picture 7-05-150-edit-schedule-empty.png]
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+press: Jul 17  <#eWeek [data-sbday="4"]>
+press: + Note  <#sbBoard [data-nadd="4"]>
+press: the new note line  <>
+  typed: x
+press: outside the line (the OVERALL NOTES heading)
+press: ✓ Done  <#sbDone>
+  [picture 7-06-150-note-x.png]
+rest on undoBtn: {"title":"Undo — a day note","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: 150 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+rest on undoBtn: {"title":"Undo — adding 150","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 7-07-undo-on-142-work-on-150-DECIDES-at.png]
+  note on screen: {"t":"Undo your changes on 150 first.","show":"","o":"1","v":"visible","d":"block"}
+  [picture 7-07-undo-on-142-work-on-150-DECIDES-settled.png]
+press: undoBtn  <#undoBtn>
+  [picture 7-08-undo-again-at.png]
+  note on screen: {"t":"Undo your changes on 150 first.","show":"","o":"1","v":"visible","d":"block"}
+  [picture 7-08-undo-again-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+  [picture 7-09-menu-still-150.png]
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+  Fri on 150: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾ / i / Templates / Publish day / SIGN-OFF / CUR CK / — none appointed — / — none appointed — / SKED C
+press: undoBtn  <#undoBtn>
+  [picture 7-10-150-undo-note-1-at.png]
+  note on screen: {"t":"Undid: a day note","show":"","o":"0.983553","v":"visible","d":"block"}
+  [picture 7-10-150-undo-note-1-settled.png]
+  Fri on 150: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾ / i / Templates / Publish day / SIGN-OFF / CUR CK / — none appointed — / — none appointed — / SKED C
+press: undoBtn  <#undoBtn>
+  [picture 7-10-150-undo-note-2-at.png]
+  note on screen: {"t":"Undid: a change to the schedule","show":"","o":"1","v":"visible","d":"block"}
+  [picture 7-10-150-undo-note-2-settled.png]
+  Fri on 150: Friday / Jul 17 / DRAFT / 0 X 0 X 0 / Live working copy / ▾ / i / Templates / Publish day / SIGN-OFF / CUR CK / — none appointed — / — none appointed — / SKED C
+rest on undoBtn: {"title":"Pick 142 to undo your last change there.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+  [picture 7-11-150-undo-rest-nothing-left.png]
+press: 150 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+press: undoBtn  <#undoBtn>
+  [picture 7-12-undid-adding-150-at.png]
+  note on screen: {"t":"Undid: adding 150","show":"","o":"0.932562","v":"visible","d":"block"}
+  [picture 7-12-undid-adding-150-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access
+  [picture 7-13-menu-after-undid-adding-150-DECIDES.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people
+  [picture 7-14-squadrons-without-150.png]
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Hunter
+press: Hunter ad2 · Pilot · CAT IP  <.acc-row .acc-tap>
+  [picture 7-15-hunter-row-without-150.png]
+  reads .acc-row: Hunter / ad2 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / None / View / Plan / What each role allows / Save / Suspend / Archive / Delete / Cancel
+press: Notifications  <#notifyBell>
+  [picture 7-16-bell.png]
+  reads [data-testid="bell-list"]: Nothing new / Show / 142 / 149
+rest on redoBtn: {"title":"Redo — adding 150","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: redoBtn  <#redoBtn>
+  [picture 7-17-redo-adding-150-at.png]
+  note on screen: {"t":"Hunter’s row changed while it was open, so nothing was saved. Open it again.","show":"","o":"0.96317","v":"visible","d":"block"}
+  [picture 7-17-redo-adding-150-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+  [picture 7-18-menu-after-redo.png]
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+  [picture 7-19-squadrons-after-redo.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Hunter
+press: Hunter ad2 · Pilot · CAT IP · also plans 150  <.acc-row .acc-tap>
+  [picture 7-20-hunter-after-redo.png]
+  reads .acc-row: Hunter / ad2 / · Pilot · CAT IP / · also plans 150 / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / None / View / Plan / 150 / None / View / Plan / Full access to 150, every page, except making its admins, changing their sign-ins or who has Plan. / What each role allows / Save / Suspend / Archive / Delete / Cancel
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  [picture 7-21-150-fri-after-redo-no-note.png]
+rest on undoBtn: {"title":"Pick 142 to undo your last change there.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+rest on redoBtn: {"title":"Redo — a change to the schedule","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: 150 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+press: undoBtn  <#undoBtn>
+  [picture 7-22-undid-adding-150-again-at.png]
+  note on screen: {"t":"Undid: adding 150","show":"","o":"0.889559","v":"visible","d":"block"}
+  [picture 7-22-undid-adding-150-again-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access
+  [picture 7-23-menu.png]
+RELOADED
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access
+  [picture 7-24-menu-after-reload.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people
+  reads #sqPlaces: Home base / 142 · 149 · Perth · GMT+8
+  [picture 7-25-squadrons-after-reload.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Hunter
+press: Hunter ad2 · Pilot · CAT IP  <.acc-row .acc-tap>
+  [picture 7-26-hunter-after-reload.png]
+  reads .acc-row: Hunter / ad2 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / None / View / Plan / What each role allows / Save / Suspend / Archive / Delete / Cancel
+press: Notifications  <#notifyBell>
+  reads [data-testid="bell-list"]: Nothing new / Show / 142 / 149
+  [picture 7-27-bell-after-reload.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+press: + New squadron  <#sqNew>
+press: #sqNewNum  <#sqNewNum>
+  typed: 150
+choose in #sqNewPlace: offered ["Home base","+ New place…"]; chose Home base
+choose in #sqNewAdmin: offered ["Pick an admin…","Hunter · 142","Kestrel · 149"]; chose Hunter · 142
+press: Save  <#sqNewSave>
+  [picture 7-30-150-added-again-at.png]
+  note on screen: none
+  [picture 7-30-150-added-again-settled.png]
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+press: 142 TALON  <#sqnMenuBtn>
+press: 150 Full access  <#sqnMenu .sqm-row>
+picked 150; top left reads: 150
+TALON
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Ranger
+press: Ranger Pilot · CAT IP  <#page-admin .acc-row .acc-tap>
+press: View  <[aria-label="Access to 150"] [data-line="view"]>
+press: Save  <#accEdSave>
+  [picture 7-31-ranger-given-view-of-150-at.png]
+  note on screen: {"t":"Saved","show":"","o":"1","v":"visible","d":"block"}
+  [picture 7-31-ranger-given-view-of-150-settled.png]
+press: 150 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+rest on undoBtn: {"title":"Can’t undo that, because you’ve changed access on 150 since. 150 is still set up, and can’t be removed now.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+  [picture 7-32-step4-rest-on-undo.png]
+press: undoBtn  <#undoBtn>
+  [picture 7-33-step4-press-undo-at.png]
+  note on screen: {"t":"Saved","show":"","o":"0","v":"visible","d":"block"}
+  [picture 7-33-step4-press-undo-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+  [picture 7-34-step4-menu.png]
+
+=== WORLD for scenario 7 (plain address) ===
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+press: + New squadron  <#sqNew>
+press: #sqNewNum  <#sqNewNum>
+  typed: 150
+choose in #sqNewPlace: offered ["Home base","+ New place…"]; chose Home base
+choose in #sqNewAdmin: offered ["Pick an admin…","Hunter · 142","Kestrel · 149"]; chose Hunter · 142
+press: Save  <#sqNewSave>
+  note on screen: none
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+press: undoBtn  <#undoBtn>
+  [picture 7-40-step5-undid-at.png]
+  note on screen: {"t":"Undid: adding 150","show":"","o":"1","v":"visible","d":"block"}
+  [picture 7-40-step5-undid-settled.png]
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Osprey
+press: Osprey us9 · Pilot · CAT A  <#page-admin .acc-row .acc-tap>
+press: Suspend  <#page-admin .acc-row button>
+  [picture 7-41-step5-osprey-suspended-at.png]
+  note on screen: {"t":"Osprey suspended","show":"","o":"0.963151","v":"visible","d":"block"}
+  [picture 7-41-step5-osprey-suspended-settled.png]
+press: 149 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+rest on redoBtn: {"title":"Can’t redo that, because you’ve changed access on 149 since. 150 is still not set up. Add it on Admin → Squadrons.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+  [picture 7-42-step5-rest-on-redo.png]
+press: redoBtn  <#redoBtn>
+  [picture 7-43-step5-press-redo-at.png]
+  note on screen: {"t":"Osprey suspended","show":"","o":"0","v":"visible","d":"block"}
+  [picture 7-43-step5-press-redo-settled.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people
+  reads #sqPlaces: Home base / 142 · 149 · Perth · GMT+8
+  [picture 7-44-step5-squadrons.png]
+
+=== WORLD for scenario 6 (plain address) ===
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+press: Jul 17  <#eWeek [data-sbday="4"]>
+press: first OVERALL NOTES line  <>
+  typed: one
+press: outside the line (the OVERALL NOTES heading)
+press: ✓ Done  <#sbDone>
+  [picture 6-00-note-one.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+press: + New squadron  <#sqNew>
+press: #sqNewNum  <#sqNewNum>
+  typed: 150
+choose in #sqNewPlace: offered ["Home base","+ New place…"]; chose + New place…
+  [picture 6-01-new-place-fields.png]
+  fields: ["adm-cat=Users\nSign-in and roster","adm-jump=People\n61","adm-jump=From other squadrons\n0","adm-cat on=Squadrons\nPlaces","adm-cat=Squadron config\nDuty, day & wa","adm-cat=Data\nStorage & cleanup","adm-cat=Display\nSquadron colours","acc-main acc-tap=142\nHome base · 60 people","acc-main acc-tap=149\nHome base · 10 people","sqNewNum=150","sqNewPlace=+new","sqNewPlaceName=","sqNewTz=Australia/Perth","sqNewAdmin=Pick an admin…\nHunter · 142\nKe","sqNewSave=Save","sqNewCancel=Cancel","acc-main acc-tap=Home base\n142 · 149 · Perth · "]
+press: #sqNewPlaceName  <#sqNewPlaceName>
+  typed: North base
+choose in #sqNewTz: offered every time zone; chose Perth · GMT+8
+choose in #sqNewAdmin: offered ["Pick an admin…","Hunter · 142","Kestrel · 149"]; chose Hunter · 142
+press: Save  <#sqNewSave>
+  note on screen: none
+press: 149 Home base · 10 people  <#sqList .acc-tap>
+choose in #sqPlace: offered ["Home base","North base","+ New place…"]; chose North base
+press: Save  <#sqMoveSave>
+  note on screen: {"t":"Saved","show":"","o":"1","v":"visible","d":"block"}
+press: 142 Home base · 60 people  <#sqList .acc-tap>
+choose in #sqPlace: offered ["Home base","North base","+ New place…"]; chose + New place…
+press: #sqPlaceName  <#sqPlaceName>
+  typed: East base
+choose in #sqPlaceTz: offered every time zone; chose Perth · GMT+8
+press: Save  <#sqMoveSave>
+  note on screen: {"t":"Saved","show":"","o":"0.831256","v":"visible","d":"block"}
+press: East base 142 · Perth · GMT+8  <#sqPlaces .acc-tap>
+press: #plName  <#plName>
+  typed: West base
+press: Save  <#plSave>
+  note on screen: {"t":"Saved","show":"","o":"1","v":"visible","d":"block"}
+press: West base 142 · Perth · GMT+8  <#sqPlaces .acc-tap>
+choose in #plTz: offered every time zone; chose Darwin · GMT+9:30
+press: Save  <#plSave>
+  note on screen: {"t":"Saved","show":"","o":"1","v":"visible","d":"block"}
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / North base · 0 people
+  reads #sqPlaces: Home base / 142 · 149 · Perth · GMT+8 / North base / 149 · 150 · Perth · GMT+8 / West base / 142 · Darwin · GMT+9:30
+  [picture 6-02-squadrons-page-after-step1-DECIDES.png]
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Osprey
+press: Osprey us9 · Pilot · CAT A  <#page-admin .acc-row .acc-tap>
+press: Suspend  <#page-admin .acc-row button>
+  [picture 6-03-osprey-suspended-at.png]
+  note on screen: {"t":"Osprey suspended","show":"","o":"0.932558","v":"visible","d":"block"}
+  [picture 6-03-osprey-suspended-settled.png]
+press: 149 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+press: Squadrons Places  <.adm-cat>
+rest on undoBtn: {"title":"Undo — a change to a place","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 6-04-undo-1-at.png]
+  note on screen: {"t":"Can’t undo that, because you’ve changed access on 149 since. West base’s time zone is still Darwin, not Perth. Change it back on Admin → Squadrons.","show":"","o":"0.93244","v":"visible","d":"block"}
+  [picture 6-04-undo-1-settled.png]
+rest on undoBtn: {"title":"Undo — a change to a place","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 6-04-undo-2-at.png]
+  note on screen: {"t":"Can’t undo that, because you’ve changed access on 149 since. The place is still called West base, not East base. Change it back on Admin → Squadrons.","show":"","o":"1","v":"visible","d":"block"}
+  [picture 6-04-undo-2-settled.png]
+rest on undoBtn: {"title":"Undo — moving a squadron","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 6-04-undo-3-at.png]
+  note on screen: {"t":"Can’t undo that, because you’ve changed access on 149 since. Check the squadron and its place on Admin → Squadrons.","show":"","o":"1","v":"visible","d":"block"}
+  [picture 6-04-undo-3-settled.png]
+rest on undoBtn: {"title":"Undo — moving a squadron","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 6-04-undo-4-at.png]
+  note on screen: {"t":"Can’t undo that, because you’ve changed access on 149 since. 149’s place is still set to North base, not Home base. Change it back on Admin → Squadrons.","show":"","o":"1","v":"visible","d":"block"}
+  [picture 6-04-undo-4-settled.png]
+rest on undoBtn: {"title":"Undo — adding 150","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 6-04-undo-5-at.png]
+  note on screen: {"t":"Can’t undo that, because you’ve changed access on 149 since. 150 is still set up, and can’t be removed now. Press Undo again for your older change: a day note.","show":"","o":"1","v":"visible","d":"block"}
+  [picture 6-04-undo-5-settled.png]
+rest on undoBtn: {"title":"Undo — a day note","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 6-04-undo-6-at.png]
+  note on screen: {"t":"Undid: a day note","show":"","o":"1","v":"visible","d":"block"}
+  [picture 6-04-undo-6-settled.png]
+rest on undoBtn: {"title":"Can’t undo that, because you’ve changed access on 149 since. West base’s time zone is still Darwin, not Perth. Change it back on Admin → Squadrons.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+  reads #sqList: 
+  reads #sqPlaces: 
+  [picture 6-05-squadrons-page-after-step2-DECIDES.png]
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  [picture 6-06-friday-note-gone.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / North base · 0 people
+  reads #sqPlaces: Home base / 142 · 149 · Perth · GMT+8 / North base / 149 · 150 · Perth · GMT+8 / West base / 142 · Darwin · GMT+9:30
+  [picture 6-07-squadrons-page-after-six-undos-DECIDES.png]
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  [picture 6-08-149-friday.png]
+RELOADED
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / North base · 0 people
+  reads #sqPlaces: Home base / 142 · 149 · Perth · GMT+8 / North base / 149 · 150 · Perth · GMT+8 / West base / 142 · Darwin · GMT+9:30
+  [picture 6-09-squadrons-after-reload.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+  [picture 6-10-menu-after-reload.png]
+
+=== WORLD for scenario 6 (plain address) ===
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+press: Home base 142 · 149 · Perth · GMT+8  <#sqPlaces .acc-tap>
+press: #plName  <#plName>
+  typed: Main base
+press: Save  <#plSave>
+  note on screen: {"t":"Saved","show":"","o":"1","v":"visible","d":"block"}
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+press: Main base 142 · 149 · Perth · GMT+8  <#sqPlaces .acc-tap>
+choose in #plTz: offered every time zone; chose Darwin · GMT+9:30
+press: Save  <#plSave>
+  note on screen: {"t":"Saved","show":"","o":"0","v":"visible","d":"block"}
+  reads #sqPlaces: Main base / 142 · 149 · Darwin · GMT+9:30
+press: 149 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+rest on undoBtn: {"title":"Can’t undo that, because you’ve changed a place on 149 since. The place is still called Main base, not Home base. Change it back on Admin → Squadrons.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+  [picture 6-20-step3-rest-1.png]
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+rest on undoBtn: {"title":"Undo — a change to a place","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 6-21-step3-149-undo-at.png]
+  note on screen: {"t":"Undid: a change to a place","show":"","o":"0.932553","v":"visible","d":"block"}
+  [picture 6-21-step3-149-undo-settled.png]
+  reads #sqPlaces: Main base / 142 · 149 · Perth · GMT+8
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Main base · 60 people / 149 / Main base · 10 people
+  reads #sqPlaces: Main base / 142 · 149 · Perth · GMT+8
+  [picture 6-22-step3-squadrons-after-149-undo.png]
+press: 149 TALON  <#sqnMenuBtn>
+press: 142 Your squadron  <#sqnMenu .sqm-row>
+picked 142; top left reads: 142
+TALON
+rest on undoBtn: {"title":"Can’t undo that, because you’ve changed a place on 149 since. The place is still called Main base, not Home base. Change it back on Admin → Squadrons.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+  [picture 6-23-step3-rest-2.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Main base · 60 people / 149 / Main base · 10 people
+  reads #sqPlaces: Main base / 142 · 149 · Perth · GMT+8
+  [picture 6-24-step3-squadrons-on-142.png]
+RELOADED
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Main base · 60 people / 149 / Main base · 10 people
+  reads #sqPlaces: Main base / 142 · 149 · Perth · GMT+8
+  [picture 6-25-step3-after-reload.png]
+
+=== WORLD for scenario 20 (plain address) ===
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Logout  <#logout>
+signed out
+opened the address with ?savefail
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+  [picture 20-00-signed-in-savefail.png]
+  signed in: {"sqn":"142 TALON","page":"View-only Sched","badge":"SABER · ADMIN","menuOpen":false,"band":false,"signin":false}
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+press: Jul 17  <#eWeek [data-sbday="4"]>
+press: first OVERALL NOTES line  <>
+  typed: one
+press: outside the line (the OVERALL NOTES heading)
+press: ✓ Done  <#sbDone>
+  [picture 20-01-not-saved.png]
+  after the note: {"sqn":"142 TALON","page":"Edit Schedule","badge":"SABER · ADMIN","menuOpen":false,"band":true,"signin":false}
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+  [picture 20-02-pick-149-DECIDES-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then pick 149.","show":"","o":"1","v":"visible","d":"flex"}
+  [picture 20-02-pick-149-DECIDES-settled.png]
+  after picking 149: {"sqn":"142 TALON","page":"Edit Schedule","badge":"SABER · ADMIN","menuOpen":false,"band":true,"signin":false}
+press: SABER · ADMIN  <#roleBadge>
+  [picture 20-03-member-view-DECIDES-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then switch to the member view.","show":"","o":"1","v":"visible","d":"flex"}
+  [picture 20-03-member-view-DECIDES-settled.png]
+  after the badge: {"sqn":"142 TALON","page":"Edit Schedule","badge":"SABER · ADMIN","menuOpen":false,"band":true,"signin":false}
+press: Notifications  <#notifyBell>
+  reads [data-testid="bell-list"]: Nothing new / Show / 142 / 149
+  [picture 20-04-bell.png]
+  after the bell: {"sqn":"142 TALON","page":"Edit Schedule","badge":"SABER · ADMIN","menuOpen":false,"band":true,"signin":false}
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+press: + New squadron  <#sqNew>
+press: #sqNewNum  <#sqNewNum>
+  typed: 150
+choose in #sqNewPlace: offered ["Home base","+ New place…"]; chose Home base
+choose in #sqNewAdmin: offered ["Pick an admin…","Hunter · 142","Kestrel · 149"]; chose Hunter · 142
+press: Save  <#sqNewSave>
+  [picture 20-05-new-squadron-150-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then switch to the member view.","show":"","o":"0","v":"visible","d":"flex"}
+  [picture 20-05-new-squadron-150-settled.png]
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+rest on undoBtn: {"title":"Undo — adding 150","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 20-06-undo-of-150-DECIDES-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then press Undo again.","show":"","o":"0.983557","v":"visible","d":"flex"}
+  [picture 20-06-undo-of-150-DECIDES-settled.png]
+  after Undo: {"sqn":"142 TALON","page":"Admin","badge":"SABER · ADMIN","band":true,"signin":false}
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+press: Retry  <button>
+  [picture 20-07-retry-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then press Undo again.","show":"","o":"1","v":"visible","d":"flex"}
+  [picture 20-07-retry-settled.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then press Undo again.","show":"","o":"1","v":"visible","d":"flex"}
+  [picture 20-08-after-retry.png]
+  after Retry: {"sqn":"142 TALON","page":"Admin","badge":"SABER · ADMIN","band":true,"signin":false}
+press: undoBtn  <#undoBtn>
+  [picture 20-09-undo-on-the-day-note-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then press Undo again.","show":"","o":"1","v":"visible","d":"flex"}
+  [picture 20-09-undo-on-the-day-note-settled.png]
+  after Undo 2: {"sqn":"142 TALON","page":"Admin","badge":"SABER · ADMIN","band":true,"signin":false}
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people / 150 / Home base · 0 people
+rest on undoBtn: {"title":"Undo — adding 150","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  [picture 20-10-friday-after-undo.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access / 150 / Full access
+  [picture 20-11-menu.png]
+press: Logout  <#logout>
+  [picture 20-12-own-logout-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then press Undo again.","show":"","o":"0.0164432","v":"visible","d":"flex"}
+  [picture 20-12-own-logout-settled.png]
+  after Logout: {"band":true,"signin":true}
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+  [picture 20-13-own-signed-in-again.png]
+  still on the sign-in card
+  DIALOG: beforeunload 
+opened the plain address again
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+  Fri notes: COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:45 / 08:00 / + ADD / SQN P
+  [picture 20-15-friday-after-reload.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Squadrons Places  <.adm-cat>
+  reads #sqList: 142 / Home base · 60 people / 149 / Home base · 10 people
+  reads #sqPlaces: Home base / 142 · 149 · Perth · GMT+8
+  [picture 20-16-squadrons-after-reload.png]
+press: 142 TALON  <#sqnMenuBtn>
+  reads #sqnMenu: SCHEDULES / 142 / Your squadron / 149 / Full access
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Hunter
+press: Hunter ad2 · Pilot · CAT IP  <#page-admin .acc-row .acc-tap>
+  reads .acc-row: Hunter / ad2 / · Pilot · CAT IP / ADMIN / SIGN-IN (DEFENCE MAIL) / ROLE / Member / Admin / Master admin / 142 / Home squadron / 149 / None / View / Plan / What each role allows / Save / Suspend / Archive / Delete / Cancel
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  Fri notes: COMMON PROGRAMME / Nothing squadron-wide yet — add notes and programme items from the scheduler board. / SCHEDULER NOTES / MAKE PUBLIC / ⠿ / FLYIN
+  [picture 20-17-149-friday-after-reload.png]
+
+=== WORLD for scenario 20 (plain address) ===
+press: #luser  <#luser>
+  typed: us9
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as us9: in
+press: #burger  <#burger>
+press: Inputs  <#drawer [data-page="inputs"]>
+  [picture 20-30-osprey-inputs.png]
+press: List  <#inListBtn>
+press: + Input  <#inNew>
+  [picture 20-31-osprey-new-input.png]
+choose in #inpEditType: offered ["LL","OL","OIL","CCL","PL","FCL","EL","CL","HL","OML","ATT C","ATT B","Upchit","Training","CSE","Meeting","Attach","Personal","Appointment","Duty","Event","OD","Other"]; chose LL
+  days: 31
+
+=== WORLD for scenario 20 (plain address) ===
+press: #luser  <#luser>
+  typed: ad9
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad9: in
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Hunter
+press: Hunter Pilot · CAT IP · admin  <#page-admin .acc-row .acc-tap>
+press: Plan  <[aria-label="Access to 149"] [data-line="plan"]>
+press: Save  <#accEdSave>
+  [picture 20-32-kestrel-gives-hunter-plan-of-149-at.png]
+  note on screen: {"t":"Saved","show":"","o":"1","v":"visible","d":"block"}
+  [picture 20-32-kestrel-gives-hunter-plan-of-149-settled.png]
+press: Logout  <#logout>
+signed out
+opened the address with ?savefail
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+press: Jul 17  <#eWeek [data-sbday="4"]>
+press: first OVERALL NOTES line  <>
+  typed: one
+press: outside the line (the OVERALL NOTES heading)
+press: ✓ Done  <#sbDone>
+press: Notifications  <#notifyBell>
+  reads [data-testid="bell-list"]: Nothing new / Show / 142 / 149
+  [picture 20-33-bell-with-a-149-line.png]
+press: 149  <[data-testid="bell-list"] button>
+  [picture 20-33b-show-149-at.png]
+  note on screen: none
+  [picture 20-33b-show-149-settled.png]
+  reads [data-testid="bell-list"]: 149 / Hunter142Tue 14 Jul / Given Plan of 149 · Kestrel / now / Show / 142 / 149 / Mark all read
+  html: <div class="bl-scroll"><button type="button" role="menuitem" class="bl-line unread" data-testid="bell-line-nmrjy2avp0002rfd"><span class="bl-dot" aria-hidden="true"></span><span class="bl-main"><span class="bl-t"><span class="bl-col"><i class="bl-sqw" aria-hidden="true">149</i><span class="bl-sqn sqc" style="--sqc: 212,175,55;">149</span></span><b class="bl-name">Hunter</b><span class="bl-sqn sqc" style="--sqc: 242,140,40;">142</span><i class="bl-day">Tue 14 Jul</i></span><span class="bl-what">Given Plan of 149 · Kestrel</span></span><span class="bl-ago">now</span></button></div><div class="bl-foot"><span class="bl-sqns last" role="group" aria-labelledby="blShowLbl" data-testid="bell-show"><span class="bl-more" id="blShowLbl">Show</span><button type="button" class="fchip on sqc" aria-pressed="true" style="--sqc: 242,140,40;">142</button><button type="button" class="fchip on sqc" aria-pressed="true" style="--sqc: 212,175,55;">149</button></span><button type="button" class="abtn sm ghost" data-testid="bell-markall">Mark all read</button></div>
+press: 149 Hunter142Tue 14 Jul Given Plan of 149 · Kestrel now  <.bl-line>
+  [picture 20-34-press-the-149-line-DECIDES-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then press this line again.","show":"","o":"1","v":"visible","d":"flex"}
+  [picture 20-34-press-the-149-line-DECIDES-settled.png]
+  after pressing the line: top left 142 TALON; page Edit Schedule
+  unread lines: 1
+  [picture 20-35-bell-line-still-unread.png]
+press: Retry  <button>
+  [picture 20-36-retry-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then press this line again.","show":"","o":"1","v":"visible","d":"flex"}
+  [picture 20-36-retry-settled.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then press this line again.","show":"","o":"1","v":"visible","d":"flex"}
+rest on undoBtn: {"title":"Undo — a day note","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: undoBtn  <#undoBtn>
+  [picture 20-37-undo-of-the-day-note-at.png]
+  note on screen: {"t":"Undid: a day note","show":"","o":"1","v":"visible","d":"block"}
+  [picture 20-37-undo-of-the-day-note-settled.png]
+  Fri notes: COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:
+  [picture 20-38-friday-after-undo.png]
+rest on undoBtn: {"title":"Nothing to undo.","disabled":true,"aria":null,"cls":"abtn hbtn"} 
+rest on redoBtn: {"title":"Redo — a day note","disabled":false,"aria":null,"cls":"abtn hbtn"} 
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+  [picture 20-39-pick-149-after-undo-at.png]
+  note on screen: {"t":"Blocked: press Retry to save your changes, then pick 149.","show":"","o":"0.999883","v":"visible","d":"flex"}
+  [picture 20-39-pick-149-after-undo-settled.png]
+  after picking 149: top left 142 TALON; page Edit Schedule
+  DIALOG: beforeunload 
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="4"]; under "off screen" - scrolled with the wheel to reach it)
+  Fri notes: COMMON PROGRAMME / NO FLYING - GROUND TRAINING DAY / ORDERS: FLYING ORDERS SECTION 5 / NAME / START / END / PEOPLE / RMKS / SODB / 07:
+press: Notifications  <#notifyBell>
+  reads [data-testid="bell-list"]: Nothing new / Show / 142 / 149
+  [picture 20-40-after-reload.png]
+
+=== WORLD for scenario 30 (plain address) ===
+press: #luser  <#luser>
+  typed: ad
+press: #lpass  <#lpass>
+  typed: (hidden)
+press: sign in  <#loginForm button[type=submit]>
+signed in as ad: in
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+  (not in sight: #eWeek [data-sbday="3"]; under "off screen" - scrolled with the wheel to reach it)
+press: Jul 16  <#eWeek [data-sbday="3"]>
+choose in #schedBoard [data-sign="cur"]: offered 61 choices; chose Ace
+choose in #schedBoard [data-sign="sked"]: offered ["— name —","Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge","Piston","Ranger","Reaper","Ridge","Saber","Sidewinder","Static","Trident","Warden"]; chose Anvil
+choose in #schedBoard [data-sign="plan"]: offered ["— name —","Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge","Piston","Ranger","Reaper","Ridge","Saber","Sidewinder","Static","Trident","Warden"]; chose Anvil
+choose in #schedBoard [data-sign="appr"]: offered ["— name —","Anvil","Basher","Bolt","Cinch","Drifter","Echo","Forge","Piston","Ranger","Reaper","Ridge","Saber","Sidewinder","Static","Trident","Warden"]; chose Anvil
+  [picture 30-01-142-thu-signed.png]
+press: Publish day  <#schedBoard [data-beak="3"]>
+  [picture 30-01-142-thu-publish-at.png]
+  note on screen: {"t":"Thursday published and approved","show":"","o":"1","v":"visible","d":"block"}
+  [picture 30-01-142-thu-publish-settled.png]
+  reads #schedBoard .verchip: ORIG / --- / ORIG
+press: ✓ Done  <#sbDone>
+press: 142 TALON  <#sqnMenuBtn>
+press: 149 Full access  <#sqnMenu .sqm-row>
+picked 149; top left reads: 149
+TALON
+press: Edit Schedule  <#topnav [data-page="editsched"]>
+press: Jul 16  <#eWeek [data-sbday="3"]>
+choose in #schedBoard [data-sign="cur"]: offered ["— name —","Condor","Falcon","Gannet","Harrier","Heron","Kestrel","Merlin","Osprey","Raven","Shrike"]; chose Condor
+choose in #schedBoard [data-sign="sked"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+choose in #schedBoard [data-sign="plan"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+choose in #schedBoard [data-sign="appr"]: offered ["— name —","Kestrel","Saber · 142"]; chose Kestrel
+  [picture 30-02-149-thu-signed.png]
+press: Publish day  <#schedBoard [data-beak="3"]>
+  [picture 30-02-149-thu-publish-at.png]
+  note on screen: {"t":"Thursday published and approved","show":"","o":"0.963151","v":"visible","d":"block"}
+  [picture 30-02-149-thu-publish-settled.png]
+  reads #schedBoard .verchip: ORIG / --- / ORIG
+press: ✓ Done  <#sbDone>
+  [picture 30-03-149-thu-published.png]
+press: Admin  <#topnav [data-page="admin"]>
+press: Users Sign-in and roster  <.adm-cat>
+press: #accFind  <#accFind>
+  typed: Ranger
+press: Ranger Pilot · CAT IP  <#page-admin .acc-row .acc-tap>
+press: View  <[aria-label="Access to 149"] [data-line="view"]>
+press: Save  <#accEdSave>
+  [picture 30-04-ranger-view-of-149-at.png]
+  note on screen: {"t":"Saved","show":"","o":"0.889529","v":"visible","d":"block"}
+  [picture 30-04-ranger-view-of-149-settled.png]
+press: Logout  <#logout>
+signed out
