@@ -46,6 +46,7 @@ import { askLw, apprMode, balancesUp, lwPage, setApprMode, setBalancesUp, setOil
 import { usePhone } from './phone'
 import { groupColorOf, inkFor } from './groupColor'
 import { SelectSheet, type Carried } from './SelectSheet'
+import { OilLeftNote } from './OilLeftNote'
 import { RemarksSheet } from './RemarksSheet'
 import { ClosedNoteSheet } from './ClosedNoteSheet'
 
@@ -4724,6 +4725,7 @@ export function Matrix() {
       {/* The drag-selection sheet — batched fill / decide / delete / move over
           the whole rectangle (owner, 27 Aug 26). Independent of the single-cell
           `open`; a drag never sets `open`. */}
+      <OilLeftNote visit={getState().currentId} />
       {sel && !selLeft && (
         <SelectSheet
           flushRef={selFlushRef}

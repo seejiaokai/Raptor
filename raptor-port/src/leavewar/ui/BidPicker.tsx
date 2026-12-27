@@ -33,6 +33,7 @@ import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDa
 import { filesRefusal, keptByWeek } from './wordskeeper'
 import { SaidNote } from './BlockedNote'
 import { OilAmount } from './OilAmount'
+import { sayOilLeft } from './OilLeftNote'
 import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { RangePicker, type Range } from './RangePicker'
@@ -478,9 +479,10 @@ export function BidPicker({
     if (w && w.kind === 'held') {
       const n = oilDays.trim() ? oilN : 1   // a blank box is a day, as the one-day panel and the drag window read it
       if (!Number.isFinite(n)) { setOilErr('Type how many days'); return }
-      const problem = grantOilDays(cellsOf(w), n, { note: oilNote, givenBy: oilGiven })
-      if (problem) { setOilErr(problem); return }
+      const answer = grantOilDays(cellsOf(w), n, { note: oilNote, givenBy: oilGiven })
+      if (typeof answer === 'string') { setOilErr(answer); return }
       onClose()
+      if (answer) sayOilLeft(answer)   // someone deleted was left out from the day of his delete (D4491)
       return
     }
     const problem = onCredit!(oilCode, Number.isFinite(oilN) ? String(oilN) : oilDays, oilNote, oilGiven, oilHalf)

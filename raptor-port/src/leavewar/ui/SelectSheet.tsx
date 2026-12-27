@@ -79,6 +79,7 @@ import { refusedBelowZero, refusedNote, type NoteFacts } from './refusedwords'
 import { useKeepBelowStill, useKeepRowStill } from './keepbelow'
 import { SECOND_TAP_MS, tapClock } from './secondtap'
 import { BlockedNote } from './BlockedNote'
+import { sayOilLeft } from './OilLeftNote'
 import { sheetCountAsks } from './sheetask'
 import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDays, weekRefusal, type BlockedFacts, type Refusal } from './blockedwords'
 
@@ -302,12 +303,18 @@ export function SelectSheet({
     confirming.current = null
     const raw = oilAmountText(oilPick, oilOther), n = raw.trim() ? oilNumber(raw) : 1
     if (!Number.isFinite(n)) { setOilErr('Type how many days'); return }
-    const result = press('lw.award', () => grantOilDays(sel.cells, n, { note: oilNote, givenBy: oilGiven }), problem => !problem, 'words first')
+    const result = press('lw.award', () => grantOilDays(sel.cells, n, { note: oilNote, givenBy: oilGiven }), answer => typeof answer !== 'string', 'words first')
     if (!result.went) {
       if (result.why === 'refused') return sayBlocked('oil', result.refusal)
-      return setOilErr(result.out ?? '')
+      const why = typeof result.out === 'string' ? result.out : ''
+      /* every day picked is a deleted man's from his delete on: the app's grey note, above the days (D4491, D1668) */
+      if (why.startsWith('Blocked:')) return setBlocked({ at: 'oil', text: why, held: false })
+      return setOilErr(why)
     }
     onDone(true)
+    /* someone deleted was left out: the window closes, so a second press cannot give everyone else theirs twice (D82), and the
+       note says who, with its Undo (D4491) */
+    if (result.out && typeof result.out === 'object') sayOilLeft(result.out)
   }
   /* THE ENTRIES THE DRAG COVERS AND THEIR REMARKS (his D1347, D1362 — "A grey line each", 25 Oct 26; drawn in
      docs/img/handpass/2026-10-25-lw-drawings/drag-remarks/): over one man's days, each separate entry — a run of bids

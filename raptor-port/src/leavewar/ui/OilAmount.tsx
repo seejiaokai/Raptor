@@ -4,6 +4,7 @@
    what it gives — "Give HO", "Give FO", "Give FO · 2 days". No morning / afternoon row: which half a granted HO is does not
    matter (D1391); it is drawn in the morning unless the morning is held (store.ts defaultAwardHalf).
    Used by the one-day bid window and the drag window (D1394), so the two cannot drift. */
+import { SaidNote } from './BlockedNote'
 import { oilAmountText, oilGiveWords, oilNumber, type OilPick } from './oilamountwords'
 
 export function OilAmount({ pick, other, onPick, onOther, onGive, testPrefix = 'oil', err }: {
@@ -33,7 +34,7 @@ export function OilAmount({ pick, other, onPick, onOther, onGive, testPrefix = '
         value={other} onChange={e => onOther(e.target.value)}
       />
       <button className="dchip approve" data-testid={`${testPrefix}-give`} onClick={onGive}>{oilGiveWords(n)}</button>
-      {err && <span className="note warn" data-testid={`${testPrefix}-err`}>{err}</span>}
+      {err && <SaidNote text={err} testid={`${testPrefix}-err`} />}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* AN INPUT LONGER THAN 400 DAYS KEEPS ITS LAST OIL DAYS AND THE LEAVE IT TAKES.
    The look-back's own test (R1-5), cured before the look-back's fixes by the multi-squadron build and kept as it was saved,
-   but for one argument: `oilGate` now also asks who is on the input.
+   but for what the screen asks for now: `oilGate` who is on the input, the question what it was asked about.
    (docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md, "still there on `main`"). */
 import { expect, it, vi } from 'vitest'
 import { act, createElement } from 'react'
@@ -43,7 +43,7 @@ it('D804, D923, D1578, D2294, D1484 — a 403-day input includes its last weeken
   const root = createRoot(host)
   try {
     await act(async () => root.render(createElement(OilConfirm, {
-      ...gate, onCancel: () => {}, onSave: oil => { expect(commitInput(null, draft, [person], { oil })).toBe(true) },
+      ...gate, asked: gate, again: () => gate, onCancel: () => {}, onSave: oil => { expect(commitInput(null, draft, [person], { oil })).toBe(true) },
     })))
     await press('oil-all')
     await press('oilconf-save')

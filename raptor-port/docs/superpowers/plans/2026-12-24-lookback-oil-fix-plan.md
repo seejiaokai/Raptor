@@ -216,4 +216,13 @@ No file here is on the change count's branch but `engine/publish.ts`, which this
   `docs/mock/2026-12-24-lookback-questions/img/q1-a-*.png` and `q1-none-*.png`; the app's own note with an Undo is the Approvals page's (`leavewar/ui/ApprovalsPage.tsx`, `useDecisionNote`, `.appr-note`): copy it.
 - **Files:** chat 618 holds none of them; its C10 may need `state/perms.ts` and will message first. Chats 620 and 621 have the list. Tell chat 621 when step 4 has landed.
 - **Reads (D4341, D4598):** `main` is the base now, not the multi-squadron batch, so high risk: two Astra sessions and one fresh Opus. Astra needs no asking (D4598 replaced D4595).
-- **Still to do:** step 4; the contracts of §5; the FULL check; his look; archive chat 615 once it has stopped.
+- **Step 4: written and committed, not yet checked wide.** The one question is `engine/people.ts deletedSince` / `deletedOn`; the words `leavewar/engine/oilleft.ts`; the doors in `leavewar/state/store.ts` (`oilLeftOut`,
+  `deletedAwardWhy`); the save check `state/perms.ts deletedAwardViolation`; Undo and Redo in `state/person-delete.ts`; the note `leavewar/ui/OilLeftNote.tsx`, drawn by `Matrix.tsx`, said by `SelectSheet` and `BidPicker`.
+  `ui/caldrag.ts` needed no change: it asks `planMoveBlock`. `leavewar/deletedaward.test.ts` holds R1-3 unweakened and six neighbours (7 pass).
+- **Next, in order:** (1) read the wide test run 52155775880 (steps 1 and 2; sent before step 4), then send again with step 4 in (`scripts/ci/tests-send.mjs --chat 619`: the OIL, award, delete, Undo, permission, drag-window and
+  Approvals tests). (2) Tests still owed from §3: the real Grant OIL press in the drag window (note shown, window closed, no second press), a drag of barred days alone (grey note above Days), a Delete posting run and not yet run, posted
+  out earlier than the delete, a removal's Undo after the delete, another squadron's man, one war alone. (3) Tell chat 621 (`local_8b4682f6-fc6b-4097-bfac-095c2aa4368d`) that step 4 has landed. (4) The contracts of §5,
+  `docs/file-map.md` (three new source files) and `docs/find-your-way.md`'s route or why none. (5) The note beside its drawing, phone and desktop. (6) FULL check: the checklist's steps 2 to 21; its sheet; scenarios by Astra and a fresh
+  Opus. (7) `npm run lint:changed`, then the pull request, his look.
+- **Unsure, to test:** `grantOilDays` answers "could not be saved" when the last check takes a part-given grant back, but null as before when nobody was left out (older than this job).
+- **Chat 615** is not archived: check it has stopped and that its folder holds nothing found nowhere else.
