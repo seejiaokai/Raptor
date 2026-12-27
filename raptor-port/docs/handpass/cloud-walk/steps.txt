@@ -445,3 +445,374 @@ start 2026-12-27 09:51:30 UTC
   picture 24-31-reload-149-inputs.png
 - press page editsched
   picture 24-32-reload-149-signed.png
+
+==== 33: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+- press the username box
+- press the password box
+- press sign in as saber
+- press page editsched
+- press the date of day 4, opening the board (scrolled to it)
+- press the first OVERALL NOTES line
+- type " one" in the first note
+- press outside the line
+- press Done
+- press page inputs
+- press List
+- press + Input
+- choose "Blade" in Person
+- choose "CSE" in Type
+- press first date 2026-07-21
+- press last date 2026-07-22
+- press Add
+- press the squadron picker
+- press PICK 149
+- press page editsched
+- press the date of day 4, opening the board
+- press + Note
+- press the new note line
+- type "one" in the new note
+- press outside the line
+- press Done
+- press page inputs
+- press List
+- press + Input
+- choose "Osprey" in Person
+- choose "CSE" in Type
+- press first date 2026-07-21
+- press last date 2026-07-22
+- press Add
+- press page inputs
+- press + Input
+- choose "Osprey" in Person
+- choose "CSE" in Type
+- press first date 2026-07-17
+- press last date 2026-07-17
+- press Add
+- press page editsched
+- press the clock
+  picture 33-01-149-clock.png
+- press All changes
+- press Week
+  picture 33-01-149-all.png
+- press Everything
+  picture 33-01-149-everything.png
+- press close Changes
+- press page editsched
+- press the date of day 4, opening the board
+- choose "Condor" in CUR CK
+- choose "Kestrel" in SKED CK
+- choose "Kestrel" in PLANNED BY
+- choose "Kestrel" in APPROVED BY
+- press Publish day
+  note on screen: "Friday published and approved"
+- press Done
+- press page editsched
+- press the date of day 4, opening the board
+- press + Note
+- press the new note line
+- type "two" in the new note
+- press outside the line
+- press Done
+- press page editsched
+- press the clock
+- press All changes
+  picture 33-03-149-all.png
+- press To go out
+  picture 33-03-149-togo.png
+- press close Changes
+- press the squadron picker
+- press PICK 142
+- press page inputs
+- press + Input
+- choose "Blade" in Person
+- choose "CSE" in Type
+- press first date 2026-07-17
+- press last date 2026-07-17
+- press Add
+- press page editsched
+- press the date of day 4, opening the board
+- choose "Ace" in CUR CK
+- choose "Anvil" in SKED CK
+- choose "Anvil" in PLANNED BY
+- choose "Anvil" in APPROVED BY
+- press Publish day
+  note on screen: "Friday published and approved"
+- press Done
+- press page editsched
+- press the date of day 4, opening the board
+- press the first OVERALL NOTES line
+- type " two" in the first note
+- press outside the line
+- press Done
+- press page editsched
+- press the clock
+- press All changes
+  picture 33-04-142-all.png
+- press To go out
+  picture 33-04-142-togo.png
+- press close Changes
+- press the squadron picker
+- press PICK 149
+- press page admin
+- press Data
+  picture 33-05-149-admin-data.png
+- press Clear edit history… (first press, on 149)
+  picture 33-06-DECIDES-149-second-question.png
+- press the squadron picker
+- press PICK 142
+  picture 33-07-142-button-after-pick.png
+- press the squadron picker
+- press PICK 149
+- press Pick a date (under EDIT HISTORY)
+  picture 33-08-date-picker.png
+- press 15 Jul 26
+  picture 33-09-date-picked.png
+- press Clear edit history… (first press, 149)
+  picture 33-10-DECIDES-149-second-question.png
+- press the squadron picker
+- press PICK 142
+  picture 33-11-142-button-after-half-press.png
+- press the squadron picker
+- press PICK 149
+  picture 33-12-149-button-back.png
+- press page editsched
+- press the squadron picker
+- press PICK 142
+- press the squadron picker
+- press PICK 149
+- press page admin
+- press Data
+- press Pick a date (EDIT HISTORY)
+- press 15 Jul 26
+- press Clear edit history… (first)
+- press the second press
+  picture 33-13-149-cleared-a.png
+  picture 33-13-149-cleared.png
+  note on screen: "Cleared 11 entries"
+- press page editsched
+  picture 33-14-149-week-after.png
+- press the clock
+  picture 33-15-149-changes-after.png
+- press All changes
+  picture 33-16-149-all-after.png
+- press close Changes
+- press the squadron picker
+- press PICK 142
+- press page editsched
+- press the clock
+- press All changes
+  picture 33-17-DECIDES-142-all.png
+- press To go out
+  picture 33-17-DECIDES-142-togo.png
+- press close Changes
+- reload
+- press the username box
+- press the password box
+- press sign in as saber
+  after the reload:
+- press page editsched
+- press the clock
+- press All changes
+  picture 33-18-reload-142-all.png
+- press To go out
+  picture 33-18-reload-142-togo.png
+- press close Changes
+- press the squadron picker
+- press PICK 149
+- press page editsched
+- press the clock
+- press All changes
+  picture 33-19-reload-149.png
+- press close Changes
+
+==== 51: new world, Tue 14 Jul 2026 09:00 +08:00 ====
+- press the username box
+- press the password box
+- press sign in as saber
+- press page editsched
+- press the date of day 4, opening the board (scrolled to it)
+- choose "Ace" in CUR CK
+- choose "Anvil" in SKED CK
+- choose "Anvil" in PLANNED BY
+- choose "Anvil" in APPROVED BY
+- press Publish day
+  note on screen: "Friday published and approved"
+- press Done
+- press page editsched
+- press the date of day 4, opening the board
+- press the first OVERALL NOTES line
+- type " HOME" in the first note
+- press outside the line
+- press Done
+- press the squadron picker
+- press PICK 149
+- press page editsched
+- press the date of day 4, opening the board
+- choose "Condor" in CUR CK
+- choose "Kestrel" in SKED CK
+- choose "Kestrel" in PLANNED BY
+- choose "Kestrel" in APPROVED BY
+- press Publish day
+  note on screen: "Friday published and approved"
+- press Done
+- press the date of day 4, opening the board
+- press Merlin’s duty end (scrolled to it)
+- type "1530" in the end box
+- press the remarks box
+- type "NORTH" in the remarks box
+  picture 51-01-149-merlin-duty.png
+- press Done
+- press the squadron picker
+- press PICK 142
+- press page admin
+- press Users
+- press the search
+- type "Ranger" in the search
+- press Ranger
+- press view of 149
+  picture 51-02-grant-Ranger.png
+- press Save
+  note on screen: "Saved"
+- press Ranger again
+- press Ranger (close)
+- press page admin
+- press Users
+- press the search
+- type "Hunter" in the search
+- press Hunter
+- press plan of 149
+  picture 51-02-grant-Hunter.png
+- press Save
+  note on screen: "Saved"
+- press Hunter again
+- press Hunter (close)
+- press the squadron picker
+- press PICK 149
+- press page editsched
+  picture 51-03-149-fri-edit.png
+- press the squadron picker
+- press PICK 142
+  picture 51-04-142-fri-edit.png
+- press Logout
+- window narrowed to 402 wide
+- press the username box
+- press the password box
+- press sign in as osprey
+  picture 51-05-osprey-signed-in.png
+- press the fifth dot (Friday)
+  picture 51-06-osprey-149-issued.png
+- choose "Working draft — not issued" in the version box on Friday
+  picture 51-07-osprey-149-draft.png
+- press the count on Friday
+  picture 51-07-osprey-149-DECIDES-togo.png
+- press the first line
+  picture 51-08-osprey-line-pressed.png
+- press close Changes
+- press the ⓘ
+  picture 51-09-osprey-info.png
+- choose "Original — as issued" in the version box on Friday
+- press the clock on Friday
+  picture 51-10-osprey-clock.png
+- press close Changes
+- press the menu
+  picture 51-11-osprey-menu.png
+- press Logout
+- press the username box
+- press the password box
+- press sign in as ranger
+- press the fifth dot (Friday) (scrolled to it)
+  picture 51-12-ranger-142-issued.png
+- choose "Working draft — not issued" in the version box on Friday
+  picture 51-13-ranger-142-draft.png
+- press the count on Friday
+  picture 51-14-ranger-142-DECIDES-togo.png
+- press the menu (changes window still open)
+- press the squadron number
+- press PICK 149
+  picture 51-15-ranger-just-after-pick.png
+  picture 51-16-ranger-after-pick.png
+- press outside the menu
+  picture 51-17-ranger-149-landed.png
+- choose "Working draft — not issued" in the version box on Friday
+  picture 51-18-ranger-149-draft.png
+- press the count on Friday
+  picture 51-19-ranger-149-DECIDES-togo.png
+- press All changes
+  picture 51-20-ranger-149-all.png
+- press the menu
+- press the squadron number
+- press PICK 142
+  picture 51-21-ranger-back-on-142.png
+- press the menu
+- press Logout (menu)
+- window back to 1536
+- press the username box
+- press the password box
+- press sign in as hunter
+- press page editsched
+- press the squadron picker
+- press PICK 149
+  picture 51-22-hunter-149-edit.png
+- press page editsched
+- press the ⓘ (scrolled to it)
+  picture 51-23-hunter-149-info.png
+- press the date of day 4, opening the board
+  picture 51-23-hunter-149-board.png
+- press the count on the board
+  picture 51-23-hunter-149-togo.png
+- press close Changes
+- press Done
+- press page viewsched
+  picture 51-23-hunter-149-view-landed.png
+- choose "Working draft — not issued" in the version box on Friday
+  picture 51-23-hunter-149-view-draft.png
+  COUNT 23-hunter-149: heading "2 pending" · ⓘ "2 unpublished edits" · board "2 pending" · To go out lines 2 · view-only issued face "" (landed on Original — as issued) · Working draft "2 pending"
+- press page editsched
+- press the date of day 4, opening the board
+- press + Note
+- press the new note line
+- type "SOUTH" in the new note
+- press outside the line
+- press Done
+- press page editsched
+- press the ⓘ
+  picture 51-24-hunter-149-after-note-info.png
+- press the date of day 4, opening the board
+  picture 51-24-hunter-149-after-note-board.png
+- press the count on the board
+  picture 51-24-hunter-149-after-note-togo.png
+- press close Changes
+- press Done
+- press page viewsched
+  picture 51-24-hunter-149-after-note-view-landed.png
+- choose "Working draft — not issued" in the version box on Friday
+  picture 51-24-hunter-149-after-note-view-draft.png
+  COUNT 24-hunter-149-after-note: heading "3 pending" · ⓘ "3 unpublished edits" · board "3 pending" · To go out lines 3 · view-only issued face "3 pending" (landed on Working draft — not issued) · Working draft "3 pending"
+- press page editsched
+- press the badge (to member view)
+  picture 51-25-hunter-member-view.png
+  picture 51-26-DECIDES-hunter-member-149-fri.png
+- press the badge (back)
+  picture 51-27-hunter-back.png
+- press page editsched
+- press the date of day 4, opening the board
+- press his note line
+- type "X" in the note
+  picture 51-28-hunter-edits-again.png
+- press Undo on the board
+  note on screen: "Undid: a day note"
+- press Done
+- reload
+- press the username box
+- press the password box
+- press sign in as saber
+  after the reload:
+- press page editsched
+  picture 51-29-DECIDES-reload-142.png
+- press the count
+- press close
+- press the squadron picker
+- press PICK 149
+  picture 51-30-DECIDES-reload-149.png
+- press the count
+  picture 51-31-reload-149-lines.png
