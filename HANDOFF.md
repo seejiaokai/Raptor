@@ -21,17 +21,17 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/nice-pascal-b612fe -->
-### CHAT 610: THE PLAN FOR "N NEW" ([DRAFT-COUNT-HANDOVER]), written, tried and read; waits for his answer to one question — written 27 Dec 26 — verify before use
+### CHAT 610: THE PLAN FOR "N NEW" ([DRAFT-COUNT-HANDOVER]): KEPT BY HIM (D4630); a speed test runs, then these notes merge — written 27 Dec 26 — verify before use
 - **Where it started:** he said yes to Astra's design for "new" (D4588); this chat, after chat 606, writes the PLAN. No build: "new" stays out until his word (D4585) and is built after the database step (D4567). His `/overnight 10`, "Go medium", 27 Dec.
 - **Done:** the plan, v7: `raptor-port/docs/superpowers/plans/2026-12-27-n-new-plan.md`. Beside chat 606's files in `raptor-port/docs/superpowers/briefs/2026-12-26-new-by-saved-copy/`: both blind readers (`chat-610-readers.md`), five rounds of trial (`chat-610-trial.md`, the method and its tests as `zz-plan-*.txt`), his words (`chat-610-his-words.md`).
 - **His page, cleared by a second helper:** https://claude.ai/artifact/2xmtLnhi7jB93CHXyuHM1U . Its source: `D:/raptor-work/610/page/`.
-- **Question waiting for him, one:** "1. Shall we keep this as the plan for "new"?" A yes (recommended), B change something first, C drop "new". He answers in the chat.
-- **On "1 A":** record it as a ruling (by the three steps of `DECISIONS.md`; Opus writes the line, a fresh Opus checks it); a note at `EditLogSeen` in `raptor-port/docs/data-model.md` of what "new" will need (plan, sections 3 and 8); the backlog item's link to the plan; then these notes merge alone.
-- **Unfinished:** none of the night's four jobs. The backlog item [DRAFT-COUNT-HANDOVER] is changed on the release's branch (chat 611), so its link to the plan is owed until that is live.
+- **His answer, 27 Dec, 12:05:** "A": the plan is kept (D4630, recorded); its open points may be tried on his trial database (sent to chat 609); and can the app cut the comparing, as few but schedulers will press "Mark as seen"?
+- **In hand:** the speed test for that question, by a fresh Opus in `D:/raptor-work/610/trial`, order `D:/raptor-work/610/speed-order.md`. When it is in: its report kept in `chat-610-trial.md`, its rules in the plan (a part of its own in section 5 or 6, times in section 11), the host re-runs its check, he gets the answer with the times. Then: a note at `EditLogSeen` in `raptor-port/docs/data-model.md` of what "new" will need (plan, sections 3 and 8), `main` brought in, these notes merged alone (D1407: only notes and a limit raise, D3601), the trial copy deleted.
+- **Owed:** the backlog item [DRAFT-COUNT-HANDOVER] is changed on the release's branch (chat 611), so its link to the plan waits until that is live.
 - **Waiting from others:** chat 609 builds the two-day try on the practice database (his "1 yes"); he runs it with a fresh chat in his next sitting, before about 7 January, and the result goes into the plan, section 9. **Keep off** the release (chat 611, from 601) and the multi-squadron build (chat 603).
-- **Branch:** `claude/nice-pascal-b612fe`, no pull request; notes only. Released here (`git switch --detach`); this chat switches back for his answer. **Gates:** none owed, no app file changed; the document check green. **Running when written:** nothing.
-- **Pick up here:** his answer to question 1, then "On 1 A" above.
-- **Rulings:** none new · **Walk:** none, no app change · **Not checked:** plan, section 15 · **Reads owed:** none · **Compactions:** two, 04:26 and 06:14 · **Model:** Opus 5.6, high.
+- **Branch:** `claude/nice-pascal-b612fe`, no pull request; notes only. Held by this chat. **Gates:** none owed, no app file changed; the document check green. **Running when written:** the speed test's helper, for this chat.
+- **Pick up here:** the line "In hand".
+- **Rulings:** D4630; the scheduler's page limit 151630 to 152060 (D3601) · **Walk:** none, no app change · **Not checked:** plan, section 15 · **Reads owed:** none · **Compactions:** two, 04:26 and 06:14 · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/ask-gate-list-602 -->
