@@ -8788,7 +8788,8 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   and Save is not held by it. No room is kept for it when it is silent (D4185): the window stands on its foot and grows
   upward, so only what is above the line moves as it comes and goes, and the dates and Save stay under the finger (D2030).
   **Where the window is already as tall as the screen lets it be** (an iPhone's browser with the calendar up) Save keeps its
-  place all the same: the contents are scrolled by what it moved, whatever was pressed (`ui/keepbelow.ts
+  place all the same: the contents are scrolled by what it moved, whatever was pressed; a letter typed scrolls nothing, as
+  the box he types in must stay (D1412; pins `ui/eventsheet-keys.test.tsx`) (`ui/keepbelow.ts
   useKeepBelowStill`, its third argument). His own scroll is never taken back. Pin: `ui/eventsheet-outofdate.test.tsx`.
 - **The Holidays form has one status row, under its calendar, and it answers for now, not for the last press:** the green
   line names a day exactly when a Save pressed now, or the wait's own Save, puts it out of date; a refusal stands as long as

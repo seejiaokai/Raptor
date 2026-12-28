@@ -117,3 +117,12 @@ Change the existing Holidays `#` expectations to require a genuinely saveable dr
 **Not checked:** Phone positioning, Create refusal and the proposed implementation. Extra empty space after cancellation is the remaining design cost.
 
 **Rulings:** None recorded.
+
+## The event window's keyboard fault, a fresh Fable (D4340), 28 Dec 26 — built
+
+**Two faults in one.** (a) A stale place: Save's kept place was last read at a drawing, a scroll or a press, and the keys shorten the window by style alone. (b) The wrong thing held: even from a fresh place a letter must not hold Save, as the Kind row it brings would push the box being typed in up by its own height.
+**The cure:** a letter typed scrolls nothing; the place is only read again. Every press still reads the place and holds Save. The event window alone (`across`); the two bid windows are untouched. `src/leavewar/ui/keepbelow.ts`, tests `src/leavewar/ui/eventsheet-keys.test.tsx`. The last reader's own cure had a hole: letters typed in Edit presets, then Done, left Save not put back.
+**What it saw in WebKit (402 × 760, the keys a stand-in):** with a real key the browser undid the jump before a frame was drawn; a name put in with no key (as a paste is) went 424 px above the window and stayed; at a plain date tap the first letter lifted the Name box 12 px. All three still now. Pictures and script: `D:/raptor-work/633/fable-keys/`.
+**Left, known:** e. (swiped to the very top, a date that takes the green line away lifts the dates by up to 38 px): the only cure is a kept gap, which D4185 forbids. After a name typed under "Other…" with the calendar up, Save ends about 100 px under the foot until a swipe, as before; to be shown to him, leaving it recommended.
+**Not a finding today, read and not tried:** the bid windows' part has no reading at the press; the press listener for all three would cure it.
+**Only his iPhone can show:** whether Safari undoes the jump for its own keyboard, paste, dictation and the suggestion bar, whether a press drops the keys first, the real heights.

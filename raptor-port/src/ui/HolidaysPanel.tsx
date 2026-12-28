@@ -394,7 +394,7 @@ export function HolidayForm({ line, year, onClose }: {
     if (!now) save(false)
     // eslint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the wait he asked for ends for good the moment a period makes it impossible: read off `now` alone it would start again by itself once that period went, and save a holiday nobody was still told is kept
     else setTold(now)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- fires on the moment of cover; `save` is this paint's own
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react-doctor/exhaustive-deps -- fires on the moment of cover; `save` is this paint's own
   }, [told, now])
   /* never refused from here: the button stands only while no period touches that year at all (`wholeYear`), and an admin alone has this form */
   const createYear = () => { createOilPeriodFor(from.slice(0, 4)) }
