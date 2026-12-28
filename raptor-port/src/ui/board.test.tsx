@@ -28,6 +28,7 @@ import { WARN } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
 import { ridKey } from '../engine/rowids'
 import { dayDrafts, curDraftId, draftDup } from '../engine/drafts'
+import { noRecordAsked } from '../testing/record-rule'
 
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -2248,7 +2249,7 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
     // put the line back
     d.waves[gi].formations.pop()
     delete SCHED.pending[key]; delete SCHED.added[key]
-    await act(async () => { afterSchedMutate(); notify() })
+    noRecordAsked("the day is written straight into, as no control does"); await act(async () => { afterSchedMutate(); notify() })
   })
 
   it('a frozen version preview renders no Publish day / Publish AL controls', async () => {

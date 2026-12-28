@@ -28,6 +28,7 @@ import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 import { _resetDisclosure } from '../state/disclosure'
 import { boardHTML } from './board'
+import { noRecordAsked } from '../testing/record-rule'
 
 const MON = 0, TUE = 1
 /* the three Monday places the table's story uses: AL1 changes a TIME, AL2 a NAME (a desk's puck), a remark waits */
@@ -137,7 +138,7 @@ describe('[AL-LOOK] step 2 — the newest published amendment comes from the ver
   it('4 — an AL that marks nothing (it only deletes a row): AL1 and AL2 are both older, nothing is newest (D2971)', () => {
     stageMonday(false)
     const last = (DAYS[MON] as any).ground.length - 1
-    writeDelete(() => { (DAYS[MON] as any).ground.splice(last, 1) }, MON, 'ground')
+    noRecordAsked("a row taken out by the store call alone: the board writes its line (ui/board.ts)"); writeDelete(() => { (DAYS[MON] as any).ground.splice(last, 1) }, MON, 'ground')
     publishAL(MON)
     expect(seq(MON)).toBe(3)
     expect(isOlder(alAttr(TIME)), 'AL1').toBe(true)

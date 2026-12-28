@@ -47,6 +47,10 @@ import '../ui/reqrow'      // the door a typed box of a request's row goes throu
 import { answerOilWait } from '../ui/oilwait'
 import { rowMark } from '../ui/reqdoor'      // …and the door a scheduler's CX / red box / information-only on a request's row goes through (D760)
 import { deletePerson } from './person-delete'
+import { noRecordAsked } from '../testing/record-rule'
+
+/* (testing/record-rule.ts: a step that leaves no line of its own says why) */
+const NO_CONTROL = "a version loaded by the engine's own call: the screen's button writes its line (ui/interactions.ts)"
 
 
 const ISNAP = JSON.stringify(INPUTS)
@@ -220,7 +224,7 @@ describe('phase 6 (c) — a filing, an edit, a delete and a hand-over write the 
     publish(WED)
     expect(removeInput(reqOf(iid))).toBe(true)
     expect(rowOf(iid)).toBeNull()
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
     expect(rowOf(iid, WED), 'the version\'s row is back').toBeTruthy()
     await reload(be)
     expect(rowOf(iid, WED), 'and still there after a reload — the holder brought it back').toBeTruthy()
@@ -411,7 +415,7 @@ describe('phase 6 (c) v3 — the holder base: what a request does to its day is 
     member()
     expect(removeInput(reqOf(iid))).toBe(true)
     admin()
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
     expect(rowOf(iid, WED)!.row.kept, 'the version\'s row, its request gone: kept').toBe(true)
     member()
     const u = globalUndo(); expect(u.ok, 'Ranger takes back his delete: ' + JSON.stringify(u)).toBe(true)
@@ -431,7 +435,7 @@ describe('phase 6 (c) v3 — the holder base: what a request does to its day is 
     publish(WED)
     edit(iid, { start: '2026-07-22' })                        // to Wed 22 Jul, week 2 — never opened
     expect(rowOf(iid), 'gone from week 1 at once').toBeNull()
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
     expect(rowOf(iid, WED)!.row.kept, 'the version put it back — kept').toBe(true)
     loadWeek(W2)
     expect(rowOf(iid, 2), 'on week 2, it lands on its own day').toBeTruthy()
@@ -449,7 +453,7 @@ describe('phase 6 (c) v3 — the holder base: what a request does to its day is 
     publish(WED)
     edit(iid, { person: 'stiff' })
     expect(rowOf(iid, WED)!.row.who, 'handed on at once').toBe('stiff')
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
     expect(rowOf(iid, WED)!.row.who, 'the version\'s row, re-made for the request as it is').toBe('stiff')
     expect(rowsOf(iid)).toBe(1)
     await reload(be)
@@ -516,7 +520,7 @@ const THU = 3, SAT = 5, SUN = 6
 function deadKeptRow(iid: string, di: number, awayIso: string, backIso: string) {
   publish(di)
   edit(iid, { start: awayIso })
-  schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(di, dayCurVer(di)); afterSchedMutate() })
+  noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(di, dayCurVer(di)); afterSchedMutate() })
   expect(rowOf(iid, di)!.row.kept, 'the version put it back — kept').toBe(true)
   edit(iid, { start: backIso })
 }
@@ -570,7 +574,7 @@ describe('phase 6 (c) v3, round 3 — a dead kept row is never the request\'s ro
     deadKeptRow(iid, WED, '2026-07-22', '2026-07-16')             // dead on Wednesday, landed on Thursday
     publish(THU)
     writeText(`dn:${THU}.0`, 'EDITED SINCE')
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
     expect(rowOf(iid, THU), 'Thursday\'s own row back').toBeTruthy()
     expect(dayShownPendCount(THU), 'Thursday is as issued').toBe(0)
   })
@@ -618,7 +622,7 @@ describe('phase 6 (c) v3, round 3 — a dead kept row is never the request\'s ro
     member()
     edit(iid, { start: '2026-07-22' })
     admin()
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
     member()
     edit(iid, { start: '2026-07-16' })
     const dead = rowOf(iid, WED)!.row, live = rowOf(iid, THU)!.row
@@ -838,13 +842,13 @@ describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its 
     const iid = file({})
     publish(WED)
     edit(iid, { start: '2026-07-22' })                                // away
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
     expect(rowOf(iid, WED)!.row.kept, 'the issued row back, dead').toBe(true)
     sign(WED)
     expect((commitPublishALDay(WED) as any).ok, 'AL1 issued WITH the dead row').toBe(true)
     expect(((daySnapOf(WED, dayCurVer(WED)) || {}).d.ground || []).some((g: any) => g.src === iid && g.kept), 'the issue holds it dead').toBe(true)
     const ri = (DAYS[WED] as any).ground.findIndex((g: any) => g && g.src === iid)
-    schedWrite(SCHED_TYPES.mutate, () => { (DAYS[WED] as any).ground.splice(ri, 1); afterSchedMutate() })   // the holder deletes it
+    noRecordAsked("the day is written straight into, as no control does"); schedWrite(SCHED_TYPES.mutate, () => { (DAYS[WED] as any).ground.splice(ri, 1); afterSchedMutate() })   // the holder deletes it
     edit(iid, { start: '2026-07-15' })                                // the request back on Wednesday
     expect(rowOf(iid, WED), 'it lands — the issued version never placed it').toBeTruthy()
     await reload(be)

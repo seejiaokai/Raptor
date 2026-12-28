@@ -62,6 +62,7 @@ import { slotVal, setSlotVal } from '../engine/slots'
 import { boardMbtn, cxCommit } from '../ui/board'
 import { routeClick } from '../ui/interactions'
 import { pendListHTML } from '../ui/pendlist'
+import { noRecordAsked } from '../testing/record-rule'
 
 const ISNAP = JSON.stringify(INPUTS)
 const PSNAP = JSON.stringify(PEOPLE)
@@ -270,7 +271,7 @@ describe('"Discard N edits" counts what a load of the issued version would reall
     expect([waiting(), dayDiscardCount(WED)]).toEqual([1, 0])
     /* the restore button, finding nothing to discard, says "already at the Original" — and why the day still reads 1 */
     expect(inputsLeftSaid(WED)).toBe(' 1 input filed since publishing stays on the programme, pending.')
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    noRecordAsked("a version loaded by the engine's own call: the screen's button writes its line (ui/interactions.ts)"); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
     expect(riOf(), 'still on the programme after the load').toBeGreaterThanOrEqual(0)
     expect(waiting(), 'still one change waiting').toBe(1)
   })

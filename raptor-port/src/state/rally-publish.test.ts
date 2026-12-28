@@ -9,6 +9,10 @@ import { onCommit } from '../command'
 import { histSnap } from './history'
 import { reportingIssuesForDay } from '../engine/reporting'
 import { validate,workingWarn } from '../engine/validate'
+import { noRecordAsked } from '../testing/record-rule'
+
+/* (testing/record-rule.ts: a step that leaves no line of its own says why) */
+const NO_CONTROL = "the day is written straight into, as no control does"
 
 const saved=JSON.stringify(DAYS), savedBook=JSON.stringify(SCHED);
 const sign=(di=0)=>Object.assign(signOf(di),{cur:'ignite',sked:'bane',plan:'stiff',appr:'pump'});
@@ -41,7 +45,7 @@ describe('RT6 D509 publication retains incorrect timing as a warning',()=>{
     schedWrite(SCHED_TYPES.text,bad,{key:'it:0.0'});sign();envelopes.length=0;
     commitSetDayApproved(0,true);expect(dayApproved(0)).toBe(true);orderWarn(SCHED.orig[0].w);
     expect(envelopes.at(-1).boundary.kind).toBe('publish');
-    schedWrite(SCHED_TYPES.text,()=>{DAYS[0].waves[0].intimes=['09:00 IN TIME','10:00 RALLY']},{key:'it:0.0'});sign();
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.text,()=>{DAYS[0].waves[0].intimes=['09:00 IN TIME','10:00 RALLY']},{key:'it:0.0'});sign();
     commitPublishALDay(0);expect(SCHED.als).toHaveLength(1);
     expect(SCHED.als[0].snap.w.byDay.warns.some((w:any)=>w.code==='REPORT_ORDER')).toBe(false);
     expect(envelopes.at(-1).boundary.kind).toBe('publish');
@@ -49,7 +53,7 @@ describe('RT6 D509 publication retains incorrect timing as a warning',()=>{
   });
   it('AL wrapper reconciles stale marks and issues the warning without changing the original',()=>{
     sign();commitSetDayApproved(0,true);const issued=JSON.stringify(SCHED.orig[0]);
-    schedWrite(SCHED_TYPES.text,bad,{key:'it:0.0'});sign();
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.text,bad,{key:'it:0.0'});sign();
     SCHED.pending['dn:0.999']=1;envelopes.length=0;
     commitPublishALDay(0);expect(envelopes.at(-1).boundary.kind).toBe('publish');
     expect(JSON.stringify(SCHED.orig[0])).toBe(issued);expect(SCHED.als).toHaveLength(1);

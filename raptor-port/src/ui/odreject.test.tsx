@@ -28,6 +28,10 @@ import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { afterSchedMutate } from '../state/view'
 import { baseReset, rederive, baseSnapshot } from '../state/holderbase'
 import { txtSet } from '../engine/slots'
+import { noRecordAsked } from '../testing/record-rule'
+
+/* (testing/record-rule.ts: a step that leaves no line of its own says why) */
+const NO_CONTROL = "a version loaded by the engine's own call: the screen's button writes its line (ui/interactions.ts)"
 
 const WED = 2
 const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
@@ -197,7 +201,7 @@ describe("a load over a request moved onto the Ground Programme across three day
   }
   const publish = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; setDayApproved(di, true) }
   const rowsOf = (r: any) => DAYS.flatMap((d: any) => (d.ground || []).filter((x: any) => x && x.src === r.iid))
-  const load = () => schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+  const load = () => { noRecordAsked(NO_CONTROL); return schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() }) }
   const moved = (r: () => any) => {
     baseReset(); rederive({ live: false })   // the week as loaded: worked out after every command, as on screen
     publish(WED)
@@ -256,7 +260,7 @@ describe("a load over a request moved onto the Ground Programme across three day
     expect(rid, 'named past the name the saved week holds, as the working-out names it').toBe('rcse3x2')
     expect(dayPendingItems(THU).length, '1 pending').toBe(1)
     expect(dayDiscardCount(THU), 'the load takes the course off Thursday and lands it again, the same row: nothing to throw away').toBe(0)
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
     expect(rowsOf(cse()).map((x: any) => x.rid), 'after the load: the same row, the same name').toEqual([rid])
     expect(dayDiscardCount(THU), 'and still nothing to throw away').toBe(0)
   })
@@ -272,7 +276,7 @@ describe("a load over a request moved onto the Ground Programme across three day
     press(WED, cse(), 'x'); press(WED, cse(), 'g')
     schedWrite(SCHED_TYPES.mutate, () => { txtSet('wl:' + WED + '.0', 'Early go'); afterSchedMutate() })   // another edit, so the load runs
     expect(dayDiscardCount(WED), 'the wave label is the one edit thrown away').toBe(1)
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
     expect(cse().acc, 'the course is back on the programme after the load').toBe('g')
     expect(loadMovedNow().filter(m => m.id === 'cse4'), 'so the note never says it is off Thursday and Friday').toEqual([])
   })
@@ -293,7 +297,7 @@ describe("a load over a request moved onto the Ground Programme across three day
     baseReset(); rederive({ live: false })
     publish(WED); publish(THU)
     press(THU, cse(), 'x'); press(THU, cse(), 'g')
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
+    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
     expect(rowsOf(cse()).length, 'its row now stands on its start day').toBe(1)
     expect(DAYS[WED].ground.some((x: any) => x && x.src === 'cse5'), 'on Wednesday').toBe(true)
     expect(loadMovedNow().filter(m => m.id === 'cse5').map(m => [m.on, m.moved, m.days]), 'named: on Wednesday now — never "again", it never stood there').toEqual([[true, true, ['Wed']]])

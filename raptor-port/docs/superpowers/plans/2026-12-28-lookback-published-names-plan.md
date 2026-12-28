@@ -75,7 +75,7 @@ New files `ui/whodid*.test.tsx` and `engine/waiting.test.ts`:
 - Undo and Redo, a reload, the week left and come back to, Publish and Unpublish, the 2,000 limit, an unreadable record, a refused act, another squadron;
 - every control in the design's §4, one hand: that hand is named;
 - **the standing rule:** a step that changes a published day leaves a record on a history line, held in every scheduler test (`testing/record-rule.ts`, its own test beside it). A test that writes straight
-  into a day, as no control does, says so in words (`noRecordAsked`): four do;
+  into a day, as no control does, says so in words (`noRecordAsked`), where it writes: nineteen files do (each step looked at one by one, 28 Dec; no real button was among them);
 - the lines that stood are crossed exactly where the count says "new order"; the count is the same with and without this build.
 
 Three tests change what they expect (D4503), all to be told him: `pendwho.test.tsx`, a plan switched back to names who put the person on it, at that
