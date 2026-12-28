@@ -76,7 +76,13 @@ const PARTS = {
     /* Delete pressed: what is on the screen then, whatever it is */
     await V('postout-delete-go').click()
     for (const ms of [250, 900]) { await L.wait(page, ms); console.log('AFTER DELETE', JSON.stringify(await page.evaluate(() => { const t = document.getElementById('toastEl'); return { note: t && getComputedStyle(t).opacity !== '0' ? t.textContent : null, sheet: !!document.querySelector('.bidsheet') } }))) }
-    if (phone) await shot('4-after-delete', 0, H); else await shot('4-after-delete', 0, H)
+    /* two pink boxes on the still screen: his row, and the foot, where the app's notes stand (none came: read twice above) */
+    await page.evaluate(t => {
+      const c = [...document.querySelectorAll(`[data-testid="cell-bane-${t}"]`)].filter(e => e.getClientRects().length)[0].getBoundingClientRect()
+      const box = css => { const b = document.createElement('div'); b.dataset.box = '1'; b.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;box-sizing:border-box;border:2px solid #ff5fa2;border-radius:8px;left:8px;right:8px;' + css; document.body.append(b) }
+      box(`top:${c.top - 3}px;height:${c.height + 6}px`); box('bottom:12px;height:44px')
+    }, t0)
+    await shot('4-after-delete', 0, H); await page.evaluate(() => document.querySelectorAll('[data-box]').forEach(e => e.remove()))
     await calm(); await L.admin(page, 'Squadrons'); await calm(); await words('150 ROW AFTER', '#sqList .acc-row:nth-child(3)')
     { const r = await rectOf('#sqList .acc-row:nth-child(3)'), x = await rectOf('.adm-pane'); await mark(page, '#sqList .acc-row:nth-child(3)'); await shot('15-reminder-row', r.y - 10, r.b + 10, phone ? 0 : x.x - 8, phone ? W : x.r + 8); await mark(page, null) }
   },
