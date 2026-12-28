@@ -9,26 +9,28 @@ A squadron with no admin of its own (150, new) is left with nobody who holds Pla
 - An Undo or a Redo: Saber gives Ranger Plan of 150, then presses Undo; Hunter enables a suspended Ranger, then Undo.
 - A move of squadron cannot be made on any screen today (`docs/cannot-happen-today.md`, `man-moved`): not drawn.
 
-## The words (drafted by the chat; a fresh Opus reviews them before he sees them, D4345)
+## The words (drafted by the chat, reviewed and adjusted by a fresh Opus, 28 Dec 26, D4345)
 | Where | To anyone but a master admin | To a master admin |
 |---|---|---|
-| After Save, one note | Saved. 150 now has no admin. Only a master admin can make one. | Saved. 150 now has no admin. You can make one on Admin → Users. |
-| Suspend, Archive, Delete | the receipt as today, then the same two sentences: "Ranger suspended. 150 now has no admin. …" | the same, the master admin's last sentence |
-| Undo, Redo | Undid: <the step's own words>. 150 now has no admin. Only a master admin can make one. | Undid: Plan of 150 given · Ranger. 150 now has no admin. You can make one on Admin → Users. |
-| A posting set ahead (Overseas Sqn, Delete) | 150 will have no admin from Mon 20 Jul. Only a master admin can make one. | 150 will have no admin from Mon 20 Jul. You can make one on Admin → Users. |
-| Two squadrons at once | 150 and 151 now have no admin. Only a master admin can make one for each. | … You can make one for each on Admin → Users. |
+| After Save, one note | Saved. 150 now has no admin. Only a master admin can make one. | Saved. 150 now has no admin. You can make one on 150's Admin → Users. |
+| Suspend, Archive, Delete | the whole receipt as today, a full stop, then the same two sentences: "Ranger suspended. 150 now has no admin. …" | the same, the master admin's last sentence |
+| Undo ("Redid:" for a Redo) | Undid: (the step's own words). 150 now has no admin. Only a master admin can make one. | Undid: Plan of 150 given · Ranger. 150 now has no admin. You can make one on 150's Admin → Users. |
+| A posting set ahead (Overseas Sqn, Delete) | 150 will have no admin from Mon 20 Jul. Only a master admin can make one. | 150 will have no admin from Mon 20 Jul. You can make one on 150's Admin → Users. |
+| The same, dated today or earlier | 150 will have no admin from today. Only a master admin can make one. | 150 will have no admin from today. You can make one on 150's Admin → Users. |
+| Two squadrons at once | 150 and 151 now have no admin. Only a master admin can make one for each. | 150 and 151 now have no admin. You can make one for each on its own Admin → Users. |
 
-- "150 now has no admin. Only a master admin can make one." is the wording he approved: never changed.
+- "150 now has no admin. Only a master admin can make one." is the wording he approved: never changed. The last sentence is chosen by `mayGivePlanNow`, as today's last-admin words are, so a master admin in the member view reads the first column.
 - The note is the app's passing note, in its place, amber (`warn`): the save went through, and a warning goes with it. It opens with the receipt because refusals on that page are amber too, and he must see at once that it was saved. One press, one note.
 - A posting set ahead: the words stand on the posting sheet, on the amber line just above "Post out", where the code today says "Ranger is 150's last admin. The posting waits until 150 has another admin." He reads it before he presses, so no note follows.
 - No note where 150 had nobody before the save too, nor at an Undo of "+ New squadron", which takes the squadron away.
+- Suspend, to tell him: Ranger keeps his Plan while suspended (D2311) and switching him back on is not making an admin (D2903), so 142's admin can put 150 right too, with Enable.
 
 ## The question with it (D4639's open reading)
 Are the master admins told on their bells when a squadron is left with nobody?
-- **A, recommended: yes.** Every master admin who can sign in gets one line, also where he has that squadron switched off under Show (a master admin's other squadrons are off by default, D2198; the bug reports' D3329 is the precedent), never the one who made the save. A tap opens 150's Admin → Users. The line goes by itself once 150 has an admin. Why: where his posting runs on its date nobody has pressed anything, so with B nobody is told at all.
-- **B: no.** Only whoever makes the save sees the note, once.
-- To check in the app and say on the card: a master admin's bell today gets "Plan of 150 ended: made a member" only if he has 150 on under Show.
-- The line, drafted: title **150**, the day, then "No admin now. Make one on Admin → Users." and the name of whoever did it, none where the app did.
+- **A, recommended: yes.** Every master admin who can sign in gets one line, also where he has that squadron switched off under Show (a master admin's other squadrons are off by default, D2198; D3329 did the same for bug reports), never the one who made the save. A tap opens 150's Admin → Users. The line goes by itself once anyone who can sign in is 150's admin or holds its Plan. Why: on the day a posting runs nobody presses anything, so with B nobody is told on the day, and the other master admins never are.
+- **B: no.** Only whoever makes the save sees the note, once; a posting set ahead, the sheet's line.
+- To say on the card: a master admin who has 150 on under Show already gets "Plan of 150 ended: made a member" for Ranger, so with A he gets both lines; a Suspend ends no Plan, so there this line is the only one.
+- The line: title **150** and its day (the day it was made), then "Now has no admin · Saber. Tap to make one."; where the app did it on a posting's date, "Now has no admin. Tap to make one." The bell's own squadron number is left off this kind of line, or 150 would print twice.
 
 ## The readings to tell him with it (D4639's row)
 A first admin made by mistake is held by the same rule (his Undo refused as today: make Bandit first, then Osprey a member); a squadron with no admin of its own today is not protected on a later date either, so a first admin's move in may be taken back before its day; a move that takes a squadron's only own admin away later is refused though a Plan holder would remain; a master admin at home in a squadron counts there as its own.
