@@ -157,3 +157,5 @@ Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other a
 - **The last cures** (§8, round 3), `main` brought in: the event window's file 45 tests, the form's new one 11, `holidays.test.ts` 48, their neighbours green on his PC, build and changed-code check clean. Their full run on GitHub is read before his look is asked for, and nothing goes live unless it is green.
 - **His answers' round (chat 639):** GitHub, the unit files the change touches: 439 tests in 16 files, then 438 after the design; the browser checks of the form and the event window 7 passed; the new tests seen to fail before the fix (5, 3 and 2) and with their line broken (4 of 4). Quick check on
   `4f140900a2`: green (29 Dec, 01:40); the one on `0fec4dec7a` had stopped on the code check alone, cured in `ad7a888e28`. The full run on the last commit is read before his look is asked for.
+
+Walk: docs/handpass/2026-12-28-holiday-warning.md · 5,587 pictures (the four walks and re-walks) · 2 windows, phone upright and on its side, desktop · the last re-walk 8 orders · MISSING: the event window on its side, told to him and filed
