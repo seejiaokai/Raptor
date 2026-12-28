@@ -16,7 +16,7 @@ When TALON goes live, what role will I have there: Admin, or "Maker without full
 If it's Maker, can I still open TALON's data directly to fix a wrong record?
 
 2. An account for TALON
-You advised a role-based account to run our automated jobs. Can TALON have its own, with the display name "TALON"? Who can sign in to it: only IT, or me too?
+You advised a role-based account to run our automated jobs. Can TALON have its own, with the display name "TALON"? What role would it have: Admin, or "Maker without full data access"? Who can sign in to it: only IT, or me too?
 
 3. What that account may do
 Can it do these two things?
