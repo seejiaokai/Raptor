@@ -109,6 +109,8 @@ lands on the short form, which names the section here. The rulings behind each l
 - If his look brings a change, the fix and its records are pushed together and his look is asked again — so too when
   bringing `main` in to settle a clash changed this branch's own app code (D1742, D1746).
 - His "auto merge live" for a run covers all it produces, its records pull request too (D1093).
+- The closing report that asks for his look or his "merge live", or tells him a job is live, carries the program's print of
+  that minute (`bug-check-order.md` §9, D4643). The one line in the chat after `LIVE` stays one line.
 - Every stop that waits on him — the work done and his next step due, a question, an answer, a look or any other
   input — gets one `PushNotification`, whether or not he seems to be watching: one line, plainly, never for progress,
   never twice for the same work; an unattended run keeps its one at the end (D1097, D596);
@@ -188,7 +190,7 @@ lands on the short form, which names the section here. The rulings behind each l
 
 - While the repo is public, GitHub's run of the pull request is a job's full check. Open the pull request into `main`
   as soon as the job is built — a branch pushed with no pull request, or a pull request based on another branch, starts
-  no checks — so GitHub's run goes while the app is walked (D1086).
+  no checks — so GitHub's run goes during the walk or the read, whichever is first (D1086).
 - That run takes about 18 minutes (17.5 measured 28 Dec 26, this job's own proof run sharing GitHub's machines; 20 to 21 before
   that day's speeding up, and longer when several chats' runs go at once) and is the same set as his PC's: build, the original's 728,
   unit, browser, the Tracker's, the rule and document checks. Its slowest checks are split across more machines, every

@@ -152,7 +152,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
   and the same reviews. Choose scheduling and extra help only. At sizing record lock or booking needs under
   shipping. Under the lock a single script on a served build needs none (D228, D3994).
 - **Each selected job, or batch, runs the bug-check order in full** — roll-call, sized walk with pictures (the walker a
-  fresh Opus until he says to go back to Sonnet, D4365, and a second fresh Opus too on medium and high risk, D4342), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads, fixes, re-walk, evidence sheet. Unattended is not a
+  fresh Opus until he says to go back to Sonnet, D4365, and a second fresh Opus too on medium and high risk, D4342), the checks as `.claude/rules/shipping.md` §The checks sets them (D1086, D228), the model reads (before or after the walk, as the order's §5 says, D4692), fixes, re-walk, evidence sheet. Unattended is not a
   reason for a smaller check; if the night runs short, the LAST job is left, not a check.
 - **Each job is handed to one fresh helper** (the Agent tool, in the background), one job at a time — never two builders
   in this one checkout. Medium allows parallel help within the job. Give the helper the job's actual role under
@@ -216,8 +216,8 @@ and checked, so a short night leaves that pull request as its checked jobs.
   what waits on it; a word that is on no screen is not used in it — and the job's evidence sheet
   points to it; only that piece waits, the rest goes on. Before recommending "leave it as built", write the case in
   which "as built" fails the ruling's own words; if that case is real, it is a finding to fix, not a question.
-- **Pull requests:** a job cut from `main` gets its pull request as soon as it is built, so GitHub's run goes while the
-  app is walked (D1086); stop watching it at once. Write, commit and push the block BEFORE opening it (the block names the pull request "to
+- **Pull requests:** a job cut from `main` gets its pull request as soon as it is built, so GitHub's run goes during the
+  walk or the read, whichever is first (D1086); stop watching it at once. Write, commit and push the block BEFORE opening it (the block names the pull request "to
   be opened"), then open it and push nothing more until step 1's command shows no run of the last pushed commit going
   — read it again a few minutes after a push: GitHub has listed a push's runs five minutes late.
   A job cut from another unmerged branch gets none at night: the morning report
@@ -255,7 +255,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
   4. the allowance used (the weekly figure at the start and now), how full this chat is, and whether it compacted; and
      the PC since the last morning report (its first line says from when), in a few plain lines — who used it, who waited, what should have gone elsewhere — from
      `node raptor-port/scripts/gatelock.mjs report --morning --chat <n>` (D4430). If it says another chat was given it, say so;
-  5. `Walk:` (per job, from its evidence sheet), `Not checked:` (per job, what went unchecked and why, D4301) and `Rulings:`;
+  5. `Walk:` (per job, from its evidence sheet), `Not checked:` (per job, what went unchecked and why, D4301) and `Rulings:`, then the program's print of the jobs (`bug-check-order.md` §9, D4643);
   6. **"What you do now"**, numbered: his look on his iPhone at what needs it, his answers, "merge live" when he is
      happy, and whether the next job wants a fresh chat (with its ready-to-paste opening line, which itself switches the
      new chat to the branch — he picks nothing, D975).

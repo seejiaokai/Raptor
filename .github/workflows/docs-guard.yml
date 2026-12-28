@@ -73,6 +73,10 @@ jobs:
       # show nowhere else.
       - name: The printed report's tests
         run: node --test raptor-port/scripts/report.test.mjs
+      # The hook that sends a report without that print back once ([REPORT-PRINTED], part B, his D4643): a second or two. Here
+      # because one that asked twice, or never, would show nowhere else.
+      - name: The printed report's hook's tests
+        run: node --test .claude/hooks/report-printed.test.mjs
       # The lean working copies' own tests (chat 134, 22 Nov 26 — his D2290, [HELPER-COPIES-NO-PICTURES]): each builds a
       # throwaway repo and makes real linked copies (about 30 s). Here so every pull request runs them — a copy that
       # silently kept the pictures, or one that lost a file, would show nowhere else.

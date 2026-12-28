@@ -2261,6 +2261,22 @@ function newManFirstWindow(env: CommitEnvelope, c: Change): boolean {
   const made = env.changes.some(p => p.collection === 'people' && p.before == null && String(p.id) === local)
   return made && !!unit && homeBefore(local, todayIso(), unitRowsBefore([])) === unit
 }
+/* 7b-2. NO OIL AWARD FOR A DELETED MAN ON OR AFTER THE DAY HE WAS DELETED (the look-back's R1-3 — D299, D321, D4491), whoever sends
+   it, the app itself included, and in either store of the Leave War's (`lw.ledger`, another squadron's `lwx.ledger`). A check
+   of its own: `warUnitViolation` below answers nothing for the app's own writes nor where no squadron's war is known. His
+   delete mark is read from the people rows as saved and as this same command leaves them, never from memory. Taking one
+   away always passes, and so does an entry left exactly as it was. */
+function deletedAwardViolation(env: CommitEnvelope): string | null {
+  for (const c of env.changes) {
+    if ((c.collection !== 'lw.ledger' && c.collection !== 'lwx.ledger') || c.op === 'delete') continue
+    const e: any = c.after
+    if (!e || e.counter !== 'oil' || !(Number(e.amount) > 0) || JSON.stringify(c.before) === JSON.stringify(e)) continue
+    const pid = String(e.personId), rows: any[] = [personAsSaved(pid)]
+    for (const p of env.changes) if (p.collection === 'people' && String(p.id) === pid) rows.push(p.before, p.op === 'delete' ? null : p.after)
+    if (rows.some(p => p && p.deleted === true && String(e.date) >= String(p.deletedFrom || ''))) return `an OIL award on ${e.date} for ${pid}, deleted by then (${c.collection}/${c.id})`
+  }
+  return null
+}
 function warUnitViolation(env: CommitEnvelope): string | null {
   const a = env.actor
   if (!a || a.role === 'system') return null
@@ -5336,6 +5352,9 @@ function ownershipChecks(env: CommitEnvelope): string | null {
   /* (a delete is final — item D (1), above) */
   const revived = deletedPersonViolation(env)
   if (revived) return revived
+  /* (no OIL award from his delete on — 7b-2, above) */
+  const awardBad = deletedAwardViolation(env)
+  if (awardBad) return awardBad
   const lockBad = lastAdminViolation(env)
   if (lockBad) return lockBad
   const unitRec = unitRecordViolation(env)
