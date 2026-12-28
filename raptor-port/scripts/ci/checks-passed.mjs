@@ -113,28 +113,47 @@ export function heldLines(file, text) {
   });
 }
 /* the job name GitHub requires, in any spelling of the line and inside an expression too; the gates are not held, so one of them could take it */
-const NAMED = /^\s*["']?name["']?\s*:.*checks passed/;
-/* a job's name stands as plain words on one line. Made by an expression, quoted, or run on over the next line it could spell anything; the
-   two that name their parts are known letter for letter, and the third is the held one */
-const NAME_LINE = /^ {4}["']?name["']?\s*:/, PLAIN = /^ {4}name: \w[\w (),'-]*$/;
-const PARTS = [
-  "    name: unit (${{ matrix.project }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})",
-  "    name: geometry (${{ matrix.project }}${{ (matrix.shard || matrix.part) && format(' {0}', matrix.shard || matrix.part) || '' }})",
-];
-/** The first job name of deploy.yml that is not so, or undefined */
-function oddName(text) {
-  const lines = text.split(LINE_END).filter((l) => !/^[ \t]*(#|$)/.test(l));
-  const at = lines.findIndex((l, i) => NAME_LINE.test(l) && !NAMED.test(l) && (!(PLAIN.test(l) || PARTS.includes(l)) || /^ {5}/.test(lines[i + 1] ?? '')));
-  return lines[at];
+const NAMED = /^\s*["']?name["']?\s*:.*checks\s+passed/i;
+/* the names that are no plain words, each known letter for letter and its own job's alone */
+const KNOWN = {
+  unit: "    name: unit (${{ matrix.project }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})",
+  geometry: "    name: geometry (${{ matrix.project }}${{ (matrix.shard || matrix.part) && format(' {0}', matrix.shard || matrix.part) || '' }})",
+  'checks-passed': "    name: ${{ github.event.pull_request.draft && 'quick check only' || 'checks passed' }}",
+};
+const PLAIN = /^ {4}name: [A-Za-z0-9][A-Za-z0-9 (),'-]*$/;
+/** '' when deploy.yml has the one shape in which no job's name can say anything but what it seems to; else the line that has not. It does not
+ *  look for bad spellings, which have no end: it asks that "jobs:" stands once, that a job opens alone on its line, two spaces in, with its own keys
+ *  exactly four in and plain, and that a name is one line of plain words, or that job's known one. It catches a slip: whoever may edit
+ *  deploy.yml may edit this file too. */
+export function oddShape(text) {
+  const all = text.split(LINE_END).filter((l) => !/^[ \t]*(#|$)/.test(l)), from = all.indexOf('jobs:');
+  if (from < 0 || all.filter((l) => /^["']?jobs["']?\s*:/.test(l)).length !== 1) return 'it has not one single line "jobs:"';
+  const lines = all.slice(from + 1), show = (why, l) => `${why}, ${JSON.stringify(l)}`;
+  let job = null, named = false;
+  for (const [i, l] of lines.entries()) {
+    const next = lines[i + 1] ?? '', depth = /^ */.exec(l)[0].length;
+    if (depth < 4) {
+      job = /^ {2}([a-z][a-z0-9-]*):$/.exec(l)?.[1]; named = false;
+      if (!job) return show('it has a job that does not open alone on its line', l);
+      if (!/^ {4}\S/.test(next)) return show(`the keys of its job "${job}" do not stand four spaces in`, next);
+    } else if (depth === 4) {
+      if (!/^ {4}[a-z][a-z-]*:( |$)/.test(l)) return show(`its job "${job}" has a line that is no plain key`, l);
+      if (!/^ {4}name:/.test(l)) continue;
+      if (named) return show(`its job "${job}" has two names`, l);
+      named = true;
+      if (/^ {5}/.test(next) || (l !== KNOWN[job] && (job === 'checks-passed' || !PLAIN.test(l) || /checks\s+passed/i.test(l)))) return show(`its job "${job}" has a name that is not plain words on one line`, l);
+    }
+  }
+  return '';
 }
 /** '' when the workflow's text says what its copy says; else the first line that differs, and what to do about it. */
 export function differs(file, text, copy) {
   const named = text.split(LINE_END).filter((l) => NAMED.test(l)).length;
   if (file === DEPLOY && named !== 1) return `${file} names ${named} jobs "checks passed", the name GitHub requires (D4270). Give that name to the job "checks-passed" and to no other job`;
-  const odd = file === DEPLOY && oddName(text);
-  if (odd) return `${file} has a job whose name is not plain words on one line, ${JSON.stringify(odd)}: it could spell "checks passed", the name GitHub requires (D4270). Write the name out`;
   const now = heldLines(file, text), was = heldLines(file, copy);
   const at = Array.from({ length: Math.max(now.length, was.length) }, (_, i) => i).find((i) => now[i]?.[0] !== was[i]?.[0]);
+  const odd = at === undefined && file === DEPLOY && oddShape(text);
+  if (odd) return `${file}: ${odd}. Another spelling could say "checks passed", the name GitHub requires (D4270). Write it out as the other jobs have it`;
   if (at === undefined) return '';
   const show = (x) => (x ? `line ${x[1]}, ${JSON.stringify(x[0])}` : 'its end');
   return `${file} is what a check GitHub requires rests on (D4270), and it no longer says what its held copy says. The workflow has ${show(now[at])} where ${basename(copyOf(file))} has ${show(was[at])}. If this change is meant, make the same change in raptor-port/scripts/ci/${basename(copyOf(file))}, in this pull request; if it is not, put the workflow back as it was`;

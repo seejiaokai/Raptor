@@ -394,6 +394,7 @@ jobs:
       # read by the job `failed then passed`: a test that fails here and passes in the full check is then known by its name
       - name: Keep their report
         if: ${{ !cancelled() && needs.changes.outputs.quick == 'true' }}
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: unit-quick
@@ -443,11 +444,6 @@ jobs:
       - name: Failed then passed
         working-directory: raptor-port
         run: node --test scripts/ci/unsteady.test.mjs
-      # five guards of the chats' commands whose tests nothing ran until 28 Dec 26 ([CHECKS-EACH-MERGE] step 1; half a minute). Their
-      # sisters: push-guard and copy-place-guard below, ask-gate and plan-gate in the Docs guard
-      - name: The guards' own tests
-        if: ${{ !cancelled() }}
-        run: node --test .claude/hooks/bg-cwd-guard.test.mjs .claude/hooks/code-check-stop.test.mjs .claude/hooks/compact-hooks.test.mjs .claude/hooks/install-guard.test.mjs .claude/hooks/script-guard.test.mjs
       # The PC's door asks whether GitHub could take this folder: a commit shared with origin/main, which this download of one
       # commit has not got ([PC-DOOR], D4430). Its own commit stands in.
       - name: Give the door a main to compare with
@@ -455,6 +451,12 @@ jobs:
       - name: PC bookings and push guard
         working-directory: raptor-port
         run: node --test scripts/pc-fixes.test.mjs ../.claude/hooks/push-guard.test.mjs scripts/pc-door.test.mjs scripts/pc-line.test.mjs scripts/pc-dead.test.mjs scripts/pc-report.test.mjs ../.claude/hooks/copy-place-guard.test.mjs
+      # the last step that runs anything: a red guard hides no other
+      # five guards of the chats' commands whose tests nothing ran until 28 Dec 26 ([CHECKS-EACH-MERGE] step 1; half a minute). Their
+      # sisters: push-guard and copy-place-guard above, ask-gate and plan-gate in the Docs guard
+      - name: The guards' own tests
+        if: ${{ !cancelled() }}
+        run: node --test .claude/hooks/bg-cwd-guard.test.mjs .claude/hooks/code-check-stop.test.mjs .claude/hooks/compact-hooks.test.mjs .claude/hooks/install-guard.test.mjs .claude/hooks/script-guard.test.mjs
       # a PR run exists to gate, not to publish — no artifact, no deploy
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
@@ -547,6 +549,9 @@ jobs:
             /raptor-port/docs/find-your-way.md
             /raptor-port/docs/remarks-vocabulary.md
             /raptor-port/docs/walk-scripts.md
+            /.claude/hooks/**
+            /.claude/settings.json
+            /raptor-port/public/**
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -701,6 +706,9 @@ jobs:
             /raptor-port/docs/find-your-way.md
             /raptor-port/docs/remarks-vocabulary.md
             /raptor-port/docs/walk-scripts.md
+            /.claude/hooks/**
+            /.claude/settings.json
+            /raptor-port/public/**
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -858,6 +866,9 @@ jobs:
             /raptor-port/docs/find-your-way.md
             /raptor-port/docs/remarks-vocabulary.md
             /raptor-port/docs/walk-scripts.md
+            /.claude/hooks/**
+            /.claude/settings.json
+            /raptor-port/public/**
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -979,6 +990,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        if: always()
         continue-on-error: true
         with:
           persist-credentials: false
@@ -987,8 +999,28 @@ jobs:
             /raptor-port/scripts/ci/
             /raptor-port/scripts/held-by-runners.mjs
             /raptor-port/scripts/held-by-tests.mjs
-            /.github/workflows/deploy.yml
+      # a marker a later run of the same app files finds this one by: its name is all it says
+      - name: The id of these app files
+        id: app
+        if: always()
+        continue-on-error: true
+        run: node raptor-port/scripts/ci/unsteady.mjs id kept
+      - name: Keep the id
+        if: always() && steps.app.outputs.id
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ steps.app.outputs.id }}
+          path: kept/app.txt
+          overwrite: true
+          retention-days: 14
+      # GitHub says "cancelled" of a part cut off at its limit and of every part of a run a newer one cancelled: only here are they told apart
+      - name: The whole run was cancelled
+        if: cancelled()
+        continue-on-error: true
+        run: echo RUN_CANCELLED=true >> "$GITHUB_ENV"
       - name: Gather the test reports
+        if: always()
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -996,7 +1028,7 @@ jobs:
           path: reports
           merge-multiple: true
       - name: What failed and then passed
-        id: note
+        if: always()
         continue-on-error: true
         timeout-minutes: 5
         env:
@@ -1005,23 +1037,24 @@ jobs:
           RUN: ${{ github.run_id }}
           ATTEMPT: ${{ github.run_attempt }}
         run: node raptor-port/scripts/ci/unsteady.mjs note reports kept
-      # a pull request is run again within days; the list for a person looks back 14
-      - name: Keep this try's failures
+      # one file a try, never written over
+      - name: Keep what this try saw
+        if: always()
         continue-on-error: true
-        if: steps.note.outputs.failed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.note.outputs.name }}
-          path: kept/failed/failed.json
-          overwrite: true
-          retention-days: 14
-      - name: Keep the record
+          name: unsteady-try-${{ github.run_attempt }}
+          path: kept/try.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: Mark a run that found something
+        if: always()
         continue-on-error: true
-        if: steps.note.outputs.log == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: unsteady-tests
-          path: kept/log/unsteady-tests.json
+          name: failed-then-passed
+          path: kept/found.txt
+          if-no-files-found: ignore
           overwrite: true
           retention-days: 90
 

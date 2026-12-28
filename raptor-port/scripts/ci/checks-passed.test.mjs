@@ -2,12 +2,12 @@
 // — the Docs guard runs this file on every pull request and push to main, so the notes-only list cannot drift unseen.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { NOTES_ONLY, EXCEPT, GUARD, DEPLOY, copyOf, differs, held, notesOnly, verdict as judged } from './checks-passed.mjs';
+import { NOTES_ONLY, EXCEPT, GUARD, DEPLOY, copyOf, differs, held, notesOnly, oddShape, verdict as judged } from './checks-passed.mjs';
 
 /** `draft`: what GitHub's event itself says, given to the verdict apart from the first job's answer. */
 const verdict = (n, event, draft = 'false') => judged(n, event, draft);
@@ -103,8 +103,8 @@ test('a document or a guard that a test reads is no note; its neighbour is', () 
   assert.equal(notesOnly(['raptor-port/docs/file-map.md', '.claude/rules/shipping.md', '.claude/settings.local.json']), true);
 });
 
-test('the test machines download no document but those that count as code, so a test that reads another fails there', () => {
-  const yml = text(DEPLOY), docs = EXCEPT.filter((p) => p.endsWith('.md')).map((p) => '/' + p);
+test('the test machines download no document but what counts as code (what the app ships too), so a test that reads another fails there', () => {
+  const yml = text(DEPLOY), docs = EXCEPT.map((p) => '/' + p);
   for (const job of ['unit', 'geometry', 'tracker']) {
     const list = new RegExp(`^  ${job}:\\n[\\s\\S]*?sparse-checkout: \\|\\n((?: {12}.*\\n)+)`, 'm').exec(yml)[1].trim().split(/\n\s*/);
     assert.deepEqual(list.slice(list.indexOf('!*.md')), ['!*.md', ...docs], job);
@@ -284,12 +284,48 @@ test('…and so is any such line of deploy.yml above the jobs, in its first job 
   }
 });
 
-test('a job\'s name runs on over no second line, holds no escape and borrows no other part\'s beginning (the code reads, 28 Dec 26)', () => {
-  const pc = '  pc:\n    name: all gates (your PC)\n';
-  for (const name of ['name:\n      checks passed', 'name: checks\n      passed', 'name: "checks\\x20passed"', "name:\n      ${{ github.event_name }}", 'name: unit (${{ github.event_name }})', 'name: >-\n      checks passed']) {
-    assert.notEqual(differs(DEPLOY, swap(deploy, pc, '  pc:\n    ' + name + '\n'), copy(DEPLOY)), '', name);
+/* one job's whole block, its keys moved `by` spaces deeper and its name changed */
+const deeper = (key, by, name) => {
+  const at = deploy.indexOf(`\n  ${key}:\n`) + 1, rest = deploy.slice(at + 3), block = deploy.slice(at, at + 3 + /\n {2}[a-z][a-z0-9-]*:\n/.exec(rest).index + 1);
+  return deploy.replace(block, () => block.split('\n').map((l, i) => (i && l.trim() ? ' '.repeat(by) + l : l)).join('\n').replace(/name: .*/, () => 'name: ' + name));
+};
+const PC = '    name: all gates (your PC)\n', CODE = '    name: code check\n';
+test('deploy.yml has one shape, in which no job\'s name can say anything but what it seems to (the code reads, 28 Dec 26)', () => {
+  const odd = {
+    'six spaces and an expression': deeper('code-check', 2, '${{ github.event_name }}'),
+    'five spaces and an expression': deeper('pc', 1, '${{ github.event_name }}'),
+    'the unit line borrowed by another job': swap(deploy, PC, /^ {4}name: unit .*\n/m.exec(deploy)[0]),
+    'a job on one line': swap(deploy, '\n  pc:\n', '\n  other: { name: checks passed, runs-on: ubuntu-latest }\n  pc:\n'),
+    'a job on one line, its name in pieces': swap(deploy, '\n  pc:\n', '\n  other: { name: "checks\\x20passed", runs-on: ubuntu-latest }\n  pc:\n'),
+    'an escaped key': swap(deploy, PC, '    "na\\x6de": checks passed\n'),
+    'a capital': swap(deploy, PC, '    name: Checks passed\n'),
+    'two spaces between': swap(deploy, PC, '    name: checks  passed\n'),
+    'the name on the next line': swap(deploy, PC, '    name:\n      checks passed\n'),
+    'the name over two lines': swap(deploy, PC, '    name: checks\n      passed\n'),
+    'an escape in the name': swap(deploy, PC, '    name: "checks\\x20passed"\n'),
+    'a borrowed beginning': swap(deploy, PC, '    name: unit (${{ github.event_name }})\n'),
+    'a second name': swap(deploy, PC, PC + '    name: other\n'),
+    'a merge key': swap(deploy, PC, '    <<: *all\n'),
+    'a folded name': swap(deploy, PC, '    name: >-\n      checks passed\n'),
+    'a quoted key': swap(deploy, PC, "    'name': checks passed\n"),
+    'a space before the colon': swap(deploy, PC, '    name : checks passed\n'),
+    'a tab': swap(deploy, PC, '\tname: checks passed\n'),
+    'a second jobs': deploy + '"jobs":\n  x:\n    name: checks passed\n',
+    'a line end YAML knows': swap(deploy, PC, PC.trimEnd() + ' x\u2028    name: checks passed\n'),
+    'a comment after the name (harmless, refused all the same)': swap(deploy, CODE, '    name: code check # quick and full\n'),
+  };
+  for (const [what, text] of Object.entries(odd)) {
+    assert.notEqual(oddShape(text), '', what);
+    assert.notEqual(differs(DEPLOY, text, copy(DEPLOY)), '', what);
   }
-  assert.equal(differs(DEPLOY, deploy, copy(DEPLOY)), '');
+  for (const text of [deploy, swap(deploy, CODE, '    name: code check (quick and full)\n'), swap(deploy, CODE, '    # quick and full\n' + CODE), swap(deploy, '\n  pc:\n', '\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo\n  pc:\n')]) {
+    assert.equal(oddShape(text), ''); assert.equal(differs(DEPLOY, text, copy(DEPLOY)), '');
+  }
+});
+
+test('no other workflow has a line that names something "checks passed"', () => {
+  const dir = fileURLToPath(new URL('../../../.github/workflows/', import.meta.url));
+  for (const f of readdirSync(dir).filter((x) => /\.ya?ml$/.test(x) && x !== 'deploy.yml')) assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /^ {1,5}["']?name["']?\s*:.*checks\s+passed/im, f); // a job's own line; a step may say what it likes
 });
 
 test('a document in the app\'s public folder goes out with the app: it is no note', () => {
@@ -306,6 +342,8 @@ test('the verdict\'s own command takes the draft\'s state from GitHub\'s event, 
 
 test('the guards\' own tests run on every check, and a red one hides no later step', () => {
   assert.match(deploy, /\n {6}- name: The guards' own tests\n {8}if: \$\{\{ !cancelled\(\) \}\}\n {8}run: node --test (?:\.claude\/hooks\/[\w-]+\.test\.mjs ?){5}\n/);
+  const build = deploy.slice(deploy.indexOf('\n  build:\n')).split(/\n {2}[a-z][a-z0-9-]*:\n/)[1];
+  assert.doesNotMatch(build.slice(build.indexOf("- name: The guards' own tests")).split('\n').slice(3).join('\n'), /^ {8}run:/m, 'nothing runs after them');
 });
 
 test('no other job\'s name is made by an expression: it could spell the required one', () => {
