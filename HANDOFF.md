@@ -71,6 +71,15 @@ the later merge keeps both (D78).
 - **Rulings:** none yet. **Walk:** none yet (no app change). **Reads owed:** none.
 <!-- /now -->
 
+<!-- now:claude/nostalgic-tu-23cd72 -->
+### CHAT 627 — the Tracker copy for his colleague, done; two Tracker faults found by it, to fix in the app — written 28 Dec 26 — verify before use
+- **Done, nothing of it in the project:** at his ask, a stand-alone copy of the Tracker with a picture guide, handed to him: `D:/raptor-work/Tracker-standalone.zip`, its folder `D:/raptor-work/tracker-standalone`. LEAVE both until he says. A one-off beside D1538 (the agent's reading, told to him): the app keeps no stand-alone Tracker working, and his colleague's changes do not come back by themselves.
+- **Next, his "yes, fix those two faults in talon" (28 Dec 26):** [TRK-LINE-LOSES-LINK] first, then [TRK-EXPORT-NOT-FULL], in the main app, on this branch, one pull request. Causes, presses and the way in are in their backlog items. **No app code is changed yet.**
+- **First steps:** the bug-check checklist (tier FULL: saved data; told to him); press the line fault in the running app; a failing test for each; a picture of the Export window to him before that half is built; Opus writes the plan and it is read before the build (high risk).
+- **After it is live:** offer him a fresh copy for his colleague: the zip has both faults too, and its guide warns of them.
+- **Branch:** `claude/nostalgic-tu-23cd72`, level with `main` when written, released here. **Running:** none. **Rulings:** none recorded. **Walk:** none, no app change. **Not checked:** the line fault inside the app itself. **Reads owed:** none. **Next chat number:** 628 (check the live titles).
+<!-- /now -->
+
 ## Next, in order
 
 **MODEL C (his D4340 to D4345, 22 Dec 26):** who builds, reads, walks and writes is on the general rulings page, §Models and
