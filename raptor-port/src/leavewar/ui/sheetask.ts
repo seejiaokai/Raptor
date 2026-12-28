@@ -196,7 +196,7 @@ export function pressAgain(t: EventTarget | null, hold: (on: boolean) => void): 
 
 /* A STAND-IN FOR THE ✕ A FORM DOES NOT HAVE (the second check's F1; his D3436 152 A — "a window with no ✕ shows the question at
    its top right corner, where a ✕ would be"; his D3442 reading 13 — the credit bar "shows the question over its right end"):
-   an empty span inside the form, out of the way of every press, as wide as the card (27-ask-card.css: min(300px, the
+   an empty span inside the form, out of the way of every press, as wide as the card (27-ask-card.css: min(320px, the
    screen less 16px)), its right edge 8px in from the form's right and its foot `below` px under the form's top; the card
    then hangs from it by its own rule (9px under it) — and, the span being the card's own width, the card's right edge is
    the span's whichever edge the card lines up with (it lines up left under a control in the left half of its window:
@@ -208,7 +208,7 @@ export function standIn(form: HTMLElement, below: number): { el: HTMLElement; go
   const el = document.createElement('span')
   el.setAttribute('aria-hidden', 'true')
   el.className = 'discard-standin'
-  const W = Math.min(300, window.innerWidth - 16)
+  const W = Math.min(320, window.innerWidth - 16)   // the card's own width since his D4346 (300 before)
   const put = (k: number) => {
     el.style.cssText = `position:absolute;right:${8 / k}px;top:${below / k}px;width:${W / k}px;height:0;pointer-events:none`
   }

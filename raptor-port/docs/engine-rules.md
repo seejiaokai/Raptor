@@ -1840,7 +1840,7 @@ flagged correctly and still swept the man out of the crew palette.
     `HOOKS.inputRow`, and the probe bridge). WHICH row is `engine/overlay.ts requestOfBox`. Its answers are `'none'`
     (not an input's row — written as before), `'done'` (the INPUT was changed in ONE command; the caller writes
     nothing) and `'refused'`. `rowPut`: a person put anywhere on the row JOINS the input; put on the puck of the
-    input's ONLY entry he REPLACES him (D755 (2)) — who filed it passes to whoever did it, the OIL answer is voided
+    input's ONLY entry he REPLACES him (D755 (2)) — who filed it passes to whoever did it only where the man replaced filed it (`perms.ts filerAfter`), the OIL answer is voided
     and asked again, and dragged from a seat elsewhere it is a swap in the same command; already in it, refused
     ("Tally is already on this input"). `rowTake`: a puck taken off LEAVES the input; the last is refused ("Ranger is
     the last on this input — use ✕ to take it off the programme, or delete it in its own window").
@@ -1875,8 +1875,8 @@ flagged correctly and still swept the man out of the crew palette.
     for is refused. A row nobody filed, a `kept` row (D363), a row whose request is gone or taken off the programme
     and a read-only request's row are written as any ground row is; so are the re-make, a landing, Accept, a load, a
     day template, Undo's restore, a delete's strip and a rename.
-  - **Who is in an input is changed only by whoever filed it or a scheduler (D763);** anyone in it may take himself
-    out. The list's own writes are `engine/inputown.ts` (`toPeople`, `putPerson`, `takePerson`, `swapPerson`,
+  - **Who is in an input is changed only by whoever filed it, the one it was first filed for alone (D4665) or a
+    scheduler (D763);** anyone in it may take himself out. The list's own writes are `engine/inputown.ts` (`toPeople`, `putPerson`, `takePerson`, `swapPerson`,
     `ownInputOf`) and its one saver `ui/inputedit.tsx commitInput` — which calls `commitInputEdit` / `commitNewInput`
     for what the input SAYS. Leaving is a holding of its own: `hand` moves on and `leftAt[him]` says where; put back
     in, his entry's `h` says it and the stamp is dropped.
@@ -2878,7 +2878,7 @@ were `FS`/`HS` until the 28 Aug 26 rename.
     its placeholder who is not named in it — follows the input's one answer for the day: more than 0, he earns; 0 or
     not answered, he does not. It ends "each man may still change his own answer" (D660 reading 3, D655 reading 2,
     D682 reading 2), leaves D744 nothing to ask and changes D731 (4)'s line. The answer is given by whoever filed the
-    input or an admin; nobody in it gives one of his own and the filer does not pick people out.
+    input, the one it was first filed for alone (D4667) or an admin; nobody in it gives one of his own and the filer does not pick people out.
   - **Only the scheduler leaves one person out,** in OIL Earn on the day — the switch `<person>|i:<iid>`, unchanged.
     It ends when he leaves the input, also where he then stands behind its ALL AVAIL (`leftAt`, the entry's `h`);
     switched off again after that, it stands (reading R20). A crowd man's switch is read against the placeholder's
@@ -4521,8 +4521,9 @@ member until he taps back — he stays himself (never another person); every sig
 its account's role (`SESSION.acct`) beside the role in force, and `perms.ts switchRoleInForce` refuses anyone who is not
 an admin account (`[POST-OUT-OUTCOMES]`, `state/store.ts switchRoleView`). An Undo of his own admin step, refused while
 he is a member, says "Switch back to the admin view to undo that." (never "someone else's change"). The sign-in card stands for the defence-mail sign-in: the app never keeps a password (Microsoft checks it at
-the database step); an added account takes any password, the two seeded sign-ins keep theirs — `ad/a` = admin (Saber),
-`us/us` = member (Ranger), the owner's 24 Aug 26 names, not printed on the card. The password box STAYS until the database step, when Microsoft's sign-in replaces the whole page (D223, 26 Sep 26) — the app never stores a password. A person signed in but on no list asks
+the database step); an added account takes any password, five seeded sign-ins keep theirs — `ad/a` = admin (Saber),
+`us/us` = member (Ranger), the owner's 24 Aug 26 names, and the two-squadron demo's `ad9`, `us9` and `ad2` (`accounts.ts SEED_PASS`; D223 says two,
+the other three accepted under D4182: they go with this card) — not printed on the card. The password box STAYS until the database step, when Microsoft's sign-in replaces the whole page (D223, 26 Sep 26) — the app never stores a password. A person signed in but on no list asks
 for access and waits, giving what the admin's New person form asks (`[ACCOUNTS-NEW-PERSON]`, 26 Sep 26 — D214): the
 displayed callsign/name (D222; at most 14 letters, said when over, never cut — D226), initials (asked, never required —
 D225), pilot / WSO / personnel (D220), CAT (none for personnel); an admin approves — linking a puck he picks, or
@@ -4687,10 +4688,10 @@ record, who placed it never forged, another man's OIL answers only as the days a
 `docs/superpowers/plans/2026-10-07-inputs-sans-redesign-plan.md` §3.13.
 **AMENDED 12 Oct 26 by the one-rule build (`[ALL-AVAIL-AS-MEMBER]` step 2 (f), steps 3 and 4; owner D755 (3), D762,
 D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`, changed together (D200):**
-- "each man may change his own answer afterwards" has ENDED: an input has one OIL answer, given by whoever filed it or
-  an admin (D762).
-- **Who is in an input is changed only by whoever filed it or a scheduler** (D763): a person in an input he did not
-  file adds nobody. `groupStood` is gone; the commit gate's own tests of the list are in `inputBreach` (nobody's entry
+- "each man may change his own answer afterwards" has ENDED: an input has one OIL answer, given by whoever filed it, the one it
+  was first filed for alone (D4667) or an admin (D762).
+- **Who is in an input is changed only by whoever filed it, the one it was first filed for alone (D4665, below) or a
+  scheduler** (D763): anyone else in it adds nobody. `groupStood` is gone; the commit gate's own tests of the list are in `inputBreach` (nobody's entry
   forged or re-stamped; taking yourself out is yours, putting yourself in is not).
 - **"This change is his own part" is ONE predicate — `ownPart`** (used by the commit gate and by Undo's "may he reverse
   it"): his own one-person input, or the two images differing only in his own entry being in one list and not the
@@ -4698,15 +4699,40 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
 - **"The man himself" is an input's ONE person, with nobody and nothing beside him** (`inputs.ts onlyNamed`): the only
   named person beside ALL AVAIL does not change the input for everyone — he reads it and may take himself out
   (reading R19).
-- **The filer** changes it for everyone while every entry of its list was put in by him (`filedWhole`); he is to keep
-  changing and deleting it after a scheduler has put someone in, a member's delete first warning him who it removes,
-  with a "take only me out" choice, a scheduler's delete naming them too, and every scheduler in the squadron but the one who pressed Delete told once anyone has deleted it (D4239, D4347, D4490, to build — until then the app keeps the old rule:
-  from then on changing it for everyone is the scheduler's, D755 (3), and the window says so,
-  `ui/inputedit.tsx sharedRefusal`). `byAfterLeaving` is the one body for who filed it after its filer takes himself
-  out — it passes to whoever put in the newest entry that is not the filer's own (to build, D4492: a filer who takes himself
-  out stays its filer). The only person of an input someone
-  else filed may add people to it, and is its filer from then on (`takesOn`); a hand-over to another person by a
-  member is refused.
+- **The one it was first filed for, alone** (his D4665, built 28 Dec 26, [SHARED-INPUT-WHO]): an input filed for one named person,
+  nobody and no ALL AVAIL or ALL beside him, may still be changed and deleted for everyone by him too while he is in it, whoever adds
+  others and whatever they add (this narrows D770 for him alone), its one OIL answer with it (D4667 — the owed question stays on its
+  filer's bell alone). `first: true` on his entry says so, written once by the filing (`engine/inputown.ts markFirst`) and read
+  through `engine/inputs.ts firstOf`, from the input as it stood before the change; `perms.ts filedForOther` is the one test, for the
+  doors, the save check and Undo. The filer's limits bind him too: the kinds, the members' switch, a place a scheduler set. The right
+  goes with his entry: once out of it, or replaced, he has none, put back or not; only the Undo of that change gives it back. No save by a
+  member takes the list off an input that has one, makes anyone its first, or ends that for one who stays, an input still in the old shape
+  among them (`inputBreach`). Where it
+  holds him alone he may not hand it to another. Everyone else reads "Only Hex, Ranger (who filed it) or an admin can change this for
+  everyone." (D4666). Pins: `state/sharedinput-who.test.ts`, `state/sharedinput-who-bell.test.ts`, `ui/sharedinput-who.test.tsx`.
+- **The filer** changes and deletes it for everyone, also after a scheduler has put someone in (D4239, built 28 Dec 26; the old
+  lock, `allPutBy` / `filedWhole` and its sentence, is gone), and after he has taken himself out of it, alone or with others
+  (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). It passes on in one case only,
+  answered by the one function every door asks (`state/perms.ts filerAfter`): a scheduler takes its filer out of it, replaces him as
+  its only person, or deletes him, and it is then filed by that scheduler (D759 reading 7) — by its window, its Unavailable row,
+  its row on the schedule, a medical's question or the delete. A scheduler who takes out or replaces a man who did not file it
+  leaves its filer as he was, at every door. It passes to nobody else: not to whoever added someone (D4492), not to a member,
+  not to a man who is gone. A delete passes it only for a kind a member may file for others, where a day of it is on or after
+  his last and the admin holds the right over it; on leave, a medical entry, an upchit and SANS availability `by` is the
+  record of who placed it and is left. A delete nobody presses (a posting on its date) passes nothing. A leave the Leave War
+  approved keeps its `by` while it is a leave: it is who approved it; made something else, by anyone, its approval (`lw`, `lwMoved`) goes and it is filed
+  like any other, by him until it passes on as above (`state/shareddelete-handover.test.ts`, `leavewar/sync.test.ts`). Where it does not pass, the input keeps his name and has
+  no filer: a scheduler changes it, and its OIL question is on no bell and is met on the day's open OIL list and at the
+  sign-off (D762 reading 3, D711 reading 4, D2294). An Undo that brings back an input whose filer was deleted since leaves it
+  so. A piece cut from an input carries its filer. What still stops him: the kinds and the members' switch (D655, D658), and
+  where a scheduler moved it (D1388, D1398). Every scheduler in the squadron but the one who pressed Delete is told once anyone
+  has deleted it (D4347, D4490, built 28 Dec 26: `state/notices.ts sqInpLinesOwed`). Why the filer may not, said to him and to everyone who may not
+  (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone" first, then the switch's
+  sentence; an admin's own filing still names him. The only person of an input someone
+  else filed may add people to it, and adding people never changes who filed it (D4665): one it was not first filed for (put in
+  another's place, or the last left of several) then only takes himself out; a hand-over of his own one-person
+  input to another person by a member is refused; one man for another in an input he filed for others is a change of its list,
+  and his (D763).
 - **The scheduler's marks on an input** — cancelled with its reason, the red box, information only — are never a
   member's to set or clear, on his own input too (D760 reading 2); what his cancelled input SAYS is still his to
   change.

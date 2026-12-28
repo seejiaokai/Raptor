@@ -2101,6 +2101,22 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
 - **How a new thing joins.** `useSheet(box, open, close)` — a sheet that takes the keys. `useQuestion` — a question card (every `AskCard`, and
   the Input window's own). `useStands` — anything else a component draws. `escCloses` — what is drawn from strings. On the Leave War
   `lwEscCloses` (`lwescape.ts`), on the Tracker `useTrkWindow`. A thing drawn in the page's own flow says `inPlace` and has no layer.
+- **How a question card looks (his D4346, 22 Dec 26, in D3614's place; the drawing of record `docs/mock/2026-12-22-shared-delete/`, phone-final and
+  desktop-final; `ui/scheduler/27-ask-card.css .ac-panel`).** One style for every card that hangs from a pressed control and for the Input window's
+  own "Close it and lose them?" under its ✕: the menus' dark surface and edge, 320 wide (304 on a 320 phone; the Input window's own 281 there), 14 of
+  room round it, the question 13px bold, a second line 12px in the third ink, a list of names broken into lines of about one length. **The answers fill the
+  row and share the words' margins:** two alike in width, three by the length of their words, 8 apart, 36 tall and 44 on a phone, the safe one last. No card
+  has a look of its own: the Leave War posting's Delete is the red one too since D4660 (below). `AskCard` keeps a card 4 inside its window and
+  narrows it to a window of 312 to 327; a narrower window is no frame and the card keeps 8 from the screen's edges. On a screen so short that it
+  fits neither below nor above its control it is moved the least way that brings it whole onto the screen, 8 from its edges, over the control if it must be, with no pointer (`ac-free`), and the same where its control is scrolled away:
+  it waits at the edge the control went by, of the window or of the screen, never leaving with it; a Leave War sheet, which cuts off what reaches past it, counts as the screen's edge does;
+  **the press that raised a card, made again at once, answers nothing** (D4347, D287 (3): a warning is answered by a press of its own). On the card that holds for each one made again within 24 of the press before it and half a
+  second (D4272, D4416); off the card for one alone, within 24 and 400 ms of the raising press, and the next press there is Keep (D3225): `useOffCard`, `ui/askcard-answer-guard.test.tsx`, `ui/askcard-reshape.test.tsx`. Nor does an Enter held down
+  answer any of them, the Input window's own card among them (`useQuestion`); taller than the screen less 8 at each edge, the names scroll inside it and the question and the answers stay in view (`ac-tall`), and End, Home, the arrows and the Page keys scroll them, by whole lines, each whole in sight at some step on the way down; a click on a
+  card's words or bare surface reaches nothing it is drawn in and leaves the keys on its answers, so whatever is pressed on a card is a button (`ui/askcard-click-keys.test.tsx`): `ui/askcard-short-screen.test.tsx`,
+  `e2e/inputs-shared-delete.spec.ts`, 568 by 320 and by 240. It is made for a
+  room of 126 or more (118 with a desktop's buttons): shorter than any phone on its side, the names go first. Held by
+  `e2e/inputs-leavewar-question-cards.spec.ts` and `ui/qcard-one-style.test.tsx`. A window that fills the screen, such as the OIL question, keeps its own look.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working
   too), come to show something else (another date, another input, another new input), or asked for again while it was up, last: a door to an
   input's window is `winorder.ts showInputWin` (the bell's line about an input and "Edit input" under its papers too), a Leave War window
@@ -3288,8 +3304,7 @@ commitInput(rec, draft, people, opts)` — it runs every refusal first, for ever
 dialog's Save goes through `commitInput` where the input holds several people or several are picked, and through
 `commitInputEdit` for an input of one — which still saves what an input says and re-points an input of ONE person, and
 refuses a draft naming someone outside an input of several ("Open this input’s own window to change who is in it" — the words of record, D839).
-`removeInput` is the ONE delete — a whole input of several included, asked first ("Delete this input for all 3
-people?"); the separate `removeEntry` is gone. The "accepted-row relink" itself went earlier — `[DB-READINESS]` group A
+`removeInput` is the ONE delete — a whole input of several included, asked first (the warning, §One input filed for several people, "Since 28 Dec 26"); the separate `removeEntry` is gone. The "accepted-row relink" itself went earlier — `[DB-READINESS]` group A
 phase 6 (c), 1 Oct 26: a save writes the request alone and its row is re-made when its week is read, `engine/overlay.ts
 viewOfWeek`.)*
 
@@ -3409,8 +3424,8 @@ record, and who is in it is read from that record (`engine/inputs.ts idsOf`), ne
 Opened on an input of several — from its row, or its line under Personal Inputs — it is the INPUT's dialog (D748): the
 people picker, one Save through `commitInput`, "Delete" asked for everyone, and one OIL line for the input's one
 answer. Who may change it is `state/perms.ts mayEditInput(record)`; for anyone else the form is `inert` and the foot
-says who can. A person who is in it but may not change it for everyone — he did not file it, or he is the only named
-person beside ALL AVAIL / ALL — has one thing of his own there, "Take me out"; he adds nobody and gives no OIL answer
+says who can. A person who is in it but may not change it for everyone — he did not file it and it was not first filed for
+him alone (D4665) — has one thing of his own there, "Take me out"; he adds nobody and gives no OIL answer
 of his own. A cancelled input's dialog wears the small red CX tag and its reason beside its title (`inped-cx`), a mark
 and never a control. In full: "A member edits only their own personal inputs" and the input's window under "The
 Inputs calendar", below.)*
@@ -3436,7 +3451,7 @@ this is, not which day it sits on, so it stays inside what the dialog
 already keeps in view, unlike a date move — the row you are looking at is
 still the row you are looking at afterwards, just under a different name.
 The footer reads "The dates are changed on the Inputs page" for a
-scheduler, and the old two-field sentence for anyone else.
+scheduler, and the old two-field sentence for anyone else (since 28 Dec 26 a member whose people picker stands there and saves reads the scheduler's).
 *(As of the one-rule build, 12 Oct 26 — D755 (2), D756, D762: the `<select>` (`#inpEditPerson`) is the Person field of
 an input of ONE person only. Picking another name there is a hand-over — `commitInputEdit` → `engine/inputown.ts
 swapPerson`: the list becomes the new person, the OIL answer is void (it was the first man's own) and the holding
@@ -5742,6 +5757,31 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
 - **Who is told:** every named person in the input before or after the change, and whoever filed it — never whoever
   made the change, never the men behind ALL AVAIL / ALL, never a man archived or deleted. A leave the Leave War
   approves makes no notice (the war tells it on its own page).
+- **…and a squadron's schedulers, of a shared input deleted (his D4347, D4490, D4495, D4662; built 28 Dec 26):** an input
+  for several people, or for ALL AVAIL or ALL alone, deleted by a member or a scheduler puts one line on the bell of every
+  scheduler of its squadron but whoever pressed Delete: the input in bold and its day, then "Deleted for all 5 people ·
+  Ranger" (two people "both people"; with ALL AVAIL "3 people and ALL AVAIL", "Hex and ALL AVAIL", "ALL AVAIL" alone). One
+  who is in the input, or filed it, reads "Deleted" as before and no second line. It is a scheduler's line: it leaves
+  with the right, follows his Show buttons, and is not in the member view. A tap marks it read, says "That input is gone"
+  and enters no squadron. Undo of the delete takes it back and a Redo puts it back; neither is refused because a reader
+  stopped being a scheduler. "Take only me out", a person deleted or posted out, and the Undo of a filing write none.
+- **…and when someone is taken off one (his D4663, D4662; built 28 Dec 26, in place of D4493):** a member who may change an
+  input — its filer, or the one it was first filed for alone (D4665) — takes ALL AVAIL or ALL off it, whoever put it there:
+  every scheduler of its squadron reads "ALL AVAIL taken off · Ranger". He takes off someone a scheduler added: that scheduler
+  alone reads "Outlaw taken off · Ranger" (two named, three or more "3 people taken off"), only of his own people. Both, one
+  line: "Outlaw, ALL AVAIL taken off". A tap opens the input. Emptied to that one person and then deleted: "Deleted, with only
+  Outlaw in it · Ranger" (D4664), the tap as above. None from a scheduler's own change, nor where today's line says it: he was
+  in the input and stays in it, or he is its filer and not in it. Put into it by that very save, he reads one line, "You were
+  added, Outlaw taken off · Ranger"; taken off by it, "You were taken off, Outlaw taken off · Ranger", ALL AVAIL named too where
+  it went, himself never (D4668). That second part (`SqInpLine.joined`) stands on his ordinary line, which the save check does not judge, neither its words
+  nor that it is there: a hand-made save that drops or changes it is the server's to refuse (D4182, [SHARED-INPUT-SMALL] (r)). Undo, Redo, the right and the member view as the line above, but that his own "You were added" or "You were
+  taken off" line stays in the member view: it is about himself (D292).
+  Built: `state/notices.ts sqInpLinesOwed` (the one body), `state/sched-commit.ts tellPass`, `state/perms.ts
+  sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-joined.test.ts`, `state/shareddelete-bell-undo.test.ts`,
+  `state/sharedinput-who-bell.test.ts`, `ui/shareddelete-belltap.test.tsx`.
+- **ALL AVAIL is never counted as a person (his D4668; built 28 Dec 26):** where a line would name three or more put in or taken
+  off, ALL AVAIL or ALL among them, it counts the people and names it beside the count, "2 people and ALL AVAIL taken off", "2
+  people and ALL AVAIL added"; up to two are named as before, ALL AVAIL one of them.
 - **The "Show" buttons (batch 1's second half §7 item 3 — 8a, 8c; his D2198, D2202, D2321; built night job 4, 23 Nov
   26 — the approved pictures `docs/mock/2026-11-22-msq-b1-screens/img/p3a-*`, `p3c-d`, `f5a-p`):** whoever's bell may
   show lines of more than one squadron — his home and every squadron whose admin lines reach him, read from the one
@@ -6698,7 +6738,7 @@ everyone, every scheduler and member, kept across a reload, a sign-out and a wee
 registry below goes. The chip, the tap to drop and to restore, and the admin-only write stay. BUILT 3 Nov 26: the drop is the input's own `lateOff`, written by its own command `inputs.lateOff` (one Undo step, a line in the change history "· LATE mark: shown → hidden"); it stamps no change time and is no field the published-day comparison reads, and every surface reads it from the live record by id (`state/view.ts lateShown`).]*
 
 *[NARROWED 3 Nov 26 by D1620: a member's own later change of his input — a save from its window, or a person he adds, the same day too — takes the drop off in the same change, so LATE shows again if that change is late; a scheduler's change, a medical that cuts his leave, an OIL answer alone and a document added keep it. The commit gate lets a member clear it only in a save that stamps his input anew (its change date or time, or a person's own date), never in one that takes him out of it, and never set it.]*
-*[D4494, 24 Dec 26: taking someone off is never a late change — a dropped mark stays dropped and an input filed on time stays on time, as built; a save that also adds someone or changes the input is judged by D1620 for that part (the agent's reading).]*
+*[D4494, 24 Dec 26: taking someone off is never a late change — a dropped mark stays dropped and an input filed on time stays on time, as built; a save that also adds someone or changes the input is judged by D1620 for that part (the agent's reading). Held by `ui/late-takeoff.test.ts`.]*
 *[D1621, 3 Nov 26: on a day already published the drop leaves the issued schedule at once — nothing reads pending, the four sign-offs stay; unlike a hidden warning it does not wait for the next amendment (D471).]*
 
 - **The chip rides the ITEM cell of a live board input row**, on BOTH the
@@ -7732,8 +7772,9 @@ squadron"), the one line on a strip (`.po-line`), an amber line (the last admin,
 button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main`; his 18 Aug 26 grey hatched chip set
 aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
 design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
-card's Delete is the Leave War's dashed grey Delete (`.abtn.po-del`, D2732 Q4, D332), on the three sheets' cards, and
-"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue (his D2744). A press on the day under an open posting
+card's Delete is the app's own reddish Delete (`.abtn.danger`), as on an input's question, on the three sheets' cards, and
+"Delete Cinch now?" (the date's question) wears it too, Cancel staying blue (his D4660, built 28 Dec 26 — was the dashed grey
+of D2732 Q4 and D2744; every other Delete on the Leave War keeps that, D332). Held by `e2e/posting-delete-red-leavewar.spec.ts`. A press on the day under an open posting
 closes it, the next opens the day afresh (Q3). "Place leave or OIL here instead…" is gone from both posting sheets (his
 D2727): an admin's tap on a BARE day outside a man's time opens the posting sheet only; a gone day that already holds an
 entry opens what that day opens on any other day (D1722, D1725). In `e2e/leavewar.spec.ts`, R3b and D1541's case
@@ -10365,13 +10406,15 @@ above with these — it is left as written:*
   (`ui/inputscal-model.ts inputPassesPerson`), so he lands on the inputs he is IN as well as the ones that are his.*
 - *Whose an input is — `state/perms.ts mayEditInput(record)` / `mayDeleteInput(record)`, both `mayChangeInput`: an
   admin; the input's ONLY person, with nobody and no ALL AVAIL / ALL beside him (`engine/inputs.ts onlyNamed`),
-  whoever filed it; or its FILER (`filedForOther`) — the members' switch on, a kind a member may file for others, and
-  everyone else in it put in by him (`allPutBy`). Its filer is to keep changing and deleting it after a scheduler has
-  put someone in beside others, a member's delete first warning him who it removes, with a "take only me out" choice,
-  a scheduler's delete naming them too, and every scheduler in the squadron but the one who pressed Delete told once anyone has deleted it (D4239, D4347, D4490, to build — until then the app keeps the old rule: from then on changing it for
-  everyone is the scheduler's, D755 (3)). He is to stay its filer after taking himself out (D4492, to build). An input for several people, or for ALL AVAIL, is nobody's own.*
-- *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
-  ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
+  whoever filed it; or its FILER (`filedForOther`) — the members' switch on and a kind a member may file for others —
+  also after a scheduler has put someone in beside others (D4239) and after he has taken himself out of it (D4492); or,
+  under the same limits and while he is in it, the one it was FIRST FILED FOR ALONE (`first` on his entry, D4665), whoever
+  is added; all since 28 Dec 26. Every scheduler in the squadron but the one who pressed Delete is told once anyone has deleted it (D4347,
+  D4490, built 28 Dec 26: the bell's section). A scheduler who replaces its only person, who filed it, is its filer from
+  then on (D759 reading 7), by any door; one who replaces a man who did not file it leaves its filer as he was, by any
+  door (`state/perms.ts filerAfter`). An input for several people, or for ALL AVAIL, is nobody's own.*
+- *Someone who is in it but may not change it — he did not file it and he is not the one it was first filed for alone, in it ever since (D4665;
+  D770, where ALL AVAIL / ALL was in it from the start) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
   (D763) and gives no OIL answer of his own: the input has ONE answer, given by whoever may change it (D762).*
 - *The scheduler's marks on an input — cancelled with its reason, the red box, information only — are never a
@@ -10383,7 +10426,8 @@ above with these — it is left as written:*
   `mayFileInputFor` before anything is written — with `commitInputEdit` and `removeInput` beside it; and behind every
   door the commit gate, `perms.ts ownershipViolation` → `inputBreach`, which reads what a member's command really
   changed: his own part (`ownPart` — his one-person input, or his own entry alone going out of a list), or an input he
-  filed (`filedForOther`); nobody's entry forged, no person added to an input he did not file, no mark set. The rule
+  filed or that was first filed for him alone (`filedForOther`); nobody's entry forged, no person added to an input he may
+  not change, no mark set. The rule
   is paired word for word with `docs/data-model.md` §11's `Input` row (`perms.ts INPUT_FILER_NOTE`; `perms.test.ts`
   fails when the two differ — D200). The pinning file is `src/ui/audit-guards-inputs.test.tsx`.)*
 
@@ -10397,18 +10441,24 @@ is dimmed rather than removed, so the record still shows what was chosen. His ow
 after pictures are on the small-fixes look card — kept on his look (D364, 29 Sep 26). Pinned by `e2e/geometry.spec.ts` ("the read-only
 input window draws its locked fields as values"); walked `scripts/handpass/sf/sf-g4-readonly.mjs`.
 *(As of the one-rule build, 12 Oct 26 — D755, D756, D762, D763, D770, D771: "another man's input" is any input its
-reader may not change — `!mayEditInput(record)` — and that now includes an input of several he is IN but did not file,
-and one where he is the only named person beside ALL AVAIL / ALL. The form is `inert` as before, with no Delete and
+reader may not change — `!mayEditInput(record)` — and that now includes an input of several he is IN but did not file (one first filed for him alone he may change, D4665),
+and one where he is the only named person beside ALL AVAIL / ALL, unless he filed it, or it was first filed for him alone and he has been in it ever since. The form is `inert` as before, with no Delete and
 no Save; what differs is the foot and what stands outside the form:*
 - *The sentence. For an input of ONE person it is still "Only Tally or an admin can change this." For an input of
   several, or one that holds ALL AVAIL / ALL, it is the one body every door says, `ui/inputedit.tsx sharedRefusal`:
-  "Only Saber — who filed it — or an admin can change this for everyone."; once a scheduler has changed who is in it
-  (`perms.ts filedWhole` is false), "A scheduler has changed who is in this — ask an admin to change it for
-  everyone."; and to the filer himself, kept out by the members' switch alone, "Filing for other people is switched
-  off — an admin can change this." (D731 (8)).*
+  "Only Saber — who filed it — or an admin can change this for everyone."; where the one it was first filed for alone may
+  change it too, "Only Hex, Ranger (who filed it) or an admin can change this for everyone." (D4666), its filer left out where he
+  is an admin, can sign in no more or holds no right in the input's squadron any more (`perms.ts filerStillOfIt`: his Plan of it ended;
+  left out of the other sentences for that too), "Only Hex or an admin can change this for everyone.", and Hex left out where he is an admin
+  himself or suspended (one with no sign-in at all is named, as in a one-man input's sentence); where a member filed it and its kind is one only
+  an admin files for others (a scheduler made it LL), "This is LL, so only an admin can change it for everyone." (move, delete
+  at those doors), to everyone; else, the members' switch off, "Filing for other people is switched off — an admin can change
+  this.", to its filer (D731 (8)) and to everyone else (D4345). "A scheduler has changed who is in this…" went on 28 Dec 26
+  (D4239).*
 - *"TAKE ME OUT" (`inped-takeout`) stands in the foot, outside the inert form, for a reader who is in the input — it
   asks first ("Take yourself out of this input? It stays for the other 2 people.") and then says "You are out of
-  this input". Beside Close and the paperclip it is the only live control in his window.*
+  this input" (where ALL AVAIL or ALL stays in it: "Your name is off this input. ALL AVAIL still counts you when you are
+  free."; to a man who is SANS that day "… ALL AVAIL counts you only when you are free and on the programme that day.", D2329 — D4345). Beside Close and the paperclip it is the only live control in his window.*
 - *The OIL line states the input's ONE answer and has no button for a reader: "Change…" and "Answer…" are drawn only
   for whoever may change the input (not drawn at all for a reader since 10 Oct 26, `[CAL-CHECK-SEEN]` — it is not
   "dimmed rather than removed"). There is no "Your OIL" line and no answer of a man's own (D762).*
@@ -12754,7 +12804,8 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     this." (D731 (8)).** One sentence (`inputedit.tsx FILING_OFF`) wherever he was told "Only <himself> — who filed it
     — or an admin can …": the window's foot (a shared input, and one he filed for ALL AVAIL / ALL), Delete for
     everyone, a save, the Delete key on the opened day's line, a bar's drag — every door but the foot through one body,
-    `sharedRefusal`. The reason is asked of `state/perms.ts filerSwitchedOff`, which decides no right: "Take me out"
+    `sharedRefusal`. (Since 28 Dec 26 the others read it too, where a member filed it: "Only Ranger — who filed it —…" was
+    untrue while Ranger could not. An admin's filing still names him — D4345.) The reason is asked of `state/perms.ts filerSwitchedOff`, which decides no right: "Take me out"
     is offered exactly where the rules already offer it.
   - **Escape while a note is typed leaves the note box only (D731 (9)).** In an opened day the note box (a new note's,
     and an existing note's being edited) takes Escape first: the box is put away, nothing is written — a new note is
@@ -12767,7 +12818,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     title box, only the words. Pins: `batch2.test.tsx` (D732), `e2e/inputs-batch2.spec.ts` (D732).
   - **A delete question does what it asked — both ways.** In an opened day a shared input's question keeps the words
     it was asked in while it stands, and its button does THAT (`askedAll`, `InputsCal.tsx doDelete`). Asked "Delete
-    this input for all 2 people?": if the right to delete for everyone goes meanwhile (the members' switch turned
+    this input for both people?": if the right to delete for everyone goes meanwhile (the members' switch turned
     off), Delete is refused with the switch-off sentence — it never turns into taking the asker out (Astra's
     scenario 9). Asked "Take yourself out of this input?": only he goes, even if he may by then delete for everyone —
     a right gained while the question stood never widens it (Astra's read, finding 1).
@@ -12857,7 +12908,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   **As closed by its check (10 Oct 26 — `docs/handpass/2026-10-10-input-card-check.md`), the window also:** (c) says
   the unanswered line while ANY record of a shared entry is unanswered, naming who, and gives a man in a shared input
   he did not file his own "Your OIL: not answered yet · Answer…" outside the read-only form *(GONE 12 Oct 26 — the
-  one-rule build, D762: one answer for everyone, given by whoever filed it or an admin; "Your OIL" and a man's own
+  one-rule build, D762: one answer for everyone, given by whoever filed it, the one it was first filed for alone (D4667) or an admin; "Your OIL" and a man's own
   Answer… are not drawn, and the unanswered line speaks for the INPUT)*; (d) saves an OIL answer
   given ALONE by itself — the input keeps who last changed it and when, never who answered (D2802), the input's late date is NOT moved (as the desktop row's
   chip does); with a change of the input it is one save of both; (e) carries a PAPERCLIP button beside its buttons,
@@ -13028,17 +13079,36 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   bullets say `commitGroup`; it runs every refusal first (who may, what one record may hold — `inputs.ts
   shapeProblem`) and calls `commitInputEdit` / `commitNewInput` for what the input SAYS. A filing for ONE person is
   written with `people` too. "Delete this input for all N people?" (`inped-delall`) is the one delete.
+- **THE WARNING BEFORE A SHARED INPUT IS DELETED — since 28 Dec 26 (D4347, D4239; the drawing
+  `docs/mock/2026-12-22-shared-delete/`; the card's look D4346).** One card, `ui/SharedDeleteCard.tsx`, one body for its words
+  and both its acts, `ui/shareddelete-model.ts`, from two doors: the window's Delete (`inped-delall`) and Delete or Backspace on
+  the opened day's line (`idy-ask`). The same for its filer and for a scheduler.
+  - The question: "Delete this input for all 5 people?", "…for both people?" (two), "…for 3 people and ALL AVAIL?", "…for Ranger
+    and ALL AVAIL?" ("you" where he is the one pressing). Under it everyone by name, A to Z, then ALL AVAIL or ALL, then "you";
+    nothing under it where the question names them all. The people are those SAVED, never the picker's unsaved ones.
+  - The buttons: Delete, "Take only me out" (only where the presser is in it by name), Keep. The keys start on Keep; Escape and a
+    press off the card are Keep.
+  - "Take only me out" is done at once and is never a delete; a filer who does it stays its filer (D4492), and a person he had picked for the one man left is written by his Save as a
+    change of its list (`InputWindow.tsx relisted`; his own one-person input stays a scheduler's to move). With something not
+    saved the window stays with it: none of it is saved by that press, his own name leaves the picker, and his own press is not
+    told him as a change behind the window. With nothing typed the window closes. Delete drops what was typed.
+  - With anyone else in the input by the time he answers, the card closes, and a press ahead of that does nothing.
+  - Not asked: from the window, one person's input and one for ALL AVAIL or ALL alone go at once (D792); the Delete key keeps its
+    own "Delete this input?" for those; an upchit keeps its own (D1022).
+  - Pins: `shareddelete.test.tsx`, `e2e/inputs-shared-delete.spec.ts`.
 - **One OIL answer for everyone in it (D762):** the window's OIL line states the input's one answer, with "Change…"
   for whoever may change the input. "Your OIL", a man's own answer and its Change… / Answer… buttons are gone; "a man
   may change his own again afterwards" (D660 reading 3, D682 reading 2), "a man who may only add somebody answers
   for the man he adds" and "credited for 2 of 3 — Ranger: no" (D731 (4)) no longer hold — the people of one input
   cannot carry different answers. Who the scheduler switched off on a day shows in OIL Earn, where it is set.
-- **A man in it who did not file it** reads it and has ONE thing of his own — "Take me out" (`inped-takeout`, asked
+- **A man in it who did not file it**, and whom it was not first filed for alone (D4665), reads it and has ONE thing of his
+  own — "Take me out" (`inped-takeout`, asked
   first: `inped-takeout-ask`). He adds nobody (D763) and has no OIL answer of his own. The same holds for the only
   NAMED person beside ALL AVAIL: he does not change the input for everyone (reading R19).
-- **Who changes it for everyone:** an admin; its only person, whoever filed it; its filer while everyone in it was put
-  in by him. Once a scheduler has put someone in, the window says "A scheduler has changed who is in this — ask an
-  admin to change it for everyone" (`sharedRefusal`); otherwise "Only Saber — who filed it — or an admin can …".
+- **Who changes it for everyone:** an admin; its only person, whoever filed it; its filer, also after a scheduler has put
+  someone in (D4239) and after he has taken himself out (D4492); the one it was first filed for alone, while he is in it,
+  whoever is added (D4665), its one OIL answer with it (D4667). Anyone else reads `sharedRefusal`: "Only Saber — who filed
+  it — or an admin can …", "Only Hex, Ranger (who filed it) or an admin can …" (D4666), or why its filer may not (its kind, the members' switch).
 - **The window's title** is one body, `inputWho(rec)`: the one person's callsign, or the first NAMED person A to Z
   and "+N" for the rest — never whoever joined first. A sentence that counts who is in it never counts ALL AVAIL as
   a person (`howMany`): "for 2 people and ALL AVAIL".
@@ -13145,13 +13215,13 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   add somebody answers for the man he adds and nobody else). Its filer and an admin change it; **a man in it who did not file it** reads it
   and has two things of his own, drawn outside the read-only form — "Take me out" (asked first: `inped-takeout-ask`) and
   his own OIL answer; **anyone else** reads "Only its people, Saber — who filed it — or an admin can change this."
-  Delete asks "Delete this input for all N people?" (`inped-delall`; `removeEntry` — one command). A man added or taken
+  Delete asks "Delete this input for all N people?", naming them (`inped-delall`; one command, `removeInput`). A man added or taken
   off on the page behind the window is followed in it and said once; if the very record the window was opened on goes
   while the entry lives on, the window holds the rest.
 - **Its DATES are changed in its window (owner D681, 9 Oct 26; built the same day — `ui/inputedit.tsx datesHere`).** On
   the Inputs page, the window of a SAVED entry of more than one man carries the two-tap calendar a new input has
-  (`#inpEditPop #inpEdCal`, `ui/RangeCal.tsx`) — for a reader who may change it for everyone (its filer, an admin:
-  the window is not read only), never for a man in it who did not file it, never for anyone else, never in the
+  (`#inpEditPop #inpEdCal`, `ui/RangeCal.tsx`) — for a reader who may change it for everyone (its filer, the one it was
+  first filed for alone (D4665), an admin: the window is not read only), never for another man in it, never for anyone else, never in the
   board's or the week's dialog (there a moved span would take the row off the day it was opened from), and not for
   an ordinary one-man input, which keeps its row in the List and its bar. **A saved input's dates are a finished
   range, so the first tap is always the new start and the next the new end** (a one-day input is handed to the
@@ -13172,11 +13242,12 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   A bar's drag still moves the input as it is, its length kept. Tests: `ui/groupeditor.test.tsx` ("the dates of a
   saved shared input…"), `e2e/inputs-calendar.spec.ts` (two, D681); the walk `scripts/handpass/cal-host-dates.mjs`.
 - **The month:** one bar, "Drifter +3 · Meeting". A drag moves every record in one command for whoever may change all of
-  it; for a man in it who did not file it, and for anyone else, the bar does not lift (`caldrag.ts`).
+  it, the one it was first filed for alone among them (D4665); for another man in it who did not file it, and for anyone
+  else, the bar does not lift (`caldrag.ts`).
 - **A day opened:** one line — "Drifter +3", the kind, the hours, the remark, its people as pucks (`idy-people`), "Placed by
   Saber for 4 people · …". LATE beside the man whose own record is late (`idy-late-<person>`); where every man is late
-  alike, LATE once on the line, as an ordinary input. Delete on the line: "Delete this input for all N people?" for its
-  filer or an admin; "Take yourself out of this input?" for a man in it; anyone else is told who can.
+  alike, LATE once on the line, as an ordinary input. Delete on the line: the same warning as the window's (D4347) for its
+  filer, the one it was first filed for alone (D4665) or an admin; "Take yourself out of this input?" for a man in it; anyone else is told who can.
 - **The List:** one row, its Name "Drifter +3" with everyone in the title, shown when ANY of its people passes the filter.
   ONE button (✎) that opens the editor window — for everyone, to change it or to read it. No edit in place, no ✕ and no
   OIL chip on that row: each would act on the first man's record alone.

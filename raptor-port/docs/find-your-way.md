@@ -325,6 +325,61 @@ From **Inputs**, as an admin. Route `file-input`.
 
 **Trap:** The example is a course (**CSE**). Leave or a medical type asks for its document after **Add**, and nothing is filed until you answer: **No document** files it; **Upload** goes back to the form, where you attach the document and press **Add** again. **+ Input** is only on **List**; on **Calendar** press a date first (next route). A member gets the choice of person only for duties and commitments, never for leave or medical.
 
+### File one input for several people — a meeting, an event
+
+From **Inputs**. Route `file-shared`.
+
+1. Press **List** (on a phone, the list icon) — `#inListBtn`
+2. Press **+ Input** — `#inNew`
+3. Choose the **Type** — `#inpEditType`
+4. Press **Several people** — `[data-testid="pp-several"]`
+5. Press each person's puck (here Hex; you are picked already) — `#inpEditPop [data-pp="rocky"]`
+6. And Outlaw — `#inpEditPop [data-pp="casper"]`
+7. Type a **Title**, if it wants one — `#inpEditOwnTitle`
+8. Press the first date — `[data-testid="inpEdCal-day-2026-07-22"]`
+9. Press the last date (the same one, for a day) — `[data-testid="inpEdCal-day-2026-07-22"]`
+10. Press **Add** — `#inpEditSave`
+
+**Shows:** One line for all three, in the list on its date — `#intbl [data-iid]:has-text("Range brief"), #inList .icard:has-text("Range brief")`
+
+**Trap:** A member files for others only while his squadron's setting allows it, and never leave or a medical type. One who may not finds nobody else to press.
+
+### Change who is in a shared input
+
+From **Inputs**, once you have done **File one input for several people — a meeting, an event** (`file-shared`). Route `change-shared`.
+
+1. Press the input in the list — `#intbl [data-iid]:has-text("Range brief"), #inList .icard:has-text("Range brief")`
+2. Press a person's puck to take him out or put him in (here Hex, out) — `#inpEditPop [data-pp="rocky"]`
+3. Press **Save** — `#inpEditSave`
+
+**Shows:** The line without him — `#intbl [data-iid]:has-text("Range brief"):has-text("Hex"), #inList .icard:has-text("Range brief"):has-text("Hex")` gone
+
+**Trap:** Only whoever filed it, the one person it was first filed for alone and an admin can. Anyone else in it reads it, and the foot of its window says who can change it.
+
+### Take only yourself out of a shared input
+
+From **Inputs**, once you have done **File one input for several people — a meeting, an event** (`file-shared`). Route `leave-shared`.
+
+1. Press the input in the list — `#intbl [data-iid]:has-text("Range brief"), #inList .icard:has-text("Range brief")`
+2. Press **Delete** (it asks first) — `#inpEditDel`
+3. Press **Take only me out** — `[data-testid="inped-delall-me"]`
+
+**Shows:** A note, **You are out of this input**; it stays for the others — `#toastEl`
+
+**Trap:** Where you may not change it for everyone there is no **Delete**: press **Take me out** at the foot of its window, then **Take me out** again. A member's list shows his own inputs, so the line goes from it: choose **Everyone** in **Person** to see it.
+
+### Delete a shared input for everyone
+
+From **Inputs**, once you have done **File one input for several people — a meeting, an event** (`file-shared`). Route `delete-shared`.
+
+1. Press the input in the list — `#intbl [data-iid]:has-text("Range brief"), #inList .icard:has-text("Range brief")`
+2. Press **Delete** — `#inpEditDel`
+3. Read who it goes for, then press **Delete** — `[data-testid="inped-delall-yes"]`
+
+**Shows:** The input gone from the list — `#intbl [data-iid]:has-text("Range brief"), #inList .icard:has-text("Range brief")` gone
+
+**Trap:** Only whoever filed it, the one person it was first filed for alone and an admin can. Undo brings it back whole.
+
 ### Start an input from a date on the calendar
 
 From **Inputs**. Route `input-from-date`.

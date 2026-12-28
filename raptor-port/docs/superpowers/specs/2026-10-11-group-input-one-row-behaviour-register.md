@@ -86,7 +86,7 @@ are the short form of each.
 **Behaviours the build adds, with their proofs** — not given ids of their own here (an id is named in
 `scripts/rulecheck.mjs`, which this record does not change): one OIL answer for everyone in an input, the scheduler
 alone leaving one person out (D762 — `src/engine/onerecord.test.ts`, `src/engine/oilclaimcrowd.test.ts`); who is in an
-input is changed only by whoever filed it or a scheduler, and anyone in it may take himself out (D763 —
+input is changed only by whoever filed it, the one it was first filed for alone (D4665) or a scheduler, and anyone in it may take himself out (D763 —
 `src/leavewar/onerecord-perms.test.ts`); ALL AVAIL / ALL under "Several people" (D753 — `src/ui/phpick.test.tsx`); a
 cancelled or information-only input is silent to the rules and earns nobody OIL (D760 —
 `src/ui/inputmarks-scenarios.test.tsx`); one man's row under Unavailable is addressed `iu:<iid>~<person>`.

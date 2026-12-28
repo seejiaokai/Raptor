@@ -12,7 +12,7 @@
    that window still reports this count, its box for Keep editing's caret.
 
    WHERE THE CARD STANDS (F1, F2): never inside the Tracker's page — its stylesheet dresses every button there as the
-   Tracker's (tracker.css, `#page-tracker button`), so Discard and Keep editing would lose the card's own look (his D3614).
+   Tracker's (tracker.css, `#page-tracker button`), so Discard and Keep editing would lose the card's own look (his D4346).
    The card is hung instead from a STAND-IN on the page's body, which ui/AskCard.tsx finds in no window and no page, so it
    draws the card on the body, above the Tracker's surround and windows:
    - "Edit details" and "Edit poke-ball" have no ✕ — his D3436 (152 A): the card "at the window's top right corner, where a ✕

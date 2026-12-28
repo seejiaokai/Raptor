@@ -82,13 +82,13 @@ test('Q3: a press on the day under an open posting closes it; the next press ope
   await expect(sheet.locator('.po-form')).toHaveCount(0)
 })
 
-test('the "Delete Cinch?" card: its Delete in the dashed grey Delete look, as tall as Cancel (D2732 Q4)', async ({ page }, info) => {
+test('the "Delete Cinch?" card: its Delete the red one, as tall as Cancel (D4660 — was the dashed grey, D2732 Q4)', async ({ page }, info) => {
   await openPostOut(page)
   await page.getByTestId('po-delete').click()
   await page.getByTestId('po-confirm').click()
   const go = page.getByTestId('po-delete-go'), cancel = page.getByTestId('po-delete-cancel')
   await expect(go).toBeVisible()
-  expect(await go.evaluate(e => getComputedStyle(e).borderTopStyle)).toBe('dashed')
+  expect(await go.evaluate(e => [getComputedStyle(e).borderTopStyle, getComputedStyle(e).color])).toEqual(['solid', 'rgb(251, 180, 185)'])
   const g = (await go.boundingBox())!, k = (await cancel.boundingBox())!
   expect(Math.abs(g.height - k.height)).toBeLessThanOrEqual(1)
   await info.attach('s4-delete', { body: await page.getByTestId('bid-picker').screenshot(), contentType: 'image/png' })

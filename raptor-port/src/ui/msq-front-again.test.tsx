@@ -7,6 +7,7 @@ import '../ui/escape'
 import { afterEach, expect, it } from 'vitest'
 import { act } from '@testing-library/react'
 import { signInAs, withThird, PID } from '../test-support/msq-world'
+import { placeOn } from '../test-support/pressplace'
 import { $, tid, app, doing, escape, goInputsCal, goLeaveWar, guardTeardown, press, settle, tap, typeIn } from '../test-support/msq-guard-testkit'
 import { INPUTS, inpId } from '../engine/inputs'
 import { openInputWindow } from '../leavewar/sync'
@@ -28,7 +29,7 @@ const add = () => [...tid('win-inputsday')!.querySelectorAll('button')].find(n =
 const title = () => tid('win-inputedit')!.querySelector('.win-ttl')!.textContent
 /* a real press: down on the window it stands in, which that brings forward, then its click */
 const pressIn = async (b: Element) => {
-  await act(async () => { for (const t of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0 })) })
+  await act(async () => { for (const t of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, ...placeOn(b) })) })
   await press(b); await settle()
 }
 const leave = (d: string) => { const x: any = { remarks: '', mod: '2026-07-01', yr: 2026, allday: true, s: 0, e: 1439, person: PID.ranger, type: 'LL', date: d }; inpId(x); return x }

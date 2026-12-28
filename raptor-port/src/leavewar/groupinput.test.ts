@@ -15,7 +15,7 @@
    (D759 reading 10, D56). Where a ruling changed the rule itself the case says so:
      D763 — who is in an input is changed only by whoever filed it or by a scheduler: a person who did not file it
             adds nobody; its filer changes who is in it, each entry in his own name;
-     D755 (3) — once a scheduler has put someone in, changing it for everyone is the scheduler's;
+     D4239 — whoever filed it and a scheduler change or delete it, also after a scheduler has added people to it;
      D762 — one OIL answer for everyone in an input (the cases here are inputs of ONE person, whose own request it is).
    The filer's rules on an input of SEVERAL, row by row: leavewar/onerecord-perms.test.ts; the writer: groupwrite.test.ts.
 
@@ -120,7 +120,7 @@ describe('a member files for another man — a duty or a commitment, and nothing
     const r = one('rocky')
     expect(idsOf(r), 'the man it is for — and nobody else').toEqual(['rocky'])
     expect(r).toMatchObject({ by: 'bane', at: t, modBy: 'bane', modAt: t })
-    expect(peopleOf(r), 'his entry says who put him in, and when').toEqual([{ p: 'rocky', by: 'bane', at: t }])
+    expect(peopleOf(r), 'his entry says who put him in, and when, and that it was first filed for him alone (D4665)').toEqual([{ p: 'rocky', by: 'bane', at: t, first: true }])
     for (const k of ['person', 'grp', 'grpBy']) expect(k in r, `no \`${k}\` of the old shape`).toBe(false)
     none('bane')
   })
@@ -314,20 +314,20 @@ describe('who placed it is never forged — on his own records too, with the swi
      his to do (the one-rule plan §4.9: he changes it "in full … its fields, its people"; D763 reading 2: "the one
      person of a one-person input may always change it, whoever filed it"), the man he adds put in under HIS name and
      nobody else's. The door half: groupwrite.test.ts, "a member makes his admin-filed input an input of several". */
-  it('an input of one becomes an input of several in the hand of the man whose own request it is — his admin-filed own input included — never in another man\'s name (OR25)', () => {
+  it('an input of one becomes an input of several in the hand of the man whose own request it is — his admin-filed own input included — never in another man\'s name (OR25), and who filed it stays (D4665)', () => {
     add('bane', 'Meeting', TUE)                          // Saber files it for Ranger
     ranger()
     const id = one('bane').iid, was = copy(one('bane'))
     expect(chg(id, r => { r.people.push({ p: 'rocky', by: 'casper', at: 5 }) }), 'never in another man\'s name').toBe(false)
     expect(chg(id, r => { r.people.push({ p: 'rocky' }) }), 'nor under no name').toBe(false)
     expect(copy(byId(id))).toEqual(was)
-    /* …and who filed the input of several is HE, in the same change (state/perms.ts takesOn — as the group he made named
-       him its filer before the build): a write that adds the man and leaves it the scheduler's filing is refused */
-    expect(chg(id, r => { r.people.push({ p: 'rocky', by: 'bane', at: 5 }) }), 'the filing must pass to him').toBe(false)
+    /* …and who filed it stays who filed it (his D4665, 28 Dec 26: "adding others never changes who filed it" — until then
+       it had to pass to him in the same change): a write that adds the man and names Ranger the filer is refused */
+    expect(chg(id, r => { r.people.push({ p: 'rocky', by: 'bane', at: 5 }); r.by = 'bane' }), 'the filing never passes to him').toBe(false)
     expect(copy(byId(id))).toEqual(was)
-    expect(chg(id, r => { r.people.push({ p: 'rocky', by: 'bane', at: 5 }); r.by = 'bane' }), 'in his own').toBe(true)
+    expect(chg(id, r => { r.people.push({ p: 'rocky', by: 'bane', at: 5 }) }), 'in his own').toBe(true)
     expect(idsOf(byId(id))).toEqual(['bane', 'rocky'])
-    expect(byId(id).by, 'he filed the input of several').toBe('bane')
+    expect(byId(id).by, 'it is still Saber’s filing').toBe('stiff')
     expect(peopleOf(byId(id))[0], 'who put HIM in is unchanged — Saber').toEqual(was.people[0])
   })
   /* THE RULE CHANGED (owner D763, 11 Oct 26: "a person who is in a shared input he did not file does not add anyone to
@@ -446,8 +446,8 @@ describe('the filer\'s Undo and Redo — his own step, though the record is anot
     expect(copy(one('rocky'))).toEqual(now)
   })
   /* RE-EXPRESSED UNDER THE NEW RULES (D755 (3), D762). This case was "Ranger's entry; Saber added Hex to it, and Hex
-     answered his own OIL question; the entry's filer takes him off, and Undo puts back exactly what was there". Once a
-     scheduler has put someone in, the delete is no longer the filer's (D755 (3) — groupwrite.test.ts, "an admin adds a
+     answered his own OIL question; the entry's filer takes him off, and Undo puts back exactly what was there". The
+     filer deletes an input a scheduler has put someone in (D4239 — groupwrite.test.ts, "an admin adds a
      man to a member's input"), and a man in a shared input gives no answer of his own (D762). What survives is the
      Undo's rule: a filer's Undo of his own delete puts back, to the letter, a record carrying something he did NOT
      write — here the answer the man himself gave to his own request — which a forward command of his never could. */

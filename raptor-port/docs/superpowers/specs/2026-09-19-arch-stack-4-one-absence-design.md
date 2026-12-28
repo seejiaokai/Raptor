@@ -310,7 +310,8 @@ Today a Raptor-owned cell is locked on the war and a war-approved leave is edita
 now read from the record: an absence cell whose every Input has `lw` is war-editable (admin); any
 other absence cell, and every medical cell, is display-only on the war ("filed on the Inputs page").
 
-`lw` provenance survives a remarks-only edit and any admin edit. **A member's own date / type /
+`lw` provenance survives a remarks-only edit and any admin edit (since 28 Dec 26, chat 624: any admin edit that leaves it a leave; made
+something else, by anyone, it loses `lw` and `lwMoved`). **A member's own date / type /
 person edit of a war-approved leave clears `lw`** (owner, 19 Sep 26 — §13 Q1): the cell stays
 green (approved) and gains the blue left edge the war already uses for "Filed on the Inputs page —
 change it there, not here" (`matrix.css .c.raptor`, `Chrome.tsx:471` legend); from then on it is

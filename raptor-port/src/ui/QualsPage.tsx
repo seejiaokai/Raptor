@@ -92,7 +92,7 @@ const WIRED: any = {
   sched: 'the sign-off drop-downs — SKED CK, PLANNED BY and APPROVED BY',
   scDay: 'the SC shift rules', scNight: 'the SC shift rules',
   daar: 'the air-to-air refuelling rules', naar: 'the air-to-air refuelling rules',
-  sxo: 'the VIEW AS filter, and who is appointed a scheduler automatically',
+  sxo: 'the Highlight filters, and the SXO group and Manning counters on the Leave War',
 }
 /* a second press on a heading's ✕ sooner than this after the last one that did something is the same tap still going */
 const SECOND_PRESS_MS = 500

@@ -11,14 +11,14 @@
    What is NOT here is the Inputs page's own furniture — the calendar, the
    `till` remarks tail, the pins and the flashes. Those belong to a page that
    is a list; the dialog is a single row, opened from a day. */
-import { isOD, inputDormant, INPUTS, INPUT_TYPES, TYPE_GROUPS, TYPE_FAMILY_LABEL, titleOf, DATES, inpId, inpMeta, inpType, typeGroup, isoLabel, inputCoversDate, isPersonal, isUnavail, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, dateOrd, dateIx, baseYear, remarksTyped, oilAsks, oilNeverEarns, oilSilent, nowStamp, placeholderProblem, idsOf, leadOf, namedOf, holds, isPlaceholderInput, shapeProblem, inputStampISO, inpLabel, filingOf, landsUnavail, listedUnavail, isOther, isFly, toOf, placeOf, inputSpanIso, inputUnitOf, noneRemain, settleStamp as settleStampOf } from '../engine/inputs'
+import { isOD, inputDormant, INPUTS, INPUT_TYPES, TYPE_GROUPS, TYPE_FAMILY_LABEL, titleOf, DATES, inpId, inpMeta, inpType, typeGroup, isoLabel, inputCoversDate, isPersonal, isUnavail, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, dateOrd, dateIx, baseYear, remarksTyped, oilAsks, oilNeverEarns, oilSilent, nowStamp, placeholderProblem, idsOf, leadOf, firstOf, namedOf, holds, isPlaceholderInput, shapeProblem, inputStampISO, inpLabel, filingOf, landsUnavail, listedUnavail, isOther, isFly, toOf, placeOf, inputSpanIso, inputUnitOf, noneRemain, settleStamp as settleStampOf } from '../engine/inputs'
 import { upchitTrimPlan, upchitEffects, upchitDeletePlan, newMedTrimPlan, medClashes, subtractSpans, medStartOrd, medEndOrd, ordLabel, firstEndIso, firstEndOrd } from '../engine/medical'
 import { OilConfirm } from './OilConfirm'
 import { DocConfirm } from './DocConfirm'
 import { docFields, rowDocIds } from '../state/docs'
 import { acceptInput } from '../engine/slots'
 import { iuParts } from '../engine/keys'
-import { ownInputOf, toPeople, putPerson, takePerson, swapPerson, pieceOf } from '../engine/inputown'
+import { ownInputOf, toPeople, markFirst, putPerson, takePerson, swapPerson, pieceOf } from '../engine/inputown'
 import { rowInputOf, noteOwnOf } from '../engine/rowinput'
 import { DAYS } from '../engine/data'
 import { PEOPLE, isSpecial, sansFiler, sansOnP, sansOpenFrom } from '../engine/people'
@@ -42,7 +42,7 @@ import { rosterOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { keyToIso, mondayOf } from './weeknav'
 import { canEditOwn, canEditSched } from '../state/auth'
-import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerSwitchedOff, filedWhole, filedForOther, byAfterLeaving, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerAfter, filerSwitchedOff, filedForOther, filerStillOfIt, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
 import { accountOfPid, isAdminAccount } from '../state/accounts'
 import { unitById, homeOn, homeChangesOn } from '../state/units'
 import { pageIsHome } from '../state/inputsqn'
@@ -1193,7 +1193,7 @@ export function oilUnansweredWords(row: any): string {
  *  row its "OIL?" button, for an input of ONE person and of SEVERAL alike (ui/InputsPage.tsx). ONE body for the three,
  *  so they cannot disagree about an input.
  *  WHO SEES IT is who the input's own window offers "Answer…" to (state/perms.ts mayEditInput): its only person, whoever
- *  filed it for others while he may still change it, an admin. That is what closes the gap the one-rule job's walk
+ *  filed it for others and the one it was first filed for alone (D4667) while they may still change it, an admin. That is what closes the gap the one-rule job's walk
  *  found (A8, H4, H7; the Opus trial read, claim 3): a scheduler puts someone into a member's input and shuts the
  *  question — the member may no longer answer, no bell asks (D762 reading 3), and the List said nothing to the one
  *  person who could. A man merely IN a shared input sees none: he has no answer of his own to give (D762). */
@@ -1462,6 +1462,8 @@ function fileNewInput(draft: any, toGround?: boolean, keepTail?: any, entryEnd?:
   /* who placed it, and when (D629 — state/inputstamp.ts): the signed-in person, whoever it is filed FOR */
   stampPlaced(row)
   { const e = row.people[0]; if (row.by != null) e.by = row.by; if (row.at != null) e.at = row.at }
+  /* whom it is first filed for, alone (his D4665 — engine/inputown.ts markFirst): before the write, or it is not saved */
+  markFirst(row)
   /* the medical trim cascade, computed and PREFLIGHTED before the batch (P2-QREV-01):
      it mutates existing rows and fires Leave War withdrawals the funnel cannot undo,
      so a plan touching a protected-date row is refused whole, before anything runs. */
@@ -1569,7 +1571,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
      relink) stay person-scoped to the row's own person, so a member's cascade
      is their own row and still passes; a sessionless test/boot context is not
      a member and is not gated. */
-  if (!mayEditInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts (the man, whoever filed it for him, an admin — no one else)
+  if (!mayEditInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts (the man, whoever filed it, the one it was first filed for alone (D4665), an admin — no one else)
     /* an input of several, or one a scheduler has since changed, says who CAN (sharedRefusal — one body with the window) */
     HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'change this for everyone') : oneManRefusal(r, 'change this'), 'warn')   // D2944
     return false
@@ -1665,12 +1667,17 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        may edit it on the war: a MEMBER's own date / type / person edit of a
        leave the admin approved clears `lw` (it stays green and gains the blue
        "filed on the Inputs page" edge; from then on it is changed here). A
-       remarks-only edit, and any admin edit, keep it war-approved. */
+       remarks-only edit, and an admin's edit that leaves it a leave, keep it war-approved.
+       MADE SOMETHING ELSE, BY ANYONE, IT IS NO LONGER A LEAVE THE WAR APPROVED (chat 624, 28 Dec 26; D759): the mark stayed on the Meeting
+       unseen, its `by` still read as an approval, so its filing passed to nobody, nobody could be added to it, and made leave again it
+       came back as approved. `lwMoved`, the days a move on the war carried, goes with it: without the mark the save check refuses a member's
+       next change. `lwBy`, `lwAt` and `lwU` stay, as after a member's change: Undo knows an entry by `lwAt`, the save check compares all
+       three with what was kept (perms.ts warPlacerForged), and without the mark none of them approves anything. Here, above the writes, so that who files it (filerAfter, below) is asked of what it is now. */
     /* …compared in the year the save WRITES (`baseYear()` — the labels above were made against it): read in the record's
        old year, a leave moved to the same day of another year looked unchanged and kept its approval (both readers of
        the input card's check, 10 Oct 26) */
     const leaveSame = leaveKey({ ...r, person: leadOf(r) }) === leaveKey({ person: draft.person, type: draft.type, date, endDate, yr: baseYear(), allday: draft.allday, half, s, e })
-    if (r.lw && !leaveSame && !canEditOwn()) delete r.lw
+    if (r.lw && (!isLeave(draft.type) || (!leaveSame && !canEditOwn()))) { delete r.lw; delete r.lwMoved }
     /* THE EDIT WRITES THE REQUEST ALONE ([DB-READINESS] group A, phase 6 (c) — D450; plan §3 (c) §6). Its row — on the
        week on screen or on any other — is worked out from the request after this command and whenever its week is read
        (engine/overlay.ts viewOfWeek): re-made in place when the request changed (its id, its place and everything the
@@ -1685,12 +1692,16 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
     const oilWas = { people: idsOf(r).map(p => ({ p })), allday: r.allday, s: r.s, e: r.e, oil: r.oil }
     /* …and where it stood (placeAfter, below) */
     const stood = { type: r.type, acc: r.acc, odGround: r.odGround }
-    /* WHO IT IS FOR — its one person, replaced (a hand-over). A record that carries its people is written in its list
-       (engine/inputown.ts swapPerson: the entry replaced, the holding moved on); one in the old shape, in `person`, as
-       always. An input of SEVERAL is never re-pointed here: who is in it is changed by commitInput, below. */
+    /* WHO IT IS FOR — its one person, replaced (a hand-over), written in its list (engine/inputown.ts swapPerson: the entry
+       replaced, the holding moved on). One in the old shape gets its list first, so the newcomer is never read as the one it
+       was first filed for (his D4665). An input of SEVERAL is never re-pointed here: who is in it is changed by commitInput,
+       below. */
     const handed = draft.person !== wasPerson && idsOf(r).length <= 1
     const unitWas = inputUnitOf(r)
-    if (handed) { if (Array.isArray(r.people)) swapPerson(r, wasPerson, draft.person, stampOf()); else r.person = draft.person }
+    if (handed) { toPeople(r); if (!swapPerson(r, wasPerson, draft.person, stampOf())) putPerson(r, draft.person, stampOf()) }
+    /* …and who filed it, where he did (perms.ts filerAfter). Here, so every door that hands one person's input over has it: its
+       window, its Unavailable row, its row on the schedule, a medical's question */
+    if (handed) { const by = filerAfter(r, [wasPerson]); if (by !== r.by) r.by = by }
     /* (handed to ALL AVAIL / ALL alone, it stays on the squadron it was — C3; handed to a man, it follows him) */
     settleStamp(r, unitWas)
     r.type = draft.type; r.allday = draft.allday
@@ -1797,14 +1808,8 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        group A phase 6 (a) it is not cleared off the days — a hand-over writes no
        day (D450) — but counted: the request's holding moves on, and every
        decision made under an earlier one reads as nothing (engine/oilev.ts
-       pruneHandedOverDecisions). The same record, so one undo puts it back. */
-    if (handed && !Array.isArray(r.people)) {
-      r.hand = Number(r.hand || 0) + 1
-      /* …and when it LEFT him: every decision about him made under an earlier holding is void from now on — on every
-         day, in every week, with no day written (engine/oilev.ts pruneHandedOverDecisions). The old write-side clear
-         voided exactly the old holder's decisions; this says the same thing on the request itself. */
-      if (wasPerson) r.leftAt = { ...(r.leftAt || {}), [String(wasPerson)]: r.hand }
-    }
+       pruneHandedOverDecisions). The same record, so one undo puts it back.
+       Written with the hand-over above (engine/inputown.ts swapPerson: `hand`, and `leftAt` for the man it left). */
     /* AND a positive answer whose HOURS no longer price what was approved is
        void per day (bug pass, 28 Aug 26): the three gated editors re-ask via
        oilGate, but the board's and week's IN-PLACE cells commit straight
@@ -2087,8 +2092,6 @@ export function reassignInput(iid: any, personId: any): boolean {
   if (idsOf(r).length > 1) {
     if (holds(r, personId)) { HOOKS.toast(`${PEOPLE[personId].cs} is already on this input`, 'warn'); return false }
     if (!normalizeInputDraft({ ...draftOf(r), person: personId }, r)) return false
-    /* (who filed it passes to the scheduler who swaps its FILER out — D759 reading 7, as the window's save does it in
-       commitInput; the Opus trial read, claim 9, reproduced red in leavewar/trialread.test.ts) */
     /* (THE OIL QUESTION FIRST — oilFirst, above: the input keeps its ONE answer through this swap, D762, so there is a
        question only where it has none yet; then the swap waits on it and is made with the answer) */
     return oilFirst({
@@ -2096,8 +2099,7 @@ export function reassignInput(iid: any, personId: any): boolean {
       same: x => holds(x, from) && !holds(x, personId),
       make: (x, oil) => {
         if (!saveBatch(() => {
-          const by = me()
-          if (by != null && String(x.by ?? '') === String(from)) { toPeople(x); x.by = String(by) }
+          { const by = filerAfter(x, [from]); if (by !== x.by) { toPeople(x); x.by = by } }
           swapPerson(x, from, personId, stampOf())
           if (oil) x.oil = mergeOil(x, oil)
           stampChanged(x)
@@ -2324,8 +2326,8 @@ export function removeInput(r: any) {
      schedule — not the role literal 'member', which no account carries and
      which left this gate inert in production. */
   if (!mayDeleteInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts
-    /* an input of several, or one for ALL AVAIL, is deleted for everyone by whoever filed it or an admin — said in the
-       shared sentence (the old removeEntry's, folded in here with the dead code, step 6 of the one-rule build) */
+    /* an input of several, or one for ALL AVAIL, is deleted for everyone by whoever filed it, the one it was first
+       filed for or an admin — said in the shared sentence (the old removeEntry's, folded in here with the dead code, step 6 of the one-rule build) */
     HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone') : oneManRefusal(r, 'delete this input'), 'warn')   // D2944
     return false
   }
@@ -2375,15 +2377,34 @@ export function upchitDeleteAsk(r: any): { who: string; dateLabel: string; effec
    opened day's line (ui/InputsCal.tsx), a bar's drag (ui/caldrag.ts). "Only Saber — who filed it — or an admin can
    <do this>". TO THE FILER HIMSELF, WITH THE MEMBERS' SWITCH OFF (owner D731 (8), 10 Oct 26): that sentence named HIM as
    the one who could — "Only Ranger — who filed it — or an admin can change this", read by Ranger. He is told what is
-   true: the switch is off. No right is decided here (state/perms.ts filerSwitchedOff — the reason, never the rule). */
+   true: the switch is off. No right is decided here (state/perms.ts filerSwitchedOff — the reason, never the rule).
+   A FILER WHO MAY NOT IS NEVER NAMED AS ONE WHO CAN (the final words of 28 Dec 26, D4345): a member's filing a scheduler has
+   made a kind a member may not file for others (LL) says so, to him and to everyone else, before the switch's sentence, which
+   would be untrue of it; with the switch off the others read what its filer reads. An admin's own filing still names him: he
+   can change it, whatever the kind and the switch. "Changed who is in this" went with the lock (his D4239).
+   THE ONE IT WAS FIRST FILED FOR, ALONE, MAY CHANGE IT TOO (his D4665, 28 Dec 26), so he is named first, in his D4666's
+   sentence: "Only Hex, Ranger (who filed it) or an admin can change this for everyone." — while the rule lets him
+   (state/perms.ts filedForOther) and he is not its filer himself. As in a one-man input's sentence (oneManRefusal) he is
+   left out once he can no longer sign in, and named where he never had an account; its filer beside him only while he can
+   sign in. A filer who holds no right in the input's squadron any more is left out of every one of these sentences, as one who
+   can no longer sign in is (filerOut). One who is an admin is never named, he or its filer: "an admin" says it, and with the first left out today's
+   words stand. */
 export const FILING_OFF = 'Filing for other people is switched off — an admin can change this.'
 export function sharedRefusal(rows: any[], what: string): string {
-  if (filerSwitchedOff(rows)) return FILING_OFF
-  /* an input whose list a scheduler has changed is no longer wholly its filer's (owner D755 (3); the one-rule plan §4.9) */
-  { const r = rows.find(x => x && Array.isArray(x.people)); if (r && r.by != null && !filedWhole(r)) return 'A scheduler has changed who is in this — ask an admin to change it for everyone' }
   const by = rows.find(r => r && r.grpBy)?.grpBy ?? rows.find(r => r && r.by)?.by
-  /* a filer who can no longer sign in — his account suspended, or he archived — is left out (his D2947, 29 Nov 26) */
-  if (PEOPLE[by] && signedOut(String(by))) return `Only an admin can ${what}`
+  const adminFiled = by != null && isAdminAccount(accountOfPid(String(by)))
+  const kind = rows.find(r => r && !memberFilesForOthers(r.type))
+  if (kind && (!adminFiled || isMe(by))) return `This is ${String(kind.type ?? '')}, so only an admin can ${what.replace(' this ', ' it ')}`
+  if (filerSwitchedOff(rows)) return FILING_OFF
+  const held = rows.find(r => r && firstOf(r) != null), first = held ? String(firstOf(held)) : ''
+  if (held && first !== String(by ?? '') && PEOPLE[first] && !signedOut(first) && !isAdminAccount(accountOfPid(first)) && filedForOther(first, held, held)) {
+    const filer = by != null && signsIn(String(by), held) && filedForOther(String(by), held, held) ? `, ${PEOPLE[by].cs} (who filed it)` : ''
+    return `Only ${PEOPLE[first].cs}${filer} or an admin can ${what}.`
+  }
+  /* a filer who can no longer sign in — his account suspended, or he archived — is left out (his D2947, 29 Nov 26), and so is
+     one who has lost the squadron: said before the switch, which is not what stops him */
+  if (PEOPLE[by] && rows.some(r => r && filerOut(String(by), r))) return `Only an admin can ${what}`
+  if (!membersFileOn() && PEOPLE[by] && !adminFiled) return FILING_OFF
   return `Only ${PEOPLE[by] ? PEOPLE[by].cs : 'whoever filed it'} — who filed it — or an admin can ${what}`
 }
 /* CAN NO LONGER SIGN IN (his D2947, 29 Nov 26 — the round-3 look, Q1): his account suspended, or he archived or deleted.
@@ -2392,20 +2413,26 @@ const signedOut = (id: string): boolean => {
   const p = PEOPLE[id], a = accountOfPid(id)
   return !!p && (!!p.archived || !!p.deleted || (!!a && a.on === false))
 }
+/* A FILER WHO CAN NO LONGER CHANGE THIS INPUT, HOWEVER HE LOST IT: the above, or his rights in its squadron gone — his Plan of it
+   ended, or he was made a member again (state/perms.ts filerStillOfIt, the rights the save asks). The one body for the filer in
+   every sentence here. */
+const filerOut = (id: string, r: any): boolean => signedOut(id) || !filerStillOfIt(id, r)
+/* …and CAN SIGN IN AS A MEMBER, for a filer named beside "or an admin": he has a member's account, on, is neither
+   archived nor deleted, and still holds the input's squadron */
+const signsIn = (id: string, r: any): boolean => { const a = accountOfPid(id); return !!a && !isAdminAccount(a) && !!PEOPLE[id] && !filerOut(id, r) }
 /* WHO MAY CHANGE A ONE-MAN INPUT, SAID TO SOMEONE WHO MAY NOT (his D2856 and D2855, round 3's F3 — the window's foot;
    D2944, 29 Nov 26 — the change, delete and move refusals, which said "You can only edit your own inputs", "…delete your
    own inputs" and "Only a scheduler can move someone else's input"). Its man; whoever filed it for him, named only while
    he may change it (the members' switch on, a kind he may file for others — state/perms.ts filedForOther, the rule's
    own test; an admin filer is already "an admin"); an admin. "Ace" stands for the man, "Ranger" for the filer.
    Named only while he can sign in as a member to do it — his account on, he neither archived nor deleted (Fable's scenario
-   design for the FULL check, 29 Nov 26, M7) — and of the record's two filer marks (`by`, `grpBy` — the rule accepts
+   design for the FULL check, 29 Nov 26, M7), and his rights in the input's squadron still held — and of the record's two filer marks (`by`, `grpBy` — the rule accepts
    either, perms.ts filerOf), the one who may (M8). */
 export function oneManRefusal(r: any, what: 'change this' | 'delete this input'): string {
   const cs = (id: any) => (PEOPLE[id] ? PEOPLE[id].cs : String(id ?? ''))
   const lead = leadOf(r)
-  const signsIn = (id: string) => { const a = accountOfPid(id), p = PEOPLE[id]; return !!a && a.on !== false && !!p && !p.archived && !p.deleted && !isAdminAccount(a) }
   const by = r ? [r.by, r.grpBy].filter((x: any) => x != null).map(String)
-    .find((x: string) => x !== String(lead) && signsIn(x) && filedForOther(x, r, r)) : undefined
+    .find((x: string) => x !== String(lead) && signsIn(x, r) && filedForOther(x, r, r)) : undefined
   /* …and the man himself is left out once he can no longer sign in (his D2947 — Astra's read of the FULL check) */
   const man = lead != null && signedOut(String(lead)) ? '' : (cs(lead) || 'its owner')
   return by ? `Only ${man ? man + ', ' : ''}${cs(by)} (who filed it) or an admin can ${what}.`
@@ -2432,7 +2459,8 @@ function dropInputRow(r: any) {
 
 /* ---- THE ONE WRITER OF AN INPUT ([ALL-AVAIL-AS-MEMBER] step 2 (a), 12 Oct 26 — owner D756: "an input is stored as ONE
    record with the list of its people"; D762: one OIL answer for everyone in it; D755 (3): a person in it "may always
-   withdraw himself"; D763: "who is in an input is changed only by whoever filed it or by a scheduler"; the plan
+   withdraw himself"; D763: "who is in an input is changed only by whoever filed it or by a scheduler" — and, his
+   D4665, by the one it was first filed for alone; the plan
    docs/superpowers/plans/2026-10-11-one-rule-plan.md §4.4 "The writer") -------------------------------------------------
    `rec` — the input's record, or null for a new filing. `draft` — what it should say (its `person` is not read).
    `people` — who it should hold, in the order wanted; someone already in it keeps his place and his entry, someone new
@@ -2447,8 +2475,8 @@ function dropInputRow(r: any) {
    single input can be missed for one of several.
 
    WHO MAY (state/perms.ts — the one module): an admin; the input's only named person; its filer, for a kind he may file
-   for others. ANYONE IN IT may take HIMSELF out, and nothing else (D755 (3)); a person in it who did not file it adds
-   nobody (D763).
+   for others, and under the same limits the one it was first filed for alone while he is in it (D4665). ANYONE IN IT may
+   take HIMSELF out (D755 (3)); one who is none of these does nothing else, and adds nobody (D763).
 
    A PERSON PUT IN LATER is stamped with who put him in and when, and — where the save is the input's own window, after
    the input's own late date — with a late date of his own: only the person added can be late; the input's own date and
@@ -2471,8 +2499,8 @@ export function inputWho(rec: any): string {
 /** HOW MANY AN INPUT HOLDS, IN WORDS, for the window's own sentences — "Input added for …", "Delete this input for …?",
  *  "It stays for …": the PEOPLE are counted and a placeholder is said beside them ("2 people and ALL AVAIL"; one named
  *  person keeps his callsign, "Ranger and ALL AVAIL") — ALL AVAIL stands for whoever is free on the day (D702), so it is
- *  nobody to count. The wording of the calendar's own delete question (ui/inputscal-model.ts everyoneIn); pinned equal
- *  to it by ui/phmember.test.tsx. (Found by the look at step 3 of the one-rule build, 12 Oct 26: "Input added for 3
+ *  nobody to count. The warning before a delete words its people from its own body (ui/shareddelete-model.ts deleteWords);
+ *  pinned to this one by ui/phmember.test.tsx. (Found by the look at step 3 of the one-rule build, 12 Oct 26: "Input added for 3
  *  people" for two people and ALL AVAIL.) */
 export function howMany(ids: readonly any[]): string {
   const cs = (p: any) => (PEOPLE[p] ? String(PEOPLE[p].cs) : String(p ?? ''))
@@ -2549,8 +2577,10 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
   /* WHO MAY — asked before anything is written, of the one module (state/perms.ts) */
   for (const p of added) if (!mayFileInputFor(p, draft.type)) { say(fileForOtherRefusal(draft.type), 'warn'); return false }
   /* a member never hands an input someone else filed for him to another person — he may add people to it, or take
-     himself out; moving it is a scheduler's (commitInputEdit says the same of one person's input) */
-  if (rec && !scheduler && mine != null && added.length && gone.includes(String(mine)) && String(rec.by ?? '') !== String(mine)) {
+     himself out; moving it is a scheduler's (commitInputEdit says the same of one person's input). The one it was first
+     filed for may leave and add in one save while it holds others, as its filer may (his D4665) */
+  if (rec && !scheduler && mine != null && added.length && gone.includes(String(mine)) && String(rec.by ?? '') !== String(mine)
+    && !(firstOf(rec) === String(mine) && have.length > 1)) {
     say('Only a scheduler can move an input to another person', 'warn'); return false
   }
   if (rec) {
@@ -2575,6 +2605,9 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
       if (!r) {
         if (!commitNewInput({ ...draft, person: next[0] }, false, undefined, undefined, x => { r = x }) || !r) stop()
         for (const p of next.slice(1)) r.people.push({ p, ...(r.by != null ? { by: r.by } : {}), ...(r.at != null ? { at: r.at } : {}) })
+        /* filed for several, or for a man and ALL AVAIL: nobody is the one it was first filed for, the first name among them
+           neither (D4665 — the one-person body above marked him) */
+        markFirst(r)
         /* the squadron stamp is a placeholder-only input's (C3): one naming people beside ALL AVAIL follows them */
         settleStamp(r, filedOn(draft))
         /* an Other its filer sent under Unavailable, filed with ALL AVAIL / ALL among its people, lands on the programme
@@ -2587,10 +2620,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            documents only), never saw the change */
         const unitWas = inputUnitOf(r)
         if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, { ...opts, peopleAfter: next })) stop()
-        /* who filed it passes on with its filer (state/perms.ts byAfterLeaving — Fable F13): to the scheduler who takes
-           him out (D759 reading 7); to whoever put in the newest entry not his own, when he takes himself out */
-        const filer = r.by == null ? null : String(r.by)
-        if (filer && gone.includes(filer)) { toPeople(r); const by = scheduler && mine != null ? String(mine) : byAfterLeaving(r, filer); if (by != null) r.by = by }
+        { const by = filerAfter(r, gone); if (by !== r.by) { toPeople(r); r.by = by } }   // who filed it (state/perms.ts)
         for (const p of gone) takePerson(r, p)
         const st: any = added.length ? stampOf() : null
         /* only the person added can be late: his own date, where this save is the input's own window and falls after
@@ -2610,10 +2640,8 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            same rule the one-person save keeps, commitInputEdit; found by the re-expressed tests, 12 Oct 26) — a
            scheduler's move, marked (his D1388; the code read's F2: unmarked, its filer could send it back) */
         if (r.acc === 'u' && isPlaceholderInput(r)) { delete r.acc; markMoved(r) }
-        /* THE ONE PERSON OF AN INPUT WHO MAKES IT AN INPUT OF SEVERAL IS WHO FILED THAT (state/perms.ts takesOn — as before
-           the build, where the group he made named him its filer): so he can go on changing who is in it, and its OIL
-           question comes to his bell. An admin's add leaves who filed it alone. */
-        if (!scheduler && mine != null && added.length && !gone.length && have.length === 1 && have[0] === String(mine) && String(r.by ?? '') !== String(mine)) r.by = String(mine)
+        /* (adding people never changes who filed it, whoever adds them — his D4665, 28 Dec 26; until then the one person of an
+           input who added others became its filer. The one it was first filed for keeps his right by his entry's mark) */
         if (gone.length || added.length) stampChanged(r)
         /* everyone replaced: the newcomer has not answered, so he is asked when his own day asks (chat 507's row 16: he
            inherited the old Yes, and a holiday his squadron made later read as answered). Before the answer given with

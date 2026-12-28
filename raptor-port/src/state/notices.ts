@@ -31,7 +31,7 @@
    (state/noticeseen.ts): were reading to write to the notice, the maker's Undo of his change would be refused —
    "Ranger changed this after your action" — by the read of the very person it told. */
 import { PEOPLE, sansOnP } from '../engine/people'
-import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf } from '../engine/inputs'
+import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf, idsOf, firstOf, holds } from '../engine/inputs'
 import { homeHandle } from '../engine/roster'
 import { hhmm } from '../engine/time'
 import { mayEditSched, lwUnitNow } from './perms'
@@ -150,6 +150,17 @@ export type NoticePart =
      by the master admin who made him one). `ref` — on an Undo's answer to a line its reader had read, the line it answers
      (acctlines.ts planFollowUps — the orchestrator's decision 2 on the U2L brief, as his own account's lines are answered). */
   | { k: 'sqplan'; who: string; c: PlanLineChange; num: string; mv?: string }
+  /* A SHARED INPUT DELETED, TOLD TO ITS SQUADRON'S SCHEDULERS ([ASTRA-LOOK-BACK-FAULTS] R7-1 — his D4347, D4490, D4495; the
+     words his D4662, "Deleted for all 5 people"): a squadron's line, as its Plan line is — stamped with the squadron (`u` on
+     the notice), never about its reader, leaving with the right that brought it, not shown in the member view. `iid` on the
+     notice is '' (the input is gone: a tap says so); `name` and `day` the input's. `iid` here — the input it was; `ids` —
+     everyone it held, a placeholder among them, counted when the line is drawn. Who is owed one: sqInpLinesOwed, below, the
+     one body the writer and the save check ask (state/sched-commit.ts tellPass, state/perms.ts sqInpLineViolation).
+     `c` — SOMEONE TAKEN OFF IT BY A MEMBER WHO MAY (his D4663; the words his D4662): 'off' — "Outlaw taken off", told to the
+     scheduler who added Outlaw alone, `ids` his own people of those taken off, or "ALL AVAIL taken off", told to every
+     scheduler, the placeholder last among his `ids`; the notice's `iid` is the input, which stands, so a tap opens it;
+     'last' — "Deleted, with only Outlaw in it" (his D4664), emptied to that one man of his first. */
+  | { k: 'sqinp'; iid: string; ids: string[]; c?: 'off' | 'last' }
 
 /** what a squadron's Plan line says happened (above) */
 export type PlanLineChange = 'given' | 'ended' | 'member' | 'moved' | 'archived' | 'overseas' | 'deleted' | 'master'
@@ -660,8 +671,7 @@ export function noticePass(before: ReadonlyMap<string, any>, live: readonly any[
     const was = ids(b)
     if (!a) {
       /* (its filer only while he is still told of it — D2223, filerTold above) */
-      const f0 = changeFiler(b, null, by)
-      const fb = f0 && filerTold(f0, [b]) ? f0 : ''
+      const fb = toldFiler(b, null, by)
       /* (…told only as its filer: the line carries the mark — fault C, Notice.fu) */
       const fbOnly = !!fb && !was.includes(fb)
       for (const p of new Set([...was, fb])) if (p) tell(p, b, [{ k: 'del' }], fbOnly && p === fb ? filerVia(fb, [b]) ?? undefined : undefined)
@@ -687,6 +697,85 @@ export function noticePass(before: ReadonlyMap<string, any>, live: readonly any[
   }
   return made
 }
+
+/* who is told of a change (`a` the input as it is left) or of a delete (`a` null) as the input's filer: '' where nobody (its
+   filer only while he is still told of it — D2223) */
+const toldFiler = (b: any, a: any, actor: string | null): string => { const f = changeFiler(b, a, actor); return f && filerTold(f, a ? [b, a] : [b]) ? f : '' }
+
+/* ---- a shared input deleted, or someone taken off it (his D4347, D4490, D4495; D4663) ----------------------------- */
+export type SqInpPart = Extract<NoticePart, { k: 'sqinp' }>
+/** `joined` — not a line of its own: the part `what` stands on the line the pass writes him for being put in or taken off, after its "You were added" (`in`) or "You were taken off" (`out`): which of the two is owed with it */
+export interface SqInpLine { to: string; iid: string; name: string; day: string; what: NoticePart[]; u: string; joined?: 'in' | 'out' }
+/** WHICH LINES A PERSON'S OWN COMMAND OWES THE SCHEDULERS — the ONE body, asked by the writer (state/sched-commit.ts tellPass)
+ *  and by the save check (state/perms.ts sqInpLineViolation), so the two cannot disagree. `changes` — each input the command
+ *  may have changed, as it stood before and as it stands after (null: not there). `actor` — the person whose command
+ *  it is, and whether he acts as a member (the role in force); none (the app, a posting on its date): nothing is owed. `audience` — a squadron's schedulers as saved before the command
+ *  (accounts.ts adminLineAudience).
+ *  AN INPUT OF SEVERAL GONE WHOLE, or one for ALL AVAIL or ALL alone (D4495): every scheduler of the input's squadron
+ *  (engine/inputs.ts inputUnitOf — nobody can name men of two squadrons in one today), less whoever pressed, less whoever is
+ *  told of it today: the people in it and its filer read "Deleted", and nobody reads two lines for one press (D4490).
+ *  By whatever door it goes: a person deleted or posted out never takes one whole, since the others keep it.
+ *  A MEMBER WHO MAY CHANGE IT — its filer, or the one it was first filed for alone (D4665) — TAKES SOMEONE OFF IT (his
+ *  D4663, 28 Dec 26, in place of D4493):
+ *    · ALL AVAIL OR ALL, whoever put it there: every scheduler of the squadron ("ALL AVAIL taken off");
+ *    · A PERSON A SCHEDULER ADDED: that scheduler alone, of his own people only — who added a person is that person's own
+ *      entry's `by` (the latest to put him in), and only while he is a scheduler of the squadron; both, one line.
+ *  None where today's line says it: he was in the input and stays in it, or he is its filer and not in it (toldFiler — asked
+ *  of the body that writes that line, so one no longer told as its filer loses nothing). Put into it by this very save,
+ *  today's line says only "You were added", so it is said on that one line, after it (`joined` — "You were added, Outlaw taken
+ *  off"; one line for one press, D4490). Taken off by this very save, the same on his "You were taken off" line: whom of his
+ *  own people it took off, never himself, and ALL AVAIL or ALL, also where he had added nobody ("You were taken off, Outlaw taken
+ *  off" — his D4668, 28 Dec 26). Emptying it to that one man and then deleting it tells him too. (No member's command
+ *  of the app gives another man an input of his own out of a shared one, so a save that does is made by hand and owes the
+ *  line like any other.) */
+export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { pid: string; member: boolean } | null, audience: (u: string) => readonly string[]): SqInpLine[] {
+  const out: SqInpLine[] = []
+  if (!actor) return out
+  const me = actor.pid
+  const line = (to: string, iid: string, r: any, part: NoticePart, u: string, joined?: 'in' | 'out') => { out.push({ to, iid, name: String(inpLabel(r)), day: firstDay(r), what: [part], u, ...(joined ? { joined } : {}) }) }
+  for (const [b, a] of changes) {
+    if (!b) continue
+    const id = String(b.iid), his = actor.member && ((b.by != null && String(b.by) === me) || firstOf(b) === me)
+    if (a) {
+      if (!his) continue
+      const is = new Set(ids(a)), was = new Set(ids(b))
+      const gone = namedOf(b).filter((e: any) => e.by != null && String(e.p) !== me && !is.has(String(e.p)))
+      const ph = placeholderOf(b), crowd = ph && !holds(a, ph.p) ? [String(ph.p)] : []
+      const u = gone.length || crowd.length ? inputUnitOf(a) : null
+      if (!u) continue
+      const filer = toldFiler(b, a, me)
+      for (const to of audience(u)) {
+        if (to === me || (was.has(to) && is.has(to))) continue
+        const off = [...gone.filter((e: any) => String(e.by) === to && String(e.p) !== to).map((e: any) => String(e.p)), ...crowd]
+        if (!off.length) continue
+        if (is.has(to) || was.has(to)) line(to, id, a, { k: 'rem', who: off }, u, is.has(to) ? 'in' : 'out')
+        else if (to !== filer) line(to, id, a, { k: 'sqinp', iid: id, ids: off, c: 'off' }, u)
+      }
+      continue
+    }
+    const held = idsOf(b).map(String), u = inputUnitOf(b)
+    if (!u) continue
+    const today = new Set([me, ...ids(b), toldFiler(b, null, me)])
+    const tell = audience(u).filter(to => !today.has(to))
+    if (placeholderOf(b) || held.length > 1) { for (const to of tell) line(to, '', b, { k: 'sqinp', iid: id, ids: held }, u); continue }
+    const only = namedOf(b)[0]
+    if (his && only && String(only.p) !== me && only.by != null && tell.includes(String(only.by))) line(String(only.by), id, b, { k: 'sqinp', iid: id, ids: held, c: 'last' }, u)
+  }
+  return out
+}
+/** …written, inside the command that owes them, signed by whoever made it. `from` — where this command's own lines begin in
+ *  NOTICES (the pass has just written them) */
+export function noticeSqInp(owed: readonly SqInpLine[], by: string, from: number, at: number = Date.now()): void {
+  const now = NOTICES.slice(from)
+  for (const l of owed) {
+    if (!l.joined) { NOTICES.push({ id: mint(at), to: l.to, by, at, iid: l.iid, name: l.name, day: l.day, what: [...l.what], u: l.u }); continue }
+    /* (the line the pass just wrote him for being put in or taken off; before the bid of his it replaced, which is said last) */
+    const n = now.find(x => x.to === l.to && x.iid === l.iid && x.what[0]?.k === l.joined)
+    if (n) n.what = [n.what[0]!, ...l.what, ...n.what.slice(1)]
+  }
+}
+/** is this one of those lines? */
+export const isSqInpLine = (n: any): boolean => !!n && Array.isArray(n.what) && n.what.some((p: any) => p && p.k === 'sqinp')
 
 /* ---- a day made a holiday ([OIL-ASK-NOTIFY]) ------------------------------------------------------------------- */
 /** THE HOLIDAY'S NOTICES — one a scheduler, pushed INSIDE the command that made the day a holiday (leavewar/sync.ts
@@ -782,6 +871,8 @@ export const dayOfAt = (at: number): string => {
  *  his own posting. Not: bidding opened or closed on a war, a holiday's OIL question, another man's posting — his
  *  squadron's business, which he was told as one of its people. */
 export function noticeAboutHim(n: Pick<Notice, 'to' | 'iid' | 'what' | 'fu'>): boolean {
+  /* (a scheduler's line about an input names it, but is his squadron's business: he is not in it — D4663) */
+  if (isSqInpLine(n)) return false
   if (n.iid) {
     /* AN INPUT'S LINE (his D2223: "a bell line about an input stays with a man only where he is named in that input"):
        his being put in or taken out, or his own bid it replaced, is about him whatever the input says now; otherwise the
@@ -881,12 +972,13 @@ export function noticeLeftBell(n: Pick<Notice, 'to' | 'at' | 'iid' | 'what' | 'f
   return moves.some(d => !(acct && adminThen(acct, u, d)))
 }
 /* the squadron of an admin-kind line — a posting's, its take-back's, a holiday's (§16 D1′), a man's Plan of it given or
-   ended (U2, D2626: its admins' line, so it leaves with the right that brought it, as these do) — stamped with it; else
-   null */
-const ADMIN_KINDS = new Set(['po', 'poback', 'pofail', 'oilhol', 'sqplan'])
+   ended (U2, D2626: its admins' line, so it leaves with the right that brought it, as these do), a shared input of its
+   people deleted (D4347) — stamped with it; else null */
+const ADMIN_KINDS = new Set(['po', 'poback', 'pofail', 'oilhol', 'sqplan', 'sqinp'])
 function adminLineSquadron(n: Pick<Notice, 'iid' | 'what'> & { u?: string }): string | null {
   const p: any = (n.what || [])[0]
-  return !n.iid && p && ADMIN_KINDS.has(p.k) && typeof n.u === 'string' && n.u ? n.u : null
+  /* (one of them names the input it is about: a scheduler told whom a member took off it — D4663) */
+  return (!n.iid || (p && p.k === 'sqinp')) && p && ADMIN_KINDS.has(p.k) && typeof n.u === 'string' && n.u ? n.u : null
 }
 /** WHEN DID THE ADMIN RIGHT HE HOLDS IN THAT SQUADRON NOW BEGIN? (batch 1's second half, plan §16 D1′ — his D2310, D2218)
  *  Null: he holds none today by his account's own role (never the role in force — a tap to the member view retires
@@ -987,7 +1079,8 @@ export function noticeLive(n: Notice): boolean {
      left it, when he switches back */
   /* …AND SO IS A SQUADRON'S PLAN LINE (U2 — D2626): its tap opens Admin → Users too (ui/topstate.ts), so the member view
      hides it the same way (the agent's reading, named in U2's report, READING D2626) */
-  if (w && (w.k === 'po' || w.k === 'poback' || w.k === 'pofail' || w.k === 'sqplan')) return mayEditSched()
+  /* …AND A SHARED INPUT DELETED (D4347): he is told it as a scheduler, so the member view does not show it */
+  if (w && (w.k === 'po' || w.k === 'poback' || w.k === 'pofail' || w.k === 'sqplan' || w.k === 'sqinp')) return mayEditSched()
   const h = holOf(n)
   if (!h) return true
   /* A SCHEDULER'S LINE, AND ONLY WHILE HE IS ONE (the check's walk, E8 — 13 Oct 26; owner D785, with the reading told to
@@ -1293,7 +1386,15 @@ export function noticeRun(a: string, b?: string | null): string {
   return a.slice(0, 7) === b.slice(0, 7) ? `${A.replace(/ [A-Za-z]{3}$/, '')} – ${B}` : `${A} – ${B}`
 }
 const cs = (id: string): string => { const p: any = PEOPLE[id]; return p && p.cs ? String(p.cs) : String(id) }
-const names = (who: readonly string[]): string => (who.length <= 2 ? who.map(cs).join(', ') : `${who.length} people`)
+/* (any: the roster's records are untyped) */
+const placeholder = (id: string): boolean => !!(PEOPLE as any)[id]?.special
+/* up to two are named, ALL AVAIL or ALL as one of them; more are counted — the people alone, the placeholder named beside the
+   count, never as a person ("2 people and ALL AVAIL" — his D4668, 28 Dec 26) */
+const names = (who: readonly string[]): string => {
+  if (who.length <= 2) return who.map(cs).join(', ')
+  const ph = who.filter(placeholder)
+  return [`${who.length - ph.length} people`, ...ph.map(cs)].join(' and ')
+}
 /* A Leave War code in a bell line (his D1525, 30 Oct 26): its letters, then its half as AM / PM — "LL (AM)" — from the
    stored grammar ("*LL" a morning, "LL*" an afternoon), a whole day the code alone. Only leave rides these lines, never an
    app-credited OIL, so the star here is always the half (the war's own fold is leavewar/engine/codes.ts codeInWords). */
@@ -1303,9 +1404,18 @@ const lwCode = (c: string): string => {
   if (t.endsWith('*')) return `${t.slice(0, -1)} (PM)`
   return t
 }
+/* WHOM A DELETED INPUT HELD, COUNTED (D4347, D4662; two people, and one with ALL AVAIL, his D4345's reviewed words): the
+   people are counted, a placeholder said beside them — "all 5 people", "both people", "3 people and ALL AVAIL", "Hex and
+   ALL AVAIL", "ALL AVAIL" */
+function heldWords(held: readonly string[]): string {
+  const named = held.filter(id => !placeholder(id)), ph = held.filter(placeholder).map(cs)
+  if (!ph.length) return named.length === 2 ? 'both people' : `all ${named.length} people`
+  return [...(named.length === 1 ? [cs(named[0]!)] : named.length ? [`${named.length} people`] : []), ...ph].join(' and ')
+}
 function partWords(p: NoticePart): string {
   switch (p.k) {
     case 'del': return 'Deleted'
+    case 'sqinp': return p.c === 'off' ? `${names(p.ids)} taken off` : p.c === 'last' ? `Deleted, with only ${names(p.ids)} in it` : `Deleted for ${heldWords(p.ids)}`
     case 'in': return 'You were added'
     case 'out': return 'You were taken off'
     case 'cx': return p.why ? `Cancelled — ${p.why}` : 'Cancelled'
