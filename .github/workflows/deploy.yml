@@ -982,8 +982,8 @@ jobs:
     name: failed then passed
     needs: [changes, pc, build, unit, geometry, held-by-runners, tracker, code-check]
     # not in a run a newer one cancelled: every part of it would be named, and the newer run would wait for this. Where the first job itself
-    # failed nobody knows what changed: its own failure is kept all the same
-    if: ${{ !cancelled() && (needs.changes.outputs.code == 'true' || needs.changes.result == 'failure') }}
+    # did not pass nobody knows what changed: that is kept all the same, and a second try looks back whatever it finds
+    if: ${{ !cancelled() && (needs.changes.outputs.code == 'true' || needs.changes.result != 'success' || github.run_attempt > 1) }}
     continue-on-error: true
     permissions:
       contents: read
@@ -1008,6 +1008,7 @@ jobs:
         id: app
         if: always()
         continue-on-error: true
+        timeout-minutes: 1
         run: node raptor-port/scripts/ci/unsteady.mjs id kept
       - name: Keep the id
         if: always() && steps.app.outputs.id

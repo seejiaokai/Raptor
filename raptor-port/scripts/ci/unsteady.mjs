@@ -95,7 +95,8 @@ export function testsOf(leg, report) {
 
 /** { failed, passed } of the parts this try ran, each by part and step ('' the part whole). GitHub calls a part cut off at its own limit
  *  "cancelled", as it does each part of a run a newer one cancelled (measured 28 Dec 26, runs 48833907609 and 52242896841): deploy.yml does not
- *  start this in a cancelled run, whose parts would all be named here (measured in the trial, run 52278074835), so here it means the first. */
+ *  start this in a cancelled run, whose parts would all be named here (measured in the trial, run 52278074835), so here it means the first. (Not measured: that
+ *  GitHub starts this job after a part was cut off. If not, that run is red anyway and its failures go unnamed.) */
 export function partsOf(jobs, began) {
   const failed = [], passed = [], bad = ['failure', 'timed_out', 'cancelled']
   for (const j of jobs) {

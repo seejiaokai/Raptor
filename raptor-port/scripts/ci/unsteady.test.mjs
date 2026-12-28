@@ -79,7 +79,7 @@ test('a part is taken down with the step that failed; one cut off at its own lim
 })
 
 test('deploy.yml: a cancelled part means its own limit cut it off: the job does not run in a run cancelled whole, and no failed part stops its sisters', () => {
-  assert.match(WORKFLOW.slice(WORKFLOW.indexOf('\n  failed-then-passed:\n')).split(/\n {4}steps:/)[0], /\n {4}if: \$\{\{ !cancelled\(\) && \(needs\.changes\.outputs\.code == 'true' \|\| needs\.changes\.result == 'failure'\) \}\}\n/)
+  assert.match(WORKFLOW.slice(WORKFLOW.indexOf('\n  failed-then-passed:\n')).split(/\n {4}steps:/)[0], /\n {4}if: \$\{\{ !cancelled\(\) && \(needs\.changes\.outputs\.code == 'true' \|\| needs\.changes\.result != 'success' \|\| github\.run_attempt > 1\) \}\}\n/)
   assert.equal(WORKFLOW.match(/^ {4}strategy:/gm).length, WORKFLOW.match(/^ {6}fail-fast: false/gm).length)
 })
 
@@ -223,7 +223,7 @@ test('a run\'s own earlier tries are read from the list already had: a second qu
 test('a report GitHub lists and the download did not bring, or the other way round, is told', async () => {
   const name = 'unit-quick', go = (mine, reports) => note({ id: ID, run: 1, attempt: 2, began: at(20), jobs: [], mine, reports, keep: () => {}, store: { runs: async () => [], kept: async () => [], open: async () => null } }).then(r => r.unread)
   assert.deepEqual(await go([{ name, created_at: at(24) }], {}), ['a test report of this try']); assert.deepEqual(await go([], { [name]: unitReport({ t: 'failed' }) }), ['a test report of this try'])
-  assert.deepEqual(await go([{ name, created_at: at(24) }], { [name]: unitReport({ t: 'failed' }) }), []); assert.deepEqual(await go([{ name, created_at: at(4) }], {}), [], 'one an earlier try left is not missed')
+  assert.deepEqual(await go([{ name, created_at: at(24) }, { name: 'app-x', created_at: at(24) }], { [name]: unitReport({ t: 'failed' }) }), [], 'another kept file is no report'); assert.deepEqual(await go([{ name, created_at: at(4) }], {}), [], 'one an earlier try left is not missed')
 })
 
 test('at most six questions stand at once', async () => {
@@ -286,6 +286,11 @@ test('the script: what it found goes to its files, the page and the log, and a t
   assert.equal(quiet.kept, null); assert.equal(quiet.found, null); assert.equal(quiet.page, '')
 })
 
+test('the script: a part cut off at its own limit is in the file it keeps', () => {
+  const cut = job('tracker (smoke)', 0, { conclusion: 'cancelled', steps: [{ name: 'Smoke', conclusion: 'cancelled' }] })
+  assert.deepEqual(script(NOTE, [jobsAre(cut), BEGAN, ['/artifacts?', none]]).kept.failed.map(f => f.say), ['the part "tracker (smoke)", step "Smoke"'])
+})
+
 test('the script: a file kept by a run of a stranger\'s copy, or gone, is never opened', () => {
   const go = (marker, its) => script(NOTE, [jobsAre(job('build', 0)), BEGAN, ['runs/77/artifacts', { artifacts: [its] }], ['name=app-', { artifacts: [marker] }], ['/artifacts?', none]]).asked
   const id = `app-${script(['id', 'kept']).app.trim()}`, ours = file(id, 0), its = file(tryName(1), 0)
@@ -308,7 +313,7 @@ test('deploy.yml: the job is no part of any verdict, can never turn a run red, a
   for (const s of steps) assert.match(s, /\n {8}continue-on-error: true(?:\n|$)/, s)
   /* a job cut off at its limit stands as cancelled in that list: each step that asks somebody has a limit of its own, all together under the job's */
   const limits = steps.map(s => Number(/\n {8}timeout-minutes: (\d+)\n/.exec(s)?.[1] ?? 0)), whole = Number(/^ {4}timeout-minutes: (\d+)$/m.exec(its.join('\n'))[1])
-  assert.deepEqual(limits, [1, 0, 1, 1, 5, 1, 1]); assert.ok(limits.reduce((a, b) => a + b) + 3 < whole)
+  assert.deepEqual(limits, [1, 1, 1, 1, 5, 1, 1]); assert.ok(limits.reduce((a, b) => a + b) + 3 < whole)
   const [, app, marker, gather, noted, tried, found] = steps
   assert.match(app, /\n {8}id: app\n[\s\S]*\n {8}run: node raptor-port\/scripts\/ci\/unsteady\.mjs id kept$/)
   assert.match(marker, /\n {8}if: always\(\) && steps\.app\.outputs\.id\n[\s\S]*\n {10}name: app-\$\{\{ steps\.app\.outputs\.id \}\}\n {10}path: kept\/app\.txt\n {10}overwrite: true\n {10}retention-days: 14$/)

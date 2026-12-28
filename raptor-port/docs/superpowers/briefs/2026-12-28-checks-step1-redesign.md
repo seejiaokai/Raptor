@@ -18,6 +18,10 @@ cause and redesign (D4340). The first reads: `2026-12-28-checks-step1-build-read
   report should leave the list's job out of what they judge* (both Astras): not taken. Each step of the job has its own limit now, all together under the job's, so
   it cannot be cut off; should it still fail, the link waits for `main`'s own check: slower, never wrong, and the strict proof stays whole. *GitHub's totals
   held against what it gave*, and the ten rules no test holds that the Opus lists: accepted, for they cost a line on a list that only informs.
+- **The last fixes were read once more** (commit cf719922a4; at the end here): a fresh Opus and one Astra READY, the other Astra asking again for the early link to
+  leave the list's job out. Still not taken, and the reason stated whole: GitHub may stall before a job's first step, which no limit of a step covers; past
+  15 minutes of that the link waits for `main`'s own check. Slower, never wrong. The rest is taken: the first job's own failures, the step order held by the
+  one step that may follow, the test of a part cut off put back at the script.
 - 31 rules were taken out in turn: a test went red for 29; the other two showed the condition that was then left out.
 - Tried on real runs: 51961627092 (its recovery named), 52242896841 (cancelled whole: nothing), 48833907609 (cut off at its limit: named).
 
@@ -682,3 +686,129 @@ FIND 1 | NOT THE APP | `.github/workflows/deploy.yml` (job `failed-then-passed`)
 FIND 2 | NOT THE APP | `.github/workflows/deploy.yml`
 FIND 3 | NOT THE APP | `raptor-port/docs/shipping-steps.md`
 FIND 4 | NOT THE APP | `raptor-port/scripts/ci/unsteady.test.mjs`, `checks-passed.test.mjs`
+
+## The last fixes read: Astra 1
+
+NOT READY
+
+Chat 635 · Blind review · High thinking
+
+**1. Should fix — The reporting job can still delay the early link.**  
+`deploy.yml:992–1011`, `unsteady.test.mjs:310–311`, `early-link.mjs:125`, `report.mjs:52`
+
+The reason given for accepting this risk is incomplete. GitHub [downloads the actions before running the steps](https://github.com/actions/runner/blob/main/src/Runner.Worker/JobExtension.cs#L272-L277). Its [download retries](https://github.com/actions/runner/blob/main/src/Runner.Worker/ActionManager.cs#L1530-L1644) can exceed the job’s 15 minutes. The step limits do not cover that wait. The file identification step also has no limit, which the new test expressly allows.
+
+I reproduced both refusals with every required check successful and only the reporting job cancelled. The early link waits and the printed report says FAILED.
+
+Give the identification step a limit. Exclude this reporting job alone from both assessments of individual failures, retaining every required check.
+
+**2. Small — The first job’s failure is only partly covered.**  
+`deploy.yml:986`
+
+A first job cut off before answering can be recorded as cancelled. The condition admits failure alone when no answer exists. Also, a successful retry finding only notes skips reporting. I reproduced both missing recoveries in memory.
+
+Include a first job cut off individually and successful retries of that job, while excluding cancelled runs.
+
+**3. Small — The ordering test still misses ordinary spacing.**  
+`checks-passed.test.mjs:346`
+
+I inserted a later command beginning `-  run:` with two spaces. Both the revised assertion and the held-copy comparison accepted it. A failed guard could hide that command.
+
+Check the remaining steps as a whole, allowing only the existing publication step.
+
+**Checked and sound**
+
+- All 78,125 combinations of gate results matched the intended verdict.
+- Draft naming, required checks, read-only permissions, reuse of earlier reports, missing-report warnings and the revised shipping instructions.
+- D4503 — the ordering assertion is stronger. The cancelled-run test now checks exclusion at the job instead of filtering inside the script. No unexplained reversal found.
+
+Rulings: none this session.
+
+**Not checked:** A real merge, live cancellation or timeout, browser or full suite. Eleven tests could not create temporary folders. No files changed.
+
+FIND 1-2 | NOT THE APP | deploy.yml and unsteady.test.mjs  
+FIND 3 | NOT THE APP | checks-passed.test.mjs
+
+## The last fixes read: Astra 2
+
+**READY** — Chat 635, blind review, high thinking.
+
+I found no new way to merge without the full check, block a good pull request permanently, or give a stranger more access.
+
+##### Findings
+
+**1. Small — The first job’s recovery can still disappear.**  
+`.github/workflows/deploy.yml:986`
+
+The first job fails downloading a notes-only change. Its failure is now recorded. On retry, it succeeds and identifies notes only, so the recording job skips. I reproduced the missing recovery in memory. A first job cut off at its time limit can also escape recording because GitHub calls it cancelled.
+
+Include unsuccessful first jobs and subsequent attempts, retaining the exclusion for cancelled runs.
+
+**2. Small — The ordering test still misses valid spellings.**  
+`raptor-port/scripts/ci/checks-passed.test.mjs:346`
+
+I inserted a test after the guards using `-  run:` and, separately, `run :`. Both passed the ordering check and the held-copy comparison. A failed guard could hide that later test. Allow variable spacing around the key and dash.
+
+**3. Small — One test asks less (D4503).**  
+`raptor-port/scripts/ci/unsteady.test.mjs:70–83,289`
+
+Removing the obsolete cancellation flag makes sense. But the deleted command-level test also proved that a timed-out part reached the saved record. Only the lower-level check remains. Restore that half using the existing simulated GitHub answers.
+
+##### Checked and sound
+
+- The new cancellation condition, separate step limits and read-only permissions.
+- Reuse of the first file list and warnings for missing reports in either direction.
+- All 78,125 combinations of full-check results, including contradictory draft answers.
+- The corrected instructions for requesting another look.
+- 139 tests passed across four files.
+
+Rulings: none this session.
+
+**Not checked:** Ten tests could not create temporary folders. No live cancellation or timeout trial, actual merge, build, browser or full suite. No files changed.
+
+FIND 1 | NOT THE APP | deploy.yml  
+FIND 2 | NOT THE APP | checks-passed.test.mjs  
+FIND 3 | NOT THE APP | unsteady.test.mjs
+
+## The last fixes read: a fresh Opus
+
+### The last fixes: fresh Opus
+
+**READY.** Commit cf719922a4 against be77a24f4d. Nothing blocks and nothing should be fixed first. Two "accept", both on the list that only informs.
+
+**1. ACCEPT. No test holds one half of the new "missing report" warning.**
+- Where: `raptor-port/scripts/ci/unsteady.mjs`, `note()`, `.filter(a => REPORT.test(a.name))`.
+- Proof: I removed it in a scratch copy; all 30 tests stayed green.
+- Road: if it is lost, other kept files (`app-…`, `tested-tree-…`) count as missing reports. Runs would then log a false "could not be read" warning. No verdict or list line changes.
+- Change, if the file is open anyway: add `{ name: 'app-x', created_at: at(24) }` to the matching pair in that test and still expect `[]`.
+
+**2. ACCEPT. "Here it means the first" is stated as fact but is not measured.**
+- Where: the comment above `partsOf`, and the test titled "a cancelled part means its own limit cut it off".
+- Unknown: whether GitHub starts a `!cancelled()` job after a needed part was cut off at its own limit. Run 48833907609 cannot show it: it has one part and nothing depends on it. GitHub calls that whole run "cancelled".
+- Cost if it does not start: that run's failures go unlisted, and the run is not green anyway.
+- Change: none needed; at most, add "not measured" to the comment.
+
+**Checked and sound**
+- **Earlier findings:** every one taken is mended.
+- **Rules tested:** 14 other breaks each turned a test red:
+  - `!cancelled()` and the first job's failure
+  - the job limit and two step limits (one test holds all the limits)
+  - cut-off parts and `fail-fast`
+  - the list already had (two ways)
+  - missing reports: both directions, the time test and the no-list case
+  - an unnamed `- run:` after the guards
+- **Security:** the job has read rights only. The reused list is already filtered of strangers' files. The new warning is fixed text. The step that wrote to the job's environment is gone.
+- **Time:** the step limits total 10 of 15 minutes. In the trial (run 52278340723, first try) the job took 16 seconds, gathering reports 1.
+- **Verdict and early link:** nothing waits for the job and "checks passed" does not read it. I found no new road to `main`.
+- **D4503:** the dropped cancelled-run expectations are named in the brief's head. The shortened "GitHub does not answer" expectation is covered by a new case beside it.
+- **`shipping-steps.md`, step 5 with step 6:** reads one way. Only another merge: no new ask. A change he asks for, a clash settled in app code, or a real fault: ask again. This agrees with D1742, D1746, D1097 and D1640.
+- **Tests run:** `unsteady` 30, `checks-passed` 32, `early-link` 24, all green.
+
+**Not checked**
+- This commit on GitHub: no run of it was listed when I looked.
+- A real step cut off at its limit, a real failure of the first job, a real merge.
+- The trial's second try, still going.
+- The `report`, `pages-publish` and guards' own tests.
+
+FIND 1 | NOT THE APP | raptor-port/scripts/ci/unsteady.test.mjs
+FIND 2 | NOT THE APP | raptor-port/scripts/ci/unsteady.mjs

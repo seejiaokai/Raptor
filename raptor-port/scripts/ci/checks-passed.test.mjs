@@ -343,7 +343,9 @@ test('the verdict\'s own command takes the draft\'s state from GitHub\'s event, 
 test('the guards\' own tests run on every check, and a red one hides no later step', () => {
   assert.match(deploy, /\n {6}- name: The guards' own tests\n {8}if: \$\{\{ !cancelled\(\) \}\}\n {8}run: node --test (?:\.claude\/hooks\/[\w-]+\.test\.mjs ?){5}\n/);
   const build = deploy.slice(deploy.indexOf('\n  build:\n')).split(/\n {2}[a-z][a-z0-9-]*:\n/)[1];
-  assert.doesNotMatch(build.slice(build.indexOf("- name: The guards' own tests")).split('\n').slice(3).join('\n'), /^ {6}(?: {2}|- )run:/m, 'nothing runs after them');
+  // after them the one known step that publishes, which a pull request never runs, and not a line more: no spelling to look for
+  const after = build.slice(build.indexOf("- name: The guards' own tests")).split('\n').slice(3).filter((l) => !/^ *(#|$)/.test(l));
+  assert.deepEqual(after, ["      - if: github.event_name != 'pull_request'", '        uses: actions/upload-pages-artifact@v3', '        with:', '          path: raptor-port/dist'], 'nothing runs after them');
 });
 
 test('no other job\'s name is made by an expression: it could spell the required one', () => {
