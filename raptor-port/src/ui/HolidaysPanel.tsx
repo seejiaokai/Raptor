@@ -41,8 +41,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FloatWin } from './FloatWindow'
 import {
-  createOilPeriodFor, holidayOutOfDate, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayShortHint, holidaySheetRows, holidayWord, holidaysImport,
-  holidaysIn, openNewPeriod, readHolidaySheet, uncoveredIn, MAX_HOLIDAY_NAME, type HolidayDraft, type HolidayFail, type HolidayLine, type HolidayResult, type SheetRow,
+  createOilPeriodFor, holidayOutOfDate, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayShortHint, holidaySheetRows, holidayStands, holidayWhere, holidayWord, holidaysImport,
+  holidaysIn, openNewPeriod, readHolidaySheet, uncoveredIn, MAX_HOLIDAY_NAME, type HolidayDraft, type HolidayFail, type HolidayLine, type HolidayRef, type HolidayResult, type SheetRow,
 } from '../leavewar/sync'
 import { exportCSV } from './export'
 import { outOfDateSaid } from './oilday'
@@ -304,9 +304,8 @@ export function HolidayForm({ line, year, onClose }: {
   const [kind, setKind] = useState<Kind>(line ? line.kind : 'ph')
   const [name, setName] = useState(line ? line.name : '')
   /* ON GRID: what the calendars and the grid print for it. A line being changed shows what it prints now; left alone,
-     a change keeps the short form the holiday had (the store's rule) — so only a box he TOUCHED is sent */
-  const [short, setShort] = useState(line && line.short ? line.short : '')
-  const [shortTouched, setShortTouched] = useState(false)
+     a change keeps the short form the holiday had (the store's rule) — so only a box he TOUCHED is sent: null = never touched, so rubbing out the suggestion is a change like any other */
+  const [short, setShort] = useState<string | null>(null)
   const [range, setRange] = useState<Range | null>(first)
   /* the month the calendar opens on while nothing is picked: today's on this year's list, January on another year's;
      after "Save and add another", the month of the day after the one just saved. The calendar keeps which month it is
@@ -314,9 +313,10 @@ export function HolidayForm({ line, year, onClose }: {
   const [anchor, setAnchor] = useState(+today.slice(0, 4) === year ? today : `${year}-01-01`)
   const [calKey, setCalKey] = useState(0)
   const from = range ? range.from : ''
-  /* THE HOLIDAY LAST SAVED by "Save and add another", said only while it is there as it was saved: undone, deleted or changed elsewhere, the words go (his D4741) */
-  const [saved, setSaved] = useState<{ said: string; as: HolidayLine } | null>(null)
-  const savedSaid = saved && holidaysIn(saved.as.from.slice(0, 4)).some(h => h.kind === saved.as.kind && h.name === saved.as.name && h.from <= saved.as.from && h.to >= saved.as.to) ? saved.said : ''
+  /* THE RECORD "Save and add another" LAST WROTE, said only while the war holds exactly that: undone, deleted or changed elsewhere, the words go; back by Redo,
+     so are they (his D4741). The record itself is asked for, never the list, where a neighbour or a twin would answer for it */
+  const [saved, setSaved] = useState<{ said: string; at: HolidayRef } | null>(null)
+  const savedSaid = saved && holidayStands(saved.at) ? saved.said : ''
   /* ANYTHING TYPED OR CHANGED in it since it opened (or since "Save and add another" saved what it held): the guard
      counts the form then (ui/guard.ts — his D2654 E1; the Calendar stayed open for it until his D2825 — a door now
      closes it and drops what was typed, until G1 asks first, D3349); a holiday refused because no leave period covers it
@@ -331,7 +331,7 @@ export function HolidayForm({ line, year, onClose }: {
   const draft = (): HolidayDraft | string => {
     if (!range) return 'Pick its day — or its first and last day — on the calendar.'
     const d: HolidayDraft = { kind, name, from: range.from, to: range.to }
-    if (line ? shortTouched : short.trim() !== '') d.short = short
+    if (short !== null && (line || short.trim() !== '')) d.short = short
     return d
   }
   const held = draft()
@@ -346,13 +346,13 @@ export function HolidayForm({ line, year, onClose }: {
   /* G1-1 — ITS BOXES THAT DIFFER FROM HOW IT OPENED (his D3613 Q-B: one control one box — the kind, the name, On grid, the
      dates, however many days they hold; typed and put back, not counted — ui/guard.ts useGuardCount). "Save and add
      another" opens it afresh, so what it opened with then is its new start */
-  const [base, setBase] = useState(() => ({ kind, name, short, range }))
-  useGuardCount('holiday', { boxes: (kind !== base.kind ? 1 : 0) + (name !== base.name ? 1 : 0) + (short !== base.short ? 1 : 0)
+  const [base, setBase] = useState(() => ({ kind, name, short: line?.short ?? '', range }))
+  useGuardCount('holiday', { boxes: (kind !== base.kind ? 1 : 0) + (name !== base.name ? 1 : 0) + ((short ?? base.short) !== base.short ? 1 : 0)
     + (JSON.stringify(range) !== JSON.stringify(base.range) ? 1 : 0) })
   /* THE ONE WAY A CONTROL CHANGES THE FORM. A real change takes the last refusal — and the last "Saved" note — down: they were about what the
      form held then. And it ends a wait: what is saved by itself is only ever what the form held when he pressed Save. A press that changes
      nothing (the kind already lit, the day already picked) is no change, and takes nothing down */
-  const put = (to: Partial<{ kind: Kind; name: string; short: string; range: Range | null }>) => {
+  const put = (to: Partial<{ kind: Kind; name: string; short: string | null; range: Range | null }>) => {
     const was = { kind, name, short, range }, is = { ...was, ...to }
     if (JSON.stringify(is) === JSON.stringify(was)) return
     setKind(is.kind); setName(is.name); setShort(is.short); setRange(is.range)
@@ -363,7 +363,8 @@ export function HolidayForm({ line, year, onClose }: {
      changed; the form shows what that Save said, as it would have at his press */
   const save = (more: boolean) => {
     const d = draft()
-    const before = new Set(typeof d === 'string' ? [] : holidaysIn(d.from.slice(0, 4)).map(h => JSON.stringify(h)))
+    /* where it will stand, asked before it is written: after, the answer is the next free row */
+    const at = typeof d === 'string' || line ? null : holidayWhere(d)
     const r: HolidayResult = typeof d === 'string' ? { ok: false, reason: 'bad', message: d } : line ? holidayChange(line, d) : holidayAdd(d)
     if (!r.ok || typeof d === 'string') { setSaved(null); setTold(r.ok ? 'bad' : r.reason); return }
     setTold('')
@@ -371,10 +372,8 @@ export function HolidayForm({ line, year, onClose }: {
     /* "Save and add another": the kind stays, the calendar is on the month of the day after with nothing picked, the
        name and its short form are cleared */
     const next = addDays(d.to, 1)
-    /* the line this Save made, or made longer (the same word on the day beside it reads as one run), under the name the war gave it */
-    const as = holidaysIn(d.from.slice(0, 4)).find(h => h.kind === kind && h.from <= d.from && h.to >= d.to && !before.has(JSON.stringify(h)))
-    setSaved(as ? { said: `Saved: ${name.trim() || holidayWord(kind)}, ${when(d.from, d.to)}.`, as: { ...as, from: d.from, to: d.to } } : null)
-    setName(''); setShort(''); setShortTouched(false); setRange(null); setAnchor(next); setCalKey(k => k + 1); setTouched(false)
+    setSaved(at ? { said: `Saved: ${name.trim() || holidayWord(kind)}, ${when(d.from, d.to)}.`, at } : null)
+    setName(''); setShort(null); setRange(null); setAnchor(next); setCalKey(k => k + 1); setTouched(false)
     setBase({ kind, name: '', short: '', range: null })
   }
   /* eslint-enable react-doctor/no-adjust-state-on-prop-change */
@@ -449,9 +448,9 @@ export function HolidayForm({ line, year, onClose }: {
           {/* a NEW holiday's box shows the suggestion until he types in it - it follows the name, as the Event sheet's
               does (D652 reading 1; it stayed empty until the calendar job's bug check, 8 Oct 26). Untouched, nothing
               is sent and the store makes the same short form. A line being changed shows what it prints now. */}
-          <input type="text" className="every-date" data-testid="hol-short" maxLength={3} value={line || shortTouched ? short : holidayShortHint(kind, name)} autoComplete="off" autoCapitalize="characters"
+          <input type="text" className="every-date" data-testid="hol-short" maxLength={3} value={short ?? (line ? line.short ?? '' : holidayShortHint(kind, name))} autoComplete="off" autoCapitalize="characters"
             title="What the calendars and the Leave War grid print for it — one to three letters or digits"
-            onChange={e => { setShortTouched(true); put({ short: e.target.value.toUpperCase() }) }} />
+            onChange={e => put({ short: e.target.value.toUpperCase() })} />
         </label>
       </div>
 

@@ -12,7 +12,7 @@ import { resetSched, setDayApproved, signOf } from '../../engine/publish'
 import { stashClear } from '../../engine/weekstash'
 import { UNIT } from '../../engine/unitview'
 import { loadWeek, switchUnit } from '../../state/store'
-import { addEventBand, deleteEvent, getState, holidayAdd, setDayEvent, worldUnit } from '../state/store'
+import { addEventBand, addEventRow, deleteEvent, eventDays, getState, holidayAdd, lwRedo, lwUndo, saveEvent, setDayEvent, worldUnit, type EventPlace } from '../state/store'
 import { dayFacts, publishedDaysOf } from '../sync'
 import { dayEventKind } from '../engine/period'
 import { askLw } from './lwnav'
@@ -433,29 +433,25 @@ describe('the Holidays form says the same', () => {
     press('hol-cancel'); line(THU); expect(formSaid()).toBeNull()
   })
 
-  /* a control tapped again does not move under the finger (2 Sep 26): on a phone the form stands on its foot */
-  const rows = () => { const out: string[] = []; for (let n = el('hol-dates').nextElementSibling; n && !n.classList.contains('every-acts'); n = n.nextElementSibling) out.push(n.className.replace(/hol-saved|every-err/, 'row')); return out }
-  it.each(['ph', 'off'])('%s: "Saved" and a refusal leave their room when the next tap takes them away', kind => {
+  /* (that nothing moves as these come and go is measured in a browser: e2e/leavewar.spec.ts, "every message in sight" and "under Off day") */
+  it.each(['ph', 'off'])('%s: the next tap takes "Saved" and a refusal away', kind => {
     at142()
     newHoliday()
     press(`hol-kind-${kind}`); press(`holcal-day-${WED}`); press('hol-save-more')
     expect(el('hol-saved').textContent).toContain('Wed 15 Jul')
-    const saved = rows()
-    press(`holcal-day-${THU}`); expect([rows(), screen.queryByTestId('hol-saved')]).toEqual([saved, null])
+    press(`holcal-day-${THU}`); expect(screen.queryByTestId('hol-saved')).toBeNull()
     press('hol-save-more'); press('hol-save')
     expect(el('hol-err').textContent).toContain('Pick its day')
-    const refused = rows()
-    press(`holcal-day-${FRI}`); expect([rows(), screen.queryByTestId('hol-err')]).toEqual([refused, null])
+    press(`holcal-day-${FRI}`); expect(screen.queryByTestId('hol-err')).toBeNull()
   })
 
-  it('a refusal takes the line’s own row until the next press, so there is one row and nothing moves', () => {
+  it('a refusal stands until the next press, and nothing is saved', () => {
     at142(WED)
     newHoliday()
     press(`holcal-day-${WED}`); expect(formSaid()).toBe(ONE)
-    const one = rows()
     type('hol-short', '#'); press('hol-save')
-    expect([rows(), formSaid(), !!el('hol-err').textContent, dayFacts(WED).kind]).toEqual([one, null, true, null])
-    press(`holcal-day-${THU}`); expect([rows(), formSaid(), screen.queryByTestId('hol-err')]).toEqual([one, ONE, null])
+    expect([formSaid(), !!el('hol-err').textContent, dayFacts(WED).kind]).toEqual([null, true, null])
+    press(`holcal-day-${THU}`); expect([formSaid(), screen.queryByTestId('hol-err')]).toEqual([ONE, null])
   })
 })
 
@@ -528,4 +524,31 @@ it('no gap before the line has shown; its room stays once it has, above the cale
     press('event-apply'); expect(screen.queryByTestId('event-sheet'), 'the window closed').toBeNull()
     open(FRI); expect(room(), 'a new window').toBe(0)
   } finally { tall.mockRestore() }
+})
+
+/* THE LINE AND SAVE READ ONE DRAFT, and the writer alone says which days it writes (state/store.ts eventDays) */
+it('an Event row taken away by Undo under the open window: Save would refuse, so no day is named; back by Redo, it is', () => {
+  at142(WED)
+  act(() => { addEventRow(); notify() })
+  open(WED, getState().eventRows - 1); press(PH); expect(said()).toBe(ONE)
+  act(() => { lwUndo(); notify() }); expect(said()).toBeNull()
+  press('event-apply'); expect(el('event-problem').textContent).toBe('That Event row is no longer there.')
+  act(() => { lwRedo(); notify() }); expect(said()).toBe(ONE)
+})
+it('at every place, the days named are exactly those a Save there writes, and none where it refuses', () => {
+  at142(WED)
+  act(() => { addEventBand(0, '2026-07-20', '2026-07-22', 'SC'); notify() })
+  const places: EventPlace[] = [
+    { line: 0, date: WED, scope: 'day' }, { line: 0, date: WED, scope: 'merge', from: WED, to: '2026-07-17' }, { line: 0, date: WED, scope: 'merge', from: WED, to: '2026-07-20' },
+    { line: 0, date: WED, scope: 'repeat', from: WED, to: '2026-07-23' }, { line: 0, date: '2026-07-21', scope: 'repeat', from: '2026-07-20', to: '2026-07-22' }, { line: 9, date: WED, scope: 'day' },
+    { line: 0, date: WED, scope: 'repeat', from: WED, to: '2026-07-14' }, { line: 0, date: WED, scope: 'merge', from: '2025-12-30', to: WED }, { line: -1, date: WED, scope: 'day' },
+  ]
+  for (const at of places) {
+    const days = eventDays(at), r = saveEvent({ ...at, text: 'ZZ', kind: null }), p = getState().period
+    expect(r.ok, JSON.stringify(at)).toBe(days !== null)
+    if (!r.ok) continue
+    const wrote = p.days.map(d => d.date).filter(iso => p.days.find(d => d.date === iso)!.events[at.line] === 'ZZ' || p.bands.some(b => b.text === 'ZZ' && b.from <= iso && b.to >= iso))
+    expect(wrote, JSON.stringify(at)).toEqual(days)
+    act(() => { lwUndo(); notify() })
+  }
 })

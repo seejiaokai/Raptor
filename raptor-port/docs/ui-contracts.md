@@ -8790,17 +8790,19 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   **Where the window is already as tall as the screen lets it be** (an iPhone's browser with the calendar up) Save keeps its
   place all the same: the contents are scrolled by what it moved, whatever was pressed; a letter typed scrolls nothing, as
   the box he types in must stay (D1412; pins `ui/eventsheet-keys.test.tsx`) (`ui/keepbelow.ts
-  useKeepBelowStill`, its third argument). His own scroll is never taken back. Pin: `ui/eventsheet-outofdate.test.tsx`.
+  useKeepBelowStill`, its third argument). His own scroll is never taken back. Pin: `ui/eventsheet-outofdate.test.tsx`. The days are the writer's own answer for the place the
+  window holds (`eventDays`, the same plan `saveEvent` runs), so none is named where Save would refuse it: an Event row taken away by Undo, another bar in the way.
 - **The Holidays form's messages stand just above its buttons, always in sight (his D4741; drawn in
   `docs/mock/2026-12-28-holiday-foot/`), and answer for now, not for the last press:** the green line names a day exactly
   when a Save pressed now, or the wait's own Save, puts it out of date; a refusal stands as long as it is true (an Event row
   freed on the grid, or a deleted holiday back by Undo, takes it away and the days are named again); else "Saved: …", until
-  the next change in the form or until that holiday is no longer there as it was saved. The form remembers two things, the reason it was last given and the holiday it
-  last saved, and asks the store the rest at every paint; a press that changes nothing (the kind already lit, the day already
+  the next change in the form or until that holiday is no longer there as it was saved: the very record Save wrote (its leave period, Event row, dates, name, kind and
+  On grid: `holidayWhere`, `holidayStands`), never a line of the Holidays list, which joins neighbours into one. The form remembers two things, the reason it was last
+  given and the record it last saved, and asks the store the rest at every paint; rubbing out On grid's suggested word is a change like any other; a press that changes nothing (the kind already lit, the day already
   picked) takes nothing down. The row (`.hol-room`) sticks to the top of the buttons: only what is said has a ground, so an
   empty row hides no date and takes no press; the window keeps the size it opened at, so neither the dates nor Save move as a
   message comes or goes (it differs from D706 there alone). On a screen under 500px high (a phone held sideways) what is said
-  scrolls inside its own place, or a wait's three messages would cover every box and date (`e2e/leavewar.spec.ts`, "held sideways"). A later leave period starting inside the dates means they can
+  scrolls inside its own place, the refusal first, or a wait's three messages would cover every box and date (`e2e/leavewar.spec.ts`, "held sideways"). A later leave period starting inside the dates means they can
   never be one holiday, so they are refused at once ("The leave period “Exercise” starts on 5 Jan 28, inside those dates. Add
   3–4 Jan and 5–7 Jan as two holidays."), never kept; a wait ends for good when a period makes it impossible, and only a new
   Save starts one again. Pins: `src/ui/holidaystatus.test.tsx`, `src/leavewar/holidays.test.ts`.

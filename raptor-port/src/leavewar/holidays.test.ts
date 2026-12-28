@@ -20,7 +20,7 @@ import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 import { projectPeople } from './state/raptorRoster'
 import {
-  addEventBand, addEventRow, getState, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidaysImport, initStore as lwInitStore, lwHistInit,
+  addEventBand, addEventRow, getState, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayStands, holidayWhere, holidaysImport, initStore as lwInitStore, deleteEvent, saveEvent, lwUndo, lwRedo, lwHistInit,
   setDayEvent, setPeople, setRole,
 } from './state/store'
 import { memoryBackend, type StorageBackend } from './state/storage'
@@ -446,4 +446,18 @@ describe('import (D1501)', () => {
   it('the command gate maps lw.holiday.import to the LeaveWar row, as its siblings', () => {
     expect(COMMAND_OPS['lw.holiday.import']).toMatchObject({ table: T.war, act: 'U' })
   })
+})
+
+describe('the record a Save writes is asked for itself (holidayWhere, holidayStands)', () => {
+  const run = { kind: 'ph' as const, name: 'Rest', from: '2026-07-20', to: '2026-07-21' }, one = { ...run, to: run.from, short: 'RST' }
+  it.each([['a run', run], ['one day', one]])('%s: there once added; gone by Undo, back by Redo; gone deleted, as another kind, name or On grid', (_, h) => {
+    const at = holidayWhere(h)!
+    expect(holidayStands(at), 'not written yet').toBe(false)
+    expect(holidayAdd(h)).toEqual({ ok: true }); expect(holidayStands(at)).toBe(true)
+    lwUndo(); expect(holidayStands(at)).toBe(false); lwRedo(); expect(holidayStands(at)).toBe(true)
+    const again = (to: object) => { saveEvent({ line: at.line!, date: h.from, scope: h.from === h.to ? 'day' : 'merge', from: h.from, to: h.to, text: 'Rest', kind: 'off', short: (h as { short?: string }).short ?? null, ...to }) }
+    for (const to of [{ kind: 'free' }, { text: 'REST' }, { short: 'XYZ' }]) { again(to); expect(holidayStands(at), JSON.stringify(to)).toBe(false); lwUndo(); expect(holidayStands(at)).toBe(true) }
+    deleteEvent(at.line!, h.from); expect(holidayStands(at)).toBe(false)
+  })
+  it('no place where the add would refuse', () => { expect(holidayWhere({ ...run, to: '2026-07-19' })).toBeNull() })
 })

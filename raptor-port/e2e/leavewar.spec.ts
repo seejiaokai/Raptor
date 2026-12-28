@@ -4802,6 +4802,63 @@ test('the Holidays form: every message in sight above the buttons, the dates, Sa
   expect(await page.evaluate(() => { const b = document.querySelector('[data-testid="win-holiday"] .win-body')!; return b.scrollWidth - b.clientWidth }), 'the form slides sideways by').toBe(0)
 })
 
+/* the same under Off day, which names no published day: "Saved: …" and a refusal come and go, and nothing moves (his D2030, D4741) */
+test('the Holidays form under Off day: "Saved" and a refusal come and go, the dates, Save and the window on the same pixel', async ({ page }) => {
+  if (isPhone()) await page.setViewportSize({ width: 402, height: 700 })
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  await press(tid('settings-open')); await press(tid('settings-days'))
+  if (await tid('days-tab-holidays').count()) await press(tid('days-tab-holidays'))
+  await press(tid('hol-add'))
+  for (let i = 0; i < 40 && !(await tid('holcal-day-2026-01-13').count()); i++) await press(tid('holcal-prev'))
+  /* the calendar's own top and Save: a date's cell itself goes as "Save and add another" draws the calendar afresh */
+  const at = () => page.evaluate(() => ['.hol-cal', '[data-testid="hol-save"]', '[data-testid="win-holiday"]'].map(q => document.querySelector(q)!.getBoundingClientRect().top))
+  const moved = async (from: number[]) => (await at()).some((v, k) => Math.abs(v - from[k]!) >= 1)
+  const still = await at()
+  await press(tid('hol-kind-off')); expect(await moved(still), 'the kind').toBe(false)
+  await press(tid('holcal-day-2026-01-13')); expect(await moved(still), 'a date').toBe(false)
+  await press(tid('hol-save-more'))
+  await expect(tid('hol-saved')).toBeVisible(); expect(await moved(still), '"Saved" said').toBe(false)
+  await press(tid('holcal-day-2026-01-20'))
+  await expect(tid('hol-saved')).toHaveCount(0); expect(await moved(still), '"Saved" gone').toBe(false)
+  await press(tid('hol-save-more')); await press(tid('hol-save'))
+  await expect(tid('hol-err')).toBeVisible(); expect(await moved(still), 'a refusal').toBe(false)
+  await press(tid('holcal-day-2026-01-27'))
+  await expect(tid('hol-err')).toHaveCount(0); expect(await moved(still), 'the refusal gone').toBe(false)
+})
+
+/* THE LEAVE WAR'S EVENT WINDOW, THE OTHER DOOR (his D4742): no gap before the line has shown; from then on its room is kept, so the date and Save under the finger hold
+   their pixel as it comes and goes, on a phone's short screen too, where the window is as tall as it can be */
+test('the event window: no gap before a published day is named, and the dates and Save on the same pixel as the line comes and goes', async ({ page }) => {
+  if (isPhone()) await page.setViewportSize({ width: 402, height: 700 })
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  /* Tue 13 Jan 26 published */
+  await page.evaluate(() => { const w = window as any; w.loadWeek('12/01/2026'); Object.assign(w.signOf(1), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(1, true) })
+  await press(tid('event-0-2026-01-14')); await press(tid('event-quick-0')); await press(tid('event-scope-range'))
+  await expect(tid('event-day-2026-01-14')).toBeVisible()
+  const line = () => tid('event-outofdate').evaluate(e => [e.textContent, Math.round(e.getBoundingClientRect().height)] as [string, number])
+  expect(await line(), 'nothing named, and no gap for it').toEqual(['', 0])
+  const at = () => page.evaluate(() => ['event-day-2026-01-20', 'event-apply'].map(id => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().top))
+  const moved = async (from: number[]) => (await at()).some((v, k) => Math.abs(v - from[k]!) >= 1)
+  const still = await at()
+  await press(tid('event-day-2026-01-13'))
+  const [said, tall] = await line()
+  expect(said).toBe('Tue 13 Jan is already published. Publish it again so the crew earn OIL.')
+  expect(await moved(still), 'the line come').toBe(false)
+  await press(tid('event-day-2026-01-20')); await press(tid('event-day-2026-01-21'))
+  expect(await moved(still), 'more dates').toBe(false)
+  /* the presets are out of sight by now on the short screen: swiped back to them first, as he would */
+  await tid('event-quick-1').scrollIntoViewIfNeeded()
+  const back = await at()
+  await press(tid('event-quick-1'))
+  expect([await line(), await moved(back)], 'an Off day: the line gone, its room kept').toEqual([['', tall], false])
+})
+
 /* THE SAME FORM ON A PHONE HELD SIDEWAYS (28 Dec 26): the three messages and the buttons were taller than the form, so Kind, Name and every date lay under them,
    whatever he swiped, and Save's foot was cut off. On a screen that low what is said takes part of the form and scrolls inside itself */
 test('the Holidays form on a phone held sideways: a holiday kept waiting leaves every box and date within reach, and Save whole', async ({ page }) => {

@@ -39,7 +39,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   bandAt,
-  bandOverlaps,
   classifyEvent,
   dayEventKind,
   dayEventShort,
@@ -55,11 +54,13 @@ import {
 import {
   addEventType,
   deleteEvent,
+  eventDays,
   getState,
   removeEventType,
   resetEventTypes,
   saveEvent,
   updateEventType,
+  type EventPlace,
 } from '../state/store'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet, SheetX } from './Sheet'
@@ -324,16 +325,18 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      event takes it); no name yet, nothing would be saved — and the days Save would write: this day, or the dates picked,
      less those a repeat skips (another merged bar on this line; one merged over it is refused, so nothing). Its own squadron's days alone (D2195 —
      holidayOutOfDate). A line, never a question: Save is not held by it. */
-  const daysSaved = scope === 'day' ? { from: date, to: date } : range
   const savesHoliday = !!textNow && (kindSaved ?? classifyEvent(defs, textNow)) === 'off'
-  const others = period.bands.filter(b => b !== band)
-  /* (saveEvent's own two tests, and `apply`'s own for a new event from the list, which needs a line free on every date. A box to put right — a short
-     form that is none — does not silence the line: the same Save goes through a moment later on the same days) */
-  const skipped = (iso: string) => !fresh && scope === 'range' && mode === 'repeat' && !!bandAt(others, line, iso)
-  const refused = !!range && (fresh ? freeEventLine(period, eventRows, range.from, range.to) < 0
-    : scope === 'range' && mode === 'merge' && bandOverlaps(others, line, range.from, range.to))
-  const outOfDate = savesHoliday && daysSaved && !refused
-    ? outOfDateSaid(holidayOutOfDate(daysSaved.from, daysSaved.to).map(x => ({ ...x, days: x.days.filter(iso => !skipped(iso)) }))) : ''
+  /* WHERE IT IS TO STAND, one draft for the line and for Save alike: a new event from the list takes the first row free across its dates (engine/holidays.ts
+     freeEventLine — the Holidays list's own finder), and one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet */
+  const place = (): EventPlace | null => {
+    if ((fresh || scope !== 'day') && !range) return null
+    const oneDay = fresh && range!.from === range!.to
+    return { line: fresh ? freeEventLine(period, eventRows, range!.from, range!.to) : line, date: fresh ? range!.from : date, scope: scope === 'day' || oneDay ? 'day' : mode, from: range?.from, to: range?.to }
+  }
+  /* the days are the writer's own answer (`eventDays`): none where it would refuse the place. A box to put right — a short form that is none — does not silence
+     the line: the same Save goes through a moment later on the same days */
+  const days = savesHoliday ? eventDays(place()) : null
+  const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => days.includes(iso)) }))) : ''
 
   /* SAVE KEEPS ITS PLACE. The window stands on its foot and grows upward until it is as tall as the screen lets it be (an iPhone's browser: about
      690px with the calendar up); from there whatever comes above Save — the calendar, the published days' line, a preset's words, a refusal, the
@@ -365,18 +368,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     const short = gridTyped ? grid : sameText ? orig!.short : null
     if (fresh && !range) return setProblem('Pick its day — or its first and last day — on the calendar.')
     if (scope !== 'day' && !range) return setProblem('Pick the dates first.')
-    /* A NEW EVENT FROM THE LIST: its row is the first one free across its dates (engine/holidays.ts freeEventLine — the
-       Holidays list's own finder), and one day picked saves as that day, a run as the merge or repeat chosen */
-    const at = fresh ? freeEventLine(period, eventRows, range!.from, range!.to) : line
-    if (at < 0) return setProblem('Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.')
-    const oneDay = fresh && range!.from === range!.to
-    const r = saveEvent({
-      line: at, date: fresh ? range!.from : date,
-      scope: scope === 'day' || oneDay ? 'day' : mode,
-      from: range?.from, to: range?.to,
-      text: textNow, kind: kindSaved, short,
-    })
-    if (r.ok) { if (fresh) onSaved?.(at, range!.from); return onClose() }
+    const at = place()
+    if (!at) return setProblem('Pick the dates first.')
+    if (at.line < 0) return setProblem('Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.')
+    const r = saveEvent({ ...at, text: textNow, kind: kindSaved, short })
+    if (r.ok) { if (fresh) onSaved?.(at.line, range!.from); return onClose() }
     setProblem(r.message)
   }
 

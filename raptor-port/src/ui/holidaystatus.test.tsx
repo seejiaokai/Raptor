@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { resetSched, setDayApproved, signOf } from '../engine/publish'
 import { stashClear } from '../engine/weekstash'
-import { createWar, getState, holidayAdd, lwRedo, lwUndo } from '../leavewar/state/store'
+import { createWar, deleteEvent, getState, holidayAdd, lwRedo, lwUndo, saveEvent } from '../leavewar/state/store'
 import { dayFacts } from '../leavewar/sync'
 import { Topbar } from '../leavewar/ui/Chrome'
 import { Matrix } from '../leavewar/ui/Matrix'
@@ -143,6 +143,12 @@ describe('Kept for want of a period: only a real change ends the wait, and an en
   const type = (id: string, value: string) => fireEvent.change(el(id), { target: { value } })
   const undoWar = () => act(() => { lwUndo(); notify() })
   beforeEach(() => { published('03/01/2028'); setPage('viewsched'); render(<DaysWindow />); form(jan(3)) })
+  it('On grid’s suggested word rubbed out ends it: nothing is saved by itself later', () => {
+    pick(jan(4)); press('hol-save'); expect(q('hol-waiting')).not.toBeNull()
+    fireEvent.change(el('hol-short'), { target: { value: '' } }); expect(q('hol-waiting')).toBeNull()
+    act(() => { createWar('JAN - DEC 28', '2028-01-01', '2028-12-31'); notify() })
+    expect(dayFacts(jan(4)).kind).not.toBe('ph'); expect(q('win-holiday')).not.toBeNull()
+  })
 
   it('the lit kind and the same day pressed again: still kept, and saved once when its year is made', () => {
     pick(jan(4)); press('hol-save')
@@ -212,6 +218,30 @@ describe('"Saved: …" after "Save and add another"', () => {
     add('Two'); expect(saved()).toBe('Saved: Two, Fri 17 Jul.')
     act(() => { lwUndo(); notify() }); expect(saved()).toBeNull()
     act(() => { lwRedo(); notify() }); expect(saved()).toBe('Saved: Two, Fri 17 Jul.')
+  })
+  /* the record itself is asked for, never the list, where a twin, a longer bar or a neighbour's name answered for it */
+  it('saved twice on one day: the second gone, by Undo, by its delete or as an Off day, takes it down though its twin stands', () => {
+    add('Two'); add('Two'); expect(saved()).toBe('Saved: Two, Fri 17 Jul.')
+    act(() => { lwUndo(); notify() }); expect(saved()).toBeNull()
+    act(() => { lwRedo(); notify() }); expect(saved()).toBe('Saved: Two, Fri 17 Jul.')
+    act(() => { deleteEvent(1, FRI); notify() }); expect(saved()).toBeNull()
+    act(() => { lwUndo(); notify() }); expect(saved()).toBe('Saved: Two, Fri 17 Jul.')
+    act(() => { saveEvent({ line: 1, date: FRI, scope: 'day', text: 'Two', kind: 'free' }); notify() }); expect(saved()).toBeNull()
+  })
+  it('a run saved so, then made longer on the grid: the dates it names are not the holiday any more', () => {
+    fireEvent.change(el('hol-name'), { target: { value: 'Three' } }); pick('2026-07-15', '2026-07-16'); press('hol-save-more')
+    expect(saved()).toBe('Saved: Three, Wed 15 – Thu 16 Jul.')
+    act(() => { saveEvent({ line: 0, date: '2026-07-15', scope: 'merge', from: '2026-07-15', to: FRI, text: 'Three', kind: 'off' }); notify() }); expect(saved()).toBeNull()
+    act(() => { lwUndo(); notify() }); expect(saved()).toBe('Saved: Three, Wed 15 – Thu 16 Jul.')
+  })
+  it('the same word in other letters on the day before, deleted, takes nothing down', () => {
+    act(() => { holidayAdd({ kind: 'ph', name: 'Founders', from: '2026-07-16', to: '2026-07-16' }) })
+    add('FOUNDERS'); expect(saved()).toBe('Saved: FOUNDERS, Fri 17 Jul.')
+    act(() => { deleteEvent(0, '2026-07-16'); notify() }); expect(saved()).toBe('Saved: FOUNDERS, Fri 17 Jul.')
+  })
+  it('On grid’s suggested word rubbed out is a change in the form like any other', () => {
+    add('Two'); fireEvent.change(el('hol-short'), { target: { value: '' } })
+    expect(saved()).toBeNull(); expect((el('hol-short') as HTMLInputElement).value).toBe('')
   })
   it('goes when it is deleted on the grid', () => {
     add(''); expect(saved()).toBe('Saved: PH, Fri 17 Jul.')
