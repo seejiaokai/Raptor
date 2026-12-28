@@ -24,8 +24,9 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   but unscoped rule files, working guides, hooks, settings, skills, agents, `.claude/launch.json`, anything under
   `.github/`, `AGENTS.md` and `raptor-port/CLAUDE.md` cannot (D1407, D4623, D3603, D3608, D1980, D4230).
 - **Before every merge into `main`** — on his word, a notes-only one, an "auto merge live" run — **open the steps and
-  follow the four there:** take the merge lock, check the branch is level with `main`, `gh pr merge <PR> --merge`
-  (never `--auto`), release the lock (D1746).
+  follow the four there:** take the merge lock, check that `main`'s newest check of the app has not failed, timed out or been
+  cancelled (one still running is fine; only a merge that mends it or puts the old version back goes onto a failed one;
+  D4638, the agent's reading) and that the branch is level with `main`, `gh pr merge <PR> --merge` (never `--auto`), release the lock (D1746).
 - Parallel chats never clash in anything and two never merge at once: each merges on his word, or by itself where the
   notes rule allows, one at a time; the later one brings `main` in first and renumbers its own clashing rulings; each
   keeps its own branch, ports and rulings range (D78, D228, D1746, D3994, D4000, D4020, D4021, D4032, D4186, D4430). How many chats work at once is his to decide —
@@ -58,13 +59,14 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - The job's closing records are pushed before his look is asked for, written to be true once it is live. On his "merge
   live", merge at once if the run on the last pushed commit is green and the branch is level with `main`; nothing is
   pushed between his word and the merge, except bringing `main` in when the branch is behind it (D1742, D78, D1746).
-- Then carry it the whole way without checking in — **open the steps for how to read each:** `main`'s own run green →
-  the GitHub link rebuilt from the merge → a READY Vercel Production deployment holding the merge → one notification,
-  with the GitHub link. A green check or a merged pull request is not done (D143). A live build Vercel's daily limit
-  refuses (its own message says so; any other failure is chased) is not waited for: done once the GitHub link shows the
-  merge (the agent's reading), the report saying Vercel is behind; the chat brings it up to date once its limit allows,
-  by the way [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile — no Promote asked of
-  him (D2906, D3353, D3356, D3367).
+- Then carry it the whole way without checking in — **open the steps for how to read each:** the GitHub link shows the merge,
+  within minutes where its files are proven to be exactly those that passed less than a day ago, else once `main`'s own run is
+  green (D4638) → a READY Vercel Production deployment holding the merge, or its daily limit's refusal (its own message says so;
+  any other failure is chased) → one notification, with the GitHub link, saying so if the repeat check is still running → done once
+  `main`'s own run is green (the agent's reading). **If that run fails after the link showed the merge, tell him at once and open the
+  steps** (D4638). A green check or a merged pull request alone is not done (D143). A build the limit refused is not waited for: the
+  report says Vercel is behind; the chat brings it up to date once its limit allows, by the way [VERCEL-CATCH-UP] sets — open until
+  built, nothing pushed to `main` for it meanwhile — no Promote asked of him (D2906, D3353, D3356, D3367).
 - A merge whose every changed file Vercel counts as a note — the notes-only list, and anything under
   `raptor-port/docs/`, a working guide there included (`raptor-port/scripts/vercel-ignore.mjs`) — normally starts no
   build: `main`'s own run green as above, then confirm the skip (`raptor-port/docs/gates-and-deploy.md`, "A notes-only
@@ -79,11 +81,11 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - His "auto merge live" for a run covers all it produces, its records pull request too (D1093).
 - Every stop that waits on him — the work done, a question, an answer, a look or any other input — gets one
   `PushNotification`, whether or not he seems to be watching: one line, plainly, never for progress, never twice for
-  the same work (D1097).
+  the same work (D1097); a repeat check that fails after the link showed the merge gets its own, at once, on an unattended run too (D4638, the agent's reading).
 - An unattended run does not stop or notify for a question: it parks it in the run's one list and carries on; preview
-  links and questions go in the closing report; one notification, when the run ends or nothing authorised can continue
-  (D596).
-- Come back sooner only for a red check you cannot fix, a genuine question, or a merge he told you to hold. Waiting is
+  links and questions go in the closing report; one notification (a failed repeat aside, D4638), when the run ends or
+  nothing authorised can continue (D596).
+- Come back sooner only for a failed repeat the link already shows (D4638), a red check you cannot fix, a genuine question, or a merge he told you to hold. Waiting is
   not a reason — schedule a check-in, never report "still building"; a run is read once, near its measured end, never polled; a helper waits as D4550 says (D3357, D4550).
 - His look on his phone is on the GitHub links, a job's preview then the main link; Vercel sits behind his sign-in,
   never given to the agent (D143, D2906, D3353, D3356, D3367).
