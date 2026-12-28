@@ -4795,6 +4795,11 @@ test('the Holidays form: every message in sight above the buttons, the dates, Sa
   const end = await at()
   await press(tid('holcal-day-2028-01-12'))
   expect([await said(), await moved(end)], '4 to 12 Jan now: the wait is over, the 4th still named, the dates where they were').toEqual([[['hol-outdate', true]], false])
+  /* a name of 40 letters with no space in it is broken inside the form, which never slides sideways for it */
+  await tid('hol-name').fill('W'.repeat(40))
+  await press(tid('holcal-prev')); await press(tid('holcal-day-2027-12-20')); await press(tid('hol-save-more'))
+  await expect(tid('hol-saved')).toContainText('Mon 20 Dec')
+  expect(await page.evaluate(() => { const b = document.querySelector('[data-testid="win-holiday"] .win-body')!; return b.scrollWidth - b.clientWidth }), 'the form slides sideways by').toBe(0)
 })
 
 /* THE SAME FORM ON A PHONE HELD SIDEWAYS (28 Dec 26): the three messages and the buttons were taller than the form, so Kind, Name and every date lay under them,

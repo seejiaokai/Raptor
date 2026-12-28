@@ -159,7 +159,7 @@
 .holwin .hol-gap{height:calc(var(--room,52px) - var(--said,0px))}
 .holwin .hol-foot{position:sticky;bottom:0;z-index:1;background:var(--panel)}
 .holwin .hol-room:not(:empty){border-top:1px solid var(--edge);padding-top:9px}
-.holwin .hol-room > *{margin:0}
+.holwin .hol-room > *{margin:0;overflow-wrap:anywhere}
 .holwin .hol-room > * + *{margin-top:8px}
 /* A PHONE HELD SIDEWAYS: a holiday kept waiting said more than the whole form is tall, so no box and no date could be reached. There what is said takes part of the
    form and scrolls inside itself, its first lines in sight (e2e/leavewar.spec.ts, "held sideways") */
