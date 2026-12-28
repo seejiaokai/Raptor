@@ -10,7 +10,7 @@
    - Who can plan it is read by the last-admin rule's own questions (lastadmin.ts plannersOn), never a second reading here.
    Reads only; nothing is stored. */
 import { PEOPLE } from '../engine/people'
-import { ACCOUNTS_LIST, accountById, levelIn, mayGivePlanNow } from './accounts'
+import { ACCOUNTS_LIST, accountById, mayGivePlanNow } from './accounts'
 import { canSignIn } from './lastadmin'
 import { inSquadronOrder } from './perms'
 import { plannersIn, todayIso, unitById, unitRows, units } from './units'
@@ -26,7 +26,8 @@ export type PlansWas = ReadonlyMap<string, readonly string[]>
 export const plansNow = (): PlansWas => new Map(units().map(u => [u.id, planners(u.id)]))
 
 /* one of its planners made a master admin keeps full access of it, and has lost it nothing (D4720's choice) */
-const masterNow = (id: string): boolean => { const a = accountById(id); return !!a && a.master === true && canSignIn(a, person) }
+const signsIn = (id: string): boolean => { const a = accountById(id); return !!a && canSignIn(a, person) }
+const masterNow = (id: string): boolean => signsIn(id) && accountById(id)!.master === true
 
 /** the squadrons somebody could plan at `was` and nobody but a master admin can now, his own first then by number: one that
  *  stands no more is not one, nor one whose planner has been made a master admin */
@@ -37,10 +38,10 @@ export function planLost(was: PlansWas): string[] {
 /** THE PLANS A STEP'S UNDO WOULD HAVE BROUGHT BACK AND DID NOT (the code read of 28 Dec 26): `rows`, the Plans among what
  *  the step holds; the squadrons of those that stand no more, where nobody but a master admin can plan them now. "Made a
  *  member" undone by an admin who may not give that Plan puts the role back alone (D2626), and he reads why it is not all
- *  mended. A Plan that did come back is none of them, though its holder's sign-in be suspended still: the step left nothing
- *  out (Astra's read of the fixes). One whose holder is a master admin now has lost nothing, as above */
+ *  mended. Not where its holder cannot sign in now: the step cost that squadron nothing, whether the Plan came back or not
+ *  (D4720 speaks where somebody else could plan it before; the reads of the fixes, 29 Dec 26). Nor where he is a master admin now, as above */
 export const planNotBack = (rows: readonly { unit: string; account: string }[]): string[] =>
-  inSquadronOrder([...new Set(rows.filter(r => unitById(r.unit) && levelIn(r.account, r.unit, todayIso()) !== 'admin' && !planners(r.unit).length && !masterNow(r.account)).map(r => r.unit))])
+  inSquadronOrder([...new Set(rows.filter(r => unitById(r.unit) && !planners(r.unit).length && signsIn(r.account) && !masterNow(r.account)).map(r => r.unit))])
 
 const numOf = (unit: string): string => String(unitById(unit)?.num ?? unit)
 /** "150", "150 and 151", "150, 151 and 152" — every one named (his D2336) */
