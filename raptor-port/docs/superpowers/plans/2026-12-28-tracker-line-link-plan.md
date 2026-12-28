@@ -5,7 +5,7 @@ risk (saved data). Part A is built first. Part B waits for his look at its pictu
 
 **REDESIGNED 28 Dec 26 by a fresh Fable (D4340, D4597), its whole report `D:/raptor-work/629/readers/redesign-fable-report.md`. NOT TO BE BUILT until
 this version is read again (Astra, then a fresh Opus, blind to each other) and the plan check has cleared it.** §2 to §5 are the redesign, word for word;
-§6 to §8 are what it had to meet; §9 holds each find against it; §10 what could still go wrong; §11 the host's notes on it. The version it
+A10 set to his answers of 28 Dec 26 by chat 630 (D4672); §6 to §8 are what it had to meet; §9 holds each find against it; §10 what could still go wrong; §11 the host's notes on it. The version it
 replaces is in git (`3eae201190`).
 
 ## 1. What is wrong (pressed, and in a failing test)
@@ -146,19 +146,31 @@ Marks sweep, event list and layout are one gesture, one saved group. The key is 
 - `savedLayoutFor(sylId, events)` (async; keep the exported name `layoutSnapshotFor` for it): `eff = effectiveLayout(stored record of that chart, sylId)`; each event's place `eff[id] || map[id] || auto[id] || 60,60` (map and auto as today); the six keys cloned from `eff`. Never reads `layout`. Used by `collectCharts` (Export) only.
 - `draftLayoutCopy()` (sync): each event of `SYL` at `layout[id] || map[id] || auto[id] || 60,60` (map = `defaultLayoutOf(curSylId()) || bestDefaultLayout(evs)`, auto = `computeFlow(copy).pos`, computed here, not read from `BORROW` / `AUTO`); the six keys cloned from the draft after `saveEdgeMeta()`. Never reads the store. Used by `dupSyl` and the load's repair. `snapshotLayout` is deleted.
 
-### A10. ↺ Reset layout — `resetLayoutClick`
-`cancelGestures()` first; the question and its words as today; then `editChart(resetDraft)`. It is now a chart edit: it lights ✓ Save changes and stores nothing until that press; its Undo is a chart step.
-`resetDraft()`, one function, two switches (his to decide, part 4; the default below is today's look and needs no new word):
+### A10. ↺ Reset layout — `resetLayoutClick` (his D4672, 28 Dec 26: 1A, 2A)
+On any chart the events go back to the map's places and the prerequisites the deleted lines had made stay, as plain arrows; on a chart the app ships the app's own drawn lines go back as the app drew them and only the lines a person drew are deleted; on a copy, or a chart he made, every drawn line goes.
+`cancelGestures()` first; the question, in its new words (below); then `editChart(resetDraft)`. It is now a chart edit: it lights ✓ Save changes and stores nothing until that press; its Undo is a chart step.
 ```
-const dl = defaultLayoutOf(curSylId()); saveEdgeMeta();
-layout = { __edgeMeta: layout.__edgeMeta, __merges: layout.__merges, __unmerges: layout.__unmerges,   // arrows' bends and merges stay, as today
-           __font: dl && dl.__font ? structuredClone(dl.__font) : {},                                // the chart's own letter sizes
-           __lines: RESET_APP_LINES_BACK && dl ? structuredClone(dl.__lines || []) : [],
-           __derived: [] };                                                                           // every prerequisite stays, as a plain one
-if (RESET_OWN_LINKS_GO) remove from the list each old __derived pair that is not in dl.__derived;
-loadEdgeMeta();
+const dl = defaultLayoutOf(curSylId()); saveEdgeMeta();          // dl is null on a copy or a chart he made
+const his = layout, ofLines = mk => mk.split('|').some(isLineKey);
+layout = { __edgeMeta: his.__edgeMeta,                            // the arrows he bent keep their bends, as today (no shipped bend belongs to a line)
+           __merges:   [...his.__merges.filter(m => !ofLines(m)),   ...shipped __merges that name a line],
+           __unmerges: [...his.__unmerges.filter(m => !ofLines(m)), ...shipped __unmerges that name a line],
+           __font:     dl's __font cloned, or {},                 // the chart's own letter sizes
+           __lines:    dl's __lines cloned, or [],
+           __derived:  [] };
 ```
-Default: both switches off. `__lines: []` and `__derived: []` are both explicit, so the saved Reset is read back as it showed (S1, find 7). With `RESET_APP_LINES_BACK`: `__derived` starts as the shipped list cut to the pairs still in the event list, and a shipped line whose pair would loop is dropped rather than the Reset refused.
+then, only where `dl`, in this order:
+1. **An end on something no longer on the chart comes loose** (the ball deleted, or the arrow's prerequisite taken out): N1's own rule, run here first.
+2. **A joined drawing that now says nothing** (`lineComponents()`: no source or no destination left, though it had both as shipped) is left out whole, so no stray stub comes back.
+3. **A joined drawing that would close a loop is left out whole:** drawing by drawing in the shipped order, each implied pair not in the list is tried with `wouldCycle` against the list and the pairs already taken; one that loops leaves its whole drawing out. So the Reset is never refused, and `settleChart` cannot answer `loop` for it.
+4. **`__derived`** = the shipped list, cut to the pairs that are in the event list AND implied by the lines that came back. (Cut to both: N3 takes away the prerequisite of an entry no line implies, and a Reset takes none.)
+`loadEdgeMeta()` last. The keeper (A3) then adds what the lines that came back say and the list lacks: an app line he had deleted returns with its prerequisite (N4), as he was told. A prerequisite his own line had made is in no `__derived`, so it stands as a plain one.
+All six keys are written, empty or not, so the saved Reset is read back as it showed (S1, find 7).
+**Its question, in new words on a chart the app ships** (written by Opus, adjusted by a fresh Opus, 28 Dec 26; built only once he has seen the picture, D1625). The first line and the blank line stay as today: "Reset this syllabus back to the course-map layout?" Then:
+- no line added: "This puts every box back where the map has it. The chart’s own lines come back as they were first drawn."
+- one: "This puts every box back where the map has it AND deletes the 1 line added to this chart. Any prerequisites it created stay. The chart’s own lines come back as they were first drawn."
+- more: "This puts every box back where the map has it AND deletes the 3 lines added to this chart. Any prerequisites they created stay. The chart’s own lines come back as they were first drawn."
+"Added" is counted by id: a drawn line whose id is in no shipped line of that chart. On a copy or a chart someone made both of today's questions stay word for word.
 
 ### A11. "Revert edits only" — `delSyl`, the `alt` branch
 Inside the sweep's own gesture, beside the event list: `rec` = the stored layout record; keep only the places of events in the shipped list; every `__` key and every other place goes; an empty result removes the record. So the shipped lines, made-list, bends and letter sizes come back by absence, his moved balls stay, and a place of an event the revert removes goes with it (find 11). Reads the store, never the draft. Words unchanged.
@@ -185,7 +197,8 @@ Inside the sweep's own gesture, beside the event list: `rec` = the stored layout
 ### A14. What the design deletes
 `saveLayout`; `loadLineDefaults`; `loadEdgeMeta`'s shipped fallback; `snapshotLayout` and the three-way mix in `layoutSnapshotFor`; `deriveLineLinks`; `deleteEvents`' clean-up block; `applyHistData`'s write; `lastPush`, `chartStepIsNoop`, `dropRefusedStep`; `firstFinger.save`; the `.linehandle`'s cancel bookkeeping and the `.lvert` / `.lend` own put-backs; `pushUndo` (every caller goes through `editChart`).
 
-### A15. What a person newly meets (no new box, word or button except the loop hint)
+### A15. What a person newly meets (no new box or button; new words in Reset's question and the loop hint only)
+- ↺ Reset on a chart the app ships brings the app's own lines back at once and takes only the lines a person drew (D4672), and its question says so in new words.
 - After ↺ Reset: ✓ Save changes lights, and every leaving question he already knows now asks (another chart or course, Export, Duplicate, Import, Logout, a pick, the view switch, closing the page). A saved Reset on a shipped chart is final.
 - After the Undo of a ball's move: ✓ Save changes no longer lights (today `applyHistData` lights it for nothing).
 - A prerequisite taken out in the event's window or in Edit events takes its drawn line with it, or leaves that line's end loose where the drawing carries other links.
@@ -209,7 +222,7 @@ The window's words are untouched. Astra's 12 (both boxes ticked, one syllabus un
 **Tests whose expectation turns round (D4503).** Each is allowed by the owner's 9 Sep 26 rule in `docs/ui-contracts.md`, "The STORE is the record" (a structure edit waits for ✓ Save changes and is then written to the store), and his word of 28 Dec 26, "yes, fix those two faults".
 | Test | Expected | Expects now |
 |---|---|---|
-| `scripts/tracker/smoke.mjs`, "Reset layout really does clear the lines" / "Undo brings the lines back" | the STORED lines 0 right after Reset, back in the store after Undo | gone ON SCREEN at once, back on screen after Undo; then Reset again and ✓ Save changes: the stored lines 0 (order: Reset, Undo, Reset, Save, since Save empties Undo) |
+| `scripts/tracker/smoke.mjs`, "Reset layout really does clear the lines" / "Undo brings the lines back" | the STORED lines 0 right after Reset, back in the store after Undo | the chart there is one the app ships (A/G - A/A 2026), so by D4672 its 69 lines stay: a line is drawn first (70), Reset leaves the app's 69 ON SCREEN with the drawn one gone, Undo brings the 70 back; then Reset again and ✓ Save changes: 69 stored (order: Reset, Undo, Reset, Save, since Save empties Undo) |
 | `trk-restore.test.ts`, "a chart edit (the ball font) taken back: its layout row, one group, one batch" | the Undo of a font change writes the layout row, one group, `tracker.undo` | the Undo of a font change writes nothing (no group); "one group, one batch, its layout row, `tracker.undo`" is held by a ball's move undone |
 | `undo-grey-words.test.tsx`, "a chart put back to its first layout counts as a change like any mark" (asserts a step and nothing unsaved after Reset) | Reset leaves a step and nothing unsaved | Reset leaves something unsaved; the case keeps its point with a ball moved (a step, nothing unsaved) |
 | `undo-grey-words.test.tsx`, "its chart changed, and that undone on the Tracker…: 151 goes" | Reset on 151 stores at once, so 142's Undo sends him to 151 | the same with a ball moved; with Reset the pick would now ask about unsaved edits |
@@ -227,11 +240,14 @@ The third `undo-grey-words` Reset case ("nothing left on its chart, then a chart
 5. A ball's drag ended by a redraw is stored where it was dropped.
 6. A move finished while a first finger is still counted, then taken back by a second finger: nothing stored, the chart as before.
 7. Reset, Save, Export all, the store emptied, Import: the chart is what the Reset showed (each shipped chart).
+7a. D4672, on each of the four shipped charts: an app line deleted, one bent out of shape, one of his own drawn, a ball moved, Reset: every line, merge of a line and place is the app's, his line is gone, its prerequisite stands, and the deleted app line's prerequisite is back.
+7b. D4672, Reset after an event of a joined app drawing was deleted, after a prerequisite was taken out in the event's window, and after a prerequisite was added that the app's own line would turn into a loop: no prerequisite standing before the Reset is lost, no stub or looping line comes back, and the rest of the app's lines are there.
+7c. D4672, on a copy of 2026: Reset takes all 82 lines and no prerequisite.
 8. The loop refusal at each of its three places (Line, a line's end dropped, Arrow on a drawn line), with its hint, the chart unchanged.
 Break tests: each of A1, A3 (N2, N3, N4 apart), A5, A6, A7's clean check and its `saveFlight`, A8, A9, A10's two explicit keys, A11 and A12 taken out, its case fails.
 
 ## 5. Order
-1. Now, beside the build: the Reset question (part 4) and the loop hint's picture to him (D1625). The build does not wait on the Reset answer: the default is today's look.
+1. Now, beside the build: a picture each to him (D1625) of Reset's new question, the loop hint at its three places, and the line that goes with its prerequisite. What Reset does is answered (D4672).
 2. Part A in one change: A1 and A2 first (no behaviour change), then A3 to A8 together (the moment the editors stop writing, ✓ Save must write), then A9 to A12; the turned tests and the added ones; the contract's words in `ui-contracts.md` (what waits: every structure edit, ↺ Reset among them, and the Undo of one; what does not: a moved ball and the Undo of its move), written by Opus and read by a fresh Opus; a line in `data-schema.md` that a layout record holds all six keys once ✓ Save has written it and only places before.
 3. Part B in the same pull request, before the walk (its drawing is approved; Astra's 13).
 4. Pull request → scenarios by Astra and a fresh Opus → the walk (two Opus walkers: saved data) → two Astra reads and one Opus → fixes → his look.
@@ -309,7 +325,7 @@ left unsaved, saved, and undone then saved; the whole chart compared), `trk-char
 | Astra 6 / S2, a copy after a Reset | A9: `draftLayoutCopy` never reads the store |
 | Astra 6, a file after an unsaved Reset | A9: `savedLayoutFor` never reads the draft |
 | Astra 7 / S1, Reset loses the made-list; old bends put back | A10 (both lists explicit; bends and merges stay on purpose, said) and A1 (present means as written) |
-| Astra 7, which prerequisites Reset keeps | his to decide, part 4; A10's two switches |
+| Astra 7, which prerequisites Reset keeps | D4672: all of them; A10 |
 | Astra 8, what follows a refused save | `LEAVE man-moved`. Not designed. Not made worse: every write still sits in one gesture |
 | Astra 9, a stored layout nobody made | A7's `clean` check; A5 stores places only; A6's chart Undo stores nothing |
 | Astra 10 / U4, the Export window's count | §3 `copyListForCount` |
@@ -322,7 +338,7 @@ left unsaved, saved, and undone then saved; the whole chart compared), `trk-char
 | S5, a refusal after a Reset | A8 (the draft kept by reference) and A5 |
 | S5, `dropRefusedStep`'s exact-text match | deleted: the move owns its step |
 | S5, an arriving record | `LEAVE others-change`; A8's last line only |
-| S9, Reset keeps prerequisites, pinned | A10 default; `trk-chart-halves` "the Reset itself takes no prerequisite" |
+| S9, Reset keeps prerequisites, pinned | A10, D4672; `trk-chart-halves` "the Reset itself takes no prerequisite" |
 | U3 / D464, he is told first | A15, §5 step 5 |
 | §8's extra, the blue line left after Done | A12, `selLine = null` |
 
@@ -342,7 +358,10 @@ A fourth, smaller: the `clean` check and the "moved on" check compare text. A fa
   chart is opened again (`linePts`, not cured here: to file).
 - **To settle in the plan's next read:** does anything count the Tracker's Undo commands, now that a chart edit's Undo runs none
   (`state/undo-wire.ts` `trackerWork`, `undo-bridge.js`)? Do the smoke suite or a wider test lean on the Undo of a move lighting ✓ Save changes?
-- **His to decide:** what ↺ Reset layout does (§2 A10's two switches), the page in `raptor-port/docs/mock/2026-12-28-tracker-reset/`; and A15's other
-  lines, shown to him before they are built (D1625).
+- **Decided, 28 Dec 26:** what ↺ Reset layout does (1A, 2A, D4672; the page he answered: `raptor-port/docs/mock/2026-12-28-tracker-reset/`). **Still to show him
+  before they are built (D1625):** Reset's new question, and A15's other lines.
+- **The host's own trace of the first question to settle (chat 630, read, not pressed):** `trackerWork` counts a record's writes less the Tracker's own Undos of
+  them. A chart edit now writes nothing and its Undo writes nothing, so neither side counts; a move writes once and its Undo writes once, as today; and a record
+  A5 removes (`delKey`) reads as nothing, as it was before the move. So nothing there changes. For the readers to confirm or break.
 
 Files it changes: raptor-port/src/tracker/trk-restore.test.ts, raptor-port/src/tracker/msq-fix2-trksave.test.tsx, raptor-port/src/tracker/undo-grey-words.test.tsx, raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/components/Modals.jsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/src/tracker/trk-chart-testkit.ts, raptor-port/src/tracker/trk-chart-edits.test.tsx, raptor-port/src/tracker/trk-chart-halves.test.tsx, raptor-port/src/tracker/trk-export-full.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/scripts/handpass/trk-line-link-press.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/file-map.md
