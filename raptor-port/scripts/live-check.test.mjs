@@ -20,7 +20,7 @@ const record = (sha, by, holds = true) => ({ sha, by: by ?? 'checked', holds, ra
 const left = link => { const up = (link ?? []).filter(r => r.conclusion === 'success' && r.published).sort((a, b) => b.updated - a.updated)[0]; return up ? record(up.published, up.event === 'push' ? 'early' : 'checked', up.holds) : false }
 const live = over => {
   const f = { ...base(), ...over }, shown = over && 'shown' in over ? over.shown : left(f.link)
-  return { ...f, link: f.link?.map(r => ({ event: 'workflow_run', ...r })) ?? null, shown, served: over && 'served' in over ? over.served : shown ? shown.raw : '' }
+  return { ...f, link: f.link?.map(r => ({ event: 'workflow_run', ...r })) ?? null, shown, served: over && 'served' in over ? over.served : shown ? shown.raw : '', newer: over && 'newer' in over ? over.newer : shown && f.tip ? f.tip !== shown.sha : null }
 }
 /* pull request 1060 as GitHub showed it at 17:34, a minute after its link step */
 const base = () => ({
@@ -481,6 +481,50 @@ test('shown early and taken over: every state of the later merge\'s checks again
   }
   // cancelled with a third merge on main: that one's own takes its place
   says({ tip: OTHER, checks: [done(LATER, '17:20', '17:30'), cancelled], link: [...JOBS['cancelled, nothing after'], early()] }, 'waiting', 'GitHub link', 'wait', /a later merge takes its place/)
+})
+/* ON THE LINK SAYS THAT THE REPEAT OF THE VERSION SHOWN GOES ON, or that a newer merge's takes its place: it is said on nothing less (Astra's
+   points for the switch, 28 Dec 26) */
+const cut = run(M, 'completed', 'cancelled', '17:13', '17:20'), onLink = over => { const r = judge(live(over)); return [r.result, r.onLink] }
+test('shown early, its repeat cancelled: on the link only where main is known to have moved on past it', async () => {
+  for (const [tip, newer, only] of [[LATER, true, true], [null, null, false], [LATER, null, false], [LATER, false, false]]) assert.deepEqual(onLink({ checks: [cut], link: [early()], tip, newer }), ['waiting', only], tip + ' ' + newer)
+  // and that is asked of GitHub: main's newest commit, and whether it holds the one shown
+  const early_ = more => asked({ 'git/blobs/': words(M, 'early'), 'deploy.yml': listed(listedRun(1, M, 'push', 'cancelled', '17:13', '17:20')), 'pages.yml': listed(listedRun(3, M, 'push', 'success', '17:14', '17:16')), ...more }, address(words(M, 'early')))
+  const tip = sha => ({ 'git/ref/heads/main': JSON.stringify({ object: { sha } }) }), way = status => ({ ['compare/' + M + '...' + LATER]: status && JSON.stringify({ status }) })
+  for (const [more, only] of [[{ ...tip(LATER), ...way('ahead') }, true], [{ 'git/ref/heads/main': null }, false], [{ ...tip(LATER), ...way(null) }, false], [{ ...tip(LATER), ...way('behind') }, false], [{ ...tip(LATER), ...way('diverged') }, false]]) {
+    const r = await judged(early_(more)); assert.deepEqual([r.result, r.onLink], ['waiting', only], JSON.stringify(more))
+  }
+  // cancelled on main's newest commit: nothing takes its place
+  const none = await judged(early_({})); assert.deepEqual([none.result, none.onLink], ['problem', false])
+})
+test('whether main moved on is asked of the version shown, not of the merge asked for', async () => {
+  // the link shows LATER early, its repeat cancelled; OTHER is on main, and holds M: whether it holds LATER is the question
+  const facts = status => asked({ ...ahead, 'git/blobs/': words(LATER, 'early'), 'git/ref/heads/main': JSON.stringify({ object: { sha: OTHER } }), ['compare/' + M + '...' + OTHER]: JSON.stringify({ status: 'ahead' }), ['compare/' + LATER + '...' + OTHER]: status && JSON.stringify({ status }),
+    'deploy.yml': listed(listedRun(5, LATER, 'push', 'cancelled', '17:31', '17:40'), listedRun(1, M, 'push', 'cancelled', '17:13', '17:31')), 'pages.yml': listed(listedRun(4, LATER, 'push', 'success', '17:32', '17:34')) }, address(words(LATER, 'early')))
+  for (const [status, only] of [['ahead', true], ['behind', false], [null, false]]) { const r = await judged(facts(status)); assert.deepEqual([r.result, r.onLink], ['waiting', only], String(status)) }
+})
+test('shown early, its own repeat not listed: another merge\'s run, going, is no word of it, so it is not on the link', () => {
+  const later = record(LATER, 'early'), going = s => run(s, 'in_progress', null, '17:13'), put = { ...early({ created: at('17:31'), updated: at('17:32') }), published: LATER }
+  assert.deepEqual(onLink({ checks: [going(M)], shown: later, link: [put], tip: LATER }), ['waiting', false], 'the older one is going')
+  assert.deepEqual(onLink({ checks: [going(OTHER)], shown: later, link: [put], tip: OTHER }), ['waiting', false], 'a newer one is going')
+  assert.deepEqual(onLink({ checks: [going(LATER), cut], shown: later, link: [put], tip: LATER }), ['waiting', true], 'its own is')
+  assert.deepEqual(onLink({ checks: [], shown: later, link: [put], tip: LATER }), ['waiting', false])
+})
+test('an older merge that passed, its publishing failed, is not laid on a newer one shown early: that one waits for its own checks', () => {
+  const failed = c => ({ ...run(M, 'completed', c, '17:30', '17:33'), published: null, holds: false }), put = { ...early({ created: at('17:36'), updated: at('17:38') }), published: LATER }
+  const of = (own, more = {}) => ({ now: at('17:45'), tip: LATER, checks: [...own, done(M, '17:13', '17:30')], ...more })
+  for (const c of ['failure', 'cancelled', 'timed_out']) {
+    const link = [put, failed(c)]
+    says(of([], { link }), 'waiting', 'GitHub link', 'wait', /serves it, but the repeat of the version shown, 438637c1a, is not listed yet/)
+    says(of([run(LATER, 'in_progress', null, '17:35')], { link }), 'waiting', 'GitHub link', 'wait', /serves it, but the repeat of the version shown, 438637c1a: running, 10 min/)
+    says(of([run(LATER, 'queued', null, '17:35')], { link }), 'waiting', 'GitHub link', 'wait', /queued, 10 min/)
+    says(of([done(LATER, '17:35', '17:44')], { link }), 'live')
+    says(of([run(LATER, 'completed', 'failure', '17:35', '17:44')], { link }), 'problem', 'checks', 'bad', /the repeat of a later merge, 438637c1a, ended in failure; the link already shows it/)
+    // cancelled, and nothing newer; then with a third merge on top, whose own run or publishing decides
+    says(of([run(LATER, 'completed', 'cancelled', '17:35', '17:40')], { link }), 'problem', 'GitHub link', 'bad', /cancelled, and nothing took its place/)
+    says(of([run(OTHER, 'in_progress', null, '17:40'), run(LATER, 'completed', 'cancelled', '17:35', '17:40')], { link, tip: OTHER }), 'waiting', 'GitHub link', 'wait', /running, 5 min/)
+    says(of([done(OTHER, '17:36', '17:42'), run(LATER, 'completed', 'cancelled', '17:35', '17:36')], { link, tip: OTHER }), 'waiting', 'GitHub link', 'wait', /still to come: not started yet/)
+    says(of([done(OTHER, '17:36', '17:42'), run(LATER, 'completed', 'cancelled', '17:35', '17:36')], { link: [{ ...run(OTHER, 'completed', 'failure', '17:42', '17:43'), published: null, holds: false }, ...link], tip: OTHER }), 'problem', 'GitHub link', 'bad', /its publish step ended in failure/)
+  }
 })
 
 test('a merge is named by its pull request or its commit, nothing else', () => {
