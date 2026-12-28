@@ -71,7 +71,7 @@ const CARRIES: Record<string, string> = {
 }
 /* EVERY LISTENER FOR KEYS: one that reads Escape is in the table above; the rest say what they hear */
 const HEARS: Table = {
-  'leavewar/ui/Matrix.tsx': [2, 'the grid\'s own keys: a picked block, a range'],
+  'leavewar/ui/Matrix.tsx': [1, 'the grid\'s own keys: a picked block, a range (its other one forgot the remembered press at a key: ui/presses.ts keeps the key count with each press instead, 29 Dec 26)'],
   'leavewar/ui/SelectSheet.tsx': [1, 'a held key is no second press'],
   'leavewar/ui/Sheet.tsx': [1, 'Tab stays in a window that blocks'],
   'leavewar/ui/apprmotion.ts': [1, 'any key: the moved line may be pressed again'],
