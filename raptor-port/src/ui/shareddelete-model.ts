@@ -39,10 +39,10 @@ export function takeMeOutOf(r: any): boolean {
   const rest = idsOf(live).map(String).filter(p => !isMe(p))
   if (!rest.length || rest.length === idsOf(live).length || !commitInput(live, draftOf(live), rest)) return false
   /* ALL AVAIL (or ALL) left in it still takes in whoever is free, him too: said, or "out" would be untrue. Not to one of the ground
-     crew, whom neither ever counts; and a man who is SANS that day is counted by either only when a scheduler has put him on that
-     day's programme (his D2329; leavewar/sync.ts availableFor, the one body for both). Such an input is one day long (D711). */
+     crew, whom neither ever counts; and a man who is SANS that day is counted by either only when he is free and a scheduler has put him
+     on that day's programme (his D2329; leavewar/sync.ts availableFor, the one body for both). Such an input is one day long (D711). */
   const ph = rest.find(p => isSpecial(p)), mine = me()
-  const counts = sansOn(mine, inputSpanIso(live)?.[0]) ? 'counts you only when you are on the programme that day' : 'still counts you when you are free'
+  const counts = sansOn(mine, inputSpanIso(live)?.[0]) ? 'counts you only when you are free and on the programme that day' : 'still counts you when you are free'
   HOOKS.toast(ph && mine != null && !PEOPLE[mine]?.pers ? `Your name is off this input. ${cs(ph)} ${counts}.` : 'You are out of this input', 'ok')
   return true
 }
