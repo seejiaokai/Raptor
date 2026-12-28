@@ -4,6 +4,7 @@
    what it gives — "Give HO", "Give FO", "Give FO · 2 days". No morning / afternoon row: which half a granted HO is does not
    matter (D1391); it is drawn in the morning unless the morning is held (store.ts defaultAwardHalf).
    Used by the one-day bid window and the drag window (D1394), so the two cannot drift. */
+import { SaidNote } from './BlockedNote'
 import { oilAmountText, oilGiveWords, oilNumber, type OilPick } from './oilamountwords'
 
 export function OilAmount({ pick, other, onPick, onOther, onGive, testPrefix = 'oil', err }: {
@@ -17,7 +18,10 @@ export function OilAmount({ pick, other, onPick, onOther, onGive, testPrefix = '
 }) {
   const n = oilNumber(oilAmountText(pick, other))
   const lit = (p: OilPick) => !other.trim() && pick === p
-  return (
+  /* a "Blocked:" refusal stands ABOVE Days in either window, so Give stays under the finger (D4241, D4271); a wrong amount is said beside its box */
+  const refused = !!err && err.startsWith('Blocked:')
+  return (<>
+    {refused && <div className="bidsheet-row"><SaidNote text={err} testid={`${testPrefix}-err`} /></div>}
     <div className="bidsheet-row postout oil-amount">
       {/* "Days", not "How many" — the window's Date row already asks how many DATES */}
       <span className="lab">Days</span>
@@ -33,7 +37,7 @@ export function OilAmount({ pick, other, onPick, onOther, onGive, testPrefix = '
         value={other} onChange={e => onOther(e.target.value)}
       />
       <button className="dchip approve" data-testid={`${testPrefix}-give`} onClick={onGive}>{oilGiveWords(n)}</button>
-      {err && <span className="note warn" data-testid={`${testPrefix}-err`}>{err}</span>}
+      {err && !refused && <SaidNote text={err} testid={`${testPrefix}-err`} />}
     </div>
-  )
+  </>)
 }

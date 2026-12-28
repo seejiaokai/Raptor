@@ -61,7 +61,7 @@ import { DayLine } from './DayLine'
 import { dayLineCode } from './daylinecode'
 import { DutyButtons, GrantOilButton, LeaveButtons } from './LeaveButtons'
 import { OilAmount } from './OilAmount'
-import { oilAmountText, oilNumber, type OilPick } from './oilamountwords'
+import { useGrantOil, type OilDeeds } from './useGrantOil'
 import { postingDim, usePostingChoice } from './usePostingChoice'
 import { decidedWords } from './decidedwords'
 import { ReqWordsRows } from './ReqWords'
@@ -79,6 +79,7 @@ import { refusedBelowZero, refusedNote, type NoteFacts } from './refusedwords'
 import { useKeepBelowStill, useKeepRowStill } from './keepbelow'
 import { SECOND_TAP_MS, tapClock } from './secondtap'
 import { BlockedNote } from './BlockedNote'
+import { sayOilLeft } from './oilleftsay'
 import { sheetCountAsks } from './sheetask'
 import { blockedWords, hearing, isWeekWhy, lockedWeekOf, PART_DELETED, refusedDays, weekRefusal, type BlockedFacts, type Refusal } from './blockedwords'
 
@@ -96,9 +97,9 @@ const sameDraft = (a: ReqDraft, b: ReqDraft) =>
 /** WORDS A CLOSING WINDOW COULD NOT KEEP, with what tells them from the days' own: whether the remark and the till are his to
  *  save though they read as the window opened, and what of them is already on the days */
 export type UnkeptWords = { words: ReqDraft; own: boolean; till: boolean; kept: { t: string; till: boolean | undefined; docs: ReadonlySet<string> } }
-/** WHAT A CLOSING WINDOW HANDS TO A FRESH DRAG OF THE SAME CELLS: those words, and a Grant OIL he had begun to fill, which nothing
- *  asked about and nothing saved */
-export type Carried = { unkept: UnkeptWords | null; oil: { pick: OilPick; other: string; note: string; given: string } | null }
+/** WHAT A CLOSING WINDOW HANDS TO A FRESH DRAG OF THE SAME CELLS: those words, and what he had picked or typed in Grant OIL, which
+ *  nothing asked about and nothing saved — never anything the app had filled in, which goes with the Duration it was filled for (D1394) */
+export type Carried = { unkept: UnkeptWords | null; oil: OilDeeds | null }
 
 const PORTIONS: { portion: Portion; label: string; testid: string }[] = [
   { portion: 'full', label: 'Whole day', testid: 'sel-portion-full' },
@@ -235,12 +236,12 @@ export function SelectSheet({
   /* GRANT OIL OVER THE DRAG (his D1394, 26 Oct 26): one grant on each day picked, one reason for all — an admin's, the
      third place of the row under the leaves as on the one-day window (D1349). Its amount is the one control (D1392, D1395
      H — OilAmount.tsx), opening on half a day for a morning or afternoon Duration and a day for a whole one (D1394). */
-  const [oilOpen, setOilOpen] = useState(!!carry?.oil)
-  const [oilPick, setOilPick] = useState<OilPick>(carry?.oil?.pick ?? '1')
-  const [oilOther, setOilOther] = useState(carry?.oil?.other ?? '')
-  const [oilNote, setOilNote] = useState(carry?.oil?.note ?? '')
-  const [oilGiven, setOilGiven] = useState(carry?.oil?.given ?? '')
-  const [oilErr, setOilErr] = useState('')
+  /* THE PANEL (useGrantOil.ts, the one-day window's too, so the two cannot drift): kept, only what he picked or typed; what it opens
+     on is worked out from the Duration lit as it opened. Each drag has a window of its own (Matrix.tsx gives each a new key), so the
+     days never change under this one. Dragged again over the same cells, the new window starts on Whole day and opens the panel on
+     what he had picked or typed, nothing else. */
+  const oil = useGrantOil({ days: sel.from + '–' + sel.to + ' ' + sel.people.join(), several: true, portion }, carry?.oil)
+  const oilOpen = oil.isOpen
   /* THE NOTE OWNS THE FIRST PRESS (D4276, D4339). "Tap ✕ again to close without saving it" is true exactly while that note
      stands, so the press it speaks of lives in it, set and cleared by `setBlocked` alone. What takes the note away (a press
      that runs, another note, the Leave War leaving the screen, the window going) takes the press with it; what leaves the
@@ -269,7 +270,7 @@ export function SelectSheet({
     holdRow(at ? head.current?.closest('.bidsheet')?.querySelector<HTMLElement>(pressedRows[at]) ?? null : null)
     // D4339. Without a row it is only a form being opened: his words are unchanged, so a waiting way out still stands.
     if (at || !waiting.current) setBlocked(null)
-    setOilErr('')
+    oil.say('')
     setNote('')
     setConfirmDel(false)
   }
@@ -287,27 +288,32 @@ export function SelectSheet({
     confirming.current = null
     setConfirmDel(false)
     setNote('')
-    setOilErr('')
+    oil.say('')
     const text = refusalText(at, refusal, more)
     setBlocked({ at, text, held, ...(told ? { told } : {}) })
     return text
   }
   const blockedAt = (at: Slot) => blocked?.at === at && <BlockedNote text={blocked.text} testid="sel-blocked" />
   const blockedRow = (at: Slot) => blocked?.at === at && <div className="bidsheet-row">{blockedAt(at)}</div>
-  /* the amount the app picked as Grant OIL opened (G1-1: an auto-filled box is not counted until he changes it) */
-  const [oilAt, setOilAt] = useState<OilPick>('1')
-  const openOil = () => { begin(); const at: OilPick = portion === 'full' ? '1' : '0.5'; setOilPick(at); setOilAt(at); setOilOther(''); setOilErr(''); confirming.current = null; setOilOpen(true) }
+  const openOil = () => { begin(); confirming.current = null; oil.open() }
   const giveOil = () => {
     begin('oil')
     confirming.current = null
-    const raw = oilAmountText(oilPick, oilOther), n = raw.trim() ? oilNumber(raw) : 1
-    if (!Number.isFinite(n)) { setOilErr('Type how many days'); return }
-    const result = press('lw.award', () => grantOilDays(sel.cells, n, { note: oilNote, givenBy: oilGiven }), problem => !problem, 'words first')
+    /* the amount the button names (useGrantOil's one amount: the figure in the box, else the lit pick — one is always lit) */
+    const n = oil.n
+    if (!Number.isFinite(n)) { oil.say('Type how many days'); return }
+    const result = press('lw.award', () => grantOilDays(sel.cells, n, { note: oil.note, givenBy: oil.given }), answer => typeof answer !== 'string', 'words first')
     if (!result.went) {
       if (result.why === 'refused') return sayBlocked('oil', result.refusal)
-      return setOilErr(result.out ?? '')
+      const why = typeof result.out === 'string' ? result.out : ''
+      /* every day picked is a deleted man's from his delete on: the app's grey note, above the days (D4491, D1668) */
+      if (why.startsWith('Blocked:')) return setBlocked({ at: 'oil', text: why, held: false })
+      return oil.say(why)
     }
     onDone(true)
+    /* someone deleted was left out: the window closes, so a second press cannot give everyone else theirs twice (D82), and the
+       note says who, with its Undo (D4491) */
+    if (result.out && typeof result.out === 'object') sayOilLeft(result.out)
   }
   /* THE ENTRIES THE DRAG COVERS AND THEIR REMARKS (his D1347, D1362 — "A grey line each", 25 Oct 26; drawn in
      docs/img/handpass/2026-10-25-lw-drawings/drag-remarks/): over one man's days, each separate entry — a run of bids
@@ -571,7 +577,8 @@ export function SelectSheet({
     if (w.kept === 'refused') HOOKS.toast(refusalText('head', w.refusal, { remark: unsaved() }), 'blocked')
     return {
       unkept: w.kept === 'refused' || w.kept === 'nowhere' ? { words, own: ownNow(), till: ownTill(), kept: kept.current } : null,
-      oil: oilOpen && (oilNote || oilGiven || oilOther || oilPick !== '1') ? { pick: oilPick, other: oilOther, note: oilNote, given: oilGiven } : null,
+      /* only what he picked or typed: an amount the app lit goes with the Duration it was lit for (D1394) — the new drag starts on Whole day */
+      oil: oil.carry,
     }
   }
   if (flushRef) flushRef.current = flushWords
@@ -679,14 +686,14 @@ export function SelectSheet({
      control one box, a pick too, Q-B2 a file picked always asks, Q-G what is kept is not lost; the survey docs/superpowers/
      briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 2). A door closes it by `closeKeeping`, which keeps one man's
      typed words on the bids and the war's leave of his days — so the words count only where they have nowhere to go (his
-     days empty); the Duration, Grant OIL's reason, giver and amount (the pick and its "other" box one box, against the
-     amount the app picked as it opened) and any unsaved posting choices go. No record: it acts on
+     days empty); the Duration, Grant OIL's reason, giver and amount (the pick and its "other" box one box, against what
+     the panel opens on — useGrantOil.ts) and any unsaved posting choices go. No record: it acts on
      the cells dragged. */
   const lostWords = nPeople === 1 && !wordsHaveHome(sel.cells) ? words : opened.words
   const count: FormCount = {
     boxes: changedBoxes(
-      [lostWords.remarks, lostWords.till, lostWords.docIds, portion, oilNote, oilGiven, [oilPick, oilOther], poChoice.picked, poDate, piDate],
-      [opened.words.remarks, opened.words.till, opened.words.docIds, 'full', '', '', [oilAt, ''], poChoice.opened, savedPosting.poDate, savedPosting.piDate],
+      [lostWords.remarks, lostWords.till, lostWords.docIds, portion, ...oil.boxes, poChoice.picked, poDate, piDate],
+      [opened.words.remarks, opened.words.till, opened.words.docIds, 'full', ...oil.opened, poChoice.opened, savedPosting.poDate, savedPosting.piDate],
     ),
     ...(lostWords.docIds.length ? { always: true } : {}),
   }
@@ -826,15 +833,12 @@ export function SelectSheet({
         <>
           <div className="bidsheet-row postout">
             <input className="oil-text" maxLength={MAX_REASON} data-testid="sel-oil-why" aria-label="Reason" placeholder="why — any reason"
-              value={oilNote} onChange={e => { setOilErr(''); setOilNote(e.target.value) }} />
+              value={oil.note} onChange={e => oil.onNote(e.target.value)} />
             <input className="oil-text given" maxLength={MAX_GIVEN_BY} data-testid="sel-oil-given-by" aria-label="Given by" placeholder="given by (optional)"
-              value={oilGiven} onChange={e => { setOilErr(''); setOilGiven(e.target.value) }} />
+              value={oil.given} onChange={e => oil.onGiven(e.target.value)} />
           </div>
           {blockedRow('oil')}
-          <OilAmount testPrefix="sel-oil" pick={oilPick} other={oilOther} err={oilErr}
-            onPick={p => { setOilErr(''); setOilPick(p); setOilOther('') }}
-            onOther={v => { setOilErr(''); setOilOther(v) }}
-            onGive={giveOil} />
+          <OilAmount testPrefix="sel-oil" pick={oil.pick} other={oil.other} err={oil.err} onPick={oil.onPick} onOther={oil.onOther} onGive={giveOil} />
         </>
       )}
       </>)}

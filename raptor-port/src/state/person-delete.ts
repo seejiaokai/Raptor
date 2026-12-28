@@ -504,10 +504,21 @@ export function deletedRestoreProblem(changes: any[], dir?: 'undo' | 'redo', mod
          put back un-deleted, or an accounts list that still holds his account, would bring him back whole (D287 — a
          delete is final; a man the war does not hold leaves no posting record to keep the step dead — Fable's red team 10) */
       else if (ch.collection === 'people') hit = rid === id && !!v && !v.deleted
+      /* an OIL award of his from his cutoff (the look-back's R1-3, D4491): a grant given before his delete and undone, or
+         one taken away since, never comes back by Redo or Undo — in either store of the Leave War's. The step is passed over
+         whole, as for his other records: a press that held seven others' awards too does not bring theirs back either */
+      else if (ch.collection === 'lw.ledger' || ch.collection === 'lwx.ledger') hit = !!v && String(v.personId) === id && v.counter === 'oil' && Number(v.amount) > 0 && String(v.date) >= cut
       if (hit) return `${(PEOPLE as any)[id].cs} has been deleted — that change can't be undone`
     }
   }
   return null
+}
+
+/** is an OIL award of a deleted man's the ONE thing that refuses these records (above)? The same question asked again without the awards. The Undo
+ *  list goes on past such a step, and past the one on its records, and past no other (undo/timeline.ts inTheWay) */
+export function onlyHisAwardBack(changes: any[], dir?: 'undo' | 'redo', module?: string, type?: string): boolean {
+  return !!deletedRestoreProblem(changes, dir, module, type)
+    && !deletedRestoreProblem((changes || []).filter(ch => ch?.collection !== 'lw.ledger' && ch?.collection !== 'lwx.ledger'), dir, module, type)
 }
 
 /* ---- THE DOOR — the admin's delete (Admin → Users' "Delete account", its second tap) ----
