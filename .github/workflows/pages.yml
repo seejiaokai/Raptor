@@ -10,15 +10,25 @@
 # Vercel builds `main` only (D3355: vercel.json's git.deploymentEnabled, and raptor-port/scripts/vercel-ignore.mjs as the
 # backstop). Every link a chat sends him for a look is one of these (D3356). raptor-port/scripts/pages-publish.mjs does
 # the publishing — each run touches only its own place on the branch, so a preview never wipes the main link or another
-# preview. A chat never pushes gh-pages by hand any more.
+# preview. A chat never pushes gh-pages by hand any more. Beside the main link's page it writes main-link.json, which commit the
+# link shows and by which right, checked or early; raptor-port/scripts/live-check.mjs reads that.
 #
 # A preview is built as soon as the pull request's code builds — it does not wait for the tests, so he can look while
 # they run; the link is sent to him only once the job is ready for his look (shipping rule). It is built from GitHub's
 # trial merge of the pull request into `main` (what goes live on his "merge live"), so a branch that has not brought
 # `main` in still gets the separate-data code — and the build is refused if that code is not in it (Fable's scenario
 # 18, chat 292). A pull request whose change is notes only has its preview taken down (nothing of the app to look at,
-# and one left from an earlier push would show app changes it no longer holds — Fable's scenario 17). The main link
-# waits for main's own checks and publishes main's newest commit when it is the checked one or only notes came after
+# and one left from an earlier push would show app changes it no longer holds — Fable's scenario 17).
+#
+# THE MAIN LINK, AT ONCE OR LATER: BUILT, AND NOT SWITCHED ON. No push to main starts this workflow yet: that trigger comes in a pull
+# request of its own, so until then the main link goes by the second way alone. With it, a push to main
+# asks raptor-port/scripts/ci/early-link.mjs first (28 Dec 26, [MAIN-REPEAT-RUN]): where its six proofs hold — the pull request's run tested exactly the files main now has, passed
+# today, main's own repeat of the checks has begun and has not failed, and nothing came after — the link shows the merge
+# within minutes, and the proofs that can change are asked again before every write. Anything not proved publishes nothing
+# there. Main's own run still tests every merge and, when green, comes here as it always did: the way that needs no such
+# proof, which after an early update publishes the same page and changes the record from "early" to "checked". If that run is red
+# after an early update the link already shows the merge: raptor-port/scripts/live-check.mjs says so to the chat that merged it.
+# That way waits for main's own checks and publishes main's newest commit when it is the checked one or only notes came after
 # it (a notes-only merge starts no checks, so it must not strand an app merge — chat 293's code reads); a late re-run of
 # an older check never puts an older build back (Fable's scenario 16), and a rebuild by hand publishes only a commit
 # whose checks passed (raptor-port/scripts/pages-publish.mjs mainLinkGo, tested).
@@ -52,11 +62,14 @@ jobs:
     permissions:
       contents: write
       actions: read          # main's newest commit whose checks passed
-    # one at a time; a run queued behind one waiting replaces it — so every run that hears "no" for its own commit asks
-    # again with main's newest checked commit (the step below), and whichever survives publishes the best checked state
+    # one at a time, and every one waits its turn (queue: max, 28 Dec 26). By GitHub's own rule only one may wait, and a later one
+    # takes its place: once a push starts a run too, one of those run again by hand could take the place of the
+    # run that must publish, and then publish nothing. A run by the ordinary way that hears "no" for its own commit
+    # still asks again with main's newest checked commit (the step below)
     concurrency:
       group: ghlink-main
       cancel-in-progress: false
+      queue: max
     steps:
       # the decision's own script, from main (the full checkout below is of the commit it picks)
       - uses: actions/checkout@v4
@@ -73,8 +86,13 @@ jobs:
           TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          EVENT: ${{ github.event_name }}
+          PUSHED: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
+          # a push to main: its checks have only begun, so the early update's proof decides, and nothing below is asked
+          if [ "$EVENT" = push ]; then GH_TOKEN="$TOKEN" SHA="$PUSHED" node raptor-port/scripts/ci/early-link.mjs prove; exit 0; fi
           tip=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/commits/main" -q .sha)
           # mainLinkGo: tested in raptor-port/scripts/pages-publish.test.mjs
           decide() {
@@ -127,14 +145,21 @@ jobs:
         name: Publish at the root, keeping every preview
         env:
           TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ steps.newest.outputs.sha }}
+          UNTIL: ${{ steps.newest.outputs.until }}
+          EVENT: ${{ github.event_name }}
         run: |
           set -euo pipefail
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          node raptor-port/scripts/pages-publish.mjs --slot main --dist raptor-port/dist \
-            --remote "https://github.com/$REPO.git" --message "The main GitHub link: main at ${SHA:0:9}"
+          # on a push the build took minutes: before every write the proof is asked for again, and a "no" writes nothing
+          early=''; if [ "$EVENT" = push ]; then early=--early; fi
+          said=$(node raptor-port/scripts/pages-publish.mjs --slot main --dist raptor-port/dist $early \
+            --remote "https://github.com/$REPO.git" --message "The main GitHub link: main at ${SHA:0:9}")
+          printf '%s\n' "$said"
+          case "$said" in *'published the root (main)'*) ;; *) exit 0 ;; esac
           bundle=$(grep -o 'assets/index-[^"]*\.js' raptor-port/dist/index.html | head -1)
           echo "The main GitHub link: https://seejiaokai.github.io/Raptor/ — main at ${SHA:0:9}, its page $bundle" >> "$GITHUB_STEP_SUMMARY"
 

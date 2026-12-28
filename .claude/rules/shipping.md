@@ -90,8 +90,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 
 ## The checks
 
-- While the repo is public, GitHub's run of the pull request — about 6 minutes, the same set as his PC's — is a job's
-  full check; on his PC run only the tests of what you change and the build the walk drives (D1086, D1089, D902). A
+- While the repo is public, GitHub's run of the pull request, the same set as his PC's, is a job's full check (how long
+  it takes: the steps); on his PC run only the tests of what you change and the build the walk drives (D1086, D1089, D902). A
   branch with no pull request, or one based on another branch, starts no checks. GitHub's machines download the
   project without the walks' pictures, which no check reads (D1091).
 - Nothing merges until GitHub's run on the branch's last pushed commit is green and the rules above allow the merge
