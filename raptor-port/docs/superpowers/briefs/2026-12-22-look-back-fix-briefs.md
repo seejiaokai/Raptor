@@ -97,6 +97,42 @@ could go ahead alone and what it would cost; do not start it unasked.
 
 **Parked, his to decide, not yours (D994):** R2-2 and R5-5.
 
+## The order he set, 28 Dec 26 (to chat 615; his order of work, no ruling number, D4229) — over "held until the faster checks" in the handoff block
+- **His words:** "Anyway the multi sqn also has alot of outstanding fixes. make sure the multi sqn chat knows what we are fix and hold those things they are fixing once their checks speed job is done".
+- **As read and told to chat 618:** it does the notes' trim and the faster checks, then starts none of its multi-squadron fixes (D1, D2, C10, the rest of [MSQ-LATER-LIST] and its neighbours) until he says so.
+- **Two released, 28 Dec 26:** "Yes, release both", to "Shall I tell chat 618 it may fix the Tracker pace and the master admin rule after the speed job, and keep the rest held?" So D1 and C10 (D4637) follow the faster checks; D2, D26 and the rest stay held. Chat 618 told, and it has confirmed the hold.
+- **D26 meets OIL's last step** (from chat 618): files past the 20th are dropped at Refuse, `leavewar/sync.ts doorDecideApproved` (D4338); held, not ours to fix.
+- **The three jobs here** may run side by side, each chat opened by him with a prompt that gives his go for that job: OIL on `claude/lookback-notes-569`, the published record on `claude/lookback-published`, accounts on `claude/lookback-accounts`.
+- **Between the three:** OIL's last step and the accounts job both write `BidPicker.tsx`, `SelectSheet.tsx` and `state/perms.ts`: OIL first, accounts after it has landed; accounts begins with its drawings and the SXO words.
+- **HANDOFF.md and OUTSTANDING.md:** nobody here edits them until chat 618 says its trim is live.
+
+## Which faults are still there on `main` (chat 615, 28 Dec 26, about 01:45) — this one is current
+The 42 saved tests on `main` at `2dc7bd4d8d`, with the multi-squadron build (826) and the pending count (965) in it, on GitHub (runs
+52146341432 and 52146341433): 24 fail, 18 pass. Unit tests only: nothing was walked. A failing test was then held against today's code and rulings:
+
+| Job | Cured | Still there |
+|---|---|---|
+| OIL | R1-5 (its test with the one change below), R1-6, R1-7 | R1-1, R1-3, R1-4 |
+| Published record | R2-1's signatures, R2-4, R2-8 (counts 1 now; its old test wants other words), R2-10, R2-11; R2-5 and R2-6 but for the two cases beside | R2-3; R2-5 where another scheduler deletes or rejects a man's own part; R2-5 and R2-6 after an Undo of a day note's delete or drag; R2-7; R2-9 |
+| Accounts and shared inputs | none | R7-1 (the build of D4239), R7-5; R7-2 needs a line and a test alone (D4494); R7-3 and R7-4 accepted (D4182) |
+
+- **R2-7 and R2-9 are in no plan yet:** the published plan left them to the count. Plan them before building.
+- **R2-1 (b), the words:** cured where run: the saved test's check of the words, and the rejected part re-timed (`tests/R2-5b.test.ts` A).
+- **R2-5, still wrong on `main`, met by no saved test (`tests/R2-5b.test.ts` B and E, both fail):** Saber gives Hex his own part of a shared overseas duty, Hunter then deletes
+  or rejects it: "To go out" reads "Hex taken out", Saber. By the published plan §2 rule 3 (D99, D119) it is Hunter's. Hunter only re-wording the part is named rightly (F).
+- **What cured the rest:** the pending count's work (pull request 965: `ui/pendwho.test.tsx`, `engine/ownparts.test.ts`), read from its tests, not traced commit by commit; do that when each
+  test moves home (Part A step 6). Of the plan §2's other cases, a day template, a saved plan and an EOD version were not run.
+- **The OIL plan against today's code (read 28 Dec):** its three causes stand. `engine/oilev.ts` and `ui/oilmode.ts` are unchanged since it was written, so steps 1 and 2 stand as they are. Step 4's
+  store, sync and permission files changed much; `grantOilDays` still refuses the whole press by a sentence and its two callers still read that: read step 4 again before building it.
+- **The Undo half of R2-5 and R2-6:** `D:/raptor-work/592/history-lines/zz-history-lines.test.tsx`, run from `src/ui/` without its two uses of
+  `chgDayCounts` (gone with "new"): "delete, then Undo" and "drag, then Undo" fail, the controls pass.
+- **The other failing tests are not these jobs':** R4-2 to R4-4 and R1-8 not findings, R2-2 and R5-5 parked for him, R3-5 cured (its old test
+  reads a changed list), R5-4 [UNDO-BOXES-FOLLOW], R6-1 and R6-2 with [XFER], R6-3 turned over by D4247.
+- **Files, compared the same night:** no open chat's branch changes an app file of the three plans. To come: chat 618 (`claude/msq-after-617`), probably
+  `leavewar/ui/BidPicker.tsx`, which OIL's step 4 and the accounts plan's step 1 write; whoever starts second waits. OIL's step 4 and the
+  accounts plan's steps 2 and 4 both write `state/perms.ts`: one after the other.
+- **The base is `main` now,** not a joined branch: Part A's steps 4, 12 and 13 are read so.
+
 ## Which faults are still there (chat 569, 23 Dec 26, 23:17, on the joined branch)
 The 42 saved tests were run on GitHub on `claude/msq-guard-496` at `758755568b`, which holds `claude/msq-faults-486`'s
 work (run 51366419760): 35 fail, 7 pass. Unit tests only: nothing was walked. **The join lost no cure:** the seven that
