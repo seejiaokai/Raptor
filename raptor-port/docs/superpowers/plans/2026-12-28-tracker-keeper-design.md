@@ -2,7 +2,7 @@
 
 [TRK-LINE-LOSES-LINK]. Two fresh designers, Opus and Astra, each on extra thinking and blind to the other, redesigned A3, A4 and A10 of
 `2026-12-28-tracker-line-link-plan.md` (D4597). Both ran through one check of the host's (every prerequisite, event, line and moved ball of the four
-shipped charts, one at a time, then a Reset and a second one): **both right in every row.** The host takes Opus's, below, word for word:
+shipped charts, one at a time, then a Reset and a second one): **both right in every row.** The host takes Opus's, below, word for word but for the one change named next:
 
 | | Opus | Astra |
 |---|---|---|
@@ -12,8 +12,9 @@ shipped charts, one at a time, then a Reset and a second one): **both right in e
 | one prerequisite taken out, then Reset: the same | none | 132 of 1,112 |
 
 **The host's notes for the build.**
-- **`delLine` takes the raw removal of that one line and nothing else.** Handed the old clean-up too (the ends that rested on it let go), `edit` threw on 4
-  deletes: `deleteLine`'s loosening must go in the same change, and `edit` must not throw on it (skip a touched line that is not in `d.ls`), with a test.
+- **The host's one change to the module (chat 636), in `edit`, the loop over `touched`:** a touched line that is not in the drawing it works on is passed over. Before it, a line deleted together
+  with the old clean-up (the ends that rested on it let go) threw on 4 deletes. `deleteLine` still loses that clean-up. Run again on all four charts, with and without it: right in every row.
+- **Written into the plan as A3, A4 and A10** (chat 636), with the lines it changes elsewhere; where the two differ the plan stands.
 - **Nothing but data was checked.** No picture of what `follow`, `runOn` and `unhook` leave has been looked at by the host: the walk looks at each.
 - **NOT TO BE BUILT** until it is read by Astra and by a fresh Opus that wrote none of it, and `plan-gate.mjs` has cleared the plan with it.
 - **His to decide, a picture each (D1625):** whether the app says so when one of its own lines cannot come back at a Reset because of a prerequisite he made
@@ -397,6 +398,7 @@ export function edit(chart, kind, change, lib) {
     take(mine, said(d.ls, on))
   }
   for (const L of touched) {     /* a line drawn, turned or joined elsewhere */
+    if (!d.ls.includes(L)) continue   /* an editor that also let go of what rested on a line it deleted: the keeper has cut those itself */
     const mine = own(d.ls, L.id, on), had = before.has(L.id) ? own(L0, L.id, on0) : new Set()
     /* the others that rest on it stay on it only while that says nothing new for them */
     if ([...said(d.ls, on)].some(k => !has(k) && !mine.has(k))) {
