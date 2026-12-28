@@ -1685,7 +1685,7 @@ function tellHoliday(runs: HolidayRun[]): void {
      A duty naming a man of each squadron is a master admin's to answer, and a list opened only for what the maker could
      answer left him told nothing) */
   const first = todo[0]!
-  cmdDeferEffect(() => { setOilList({ from: first.from, to: first.to, name: first.name, fresh: true, unit: first.unit }); raptorNotify() })
+  cmdDeferEffect(() => { setOilList({ from: first.from, to: first.to, name: first.name, fresh: true, unit: first.unit, quiet: true }); raptorNotify() })
 }
 /* (each holiday the runs make, as its line names it, and whom it tells — tellHoliday's own working, shared with the gate's
    question of which lines a command owes, holidayLinesOwed below, so the two can never disagree) */

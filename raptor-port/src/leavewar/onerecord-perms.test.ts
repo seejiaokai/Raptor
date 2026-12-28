@@ -90,7 +90,8 @@ describe('its filer changes it for everyone (D655; the plan §4.9)', () => {
   /* SINCE THE BELL'S NOTICES (the one-rule build's step 7, 12 Oct 26 — owner D755 (3), D769; the plan §4.10): every one
      of these changes also tells the people in it, each notice made inside the MEMBER's own command and let through the
      same commit gate that holds him to his own filing — the case counts them, so a gate that began refusing a filer's
-     notices (or a door that stopped telling) fails here. His OIL answer tells nobody (the plan's reading R37). */
+     notices (or a door that stopped telling) fails here. His OIL answer is told since his D4762 (29 Dec 26): until then it told
+     nobody (that plan's reading R37). */
   it('a member who filed a duty for two others: he re-times it, adds a third, takes one out, answers its OIL, deletes it — and each of them is told, by him (D755 (3))', () => {
     ranger()
     const start = new Set(NOTICES.map(n => n.id)), had = new Set(start)
@@ -106,13 +107,13 @@ describe('its filer changes it for everyone (D655; the plan §4.9)', () => {
     expect(change({}, ['rocky', 'harpoon'])).toBe(true)
     expect(told()).toEqual(['casper: You were taken off', `harpoon: ${cs('casper')} taken off`, `rocky: ${cs('casper')} taken off`].sort())
     expect(change({}, undefined, { oil: { [SAT]: 0.5 } })).toBe(true)
-    expect(told(), 'an OIL answer tells nobody (R37)').toEqual([])
+    expect(told(), 'an OIL answer is told (D4762)').toEqual(['harpoon: OIL answered: Yes', 'rocky: OIL answered: Yes'])
     expect(the()).toMatchObject({ s: 780, e: 840, by: 'bane', oil: { [SAT]: 0.5 } })
     expect(idsOf(the())).toEqual(['rocky', 'harpoon'])
     expect(removeInput(the())).toBe(true)
     /* (and, since his D4347, D4490, each scheduler of the squadron: an input that held two deleted. Was the two alone) */
     expect(told()).toEqual(['harpoon: Deleted', 'rocky: Deleted', 'prowler: Deleted for both people', 'stiff: Deleted for both people'].sort())
-    expect(NOTICES.filter(n => !start.has(n.id)).map(n => n.by), 'every one of them names Ranger as who did it').toEqual(Array(14).fill('bane'))
+    expect(NOTICES.filter(n => !start.has(n.id)).map(n => n.by), 'every one of them names Ranger as who did it').toEqual(Array(16).fill('bane'))
     expect(feb()).toHaveLength(0)
   })
   it('never a leave for others, and nothing for others with the members\' switch off — he is told which', () => {

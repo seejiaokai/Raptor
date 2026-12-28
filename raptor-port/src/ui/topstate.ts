@@ -238,7 +238,7 @@ export const LINE_KINDS: Record<string, Opens> = {
   /* an input's line, whatever its first part says (state/notices.ts noticeParts) */
   del: inputLine, in: inputLine, out: inputLine, cx: inputLine, uncx: inputLine, off: inputLine, on: inputLine,
   unav: inputLine, unavoff: inputLine, when: inputLine, add: inputLine, rem: inputLine, kind: inputLine, title: inputLine,
-  rmk: inputLine, rbid: inputLine,
+  rmk: inputLine, rbid: inputLine, oil: inputLine,
   oilhol: () => null,
   lw: warLine, lwopen: warLine, lwback: warLine,
   po: postLine, poback: postLine, pofail: postLine,

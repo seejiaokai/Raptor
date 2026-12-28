@@ -32,6 +32,7 @@
    "Ranger changed this after your action" — by the read of the very person it told. */
 import { PEOPLE, sansOnP } from '../engine/people'
 import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf, idsOf, holds } from '../engine/inputs'
+import { noneRemain, oilAsks, oilSilent } from '../engine/inputs'
 import { homeHandle } from '../engine/roster'
 import { hhmm } from '../engine/time'
 import { mayEditSched, lwUnitNow } from './perms'
@@ -41,6 +42,7 @@ import { isAdminRole } from './units-model'
 import { accountOfPid, isAdminAccount, levelAcct } from './accounts'
 import { bellShows } from './bellsqn'
 import { activeEnvelope } from '../command'
+import { oilPlanOf } from './inputgate-hook'
 
 export type NoticePart =
   | { k: 'del' }                                   // the input was deleted
@@ -53,12 +55,17 @@ export type NoticePart =
   /* what it is NOW: its day(s) where they moved, its hours where they did — `t` the hours as clock times; a half day
      (his D2521 Q2, round 4 of the words pass) is `h` instead, AM or PM, said as the app says a half everywhere else
      (D1525), with `c` its kind where its bold name is its kind ("Now LL (AM)"); a line saved before keeps its `t` */
-  | { k: 'when'; a?: string; b?: string; t?: string; h?: 'AM' | 'PM'; c?: string }
+  | { k: 'when'; a?: string; b?: string; t?: string; h?: 'AM' | 'PM'; c?: string; noil?: true }
   | { k: 'add'; who: string[] }                    // others put in — ids; a placeholder is one of them
   | { k: 'rem'; who: string[] }                    // others taken out
   /* ITS KIND CHANGED (his D2521 Q1): "LL changed to OL" — was "Renamed — was LL" whenever the bold name was the kind.
      Said whenever the kind changes, title or no title; a line saved before reads as its `title` part always did */
-  | { k: 'kind'; was: string; now: string }
+  | { k: 'kind'; was: string; now: string; noil?: true }
+  /* ITS OIL ANSWER GIVEN OR CHANGED (his D4762, drawing 11 — D4761), on an input of one person or of several: `v` the whole input as
+     it now stands — every day the question asks about Yes, every one No, or neither; `first` — given, not changed. And `noil`,
+     above, on the change that ENDED a Yes: its new kind, or its new days or hours, earn none ("Duty changed to Personal, which
+     earns no OIL"). One body works both out: oilTold, below */
+  | { k: 'oil'; v: 'y' | 'n' | 'mix'; first?: true }
   | { k: 'title'; was: string }                    // renamed — its title's own words changed (or an Attach's "To")
   | { k: 'rmk' }                                   // its remark changed
   /* …AND IT REPLACED HIS PENDING LEAVE WAR BID (the overhaul's M4, 9.3a — D1142: "a bid replaced by a clashing input"):
@@ -70,8 +77,8 @@ export type NoticePart =
      to the schedulers to award oil on those inputs. And should not be silent."; D783 (6): "one bell line a holiday,
      counting only what is left unanswered, a tap opening the list"). ITS OWN KIND OF NOTICE: it is about no one input
      (`iid` is ''), `name` is the holiday's and `day` its first day; `a`..`b` is the run of dates that became non-working.
-     IT STORES NO COUNT — how many inputs still need an answer is read live when the bell draws (noticeWords), so what
-     an admin answers tells nobody (D781), and a line with nothing left is not listed at all (noticeLive).
+     IT STORES NO COUNT — how many inputs still need an answer is read live when the bell draws (noticeWords), so an answer
+     changes no line of it, and one with nothing left is not listed at all (noticeLive).
      `u` — THE SQUADRON IT WAS WRITTEN FOR (the Plan audit's PB4, the blind read's R3 and R4 — the reshape plan §19, §19b;
      his D2195, D2202): a holiday is its own squadron's, and its line may sit on the bell of an admin of it who is at home in
      another (one holding Plan of it), so what the line counts, the dates it covers, its name and the list it opens are that
@@ -497,9 +504,59 @@ const typed = (r: any): string => remarksTyped(r.remarks, r)
 /* is he still someone the app can tell? */
 const here = (p: string): boolean => { const x: any = PEOPLE[p]; return !!x && !x.deleted && !x.archived && !x.special }
 
+/* ---- its OIL answer (his D4762, D4761) -------------------------------------------------------------------------- */
+type Yes = boolean | null                             // answered Yes, answered No, not answered
+/* what the days, the question or the answers are read from: the same in both images, nothing of the OIL can have changed */
+const OIL_OF = ['type', 'date', 'endDate', 'yr', 'allday', 's', 'e', 'half', 'cx', 'info', 'acc', 'u', 'by'] as const
+const oilLeft = (b: any, a: any): boolean => OIL_OF.every(k => b[k] === a[k])
+  && JSON.stringify(b.oil ?? {}) === JSON.stringify(a.oil ?? {}) && idsOf(b).join() === idsOf(a).join()
+/* the days its OIL question asks about: none for a kind that earns none, nor while it is cancelled, information only or rejected */
+const oilDays = (r: any): string[] => (oilAsks(r.type) && !oilSilent(r) ? oilPlanOf(r).map(x => x.iso) : [])
+const allOf = (xs: readonly Yes[], v: boolean): boolean => xs.length > 0 && xs.every(x => x === v)
+/** WHAT A CHANGE DID TO AN INPUT'S OIL, FOR THE BELL (his D4762) — `part`, an answer given or changed; or `noil`, a Yes ended by the
+ *  change itself, which its kind or its days say. An answer is Yes or No: the amount follows the hours and is never news.
+ *    WRITTEN — a day asked about now whose stored answer was another, or none. So a Yes that stands again because the duty came back
+ *    to its Saturday is not one given.
+ *    CHANGED — a written day had been asked about and answered before; or everything was answered, on days none of which it still has.
+ *    GIVEN (`first`) — it asked about no day before, or one stood unanswered; or it gained days beside those it keeps. The very same
+ *    answers for its new days say nothing.
+ *    ENDED — a Yes stood on a day asked about, nothing was written, and no day it asks about now has a Yes or waits for an answer (one
+ *    that waits is asked again, on its filer's bell); never where the input is cancelled, rejected or marked information only, and
+ *    never with nobody it held left in it, whose answers went with them (engine/inputs.ts noneRemain). */
+export function oilTold(b: any, a: any): { part: Extract<NoticePart, { k: 'oil' }> | null; noil: boolean } {
+  const none = { part: null, noil: false }
+  if (oilLeft(b, a)) return none
+  const had = noneRemain(b, idsOf(a)) ? {} : b.oil ?? {}, has = a.oil ?? {}
+  const yes = (o: Record<string, unknown>, d: string): Yes => (o[d] == null ? null : Number(o[d]) > 0)
+  const wasDays = oilDays(b), days = oilDays(a), asked = new Set(wasDays)
+  const was = wasDays.map(d => yes(had, d)), now = days.map(d => yes(has, d))
+  const written = days.filter((d, i) => now[i] !== null && now[i] !== yes(had, d))
+  if (!written.length) return { part: null, noil: was.includes(true) && !oilSilent(a) && now.every(x => x === false) }
+  const v = allOf(now, true) ? 'y' as const : allOf(now, false) ? 'n' as const : 'mix' as const
+  const first = { part: { k: 'oil' as const, v, first: true as const }, noil: false }, changed = { part: { k: 'oil' as const, v }, noil: false }
+  if (written.some(d => asked.has(d) && yes(had, d) !== null)) return changed
+  if (!was.length || was.includes(null)) return first
+  if ((allOf(was, true) && v === 'y') || (allOf(was, false) && v === 'n') || was.join() === now.join()) return none
+  return days.some(d => asked.has(d)) ? first : changed
+}
+const ofOil = (p: NoticePart): boolean => p.k === 'oil' || ((p.k === 'kind' || p.k === 'when') && !!p.noil)
+
 /* what changed about the INPUT ITSELF, for someone who is in it before and after (or filed it) — in the order a reader
-   needs it: is it still on, is it still when he thought, who is in it, what it is called */
-export function common(b: any, a: any, him: string): NoticePart[] {
+   needs it: is it still on, is it still when he thought, who is in it, what it is called. What it did to its OIL (above) stands
+   second at most, after the date: the bell names two things and counts the rest, and he is to be told of this one (D4762).
+   `quiet` — its answer was given where nobody is told of it (noteQuietOil) */
+export function common(b: any, a: any, him: string, quiet = false): NoticePart[] {
+  const out = changesOf(b, a, him)
+  if (quiet) return out
+  const { part, noil } = oilTold(b, a)
+  const when = out.find(p => p.k === 'when'), ends = !noil ? undefined : oilAsks(a.type) ? when : out.find(p => p.k === 'kind')
+  if (ends && (ends.k === 'when' || ends.k === 'kind')) ends.noil = true
+  const oil = part ?? ends
+  if (!oil) return out
+  const lead = when && when !== oil ? [when, oil] : [oil]
+  return [...lead, ...out.filter(p => p !== when && p !== oil)]
+}
+function changesOf(b: any, a: any, him: string): NoticePart[] {
   const out: NoticePart[] = []
   const why = String(a.cxr || '').trim()
   if (a.cx && (!b.cx || String(b.cxr || '').trim() !== why)) out.push(why ? { k: 'cx', why } : { k: 'cx' })
@@ -563,7 +620,19 @@ export interface PassOpts {
   skipLw?: boolean
   /** the pending Leave War bids this command's inputs replaced (M4 9.3a): input id → person → the bids' kinds */
   replaced?: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>
+  /** the inputs answered in the OIL list that opened by itself: nobody is told of those answers (noteQuietOil) */
+  quiet?: ReadonlySet<string>
 }
+/* ANSWERS NOBODY IS TOLD OF (his D781, D818, D865; D4762 tells of every other): those given in the OIL list that opened BY ITSELF, as a
+   day was made a holiday or a published version or a plan was loaded back. Noted by that list's save (ui/oilday.ts saveOilDay)
+   inside its command and read by that command's pass, keyed by the command as the replaced bids below are. */
+const QUIET_OIL = new WeakMap<object, Set<string>>()
+export function noteQuietOil(cmd: object | null, iid: string): void {
+  if (!cmd || !iid) return
+  const s = QUIET_OIL.get(cmd) ?? new Set<string>()
+  s.add(iid); QUIET_OIL.set(cmd, s)
+}
+export function quietOilOf(cmd: object | null): ReadonlySet<string> | undefined { return cmd ? QUIET_OIL.get(cmd) : undefined }
 /* WHICH BIDS A COMMAND'S FILINGS REPLACED (M4 9.3a) — noted by the Leave War's clash gate (leavewar/inputgate.ts
    replaceClashingBids) inside the very command whose input replaced them, read by that command's notice pass
    (state/sched-commit.ts tellPass). Keyed by the command, so a refused command's notes go with it and never reach
@@ -685,14 +754,18 @@ export function noticePass(before: ReadonlyMap<string, any>, live: readonly any[
     const everyone = new Set<string>([...was, ...is, filer])
     const wasIn = new Set(was), isIn = new Set(is)
     let shared: NoticePart[] | null = null
+    const quiet = !!o.quiet?.has(iid)
+    /* (WHOEVER FILED IT AND STILL IS ITS FILER, taken off or put in by this very save, is told of its OIL on that one line — D4762,
+       D4492: anyone else just taken off or added reads nothing of what else changed) */
+    const filers = (p: string): NoticePart[] => (p === filer && String(a.by ?? '') === p ? common(b, a, p, quiet).filter(ofOil) : [])
     for (const p of everyone) {
       if (!p) continue
-      if (wasIn.has(p) && !isIn.has(p)) { if (split.get(iid) !== p) tell(p, a, [{ k: 'out' }]); continue }
-      if (!wasIn.has(p) && isIn.has(p)) { tell(p, a, [{ k: 'in' }]); continue }
+      if (wasIn.has(p) && !isIn.has(p)) { if (split.get(iid) !== p) tell(p, a, [{ k: 'out' }, ...filers(p)]); continue }
+      if (!wasIn.has(p) && isIn.has(p)) { tell(p, a, [{ k: 'in' }, ...filers(p)]); continue }
       /* in it before and after, or its filer: what changed about the input — the same words for each of them (nobody
          who reaches here was put in or taken out, so nobody is in the lists of who was) */
       const onlyFiler = p === filer && !wasIn.has(p) && !isIn.has(p)
-      tell(p, a, shared || (shared = common(b, a, p)), onlyFiler ? filerVia(p, imgs) ?? undefined : undefined)
+      tell(p, a, shared || (shared = common(b, a, p, quiet)), onlyFiler ? filerVia(p, imgs) ?? undefined : undefined)
     }
   }
   return made
@@ -770,9 +843,10 @@ export function noticeSqInp(owed: readonly SqInpLine[], by: string, from: number
   const now = NOTICES.slice(from)
   for (const l of owed) {
     if (!l.joined) { NOTICES.push({ id: mint(at), to: l.to, by, at, iid: l.iid, name: l.name, day: l.day, what: [...l.what], u: l.u }); continue }
-    /* (the line the pass just wrote him for being put in or taken off; before the bid of his it replaced, which is said last) */
+    /* (the line the pass just wrote him for being put in or taken off; after what the save did to the OIL (D4762), before the bid of
+       his it replaced, which is said last) */
     const n = now.find(x => x.to === l.to && x.iid === l.iid && x.what[0]?.k === l.joined)
-    if (n) n.what = [n.what[0]!, ...l.what, ...n.what.slice(1)]
+    if (n) { const rest = n.what.slice(1); n.what = [n.what[0]!, ...rest.filter(ofOil), ...l.what, ...rest.filter(p => !ofOil(p))] }
   }
 }
 /** is this one of those lines? */
@@ -1413,8 +1487,15 @@ function heldWords(held: readonly string[]): string {
   if (!ph.length) return named.length === 2 ? 'both people' : `all ${named.length} people`
   return [...(named.length === 1 ? [cs(named[0]!)] : named.length ? [`${named.length} people`] : []), ...ph].join(' and ')
 }
+/* …AND THAT IT EARNS NO OIL, on the change that ended a Yes (D4761, D4762): the kind, the day or the run of days. Said of what they
+   earn, never "no longer": a published day keeps its OIL until it is published again */
+const noOil = (p: { noil?: true }, run = false): string => (p.noil ? `, which ${run ? 'earn' : 'earns'} no OIL` : '')
 function partWords(p: NoticePart): string {
   switch (p.k) {
+    case 'oil': {
+      const v = p.v === 'y' ? 'Yes' : p.v === 'n' ? 'No' : ''
+      return p.first ? 'OIL answered' + (v && `: ${v}`) : 'OIL answer changed' + (v && ` to ${v}`)
+    }
     case 'del': return 'Deleted'
     case 'sqinp': return p.c === 'off' ? `${names(p.ids)} taken off` : p.c === 'last' ? `Deleted, with only ${names(p.ids)} in it` : `Deleted for ${heldWords(p.ids)}`
     case 'in': return 'You were added'
@@ -1430,12 +1511,12 @@ function partWords(p: NoticePart): string {
       const days = p.a ? (p.b && p.b !== p.a ? `${noticeDay(p.a)} – ${noticeDay(p.b)}` : noticeDay(p.a)) : ''
       /* a half (his D2521 Q2): "Now LL (AM)"; titled, "Now AM"; the day moved as well, "Now Thu 16 Jul (AM)" */
       const h = p.h === 'AM' || p.h === 'PM' ? p.h : ''
-      if (h) return days ? `Now ${days} (${h})` : p.c ? `Now ${p.c} (${h})` : `Now ${h}`
-      return 'Now ' + [days, p.t || ''].filter(Boolean).join(' ')
+      if (h) return (days ? `Now ${days} (${h})` : p.c ? `Now ${p.c} (${h})` : `Now ${h}`) + noOil(p, !!p.a && !!p.b && p.b !== p.a)
+      return 'Now ' + [days, p.t || ''].filter(Boolean).join(' ') + noOil(p, !!p.a && !!p.b && p.b !== p.a)
     }
     case 'add': return `${names(p.who)} added`
     case 'rem': return `${names(p.who)} taken off`
-    case 'kind': return `${p.was} changed to ${p.now}`
+    case 'kind': return `${p.was} changed to ${p.now}${noOil(p)}`
     case 'title': return `Renamed — was ${p.was}`
     case 'rmk': return 'Remark changed'
     /* (its count is the line's own, read live: noticeWords) */
@@ -1580,12 +1661,16 @@ function sansBackWords(n: Notice, p: any): { name: string; day: string; what: st
 /* WHAT ONE SAVE CHANGED, SAID (his D2521 Q3, round 4 of the words pass): the first two things, then how many more —
    "Now Thu 16 Jul, renamed — was Training, and 1 more change"; a tap opens the input as it now stands. Each after the
    first starts with a small letter, but a name keeps its capital — a man's ("Pike added"), a kind's ("LL changed to
-   OL") — and so does "You". (A part with no words — none the app writes — is neither said nor counted.) */
+   OL") — and so do "You" and "OIL". (A part with no words — none the app writes — is neither said nor counted.)
+   A LINE THAT OPENS "You were added" OR "You were taken off" AND TELLS OF THE OIL says every part it holds, three at most: its reader
+   was put in or taken off by the very save that also changed the OIL answer (D4762) and took off whom he had added (D4668), and none
+   of the three may be hidden behind a count. */
 const LOWER: ReadonlySet<string> = new Set(['del', 'cx', 'uncx', 'off', 'on', 'unav', 'unavoff', 'when', 'title', 'rmk'])
 function firstTwo(parts: readonly NoticePart[]): string {
   const said = parts.map(p => ({ k: p.k, w: partWords(p) || '' })).filter(x => x.w)
-  const more = said.length - 2
-  return said.slice(0, 2).map((x, i) => (i && LOWER.has(x.k) ? x.w.charAt(0).toLowerCase() + x.w.slice(1) : x.w)).join(', ')
+  const names = (parts[0]?.k === 'in' || parts[0]?.k === 'out') && parts.some(ofOil) ? 3 : 2
+  const more = said.length - names
+  return said.slice(0, names).map((x, i) => (i && LOWER.has(x.k) ? x.w.charAt(0).toLowerCase() + x.w.slice(1) : x.w)).join(', ')
     + (more > 0 ? `, and ${more} more change${more === 1 ? '' : 's'}` : '')
 }
 /** A LINE OF THE LIST, IN THE SHORTER WORDING (D769): the input and its date; what happened — the first two things,

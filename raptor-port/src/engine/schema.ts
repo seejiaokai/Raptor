@@ -754,8 +754,9 @@ export type NoticePartRec = {
   /** in / out — HE was put in or taken out · del — deleted · cx / uncx — cancelled / brought back · off / on — taken
    *  off the programme / put back · unav / unavoff — filed under Unavailable / taken out of it (D815) · when — its
    *  day(s) or hours moved · add / rem — others put in or taken out · kind — its kind changed (D2521: "LL changed to
-   *  OL") · title — renamed, its title's own words changed · rmk — its remark changed. */
-  k: 'del' | 'in' | 'out' | 'cx' | 'uncx' | 'off' | 'on' | 'unav' | 'unavoff' | 'when' | 'add' | 'rem' | 'kind' | 'title' | 'rmk'
+   *  OL") · title — renamed, its title's own words changed · rmk — its remark changed · oil — its OIL answer given or changed
+   *  (D4762). */
+  k: 'del' | 'in' | 'out' | 'cx' | 'uncx' | 'off' | 'on' | 'unav' | 'unavoff' | 'when' | 'add' | 'rem' | 'kind' | 'title' | 'rmk' | 'oil'
     /** oilhol — a day made a public holiday after inputs stood on it ([OIL-ASK-NOTIFY], D780): the notice is about no one
      *  input (its `iid` is ''), its `name` is the holiday's ('' where it has none of its own) and `a`..`b` the run of
      *  dates as they were when it was made. It stores no count: how many inputs still need an answer is read live. */
@@ -789,6 +790,12 @@ export type NoticePartRec = {
   was?: string
   /** kind: the kind it is now — screen. */
   now?: string
+  /** when / kind: the change ended a Yes to the OIL question — what it is now earns none (D4762) — screen. */
+  noil?: true
+  /** oil: the input's whole answer as it now stands, every day Yes, every day No, or neither — screen. */
+  v?: 'y' | 'n' | 'mix'
+  /** oil: given for the first time, or for a day that had none, not changed — screen. */
+  first?: true
 }
 /** A LINE OF A PERSON'S BELL — someone else changed an input he is in (the one-rule build's step 7, 12 Oct 26 — owner
  *  D755 (3), D760, D769; state/notices.ts). Made inside the command that changed the input; never rewritten. */
