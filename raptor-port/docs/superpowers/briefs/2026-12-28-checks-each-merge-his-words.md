@@ -22,3 +22,9 @@ Linked from the backlog item [CHECKS-EACH-MERGE]. A request and questions, no ru
 > seems like github pro helps me accelerate the project for now. just to confirm 40 machines for public repo is unlimited usage right?
 
 A lean and a question, not yet a decision: Pro would change D4631 (the free plan), recorded when he says he has taken it. Read on GitHub's own pages that day: use of the standard machines is "free and unlimited on public repositories"; a Pro account runs 40 jobs at once. The two planners' order was written before this message.
+
+## His third message, the same afternoon (28 Dec 26, to chat 631)
+
+> help me tell fable and astra too, that if i plan to buy the pro to accelerate the development, Now i can split the checks to even more machines to cut down the time. But also in the meantime we can think of how to shorten the time taken to do checks as what I mentioned earlier.
+
+Passed to both planners. Pro is $4 a month (his picture of GitHub's page), not yet bought when he wrote. It reopens both halves of D4631 (the free plan; the longest test files not split): nothing is changed until he chooses from the plan.
