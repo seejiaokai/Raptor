@@ -89,10 +89,12 @@ function linkPart(f) {
 /* Whether the repeat of the version shown is known to go on, or a newer merge's to take its place: its own run is going, or was cancelled and
    main's newest commit was read and holds it */
 function repeats(f) { const its = f.checks.filter(r => r.sha === f.shown.sha); return its.some(r => r.status !== 'completed') || (its[0]?.conclusion === 'cancelled' && f.newer === true) }
-/* The ordinary publishing job since the green checks (a push's own is an early update, never the one waited for); then the later app merge
+/* A push's own link run is an early update: never the one waited for, nor the one a merge's time is measured to. */
+const ordinary = r => ['workflow_run', 'workflow_dispatch'].includes(r.event)
+/* The ordinary publishing job since the green checks; then the later app merge
    a finished one left it to. */
 function job(f, green) {
-  const runs = f.link.filter(r => ['workflow_run', 'workflow_dispatch'].includes(r.event) && r.created >= f.checks[green].updated - MIN && r.conclusion !== 'skipped'), mine = runs.filter(r => r.conclusion !== 'success')
+  const runs = f.link.filter(r => ordinary(r) && r.created >= f.checks[green].updated - MIN && r.conclusion !== 'skipped'), mine = runs.filter(r => r.conclusion !== 'success')
   // a later app merge whose checks still run brings a link step of its own, though this one was cancelled at the tip
   const more = f.checks.slice(0, green).some(r => r.status !== 'completed')
   if (mine.length) { const g = gate(mine, f.now, more ? null : f.tip); return g.state === 'bad' ? bad('its publish step ' + g.say) : g }
@@ -235,7 +237,7 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
       const took = (a, b) => ({ mins: (b.updated - a.created) / MIN, attempt: Math.max(a.attempt, b.attempt) }), green = l => (l ?? []).filter(r => r.conclusion === 'success')
       if (kind === NOTES) return usual(green(await runs('docs-guard.yml', main, 30)).slice(0, PAST).map(r => took(r, r)))
       const [checks, link] = await Promise.all([runs('deploy.yml', main, 30), runs('pages.yml', 'branch=main', 50)])
-      return usual(green(checks).map(c => { const l = green(link).filter(x => x.created >= c.updated - MIN && x.created < c.updated + 10 * MIN).at(-1); return l && took(c, l) }).filter(Boolean).slice(0, PAST))
+      return usual(green(checks).map(c => { const l = green(link).filter(x => ordinary(x) && x.created >= c.updated - MIN && x.created < c.updated + 10 * MIN).at(-1); return l && took(c, l) }).filter(Boolean).slice(0, PAST))
     },
   }
 }

@@ -505,8 +505,14 @@ test('shown early, its repeat cancelled: on the link only where main is known to
 test('whether main moved on is asked of the version shown, not of the merge asked for', async () => {
   // the link shows LATER early, its repeat cancelled; OTHER is on main, and holds M: whether it holds LATER is the question
   const facts = status => asked({ ...ahead, 'git/blobs/': words(LATER, 'early'), 'git/ref/heads/main': JSON.stringify({ object: { sha: OTHER } }), ['compare/' + M + '...' + OTHER]: JSON.stringify({ status: 'ahead' }), ['compare/' + LATER + '...' + OTHER]: status && JSON.stringify({ status }),
-    'deploy.yml': listed(listedRun(5, LATER, 'push', 'cancelled', '17:31', '17:40'), listedRun(1, M, 'push', 'cancelled', '17:13', '17:31')), 'pages.yml': listed(listedRun(4, LATER, 'push', 'success', '17:32', '17:34')) }, address(words(LATER, 'early')))
+    'deploy.yml': listed(listedRun(5, LATER, 'push', 'cancelled', '17:31', '17:40'), listedRun(1, M, 'push', 'cancelled', '17:13', '17:31')), 'pages.yml': listed(listedRun(4, LATER, 'push', 'success', '17:32', '17:34')),
+    // OTHER's own runs are asked about too: that it holds M is another question, with another answer
+    'docs-guard.yml': listed(listedRun(6, OTHER, 'push', 'success', '17:40', '17:43')) }, address(words(LATER, 'early')))
   for (const [status, only] of [['ahead', true], ['behind', false], [null, false]]) { const r = await judged(facts(status)); assert.deepEqual([r.result, r.onLink], ['waiting', only], String(status)) }
+})
+test('the usual time is measured to the ordinary publishing job, never to the early update of a merge that came just then', async () => {
+  const past = await asked({ 'pages.yml': listed(listedRun(8, M, 'workflow_run', 'success', '17:30', '17:33'), listedRun(7, LATER, 'push', 'success', '17:29', '17:50')) }).history(APP)
+  assert.deepEqual([past.count, past.middle, past.slowest], [1, 20, 20])
 })
 test('shown early, its own repeat not listed: another merge\'s run, going, is no word of it, so it is not on the link', () => {
   const later = record(LATER, 'early'), going = s => run(s, 'in_progress', null, '17:13'), put = { ...early({ created: at('17:31'), updated: at('17:32') }), published: LATER }
