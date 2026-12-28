@@ -339,8 +339,9 @@ for (const key of ['ArrowDown', 'PageDown']) {
     const names = page.locator(t('idy-ask') + ' .askcard-sub'), tall = await names.evaluate(e => e.clientHeight)
     await page.setViewportSize({ width: 568, height: 240 - tall + 24 })
     await expect.poll(() => names.evaluate(e => Math.abs(e.clientHeight - 24)), 'the premise: a line and a half').toBeLessThanOrEqual(1)
+    /* the lines of the words themselves: the names stand in a box of their own since D4761 (.ac-line), and that box, as tall as all of them, was counted as a line */
     const whole = () => names.evaluate(e => {
-      const r = document.createRange(); r.selectNodeContents(e)
+      const r = document.createRange(); r.selectNodeContents(e.querySelector('.ac-line')!)
       const box = e.getBoundingClientRect(), tops = new Map<number, DOMRect>()
       for (const q of r.getClientRects()) tops.set(Math.round(q.top - box.top + e.scrollTop), q)
       return { lines: tops.size, seen: [...tops].sort((a, b) => a[0] - b[0]).flatMap(([, q], i) => (q.top >= box.top - 0.6 && q.bottom <= box.bottom + 0.6 ? [i] : [])) }

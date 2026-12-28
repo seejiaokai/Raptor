@@ -245,7 +245,7 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
     expect(noticeWords(line('nact')[0]!), 'the line counts what is left — it stores no number').toEqual({ name: 'National Day', day: 'Fri 17 Jul', what: `${n} inputs need an OIL answer`, who: cs('stiff') })
     /* (…on its own squadron, 142's — the list carries the squadron it lists since the reshape's R3, its shape rewritten to
        it, the plan §9.3) */
-    expect(pops.OILLIST, 'the list opens by itself, saying the day is now a holiday').toEqual({ from: FRI, to: FRI, name: 'National Day', fresh: true, unit: 'u142' })
+    expect(pops.OILLIST, 'the list opens by itself, saying the day is now a holiday').toEqual({ from: FRI, to: FRI, name: 'National Day', fresh: true, unit: 'u142', quiet: true })
   })
   /* THE WALK'S E1 (13 Oct 26). A holiday made with the Leave War's "PH" button carries no name of its own — it is saved
      under the preset's own word — and the list said "PH is now a public holiday." under "Public holiday · PH". A
@@ -253,7 +253,7 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
   it('a holiday with no name of its own: the list says "Fri 17 Jul is now a public holiday." and the bell’s line "Public holiday" — never "PH is now a public holiday."', async () => {
     three()
     expect(holidayAdd({ kind: 'ph', name: '', from: FRI, to: FRI }).ok).toBe(true)
-    expect(pops.OILLIST, 'opened with no name').toEqual({ from: FRI, to: FRI, name: '', fresh: true, unit: 'u142' })
+    expect(pops.OILLIST, 'opened with no name').toEqual({ from: FRI, to: FRI, name: '', fresh: true, unit: 'u142', quiet: true })
     expect(hol('nact')[0]!.name, 'the notice keeps no name that is only the preset’s word').toBe('')
     expect(noticeWords(line('nact')[0]!).name, 'the bell’s line').toBe('Public holiday')
     ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -293,7 +293,7 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
     for (let i = 0; i < 2 && !onProg(); i++) press(b => { b.dataset.restore = String(FRI_DI); b.dataset.rver = ver })
     expect(onProg(), 'the load put its row back').toBe(true)
     expect(SAID.join(' | '), 'the tail, in his words').toContain(' 1 input needs an OIL answer.')
-    expect(pops.OILLIST, 'the one list of that day, named for the holiday — and not marked plain').toEqual({ from: FRI, to: FRI, name: 'National Day', fresh: false, unit: 'u142' })
+    expect(pops.OILLIST, 'the one list of that day, named for the holiday — and not marked plain').toEqual({ from: FRI, to: FRI, name: 'National Day', fresh: false, unit: 'u142', quiet: true })
     ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
     const host = document.createElement('div'); document.body.appendChild(host)
     const root = createRoot(host)
@@ -347,7 +347,7 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
     /* (on the Thursday: the published days of this file's world outlive a test, and Friday is the test above's) */
     const id = file('Range brief', 'Training', ['bane'], { date: 'Jul 16' })
     await loadedBack(THU, id, { name: '' }, tid => {
-      expect(pops.OILLIST, 'named by nothing').toEqual({ from: THU, to: THU, name: '', fresh: false, unit: 'u142' })
+      expect(pops.OILLIST, 'named by nothing').toEqual({ from: THU, to: THU, name: '', fresh: false, unit: 'u142', quiet: true })
       expect(tid('win-oilday')!.textContent).toContain('Public holiday')
       expect(tid('win-oilday')!.textContent).not.toContain('Public holiday ·')
       expect(tid(`odl-yes-${id}`)).toBeTruthy()
@@ -360,7 +360,7 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
     const id = String((INPUTS.find((x: any) => x.title === 'Saturday brief') as any).iid)
     expect(rec(id).oil, 'the premise: no answer').toBeUndefined()
     await loadedBack(SAT, id, null, tid => {
-      expect(pops.OILLIST).toEqual({ from: SAT, to: SAT, name: '', fresh: false, plain: true, unit: 'u142' })
+      expect(pops.OILLIST).toEqual({ from: SAT, to: SAT, name: '', fresh: false, plain: true, unit: 'u142', quiet: true })
       expect(tid(`odl-yes-${id}`), 'the input it put back is on the list').toBeTruthy()
       expect(tid('win-oilday')!.textContent).not.toContain('Public holiday')
       expect(tid('odl-left')!.textContent, 'nothing is promised').toBe('')

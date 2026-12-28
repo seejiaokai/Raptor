@@ -161,13 +161,17 @@ describe('the window’s Person list offers what the pencil’s did (Astra’s s
 
 describe('an input’s document is opened from its window (Astra’s scenario 60 — the phone’s card has no paperclip)', () => {
   const doc = () => docAdd(new Blob(['x'], { type: 'image/png' }) as any).id
-  it('a saved medical input with a document: the window has a "document" button, and it opens the viewer on THAT input', async () => {
+  /* TURNED BY HIS D4761 (29 Dec 26, his D3177): the paperclip at the foot goes for whoever may change the input. He opens its files by their
+     names under Document in the form; one who may only read keeps the paperclip (the next case). */
+  it('a saved medical input with a document, opened by one who may change it: no paperclip at the foot (D4761, D3177), and the file’s own name opens the viewer on THAT input', async () => {
     const r = await single({ type: 'OML', allday: true, s: 0, e: 1439, docIds: [doc()] })
     await openOn(r)
-    const b = tid('inped-docview')!
-    expect(b.getAttribute('aria-label')).toMatch(/document/i)
+    expect(tid('inped-docview'), 'no paperclip at the foot').toBeNull()
+    const b = $('#inpEditPop .docfield .docchip .docname')!
+    expect(b.getAttribute('title')).toMatch(/document/i)
     await click(b)
-    expect(DOCVIEW && DOCVIEW.row && DOCVIEW.row.iid).toBe(r.iid)
+    /* (this door names the page by whose it is, its kind, its day and its files, as the window has them now — it carries no id) */
+    expect([DOCVIEW?.docId, DOCVIEW?.row.docIds, DOCVIEW?.row.person, DOCVIEW?.row.type, DOCVIEW?.row.date]).toEqual([r.docIds[0], r.docIds, r.person, 'OML', 'Oct 13'])
   })
   it('ANOTHER man’s medical input, read by a member: the form is read only, and the document can still be opened (owner, 27 Aug 26 — every account may view it)', async () => {
     const r = await single({ type: 'OML', allday: true, s: 0, e: 1439, docIds: [doc()] })

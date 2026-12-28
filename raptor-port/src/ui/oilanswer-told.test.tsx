@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withThird, signInAs, PID } from '../test-support/msq-world'
 import { HEX, OUTLAW, RANGER, filed, iid, the, told } from '../test-support/shareddelete-bell-kit'
 import { $, app, doing, guardTeardown, press, tid } from '../test-support/msq-guard-testkit'
+import { INPUTS, idsOf } from '../engine/inputs'
 import { isScheduler } from '../engine/people'
 import { resetSched, signShown } from '../engine/publish'
 import { ELOG } from '../engine/editlog'
@@ -17,7 +18,7 @@ import { afterSchedMutate, setInpView, setPage } from '../state/view'
 import { updatePersonField } from '../state/quals-write'
 import { writeInputsBatch } from '../state/store'
 import { NOTICES, noticesFor } from '../state/notices'
-import { holidayAdd } from '../leavewar/state/store'
+import { fileStraight, holidayAdd } from '../leavewar/state/store'
 import { commitInput, draftOf } from './inputedit'
 import { OilDayList } from './OilDayList'
 import { oilPutBackWatch } from './oilputback'
@@ -32,12 +33,12 @@ const YES = 'OIL answered: Yes · Hunter'
 beforeEach(() => { NOTICES.length = 0; setOilList(null) })
 afterEach(async () => { vi.unstubAllGlobals(); setOilList(null); setInpEdit(null); await guardTeardown() })
 /** the list as it is open now: Yes for the one input, and Save */
-async function answerInList(): Promise<void> {
+async function answerInList(id = iid()): Promise<void> {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const host = document.body.appendChild(document.createElement('div')), root = createRoot(host)
   try {
     await act(async () => { root.render(createElement(OilDayList)) })
-    for (const t of [`odl-yes-${iid()}`, 'odl-save']) { expect(tid(t), t).toBeTruthy(); await act(async () => { tid(t)!.click() }) }
+    for (const t of [`odl-yes-${id}`, 'odl-save']) { expect(tid(t), t).toBeTruthy(); await act(async () => { tid(t)!.click() }) }
   } finally { await act(async () => root.unmount()); host.remove() }
 }
 /** Friday, with a duty of Ranger's for Hex and Outlaw on it, made a holiday by Hunter: the list opens by itself */
@@ -85,10 +86,13 @@ describe('the same list opened by a press tells as anyone’s answer does (D4762
     await answerInList()
     expect([told(HEX), told(RANGER), signShown(5).sked]).toEqual([[YES], [YES], PID.hunter])
   })
-  it('as the Leave War opens it after a filing: no mark on it', async () => {
-    filed('ranger', [HEX, OUTLAW], DUTY); signInAs('hunter')
-    setOilList({ from: SAT, to: SAT, name: '', plain: true, unit: 'u142' })
-    await answerInList(); expect(told(HEX)).toEqual([YES])
+  it('as the Leave War opens it after a filing for two people: no mark on it', async () => {
+    signInAs('hunter')
+    expect(fileStraight([HEX, OUTLAW].map(personId => ({ personId, date: SAT })), 'CSE').done, 'the premise: a course each').toBe(2)
+    expect(OILLIST).toEqual({ from: SAT, to: SAT, name: '', fresh: false, plain: true, unit: 'u142' })
+    NOTICES.length = 0
+    await answerInList(String(INPUTS.find((r: any) => r.type === 'CSE' && r.date === 'Jul 18' && idsOf(r).includes(HEX))!.iid))
+    expect([told(HEX), told(OUTLAW)], 'only the one answered').toEqual([[YES], []])
   })
 })
 

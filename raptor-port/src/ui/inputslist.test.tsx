@@ -460,9 +460,11 @@ describe('the "OIL?" sign where nobody has answered an input’s OIL question (D
     expect(tr(yes)!.querySelector('[data-oilrev]'), 'an input of several still has no chip to change its answer here — its window does (D762)').toBeNull()
   })
 
-  it('shown only to whoever may answer: a man IN it who did not file it sees none; its filer does, also once a scheduler has put someone in (D4239), and the admin (the walk’s A8)', async () => {
+  /* TURNED BY HIS D4760 (29 Dec 26): everyone named in it gives its one answer, so a man in it who did not file it sees the sign; until then he saw none */
+  it('shown only to whoever may answer: a man IN it who did not file it does (D4760), and its filer, also once a scheduler has put someone in (D4239), and the admin (the walk’s A8); one not in it sees none', async () => {
     await mount(true)
-    const [a] = others()
+    const [a, b] = others()
+    const without = (await shared([a, b], { ...SAT, s: 900, e: 960 })).rows[0]
     /* filed by the admin for the member and another man */
     const byAdmin = (await shared([member, a], SAT)).rows[0]
     /* filed by the member for himself; the admin then put another man in */
@@ -472,7 +474,8 @@ describe('the "OIL?" sign where nobody has answered an input’s OIL question (D
     expect(tag(a8), 'the admin may answer').toBeTruthy()
     await as('member')
     expect(card(byAdmin), 'he still sees the input').toBeTruthy()
-    expect(tag(byAdmin), 'a man in it has no answer of his own to give (D762)').toBeNull()
+    expect(tag(byAdmin), 'a man in it gives the input’s one answer (D4760)').toBeTruthy()
+    expect([!!card(without), tag(without)], 'one he is not in: he sees the input, and no sign').toEqual([true, null])
     expect(tag(a8), 'its filer answers for everyone, whoever put the others in (D4239; until 28 Dec 26 he could not)').toBeTruthy()
     await turn(false)
     expect(tr(a8)!.querySelector('[data-oilask]')).toBeTruthy()

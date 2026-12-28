@@ -610,8 +610,9 @@ describe('one of an input\'s own people (D750, D753, D755) — was "never in a g
   })
 
   /* ADDED FOR STEP 3 — the same take-over through the WINDOW an admin opens on the saved input: its people un-picked, the
-     placeholder pressed, Save. (The picker never lets the LAST one picked go, so the placeholder is pressed first.) */
-  it('…and in its own window: ALL AVAIL pressed, both people un-picked, Save — the window closes on an input for ALL AVAIL alone', async () => {
+     placeholder pressed, Save. (The picker never lets the LAST one picked go, so the placeholder is pressed first.)
+     SINCE HIS D4761 (29 Dec 26) "Save" asks first where it takes two people off, an admin too: "Take them off". */
+  it('…and in its own window: ALL AVAIL pressed, both people un-picked, Save, "Take them off" — the window closes on an input for ALL AVAIL alone', async () => {
     const people = [others()[0], others()[1]]
     await act(async () => { writeInputs(() => { INPUTS.push({ iid: 'gP2', people: people.map(p => ({ p, by: admin, at: Date.UTC(2026, 8, 1, 8) })), type: 'Meeting', date: 'Oct 13', yr: 2026, allday: false, s: 600, e: 660, remarks: 'brief', mod: '2026-09-01', by: admin, at: Date.UTC(2026, 8, 1, 8) }) }); notify() })
     await openOn(live('gP2'))
@@ -621,6 +622,7 @@ describe('one of an input\'s own people (D750, D753, D755) — was "never in a g
     await click($(`#inpEditPop [data-pp="${people[0]}"]`)); await click($(`#inpEditPop [data-pp="${people[1]}"]`))
     expect(tid('pp-count')?.textContent).toBe('ALL AVAIL')
     await click($('#inpEditSave'))
+    await click($('[data-testid="inped-takeoff-yes"]'))
     expect(win(), 'saved — ' + said.join(' | ')).toBeNull()
     expect(idsOf(live('gP2'))).toEqual(['allavail'])
   })
