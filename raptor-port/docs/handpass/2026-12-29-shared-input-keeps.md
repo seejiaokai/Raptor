@@ -82,6 +82,8 @@ Four fresh Opus in Claude's cloud, blind, on `0287648e69`, 03:49 to 04:36, think
 ## The reads
 - **The plan,** before the build: Astra and a fresh Opus, both CHANGE FIRST; version 2 mended to both and to D4762.
 
+**The three mended** in `8c79d3f674`, each test first (16 unit tests, one browser test at 1229 and 402): the note ends with its window, a save, or somebody it names unpicked; on a desktop it moves sideways, 12 clear of the window; the viewer counts the window's people. Pictures `D:/raptor-work/647/fix1/`, opened by the host.
+
 ## Tests that now expect the opposite (D4503)
 Each by D4760, D4761 or D4762, no assertion loosened; the whole list, title by title: `D:/raptor-work/647/reports/build.md`, `turn24.md`, and `git diff f4472d5daf..aa54efadc3 -- '*.test.ts' '*.test.tsx'`.
 - D4760: a member named who did not file a shared input could only take himself out; now he changes it for everyone, moves its bar, adds people, answers its OIL, deletes it (`sharedinput-who`, `groupwrite`, `groupeditor`, `caldrag`, `barmove`, `batch2`, `windowreads`, `personalseveral`, `shareddelete-filergone` and others).
