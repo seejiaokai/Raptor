@@ -4835,11 +4835,12 @@ test('the Holidays form on a phone held sideways: a holiday kept waiting leaves 
     await page.waitForTimeout(300)
     for (const id of ['hol-kind-off', 'hol-name', 'hol-short', 'holcal-day-2028-01-04', 'holcal-day-2028-01-31', 'hol-wait-create']) expect(await reach(id), `${id}, ${height} high`).toBe('reached')
     const whole = await page.evaluate(() => {
-      const w = document.querySelector('[data-testid="win-holiday"]')!.getBoundingClientRect(), s = document.querySelector('[data-testid="hol-save"]')!.getBoundingClientRect(), g = document.querySelector('[data-testid="hol-outdate"]')!.getBoundingClientRect()
-      const t = document.elementFromPoint(g.left + 20, g.top + 6)
-      return { save: s.bottom <= w.bottom, said: (t as HTMLElement | null)?.dataset.testid }
+      const w = document.querySelector('[data-testid="win-holiday"]')!.getBoundingClientRect(), s = document.querySelector('[data-testid="hol-save"]')!.getBoundingClientRect()
+      /* why Save did not save is what he must read first: whole, its foot too */
+      const seen = (id: string) => { const e = document.querySelector(`[data-testid="${id}"]`)!, b = e.getBoundingClientRect(); return [b.top + 3, b.bottom - 3].map(y => document.elementFromPoint(b.left + 20, y) === e) }
+      return { save: s.bottom <= w.bottom, why: seen('hol-err'), named: seen('hol-outdate')[0] }
     })
-    expect(whole, `${height} high`).toEqual({ save: true, said: 'hol-outdate' })
+    expect(whole, `${height} high`).toEqual({ save: true, why: [true, true], named: true })
   }
 })
 

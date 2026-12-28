@@ -162,8 +162,13 @@
 .holwin .hol-room > *{margin:0;overflow-wrap:anywhere}
 .holwin .hol-room > * + *{margin-top:8px}
 /* A PHONE HELD SIDEWAYS: a holiday kept waiting said more than the whole form is tall, so no box and no date could be reached. There what is said takes part of the
-   form and scrolls inside itself, its first lines in sight (e2e/leavewar.spec.ts, "held sideways") */
-@media (max-height:500px){.holwin .hol-room{max-height:56px;max-height:max(56px,calc(100dvh - 300px));overflow-y:auto}}
+   form and scrolls inside itself, why Save did not save first and whole (e2e/leavewar.spec.ts, "held sideways") */
+@media (max-height:500px){
+  .holwin .hol-room{display:flex;flex-direction:column;gap:8px;max-height:56px;max-height:max(56px,calc(100dvh - 300px));overflow-y:auto}
+  .holwin .hol-room > *{flex:none}
+  .holwin .hol-room > * + *{margin-top:0}
+  .holwin .hol-room > .every-err{order:-1}
+}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
 .hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}
