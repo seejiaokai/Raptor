@@ -118,13 +118,11 @@ test('refuses a build with no index.html, a build holding pr/, and removing the 
 test('the preview workflow: notes-only told by the main checks\' own helper, every close runs, no preview without its own data', () => {
   const here = dirname(fileURLToPath(import.meta.url))
   const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
-  /* no path filter: it would skip the closing event of a notes-only pull request and leave its preview up */
-  assert.doesNotMatch(yml, /paths-ignore|paths:/)
-  /* and every event a preview goes by, its closing among them */
+  /* no path filter on a pull request: it would skip the closing event of a notes-only one and leave its preview up (the push to
+     main has one, the checks' own: early-link.mjs, held equal in checks-passed.test.mjs) */
   const on = yml.slice(yml.indexOf('\non:\n'), yml.indexOf('\npermissions:\n')).split(/\n(?=  [a-z_]+:)/), pulls = on.filter(t => t.startsWith('  pull_request:'))
   assert.equal(pulls.length, 1); assert.match(pulls[0], /types: \[opened, synchronize, reopened, closed\]/)
-  /* the early update is not switched on: no push starts this workflow, so the main link waits for main's own checks */
-  assert.deepEqual(on.slice(1).map(t => t.trim().split(':')[0]), ['workflow_run', 'pull_request', 'workflow_dispatch'])
+  for (const t of on.filter(t => !t.startsWith('  push:'))) assert.doesNotMatch(t.replace(/^ *#.*$/gm, ''), /paths-ignore|paths:/)
   assert.match(yml, /node raptor-port\/scripts\/ci\/checks-passed\.mjs changes/)
   /* the preview is refused unless its page's own entry file carries the separation code itself (dataspace.ts's
      installer) and its own space — never the build setting alone: Vite writes `VITE_DATA_SPACE:` into every bundle
