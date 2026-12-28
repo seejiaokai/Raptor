@@ -156,7 +156,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
   reason for a smaller check; if the night runs short, the LAST job is left, not a check.
 - **Each job is handed to one fresh helper** (the Agent tool, in the background), one job at a time — never two builders
   in this one checkout. Medium allows parallel help within the job. Give the helper the job's actual role under
-  Models and readers and a complete brief: branch, items, touched tests, all affected source scans and browser
+  Models and readers and a complete brief: its first line `Not a walk: <the job>` (D4643), branch, items, touched tests, all affected source scans and browser
   test discovery checks (`gates-and-deploy.md`, source scans), the helper limit Low or Medium sets, push
   by explicit refspec within the helper's authority, raw captures and dumps outside the checkout, a short summary
   and the deciding pictures plus one everything-day picture per walk in `raptor-port/docs/handpass/kept/<date>-<job>/`,
