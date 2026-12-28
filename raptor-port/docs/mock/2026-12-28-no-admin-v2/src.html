@@ -57,7 +57,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-o
 
 <section>
   <h2>What changed since the last page</h2>
-  <p>You said the focus should be on a master admin making an admin for 150. Fable and Astra read the last page and agreed. This page is built around that. The line on the bell is gone.</p>
+  <p>You said the focus should be on a master admin making an admin for 150, and this page is built around that. Fable and Astra read the last page and agreed. The new bell line that page suggested is dropped.</p>
 </section>
 
 <section>
@@ -67,7 +67,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-o
 
 <section>
   <h2>What you will see</h2>
-  <p>These are the words to be built. You may change any of them, and three of them change words you approved earlier: the note after a save, and the sentence and the label on “+ New squadron”.</p>
+  <p>These are the words I suggest. Pictures 1, 6 and 7 come with either answer. The reminder in pictures 2, 3, 4 and 8 comes only if you answer A. You may change any of the words, and three of them change words you approved earlier: the note after a save, and the sentence and the label on “+ New squadron”.</p>
   <p class="soft">All pictures are of the real app. The pink box is added to mark the place. Tap a picture to see it larger.</p>
 
   <div class="see">
@@ -117,27 +117,36 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-o
 
   <div class="see">
     <h3>Picture 6. The note after a save</h3>
-    <p>150 still has no admin of its own. Hunter (142’s admin) makes Ranger (142’s admin, holding Plan of 150) a member. That ends his Plan, and nobody else has Plan of 150.</p>
-    <p class="from">Before. Phone. The app today</p>
-    <button class="pic" type="button"><img alt="Ranger’s row on 142’s Admin → Users: Admin, also plans 150" width="1206" src="{{6a-today-ranger-phone}}"></button>
-    <p>Today the app refuses this save. You decided it should go through, with a note. Hunter (142’s admin) reads this one.</p>
-    <p class="from">After. Phone. The app with the new words put in</p>
+    <p>150 still has no admin of its own. Hunter (142’s admin) makes Ranger (142’s admin, holding Plan of 150) a member. That would end his Plan, and nobody else has Plan of 150. Today the app refuses this save.</p>
+    <p class="from">Phone. The app today</p>
+    <button class="pic" type="button" data-foot><img alt="Ranger’s row open, Role set to Member. The amber note: Ranger is 150's last admin. Only a master admin can make another." width="1206" src="{{6r-today-refused-phone}}"></button>
+    <p>You decided it should go through, with a note. The words you approved were: “150 now has no admin. Only a master admin can make one.” I suggest new ones, because 150 had no admin of its own before this save either.</p>
+    <p class="from">Phone, what Hunter (142’s admin) would read. The app with the new words put in</p>
     <button class="pic" type="button" data-foot><img alt="Ranger’s row now reads Member. The amber note: Saved. Only a master admin can plan 150 now. Ask one to make an admin of 150." width="1206" src="{{6b-new-hunter-note-phone}}"></button>
     <p>If Saber (master admin) makes the save, the last sentence is “Make an admin of 150 on its Admin → Users.”</p>
   </div>
 
   <div class="see">
     <h3>Picture 7. A posting set ahead</h3>
-    <p>Saber (master admin) sets Ranger (142’s admin, holding Plan of 150) to go to an overseas squadron from Mon 4 Jan. He reads the amber line before he presses Post out.</p>
+    <p>Saber (master admin) sets Ranger (142’s admin, holding Plan of 150) to go to an overseas squadron from Mon 4 Jan. He reads the amber line before he presses Post out. Today the line says the posting waits until 150 has another admin.</p>
     <p class="from">Phone. The app with the new words put in</p>
     <button class="pic" type="button" data-foot><img alt="Ranger’s posting window. The amber line: From Mon 4 Jan, only a master admin can plan 150. Make an admin of 150 on its Admin → Users." width="1206" src="{{7-new-posting-phone}}"></button>
   </div>
 
-  <h2>The same words, with no picture</h2>
+  <div class="see">
+    <h3>Picture 8. New: 150’s row after the save in picture 6</h3>
+    <p>After that save, nobody holding Plan of 150 can sign in. So 150’s row says so to Saber (master admin). This comes only if you answer A.</p>
+    <p class="from">Phone. The app with the new words put in</p>
+    <button class="pic" type="button"><img alt="150’s row reads: Home base, 1 person. No admin of its own. Only a master admin can plan it. On its right, the button: Make an admin on 150 →" width="1206" src="{{8-new-row-nobody-phone}}"></button>
+  </div>
+
+  <h2>The rest of the words</h2>
   <ul>
-    <li>After Suspend, Archive, Delete, an Undo or a Redo, the note opens with the words it has today. Then come the same two sentences: “Ranger suspended. Only a master admin can plan 150 now. Ask one to make an admin of 150.”</li>
-    <li>Where nobody holding Plan of 150 can sign in, 150’s row reads “No admin of its own. Only a master admin can plan it.”</li>
-    <li>Where the only admin 150 has of its own is suspended, the line on Users says so: “Magpie is 150's only admin of its own, and the sign-in is suspended. Open the row and press Enable.” 150’s row reads “Its admin's sign-in is suspended.”</li>
+    <li>After Suspend, Archive, Delete, an Undo or a Redo, the note opens with the words it has today. Then come the two sentences of picture 6: “Ranger suspended. Only a master admin can plan 150 now. Ask one to make an admin of 150.”</li>
+    <li>If no admin is picked on “+ New squadron”, Save is refused with “Pick an admin to give Plan to.” Today it says “Name the squadron's first admin.”</li>
+    <li>Before anyone is picked there, the sentence starts “The admin you pick gets Plan of 150”.</li>
+    <li>If Hunter (142’s admin) sets the posting in picture 7, the last sentence is “Ask one to make an admin of 150.” If the posting starts today or earlier, the line starts “From today”.</li>
+    <li>If one save does this to two squadrons, the note names both: “Only a master admin can plan 150 and 151 now. Ask one to make an admin of each.” For Saber (master admin) it ends “Make an admin of each on its own Admin → Users.”</li>
   </ul>
 </section>
 
@@ -147,20 +156,24 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-o
   <p>Saber (master admin) makes 150 and gives Ranger (142’s admin) Plan of it. 150 has no admin of its own until a master admin makes one.</p>
   <p>It is rare: mostly when a squadron is new.</p>
   <h3>What you already decided</h3>
-  <p>The app says so after a save that leaves 150 with nobody. You then said “the focus should be for the master admin to create an admin in 150”. Neither says whether the app keeps a reminder on screen until it is done, so that is asked here.</p>
+  <p>You decided that a save may leave 150 with nobody but a master admin to plan it, and that the app then shows a note (picture 6). You then said “the focus should be for the master admin to create an admin in 150”. Neither says whether the app keeps a reminder on screen until it is done, so that is asked here.</p>
 
   <p class="dec">To decide: should the app keep reminding master admins until they do?</p>
   <div class="ch rec"><h4><span class="let">A</span><span><span class="tag">Recommended</span>Yes, the reminder in the two places</span></h4>
     <p class="from">Phone, 150’s row as Saber (master admin) sees it. The app with the new words put in</p>
     <button class="pic" type="button"><img alt="150’s row with the reminder, No admin of its own, and the button Make an admin on 150 →" width="1206" src="{{q1a-row-reminder-phone}}"></button>
-    <p><b>What it gives:</b> any master admin who opens Admin → Squadrons or 150’s Admin → Users sees that 150 still needs an admin, and the button takes him there. It stays until one is made.</p>
-    <p><b>The cost:</b> there is no line on the bell. When a posting ends the Plan of Ranger (142’s admin, holding Plan of 150), a master admin who opens neither page is not told that day that only a master admin can plan 150 now.</p>
+    <p class="from">Phone, the top of 150’s Admin → Users as Saber (master admin) sees it. The app with the new words put in</p>
+    <button class="pic" type="button"><img alt="The top of 150’s Admin → Users with the reminder: 150 has no admin of its own. Add a person with a sign-in, or open a member, then set Role to Admin." width="1206" src="{{q1c-users-reminder-phone}}"></button>
+    <p><b>What it gives:</b> any master admin who opens Admin → Squadrons or 150’s Admin → Users sees that 150 still needs an admin, and the button takes him there. It stays until one is made. Ranger (142’s admin, holding Plan of 150) also reads a line on 150’s Users (picture 4).</p>
+    <p><b>The cost:</b> there is no new line on the bell. When a posting ends the Plan of Ranger (142’s admin, holding Plan of 150), a master admin who opens neither page is not told that day that only a master admin can plan 150 now.</p>
   </div>
   <div class="ch"><h4><span class="let">B</span><span>No, only the note after a save</span></h4>
     <p class="from">Phone, 150’s row as Saber (master admin) sees it. The app today</p>
     <button class="pic" type="button"><img alt="150’s row as it is today: Home base, 1 person, and nothing more" width="1206" src="{{q1b-row-today-phone}}"></button>
+    <p class="from">Phone, the top of 150’s Admin → Users as Saber (master admin) sees it, with no line above the search box. The app today</p>
+    <button class="pic" type="button"><img alt="The top of 150’s Admin → Users as it is today: the search box stands first, with no reminder above it." width="1206" src="{{q1d-users-today-phone}}"></button>
     <p><b>What it gives:</b> nothing new on the two pages.</p>
-    <p><b>The cost:</b> once 150 is made, neither page says that it has no admin of its own. A master admin has to remember to make one.</p>
+    <p><b>The cost:</b> once 150 is made, neither page says that it has no admin of its own. A master admin has to remember to make one. There is no new line on the bell here either.</p>
   </div>
   <p>Both A and B come with the note after a save, in picture 6, the amber line in picture 7 and the new words in picture 1.</p>
 </section>
@@ -169,8 +182,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-o
   <h2>How I read your decision</h2>
   <p>Correct either one if it is wrong.</p>
   <ol>
-    <li>Saber (master admin) makes Magpie (a 150 member) 150’s first admin by mistake: his Undo is refused, as it is today, so he makes another 150 member an admin first, and then makes Magpie (now 150’s admin) a member again.</li>
-    <li>Saber (master admin), whose home is 142, counts as one of 142’s own admins.</li>
+    <li>Saber (master admin) makes Magpie (a 150 member) 150’s first admin by mistake: his Undo is refused, as it is today, because 150 would lose its only admin of its own. So he makes another 150 member an admin first, and then makes Magpie (now 150’s admin) a member again.</li>
+    <li>Saber (master admin), whose home is 142, counts as one of 142’s own admins. So while he can sign in, 142’s other admins can all be made members, and the app does not refuse it.</li>
   </ol>
 </section>
 </main>
@@ -198,10 +211,10 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-o
 <!--
 D4639: differs: three of them change words you approved earlier
 D2306, D2308: differs: three of them change words you approved earlier
-D2240, D2241, D2246, D2626, D2201, D4280, D2806, D2816, D2250, D2311, D2903, D1625, D850, D2840, D2920, D3121, D2439, D4618, D2423, D3165: follows
-D4594, D4438, D4343, D765, D3315, D3226: follows
-D2198, D2808, D3329, D2624, D2638, D1693, D2437, D3228, D2481, D2730, D2651, D4643, D3171, D2211, D2258, D2639, D2752: does not touch this
-D2192, D2093, D3081, D2303, D2270, D3096, D3097, D2199, D3271: does not touch this
+D2240, D2626, D2201, D4280, D2806, D2816, D2250, D2311, D2903, D1625, D850, D2840, D2920, D3121, D2439, D4618, D3165, D853, D4348, D3438, D2303: follows
+D4438, D4343, D765, D3315, D3226: follows
+D2241, D2246, D2423, D4594, D2198, D2808, D3329, D2624, D2638, D1693, D2437, D3228, D2481, D2730, D2651, D4643, D3171, D2211, D2258, D2639, D2752: does not touch this
+D2192, D2093, D3081, D2270, D3096, D3097, D2199, D3271: does not touch this
 D2911, D2625, D3612, D2396, D2817, D2319, D2990, D2826, D3331, D2336, D2300: does not touch this
-Gone through for a47c7f98: a new page in place of the first one, built around 150 getting an admin of its own
+Gone through for 65ba3b6b: the ten corrections after its first check, four new pictures among them
 -->

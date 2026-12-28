@@ -7,11 +7,11 @@ Nothing here is ruled but what the full row of D4639 says; the rest is the chat'
 
 The words below were drafted by the chat, then reviewed and adjusted by a fresh Opus (28 Dec 26, 16:35, D4345).
 
-**1. A standing reminder, true from what is saved now, never from an event.** From the day 150 is made until an admin of its own can sign in; it comes back should that ever end (so never "yet"). Restored Plan never clears it.
+**1. A standing reminder, true from what is saved now, never from an event.** From the day 150 is made until it has an admin of its own; it comes back should that ever end (so never "yet"). Restored Plan never clears it.
 - Admin → Squadrons, 150's row, master admins only: "No admin of its own." Where no Plan holder can sign in either: "No admin of its own. Only a master admin can plan it."
 - The button on that row: "Make an admin on 150 →" (as the app's "Edit on 142 →"); it moves him to 150's Admin → Users by the same door as picking 150 in the Schedules menu.
 - The top of 150's Admin → Users, a master admin: "150 has no admin of its own. Add a person with a sign-in, or open a member, then set Role to Admin." A Plan holder: "You plan 150, but it has no admin of its own. Ask a master admin to make one."
-- 150's only own admin suspended (a suspended member made its admin): on Users "Osprey is 150's only admin of its own, and the sign-in is suspended. Open the row and press Enable."; on the row "Its admin's sign-in is suspended."
+- An own admin whose sign-in is suspended still ends the reminder: his row shows it, and no further words are made for it (the chat, after the page's first check: it can only come from making a suspended member the admin, as the only own admin cannot be suspended). The guard rail and the note go on counting only an admin who can sign in.
 
 **2. "+ New squadron".** The label "First admin" becomes "Give Plan to"; the sentence "Ranger gets Plan of 150, full access to it, but cannot make its admins. Once saved, make one on 150's Admin → Users." (before a pick "The admin you pick gets …"; a new place keeps "Saved together: …" in front). The refusal "Name the squadron's first admin." becomes "Pick an admin to give Plan to."
 
