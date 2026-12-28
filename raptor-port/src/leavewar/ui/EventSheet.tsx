@@ -335,8 +335,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   }
   /* the days are the writer's own answer (`eventDays`): none where it would refuse the place. A box to put right — a short form that is none — does not silence
      the line: the same Save goes through a moment later on the same days */
-  const days = savesHoliday ? eventDays(place()) : null
-  const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => days.includes(iso)) }))) : ''
+  const days = savesHoliday ? eventDays(place()) : null, written = new Set(days)
+  const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => written.has(iso)) }))) : ''
 
   /* SAVE KEEPS ITS PLACE. The window stands on its foot and grows upward until it is as tall as the screen lets it be (an iPhone's browser: about
      690px with the calendar up); from there whatever comes above Save — the calendar, the published days' line, a preset's words, a refusal, the
