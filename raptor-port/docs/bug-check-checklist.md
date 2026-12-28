@@ -111,6 +111,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
     person can see of another gets the security read too (§5, D1411).
 18. **Fix what the last check found (the second, or the only one). Have each fix read afresh and re-walk what it touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
 19. **The full gates green on the last pushed commit, never the quick check alone (D4701)** (§5; `.claude/rules/shipping.md` §The checks).
+    The sheet and the closing records are saved before the pull request is marked ready; the check's result goes in the report.
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
     `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or
     corrected, or why none; the agent's reading, D4634), the program's print of its jobs (§9, D4643),

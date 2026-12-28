@@ -29,8 +29,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   - **An earlier red quick run of the same commit** keeps the link from its early update (`early-link.mjs` refuses a commit with a red
     run): the merge then shows once `main`'s own run is green, as before D4638.
   - **"checks passed" alone does not end a run:** the part "failed then passed" may still be going. It judges nothing.
-  - **To go back to a full check at every push:** in `deploy.yml` the output `quick` always `false` and the last job's name plain, in the held copy too.
-- **A test part fails on "no such file" for a `.md`:** it reads a document the test machines do not download. Add the document to
+  - **To go back to a full check at every push:** in `deploy.yml` the output `quick` always `false`, `DRAFT` of the last job `false` too and its name
+    plain, the held copy and the tests that name these lines with them. `quick` alone fails every draft: the verdict wants the two the same.
+- **A test part fails on "no such file" for a `.md`, or says a document is not what it should be:** it reads a document the test machines do not download. Add the document to
   `EXCEPT` in `scripts/ci/checks-passed.mjs`, to the push lists of `deploy.yml` and `pages.yml` and to the three download lists: its tests name each place.
 - Before a wide local run state why GitHub cannot cover it. Keep required affected-area runs (D1086, D4341).
   For notes-only classification inspect the complete diff from the merge base to the pushed tip, both paths of
@@ -333,7 +334,8 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 - **An intermittent gate stop gets evidence and a filed item BEFORE its one re-run** (24 Sep 26, PR #431): check
   the failing step's code path against the diff; reproduce that step alone, repeatedly, on the change's build
   AND on the base's; file the residual as a backlog item with that evidence. The push that files it IS the one
-  re-run — on a pull request that carries code, any push restarts every gate (D151) — so never add a
+  re-run — on a pull request that carries code and is ready, any push restarts every gate (D151); on a draft it runs the quick check
+  alone, which says nothing of a browser test, so leave it ready for this one push (D4701) — so never add a
   `gh run rerun` on top of it, and never push while a run is still going. Two or more stops on the change's
   build and none on the base's, in that isolated probe, is a regression: stop there. Re-running first is hoping;
   refusing to merge forever blocks on a race the change never touched. (A known family, already measured and
@@ -390,8 +392,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   one named in (1) — not merely that a deployment appeared — after he says it is done, then send the one "it is live"
   notification (D143). If it is some other commit, say so at once: the wrong thing is live.
 - **Docs-only changes skip the gates** (the list: `**.md`, `.claude/**`, `.impeccable/**`,
-  `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`) — but never the register
-  of rules held by tests, `raptor-port/docs/held-by-tests.md`, whose change alone runs every test and the runner guard
+  `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`) — but never what a test
+  reads (`EXCEPT` in `checks-passed.mjs`: the register of rules held by tests, `raptor-port/docs/held-by-tests.md`, the other documents `shipping-steps.md`
+  §The checks names, the guards and `.claude/settings.json`), whose change alone runs every test and the runner guard
   ([HELD-BY-RUNNERS], his D3392, 7 Dec 26: the job "held by the runners" reads every test leg's report and fails unless
   each test the register names ran and passed; `checks-passed.mjs` counts it a gate). A push to `main` skips them by the
   trigger's `paths:` list (everything, `!` the notes, the register put back last — `paths-ignore` until 7 Dec 26); a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
@@ -814,7 +817,7 @@ routing every look through the gated Pages deploy.
   that will never appear on such a PR. Skipping the gates gives no permission to merge (corrected 17 Sep 26; the old wording said "merges immediately", the same
   stale exemption that got a fix merged without him on 9 Sep). For when a notes-only pull request may merge by itself,
   follow `.claude/rules/shipping.md` §"Push" and "merge live" (D4063, D4230). A mixed
-  code+docs PR still runs the full gates. **Changed 8 Nov 26 for pull requests ([TESTS-REQUIRED-ON-MAIN]):** a notes-only
+  code+docs PR still runs the full gates (a draft the quick check, D4701). **Changed 8 Nov 26 for pull requests ([TESTS-REQUIRED-ON-MAIN]):** a notes-only
   pull request now starts the workflow, which skips its gates from inside and reports "checks passed" — §Now above,
   the bullet "Docs-only changes skip the gates"; a push to `main` still skips the workflow entirely.
 - **Known cosmetic warning, deliberately deferred (15 Aug 26):** the runner

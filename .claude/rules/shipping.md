@@ -43,7 +43,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   run, its saved data kept till another preview opens; all links GitHub's, Vercel's on his ask (D3353, D3356, D3367).
 - **One full check when the job is built, a quick one (about 5 minutes) at each save that fixes something, one full check at the end
   (D4701): open the steps before pushing the first fix.** The pull request opens ready: the full check. `gh pr ready <n> --undo`
-  makes it a draft: each push is a quick check, and GitHub refuses to merge it. `gh pr ready <n>` after the last fix: the full
+  makes it a draft: each push is a quick check, and GitHub refuses to merge it. After the last fix bring `main` in, then `gh pr ready <n>`: the full
   check. "Green" means "checks passed" on the last pushed commit, its run ended, never "quick check only"; only then his look.
 - The link and the pictures come whenever you need him to review something, and when the work is done — not after
   every push of unfinished work (D905, D906, D4301). Where the link is: the steps.
@@ -96,7 +96,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 
 ## The checks
 
-- While the repo is public, GitHub's run of a ready pull request, the same set as his PC's, is a job's full check, its last one on the final files (how long
+- While the repo is public, GitHub's run of a ready pull request, the same set as his PC's, is a full check; a job's last one is on its final files (how long
   it takes: the steps); on his PC run only the tests of what you change and the build the walk drives (D1086, D1089, D902, D4701). A
   branch with no pull request, or one based on another branch, starts no checks. GitHub's machines download the
   project without the walks' pictures, which no check reads (D1091).

@@ -109,10 +109,12 @@ on:
       - 'raptor-port/docs/held-by-tests.md'
       - 'raptor-port/docs/data-model.md'
       - 'raptor-port/docs/engine-rules.md'
+      - 'raptor-port/docs/find-your-way.md'
       - 'raptor-port/docs/remarks-vocabulary.md'
       - 'raptor-port/docs/walk-scripts.md'
       - '.claude/hooks/**'
       - '.claude/settings.json'
+      - 'raptor-port/public/**'
   # A pull request ALWAYS starts this workflow ([TESTS-REQUIRED-ON-MAIN], chat 19, 8 Nov 26): its "checks passed" job is
   # one GitHub can require, and a workflow skipped by paths-ignore reports nothing, which would leave every notes-only
   # pull request waiting on that required job for ever. The same notes-only skip is made inside the run instead: the
@@ -389,6 +391,16 @@ jobs:
         if: needs.changes.outputs.quick == 'true'
         working-directory: raptor-port
         run: node scripts/ci/reading-tests.mjs run
+      # read by the job `failed then passed`: a test that fails here and passes in the full check is then known by its name
+      - name: Keep their report
+        if: ${{ !cancelled() && needs.changes.outputs.quick == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-quick
+          path: raptor-port/results/unit-quick.json
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
       # the browser parts split by time ([CI-SPEED], D3900): their planner's own tests — every file in exactly one part,
       # the filter naming one file, this workflow running each part as planned (seconds)
       - name: Browser parts planner
@@ -434,6 +446,7 @@ jobs:
       # five guards of the chats' commands whose tests nothing ran until 28 Dec 26 ([CHECKS-EACH-MERGE] step 1; half a minute). Their
       # sisters: push-guard and copy-place-guard below, ask-gate and plan-gate in the Docs guard
       - name: The guards' own tests
+        if: ${{ !cancelled() }}
         run: node --test .claude/hooks/bg-cwd-guard.test.mjs .claude/hooks/code-check-stop.test.mjs .claude/hooks/compact-hooks.test.mjs .claude/hooks/install-guard.test.mjs .claude/hooks/script-guard.test.mjs
       # The PC's door asks whether GitHub could take this folder: a commit shared with origin/main, which this download of one
       # commit has not got ([PC-DOOR], D4430). Its own commit stands in.
@@ -531,6 +544,7 @@ jobs:
             /raptor-port/docs/held-by-tests.md
             /raptor-port/docs/data-model.md
             /raptor-port/docs/engine-rules.md
+            /raptor-port/docs/find-your-way.md
             /raptor-port/docs/remarks-vocabulary.md
             /raptor-port/docs/walk-scripts.md
       - uses: actions/setup-node@v4
@@ -684,6 +698,7 @@ jobs:
             /raptor-port/docs/held-by-tests.md
             /raptor-port/docs/data-model.md
             /raptor-port/docs/engine-rules.md
+            /raptor-port/docs/find-your-way.md
             /raptor-port/docs/remarks-vocabulary.md
             /raptor-port/docs/walk-scripts.md
       - uses: actions/setup-node@v4
@@ -840,6 +855,7 @@ jobs:
             /raptor-port/docs/held-by-tests.md
             /raptor-port/docs/data-model.md
             /raptor-port/docs/engine-rules.md
+            /raptor-port/docs/find-your-way.md
             /raptor-port/docs/remarks-vocabulary.md
             /raptor-port/docs/walk-scripts.md
       - uses: actions/setup-node@v4
@@ -947,7 +963,8 @@ jobs:
   # WHAT FAILED AND THEN PASSED WITH NO APP FILE CHANGED, BY NAME (28 Dec 26, [CHECKS-EACH-MERGE] step 1; the plan
   # raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md §6; the script's own head says how). It runs on every
   # run, quick, full and main's, after the test parts, whatever they did. IT JUDGES NOTHING and can never turn a run red:
-  # `continue-on-error` stands on the job itself, the script ends well whatever GitHub answers, "checks passed" does not
+  # `continue-on-error` stands on the job itself and on each step of it (GitHub may list a job that failed as failed though its run is
+  # green, and early-link.mjs and report.mjs read that list), the script ends well whatever GitHub answers, "checks passed" does not
   # wait for it and nothing else reads it (unsteady.test.mjs holds these lines). `actions: read` is for the run's own list
   # of parts and the files earlier tries kept. Read them with: node raptor-port/scripts/ci/unsteady.mjs list
   failed-then-passed:
@@ -962,6 +979,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        continue-on-error: true
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -979,6 +997,8 @@ jobs:
           merge-multiple: true
       - name: What failed and then passed
         id: note
+        continue-on-error: true
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -987,6 +1007,7 @@ jobs:
         run: node raptor-port/scripts/ci/unsteady.mjs note reports kept
       # a pull request is run again within days; the list for a person looks back 14
       - name: Keep this try's failures
+        continue-on-error: true
         if: steps.note.outputs.failed == 'true'
         uses: actions/upload-artifact@v4
         with:
@@ -995,6 +1016,7 @@ jobs:
           overwrite: true
           retention-days: 14
       - name: Keep the record
+        continue-on-error: true
         if: steps.note.outputs.log == 'true'
         uses: actions/upload-artifact@v4
         with:

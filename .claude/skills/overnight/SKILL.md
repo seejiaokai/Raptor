@@ -221,7 +221,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
   be opened"), then open it and push nothing more until step 1's command shows no run of the last pushed commit going
   — read it again a few minutes after a push: GitHub has listed a push's runs five minutes late.
   Make it a draft before the first fix is pushed (`gh pr ready <n> --undo`, a quick check each push) and ready again after the
-  last (`gh pr ready <n>`, the full check): `raptor-port/docs/shipping-steps.md` §"The loop" (D4701). A night ends with each built
+  last (`gh pr ready <n>`, the full check), the block that branch carries pushed before that: `raptor-port/docs/shipping-steps.md` §"The loop" (D4701). A night ends with each built
   job ready and its full check green, or the morning report says it is not.
   A job cut from another unmerged branch gets none at night: the morning report
   offers him one pull request carrying the related work (D822).
@@ -245,7 +245,8 @@ and checked, so a short night leaves that pull request as its checked jobs.
   command, the branch is released in this checkout (`git switch --detach`), so the morning chat's switch to it works
   (D975). If he then gives this chat more work (his answers, a fix), it switches back first (`git switch
   claude/<name>`); if a new chat already holds the branch, the work goes to that chat.
-- **One notification**, one line: done, or blocked, and where to look.
+- **One notification**, one line: done, or blocked, and where to look. Besides it only a failed repeat of a merge the link already
+  shows, told at once (D4638).
 - **The report**, short, plain words, in this order:
   1. what is ready for his look — per job: what it does in the app, the preview link, the pictures (several pictures go
      as one Artifact page, sharp, tap to zoom); a list written during the night — differences from a drawing, findings —
@@ -288,5 +289,5 @@ and checked, so a short night leaves that pull request as its checked jobs.
 - [ ] Every job has its evidence sheet with a `Walk:` line, or is reported as not checked.
 - [ ] All owed reads listed by the Part 1 rule, including missing required code seats (D4341).
 - [ ] Every new ruling is recorded; the `Rulings:` line is filled.
-- [ ] One notification sent, no more. Nothing merged, unless he gave "auto merge live" for the night (D1093, D1980);
+- [ ] One notification sent, no more, but for a failed repeat of a merge the link already shows (D4638). Nothing merged, unless he gave "auto merge live" for the night (D1093, D1980);
       nothing pushed to `main`.

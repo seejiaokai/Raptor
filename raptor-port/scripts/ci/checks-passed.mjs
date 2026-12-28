@@ -32,15 +32,18 @@ export const NOTES_ONLY = [
  *  runs every test. The register of rules held by tests ([HELD-BY-RUNNERS], his D3392; the plan's F-H2); since 28 Dec 26
  *  ([CHECKS-EACH-MERGE] step 1) the documents a test holds against the app or a guard, the guards, and the settings two
  *  guards' tests read. The push triggers list them last, after their `!` lines (a test compares them). So that this list
- *  cannot go stale, deploy.yml's test parts download no other .md file: a test that reads one more fails there. */
+ *  cannot go stale, deploy.yml's test parts download no other .md file: a test that reads one more fails there.
+ *  And everything in the app's public folder, which goes out with the app as it stands, a document there too. */
 export const EXCEPT = [
   'raptor-port/docs/held-by-tests.md',
   'raptor-port/docs/data-model.md',
   'raptor-port/docs/engine-rules.md',
+  'raptor-port/docs/find-your-way.md',
   'raptor-port/docs/remarks-vocabulary.md',
   'raptor-port/docs/walk-scripts.md',
   '.claude/hooks/**',
   '.claude/settings.json',
+  'raptor-port/public/**',
 ];
 /** GitHub's pattern rules: `**` crosses folders, `*` does not. */
 const toRe = (g) => new RegExp('^' + g.split(/(\*\*|\*)/).map((p) => (p === '**' ? '.*' : p === '*' ? '[^/]*' : p.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$');
@@ -111,14 +114,25 @@ export function heldLines(file, text) {
 }
 /* the job name GitHub requires, in any spelling of the line and inside an expression too; the gates are not held, so one of them could take it */
 const NAMED = /^\s*["']?name["']?\s*:.*checks passed/;
-/* a job's name made by an expression, or written on the lines below it, can spell anything: only the two that name their parts, and the held one */
-const MADE = /^ {4}["']?name["']?\s*:\s*(?:["']?.*\$\{\{|[>|])/, PARTS = /^ {4}name: (?:unit|geometry) \(/;
+/* a job's name stands as plain words on one line. Made by an expression, quoted, or run on over the next line it could spell anything; the
+   two that name their parts are known letter for letter, and the third is the held one */
+const NAME_LINE = /^ {4}["']?name["']?\s*:/, PLAIN = /^ {4}name: \w[\w (),'-]*$/;
+const PARTS = [
+  "    name: unit (${{ matrix.project }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})",
+  "    name: geometry (${{ matrix.project }}${{ (matrix.shard || matrix.part) && format(' {0}', matrix.shard || matrix.part) || '' }})",
+];
+/** The first job name of deploy.yml that is not so, or undefined */
+function oddName(text) {
+  const lines = text.split(LINE_END).filter((l) => !/^[ \t]*(#|$)/.test(l));
+  const at = lines.findIndex((l, i) => NAME_LINE.test(l) && !NAMED.test(l) && (!(PLAIN.test(l) || PARTS.includes(l)) || /^ {5}/.test(lines[i + 1] ?? '')));
+  return lines[at];
+}
 /** '' when the workflow's text says what its copy says; else the first line that differs, and what to do about it. */
 export function differs(file, text, copy) {
   const named = text.split(LINE_END).filter((l) => NAMED.test(l)).length;
   if (file === DEPLOY && named !== 1) return `${file} names ${named} jobs "checks passed", the name GitHub requires (D4270). Give that name to the job "checks-passed" and to no other job`;
-  const made = file === DEPLOY && text.split(LINE_END).find((l) => MADE.test(l) && !PARTS.test(l) && !NAMED.test(l));
-  if (made) return `${file} has a job whose name is made by an expression, ${JSON.stringify(made)}: it could spell "checks passed", the name GitHub requires (D4270). Write the name out`;
+  const odd = file === DEPLOY && oddName(text);
+  if (odd) return `${file} has a job whose name is not plain words on one line, ${JSON.stringify(odd)}: it could spell "checks passed", the name GitHub requires (D4270). Write the name out`;
   const now = heldLines(file, text), was = heldLines(file, copy);
   const at = Array.from({ length: Math.max(now.length, was.length) }, (_, i) => i).find((i) => now[i]?.[0] !== was[i]?.[0]);
   if (at === undefined) return '';

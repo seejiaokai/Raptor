@@ -29,7 +29,7 @@ lands on the short form, which names the section here. The rulings behind each l
   `.claude/skills/`, `.claude/agents/`, `.claude/launch.json`, `AGENTS.md`, `raptor-port/CLAUDE.md` or anything under
   `.github/` (D1407, D1980, D4623). A raise of any size limit on the project's notes counts as notes when a line needs the room, never ahead (D4623). How we work's and its guide's are raised only after making room, in `raptor-port/docs/how-we-work-room.md` (D4502). Before merging, check the diff of `raptor-port/scripts/docsize.mjs` line by line. Only a file's new limit in each list holding it, a rulings page's `by` mark (D3601) and the note of the raise qualify. Any other change to the script, including a check or a message, waits for his "merge live". Name each raise in the closing report (D4623). Vercel builds a change to `docsize.mjs`, so wait for READY as under "Done" below; one to notes alone it skips: confirm the skip there.
 - Before such a merge — since `npm run rulecheck` reads the behaviour registers and the gates skip a notes-only pull request —
-  the agent runs it, with the secrets scan, until [REVIEW-LAYERS] builds the guard that does it (D1407, D1980) — before a
+  the agent runs it, until [REVIEW-LAYERS] builds the guard that does it (D1407, D1980; the project's secrets scan is off, D3988) — before a
   rules-diet step's merge too (D3603). The unit tests that read documents need no run by hand any more: GitHub counts a document
   a test reads as an app file, and runs every test on a change to one (the list: §The checks, "Docs-only changes skip the gates").
 - Chats may run side by side as long as they never clash in anything, and above all two never merge at once: parallel
@@ -80,17 +80,23 @@ lands on the short form, which names the section here. The rulings behind each l
   it ready stops the merge.
   1. The job is built: open the pull request ready, not as a draft. Its first full check runs during the first of the walk and
      the read (D1086, D4692). A branch that clashes with `main` starts no run at all: bring `main` in first.
-  2. Before the first fix is pushed: `gh pr ready <n> --undo`. Each push is then a quick check. Send the job's own tests beside
-     it (§The checks, the chosen-tests send).
-  3. The last fix is in: still a draft, bring `main` in and save the closing records.
-  4. Once no run of that commit is going: `gh pr ready <n>`. This starts the full check by itself, with no push. See within two
-     minutes that it has started. If none has, or it was cancelled, make it a draft and ready again.
+  2. Before the first fix is pushed: `gh pr ready <n> --undo` (notes alone: never a draft, there is nothing to save). Each push is then a quick check. Run the tests of what the
+     fix touches beside it (§The checks: several unit test files by the send).
+  3. The last fix is in: still a draft, bring `main` in and save the closing records, the evidence sheet among them. No fix was
+     needed: do the same while it is ready; that push is the last full check, so go to step 5.
+  4. Once no run of that commit is going: `gh pr ready <n>`. This starts the full check by itself, with no push. See within five
+     minutes that it has started. If none has, or it was cancelled, make it a draft and ready again; a clash with `main` starts
+     none, so bring `main` in.
   5. Green means "checks passed" on the last pushed commit, and the run has ended: the link's early update asks for a finished
-     run. Only then ask for his look.
+     run. `gh pr checks <n>` shows "checks passed" and "docs-guard", both with "pass", and the run list in "Never push while" below none going. Only
+     then ask for his look.
+     **A full check is red, the first or the last:** read which parts failed. One that fell over by chance: its evidence filed,
+     and one re-run (`gates-and-deploy.md`, "An intermittent gate stop"). A fault: from step 2, and before marking it ready run the very tests that failed, for a quick check runs no browser
+     test and nothing of the Tracker's: unit files by the send, one browser file on the PC (`npm run test:e2e -- e2e/<file>`).
   6. He asks for a change, or settling a clash changed this job's own app code: from step 2 again, and his look again (D1742,
-     D1746). Another job's change has gone live before his "merge live": from step 3. After his "merge live": bring `main` in
-     with the pull request still ready and nothing else saved, wait for its one full check, then the four merge steps. His word
-     stands.
+     D1746). Another merge, notes too, has left the branch behind, before his "merge live" or after it: bring `main` in with the
+     pull request still ready and nothing else saved. That push starts its one full check: step 5. After his "merge live", then
+     the four merge steps: his word stands.
   7. At the merge, the four steps above, the level check above all: GitHub does not ask for it.
 
   The two habits (D4701): bring `main` in just before asking for his look, and again only if another merge leaves the branch
@@ -178,7 +184,7 @@ lands on the short form, which names the section here. The rulings behind each l
      own (otherwise a later app change has gone in: mend forward). In a fresh copy of the project, on a new branch level with `main`:
      - List the files: `git diff --no-renames --name-status <merge>^1 <merge>`. Leave out the docs-only list (§The checks,
        "Docs-only changes skip the gates"): those all stay, but a hook or setting under `.claude/` that calls a file you put
-       back goes back with it, and joins the list.
+       back goes back with it, and joins the list. What a test reads (`EXCEPT`, §The checks) is not docs-only and goes back with the app.
      - `M` or `D`: `git checkout <merge>^1 -- <file>`. `A`: `git rm <file>`. Commit.
      - Check: `git diff --name-only <merge>^1 HEAD` names only files on that list.
      - In a second commit, say in the job's block and its backlog item that the app change is out, and correct any document
@@ -279,7 +285,7 @@ lands on the short form, which names the section here. The rulings behind each l
 - **The PC's one door (D4430).** `PC DOOR — NOT RUN HERE` means nothing ran and GitHub can do it, even with the PC
   free. Follow the way it prints: the send line for several unit test files; for the full suite, all browser tests,
   the gate set, Tracker smoke, speed check, adapted probes or the document self-test, push and read the pull request's
-  run; for a break-test list naming several test files, GitHub's break job (`breaks.yml`).
+  full run (a draft's quick check does not hold them: mark it ready, D4701); for a break-test list naming several test files, GitHub's break job (`breaks.yml`).
   A heavy check GitHub cannot run yet (several chosen browser files, one probe, several `node --test` files, any other
   command) runs with `node scripts/gatelock.mjs exec "<branch> — <what>" --chat <n> -- <command>` (D976). It asks no
   reason and records that GitHub had no way. `--in <folder>` runs it in another folder.
@@ -434,14 +440,14 @@ lands on the short form, which names the section here. The rulings behind each l
   always reports, so GitHub can require it beside the Docs guard, D4270 — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
   (`docs-guard.yml`) still runs on every pull request and every push to `main`.
   **Not on that list, though their names would put them there, because a test reads them (`EXCEPT` in
-  `raptor-port/scripts/ci/checks-passed.mjs`):** `held-by-tests.md`, `data-model.md`, `engine-rules.md`, `remarks-vocabulary.md`,
-  `walk-scripts.md` (in `raptor-port/docs/`), `.claude/hooks/**` and `.claude/settings.json`. A change to one runs every test. The
+  `raptor-port/scripts/ci/checks-passed.mjs`):** `held-by-tests.md`, `data-model.md`, `engine-rules.md`,
+  `find-your-way.md`, `remarks-vocabulary.md`, `walk-scripts.md` (in `raptor-port/docs/`), `.claude/hooks/**` and `.claude/settings.json`. A change to one runs every test. The
   test machines download no other `.md` file, so a new test that reads one fails there until it joins the list.
 - The exemption covers the gates only. For when notes may merge by themselves, including a rules-diet step that
   only rewrites or shortens his rulings, follow §"Push" and "merge live" (D1407, D4623, D3603, D1980, D4230).
   A rule that governs the agent, a hook, a setting, a working guide or a workflow still needs his "merge live".
 - A pull request that mixes code and docs runs everything — and GitHub judges the whole pull request, so once it
-  carries code even a notes-only push re-runs every gate (D151).
+  carries code even a notes-only push re-runs every gate (D151), or on a draft the quick check (D4701).
 
 ## Pull requests
 

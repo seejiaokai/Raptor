@@ -15,8 +15,12 @@
  * on the record `unsteady-tests`, kept 90 days. A browser test that passed on its one retry is written down at once.
  * NOT KNOWN HERE: a failure whose app files then changed. The chat judges that one itself.
  *
- * WHICH TRY A PART BELONGS TO is told by when it started: a second try carries the parts it does not run again over under a
- * new number, each with its first start (measured 28 Dec 26, run 51961627092).
+ * Nor, where two runs of the same files overlap, a pass whose run was read before the other had written its failure down; and two
+ * that read one failure in the same moment may both name it on their pages (the list counts it once).
+ *
+ * EACH RESULT IS KNOWN BY WHEN IT ENDED: "then passed" is a pass that ended after the failure did, whichever run began first, and a
+ * second try, which carries the parts it does not run again over with their first times (measured 28 Dec 26, run 51961627092),
+ * brings no second failure with them.
  * Tests: node --test raptor-port/scripts/ci/unsteady.test.mjs (deploy.yml's job `build` runs them) */
 import { execFile, execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -32,8 +36,15 @@ export const FILE_ITSELF = '(the file itself)'
 /* the summary jobs, which repeat what a part said, and this job */
 const NO_PART = ['checks passed', 'quick check only', 'failed then passed']
 const HELD = 'held by the runners'
+const QUICK = 'unit-quick', QUICK_STEP = 'The tests that only read files'
+/* the step of a part that runs its tests, and the guard's own: where a test is named, these failed because of it. Any other step that
+   failed (a report not kept, an install) is named by itself */
+const TEST_STEPS = { unit: 'Test', geometry: 'Geometry' }, HELD_STEP = 'Every test the register names ran and passed'
 /* how many tries of one id are looked back on: GitHub finds a kept file by its exact name alone */
-const TRIES = 5
+const TRIES = 10
+/* a failure is kept 14 days (deploy.yml), so no older record can hold one; and so many files are asked for at once */
+const KEPT_MS = 15 * 24 * 3600_000, AT_ONCE = 6
+const each = async (list, f) => { const out = []; for (let i = 0; i < list.length; i += AT_ONCE) out.push(...await Promise.all(list.slice(i, i + AT_ONCE).map(f))); return out }
 const failedName = (id, attempt) => `failed-${id}-${attempt}`
 const isText = v => typeof v === 'string'
 const time = t => Date.parse(t) || 0
@@ -47,33 +58,40 @@ export function appId(tree) {
 
 /* ---------- the runners' reports ---------- */
 
-/** The job a leg's report comes from: `unit-raptor-3of10` is GitHub's "unit (raptor 3/10)"; null for any other file */
+/** The job a leg's report comes from: `unit-raptor-3of10` is GitHub's "unit (raptor 3/10)", and `unit-quick`, a draft's file-reading
+ *  tests, the job "build"; null for any other file */
 export function jobOfLeg(leg) {
+  if (leg === QUICK) return 'build'
   const m = /^(unit|geometry)-(.+)-(?:(?:part)?(\d+)of(\d+)|all)$/.exec(leg)
   return m && `${m[1]} (${m[2]}${m[3] ? ` ${m[3]}/${m[4]}` : ''})`
 }
-/** One leg's report: [{ project, file, name (whole, with its groups), state: passed | failed | retried }]. A test that was
+/** One leg's report: [{ project, file, name (whole, with its groups), state: passed | failed | retried, at: when it ended }]. A test that was
  *  switched off is not in it. One name met twice in a file passes only where both do. */
 export function testsOf(leg, report) {
   const out = new Map(), rank = { passed: 0, retried: 1, failed: 2 }
-  const add = (project, file, names, state) => {
-    const t = { project, file: file ?? '', name: names.filter(Boolean).join(' › '), state }, k = JSON.stringify([project, file, t.name])
+  const add = (project, file, names, state, ended) => {
+    const t = { project, file: file ?? '', name: names.filter(Boolean).join(' › '), state, at: new Date(ended).toISOString() }, k = JSON.stringify([project, file, t.name])
     if (state && !(rank[out.get(k)?.state] >= rank[state])) out.set(k, t)
   }
   if (leg.startsWith('unit-')) {
-    const project = /^unit-(.+)-(?:\d+of\d+|all)$/.exec(leg)[1]
+    const named = /^unit-(.+)-(?:\d+of\d+|all)$/.exec(leg)?.[1]
     for (const f of report.testResults ?? []) {
-      const file = normalisePath(f.name), its = f.assertionResults ?? []
-      for (const a of its) add(project, file, [...(a.ancestorTitles ?? []), a.title], { passed: 'passed', failed: 'failed' }[a.status])
+      const file = normalisePath(f.name), its = f.assertionResults ?? [], ended = f.endTime
+      /* the quick run takes both projects' files in one go: vite.config.ts parts them by their folder */
+      const project = named ?? (file?.startsWith('src/leavewar/') ? 'leavewar' : 'raptor')
+      for (const a of its) add(project, file, [...(a.ancestorTitles ?? []), a.title], { passed: 'passed', failed: 'failed' }[a.status], ended)
       /* a file that stopped before any test of it failed: it could not be loaded, or its set-up fell over */
-      if (f.status === 'passed' || !its.some(a => a.status === 'failed')) add(project, file, [FILE_ITSELF], f.status === 'passed' ? 'passed' : 'failed')
+      if (f.status === 'passed' || !its.some(a => a.status === 'failed')) add(project, file, [FILE_ITSELF], f.status === 'passed' ? 'passed' : 'failed', ended)
     }
     return [...out.values()]
   }
   const root = String(report.config?.rootDir ?? '').replace(/\\/g, '/').replace(/\/$/, '')
   const walk = (suite, groups) => {
     for (const s of suite.specs ?? []) for (const t of s.tests ?? []) {
-      add(t.projectName, normalisePath(`${root}/${s.file ?? suite.file}`), [...groups, s.title], { expected: 'passed', flaky: 'retried', unexpected: 'failed' }[t.status])
+      /* a pass is one that was meant to pass and whose last try did: a test switched off after a failure is "flaky" to Playwright too */
+      const last = t.results?.at(-1), passed = t.expectedStatus === 'passed' && last?.status === 'passed'
+      const state = t.status === 'unexpected' || (t.status === 'flaky' && !passed) ? 'failed' : !passed ? undefined : t.status === 'flaky' ? 'retried' : 'passed'
+      if (last) add(t.projectName, normalisePath(`${root}/${s.file ?? suite.file}`), [...groups, s.title], state, time(last.startTime) + (last.duration ?? 0))
     }
     for (const s of suite.suites ?? []) walk(s, [...groups, s.title])
   }
@@ -81,7 +99,6 @@ export function testsOf(leg, report) {
   for (const s of report.suites ?? []) walk(s, [])
   return [...out.values()]
 }
-const startOf = report => (typeof report.startTime === 'number' ? report.startTime : time(report.stats?.startTime))
 
 /* ---------- GitHub's own list of the run's parts ---------- */
 
@@ -104,8 +121,8 @@ export function partsOf(jobs, workflow) {
   const limit = limitsOf(workflow), failed = [], passed = []
   for (const j of jobs) {
     if (j.status !== 'completed' || NO_PART.includes(j.name)) continue
-    const at = j.started_at, steps = j.steps ?? [], minutes = limit(j.name)
-    const cut = j.conclusion === 'cancelled' && minutes > 0 && time(j.completed_at) - time(at) >= minutes * 60_000
+    const at = j.completed_at, steps = j.steps ?? [], minutes = limit(j.name)
+    const cut = j.conclusion === 'cancelled' && minutes > 0 && time(at) - time(j.started_at) >= minutes * 60_000
     if (['failure', 'timed_out'].includes(j.conclusion) || cut) {
       const bad = steps.filter(s => ['failure', 'timed_out', ...(cut ? ['cancelled'] : [])].includes(s.conclusion))
       /* no step to name: the machine was lost, or the part never began */
@@ -121,42 +138,44 @@ export function partsOf(jobs, workflow) {
 
 const keyOf = x => JSON.stringify(x.part === undefined ? ['test', x.project, x.file, x.name] : ['part', x.part, x.step])
 const sayOf = x => (x.part === undefined ? `${x.project}, ${x.file}: "${x.name}"` : `the part "${x.part}"` + (x.step ? `, step "${x.step}"` : ''))
-/* one failure, wherever it is met again: what, in which run, in the try that began when */
+/* one failure, wherever it is met again: what, in which run, ended when */
 const same = f => JSON.stringify([f.key, f.run, f.at])
 const good = f => f && isText(f.key) && isText(f.say) && Number.isInteger(f.run) && isText(f.at) && time(f.at) > 0
 const goodEntry = e => e && isText(e.key) && isText(e.say) && good({ ...e.failed, key: e.key, say: e.say })
 
-/** This try, read against what earlier tries of the same app files left. `store.named(name)` lists the kept files of that name,
+/** This try, read against what earlier tries of the same app files left. `store.named(name, since)` lists the kept files of that name,
  *  `store.open(one)` reads one; each answers null where GitHub gave no answer. Gives { failedName, failed, log, fresh, unread }:
  *  what to keep of this try, the run's record (null: nothing to write), and what is new on it. */
 export async function note({ id, run, attempt, jobs, reports, workflow, store }) {
   const unread = [], read = async (name, what) => {
     const all = await store.named(name)
     if (!all) { unread.push(what); return [] }
-    return Promise.all(all.map(async a => ({ ...a, what: await store.open(a) })))
+    return each(all, async a => ({ ...a, what: await store.open(a) }))
   }
   /* this try */
-  const parts = partsOf(jobs, workflow), start = new Map(jobs.map(j => [j.name, j.started_at])), failures = [], passes = new Map(), retried = [], told = new Set()
+  const parts = partsOf(jobs, workflow), known = new Set(jobs.map(j => j.name)), failures = [], passes = new Map(), retried = [], told = new Set()
   const pass = (key, at) => { if (!(time(passes.get(key)) >= time(at))) passes.set(key, at) }
   for (const [leg, report] of Object.entries(reports)) {
-    const part = jobOfLeg(leg), at = start.get(part)
-    /* a report older than its part is an earlier try's: the part ran again and left none */
-    if (!at || !report || startOf(report) < time(at)) continue
+    const part = jobOfLeg(leg)
+    if (!known.has(part) || !report) continue
     for (const t of testsOf(leg, report)) {
-      const f = { key: keyOf(t), say: sayOf(t), run, attempt, at }
-      if (t.state === 'passed') pass(f.key, at)
-      else if (t.state === 'retried') retried.push(f)
+      const f = { key: keyOf(t), say: sayOf(t), run, attempt, at: t.at }
+      /* one that passed on its retry has passed: it answers an earlier try's failure too */
+      if (t.state !== 'failed') pass(f.key, t.at)
+      if (t.state === 'passed') continue
+      if (t.state === 'retried') retried.push(f)
       else { failures.push(f); told.add(part) }
     }
   }
-  const leg = p => /^(unit|geometry) \(/.test(p)
-  /* a part whose own tests are named above, and the guard that only repeats a failed leg, are kept but not named besides */
-  for (const p of parts.failed) failures.push({ key: keyOf(p), say: sayOf(p), run, attempt, at: p.at, ...(told.has(p.part) || (p.part === HELD && parts.failed.some(q => leg(q.part))) ? { besides: true } : {}) })
+  const leg = p => TEST_STEPS[/^(unit|geometry) \(/.exec(p.part)?.[1]] === p.step
+  /* the step that ran the tests named above, and the guard that only repeats a failed leg, are kept but not named besides */
+  const besides = p => (told.has(p.part) && (leg(p) || p.step === QUICK_STEP)) || (p.part === HELD && p.step === HELD_STEP && parts.failed.some(leg))
+  for (const p of parts.failed) failures.push({ key: keyOf(p), say: sayOf(p), run, attempt, at: p.at, ...(besides(p) ? { besides: true } : {}) })
   for (const p of parts.passed) pass(keyOf(p), p.at)
 
   /* what earlier tries of these files left */
   const kept = (await Promise.all(Array.from({ length: Math.max(TRIES, attempt) }, (_, i) => read(failedName(id, i + 1), 'the failures of earlier tries')))).flat()
-  if (kept.some(k => !k.what)) unread.push('the failures of an earlier try')
+  if (kept.some(k => !Array.isArray(k.what?.failures))) unread.push('the failures of an earlier try')
   const before = kept.flatMap(k => (Array.isArray(k.what?.failures) ? k.what.failures : [])).filter(f => good(f) && !f.besides)
   const found = [...retried.map(f => ({ key: f.key, say: f.say, how: 'its one retry', failed: f, passed: f })),
     ...before.filter(f => time(passes.get(f.key)) > time(f.at)).map(f => ({ key: f.key, say: f.say, how: 'a later try of the same app files', failed: f, passed: { run, attempt, at: passes.get(f.key) } }))]
@@ -165,12 +184,12 @@ export async function note({ id, run, attempt, jobs, reports, workflow, store })
   if (!found.length) return { ...out, unread: [...new Set(unread)] }
 
   /* once: not again where a record already holds it */
-  const lists = await store.named(RECORD), records = lists && await Promise.all(lists.map(async a => ({ ...a, what: await store.open(a) })))
+  const lists = await store.named(RECORD, Date.now() - KEPT_MS), records = lists && await each(lists, async a => ({ ...a, what: await store.open(a) }))
   const entries = r => (Array.isArray(r.what?.entries) ? r.what.entries.filter(goodEntry) : []), has = new Set((records ?? []).flatMap(entries).map(e => same({ ...e.failed, key: e.key })))
   for (const e of found) { const k = same({ ...e.failed, key: e.key }); if (!has.has(k)) { has.add(k); out.fresh.push(e) } }
   const mine = (records ?? []).find(r => r.run === run)
   /* a run has one record, and this try's would take the earlier try's place: where that could not be read, it is left as it is */
-  if (!records || (mine && !mine.what)) unread.push(`the record "${RECORD}"`)
+  if (!records || (mine && !Array.isArray(mine.what?.entries))) unread.push(`the record "${RECORD}"`)
   else if (out.fresh.length) out.log = { entries: [...(mine ? entries(mine) : []), ...out.fresh] }
   return { ...out, unread: [...new Set(unread)] }
 }
@@ -188,8 +207,10 @@ export function tally(records) {
   return [...all.values()].sort((a, b) => b.times - a.times || time(b.last) - time(a.last))
 }
 
-/** A name as it may stand in a log line GitHub reads and on a run's page */
-export const calm = s => String(s).replace(/[\r\n]+/g, ' ').replace(/[`|<>]/g, c => ({ '`': '\'', '|': '/', '<': '(', '>': ')' })[c]).slice(0, 400)
+/** A name as it may stand in a log line GitHub reads: one line, so none of it can begin a command */
+export const calm = s => String(s).replace(/[\r\n\u0085\u2028\u2029]+/g, ' ').slice(0, 400)
+/** …and on a run's page: every sign the page would act on, as the sign itself */
+export const onPage = s => calm(s).replace(/[&<>`|*_[\]\\#~@!]/g, c => `&#${c.charCodeAt(0)};`)
 
 /* ---------- GitHub ---------- */
 
@@ -242,7 +263,7 @@ async function noteRun(reportsDir, outDir, env) {
   for (const u of got.unread) console.log(`::warning::${u} could not be read: something that failed and then passed may be missing here`)
   console.log(`${Object.keys(reports).length} test reports and ${jobs.length} parts read; ${got.failed?.failures.length ?? 0} failures kept, ${got.fresh.length} failed and then passed`)
   if (env.GITHUB_STEP_SUMMARY && got.fresh.length) {
-    appendFileSync(env.GITHUB_STEP_SUMMARY, `### Failed and then passed, no app file changed\n\nLook into each today: mend it, or file it by name.\n\n${got.fresh.map(e => `- ${calm(e.say)} (on ${e.how})`).join('\n')}\n\n`)
+    appendFileSync(env.GITHUB_STEP_SUMMARY, `### Failed and then passed, no app file changed\n\nLook into each today: mend it, or file it by name.\n\n${got.fresh.map(e => `- ${onPage(e.say)} (on ${e.how})`).join('\n')}\n\n`)
   }
 }
 
@@ -251,7 +272,7 @@ async function list(argv, env) {
   if (!(days > 0)) throw new Error('usage: unsteady.mjs list [--days 14]')
   const repo = env.REPO || (await json('repos/{owner}/{repo}'))?.full_name, github = onGitHub(repo), all = repo && await github.named(RECORD, Date.now() - days * 24 * 3600_000)
   if (!all) throw new Error('GitHub did not list the records')
-  const records = await Promise.all(all.map(a => github.open(a))), lost = records.filter(r => !r).length, rows = tally(records.map(r => r?.entries ?? []))
+  const records = await each(all, a => github.open(a)), lost = records.filter(r => !r).length, rows = tally(records.map(r => r?.entries ?? []))
   console.log(rows.length ? rows.map(r => `${r.times} x  last ${r.last.slice(0, 16).replace('T', ' ')} UTC  ${calm(r.say)}`).join('\n') : `Nothing failed and then passed in the last ${days} days.`)
   if (lost) { console.log(`${lost} of ${all.length} records could not be read: this list may lack some.`); process.exitCode = 3 }
 }

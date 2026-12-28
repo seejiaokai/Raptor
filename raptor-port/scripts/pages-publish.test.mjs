@@ -138,10 +138,12 @@ const TRIGGERS = `on:
       - 'raptor-port/docs/held-by-tests.md'
       - 'raptor-port/docs/data-model.md'
       - 'raptor-port/docs/engine-rules.md'
+      - 'raptor-port/docs/find-your-way.md'
       - 'raptor-port/docs/remarks-vocabulary.md'
       - 'raptor-port/docs/walk-scripts.md'
       - '.claude/hooks/**'
       - '.claude/settings.json'
+      - 'raptor-port/public/**'
   workflow_run:
     workflows: ['Deploy to GitHub Pages']
     types: [completed]

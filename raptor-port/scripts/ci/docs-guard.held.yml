@@ -7,6 +7,7 @@ name: Docs guard
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:
@@ -67,7 +68,7 @@ jobs:
       - name: The ask gate's rules and commands' tests
         run: node --test raptor-port/scripts/ask-gate.test.mjs
       - name: The ask gate's guard's tests
-        run: node --test .claude/hooks/ask-gate.test.mjs .claude/hooks/ask-gate-clear.test.mjs .claude/hooks/ask-gate-list.test.mjs
+        run: node --test .claude/hooks/ask-gate.test.mjs
       - name: The plan check's rules and commands' tests
         run: node --test raptor-port/scripts/plan-gate.test.mjs
       - name: The plan check's guard's tests

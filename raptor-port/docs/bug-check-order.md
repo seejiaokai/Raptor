@@ -640,7 +640,7 @@ handed; their faults becoming scenarios; the walk sized after their fixes; how t
 check) → roll-call and door check → the walk and the required reads (the same brief under §4) in the order above, **the
 sizing step (§7.0)** before the walk; what the first finds is fixed before the second starts (the touched tests on his PC;
 the fixes pushed as a draft once the run in progress has finished, D151, D4701) → fix what the second finds → re-walk only what the fixes
-touched → the pull request marked ready, GitHub's full check green on the last pushed commit (never the quick one, D4701) → finish the sheet → the owner's look → his "merge live". Once the
+touched → finish the sheet and the closing records, still a draft → the pull request marked ready, GitHub's full check green on the last pushed commit (never the quick one, D4701) → the owner's look → his "merge live". Once the
 repo is private again, each "gates" step is the full set on his PC (D1086).
 
 The roll-call comes before both: reading for absence works when there is a list in hand.

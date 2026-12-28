@@ -151,6 +151,10 @@ test('fails when the first job passed but gave no answer — never read as notes
   for (const changes of [{ result: 'success', outputs: {} }, { result: 'success', outputs: { code: '' } }, { result: 'success' }]) {
     assert.equal(verdict({ ...SKIPPED, changes }, PR).ok, false, JSON.stringify(changes));
   }
+  // and with the draft's answer in order, so that it is the missing code answer that is refused
+  for (const outputs of [{ quick: 'false' }, { quick: 'false', code: '' }, { quick: 'false', code: 'no' }]) {
+    assert.match(verdict({ ...SKIPPED, changes: { result: 'success', outputs } }, PR).why, /gave no answer on what changed/, JSON.stringify(outputs));
+  }
   assert.equal(verdict(needs(false, SKIPPED), PR).ok, true);
 });
 
@@ -280,10 +284,34 @@ test('…and so is any such line of deploy.yml above the jobs, in its first job 
   }
 });
 
+test('a job\'s name runs on over no second line, holds no escape and borrows no other part\'s beginning (the code reads, 28 Dec 26)', () => {
+  const pc = '  pc:\n    name: all gates (your PC)\n';
+  for (const name of ['name:\n      checks passed', 'name: checks\n      passed', 'name: "checks\\x20passed"', "name:\n      ${{ github.event_name }}", 'name: unit (${{ github.event_name }})', 'name: >-\n      checks passed']) {
+    assert.notEqual(differs(DEPLOY, swap(deploy, pc, '  pc:\n    ' + name + '\n'), copy(DEPLOY)), '', name);
+  }
+  assert.equal(differs(DEPLOY, deploy, copy(DEPLOY)), '');
+});
+
+test('a document in the app\'s public folder goes out with the app: it is no note', () => {
+  assert.equal(notesOnly(['raptor-port/public/help.md']), false);
+  assert.equal(notesOnly(['raptor-port/docs/find-your-way.md']), false);
+});
+
+test('the verdict\'s own command takes the draft\'s state from GitHub\'s event, not from the first job', () => {
+  const its = deploy.slice(deploy.indexOf('\n  checks-passed:\n'));
+  assert.match(its, /\n {10}DRAFT: \$\{\{ github\.event\.pull_request\.draft \}\}\n/);
+  const run = (draft) => spawnSync(process.execPath, [fileURLToPath(new URL('./checks-passed.mjs', import.meta.url)), 'verdict'], { encoding: 'utf8', env: { ...process.env, NEEDS: JSON.stringify(needs(true, SPLIT)), EVENT: PR, DRAFT: draft } }).status;
+  assert.equal(run('false'), 0); assert.equal(run('true'), 1); assert.equal(run(''), 1);
+});
+
+test('the guards\' own tests run on every check, and a red one hides no later step', () => {
+  assert.match(deploy, /\n {6}- name: The guards' own tests\n {8}if: \$\{\{ !cancelled\(\) \}\}\n {8}run: node --test (?:\.claude\/hooks\/[\w-]+\.test\.mjs ?){5}\n/);
+});
+
 test('no other job\'s name is made by an expression: it could spell the required one', () => {
   const pc = '  pc:\n    name: all gates (your PC)\n';
   for (const name of ["${{ format('checks {0}', 'passed') }}", "'${{ vars.X }}'", '>-\n      ${{ vars.X }}', "unit${{ vars.X }}"]) {
-    assert.match(differs(DEPLOY, swap(deploy, pc, '  pc:\n    name: ' + name + '\n'), copy(DEPLOY)), /made by an expression/, name);
+    assert.match(differs(DEPLOY, swap(deploy, pc, '  pc:\n    name: ' + name + '\n'), copy(DEPLOY)), /not plain words on one line/, name);
   }
 });
 

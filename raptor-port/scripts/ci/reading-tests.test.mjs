@@ -3,13 +3,25 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { ALSO, onlyReads, readingTests } from './reading-tests.mjs'
+import { ALSO, endOf, onlyReads, readingTests } from './reading-tests.mjs'
 
 test('a test that reads the disk and imports nothing of the app only reads files', () => {
   assert.equal(onlyReads("import { readFileSync } from 'node:fs'\nimport { it } from 'vitest'\nconst css = readFileSync('src/a.css', 'utf8')"), true)
   assert.equal(onlyReads("import { readdirSync } from 'fs'\nimport ts from 'typescript'\nreaddirSync('src')"), true)
   assert.equal(onlyReads("import css from './scheduler.css?raw'\nimport { it } from 'vitest'"), true)
   assert.equal(onlyReads("const all = import.meta.glob('./*.ts', { query: '?raw' })"), true)
+})
+
+test('a sample inside a string is no import; the app taken by a pattern is one', () => {
+  assert.equal(onlyReads("import { readFileSync } from 'node:fs'\nconst a = [{ code: 'import { x } from \"../command\"\\n' }]"), true)
+  assert.equal(onlyReads("import { readSchedulerCss } from '../testing/scheduler-css'"), true)
+  assert.equal(onlyReads("import.meta.glob('../ui/*.tsx', { eager: true })"), false)
+})
+
+test('a red run ends red, one that never ran too, and a file ALSO names that is gone is refused', () => {
+  assert.deepEqual([{ status: 0 }, { status: 1 }, { status: null }].map(endOf), [0, 1, 1])
+  assert.match(readFileSync(new URL('./reading-tests.mjs', import.meta.url), 'utf8'), /process\.exitCode = endOf\(r\)\n/)
+  assert.throws(() => readingTests(['src/state/gone.test.ts']), /is not there/)
 })
 
 test('one that imports the app, in any form, or reads nothing, does not', () => {
