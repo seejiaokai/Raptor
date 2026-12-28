@@ -21,15 +21,15 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/lw-approvals-phone-639 -->
-### CHAT 642 (after 635) — [LW-APPROVALS-PHONE-FLAKE], BOTH PARTS: the Leave War's phone grid blank after Approvals, and the double tap on "Open for bidding" — BOTH BUILT, pull request 1100, the bug check to come — written 28 Dec 26, 22:58 — verify before use
-- **THE NIGHT OF 29 DEC 26, 12 hours, to about 12:20, Medium. HANDED TO A FRESH CHAT, which starts it.** After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
-  - **His words,** read at their source in chat 644 (`list_events`): "Medium to all" and "U haven't told all chats overnight 12". No job of this chat was picked by him there, and no "auto merge live": NOTHING MERGES.
-  - **Who runs it:** the fresh chat he starts (D4579; his words to chat 642, 29 Dec, about 00:25: "I'll hand off then u start the overnight 12"). His pasted line names the jobs. Chat 642 has stopped: no helper, no timer, nothing running, its checkout off the branch. Archive it once this work is held.
-  - **First steps:** switch to the branch; the overnight guide's step 9 (keep awake, the guard `--away`); this checkout may need `npm ci` in `raptor-port/`; bring `main` in; then job 1.
-  - **Job 1, this pull request, 1100,** on this branch (about 5 hours, a guess): the steps under NEXT, from 10 on. `main` clashes with it in `raptor-port/scripts/docsize.mjs` alone (29 Dec, 00:17; no app file), and a clashing pull request runs no checks: bring `main` in before counting on any.
-  - **Job 2, the older Leave War faults that break a ruling, and Move pressed twice** (about 6 hours, a guess): step 11. A branch of its own cut from this one, no pull request of its own at night; its own plan, failing tests first, walk, reads. If the night runs short its last faults are left, never a check.
+### CHAT 648 (after 642) — THE NIGHT OF 29 DEC 26: [LW-APPROVALS-PHONE-FLAKE], pull request 1100 (the grid blank after Approvals, the double tap), then the older Leave War faults — written 29 Dec 26, 00:50 — verify before use
+- **THE NIGHT OF 29 DEC 26, 12 hours, from 00:25 to about 12:25, Medium, RUNNING in chat 648.** After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
+  - **His words to this chat, 29 Dec:** "/overnight 12, Medium. Jobs 1 and 2 are picked: go, don't wait for a reply." and "Nothing goes live without my "merge live"." So NOTHING MERGES.
+  - **Done first:** chat 642 archived; `main` brought in (157 commits; the size list alone clashed), types clean; pushed.
+  - **Job 1, this pull request, 1100,** on this branch: the round of step 10's NEXT, then step 5. **Job 2, the older Leave War faults that break a ruling, and Move pressed twice:** step 11, a branch of its own cut from this one, no pull request at night. If the night runs short its last faults are left, never a check.
   - **Not tonight:** [RED-MAIN-REFUSED] and [CHECKS-EACH-MERGE] (they change how chats work); the older faults with no ruling found (step 9: B3, B4, B9, B11, A6, A7), put to him in the morning, each with its picture.
-  - **The three failing tests (F3 twice, AR5 once) are not on the branch:** `git apply D:/raptor-work/642/f3-red.patch` at the repo root puts them back in `raptor-port/src/leavewar/ui/doubletap-busy.test.tsx`. Run by chat 642 on the app as it stands, 29 Dec, 00:25: 3 failed, 5 passed (`D:/raptor-work/642/ar5-red.log`).
+  - **IN HAND, started 00:45:** (a) a fresh Fable on F3 and AR5 (which press a click belongs to), in its own copy `D:/raptor-work/648/cause`, its order `D:/raptor-work/648/orders/fable-press.md`; it leaves its proved change as `D:/raptor-work/648/press-work/press.patch`. (b) a fresh Opus mending the two weakened browser tests (F2/AR8, F7/AR7) in THIS checkout, its order `orders/opus-tests.md`, uncommitted until the host has read it. Then: Opus builds the Fable's design here, a fresh pair reads the fix alone, B's double taps are walked again.
+  - **The three failing tests (F3 twice, AR5 once) are not on the branch:** `git apply D:/raptor-work/642/f3-red.patch` puts them in `raptor-port/src/leavewar/ui/doubletap-busy.test.tsx`; they are committed with the mend.
+  - **Usage at the start:** weekly 69%, Fable 38%. This chat's work files: `D:/raptor-work/648/`.
   - **Questions waiting for him:** none yet.
 - **After a compaction:** re-read this block, `raptor-port/docs/handpass/2026-12-28-lw-grid-blank.md` and the files of the step in hand; note the compaction here with its time (`date`).
 - **Branch:** `claude/lw-approvals-phone-639`, from `main` at `a25e251724` with `claude/checks-notes-635` merged in (its block removed: `main`'s own check of pull request 1098's merge was read green and Vercel built it, 28 Dec 20:05). The number in its name is only a name: this chat is 642.
@@ -78,7 +78,7 @@ the later merge keeps both (D78).
 - **Usage at the start (for the tally, `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md`):** weekly 56%, Fable 26%, six other chats open. The double tap's Fable: about 420k tokens, 54 minutes; the blank grid's: about 470k, 76 minutes.
 - **To delete once live:** `D:/raptor-work/642/blank` and `tap` (git worktrees with packages of their own, no links), `built-main`. **Stay:** the reports, orders, `tap-work`, `blank-work`.
 - **After this job, in order:** [RED-MAIN-REFUSED], step 2 of [CHECKS-EACH-MERGE]'s four; then the wider split and the notes (`raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`). Chat 635's work files: `D:/raptor-work/635-checks/`.
-- **Rulings:** none new · **Walk:** not yet · **Reads owed:** none · **Next chat number:** 648, or the next free one by the live titles · **Model:** Opus 5.6, high.
+- **Rulings:** none new · **Walk:** not yet · **Reads owed:** none · **Next chat number:** 649, or the next free one by the live titles · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/plan-holder-master-622 -->
