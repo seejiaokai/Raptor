@@ -19,6 +19,7 @@ import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, 
 import type { FormCount } from '../../state/guard'
 import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
+import { useAppVersion } from './useStore'
 import { noSansFrom, outcomeLine, outcomeOffered } from './outcomewords'
 import { postingDim, usePostingChoice } from './usePostingChoice'
 import { aloneWhy, decidedWords } from './decidedwords'
@@ -256,6 +257,7 @@ export function BidPicker({
   dayState?: BidState
   onClose: () => void
 }) {
+  useAppVersion()   // the amber line over Post out reads who may do what
   // Deliberately not seeded from `current`: the portion resets to a whole
   // day for every cell opened. A picker that remembered the last choice
   // would silently write a half day on the next cell the bidder touched.
@@ -1662,6 +1664,7 @@ export function PostOutSheet({
   onUndo: () => string | void
   onClose: () => void
 }) {
+  useAppVersion()   // (the same line)
   /* a refused move of the date says why (AB5) — the box snaps back to the date that stands */
   const [err, setErr] = useState('')
   /* a Delete chip does not commit on its own tap: it arms "Tap again to delete Hex" (D287 (3) — it asks twice) */

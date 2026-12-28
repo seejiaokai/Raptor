@@ -361,6 +361,35 @@ describe('the drag window (D4720 — his ruling — ask him before changing)', (
     click('sel-po-sans')
     expect(words('sel-po-blocked')).toBeNull()
   })
+  /* (Astra's read of 28 Dec 26) the window stays open while he works on another page (D641), and the grid behind it is not
+     drawn again for a change of who may do what: the line is worked out again by itself, both ways */
+  it('left open while Ranger’s Plan of 150 is ended, then given back, on Admin → Users: the line comes and goes', () => {
+    rangerPlans(u150)
+    signInAs('saber')
+    dragForm(PID.hunter)
+    expect(words('sel-po-blocked')).toBeNull()
+    const plan = (want: string) => { act(() => { expect(saveAccess(ACCT.ranger, { grants: { [u150]: want } } as any)).toBeNull(); unitsLoad(); notify() }) }
+    plan('none')
+    expect(words('sel-po-blocked')).toBe(MAKE())
+    plan('plan')
+    expect(words('sel-po-blocked')).toBeNull()
+  })
+  it('the one-day form the same', () => {
+    rangerPlans(u150)
+    signInAs('saber')
+    form(PID.hunter, 20)
+    expect(words('po-blocked')).toBeNull()
+    act(() => { expect(saveAccess(ACCT.ranger, { grants: { [u150]: 'none' } } as any)).toBeNull(); unitsLoad(); notify() })
+    expect(words('po-blocked')).toBe(MAKE())
+  })
+  it('a saved posting’s own sheet the same', () => {
+    rangerPlans(u150)
+    post('saber', PID.hunter, 20)
+    sheet(PID.hunter)
+    expect(words('postout-blocked')).toBeNull()
+    act(() => { expect(saveAccess(ACCT.ranger, { grants: { [u150]: 'none' } } as any)).toBeNull(); unitsLoad(); notify() })
+    expect(words('postout-blocked')).toBe(MAKE())
+  })
 })
 
 /* WHAT THE SHEETS FORETELL IS WHAT THE APP THEN DOES. Each case saves its postings, reads every posted man's own sheet, then
@@ -424,4 +453,23 @@ describe('the sheets against the app’s own posting pass, the clock past the da
     expect(happened, 'the app, on its own dates').toEqual(lost)
     expect(foretold, 'the sheets, beforehand').toEqual(happened)
   })
+  /* (Astra's read of 28 Dec 26) nobody opens the app on either date: 149's two admins, the later leaver's posting saved
+     first. The run takes them by their dates, as the sheets do: the holder goes, and the later is held as 149's last */
+  for (const page of ['149’s war on the page', '142’s war on the page'] as const) {
+    it(`asleep over both dates, the later posting saved first: the earlier goes first — ${page}`, () => {
+      ospreyAdmin(u150)
+      access(ACCT.hunter, { grants: { [u150]: 'none' } })
+      post('kestrel', PID.kestrel, 20)
+      post('kestrel', PID.osprey, 17)
+      expect(sheetLine(PID.osprey)).toBe(ASK('150', 'Fri 17 Jul'))
+      expect(sheetLine(PID.kestrel), 'he will be held, and holds no Plan').toBeNull()
+      cleanup()
+      if (page.startsWith('142')) signInAs('saber')
+      expect(worldUnit()).toBe(page.startsWith('142') ? 'u142' : 'u149')
+      at(D(19), 23, 55)
+      act(() => { expect(pastMidnight()).toBe(D(20)) })
+      const on = (acct: string) => ACCOUNTS_LIST.find(a => a.id === acct)!.on !== false
+      expect({ osprey: on(ACCT.osprey), kestrel: on(ACCT.kestrel) }).toEqual({ osprey: false, kestrel: true })
+    })
+  }
 })

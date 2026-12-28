@@ -3192,6 +3192,11 @@ const PO_REFUSED = new Set<string>()
 /* the postings already given their one retry (refused, below) */
 const PO_RETRIED = new Set<string>()
 type PoDue = { id: string; poDate: string; outcome: PostOutcome; key: string }
+/* THE POSTINGS DUE, BY THEIR DATES, those of one date as saved (Astra's read of 28 Dec 26). With nobody in the app since
+   before two of them, a run in the order they were saved let the later leaver go and held the earlier as the squadron's last
+   admin: the one who should have gone kept his sign-in, against what the posting sheet had foretold (state/planahead.ts,
+   day by day) and against what a night's run on each date does */
+const byPoDate = (a: { poDate: string }, b: { poDate: string }): number => (a.poDate < b.poDate ? -1 : a.poDate > b.poDate ? 1 : 0)
 /* is this man's posting due to run TODAY — the one test, read by the scan and again by the command when it runs (a
    queued command may run after the posting was changed or taken back) */
 function poDueNow(id: string, today: string): PoDue | null {
@@ -3525,6 +3530,7 @@ function runLoadedPostings(only?: string): void {
     due.push(d)
   }
   if (!due.length) return
+  due.sort(byPoDate)
   /* ONLY ITS OWN CHANGE TO THE ROSTER IS SAVED ([SYSTEM-PASS-SAVES-ROSTER], D1510's security read, 29 Oct 26 — built
      31 Oct 26). The pass runs as the app itself, which the commit gate lets through, and its people store diffs against
      the SAVED roster — so a change made to a person in memory outside every command (a browser's console) was saved with
@@ -3752,7 +3758,7 @@ export function runForeignPostings(): void {
         due.push({ ...d, unit: u.id, fxKey })
       }
     }
-    for (const d of due) runForeignPosting(d)
+    for (const d of due.sort(byPoDate)) runForeignPosting(d)
     FX_OWED = false
   } finally {
     FX_RUNNING = false

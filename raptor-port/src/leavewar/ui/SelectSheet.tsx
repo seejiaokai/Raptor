@@ -31,6 +31,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { formatCell, LEAVE_TYPES, type BidState, type Portion, type PostOutcome } from '../engine'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, usePostingFocus } from './OutcomeChips'
+import { useAppVersion } from './useStore'
 import { isPhoneWidth, keepCellAboveSheet, releaseCellRoom } from './cellinsight'
 import { noSansFrom, outcomeLine, outcomeOffered } from './outcomewords'
 import '../../ui/postout.css'
@@ -156,6 +157,7 @@ export function SelectSheet({
   /** …which the window of a fresh drag over the SAME cells opens with (D4276: his words stay for him to copy or save) */
   carry?: Carried | null
 }) {
+  useAppVersion()   // the amber line over Post out reads who may do what
   const [portion, setPortion] = useState<Portion>('full')
   /* "APPROVE WHAT I ENTER" (D1147, D1187's reading: the drag-selection window too) — the one-day window's switch and its
      one memory: left off in either window, it opens off in both (D1302, BidBits.tsx) */
