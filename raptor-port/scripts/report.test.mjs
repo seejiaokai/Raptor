@@ -207,7 +207,7 @@ test('MADE UP: nothing done yet, and what could not be read is said apart', () =
 test('MADE UP: a build Vercel\'s daily limit refused is behind, never done, and live only with all else done (D2906)', () => {
   assert.equal(live({ vercel: LIMIT }), 'Live: yes, on GitHub\'s link, merged 28 Dec 03:00. Vercel is behind: its daily limit refused the build.')
   assert.equal(live({ vercel: LIMIT }, NOTE), 'Live: yes, merged 28 Dec 03:00. Done: the document check. Vercel is behind: its daily limit refused the build.')
-  const again = (status, conclusion) => ({ ...shows('early'), checks: [{ ...passed('27 11:22:00', '27 11:36:00')[0], status, conclusion }] })
+  const again = (status, conclusion) => ({ ...shows('early'), checks: [{ ...passed(T, U)[0], status, conclusion }] })
   assert.equal(live(again('in_progress', null)), `Live: NOT CHECKED. ${AT} Done: GitHub's link, the document check, Vercel. Not done yet: the checks.`, 'on the link early is not live')
   assert.equal(live(again('completed', 'failure')), `Live: FAILED. ${AT} The checks: its own repeat ended in failure; the link already shows it.`)
   assert.equal(live({ vercel: LIMIT, link: [] }), `Live: NOT CHECKED. ${AT} Done: the checks, the document check. Not done yet: GitHub's link. Vercel is behind: its daily limit refused the build.`)

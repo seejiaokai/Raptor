@@ -21,6 +21,7 @@
 | 4, those six alone | nothing stops it, 1 small, never met | in round 5 | |
 | 5, those six and the cutting loose from the plan check, e5cfc556b3 | nothing stops it, 3 small | nothing stops it, 14 real jobs, 4 small | three small mends, 1c28da3960: an empty "()" in a title; `main`'s first version kept where it cannot be fetched; docs-guard runs its tests |
 | 6, those three alone | no finds | no finds, all 1,091 real titles put through it | |
+| 7, `main` brought in, 28 Dec, c08261efcb | 1 stop, in a test | not due: no line of the program changed | the two new test lines dated the repeat before its merge, so they proved nothing: the reader's own tested correction taken, word for word |
 
 **It stands by itself:** on a branch from `main` with none of the plan check's files, its `Plan` line reads "NOT CHECKED. The plan check is not live yet."; the tests pass with and without them. 63 tests; 44 deliberate breaks, all noticed (the builder's word); the host ran the test file after every round; GitHub's own Linux machine ran it green in 3 seconds.
 
@@ -31,6 +32,8 @@
 
 **Not checked:** the `Plan` line on a job whose plan is really cleared (no such job is live yet); a merge in its first minutes; a cloud chat; how it reads on his phone.
 
-**Left, on purpose:** a revert in the seconds of a print, by hand, or one change at a time; a slow fetch of git's outliving the print, changing nothing; a test's title that ends in two backslashes before its quotation mark (none in the project). **Found beside it, not mended:** `live-check.mjs` reads pull request 826's merge as notes alone ([LIVE-CHECK-EMPTY-LIST]), and cannot compare merges older than that. **Beside pull request 1089,** which changes `live-check.mjs`: whichever lands second mends two of these tests (chat 622 told).
+**Left, on purpose:** a revert in the seconds of a print, by hand, or one change at a time; a slow fetch of git's outliving the print, changing nothing; a test's title that ends in two backslashes before its quotation mark (none in the project). **Found beside it:** `live-check.mjs` read pull request 826's merge as notes alone ([LIVE-CHECK-EMPTY-LIST]): mended on `main` since, by pull request 1089.
+
+**After pull request 1089 (28 Dec, live at 11:17),** which made `live-check.mjs` read a record beside the link's page: the program needed no change; the made-up answers in its tests took the new shape, every line it is expected to print as it was before; two lines new (a job the link shows before `main`'s own repeat has ended is not live; one whose repeat then fails has failed). Tried on real merged jobs, by the host 1089, 1060 and 826, by the reader 1089, 1086 and 826: all true.
 
 The helpers' reports, word for word: `D:/raptor-work/616/report/` (`code*.md`, `check-*.md`, `redesign-3.md`, `tried.md`, `unseen.md`); the plan's `cases2.md`, `design2` and `try-fable/` are there too, not in the project.
