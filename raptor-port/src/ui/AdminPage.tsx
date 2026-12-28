@@ -295,6 +295,21 @@ function useAdminIntent(
     if (ADMINOPEN && ADMINOPEN.seq === taken) clearAdminOpen()
   }, [intentSeq, taken])
 }
+/* USERS ASKED FOR WHOLE AND AT ITS TOP, by the press's number (state/view.ts ADMINOPEN `whole` — his D4720); 0 for every other
+   way in. Spent once this page stops being drawn for him — the member view: a Users list drawn afresh as he comes back would
+   take a kept press as a new one */
+function useWhole(admin: boolean): [number, (n: number) => void] {
+  const [whole, setWhole] = useState(0)
+  if (!admin && whole) setWhole(0)
+  return [whole, setWhole]
+}
+/* THE PAGE'S SQUADRON HAS NO ADMIN OF ITS OWN (his D4720; drawn docs/mock/2026-12-28-no-admin-v2/img, 3 and 4): Squadron
+   config's grey line, 16px over Users' top row — the room that row paints in the card's colour above itself (postout.css
+   .od-topwrap::before); only while Users is the page open (`open`) */
+function NoAdminLine(p: { open: string }) {
+  const words = p.open === 'users' ? noAdminLine() : null
+  return words ? <p className="adm-note" id="accNoAdmin" style={{ margin: '0 0 16px' }}>{words}</p> : null
+}
 export function AdminPage() {
   useVersion()
   /* which category the pane shows; `drilled` only matters on a phone, where the
@@ -307,8 +322,6 @@ export function AdminPage() {
   /* a man to bring into view and ring on Users (a bell's posting line — [POSTOUT-RUN-NOTICE]): `seq` the tap, `on` while his
      row wears the just-added mark — its six seconds */
   const [ring, setRing] = useState<{ seq: number; pid: string; on: boolean; open?: true } | null>(null)
-  /* Users asked for whole and at its top, by the press's number (state/view.ts ADMINOPEN `whole`); 0 for every other way in */
-  const [whole, setWhole] = useState(0)
   /* the Users entry's place for the list of jumps, handed down as state through a callback ref — a parent's ref is not yet
      set when its child first draws (S2's step U6 — its brief's decision 2) */
   const [jumpsAt, setJumpsAt] = useState<HTMLElement | null>(null)
@@ -326,10 +339,8 @@ export function AdminPage() {
      keyed on its `seq`, so it works whether this page was just mounted or was already up
      (on Squadron config, say), and a second press is a new intent. `drilled` is inert on a
      desktop (the rail and the pane sit side by side there). */
+  const [whole, setWhole] = useWhole(admin)
   useAdminIntent(setCat, setDrilled, setOpenNew, setRing, setWhole)
-  /* (spent once this page stops being drawn for him — the member view: a Users list drawn afresh as he comes back would take
-     a kept press as a new one) */
-  if (!admin && whole) setWhole(0)
   /* THE RING'S SIX SECONDS, an effect of its own keyed on the tap: the intent's effect above runs again the moment ADMINOPEN
      is cleared, and a timer it cleaned up there left the ring on for good (the walk's B4); keyed here, a second tap starts
      its own six seconds and a page left takes its timer with it */
@@ -353,7 +364,6 @@ export function AdminPage() {
   const cats = catsFor(me() == null ? null : String(me()))
   const active = cats.find(c => c.id === cat) || cats[0]!
   const cur = active.id
-  const noAdmin = cur === 'users' ? noAdminLine() : null
   return (
     <div className="adm-inner">
       <div className={'adm-shell' + (drilled ? ' drilled' : '')}>
@@ -393,10 +403,8 @@ export function AdminPage() {
             <h3>{paneTitle(active)}</h3>
           </div>
           <div className="adm-pane-body">
-            {/* THE PAGE'S SQUADRON HAS NO ADMIN OF ITS OWN (his D4720; drawn docs/mock/2026-12-28-no-admin-v2/img, 3 and 4):
-                Squadron config's grey line, above the marker below, so the marker still stands right over the top row, and 16px
-                over it, the room that row paints in the card's colour above itself (postout.css .od-topwrap::before) */}
-            {noAdmin && <p className="adm-note" id="accNoAdmin" style={{ margin: '0 0 16px' }}>{noAdmin}</p>}
+            {/* (above the marker below, so the marker still stands right over the top row) */}
+            <NoAdminLine open={cur} />
             {/* THE MARK AT THE HEAD OF THE OPEN PAGE (S2's step U6 — his D3102; Pass 0 §8 answer 1): 1px, taking no room,
                 standing where Admin → Users' top row stands at rest; read by one watcher, only while Users is on his
                 screen, that says when the row is stuck under the top bar, so its hairline shows only then
