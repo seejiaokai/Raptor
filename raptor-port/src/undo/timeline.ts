@@ -100,6 +100,9 @@ export interface UndoHooks {
      records), and the button never stalls behind it. The sentence, or null. */
   /* (`entry` — the step itself: what it was, where it was made; person-delete.ts tells a war step's approval by its module) */
   deadRefusal?(changes: Change[], dir: 'undo' | 'redo', entry?: UndoEntry): string | null
+  /* …and whether an OIL award of a deleted man's is the ONE reason it can never be taken (state/person-delete.ts onlyHisAwardBack; the
+     look-back's R1-3): a step on the same records is then said once and passed over too. For no other reason: [UNDO-LIST-MOVES-ON] */
+  deadByAward?(changes: Change[], dir: 'undo' | 'redo', entry?: UndoEntry): boolean
   /* D148 (24 Sep 26) — "if someone else has since changed the very same thing, Undo refuses and SAYS WHO". The name a
      person goes by on screen (his callsign), or null — through a hook so the timeline stays free of the roster
      (the change-recording plan B6.3). */
@@ -952,11 +955,12 @@ function recordConflict(entry: UndoEntry, dir: 'undo' | 'redo'): Conflict | null
 /* whether a step wrote this entry: an input, or a bid in a day's list */
 const holdsEntry = (o: UndoEntry, id: string) => o.forward.some(c => c.id === id || [c.before, c.after].flat().some(r => (r as { id?: unknown } | null | undefined)?.id === id))
 /* WHAT STANDS IN THE WAY OF THIS STEP, by the same record or as work on the squadron it added. That step's own squadron is named where it waits on another (his D4249):
-   it is never looked for, only read off the step in the way. One that can never be taken (ended, said once and passed over, or in a world he cannot enter again)
+   it is never looked for, only read off the step in the way. One that can never be taken (ended, said once and passed over, in a world he cannot enter again, or
+   giving a deleted man an OIL award back)
    clears by no press of his: this one is said once, and passed over too. */
 function inTheWay(o: UndoEntry, dir: Dir): Conflict | null {
   const undo = dir === 'undo'
-  if (passedOver(o, dir) || unreachable(o) || (o.endedBy && isEligible(o)))
+  if (passedOver(o, dir) || unreachable(o) || (o.endedBy && isEligible(o)) || (isEligible(o) && hooks.deadByAward?.(undo ? o.inverse : o.forward, dir, o)))
     return { text: undo ? 'A later change touches the same thing and can’t be undone.' : 'An earlier undone change touches the same thing and can’t be redone.', sticky: true }
   if (undo && (!isEligible(o) || deadFor(o, dir))) return null
   const num = waitsOn(o)

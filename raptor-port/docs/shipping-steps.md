@@ -40,7 +40,11 @@ lands on the short form, which names the section here. The rulings behind each l
   folder setting and aims at the checks lock, which `take` refuses), in four steps (D1746):
   1. Take the merge lock — the Bash call's timeout 600000 — and go on only once it prints `gatelock: taken`:
      `RAPTOR_GATE_LOCK='C:/Users/User/.raptor-merge-lock' node raptor-port/scripts/gatelock.mjs take "<branch> — merge <PR>"`
-  2. `git fetch origin main <branch>`, then `git merge-base --is-ancestor origin/main origin/<branch> && echo level || echo behind`.
+  2. Read `main`'s newest check of the app: `gh run list --workflow deploy.yml --branch main --event push --limit 1`.
+     Failed, timed out or cancelled: release the lock and merge nothing, notes included, while that is its newest result.
+     Only the merge that mends it or puts the old version back goes ahead, on the word it needs (§"Done" means LIVE). Its own chat runs it again and tells him:
+     message that chat, and if it has closed or does not answer, do both yourself. A newer run or a re-run still going is no reason to wait (D4638, the agent's readings). Then
+     `git fetch origin main <branch>`, and `git merge-base --is-ancestor origin/main origin/<branch> && echo level || echo behind`.
      Behind: release the lock; once no run of the branch is queued or in progress (D151), bring `main` in, wait for that
      run to pass and start again at 1. His word still stands unless settling a clash changed this branch's own app code,
      which goes back for his look (D1742, D1746). Bringing `main` in is `git merge --no-commit --no-ff origin/main`, then
@@ -107,29 +111,64 @@ lands on the short form, which names the section here. The rulings behind each l
 - His "auto merge live" for a run covers all it produces, its records pull request too (D1093).
 - Every stop that waits on him — the work done and his next step due, a question, an answer, a look or any other
   input — gets one `PushNotification`, whether or not he seems to be watching: one line, plainly, never for progress,
-  never twice for the same work; an unattended run keeps its one at the end (D1097, D596).
+  never twice for the same work; an unattended run keeps its one at the end (D1097, D596);
+  a repeat that fails after the link showed the merge gets its own, at once, there too (D4638, the agent's reading).
 - **Right after a merge, start the shared live check in the background — never a watch of your own (D4555):**
-  `node raptor-port/scripts/live-check.mjs <pull request>`. It reads every part the next bullet names, also for a merge
-  of notes alone and one that leaves the app the same, and it always ends; wait for its finish notice, never poll it.
-  `LIVE`: send the one notification below; if its Vercel part says BEHIND, report that and catch up as below.
-  `PROBLEM`: look at once at the part it names, or at why GitHub could not be read. `STILL GOING`: past its stop, about
+  `node raptor-port/scripts/live-check.mjs <pull request>`, and for a merge that changes the app also the same command
+  with `--link`, both at once. Each reads every part the bullet after the next names, also for a merge
+  of notes alone and one that leaves the app the same, and always ends; wait for the finish notice, never poll it.
+  `ON THE LINK` (from `--link`): the link shows the merge, and Vercel is finished
+  with it; `main`'s check of the version shown is going, or a later merge's in its place. Send the one notification below, saying so; the other command sees the repeat through (D4638).
+  `LIVE`: the job is done. Send the one notification below unless either command's ending already sent it; then one line in the chat.
+  Either ending: an unattended run keeps the notification for its one at the end (D596); if its Vercel part says BEHIND, report that and catch up as below.
+  `PROBLEM`: look at once at the part it names, or at why GitHub could not be read. If it names `main`'s own checks, read `main-link.json` (`gates-and-deploy.md`):
+  where the link already shows the merge, or an earlier merge marked `early` whose checks this one's run also decided, follow
+  the next bullet, once for both commands. But where it says "cancelled, and nothing took its place", of any part,
+  first look why: `gh run view <run>`. "Exceeded the maximum execution time" there is a failure, though GitHub calls it cancelled,
+  and so is a second cancellation: the next bullet where it is `main`'s own checks and the link shows the merge, else a red check like any other. Otherwise it is
+  no failure: only if nothing newer has started, the chat whose merge the run belongs to runs it again whole, once,
+  `gh run rerun <run>`, and tells him in the chat. Either way each chat that got this starts its live check again, without
+  `--link` if he has had the one notification (the agent's reading). `STILL GOING`: past its stop, about
   half as long again as usual: a part is still going, or something never started. Look why, tell him in the chat (no
   notification), and start it again. Any other ending: it could not start; read its message. Tell him at the merge the usual time it prints
-  (`--once` prints it at once, and its `STILL GOING` then means only not live yet). The next bullet says what each part
+  (`--once` prints it at once, and its `STILL GOING` then means only not live yet). The bullet after the next says what each part
   means, and is followed by hand where the check cannot run.
+- **If `main`'s checks fail after the link has shown the merge, or an earlier one they also decide (D4638):**
+  1. Tell him at once, with a notification of its own: the link may show a fault. Where a later merge's run failed for both,
+     that later merge's chat messages the other, sends the one notification and does the rest.
+  2. Run the failed part again, once: `gh run rerun <run> --failed`, only when `main` has no newer run of the app's checks (a
+     newer one holds this merge too). Then start the live check again, without `--link`: for this merge after its re-run, for the newer merge
+     where that one's run goes instead (asked about this one, it says PROBLEM until the link shows the newer merge). `LIVE`: done, one line in the chat, no notification.
+  3. Red again, or a real fault: tell him what shows wrong and what you would do. This stop waits on him, so it gets its one
+     notification (D1097); an unattended run whose "auto merge live" still covers the fix makes it and merges it; otherwise it
+     parks the question and goes on with work that needs no merge (D596, D1093). The fix
+     waits for his "merge live", or an "auto merge live" that still covers it (D1093; the agent's reading). Putting the old
+     version back waits for his word too, until he has answered whether it must (D4638, a reading still open).
+  4. To put the old version back, on his word, and only while `main`'s newest run of the app's checks is still this merge's
+     own (otherwise a later app change has gone in: mend forward). In a fresh copy of the project, on a new branch level with `main`:
+     - List the files: `git diff --no-renames --name-status <merge>^1 <merge>`. Leave out the docs-only list (§The checks,
+       "Docs-only changes skip the gates"): those all stay, but a hook or setting under `.claude/` that calls a file you put
+       back goes back with it, and joins the list.
+     - `M` or `D`: `git checkout <merge>^1 -- <file>`. `A`: `git rm <file>`. Commit.
+     - Check: `git diff --name-only <merge>^1 HEAD` names only files on that list.
+     - In a second commit, say in the job's block and its backlog item that the app change is out, and correct any document
+       that says it is live, the route guide (`find-your-way.md`, by its script) and `file-map.md` among them. Then a pull request, its full check, and the four merge steps.
+     The job's own branch must bring `main` in and `git revert` the first commit before it lands again.
 - A green check is not done, and a merged pull request is not done. Once he has said "merge live" — never before —
-  carry it the whole way without checking in: merge when the pull request's checks are green → `main`'s own run goes
-  green (on GitHub's machines while the repo is public, on his PC once it is private) → the "GitHub link and previews"
-  run's main-link job publishes that commit (its summary names it; `curl -s https://seejiaokai.github.io/Raptor/ | grep
+  carry it the whole way without checking in: merge when the pull request's checks are green → the "GitHub link and
+  previews" run's main-link job publishes that commit, within minutes where the merge's files are proven to be the ones
+  its pull request's run passed less than a day ago (D4638), else once `main`'s own run is
+  green (that run is on GitHub's machines while the repo is public, on his PC once it is private). The link run's summary names the commit (`curl -s https://seejiaokai.github.io/Raptor/ | grep
   -o 'assets/index-[^"]*\.js'` serves the same bundle, allowing GitHub Pages about ten minutes; the merged pull
   request's own preview is taken down by its closing run) → Vercel reports the live app READY (the Production deployment
   for that `main` commit — `gh api repos/<owner>/<repo>/deployments?environment=Production`, then its statuses), or its
-  daily limit refuses it (its own message says so): then done once the GitHub link shows the merge (the agent's
-  reading), the report saying Vercel is behind; the chat brings it up to date once its limit allows, by the way
+  daily limit refuses it (its own message says so): then it is not waited for, the report saying Vercel is behind; the chat
+  brings it up to date once its limit allows, by the way
   [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile — no Promote asked of him (D2906,
-  D3356) → one notification, with the GitHub link (D143, D3356). The main link publishes main's newest commit once the
-  checked one, or one only notes came after, passed its checks; a rebuild by hand (Actions → "GitHub link and previews"
-  → Run workflow) publishes the newest main commit whose checks passed, never an unchecked one. A merge whose every changed file Vercel
+  D3356) → one notification, with the GitHub link, saying so if the repeat is still running (D143, D3356) → done once `main`'s
+  own run is green (D4638, the agent's reading); if it fails after the link showed the merge, the bullet above. When it is not early, the main link publishes the merge once `main`'s own
+  check of it has passed, whatever was merged after it; a rebuild by hand (Actions → "GitHub link and previews"
+  → Run workflow) publishes the newest merge whose check passed. Neither writes over a later version, so the old version is never put back. A merge whose every changed file Vercel
   counts as a note — the "only notes" list, and anything under `raptor-port/docs/`, a working guide there included
   (`raptor-port/scripts/vercel-ignore.mjs`) — normally starts no build on Vercel (D2032): a confirmed skip shows as
   Canceled and leaves the existing app serving — check it as `gates-and-deploy.md` "A notes-only push skips its build"
@@ -140,16 +179,16 @@ lands on the short form, which names the section here. The rulings behind each l
   his sign-in, the agent is never given a login to it (D143), and its link is sent only when he asks (D3353, D3356;
   the earlier "no GitHub Pages" wording of D59 and D343 narrowed by D3356).
 - During an unattended run a question is not a reason to stop or to notify: park it in the run's one list and carry on
-  with everything else; preview links and questions go in the closing report; one notification, when the run ends or
+  with everything else; preview links and questions go in the closing report; one notification (a failed repeat aside, D4638), when the run ends or
   when nothing authorised can continue (D596).
-- The only reasons to come back sooner: a red check you cannot fix, a genuine question, or a merge he has told you to
+- The only reasons to come back sooner: a failed repeat the link already shows (D4638), a red check you cannot fix, a genuine question, or a merge he has told you to
   hold. Waiting is not a reason — schedule a check-in and let it fire, rather than reporting "still building".
 
 ## The checks
 
 - While the repo is public, GitHub's run of the pull request is a job's full check. Open the pull request into `main`
   as soon as the job is built — a branch pushed with no pull request, or a pull request based on another branch, starts
-  no checks — so GitHub's run goes while the app is walked (D1086).
+  no checks — so GitHub's run goes during the walk or the read, whichever is first (D1086).
 - That run takes about 18 minutes (17.5 measured 28 Dec 26, this job's own proof run sharing GitHub's machines; 20 to 21 before
   that day's speeding up, and longer when several chats' runs go at once) and is the same set as his PC's: build, the original's 728,
   unit, browser, the Tracker's, the rule and document checks. Its slowest checks are split across more machines, every
