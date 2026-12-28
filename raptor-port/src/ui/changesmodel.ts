@@ -23,7 +23,7 @@ import { ridKey, posKey } from '../engine/rowids'
 import { placeOf as personPlace } from '../engine/canonical'
 import { PEOPLE } from '../engine/people'
 import { INPUTS, idsOf, inpById, inpLabel, leadOf } from '../engine/inputs'
-import { lineItem } from '../engine/lineinput'
+import { lineIds, lineItem } from '../engine/lineinput'
 import { namesOf } from './inputscal-model'
 import { cxText } from './html'
 
@@ -459,4 +459,4 @@ export function chgDayHasLines(di: number): boolean {
 
 /* whether the changes window's hint has any gold dot to point to: a detail that wears one (the dots' own set, elogKeySet), or an
    input's line of the loaded week, whose dot is on the input's row. A row or an input deleted since has none. */
-export const anyDot = (): boolean => [...elogKeySet()].some(k => posKey(k, DAYS) != null) || elogWeekRows(CURWEEK).some(r => r.iid && inpById(r.iid))
+export const anyDot = (): boolean => [...elogKeySet()].some(k => posKey(k, DAYS) != null) || elogWeekRows(CURWEEK).some(r => lineIds(r).some(id => inpById(id)))
