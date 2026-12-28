@@ -21,18 +21,16 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/checks-each-merge-631 -->
-### CHAT 631 — GITHUB'S CHECKS AT EACH MERGE: designed and ruled, nothing built — written 28 Dec 26, 16:36 — verify before use
-- **Where it started:** chat 622 started it for his idea of 28 Dec. He wants the checks shorter now, what can be skipped first, and a way to live without GitHub's machines once private. A Fable and an Astra planned apart, a fresh pair reviewed the choices at his ask, and he answered "all as recommended".
-- **Shipped:** nothing live. On this branch, notes only: his words, both plans, both reviews, the choices, D4700 to D4703.
-- **Unfinished:** the whole build, in four steps: [CHECKS-EACH-MERGE]; the order and every find to build in: `raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`; step 2 is [RED-MAIN-REFUSED].
-- **GitHub Pro is on** (28 Dec 26): 40 of the project's jobs were seen running at once.
-- **Branch:** `claude/checks-each-merge-631`, level with `main` of 16:22 that day; no pull request yet; released here.
-- **Gates:** none run: no code changed. The document check passed on his PC.
-- **Open questions for him:** none.
-- **Running when written:** none.
-- **Pick up here:** step 1 of [CHECKS-EACH-MERGE]. Write its plan first (`raptor-port/docs/superpowers/plans/`): it changes what may go live, so it is high risk. Astra and a fresh, blind Opus read it, and it must be cleared for the check on plans (more than 40 lines of workflow and scripts). Then build. Read `checks-passed.mjs`, `early-link.mjs` and `deploy.yml` whole before the plan.
-- **Settled with other chats:** chat 630 (the send-back hook, pull request 1096) goes first where we share `shipping-steps.md`, the when-needed guide and the overnight guide; it touches none of push-guard, `shipping.md`, `deploy.yml` or `pages.yml`. Chat 628's D4692 is live: D4701 keeps the first full check during the walk or the read, whichever is first.
-- **Rulings:** D4700 to D4703 (D4631 replaced); D4704 to D4719 are this job's to use · **Walk:** none, no app change · **Not checked:** the planners' times are models; since Pro only two full checks were timed · **Reads owed:** none · **Next chat number:** 634 (check the live titles) · **Model:** Opus 5.6, high.
+### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: its plan written, being read — written 28 Dec 26 — verify before use
+- **Where it started:** chat 631 designed it and he ruled D4700 to D4703, "all as recommended". Chat 635 has step 1 of [CHECKS-EACH-MERGE] only: quick checks while a job is fixed (D4701).
+- **Shipped:** nothing live. On this branch, notes only so far.
+- **The plan:** `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`; its §2 holds the facts measured, so none needs measuring again. The plan check: `node raptor-port/scripts/plan-gate.mjs check|state|build <plan>`; its order opens the Opus reader's prompt.
+- **Unfinished:** the plan's two reads (Astra; a fresh, blind Opus, who is the plan check's checker too), one round; then the build in the plan's §10 order; the code read (two Astra, one Opus); the trial (§7) on this job's own pull request; the rules (§8) with their reads.
+- **Found on the way:** a check started by hand on a branch leaves a skipped "checks passed", which GitHub counts as passed (§2; mended in this step). Two of the three unsteady tests were already mended on `main` by pull request 826.
+- **Branch:** `claude/checks-each-merge-631`, level with `main` of 16:41 (pull request 1096 in); no pull request yet; worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f.
+- **Gates:** none run: no code changed.
+- **Open questions for him:** none. **Settled with other chats:** none open; chat 630's send-back hook is in force (a report with `Walk:` and `Not checked:` carries `report.mjs`'s print).
+- **Rulings:** none new; D4704 to D4719 are this job's to use · **Walk:** none, no app change · **Next chat number:** 636 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/report-notes-616 -->
