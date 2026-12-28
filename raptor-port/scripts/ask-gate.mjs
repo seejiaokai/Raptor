@@ -117,12 +117,12 @@ const COMMANDS = {
   },
   near(w, { words }) {
     const text = words.join(' ') || refuse('near "<words>"'), r = w.rulings()
-    return [...r.rulings(text).slice(0, 15).map((d) => S.rulingLine(r, d)), '--- open to-do items', ...r.items(text).slice(0, 6).map((u) => `[${u.id}] ${L.cut(u.body.split('\n')[0])}`), '', r.about].join('\n')
+    return [...r.rulings(text).slice(0, 15).map((d) => [S.rulingLine(r, d), S.whereOf(r, d)].filter(Boolean).join(' ')), '--- open to-do items', ...r.items(text).slice(0, 6).map((u) => `[${u.id}] ${L.cut(u.body.split('\n')[0])}`), '', r.about].join('\n')
   },
   row(w, { words }) {
-    const id = String(words[0] ?? '').toUpperCase(), r = w.rulings(), live = r.rows(id), dead = r.deadRows[id] ?? []
+    const id = String(words[0] ?? '').toUpperCase(), r = w.rulings(), live = r.units.filter((u) => u.kind === 'ruling' && u.id === id).map((u) => [S.standsOn(u), u.body].filter(Boolean).join('\n')), dead = r.deadRows[id] ?? [], here = r.revived.filter((u) => u.id === id)
     if (!live.length && !dead.length) refuse(`no such ruling: ${id}`)
-    return [...(live.length ? [live.join('\n=== another ruling of the same number, or another version\n')] : []), ...(dead.length ? [`REPLACED OR SPENT, not in force:\n${dead.join('\n')}`] : [])].join('\n\n')
+    return [...(live.length ? [live.join('\n=== another ruling of the same number, or another version\n')] : []), ...(dead.length ? [`REPLACED OR SPENT, not in force:\n${dead.join('\n')}`] : []), ...here.map((u) => `${S.standsOn(u)}:\n${u.body}`)].join('\n\n')
   },
   section(w, { words }) {
     const name = words.join(' ').toLowerCase() || refuse('section "<name>"'), r = w.rulings(), [page, head] = name.includes('§') ? name.split('§').map((x) => x.trim()) : ['', name], out = []

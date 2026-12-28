@@ -68,9 +68,9 @@ Each agent gets:
 Issue all three subagent dispatches in the same response — they run in parallel:
 
 ```text
-Subagent (general-purpose): "Fix agent-tool-abort.test.ts failures"
-Subagent (general-purpose): "Fix batch-completion-behavior.test.ts failures"
-Subagent (general-purpose): "Fix tool-approval-race-conditions.test.ts failures"
+Subagent (general-purpose): "Not a walk: fix agent-tool-abort.test.ts failures"
+Subagent (general-purpose): "Not a walk: fix batch-completion-behavior.test.ts failures"
+Subagent (general-purpose): "Not a walk: fix tool-approval-race-conditions.test.ts failures"
 # All three run concurrently.
 ```
 
@@ -92,6 +92,7 @@ Good agent prompts are:
 3. **Specific about output** - What should the agent return?
 
 ```markdown
+Not a walk: a fix of three tests
 Fix the 3 failing tests in src/agents/agent-tool-abort.test.ts:
 
 1. "should abort tool with partial output capture" - expects 'interrupted at' in message
