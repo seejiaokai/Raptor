@@ -132,6 +132,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event warns of published working days before Save (his D4219).
+- [EVENT-WINDOW-LEADS] — making a public holiday, five small older things the holiday warning's walk met: an Off day named PH stays one, a press on Off day that does nothing, a holiday still named "Off day" (chat 623, 28 Dec 26).
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [HOLIDAY-WARNING-WORDS] — the holiday warning on the Holidays form gets his D4215 words ("Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL."); words only.
 - [ASTRA-LOOK-BACK-FAULTS] — 21 real faults the Astra look-back proved by failing tests and nobody has fixed: six on OIL, ten on the published record, five on accounts and shared inputs (one now the build of D4239); fixed on the multi-squadron batch, OIL first, each chat started on his word.
@@ -4783,6 +4784,16 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 **What:** Admin → Data's "Clear edit history…" clears only the squadron in view but never names it. His D4218: "Clear 149's edit history…" then "Tap again to clear 3 entries from 149's edit history", until the button goes at the database step (D1752). **Changed 23 Dec 26 by D4416:** the second press is to read "Clear 3 entries from 149's edit history?", in amber ([ASK-TWICE-AMBER]).
 **To do:** change the two labels, red first; words only.
 **Where:** People & accounts — `ui/AdminPage.tsx` (`ClearControl`); with the guard batch.
+
+### [EVENT-WINDOW-LEADS] Making a public holiday: what the holiday warning's walk met beside it (filed 28 Dec 26, chat 623) — OPEN
+**What:** all older than pull request 1092, all small; the sheet `raptor-port/docs/handpass/2026-12-28-holiday-warning.md`, the walkers' reports beside it in `parts/`.
+1. **An event saved as an Off day under the name PH stays an Off day when the PH preset is pressed:** Leave War, an empty Event cell, type PH, Other…, Off day, Save; open it, press PH, Save: PH lights, the day is still an Off day and earns no OIL. The preset gives its kind only where the name changes (`leavewar/ui/EventSheet.tsx`, the preset's press beside `kindSaved`). The new green line follows what Save writes, so it says nothing there. Reproduced by the builder (`D:/raptor-work/623/job2/look2.mjs`); red first.
+2. **A press on Off day that does nothing and says nothing:** Other…, Off day, then type PH: the Kind turns to Public holiday by itself, and Off day pressed again only folds the Kinds away; PH stays lit and Save makes a public holiday. Drawn first if it is to say why.
+3. **A saved Off day made a public holiday in the Holidays form keeps the name "Off day"** and prints OFF on the grid and the calendars; the OIL question then reads "Off day is now a public holiday." The event window empties the name and prints PH for the same change (`ui/HolidaysPanel.tsx`).
+4. **Undo names the whole run where a repeat changed one day:** "Undid: the event “PH” on 15–17 Jul" when 16 and 17 lay under another bar and were skipped (`undo/describe.ts`, the event's own dates).
+5. **A refusal in the Save row pushes the event window up 23 px,** so Save moves from under the finger; the same shape as [OIL-WALK-LEADS-623] (14), on pull request 1087.
+6. **"Off days stay each squadron's own" beside Public holiday** can read as if a public holiday went to every squadron; it stays its own squadron's too (D2195). Words, read by a fresh Opus, shown to him.
+**Place:** (1) first, with the next Leave War batch; the rest with it.
 
 ### [LW-PH-EVENT-WARNS] The Leave War's public-holiday event warns of published working days before Save (his D4219) (17 Dec 26, chat 452) — OPEN, to build
 **What:** Making a public holiday from the Leave War (Grid → a date → New event, PH) writes the same holiday as the Holidays form but says nothing before Save. His D4219: the same green warning, in D4215's words.

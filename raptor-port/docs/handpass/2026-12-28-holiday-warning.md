@@ -12,12 +12,12 @@ event window. 8. The warning list: NO, it is not one of the day's warnings. Risk
 ## 2. The rulings that apply
 | Ruling | What the running app must do | Seen |
 |---|---|---|
-| D4215 | The approved words, one day and several, in the form's green, only for days its own squadron published as working days | |
-| D4219 | The same line above Save in the Leave War's event window, for a new public holiday | |
-| D2195 | Its own squadron's days alone, no squadron number | |
-| D21 | An Off day earns nothing by itself: never named | |
-| D2, D2003, D2004 | What the day itself says afterwards, and that nothing is earned before the amendment, or lost by the holiday coming off | |
-| 2 Sep 26 | A control tapped again does not move under the finger | |
+| D4215 | The approved words, one day and several, in the form's green, only for days its own squadron published as working days | yes, word for word in both forms, one to five days (K1, K2, K5, J1, J8) |
+| D4219 | The same line above Save in the Leave War's event window, for a new public holiday | yes, by every door to it (K3, K4, J1 to J5) |
+| D2195 | Its own squadron's days alone, no squadron number | yes: Kestrel (149's admin) read his Thursday alone, Hunter (142's admin) his Wednesday alone; Saber (admin of both) the one in view (J6, K own path 6) |
+| D21 | An Off day earns nothing by itself: never named | yes, the line goes at the press on Off day (K3, K5, J4) |
+| D2, D2003, D2004 | What the day itself says afterwards, and that nothing is earned before the amendment, or lost by the holiday coming off | yes: no OIL after Save, OIL after Publish AL1, the day's amber line in between (K1); a published half day kept through the holiday's delete, Undo and Redo (J2) |
+| 2 Sep 26 | A control tapped again does not move under the finger | **no, on the phone (J4, J8); cured** and measured, §6 |
 
 ## 3. The roll-call: every way a day becomes a public holiday
 | Where | Has the line? |
@@ -43,21 +43,39 @@ appears in two windows that were there.
 |---|---|---|---|
 | 1 | both designers, apart | **The Holidays form had it before too.** A day published AS a holiday, the holiday taken off and put back, was called "published as a working day" | cured, red first: the line reads the issued copy, as the day's own amber line does (`sync.ts issuedDaysOf`) |
 | 2 | both designers, apart | **NEW.** "Repeat each day" named a day it skips, one that carries another merged event in that row | cured, red first (`EventSheet.tsx`) |
-| 3 | the builder; Astra; the host in the code | OLDER. An event saved as an Off day under the name PH stays an Off day when PH is pressed and saved | filed, [PH-NAME-KEEPS-OFF-DAY] |
+| 3 | the builder; Astra; the host in the code | OLDER. An event saved as an Off day under the name PH stays an Off day when PH is pressed and saved | filed, [EVENT-WINDOW-LEADS] (1) |
 
 ## 6. The walk
-WALK_OPEN
+Two fresh Opus in Claude's cloud, blind to each other, on `fc7812d1ba`, phone (WebKit 402 × 874 and 402 × 700, a finger in Chrome) and desktop: **14 of 14
+scenarios**, 998 pictures beside their scrapped tries, no error in the page's console. Reports: `parts/2026-12-28-holiday-warning-walk-k1.md`, `-k2.md`; pictures
+`D:/raptor-work/623/walks/2026-12-28-holiday-warning-k1/`, `-k2/`. **The line never named a day it should not and never missed one, wherever Save went through.**
+
+| # | Found by | What | Disposition |
+|---|---|---|---|
+| 4 | k2 (J4), twice | **NEW.** Phone, the calendar up: at four published days the line takes a third row and every date jumps 15 px; pressing where Fri 17 stood took Fri 24 | cured, red first: three rows of room at phone width |
+| 5 | k1 and k2, apart; a finger too | OLDER, live. Phone, the Holidays form: the line's coming slid the dates 20 px; a quick press on Fri 17 took Fri 24 | cured, red first: the form keeps the same room while Public holiday is lit |
+| 6 | k2 (J1) | **NEW.** "One merged bar" over another merged bar: Save refuses it, yet the line named days | cured, red first: it names none |
+| 7 | k1 (K4) | "Closing asks before it throws away what was chosen": with one box chosen ✕ closes unasked | the order's wrong line: one box alone closes unasked (D3613) |
+| 8 | k2 (J3) | OLDER. In the event window the typed name of a preset ("PH") turns the Kind to Public holiday by itself, and a press on Off day after it does nothing and says nothing | filed, [EVENT-WINDOW-LEADS] (2) |
+| 9 | k1, k2 | OLDER, small: a saved Off day made a holiday in the Holidays form keeps the name "Off day" and prints OFF; Undo names the whole run where a repeat changed one day; a refusal pushes the window up 23 px; the note under Public holiday | filed, [EVENT-WINDOW-LEADS] (3) to (6) |
+
+**The room measured after the cure** (`job2/still.mjs`, the host, a build of `cfa86aa32c`): the row of 22 Jul stands at the same height, to a tenth of a pixel, through one, two,
+three, four and five published days, a fresh start and a day not published, in the event window and in the Holidays form, phone and desktop; pictures `D:/raptor-work/623/job2/shots/`.
 
 ## 7. The drawing beside the build
 The line stands where the approved drawing put it (P3 A, `D:/raptor-work/452/qpage/`), a row of its own directly above Save, whole width, in the form's
 green, size and weight, with D4215's later words. **One departure, to be shown to him:** with the calendar up and a public holiday picked, the row keeps two
-lines of room even when it has nothing to say. The window stands on its foot, so the line coming and going moved the dates 42 px between two taps on a phone.
+lines of room (three on a phone) even when it has nothing to say. The window stands on its foot, so the line coming and going moved the dates 42 px between
+two taps on a phone. The Holidays form keeps the same room while Public holiday is lit.
 
 ## 8. The reads
 READS_OPEN
 
 ## 9. Not walked, and why
-NOT_OPEN
+- The exact look and wrapping: seen by the host in the pictures, not on his iPhone; a phone's real keyboard (played by a page cut to 450 px).
+- The older fault of an Off day under the name PH, in the cloud (J3): none of four roads reached it there; the builder and the host's reading of the code did.
+- "Move…", a holiday sheet imported and a preset's kind changed: they say nothing beforehand by design, asked as Q2.
+- With "This day" the presets rise 40 px on a phone (25 on a desktop) as the line comes: a second tap there met nothing (J5, K own path 3), so nothing was changed.
 
 ## 10. Gates
 GATES_OPEN
