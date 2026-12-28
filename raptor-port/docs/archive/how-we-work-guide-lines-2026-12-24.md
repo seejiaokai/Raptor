@@ -73,3 +73,9 @@ From `raptor-port/docs/how-we-work-when-needed.md` §Multi-squadron reads and on
 ## From "Tests and checks move from his PC to GitHub's machines" — [CHECKS-ON-GITHUB], live 12 Dec 26 (pull request 952); moved 27 Dec 26 (chat 605)
 
 - Tests and checks move from his PC to GitHub's machines as far as possible — [CHECKS-ON-GITHUB] [D3500]: the break tests, started by hand and split across machines, nothing broken pushed, and the two PC-only checks (the adapted browser probes, the speed check) on every pull request; the trial's walk script, the traffic walk's group 4, stays as it is [D3972]. After a second trial ([WALK-TRIAL-2])
+
+## Moved 28 Dec 26 (chat 616): the change-over to Model C, finished
+
+Two sentences of §Readers and checks, "Choosing and comparing models", word for word; every chat has worked by Model C since the days after 22 Dec 26 (D4340, D4597):
+
+A piece already handed to Astra or Fable when a chat learns of Model C finishes as ordered. The next piece starts on Model C, and an order not started goes to Opus (the agent's readings).
