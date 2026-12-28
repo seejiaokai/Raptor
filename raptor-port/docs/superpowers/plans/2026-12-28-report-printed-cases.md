@@ -1,5 +1,7 @@
 # The cases for the printed check, version 2 ([REPORT-PRINTED])
 
+**Four of the words below changed with part B, 28 Dec 26** (`2026-12-28-report-asked-design.md`, section 4): a title's space before a sign, "under no checked plan", what is said where only the version a job joins moved, and "saved changes that are not in this job". The sixteen cases keep theirs.
+
 Written before anything is built. Times are his (UTC+8), to the second where the order of two things decides. The scripts that rebuilt the facts are in `try-fable/` (`facts-at.mjs <pull request | branch> <time>`, `folder.mjs`, `look.mjs`, `cost.mjs`); they share no code with what will be built.
 
 ## What version 1's cases had wrong
