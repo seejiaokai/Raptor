@@ -369,10 +369,13 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       const vw = window.innerWidth, vh = window.innerHeight
       /* no control on the page (gone, or never known): the card stands at the top of its own window, as a plain question */
       const ctl = at && at.isConnected ? at : null
-      const r = ctl ? ctl.getBoundingClientRect() : null
+      const seen = ctl ? ctl.getBoundingClientRect() : null
       /* the frame it keeps inside: the control's own window or sheet, where that is wide enough for the card */
       const fw = ctl ? ctl.closest(FRAME) as HTMLElement | null : null
       const fr = fw ? fw.getBoundingClientRect() : null
+      /* a control gone wholly out of its own window's box (scrolled out of that window's list) stands at the edge it went by */
+      const gone = seen && fr ? (seen.bottom <= fr.top ? fr.top : seen.top >= fr.bottom ? fr.bottom : null) : null
+      const r = seen && gone != null ? { left: seen.left, right: seen.right, top: gone, bottom: gone } : seen
       const own = ctl ? null : c.parentElement?.closest(FRAME) as HTMLElement | null
       const orr = own ? own.getBoundingClientRect() : null
       /* …AND WHERE THAT WINDOW IS NARROWER THAN THE CARD, THE CARD IS DRAWN AS WIDE AS THE WINDOW ALLOWS (his D4346: 320 wide where
@@ -393,17 +396,19 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       const holder = c.parentElement?.closest<HTMLElement>(FRAME) ?? null, hs = holder ? getComputedStyle(holder) : null
       const clip = holder && hs && hs.transform && hs.transform !== 'none' && hs.overflowY && hs.overflowY !== 'visible' ? holder.getBoundingClientRect().top + holder.clientTop : null
       const up = clip == null ? EDGE : Math.max(EDGE, clip), down = clip == null ? vh - EDGE : Math.min(vh - EDGE, clip + holder!.clientHeight)
-      /* where a card H tall stands: below its control where there is room, else above */
+      /* where a card H tall stands: below its control where the whole of it is in the room there, else above, asked the same way. Both edges,
+         each side (the second blind reads of 28 Dec 26): only the far one was asked, and a control scrolled out of sight took the card along */
       const stand = (H: number): { top: number; side: 'below' | 'above' | 'free'; cap: number | null } => {
         const below = r ? r.bottom + GAP : (orr ? orr.top : 0) + 48
-        if (below + H <= down) return { top: below, side: 'below', cap: null }
-        if (r && r.top - GAP - H >= up) return { top: r.top - GAP - H, side: 'above', cap: null }
+        const fits = (top: number) => top >= up && top + H <= down
+        if (fits(below)) return { top: below, side: 'below', cap: null }
+        if (r && fits(r.top - GAP - H)) return { top: r.top - GAP - H, side: 'above', cap: null }
         /* IT FITS ON NEITHER SIDE (R7-1's blind reads, 28 Dec 26: a phone on its side, everybody in one input): drawn below all the same, its
-           answers stood under the screen's edge. It is moved up until it is 8 from that edge, or 4 inside its sheet's, over the control if it
-           must be, and has no pointer, for it touches nothing now. Taller than that whole space, it is held to it and the names scroll inside
+           answers stood under the screen's edge. It is moved from below its control the least way that brings it whole into the room, 8 from the
+           screen's edge or 4 inside its sheet's, over the control if it must be, and has no pointer, for it touches nothing now. Taller than that whole space, it is held to it and the names scroll inside
            it (27-ask-card.css .ac-tall), the question and the answers staying in view */
         const lo = clip == null ? up : Math.max(EDGE, up + SIDE), hi = clip == null ? down : Math.min(vh - EDGE, down - SIDE), room = Math.max(0, hi - lo)
-        return H > room ? { top: lo, side: 'free', cap: room } : { top: Math.max(lo, hi - H), side: 'free', cap: null }
+        return H > room ? { top: lo, side: 'free', cap: room } : { top: Math.min(Math.max(below, lo), hi - H), side: 'free', cap: null }
       }
       /* its full height while it is held is what it stands at and what its names hide, so scrolling them, which is heard here too, changes
          nothing; the hold is let go only where the whole of it surely fits, and it is then measured as any other */

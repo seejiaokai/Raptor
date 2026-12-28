@@ -191,3 +191,26 @@ test('D287 (3) on a phone 568 by 240: Post out tapped twice and three times quic
   expect(await page.evaluate(() => !!(window as any).PEOPLE.snap.deleted)).toBe(false)
   await w.context.close()
 })
+test('D287 (3), D1628 on a desktop: the posting sheet wheeled under "Delete Static?": the question stays whole inside the sheet', async ({ browser, baseURL }) => {
+  test.setTimeout(60_000)
+  const w = await at(browser, baseURL, 1536, 864), { page } = w
+  await posting(w); await page.setViewportSize({ width: 1536, height: 240 })
+  await page.getByTestId('po-confirm').click()
+  const ask = page.locator(t('po-delete-ask')); await expect(ask).toBeVisible()
+  const see = () => page.evaluate(() => {
+    const c = document.querySelector('[data-testid="po-delete-ask"]')!, s = c.closest('.bidsheet')!, r = c.getBoundingClientRect(), f = s.getBoundingClientRect()
+    return { over: r.top - f.top, under: f.bottom - r.bottom, at: s.scrollTop, room: s.scrollHeight - s.clientHeight }
+  })
+  const f = (await page.locator('.bidsheet').first().boundingBox())!
+  await page.mouse.move(f.x + f.width - 8, f.y + 40)
+  const seen: number[] = []
+  for (const dy of [-120, -120, -120, -120, -120, 120, 120, 120, 120, 120]) {
+    await page.mouse.wheel(0, dy); await page.waitForTimeout(60)
+    const m = await see(); seen.push(m.at)
+    expect(m.room, 'the premise: the sheet scrolls').toBeGreaterThan(60)
+    expect(m.over, `at ${m.at} of ${m.room}`).toBeGreaterThanOrEqual(0); expect(m.under, `at ${m.at} of ${m.room}`).toBeGreaterThanOrEqual(0)
+    for (const b of await ask.locator('button').all()) await expect(b).toBeInViewport({ ratio: 1 })
+  }
+  expect(Math.max(...seen) - Math.min(...seen), 'the premise: it did scroll').toBeGreaterThan(60)
+  await w.context.close()
+})

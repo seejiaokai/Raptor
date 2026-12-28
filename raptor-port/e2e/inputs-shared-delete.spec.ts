@@ -36,7 +36,7 @@ async function list(w: World) {
   await go(w.page, 'inputs')
   if (await w.page.locator('#inListBtn[aria-pressed="false"]').count()) await w.press('#inListBtn')
 }
-async function file(w: World, names: string[], groups: string[] = []) {
+async function file(w: World, names: string[], groups: string[] = [], title = TITLE, from = '') {
   const { page, press } = w
   await list(w)
   await press('#inNew'); await expect(page.locator(WIN)).toBeVisible()
@@ -44,7 +44,11 @@ async function file(w: World, names: string[], groups: string[] = []) {
   await pick(w, names)
   for (const g of groups) await press(`${WIN} ${t('pp-all-' + g)}`)
   await press(`#inpEdCal [data-iso="${ISO}"]`); await press(`#inpEdCal [data-iso="${ISO}"]`)
-  await page.fill('#inpEditOwnTitle', TITLE)
+  if (from) {
+    if (await page.locator('#inpEditAllday').isChecked()) await press('#inpEditAllday')
+    await page.fill('#inpEditStart', from + ':00'); await page.fill('#inpEditEnd', from + ':30')
+  }
+  await page.fill('#inpEditOwnTitle', title)
   await press('#inpEditSave'); await expect(page.locator(WIN)).toHaveCount(0)
 }
 async function open(w: World) {
@@ -211,3 +215,34 @@ for (const [how, touch] of [['a finger', true], ['a mouse', false]] as const) {
     await w.context.close()
   })
 }
+
+test('D4347, D1628 on a desktop: the opened day\'s list wheeled away under the warning, either way: it stands whole on the screen, at the day\'s window', async ({ browser, baseURL }) => {
+  test.setTimeout(120_000)
+  const w = await at(browser, baseURL, 1536, 864), { page } = w
+  await login(page, 'user')
+  /* a busy day, the shared one in the middle of it */
+  for (const h of ['06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18']) await file(w, ['Hex', 'Ranger'], [], h === '12' ? TITLE : 'Item ' + h, h)
+  await page.setViewportSize({ width: 1536, height: 400 }); await byKey(w)
+  const ask = page.locator(t('idy-ask'))
+  await expect(ask).toBeVisible()
+  const whole = async (what: string) => {
+    for (const b of await ask.locator('.askcard-btns button').all()) await expect(b, what).toBeInViewport({ ratio: 1 })
+    const m = await page.evaluate(() => {
+      const c = document.querySelector('[data-testid="idy-ask"]')!.getBoundingClientRect(), f = document.querySelector('[data-testid="idy-ask"]')!.closest('.floatwin')!.getBoundingClientRect()
+      return { top: c.top, under: innerHeight - c.bottom, at: c.bottom > f.top - 10 && c.top < f.bottom + 10 }
+    })
+    expect(m.top, what).toBeGreaterThanOrEqual(7.9); expect(m.under, what).toBeGreaterThanOrEqual(7.9)
+    expect(m.at, `${what}: at the day's window`).toBe(true)
+  }
+  await whole('as raised')
+  const box = (await page.locator('.floatwin').filter({ has: page.locator(t('idy-list')) }).boundingBox())!
+  const out = () => page.evaluate(x => {
+    const r = [...document.querySelectorAll('[data-testid^="idy-row-"]')].find(e => e.textContent!.includes(x))!, l = document.querySelector('[data-testid="idy-list"]')!.closest('.floatwin')!.getBoundingClientRect(), b = r.getBoundingClientRect()
+    return b.bottom <= l.top ? 'over' : b.top >= l.bottom ? 'under' : 'in'
+  }, TITLE)
+  /* (over the strip at the window's right, clear of the card) */
+  const wheel = async (dy: number) => { await page.mouse.move(box.x + box.width - 20, box.y + box.height / 2); for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, dy); await page.waitForTimeout(30) } }
+  await wheel(200); expect(await out(), 'the premise').toBe('over'); await whole('wheeled to the end')
+  await wheel(-200); expect(await out(), 'the premise').toBe('under'); await whole('wheeled to the head')
+  await w.context.close()
+})

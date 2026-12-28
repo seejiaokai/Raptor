@@ -3,6 +3,8 @@
    pressed — and D4346, D4347). Where it fitted neither below its control nor above, it was drawn below all the same, its answers under
    the screen's edge. It is moved inside the screen now, 8 from its edge, with no pointer, for it no longer touches its control; and
    where it is taller than the screen allows, the names scroll inside it, the question and the answers in view.
+   The second reads of 28 Dec 26: a control scrolled out of sight took the card with it, for only its far edge was asked. It stands whole
+   in the space that shows, always.
    jsdom lays nothing out: the control, the card and its names are laid out by hand. In a real browser: e2e/inputs-shared-delete.spec.ts. */
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -66,6 +68,37 @@ describe('where it fits on neither side of its control (D1626, D4347)', () => {
     await ask(568, 200, null, 158)
     expect([stands(), side()]).toEqual([[34, 192], 'ac-free'])
   })
+  it('…and where its window\'s own top is above the screen', async () => {
+    size(1000, 400); tall = 158
+    const page = (card: boolean) => <div role="dialog" data-testid="win">{card && <AskCard at={null} onCancel={() => {}} testid="ask" label="q" question="Delete?"><button type="button" className="abtn primary">Keep</button></AskCard>}</div>
+    await act(async () => { root.render(page(false)) }); tid('win').getBoundingClientRect = () => rect(100, -200, 500, 500)
+    await act(async () => { root.render(page(true)) })
+    expect([stands(), side()]).toEqual([[8, 166], 'ac-free'])
+  })
+})
+
+/* what is pressed scrolls while the question stands: the wheel over an opened day's list, or over a Leave War sheet */
+describe('its control scrolled out of sight does not take it along (D4347, D1628)', () => {
+  const scrolled = async (top: number) => { control = rect(control.left, top, control.width, control.height); await act(async () => { document.dispatchEvent(new Event('scroll')) }); return [stands(), side()] }
+  it('over the top of the screen, under its foot, and partly out at either: always whole on the screen', async () => {
+    await ask(1000, 400, rect(80, 135, 400, 60), 158)
+    expect([stands(), side()], 'the premise').toEqual([[204, 362], 'ac-below'])
+    expect(await scrolled(-310)).toEqual([[8, 166], 'ac-free'])
+    expect(await scrolled(610)).toEqual([[234, 392], 'ac-free'])
+    expect(await scrolled(-30)).toEqual([[39, 197], 'ac-below'])
+    expect(await scrolled(370)).toEqual([[203, 361], 'ac-above'])
+    expect(await scrolled(135), 'back in sight: hanging from it again').toEqual([[204, 362], 'ac-below'])
+  })
+  it('out of its own window\'s list, still on the screen: the card waits at the edge it went by', async () => {
+    size(1000, 800); control = rect(120, 200, 400, 60); tall = 158
+    const page = (card: boolean) => <div role="dialog" data-testid="win"><button type="button" data-testid="pressed">Delete</button>
+      {card && <AskCard at={tid('pressed')} onCancel={() => {}} testid="ask" label="q" question="Delete?"><button type="button" className="abtn primary">Keep</button></AskCard>}</div>
+    await act(async () => { root.render(page(false)) }); tid('win').getBoundingClientRect = () => rect(100, 96, 500, 500)
+    await act(async () => { root.render(page(true)) })
+    expect(stands(), 'the premise').toEqual([269, 427])
+    expect(await scrolled(20)).toEqual([[105, 263], 'ac-below'])
+    expect(await scrolled(700)).toEqual([[605, 763], 'ac-below'])
+  })
 })
 
 /* the Leave War's sheets are moved by a transform and scroll, so they cut off a card that reaches past them */
@@ -85,6 +118,14 @@ describe('inside a sheet that cuts off what reaches past it', () => {
   it('a sheet shorter than the card: held to the sheet', async () => {
     await inSheet(700, rect(12, 500, 544, 120), rect(25, 560, 87, 32), 142)
     expect([stands(), side()]).toEqual([[504, 616], 'ac-free ac-tall'])
+  })
+  it('what was pressed is scrolled out over the sheet\'s top, and under its foot: whole inside the sheet', async () => {
+    await inSheet(700, rect(12, 100, 544, 500), rect(25, 300, 87, 32), 142)
+    for (const top of [20, 660]) {
+      control = rect(25, top, 87, 32)
+      await act(async () => { document.dispatchEvent(new Event('scroll')) })
+      expect(stands()[0], `${top}`).toBeGreaterThanOrEqual(100); expect(stands()[1], `${top}`).toBeLessThanOrEqual(600)
+    }
   })
   it('where the sheet shows it whole it stands as it did', async () => {
     await inSheet(700, rect(12, 400, 544, 280), rect(25, 630, 87, 32), 142)
