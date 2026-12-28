@@ -10087,3 +10087,11 @@ owed for fixes 6–8 (the sheet's §7f), and O1 put to him with a picture.
 `…-g1h-read-opus.md` (L1, L2, O1, O2), `…-g1h-read-security.md` (leftovers), `…-g1-fix7-report.md` ("Not changed, noted"); the
 evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §10, findings 56–58.
 
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([LIVE-CHECK-EMPTY-LIST]). Forward facts: `raptor-port/docs/gates-and-deploy.md`.*
+
+### [LIVE-CHECK-EMPTY-LIST] The shared live check reads a very big merge as "notes alone" (28 Dec 26, chat 617) — OPEN
+**What:** after pull request 826 merged (28,343 files), `raptor-port/scripts/live-check.mjs` said "notes alone. The last 10 such merges took 3 min" and waited only for the notes check and Vercel, never for `main`’s own checks or the GitHub link: it could have said LIVE too early. GitHub’s commit page gives an empty list for a change that big (0 files for `2dc7bd4d8d`), and `judge` takes an empty list for notes alone (`!f.files.length`).
+**To do:** an empty list on a merge of a pull request that says it changed files (`changed_files`) is a list that could not be read, or better, judged as an app change; its test in `live-check.test.mjs`. A merge that truly changes nothing keeps its reading.
+**Where:** `raptor-port/scripts/live-check.mjs` (`judge`, `allFiles`); low risk, no app change; a script the guides name, so it waits for his "merge live".
+
