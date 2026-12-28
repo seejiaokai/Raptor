@@ -5,7 +5,18 @@
    by the count's own comparison and matching, and what differs is kept with the act's line in the history (ELogRow.did). Nothing here
    reads a sentence, and nothing here matches lines but the count's own body.
    Three parts: what is kept (DayDid), working it out as an act is kept (whatChanged), and reading it back (handsOf). Pure: two days in,
-   and the acts; no store is read. */
+   and the acts; no store is read.
+
+   WHICH SHELF A LINE ASKS (D4780). The one rule, and everything that names a waiting change goes by it (ui/pendlist.ts): a waiting change
+   is named by what it belongs to, and that stands on one of three shelves.
+   - ITS PLAN: what each plan has its own copy of. Every row, box, seat, line and note, and their order. Asked of the acts that built the
+     live plan, and of no act done on another.
+   - THE WHOLE DAY: what its plans share. The warnings hidden on it. Asked of every act since the day went out, whichever plan was live.
+   - THE MEETING (any input) OR THE PERSON IT IS ABOUT. An input's record, times, people, filing and red box; a person's marks and their
+     going. Asked of the history's lines about it, whichever plan was live. A plan's copy of an input's row answers only where those
+     lines are silent.
+   A line with parts on two shelves names the newest part, each by its own time (newestPart). What a plan brought is the one exception, and
+   only beside what was typed on that same plan: it stood there before any of that, however late the plan was put in (D99). */
 import { canonicalDiff, inputRowIds, isPersonAddr, peopleOf } from './canonical'
 import { match, matchLines, type Entry } from './listmatch'
 import { noteText } from './note'
@@ -19,7 +30,8 @@ export type ListDid = { lines: string[]; was: number[]; now: number[] }
 /** `at`: each detail, before and after. `r|<row>` a row on the day ('1') or not (''); `b|<box>|<part>` a part of a box;
  *  `p|<place>|<person>` how many times a person stands on a place; `h|<warning>` a warning hidden ('h') or not (''). Of a row that
  *  came or went, the row and the people who stood on it as it did.
- *  `of`: each list whose entries or order moved: rows by their ids, people by theirs, lines and notes by their words. */
+ *  `of`: each list whose entries or order moved: rows by their ids, people by theirs, lines and notes by their words; and beside the
+ *  notes' words, under `nid:<day>`, the notes' own ids in the same order, for two notes can read the same. */
 export type Did = { at?: Record<string, [was: string, now: string]>; of?: Record<string, ListDid> }
 /** WHAT ONE STEP DID TO ONE DAY THAT IS OUT, as its history line keeps it. `at` and `of`: what it changed of the live day.
  *
@@ -35,8 +47,12 @@ export type Did = { at?: Record<string, [was: string, now: string]>; of?: Record
  *  of what was done on that plan). `base`: what the plan differed by from the day that went out before anything was done on it
  *  since, which is what the putting-in itself brought (D99). The step's own `at` and `of` then tell only what the putting-in
  *  altered of the plan as it was parked (a row left out, a deleted person stripped).
- *  A copy puts nothing in, so it has no `put`: the live day goes on with the very acts it had. */
-export type DayDid = Did & { put?: { of: string; base?: Did }; park?: Record<string, string> }
+ *  AN AMENDMENT CAN BE TAKEN BACK, and then an older issue is the day that went out: so `vs` says which issue `base` was measured
+ *  against, and `back` keeps the same for each older one the plan was parked before ({}: it differed in nothing).
+ *  A copy puts nothing in, so it has no `put`: the live day goes on with the very acts it had.
+ *  Nothing in it at all: the step changed the day, and the app put it all back at once (state/changelines.ts). */
+export type Put = { of: string; base?: Did; vs?: number; back?: Record<string, Did> }
+export type DayDid = Did & { put?: Put; park?: Record<string, string> }
 
 const U = '␟'
 const dayAt = (d: Day, di: number): Day[] => { const days: Day[] = []; days[di] = d; return days }
@@ -140,25 +156,48 @@ export function whatChanged(was: Day, now: Day, di: number): Did | null {
     const lines = [...new Set([...a, ...b])], place = new Map(lines.map((x, i) => [x, i]))
     of[key] = { lines, was: a.map(x => place.get(x)!), now: b.map(x => place.get(x)!) }
   }
+  /* (beside the notes' words whenever those moved, and whenever the ids did: the next act then says which of two notes alike it met) */
+  const ids = [was, now].map(d => asList(d.notes).map(n => String(n?.rid || '')))
+  if (of['dn:' + di] || ids[0]!.join(U) !== ids[1]!.join(U)) {
+    const lines = [...new Set(ids.flat())], place = new Map(lines.map((x, i) => [x, i]))
+    of['nid:' + di] = { lines, was: ids[0]!.map(x => place.get(x)!), now: ids[1]!.map(x => place.get(x)!) }
+  }
   return Object.keys(at).length || Object.keys(of).length ? { ...(Object.keys(at).length && { at }), ...(Object.keys(of).length && { of }) } : null
 }
 
 /* ---- whose act a waiting change is ---- */
 /** null: something changed it since and left no record, so nobody can be named. undefined: no act here tells of it. */
 type Hand = number | null | undefined
-export type Act<R> = { by: R; did: Did }
+/** `put`: the act is a plan put in, and tells what that plan brought */
+export type Act<R> = { by: R; did: Did; put?: true; lines?: Placed }
+/** WHICH LINE OF A WAVE'S LIST A PRESS TOUCHED, as the control that did it says (a line has no id, and two can read the same): `from`, for
+ *  each line after it, the place it stood at before (-1: a new line); `key`, the list */
+export type Placed = { key: string; from: number[] }
 export interface Hands<R> {
   /** whose a line of "To go out" is: a box, a row, a line, a note or an order. */
   unit(u: Unit): R | null
-  /** whose it is that a person came to a place, or left it. null: changed since with no record. undefined: no act here tells of it. */
-  person(u: Unit, place: string, person: string, came: boolean): R | null | undefined
+  /** the act by which a person came to a place, or left it (`other`: who the line says left it, or came, for them). null: changed since
+   *  with no record. undefined: no act here tells of it. `doubt`: it is one of several people's, and this is the newest it can be. */
+  person(u: Unit, place: string, person: string, came: boolean, other?: string): (Act<R> & { doubt?: true }) | null | undefined
   /** whose it is that a warning is hidden, or flagged again. */
   hide(warning: string, hidden: boolean): R | null
 }
+/** one part of a line: whose, since when, and where it was done: on this plan (`typed`), by putting the plan in (`brought`), or on no
+ *  plan (a deletion, an input's own line). `doubt`: whose it is cannot be told, only that it is no newer than this */
+export type Part<R> = { by: R; t: number; on?: 'typed' | 'brought'; doubt?: boolean }
+/** THE NEWEST PART OF A LINE, each by its own time; but what a plan brought is older than all that was typed on that plan (the rule above).
+ *  Nobody where the newest is one that cannot be told */
+export function newestPart<R extends { seq: number }>(parts: readonly Part<R>[]): R | null {
+  const typed = parts.some(p => p.on === 'typed')
+  let best: Part<R> | null = null
+  for (const p of parts) if (!(typed && p.on === 'brought') && (!best || p.t > best.t || (p.t === best.t && p.by.seq > best.by.seq))) best = p
+  return best && parts.some(p => p.by === best!.by && !p.doubt) ? best.by : null
+}
 
 /* ---- the acts that built the live day ---- */
-/** a history line, as far as this reads it */
-export type Told = { lineId: string; did?: Record<string, DayDid> }
+/** a history line, as far as this reads it (`key`, `pl`: the box it is about, and which of its lines: engine/publish.ts markLines) */
+export type Told = { lineId: string; did?: Record<string, DayDid>; key?: string; pl?: string }
+const placedBy = ({ key, pl }: Told): Placed | undefined => key && pl?.startsWith('lines:') ? { key, from: pl.slice(6).split(',').filter(Boolean).map(Number) } : undefined
 /** THE LINES WHOSE ACTS BUILT THE LIVE DAY, oldest first, as places in `rows` (the history, oldest first). `put`: the place of the
  *  putting-in the live day stands on (-1 none).
  *
@@ -196,19 +235,30 @@ export function lineOf<T extends Told>(rows: readonly T[], iso: string, active: 
   for (const [from, to] of runs.reverse()) for (let i = from; i < to; i++) if (did(i)) at.push(i)
   return { put, at }
 }
-/** …AS ACTS, for the day as it went out last: `out` is the place of the line that put it out (-1: not kept). What a plan put in
- *  brought is the first of them and is its putter's; each line after gives what it changed itself. A line from before the day
- *  went out tells of nothing that waits, wherever it stands. */
-export function actsOf<T extends Told>(rows: readonly T[], iso: string, line: { put: number; at: number[] }, out: number): Act<T>[] {
-  const acts: Act<T>[] = [], base = line.put > out ? rows[line.put]!.did![iso]!.put!.base : undefined
-  if (base) acts.push({ by: rows[line.put]!, did: base })
+/** …AS ACTS, for the day as it went out last: `out` is the place of the line that put it out (-1: not kept), `issue` its number. What a
+ *  plan put in brought is the first of them and is its putter's; each line after gives what it changed itself. A line from before the
+ *  day went out tells of nothing that waits, wherever it stands. */
+export function actsOf<T extends Told>(rows: readonly T[], iso: string, line: { put: number; at: number[] }, out: number, issue?: number): Act<T>[] {
+  const acts: Act<T>[] = [], put = line.put > out ? rows[line.put]!.did![iso]!.put! : undefined
+  const base = put && (issue == null || put.vs == null || put.vs === issue ? put.base : put.back?.[issue])
+  if (base && (base.at || base.of)) acts.push({ by: rows[line.put]!, did: base, put: true })
   for (const i of line.at) {
-    const { at, of } = rows[i]!.did![iso]!
-    if (i > out && (at || of)) acts.push({ by: rows[i]!, did: { ...(at && { at }), ...(of && { of }) } })
+    const { at, of, put: puts } = rows[i]!.did![iso]!
+    const lines = placedBy(rows[i]!)
+    if (i > out && (at || of)) acts.push({ by: rows[i]!, did: { ...(at && { at }), ...(of && { of }) }, ...(puts && { put: true as const }), ...(lines && { lines }) })
   }
   return acts
 }
+/** …AND THE WHOLE DAY'S: every line that stands and tells of it since it went out, whichever plan was live */
+export function dayActs<T extends Told>(rows: readonly T[], iso: string, active: (r: T) => boolean, wall: number, out: number): Act<T>[] {
+  return rows.flatMap((r, i) => { const at = i > out && i >= wall && active(r) ? r.did?.[iso]?.at : undefined; return at ? [{ by: r, did: { at } }] : [] })
+}
 
+/* worked out once for each list asked of */
+const remember = <T>(f: (key: string) => T): ((key: string) => T) => {
+  const known = new Map<string, T>()
+  return key => { if (!known.has(key)) known.set(key, f(key)); return known.get(key)! }
+}
 /* how many times one of `xs` stands above one of `ys` in a list. Of two that read the same nobody can say which is above */
 function above(list: readonly string[], xs: ReadonlySet<string>, ys: ReadonlySet<string>): number {
   const over: string[] = []
@@ -220,8 +270,63 @@ function above(list: readonly string[], xs: ReadonlySet<string>, ys: ReadonlySet
   return n
 }
 
-/** `acts`: those that built this day since it went out, in the order they built it (actsOf). */
-export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: number): Hands<R> {
+/* EACH LINE OF A LIST IS FOLLOWED FROM ACT TO ACT (D4780; the lines alike of 29 Dec 26). A line is not its words: of two lines given the
+   same words by two people each is its own maker's, and counting copies of the words named the newer of them for both. So a line is
+   the thing in its place, and each act takes some lines to another place, to other words, or off the list.
+   `at`: its place on the list as the day went out (-1: it was not there). `now`: what it reads (null: it is gone). `by`: the act that
+   left it so, and `off` the one that took the words off that it went out with, or the line itself (undefined: none, it reads as it
+   went out; null: something with no record). */
+type Line = { at: number; now: string | null; off: Hand; by: Hand }
+/* ONE WAY IT CAN ALL HAVE BEEN: the lines as they stand, and those that went out and are gone. Where no control said which line it touched
+   (Placed), of lines that read the same the list alone does not say which was taken out or dragged: so every way is followed on, and
+   a name is given only where all of them give it. */
+type Way = { lines: Line[]; gone: Line[] }
+const MOST_WAYS = 64
+
+/* WHERE EACH LINE STOOD BEFORE ONE ACT, in every way it can have been: one line typed over, put in, taken out or dragged is found from the two
+   lists, and a version or a plan that differs in one line alone goes the same way. Anything more in one act is all one person's: the lines
+   that read the same stay, as the count pairs them, the others went and others came. Which of those became which nothing says, so none
+   is taken for another. */
+function placesOf(a: readonly string[], b: readonly string[], pairs: () => [was: number | undefined, now: number | undefined][]): number[][] {
+  const all = a.map((_, i) => i), fits = (way: number[]) => way.every((i, j) => i < 0 || a[i] === b[j])
+  let ways: number[][] = []
+  if (a.length === b.length) {
+    if (a.filter((x, i) => x !== b[i]).length < 2) return [all]
+    ways = all.flatMap(r => all.map(s => { const way = all.filter(i => i !== r); way.splice(s, 0, r); return way }))
+  } else if (a.length === b.length + 1) ways = all.map(r => all.filter(i => i !== r))
+  else if (a.length + 1 === b.length) ways = b.map((_, s) => [...all.slice(0, s), -1, ...all.slice(s)])
+  ways = ways.filter(fits)
+  if (ways.length) return ways
+  const way = b.map(() => -1)
+  for (const [i, j] of pairs()) if (i != null && j != null && a[i] === b[j]) way[j] = i
+  return [way]
+}
+/* one act on a list, done one way (`out`: the list as the day went out; `its`: the place there of a note that comes back, by its id). A NEW LINE
+   THAT READS AS ONE THAT IS GONE IS THAT LINE AGAIN, as the count has it: nothing of it waits, and whoever takes it off next took it off.
+   Never an empty one: that is only a new line before anything is typed in it.
+   Of several gone alike it is the last to go; taken off by several people (`whose`), it can be any one's. */
+function passOn({ lines, gone }: Way, out: readonly string[], next: readonly string[], by: Hand, from: number[], its: number[], whose: (h: Hand) => unknown): Way[] {
+  const made = (l: Line, now: string | null): Line => ({ at: l.at, now, off: l.at >= 0 && (now == null || l.by === undefined) ? by : l.off, by })
+  const back = new Set(its), kept = new Set(from)
+  const typed = (l: Line, now: string): Line => now === out[l.at] ? { at: l.at, now, off: undefined, by: undefined } : made(l, now)
+  let ways: Way[] = [{
+    lines: next.map((now, j): Line => {
+      const l = lines[from[j]!] ?? gone.find(g => g.at === its[j])
+      return !l ? { at: -1, now, off: undefined, by } : l.now === now ? l : typed(l, now)
+    }),
+    gone: [...gone.filter(g => !back.has(g.at)), ...lines.filter((l, i) => l.at >= 0 && !kept.has(i)).map(l => made(l, null))],
+  }]
+  for (const j of next.keys()) ways = ways.flatMap(w => {
+    const l = w.lines[j]!, alike = l.at < 0 && l.now ? w.gone.filter(g => out[g.at] === l.now) : [], again = alike.filter(g => !alike.some(x => x !== g && whose(x.by) === whose(g.by) && ((x.by ?? -1) > (g.by ?? -1) || (x.by === g.by && x.at < g.at))))
+    return again.length ? again.map(g => ({ lines: w.lines.map((x, i) => (i === j ? typed(g, l.now!) : x)), gone: w.gone.filter(x => x !== g) })) : [w]
+  })
+  return ways
+}
+const readsAs = ({ lines, gone }: Way) => JSON.stringify([lines, [...gone].sort((x, y) => x.at - y.at)], (_, x: unknown) => x === undefined ? 'none' : x)
+
+/** `acts`: those that built this day since it went out, in the order they built it (actsOf). `whole`: the whole day's (dayActs).
+ *  `whose`: the person an act is by, for of several acts that can each have made a change all may be one person's. */
+export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: number, whole: readonly Act<R>[] = acts, whose: (by: R) => unknown = by => by): Hands<R> {
   const inputs = inputRowIds(issued, live), crowds = [peopleOf(issued, di, inputs), peopleOf(live, di, inputs)]
   const lists = [listsOf(issued, di, crowds[0]), listsOf(live, di, crowds[1])], days = [dayAt(issued, di), dayAt(live, di)]
   const rowsNow = rowPaths(live)
@@ -266,37 +371,127 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
     return asked.get(key)!
   }
 
-  const person = (u: Unit, place: string, who: string, came: boolean): Hand => {
-    const key = `p|${place}|${who}`, n = copiesOf([...(crowds[1].get(place)?.values() ?? [])], who), k = rank(key + came, u)
-    let next = n
-    const level = came ? n - k : n + 1 + k
-    for (const { i, v } of told(key, [])) {
-      if (!v || +v[1] !== next) return null
-      if (came ? +v[0] < level && next >= level : +v[0] >= level && next < level) return i
-      next = +v[0]
+  /* A PERSON ON A PLACE is there once, and the newest act that put them there, or took them off it, is the one. A PLACEHOLDER CAN STAND
+     THERE TWICE ("ALL AVAIL" for Ranger, and another for Nomad), put on by two people: each of them is an act's of its own (`each`, the
+     newest first), and a line that says whom it stands for is the act's that took that very person off, or put them on. One that says
+     nobody is the act's that took nobody off, or somebody who is there again. Where two alike stood there at once and one was taken off
+     after, nothing says which: it is one of theirs (`doubt`). */
+  const personOf = (h: Hand) => h == null ? h : whose(acts[h]!.by)
+  const agreed = (hands: Hand[]): Hand => hands.every(h => personOf(h) === personOf(hands[0])) ? newest(hands) : null
+  const oneOf = (hands: Hand[]): [Hand, doubt: boolean] => [newest(hands), !hands.includes(null) && agreed(hands) === null]
+  const person = (u: Unit, place: string, who: string, came: boolean, other = ''): [Hand, doubt: boolean] => {
+    const at = `p|${place}|`, key = at + who, count = (x: string) => crowds.map(c => copiesOf([...(c.get(place)?.values() ?? [])], x)), [m, n] = count(who), many = came ? n! - m! : m! - n!
+    const steps = [...told(key, [])]
+    const each = (k: number): Hand => {
+      const level = came ? n! - k : n! + 1 + k
+      let next = n!
+      for (const { i, v } of steps) {
+        if (!v || +v[1] !== next) return null
+        if (came ? +v[0] < level && next >= level : +v[0] >= level && next < level) return i
+        next = +v[0]
+      }
+      return undefined
     }
-    return undefined
+    /* whom an act put them there for, or took them off for, of those the day still shows gone, or come */
+    const against = (h: number) => new Set(Object.entries(acts[h]!.did.at ?? {}).flatMap(([k, v]) => {
+      const x = k.startsWith(at) && k !== key && (came ? +v[1] < +v[0] : +v[1] > +v[0]) ? k.slice(at.length) : '', [a, b] = x ? count(x) : [0, 0]
+      return x && (came ? b! < a! : b! > a!) ? [x] : []
+    }))
+    if (many < 2) {
+      const by = each(rank(key + came, u)), so = ({ v }: { v?: [string, string] }) => came === +v![1] > +v![0], its = steps.filter(so)
+      return by != null && its.length > 1 && steps.some(s => !so(s) && s.v!.some(x => +x > 1)) ? oneOf(its.map(s => s.i)) : [by, false]
+    }
+    const all = Array.from({ length: many }, (_, k) => each(k))
+    const just = (h: Hand): boolean => h != null && (other ? against(h).has(other) : !against(h).size), its = all.filter(just), k = rank(key + came + '|' + other, u)
+    /* (more lines say so than acts did just that: the rest are of the acts left over) */
+    const rest = all.filter(h => !just(h))
+    return k < its.length ? [its[k]!, false] : oneOf(rest.length ? rest : all)
   }
 
-  /* A LINE OR A NOTE, by how many of its words the list holds: one more now than went out, or one fewer. Where the count says a line
-     became one that was there all along (lines alike that changed places, D4532), it reads so since lines last changed places by it. */
-  const lineHand = (u: Unit): Hand => {
-    const box = u.boxes[0]!, key = box.addr.startsWith('dn:') ? 'dn:' + di : ridKey(box.addr, days[box.was ? 0 : 1])
-    const [a, b] = lists.map(l => l.get(key) ?? []), of = changes(key)
-    const side = (word: string | null, came: boolean): Hand => {
-      if (word == null) return undefined
-      const n = copiesOf(a, word), m = copiesOf(b, word), k = rank(`${key}|${word}|${came}`, u)
-      const steps = of.map(x => ({ i: x.i, was: copiesOf(x.was, word), now: copiesOf(x.now, word) }))
-      if (came ? m > n : m < n) return past(steps, m, came ? m - k : m + 1 + k, came)
-      const its = new Set([word])
-      return of.find(({ was, now }) => was.includes(word) && now.some(y => was.includes(y) && above(now, its, new Set([y])) !== above(was, its, new Set([y]))))?.i
+  /* A WAVE'S LINES OR THE NOTES AS THE COUNT PAIRS THEM: which entry of the one list each line of "To go out" says became which of the other */
+  const linesOf = (key: string, a: string[], b: string[], ids: string[][] = []): [was: number | undefined, now: number | undefined][] => {
+    if (key.startsWith('dn:')) { const [x, y] = [a, b].map((l, side) => l.map((word, at): Entry => ({ word, at, id: ids[side]?.[at] }))); return matchLines(x!, y!).lines }
+    const x = waveOf(issued, key), y = waveOf(live, key)
+    return x && y ? waveMatch(key.startsWith('it:'), x, y, a, b).lines : []
+  }
+  const noteIds = (d: Day): string[] => asList(d.notes).map(n => String(n?.rid || ''))
+  /* EVERY WAY EACH LINE CAN HAVE COME, from the day that went out to the day as it stands: a note by its own id, a line by its place. Where a
+     list is not as the last act left it, something with no record changed it since, and what it changed is nobody's. */
+  const followed = (key: string): Way[] => {
+    const notes = key.startsWith('dn:'), [a, b] = lists.map(l => l.get(key) ?? [])
+    const asIssued = (): Way[] => [{ lines: a!.map((x, at): Line => ({ at, now: x, off: undefined, by: undefined })), gone: [] }]
+    let ways = asIssued(), words = a!, ids = notes ? noteIds(issued) : []
+    const step = (next: string[], now: string[], by: Hand, from?: number[]) => {
+      const byId = notes && ids.length === words.length && now.length === next.length && [ids, now].every(l => l.every(Boolean) && new Set(l).size === l.length)
+      if (next.length !== words.length || next.some((x, i) => x !== words[i]) || (byId && now.some((x, i) => x !== ids[i]))) {
+        const had = words, said = from?.length === next.length && new Set(from.filter(i => i >= 0)).size === from.filter(i => i >= 0).length && from.every(i => i < had.length)
+        const back = byId ? now.map(x => noteIds(issued).indexOf(x)) : []
+        const places = byId ? [now.map(x => ids.indexOf(x))] : said ? [from] : placesOf(had, next, () => [...linesOf(key, had, next), ...stoodIn(key, had, next, issued, live)])
+        /* (once the list reads as it went out nothing of it waits, so all that was done to it before is over: who changed it next is asked) */
+        ways = next.length === a!.length && next.every((x, i) => x === a![i]) ? asIssued()
+          : [...new Map(ways.flatMap(w => places.flatMap(p => passOn(w, a!, next, by, p, back, personOf))).map(w => [readsAs(w), w])).values()].slice(0, MOST_WAYS + 1)
+      }
+      words = next; ids = now
     }
-    const hand = newest([side(box.from, false), side(box.to, true)])
-    /* emptied by one and its blank line then taken off by another: the line is gone since that one's act */
-    if (hand == null || !box.from || box.to != null) return hand
-    const cleared = of.find(x => x.i === hand)
-    if (!cleared || copiesOf(cleared.now, '') <= copiesOf(cleared.was, '')) return hand
-    return of.find(x => x.i > hand && copiesOf(x.now, '') < copiesOf(x.was, ''))?.i ?? hand
+    for (const [i, { did, lines }] of acts.entries()) {
+      const l = did.of?.[key], n = notes ? did.of?.['nid:' + di] : undefined, [idWas, idNow] = n ? [n.was, n.now].map(p => p.map(x => n.lines[x]!)) : [ids, ids]
+      if (l) { step(l.was.map(x => l.lines[x]!), idWas!, null); step(l.now.map(x => l.lines[x]!), idNow!, i, lines?.key === key ? lines.from : undefined) }
+    }
+    step(b!, notes ? noteIds(live) : [], null)
+    return ways
+  }
+  /* WHOSE EACH LINE OF "TO GO OUT" IS. The count says which entry became which, and the traffic marks stand on the very same (D3336): so each
+     waiting line goes by its own pair of entries, and never by how many copies of its words there are.
+     1. The line in that place is one that somebody changed so: the same words before, the same after. It is theirs.
+     2. It is not, but another line was changed so and no waiting line has it: the count took one of two alike for the other.
+     3. No line was changed so: the count pairs two that were never one line (one taken out, another typed). Then it is made of two,
+        and is theirs who did the later: who took the old words off, and who put the new ones there. And where it says a line
+        became one that was there all along (lines alike that changed places, D4532), it reads so since lines last changed places by it.
+     Where several could be meant and are not one person's, it is nobody's. */
+  const newestFirst = (hands: Hand[]) => hands.sort((p, q) => (q ?? -1) - (p ?? -1))
+  const lineHands = remember(key => {
+    const [a, b] = lists.map(l => l.get(key) ?? []), notes = key.startsWith('dn:')
+    const pairs = linesOf(key, a!, b!, notes ? [noteIds(issued), noteIds(live)] : undefined), kindOf = pairs.map(([i, j]) => JSON.stringify([i == null ? null : a![i], j == null ? null : b![j]]))
+    const passed = (word: string): Hand => {
+      const its = new Set([word])
+      return changes(key).find(({ was, now }) => was.includes(word) && now.some(y => was.includes(y) && above(now, its, new Set([y])) !== above(was, its, new Set([y]))))?.i
+    }
+    const oneWay = (w: Way): Hand[] => {
+      const all = [...w.lines, ...w.gone], out: Hand[] = pairs.map(() => undefined), told = new Set<Line>(), stood = (at: number) => all.find(l => l.at === at)!
+      const kind = (l: Line) => l.by === undefined ? '' : JSON.stringify([l.at < 0 ? null : a![l.at], l.now])
+      let rest = pairs.flatMap(([i, j], n) => {
+        const l = j == null ? stood(i!) : w.lines[j]!
+        if (kind(l) !== kindOf[n]) return [n]
+        out[n] = l.by; told.add(l)
+        return []
+      })
+      for (const k of new Set(rest.map(n => kindOf[n]!))) {
+        const very = all.filter(l => !told.has(l) && kind(l) === k), mine = rest.filter(n => kindOf[n] === k)
+        if (very.length > mine.length) { for (const n of mine) out[n] = agreed(very.map(l => l.by)); rest = rest.filter(n => kindOf[n] !== k) }
+        else for (const [x, l] of very.entries()) { out[mine[x]!] = l.by; told.add(l); rest = rest.filter(n => n !== mine[x]) }
+      }
+      const other = (hands: Hand[], word: string) => hands.length ? hands : [passed(word)]
+      for (const n of rest) {
+        const [i, j] = pairs[n]!, old = i == null ? undefined : stood(i), its = j == null ? undefined : w.lines[j]!
+        const off = !old ? [undefined] : old.off !== undefined && !told.has(old) ? [old.off] : other(all.filter(l => !told.has(l) && l.off !== undefined && a![l.at] === a![i!]).map(l => l.off), a![i!]!)
+        const on = !its ? [undefined] : its.by !== undefined && !told.has(its) ? [its.by] : other(all.filter(l => !told.has(l) && l.by !== undefined && l.now === b![j!]).map(l => l.by), b![j!]!)
+        out[n] = agreed(off.flatMap(p => on.map(q => newest([p, q]))))
+      }
+      return out
+    }
+    const all = followed(key), answers = all.length > MOST_WAYS ? [] : all.map(oneWay)
+    /* (a note has a place of its own on the page; of a wave's lines that read the same the list says as many, the newest first) */
+    if (notes && answers.length === 1) return (u: Unit) => { const box = u.boxes[0]!, at = +box.addr.split('.')[1]!; return answers[0]![pairs.findIndex(([i, j]) => box.was ? j == null && i === at : j === at)] }
+    const hands = new Map<string, Hand[]>()
+    for (const k of new Set(kindOf)) {
+      const each = answers.map(l => newestFirst(l.filter((_, n) => kindOf[n] === k))), his = (l: Hand[], who: unknown) => l.filter(h => h != null && personOf(h) === who)
+      hands.set(k, [...new Set((each[0] ?? []).filter(h => h != null).map(personOf))].flatMap(who => his(each[0]!, who).slice(0, Math.min(...each.map(l => his(l, who).length)))))
+    }
+    return (u: Unit) => { const k = JSON.stringify([u.boxes[0]!.from, u.boxes[0]!.to]); return newestFirst(hands.get(k) ?? [])[rank(key + '|' + k, u)] }
+  })
+  const lineHand = (u: Unit): Hand => {
+    const box = u.boxes[0]!
+    return lineHands(box.addr.startsWith('dn:') ? 'dn:' + di : ridKey(box.addr, days[box.was ? 0 : 1]))(u)
   }
 
   /* WHO PUT TWO ENTRIES THE OTHER WAY ROUND. After each act the count's own matching says where each entry of the day that went out stood,
@@ -338,8 +533,11 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
 
   const said = (i: Hand): R | null => (i == null ? null : acts[i].by)
   return {
-    person: (u, place, who, came) => { const i = person(u, place, who, came); return i == null ? i : acts[i].by },
-    hide: (warning, hidden) => said(one('h|' + warning, [], hidden ? 'h' : '')),
+    person: (u, place, who, came, other) => { const [i, doubt] = person(u, place, who, came, other); return i == null ? i : { ...acts[i]!, ...(doubt && { doubt }) } },
+    hide: (warning, hidden) => {
+      const last = whole.filter(x => x.did.at?.['h|' + warning]).at(-1)
+      return last?.did.at!['h|' + warning]![1] === (hidden ? 'h' : '') ? last.by : null
+    },
     unit: u => {
       if (u.aspect === 'order') return said(orderHand(u))
       const boxes = u.boxes.filter(b => !b.addr.startsWith('iu:'))

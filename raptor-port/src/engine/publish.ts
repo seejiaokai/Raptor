@@ -1719,16 +1719,18 @@ export function markEdit(key?:any,was?:any,now?:any,field?:EditField){
    D4406, 23 Dec 26): joined with a comma, a line split at its comma read the same before and after, and RU's in-time moved
    by an hour on a published day with no line to say so. Lines that hold " / " themselves can hide a split the same way;
    there the comma tells it, and only there. */
-export function markInTimes(di:any,gi:any,was?:string[]){
+/* (`from`: for each line there is now, the place it stood at before, -1 for a new one. The control knows which line it touched, and the list
+   alone does not where two read the same: "To go out" names each by its own maker from it, engine/waiting.ts Placed) */
+export function markInTimes(di:any,gi:any,was?:string[],from?:number[]){
   const key=`it:${di}.${gi}`; if(!was){markEdit(key);return;}
   const now:string[]=DAYS[di].waves[gi].intimes, sep=was.join(' / ')===now.join(' / ')?', ':' / ';
-  markLines(key,was,now,sep);
+  markLines(key,was,now,sep,from);
 }
 /* …and a wave's Traffic lines. No line and one blank line read the same joined, so taking the last blank one off left no history: there
    the blank is said, in "To go out"'s own word for it. */
-export function markLines(key:any,was:string[],now:string[],sep:string){
+export function markLines(key:any,was:string[],now:string[],sep:string,from?:number[]){
   const say=(l:string[])=>l.join(sep), blank=(l:string[])=>l.map(x=>x||'(blank)').join(sep), alike=say(was)===say(now);
-  markEdit(key,(alike?blank:say)(was),(alike?blank:say)(now));
+  markEdit(key,(alike?blank:say)(was),(alike?blank:say)(now),from&&`lines:${from.join()}`);
 }
 /* THE VERSION ON SCREEN, for "which published marks are older" ([AL-LOOK] step 2 — his D2618, D2970, D2971; the rule
    table: docs/superpowers/briefs/2026-12-01-al-look-step2-table-fable.md). A day's newest amendment is the sequence of

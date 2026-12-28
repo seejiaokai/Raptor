@@ -237,7 +237,8 @@ export function moveInTime(di:any,gi:any,from:any,to:any){
   const w=(DAYS[di]||{}).waves&&DAYS[di].waves[gi]; if(!w||!ok(w.intimes,from,to))return false;
   const was=w.intimes;
   w.intimes=was.slice(); slide(w.intimes,from,to);
-  markInTimes(di,gi,was);
+  const at=was.map((_:string,i:number)=>i); slide(at,from,to);
+  markInTimes(di,gi,was,at);
   REORDERED_DI=di; return true;
 }
 /* Ground is the one list rendered in a SORTED order (by start time, on the week

@@ -1439,7 +1439,7 @@ export function routeClick(e: MouseEvent) {
        a change once typed over and back on a published day (23 Dec 26) */
     const line = intimeFold((t0 != null ? hm24(t0) + 'H: ' : '') + VCONF.reportText, callsignsOf(w))
     w.intimes = [...was, line]
-    markInTimes(di, gi, was)
+    markInTimes(di, gi, was, [...was.keys(), -1])
     view.afterSchedMutate(); notify()
     /* the repaint lands after React commits (LogicPage's own idiom) — then put
        the caret at the end of the new line so typing can start at once. Scoped
@@ -1480,7 +1480,7 @@ export function routeClick(e: MouseEvent) {
     const was = w.intimes
     const gone = String(w.intimes[ix])
     w.intimes = w.intimes.filter((_: any, i: number) => i !== ix)
-    markInTimes(di, gi, was)
+    markInTimes(di, gi, was, [...was.keys()].filter(i => i !== ix))
     view.afterSchedMutate(); notify()
     HOOKS.toast(`${REPORTING_LABEL} line removed — ${gone.length > 40 ? gone.slice(0, 40) + '…' : gone}`, 'ok')
     return

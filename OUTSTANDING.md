@@ -362,6 +362,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [WAVE-TURN-SMALL-FINDS] — small things met while walking a wave turned into SC or BB: two waves with one name, the day's heading late after Tab, a red ring from the plan in use on a plan only looked at, the BB label cut on a phone — placed by the agent, low.
 - [INTIME-WALK-SMALL-FINDS] — small things met while walking the In-time lines: the History bubble stays after Escape closes its window, a formation renamed leaves its time to the whole wave, a hidden note comes back when its line number changes — placed by the agent, low.
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
+- [APP-PUTS-MEETING-ON] — an amendment can go out without a meeting that was moved away and back, and the app puts it on at once: a change waits that nobody made.
 - [STORE-LIST-PUBLISHED] — a store taken off or renamed in the squadron's Stores list changes days already published, nothing pending; and one renamed, taken off and added back leaves its jets' chips hidden.
 - [PUTBACK-EMPTY-VALUES] — on a published day a box typed and cleared again where there was never anything still says "1 pending" (a Config box, a store chip, an area); older, a job and a check of its own.
 - [LANDING-LEFTOVERS] — small things left where a pressed change lands: a needless jump on a phone with the crew list out, a short freeze on a slow phone, the phone Board's last row under the bar.
@@ -641,6 +642,13 @@ Not made by [INTIME-ONE-RULE], by the walkers' reading; whether each is on the l
 
 **Cures suggested:** 1 and 2 close as the week changes, beside `HOOKS.weekLeaving` (`raptor-port/src/ui/textedit.ts`); 3 `boardTab` (`raptor-port/src/ui/board.ts`) leaves any box of the board, not only its own fields; 4 the page's height is kept, so land at the day's top where the new day is shorter. **Seen:** `raptor-port/docs/handpass/kept/2026-12-26-intime-week/` pictures 3 and 4; the probe of 1 and 2, `raptor-port/docs/superpowers/briefs/2026-12-26-intime-reader-finds.test.tsx.txt`.
 **Place:** one small job after pull request 1071 is live; 1 to 3 and 5 change what is saved, so high risk. 5 to 7 are leads of the third walk (`D:/raptor-work/598/walks/intime-c/report.md`), not reproduced by the host.
+
+### [APP-PUTS-MEETING-ON] A meeting left out of an amendment comes on by itself as it goes out (found 29 Dec 26, chat 641, by the builder of D4780's names) — OPEN
+**What happens, today's app too:** a published Friday with two plans, Plan B live, and a meeting for Nomad on the programme. Hunter (142's second admin) moves the meeting to Thursday and picks Plan A; Saber (142's
+master admin) moves it back to Friday; Hunter picks Plan B and puts the amendment out. It goes out with the meeting not on the programme, and the app at once puts it on by itself: "on the programme" waits to go out, and nobody made it.
+"To go out" names nobody for it, rightly (the names plan §4). **To settle:** should the meeting be on the day before it goes out, so the amendment carries it? The amendment as signed is what people read, so that is the likely cure. Held by
+`raptor-port/src/ui/whodid-shelves-random.test.tsx` as a known case ("the app put it on by itself").
+**Place:** the next published-record batch; high risk (the published record): a design first.
 
 ### [STORE-LIST-PUBLISHED] The squadron's Stores list changes days already published (found 28 Dec 26, chat 628, by the plan's checker and Astra's code read) — OPEN
 Two older faults of the list behind a jet's C button, both read or run in tests, neither pressed on screen yet (the published record's walk presses the first).

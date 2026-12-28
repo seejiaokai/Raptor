@@ -1587,14 +1587,17 @@ history).
   (`did`; `state/changelines.ts elogDidNow`, from the command's own record, so no control says it). `engine/waiting.ts` compares as the
   count does and names the newest act that made the change stand: a box part by part (a jet's stores each by itself), a new order PAIR BY
   PAIR of the day that went out, so a row of your own dragged to the top never puts your name on two rows someone else swapped, two swaps
-  among lines alike are two, and a Ground pair its times alone turned is nobody's; of lines that read the same, by how many there are. An
+  among lines alike are two, and a Ground pair its times alone turned is nobody's; of lines that read the same, each is followed from press to press (D4780, below). An
   older version loaded names whoever loaded it, the warnings it hides or shows again too (the agent's reading of D4167). Where something
   changed and no act tells of it, nobody is named.
   - **A plan switched in** names whoever switched for what stood on it as the day went out; what was changed on it since stays theirs who
     changed it, however often somebody looks at another plan between, and in one change of several parts what was typed since wins over what
     the plan brought (the agent's readings of D99). **"+ Alt Plan" brings nothing in, so it takes nobody's name** (D4721). The step that sets a
     plan aside and the step that brings one in each say so on their history line (`park`, `put`), and `waiting.ts lineOf` only follows those:
-    never work out from plan ids or the order of presses which plan a change was made on (an id is used again after a delete). A link missing: "earlier". Ruled 29 Dec 26, not built yet (D4780): the name goes by what the change belongs to: its plan, the whole day, or the input or person it is about. A change to the whole day, an input or a person since the day went out keeps its maker's name whichever plan is picked, and where the app can't be sure it says "earlier".
+    never work out from plan ids or the order of presses which plan a change was made on (an id is used again after a delete). A link missing: "earlier".
+  - **One rule for every name (D4780, 29 Dec 26; said once in the code, at the head of `engine/waiting.ts`):** the name goes by what the change belongs to: its plan, the whole day, or the input or person it is about. A change to the whole day, an input or a person since the day went out keeps its maker's name whichever plan is picked, and where the app can't be sure it says "earlier". A line with parts of two kinds names the newest part. A hidden warning is the
+    whole day's; a SANS day or a posting names who last changed the answer for that day. Two notes, In-time or Traffic lines with the same words are each their own maker's: a control that changes one line of a
+    wave says which it touched (`markInTimes`, `markLines`, their last argument), and a new control must too, or lines alike read "earlier".
   - **A row deleted** says only who still stood on it: a person moved off it before is theirs who moved them. A scheduler note's "Make
     public" is told apart from its words, so clearing and typing them again takes nobody's name.
   - **A person deleted** is off their days by the deletion, on any week, open or not: whoever deleted them, or set the posting out that did,

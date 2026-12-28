@@ -126,7 +126,9 @@ let TRWAS: string[] = []
    frozen face is the plain read list there too, an admin's included — a line typed into it would have landed on the
    live working copy under another version's name */
 function airEditable(): boolean { return canEditSched() && CURPAGE === 'editsched' && AIRVER == null }
-function airEdit() {
+/* (`from`: where each line stood before the press, -1 for a new one; as they stand, each its own, where a line was only typed over:
+   engine/publish.ts markInTimes) */
+function airEdit(from: number[] = [...TRWAS.keys()]) {
   if (!airEditable()) return
   const g = airGo()
   if (!g) return; const [di, gi] = String(AIRKEY).split('|')
@@ -135,7 +137,7 @@ function airEdit() {
   const list = (g.traffic || []) as any[]
   /* a dash alone is an empty line, as in every other text box: the history says an empty one so */
   list.forEach((x, i) => { if (String(x).trim() === '—') list[i] = '' })
-  if (list.length !== TRWAS.length || list.some((a, i) => a !== TRWAS[i])) markLines(`tr:${+di!}.${+gi!}`, TRWAS, list, ' · ')
+  if (list.length !== TRWAS.length || list.some((a, i) => a !== TRWAS[i])) markLines(`tr:${+di!}.${+gi!}`, TRWAS, list, ' · ', from)
   TRWAS = ((g.traffic || []) as any[]).slice()
   afterSchedMutate(); notify()
 }
@@ -333,10 +335,10 @@ export function AirPop() {
           onBlur={e => { if ((e.target as HTMLElement).closest('[data-airi]')) airEdit() }}
           onClick={e => {
             const del = (e.target as HTMLElement).closest('[data-airdel]') as HTMLElement | null
-            if (del) { const gg = airGo(); if (!gg || !gg.traffic || !airEditable()) return; gg.traffic.splice(+del.dataset.airdel!, 1); airEdit() }
+            if (del) { const gg = airGo(); if (!gg || !gg.traffic || !airEditable()) return; const ix = +del.dataset.airdel!; gg.traffic.splice(ix, 1); airEdit([...TRWAS.keys()].filter(i => i !== ix)) }
           }} />
         {admin && <div className="airpop-foot" data-admin="">
-          <button className="abtn" id="airAdd" onClick={() => { const gg = airGo(); if (!gg || !airEditable()) return; gg.traffic = gg.traffic || []; gg.traffic.push('1 X … / … / … / …'); airEdit() }}>Add row</button>
+          <button className="abtn" id="airAdd" onClick={() => { const gg = airGo(); if (!gg || !airEditable()) return; gg.traffic = gg.traffic || []; gg.traffic.push('1 X … / … / … / …'); airEdit([...TRWAS.keys(), -1]) }}>Add row</button>
           <button className="abtn primary" id="airDone" onClick={close}>Done</button>
         </div>}
       </div>

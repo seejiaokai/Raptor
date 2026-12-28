@@ -518,7 +518,7 @@ function boxLeft(e: FocusEvent) {
          positions until the deferred repaint lands (interactions.ts resolves
          a ✕ by position, exactly for this window) */
       w.intimes = lines.filter((_: any, i: number) => i !== ix)
-      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
+      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines, [...lines.keys()].filter(i => i !== ix)))
       const btn = il.nextElementSibling
       if (row) row.remove()   // the row goes with it, and the rows left are re-addressed with their lines
       else {
@@ -538,7 +538,7 @@ function boxLeft(e: FocusEvent) {
        sides is a real edit. */
     if (typed.length > 1 || (nv !== lines[ix] && nv !== intimeFold(lines[ix], css))) {
       w.intimes = lines.flatMap((v: any, i: number) => i === ix ? typed : [v])
-      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines))
+      commitText(`it:${di}.${gi}`, () => markInTimes(di, gi, lines, [...lines.keys()].flatMap(i => i === ix ? typed.map((_, k) => k ? -1 : i) : [i])))
       txtCommit()
     }
     const want = intimeLineHTML(nv, css); if (!away && !sameInner(il, want)) il.innerHTML = want

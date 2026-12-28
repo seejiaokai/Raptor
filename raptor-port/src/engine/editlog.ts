@@ -245,6 +245,8 @@ export function undoneSteps(): Set<string> {
   }
   return out
 }
+/** is this the line that put the day out under this number? (An amendment taken back leaves its number to the next one) */
+export const elogPutOut = (r: ELogRow, iso: string, seq: number): boolean => r.date === iso && r.sect === 'day' && r.lbl === `Published — ${seq ? 'AL' + seq : 'the Original'}`
 /** THE HISTORY AS "TO GO OUT" READS IT FOR ONE DAY: which lines stand (not an Undo's or a Redo's own, nor one taken back), and the
  *  place of the line that put the day out as it now stands (-1: not kept). One body for the list (ui/pendlist.ts) and for the step
  *  that parks a plan or puts one in (state/changelines.ts), so the two cannot read the history two ways. */
@@ -252,10 +254,9 @@ export function elogStanding(di: number, iso: string): { active: (r: ELogRow) =>
   const undone = undoneSteps(), rows = ELOG.rows
   const active = (r: ELogRow) => !r.rv && !(r.step && undone.has(r.step))
   const ver = dayCurVer(di), seq = ver == null ? null : verSeq(ver)
-  const published = seq == null ? '' : `Published — ${seq ? 'AL' + seq : 'the Original'}`
   let out = -1, wall = 0
   rows.forEach((r, i) => {
-    if (published && active(r) && r.date === iso && r.sect === 'day' && r.lbl === published) out = i
+    if (seq != null && active(r) && elogPutOut(r, iso, seq)) out = i
     if (r.dark) wall = i + 1      // the first place past every record that will not read
   })
   return { active, out, wall }
@@ -342,7 +343,8 @@ function didIn(v: any): Record<string, DayDid> | undefined {
   const did = (d: any) => (!d.at || (obj(d.at) && Object.values(d.at).every(pair)))
     && (!d.of || (obj(d.of) && Object.values(d.of).every((l: any) => obj(l) && words(l.lines) && places(l.was, l.lines) && places(l.now, l.lines))))
   /* (a plan put in, a plan parked: engine/waiting.ts DayDid. A day kept with the earlier `plan` pair, on the branch alone, is not read) */
-  const good = (d: any) => obj(d) && did(d) && !d.plan && (!d.put || (obj(d.put) && typeof d.put.of === 'string' && (!d.put.base || (obj(d.put.base) && did(d.put.base)))))
+  const good = (d: any) => obj(d) && did(d) && !d.plan && (!d.put || (obj(d.put) && typeof d.put.of === 'string' && (!d.put.base || (obj(d.put.base) && did(d.put.base)))
+      && (d.put.vs == null || Number.isInteger(d.put.vs)) && (!d.put.back || (obj(d.put.back) && Object.values(d.put.back).every(b => obj(b) && did(b))))))
     && (!d.park || (obj(d.park) && words(Object.values(d.park))))
   const days = obj(v) ? Object.entries(v).filter(([iso, d]) => isoOk(iso) && good(d)) as [string, DayDid][] : []
   return days.length ? Object.fromEntries(days) : undefined
@@ -714,8 +716,9 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, war?: string,
   hold(keep)
 }
 
-/* (`pl` with `pv`: a change whose words on screen are not what it is known by — a jet's stores, kept by the stores' own keys) */
-export type EditField = 'role' | 'fly' | { waveBefore: string } | { pl: string; pv: [string, string] }
+/* (`pl` with `pv`: a change whose words on screen are not what it is known by — a jet's stores, kept by the stores' own keys. `lines:`:
+   which line of a wave's list was touched, engine/publish.ts markInTimes) */
+export type EditField = 'role' | 'fly' | `lines:${string}` | { waveBefore: string } | { pl: string; pv: [string, string] }
 
 /* Record one value change. Called from the two choke points every schedule
    write already passes through — noteChange() in slots.ts and markEdit() in
