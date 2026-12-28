@@ -5,7 +5,7 @@ import {
   type DeltaEntry,
 } from './canonical'
 import { onCommon } from './grouprows'
-import { match, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
+import { match, matchLines, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { groundOrder } from './order'
 import { ROW_LISTS } from './orderplaces'
@@ -140,7 +140,15 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
     const list: unknown = JSON.parse(json)
     return (Array.isArray(list) ? list : [list]).map(textOf)
   }
-  const from = texts(e.from!), to = texts(e.to!)
+  const { a, b, reordered, lines } = waveMatch(addr.startsWith('it:'), was, is, texts(e.from!), texts(e.to!))
+  const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
+    boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
+  if (reordered) result.push({ item: keys[0], aspect: 'order', boxes: [orderBox(addr, words(a), words(b))], jump, keys })
+  return result
+}
+/** WHICH LINE OF A WAVE'S LIST IS WHICH, between any two days: the one matching. The count asks it of the day that went out and the day
+ *  as it stands, the history of one act's before and after (engine/waiting.ts). */
+export function waveMatch(intime: boolean, was: Wave, is: Wave, from: string[], to: string[]) {
   const list = (lines: string[]): Entry[] => lines.map((word, at) => ({ word, at }))
   const a = list(from), b = list(to)
   const names = callsigns(was, is)
@@ -149,13 +157,9 @@ function waveLines(e: DeltaEntry, was: Wave, is: Wave, item: string, jump: strin
   // D4532. The same words with a mark where each clock stood: only figures that stand side by side are one number (sameLines).
   const apart = (line: string) => line.trim() ? read.get(line)!.apart : null
   const like = remembered()
-  const { places, whole } = sameLines(from, to, [worded, worded],
-    addr.startsWith('it:') ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times, [apart, apart])
-  const { reordered, lines } = pairLines(a, b, places, like, whole)
-  const result: Unit[] = lines.map(([i, j]) => ({ item, aspect: 'line', jump, keys,
-    boxes: [{ addr, from: i === undefined ? null : a[i].word, to: j === undefined ? null : b[j].word }] }))
-  if (reordered) result.push({ item: keys[0], aspect: 'order', boxes: [orderBox(addr, words(a), words(b))], jump, keys })
-  return result
+  const { places, whole, known } = sameLines(from, to, [worded, worded],
+    intime ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times, [apart, apart])
+  return { a, b, known, ...matchLines(a, b, places, like, whole) }
 }
 
 // D4165. Matched by their words, as a wave's lines are. Hidden ids and words
@@ -185,8 +189,10 @@ function writtenNotes(base: Day, now: Day, di: number): Unit[] {
 // The rows drawn on the Ground Programme on both days, each day's in its own
 // order. An input's row that becomes ALL AVAIL leaves that list (D955), and
 // nobody put the others in a new order by it.
+/** the Ground Programme's rows as it is drawn, less an input's row on the Common Programme */
+export const drawnGround = (d: Day): GroundRow[] => groundOrder(d.ground, d.gman).filter(x => !onCommon(x.row)).map(x => x.row)
 function groundOnBoth(base: Day, now: Day): [GroundRow[], GroundRow[]] {
-  const drawn = (d: Day): GroundRow[] => groundOrder(d.ground, d.gman).filter(x => !onCommon(x.row)).map(x => x.row)
+  const drawn = drawnGround
   const before = drawn(base), after = drawn(now)
   const on = (rows: GroundRow[], other: GroundRow[]) => rows.filter(r => r.rid && other.some(x => x.rid === r.rid))
   return [on(before, after), on(after, before)]

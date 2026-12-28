@@ -28,6 +28,7 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
   // never a reason: two deleted at the top and two typed at the foot are four, and nobody moved a line.
   const reordered = to.filter(j => j >= 0).length > run.length
   if (reordered) { gapA.fill(0); gapB.fill(0) }
+  const stood = inTurn(a, to)
   // A cell that reads the same on both days is the copy that stood, so no line names it. Its twin takes over the
   // partner it had, and with it the gap, so that neither the leftovers nor their number change.
   const place = new Map(b.map((y, j) => [y.at, j]))
@@ -40,7 +41,18 @@ export function match(a: Entry[], b: Entry[], like: (x: string, y: string) => nu
     if (oldTo >= 0) { from[oldTo] = oldFrom; gapB[oldTo] = gapB[j] }
   })
   const loose = (other: number[], gap: number[]): Loose[] => other.flatMap((x, i) => x < 0 ? [{ i, gap: gap[i] }] : [])
-  return { reordered, left: loose(to, gapA), came: loose(from, gapB) }
+  return { reordered, stood, left: loose(to, gapA), came: loose(from, gapB) }
+}
+/* WHERE EACH ENTRY THAT STOOD STANDS NOW, equal ones in the order they stand on both days: nobody can tell two copies apart, so two
+   copies never changed places. Two entries that did are here exactly where the list is said to be in a new order (reordered): were
+   there none, the run would have been longer. */
+function inTurn(a: Entry[], to: number[]): Place[] {
+  const copies = new Map<string, number[]>()
+  a.forEach((x, i) => { if (to[i] >= 0) copies.set(x.word, [...(copies.get(x.word) ?? []), i]) })
+  return [...copies.values()].flatMap(is => {
+    const js = is.map(i => to[i]).sort((x, y) => x - y)
+    return is.map((i, k): Place => [i, js[k]])
+  })
 }
 
 /* WHICH LINES OF A WAVE ARE THE SAME LINE ON BOTH DAYS (D4531), as places: where it stood, where it stands.
@@ -279,7 +291,7 @@ function wordsAdded(short: string[], long: string[], grown: (i: number, j: numbe
 /* `worded` and `formed`: a line's words and the formations it names, on each day; `clocks`: its clock times, in minutes;
    `apart`: its words with a mark where each clock stood, for Q1's words alone (`spoken`). */
 export function sameLines(a: string[], b: string[], worded: [Naming, Naming], formed?: [Naming, Naming],
-  like: Like = () => 0, clocks: (line: string) => number[] = () => [], apart: [Naming, Naming] = worded): { places: Place[], whole: boolean } {
+  like: Like = () => 0, clocks: (line: string) => number[] = () => [], apart: [Naming, Naming] = worded): { places: Place[], whole: boolean, known: Place[] } {
   // A line without a wording goes by its reading: it can stand, and is never a line that was retimed.
   const wordings = (lines: string[], name: Naming) => lines.map(x => {
     const words = name(x)
@@ -313,9 +325,14 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     (names !== null && names[0][i] !== null && names[0][i] === names[1][j]) || grown(0)(i, j) || grown(1)(j, i)
   const alone = (side: Side) => side ? b.map((_, j) => !a.some((_x, i) => kin(i, j))) : a.map((_, i) => !b.some((_y, j) => kin(i, j)))
   const typed = a.length > b.length ? null : wordsAdded(a, b, grown(0), alone(0), like)
-  if (typed) return { places: typed, whole: false }
+  // `known`: the places less those of 1B. A line typed over by something unlike it stands in the count of lines alone: whoever typed it brought it.
+  const known = (places: Place[]) => places.filter(([i, j]) => kin(i, j))
+  if (typed) return { places: typed, whole: false, known: known(typed) }
   const deleted = b.length > a.length ? null : wordsAdded(b, a, grown(1), alone(1), (x, y) => like(y, x))
-  if (deleted) return { places: deleted.map(([j, i]): Place => [i, j]), whole: false }
+  if (deleted) {
+    const places = deleted.map(([j, i]): Place => [i, j])
+    return { places, whole: false, known: known(places) }
+  }
   const shared = a.length - looseA.length
 
   // THE TESTS. Of what did not stand, what no look-alike is left for on the other day.
@@ -417,7 +434,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   // THE TESTS. Nothing is left over but what they left.
   const still = (side: Side, words: string, state: string): [string, number][] => spare(side, words) ? [[state, 0]] : []
   const tests = walk({ leave: still, known: (_was, _is, state) => state })
-  if (tests) return { places: tests.places, whole: false }
+  if (tests) return { places: tests.places, whole: false, known: tests.places }
 
   // Q2. The tests' lines cross. No new order where the ones that passed each other are all look-alikes and the number is the
   // same without: as few of them as can be are let go, one removed and one added for each. `state` says how many of which
@@ -433,7 +450,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     // Between two look-alikes let go only their own look-alikes stand: nothing else passed them.
     known: (was, is, state) => !state || [was, is].every(words => words === owing(state)[1]) ? state : null }
   const slipped = walk(slip, lines => lines === newOrder)
-  if (slipped) return { places: slipped.places, whole: true }
+  if (slipped) return { places: slipped.places, whole: true, known: slipped.places }
 
   // Q3. A new order. The number is the same whichever look-alike became which. Of each wording, two questions, one after the
   // other. WHICH COPIES STOOD: of each reading as many as both days hold, the ones nearest their place among the look-alikes.
@@ -470,7 +487,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   const left = (list: string[], words: string, side: Side) =>
     list.findIndex((x, at) => x === words && !taken.some(place => place[side] === at))
   for (const [was, is] of linked) taken.push([left(wordsA, was, 0), left(wordsB, is, 1)])
-  return { places: taken, whole: false }
+  return { places: taken, whole: false, known: taken }
 }
 
 /* The lines of a wave and the day's notes: what is left between the same two standing lines pairs one for one, as many
@@ -482,6 +499,11 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
    likeness of what is left (D3336), and the number is the same whichever it is. Not so where `whole` says the places are
    every line that stood (after Q2, sameLines): then each of them is one word to the lineup too, and no copy is chosen again. */
 export function pairLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like = remembered(), whole = false) {
+  const { reordered, lines } = matchLines(a, b, same, like, whole)
+  return { reordered, lines }
+}
+/* …and with them which lines stood, and where each stands now: who put them so is asked of these (engine/waiting.ts) */
+export function matchLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like = remembered(), whole = false) {
   const differs = ([i, j]: Place) => a[i].word !== b[j].word
   const changed = whole ? same : same.filter(differs)
   // One word for the two readings of such a line, which no typed line can equal; likeness is asked of what was typed.
@@ -491,7 +513,7 @@ export function pairLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like
   })
   const typed = (word: string, side: 0 | 1) =>
     word.startsWith('line ') ? word.slice(5) : [a, b][side][changed[+word.slice(5)][side]].word
-  const { reordered, left, came } = match(lineup(a, 0), lineup(b, 1), (x, y) => like(typed(x, 0), typed(y, 1)))
+  const { reordered, stood, left, came } = match(lineup(a, 0), lineup(b, 1), (x, y) => like(typed(x, 0), typed(y, 1)))
   const lines: Pair<number>[] = changed.filter(differs)
   for (const gap of new Set([...left, ...came].map(x => x.gap))) {
     let old = left.filter(x => x.gap === gap).map(x => x.i), live = came.filter(x => x.gap === gap).map(x => x.i)
@@ -512,7 +534,7 @@ export function pairLines(a: Entry[], b: Entry[], same: Place[] = [], like: Like
     }
     lines.push(...old.map((i): Pair<number> => [i, undefined]), ...live.map((j): Pair<number> => [undefined, j]))
   }
-  return { reordered, lines }
+  return { reordered, lines, stood }
 }
 
 /* One out with one in, test by test, each side in the order given. What finds nobody comes back alone. */

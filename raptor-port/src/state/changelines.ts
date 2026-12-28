@@ -51,6 +51,9 @@ import { homeChangesOf, homeUnitOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { isOD, inputHere, inputSpanIso, inputSquadrons, inputTouches, inputUnitOf, stayedIn, INPUTS, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, peopleOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
 import { parseVerId, dayIso } from '../engine/verid'
+import { dayApproved } from '../engine/publish'
+import type { Day } from '../engine/schema'
+import { whatChanged, type DayDid } from '../engine/waiting'
 import { isoDayWords } from '../engine/weekstash'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin, lwUnitNow, setAppsWords } from './perms'
@@ -1273,6 +1276,54 @@ export function elogStepNow(): number | null {
   return typeof env.seq === 'number' && env.seq >= 0 ? env.seq : null
 }
 
+/* WHAT A STEP DID TO EACH DAY THAT IS OUT (engine/waiting.ts; HOOKS.elogDid, installed by state/store.ts): from the command's own record
+   of the day before it and after it, so no control has to say it and none can say it wrongly. Handed to the first line kept of the step.
+   Not for a day not out (nothing waits on it), nor where the command itself put a version out or took one back.
+
+   A CHANGE NO LINE HAS TOLD YET waits for its maker's next line. Words typed in the Traffic window go into the day as they are typed, and
+   their line is given when the box is left: any save in between took the words with it, and the line came with the command after, which had
+   changed no day. So the two are told as one, from the day before the first to the day after the last. Only his own, one straight after the
+   other: another's change to that day, an automatic one, an Undo, or a version out or taken back ends the wait, and nobody is named. */
+const UNTOLD = new Map<string, { pid: string; was: Day; now: Day }>()     // by the day's own record
+const TAKEN = new WeakSet<CommitEnvelope>()
+function takeIn(env: CommitEnvelope): void {
+  if (TAKEN.has(env)) return
+  TAKEN.add(env)
+  const pid = env.origin === 'user' ? env.actor?.personId : null
+  for (const c of env.changes) {
+    if (c.collection !== 'days') continue
+    const id = String(c.id), t = UNTOLD.get(id), book: any = env.changes.find(b => b.collection === 'sched.book' && b.id === c.id)
+    if (pid == null || !c.before || !c.after || (book && !same(book.before?.cv, book.after?.cv))) UNTOLD.delete(id)
+    else UNTOLD.set(id, { pid: String(pid), was: t && t.pid === String(pid) && same(t.now, c.before) ? t.was : c.before as Day, now: c.after as Day })
+  }
+}
+/* …and a step whose change to a day is worked out after it, and is in no command's record (a person deleted: state/person-delete.ts),
+   says itself how it will leave the day, in the command that does it */
+const DID_OWED = new WeakMap<CommitEnvelope, Record<string, DayDid>>()
+export function owesDay(di: number, after: Day): void {
+  const env = activeEnvelope(), did = env && dayApproved(di) ? whatChanged(DAYS[di] as Day, after, di) : null
+  if (env && did) DID_OWED.set(env, { ...DID_OWED.get(env), [dayIso(CURWEEK, di)]: did })
+}
+/** for a line of this person's, now being kept: all he did to the days that are out that no line has told */
+export function elogDidNow(pid: string | null): Record<string, DayDid> | null {
+  const env = activeEnvelope()
+  if (!env || pid == null || env.origin === 'restore') return null
+  if (env.type !== 'elog.line') takeIn(env)
+  const out: Record<string, DayDid> = { ...DID_OWED.get(env) }, its = new Set(env.changes.map(c => String(c.id)))
+  DID_OWED.delete(env)
+  for (const [id, t] of [...UNTOLD]) {
+    const { unit, local } = split(id), [week, n] = local.split('#'), di = +n!
+    if (t.pid !== String(pid) || unit !== UNIT) continue
+    /* (as the day stands: a day put in its place since, by no command, is not what he left) */
+    if (week === CURWEEK && dayApproved(di) && (its.has(id) || same(t.now, DAYS[di]))) {
+      const did = whatChanged(t.was, t.now, di)
+      if (did) out[dayIso(week, di)] = did
+    }
+    UNTOLD.delete(id)
+  }
+  return Object.keys(out).length ? out : null
+}
+
 /* ---- the subscriber ---- */
 export function changeLinesFor(env: CommitEnvelope): void {
   try {
@@ -1368,5 +1419,6 @@ export function registerChangeLines(): void {
   wired = true
   setAppsWords((env, row) => !!APPS_WORDS.get(env)?.has(wordsOf(row)))
   onCommit(noteTurnStep)
+  onCommit(takeIn)
   onCommit(changeLinesFor)
 }

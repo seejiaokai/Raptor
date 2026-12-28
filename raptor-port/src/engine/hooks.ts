@@ -160,6 +160,8 @@ export const HOOKS = {
   /* the step (command number, as Undo knows it) a history line being kept belongs to — the state layer answers from the
      command running (state/store.ts); headless and outside any step: null ([DRAFT-COUNT-AFTER-UNDO]) */
   elogStep: (): number | null => null,
+  /* …and what that person did to each day that is out and no line has told yet, handed out once, to his next line (state/changelines.ts) */
+  elogDid: (_pid: string | null): Record<string, import('./waiting').DayDid> | null => null,
   /* a history line was just kept, of this kind (engine/histclass.ts). The app does nothing with it: the tests' two standing
      rules read it, each handing it on to the one set before (testing/histstamp-guard.ts, testing/history-rule.ts) */
   elogKept: (_row: import('./editlog').ELogRow, _kind?: string): void => {},

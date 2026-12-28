@@ -1,3 +1,4 @@
+import type { DayDid } from './waiting'
 import { inputsOnDay, inputSpanIso } from './inputs'
 import { SCHED } from './publish'
 import { DAYS } from './data'
@@ -111,6 +112,10 @@ export type ELogRow = {
   page?: HistPage     // the page the line belongs to
   affects?: boolean   //   and whether it is under "Affects schedule" in All changes, or under "Everything" alone
   pv?: [string, string] // the place's value before and after, where `from` / `to` are words and not the value ('' — not there / off)
+  /* WHAT ITS STEP DID TO EACH DAY THAT IS OUT (engine/waiting.ts DayDid), by the calendar day: on the first line of the step alone, worked
+     out from the day before and after the step and never from the line's words. "To go out" names a change's maker from it. A line kept
+     before it has none, and nobody is named for what that step did */
+  did?: Record<string, DayDid>
   key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
   from: string
@@ -307,6 +312,14 @@ const isoOk = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
 /* the saved lines of the squadron in view past its limit, left by one who might not delete them (push): not read, and deleted
    with the next line kept by one who may */
 let OVER: ELogRow[] = []
+/* what its step did, as stored: a day that does not read whole is left out, and nobody is named by it */
+function didIn(v: any): Record<string, DayDid> | undefined {
+  const obj = (x: any) => !!x && typeof x === 'object' && !Array.isArray(x), words = (x: any) => Array.isArray(x) && x.every(w => typeof w === 'string')
+  const good = (d: any) => obj(d) && (!d.at || (obj(d.at) && Object.values(d.at).every((p: any) => words(p) && p.length === 2)))
+    && (!d.of || (obj(d.of) && Object.values(d.of).every((l: any) => obj(l) && words(l.was) && words(l.now) && (!l.as || Array.isArray(l.as)))))
+  const days = obj(v) ? Object.entries(v).filter(([iso, d]) => isoOk(iso) && good(d)) as [string, DayDid][] : []
+  return days.length ? Object.fromEntries(days) : undefined
+}
 export function elogLoad(): void {
   const rows: ELogRow[] = []
   for (const k of store.keys(ROW_PFX)) {
@@ -350,6 +363,8 @@ export function elogLoad(): void {
     if (typeof x.pl === 'string' && x.pl) { r.pl = x.pl; if (Array.isArray(x.pv) && x.pv.length === 2 && typeof x.pv[0] === 'string' && typeof x.pv[1] === 'string') r.pv = [x.pv[0], x.pv[1]] }
     /* …and its stamp (engine/histclass.ts): a line without one stays without one, and its fields decide each time it is read */
     if (isHistPage(x.page) && typeof x.affects === 'boolean') { r.page = x.page; r.affects = x.affects }
+    const did = didIn(x.did)
+    if (did) r.did = did
     rows.push(r)
   }
   rows.sort(lineCmp)
@@ -650,7 +665,8 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, war?: string,
   const keep = () => {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
-    const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}) } as ELogRow
+    const did = row.rv || u !== UNIT ? null : HOOKS.elogDid(row.pid ?? null)
+    const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}), ...(did && { did }) } as ELogRow
     /* THE STAMP, from the line itself — the one place it is written, so no writer can forget it (D4204). `was`: what an
        Undo's line takes back, where that wrote no line to read it from (LineAt) — read here, never saved */
     Object.assign(r, histStamp(r, r.rv ? linesReversed(r) : [], was))

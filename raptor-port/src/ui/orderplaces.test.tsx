@@ -3,6 +3,8 @@
    The day's notes and a sorted wave's In-time lines were counted and written, and nobody read who did it: three places each kept
    their own list of lists. engine/orderplaces.ts is the one list now. Here each kind on it is put in another order on a published
    day the way the app does it, and "To go out" must name the hand; a kind added there without a door here fails. */
+import { act, createElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useMsqWorld, signInAs, on } from '../test-support/msq-world'
 import { settleWorld } from '../test-support/world'
@@ -12,10 +14,9 @@ import { afterSchedMutate, writeText } from '../state/store'
 import { writeSign } from './oilsign'
 import { setPage, setBoardDay } from '../state/view'
 import { DAYS } from '../engine/data'
-import { elogLoad } from '../engine/editlog'
+import { ELOG, elogLoad } from '../engine/editlog'
 import { aspectOf } from '../engine/units'
-import { ORDER_KINDS, ROW_LISTS, orderEvidence, type OrderKind } from '../engine/orderplaces'
-import { dayKeys } from '../engine/restore'
+import { ORDER_KINDS, ROW_LISTS, type OrderKind } from '../engine/orderplaces'
 import { ensureRowIds } from '../engine/rowids'
 import { setSlotVal } from '../engine/slots'
 import { INPUTS } from '../engine/inputs'
@@ -23,7 +24,9 @@ import { stashClear } from '../engine/weekstash'
 import { globalRedo, globalUndo } from '../undo/timeline'
 import { askSortAll, boardMbtn, sortAllCommit } from './board'
 import { hideHistBub } from './histbubble'
-import { BOX_PARTS, pendListHTML } from './pendlist'
+import { AirPop } from './Modals'
+import { pendListHTML } from './pendlist'
+import { setAirKey } from './pops'
 
 useMsqWorld()
 const di = 0
@@ -64,9 +67,23 @@ const jets = () => { const w = day().waves.findIndex((x: any) => x.formations.so
 const block = () => day().dutywaves.findIndex((x: any) => x.rows.length > 1)
 const sim = () => Object.keys(day().sims).find(k => day().sims[k].length > 1)!
 const LINES = ['IN TIME 0900 + WX', 'IN TIME 0700 + NOTAMS', 'IN TIME 0800 + STEP']
-const traffic = (list: string[]) => { const was = day().waves[0].traffic.slice(); day().waves[0].traffic = list; markEdit('tr:0.0', was.join(' · '), list.join(' · ')); afterSchedMutate() }
+/* the Traffic window itself: each box typed over and left, which saves it — so a swap is two saves, never one */
+const traffic = async (list: string[]) => {
+  ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+  setAirKey('0|0'); const host = document.createElement('div'); document.body.append(host); const root = createRoot(host)
+  try {
+    await act(async () => { root.render(createElement(AirPop)) })
+    for (const [i, v] of list.entries()) {
+      const b = host.querySelector(`[data-airi="${i}"]`) as HTMLInputElement
+      await act(async () => { b.focus(); b.value = v; b.dispatchEvent(new Event('input', { bubbles: true })) })
+      await act(async () => { b.blur() })
+    }
+  } finally { await act(async () => { root.unmount() }); host.remove(); setAirKey(null) }
+}
+/* which list a new order is of, from the name the count gives it */
+const kindOf = (item: string): string => /^mov:\d+\.([a-z]+)/.exec(item)?.[1] ?? (item.startsWith('dn:') ? 'note' : item.startsWith('it:') ? 'intimes' : item.startsWith('tr:') ? 'traffic' : /\.[LP]$/.test(item) ? 'people' : '')
 
-type Door = { name: string; ready?: () => void; go: () => void }
+type Door = { name: string; ready?: () => void; go: () => void | Promise<void> }
 const DOORS: Record<OrderKind, Door[]> = {
   wave: [{ name: 'moved', go: () => arrow('mv:w.0.0', 'mv:w.0.1') }],
   programme: [{ name: 'moved', go: () => arrow('mv:p.0.0', 'mv:p.0.1') }, { name: 'Auto sort', ready: () => { day().allhands[0].str = '20:00' }, go: () => press({ sortsec: 'p.0' }) }],
@@ -92,14 +109,15 @@ describe('the one list of lists', () => {
     for (const k of ORDER_KINDS) expect(!!aspectOf(`mov:0.${k}`).unknown, k).toBe(!(ROW_LISTS as readonly string[]).includes(k))
   })
   for (const [kind, doors] of Object.entries(DOORS)) for (const door of doors) {
-    it(`${kind}, ${door.name}: "To go out" names the hand, after a reload, an Undo and a Redo`, () => {
+    it(`${kind}, ${door.name}: "To go out" names the hand, after a reload, an Undo and a Redo`, async () => {
       as('saber', 9); door.ready?.(); out()
-      as('hunter', 10); door.go()
-      const mine = orders().filter(i => orderEvidence(i.unit!, DAYS as any)?.kind === kind)
+      as('hunter', 10); await door.go()
+      const mine = orders().filter(i => kindOf(i.unit!.item) === kind)
       /* (Sort all may put the same kind of list in order on another wave of the day as well) */
       if (door.name === 'Sort all') expect(mine.length).toBeGreaterThan(0)
       else expect(mine, 'one new order of this list').toHaveLength(1)
-      expect(orders().every(i => orderEvidence(i.unit!, DAYS as any)), 'each has a place in the history').toBe(true)
+      settleWorld(); const lists = new Set(ELOG.rows.flatMap((r: any) => Object.values(r.did ?? {}).flatMap((d: any) => Object.keys(d.of ?? {}))))
+      expect(orders().filter(i => !lists.has(i.unit!.item)).map(i => i.unit!.item), 'each is a list the record of an act keeps').toEqual([])
       const all = () => { const w = whoOf(); expect(w.length).toBeGreaterThan(0); expect(new Set(w)).toEqual(new Set(['Hunter'])) }
       all(); elogLoad(); all()
       while (dayPendingItems(di).length) expect(globalUndo().ok).toBe(true)
@@ -149,13 +167,4 @@ describe('a wave\'s lines, followed through later changes', () => {
     as('saber', 11); const n = day().allhands.length; arrow(`mv:p.0.${n - 2}`, `mv:p.0.${n - 1}`)
     expect(whoOf().sort().filter((w, i, a) => a.indexOf(w) === i)).toEqual(n > 2 ? ['Hunter', 'Saber'] : ['Hunter'])
   })
-})
-
-it('a row\'s name box holds no part its history is not asked about', () => {
-  const d = day()
-  d.dutywaves[0].rows[0].cxr = 'x'; d.waves[0].formations[0].aircraft[0].fly = true
-  const most: Record<string, number> = {}
-  for (const x of DAYS as any[]) for (const [k, v] of dayKeys(x, 0)) { const p = String(k).split(':')[0]!; if (String(k).includes(':') && p !== 'wl') most[p] = Math.max(most[p] || 1, String(v).split('␟').length) }
-  for (const [p, n] of Object.entries(most)) if (n > 1) expect(BOX_PARTS[p]?.length, `${p}: a box of ${n} parts`).toBe(n)
-  for (const p of Object.keys(BOX_PARTS)) expect(most[p], p).toBe(BOX_PARTS[p]!.length)
 })

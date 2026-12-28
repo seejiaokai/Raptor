@@ -50,6 +50,7 @@ import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
 import { slotVal, whoArr } from '../engine/slots'
 import { logEdit } from '../engine/editlog'
+import { owesDay } from './changelines'
 import { INPUTS, dateOrd, remarksTyped, tillSettle, nowStamp, holds as inInput, idsOf, inputUnitOf, settleStamp } from '../engine/inputs'
 import { ownInputOf, takePerson } from '../engine/inputown'
 import { ordShift, ordLabel } from '../engine/medical'
@@ -233,7 +234,11 @@ export function applyDelete(id: string, cutoff: string): void {
      never parked "taken off" (Fable's code read 1, 27 Sep 26). */
   for (let di = 0; di < DAYS.length; di++) {
     if (dayIso(CURWEEK, di) < cutoff) continue
-    for (const k of personKeysOnDay(di, id)) logEdit(k, slotVal(k), '')
+    const keys = personKeysOnDay(di, id)
+    if (!keys.length) continue
+    for (const k of keys) logEdit(k, slotVal(k), '')
+    const left = structuredClone(DAYS[di])
+    stripPersonFromDay(left, id, new Set()); owesDay(di, left)
   }
   /* the week on screen is worked out by the ONE after-command pass every scheduler command registers at its apply-end
      (state/sched-commit.ts afterCommandPass → state/holderbase.ts — [DB-READINESS] phase 6 (c) v3): from the holder base,

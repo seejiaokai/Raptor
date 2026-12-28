@@ -7,6 +7,7 @@ import { DAYS } from '../engine/data'
 import { keyLabel, logAction } from '../engine/editlog'
 import { onCommon } from '../engine/grouprows'
 import { keyDay } from '../engine/keys'
+import { noteText } from '../engine/note'
 import { groundOrder } from '../engine/order'
 import { orderPlace } from '../engine/orderplaces'
 import { ensureRowIds, ridKey } from '../engine/rowids'
@@ -54,7 +55,9 @@ export function ordersOf(di: number): Orders {
   for (const kind of Object.keys(d.sims || {})) add('sim', `Sim · ${kind.toUpperCase()}`, d.sims[kind], { rid: kind })
   add('programme', 'Programme', d.allhands)
   add('ground', 'Ground', groundOrder(d.ground || [], d.gman).map((x: any) => x.row).filter((r: any) => !onCommon(r)))
-  add('note', 'Day notes', d.notes)
+  /* (the day's notes by their words, as the count has them: two alike that changed places are the same list, and no line is written) */
+  const notes = (d.notes || []).map(noteText)
+  out.push({ at: () => orderPlace('note'), words: 'Day notes', ids: () => notes })
   return out
 }
 /* what a mover or a sorter did to the lists since `was`: one line, naming each list whose drawn order changed. `words`: a sort's own
