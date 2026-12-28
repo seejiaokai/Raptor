@@ -400,7 +400,7 @@ export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, g
 /** WHAT THE SECOND TAP OF A DOUBLE TAP MEETS once the first has closed a window, by the window (measured on each, 29 Dec 26):
  *  `grid`: the window leaves the page working behind it (the person window, the Required rows' panel and number pad, the day panel, the
  *  move banners, the Calendar window, the slim Approvals bar). The browser makes the second tap's click and it lands on the grid:
- *  only the grid's own guard (Matrix.tsx guardGrid) stops it.
+ *  only the grid's own guard (leavewar/ui/gridguard.ts) stops it, and it must have: the click is `refused`.
  *  `eaten`: the window took the page away. The app takes the second PRESS for itself as it lands (ui/AskCard.tsx eatAnswerTwin; where
  *  another window comes in its place, gridguard.ts eatSecondTap) and the browser makes no click of it, so the grid's guard is never asked.
  *  `eaten, no grid behind`: the same, where the top bar or another window stands under the button. */
@@ -430,7 +430,8 @@ function tapWords({ heard, goneAfter }: TapTrace): string {
  *  press was made, never by the order the page heard the presses in: a slow page may hear the second finger land on the button BEFORE it hears
  *  the first tap's click (19 of 160 runs on GitHub's machines). The app is right then too, and the second tap's click still comes, once the window
  *  has gone, on what stands behind (measured on all of these windows, the page held busy as the first press landed: 32 of 32). In
- *  that order a window that eats the second press has nothing to eat yet: its second click must have come, and the grid's guard is what met it. */
+ *  that order a window that eats the second press has nothing to eat yet: its second click must have come, and the app refuses it by its press. ON THE GRID THE
+ *  SECOND CLICK MUST HAVE BEEN REFUSED (29 Dec 26, a blind read): one let through onto a place whose tap opens nothing read the same as one stopped. */
 export function secondTapMet(t: TapTrace, how: SecondTap, what: string) {
   const say = (s: string) => `${what}: ${s}. The page heard:\n  ${tapWords(t)}\n`
   const of = (type: TapHeard['what']) => t.heard.filter(h => h.what === type)
@@ -446,12 +447,19 @@ export function secondTapMet(t: TapTrace, how: SecondTap, what: string) {
   /* (the second finger landed while the button still stood: nothing was there yet to eat its press) */
   if (how === 'grid' || two!.there) {
     expect(after.map(h => ({ tap: h.id === two!.id ? 'second' : 'first', onGrid: h.onGrid })),
-      say(how === 'eaten, no grid behind' ? 'the second tap\'s click came after it went, and not on the grid' : 'the second tap\'s click came after it went, on the grid: the grid\'s guard met it'))
+      say(how === 'eaten, no grid behind' ? 'the second tap\'s click came after it went, and not on the grid' : 'the second tap\'s click came after it went, on the grid'))
       .toEqual([{ tap: 'second', onGrid: how !== 'eaten, no grid behind' }])
+    if (how !== 'eaten, no grid behind') expect(after[0]!.refused, say('the app refused the second tap\'s click')).toBe(true)
   } else {
     expect(two!.refused, say('the second press was eaten as it landed')).toBe(true)
     expect(after, say('no click was made of the second press')).toEqual([])
   }
+}
+/** The page heard the second finger land BEFORE the first tap's click: the order a busy page sends, which `busyAtThePress` is there to make. */
+export function secondHeardFirst(t: TapTrace, what: string) {
+  const [one, two] = t.heard.filter(h => h.what === 'pointerdown')
+  const landed = t.heard.indexOf(two!), clicked = t.heard.findIndex(h => h.what === 'click' && h.id === one!.id)
+  expect(landed >= 0 && clicked > landed, `${what}: the second finger was heard to land before the first tap's click. The page heard:\n  ${tapWords(t)}\n`).toBe(true)
 }
 /** Wait until the double-tap guard's moment is over on the page's own clock: 0.65 s since `fingerDoubleTap`'s `gone` went. */
 export async function afterTheMoment(page: Page) {

@@ -169,3 +169,70 @@ describe('the second press is watched until its click, not its lift alone', () =
     expect(pressed).toEqual(goes ? [] : ['here'])
   })
 })
+
+/* A PRESS THE APP ATE, A PRESS TAKEN AWAY, AND ONE STARTED MEANWHILE (both blind reads of the first build, 29 Dec 26) */
+describe('the card, a press the app ate, and other orders', () => {
+  const dbl = async (el: Element, id: number, x = 100) => { await send(el, ptr('pointerdown', x, 100, id)); await send(el, ptr('pointerup', x, 100, id)) }
+  const named = (id: number, x = 100) => new PointerEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: 100, button: 0, pointerId: id, pointerType: 'touch' })
+  it('Delete tapped twice (the second eaten, no click of it), then the answer tapped twice: its second tap presses nothing', async () => {
+    const log: string[] = []
+    render(<Asks log={log} />)
+    await tapOn(by('del'), 2)
+    expect(log).toEqual(['ask'])
+    await dbl(by('yes'), 3)
+    await act(async () => { await new Promise(r => setTimeout(r, 520)) })
+    await tapOn(by('yes'), 4)
+    expect(log, 'the premise: the answer').toEqual(['ask', 'deleted'])
+    await tapOn(by('del'), 5)
+    expect(log).toEqual(['ask', 'deleted'])
+  })
+  it('a touch cancelled between the press and its click: an immediate second tap does not answer the card', async () => {
+    const log: string[] = []
+    render(<Asks log={log} />)
+    await dbl(by('del'), 2)
+    await send(by('del'), ptr('pointerdown', 100, 100, 3)); await send(by('del'), ptr('pointercancel', 100, 100, 3))
+    await send(by('del'), clickAt(100, 100))
+    expect(log, 'the premise: the card is up').toEqual(['ask'])
+    await tapOn(by('yes'), 4)
+    expect(log).toEqual(['ask'])
+  })
+  it('both taps lifted, the card up, a fresh press down on Cancel: the outstanding click does not answer it, and Cancel does', async () => {
+    const log: string[] = []
+    render(<Asks log={log} />)
+    await dbl(by('del'), 2); await dbl(by('del'), 3)
+    await send(by('del'), named(2))
+    expect(log).toEqual(['ask'])
+    const keep = by('yes').nextElementSibling!
+    await send(keep, ptr('pointerdown', 220, 100, 4))
+    await send(by('yes'), named(3))
+    expect(log).toEqual(['ask'])
+    await send(keep, ptr('pointerup', 220, 100, 4)); await send(keep, named(4, 220))
+    expect(log).toEqual(['ask', 'kept'])
+  })
+  it('the second press already down on a question standing in front, as a card comes up behind it: it is that question\'s, and answers it (D3292)', async () => {
+    const log: string[] = []
+    render(<><Asks log={log} /><div className="upconf-pop"><button type="button" id="oil" onClick={() => { log.push('oil') }}>Yes</button></div></>)
+    await dbl(by('del'), 2)
+    await send(by('oil'), ptr('pointerdown', 300, 100, 3))
+    await send(by('del'), named(2))
+    expect(log, 'the premise: the card is up').toEqual(['ask'])
+    await send(by('oil'), ptr('pointerup', 300, 100, 3)); await send(by('oil'), named(3, 300))
+    expect(log).toEqual(['ask', 'oil'])
+  })
+  it('a mouse pressed on the words of the card and taken away between the press that answers and its click: the second tap still presses nothing', async () => {
+    const s = await setup(), go = goBtn(), words = document.querySelector('[data-testid="discard-card"]')!
+    await dbl(go, 2)
+    await send(words, ptr('pointerdown', 600, 600, 1, 'mouse')); await send(words, ptr('pointercancel', 600, 600, 1, 'mouse'))
+    await send(go, clickAt(100, 100))
+    expect(s.answer()).toBe(true)
+    await dbl(s.under, 3); await send(s.under, clickAt(100, 100))
+    expect(s.pressed()).toBe(0)
+  })
+  it('three taps before the click that raises the card: neither the second\'s click nor the third\'s answers it', async () => {
+    const log: string[] = []
+    render(<Asks log={log} />)
+    for (const id of [2, 3, 4]) await dbl(by('del'), id)
+    for (const id of [2, 3, 4]) await send(by(id === 2 ? 'del' : 'yes'), named(id))
+    expect(log).toEqual(['ask'])
+  })
+})

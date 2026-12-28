@@ -14,9 +14,10 @@ import { flushSync } from 'react-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { INPUTS } from '../../engine/inputs'
 import { resetAnswerTwin } from '../../ui/AskCard'
-import { initStore, lwHistInit, setRole } from '../state/store'
+import { getState, initStore, lwHistInit, setRole } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { memoryBackend } from '../state/storage'
+import { askLw } from './lwnav'
 import { Matrix } from './Matrix'
 
 const ISNAP = JSON.stringify(INPUTS)
@@ -332,6 +333,18 @@ describe('the page busy between a press\'s lift and its click', () => {
     expect(picker(), 'the day behind the ✕ stays shut').toBeNull()
   })
 
+  it('the click\'s own work takes 1.2 s: the window that goes at the end of it is guarded all the same', () => {
+    personWindowUp()
+    const x = screen.getByTestId('pw-close')
+    press(x, 100_000); busy(60)
+    x.addEventListener('click', () => { busy(1200) }, { once: true })
+    clickAsABrowser(x, 100_000)
+    expect(screen.queryByTestId('person-window')).toBeNull()
+    press(screen.getByTestId(CELL), 100_200)
+    click(screen.getByTestId(CELL), 100_200)
+    expect(picker()).toBeNull()
+  })
+
   it('a press inside a window 1.2 s ago and the window then gone by a scroll: the tap there is his (F4 stands)', () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('event-0-2026-01-01'))
@@ -346,5 +359,263 @@ describe('the page busy between a press\'s lift and its click', () => {
     press(screen.getByTestId(CELL), 101_300)
     click(screen.getByTestId(CELL), 101_300)
     expect(picker()).toBeTruthy()
+  })
+})
+
+/* EACH CLICK BELONGS TO ITS OWN PRESS (the blind pair's redesign of 29 Dec 26, ui/presses.ts): every other order that ended the same way. `pointer`:
+   one event of finger `id`, made at `at`, its click named as a browser names it. */
+describe('each click belongs to its own press', () => {
+  const pointer = (el: Element, type: 'pointerdown' | 'pointerup' | 'pointercancel' | 'click', at: number, id: number, { kind = 'touch', x = 10, y = 10, primary = true } = {}) =>
+    act(() => { el.dispatchEvent(made(new PointerEvent(type, { ...spot(x, y), pointerId: id, pointerType: kind, isPrimary: primary, detail: type === 'click' ? 1 : 0 }), at)) })
+  const x = () => screen.getByTestId('pw-close'), day = () => screen.getByTestId(CELL)
+  const gone = () => expect(screen.queryByTestId('person-window'), 'the premise: the first tap closed it').toBeNull()
+  /* a turn of the page's own work over */
+  const turn = () => act(async () => { await new Promise<void>(r => { setTimeout(r, 0) }) })
+
+  it.each(['touch', 'pen'])('%s: both lifts heard before the click that closes', kind => {
+    personWindowUp()
+    pointer(x(), 'pointerdown', 100_000, 7, { kind }); busy(300); pointer(x(), 'pointerup', 100_060, 7, { kind })
+    pointer(x(), 'pointerdown', 100_160, 8, { kind }); pointer(x(), 'pointerup', 100_220, 8, { kind })
+    pointer(x(), 'click', 100_060, 7, { kind }); gone()
+    busy(1000)
+    pointer(day(), 'click', 100_220, 8, { kind })
+    expect(picker()).toBeNull()
+  })
+
+  it('a second finger of the same touch, down on the grid, cannot stand in for the one that closed it', () => {
+    personWindowUp()
+    pointer(x(), 'pointerdown', 100_000, 7); busy(220)
+    pointer(day(), 'pointerdown', 100_040, 8, { x: 30, primary: false })
+    pointer(x(), 'pointerup', 100_060, 7); pointer(x(), 'click', 100_060, 7); gone()
+    pointer(day(), 'pointerup', 100_180, 8, { x: 30, primary: false }); pointer(day(), 'click', 100_180, 8, { x: 30, primary: false })
+    expect(picker()).toBeNull()
+  })
+
+  it('a second finger down and taken by the browser before the first click: the first still closed it', () => {
+    personWindowUp()
+    press(x(), 100_000); busy(220)
+    pointer(day(), 'pointerdown', 100_100, 4, { x: 30 }); pointer(day(), 'pointercancel', 100_150, 4, { x: 30 })
+    click(x(), 100_000); gone()
+    busy(100)
+    press(day(), 100_240); click(day(), 100_240)
+    expect(picker()).toBeNull()
+  })
+
+  it('a mouse pressed and clicked elsewhere between the second tap\'s lift and its click: that click is still a finger\'s', () => {
+    personWindowUp(); closedByTap(); busy(300)
+    pointer(day(), 'pointerdown', 100_180, 4); pointer(day(), 'pointerup', 100_240, 4)
+    const far = { kind: 'mouse', x: 200 }
+    pointer(document.body, 'pointerdown', 100_260, 1, far); pointer(document.body, 'pointerup', 100_280, 1, far); pointer(document.body, 'click', 100_280, 1, far)
+    pointer(day(), 'click', 100_240, 4)
+    expect(picker()).toBeNull()
+  })
+
+  it('a mouse pressed and clicked elsewhere between the first tap\'s lift and its click: the tap still closed it', () => {
+    personWindowUp()
+    pointer(x(), 'pointerdown', 100_000, 3); busy(200); pointer(x(), 'pointerup', 100_060, 3)
+    const far = { x: 600, y: 500, kind: 'mouse' }
+    pointer(document.body, 'pointerdown', 100_150, 1, far); pointer(document.body, 'pointerup', 100_160, 1, far); pointer(document.body, 'click', 100_160, 1, far)
+    pointer(x(), 'click', 100_060, 3); gone()
+    busy(300)
+    pointer(day(), 'pointerdown', 100_210, 4); pointer(day(), 'pointerup', 100_270, 4); pointer(day(), 'click', 100_270, 4)
+    expect(picker()).toBeNull()
+  })
+
+  it('named as Safari\'s engine names them: every finger 0, its click the mouse\'s 1, all stamped when heard', () => {
+    personWindowUp()
+    const m = { kind: 'mouse' }, far = { x: 600, y: 500, kind: 'mouse' }
+    pointer(document.body, 'pointerdown', clock, 1, far); pointer(document.body, 'pointerup', clock, 1, far); pointer(document.body, 'click', clock, 1, far)
+    pointer(x(), 'pointerdown', clock, 0); busy(60); pointer(x(), 'pointerup', clock, 0)
+    busy(140)
+    pointer(x(), 'pointerdown', clock, 0); busy(100)
+    pointer(x(), 'click', clock, 1, m); gone()
+    busy(900)
+    pointer(day(), 'pointerup', clock, 0); pointer(day(), 'click', clock, 1, m)
+    expect(picker()).toBeNull()
+  })
+
+  it('so named and stamped, the second finger down 0.4 s after the close, its lift and its click heard 0.9 s after it: made in time, it opens nothing', () => {
+    personWindowUp(); closedByTap()
+    busy(400); pointer(day(), 'pointerdown', clock, 0)
+    busy(500); pointer(day(), 'pointerup', clock, 0); pointer(day(), 'click', clock, 1, { kind: 'mouse' })
+    expect(picker()).toBeNull()
+  })
+
+  it('both taps heard whole before the first click, the clicks named the mouse\'s and stamped when heard', () => {
+    personWindowUp(); busy(300)
+    pointer(x(), 'pointerdown', 100_000, 3); pointer(x(), 'pointerup', 100_060, 3)
+    pointer(x(), 'pointerdown', 100_200, 4); pointer(x(), 'pointerup', 100_260, 4)
+    pointer(x(), 'click', clock, 1, { kind: 'mouse' }); gone()
+    busy(900)
+    pointer(day(), 'click', clock, 1, { kind: 'mouse' })
+    expect(picker()).toBeNull()
+  })
+
+  it('a third tap\'s click heard first and let through, the second\'s after it: the second is still judged by its own time', () => {
+    personWindowUp(); closedByTap(); busy(1200)
+    pointer(day(), 'pointerdown', 100_180, 4); pointer(day(), 'pointerup', 100_240, 4)
+    pointer(day(), 'pointerdown', 100_900, 5); pointer(day(), 'pointerup', 100_960, 5)
+    let through = 0
+    day().addEventListener('click', e => { through++; e.stopPropagation() })
+    pointer(day(), 'click', 100_960, 5)
+    expect(through, 'made 0.9 s after the close: his own').toBe(1)
+    pointer(day(), 'click', 100_240, 4)
+    expect(through, 'the second tap').toBe(1)
+  })
+
+  it.each([[42, 600, false], [43, 600, true], [42, 601, true]] as const)('at %d (the ✕ at 10), lifted %d ms after the close: opens %s', (at, elapsed, opens) => {
+    personWindowUp(); closedByTap(); busy(elapsed + 500)
+    const end = 100_060 + elapsed
+    pointer(day(), 'pointerdown', end - 60, 4, { x: at }); pointer(day(), 'pointerup', end, 4, { x: at }); pointer(day(), 'click', end, 4, { x: at })
+    expect(!!picker()).toBe(opens)
+  })
+
+  it('down 0.14 s after the close and held, lifted 0.74 s after it by the browser\'s own stamp: his own, it opens', () => {
+    personWindowUp(); closedByTap(); busy(1000)
+    pointer(day(), 'pointerdown', 100_200, 4); pointer(day(), 'pointerup', 100_800, 4); pointer(day(), 'click', 100_800, 4)
+    expect(picker()).toBeTruthy()
+  })
+
+  it('a drag makes no click: it cannot take the next tap\'s', () => {
+    personWindowUp(); closedByTap(); busy(250)
+    pointer(day(), 'pointerdown', 100_180, 0); pointer(day(), 'pointerup', 100_240, 0, { x: 100 })
+    busy(550)
+    pointer(day(), 'pointerdown', clock, 0); busy(60); pointer(day(), 'pointerup', clock, 0); pointer(day(), 'click', clock, 1, { kind: 'mouse' })
+    expect(picker()).toBeTruthy()
+  })
+
+  it('a long press that made no click, let go inside the moment: a tap 0.6 s and more after it is his own', () => {
+    personWindowUp(); closedByTap(); busy(40)
+    pointer(day(), 'pointerdown', 100_100, 0); busy(500); pointer(day(), 'pointerup', 100_600, 0)
+    busy(650)
+    pointer(day(), 'pointerdown', clock, 0); busy(60); pointer(day(), 'pointerup', clock, 0); pointer(day(), 'click', clock, 1, { kind: 'mouse' })
+    expect(picker()).toBeTruthy()
+  })
+
+  it('a tap whose click never came is not taken for the maker of a later one', () => {
+    personWindowUp(); closedByTap(); busy(400)
+    pointer(day(), 'pointerdown', 100_200, 4); pointer(day(), 'pointerup', 100_260, 4)
+    busy(700)
+    press(day(), 101_050); click(day(), 101_050)
+    expect(picker()).toBeTruthy()
+  })
+
+  it('a quick tap on another day, down before the first click is heard, is his: it opens (D262)', () => {
+    personWindowUp()
+    pointer(x(), 'pointerdown', 100_000, 3); busy(300); pointer(x(), 'pointerup', 100_060, 3)
+    const there = { x: 200, y: 300 }
+    pointer(day(), 'pointerdown', 100_200, 4, there)
+    pointer(x(), 'click', 100_060, 3); gone()
+    pointer(day(), 'pointerup', 100_260, 4, there); pointer(day(), 'click', 100_260, 4, there)
+    expect(picker()).toBeTruthy()
+  })
+
+  /* the OIL tracker goes when the top row asks for the grid: no press in it closed it */
+  const tracker = () => {
+    render(<Matrix />)
+    act(() => askLw({ kind: 'oil' }))
+    clock = 100_000; owed = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => clock)
+    return screen.getByTestId('oil-sheet')
+  }
+  it('a click inside a window does not close it when the page then asks for the grid: the day there opens', async () => {
+    const sheet = tracker()
+    press(sheet, 100_000); busy(60); click(sheet, 100_000)
+    await turn()
+    busy(100)
+    act(() => askLw({ kind: 'grid' }))
+    expect(screen.queryByTestId('oil-sheet')).toBeNull()
+    press(day(), clock); click(day(), clock)
+    expect(picker()).toBeTruthy()
+  })
+  it('a window gone by itself 1.2 s after his click in it, his finger down on it again: that finger opens nothing', () => {
+    const sheet = tracker()
+    pointer(sheet, 'pointerdown', 100_000, 3); pointer(sheet, 'pointerup', 100_000, 3); pointer(sheet, 'click', 100_000, 3)
+    busy(1200)
+    pointer(sheet, 'pointerdown', clock, 4)
+    act(() => askLw({ kind: 'grid' }))
+    expect(screen.queryByTestId('oil-sheet')).toBeNull()
+    busy(700)
+    pointer(day(), 'pointerup', clock, 4); pointer(day(), 'click', clock, 4)
+    expect(picker()).toBeNull()
+  })
+})
+
+/* MOVE PRESSED TWICE, IN THE GRID ITSELF (D262; the redesign's step for Move). The window goes at Move and the day under it is live, and Move's own rule
+   hears a click by the page's clock, 0.4 s and 12 px: the grid's guard is asked first, so the repeat never reaches it. The drag window above all: it draws
+   no shade, so nothing else stands between its Move and the day. */
+describe('Move pressed twice on a busy page: the leave stays where it is', () => {
+  const pointer = (el: Element, type: string, at: number, id: number, x: number) =>
+    act(() => { el.dispatchEvent(made(new PointerEvent(type, { ...spot(x, 10), pointerId: id, detail: type === 'click' ? 1 : 0 }), at)) })
+  const phone = (on: boolean) => {
+    const was = window.matchMedia
+    window.matchMedia = ((q: string) => ({ matches: on && q.includes('max-width: 700px'), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false })) as never
+    return () => { window.matchMedia = was }
+  }
+  /* two days dragged over, the drag window up */
+  const dragged = () => {
+    const a = screen.getByTestId('cell-asics-2026-01-23'), b = screen.getByTestId('cell-asics-2026-01-24'), was = document.elementFromPoint
+    const o = { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: 5, clientY: 5 }
+    document.elementFromPoint = () => b
+    act(() => { a.dispatchEvent(new PointerEvent('pointerdown', o)) })
+    act(() => { window.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: 40 })) })
+    act(() => { window.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: 40 })) })
+    act(() => { b.dispatchEvent(new MouseEvent('click', { ...o, detail: 1 })) })
+    document.elementFromPoint = was
+    expect(screen.getByTestId('select-sheet')).toBeTruthy()
+  }
+  /* where the second finger lands; before or after the first one's click; how long the page then takes to hear the rest */
+  for (const [at, road] of [['a desktop', 'sel-move'], ['a phone', 'sel-move'], ['a desktop, the one-day window', 'decide-shift']] as const) for (const [says, x, before, heard] of [
+    ['28 px off, down before the first click', 38, true, 100], ['28 px off, its click heard 0.9 s on', 38, true, 900],
+    ['on the same spot, made after the window went, heard 0.7 s on', 10, false, 700], ['20 px off, made after the window went', 30, false, 100],
+  ] as const) it(`${at}: ${says}`, () => {
+    const back = phone(at === 'a phone')
+    try {
+      render(<Matrix />)
+      if (road === 'sel-move') dragged(); else fireEvent.click(screen.getByTestId('cell-asics-2026-01-23'))
+      const move = screen.getByTestId(road), day = screen.getByTestId('cell-asics-2026-01-30'), was = getState().grid.asics!['2026-01-23']
+      expect(was, 'the premise: a leave to move').toBeTruthy()
+      clock = 100_000; owed = 0
+      vi.spyOn(performance, 'now').mockImplementation(() => clock)
+      const wall = Date.now()
+      vi.spyOn(Date, 'now').mockImplementation(() => wall + clock - 100_000)
+      press(move, 100_000)
+      busy(before ? 200 : 60)
+      if (before) pointer(move, 'pointerdown', 100_160, 4, x)
+      click(move, 100_000)
+      expect(screen.getByTestId('move-banner'), 'the premise: the move has begun').toBeTruthy()
+      busy(heard)
+      if (!before) pointer(day, 'pointerdown', 100_160, 4, x)
+      pointer(day, 'pointerup', 100_220, 4, x); pointer(day, 'click', 100_220, 4, x)
+      expect(getState().grid.asics!['2026-01-23'], 'nothing landed').toBe(was)
+      expect(screen.getByTestId('move-banner')).toBeTruthy()
+      expect(screen.queryByTestId('move-confirm'), 'nothing staged').toBeNull()
+      /* a tap of his own, on another spot, lands it or stages it as ever */
+      busy(700)
+      pointer(day, 'pointerdown', clock, 5, 90); pointer(day, 'pointerup', clock, 5, 90); pointer(day, 'click', clock, 5, 90)
+      if (at === 'a phone') expect(screen.getByTestId('move-confirm')).toBeTruthy()
+      else expect(getState().grid.asics!['2026-01-23']).not.toBe(was)
+    } finally { back() }
+  }, 60_000)
+})
+
+/* A PRESS THE APP ITSELF ATE MAKES NO CLICK (both blind reads of 29 Dec 26). The one-day window draws a shade, so its ✕'s second tap is eaten as it lands and
+   its touch end refused: Safari's engine, which does not name a finger's click, then had the next tap's put down to it. */
+describe('a press the app itself ate makes no click: the next tap keeps its own', () => {
+  it('the second tap eaten, then a tap of his own 0.64 s after the close: the day opens', () => {
+    render(<Matrix />)
+    fireEvent.click(screen.getByTestId(CELL))
+    expect(picker(), 'the premise: the one-day window is up').toBeTruthy()
+    clock = 100_000; owed = 0
+    vi.spyOn(performance, 'now').mockImplementation(() => clock)
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    press(screen.getByTestId('bid-cancel'), 100_000); busy(60); click(screen.getByTestId('bid-cancel'), 100_000)
+    expect(picker(), 'the premise: closed').toBeNull()
+    busy(140)
+    press(screen.getByTestId(CELL), 100_200)   /* eaten: the browser makes no click of it */
+    expect(picker()).toBeNull()
+    busy(500); free()
+    press(screen.getByTestId(CELL), 100_700); click(screen.getByTestId(CELL), 100_700)
+    expect(picker(), 'his own tap opens the day').toBeTruthy()
   })
 })

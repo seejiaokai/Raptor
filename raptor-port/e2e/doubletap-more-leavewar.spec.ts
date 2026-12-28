@@ -14,7 +14,7 @@
    The phone project only (an iPhone by touch), as the built guard's; Open for bidding is also driven at a tablet's width
    by touch, the one place its window leaves the grid under its ✕. */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondTapMet, tapTrace, type SecondTap } from './app'
+import { afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondHeardFirst, secondTapMet, tapTrace, type SecondTap } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -358,11 +358,7 @@ test('Open for bidding\'s ✕ on a tablet\'s width, tapped again 0.58 s later wh
    first. The guard took the newest press for the one that closed the window. On the ✕ itself Chromium's click still said its lift's
    time and was eaten; a finger a little off the ✕, on the open grid beside the panel, was "a press on the grid": nothing was
    guarded, and the date heading 31 px above the ✕'s middle opened the day panel again. Each test asks that the browser did send that
-   order: the second finger landed while the panel still stood. */
-const landedBeforeItWent = async (page: Page) => {
-  const second = (await tapTrace(page)).heard.filter(h => h.what === 'pointerdown')[1]
-  expect(second?.there, 'the second finger was heard to land before the panel went').toBe(true)
-}
+   order (app.ts secondHeardFirst). */
 test('the day panel\'s ✕ double-tapped, the page busy 0.4 s as it hears the first finger land: nothing opens behind it', async ({ page }) => {
   await page.locator(T('head-2026-01-12')).tap()
   await expect(page.locator(T('win-lwday'))).toBeVisible()
@@ -370,7 +366,7 @@ test('the day panel\'s ✕ double-tapped, the page busy 0.4 s as it hears the fi
   expect(await dayUnder(page, T('win-lwday-x'))).toMatch(OPENS)
   await busyAtThePress(page, 400)
   await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕, the second tap heard before the first click', 'grid')
-  await landedBeforeItWent(page)
+  secondHeardFirst(await tapTrace(page), 'the day panel\'s ✕')
 })
 
 test('the day panel\'s ✕ tapped, then the open grid within 32 px of it, the page busy 0.4 s as it hears the first finger land: what stands beside the ✕ stays shut', async ({ page }) => {
@@ -409,8 +405,8 @@ test('the day panel\'s ✕ tapped, then the open grid within 32 px of it, the pa
   const opened = await openNow(page)
   const trace = await tapTrace(page)
   secondTapMet(trace, 'grid', 'the day panel\'s ✕, then the grid beside it')
-  await landedBeforeItWent(page)
-  expect(trace.heard.filter(h => h.what === 'pointerdown')[1]!.on, 'the second finger landed beside the ✕').toBe(hit!.id)
+  secondHeardFirst(trace, 'the day panel\'s ✕, then the grid beside it')
+  expect(['pointerdown', 'click'].map(what => trace.heard.filter(h => h.what === what)[1]!.on), 'the second finger landed beside the ✕, and its click on what it landed on').toEqual([hit!.id, hit!.id])
   expect(opened, `the second tap, on ${hit!.id} beside the ✕, opens nothing`).toEqual([])
   /* the place is live, and his once the moment has passed */
   await afterTheMoment(page)

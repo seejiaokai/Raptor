@@ -41,7 +41,7 @@ export function elevenCounters(): void {
 }
 
 /** ONE PRESS AT ONE MOMENT ON THE CLOCK (the gates of 28 Nov 26, pull request 861). The grid's double-tap guard
- *  (Matrix.tsx `guardGrid`) counts a press inside a window only if the window closed within 1 s of it — in a real browser
+ *  (ui/gridguard.ts) counts a press inside a window only if the window closed within 1 s of it — in a real browser
  *  the close follows its press within a frame. In jsdom the close waits for the whole save and the grid's re-draw, so on
  *  GitHub's busy runner (four test files at once) the event window's Save once took past 1 s between its press and its
  *  close: the guard, rightly, did not arm, and the test failed on the machine's speed, not the app's behaviour. A test's

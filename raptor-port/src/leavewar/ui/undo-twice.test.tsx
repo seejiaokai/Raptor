@@ -52,6 +52,20 @@ describe('Undo pressed twice, a Leave War window up', () => {
     await tap($('#undoBtn')!)
     expect(day(), 'the second Undo').toEqual(['approved Bank', 'approved Dentist'])
   })
+  /* (the blind pair's redesign, 29 Dec 26: what stood there is each press's own to say, never the newest one's) */
+  it('Undo twice, the second press down before the first one\'s click is heard: both steps are taken', async () => {
+    await start()
+    await doing(() => { expect(changeAbsenceById(R, D, String(find('Dentist').iid), 'refused')).toBeNull() })
+    await tap(tid(`cell-${R}-${D}`)!, 300, 400); await wait(700)
+    await tap(tid(`dl-remove-${find('Bank').iid}`)!, 420, 600); await wait(900)
+    const undo = $('#undoBtn')!
+    const on = (type: string, id: number) => act(async () => { undo.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: true, button: 0, clientX: 900, clientY: 20, detail: type === 'click' ? 1 : 0 })) })
+    await on('pointerdown', 7); await on('pointerup', 7); await on('pointerdown', 8)
+    await on('click', 7); await settle()
+    expect(day(), 'the first Undo').toEqual(['approved Bank', 'refused Dentist'])
+    await on('pointerup', 8); await on('click', 8); await settle()
+    expect(day(), 'the second Undo').toEqual(['approved Bank', 'approved Dentist'])
+  })
   it('Redo twice, 0.25 s apart, the list up as the first takes Bank away', async () => {
     await start()
     await doing(() => { expect(changeAbsenceById(R, D, String(find('Bank').iid), 'removed')).toBeNull() })
