@@ -28,7 +28,7 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 **The double-tap guard** (`leavewar/ui/Matrix.tsx` `guardGrid`; `ui/madeat.ts`). Its moment is asked of the press by the browser's own stamp, with no timer; a press counts as fresh while one of its own events is still being heard, however late. Every pass the guard gave stands (the report's table, checked line by line against the code).
 - Failing first: `src/leavewar/ui/doubletap-busy.test.tsx`, 4 of its 5 red on the code before (run here), 5 of 5 green after. The fifth holds what must not change.
 - The eight guard test files after the mend: 121 passed.
-- Browser: three new tests, the page held busy at the chosen moment; red before by the investigator's run, to be run here.
+- Browser: three new tests, the page held busy at the chosen moment; red on the app before the mend in the investigator's run (not repeated here). Both guard files on the mended app, his PC, phone project: 36 passed, 0 failed (28 Dec, `D:/raptor-work/642/e2e-tap.log`).
 - **A test that tells time another way (D4503):** `src/leavewar/ui/doubletap.test.tsx`, "a finger's second tap 0.5 s after the close…": it used to move only the page's timers; now it moves the page's clock too. It expects the same two answers at the same two times. No test's expected answer turned.
 - **The browser tests' double tap** (`e2e/app.ts` `fingerDoubleTap`, both guard files): a finger's, 0.2 s apart by its own stamps, nothing read between.
 
