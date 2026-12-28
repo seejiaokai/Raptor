@@ -2178,6 +2178,12 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   nothing, so its second press is Save's again. A name pressed while a row is open is the same (`pressName`): what came under the finger is not
   pressed, the name itself, there all along, is. A key, a press elsewhere and one half a second later are ordinary. Held by
   `ui/users-second-press.test.tsx` and, where the list really moves, `e2e/users-fit.spec.ts`.
+  **And every other press there that takes its own button, a form or rows away** (29 Dec 26): in "Waiting for access", "Refuse", "Give access",
+  the form's own "Give access" or "Add person and give access" and its Cancel; "+ Add a person", its Cancel, and an add that went through; an
+  archived man's "Save name", whose place "Delete" takes; "Clear" by the Filter's count; "Edit on 142 →"; and a heading that folds ("Archived",
+  a squadron, "Outgoing", "Incoming", "From other squadrons", "View only", "What each role allows"), where the heading itself is spared
+  (`pressHead`). Refused by the app, each keeps its button and its second press. Left alone, for nothing that can be pressed comes under the
+  finger, or the same button stays there: the jumps, the Filter's button, ticks and "Clear all", None / View / Plan, and unfolding.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
   not by when a busy page heard it. Where something else comes under his finger in its place, the half second runs from when he can see it:

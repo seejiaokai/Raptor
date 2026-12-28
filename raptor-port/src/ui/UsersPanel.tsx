@@ -359,7 +359,12 @@ function Waiting(p: {
               ? <div className="acc-acts">
                   {/* D309 / D310: "Give access · Refuse" (were Approve · Decline) */}
                   <button className="abtn primary" data-approve={r.id} onClick={() => p.onOpen(r)}>Give access</button>
-                  <button className="abtn" data-decline={r.id} onClick={() => p.outsideWrite(() => { done(declineRequest(r.id), `Refused ${r.name}`) })}>Refuse</button>
+                  {/* (his request gone, the next one's Refuse, or a man's name, stands under the finger: `pressClose`'s rule. One
+                      refused by the app keeps its button, and its second press is its own) */}
+                  <button className="abtn" data-decline={r.id} onClick={() => {
+                    p.outsideWrite(() => { done(declineRequest(r.id), `Refused ${r.name}`) })
+                    if (!waitingHere().some(x => x.id === r.id)) eatAnswerTwin()
+                  }}>Refuse</button>
                 </div>
               : <GiveForm r={r} g={g} onTyped={p.onTyped} onClose={p.onClose} afterWrite={p.afterWrite} />}
           </div>
@@ -1136,7 +1141,8 @@ function editOnPress(p: { pid: string; on: OpenedOn; typed: Typed; onClose: (fou
   if (!askAgain(p.pid, p.on, p.onClose, p.listed, p.typed)) return
   const home = p.on.home
   if (!home || !mayEditOn(p.pid, home)) { notify(); return }
-  const landed = () => { if (UNIT === home && mayEditOn(p.pid, home)) openAdminUsers({ person: p.pid, open: true }) }
+  /* (its second press lands on nothing of the page it brought: `pressClose`'s rule) */
+  const landed = () => { if (UNIT === home && mayEditOn(p.pid, home)) { eatAnswerTwin(); openAdminUsers({ person: p.pid, open: true }) } }
   /* THE TARGET, CAPTURED AT THE PRESS AND HANDED TO THE PICK (G1-fix8 item 1 — Astra's read of fix round 7, finding 2): the
      same person signed in, the man still his home squadron's own, the admin still its admin — judged by the pick after
      every wait ("Discard what you typed?", a save, the Tracker's question) and before anything closes. Gone: nothing is
@@ -2654,14 +2660,14 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
 
   const hasName = !!addT?.name.trim()
   /* (after an add that succeeds: the entry emptied and taken again, the form staying open for the next man) */
-  const resetAddForm = () => setWork(w => (w.add ? { ...w, add: addFrom() } : w))
+  const resetAddForm = () => { eatAnswerTwin(); setWork(w => (w.add ? { ...w, add: addFrom() } : w)) }
   /* …AND WHETHER THIS SECTION IS IN SIGHT: the Admin page's own `shown`, handed on as it is. The guard's note named the
      section by it — his "save or cancel the open row on Users", D2627 A6, said while the open row on Users, "Add a
      person" or "Give access" was held and another Admin section showed — until KR-5 took those words out (his D2825: a
      door now closes the work); nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts usersOutOfSight) */
   useGuardSection('users', !!p.shown)
   /* Add — the press judges first (pressAdd, above): the record and the day of the draw whose press this is */
-  const add = () => { if (work.add) pressAdd(work.add, addDay, { addFound, addWrite, reset: resetAddForm }) }
+  const add = () => { if (work.add) pressAdd(work.add, addDay, { addFound: () => { eatAnswerTwin(); addFound() }, addWrite, reset: resetAddForm }) }
   /* Cancel, and Escape as it leaves an opened row ((p), his D2396): the form's entry let go — emptied and folded — the
      opener back with the keys on it (the design guide §2 — the keys go back to the button that opened it). Callable with
      no argument, silent, writing nothing: KR's closer will call it so (the section chat S1's ask). */
@@ -2844,6 +2850,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      row comes through here, one refused because the row had changed among them; a save refused closes nothing, so its second
      press is Save's again. The doors, the headings and Escape call `closeRow` itself: no press inside the row is behind them */
   const pressClose = (found?: true) => { eatAnswerTwin(); closeRow(found) }
+  /* (THE SAME RULE WHEREVER A PRESS TAKES ITS OWN BUTTON AWAY and another control stands there: Give access and the form it opens, that
+     form's own Give access and Cancel, Refuse, "+ Add a person", its Cancel and an add that went through, "Save name", which leaves its
+     place to Delete, "Clear" by the Filter's count, "Edit on 142 →". Refused by the app, each keeps its button and its second press) */
   /* …AND A NAME PRESSED WHILE A ROW IS OPEN (`toggle`): that row goes, the list moves, and the second half of the same double
      press does nothing on what came under the finger — another man's row, or the "Archive" of the very man just opened. The name
      pressed is spared: it stood there all along, and pressed again it opens or folds him as ever */
@@ -2918,12 +2927,19 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      a landing's (which brings his row to the screen's middle) */
   const slideFor = useRef<string | null>(null)
   useNameInSight(slideFor, editing, shown, !wide)
+  /* A HEADING THAT FOLDS (chat 644, 29 Dec 26): with the page at its foot the shorter page comes down under the finger, and the second half of
+     a double press opened the man who came. The heading itself is spared, as the name pressed is (`pressName`): pressed again it unfolds */
+  const pressHead = (at: string) => eatAnswerTwin(e => {
+    const h = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-fold], [data-group], #accArchToggle') : null
+    return !!h && (h.dataset.fold ?? h.dataset.group ?? ARCHIVED) === at
+  })
   /* THE ARCHIVED FOLD'S BUTTON (U4 — R3a): a press while a search is typed holds until the search changes (the walk's
      design, Fable R7); otherwise it is his tap, kept across every later search (A5). Pressed while it is held open on
      his open archived row (`archHeld`), the hold is let go first, so his press folds it over the row — the row held and
      counted, as before (R3a's pin; fix round 2) */
   const pressArch = () => {
     const open = archOpenNow
+    if (open) pressHead(ARCHIVED)
     if (open && archHeld) setArchOver(null)
     setFolds(fo => (q ? { ...fo, q: { ...fo.q, [ARCHIVED]: !open } } : { ...fo, tap: { ...fo.tap, [ARCHIVED]: !open } }))
   }
@@ -2939,6 +2955,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
        so the group he folded over it is not drawn open again the moment he clears the search. The block folded over a
        row held in "View only", which sits inside it, closes that row too, once — A4, O4.) */
     const over = open && (heldPlace === at || (at === OTHERS && heldPlace === VIEW_ONLY))
+    if (open) pressHead(at)
     if (over) closeRow()
     setFolds(fo => (q ? { tap: over ? { ...fo.tap, [at]: false } : fo.tap, q: { ...fo.q, [at]: !open } } : { ...fo, tap: { ...fo.tap, [at]: !open } }))
   }
@@ -2946,6 +2963,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      (partOpen) and the part holding the open row its held place (heldPart) */
   const pressPart = (at: string, open: boolean) => {
     const over = open && heldPart === at
+    if (open) pressHead(at)
     if (over) closeRow()
     setFolds(fo => (q ? { tap: over ? { ...fo.tap, [at]: false } : fo.tap, q: { ...fo.q, [at]: !open } } : { ...fo, tap: { ...fo.tap, [at]: !open } }))
   }
@@ -2966,6 +2984,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
         return
       }
     }
+    eatAnswerTwin()
     openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } })
   }
   /* (can the man pressed still be opened where he was pressed — on the list as the page now stands, at that place; an
@@ -3188,7 +3207,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
         </div>
         {/* not on the page while the form is open — the search widens into its place (D2726, D2729 Q10) */}
         {!adding && <button type="button" className="abtn od-addbtn" id="accAddOpen" ref={openRef}
-          onClick={() => { wantFocus.current = -1; openWork('add', addFrom()) }}>+ Add a person</button>}
+          onClick={() => { eatAnswerTwin(); wantFocus.current = -1; openWork('add', addFrom()) }}>+ Add a person</button>}
       </div>
       {addT && (
         <>
@@ -3217,7 +3236,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
                 Cancel — so the same size and aligned by the app's own rules, never a width of its own */}
             <div className="acc-acts">
               <button className="abtn primary" id="accAdd" onClick={add}>{hasName ? 'Add person and sign-in' : 'Add person'}</button>
-              <button className="abtn" id="accAddCancel" onClick={() => shutAdd()}>Cancel</button>
+              <button className="abtn" id="accAddCancel" onClick={() => { eatAnswerTwin(); shutAdd() }}>Cancel</button>
             </div>
           </div>
           <hr className="adm-sep" />
@@ -3233,7 +3252,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
           {/* (its own id: the gap under the top row is put right on it alone — postout.css, s2-10. No class of its own:
               the Add form's heading is pinned to wear exactly this heading's look, msq-guard-g G3) */}
           <h4 className="adm-sub" id="accWaitHead">Waiting for access</h4>
-          <Waiting give={work.give} onTyped={setGiveTyped} onOpen={openGive} onClose={closeGive} afterWrite={giveWrite} outsideWrite={outsideWrite} />
+          <Waiting give={work.give} onTyped={setGiveTyped} onOpen={openGive} onClose={found => { eatAnswerTwin(); closeGive(found) }} afterWrite={giveWrite} outsideWrite={outsideWrite} />
         </>
       )}
       {/* RULE A, under Waiting while it shows */}
@@ -3248,7 +3267,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
                 keys, so it takes them without joining the Tab order: S2's step U6, R5, R10; its look unchanged) */}
             <h4 className="adm-sub" id="accPeopleHead" tabIndex={-1}>People · {view.people}</h4>
           </div>
-          {view.line && <ShowingLine words={view.line} onClear={() => setFilt(NO_FILTER)} />}
+          {view.line && <ShowingLine words={view.line} onClear={() => { eatAnswerTwin(); setFilt(NO_FILTER) }} />}
         </>
       )}
       <div data-testid="acc-groups">
@@ -3275,7 +3294,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
               <Cols />
               {archShown.map(pid => <ArchivedRow key={pid + (editing === pid ? ':e' : '')} pid={pid} open={editing === pid}
                 openOn={editing === pid ? editOn : null} typed={editing === pid ? typed : null} onTyped={setRowTyped} ringed={ringPid === pid}
-                onToggle={() => toggle(pid, PEOPLE_AT)} onClose={pressClose} onStale={judgeAgain} onWrote={() => ownWrite(pid)}
+                onToggle={() => toggle(pid, PEOPLE_AT)} onClose={pressClose} onStale={judgeAgain} onWrote={() => { eatAnswerTwin(); ownWrite(pid) }}
                 listed={listedNow} afterWrite={rowWrite} />)}
             </div>
           )}

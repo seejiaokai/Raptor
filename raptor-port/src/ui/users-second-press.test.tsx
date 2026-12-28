@@ -5,15 +5,24 @@
    second press is sent to another man's row at the same place. The list really moving is held in e2e/users-fit.spec.ts. */
 import { act, fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useMsqWorld, ACCT, PID } from '../test-support/msq-world'
+import { useMsqWorld, ACCT, PID, signInAs } from '../test-support/msq-world'
 import { $, app, doing, goAdmin, guardTeardown, press, typeIn } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
-import { accountById, accountOfPid, updateAccount } from '../state/accounts'
+import { ACCESS_REQS, accountById, accountOfPid, requestAccess, updateAccount } from '../state/accounts'
 import { archivePerson } from '../leavewar/sync'
+import { pageUnit } from '../state/perms'
 import { clearToast, toast, toastShowing } from './toast'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+/* one refusal of Refuse's own door, asked for by the test that needs it (a save that did not land) */
+const fails = vi.hoisted(() => ({ next: null as string | null }))
+vi.mock('../state/accounts', async importOriginal => {
+  const real = await importOriginal<Record<string, unknown>>(), live: Record<string, unknown> = {}
+  const decline = (id: string) => { const why = fails.next; fails.next = null; return why ?? (real.declineRequest as (id: string) => string | null)(id) }
+  for (const k of Object.keys(real)) Object.defineProperty(live, k, { enumerable: true, get: () => (k === 'declineRequest' ? decline : real[k]) })
+  return live
+})
 useMsqWorld()
 const real = HOOKS.toast
 beforeEach(() => { HOOKS.toast = toast as any })
@@ -127,4 +136,155 @@ describe('another man’s name pressed while a row stands open over it', () => {
     await tapAt(name(HUNTER)); await tapAt($('#accEdCancel'), 102, 101)
     expect(openRow()).toBeNull()
   })
+})
+
+/* THE SAME FAULT ELSEWHERE ON THE PAGE (chat 644's own look, 29 Dec 26): a press takes its button away, and something else that can be pressed
+   stands where it was */
+const req = (i: number) => ACCESS_REQS[i]!.id
+const waiting = async (n: number) => {
+  for (const who of ['newface', 'otherface', 'thirdface'].slice(0, n)) {
+    signInAs(`${who}@mail`)
+    expect(requestAccess({ cs: who, ini: 'NF', seat: 'FCP', cat: 'C' }, 'u142'), 'SET-UP').toBeNull()
+  }
+  await app('saber'); await goAdmin()
+  expect([ACCESS_REQS.length, pageUnit('own')], 'premise').toEqual([n, 'u142'])
+}
+const names = () => ACCESS_REQS.map(r => r.name)
+const refuse = (id: string) => $(`[data-decline="${id}"]`), give = (id: string) => $(`[data-approve="${id}"]`)
+const giving = () => $('.acc-edit[data-approving]')?.dataset.approving ?? null
+describe('"Waiting for access"', () => {
+  it('Refuse pressed twice quickly refuses one person; half a second on, the next Refuse is heard', async () => {
+    await waiting(2)
+    const second = req(1), name2 = names()[1]
+    await tapAt(refuse(req(0))); expect(names()).toEqual([name2])
+    await tapAt(refuse(second), 102, 101)
+    expect(names(), 'the second press of the two').toEqual([name2])
+    await later(600); await tapAt(refuse(second), 102, 101)
+    expect(names()).toEqual([])
+  })
+  it('the last request refused: the second press opens nobody’s row', async () => {
+    await waiting(1)
+    await tapAt(refuse(req(0))); expect(names()).toEqual([])
+    await tapAt(name(HUNTER), 102, 101)
+    expect(openRow()).toBeNull()
+  })
+  it('a refusal that did not save keeps its button, and the second press is Refuse’s again', async () => {
+    await waiting(1)
+    const id = req(0)
+    fails.next = 'This change could not be saved.'
+    await tapAt(refuse(id))
+    expect([names().length, toastShowing()?.msg], 'premise: refused').toEqual([1, 'This change could not be saved.'])
+    await tapAt(refuse(id), 102, 101)
+    expect(names()).toEqual([])
+  })
+  it('Give access, its form’s own “Give access” and its Cancel: the second press does nothing on what came', async () => {
+    await waiting(2)
+    const second = req(1)
+    await tapAt(give(req(0))); expect(giving(), 'the form is up').toBe(req(0))
+    const mode = $('#apvModeRoster')!.getAttribute('aria-pressed')
+    await tapAt($(mode === 'true' ? '#apvModeNew' : '#apvModeRoster'), 102, 101)
+    expect($('#apvModeRoster')!.getAttribute('aria-pressed'), 'Give access, twice').toBe(mode)
+    await later(600)
+    await tapAt($('#apvCancel')); expect(giving()).toBeNull()
+    await tapAt(refuse(second), 102, 101)
+    expect(names().length, 'Cancel, twice').toBe(2)
+    await later(600)
+    await press(give(req(0)), 'Give access'); await press($('#apvModeNew'), 'New person')
+    await tapAt($('#apvGo')); expect([giving(), names().length], 'given').toEqual([null, 1])
+    await tapAt(refuse(second), 102, 101)
+    expect(names().length, 'Give access given, twice').toBe(1)
+  })
+  it('a form that is refused stays, and its second press is its own again', async () => {
+    await waiting(1)
+    await press(give(req(0)), 'Give access'); await press($('#apvModeNew'), 'New person'); await typeIn('#apvCs', '')
+    await tapAt($('#apvGo')); const said = toastShowing()?.msg
+    expect([giving(), !!said], 'premise: refused').toEqual([req(0), true])
+    clearToast(); await tapAt($('#apvGo'), 102, 101)
+    expect(toastShowing()?.msg).toBe(said)
+  })
+})
+describe('"Save name" on an archived man', () => {
+  const renaming = async (to: string) => { await archivedOpen(); await typeIn('#accArCs', to) }
+  const armed = () => !!$('#accArDel.del-armed')
+  it('pressed twice quickly saves the name once and does not arm Delete, which takes its place', async () => {
+    await renaming('Rangerold')
+    await tapAt($('#accArSave')); expect([(PEOPLE as any)[RANGER].cs, !!$('#accArSave')], 'saved, its button gone').toEqual(['Rangerold', false])
+    await tapAt($('#accArDel'), 102, 101)
+    expect(armed(), 'the second press').toBe(false)
+    await later(600); await tapAt($('#accArDel'), 102, 101)
+    expect(armed(), 'a press after it').toBe(true)
+  })
+  it('refused, it keeps its button and its second press is its own again', async () => {
+    await renaming('Hunter')
+    await tapAt($('#accArSave')); expect([!!$('#accArErr'), !!$('#accArSave')], 'premise: refused').toEqual([true, true])
+    await typeIn('#accArCs', 'Rangerold')
+    await tapAt($('#accArSave'), 102, 101)
+    expect((PEOPLE as any)[RANGER].cs).toBe('Rangerold')
+  })
+})
+describe('"Add a person"', () => {
+  const form = async () => { await app('saber'); await goAdmin(); await press($('#accAddOpen'), '+ Add a person') }
+  it('Cancel twice quickly folds the form and opens nobody’s row', async () => {
+    await form()
+    await tapAt($('#accAddCancel')); expect($('#accAddBlock')).toBeNull()
+    await tapAt(name(HUNTER), 102, 101)
+    expect(openRow()).toBeNull()
+  })
+  it('Add person twice quickly adds one, and what its shorter form leaves under the finger is not pressed', async () => {
+    await form()
+    await typeIn('#accAddCs', 'Nova'); await typeIn('#accAddIni', 'NV'); await typeIn('#accAddSeat', 'FCP'); await typeIn('#accAddCat', 'C'); await typeIn('#accAddName', 'nova@mail')
+    await tapAt($('#accAdd'))
+    expect([toastShowing()?.msg.includes('Nova added'), ($('#accAddCs') as HTMLInputElement).value], 'added').toEqual([true, ''])
+    await tapAt($('#accAddCancel'), 102, 101)
+    expect($('#accAddBlock'), 'Cancel under the finger').not.toBeNull()
+  })
+  it('its opener twice quickly opens it, the second press on nothing that came', async () => {
+    await app('saber'); await goAdmin()
+    await tapAt($('#accAddOpen')); expect($('#accAddBlock')).not.toBeNull()
+    await tapAt($('#accAddCancel'), 102, 101)
+    expect($('#accAddBlock')).not.toBeNull()
+  })
+})
+it('“Clear” by the Filter’s count twice quickly: the ticks go, and the row that comes under it is not opened', async () => {
+  await app('saber'); await goAdmin()
+  await press($('#accFilter'), 'Filter'); await press($('#accFilterPanel [data-ftick="seat:Pilots"]'), 'Pilots')
+  await tapAt($('#accShowingClear')); expect($('#accShowing')).toBeNull()
+  await tapAt(name(HUNTER), 102, 101)
+  expect(openRow()).toBeNull()
+})
+describe('a heading folded with the page at its foot, where the list comes down under the finger', () => {
+  const folds: [string, string, () => Promise<unknown>][] = [
+    ['a squadron', '[data-fold="u149"]', async () => { await app('saber'); await goAdmin() }],
+    ['Archived', '#accArchToggle', async () => { await archivedOpen(); await press($('#accArCancel'), 'Cancel') }],
+  ]
+  for (const [word, sel, setUp] of folds) it(`${word}: the second press opens nobody’s row; on the heading itself it unfolds, as ever`, async () => {
+    await setUp()
+    const isOpen = () => $(sel)!.getAttribute('aria-expanded') === 'true'
+    if (!isOpen()) await press($(sel), word)
+    expect(isOpen(), 'premise').toBe(true)
+    await tapAt($(sel)); expect(isOpen()).toBe(false)
+    await tapAt(name(HUNTER), 102, 101)
+    expect(openRow()).toBeNull()
+    await later(600); await press($(sel), word); await later(600)
+    await tapAt($(sel)); await tapAt($(sel), 102, 101)
+    expect(isOpen(), 'the heading twice').toBe(true)
+  })
+})
+it('“What each role allows” folded twice quickly: the second press does nothing on what the shorter page brings; on the heading it is its own', async () => {
+  await opened()
+  const roles = () => $('details[data-testid="acc-roles"]') as HTMLDetailsElement, head = () => roles().querySelector<HTMLElement>('summary')!
+  await press(head(), 'unfolded'); expect(roles().open, 'premise').toBe(true)
+  await tapAt(head()); expect(roles().open).toBe(false)
+  await tapAt($('#accEdCancel'), 102, 101)
+  expect(openRow(), 'the second press').toBe(RANGER)
+  await later(600); await press(head(), 'unfolded'); await later(600)
+  await tapAt(head()); await tapAt(head(), 102, 101)
+  expect(roles().open, 'the heading twice').toBe(true)
+})
+it('“Edit on 149 →” twice quickly: his row opens on 149’s page, and nothing in it is pressed', async () => {
+  await shortOpen()
+  await tapAt($('#accEdEditOn'))
+  expect([pageUnit('own'), openRow()], 'landed').toEqual(['u149', PID.kestrel])
+  await tapAt($('#accEdCancel'), 102, 101)
+  expect(openRow(), 'the second press').toBe(PID.kestrel)
 })
