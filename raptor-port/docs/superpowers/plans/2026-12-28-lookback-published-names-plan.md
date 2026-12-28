@@ -102,6 +102,7 @@ each on the built code, then cured it, its test first (`ui/whodid-twohands.test.
   a deletion with another week open; "Make public" passing to whoever retyped the note; two swaps among lines alike; a version bringing back a hidden
   warning; the last blank Traffic line taken off with no history line; a plan looked at taking another's name; a damaged record stopping the list; the
   whole list kept twice; the long list's speed. The plan's checker then found two more: the first "+ Alt Plan" kept no record of the plan it left,
-  and a posting set before the day went out named nobody. Both cured.
+  and a posting set before the day went out named nobody. Both cured. Chat 641 pressed one more: the day a person came, changed after their posting out was set,
+  took the credit for their going. Cured: the line about their coming is marked.
 - **Not built:** a day record for an input's own changes (§2, 10). A store named "—" is refused since 28 Dec. "No OIL earned" has no name today either:
   filed.

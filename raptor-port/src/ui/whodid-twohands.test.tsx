@@ -15,6 +15,7 @@ import { dayApproved, dayCurVer } from '../engine/publish'
 import { validate, workingWarn } from '../engine/validate'
 import { hideDetail } from '../engine/warnhide'
 import { postOut } from '../leavewar/sync'
+import { setPostIn } from '../leavewar/state/store'
 import { commitPublishALDay, commitSetDayApproved, schedWriteValue, SCHED_TYPES } from '../state/sched-commit'
 import { deletePerson } from '../state/person-delete'
 import { loadWeek, writeSlot, writeText } from '../state/store'
@@ -123,6 +124,11 @@ describe('a person deleted', () => {
   it('a posting out set before the day went out: still whoever set it', async () => {
     await start(false, () => { expect(postOut('rocky', '2026-07-16', 'delete')).toBe(true) })
     signOut(); as('hunter', 21); pastMidnight(); await tick(); expect(off().length).toBeGreaterThan(0); expect(new Set(off())).toEqual(new Set(['Saber']))
+  })
+  it('the day they came changed by another since: still whoever set the posting out', async () => {
+    await start(); expect(postOut('rocky', '2026-07-16', 'delete')).toBe(true); await tick()
+    as('hunter', 10); expect(setPostIn('rocky', '2026-07-01')).toBe(true); await tick(); expect(ELOG.rows.at(-1)).toMatchObject({ who: 'Hunter', sub: 'rocky', fld: 'posting' })
+    pastMidnight(); await tick(); expect(off().length).toBeGreaterThan(0); expect(new Set(off())).toEqual(new Set(['Saber']))
   })
   it('taken off by hand before they were deleted: theirs who took them off', async () => {
     await start(); as('saber', 9); writeSlot('3.0.0.0.p', ''); await tick(); as('hunter', 10); expect(deletePerson('rocky')).toBe(null); await tick()

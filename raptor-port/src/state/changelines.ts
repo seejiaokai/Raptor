@@ -944,10 +944,12 @@ function postoutLines(c: Change, env: CommitEnvelope): void {
       logAction(null, `${name} · posting out ${dayWord(aOut)} · outcome`, at(aOut, { from: OUTCOME_WORD[String(b.poOutcome || '')] || '—', to: aWord || '—' }))
     }
     const bIn = b.from ? String(b.from) : null, aIn = a.from ? String(a.from) : null
+    /* (marked: the day he came is no part of his going, and "To go out" names who set that: ui/pendlist.ts) */
+    const IN = { pl: 'posting:in' }
     if (bIn !== aIn) {
-      if (!bIn && aIn) logAction(null, `${name} · posting in ${dayWord(aIn)}`, at(aIn))
-      else if (bIn && !aIn) logAction(null, `${name} · posting in taken back · ${dayWord(bIn)}`, at(bIn))
-      else if (bIn && aIn) logAction(null, `${name} · posting in changed · ${dayWord(bIn)} → ${dayWord(aIn)}`, at(aIn, { wdate: bIn }))
+      if (!bIn && aIn) logAction(null, `${name} · posting in ${dayWord(aIn)}`, at(aIn, IN))
+      else if (bIn && !aIn) logAction(null, `${name} · posting in taken back · ${dayWord(bIn)}`, at(bIn, IN))
+      else if (bIn && aIn) logAction(null, `${name} · posting in changed · ${dayWord(bIn)} → ${dayWord(aIn)}`, at(aIn, { wdate: bIn, ...IN }))
     }
   }
 }

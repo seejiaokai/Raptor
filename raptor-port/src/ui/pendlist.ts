@@ -257,6 +257,9 @@ function inputDetails(r: any): Record<string, string> {
   }
 }
 
+/* a line about a person's going, never about the day they came (state/changelines.ts postoutLines) */
+const postedOut = (r: ELogRow): boolean => r.fld === 'posting' && r.pl !== 'posting:in'
+
 /* THE HISTORY SINCE THE DAY WENT OUT, in two halves. The board's own (`hands`): what each act did to the day, as the act itself kept it
    (engine/waiting.ts). An input's (`get`): each detail an input's line tells, by the input and the detail. */
 function historyFor(di: number) {
@@ -392,7 +395,7 @@ function historyFor(di: number) {
     if (!active(r)) continue
     if (r.sub && r.fld) {
       if (r.sect === 'quals') marks.set(placeKey(r.sub, r.fld), r)
-      if (r.fld === 'posting') postings.set(r.sub, r)
+      if (postedOut(r)) postings.set(r.sub, r)
     }
     const did = r.did?.[iso]
     if (did) acts.push({ by: r, did })
@@ -506,7 +509,7 @@ function partGone(h: PendingHistory, by: ELogRow, person: string, seen: Set<stri
 function deletedBy(h: PendingHistory, person: string): ELogRow | null {
   const p: any = (PEOPLE as any)[person], iso = weekDates(CURWEEK)[h.di]
   if (!p?.deleted || !iso || iso < String(p.deletedFrom || '')) return null
-  return h.marks.get(placeKey(person, 'deleted')) || h.postings.get(person) || ELOG.rows.filter(r => r.sub === person && r.fld === 'posting').at(-1) || null
+  return h.marks.get(placeKey(person, 'deleted')) || h.postings.get(person) || ELOG.rows.filter(r => r.sub === person && postedOut(r)).at(-1) || null
 }
 
 function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
