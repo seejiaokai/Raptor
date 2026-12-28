@@ -3,8 +3,8 @@
 High risk: who may do what, the save check, OIL, the bell. Branch `claude/shared-input-keeps-right`. Rulings: D4760, D4761, D4762 (open the
 full rows), beside D4663, D4664, D4668, D4492, D4239, D4347, D655, D658, D731 (8), D762, D777, D781, D818, D1388, D2600, D2944, D2947, D3177, D3225.
 The drawings, the sole source for the look: `raptor-port/docs/mock/2026-12-28-shared-input-keeps/`; every variant of the words:
-`D:/raptor-work/645/reports/words.md`, `words2.md`. VERSION 2 (29 Dec 26): mended after
-both reads (`D:/raptor-work/647/reports/plan-opus.md`, `plan-astra.md`) and his D4762.
+`D:/raptor-work/645/reports/words.md`, `words2.md`. VERSION 3 (29 Dec 26): mended after
+both reads and his D4762, then after a fresh Opus's read of the rewrite (`D:/raptor-work/647/reports/plan-opus.md`, `plan-astra.md`, `plan-v2-opus.md`).
 
 Files it changes: raptor-port/src/state/perms.ts, raptor-port/src/state/notices.ts, raptor-port/src/state/undo-wire.ts, raptor-port/src/state/sched-commit.ts, raptor-port/src/engine/inputown.ts, raptor-port/src/engine/inputs.ts, raptor-port/src/engine/schema.ts, raptor-port/src/leavewar/sync.ts, raptor-port/src/ui/inputedit.tsx, raptor-port/src/ui/InputWindow.tsx, raptor-port/src/ui/PeoplePick.tsx, raptor-port/src/ui/shareddelete-model.ts, raptor-port/src/ui/SharedDeleteCard.tsx, raptor-port/src/ui/takeoff-model.ts, raptor-port/src/ui/TakeOffCard.tsx, raptor-port/src/ui/oilday.ts, raptor-port/src/ui/OilDayList.tsx, raptor-port/src/ui/topstate.ts, raptor-port/src/ui/InputsCal.tsx, raptor-port/src/ui/caldrag.ts, raptor-port/src/ui/pops.ts, raptor-port/src/ui/oilputback.ts, raptor-port/src/ui/toast.ts, raptor-port/scripts/find-your-way/routes.mjs
 
@@ -41,27 +41,29 @@ Ranger (a member) files a meeting for Hex, Tally and Outlaw (members); Saber is 
 ## 4. The bell (`state/notices.ts`)
 - **The schedulers' lines** (`sqInpLinesOwed`): "a member who may" is the filer or anyone named in `before`. Nothing else in it changes; taking only
   himself out still owes none.
-- **One new part in `common`, on every input, one person or several (D4762):** `{ k: 'oil', v: 'y' | 'n' | 'mix', first? }`. One pure function works it out,
-  `oilSaid(b, a)`, from what was WRITTEN, day by day, never from which days the dates now cover (a Yes kept from before stands again when the duty is moved
-  back: nobody answered anything, so nothing is said):
-  - The days asked about in an image are `oilPlanOf`'s, none where `oilSilent` (cancelled, information only, rejected). An answer is Yes or No; the amount never counts.
-  - Written: a day asked about now whose stored answer differs from the one stored before. None written: no part.
-  - One of them turned (it stood the other way): "changed". Else only newly answered days: "answered" (`first`), except where every day it asked about before was
-    answered: the same answers over the new days (all Yes and all Yes, all No and all No, or the same days in a row) say nothing, and with no day in common a
-    different answer says "changed".
-  - The words read the whole input as it now stands: all Yes "to Yes" / ": Yes", all No "to No" / ": No", else neither: "OIL answer changed to No", "OIL answer changed",
-    "OIL answered: Yes", "OIL answered".
-  - An answer that ends with nothing in its place is never an `oil` part: it is `noil`, next, or the question asked again on the filer's bell (READING).
-- **A Yes that ends:** `noil` on the `kind` part where the new kind never asks, else on the `when` part where no day it now covers asks: ", which earns no OIL" ("earn" for a run
-  of days). Only where a Yes stood on a day asked about, and the input is not `oilSilent` after.
-- **Its place in the line:** a line holding an `oil` or a `noil` part says the date part first, then that part, then the rest in today's order, so it is among the two the bell names
+- **One new part in `common`, on every input, one person or several (D4762):** `{ k: 'oil', v: 'y' | 'n' | 'mix', first? }`, and one new field, `noil: true`, on a `kind` or a `when` part (never a
+  part of its own). One pure function works both out, `oilTold(b, a)` (`oilSaid` is taken, `ui/inputedit.tsx`):
+  - **Asked** about in an image: `oilPlanOf`'s days, only where `oilAsks(type)` and not `oilSilent` (cancelled, information only, rejected). An answer is Yes or No; the amount never counts.
+    Where nobody the input held remains (`noneRemain`), it had no answers before: the new person's is a first answer, and no Yes is said to end.
+  - **Written:** a day asked about now, answered, whose STORED answer before was another or none. So a Yes that stands again because the duty was moved back is not an answer given.
+  - Nothing written: no `oil` part. Else, in this order:
+    1. a written day asked about in BOTH images and answered in both, now the other way: "changed";
+    2. the input asked about no day before, or left one unanswered: "answered" (`first`);
+    3. it was wholly answered: the same answers now (all Yes and all Yes, all No and all No, or the same in a row) say nothing; else with no day in common "changed", with one in common "answered".
+  - The words read the whole input as it now stands: all Yes, all No, or neither: "OIL answer changed to Yes" / "to No" / "OIL answer changed"; "OIL answered: Yes" / ": No" / "OIL answered".
+  - **A Yes that ends (`noil`):** no `oil` part, a Yes stood on a day asked about before, the input is not `oilSilent` now, and no day asked about now stands at Yes or waits for an answer: ", which earns no OIL"
+    ("earn" for a run of days), on the `kind` part where the new kind never asks, else on the `when` part. So also Sat Yes and Sun No shortened to the Sunday. READINGS: two Yes days shortened to one
+    say nothing of the OIL; where a day waits for an answer nothing is said, the question being asked again on its filer's bell.
+- **Its place in the line:** a line holding an `oil` part or a `noil` says the date part first, then the one with the OIL, then the rest in today's order, so it is among the two the bell names
   and hides no change of date. The count of the rest stays till D2600 is built: nothing new to draw.
-- **Whoever filed it, taken off in the same save,** still answers for the input (D4492) and is told (D4762): the `oil` part, or the part holding `noil`, follows "You were taken off"
-  on his one line, as `joined` does for the schedulers. A person just added reads only "You were added", as for every other change (READING).
+- **Whoever filed it, taken off by a member in the same save,** is still its filer (D4492) and is told: only where he is its filer after the save too (`a.by`, and `toldFiler` still says he is told; a scheduler
+  who takes him off becomes its filer). His one line: "You were taken off", the OIL part (or the part holding `noil`), then the schedulers' part (D4668). A line opening "You were taken off" or "You were
+  added" says every part it holds, three at most, so neither D4668 nor D4762 is hidden (D2600's own rule). A person just added reads nothing of the OIL, as of every other change (READING).
 - **Told to nobody:** answers given in the list that opens by itself as a day is made a holiday (D781), or as a published version or a plan is loaded (D818, D865; the load a READING).
   A `quiet` mark on `OILLIST`, set by the opener (`leavewar/sync.ts tellHoliday`, `ui/oilputback.ts`) and by no other; the list's save hands it to `saveOilDay`, which notes the inputs on
   the running command (`noteQuietOil`, keyed by the command as `noteReplacedBid` is); the pass leaves the part out. "Later", ✕ or another opening ends it, so the same list from the
-  bell's line, a sign-off box or the input tells as anyone's answer does.
+  bell's line or a sign-off box, and the list after an admin files from the Leave War (`leavewar/sync.ts askFiledOil`), tell as anyone's answer does. `setOilList` copies the fields it knows, so it learns this one;
+  the save reads the mark off the list as open now, never as its body was first drawn.
 - **A tap on the line** opens the input: `ui/topstate.ts LINE_KINDS` gains `oil`.
 - **Speed:** `common` runs for every input on every command: the days are asked for only where the kind, dates, hours, people, marks or stored answers differ.
 - Who reads them, the stamp, never the presser: the pass as it is. The save check reads parts by their shape only; `NoticePartRec` gains `oil` and
@@ -85,26 +87,29 @@ whole too: "change it / delete it / move it for everyone". `sharedRefusal` takes
   only where the saved input holds several (ALL AVAIL or ALL counts as one); who comes off is its people less the picks. It asks at two or more, or at one the switch dropped:
   the switch went from on to off in this window and he left the picks by that press or by choosing another person after it; picked again, no more. An input of one
   person handed to another asks nothing. Never on a new input.
-  - **When:** on every road ("Save", "Answer…", "Change…", the bell's hand-off), after every refusal the window can give (`normalizeInputDraft` asked first, as the upchit sheet does)
-    and BEFORE the OIL question, so no answer is given and lost. `doSave` checks once more and, not agreed, writes nothing and starts again at the card.
-  - **"Take them off" agrees for that one try,** to those very people: it ends at "Back" on the OIL question, any other sheet's Cancel, a refused save, a changed pick, or the input
-    changed behind the window. The next "Save" asks again.
+  - **When:** on every road ("Save", "Answer…", "Change…", the bell's hand-off) BEFORE the OIL question, so no answer is given and lost. Where the card would come up, the window's own
+    refusals are asked first, by one check lifted out of `save` (no date, a placeholder, nobody or a wrong pick, `whoDoorRefusal`, a medical kind on several) with `normalizeInputDraft`; a road with no card
+    stays as it is today. What only the write itself refuses (`commitInput`: a locked week, a place a scheduler set) still comes after the card, and ends the try.
+  - **The agreement travels with the try, never kept as state:** the card holds its road and that road's question options; "Take them off" hands them, with the very people agreed to, to `putOil` or to the rest of
+    `save`, on through every sheet to `doSave`. Whatever ends the try ends it ("Back", a sheet's Cancel, "That input changed …", a refusal), so the next "Save" asks again. `doSave` checks once more:
+    people coming off who were not agreed to write nothing and bring up the card. While the card stands the bell's hand-off is let go, as it is for the other sheets.
   - "Keep them" picks them again through the window's own `pick()`, "Several people" on, saves nothing. ALL AVAIL coming back takes ALL out, and the other way round (D753); new names and
     everything else typed stay. The note (10a) only while the People row is not wholly in view, "Nothing is saved yet." only with another change unsaved; on a phone it stands
-    under the window's title, as drawn, by `toastAt`; every other note's place waits for D4455.
+    under the window's title, as drawn: `toastAt` gains a plain note and that place (today it draws only the grey "Blocked" note, at the foot on a phone); every other note's place waits for D4455.
   - A press off it or Escape closes it, the picks left (D3225). It closes if the record changes or the window is held, as the delete question does. For an admin too.
-- **Everyone else off and the kind made leave, medical or SANS in one save, by a member:** refused before the question with the sentence the app has ("You can file leave only for
-  yourself"), not after it with a bare "Blocked". Taken off and saved first, the last one named may then change his own.
+- Everyone else off and the kind made leave or SANS in one save, by a member: refused by the save check with a bare "Blocked", as its filer meets today. A sentence that gives the reason is new words, his to see
+  first: filed in [SHARED-INPUT-SMALL], drafted for the morning. Nothing is saved.
 - Unpicking himself, "Save", ALL AVAIL staying: "Take me out"'s own note ("Your name is off this input. ALL AVAIL still counts you when you are free.").
 
 ## 7. Tests, each red first
 1. Each named one changes, adds, takes off, deletes, answers; filed by Ranger, by Saber, on the war then made a Meeting; one beside ALL AVAIL. Viper and one
    behind ALL AVAIL: refused, by door and by hand. 2. Refused by hand: a shared LL, OML, SANS; the kind changed to or from LL; the switch off; himself put
    in; `by` changed; an entry forged; a scheduler's mark or place; an OIL amount the day does not give; once taken off, by his next save. 3. Undo and Redo (§2).
-4. The bell: every row of words.md §2, on one person's input and on several; who reads it, the presser never, a document never; Sat to Sun shortened to Saturday; one day of two answered; moved a week with the same answers;
-   moved off Saturday and back; cancelled, rejected, information only; the filer taken off in the same save; the declared, the loaded and the plan-switch list silent, and the same list from the bell, a sign-off box and the input telling; a tap opens the input;
+4. The bell: every row of words.md §2, on one person's input and on several; who reads it, the presser never, a document never; every branch of `oilTold`, each a case of its own: a working day never answered moved to Saturday; Sat to Sun shortened to
+   either day; extended with the other answer; one day of two answered; moved a week, the same answers and others; moved off Saturday and back, onto a stored Yes and a stored No; handed to another person, by its filer and by an admin;
+   un-cancelled with its first answer; the hours changed and asked again; cancelled, rejected, information only; the filer taken off in the same save, by a member and by an admin, with someone he added; the declared, the loaded and the plan-switch list silent, and the same list from the bell, a sign-off box, a filing from the Leave War and the input telling; a tap opens the input;
    Outlaw (added by Saber) and ALL AVAIL taken off by Tally. 5. Every sentence of §5, at each door. 6. The window: each case of §6 and of the two tables of
-   words, Enter and Escape, "Answer…" with people unpicked, the record changed behind the card, a second "Save" after each way a try ends, ALL AVAIL swapped for ALL both ways, one person handed over. 7. Playwright: the foot at 375 and 402 wide on one line;
+   words, Enter and Escape, "Answer…" with people unpicked, the record changed behind the card, a second "Save" after each way a try ends (a holiday taken away behind the OIL question among them), ALL AVAIL swapped for ALL both ways, one person handed over. 7. Playwright: the foot at 375 and 402 wide on one line;
    the card inside the screen.
 **Tests that turn, by D4760** (D4503; the exact list goes on the evidence sheet): `state/sharedinput-who.test.ts` (its first, last-left and mark groups),
 `ui/sharedinput-who.test.tsx`, those of `state/perms.test.ts`, `state/shareddelete-perms`, `leavewar/groupinput`, `groupwrite`, `onerecord-perms`, `onerecord-write`,
