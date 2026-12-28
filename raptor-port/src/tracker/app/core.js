@@ -6002,6 +6002,8 @@ async function removeStudentNow(v) {
    THE TEST: done is DCO, DPCO, Marginal or N.A., and it is by the course — one event to do on any chart of it that is
    there, and he leaves every list of it. Run at the Tracker's start, at a delete while it is open, and as an import ends
    (reloadFromStore).
+   A CHART WITH NO EVENTS YET (as saved) is one he finished nothing on: he leaves that chart, and no other by it (owner
+   D4591, 26 Dec 26 — with nothing to do there he counted as finished, and stayed on it for good).
    HE STAYS: his own entry on that chart's list is marked (`goneKept`). He is not tested there again, whatever the chart
    gains (D474), and an import passes him by (applyStudents). The mark goes with his entry: with Remove or the chart's
    delete, and into a file beside his marks; read from a file, it counts only for a man deleted here too.
@@ -6052,8 +6054,10 @@ async function leaveRunningCoursesNow(gone) {
         if (!untested(e)) continue;
         // eslint-disable-next-line react-doctor/async-await-in-loop -- reads only, one man's marks on one chart at a time; every write waits for the gesture below
         const m = here(ch.n) ? (marks[e.id] || {}) : sParse(await sGet(kMarksFor(c, ch.n, e.id)), {}, 'object');
-        if (!evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; })) continue;
-        ch.owes.add(e.id); if (sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);
+        const todo = evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; });
+        if (!todo && evs.length) continue;   /* finished: he stays. An empty chart is never finished (D4591) */
+        /* `owes` takes him off this chart; `running`, off every chart of the course, only for an event he has to do */
+        ch.owes.add(e.id); if (todo && sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);
       }
     }
     const goes = (ch, e) => untested(e) && (ch.owes.has(e.id) || running.has(e.id));

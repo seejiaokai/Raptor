@@ -1099,7 +1099,8 @@ reload panel, no board, no writers). Course-id grammar `^c[0-9a-z]+$`; Import
 refuses a reserved name or a non-matching id at the file boundary.
 
 **Where a deleted man stays (D981).** `goneKept: true` on his own entry of a chart's student list
-(`v3:<course>:<syl>:enr:<id>`): all his events there were done when the Tracker first found him on it as a deleted man. Set by
+(`v3:<course>:<syl>:enr:<id>`): all his events there were done when the Tracker first found him on it as a deleted man
+(never on a chart with no events yet: he leaves it, D4591). Set by
 `core.js leaveRunningCoursesNow` alone; an import passes a marked entry by, with his marks, dates, pace and lull periods
 (`applyStudents`); a backup carries it, and an import drops it from a man not deleted here. Nothing stored says that he left.
 

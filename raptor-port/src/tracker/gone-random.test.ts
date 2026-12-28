@@ -2,7 +2,8 @@
 /* A DELETED MAN ON THE TRACKER, IN ANY ORDER OF PRESSES (owner D981, D299) — random runs, chat 599, 26 Dec 26.
    THE RULE, in one sentence: a deleted man stays on a course only if all his events there were done when that Tracker first
    found him on it as a deleted man; from then on only a hand on the Tracker changes his place or his record there, and a
-   file that brings him in anew is judged the same way.
+   file that brings him in anew is judged the same way. A chart with no events yet never keeps him, and takes him off no
+   other chart (D4591, 26 Dec 26; in the judge and among the presses since 29 Dec 26).
    THE JUDGE below is written from that sentence alone. It never reads the mark on his entry (`goneKept`) nor calls the
    routine: it reads the stored rows, keeps its own book of each chart's events and its own list of who was found finished
    where, and says after every press who must be on which list, with which marks.
@@ -65,7 +66,7 @@ function storedMarks(unit: string) {
 const owes = (events: string[], m: Marks) => events.some(id => !(m[id] && DONE.includes(m[id].g)))
 type FileRow = { c: string; n: string; p: string; id: string; marks: Marks | null; kept: boolean }
 type Op = { say: string; file?: FileRow[]; off?: (c: string, n: string, p: string) => boolean }
-const count = { runs: 0, presses: 0, deletes: 0, kept: 0, left: 0, imports: 0, overKept: 0, broughtBack: 0, filed: 0, away: 0, picks: 0, linked: 0, elsewhere: 0 }
+const count = { runs: 0, presses: 0, deletes: 0, kept: 0, left: 0, imports: 0, overKept: 0, broughtBack: 0, filed: 0, empty: 0, away: 0, picks: 0, linked: 0, elsewhere: 0 }
 
 function judge(unit: string, dead: Set<string>, op: Op, log: string[]) {
   const b = books[unit], was = b.lists, now = read(unit), bad: string[] = []
@@ -92,7 +93,9 @@ function judge(unit: string, dead: Set<string>, op: Op, log: string[]) {
       const finished = spot.some(s => s.on && s.sure)
       const running = !finished && spot.some(s => s.on && live(s.n) && owes(b.events[s.n], s.marks))
       for (const s of spot) {
-        const should = s.on && (s.sure || !(running || owes(b.events[s.n], s.marks))), is = !!now[c]?.[s.n]?.[p]
+        const empty = !b.events[s.n].length
+        const should = s.on && (s.sure || !(running || empty || owes(b.events[s.n], s.marks))), is = !!now[c]?.[s.n]?.[p]
+        if (s.on && !s.sure && empty && !running) count.empty++
         if (should !== is) bad.push(`${p} on ${c}/${s.n} should be ${should}, is ${is}${s.found ? ' (found finished before)' : ''}`)
         if (is && !op.say.startsWith('mark') && JSON.stringify(now[c][s.n][p].marks) !== JSON.stringify(s.marks)) bad.push(`${p} on ${c}/${s.n}: his marks changed`)
         if (is && !s.found) count.kept++
@@ -100,6 +103,7 @@ function judge(unit: string, dead: Set<string>, op: Op, log: string[]) {
         if (s.found && fileAt[at(c, s.n, p)]) count.overKept++
         /* the two blunt checks, which owe nothing to the lines above */
         if (is && owes(b.events[s.n], now[c][s.n][p].marks) && !b.found.has(at(c, s.n, p)) && !fileAt[at(c, s.n, p)]?.kept) bad.push(`BLUNT ${p} on ${c}/${s.n} with something to do, never seen finished`)
+        if (is && !b.events[s.n].length && !b.found.has(at(c, s.n, p)) && !fileAt[at(c, s.n, p)]?.kept) bad.push(`BLUNT ${p} on ${c}/${s.n}, a chart with no events, never seen finished`)
         if (!is && was[c]?.[s.n]?.[p] && b.found.has(at(c, s.n, p)) && !off(c, s.n, p)) bad.push(`BLUNT ${p} had finished ${c}/${s.n} and is lost`)
       }
     }
@@ -156,11 +160,16 @@ async function run(seed: number) {
   const chart = async (s: string) => { await C.switchSyllabus(s); await settle(); bookRight(unit); done({ say: 'chart ' + C.curSylName() }) }
   const go = async (c: string) => { await C.switchCourse(c); await settle(); bookRight(unit); done({ say: 'course ' + C.courseName(c) }) }
   const ball = async () => {
-    const id = `ZZ-${seed}-${n++}`, arr = structuredClone(C.SYL), s = C.curSylId(); arr.push({ id, type: 'sim', seq: 900 + n, prereqs: [], phase: arr[0].phase })
+    const id = `ZZ-${seed}-${n++}`, arr = structuredClone(C.SYL), s = C.curSylId(); arr.push({ id, type: 'sim', seq: 900 + n, prereqs: [], phase: arr[0]?.phase || 'P' })
     expect(await C.saveSylText(JSON.stringify(arr))).toBeNull(); await C.persistSyl(); books[unit].events[s] = [...books[unit].events[s], id]; await settle(); bookRight(unit)
     done({ say: `Edit ${C.curSylName()}: an event added, Save changes` })
   }
   const dup = async () => { const from = C.curSylId(), nm = `COPY${n++}`; await press(() => C.dupSyl(), () => nm); books[unit].events[C.curSylId()] = [...books[unit].events[from]]; bookRight(unit); done({ say: 'Duplicate as ' + nm }) }
+  /* + Add syllabus, an empty one, with men put on it */
+  const blank = async () => {
+    const nm = `EMPTY${n++}`; await press(() => C.addSyl(), () => nm); books[unit].events[C.curSylId()] = []; bookRight(unit); done({ say: '+ Add syllabus ' + nm })
+    for (const p of men) if (chance(0.5)) await add(p)
+  }
   const delChart = async () => {
     if (C.allSylIds().length < 3) return; const s = C.curSylId(), nm = C.curSylName(); await press(() => C.delSyl())
     if (books[unit].shipped[s]) books[unit].events[s] = books[unit].shipped[s]
@@ -237,6 +246,7 @@ async function run(seed: number) {
   if (chance(0.55)) await exp(chance(0.5), true)
   await finishSome(0.65)
   if (chance(0.35)) { await chart(one(C.allSylIds() as string[])); for (const p of men) if (chance(0.4)) await add(p); await finishSome(0.5) }
+  if (chance(0.35)) await blank()
   if (chance(0.65)) await exp(chance(0.6), true)
   if (chance(0.7)) await del(one(men)); if (chance(0.4)) await del(one(men))
   const table: [number, () => Promise<any>][] = [
@@ -244,7 +254,7 @@ async function run(seed: number) {
     [4, delCourse], [6, restoreCourse], [7, async () => { const h = here(); if (h.length) await remove(one(h)) }], [9, async () => pick(units.find(u => u !== unit) as string)],
     [6, reload], [8, async () => { const h = here(); if (h.length) await setMarks(one(h), 'all') }], [2, async () => { const h = here(); if (h.length) await setMarks(one(h), 'butone') }],
     [3, async () => { const h = here(); if (h.length) await setMarks(one(h), 'undone') }], [6, async () => add(one(men))], [8, () => chart(one(C.allSylIds() as string[]))],
-    [5, () => go((one(C.COURSES as any[]) as any).id)], [1, () => course(`CRX${n++}`)], [4, () => pencil(one(men))],
+    [5, () => go((one(C.COURSES as any[]) as any).id)], [1, () => course(`CRX${n++}`)], [4, () => pencil(one(men))], [5, blank],
   ]
   const total = table.reduce((t, x) => t + x[0], 0)
   for (let i = 0; i < LEN; i++) { let w = rnd() * total; const t = table.find(x => (w -= x[0]) < 0) || table[0]; await t[1]() }

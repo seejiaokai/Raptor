@@ -11868,7 +11868,7 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
 - **D980 — the chart by keyboard (desktop), built and live 17 Oct 26 (pull request 530).** One Tab into the chart; → the next event along a line, ← back to the
   event it needs first, ↑ ↓ the event above or below; Enter opens the marking pop-up with the keyboard inside it; Escape back
   to the same event; the event the keyboard is on wears the plain blue ring (D876). Not a Tab stop per event.
-- **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** (D4591, 26 Dec 26, not built: he also leaves a chart with no events yet; a backup made before his delete never adds him back; a new man with his callsign may join a course he is on.) Deleted through Post out, he leaves every course on which he still
+- **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** (D4591, 26 Dec 26: he also leaves a chart with no events yet, built 29 Dec 26, below; not built: a backup made before his delete never adds him back; a new man with his callsign may join a course he is on.) Deleted through Post out, he leaves every course on which he still
   has an event neither done (DCO, DPCO, Marginal) nor N.A., and stays, his record kept, where all of his are — what D299's
   "a course still running" means; tested at the delete, by his own marks, course by course: on two charts of one course with an
   event to do on either, he leaves both.
@@ -11904,6 +11904,10 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   **The rule in one sentence:** a deleted man stays on a course only if all his events there were done when that Tracker first
   found him on it as a deleted man; from then on only a hand on the Tracker changes his place or his record there, and a file
   that brings him in anew is judged the same way.
+  **A chart with no events yet (D4591, built 29 Dec 26, [TRK-GONE-EMPTY-CHART])** never keeps him: he finished nothing there.
+  He leaves that chart, and no other by it: a chart of the course he finished keeps him. "No events" is the chart as saved;
+  events drawn and not saved yet do not count. An archived man stays (D4592) — pinned by the last block of
+  `src/tracker/gone-kept.test.ts`.
   Where he stays, his entry on that chart's list is marked (`goneKept`). A chart that later gains an event never takes him
   off, and an import passes him by: "Replace it" leaves his marks, dates, pace and lull periods as they are, though the
   Import question says a student already here takes the file's. The mark goes with his entry: with Remove or the chart's
