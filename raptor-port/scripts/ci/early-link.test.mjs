@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { asker, prove, still, holds, known, JOBS, RECORD } from './early-link.mjs'
+import { asker, prove, still, checked, holds, known, JOBS, RECORD } from './early-link.mjs'
 
 const id = c => c.repeat(40), M = id('a'), BEFORE = id('b'), HEAD = id('c'), TREE = id('d'), LATER = id('e')
 const NOW = Date.parse('2026-12-28T06:00:00Z'), REPO = 'o/r'
@@ -218,15 +218,58 @@ test('an entry GitHub lists twice is no answer, whichever of the two comes first
   await refused({ jobs: { 11: jobs() }, total: w => (w.endsWith('/jobs') ? jobs().length - 1 : undefined) }, '3 its jobs', /could not be read/)
 })
 
+/* THE CHECKED WAY: the commit whose checks on main passed. `on`: the record the branch holds, null for none; `order`: where that commit stands to it */
+const SHOWN = id('f'), RAW = (sha, by = 'checked') => JSON.stringify({ sha, by }) + '\n', green = { status: 'completed', conclusion: 'success' }
+function link({ pushes = [push(green)], on = RAW(SHOWN), order = 'ahead', newest = [{ head_sha: M }], unread = () => false } = {}) {
+  const asked = []; let waited = 0
+  const get = async path => {
+    asked.push(path); if (unread(path, asked)) return null
+    if (path.includes('status=success')) return { total_count: newest.length, workflow_runs: newest }
+    if (path.includes('deploy.yml/runs?event=push&head_sha=' + M)) return { total_count: pushes.length, workflow_runs: pushes }
+    if (path.endsWith('git/trees/gh-pages')) return { truncated: false, tree: [{ path: 'index.html', sha: 'x' }, ...(on === null ? [] : [{ path: 'main-link.json', sha: 'rec' }])] }
+    if (path.endsWith('git/blobs/rec')) return { encoding: 'base64', content: Buffer.from(on).toString('base64') }
+    if (path.includes(`compare/${SHOWN}...${M}`)) return { status: order }
+    throw new Error('not expected: ' + path)
+  }
+  return { ask: asker({ repo: REPO, get, sleep: async ms => { waited += ms } }), asked, waited: () => waited }
+}
+const way = async (over, sha = M, more = {}) => { const w = link(over), r = await checked({ sha, ask: w.ask, ...more }); return { ...w, ...r, go: holds(r.told), unread: r.told.some(([, x]) => x.unread), say: r.told.at(-1)[1].say } }
+test('checked: the very commit whose checks passed, where the link shows an older version, the same, or none on record', async () => {
+  for (const over of [{}, { order: 'identical' }, { on: null }, { on: RAW(SHOWN, 'early') }]) { const r = await way(over); assert.deepEqual([r.go, r.sha, r.waited()], [true, M, 0], r.say) }
+  // by hand: the newest whose checks passed
+  assert.deepEqual([(await way({}, '')).go, (await way({}, '')).sha], [true, M])
+})
+test('checked: the link never goes back to an older version, and never shows a commit whose newest check is not green', async () => {
+  const older = await way({ order: 'behind' }); assert.deepEqual([older.go, older.unread], [false, false]); assert.match(older.say, /already shows fffffffff, which comes after it/)
+  for (const conclusion of ['failure', 'cancelled', 'timed_out', 'skipped']) { const r = await way({ pushes: [push({ status: 'completed', conclusion, run_attempt: 2 })] }); assert.deepEqual([r.go, r.unread], [false, false], conclusion); assert.match(r.say, new RegExp('ended in ' + conclusion)) }
+  assert.equal((await way({ pushes: [push(green), push({ id: 22, status: 'completed', conclusion: 'failure' })] })).go, false)
+})
+test('checked, before a write: asked of the version that write would replace, never of the branch as GitHub lists it', async () => {
+  const of = async (over, order) => { const r = await way({ order, on: RAW(M) }, M, { over }); assert.ok(!r.asked.some(p => p.includes('git/')), r.asked.join('\n')); return [r.go, r.unread] }
+  assert.deepEqual(await of(SHOWN, 'ahead'), [true, false]); assert.deepEqual(await of(SHOWN, 'behind'), [false, false]); assert.deepEqual(await of('', 'behind'), [true, false], 'no version is on record')
+  for (const over of ['not read', 'abc']) assert.deepEqual(await of(over, 'ahead'), [false, true], over)
+})
+test('checked: what came after the commit is never asked, so a merge of notes of any size strands nothing', async () => {
+  const r = await way(); assert.ok(r.asked.every(p => /deploy\.yml\/runs|git\/(trees|blobs)\/|compare\/f+\.\.\.a+\?per_page=1$/.test(p)), r.asked.join('\n'))
+})
+test('checked: an answer that is not read, or not whole, is asked three times and then is no "no": the step fails, for nothing else would publish', async () => {
+  const parts = { 'status=success': '', 'event=push&head_sha': M, 'git/trees': M, 'git/blobs': M, 'compare/': M }
+  for (const [part, sha] of Object.entries(parts)) {
+    const r = await way({ unread: p => p.includes(part) }, sha); assert.deepEqual([r.go, r.unread, r.waited() >= 20_000], [false, true, true], part)
+    assert.equal((await way({ unread: (p, asked) => p.includes(part) && asked.filter(x => x.includes(part)).length < 3 }, sha)).go, true, part + ', read the third time')
+  }
+  for (const over of [{ on: '{}' }, { on: RAW('abc') }, { on: RAW(M).trim() }, { order: 'diverged' }, { order: null }, { order: 'fine' }, { newest: [], sha: '' }]) { const r = await way(over, over.sha); assert.deepEqual([r.go, r.unread], [false, true], JSON.stringify(over)) }
+  // a run that has just ended may still be listed as going; one started again goes on, and its own end publishes
+  assert.equal((await way({ pushes: [push()] })).unread, true)
+})
+
 /* pages.yml is what acts on the answer: on a push the proof alone decides, and it is asked again after the build */
 test('pages.yml: a push to main is decided by the proof alone, asked again before the write; the other ways in are as they were', () => {
   const yml = readFileSync(new URL('../../../.github/workflows/pages.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
   const job = yml.slice(yml.indexOf('\n  main-link:\n'), yml.indexOf('\n  preview:\n')), steps = job.split(/\n      - /).slice(1)
   const at = words => { const i = steps.findIndex(s => s.includes(words)); assert.ok(i >= 0, 'no step says ' + words); return i }
-  const decides = steps[at('early-link.mjs prove')], writes = steps[at('pages-publish.mjs --slot main')]
-  assert.match(decides, /if \[ "\$EVENT" = push \]; then GH_TOKEN="\$TOKEN" SHA="\$PUSHED" node raptor-port\/scripts\/ci\/early-link\.mjs prove; exit 0; fi\n/)
-  assert.ok(decides.indexOf('early-link.mjs prove') < decides.indexOf('decide()'), 'before the way by main\'s own checks')
-  assert.match(decides, /BEFORE: \$\{\{ github\.event\.before \}\}\n/); assert.match(decides, /PUSHED: \$\{\{ github\.sha \}\}\n/)
+  const decides = steps[at('early-link.mjs "$WAY"')], writes = steps[at('pages-publish.mjs --slot main')]
+  assert.match(decides, /BEFORE: \$\{\{ github\.event\.before \}\}\n/); assert.match(decides, /WAY: \$\{\{ github\.event_name == 'push' && 'prove' \|\| 'checked' \}\}\n/)
   // the publish step asks again itself, before every try (scripts/pages-publish.mjs --early): told to on a push, and given what it asks with
   assert.match(writes, /\n          UNTIL: \$\{\{ steps\.newest\.outputs\.until \}\}\n/); assert.match(writes, /\n          GH_TOKEN: \$\{\{ github\.token \}\}\n/)
   assert.match(writes, /if \[ "\$EVENT" = push \]; then early=--early; fi\n/); assert.match(writes, /pages-publish\.mjs --slot main --dist raptor-port\/dist \$early /)
@@ -245,6 +288,9 @@ test('the step writes go=false and why when nothing can be read, and never fails
   const dir = mkdtempSync(join(tmpdir(), 'early-link-'))
   try {
     const out = join(dir, 'out'), summary = join(dir, 'summary')
+    const go = (mode, more = {}) => spawnSync(process.execPath, [LINK, mode], { encoding: 'utf8', env: { SHA: 'x', BEFORE: '', REPO: 'o/r', PATH: '', SystemRoot: process.env.SystemRoot ?? '', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary, ...more }, timeout: 60_000 })
+    const none = go('checked'); assert.equal(none.status, 3, none.stderr); assert.match(none.stderr, /nothing is published: main's newest commit that passed could not be read/); assert.equal(existsSync(out), false)
+    assert.equal(go('still-checked').status, 3); assert.equal(existsSync(out), false)
     for (const mode of ['prove', 'still']) {
       const r = spawnSync(process.execPath, [LINK, mode], { encoding: 'utf8', env: { SHA: mode === 'prove' ? '' : 'x', BEFORE: '', REPO: 'o/r', PATH: '', SystemRoot: process.env.SystemRoot ?? '', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary }, timeout: 60_000 })
       assert.equal(r.status, mode === 'still' ? 5 : 0, r.stderr); assert.match(r.stdout, /\[early-link\] not proved/)
