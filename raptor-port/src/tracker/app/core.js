@@ -6003,7 +6003,10 @@ async function removeStudentNow(v) {
    there, and he leaves every list of it. Run at the Tracker's start, at a delete while it is open, and as an import ends
    (reloadFromStore).
    A CHART WITH NO EVENTS YET (as saved) is one he finished nothing on: he leaves that chart, and no other by it (owner
-   D4591, 26 Dec 26 — with nothing to do there he counted as finished, and stayed on it for good).
+   D4591, 26 Dec 26 — with nothing to do there he counted as finished, and stayed on it for good). BUT NOT ONE HE HAD MARKS
+   DONE OR N.A. ON: an import that puts an empty copy in a chart's place leaves them stored, out of sight (D132), and he
+   keeps his place, or the old chart brought back would show his marks to nobody. Its limit: the events are gone, so a man
+   who had done only some of them stays too. An event deleted by hand and saved takes its marks with it (D124): he leaves.
    HE STAYS: his own entry on that chart's list is marked (`goneKept`). He is not tested there again, whatever the chart
    gains (D474), and an import passes him by (applyStudents). The mark goes with his entry: with Remove or the chart's
    delete, and into a file beside his marks; read from a file, it counts only for a man deleted here too.
@@ -6037,7 +6040,7 @@ async function leaveRunningCoursesNow(gone) {
     const syls = await storeSylIds(c), onScreen = syls.map(here);
     /* the stored lists read together (reads only — every write waits for the gesture below), kept in chart order */
     const stored = await Promise.all(syls.map((n, i) => (onScreen[i] ? null : sGet(kRosterFor(c, n)))));
-    const charts = syls.map((n, i) => ({ n, list: onScreen[i] ? roster.slice() : sParse(stored[i], [], 'array').filter(isEntry), owes: new Set() }));
+    const charts = syls.map((n, i) => ({ n, list: onScreen[i] ? roster.slice() : sParse(stored[i], [], 'array').filter(isEntry), leaves: new Set() }));
     /* one enrolment is one man on every chart of the course, though only one of its lists may name the person (picked in
        + Add on a second chart after a pencil gave the first his callsign) */
     const pidOf = Object.create(null);
@@ -6055,12 +6058,13 @@ async function leaveRunningCoursesNow(gone) {
         // eslint-disable-next-line react-doctor/async-await-in-loop -- reads only, one man's marks on one chart at a time; every write waits for the gesture below
         const m = here(ch.n) ? (marks[e.id] || {}) : sParse(await sGet(kMarksFor(c, ch.n, e.id)), {}, 'object');
         const todo = evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; });
-        if (!todo && evs.length) continue;   /* finished: he stays. An empty chart is never finished (D4591) */
-        /* `owes` takes him off this chart; `running`, off every chart of the course, only for an event he has to do */
-        ch.owes.add(e.id); if (todo && sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);
+        /* finished: he stays. A chart with no events is finished only by marks of his still stored on it (D4591, D132) */
+        if (!todo && (evs.length || Object.values(m).some(x => x && (DONE.has(x.g) || x.g === 'na')))) continue;
+        /* `leaves` takes him off this chart; `running`, off every chart of the course, only for an event he has to do */
+        ch.leaves.add(e.id); if (todo && sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);
       }
     }
-    const goes = (ch, e) => untested(e) && (ch.owes.has(e.id) || running.has(e.id));
+    const goes = (ch, e) => untested(e) && (ch.leaves.has(e.id) || running.has(e.id));
     /* an enrolment is one id on every chart of the course: `off` is who is now on none of its lists */
     const went = new Set(), stays = new Set();
     for (const ch of charts) for (const e of ch.list) if (isGone(e)) (goes(ch, e) ? went : stays).add(e.id);
@@ -7689,8 +7693,9 @@ export function setCopyPick(id, on) { if (copyFill) copyFill.touched = true; cop
 /* the Export window's All / None ([HUMAN-RETEST] Fable #5) */
 export function setCopyPickAll(on) { if (copyFill) copyFill.touched = true; copyPick = everySyl(on); notify(); }
 /* the list as HE last set it, for the count of what he changed (his D3349, D3613: a box the app fills in for him is not
-   one he changed) — so "Students & courses" alone is one box, and the window still closes unasked */
-export function copyListForCount() { return (copyFill && !copyFill.touched) ? copyFill.before : copyPick; }
+   one he changed) — so "Students & courses" alone is one box, and the window still closes unasked. A list he pressed and
+   left exactly as the tick made it is not changed either (D3613: put back as it was does not count) */
+export function copyListForCount() { return (copyFill && (!copyFill.touched || orderedSylIds().every(id => copyPick[id]))) ? copyFill.before : copyPick; }
 
 export async function saveCopyClick() {
   const ids = Object.keys(copyPick).filter(id => copyPick[id]);

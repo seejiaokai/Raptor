@@ -3,7 +3,8 @@
    THE RULE, in one sentence: a deleted man stays on a course only if all his events there were done when that Tracker first
    found him on it as a deleted man; from then on only a hand on the Tracker changes his place or his record there, and a
    file that brings him in anew is judged the same way. A chart with no events yet never keeps him, and takes him off no
-   other chart (D4591, 26 Dec 26; in the judge and among the presses since 29 Dec 26).
+   other chart (D4591, 26 Dec 26; in the judge and among the presses since 29 Dec 26) — unless marks of his, done or N.A.,
+   are still stored on it: an import left it empty after he had worked on it (D132).
    THE JUDGE below is written from that sentence alone. It never reads the mark on his entry (`goneKept`) nor calls the
    routine: it reads the stored rows, keeps its own book of each chart's events and its own list of who was found finished
    where, and says after every press who must be on which list, with which marks.
@@ -63,10 +64,11 @@ function storedMarks(unit: string) {
   for (const k of wb.keys('tracker') as string[]) { const m = k.startsWith(pre) && /^([^:]+):([^:]+):m:(.+)$/.exec(k.slice(pre.length)); if (m) out[at(m[1], m[2], m[3])] = JSON.parse(String(wb.get('tracker', k)) || '{}') }
   return out
 }
+const anyDone = (m: Marks) => Object.values(m).some(x => x && DONE.includes(x.g))
 const owes = (events: string[], m: Marks) => events.some(id => !(m[id] && DONE.includes(m[id].g)))
 type FileRow = { c: string; n: string; p: string; id: string; marks: Marks | null; kept: boolean }
 type Op = { say: string; file?: FileRow[]; off?: (c: string, n: string, p: string) => boolean }
-const count = { runs: 0, presses: 0, deletes: 0, kept: 0, left: 0, imports: 0, overKept: 0, broughtBack: 0, filed: 0, empty: 0, away: 0, picks: 0, linked: 0, elsewhere: 0 }
+const count = { runs: 0, presses: 0, deletes: 0, kept: 0, left: 0, imports: 0, overKept: 0, broughtBack: 0, filed: 0, empty: 0, emptied: 0, away: 0, picks: 0, linked: 0, elsewhere: 0 }
 
 function judge(unit: string, dead: Set<string>, op: Op, log: string[]) {
   const b = books[unit], was = b.lists, now = read(unit), bad: string[] = []
@@ -93,17 +95,18 @@ function judge(unit: string, dead: Set<string>, op: Op, log: string[]) {
       const finished = spot.some(s => s.on && s.sure)
       const running = !finished && spot.some(s => s.on && live(s.n) && owes(b.events[s.n], s.marks))
       for (const s of spot) {
-        const empty = !b.events[s.n].length
+        const none = !b.events[s.n].length, empty = none && !anyDone(s.marks)
         const should = s.on && (s.sure || !(running || empty || owes(b.events[s.n], s.marks))), is = !!now[c]?.[s.n]?.[p]
         if (s.on && !s.sure && empty && !running) count.empty++
+        if (s.on && !s.sure && none && !empty && !running) count.emptied++
         if (should !== is) bad.push(`${p} on ${c}/${s.n} should be ${should}, is ${is}${s.found ? ' (found finished before)' : ''}`)
         if (is && !op.say.startsWith('mark') && JSON.stringify(now[c][s.n][p].marks) !== JSON.stringify(s.marks)) bad.push(`${p} on ${c}/${s.n}: his marks changed`)
         if (is && !s.found) count.kept++
         if (!is && s.on) { count.left++; if (s.on && fileAt[at(c, s.n, p)]) count.broughtBack++ }
         if (s.found && fileAt[at(c, s.n, p)]) count.overKept++
-        /* the two blunt checks, which owe nothing to the lines above */
+        /* the three blunt checks, which owe nothing to the lines above */
         if (is && owes(b.events[s.n], now[c][s.n][p].marks) && !b.found.has(at(c, s.n, p)) && !fileAt[at(c, s.n, p)]?.kept) bad.push(`BLUNT ${p} on ${c}/${s.n} with something to do, never seen finished`)
-        if (is && !b.events[s.n].length && !b.found.has(at(c, s.n, p)) && !fileAt[at(c, s.n, p)]?.kept) bad.push(`BLUNT ${p} on ${c}/${s.n}, a chart with no events, never seen finished`)
+        if (is && !b.events[s.n].length && !anyDone(now[c][s.n][p].marks) && !b.found.has(at(c, s.n, p)) && !fileAt[at(c, s.n, p)]?.kept) bad.push(`BLUNT ${p} on ${c}/${s.n}, a chart with no events, nothing done on it, never seen finished`)
         if (!is && was[c]?.[s.n]?.[p] && b.found.has(at(c, s.n, p)) && !off(c, s.n, p)) bad.push(`BLUNT ${p} had finished ${c}/${s.n} and is lost`)
       }
     }

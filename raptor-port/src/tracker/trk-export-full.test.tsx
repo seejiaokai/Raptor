@@ -82,6 +82,15 @@ describe('D3613 — what counts as changed in the Export window', () => {
     await open(); await press($('#copyTickAll'), 'All'); await students(); await escape()
     expect([asked(), !!$('#copyModal')]).toEqual([true, true])
   })
+  it('the tick, one syllabus unticked by hand and ticked again, then Escape: closed unasked — put back as it was does not count', async () => {
+    await open(); await students(); await one(others()[0]!); await one(others()[0]!)
+    expect(ticked(), 'the premise: as the tick made it').toEqual(every())
+    await escape(); expect([asked(), !!$('#copyModal')]).toEqual([false, false])
+  })
+  it('the tick, then All, which leaves the list as the tick made it, then Escape: closed unasked', async () => {
+    await open(); await students(); await press($('#copyTickAll'), 'All'); await escape()
+    expect([asked(), !!$('#copyModal')]).toEqual([false, false])
+  })
   it('the tick, then one syllabus unticked by hand, then Escape: it asks', async () => {
     await open(); await students(); await one(others()[0]!); await escape()
     expect([asked(), !!$('#copyModal')]).toEqual([true, true])
