@@ -9108,6 +9108,14 @@ view. Unless it's outside the screen view then it's ok to snap into view."
   judges by the WINDOW's edges — a row that had been above the screen landed at the window's very top, hidden behind
   the app's sticky bar (found by the browser check below: Undo lifted the input and the page hid it). Where nothing is
   laid out (jsdom) the row still goes to that browser scroll, guarded.
+- **Admin → Users (D672; built 29 Dec 26).** An Undo or Redo of a man's sign-in, its name, his role, the master mark or his View or Plan names that
+  man, read from the step's own records (`state/undo-wire.ts menOf`). Pressed on another page it opens Users at his row, ringed: the landing a
+  bell line's makes (`requestAdminUsers(false, person)`), an archived man's or another squadron's heading opened for him. Until then Users
+  opened at its top with him out of sight. **Pressed on Admin itself nothing closes and nothing is let go of:** the open row, what is typed, the
+  search and the ticks stay, no ring is drawn, and the page only scrolls, only where he is drawn and wholly out of view, by the least movement,
+  stopping under the pinned rows (`ui/onscreen.ts bringManOnScreen`). A step that names nobody on the list (a request declined and put back)
+  opens Users at its top, where the requests stand. Only a step that went through points at anyone. Pins: `ui/undo-lands-on-man.test.tsx`,
+  `e2e/users-fit.spec.ts`.
 - **Already so, unaltered:** Edit Schedule's week steps sideways to the changed day only when that day is not on screen
   (`ui/highlights.ts bringDayIntoView`, 28 Sep 26); the Scheduler Board changes day only when the change is on another
   day; the Inputs calendar changes month only when the change is in another month; the Tracker's Undo moves nothing.

@@ -399,3 +399,56 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     })
   }
 }
+
+/* AN UNDO OR REDO OF A CHANGE MADE HERE BRINGS THE MAN IT CHANGED ON SCREEN (his D672; the walk of 28 Dec 26, lead 21): the last man of the list
+   given a sign-in, then Undo pressed on Edit Schedule: Users opens at his row, ringed, where it opened at its top. Pressed on Users with the list at
+   its top: another man's open row stays open, and the page only scrolls, his row whole between the pinned rows and the foot; with him in view it
+   does not move by a pixel. */
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`D672: an Undo or Redo of a sign-in brings its man on screen, from another page and on Users itself (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    const last = page.locator('#accList .acc-row').last()
+    const pid = await last.getAttribute('data-person')
+    await last.locator('.acc-tap').click()
+    await page.fill('#accGiveName', 'last.man@mail')
+    await page.click('#accGive')
+    const his = page.locator(`#accList .acc-row[data-person="${pid}"]`)
+    await expect(his.locator('.acc-sub')).toContainText('last.man@mail')
+    /* where his row stands: whole on screen, clear of what is pinned over the list */
+    const inSight = () => his.evaluate(r => {
+      const b = r.getBoundingClientRect(), pin = document.querySelector('#accTop input')!.getBoundingClientRect()
+      return b.bottom <= window.innerHeight + 1 && b.top >= pin.bottom - 1
+    })
+    const pair = (word: string) => page.locator(`.topbar button[aria-label="${word}"]`).click()
+
+    await page.evaluate(() => (window as any).go('editsched'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'editsched')
+    await pair('Undo')
+    await page.waitForFunction(() => (window as any).CURPAGE === 'admin')
+    await expect(his).toHaveClass(/acc-ring/)
+    await expect(his.locator('.acc-sub')).toContainText('no sign-in')
+    expect(await inSight(), 'from another page').toBe(true)
+
+    /* on Users itself: the list at its top, the second man's row open */
+    const open = page.locator('#accList .acc-row').nth(1)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await open.locator('.acc-tap').click()
+    await expect(page.locator('#page-admin .acc-row.od-row-on')).toHaveCount(1)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    expect(await inSight(), 'premise: out of sight').toBe(false)
+    await pair('Redo')
+    await expect(his.locator('.acc-sub')).toContainText('last.man@mail')
+    await expect.poll(inSight, { message: 'on Users itself' }).toBe(true)
+    await expect(page.locator('#page-admin .acc-row.od-row-on')).toHaveCount(1)
+    await expect(page.locator('#page-admin .acc-row.acc-ring')).toHaveCount(0)
+
+    /* and with him in view: not a pixel */
+    const y = await page.evaluate(() => window.scrollY)
+    await pair('Undo')
+    await expect(his.locator('.acc-sub')).toContainText('no sign-in')
+    await page.waitForTimeout(300)
+    expect(await page.evaluate(() => window.scrollY)).toBe(y)
+  })
+}

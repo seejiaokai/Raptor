@@ -55,6 +55,19 @@ export function rowOnScreen(el: Element | null, under?: Element | null): boolean
   return boxOnScreen(el.getBoundingClientRect(), pageTop(under), pageBottom())
 }
 
+/** A MAN'S ROW ON ADMIN → USERS, brought on screen only where all of him is out of view: by the least movement, and not at all while any
+ *  row of his shows, even in part (D672 — an Undo or Redo pressed on Admin; state/undo-wire.ts snapView). The page's own pinned rows
+ *  count as out of view: the band the page measures for them (ui/UsersJumps.tsx usePinnedTop, `--pin-band`), which its scroll stops under too.
+ *  A man the list does not draw — a search, a tick, a fold — moves nothing. */
+export function bringManOnScreen(pids: readonly string[]): void {
+  if (typeof document === 'undefined') return
+  const rows = pids.flatMap(p => [...document.querySelectorAll<HTMLElement>(`#page-admin .acc-row[data-person="${CSS.escape(p)}"]`)])
+    .filter(r => r.getBoundingClientRect().height > 0)
+  const top = pageTop() + (parseFloat(document.documentElement.style.getPropertyValue('--pin-band')) || 0), bottom = pageBottom()
+  if (rows.some(r => { const b = r.getBoundingClientRect(); return b.bottom > top && b.top < bottom })) return
+  rows[0]?.scrollIntoView?.({ block: 'nearest' })
+}
+
 /** BRING A ROW ON SCREEN, with the least movement and clear of the top bar — for a page whose scroller is the window
  *  (the Inputs list). Where nothing is laid out (jsdom; a hidden page) there is no distance to work out, so the row is
  *  handed to the browser's own nearest-edge scroll, as before — guarded, because jsdom has no `scrollIntoView` at all. */
