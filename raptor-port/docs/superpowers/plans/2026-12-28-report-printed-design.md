@@ -60,6 +60,6 @@ Nothing in A does.
 - Until he says yes to part B he sees a print only when he asks a chat for one, for no guide names it. The ten jobs count from then.
 - A check run on his PC is not read (F6): the PC's own list keeps how some checks ended, never what they found, and a run that failed can end like one that passed.
 - Not seen: his phone; a cloud chat (without `gh`, those lines read NOT CHECKED).
-- Found: `live-check.mjs` reads pull request 826's merge as "notes alone", GitHub listing none of its 28,343 files, and skips the checks and the link. `report.mjs` hands `judge` git's list.
+- Found, and mended on `main` since (pull request 1089): `live-check.mjs` read pull request 826's merge as "notes alone", GitHub listing none of its 28,343 files. `report.mjs` hands `judge` git's list all the same.
 
-Files it changes: raptor-port/scripts/report.mjs, raptor-port/scripts/report.test.mjs, raptor-port/docs/file-map.md
+Files it changes: raptor-port/scripts/report.mjs, raptor-port/scripts/report.test.mjs, raptor-port/docs/file-map.md, .github/workflows/docs-guard.yml, raptor-port/scripts/ci/docs-guard.held.yml
