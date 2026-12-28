@@ -219,6 +219,38 @@ describe('"Make an admin on 150 →": 150\'s Admin → Users, whole and at its t
     expect(landed()).toEqual(WHOLE)
   }, 30000)
 
+  /* THE SECOND TAP OF A DOUBLE TAP PRESSES NOTHING ON WHAT ARRIVES (his design lesson 51; the walk of 28 Dec 26, two walkers:
+     on a phone "+ Add a person" comes up just where the button stood, and the second tap opened its form). As a browser
+     sends a tap: down, up, then the click with its count */
+  const tap = async (el: Element, x: number, kind = 'touch') => {
+    await act(async () => {
+      const at = { bubbles: true, cancelable: true, clientX: x, clientY: 240, button: 0 }
+      const p = { ...at, pointerId: 1, pointerType: kind, isPrimary: true }
+      el.dispatchEvent(new PointerEvent('pointerdown', p))
+      el.dispatchEvent(new PointerEvent('pointerup', p))
+      el.dispatchEvent(new MouseEvent('click', { ...at, detail: 1 }))
+    })
+    await settle()
+  }
+  const adding = () => !!$('#accAddCs')
+  for (const from of ['142', '150'] as const) it(`tapped twice, ${from} in view: 150's Users whole, and nothing on it pressed; a tap elsewhere, or later, is his own`, async () => {
+    await app('saber'); if (from === '150') await topPick(u150)
+    await goAdmin('Squadrons'); at(900)
+    await tap(link()!, 290)
+    expect(landed(), 'the first tap').toEqual(WHOLE)
+    await tap($('#accAddOpen')!, 292)
+    expect(adding(), 'the second tap').toBe(false)
+    await new Promise(r => setTimeout(r, 650))
+    await tap($('#accAddOpen')!, 292)
+    expect(adding(), 'a later tap at that very place').toBe(true)
+  })
+  it('…and a quick press on another place of the page that came is his own', async () => {
+    await app('saber'); await goAdmin('Squadrons')
+    await tap(link()!, 290)
+    await tap($('#accAddOpen')!, 90)
+    expect(adding()).toBe(true)
+  })
+
   /* THE PRESS JUDGED: at the press, by the pick after every wait, and as it lands. Kestrel, made a master admin too, takes
      Saber's mark off with nothing redrawn, and leaves him View of 150: he may still pick it, so only the button's own
      judgement stops him */

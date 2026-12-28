@@ -32,6 +32,7 @@ const ASK_CORNER = { position: 'absolute', right: 8, top: 39, width: 44, height:
 const AT_CORNER = { position: 'relative' } as const
 const Corner = () => <span data-ask-corner="" aria-hidden="true" style={ASK_CORNER} />
 import { useEscRow } from './sheetfocus'
+import { eatAnswerTwin } from './AskCard'
 import { notify } from '../state/store'
 import { pickSquadron } from '../state/pick'
 import { isAdmin, me } from '../state/perms'
@@ -67,7 +68,10 @@ const mayMakeOn = (u: string): boolean => actorIsMaster() && isAdmin() && !!unit
 function makeAdminOn(u: string): void {
   if (!mayMakeOn(u)) { notify(); return }
   const who = me()
-  const landed = () => { if (UNIT === u && me() === who && mayMakeOn(u)) openAdminUsers({ whole: true }) }
+  /* THE SECOND TAP OF A DOUBLE TAP PRESSES NOTHING ON WHAT ARRIVES (his design lesson 51): on a phone "+ Add a person" comes up
+     just where this button stood, and the second tap opened its form (the walk of 28 Dec 26). The app's one eater, its time
+     run from when he can see the page; nothing on that page stood here before, so nothing is spared */
+  const landed = () => { if (UNIT === u && me() === who && mayMakeOn(u)) openAdminUsers({ whole: true }, () => eatAnswerTwin(() => false)) }
   const r = pickSquadron(u, { still: () => me() === who && mayMakeOn(u), gone: () => notify() })
   if (r) void r.then(landed)
   else landed()

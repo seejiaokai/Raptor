@@ -21,16 +21,16 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/plan-not-last-admin-632 -->
-### CHAT 643 (after 632, 633, 637 and 639): A SQUADRON'S FIRST ADMIN OF ITS OWN (C10, his D4720) — written 28 Dec 26, 22:15 — verify before use
-- **Now: built; walked; the first of its finds fixed; the code not yet read.** On `claude/plan-not-last-admin-632`, pull request 1099 (a draft: each push gets the quick check), worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f. Port 4600 is reserved by chat 643 (`gatelock.mjs port --release 4600` when done).
+### CHAT 643 (after 632, 633, 637 and 639): A SQUADRON'S FIRST ADMIN OF ITS OWN (C10, his D4720) — written 28 Dec 26, 22:35 — verify before use
+- **Now: built; walked; finds 2 and 3 fixed and re-walked; find 1 to be drawn for him; the code not yet read.** On `claude/plan-not-last-admin-632`, pull request 1099 (a draft: each push gets the quick check), worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f. Port 4600 is reserved by chat 643 (`gatelock.mjs port --release 4600` when done).
 - **Settled:** D4720; the plan `raptor-port/docs/superpowers/plans/2026-12-28-admin-for-150.md` (cleared, slip `V-1d5e6893`); the words and pictures: the drawing brief's "Version 2" and `raptor-port/docs/mock/2026-12-28-no-admin-v2/img/`.
 - **The evidence sheet:** `raptor-port/docs/handpass/2026-12-28-admin-for-150.md`: the walk's results and its five finds stand there now, each reproduced on his PC. All ten walkers finished, all their scenarios done; three lines failed.
 - **Next, in order:**
   1. **The leads are held against the records** (`D:/raptor-work/643/leads.md`): the new, older ones are filed as [FIRST-ADMIN-WALK-LEADS]; finds 4 and 5 were filed already ([LAST-ADMIN-GUARD], [MSQ-LATER-LIST] D17). Two questions for him come out of it: should a master admin's bell light for a request to join a squadron with no admin of its own, though that squadron is off under Show (D2198, D2200); should a posting moved to today by a slip, then undone, give back the Plan it ended (D2311)?
-  2. **Find 3, the double tap** on "Make an admin on 150 →" (phone): settle the cure with what the app already does against a second tap (the Leave War's guard is chat 642's: do not touch it), a failing test first.
+  2. (Finds 2 and 3 are done.) If the last push's quick check on GitHub is red, mend it first.
   3. **Find 1, the Delete question over the amber line:** draw it for him (the question's card carrying the amber sentence; phone and desktop), with the "To put to him" list below, on one page; a different fresh Opus clears it first.
   4. Tell chat 642 that a walker saw the grid come up without some people on the phone engine after VIEW was set to JAN - DEC 27 (`D:/raptor-work/639/walks/2026-12-28-admin-for-150-c/report.md`, Lead D).
-  5. Re-walk what the fixes touched: the host's own short look (`D:/raptor-work/643/look/repro1.mjs`, `repro2.mjs`; how to run them: their first lines and `lib.mjs`).
+  5. After find 1's build, the host's own short look again (`D:/raptor-work/643/look/repro2.mjs`; how to run it: `WALK_PORT` and the `--import` of `scripts/pc-browser.mjs`, in its folder's `lib.mjs`).
   6. Then the code read: two Astra, one Opus with the security read, blind (`raptor-port/docs/how-we-work-when-needed.md` §Readers and checks); hold the work against `V-1d5e6893`. `D:/raptor-work/637/prep.sh <commit> <folder>` makes a clean copy.
   7. The People & accounts and Leave War pages' marks "not built" on D4720's lines go (lines 177 and 214 of the first; a fresh Opus reads them); the test titles and comments the roll-call lists as telling the old story; the ledger row (`raptor-port/docs/walk-ledger.md`); the walk's order files leave the branch; [UNDO-SMALL-ONES]' "+ New squadron … First admin" is done by find 2's fix; C10 in `OUTSTANDING.md` [MSQ-LATER-LIST] closed at the merge.
   8. `main` brought in, the pull request made ready, the full check green, its preview link and his look; nothing to `main` without his "merge live".
