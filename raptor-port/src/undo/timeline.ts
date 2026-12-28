@@ -49,8 +49,8 @@ export interface UndoHooks {
   loadContext?(ctx: RecordCtx, entry: UndoEntry): void
   /* A landing that drops open work waits for the restore's final check and lands on success only. */
   snapView?(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
-  /* pop the undo/redo bubble (§8.2). */
-  showBubble?(text: string): void
+  /* pop the undo/redo bubble (§8.2) — with the step just taken, and which way, for a consumer whose words need more of it. */
+  showBubble?(text: string, entry?: UndoEntry, dir?: 'undo' | 'redo'): void
   /* B1 — carry a seen mark (`type`, its change `seen`) onto an image of the same record an older step will restore:
      return the image with the seen state on, or the same object when nothing changes (carrySeen) */
   seenOverlay?(type: string, seen: Change, image: unknown): unknown
@@ -1382,7 +1382,7 @@ function press(dir: Dir, onlyStep?: number): UndoResult {
   entry.beside = hooks.beside?.(entry.forward)
   landing?.land()
   bumpUndo()
-  if (hooks.showBubble) hooks.showBubble(bubbleText(entry, dir) + (passedInelig ? ` — the later ${notUndoneWhat(passedInelig)} stays; it isn’t undone here.` : ''))
+  if (hooks.showBubble) hooks.showBubble(bubbleText(entry, dir) + (passedInelig ? ` — the later ${notUndoneWhat(passedInelig)} stays; it isn’t undone here.` : ''), entry, dir)
   return { ok: true, entry }
 }
 

@@ -308,9 +308,9 @@ tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone fo
   for its Plan holder, none for anybody else. An own admin whose sign-in is suspended ends it; it comes back should the squadron ever again have none.
 - **The note after a save that leaves only a master admin able to plan a squadron (his D4720; `state/planlost.ts`):** the receipt, a full stop, "Only a master
   admin can plan 150 now." and how it gets an admin, by who reads it; one amber note, once a press has settled, a waiting posting it let run
-  included. Every write of Admin → Users, and Undo and Redo. None where the Plan holder is made a master admin, at the Undo of "+ New squadron", at the app's own posting
+  included. Every write of Admin → Users, and Undo and Redo: also an Undo that leaves such a Plan ended (a man made a member by an admin who may not give Plan of 150: the role is back alone, D2626). None where the Plan holder is made a master admin, at the Undo of "+ New squadron", at the app's own posting
   run with nobody pressing, nor at the Leave War's own presses.
-Pinned by `ui/msq-squadrons-panel.test.tsx`, `ui/no-own-admin.test.tsx` and `state/planlost.test.ts`; the doors by `state/units-place.test.ts`.
+Pinned by `ui/msq-squadrons-panel.test.tsx`, `ui/no-own-admin.test.tsx`, `ui/planlost-undo.test.tsx` and `state/planlost.test.ts`; the doors by `state/units-place.test.ts`.
 
 **Request access asks the squadron** (§5 item 1 — D2094, D2111; the drawing b1-5): "Squadron" is the card's first choice
 (`#accSqn`, the CAT choice's look), the squadrons by number, the first picked to start as drawn; the request is sent with

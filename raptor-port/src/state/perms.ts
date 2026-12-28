@@ -3538,7 +3538,7 @@ function unitRowViolation(env: CommitEnvelope): string | null {
          takes his Plan in the same command (accounts.ts updateAccount), as only an admin holds Plan — a removal that passes
          whoever makes it, where the same command makes that account, the same man kept, no admin; section 8 judges who may
          change the account itself (an admin of his own squadron, at home or by Plan, or a master admin), the last-admin
-         lock the squadron he held it of (D2247) */
+         lock his own squadron alone, never one he only held Plan of (D4720) */
       if (id.startsWith(GRANT_PFX) && b && n == null && b.level === 'admin' && accountMadeMember(env, String(b.account))) continue
       /* ARCHIVED, HIS VIEW AND PLAN END (his D2311 — batch 1's second half, plan §4 item 8, R-O1, R-A4): Archive, or an
          Overseas Sqn posting run at once, drops every right his sign-in holds in the same command (accounts.ts

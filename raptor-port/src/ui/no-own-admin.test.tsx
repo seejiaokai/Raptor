@@ -108,7 +108,8 @@ describe('the line at the top of its Admin → Users', () => {
   })
   it('nobody else: a plain admin; one who holds only View of 150 and has it picked — the page is still 142\'s; the member view', async () => {
     /* (by pressed controls a control only: opening Admin brings his own squadron back into view, so the words are asked of
-       their own function too, with 150 in view) */
+       their own function too, with 150 in view. It holds what he reads, not which squadron it was asked of: a View of
+       150 lets him neither give its Plan nor plan it, so either squadron leaves him without a line) */
     ok(setGrant(ACCT.hunter, u150, 'view', PID.hunter))
     await app('hunter'); await topPick(u150)
     expect([UNIT, noAdminLine()]).toEqual([u150, null])

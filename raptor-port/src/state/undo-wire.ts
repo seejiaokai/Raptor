@@ -67,7 +67,7 @@ import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, HOME_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
 import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, isSqInpLine, NOTICES, type Notice } from './notices'
 import { tellMovesFirst, linesMoved } from './acctlines'
-import { plansNow, planLost, planLostWords, type PlansWas } from './planlost'
+import { plansNow, planLost, planLostWords, planNotBack, type PlansWas } from './planlost'
 import { UNIT } from '../engine/unitview'
 import { split, localOf, qualify } from '../storage/unitid'
 import { storedPlan } from './plan-foreign'
@@ -1113,6 +1113,11 @@ const holderNow = (acc: string, list: readonly any[]) => {
   const a = list.find(x => x && x.id === acc)
   return a ? { id: acc, pid: String(a.pid), pidFrom: a.pidFrom } : null
 }
+/* the Plans a restore's full images put back, those the leave-outs dropped among them (for the note: planlost.ts planNotBack) */
+const plansIn = (changes: readonly Change[]): { unit: string; account: string }[] => changes.flatMap(c => {
+  const n = isGrantRow(c) && c.op !== 'delete' ? c.after as { level?: unknown; unit?: unknown; account?: unknown } | null : null
+  return n && n.level === 'admin' ? [{ unit: String(n.unit), account: String(n.account) }] : []
+})
 /* R3 (b): a grant row that is a Plan holding on either side — before the restore (the rows as they stand) or after it —
    where the presser may not give that squadron's Plan, refuses the step whole. Not asked of: a row the guardrails leave
    out for another reason (a move since, a re-link — restoreLeavesOut asked as though he might); the make-member pair,
@@ -1208,7 +1213,8 @@ function moveBegun(changes: readonly Change[]): boolean {
    added waits for the note. Kept for one Undo or Redo (its mark), each sentence once; and added only while that note is the
    one showing, never over a later one.
    IT ALSO SAYS WHERE THE STEP LEFT A SQUADRON NOBODY BUT A MASTER ADMIN CAN PLAN (his D4720 — state/planlost.ts), and is then
-   amber, whichever of the two raises it: `lost` — such squadrons, read against who could plan each when the press was made
+   amber, whichever of the two raises it; and so where the step had ended its last Plan and that Plan does not come back
+   with the rest (planNotBack: "Undid: Ranger’s role. Only a master admin can plan 150 now. …"). `lost` — such squadrons, read against who could plan each when the press was made
    (PRESS_PLANS, taken by `tellFirst` before every press and spent by the note, so a press refused leaves nothing to a later one). */
 let PRESS_PLANS: PlansWas | null = null
 let NOTE = { mark: -1, head: '', says: new Set<string>(), kind: '' }
@@ -1250,7 +1256,11 @@ export function installGlobalUndo(): void {
   setUndoHooks({
     loadContext,
     snapView,
-    showBubble: text => { const was = PRESS_PLANS; PRESS_PLANS = null; sayUndone(text, was ? planLost(was) : []) },
+    showBubble: (text, entry, dir) => {
+      const was = PRESS_PLANS; PRESS_PLANS = null
+      const lost = was ? planLost(was) : [], left = entry && dir ? planNotBack(plansIn(restoreOf(entry, dir))) : []
+      sayUndone(text, [...new Set([...lost, ...left])])
+    },
     /* the change history's line for an undo or a redo, on every day it touched ([DRAFT-PENDING], Astra DP-04) */
     reversed: (entry, dir, restore) => {
       logReversed(entry as any, dir)
