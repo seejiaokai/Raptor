@@ -99,6 +99,17 @@ Holidays form's dates, Save and window were measured at 251 presses by the secon
 | p, q | OLDER, small: "Save and add another" pressed twice quickly answers "Pick its day …" in red though it saved, once; a holiday saved in another year than the list shows closes the form with no word; a second quick press on "Create the 2028 leave period" opens a day's window behind | filed, [EVENT-WINDOW-LEADS] (16) to (18) |
 | p, q | Not faults: a name alone typed in the event window closes unasked (one box, D3613); a holiday taken off a published day leaves its OIL until it is published again, which the day itself says (D2004); the same day made a holiday twice changes no OIL | none |
 
+**The short re-walk of the reads' cures (chat 639)** (`0fec4dec7a`, two fresh Opus in Claude's cloud at once, blind to each other, thinking high, 29 Dec 26, 01:18 to 01:38): **8 of 8 scenarios and two rounds of their own, SIGNED OFF by the first walker.** 906 pictures, no error in
+the page. Scenarios: `parts/2026-12-29-holiday-warning-scenarios-639.md`; reports: `parts/2026-12-29-holiday-warning-walk-639-r.md`, `-t.md`; pictures `D:/raptor-work/639/walks/2026-12-29-holiday-warning-r/`, `-t/`; the deciding ones opened by the host. "Saved: …" stood and went with
+the very holiday it names through every Undo, Redo, delete, rename and move; On grid's suggested word rubbed out ends a wait and never springs back; on its side the red line stands first and whole; the event window named the very days Save wrote, five shapes at two sizes. The one line
+changed after it (`ad7a888e28`, a list looked up as a set, the same days) is held by the 47 tests of `eventsheet-outofdate.test.tsx`.
+
+| Found by | What | Disposition |
+|---|---|---|
+| t, twice, two browsers (its own round) | **Phone held on its side, the event window:** "A range" keeps Save in place and pushes the green words up behind the heading; a second published day is then named out of sight and saved with nothing to say so. The live app says nothing in this window at all | told to him with its pictures, not patched: the drawn job [EVENT-WINDOW-SAVE-FOOT], Q4 A (the words always just above Save), is its cure; filed there |
+| r | On its side, the messages swiped to their end and Save pressed again: the red line stays swiped away, so the press seems to do nothing | goes with his Q1; filed, [EVENT-WINDOW-LEADS] (23) |
+| r, t | OLDER, small: a refusal blaming the Leave War for one's own Undo; the passing note over Save on an upright phone after Undo or Redo; three met again, (16) to (18); "Undid: the war's dates or name" for a moved holiday (filed before) | filed, [EVENT-WINDOW-LEADS] (20), (21) |
+
 **Turned, for D4503:** the words (D4740 for D4215); the room under the form's calendar (D4741); the event window's room when silent (D4742); the refusal's sentence where the dates make two parts (D4741).
 
 ## 7. The drawing beside the build
@@ -138,8 +149,11 @@ Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other a
 - The older fault of an Off day under the name PH, in the cloud (J3): none of four roads reached it there; the builder and the host's reading of the code did.
 - "Move…", a holiday sheet imported and a preset's kind changed: they say nothing beforehand by design, asked as Q2.
 - With "This day" the presets rise 40 px on a phone (25 on a desktop) as the line comes: a second tap there met nothing (J5, K own path 3), so nothing was changed.
+- **His answers' round (chat 639):** the arrows with the event window open on a desktop (its shade covers them); a swipe in the phone engine (done with a finger in Chrome); a real iPhone and its keyboard; the phone turned with a holiday waiting, a known fault that waits for him (§8).
 
 ## 10. Gates
 - **Tests of the change:** `eventsheet-outofdate.test.tsx` 37, `holidayspanel.test.tsx` 59, `holidays-by-place.test.ts` 8, `holidays.test.ts` 47: green on his PC. **Breaks tried by hand:** nine lines of the two forms, one at a time; two slipped through at first and got a real test; all nine then turned a test red.
 - **Pull request 1092's full runs:** 52195070589 on `ddf114eb03`, 52203349339 on `cfa86aa32c`, 52210463956 on `8689ab6063`: each ALL GREEN. Run 52214980906 on `2bb2a3a693`, with `main` brought in: ALL GREEN, 30 passed (read 12:29).
 - **The last cures** (§8, round 3), `main` brought in: the event window's file 45 tests, the form's new one 11, `holidays.test.ts` 48, their neighbours green on his PC, build and changed-code check clean. Their full run on GitHub is read before his look is asked for, and nothing goes live unless it is green.
+- **His answers' round (chat 639):** GitHub, the unit files the change touches: 439 tests in 16 files, then 438 after the design; the browser checks of the form and the event window 7 passed; the new tests seen to fail before the fix (5, 3 and 2) and with their line broken (4 of 4). Quick check on
+  `4f140900a2`: green (29 Dec, 01:40); the one on `0fec4dec7a` had stopped on the code check alone, cured in `ad7a888e28`. The full run on the last commit is read before his look is asked for.
