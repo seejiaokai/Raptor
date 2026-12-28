@@ -36,7 +36,7 @@ import { noSansFrom, outcomeLine, outcomeOffered } from './outcomewords'
 import '../../ui/postout.css'
 import {
   grantOilDays, MAX_GIVEN_BY, MAX_REASON, awardsIn, clearCells, clearCommandOf, decidableIn, deletableIn,
-  fileStraight, movableCells, placeApproved, postingBlocked, setBidStates, setCells, type WarPressType,
+  fileStraight, movableCells, placeApproved, postingBlocked, postingEndsPlan, setBidStates, setCells, type WarPressType,
 } from '../state/store'
 import { ApproveSwitch, MoreButton, useApproveMemory } from './BidBits'
 import { compactSpan } from './bidhelpers'
@@ -202,6 +202,8 @@ export function SelectSheet({
      choice, as an existing posting's own window does: it is what stands on him, not a choice withdrawn (D4439) */
   const poNoSans = noSansFrom(getState().people.find(x => x.id === sel.people[0]), poDate, poChoice.savedHere)
   const poOutcome = outcomeOffered(poChoice.picked, poNoSans)
+  /* the amber line above "Post out": why it would wait, else what it would leave nobody to plan (his D4720) */
+  const poAmber = poOpen ? postingBlocked(sel.people[0]!, poOutcome) || postingEndsPlan(sel.people[0]!, poOutcome, poDate) : null
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
   const poBtn = useRef<HTMLButtonElement>(null)
@@ -885,7 +887,7 @@ export function SelectSheet({
           {poOutcome !== 'none' && outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0]))) && (
             <PostLine testid="sel-po-line">{outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0])))}</PostLine>
           )}
-          {postingBlocked(sel.people[0], poOutcome) && <PostWarn testid="sel-po-blocked">{postingBlocked(sel.people[0], poOutcome)}</PostWarn>}
+          {poAmber && <PostWarn testid="sel-po-blocked">{poAmber}</PostWarn>}
           {blockedRow('post')}
           <div className="po-foot">
             {/* a Delete asks twice (D287 (3)), its second ask a card hanging from this button (owner D1628); the app's blue

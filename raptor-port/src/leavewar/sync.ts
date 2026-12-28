@@ -23,7 +23,7 @@ import { inputOnDay, goesOnProg, inputLines, DATES, baseYear, dateOrd, inpId, in
 import { dayEngaged, personBusy } from '../engine/avail'
 import { inputProtected, protectedDates } from '../engine/quarantine'
 import { shortDate } from './ui/dates'
-import { mayManageRoster, viewerId, me, mayEditInput, setLwDayOpenProbe, setLwBalanceProbe, setLwUnitProbe, setLwPostingProbe, setPostingFailedProbe, setFollowUpsProbe, setWarLinesOwed, setHolidayLinesOwed, pageUnit } from '../state/perms'
+import { mayManageRoster, viewerId, me, mayEditInput, setLwDayOpenProbe, setLwBalanceProbe, setLwUnitProbe, setLwPostingProbe, setPostingFailedProbe, setFollowUpsProbe, setWarLinesOwed, setHolidayLinesOwed, pageUnit, inSquadronOrder } from '../state/perms'
 import { openWinFor } from '../state/cutoff'
 import { rosterOf, setWithUs, homeUnitOf, unitPeople } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
@@ -156,6 +156,8 @@ import {
   windowFor,
   setAccountLookup,
   setPostingBlockLookup,
+  setPostingPlanLookup,
+  postingSame,
   setPostingLockLookup,
   setQualCatalog,
   setViewer,
@@ -174,7 +176,7 @@ import {
   postOutIsSaved,
   revertUnsavedPostOuts,
 } from './state/store'
-import { units as unitList, homeOn, todayIso, unitRows } from '../state/units'
+import { units as unitList, homeOn, todayIso, unitRows, fallbackHome } from '../state/units'
 import { foreignWar, setForeignDoor, readForeign, type ForeignWar } from './state/foreign'
 import type { StorageBackend } from './state/storage'
 import { HOOKS } from '../engine/hooks'
@@ -187,11 +189,13 @@ import { markBack, clearBack, CURPAGE } from '../state/view'
 /* every page change by a press goes through the page door (step K6 — the guard rail's plan §4.5, R5 (b)) */
 import { setPage, ownPageRefused, type PageOpts } from '../state/store'
 import { askNewWar } from './ui/warask'
+import { plansEndedBy, type AheadPosting } from '../state/planahead'
+import { planLostEnding, planLostNums } from '../state/planlost'
 import { applyDelete, deleteCutoff, effectiveToday, stashPreflight } from '../state/person-delete'
 import { peopleStore, settingsStore, finishPeopleWrite, revertUnsavedPeople } from '../state/people-settings-commit'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist, commitInputs, SCHED_TYPES } from '../state/sched-commit'
 import { sansUnfiledLines, sansLineBack, sansTakeBack, sansPostedFrom, sansBackCovered, sansBackOwed, sansUntickOwed, wireSansBackBefore, sansUndoToldNow, sansRetractUndoTold, type SansBackOwed } from './sansunfiled'
-import { noticeHoliday, noticeWar, noticePosting, noticePostingBack, noticeSansBack, setHolidayLeft, setHolidaySpan, setDerivedNotices, isWarNotice, noticeAboutHim, noticeLeftBell, warLineName, NOTICES, noticeAccount, noticePlanLine, noticePostingFailed, poFailedLineId, type Notice, type NoticePart, type PoOutcome } from '../state/notices'
+import { noticeHoliday, noticeWar, noticePosting, noticePostingBack, noticeSansBack, setHolidayLeft, setHolidaySpan, setDerivedNotices, isWarNotice, noticeAboutHim, noticeLeftBell, warLineName, NOTICES, noticeAccount, noticePlanLine, noticePostingFailed, poFailedLineId, noticeDay, type Notice, type NoticePart, type PoOutcome } from '../state/notices'
 import { askLw, askRing, dropBalWords, setApprMode, setBalancesUp } from './ui/lwnav'
 import { askWarSwitch } from './ui/sheetask'
 import { ringCell } from './ui/cellring'
@@ -3235,6 +3239,45 @@ export function poHeldReason(id: string, outcome: PostOutcome, poDate: string = 
   if (outcome === 'delete') return deleteBlocked(id) || stashPreflight(id, deleteCutoff(poDate))
   return null
 }
+/* WHAT A POSTING WOULD LEAVE NOBODY TO PLAN — the posting sheets' line before Post out (his D4720; state/planahead.ts works out
+   the days, this gathers what it reads and says it). It only foretells: the passes below do not ask it, and it never holds
+   "Post out" back. */
+/* the postings that would end a sign-in that counts — an admin's, by Overseas Sqn or Delete */
+const endsSignIn = (id: string, outcome: PostOutcome | undefined): outcome is 'overseas' | 'delete' =>
+  (outcome === 'overseas' || outcome === 'delete') && isAdminAccount(accountOfPid(id))
+/* …one that waits for another reason than the last-admin rule (a master admin's Delete, a week that cannot be read) counts as
+   staying: nobody can say when it will run */
+const waitsOtherwise = (id: string, outcome: PostOutcome, poDate: string): boolean =>
+  outcome === 'delete' && !!(masterDeleteProblem(id) || stashPreflight(id, deleteCutoff(poDate)))
+/* every squadron's saved postings not yet run, in the passes' own order: the war loaded, then each other's stored war */
+function postingsAhead(): AheadPosting[] {
+  const here = worldUnit()
+  const wars: Array<string | null> = WORLD_DOOR ? [here, ...unitList().map(u => u.id).filter(u => u !== here)] : [null]
+  return wars.flatMap(unit => Object.entries(unit ? postingsOf(unit) : getState().postOuts).flatMap(([pid, rec]) => {
+    const outcome = outcomeOf(rec)
+    if (rec.gone || rec.to === null || !endsSignIn(pid, outcome)) return []
+    const date = addDays(rec.to, 1)
+    /* (one the app has given up this session has failed for another reason too — postingFailedNow) */
+    const stays = rec.poDone === date || waitsOtherwise(pid, outcome, date)
+      || poRefused({ id: pid, poDate: date, outcome, key: `${pid}@${date}:${outcome}` }, unit ?? here)
+    return stays ? [] : [{ pid, date, unit }]
+  }))
+}
+export function postingPlanNote(id: string, outcome: PostOutcome, poDate: string): string | null {
+  if (!poDate || !endsSignIn(id, outcome) || waitsOtherwise(id, outcome, poDate)) return null
+  /* never of a posting that cannot be saved: his own Delete, a day before he posted in */
+  if (!postingSame(id, 'out', poDate, outcome) && (postOutProblem(id, outcome) || postingProblem(id, 'out', poDate))) return null
+  const today = effectiveToday()
+  const world = { rows: unitRows(), accounts: ACCOUNTS_LIST, person: rosterBody, today, fallback: fallbackHome() }
+  const ends = plansEndedBy(world, postingsAhead(), { pid: id, date: poDate, unit: WORLD_DOOR ? worldUnit() : null })
+  if (!ends.length) return null
+  /* a sentence a day, each naming every squadron lost on it, and one ending */
+  const said = [...new Set(ends.map(e => e.date))].map(d => {
+    const nums = planLostNums(inSquadronOrder(ends.filter(e => e.date === d).map(e => e.unit)))
+    return `From ${d <= today ? 'today' : noticeDay(d)}, only a master admin can plan ${nums}.`
+  })
+  return `${said.join(' ')} ${planLostEnding(ends.map(e => e.unit))}`
+}
 /* HIS POSTING RECORD (read by the tag and the reader below): the RECORD's dates first — Show SANS lays no window on the
    displayed row of a man whose SANS posting has run. HIS OWN SQUADRON'S POSTING (the fix read of the reshape — fable-3
    F6; A6's neighbour, as `postingHeldNote` below): the war loaded's where he is its squadron's today, else his home's
@@ -4785,6 +4828,7 @@ export function wireLeaveWarSync(): void {
      the seam (the war never reads Raptor's accounts itself) */
   setAccountLookup(id => !!accountOfPid(id))
   setPostingBlockLookup((id, outcome) => adminArchived(id) || poHeldReason(id, outcome))
+  setPostingPlanLookup(postingPlanNote)
   /* [ONE-DOOR]: an Admin-archived man's posting dates are read-only on the war — both writers ask (Fable 4.2 / 4.3) */
   setPostingLockLookup(adminArchived)
   /* D308 ([ONE-DOOR]): a new person's post-in date, written inside the add's own command */

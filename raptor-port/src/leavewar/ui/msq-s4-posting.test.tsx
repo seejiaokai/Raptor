@@ -4,11 +4,13 @@
    What the sheet DOES is unchanged (every posting rule: D309, D310, D2087, D2634, D1626–D1628, D294, D306, D1709, D328,
    D332) — these tests hold the new look and order and pin that the posting calls are the same; the rules themselves are
    pinned by po.test, pi.test, postout-date-delete.test and leavewar/postout-*.test, kept green.
-   Three squadrons (D2630): its own world, msq-s4-world.ts — 150 and its one admin Mako made through the real doors. */
+   Three squadrons (D2630): its own world, msq-s4-world.ts — 150, and Mako who holds Plan of it, made through the real doors. */
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { pickDate } from '../../ui/datecal-testkit'
 import { getState } from '../state/store'
+import { memoryBackend } from '../state/storage'
+import { setWarWorldDoor } from '../sync'
 import { Matrix } from './Matrix'
 import { SelectSheet } from './SelectSheet'
 import { more } from './more-testkit'
@@ -68,14 +70,35 @@ describe('PT2 — the order: the choices, then "PO from", then the line, then th
     expect(chipWords(s)).toEqual(['Overseas Sqn', 'Delete'])
     expect((s.querySelector('.po-chips') as HTMLElement).style.getPropertyValue('--po-n')).toBe('2')
   })
-  it('a refusal\'s reason stands under the button; the last admin\'s line between the line and the button (as drawn)', () => {
+  /* CHANGED 28 Dec 26 by his D4720 (his ruling — ask him before changing): this was read off Mako, who only holds Plan of 150
+     and so is no last admin any more. Kestrel is one: 149's only admin of its own */
+  const amberPlace = (s: HTMLElement) => {
+    const blocked = screen.getByTestId('po-blocked')
+    expect(before(screen.getByTestId('po-line'), blocked) && before(blocked, screen.getByTestId('po-confirm'))).toBe(true)
+    expect(s.contains(blocked)).toBe(true)
+    return blocked.textContent
+  }
+  it('the last admin\'s line between the line and the button (as drawn); "Post out" works, and saves the posting to wait', () => {
+    const b149 = memoryBackend()
+    setWarWorldDoor(() => ({ backend: b149 }))   // 149's own war, which his sign-in brings up
+    signInAs('kestrel')
+    render(<Matrix />)
+    const s = openPostOut(PID.kestrel)
+    expect(amberPlace(s)).toBe('Kestrel is 149\'s last admin. The posting waits until 149 has another admin.')
+    const go = screen.getByTestId('po-confirm') as HTMLButtonElement
+    expect(go.disabled).toBe(false)
+    fireEvent.click(go)
+    expect(getState().postOuts[PID.kestrel]).toMatchObject({ to: '2026-12-13', poOutcome: 'overseas' })
+  })
+  it('…and in the same place, what the posting leaves nobody to plan (D4720): Mako, the only one who holds Plan of 150', () => {
     signInAs('saber')
     render(<Matrix />)
     const s = openPostOut(ids.mako)
-    const blocked = screen.queryByTestId('po-blocked')
-    expect(blocked, 'Mako is 150\'s only admin: the app\'s own line').toBeTruthy()
-    expect(before(screen.getByTestId('po-line'), blocked!) && before(blocked!, screen.getByTestId('po-confirm'))).toBe(true)
-    expect(s.contains(blocked!)).toBe(true)
+    expect(amberPlace(s)).toBe('From Mon 14 Dec, only a master admin can plan 150. Make an admin of 150 on its Admin → Users.')
+    const go = screen.getByTestId('po-confirm') as HTMLButtonElement
+    expect(go.disabled).toBe(false)
+    fireEvent.click(go)
+    expect(getState().postOuts[ids.mako]).toMatchObject({ to: '2026-12-13', poOutcome: 'overseas' })
   })
 })
 
