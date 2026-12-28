@@ -5,7 +5,7 @@
  * Run alone: node --test raptor-port/scripts/pages-publish.test.mjs */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs'
 import { delimiter, join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -384,15 +384,36 @@ test('a publish that must still be proved asks before every try, one after a ref
     assert.equal(w.read('index.html'), 'EARLY'); assert.equal(w.read('pr/7/index.html'), 'PR 7')
   } finally { w.done() }
 })
+/* The command's surroundings in these tests: a `gh` of their own that is never signed in and refuses every question, no other one in reach, and
+   none of this machine's keys to GitHub. On Windows a `gh` that is no program cannot be run, which is the same refusal; so every folder that
+   holds the real one is left out of the search there */
+function alone(w, over = {}) {
+  const bin = w.build('gh-of-its-own', { gh: '#!/bin/sh\necho "asked: $*" >> "$(dirname "$0")/asked.txt"\necho "a stand-in: nobody is asked" >&2\nexit 1\n' })
+  chmodSync(join(bin, 'gh'), 0o755)
+  const env = { ...process.env }, path = Object.entries(env).find(([k]) => k.toUpperCase() === 'PATH')?.[1] ?? ''
+  for (const k of Object.keys(env)) if (k.toUpperCase() === 'PATH' || /^(GH|GITHUB)_/i.test(k)) delete env[k]
+  const others = path.split(delimiter).filter(d => d && !(process.platform === 'win32' && ['gh.exe', 'gh.com', 'gh.cmd', 'gh.bat'].some(f => existsSync(join(d, f)))))
+  return { ...env, PATH: [bin, ...others].join(delimiter), GH_CONFIG_DIR: bin, SHA: '', UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...over }
+}
+test('the refusals below never reach this machine\'s own gh, nor its keys', () => {
+  const w = world()
+  try {
+    const env = alone(w), r = spawnSync('gh', ['--version'], { encoding: 'utf8', env })
+    assert.notEqual(r.status, 0, 'the machine\'s own gh answered: ' + r.stdout); assert.ok(r.error?.code === 'ENOENT' || /a stand-in/.test(r.stderr))
+    assert.deepEqual(Object.keys(env).filter(k => /TOKEN/i.test(k) && /^(GH|GITHUB)_/i.test(k)), [])
+  } finally { w.done() }
+})
 test('--early: where GitHub cannot be asked nothing is published and the step does not fail; it is for the main link alone', () => {
   const w = world()
   try {
     publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep })
     const dist = w.build('early', { 'index.html': 'EARLY' }), me = fileURLToPath(new URL('./pages-publish.mjs', import.meta.url))
-    const go = (...a) => spawnSync(process.execPath, [me, '--dist', dist, '--remote', w.remote, ...a], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, SHA: 'd'.repeat(40), UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '' } })
+    const env = alone(w, { SHA: 'd'.repeat(40) }), go = (...a) => spawnSync(process.execPath, [me, '--dist', dist, '--remote', w.remote, ...a], { encoding: 'utf8', timeout: 60_000, env })
     const r = go('--slot', 'main', '--early')
     assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\[pages-publish\] main link: nothing published/); assert.doesNotMatch(r.stdout, /published the root/)
     assert.equal(w.read('index.html'), 'MAIN')
+    // the question went to the stand-in, where one can be run at all
+    if (process.platform !== 'win32') assert.match(readFileSync(join(env.GH_CONFIG_DIR, 'asked.txt'), 'utf8'), /asked: api repos\/o\/r\//)
     assert.notEqual(go('--slot', 'pr-3', '--early').status, 0); assert.ok(!w.files().some(f => f.startsWith('pr/')))
     assert.equal(go('--slot', 'main').status, 0); assert.equal(w.read('index.html'), 'EARLY')
   } finally { w.done() }
@@ -411,7 +432,7 @@ const A = 'a'.repeat(40), B = 'b'.repeat(40), RECORD = 'main-link.json', words =
 const bytes = (w, f = RECORD) => execFileSync('git', ['--git-dir', w.remote, 'show', BRANCH + ':' + f], { encoding: 'utf8' })
 const main = (w, dist, sha, by, more = {}) => publish({ remote: w.remote, slot: 'main', dist, sleep: noSleep, record: { sha, by }, ...more })
 /* the command as the step runs it */
-const cli = (w, dist, env, ...a) => spawnSync(process.execPath, [fileURLToPath(new URL('./pages-publish.mjs', import.meta.url)), '--dist', dist, '--remote', w.remote, ...a], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, SHA: '', UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...env } })
+const cli = (w, dist, env, ...a) => spawnSync(process.execPath, [fileURLToPath(new URL('./pages-publish.mjs', import.meta.url)), '--dist', dist, '--remote', w.remote, ...a], { encoding: 'utf8', timeout: 60_000, env: alone(w, env) })
 test('the main link carries its commit and its right in the same commit as the page', () => {
   const w = world()
   try {
