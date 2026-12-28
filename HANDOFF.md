@@ -20,6 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/users-small-644 -->
+### CHAT 644, the night's second job: THREE SMALL FAULTS OF ADMIN → USERS ([FIRST-ADMIN-WALK-LEADS] 5, 21, 22) — written 29 Dec 26, 07:01 — verify before use
+- **After a compaction: re-read this block and the one of `claude/plan-not-last-admin-632` (the night's rules stand there), the overnight guide and the files in hand; note it with its time.** Worktree `C:/Users/User/projects/Raptor/.claude/worktrees/agent-a8b8866dcc601bf79`; everything beside it: `D:/raptor-work/644/users/`, `D:/raptor-work/644/walks/`.
+- **Now: built, walked by two fresh Opus in the cloud (23 scenarios, no failed line; one find in the change, the jumps on a phone, fixed test first and pressed), its plan cleared (slip `V-d5eb1671`). THE CODE READS ARE NEXT:** one Astra, one fresh Opus (medium risk), blind; order `raptor-port/docs/superpowers/briefs/2026-12-29-users-small-reader-brief.md`, copies and Astra's start by `BASE_C=08c2b4e382 bash D:/raptor-work/644/users/reads.sh` from this worktree's top folder; reports `D:/raptor-work/644/report-USERS-ASTRA.md`, USERS-OPUS a helper (order `D:/raptor-work/644/order-USERS-OPUS.md`).
+- **Then:** each find reproduced, fixed test first, read again if it is code; the sheet's "code read" table; the branch pushed. **No pull request at night** (cut from an unmerged branch): it gets one, into `main`, once 1099 is live; full check, preview, his look, his "merge live".
+- **The evidence sheet:** `raptor-port/docs/handpass/2026-12-29-users-small.md`.
+- **To tell him:** no look or word changed; an open row of another squadron's man stays open at an Undo, as before; one test turned (D672's reading 6: a man half hidden now moves the page); **an older gap the walk found, live too: a right ended, the man archived and restored, then Undo gives the right back** (item (34), a job of its own, high risk, recommended first); the "Undid: …" note lies over a man brought to the foot on a phone (item (35), his to see in a drawing); (30) to (33), (36), (37) filed.
+- **When it is all done:** ports 4602 and 4603 released; the cloud branches `claude/cloud-walk-644-users-a`, `-b`, `-orders` deleted (their folders are copied, the pictures counted); `read-*` copies deleted, links checked first.
+- **Rulings:** none new · **Walk:** the evidence sheet · **Reads owed:** the two above · **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/plan-not-last-admin-632 -->
 ### CHAT 644 (after 632, 633, 637, 639 and 643): A SQUADRON'S FIRST ADMIN OF ITS OWN (C10, his D4720) — written 29 Dec 26, 06:08 — verify before use
 - **Now: DONE and waiting for his look and his "merge live".** Branch `claude/plan-not-last-admin-632`, pull request 1099, worked on in D:/raptor-work/chats/Raptor/strange-greider-d26650. Built, walked, every read in and settled. Read its full check on the last pushed commit before merging; its preview: https://seejiaokai.github.io/Raptor/pr/1099/.
