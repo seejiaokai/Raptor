@@ -27,7 +27,7 @@ the later merge keeps both (D78).
 - **His order (28 Dec 26):** a fresh Fable finds the cause, Opus builds, a failing test first, then the full bug check. Nothing goes live without his "merge live".
 - **Part 2, the double tap: BUILT, its tests green** (the sheet, §2 and §3; the report `D:/raptor-work/642/report-tap.md`): the unit files, and both browser files on his PC, 36 of 36.
 - **Part 1, the blank grid: BUILT, its two unit tests red first and each mend proved alone** (the sheet, §2 and §3; the report `D:/raptor-work/642/report-blank.md`). The fault is any jump to a month not drawn, not Approvals; not met in Chromium unless scroll events are held back, met in Playwright's WebKit.
-- **Compacted once,** 28 Dec, about 21:40.
+- **Compacted twice,** 28 Dec, about 21:40 and 22:53.
 - **NEXT, in order** (written 28 Dec, about 22:30):
   1. **The plan: CLEARED** (V-440df17f, its slip committed). Pull request 1100's first full check on `2052ab988e`: every test green; only the code check stopped it, for a missing reason in a comment, since written. It is a draft now: each push is a quick check.
   2. **40 times on GitHub, at full speed and slowed 3 times: DONE, all green.** The blank grid's three phone tests 240 of 240 (run 52310178058); every double-tap test of both files, 36 of them, 2,880 of 2,880 (run 52315603577), after the test's own counting was mended (`e2e/app.ts` `fingerDoubleTap`: 4 of 40 lost before, 19 of 160 when watched, never the app's doing). The spare branch is deleted.
