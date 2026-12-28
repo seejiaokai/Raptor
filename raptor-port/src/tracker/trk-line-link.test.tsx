@@ -251,6 +251,18 @@ describe('[TRK-LINE-LOSES-LINK] — a chart the app ships', () => {
     expect(pair(P, K)).toEqual(NEITHER)
     expect(JSON.stringify(C.layout.__lines)).toBe(shipped)
   })
+  /* found by the plan's second reader, 28 Dec 26: ↺ Reset left the stored chart with no lines and with no word on which
+     prerequisites lines had made; the load then took the shipped list of those, and the next line drawn took back every
+     prerequisite on it that no line stands for now */
+  it('↺ Reset layout kept, the chart opened again, one line drawn: every other prerequisite still stands', async () => {
+    const others = () => C.SYL.flatMap((e: any) => (e.prereqs || []).map((p: string) => p + '▸' + e.id)).filter((k: string) => k !== P + '▸' + K).sort()
+    const was = others()
+    if (!C.arrangeMode) C.toggleArrange()
+    const r = C.resetLayoutClick(); await said(true); await r
+    await drag(K, 40, 70); await C.saveChangesClick(); await leaveAndReturn()
+    await draw(P, K)
+    expect(was.filter((k: string) => !others().includes(k)), 'prerequisites lost').toEqual([])
+  })
   it('"Revert edits only": the line goes with the link it made', async () => {
     await draw(P, K); await save()
     const d = C.delSyl(); await said('__alt__'); await d; await C.whenLoaded()

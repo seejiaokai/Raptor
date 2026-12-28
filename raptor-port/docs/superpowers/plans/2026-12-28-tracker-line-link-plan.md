@@ -69,4 +69,20 @@ closes without asking (his D3349, D3613; pinned in `msq-guard-discard-tracker.te
 Part A, its tests, the contract's words in `ui-contracts.md` (with what waits and what does not) → pull request → scenarios by Astra and a fresh
 Opus → the walk → two Astra reads and one Opus → fixes → part B on his yes, in the same pull request and check.
 
-Files it changes: raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/components/Modals.jsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/scripts/handpass/trk-line-link-press.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/file-map.md
+## 6. What its first reader asks (28 Dec 26), to be worked into the sections above before anything is built
+The Opus reader's whole report: `D:/raptor-work/628/readers/plan-opus-report.md`. It HOLDS this version. The host agrees with each; S1 is
+proven (77 prerequisites lost, the test "↺ Reset layout kept, the chart opened again").
+- **S1, for A5.** Reset must store an empty line list AND an empty list of made prerequisites (and say so for fonts), or the load takes the
+  shipped list of those and the next line drawn strips every prerequisite on it. Live today by Reset, then a moved ball.
+- **S2, for A4.** A copy of the chart on screen never falls back to the stored record: after an unsaved Reset the copy would mix the two.
+- **S3, for A1.** Places are saved by name, not by comparing: a drag, a group drag, and the Undo or Redo of one, store only the balls that step
+  moved, the step carrying each ball's stored place from before (or none, and Undo removes it again). No other edit writes the layout while an
+  edit waits. This replaces A1's comparing, and serves A3 (S5: put back only the balls of the refused step).
+- **S4, for A2.** The places are taken inside the gesture, the lines at the press; ✓ Save stays lit if the chart has moved on meanwhile.
+- **For A6 (his D464).** He is told BEFORE "merge live", with the reminder to export a copy, that "Revert edits only" also drops his drawn
+  lines, bends and fonts on that chart. The same telling for A5: a saved Reset on a shipped chart is final, and leaving after a Reset asks.
+- **For part B (his D3613).** The list counts as changed also when he had changed it himself before the tick.
+- **S6, S7, tests.** `trk-restore.test.ts`, `msq-fix2-trksave.test.tsx` and `undo-grey-words.test.tsx` change too, each told to him (D4503);
+  the smoke order is Reset, Undo, Reset, Save; the tests to add are in the report's §3.
+
+Files it changes: raptor-port/src/tracker/trk-restore.test.ts, raptor-port/src/tracker/msq-fix2-trksave.test.tsx, raptor-port/src/tracker/undo-grey-words.test.tsx, raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/components/Modals.jsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/scripts/handpass/trk-line-link-press.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/file-map.md

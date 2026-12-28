@@ -71,13 +71,14 @@ the later merge keeps both (D78).
 
 <!-- now:claude/nostalgic-tu-23cd72 -->
 ### CHAT 628 — two Tracker faults: the line that loses its link, then Export's full backup — written 28 Dec 26 — verify before use
-- **Where it stands:** both faults pressed in the real app; the first in failing tests (`src/tracker/trk-line-link.test.tsx`, 13 of 18 fail on today's code, on purpose). **No app code is changed yet.** The plan: `raptor-port/docs/superpowers/plans/2026-12-28-tracker-line-link-plan.md` (its check's mark: V-30d1b626; a changed plan is another).
-- **The step in hand:** the plan's two readers, blind to each other: Astra (`D:/raptor-work/628/readers/plan-astra-report.md`) and a fresh Opus, which also holds it against his rulings (its report comes in chat 628's own messages). Open for them: does "Revert edits only" also drop his drawn lines (A6), which his D464 says he is told of first. Then mend the plan, have it checked again, `plan-gate.mjs build`, build part A.
-- **Waiting on him:** the Export picture, before part B is built. The page: `D:/raptor-work/628/mock/page/index.html`; it needs its list marked, `ask-gate.mjs hold`, and a fresh helper's CLEARS before he sees it.
+- **Where it stands:** both faults pressed in the real app; the first in failing tests (`src/tracker/trk-line-link.test.tsx`, 14 of 19 fail on today's code, on purpose). **No app code is changed yet.** The plan: `raptor-port/docs/superpowers/plans/2026-12-28-tracker-line-link-plan.md` (its check's mark: V-30d1b626; a changed plan is another).
+- **The step in hand:** mend the plan. The fresh Opus reader HOLDS it, five changes, listed in its §6 (report `D:/raptor-work/628/readers/plan-opus-report.md`); Astra, blind to it, still to report (`…/readers/plan-astra-report.md`; empty means it did not finish: run it again from `plan-astra-order.md`, on the plan as it stood at commit 0a2bfeea13). Work both in, `plan-gate.mjs check` again, then `build`, then part A.
+- **A worse fault, live today, found by that reader and proven in a test:** Reset layout, move an event, come back, draw one line: 77 prerequisites vanish. Fixed with part A.
+- **Waiting on him:** Question 1, A or B, on the Export page, cleared and sent 28 Dec: https://claude.ai/artifact/NvU2PHY9EKXmaWZVZUuB9h (A recommended). Part B is not built before his answer.
 - **Then:** the contract's words in `ui-contracts.md`; the smoke suite's "Reset layout" lines (what they expected changes: say so to him, D4503); pull request; scenarios by Astra and a fresh Opus; the walk; two Astra reads and one Opus; the evidence sheet; his look. Tier FULL, high risk (saved data), told to him.
 - **Numbers at the start, for the tally:** weekly allowance 40%, Fable 19%.
 - **After it is live:** offer him a fresh copy of the stand-alone Tracker for his colleague (`D:/raptor-work/Tracker-standalone.zip` and its folder have both faults; LEAVE both until he says).
-- **Branch:** `claude/nostalgic-tu-23cd72`, `main` in to 28 Dec, no pull request. **Running:** the two readers. **Rulings:** none recorded. **Walk:** none yet, a press only (`scripts/handpass/trk-line-link-press.mjs`; pictures `D:/raptor-work/628/walks/2026-12-28-before/`). **Not checked:** everything after the plan. **Reads owed:** none. **Next chat number:** 629 (check the live titles).
+- **Branch:** `claude/nostalgic-tu-23cd72`, `main` in to 28 Dec, no pull request. **Running when written:** Astra's read of the plan. **Rulings:** none recorded. **Walk:** none yet, a press only (`scripts/handpass/trk-line-link-press.mjs`; pictures `D:/raptor-work/628/walks/2026-12-28-before/`). **Not checked:** everything after the plan. **Reads owed:** none. **Next chat number:** 629 (check the live titles).
 <!-- /now -->
 
 ## Next, in order
