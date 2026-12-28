@@ -34,20 +34,24 @@ export function putBack(merge, cwd = process.cwd()) {
   if (git(['status', '--porcelain', '--untracked-files=all']).trim()) throw new Error('there is uncommitted work here')
   const was = parents[0], files = app(names(was, merge))
   if (!files.length) throw new Error('that merge changed notes alone: there is nothing to put back')
-  const tools = names(was, merge).filter(f => notesOnly([f]) && !f.endsWith('.md'))
+  /* the document check's rows of size limits, which most merges raise: they call on nothing, and the notes that stay need them */
+  const limits = f => f === 'raptor-port/scripts/docsize.mjs' && git(['diff', '--no-renames', '--no-color', '--no-ext-diff', '-U0', was, merge, '--', f]).split('\n@@ ').slice(1).flatMap(h => h.split('\n').slice(1)).every(l => l === '' || /^[+-]\s*\['[^']+',\s*\d+,\s*(?:\d+|null)(?:,\s*'D\d+')?\],\s*(?:\/\/.*)?$/.test(l))
+  const tools = names(was, merge).filter(f => notesOnly([f]) && !f.endsWith('.md') && !limits(f))
   if (tools.length) throw new Error(`that merge also changed ${tools[0]}, code that counts as a note: it would stay and may need what goes. Put it back by hand`)
   const since = app(names(merge, 'HEAD'))
   if (since.length) throw new Error(`the app has changed since that merge (${since.length} files, ${since[0]} among them): mend it forward instead`)
   const there = new Set(git(['ls-tree', '-r', '-z', '--name-only', was]).split('\0'))
   const back = files.filter(f => there.has(f)), out = files.filter(f => !there.has(f))
-  /* a file git does not follow, an ignored one too, says nothing in `status`, and would be written over */
+  /* a chat's copy is laid down without the walks' pictures: a file it does not hold goes back in what will be committed all the same */
+  if (out.length) git(['rm', '-q', '--sparse', '--pathspec-from-file=-', '--pathspec-file-nul'], out.join('\0'))
+  /* the merge's own files gone, what still stands in the way is a file git does not follow, an ignored one too: `status` says nothing
+     of it, and it would be written over. The project was proved clean above, so the refusal puts back just what this took out */
   const here = new Set(git(['ls-tree', '-r', '-z', '--name-only', 'HEAD']).split('\0')), kind = f => { try { return lstatSync(join(cwd, f)).isDirectory() ? 'folder' : 'file' } catch { return null } }
   for (const f of back.filter(f => !here.has(f))) {
     const up = f.split('/').slice(0, -1).map((_, i, a) => a.slice(0, i + 1).join('/')), stands = kind(f) ? f : up.find(d => kind(d) === 'file')
+    if (stands) git(['reset', '-q', '--hard', 'HEAD'])
     if (stands) throw new Error(`${stands} stands where ${f} would go back: move it away first`)
   }
-  /* a chat's copy is laid down without the walks' pictures: a file it does not hold goes back in what will be committed all the same */
-  if (out.length) git(['rm', '-q', '--sparse', '--pathspec-from-file=-', '--pathspec-file-nul'], out.join('\0'))
   if (back.length) git(['checkout', '-q', '--ignore-skip-worktree-bits', was, '--pathspec-from-file=-', '--pathspec-file-nul'], back.join('\0'))
   /* the proof: against main before the merge nothing of the app differs, and no note was touched */
   const left = app(names('--cached', was)), lost = names('--cached', 'HEAD').filter(f => notesOnly([f]))
