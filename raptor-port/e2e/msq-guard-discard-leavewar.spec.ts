@@ -341,6 +341,19 @@ test.describe('G1-6a on a desktop (1536 × 864)', () => {
     expect(await oilRecord(page), 'the OIL record as it was').toBe(before)
   })
 
+  test('case 5 — Discard pressed 0.3 s after the click that raised it is taken: that award opens on its own words (D3613; D4347: only the same press made again answers nothing)', async ({ page }) => {
+    await tracker(page)
+    await editorTwo(page)
+    const other = tid(page, 'oil-entry-dol-9')
+    await other.scrollIntoViewIfNeeded()
+    await other.click(); await page.waitForTimeout(300)
+    const go = (await tid(page, 'discard-go').boundingBox())!
+    await page.mouse.click(go.x + go.width / 2, go.y + go.height / 2)
+    await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(other).toHaveClass(/editing/)
+    await expect(tid(page, 'oil-edit-reason')).not.toHaveValue('CNY recovery (typed)')
+  })
+
   test('case 5 — picture 12b: the award editor typed, a click on bare page — the card at its top right corner, 8px in and 48px down; Discard: nothing written', async ({ page }) => {
     await tracker(page)
     const before = await oilRecord(page)

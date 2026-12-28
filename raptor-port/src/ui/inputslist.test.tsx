@@ -460,7 +460,7 @@ describe('the "OIL?" sign where nobody has answered an input’s OIL question (D
     expect(tr(yes)!.querySelector('[data-oilrev]'), 'an input of several still has no chip to change its answer here — its window does (D762)').toBeNull()
   })
 
-  it('shown only to whoever may answer: a man IN it who did not file it sees none; nor does its filer once a scheduler has put someone in — the admin does (the walk’s A8)', async () => {
+  it('shown only to whoever may answer: a man IN it who did not file it sees none; its filer does, also once a scheduler has put someone in (D4239), and the admin (the walk’s A8)', async () => {
     await mount(true)
     const [a] = others()
     /* filed by the admin for the member and another man */
@@ -473,11 +473,11 @@ describe('the "OIL?" sign where nobody has answered an input’s OIL question (D
     await as('member')
     expect(card(byAdmin), 'he still sees the input').toBeTruthy()
     expect(tag(byAdmin), 'a man in it has no answer of his own to give (D762)').toBeNull()
-    expect(tag(a8), 'its filer can no longer answer once someone else changed who is in it').toBeNull()
+    expect(tag(a8), 'its filer answers for everyone, whoever put the others in (D4239; until 28 Dec 26 he could not)').toBeTruthy()
     await turn(false)
-    expect(tr(a8)!.querySelector('[data-oilask]')).toBeNull()
+    expect(tr(a8)!.querySelector('[data-oilask]')).toBeTruthy()
     await as('admin')
-    expect(tr(a8)!.querySelector('[data-oilask]'), 'so the admin’s List says it — the sign the walk found missing').toBeTruthy()
+    expect(tr(a8)!.querySelector('[data-oilask]'), 'the admin’s List says it too — the sign the walk found missing').toBeTruthy()
   })
 
   it('nothing where no question waits: a weekday, a kind that never asks (Personal — D778), a request taken off the programme', async () => {

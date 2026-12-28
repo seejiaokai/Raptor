@@ -27,17 +27,18 @@
 import { SESSION, ME, setEffectiveRole } from './auth'
 import { checkEntry } from './guard'
 import { store, unitSetting } from '../engine/hooks'
-import { INPUTS, inpMeta, typeGroup, isLeave, isSansAvail, needsDoc, peopleOf, idsOf, leadOf, onlyNamed, holds, placeHeld, placeOf, namedOf, placeholderOf, inputHere, inputSpanIso, inputSquadrons, inputTouches, inputUnitOf, sansNewDayProblem, stayedIn } from '../engine/inputs'
+import { INPUTS, inpMeta, typeGroup, isLeave, isSansAvail, needsDoc, peopleOf, idsOf, leadOf, onlyNamed, firstOf, holds, placeHeld, placeOf, namedOf, placeholderOf, inputHere, inputSpanIso, inputSquadrons, inputTouches, inputUnitOf, sansNewDayProblem, stayedIn } from '../engine/inputs'
 import { dayNamedIds } from '../engine/publish'
 import { dayIso } from '../engine/verid'
 import { deriveActor } from '../command/actor'
+import { stampWho } from './inputstamp'
 import { voidedOil } from '../engine/oil'
 import { elogStepId, elogStepUnits, joinRuns, lineDays, lineRuns, type DayRun } from '../engine/editlog'
 import { isHistPage } from '../engine/histclass'
 import { homeChangesOf } from '../engine/roster'
 /* the seeded accounts, read only by the posting pass's first-write rule below (accounts.ts imports this file; the call is
    made only when a command is judged, never as the module loads) */
-import { seedAccounts, ACCOUNTS_LIST, isMasterAccount, accountBefore, levelAcct, madeAdminAcct, readAccounts, adminLineAudience, type Account } from './accounts'
+import { seedAccounts, ACCOUNTS_LIST, isMasterAccount, accountBefore, levelAcct, madeAdminAcct, readAccounts, adminLineAudience, accountOfPid, isAdminAccount, type Account } from './accounts'
 import { SQNCOL_PFX, isHexColour } from './sqncolour'
 import { unitRowsBefore, unitRowsAfter, levelBefore, homeBefore, homeChangesBefore, todayIso, homeOn, levelOfAccount, setNewHomeUnit, grantBefore, grantRowHolds, datedBreach, lockBreach, everOfBefore, units as storeUnits, unitById as storeUnitById, mayGivePlanOn, madeAdminsNow } from './units'
 import { PEOPLE, sansStart, sansStop } from '../engine/people'
@@ -52,7 +53,7 @@ import { oilPlanOf } from './inputgate-hook'
 import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
-import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, poFailedLineId, lineName } from './notices'
+import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, isSqInpLine, sqInpLinesOwed, poFailedLineId, lineName } from './notices'
 import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, newSignInWas, rowsForNewSignIn, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster as saved — people-settings-commit.ts imports nothing of this file) */
@@ -528,40 +529,43 @@ export const memberFilesForOthers = (type: any): boolean => !!inpMeta(type) && t
    A record with neither (filed before 7 Oct 26) has no filer: the man and an admin only (D56). */
 const filerOf = (pid: string, row: any): boolean =>
   !!row && ((row.by != null && String(row.by) === pid) || (row.grpBy != null && String(row.grpBy) === pid))
-/* THE ONE TEST OF "HE FILED IT FOR ANOTHER MAN", on a record as it was (`before`) and as it is (`after`) — a filing
-   has no before, a deletion no after. The switch is on; the record stays the same man's (he never moves it to another
-   person — that stays a scheduler's); he is its filer, read from the record as it WAS on a change or a delete, as it
-   IS on a filing; and its kind on both sides is one he may file for others. The commit gate asks it of what a command
-   changed; Undo asks it of a step's recorded images, under the switch and the kinds as they stand NOW. */
-/* EVERY ENTRY OF ITS LIST WAS PUT IN BY THIS PERSON (the one-rule build, step 2 (f) — owner D755 (3): "changing it for
-   everyone, once the scheduler has added others, is the scheduler's"; the plan §4.9). An entry with no `by` of its own
-   is the filing's (a record rewritten from the old shape; a filing's first people).
-   HIS OWN ENTRY IS NOT ASKED (12 Oct 26, found re-expressing the Leave War's tests): a man whose own input a scheduler
-   filed for him, and who then adds people to it himself, is who filed THAT (takesOn, below) — his own entry still says
-   the scheduler put him in, and it must not cost him the input he made. The rule is about the OTHERS in it. */
-const allPutBy = (pid: string, x: any): boolean => peopleOf(x).every((e: any) => !!e && (String(e.p) === pid || String(e.by ?? x.by ?? '') === pid))
+/* THE ONE TEST OF WHO MAY CHANGE AN INPUT THAT IS NOT HIS ALONE, on a record as it was (`before`) and as it is (`after`) —
+   a filing has no before, a deletion no after. The switch is on; its kind on both sides is one he may file for others; and
+   he is one of three:
+     · its FILER, read from the record as it WAS on a change or a delete, as it IS on a filing (an old-shaped record stays
+       the same man's: he never moves it to another person — that stays a scheduler's);
+     · THE PERSON IT WAS FIRST FILED FOR, ALONE, while he is in it (engine/inputs.ts firstOf; his D4665, 28 Dec 26 — and
+       D4667: its one OIL answer with it), read from the record as it was, never from what a save says of itself. It is not
+       his to hand on: where it held him alone and the save leaves him out, that stays a scheduler's too;
+     · the ONE NAMED PERSON of a one-person input who ADDS people to it (addsToHis, below) — for that save.
+   The commit gate asks it of what a command changed; Undo asks it of a step's recorded images, under the switch and the
+   kinds as they stand NOW. */
+/* WHO ADDED WHOM IS NOT ASKED (his D4239, 13 Dec 26: whoever filed it and a scheduler change or delete it, also after a
+   scheduler has added people to it). From the one-rule build until 28 Dec 26 the filer's right ended there, D755 (3)'s last
+   clause: two inputs with the same people behaved differently, by something no screen showed. */
 /* HE MAKES HIS OWN ONE-PERSON INPUT AN INPUT OF SEVERAL (the plan §4.9: the only named person changes it in full —
-   "its fields, its people, its OIL answer" — whoever filed it; D763 reading 2). As before the build ("a record with no
-   group may take one, with HIM as its filer"), who filed the input of several is HE — so `by` passes to him in the same
-   change, and he can go on changing who is in it. For the kinds a member may file for others, switch on (filedForOther). */
-const takesOn = (pid: string, before: any, after: any): boolean =>
+   "its fields, its people, its OIL answer" — whoever filed it; D763 reading 2). ADDING PEOPLE NEVER CHANGES WHO FILED IT
+   (his D4665, 28 Dec 26): until then `by` passed to him in the same change. So a man it was not first filed for — put in
+   Hex's place, or the last left of several — adds Tally in this one save, and from the next on he only takes himself out. */
+const addsToHis = (pid: string, before: any, after: any): boolean =>
   !!before && !!after && idsOf(before).length === 1 && String(onlyNamed(before) ?? '') === pid
-  && idsOf(after).length > 1 && holds(after, pid) && String(after.by ?? '') === pid
-/** did whoever filed it put in everyone who is in it — is it still wholly its filer's? (for the screens' words) */
-export const filedWhole = (row: any): boolean => !!row && row.by != null && allPutBy(String(row.by), row)
-/* WHO FILED IT ONCE THIS PERSON HAS LEFT IT (Fable's read of the one-rule plan, F13; the plan §4.5 "By Saber"): unchanged
-   unless he is its filer; then whoever put in the NEWEST entry that is not his own — so "who may change it" and the
-   bell's OIL question go to someone still involved. Where every entry left is his own filing, it stays his: he filed
-   it for others and may still change it. ONE body for the writer (ui/inputedit.tsx commitInput) and the check on what
-   a member's command changed (ownPart, below). */
-export function byAfterLeaving(rec: any, pid: string): any {
-  if (!rec || String(rec.by ?? '') !== String(pid)) return rec ? rec.by : undefined
-  let pick: any = null
-  for (const e of peopleOf(rec)) {
-    if (!e || String(e.p) === String(pid) || e.by == null || String(e.by) === String(pid)) continue
-    if (!pick || Number(e.at || 0) >= Number(pick.at || 0)) pick = e
-  }
-  return pick ? pick.by : rec.by
+  && idsOf(after).length > 1 && holds(after, pid)
+const firstHere = (pid: string, before: any, after: any): boolean =>
+  !!before && firstOf(before) === pid && !(idsOf(before).length === 1 && !!after && !holds(after, pid))
+/* WHO FILED IT, AFTER ITS FILER HAS LEFT: THE ONE ANSWER, asked by every door that takes a person out of an input and by the
+   delete (D759 reading 7, D4492, D4239, D762 reading 3; the rule in words: docs/engine-rules.md, "The filer"). `was`: the
+   input as it stood. `leaving`: who this change takes out of it or, with `deleted`, the man being deleted, in it or not.
+   It passes to the signed-in scheduler whose press this is, and to nobody else. So it is told no name: a door cannot hand it to
+   the wrong person. Until 28 Dec 26 six doors each decided alone, and a delete that ran by itself passed it to whoever had put
+   in the newest person, a man taken out of it or gone included. */
+export function filerAfter(was: any, leaving: readonly any[], deleted = false): any {
+  const by = was ? was.by : undefined
+  if (by == null || by === '' || was.lw) return by                        // none recorded (D56); on a leave the Leave War approved it is who approved it
+  if (!leaving.some(p => String(p) === String(by))) return by             // somebody else left: nothing passes
+  const who = stampWho()                                                  // none for the app's own act, an Undo or a Redo
+  if (who == null || who !== me() || who === String(by) || !mayEditOwnPage()) return by   // nobody's press; he left by himself (D4492); not a scheduler
+  if (deleted && (!memberFilesForOthers(was.type) || inputWhoProblemNow(was, { ...was, by: who }))) return by   // a kind whose filer has no right to pass on; or the admin holds none there
+  return who
 }
 export function filedForOther(pid: string, before: any, after: any): boolean {
   if (!before && !after) return false
@@ -569,11 +573,7 @@ export function filedForOther(pid: string, before: any, after: any): boolean {
   /* (a record in the OLD shape — one `person` — stays the same man's; one that carries its PEOPLE is its filer's to
      re-people, and what he may do to the list is the list's own test, inputBreach below) */
   if (before && after && !Array.isArray(before.people) && !Array.isArray(after.people) && String(before.person) !== String(after.person)) return false
-  const took = takesOn(String(pid), before, after)
-  if (!took && !filerOf(String(pid), before || after)) return false
-  /* …and, for a record that carries its people, every entry of the list AS IT WAS (as it IS, on a filing) was put in
-     by him: once a scheduler has put someone in, changing it for everyone is the scheduler's (D755 (3)) */
-  if (!took && Array.isArray((before || after).people) && !allPutBy(String(pid), before || after)) return false
+  if (!filerOf(String(pid), before || after) && !firstHere(String(pid), before, after) && !addsToHis(String(pid), before, after)) return false
   return (!before || memberFilesForOthers(before.type)) && (!after || memberFilesForOthers(after.type))
 }
 /* may he file an input of this kind for this man? An admin: anyone, any kind. A member: himself, any kind, as
@@ -603,7 +603,8 @@ function mayChangeInput(row: any, act: Act): boolean {
   const pid = who === 'member' ? me() : null
   return pid != null && filedForOther(pid, row, row)
 }
-/* may he change / delete this input? An admin; the man; its filer, for a kind he may file for others, switch on. */
+/* may he change / delete this input? An admin; the man; its filer or the one it was first filed for alone (D4665), for a
+   kind he may file for others, switch on. */
 export const mayEditInput = (row: any): boolean => mayChangeInput(row, 'U')
 export const mayDeleteInput = (row: any): boolean => mayChangeInput(row, 'D')
 /* MAY HE CHANGE WHERE IT STANDS — its Goes to, or a retype that would land it elsewhere? (his D1388, 26 Oct 26 — "Once a
@@ -614,17 +615,18 @@ export const mayDeleteInput = (row: any): boolean => mayChangeInput(row, 'D')
 export const mayMovePlace = (row: any): boolean => roleOf() === null || mayEditSched() || !placeHeld(row)
 /* WHY THE FILER MAY NOT, for the screens' words (owner D731 (8), 10 Oct 26). With the members' switch off, the member
    who FILED a shared input was told "Only Ranger — who filed it — or an admin can change this" — and he is Ranger. This
-   answers one thing: is the signed-in member this input's filer, kept from it by the switch alone? It grants and
+   answers one thing: is the signed-in member this input's filer — or the one it was first filed for, whose right the same
+   switch holds (his D4665) — kept from it by the switch alone? It grants and
    refuses NOTHING — `mayEditInput` / `mayDeleteInput` above are the rule, asked first by every door; a door that has
    already been refused asks this to choose its sentence. An admin, a person without access and a headless context: never. */
 export function filerSwitchedOff(rows: readonly any[]): boolean {
   const pid = roleOf() === 'member' ? me() : null
   if (pid == null || membersFileOn() || !rows || !rows.length) return false
-  return rows.some(r => filerOf(String(pid), r)) && rows.every(r => !!r && memberFilesForOthers(r.type))
+  return rows.some(r => filerOf(String(pid), r) || firstOf(r) === String(pid)) && rows.every(r => !!r && memberFilesForOthers(r.type))
 }
 /* §11's own-row note for `Input`, word for word — perms.test.ts fails when docs/data-model.md says anything else
    (D200: "the server's rules at the database step are a translation of an agreed list") */
-export const INPUT_FILER_NOTE = 'or — while the squadron\'s members-file-for-others setting is on — a Duty & other commitments input (not SANS Availability) that I FILED (`filedBy` = my person; D654, D655, D658), while everyone else in it was put in by me: I may create, change and delete it, change who is in it, and give its one OIL answer for everyone in it (D660, D762); my own one-person input that I add people to is one I filed from then on, whoever filed it for me; once a scheduler has put someone in it, changing it for everyone is the scheduler\'s (D755); from an input I am in I may always take myself out, and I add nobody to an input I did not file (D755, D763); the scheduler\'s marks on an input — cancelled with its reason, the red box, information only, its LATE mark dropped (`lateMarkDropped`, D1586) — are never mine to set or clear, on my own input too (D760), save that my own later change of it takes a dropped LATE mark off (D1620); where an input stands — on the Ground Programme, under Unavailable or rejected — is never mine to change once a scheduler has moved it (`movedByScheduler`), by its Goes to or by changing its kind, on my own input too, and that mark is never mine to set or clear (D1388); an input filed for ALL AVAIL / ALL counts as filed for another person — one of seven kinds, one day (D700, D711, D712, D713, D778)'
+export const INPUT_FILER_NOTE = 'or — while the squadron\'s members-file-for-others setting is on — a Duty & other commitments input (not SANS Availability) that I FILED (`filedBy` = my person; D654, D655, D658), also after a scheduler has added people to it (D4239) and after I have taken myself out of it (D4492), but not once a scheduler has taken me out, who then becomes its filer (D759): I may create, change and delete it, change who is in it, and give its one OIL answer for everyone in it (D660, D762); the same, while I am in it, of an input FIRST FILED FOR ME ALONE (`firstFiledFor` on my own entry), whoever has added others since (D4665), its one OIL answer with it (D4667); I may add people to my own one-person input, and adding people never changes who filed it (D4665); an input that is neither mine alone, nor filed by me, nor first filed for me alone is changed and deleted only by whoever filed it, the one it was first filed for alone, and an admin (D4239, D4665); from an input I am in I may always take myself out, and I add nobody to an input I may not change (D755, D763); the scheduler\'s marks on an input — cancelled with its reason, the red box, information only, its LATE mark dropped (`lateMarkDropped`, D1586) — are never mine to set or clear, on my own input too (D760), save that my own later change of it takes a dropped LATE mark off (D1620); where an input stands — on the Ground Programme, under Unavailable or rejected — is never mine to change once a scheduler has moved it (`movedByScheduler`), by its Goes to or by changing its kind, on my own input too, and that mark is never mine to set or clear (D1388); an input filed for ALL AVAIL / ALL counts as filed for another person — one of seven kinds, one day (D700, D711, D712, D713, D778)'
 /* THE MEMBERS' SWITCH (owner D654 — "allow both admin and members (for now)"; D655, reading 6: "one switch puts it back
    to admins only"). One squadron setting, `memberfile`: absent = ON, `false` = OFF — anything else stored reads as ON.
    Written only by its admin command (`settings.memberfile`, state/memberfile.ts). Read live, never cached: a rollback
@@ -1032,11 +1034,10 @@ export function ownPart(pid: string, before: any, after: any): boolean {
   if (more.length !== less.length + 1) return false
   const rest = more.filter((e: any) => !(e && String(e.p) === String(pid)))
   if (rest.length !== less.length || JSON.stringify(rest) !== JSON.stringify(less)) return false
-  /* who filed it may have passed on with him (byAfterLeaving): that, and nothing else, may differ */
+  /* (who filed it stays: a filer who takes himself out is still its filer — his D4492) */
   const withHim = a.length > b.length ? before : after, without = withHim === before ? after : before
   const skip: string[] = []
-  if ((without.by ?? null) === (byAfterLeaving(withHim, pid) ?? null)) skip.push('by')
-  /* …and THE SQUADRON STAMP OF AN INPUT LEFT NAMING NOBODY (C3, his D2243 Q1 — an ALL AVAIL meeting stays on the squadron
+  /* only THE SQUADRON STAMP OF AN INPUT LEFT NAMING NOBODY (C3, his D2243 Q1 — an ALL AVAIL meeting stays on the squadron
      it was filed on). With him in it the input was placed by the man it names and carried no stamp; left with ALL AVAIL /
      ALL alone it carries the squadron it stood on with him in it (ui/inputedit.tsx commitInput's settleStamp) — or it
      would be read by its filer's home and change schedule: the master admin's 149 meeting landed on 142's when a 149 man
@@ -1057,17 +1058,16 @@ const SCHEDULE_RECORDS = new Set(['days', 'sched.book', 'sched.mutes', 'sched.we
    THREE tests, each on every input the command changed:
 
    2. WHOSE RECORD (asked first — it decides which of the others apply). EITHER his own — its person before and after
-      is him, as always — OR one he FILED for another man (filedForOther above: the switch on, the same man before and
-      after, he its filer, a kind he may file for others on both sides). Anything else is another person's input.
+      is him, as always — OR one he FILED for another man, or one first filed for him alone (filedForOther above: the
+      switch on, he its filer or that one, a kind he may file for others on both sides). Anything else is another person's input.
    1. WHO PLACED IT IS NEVER FORGED — on his OWN records too, with the switch on or off (both plan readers' finding
       G2: without it a member could name another man as the filer of his own input, and so hand him a right over it).
       A record he CREATES names him as its filer; on his own record the name may be absent (a record with no filer
       gives nobody a right), for another man it may not (who filed an input for a man is shown to him — D629). The one
       exception is a PIECE the app cuts from a record of the same man that the same command changed or deleted (a
       split, a trim, a leave cut by sick leave): it carries that record's filer, moment and group. A record he CHANGES
-      keeps who placed it and when, its group and its group's filer — except that a record with no group may take one,
-      with HIM as its filer, when he makes it a group. A new group names him its filer; a man added to an entry that
-      was there before the command takes that entry's filer.
+      keeps who placed it and when, however he adds to it (his D4665, 28 Dec 26); its old group fields only ever go.
+      Whom it was FIRST FILED FOR is held with it: marked by the filing on its one named person, never by a later save.
    3. ANOTHER MAN'S OIL ANSWERS — the filer writes them (his D660: "that person filing should answer for all"), and
       only a well-formed answer: an answer he did not write is exactly what the app's own voiding rule leaves standing
       (engine/oil.ts voidedOil); one he writes is for a day the record covers that asks the question, and is 0 or
@@ -1332,7 +1332,10 @@ function inputBreach(env: CommitEnvelope, c: Change, pid: string, replayed: bool
   const b: any = c.before ?? null, f: any = c.op === 'delete' ? null : (c.after ?? null)
   /* his own part — asked FIRST, before the filer's rule, in the forward and the replayed path alike (F5) */
   const own = ownPart(pid, b, f)
-  if (!own && !filedForOther(pid, b, f)) return `another person's input`
+  /* (a step the timeline vouches for is met the other way round — Hex took himself out, so its Undo's record as it was has
+     him gone — so the rule is asked of it in either direction, under the switch and the kinds of now: D4665. An ordinary
+     save, or one that only calls itself an Undo, is asked one way) */
+  if (!own && !filedForOther(pid, b, f) && !(replayed && filedForOther(pid, f, b))) return `another person's input`
   if (replayed || !f) return null
   /* THE SCHEDULER'S MARKS ARE NEVER A MEMBER'S TO SET (step 4 of the one-rule build — owner D760 reading 2: "only a
      scheduler puts a CX on or takes it off — the member sees it and is told, he does not set it"). The cancel mark with
@@ -1390,16 +1393,33 @@ function inputBreach(env: CommitEnvelope, c: Change, pid: string, replayed: bool
   /* HIS OWN PART is taking himself OUT (D755 (3)). Putting himself INTO an input that holds others is adding a person
      to it — its filer's or a scheduler's (owner D763) — except as his own Undo putting him back, which is a replay. */
   if (own && b && idsOf(f).length > 1 && !holds(b, pid) && holds(f, pid) && !filedForOther(pid, b, f)) return `a person added to another person's input`
+  /* THE LIST OF ITS PEOPLE IS NEVER TAKEN OFF (the code reads of 28 Dec 26): written back to the old shape, one `person`, an
+     input says nothing of who put him in nor whom it was first filed for, and the entries' own test below has no entry to
+     read. Outlaw, put in Hex's place by Saber, saved it so by hand and read as the one it was first filed for. No door
+     writes it: the old shape is only ever written forward (engine/inputown.ts toPeople); an Undo of that is a replay.
+     …AND NOBODY BECOMES THE ONE IT WAS FIRST FILED FOR BY A CHANGE OF IT, NOR STOPS BEING IT WHILE HE STAYS (his D4665) —
+     asked of what the input SAYS (engine/inputs.ts firstOf), so an input still in the old shape is held too, where what says
+     that somebody was in it before (`leftAt`) could be dropped or made up by hand. */
+  if (b) {
+    if (Array.isArray(b.people) && !Array.isArray(f.people)) return `who is in an input, its list taken off`
+    const was = firstOf(b), is = firstOf(f)
+    if (is !== was && (is != null || holds(f, was))) return `whom an input was first filed for`
+  }
   /* NOBODY'S ENTRY IS FORGED: one he puts in names him as who put it in; one that was there is left exactly as it was */
   { const was = new Map<string, any>(peopleOf(b).map((e: any) => [String(e && e.p), e] as [string, any]))
     for (const e of (Array.isArray(f.people) ? f.people : [])) {
       if (!e) continue
       const old = was.get(String(e.p))
       if (b && Array.isArray(b.people) && old) { if (JSON.stringify(old) !== JSON.stringify(e)) return `who put a person in an input`; continue }
-      if (old) continue                                        // the record's first rewrite with its list: his entry is the old filing's
+      /* the record's first rewrite with its list: his entry is the old filing's — marked as the one it was first filed for
+         only where the old record read so (engine/inputs.ts firstOf) */
+      if (old) { if (!!e.first !== (firstOf(b) === String(e.p))) return `whom an input was first filed for`; continue }
       const piece = env.changes.some(o => o !== c && isInputChange(o) && o.before != null && peopleOf(o.before).some((x: any) => x && JSON.stringify(x) === JSON.stringify(e)))
       if (!piece && e.by != null && String(e.by) !== pid) return `a person put in an input in another person's name`
       if (!piece && e.by == null && !own) return `a person put in an input with no name to it`
+      /* WHOM IT WAS FIRST FILED FOR (D4665) is written once, by the filing: on its one named person, or carried whole by a
+         piece the app cut. On an input that stood, nobody new to it is ever marked. */
+      if (e.first !== undefined && (b || (!piece && !(e.first === true && String(onlyNamed(f) ?? '') === String(e.p))))) return `whom an input was first filed for`
     } }
   if (!b) {
     /* a piece the app cut from a record of the same man this command changed or deleted */
@@ -1415,15 +1435,14 @@ function inputBreach(env: CommitEnvelope, c: Change, pid: string, replayed: bool
       if (g != null && String(gb) !== pid) return `a shared input filed in another person's name`
     }
   } else {
-    /* (who filed it passes on when its filer takes himself out — byAfterLeaving, the one body) */
-    const passed = own && holds(b, pid) && !holds(f, pid) && same(f.by, byAfterLeaving(b, pid))
-    /* (…and to the one person of an input who makes it an input of several — takesOn, above) */
-    if ((!same(b.by, f.by) && !passed && !takesOn(pid, b, f)) || !same(b.at, f.at)) return `who placed an input`
+    /* (who filed it is never a member's to change: adding people leaves it — his D4665 — and so does a filer who takes
+       himself out — his D4492) */
+    if (!same(b.by, f.by) || !same(b.at, f.at)) return `who placed an input`
     if (!same(b.grp, f.grp) || !same(b.grpBy, f.grpBy)) {
-      const made = b.grp == null && b.grpBy == null && f.grp != null && f.grp !== '' && String(f.grpBy ?? '') === pid
-      /* …or the record was rewritten with its PEOPLE, where the old group fields go (engine/inputown.ts toPeople) */
+      /* only the record's rewrite with its PEOPLE, where the old group fields go (engine/inputown.ts toPeople): no door has
+         written them since the one-rule build, and put on an input that had none they would name it a second filer */
       const listed = Array.isArray(f.people) && f.grp == null && f.grpBy == null
-      if (!made && !listed) return `who filed a shared input`
+      if (!listed) return `who filed a shared input`
     }
   }
   if (own) return null
@@ -1913,27 +1932,24 @@ export function inputWhoProblem(a: Actor, rows: UnitRows, before: any, after: an
      naming nobody with no stamp is read by its filer's squadron (the placeholder entry's `by`, else the record's), so a
      filer written onto it — 149's Kestrel on 142's meeting — then a bare take-out, landed it on 149's schedule. A changed
      `by`, or placeholder's `by`, on an input that stood before is one more squadron the actor must hold rights in: the
-     new filer's, on the input's first day. Not judged: the actor himself; the handover the take-out door writes when its
-     filer leaves (byAfterLeaving — the one body); a restore's verified replay, which puts back what its step recorded. */
+     new filer's, on the input's first day. Not judged: the actor himself, which is every passing of it the app writes
+     (`filerAfter`, above); a restore's verified replay, which puts back what its step recorded. */
   const newFilerUnits = (): Array<{ pid: string | null; unit: string }> => {
     if (!was || !is || typeof was !== 'object' || typeof is !== 'object' || replayed) return []
     const d0 = (inputSpanIso(is) ?? [today, today])[0]
     const str = (x: any): string => (x == null ? '' : String(x))
-    const stays = new Set(idsOf(is).map(String))
-    const gone = idsOf(was).map(String).filter(p => !stays.has(p))
-    const handed = new Set(gone.map(p => str(byAfterLeaving(was, p))))
     const out: Array<{ pid: string | null; unit: string }> = []
-    const judge = (by: string, free: boolean) => {
-      if (!by || by === me || free) return
+    const judge = (by: string) => {
+      if (!by || by === me) return
       const u = home.on(by, d0)
       if (u) out.push({ pid: null, unit: u })
     }
-    if (str(is.by) !== str(was.by)) judge(str(is.by), handed.has(str(is.by)))
+    if (str(is.by) !== str(was.by)) judge(str(is.by))
     const pb = str(placeholderOf(is)?.by), pw = str(placeholderOf(was)?.by)
-    if (pb !== pw) judge(pb, false)
+    if (pb !== pw) judge(pb)
     return out
   }
-  /* (his own part only — the gate's `ownPart`: nothing but his entry differs, and the filer's handover with him. Forward,
+  /* (his own part only — the gate's `ownPart`: nothing but his entry differs. Forward,
      only as a take-out; back in, only as his own verified replay, which the gate judges before asking this body) */
   /* (`saved`: the actor's saved account, handed in by the gate; the screen's question reads the live list) */
   const lvOf = (u: string) => levelInForce(a, u, today, rows, saved)
@@ -1972,6 +1988,16 @@ export function inputWhoProblem(a: Actor, rows: UnitRows, before: any, after: an
 /* the same question asked by a door, for the person signed in, over the live rows (the picker, the save door) */
 export const inputWhoProblemNow = (before: any, after: any): InputWho | null =>
   inputWhoProblem(deriveActor(), unitRowsBefore([]), before, after)
+/* DOES ITS FILER STILL HOLD THE RIGHTS A SAVE OF THIS INPUT ASKS IN ITS SQUADRON — for the sentences that name him as one who can
+   change it (ui/inputedit.tsx sharedRefusal, oneManRefusal; his D2944). Osprey, 149's man, files in 142 while an admin with
+   Plan of it; made a member again, his Plan ends (D2250) and the save would refuse him. It asks the save's own body as he
+   would be asked today: by his sign-in and the role it gives him. One with no sign-in holds no rights to read: yes, as before. */
+export function filerStillOfIt(pid: string, row: any): boolean {
+  const acct = accountOfPid(pid)
+  if (!acct || !row) return true
+  /* (`_save`: a change that says nothing — the body passes over two images that are the same) */
+  return !inputWhoProblem({ id: acct.id, role: isAdminAccount(acct) ? 'admin' : 'member', personId: pid, session: null }, unitRowsBefore([]), row, { ...row, _save: 1 })
+}
 
 // D2310, D2621, D762. Price one answer-only change against the same people as the save.
 // A sole owner can answer even when he no longer administers every day of the input.
@@ -4176,6 +4202,8 @@ function adminOwnerViolation(env: CommitEnvelope): string | null {
          admin as often as not, so the own-man door below would refuse every honest one; loosened here instead, any admin
          could put any words on another squadron's admins' bells — the plan §19.2's security S2) */
       if (planLineChange(c)) continue
+      /* (…and a scheduler's line of a shared input — judged whole, first, by sqInpLineViolation) */
+      if (sqInpLineChange(c)) continue
       /* (fault M: no line already written is rewritten — before every door below) */
       if (c.op === 'put') {
         if (replayed === undefined) replayed = env.origin === 'restore' && REPLAY ? REPLAY(env) : null
@@ -5241,6 +5269,63 @@ function planLineViolation(env: CommitEnvelope): string | null {
   }
   return null
 }
+/* A SCHEDULER'S LINE OF A SHARED INPUT ONLY AS ITS CHANGE OWES IT, AND NEVER LEFT OUT (his D4347, D4490, D4495 — it is deleted;
+   D4663 — a member who may change it takes off ALL AVAIL, or someone that scheduler added;
+   docs/data-model.md §11, the Notice row — together, D200). A member's delete writes to the bells of men not in the input,
+   and an admin's to a Plan holder's or a master admin's at home elsewhere, so neither section's own door could judge it:
+   it is judged whole, here, for every actor, and skipped by both.
+   - each line NEW, and field for field one this command's own change of an input owes (state/notices.ts sqInpLinesOwed, the
+     writer's one body, over the inputs before and after): its reader one of that squadron's schedulers on the rows, accounts
+     and people as saved BEFORE the command, the input's own name, day, people and squadron, signed by the actor, dated now;
+     one a reader an input;
+   - what a scheduler the same save put in or took off reads on his own "You were added" or "You were taken off" line (`joined`) is
+     the pass's line, judged as every ordinary line is: what it says is for the server's rules (D4182);
+   - none missing: a delete that leaves a scheduler untold is refused whole. Not asked of what the timeline vouches for
+     (an Undo of a filing takes the input away and tells nobody), nor of another device's change;
+   - an Undo or Redo: the step's own line taken away, or put back on a man still one of those schedulers, only as the verified
+     replay of that very step. One no longer among them is left out before it reaches here (undo-wire.ts sqInpLineLeftOut);
+   - nothing else: no rewrite, no removal by any other command. */
+/** WHOSE COMMAND IT IS, for the schedulers' lines of a shared input: the person, and whether he acts as a member (the role in
+ *  force). Null for the app and for no one: nothing is owed then. Asked by the writer (state/sched-commit.ts tellPass) and by the
+ *  save check below, so who counts as a member is answered here alone (D200). */
+export function sqInpActor(a: Actor | null | undefined): { pid: string; member: boolean } | null {
+  return a && (a.role === 'admin' || a.role === 'member') && a.personId != null ? { pid: String(a.personId), member: a.role === 'member' } : null
+}
+const sqInpLineChange = (c: Change): boolean =>
+  c.collection === 'notices' && (isSqInpLine(c.before) || (c.op !== 'delete' && isSqInpLine(c.after)))
+function sqInpLineViolation(env: CommitEnvelope): string | null {
+  const ch = env.changes.filter(sqInpLineChange)
+  const inputs = env.changes.filter(isInputChange)
+  if (!ch.length && !inputs.length) return null
+  const actor = sqInpActor(env.actor), self = actor ? actor.pid : null
+  const today = todayIso(), now = Date.now()
+  const audience = new Map<string, readonly string[]>()
+  const schedulers = (u: string): readonly string[] => {
+    let s = audience.get(u)
+    if (!s) { const w = savedWorlds(env); s = adminLineAudience(u, today, w.rowsB, w.acctB, w.personB); audience.set(u, s) }
+    return s
+  }
+  const owed = sqInpLinesOwed(inputs.filter(c => !vouchedChange(env, c)).map(c => [c.before ?? null, c.op === 'delete' ? null : c.after ?? null] as const), actor, schedulers).filter(l => !l.joined)
+  const used = new Set<number>()
+  for (const c of ch) {
+    const where = `${c.collection}/${c.id}`
+    // any: a stored line's fields are unchecked until here
+    const n: any = c.op === 'delete' ? null : c.after
+    if (vouchedChange(env, c)) {
+      // eslint-disable-next-line react-doctor/js-set-map-lookups -- one look in the audience of this line's own squadron, a handful of schedulers
+      if (!n || schedulers(String(n.u ?? '')).includes(String(n.to))) continue
+      return `a scheduler's line of a shared input put back on one who is no scheduler of that squadron (${where})`
+    }
+    if (!n) return `a scheduler's line of a shared input taken away by no Undo of its step (${where})`
+    if (c.before != null || String(n.id) !== String(c.id) || !Number.isFinite(n.at) || Math.abs(n.at - now) > AT_SLACK_MS || dayOfAt(n.at) > today) return `a scheduler's line of a shared input not as its writer writes it (${where})`
+    const i = owed.findIndex((l, j) => !used.has(j) && deepEqual({ id: n.id, at: n.at, by: self, ...l }, n))
+    if (i < 0) return `a scheduler's line of a shared input nothing in this command owes (${where})`
+    used.add(i)
+  }
+  if (judgedElsewhere(env)) return null
+  const left = owed.find((_, j) => !used.has(j))
+  return left ? `a scheduler's line of a shared input this change owes, missing (${left.u} → ${left.to})` : null
+}
 /* A POSTING THAT COULD NOT RUN — ITS LINE ONLY WHERE IT DID NOT (batch 1's second half, plan §7 item 7, §15 D10, §16 D10′
    — his D2214): a line of the `pofail` kind is written only by the app's own `posting.failed` command, which writes nothing
    else; each line new, from the app (no one's name), about no input, dated the posting's day, stamped with the squadron the
@@ -5443,6 +5528,9 @@ function ownershipChecks(env: CommitEnvelope): string | null {
   /* …AND A SQUADRON'S PLAN LINES (U2): beside his own, before ownsLine, for every actor (above) */
   const planBad = planLineViolation(env)
   if (planBad) return planBad
+  /* …AND ITS SCHEDULERS' LINES OF A SHARED INPUT DELETED (D4347): judged whole, for every actor (above) */
+  const sqInpBad = sqInpLineViolation(env)
+  if (sqInpBad) return sqInpBad
   /* (…and, every line it carries honest, a line his own account is owed and the command left out — B3, acctLineViolation) */
   const acctMissing = ACCT_MISSING.get(env)
   if (acctMissing) return acctMissing
@@ -5498,6 +5586,8 @@ function ownershipChecks(env: CommitEnvelope): string | null {
       case 'notices': {
         /* (his own account's line — judged whole by acctLineViolation, before this section) */
         if (acctChange(c)) break
+        /* (…and the schedulers' lines of a shared input he deletes — judged whole by sqInpLineViolation, before this section) */
+        if (sqInpLineChange(c)) break
         const b: any = c.before, n: any = c.after
         const rides =(iid: any) => env.changes.some(x => x.collection === 'inputs' && x.id === String(iid))
         /* A LEAVE WAR LINE IS NEVER A MEMBER'S (M4; the security read's finding 4): "Your leave · LL refused", bidding

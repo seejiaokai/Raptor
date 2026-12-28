@@ -86,10 +86,20 @@ describe('a saved input', () => {
     await press(tid('pp-several')); await puck(PID.ranger)
     await toSched(); await puck(HEX)
     expect(lit()).toEqual([PID.ranger])
+    await puck(HEX)
+    expect(lit()).toEqual([HEX, PID.ranger].sort())
     await add()
-    expect([idsOf(row()), !!INPEDIT, lit()], 'only a scheduler hands it over: refused, the window as he left it').toEqual([[HEX], true, [PID.ranger]])
-    await puck(HEX); await add()
     expect([idsOf(row()), INPEDIT]).toEqual([[HEX, PID.ranger], null])
+  })
+  /* (until 28 Dec 26 this Add was refused, as a scheduler's alone. Who is in an input is changed by whoever filed it or by a scheduler:
+     D763, which D4239 keeps so) */
+  it('…and turned to himself and added so, it is his, still filed by him: he filed it, so he changes who is in it (D763, D4239)', async () => {
+    await saved(HEX)
+    await press(tid('pp-several')); await puck(PID.ranger)
+    await toSched(); await puck(HEX)
+    expect(lit()).toEqual([PID.ranger])
+    await add()
+    expect([idsOf(row()), row().by, INPUTS.length, INPEDIT]).toEqual([[PID.ranger], PID.ranger, 1, null])
   })
   it('his own duty, Hex picked beside him and himself taken out: the same', async () => {
     await saved(PID.ranger)

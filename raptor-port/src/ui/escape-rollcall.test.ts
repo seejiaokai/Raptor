@@ -78,7 +78,7 @@ const HEARS: Table = {
   'state/doorwait.ts': [1, 'any key: he is not waiting'],
   'tracker/App.jsx': [1, 'the Tracker\'s own shortcuts'],
   'tracker/app/core.js': [2, 'the Tracker\'s chart'],
-  'ui/AskCard.tsx': [4, 'any key: the press that raised a card is over; the text-undo keys'],
+  'ui/AskCard.tsx': [5, 'any key: the press that raised a card is over; the text-undo keys; an Enter held down, which answers nothing'],
   'ui/DateBox.tsx': [1, 'Tab kept in the calendar'],
   'ui/LogicPage.tsx': [1, 'a setting\'s box'],
   'ui/Shell.tsx': [4, 'the schedule\'s boxes and menus (textedit.ts, interactions.ts)'],

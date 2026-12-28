@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leave War: the red Delete</title>
+<meta name="claude:search" content="One small drawing to approve before it is built in a scheduling app: the Delete button on the Leave War's posting question, red as in most of the app. Dark page with phone and PC pictures.">
+<style>
+*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--ink:#f4f6fa;--sub:#bbc6d2;--cyan:#66daf2;--rule:#36424f;font:16px/1.5 system-ui,sans-serif}
+html{scroll-padding-top:12px}
+body{margin:0;color:var(--ink);background:#0c1015}
+main{margin:auto;max-width:820px;padding:22px 14px 60px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2,h3{line-height:1.22;text-wrap:balance}
+h1{font-size:1.75rem}
+nav h2{font-size:1.1rem;color:var(--sub);margin:18px 0 8px}
+nav a{display:block;padding:11px 0;border-top:1px solid var(--rule);color:var(--ink);text-decoration:none}
+nav a:last-of-type{border-bottom:1px solid var(--rule)}
+nav b{color:var(--cyan)}
+nav p{margin-top:12px;color:var(--sub)}
+article{background:#161c23;border:1px solid #303b46;border-radius:16px;padding:18px 14px;margin-top:20px}
+article>h2{font-size:1.32rem}
+article>h2 span{color:var(--cyan)}
+article p{margin-top:10px;color:#dae3ed}
+section{margin-top:16px;padding:14px 12px;border:1px solid #414c58;border-radius:12px;background:#11171e}
+section.a{background:#10242c;border-color:#377986}
+h3{font-size:1.06rem}
+.tag{display:inline-block;margin-bottom:8px;padding:2px 10px;border-radius:99px;font-size:.84rem;font-weight:650;background:#66daf2;color:#0b1b24}
+figure{margin:14px auto 0;max-width:440px}
+figcaption{margin-top:6px;color:var(--sub);font-size:.92rem}
+.pic{display:block;width:100%;padding:0;border:1px solid #404c59;border-radius:10px;overflow:hidden;background:#090c10;cursor:zoom-in}
+.pic+.pic{margin-top:6px}
+.pic img{display:block;width:100%;height:auto}
+.pair{display:grid;gap:4px 18px}
+.pair.stack{grid-template-columns:1fr}.stack figure{max-width:620px;width:100%}
+.was{color:var(--sub)}
+.foot{margin-top:22px;color:var(--sub);font-size:.94rem}
+:focus-visible{outline:3px solid #f6c273;outline-offset:3px}
+dialog{width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:#090c11;color:var(--ink)}
+dialog[open]{display:flex;flex-direction:column}
+dialog div{display:flex;justify-content:flex-end;padding:10px 14px}
+dialog button{min-height:48px;min-width:105px;border:0;border-radius:10px;background:var(--cyan);color:#0b1b24;font:700 1rem system-ui}
+dialog p{flex:1;overflow:auto;margin:0;display:flex}
+dialog img{margin:auto;max-width:100%;height:auto}
+@media(min-width:700px){.pair{grid-template-columns:1fr 1fr}article{padding:26px 32px}}
+.tag.q{background:#2a333d;color:var(--sub)}
+</style></head><body><main>
+<h1>The red Delete on the Leave War’s posting question</h1>
+<article id="q3"><h2><span>3.</span> “Delete Static?”, drawn again in red</h2>
+<p>A few times a year. An admin posts Static (WSO) out, picks “Delete”, then presses “Post out”. This question comes up at the button.</p>
+<p>You chose red for this Delete on 28 Dec. This is how it looks. If it is right, say “3 yes”. If not, tell me what to change.</p>
+<section class="a"><span class="tag">Will build</span><h3>Delete in red</h3>
+<p>“Delete” now has a red edge and pale red words. Only the “Delete” button is different from the drawing you saw. Its size, the words, the dark card and the blue “Cancel” are the same. The amber outline and its label are only there to show you the change.</p>
+<div class="pair">
+<figure><button class="pic" type="button"><img src="img/phone-post-red.png" alt="Phone: Delete Static? on the dark card, with a wide Delete in a red edge and pale red words, and a wide blue Cancel"></button><figcaption>On your phone.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/desktop-post-red.png" alt="PC: Delete Static? on the dark card, with a wide Delete in a red edge and pale red words, and a wide blue Cancel"></button><figcaption>On your PC.</figcaption></figure>
+</div>
+<p>The Leave War’s three other Delete questions about a posting turn red too: for several days picked at once, for “Delete” picked on a posting already set, and for that posting’s date moved to today or earlier. They are not pictured here.</p></section>
+<section><span class="tag q">Not built</span><h3 class="was">The drawing you saw before</h3>
+<div class="pair">
+<figure><button class="pic" type="button"><img src="img/phone-post-new.png" alt="Phone, the earlier drawing: the same card with a dashed grey Delete"></button><figcaption>On your phone.</figcaption></figure>
+<figure><button class="pic" type="button"><img src="img/desktop-post-new.png" alt="PC, the earlier drawing: the same card with a dashed grey Delete"></button><figcaption>On your PC.</figcaption></figure>
+</div></section></article>
+<p class="foot">I drew the change onto the real app. The phone pictures were made on a PC at your iPhone’s size, so letters may look slightly different on yours. Demo data throughout.</p>
+</main>
+<dialog aria-label="Picture"><div><button type="button">Close</button></div><p></p></dialog>
+<script>{
+const d=document.querySelector("dialog"),big=d.querySelector("p").appendChild(new Image());let from=null;
+document.querySelectorAll('.pic').forEach(b=>{b.setAttribute('aria-label','Enlarge: '+b.firstElementChild.alt);b.onclick=()=>{from=b;big.src=b.firstElementChild.src;big.alt=b.firstElementChild.alt;d.showModal()}});
+d.querySelector('button').onclick=()=>d.close();d.onclose=()=>from&&from.focus({preventScroll:true});
+}</script></body></html>
+<!--
+D4660, D4346, D2732, D1628, D298, D300, D2653, D2920, D2439, D2840, D3165, D853, D1222, D2185, D3263: follows
+D332: differs: You chose red for this Delete on 28 Dec
+D4413, D4416, D673, D676, D2809, D2743, D1722, D4439, D1515, D795, D796, D4493, D4495, D4492, D4491, D224, D220, D322, D982, D3121, D1105, D304, D1427: does not touch this
+Gone through for 8ed770f7: the page's name alone, index.html, as it is sent; each mark held against the same words and pictures
+-->

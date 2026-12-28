@@ -22,7 +22,18 @@ import {
 } from './state/store'
 import { memoryBackend } from './state/storage'
 import { getClashes, leaveInputAt, syncAbsences } from './sync'
-import { commitInputEdit, draftOf, removeInput } from '../ui/inputedit'
+import { commitInput, commitInputEdit, draftOf, removeInput } from '../ui/inputedit'
+import { globalRedo, globalUndo } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
+import { hydrate, wireRows, writeSeedRows } from '../state/persist'
+import { Whiteboard } from '../storage/whiteboard'
+import { makeSchema } from '../storage/schema'
+import { SCHEMA_VERSION } from '../storage/reset'
+import { signInAs, withThird, worlds } from '../test-support/msq-world'
+import { DAY, HEX, LEAVE, MEETING, OUTLAW, RANGER, approved, people, the } from '../test-support/shareddelete-bell-kit'
+import { movableRecords, moveRecords } from './state/store'
+import { wireLeaveWarSync } from './sync'
+import { placedFacts } from './ui/placedfacts'
 /* [LW-SPARE-MOVE-DOORS] (28 Sep 26): the old one-bid mover `shiftBid` is RETIRED — every move goes through the one door,
    `moveRecords`, which the grid, the one-day sheet and the day's list all use. These tests keep what they pinned by asking
    that door the way a drag of the day does (`moveCells`, the store's kept cell adapter over it) and answering in the old
@@ -288,5 +299,55 @@ describe('the clash strip is derived', () => {
     INPUTS.splice(INPUTS.findIndex((r: any) => r.iid === 'dup1'), 1)
     syncAbsences()
     expect(getClashes().some(c => c.person === 'ammo' && c.date === '2026-02-02')).toBe(false)
+  })
+})
+
+/* "APPROVED ON THE WAR" IS A WORD ABOUT A LEAVE: it goes when that leave is made something else, whoever does it, and does not come back with
+   the kind (chat 624, 28 Dec 26; [ASTRA-LOOK-BACK-FAULTS] R7-1). Who files it then: state/shareddelete-handover.test.ts. Last in this file: it stands in
+   the three-squadron world, with people signed in. */
+describe('an approved leave made something else is the Inputs page’s from then on (D1166, D759)', () => {
+  withThird()
+  const NEXT = '2026-07-22'
+  const moved = () => { approved(RANGER); signInAs('saber'); expect(moveRecords(movableRecords([{ personId: RANGER, date: DAY }]), 1)).toBe('moved')
+    const r = leaveInputAt(RANGER, NEXT) as unknown as { iid: string; lwMoved?: unknown }; expect(r.lwMoved, 'the premise: moved on the war').toBeTruthy(); return r.iid }
+  const at = (id: string): any => INPUTS.find((x: any) => x.iid === id)
+  const save = (id: string, who: 'saber' | 'ranger', d: object) => { signInAs(who); return commitInput(at(id), { ...draftOf(at(id)), ...d }, [RANGER]) }
+
+  it('made a Meeting, given to Outlaw and made leave again: the war names no approver on it and moves nothing', () => {
+    approved(HEX)
+    for (const [who, d] of [[HEX, MEETING], [OUTLAW, {}], [OUTLAW, LEAVE]] as const) expect(people('saber', [who], d)).toBe(true)
+    expect(placedFacts(OUTLAW, DAY)).toEqual([]); expect(movableRecords([{ personId: OUTLAW, date: DAY }])).toEqual([])
+    expect([getState().grid[OUTLAW]?.[DAY], lockedOnWar(getState().views[OUTLAW]![DAY]!)], 'on the war as leave filed on the Inputs page').toEqual(['LL', true])
+  })
+  it('a scheduler’s change that leaves it a leave keeps the approval: its words, its dates, LL made OL', () => {
+    approved(HEX)
+    for (const d of [{ remarks: 'Bali' }, { end: NEXT }, { type: 'OL' }]) { expect(people('saber', [HEX], d)).toBe(true); expect(!!the().lw, JSON.stringify(d)).toBe(true) }
+  })
+  for (const [who, d] of [['saber', MEETING], ['ranger', { allday: false, half: 'am', sTime: '00:00', eTime: '12:00' }]] as const)
+    it(`a leave moved on the war, then ${who === 'saber' ? 'made a Meeting by Saber' : 'made a morning by Ranger himself'}: Ranger’s next change of it is saved`, () => {
+      const id = moved()
+      expect(save(id, who, d)).toBe(true)
+      expect(save(id, 'ranger', { remarks: 'Bali' })).toBe(true)
+      expect([at(id).remarks, at(id).lw ?? null, at(id).lwMoved ?? null]).toEqual(['Bali', null, null])
+    })
+  it('a leave moved on the war, made a Meeting: Undo gives it back moved and approved, Redo makes it the Meeting again', () => {
+    const id = moved(), was = JSON.stringify(at(id))
+    expect(save(id, 'saber', MEETING)).toBe(true)
+    const now = JSON.stringify(at(id))
+    expect(globalUndo().ok).toBe(true); expect(JSON.stringify(at(id))).toBe(was); expect(getState().states[RANGER]?.[NEXT]).toMatchObject({ state: 'approved' })
+    expect(globalRedo().ok).toBe(true); expect(JSON.stringify(at(id))).toBe(now)
+    expect([at(id).lw ?? null, at(id).lwMoved ?? null, getState().grid[RANGER]?.[NEXT] ?? null]).toEqual([null, null, null])
+  })
+  it('a reload after it: still the Meeting, with no approval, nothing on the war’s day, no request back', () => {
+    const board = new Whiteboard()
+    board.set('settings', 'schema', JSON.stringify(makeSchema(SCHEMA_VERSION, true)))
+    wireRows(board); writeSeedRows(board)
+    const id = moved()
+    expect(save(id, 'saber', MEETING)).toBe(true)
+    const now = JSON.stringify(at(id))
+    _resetTimeline(); INPUTS.length = 0; hydrate(board); lwInitStore(worlds.u142!); raptorInitStore(); setPeople(projectPeople()); wireLeaveWarSync()
+    expect(JSON.stringify(at(id))).toBe(now)
+    expect([at(id).lw ?? null, at(id).lwMoved ?? null]).toEqual([null, null])
+    for (const d of [DAY, NEXT]) expect([getState().grid[RANGER]?.[d] ?? null, raw(RANGER, d)], d).toEqual([null, []])
   })
 })
