@@ -21,18 +21,19 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/checks-each-merge-631 -->
-### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: the plan cleared, the build begun — written 28 Dec 26, evening — verify before use
+### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: built; its reads, its trial and his look to come — written 28 Dec 26, evening — verify before use
 - **Where it started:** chat 631 designed it and he ruled D4700 to D4703, "all as recommended". Chat 635 has step 1 of [CHECKS-EACH-MERGE] only: quick checks while a job is fixed (D4701).
 - **Shipped:** nothing live.
-- **The plan, version 3, cleared** (V-b5449032; its slip `.claude/plan-clearances/V-b5449032.md`): `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`. Follow it; its §2 holds the facts measured. Its reads: `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-plan-reads.md`. The later readers' brief: "Hold the finished work against the slip: what it does that the plan does not say, and what the plan says that it does not do."
-- **Built and green on his PC, tests first (each file run alone, as the PC's rule asks):** §3 and §4 in `deploy.yml`, `pages.yml`, `docs-guard.yml`, both held copies, `checks-passed.mjs` (27), `reading-tests.mjs` (3; its list holds 23 files), `early-link.test.mjs` (24, the script itself unchanged), `report.mjs` (63). The seven guards' tests are wired in: two in the document check, five in `build`; all pass on his PC, 65 seconds in all, not yet seen on Linux. The 23 file-reading tests themselves are not run yet: the PC sends them to GitHub.
-- **Still to build, in this order:**
-  1. The unsteady phone test (§5): `e2e/leavewar.spec.ts`, "on a phone the grid shown again after Approvals…"; its proofs on GitHub's machines (packages are installed here).
-  2. `raptor-port/scripts/ci/unsteady.mjs`, its test and the job `failed then passed` (§6; `continue-on-error: true` on the job; needs the test parts, never "checks passed"; its test run by `build`; `checks-passed.mjs` refuses a job name made by an expression, so write this one out).
-  3. The rules and guides (§8), the marks in the full rows, `file-map.md` (new files: `reading-tests`, `unsteady`, with their tests).
-- **Then:** the code read (two Astra, one Opus, high risk); the pull request, opened ready; the trial (§7); green; his look and "merge live".
-- **To tell him:** no real merge is tried in the trial (§7, last paragraph). The wrong "gap that exists today" was already put right with him.
-- **Branch:** `claude/checks-each-merge-631`, level with `main` of 16:41 (pull request 1096 in); no pull request yet; worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f; work files D:/raptor-work/635-checks/.
+- **The plan, version 4, cleared** (V-0aafbf76; its slip `.claude/plan-clearances/V-0aafbf76.md`): `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`. The later readers' brief: "Hold the finished work against the slip: what it does that the plan does not say, and what the plan says that it does not do."
+- **Built, each test file run alone on his PC and green:** §3 and §4 in `deploy.yml`, `pages.yml`, `docs-guard.yml`, both held copies, `checks-passed.mjs` (27), `reading-tests.mjs` (3), `early-link.test.mjs` (24), `report.mjs` (63); §6 in `unsteady.mjs` (18) and the job `failed then passed`, tried on a real run's two tries (51961627092); the older tests that spell out the workflow's lines: `held-by-runners.test.mjs` (33), `pages-publish.test.mjs` (27). §8: `shipping.md` (its limit 123 to 129), `shipping-steps.md`, the bug-check order and checklist, the overnight and handoff guides, `how-we-work-when-needed.md`, `gates-and-deploy.md`, `file-map.md`; marks in the full rows of D1086, D1089, D902, D1742, D4638 and D84.
+- **The third "unsteady" test is no test's fault (§5):** 80 recorded returns show the app blanking the phone grid for a moment. The test stands as on `main`; the fault is [LW-APPROVALS-PHONE-FLAKE], its evidence `raptor-port/docs/superpowers/briefs/2026-12-28-grid-goes-blank-after-approvals.md`. It must be mended before [RED-MAIN-REFUSED], a job of its own that changes the app.
+- **Next, in this order:**
+  1. The pull request, opened ready: its first full check (`gh pr list --head claude/checks-each-merge-631`), during the reads.
+  2. The reads: the code (high risk: two Astra sessions, one fresh Opus, blind to each other); the rule lines (a fresh Opus); the working guides (Astra, and a fresh Opus). Their orders and reports: D:/raptor-work/635-checks/. Fix what they find.
+  3. The trial (§7), green.
+  4. His look and "merge live". Once live: one line to every running chat (D4401), naming the open drafts 884, 1021, 1022, 1076; the next handoff removes the block of `claude/report-notes-616` (merged).
+- **To tell him:** no real merge is tried in the trial (§7, last paragraph); one of the three tests was not mended, and why; the grid fault, and that it comes before step 2.
+- **Branch:** `claude/checks-each-merge-631`, holds `main` of 16:41 (pull request 1096 in); worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f; work files D:/raptor-work/635-checks/.
 - **Open questions for him:** none. **Settled with other chats:** none open; chat 630's send-back hook is in force (a report with `Walk:` and `Not checked:` carries `report.mjs`'s print).
 - **Rulings:** none new; D4704 to D4719 are this job's to use · **Walk:** none, no app change · **Next chat number:** 636 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
