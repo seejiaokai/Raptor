@@ -35,7 +35,8 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 - The 14 other Leave War unit files that scroll the grid: all passed. Types clean.
 - Browser: `e2e/grid-jump-leavewar.spec.ts`, four tests, 12 of 12 on the mended app (three times each, his PC). Broken on purpose, twice each: without (a) the return and the month press red ("2027-10 drawn, no day in view", the recorded blank itself), 4 of 4; without (b) the second road red, 2 of 2; without the wake its own test red, 2 of 2; nothing else red in any.
 - **A test replaced (D4503):** "on a phone the grid shown again after Approvals draws the month in view by itself (his picture, 28 Oct 26)" in `e2e/leavewar.spec.ts` looked once, after fixed waits. The return test in the new file walks the same road and asks more: a drawn day in view at every look. The wake it no longer held has its own test, on a desktop.
-- **Not done yet:** WebKit on the mended app; 40 of 40 on GitHub, slowed too.
+- **Safari's engine** (Playwright's WebKit as an iPhone, nothing held back, the roster folded, real builds side by side): before the mend 7 of 24 month presses lost their days after showing them, after it 0 of 24 (`D:/raptor-work/642/blank-work/wk-watch.mjs`). It is not his iPhone.
+- **Not done yet:** 40 of 40 on GitHub, slowed too.
 
 **The double-tap guard** (`leavewar/ui/Matrix.tsx` `guardGrid`; `ui/madeat.ts`). Its moment is asked of the press by the browser's own stamp, with no timer; a press counts as fresh while one of its own events is still being heard, however late. Every pass the guard gave stands (the report's table, checked line by line against the code).
 - Failing first: `src/leavewar/ui/doubletap-busy.test.tsx`, 4 of its 5 red on the code before (run here), 5 of 5 green after. The fifth holds what must not change.

@@ -29,7 +29,7 @@ the later merge keeps both (D78).
 - **Part 1, the blank grid: BUILT, its two unit tests red first and each mend proved alone** (the sheet, §2 and §3; the report `D:/raptor-work/642/report-blank.md`). The fault is any jump to a month not drawn, not Approvals; not met in Chromium unless scroll events are held back, met in Playwright's WebKit.
 - **NEXT, in order:**
   1. **Part 1's browser tests: DONE** (`e2e/grid-jump-leavewar.spec.ts`, 12 of 12; each line taken out turns only its own red). The backlog's and the brief's account of the cause is corrected.
-  2. **WebKit** on the mended app, by the investigator's scripts in `blank-work/` (46 of 48 before): his iPhone's engine is where the fault shows.
+  2. **WebKit on the mended app: DONE** (7 of 24 before, 0 of 24 after, nothing held; `D:/raptor-work/642/blank-work/wk-watch.mjs`; the builds `built-main`, `built-mended` beside it). **The next step is 3.**
   3. **The plan** (over 40 lines of app code, D4643): one file under `raptor-port/docs/superpowers/plans/`, both parts, cleared by a fresh Opus; `node raptor-port/scripts/plan-gate.mjs`.
   4. The pull request opened ready; this test 40 of 40 on GitHub, slowed too (the backlog's "done when"); the roll-call; the walk's scenarios by Astra and a fresh Opus; its sizing, told to him; the walk (a fresh Opus, and a second one: medium risk); the reads (one Astra, one Opus); the sheet; GitHub's full check; his look.
 - **Shared file:** `leavewar/ui/Matrix.tsx` with pull request 1099 (`claude/plan-not-last-admin-632`; chat 643 takes it over from 639): the posting windows' props there, the drawing and the double-tap guard here; agreed, no overlap. Whichever goes live second brings `main` in and re-runs what the two touch together.
