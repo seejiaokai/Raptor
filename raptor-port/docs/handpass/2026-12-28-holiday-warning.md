@@ -38,6 +38,12 @@ WALK, medium risk: two fresh Opus walkers in Claude's cloud at once (D4365, D434
 lists `D:/raptor-work/623/job2/scen/`), phone and desktop. No new route in `find-your-way.md`: nobody can set out to do anything new here; the line
 appears in two windows that were there.
 
+**The last short walk (chat 636), on `d7ba69f261`: 17 scenarios, three fresh Opus in Claude's cloud at once, about 45 minutes.** The type of change: words and marks that come, go and move in two windows that were there, and one that saves later by itself.
+Only a walk can find here what moves under a finger, what is out of sight, and an answer that is no longer true once something behind the window has changed. The ledger says of such changes that the finds come from the second state and the second press, not
+the first. So: the plain round of each window, then each promise of the last round crossed with a second change, phone and desktop. The first walker (E1, H1, E2, E3, H2, H3) signs off; the second walker's part (bad data, the last button after a switch, what was
+saved) is dealt over two so that none runs long (E4, H4, H5, H6, H11, E5; H8, H9, H10, E6, H7). The scenarios come from two designers blind to each other; which from where, what was set aside and why, and the lessons of §7.11:
+`parts/2026-12-28-holiday-warning-scenarios-636.md`. No new route in `find-your-way.md`, for the reason above. The host drove the rare states first (`D:/raptor-work/636/walk/host.mjs`): all could be reached by pressing.
+
 ## 5. Found before the walk
 | # | Found by | What | Disposition |
 |---|---|---|---|
