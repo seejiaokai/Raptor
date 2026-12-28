@@ -7648,6 +7648,12 @@ export async function applyStudents(students, links, version) {
    cannot mix. For a full backup they tick it; the dialog and the confirmation
    both say which kind of file was written. */
 export let copyOpen = false, copyOpts = { charts: true, students: false }, copyPick = {};
+/* "STUDENTS & COURSES" FILLS THE LIST (owner D4670, 28 Dec 26 — "ok tick them all"): the window says "Tick both for a full
+   backup", and with only the chart on screen ticked, one chart of four went into the file. Ticking it ticks every
+   syllabus, each still his to untick; unticking it puts the list back as it was before that tick, unless he pressed the
+   list in between (one of its boxes, All or None). `before` is that list, `touched` that press; null while no tick has
+   filled it. */
+let copyFill = null;
 export async function openCopy() {
   /* Export writes what the STORE holds (collectCharts reads each chart's saved
      definition), so a ball added or linked and not yet saved was missing from
@@ -7662,13 +7668,25 @@ export async function openCopy() {
   copyOpts = { charts: true, students: false };
   /* copyPick keys by syllabus ID now (§9); the modal labels each by name. */
   copyPick = {}; orderedSylIds().forEach(id => { copyPick[id] = (id === curSylId()); });
+  copyFill = null;
   copyOpen = true; notify();
 }
-export function closeCopy() { copyOpen = false; notify(); }
-export function setCopyOpt(which, on) { copyOpts = { ...copyOpts, [which]: !!on }; notify(); }
-export function setCopyPick(id, on) { copyPick = { ...copyPick, [id]: !!on }; notify(); }
+export function closeCopy() { copyOpen = false; copyFill = null; notify(); }
+const everySyl = on => { const p = {}; orderedSylIds().forEach(id => { p[id] = !!on; }); return p; };
+export function setCopyOpt(which, on) {
+  copyOpts = { ...copyOpts, [which]: !!on };
+  if (which === 'students') {
+    if (on) { copyFill = { before: copyPick, touched: false }; copyPick = everySyl(true); }
+    else { if (copyFill && !copyFill.touched) copyPick = copyFill.before; copyFill = null; }
+  }
+  notify();
+}
+export function setCopyPick(id, on) { if (copyFill) copyFill.touched = true; copyPick = { ...copyPick, [id]: !!on }; notify(); }
 /* the Export window's All / None ([HUMAN-RETEST] Fable #5) */
-export function setCopyPickAll(on) { const p = {}; orderedSylIds().forEach(id => { p[id] = !!on; }); copyPick = p; notify(); }
+export function setCopyPickAll(on) { if (copyFill) copyFill.touched = true; copyPick = everySyl(on); notify(); }
+/* the list as HE last set it, for the count of what he changed (his D3349, D3613: a box the app fills in for him is not
+   one he changed) — so "Students & courses" alone is one box, and the window still closes unasked */
+export function copyListForCount() { return (copyFill && !copyFill.touched) ? copyFill.before : copyPick; }
 
 export async function saveCopyClick() {
   const ids = Object.keys(copyPick).filter(id => copyPick[id]);

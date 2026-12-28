@@ -11755,7 +11755,12 @@ screen:
     them. Each "already exists" question's third button reads **Skip this
     one**; the closing report names what was skipped and what was kept
     deleted. The Export done message says "a full backup" only for every chart
-    plus the students.
+    plus the students. **In the Export window "Students & courses" ticks every
+    syllabus too (D4670)**, each still his to untick; unticked, the list goes back
+    as it was before that tick, unless the list was pressed in between (a box, All
+    or None). The window opens as before: Charts, and the chart on screen alone.
+    "Discard what you typed?" counts the list as he last set it, never what the
+    tick filled in (D3349, D3613) — pinned by `src/tracker/trk-export-full.test.tsx`.
   - **Marking.** Last Flown is the latest day actually flown, worked out from
     the done flights; a correction or un-mark pulls it back; a day typed by
     hand stands until a later flight (D123). **The eight date boxes (Done on,
