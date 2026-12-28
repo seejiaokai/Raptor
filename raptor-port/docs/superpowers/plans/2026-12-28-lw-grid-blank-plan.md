@@ -8,7 +8,7 @@ Files it changes: raptor-port/src/leavewar/ui/Matrix.tsx, raptor-port/src/ui/Ask
 - His order, 28 Dec 26: a fresh Fable finds the cause, Opus builds, a failing test first, then the full bug check. Nothing goes live without his "merge live".
 - A failed mend goes to a fresh Fable for the cause (D4340). A test is never weakened, and one that asks something else is named (D4503).
 - The grid's speed rules stay: no scroll written under a moving finger, a month keeps its measured width, a phone draws a rolling window and a desktop the whole year (the Leave War page, "Leave War grid performance"; `raptor-port/docs/performance.md` Part 1).
-- The month he pressed stays lit (D1477). A period picked lands on its own first open date, else today, else its first day (D1177).
+- The month he pressed stays lit (D1477). A period picked lands on its own first open date from today, else today, else its first day (D1177).
 - What the double-tap guard lets through today stays let through: a mouse's single click, a quick tap elsewhere, a key, the month buttons, a tap after the moment (D262's reading, in the guard's own comments).
 - Nothing new is drawn or worded, so no mock-up is due (D1625).
 

@@ -3455,6 +3455,9 @@ export function Matrix() {
     if (plan.mode === 'skip') return
     if (plan.mode === 'edge') { landOnEdge(wrap, cell); return }
     if (Math.abs(plan.shift) > 1) { wrap.scrollLeft += plan.shift; ownLeftRef.current = wrap.scrollLeft }
+    // `measureStrip` is new at every render and left out on purpose: this runs only in the commit that changed the row
+    // set or the drawn months, always with that commit's own copy; listed, it would run at every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visWindow, colWin?.lo, colWin?.hi])
   /* the row set this render drew, for the measure to compare with (visSeqRef above) — the same test the rows are drawn by */
   useLayoutEffect(() => {
