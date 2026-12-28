@@ -181,6 +181,7 @@ describe('Kept for want of a period: only a real change ends the wait, and an en
     try {
       pick(jan(4)); press('hol-save')
       expect(el('hol-room').style.minHeight).toBe('170px')
+      expect(document.querySelectorAll('.kept').length, 'no empty lines over the amber box: they put its button under the fold on a phone').toBe(0)
       pick(jan(5))
       expect(q('hol-waiting')).toBeNull()
       expect(el('hol-room').style.minHeight).toBe('170px')

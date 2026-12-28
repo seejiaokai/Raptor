@@ -401,6 +401,8 @@ export function HolidayForm({ line, year, onClose }: {
   /* THE ROOM UNDER THE CALENDAR NEVER SHRINKS while the form is open: the amber box going with a change of the dates would lower the dates
      under the finger (a window on a phone stands in the middle), and a quick second press would take another date (the rule of 2 Sep 26) */
   const room = useRef<HTMLDivElement>(null)
+  /* the row's own spare lines, which that room starts from. Not over the amber box: there they put its button under the fold on a phone */
+  const kept = waiting ? '' : ' kept'
   useLayoutEffect(() => { if (room.current) room.current.style.minHeight = `${room.current.offsetHeight}px` })
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
@@ -454,8 +456,8 @@ export function HolidayForm({ line, year, onClose }: {
           status line (no new kind of mark — D1625); else "Saved". Its room is kept, said or not, under either kind: on a phone
           a line coming or going slid the dates 20px under the finger, and a quick second press took another date (28 Dec 26; the rule of 2 Sep 26) */}
       <div className="hol-room" data-testid="hol-room" ref={room}>
-        {why && !(waiting && outdate) ? <p className="every-err kept" data-testid="hol-err" role="alert">{why}</p>
-          : outdate ? <p className="hol-saved kept" data-testid="hol-outdate" role="status">{outdate}</p>
+        {why && !(waiting && outdate) ? <p className={`every-err${kept}`} data-testid="hol-err" role="alert">{why}</p>
+          : outdate ? <p className={`hol-saved${kept}`} data-testid="hol-outdate" role="status">{outdate}</p>
             : saved ? <p className="hol-saved kept" data-testid="hol-saved" role="status">{saved}</p>
               : <p className="hol-saved kept" />}
         {/* kept for want of a period, with a box of its own below: the days are still to be named, as it saves itself once there is one */}
