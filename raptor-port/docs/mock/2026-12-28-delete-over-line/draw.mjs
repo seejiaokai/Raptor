@@ -56,6 +56,8 @@ const addMagpie = async signIn => {
   await page.click('#accAdd'); await L.wait(page, 900); await L.said(page, 'added ' + MAN)
   if (await page.locator('#accAddCancel').isVisible()) { await page.click('#accAddCancel'); await L.wait(page, 400) }
 }
+/* Ranger's words under his name: the pink box round them */
+const markPlan = async off => { const h = await L.rowOf(page, 'Ranger').elementHandle(); await h.evaluate((r, off) => { const e = r.querySelector('.acc-sub') || r.querySelector('.acc-tap'); e.style.outline = off ? '' : '2px solid #ff5fa2'; e.style.outlineOffset = off ? '' : '0px' }, !!off) }
 const at = async (who, y) => { await L.rowOf(page, who).evaluate((e, y) => window.scrollBy(0, e.getBoundingClientRect().top - y), y); await L.wait(page, 400) }
 const rowPic = async (name, who, foot) => { const r = await L.rowOf(page, who).boundingBox(); const b = foot ? (await rectOf(foot)).b : r.y + r.height; await shot(name, r.y - 6, b + 10) }
 
@@ -68,9 +70,15 @@ const PARTS = {
     await V('po-confirm').click(); await L.wait(page, 600); await measure('FIRST WINDOW ASKED'); await mark(page, '.askcard-warn', 2); await cutSheet('6-first-asked-new'); await mark(page, null)
     await V('po-delete-go').click(); await L.wait(page, 900)
     await L.warDay(page, t3, 'bane'); await calm(); await words('SAVED SHEET', '.bidsheet'); await mark(page, '[data-testid="postout-date"]', 2); await cutSheet('1-saved-sheet'); await mark(page, null)
-    await old(true); await calDay('postout-date', t0); await calm(); await measure('WITHOUT'); await cutSheet('2-asked-without')
+    await old(true); await calDay('postout-date', t0); await calm(); await measure('WITHOUT'); await mark(page, '.askcard', 1); await cutSheet('2-asked-without'); await mark(page, null)
     await V('postout-delete-cancel').click(); await L.wait(page, 500); await old(false)
     await calDay('postout-date', t0); await calm(); await measure('WITH'); await mark(page, '.askcard-warn', 2); await cutSheet('3-asked-new'); await mark(page, null)
+    /* Delete pressed: what is on the screen then, whatever it is */
+    await V('postout-delete-go').click()
+    for (const ms of [250, 900]) { await L.wait(page, ms); console.log('AFTER DELETE', JSON.stringify(await page.evaluate(() => { const t = document.getElementById('toastEl'); return { note: t && getComputedStyle(t).opacity !== '0' ? t.textContent : null, sheet: !!document.querySelector('.bidsheet') } }))) }
+    if (phone) await shot('4-after-delete', 0, H); else await shot('4-after-delete', 0, H)
+    await calm(); await L.admin(page, 'Squadrons'); await calm(); await words('150 ROW AFTER', '#sqList .acc-row:nth-child(3)')
+    { const r = await rectOf('#sqList .acc-row:nth-child(3)'), x = await rectOf('.adm-pane'); await mark(page, '#sqList .acc-row:nth-child(3)'); await shot('15-reminder-row', r.y - 10, r.b + 10, phone ? 0 : x.x - 8, phone ? W : x.r + 8); await mark(page, null) }
   },
   /* A 150 PERSON WITH NO SIGN-IN, opened by Hunter from 142's Users */
   async nosignin() {
@@ -93,10 +101,10 @@ const PARTS = {
   },
   /* A SLIP: Ranger posted overseas from today, then "Undo post out" */
   async slip() {
-    const t0 = await day(0); await L.admin(page, 'Users'); await calm(); await at('Ranger', 330); await mark(page, null); await rowPic('12-slip-before', 'Ranger'); await words('RANGER BEFORE', '.acc-row:has(.acc-tap)')
+    const t0 = await day(0); await L.admin(page, 'Users'); await calm(); await at('Ranger', 330); await mark(page, null); await markPlan(); await rowPic('12-slip-before', 'Ranger'); await markPlan(true); await words('RANGER BEFORE', '.acc-row:has(.acc-tap)')
     await openPost(t0); await V('po-overseas').click(); await L.wait(page, 400); await words('SHEET', '[data-testid="po-blocked"]'); await V('po-confirm').click(); await L.wait(page, 1200)
     await L.warDay(page, t0, 'bane'); await V('postout-undo').click(); await L.wait(page, 1200); await L.said(page, 'undo post out')
-    await L.admin(page, 'Users'); await calm(); await at('Ranger', 330); await rowPic('13-slip-after', 'Ranger'); console.log('RANGER AFTER', await L.rowOf(page, 'Ranger').innerText())
+    await L.admin(page, 'Users'); await calm(); await at('Ranger', 330); await markPlan(); await rowPic('13-slip-after', 'Ranger'); console.log('RANGER AFTER', await L.rowOf(page, 'Ranger').innerText())
   },
   /* PLAN GIVEN TO A MAN ALREADY POSTED OUT ON A LATER DATE */
   async later() {
