@@ -32,6 +32,7 @@ import { UsersJumps, useWide, usePinnedTop, useListRemade, useNameInSight, atPag
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { undoNoteReplaced } from '../state/undo-wire'
+import { plansNow, withPlanLost, type PlansWas } from '../state/planlost'
 import { useUndoMark } from './undofollow'
 import { elogWhen } from '../engine/editlog'
 import {
@@ -130,7 +131,22 @@ function RoleSelect(p: { id: string; value: AccountRole; unit: string; onChange:
     {adminOff && <RoleNote id={`${p.id}Note`} unit={adminOff} />}
   </>
 }
-const done = (bad: string | null, ok: string) => { if (bad) HOOKS.toast(bad, 'warn'); else HOOKS.toast(ok); notify(); return !bad }
+/* THE RECEIPT, AND WHAT THE SAVE HAS COST (his D4720 — state/planlost.ts: "Saved. Only a master admin can plan 150 now. …", in
+   amber). `PLANS_WAS` — who could plan each squadron just before this press wrote, read once, by the page's afterWrite.
+   Read against what stands once the press has settled: the redraw here is what lets a posting run that was waiting, and
+   that posting can end the last Plan. So the page is drawn FIRST, the notes that raises held, then the one receipt, then
+   those notes, in the order they always had: said before and again after, the page's own batch would join both. The app's
+   notes are put back whatever the drawing does */
+let PLANS_WAS: PlansWas | null = null
+const receipt = (ok: string): void => {
+  const say = HOOKS.toast, held: any[][] = []
+  HOOKS.toast = (...a: any[]) => { held.push(a) }
+  try { notify() } finally { HOOKS.toast = say }
+  const n = PLANS_WAS ? withPlanLost(ok, PLANS_WAS) : { msg: ok, lost: false }
+  if (n.lost) HOOKS.toast(n.msg, 'warn'); else HOOKS.toast(n.msg)
+  for (const a of held) (HOOKS.toast as any)(...a)
+}
+const done = (bad: string | null, ok: string) => { if (bad) { HOOKS.toast(bad, 'warn'); notify() } else receipt(ok); return !bad }
 /* the post-in date box (D308): opens on today; the account works at once, the Leave War counts him from the date.
    `onSelect` — every pick, the day already shown included (ui/DateBox.tsx): the archived row's and Give access's boxes
    mark the date his by it (the plan's §1.3) */
@@ -1509,7 +1525,7 @@ function ArchivedEditor(p: {
         ? restoreArchivedAs(p.pid, want, day)
         : restoreProblem(p.pid, day) || callsignProblem(callsign, p.pid) || (restoreArchivedPerson(p.pid, day) ? null : 'That did not save')
       if (bad) { setErr(bad); return }
-      HOOKS.toast(`${want} restored — ${has ? 'he can sign in, and ' : ''}he'll be asked to check his quals and CAT`); notify(); p.onClose()
+      done(null, `${want} restored — ${has ? 'he can sign in, and ' : ''}he'll be asked to check his quals and CAT`); p.onClose()
     })
   }
   const saveName = () => {
@@ -2074,7 +2090,9 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
   }
   const afterWrite = (pressed: Slot | 'none', write: () => void): void => {
     HOOKS.toastBatch(() => {
-      write()
+      /* (every write of the page passes here: who can plan each squadron is read once, just before it — `receipt`) */
+      PLANS_WAS = plansNow()
+      try { write() } finally { PLANS_WAS = null }
       const c: Closed = { row: false, give: false, add: false }
       const said: string[] = []
       for (const k of SLOTS) {

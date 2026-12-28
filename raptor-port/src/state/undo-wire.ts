@@ -22,7 +22,7 @@ import { decodeRoleId } from '../engine/mission-role'
 import { peopleStore, settingsStore } from './people-settings-commit'
 import { rosterRestoreProblem } from './roster-restore'
 import { seedAccounts, seedAccountRow, levelIn, accountById, ACCOUNT_PFX, signedInAccount, adminNow, masterRightLeft, plansOnMembers, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
-import { unitRows, seedUnitRow, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds } from './units'
+import { unitRows, seedUnitRow, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds, datedBreach } from './units'
 import { trackerWaitsOn } from '../tracker/undo-bridge.js'
 import { setDescribeUnits } from '../undo/describe'
 import { store } from '../engine/hooks'
@@ -64,9 +64,10 @@ import { addedLeaveHours, barsWrite, isLeaveCode, isSickCode, notation, overlaps
 import { dm, onMedical, typeLabel } from '../leavewar/inputgate'
 import { inputDates, warCodeOf, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
-import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
+import { UNIT_ROW_PREFIXES, GRANT_PFX, HOME_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
 import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
 import { tellMovesFirst, linesMoved } from './acctlines'
+import { plansNow, planLost, planLostWords, type PlansWas } from './planlost'
 import { UNIT } from '../engine/unitview'
 import { split, localOf, qualify } from '../storage/unitid'
 import { storedPlan } from './plan-foreign'
@@ -1185,22 +1186,41 @@ function makeAdminStuck(entry: UndoEntry, dir: 'undo' | 'redo'): string | boolea
 let PLAN_CHECKS = true
 export const _planChecks = (on: boolean): void => { PLAN_CHECKS = on }
 
+/* A MOVE WHOSE DAY HAS BEGUN IS ANSWERED BY THAT, BEFORE THE LAST-ADMIN LOCK (with his D4720): it can never be taken back
+   (D2119), and that answer is said once and passed over, so the older steps behind it are reached. Asked first, the lock
+   ("Hunter is 150's last admin…" — his first admin moved in yesterday) stood in its way at every press. The save gate gives
+   the answer, as before; here its own question (units.ts datedBreach) is only asked early, of a step that holds a man's
+   squadron row, so any other step still hears the lock. */
+function moveBegun(changes: readonly Change[]): boolean {
+  const pids = changes.filter(c => c.collection === 'settings' && String(c.id).startsWith(HOME_PFX))
+    .map(c => String(((c.after ?? unitRows().homes.find(h => HOME_PFX + h.id === c.id)) as { pid?: unknown } | undefined)?.pid ?? ''))
+  return pids.length > 0 && datedBreach(unitRows(), unitRowsAfter(changes), todayIso(), { pids, units: [] })?.code === 'begun'
+}
+
 /* THE UNDO'S NOTE, AND WHAT AN OPEN WINDOW ADDS TO IT (his D1582, widened by D4359): "Undid: Ace's Trip. The remark you typed
    was replaced." The window learns what of his it replaced only as it is drawn again, after the note is up, so the note
    is shown again whole in that same moment, before anything is painted; where a landing draws the page first, what is to be
    added waits for the note. Kept for one Undo or Redo (its mark), each sentence once; and added only while that note is the
-   one showing, never over a later one. */
-let NOTE = { mark: -1, head: '', says: new Set<string>() }
-const noteNow = () => (NOTE.mark === restoreMark() ? NOTE : (NOTE = { mark: restoreMark(), head: '', says: new Set() }))
+   one showing, never over a later one.
+   IT ALSO SAYS WHERE THE STEP LEFT A SQUADRON NOBODY BUT A MASTER ADMIN CAN PLAN (his D4720 — state/planlost.ts), and is then
+   amber, whichever of the two raises it: `lost` — such squadrons, read against who could plan each when the press was made
+   (PRESS_PLANS, taken by `tellFirst` before every press and spent by the note, so a press refused leaves nothing to a later one). */
+let PRESS_PLANS: PlansWas | null = null
+let NOTE = { mark: -1, head: '', says: new Set<string>(), kind: '' }
+const noteNow = () => (NOTE.mark === restoreMark() ? NOTE : (NOTE = { mark: restoreMark(), head: '', says: new Set(), kind: '' }))
 const noteWords = (n: typeof NOTE): string => (n.says.size ? `${n.head}${/[.!?]$/.test(n.head) ? '' : '.'} ${[...n.says].join(' ')}` : n.head)
-export function sayUndone(text: string): void { const n = noteNow(); n.head = text; toast(noteWords(n), '') }
+export function sayUndone(text: string, lost: readonly string[] = []): void {
+  const n = noteNow(); n.head = text
+  if (lost.length) { n.says.add(planLostWords(lost)); n.kind = 'warn' }
+  toast(noteWords(n), n.kind)
+}
 export function undoNoteReplaced(says: readonly string[]): void {
   const n = noteNow(), up = !!n.head && toastShowing()?.msg === noteWords(n)
   if (n.head && !up) return
   const had = n.says.size
   for (const x of says) n.says.add(x)
   if (n.says.size === had) return
-  if (up) toast(noteWords(n), '')
+  if (up) toast(noteWords(n), n.kind)
 }
 
 export function installGlobalUndo(): void {
@@ -1225,7 +1245,7 @@ export function installGlobalUndo(): void {
   setUndoHooks({
     loadContext,
     snapView,
-    showBubble: sayUndone,
+    showBubble: text => { const was = PRESS_PLANS; PRESS_PLANS = null; sayUndone(text, was ? planLost(was) : []) },
     /* the change history's line for an undo or a redo, on every day it touched ([DRAFT-PENDING], Astra DP-04) */
     reversed: (entry, dir, restore) => {
       logReversed(entry as any, dir)
@@ -1254,7 +1274,8 @@ export function installGlobalUndo(): void {
     /* …and A7 (the reshape plan §6.2): an entry put back on a man's day now another squadron's says war's sentence before
        anything is written — a removal, of one entry of two or of the last, still passes (leavewar/sync.ts warDayRefusal) */
     /* …and A1 / A4 (the fix reads): no right left on a master admin's account, refused naming who made him one (D148) */
-    restoreRefusal: (changes, dir, entry) => rosterRestoreProblem(changes as any, dir)
+    /* (…a move whose day has begun aside: the gate's own answer, moveBegun above) */
+    restoreRefusal: (changes, dir, entry) => (moveBegun(changes) ? null : rosterRestoreProblem(changes as any, dir))
       /* …and U2's R3 (b): a Plan given or ended by one who may not, asked here too so the gate path agrees */
       || (PLAN_CHECKS && entry && planRestoreStuck(entry, dir) ? outOfBandWords('', () => false) : null)
       || warDayRefusal(changes as any),
@@ -1294,8 +1315,9 @@ export function installGlobalUndo(): void {
     /* (fix read 12, fault E — Astra 2): and with the right as it stood before the restore the other way took it, so a
        repeated Undo / Redo puts back the day an earlier restore gave it, never the step's older one */
     redate: (c, dir, offAt, stood) => restoreRedated(c, offAt, dir, stood),
-    /* a move whose day has come and is not yet told is told before every Undo and Redo (acctlines.ts tellMovesFirst) */
-    tellFirst: () => tellMovesFirst(),
+    /* a move whose day has come and is not yet told is told before every Undo and Redo (acctlines.ts tellMovesFirst); then who
+       can plan each squadron is read, for the note (D4720) */
+    tellFirst: () => { tellMovesFirst(); PRESS_PLANS = plansNow() },
     stoodNow: (c) => restoreStood(c),
     /* A-v: which squadron each world holds now, and the squadrons he can still reach or has left */
     worldNow,
