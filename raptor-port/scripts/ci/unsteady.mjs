@@ -284,3 +284,4 @@ async function main([mode, ...rest], env) {
   try { await noteRun(rest[0], rest[1], env) } catch (e) { console.log(`::warning::What failed and then passed could not be written down: ${calm(e.message)}`) }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2), process.env).catch(e => { console.error('unsteady: ' + e.message); process.exitCode = 2 })
+if (process.env.GITHUB_JOB === 'failed-then-passed' && process.env.ATTEMPT === '1') process.exitCode = 1 // TRIAL 635: this step fails on purpose
