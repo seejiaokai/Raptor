@@ -304,7 +304,9 @@ cases(app, ['cd $env:CLAUDE_PROJECT_DIR; npm ci', 'Set-Location $env:HOME; npm c
   true, 'PowerShell', home);
 cases(app, ['cd ~; npm ci', 'cd $HOME; npm ci', 'cd $env:tmp; npm ci', 'cd $Env:Temp; npm ci'],
   false, 'PowerShell', { ...home, HOME: app, USERPROFILE: real });
-cases(app, ['cd $env:TEMP\\real; npm ci', 'cd "$env:USERPROFILE\\real"; npm ci'], false, 'PowerShell', home);
+/* a backslash parts folders on Windows alone: on GitHub's Linux machines `copy\real` is one odd name, so these two are the PC's */
+if (process.platform === 'win32') cases(app, ['cd $env:TEMP\\real; npm ci', 'cd "$env:USERPROFILE\\real"; npm ci'], false, 'PowerShell', home);
+else test('PowerShell allows a folder written with a backslash', { skip: 'Windows alone parts folders with a backslash' }, () => {});
 cases(real, ['cd ../raptor-port; cd $TEMP; npm ci'], true, 'PowerShell', { TEMP: real });
 cases(real, ['cd ../raptor-port; cd $temp; npm ci', 'cd ../raptor-port; cd $temp; bash -c "npm ci"'],
   true, 'Bash', { TEMP: real });

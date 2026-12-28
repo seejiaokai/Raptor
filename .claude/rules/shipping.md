@@ -26,7 +26,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - **Before every merge into `main`** — on his word, a notes-only one, an "auto merge live" run — **open the steps and
   follow the four there:** take the merge lock, check that `main`'s newest check of the app has not failed, timed out or been
   cancelled (one still running is fine; only a merge that mends it or puts the old version back goes onto a failed one;
-  D4638, the agent's reading) and that the branch is level with `main`, `gh pr merge <PR> --merge` (never `--auto`), release the lock (D1746).
+  D4638, the agent's reading) and that the branch is level with `main`, `gh pr merge <PR> --merge --match-head-commit <the commit whose checks were read>` (never `--auto`), release the lock (D1746).
 - Parallel chats never clash in anything and two never merge at once: each merges on his word, or by itself where the
   notes rule allows, one at a time; the later one brings `main` in first and renumbers its own clashing rulings; each
   keeps its own branch, ports and rulings range (D78, D228, D1746, D3994, D4000, D4020, D4021, D4032, D4186, D4430). How many chats work at once is his to decide —
@@ -39,8 +39,12 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Finished jobs waiting on his "merge live" at once may merge as one — **open the steps first** (D822, D1930).
 - Change → its own tests green locally → commit and push to the session branch (one open pull request accumulates the
   lot) → open the pull request into `main` as soon as the job is built, so its checks run during the walk or
-  the read, whichever is first (D1086, D4692) → once the work is ready for his look, send him its GitHub preview link, built by the pull request's own
+  the read, whichever is first (D1086, D4692, D4701) → once the work is ready for his look, send him its GitHub preview link, built by the pull request's own
   run, its saved data kept till another preview opens; all links GitHub's, Vercel's on his ask (D3353, D3356, D3367).
+- **One full check when the job is built, a quick one (about 5 minutes) at each save that fixes something, one full check at the end
+  (D4701): open the steps before pushing the first fix.** The pull request opens ready: the full check. `gh pr ready <n> --undo`
+  makes it a draft: each push is a quick check, and GitHub refuses to merge it. After the last fix bring `main` in, then `gh pr ready <n>`: the full
+  check. "Green" means "checks passed" on the last pushed commit, its run ended, never "quick check only"; only then his look.
 - The link and the pictures come whenever you need him to review something, and when the work is done — not after
   every push of unfinished work (D905, D906, D4301). Where the link is: the steps.
 - **Never push while that pull request's checks are running:** any push, even of notes, cancels the run in progress
@@ -57,7 +61,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 ## "Done" means LIVE — on the GitHub link, Vercel brought up to date
 
 - The job's closing records are pushed before his look is asked for, written to be true once it is live. On his "merge
-  live", merge at once if the run on the last pushed commit is green and the branch is level with `main`; nothing is
+  live", merge at once if the full check on the last pushed commit is green and the branch is level with `main`; nothing is
   pushed between his word and the merge, except bringing `main` in when the branch is behind it (D1742, D78, D1746).
 - Then carry it the whole way without checking in — **open the steps for how to read each:** the GitHub link shows the merge,
   within minutes where its files are proven to be exactly those that passed less than a day ago, else once `main`'s own run is
@@ -92,12 +96,14 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 
 ## The checks
 
-- While the repo is public, GitHub's run of the pull request, the same set as his PC's, is a job's full check (how long
-  it takes: the steps); on his PC run only the tests of what you change and the build the walk drives (D1086, D1089, D902). A
+- While the repo is public, GitHub's run of a ready pull request, the same set as his PC's, is a full check; a job's last one is on its final files (how long
+  it takes: the steps); on his PC run only the tests of what you change and the build the walk drives (D1086, D1089, D902, D4701). A
   branch with no pull request, or one based on another branch, starts no checks. GitHub's machines download the
   project without the walks' pictures, which no check reads (D1091).
-- Nothing merges until GitHub's run on the branch's last pushed commit is green and the rules above allow the merge
+- Nothing merges until GitHub's full check on the branch's last pushed commit is green, never a quick one (D4701), and the rules above allow the merge
   (§"Push" and "merge live", D4063). Fix a red run before asking for his look (D1086, D151).
+- A test or part that fails and then passes with no app file changed is named on the run's page by itself. The chat whose run
+  names one looks into it that day: mends it, or files it by name (D4701).
 - Once the repo is private again — at the handover to his IT side, not before (D3904) — the full check is back on his
   PC and his runner restarts — read the steps first (D89, D106, D1530).
 - **His PC is shared by booked places. Open the steps before a heavy check, a walk, a browser test or an install** ([PC-PLACES], D228, D3994, D4000). Heavy checks go to GitHub first: his PC refuses one GitHub can run, any other heavy check runs with its reason recorded, and no wait for a free PC passes 5 minutes (D4430). On his PC a heavy check runs alone through `gatelock.mjs exec`, or `run` for the whole gate set. A check GitHub can run (the whole gate set, the full unit suite, several unit test files, all browser tests, Tracker smoke, speed check, the adapted probes, the document self-test, a break-test list naming several files) is refused there unless the chat gives a true reason: it needs files or a sign-in only this PC has, tests Windows itself, or measures speed (D4430, the agent's reading). Any other (several chosen browser files, one probe, several `node --test` files) needs none from the chat. Never take the checks lock by hand. To keep the PC from the first heavy check to the last, give `exec` the checks as one command; one inside it that GitHub can run is refused the same way. The launcher releases the lock when its command ends, pass or fail. For a stale lock follow the steps. The merge lock is unchanged (D4030, D4032, D4430, D4081, D4184, D4224, D4225). Walks, including fanned-out walks, and single-file browser tests book places for their browsers, with room held back. Builds, one unit test file and installs count as light jobs and never queue behind a walk unless a heavy check is already waiting for it, in which case new light jobs wait or are refused until that check finishes (D4186, D4430). A typecheck alone and work needing no place are never held or counted. A finished desktop walk script goes by itself to GitHub's Windows machines if the expected wait is over about 2½ minutes or unknown, by the steps' send command (D3993), and a live walk that is long or would wait goes to Claude's cloud (D4424, D4368). During the changeover an older branch's heavy run could overlap a walk. A browser started outside the usual routes may go uncounted (D4020, D4021).

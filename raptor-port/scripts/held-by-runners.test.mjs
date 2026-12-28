@@ -251,7 +251,8 @@ test('Fable 2: the workflow\'s guard job cannot be made harmless — its command
   const block = (job) => { const a = yml.indexOf(`\n  ${job}:\n`); assert.ok(a >= 0, job); const b = yml.slice(a + 1).search(/\n {2}[A-Za-z0-9_-]+:\s*\n/); return yml.slice(a, b < 0 ? undefined : a + 1 + b) }
   const g = block('held-by-runners')
   assert.match(g, /\n {4}needs: \[changes, unit, geometry\]\n/)
-  assert.match(g, /\n {6}always\(\) && needs\.changes\.outputs\.code == 'true' && \(/)
+  /* since 28 Dec 26 (his D4701) a draft's quick check, which runs neither leg, leaves it out; "checks passed" asks for it on every full run */
+  assert.match(g, /\n {6}always\(\) && needs\.changes\.outputs\.code == 'true' && needs\.changes\.outputs\.quick != 'true' && \(/)
   assert.ok(!/continue-on-error/.test(g), 'no continue-on-error on the guard')
   const steps = g.split('\n      - ')
   const last = steps[steps.length - 1].split(/\r?\n/).filter((l) => l.trim() && !/^\s*#/.test(l)).map((l) => l.trimEnd())
