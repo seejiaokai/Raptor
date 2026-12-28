@@ -16,8 +16,9 @@ import { NOTICES } from '../state/notices'
 import { notify } from '../state/store'
 import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { globalUndo } from '../undo/timeline'
-import { commitInput, draftOf } from './inputedit'
+import { commitInput, draftOf, removeInput } from './inputedit'
 import { setInpEdit, setOilAsk } from './pops'
+import { toast, toastShowing } from './toast'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -143,6 +144,63 @@ describe('"Keep them" picks them again and saves nothing (D4761, drawing 10a)', 
       expect(card(), had).not.toBeNull()
       await keep(); expect(lit(), had).toEqual(sorted([HEX, TALLY, had!]))
     }
+  })
+})
+
+/* THE NOTE GOES WITH WHAT IT SPEAKS OF (the walks of 29 Dec 26): "Save" pressed within its seconds closed the window, and "Outlaw and Tally are
+   picked again. Nothing is saved yet." stood on over an input just saved */
+describe('the note after "Keep them" goes the moment what it speaks of is over; any other note stays', () => {
+  const up = (): string | null => toastShowing()?.msg ?? null
+  const YET = 'Outlaw and Tally are picked again. Nothing is saved yet.'
+  beforeEach(() => { vi.spyOn(HOOKS, 'toast').mockImplementation(toast as typeof HOOKS.toast) })      // as the app wires it at its start (main.tsx)
+  const kept = async (): Promise<void> => {
+    filed('ranger', [HEX, OUTLAW, TALLY]); await open('hex')
+    await tap(TALLY, OUTLAW); await type('#inpEditRmk', 'Room 4'); await save(); await keep()
+    expect(up(), 'the premise: the note is up').toBe(YET)
+  }
+  it('saved, the input seen on the page, so the save raises no note of its own: gone with the window; what a reader is told of the save stays', async () => {
+    await kept()
+    /* the page as a browser lays it out: the saved input is drawn wearing its mark, and in view (ui/seen.ts) */
+    const doc = document as unknown as { elementFromPoint?: unknown }, had = doc.elementFromPoint
+    doc.elementFromPoint = () => document.querySelector('[data-fresh]')
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 10, right: 210, top: 100, bottom: 130, width: 200, height: 30, x: 10, y: 100, toJSON: () => '' })
+    try {
+      await save(); await act(async () => { await new Promise(r => { setTimeout(r, 200) }) })
+      expect(document.querySelector('[data-fresh]'), 'the premise: it is marked on the page').not.toBeNull()
+      expect([win(), the().remarks, up(), document.getElementById('srSay')?.textContent]).toEqual([null, 'Room 4', null, 'Input updated'])
+    } finally { doc.elementFromPoint = had }
+  })
+  it('saved with nothing to write', async () => {
+    filed('ranger', [HEX, TALLY]); await open('hex'); await several(); await save(); await keep()
+    expect(up(), 'the premise').toBe('Tally is picked again.')
+    await save(); expect([win(), up()]).toEqual([null, null])
+  })
+  it('the ✕, and "Discard and close"', async () => {
+    await kept(); await press(tid('win-inputedit-x'), 'the ✕'); expect(up(), 'only asked').toBe(YET)
+    await press(tid('inped-escask-go'), 'Discard and close'); expect([win(), up()]).toEqual([null, null])
+  })
+  it('another page', async () => {
+    await kept(); await doing(() => setPage('quals')); expect(up()).toBeNull()
+  })
+  it('the input taken away behind it, as an Undo does: the note that says so stays', async () => {
+    await kept(); await doing(() => { expect(removeInput(the())).toBe(true) })
+    expect([win(), up()]).toEqual([null, 'That input was removed while its window was open, so the window has closed'])
+  })
+  it('one it names unpicked again, or dropped by the switch; not for somebody it does not name', async () => {
+    await kept(); await tap(DRIFTER); expect(up(), 'Drifter picked').toBe(YET)
+    await tap(DRIFTER); expect(up(), 'and unpicked').toBe(YET)
+    await tap(TALLY); expect([!!win(), up()]).toEqual([true, null])
+    await kept(); await several(); expect([!!win(), up()]).toEqual([true, null])
+  })
+  it('the input saved by another door behind the window', async () => {
+    await kept(); await doing(() => { expect(behind(inIt(), { start: '2026-07-22' })).toBe(true) })
+    expect([!!win(), up()]).toEqual([true, null])
+  })
+  it('a note raised since is never taken away', async () => {
+    await kept(); await doing(() => HOOKS.toast('Another note', 'ok'))
+    await tap(TALLY); expect(up()).toBe('Another note')
+    await press(tid('win-inputedit-x'), 'the ✕'); await press(tid('inped-escask-go'), 'Discard and close')
+    expect([win(), up()]).toEqual([null, 'Another note'])
   })
 })
 

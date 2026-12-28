@@ -399,3 +399,28 @@ for (const [name, width, height] of [['a phone 375 wide', 375, 812], ['his iPhon
     await w.context.close()
   })
 }
+/* 1229 wide, his PC's window as the walk of 29 Dec 26 had it: the note's place at the foot lay over that window's own "Delete". And it outlived the save */
+for (const [name, width, height] of [['a desktop 1229 wide', 1229, 900], ['his iPhone\'s width, 402', 402, 874]] as const) {
+  test(`D4761 at ${name}: the note after "Keep them" stands clear of the input's window or under its title, and goes the moment "Save" closes it`, async ({ browser, baseURL }) => {
+    test.setTimeout(60_000)
+    const w = await at(browser, baseURL, width, height), { page, press } = w, ALL5 = ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally']
+    await login(page, 'user'); await file(w, ALL5); await open(w)
+    await pick(w, ['Hex', 'Ranger']); await page.fill('#inpEditRmk', 'Room 4'); await press('#inpEditSave'); await press(t('inped-takeoff-no'))
+    const note = page.locator('#toastEl')
+    await expect(note).toHaveText('Drifter, Outlaw and Tally are picked again. Nothing is saved yet.')
+    await page.waitForTimeout(400)
+    const n = (await note.boundingBox())!, win = (await page.locator(WIN).boundingBox())!, bar = (await page.locator(`${WIN} .win-bar`).boundingBox())!
+    if (w.phone) expect(Math.abs(n.y - (bar.y + bar.height + 8)), 'just under the window\'s title').toBeLessThanOrEqual(1.5)
+    else {
+      expect((width + n.width) / 2, 'the premise: in the middle it would stand over the window').toBeGreaterThan(win.x)
+      expect(Math.abs(win.x - 12 - (n.x + n.width)), '12 clear of the window\'s left edge').toBeLessThanOrEqual(1)
+      expect(Math.abs(n.y + n.height - (height - 26)), 'at the foot of the screen').toBeLessThanOrEqual(1)
+      expect(n.x, 'whole on the screen').toBeGreaterThanOrEqual(8)
+    }
+    await press('#inpEditSave'); await expect(page.locator(WIN)).toHaveCount(0)
+    await expect(note, 'gone with the window, its seconds not over').toHaveCSS('opacity', '0', { timeout: 1000 })
+    await isKept(page, ALL5.join(' '), 'Room 4')
+    expect(w.errors, 'the app raised no error on the way').toEqual([])
+    await w.context.close()
+  })
+}

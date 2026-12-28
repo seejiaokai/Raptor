@@ -11,7 +11,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { toast, clearToast } from './toast'
+import { toast, toastAt, clearToast } from './toast'
 import { FloatWin } from './FloatWindow'
 import { _resetFloatWins } from './winorder'
 import { ChangesWindow } from './ChangesWindow'
@@ -187,5 +187,42 @@ describe('D828 — on a phone the passing note takes the screen’s width, less 
       toast('on a desktop', undefined)
       expect(frames.pop()).toEqual([{ transform: 'translateX(-50%) translateY(8px)' }, { transform: 'translateX(-50%)' }])
     } finally { (HTMLElement.prototype as any).animate = realAnimate }
+  })
+})
+
+/* THE NOTE AFTER "KEEP THEM" ON A DESKTOP (his D4761, drawing 10a; the walks of 29 Dec 26): at 1229 wide its foot place lay over the "Delete" of the very
+   window it speaks of. It stays at the foot and goes sideways to stand 12 clear of that window; every other note's place is as it was. jsdom measures nothing,
+   so the boxes are ours; the real ones: e2e/inputs-shared-delete.spec.ts. */
+describe('D4761 — on a desktop the note after "Keep them" stands at the foot, clear of its own window', () => {
+  const WORDS = 'Cinch, Drifter and Tally are picked again. Nothing is saved yet.'
+  const sized = (el: HTMLElement, left: number, top: number, w: number, h: number) => {
+    const r = { left, top, right: left + w, bottom: top + h, width: w, height: h, x: left, y: top, toJSON: () => '' }
+    el.getBoundingClientRect = () => r; el.getClientRects = (() => [r]) as any
+  }
+  const real = { w: window.innerWidth, h: window.innerHeight }
+  const screen = (w: number, h: number) => { Object.assign(window, { innerWidth: w, innerHeight: h }) }
+  afterEach(() => { screen(real.w, real.h) })
+  /** the note, 396 by 37, on a screen 1229 by 900 with its window standing here: how far it is moved off the middle */
+  const at = async (left: number, top: number, w: number, h: number, say: () => void = () => toastAt(WORDS, { under: () => document.querySelector<HTMLElement>('.win-bar'), edge: 'left', below: 'self', title: true }, 'ok')) => {
+    asPhone(false); screen(1229, 900); await openWin()
+    sized(document.querySelector<HTMLElement>('.floatwin')!, left, top, w, h); sized(document.querySelector<HTMLElement>('.win-bar')!, left, top, w, 45)
+    toast('first', 'ok'); sized(face(), 416.5, 837, 396, 37)
+    say()
+    expect([face().dataset.at, face().style.left, face().style.bottom], 'at the foot').toEqual(['foot', '50%', '26px'])
+    return face().style.transform
+  }
+  it('its window at the right, over the place: moved left, 12 clear of it', async () => { expect(await at(784, 97, 428, 779)).toBe('translateX(calc(-50% + -40.5px))') })
+  it('…at the left: moved right', async () => { expect(await at(17, 97, 428, 779)).toBe('translateX(calc(-50% + 40.5px))') })
+  it('its window clear of the place, beside it or above it: not moved', async () => {
+    expect(await at(813, 97, 400, 779)).toBe('translateX(-50%)')
+    expect(await at(400, 97, 428, 700)).toBe('translateX(-50%)')
+  })
+  it('room on neither side: as before', async () => { expect(await at(400, 97, 428, 779)).toBe('translateX(-50%)') })
+  it('any other note over the same window: as before', async () => { expect(await at(784, 97, 428, 779, () => toast('Input updated', 'ok'))).toBe('translateX(-50%)') })
+  it('it rises into the place it has, never from the middle', async () => {
+    const frames: any[] = [], had = (HTMLElement.prototype as any).animate
+    ;(HTMLElement.prototype as any).animate = function (k: any) { frames.push(k); return {} }
+    try { await at(784, 97, 428, 779) } finally { (HTMLElement.prototype as any).animate = had }
+    expect(frames.pop()).toEqual([{ transform: 'translateX(calc(-50% + -40.5px)) translateY(8px)' }, { transform: 'translateX(calc(-50% + -40.5px))' }])
   })
 })

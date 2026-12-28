@@ -32,7 +32,7 @@ import { holdReadOnly } from './heldro'
 import { INPEDIT, INPEDIT_REFOUND, setInpEdit, OILASK, OILDAYS, OILOWN, setOilAsk, setDocView } from './pops'
 import { inputDlgDrawn } from './windrawn'
 import { CURPAGE, INPVIEW, revealInput, revealMedInput } from '../state/view'
-import { toastAt, toastHeld } from './toast'
+import { endToast, toastAt, toastHeld } from './toast'
 import { noteUnlessSeen } from './seen'
 import { useVersion } from './useStore'
 import { useWarFacts } from '../leavewar/sync'
@@ -351,6 +351,9 @@ export function InputEditor() {
   const sw = useRef<{ off: boolean; out: string[] }>({ off: false, out: [] })
   const saveBtn = useRef<HTMLButtonElement>(null)
   const saidKept = useRef<{ words: string; back: string[] } | null>(null)
+  /* …and that note while it may still be up: which note it is, whom it names, and the window it was said in */
+  const keptUp = useRef<{ note: number; back: string[]; rec: any; win: boolean } | null>(null)
+  const endKept = () => { if (keptUp.current) endToast(keptUp.current.note); keptUp.current = null }
   /* a saved shared input's dates, being re-picked in the window (D681): true between the tap for the new start and the
      tap for the new end — see `datesHere`, below */
   const [midPick, setMidPick] = useState(false)
@@ -572,8 +575,9 @@ export function InputEditor() {
        locked, so a place he had picked before is let go, never put to him — "Keep mine" was kept nowhere (the sixth read) */
     const taken = (f: Part) => f.k === 'goes' && !mayMovePlace(now) && !(byHim && fields.has(f.k))
     if (!moved && !fields.size && !answered && !FOLLOWED.some(f => taken(f) && !partHeld(f, draft, cur))) return
-    /* the question before people come off spoke of the input as it stood: any change of it ends that question, and the next Save asks */
-    setTakeOff(null)
+    /* the question before people come off spoke of the input as it stood: any change of it ends that question, and the next Save asks.
+       The note after "Keep them" too: something of the input has been saved */
+    setTakeOff(null); endKept()
     /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
     if (byHim && (fields.has('start') || fields.has('end'))) {
       fields.add('start').add('end'); setMidPick(false); setDatesPicked(false)
@@ -970,7 +974,16 @@ export function InputEditor() {
   }
   /* …SAID ONLY WHERE THE WINDOW DOES NOT SHOW IT (his drawing 10a; D850, D672): asked of the People row as it now stands — the count and each
      face picked again wholly in sight, between the window's own edges and clear of its bar of buttons. On a phone the note stands
-     under the window's title, as drawn. */
+     under the window's title, as drawn; on a desktop at the foot of the screen, clear of the window (ui/toast.ts clearOfWindow).
+     IT GOES THE MOMENT WHAT IT SPEAKS OF IS OVER (the walks of 29 Dec 26: "Nothing is saved yet." stood on over an input just saved): the window closed,
+     carried to another page or given another input, or one it names picked no more. That note alone, never one raised since (endToast).
+     (`shown`, not `r`: for one paint `r` can be another input asked for over unsaved work) */
+  useEffect(() => {
+    const k = keptUp.current
+    if (!k) return
+    const here = new Set(ppl)
+    if (!open || win !== k.win || shown.current?.iid !== k.rec || k.back.some(p => !here.has(p))) endKept()
+  })
   useEffect(() => {
     const k = saidKept.current, pp = k && box.current?.querySelector('[data-testid="pp"]')
     if (!k || !several) return
@@ -979,7 +992,7 @@ export function InputEditor() {
     const lo = s && !s.isDoc ? s.el.getBoundingClientRect().top : 0, hi = Math.min(s && !s.isDoc ? s.el.getBoundingClientRect().bottom : window.innerHeight, bar && bar.height ? bar.top : Infinity)
     const row = pp ? [pp.querySelector('.pp-top'), ...k.back.map(p => pp.querySelector(`[data-pp="${CSS.escape(p)}"], [data-ph="${CSS.escape(p)}"]`))] : []
     const seen = row.length > 0 && row.every(e => { const b = e?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= lo - 1 && b.bottom <= hi + 1 })
-    if (!seen) toastAt(k.words, { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true }, 'ok')
+    if (!seen) keptUp.current = { back: k.back, rec: shown.current?.iid, win, note: toastAt(k.words, { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true }, 'ok') }
   })
   const save = (skipDoc = false, agreed: Agreed = []) => {
     /* PRESSING ADD CLOSES "CLOSE IT AND LOSE THEM?" AT ONCE (his D3287, 4 Dec 26 — question F37's A: "You chose to add, so
@@ -1480,13 +1493,16 @@ export function InputEditor() {
           <div className="inped-f">
             <span className="inped-k">Document</span>
             {/* a chip opens its file (D1292, D1159 — the one Document button everywhere): the page the window's own fields
-                name now, a file not yet saved included; who placed it, from the saved entry */}
+                name now, a file not yet saved included; who placed it and changed it last, from the saved entry, and for whom: everyone in
+                the window, in the order its Save would leave them, so the page says what the List's paperclip says (D629, D655). A new
+                input, which nobody has placed, keeps its one person */}
             <DocField ids={draft.docIds} onIds={ids => setDraft({ ...draft, docIds: ids })} locked={held}
               viewRow={() => ({
-                person: draft.person, type: draft.type, allday: draft.allday, date: fmt(draft.start),
+                ...(isNew ? { person: draft.person } : { people: stayThenJoin(recPpl, ppl).map(p => ({ p })) }),
+                type: draft.type, allday: draft.allday, date: fmt(draft.start),
                 ...(draft.end && fmt(draft.end) !== fmt(draft.start) ? { endDate: fmt(draft.end) } : {}),
                 remarks: draft.remarks || '',
-                ...(r && !r._new && r.by != null ? { by: r.by, at: r.at } : {}),
+                ...(r && !r._new && r.by != null ? { by: r.by, at: r.at, modBy: r.modBy, modAt: r.modAt } : {}),
               })} />
           </div>
           {/* THE REMARKS BOX HOLDS ONLY WHAT A PERSON TYPES (owner D948, 16 Oct 26 — his D946: "a dedicated remarks box just

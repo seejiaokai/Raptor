@@ -127,6 +127,23 @@ export function placeToast(){
   t.dataset.at=up?'top':'foot';
   t.style.top=up?'calc(env(safe-area-inset-top, 0px) + 10px)':'';
   t.style.bottom=up?'auto':'26px';
+  /* the note after "Keep them", on a desktop (a phone's went to placeAt, above): at the foot, clear of the window it speaks of */
+  if(AT)clearOfWindow(t,AT.at);
+}
+/* SIDEWAYS, CLEAR OF ITS OWN WINDOW (his D4761, drawing 10a: "at the foot of the screen" on a computer; the walks of 29 Dec 26 — at 1229 wide
+   it stood over that window's "Delete"): where the foot's own place would meet the window, the note goes to the nearer side it has room on, 12
+   clear of the window and 8 inside the screen; with room on neither side it stays. Worked out from the note's size, never from where it is
+   drawn: its rise-in may still be running. Moved by its shift alone, so its width, and its lines, stay as they were. */
+function clearOfWindow(t:HTMLElement,at:NoteAt){
+  let bar:HTMLElement|null=null;
+  try{ bar=at.under() }catch(_){ bar=null }
+  const win=bar?.closest('.floatwin, .airpop-box');
+  if(!drawn(win))return;
+  const w=rectOf(win), r=t.getBoundingClientRect(), sw=document.documentElement.clientWidth||window.innerWidth;
+  const n=boxAt((sw-r.width)/2,window.innerHeight-26-r.height,r.width,r.height);
+  if(!meets(n,w))return;
+  const by=[w.left-12-n.right,w.right+12-n.left].filter(d=>n.left+d>=8&&n.right+d<=sw-8).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
+  if(by!=null)t.style.transform=`translateX(calc(-50% + ${by}px))`;
 }
 
 /* THE GUARD'S NOTE STANDS BY THE CONTROL PRESSED (the guard rail's plan §4.6 "How placeToast learns the control"; his
@@ -155,7 +172,7 @@ export type NoteAt = {
   names?: string
   /** `under` is a window's title bar (the input's window, its note after "Keep them": his D4761, drawing 10a): on a phone the note stands
    *  just under it, the screen's width less its margin (D4455, D828), clear of the ✕ above and the buttons at the foot; on a desktop it
-   *  is where any note is */
+   *  is at the foot, as any note is, moved sideways where it would stand over that window (clearOfWindow, above) */
   title?: boolean
 }
 let AT:{at:NoteAt,n:number}|null=null;
@@ -163,13 +180,19 @@ let AT:{at:NoteAt,n:number}|null=null;
    (ui/FloatWindow.tsx already calls placeToast) — a note is not moved about while it is read; the listener does nothing
    for any other note */
 let resizeOn=false;
-/** raise a note that stands by the control pressed: a "Blocked:" one, or a plain one ('ok') */
-export function toastAt(msg:string,at:NoteAt,kind:'blocked'|'ok'='blocked'):void{
-  if(BATCH){ toast(msg,kind); return; }
+/** raise a note that stands by the control pressed: a "Blocked:" one, or a plain one ('ok'). Handed back: which note it is, for endToast; 0 where
+ *  it did not show as a note of its own (an open batch, a hush) */
+export function toastAt(msg:string,at:NoteAt,kind:'blocked'|'ok'='blocked'):number{
+  if(BATCH){ toast(msg,kind); return 0; }
   if(!resizeOn&&typeof window!=='undefined'){ resizeOn=true; window.addEventListener('resize',()=>{ if(AT&&AT.n===SHOWN)placeToast() }) }
-  AT={at,n:SHOWN+1};
+  const n=SHOWN+1;
+  AT={at,n};
   toast(msg,kind);
+  return SHOWN===n?n:0;
 }
+/** THE NOTE HAS NOTHING LEFT TO SPEAK OF, so it goes: that very note (the number toastAt handed back), and only while it is the one showing.
+ *  Another raised since, of the same words too, stays. */
+export function endToast(n:number):void{ if(n&&n===SHOWN&&toastShowing())clearToast() }
 /* EVERY WINDOW'S ✕ — the note never stands over one (D2996: "never the window's ✕"): the windows' shell, the Traffic window,
    the schedule's dialogs, and the ✕ each Leave War sheet draws in its title strip. One constant; a place whose box meets
    one is passed over for the next */
@@ -402,11 +425,12 @@ export function toast(msg:any,kind:any,part?:ToastPart){
      to the left. */
   try{
     if(typeof (t as any).animate==='function'&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
-      const shift=t.dataset.wide?'':'translateX(-50%) ';
+      /* (its own shift, not always half its width: the note after "Keep them" may stand to one side — clearOfWindow) */
+      const rest=t.dataset.wide?'none':t.style.transform, shift=t.dataset.wide?'':rest+' ';
       (t as any).animate(
         /* it rises into its place at the foot, and drops into it at the top — and under the control pressed (the guard's
            note, data-at="ctl" — placeToast's anchored branch; §4.6) */
-        [{transform:`${shift}translateY(${t.dataset.at==='top'||t.dataset.at==='ctl'?-8:8}px)`},{transform:shift?'translateX(-50%)':'none'}],
+        [{transform:`${shift}translateY(${t.dataset.at==='top'||t.dataset.at==='ctl'?-8:8}px)`},{transform:rest}],
         {duration:200,easing:'cubic-bezier(.22,.61,.36,1)'})
     }
   }catch(_){/* motion is decoration — a throw here must never eat the toast */}
@@ -461,7 +485,8 @@ export function keepToast<T>(fn:()=>T):T{ KEEP=true; try{ return fn() } finally{
    does nothing — until clearToast is next asked: by a sign-in or a sign-out, each a session reset, so the next person
    let in has his notes as ever. (clearToast has two other callers, and each lifts the hush too — the OIL question's
    wait, ui/oilwait.ts holdForOil, and the "Set as default" bar, ui/SecDefaultSnackbar.tsx; both are reached only by
-   someone signed in, and the hush is only ever on with nobody in: the readers of chat 353's fifth read.) Not stopped
+   someone signed in, and the hush is only ever on with nobody in: the readers of chat 353's fifth read; and
+   endToast, above, only while a note shows, and under the hush none does.) Not stopped
    by keepToast, which holds only for sign-out's own reset. */
 let HUSH=false;
 export function hushToast():void{
