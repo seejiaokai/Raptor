@@ -70,12 +70,14 @@ the later merge keeps both (D78).
 <!-- /now -->
 
 <!-- now:claude/nostalgic-tu-23cd72 -->
-### CHAT 627 — the Tracker copy for his colleague, done; two Tracker faults found by it, to fix in the app — written 28 Dec 26 — verify before use
-- **Done, nothing of it in the project:** at his ask, a stand-alone copy of the Tracker with a picture guide, handed to him: `D:/raptor-work/Tracker-standalone.zip`, its folder `D:/raptor-work/tracker-standalone`. LEAVE both until he says. A one-off beside D1538 (the agent's reading, told to him): the app keeps no stand-alone Tracker working, and his colleague's changes do not come back by themselves.
-- **Next, his "yes, fix those two faults in talon" (28 Dec 26):** [TRK-LINE-LOSES-LINK] first, then [TRK-EXPORT-NOT-FULL], in the main app, on this branch, one pull request. Causes, presses and the way in are in their backlog items. **No app code is changed yet.**
-- **First steps:** the bug-check checklist (tier FULL: saved data; told to him); press the line fault in the running app; a failing test for each; a picture of the Export window to him before that half is built; Opus writes the plan and it is read before the build (high risk).
-- **After it is live:** offer him a fresh copy for his colleague: the zip has both faults too, and its guide warns of them.
-- **Branch:** `claude/nostalgic-tu-23cd72`, level with `main` when written, released here. **Running:** none. **Rulings:** none recorded. **Walk:** none, no app change. **Not checked:** the line fault inside the app itself. **Reads owed:** none. **Next chat number:** 628 (check the live titles).
+### CHAT 628 — two Tracker faults: the line that loses its link, then Export's full backup — written 28 Dec 26 — verify before use
+- **Where it stands:** both faults pressed in the real app; the first in failing tests (`src/tracker/trk-line-link.test.tsx`, 13 of 18 fail on today's code, on purpose). **No app code is changed yet.** The plan: `raptor-port/docs/superpowers/plans/2026-12-28-tracker-line-link-plan.md` (its check's mark: V-30d1b626; a changed plan is another).
+- **The step in hand:** the plan's two readers, blind to each other: Astra (`D:/raptor-work/628/readers/plan-astra-report.md`) and a fresh Opus, which also holds it against his rulings (its report comes in chat 628's own messages). Open for them: does "Revert edits only" also drop his drawn lines (A6), which his D464 says he is told of first. Then mend the plan, have it checked again, `plan-gate.mjs build`, build part A.
+- **Waiting on him:** the Export picture, before part B is built. The page: `D:/raptor-work/628/mock/page/index.html`; it needs its list marked, `ask-gate.mjs hold`, and a fresh helper's CLEARS before he sees it.
+- **Then:** the contract's words in `ui-contracts.md`; the smoke suite's "Reset layout" lines (what they expected changes: say so to him, D4503); pull request; scenarios by Astra and a fresh Opus; the walk; two Astra reads and one Opus; the evidence sheet; his look. Tier FULL, high risk (saved data), told to him.
+- **Numbers at the start, for the tally:** weekly allowance 40%, Fable 19%.
+- **After it is live:** offer him a fresh copy of the stand-alone Tracker for his colleague (`D:/raptor-work/Tracker-standalone.zip` and its folder have both faults; LEAVE both until he says).
+- **Branch:** `claude/nostalgic-tu-23cd72`, `main` in to 28 Dec, no pull request. **Running:** the two readers. **Rulings:** none recorded. **Walk:** none yet, a press only (`scripts/handpass/trk-line-link-press.mjs`; pictures `D:/raptor-work/628/walks/2026-12-28-before/`). **Not checked:** everything after the plan. **Reads owed:** none. **Next chat number:** 629 (check the live titles).
 <!-- /now -->
 
 ## Next, in order
