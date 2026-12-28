@@ -54,7 +54,9 @@ import { setSchedEpilogueHook, HOOKS } from '../engine/hooks'
 import { issuedDisclosed, discloseIssued } from './disclosure'
 import { PLANPUCKS, DAYRMK } from './plan'
 import { storedPlanJoined } from './plan-foreign'
-import { NOTICES, noticePass, replacedBidsOf, APP_ACTS, notePassMade } from './notices'
+import { NOTICES, noticePass, replacedBidsOf, APP_ACTS, notePassMade, noticeSqInp, sqInpLinesOwed } from './notices'
+import { sqInpActor } from './perms'
+import { schedulersAsSaved } from './acctlines'
 import { WARNOFF, DPREV, prunePreviews } from './view'
 import { canEditSched } from './auth'
 import { deriveActor, isCommitting, isEnlisted, activeEnvelope } from '../command'
@@ -523,7 +525,16 @@ function tellPass(): void {
   }
   const pid = env.actor && env.actor.personId != null ? String(env.actor.personId) : null
   const from = NOTICES.length
-  noticePass(t.before, INPUTS, { actor: pid, app: APP_ACTS.has(env.type), skipLw: warDoor(env.type), replaced: replacedBidsOf(env) })
+  const list: readonly any[] = INPUTS                  // read once, for the two passes below
+  noticePass(t.before, list, { actor: pid, app: APP_ACTS.has(env.type), skipLw: warDoor(env.type), replaced: replacedBidsOf(env) })
+  /* …AND THE SQUADRON'S SCHEDULERS, OF A SHARED INPUT DELETED (his D4347, D4490, D4495), AND OF SOMEONE A MEMBER
+     WHO MAY CHANGE IT TOOK OFF IT (D4663): worked out from the same two images, taken back and written afresh with the rest at a later end, so a command tells
+     each of them once */
+  if (pid) {
+    const live = new Map<string, unknown>()
+    for (const r of list) if (r && r.iid != null) live.set(String(r.iid), r)
+    noticeSqInp(sqInpLinesOwed([...t.before].map(([id, b]) => [b, live.get(id) ?? null] as const), sqInpActor(env.actor), schedulersAsSaved), pid, from)
+  }
   for (let i = from; i < NOTICES.length; i++) t.made.add(NOTICES[i]!.id)
   notePassMade(env, t.made)                            // the gate's word for "the pass wrote it" (notices.ts passMade — fault M)
 }

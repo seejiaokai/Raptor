@@ -906,8 +906,8 @@ export function SelectSheet({
           {delArmed && (
             <AskCard at={poBtn.current} onCancel={() => setDelArmed(false)} testid="sel-po-delete-ask" label={`Delete ${who}?`} question={`Delete ${who}?`}
               sub={outcomeLine('delete', poDate, !!(hasAccount && hasAccount(sel.people[0])))}>
-              {/* the Leave War's dashed grey Delete (his D2732 Q4, D332) */}
-              <button type="button" className="abtn po-del" data-testid="sel-po-delete-go" onClick={() => postNow('delete')}>Delete</button>
+              {/* the app's reddish Delete, as on the one-day sheet's card (his D4660) */}
+              <button type="button" className="abtn danger" data-testid="sel-po-delete-go" onClick={() => postNow('delete')}>Delete</button>
               <button type="button" className="abtn primary" data-testid="sel-po-delete-cancel" onClick={() => setDelArmed(false)}>Cancel</button>
             </AskCard>
           )}

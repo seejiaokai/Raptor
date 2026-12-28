@@ -871,7 +871,7 @@ describe('D731 (8) — the filer, with the members’ switch off, is told the sw
     await off(); await openOn(r)
     expect(tid('inped-ro')!.textContent).toBe(`Only ${cs(admin)} — who filed it — or an admin can change this for everyone.`)
   })
-  /* Astra's scenario 9 (10 Oct 26), an older fault on the same door: the opened day asks "Delete this input for all 2
+  /* Astra's scenario 9 (10 Oct 26), an older fault on the same door: the opened day asks "Delete this input for both
      people?"; the switch is turned off while the question stands; "Delete" then took HIM out — an answer to a question
      nobody had asked. What was asked is what is done, or it is refused in words. */
   it('the day’s "Delete for all?" question, the switch turned off while it stands: Delete is refused — it never becomes "take me out"', async () => {
@@ -880,7 +880,7 @@ describe('D731 (8) — the filer, with the members’ switch off, is told the sw
     await as('member')
     await openDay('2026-10-20')
     await key(tid('idy-row-' + tid('idy-list')!.querySelector('[data-testid^="idy-row-"]')!.getAttribute('data-popiid'))!.querySelector('[data-testid="idy-open"]')!, 'Delete')
-    expect(tid('idy-ask')!.textContent).toContain('Delete this input for all 2 people?')
+    expect(tid('idy-ask')!.textContent).toContain('Delete this input for both people?')
     await off()
     said.length = 0
     await click(tid('idy-del-yes'))
@@ -911,7 +911,7 @@ describe('D731 (8) — the filer, with the members’ switch off, is told the sw
     await as('member')
     await openDay('2026-10-20')
     await key(tid('idy-list')!.querySelector('[data-testid^="idy-row-"] [data-testid="idy-open"]')!, 'Delete')
-    expect(tid('idy-ask')!.textContent).toContain('Delete this input for all 2 people?')
+    expect(tid('idy-ask')!.textContent).toContain('Delete this input for both people?')
     await click(tid('idy-del-yes'))
     expect(live(rec.iid), 'the input is gone — for both').toBeUndefined()
   })

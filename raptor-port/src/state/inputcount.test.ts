@@ -30,7 +30,8 @@ import { DAYS } from '../engine/data'
 import { CURWEEK } from '../engine/waves'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { stashClear } from '../engine/weekstash'
-import { SCHED, signOf, dayShownPendCount, dayPendingItems, dayDiscardCount, dayDelta, alCount, itemCounts, dayCurVer } from '../engine/publish'
+import { ELOG } from '../engine/editlog'
+import { SCHED, signOf, signBindOf, currentBind, signMissing, dayShownPendCount, dayPendingItems, dayDiscardCount, dayDelta, alCount, itemCounts, dayCurVer } from '../engine/publish'
 import { loadVersionToWorkingCopy, inputsLeftSaid } from '../engine/drafts'
 import { setUnitsV2ForTest } from '../engine/unitswitch'
 import { schedWrite, SCHED_TYPES } from './sched-commit'
@@ -182,6 +183,23 @@ describe('the counts — on a day that earns no OIL (D736; the plan\'s T5) (GI16
     expect(waiting()).toBe(1)
     globalUndo()
     expect(waiting()).toBe(0)
+  })
+
+  it('WHOM IT WAS FIRST FILED FOR is kept on his entry and shown nowhere: the mark itself waits for nothing and leaves the names signed; one person added is that one change, its line and its history the same with the mark and without (D4665, D736)', async () => {
+    const run = async (marked: boolean) => {
+      resetWorld(); await boot(); fileOne('rocky'); publish(WED)
+      expect(rec().people[0].first, 'the premise: filed for him alone').toBe(true)
+      sign(WED); for (const k of ['cur', 'sked', 'plan', 'appr']) signBindOf(WED)[k] = currentBind(WED)
+      if (!marked) delete rec().people[0].first            // the live record as one saved before the mark was kept; the issued copy has it
+      expect([waiting(), signMissing(WED)], 'the mark alone').toEqual([0, []])
+      const n = ELOG.rows.length
+      add('nick')
+      expect([waiting(), signMissing(WED).length], 'Tally added: one change, and the names fall for it').toEqual([1, 4])
+      return [pendListHTML(WED), ELOG.rows.slice(n).map(r => [r.lbl, r.from, r.to, r.part ?? null, r.pv ?? null]), signMissing(WED)]
+    }
+    const withMark = await run(true)
+    expect(JSON.stringify(withMark)).toContain(cs('nick'))
+    expect(withMark).toEqual(await run(false))
   })
 
   it('RE-TIMED: one — and re-timed with one person added: two', async () => {

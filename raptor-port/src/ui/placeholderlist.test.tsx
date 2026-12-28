@@ -280,11 +280,11 @@ describe('the List row, and the window it opens (the pencil editor\'s cases — 
     expect([...person().options].map(o => o.value), 'both are offered for a kind that may carry one').toEqual(expect.arrayContaining(['allavail', 'all']))
     await pick(person(), 'allavail')
     await save()
-    expect(live(r.iid).person, said.join(' | ')).toBe('allavail')
+    expect(idsOf(live(r.iid)), said.join(' | ')).toEqual(['allavail'])
     await openRow(r.iid)
     await pick(person(), others()[1])
     await save()
-    expect(live(r.iid).person).toBe(others()[1])
+    expect(idsOf(live(r.iid))).toEqual([others()[1]])
   })
 
   /* ASTRA'S READ OF THE CODE (9 Oct 26): an edit keeps a request's "filed under Unavailable" — right for a man, and
@@ -307,7 +307,7 @@ describe('the List row, and the window it opens (the pencil editor\'s cases — 
       await openRow(r.iid)
       await pick(person(), ph)
       await save()
-      expect(live(r.iid).person, said.join(' | ')).toBe(ph)
+      expect(idsOf(live(r.iid)), said.join(' | ')).toEqual([ph])
       expect(live(r.iid).acc, 'no longer under Unavailable').not.toBe('u')
     })
   }
@@ -639,7 +639,7 @@ describe('the List, the month and the opened day naming an input of people AND a
     expect($('[data-testid="idy-ask"]')?.textContent).toContain('Take yourself out of this input?')
     expect($('[data-testid="idy-del-yes"]')?.textContent).toBe('Take me out')
     await click($('[data-testid="idy-del-yes"]'))
-    expect(said.join(' | ')).toContain('You are out of this input')
+    expect(said.join(' | ')).toContain('Your name is off this input. ALL AVAIL still counts you when you are free.')
     expect(idsOf(live(r.iid))).toEqual([a, 'allavail'])
     expect(card(r.iid)?.querySelector('[data-testid="idy-who"]')?.textContent, 'the card follows').toBe(`${cs(a)}, ALL AVAIL`)
   })

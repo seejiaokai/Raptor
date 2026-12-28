@@ -124,8 +124,8 @@ describe('PT4 — "Post out" is the app\'s blue main button and posts exactly as
   })
 })
 
-describe('PT5 — Delete: the card hangs from "Post out", its Delete the dashed grey Delete look (D1628; D2732 Q4, D332)', () => {
-  it('first press asks; the card\'s Delete wears the Leave War\'s Delete look; Cancel stays the blue one; Delete posts', () => {
+describe('PT5 — Delete: the card hangs from "Post out", its Delete the red one (D1628; D4660 — was the dashed grey, D2732 Q4)', () => {
+  it('first press asks; the card\'s Delete wears the app\'s red Delete; Cancel stays the blue one; Delete posts', () => {
     signInAs('hunter')
     render(<Matrix />)
     openPostOut()
@@ -133,8 +133,7 @@ describe('PT5 — Delete: the card hangs from "Post out", its Delete the dashed 
     fireEvent.click(screen.getByTestId('po-confirm'))
     expect(cinch().to ?? null).toBeNull()
     const go = screen.getByTestId('po-delete-go')
-    expect(go.className).toMatch(/\bpo-del\b/)
-    expect(go.className).not.toMatch(/\bdanger\b/)
+    expect(go.className).toMatch(/\bdanger\b/)
     expect(screen.getByTestId('po-delete-cancel').className).toMatch(/\bprimary\b/)
     fireEvent.click(go)
     expect(cinch().to).toBe('2026-12-13')

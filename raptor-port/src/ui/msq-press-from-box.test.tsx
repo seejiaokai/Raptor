@@ -14,6 +14,7 @@ import { isAdmin } from '../state/perms'
 import { setCxt, setSortAll, CXT } from './board'
 import { undoState } from '../undo/timeline'
 import { $, app, doing, tid, guardTeardown } from '../test-support/msq-guard-testkit'
+import { placeOn } from '../test-support/pressplace'
 import { toastCount, toastsSince, of, inputLine, storedAnywhere } from '../test-support/msq-guard-drops-kit'
 import { NOTICES, type Notice } from '../state/notices'
 import { resyncSchedBaseline } from '../state/sched-commit'
@@ -30,7 +31,7 @@ const wait = (ms = 30) => act(async () => { await new Promise(r => setTimeout(r,
 const real = async (el: Element | null, what: string) => {
   expect(el, what).not.toBeNull()
   await act(async () => {
-    fireEvent.pointerDown(el!, { pointerType: 'mouse', isPrimary: true, button: 0 })
+    fireEvent.pointerDown(el!, { pointerType: 'mouse', isPrimary: true, button: 0, ...placeOn(el!) })
     const go = fireEvent.mouseDown(el!, { button: 0 })
     if (go) { const f = (el as HTMLElement).closest<HTMLElement>('button,a[tabindex],input,[tabindex]'); if (f) f.focus(); else (document.activeElement as HTMLElement | null)?.blur() }
   })
@@ -41,7 +42,7 @@ const real = async (el: Element | null, what: string) => {
 /* a finger on Safari: the caret stays */
 const tap = async (el: Element | null, what: string) => {
   expect(el, what).not.toBeNull()
-  await act(async () => { fireEvent.pointerDown(el!, { pointerType: 'touch', isPrimary: true }); fireEvent.pointerUp(el!, { pointerType: 'touch', isPrimary: true }); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!, { detail: 1 }) })
+  await act(async () => { fireEvent.pointerDown(el!, { pointerType: 'touch', isPrimary: true, ...placeOn(el!) }); fireEvent.pointerUp(el!, { pointerType: 'touch', isPrimary: true, ...placeOn(el!) }); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!, { detail: 1 }) })
   await wait()
 }
 /* a bell line that was there before he typed: in the saved picture too, or the save of his typing is refused for a change

@@ -106,8 +106,8 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
      perms.ts mayEditInput, which takes the record. */
   /* A SHARED INPUT MOVES AS ONE THING (D655; the plan §3.13) — and since the one-rule build it IS one thing (owner D756,
      11 Oct 26: one record with the list of its people; the plan 2026-10-11-one-rule-plan.md §4.5): the bar is the
-     record's, the move is the record's, for whoever may change it for everyone (its filer, an admin — perms.ts). A man
-     in it who did not file it does not move it: one input has one time (D735). "Several people" is how many are IN it. */
+     record's, the move is the record's, for whoever may change it for everyone (its filer, the one it was first filed for
+     alone, an admin — perms.ts). Anyone else in it does not move it: one input has one time (D735). "Several people" is how many are IN it. */
   const whole = idsOf(r).length > 1
   if (!mayEditInput(r)) {
     /* a shared input's refusal is one body with every other door's (ui/inputedit.tsx sharedRefusal — to its FILER, with
