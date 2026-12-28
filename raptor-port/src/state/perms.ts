@@ -1393,6 +1393,18 @@ function inputBreach(env: CommitEnvelope, c: Change, pid: string, replayed: bool
   /* HIS OWN PART is taking himself OUT (D755 (3)). Putting himself INTO an input that holds others is adding a person
      to it — its filer's or a scheduler's (owner D763) — except as his own Undo putting him back, which is a replay. */
   if (own && b && idsOf(f).length > 1 && !holds(b, pid) && holds(f, pid) && !filedForOther(pid, b, f)) return `a person added to another person's input`
+  /* THE LIST OF ITS PEOPLE IS NEVER TAKEN OFF (the code reads of 28 Dec 26): written back to the old shape, one `person`, an
+     input says nothing of who put him in nor whom it was first filed for, and the entries' own test below has no entry to
+     read. Outlaw, put in Hex's place by Saber, saved it so by hand and read as the one it was first filed for. No door
+     writes it: the old shape is only ever written forward (engine/inputown.ts toPeople); an Undo of that is a replay.
+     …AND NOBODY BECOMES THE ONE IT WAS FIRST FILED FOR BY A CHANGE OF IT, NOR STOPS BEING IT WHILE HE STAYS (his D4665) —
+     asked of what the input SAYS (engine/inputs.ts firstOf), so an input still in the old shape is held too, where what says
+     that somebody was in it before (`leftAt`) could be dropped or made up by hand. */
+  if (b) {
+    if (Array.isArray(b.people) && !Array.isArray(f.people)) return `who is in an input, its list taken off`
+    const was = firstOf(b), is = firstOf(f)
+    if (is !== was && (is != null || holds(f, was))) return `whom an input was first filed for`
+  }
   /* NOBODY'S ENTRY IS FORGED: one he puts in names him as who put it in; one that was there is left exactly as it was */
   { const was = new Map<string, any>(peopleOf(b).map((e: any) => [String(e && e.p), e] as [string, any]))
     for (const e of (Array.isArray(f.people) ? f.people : [])) {

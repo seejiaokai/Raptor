@@ -4705,7 +4705,9 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   filer's bell alone). `first: true` on his entry says so, written once by the filing (`engine/inputown.ts markFirst`) and read
   through `engine/inputs.ts firstOf`, from the input as it stood before the change; `perms.ts filedForOther` is the one test, for the
   doors, the save check and Undo. The filer's limits bind him too: the kinds, the members' switch, a place a scheduler set. The right
-  goes with his entry: once out of it, or replaced, he has none, put back or not; only the Undo of that change gives it back. Where it
+  goes with his entry: once out of it, or replaced, he has none, put back or not; only the Undo of that change gives it back. No save by a
+  member takes the list off an input that has one, makes anyone its first, or ends that for one who stays, an input still in the old shape
+  among them (`inputBreach`). Where it
   holds him alone he may not hand it to another. Everyone else reads "Only Hex, Ranger (who filed it) or an admin can change this for
   everyone." (D4666). Pins: `state/sharedinput-who.test.ts`, `state/sharedinput-who-bell.test.ts`, `ui/sharedinput-who.test.tsx`.
 - **The filer** changes and deletes it for everyone, also after a scheduler has put someone in (D4239, built 28 Dec 26; the old

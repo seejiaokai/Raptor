@@ -272,6 +272,67 @@ describe('what the save check refuses, made by hand (D4665)', () => {
   })
 })
 
+describe('the mark is not made, or taken off one who stays, by writing the input back to the old shape by hand (D4665; the code reads of 28 Dec 26)', () => {
+  /** one person and no list, as inputs were saved before the list; what else it said of who was in it, gone */
+  const toOld = (p: string, more: Rec = {}) => { const r = the(); r.person = p; delete r.people; delete r.leftAt; Object.assign(r, more) }
+  const refused = (who: string, fn: () => void, what: string) => {
+    signInAs(who)
+    const was = JSON.stringify(INPUTS)
+    expect(writeInputs(fn), what).toBe(false)
+    expect(JSON.stringify(INPUTS), `${what}: nothing kept`).toBe(was)
+  }
+  it('Outlaw, put in Hex’s place by Saber, writes himself in as the one it was first filed for: refused, and Saber’s name on his entry stands', () => {
+    filed('ranger', [HEX]); expect(people('saber', [OUTLAW])).toBe(true)
+    refused('outlaw', () => toOld(OUTLAW), 'himself, the list gone')
+    refused('outlaw', () => toOld(OUTLAW, { leftAt: { [HEX]: 1 } }), 'the same, saying Hex was in it before')
+    expect([firstOf(the()), the().people[0].by]).toEqual([null, SABER])
+    expect(people('outlaw', [OUTLAW, TALLY])).toBe(true)
+    expect(may('outlaw'), 'he only takes himself out').toEqual(NO)
+  })
+  it('Ranger, its filer, makes one filed for two Hex’s alone, or takes the mark off Hex, who stays; and Hex writes his own back', () => {
+    filed('ranger', [HEX, TALLY])
+    refused('ranger', () => toOld(HEX), 'one of two made the first')
+    filed('ranger', [HEX])
+    refused('ranger', () => toOld(HEX, { leftAt: { x: 1 } }), 'Hex’s mark taken off')
+    refused('hex', () => toOld(HEX), 'the first himself, the list gone')
+    expect(firstOf(the())).toBe(HEX)
+  })
+  it('one already in the old shape: the person in it does not become its first by dropping what says somebody was in it before, nor stop being it', () => {
+    filed('ranger', [HEX]); signInAs('saber')
+    expect(writeInputs(() => toOld(HEX, { leftAt: { [OUTLAW]: 1 }, hand: 1 }))).toBe(true)
+    refused('hex', () => { delete the().leftAt }, 'Hex drops it')
+    refused('ranger', () => { delete the().leftAt }, 'Ranger drops it for him')
+    refused('hex', () => { the().leftAt = 0 }, 'emptied')
+    signInAs('hex')
+    expect(writeInputs(() => { toPeople(the()) }), 'the control: its honest rewrite with the list').toBe(true)
+    expect(firstOf(the())).toBeNull()
+    filed('ranger', [HEX]); signInAs('saber')
+    expect(writeInputs(() => toOld(HEX))).toBe(true)
+    expect(firstOf(the()), 'the premise: read as the first').toBe(HEX)
+    refused('ranger', () => { the().leftAt = { [OUTLAW]: 1 } }, 'said to have held somebody before him')
+    refused('ranger', () => { the().person = OUTLAW }, 'handed on in the old shape')
+    for (const g of [{ grp: 'g' }, { grpBy: RANGER }, { grp: 'g', grpBy: RANGER }]) refused('ranger', () => { Object.assign(the(), g) }, `put in a group: ${Object.keys(g)}`)
+  })
+  it('…nor by dropping the old group fields: they go only with the list, which then marks nobody', () => {
+    filed('ranger', [HEX]); signInAs('saber')
+    expect(writeInputs(() => toOld(HEX, { grp: 'g', grpBy: RANGER }))).toBe(true)
+    expect(firstOf(the()), 'the premise').toBeNull()
+    for (const who of ['hex', 'ranger']) refused(who, () => { delete the().grp; delete the().grpBy }, `${who} drops them`)
+    signInAs('ranger')
+    expect(writeInputs(() => { toPeople(the()) }), 'the control').toBe(true)
+    expect([firstOf(the()), marks()]).toEqual([null, []])
+  })
+  it('his own Undo of the change that gave it its list takes the list off again, and Redo puts it back (the control)', () => {
+    filed('ranger', [HEX]); signInAs('saber')
+    expect(writeInputs(() => toOld(HEX))).toBe(true)
+    expect(people('hex', [HEX, OUTLAW])).toBe(true)
+    expect([marks(), globalUndo().ok]).toEqual([[`${HEX}:true`], true])
+    expect([the().person, the().people, firstOf(the())]).toEqual([HEX, undefined, HEX])
+    expect(globalRedo().ok).toBe(true)
+    expect([inIt(), marks()]).toEqual([[HEX, OUTLAW], [`${HEX}:true`]])
+  })
+})
+
 describe('Undo and Redo of his own step (D4665, D148)', () => {
   const ok = (r: { ok: boolean }, what: string) => expect(r.ok, `${what}: ${JSON.stringify(r)}`).toBe(true)
   /* [what, the set-up, who presses, the step] */
