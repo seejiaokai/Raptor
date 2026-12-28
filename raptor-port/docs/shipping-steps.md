@@ -80,23 +80,27 @@ lands on the short form, which names the section here. The rulings behind each l
   it ready stops the merge.
   1. The job is built: open the pull request ready, not as a draft. Its first full check runs during the first of the walk and
      the read (D1086, D4692). A branch that clashes with `main` starts no run at all: bring `main` in first.
-  2. Before the first fix is pushed: `gh pr ready <n> --undo` (notes alone: never a draft, there is nothing to save). Each push is then a quick check. Run the tests of what the
-     fix touches beside it (§The checks: several unit test files by the send).
+  2. Before the first fix is pushed: `gh pr ready <n> --undo` (notes alone: never a draft, their check is short already). Each push is then
+     a quick check. Run the tests of what the fix touches beside it (§The checks: several unit test files by the send).
   3. The last fix is in: still a draft, bring `main` in and save the closing records, the evidence sheet among them. No fix was
      needed: do the same while it is ready; that push is the last full check, so go to step 5.
   4. Once no run of that commit is going: `gh pr ready <n>`. This starts the full check by itself, with no push. See within five
      minutes that it has started. If none has, or it was cancelled, make it a draft and ready again; a clash with `main` starts
-     none, so bring `main` in.
+     none, so bring `main` in. The ready mark does not start the document check: a cancelled one is run again (`gh run rerun <run>`).
   5. Green means "checks passed" on the last pushed commit, and the run has ended: the link's early update asks for a finished
-     run. `gh pr checks <n>` shows "checks passed" and "docs-guard", both with "pass", and the run list in "Never push while" below none going. Only
-     then ask for his look.
+     run. `gh pr checks <n>` shows "checks passed" and "docs-guard", both with "pass", and the run list in "Never push while"
+     below none going. Only then ask for his look; one already asked for or given is not asked for again (D1097, D1640).
      **A full check is red, the first or the last:** read which parts failed. One that fell over by chance: its evidence filed,
-     and one re-run (`gates-and-deploy.md`, "An intermittent gate stop"). A fault: from step 2, and before marking it ready run the very tests that failed, for a quick check runs no browser
-     test and nothing of the Tracker's: unit files by the send, one browser file on the PC (`npm run test:e2e -- e2e/<file>`).
+     and one re-run (`gates-and-deploy.md`, "An intermittent gate stop"). A fault: from step 2, and before marking it ready run
+     the very tests that failed. A quick check runs none of the app's unit tests but those that only read files, no browser test
+     and nothing of the Tracker's: unit files by the send (one alone on the PC), one browser file on the PC
+     (`npm run test:e2e -- e2e/<file>`). The Tracker's smoke, the adapted probes and the speed check run in the full check alone:
+     mark it ready for those, and see that very part pass.
   6. He asks for a change, or settling a clash changed this job's own app code: from step 2 again, and his look again (D1742,
      D1746). Another merge, notes too, has left the branch behind, before his "merge live" or after it: bring `main` in with the
      pull request still ready and nothing else saved. That push starts its one full check: step 5. After his "merge live", then
-     the four merge steps: his word stands.
+     the four merge steps: his word stands. If that check falls over by chance, push nothing: `gh run rerun <run> --failed`, once,
+     and file its evidence after the merge. A real fault stops the merge: from step 2, and his look again.
   7. At the merge, the four steps above, the level check above all: GitHub does not ask for it.
 
   The two habits (D4701): bring `main` in just before asking for his look, and again only if another merge leaves the branch
@@ -183,8 +187,9 @@ lands on the short form, which names the section here. The rulings behind each l
   4. To put the old version back, on his word, and only while `main`'s newest run of the app's checks is still this merge's
      own (otherwise a later app change has gone in: mend forward). In a fresh copy of the project, on a new branch level with `main`:
      - List the files: `git diff --no-renames --name-status <merge>^1 <merge>`. Leave out the docs-only list (§The checks,
-       "Docs-only changes skip the gates"): those all stay, but a hook or setting under `.claude/` that calls a file you put
-       back goes back with it, and joins the list. What a test reads (`EXCEPT`, §The checks) is not docs-only and goes back with the app.
+       "Docs-only changes skip the gates"): those all stay, but a file under `.claude/` on it that calls a file you put
+       back goes back with it, and joins the list. What `EXCEPT` names (§The checks), the guards and `.claude/settings.json` among
+       them, is not docs-only: it always goes back with the app.
      - `M` or `D`: `git checkout <merge>^1 -- <file>`. `A`: `git rm <file>`. Commit.
      - Check: `git diff --name-only <merge>^1 HEAD` names only files on that list.
      - In a second commit, say in the job's block and its backlog item that the app change is out, and correct any document
@@ -436,17 +441,17 @@ lands on the short form, which names the section here. The rulings behind each l
   lock, §"Push" and "merge live") (D302, D60, D78, D1746; notes only: D1407, D3603, D1980).
 - Docs-only changes skip the gates (`deploy.yml`'s list: `**.md`, `.claude/**`, `.impeccable/**`, the document-gate
   scripts `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, and `docs-guard.yml` — on a push to `main` by
-  `paths-ignore`; on a pull request the run still starts, its first job skips the gates, and its last, "checks passed",
-  always reports, so GitHub can require it beside the Docs guard, D4270 — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
+  its `paths:` list; on a pull request the run still starts, its first job skips the gates, and its last, "checks passed" ("quick
+  check only" on a draft), always reports, so GitHub can require it beside the Docs guard, D4270 — `raptor-port/docs/gates-and-deploy.md`), but the Docs guard
   (`docs-guard.yml`) still runs on every pull request and every push to `main`.
-  **Not on that list, though their names would put them there, because a test reads them (`EXCEPT` in
-  `raptor-port/scripts/ci/checks-passed.mjs`):** `held-by-tests.md`, `data-model.md`, `engine-rules.md`,
-  `find-your-way.md`, `remarks-vocabulary.md`, `walk-scripts.md` (in `raptor-port/docs/`), `.claude/hooks/**` and `.claude/settings.json`. A change to one runs every test. The
-  test machines download no other `.md` file, so a new test that reads one fails there until it joins the list.
+  **Not on that list, though their names would put them there, because a test reads them or they go out with the app (`EXCEPT`
+  in `raptor-port/scripts/ci/checks-passed.mjs`):** `held-by-tests.md`, `data-model.md`, `engine-rules.md`,
+  `find-your-way.md`, `remarks-vocabulary.md`, `walk-scripts.md` (in `raptor-port/docs/`), `.claude/hooks/**`, `.claude/settings.json`,
+  and everything in `raptor-port/public/`. A change to one runs every test. The test machines download no other `.md` file, so a new test that reads one fails there until it joins the list.
 - The exemption covers the gates only. For when notes may merge by themselves, including a rules-diet step that
   only rewrites or shortens his rulings, follow §"Push" and "merge live" (D1407, D4623, D3603, D1980, D4230).
   A rule that governs the agent, a hook, a setting, a working guide or a workflow still needs his "merge live".
-- A pull request that mixes code and docs runs everything — and GitHub judges the whole pull request, so once it
+- A pull request that mixes code and docs runs everything (a draft the quick check) — and GitHub judges the whole pull request, so once it
   carries code even a notes-only push re-runs every gate (D151), or on a draft the quick check (D4701).
 
 ## Pull requests

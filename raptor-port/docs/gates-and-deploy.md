@@ -323,7 +323,7 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   `raptor-port/` with `--from raptor-port`, it looks for `raptor-port/raptor-port`, and all seven gates "FAIL" in 0 seconds
   with empty logs — a launch fault, not a result. From inside `raptor-port/` leave `--from` out (it defaults to that folder).
 - **Never push while a PR's checks are running** (D151, measured 23 Sep 26): GitHub judges the WHOLE pull request,
-  so once it carries code any push — even notes-only — restarts every gate and cancels the run in progress. The
+  so once it carries code any push — even notes-only — restarts every gate (on a draft the quick check, D4701) and cancels the run in progress. The
   older note in the `unit (raptor)` row below ("a docs-only push … starts no new one") predates that measurement.
 - **After a push, see that it landed and that its run started.** A run missing for the pushed commit: read
   `gh pr view <n> --json mergeable,mergeStateStatus` — a pull request that clashes with `main` (CONFLICTING) starts no
@@ -335,8 +335,9 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   the failing step's code path against the diff; reproduce that step alone, repeatedly, on the change's build
   AND on the base's; file the residual as a backlog item with that evidence. The push that files it IS the one
   re-run — on a pull request that carries code and is ready, any push restarts every gate (D151); on a draft it runs the quick check
-  alone, which says nothing of a browser test, so leave it ready for this one push (D4701) — so never add a
-  `gh run rerun` on top of it, and never push while a run is still going. Two or more stops on the change's
+  alone, which says nothing of a browser test, so leave it ready for this one push (D4701); after his "merge live" nothing is pushed for it, and a
+  `gh run rerun <run> --failed` stands in (`shipping-steps.md`, the loop's step 6) — so never add a
+  `gh run rerun` on top of a push, and never push while a run is still going. Two or more stops on the change's
   build and none on the base's, in that isolated probe, is a regression: stop there. Re-running first is hoping;
   refusing to merge forever blocks on a race the change never touched. (A known family, already measured and
   filed, keeps its own rule — D84.) A check called hung or slow: read the step times of recent runs first
@@ -394,12 +395,12 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 - **Docs-only changes skip the gates** (the list: `**.md`, `.claude/**`, `.impeccable/**`,
   `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`) — but never what a test
   reads (`EXCEPT` in `checks-passed.mjs`: the register of rules held by tests, `raptor-port/docs/held-by-tests.md`, the other documents `shipping-steps.md`
-  §The checks names, the guards and `.claude/settings.json`), whose change alone runs every test and the runner guard
+  §The checks names, the guards, `.claude/settings.json`, and all in `raptor-port/public/`, which goes out with the app), whose change alone runs every test and the runner guard
   ([HELD-BY-RUNNERS], his D3392, 7 Dec 26: the job "held by the runners" reads every test leg's report and fails unless
   each test the register names ran and passed; `checks-passed.mjs` counts it a gate). A push to `main` skips them by the
-  trigger's `paths:` list (everything, `!` the notes, the register put back last — `paths-ignore` until 7 Dec 26); a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
+  trigger's `paths:` list (everything, `!` the notes, what `EXCEPT` names put back last — `paths-ignore` until 7 Dec 26); a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
   workflow, and its first job, "what changed" (`raptor-port/scripts/ci/checks-passed.mjs`, a test holding its list
-  equal to the push list), skips every gate job when only notes changed — so the last job, **"checks passed"**, always
+  equal to the push list), skips every gate job when only notes changed — so the last job, **"checks passed"** (on a draft "quick check only", which GitHub does not take for it, D4701), always
   reports, so GitHub can require it. GitHub requires it and the document check ("docs-guard") before any merge into `main`: the document check since 20 Dec 26 (D4270), "checks passed" since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
   check that never reports leaves a pull request waiting for ever, so never rename the job "docs-guard" or give its workflow a `paths:` list;
   a job-level `if:` that skips it would count as passed). This setting stays in place until he says otherwise (D4270). To undo it, take the one entry out of
@@ -915,7 +916,7 @@ trusting the service account. PR #428's evidence (the Leave War fixes):
 
 ## How pushes cost runs (his question, 23 Sep 26)
 
-Any push to a branch with an open PR re-runs the whole check set, even notes-only (D151's reason). Notes wait
+Any push to a branch with an open PR re-runs the whole check set, or on a draft the quick one (D4701), even notes-only (D151's reason). Notes wait
 and ride along with the next real change or the merge; the merge itself earns one run on `main`.
 
 ## Vercel's daily build limit and build billing (8 Nov 26, D1794)

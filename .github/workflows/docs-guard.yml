@@ -12,10 +12,8 @@ on:
   # NO path filter (Astra, 23 Sep 26): the gate reads more than docs — rulecheck.mjs's rule map, and
   # any file a ruling names as its home, which can be a source file a code-only PR deletes. So it
   # runs on every PR and every push to main.
-  # marked ready it runs again: one that was cancelled on the draft would leave the pull request waiting for it (28 Dec 26)
   pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
   workflow_dispatch:

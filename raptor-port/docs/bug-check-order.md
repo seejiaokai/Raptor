@@ -640,7 +640,7 @@ handed; their faults becoming scenarios; the walk sized after their fixes; how t
 check) → roll-call and door check → the walk and the required reads (the same brief under §4) in the order above, **the
 sizing step (§7.0)** before the walk; what the first finds is fixed before the second starts (the touched tests on his PC;
 the fixes pushed as a draft once the run in progress has finished, D151, D4701) → fix what the second finds → re-walk only what the fixes
-touched → finish the sheet and the closing records, still a draft → the pull request marked ready, GitHub's full check green on the last pushed commit (never the quick one, D4701) → the owner's look → his "merge live". Once the
+touched → finish and push the sheet and the closing records → a draft marked ready (a job that needed no fix is ready already), GitHub's full check green on the last pushed commit (never the quick one, D4701) → the owner's look → his "merge live". Once the
 repo is private again, each "gates" step is the full set on his PC (D1086).
 
 The roll-call comes before both: reading for absence works when there is a list in hand.
@@ -1592,7 +1592,7 @@ must be a fact.
 It holds: the eight answers and the tier · the roll-call table · **the five sizing lines (§7.0)** · the
 orders walked, with what the screen said and what the money said · **the cases carried by a test, each
 with its test and what that test proves** · the pictures · the break tests · errors seen · **what was NOT
-walked and why** · the gate counts · what the walk found and each disposition.
+walked and why** · the gate counts so far (the last full check's go in the report, D4701) · what the walk found and each disposition.
 
 Before signing off, tally passes, failures and notes from raw results. Account for every failed line and
 match row ids to what showed, worked and was painted, with scenarios and pictures. Use the Finish row of
