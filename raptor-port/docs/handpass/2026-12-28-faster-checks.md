@@ -48,7 +48,7 @@ The first fix round (`f9875cbd2c`) by a fresh Astra (7 points) and a fresh Opus 
 
 The second fix round (`f3c19d628e`) by a fresh Astra (7 points) and a fresh Opus (2). Five of the nine were in the tool that puts an old version back, which nothing uses while the early update is off: it was taken out. The other four were small and are cured in the third round (`80a60218ad`): the record counts only in the exact bytes the publisher writes, no build may hold a file of the record's name, the preview workflow's events are held by a test again, and the publisher's tests no longer ask the machine's own GitHub sign-in.
 
-The third fix round (`80a60218ad`) by a fresh Opus (sound; it loosened the guards twelve ways, each turned a test red) and a fresh Astra (no important point; three small ones, none met as things stand). The three go with the small pull request that switches the early update on, which changes the same files ([MAIN-REPEAT-RUN]).
+The third fix round (`80a60218ad`) by a fresh Opus (sound; it loosened the guards fifteen ways, each turned a test red) and a fresh Astra (no important point; three small ones, none met as things stand). The three go with the small pull request that switches the early update on, which changes the same files ([MAIN-REPEAT-RUN]).
 
 ## What was not walked or checked, and why
 - No walk: nothing in the app changes.
