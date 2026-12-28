@@ -8,28 +8,37 @@
  *   exit 2  STILL GOING  past the stop, or --once: the last line names what is still going and for how long. Look at
  *                        why, tell him, and ask again: it then waits one more stop
  *   exit 4  ON THE LINK  only with --link: the link shows the merge, the notes check and Vercel are done, and main's own
- *                        repeat of the checks still runs, or a newer merge's takes its place. LIVE only once that is green
+ *                        repeat of the checks is going, or a later merge's in its place. LIVE only once that is green
  *   exit 3               asked wrongly, not merged into main, or GitHub could not be reached at the start
  *
- * The parts (docs/shipping-steps.md, "Done" means LIVE): main's own checks; the notes check; the GitHub link's page
- * published AND served; Vercel. A later merge that holds this one counts for each (its run cancels the older one).
+ * The parts (docs/shipping-steps.md, "Done" means LIVE): main's own checks; the GitHub link; the notes check; Vercel. For the last two any later
+ * merge that holds this one counts as well. The first two are one question, asked of ONE version:
  *
- * WHAT THE LINK SHOWS IS READ, NEVER REBUILT (28 Dec 26): main-link.json, written beside the page in the same push (pages-publish.mjs),
- * says which commit it is and by which right: "checked", its own checks had passed, or "early", its pull request had tested the
- * same files (ci/early-link.mjs) and main's repeat was still to end. Rebuilt from the runs and logs GitHub still lists, it was wrong
- * three times. The link shows that commit once the address answers the very words the branch holds. A branch with no record is a page
- * from before it, and holds no merge.
+ * WHAT DECIDES (28 Dec 26, the second redesign). A wrong LIVE came back as long as this check asked "did some run that holds the merge pass?" and
+ * then mended the answer for what the link shows. So two facts are read, and the table gives the word for every pair of them.
+ *   THE LINK: the record main-link.json as the public address answers it (pages-publish.mjs writes it beside the page): one commit. It holds
+ *     the merge, or it does not (an older version, or no record); or it could not be read.
+ *   THE RUN THAT DECIDES, always its newest attempt. Where the link holds the merge: main's check of the very commit shown, and only where that
+ *     was cancelled, those of the later merges with it. Where it does not: main's check of every commit that holds the merge. Of several: one
+ *     that passed; else one still going; else the newest.
  *
- * THE LINK MAY COME BEFORE MAIN'S OWN CHECKS ARE DONE, so it is judged by itself. If the repeat of the version it shows then
- * fails, that is a PROBLEM at once, and stays one, a later merge's green run or not, until the link shows a version that
- * passed. LIVE is said only of a version whose checks are green, and ON THE LINK only where that version's own run was read: going, or
- * cancelled by a main known to have moved on. An older merge's run, or its publishing, is no word of a newer version shown.
+ *   the run that decides ...                      the link holds the merge    it does not
+ *   passed, and the link shows its commit         LIVE                        -
+ *   passed, and the link shows another            as its publishing goes      as its publishing goes
+ *   is going                                      ON THE LINK                 STILL GOING
+ *   ended in anything else                        PROBLEM                     PROBLEM
+ *   cancelled, and nothing can take its place     PROBLEM                     PROBLEM
+ *   cancelled, and that is not known              STILL GOING                 STILL GOING
+ *   is not listed                                 STILL GOING                 STILL GOING
+ *   the runs, or the address, could not be read   STILL GOING, and a PROBLEM the fifth time running
  *
- * A merge that leaves the app the same publishes the same page, and its record moves: that is done.
+ *   ITS PUBLISHING is pages.yml's run of that very check, known by its name (its run-name, never the minute it began), or one started by hand
+ *   after it. Failed: PROBLEM. Not listed yet, going, or done while the address still answers the version before: STILL GOING.
+ *   NOTHING CAN TAKE ITS PLACE: the cancelled run is main's newest commit's; or that commit's notes check, which every push to main starts beside
+ *   its checks, has run to its end and no later check is listed (a merge of notes starts none).
  *
- * ONE RULE FOR A PROBLEM: only what GitHub or Vercel says. A run that ended red; a run cancelled on main's newest commit
- * (only a later merge starts another, and there is none); Vercel's own words. What has only not been heard of yet (no
- * run listed, a page not served, no word from Vercel) is silence. Silence waits, and the stop ends the wait.
+ * ONE RULE FOR A PROBLEM: only what GitHub or Vercel says. What has only not been heard of yet (no run listed, a page not served, no word from
+ * Vercel) is silence. Silence waits, and the stop ends the wait.
  * NO TIME IS WRITTEN HERE, for how long a merge takes or how late GitHub may be (his words, 25 Dec 26: "as the project
  * gets bigger the wait gets longer, so u should build sometthing that updates"): the usual time and the one stop are
  * worked out at every run from the last merges on GitHub (60 minutes if none can be read).
@@ -50,58 +59,50 @@ const mins = ms => Math.max(0, Math.round(ms / MIN)) + ' min'
 const ok = say => ({ state: 'ok', say }), wait = say => ({ state: 'wait', say }), bad = say => ({ state: 'bad', say })
 const unread = { state: 'unread', say: 'could not be read' }
 
-/* The runs of one workflow that hold the merge, newest first. One green run is enough: it checked the merge too.
-   `tip` is main's newest commit: a cancelled run there has nothing left to take its place. */
-function gate(runs, now, tip) {
+const going = r => r.status !== 'completed', green = r => r.conclusion === 'success'
+/* the name pages.yml gives the run that follows this run of the checks (its run-name: a test holds the two the same) */
+export const after = r => `The main GitHub link, after run ${r.id} of the checks, attempt ${r.attempt}`
+
+/* Nothing can take the place of the cancelled run r: the head says when. Not known is no "yes" */
+const over = (f, r) => !!f.tip && (f.tip === r.sha || !!f.guard?.some(g => g.sha === f.tip && !going(g) && g.conclusion !== 'cancelled'))
+/* Of runs of which one is enough, newest first: one that passed; else one still going; else the newest */
+const decides = runs => runs.find(green) ?? runs.find(going) ?? runs[0]
+function gate(f, runs) {
   if (!runs) return unread
-  if (runs.some(r => r.conclusion === 'success')) return ok('passed')
-  const going = runs.find(r => r.status !== 'completed'), last = runs[0]
-  if (going) return wait((going.status === 'in_progress' ? 'running, ' : 'queued, ') + mins(now - going.created))
-  if (!last) return wait('not started yet')
-  if (last.conclusion !== 'cancelled') return bad('ended in ' + last.conclusion)
-  return last.sha === tip ? bad('cancelled, and nothing took its place') : wait('cancelled: a later merge takes its place')
+  const r = decides(runs); if (!r) return wait('not started yet')
+  if (green(r)) return ok('passed')
+  if (going(r)) return { ...wait((r.status === 'in_progress' ? 'running, ' : 'queued, ') + mins(f.now - (r.started || r.created))), going: true }
+  if (r.conclusion !== 'cancelled') return bad('ended in ' + r.conclusion)
+  return over(f, r) ? bad('cancelled, and nothing took its place') : wait('cancelled; not known yet whether a later merge takes its place')
 }
 
-/* `shown`: the record, { sha, by, holds, raw }; false where the branch has none; null not read. `served`: the address's own words for it.
-   `newer`: whether main has moved on past that commit; null not read. */
-const serves = f => f.shown && f.shown.holds && f.served === f.shown.raw
-/* The checks of the version the link shows, where it was put up before they had ended: newest first. */
-const itsChecks = f => (f.shown?.by === 'early' ? f.checks.filter(r => r.sha === f.shown.sha) : null)
-
-function linkPart(f) {
-  const s = f.shown, on = s && s.holds
-  if (!f.link || !f.checks || s == null || (on && f.served == null)) return unread
-  if (on && !serves(f)) return wait('published, but the address still shows the page before it')
-  const passed = r => r.conclusion === 'success', any = f.checks.some(passed), its = on ? itsChecks(f) : null
-  if (on && (!its || !any || its.some(passed))) return ok('serves it')
-  if (!any) return wait('comes after the checks')
-  /* shown early and not passed by itself: only what came with it or after it can bring its checked version. An older merge that passed, and
-     how the publishing of that one went, says nothing of it */
-  const since = its ? f.checks.slice(0, f.checks.lastIndexOf(its.at(-1)) + 1) : f.checks, green = since.findIndex(passed)
-  if (green < 0) {
-    const what = 'the repeat of the version shown, ' + short(s.sha); if (!its.length) return wait('serves it, but ' + what + ', is not listed yet')
-    const g = gate(since, f.now, f.tip); return g.state === 'bad' ? bad(what + ', ' + g.say) : wait('serves it, but ' + what + ': ' + g.say)
-  }
-  // not published yet, or shown early and never passed by itself while a later merge has: the job that must bring the checked version
-  const g = job(f, green)
-  return on && g.state === 'wait' ? wait('serves it, but the checked version is still to come: ' + g.say) : g
+/* The runs that decide (the head). `shown`: the record at the public address, { sha, holds }; false where it has none; null not read */
+function deciding(f) {
+  if (!f.checks || !f.shown?.holds) return f.checks
+  const at = f.checks.findIndex(r => r.sha === f.shown.sha)
+  return at < 0 ? [] : f.checks.slice(f.checks[at].conclusion === 'cancelled' ? 0 : at, at + 1)
 }
-/* Whether the repeat of the version shown is known to go on, or a newer merge's to take its place: its own run is going, or was cancelled and
-   main's newest commit was read and holds it */
-function repeats(f) { const its = f.checks.filter(r => r.sha === f.shown.sha); return its.some(r => r.status !== 'completed') || (its[0]?.conclusion === 'cancelled' && f.newer === true) }
-/* A push's own link run is an early update: never the one waited for, nor the one a merge's time is measured to. */
+function checksPart(f, runs) {
+  if (!runs) return unread
+  const g = gate(f, runs), r = decides(runs), on = f.shown?.holds
+  if (on && !r) return wait('the check of the version shown, ' + short(f.shown.sha) + ', is not listed yet')
+  return { ...g, say: (r && r.sha !== f.sha ? 'of a later merge, ' + short(r.sha) + ': ' : '') + g.say + (on && g.state === 'bad' ? '; the link already shows it' : '') }
+}
+function linkPart(f, runs) {
+  if (!f.link || !runs || f.shown === null) return unread
+  const passed = runs.find(green), on = f.shown.holds
+  if (!passed) return on ? ok('serves it') : wait('comes after the checks')
+  if (passed.sha === f.shown.sha) return ok('serves it')
+  const p = publishing(f, passed); return on ? { ...p, say: 'serves it, but the checked version is still to come: ' + p.say } : p
+}
+function publishing(f, passed) {
+  const at = f.link.findIndex(r => r.title === after(passed)); if (at < 0) return wait('not started yet')
+  const later = f.checks.slice(0, f.checks.indexOf(passed)).some(going) // a later merge's own publishing then takes the place of a cancelled one
+  const g = gate({ ...f, tip: later ? null : f.tip }, f.link.slice(0, at + 1).filter((r, i) => i === at || r.event === 'workflow_dispatch'))
+  return g.state === 'ok' ? wait('published, but the address still shows the page before it') : g.state === 'bad' ? bad('its publish step ' + g.say) : g
+}
+/* A push's own link run is an early update, never the one a merge's usual time is measured to */
 const ordinary = r => ['workflow_run', 'workflow_dispatch'].includes(r.event)
-/* The ordinary publishing job since the green checks; then the later app merge
-   a finished one left it to. */
-function job(f, green) {
-  const runs = f.link.filter(r => ordinary(r) && r.created >= f.checks[green].updated - MIN && r.conclusion !== 'skipped'), mine = runs.filter(r => r.conclusion !== 'success')
-  // a later app merge whose checks still run brings a link step of its own, though this one was cancelled at the tip
-  const more = f.checks.slice(0, green).some(r => r.status !== 'completed')
-  if (mine.length) { const g = gate(mine, f.now, more ? null : f.tip); return g.state === 'bad' ? bad('its publish step ' + g.say) : g }
-  if (!runs.length) return wait('not started yet')
-  const later = gate(f.checks.slice(0, green), f.now, f.tip)
-  return later.state === 'bad' ? bad('left to a later merge, whose checks ' + later.say) : wait(green ? 'comes after a later merge\'s checks' : 'left to a later merge, not started yet')
-}
 
 function vercelPart(f) {
   if (!f.vercel) return unread
@@ -121,16 +122,10 @@ export function judge(facts) {
   const whole = list => (list?.every(known) ? list : null), f = { ...facts, checks: whole(facts.checks), guard: whole(facts.guard), link: whole(facts.link)?.every(r => typeof r.event === 'string') ? facts.link : null }
   if (!f.files) return { parts: [{ name: 'the merge\'s files', ...unread }], unread: true, result: 'waiting' }
   const kind = !f.files.length || notesOnly(f.files) ? NOTES : APP, parts = []
-  if (kind === APP) {
-    const c = gate(f.checks, f.now, f.tip), l = linkPart(f)
-    // the link already shows this merge, so a later merge's run, going or green, is no reason to wait with a red one of the version shown
-    const failed = r => r && r.status === 'completed' && !['success', 'cancelled'].includes(r.conclusion)
-    const red = serves(f) && f.checks && [itsChecks(f)?.[0], !f.checks.some(r => r.conclusion === 'success') && f.checks.find(r => r.sha === f.sha)].find(failed)
-    parts.push({ name: 'checks', ...(red ? bad((red.sha === f.sha ? 'its own repeat' : 'the repeat of a later merge, ' + short(red.sha) + ',') + ' ended in ' + red.conclusion + '; the link already shows it') : c) }, { name: 'GitHub link', ...l })
-  }
-  parts.push({ name: 'notes check', ...gate(f.guard, f.now, f.tip) }, { name: 'Vercel', ...vercelPart(f) })
+  if (kind === APP) { const runs = deciding(f); parts.push({ name: 'checks', ...checksPart(f, runs) }, { name: 'GitHub link', ...linkPart(f, runs) }) }
+  parts.push({ name: 'notes check', ...gate(f, f.guard) }, { name: 'Vercel', ...vercelPart(f) })
   const any = s => parts.some(p => p.state === s)
-  const onLink = kind === APP && parts.every(p => p.state === (p.name === 'checks' ? 'wait' : 'ok')) && repeats(f)
+  const onLink = kind === APP && !!f.shown?.holds && parts.every(p => (p.name === 'checks' ? p.going === true : p.state === 'ok'))
   return { kind, parts, onLink, unread: any('unread'), result: any('bad') ? 'problem' : any('wait') || any('unread') ? 'waiting' : 'live' }
 }
 
@@ -184,14 +179,14 @@ export function forList(argv) {
 
 /* ---- asking GitHub: a failed question answers null, which judge() never takes as done ---- */
 function gh(args) { return new Promise(res => execFile('gh', args, { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 180_000 /* a log on a busy PC has taken 83 s */, windowsHide: true }, (e, out) => res(e ? null : out))) }
-const asking = ask => async (path, raw) => { const t = await ask(['api', path, ...(raw ? ['-H', 'Accept: application/vnd.github.raw'] : [])]); if (t === null || raw) return t; try { return JSON.parse(t) } catch { return null } }
+const asking = ask => async path => { const t = await ask(['api', path]); if (t === null) return t; try { return JSON.parse(t) } catch { return null } }
 
 export function asker(repo, site, sha, ask = gh, get = fetch) {
   const api = asking(ask), R = 'repos/' + repo, holding = new Map()
-  /* whether the commit c holds the commit `it` (the merge asked for) */
-  const holds = async (c, it = sha) => { if (c === it) return true; const k = it + c; if (!holding.has(k)) { const s = (await api(`${R}/compare/${it}...${c}?per_page=1`))?.status; if (!s) return null; holding.set(k, s === 'ahead' || s === 'identical') } return holding.get(k) }
+  /* whether the commit c holds the merge */
+  const holds = async c => { if (c === sha) return true; if (!holding.has(c)) { const s = (await api(`${R}/compare/${sha}...${c}?per_page=1`))?.status; if (!s) return null; holding.set(c, s === 'ahead' || s === 'identical') } return holding.get(c) }
   const runs = async (file, query, n) => (await api(`${R}/actions/workflows/${file}/runs?${query}&per_page=${n}`))?.workflow_runs?.map(r => ({
-    id: r.id, sha: r.head_sha, event: r.event, attempt: r.run_attempt, status: r.status, conclusion: r.conclusion, created: Date.parse(r.created_at), updated: Date.parse(r.updated_at) })) ?? null
+    id: r.id, title: r.display_title, sha: r.head_sha, event: r.event, attempt: r.run_attempt, status: r.status, conclusion: r.conclusion, created: Date.parse(r.created_at), started: Date.parse(r.run_started_at) /* its newest attempt */, updated: Date.parse(r.updated_at) })) ?? null
   const mine = async list => { if (!list) return null; const h = await Promise.all(list.map(r => holds(r.sha))); return h.includes(null) ? null : list.filter((_, i) => h[i]) }
   const main = 'branch=main&event=push'
   let commit = null, files = null
@@ -202,20 +197,15 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
   const names = list => list.flatMap(x => [x.filename, ...(x.previous_filename ? [x.previous_filename] : [])])
   const compared = async () => { const got = (await api(`${R}/compare/${sha}~1...${sha}`))?.files; return got ? [...names(got), ...(got.length >= 300 ? [MORE] : [])] : null }
   const allFiles = async () => { const all = []; for (let page = 1; page <= 10; page++) { const got = page === 1 ? commit.files : (await api(`${R}/commits/${sha}?page=${page}`))?.files; if (!got) return null; all.push(...got); if (got.length < 300) return all.length ? names(all) : compared() } return null }
-  /* the record on the branch: its files' list whole, then the bytes it names, and those the very ones the publisher writes. Anything else is not read */
+  /* what the link shows: the record as the public address answers it, in the very bytes the publisher writes; false where it has none, null not
+     read. Its bytes, not text(), which would drop a mark at their start. The query is new each time: the address keeps an answer ten minutes */
   const record = async () => {
-    const t = await api(`${R}/git/trees/gh-pages`)
-    if (!Array.isArray(t?.tree) || t.truncated !== false) return null
-    const entry = t.tree.find(e => e.path === RECORD); if (!entry) return false
-    const raw = await api(`${R}/git/blobs/${entry.sha}`, true)
-    const r = recordIn(raw); if (!r) return null
-    const h = await holds(r.sha)
-    return h === null ? null : { ...r, holds: h, raw }
+    const text = await get(`${site}${RECORD}?live-check=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) })
+      .then(async r => (r.status === 404 ? false : r.ok ? new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await r.arrayBuffer()) : null)).catch(() => null)
+    if (typeof text !== 'string') return text
+    const r = recordIn(text), h = r && await holds(r.sha)
+    return h === null ? null : { ...r, holds: h }
   }
-  /* the same words at the public address; '' where it has none yet. Its very bytes, as the branch's are: text() would drop a mark at their
-     start. The query is new each time: the address keeps an answer ten minutes */
-  const exact = async r => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await r.arrayBuffer())
-  const served = () => get(`${site}${RECORD}?live-check=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(r => (r.status === 404 ? '' : r.ok ? exact(r) : null)).catch(() => null)
   return {
     async facts() {
       commit ??= await api(`${R}/commits/${sha}`); if (!commit) throw new Error('GitHub does not know the commit ' + short(sha) + ', or could not be reached')
@@ -223,15 +213,13 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
       const recent = list => list && list.filter(since)
       const [checks, guard, link] = await Promise.all([
         runs('deploy.yml', main, 20).then(recent).then(mine), runs('docs-guard.yml', main, 20).then(recent).then(mine), runs('pages.yml', 'branch=main', 20).then(recent)])
-      // asked AFTER the link runs: a publish that has just ended has then written both
-      const [shown, said] = await Promise.all([record(), served()])
+      const shown = await record()
       const pushes = [...new Set([...(guard ?? []).map(r => r.sha), sha])]
       const told = await Promise.all(pushes.map(s => api(`${R}/commits/${s}/status`)))
       const vercel = told.includes(null) ? null : told.flatMap((t, i) => t.statuses.filter(s => s.context === 'Vercel').map(s => ({ state: s.state, text: s.description ?? '', own: pushes[i] === sha })))
       const tip = (await api(`${R}/git/ref/heads/main`))?.object?.sha ?? null // asked AFTER the runs: the merge that cancelled one is then on it
-      const newer = !tip || !shown?.holds ? null : tip === shown.sha ? false : await holds(tip, shown.sha)
       files ??= await allFiles()
-      return { sha, at, now: Date.now(), tip, files, checks, guard, link, shown, served: said, newer, vercel }
+      return { sha, at, now: Date.now(), tip, files, checks, guard, link, shown, vercel }
     },
     async history(kind) {
       const took = (a, b) => ({ mins: (b.updated - a.created) / MIN, attempt: Math.max(a.attempt, b.attempt) }), green = l => (l ?? []).filter(r => r.conclusion === 'success')

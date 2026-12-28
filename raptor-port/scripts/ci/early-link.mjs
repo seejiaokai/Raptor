@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-/* MAY THE GITHUB LINK SHOW A MERGE BEFORE MAIN HAS TESTED IT AGAIN? (28 Dec 26, chat 622 — [MAIN-REPEAT-RUN]; the plan,
+/* WHICH COMMIT MAY THE MAIN GITHUB LINK SHOW NOW? Two ways: `prove`, before main has tested the merge again, and `checked`, once it has.
+ *
+ * MAY THE GITHUB LINK SHOW A MERGE BEFORE MAIN HAS TESTED IT AGAIN? (28 Dec 26, chat 622 — [MAIN-REPEAT-RUN]; the plan,
  * docs/superpowers/plans/2026-12-28-faster-checks-plan.md §4.)
  *
  * A pull request's run tests the very files the merge then puts on main, and main's own run tests them again before the
@@ -20,6 +22,14 @@
  *                                pages.yml, on a push to main
  *   node early-link.mjs still    SHA, REPO and UNTIL: what can change since is asked again (4, 5, 6); exit 0 where it holds, else 5.
  *                                scripts/pages-publish.mjs --early, before every write to the link
+ *   node early-link.mjs checked  SHA (the commit whose checks on main just passed; none by hand: the newest that passed) and REPO; writes go= and
+ *                                sha=. THE CHECKED WAY, for every merge: that commit itself, never the notes merged after it, so what the
+ *                                link shows always has a check of its own; its newest attempt is green; and the link does not already show a
+ *                                later commit. No list of files is read. A clear "no" is go=false; an answer not read, or a check asked for
+ *                                again and still going, fails the step (exit 3), for nothing else would publish that commit
+ *   node early-link.mjs still-checked  SHA, REPO and SHOWN (the version the write would replace, '' for none on record): `checked` asked again;
+ *                                exit 0 where it holds, 5 for a clear "no", 3 where it is not known. scripts/pages-publish.mjs, before every write of
+ *                                the main link that is not --early
  *   node early-link.mjs --say <merge> [--now <time>]    every proof, for a person; publishes nothing. The merge's first
  *                                parent stands for main before it, and proof 6 is asked as of --now
  *
@@ -28,13 +38,14 @@
 import { execFile } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { BRANCH, RECORD as SHOWN, recordIn } from '../pages-publish.mjs'
 
 export const JOBS = ['checks passed', 'build', 'held by the runners', 'tracker (smoke)', 'code check']
 export const RECORD = 'tested-tree-'
 const ID = /^[0-9a-f]{40}$/, DAY = 24 * 3600_000, TRIES = 3, PAUSE = 10_000, PAGE = 100
 const short = id => String(id).slice(0, 9)
 const yes = say => ({ ok: true, say }), no = say => ({ ok: false, say })
-const unread = what => no(what + ' could not be read')
+const unread = what => ({ ...no(what + ' could not be read'), unread: true })
 const GOING = ['queued', 'in_progress', 'requested', 'waiting', 'pending'], ENDS = ['success', 'failure', 'cancelled', 'skipped', 'timed_out', 'neutral', 'action_required', 'stale', 'startup_failure']
 /** whether GitHub's status and conclusion say one whole thing: going and no end yet, or ended and how */
 export const known = x => (x?.status === 'completed' ? ENDS.includes(x.conclusion) : GOING.includes(x?.status) && x.conclusion === null)
@@ -68,6 +79,18 @@ export function asker({ repo, get, sleep }) {
     runs: sha => runs('pull_request', sha),
     /* the repeat starts with this very step: not listed yet is not a "no" until it has been asked three times */
     repeats: sha => ask(async () => { const got = await runs('push', sha); return got === null ? null : got.length ? got : undefined }),
+    /* main's newest commit whose checks passed */
+    passed: () => ask(async () => { const r = (await get(`${R}/actions/workflows/deploy.yml/runs?branch=main&event=push&status=success&per_page=1`))?.workflow_runs?.[0]; return ID.test(r?.head_sha) ? r.head_sha : undefined }),
+    /* how main's own check of a commit ended. One still going is asked for again: GitHub may list a run that has just ended as going */
+    ended: sha => ask(async () => { const got = await runs('push', sha); return got === null ? null : got.length && got.every(r => r.status === 'completed') ? got.find(r => r.conclusion !== 'success')?.conclusion ?? 'success' : undefined }),
+    /* the commit the branch says the main link shows; '' where it has no record */
+    shown: () => ask(async () => {
+      const t = await get(`${R}/git/trees/${BRANCH}`); if (!Array.isArray(t?.tree) || t.truncated !== false) return undefined
+      const entry = t.tree.find(e => e.path === SHOWN); if (!entry) return ''
+      return recordIn(Buffer.from((await get(`${R}/git/blobs/${entry.sha}`))?.content ?? '', 'base64').toString('utf8'))?.sha
+    }),
+    /* where commit b stands to commit a: 'ahead', 'identical', 'behind' or 'diverged' */
+    order: (a, b) => ask(async () => { const s = (await get(`${R}/compare/${a}...${b}?per_page=1`))?.status; return ['ahead', 'identical', 'behind', 'diverged'].includes(s) ? s : undefined }),
     artifacts: run => list(`actions/runs/${run}/artifacts`, 'artifacts', a => typeof a.name === 'string' && typeof a.expired === 'boolean' && a.workflow_run?.id === run),
     jobs: run => list(`actions/runs/${run}/jobs?filter=latest`, 'jobs', j => known(j) && typeof j.name === 'string' && typeof j.started_at === 'string' && j.run_id === run),
   }
@@ -156,6 +179,17 @@ export async function still({ sha, until, now, ask }) {
   return told
 }
 export const holds = told => told.every(([, r]) => r.ok)
+/** The checked way: { told, sha }. `over`: right before a write, the version it would replace, as the branch just fetched has it; else GitHub is asked */
+export async function checked({ sha: asked, ask, over }) {
+  const sha = asked || await ask.passed(), told = [], tell = (name, r) => { told.push([name, r]); return r.ok }
+  if (!tell('1 the commit', ID.test(sha) ? yes(short(sha)) : unread('main\'s newest commit that passed'))) return { told, sha }
+  const end = await ask.ended(sha)
+  if (!tell('2 its checks', !end ? unread('how main\'s own check of it ended') : end === 'success' ? yes('passed on main') : no('main\'s own check of it ended in ' + end))) return { told, sha }
+  const shown = over === undefined ? await ask.shown() : over === '' || ID.test(over) ? over : null, order = shown && await ask.order(shown, sha)
+  tell('3 what is shown', shown === '' ? yes('no version is on record') : !shown ? unread('what the link shows') : !order || order === 'diverged' ? unread(`whether ${short(sha)} comes after ${short(shown)}, which the link shows,`)
+    : order === 'behind' ? no(`the link already shows ${short(shown)}, which comes after it`) : yes(`the link shows ${order === 'identical' ? 'it' : short(shown) + ', which comes before it'}`))
+  return { told, sha }
+}
 
 const gh = path => new Promise(done => execFile('gh', ['api', path], { encoding: 'utf8', maxBuffer: 1 << 28, timeout: 60_000, windowsHide: true }, (e, out) => { try { done(e ? null : JSON.parse(out)) } catch { done(null) } }))
 
@@ -170,8 +204,17 @@ async function main(argv, env) {
     console.log(`${short(argv[1])} as of ${new Date(now).toISOString()}\n${told.map(line).join('\n')}\n${holds(told) ? 'PROVED' : 'NOT PROVED: the link would wait for main\'s own run'}`)
     return
   }
-  if (argv[0] !== 'prove' && argv[0] !== 'still') throw new Error('usage: early-link.mjs prove | still | --say <full merge commit> [--now <time>]')
+  if (!['prove', 'still', 'checked', 'still-checked'].includes(argv[0])) throw new Error('usage: early-link.mjs prove | still | checked | still-checked | --say <full merge commit> [--now <time>]')
   const ask = asker({ repo: env.REPO, get: gh, sleep }), sha = env.SHA ?? ''
+  if (argv[0] === 'checked' || argv[0] === 'still-checked') {
+    const again = argv[0] === 'still-checked', { told, sha: which } = await checked({ sha, ask, over: again ? env.SHOWN : undefined }), go = holds(told)
+    console.log(told.map(line).join('\n'))
+    if (told.some(([, r]) => r.unread)) throw new Error('nothing is published: ' + told.at(-1)[1].say)
+    if (again) { process.exitCode = go ? 0 : 5; return }
+    if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `go=${go}\n${go ? `sha=${which}\n` : ''}`)
+    if (env.GITHUB_STEP_SUMMARY && !go) appendFileSync(env.GITHUB_STEP_SUMMARY, `Nothing to publish: ${told.at(-1)[1].say}\n\n`)
+    return
+  }
   let told
   /* a fault of this script is a "no" too: nothing is published on it */
   try { told = argv[0] === 'still' ? await still({ sha, until: env.UNTIL, now: Date.now, ask }) : await prove({ sha, before: env.BEFORE ?? '', repo: env.REPO, now: Date.now, ask }) } catch (e) { told = [['the proof', no('it stopped: ' + e.message)]] }
