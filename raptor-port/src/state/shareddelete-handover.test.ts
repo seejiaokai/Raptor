@@ -12,7 +12,7 @@
    The world and the doors: test-support/shareddelete-bell-kit.ts. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs } from '../test-support/msq-world'
-import { DAY, HEX, HUNTER, OUTLAW, RANGER, SABER, filed, iid, people, the } from '../test-support/shareddelete-bell-kit'
+import { DAY, HEX, HUNTER, LEAVE as DAYOFF, MEETING, OUTLAW, RANGER, SABER, approved, filed, iid, people, the } from '../test-support/shareddelete-bell-kit'
 import { INPUTS, idsOf, leadOf } from '../engine/inputs'
 import { DAYS } from '../engine/data'
 import { commitEditMedChoices, commitEditUpchit, commitInput, commitInputEdit, draftOf, medAskFor, reassignInput, removeInput, setInpField } from '../ui/inputedit'
@@ -22,6 +22,7 @@ import { setBidStates, setCell } from '../leavewar/state/store'
 import { placedFacts } from '../leavewar/ui/placedfacts'
 import { NOTICES } from './notices'
 import { mayDeleteInput, mayEditInput } from './perms'
+import { switchRoleView } from './store'
 import { globalRedo, globalUndo } from '../undo'
 
 withThird()
@@ -139,5 +140,43 @@ describe('who filed it is left alone (D759 (7), D4239, D4492)', () => {
     filed('saber', [SABER])
     expect(commitInputEdit(the(), { ...draftOf(the()), person: OUTLAW })).toBe(true)
     expect(now()).toEqual([[OUTLAW], SABER])
+  })
+})
+
+/* "Approved on the Leave War" is a word about a leave. An admin who makes that leave something else ends it, as a member's own change of it does; it
+   used to stay on the Meeting unseen, whose `by` was then read as an approval and passed to nobody (the third reads of 28 Dec 26) */
+describe('a leave the Leave War approved, made something else by a scheduler: its approval is gone, and it is filed like any other (D759 (7), D755 (2))', () => {
+  const mark = () => [...now(), the().lw ?? null]
+  it('Hunter’s own leave made a Meeting, Outlaw then put in his place: it is Saber’s, and Hunter, seeing the app as a member, may not change or delete it', () => {
+    approved(HUNTER)
+    expect(people('saber', [HUNTER], MEETING)).toBe(true); expect(mark(), 'the approver files it').toEqual([[HUNTER], HUNTER, null])
+    expect(people('saber', [OUTLAW])).toBe(true); expect(mark()).toEqual([[OUTLAW], SABER, null])
+    signInAs('hunter'); switchRoleView()
+    try { expect(may()).toEqual([false, false]) } finally { switchRoleView() }
+  })
+  for (const [door, go] of [
+    ['its window', () => commitInputEdit(the(), { ...draftOf(the()), ...MEETING, person: OUTLAW })],
+    ['the save of a list of people', () => commitInput(the(), { ...draftOf(the()), ...MEETING }, [OUTLAW])],
+  ] as const) it(`its kind and its person changed in one save, by ${door}: Saber’s`, () => {
+    approved(HUNTER); signInAs('saber')
+    expect(go()).toBe(true); expect(mark()).toEqual([[OUTLAW], SABER, null])
+  })
+  it('made a course and handed on by its Unavailable row: Saber’s', () => {
+    approved(HUNTER)
+    expect(people('saber', [HUNTER], { type: 'CSE', allday: true, sTime: '', eTime: '' })).toBe(true)
+    expect(reassignInput(iid(), OUTLAW)).toBe(true); expect(mark()).toEqual([[OUTLAW], SABER, null])
+  })
+  it('a second person put in by the same save goes through, and the two may be made leave after; leave still approved takes no second person', () => {
+    approved(HEX)
+    expect(people('saber', [HEX, OUTLAW]), 'still that leave').toBe(false)
+    expect(people('saber', [HEX, OUTLAW], MEETING)).toBe(true); expect(mark()).toEqual([[HEX, OUTLAW], HUNTER, null])
+    expect(people('saber', [HEX, OUTLAW], DAYOFF)).toBe(true); expect(mark()[0]).toEqual([HEX, OUTLAW])
+  })
+  it('Undo gives back the whole approved leave, Redo takes it again', () => {
+    approved(HEX)
+    const was = JSON.stringify(the())
+    expect(people('saber', [HEX], MEETING)).toBe(true)
+    expect(globalUndo().ok).toBe(true); expect(JSON.stringify(the())).toBe(was)
+    expect(globalRedo().ok).toBe(true); expect(mark()).toEqual([[HEX], HUNTER, null])
   })
 })

@@ -541,8 +541,8 @@ let approving: ReadonlySet<string> | undefined
 
 /** The Input a war door may act on for one item — it must BE that person's
  *  war-approved LEAVE covering that date (Codex AS4-R2-002/003): a stale or
- *  mismatched id, or an lw-tagged row an admin retyped to a medical / course /
- *  duty, is never moved, un-approved or deleted from the war. */
+ *  mismatched id, or an lw-tagged row that is no leave (an admin retyping it to a medical / course /
+ *  duty takes the tag off since 28 Dec 26; one stored before may carry it), is never moved, un-approved or deleted from the war. */
 function warLeaveRow(it: { personId: string; date: string; iid: string }): WarInput | null {
   const row = warInputs().find(r => String(r.iid) === it.iid)
   if (!row || !row.lw || !isLeave(row.type)) return null

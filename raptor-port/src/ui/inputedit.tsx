@@ -1665,12 +1665,17 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        may edit it on the war: a MEMBER's own date / type / person edit of a
        leave the admin approved clears `lw` (it stays green and gains the blue
        "filed on the Inputs page" edge; from then on it is changed here). A
-       remarks-only edit, and any admin edit, keep it war-approved. */
+       remarks-only edit, and an admin's edit that leaves it a leave, keep it war-approved.
+       MADE SOMETHING ELSE, BY ANYONE, IT IS NO LONGER A LEAVE THE WAR APPROVED (chat 624, 28 Dec 26; D759): the mark stayed on the Meeting
+       unseen, its `by` still read as an approval, so its filing passed to nobody, nobody could be added to it, and made leave again it
+       came back as approved. `lwMoved`, the days a move on the war carried, goes with it: without the mark the save check refuses a member's
+       next change. `lwBy`, `lwAt` and `lwU` stay, as after a member's change: Undo knows an entry by `lwAt`, and nothing reads the others
+       without the mark. Here, above the writes, so that who files it (filerAfter, below) is asked of what it is now. */
     /* …compared in the year the save WRITES (`baseYear()` — the labels above were made against it): read in the record's
        old year, a leave moved to the same day of another year looked unchanged and kept its approval (both readers of
        the input card's check, 10 Oct 26) */
     const leaveSame = leaveKey({ ...r, person: leadOf(r) }) === leaveKey({ person: draft.person, type: draft.type, date, endDate, yr: baseYear(), allday: draft.allday, half, s, e })
-    if (r.lw && !leaveSame && !canEditOwn()) delete r.lw
+    if (r.lw && (!isLeave(draft.type) || (!leaveSame && !canEditOwn()))) { delete r.lw; delete r.lwMoved }
     /* THE EDIT WRITES THE REQUEST ALONE ([DB-READINESS] group A, phase 6 (c) — D450; plan §3 (c) §6). Its row — on the
        week on screen or on any other — is worked out from the request after this command and whenever its week is read
        (engine/overlay.ts viewOfWeek): re-made in place when the request changed (its id, its place and everything the

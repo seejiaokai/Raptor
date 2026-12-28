@@ -976,7 +976,8 @@ export function placeholderProblem(inp:any):string{
      · a leave the Leave War approved (`lw`) is one person's (the one-rule plan §4.1 said so and nothing held it — the
        Opus trial read, claim 5, reproduced red in leavewar/trialread.test.ts, 12 Oct 26): the war finds the leave
        behind a man's cell only where he is its ONE person (leavewar/sync.ts warLeaveRow), so a second person put in
-       from the Inputs page left a leave the war could no longer un-approve, move or delete — with no word said.
+       from the Inputs page left a leave the war could no longer un-approve, move or delete — with no word said. Asked of the
+       kind it is being saved as: made a Meeting by the same save, it is no leave and may take one.
    (SANS availability holds SANS people only — asked per person at the doors, ui/inputedit.tsx sansRefusal: it reads the
    roster as it stands, which a stored record is never judged by.) */
 export function shapeProblem(inp:any):string{
@@ -990,7 +991,7 @@ export function shapeProblem(inp:any):string{
   for(const p of ids){const k=String(p); if(seen.has(k))return `${cs(p)} is already on this input`; seen.add(k);}
   const why=placeholderProblem(inp); if(why)return why;
   if(ids.length>1&&(isDownchit(inp.type)||isUpchit(inp.type)))return `${isUpchit(inp.type)?'An upchit':'A medical entry'} is one person’s — each needs its own document`;
-  if(ids.length>1&&inp.lw)return LW_OWN;
+  if(ids.length>1&&inp.lw&&isLeave(inp.type))return LW_OWN;
   return '';}
 export const LW_OWN='A leave approved on the Leave War is one person’s — file the other person’s leave as its own input';
 /* ---- AN INPUT'S OWN TITLE ([INPUT-OWN-TITLE]; owner D715, D716, D717 — 9 Oct 26; the plan

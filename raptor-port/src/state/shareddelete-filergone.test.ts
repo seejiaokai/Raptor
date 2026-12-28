@@ -12,7 +12,7 @@
    The world and the doors: test-support/shareddelete-bell-kit.ts. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs, signOut, on, PID } from '../test-support/msq-world'
-import { DAY, DRIFTER, HEX, HUNTER, OUTLAW, RANGER, SABER, TALLY, added, deleted, filed, iid, people, readers, the } from '../test-support/shareddelete-bell-kit'
+import { DAY, DRIFTER, HEX, HUNTER, MEETING, OUTLAW, RANGER, SABER, TALLY, added, approved, deleted, filed, iid, people, readers, the } from '../test-support/shareddelete-bell-kit'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { inputItemKey, oilEvidence } from '../engine/oilev'
@@ -99,6 +99,12 @@ describe('a leave the Leave War approved keeps the name of who approved it: that
     expect([String(leave().by), !!leave().lw], 'the premise').toEqual([HUNTER, true])
     signInAs('saber'); expect(deletePerson(HUNTER)).toBeNull()
     expect(String(leave().by)).toBe(HUNTER)
+  })
+  it('…and made a Meeting before he is deleted, it is an input he filed for Hex: it passes to Saber (D759 (7))', () => {
+    approved(HEX)
+    expect(people('saber', [HEX], MEETING)).toBe(true)
+    expect(deletePerson(HUNTER)).toBeNull()
+    expect([idsOf(the()).map(String), String(the().by), the().lw ?? null]).toEqual([[HEX], SABER, null])
   })
 })
 

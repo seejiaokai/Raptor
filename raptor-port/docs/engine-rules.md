@@ -4703,7 +4703,8 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   not to a man who is gone. A delete passes it only for a kind a member may file for others, where a day of it is on or after
   his last and the admin holds the right over it; on leave, a medical entry, an upchit and SANS availability `by` is the
   record of who placed it and is left. A delete nobody presses (a posting on its date) passes nothing. A leave the Leave War
-  approved keeps its `by` through everything: it is who approved it. Where it does not pass, the input keeps his name and has
+  approved keeps its `by` while it is a leave: it is who approved it; made something else, by anyone, its approval (`lw`, `lwMoved`) goes and it is filed
+  like any other, by him until it passes on as above (`state/shareddelete-handover.test.ts`, `leavewar/sync.test.ts`). Where it does not pass, the input keeps his name and has
   no filer: a scheduler changes it, and its OIL question is on no bell and is met on the day's open OIL list and at the
   sign-off (D762 reading 3, D711 reading 4, D2294). An Undo that brings back an input whose filer was deleted since leaves it
   so. A piece cut from an input carries its filer. What still stops him: the kinds and the members' switch (D655, D658), and

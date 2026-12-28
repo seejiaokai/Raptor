@@ -36,6 +36,13 @@ describe('who filed an input is decided in one place (D759 (7), D4492, D4239)', 
       expect(text[f]!.match(/const by = filerAfter\([^\n]+?\);?\s*if \(by !== (\w+)\.by\)[^\n]*\b\1\.by = by\b/g) ?? [], f).toHaveLength(n)
     }
   })
+  /* that a leave the war approved stops being one is caught where the kind is written (inputedit.tsx commitInputEdit drops `lw` just above it), so a
+     second door that changes a kind must do the same */
+  it('one line in the app, the Tracker aside, changes the kind of an input that is there', () => {
+    const KIND = /\b\w+(?:\.\w+)*\.type\s*=(?![=>])[^;}\n]*/g
+    expect(Object.entries(text).filter(([f]) => !f.startsWith('tracker/')).flatMap(([f, s]) => (s.match(KIND) ?? []).map(x => `${f}: ${x.trim()}`)))
+      .toEqual(['ui/inputedit.tsx: r.type = draft.type'])
+  })
   it('the old chooser, "whoever put in the newest person", is gone', () => {
     expect(Object.entries(text).filter(([, s]) => /\bbyAfterLeaving\b/.test(s)).map(([f]) => f)).toEqual([])
   })

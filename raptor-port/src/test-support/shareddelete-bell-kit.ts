@@ -11,6 +11,8 @@ import { NOTICES, noticeWords, noticeDay, type Notice } from '../state/notices'
 import { commit } from '../command'
 import { resyncBeforeEnlist, resyncSchedBaseline, schedApplyEnd, schedStore } from '../state/sched-commit'
 import { PID, signInAs, type Who } from './msq-world'
+import { leaveInputAt } from '../leavewar/sync'
+import { setBidStates, setCell } from '../leavewar/state/store'
 
 export const RANGER = PID.ranger, SABER = PID.saber, HUNTER = PID.hunter, KESTREL = PID.kestrel
 export const HEX = 'rocky', OUTLAW = 'casper', DRIFTER = 'slipway', TALLY = 'nick', TRIDENT = 'harpoon', NOMAD = 'pike'
@@ -37,6 +39,18 @@ export function filed(who: Who, people: readonly string[], over: Record<string, 
   NOTICES.length = 0
   return r
 }
+/** Hunter puts LL on this man's day on the Leave War and approves it: `the()` is that leave from here on */
+export function approved(pid: string): void {
+  signInAs('hunter')
+  expect(setCell(pid, DAY, 'LL'), 'the premise: asked for').toBe(true)
+  setBidStates([{ personId: pid, date: DAY }], 'approved')
+  IID = String((leaveInputAt(pid, DAY) as { iid?: string } | null)?.iid)
+  expect([!!the()?.lw, String(the()?.by)], 'the premise: approved by Hunter').toEqual([true, HUNTER])
+  NOTICES.length = 0
+}
+/** an approved leave made this, in its window: a day's leave has no hours and no title of its own */
+export const MEETING = { type: 'Meeting', allday: false, half: '', sTime: '09:00', eTime: '10:00', title: 'Safety brief' }
+export const LEAVE = { type: 'LL', allday: true, half: '', sTime: '', eTime: '', title: '' }
 /** `who` saves it with exactly these people in it, through its window's own save */
 export function people(who: Who, want: readonly string[], over: Record<string, unknown> = {}): boolean {
   signInAs(who)
