@@ -12,7 +12,9 @@ import { HEX, OUTLAW, RANGER, filed, iid, the, told } from '../test-support/shar
 import { $, app, doing, guardTeardown, press, tid } from '../test-support/msq-guard-testkit'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { isScheduler } from '../engine/people'
-import { resetSched, signShown } from '../engine/publish'
+import { dayCurVer, resetSched, setDayApproved, signOf, signShown } from '../engine/publish'
+import { DAYS } from '../engine/data'
+import { curDraftId, dayDrafts, draftDup } from '../engine/drafts'
 import { ELOG } from '../engine/editlog'
 import { afterSchedMutate, setInpView, setPage } from '../state/view'
 import { updatePersonField } from '../state/quals-write'
@@ -20,6 +22,8 @@ import { writeInputsBatch } from '../state/store'
 import { NOTICES, noticesFor } from '../state/notices'
 import { fileStraight, holidayAdd } from '../leavewar/state/store'
 import { commitInput, draftOf } from './inputedit'
+import { switchDraft } from './board'
+import { routeClick } from './interactions'
 import { OilDayList } from './OilDayList'
 import { oilPutBackWatch } from './oilputback'
 import { signPick } from './oilsign'
@@ -60,6 +64,36 @@ describe('the list that opens by itself tells nobody of the answers given in it 
     expect(after()).toBe(1); expect(OILLIST).toMatchObject({ from: SAT, quiet: true })
     NOTICES.length = 0; await answerInList()
     expect([the().oil[SAT] > 0, told(HEX), told(RANGER)]).toEqual([true, [], []])
+  })
+  /* the two doors themselves, not only the reading they share: the presses of ui/interactions.ts and ui/board.ts, on a day that went out */
+  const SATDI = 5
+  const routed = (set: (b: HTMLElement) => void): void => {
+    const b = document.createElement('button'); set(b); document.body.appendChild(b)
+    try { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as unknown as Parameters<typeof routeClick>[0]) } finally { b.remove() }
+  }
+  const publish = (): void => { Object.assign(signOf(SATDI), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); setDayApproved(SATDI, true) }
+  const onProg = (): boolean => DAYS[SATDI].ground.some((g: { src?: unknown }) => String(g.src) === iid())
+  const quietOnly = async (): Promise<void> => {
+    expect([onProg(), OILLIST]).toMatchObject([true, { from: SAT, quiet: true }])
+    NOTICES.length = 0; await answerInList()
+    expect([the().oil[SAT] > 0, told(HEX), told(OUTLAW), told(RANGER)]).toEqual([true, [], [], []])
+  }
+  it('…the published version really loaded: "Load onto working copy" pressed (D818)', async () => {
+    filed('ranger', [HEX, OUTLAW], DUTY); signInAs('hunter'); resetSched(); setPage('editsched')
+    expect(onProg(), 'the premise: on the programme').toBe(true)
+    publish(); const ver = String(dayCurVer(SATDI))
+    routed(b => { b.dataset.acc = 'x'; b.dataset.accd = String(SATDI); b.dataset.acck = iid() })
+    expect([onProg(), OILLIST], 'the premise: taken off since it went out').toEqual([false, null])
+    for (let i = 0; i < 2 && !onProg(); i++) routed(b => { b.dataset.restore = String(SATDI); b.dataset.rver = ver })
+    await quietOnly()
+  })
+  it('…the plan really switched: "Switch to this plan" (D865)', async () => {
+    signInAs('hunter'); resetSched(); setPage('editsched')
+    draftDup(SATDI); const b = curDraftId(SATDI)!, a = dayDrafts(SATDI).find((t: { id: string }) => t.id !== b)!.id
+    filed('ranger', [HEX, OUTLAW], DUTY); signInAs('hunter'); setPage('editsched'); publish()
+    expect(switchDraft(SATDI, a)).toBe(true); expect([onProg(), OILLIST], 'the premise: Plan A is without it').toEqual([false, null])
+    expect(switchDraft(SATDI, b)).toBe(true)
+    await quietOnly()
   })
   it('…but an input answered in its own window while that list stands is an answer as any other', () => {
     holiday(); NOTICES.length = 0

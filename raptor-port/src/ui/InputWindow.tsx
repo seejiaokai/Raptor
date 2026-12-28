@@ -9,7 +9,7 @@ import { bringForward, newNo } from './winorder'
 import { holdPageScroll } from './floatwin'
 import { placedLineOf } from './placedline'
 import { PeoplePick, PlaceholderGroup } from './PeoplePick'
-import { followPeople, pickProblem, samePeople, sansFor } from './peoplepick-model'
+import { followPeople, pickProblem, samePeople, sansFor, type PickPress } from './peoplepick-model'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { inputUnitOf, inputSquadrons, INPUTS, TITLE_MAX, titleOf, DATES, inpId, inpType, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, baseYear, remarksTyped, tillOfISO, tillDefaultISO, shortYear, idsOf, leadOf, holds, isPlaceholderInput } from '../engine/inputs'
 import { upchitEffects, medClashes } from '../engine/medical'
@@ -48,7 +48,7 @@ import { discardStanding } from './discard'
 import { backToHisBox } from './DiscardCard'
 import { CardLines, SharedDeleteCard } from './SharedDeleteCard'
 import { TakeOffCard } from './TakeOffCard'
-import { deleteForAll, keepsAfterLeaving, leftNote, takeMeOutOf } from './shareddelete-model'
+import { deleteForAll, keepsAfterLeaving, leftNote, setOpenWin, takeMeOutOf } from './shareddelete-model'
 import { keptNote, keptPeople, offAsked, switchDrops } from './takeoff-model'
 import { findScroller } from './edgescroll'
 import { lastPressed } from './lastpress'
@@ -346,11 +346,11 @@ export function InputEditor() {
   const [takeOut, setTakeOut] = useState(false)
   /* THE QUESTION BEFORE PEOPLE COME OFF (his D4761, drawings 10, 10a, 10b — ui/takeoff-model.ts): who it names and the road its answer goes on
      by. What he agrees to is never kept: it is handed on with that one try, so whatever ends the try ends it and the next "Save"
-     asks again. `sw`: whom the "Several people" switch dropped in this window; `saidKept`: the note owed once "Keep them" is drawn */
+     asks again. `sw`: whom the "Several people" switch dropped in this window; `saidKept`: whom the note owed once "Keep them" is drawn names */
   const [takeOff, setTakeOff] = useState<{ off: string[]; road: SaveRoad } | null>(null)
   const sw = useRef<{ off: boolean; out: string[] }>({ off: false, out: [] })
   const saveBtn = useRef<HTMLButtonElement>(null)
-  const saidKept = useRef<{ words: string; back: string[] } | null>(null)
+  const saidKept = useRef<string[] | null>(null)
   /* …and that note while it may still be up: which note it is, whom it names, and the window it was said in */
   const keptUp = useRef<{ note: number; back: string[]; rec: any; win: boolean } | null>(null)
   const endKept = () => { if (keptUp.current) endToast(keptUp.current.note); keptUp.current = null }
@@ -700,10 +700,10 @@ export function InputEditor() {
   /* WHO IT IS FOR, PICKED — by the picker and by the schedule's one-person list. The very people the input has now settles a
      dispute about them. */
   const settlePerson = () => { setClash(c => c.filter(k => k !== 'person')); delete madeOver.current.person }
-  const pick = (people: string[], sev: boolean) => {
+  const pick = (people: string[], sev: boolean, says?: PickPress) => {
     /* ("Goes to" leaves the form with ALL AVAIL put in, and comes back as it is saved) */
     if (draft) setDraft(turned(draft, people))
-    sw.current = switchDrops(ppl, several, people, sev, sw.current)
+    sw.current = switchDrops(ppl, people, sev, sw.current, says)
     setPpl(people); setSeveral(sev)
     if (clash.includes('person') && samePeople(people, basePpl.current)) settlePerson()
   }
@@ -968,13 +968,14 @@ export function InputEditor() {
     const t = takeOff
     setTakeOff(null)
     if (!t || held) return
-    const back = keptPeople(ppl, t.off)
-    saidKept.current = { back: t.off, words: keptNote(t.off, !!base.current && changedFrom(base.current, basePpl.current, draft, back).length > 0) }
-    pick(back, true)
+    saidKept.current = t.off
+    pick(keptPeople(ppl, t.off), true)
   }
   /* …SAID ONLY WHERE THE WINDOW DOES NOT SHOW IT (his drawing 10a; D850, D672): asked of the People row as it now stands — the count and each
      face picked again wholly in sight, between the window's own edges and clear of its bar of buttons. On a phone the note stands
      under the window's title, as drawn; on a desktop at the foot of the screen, clear of the window (ui/toast.ts clearOfWindow).
+     "NOTHING IS SAVED YET." ONLY WHERE SOMETHING IS NOT, asked here as the window's ✕ asks it, of the form as it now stands: ALL AVAIL coming
+     back takes "Goes to" off the form, and with it what may have been his one other change (the code read of 29 Dec 26).
      IT GOES THE MOMENT WHAT IT SPEAKS OF IS OVER (the walks of 29 Dec 26: "Nothing is saved yet." stood on over an input just saved): the window closed,
      carried to another page or given another input, or one it names picked no more. That note alone, never one raised since (endToast).
      (`shown`, not `r`: for one paint `r` can be another input asked for over unsaved work) */
@@ -985,14 +986,14 @@ export function InputEditor() {
     if (!open || win !== k.win || shown.current?.iid !== k.rec || k.back.some(p => !here.has(p))) endKept()
   })
   useEffect(() => {
-    const k = saidKept.current, pp = k && box.current?.querySelector('[data-testid="pp"]')
-    if (!k || !several) return
+    const back = saidKept.current, pp = back && box.current?.querySelector('[data-testid="pp"]')
+    if (!back || !several) return
     saidKept.current = null
     const s = pp && findScroller(pp, 'y'), bar = box.current?.querySelector('.airpop-foot')?.getBoundingClientRect()
     const lo = s && !s.isDoc ? s.el.getBoundingClientRect().top : 0, hi = Math.min(s && !s.isDoc ? s.el.getBoundingClientRect().bottom : window.innerHeight, bar && bar.height ? bar.top : Infinity)
-    const row = pp ? [pp.querySelector('.pp-top'), ...k.back.map(p => pp.querySelector(`[data-pp="${CSS.escape(p)}"], [data-ph="${CSS.escape(p)}"]`))] : []
+    const row = pp ? [pp.querySelector('.pp-top'), ...back.map(p => pp.querySelector(`[data-pp="${CSS.escape(p)}"], [data-ph="${CSS.escape(p)}"]`))] : []
     const seen = row.length > 0 && row.every(e => { const b = e?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= lo - 1 && b.bottom <= hi + 1 })
-    if (!seen) keptUp.current = { back: k.back, rec: shown.current?.iid, win, note: toastAt(k.words, { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true }, 'ok') }
+    if (!seen) keptUp.current = { back, rec: shown.current?.iid, win, note: toastAt(keptNote(back, unsavedNow()), { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true }, 'ok') }
   })
   const save = (skipDoc = false, agreed: Agreed = []) => {
     /* PRESSING ADD CLOSES "CLOSE IT AND LOSE THEM?" AT ONCE (his D3287, 4 Dec 26 — question F37's A: "You chose to add, so
@@ -1174,13 +1175,19 @@ export function InputEditor() {
   const inIt = recPpl.length > 1 && recPpl.some(p => isMe(p))
   /* …and leaving it would lose what he has not saved, for the right to save it goes with him */
   const losesWork = inIt && !readOnly && unsavedNow() && !keepsAfterLeaving(r)
+  /* …said, and done, by the opened day's own question about this input too (ui/InputsCal.tsx) */
+  useLayoutEffect(() => {
+    if (!open || !win || held || !inIt || r?.iid == null) return
+    setOpenWin({ iid: String(r.iid), loses: losesWork, meOut })
+    return () => setOpenWin(null)
+  })
   /* THE DATES OF A SAVED SHARED INPUT ARE CHANGED HERE (owner D681, 9 Oct 26 — `[CAL-SHARED-DATES]`, found by Astra's
      read of the calendar job's bug check). "One shared input, shown and edited as one thing" (D655) — and no door
      changed its dates: the List's shared row opens this window (it has no edit in place: that would act on the first
      man's record alone), the window drew its date picker for a NEW input only, and a bar's drag keeps the length. So
      the window carries the same two-tap calendar for a saved entry of more than one man — on the Inputs page, and only
-     for a reader who may change it for EVERYONE (`readOnly` is the write path's own rule): a man in it who did not file
-     it keeps his one thing — "Take me out" — and no more. Nothing new is written: the input's ONE command
+     for a reader who may change it for EVERYONE (`readOnly` is the write path's own rule; since D4760 everyone named in it
+     too): a man in it who may not keeps his one thing — "Take me out" — and no more. Nothing new is written: the input's ONE command
      (`commitInput`; `commitGroup` until the one-rule build) always took the dates from the draft, asks the input's one
      OIL question against the new days (D762; first D660, D682) and follows the remark's "till" word
      (`commitInputEdit`) — only the control was missing. The board's and the week's dialogs are as they were: there a
@@ -1568,8 +1575,8 @@ export function InputEditor() {
               undo step. */}
           {/* NO "CHANGE…" FOR A READER (`[CAL-CHECK-SEEN]`, the editor — 10 Oct 26): his form is inert, so the button was
               one that is seen and cannot be pressed — as the "?" beside Type was until D729. The line still says what
-              stands. A man in a shared input he did not file has no line and no answer of his own (owner D762) — only
-              "Take me out", in the foot. */}
+              stands: the input's one answer (owner D762), which whoever may change the input changes, one named in it
+              too (D4760). */}
           {anyAnswered && <div className="inped-f">
             <span className="inped-k">OIL</span>
             <div className="inped-oil">

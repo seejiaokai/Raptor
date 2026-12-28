@@ -289,6 +289,41 @@ describe('typing not saved, at the window’s card (D4347)', () => {
     said.length = 0; await click($('#inpEditSave'))
     expect([inIt(id), live(id).by, said.filter(s => /Pick|Changed while/.test(s))]).toEqual([[HEX], RANGER, []])
   })
+  /* the same input's window open beside the opened day: the day said nothing of what the press would cost him (Astra's read of 29 Dec 26) */
+  const both = async (who: keyof typeof WHO, people: string[], over: any = {}) => {
+    const id = await shared(people, over)
+    await as(who); await key($('[data-icday="2026-10-13"]')!, 'Enter'); await openOn(id)
+    return id
+  }
+  const LOST = 'Your unsaved changes will be lost.'
+  it('from the opened day, that input’s window open: one who loses the right is told what he loses, and the window goes with him (D4761)', async () => {
+    const id = await both('hex', [HEX, OUTLAW, DRIFTER]); await type('#inpEditRmk', 'Bring ID')
+    await key(line(id), 'Delete')
+    expect(parts(DOORS[1])).toEqual(['Delete this input for all 3 people?', 'Drifter, Outlaw and you' + LOST, THREE])
+    said.length = 0; await click(tid('idy-del-me'))
+    expect([inIt(id), live(id).remarks, win(), said]).toEqual([[OUTLAW, DRIFTER], 'brief', null, ['You are out of this input']])
+  })
+  it('…one who keeps the right is not, and his window and his words stay for his own Save (D4347)', async () => {
+    const id = await both('member', [RANGER, HEX, OUTLAW]); await type('#inpEditRmk', 'Bring ID')
+    await key(line(id), 'Delete'); expect(parts(DOORS[1])![1]).toBe('Hex, Outlaw and you')
+    said.length = 0; await click(tid('idy-del-me'))
+    expect([inIt(id), said, ($('#inpEditRmk') as HTMLInputElement).value]).toEqual([[HEX, OUTLAW], ['You are out of this input'], 'Bring ID'])
+    await click($('#inpEditSave')); expect([inIt(id), live(id).remarks]).toEqual([[HEX, OUTLAW], 'Bring ID'])
+  })
+  it('…nothing typed, or the window another input’s: no such line, and the other window is left alone', async () => {
+    const other = await shared([HEX, OUTLAW]), id = await both('hex', [HEX, OUTLAW, DRIFTER])
+    await key(line(id), 'Delete'); expect(parts(DOORS[1])![1]).toBe('Drifter, Outlaw and you'); await click(tid('idy-del-no'))
+    await openOn(other); await type('#inpEditRmk', 'Bring ID')
+    await key(line(id), 'Delete'); expect(parts(DOORS[1])![1]).toBe('Drifter, Outlaw and you')
+    await click(tid('idy-del-me'))
+    expect([inIt(id), inIt(other), ($('#inpEditRmk') as HTMLInputElement).value]).toEqual([[OUTLAW, DRIFTER], [HEX, OUTLAW], 'Bring ID'])
+  })
+  it('…the day’s other question, in a shared leave, by the same rule: nothing of his can be unsaved there, and the window he only read goes with him', async () => {
+    const id = await both('hex', [HEX, OUTLAW], { type: 'LL', allday: true, s: undefined, e: undefined })
+    await key(line(id), 'Delete'); expect(parts(DOORS[1])).toEqual(['Take yourself out of this input?', '', ['Take me out', 'Stay in']])
+    said.length = 0; await click(tid('idy-del-yes'))
+    expect([inIt(id), win(), said]).toEqual([[OUTLAW], null, ['You are out of this input']])
+  })
 })
 
 /* Astra's second read of 28 Dec 26: the window counted people to choose its save, so one man picked for the one man left went to the

@@ -5,7 +5,7 @@
 import { idsOf } from '../engine/inputs'
 import { isSpecial } from '../engine/people'
 import { isMe } from '../state/perms'
-import { cs } from './peoplepick-model'
+import { cs, type PickPress } from './peoplepick-model'
 
 const and = (xs: string[]): string => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''))
 /* A TO Z, then ALL AVAIL (or ALL), then himself — the order of the warning before a delete (ui/shareddelete-model.ts) */
@@ -26,10 +26,14 @@ export function offAsked(r: any, picks: readonly string[], switched: readonly st
 }
 
 /** …AND WHOM THE SWITCH DROPPED, kept as he picks: turned off, it drops all but the first, and a name then chosen from the list drops the one
- *  before it. Picked again, by whatever way, he is dropped no more; one unpicked with the switch on never was. */
-export function switchDrops(was: readonly string[], sevWas: boolean, now: readonly string[], sevNow: boolean, sw: { off: boolean; out: readonly string[] }): { off: boolean; out: string[] } {
-  const off = !sevNow && (sw.off || sevWas), here = new Set(now)
-  const out = off ? [...new Set([...sw.out, ...was])] : [...sw.out]
+ *  before it. Picked again, by whatever way, he is dropped no more; one unpicked with the switch on never was.
+ *  ONLY A PRESS OF THE SWITCH ITSELF (`says`; 29 Dec 26): the picker's own correction leaves the one-person list too and was taken for it, so
+ *  "Take ALL AVAIL out" was asked again at "Save". One that names who goes drops nobody unseen; one that names who alone stays
+ *  speaks for everybody else, whoever the switch had dropped too. */
+export function switchDrops(was: readonly string[], now: readonly string[], sevNow: boolean, sw: { off: boolean; out: readonly string[] }, says?: PickPress): { off: boolean; out: string[] } {
+  const off = !sevNow && (sw.off || says === 'switch'), here = new Set(now)
+  const unseen = off && (says === 'switch' || !says)
+  const out = says === 'only' ? [] : unseen ? [...new Set([...sw.out, ...was])] : [...sw.out]
   return { off, out: out.filter(p => !here.has(p)) }
 }
 

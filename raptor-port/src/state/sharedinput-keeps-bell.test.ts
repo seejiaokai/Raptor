@@ -53,6 +53,14 @@ describe('an OIL answer given or changed is told, on an input of one person or o
     duty({ [SAT]: 1, [SUN]: 0 }, TWO); expect(reads({}, { [SUN]: 1 })).toEqual(['OIL answer changed to Yes · Outlaw'])
     expect(reads({}, { [SAT]: 0 })).toEqual(['OIL answer changed · Outlaw'])
   })
+  it('a line he has not read stays word for word as a later save adds its own, joined to nothing (plan §7.4)', () => {
+    duty(); save('outlaw', {}, { [SAT]: 0.5 })
+    const first = NOTICES.filter(n => n.to === HEX).map(n => JSON.stringify(n))
+    signInAs('ranger'); expect(commitInput(the(), { ...draftOf(the()), remarks: 'Bring ID' }, [HEX, OUTLAW], { oil: { [SAT]: 0 } })).toBe(true)
+    signInAs('ranger'); expect(commitInput(the(), draftOf(the()), [OUTLAW])).toBe(true)
+    expect([first.length, JSON.stringify(NOTICES.filter(n => n.to === HEX)[0])]).toEqual([1, first[0]])
+    expect(told(HEX)).toEqual(['OIL answered: Yes · Outlaw', 'OIL answer changed to No, remark changed · Ranger', 'You were taken off · Ranger'])
+  })
   it('an input of one person: he answers and its filer reads it; the filer answers and he reads it; his own tells nobody', () => {
     duty(undefined, DUTY, [HEX]); save('hex', {}, { [SAT]: 0.5 })
     expect([told(RANGER), readers()]).toEqual([['OIL answered: Yes · Hex'], [RANGER]])

@@ -12917,7 +12917,7 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   Answer… are not drawn, and the unanswered line speaks for the INPUT)*; (d) saves an OIL answer
   given ALONE by itself — the input keeps who last changed it and when, never who answered (D2802), the input's late date is NOT moved (as the desktop row's
   chip does); with a change of the input it is one save of both; (e) carries a PAPERCLIP button beside its buttons,
-  outside the form, for any saved input with a document — the phone's card has none — for every reader; (f) offers an
+  outside the form, for a saved input with a document, only for one who may only read it (D4761, D3177); (f) offers an
   admin changing a SAVED input the "Posted out / archived" people in its Person list, and keeps a deleted man's own
   name as its value (`ui/PeoplePick.tsx moreIds`); (g) keeps Delete, Cancel and Save pinned to its foot, the form
   scrolling above them (`25-inputs-calendar.css .inped-win > .airpop-foot`). **A medical entry's question is asked
@@ -13095,8 +13095,12 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
     press off the card are Keep.
   - "Take only me out" is done at once and is never a delete; a filer who does it stays its filer (D4492), and a person he had picked for the one man left is written by his Save as a
     change of its list (`InputWindow.tsx relisted`; his own one-person input stays a scheduler's to move). With something not
-    saved the window stays with it: none of it is saved by that press, his own name leaves the picker, and his own press is not
-    told him as a change behind the window. With nothing typed the window closes. Delete drops what was typed.
+    saved, for one who may still change it once he is out (its filer, an admin: `keepsAfterLeaving`), the window stays with it: none of
+    it is saved by that press, his own name leaves the picker, and his own press is not told him as a change behind the window. For
+    anyone else named in it, and with nothing typed, the window closes. Delete drops what was typed.
+  - The last line under the question, "Your unsaved changes will be lost.", is for one who has something not saved in that input's own
+    window and loses the right by leaving (D4761), at both doors: with that window open, the opened day asks it, and "Take only me out"
+    or "Take me out" pressed there is the window's own (`shareddelete-model.ts openWinOf`), so it ends the same way.
   - With anyone else in the input by the time he answers, the card closes, and a press ahead of that does nothing.
   - Not asked: from the window, one person's input and one for ALL AVAIL or ALL alone go at once (D792); the Delete key keeps its
     own "Delete this input?" for those; an upchit keeps its own (D1022).
@@ -13113,11 +13117,12 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
 - **"Save" asks before it takes people off (his D4761, drawings 10, 10a, 10b; built 29 Dec 26).** `ui/takeoff-model.ts` the sum and the words, `ui/TakeOffCard.tsx` the
   card, on `AskCard`, hanging from "Save" (`inped-takeoff`): "Take 3 people off this input?", the names under it from three, "Take them off", "Keep them" (the
   keys start there). Asked of a SAVED input of several, ALL AVAIL or ALL counting as one, for an admin too: at two or more off, or at one the "Several
-  people" switch dropped, till he is picked again; one unpicked by hand asks nothing. On every road that saves — "Save", "Answer…", "Change…", the bell's line —
+  people" switch dropped, till he is picked again; one unpicked by hand asks nothing, nor one put out by a press that says who goes ("Take ALL AVAIL out") or who alone
+  stays ("Keep Hex only"), however it leaves the list (`peoplepick-model.ts PickPress`). On every road that saves — "Save", "Answer…", "Change…", the bell's line —
   BEFORE the OIL question, so no answer is given and then lost, and only where the window's own refusals (`refusesSave`, one body) would not stop the save. What he agrees to is
   handed on with that one try (`agreed`, on to `doSave`, which checks once more) and never kept as state: whatever ends the try ends it, and the next "Save" asks
   again. "Keep them" picks them again beside anyone new, saves nothing, and says so ("Cinch, Drifter and Tally are picked again. Nothing is saved yet.") only where the
-  People row does not show them all; on a phone that note stands 8 under the window's title (`toastAt`, `title`), on a desktop at the foot of the screen, where any
+  People row does not show them all, "Nothing is saved yet." only where the window's ✕ would ask, once the form has settled; on a phone that note stands 8 under the window's title (`toastAt`, `title`), on a desktop at the foot of the screen, where any
   note is, moved sideways to stand 12 clear of the input's window where it would lie over it, on the nearer side with room; with room on neither side it is not moved
   (`clearOfWindow`). It goes the moment its window closes, is carried to another page or takes up another input, the input is changed behind it, or somebody it names is
   picked no more; a note raised since stays (`endToast`). A press off the card or Escape leaves the picks (D3225). The card closes if the input changes behind it or the

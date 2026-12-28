@@ -52,13 +52,21 @@ describe('D4761 — when it is asked, and who comes back', () => {
     expect(offAsked(null, [TALLY], [])).toEqual([])
   })
   it('the switch drops all but the first, then whoever stood in the list before the next name; picked again he is dropped no more', () => {
-    let s = switchDrops([HEX, TALLY, DRIFTER], true, [HEX], false, { off: false, out: [] })
+    let s = switchDrops([HEX, TALLY, DRIFTER], [HEX], false, { off: false, out: [] }, 'switch')
     expect(s).toEqual({ off: true, out: [TALLY, DRIFTER] })
-    s = switchDrops([HEX], false, [TALLY], false, s); expect(s.out.sort()).toEqual([DRIFTER, HEX].sort())
-    s = switchDrops([TALLY], false, [TALLY], true, s); expect([s.off, s.out.length]).toEqual([false, 2])
-    s = switchDrops([TALLY], true, [TALLY, HEX], true, s); expect(s.out).toEqual([DRIFTER])
-    s = switchDrops([TALLY, HEX], true, [TALLY], true, s); expect(s.out, 'unpicked by hand').toEqual([DRIFTER])
-    expect(switchDrops([HEX], false, [TALLY], false, { off: false, out: [] }).out, 'an input of one, the switch never on').toEqual([])
+    s = switchDrops([HEX], [TALLY], false, s); expect(s.out.sort()).toEqual([DRIFTER, HEX].sort())
+    s = switchDrops([TALLY], [TALLY], true, s, 'switch'); expect([s.off, s.out.length]).toEqual([false, 2])
+    s = switchDrops([TALLY], [TALLY, HEX], true, s); expect(s.out).toEqual([DRIFTER])
+    s = switchDrops([TALLY, HEX], [TALLY], true, s); expect(s.out, 'unpicked by hand').toEqual([DRIFTER])
+    expect(switchDrops([HEX], [TALLY], false, { off: false, out: [] }).out, 'an input of one, the switch never on').toEqual([])
+  })
+  it('a press that says who goes drops nobody unseen; one that says who alone stays speaks for everybody else, whoever the switch dropped too', () => {
+    const none = { off: false, out: [] }
+    expect(switchDrops([HEX, AVAIL], [HEX], false, none, 'out')).toEqual(none)
+    expect(switchDrops([HEX, TALLY], [HEX], false, none, 'only')).toEqual(none)
+    expect(switchDrops([HEX, AVAIL], [HEX], false, { off: false, out: [TALLY] }, 'out').out).toEqual([TALLY])
+    expect(switchDrops([HEX, OUTLAW], [HEX], false, { off: false, out: [TALLY] }, 'only').out).toEqual([])
+    expect(switchDrops([HEX], [TALLY], false, none).out, 'the list after such a press is not the switch’s').toEqual([])
   })
   it('kept beside anyone new; ALL AVAIL and ALL never both (D753)', () => {
     expect(keptPeople([HEX, TRIDENT], [TALLY, DRIFTER])).toEqual([HEX, TRIDENT, TALLY, DRIFTER])

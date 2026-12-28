@@ -37,6 +37,15 @@ export function keepsAfterLeaving(r: any): boolean {
   return !!live && mayEditInput({ ...live, people: peopleOf(live).filter((e: any) => !isMe(e.p)) })
 }
 
+/** THE INPUT'S OWN WINDOW, WHERE IT STANDS OPEN BESIDE THE DOOR HE PRESSED AT (the code read of 29 Dec 26). Hex had a remark typed in it, took
+ *  himself out by the Delete key on the opened day's line, and lost it unsaid. The window hands this in on each draw and takes it back as
+ *  it closes: `loses`, whether leaving would lose what he has not saved (D4761); `meOut`, its own way of taking him out. */
+export interface OpenWin { iid: string; loses: boolean; meOut: () => void }
+let OPENWIN: OpenWin | null = null
+export const setOpenWin = (w: OpenWin | null): void => { OPENWIN = w }
+/** …of this very input, or null: none open, another input's, or one held across a change of squadron, which acts on nothing */
+export const openWinOf = (r: any): OpenWin | null => (OPENWIN && r?.iid != null && OPENWIN.iid === String(r.iid) ? OPENWIN : null)
+
 /** HE TAKES HIMSELF OUT, by any of the three doors ("Take me out" in the window and on the Delete key's question, "Take only me out"
  *  on the warning): the one writer with everyone but him. It never becomes a delete: with nobody else left there is nothing to
  *  take him out of, and nothing happens. */

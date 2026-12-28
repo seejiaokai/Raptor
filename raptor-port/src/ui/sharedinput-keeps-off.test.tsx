@@ -7,7 +7,7 @@
 import { act } from 'react'
 import { fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { withThird } from '../test-support/msq-world'
+import { signInAs, withThird } from '../test-support/msq-world'
 import { ALL, AVAIL, DRIFTER, HEX, OUTLAW, RANGER, SABER, TALLY, filed, the } from '../test-support/shareddelete-bell-kit'
 import { $, app, doing, guardTeardown, press, tid } from '../test-support/msq-guard-testkit'
 import { INPUTS, idsOf } from '../engine/inputs'
@@ -16,8 +16,10 @@ import { NOTICES } from '../state/notices'
 import { notify } from '../state/store'
 import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { globalUndo } from '../undo/timeline'
+import { holidayAdd, holidayRemove } from '../leavewar/state/store'
+import { holidaysIn } from '../leavewar/sync'
 import { commitInput, draftOf, removeInput } from './inputedit'
-import { setInpEdit, setOilAsk } from './pops'
+import { setInpEdit, setOilAsk, setOilList } from './pops'
 import { toast, toastShowing } from './toast'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -116,6 +118,32 @@ describe('the "Several people" switch names nobody, so even one it drops is aske
   })
 })
 
+/* The picker's own correction leaves the one-person list too, and was taken for the switch (Astra's two reads of 29 Dec 26) */
+describe('a press that says who goes, or who alone stays, asks nothing for one; two or more are always asked (D4761, drawings 10, 10b)', () => {
+  const kind = async (v: string): Promise<void> => { await act(async () => { fireEvent.change($('#inpEditType')!, { target: { value: v } }) }) }
+  const fix = async (words: string): Promise<void> => { expect(tid('pp-fix')?.textContent).toBe(words); await press(tid('pp-fix'), words) }
+  it('"Take ALL AVAIL out", its dates made three days, or its kind OD', async () => {
+    filed('ranger', [HEX, AVAIL]); await open('saber')
+    await press($('#inpEdCal [data-iso="2026-07-21"]'), '21 Jul'); await press($('#inpEdCal [data-iso="2026-07-23"]'), '23 Jul')
+    await fix('Take ALL AVAIL out'); await save()
+    expect([card(), inIt(), the().endDate, win()]).toEqual([null, [HEX], 'Jul 23', null])
+    filed('ranger', [HEX, AVAIL]); await open('saber'); await kind('OD'); await fix('Take ALL AVAIL out'); await save()
+    expect([card(), inIt(), the().type, win()]).toEqual([null, [HEX], 'OD', null])
+  })
+  /* (a member is offered no such button on an input already filed: PeoplePick.tsx `lockOne`) */
+  it('"Keep Hex only", the kind then put back: nothing for one, asked for two', async () => {
+    const only = async (...ps: string[]): Promise<void> => { filed('ranger', ps); await open('saber'); await kind('OML'); await fix('Keep Hex only'); await kind('Meeting'); await save() }
+    await only(HEX, TALLY); expect([card(), inIt(), win()]).toEqual([null, [HEX], null])
+    await only(HEX, TALLY, OUTLAW); expect([card()![0], inIt().length]).toEqual(['Take Outlaw and Tally off this input?', 3])
+  })
+  it('one the switch dropped is still asked about after "Take ALL AVAIL out", which does not name him', async () => {
+    filed('ranger', [HEX, TALLY]); await open('saber'); await several(); await several(); await tap(AVAIL)
+    await press($('#inpEdCal [data-iso="2026-07-21"]'), '21 Jul'); await press($('#inpEdCal [data-iso="2026-07-23"]'), '23 Jul')
+    await fix('Take ALL AVAIL out'); await save()
+    expect(card()![0]).toBe('Take Tally off this input?')
+  })
+})
+
 describe('"Keep them" picks them again and saves nothing (D4761, drawing 10a)', () => {
   it('beside anyone new and everything typed; the switch on again; the note says nothing is saved', async () => {
     filed('ranger', [HEX, OUTLAW, TALLY]); await open('hex')
@@ -127,6 +155,12 @@ describe('"Keep them" picks them again and saves nothing (D4761, drawing 10a)', 
     filed('ranger', [HEX, TALLY]); await open('hex'); await several(); await save(); await keep()
     expect([tid('pp-several')?.getAttribute('aria-checked'), lit(), said()]).toEqual(['true', sorted([HEX, TALLY]), ['Tally is picked again.']])
     await save(); expect([win(), inIt().length], 'and Save has nothing to write').toEqual([null, 2])
+  })
+  it('nor where the only other change goes as ALL AVAIL comes back: its "Goes to" leaves the form', async () => {
+    filed('ranger', [HEX, TALLY, AVAIL], { type: 'Other', goes: 'g' }); await open('hex')
+    await tap(TALLY, AVAIL); await press(tid('inpEdit-goes-u'), 'Unavailable'); await save(); await keep()
+    expect([lit(), tid('inpEdit-goes-u'), said()]).toEqual([sorted([HEX, TALLY, AVAIL]), null, ['Tally and ALL AVAIL are picked again.']])
+    await save(); expect([win(), inIt().length], 'and Save has nothing to write').toEqual([null, 3])
   })
   it('no note where the People row shows them', async () => {
     filed('ranger', [HEX, OUTLAW, TALLY]); await open('hex'); await tap(TALLY, OUTLAW); await save()
@@ -247,6 +281,17 @@ describe('before the OIL question, by every road, and for that one try alone', (
     await press(tid('oil-yes'), 'Yes'); await press(tid('oilconf-save'), 'Save')
     expect([inIt().length, the().oil ?? null, !!win()]).toEqual([4, null, true])
     await save(); expect(!!card()).toBe(true)
+  })
+  it('…the holiday itself taken away behind it, the input as it was: the same (plan §7.6)', async () => {
+    const FRI = '2026-07-17', day = { kind: 'ph' as const, name: 'Founders', from: FRI, to: FRI }
+    filed('ranger', [HEX, OUTLAW, TALLY, DRIFTER], { ...DUTY, start: FRI }); signInAs('hunter')
+    expect(holidayAdd(day).ok).toBe(true); setOilList(null); await open('hunter')
+    await tap(TALLY, DRIFTER); await save(); await take(); expect(!!tid('oilconf'), 'the premise: its day is asked about').toBe(true)
+    await doing(() => { expect(holidayRemove({ ...holidaysIn('2026').find(h => h.from === FRI)! }).ok).toBe(true) })
+    await press(tid('oil-yes'), 'Yes'); await press(tid('oilconf-save'), 'Save')
+    expect([tid('oilconf'), inIt().length, the().oil ?? null, !!win()]).toEqual([null, 4, null, true])
+    await save(); expect(card()![0]).toBe('Take Drifter and Tally off this input?')
+    await take(); expect([sorted(inIt()), the().oil ?? null, win()]).toEqual([sorted([HEX, OUTLAW]), null, null])
   })
   it('one Undo puts back whoever came off, with the rest of that save (D4760)', async () => {
     filed('ranger', [HEX, OUTLAW, TALLY, DRIFTER]); await open('hex'); await tap(TALLY, DRIFTER); await save(); await take()

@@ -2366,9 +2366,8 @@ export function upchitDeleteAsk(r: any): { who: string; dateLabel: string; effec
 }
 
 /* DELETE A WHOLE SHARED INPUT — every record of the entry, as ONE command and one Undo step (owner D655: "shown and
-   edited as one thing"; the plan §3.13: Delete "for all 4 people" is the filer's or an admin's). All or nothing: asked
-   of the one rule for EVERY record before anything goes. A man in it who is neither takes HIMSELF out — removeInput on
-   his own record, which is still his. */
+   edited as one thing"): its filer's, an admin's and, since D4760, anyone's who is named in it (perms.ts mayDeleteInput). One in
+   it who may not (a shared leave, the members' switch off) takes HIMSELF out (ui/shareddelete-model.ts takeMeOutOf). */
 /* WHO MAY CHANGE A SHARED INPUT, SAID TO SOMEONE WHO MAY NOT — one body for every door that says it: the window's foot
    (ui/InputWindow.tsx), a save, Delete, the Delete key on the opened day's line (ui/InputsCal.tsx), a bar's drag
    (ui/caldrag.ts). Each hands in WHAT IT DOES, never a sentence to cut up. His D4761 (drawing 13), 29 Dec 26, since everyone
