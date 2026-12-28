@@ -34,7 +34,7 @@ import { filesRefusal, keptByWeek } from './wordskeeper'
 import { SaidNote } from './BlockedNote'
 import { OilAmount } from './OilAmount'
 import { sayOilLeft } from './oilleftsay'
-import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
+import { useGrantOil } from './useGrantOil'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet, SheetX } from './Sheet'
@@ -361,9 +361,6 @@ export function BidPicker({
   // place LEAVE, and a credit is the opposite fact — the man was at work.
   // Opened already filled in when the day HOLDS granted OIL, so reading it and
   // changing it are one tap rather than two controls.
-  const [oilOpen, setOilOpen] = useState(false)
-  const [oilNote, setOilNote] = useState(credit?.note ?? '')
-  const [oilGiven, setOilGiven] = useState(credit?.givenBy ?? '')
   /* HOW MANY DAYS, not which hours (owner, 20 Sep 26 — "Remove the worked
      hours. Not required"). A grant is an AWARD, not an attendance record, so
      the hours it would have been worked over are not a fact it holds. Blank
@@ -387,30 +384,17 @@ export function BidPicker({
 
      The AUTOMATIC credit is untouched: the published schedule still decides
      FO or HO by the six-hour rule, and knows nothing about this box. */
-  /* the one amount control (his D1392, D1395 H — OilAmount.tsx): a lit pick, or any other amount typed */
-  const start = oilStart(credit?.days)
-  const [oilPick, setOilPick] = useState<OilPick>(start.pick)
-  const [oilOther, setOilOther] = useState(start.other)
-  /* WHAT GRANT OIL OPENS ON, each box until he picks or types in it: on the one day, that day's own award, or a day; over several days — a range
-     picked, or "All" of an entry filed on the Inputs page, which grant as a drag does (D335, D1565) — what a drag over them opens on: an FO for
-     Whole day, an HO for a morning or afternoon (D1394; SelectSheet's openOil), with no reason and no giver. Picked as Grant OIL opens and as the
-     days change under it; the Duration pressed afterwards moves nothing, as in the drag window. Never counted as typed (`count`, below) */
-  const dayOil = { pick: start.pick, other: start.other, note: credit?.note ?? '', given: credit?.givenBy ?? '' }
-  const [oilAt, setOilAt] = useState(dayOil)
-  const oilOwn = useRef({ amount: false, note: false, given: false })
-  const pickOil = (days: Range | null, scope = pick) => {
-    const several = isSpan(days) || (run?.kind === 'held' && scope === 'all')
-    const at = several ? { pick: portion === 'full' ? '1' as const : '0.5' as const, other: '', note: '', given: '' } : dayOil
-    if (!oilOwn.current.amount) { setOilPick(at.pick); setOilOther(at.other) }
-    if (!oilOwn.current.note) setOilNote(at.note)
-    if (!oilOwn.current.given) setOilGiven(at.given)
-    setOilAt(at)
-  }
-  /* the days are others now: what the last press said of the old ones goes ("Blocked: … Pick only days before 15 Jul." stood on after he had) */
-  const daysMoved = (days: Range | null, scope = pick) => { setOilErr(''); if (oilOpen) pickOil(days, scope) }
-  const oilDays = oilAmountText(oilPick, oilOther)
-  const oilN = oilNumber(oilDays)
-  const oilCode: 'FO' | 'HO' = Number.isFinite(oilN) && oilN > 0 && oilN < 1 ? 'HO' : 'FO'
+  /* THE PANEL (useGrantOil.ts, the drag window's too, so the two cannot drift): kept, only what he picked or typed; worked out as it is
+     drawn, what Grant OIL opens on for the days the window acts on — on the one day, that day's own award, reason and giver, or a day;
+     over several days (a range picked, or "All" of an entry filed on the Inputs page, which grant as a drag does — D335, D1565) an FO
+     for Whole day and an HO for a morning or afternoon, no reason and no giver (D1394). The days are READ here, by name, on every draw:
+     no press that changes them has anything to remember, and the Duration pressed with the days unchanged moves nothing. */
+  const oil = useGrantOil({
+    days: span ? `${span.from}–${span.to}` : whole?.kind === 'held' ? `all ${whole.from}–${whole.to}` : 'day',
+    several: !!span || whole?.kind === 'held', portion, own: credit,
+  })
+  const oilOpen = oil.isOpen
+  const oilCode: 'FO' | 'HO' = Number.isFinite(oil.n) && oil.n > 0 && oil.n < 1 ? 'HO' : 'FO'
   /* WHICH HALF AN HO TAKES (owner, D1164): the award's own half when the day holds one; else the day's default — the
      other half beside a half-day leave, else the morning (the store's `defaultAwardHalf`). Not asked since his D1391 (which
      half a granted HO is does not matter): no Half row, the half only drawn. */
@@ -488,7 +472,6 @@ export function BidPicker({
       ? 'None of those days holds a bid this screen can decide.'
       : 'That could not be recorded — this day is not this screen’s to decide.'))
   }
-  const [oilErr, setOilErr] = useState('')
   const grantOil = () => {
     if (!flushWords()) return   // the words first, so one Undo takes the award and leaves them (the narrow read's N2)
     /* ON "ALL" OVER AN ENTRY FILED ON THE INPUTS PAGE (his D1565): one grant on each of its days, one reason for all, as
@@ -497,16 +480,16 @@ export function BidPicker({
        OIL walk, 28 Dec 26): the press gave the day tapped alone and closed without a word. Pinned by rangegrantoil.test.tsx */
     const w = wholeNow()
     if (span || (w && w.kind === 'held')) {
-      const n = oilDays.trim() ? oilN : 1   // a blank box is a day, as the one-day panel and the drag window read it
-      if (!Number.isFinite(n)) { setOilErr('Type how many days'); return }
-      const answer = grantOilDays(cellsOf(w), n, { note: oilNote, givenBy: oilGiven })
-      if (typeof answer === 'string') { setOilErr(answer); return }
+      /* the amount the button names (useGrantOil's one amount: the figure in the box, else the lit pick — one is always lit) */
+      if (!Number.isFinite(oil.n)) { oil.say('Type how many days'); return }
+      const answer = grantOilDays(cellsOf(w), oil.n, { note: oil.note, givenBy: oil.given })
+      if (typeof answer === 'string') { oil.say(answer); return }
       onClose()
       if (answer) sayOilLeft(answer)   // someone deleted was left out from the day of his delete (D4491)
       return
     }
-    const problem = onCredit!(oilCode, Number.isFinite(oilN) ? String(oilN) : oilDays, oilNote, oilGiven, oilHalf)
-    if (problem) { setOilErr(problem); return }
+    const problem = onCredit!(oilCode, Number.isFinite(oil.n) ? String(oil.n) : oil.text, oil.note, oil.given, oilHalf)
+    if (problem) { oil.say(problem); return }
     onClose()
   }
 
@@ -972,8 +955,8 @@ export function BidPicker({
   const heldWar = held ? warHolding(st.wars, date) : undefined
   const count: FormCount = {
     boxes: changedBoxes(
-      [newBid.remarks, newBid.till, newBid.docIds, portion, span, pick, oilNote, oilGiven, [oilPick, oilOther], poChoice.picked, poDate, piDate],
-      [wasBid.remarks, wasBid.till, wasBid.docIds, opened.portion, null, opened.pick, oilAt.note, oilAt.given, [oilAt.pick, oilAt.other], poChoice.opened, opened.poDate, opened.piDate],
+      [newBid.remarks, newBid.till, newBid.docIds, portion, span, pick, ...oil.boxes, poChoice.picked, poDate, piDate],
+      [wasBid.remarks, wasBid.till, wasBid.docIds, opened.portion, null, opened.pick, ...oil.opened, poChoice.opened, opened.poDate, opened.piDate],
     ),
     ...(newBid.docIds.length ? { always: true } : {}),
     ...(heldWar ? { record: { coll: 'lw.cell', id: `${heldWar.period.id}:${personId}:${date}` } } : {}),
@@ -1148,7 +1131,7 @@ export function BidPicker({
                 aria-pressed={pick === k}
                 /* named in full for a screen reader — the dates, the month (the scenario designer's G11) */
                 aria-label={k === 'all' ? `All ${run.dates.length} days, ${compactSpan(run.from, run.to).replace(/\s*–\s*/, ' to ')}` : `Only ${dayLabel(date)}`}
-                onClick={() => { setPick(k); daysMoved(range, k); setNote(''); setClearAsked(false); clearIds.current = []; setMoveErr(''); confirming.current = null }}
+                onClick={() => { setPick(k); setNote(''); setClearAsked(false); clearIds.current = []; setMoveErr(''); confirming.current = null }}
               >
                 {k === 'all' ? `All ${run.dates.length} days` : dayLabel(date).split(' ').slice(0, 2).join(' ')}
               </button>
@@ -1167,7 +1150,7 @@ export function BidPicker({
              and with it gone the calendar stayed open with only the window's ✕ to shut it); a pick of one day closed unfinished
              goes back to the day tapped, as "Just this day" did (the fresh read's R6) */
           aria-expanded={showCal}
-          onClick={() => { if (heldFull) return sayFull(heldFull); if (showCal) { setShowCal(false); if (range && range.from === range.to) { setRange(null); daysMoved(null); setNote(''); setClearAsked(false); clearIds.current = []; setMoveErr(''); confirming.current = null } return } setShowCal(true); setRange(r => r ?? { from: date, to: date }); setNote(''); setClearAsked(false); setMoveErr(''); confirming.current = null }}
+          onClick={() => { if (heldFull) return sayFull(heldFull); if (showCal) { setShowCal(false); if (range && range.from === range.to) { setRange(null); setNote(''); setClearAsked(false); clearIds.current = []; setMoveErr(''); confirming.current = null } return } setShowCal(true); setRange(r => r ?? { from: date, to: date }); setNote(''); setClearAsked(false); setMoveErr(''); confirming.current = null }}
         >
           {span ? shortSpan(span.from, span.to) : 'Pick a range'}
         </button>}
@@ -1183,7 +1166,7 @@ export function BidPicker({
             min={dates[0]}
             max={dates[dates.length - 1]}
             value={range}
-            onChange={r => { setRange(r); daysMoved(r); setNote(''); setClearAsked(false); setMoveErr(''); confirming.current = null }}
+            onChange={r => { setRange(r); setNote(''); setClearAsked(false); setMoveErr(''); confirming.current = null }}
           />
         </div>
       )}
@@ -1227,7 +1210,7 @@ export function BidPicker({
           {/* CSE · OD in the first two places (round 2), Grant OIL the third (his D1349 — an admin's), the ⋯ the fourth
               (Other, Post out, Post in); a member's third and fourth places stay empty */}
           <DutyButtons onFile={fileDuty} />
-          {grant && <GrantOilButton label={grant.label} title={grant.title} onPick={() => { pickOil(range); setOilOpen(true) }} />}
+          {grant && <GrantOilButton label={grant.label} title={grant.title} onPick={oil.open} />}
           {moreItems.length > 0 && <MoreButton testid="bid-more" items={moreItems} />}
         </div>
       )}
@@ -1256,20 +1239,17 @@ export function BidPicker({
             <input
               className="oil-text" maxLength={MAX_REASON}
               data-testid="oil-why" aria-label="Reason" placeholder="why — any reason"
-              value={oilNote} onChange={e => { oilOwn.current.note = true; setOilErr(''); setOilNote(e.target.value) }}
+              value={oil.note} onChange={e => oil.onNote(e.target.value)}
             />
             <input
               className="oil-text given" maxLength={MAX_GIVEN_BY}
               data-testid="oil-given-by" aria-label="Given by" placeholder="given by (optional)"
-              value={oilGiven} onChange={e => { oilOwn.current.given = true; setOilErr(''); setOilGiven(e.target.value) }}
+              value={oil.given} onChange={e => oil.onGiven(e.target.value)}
             />
           </div>
           {/* THE ONE AMOUNT CONTROL (his D1392, D1395 H, D1397): HO · 0.5 and FO · 1 to pick, a box for any other amount, the button
               naming what it gives; no morning / afternoon row (D1391) */}
-          <OilAmount pick={oilPick} other={oilOther} err={oilErr}
-            onPick={p => { oilOwn.current.amount = true; setOilErr(''); setOilPick(p); setOilOther('') }}
-            onOther={v => { oilOwn.current.amount = true; setOilErr(''); setOilOther(v) }}
-            onGive={grantOil} />
+          <OilAmount pick={oil.pick} other={oil.other} err={oil.err} onPick={oil.onPick} onOther={oil.onOther} onGive={grantOil} />
         </>
       )}
       </>)}

@@ -13717,9 +13717,13 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   on each day, one reason for all (`grantOilDays`, as the drag window does, D1394 — awards add up, D82), and so it does over a
   range picked on a one-day window (D335; built 28 Dec 26, until then the day tapped alone got it: `rangegrantoil.test.tsx`). Over
   several days, by either road, it opens on what a drag opens on: an FO for Whole day and an HO for AM or PM (D1394), no reason and no
-  giver, whatever the day tapped holds; the one day alone opens on its own award. Each box is filled again as the days change until he
-  picks or types in it, and is never counted as typed; new days take away what the last press said of the old ones; dragged again over
-  the same days, an amount the app had picked goes with the Duration it was picked for (`rangeamount.test.tsx`);
+  giver, whatever the day tapped holds; the one day alone opens on its own award. **One panel for both windows
+  (`leavewar/ui/useGrantOil.ts`, 28 Dec 26): only what he pressed or typed is kept, and the rest is worked out as it is drawn**, from the
+  days in hand and the Duration lit when it opened on them. So a box he has not touched follows the days, one he has stays; the Duration
+  pressed with the days unchanged moves nothing; the amount emptied shows the pick he pressed, or with none pressed the app's own for the
+  days now in hand; a box back as it opened is not counted (D3413, D3613); new days take away what the last press said of the old ones;
+  dragged again over the same cells, only what he pressed or typed goes along. The button names the one amount Give gives
+  (`rangeamount.test.tsx`, `grantoilpanel.test.tsx`);
   on a leave placed on the war "All" is for Approve, Refuse, Move and Delete, and Grant OIL gives the day tapped; CSE, OD and the ⋯'s
   filings file over every day; a leave button, where the war takes leave over the entry (an OD, a course, an Other), places
   it on every day; the grey date after Remarks reads the entry's last day. On the day tapped, everything is as on a one-day
