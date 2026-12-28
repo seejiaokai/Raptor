@@ -360,7 +360,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [INTIME-WALK-SMALL-FINDS] — small things met while walking the In-time lines: the History bubble stays after Escape closes its window, a formation renamed leaves its time to the whole wave, a hidden note comes back when its line number changes — placed by the agent, low.
 - [PUTBACK-EMPTY-VALUES] — on a published day a box typed and cleared again where there was never anything still says "1 pending" (a Config box, a store chip, an area); older, a job and a check of its own.
 - [LANDING-LEFTOVERS] — small things left where a pressed change lands: a needless jump on a phone with the crew list out, a short freeze on a slow phone, the phone Board's last row under the bar.
-- [SHARED-INPUT-SMALL] — seven small things the walks of the shared inputs met (28 Dec 26): a question card under a short window, an OIL question asked before a refusal, a note naming the wrong number, "Take me out" on two lines.
+- [SHARED-INPUT-SMALL] — eleven small things the walks of the shared inputs met (28 Dec 26): a question card under a short window, an OIL question asked before a refusal, a note naming the wrong number, "Take me out" on two lines.
 - [SANS-EDGE-OVER-FOOT] — a SANS puck's purple edge shows through the Input window's bottom bar, desktop and phone — small.
 - [VEILED-WINDOWS-BAR] — both parts BUILT and live: the Escape part 3 Nov 26, the bar part (his D1645, D1647) 6 Nov 26 (pull request 636). Left: on a PC an input's own window opens below the bar, which stays pressable, where D1645 says that window keeps the bar covered (seen 8 Nov 26, chat 28's walk) — for Undo and Redo on the Inputs page answered by his D4359 (they work with the window open); the bar's other buttons still to check against D1645, then fix or put to him (low).
 - [SCHED-CTRL-Z] — the schedule pages have no Ctrl+Z (only the Tracker has one): a question for him, not put until he says (D994).
@@ -697,6 +697,10 @@ On the night of 23 Dec 26 chat 536's builders spent roughly 2 hours of 6 hours 4
 (e) "Take me out" breaks onto two lines beside its sentence on a phone.
 (f) Quals: a heading pressed once keeps "REMOVE?" until another page is opened, also after a press elsewhere on the page (`two/b9/B9-phone-04`).
 (g) Tally, a SANS man, archived with Show SANS off: he then shows with his months, as ruled (D325), and July's counts rise by one (OPSW 11 to 12). Whether he should be counted is not in D325: read how a deleted man's months are counted first.
+(h) Hex, who may not change Ranger's shared Duty, opens it on Inputs and goes to View-only Sched: "The person and the dates are changed on the Inputs page.", where he cannot change them either (`re/R7-d-*hex-carried`).
+(i) Ranger's Meeting for Hex and Outlaw, himself picked and both taken out, the kind made LL or ATT C, Save: refused with words about filing leave for another man, though only he is picked; with one man in it before, the reason is right (read in the code).
+(j) The Input window's own question at its ✕ ("Close it and lose them?") is placed by its style alone: a desktop browser window made about 210 high cuts off its answers (read in the code; every other small question card moves inside the screen).
+(k) Off a question card, a second press on the button that raised it at 400 to 500 thousandths of a second, or a third quick one, answers Keep; on the card it answers nothing. Safe, held by tests; a choice, not a fault.
 Records only: `src/state/accounts.ts`'s head comment says two sign-ins keep their passwords, the code has five; old walk scripts in `scripts/handpass/` still look for the words changed on 28 Dec 26.
 
 ### [SANS-EDGE-OVER-FOOT] A SANS puck's purple edge shows through the Input window's bottom bar (found 22 Dec 26, chat 511) — OPEN
