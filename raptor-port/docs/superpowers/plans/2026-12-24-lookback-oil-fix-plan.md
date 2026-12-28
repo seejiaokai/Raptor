@@ -111,6 +111,8 @@ this day another squadron's" (`setWarHomeProbe`).
    with the words already used there, "Ranger has been deleted — that change can't be undone". The step is passed over whole and
    for good, as for his other records: eight men's awards removed in one press, Ranger's among them, do not come back by Undo
    once he is deleted. An admin gives the seven theirs again.
+   *(Corrected 28 Dec 26, the walk's C22: true of that step, but the older grant beneath it was then refused at every press. It is now said once and
+   passed over. A grant still standing when he is deleted stays refused at every press, as on the live app: [UNDO-LIST-MOVES-ON].)*
 4. **Nothing else.** Corrections and the other pools stay as they are: the delete leaves them alone too. A Delete posting that is
    set but has not run stops nothing.
 
@@ -205,3 +207,24 @@ No file here is on the change count's branch but `engine/publish.ts`, which this
   the standing-by SPARE, the words nobody could reach. The host confirmed the first and third in the code and the rulings.
 - **Read once more, 24 Dec 26 (D4171):** §2 and §3 against his answers, by one fresh Opus. Sound: §2, §4, and in §3 the date, the closed window
   and the save check. Taken from it: the barred days first, the shape of the answer, the note's Undo, their tests, D2265. By reading alone.
+
+## 8. Progress (chat 619, from 28 Dec 26; kept here while `HANDOFF.md` is closed for chat 618's trim)
+- **His go is given for this job;** nothing goes live without his "merge live". Branch `claude/lookback-notes-569`, level with `main` at the start; no pull request yet, so no checks run on a push.
+- **Steps 1, 2 and 5: built** (commit `35cc443e36`). R1-1 and R1-4 failed first, then passed unweakened: `src/engine/oilholidaycrowd.test.ts` (10 tests), `src/ui/oilseatrow.test.tsx` (11). The cured three moved
+  home: `src/ui/oil-long-input-whole.test.ts` (R1-5, its one change), `oil-yes-to-all-new-day.test.ts` (R1-6), `oil-answer-returns.test.ts` (R1-7).
+- **Not as §1 planned:** no separate EOD version exists in the code, so a day already amended once stands in for it; a row with no end time can no longer be published (D2852), so that case is out.
+- **Seen, left:** with one person alone on MAIN and SPARE the line's own switch reads "Part of this row earns", true of the row and outside D4497.
+- **Step 4, read against today's code:** the doors, `forgetPersonFrom`, the save check (`warUnitViolation`, called in `perms.ts`) and the Undo check stand as §3 says. The note's look is the approved
+  `docs/mock/2026-12-24-lookback-questions/img/q1-a-*.png` and `q1-none-*.png`; the app's own note with an Undo is the Approvals page's (`leavewar/ui/ApprovalsPage.tsx`, `useDecisionNote`, `.appr-note`): copy it.
+- **Files:** chat 618 holds none of them; its C10 may need `state/perms.ts` and will message first. Chats 620 and 621 have the list. Tell chat 621 when step 4 has landed.
+- **Reads (D4341, D4598):** `main` is the base now, not the multi-squadron batch, so high risk: two Astra sessions and one fresh Opus. Astra needs no asking (D4598 replaced D4595).
+- **Step 4: written and committed, not yet checked wide.** The one question is `engine/people.ts deletedSince` / `deletedOn`; the words `leavewar/engine/oilleft.ts`; the doors in `leavewar/state/store.ts` (`oilLeftOut`,
+  `deletedAwardWhy`); the save check `state/perms.ts deletedAwardViolation`; Undo and Redo in `state/person-delete.ts`; the note `leavewar/ui/OilLeftNote.tsx`, drawn by `Matrix.tsx`, said by `SelectSheet` and `BidPicker`.
+  `ui/caldrag.ts` needed no change: it asks `planMoveBlock`. `leavewar/deletedaward.test.ts` holds R1-3 unweakened and six neighbours (7 pass).
+- **Done since (28 Dec 26):** the wide tests with step 4 in (296 files, all green); the tests owed from §3 (`leavewar/ui/dragoildeleted.test.tsx`, `leavewar/deletedaward.test.ts`); the contracts, the file map; the note beside its drawing at both sizes
+  (`scripts/handpass/lbo619-note.mjs`). **No route in `docs/find-your-way.md`:** nothing new a person sets out to do; the one new thing on screen, the note, comes by itself after a press that was there before.
+- **Where the save check takes a part-given grant back,** `grantOilDays` says "This change could not be saved." and gives nothing: tested. Where nobody was left out it still answers null, as before this job.
+- **The award Move of D3021, not built, NEEDS A TEST OF ITS OWN (put right 28 Dec 26 by the break tests):** `updateLedgerEntry` asks the day an award would end on, but an earlier line refuses every change of date today, so nothing can show that question working. The Move's build takes that line away and must bring the test.
+- **Next, in order:** (1) the evidence sheet `docs/handpass/2026-12-28-lookback-oil.md` and the roll-call (checklist steps 4, 6, 8, 9). (2) Scenarios: Astra and a fresh Opus, blind to each other. (3) Size the walk, tell him the firm size, then the walks: a fresh
+  Opus and a second fresh Opus, in Claude's cloud (D4424), after opening the pull request so its checks run meanwhile. (4) The reads: two Astra sessions and one fresh Opus, which also reads the two "not built" marks taken off `oil.md`. (5) Break tests. (6) Tell chat 621
+  (`local_8b4682f6-fc6b-4097-bfac-095c2aa4368d`) that the third fix has landed. (7) The closing records, his look.

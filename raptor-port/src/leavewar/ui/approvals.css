@@ -44,7 +44,7 @@
   .appr-undo { flex: none; min-height: 36px; padding: 0 10px; cursor: pointer; font: inherit; font-weight: 700;
     color: var(--accent); background: none; border: 0; border-radius: 6px; }
   .appr-undo:focus-visible { outline: 2px solid var(--accent); }
-  .appr-page.ph .appr-note { max-width: none; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .appr-page.ph .appr-note, .appr-note.ph { max-width: none; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
 
   /* ON A PC THE PAGE FILLS THE SCREEN AND ONLY THE LIST SCROLLS, AS THE BALANCES PAGE DOES (his D2006, D2008 — the drawings
      docs/superpowers/specs/2026-11-12-approvals-scroll-drawings.md, pictures 1–4, whose laid-over rules these are; the page's

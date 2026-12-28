@@ -396,6 +396,7 @@ nothing saved (its `ask`), would take it. None is changed or joined another way 
 | an access change here, then one on another squadron | the ended note; in the member view "Switch back to the admin view to undo that." | once; the last one left, on the grey arrow |
 | "+ New squadron" here, then work there that is no access change | "Undo your changes on 151 first."; on its Tracker "…on 151’s Tracker first." | stands |
 | a step whose records an ended change, or one said once, still holds (a Quals tick before a callsign) | "A later change touches the same thing and can’t be undone."; a Redo: "An earlier undone change touches the same thing and can’t be redone." | once |
+| a step whose records one more holds, which would give a deleted man an OIL award back (that one is passed over without a word; `deadByAward`, D4491) | the same two sentences | once |
 | the same behind an archive, a delete, a restore, a posting or a person added | "A later change to a person (added, archived, restored or posted) touches the same thing…" | stands ([UNDO-LIST-MOVES-ON]) |
 | a callsign since taken | "Ranger is taken on the roster now, so this can’t be undone." ("…redone."): never "rename one of them first", whose rename is itself the next thing Undo takes, or ends this change (D4614) | stands (the same) |
 | a sign-in name since taken; a squadron's last admin | the app's own sentence | stands (the same) |

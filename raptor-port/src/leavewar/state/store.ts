@@ -175,6 +175,7 @@ import {
   type AvailPoints,
   type ReqNames,
 } from '../engine'
+import { oilNoneWords, type OilLeftOut, type OilPartGiven } from '../engine/oilleft'
 import { mergeWar, absencesAt, absenceRows, ownAbsenceRows, absenceVersion, awardsAt, awardRows, awardVersion, setAwardRows, type AwardRows, type MergedWar, type RecordSpans, type Views } from './merge'
 import { dayView, notation, type DayView } from '../engine/dayview'
 import type { LeaveSource } from '../engine/charge'
@@ -3497,6 +3498,31 @@ function awayTo(personId: string, date: string): string {
   const p = state.people.find(x => x.id === personId)
   return p && awayFromHome(p, date) ? 'away' : ''
 }
+/* A DELETED MAN IS GIVEN NO OIL ON OR AFTER THE DAY HE WAS DELETED (the look-back's R1-3 — D299, D321, D4491). His row stays for the
+   months he was here, so a drag across it could still give him an award on days he had left, and the delete that takes his
+   later awards ran only once. The store cannot see the app's people: sync.ts hands it the day (engine/people.ts
+   deletedSince), null for a man not deleted. Corrections and the other pools are not asked, as the delete leaves them. */
+let WAR_DELETED: ((pid: string) => string | null) | null = null
+export function setWarDeletedProbe(fn: ((pid: string) => string | null) | null): void { WAR_DELETED = fn }
+/** who among these person-days may not have an award, in the order picked, each with the days he may not have it on */
+function oilLeftOut(cells: readonly { personId: string; date: string }[]): OilLeftOut[] {
+  const out = new Map<string, OilLeftOut>()
+  for (const c of cells) {
+    const from = WAR_DELETED ? WAR_DELETED(c.personId) : null
+    if (from == null || c.date < from) continue
+    const l = out.get(c.personId)
+    if (l) l.dates.push(c.date)
+    // eslint-disable-next-line react-doctor/js-index-maps -- once for each deleted person in a drag, never for each cell
+    else out.set(c.personId, { personId: c.personId, from, dates: [c.date], callsign: state.people.find(p => p.id === c.personId)?.callsign ?? HIDDEN_IDENTITY?.(c.personId)?.callsign ?? c.personId })
+  }
+  for (const l of out.values()) l.dates.sort()
+  return [...out.values()]
+}
+/** the refusal where every one of them is such a day; null where none is */
+function deletedAwardWhy(cells: readonly { personId: string; date: string }[]): string | null {
+  const left = oilLeftOut(cells)
+  return left.length ? oilNoneWords(left) : null
+}
 export function notThisWarsDay(personId: string, date: string): boolean { return awayTo(personId, date) !== '' }
 /* the app's generic refusal, for a change such a day refuses that no ruling gives words for */
 const NOT_SAVED = 'This change could not be saved.'
@@ -5641,6 +5667,8 @@ export function grantTo(personIds: string[], counter: CounterName, amount: numbe
   if (problem) return problem
   /* A7 (the fix read of the reshape, opus-3 F5 / fable-3 F5; his D2243 Q3): a day that is another squadron's takes no award
      and no credit here (`putList`'s rule, said of the ledger) — the app's generic words, nothing written for anyone */
+  const gone = isOilAward({ counter, amount }) ? deletedAwardWhy(ids.map(personId => ({ personId, date }))) : null
+  if (gone) return gone
   if (ids.some(id => notThisWarsDay(id, date))) return NOT_SAVED
   const approvedBy = approverName()
   const by = givenBy.trim()
@@ -5702,6 +5730,9 @@ export function updateLedgerEntry(id: string, patch: { amount?: number; date?: s
     ? pickedHalf(patch.half) ?? (cur.amount === 0.5 ? cur.half : defaultAwardHalf(cur.personId, date, cur.id))
     : undefined
   if (amount === cur.amount && date === cur.date && reason.trim() === cur.reason && givenBy === (cur.givenBy ?? '') && half === cur.half) return null
+  /* …nor an award left, or moved, on a day from his delete on (R1-3): asked of the day it would end on */
+  const gone = award ? deletedAwardWhy([{ personId: cur.personId, date }]) : null
+  if (gone) return gone
   /* A7: an entry on a day now another squadron's is not changed here, nor moved onto one (taking it away still goes) */
   if (notThisWarsDay(cur.personId, date) || notThisWarsDay(cur.personId, cur.date)) return NOT_SAVED
   gesture(ledgerType(cur.counter, cur.amount), () => {
@@ -6327,6 +6358,8 @@ export function setDayAward(personId: string, date: string, days: number, opts: 
   if (days > MAX_GRANT_DAYS) return `That is more than ${MAX_GRANT_DAYS} days`
   const note = (opts.note ?? '').trim()
   const givenBy = (opts.givenBy ?? '').trim()
+  const gone = deletedAwardWhy([{ personId, date }])
+  if (gone) return gone
   /* A7 (opus-3 F5 / fable-3 F5): no award on a day that is another squadron's — the generic words */
   if (notThisWarsDay(personId, date)) return NOT_SAVED
   const here = awardsOnDay(personId, date)
@@ -6354,8 +6387,12 @@ export function setDayAward(personId: string, date: string, days: number, opts: 
  * that already holds an award keeps it and gains this one: awards add up (D82), as the tracker's grant to several does.
  * Everything is checked before anything is written; ONE command, ONE undo step. An HO takes each day's default half
  * (`defaultAwardHalf` — the morning unless it is held; which half does not matter, D1391).
+ * SOMEONE DELETED IS LEFT OUT FROM THE DAY OF HIS DELETE, AND EVERYONE ELSE STILL GETS THEIRS (his D4491). His days are taken out
+ * before any other check, which is then asked only of the days left. Three answers, kept apart because a window takes any
+ * sentence as "did nothing" and takes the whole press back: null, every day picked was given; a sentence, nothing was; what was
+ * left out (`OilPartGiven`), the rest was given and the window says so.
  */
-export function grantOilDays(cells: readonly { personId: string; date: string }[], days: number, opts: { note?: string; givenBy?: string } = {}): string | null {
+export function grantOilDays(cells: readonly { personId: string; date: string }[], days: number, opts: { note?: string; givenBy?: string } = {}): string | null | OilPartGiven {
   if (state.role !== 'admin') return 'Only an admin can enter OIL'
   if (!Number.isFinite(days) || days <= 0) return 'Type how many days'
   if (!isHalfStep(days)) return HALF_STEP_MSG
@@ -6363,8 +6400,11 @@ export function grantOilDays(cells: readonly { personId: string; date: string }[
   const note = (opts.note ?? '').trim()
   const givenBy = (opts.givenBy ?? '').trim()
   const seen = new Set<string>()
-  const todo = cells.filter(c => { const k = `${c.personId}|${c.date}`; if (seen.has(k)) return false; seen.add(k); return !!c.personId })   // the cells come from the grid, as setDayAward's day does
-  if (!todo.length) return 'Pick at least one day'
+  const picked = cells.filter(c => { const k = `${c.personId}|${c.date}`; if (seen.has(k)) return false; seen.add(k); return !!c.personId })   // the cells come from the grid, as setDayAward's day does
+  if (!picked.length) return 'Pick at least one day'
+  const left = oilLeftOut(picked), barred = new Map(left.map(l => [l.personId, l.from]))
+  const todo = left.length ? picked.filter(c => !(barred.has(c.personId) && c.date >= barred.get(c.personId)!)) : picked
+  if (!todo.length) return oilNoneWords(left)
   for (const c of todo) {
     if (!warHolding(state.wars, c.date)) return 'A day picked is in no war'
     const problem = ledgerProblem('oil', days, c.date, note, givenBy, false)
@@ -6378,11 +6418,13 @@ export function grantOilDays(cells: readonly { personId: string; date: string }[
     ...(givenBy ? { givenBy } : {}), ...who,
     ...(days === 0.5 ? { half: defaultAwardHalf(c.personId, c.date) } : {}),
   }))
-  gesture('lw.award', () => {
+  const answer = gestureAnswer('lw.award', () => {
     state = withCurrent({ ...state, ledger: [...state.ledger, ...entries] })
     persistNotify()
   })
-  return null
+  if (!answer.saved) return NOT_SAVED      // the last check took it back: nothing may say it was given, a window that closes included
+  if (!left.length) return null
+  return { left, gaveDates: [...new Set(todo.map(c => c.date))].sort(), gavePeople: [...new Set(todo.map(c => c.personId))] }
 }
 
 /**

@@ -28,7 +28,7 @@ import { openWinFor } from '../state/cutoff'
 import { rosterOf, setWithUs, homeUnitOf, unitPeople } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { qualify } from '../storage/unitid'
-import { balancesLocked, setHiddenIdentityLookup, snapshotNow, setWarHomeProbe, readStoredPost, samePosting } from './state/store'
+import { balancesLocked, setHiddenIdentityLookup, snapshotNow, setWarDeletedProbe, setWarHomeProbe, readStoredPost, samePosting } from './state/store'
 import { mayAnswerOil, setLwClosedBaseProbe, setLwManDayProbe, setLwLeaveAddsProbe, setLwxPostingProbe } from '../state/perms'
 import { PROFILE } from './state/rows'
 import { UNIT_ROW_PREFIXES } from '../state/units-model'
@@ -40,7 +40,7 @@ import { SESSION, canEditOwn } from '../state/auth'
    writers — PO-archive, restore — emit a people change too). */
 import { persistPeopleProjection, commitPeopleEdit } from '../state/people-settings-commit'
 import { DAYS } from '../engine/data'
-import { PEOPLE, sansOnP, sansStart, sansStop, sansErase, setSansAhead } from '../engine/people'
+import { PEOPLE, deletedSince, sansOnP, sansStart, sansStop, sansErase, setSansAhead } from '../engine/people'
 import type { Day, Sched } from '../engine/schema'
 import { SCHED, dayApproved, dayCurVer, dayCurVerIn, daySnapIn, daySnapOf, amFormatOf, unpublishBackTo } from '../engine/publish'
 import { blindDesks, dayOilBlind, dayOilWork, inputOilAmt, oilWorkWhy, type OilWork } from '../engine/oil'
@@ -369,6 +369,8 @@ export function installAbsenceDoor(): void {
      of its own, as the unit probe above), and the gate's 7b backstop reads `(pid, day)` off a war cell's change
      (`lw.cell`, id `<war>:<pid>:<date>`, read from the right — a war id may carry a colon — as applyLwRecord reads it) */
   setWarHomeProbe((pid, iso) => (WORLD_DOOR ? homeOn(pid, iso) : null))
+  /* …AND NO AWARD GOES TO A DELETED MAN FROM HIS DELETE ON (store.ts setWarDeletedProbe — R1-3, D4491) */
+  setWarDeletedProbe(deletedSince)
   setLwManDayProbe(warCellDay)
   /* …and the days a command adds to a war's approved leave, which is an Input (the fix read of the reshape — `warLeaveAdds`) */
   setLwLeaveAddsProbe(warLeaveAdds)

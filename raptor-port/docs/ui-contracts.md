@@ -11315,8 +11315,19 @@ a flex sibling and squeezed in beside the number it explains.
   `enteredAt`; D200 (2)). A negative OIL entry is a correction. The war stores no award; the schedule's own credit stays
   the war's record (`oil: 'auto'`). A stored war record in the old `manual` shape is demo data, DROPPED on read, never
   converted and never allowed to break a load (D401 — `warrecs.ts isRetiredAward`).
-- **To someone deleted from the app (D4491, 24 Dec 26, to build):** only on days before the delete. Given to several at once,
-  everyone else gets theirs, the window closes and a note names who was left out and for which days, with Undo for all of it.
+- **To someone deleted from the app (D4491, D299, D321; built 28 Dec 26):** only on days before the delete itself, never counted
+  from an earlier posting out. Given to several at once (`store.ts grantOilDays`), everyone else gets theirs, the window closes, and
+  the app's note names who was left out and for which days (`engine/oilleft.ts oilPartWords`, `ui/OilLeftNote.tsx`: the Approvals
+  page's note, its Undo taking back that one grant and no other step; the second tap of the press that brings the note, or takes it,
+  presses nothing: `ui/OilLeftNote.tsx oncePress`, `givetwice.test.tsx`; the Approvals page keeps its own guard, which spares a
+  line that did not move, so two quick decisions on neighbouring lines both count). With nothing left to give, nothing is given, the window stays
+  and the grey "Blocked:" note stands above Days in either window, so Give stays under the finger (`oilNoneWords`, `OilAmount.tsx`). The barred days are taken out before any other check is asked.
+  Every other door that gives an award refuses such a day (`setDayAward`, `grantTo`, `updateLedgerEntry`), the save check refuses it
+  whoever sends it (`state/perms.ts deletedAwardViolation`), and an Undo or Redo that would bring one back is passed over whole
+  (`state/person-delete.ts deletedRestoreProblem`); an older step on the same awards is said once and passed over after it (`onlyHisAwardBack`,
+  `leavewar/deletedaward-undolist.test.ts`). A grant still standing when someone in it is deleted is refused at every press, and nothing older
+  is reached: [UNDO-LIST-MOVES-ON]. A correction is still allowed. Pinned by `leavewar/deletedaward.test.ts` and, on
+  the real grid, `leavewar/ui/dragoildeleted.test.tsx`.
 - **On the grid (D402).** Every award is drawn on its date as FO (a day or more) or HO (half a day) — the label follows
   the amount; the AMOUNT is the worth everywhere (`merge.ts` award index, `warrecs.ts awardContrib`). A tracker credit
   dated in no war shows on no cell; a correction is never drawn. Several awards may share a day (two tracker credits on
@@ -11955,8 +11966,15 @@ own rows are unchanged.
   counted still shows one full day, four times. What changed is WHERE it is drawn. It
   is withheld on any row that gave him nothing — an ⓘ info-only row, an event switched
   off, a man the scheduler denied, a row with no written times. (D4497, 24 Dec 26: for a man on both MAIN and SPARE of one
-  shift the two are one event, so his SPARE standing by wears the edge his MAIN earns; his cancelled SPARE row is to wear
-  none, not built.) Green now means "this
+  shift the two are one event, so his SPARE standing by wears the edge his MAIN earns and OIL Earn shows the same on both;
+  a tap on either switches his OIL for the shift. His cancelled SPARE row wears none and a tap on it takes nothing away, as
+  on any flying line where he sits on two rows, one cancelled. Built 28 Dec 26: `ui/oilmode.ts oilItemOfKey`,
+  `oilev.ts spanDefault`; pinned by `ui/oilseatrow.test.tsx`. Two taps are no tap: a tap away from the rule's answer
+  lays a decision on top, a tap back to it takes the top one off, and what lay under it stands again, however many
+  (`toggleOilPerson`, `oild.kept`; every road in `ui/oiltwotapsall.test.tsx`). So a credit given by hand on the SPARE
+  is still there once he leaves MAIN, a refusal on MAIN still there once he is back on it. A decision made while the
+  shift's own switch was on stays when the switch goes back, and on a published day it waits for the next amendment,
+  though no puck looks different (D24, D45).) Green now means "this
   row counted towards his day", which is what the mode already says when a puck is
   tapped off. The owner asked for this on being shown an ⓘ row wearing a bar: *"I
   thought the green should show for individual pucks on individual events?"* The
@@ -13721,7 +13739,17 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   day's window, D1548 — `Matrix.tsx openHeld`, its one entry's id passed as `heldEntry`) opens on that entry's days in a row
   within the period (`store.ts heldRunAt`, a run of `kind: 'held'` with no records of the war's own): its dates in the title,
   its days marked, "All <n> days" (picked) or the day tapped in place of "Pick a range". On "All", Grant OIL gives one award
-  on each day, one reason for all (`grantOilDays`, as the drag window does, D1394 — awards add up, D82); CSE, OD and the ⋯'s
+  on each day, one reason for all (`grantOilDays`, as the drag window does, D1394 — awards add up, D82), and so it does over a
+  range picked on a one-day window (D335; built 28 Dec 26, until then the day tapped alone got it: `rangegrantoil.test.tsx`). Over
+  several days, by either road, it opens on what a drag opens on: an FO for Whole day and an HO for AM or PM (D1394), no reason and no
+  giver, whatever the day tapped holds; the one day alone opens on its own award. **One panel for both windows
+  (`leavewar/ui/useGrantOil.ts`, 28 Dec 26): only what he pressed or typed is kept, and the rest is worked out as it is drawn**, from the
+  days in hand and the Duration lit when it opened on them. So a box he has not touched follows the days, one he has stays; the Duration
+  pressed with the days unchanged moves nothing; the amount emptied shows the pick he pressed, or with none pressed the app's own for the
+  days now in hand; a box back as it opened is not counted (D3413, D3613); new days take away what the last press said of the old ones;
+  dragged again over the same cells, only what he pressed or typed goes along. The button names the one amount Give gives
+  (`rangeamount.test.tsx`, `grantoilpanel.test.tsx`);
+  on a leave placed on the war "All" is for Approve, Refuse, Move and Delete, and Grant OIL gives the day tapped; CSE, OD and the ⋯'s
   filings file over every day; a leave button, where the war takes leave over the entry (an OD, a course, an Other), places
   it on every day; the grey date after Remarks reads the entry's last day. On the day tapped, everything is as on a one-day
   held window. The entry itself is the Inputs page's (D1548): no Approve, Refuse, Move or Delete on either choice. A day
