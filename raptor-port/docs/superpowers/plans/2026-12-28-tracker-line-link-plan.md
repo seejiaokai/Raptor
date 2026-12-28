@@ -104,4 +104,32 @@ Its finds 1, 6 and 13 are S3, S2 and S6 above, and its 10 is part B's count, fou
 - **Export with both boxes ticked and a syllabus unticked by hand** still reads "full backup" until after the file is made (12).
 - [TRK-BACKUP-HIDDEN-CHART] stays its own job: part B must not claim more than it gives (14).
 
-Files it changes: raptor-port/src/tracker/trk-restore.test.ts, raptor-port/src/tracker/msq-fix2-trksave.test.tsx, raptor-port/src/tracker/undo-grey-words.test.tsx, raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/components/Modals.jsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/scripts/handpass/trk-line-link-press.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/file-map.md
+## 8. Astra's finds, put in tests (28 Dec 26, chat 629)
+Three files, their presses shared (`src/tracker/trk-chart-testkit.ts`): `trk-chart-edits.test.tsx` (every chart edit there is, 16 kinds, each
+left unsaved, saved, and undone then saved; the whole chart compared), `trk-chart-halves.test.tsx` (the finds) and `trk-export-full.test.tsx`
+(part B). A place is read off the drawing, never through `layoutSnapshotFor` (Astra's 6). On today's code:
+
+| Find | Today | |
+|---|---|---|
+| 1 and the Opus reader's S3, first moves undone | right today | a guard: §2's A1 would break them |
+| 2, a line's end or a bend carried off, then Undo | **WRONG today** | the end stays loose, the prerequisite is back; a bend stays as it was dragged |
+| 3, ✓ Save pressed with an end in the other hand | right today | a guard: §2's A2 would break it |
+| 3, another chart picked with an end in the hand | **WRONG today** | the late lift stores a layout on the next chart and lights ✓ Save changes there |
+| 4, a prerequisite taken out in the event's window or in Edit events | **WRONG today** | its line stays; the next line drawn anywhere puts the prerequisite back |
+| 4, an event taken out in Edit events | **WRONG today** | lines and the made list still point at it |
+| 4, a line that would make a loop | **WRONG today** | drawn, with no prerequisite behind it |
+| 5, a ball's move refused | right today, and NOT TODAY | needs a man moved between squadrons (`man-moved`); a guard |
+| 6 and S2, a copy or a file made after a Reset | **WRONG today** | the copy takes the old letter sizes; the file holds the Reset, not the saved chart |
+| 7 and S1, Reset on a shipped chart, saved, opened again | **WRONG today** | the shipped letter sizes come back, and the next line drawn takes 77 prerequisites |
+| 8, what follows a refused save (Export, Duplicate, Revert) | **NOT TODAY** | `man-moved`: filed at [XFER] with its tests, not designed or built here (D4568) |
+| 9, a font changed, undone and saved on an untouched chart | a stored layout nobody made; no harm found today | under §2's A2 it would stop his Undo of a new squadron |
+| 10, the Export window's question | right today, wrong once part B ticks the list as §3 counts it | four cases, with the Opus reader's |
+| 11, Revert, then the same code added again | **WRONG today** | the event stands where the removed one stood |
+| 12, both ticked, one syllabus unticked by hand | as Astra says (read) | the words are open in D4670: a picture first |
+| 13 | not the app: §4's list of tests | |
+| 14 | [TRK-BACKUP-HIDDEN-CHART], its own job | |
+| S4, a line drawn in the moment ✓ Save changes reads | **WRONG today** | the line stays, its prerequisite is lost; milliseconds wide |
+
+**Found beside them:** a line picked in Edit chart layout keeps its blue highlight on the ordinary chart after Done (`selLine` is not cleared).
+
+Files it changes: raptor-port/src/tracker/trk-restore.test.ts, raptor-port/src/tracker/msq-fix2-trksave.test.tsx, raptor-port/src/tracker/undo-grey-words.test.tsx, raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/components/Modals.jsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/src/tracker/trk-chart-testkit.ts, raptor-port/src/tracker/trk-chart-edits.test.tsx, raptor-port/src/tracker/trk-chart-halves.test.tsx, raptor-port/src/tracker/trk-export-full.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/scripts/handpass/trk-line-link-press.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/file-map.md

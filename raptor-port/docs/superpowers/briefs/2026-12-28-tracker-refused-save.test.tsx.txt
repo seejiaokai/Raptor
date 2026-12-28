@@ -1,0 +1,45 @@
+/* PARKED, NOT RUN: what follows a REFUSED save in the Tracker (Astra's find 8 of the read of 28 Dec 26). The Tracker refuses a
+   save only while it stands on a squadron that is not the page's own, which takes a man moved between squadrons
+   (`man-moved`, docs/cannot-happen-today.md): nobody can today, so it waits with [XFER] (D4568). All four FAILED on the
+   app of 28 Dec 26: the Export window opens over the older chart, Duplicate goes on to a copy that was never stored, and
+   "Revert edits only" drops the edits it could not save. To run them, put them back in src/tracker/trk-chart-halves.test.tsx,
+   whose imports and `P`, `K`, `Z` they use. */
+describe('find 8: a refused save stops what was to follow it', () => {
+  beforeEach(async () => { await freshCopy(); await draw(P, K) })
+  it('"Save, then export": no Export window over the older chart', async () => {
+    refuseSaves(); const o = C.openCopy(); await said(true)
+    for (let i = 0; i < 20 && !C.dlg; i++) await tick()
+    if (C.dlg) await said(true); await o
+    expect(C.copyOpen).toBe(false)
+    expect([pair(P, K), C.sylDirty, C.canUndo()]).toEqual([BOTH, true, true])
+  })
+  const stays = (was: unknown) => { expect(C.curSylId(), 'still on his chart').toBe(ownId()); expect(chart()).toEqual(was); expect([C.sylDirty, C.canUndo()]).toEqual([true, true]) }
+  it('Duplicate, "Yes — save them on both", the save refused: he stays on his chart, its edits and Undo kept', async () => {
+    const was = chart(), n = C.orderedSylIds().length
+    refuseSaves(); const d = C.dupSyl(); await said(true)
+    let over = false; void d.then(() => { over = true })
+    for (let i = 0; i < 400 && !over; i++) { if (C.dlg) C.dlgClose(C.dlg.kind === 'prompt' ? 'REFUSED COPY' : true); await tick() }
+    allowSaves()
+    stays(was); expect(C.orderedSylIds()).toHaveLength(n)
+  })
+  it('Duplicate, "No — only in the copy", the copy itself refused: the same', async () => {
+    const was = chart()
+    const d = C.dupSyl(); await said('__alt__'); await until(() => C.dlg); refuseSaves(); C.dlgClose('REFUSED COPY')
+    let over = false; void d.then(() => { over = true })
+    for (let i = 0; i < 400 && !over; i++) { if (C.dlg) C.dlgClose(true); await tick() }
+    allowSaves()
+    stays(was)
+  })
+})
+describe('find 8, on a chart the app ships', () => {
+  it('"Revert edits only" refused: his edits are still on the screen, waiting, with their Undo', async () => {
+    await openShipped(y26()); await draw(P, K); await save(); await draw(P, Z)
+    const was = chart()
+    refuseSaves(); const d = C.delSyl(); await said('__alt__')
+    let over = false; void d.then(() => { over = true })
+    for (let i = 0; i < 400 && !over; i++) { if (C.dlg) C.dlgClose(true); await tick() }
+    allowSaves()
+    const seen = { chart: chart(), waits: C.sylDirty, undo: C.canUndo() }
+    expect(seen).toEqual({ chart: was, waits: true, undo: true })
+  })
+})
