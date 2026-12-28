@@ -24,7 +24,9 @@ several, or from a man put in his place. So the FILING writes it, on that person
   himself**. Two approvals on the Leave War can make a leave he filed himself one that Saber filed, and he must not lose
   the right he had; where he is its filer too, the mark says nothing more and he is named once.
 - **Written by one body only** (`engine/inputown.ts markFirst`), which SETS or CLEARS it from the finished list: exactly one entry, a
-  named person, or no mark on anybody. Asked at the end of `commitNewInput`, and again by `commitInput` once it has added the others
+  named person, or no mark on anybody. Asked by `commitNewInput` on the finished record
+  just before its write, beside the entry's `by` and `at` (after the write the command is over and the mark would not be saved), and again by
+  `commitInput`, inside its command, once it has added the others
   (it makes its record for the first name and then adds the rest, so the first name would keep a mark that is not his).
 - **The old shape** (one `person`, no list) is what the Leave War's two doors still make (`leavewar/sync.ts doorFile`, `doorApprove`) before
   `toPeople` gives the record its list, and what the demo's inputs carry. It holds one person by its nature: `firstOf` reads him, and
@@ -56,8 +58,8 @@ several, or from a man put in his place. So the FILING writes it, on that person
   they would name a second filer. `filerAfter` (a scheduler takes the filer out) is unchanged.
 - The one person who is NOT the first (put in Hex's place, or the last left of several) adds Tally: his save goes through; from the
   next save on he only takes himself out.
-- **The save check on the mark** (`inputBreach`): a member's new input may carry `first` only on its single named person, who is not its
-  maker; on an input that stood, an entry new to it never carries it; an old-shaped one gets its list with the mark only where `firstOf` read it before. A piece the app cut keeps its source's entry exactly, as today.
+- **The save check on the mark** (`inputBreach`): a member's new input may carry `first` only on its single named person (himself, where
+  he files for himself); on an input that stood, an entry new to it never carries it; an old-shaped one gets its list with the mark only where `firstOf` read it before. A piece the app cut keeps its source's entry exactly, as today.
 - `filerSwitchedOff` counts the first person too, so with the switch off he reads why.
 - `INPUT_FILER_NOTE` and `docs/data-model.md` §11 say the new rule in the same words (a test holds the pair).
 - OIL: `inputBreach`'s last part already accepts an answer from whoever passed the first test, held to what the days give. Nothing new.
@@ -70,12 +72,15 @@ several, or from a man put in his place. So the FILING writes it, on that person
   "Outlaw, ALL AVAIL taken off". One put into it by that save reads it on his "You were added" line (`joined`), as today.
 - **A named person gone:** as today, and also not to an admin who is its filer: today's line tells him, naming everyone. Whether a filer
   is told is asked of the one body (`filerTold`, as `deleteFiler` does), so a filer who is no longer told loses no line.
-- **An admin whose own line would not say it:** one put in by that very save reads "You were added, ALL AVAIL taken off", its filer or
-  not; one taken off by it reads "You were taken off, ALL AVAIL taken off" (`joined`, which today knows only "You were added").
-- A scheduler's own take-off owes nothing. A replayed step (Undo, Redo) is vouched as today and owes nothing.
-- **ALL AVAIL is never lost in a count or behind "and 1 more change"**, on any line that names who joined or left (`names`, the one body):
-  up to two are named; more are counted, the placeholder beside the count, as a delete's line has it: "2 people and ALL AVAIL taken
-  off", not "3 people". Where it left, that part is said first.
+- **An admin whose own line would not say it** (put in, or taken off, by that very save): that one line says it after its first words, naming
+  whom he added and ALL AVAIL together: "You were added, Outlaw, ALL AVAIL taken off", "You were taken off, Outlaw taken off" (`joined`,
+  which today knows only "You were added"). So the input's filer is left out only where that save did not put him in or take him off.
+- **ALL AVAIL is never counted as a person**, on any line that names who joined or left (`names`, the one body): up to two are named; more are
+  counted with the placeholder beside the count, as a delete's line has it: "2 people and ALL AVAIL taken off", not "3 people".
+- **These new lines are drawn for him, and his yes had, before they are built** (D1625): "2 people and ALL AVAIL taken off" and "You were taken
+  off, Outlaw taken off". The rest of §4 and §5 he has seen and agreed.
+- A line of an admin already in the input that says more than two changes still ends "and 1 more change", behind which ALL AVAIL's going can stand:
+  left as it is, for D2600 (ruled, not built) ends those words altogether.
 - The words: `off` names a placeholder by its own name; `last` becomes "Deleted, with only … in it".
 
 ## 5. What is said (ui/inputedit.tsx)
@@ -91,7 +96,8 @@ several, or from a man put in his place. So the FILING writes it, on that person
 1. Hex, first and alone, adds Tally: `by` stays Ranger; Ranger and Hex each change, delete; Tally may not. Red today: `by` is Hex.
 2. Added by Saber, by Ranger, and ALL AVAIL added: Hex keeps it. Filed for Hex and ALL AVAIL together, or for Hex and Tally, in either order,
    by Ranger and by Saber: he has none. Filed for Hex from the Leave War, and a bid approved there, then made a Meeting: he has it. Hunter's
-   own leave, its next day approved by Saber, then a Meeting with Tally added: Hunter has it.
+   own leave, its next day approved by Saber, then a Meeting with Tally added: Hunter has it, asked in his member view. A member files for
+   himself: saved, the mark there after a reload.
 3. Out and back (by the window, the schedule's row, an Unavailable row's swap): none. Undo of his leaving: he has it.
 4. Outlaw put in Hex's place adds Tally: saved, `by` Ranger; Outlaw's next change is refused. The last left of several the same.
 5. Hand-made saves refused: `first` put on an entry that stood, on a new entry, on a filing of two; `by` changed on adding; Hex handing a
@@ -101,11 +107,12 @@ several, or from a man put in his place. So the FILING writes it, on that person
    hand-made `grpBy`.
 7. OIL: Hex changes the answer after adding Tally; Tally may not; an amount the days do not give is refused.
 8. Bell: ALL AVAIL off by Ranger, by Hex, by Saber (nobody told anew); with Outlaw in the same save; an admin in the input, an admin its
-   filer, one put in and one taken off by that save, its filer or not; three gone with ALL AVAIL
-   among them; ALL AVAIL gone beside a new time and a person added; ALL AVAIL changed for ALL; an admin of 149 with and without Plan of 142; Undo and Redo; the forged and the missing line refused.
+   filer, one put in and one taken off by that save, its filer or not; the person he added gone by
+   the same save; three gone with ALL AVAIL among them; ALL AVAIL changed for ALL; an admin of 149 with and without Plan of 142; Undo and Redo; the forged and the missing line refused.
 9. Words: each sentence of §4 and §5, the test names carrying D4664 and D4666.
 Tests that turn: those of D4493's bell that say ALL AVAIL is told to nobody (now D4663), `takesOn`'s ("he becomes its filer", now D4665), the
-old "Deleted with only" words (D4664), and `filer-writers.test.ts`'s list. No other assertion is weakened.
+old "Deleted with only" words (D4664), "3 people taken off" where one is ALL AVAIL, and `filer-writers.test.ts`'s list. Tests that compare a whole
+entry gain the mark, nothing else: `leavewar/groupinput.test.ts`, `leavewar/whoplaced.test.ts`, `engine/schema.test.ts`. No other assertion is weakened.
 
 ## 7. The check
 FULL: the roll-call over every place that shows who may change an input or its OIL, the gates, two Astra and one Opus reads, the
