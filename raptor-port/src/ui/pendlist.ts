@@ -304,14 +304,17 @@ function historyFor(di: number) {
 
   /* AN INPUT'S ROW COMES TO THE LIVE PLAN, AND GOES, BY ITSELF once its input is filed, moved or deleted: the app works it out after the
      command (engine/overlay.ts), so the line kept nothing of it. What the line says of this day tells it here, for the plan that was
-     live as it was pressed: a plan put in again can still hold the row of a meeting rejected since on another ('?': not known). And
+     live as it was pressed: a plan put in again can still hold the row of a meeting rejected since on another ('?': not known). Under
+     Unavailable a meeting has no row but one a plan or a version brought, and that one stays whatever is done to the meeting; so it was
+     its row still, and nobody put it there or took it off (`filing`: as the lines so far have it). Rejected, it takes no new row. And
      what the lines of one step tell of a row is taken together: a version loaded leaves out the row of a meeting filed since, and
      the app puts it back at once, so that step neither took it off nor put it on. */
   const rowsOf = new Map<string, Set<string>>()
   for (const g of [issued[di], DAYS[di]].flatMap((d: any) => d?.ground || [])) if (g?.rid && g.src) rowsOf.set(String(g.src), new Set([...(rowsOf.get(String(g.src)) || []), 'r|' + g.rid]))
+  const filing = new Map<string, string>()
   const landed = new Map<ELogRow, Record<string, [string, string]>>(), steps = new Map<string, [string, string]>(), said = new Set<string>()
   const land = (r: ELogRow, id: string, was: string, now: string) => {
-    if (was === now && was !== '?') return
+    if ((was === now && was !== '?') || filing.get(id) === 'u' || (now === '1' && filing.get(id) === 'r')) return
     const at = [...(rowsOf.get(id) || [])].map((row): [string, [string, string]] => [row, [was, now]])
     if (at.length) landed.set(r, { ...landed.get(r), ...Object.fromEntries(at) })
   }
@@ -376,7 +379,11 @@ function historyFor(di: number) {
            The line names them all. */
         for (const k of lineIds(r)) {
           put(r, placeKey('input', k, f), a, b)
-          if (f === 'filed' && newDay) land(r, k, b === 'g' ? '' : '1', b === 'g' ? '1' : '')
+          if (f !== 'filed') continue
+          /* onto the programme it gets a row, off it or under Unavailable it loses it; any other filing leaves its row as it is */
+          filing.delete(k)
+          if (newDay && [a, b].includes('g')) land(r, k, a === 'g' ? '1' : '', b === 'g' ? '1' : ''); else if (newDay && b === 'u') land(r, k, '1', '')
+          filing.set(k, b)
         }
       }
       return

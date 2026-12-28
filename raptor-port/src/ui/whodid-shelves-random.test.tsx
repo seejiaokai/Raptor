@@ -357,10 +357,11 @@ async function round(seed: number, presses: number, tally: Tally): Promise<strin
   return []
 }
 
+/* (the last two are the rounds that found what the first twenty-four, and hundreds more, had not) */
 const PRESSES = 60
 const total: Tally = { names: 0, earlier: 0, why: {}, kinds: {} }
 /* (WHODID_LOOK=1 prints what each round checked) */
-it.each(Array.from({ length: 24 }, (_, k) => k + 1))('three hands, everything at once: the name and the time after every press (round %s)', { timeout: 60_000 }, async seed => {
+it.each([...Array.from({ length: 24 }, (_, k) => k + 1), 5017, 6030])('three hands, everything at once: the name and the time after every press (round %s)', { timeout: 60_000 }, async seed => {
   const tally: Tally = { names: 0, earlier: 0, why: {}, kinds: {} }, bad = await round(seed, PRESSES, tally)
   total.names += tally.names; total.earlier += tally.earlier
   for (const [k, n] of Object.entries(tally.why)) total.why[k] = (total.why[k] || 0) + n

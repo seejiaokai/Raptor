@@ -2,7 +2,7 @@
 /* WHICH SHELF A LINE OF "TO GO OUT" ASKS (engine/waiting.ts, the one rule; D4780, D99). Each waiting change is named by what it belongs to: its
    plan, the whole day, or the meeting or the person it is about. Pressed through the app's own controls on a published Friday
    (test-support/waiting-doors.ts); the same with everything at once: whodid-shelves-random.test.tsx.
-   Sixteen of these named another person, or nobody, before D4780 was built; the rest stand beside them so that a cure breaks no neighbour. */
+   Sixteen of the first thirty-four named another person, or nobody, before D4780 was built; the rest stand beside them so that a cure breaks no neighbour. */
 import { describe, expect, it } from 'vitest'
 import { PID, on, pastMidnight, useMsqWorld } from '../test-support/msq-world'
 import { route } from '../test-support/waiting-kit'
@@ -109,6 +109,32 @@ describe('a plan’s own row of a meeting that is on the programme no more', () 
     await publish(); await intime(1, 'BUS'); expect(await amend()).toBe(true)
     as('saber', 8); await plan(a); await intime(1, 'HELO DROP'); as('hunter', 9); await load('2026-07-17#0')
     expect(who(/In-time removed.*BUS/)).toEqual(['Saber'])
+  })
+  /* HELO DROP and BUS went out; BUS typed over so that both read HELO DROP; a version loaded that has one HELO DROP. Which of the two is left nobody
+     can tell, so BUS went as it was typed over, or as the version came */
+  const oneOfTwo = async (typer: 'saber' | 'hunter') => {
+    plainDay(); as('saber', 7); await intime(0, 'HELO DROP'); await publish(); const v0 = version(); await intime(1, 'BUS'); expect(await amend()).toBe(true)
+    as(typer, 8); await intime(1, 'HELO DROP'); as('hunter', 9); await load(v0)
+    return said().filter(l => /In-time removed/.test(l.where)).map(l => [l.what, l.who, l.when])
+  }
+  it('one of two In-time lines alike is left: of one person’s two presses that can each be meant, the newer', async () => {
+    expect(await oneOfTwo('hunter')).toEqual([['BUS', 'Hunter', '15/7 09:00']])
+  })
+  it('…and where the two presses are two people’s: earlier', async () => {
+    expect(await oneOfTwo('saber')).toEqual([['BUS', 'earlier', '']])
+  })
+  /* filed by Saber with Plan B live; on Plan A rejected and put under Unavailable by Hunter; Plan B, which has its row, put in again */
+  const heldByB = async () => { const p = await two(); await publish(); as('saber', 8); await file([PID.ranger]); as('hunter', 9); await plan(p.a); expect(await accept('x')).toBe(true); expect(await accept('u')).toBe(true); await plan(p.b) }
+  it('a plan put in that has the row of a meeting under Unavailable: rejected then by Hunter, its row stays, and is Saber’s who filed it', async () => {
+    plainDay(); as('saber', 7); await heldByB()
+    as('hunter', 10); expect(await accept('x')).toBe(true)
+    expect(who(/on the programme$/)).toEqual(['Saber'])
+  })
+  it('…or moved to Thursday by Hunter: its row stays too, and is Saber’s', async () => {
+    plainDay(); as('saber', 7); await heldByB()
+    as('hunter', 10); await moveTo(3)
+    expect(friday().ground.filter((g: any) => g.src).length).toBe(1)
+    expect(who(/on the programme$/)).toEqual(['Saber'])
   })
   it('a plan parked before AL1 was taken back and another AL1 put out: once AL2 is taken back too, what it brought is its picker’s', async () => {
     const { a, b } = await out(); await type(`ap:${FRI}.0.str`, '05:15'); expect(await amend()).toBe(true)

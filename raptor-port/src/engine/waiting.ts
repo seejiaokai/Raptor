@@ -485,7 +485,11 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
     const hands = new Map<string, Hand[]>()
     for (const k of new Set(kindOf)) {
       const each = answers.map(l => newestFirst(l.filter((_, n) => kindOf[n] === k))), his = (l: Hand[], who: unknown) => l.filter(h => h != null && personOf(h) === who)
-      hands.set(k, [...new Set((each[0] ?? []).filter(h => h != null).map(personOf))].flatMap(who => his(each[0]!, who).slice(0, Math.min(...each.map(l => his(l, who).length)))))
+      /* (theirs who are named every way it can have been, as many times as in all of them; and of one person's presses that can each be meant, the newest) */
+      hands.set(k, [...new Set((each[0] ?? []).filter(h => h != null).map(personOf))].flatMap(who => {
+        const its = each.map(l => his(l, who))
+        return Array.from({ length: Math.min(...its.map(l => l.length)) }, (_, n) => Math.max(...its.map(l => l[n]!)))
+      }))
     }
     return (u: Unit) => { const k = JSON.stringify([u.boxes[0]!.from, u.boxes[0]!.to]); return newestFirst(hands.get(k) ?? [])[rank(key + '|' + k, u)] }
   })

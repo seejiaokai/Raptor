@@ -125,6 +125,7 @@ switcher; it does not say who is named. The load has its own history line and ma
 - Words typed in the Traffic window, never given a line, on a plan then set aside: "earlier" there. No presses are known that do it.
 - Which changes belong to a plan's run goes by the order the history lines are kept in, as "since the day went out" already does: a PC
   clock set back between presses and a reload could misplace one.
+- A meeting already under Unavailable as the day went out, whose row a plan still holds, then moved: likely nobody named (read in the code, not pressed).
 - "What this day earns" names nobody, as today, even where one press did it: filed as [OIL-DECISION-NAME].
 
 ## 5. Tests, written first
@@ -141,7 +142,7 @@ New files `ui/whodid*.test.tsx` and `engine/waiting.test.ts`:
 - **everything at once** (`ui/whodid-shelves-random.test.tsx`): three hands, one of them another squadron's admin, file, re-time, move, reject, put back and
   delete meetings, press red boxes, seat and delete people, change SANS days, hide warnings, type lines and notes alike, copy, pick and delete plans,
   put amendments out and take them back, load versions, undo, redo, leave the week. After every press each name AND time is held against a record of
-  its own, read off the day before and after the press, never off the history or the list. 24 kept rounds of 60 presses; many more while it was built (§11);
+  its own, read off the day before and after the press, never off the history or the list. 26 kept rounds of 60 presses; many more while it was built (§11);
 - lines alike (`engine/waiting-lines.test.ts`) and placeholders alike (`engine/waiting-crowd.test.ts`), 600 runs a kind, against a record of who touched which;
 - every part of every box made of several, one at a time, by two people (`engine/waiting-parts.test.ts`), so a part the app grows later cannot be forgotten in silence;
 - every control in the design's §4, one hand: that hand is named;
@@ -205,6 +206,7 @@ shares its original's. The app kept only the order of presses and guessed the re
 - **Built first as a trial** in a copy, by a fresh Opus. Nine files of the app, some 330 lines more than before. Larger than the Fable's 20: following each line (§2, 12) is about half of it. Astra's own
   shape was guessed at 310 to 520.
 - **What the random check met while it was built:** the rounds that differed from its record, run by run (80 to 160 rounds a run): 41, 19, 4, 4, 2, 7, 3, 4, 2, 0, 2, 1. Each was looked into; from the fifth run on more
-  than half were the check's own faults. So it thinned out and has not dried up: under one real, rare fault in every hundred rounds.
+  than half were the check's own faults. The two rounds still open were then cured (a kept row
+  of a meeting under Unavailable; the time of the earlier of one person's two presses), and **80 fresh rounds, 20,930 names, met no mismatch**: the first clean run held to the strict check. It shows such a name is rare now, not that none is left.
 - **What that means for the stop in D4721:** a rare wrong name may still be there. The next one met is told him before anything more is built, and the walk has a list of its own for it
   (`../briefs/2026-12-29-lookback-published-walk-host.md`, §3).
