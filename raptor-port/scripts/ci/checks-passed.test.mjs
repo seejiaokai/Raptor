@@ -7,11 +7,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { NOTES_ONLY, EXCEPT, GUARD, DEPLOY, copyOf, differs, held, notesOnly, verdict } from './checks-passed.mjs';
+import { NOTES_ONLY, EXCEPT, GUARD, DEPLOY, copyOf, differs, held, notesOnly, verdict as judged } from './checks-passed.mjs';
+
+/** `draft`: what GitHub's event itself says, given to the verdict apart from the first job's answer. */
+const verdict = (n, event, draft = 'false') => judged(n, event, draft);
 
 const ok = (r) => ({ result: r });
 const PR = 'pull_request';
-const needs = (code, rest) => ({ changes: { result: 'success', outputs: { code: String(code) } }, ...rest });
+const needs = (code, rest, quick = false) => ({ changes: { result: 'success', outputs: { code: String(code), quick: String(quick) } }, ...rest });
 const SPLIT = { pc: ok('skipped'), build: ok('success'), unit: ok('success'), geometry: ok('success'), 'held-by-runners': ok('success'), tracker: ok('success'), 'code-check': ok('success') };
 const SKIPPED = { pc: ok('skipped'), build: ok('skipped'), unit: ok('skipped'), geometry: ok('skipped'), 'held-by-runners': ok('skipped'), tracker: ok('skipped'), 'code-check': ok('skipped') };
 
@@ -50,6 +53,62 @@ for (const file of ['deploy.yml', 'pages.yml']) test(`the notes-only list is the
   assert.ok(!/\n  push:\n(?:    .*\n|    #.*\n)*?    paths-ignore:/.test(yml), 'no paths-ignore beside it: GitHub refuses both on one trigger');
   const listed = push[1].trim().split(/\r?\n/).map((l) => l.replace(/^\s*- '?|'?\s*$/g, ''));
   assert.deepEqual(listed, ['**', ...NOTES_ONLY.map((p) => '!' + p), ...EXCEPT]);
+});
+
+/* ---------- the quick check of a draft (his D4701; the plan docs/superpowers/plans/2026-12-28-checks-step1-plan.md §3) ---------- */
+const QUICK = { ...SKIPPED, build: ok('success'), 'code-check': ok('success') };
+
+test('a quick check passes on its build and its code check alone, and says it is not enough to go live', () => {
+  const v = verdict(needs(true, QUICK, true), PR, 'true');
+  assert.equal(v.ok, true);
+  assert.match(v.why, /quick check passed: not enough to go live/);
+  for (const k of ['build', 'code-check']) for (const r of ['failure', 'cancelled', 'skipped']) {
+    assert.equal(verdict(needs(true, { ...QUICK, [k]: ok(r) }, true), PR, 'true').ok, false, `${k} ${r}`);
+  }
+  assert.equal(verdict(needs(false, SKIPPED, true), PR, 'true').ok, true);     // notes alone on a draft
+});
+
+test('a quick run is never taken for a full one: the first job and GitHub\'s event must say the same, each a plain true or false', () => {
+  assert.equal(verdict(needs(true, QUICK, false), PR, 'false').ok, false);     // said to be full: its parts were skipped
+  assert.equal(verdict(needs(true, QUICK, true), PR, 'false').ok, false);      // the first job says quick, GitHub says ready
+  assert.equal(verdict(needs(true, SPLIT, false), PR, 'true').ok, false);      // …and the other way round
+  for (const odd of ['', 'yes', 'undefined', 'True']) {
+    assert.equal(verdict(needs(true, SPLIT, odd), PR, 'false').ok, false, `first job "${odd}"`);
+    assert.equal(verdict(needs(true, SPLIT, false), PR, odd).ok, false, `event "${odd}"`);
+    assert.equal(verdict(needs(true, QUICK, true), PR, odd).ok, false, `quick, event "${odd}"`);
+    assert.equal(verdict(needs(false, SKIPPED, odd), PR, 'false').ok, false, `notes, first job "${odd}"`);
+  }
+});
+
+const NAME = "    name: ${{ github.event.pull_request.draft && 'quick check only' || 'checks passed' }}\n";
+test('the last job bears the required name on a job that is ready, and another on a draft, read from GitHub\'s own event', () => {
+  assert.ok(text(DEPLOY).replace(/^ *#.*\n/gm, '').includes('  checks-passed:\n' + NAME), 'the name is made as planned');
+  assert.match(text(DEPLOY), /\n  pull_request:\n    branches: \[main\]\n    types: \[opened, synchronize, reopened, ready_for_review\]\n/);
+});
+
+test('the heavy parts and the record of the tested files are left out of a quick run; the build and the code check are not', () => {
+  const yml = text(DEPLOY), block = (name) => new RegExp(`^  ${name}:\\n([\\s\\S]*?)(?=^  [a-z][a-z-]*:\\n|(?![\\s\\S]))`, 'm').exec(yml)[1];
+  for (const job of ['pc', 'unit', 'geometry', 'held-by-runners', 'tracker']) assert.match(block(job), /needs\.changes\.outputs\.quick != 'true'/, job);
+  assert.match(block('build'), /needs\.changes\.outputs\.quick == 'true'/);          // built on GitHub on a private project too
+  assert.doesNotMatch(/\n    if: .*/.exec(block('code-check'))[0], /quick/);
+  assert.equal(block('build').match(/if: github\.event_name == 'pull_request' && needs\.changes\.outputs\.quick != 'true'\n/g)?.length, 2, 'both steps of the record');
+  assert.match(block('build'), /if: needs\.changes\.outputs\.quick == 'true'\n[\s\S]*?reading-tests\.mjs/);
+});
+
+test('a document or a guard that a test reads is no note; its neighbour is', () => {
+  for (const f of ['raptor-port/docs/data-model.md', 'raptor-port/docs/engine-rules.md', 'raptor-port/docs/remarks-vocabulary.md', 'raptor-port/docs/walk-scripts.md', '.claude/hooks/push-guard.mjs', '.claude/settings.json']) {
+    assert.equal(notesOnly([f]), false, f);
+    assert.equal(notesOnly(['HANDOFF.md', f]), false, f);
+  }
+  assert.equal(notesOnly(['raptor-port/docs/file-map.md', '.claude/rules/shipping.md', '.claude/settings.local.json']), true);
+});
+
+test('the test machines download no document but those that count as code, so a test that reads another fails there', () => {
+  const yml = text(DEPLOY), docs = EXCEPT.filter((p) => p.endsWith('.md')).map((p) => '/' + p);
+  for (const job of ['unit', 'geometry', 'tracker']) {
+    const list = new RegExp(`^  ${job}:\\n[\\s\\S]*?sparse-checkout: \\|\\n((?: {12}.*\\n)+)`, 'm').exec(yml)[1].trim().split(/\n\s*/);
+    assert.deepEqual(list.slice(list.indexOf('!*.md')), ['!*.md', ...docs], job);
+  }
 });
 
 test('passes a notes-only pull request, whose gates were skipped', () => {
@@ -194,7 +253,11 @@ test('…and so is any such line of deploy.yml above the jobs, in its first job 
     ['checks-passed.mjs changes\n', 'checks-passed.mjs changes\n            echo "code=false" >> "$GITHUB_OUTPUT"\n'],
     ['          persist-credentials: false\n          fetch-depth: 2\n', '          persist-credentials: false\n          ref: main\n          fetch-depth: 2\n'],
     ['            /.github/workflows/docs-guard.yml\n', ''],                                            // the first job could no longer read it
-    ['    name: checks passed\n', '    name: gates\n'],
+    [NAME, '    name: gates\n'],
+    [NAME, '    name: checks passed\n'],                                                                   // every draft's quick check would let it in
+    ["      quick: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}\n", "      quick: 'false'\n"],
+    ['          DRAFT: ${{ github.event.pull_request.draft }}\n', "          DRAFT: 'false'\n"],
+    ['    types: [opened, synchronize, reopened, ready_for_review]\n', '    types: [opened, synchronize, reopened]\n'],
     [always, '    if: false\n'],
     [always, "    if: github.event_name == 'pull_request'\n"],
     [always, ''],
@@ -211,8 +274,15 @@ test('…and so is any such line of deploy.yml above the jobs, in its first job 
     assert.match(differs(DEPLOY, swap(deploy, from, to), copy(DEPLOY)), /no longer says what its held copy says|names 0 jobs "checks passed"/, to);
   }
   // a gate job, which the copy does not hold, under the required name
-  for (const name of ['name: checks passed', "name: 'checks passed'", 'name: checks passed   # the gates', '"name" : "checks passed"']) {
+  for (const name of ['name: checks passed', "name: 'checks passed'", 'name: checks passed   # the gates', '"name" : "checks passed"', "name: ${{ 'checks passed' }}"]) {
     assert.match(differs(DEPLOY, swap(deploy, '  pc:\n    name: all gates (your PC)\n', '  pc:\n    ' + name + '\n'), copy(DEPLOY)), /names 2 jobs "checks passed"/, name);
+  }
+});
+
+test('no other job\'s name is made by an expression: it could spell the required one', () => {
+  const pc = '  pc:\n    name: all gates (your PC)\n';
+  for (const name of ["${{ format('checks {0}', 'passed') }}", "'${{ vars.X }}'", '>-\n      ${{ vars.X }}', "unit${{ vars.X }}"]) {
+    assert.match(differs(DEPLOY, swap(deploy, pc, '  pc:\n    name: ' + name + '\n'), copy(DEPLOY)), /made by an expression/, name);
   }
 });
 

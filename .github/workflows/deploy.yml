@@ -107,13 +107,21 @@ on:
       - '!raptor-port/scripts/records-merge*'
       - '!.github/workflows/docs-guard.yml'
       - 'raptor-port/docs/held-by-tests.md'
+      - 'raptor-port/docs/data-model.md'
+      - 'raptor-port/docs/engine-rules.md'
+      - 'raptor-port/docs/remarks-vocabulary.md'
+      - 'raptor-port/docs/walk-scripts.md'
+      - '.claude/hooks/**'
+      - '.claude/settings.json'
   # A pull request ALWAYS starts this workflow ([TESTS-REQUIRED-ON-MAIN], chat 19, 8 Nov 26): its "checks passed" job is
   # one GitHub can require, and a workflow skipped by paths-ignore reports nothing, which would leave every notes-only
   # pull request waiting on that required job for ever. The same notes-only skip is made inside the run instead: the
   # first job, "what changed", reads the pull request's files against the list above (raptor-port/scripts/ci/
   # checks-passed.mjs — a test keeps its list the same as the push list), and every gate job runs only when code changed.
+  # A draft gets a quick check only; marked ready, the full one starts by itself (his D4701, 28 Dec 26).
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 # Least privilege (Astra, 23 Sep 26): every job reads the code and nothing else.
@@ -200,6 +208,8 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.c.outputs.code }}
+      # a draft gets the quick check: its build, its code check and the tests that only read files (his D4701, 28 Dec 26)
+      quick: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -225,7 +235,7 @@ jobs:
     name: all gates (your PC)
     needs: changes
     if: >-
-      needs.changes.outputs.code == 'true'
+      needs.changes.outputs.code == 'true' && needs.changes.outputs.quick != 'true'
       && vars.CI_ON_GITHUB != 'true'
       && github.event.repository.private
       && github.actor == github.repository_owner
@@ -309,7 +319,8 @@ jobs:
     needs: [changes, code-check]
     if: >-
       !cancelled() && needs.changes.outputs.code == 'true' && (
-      vars.CI_ON_GITHUB == 'true'
+      needs.changes.outputs.quick == 'true'
+      || vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
       || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
@@ -320,8 +331,8 @@ jobs:
     # those 20 runs, the browser tests themselves 6.2 at most), so the browser jobs got 30 minutes, the smoke's own step a
     # closer one. That step is gone since 12 Nov 26 (the browser jobs run in Playwright's own image - see geometry's note);
     # the limits stay as they were until runs in the image have been measured.
-    # build: under a minute (0.9 at most).
-    timeout-minutes: 10
+    # build: 4.3 minutes at most with its small tests (28 Dec 26), before five of the guards' tests joined them.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -342,15 +353,16 @@ jobs:
       # trial merge into main. Git's id of its whole contents is kept as the name of a small record, so that pages.yml can
       # prove, when the merge lands, that main holds exactly the files these tests passed on (raptor-port/scripts/ci/
       # early-link.mjs) and show it on the GitHub link at once. No record, or another id: the link waits for main's own run.
+      # a quick run keeps no record: it has not tested them (D4701)
       - name: Record which files this run tests
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && needs.changes.outputs.quick != 'true'
         id: tested
         run: |
           set -euo pipefail
           tree=$(git rev-parse 'HEAD^{tree}')
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
           echo "$tree" > "$RUNNER_TEMP/tested-tree.txt"
-      - if: github.event_name == 'pull_request'
+      - if: github.event_name == 'pull_request' && needs.changes.outputs.quick != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: tested-tree-${{ steps.tested.outputs.tree }}
@@ -372,6 +384,11 @@ jobs:
       - name: Reference suite
         working-directory: raptor-port
         run: node reference/tfin.js
+      # a quick run has no unit parts: here it runs the unit tests that only read the project's files (D4701; seconds)
+      - name: The tests that only read files
+        if: needs.changes.outputs.quick == 'true'
+        working-directory: raptor-port
+        run: node scripts/ci/reading-tests.mjs run
       # the browser parts split by time ([CI-SPEED], D3900): their planner's own tests — every file in exactly one part,
       # the filter naming one file, this workflow running each part as planned (seconds)
       - name: Browser parts planner
@@ -430,7 +447,7 @@ jobs:
     name: unit (${{ matrix.project }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
     needs: changes
     if: >-
-      needs.changes.outputs.code == 'true' && (
+      needs.changes.outputs.code == 'true' && needs.changes.outputs.quick != 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
@@ -498,6 +515,12 @@ jobs:
             /raptor-port/scripts/handpass/lib.mjs
             /raptor-port/scripts/handpass/trk-lib.mjs
             /raptor-port/scripts/handpass/tf-walk-c-lib.mjs
+            !*.md
+            /raptor-port/docs/held-by-tests.md
+            /raptor-port/docs/data-model.md
+            /raptor-port/docs/engine-rules.md
+            /raptor-port/docs/remarks-vocabulary.md
+            /raptor-port/docs/walk-scripts.md
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -584,7 +607,7 @@ jobs:
     name: geometry (${{ matrix.project }}${{ (matrix.shard || matrix.part) && format(' {0}', matrix.shard || matrix.part) || '' }})
     needs: [changes, code-check]
     if: >-
-      !cancelled() && needs.changes.outputs.code == 'true' && (
+      !cancelled() && needs.changes.outputs.code == 'true' && needs.changes.outputs.quick != 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
@@ -645,6 +668,12 @@ jobs:
             !/raptor-port/docs/handpass/
             !/raptor-port/docs/mock/
             !/raptor-port/scripts/handpass/
+            !*.md
+            /raptor-port/docs/held-by-tests.md
+            /raptor-port/docs/data-model.md
+            /raptor-port/docs/engine-rules.md
+            /raptor-port/docs/remarks-vocabulary.md
+            /raptor-port/docs/walk-scripts.md
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -713,7 +742,7 @@ jobs:
     name: held by the runners
     needs: [changes, unit, geometry]
     if: >-
-      always() && needs.changes.outputs.code == 'true' && (
+      always() && needs.changes.outputs.code == 'true' && needs.changes.outputs.quick != 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
@@ -758,7 +787,7 @@ jobs:
     name: tracker (smoke)
     needs: [changes, code-check]
     if: >-
-      !cancelled() && needs.changes.outputs.code == 'true' && (
+      !cancelled() && needs.changes.outputs.code == 'true' && needs.changes.outputs.quick != 'true' && (
       vars.CI_ON_GITHUB == 'true'
       || !github.event.repository.private
       || github.actor != github.repository_owner
@@ -795,6 +824,12 @@ jobs:
             !/raptor-port/docs/handpass/
             !/raptor-port/docs/mock/
             !/raptor-port/scripts/handpass/
+            !*.md
+            /raptor-port/docs/held-by-tests.md
+            /raptor-port/docs/data-model.md
+            /raptor-port/docs/engine-rules.md
+            /raptor-port/docs/remarks-vocabulary.md
+            /raptor-port/docs/walk-scripts.md
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -904,7 +939,10 @@ jobs:
   # beside the secrets scan; never the gate jobs themselves, which a notes-only pull request skips. A private repo on
   # GitHub's free plan cannot enforce a required check (Fable CI-REQ-001): it then shows, and binds nothing.
   checks-passed:
-    name: checks passed
+    # On a draft it bears another name, so that no quick check stands on the commit under the one GitHub requires. Never skipped
+    # instead (GitHub counts that as passed), nor red (early-link.mjs refuses a commit with a red run). Read from GitHub's event,
+    # not from the first job, whose answer the verdict holds against it (his D4701; the plan 2026-12-28-checks-step1-plan.md §3).
+    name: ${{ github.event.pull_request.draft && 'quick check only' || 'checks passed' }}
     needs: [changes, pc, build, unit, geometry, held-by-runners, tracker, code-check]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -920,6 +958,7 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: node raptor-port/scripts/ci/checks-passed.mjs verdict
 
   # Publishes only when every gate above is green: a failed or cancelled
