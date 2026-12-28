@@ -62,6 +62,14 @@ All by D4638: "the link shows any other merge only once that check passes".
 - Runs from before this change keep the old group when started again.
 - A record on the branch that is not in the publisher's own bytes, which only a hand could leave, stops the ordinary way, loudly, until an early update writes a new one.
 
-## What the readers of the code found (28 Dec 26; Astra and a fresh Opus, blind)
-Both accept the design; no way to a wrong page or a wrong LIVE. Mended, each with a test: a run of another event carrying the publishing run's name was taken for it; a later merge's failure was worded as if that version were on the link; the guard "a listed run whose place on `main` could not be read makes the list not read" had no test.
-Known, and left: a merge from before this change, published by hand after it, runs its own older publisher; the page's own address follows GitHub's page build, which every newer preview push replaces before it ends (on 28 Dec one such build took 34 minutes to come), so "within minutes" is at the mercy of that queue.
+## What the readers of the code found (28 Dec 26; a fresh Opus and Astra, blind to each other)
+**The fresh Opus: the design is right,** no way found to a wrong page or a wrong LIVE; two small points. **Astra: hold the switch,** its central rule right, its table not complete; six points, each looked at by the chat:
+1. *A commit from before this change, published after it by any road, runs its own older publisher, which does not ask again before its write.* True, for such commits only; left, in the backlog.
+2. *LIVE could be said while the ordinary address still serves the page before, GitHub keeping an answer up to ten minutes.* Pressed on the real address: NOT YET SEEN (28 Dec, 13:22): the page and the record were asked together every 3 seconds for 40 minutes, no new page having come in that time; the watch goes on until the next one. The switch does not go live, nor is its pull request opened, before this is answered; if the page really lags behind the record, the same kind of fault is back and the chat stops and tells him (D4597). What stays true, and was true before this change: a browser that opened the link shortly before may keep its own old copy up to ten minutes.
+3. *A merge of notes over 300 files is taken for an app change, so the check says STILL GOING or PROBLEM.* True, and older than this change; left, in the backlog.
+4. *A record naming a notes commit, left by the old rule, keeps an earlier merge at STILL GOING.* True until the next app merge is published, never a wrong LIVE; the link's record names an app merge today.
+5. *A run of another event carrying the publishing run's name was taken for it.* Mended, with a test; the Opus reader found it too.
+6. *A later merge's failure was worded as if that version were on the link.* Mended, with a test.
+The Opus reader's other point: the guard "a listed run whose place on `main` could not be read makes the list not read" had no test; it has one now. The three mends were read again by a fresh Opus and Astra: sound.
+
+**Known, and to be told him:** the page follows GitHub's own page build, and every newer preview push replaces a build still waiting (28 Dec: one took 34 minutes to come), so "within minutes" holds only when that queue is short.
