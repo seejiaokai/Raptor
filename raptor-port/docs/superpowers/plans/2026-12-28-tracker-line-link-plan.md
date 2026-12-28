@@ -56,6 +56,8 @@ write as the event list.** All in `core.js`.
 over it), which is so today for the event list as well.
 
 ## 3. Part B — Export, after his look
+**His answer, 28 Dec 26: "ok tick them all" (D4670).** The approved drawing: `raptor-port/docs/mock/2026-12-28-tracker-export/index.html`.
+
 Ticking **Students & courses** also ticks every syllabus. Unticking it puts the list back as it was, unless he has changed the list since.
 The window opens as today (Charts on, Students off, the chart on screen ticked) and its words stay, now true. The one press changes two of the
 window's three boxes, so the list is counted against what the window itself last set (`useTrkFormCount`): one tick, then Escape, still
