@@ -2,8 +2,9 @@
 /* A MAN DELETED ON ADMIN → USERS, ON THE TRACKER (owner D981, D299) — chat 599, 26 Dec 26, the second redesign.
    The rule in one sentence: he stays on a course only if all his events there were done when that Tracker first found him
    on it as a deleted man; from then on only a hand on the Tracker changes his place or his record there, and a file that
-   brings him in anew is judged the same way. A chart with no events yet never keeps him: he finished nothing there, and
-   leaves that chart alone (D4591 — the last block below; the rest of the sentence is about charts that have events).
+   brings him in anew is judged the same way. A chart with no events yet does not keep him: he finished nothing there, and
+   leaves that chart alone (D4591 — the last block below; the rest of the sentence is about charts that have events) —
+   unless a mark of his there, done or N.A., is still stored: an import left it empty after he had worked on it (D132).
    How: where he stays his own entry on that chart's list is marked (`goneKept`), and an import passes a marked entry by,
    with his marks, dates, pace and lull periods (core.js leaveRunningCoursesNow, applyStudents). That he LEFT is not kept.
    One file: `npx vitest run src/tracker/gone-kept.test.ts`. Its random companion: gone-random.test.ts.
@@ -19,7 +20,7 @@ import { trackerTarget } from '../storage/adapters'
 import { wireRows } from '../state/persist'
 const C: any = core, F: any = FMT
 let board: HTMLDivElement, shipped = { c: '', s: '' }   /* the course and chart the app opens on, its students linked to nobody */
-const everyone = (...but: string[]) => Array.from({ length: 80 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })).filter(p => !but.includes(p.id)) as any
+const everyone = (...but: string[]) => Array.from({ length: 90 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })).filter(p => !but.includes(p.id)) as any
 const tick = () => new Promise(r => setTimeout(r, 0))
 const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
 const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
@@ -402,8 +403,43 @@ describe('a chart that has no events yet: a deleted man leaves it, and no other 
     C.resetInitForTests(); setGonePeople([...getGonePeople(), 'p71']); await C.init(); await settle(); expect(await namesOn(c, s)).toEqual(['MAN71', 'MAN72'])
   })
 
+  /* TODAY'S BEHAVIOUR OF AN OPEN FAULT, not what is right: whoever cures [TRK-GONE-EMPTIED-PART] turns these two round. */
+  it('TODAY, the open fault [TRK-GONE-EMPTIED-PART] — one event done and one only failed, the chart then left empty by an import: he stays', async () => {
+    const { c, s, full } = await overwritten('BLANK O', 'p79', 'p80'); const id = idOf('p79'), some = JSON.stringify({ [C.SYL[0].id]: { g: 'dco', f: 0 }, [C.SYL[1].id]: { g: 0, f: 1 } })
+    C.marks[id] = JSON.parse(some); await C.storeRecordForTests(`v3:${c}:${s}:m:${id}`, some); await tick(); await imp(emptied(full, s)); expect(C.SYL.length).toBe(0)
+    await del('p79'); expect(await namesOn(c, s)).toEqual(['MAN79', 'MAN80'])
+  })
+
+  it('TODAY, the open fault [TRK-GONE-EMPTIED-PART] — two events drawn and never saved, one marked done, one only failed: he stays', async () => {
+    const c = await newCourse('BLANK P'), s = await blank('NO EVENTS P'); await addMember('p81'); await addMember('p82')
+    expect(await C.saveSylText('[{"id":"EV-P1","type":"sim"},{"id":"EV-P2","type":"sim"}]')).toBeNull(); C.setActive(idOf('p81'))
+    C.openPop('EV-P1', { clientX: 1, clientY: 1 }); await C.popGrade('dco'); C.openPop('EV-P2', { clientX: 1, clientY: 1 }); await C.popFail(1); C.closePop(); await settle()
+    expect(C.sylDirty, 'the premise: not saved').toBe(true); await del('p81'); const then = await namesOn(c, s)
+    /* discarded before anything is judged, or a red here leaves the question of unsaved edits up for every case after it */
+    await yes(() => C.switchSyllabus(C.sylIdOf('2026'))); await chart(s); expect(C.SYL.length, 'the edits discarded').toBe(0)
+    expect([then, await namesOn(c, s)]).toEqual([['MAN81', 'MAN82'], ['MAN81', 'MAN82']])
+  })
+
   it('FAULT — he had finished it, and its events were then deleted by hand and saved: his marks went with them (D124), so he leaves', async () => {
     const c = await newCourse('BLANK L'), s = await blank('NO EVENTS L'); await addMember('p73'); await addMember('p74'); await draw('EV-L'); await finish('p73')
     expect(await C.saveSylText('[]')).toBeNull(); await C.persistSyl(); await settle(); await del('p73'); expect(await namesOn(c, s)).toEqual(['MAN74'])
+  })
+
+  it('FAULT — the same, its codes typed as bare numbers in Edit events: kept as text, so his marks go with the events and he leaves', async () => {
+    const c = await newCourse('BLANK M'), s = await blank('NO EVENTS M'); await addMember('p77'); await addMember('p78'); const him = idOf('p77')
+    expect(await C.saveSylText('[{"id":101,"type":"sim"},{"id":"102","type":"sim","prereqs":[101]}]')).toBeNull(); await C.persistSyl(); await settle()
+    C.setActive(him); for (const ev of ['101', '102']) { C.openPop(ev, { clientX: 1, clientY: 1 }); await C.popGrade('dco'); await settle() }
+    const codes = C.SYL.map((e: any) => [e.id, e.prereqs]), stored = async () => Object.keys(JSON.parse((await raw(`v3:${c}:${s}:m:${him}`)) || '{}'))
+    expect(await stored(), 'the premise: both marked').toEqual(['101', '102'])
+    expect(await C.saveSylText('[]')).toBeNull(); await C.persistSyl(); await settle(); expect.soft(await stored(), 'his marks, the events deleted and saved').toEqual([])
+    await del('p77'); expect.soft(await namesOn(c, s), 'at the delete').toEqual(['MAN78']); await restart(); expect.soft(await namesOn(c, s), 'a restart').toEqual(['MAN78'])
+    expect(codes).toEqual([['101', []], ['102', ['101']]])
+  })
+
+  it('FAULT — Edit events refuses a code that is neither text nor a number, and the chart stays as it was', async () => {
+    await newCourse('BLANK N'); await blank('NO EVENTS N')
+    for (const id of ['true', '["A"]', '{"a":1}', 'null', '""']) expect.soft(await C.saveSylText(`[{"id":"OK-1","type":"sim"},{"id":${id},"type":"sim"}]`), id).toBe('Event 1 needs id and type')
+    expect.soft(await C.saveSylText('["OK-1"]'), 'a word, no event').toBe('Event 0 needs id and type')
+    expect(C.SYL).toEqual([]); expect(C.sylDirty).toBe(false)
   })
 })

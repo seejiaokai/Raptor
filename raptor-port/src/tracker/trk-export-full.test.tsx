@@ -97,8 +97,8 @@ describe('D3613 — what counts as changed in the Export window', () => {
   })
 })
 
-/* the plan's other cases (2026-12-28-tracker-line-link-plan.md §4, item 20). Its §3 says what these take as the list
-   changed by hand in between: any press on it after the tick, All and None too, even one that leaves it as the tick made it. */
+/* the plan's other cases (2026-12-28-tracker-line-link-plan.md §4, item 20). The list is changed by hand in between when a
+   press alters a tick: a box unticked and ticked again was; All with every box ticked already was not (29 Dec 26). */
 describe('D4670 — the presses round the tick', () => {
   it('None after the tick: nothing is ticked, and it stays so when "Students & courses" goes; with it still ticked, Escape asks', async () => {
     await open(); await students(); expect(ticked()).toEqual(every())
@@ -109,10 +109,19 @@ describe('D4670 — the presses round the tick', () => {
     await students(); expect(ticked(), 'ticked again, it fills the list again').toEqual(every())
     await escape(); expect([asked(), !!$('#copyModal')], 'his None and the tick: two boxes').toEqual([true, true])
   })
-  it('All pressed after the tick, every one already ticked: the list is his now, so it stays when "Students & courses" goes', async () => {
-    await open(); await students(); await press($('#copyTickAll'), 'All')
+  it('All pressed after the tick, every one already ticked: no tick changed, so his list comes back when "Students & courses" goes', async () => {
+    await open(); await one(others()[0]!); const his = ticked()
+    await students(); await press($('#copyTickAll'), 'All')
     expect(ticked()).toEqual(every())
-    await students(); expect(ticked()).toEqual(every())
+    await students(); expect(ticked()).toEqual(his)
+  })
+  it('one unticked after the tick, then ticked again by its box or by All: changed by hand, so the list stays when "Students & courses" goes', async () => {
+    await open()
+    for (const back of [() => one(others()[0]!), () => press($('#copyTickAll'), 'All')]) {
+      await students(); await one(others()[0]!); await back(); expect(ticked()).toEqual(every())
+      await students(); expect(ticked()).toEqual(every())
+      await press($('#copyTickNone'), 'None')
+    }
   })
   it('"Students & courses" ticked twice: each time every one, each time back to the list he had', async () => {
     await open(); await one(others()[0]!); const his = ticked()

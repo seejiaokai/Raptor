@@ -173,6 +173,14 @@ async function run(seed: number) {
     const nm = `EMPTY${n++}`; await press(() => C.addSyl(), () => nm); books[unit].events[C.curSylId()] = []; bookRight(unit); done({ say: '+ Add syllabus ' + nm })
     for (const p of men) if (chance(0.5)) await add(p)
   }
+  /* an empty copy of the chart on screen, brought in with "Replace it": every mark on it stays stored, out of sight (D132) */
+  const emptyCopy = async () => {
+    const s = C.curSylId(), nm = C.curSylName(), f = structuredClone(F.buildFile({ savedAt: '2026-12-26T00:00:00Z', charts: await C.collectCharts([s], {}) }))
+    f.charts.syllabi[s] = []; f.charts.layouts[s] = {}
+    ;(window as any).__pickOpenForTests = async () => ({ name: 'e.json', text: JSON.stringify(f) })
+    try { await press(() => C.importClick()) } finally { delete (window as any).__pickOpenForTests }
+    books[unit].events[s] = []; bookRight(unit); done({ say: 'Import an empty copy over ' + nm })
+  }
   const delChart = async () => {
     if (C.allSylIds().length < 3) return; const s = C.curSylId(), nm = C.curSylName(); await press(() => C.delSyl())
     if (books[unit].shipped[s]) books[unit].events[s] = books[unit].shipped[s]
@@ -259,8 +267,11 @@ async function run(seed: number) {
     [3, async () => { const h = here(); if (h.length) await setMarks(one(h), 'undone') }], [6, async () => add(one(men))], [8, () => chart(one(C.allSylIds() as string[]))],
     [5, () => go((one(C.COURSES as any[]) as any).id)], [1, () => course(`CRX${n++}`)], [4, () => pencil(one(men))], [5, blank],
   ]
-  const total = table.reduce((t, x) => t + x[0], 0)
-  for (let i = 0; i < LEN; i++) { let w = rnd() * total; const t = table.find(x => (w -= x[0]) < 0) || table[0]; await t[1]() }
+  const presses = async (many: number, from: typeof table) => {
+    const total = from.reduce((t, x) => t + x[0], 0)
+    for (let i = 0; i < many; i++) { let w = rnd() * total; const t = from.find(x => (w -= x[0]) < 0) || from[0]; await t[1]() }
+  }
+  await presses(LEN, table)
   /* and to end: whoever is left alive half the time goes, a backup comes in, a restart */
   if (chance(0.5)) await del(one(men)); await imp(); await reload()
   /* ANOTHER BROWSER, where nobody is deleted: a file comes in, one that carries a mark if there is one; a man it names goes
@@ -271,6 +282,14 @@ async function run(seed: number) {
   const spots = Object.entries(books[unit].lists).flatMap(([c, l]) => Object.entries(l).flatMap(([s, m]) => Object.keys(m).map(p => ({ c, s, p })))).filter(x => (C.allSylIds() as string[]).includes(x.s))
   const named = spots.filter(x => carrying >= 0 && files[carrying].kept.has(at(x.c, x.s, x.p))), spot = named.length ? one(named) : spots.length ? one(spots) : null
   if (spot) { count.elsewhere++; await go(spot.c); await chart(spot.s); if (chance(0.6)) await setMarks(spot.p, 'undone'); await del(spot.p); await imp(carrying); await reload() }
+  /* AND ONE MORE BROWSER, where an import leaves a chart empty after men have worked on it (D132): one or two of them go, then
+     any presses, that one among them. Last, so that every press above is the same as before this part was added */
+  for (const u of units.splice(0)) delete books[u]
+  wb = new Whiteboard(); dead.clear(); files.length = 0; setGonePeople([]); setPeople(men.map(p => ({ id: p, cs: callsign[p], seat: 'FCP', q: 'OCU', sxo: false })) as any)
+  units.push(`u${13000 + seed}`, `u${17000 + seed}`); log.push('one more browser'); await pick(units[0]); await course('CRE' + seed); await chart(one(C.allSylIds() as string[]))
+  for (const p of men) if (chance(0.85)) await add(p)
+  await finishSome(0.6); await exp(false, true); await emptyCopy(); await del(one(men)); if (chance(0.5)) await del(one(men))
+  await presses(6, [...table, [12, emptyCopy]]); await imp(0); await reload()
   count.runs++
   for (const u of units) delete books[u]
 }
@@ -281,4 +300,6 @@ it(`${RUNS} random orders of presses, seeds ${FROM} to ${FROM + RUNS - 1}: who i
   console.log(`seeds ${FROM}-${FROM + RUNS - 1}`, JSON.stringify(count), 'failed', failed.length)
   if (failed.length) console.log(failed.slice(0, 6).join('\n\n'), '\n\nALL FAILED:', failed.map(x => x.split(':')[0]).join(', '))
   expect(failed.length).toBe(0)
+  /* the default seeds must meet a man kept on a chart an import left empty, or the judge's rule for it is never asked */
+  if (FROM === 1 && RUNS >= 8) expect(count.emptied, 'men kept on a chart left empty by an import').toBeGreaterThan(2)
 }, 3_600_000)

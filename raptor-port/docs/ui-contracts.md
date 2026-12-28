@@ -11757,10 +11757,11 @@ screen:
     deleted. The Export done message says "a full backup" only for every chart
     plus the students. **In the Export window "Students & courses" ticks every
     syllabus too (D4670)**, each still his to untick; unticked, the list goes back
-    as it was before that tick, unless the list was pressed in between (a box, All
-    or None). The window opens as before: Charts, and the chart on screen alone.
+    as it was before that tick, unless a press in between altered a tick (a box
+    unticked and ticked again did; All with every box ticked did not). The window
+    opens as before: Charts, and the chart on screen alone.
     "Discard what you typed?" counts the list as he last set it, never what the
-    tick filled in, nor a list pressed and left exactly as the tick made it
+    tick filled in, nor a list changed and left exactly as the tick made it
     (D3349, D3613) — pinned by `src/tracker/trk-export-full.test.tsx`.
   - **Marking.** Last Flown is the latest day actually flown, worked out from
     the done flights; a correction or un-mark pulls it back; a day typed by
@@ -11908,10 +11909,11 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   **A chart with no events yet (D4591, built 29 Dec 26, [TRK-GONE-EMPTY-CHART])** never keeps him: he finished nothing there.
   He leaves that chart, and no other by it: a chart of the course he finished keeps him. "No events" is the chart as saved;
   events drawn and not saved yet do not count. **A chart an import left empty** (an empty copy brought in with "Replace it")
-  keeps him if any mark of his there, done or N.A., is still stored (D132): he is on it when the full chart comes back. A man
-  who had done only some of its events stays too, and so does one marked done on an event drawn and not saved yet (a mark
-  saves itself at once). Events deleted by hand and saved take their marks with them (D124), so there
-  he leaves. An archived man stays (D4592) — pinned by the last block of
+  keeps him if any mark of his there, done or N.A., is still stored (D132): he is on it when the full chart comes back.
+  **An open fault, [TRK-GONE-EMPTIED-PART]:** a man who had done only some of its events stays too, as the app cannot tell
+  him from one who had finished; so does one marked done on an event drawn and never saved (a mark saves itself at once).
+  Events deleted by hand and saved take their marks with them (D124), so there he leaves; a code typed as a bare number in
+  Edit events is kept as text, or its marks would be missed. An archived man stays (D4592) — pinned by the last block of
   `src/tracker/gone-kept.test.ts`.
   Where he stays, his entry on that chart's list is marked (`goneKept`). A chart that later gains an event never takes him
   off, and an import passes him by: "Replace it" leaves his marks, dates, pace and lull periods as they are, though the

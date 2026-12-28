@@ -6005,8 +6005,10 @@ async function removeStudentNow(v) {
    A CHART WITH NO EVENTS YET (as saved) is one he finished nothing on: he leaves that chart, and no other by it (owner
    D4591, 26 Dec 26 — with nothing to do there he counted as finished, and stayed on it for good). BUT NOT ONE HE HAD MARKS
    DONE OR N.A. ON: an import that puts an empty copy in a chart's place leaves them stored, out of sight (D132), and he
-   keeps his place, or the old chart brought back would show his marks to nobody. Its limit: the events are gone, so a man
-   who had done only some of them stays too. An event deleted by hand and saved takes its marks with it (D124): he leaves.
+   keeps his place, or the old chart brought back would show his marks to nobody. An event deleted by hand and saved takes
+   its marks with it (D124): he leaves. AN OPEN FAULT, [TRK-GONE-EMPTIED-PART]: the events are gone, so a man who had done
+   only some of them cannot be told from one who had finished, and stays too; so does one marked done on an event drawn
+   and never saved. Kept so meanwhile: to drop a man who had finished is the worse harm.
    HE STAYS: his own entry on that chart's list is marked (`goneKept`). He is not tested there again, whatever the chart
    gains (D474), and an import passes him by (applyStudents). The mark goes with his entry: with Remove or the chart's
    delete, and into a file beside his marks; read from a file, it counts only for a man deleted here too.
@@ -6515,8 +6517,13 @@ export async function saveSylText(text) {
   try {
     const arr = JSON.parse(text);
     if (!Array.isArray(arr)) throw new Error('Must be a JSON array');
+    /* an event's code is TEXT, as Import requires: marks are filed under it, and a bare number (101 for "101") never matched
+       its own marks, so deleting the event left them stored (D124) */
+    const code = x => typeof x === 'number' ? String(x) : x;
     arr.forEach((e, i) => {
-      if (!e.id || !e.type) throw new Error('Event ' + i + ' needs id and type');
+      if (typeof e.id === 'number') e.id = code(e.id);
+      if (Array.isArray(e.prereqs)) e.prereqs = e.prereqs.map(code);
+      if (!e.id || typeof e.id !== 'string' || !e.type) throw new Error('Event ' + i + ' needs id and type');
       e.phase = e.phase || 'Unphased'; e.seq = (e.seq != null) ? e.seq : i; e.prereqs = e.prereqs || [];
     });
     /* the same refusal as + Add (D124): a code deleted from this chart and not
@@ -7658,9 +7665,9 @@ export async function applyStudents(students, links, version) {
 export let copyOpen = false, copyOpts = { charts: true, students: false }, copyPick = {};
 /* "STUDENTS & COURSES" FILLS THE LIST (owner D4670, 28 Dec 26 — "ok tick them all"): the window says "Tick both for a full
    backup", and with only the chart on screen ticked, one chart of four went into the file. Ticking it ticks every
-   syllabus, each still his to untick; unticking it puts the list back as it was before that tick, unless he pressed the
-   list in between (one of its boxes, All or None). `before` is that list, `touched` that press; null while no tick has
-   filled it. */
+   syllabus, each still his to untick; unticking it puts the list back as it was before that tick, unless he changed the
+   list in between: a press that altered a tick, though a later one put it back (All with every box ticked alters none).
+   `before` is that list, `touched` that press; null while no tick has filled it. */
 let copyFill = null;
 export async function openCopy() {
   /* Export writes what the STORE holds (collectCharts reads each chart's saved
@@ -7691,9 +7698,9 @@ export function setCopyOpt(which, on) {
 }
 export function setCopyPick(id, on) { if (copyFill) copyFill.touched = true; copyPick = { ...copyPick, [id]: !!on }; notify(); }
 /* the Export window's All / None ([HUMAN-RETEST] Fable #5) */
-export function setCopyPickAll(on) { if (copyFill) copyFill.touched = true; copyPick = everySyl(on); notify(); }
+export function setCopyPickAll(on) { if (copyFill && orderedSylIds().some(id => !!copyPick[id] !== !!on)) copyFill.touched = true; copyPick = everySyl(on); notify(); }
 /* the list as HE last set it, for the count of what he changed (his D3349, D3613: a box the app fills in for him is not
-   one he changed) — so "Students & courses" alone is one box, and the window still closes unasked. A list he pressed and
+   one he changed) — so "Students & courses" alone is one box, and the window still closes unasked. A list he changed and
    left exactly as the tick made it is not changed either (D3613: put back as it was does not count) */
 export function copyListForCount() { return (copyFill && (!copyFill.touched || orderedSylIds().every(id => copyPick[id]))) ? copyFill.before : copyPick; }
 
