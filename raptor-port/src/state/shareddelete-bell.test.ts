@@ -206,10 +206,10 @@ describe('the scheduler whose person is taken off by the member who filed it (D4
     filed('ranger', [RANGER, HEX, SABER]); added('saber', [OUTLAW])
     expect(people('ranger', without(OUTLAW))).toBe(true)
     expect([told(SABER), lines()]).toEqual([['Outlaw taken off · Ranger'], []])
-    /* …taken off beside him: "You were taken off", alone */
+    /* …taken off beside him: the one line says both (his D4668, 28 Dec 26 — it was "You were taken off" alone) */
     filed('ranger', [RANGER, HEX, SABER]); added('saber', [OUTLAW])
     expect(people('ranger', without(OUTLAW, SABER))).toBe(true)
-    expect([told(SABER), lines()]).toEqual([['You were taken off · Ranger'], []])
+    expect([told(SABER), lines()]).toEqual([['You were taken off, Outlaw taken off · Ranger'], []])
   })
   it('no longer a scheduler, or his sign-in off: told nothing', () => {
     filed('ranger', brief); added('hunter', [OUTLAW])
