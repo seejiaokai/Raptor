@@ -706,6 +706,36 @@ describe('whose row an Undo of a Leave War step brings into view (D672)', () => 
     expect(_lwLandingOf(del, false)).toEqual({ date: '2026-02-09', person: 'slipway' })
     const back = { ...del, forward: [...del.forward].reverse() }
     expect(_lwLandingOf(back, false), 'the order the step wrote them in does not matter').toEqual({ date: '2026-02-09', person: 'slipway' })
+    /* …and a bid's days the same (chat 648, 29 Dec 26): Ranger's 12–13 Feb approved, undone and approved again was written last
+       day first, and its Undo landed the grid on the 13th, the 12th behind the names */
+    const bidDay = (date: string, before: unknown, after: unknown) => ({ collection: 'lw.cell', id: `w26:bane:${date}`, before, after })
+    const bid = [{ id: 'r1', kind: 'request' }]
+    const approve = { type: 'lw.decide', forward: [bidDay('2026-02-13', bid, []), bidDay('2026-02-12', bid, [])] } as any
+    for (const dir of ['undo', 'redo'] as const) expect(_lwLandingOf(approve, false, dir), dir).toEqual({ date: '2026-02-12', person: 'bane' })
+    /* a bid moved from the 20th to the 9th: Undo lands where it comes back to, Redo where it goes */
+    const move = { type: 'lw.move', forward: [bidDay('2026-02-09', [], bid), bidDay('2026-02-20', bid, [])] } as any
+    expect(_lwLandingOf(move, false, 'undo')).toEqual({ date: '2026-02-20', person: 'bane' })
+    expect(_lwLandingOf(move, false, 'redo')).toEqual({ date: '2026-02-09', person: 'bane' })
+    /* …with a morning bid of his own left on the 9th all through: the moved one is followed, never the one that stayed */
+    const am = { id: 'r0', kind: 'request', code: 'LL (AM)' }, pm = { id: 'r1', kind: 'request', code: 'LL (PM)' }
+    const beside = { type: 'lw.move', forward: [bidDay('2026-02-09', [am], [am, pm]), bidDay('2026-02-20', [pm], [])] } as any
+    expect(_lwLandingOf(beside, false, 'undo')).toEqual({ date: '2026-02-20', person: 'bane' })
+    expect(_lwLandingOf(beside, false, 'redo')).toEqual({ date: '2026-02-09', person: 'bane' })
+    const later = { type: 'lw.move', forward: [bidDay('2026-02-09', [am, pm], [am]), bidDay('2026-02-20', [], [pm])] } as any
+    expect(_lwLandingOf(later, false, 'undo')).toEqual({ date: '2026-02-09', person: 'bane' })
+    expect(_lwLandingOf(later, false, 'redo')).toEqual({ date: '2026-02-20', person: 'bane' })
+    /* SEVERAL KINDS IN ONE STEP (the host's point, 29 Dec 26): OIL, a waiting bid and approved leave deleted by one drag, the
+       earliest day of them all, whichever was written first */
+    const oil = (d: string) => ({ collection: 'lw.ledger', id: 'a' + d, before: { personId: 'bane', date: d }, after: null })
+    const gone = (d: string) => bidDay(d, bid, [])
+    const lv = (d: string) => ({ collection: 'inputs', id: 'i' + d, before: leave('i' + d, 'bane', d), after: null })
+    for (const [name, step, day] of [
+      ['OIL before a bid', [gone('2026-02-17'), oil('2026-02-10')], '2026-02-10'], ['a bid before OIL', [oil('2026-02-17'), gone('2026-02-10')], '2026-02-10'],
+      ['approved leave before a bid', [gone('2026-02-17'), lv('Feb 10')], '2026-02-10'], ['a bid before approved leave', [lv('Feb 17'), gone('2026-02-10')], '2026-02-10'],
+      ['approved leave before OIL', [oil('2026-02-17'), lv('Feb 10')], '2026-02-10'], ['two awards', [oil('2026-02-17'), oil('2026-02-10')], '2026-02-10'],
+    ] as const) for (const forward of [step, [...step].reverse()]) for (const dir of ['undo', 'redo'] as const) {
+      expect(_lwLandingOf({ type: 'lw.clear', forward } as any, false, dir), `${name}, ${dir}`).toEqual({ date: day, person: 'bane' })
+    }
     /* a war record's cell id still names its own man and day */
     const cell = { type: 'lw.edit', forward: [{ collection: 'lw.cell', id: 'w26:slipway:2026-02-09', before: null, after: [{ id: 'r1' }] }] } as any
     expect(_lwLandingOf(cell, false)).toEqual({ date: '2026-02-09', person: 'slipway' })

@@ -29,7 +29,7 @@ const holdScrollEvents = (page: Page) => page.evaluate(() => {
 type Look = { t: number; shown: boolean; days: number; first: string; cells: number; firstCell: string; stripes: number; drawn: string; months: number }
 /* WATCH EVERY FRAME, AND EVERY REDRAW: one look at each animation frame and one at each change of the grid's own cells
    (a redraw the browser never painted is seen too, so the answer does not hang on how fast the machine paints) */
-const watch = (page: Page) => page.evaluate(() => {
+const watch = (page: Page, pressed = '[data-testid="lw-tab-grid"]') => page.evaluate(pressed => {
   const w = window as any
   const wrap = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!
   const look = () => {
@@ -56,15 +56,15 @@ const watch = (page: Page) => page.evaluate(() => {
       drawn: months.length ? `${months[0]}..${months[months.length - 1]}` : '', months: months.length }
   }
   const seen: unknown[] = w.__looks = []
-  /* when Grid is pressed, by the page's own clock */
+  /* when `pressed` (the Grid tab, unless a test names another) is pressed, by the page's own clock */
   w.__pressedAt = null
-  document.querySelector('[data-testid="lw-tab-grid"]')!.addEventListener('click', () => { w.__pressedAt = performance.now() }, { capture: true, once: true })
+  document.querySelector(pressed)!.addEventListener('click', () => { w.__pressedAt = performance.now() }, { capture: true, once: true })
   w.__watching = true
   const frame = () => { if (!w.__watching) return; seen.push(look()); requestAnimationFrame(frame) }
   requestAnimationFrame(frame)
   const mo = new MutationObserver(() => { if (w.__watching) seen.push(look()); else mo.disconnect() })
   mo.observe(wrap, { childList: true, subtree: true })
-})
+}, pressed)
 const lastLook = (page: Page) => page.evaluate(() => { const s = (window as any).__looks as Look[]; return s[s.length - 1] ?? null })
 const stopWatch = (page: Page) => page.evaluate(() => { (window as any).__watching = false; return (window as any).__looks as Look[] })
 /** what is missing from a look at the grid on screen: its date headings, the roster's day cells, or days still striped; '' for none.
@@ -110,10 +110,11 @@ test('on a phone the grid back from Approvals after another period was picked ne
   await expect.poll(async () => (await drawnMonths(page))[0]?.slice(0, 4), { message: 'the first period is the one drawn' }).not.toBe(landing.slice(0, 4))
   await page.selectOption('[data-testid="war-picker"]', ids[1]!)
   await expect.poll(async () => (await drawnMonths(page))[0]?.slice(0, 4), { message: 'the second period is drawn again' }).toBe(landing.slice(0, 4))
-  /* WAIT ON WHAT IT NEEDS, never a time: he reads the list, and the hidden grid — idle two seconds, then a month a beat —
-     draws on toward the month he left, until the month the period lands on is no longer drawn. Only then does the
-     return have a month to draw first, which is the road to the fault. */
-  await expect.poll(async () => (await drawnMonths(page)).includes(landing), { message: `the hidden grid has drawn on, away from ${landing}`, timeout: 30000 }).toBe(false)
+  /* He reads the list, and the hidden grid — idle two seconds, then a month a beat — draws on ROUND THE DAY HE WILL COME BACK
+     TO (chat 648, 29 Dec 26). Until then it drew on toward the month he had left, and this test waited for the landing month to
+     be gone. A time, since there is nothing to wait on: too short, the test only holds less. */
+  await page.waitForTimeout(6000)
+  expect(await drawnMonths(page), 'the month he comes back to stays drawn').toContain(landing)
   await holdScrollEvents(page)
   /* his path went by OIL and its ✕: the tracker is drawn over the page that is up, and its close comes back to that page, the
      grid still away under it */
@@ -122,7 +123,6 @@ test('on a phone the grid back from Approvals after another period was picked ne
   await page.getByTestId('oil-close').click()
   await expect(page.getByTestId('oil-sheet')).toHaveCount(0)
   await expect(page.getByTestId('approvals-page'), 'OIL’s close comes back to Approvals (D1506)').toBeVisible()
-  expect((await drawnMonths(page)).includes(landing), `${landing} still not drawn when Grid is pressed`).toBe(false)
   await watch(page)
   await page.getByTestId('lw-tab-grid').click()
   /* until the drawing has caught up: the landing month in view, and the phone's three months ahead of it drawn */
@@ -134,6 +134,45 @@ test('on a phone the grid back from Approvals after another period was picked ne
   const took = await wholeAfter(page, looks, landing)
   expect(took, 'the grid stood whole on the month it lands on').not.toBeNull()
   expect(took!, 'ms from Grid pressed to its days drawn, with no touch').toBeLessThanOrEqual(4000)
+})
+
+/* A RETURN ONTO A MONTH NOT DRAWN YET. A period picked behind Approvals no longer makes one (above: the hidden grid draws round the
+   day he comes back to), but a request's dates do: he presses them, and the grid comes up on a month it has not drawn. */
+test('on a phone a request’s dates pressed for a month not drawn yet: the grid comes up on that day and never loses its days (every frame watched)', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone draws a rolling window of months')
+  await lwRole(page, 'admin')
+  await page.setViewportSize({ width: 402, height: 874 })
+  await expect.poll(() => firstInView(page)).not.toBe('')
+  const year = (await firstInView(page)).slice(0, 4)
+  await page.getByTestId('month-OCT').click()
+  await expect.poll(async () => (await firstInView(page)).startsWith(`${year}-10`) && (await drawnMonths(page)).length >= 4, { message: 'October in view and its runway drawn', timeout: 15000 }).toBe(true)
+  await page.getByTestId('lw-tab-approvals').click()
+  await expect(page.getByTestId('approvals-page')).toBeVisible()
+  const there = await drawnMonths(page)
+  /* the first request whose first day is in a month the hidden grid has not drawn; it is marked, so the press is timed */
+  const day = await page.evaluate(({ year, there }) => {
+    const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    for (const el of document.querySelectorAll<HTMLElement>('[data-testid="appr-dates"]')) {
+      const d = /\d+/.exec(el.innerText)?.[0], m = names.findIndex(n => el.innerText.includes(n)) + 1
+      const iso = `${year}-${String(m).padStart(2, '0')}-${(d ?? '').padStart(2, '0')}`
+      if (d && m && !there.includes(iso.slice(0, 7))) { el.dataset.pressme = '1'; return iso }
+    }
+    return ''
+  }, { year, there })
+  expect(day, 'a request in a month not drawn').not.toBe('')
+  await holdScrollEvents(page)
+  await watch(page, '[data-pressme]')
+  await page.locator('[data-pressme]').click()
+  await expect.poll(async () => { const l = await lastLook(page); return !!l && l.shown && l.first === day && l.months >= 4 }, { message: `${day} at the names and its runway drawn`, timeout: 30000 }).toBe(true)
+  const looks = await stopWatch(page)
+  const seen = blanks(looks)
+  expect(seen.showed, 'the days showed').toBe(true)
+  expect(seen.blank, 'after its days showed, the grid stood with days missing from view').toEqual([])
+  /* and on that day from the first look that shows any: never the month he had left */
+  expect([...new Set(looks.filter(l => l.shown && l.days > 0).map(l => l.first))], 'the first day in view, every look').toEqual([day])
+  const took = await wholeAfter(page, looks, day.slice(0, 7))
+  expect(took, 'the grid stood whole on it').not.toBeNull()
+  expect(took!, 'ms from his press to its days drawn, with no touch').toBeLessThanOrEqual(4000)
 })
 
 /* The same cause by its shortest road: a month button, the month not drawn yet. */
@@ -192,11 +231,140 @@ test('on a phone Approvals pressed in the moment a month lands: back on the grid
   expect(looks.filter(l => l.shown && amiss(l)).map(l => `${l.drawn} drawn, ${amiss(l)}`), 'shown with days missing from view').toEqual([])
 })
 
+/* THE BROWSER'S OWN CLAMP IS NOT HIS SCROLL (chat 648, 29 Dec 26). JAN then DEC: December cannot reach the names on a wide
+   screen, so it stands at the year's end. At rest the row of a man gone since January leaves, the days narrow, the year is
+   shorter, and the browser moves the grid in to its new end. That was read as a scroll of his, and the grid slid back a week. */
+test('on a desktop JAN then DEC: December stays at the right, its button lit', async ({ page }) => {
+  test.skip(isPhone(), 'on a phone a month reaches the names')
+  await lwRole(page, 'admin')
+  await expect.poll(async () => (await drawnMonths(page)).length, { message: 'the whole year drawn', timeout: 30000 }).toBe(12)
+  const stands = () => page.evaluate(() => {
+    const wrap = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!, r = wrap.getBoundingClientRect()
+    const heads = [...wrap.querySelectorAll<HTMLElement>('.mxhead th[data-testid^="head-"]')].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.left < r.right - 1 })
+    const lit = document.querySelector<HTMLElement>('[data-testid^="month-"][aria-current="true"]')
+    return `${heads[heads.length - 1]?.dataset.testid!.slice(10)} ${lit?.dataset.testid ?? 'none lit'}`
+  })
+  await page.getByTestId('month-JAN').click()
+  await page.waitForTimeout(1500)
+  await page.getByTestId('month-DEC').click()
+  await expect.poll(stands).toBe('12-31 month-DEC')
+  /* its rows are read at the scroll's rest (120 ms), and the redraw follows: a time, since nothing marks its end */
+  await page.waitForTimeout(2500)
+  expect(await stands(), 'and it stays there').toBe('12-31 month-DEC')
+})
+
+/* A LANDING THAT STANDS IS MADE AGAIN AFTER EVERY REDRAW THAT MOVES THE DAYS (the fresh Fable's read, chat 648, 29 Dec 26). The
+   first design made it again only after a change of rows or months: a group folded and opened again left the grid 19 px short
+   of the year's end, the last day cut; the window made narrower left it 455 px short, December's last three weeks out of view. */
+test('on a desktop DEC stays at the year\'s end through a fold, an unfold and a window made narrower and wider', async ({ page }) => {
+  test.skip(isPhone(), 'on a phone a month reaches the names')
+  await lwRole(page, 'admin')
+  await expect.poll(async () => (await drawnMonths(page)).length, { message: 'the whole year drawn', timeout: 30000 }).toBe(12)
+  /* how far short of its end the grid stands (px), the last day at least half in view, and the lit month */
+  const stands = () => page.evaluate(() => {
+    const wrap = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!, r = wrap.getBoundingClientRect()
+    const heads = [...wrap.querySelectorAll<HTMLElement>('.mxhead th[data-testid^="head-"]')].filter(e => { const q = e.getBoundingClientRect(); return q.width > 0 && q.left + q.width / 2 < r.right })
+    const lit = document.querySelector<HTMLElement>('[data-testid^="month-"][aria-current="true"]')
+    return `${Math.round(wrap.scrollWidth - wrap.clientWidth - wrap.scrollLeft)} px short, ${heads[heads.length - 1]?.dataset.testid!.slice(10)} ${lit?.dataset.testid ?? 'none lit'}`
+  })
+  const END = '0 px short, 12-31 month-DEC'
+  await page.getByTestId('month-DEC').click()
+  await expect.poll(stands).toBe(END)
+  await page.waitForTimeout(1500)
+  expect(await stands(), 'at rest').toBe(END)
+  const fold = () => page.evaluate(() => document.querySelector<HTMLElement>('#page-leavewar .mx-wrap td.grphd')!.click())
+  const rows = () => page.evaluate(() => document.querySelectorAll('#page-leavewar .mx-wrap [data-testid^="row-"]').length)
+  const all = await rows()
+  await fold()
+  await expect.poll(rows, { message: 'the first group folded' }).toBeLessThan(all)
+  await expect.poll(stands, { message: 'folded' }).toBe(END)
+  await fold()
+  await expect.poll(rows, { message: 'and opened again' }).toBe(all)
+  await expect.poll(stands, { message: 'opened again: the year is longer by what its rows widen the days' }).toBe(END)
+  const size = page.viewportSize()!
+  await page.setViewportSize({ width: size.width - 400, height: size.height })
+  await expect.poll(stands, { message: 'the window 400 px narrower' }).toBe(END)
+  await page.setViewportSize(size)
+  await expect.poll(stands, { message: 'and as wide as it was' }).toBe(END)
+  /* the page's own scroll bar comes with the page's height and takes its width from the grid, with no word from the window (this
+     browser hides its scroll bars: the room it takes is made by hand) */
+  const bar = (px: number) => page.evaluate(px => { document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!.parentElement!.style.marginRight = px ? px + 'px' : '' }, px)
+  await bar(15)
+  await expect.poll(stands, { message: 'the page’s scroll bar come up' }).toBe(END)
+  await bar(0)
+  await expect.poll(stands, { message: 'and gone' }).toBe(END)
+  /* …and never once the grid is his: scrolled back by hand, a fold and a narrower window leave his first day where it is */
+  await page.evaluate(() => { const w = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!; w.scrollLeft -= 900 })
+  const first = () => page.evaluate(() => {
+    const wrap = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!
+    const edge = wrap.getBoundingClientRect().left + (wrap.querySelector('.who')?.getBoundingClientRect().width ?? 0) + (wrap.querySelector('.bal')?.getBoundingClientRect().width ?? 0)
+    return [...wrap.querySelectorAll<HTMLElement>('.mxhead th[data-testid^="head-"]')].find(e => e.getBoundingClientRect().right > edge + 2)?.dataset.testid!.slice(5) ?? ''
+  })
+  await page.waitForTimeout(600)
+  const his = await first()
+  await fold(); await expect.poll(rows).toBeLessThan(all)
+  await fold(); await expect.poll(rows).toBe(all)
+  await page.setViewportSize({ width: size.width - 400, height: size.height })
+  await page.waitForTimeout(600)
+  expect(await first(), 'his first day, after a fold, an unfold and a narrower window').toBe(his)
+})
+
+/* A TAP IS NOT A MOVE (chat 648, 29 Dec 26). Any touch of the screen ended a landing, so on a phone a group folded after a month
+   was pressed moved the days that a desktop kept. Real taps, one group after another, then a real flick: the grid is his then. */
+test('on a phone a month pressed stays at the names through groups folded by a tap, and after a flick the grid is left where the finger put it', async ({ page }) => {
+  test.skip(!isPhone(), 'a finger is a phone’s')
+  await lwRole(page, 'admin')
+  await page.setViewportSize({ width: 402, height: 874 })
+  await expect.poll(() => firstInView(page)).not.toBe('')
+  const mar = `${(await firstInView(page)).slice(0, 4)}-03-01`
+  await page.getByTestId('month-MAR').click()
+  await expect.poll(async () => (await firstInView(page)) === mar && (await drawnMonths(page)).length >= 5, { message: 'March in view and its runway drawn', timeout: 15000 }).toBe(true)
+  await page.waitForTimeout(600)
+  /* px from the names to 1 March, and how wide the days are together */
+  const off = () => page.evaluate(day => {
+    const wrap = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!
+    const edge = wrap.getBoundingClientRect().left + (wrap.querySelector('.who')?.getBoundingClientRect().width ?? 0) + (wrap.querySelector('.bal')?.getBoundingClientRect().width ?? 0)
+    return Math.round((wrap.querySelector(`.mxhead [data-testid="head-${day}"]`)!.getBoundingClientRect().left - edge) * 10) / 10
+  }, mar)
+  const wide = () => page.evaluate(() => document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!.scrollWidth)
+  const c = await page.context().newCDPSession(page)
+  const touch = (type: string, x?: number, y?: number) => c.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: x === undefined ? [] : [{ x, y: y! }] })
+  const heads = page.locator('#page-leavewar .mxband td.grphd, #page-leavewar .mxband .grphd')
+  const target = (await heads.count()) ? heads : page.locator('#page-leavewar .mx-wrap td.grphd')
+  const was = await wide(), widths = new Set([was]), offs: number[] = []
+  const n = await target.count()
+  for (let i = 0; i < n; i++) {
+    const h = target.nth(i)
+    await h.evaluate(e => e.scrollIntoView({ block: 'center', inline: 'nearest' }))
+    await page.waitForTimeout(150)
+    const b = (await h.boundingBox())!
+    await touch('touchStart', b.x + 30, b.y + b.height / 2); await touch('touchEnd')
+    await page.waitForTimeout(250)
+    widths.add(await wide()); offs.push(await off())
+  }
+  expect(widths.size, 'the folds changed the width of the days').toBeGreaterThan(1)
+  /* (an emulated phone keeps its scroll in whole pixels, so the day comes to rest within half a one; the folds moved it by 5 to 11) */
+  expect(offs.filter(o => Math.abs(o) > 1.1), `px between the names and 1 March after each fold: ${offs.join(', ')}`).toEqual([])
+  /* his flick, then another fold: his first day, not March */
+  const box = (await page.locator('#page-leavewar .mx-wrap').boundingBox())!, y = Math.max(box.y, 200) + 40
+  await touch('touchStart', 330, y)
+  for (let x = 300; x >= 180; x -= 30) await touch('touchMove', x, y)
+  await touch('touchEnd')
+  await page.waitForTimeout(900)
+  const at = await page.evaluate(() => document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!.scrollLeft)
+  expect(Math.abs(await off()), 'the flick moved the grid').toBeGreaterThan(20)
+  const b = (await target.first().boundingBox())
+  if (b) { await touch('touchStart', b.x + 30, b.y + b.height / 2); await touch('touchEnd') }
+  await page.waitForTimeout(700)
+  expect(await page.evaluate(() => document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!.scrollLeft), 'nothing written after his flick').toBe(at)
+})
+
 /* THE WAKE ON BEING SHOWN AGAIN, two tests of its own (Matrix.tsx, "SHOWN AGAIN": `kickFillRef.current()`).
    A PHONE'S. A landing on a month not drawn draws it, and that draw wakes the drawing by itself (the return above). Where the month is drawn
    already the landing only scrolls, and nothing but the wake draws on from there. So: a period that opens for bidding on 25 June,
-   left on February. The hidden grid comes to rest with June its last month; shown again it lands on 25 June, the first days of July
-   in view beside it, striped. That is his picture of 28 Oct 26: without the wake they stay striped until a finger scrolls. */
+   left on February. The hidden grid comes to rest round June, September its last month (chat 648, 29 Dec 26: it drew on toward February,
+   and July stood striped beside June until the wake, his picture of 28 Oct 26). Shown again it lands on 25 June with July in view
+   too, and only the wake draws October, the third month ahead of July. */
 test('on a phone the grid shown again at the last month it holds draws the next ones by itself, with no touch (the wake)', async ({ page }) => {
   test.skip(!isPhone(), 'a phone draws a rolling window of months')
   await lwRole(page, 'admin')
@@ -221,8 +389,8 @@ test('on a phone the grid shown again at the last month it holds draws the next 
   await page.selectOption('[data-testid="war-picker"]', 'y2027')
   await expect.poll(async () => (await drawnMonths(page))[0]?.slice(0, 4), { message: 'the other period is the one drawn' }).toBe('2027')
   await page.selectOption('[data-testid="war-picker"]', 'y2026')
-  await expect.poll(() => drawnMonths(page), { message: 'the hidden grid has drawn on toward February and let July go', timeout: 30000 })
-    .toEqual(['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'])
+  await expect.poll(() => drawnMonths(page), { message: 'the hidden grid has drawn round June, the month he comes back to', timeout: 30000 })
+    .toEqual(['2026-05', '2026-06', '2026-07', '2026-08', '2026-09'])
   /* …and rests: its last look finds nothing more to draw. A time, as above: too short, the test only holds less */
   await page.waitForTimeout(1500)
   await holdScrollEvents(page)
@@ -231,7 +399,7 @@ test('on a phone the grid shown again at the last month it holds draws the next 
   await expect.poll(async () => { const l = await lastLook(page); return l && `${l.first}, ${amiss(l) || 'whole'}, ${l.drawn.slice(-7)}` }, { message: 'the days in view drawn, and the three months ahead of July, the last in view', timeout: 15000 })
     .toBe('2026-06-25, whole, 2026-10')
   const looks = await stopWatch(page)
-  /* (July's stripes stand in view here until it is drawn, by design; the roster's own days never go) */
+  /* (the roster's own days never go) */
   expect(looks.filter(l => l.shown && (l.days === 0 || l.cells === 0)).map(l => `${l.drawn} drawn, ${amiss(l)}`), 'shown with no drawn day in view').toEqual([])
   const took = await wholeAfter(page, looks, '2026-06')
   expect(took, 'the grid stood whole on 25 June').not.toBeNull()

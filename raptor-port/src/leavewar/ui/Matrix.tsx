@@ -5,12 +5,12 @@ import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
-import { addDays, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
+import { addDays, warHolding, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
 import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, worldUnit, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
 import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type HeldLine } from './BidPicker'
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
-import { ringCell, bringRowIntoView, stopRowLook } from './cellring'
+import { ringCell, bringRowIntoView, stopRingLook, stopRowLook } from './cellring'
 import { askSheet, sheetCountAsks } from './sheetask'
 import { warSheetCounts, warSheetKeyOf } from '../../state/guard'
 import { FigureCell } from './FigureCell'
@@ -64,7 +64,7 @@ import { keyCount, setGridGuard, useGuardOnClose, useSwapGuard, WINDOW_PRESS } f
 import { bubbleParts, bubbleWords, worsenedRows, type BubbleFlags, type FiledKind } from './bubblewords'
 import { warInputs, type WarInput } from '../absences'
 import { ReorderIcon } from '../../ui/icons'
-import { landingScroll, leftTheLanding, reanchorPlan } from './reanchor'
+import { landingScroll, landingWindow, leftTheLanding, reanchorShift, type Landing } from './reanchor'
 import { warBand } from '../../state/typing-hold'
 import { keepCellAboveSheet, releaseCellRoom } from './cellinsight'
 import './matrix.css'
@@ -921,12 +921,10 @@ export function Matrix() {
   // left months fill in (which it did when the window reset to month 0 and the
   // jump raced the fill). `LeaveWarPage`/`selectWar` do the actual scroll via
   // `focusDate`; this only decides which columns exist when they land.
-  const defaultMonth = (() => {
-    const inPeriod = focusSoft && focusDate && period.start <= focusDate && focusDate <= period.end
-    const k = (inPeriod ? focusDate : focusDateOf(period, memberToday())).slice(0, 7)
-    const i = months.findIndex(m => m.first.slice(0, 7) === k)
-    return i < 0 ? 0 : i
-  })()
+  //   `openDay` — the day asked for where this period holds it, else the period's own (D1177). The months drawn for a period
+  // and the rows said ahead of its first redraw (`saidRef`) both go by it.
+  const openDay = focusDate && period.start <= focusDate && focusDate <= period.end ? focusDate : focusDateOf(period, memberToday())
+  const defaultMonth = Math.max(0, months.findIndex(m => m.first.slice(0, 7) === openDay.slice(0, 7)))
 
   // ---- THE COLUMN WINDOW (Phase 2 of the speed work, 3 Sep 26) -------------
   // Which months are DRAWN. Arithmetic and the why in colwindow.ts; here is the
@@ -1021,18 +1019,16 @@ export function Matrix() {
   // placeholder), tracked on every scroll event (`measureStrip`) — so when the
   // tab is left we can shrink the drawn window to a few months AROUND where the
   // reader was, not blindly.
-  const viewMonthRef = useRef(0)
+  const viewMonthRef = useRef(defaultMonth)
   // The visible months (absolute indices) for the phone's rolling target — the
   // window the prefetch keeps a runway ahead of, updated on every scroll event.
-  const liveVisRef = useRef<{ lo: number; hi: number }>({ lo: 0, hi: 1 })
+  // (until the first landing: the month the grid opens on, the one it is drawn round)
+  const liveVisRef = useRef<{ lo: number; hi: number }>({ lo: defaultMonth, hi: defaultMonth })
   // Restart the background fill loop after it has parked (the tab was shown, or a
   // scroll moved the phone's rolling target). Set by the fill effect each render.
   const kickFillRef = useRef<() => void>(() => {})
-  const monthIndexOf = (date: string): number => {
-    const k = date.slice(0, 7)
-    const i = months.findIndex(m => m.first.slice(0, 7) === k)
-    return i < 0 ? 0 : i
-  }
+  /** the month's place in this period, or −1 where the period does not hold it */
+  const monthIndexOf = (date: string): number => { const k = date.slice(0, 7); return months.findIndex(m => m.first.slice(0, 7) === k) }
   const drawnMonths = colWin ? months.slice(colWin.lo, colWin.hi + 1) : months
   const drawnDays = useMemo(() => {
     if (!colWin) return period.days
@@ -1083,27 +1079,17 @@ export function Matrix() {
     return { monthDays }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period.id])
-  // A month-strip jump to an undrawn month: draw around it first, scroll once
-  // those columns exist (the anchor layout effect below finishes it).
-  const pendingJumpRef = useRef<string | null>(null)
+  // WHERE THE GRID WAS ASKED TO STAND (reanchor.ts Landing): the last jump, whether kept, on its way or made. Written by
+  // `jumpTo` and `land`; ended by his own move (`nowHis`), a newer jump, or a period that does not hold its day.
+  const landingRef = useRef<Landing | null>(null)
+  /* where the grid stood as this redraw began: read after it, the browser may already have brought it in to a shorter year */
+  const beganRef = useRef<number | null>(null)
+  // eslint-disable-next-line react-doctor/no-ref-current-in-render -- read during render on purpose: it is the last moment before this redraw changes the table, and only the layout effects of the same commit read it (landAgain, and the anchor's)
+  beganRef.current = wrapRef.current ? wrapRef.current.scrollLeft : null
   // A window change that moved columns LEFT of the viewport: the anchor
   // correction must run even on a coarse pointer (the fling is already dead —
   // the window only grows left there once the scroll sits at its bound).
   const colShiftRef = useRef(false)
-  /* THE MONTH HE PRESSED (his D1477, 28 Oct 26 — "the month icon lit up is wrong in blue"): a month pressed in the strip
-     stays lit while the grid sits where the jump left it — its first day at the frozen edge, or, at the year's end where
-     the grid cannot scroll that far, the view at its end with the month whole on screen. A scroll that moves it from there
-     hands the lit month back to the readout (monthview.ts). Its index in the war's months, the strip's own order. */
-  const pressedRef = useRef<number | null>(null)
-  // An Undo jump can put the last few days of November beside more of December.
-  // Keep its month lit only while the grid still stands at that landing.
-  const stepMonthRef = useRef<number | null>(null)
-  /* when it was pressed: a month not drawn yet lands a commit later, so for a moment after the press the view not being
-     there yet is not a scroll away */
-  const pressedAtRef = useRef(0)
-  useEffect(() => {
-    pressedRef.current = null   // a month pressed in the last war's strip is not this war's (D1477)
-  }, [period.id])
 
   // Measured live rather than read off the CSS custom properties: the two
   // frozen columns change width at the phone breakpoint, and a hard-coded
@@ -1140,78 +1126,116 @@ export function Matrix() {
   // below skipped every shift of a pixel or less, and re-captured the drifted place as its new anchor — so the halves
   // added up: 0.47, then 0.86, then 1.13px under, a sliver of the day hidden and the browser test red on GitHub's slower
   // machine, which measured mid-fill. Rounding the scroll DOWN instead puts the day 0–1px clear of the edge, every time;
-  // and an anchor that was such a landing is put back the same way (`edge` in anchorNow), so nothing accumulates.
+  // and a landing that stands is made again the same way after every redraw (landAgain), so nothing accumulates.
   // A no-op when already there (no write, so no scroll event and no loop). The 0.01 absorbs float noise in the sum.
   //   ON THE SCREEN'S OWN DOTS (fix read 4's claim 5, 19 Nov 26): "whole pixels" is 100%'s case — at his PC's 125% the
   // scroll moves in 0.8px dots and rounds a write to the nearest one, so the whole-pixel floor still left the day 0.275px
-  // under; landingScroll floors in dots (reanchor.ts). Where the write came back is kept (ownLeftRef), so the scroll it
-  // raises is known for the grid's own, never the person's (onWrapScroll — the "landed" mark).
-  const landOnEdge = (wrap: HTMLElement, cell: HTMLElement) => {
+  // under; landingScroll floors in dots (reanchor.ts). Where the write came back is kept (the landing's `at`), so the scroll it
+  // raises is known for the grid's own, never the person's (onWrapScroll).
+  const landOnEdge = (wrap: HTMLElement, cell: HTMLElement): number => {
     const dpr = window.devicePixelRatio || 1
     const want = landingScroll(wrap.scrollLeft + cell.getBoundingClientRect().left - wrap.getBoundingClientRect().left - frozenWidth(wrap), dpr)
     if (Math.round(want * dpr) !== Math.round(wrap.scrollLeft * dpr)) wrap.scrollLeft = want
-    ownLeftRef.current = wrap.scrollLeft
+    return wrap.scrollLeft
   }
+  /* how far the grid can scroll now (leftTheLanding asks it only when the place differs) */
+  const scrollEnd = () => { const w = wrapRef.current; return w ? w.scrollWidth - w.clientWidth : 0 }
+  /* does the grid still stand where a landing of its own put it, not his since? `sl` — where it stands */
+  const standsAt = (sl: number): boolean => {
+    const l = landingRef.current
+    return l?.how === 'here' && !l.his && !leftTheLanding(sl, l.at, scrollEnd)
+  }
+  /* THE GRID IS HIS FROM HERE: his own move ends a landing, and no redraw puts its day back. (One still kept or on its way is
+     not his to move yet.) */
+  const nowHis = () => { if (landingRef.current?.how === 'here') landingRef.current.his = true }
+  /* a finger is on the screen, or what it set moving has not come to rest: a landing that stands is let be (landAgain) */
+  const heldRef = useRef(false)
 
-  const hiddenJumpRef = useRef<string | null>(null)
-  /* …and the man's row an Undo or a Redo asked for with it (D672 — `revealRow` below), kept and taken the same way */
+  /* the man's row an Undo or a Redo asked for while the grid was hidden (D672 — `revealRow` below), taken with the landing */
   const hiddenRowRef = useRef<string | null>(null)
-  const jumpTo = (date: string) => {
-    /* any jump ends a row still being looked for (cellring.ts): the newer ask wins */
-    stopRowLook()
-    /* any jump spends a month pressed in the strip (D1477) — the strip's own press sets it again after this call, and a
-       date jumped to from Approvals, the bell, the period or today is the readout's to light (the fix read's 1) */
-    pressedRef.current = null
-    const wrap = wrapRef.current
-    if (!wrap) return
-    /* A JUMP ASKED WHILE THE GRID IS HIDDEN ([LW-APPR-PERIOD-LANDING], 28 Oct 26): a period picked on the Approvals page
-       (or anything else that asks while another page stands in the grid's place) measured every box at 0, so the scroll
-       moved by nothing and the jump was spent — the grid came back at the month it was on. It is kept, and taken the
-       moment the grid shows again (the on-screen listener below); a later ask replaces it. */
-    if (wrap.getBoundingClientRect().width === 0) { hiddenJumpRef.current = date; hiddenRowRef.current = null; return }
-    /* …and any jump that runs spends a kept one: a request's dates tapped on the Approvals page show the grid and jump in the
-       same press, and the kept landing must never be replayed over that newer jump (the fix read's F1, 28 Oct 26) */
-    hiddenJumpRef.current = null
-    hiddenRowRef.current = null
-    const win = colWinRef.current
+  /* EVERY JUMP OF THE GRID'S OWN: the ask is noted, and the landing made at once if it can be. The newest ask is the only one
+     (29 Dec 26: a period's landing kept while Approvals was up came down over a February request's dates, in December).
+     `press` — a month button. ITS MONTH STAYS LIT while the grid stands where the press left it (his D1477, 28 Oct 26 — "the
+     month icon lit up is wrong in blue"), at the year's end too, where it cannot reach the names; so does the month of an
+     Undo's day, which can stand beside more of the next one. Any other day jumped to is the readout's to light
+     (monthview.ts). */
+  const jumpTo = (date: string, press = false) => {
+    /* any jump ends a row, and another day's cell, still being looked for (cellring.ts): the newer ask wins */
+    stopRowLook(); stopRingLook(press ? null : date)
     const mi = monthIndexOf(date)
-    stepMonthRef.current = focusSoft && focusDate === date ? mi : null
-    // Tell the fill engine where the view is ABOUT to be, before the scroll
-    // event does: its first beat after the window change can land before that
-    // event, and reading the stale pre-jump view it would see a window "nowhere
-    // near the view" and replace it — undoing the jump. The scroll event then
-    // confirms the same months. (A month not drawn yet: the redraw's own
-    // re-measure writes over this, so the view is read again where it lands.)
+    if (mi < 0) return   // a day this period does not hold: the asker puts its period on screen first
+    hiddenRowRef.current = null
+    landingRef.current = { date, lit: press || (focusSoft && focusDate === date) ? mi : null, how: 'kept', at: null, his: false }
+    /* The drawing is told where the view is ABOUT to be: a beat that ran first would find the months just drawn "nowhere near
+       the view" and throw them away; and a hidden grid draws round the day he will come back to, not on toward the month he
+       left (on Safari's engine a period picked on Approvals held the page for half a minute). */
     liveVisRef.current = { lo: mi, hi: mi }
     viewMonthRef.current = mi
-    if (win && (mi < win.lo || mi > win.hi)) {
-      // Not drawn yet. Draw a window around it; the anchor layout effect
-      // scrolls to the cell in the same commit those columns appear.
-      pendingJumpRef.current = date
+    land()
+  }
+  /* THE ONE PLACE THAT PUTS THE GRID ON A DAY: the landing made, or made again (landAgain). Everything that goes by where the
+     grid stands is read right after its scroll, never left to the scroll's event ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26). */
+  const land = () => {
+    const l = landingRef.current, wrap = wrapRef.current
+    /* ASKED WHILE THE GRID IS HIDDEN ([LW-APPR-PERIOD-LANDING], 28 Oct 26): every box measures 0, so it stays kept, and is made
+       the moment the grid shows ("SHOWN AGAIN" below) */
+    if (!l || !wrap || wrap.getBoundingClientRect().width === 0) return
+    const win = colWinRef.current, mi = monthIndexOf(l.date)
+    if (mi >= 0 && win && (mi < win.lo || mi > win.hi)) {
+      // Not drawn yet: a window is drawn round it, and the commit that draws it lands it (landAgain).
+      l.how = 'coming'
       anchorRef.current = null
+      if (l.lit !== null) paintInView(months[l.lit]!.label)
       setColWin(windowAround(months.length, mi))
       return
     }
-    const cell = headCell(date)
-    if (!cell) return
-    // Mark this as a jump so the anchor correction below re-centres it even on
-    // touch (see jumpAtRef): a jump can cross many month boundaries at once,
-    // hiding rows and shrinking columns enough to leave the target far off the
-    // frozen edge if the re-centre is skipped.
-    jumpAtRef.current = Date.now()
-    // Measured from where the grid is now (a delta, not an absolute), so this is
-    // correct wherever the grid happens to be scrolled already.
-    landOnEdge(wrap, cell)
-    landedRef.current = true
+    const cell = mi < 0 ? null : headCell(l.date)
+    if (!cell) { landingRef.current = null; return }
+    if (l.how !== 'here') { jumpAtRef.current = Date.now(); heldRef.current = false }   // (his tap asked for it)
+    // (measured from where the grid is now, so right wherever it happens to be scrolled)
+    l.at = landOnEdge(wrap, cell)
+    l.how = 'here'
+    /* …and there this redraw is now held to have begun: a second look in the same commit finds the grid on its own write */
+    beganRef.current = l.at
+    readPlace()
     /* AN ANCHOR TAKEN BEFORE THE JUMP NEVER UNDOES IT (chat 112, 19 Nov 26 — one month-button run in 140 left the grid on
        September after MAR was pressed): the row window notes the first day in view at rest (measureWindow) and its redraw
-       commits a task later; a press in between landed March, then that redraw put the noted September day back on the edge.
-       The note waiting for that redraw is now the jumped day, taken where the jump left it. */
+       commits a task later. The note waiting for that redraw is now the jumped day, taken where the jump left it. */
     if (anchorRef.current) anchorRef.current = anchorNow(wrap)
   }
-  /* the on-screen listener is wired once; it reaches this render's jumpTo through the ref */
-  const jumpToRef = useRef(jumpTo)
-  useLayoutEffect(() => { jumpToRef.current = jumpTo })
+  /* A LANDING THAT STANDS IS MADE AGAIN WHENEVER THE GRID MEASURES ITS DAYS AGAIN (29 Dec 26), for that is exactly when
+     something may have moved them: its rows or months redrawn, a bid that widens a day, a group folded, Manning, Rearrange, a
+     zoom, the window's size, a row of figures redrawn by itself. Made again only after a change of rows or months, it stood
+     short of the year's end after a fold, and weeks short in a narrower window.
+     `began` — where the grid stood as this redraw began; null where the grid itself redrew nothing, and its place is read as it
+     is. Moved since by anyone but the grid, it is his. A hidden grid stands nowhere: nothing is judged; nor is anything while a
+     finger is down (`heldRef`), and nothing is written under it: the landing is made again when it is given back. */
+  const landAgain = (began: number | null) => {
+    const l = landingRef.current, wrap = wrapRef.current
+    if (!l || !wrap || l.his || l.how === 'kept' || wrap.getBoundingClientRect().width === 0) return
+    if (l.how === 'here' && heldRef.current) return
+    if (l.how === 'here' && !standsAt(began ?? wrap.scrollLeft)) nowHis()
+    else land()
+  }
+  /* WHAT GOES BY WHERE THE GRID STANDS, read in one place: the lit month, the year, the months in view, and whether the
+     phone's copy of the names takes the taps. After every scroll event, after every landing or anchor of the grid's own, and
+     when the grid is shown again or the copy is drawn afresh: no scroll event need come with any of those. */
+  const readPlace = () => { paintBand(); measureStrip() }
+  // The frozen-column overlay sits ON TOP of the real columns. At rest
+  // (scrollLeft 0) it must let a tap fall THROUGH to the real cell beneath —
+  // that cell still carries the handler, the testid and the focus seat — so
+  // it is `pointer-events: none` until the year has actually scrolled the
+  // real cell away, at which point the overlay is the only copy left to tap
+  // and must catch it. Written straight onto the node's inline style (never
+  // React state — a setState here would re-render the whole ~25k-node grid
+  // on every scroll, the very cost this overlay exists to remove). It has to
+  // be the INLINE style, not a toggled class: React owns `.mx-outer`'s
+  // className and would wipe an imperatively-added class on its next render,
+  // but it never sets `pointer-events`, so this property is left alone.
+  const paintBand = () => { if (bandRef.current) bandRef.current.style.pointerEvents = (wrapRef.current?.scrollLeft ?? 0) > 0 ? 'auto' : 'none' }
+  /* the on-screen listener and the pinch are wired once; they reach this render's own through the ref */
+  const placeRef = useRef({ land, landAgain, measureWindow: () => {}, readPlace })
+  useLayoutEffect(() => { placeRef.current = { land, landAgain, measureWindow, readPlace } })
 
   // Which month the grid is showing, so the strip says where you ARE and not
   // only where you can go. Held as state rather than derived during render
@@ -1307,34 +1331,61 @@ export function Matrix() {
   // reflows within a fraction of a second, and a later flick can never be
   // mistaken for the jump once the window has passed.
   const jumpAtRef = useRef(0)
-  // WHERE THE FIRST DAY STANDS IS A JUMP'S LANDING (fix read 3 — both readers): set by a jump's landOnEdge, cleared by
-  // the person's own scroll, so the re-anchor's edge rule (reanchor.ts) puts back on the frozen edge only a day a jump
-  // put there, never one his own scroll left near it.
-  //   ONLY HIS SCROLL, NEVER ANY PRESS (fix read 4's claim 5, 19 Nov 26): every pointer press and key on the page cleared
-  // it, so a click on a day cell — or Escape closing the window it opened — while the desktop's fill still ran handed the
-  // later redraws back to the old rule, and the jumped day slid under the frozen columns half a pixel a beat
-  // ([LW-MONTHJUMP-SUBPIXEL]). Now: a scroll event that leaves where the grid's own last write put it (`ownLeftRef`,
-  // onWrapScroll — wheels, the scroll bars, arrow keys, Tab bringing a cell into view, a drag at the edge all arrive
-  // there); and, before that event can come, a sideways wheel over the grid and a press on its own scroll bar, so a
-  // redraw in between never puts the day back over his scroll. A phone keeps clearing it at any touch, as it did.
-  const landedRef = useRef(false)
-  const ownLeftRef = useRef<number | null>(null)
+  // WHAT ENDS A LANDING: ONLY HIS OWN MOVE OF THE GRID, NEVER ANY PRESS (fix read 4's claim 5, 19 Nov 26: a click on a day cell,
+  // or Escape, while the desktop's fill still ran ended it, and the jumped day slid under the frozen columns half a pixel a
+  // beat — [LW-MONTHJUMP-SUBPIXEL]). A scroll that leaves where the grid's own last write put it is his (onWrapScroll: wheels,
+  // the scroll bars, arrow keys, Tab bringing a cell into view, a drag at the edge all arrive there). Before that event can
+  // come: a sideways wheel over the grid, a press on its own scroll bar, and a finger that goes sideways.
+  //   A FINGER (29 Dec 26). Nothing is written sideways while one is down or while anything coasts from it: FEB pressed and a
+  // finger put down a tenth of a second later, the redraw that took a row away wrote the scroll under it, and on his iPhone a
+  // write in the coast after a flick stops the coast. So a touch also ends the jump's own time (jumpAtRef), and holds a
+  // landing (`heldRef`) until it is known for what it was:
+  //   · gone sideways past a tap's own wobble, a second finger, or taken over by the browser (its lift is then never heard):
+  //     the grid is his. Judged by the finger, not only the grid's place: a phone starts a scroll before the page hears of it;
+  //   · a tap: nothing can coast, and the landing is given back as the finger lifts, before the tap's own click;
+  //   · the page moved up or down: given back once no scroll has been heard for COAST_MS, longer than a coast's own lulls.
   useEffect(() => {
     const opts = { capture: true, passive: true } as const
-    const touch = () => { landedRef.current = false }
+    const WOBBLE = 6, COAST_MS = 400
+    let from = { x: 0, y: 0 }, moved = false, rest: number | undefined
+    const giveBack = () => { heldRef.current = false; placeRef.current.landAgain(null) }
+    const wait = () => { window.clearTimeout(rest); rest = window.setTimeout(giveBack, COAST_MS) }
+    const touch = (e: globalThis.TouchEvent) => {
+      window.clearTimeout(rest); rest = undefined
+      heldRef.current = true; jumpAtRef.current = 0
+      if (e.touches.length > 1) nowHis()
+      from = { x: e.touches[0]?.clientX ?? 0, y: e.touches[0]?.clientY ?? 0 }; moved = false
+    }
+    const touchMove = (e: globalThis.TouchEvent) => {
+      const t = e.touches[0]
+      if (t && Math.abs(t.clientX - from.x) > WOBBLE) nowHis()
+      if (t && Math.abs(t.clientY - from.y) > WOBBLE) moved = true
+    }
+    const scrolled = () => { if (!heldRef.current) return; moved = true; if (rest !== undefined) wait() }
+    const lift = (e: globalThis.TouchEvent) => { if (e.touches.length) return; if (moved) wait(); else giveBack() }
+    const taken = () => { nowHis(); giveBack() }
     const wheel = (e: WheelEvent) => {
       const wrap = wrapRef.current
       /* a SIDEWAYS wheel only: a trackpad's downward swipe carries a little sideways noise, scrolls the page and not the
          grid, and must not end the landing (the fresh Opus read's F1) — any real move of the grid still ends it in
          onWrapScroll */
-      if (wrap && e.target instanceof Node && wrap.contains(e.target) && (Math.abs(e.deltaX) > Math.abs(e.deltaY) || (e.shiftKey && e.deltaY !== 0))) landedRef.current = false
+      if (wrap && e.target instanceof Node && wrap.contains(e.target) && (Math.abs(e.deltaX) > Math.abs(e.deltaY) || (e.shiftKey && e.deltaY !== 0))) nowHis()
     }
-    const press = (e: PointerEvent) => { if (e.target === wrapRef.current) landedRef.current = false }
+    const press = (e: PointerEvent) => { if (e.target === wrapRef.current) nowHis() }
     document.addEventListener('touchstart', touch, opts)
+    document.addEventListener('touchmove', touchMove, opts)
+    document.addEventListener('touchend', lift, opts)
+    document.addEventListener('touchcancel', taken, opts)
+    document.addEventListener('scroll', scrolled, opts)
     document.addEventListener('wheel', wheel, opts)
     document.addEventListener('pointerdown', press, opts)
     return () => {
+      window.clearTimeout(rest)
       document.removeEventListener('touchstart', touch, opts)
+      document.removeEventListener('touchmove', touchMove, opts)
+      document.removeEventListener('touchend', lift, opts)
+      document.removeEventListener('touchcancel', taken, opts)
+      document.removeEventListener('scroll', scrolled, opts)
       document.removeEventListener('wheel', wheel, opts)
       document.removeEventListener('pointerdown', press, opts)
     }
@@ -1405,7 +1456,11 @@ export function Matrix() {
       apply: z => {
         const v = roundZoom(z); zoomRef.current = v
         pinchAtRef.current = jumpAtRef.current = Date.now()   // the lift's scroll is a jump (onWrapScroll)
+        nowHis()   // the day under his fingers is the place now
         flushSync(() => setZoom(v))
+        /* the zoom's commit read the view before the pinch puts his day back under his fingers, which it does in this same
+           event: read again once that is done, before any beat of the drawing can throw his months away (29 Dec 26) */
+        queueMicrotask(() => placeRef.current.readPlace())
       },
       canStart: () => isLwOnScreen() && outer.isConnected && !fullPage(),
       blockTwo: () => isLwOnScreen(),
@@ -2547,10 +2602,14 @@ export function Matrix() {
     // Our own follow-write (syncHbar) echoes back as a scroll event — ignore it.
     if (hbarWantRef.current != null && Math.abs(h.scrollLeft - hbarWantRef.current) <= 1) { hbarWantRef.current = null; return }
     hbarWantRef.current = null
-    hbarUserTsRef.current = Date.now()
-    landedRef.current = false   // his drag of the grid's own scroll bar leaves a jump's landing (fix read 4's claim 5)
     const hMax = h.scrollWidth - h.clientWidth
     const wMax = wrap.scrollWidth - wrap.clientWidth
+    /* …and so is a bar that stands where the grid does, or at its end as the grid is: the browser brings the bar in by itself
+       when the year gets shorter. Read as his drag it ended December's landing, and DEC lost its light (29 Dec 26, on a page
+       slowed twenty times). His drag leaves the grid behind. */
+    if (Math.abs(h.scrollLeft - Math.min(hMax, wrap.scrollLeft)) <= 1 || (h.scrollLeft >= hMax - 1 && wrap.scrollLeft >= wMax - 1)) return
+    hbarUserTsRef.current = Date.now()
+    nowHis()   // his drag of the grid's own scroll bar
     wrap.scrollLeft = hMax > 0 ? Math.round((h.scrollLeft / hMax) * wMax) : 0
   }
   // Only write state when the bar's presence or dimensions actually change:
@@ -2748,6 +2807,27 @@ export function Matrix() {
   // where its cost is invisible, and its anchor correction works in viewport
   // coordinates that would have to be converted in lockstep with it.
   const stripGeoRef = useRef<{ spans: { label: string; left: number; right: number }[]; frozen: number; client: number } | null>(null)
+  /* THE ROWS OF THE MONTHS A PERIOD OPENS ON, DRAWN WITH ITS FIRST REDRAW (29 Dec 26 — the speed of opening). The rows are those
+     of the months in view, and those are measured only once the grid is laid out and landed: a period was drawn with the rows
+     noted before (everyone, at first; the last period's months, at a pick), landed, measured, and drawn whole a second time,
+     all before the first sight of it: a second more on a desktop. The day it opens on is known before (`openDay`), so its
+     months are said first (reanchor.ts landingWindow), from the last measured width of a day and of the names, else from a
+     plain guess. The measure after the landing has the last word: a wrong guess costs a redraw, never a wrong row.
+     Once a period, and only where there is a layout (jsdom has none: every unit suite keeps its full roster).
+     `stands` — no measure made since: a grid off screen is not measured over them (measureWindow). */
+  const saidRef = useRef({ period: '', stands: false })
+  if (saidRef.current.period !== period.id) {
+    // eslint-disable-next-line react-doctor/no-ref-current-in-render -- written during render on purpose: once a period, before the rows of its first redraw are picked, as the months drawn for it are set during render above (windowPeriod)
+    saidRef.current = { period: period.id, stands: hasLayout() }
+    if (saidRef.current.stands) {
+      const a = avgDayWRef.current, g = stripGeoRef.current
+      const wide = g?.client || document.documentElement.getBoundingClientRect().width
+      const day = (a ? a.avg / a.zoom : 25) * zoom
+      const names = g?.frozen ?? a?.frozen ?? (wide <= 700 ? 100 : 240)
+      // eslint-disable-next-line react-doctor/no-ref-current-in-render -- written during render on purpose: the rows of this very render read it, and it is the note the measure itself writes (measureWindow)
+      visWinRef.current = landingWindow(openDay, period.start, period.end, Math.ceil((wide - names) / day))
+    }
+  }
 
   const measureStripGeo = () => {
     const wrap = wrapRef.current
@@ -2896,6 +2976,9 @@ export function Matrix() {
   const measureStrip = () => {
     const wrap = wrapRef.current
     if (!wrap) return
+    const l = landingRef.current
+    /* a landing on its way: the grid does not stand anywhere yet, and its months are already named (jumpTo) */
+    if (l?.how === 'coming') return
     // SELF-HEALING. The cache is normally filled by the layout effects below,
     // but those run at mount, and a grid that has no layout yet at that moment
     // (webfonts still loading, the tab opened in the background) would leave
@@ -2908,14 +2991,12 @@ export function Matrix() {
     const sl = wrap.scrollLeft
     const vl = sl + g.frozen, vr = sl + g.client
     let lit = monthInView(g.spans, vl, vr)
-    if (landedRef.current && stepMonthRef.current !== null) lit = g.spans[stepMonthRef.current]?.label ?? lit
-    const pi = pressedRef.current
-    if (pi !== null) {
-      const sp = g.spans[pi], end = g.spans[g.spans.length - 1]
+    if (l && l.lit !== null) {
+      const sp = g.spans[l.lit], end = g.spans[g.spans.length - 1]
       const day = sp ? (sp.right - sp.left) / 28 : 0
-      const landed = !!sp && !!end && sp.right > vl && (Math.abs(sp.left - vl) <= day * 1.5 || (sp.left >= vl && vr >= end.right - 1))
-      if (landed) lit = sp!.label
-      else if (Date.now() - pressedAtRef.current > 1000) pressedRef.current = null
+      const sits = !!sp && !!end && sp.right > vl && (!l.his || Math.abs(sp.left - vl) <= day * 1.5 || (sp.left >= vl && vr >= end.right - 1))
+      if (sits) lit = sp!.label
+      else l.lit = null
     }
     paintInView(lit)
     // The year in the corner: the month holding the first date in view — the first span showing more than a sliver
@@ -2927,7 +3008,11 @@ export function Matrix() {
     // what the fill engine's rolling target follows, and where the grid shrinks
     // to around when the tab is left. Same twelve numbers, no extra read.
     const vis = visibleSpan(g.spans, sl + g.frozen, sl + g.client)
-    if (vis) {
+    /* ONLY OF A GRID ON SCREEN (29 Dec 26 — the speed of opening). The grid made ahead of its first visit is laid out though
+       nobody sees it, its scroll at the year's start: read there, the months in view were January's, the drawing went to them,
+       and the first visit drew the month the period opens on again before anything showed. Off screen the note keeps what was
+       last said to it: that month, the day of a landing kept for his return (jumpTo), or the months he left. */
+    if (vis && onScreenRef.current) {
       liveVisRef.current = { lo: vis.visLo, hi: vis.visHi }
       viewMonthRef.current = vis.visLo
     }
@@ -2957,19 +3042,15 @@ export function Matrix() {
       const mid = (lo + hi) >> 1
       if (at(mid) >= viewL - 1) { best = mid; hi = mid - 1 } else lo = mid + 1
     }
-    // `edge`: the day sits ON the frozen edge (within a pixel either way) — a landed jump, put back there exactly
-    // (landOnEdge, [LW-MONTHJUMP-SUBPIXEL]); any other first day is held where it was, as before.
-    // `sl`: where the grid stood when the note was taken, so a scroll before its redraw is known for his (reanchorPlan).
-    // `edge` within one screen dot, never under a pixel: zoomed out below 100% a dot is wider than a pixel, and a landing
-    // up to a dot clear is still a landing (the fresh Opus read's F2, chat 112).
-    const left = at(best)
-    const sl = wrap.scrollLeft
-    const end = landedRef.current && stepMonthRef.current !== null && !leftTheLanding(sl, ownLeftRef.current)
-      && sl >= wrap.scrollWidth - wrap.clientWidth - 1
-    return { date: drawnDates[best]!, left, edge: Math.abs(left - viewL) < Math.max(1, 1 / (window.devicePixelRatio || 1)) + 0.01, sl, end }
+    // `sl`: where the grid stood when the note was taken, so a scroll before its redraw is known for his (reanchorShift).
+    return { date: drawnDates[best]!, left: at(best), sl: wrap.scrollLeft }
   }
 
   const measureWindow = () => {
+    if (landingRef.current && landingRef.current.how !== 'here') return   // read where it lands, never where the grid stood before
+    /* …nor off screen over the rows said ahead (`saidRef`): the grid made ahead of its first visit has its scroll at the year's
+       start, and would take January's rows for a period that opens on December */
+    if (saidRef.current.stands && !onScreenRef.current) return
     const m = readSpans()
     if (!m) return
     const { wrap, spans, end, viewL, viewR } = m
@@ -2984,6 +3065,7 @@ export function Matrix() {
       if (vis.length) {
         const win = `${vis[0]!.key}|${vis[vis.length - 1]!.key}`
         visWinRef.current = win   // the true months, whether or not the rows change (W5-F2)
+        saidRef.current.stands = false   // measured: the rows said ahead have had their check
         const sig = people.filter(p => rowInWindow(p, win, liveRef.current.rowSpans)).map(p => p.id).join(',')
         if (sig !== visSigRef.current) {
           // Capture where the FIRST VISIBLE DAY column sits NOW; the layout
@@ -3026,42 +3108,32 @@ export function Matrix() {
        a place of 0 is asked about, so a scroll under his finger costs no box read. */
     if (wrapRef.current?.scrollLeft === 0 && wrapRef.current.getBoundingClientRect().width === 0) return
     const now = Date.now()
-    /* the person's scroll leaves a jump's landing (the "landed" mark above — fix read 4's claim 5): a scroll the grid's
-       own write raised stands where that write left it */
-    if (landedRef.current && wrapRef.current && leftTheLanding(wrapRef.current.scrollLeft, ownLeftRef.current)) landedRef.current = false
-    /* THE PINCH'S OWN SCROLL IS NOT A FLING ([LW-PHONE-PINCH-ZOOM], the walk of 23 Oct 26): at the lift the pinch scrolls
-       the year — often thousands of pixels, the zoom having moved every column — to put the day under the fingers back
-       under them. Counted as a scroll in motion, it let the fill draw the month left of the view "mid-fling" over a
-       width guessed for the new zoom, and the year slid 1,600 px sideways a beat after the lift. Treated as a jump
-       (jumpAtRef, set with it), the months drawn after it are anchored at rest like a month button's. */
-    if (now - pinchAtRef.current < PINCH_SCROLL_MS) {
-      /* ONE event only (the fresh code read, F3): the lift's scroll is written in one task, so it arrives as one; a finger
-         left down after the other lifted may scroll on at once, and that scroll is a real one */
+    const sl = wrapRef.current?.scrollLeft ?? 0
+    /* the grid's own landing heard, or the browser bringing it in to a shorter year; any other scroll is his (nowHis) */
+    const own = standsAt(sl)
+    if (own) landingRef.current!.at = sl
+    else nowHis()
+    /* NEITHER THE LANDING'S SCROLL NOR A PINCH'S IS A SCROLL IN MOTION: its speed is nil, and the drawing keeps its resting
+       beat. (Its rest, when the rows of the months in view are read, is still timed below.)
+         · THE LANDING'S (29 Dec 26 — the speed of opening): counted as motion it had the drawing take its beats 16 ms apart, and
+       the desktop drew its whole year back to back before the first sight of the grid.
+         · THE PINCH'S ([LW-PHONE-PINCH-ZOOM], the walk of 23 Oct 26): at the lift the pinch scrolls the year, often thousands of
+       pixels, to put the day under the fingers back under them. Counted as motion it let the fill draw the month left of the
+       view over a width guessed for the new zoom, and the year slid 1,600 px a beat later. ONE event only (the fresh code
+       read, F3): it is written in one task and arrives as one; a finger still down may scroll on at once, and that is his. */
+    const sp = scrollSpeedRef.current
+    if (own || now - pinchAtRef.current < PINCH_SCROLL_MS) {
       pinchAtRef.current = 0
-      const sp = scrollSpeedRef.current
-      sp.v = 0; sp.t = now; sp.sl = wrapRef.current?.scrollLeft ?? 0
+      sp.v = 0
     } else {
-      const sp = scrollSpeedRef.current, sl = wrapRef.current?.scrollLeft ?? 0
       const dt = now - sp.t
       const inst = dt > 0 && dt < 200 ? Math.abs(sl - sp.sl) / dt : 0
       sp.v = dt >= 200 ? inst : sp.v * 0.5 + inst * 0.5
-      sp.t = now; sp.sl = sl
       lastScrollTsRef.current = now
     }
-    // The frozen-column overlay sits ON TOP of the real columns. At rest
-    // (scrollLeft 0) it must let a tap fall THROUGH to the real cell beneath —
-    // that cell still carries the handler, the testid and the focus seat — so
-    // it is `pointer-events: none` until the year has actually scrolled the
-    // real cell away, at which point the overlay is the only copy left to tap
-    // and must catch it. Written straight onto the node's inline style (never
-    // React state — a setState here would re-render the whole ~25k-node grid
-    // on every scroll, the very cost this overlay exists to remove). It has to
-    // be the INLINE style, not a toggled class: React owns `.mx-outer`'s
-    // className and would wipe an imperatively-added class on its next render,
-    // but it never sets `pointer-events`, so this property is left alone.
-    if (bandRef.current) bandRef.current.style.pointerEvents = (wrapRef.current?.scrollLeft ?? 0) > 0 ? 'auto' : 'none'
+    sp.t = now; sp.sl = sl
     showMonthLines()
-    measureStrip()
+    readPlace()
     // Draw WHILE MOVING (owner, 5 Sep 26): the view's months just moved
     // (measureStrip updated them), so wake the fill engine now — it draws the
     // next month in place if the drawn edge is within the runway, or parks again
@@ -3093,23 +3165,6 @@ export function Matrix() {
     if (hbarCatchUpRef.current) clearTimeout(hbarCatchUpRef.current)
     stopPump()
   }, [])
-
-  // The WINDOW half measured when the war changes (that rebuilds every column)
-  // and when a month draw lands (the view may now sit over real columns where
-  // it sat over a placeholder). A draw can land WHILE THE GRID IS STILL MOVING
-  // (the in-motion fill kicked from every scroll event), and this must never
-  // reflow the row set under a moving finger or write scrollLeft into a fling
-  // — so while the rest debounce is pending the run is skipped: the rest
-  // handler measures the window once the scroll settles, and a draw it kicks
-  // lands at rest and runs here (bug-hunt fix, 6 Sep 26). The strip half is
-  // NOT repeated: the layout effect below (same deps, plus zoom / visWindow)
-  // has already measured it in this very commit, and doing it twice cost a
-  // second set of header lookups and rect reads on every first open (3 Sep 26).
-  useEffect(() => {
-    if (idleRef.current) return
-    measureWindow()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [period.id, drawnDates.length])
 
   // How many months the drawn window holds while the tab is HIDDEN (a pre-warm
   // mount, or after the tab is left) — small, so the browser re-styles a few
@@ -3188,7 +3243,11 @@ export function Matrix() {
       // (or the rest of the year) outward from there. No anchor: everything
       // left of the view keeps its width (drawn months become placeholders of
       // the same measured width), so the view's left edge holds still.
-      if (onScreenRef.current && (v.lo > win.hi + 1 || v.hi < win.lo - 1)) {
+      // Off screen too, where a landing waits (kept for his return, or its month coming): its months are what he will come
+      // back to. NEVER off screen without one: nobody looks at a grid made ahead of its first visit, and it keeps the month
+      // the period opens on (measureStrip).
+      const waits = landingRef.current && landingRef.current.how !== 'here'
+      if ((onScreenRef.current || waits) && (v.lo > win.hi + 1 || v.hi < win.lo - 1)) {
         anchorRef.current = null
         colShiftRef.current = false
         setColWin(clampWin({ lo: v.lo, hi: v.hi }, months.length))
@@ -3205,11 +3264,8 @@ export function Matrix() {
       }
       const next = stepToward(win, months.length, tLo, tHi)
       if (next.lo === win.lo && next.hi === win.hi) return    // parked — kickFillRef resumes
-      // A step's own scroll is not a fling. An estimated month drawn on its left
-      // must keep the landing, even if the browser temporarily shortens the table.
-      const holdingStep = landedRef.current && stepMonthRef.current !== null && wrapRef.current
-        && !leftTheLanding(wrapRef.current.scrollLeft, ownLeftRef.current)
-      const inMotion = !holdingStep && moving()
+      // A landing's own scroll is not a fling.
+      const inMotion = !(wrapRef.current && standsAt(wrapRef.current.scrollLeft)) && moving()
       // `widthExact`, not "measured once": a month measured while other rows
       // showed is not the width it will draw at now ([LW-MONTHJUMP-PHONE]).
       const sl = wrapRef.current?.scrollLeft ?? 1
@@ -3281,15 +3337,21 @@ export function Matrix() {
          with the months on screen. */
       if (on) {
         if (!prev) {
-          remeasureRef.current()
-          /* …and a jump asked while it was hidden lands now ([LW-APPR-PERIOD-LANDING]) */
-          const d = hiddenJumpRef.current
-          const row = hiddenRowRef.current
-          hiddenJumpRef.current = null
+          const l = landingRef.current, asked = l?.how === 'kept', row = hiddenRowRef.current
           hiddenRowRef.current = null
-          if (d) jumpToRef.current(d)
+          /* a landing that stood is made afresh, whatever was drawn meanwhile: where a grid stood while hidden says nothing */
+          if (l?.how === 'here' && !l.his) l.how = 'kept'
+          remeasureRef.current()
+          /* …and one asked while it was hidden is made now ([LW-APPR-PERIOD-LANDING]) */
+          if (l && !l.his) placeRef.current.land()
+          else placeRef.current.readPlace()
           /* …with the man's row it was asked with (D672), after the jump, which ends any older look */
-          if (d && row) bringRowIntoView(row, d)
+          if (l && asked && row) bringRowIntoView(row, l.date)
+          /* THE MEN OF THE MONTHS IT STANDS ON are read by the size event the page sends as it shows the grid (LeaveWarPage;
+             `again` below): left within a moment of a month pressed, the grid never came to rest there, and stood with the month
+             before's rows until a touch. Not at a period's first showing (`saidRef`), whose day the page asks for a moment later;
+             should none be asked for after all, a task later. */
+          if (saidRef.current.stands && !l) window.setTimeout(() => { if (saidRef.current.stands && onScreenRef.current) placeRef.current.measureWindow() }, 0)
           kickFillRef.current()
         }
         return
@@ -3343,7 +3405,6 @@ export function Matrix() {
       if (avgDayWRef.current?.key !== k0) measureStripGeo()
       measureStrip(); measureHbar(); syncHbar()
     }
-    remeasureRef.current = remeasure
     remeasure()
     // A left month drawn mid-fling over an estimate (padErrRef): how far it pushed the month that was the window's left
     // edge is taken off the left placeholder, and the strip re-read — all before this frame paints, so no column on
@@ -3355,12 +3416,25 @@ export function Matrix() {
       const d = span.left - ab.left
       if (Math.abs(d) > 0.5) { padErrRef.current += d / zoom; remeasure() }
     }
-    window.addEventListener('resize', remeasure)
+    // The days measured again, a landing that stands is made again on its day (landAgain), before this frame paints: here for
+    // every redraw that can move a day, and by `again` where the grid itself redraws nothing (the window's size, a row of
+    // figures redrawn by itself).
+    landAgain(beganRef.current)
+    //   …AND THE MEN OF THE MONTHS THEN IN VIEW are read, as at any scroll's rest: a window made wider shows a month more, and a
+    // man who came in it had no row until the next scroll. Not before a period's first landing (`saidRef`: the page asks for its
+    // day a moment later, and these are read there), nor while the grid scrolls (its rest reads them).
+    const again = () => {
+      remeasure(); landAgain(null)
+      if (!idleRef.current && !(saidRef.current.stands && !landingRef.current)) measureWindow()
+    }
+    remeasureRef.current = again
+    window.addEventListener('resize', again)
     return () => {
-      // Child layout effects run first. Never measure the new columns with the
-      // previous period's months. The next layout effect measures them above.
+      // Child layout effects run first. Never measure the new columns, nor land, with the
+      // previous period's months (a landing in December then had the next period's December
+      // drawn first). The next layout effect measures them above.
       remeasureRef.current = () => {}
-      window.removeEventListener('resize', remeasure)
+      window.removeEventListener('resize', again)
     }
     // The window's EDGES are deps, not only the drawn-day count: two windows a
     // month apart can hold the same number of days (Mar+Apr and May+Jun both
@@ -3375,90 +3449,50 @@ export function Matrix() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom, visWindow, period.id, drawnDates.length, colWin?.lo, colWin?.hi, arranging, widthGen])
 
-  // Put the anchored column back after a row-set repaint (see anchorRef).
-  // Layout effect, not effect: the correction must land in the same frame as
-  // the narrowed columns or the reader sees the grid jump and snap back. The
-  // scroll it makes re-fires the strip/window measure; the signature compare
-  // then finds the same row set and stops — no loop.
+  // A GRID THAT IS HIS KEEPS HIS FIRST DAY where it was when its rows change or a month is drawn left of it (see anchorRef).
+  // Layout effect: the correction must land in the same frame as the narrowed columns, or he sees the grid jump and snap back.
+  // The scroll it makes re-fires the strip/window measure; the signature compare then finds the same row set and stops.
   //
-  // BUT NOT DURING A FINGER FLICK (owner, 30 Aug 26 — "the nudge restarts every
-  // time I scroll horizontally"; his own diagnosis, confirmed). When a person
-  // posts out and their roster row disappears crossing into a new month, that
-  // row's leave content was widening some day columns, so they shrink and this
-  // WRITES `wrap.scrollLeft` to keep the same column in place. On iOS (all
-  // iPhone browsers are WebKit) ANY programmatic scrollLeft write kills the
-  // inertial fling stone dead — even one meant for "scroll rest", because the
-  // coalesced coast leaves a lull the 120ms idle mistakes for a stop. So on a
-  // coarse pointer, when the reflow was triggered by a FLICK, we skip the
-  // re-centre and let the coast run: the row still hides (the feature and the
-  // manning counts are unchanged — only the visual re-centre is dropped), and
-  // the worst case is a small one-time shift as a post-out boundary passes,
-  // far better than the scroll dying on every flick.
-  //
-  // A programmatic JUMP is the exception (jumpAtRef): it has no fling to
-  // protect and MUST re-centre, or a month button that crosses several post-out
-  // boundaries lands its target well off the frozen edge. The two are
-  // indistinguishable here — both arrive at scroll-rest — so jumpTo timestamps
-  // itself and we treat a reflow inside that short window as a jump. A
-  // mouse/trackpad (fine pointer, no touch inertia to protect) always
-  // re-centres, so desktop is unchanged.
+  // BUT NOT DURING A FINGER FLICK (owner, 30 Aug 26 — "the nudge restarts every time I scroll horizontally"). On iOS ANY
+  // written scrollLeft stops a fling dead, even one meant for "scroll rest": the coast leaves a lull the 120ms idle mistakes for
+  // a stop. So on a touch screen a redraw a FLICK brought writes nothing: the row still hides, and the worst case is a small
+  // one-time shift as a post-out boundary passes. A redraw soon after a JUMP or a pinch has no fling to
+  // protect and is corrected (jumpAtRef); nor has a month drawn on the left at rest (colShiftRef). A mouse or trackpad always is.
   useLayoutEffect(() => {
-    // A month-strip jump that had to draw its month first lands here, in the
-    // commit that drew it: the scroll the jump could not make yet.
-    const pj = pendingJumpRef.current
-    if (pj) {
-      pendingJumpRef.current = null
-      anchorRef.current = null
-      const wrap = wrapRef.current, cell = headCell(pj)
-      if (wrap && cell) {
-        jumpAtRef.current = Date.now()
-        landOnEdge(wrap, cell)
-        landedRef.current = true
-        // THE VIEW READ AGAIN WHERE THE JUMP HAS JUST LEFT IT ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26): this commit's
-        // re-measure (the layout effect above) read it before this scroll was made, so the drawing's note of the months in
-        // view named the months just left. A beat that ran before the scroll's own event, as Safari's timer can, threw the
-        // months just drawn away for those: the days went blank and came back. No scroll is written here.
-        measureStrip()
-      }
-      return
-    }
     const a = anchorRef.current
     anchorRef.current = null
     const colShift = colShiftRef.current
     colShiftRef.current = false
-    if (!a) return
-    const wrap = wrapRef.current
-    const cell = headCell(a.date)
-    if (!wrap || !cell) return
-    // At the last day the browser clamps the scroll as placeholders shrink, even
-    // during the redraw. Counting that clamp as a user's scroll subtracts it twice.
-    if (a.end && landedRef.current && (wrap.scrollLeft === a.sl || wrap.scrollWidth - wrap.clientWidth < a.sl)) {
-      wrap.scrollLeft = wrap.scrollWidth
-      ownLeftRef.current = wrap.scrollLeft
-      return
-    }
-    const coarse = coarsePointer()
-    // The window has to hold the programmatic scroll, the 120ms rest debounce
-    // and the grid's repaint; 1200ms is comfortably clear of all three and
-    // still far shorter than the gap before a deliberate follow-up flick.
+    const wrap = wrapRef.current, l = landingRef.current, cell = a && headCell(a.date)
+    /* (a hidden grid stands nowhere: its boxes all measure 0) */
+    if (!wrap || !a || !cell || wrap.getBoundingClientRect().width === 0) return
+    // One not his yet was landed by this commit's re-measure (landAgain, above: it runs for every change this one runs for).
+    if (l && !l.his) return
+    // 1200ms holds the scroll a jump writes, the 120ms rest debounce and the grid's repaint, and is far shorter than the gap
+    // before a deliberate flick.
     const fromJump = Date.now() - jumpAtRef.current < 1200
-    // A day a JUMP landed ON the frozen edge goes back on it exactly — the sub-pixel rule of landOnEdge — so the redraws
-    // after a jump never walk it under the edge half a pixel at a time ([LW-MONTHJUMP-SUBPIXEL]); a day the person's own
-    // scroll left near the edge keeps the old rule, and on a touch screen only inside the jump's window (reanchor.ts —
-    // fix read 3: a sub-pixel write in a coast's lull stops a phone's fling).
-    //   A SCROLL SINCE THE NOTE IS HIS, AND KEPT (Astra's read of chat 112's fix): the note is taken at rest and applied a
-    // task later; an arrow key, an edge step or a wheel in between moved the day too — that move ends the landing, is
-    // never the edge rule's, and only what the redraw itself moved is corrected (reanchorPlan).
-    const plan = reanchorPlan({ coarse, fromJump, colShift, edge: a.edge, landed: landedRef.current,
-      cellLeft: cell.getBoundingClientRect().left, anchorLeft: a.left, anchorSl: a.sl, nowSl: wrap.scrollLeft })
-    landedRef.current = plan.landed
-    if (plan.mode === 'skip') return
-    if (plan.mode === 'edge') { landOnEdge(wrap, cell); return }
-    if (Math.abs(plan.shift) > 1) { wrap.scrollLeft += plan.shift; ownLeftRef.current = wrap.scrollLeft }
-    // `measureStrip` is new at every render and left out on purpose: this runs only in the commit that changed the row
-    // set or the drawn months, always with that commit's own copy; listed, it would run at every render.
+    // His scroll is read as the redraw BEGAN: after it, the browser may have brought the grid in to a shorter year, which is not
+    // his, and taken off twice it slid the year back by weeks.
+    const shift = reanchorShift({ coarse: coarsePointer(), fromJump, colShift,
+      cellLeft: cell.getBoundingClientRect().left, anchorLeft: a.left, anchorSl: a.sl, nowSl: beganRef.current ?? wrap.scrollLeft })
+    if (shift) { wrap.scrollLeft += shift; readPlace() }
+    // `readPlace` is new at every render and left out on purpose: this runs only in the commit that changed the
+    // row set or the drawn months, always with that commit's own copy; listed, it would run at every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visWindow, colWin?.lo, colWin?.hi])
+  /* THE GRID MADE NARROWER OR WIDER WITH NO WORD FROM THE WINDOW: the page's own scroll bar comes and goes with the page's height
+     (the groups folded, then the clash list opened). Measured as at a change of the window's size, and only where its width is
+     not the one last measured: a height that changes costs one box read. */
+  useEffect(() => {
+    const wrap = wrapRef.current
+    if (!wrap || typeof ResizeObserver !== 'function') return
+    const ro = new ResizeObserver(() => {
+      const w = wrap.getBoundingClientRect().width, was = stripGeoRef.current?.client
+      if (w > 0 && was && Math.abs(w - was) > 0.5) remeasureRef.current()
+    })
+    ro.observe(wrap)
+    return () => ro.disconnect()
+  }, [])
   /* the row set this render drew, for the measure to compare with (visSeqRef above) — the same test the rows are drawn by */
   useLayoutEffect(() => {
     visSigRef.current = people.filter(p => rowInWindow(p, visWinRef.current, rowSpans)).map(p => p.id).join(',')
@@ -3787,7 +3821,7 @@ export function Matrix() {
   // the overlay exists), so this runs on real edits, not on frames. Layout
   // effect, so the heights land in the same frame as the rows they answer.
   useLayoutEffect(() => {
-    if (bandActive) syncBandHeights()
+    if (bandActive) { syncBandHeights(); paintBand() }   // (a copy drawn afresh starts with the stylesheet's: no taps)
   })
 
   /* The landing flash, in the SAME commit as the reorder (a dep list would run
@@ -3866,7 +3900,11 @@ export function Matrix() {
   // just remain there … instead of snapping the change to the left of the screen"): an Undo or a Redo asks with
   // `focusSoft`, and the grid then moves only when the day's column is NOT wholly on screen (ui/inview.ts) — its month
   // not drawn, the column under the frozen names, or off either edge. Every plain ask still jumps.
-  useEffect(() => {
+  //
+  // IN THE COMMIT, BEFORE THE PAINT and before anything reads the view (29 Dec 26): a period picked was drawn, its rows
+  // read where the last period's scroll had left it, and only then landed, so a man still there in January was gone from
+  // it for a quarter of a second; and a request's dates pressed on Approvals first drew the period's landing kept there.
+  useLayoutEffect(() => {
     if (!focusDate) return
     /* THE MAN'S ROW, TOO (D672 — store.ts focusDay's `row`): an Undo or a Redo names whose change it took back, and his
        row is brought into view up or down when it is out of view, as the day's column is sideways. Taken here, once,
@@ -3896,6 +3934,9 @@ export function Matrix() {
       if (wrap && cell && columnInView(cell.getBoundingClientRect(), wrap.getBoundingClientRect(), frozenWidth(wrap))) { revealRow(); return }
     }
     jumpTo(focusDate)
+    /* …with the men of the months it lands on, in the same frame: read at rest they came or went a moment later, and the days
+       moved with them. (A month button's rows still wait for rest: that press is answered by the scroll alone.) */
+    measureWindow()
     revealRow()
     /* …AND OPENED FOR ONE PERSON, where the ask said so — the clash note's tap (D827; state/store.ts takeFocusOpen).
        The very call a tap on his cell makes (`rowApi.setOpen`), so the sheet that opens — the bid's, the day's list,
@@ -3906,6 +3947,23 @@ export function Matrix() {
     if (p) rowApi.current.setOpen({ id: p.id, callsign: p.callsign, date: focusDate })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusSeq, focusDate])
+
+  // The ROW WINDOW measured when the war changes (that rebuilds every column) and when a month draw lands (the view may
+  // now sit over real columns where it sat over a placeholder): AFTER the ask above, so where the grid lands, and in the
+  // same commit, so no frame stands with the months it left. A draw can land WHILE THE GRID IS STILL MOVING
+  // (the in-motion fill kicked from every scroll event), and this must never
+  // reflow the row set under a moving finger or write scrollLeft into a fling
+  // — so while the rest debounce is pending the run is skipped: the rest
+  // handler measures the window once the scroll settles, and a draw it kicks
+  // lands at rest and runs here (bug-hunt fix, 6 Sep 26). The strip half is
+  // NOT repeated: the layout effect above (same deps, plus zoom / visWindow)
+  // has already measured it in this very commit, and doing it twice cost a
+  // second set of header lookups and rect reads on every first open (3 Sep 26).
+  useLayoutEffect(() => {
+    if (idleRef.current) return
+    measureWindow()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [period.id, drawnDates.length, colWin?.lo, colWin?.hi])
 
   // Every "may this be bid on" question goes through the store's `canBidOn` — the day open in the period holding it,
   // a member's today, his own row (D1177, D1211) — the same one body every write asks.
@@ -4253,7 +4311,7 @@ export function Matrix() {
                           data-testid={`month-${m.label.replace(' ', '-')}`}
                           aria-current={m.label === inViewRef.current ? 'true' : undefined}
                           title={`Jump to ${m.label}`}
-                          onClick={() => { jumpTo(m.first); pressedRef.current = months.indexOf(m); pressedAtRef.current = Date.now(); measureStrip() }}
+                          onClick={() => jumpTo(m.first, true)}
                         >
                           {/* A period across two years writes "JAN 29"; on a phone the year stands under the month
                               ([LW-MONTHSTRIP-TWO-YEARS]: side by side, twelve of them ran past the screen's right edge) */}

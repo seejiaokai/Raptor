@@ -113,7 +113,8 @@ function schedDayOf(entry: UndoEntry): number | null {
 /* Keep the date and person together. A block may cover several men's inputs, and the first man's leave
    need not be the one with the earliest changed day (D670, D672). */
 type WarLanding = { date: string; person: string | null; requestIds?: string[] }
-function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
+/** `dir` — which way the step goes: with it, the day a bid comes back to is asked for before one it leaves (D672) */
+function lwLandingOf(entry: UndoEntry, offWar = false, dir?: 'undo' | 'redo'): WarLanding | null {
   const dayOnly = entry.type?.startsWith('lw.holiday.') || entry.type?.startsWith('lw.event.')
   if (dayOnly) {
     try {
@@ -127,16 +128,27 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
     const person = dates.size ? namedOf(row)[0]?.p : null
     return { dates, person: person == null || person === '' ? null : String(person) }
   }
-  let changed: WarLanding | null = null, first: WarLanding | null = null
+  /* THE FIRST DAY THE STEP CHANGES, of waiting bids, OIL given and approved leave alike, whatever order it wrote them in (29 Dec
+     26: a two-day leave approved, undone and approved again was written last day first, and its Undo brought the 13th to the
+     names with the 12th behind them). `back` — the step puts something on that day: those come before days it only empties, so
+     what was moved is met where it returns to. What stands there both before and after is no part of it. */
+  const days: (WarLanding & { back: boolean })[] = []
+  let first: WarLanding | null = null
+  const puts = (ch: Change) => dir === 'undo' ? [ch.before, ch.after] : dir === 'redo' ? [ch.after, ch.before] : [null, null]
   for (const ch of entry.forward) {
+    const [to, from] = puts(ch)
     /* A war id may contain a colon. The last two parts are always the man and day. */
     if (ch.collection === 'lw.cell') {
       const p = ch.id.split(':')
-      if (p.length >= 3) return { date: p[p.length - 1], person: dayOnly ? null : p[p.length - 2] || null }
+      if (p.length >= 3) {
+        const had = new Set(requests(from).map(r => JSON.stringify(r)))
+        days.push({ date: p[p.length - 1]!, person: dayOnly ? null : p[p.length - 2] || null, back: requests(to).some(r => !had.has(JSON.stringify(r))) })
+        continue
+      }
     }
     if (ch.collection === 'lw.ledger') {
       const award = (ch.after ?? ch.before) as { date?: string; personId?: string } | null
-      if (award?.date && /^\d{4}-\d{2}-\d{2}$/.test(award.date)) return { date: award.date, person: award.personId || null }
+      if (award?.date && /^\d{4}-\d{2}-\d{2}$/.test(award.date)) days.push({ date: award.date, person: award.personId || null, back: !!to })
     }
     if (ch.collection !== 'inputs' || !(entry.type?.startsWith('lw.') || entry.scope?.module === 'inputs')) continue
     /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it). With Balances left
@@ -149,12 +161,14 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
     const before = side(ch.before), after = side(ch.after)
     for (const [own, other] of [[before, after], [after, before]]) {
       for (const date of own.dates) {
-        if (!other.dates.has(date) && (!changed || date < changed.date)) changed = { date, person: own.person }
+        if (!other.dates.has(date)) days.push({ date, person: own.person, back: !!dir && (dir === 'undo') === (own === before) })
         if (offWar && (!first || date < first.date)) first = { date, person: own.person }
       }
     }
   }
-  return changed ?? first
+  if (!days.length) return first
+  const { date, person } = days.reduce((a, b) => (b.back !== a.back ? b.back : b.date < a.date) ? b : a)
+  return { date, person }
 }
 
 // D4093. Keep the person's id for the timeline's own-change check.
@@ -360,7 +374,7 @@ function warDestination(entry: UndoEntry, land: Landing | null, from: string, di
   }
   const page = from === 'leavewar' ? lwPage() : null
   if (page === 'balances') return null
-  const landing = page === 'approvals' ? requestLanding(entry, dir) : lwLandingOf(entry, from !== 'leavewar')
+  const landing = page === 'approvals' ? requestLanding(entry, dir) : lwLandingOf(entry, from !== 'leavewar', dir)
   if (page === 'approvals' && !landing) return null
   // A shared weekday rule has no single day on the grid (D670).
   const date = landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar')

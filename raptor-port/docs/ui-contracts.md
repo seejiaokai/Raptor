@@ -9071,6 +9071,10 @@ view. Unless it's outside the screen view then it's ok to snap into view."
   — even half under — or off either edge. In view, the scroll position does not change by a pixel, however he has moved
   the grid since. Every plain ask still jumps and lands the day just past the frozen columns: a month button, the
   under-manned list, a period opened, switched or made.
+- **Which day a Leave War step asks for** (`state/undo-wire.ts lwLandingOf`, 29 Dec 26): the FIRST day it changes, of waiting bids,
+  OIL given and approved leave alike, in whatever order the step wrote them; days the step puts something on come before days it only
+  empties, so a moved leave is met where it returns to. A bid that stands there before and after is no part of it. Pin:
+  `state/undo-wire.test.ts`.
 - **Quals (D672).** The man's row is outlined as before; the page moves to it — the row to the middle of the window —
   only when the row is not wholly on screen, clear of the top bar and the table's stuck heading (`ui/onscreen.ts
   rowOnScreen`). **Once for each ask ([QUALS-OUTLINE-RESCROLL], 11 Nov 26):** the outline is put back on every repaint
@@ -9855,7 +9859,7 @@ Reset order), `roster.test.ts` (resetRosterOrder …) and `undoaudit.test.ts` (R
 
 **A period across two years on the month strip ([LW-MONTHSTRIP-TWO-YEARS], 2 Nov 26).** Its labels carry the year ("JAN 29"); up to 820 wide the year stands under its month (`.mjy`), and the strip's room is 760 wide, so the twelve hold one line on a phone and a desktop alike (on his iPhone MAY and JUN had run past the edge; on a desktop they wrapped onto a second line). Pin: `e2e/year-leavewar.spec.ts`.
 
-**Which month is lit (his D1477, 28 Oct 26 — "i click on the jan icon, MAR lights up"):** the month he presses stays lit while the grid sits where the jump left it (its first day at the frozen edge, or the view at the year's end with the month whole on screen — `Matrix.tsx pressedRef`); once he scrolls, the first month from the left with at least half of it on screen, and only where none is, the month filling most of the screen (`monthview.ts monthInView`). It was the month filling most of the screen alone, which on a desktop wide enough for three or four months lit a later one. Checked at 1536, 1536 with the grid zoomed out, a 2560-wide screen and a phone: `scripts/handpass/lw-month-strip-check.mjs`.
+**Which month is lit (his D1477, 28 Oct 26 — "i click on the jan icon, MAR lights up"):** the month he presses stays lit while the grid sits where the jump left it (its first day at the frozen edge, or the view at the year's end with the month whole on screen — `lit` on the grid's landing, `leavewar/ui/reanchor.ts`; a month that must be drawn first lights at the press); once he scrolls, the first month from the left with at least half of it on screen, and only where none is, the month filling most of the screen (`monthview.ts monthInView`). It was the month filling most of the screen alone, which on a desktop wide enough for three or four months lit a later one. Checked at 1536, 1536 with the grid zoomed out, a 2560-wide screen and a phone: `scripts/handpass/lw-month-strip-check.mjs`.
 
 **The − / + ZOOM pair sits in the counter block's top row after OIL at BOTH
 widths, and a phone opens ONE step out (owner, 6 Sep 26 — "Can this be the
@@ -10744,6 +10748,23 @@ The contract, in the order a reader meets it:
   view parked nowhere near the drawn window (a scrubber drag, a long fling
   over placeholders) REPLACES the window with the visible months first, then
   the runway grows outward from there.
+- **The grid stays where it lands** (29 Dec 26, [LW-GRID-LANDINGS] — D1477, D1177, D670, D672, D1231). Where the grid was asked to
+  stand is one note, the `Landing` (`leavewar/ui/reanchor.ts`; `Matrix.tsx jumpTo`, `land`, `landAgain`): the DAY asked for, never
+  only where the scroll came out. The newest ask is the only one, whatever the older one was waiting for, and it ends the ring's
+  and the row's search for another day (`cellring.ts`).
+  - **Made again whenever the days are measured again:** a row that comes or goes, a month drawn, a bid, a group folded, Manning,
+    Rearrange, the window's size, the page's own scroll bar. So the day asked for stays at the names, and the year's last day in
+    view at the year's end. The browser bringing the scroll in to a shorter year is nobody's scroll.
+  - **Only his own move ends it:** any scroll the grid did not write, a sideways wheel, a press on a scroll bar, a pinch, a finger
+    that goes sideways. From then on the grid keeps HIS first day in view (`reanchorShift`). A tap is not a move, nor is moving the page
+    up or down. Nothing is ever written sideways while a finger is down or anything coasts from it: a landing the days moved from
+    meanwhile is put back after.
+  - **Everything that goes by where the grid stands is read where it lands** (`readPlace`): the lit month, the year, the months in
+    view, whether the phone's copy of the names takes the taps. The rows too, before the paint, for a day asked for, when the grid is
+    shown again and when it is made wider or narrower; a month button whose month is already drawn reads them at the scroll's rest.
+  - **Hidden** (Approvals or Balances in its place) the grid stands nowhere: a landing asked there is kept, the grid draws round it,
+    and it is made as the grid shows. Off screen with none asked, the grid keeps the month the period opens on.
+  Pins: `leavewar/ui/landing.test.tsx`, `leavewar/ui/reanchor.test.ts`, `e2e/grid-jump-leavewar.spec.ts`.
 - **Every row spans exactly the drawn columns plus the placeholders** — the
   header, the brackets, the fills, the roster rows, the count rows and the
   event rows (a band that began before the window is emitted from the first

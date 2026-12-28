@@ -1,56 +1,33 @@
-/* Fix read 3, O3 (both readers): the grid's re-anchor put ANY day resting within a pixel of the frozen edge back on it,
-   not only one a jump landed — a person's own scroll left there was moved too, and on a phone a sub-pixel write in a
-   coast's lull stops the fling. The edge rule is for a jump's landing only (reanchor.ts). */
+/* What a unit test can hold of where the grid stands (reanchor.ts; jsdom has no layout). A landing of the grid's own is made
+   again on its day (landing.test.tsx); here, a grid that is HIS: how far a redraw's correction moves it, 0 for nothing written. */
 import { describe, expect, it } from 'vitest'
-import { landingScroll, leftTheLanding, reanchorMode, reanchorPlan } from './reanchor'
+import { landingScroll, leftTheLanding, reanchorShift } from './reanchor'
 
-/* Astra's read of chat 112's fix (19 Nov 26): a scroll between the note and the redraw that applies it is the person's,
-   and is kept — the landed 1 Sep noted at scroll 6380, 0.53px clear; ArrowRight moves the grid 1px; the redraw commits
-   before the scroll event. */
+/* a desktop's redraw with no scroll since the note, the day moved by 25px */
+const base = { coarse: false, fromJump: false, colShift: false, cellLeft: 236.5, anchorLeft: 211.5, anchorSl: 6380, nowSl: 6380 }
+
+/* Astra's read of chat 112's fix (19 Nov 26): a scroll between the note and the redraw that applies it is the person's, and is kept. */
 describe('a scroll between the note and its redraw is kept', () => {
-  const desk = { coarse: false, fromJump: false, colShift: true, edge: true, landed: true }
-  it('a 1px key scroll: not put back on the edge, the landing ended, nothing written', () => {
-    const p = reanchorPlan({ ...desk, cellLeft: 210.53, anchorLeft: 211.53, anchorSl: 6380, nowSl: 6381 })
-    expect(p.mode).toBe('shift')
-    expect(p.landed).toBe(false)
-    expect(Math.abs(p.shift)).toBeLessThanOrEqual(1)   // no write: the redraw itself moved nothing
+  it('a 1px key scroll: nothing written, the redraw itself moved nothing', () => {
+    expect(reanchorShift({ ...base, colShift: true, cellLeft: 210.53, anchorLeft: 211.53, nowSl: 6381 })).toBe(0)
   })
   it('an 18.4px scroll at 125% and a redraw that moved the day 25px: only the 25px is corrected', () => {
-    const p = reanchorPlan({ ...desk, landed: false, edge: false, cellLeft: 211.53 - 18.4 + 25, anchorLeft: 211.53, anchorSl: 6380, nowSl: 6398.4 })
-    expect(p.mode).toBe('shift')
-    expect(p.shift).toBeCloseTo(25, 6)
-  })
-  it('no scroll since the note: the plan is the rule as it was', () => {
-    const p = reanchorPlan({ ...desk, cellLeft: 211.9, anchorLeft: 211.53, anchorSl: 6380, nowSl: 6380 })
-    expect(p).toEqual({ mode: 'edge', shift: 211.9 - 211.53, landed: true })
+    expect(reanchorShift({ ...base, colShift: true, cellLeft: 211.53 - 18.4 + 25, anchorLeft: 211.53, nowSl: 6398.4 })).toBeCloseTo(25, 6)
   })
 })
 
-const base = { coarse: false, fromJump: false, colShift: false, edge: true, landed: false }
-
-describe('the re-anchor puts a day back on the frozen edge only where a jump landed it', () => {
-  it('desktop: a day the person scrolled to within a pixel of the edge keeps the old rule (no sub-pixel write)', () => {
-    expect(reanchorMode({ ...base })).toBe('shift')
-  })
-  it('desktop: a jumped day stays exact through the whole-year fill, long after the jump’s window', () => {
-    expect(reanchorMode({ ...base, landed: true })).toBe('edge')
-    expect(reanchorMode({ ...base, landed: true, fromJump: true })).toBe('edge')
-  })
-  it('phone: a column shift during the person’s own coast, day near the edge, never takes the edge rule', () => {
-    expect(reanchorMode({ ...base, coarse: true, colShift: true })).toBe('shift')
-    /* …nor a day a jump landed once the jump's window is over (a later fling's redraw) */
-    expect(reanchorMode({ ...base, coarse: true, colShift: true, landed: true })).toBe('shift')
-  })
-  it('phone: inside the jump’s window the landed day goes back on the edge', () => {
-    expect(reanchorMode({ ...base, coarse: true, fromJump: true, landed: true })).toBe('edge')
+describe('a grid that is his keeps his first day through a redraw', () => {
+  it('desktop: always, and never for a pixel or less', () => {
+    expect(reanchorShift(base)).toBe(25)
+    expect(reanchorShift({ ...base, cellLeft: 212.4 })).toBe(0)
+    expect(reanchorShift({ ...base, cellLeft: 210.6 })).toBe(0)
   })
   it('phone: a flick’s redraw with no jump and no column shift writes nothing', () => {
-    expect(reanchorMode({ ...base, coarse: true, landed: true })).toBe('skip')
-    expect(reanchorMode({ ...base, coarse: true, edge: false })).toBe('skip')
+    expect(reanchorShift({ ...base, coarse: true })).toBe(0)
   })
-  it('a day off the edge is held by the old rule everywhere', () => {
-    expect(reanchorMode({ ...base, edge: false, landed: true })).toBe('shift')
-    expect(reanchorMode({ ...base, edge: false, coarse: true, fromJump: true, landed: true })).toBe('shift')
+  it('phone: soon after a jump or a pinch, and for a month drawn on the left at rest, it is put back', () => {
+    expect(reanchorShift({ ...base, coarse: true, fromJump: true })).toBe(25)
+    expect(reanchorShift({ ...base, coarse: true, colShift: true })).toBe(25)
   })
 })
 
@@ -74,5 +51,11 @@ describe('the landing on the screen’s own dots, and what clears it', () => {
     expect(leftTheLanding(6061.6, 6061.60009765625)).toBe(false)
     expect(leftTheLanding(6062.4, 6061.6)).toBe(true)
     expect(leftTheLanding(0, null)).toBe(true)
+  })
+  it('the browser bringing the grid in to a shorter year is nobody’s scroll; his own scroll in the same moment is his', () => {
+    expect(leftTheLanding(5800, 6000, () => 5800), 'at the new end').toBe(false)
+    expect(leftTheLanding(5400, 6000, () => 5800), 'short of the new end').toBe(true)
+    expect(leftTheLanding(5800, 3000, () => 5800), 'he went to the end himself').toBe(true)
+    expect(leftTheLanding(5400, 6000, () => 0), 'not laid out').toBe(true)
   })
 })
