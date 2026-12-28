@@ -17,9 +17,9 @@
      placeChangeProblem — an admin of every squadron at it, today or from a later day, a master admin always) both
      boxes and Save are greyed and the door's own words say why (D2336). The drawing greyed only the time zone (p7); the
      door refuses a rename of the place too, so the name is greyed with it — greyed states match what the door refuses.
-   - "+ New squadron" (D2308, D2298): the number (a faded "150"), the place, its first admin — only the admins the door
-     would take (units.ts firstAdminProblem) — and D2306's line with the number typed filled in; Save makes the
-     squadron, its place row, the new place if one is typed and the first admin's Plan as ONE command (addUnit). The new
+   - "+ New squadron" (D2308, D2298): the number (a faded "150"), the place, "Give Plan to" — only the admins the door
+     would take (units.ts firstAdminProblem) — and D4720's line with the number typed filled in; Save makes the
+     squadron, its place row, the new place if one is typed and that admin's Plan as ONE command (addUnit). The new
      squadron's row then wears the app's just-added mark for its six seconds (D850, D876 — Users' acc-ring). */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HOOKS } from '../engine/hooks'
@@ -165,7 +165,7 @@ function NewSquadron(p: { onClose: () => void; onMade: (id: string) => void }) {
         </div>
         {pick.place === NEW_PLACE && <NewPlaceFields nameId="sqNewPlaceName" tzId="sqNewTz" pick={pick} onChange={setPick} />}
         <div className="adm-2col">
-          <div className="mfield"><label htmlFor="sqNewAdmin">First admin</label>
+          <div className="mfield"><label htmlFor="sqNewAdmin">Give Plan to</label>
             <select id="sqNewAdmin" value={admin} onChange={e => setAdmin(e.target.value)}>
               <option value="">Pick an admin…</option>
               {admins.map(a => <option key={a.id} value={a.id}>{a.label}</option>)}

@@ -14,10 +14,10 @@
      "142 · 149 · Perth · GMT+8";
    - `tzLabel` / `tzChoices` — a time zone picked by name and shown as GMT+X for today (D2165, D2298): "Darwin · GMT+9:30";
      the list is every zone the browser knows (Intl), never a list kept here that could drift from it;
-   - `firstAdminChoices` — "+ New squadron"'s first admin: the admins of the squadrons there are, offered only where the
+   - `firstAdminChoices` — "+ New squadron"'s "Give Plan to": the admins of the squadrons there are, offered only where the
      door would take him (state/units.ts firstAdminProblem — not a master admin, not moving tomorrow; §15 D14), switched
      on, "Hunter · 142";
-   - `newSqnNote` — the form's line, D2306's words with the number typed filled in (the drawn faded "150" while none is
+   - `newSqnNote` — the form's line, D4720's words with the number typed filled in (the drawn faded "150" while none is
      typed), and b1-10's "Saved together: …" first where a new place is made with it. */
 import { PEOPLE } from '../engine/people'
 import { ACCOUNTS_LIST, mayGivePlanNow } from '../state/accounts'
@@ -115,12 +115,13 @@ export function firstAdminChoices(iso: string): AdminChoice[] {
   return out.sort((x, y) => byNum(x.n, y.n) || x.cs.localeCompare(y.cs)).map(({ id, label }) => ({ id, label }))
 }
 
-/* D2306: "… gets Plan of 150, full access to it, so 150 starts with an admin."; before an admin is picked, b1-9's "The
-   first admin"; a new place made with it says so first (b1-10) */
+/* D4720 (in place of D2306's "… so 150 starts with an admin", which was not so: a Plan holder is not its admin, and cannot
+   make one — D2626): what he gets, what he cannot do, and what the master admin does next; before one is picked, "The admin
+   you pick"; a new place made with it says so first (b1-10) */
 export function newSqnNote(num: string, adminCs: string | null, newPlaceName: string | null): string {
   const n = num.trim() || NUM_EXAMPLE
-  const who = adminCs || 'The first admin'
-  const gets = `${who} gets Plan of ${n}, full access to it, so ${n} starts with an admin.`
+  const who = adminCs || 'The admin you pick'
+  const gets = `${who} gets Plan of ${n}, full access to it, but cannot make its admins. Once saved, make one on ${n}'s Admin → Users.`
   if (newPlaceName == null) return gets
   const name = newPlaceName.trim()
   return `Saved together: ${n} and its new place${name ? `, ${name}` : ''}. ${gets}`

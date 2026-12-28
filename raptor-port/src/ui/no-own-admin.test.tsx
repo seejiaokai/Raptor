@@ -221,9 +221,14 @@ describe('"Make an admin on 150 →": 150\'s Admin → Users, whole and at its t
   /* THE PRESS JUDGED: at the press, by the pick after every wait, and as it lands. Kestrel, made a master admin too, takes
      Saber's mark off with nothing redrawn, and leaves him View of 150: he may still pick it, so only the button's own
      judgement stops him */
-  const unmark = () => {
+  const unmark = (left: 'view' | 'admin' = 'view') => {
     ok(setMaster(ACCT.kestrel, true))
-    actAs('by another admin', () => { ok(setMaster(ACCT.saber, false)); ok(setGrant(ACCT.saber, u150, 'view', PID.saber)) }, 'kestrel')
+    actAs('by another admin', () => { ok(setMaster(ACCT.saber, false)); ok(setGrant(ACCT.saber, u150, left, PID.saber)) }, 'kestrel')
+  }
+  /* the button as it still stands on the screen, pressed before anything is drawn again */
+  const stale = async (b: HTMLElement) => {
+    expect(b.isConnected, 'SET-UP nothing redrawn').toBe(true)
+    await act(async () => { fireEvent.click(b) }); await waited()
   }
   const usersOpen = () => $('#admUsers')?.classList.contains('on') ?? false
   const waited = async () => { await act(async () => { await new Promise(r => setTimeout(r, 30)) }); await settle() }
@@ -231,14 +236,14 @@ describe('"Make an admin on 150 →": 150\'s Admin → Users, whole and at its t
     await app('saber'); await goAdmin('Squadrons')
     const b = link()!
     unmark()
-    await press(b, 'the button'); await waited()
+    await stale(b)
     expect([UNIT, usersOpen(), link()]).toEqual(['u142', false, null])
   })
-  it('…with 150 in view, where the pick returns at once: Users is not opened, and the button goes', async () => {
+  it('…with 150 in view, where the pick returns at once, he left Plan of it, so its Admin page is still his: Users is not opened, and the button goes', async () => {
     await app('saber'); await topPick(u150); await goAdmin('Squadrons')
     const b = link()!
-    unmark()
-    await press(b, 'the button'); await waited()
+    unmark('admin')
+    await stale(b)
     expect([usersOpen(), link()]).toEqual([false, null])
   })
   it('…while the pick waited for a save: nothing picked, nothing opened', async () => {

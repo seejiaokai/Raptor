@@ -160,9 +160,9 @@ describe("every door says the lock — Mako, 150's one admin of its own, Hunter'
 })
 
 describe('the other doors', () => {
-  it('"+ New squadron" with no first admin', () => {
+  it('"+ New squadron" with nobody picked to give Plan to (the words: his D4720 — his ruling, ask him before changing)', () => {
     signInAs('saber')
-    expect(addUnit('150', 'p1')).toEqual({ ok: false, message: "Name the squadron's first admin." })
+    expect(addUnit('150', 'p1')).toEqual({ ok: false, message: 'Pick an admin to give Plan to.' })
   })
   it("a move of squadron — Kestrel, 149's only admin, to 142", () => {
     signInAs('saber')
