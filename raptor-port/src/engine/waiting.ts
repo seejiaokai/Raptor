@@ -19,9 +19,24 @@ export type ListDid = { lines: string[]; was: number[]; now: number[] }
 /** `at`: each detail, before and after. `r|<row>` a row on the day ('1') or not (''); `b|<box>|<part>` a part of a box;
  *  `p|<place>|<person>` how many times a person stands on a place; `h|<warning>` a warning hidden ('h') or not (''). Of a row that
  *  came or went, the row and the people who stood on it as it did.
- *  `of`: each list whose entries or order moved: rows by their ids, people by theirs, lines and notes by their words.
- *  `plan`: the plan the act left and the one it put in its place. */
-export type DayDid = { at?: Record<string, [was: string, now: string]>; of?: Record<string, ListDid>; plan?: [was: string, now: string] }
+ *  `of`: each list whose entries or order moved: rows by their ids, people by theirs, lines and notes by their words. */
+export type Did = { at?: Record<string, [was: string, now: string]>; of?: Record<string, ListDid> }
+/** WHAT ONE STEP DID TO ONE DAY THAT IS OUT, as its history line keeps it. `at` and `of`: what it changed of the live day.
+ *
+ *  A DAY WITH SEVERAL PLANS IS NOT BUILT IN THE ORDER THINGS WERE PRESSED: each plan has its own stretches of acts, and a copy shares
+ *  its original's up to the copy. So the step that parks a plan, and the step that puts one in, each say so, as it is done, in
+ *  a few letters; and the acts that built the live day are found by following those back (lineOf), never by working the plans
+ *  out again from what was pressed:
+ *  `park`: on the step that parked a plan (a switch away from it, a copy of it), under the ticket the plan keeps of that parking
+ *  (engine/drafts.ts parkedNow; never its id, which another plan takes after a delete): where the stretch that ends here began.
+ *  The lineId of the putting-in the live day stood on; '' it stood on none, its acts are the day's own from the start; '?' not
+ *  known (that putting-in had no line yet).
+ *  `put`: on the step that put a parked plan in as the live day. `of`: the ticket of the parking it took up ('' nothing is known
+ *  of what was done on that plan). `base`: what the plan differed by from the day that went out before anything was done on it
+ *  since, which is what the putting-in itself brought (D99). The step's own `at` and `of` then tell only what the putting-in
+ *  altered of the plan as it was parked (a row left out, a deleted person stripped).
+ *  A copy puts nothing in, so it has no `put`: the live day goes on with the very acts it had. */
+export type DayDid = Did & { put?: { of: string; base?: Did }; park?: Record<string, string> }
 
 const U = '␟'
 const dayAt = (d: Day, di: number): Day[] => { const days: Day[] = []; days[di] = d; return days }
@@ -97,10 +112,10 @@ const PUBLIC = ['pn', 'sn', 'gn', 'dtn']
 const isPublic = (d: Day, blk: string): string => asList(d.npub).includes(blk) ? 'public' : ''
 
 /** WHAT ONE ACT DID TO A DAY, from the day before it and the day after it. Null where nobody could see a difference. */
-export function whatChanged(was: Day, now: Day, di: number): DayDid | null {
+export function whatChanged(was: Day, now: Day, di: number): Did | null {
   const diff = canonicalDiff(was, now, di), shown = PUBLIC.filter(k => isPublic(was, k) !== isPublic(now, k))
   if (!diff.length && !shown.length) return null
-  const before = dayAt(was, di), after = dayAt(now, di), at: NonNullable<DayDid['at']> = {}, of: NonNullable<DayDid['of']> = {}
+  const before = dayAt(was, di), after = dayAt(now, di), at: NonNullable<Did['at']> = {}, of: NonNullable<Did['of']> = {}
   const had = rowPaths(was), has = rowPaths(now)
   for (const p of had) if (!has.has(p)) at['r|' + p] = ['1', '']
   for (const p of has) if (!had.has(p)) at['r|' + p] = ['', '1']
@@ -131,7 +146,7 @@ export function whatChanged(was: Day, now: Day, di: number): DayDid | null {
 /* ---- whose act a waiting change is ---- */
 /** null: something changed it since and left no record, so nobody can be named. undefined: no act here tells of it. */
 type Hand = number | null | undefined
-export type Act<R> = { by: R; did: DayDid }
+export type Act<R> = { by: R; did: Did }
 export interface Hands<R> {
   /** whose a line of "To go out" is: a box, a row, a line, a note or an order. */
   unit(u: Unit): R | null
@@ -141,30 +156,57 @@ export interface Hands<R> {
   hide(warning: string, hidden: boolean): R | null
 }
 
-/* A PLAN LEFT AND COME BACK TO AS IT WAS LEFT (D99). A plan put in brings what stood on it as the day went out: that is whoever put it in.
-   What was changed on it since is still theirs who changed it, however often somebody looked at another plan between: so the acts to go by
-   are this switch, then what was done on this plan before it was left, and nothing done on another. A plan that came back different (or
-   for the first time) is told as it came. Answered as places in `all`, in the order they built the day. */
-function onThisPlan<R>(all: readonly Act<R>[]): number[] {
-  let out: number[] = []
-  const left = new Map<string, { at: number; done: number[] }>()
-  all.forEach(({ did: { plan } }, n) => {
-    if (!plan) { out.push(n); return }
-    left.set(plan[0], { at: n, done: out.filter(i => !all[i].did.plan) })
-    const then = left.get(plan[1])
-    out = then && then.at < n && cameToNothing(all.slice(then.at, n + 1)) ? [n, ...then.done] : all.slice(0, n + 1).map((_, i) => i)
-  })
-  return out
-}
-/* …did these acts together leave the day as they found it? */
-function cameToNothing<R>(acts: readonly Act<R>[]): boolean {
-  const net = new Map<string, [was: string, now: string]>()
-  const tell = (k: string, was: string, now: string) => net.set(k, [net.get(k)?.[0] ?? was, now])
-  for (const { did } of acts) {
-    for (const [k, [was, now]] of Object.entries(did.at ?? {})) tell(k, was, now)
-    for (const [k, l] of Object.entries(did.of ?? {})) tell('of|' + k, l.was.map(i => l.lines[i]).join(U), l.now.map(i => l.lines[i]).join(U))
+/* ---- the acts that built the live day ---- */
+/** a history line, as far as this reads it */
+export type Told = { lineId: string; did?: Record<string, DayDid> }
+/** THE LINES WHOSE ACTS BUILT THE LIVE DAY, oldest first, as places in `rows` (the history, oldest first). `put`: the place of the
+ *  putting-in the live day stands on (-1 none).
+ *
+ *  With no plan put in: every line that tells of the day. After one: the newest stretch runs from that putting-in to now. Its
+ *  `of` names the parking it took up; that parking's record names the putting-in its own stretch began with; and so back, one
+ *  stretch for each time the plan (or the plan it was copied from) was the live day. Each link was written by the step that made
+ *  it, from the command's own record. Nothing here knows a plan's id or name, or infers which plan an act was done on: a plan
+ *  looked at, copied, renamed or deleted cannot change the answer, because nothing asks. Where a link is missing the walk stops,
+ *  and what was done before it is nobody's ("earlier"), never another plan's.
+ *  `active`: not an Undo's or a Redo's own line, nor one taken back. `wall`: the first place past every record that will not read
+ *  (engine/editlog.ts elogStanding): a stretch with no putting-in to start it starts there, for that record may be a putting-in's. */
+export function lineOf<T extends Told>(rows: readonly T[], iso: string, active: (r: T) => boolean, wall = 0): { put: number; at: number[] } {
+  const did = (i: number) => (active(rows[i]!) ? rows[i]!.did?.[iso] : undefined)
+  let put = rows.length - 1
+  while (put >= wall && !did(put)?.put) put--
+  if (put < wall) put = -1
+  /* the stretches, newest first: each from its putting-in (or the wall) up to, not with, the line that parked it (or now) */
+  const runs: [from: number, to: number][] = []
+  let parks: Map<string, number> | undefined, puts: Map<string, number> | undefined
+  for (let s = put, to = rows.length; ;) {
+    runs.push([s < 0 ? wall : s, to])
+    const ticket = s < 0 ? '' : did(s)!.put!.of
+    if (!ticket) break
+    if (!parks) { parks = new Map(); puts = new Map(); rows.forEach((r, i) => { const d = did(i); if (d?.put) puts!.set(r.lineId, i); for (const k of Object.keys(d?.park ?? {})) parks!.set(k, i) }) }
+    const p = parks.get(ticket), on = p == null || p > s ? '?' : did(p)!.park![ticket]!
+    if (on === '?') break
+    const a = on ? puts!.get(on) : -1
+    /* (its putting-in kept, and not standing or not before it: not known. Not kept at all: it went with all that was older, the
+       history's limit taking the oldest first, so the stretch is what is left up to the parking) */
+    if (a == null ? rows.some(r => r.lineId === on) : a >= p!) break
+    to = p!
+    s = a ?? -1
   }
-  return [...net.values()].every(([was, now]) => was === now)
+  const at: number[] = []
+  for (const [from, to] of runs.reverse()) for (let i = from; i < to; i++) if (did(i)) at.push(i)
+  return { put, at }
+}
+/** …AS ACTS, for the day as it went out last: `out` is the place of the line that put it out (-1: not kept). What a plan put in
+ *  brought is the first of them and is its putter's; each line after gives what it changed itself. A line from before the day
+ *  went out tells of nothing that waits, wherever it stands. */
+export function actsOf<T extends Told>(rows: readonly T[], iso: string, line: { put: number; at: number[] }, out: number): Act<T>[] {
+  const acts: Act<T>[] = [], base = line.put > out ? rows[line.put]!.did![iso]!.put!.base : undefined
+  if (base) acts.push({ by: rows[line.put]!, did: base })
+  for (const i of line.at) {
+    const { at, of } = rows[i]!.did![iso]!
+    if (i > out && (at || of)) acts.push({ by: rows[i]!, did: { ...(at && { at }), ...(of && { of }) } })
+  }
+  return acts
 }
 
 /* how many times one of `xs` stands above one of `ys` in a list. Of two that read the same nobody can say which is above */
@@ -178,14 +220,15 @@ function above(list: readonly string[], xs: ReadonlySet<string>, ys: ReadonlySet
   return n
 }
 
-/** `acts`: oldest first, those still standing, on this day since it went out. */
-export function handsOf<R>(all: readonly Act<R>[], issued: Day, live: Day, di: number): Hands<R> {
-  const by = onThisPlan(all), acts = by.map(i => all[i])      // `by`: when each was done; `acts`: the order they built this day in
+/** `acts`: those that built this day since it went out, in the order they built it (actsOf). */
+export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: number): Hands<R> {
   const inputs = inputRowIds(issued, live), crowds = [peopleOf(issued, di, inputs), peopleOf(live, di, inputs)]
   const lists = [listsOf(issued, di, crowds[0]), listsOf(live, di, crowds[1])], days = [dayAt(issued, di), dayAt(live, di)]
   const rowsNow = rowPaths(live)
-  /* THE NEWEST OF ITS PARTS, and nobody where one of them has been changed since by something with no record */
-  const newest = (hands: Hand[]): Hand => hands.includes(null) ? null : hands.reduce<Hand>((a, b) => a == null ? b : b == null ? a : by[a] > by[b] ? a : b, undefined)
+  /* THE NEWEST OF ITS PARTS, and nobody where one of them has been changed since by something with no record. The newest by the order
+     the acts built the day, never by the clock: what a plan brought stood there before all that was typed on it, however late it was put
+     in, so a look at another plan cannot take a time whose other half somebody typed (D99) */
+  const newest = (hands: Hand[]): Hand => hands.includes(null) ? null : hands.reduce<Hand>((a, b) => a == null ? b : b == null ? a : a > b ? a : b, undefined)
   /* the acts that tell of a place, newest first. A row come back brings all that stands on it, and one gone takes it. */
   function* told(key: string, paths: string[]): Generator<{ i: number; v?: [string, string]; stands: boolean }> {
     for (let i = acts.length - 1; i >= 0; i--) {

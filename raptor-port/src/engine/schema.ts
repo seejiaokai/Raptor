@@ -644,7 +644,7 @@ export type WarnSlice = {
  *  (`sign`) and its AM-06 content bindings (`signBind`) on the blob, so switching
  *  plans carries each plan's own sign-offs. Optional — a pre-15-Sep blob has neither
  *  and loads as unsigned (fail closed). */
-export type DayDraft = { id: string; name: string; d: Day; sign?: SignSet; signBind?: Partial<Record<keyof SignSet, SignBinding>> }
+export type DayDraft = { id: string; name: string; d: Day; sign?: SignSet; signBind?: Partial<Record<keyof SignSet, SignBinding>>; parked?: [ticket: string, issue: number] }
 
 /** One canonical delta entry in an AL's frozen `diff` — engine (canonical.ts `DeltaEntry`). */
 export type AlDiffEntry = { addr: string; kind: 'add' | 'delete' | 'change' | 'move' | 'input' | 'oil' | 'warn' | 'hide'; from?: any; to?: any }   // hide: a warning hidden or flagged again (D471) — addr `hide:<di>.<fingerprint of its key>`, from / to `shown` / `hidden`

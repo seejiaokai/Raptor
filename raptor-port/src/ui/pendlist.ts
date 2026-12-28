@@ -29,7 +29,7 @@ import { officialSliceNow } from '../engine/validate'
 import { dayPendingItems, inputIdOf, daySnapOf, dayCurVer, nextSeq, MOVE_LABELS, requestRow, warnMsgKey, warnCallsigns, peopleAttrsNow, faceRuleVals, faceRuleValsCompared, hidePending } from '../engine/publish'
 import type { PendItem } from '../engine/publish'
 import type { FacePart } from '../engine/faceparts'
-import { ELOG, elogWhen, elogWho, keyLabel, lineReaches, lineRuns, rowTouches, weekDates } from '../engine/editlog'
+import { ELOG, elogStanding, elogWhen, elogWho, keyLabel, lineReaches, lineRuns, rowTouches, weekDates } from '../engine/editlog'
 import { lineIds, lineNames } from '../engine/lineinput'
 import { CURWEEK } from '../engine/waves'
 import { dayIso } from '../engine/verid'
@@ -45,13 +45,12 @@ import { rowPlaces, slotVal } from '../engine/slots'
 import type { DayRun, ELogRow } from '../engine/editlog'
 import { inputRowIds, placeOf as personPlace } from '../engine/canonical'
 import { iuParts } from '../engine/keys'
-import { verSeq } from '../engine/verid'
 import { fmtHM } from '../engine/time'
 import { goneStore, STORE_CFG, storesText } from '../engine/stores'
 import { remarksTyped, tillShown } from '../engine/inputs'
 import { esc, escMsg, CURPAGE, SBDAY } from '../state/view'
 import { what as kindThen } from './changesjump'
-import { handsOf, type Act } from '../engine/waiting'
+import { actsOf, handsOf, lineOf, type Act } from '../engine/waiting'
 
 let items: PendItem[] = []
 /* the per-row places of a multi-row line (several placeholders' crowds), by "item.row" — read by the click */
@@ -267,30 +266,14 @@ function historyFor(di: number) {
   const issued = issuedDays(di) || DAYS
   const inputRows = inputRowIds(issued[di], DAYS[di])
   const rows = ELOG.rows
-  const undone = new Set<string>()
-
-  /* Undo can be on another day and can play several commands at once. */
-  for (const r of rows) {
-    if (!r.rv) continue
-    for (const step of r.steps || []) {
-      if (r.rv === 'undo') undone.add(step)
-      else undone.delete(step)
-    }
-  }
-
-  const active = (r: ELogRow) => !r.rv && !(r.step && undone.has(r.step))
-  const ver = dayCurVer(di)
-  const seq = ver == null ? null : verSeq(ver)
-  const published = seq == null ? '' : `Published — ${seq ? 'AL' + seq : 'the Original'}`
-  let boundary = -1
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i]!
-    if (active(r) && r.date === iso && r.sect === 'day' &&
-      published && r.lbl === published) boundary = i
-  }
+  /* which lines stand (Undo can be on another day and can play several commands at once), and where the day went out: the one
+     reading, shared with the step that parks a plan or puts one in (engine/editlog.ts elogStanding) */
+  const { active, out: boundary, wall } = elogStanding(di, iso)
 
   const facts = new Map<string, Evidence>()
-  const acts: Act<ELogRow>[] = []
+  /* the acts that built the live day, in the order they built it: with several plans that is not the order they were pressed in,
+     and the plan put in brought its own with it (engine/waiting.ts lineOf) */
+  const acts: Act<ELogRow>[] = actsOf(rows, iso, lineOf(rows, iso, active, wall), boundary)
   const own = new Map<string, ELogRow>()
   const marks = new Map<string, ELogRow>()
   const postings = new Map<string, ELogRow>()
@@ -397,8 +380,6 @@ function historyFor(di: number) {
       if (r.sect === 'quals') marks.set(placeKey(r.sub, r.fld), r)
       if (postedOut(r)) postings.set(r.sub, r)
     }
-    const did = r.did?.[iso]
-    if (did) acts.push({ by: r, did })
     if (r.iid) input(r)
   }
 
@@ -515,7 +496,7 @@ function deletedBy(h: PendingHistory, person: string): ELogRow | null {
 function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
   const u = it.unit!
   if (it.own) return inputEdit(h, it, it.was, it.own, true)
-  const found: Array<ELogRow | null> = []
+  const found: Array<ELogRow | null> = [], base: ELogRow[] = []
   let unknown = false
 
   for (const box of u.boxes) {
@@ -540,8 +521,11 @@ function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
           found.push(h.get(placeKey('day', input.iid), now))
         }
       } else {
-        const by = h.hands.person(u, place, person, on) || (!on && deletedBy(h, person))
-        if (by) found.push(by)
+        /* (what a plan brought gives way to what was done on it since, as in engine/waiting.ts: `base` only where nothing else is found.
+           Off a plan as it was put in: the deletion took them off every day, the parked plans with it, and whoever put the plan in did not) */
+        const hand = h.hands.person(u, place, person, on), brought = !!hand?.did?.[weekDates(CURWEEK)[h.di] || '']?.put
+        const by = (brought && !on && deletedBy(h, person)) || hand || (!on && deletedBy(h, person))
+        if (by) (brought && by === hand ? base : found).push(by)
         else if (by === null) unknown = true
       }
     }
@@ -549,7 +533,7 @@ function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
     side(box.from, false)
     side(box.to, true)
   }
-  return unknown ? null : newest(found)
+  return unknown ? null : newest(found.length ? found : base)
 }
 
 /* THE ONE ANSWER TO "WHO MADE THIS PENDING CHANGE, AND WHEN" — for the words and for the order alike, so the two cannot

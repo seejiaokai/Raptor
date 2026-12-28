@@ -14,7 +14,8 @@ import { ridKey, posKey, rowsOf, ensureRowIds } from './rowids'
 import { isoDayWords } from './weekstash'
 import { rowMayStand, viewOfWeek, standsOn } from './overlay'
 import { CURWEEK } from './waves'
-import { dayIso } from './verid'
+import { dayIso, verSeq } from './verid'
+import { elogTicket } from './editlog'
 
 /* PER-DAY ALTERNATE DRAFTS (owner ask, 15 Aug 26 — "allow me to duplicate the
    current day's schedule and edit over it… if one variable change, they can
@@ -67,6 +68,15 @@ const signSnap = (di: number) => ({
   sign: clone((SCHED.sign || {})[di] || { cur: '', sked: '', plan: '', appr: '' }),
   signBind: clone((SCHED.signBind || {})[di] || {}),
 })
+/* A PLAN'S PARKING, STAMPED ON IT (engine/waiting.ts DayDid; state/changelines.ts plansIn; D99): a ticket, under which the history
+   keeps who had built the plan as it was parked, and the issue the day stood at then (-1 not out, 0 the Original, n ALn). So when the
+   plan is put in again "To go out" can tell one parked before the day went out as it now stands (all it differs by stood on it then:
+   whoever puts it in is named) from one parked since (only the record under its ticket can say who built it; none, and nobody is
+   named). Set wherever the live day is stowed into a plan, and nowhere else; it rides the plan through Undo, a reload and the week. */
+const parkedNow = (di: number): [ticket: string, issue: number] => {
+  const ver = dayApproved(di) ? dayCurVer(di) : null
+  return [elogTicket(), ver == null ? -1 : verSeq(String(ver))]
+}
 
 /* A content-preserving plan transition (a duplicate, or a delete down to one) changes
    only a signature binding's plan-REVISION (currentBind.rev = SCHED.curDraft[di]), not
@@ -300,7 +310,7 @@ export function draftDup(di: any) {
        The pre-dup day had no plan (rev ''), so re-stamp each destination's binding
        rev to its own id, and the live copy (which IS Plan B) to Plan B's id, or the
        identical-content signatures would read invalid (restampRev above). */
-    const a = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di) }   // Plan A
+    const a = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di), parked: parkedNow(di) }   // Plan A
     list.push(a)
     const t = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di) }   // Plan B, selected
     list.push(t)
@@ -314,7 +324,7 @@ export function draftDup(di: any) {
   /* a later dup: stow live into the entry being left behind and mint a new
      entry as a plain clone of live — both keep live's ids (keep-ids, above) and
      both carry the live sign state (per-plan sign-offs, item 1a) */
-  if (cur) { cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind }
+  if (cur) { cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind; cur.parked = parkedNow(di) }
   const t = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di) }
   list.push(t)
   SCHED.curDraft[di] = t.id
@@ -366,7 +376,7 @@ export function draftSelect(di: any, id: any) {
      live content — skip the stow rather than guess which blob to overwrite.
      Mint before the stow (Astra RID-IR-05) so the stowed blob never carries an
      id-less row; a no-op in production where the day already has its ids. */
-  if (cur) { ensureRowIds(DAYS); cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind }
+  if (cur) { ensureRowIds(DAYS); cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind; cur.parked = parkedNow(di) }
   const nd = liveDay(t.d)
   /* a row whose request has since been put on another day stays out of the live day (D175; the caller's message names
      it). The plan's record still holds it only until the plan is left again — the stow above then saves the plan as it

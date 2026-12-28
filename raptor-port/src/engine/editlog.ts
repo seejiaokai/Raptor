@@ -1,13 +1,13 @@
 import type { DayDid } from './waiting'
 import { inputsOnDay, inputSpanIso } from './inputs'
-import { SCHED } from './publish'
+import { SCHED, dayCurVer } from './publish'
 import { DAYS } from './data'
 import { PEOPLE } from './people'
 import { HOOKS, store } from './hooks'
 import { ridKey, posKey } from './rowids'
 import { waveValue } from './restore'
 import { CURWEEK } from './waves'
-import { dayIso } from './verid'
+import { dayIso, verSeq } from './verid'
 import { REPORTING_LABEL } from './reporting'
 import { UNIT, BOOT_UNIT } from './unitview'
 import { homeUnitOf } from './roster'
@@ -116,6 +116,9 @@ export type ELogRow = {
      out from the day before and after the step and never from the line's words. "To go out" names a change's maker from it. A line kept
      before it has none, and nobody is named for what that step did */
   did?: Record<string, DayDid>
+  /* this line's own record did not read whole (set as it is read, never saved). "To go out" does not follow the lines before it in order
+     of time (elogStanding): a plan may have been put in there, and what was done before that may be another plan's */
+  dark?: 1
   key: string        // the slot key, '' for a structural note
   lbl: string         // WHAT it was, in words — frozen at log time, see below
   from: string
@@ -242,6 +245,21 @@ export function undoneSteps(): Set<string> {
   }
   return out
 }
+/** THE HISTORY AS "TO GO OUT" READS IT FOR ONE DAY: which lines stand (not an Undo's or a Redo's own, nor one taken back), and the
+ *  place of the line that put the day out as it now stands (-1: not kept). One body for the list (ui/pendlist.ts) and for the step
+ *  that parks a plan or puts one in (state/changelines.ts), so the two cannot read the history two ways. */
+export function elogStanding(di: number, iso: string): { active: (r: ELogRow) => boolean; out: number; wall: number } {
+  const undone = undoneSteps(), rows = ELOG.rows
+  const active = (r: ELogRow) => !r.rv && !(r.step && undone.has(r.step))
+  const ver = dayCurVer(di), seq = ver == null ? null : verSeq(ver)
+  const published = seq == null ? '' : `Published — ${seq ? 'AL' + seq : 'the Original'}`
+  let out = -1, wall = 0
+  rows.forEach((r, i) => {
+    if (published && active(r) && r.date === iso && r.sect === 'day' && r.lbl === published) out = i
+    if (r.dark) wall = i + 1      // the first place past every record that will not read
+  })
+  return { active, out, wall }
+}
 
 /* ---- saving and loading (D336 (b); one row per line since [DB-READINESS] group A, phase 4.3) ---- */
 const ROW_PFX = 'elog:'
@@ -250,6 +268,11 @@ const ROW_PFX = 'elog:'
 const PAGE = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 let LINE_N = 0
 const mintLineId = () => `${PAGE}.${(++LINE_N).toString(36).padStart(6, '0')}`
+/* A PARKING'S TICKET (engine/drafts.ts; engine/waiting.ts DayDid `park`): a parked plan keeps it, and the record of that parking is
+   kept under it, so the two find each other without a plan's id (used again after a delete) and without the clock. Never the shape
+   of a lineId or of a step. */
+let TICKET_N = 0
+export const elogTicket = (): string => `${PAGE}.p${(++TICKET_N).toString(36)}`
 /* a step's identity on the saved lines: this page life's part and the command's number — `<page>.s<seq>`, never the shape
    of a lineId. An Undo reaches only this page life's steps, so the number needs no more than the page to be unique. */
 export const elogStepId = (seq: number) => `${PAGE}.s${seq.toString(36)}`
@@ -316,8 +339,11 @@ let OVER: ELogRow[] = []
 function didIn(v: any): Record<string, DayDid> | undefined {
   const obj = (x: any) => !!x && typeof x === 'object' && !Array.isArray(x), words = (x: any) => Array.isArray(x) && x.every(w => typeof w === 'string')
   const pair = (x: any) => words(x) && x.length === 2, places = (x: any, of: any[]) => Array.isArray(x) && x.every(i => Number.isInteger(i) && i >= 0 && i < of.length)
-  const good = (d: any) => obj(d) && (!d.at || (obj(d.at) && Object.values(d.at).every(pair))) && (!d.plan || pair(d.plan))
+  const did = (d: any) => (!d.at || (obj(d.at) && Object.values(d.at).every(pair)))
     && (!d.of || (obj(d.of) && Object.values(d.of).every((l: any) => obj(l) && words(l.lines) && places(l.was, l.lines) && places(l.now, l.lines))))
+  /* (a plan put in, a plan parked: engine/waiting.ts DayDid. A day kept with the earlier `plan` pair, on the branch alone, is not read) */
+  const good = (d: any) => obj(d) && did(d) && !d.plan && (!d.put || (obj(d.put) && typeof d.put.of === 'string' && (!d.put.base || (obj(d.put.base) && did(d.put.base)))))
+    && (!d.park || (obj(d.park) && words(Object.values(d.park))))
   const days = obj(v) ? Object.entries(v).filter(([iso, d]) => isoOk(iso) && good(d)) as [string, DayDid][] : []
   return days.length ? Object.fromEntries(days) : undefined
 }
@@ -366,6 +392,7 @@ export function elogLoad(): void {
     if (isHistPage(x.page) && typeof x.affects === 'boolean') { r.page = x.page; r.affects = x.affects }
     const did = didIn(x.did)
     if (did) r.did = did
+    if (x.did != null && Object.keys(did ?? {}).length !== (x.did && typeof x.did === 'object' ? Object.keys(x.did).length : -1)) r.dark = 1
     rows.push(r)
   }
   rows.sort(lineCmp)

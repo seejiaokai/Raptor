@@ -34,7 +34,7 @@
    The subscriber is registered once, at boot (initStore). */
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
-import { logAction, keyLabel, elogMayFile, elogStepId, elogStepUnits, elogStandIn, elogUnitFor, joinRuns, lineDays, lineRuns, type DayRun as Run, type LineAt } from '../engine/editlog'
+import { logAction, keyLabel, elogMayFile, elogStepId, elogStepUnits, elogStandIn, elogUnitFor, joinRuns, lineDays, lineRuns, ELOG, elogStanding, type DayRun as Run, type ELogRow, type LineAt } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import type { HistKind } from '../engine/histclass'
 import { stepSeqs } from '../undo/timeline'
@@ -50,10 +50,10 @@ import { PEOPLE } from '../engine/people'
 import { homeChangesOf, homeUnitOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { isOD, inputHere, inputSpanIso, inputSquadrons, inputTouches, inputUnitOf, stayedIn, INPUTS, isFly, isLeave, titleOf, toOf, isSansAvail, sansLetters, holds, idsOf, leadOf, namedOf, peopleOf, placeholderOf, remarksTyped, tillShown, tillTurned } from '../engine/inputs'
-import { parseVerId, dayIso } from '../engine/verid'
-import { dayApproved } from '../engine/publish'
+import { parseVerId, dayIso, verSeq } from '../engine/verid'
+import { dayApproved, dayCurVer, daySnapOf } from '../engine/publish'
 import type { Day } from '../engine/schema'
-import { whatChanged, type DayDid } from '../engine/waiting'
+import { lineOf, whatChanged, type DayDid } from '../engine/waiting'
 import { isoDayWords } from '../engine/weekstash'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin, lwUnitNow, setAppsWords } from './perms'
@@ -1287,14 +1287,14 @@ export function elogStepNow(): number | null {
    changed no day. So the two are told as one, from the day before the first to the day after the last. Only his own, one straight after the
    other: another's change to that day, an automatic one, an Undo, or a version out or taken back ends the wait, and nobody is named. */
 type Untold = { pid: string; was: any; now: any }
-const UNTOLD = { days: new Map<string, Untold>(), off: new Map<string, Untold>(), plan: new Map<string, Untold>() }     // each by the day's own record
+/* what a step did with a day's plans, worked out as it was done (plansIn): told with its maker's next line */
+type Plans = { pid: string; put?: NonNullable<DayDid['put']>; park?: NonNullable<DayDid['park']> }
+const UNTOLD = { days: new Map<string, Untold>(), off: new Map<string, Untold>(), plan: new Map<string, Plans>() }     // each by the day's own record
 const TAKEN = new WeakSet<CommitEnvelope>()
 function takeIn(env: CommitEnvelope): void {
   if (TAKEN.has(env)) return
   TAKEN.add(env)
   const pid = env.origin === 'user' ? env.actor?.personId : null
-  /* the plan a day stands on. The first "+ Alt Plan" makes two of the one day: it leaves the first of them, which had no name till then */
-  const planOf = (b: any, after: any) => b?.cd ?? (after?.dr ?? []).map((x: any) => x.id).find((id: any) => id !== after?.cd)
   const tell = (of: Map<string, Untold>, id: string, was: any, now: any) => {
     const t = of.get(id)
     if (pid == null || was == null || now == null) of.delete(id)
@@ -1308,9 +1308,72 @@ function takeIn(env: CommitEnvelope): void {
     }
     /* the warnings hidden on it: a hide, and what a version loaded or a plan put in its place brought with it */
     else if (c.collection === 'sched.mutes') tell(UNTOLD.off, id, c.before ?? [], c.after ?? [])
-    else if (c.collection === 'sched.book' && !same(c.before?.cd, c.after?.cd)) tell(UNTOLD.plan, id, planOf(c.before, c.after), c.after?.cd)
   }
+  /* (after the days: a plan put in sets where the day's untold change starts from) */
+  for (const c of env.changes as any[]) if (c.collection === 'sched.book' && !same(c.before?.cd, c.after?.cd)) plansIn(env, c, pid == null ? null : String(pid))
   for (const c of env.changes as any[]) if (c.collection === 'sched.book' && !same(c.before?.cv, c.after?.cv)) for (const of of Object.values(UNTOLD)) of.delete(String(c.id))
+}
+
+/* A PLAN PARKED, A PLAN PUT IN (engine/waiting.ts DayDid, lineOf; D99, D4597). A day with several plans is not built in the order
+   things were pressed, so the step that parks a plan and the step that puts one in each say so here, from the command's own record
+   of the day's book before it and after it, as it is done. No door says anything, and nothing reads a plan's id back out of the
+   history afterwards (which is how a look or a copy took another's name three times: an id is used again, a copy looks like a
+   switch, and the first copy of a day leaves a plan that had no id).
+   - PARKED: every plan that is not the live day after the step and was the live day before it, or was not there (the first
+     "+ Alt Plan" turns the day as it stood into the first of them). Under its ticket (engine/drafts.ts parkedNow) goes where its
+     stretch of acts began: the putting-in the live day stood on.
+   - PUT IN: the plan that was parked before the step and is the live day after it: the ticket it took up, and its base. A copy
+     ("+ Alt Plan") parks and puts nothing in: the live day goes on with its own acts, so a copy can take nobody's name.
+   A delete, a rename and a delete down to one park nothing and put nothing in: they leave no record, and need none. */
+const ticketOf = (plan: any): string => (Array.isArray(plan?.parked) && typeof plan.parked[0] === 'string' ? plan.parked[0] : '')
+function plansIn(env: CommitEnvelope, book: any, pid: string | null): void {
+  const id = String(book.id), { unit, local } = split(id), [week, n] = local.split('#'), di = +n!
+  if (pid == null || unit !== UNIT || week !== CURWEEK || !dayApproved(di)) { UNTOLD.plan.delete(id); return }
+  const iso = dayIso(week!, di), b = book.before ?? {}, a = book.after ?? {}
+  const was: any[] = Array.isArray(b.dr) ? b.dr : [], now: any[] = Array.isArray(a.dr) ? a.dr : []
+  const held = UNTOLD.plan.get(id), mine = held && held.pid === pid ? held : undefined, t: Plans = { pid, ...(mine?.park && { park: { ...mine.park } }), ...(mine?.put && { put: mine.put }) }
+  const { active, out, wall } = elogStanding(di, iso), rows = ELOG.rows
+  const parked = now.filter(x => x && x.id !== a.cd && ticketOf(x) && (x.id === b.cd || !was.some(y => y && y.id === x.id)))
+  if (parked.length) {
+    /* (the live day put in by a step that has no line yet: where its stretch began cannot be named) */
+    const on = mine?.put ? '?' : rows[lineOf(rows, iso, active, wall).put]?.lineId ?? ''
+    for (const x of parked) (t.park ??= {})[ticketOf(x)] = on
+  }
+  const from = was.find(x => x && x.id === a.cd && x.id !== b.cd)
+  if (from) {
+    t.put = planPutIn(from, mine?.park?.[ticketOf(from)], di, iso, rows, active, out)
+    /* what he changed on the plan he left and no line had told is not this plan's: the day's untold change starts again, from the
+       plan as it was parked to the day as the step left it (what the putting-in itself altered) */
+    const day: any = (env.changes as any[]).find(c => c.collection === 'days' && String(c.id) === id)
+    if (day?.after != null && from.d != null) UNTOLD.days.set(id, { pid, was: from.d, now: day.after })
+    else UNTOLD.days.delete(id)
+  }
+  if (t.park || t.put) UNTOLD.plan.set(id, t)
+}
+/* WHAT A PARKED PLAN BRINGS AS IT IS PUT IN. Three cases, each decided by what is kept and never by a guess, nor by the clock:
+   1. Parked before the day went out as it now stands (its stamp names an earlier issue, or none; or the record of its parking
+      stands before the line that put the day out, which tells a day taken back and put out again under the same number):
+      nothing has been done on it since, so all it differs by from the day that went out stood on it then. That is its base,
+      measured here, once.
+   2. Parked since, and the record of that parking is kept (found by its ticket): its base is the base of the putting-in its
+      stretch began with (it was put in before, and what it brought then is what it brings now); it began with none: it was the
+      live day as the day went out, or a copy of what was, and brought nothing.
+   3. Parked since and no record (its line is gone, or was never kept), or a plan with no stamp (parked before this was built):
+      nothing is known. No ticket, no base, and "To go out" names nobody for what it brings. */
+function planPutIn(from: any, untold: string | undefined, di: number, iso: string, rows: readonly ELogRow[], active: (r: ELogRow) => boolean, out: number): NonNullable<DayDid['put']> {
+  const ticket = ticketOf(from), then = ticket ? Number(from.parked[1]) : NaN, ver = dayCurVer(di), issue = ver == null ? -1 : verSeq(String(ver))
+  if (!ticket || !Number.isInteger(then)) return { of: '' }
+  let p = -1                                                              // the line that keeps the record of its parking
+  if (untold == null) for (p = rows.length - 1; p >= 0 && !(active(rows[p]!) && rows[p]!.did?.[iso]?.park?.[ticket] != null); p--);
+  if (then < issue || (p >= 0 && p < out)) {
+    const snap: any = daySnapOf(di, ver), base = snap?.d && from.d ? whatChanged(snap.d as Day, from.d as Day, di) : null
+    return { of: ticket, ...(base && { base }) }
+  }
+  const on = untold ?? (p >= 0 ? rows[p]!.did![iso]!.park![ticket]! : null)
+  if (on == null) return { of: '' }
+  const at = on && on !== '?' ? rows.findIndex(r => r.lineId === on) : -1
+  const base = at > out && active(rows[at]!) ? rows[at]!.did?.[iso]?.put?.base : undefined
+  return { of: ticket, ...(base && { base }) }
 }
 /** for a line of this person's, now being kept: all he did to the days that are out that no line has told */
 export function elogDidNow(pid: string | null): Record<string, DayDid> | null {
@@ -1318,7 +1381,7 @@ export function elogDidNow(pid: string | null): Record<string, DayDid> | null {
   if (!env || pid == null || env.origin === 'restore') return null
   if (env.type !== 'elog.line') takeIn(env)
   const out: Record<string, DayDid> = {}, its = new Set(env.changes.map(c => String(c.id)))
-  const told = (of: Map<string, Untold>, did: (t: Untold, di: number, id: string) => DayDid | null) => {
+  const told = <T extends { pid: string }>(of: Map<string, T>, did: (t: T, di: number, id: string) => DayDid | null) => {
     for (const [id, t] of [...of]) {
       const { unit, local } = split(id), [week, n] = local.split('#'), di = +n!
       if (t.pid !== String(pid) || unit !== UNIT) continue
@@ -1335,7 +1398,7 @@ export function elogDidNow(pid: string | null): Record<string, DayDid> | null {
     const [a, b]: Set<string>[] = [new Set(t.was), new Set(t.now)], moved = [...new Set([...a, ...b])].filter(k => a.has(k) !== b.has(k))
     return moved.length ? { at: Object.fromEntries(moved.map(k => ['h|' + k, a.has(k) ? ['h', ''] : ['', 'h']])) } : null
   })
-  told(UNTOLD.plan, t => ({ plan: [String(t.was), String(t.now)] }))
+  told(UNTOLD.plan, t => ({ ...(t.put && { put: t.put }), ...(t.park && { park: t.park }) }))
   return Object.keys(out).length ? out : null
 }
 

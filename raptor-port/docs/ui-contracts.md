@@ -1591,7 +1591,10 @@ history).
   older version loaded names whoever loaded it, the warnings it hides or shows again too (the agent's reading of D4167). Where something
   changed and no act tells of it, nobody is named.
   - **A plan switched in** names whoever switched for what stood on it as the day went out; what was changed on it since stays theirs who
-    changed it, however often somebody looks at another plan between (`onThisPlan`; the agent's reading of D99).
+    changed it, however often somebody looks at another plan between, and in one change of several parts what was typed since wins over what
+    the plan brought (the agent's readings of D99). **"+ Alt Plan" brings nothing in, so it takes nobody's name** (D4721). The step that sets a
+    plan aside and the step that brings one in each say so on their history line (`park`, `put`), and `waiting.ts lineOf` only follows those:
+    never work out from plan ids or the order of presses which plan a change was made on (an id is used again after a delete). A link missing: "earlier".
   - **A row deleted** says only who still stood on it: a person moved off it before is theirs who moved them. A scheduler note's "Make
     public" is told apart from its words, so clearing and typing them again takes nobody's name.
   - **A person deleted** is off their days by the deletion, on any week, open or not: whoever deleted them, or set the posting out that did,
@@ -1604,7 +1607,8 @@ history).
   - An input's own facts (a meeting's time, remark, red box, people, days) and a person's own part come from the input's lines, not from
     these records: a part deleted, rejected or moved off the day is whoever
     did that, not whoever gave it (`partGone`); one handed on since is whoever handed it on; nobody where no line says who.
-  Pins: `ui/whodid.test.tsx`, `ui/whodid-twohands.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `engine/waiting.test.ts`, `ui/marklines.test.tsx`,
+  Pins: `ui/whodid.test.tsx`, `ui/whodid-twohands.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `ui/whodid-plans.test.tsx`, `ui/whodid-plans-roads.test.tsx`, `ui/whodid-plans-random.test.tsx`,
+  `engine/waiting.test.ts`, `engine/waiting-plans.test.ts`, `ui/marklines.test.tsx`,
   `ui/pendpart.test.tsx`.
 - **A day note's lines follow the note** (28 Dec 26): through a delete or a drag of another, an Undo, a day template and a switch of plans,
   by the note's own id (`engine/editlog.ts lineKey`). A reader asks `lineKey(r)`, never `r.key`, where a line stands. The note gone, its

@@ -447,7 +447,7 @@ Everything about a week's publication state, keyed by day index 0..6.
 | `sign` | `{ di: { cur, sked, plan, appr } }` | the four sign-off slots per day; each value is a **PEOPLE id** when signed (the picker's options are ids, `src/ui/html.ts`, written by `src/engine/publish.ts:setSign` from the Shell's sign-picker handler) and `''` when unsigned |
 | `orig` | `{ di: snapshot }` | the day as first published |
 | `cur` | `{ di: 'orig' \| n }` | which version each day currently shows |
-| `drafts`, `curDraft` | `{ di: [{id,name,d,sign?,signBind?}] }`, `{ di }` | per-day alternate plans and which is live; each blob carries its OWN sign-offs + AM-06 bindings since 15 Sep 26 (item 1a) |
+| `drafts`, `curDraft` | `{ di: [{id,name,d,sign?,signBind?,parked?}] }`, `{ di }` | per-day alternate plans and which is live; `parked` (28 Dec 26, D4721), on a plan set aside, `[ticket, issue]`: a mark of that setting-aside, never the plan's id, and the issue the day stood at (-1 not out, 0 the Original, n ALn); each blob carries its OWN sign-offs + AM-06 bindings since 15 Sep 26 (item 1a) |
 
 Synthetic keys ride the same book: `del:<day>.<n>.<kind>` (a deletion),
 `mov:…` (a move), `inp:<day>.<token>` (an input filing).
@@ -606,7 +606,9 @@ none.
 **`did`** (28 Dec 26, D4597): what the line's step did to each day that is out, by calendar day, on the first line kept of the step
 alone: `at`, each place that changed as `[before, after]` (a row there or not, a part of a box, how many times a person stands on a
 place, a warning hidden or not), `of`, each list whose lines or order changed, `{ lines, was, now }`: each line once, and the two lists as
-places in `lines`, and `plan`, the plan left and the one put in. "To go out" names a change's maker from it
+places in `lines`; and with several plans on the day, `park`, `{ <ticket>: <lineId> }`, for each plan the step set aside the line that had
+put it in ('' none, '?' not known), and `put`, `{ of: <ticket>, base? }`, the plan it brought in and what that plan already differed by
+from the day that went out (as `at` and `of`). "To go out" names a change's maker from it
 (`src/engine/waiting.ts DayDid`). A day in it that does not read whole is dropped on load, and names nobody.
 `pv` holds the underlying values as two strings, `[before, after]`. `elogLoad` keeps both fields on the same line.
 

@@ -3,9 +3,11 @@
 Job [ASTRA-LOOK-BACK-FAULTS], branch `claude/lookback-published`, pull request 1088. High risk (the published record): part of that job's FULL check.
 The Fable's redesign (D4340) cured the faults it was shown, and three blind reads found the same kind again. So by D4597 a fresh Opus and a fresh
 Astra each redesigned it, blind. **The chat picked the Opus's** (whole, with its code: `../briefs/2026-12-28-lookback-published-redesign2-opus.md`).
-Where that paper and this plan differ, this plan holds. It replaces §4 of `2026-12-28-lookback-published-as-built-plan.md` where the two differ.
+**Its piece about plans was designed again (D4721, his one-off):** a fresh Fable and a fresh Astra, blind. The chat picked the Fable's
+(`../briefs/2026-12-28-lookback-published-redesign3-fable.md`) with one rule of Astra's (`…-redesign3-astra.md`): §2, 9 and §10.
+Where those papers and this plan differ, this plan holds. It replaces §4 of `2026-12-28-lookback-published-as-built-plan.md` where the two differ.
 
-Files it changes: raptor-port/src/engine/waiting.ts, raptor-port/src/engine/editlog.ts, raptor-port/src/engine/hooks.ts, raptor-port/src/engine/listmatch.ts, raptor-port/src/engine/units.ts, raptor-port/src/engine/orderplaces.ts, raptor-port/src/state/changelines.ts, raptor-port/src/state/person-delete.ts, raptor-port/src/state/store.ts, raptor-port/src/ui/pendlist.ts, raptor-port/src/ui/rowlines.ts, raptor-port/src/engine/publish.ts, raptor-port/src/ui/Modals.tsx, raptor-port/src/ui/ChangesWindow.tsx, raptor-port/src/ui/histbubble.ts
+Files it changes: raptor-port/src/engine/waiting.ts, raptor-port/src/engine/editlog.ts, raptor-port/src/engine/drafts.ts, raptor-port/src/engine/schema.ts, raptor-port/src/engine/hooks.ts, raptor-port/src/engine/listmatch.ts, raptor-port/src/engine/units.ts, raptor-port/src/engine/orderplaces.ts, raptor-port/src/state/changelines.ts, raptor-port/src/state/person-delete.ts, raptor-port/src/state/store.ts, raptor-port/src/ui/pendlist.ts, raptor-port/src/ui/rowlines.ts, raptor-port/src/engine/publish.ts, raptor-port/src/ui/Modals.tsx, raptor-port/src/ui/ChangesWindow.tsx, raptor-port/src/ui/histbubble.ts
 
 The number in "N pending", what is listed, every word of the list, the signatures, the published record and everyone's rights stay as they are.
 Only the name and the time beside a waiting change, and so its place in the list (newest first, D119), can differ from today; and "All changes" no
@@ -37,8 +39,16 @@ what was pressed, not what became different. Each act the sentences could not ex
    takes away still names nobody, as today.
 8. A row deleted tells only of the people still on it. "Make public" is told apart from the note's words. A warning hidden, or shown again
    by a version loaded, is told in the same record.
-9. **A plan left and come back to as it was left (a reading, told to him at the close).** The switch names who switched, for what stood on
-   the plan as the day went out. What was changed on it since stays theirs who changed it: looking at another plan takes nobody's name (D99).
+9. **Several plans on one day (readings, told to him at the close).** The step that sets a plan aside, and the step that brings one back,
+   each write down which run of changes that plan carries, as it is done. The list follows those notes; it never works a plan out
+   afterwards from the order of presses or from a plan's id, which is used again after a delete. So:
+   - what a plan already differed by as the day went out names whoever brought it in, at that time. Another who looks elsewhere and
+     comes back takes that name, as today: he brought it in last;
+   - what was changed on a plan since stays theirs who changed it, with its own time, however often anybody looks at another (D99);
+   - "+ Alt Plan" brings nothing in, so it can take nobody's name; the copy carries its original's makers up to the copy;
+   - what a plan brought never beats what somebody typed on it since, in one change of several parts (a take-off and a landing);
+   - a plan set aside carries a mark of its own (`DayDraft.parked`: a ticket, and the issue the day stood at), and the history line keeps the
+     two notes (`DayDid.park`, `DayDid.put`), by one place in the code, from the command's own record: no button has to remember it.
 10. **An input's own changes are not in these records.** A meeting's row is worked out from its input, whose history lines already say who
    changed what, on every day. "To go out" reads those, as today.
 
@@ -52,6 +62,9 @@ what was pressed, not what became different. Each act the sentences could not ex
 | 5 | An input filed since the day went out is handed to another man by Hunter | Hunter |
 | 6 | Two lines swapped by typing over both boxes: In-time, Traffic, day notes | who typed the second |
 | 7 | Plan B, then A, then B again by Hunter | Hunter, for what stood on B as the day went out; whoever changed B since, for that |
+| 7a | The same, then "+ Alt Plan" by Hunter, who types nothing | the same names as before the copy |
+| 7b | B's take-off differed as the day went out; Saber changes the landing on B; Hunter looks at A and comes back | Saber, for the one time change |
+| 7c | A plan deleted, "+ Alt Plan" again: the new plan takes the old one's id | whoever changed the new one; what it copied, its original's makers |
 | 8 | An older issued version is loaded over a newer one | who loaded it |
 | 9 | Saber ticks TPOD; Hunter ticks NAV and unticks it | Saber |
 | 10 | Saber cut Hex's part out; Hunter hands it to another man | Hunter, on both lines |
@@ -65,6 +78,13 @@ switcher; it does not say who is named. The load has its own history line and ma
 - Two lines that read the same: which copy is whose cannot be told, so each waiting line names one hand whose act on that wording still stands. The day
   went out with "Alpha" twice: Saber takes one and Hunter the other, one line each; Hunter takes the other and types it back, one line, Saber's.
 - An order has one name, the newest hand among the pairs still turned (as today).
+- A plan brought back whose note is gone (past the 2,000 lines, or a record that will not read): "earlier" for what it brings. Where the
+  record that will not read stands between, what was done before it is not followed either.
+- **Accepted, not fixed (D4182):** after "Clear edit history…" on Admin → Data takes only a stretch of the history, a day with several plans may name
+  the wrong person for a change older than that stretch. The button goes at the move to the database (D1752). No cure, no test; not D4721's stop.
+- Words typed in the Traffic window, never given a line, on a plan then set aside: "earlier" there. No presses are known that do it.
+- Which changes belong to a plan's run goes by the order the history lines are kept in, as "since the day went out" already does: a PC
+  clock set back between presses and a reload could misplace one.
 - "What this day earns" names nobody, as today, even where one press did it: filed as [OIL-DECISION-NAME].
 
 ## 5. Tests, written first
@@ -73,6 +93,10 @@ New files `ui/whodid*.test.tsx` and `engine/waiting.test.ts`:
 - every order of two hands over a swap, and of three hands over three lines (all 216 runs of three new orders, held against a simple check of its own);
 - one hand, three hands and plan switches at random, a fixed seed: never a wrong name, never a blank;
 - Undo and Redo, a reload, the week left and come back to, Publish and Unpublish, the 2,000 limit, an unreadable record, a refused act, another squadron;
+- plans (`ui/whodid-plans.test.tsx`, `engine/waiting-plans.test.ts`): every road the designers' order lists: a switch, back, a copy first, after a
+  look and twice, a rename, a delete down to one, three plans and four, Undo and Redo, a reload, the week left, a version loaded, an amendment out
+  and taken back between, the 2,000 limit, a person posted out or deleted off a plan set aside; and rows 7a to 7c;
+- three hands switch, copy, delete, rename, undo and publish at random (`ui/whodid-plans-random.test.tsx`), held against a table of its own;
 - every control in the design's §4, one hand: that hand is named;
 - **the standing rule:** a step that changes a published day leaves a record on a history line, held in every scheduler test (`testing/record-rule.ts`, its own test beside it). A test that writes straight
   into a day, as no control does, says so in words (`noRecordAsked`), where it writes: nineteen files do (each step looked at one by one, 28 Dec; no real button was among them);
@@ -85,15 +109,18 @@ kind of waiting change has its place in the record"; and `orderplaces.test.tsx`'
 ## 6. Speed and size
 About 2 ms more for an edit on a published day, measured in the test runner on his PC; opening the list gets quicker. To be timed on a phone-sized
 run before the walk. A list of 40 lines re-ordered 40 times opens in 5 to 8 ms, against 11 before the build. A usual record is 70 to 800
-letters, a plan switch some 2,000; one full stop put to one of eight long day notes keeps some 2,000 (each line kept once).
+letters, a plan switch some 160 on top of what it changed; one full stop put to one of eight long day notes keeps some 2,000 (each line kept once).
 
 ## 7. The papers it corrects
-`ui-contracts.md` (a line deleted and typed again "names nobody": now its hand), `data-schema.md` and `data-model.md` (the record on a history line),
+`ui-contracts.md` (a line deleted and typed again "names nobody": now its hand; whose name shows with several plans), `data-schema.md` and
+`data-model.md` (the record on a history line, a plan's mark),
 `file-map.md`, and §3 and §4 of the as-built plan (an In-time drag keeps its own line and words).
 
 ## 8. The check
 A fresh Astra and a fresh Opus read this plan and its trial code before it is built (D4340). After it: two Astras and one Opus, blind (D4341), with the
-small fixes of 28 Dec. Then the walk, with a case for each row of §3.
+small fixes of 28 Dec. Then the walk, with a case for each row of §3. For the piece about plans, each designer worked blind on the
+code as it stood, and the chat ran each trial against the other's tests. A fresh helper checks this rewrite against his rulings and the rest of the plan
+(D4171). The three code readers read it as built.
 
 ## 9. What its two readers found (28 Dec 26), and what became of it
 Both read the plan and the trial blind. The build was committed on the branch as their reports came in, and pushed only once every find was cured. Astra: twelve finds, "do not build unchanged". The Opus: five, "build with these changes". The host reproduced
@@ -106,3 +133,15 @@ each on the built code, then cured it, its test first (`ui/whodid-twohands.test.
   took the credit for their going. Cured: the line about their coming is marked.
 - **Not built:** a day record for an input's own changes (§2, 10). A store named "—" is refused since 28 Dec. "No OIL earned" has no name today either:
   filed.
+
+## 10. The piece about plans, designed a third time (D4721, 28 Dec 26)
+**Why it kept coming back.** A day with several plans is not built in the order things were pressed: each plan has its own run of changes, and a copy
+shares its original's. The app kept only the order of presses and guessed the rest from the plans' ids, so each mend taught it one more case.
+- **The Fable's:** the notes of §2, 9. 224 lines in, 78 out, six files. **Astra's:** each plan carries a chain of its own acts, in the day's saved book.
+  220 to 300 lines, and it touches publishing, Undo and who may save what. Both cure the fault he was told of.
+- **Each trial was run against the other's tests.** The Fable's alone still gave a wrong name in row 7b, and where an In-time line had been
+  typed over; Astra's rule (the fourth point of §2, 9) cures both, in three small edits. What was left of Astra's that fails is no wrong name.
+- **Not taken:** the simple rule (whoever switched or copied last is named for all that waits). It names people for what they did not do (D99).
+- **An older wrong name it cures as well:** once the history had passed its 2,000 lines, whoever came back to a plan was named for another's change.
+  It reads "earlier" now. The Fable's cure for a cleared stretch of history is left out (§4, D4182).
+- **If a wrong name round plans turns up once more: stop and tell him** (D4721).
