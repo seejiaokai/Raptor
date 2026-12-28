@@ -252,7 +252,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [INPUT-WALK-SMALL-FINDS] — eight small things the second walk of the input window met (a question out of sight, a note that blames the dates); none loses anything.
 - [HOLIDAY-SAVE-REFUSED-QUIET] — a holiday the app refuses to save would be reported as saved; first find whether anyone can meet it.
 - [UNDO-SMALL-ONES] — iPhone typing at Undo, untrue displays, nine unsure (his D4360); after [UNDO-BOXES-FOLLOW].
-- [FIRST-ADMIN-WALK-LEADS] — eleven small, older things the walk of 28 Dec met on Users, the Undo and the Leave War.
+- [FIRST-ADMIN-WALK-LEADS] — small, older things the walk of 28 Dec met on Users, the Undo and the Leave War; three built 29 Dec, waiting to go live.
 - [INPUT-CHOICE-POPUP] — the box asking which change to keep, for somebody else's change: its new design, and on the schedule too; at the database step.
 - [UNDO-NAMES-PART] — the Undo note names which part of an input it took back ("Undid: Saint's Appointment, remarks"); Inputs only, later, by his word.
 - [LW-FILE-OTHER-SQN-OIL] — several men of another squadron filed at once on the Leave War: the OIL question opens for the first of them only (read in the code, not yet run).
@@ -5063,17 +5063,19 @@ is untold. To name both, `holidayTodo` would split the run at each change of hol
 
 ### [FIRST-ADMIN-WALK-LEADS] Small, older things the first-admin walk met (28 Dec 26, chat 643)
 Found by the ten walkers of D4720's job, none made by it, each with its code place in `D:/raptor-work/643/leads.md` (the numbers are that list's):
-- (5) Admin → Users: a quick second press on Save or Suspend opens another man's row, as the list moves up.
+- (5) Admin → Users: a quick second press on Save or Suspend opens another man's row, as the list moves up. **Built 29 Dec 26** (`claude/users-small-644`, `ui/users-second-press.test.tsx`), every other press of the page that takes its own button away with it; closed when it is live.
 - (7) An admin who is no master admin makes a Plan holder a member, then Undo: the role is back, the Plan is not (D2626), and "Undid: Ranger's role" does not say so. D2402's words, ruled and not built, would be untrue here: their builder needs this case. **Half done 28 Dec 26 (chat 644):** where nobody but a master admin can plan that squadron now, the note says so in D4720's sentence (`ui/planlost-undo.test.tsx`); left: where another Plan holder remains, the note is still silent.
 - (10) Archive then Restore: the note does not say his Plan of another squadron stays ended (D2311).
 - (16) A posting's date a year or more off prints no year: "On 3 Jan", "From Mon 3 Jan", "POSTING OUT 3 JAN" for 2028.
 - (17) A press that lets another man's waiting posting run archives or deletes him and says only its own receipt; the bell line tells it (D1547).
-- (21) An Undo from the Scheduler Board opens Users at its top, the person changed out of sight, against D672.
-- (22) "Switch back to the admin view to undo that." still stands some seconds after he has switched back.
+- (21) An Undo from the Scheduler Board opens Users at its top, the person changed out of sight, against D672. **Built 29 Dec 26** (the same branch, `ui/undo-lands-on-man.test.tsx`); closed when it is live. Left: (30).
+- (22) "Switch back to the admin view to undo that." still stands some seconds after he has switched back. **Built 29 Dec 26** (the same branch, `ui/switch-back-note.test.tsx`); closed when it is live.
 - (23) Leave War, JAN - DEC 27: 1 Jan wears the ring today wears (it marks the day the grid was brought to); on the phone engine some people are missing for some seconds.
 - (24) A phone on its side: Admin's list of pages is a box about 195 high that scrolls by itself.
 - (26) On a phone a row in the Archived group shows no role; a desktop shows it.
 - (29) Picking None or View on the access line moves Save up (24px on a desktop, 41 on a phone).
+- (30) Read in the code, 29 Dec 26, not pressed: Admin → Users, "Waiting for access", "Give access", "New person", "Add person and give access", then Undo: it goes to Quals, where the new man has no row any more; the request put back on Users is not shown (D672).
+- (31) A phone, Admin's list of pages: after one press on "Squadrons" the "142" row stands under the finger, so a second quick press would open it (measured 29 Dec 26, the double press not made).
 **Place:** with the next job on Admin → Users; (23) with the Leave War's. A failing test first for each; what a person would see is drawn first (D1625).
 
 ### [UNDO-SMALL-ONES] iPhone typing at Undo, untrue displays, and nine unsure ones (his D4360, 22 Dec 26, chat 515) — OPEN, after [UNDO-BOXES-FOLLOW]
