@@ -255,7 +255,7 @@ and checked, so a short night leaves that pull request as its checked jobs.
   4. the allowance used (the weekly figure at the start and now), how full this chat is, and whether it compacted; and
      the PC since the last morning report (its first line says from when), in a few plain lines — who used it, who waited, what should have gone elsewhere — from
      `node raptor-port/scripts/gatelock.mjs report --morning --chat <n>` (D4430). If it says another chat was given it, say so;
-  5. `Walk:` (per job, from its evidence sheet), `Not checked:` (per job, what went unchecked and why, D4301) and `Rulings:`;
+  5. `Walk:` (per job, from its evidence sheet), `Not checked:` (per job, what went unchecked and why, D4301) and `Rulings:`, then the program's print of the jobs (`bug-check-order.md` §9, D4643);
   6. **"What you do now"**, numbered: his look on his iPhone at what needs it, his answers, "merge live" when he is
      happy, and whether the next job wants a fresh chat (with its ready-to-paste opening line, which itself switches the
      new chat to the branch — he picks nothing, D975).

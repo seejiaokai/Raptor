@@ -112,7 +112,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
 19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
     `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or
-    corrected, or why none; the agent's reading, D4634),
+    corrected, or why none; the agent's reading, D4634), the program's print of its jobs (§9, D4643),
     each reversed test's old and new answers and his ruling (ask him before release if none, D4503),
     and the `Docs:` and `docsize:` lines copied from `npm run docsize`. No `Walk:` line, no "ready for merge live".
 21. **Before calling it bug-checked** — open **§12** and tick every box; nothing stands in for an unticked one.

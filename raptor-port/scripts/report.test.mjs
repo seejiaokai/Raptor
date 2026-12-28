@@ -241,7 +241,7 @@ test('MADE UP: FAILED names the parts that failed, GitHub\'s summary only where 
 
 test('MADE UP: the job changed, or GitHub went silent, before the last look: no line under its title stands; a clash GitHub has not worked out', () => {
   const j = open(1, 'x', { runs: both(T, U, U), plan: { small: 40, total: 1, open: 1, slips: [] } })
-  for (const [gone, why] of [['moved', 'The job changed on GitHub while this was being read.'], ['silent', 'GitHub did not answer.']])
+  for (const [gone, why] of [['moved', 'The job changed on GitHub while this was being read.'], ['joins', 'The version this job joins changed while this was being read.'], ['silent', 'GitHub did not answer.']])
     assert.deepEqual(between({ jobs: [{ ...j, gone }] }), ['Job 1: x', ...['Live', 'GitHub\'s checks', 'Plan', 'This PC'].map(l => `${l}: NOT CHECKED. ${why}`)])
   const unsure = ' Whether it clashes with the live version is not known yet.'
   assert.equal(line(open(1, 'x', { runs: both(T, U, U), clash: null }), 'GitHub\'s checks:'), 'GitHub\'s checks: PASSED 28 Dec 03:10.' + unsure)
@@ -273,7 +273,10 @@ test('MADE UP: the plan, once its check is live', () => {
   assert.equal(plan({ small: 50, total: 41, open: 41, slips: [] }), 'Plan: not needed, a small change (41 lines of code).', 'what is small is the plan check\'s to say')
   assert.equal(plan({ total: 200, open: 0, slips: [slip(0)] }), 'Plan: checked by a second helper before the code was written.')
   assert.equal(plan({ total: 230, open: 30, slips: [slip(0), slip(1200)] }), 'Plan: checked by a second helper after 1,200 lines of the code were written.')
-  assert.equal(plan({ total: 300, open: 41, slips: [slip(0)] }), 'Plan: NOT CHECKED. 41 lines of code under no checked plan.')
+  assert.equal(plan({ total: 300, open: 41, slips: [slip(0)] }), 'Plan: NOT CHECKED. 41 lines of code under no plan that the plan check has cleared.')
+  const file = (left, why) => ({ file: 'a.mjs', lines: 41, left, ...(why ? { why } : {}) }), some = 'Plan: NOT CHECKED. Code under no plan that the plan check has cleared, not all of it countable.'
+  assert.equal(plan({ total: 300, open: 41, slips: [], files: [file(41, 'binary')] }), some)
+  assert.equal(plan({ total: 300, open: 41, slips: [], files: [file(41), file(0, 'binary')] }), 'Plan: NOT CHECKED. 41 lines of code under no plan that the plan check has cleared.', 'one a plan covers takes no count away')
   assert.equal(plan({ total: 200, open: 0, slips: [{ commit: M, lines: 90 }, slip(0, 110)] }), 'Plan: NOT CHECKED. Let by on your word "start it unchecked".')
   // a slip that covers no line of it says nothing; one whose lines nobody counted, and a count that broke, are not passed off as checked
   assert.equal(plan({ total: 200, open: 0, slips: [slip(0), { commit: M, lines: 0 }, slip(9, 0)] }), 'Plan: checked by a second helper before the code was written.')
@@ -286,7 +289,8 @@ test('MADE UP: the folder', () => {
   assert.equal(pc(null), 'This PC: NOT CHECKED. git did not answer.')
   assert.equal(pc({ unsaved: 1, unsent: 1 }), 'This PC: 1 file changed and not saved, 1 saved change not yet sent to GitHub.')
   // saved changes the job does not hold, sent on another branch: said; all of them unsent: the line above says it
-  assert.equal(pc({ unsaved: 0, unsent: 0, apart: 4 }), 'This PC: this folder holds 4 saved changes that are not in this job.')
+  assert.equal(pc({ unsaved: 0, unsent: 0, apart: 4 }), 'This PC: this folder holds 4 saved changes that are not in this job. This PC last saw them all on GitHub.')
+  assert.equal(pc({ unsaved: 3, unsent: 0, apart: 1 }), 'This PC: this folder holds 1 saved change that is not in this job. This PC last saw it on GitHub. 3 files changed and not saved.')
   assert.equal(pc({ unsaved: 2, unsent: 1, apart: 3 }), 'This PC: this folder holds 3 saved changes that are not in this job. 1 of them not yet sent to GitHub. 2 files changed and not saved.')
   assert.equal(pc({ unsaved: 0, unsent: 2, apart: 2 }), 'This PC: nothing unsaved, 2 saved changes not yet sent to GitHub.')
 })
@@ -300,6 +304,9 @@ test('MADE UP: a title is text: one line, no tag, no ruling number, no address; 
   assert.equal(title('and/or 7:30, 24/7, N/A: src/ui/x.ts'), 'Job 1: and/or 7:30, 24/7, N/A: src/ui/x.ts')
   assert.equal(title('Chat 466: the trim ([HANDOFF-TRIM], his D4232)'), 'Job 1: Chat 466: the trim'); assert.equal(title('a ([X-Y], D1-D3) b (his D7)'), 'Job 1: a b (his D7)')
   assert.equal(title('Backlog: three small phone faults ([PHONE-SMALL-FINDS])'), 'Job 1: Backlog: three small phone faults'); assert.equal(title('gather() asks ( [X-Y], [Z]. ) again'), 'Job 1: gather() asks again', 'a bracket nobody emptied stays')
+  assert.equal(title('Leave War: a thin line where each month starts (D3024); no SANS choice for a man already SANS (D2163)'), 'Job 1: Leave War: a thin line where each month starts; no SANS choice for a man already SANS', 'pull request 1041')
+  assert.equal(title('a [X-Y] , b ([Z]) [W]: c (D1) [V] . d'), 'Job 1: a, b: c. d'); assert.equal(title('a ; b , c [X] d'), 'Job 1: a ; b , c d', 'a space that somebody typed stays')
+  assert.equal(title('Fix (D1, [TAG] D2)'), 'Job 1: Fix'); assert.equal(title('Fix (D1 [TAG] and D2); more'), 'Job 1: Fix; more')
   assert.equal(title('[ONLY-A-TAG]'), 'Job 1: [ONLY-A-TAG]')
   assert.equal(dressed(['first', 'Job 1: **b** _i_ `c` <img src=x> [l](u) & | ~ \\', 'last']),
     '- **first**\n- Job 1: \\*\\*b\\*\\* \\_i\\_ \\`c\\` \\<img src=x\\> \\[l\\](u) \\& \\| \\~ \\\\\n- **last**\n')
@@ -355,7 +362,7 @@ test('gather: an open job: every question, word for word', async () => {
     `git (the project) diff --no-renames --no-ext-diff --no-color --name-only -z ${MAIN}...${HEAD}`,
     `git (the project) diff --no-renames --no-ext-diff --no-color -U0 ${MAIN}...${HEAD} -- *.test.ts *.test.tsx *.test.mjs *.spec.ts *selftest.mjs`,
     'git (his folder) rev-parse --verify HEAD', `git (his folder) merge-base --is-ancestor ${HEAD} HEAD`, 'git (his folder) status --porcelain=v1 -z --untracked-files=all',
-    `git (his folder) rev-list --count HEAD --not --remotes ${HEAD}`, `git (his folder) rev-list --count HEAD --not ${HEAD} ${MAIN}`].sort())
+    `git (his folder) rev-list --count HEAD --not --remotes=origin ${HEAD}`, `git (his folder) rev-list --count HEAD --not ${HEAD} ${MAIN}`].sort())
   assert.equal(w.said.at(-1), view, 'the version is asked again last of all'); assert.equal(w.said.filter(x => x === view).length, 2)
 })
 test('gather: with several jobs the last look comes after the last of all other questions', async () => {
@@ -403,8 +410,8 @@ test('the two workflows are named as the project\'s own files name them', () => 
 
 /* the last look */
 test('gather: the last look: another version, state or base, or none at all: nothing read first is passed off as the job\'s, and nothing is read after it', async () => {
-  const diff = { '-U0': OK('+test(\'a\', () => {})') }, moved = 'NOT CHECKED. The job changed on GitHub while this was being read.', silent = 'NOT CHECKED. GitHub did not answer.'
-  for (const [last, why] of [[{ ...VIEW, headRefOid: 'c'.repeat(40) }, moved], [MERGED, moved], [{ ...VIEW, state: 'CLOSED' }, moved], [{ ...VIEW, baseRefName: 'side' }, moved], [{ ...VIEW, baseRefOid: WAS }, moved], [NO(null), silent], ['{}', silent]]) {
+  const diff = { '-U0': OK('+test(\'a\', () => {})') }, moved = 'NOT CHECKED. The job changed on GitHub while this was being read.', joins = 'NOT CHECKED. The version this job joins changed while this was being read.', silent = 'NOT CHECKED. GitHub did not answer.'
+  for (const [last, why] of [[{ ...VIEW, headRefOid: 'c'.repeat(40) }, moved], [MERGED, moved], [{ ...VIEW, state: 'CLOSED' }, moved], [{ ...VIEW, baseRefName: 'side' }, moved], [{ ...VIEW, baseRefOid: WAS }, joins], [{ ...VIEW, baseRefOid: WAS, headRefOid: 'c'.repeat(40) }, moved], [{ ...VIEW, baseRefOid: null }, silent], [NO(null), silent], ['{}', silent]]) {
     const w = world(diff, VIEW, last), f = await asks(w, { tests: ['a'] })
     assert.deepEqual(f.lines, ['Job 7: x', `Live: ${why}`, `GitHub's checks: ${why}`, PLAN, `This PC: ${why}`, `Test "a": ${why}`]); assert.ok(w.said.at(-1).startsWith('gh pr view'))
   }
@@ -412,10 +419,10 @@ test('gather: the last look: another version, state or base, or none at all: not
 })
 test('gather: main asked again with the last look: another job merged meanwhile, or no answer, and no line stands', async () => {
   const mains = (...ids) => () => ids.length > 1 ? ids.shift() : ids[0], tip = id => OK(`${id}\trefs/heads/main\n`), all = why => ['Live', 'GitHub\'s checks', 'Plan', 'This PC'].map(l => l === 'Plan' ? PLAN : `${l}: NOT CHECKED. ${why}`)
-  assert.deepEqual((await facts({ 'ls-remote': mains(tip(MAIN), tip(WAS)) })).lines.slice(1), all('The job changed on GitHub while this was being read.'))
+  assert.deepEqual((await facts({ 'ls-remote': mains(tip(MAIN), tip(WAS)) })).lines.slice(1), all('The version this job joins changed while this was being read.'))
   assert.deepEqual((await facts({ 'ls-remote': mains(tip(MAIN), NO(null)) })).lines.slice(1), all('git did not answer.'))
   const lost = { [`cat-file -e ${MAIN}^`]: NO(1), fetch: NO(128) }
-  assert.deepEqual((await facts({ ...lost, 'ls-remote': mains(tip(MAIN), tip(WAS)) })).lines.slice(1), all('The job changed on GitHub while this was being read.').map(l => l === PLAN ? 'Plan: NOT CHECKED. The job changed on GitHub while this was being read.' : l), 'named by git and not to be had: held against all the same')
+  assert.deepEqual((await facts({ ...lost, 'ls-remote': mains(tip(MAIN), tip(WAS)) })).lines.slice(1), all('The version this job joins changed while this was being read.').map(l => l === PLAN ? 'Plan: NOT CHECKED. The version this job joins changed while this was being read.' : l), 'named by git and not to be had: held against all the same')
   assert.equal((await facts(lost)).lines[2], PASS)
   assert.equal((await facts({ 'ls-remote': mains(tip(MAIN), tip(WAS)) }, { ...VIEW, baseRefName: 'side' })).job.gone, null, 'a job on another branch is held against that one')
 })
