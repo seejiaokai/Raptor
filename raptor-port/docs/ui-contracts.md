@@ -8799,7 +8799,8 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   last saved, and asks the store the rest at every paint; a press that changes nothing (the kind already lit, the day already
   picked) takes nothing down. The row (`.hol-room`) sticks to the top of the buttons: only what is said has a ground, so an
   empty row hides no date and takes no press; the window keeps the size it opened at, so neither the dates nor Save move as a
-  message comes or goes (it differs from D706 there alone). A later leave period starting inside the dates means they can
+  message comes or goes (it differs from D706 there alone). On a screen under 500px high (a phone held sideways) what is said
+  scrolls inside its own place, or a wait's three messages would cover every box and date (`e2e/leavewar.spec.ts`, "held sideways"). A later leave period starting inside the dates means they can
   never be one holiday, so they are refused at once ("The leave period “Exercise” starts on 5 Jan 28, inside those dates. Add
   3–4 Jan and 5–7 Jan as two holidays."), never kept; a wait ends for good when a period makes it impossible, and only a new
   Save starts one again. Pins: `src/ui/holidaystatus.test.tsx`, `src/leavewar/holidays.test.ts`.
