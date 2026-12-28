@@ -89,6 +89,8 @@ Four fresh Opus in Claude's cloud, blind, on `0287648e69`, 03:49 to 04:36, think
 
 **The three mended** in `8c79d3f674`, each test first (16 unit tests, one browser test at 1229 and 402): the note ends with its window, a save, or somebody it names unpicked; on a desktop it moves sideways, 12 clear of the window; the viewer counts the window's people. Pictures `D:/raptor-work/647/fix1/`, opened by the host.
 
+**The fixes of the reads walked again** on his PC, one fresh Opus, blind, on `c300f895c3`, 07:17 to 07:43, thinking `high`: 10 of 10 rows hold, at 1229 and 402; 256 pictures, 193 opened; no page or console error. `D:/raptor-work/647/walks/five/pics/`, its report `D:/raptor-work/647/reports/walk5.md`. Finds: (1) on a phone, ✕ pressed while the note after "Keep them" shows: it covers the first line of the window's own question for up to 4 seconds. **New;** the third fault in the life of that one note, so its cause and redesign went to a fresh Fable (D4340). (2) An input's window dragged to the middle of a desktop: an ordinary note lies over its "Cancel" for 3 seconds. Older, filed, [SHARED-INPUT-SMALL] (cc). The demo has no Viper: Outlaw, left out of that input, stood in.
+
 ## Tests that now expect the opposite (D4503)
 Each by D4760, D4761 or D4762, no assertion loosened; the whole list, title by title: `D:/raptor-work/647/reports/build.md`, `turn24.md`, and `git diff f4472d5daf..aa54efadc3 -- '*.test.ts' '*.test.tsx'`.
 - D4760: a member named who did not file a shared input could only take himself out; now he changes it for everyone, moves its bar, adds people, answers its OIL, deletes it (`sharedinput-who`, `groupwrite`, `groupeditor`, `caldrag`, `barmove`, `batch2`, `windowreads`, `personalseveral`, `shareddelete-filergone` and others).
