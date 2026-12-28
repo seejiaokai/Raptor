@@ -81,6 +81,7 @@ Four fresh Opus in Claude's cloud, blind, on `0287648e69`, 03:49 to 04:36, think
 
 ## The reads
 - **The plan,** before the build: Astra and a fresh Opus, both CHANGE FIRST; version 2 mended to both and to D4762.
+- **Round 1, the job** (`8c79d3f674`, blind, exported copies): Astra 1 (the right, its guard): no fault in who may; "Take ALL AVAIL out" asked about twice; "Nothing is saved yet." where nothing is left. Astra 2 (who is told, the words, the question): no fault in the bell; the same two; the opened day's Delete leaves out "Your unsaved changes will be lost." Both name the refusal that counts a person with no sign-in: his open question (`OUTSTANDING.md`, "(4) Chat 219's narrow read"), unchanged. Opus with security: below when in.
 
 **The three mended** in `8c79d3f674`, each test first (16 unit tests, one browser test at 1229 and 402): the note ends with its window, a save, or somebody it names unpicked; on a desktop it moves sideways, 12 clear of the window; the viewer counts the window's people. Pictures `D:/raptor-work/647/fix1/`, opened by the host.
 
