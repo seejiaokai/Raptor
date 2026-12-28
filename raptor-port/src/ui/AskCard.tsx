@@ -379,8 +379,8 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
     el.onclick = e => { if (!(e.target as Element).closest('button')) e.stopPropagation() }
     /* THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
        could reach the last names without a mouse or a finger, and the keys moved the page behind instead. They move by WHOLE LINES from
-       a line's edge, so each is whole in sight at some step: two lines, or the one where no more show whole; a page is what shows whole less one line
-       kept in sight. By what shows, with a line and a half in sight, the second line went by in halves; less 16 of it, with one, nothing moved */
+       a line's edge, so on the way down each is whole in sight at some step: two lines, or the one where no more show whole; a page is what shows whole less one
+       line kept in sight, never less than a step. By what shows, with a line and a half in sight, the second line went by in halves; less 16 of it, with one, nothing moved */
     el.onkeydown = e => {
       const n = el.querySelector<HTMLElement>('.askcard-sub')
       if (!n || n.scrollHeight <= n.clientHeight || e.ctrlKey || e.altKey || e.metaKey) return
