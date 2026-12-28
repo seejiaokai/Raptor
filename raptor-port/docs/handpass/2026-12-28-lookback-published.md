@@ -72,8 +72,12 @@ Shows it = the line, name or count is right there. Usable = the press works ther
 ## 11. Gates
 On his PC, one file a run, 28 Dec 26: `lint:changed` no new finding; `rulecheck` OK; `intimesplit`, `intimehide`, `putback-marks`, `rowdrag`,
 `storesback` (6), `briefleadblank` (8), `pendpart` (11) green.
+GitHub's run of pull request 1088 on `7c58964500`: every job green but two unit parts, one test each (§12, 2 and 3); `histjump` 171 of 171 green there.
+After the mends, on his PC: `vconf-readers` (2), `marklines` (12), `interact` (50), `rowdrag` (35), `changes-kept` (60) green; the type check and `lint:changed` clean.
 
 ## 12. What the check found, and what became of it
 | # | Found by | What | What became of it |
 |---|---|---|---|
 | 1 | `histjump.test.tsx`, before the walk | A history line with no place at all crashed the new lookup, and with it the gold dots and Edit Schedule's week. No line the app writes or loads lacks one (it is blank, never absent); the test's own hand-made lines do | Mended in `editlog.ts noteOf`; every older reader allowed for it |
+| 2 | GitHub's run of pull request 1088 (`interact.test.tsx`, "changes nothing and marks nothing on a day already in order") | Sort all on a day already in order gave rows their hidden ids, outside any command, only by looking at the order (`rowlines.ts ordersOf`). In the running app every row already has one, so nothing showed | Mended in the code, the test untouched: `ordersOf` only looks; ids are asked for in `logOrders`, once something moved |
+| 3 | The same run (`vconf-readers.test.ts`) | The new read of the brief setting (`publish.ts briefBind`) was not on the list of who reads the settings held in memory | Listed, as the test asks: the schedule in view's, the same kind as the read beside it |

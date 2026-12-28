@@ -28,23 +28,28 @@ export function logMark(key: string, mark: Mark, on: boolean): void {
 }
 
 /* EVERY LIST OF A DAY, IN THE ORDER IT IS DRAWN: its address — the order unit's own (engine/units.ts listOrders), its parents by their
-   ids, never its words, which two lists can share and a rename changes — with its name for the line and its rows' ids. */
-type Order = { words: string; ids: string[] }
-export type Orders = Map<string, Order>
+   ids, never its words, which two lists can share and a rename changes — with its name for the line and its rows' ids. It only LOOKS:
+   the rows themselves are held, and their ids asked for once something is known to have moved (logOrders), so a sort of a day already in
+   order leaves the day untouched — a row with no id yet is given one there, never here. */
+type Order = { at: () => string; words: string; ids: () => string[] }
+export type Orders = Order[]
 type Row = { rid?: string }
 export function ordersOf(di: number): Orders {
-  ensureRowIds(DAYS as any)
-  const d: any = DAYS[di], out: Orders = new Map()
-  const add = (at: string, words: string, rows: Row[] | undefined) => out.set(`order:${at}`, { words, ids: (rows || []).map(r => String(r?.rid || '')) })
+  const d: any = DAYS[di], out: Orders = []
+  const add = (at: string | (() => string), words: string, rows: Row[] | undefined) => {
+    const held = [...(rows || [])]
+    out.push({ at: () => `order:${typeof at === 'string' ? at : at()}`, words, ids: () => held.map(r => String(r?.rid || '')) })
+  }
   add('wave', 'Flying waves', d.waves)
   for (const [gi, w] of (d.waves || []).entries()) {
-    add(`formation.${w.rid}`, w.label || 'Wave', w.formations)
-    for (const f of w.formations || []) add(`aircraft.${w.rid}.${f.rid}`, `${f.cs || 'Line'} ${f.msn || ''}`.trim(), f.aircraft)
+    add(() => `formation.${w.rid}`, w.label || 'Wave', w.formations)
+    for (const f of w.formations || []) add(() => `aircraft.${w.rid}.${f.rid}`, `${f.cs || 'Line'} ${f.msn || ''}`.trim(), f.aircraft)
     /* (lines of words, with no ids: they stand for themselves) */
-    out.set(`order:intimes.${w.rid}`, { words: keyLabel(`it:${di}.${gi}`), ids: (w.intimes || []).map(String) })
+    const lines = (w.intimes || []).map(String)
+    out.push({ at: () => `order:intimes.${w.rid}`, words: keyLabel(`it:${di}.${gi}`), ids: () => lines })
   }
   add('dutyblock', 'Duties', d.dutywaves)
-  for (const [wi, b] of (d.dutywaves || []).entries()) add(`duty.${b.rid}`, keyLabel(`dl:${di}.${wi}`), b.rows)
+  for (const [wi, b] of (d.dutywaves || []).entries()) add(() => `duty.${b.rid}`, keyLabel(`dl:${di}.${wi}`), b.rows)
   for (const kind of Object.keys(d.sims || {})) add(`sim.${kind}`, `Sim · ${kind.toUpperCase()}`, d.sims[kind])
   add('programme', 'Programme', d.allhands)
   add('ground', 'Ground', groundOrder(d.ground || [], d.gman).map((x: any) => x.row).filter((r: any) => !onCommon(r)))
@@ -55,12 +60,14 @@ export function ordersOf(di: number): Orders {
    (it says itself, "Ground · Auto sorted"), whether or not a list is named. Nothing moved and no words: no line. An In-time line dragged
    has a line of its own (engine/reorder.ts moveInTime), so only a sort's names those lists. */
 export function logOrders(di: number, was: Orders, words?: string): void {
-  const moved = [...ordersOf(di)].flatMap(([at, now]) => {
-    const old = was.get(at)
-    return old && old.ids.join('␟') !== now.ids.join('␟') && (words || !at.startsWith('order:intimes.')) ? [{ at, now, old }] : []
+  ensureRowIds(DAYS as any)
+  const before = new Map(was.map(o => [o.at(), o.ids()]))
+  const moved = ordersOf(di).flatMap(o => {
+    const at = o.at(), now = o.ids(), old = before.get(at)
+    return old && old.join('␟') !== now.join('␟') && (words || !at.startsWith('order:intimes.')) ? [{ at, words: o.words, now, old }] : []
   })
   if (!moved.length && !words) return
-  logAction(di, words ?? `${moved.map(m => m.now.words).join(', ')} · order changed`, moved.length ? {
-    pl: moved.map(m => m.at).join('|'), pv: [JSON.stringify(moved.map(m => m.old.ids)), JSON.stringify(moved.map(m => m.now.ids))],
+  logAction(di, words ?? `${moved.map(m => m.words).join(', ')} · order changed`, moved.length ? {
+    pl: moved.map(m => m.at).join('|'), pv: [JSON.stringify(moved.map(m => m.old)), JSON.stringify(moved.map(m => m.now))],
   } : undefined)
 }
