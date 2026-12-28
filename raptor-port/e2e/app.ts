@@ -343,7 +343,10 @@ export async function lwView(page: Page, id: string | null) {
    it was made rightly lets through. Playwright's own `touchscreen.tap` waits for the page between a press's landing and its lift
    too. No event is sent before its time: a stamp in the future is no stamp.
    `gone`: what the first tap takes away (the button itself, or its window). The page's own clock is noted as it goes
-   (`afterTheMoment` waits on it), and the taps heard are counted, so the caller waits on the page and never on a guess. */
+   (`afterTheMoment` waits on it), and the taps heard are counted, so the caller waits on the page and never on a guess. They are
+   counted by the POINTER's lift, never the touch's: a touch belongs to what it landed on for its whole life, so where a busy page
+   heard the second finger land on the ✕ before it ran the first tap's click, the window went from under that finger and its
+   `touchend` never reached the page's own listeners (19 of 160 runs on GitHub's machines; the pointer's lift came in each). */
 export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200) {
   await page.evaluate(sel => {
     const w = window as any
@@ -352,9 +355,9 @@ export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, g
     w.__goneAt = null
     const lift = () => { w.__lifts++ }
     const seen = new MutationObserver(() => { if (w.__goneAt === null && !document.querySelector(sel)) w.__goneAt = performance.now() })
-    window.addEventListener('touchend', lift, true)
+    window.addEventListener('pointerup', lift, true)
     seen.observe(document.documentElement, { childList: true, subtree: true })
-    w.__tapsOff = () => { window.removeEventListener('touchend', lift, true); seen.disconnect() }
+    w.__tapsOff = () => { window.removeEventListener('pointerup', lift, true); seen.disconnect() }
   }, gone)
   const cdp = await page.context().newCDPSession(page)
   const t0 = Date.now()
