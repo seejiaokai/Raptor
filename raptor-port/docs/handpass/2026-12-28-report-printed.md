@@ -5,11 +5,13 @@
 **Type of change:** a script for the chats, no app code, nothing wired in. **Walk:** none, no app change. Tier NONE; the code read as medium risk (one Astra, one Opus, D4341).
 
 ## Its plan, through the plan check (its first real job)
-`raptor-port/docs/superpowers/plans/2026-12-28-report-printed-design.md` and `…-cases.md`. Read first by an Astra and an Opus, redrawn by a fresh Fable, then held twice by its checker on real rulings (the print called the chat's words "its own" where D4643 says NOT CHECKED; it said "Done: Vercel" of a build Vercel had refused, D2906) and cleared the third time, **before the code**. Its `Test` row and one sentence were changed after the code was read and cleared again, **after it** (V-b7a17db8). Its part 7 says 180 lines at most; the program has 214. Its Plan row names the plan check's own counter, which is not on this branch: that check was stopped the same night and is his to decide.
+`raptor-port/docs/superpowers/plans/2026-12-28-report-printed-design.md` and `…-cases.md`. Read first by an Astra and an Opus, redrawn by a fresh Fable, then held twice by its checker on real rulings (the print called the chat's words "its own" where D4643 says NOT CHECKED; it said "Done: Vercel" of a build Vercel had refused, D2906) and cleared the third time, **before the code**. Its `Test` row and one sentence were changed after the code was read and cleared again, **after it** (V-b7a17db8). Its part 7 says 180 lines at most; the program has 214. The plan check went live on 28 Dec, 12:30, and cleared this plan again by itself, its first job (V-78d9e0c4; two parts twice, a ruling beside them having been marked meanwhile): **after** the code, so the print says so.
 
 ## Tried on the past
 - **Sixteen past cases,** their right answers written before the program: all to the letter (one, F5b, in the words the redesign gave it).
 - **Five reports it had never seen,** the right answers written by a helper that did not see the program: three to the letter; one differs by its tester's own slip (a "notes only" added to two titles, checked by the host on GitHub); one follows a rule since replaced, and the print is the truer (only two skipped runs had begun: "Nothing has started yet").
+- **Five more, on the program as it goes live (28 Dec),** the first five having been played before its last changes, picked down the same list by a helper that had not seen it: four to the letter (1048; 826; 1021; 1054), and one, of three jobs, but for one stray space where a bracket left 1041's title; every fact right. Three of that minute (1091, 1085, 1093) matched GitHub before and after.
+- **Held against its plan** by a fresh Opus, blind, 28 real jobs: nothing stops it; one small thing left: a job that did not change reads "The job changed on GitHub while this was being read" where it was `main` that moved (it errs to NOT CHECKED).
 - **Real jobs:** 35 by two Opus readers (21, then 14; open, running and merged): no untrue line found. 0.5 to 10 seconds.
 
 ## The code's reads, blind, fresh each time
@@ -23,14 +25,14 @@
 | 6, those three alone | no finds | no finds, all 1,091 real titles put through it | |
 | 7, `main` brought in, 28 Dec, c08261efcb | 1 stop, in a test | not due: no line of the program changed | the two new test lines dated the repeat before its merge, so they proved nothing: the reader's own tested correction taken, word for word |
 
-**It stands by itself:** on a branch from `main` with none of the plan check's files, its `Plan` line reads "NOT CHECKED. The plan check is not live yet."; the tests pass with and without them. 63 tests; 44 deliberate breaks, all noticed (the builder's word); the host ran the test file after every round; GitHub's own Linux machine ran it green in 3 seconds.
+**It stands by itself:** without the plan check's files its `Plan` line reads "NOT CHECKED. The plan check is not live yet."; the tests pass with and without them. With the check live, 1091's own line reads "checked by a second helper after 219 lines of the code were written", and 1085's "NOT CHECKED. 1,211 lines of code under no checked plan": both true. 63 tests; 44 deliberate breaks, all noticed (the builder's word); the host ran the test file after every round; GitHub's own Linux machine ran it green in 3 seconds.
 
 ## What it cannot do (he is told this first)
 - A wrong time, a walk's result, a count, a check run on his PC: the chat's own word, and the print's last line says so.
 - A test never written: only where the chat names it, and then only that the words stand in a test file, not that it runs.
 - It does catch the commonest one: "GitHub is checking it" when nothing had started.
 
-**Not checked:** the `Plan` line on a job whose plan is really cleared (no such job is live yet); a merge in its first minutes; a cloud chat; how it reads on his phone.
+**Not checked:** a merge in its first minutes; a cloud chat; how it reads on his phone.
 
 **Left, on purpose:** a revert in the seconds of a print, by hand, or one change at a time; a slow fetch of git's outliving the print, changing nothing; a test's title that ends in two backslashes before its quotation mark (none in the project). **Found beside it:** `live-check.mjs` read pull request 826's merge as notes alone ([LIVE-CHECK-EMPTY-LIST]): mended on `main` since, by pull request 1089.
 
