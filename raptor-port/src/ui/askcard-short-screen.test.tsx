@@ -133,6 +133,32 @@ describe('inside a sheet that cuts off what reaches past it', () => {
   })
 })
 
+/* THE AMBER LINE WHAT IT COSTS (his D4723; the reads of 29 Dec 26): it can come while the question stands (149's other admin leaves at midnight),
+   and on a phone on its side it and the grey line are more than the card shows */
+describe('its amber line, on a short screen (D4723)', () => {
+  const page = (card: boolean, warn?: string) => <div><button type="button" data-testid="pressed">Delete</button>
+    {card && <AskCard at={tid('pressed')} onCancel={() => {}} testid="ask" label="q" question="Delete Kestrel?" sub="Days he flew keep his puck." warn={warn}><button type="button" className="abtn primary">Cancel</button></AskCard>}</div>
+  it('come while the question stands: it is placed again at once, whole on the screen, the keys still on its safe answer', async () => {
+    size(568, 320); control = rect(80, 100, 100, 40); tall = 144
+    await act(async () => { root.render(page(false)) }); await act(async () => { root.render(page(true)) })
+    expect([stands(), side()], 'the premise').toEqual([[149, 293], 'ac-below'])
+    tall = 187
+    await act(async () => { root.render(page(true, 'Kestrel is 149’s last admin.')) })
+    expect([stands(), side()]).toEqual([[125, 312], 'ac-free'])
+    expect(document.activeElement).toBe(document.querySelector('.abtn.primary'))
+    tall = 144
+    await act(async () => { root.render(page(true)) })
+    expect([stands(), side()], 'and gone again').toEqual([[149, 293], 'ac-below'])
+  })
+  it('taller than the screen: it scrolls with the grey line, in the one part that scrolls; the question and the answers never do', async () => {
+    size(568, 240); control = rect(80, 100, 100, 36); tall = 300
+    await act(async () => { root.render(page(false)) }); await act(async () => { root.render(page(true, 'From Mon 20 Jul, only a master admin can plan 150.')) })
+    expect(side()).toBe('ac-free ac-tall')
+    const part = document.querySelector('.askcard-sub')!
+    expect([part.contains(document.querySelector('.askcard-warn')), part.contains(document.querySelector('.askcard-q')), part.contains(document.querySelector('.askcard-btns'))]).toEqual([true, false, false])
+  })
+})
+
 describe('where it fits, it stands as it did (D1626)', () => {
   it('below its control to the last pixel, above where only that has room, its pointer drawn', async () => {
     await ask(568, 320, rect(80, 100, 100, 45), 158)

@@ -347,7 +347,7 @@ describe('the Delete question carries the sheet’s amber line (D4723 — his ru
     form(PID.hunter, 20, 'delete')
     click('po-confirm')
     expect(inCard('po-delete-ask')).toBe(MAKE())
-    expect(screen.getByTestId('po-delete-ask').querySelector('.askcard-sub')!.nextElementSibling!.className, 'under the grey line').toBe('askcard-warn')
+    expect(screen.getByTestId('po-delete-ask').querySelector('.askcard-sub')!.lastElementChild!.className, 'under the grey line').toBe('askcard-warn')
     rangerPlans(u150)
     signInAs('saber')
     form(PID.hunter, 20, 'delete')

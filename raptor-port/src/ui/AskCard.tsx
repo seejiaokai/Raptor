@@ -366,6 +366,7 @@ export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: (
 
 export function AskCard({ at, onCancel, portal, testid, label, question, sub, warn, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
+  const placeNow = useRef<(() => void) | null>(null)
   useQuestion(card, onCancel)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' | 'free'; cap: number | null } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
@@ -480,10 +481,14 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, wa
       setPos(p => p && same(p.left, next.left) && same(p.top, next.top) && p.px === next.px && p.side === next.side && p.cap === next.cap ? p : next)
     }
     place()
+    placeNow.current = place
     window.addEventListener('resize', place)
     document.addEventListener('scroll', place, true)
-    return () => { window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true) }
+    return () => { placeNow.current = null; window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true) }
   }, [at])
+  /* ITS WORDS CHANGED WHILE IT STANDS: placed again at once (a blind read, 29 Dec 26). "Delete Kestrel?" left open over midnight gained its amber
+     line as 149's other admin left, and on a phone on its side its answers went under the sheet's edge until something scrolled */
+  useLayoutEffect(() => { placeNow.current?.() }, [question, sub, warn])
 
   /* the keyboard goes back to the control the question hung from, once it is answered (the design guide §3) — only when
      the keyboard was in the card, and nothing else has taken it since */
@@ -507,8 +512,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, wa
       onFocus={() => { hadFocus.current = true }}
       style={pos ? { left: pos.left, top: pos.top, maxHeight: pos.cap ?? undefined, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>
-      {sub && <span className="askcard-sub">{sub}</span>}
-      {warn && <span className="askcard-warn">{warn}</span>}
+      {(sub || warn) && <span className="askcard-sub">{sub}{warn && <span className="askcard-warn">{warn}</span>}</span>}
       <span className="askcard-btns">{children}</span>
     </div>
   )

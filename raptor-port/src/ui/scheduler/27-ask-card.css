@@ -25,8 +25,9 @@
 /* the names of everyone on a shared input: the lines about as long as each other, so "you" never stands alone on the last one.
    An engine that does not know it (his iPhone's Safari does, since 17.5) breaks the lines as before */
 .askcard-sub{font-size:12px;font-weight:500;line-height:1.35;color:var(--ink-3,#8a96a3);margin-top:-8px;text-wrap:balance}
-/* what the press will cost, in the amber of the line on the sheet the card stands over (his D4723) */
-.askcard-warn{font-size:12px;font-weight:500;line-height:1.4;color:#F2C879;margin-top:-4px}
+/* what the press will cost, in the amber of the line on the sheet the card stands over (his D4723). It stands in the grey line's own part, so on
+   a screen too short for both the two scroll together, and the grey is never squeezed away (a blind read, 29 Dec 26) */
+.askcard-warn{display:block;line-height:1.4;color:#F2C879;margin-top:9px;text-wrap:wrap}
 /* THE ANSWERS FILL THE ROW, sharing the words' margins: two alike in width, three by the length of their words; their order, their
    words and their height as they were (36, a finger's 44 on a phone). Counted without :has(): the first of exactly two, and the other (their
    side padding only a least one: at 320 wide "Discard and close" would else take more than its half) */
