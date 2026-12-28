@@ -125,7 +125,7 @@ for (const [name, width, height] of [['the narrowest phone, 320', 320, 690], ['h
     await w.context.close()
   })
 
-  test(`D4346 at ${name}: "Discard what you typed?" and the Leave War posting's "Delete Static?", in the one style`, async ({ browser, baseURL }) => {
+  test(`D4346 at ${name}: "Discard what you typed?" and the Leave War posting's "Delete Cinch?", in the one style`, async ({ browser, baseURL }) => {
     const w = await at(browser, baseURL, width, height), { page, press } = w
     await openLeaveWar(page, 'a')
     /* only the way to December: pressed from the page, since at 320 wide GitHub's own letters leave the last month button where a
@@ -134,7 +134,7 @@ for (const [name, width, height] of [['the narrowest phone, 320', 320, 690], ['h
     const cell = page.locator('[data-testid="cell-snap-2026-12-14"]')
     await cell.scrollIntoViewIfNeeded(); await cell.click()
     await pressMore(page, 'bid-postout'); await page.getByTestId('po-delete').click(); await page.getByTestId('po-confirm').click()
-    await oneStyle(w, 'po-delete-ask', 'the posting\'s "Delete Static?"')
+    await oneStyle(w, 'po-delete-ask', 'the posting\'s "Delete Cinch?"')
     expect(await page.locator(t('po-delete-go')).evaluate(e => [getComputedStyle(e).borderTopStyle, getComputedStyle(e).color]), 'its Delete the red one (D4660 — was the dashed grey)').toEqual(['solid', 'rgb(251, 180, 185)'])
     await press(t('po-delete-cancel'))
 
@@ -165,7 +165,7 @@ for (const width of [340, 351, 354, 359]) {
 }
 
 /* THE SAME CARD OVER THE BUTTON THAT RAISED IT, AND SCROLLED FROM UNDER (the second blind reads of 28 Dec 26; D287 (3): a man's delete is asked a second
-   time; D4346). Static's posting, on a screen so short that "Delete Static?" stands over Post out */
+   time; D4346). Cinch's posting, on a screen so short that "Delete Cinch?" stands over Post out */
 async function posting(w: World) {
   const { page } = w
   await openLeaveWar(page, 'a')
@@ -174,7 +174,7 @@ async function posting(w: World) {
   await cell.scrollIntoViewIfNeeded(); await cell.click()
   await pressMore(page, 'bid-postout'); await page.getByTestId('po-delete').click()
 }
-test('D287 (3) on a phone 568 by 240: Post out tapped twice and three times quickly on one spot only asks "Delete Static?"', async ({ browser, baseURL }) => {
+test('D287 (3) on a phone 568 by 240: Post out tapped twice and three times quickly on one spot only asks "Delete Cinch?"', async ({ browser, baseURL }) => {
   test.setTimeout(60_000)
   const w = await at(browser, baseURL, 568, 700), { page } = w
   await posting(w)
@@ -188,10 +188,11 @@ test('D287 (3) on a phone 568 by 240: Post out tapped twice and three times quic
     expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="po-delete-go"]'), [x, y]), 'the premise: the card\'s Delete lies under the point tapped').toBe(true)
     await page.waitForTimeout(600); await page.locator(t('po-delete-cancel')).tap(); await expect(ask).toHaveCount(0)
   }
+  expect(await page.evaluate(() => !!(window as any).PEOPLE.snap.deleted), 'nobody deleted').toBe(false)
   await expect(page.locator(t('cell-snap-2026-12-14')), 'nobody posted out').not.toHaveClass(/gone/)
   await w.context.close()
 })
-test('D287 (3), D1628 on a desktop: the posting sheet wheeled under "Delete Static?": the question stays whole inside the sheet', async ({ browser, baseURL }) => {
+test('D287 (3), D1628 on a desktop: the posting sheet wheeled under "Delete Cinch?": the question stays whole inside the sheet', async ({ browser, baseURL }) => {
   test.setTimeout(60_000)
   const w = await at(browser, baseURL, 1536, 864), { page } = w
   await posting(w); await page.setViewportSize({ width: 1536, height: 240 })
@@ -225,7 +226,7 @@ async function nearest(page: Page, control: string, answer: string) {
   }, [control, answer])
 }
 for (const [name, width, height] of [['his iPhone\'s width, 402', 402, 874], ['a desktop', 1536, 864]] as const) {
-  test(`D4347, D4346 at ${name}: a question answered 0.3 s after it is raised, at the answer's nearest point: the Input window's cross, and the posting's "Delete Static?"`, async ({ browser, baseURL }) => {
+  test(`D4347, D4346 at ${name}: a question answered 0.3 s after it is raised, at the answer's nearest point: the Input window's cross, and the posting's "Delete Cinch?"`, async ({ browser, baseURL }) => {
     test.setTimeout(90_000)
     const w = await at(browser, baseURL, width, height), { page } = w, phone = w.tall === TODAY.phone
     const at2 = (p: { x: number; y: number }) => (phone ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y))

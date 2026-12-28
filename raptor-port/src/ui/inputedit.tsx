@@ -1669,8 +1669,8 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
        MADE SOMETHING ELSE, BY ANYONE, IT IS NO LONGER A LEAVE THE WAR APPROVED (chat 624, 28 Dec 26; D759): the mark stayed on the Meeting
        unseen, its `by` still read as an approval, so its filing passed to nobody, nobody could be added to it, and made leave again it
        came back as approved. `lwMoved`, the days a move on the war carried, goes with it: without the mark the save check refuses a member's
-       next change. `lwBy`, `lwAt` and `lwU` stay, as after a member's change: Undo knows an entry by `lwAt`, and nothing reads the others
-       without the mark. Here, above the writes, so that who files it (filerAfter, below) is asked of what it is now. */
+       next change. `lwBy`, `lwAt` and `lwU` stay, as after a member's change: Undo knows an entry by `lwAt`, the save check compares all
+       three with what was kept (perms.ts warPlacerForged), and without the mark none of them approves anything. Here, above the writes, so that who files it (filerAfter, below) is asked of what it is now. */
     /* …compared in the year the save WRITES (`baseYear()` — the labels above were made against it): read in the record's
        old year, a leave moved to the same day of another year looked unchanged and kept its approval (both readers of
        the input card's check, 10 Oct 26) */

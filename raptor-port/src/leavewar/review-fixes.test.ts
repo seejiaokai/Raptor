@@ -241,7 +241,7 @@ describe('Codex round 2 — the per-record doors', () => {
   it('AS4-R2-003: a war-approved row retyped to a medical is not moved, un-approved or deleted from the war', () => {
     const iid = approved('ammo', '2026-02-10')
     const row = INPUTS.find((r: any) => r.iid === iid)
-    writeInputs(() => { row.type = 'ATT C' })    // an admin retyped it; lw stays
+    writeInputs(() => { row.type = 'ATT C' })    // a record kept from before 28 Dec 26: retyped, its lw still on it (saved today, the lw goes: ui/inputedit.tsx)
     expect(row.lw).toBeTruthy()
     const before = JSON.stringify(INPUTS)
     expect(typeof moveLeaveVia('ammo', '2026-02-10', iid, '2026-02-12')).toBe('string')
