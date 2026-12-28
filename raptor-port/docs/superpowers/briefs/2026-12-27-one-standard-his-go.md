@@ -48,3 +48,5 @@ Told on 28 Dec, 00:30 to 02:20: version 3 stopped by all three code readers; a f
 27. *"A merge live"* (D4647; 28 Dec, about 12:11), to: "Do you want me to put the plan check live as this ten-job trial (A), once its GitHub checks are green?" Taken for the plan check alone; the printed report was asked about by itself (28).
 
 28. *"yes"* (28 Dec, 12:35), to: "Do you want me to merge the printed report live too, once its plan is cleared and that run is green?" For pull request 1091, part A. He had been told since the morning that it catches less than he was first told (a wrong timing and a failed check on his PC not at all, a test never written only where the chat names it), and that no chat runs it by itself until part B, which waits for his word.
+
+29. *"yes, build the second half ill handoff"* (28 Dec, about 14:45), to the closing report's one open decision: part B of the printed report, a chat's closing report without the program's print sent back once to add it (told: about 27 times a day, seconds each; recommended). A go to build, in a fresh chat (629); it goes live only on his own "merge live".
