@@ -35,6 +35,12 @@ it('a click on the card’s words or its bare surface reaches nothing it stands 
   } finally { document.removeEventListener('click', page) }
 })
 
+it('a mouse pressed on its words or bare surface leaves the keys on its answers; one on an answer is the answer’s (D4347)', () => {
+  render(card())
+  for (const c of ['.askcard-q', '.askcard-sub', '.askcard-btns']) expect(fireEvent.mouseDown(t('ask').querySelector(c)!), c).toBe(false)
+  expect(fireEvent.mouseDown(t('word'))).toBe(true)
+})
+
 describe('names longer than the card shows are scrolled by the keys (D4347)', () => {
   it('End, Home, the arrows and the Page keys move them, and move nothing behind the card', () => {
     render(card())

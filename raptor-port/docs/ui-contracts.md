@@ -2112,7 +2112,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   it waits at the edge the control went by, of the window or of the screen, never leaving with it; a Leave War sheet, which cuts off what reaches past it, counts as the screen's edge does;
   **the press that raised a card, made again at once, answers nothing**, on the card as off it, and nor does an Enter held down, the Input window's own card among them (`useQuestion`) (D4347, D287 (3): a warning is answered by a press of its own;
   within 24 of the press before it and half a second, D4272, D4416: `useOffCard`, `ui/askcard-answer-guard.test.tsx`); taller than the screen less 8 at each edge, the names scroll inside it and the question and the answers stay in view (`ac-tall`), and End, Home, the arrows and the Page keys scroll them; a click on a
-  card's words or bare surface reaches nothing it is drawn in, so whatever is pressed on a card is a button (`ui/askcard-click-keys.test.tsx`): `ui/askcard-short-screen.test.tsx`,
+  card's words or bare surface reaches nothing it is drawn in and leaves the keys on its answers, so whatever is pressed on a card is a button (`ui/askcard-click-keys.test.tsx`): `ui/askcard-short-screen.test.tsx`,
   `e2e/inputs-shared-delete.spec.ts`, 568 by 320 and by 240. It is made for a
   room of 126 or more (118 with a desktop's buttons): shorter than any phone on its side, the names go first. Held by
   `e2e/inputs-leavewar-question-cards.spec.ts` and `ui/qcard-one-style.test.tsx`. A window that fills the screen, such as the OIL question, keeps its own look.

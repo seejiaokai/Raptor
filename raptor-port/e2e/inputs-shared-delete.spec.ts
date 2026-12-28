@@ -284,6 +284,23 @@ test('D4347 by the keyboard on a screen 568 by 240: End, Home and the Page keys 
   await w.context.close()
 })
 
+test('D4347 with a mouse on a screen 568 by 240: the warning\'s words pressed, End still moves the names and nothing behind', async ({ browser, baseURL }) => {
+  test.setTimeout(60_000)
+  const w = await at(browser, baseURL, 568, 240, false), { page } = w
+  await login(page, 'user'); await file(w, ['Hex', 'Ranger'], ['pilots', 'wsos', 'personnel']); await byKey(w)
+  const ask = page.locator(t('idy-ask')), names = ask.locator('.askcard-sub')
+  expect(await names.evaluate(e => e.scrollHeight > e.clientHeight), 'the premise: more names than fit').toBe(true)
+  for (const part of ['.askcard-q', '.askcard-sub']) {
+    await names.evaluate(e => { e.scrollTop = 0 })
+    await ask.locator(part).click()
+    await expect(page.locator(t('idy-del-no')), `${part} pressed: the keys stay on Keep`).toBeFocused()
+    await page.keyboard.press('End')
+    await expect.poll(() => names.evaluate(e => Math.round(e.scrollHeight - e.clientHeight - e.scrollTop))).toBeLessThanOrEqual(1)
+  }
+  await page.locator(t('idy-del-no')).click(); await expect(ask, 'an answer pressed is an answer').toHaveCount(0)
+  await w.context.close()
+})
+
 test('D1622, D4347: Enter held down on the Input window\'s own cross only asks: the question stays, the draft is not saved; pressed afresh it is "Keep editing"', async ({ browser, baseURL }) => {
   const w = await at(browser, baseURL, 1536, 864), { page } = w
   await login(page, 'user'); await file(w, ['Hex', 'Ranger']); await open(w)

@@ -367,6 +367,9 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
     const el = card.current
     if (!el) return
     el.onclick = e => { if (!(e.target as Element).closest('button')) e.stopPropagation() }
+    /* …AND A MOUSE PRESSED THERE LEAVES THE KEYS WHERE THEY ARE, on the card's answers: the browser gave them to the window or the page behind,
+       and End then moved no names (below). A finger scrolling the names makes no such press, and one on an answer is the answer's */
+    el.onmousedown = e => { if (!(e.target as Element).closest('button')) e.preventDefault() }
     /* THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
        could reach the last names without a mouse or a finger, and the keys moved the page behind instead. A step is two lines, or what
        shows where that is less, so none goes by unseen; a page keeps 16 of the last one in sight and is never less than a step: with one line
@@ -381,7 +384,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       if (to == null) return
       e.preventDefault(); n.scrollTop = to
     }
-    return () => { el.onclick = null; el.onkeydown = null }
+    return () => { el.onclick = null; el.onmousedown = null; el.onkeydown = null }
   }, [])
 
   useLayoutEffect(() => {
