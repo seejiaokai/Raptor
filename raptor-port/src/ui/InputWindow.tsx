@@ -32,7 +32,7 @@ import { holdReadOnly } from './heldro'
 import { INPEDIT, INPEDIT_REFOUND, setInpEdit, OILASK, OILDAYS, OILOWN, setOilAsk, setDocView } from './pops'
 import { inputDlgDrawn } from './windrawn'
 import { CURPAGE, INPVIEW, revealInput, revealMedInput } from '../state/view'
-import { toastHeld } from './toast'
+import { toastAt, toastHeld } from './toast'
 import { noteUnlessSeen } from './seen'
 import { useVersion } from './useStore'
 import { useWarFacts } from '../leavewar/sync'
@@ -47,7 +47,10 @@ import { AskCard, eatAnswerTwin, useQuestion } from './AskCard'
 import { discardStanding } from './discard'
 import { backToHisBox } from './DiscardCard'
 import { CardLines, SharedDeleteCard } from './SharedDeleteCard'
-import { deleteForAll, keepsAfterLeaving, takeMeOutOf } from './shareddelete-model'
+import { TakeOffCard } from './TakeOffCard'
+import { deleteForAll, keepsAfterLeaving, leftNote, takeMeOutOf } from './shareddelete-model'
+import { keptNote, keptPeople, offAsked, switchDrops } from './takeoff-model'
+import { findScroller } from './edgescroll'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
 import { staysRejected, rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
@@ -62,6 +65,11 @@ const DEL_IDS = { card: 'inped-delall', yes: 'inped-delall-yes', me: 'inped-dela
    stands where the badge stands, so a refusal's note hangs there. No press reaches a window the member view holds after
    Build 1 (B16), and Build 2 removes the chip */
 const CHIP_SWITCH = { skip: ['inputedit', 'inputdlg'], from: 'bar' as const }
+/* THE ROAD A SAVE CAME BY, for the question before people come off (his D4761, drawing 10): "Save" itself (`skipDoc`, once "No document" is
+   answered), or the OIL question by its own two buttons or the bell, with the options it is put with */
+type SaveRoad = { skipDoc: boolean } | { oil: NonNullable<Parameters<typeof oilGate>[3]>; bell?: boolean }
+/* whom he has agreed to take off, on this one try */
+type Agreed = readonly string[]
 /* THE PARTS THE WINDOW FOLLOWS when its record changes behind it (the calendar plan §3.7): every part of the one table
    (ui/inputparts.ts PARTS — the keys each owns, its words, whether its box is drawn, and what Save would write of it).
    NOT THE PERSON: who it is for is followed as people (peoplepick-model.ts followPeople), never as a field. */
@@ -336,6 +344,13 @@ export function InputEditor() {
   /* the control that asked for the other input — its bar on the calendar, its card in the opened day, + Input */
   const swapAt = useRef<HTMLElement | null>(null)
   const [takeOut, setTakeOut] = useState(false)
+  /* THE QUESTION BEFORE PEOPLE COME OFF (his D4761, drawings 10, 10a, 10b — ui/takeoff-model.ts): who it names and the road its answer goes on
+     by. What he agrees to is never kept: it is handed on with that one try, so whatever ends the try ends it and the next "Save"
+     asks again. `sw`: whom the "Several people" switch dropped in this window; `saidKept`: the note owed once "Keep them" is drawn */
+  const [takeOff, setTakeOff] = useState<{ off: string[]; road: SaveRoad } | null>(null)
+  const sw = useRef<{ off: boolean; out: string[] }>({ off: false, out: [] })
+  const saveBtn = useRef<HTMLButtonElement>(null)
+  const saidKept = useRef<{ words: string; back: string[] } | null>(null)
   /* a saved shared input's dates, being re-picked in the window (D681): true between the tap for the new start and the
      tap for the new end — see `datesHere`, below */
   const [midPick, setMidPick] = useState(false)
@@ -477,7 +492,8 @@ export function InputEditor() {
     setDraft(r ? draftOf(r) : null); setUpConf(null); setMedConf(null); setOilConf(null); setDocConf(null)
     const p0 = namedIn(r)                   // who it is for
     setPpl(p0); setSeveral(p0.length > 1); basePpl.current = p0; entryIds.current = r && !r._new ? [r.iid] : []
-    setDelAll(false); setTakeOut(false); setMidPick(false); setDatesPicked(false); setCalKey(k => k + 1)
+    setDelAll(false); setTakeOut(false); setTakeOff(null); sw.current = { off: false, out: [] }; saidKept.current = null
+    setMidPick(false); setDatesPicked(false); setCalKey(k => k + 1)
     if (r && !r._new && OILASK && r.iid === OILASK) {
       /* …or the question was raised from the input's ROW on the schedule (ui/reqdoor.ts afterPut / replace / rowMove →
          askOilIfPending(r, true); pops.ts OILOWN carries the mark): it is the INPUT's one question (owner D762 —
@@ -556,6 +572,8 @@ export function InputEditor() {
        locked, so a place he had picked before is let go, never put to him — "Keep mine" was kept nowhere (the sixth read) */
     const taken = (f: Part) => f.k === 'goes' && !mayMovePlace(now) && !(byHim && fields.has(f.k))
     if (!moved && !fields.size && !answered && !FOLLOWED.some(f => taken(f) && !partHeld(f, draft, cur))) return
+    /* the question before people come off spoke of the input as it stood: any change of it ends that question, and the next Save asks */
+    setTakeOff(null)
     /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
     if (byHim && (fields.has('start') || fields.has('end'))) {
       fields.add('start').add('end'); setMidPick(false); setDatesPicked(false)
@@ -585,6 +603,7 @@ export function InputEditor() {
       else if (at.disputed && !byHim) { hit.add('person'); madeOver.current.person ??= bp }
       else { hit.delete('person'); delete madeOver.current.person }
       setPpl(people)
+      { const here = new Set(people); sw.current = { off: sw.current.off && here.size < 2, out: sw.current.out.filter(p => !here.has(p)) } }
       if (people.length > 1) setSeveral(true)
       pplNow = people
       const what = [added.length ? added.map(csOf).join(', ') + ' added' : '', removed.length ? removed.map(csOf).join(', ') + ' taken off' : ''].filter(Boolean).join(', ')
@@ -680,6 +699,7 @@ export function InputEditor() {
   const pick = (people: string[], sev: boolean) => {
     /* ("Goes to" leaves the form with ALL AVAIL put in, and comes back as it is saved) */
     if (draft) setDraft(turned(draft, people))
+    sw.current = switchDrops(ppl, several, people, sev, sw.current)
     setPpl(people); setSeveral(sev)
     if (clash.includes('person') && samePeople(people, basePpl.current)) settlePerson()
   }
@@ -747,7 +767,12 @@ export function InputEditor() {
     if (!shown || toastHeld()) HOOKS.toast(words, 'ok')
     else noteUnlessSeen(String(inpId(row)), words, 'ok')
   }
-  const doSave = (removals: any[], oilDec?: Record<string, number>) => HOOKS.toastBatch(() => saveNow(removals, oilDec))
+  /* (…and ONCE MORE, at the write itself, that nobody comes off whom he was not asked about — `agreed`, handed on from the card; an answer
+     given in a sheet meanwhile goes with the try, and the card's own answer asks for it again) */
+  const doSave = (removals: any[], oilDec?: Record<string, number>, agreed: Agreed = []) => {
+    if (!held && !clash.length && asksOff({ skipDoc: true }, agreed)) return
+    HOOKS.toastBatch(() => saveNow(removals, oilDec))
+  }
   const saveNow = (removals: any[], oilDec?: Record<string, number>) => {
     if (held || undecided()) return
     if (medPlanProtected(removals.map(row => ({ row })))) return medicalLocked()
@@ -764,6 +789,10 @@ export function InputEditor() {
       }
       if (commitInput(rec, isNew ? { ...draft, u: pickUnit } : draft, ppl, oilDec ? { oil: oilDec } : undefined)) {
         const row = (rec && INPUTS.indexOf(rec) >= 0 ? rec : null) || INPUTS.find((x: any) => !had.has(x.iid))
+        /* HE TOOK HIMSELF OFF AND ALL AVAIL STAYS, which still counts him: said in "Take me out"'s own words, for "Input updated" would
+           let him think he is out of it (D4761, the words' §2) */
+        const left = !isNew && recPpl.some(p => isMe(p)) ? leftNote(row) : ''
+        if (left) { show(row, true); HOOKS.toast(left, 'ok'); close(); return }
         saidSaved(row, show(row, true), isNew ? (ppl.length > 1 ? `Input added for ${howMany(ppl)}` : 'Input added') : 'Input updated'); close()
       } else stay()
       return
@@ -867,7 +896,92 @@ export function InputEditor() {
   /* `skipDoc` is reserved for the DocConfirm "No document" resume (owner,
      [SYNC-INTEG]); a plain click/Enter must pass FALSE, never React's event
      object — see the bindings below (SYNC-002). */
-  const save = (skipDoc = false) => {
+  /* THE WINDOW'S OWN REFUSALS, IN ONE BODY: "Save" asks them first, and so does every road on which the question before people come off
+     would stand — never that question first, and then a refusal of what he had agreed to. true: refused, and he was told why */
+  const refusesSave = (): boolean => {
+    /* A NEW INPUT WITH NO DATE PICKED IS REFUSED FIRST, in the List's own old sentence (D729 — V1: the List's "+ Input"
+       opens this window with no date). Before every question: the OIL and the medical questions below would otherwise
+       be asked about a day nobody chose (a blank date reads as the loaded week's Monday — engine fmt). */
+    if (isNew && r._calendar && draft && !draft.start) { HOOKS.toast('Pick a start date on the calendar first', 'warn'); return true }
+    /* an input for ALL AVAIL / ALL that may not be saved is refused FIRST — before the picker's own line, the document
+       question and every sheet ([INPUT-ALL-AVAIL]) */
+    if (draft && placeholderRefused({ ...draft, person: ph ?? draft.person })) return true
+    /* AN INPUT NAMING NOBODY — opened on another squadron's page, where its Person box starts on "Pick…" (the guard
+       rail's plan §18.6), and carried to the schedule or not — is refused in the app's own words for an empty choice
+       (ui/inputedit.ts commitInput, the "Several people" save's), never filed for whoever the window would fall back on. Only
+       of someone who has that box: a member's own draft naming nobody is his (commitNewInput). */
+    if (draft && !ppl.length && (picker || personBox)) { HOOKS.toast('Pick at least one person', 'warn'); return true }
+    if (picker && draft) {
+      /* nothing is substituted for what he picked: people he may not file this kind for refuse the save, in the
+         picker's own sentence */
+      const pb = pickProblem(ppl, several, draft.type, phWhy)
+      if (pb) { HOOKS.toast(pb.why, 'warn'); return true }
+    }
+    /* WHOM MAY HE FILE THIS DRAFT FOR, ASKED BEFORE THE GATE (the reshape plan §3.3 C6; D2221 as D2240 and D2241 read it):
+       the commit gate's own who-rule, of the record as this save would leave it — a new input and an existing one's save
+       alike, so Kestrel saving a change to Ranger's leave across his move from 149's list is told why here, the window
+       staying open, instead of the gate's bare "Blocked: nothing was kept". Not where nothing would change (the save
+       just closes, below). His approved words for leave across a move (ui/inputedit.ts whoDoorRefusal), in the grey
+       refusal note as drawn (docs/mock/2026-11-20-multi-sqn-reshape/ 8b). */
+    if (draft && !unchangedSave()) {
+      const why = whoDoorRefusal(isNew ? null : r, draftImage(isNew ? null : r, doorDraft(), whoFor()))
+      if (why) { HOOKS.toast(why, 'blocked'); return true }
+    }
+    /* NEVER INTO A MEDICAL ENTRY FOR SEVERAL (Astra's read of the calendar job's bug check, 8 Oct 26 — R1, seen
+       failing in `groupeditor.test.tsx`): the save for several asks no document, no upchit summary and no
+       medical-clash question, and a shared meeting whose kind was changed to a medical one and whose people were cut
+       to one was SAVED through it with none of them asked. A medical entry is one person's own: the others are taken
+       out and saved first, and the kind is changed after — by the one-person save, which asks them all. */
+    if (grouped && draft && (needsDoc(draft.type) || isUpchit(draft.type))) {
+      HOOKS.toast('A medical entry is one person’s own. Take the other people out and save, then change its kind.', 'warn')
+      return true
+    }
+    return false
+  }
+  /* DOES THIS SAVE TAKE PEOPLE OFF WHOM HE HAS NOT BEEN ASKED ABOUT? (ui/takeoff-model.ts offAsked) Then its card comes up, or the refusal
+     that would have met him after it, and this try stops here: true. BEFORE the OIL question on every road, so no answer is given and
+     then lost. A road that asks nothing is as it was: its refusals come where they always came. */
+  const asksOff = (road: SaveRoad, agreed: Agreed = []): boolean => {
+    if (isNew || !draft || !r) return false
+    const off = offAsked(r, ppl, sw.current.out), yes = new Set(agreed)
+    if (off.every(p => yes.has(p))) return false
+    if (!refusesSave() && normalizeInputDraft(draft, r, ppl.length > 1)) { setEscAsk(false); setDelAll(false); setTakeOut(false); setTakeOff({ off, road }) }
+    return true
+  }
+  /* THE OIL QUESTION BY A ROAD OF ITS OWN ("Answer…", "Change…", the bell's line): its answer saves the whole draft, whoever comes off it too */
+  const oilRoad = (oil: NonNullable<Parameters<typeof oilGate>[3]>, bell = false, agreed: Agreed = []) => {
+    if (held || asksOff({ oil, bell }, agreed)) return
+    if (putOil(oil, agreed) === 'ask' && bell) HOOKS.toast(OIL_BELL_SAID)
+  }
+  /* the card's two answers: on by the very road he came, with the very people agreed to; or picked again, and nothing saved */
+  const takeThem = () => {
+    const t = takeOff
+    setTakeOff(null)
+    if (!t || held) return
+    if ('oil' in t.road) oilRoad(t.road.oil, t.road.bell, t.off); else save(t.road.skipDoc, t.off)
+  }
+  const keepThem = () => {
+    const t = takeOff
+    setTakeOff(null)
+    if (!t || held) return
+    const back = keptPeople(ppl, t.off)
+    saidKept.current = { back: t.off, words: keptNote(t.off, !!base.current && changedFrom(base.current, basePpl.current, draft, back).length > 0) }
+    pick(back, true)
+  }
+  /* …SAID ONLY WHERE THE WINDOW DOES NOT SHOW IT (his drawing 10a; D850, D672): asked of the People row as it now stands — the count and each
+     face picked again wholly in sight, between the window's own edges and clear of its bar of buttons. On a phone the note stands
+     under the window's title, as drawn. */
+  useEffect(() => {
+    const k = saidKept.current, pp = k && box.current?.querySelector('[data-testid="pp"]')
+    if (!k || !several) return
+    saidKept.current = null
+    const s = pp && findScroller(pp, 'y'), bar = box.current?.querySelector('.airpop-foot')?.getBoundingClientRect()
+    const lo = s && !s.isDoc ? s.el.getBoundingClientRect().top : 0, hi = Math.min(s && !s.isDoc ? s.el.getBoundingClientRect().bottom : window.innerHeight, bar && bar.height ? bar.top : Infinity)
+    const row = pp ? [pp.querySelector('.pp-top'), ...k.back.map(p => pp.querySelector(`[data-pp="${CSS.escape(p)}"], [data-ph="${CSS.escape(p)}"]`))] : []
+    const seen = row.length > 0 && row.every(e => { const b = e?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= lo - 1 && b.bottom <= hi + 1 })
+    if (!seen) toastAt(k.words, { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true }, 'ok')
+  })
+  const save = (skipDoc = false, agreed: Agreed = []) => {
     /* PRESSING ADD CLOSES "CLOSE IT AND LOSE THEM?" AT ONCE (his D3287, 4 Dec 26 — question F37's A: "You chose to add, so
        that question is over"). Reached by the keyboard only — the ✕ card up, the keys moved to Add (or Save) and Enter: a
        mouse press on Add with the card up is a press off the card, which only closes it (D3286). Before this the OIL
@@ -879,50 +993,18 @@ export function InputEditor() {
     setEscAsk(false)
     /* held across his squadron change: the band over the window says why, and nothing is saved (above) */
     if (held || undecided()) return
-    /* A NEW INPUT WITH NO DATE PICKED IS REFUSED FIRST, in the List's own old sentence (D729 — V1: the List's "+ Input"
-       opens this window with no date). Before every question: the OIL and the medical questions below would otherwise
-       be asked about a day nobody chose (a blank date reads as the loaded week's Monday — engine fmt). */
-    if (isNew && r._calendar && draft && !draft.start) { HOOKS.toast('Pick a start date on the calendar first', 'warn'); return }
-    /* an input for ALL AVAIL / ALL that may not be saved is refused FIRST — before the picker's own line, the document
-       question and every sheet ([INPUT-ALL-AVAIL]) */
-    if (draft && placeholderRefused({ ...draft, person: ph ?? draft.person })) return
-    /* AN INPUT NAMING NOBODY — opened on another squadron's page, where its Person box starts on "Pick…" (the guard
-       rail's plan §18.6), and carried to the schedule or not — is refused in the app's own words for an empty choice
-       (ui/inputedit.ts commitInput, the "Several people" save's), never filed for whoever the window would fall back on. Only
-       of someone who has that box: a member's own draft naming nobody is his (commitNewInput). */
-    if (draft && !ppl.length && (picker || personBox)) { HOOKS.toast('Pick at least one person', 'warn'); return }
-    if (picker && draft) {
-      /* nothing is substituted for what he picked: people he may not file this kind for refuse the save, in the
-         picker's own sentence */
-      const pb = pickProblem(ppl, several, draft.type, phWhy)
-      if (pb) { HOOKS.toast(pb.why, 'warn'); return }
-    }
-    /* WHOM MAY HE FILE THIS DRAFT FOR, ASKED BEFORE THE GATE (the reshape plan §3.3 C6; D2221 as D2240 and D2241 read it):
-       the commit gate's own who-rule, of the record as this save would leave it — a new input and an existing one's save
-       alike, so Kestrel saving a change to Ranger's leave across his move from 149's list is told why here, the window
-       staying open, instead of the gate's bare "Blocked: nothing was kept". Not where nothing would change (the save
-       just closes, below). His approved words for leave across a move (ui/inputedit.ts whoDoorRefusal), in the grey
-       refusal note as drawn (docs/mock/2026-11-20-multi-sqn-reshape/ 8b). */
-    if (draft && !unchangedSave()) {
-      const why = whoDoorRefusal(isNew ? null : r, draftImage(isNew ? null : r, doorDraft(), whoFor()))
-      if (why) { HOOKS.toast(why, 'blocked'); return }
-    }
+    if (refusesSave()) return
+    if (asksOff({ skipDoc }, agreed)) return
     if (grouped && draft) {
       /* ONE QUESTION FOR THE ENTRY (D660): the days and the hours are every man's alike, so the amounts are. A man
          added to an entry already answered is answered for by whoever adds him — the sheet comes back, with the
          standing answers ticked */
-      /* NEVER INTO A MEDICAL ENTRY BY THIS BRANCH (Astra's read of the calendar job's bug check, 8 Oct 26 — R1, seen
-         failing in `groupeditor.test.tsx`): this branch returns before the document ask, the upchit summary and the
-         medical-clash question, and a shared meeting whose kind was changed to a medical one and whose people were cut
-         to one was SAVED through it with none of them asked. A medical entry is one person's own: the others are taken
-         out and saved first, and the kind is changed after — by the one-person save, which asks them all. */
-      if (needsDoc(draft.type) || isUpchit(draft.type)) {
-        HOOKS.toast('A medical entry is one person’s own. Take the other people out and save, then change its kind.', 'warn')
-        return
-      }
+      /* (a medical kind never comes this way, whose questions this branch does not ask: refusesSave, above) */
       /* ONE QUESTION, ONE ANSWER, FOR THE INPUT (owner D762): asked of the one record against the new hours. Someone
          ADDED follows the answer the input carries — nothing is asked for him where it is answered (D755 (1)). */
-      if (putOil() === 'none') doSave([])
+      /* (`agreed` goes on with the OIL question alone: an input that holds several always comes this way, so no other sheet stands
+         between the card and its write) */
+      if (putOil({}, agreed) === 'none') doSave([], undefined, agreed)
       return
     }
     /* THE DOCUMENT ASK runs FIRST (owner, [SYNC-INTEG]): saving a NEW medical
@@ -1135,9 +1217,9 @@ export function InputEditor() {
   }
   /* …and PUT, where it asks; what it answered. One way in for the window's four doors, so every question standing over the form
      can be asked again exactly as it was put (ui/OilConfirm.tsx `again`) */
-  const putOil = (opts: Parameters<typeof oilGate>[3] = {}): 'none' | 'refused' | 'ask' => {
+  const putOil = (opts: Parameters<typeof oilGate>[3] = {}, agreed: Agreed = []): 'none' | 'refused' | 'ask' => {
     const g = askOil(opts)
-    if (g.kind === 'ask') setOilConf({ ...g, opts })
+    if (g.kind === 'ask') setOilConf({ ...g, opts, agreed })
     return g.kind
   }
   /* THE BELL PRESSED WHILE ITS INPUT'S WINDOW IS ALREADY OPEN (22 Dec 26 — D769, D762): the record is the same one, so the
@@ -1156,8 +1238,8 @@ export function InputEditor() {
     if (r.iid !== OILASK) { if (!swap) setOilAsk(null); return }
     const days = OILDAYS
     setOilAsk(null)
-    if (isNew || !draft || held || readOnly || oilConf || upConf || medConf || docConf) return
-    if (putOil(!unchangedSave() ? { days: 'open' } : days ? { days } : {}) === 'ask' && days) HOOKS.toast(OIL_BELL_SAID)
+    if (isNew || !draft || held || readOnly || oilConf || upConf || medConf || docConf || takeOff) return
+    oilRoad(!unchangedSave() ? { days: 'open' } : days ? { days } : {}, !!days)
   })
   const offers = draft && !readOnly ? offersFor(isNew ? null : r, doorDraft(), whoFor(), picker && several) : undefined
   /* a save that would change nothing just closes (saveNow, below) — so the door above asks nothing of it */
@@ -1477,7 +1559,7 @@ export function InputEditor() {
             <div className="inped-oil">
               <span className="inped-oilsum">{oilSummary(oilRow)}</span>
               {!readOnly && <button type="button" className="abtn ghost" data-testid="oil-revise"
-                onClick={() => putOil({ force: true })}>Change…</button>}
+                onClick={() => oilRoad({ force: true })}>Change…</button>}
             </div>
           </div>}
           {/* …AND THE QUESTION NOBODY HAS ANSWERED YET (the plan docs/superpowers/plans/2026-10-10-input-card-plan.md
@@ -1494,7 +1576,7 @@ export function InputEditor() {
             <div className="inped-oil">
               <span className="inped-oilsum">Not answered yet: {unanswered}</span>
               {!readOnly && <button type="button" className="abtn ghost" data-testid="oil-answer"
-                onClick={() => putOil({ days: 'open' })}>Answer…</button>}
+                onClick={() => oilRoad({ days: 'open' })}>Answer…</button>}
             </div>
           </div>}
           {/* who placed this input and when, and its last change — the editor's small print (owner D629; the one line
@@ -1554,6 +1636,7 @@ export function InputEditor() {
         {delAll && (
           <SharedDeleteCard r={r} at={delBtn.current} ids={DEL_IDS} loses={losesWork} onDelete={delEntry} onMeOut={meOut} onKeep={() => setDelAll(false)} />
         )}
+        {takeOff && <TakeOffCard off={takeOff.off} at={saveBtn.current} onTake={takeThem} onKeep={keepThem} onCancel={() => setTakeOff(null)} />}
         <div className="airpop-foot">
           {/* nothing to delete on a row that does not exist yet (the board's
               + Add) — the button is simply absent in that mode */}
@@ -1577,7 +1660,7 @@ export function InputEditor() {
             : r ? oneManRefusal(r, 'change this') : `Only ${who || 'its owner'} or an admin can change this.`}</span>}
           <span style={{ flex: 1 }}></span>
           <button className="abtn ghost" id="inpEditCancel" onClick={close}>{readOnly ? 'Close' : 'Cancel'}</button>
-          {!readOnly && <button className="abtn primary" id="inpEditSave" onClick={() => save(false)}>{isNew ? 'Add' : 'Save'}</button>}
+          {!readOnly && <button className="abtn primary" id="inpEditSave" ref={saveBtn} aria-expanded={!!takeOff || undefined} onClick={() => save(false)}>{isNew ? 'Add' : 'Save'}</button>}
         </div>
   </>)
   /* the questions that must be answered before going on stay BLOCKING, over the form (the plan §3.7: "It does not
@@ -1625,7 +1708,7 @@ export function InputEditor() {
         onSave={(dec, same) => {
           const shut = oilConf.shut
           setOilConf(null)
-          if (same) { doSave([], dec); return }
+          if (same) { doSave([], dec, oilConf.agreed); return }
           HOOKS.toast(OIL_CHANGED, 'warn')
           if (shut) close()
         }} />}
@@ -1672,7 +1755,9 @@ export function InputEditor() {
     if (swap) setSwap(null)
     if (delAll) setDelAll(false)
     if (takeOut) setTakeOut(false)
+    if (takeOff) setTakeOff(null)
   }
+  if (takeOff && (held || readOnly)) setTakeOff(null)
   /* the band of a window held across his squadron change (above) — the Leave War windows' own band and look
      (ui/MoveBand.tsx); "Close" closes the window, nothing saved */
   const moveBand = heldBand ? <MoveBandView band={heldBand} onClose={close} testid="inped-moveband" closeClass="abtn" /> : null

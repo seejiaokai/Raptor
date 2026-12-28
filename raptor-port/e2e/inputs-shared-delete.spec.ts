@@ -352,3 +352,49 @@ for (const key of ['ArrowDown', 'PageDown']) {
     await w.context.close()
   })
 }
+
+/* THE FOOT, THE QUESTION BEFORE PEOPLE COME OFF, AND THE NOTE AFTER "KEEP THEM" (his D4761, the drawings
+   docs/mock/2026-12-28-shared-input-keeps/, 9, 10, 10a and 10b). When it is asked and every wording: src/ui/sharedinput-keeps-off.test.tsx and
+   takeoff-model.test.ts. Here: what only a real screen shows. */
+for (const [name, width, height] of [['a phone 375 wide', 375, 812], ['his iPhone\'s width, 402', 402, 874], ['a desktop', 1536, 864]] as const) {
+  test(`D4761 at ${name}: "Delete", "Take me out", "Cancel", "Save" on one line; "Save" asks before three come off; "Keep them" picks them again and says so where it can be read; the switch asks for one`, async ({ browser, baseURL }) => {
+    test.setTimeout(90_000)
+    const w = await at(browser, baseURL, width, height), { page, press } = w
+    const ALL5 = ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally'], five = ALL5.join(' ')
+    await login(page, 'user'); await file(w, ALL5); await open(w)
+    const feet = await page.locator(`${WIN} .airpop-foot button`).evaluateAll(bs => bs.map(b => { const r = b.getBoundingClientRect(), f = b.closest('.airpop-foot')!.getBoundingClientRect()
+      return { words: b.textContent, mid: Math.round((r.top + r.bottom) / 2), whole: r.left >= f.left && r.right <= f.right && b.scrollWidth <= b.clientWidth + 1 } }))
+    expect(feet.map(b => b.words)).toEqual(['Delete', 'Take me out', 'Cancel', 'Save'])
+    expect(new Set(feet.map(b => b.mid)).size, 'on one line').toBe(1)
+    expect(feet.every(b => b.whole), 'each whole').toBe(true)
+
+    await pick(w, ['Hex', 'Ranger']); await page.fill('#inpEditRmk', 'Room 4'); await press('#inpEditSave')
+    const THEM = ['Take them off', 'Keep them']
+    expect(await card(page, 'inped-takeoff')).toMatchObject({ q: 'Take 3 people off this input?', names: 'Drifter, Outlaw and Tally', words: THEM })
+    await expect(page.locator(t('inped-takeoff-no')), 'the keys start on Keep them').toBeFocused()
+    const save = (await page.locator('#inpEditSave').boundingBox())!, ask = (await page.locator(t('inped-takeoff')).boundingBox())!
+    expect(ask.y + ask.height, 'over "Save", never on it').toBeLessThanOrEqual(save.y + 0.6)
+    await isKept(page, five)
+    await press(t('inped-takeoff-no')); await expect(page.locator(t('inped-takeoff'))).toHaveCount(0)
+    const note = page.locator('#toastEl')
+    await expect(note).toHaveText('Drifter, Outlaw and Tally are picked again. Nothing is saved yet.')
+    await page.waitForTimeout(400)
+    const n = (await note.boundingBox())!, bar = (await page.locator(`${WIN} .win-bar`).boundingBox())!, foot = (await page.locator(`${WIN} .airpop-foot`).boundingBox())!
+    expect([n.x >= 7.5, n.x + n.width <= width - 7.5], 'whole on the screen').toEqual([true, true])
+    if (w.phone) {
+      expect(Math.abs(n.y - (bar.y + bar.height + 8)), 'just under the window\'s title').toBeLessThanOrEqual(1.5)
+      expect(n.y + n.height, 'clear of its buttons').toBeLessThan(foot.y)
+    }
+    await isKept(page, five)
+    await press('#inpEditSave'); await isKept(page, five, 'Room 4'); await expect(page.locator(WIN)).toHaveCount(0)
+
+    await open(w); await pick(w, ['Ranger', 'Tally']); await press('#inpEditSave'); await press(t('inped-takeoff-yes')); await isKept(page, 'Ranger Tally', 'Room 4')
+    await open(w); await press(`${WIN} ${t('pp-several')}`); await press('#inpEditSave')
+    const one = await card(page, 'inped-takeoff')
+    expect(one.names).toBe('')
+    expect([one.q, ...one.words]).toEqual(one.q!.includes('Tally') ? ['Take Tally off this input?', 'Take Tally off', 'Keep Tally'] : ['Take yourself off this input?', 'Take me off', 'Keep me'])
+    await page.keyboard.press('Escape'); await isKept(page, 'Ranger Tally', 'Room 4')
+    expect(w.errors, 'the app raised no error on the way').toEqual([])
+    await w.context.close()
+  })
+}

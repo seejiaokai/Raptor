@@ -107,8 +107,8 @@ export function placeToast(){
   const t=$('toastEl'); if(!t)return;
   /* the guard's note, while it is the note showing (toastAt, below): its own place; every other note as before */
   if(AT&&AT.n!==SHOWN)AT=null;
-  if(AT){ placeAt(t,AT.at); return; }
   const phone=phoneLayout();
+  if(AT&&(!AT.at.title||phone)){ placeAt(t,AT.at); return; }
   if(phone)t.dataset.wide='1'; else delete t.dataset.wide;
   t.style.left=phone?'12px':'50%';
   t.style.right=phone?'12px':'';
@@ -153,18 +153,22 @@ export type NoteAt = {
   /** the controls its words name (the guard's table, beside the words — ui/guard.ts guardLead), one selector list: the note
    *  never stands over one */
   names?: string
+  /** `under` is a window's title bar (the input's window, its note after "Keep them": his D4761, drawing 10a): on a phone the note stands
+   *  just under it, the screen's width less its margin (D4455, D828), clear of the ✕ above and the buttons at the foot; on a desktop it
+   *  is where any note is */
+  title?: boolean
 }
 let AT:{at:NoteAt,n:number}|null=null;
 /* while it shows, its place is worked out again only when the window is resized and when a shell window opens
    (ui/FloatWindow.tsx already calls placeToast) — a note is not moved about while it is read; the listener does nothing
    for any other note */
 let resizeOn=false;
-/** raise a "Blocked:" note that stands by the control pressed */
-export function toastAt(msg:string,at:NoteAt):void{
-  if(BATCH){ toast(msg,'blocked'); return; }
+/** raise a note that stands by the control pressed: a "Blocked:" one, or a plain one ('ok') */
+export function toastAt(msg:string,at:NoteAt,kind:'blocked'|'ok'='blocked'):void{
+  if(BATCH){ toast(msg,kind); return; }
   if(!resizeOn&&typeof window!=='undefined'){ resizeOn=true; window.addEventListener('resize',()=>{ if(AT&&AT.n===SHOWN)placeToast() }) }
   AT={at,n:SHOWN+1};
-  toast(msg,'blocked');
+  toast(msg,kind);
 }
 /* EVERY WINDOW'S ✕ — the note never stands over one (D2996: "never the window's ✕"): the windows' shell, the Traffic window,
    the schedule's dialogs, and the ✕ each Leave War sheet draws in its title strip. One constant; a place whose box meets
@@ -245,6 +249,8 @@ function placeAt(t:HTMLElement,at:NoteAt){
   let ctl:HTMLElement|null=null;
   try{ ctl=at.under() }catch(_){ ctl=null }
   const c=drawn(ctl)?ctl:null;
+  /* under a window's title: the width measured just above, its words centred */
+  if(at.title&&c){ t.dataset.at='ctl'; t.dataset.wide='1'; t.style.top=c.getBoundingClientRect().bottom+8+'px'; return; }
   let inside:HTMLElement|null=null;
   try{ inside=at.inside?at.inside():null }catch(_){ inside=null }
   /* the bar the control stands in, and the "Not saved" band under it while it is up (D2627 A13: the note stands under the
