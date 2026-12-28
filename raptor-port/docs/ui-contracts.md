@@ -2172,6 +2172,12 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   grade; a run of dates, a block of days, months being swept, anything pressed on the Tracker's chart; every file that follows a pointer says so in
   `escape-rollcall.test.ts`) answers Escape before everything: it goes back, and letting go then writes and presses nothing (D1581). To put a carry back from anywhere
   else: `drag.ts dropDragInHand`, `rowdrag.ts cancelRowDrags`.
+- **So is a press that closes an opened row on Admin → Users** (lesson 51; the walk of 28 Dec 26): Save, Suspend, Enable, Give sign-in, Archive,
+  Delete's second press, Restore and Cancel, the short row's two among them (`ui/UsersPanel.tsx pressClose`, the one `onClose` handed to every row).
+  The list moves up as the row closes, and the second half of the double press opened the row that came under the finger. A refused Save closes
+  nothing, so its second press is Save's again. A name pressed while a row is open is the same (`pressName`): what came under the finger is not
+  pressed, the name itself, there all along, is. A key, a press elsewhere and one half a second later are ordinary. Held by
+  `ui/users-second-press.test.tsx` and, where the list really moves, `e2e/users-fit.spec.ts`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
   not by when a busy page heard it. Where something else comes under his finger in its place, the half second runs from when he can see it:

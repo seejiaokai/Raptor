@@ -367,3 +367,35 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
     await expect(last).toHaveAttribute('aria-pressed', 'true')
   })
 }
+
+/* A QUICK SECOND PRESS ON THE OPENED ROW'S BUTTONS OPENS NOBODY ELSE'S (the walk of 28 Dec 26, lead 5; his design lesson 51; ui/UsersPanel.tsx
+   `pressClose`): Save, Suspend or Cancel closes the row, the list moves up, and the second half of the same double press fell on the row now under
+   the finger, which opened. Only a browser moves the list, so the row that came there is read off the screen. */
+const openRows = (page: Page) => page.locator('#page-admin .acc-row.od-row-on').count()
+const manAt = (page: Page, x: number, y: number) => page.evaluate(([a, b]) =>
+  document.elementFromPoint(a!, b!)?.closest('#page-admin .acc-tap')?.closest<HTMLElement>('.acc-row')?.dataset.person ?? null, [x, y])
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  for (const [id, word] of [['accEdSave', 'Save'], ['accEdOnOff', 'Suspend']] as const) {
+    test(`"${word}" pressed twice quickly on Admin → Users closes his row and opens nobody else's (${tag})`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h })
+      await login(page)
+      await users(page)
+      await page.locator('#accList [data-person="bane"] .acc-tap').click()
+      const at = await page.locator(`#${id}`).evaluate(e => {
+        e.scrollIntoView({ block: 'center' })
+        const r = e.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      })
+      await page.mouse.click(at.x, at.y, { clickCount: 2 })
+      await expect(page.locator('#accList [data-person="bane"].od-row-on')).toHaveCount(0)
+      const came = await manAt(page, at.x, at.y)
+      expect(came, 'another man came under the finger').not.toBeNull()
+      expect(came).not.toBe('bane')
+      expect(await openRows(page), 'and his row is not opened').toBe(0)
+      /* half a second on, a press there is an ordinary one */
+      await page.waitForTimeout(700)
+      await page.mouse.click(at.x, at.y)
+      await expect(page.locator(`#page-admin .acc-row.od-row-on[data-person="${came}"]`)).toHaveCount(1)
+    })
+  }
+}

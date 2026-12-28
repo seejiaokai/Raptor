@@ -60,6 +60,7 @@ import {
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
+import { eatAnswerTwin } from './AskCard'
 import { notify, subscribe } from '../state/store'
 /* ("Edit on 142 →" — the pick's own door and the app's one landing road: editOnPress) */
 import { UNIT } from '../engine/unitview'
@@ -2837,6 +2838,17 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const { closeRow, closeGive, addFound, rowWrite, giveWrite, addWrite, outsideWrite } = pressPaths(work, setWork, setSeen, {
     rowOnScreen: drawn, listed: listedNow, carried: carriedNow, still: pid => stillListed(pid, seen, pageUnit('own'), todayIso(), openAt),
   })
+  /* A PRESS THAT TAKES THE OPENED ROW AWAY IS ONE PRESS, HOWEVER FAST HE MAKES IT TWICE (his design lesson 51; ui/AskCard.tsx
+     eatAnswerTwin — the walk of 28 Dec 26, lead 5): the list moves up as the row closes, and the second half of a quick double
+     press on Save, Suspend or Cancel fell on the row now under the finger and opened it. Every close made by a press inside the
+     row comes through here, one refused because the row had changed among them; a save refused closes nothing, so its second
+     press is Save's again. The doors, the headings and Escape call `closeRow` itself: no press inside the row is behind them */
+  const pressClose = (found?: true) => { eatAnswerTwin(); closeRow(found) }
+  /* …AND A NAME PRESSED WHILE A ROW IS OPEN (`toggle`): that row goes, the list moves, and the second half of the same double
+     press does nothing on what came under the finger — another man's row, or the "Archive" of the very man just opened. The name
+     pressed is spared: it stood there all along, and pressed again it opens or folds him as ever */
+  const pressName = (pid: string) =>
+    eatAnswerTwin(e => e.target instanceof Element && e.target.closest('.acc-tap')?.closest<HTMLElement>('.acc-row')?.dataset.person === pid)
   /* THE OPEN ROW'S REPORT TO THE LEAVE-GUARD (D2595, D2598; ui/guard.ts's `userrow` and `archrow` rows) — from what the
      page holds, so a row out of sight still counts (useRowReports and rowWork, above) */
   useRowReports(openPid, openOn, typed, () => closeRow())
@@ -2858,7 +2870,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     /* HIS OWN NAME PRESSED AGAIN folds the row — over two or more boxes changed it asks "Discard what you typed?" first, the
        card under the name (G1-5 part (g) — his D3492, card 160 A); fewer, it folds quietly as before. Discard folds it, where
        it is still his open row; Keep editing leaves it */
-    if (editing === pid && (rowPlace === null || rowPlace === at)) { closeAsking(); return }
+    if (editing === pid && (rowPlace === null || rowPlace === at)) { if (!closeAsking()) pressName(pid); return }
     /* ANOTHER ROW OPENED IN THE PLACE OF A HALF-TYPED ONE ASKS FIRST (G1-5 — his D3413 139 A, D3349; round two's picture
        03): the open row, whole or archived, with two or more boxes changed → "Discard what you typed?" under the row
        pressed, named by its callsign (a short row holds one box: it never asks). Keep editing — nothing opens. Discard —
@@ -2876,6 +2888,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
         })
         return
       }
+      pressName(pid)
     }
     openRow(pid, at)
   }
@@ -2968,11 +2981,13 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      or more boxes changed → "Discard what you typed?"; Discard closes it where it is still the row asked about; fewer, it
      closes at once as before (D2396 (p), as his D3413 140 A and D3492 narrowed it). Never inside closeRow, which is the
      doors' quiet closer too (the G1-6 check's F3) */
-  const closeAsking = (at?: HTMLElement | null) => {
+  /* (answers whether it asked: false, the row is closed) */
+  const closeAsking = (at?: HTMLElement | null): boolean => {
     const was = editing
     const asked = was ? askDiscardAt({}, ['userrow', 'archrow'], at ?? undefined) : null
-    if (!asked) { closeRow(); return }
+    if (!asked) { closeRow(); return false }
     void asked.go.then(go => { const l = latest.current; if (go && l && l.work.row?.pid === was) l.closeRow() })
+    return true
   }
   /* …and "Add a person" at Escape (card 159 A — the card at the form's top right corner); never inside shutAdd, its Cancel
      and the doors' quiet closer */
@@ -3044,7 +3059,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     const mine = editing === pid && rowPlace === at
     return <PersonRow key={pid + (mine ? ':e' : '')} pid={pid} open={mine} bare={at !== PEOPLE_AT && !GROUP_AT.includes(at)}
       openOn={mine ? editOn : null} typed={mine ? typed : null} onTyped={setRowTyped} ringed={ringPid === pid && ringAt === at}
-      onToggle={() => toggle(pid, at)} onClose={closeRow} onStale={judgeAgain} listed={listedNow} afterWrite={rowWrite} />
+      onToggle={() => toggle(pid, at)} onClose={pressClose} onStale={judgeAgain} listed={listedNow} afterWrite={rowWrite} />
   }
   /* PEOPLE'S OWN "Nobody matches." — under its column heads, only where People shows with no row: with no search typed,
      a tick that empties it (his D3094: with no search a tick keeps People's lines). While a search is typed People with
@@ -3260,7 +3275,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
               <Cols />
               {archShown.map(pid => <ArchivedRow key={pid + (editing === pid ? ':e' : '')} pid={pid} open={editing === pid}
                 openOn={editing === pid ? editOn : null} typed={editing === pid ? typed : null} onTyped={setRowTyped} ringed={ringPid === pid}
-                onToggle={() => toggle(pid, PEOPLE_AT)} onClose={closeRow} onStale={judgeAgain} onWrote={() => ownWrite(pid)}
+                onToggle={() => toggle(pid, PEOPLE_AT)} onClose={pressClose} onStale={judgeAgain} onWrote={() => ownWrite(pid)}
                 listed={listedNow} afterWrite={rowWrite} />)}
             </div>
           )}
