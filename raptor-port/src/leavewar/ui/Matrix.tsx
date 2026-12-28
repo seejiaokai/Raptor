@@ -46,6 +46,7 @@ import { askLw, apprMode, balancesUp, lwPage, setApprMode, setBalancesUp, setOil
 import { usePhone } from './phone'
 import { groupColorOf, inkFor } from './groupColor'
 import { SelectSheet, type Carried } from './SelectSheet'
+import { OilLeftNote } from './OilLeftNote'
 import { RemarksSheet } from './RemarksSheet'
 import { ClosedNoteSheet } from './ClosedNoteSheet'
 
@@ -3937,6 +3938,11 @@ export function Matrix() {
   /* …and his own leave on a day filled from the Inputs page opens the bid window, its Remarks and Document there (D1552) */
   const canRemark = !listOpen && !!remarkRow && !openHeld
     && !(open && bidOpenOn(open.id, open.date) && freeHalfBeside(openView))
+  /* A BARE DAY OUTSIDE HIS TIME HERE, OF SOMEONE DELETED, OPENS NOTHING, AND LEAVES NOTHING WAITING (the OIL walk of 28 Dec 26, C20): the posting's
+     own window is not drawn for him (below), but the day pressed was kept, so OIL given over it later opened that day's window by itself, over
+     the note that says who was left out (D4491) */
+  const openGoneBare = !!open && role === 'admin' && !!openPerson?.gone && (openPostedOut || openNotYetArrived) && !listOpen && !canRemark
+  useEffect(() => { if (openGoneBare) setOpen(null) }, [openGoneBare])
   /* THE FREE HALF BESIDE INPUTS-FILED LEAVE (CURRENT-STATE item D). When the
      cell is locked to the Inputs page but only HALF of it is actually spoken
      for, the tap opens the bid picker on the free half instead of the
@@ -4724,6 +4730,7 @@ export function Matrix() {
       {/* The drag-selection sheet — batched fill / decide / delete / move over
           the whole rectangle (owner, 27 Aug 26). Independent of the single-cell
           `open`; a drag never sets `open`. */}
+      <OilLeftNote visit={getState().currentId} />
       {sel && !selLeft && (
         <SelectSheet
           flushRef={selFlushRef}
