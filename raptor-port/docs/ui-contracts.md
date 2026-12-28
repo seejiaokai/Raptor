@@ -11621,7 +11621,7 @@ screen:
   moved on (an undo you cannot see is a mystery). A date box saves the moment a day
   is PICKED on the app's calendar (D801, 13 Oct 26 — until then it was typed, and saved when the box
   was LEFT, never per keystroke: [TRK-RETEST-NOTES] C5, 28 Sep 26), so one
-  day picked is one step, and the same day picked again is none; a number box's keystrokes within two seconds are one step. The buttons are greyed
+  day picked is one step, and the same day picked again is none; a number box's keystrokes within two seconds are one step, unless something waits in Redo: then it is a step of its own, and ends Redo (D4590, 28 Dec 26). The buttons are greyed
   (`disabled`) with nothing to take back and their tooltip names the next
   step ("Undo the mark on ST-05 for STUDENT A (Ctrl+Z)"); Ctrl/⌘+Z undoes,
   Ctrl+Y and Ctrl/⌘+Shift+Z redo, bound only while the tab is up and never
