@@ -137,6 +137,10 @@ did not.
     - `using-git-worktrees` Step 3 and `subagent-driven-development/implementer-prompt.md`: a helper runs the test files it touched,
       one at a time; the full suite is GitHub's run, and his PC refuses it without a true reason.
 
+13. **Local change of 28 Dec 26, what a start says of itself** (D4643). Reapply on refresh: the first line `Not a walk: …` in the prompts of `brainstorming`
+    (spec reader), `writing-plans` (plan reader, and the sentence above its prompt), `requesting-code-review`, `subagent-driven-development` (implementer, task
+    reader, re-review) and the examples of `dispatching-parallel-agents`.
+
     **Where to read changes 3–8.** Open the local checks below for the task in hand. Project rulings and
     the current method win over upstream instructions on readers, checks, approvals and commits.
 
