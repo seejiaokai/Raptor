@@ -501,10 +501,12 @@ function partGone(h: PendingHistory, by: ELogRow, person: string, seen: Set<stri
 }
 
 /* A PERSON DELETED is off each day from their last by the deletion, on every week, open or not, and no act on a day says so (state/person-delete.ts):
-   whoever deleted them, or set the posting out that did. The day's own acts are asked first: taken off by hand before, they are not here. */
+   whoever deleted them, or set the posting out that did, before the day went out or since. The day's own acts are asked first: taken off by
+   hand before, they are not here. */
 function deletedBy(h: PendingHistory, person: string): ELogRow | null {
   const p: any = (PEOPLE as any)[person], iso = weekDates(CURWEEK)[h.di]
-  return p?.deleted && iso && iso >= String(p.deletedFrom || '') ? h.marks.get(placeKey(person, 'deleted')) || h.postings.get(person) || null : null
+  if (!p?.deleted || !iso || iso < String(p.deletedFrom || '')) return null
+  return h.marks.get(placeKey(person, 'deleted')) || h.postings.get(person) || ELOG.rows.filter(r => r.sub === person && r.fld === 'posting').at(-1) || null
 }
 
 function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {

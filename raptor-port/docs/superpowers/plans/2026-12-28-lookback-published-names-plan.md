@@ -5,11 +5,15 @@ The Fable's redesign (D4340) cured the faults it was shown, and three blind read
 Astra each redesigned it, blind. **The chat picked the Opus's** (whole, with its code: `../briefs/2026-12-28-lookback-published-redesign2-opus.md`).
 Where that paper and this plan differ, this plan holds. It replaces §4 of `2026-12-28-lookback-published-as-built-plan.md` where the two differ.
 
-Files it changes: raptor-port/src/engine/waiting.ts, raptor-port/src/engine/editlog.ts, raptor-port/src/engine/hooks.ts, raptor-port/src/engine/listmatch.ts, raptor-port/src/engine/units.ts, raptor-port/src/engine/orderplaces.ts, raptor-port/src/state/changelines.ts, raptor-port/src/state/person-delete.ts, raptor-port/src/state/store.ts, raptor-port/src/ui/pendlist.ts, raptor-port/src/ui/rowlines.ts
+Files it changes: raptor-port/src/engine/waiting.ts, raptor-port/src/engine/editlog.ts, raptor-port/src/engine/hooks.ts, raptor-port/src/engine/listmatch.ts, raptor-port/src/engine/units.ts, raptor-port/src/engine/orderplaces.ts, raptor-port/src/state/changelines.ts, raptor-port/src/state/person-delete.ts, raptor-port/src/state/store.ts, raptor-port/src/ui/pendlist.ts, raptor-port/src/ui/rowlines.ts, raptor-port/src/engine/publish.ts, raptor-port/src/ui/Modals.tsx, raptor-port/src/ui/ChangesWindow.tsx, raptor-port/src/ui/histbubble.ts
 
 The number in "N pending", what is listed, every word of the list, the signatures, the published record and everyone's rights stay as they are.
 Only the name and the time beside a waiting change, and so its place in the list (newest first, D119), can differ from today; and "All changes" no
-longer gets a line for two like notes that change places (§2, 5).
+longer gets a line for two like notes that change places (§2, 5). Three small things more, each told him at the close:
+- the history lines a posting out writes when it runs by itself carry no name; until now they carried whoever was signed in (D2808);
+- the last blank Traffic line taken off gets its history line, "(blank) → —"; it had none;
+- a dash typed alone in a Traffic box is an empty line, as in every other text box. So there the list, and the number where the dash went into a blank
+  line, can differ from today.
 
 ## 1. Why it kept coming back
 "N pending" compares two whole days. The name was worked out afterwards from the history's sentences, with a second way of matching. A sentence says
@@ -28,7 +32,9 @@ what was pressed, not what became different. Each act the sentences could not ex
 6. A change saved before its line was given (words typed in the Traffic window and saved by something else before the box is left) waits for its
    maker's next line. Another's change to that day, an automatic one, an Undo or a publish ends the wait, and nobody is named.
 7. A person deleted is off their days by the deletion itself, on any week: "To go out" names whoever deleted them, or set the posting out
-   that did. A posting out that runs by itself writes its lines with no name (D2808).
+   that did, before the day went out or since (a reading, told him at the close). A posting out that runs by itself writes its lines with no
+   name (D2808, a ruling on the bell's lines: using it here is a reading, told him too). A person's own part of a shared input that such a posting
+   takes away still names nobody, as today.
 8. A row deleted tells only of the people still on it. "Make public" is told apart from the note's words. A warning hidden, or shown again
    by a version loaded, is told in the same record.
 9. **A plan left and come back to as it was left (a reading, told to him at the close).** The switch names who switched, for what stood on
@@ -72,7 +78,8 @@ New files `ui/whodid*.test.tsx` and `engine/waiting.test.ts`:
   into a day, as no control does, says so in words (`noRecordAsked`): four do;
 - the lines that stood are crossed exactly where the count says "new order"; the count is the same with and without this build.
 
-Two tests change what they expect (D4503), both to be told him: the test that each box has a table of its parts (`BOX_PARTS`, whose table goes) becomes "every
+Three tests change what they expect (D4503), all to be told him: `pendwho.test.tsx`, a plan switched back to names who put the person on it, at that
+time, where it named whoever switched (§2, 9: D99); the test that each box has a table of its parts (`BOX_PARTS`, whose table goes) becomes "every
 kind of waiting change has its place in the record"; and `orderplaces.test.tsx`'s Traffic case, which wrote two boxes in one save, uses the window.
 
 ## 6. Speed and size
@@ -89,11 +96,12 @@ A fresh Astra and a fresh Opus read this plan and its trial code before it is bu
 small fixes of 28 Dec. Then the walk, with a case for each row of §3.
 
 ## 9. What its two readers found (28 Dec 26), and what became of it
-Both read the plan and the trial blind. Astra: twelve finds, "do not build unchanged". The Opus: five, "build with these changes". The host reproduced
+Both read the plan and the trial blind. The build was committed on the branch as their reports came in, and pushed only once every find was cured. Astra: twelve finds, "do not build unchanged". The Opus: five, "build with these changes". The host reproduced
 each on the built code, then cured it, its test first (`ui/whodid-twohands.test.tsx`, `ui/whodid.test.tsx`).
 - **Cured:** a move credited to whoever deleted the empty row; a posting out at midnight naming whoever was signed in, two of them keeping one record,
   a deletion with another week open; "Make public" passing to whoever retyped the note; two swaps among lines alike; a version bringing back a hidden
   warning; the last blank Traffic line taken off with no history line; a plan looked at taking another's name; a damaged record stopping the list; the
-  whole list kept twice; the long list's speed.
+  whole list kept twice; the long list's speed. The plan's checker then found two more: the first "+ Alt Plan" kept no record of the plan it left,
+  and a posting set before the day went out named nobody. Both cured.
 - **Not built:** a day record for an input's own changes (§2, 10). A store named "—" is refused since 28 Dec. "No OIL earned" has no name today either:
   filed.

@@ -105,8 +105,8 @@ describe('the last Traffic line', () => {
 
 describe('a person deleted', () => {
   const THU = 3, off = () => waits(THU).filter(l => /taken off/.test(l[1])).map(l => l[2])
-  const start = async (two = false) => {
-    as('saber', 8); writeSlot('3.0.0.0.p', 'rocky'); if (two) writeSlot('3.0.0.0.w', 'pike'); await tick()
+  const start = async (two = false, before = () => {}) => {
+    as('saber', 8); writeSlot('3.0.0.0.p', 'rocky'); if (two) writeSlot('3.0.0.0.w', 'pike'); await tick(); before(); await tick()
     for (const [k, p] of [['cur', 'ignite'], ['sked', 'bane'], ['plan', 'stiff'], ['appr', 'pump']] as const) writeSign(THU, k, p)
     commitSetDayApproved(THU, true); expect(dayApproved(THU)).toBe(true); await tick()
   }
@@ -119,6 +119,10 @@ describe('a person deleted', () => {
     signOut(); as('hunter', 21); const n = ELOG.rows.length; pastMidnight(); await tick()
     expect(DAYS[THU].waves[0].formations[0].aircraft[0].w).toBeFalsy(); expect(off().length).toBeGreaterThan(1); expect(new Set(off())).toEqual(new Set(['Saber']))
     const lines = ELOG.rows.slice(n); expect(lines.length).toBeGreaterThan(1); expect(lines.map(r => [r.who, r.pid])).toEqual(lines.map(() => ['', null]))
+  })
+  it('a posting out set before the day went out: still whoever set it', async () => {
+    await start(false, () => { expect(postOut('rocky', '2026-07-16', 'delete')).toBe(true) })
+    signOut(); as('hunter', 21); pastMidnight(); await tick(); expect(off().length).toBeGreaterThan(0); expect(new Set(off())).toEqual(new Set(['Saber']))
   })
   it('taken off by hand before they were deleted: theirs who took them off', async () => {
     await start(); as('saber', 9); writeSlot('3.0.0.0.p', ''); await tick(); as('hunter', 10); expect(deletePerson('rocky')).toBe(null); await tick()

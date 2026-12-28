@@ -11,6 +11,7 @@ import { settleWorld } from '../test-support/world'
 import { noRecordAsked } from '../testing/record-rule'
 import { arrow, as, day, di, freshDay, names, orderBy, out, plan, press, route, signAll, twoPlans, waits } from '../test-support/waiting-kit'
 import { CmdRefused } from '../command'
+import { dayDrafts } from '../engine/drafts'
 import { dayCurVer, markEdit } from '../engine/publish'
 import { ELOG, elogLoad, elogSweep } from '../engine/editlog'
 import { store } from '../engine/hooks'
@@ -21,6 +22,7 @@ import { setBoardDay, setPage } from '../state/view'
 import { globalRedo, globalUndo } from '../undo/timeline'
 import { commitInput, draftOf, setInpField } from './inputedit'
 import { AirPop } from './Modals'
+import { planMenu } from './board'
 import { setAirKey } from './pops'
 import { writeSign } from './oilsign'
 import { routeFocusOut } from './textedit'
@@ -179,6 +181,14 @@ describe('what happens to the record of an act', () => {
     as('saber', 8); const { a, b } = twoPlans(); out()
     as('saber', 9); writeText('ap:0.0.str', '05:05'); as('hunter', 10); plan(a); expect(waits()).toEqual([]); writeText('ap:0.0.str', '05:05'); expect(hands()).toEqual(['Hunter'])
     as('saber', 12); plan(b); expect(hands()).toEqual(['Saber'])
+  })
+  it('"+ Alt Plan" after the day went out, worked on by another, and the first plan come back to twice: its work is still theirs who did it', () => {
+    as('saber', 9); out(); writeText('ap:0.0.str', '05:05'); settleWorld(); expect(names()).toEqual(['Saber'])
+    as('hunter', 10); const a = document.createElement('button'); document.body.append(a); planMenu(a, di)
+    document.querySelector<HTMLElement>('.wavemenu [data-plandup]')!.click(); a.remove(); settleWorld(); expect(names()).toEqual(['Saber'])
+    const [one, two] = dayDrafts(di).map((x: any) => String(x.id)) as [string, string]
+    writeText('ap:0.0.str', '06:06'); settleWorld(); expect(names()).toEqual(['Hunter'])
+    as('hunter', 11); plan(one); expect(names()).toEqual(['Saber']); plan(two); expect(names()).toEqual(['Hunter']); plan(one); expect(names()).toEqual(['Saber'])
   })
   it('Saber puts Plan B in and works on it, Hunter looks at Plan A and comes back: the plan is Hunter\'s, the work on it Saber\'s', () => {
     as('saber', 8); const { a, b } = twoPlans(); writeText('ap:0.3.rmks', 'ON PLAN B'); settleWorld(); plan(a); out()

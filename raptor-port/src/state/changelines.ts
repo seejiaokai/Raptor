@@ -1291,6 +1291,8 @@ function takeIn(env: CommitEnvelope): void {
   if (TAKEN.has(env)) return
   TAKEN.add(env)
   const pid = env.origin === 'user' ? env.actor?.personId : null
+  /* the plan a day stands on. The first "+ Alt Plan" makes two of the one day: it leaves the first of them, which had no name till then */
+  const planOf = (b: any, after: any) => b?.cd ?? (after?.dr ?? []).map((x: any) => x.id).find((id: any) => id !== after?.cd)
   const tell = (of: Map<string, Untold>, id: string, was: any, now: any) => {
     const t = of.get(id)
     if (pid == null || was == null || now == null) of.delete(id)
@@ -1298,10 +1300,13 @@ function takeIn(env: CommitEnvelope): void {
   }
   for (const c of env.changes as any[]) {
     const id = String(c.id)
-    if (c.collection === 'days') tell(UNTOLD.days, id, c.before, c.after)
+    if (c.collection === 'days') {
+      tell(UNTOLD.days, id, c.before, c.after)
+      for (const of of [UNTOLD.off, UNTOLD.plan]) if (of.get(id)?.pid !== String(pid)) of.delete(id)      // another's change to the day ends every wait on it
+    }
     /* the warnings hidden on it: a hide, and what a version loaded or a plan put in its place brought with it */
     else if (c.collection === 'sched.mutes') tell(UNTOLD.off, id, c.before ?? [], c.after ?? [])
-    else if (c.collection === 'sched.book' && !same(c.before?.cd, c.after?.cd)) tell(UNTOLD.plan, id, c.before?.cd, c.after?.cd)
+    else if (c.collection === 'sched.book' && !same(c.before?.cd, c.after?.cd)) tell(UNTOLD.plan, id, planOf(c.before, c.after), c.after?.cd)
   }
   for (const c of env.changes as any[]) if (c.collection === 'sched.book' && !same(c.before?.cv, c.after?.cv)) for (const of of Object.values(UNTOLD)) of.delete(String(c.id))
 }
