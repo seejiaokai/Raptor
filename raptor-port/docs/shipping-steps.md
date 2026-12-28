@@ -150,7 +150,8 @@ lands on the short form, which names the section here. The rulings behind each l
 - While the repo is public, GitHub's run of the pull request is a job's full check. Open the pull request into `main`
   as soon as the job is built — a branch pushed with no pull request, or a pull request based on another branch, starts
   no checks — so GitHub's run goes while the app is walked (D1086).
-- That run takes about 6 minutes (5m53s measured 20 Oct 26) and is the same set as his PC's: build, the original's 728,
+- That run takes about 18 minutes (17.5 measured 28 Dec 26, this job's own proof run sharing GitHub's machines; 20 to 21 before
+  that day's speeding up, and longer when several chats' runs go at once) and is the same set as his PC's: build, the original's 728,
   unit, browser, the Tracker's, the rule and document checks. Its slowest checks are split across more machines, every
   area still run (D1089).
 - While the repo is public, on his PC run only the tests of what you change and the build the walk drives — no full
