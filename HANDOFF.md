@@ -20,16 +20,18 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/checks-notes-635 -->
-### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: LIVE 28 Dec 26, 19:38 (pull request 1098) — written 28 Dec 26, 19:50 — verify before use
-- **What is live:** a draft pull request gets a quick check (about 6 minutes) and can never be merged; marked ready it gets the full one by itself (D4701). What fails and then passes with no app file changed is named on the run's page and by `node raptor-port/scripts/ci/unsteady.mjs list`. How a chat uses it: `raptor-port/docs/shipping-steps.md` §"The loop, change by change". Every running chat was told (D4401).
-- **This branch holds notes only,** and goes in with the next job's merge: the next chat on this work merges `claude/checks-notes-635` into its own branch first, then removes this block.
-- **To see once:** `main`'s own check of the merge (run 52287067830) green, and Vercel built or refused by its daily limit.
-- **Next, in this order:**
-  1. [LW-APPROVALS-PHONE-FLAKE], a job of its own that changes the app (he was given its opening line in chat 635): the Leave War's phone grid goes blank for a moment; with it the double tap on "Open for bidding". A fresh Fable finds the cause. It must be live before the next.
-  2. [RED-MAIN-REFUSED], step 2 of [CHECKS-EACH-MERGE]'s four; then the wider split and the notes (the order: `raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`).
-- **Work files:** D:/raptor-work/635-checks/. **Records:** `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-redesign.md` (the reads, the trial, what was accepted).
-- **Open questions for him:** none · **Rulings:** none new; D4704 to D4719 were set aside for this job and none is used · **Walk:** none, no app change · **Next chat number:** 639 (two chats are titled 638; check the live titles) · **Model:** Opus 5.6, high.
+<!-- now:claude/lw-approvals-phone-639 -->
+### CHAT 642 (after 635) — [LW-APPROVALS-PHONE-FLAKE], BOTH PARTS: the Leave War's phone grid blank after Approvals, and the double tap on "Open for bidding" — written 28 Dec 26, 20:25 — verify before use
+- **After a compaction:** re-read this block, `raptor-port/docs/handpass/2026-12-28-lw-grid-blank.md` and the files of the step in hand; note the compaction here with its time (`date`).
+- **Branch:** `claude/lw-approvals-phone-639`, from `main` at `a25e251724` with `claude/checks-notes-635` merged in (its block removed: `main`'s own check of pull request 1098's merge was read green and Vercel built it, 28 Dec 20:05). The number in its name is only a name: this chat is 642 (639 was taken twice, 641 once).
+- **His order (28 Dec 26):** a fresh Fable finds the cause, Opus builds, a failing test first, then the full bug check. Nothing goes live without his "merge live".
+- **In hand:** two fresh Fables find the causes, each blind, in copies of their own: `D:/raptor-work/642/blank` and `D:/raptor-work/642/tap` (packages installed); their orders `D:/raptor-work/642/order-blank.md`, `order-tap.md`. Nothing is built yet.
+- **To settle first:** the browser test holds the grid's scroll events back before the return. Whether a person can meet the blank with them let through is asked of the first; the backlog's "a fault of the app" rests on recordings made with them held.
+- **Shared file:** chat 639 (`claude/plan-not-last-admin-632`, "A squadron's first admin of its own") changes the posting windows' props in `leavewar/ui/Matrix.tsx`; told 28 Dec, 20:20, what this job touches there (the drawing, and the double-tap guard).
+- **Chat 635** is not archived: the app's permission check refused it. Nothing links into its folder, and its branch is pushed.
+- **Usage at the start (for the tally, `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md`):** weekly 56%, Fable 26%, six other chats open.
+- **After this job, in order:** [RED-MAIN-REFUSED], step 2 of [CHECKS-EACH-MERGE]'s four; then the wider split and the notes (`raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`). Chat 635's work files: `D:/raptor-work/635-checks/`.
+- **Rulings:** none new · **Walk:** not yet · **Reads owed:** none · **Next chat number:** 643, or the next free one by the live titles · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/plan-holder-master-622 -->
