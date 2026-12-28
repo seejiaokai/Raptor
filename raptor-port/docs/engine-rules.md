@@ -4693,6 +4693,8 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
 - **"The man himself" is an input's ONE person, with nobody and nothing beside him** (`inputs.ts onlyNamed`): the only
   named person beside ALL AVAIL does not change the input for everyone — he reads it and may take himself out
   (reading R19).
+- **TO BUILD (his D4665, 28 Dec 26; [SHARED-INPUT-WHO]):** the person an input was first filed for alone keeps the right
+  beside its filer while he is in it, and adding people changes no filer. Below is what is built.
 - **The filer** changes and deletes it for everyone, also after a scheduler has put someone in (D4239, built 28 Dec 26; the old
   lock, `allPutBy` / `filedWhole` and its sentence, is gone), and after he has taken himself out of it, alone or with others
   (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). It passes on in one case only,
