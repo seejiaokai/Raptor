@@ -149,7 +149,7 @@ Combined by the host from the two blind lists beside this file (`…-scenarios-o
 
 **C2. A second own admin lets the first go, in both orders** · Saber · D
 - **Setup:** as C1, and Finch made an admin of 150 too.
-- **Presses:** (a) Magpie to Member; then Finch to Member. (b) a fresh world, Finch first. (c) Finch suspended first, then Magpie to Member. (d) Magpie posted Overseas from today with Finch a member; then Finch made an admin. (e) a fresh world: Magpie made a **Master admin**; Finch to Member; master admin taken off Magpie, so that he is an admin; then Magpie to Member.
+- **Presses:** (a) Magpie to Member; then Finch to Member. (b) a fresh world, Finch first. (c) a fresh world, both admins of 150: Finch suspended, then Magpie to Member. (d) a fresh world, Finch a member who can sign in: Magpie posted Overseas from today; then Finch made an admin. (e) a fresh world: Magpie made a **Master admin**; Finch to Member; master admin taken off Magpie, so that he is an admin; then Magpie to Member.
 - **EXPECTED:** (a), (b) the first goes, with no word of 150; the second is refused. (c) refused: one who cannot sign in does not count. (d) Magpie's posting waits and his row says so; it runs when Finch is made an admin, and nothing is said of 150, which has Finch. (e) Finch goes, as a master admin at home counts as its own; the last press is refused.
 - **DISPROVED BY:** (c) let through.
 - **DECIDES:** each answer.
@@ -178,7 +178,7 @@ Combined by the host from the two blind lists beside this file (`…-scenarios-o
 **C6. An Undo that frees a waiting posting** · Saber · D
 - **Setup:** 150 made with Plan given to Kestrel; Osprey made an admin of 149; Osprey suspended; Kestrel posted Overseas from today (he waits).
 - **Presses:** go to the page where Undo offers Osprey's suspension; **Undo**: read whole. Look at Osprey, Kestrel and 150's row. **Redo**: read. Reload, look.
-- **EXPECTED:** Osprey can sign in again, Kestrel's posting runs, and the Undo's one amber note ends "MAKE". At **Redo** 149 is never left without its only admin: a refusal says so.
+- **EXPECTED:** Osprey can sign in again, Kestrel's posting runs, and the Undo's one amber note ends "MAKE" (it may first say that the later posting stays). At **Redo** 149 is never left without its only admin: a refusal says so.
 - **RECORD:** which of these steps Undo offers and in what order; the words whole; what Redo says.
 - **DISPROVED BY:** 150 left with nobody and nothing said.
 - **RECORDED, never PASS:** that the Undo speaks of a posting it set free rests on a reading of the agent's.
@@ -200,12 +200,12 @@ Combined by the host from the two blind lists beside this file (`…-scenarios-o
 
 **C9. "+ New squadron" undone, and following the note** · Saber · D
 - **Presses:** (a) MAKE 150, **Undo**, **Redo**: read each. (b) take Ranger's Plan; follow the button to 150's Users; make Magpie (added there) its admin; PICK 142; **Undo**: read; look at Ranger's Plan.
-- **EXPECTED:** (a) "Undid: adding 150" and nothing more; no word of "only a master admin" at the Redo either (D4720). (b) refused, beginning "Can't undo that, because you've changed access on 150 since."; nothing gives Ranger's Plan back.
+- **EXPECTED:** (a) "Undid: adding 150" and nothing more; no word of "only a master admin" at the Redo either (D4720). (b) refused: "Can't undo that, because you've changed the roster on 150 since. Ranger still has no Plan of 150. Change it back on Admin → Users." (D4614: adding Magpie there is the change that ended it); nothing gives Ranger's Plan back.
 - **RECORD:** (b) the Undo's words.
 - **DECIDES:** (a)'s Undo note.
 
 **C10. The app's last admin, and a member made planner** · Saber · D
-- **Presses:** (a) in the demo, try to leave the whole app with one admin who can sign in and then suspend, archive or demote him: how far do the pages let you go? (b) MAKE 150; Hunter makes Ranger a member ("Saved. ASK"); **Undo**: read; look at Ranger's line of 150 and at his own menu after he signs in; reload. (c) a fresh world, MAKE 150: Saber takes Ranger's Plan, archives him, presses **Undo** until it is grey, then restores him.
+- **Presses:** (a) in the demo, try to leave the whole app with one admin who can sign in and then suspend, archive or demote him: how far do the pages let you go? (b) MAKE 150; Hunter makes Ranger a member ("Saved. ASK"); **Undo**: read; look at Ranger's line of 150 and at his own menu after he signs in; reload. (c) a fresh world, MAKE 150: Saber takes Ranger's Plan, archives him, presses **Undo** until it is grey or says the same refusal twice (that it may stay lit is known and filed), then restores him.
 - **EXPECTED:** (a) never without one who can sign in. (b) what the screen says of his Plan is what is saved. (c) he holds no Plan of 150 (D2311).
 - **RECORD:** (b) the Undo's words, and whether his Plan came back. (c) each Undo's words.
 - **DECIDES:** (b)'s row after the reload.
