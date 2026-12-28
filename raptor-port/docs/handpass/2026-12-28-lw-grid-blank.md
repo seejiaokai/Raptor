@@ -33,7 +33,9 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 **The blank grid** (`leavewar/ui/Matrix.tsx`). (a) Where a jump lands with its redraw, the view is read again right after its scroll: one line, no scroll written. (b) A scroll event that finds the grid hidden is not read: the grid's place is then 0, the year's start (the second road; the host's own design, not the report's).
 - Failing first: `src/leavewar/ui/jump-view.test.tsx`, both red before. The second was red for the wrong reason at first (it did not wait for the grid to rest) and was mended before it was believed. Each mend taken out alone turns its own test red and no other; both in, 2 of 2.
 - The 14 other Leave War unit files that scroll the grid: all passed. Types clean.
-- **Not done yet:** the browser tests (the return with every frame watched, a month press, the wake on a desktop), the present test's replacement, WebKit on the mended app, and the second road pressed in a browser.
+- Browser: `e2e/grid-jump-leavewar.spec.ts`, four tests, 12 of 12 on the mended app (three times each, his PC). Broken on purpose, twice each: without (a) the return and the month press red ("2027-10 drawn, no day in view", the recorded blank itself), 4 of 4; without (b) the second road red, 2 of 2; without the wake its own test red, 2 of 2; nothing else red in any.
+- **A test replaced (D4503):** "on a phone the grid shown again after Approvals draws the month in view by itself (his picture, 28 Oct 26)" in `e2e/leavewar.spec.ts` looked once, after fixed waits. The return test in the new file walks the same road and asks more: a drawn day in view at every look. The wake it no longer held has its own test, on a desktop.
+- **Not done yet:** WebKit on the mended app; 40 of 40 on GitHub, slowed too.
 
 **The double-tap guard** (`leavewar/ui/Matrix.tsx` `guardGrid`; `ui/madeat.ts`). Its moment is asked of the press by the browser's own stamp, with no timer; a press counts as fresh while one of its own events is still being heard, however late. Every pass the guard gave stands (the report's table, checked line by line against the code).
 - Failing first: `src/leavewar/ui/doubletap-busy.test.tsx`, 4 of its 5 red on the code before (run here), 5 of 5 green after. The fifth holds what must not change.
@@ -53,6 +55,13 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 ## 8. The pictures
 
 ## 9. The break tests
+
+| Taken out | Red | Green |
+|---|---|---|
+| the view read again at the landing | unit: the month press; browser: the return, the month press | the rest |
+| the hidden grid's scroll event left unread | unit: the event heard hidden; browser: Approvals pressed as a month lands | the rest |
+| the wake on being shown again (older code) | browser: the desktop's year | the rest |
+| the double-tap mend (the code before it) | 4 of 5 in `doubletap-busy.test.tsx`; the three new browser tests, by the investigator | the fifth |
 
 ## 10. Errors seen
 
