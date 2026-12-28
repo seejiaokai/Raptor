@@ -364,6 +364,28 @@ export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: (
   useStands(card, on, cancel, { holds: 'each' })
 }
 
+/* where a key takes the words that scroll: the top of the line it lands on. THE LINES AS THEY STAND, the grey ones and, 9 under them and a little
+   taller, the amber (his D4723): counted in grey lines alone, a part 19 tall went by the first amber line in halves (two blind reads, 29 Dec 26) */
+function lineOn(n: HTMLElement, way: 1 | -1, page: boolean): number {
+  const px = (v: string, or: number) => parseFloat(v) || or
+  const amber = n.querySelector<HTMLElement>('.askcard-warn'), css = amber && getComputedStyle(amber), box = amber?.getBoundingClientRect()
+  const under = box ? box.top - n.getBoundingClientRect().top + n.scrollTop : 0
+  const lines: { top: number; end: number }[] = []
+  const add = (top: number, tall: number, line: number) => { for (let i = 0; i < Math.round(tall / line); i++) lines.push({ top: top + i * line, end: top + (i + 1) * line }) }
+  add(0, css ? under - px(css.marginTop, 0) : n.scrollHeight, px(getComputedStyle(n).lineHeight, 16))
+  if (css && box) add(under, box.height, px(css.lineHeight, 17))
+  if (!lines.length) return n.scrollTop
+  const shows = (a: number, b: number) => !!lines[a] && !!lines[b] && lines[b].end - lines[a].top <= n.clientHeight + 0.01   // lines a to b, whole together
+  /* from the line at its top: down, the nearest; up, the first that starts in sight, for End and the wheel leave it inside a line, and that one is still to be read */
+  let from = 0
+  if (way > 0) lines.forEach((l, i) => { if (Math.abs(l.top - n.scrollTop) < Math.abs(lines[from]!.top - n.scrollTop)) from = i })
+  else { const i = lines.findIndex(l => l.top >= n.scrollTop - 0.5); from = i < 0 ? lines.length : i }
+  let to = from + way
+  if (way > 0) { if (shows(from, to)) to++; while (page && shows(from, to + 1)) to++ }
+  else { if (shows(to - 1, from - 1)) to--; while (page && shows(to - 1, Math.min(from, lines.length - 1))) to-- }
+  return lines[Math.min(Math.max(to, 0), lines.length - 1)]!.top
+}
+
 export function AskCard({ at, onCancel, portal, testid, label, question, sub, warn, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
   const placeNow = useRef<(() => void) | null>(null)
@@ -388,10 +410,8 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, wa
     el.onkeydown = e => {
       const n = el.querySelector<HTMLElement>('.askcard-sub')
       if (!n || n.scrollHeight <= n.clientHeight || e.ctrlKey || e.altKey || e.metaKey) return
-      const line = parseFloat(getComputedStyle(n).lineHeight) || 16, fit = Math.max(1, Math.floor(n.clientHeight / line)) * line
-      const step = Math.min(2 * line, fit), pg = Math.max(step, fit - line), from = Math.round(n.scrollTop / line) * line
-      const to = e.key === 'ArrowDown' ? from + step : e.key === 'ArrowUp' ? from - step
-        : e.key === 'PageDown' ? from + pg : e.key === 'PageUp' ? from - pg
+      const to = e.key === 'ArrowDown' ? lineOn(n, 1, false) : e.key === 'ArrowUp' ? lineOn(n, -1, false)
+        : e.key === 'PageDown' ? lineOn(n, 1, true) : e.key === 'PageUp' ? lineOn(n, -1, true)
         : e.key === 'End' ? n.scrollHeight : e.key === 'Home' ? 0 : null
       if (to == null) return
       e.preventDefault(); n.scrollTop = to

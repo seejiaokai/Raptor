@@ -75,3 +75,33 @@ describe('names longer than the card shows are scrolled by the keys (D4347)', ()
     expect(n.scrollTop).toBe(0)
   })
 })
+
+/* THE AMBER LINE UNDER THE GREY (his D4723; two blind reads, 29 Dec 26): it stands 9 lower and its lines are a little taller, so keys that counted in
+   grey lines went by the first amber line in a part 19 tall. Laid out by hand from the stylesheet: grey 16.2 a line, amber 16.8 */
+describe('grey words and an amber line together: the keys bring every line whole into sight (D4723, D4347)', () => {
+  const G = 16.2, A = 16.8
+  /* the lines `key` never showed whole, from where `first` puts it; `grey` and `amber` lines, `ch` of them showing */
+  function missed(first: string, key: string, ch: number, grey: number, amber: number): string[] {
+    render(<AskCard at={null} testid="ask" label="q" question="Delete Kestrel?" sub="Days he flew keep his puck." warn={amber ? 'Only a master admin can plan 150.' : undefined} onCancel={() => {}}>
+      <button type="button" className="abtn primary" data-testid="keep">Cancel</button></AskCard>)
+    const start = grey * G + 9, all = amber ? start + amber * A : grey * G, n = names(ch, Math.round(all)), w = n.querySelector<HTMLElement>('.askcard-warn')
+    let top = 0
+    Object.defineProperty(n, 'scrollTop', { get: () => top, set: (v: number) => { top = Math.min(Math.max(0, v), Math.max(0, all - ch)) }, configurable: true })
+    n.style.lineHeight = G + 'px'; n.getBoundingClientRect = () => new DOMRect(0, 100, 290, ch)
+    if (w) { w.style.lineHeight = A + 'px'; w.style.marginTop = '9px'; w.getBoundingClientRect = () => new DOMRect(0, 100 + start - top, 290, amber * A) }
+    const lines = [...Array(grey).keys()].map(i => ({ id: 'grey ' + (i + 1), a: i * G, b: (i + 1) * G })).concat([...Array(amber).keys()].map(i => ({ id: 'amber ' + (i + 1), a: start + i * A, b: start + (i + 1) * A })))
+    const seen = new Set<string>(), look = () => { for (const l of lines) if (l.a >= top - 0.5 && l.b <= top + ch + 0.5) seen.add(l.id) }
+    fireEvent.keyDown(t('keep'), { key: first }); look()
+    for (let i = 0; i < grey + amber; i++) { fireEvent.keyDown(t('keep'), { key }); look() }
+    cleanup()
+    return lines.map(l => l.id).filter(id => !seen.has(id))
+  }
+  it.each([['Home', 'ArrowDown'], ['Home', 'PageDown'], ['End', 'ArrowUp'], ['End', 'PageUp']])('from %s by %s, a part from 17 to 90 tall, two and three amber lines, and none', (first, key) => {
+    const bad: string[] = []
+    for (let ch = 17; ch <= 90; ch++) for (const [g, a] of [[1, 2], [2, 2], [2, 3], [5, 0]] as const) {
+      const m = missed(first, key, ch, g, a)
+      if (m.length) bad.push(`${ch} tall, ${g} grey and ${a} amber: ${m.join(', ')}`)
+    }
+    expect(bad).toEqual([])
+  }, 60_000)
+})
