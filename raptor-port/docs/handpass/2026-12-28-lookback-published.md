@@ -57,7 +57,7 @@ Shows it = the line, name or count is right there. Usable = the press works ther
 
 ## 4. The size of the walk
 Planned by Astra on his word, "astra can plan the walk" (D4690, 28 Dec 26): its brief `D:/raptor-work/628/walk-plan-brief.md`, thinking level high.
-The order on this job, on his word (D4691): the code reads, their fixes, then the walk.
+The order on this job, on his word as read in D4691: the code reads, their fixes, then the walk.
 No new route is owed to `find-your-way.md`: every button, drag and window here was there before; only what they leave behind changes.
 
 ## 5. Orders walked
