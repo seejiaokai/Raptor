@@ -2,6 +2,51 @@
 
 Filed as [IT-QUESTIONS]. His "ok we need to ask them this" (28 Dec 26, chat 612), after what he wants: "add the new user to have Microsoft permission to access the app automatically when the app admin adds a new member via the app only". He sends it; the answers are recorded in `OUTSTANDING.md` [IT-QUESTIONS]. It takes the place of questions 3, 4, 5 and 9 of `2026-11-10-it-questions-v4.md` (no record that those were sent); its question 3 there, two levels of rights, is ended by D4643. The ruling: D4644; tried for adding on 28 Dec 26.
 
+## The message as it now stands (28 Dec 26, chat 634): it replaces the older one below
+
+His ask: his own role and the members' when TALON goes live, a role-based account and who may sign in to it, with what was tried. Written by Fable at his word, checked by the host. No record that the older one was sent. Dropped for length, to raise when the group is made: a plain security group (not mail-enabled, not role-assignable, no automatic rule), and the wide permissions Microsoft's page for the connector lists.
+
+```
+Hello,
+
+TALON is our squadron's app for the flying programme, leave and training (a Power Apps code app on Dataverse). Nothing needs doing yet. Everything we tested was on my own Microsoft trial account with made-up data.
+
+1. MY ROLE WHEN TALON GOES LIVE
+
+1a. Attached are my roles today: Admin in my personal Developer environment, and "Maker without full data access" in a shared Production environment. Which will I have in the environment you choose for TALON?
+
+1b. You offered to build the tables, set the security roles, and review and deploy the app. Is that still the plan? If so, I may not need Admin at all. (On the trial, a full admin account did that setup.)
+
+1c. May I and our few developers open TALON's tables directly in the live environment, to correct a wrong record? As I understand it, that needs more than Maker without full data access. Yes or no.
+
+1d. Members: we plan no maker role for them. Each needs only a Power Apps Premium licence, membership of the one security group that opens TALON, and one security role on TALON's tables, the same for everybody. TALON itself decides who is a member or an admin. Correct?
+
+1e. Does a person who is newly posted in get that premium licence automatically? If not, could it come with the group?
+
+Tested with maker rights only: adding new members automatically. An account with Environment Maker and Basic User (which I take to be "Maker without full data access"; please correct me) ran a Power Automate flow that added a person to the security group and removed them, once each, on 28 December. It used the Microsoft Entra ID connector ("Add user to group", "Remove Member From Group"). It needed no Admin role, only to own the group. Not yet tried: TALON itself starting the flow.
+
+1f. I understand your usual connector rule allows that connector. Will TALON's environment have the same rule, and must you approve the connector first?
+
+2. A ROLE-BASED ACCOUNT FOR TALON
+
+2a. In November you advised that a role-based account, not a person, should own our flows. May TALON have one of its own, with the display name "TALON"?
+
+2b. Who may sign in to it: only IT, or I as well? Its connections must be signed in once as that account, and possibly again if the password changes or a flow stops. If only IT, whom do I ask?
+
+2c. May it do these three things? Yes or no to each.
+(i) Send our Teams notifications, so people see the sender as "TALON", not "Workflows". Microsoft's limit, counted on the sending account, is 300 per 5 minutes for an ordinary account and 25 for the Workflows bot. In our tests, 240 messages sent in small groups took the account 6 to 7 minutes, none lost.
+(ii) Own the one security group, so the flow above can add and remove people. If not, may our unit manage the group by hand?
+(iii) Own the timed flows, for example a posting carried out on its date with nobody signed in (tried, works), so nothing stops when someone posts out.
+
+2d. Will it hold a premium licence (Power Apps Premium or Power Automate Premium)? If several people sign in to it, does each need a licence, or the flow a Process licence?
+
+2e. Will sign-in checks such as a phone code apply to it? Microsoft warns the Entra ID connector does not work as expected with them.
+
+Thank you.
+```
+
+## The older message
+
 ```
 QUESTIONS FOR THE IT SIDE: ONE ACCOUNT FOR TALON, AND ADDING NEW PEOPLE
 28 December 2026
