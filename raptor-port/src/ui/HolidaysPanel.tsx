@@ -372,7 +372,10 @@ export function HolidayForm({ line, year, onClose }: {
      Refused again for another reason (the period ends before its last day), it says so and stops waiting. */
   const gap = waiting ? gapOf(from) : null
   /* only a public holiday moves OIL — an Off day earns nothing (D21) */
-  const outdate = kind === 'ph' && range ? outOfDateSaid(holidayOutOfDate(range.from, range.to)) : ''
+  /* …and only on days that can take it: a Save refused for its dates (every Event row used, past the period's end) puts no day out of date.
+     No period yet is no such refusal, as it is kept and saved once one is made; nor is a box to put right (a name, On grid), so the dates alone are asked */
+  const takes = (r: Range) => { const c = holidayCheck({ kind, name: '', from: r.from, to: r.to }, line); return c.ok || c.reason === 'noperiod' }
+  const outdate = kind === 'ph' && range && takes(range) ? outOfDateSaid(holidayOutOfDate(range.from, range.to)) : ''
   const coveredNow = waiting && validIso(from) && !gap
   useEffect(() => {
     if (coveredNow) save(false)

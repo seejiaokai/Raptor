@@ -326,9 +326,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const daysSaved = scope === 'day' ? { from: date, to: date } : range
   const savesHoliday = !!textNow && (kindSaved ?? classifyEvent(defs, textNow)) === 'off'
   const others = period.bands.filter(b => b !== band)
-  /* (saveEvent's own two tests; a new event from the list goes on a line free on every date, so it meets no other bar) */
+  /* (saveEvent's own two tests, and `apply`'s own for a new event from the list, which needs a line free on every date. A box to put right — a short
+     form that is none — does not silence the line: the same Save goes through a moment later on the same days) */
   const skipped = (iso: string) => !fresh && scope === 'range' && mode === 'repeat' && !!bandAt(others, line, iso)
-  const refused = !fresh && scope === 'range' && mode === 'merge' && !!range && bandOverlaps(others, line, range.from, range.to)
+  const refused = !!range && (fresh ? freeEventLine(period, eventRows, range.from, range.to) < 0
+    : scope === 'range' && mode === 'merge' && bandOverlaps(others, line, range.from, range.to))
   const outOfDate = savesHoliday && daysSaved && !refused
     ? outOfDateSaid(holidayOutOfDate(daysSaved.from, daysSaved.to).map(x => ({ ...x, days: x.days.filter(iso => !skipped(iso)) }))) : ''
 
@@ -646,10 +648,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
       {/* THE PUBLISHED WORKING DAYS this holiday puts out of date — a row of its own directly above Save, whole width, as
           drawn for him (D4219). The Save row's own error note keeps its place in that row.
-          WITH THE CALENDAR UP ITS ROOM IS KEPT (two lines), said or not: the window stands on its foot, so a line coming
+          WITH THE CALENDAR UP ITS ROOM IS KEPT (two lines, three on a phone) while a public holiday is lit, named yet or not, said or not: the window stands on its foot, so a line coming
           and going under the calendar moved the dates by almost a whole row between the first tap and the second (42px of
           44 on a phone, measured 28 Dec 26) — and a control tapped again must not move under the finger (2 Sep 26). */}
-      {(outOfDate || (savesHoliday && scope === 'range')) && (
+      {(outOfDate || (scope === 'range' && (savesHoliday || kindSaved === 'off'))) && (
         <p className={`evoutofdate${scope === 'range' ? ' kept' : ''}`} data-testid="event-outofdate">{outOfDate}</p>
       )}
 

@@ -17,6 +17,10 @@ import { dayFacts, publishedDaysOf } from '../sync'
 import { askLw } from './lwnav'
 import { Matrix } from './Matrix'
 import { EventSheet } from './EventSheet'
+import { DaysWindow } from '../../ui/DaysWindow'
+import { setDaysWin } from '../../ui/pops'
+import { setPage } from '../../state/view'
+import { notify } from '../../state/store'
 
 useMsqWorld()
 /* no day published, and no week remembered, by the case before */
@@ -200,6 +204,15 @@ describe('its days are the ones Save would write', () => {
     press('event-scope-day'); expect(room(), 'no calendar, no room').toBe(false)
   })
 
+  it('"Other…" with Public holiday lit keeps the room before a name is typed too', () => {
+    at142(WED)
+    open(WED)
+    press('event-other'); press('event-tag-off'); press('event-scope-range')
+    expect([said(), el('event-outofdate').classList.contains('kept')], 'no name, nothing to save: the room, no words').toEqual([null, true])
+    type('event-text', 'Fete'); expect(said()).toBe(ONE)
+    type('event-text', ''); expect([said(), el('event-outofdate').classList.contains('kept')]).toEqual([null, true])
+  })
+
   it('"One merged bar" over another merged bar, which Save refuses, names no day; beside it, it does', () => {
     at142(WED, THU, FRI)
     act(() => { addEventBand(0, THU, FRI, 'Ex Valiant') })
@@ -272,5 +285,63 @@ describe('only its own squadron’s days (D2195)', () => {
     open(WED)
     press(PH); press('event-scope-range'); press(`event-day-${FRI}`)
     expect(said()).toBe(ONE)
+  })
+})
+
+/* DAYS SAVE WOULD REFUSE ARE NOT NAMED, in either form: nothing would be saved on them. A box to be put right (a short form
+   that is none) does not silence the line: the same Save goes through a moment later on the same days */
+describe('days that cannot take the holiday are not named', () => {
+  /* both Event rows of Wednesday hold something */
+  const full = () => act(() => { setDayEvent(WED, 0, 'SC'); setDayEvent(WED, 1, 'SC') })
+  const newEvent = (...days: string[]) => {
+    render(<Matrix />)
+    act(() => { askLw({ kind: 'settings' }) })
+    press('settings-events'); press('events-add'); press(PH)
+    for (let i = 0; i < 12 && !screen.queryByTestId(`event-day-${WED}`); i++) press('event-next')
+    for (const d of days) press(`event-day-${d}`)
+  }
+  const formSaid = () => screen.queryByTestId('hol-outdate')?.textContent || null
+  const newHoliday = () => {
+    setPage('viewsched')
+    render(<DaysWindow />)
+    act(() => { setDaysWin(WED); notify() })
+    if (screen.queryByTestId('days-tab-holidays')) press('days-tab-holidays')
+    press('hol-add')
+  }
+  afterEach(() => setDaysWin(null))
+
+  it('a new event from the Events list, every Event row used on its dates', () => {
+    at142(WED)
+    newEvent(WED, THU); expect(said(), 'a row is free').toBe(ONE)
+    cleanup()
+    full()
+    newEvent(WED, THU); expect(said()).toBeNull()
+    press('event-apply')
+    expect([el('event-problem').textContent!.startsWith('Every Event row'), dayFacts(WED).kind]).toEqual([true, null])
+  })
+
+  it('the Holidays form: every row used, or dates past the end of the leave period; a new one and one made longer', () => {
+    at142(WED, THU)
+    newHoliday()
+    press(`holcal-day-${WED}`); expect(formSaid()).toBe(ONE)
+    for (let i = 0; i < 6; i++) press('holcal-next')
+    press('holcal-day-2027-01-04'); expect(formSaid(), 'past the end of the period').toBeNull()
+    press('hol-save'); expect([el('hol-err').textContent!.includes('run past'), dayFacts(WED).kind]).toEqual([true, null])
+    cleanup(); setDaysWin(null)
+    full()
+    newHoliday()
+    press(`holcal-day-${WED}`); expect(formSaid(), 'no row is free').toBeNull()
+    press(`holcal-day-${WED}`); press(`holcal-day-${THU}`)
+    press('hol-save'); expect([el('hol-err').textContent!.startsWith('Every Event row'), dayFacts(THU).kind]).toEqual([true, null])
+    press(`holcal-day-${THU}`); expect(formSaid(), 'Thursday alone has a free row').toBe('Thu 16 Jul was published as a working day. Publish it again so the crew earn OIL.')
+  })
+
+  it('a short form that is none keeps the line in both, as Save goes through once it is put right', () => {
+    at142(WED)
+    open(WED)
+    press(PH); type('event-short', '#'); expect(said()).toBe(ONE)
+    cleanup()
+    newHoliday()
+    press(`holcal-day-${WED}`); type('hol-short', '#'); expect(formSaid()).toBe(ONE)
   })
 })

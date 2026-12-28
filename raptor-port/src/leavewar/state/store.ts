@@ -5185,10 +5185,10 @@ export function holidayChange(line: HolidayRef, h: HolidayDraft): HolidayResult 
   if ('ok' in plan) return plan
   return holidayRun('lw.holiday.change', 'change', plan.writes, plan.draft)
 }
-/** What `holidayAdd` would answer, worked out without writing anything — the import's preview asks it of each line of a
- *  sheet before he presses Add (D1501). */
-export function holidayCheck(h: HolidayDraft): HolidayResult {
-  const plan = holidayPlan(h, null)
+/** What `holidayAdd` — or `holidayChange`, given the line being changed — would answer, worked out without writing anything: the import's
+ *  preview asks it of each line of a sheet before he presses Add (D1501), the form before it names a day (HolidaysPanel.tsx). */
+export function holidayCheck(h: HolidayDraft, replacing: HolidayRef | null = null): HolidayResult {
+  const plan = holidayPlan(h, replacing)
   return 'ok' in plan ? plan : { ok: true }
 }
 
