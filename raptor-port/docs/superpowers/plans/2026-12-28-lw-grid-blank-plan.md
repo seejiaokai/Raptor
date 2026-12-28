@@ -2,7 +2,7 @@
 
 Backlog item [LW-APPROVALS-PHONE-FLAKE], both parts. Written after the build: the code was past 40 lines before a plan was asked for (D4643). The causes are proved in the sheet, `raptor-port/docs/handpass/2026-12-28-lw-grid-blank.md` §2.
 
-Files it changes: raptor-port/src/leavewar/ui/Matrix.tsx, raptor-port/src/leavewar/ui/gridguard.ts, raptor-port/src/ui/AskCard.tsx, raptor-port/src/ui/madeat.ts, raptor-port/src/ui/presses.ts, raptor-port/scripts/docsize.mjs
+Files it changes: raptor-port/src/leavewar/ui/Matrix.tsx, raptor-port/src/leavewar/ui/gridguard.ts, raptor-port/src/ui/AskCard.tsx, raptor-port/src/ui/madeat.ts, raptor-port/src/ui/presses.ts, raptor-port/src/ui/sheetfocus.ts, raptor-port/src/leavewar/ui/FlyEdit.tsx, raptor-port/src/leavewar/ui/select.ts, raptor-port/scripts/docsize.mjs
 
 ## His order and the rulings it stands on
 - His order, 28 Dec 26: a fresh Fable finds the cause, Opus builds, a failing test first, then the full bug check. Nothing goes live without his "merge live".
@@ -24,18 +24,20 @@ Files it changes: raptor-port/src/leavewar/ui/Matrix.tsx, raptor-port/src/leavew
 3. `madeAt` moves out of `AskCard.tsx` into `src/ui/madeat.ts`, unchanged, so the question cards and the grid ask one clock.
 4. Tests, failing first: `src/leavewar/ui/doubletap-busy.test.tsx`, and three in `e2e/doubletap-more-leavewar.spec.ts`. The browser tests' double tap becomes a finger's, by its own stamps, in both guard files. `doubletap.test.tsx`'s fake clock also moves the page's clock: the same two times, the same two answers.
 
-## Step 3. Which press a click belongs to (29 Dec 26, chat 648; written after its build)
-The two blind reads of steps 1 and 2 found the double tap still there in two orders of events, each shown in a failing test. So a fresh Fable found the cause and redesigned the piece (D4340), and Opus built it.
-1. **The cause:** the guard kept one press, the newest to go down, and put every close and every click down to it. On a busy page the second press is heard before the first one's click.
-2. **`src/ui/presses.ts`, new:** the app keeps its last eight presses. A click finds its own press: by the browser's number where it names it, else the oldest press still waiting for its click, at the click's place. What goes, goes by the press being heard.
-3. **`guardGrid` (`Matrix.tsx`) asks that record.** A press already down when the window went is inside the moment; a later one is timed by its lift, or its down where the lift never came; a click with no press says its own time. A press that went down inside a window is never the grid's.
-4. **The question cards' eater (`AskCard.tsx` `eatAnswerTwin`, `useOffCard`) asks it too:** it had the same hole. "Delete" in the day's list, pressed twice on a busy page, placed leave on the day (D4272: a second tap counts only after about half a second; D4347 and the rest of the cards' rulings stand). A second tap already down as a card comes up answers nothing.
-5. **What still goes through is unchanged:** a mouse's single click, a quick tap elsewhere, a key's click, the month buttons, a deliberate tap once the moment is over, Undo pressed twice.
-6. **Tests, failing first:** `doubletap-busy.test.tsx` (11 of its 18 red), `daylist-double-tap.test.tsx` (1), `askcard-second-down-first.test.tsx` (3), and one browser test in `e2e/doubletap-more-leavewar.spec.ts`; `presses.test.ts` holds the record's own rules. No test's expected answer changed.
-7. **The browser tests of steps 1 and 2 hold what they claim:** the double tap's helper proves the first tap closed the window and the second met the guard; the return from Approvals goes by OIL again and watches the day cells and the stripes (D4503, D1506).
+## Step 3. Which press a click belongs to (29 Dec 26, chat 648)
+The two blind reads of steps 1 and 2 found the double tap still there in two orders of events, each shown in a failing test. Step 2's mend was already a Fable's design, so the fault was still there after a Fable's redesign. **Who redesigned it:** a fresh Opus and a fresh Astra, both on extra thinking and blind to each other (D4597). The host picked Astra's, the better one, and Opus builds it. A second Fable had been asked first, by the host's mistake, and its design built (`bd05b0f0c7`); the plan's check caught it. That build stays only where it is what Astra's design asks for.
+1. **The cause, as both found it:** the guard kept one press, the newest to go down, and put every close and every click down to it. On a busy page the second press is heard before the first one's click.
+2. **One record of presses for the whole app** (`src/ui/presses.ts`). Every press has its own number, from its down to its click, its cancel or its age. A click takes one press and no other: by the browser's name for it, else by its place, what it was on and what was let go. A press the app itself ate, or one dragged, makes no click, so it is never given a later one (both code readers' first find).
+3. **What closed a window** is the click made inside that very window, looked for when that window goes, never the press heard last. A key, a scroll, a tap beside it or the app closing it by itself leaves nothing to guard.
+4. **The guard** (`gridguard.ts`, out of `Matrix.tsx`) holds the second press for 0.6 s and 32 px, by when it was made. It is asked before any other listener, so Move's own no longer sees a press it refuses. A late click no longer ends it for an earlier one still to come.
+5. **The question cards ask the same record** (`AskCard.tsx`, `sheetfocus.ts`), their own copy gone. A second press already down when a card comes, goes or is replaced is refused by its number, whatever is pressed meanwhile. Their times, places and exceptions stay as they are (D3225, D3286, D3292, D4272's half second).
+6. **What still goes through is unchanged:** a mouse's single click, a quick tap elsewhere, a key's click, the month buttons, the top bar (D1984), a tap beside an event window tapped again (D1985), a deliberate tap once the moment is over, Undo pressed twice.
+7. **Move pressed twice** (D262: Move picks the leave up, and he lands it) is mended by 4 for a window that closes at Move. Move's own shorter rule stays.
+8. **Tests, failing first:** the three of the first reads, the four the two readers' finds gave, the designers' own, and a full test of Move in the grid. The browser tests also prove that the second press was heard before the first click and that the guard refused its click. No test's expected answer changes (D4503), but one count: the roll-call of key listeners has one fewer in the grid.
+9. **The browser tests of steps 1 and 2 hold what they claim:** the double tap's helper proves the first tap closed the window and the second met the guard; the return from Approvals goes by OIL again and watches the day cells and the stripes (D4503, D1506).
 
 ## Left out, on purpose
-- Move pressed twice (`leavewar/ui/select.ts`), which asks a clock of its own: the next job, on the same record ([LW-DOUBLETAP-LEFTOVERS] 8).
+- "Approve all", the drag window's Delete and a request's dates pressed twice on a busy page, each on a clock of its own: the next job, on the same record ([LW-DOUBLETAP-LEFTOVERS] 8).
 - [LW-GUARD-FROM-THE-DRAW]: on a device about ten times slower than his PC, a second try at a ✕ that still shows opens the day behind. Filed: its tests need a clock of their own first.
 - The posting windows in the same file: pull request 1099's.
 - `docsize.mjs`: the backlog's size figure alone, for notes. Nothing of the app.
