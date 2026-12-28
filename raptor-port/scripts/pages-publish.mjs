@@ -36,10 +36,14 @@ const KEEP_AT_ROOT = new Set(['.git', 'pr', '.nojekyll'])
 /* WHAT THE MAIN LINK SHOWS, WRITTEN BESIDE ITS PAGE (28 Dec 26): one line, the commit and by which right it is there, "checked" (its own
    checks on main had passed) or "early" (its pull request had tested the same files: ci/early-link.mjs). In the page's own commit, so the two
    cannot disagree, and with no time or run number, so the same publish twice changes nothing. live-check.mjs reads it. */
-export const RECORD = 'main-link.json', RIGHTS = ['checked', 'early']
+export const RECORD = 'main-link.json'
+const RIGHTS = ['checked', 'early']
 /** the record of a publish of the main link: `early`, the command was told to ask the proof before every write */
 export const recordFor = (sha, early) => ({ sha, by: early ? 'early' : 'checked' })
-const recordOf = r => { if (!/^[0-9a-f]{40}$/.test(r.sha ?? '') || !RIGHTS.includes(r.by)) throw new Error('the main link needs the whole commit id it shows, and its right (checked or early)'); return JSON.stringify({ sha: r.sha, by: r.by }) + '\n' }
+const recordOf = r => { if (typeof r.sha !== 'string' || !/^[0-9a-f]{40}$/.test(r.sha) || !RIGHTS.includes(r.by)) throw new Error('the main link needs the whole commit id it shows, and its right (checked or early)'); return JSON.stringify({ sha: r.sha, by: r.by }) + '\n' }
+/** the record those bytes are, or null: only the very bytes recordOf writes for that commit and right, the newline too (JSON.parse alone keeps
+    the last of two fields of one name and says nothing) */
+export const recordIn = text => { try { const { sha, by } = JSON.parse(text); return recordOf({ sha, by }) === text ? { sha, by } : null } catch { return null } }
 
 /* 'main' → the root; 'pr-<n>' → pr/<n>. Anything else is refused: a slot names a place on the live site. */
 export function slotDir(slot) {

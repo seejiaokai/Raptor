@@ -38,7 +38,7 @@ import { execFile } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { notesOnly } from './ci/checks-passed.mjs'
 import { known } from './ci/early-link.mjs'
-import { RECORD, RIGHTS } from './pages-publish.mjs'
+import { RECORD, recordIn } from './pages-publish.mjs'
 import { isNote } from './vercel-ignore.mjs'
 
 export const APP = 'app files changed', NOTES = 'notes alone'
@@ -187,16 +187,15 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
   const names = list => list.flatMap(x => [x.filename, ...(x.previous_filename ? [x.previous_filename] : [])])
   const compared = async () => { const got = (await api(`${R}/compare/${sha}~1...${sha}`))?.files; return got ? [...names(got), ...(got.length >= 300 ? [MORE] : [])] : null }
   const allFiles = async () => { const all = []; for (let page = 1; page <= 10; page++) { const got = page === 1 ? commit.files : (await api(`${R}/commits/${sha}?page=${page}`))?.files; if (!got) return null; all.push(...got); if (got.length < 300) return all.length ? names(all) : compared() } return null }
-  /* the record on the branch: its files' list whole, then the very bytes it names, and those whole. Anything less is not read */
+  /* the record on the branch: its files' list whole, then the bytes it names, and those the very ones the publisher writes. Anything else is not read */
   const record = async () => {
     const t = await api(`${R}/git/trees/gh-pages`)
     if (!Array.isArray(t?.tree) || t.truncated !== false) return null
     const entry = t.tree.find(e => e.path === RECORD); if (!entry) return false
     const raw = await api(`${R}/git/blobs/${entry.sha}`, true)
-    let r; try { r = JSON.parse(raw) } catch { return null }
-    if (typeof r?.sha !== 'string' || !/^[0-9a-f]{40}$/.test(r.sha) || !RIGHTS.includes(r.by)) return null
+    const r = recordIn(raw); if (!r) return null
     const h = await holds(r.sha)
-    return h === null ? null : { sha: r.sha, by: r.by, holds: h, raw }
+    return h === null ? null : { ...r, holds: h, raw }
   }
   /* the same words at the public address; '' where it has none yet. The query is new each time: the address keeps an answer ten minutes */
   const served = () => get(`${site}${RECORD}?live-check=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(r => (r.status === 404 ? '' : r.ok ? r.text() : null)).catch(() => null)

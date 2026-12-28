@@ -443,6 +443,16 @@ test('a record that is not whole (no commit, a right it does not know, cut short
   // nor is a list of the branch's files that is no list, or that GitHub cut short
   for (const tree of ['{}', JSON.stringify({ truncated: true, tree: [] }), JSON.stringify({ tree: [] }), JSON.stringify({ truncated: false, tree: 'x' })]) assert.equal(part(await judged(asked({ 'git/trees/gh-pages': tree })), 'GitHub link').state, 'unread', tree)
 })
+test('a record in any other bytes than the publisher writes is not read: a field said twice, one more field, no last newline', async () => {
+  const cases = {
+    'the commit twice, the merge last': `{"sha":"${OTHER}","sha":"${M}","by":"checked"}\n`, 'the commit twice, the merge first': `{"sha":"${M}","sha":"${OTHER}","by":"checked"}\n`,
+    'the right twice, checked last': `{"sha":"${M}","by":"early","by":"checked"}\n`, 'the right twice, checked first': `{"sha":"${M}","by":"checked","by":"early"}\n`,
+    'one more field': `{"sha":"${M}","by":"checked","run":1}\n`, 'no last newline': words(M).trimEnd(), 'one newline more': words(M) + '\n', 'the fields the other way round': `{"by":"checked","sha":"${M}"}\n`, 'a space': `{"sha": "${M}","by":"checked"}\n`,
+    'the commit in a list': `{"sha":["${M}"],"by":"checked"}\n`,
+  }
+  for (const [what, text] of Object.entries(cases)) { const r = await judged(asked({ 'git/blobs/': text, ['compare/' + M + '...' + OTHER]: JSON.stringify({ status: 'behind' }) }, address(text))); assert.equal(r.result, 'waiting', what); assert.equal(part(r, 'GitHub link').state, 'unread', what) }
+  for (const by of ['checked', 'early']) assert.notEqual(part(await judged(asked({ 'git/blobs/': words(M, by) }, address(words(M, by)))), 'GitHub link').state, 'unread', by)
+})
 test('the address without the record yet, or with the one before, waits; an address out of reach is not read', async () => {
   const of = (status, text) => async () => ({ ok: status === 200, status, text: async () => text })
   for (const get of [of(404, 'Not Found'), of(200, words(OTHER)), of(200, words(M, 'early'))]) { const r = await judged(asked({}, get)); assert.equal(r.result, 'waiting'); assert.match(part(r, 'GitHub link').say, /the address still shows the page before it/) }
