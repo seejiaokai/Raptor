@@ -133,6 +133,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event warns of published working days before Save (his D4219).
+- [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4671); drawn and shown to him first.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [HOLIDAY-WARNING-WORDS] — the holiday warning on the Holidays form gets his D4215 words ("Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL."); words only.
 - [ASTRA-LOOK-BACK-FAULTS] — 21 real faults the Astra look-back proved by failing tests: six on OIL (three built 28 Dec 26, pull request 1087, waiting for his "merge live"; left: [AWARD-EDIT-STALE-DAYS], [CUT-INPUT-OIL-DOUBLE], [LW-SILENT-DROPS]), ten on the published record, five on accounts and shared inputs (one now the build of D4239); fixed on the multi-squadron batch, OIL first, each chat started on his word.
@@ -4796,6 +4797,11 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 **What:** Admin → Data's "Clear edit history…" clears only the squadron in view but never names it. His D4218: "Clear 149's edit history…" then "Tap again to clear 3 entries from 149's edit history", until the button goes at the database step (D1752). **Changed 23 Dec 26 by D4416:** the second press is to read "Clear 3 entries from 149's edit history?", in amber ([ASK-TWICE-AMBER]).
 **To do:** change the two labels, red first; words only.
 **Where:** People & accounts — `ui/AdminPage.tsx` (`ClearControl`); with the guard batch.
+
+### [PH-MOVE-IMPORT-WARNS] The green holiday words also before a public holiday is moved, imported or made by a preset (his D4671) (28 Dec 26, chat 623) — OPEN, to draw first, then build
+**What:** the Leave War's "Move…" moves the holiday at one click on a computer, or a tap and then Confirm on a phone, and says nothing beforehand about a published working day; importing a holiday sheet and changing a preset to a public holiday say nothing either. His D4671: the same green words first, only where the holiday would land on such a day.
+**To do:** a drawing of where the words stand in each of the three, shown to him first (D1625; a move has no "Save"); then red first; OIL, so a WALK. After [HOLIDAY-WARNING-WORDS] is live.
+**Where:** OIL — `leavewar/ui/EventSheet.tsx` (the "Move…" button, the presets), `leavewar/ui/Matrix.tsx` (the landing and the phone's Confirm bar), `ui/HolidaysPanel.tsx` (the import); the words from `ui/oilday.ts`.
 
 ### [LW-PH-EVENT-WARNS] The Leave War's public-holiday event warns of published working days before Save (his D4219) (17 Dec 26, chat 452) — OPEN, to build
 **What:** Making a public holiday from the Leave War (Grid → a date → New event, PH) writes the same holiday as the Holidays form but says nothing before Save. His D4219: the same green warning, in D4215's words.
