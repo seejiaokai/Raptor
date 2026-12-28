@@ -285,6 +285,20 @@
   border-top: 1px solid var(--edge);
 }
 
+/* The published working days a public holiday puts out of date, in a row of its own above Save (his D4219): the green,
+   size and weight of the Holidays form's line (ui/scheduler/23-days.css .hol-saved), so the two forms say it alike. */
+.bidsheet .evoutofdate {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #7FDCA0;
+}
+/* with the calendar above it, two lines' room whether it speaks or not, so the dates never move between two taps */
+.bidsheet .evoutofdate.kept {
+  min-height: 32px;
+  min-height: 2lh;
+}
+
 /* Save + Delete sit at the RIGHT of the footer (owner, 31 Aug 26 — "move the
    save and delete buttons to the right"). A problem note keeps the LEFT via
    margin-right:auto, so an error never shoves the two buttons around. */

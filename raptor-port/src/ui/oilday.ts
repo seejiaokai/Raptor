@@ -88,17 +88,17 @@ export function saveOilDay(from: string, to: string, picks: Readonly<Record<stri
 
 /** WHAT A NEW PUBLIC HOLIDAY PUTS OUT OF DATE, said before it is saved (multi-squadron batch 1, step 4 — D2184 R32): the
  *  form's own squadron's published days on its dates were published as working days and must be published again before
- *  their OIL is earned (the day's own amber line says so after, D2003). In his words, D2207 — no squadron's number, since
- *  the holiday is only its own squadron's (D2195): "Already published as working days: Wed 15 Jul and Thu 16 Jul.
- *  Publish them again so the crew on them earn OIL for the holiday." (one day: "Already published as a working day: Wed
- *  15 Jul. Publish it again so the crew on it earn OIL for the holiday."). Here, not in HolidaysPanel.tsx, so that file
- *  exports its window only (the code check's one-component-file rule). '' where nothing is. */
+ *  their OIL is earned (the day's own amber line says so after, D2003). In his words, D4215 — no squadron's number, since
+ *  the holiday is only its own squadron's (D2195): "Wed 15 Jul and Thu 16 Jul were published as working days. Publish
+ *  them again so the crews earn OIL." (one day: "Mon 21 Dec was published as a working day. Publish it again so the crew
+ *  earn OIL."). TWO forms make a public holiday and both say it: the Holidays form (ui/HolidaysPanel.tsx) and the Leave
+ *  War's event window (leavewar/ui/EventSheet.tsx, his D4219) — so it is here, in neither of them. '' where nothing is. */
 export function outOfDateSaid(list: { unit: string; days: string[] }[]): string {
   const days = [...new Set(list.flatMap(x => x.days))].sort()
   if (!days.length) return ''
   const and = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`)
   const said = and(days.map(sayDate))
   return days.length === 1
-    ? `Already published as a working day: ${said}. Publish it again so the crew on it earn OIL for the holiday.`
-    : `Already published as working days: ${said}. Publish them again so the crew on them earn OIL for the holiday.`
+    ? `${said} was published as a working day. Publish it again so the crew earn OIL.`
+    : `${said} were published as working days. Publish them again so the crews earn OIL.`
 }

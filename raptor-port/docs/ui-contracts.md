@@ -8774,6 +8774,17 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   typed it is no longer re-suggested); a **Kind** row — Public holiday, Off day, No leave, Work, Note — only under
   "Other…". This day / A range, the merge choice, the calendar, Save, Move and Delete are as they were. The header's
   button reads **Edit presets**; its view gives each preset a short-form box.
+- **A public holiday on days already published as working days is said before Save (his D4219, D4215; 28 Dec 26).** In a
+  row of its own directly above the Save row, whole width, in the Holidays form's green, size and weight
+  (`.evoutofdate`, as `.hol-saved`): "Wed 15 Jul was published as a working day. Publish it again so the crew earn OIL."
+  — several days: "Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so the crews earn OIL."
+  One sentence for both forms (`ui/oilday.ts outOfDateSaid` over `leavewar/sync.ts holidayOutOfDate`). It stands while
+  what Save would write is a public holiday, by preset, by name or by "Other…" and its Kind (with no name yet, Save would
+  write nothing and it says nothing), for the days Save would write: this day, or the dates picked. The kind is the one
+  value Save itself writes (`kindSaved`), never worked out a second time. It names its own squadron's days only (D2195),
+  never a weekend or a day already a holiday; it asks nothing and Save is not held by it. While the calendar is up a
+  holiday keeps the row's room, two lines, said or not: the window stands on its foot, so a row coming and going moved the
+  dates by almost a whole line between two taps. Pin: `ui/eventsheet-outofdate.test.tsx`.
 - **Opening an event never changes it.** A preset is lit only when its NAME matches the text AND its kind is the event's
   real kind; anything else — a name of its own, a "PH" someone tagged Off day, an event whose preset was since renamed,
   re-kinded or deleted — opens on "Other…" with its real kind lit. A Save with nothing changed writes the same text, tag
@@ -9235,6 +9246,9 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
   if touched — with Delete (red; no question; Undo brings it back) / Cancel / Save. The buttons stay at the foot of
   the form while it scrolls under them, so Save and Delete are never under the fold of a short phone.
   - Save, a change and Delete are one command and one Undo step each, and reach the Leave War's Event row at once.
+  - A public holiday on days its squadron already published as working days: a green line under the calendar names them
+    before Save, in his D4215's words ("Wed 15 Jul was published as a working day. Publish it again so the crew earn
+    OIL."), the same sentence the Leave War's event window gives (D4219, above in this file); an Off day, never (D21).
   - "Save and add another" stays open: the kind kept, the calendar on the month of the day after with nothing picked,
     the name cleared, "Saved: <name>, <dates>." shown until the next edit.
   - Refused in the form, each with its sentence and what he typed left as it was: nothing picked; a short form that is

@@ -66,6 +66,8 @@ import { changedBoxes, formsOneByOne } from './sheetcount'
 import { askSheet, sheetCountAsks } from './sheetask'
 import { closingForDoor } from '../../state/guard'
 import { discardStanding } from '../../ui/discard'
+import { outOfDateSaid } from '../../ui/oilday'
+import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
 import { useVersion } from './useStore'
 import './eventsheet.css'
@@ -307,23 +309,28 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const hint = shortOf(defs, textNow, null)
   const suggestion = hint === '•' ? '' : hint
 
+  /* THE KIND SAVED ON THE EVENT. Under "Other…": the kind lit there (Note = none). Under a preset: its kind, saved
+     on the event itself when the name is the event's own ("National Day" under PH) so the name need not match a
+     library word; with the preset's own name the event carries no tag and follows its preset, as a typed "PH"
+     always has — unless it is the event as it was opened, which keeps the tag it had. */
+  const sameText = !!orig && defKey(orig.text) === defKey(textNow)
+  const kindSaved: EventKind | null = !preset ? otherKind
+    : defKey(textNow) !== defKey(preset.name) ? preset.kind : sameText ? orig!.kind : null
+  /* A PUBLIC HOLIDAY ON DAYS ALREADY PUBLISHED AS WORKING DAYS is said before Save, in the Holidays form's own sentence
+     (his D4219, D4215): those days earn their crews no OIL until they are published again. Read from what Save would
+     write and from nothing else — the kind above, or with no tag the preset its name matches (as every reader of a saved
+     event takes it); no name yet, nothing would be saved — and the days Save would write: this day, or the dates picked.
+     Its own squadron's days alone (D2195 — holidayOutOfDate). A line, never a question: Save is not held by it. */
+  const daysSaved = scope === 'day' ? { from: date, to: date } : range
+  const savesHoliday = !!textNow && (kindSaved ?? classifyEvent(defs, textNow)) === 'off'
+  const outOfDate = savesHoliday && daysSaved ? outOfDateSaid(holidayOutOfDate(daysSaved.from, daysSaved.to)) : ''
+
   const apply = () => {
     setProblem('')
     if (pick === null) return setProblem('Pick a preset, or type a name.')
     if (pick === 'other' && !text.trim()) return setProblem('Type a name for it.')
-    /* THE KIND SAVED ON THE EVENT. Under "Other…": the kind lit there (Note = none). Under a preset: its kind, saved
-       on the event itself when the name is the event's own ("National Day" under PH) so the name need not match a
-       library word; with the preset's own name the event carries no tag and follows its preset, as a typed "PH"
-       always has — unless it is the event as it was opened, which keeps the tag it had. */
-    const sameText = !!orig && defKey(orig.text) === defKey(textNow)
-    let kind: EventKind | null
-    if (pick === 'other') {
-      kind = otherKind
-      /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
-      if (kind === null && named >= 0) return setProblem(`“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`)
-    } else {
-      kind = defKey(textNow) !== defKey(preset!.name) ? preset!.kind : sameText ? orig!.kind : null
-    }
+    /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
+    if (pick === 'other' && kindSaved === null && named >= 0) return setProblem(`“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`)
     /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; untouched, the one it had while its name stands;
        else none — it then prints its preset's or one from its name, and follows them if they change. */
     const short = gridTyped ? grid : sameText ? orig!.short : null
@@ -338,7 +345,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
       line: at, date: fresh ? range!.from : date,
       scope: scope === 'day' || oneDay ? 'day' : mode,
       from: range?.from, to: range?.to,
-      text: textNow, kind, short,
+      text: textNow, kind: kindSaved, short,
     })
     if (r.ok) { if (fresh) onSaved?.(at, range!.from); return onClose() }
     setProblem(r.message)
@@ -628,6 +635,15 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             />
           </div>
         </>
+      )}
+
+      {/* THE PUBLISHED WORKING DAYS this holiday puts out of date — a row of its own directly above Save, whole width, as
+          drawn for him (D4219). The Save row's own error note keeps its place in that row.
+          WITH THE CALENDAR UP ITS ROOM IS KEPT (two lines), said or not: the window stands on its foot, so a line coming
+          and going under the calendar moved the dates by almost a whole row between the first tap and the second (42px of
+          44 on a phone, measured 28 Dec 26) — and a control tapped again must not move under the finger (2 Sep 26). */}
+      {(outOfDate || (savesHoliday && scope === 'range')) && (
+        <p className={`evoutofdate${scope === 'range' ? ' kept' : ''}`} data-testid="event-outofdate">{outOfDate}</p>
       )}
 
       {/* Save + Delete sit at the RIGHT of the footer, Save in the app's cyan
