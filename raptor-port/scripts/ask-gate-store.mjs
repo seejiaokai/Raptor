@@ -72,7 +72,9 @@ export function store({ home, now, dry }) {
     try { const f = openSync(p, 'r'); try { const at = statSync(p).size - 1, b = Buffer.alloc(1); cut = at >= 0 && readSync(f, b, 0, 1, at) === 1 && b[0] !== 10 } finally { closeSync(f) } } catch { /* a new file, or one whose end cannot be seen: an empty line too many does no harm */ }
     patient(() => appendFileSync(p, (cut ? '\n' : '') + lines.map((l) => JSON.stringify(l) + '\n').join('')))
   }
-  const parsed = (t) => t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } }), lines = (name) => parsed(readText(`${home}/${name}`) ?? '')
+  const parsed = (t, torn = []) => t.split('\n').flatMap((l) => { try { return l ? [JSON.parse(l)] : [] } catch { return torn } }), lines = (name) => parsed(readText(`${home}/${name}`) ?? '')
+  /** One kind of the gates' lines, every month's, in the order they came; `torn`, what stands for a line that is not whole. Throws where they are there and cannot be read. */
+  const monthly = (kind, torn) => sure(() => readdirSync(home), []).filter((n) => n.startsWith(`${kind}-`) && n.endsWith('.jsonl')).sort().flatMap((n) => parsed(sure(() => readFileSync(`${home}/${n}`, 'utf8'), ''), torn))
   const names = (dir) => { try { return readdirSync(`${home}/${dir}`) } catch { return [] } }
   // of two by one name, sent from two folders, he gets both: each then stands in a folder of its own; null for a name that leads out of it
   const spotsOf = (folder, files) => {
@@ -90,8 +92,12 @@ export function store({ home, now, dry }) {
     note: (session, entries) => append(`looked/${session}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** Every page whose list was whole ({ want }), each time a chat was refused one ({ asked }) and what helpers said of it ({ says }), of
      *  every chat, in the order they came (D4599); and the files a version was read from before its list was whole ({ seen }). Throws where they are there and cannot be read: taken for none, they would hold a cleared page. */
-    pages: () => sure(() => readdirSync(home), []).filter((n) => /^pages-.*\.jsonl$/.test(n)).sort().flatMap((n) => parsed(sure(() => readFileSync(`${home}/${n}`, 'utf8'), ''))),
+    pages: () => monthly('pages'),
     page: (entries) => append(`pages-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
+    /** The plan check's own lines (D4643): what it saw of each file ({ seen }), the orders it wrote for checkers ({ order }) and what helpers
+     *  said of a version ({ says }), of every chat. A line that is not whole is said to be `torn`, for it may have been an objection. What they amount to: plan-gate-lib.mjs. */
+    plans: () => monthly('plans', [{ torn: true }]),
+    plan: (entries) => append(`plans-${MONTH(now)}.jsonl`, entries.map((e) => ({ at: now, ...e }))),
     /** An order for a reviewer, or a picture of it; one that stands there already is left alone. */
     put: (name, data) => { let was = null; try { was = readFileSync(`${home}/${name}`) } catch { /* not yet */ } if (!was || !was.equals(Buffer.from(data))) raw(name, data); return `${slashed(home)}/${name}` },
     /** A helper's report that holds a version, behind what it said of it before: nothing it said is written over. */
@@ -138,7 +144,8 @@ function prune(home) {
   const gone = (dir, is, days) => { for (const n of (() => { try { return readdirSync(dir) } catch { return [] } })()) if (is.test(n)) try { if (Date.now() - statSync(`${dir}/${n}`).mtimeMs > days * DAY) rmSync(`${dir}/${n}`, { recursive: true }) } catch { /* another chat was quicker */ } }
   for (const d of ['looked', 'finds', 'handback']) { gone(`${home}/${d}`, /\.jsonl?$/, 30); gone(`${home}/${d}`, /\.tmp$/, 1) }
   gone(`${home}/orders`, /\.(?:md|html|png|jpg|gif|webp|avif|bmp|svg|bin|tmp)$|^P-[0-9a-f]{8}-page$/, 14)
-  gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
+  gone(`${home}/plan-orders`, /\.(?:md|tmp)$/, 14)
+  gone(home, /^list-.*\.(?:json|lock|tried)$/, 30); gone(home, /^(?:log|pages|plans)-.*\.jsonl$/, 60); gone(home, /\.tmp$/, 1)
 }
 
 /* ---------- the chats' logs ---------- */
@@ -151,30 +158,59 @@ export const chatLog = ({ projects, session, transcript: given }) => {
 /** What he typed in this chat, oldest first, or null where its log cannot be read. */
 export const his = (log) => { try { return hisLines(linesOf(log, '"human"')) } catch { return null } }
 
+/** What he typed in this chat, each with the last thing the chat had said to him ('' where that was before another message of his, a picture alone among them): its last message, or of one that put a question in a box, that question and what came behind it: [{ at, text, before }], oldest first, or null where its log cannot be read. */
+export function answered(log) {
+  try {
+    const out = []
+    let id = null, before = ''
+    for (const l of linesOf(log)) {
+      if (!l.endsWith('}')) { before = ''; id = null; continue }   // cut short: it may have been another question, or a word of his
+      if (l.includes('"assistant"') && /"text"|AskUserQuestion|wrap_up/.test(l)) {
+        let j
+        try { j = JSON.parse(l) } catch { before = ''; id = null; continue }
+        if (j.type === 'assistant' && !j.isSidechain && Array.isArray(j.message?.content)) for (const x of j.message.content) {
+          const box = x?.type === 'tool_use' && /(?:^AskUserQuestion|wrap_up)$/.test(x.name), said = box ? JSON.stringify(x.input) : x?.type === 'text' ? x.text : ''
+          if (said) { before = !box && j.message.id === id ? `${before}\n${said}` : said; id = j.message.id }
+        }
+      } else if (l.includes('"human"')) for (const h of hisLines([l], true)) { if (h.text) out.push({ ...h, before }); before = ''; id = null }
+    }
+    return out
+  } catch { return null }
+}
+
 /** One name for a file, however a tool writes it. */
 export const pathKey = (p) => { const s = slashed(resolve(slashed(p))); return process.platform === 'win32' ? s.toLowerCase() : s }
-/** What a helper's own log says of it: `order`, the mark of the checker's order its first instruction is to do, or null; `read`, the marks of
- *  those that came before its eyes, one after the other; `fork`, is it a copy of the chat; `wrote`, the files it wrote with the file tools (few
- *  pages are: most are made by a script). Null where there is no log. */
-export function helperRun(log, id) {
+/** What a helper's own log says of it, or, with no `id`, a chat's: `order`, the mark of the checker's order its first instruction is to do, or null; `read`, the marks of
+ *  those that came before its eyes, one after the other; `fork`, is it a copy of the chat; `wrote`, the files it wrote with the file tools (few pages are: most are made by a script); `hands`, its reports, each
+ *  by its call, null for one in words alone, and for a line that is not whole and may have been one. Null where there is no log. The page check's orders, unless told how another kind is known:
+ *  `started(first instruction)` and `seen(text)`. `only`: one that did not begin so is left at its first words, as null. */
+export function helperRun(log, id, { started = reviewerOf, seen = ordersIn, only = false } = {}) {
   try {
-    const p = `${log.replace(/\.jsonl$/, '')}/subagents/agent-${id}`, wrote = new Set(), read = []
-    let first = null
-    for (const l of linesOf(`${p}.jsonl`)) {
-      const orders = ordersIn(l)
-      if (first !== null && !orders.length && !/"(?:Multi)?Edit"|"Write"/.test(l)) continue
+    const p = log.replace(/\.jsonl$/, '') + (id ? `/subagents/agent-${id}` : ''), wrote = new Set(), read = [], hands = []; let first = null
+    for (const l of linesOf(`${p}.jsonl`, null, only ? 1 << 15 : undefined)) {
+      const orders = seen(l)
+      if (!orders.length && l.endsWith('}') && !(first === null ? /"user"/ : /"(?:Multi)?Edit"|"Write"|"SubagentHandback"|"end_turn"/).test(l)) continue
       let j
-      try { j = JSON.parse(l) } catch { continue }
+      try { j = JSON.parse(l) } catch { hands.push(null); continue }
       const c = j.message?.content
       if (j.type !== 'assistant') read.push(...orders)
       if (first === null && j.type === 'user') first = (typeof c === 'string' ? c : (Array.isArray(c) ? c : []).map((x) => x?.text ?? '').join('\n')).replace(/^(?:\s*<system-reminder[\s\S]*?<\/system-reminder>)*\s*/, '') || null   // its first words, behind whatever the app notes before them
-      if (j.type === 'assistant' && Array.isArray(c)) for (const u of c) if (u?.type === 'tool_use' && /^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path))
+      if (only && first !== null && !started(first)) return null
+      if (j.type === 'assistant' && Array.isArray(c)) for (const u of c) if (u?.type === 'text') { if (j.message.stop_reason === 'end_turn' && u.text.trim()) hands.push(null) } else if (u?.type === 'tool_use') { if (/^(?:Write|Edit|MultiEdit)$/.test(u.name) && u.input?.file_path) wrote.add(pathKey(u.input.file_path)); if (u.name === 'SubagentHandback' && !hands.includes(u.id)) hands.push(u.id) }
     }
     if (first === null) return null
     let meta = {}
     try { meta = JSON.parse(readFileSync(`${p}.meta.json`, 'utf8')) } catch { /* none kept */ }
-    return { order: reviewerOf(first), read, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
+    return { order: started(first), read, hands, fork: meta.agentType === 'fork' || meta.isFork === true, wrote }
   } catch { return null }
+}
+/** Every chat on this PC, and every helper of one, whose log was written to since then: { log, id }, the chat's log and the helper's number, or null. */
+export function* workersSince(projects, since) {
+  const all = (dir) => { try { return readdirSync(dir) } catch { return [] } }, late = (p) => { try { return statSync(p).mtimeMs >= since } catch { return false } }
+  for (const p of all(projects)) for (const n of all(`${projects}/${p}`)) {
+    const log = `${projects}/${p}/${n}`
+    if (n.endsWith('.jsonl')) { if (late(log)) yield { log, id: null } } else for (const a of all(`${log}/subagents`)) { const id = /^agent-(.+)\.jsonl$/.exec(a)?.[1]; if (id && late(`${log}/subagents/${a}`)) yield { log: `${log}.jsonl`, id } }
+  }
 }
 
 /* ---------- the project folder the work stands in, and the list ---------- */
@@ -186,6 +222,14 @@ export function rootOf(cwd) {
 /** One name for a project whatever folder it is worked in: the main folder's, read from a copy's own `.git` file. */
 export const repoName = (root) => basename(/^gitdir:\s*(.+?)[\\/]\.git[\\/]/m.exec(readText(`${root}/.git`) ?? '')?.[1] ?? root)
 const git = (root, args, opts = {}) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true, ...opts })
+/** The branch a folder is on; a commit by itself where it is on none; null where it is no project of git's. Read from git's own file, for it is
+ *  asked at every commit of every chat, and starting git for it would cost more than the rest. */
+export function branchOf(root) {
+  try {
+    const dot = `${root}/.git`, dir = statSync(dot).isDirectory() ? dot : resolve(root, /^gitdir: (.+)$/m.exec(readFileSync(dot, 'utf8'))[1].trim()), head = readFileSync(`${dir}/HEAD`, 'utf8').trim()
+    return /^ref: refs\/heads\/(.+)$/.exec(head)?.[1] ?? (head.slice(0, 10) || null)
+  } catch { return null }
+}
 /** The list of what nobody can do today: this folder's own, `main`'s only where it has none — the branch that builds a step
  *  must not be told the step cannot happen. */
 export function todayList(root) {
@@ -201,8 +245,7 @@ const kindOf = (p) => p.startsWith(WANT[0]) ? 'ruling' : p.startsWith(WANT[1]) ?
 /** One file cut into units: a ruling's row, a to-do item (its first 6,000 characters), a page line that names a ruling. */
 function cutFile(path, text) {
   const kind = kindOf(path), t = text.replace(/\r/g, '')
-  if (kind === 'ruling') return [...t.matchAll(/^\| (D\d+) \|.*$/gm)].map((m) => ({ kind, id: m[1], body: m[0] }))
-  if (kind === 'dead') return [...t.matchAll(/^\| (D\d+) \|.*$/gm)].map((m) => ({ kind, id: m[1], body: m[0].slice(0, 1200) }))
+  if (kind === 'ruling' || kind === 'dead') return [...t.matchAll(/^\| (D\d+) \|.*$/gm)].map((m) => ({ kind, id: m[1], body: m[0] }))
   if (kind === 'done') return [...t.matchAll(/^### \[([A-Z0-9-]+)\]/gm)].map((m) => ({ kind, id: m[1], body: '' }))
   if (kind === 'item') return t.split(/\n(?=#{2,3} )/).map((p) => ({ kind, id: /^### \[([A-Z0-9-]+)\]/.exec(p)?.[1], body: p.slice(0, 6000) })).filter((u) => u.id)
   const page = basename(path, '.md')
@@ -216,16 +259,18 @@ const saying = (row) => plain([...(row.split(' | ')[2] ?? '').matchAll(/["“]([
  *  other words it is another ruling, both kept), an item by its name, a page line by the rulings it states. */
 const keyOf = (u) => u.kind === 'ruling' || u.kind === 'dead' ? `${u.kind} ${u.id} ${saying(u.body)}` : u.kind === 'page' ? `p ${u.id} ${(u.body.match(/\bD\d+\b/g) ?? []).sort().join(' ')}` : `${u.kind} ${u.id}`
 const marks = (u) => u.kind === 'ruling' ? (u.body.match(MARKS) ?? []).length : 0
-/** `sources`: [{ path, text, at }]. The archived rows come apart, by number. */
-export function joinUnits(sources) {
-  const best = new Map()
+/** `sources`: [{ path, text, at, refs }], `refs` the branches that hold it, if that is asked. The archived rows come apart, by number, and
+ *  `deadOn` says of each, in their order, where it stands. `on(refs)` puts branches in words, or gives null for one of `main`'s own. */
+export function joinUnits(sources, on = () => null) {
+  const best = new Map(), at = new Map()
   for (const s of sources) for (const u of cutFile(s.path, s.text)) {
     const k = keyOf(u), was = best.get(k), m = marks(u)
+    if (s.refs) { if (!at.has(k)) at.set(k, new Set()); for (const r of s.refs) at.get(k).add(r) }
     if (!was || m > was.m || (m === was.m && s.at > was.at)) best.set(k, { ...u, m, at: s.at })
   }
-  const all = [...best.values()], done = new Set(all.filter((u) => u.kind === 'done').map((u) => u.id)), deadRows = {}
-  for (const u of all) if (u.kind === 'dead') (deadRows[u.id] ??= []).push(u.body)
-  return { units: all.filter((u) => u.kind === 'ruling' || u.kind === 'page' || (u.kind === 'item' && !done.has(u.id))).map(({ kind, id, body }) => ({ kind, id, body })), deadRows }
+  const all = [...best].map(([k, u]) => ({ ...u, on: /^(?:ruling|dead)$/.test(u.kind) ? on(at.get(k)) : null })), done = new Set(all.filter((u) => u.kind === 'done').map((u) => u.id)), deadRows = {}, deadOn = {}
+  for (const u of all) if (u.kind === 'dead') { (deadRows[u.id] ??= []).push(u.body); (deadOn[u.id] ??= []).push(u.on) }
+  return { units: all.filter((u) => u.kind === 'ruling' || u.kind === 'page' || (u.kind === 'item' && !done.has(u.id))).map(({ kind, id, body, on }) => ({ kind, id, body, ...(on ? { on } : {}) })), deadRows, deadOn }
 }
 /** Is this ruling the one archived under its number? One number has stood for two on two branches (11 of them, 25 Dec 26), so his
  *  words must agree: the archive may cut them short or put a title before them. A row that quotes nothing goes by its number. */
@@ -256,25 +301,27 @@ function* blobs(root, ids, size) {
 export function buildList({ root, now }) {
   const refsOf = (...more) => git(root, ['for-each-ref', '--format=%(objectname) %(committerdate:unix) %(refname)', ...more]).trim().split('\n').filter(Boolean)
   if (!refsOf('refs/remotes/origin/main').length) throw new Error('no origin/main here: the list of rulings stays as it is')
-  const refs = [...refsOf('refs/remotes/origin/main'), ...refsOf('--no-merged=refs/remotes/origin/main', 'refs/remotes/origin')].filter((r) => r && !/\/(?:HEAD|gh-pages)$/.test(r)).map((r) => { const [sha, at] = r.split(' '); return { sha, at: at * 1000 } })
-  const asks = refs.flatMap((r) => WANT.map((p) => ({ p, at: r.at, q: `${r.sha}:${p}` })))
+  const refs = [...refsOf('refs/remotes/origin/main'), ...refsOf('--no-merged=refs/remotes/origin/main', 'refs/remotes/origin')].filter((r) => r && !/\/(?:HEAD|gh-pages)$/.test(r)).map((r) => { const [sha, at, name] = r.split(' '); return { sha, at: at * 1000, name: name.replace('refs/remotes/origin/', '') } })
+  const asks = refs.flatMap((r, ref) => WANT.map((p) => ({ p, ref, at: r.at, q: `${r.sha}:${p}` })))
   const size = new Map(), files = new Map(), trees = new Map()
-  const take = (p, id, at) => { const was = files.get(id); if (!was || was.at < at) files.set(id, { path: p, at }) }
+  const keep = (all, path, id, at, refs) => { const was = all.get(id), of = was?.refs ?? new Set(); for (const r of refs) of.add(r); all.set(id, was && was.at >= at ? was : { path, at, refs: of }) }
   // git says "missing" of a path that never was and of one it has lost: what main's own folders list must be there
   const listed = new Set(git(root, ['ls-tree', '--name-only', 'refs/remotes/origin/main', '--', ...WANT]).split('\n'))
   if (asks.length) batch(root, asks.map((a) => a.q), '--batch-check').toString().trim().split('\n').forEach((l, i) => {
     const [id, type, bytes] = l.split(' ')
     if (i < WANT.length && listed.has(asks[i].p) && !/^(?:blob|tree)$/.test(type)) throw new Error('git has lost a file of main')
-    if (type === 'blob') { size.set(id, +bytes); take(asks[i].p, id, asks[i].at) }
-    if (type === 'tree') { const was = trees.get(id); if (!was || was.at < asks[i].at) trees.set(id, { path: asks[i].p, at: asks[i].at }) }
+    if (type === 'blob') { size.set(id, +bytes); keep(files, asks[i].p, id, asks[i].at, [asks[i].ref]) }
+    if (type === 'tree') keep(trees, asks[i].p, id, asks[i].at, [asks[i].ref])
   })
   for (const [id, buf] of blobs(root, [...trees.keys()], size)) {
-    const { path, at } = trees.get(id)
+    const { path, at, refs: its } = trees.get(id)
     // a tree is `<mode> <name>\0<20 bytes>`, again and again
-    for (let i = 0; i < buf.length;) { const sp = buf.indexOf(32, i), z = buf.indexOf(0, sp), name = buf.subarray(sp + 1, z).toString(); if (name.endsWith('.md')) take(`${path}/${name}`, buf.subarray(z + 1, z + 21).toString('hex'), at); i = z + 21 }
+    for (let i = 0; i < buf.length;) { const sp = buf.indexOf(32, i), z = buf.indexOf(0, sp), name = buf.subarray(sp + 1, z).toString(); if (name.endsWith('.md')) keep(files, `${path}/${name}`, buf.subarray(z + 1, z + 21).toString('hex'), at, its); i = z + 21 }
   }
   const sources = function* () { for (const [id, buf] of blobs(root, [...files.keys()], size)) yield { ...files.get(id), text: buf.toString('utf8') } }
-  return { at: now, branches: refs.length, ...joinUnits(sources()) }
+  // the first is `main`; of the others the youngest is named, and how many more there are
+  const on = (its) => { if (!its || its.has(0)) return null; const [r, ...more] = [...its].map((i) => refs[i]).sort((a, z) => z.at - a.at); return [r.name, more.length] }
+  return { at: now, branches: refs.length, where: true, ...joinUnits(sources(), on) }
 }
 /** This folder's own files, uncommitted rows too. */
 const ownFiles = (root) => WANT.flatMap((p) => p.endsWith('.md') ? [p] : (() => { try { return readdirSync(`${root}/${p}`).map((n) => `${p}/${n}`) } catch { return [] } })())
@@ -290,11 +337,24 @@ export function rulings({ s, root, now }) {
   const deadRows = { ...(saved?.deadRows ?? {}) }
   for (const [id, rows] of Object.entries(mine.deadRows)) deadRows[id] = [...new Set([...rows, ...(deadRows[id] ?? [])])]
   const units = [...mine.units, ...(saved?.units ?? []).filter((u) => !keys.has(keyOf(u)) && !(u.kind === 'item' && done.has(u.id))).map((u) => u.kind === 'page' && pages.has(u.id.split(' §')[0]) ? { ...u, here: false } : u)]
-    .filter((u) => u.kind !== 'ruling' || !archived(u, deadRows))
-  const live = new Set(units.filter((u) => u.kind === 'ruling').map((u) => u.id))
-  const about = saved ? `The list of rulings: ${saved.branches} branches, read ${Math.max(0, Math.round((now - saved.at) / 60e3))} minutes ago.` : 'There is no list of every branch yet: only this folder was searched.'
-  return { ...search(units, Object.keys(deadRows).filter((id) => !live.has(id))), deadRows, own, about, saved }
+  // A row is of this build if this folder or `main` holds it. One archived on another branch alone is in force on this build: `revived`, for the
+  // plan check, which asks what the app at hand is built to. The page check asks what his last word is, and goes on reading it as replaced.
+  const here = { ...mine.deadRows }, revived = []
+  for (const [id, rows] of Object.entries(saved?.deadRows ?? {})) here[id] = [...(here[id] ?? []), ...rows.filter((_, i) => !saved.deadOn?.[id]?.[i])]
+  const kept = units.filter((u) => {
+    if (u.kind !== 'ruling' || !archived(u, deadRows)) return true
+    if (!u.on && !archived(u, here)) revived.push({ ...u, gone: (saved.deadOn[u.id] ?? []).find(Boolean) ?? ['another branch', 0] })
+    return false
+  })
+  const live = new Set(kept.filter((u) => u.kind === 'ruling').map((u) => u.id))
+  const about = saved ? `The list of rulings: ${saved.branches} branches, read ${Math.max(0, Math.round((now - saved.at) / 60e3))} minutes ago.${saved.where ? '' : ' It does not say on which branch a ruling stands: list --refresh.'}` : 'There is no list of every branch yet: only this folder was searched.'
+  return { ...search(kept, Object.keys(deadRows).filter((id) => !live.has(id))), deadRows, revived, own, about, saved }
 }
+const more = ([name, n]) => `${name}${n ? ` and ${n} more` : ''}`
+/** Where a row that is not of this folder's build stands, or one replaced elsewhere alone, in words; '' for any other. */
+export const standsOn = (u) => u?.gone ? `Replaced on ${more(u.gone)} only: in force on this build` : u?.on ? `NOT ON THIS BUILD: its row stands on ${more(u.on)}` : ''
+/** The same of a number: nothing where one of its rows is of this build. */
+export function whereOf(r, id) { const its = [...r.units.filter((u) => u.kind === 'ruling' && u.id === id), ...r.revived.filter((u) => u.id === id)]; return its.length && its.every(standsOn) ? standsOn(its[0]) : '' }
 /** Starts the list anew behind this call when it is over `stale` old: ten minutes at a look, thirty at any other call, so that the
  *  first look of a morning does not stand on last evening's rulings. The guard never waits for it. */
 export function refreshBehind(s, root, now, how, stale = STALE) {

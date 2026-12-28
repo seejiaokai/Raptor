@@ -13,6 +13,7 @@ Subagent (general-purpose):
   model: [MODEL — REQUIRED: choose per SKILL.md Model Selection, and set
          the thinking level too; left out, both fall to defaults]
   prompt: |
+    Not a walk: a code read
     You are re-reviewing one task's fix round. A previous review produced
     findings; an implementer has attempted to fix them. Your job is to
     verdict each finding and inspect the fix diff — nothing else.
