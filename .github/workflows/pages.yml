@@ -1,9 +1,8 @@
 # THE GITHUB LINK AND EACH JOB'S PREVIEW LINK — his D3353, D3355, D3356 (5 Dec 26), [PAGES-FOLLOWS-MAIN].
 #
 # GitHub Pages serves the `gh-pages` branch (Settings → Pages: "Deploy from a branch", gh-pages, the root):
-#   - https://seejiaokai.github.io/Raptor/            the main GitHub link: `main`, rebuilt after every merge: at once
-#                                                       where the pull request's checks tested the same files, else
-#                                                       when main's own (deploy.yml, "Deploy to GitHub Pages") pass;
+#   - https://seejiaokai.github.io/Raptor/            the main GitHub link: `main`, rebuilt after every merge whose own
+#                                                       checks (deploy.yml, "Deploy to GitHub Pages") passed;
 #   - https://seejiaokai.github.io/Raptor/pr/<number>/ one preview link per open pull request, rebuilt on each push to
 #                                                       it, removed when it closes — each keeping its own saved data on
 #                                                       the phone (VITE_DATA_SPACE, src/storage/dataspace.ts) until
@@ -11,7 +10,8 @@
 # Vercel builds `main` only (D3355: vercel.json's git.deploymentEnabled, and raptor-port/scripts/vercel-ignore.mjs as the
 # backstop). Every link a chat sends him for a look is one of these (D3356). raptor-port/scripts/pages-publish.mjs does
 # the publishing — each run touches only its own place on the branch, so a preview never wipes the main link or another
-# preview. A chat never pushes gh-pages by hand any more.
+# preview. A chat never pushes gh-pages by hand any more. Beside the main link's page it writes main-link.json, which commit the
+# link shows and by which right, checked or early; raptor-port/scripts/live-check.mjs reads that.
 #
 # A preview is built as soon as the pull request's code builds — it does not wait for the tests, so he can look while
 # they run; the link is sent to him only once the job is ready for his look (shipping rule). It is built from GitHub's
@@ -20,13 +20,14 @@
 # 18, chat 292). A pull request whose change is notes only has its preview taken down (nothing of the app to look at,
 # and one left from an earlier push would show app changes it no longer holds — Fable's scenario 17).
 #
-# THE MAIN LINK, AT ONCE OR LATER. A push to main asks raptor-port/scripts/ci/early-link.mjs first (28 Dec 26,
-# [MAIN-REPEAT-RUN]): where its six proofs hold — the pull request's run tested exactly the files main now has, passed
+# THE MAIN LINK, AT ONCE OR LATER: BUILT, AND NOT SWITCHED ON. No push to main starts this workflow yet: that trigger comes in a pull
+# request of its own, so until then the main link goes by the second way alone. With it, a push to main
+# asks raptor-port/scripts/ci/early-link.mjs first (28 Dec 26, [MAIN-REPEAT-RUN]): where its six proofs hold — the pull request's run tested exactly the files main now has, passed
 # today, main's own repeat of the checks has begun and has not failed, and nothing came after — the link shows the merge
 # within minutes, and the proofs that can change are asked again before every write. Anything not proved publishes nothing
 # there. Main's own run still tests every merge and, when green, comes here as it always did: the way that needs no such
-# proof, which after an early update finds nothing to change. If that run is red after an early update the link already
-# shows the merge: raptor-port/scripts/live-check.mjs says so to the chat that merged it, and ci/put-back.mjs takes the app
+# proof, which after an early update publishes the same page and changes the record from "early" to "checked". If that run is red
+# after an early update the link already shows the merge: raptor-port/scripts/live-check.mjs says so to the chat that merged it, and ci/put-back.mjs takes the app
 # change back out.
 # That way waits for main's own checks and publishes main's newest commit when it is the checked one or only notes came after
 # it (a notes-only merge starts no checks, so it must not strand an app merge — chat 293's code reads); a late re-run of
@@ -35,20 +36,6 @@
 name: GitHub link and previews
 
 on:
-  # an app change on main: the early update, if it can be proved. The same list as deploy.yml's own push (a test holds the two
-  # the same), so it never asks about a merge that starts no checks; deploy.yml says why it is written this way
-  push:
-    branches: [main]
-    paths:
-      - '**'
-      - '!**.md'
-      - '!.claude/**'
-      - '!.impeccable/**'
-      - '!raptor-port/scripts/docsize*.mjs'
-      - '!raptor-port/scripts/backlog-archive.mjs'
-      - '!raptor-port/scripts/records-merge*'
-      - '!.github/workflows/docs-guard.yml'
-      - 'raptor-port/docs/held-by-tests.md'
   workflow_run:
     workflows: ['Deploy to GitHub Pages']
     types: [completed]
@@ -67,7 +54,6 @@ jobs:
     name: the main GitHub link
     if: >-
       github.event_name == 'workflow_dispatch'
-      || github.event_name == 'push'
       || (github.event_name == 'workflow_run'
           && github.event.workflow_run.conclusion == 'success'
           && github.event.workflow_run.event == 'push'
@@ -78,8 +64,8 @@ jobs:
       contents: write
       actions: read          # main's newest commit whose checks passed
     # one at a time, and every one waits its turn (queue: max, 28 Dec 26). By GitHub's own rule only one may wait, and a later one
-    # takes its place: since a push starts a run too, one of those run again by hand could have taken the place of the
-    # run that must publish, and then published nothing. A run by the ordinary way that hears "no" for its own commit
+    # takes its place: once a push starts a run too, one of those run again by hand could take the place of the
+    # run that must publish, and then publish nothing. A run by the ordinary way that hears "no" for its own commit
     # still asks again with main's newest checked commit (the step below)
     concurrency:
       group: ghlink-main
