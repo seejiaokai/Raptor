@@ -125,10 +125,10 @@ lands on the short form, which names the section here. The rulings behind each l
   where the link already shows the merge, or an earlier merge marked `early` whose checks this one's run also decided, follow
   the next bullet, once for both commands. But where it says "cancelled, and nothing took its place", of any part,
   first look why: `gh run view <run>`. "Exceeded the maximum execution time" there is a failure, though GitHub calls it cancelled,
-  and so is a second cancellation: the next bullet where the link shows the merge, else a red check like any other. Otherwise it is
+  and so is a second cancellation: the next bullet where it is `main`'s own checks and the link shows the merge, else a red check like any other. Otherwise it is
   no failure: only if nothing newer has started, the chat whose merge the run belongs to runs it again whole, once,
-  `gh run rerun <run>`, tells him in the chat, and starts the live check again, without `--link` if he has had the one
-  notification (the agent's reading). `STILL GOING`: past its stop, about
+  `gh run rerun <run>`, and tells him in the chat. Either way each chat that got this starts its live check again, without
+  `--link` if he has had the one notification (the agent's reading). `STILL GOING`: past its stop, about
   half as long again as usual: a part is still going, or something never started. Look why, tell him in the chat (no
   notification), and start it again. Any other ending: it could not start; read its message. Tell him at the merge the usual time it prints
   (`--once` prints it at once, and its `STILL GOING` then means only not live yet). The bullet after the next says what each part
