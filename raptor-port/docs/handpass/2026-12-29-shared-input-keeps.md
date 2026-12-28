@@ -32,6 +32,11 @@
 | D3177 | no paperclip in the foot for one who may edit | |
 
 ## The sizing step (D607)
+1. **Type:** H (who may), a new gesture and a new card, F (words), C (the bell's line in its places), G (a saved mark goes, Undo and Redo).
+2. **What only a walk could find:** whether the new question comes up on every road and only there; what each bell really says after each order of steps; whether the foot, the card and the note look as drawn with the real app behind them.
+3. **The ledger:** the last walk of the same types, 28 Dec 26: 56 rows, four fresh Opus in the cloud, 34 to 40 minutes each.
+4. **The walk chosen:** 43 rows from two blind lists (Astra 34, a fresh Opus 34), in four cloud walks by fresh Opus, about 45 minutes each, side by side: one and two sign off, three and four try to break it and never sign. Exact fit on his PC by the host.
+5. **Lessons of §7.11:** both designers laid all of them against their lists (`D:/raptor-work/647/reports/scen-opus.md` 4, `scen-astra.md` 4).
 
 ## The roll-call
 | Place | Has it | Shown by |
