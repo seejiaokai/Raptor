@@ -209,7 +209,8 @@ the phone perf budget. Don't convert them to components.
   surface, a flow, or a new drift-seam adds a line there.
 - **Keep the table list true in the same PR** (owner, D473, 1 Oct 26 — the database comes at the end): a change that adds or
   alters something the app saves updates `docs/data-schema.md` (what is stored) and `docs/data-model.md` (the table it
-  becomes) in that change — the table format handed to the IT side at the end is written from them.
+  becomes) in that change — the table format handed to the IT side at the end is written from them. A new text box
+  whose words are saved has a longest length, stated in `docs/data-model.md`; a name too long is refused with the reason, never cut (D226). What a feature needs set up at Microsoft (a job, a right, a connection) is one line under [DB-STEP] (the agent's readings of D4770).
 
 ## Stable decisions (do not relitigate)
 
