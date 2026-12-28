@@ -3,8 +3,8 @@
 High risk: who may do what, the save check, OIL, the bell. Branch `claude/shared-input-keeps-right`. Rulings: D4760, D4761, D4762 (open the
 full rows), beside D4663, D4664, D4668, D4492, D4239, D4347, D655, D658, D731 (8), D762, D777, D781, D818, D1388, D2600, D2944, D2947, D3177, D3225.
 The drawings, the sole source for the look: `raptor-port/docs/mock/2026-12-28-shared-input-keeps/`; every variant of the words:
-`D:/raptor-work/645/reports/words.md`, `words2.md`. VERSION 3 (29 Dec 26): mended after
-both reads and his D4762, then after a fresh Opus's read of the rewrite (`D:/raptor-work/647/reports/plan-opus.md`, `plan-astra.md`, `plan-v2-opus.md`).
+`D:/raptor-work/645/reports/words.md`, `words2.md`. VERSION 4 (29 Dec 26): mended after
+both reads and his D4762, after a fresh Opus's read of the rewrite, and after the plan check's two holds (`D:/raptor-work/647/reports/plan-opus.md`, `plan-astra.md`, `plan-v2-opus.md`).
 
 Files it changes: raptor-port/src/state/perms.ts, raptor-port/src/state/notices.ts, raptor-port/src/state/undo-wire.ts, raptor-port/src/state/sched-commit.ts, raptor-port/src/engine/inputown.ts, raptor-port/src/engine/inputs.ts, raptor-port/src/engine/schema.ts, raptor-port/src/leavewar/sync.ts, raptor-port/src/ui/inputedit.tsx, raptor-port/src/ui/InputWindow.tsx, raptor-port/src/ui/PeoplePick.tsx, raptor-port/src/ui/shareddelete-model.ts, raptor-port/src/ui/SharedDeleteCard.tsx, raptor-port/src/ui/takeoff-model.ts, raptor-port/src/ui/TakeOffCard.tsx, raptor-port/src/ui/oilday.ts, raptor-port/src/ui/OilDayList.tsx, raptor-port/src/ui/topstate.ts, raptor-port/src/ui/InputsCal.tsx, raptor-port/src/ui/caldrag.ts, raptor-port/src/ui/pops.ts, raptor-port/src/ui/oilputback.ts, raptor-port/src/ui/toast.ts, raptor-port/scripts/find-your-way/routes.mjs
 
@@ -54,11 +54,14 @@ Ranger (a member) files a meeting for Hex, Tally and Outlaw (members); Saber is 
   - **A Yes that ends (`noil`):** no `oil` part, a Yes stood on a day asked about before, the input is not `oilSilent` now, and no day asked about now stands at Yes or waits for an answer: ", which earns no OIL"
     ("earn" for a run of days), on the `kind` part where the new kind never asks, else on the `when` part. So also Sat Yes and Sun No shortened to the Sunday. READINGS: two Yes days shortened to one
     say nothing of the OIL; where a day waits for an answer nothing is said, the question being asked again on its filer's bell.
+  - **A standing Yes ended by the "information only" mark (an admin's ⓘ) is told too (D4762), but not in this build:** the bell has no words for that mark, and new words are drawn and shown to him first (D1625).
+    The question goes to him in the morning with its line drafted; till his answer that one stays silent, as today, and the closing report says so. A cancel and a taking off the programme have lines of their own.
 - **Its place in the line:** a line holding an `oil` part or a `noil` says the date part first, then the one with the OIL, then the rest in today's order, so it is among the two the bell names
   and hides no change of date. The count of the rest stays till D2600 is built: nothing new to draw.
 - **Whoever filed it, taken off by a member in the same save,** is still its filer (D4492) and is told: only where he is its filer after the save too (`a.by`, and `toldFiler` still says he is told; a scheduler
   who takes him off becomes its filer). His one line: "You were taken off", the OIL part (or the part holding `noil`), then the schedulers' part (D4668). A line opening "You were taken off" or "You were
-  added" says every part it holds, three at most, so neither D4668 nor D4762 is hidden (D2600's own rule). A person just added reads nothing of the OIL, as of every other change (READING).
+  added" says every part it holds, three at most, so neither D4668 nor D4762 is hidden (D2600's own rule). Whoever filed it, put INTO it by the
+  same save, the same after "You were added". Anyone else just added reads nothing of the OIL, as of every other change (READING).
 - **Told to nobody:** answers given in the list that opens by itself as a day is made a holiday (D781), or as a published version or a plan is loaded (D818, D865; the load a READING).
   A `quiet` mark on `OILLIST`, set by the opener (`leavewar/sync.ts tellHoliday`, `ui/oilputback.ts`) and by no other; the list's save hands it to `saveOilDay`, which notes the inputs on
   the running command (`noteQuietOil`, keyed by the command as `noteReplacedBid` is); the pass leaves the part out. "Later", ✕ or another opening ends it, so the same list from the
@@ -107,7 +110,7 @@ whole too: "change it / delete it / move it for everyone". `sharedRefusal` takes
    in; `by` changed; an entry forged; a scheduler's mark or place; an OIL amount the day does not give; once taken off, by his next save. 3. Undo and Redo (§2).
 4. The bell: every row of words.md §2, on one person's input and on several; who reads it, the presser never, a document never; every branch of `oilTold`, each a case of its own: a working day never answered moved to Saturday; Sat to Sun shortened to
    either day; extended with the other answer; one day of two answered; moved a week, the same answers and others; moved off Saturday and back, onto a stored Yes and a stored No; handed to another person, by its filer and by an admin;
-   un-cancelled with its first answer; the hours changed and asked again; cancelled, rejected, information only; the filer taken off in the same save, by a member and by an admin, with someone he added; the declared, the loaded and the plan-switch list silent, and the same list from the bell, a sign-off box, a filing from the Leave War and the input telling; a tap opens the input;
+   un-cancelled with its first answer; the hours changed and asked again; cancelled, rejected, information only; the filer taken off in the same save, by a member and by an admin, with someone he added; the filer put into it by the save that changes the answer, or ends a Yes; the declared, the loaded and the plan-switch list silent, and the same list from the bell, a sign-off box, a filing from the Leave War and the input telling; a tap opens the input;
    Outlaw (added by Saber) and ALL AVAIL taken off by Tally. 5. Every sentence of §5, at each door. 6. The window: each case of §6 and of the two tables of
    words, Enter and Escape, "Answer…" with people unpicked, the record changed behind the card, a second "Save" after each way a try ends (a holiday taken away behind the OIL question among them), ALL AVAIL swapped for ALL both ways, one person handed over. 7. Playwright: the foot at 375 and 402 wide on one line;
    the card inside the screen.
