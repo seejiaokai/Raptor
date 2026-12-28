@@ -326,6 +326,9 @@ export interface AskCardProps {
   question: ReactNode
   /** a second line under the question, in the card's lighter grey */
   sub?: ReactNode
+  /** what the press will cost, amber under `sub`: the very words of the sheet it stands over (his D4723; READING D4723:
+   *  whichever amber line the sheet shows) */
+  warn?: string
   /** the answers, filling the row (two alike, three by the length of their words — his D4346): the safe one last, filled
    *  (`abtn primary`), given the keyboard by useQuestion: no `autoFocus` */
   children: ReactNode
@@ -361,7 +364,7 @@ export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: (
   useStands(card, on, cancel, { holds: 'each' })
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, children }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, warn, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
   useQuestion(card, onCancel)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' | 'free'; cap: number | null } | null>(null)
@@ -505,6 +508,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       style={pos ? { left: pos.left, top: pos.top, maxHeight: pos.cap ?? undefined, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>
       {sub && <span className="askcard-sub">{sub}</span>}
+      {warn && <span className="askcard-warn">{warn}</span>}
       <span className="askcard-btns">{children}</span>
     </div>
   )

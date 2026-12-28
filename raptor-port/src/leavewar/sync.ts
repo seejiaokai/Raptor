@@ -3503,9 +3503,11 @@ function runLoadedPostings(only?: string): void {
   /* joined to a person's command (never the app's own — under a projection the whole pass waits, below) */
   const joined = isInReducer() ? activeEnvelope() : null
   const joining = !!joined && joined.origin !== 'projection'
-  for (const id of Object.keys(getState().postOuts)) {
-    const d = poDueNow(id, today)
-    if (!d || PO_INFLIGHT.has(d.key) || PO_REFUSED.has(d.key) || (typeof only === 'string' && d.key !== only)) continue
+  /* (by their dates from the start, not only as they are run below: one set aside behind another's command is queued here) */
+  const all = Object.keys(getState().postOuts).flatMap(id => { const d = poDueNow(id, today); return d ? [d] : [] }).sort(byPoDate)
+  for (const d of all) {
+    const id = d.id
+    if (PO_INFLIGHT.has(d.key) || PO_REFUSED.has(d.key) || (typeof only === 'string' && d.key !== only)) continue
     if (awayFrom(id, worldUnit(), today)) continue
     const held = poHeldReason(id, d.outcome, d.poDate)
     if (held) { tellOnce(d.key, held); if (!lastAdminLock(id)) tellPostingFailed(d, worldUnit()); continue }
@@ -3530,7 +3532,6 @@ function runLoadedPostings(only?: string): void {
     due.push(d)
   }
   if (!due.length) return
-  due.sort(byPoDate)
   /* ONLY ITS OWN CHANGE TO THE ROSTER IS SAVED ([SYSTEM-PASS-SAVES-ROSTER], D1510's security read, 29 Oct 26 — built
      31 Oct 26). The pass runs as the app itself, which the commit gate lets through, and its people store diffs against
      the SAVED roster — so a change made to a person in memory outside every command (a browser's console) was saved with

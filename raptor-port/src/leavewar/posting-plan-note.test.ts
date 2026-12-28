@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { setConflictChecker } from '../command'
 import { PEOPLE } from '../engine/people'
 import { stashDrop, stashPut } from '../engine/weekstash'
-import { ACCOUNTS_LIST, saveAccess, updateAccount } from '../state/accounts'
+import { ACCOUNTS_LIST, accountByName, accountsLoad, addPersonAndAccount, saveAccess, updateAccount } from '../state/accounts'
 import { notify } from '../state/store'
 import { addUnit, plannersIn, todayIso, unitById, unitRows, unitsLoad } from '../state/units'
 import { ACCT, at, pastMidnight, PID, signInAs, useMsqWorld, type Who } from '../test-support/msq-world'
@@ -338,6 +338,49 @@ function dragForm(pid: string) {
   fireEvent.click(to)
   fireEvent.click(more('sel-postout'))
 }
+/* THE DELETE QUESTION CARRIES THE LINE (his D4723, 28 Dec 26: "1A"): it opens over the sheet's amber line, so the same words
+   stand in it, under its grey line, wherever the sheet has them; a sheet with none adds nothing to it */
+describe('the Delete question carries the sheet’s amber line (D4723 — his ruling — ask him before changing)', () => {
+  const inCard = (testid: string) => screen.getByTestId(testid).querySelector('.askcard-warn')?.textContent ?? null
+  it('the one-day form; and nothing on it while another can still plan 150', () => {
+    signInAs('saber')
+    form(PID.hunter, 20, 'delete')
+    click('po-confirm')
+    expect(inCard('po-delete-ask')).toBe(MAKE())
+    expect(screen.getByTestId('po-delete-ask').querySelector('.askcard-sub')!.nextElementSibling!.className, 'under the grey line').toBe('askcard-warn')
+    rangerPlans(u150)
+    signInAs('saber')
+    form(PID.hunter, 20, 'delete')
+    click('po-confirm')
+    expect(inCard('po-delete-ask')).toBeNull()
+  })
+  it('a saved posting’s sheet: "Delete Hunter?", and "Delete Hunter now?" with today’s words', () => {
+    post('saber', PID.hunter, 20, 'sans')
+    sheet(PID.hunter)
+    click('postout-delete')
+    expect(inCard('postout-delete-ask')).toBe(MAKE())
+    click('postout-delete-go')
+    pickDate(screen.getByTestId('postout-date'), D(15))
+    expect(inCard('postout-delete-ask')).toMatch(/^From today, only a master admin can plan 150\./)
+    expect(inCard('postout-delete-ask')).toBe(words('postout-blocked'))
+  })
+  it('the drag window', () => {
+    signInAs('saber')
+    dragForm(PID.hunter)
+    click('sel-po-delete')
+    click('sel-po-confirm')
+    expect(inCard('sel-po-delete-ask')).toBe(MAKE())
+  })
+  it('the line that says why it would wait, where that is the sheet’s', () => {
+    setPostingBlockLookup(() => 'It waits.')
+    try {
+      signInAs('saber')
+      form(PID.hunter, 20, 'delete')
+      click('po-confirm')
+      expect(inCard('po-delete-ask')).toBe('It waits.')
+    } finally { setPostingBlockLookup(null) }
+  })
+})
 describe('why it would wait comes first, one amber line on each sheet (D4720 — his ruling — ask him before changing)', () => {
   it('both lookups answering: the three sheets show the first alone', () => {
     post('saber', PID.hunter, 20)
@@ -472,4 +515,20 @@ describe('the sheets against the app’s own posting pass, the clock past the da
       expect({ osprey: on(ACCT.osprey), kestrel: on(ACCT.kestrel) }).toEqual({ osprey: false, kestrel: true })
     })
   }
+  it('…and where the run waits behind another man’s Post out: still by their dates', () => {
+    signInAs('saber')
+    expect(addPersonAndAccount('rex', { cs: 'Rex', ini: 'RX', seat: 'FCP', cat: 'C' }, 'main', undefined, 'u149')).toBeNull()
+    accountsLoad()
+    const rex = accountByName('rex')!.pid
+    ospreyAdmin(u150)
+    access(ACCT.hunter, { grants: { [u150]: 'none' } })
+    post('kestrel', PID.kestrel, 20)
+    post('kestrel', PID.osprey, 17)
+    signInAs('kestrel')
+    /* the morning of the 20th, before the app's own wake: the first thing that runs is his press */
+    at(D(20), 9)
+    act(() => { expect(postOut(rex, D(20), 'overseas')).toBe(true) })
+    const on = (acct: string) => ACCOUNTS_LIST.find(a => a.id === acct)!.on !== false
+    expect({ osprey: on(ACCT.osprey), kestrel: on(ACCT.kestrel) }).toEqual({ osprey: false, kestrel: true })
+  })
 })
