@@ -1596,6 +1596,15 @@ what was checked (the agent's reading, D4301).
 `Guide:` On a change people see, at any size of check, name the routes added to or corrected in
 `docs/find-your-way.md`, or say why none was needed (the agent's reading, D4634).
 
+**And the program's own print (D4643).** Just before a closing report on a job goes, run
+`node raptor-port/scripts/report.mjs <pull request>...`: what GitHub and git prove of its jobs, live or not, GitHub's
+checks, the plan's clearance, what is unsaved on this PC. Name every pull request the report speaks of, none where there
+is none, and add `--test "<words of its title>"` for each test it says was written. Paste the print into the report
+unchanged, under its own lines and above what he does next, and put right whatever it contradicts. What it cannot prove
+reads NOT CHECKED, and stays so. It reads no walk, time, count or check run on his PC: those are your own word. A message
+with both lines above that speaks of GitHub, a pull request, a merge or of being live, and has no print, comes back to you
+once (`.claude/hooks/report-printed.mjs`); a chat without hooks runs it by hand.
+
 **And two lines about the documents, copied from the output of `npm run docsize`, never retyped**
 ([DOCS-GUARD], Fable F3/F8, 23 Sep 26). The first says whether every filed record survived the
 change, measured line by line against the base — a heading count cannot see a body that was cut or

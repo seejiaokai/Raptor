@@ -47,6 +47,7 @@ One miss: mended once, all played again. A second: stop, he is told. After ten r
 **Gone:** the hook's own message; the guess of the job; Walk (a sheet is laid down before the walk: 1087 held one unwalked, and the pictures live outside the project, D3391); counts of rulings and new tests (they catch nothing); Times. **Kept though it catches none of the sixteen:** Plan, by D4643's "the report says whether the plan was cleared before or after the code". `report.mjs`: 150 lines, 180 at most.
 
 ## 8. Part B, for his word: what holds a chat to it
+**Replaced by `2026-12-28-report-asked-design.md`, on his go of 28 Dec 26.**
 Nothing in A does.
 1. **A hook at a turn's end** (`.claude/hooks/report-printed.mjs`, 35 lines, one entry in `.claude/settings.json`). (a) A block in a reply must equal a print saved in the last 15 minutes, or the reply is sent back once. (b) A reply with a `Not checked:` line and no block is sent back once.
 2. **A line each** in `bug-check-order.md` §9, `shipping-steps.md`, `record-decisions.md` and How we work; the tests' line in the document check's workflow.
