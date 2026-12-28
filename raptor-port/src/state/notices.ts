@@ -704,7 +704,7 @@ const toldFiler = (b: any, a: any, actor: string | null): string => { const f = 
 
 /* ---- a shared input deleted, or someone taken off it (his D4347, D4490, D4495; D4663) ----------------------------- */
 export type SqInpPart = Extract<NoticePart, { k: 'sqinp' }>
-/** `joined` — not a line of its own: the part `what` stands on the line the pass writes him for being put in, after its "You were added" */
+/** `joined` — not a line of its own: the part `what` stands on the line the pass writes him for being put in or taken off, after its "You were added" or "You were taken off" */
 export interface SqInpLine { to: string; iid: string; name: string; day: string; what: NoticePart[]; u: string; joined?: true }
 /** WHICH LINES A PERSON'S OWN COMMAND OWES THE SCHEDULERS — the ONE body, asked by the writer (state/sched-commit.ts tellPass)
  *  and by the save check (state/perms.ts sqInpLineViolation), so the two cannot disagree. `changes` — each input the command
@@ -723,7 +723,9 @@ export interface SqInpLine { to: string; iid: string; name: string; day: string;
  *  None where today's line says it: he was in the input and stays in it, or he is its filer and not in it (toldFiler — asked
  *  of the body that writes that line, so one no longer told as its filer loses nothing). Put into it by this very save,
  *  today's line says only "You were added", so it is said on that one line, after it (`joined` — "You were added, Outlaw taken
- *  off"; one line for one press, D4490). Emptying it to that one man and then deleting it tells him too. (No member's command
+ *  off"; one line for one press, D4490). Taken off by this very save, the same on his "You were taken off" line: whom of his
+ *  own people it took off, never himself, and ALL AVAIL or ALL, also where he had added nobody ("You were taken off, Outlaw taken
+ *  off" — his D4668, 28 Dec 26). Emptying it to that one man and then deleting it tells him too. (No member's command
  *  of the app gives another man an input of his own out of a shared one, so a save that does is made by hand and owes the
  *  line like any other.) */
 export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { pid: string; member: boolean } | null, audience: (u: string) => readonly string[]): SqInpLine[] {
@@ -743,10 +745,10 @@ export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { 
       if (!u) continue
       const filer = toldFiler(b, a, me)
       for (const to of audience(u)) {
-        if (to === me || was.has(to)) continue
-        const off = [...gone.filter((e: any) => String(e.by) === to).map((e: any) => String(e.p)), ...crowd]
+        if (to === me || (was.has(to) && is.has(to))) continue
+        const off = [...gone.filter((e: any) => String(e.by) === to && String(e.p) !== to).map((e: any) => String(e.p)), ...crowd]
         if (!off.length) continue
-        if (is.has(to)) line(to, id, a, { k: 'rem', who: off }, u, true)
+        if (is.has(to) || was.has(to)) line(to, id, a, { k: 'rem', who: off }, u, true)
         else if (to !== filer) line(to, id, a, { k: 'sqinp', iid: id, ids: off, c: 'off' }, u)
       }
       continue
@@ -761,19 +763,20 @@ export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { 
   }
   return out
 }
+const inOrOut = (n: { what: readonly NoticePart[] }): boolean => n.what[0]?.k === 'in' || n.what[0]?.k === 'out'
 /** …written, inside the command that owes them, signed by whoever made it. `from` — where this command's own lines begin in
  *  NOTICES (the pass has just written them) */
 export function noticeSqInp(owed: readonly SqInpLine[], by: string, from: number, at: number = Date.now()): void {
   const now = NOTICES.slice(from)
   for (const l of owed) {
     if (!l.joined) { NOTICES.push({ id: mint(at), to: l.to, by, at, iid: l.iid, name: l.name, day: l.day, what: [...l.what], u: l.u }); continue }
-    /* (the line the pass just wrote him for being put in; before the bid of his it replaced, which is said last) */
-    const n = now.find(x => x.to === l.to && x.iid === l.iid && x.what[0]?.k === 'in')
+    /* (the line the pass just wrote him for being put in or taken off; before the bid of his it replaced, which is said last) */
+    const n = now.find(x => x.to === l.to && x.iid === l.iid && inOrOut(x))
     if (n) n.what = [n.what[0]!, ...l.what, ...n.what.slice(1)]
   }
 }
-/** is this "You were added" line one that says more: who was taken off by the same save (`joined`, above)? */
-export const isJoinedLine = (n: any): boolean => !!n && Array.isArray(n.what) && n.what[0]?.k === 'in' && n.what.some((p: any) => p && p.k === 'rem')
+/** is this "You were added" or "You were taken off" line one that says more: who was taken off by the same save (`joined`, above)? */
+export const isJoinedLine = (n: any): boolean => !!n && Array.isArray(n.what) && inOrOut(n) && n.what.some((p: any) => p && p.k === 'rem')
 /** is this one of those lines? */
 export const isSqInpLine = (n: any): boolean => !!n && Array.isArray(n.what) && n.what.some((p: any) => p && p.k === 'sqinp')
 
@@ -1386,7 +1389,15 @@ export function noticeRun(a: string, b?: string | null): string {
   return a.slice(0, 7) === b.slice(0, 7) ? `${A.replace(/ [A-Za-z]{3}$/, '')} – ${B}` : `${A} – ${B}`
 }
 const cs = (id: string): string => { const p: any = PEOPLE[id]; return p && p.cs ? String(p.cs) : String(id) }
-const names = (who: readonly string[]): string => (who.length <= 2 ? who.map(cs).join(', ') : `${who.length} people`)
+/* (any: the roster's records are untyped) */
+const placeholder = (id: string): boolean => !!(PEOPLE as any)[id]?.special
+/* up to two are named, ALL AVAIL or ALL as one of them; more are counted — the people alone, the placeholder named beside the
+   count, never as a person ("2 people and ALL AVAIL" — his D4668, 28 Dec 26) */
+const names = (who: readonly string[]): string => {
+  if (who.length <= 2) return who.map(cs).join(', ')
+  const ph = who.filter(placeholder)
+  return [`${who.length - ph.length} people`, ...ph.map(cs)].join(' and ')
+}
 /* A Leave War code in a bell line (his D1525, 30 Oct 26): its letters, then its half as AM / PM — "LL (AM)" — from the
    stored grammar ("*LL" a morning, "LL*" an afternoon), a whole day the code alone. Only leave rides these lines, never an
    app-credited OIL, so the star here is always the half (the war's own fold is leavewar/engine/codes.ts codeInWords). */
@@ -1400,9 +1411,7 @@ const lwCode = (c: string): string => {
    people are counted, a placeholder said beside them — "all 5 people", "both people", "3 people and ALL AVAIL", "Hex and
    ALL AVAIL", "ALL AVAIL" */
 function heldWords(held: readonly string[]): string {
-  // any: the roster's records are untyped
-  const special = (id: string): boolean => !!(PEOPLE as any)[id]?.special
-  const named = held.filter(id => !special(id)), ph = held.filter(special).map(cs)
+  const named = held.filter(id => !placeholder(id)), ph = held.filter(placeholder).map(cs)
   if (!ph.length) return named.length === 2 ? 'both people' : `all ${named.length} people`
   return [...(named.length === 1 ? [cs(named[0]!)] : named.length ? [`${named.length} people`] : []), ...ph].join(' and ')
 }

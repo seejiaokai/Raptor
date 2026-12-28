@@ -4,11 +4,12 @@
    whoever put it there: every scheduler of the squadron; someone a scheduler added off it: that scheduler alone, naming only
    the people he added; the person taken off, those in it and its filer as today; when a scheduler takes them off, nobody
    anew. D4664 — "Deleted, with only Outlaw in it". D4665 — the person it was first filed for may do it too. D4490 — nobody
-   reads two lines for one press.
+   reads two lines for one press. D4668 (his "6A") — ALL AVAIL is named beside a count, never counted as a person; and a
+   scheduler taken off by the very save reads on that one line whom of his it took off, and ALL AVAIL.
    The world and the doors: test-support/shareddelete-bell-kit.ts. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs, ACCT } from '../test-support/msq-world'
-import { ALL, AVAIL, DRIFTER, HEX, HUNTER, KESTREL, MEETING, OUTLAW, RANGER, SABER, TALLY, added, approved, deleted, filed, forged, iid, lines, people, readers, the, told, toldWhole } from '../test-support/shareddelete-bell-kit'
+import { ALL, AVAIL, DRIFTER, HEX, HUNTER, KESTREL, MEETING, NOMAD, OUTLAW, RANGER, SABER, TALLY, added, approved, deleted, filed, forged, iid, lines, people, readers, the, told, toldWhole } from '../test-support/shareddelete-bell-kit'
 import { idsOf } from '../engine/inputs'
 import { takePerson } from '../engine/inputown'
 import { NOTICES } from './notices'
@@ -159,5 +160,88 @@ describe('Undo, Redo and the save check (D4663)', () => {
     signInAs('ranger')
     expect(commitInput(the(), { ...draftOf(the()), remarks: 'room 4' }, [HEX, OUTLAW, AVAIL, DRIFTER])).toBe(true)
     expect([told(SABER), told(HUNTER)]).toEqual([[], []])
+  })
+})
+
+describe('ALL AVAIL is never counted as a person (D4668)', () => {
+  it('three or more taken off, ALL AVAIL or ALL among them: the people counted, it named beside the count — for those in it and for the scheduler who added them', () => {
+    for (const [ph, name] of [[AVAIL, 'ALL AVAIL'], [ALL, 'ALL']] as const) {
+      filed('ranger', [HEX, DRIFTER]); added('saber', [OUTLAW, TALLY, ph])
+      expect(people('ranger', [HEX, DRIFTER])).toBe(true)
+      expect([told(HEX), told(SABER), told(HUNTER)], name).toEqual([[`2 people and ${name} taken off · Ranger`], [`2 people and ${name} taken off · Ranger`], [`${name} taken off · Ranger`]])
+    }
+    filed('ranger', [HEX, OUTLAW, TALLY, NOMAD, AVAIL])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect(told(HEX)).toEqual(['3 people and ALL AVAIL taken off · Ranger'])
+  })
+  it('three or more added the same way', () => {
+    for (const [ph, name] of [[AVAIL, 'ALL AVAIL'], [ALL, 'ALL']] as const) {
+      filed('ranger', [HEX])
+      expect(people('saber', [HEX, OUTLAW, TALLY, ph])).toBe(true)
+      expect(told(HEX), name).toEqual([`2 people and ${name} added · Saber`])
+    }
+  })
+  it('two are named as before, ALL AVAIL one of them; three people without it are counted as before', () => {
+    filed('ranger', [HEX, OUTLAW, AVAIL])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect(told(HEX)).toEqual(['Outlaw, ALL AVAIL taken off · Ranger'])
+    filed('ranger', [HEX, OUTLAW, TALLY, NOMAD])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect(told(HEX)).toEqual(['3 people taken off · Ranger'])
+  })
+})
+
+describe('a scheduler taken off by the very save reads it all on his one line (D4668)', () => {
+  const his = (): string[] => told(SABER)
+  it('with Outlaw, whom he had added; with ALL AVAIL gone too; and with more than two', () => {
+    filed('ranger', [HEX, SABER]); added('saber', [OUTLAW])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect([his(), lines().length]).toEqual([['You were taken off, Outlaw taken off · Ranger'], 0])
+    filed('ranger', [HEX, SABER, AVAIL]); added('saber', [OUTLAW])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect(his()).toEqual(['You were taken off, Outlaw, ALL AVAIL taken off · Ranger'])
+    expect(told(HUNTER), 'the other scheduler, as before').toEqual([`${OFF} · Ranger`])
+    filed('ranger', [HEX, SABER, AVAIL]); added('saber', [OUTLAW, TALLY])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect(his()).toEqual(['You were taken off, 2 people and ALL AVAIL taken off · Ranger'])
+  })
+  it('he had added nobody: ALL AVAIL’s going is said all the same; a person someone else added is not', () => {
+    filed('ranger', [HEX, SABER, AVAIL]); added('hunter', [OUTLAW])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect([his(), told(HUNTER)]).toEqual([[`You were taken off, ${OFF} · Ranger`], ['Outlaw, ALL AVAIL taken off · Ranger']])
+    filed('ranger', [HEX, SABER]); added('hunter', [OUTLAW])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect(his()).toEqual(['You were taken off · Ranger'])
+  })
+  it('he had added himself: his line never names him', () => {
+    filed('ranger', [HEX]); added('saber', [SABER])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect(his()).toEqual(['You were taken off · Ranger'])
+    filed('ranger', [HEX]); added('saber', [SABER, OUTLAW])
+    expect(people('ranger', [HEX])).toBe(true)
+    expect(his()).toEqual(['You were taken off, Outlaw taken off · Ranger'])
+  })
+  it('its filer himself, taken off by the one it was first filed for: the same one line', () => {
+    filed('saber', [HEX]); added('saber', [SABER, OUTLAW, AVAIL])
+    expect(people('hex', [HEX])).toBe(true)
+    expect([his(), told(HUNTER)]).toEqual([['You were taken off, Outlaw, ALL AVAIL taken off · Hex'], [`${OFF} · Hex`]])
+  })
+  it('another scheduler’s take-off owes neither part', () => {
+    filed('ranger', [HEX, SABER, AVAIL]); added('saber', [OUTLAW])
+    expect(people('hunter', [HEX])).toBe(true)
+    expect([his(), told(HUNTER)]).toEqual([['You were taken off · Hunter'], []])
+  })
+  it('a hand-made save that leaves the second part out, or names another man in it, is refused; Undo and Redo carry it whole', () => {
+    const at = (): number => NOTICES.findIndex(n => n.to === SABER)
+    const off = (): void => { takePerson(the(), SABER); takePerson(the(), OUTLAW) }
+    filed('ranger', [HEX, SABER, TALLY]); added('saber', [OUTLAW]); signInAs('ranger')
+    expect(forged(() => { NOTICES[at()]!.what = [{ k: 'out' }] }, off).ok).toBe(false)
+    expect(forged(() => { NOTICES[at()]!.what = [{ k: 'out' }, { k: 'rem', who: [TALLY] }] }, off).ok).toBe(false)
+    expect(inIt()).toEqual([HEX, SABER, TALLY, OUTLAW])
+    expect(people('ranger', [HEX, TALLY])).toBe(true)
+    const bell = structuredClone(NOTICES)
+    expect(his()).toEqual(['You were taken off, Outlaw taken off · Ranger'])
+    globalUndo(); expect([inIt(), his()]).toEqual([[HEX, SABER, TALLY, OUTLAW], []])
+    globalRedo(); expect([inIt(), NOTICES]).toEqual([[HEX, TALLY], bell])
   })
 })

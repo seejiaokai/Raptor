@@ -1058,8 +1058,8 @@ const SCHEDULE_RECORDS = new Set(['days', 'sched.book', 'sched.mutes', 'sched.we
    THREE tests, each on every input the command changed:
 
    2. WHOSE RECORD (asked first — it decides which of the others apply). EITHER his own — its person before and after
-      is him, as always — OR one he FILED for another man (filedForOther above: the switch on, the same man before and
-      after, he its filer, a kind he may file for others on both sides). Anything else is another person's input.
+      is him, as always — OR one he FILED for another man, or one first filed for him alone (filedForOther above: the
+      switch on, he its filer or that one, a kind he may file for others on both sides). Anything else is another person's input.
    1. WHO PLACED IT IS NEVER FORGED — on his OWN records too, with the switch on or off (both plan readers' finding
       G2: without it a member could name another man as the filer of his own input, and so hand him a right over it).
       A record he CREATES names him as its filer; on his own record the name may be absent (a record with no filer
@@ -5240,7 +5240,7 @@ function planLineViolation(env: CommitEnvelope): string | null {
      writer's one body, over the inputs before and after): its reader one of that squadron's schedulers on the rows, accounts
      and people as saved BEFORE the command, the input's own name, day, people and squadron, signed by the actor, dated now;
      one a reader an input;
-   - or, for a scheduler the same save puts IN, the part owed on his own "You were added" line (`joined`): that line there,
+   - or, for a scheduler the same save puts IN or takes OFF, the part owed on his own "You were added" or "You were taken off" line (`joined`): that line there,
      signed by the actor, with the input's own name and day and exactly his people after its first part; and no such part on a line nothing owes it to;
    - none missing: a delete that leaves a scheduler untold is refused whole. Not asked of what the timeline vouches for
      (an Undo of a filing takes the input away and tells nobody), nor of another device's change;

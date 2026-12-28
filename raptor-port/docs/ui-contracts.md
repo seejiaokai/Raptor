@@ -5765,15 +5765,21 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   with the right, follows his Show buttons, and is not in the member view. A tap marks it read, says "That input is gone"
   and enters no squadron. Undo of the delete takes it back and a Redo puts it back; neither is refused because a reader
   stopped being a scheduler. "Take only me out", a person deleted or posted out, and the Undo of a filing write none.
-- **…and the scheduler whose person the filer took off (his D4493, D4662; built 28 Dec 26):** a member who filed an input
-  takes off someone a scheduler added, and that scheduler alone reads "Outlaw taken off · Ranger" (two named, three or
-  more "3 people taken off"), only of his own people. A tap opens the input. The filer emptying it to that one person and
-  then deleting it: "Deleted with only Outlaw left in it · Ranger", the tap as above. None where that scheduler was in the
-  input before: today's line tells him. Put into it by that very save, he reads one line, "You were added, Outlaw taken off ·
-  Ranger", and the save check asks for the second part as for any owed line (`SqInpLine.joined`). Undo, Redo, the right and the member view as the line above.
+- **…and when someone is taken off one (his D4663, D4662; built 28 Dec 26, in place of D4493):** a member who may change an
+  input — its filer, or the one it was first filed for alone (D4665) — takes ALL AVAIL or ALL off it, whoever put it there:
+  every scheduler of its squadron reads "ALL AVAIL taken off · Ranger". He takes off someone a scheduler added: that scheduler
+  alone reads "Outlaw taken off · Ranger" (two named, three or more "3 people taken off"), only of his own people. Both, one
+  line: "Outlaw, ALL AVAIL taken off". A tap opens the input. Emptied to that one person and then deleted: "Deleted, with only
+  Outlaw in it · Ranger" (D4664), the tap as above. None from a scheduler's own change, nor where today's line says it: he was
+  in the input and stays in it, or he is its filer and not in it. Put into it by that very save, he reads one line, "You were
+  added, Outlaw taken off · Ranger"; taken off by it, "You were taken off, Outlaw taken off · Ranger", ALL AVAIL named too where
+  it went, himself never (D4668). The save check asks for the second part as for any owed line (`SqInpLine.joined`). Undo, Redo, the right and the member view as the line above.
   Built: `state/notices.ts sqInpLinesOwed` (the one body), `state/sched-commit.ts tellPass`, `state/perms.ts
   sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-joined.test.ts`, `state/shareddelete-bell-undo.test.ts`,
-  `ui/shareddelete-belltap.test.tsx`.
+  `state/sharedinput-who-bell.test.ts`, `ui/shareddelete-belltap.test.tsx`.
+- **ALL AVAIL is never counted as a person (his D4668; built 28 Dec 26):** where a line would name three or more put in or taken
+  off, ALL AVAIL or ALL among them, it counts the people and names it beside the count, "2 people and ALL AVAIL taken off", "2
+  people and ALL AVAIL added"; up to two are named as before, ALL AVAIL one of them.
 - **The "Show" buttons (batch 1's second half §7 item 3 — 8a, 8c; his D2198, D2202, D2321; built night job 4, 23 Nov
   26 — the approved pictures `docs/mock/2026-11-22-msq-b1-screens/img/p3a-*`, `p3c-d`, `f5a-p`):** whoever's bell may
   show lines of more than one squadron — his home and every squadron whose admin lines reach him, read from the one
@@ -10399,12 +10405,13 @@ above with these — it is left as written:*
 - *Whose an input is — `state/perms.ts mayEditInput(record)` / `mayDeleteInput(record)`, both `mayChangeInput`: an
   admin; the input's ONLY person, with nobody and no ALL AVAIL / ALL beside him (`engine/inputs.ts onlyNamed`),
   whoever filed it; or its FILER (`filedForOther`) — the members' switch on and a kind a member may file for others —
-  also after a scheduler has put someone in beside others (D4239) and after he has taken himself out of it (D4492), both
-  since 28 Dec 26. Every scheduler in the squadron but the one who pressed Delete is told once anyone has deleted it (D4347,
+  also after a scheduler has put someone in beside others (D4239) and after he has taken himself out of it (D4492); or,
+  under the same limits and while he is in it, the one it was FIRST FILED FOR ALONE (`first` on his entry, D4665), whoever
+  is added; all since 28 Dec 26. Every scheduler in the squadron but the one who pressed Delete is told once anyone has deleted it (D4347,
   D4490, built 28 Dec 26: the bell's section). A scheduler who replaces its only person, who filed it, is its filer from
   then on (D759 reading 7), by any door; one who replaces a man who did not file it leaves its filer as he was, by any
   door (`state/perms.ts filerAfter`). An input for several people, or for ALL AVAIL, is nobody's own.*
-- *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
+- *Someone who is in it but may not change it — he did not file it and it was not first filed for him alone, or he is the only named person beside ALL AVAIL /
   ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
   (D763) and gives no OIL answer of his own: the input has ONE answer, given by whoever may change it (D762).*
@@ -10417,7 +10424,8 @@ above with these — it is left as written:*
   `mayFileInputFor` before anything is written — with `commitInputEdit` and `removeInput` beside it; and behind every
   door the commit gate, `perms.ts ownershipViolation` → `inputBreach`, which reads what a member's command really
   changed: his own part (`ownPart` — his one-person input, or his own entry alone going out of a list), or an input he
-  filed (`filedForOther`); nobody's entry forged, no person added to an input he did not file, no mark set. The rule
+  filed or that was first filed for him alone (`filedForOther`); nobody's entry forged, no person added to an input he may
+  not change, no mark set. The rule
   is paired word for word with `docs/data-model.md` §11's `Input` row (`perms.ts INPUT_FILER_NOTE`; `perms.test.ts`
   fails when the two differ — D200). The pinning file is `src/ui/audit-guards-inputs.test.tsx`.)*
 
@@ -10431,12 +10439,15 @@ is dimmed rather than removed, so the record still shows what was chosen. His ow
 after pictures are on the small-fixes look card — kept on his look (D364, 29 Sep 26). Pinned by `e2e/geometry.spec.ts` ("the read-only
 input window draws its locked fields as values"); walked `scripts/handpass/sf/sf-g4-readonly.mjs`.
 *(As of the one-rule build, 12 Oct 26 — D755, D756, D762, D763, D770, D771: "another man's input" is any input its
-reader may not change — `!mayEditInput(record)` — and that now includes an input of several he is IN but did not file,
+reader may not change — `!mayEditInput(record)` — and that now includes an input of several he is IN but did not file (one first filed for him alone he may change, D4665),
 and one where he is the only named person beside ALL AVAIL / ALL. The form is `inert` as before, with no Delete and
 no Save; what differs is the foot and what stands outside the form:*
 - *The sentence. For an input of ONE person it is still "Only Tally or an admin can change this." For an input of
   several, or one that holds ALL AVAIL / ALL, it is the one body every door says, `ui/inputedit.tsx sharedRefusal`:
-  "Only Saber — who filed it — or an admin can change this for everyone."; where a member filed it and its kind is one only
+  "Only Saber — who filed it — or an admin can change this for everyone."; where the one it was first filed for alone may
+  change it too, "Only Hex, Ranger (who filed it) or an admin can change this for everyone." (D4666), its filer left out where he
+  is an admin or can sign in no more, "Only Hex or an admin can change this for everyone.", and Hex left out where he is an admin
+  himself or suspended (one with no sign-in at all is named, as in a one-man input's sentence); where a member filed it and its kind is one only
   an admin files for others (a scheduler made it LL), "This is LL, so only an admin can change it for everyone." (move, delete
   at those doors), to everyone; else, the members' switch off, "Filing for other people is switched off — an admin can change
   this.", to its filer (D731 (8)) and to everyone else (D4345). "A scheduler has changed who is in this…" went on 28 Dec 26
@@ -13069,12 +13080,14 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   may change his own again afterwards" (D660 reading 3, D682 reading 2), "a man who may only add somebody answers
   for the man he adds" and "credited for 2 of 3 — Ranger: no" (D731 (4)) no longer hold — the people of one input
   cannot carry different answers. Who the scheduler switched off on a day shows in OIL Earn, where it is set.
-- **A man in it who did not file it** reads it and has ONE thing of his own — "Take me out" (`inped-takeout`, asked
+- **A man in it who did not file it**, and whom it was not first filed for alone (D4665), reads it and has ONE thing of his
+  own — "Take me out" (`inped-takeout`, asked
   first: `inped-takeout-ask`). He adds nobody (D763) and has no OIL answer of his own. The same holds for the only
   NAMED person beside ALL AVAIL: he does not change the input for everyone (reading R19).
 - **Who changes it for everyone:** an admin; its only person, whoever filed it; its filer, also after a scheduler has put
-  someone in (D4239) and after he has taken himself out (D4492). Anyone else reads `sharedRefusal`: "Only Saber — who filed
-  it — or an admin can …", or why its filer may not (its kind, the members' switch).
+  someone in (D4239) and after he has taken himself out (D4492); the one it was first filed for alone, while he is in it,
+  whoever is added (D4665), its one OIL answer with it (D4667). Anyone else reads `sharedRefusal`: "Only Saber — who filed
+  it — or an admin can …", "Only Hex, Ranger (who filed it) or an admin can …" (D4666), or why its filer may not (its kind, the members' switch).
 - **The window's title** is one body, `inputWho(rec)`: the one person's callsign, or the first NAMED person A to Z
   and "+N" for the rest — never whoever joined first. A sentence that counts who is in it never counts ALL AVAIL as
   a person (`howMany`): "for 2 people and ALL AVAIL".
