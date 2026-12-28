@@ -47,8 +47,8 @@ describe('names longer than the card shows are scrolled by the keys (D4347)', ()
     const n = names(100, 400)
     const key = (k: string) => { const went = fireEvent.keyDown(t('keep'), { key: k }); return [went, n.scrollTop] }
     expect(key('ArrowDown')).toEqual([false, 32])
-    expect(key('PageDown')).toEqual([false, 116])
-    expect(key('ArrowUp')).toEqual([false, 84])
+    expect(key('PageDown')).toEqual([false, 112])             // (six whole lines of 16 show: five on, one kept)
+    expect(key('ArrowUp')).toEqual([false, 80])
     expect(key('PageUp')).toEqual([false, 0])
     expect(key('End')).toEqual([false, 400])                   // (a browser stops at the last line)
     expect(key('Home')).toEqual([false, 0])
@@ -58,7 +58,11 @@ describe('names longer than the card shows are scrolled by the keys (D4347)', ()
     const n = names(16, 400)
     const key = (k: string) => { fireEvent.keyDown(t('keep'), { key: k }); return n.scrollTop }
     expect([key('PageDown'), key('PageDown'), key('PageUp'), key('ArrowDown'), key('ArrowUp'), key('PageUp')]).toEqual([16, 32, 16, 32, 16, 0])
-    names(40, 400)
+    names(24, 400); n.scrollTop = 0
+    expect([key('PageDown'), key('ArrowDown'), key('ArrowUp'), key('PageUp')], 'one line and half the next: the next one whole').toEqual([16, 32, 16, 0])
+    n.scrollTop = 20                                           // (a wheel left it inside a line)
+    expect(key('ArrowDown'), 'from the line it is nearest').toBe(32)
+    names(40, 400); n.scrollTop = 0
     expect([key('PageDown'), key('ArrowDown')], 'a page is a step at least, and no more than what shows').toEqual([32, 64])
   })
   it('a shortcut is the browser’s; every other key, and all of them where the names all show, are as before', () => {

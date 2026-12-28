@@ -315,3 +315,40 @@ test('D1622, D4347: Enter held down on the Input window\'s own cross only asks: 
   expect(await kept(page)).toEqual(before)
   await w.context.close()
 })
+test('D1622, D4346 on a desktop: the words of the Input window\'s own question clicked: the keys stay on "Keep editing"', async ({ browser, baseURL }) => {
+  test.setTimeout(60_000)
+  const w = await at(browser, baseURL, 1536, 864), { page } = w
+  await login(page, 'user'); await file(w, ['Hex', 'Ranger']); await open(w)
+  const before = await kept(page)
+  await page.fill('#inpEditRmk', 'draft'); await w.press(t('win-inputedit-x'))
+  const ask = page.locator(t('inped-escask')), stay = page.locator(t('inped-escask-stay'))
+  await expect(stay).toBeFocused()
+  await ask.locator('.askcard-q').click()
+  await expect(ask).toBeVisible(); await expect(stay, 'the keys are still on it').toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(ask).toHaveCount(0); await expect(page.locator('#inpEditRmk')).toBeFocused(); await expect(page.locator('#inpEditRmk')).toHaveValue('draft')
+  expect(await kept(page), 'nothing saved').toEqual(before)
+  await w.context.close()
+})
+/* 24 px of the names, a line and a half: a step of all that shows went past the second line, seen only in halves (the last blind read, 28 Dec 26) */
+for (const key of ['ArrowDown', 'PageDown']) {
+  test(`D4347 by the keyboard where a line and a half of the names show: ${key} brings every line whole into sight`, async ({ browser, baseURL }) => {
+    test.setTimeout(60_000)
+    const w = await at(browser, baseURL, 568, 240, false), { page } = w
+    await login(page, 'user'); await file(w, ['Hex', 'Ranger'], ['pilots', 'wsos', 'personnel']); await byKey(w)
+    const names = page.locator(t('idy-ask') + ' .askcard-sub'), tall = await names.evaluate(e => e.clientHeight)
+    await page.setViewportSize({ width: 568, height: 240 - tall + 24 })
+    await expect.poll(() => names.evaluate(e => Math.abs(e.clientHeight - 24)), 'the premise: a line and a half').toBeLessThanOrEqual(1)
+    const whole = () => names.evaluate(e => {
+      const r = document.createRange(); r.selectNodeContents(e)
+      const box = e.getBoundingClientRect(), tops = new Map<number, DOMRect>()
+      for (const q of r.getClientRects()) tops.set(Math.round(q.top - box.top + e.scrollTop), q)
+      return { lines: tops.size, seen: [...tops].sort((a, b) => a[0] - b[0]).flatMap(([, q], i) => (q.top >= box.top - 0.6 && q.bottom <= box.bottom + 0.6 ? [i] : [])) }
+    })
+    const seen = new Set<number>(), { lines } = await whole()
+    expect(lines, 'the premise: more lines than show').toBeGreaterThan(3)
+    for (let i = 0; i <= lines; i++) { for (const n of (await whole()).seen) seen.add(n); await page.keyboard.press(key) }
+    expect([...seen].sort((a, b) => a - b), 'each line whole at some step').toEqual(Array.from({ length: lines }, (_, i) => i))
+    await w.context.close()
+  })
+}

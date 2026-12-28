@@ -345,13 +345,17 @@ export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: (
   useLayoutEffect(() => { if (on) card.current?.querySelector<HTMLElement>('.abtn.primary')?.focus({ preventScroll: true }) }, [on, card])
   /* ENTER HELD DOWN ON WHAT RAISED IT ANSWERS NOTHING, on every question card (the blind reads of 28 Dec 26; D4347: an answer takes a press of
      its own). Its repeat pressed the safe answer and the keys went back: to the button that asked, whose next repeat asked again, over and over
-     until he let go; or, from the Input window's ✕, to the box he had typed in, whose next repeat saved the draft */
+     until he let go; or, from the Input window's ✕, to the box he had typed in, whose next repeat saved the draft.
+     AND A MOUSE PRESSED ON ITS WORDS OR ITS BARE SURFACE LEAVES THE KEYS ON ITS ANSWERS: the browser gave them to the window or the page
+     behind, so Enter answered nothing and End moved no names (AskCard, below). A finger scrolling the names makes no such press, and one on
+     an answer is the answer's */
   useLayoutEffect(() => {
     const el = on ? card.current : null
     if (!el) return
     const held = (e: KeyboardEvent) => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }
-    el.addEventListener('keydown', held)
-    return () => el.removeEventListener('keydown', held)
+    const keep = (e: MouseEvent) => { if (!(e.target as Element).closest('button')) e.preventDefault() }
+    el.addEventListener('keydown', held); el.addEventListener('mousedown', keep)
+    return () => { el.removeEventListener('keydown', held); el.removeEventListener('mousedown', keep) }
   }, [on, card])
   useNoTextUndoBehind(on)
   useStands(card, on, cancel, { holds: 'each' })
@@ -373,24 +377,22 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
     const el = card.current
     if (!el) return
     el.onclick = e => { if (!(e.target as Element).closest('button')) e.stopPropagation() }
-    /* …AND A MOUSE PRESSED THERE LEAVES THE KEYS WHERE THEY ARE, on the card's answers: the browser gave them to the window or the page behind,
-       and End then moved no names (below). A finger scrolling the names makes no such press, and one on an answer is the answer's */
-    el.onmousedown = e => { if (!(e.target as Element).closest('button')) e.preventDefault() }
     /* THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
-       could reach the last names without a mouse or a finger, and the keys moved the page behind instead. A step is two lines, or what
-       shows where that is less, so none goes by unseen; a page keeps 16 of the last one in sight and is never less than a step: with one line
-       showing, Page Down moved them by nothing */
+       could reach the last names without a mouse or a finger, and the keys moved the page behind instead. They move by WHOLE LINES from
+       a line's edge, so each is whole in sight at some step: two lines, or the one where no more show whole; a page is what shows whole less one line
+       kept in sight. By what shows, with a line and a half in sight, the second line went by in halves; less 16 of it, with one, nothing moved */
     el.onkeydown = e => {
       const n = el.querySelector<HTMLElement>('.askcard-sub')
       if (!n || n.scrollHeight <= n.clientHeight || e.ctrlKey || e.altKey || e.metaKey) return
-      const step = Math.min(32, n.clientHeight), pg = Math.max(step, n.clientHeight - 16)
-      const to = e.key === 'ArrowDown' ? n.scrollTop + step : e.key === 'ArrowUp' ? n.scrollTop - step
-        : e.key === 'PageDown' ? n.scrollTop + pg : e.key === 'PageUp' ? n.scrollTop - pg
+      const line = parseFloat(getComputedStyle(n).lineHeight) || 16, fit = Math.max(1, Math.floor(n.clientHeight / line)) * line
+      const step = Math.min(2 * line, fit), pg = Math.max(step, fit - line), from = Math.round(n.scrollTop / line) * line
+      const to = e.key === 'ArrowDown' ? from + step : e.key === 'ArrowUp' ? from - step
+        : e.key === 'PageDown' ? from + pg : e.key === 'PageUp' ? from - pg
         : e.key === 'End' ? n.scrollHeight : e.key === 'Home' ? 0 : null
       if (to == null) return
       e.preventDefault(); n.scrollTop = to
     }
-    return () => { el.onclick = null; el.onmousedown = null; el.onkeydown = null }
+    return () => { el.onclick = null; el.onkeydown = null }
   }, [])
 
   useLayoutEffect(() => {
