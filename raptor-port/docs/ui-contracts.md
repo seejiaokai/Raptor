@@ -5773,8 +5773,9 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   Outlaw in it · Ranger" (D4664), the tap as above. None from a scheduler's own change, nor where today's line says it: he was
   in the input and stays in it, or he is its filer and not in it. Put into it by that very save, he reads one line, "You were
   added, Outlaw taken off · Ranger"; taken off by it, "You were taken off, Outlaw taken off · Ranger", ALL AVAIL named too where
-  it went, himself never (D4668). That second part (`SqInpLine.joined`) stands on his ordinary line, so the save check does not judge
-  it: a hand-made save that drops or changes it is the server's to refuse (D4182, [SHARED-INPUT-SMALL] (r)). Undo, Redo, the right and the member view as the line above.
+  it went, himself never (D4668). That second part (`SqInpLine.joined`) stands on his ordinary line, which the save check does not judge, neither its words
+  nor that it is there: a hand-made save that drops or changes it is the server's to refuse (D4182, [SHARED-INPUT-SMALL] (r)). Undo, Redo, the right and the member view as the line above, but that his own "You were added" or "You were
+  taken off" line stays in the member view: it is about himself (D292).
   Built: `state/notices.ts sqInpLinesOwed` (the one body), `state/sched-commit.ts tellPass`, `state/perms.ts
   sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-joined.test.ts`, `state/shareddelete-bell-undo.test.ts`,
   `state/sharedinput-who-bell.test.ts`, `ui/shareddelete-belltap.test.tsx`.
@@ -10412,7 +10413,7 @@ above with these — it is left as written:*
   D4490, built 28 Dec 26: the bell's section). A scheduler who replaces its only person, who filed it, is its filer from
   then on (D759 reading 7), by any door; one who replaces a man who did not file it leaves its filer as he was, by any
   door (`state/perms.ts filerAfter`). An input for several people, or for ALL AVAIL, is nobody's own.*
-- *Someone who is in it but may not change it — he did not file it and it was not first filed for him alone (D4665;
+- *Someone who is in it but may not change it — he did not file it and he is not the one it was first filed for alone, in it ever since (D4665;
   D770, where ALL AVAIL / ALL was in it from the start) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
   (D763) and gives no OIL answer of his own: the input has ONE answer, given by whoever may change it (D762).*
@@ -10441,7 +10442,7 @@ after pictures are on the small-fixes look card — kept on his look (D364, 29 S
 input window draws its locked fields as values"); walked `scripts/handpass/sf/sf-g4-readonly.mjs`.
 *(As of the one-rule build, 12 Oct 26 — D755, D756, D762, D763, D770, D771: "another man's input" is any input its
 reader may not change — `!mayEditInput(record)` — and that now includes an input of several he is IN but did not file (one first filed for him alone he may change, D4665),
-and one where he is the only named person beside ALL AVAIL / ALL, unless he filed it or it was first filed for him alone. The form is `inert` as before, with no Delete and
+and one where he is the only named person beside ALL AVAIL / ALL, unless he filed it, or it was first filed for him alone and he has been in it ever since. The form is `inert` as before, with no Delete and
 no Save; what differs is the foot and what stands outside the form:*
 - *The sentence. For an input of ONE person it is still "Only Tally or an admin can change this." For an input of
   several, or one that holds ALL AVAIL / ALL, it is the one body every door says, `ui/inputedit.tsx sharedRefusal`:
