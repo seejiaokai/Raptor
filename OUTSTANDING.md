@@ -699,8 +699,8 @@ On the night of 23 Dec 26 chat 536's builders spent roughly 2 hours of 6 hours 4
 
 ### [SHARED-INPUT-WHO] Who may change a shared input, and who is told: his three answers (28 Dec 26, chat 624) — OPEN
 **What:** (1) D4663: Ranger takes ALL AVAIL off a brief, and every admin of the squadron reads "ALL AVAIL taken off · Ranger". (2) D4664, words only: "Deleted, with only Outlaw in it · Ranger" in place of "Deleted with only Outlaw left in it · Ranger". (3) D4665: Ranger files a meeting for Hex alone, Hex adds Tally; Ranger and Hex both change and delete it, it reads "By Ranger", Tally only takes himself out.
-**Order:** the two new lines drawn for him (the bell's, and "Only Ranger, Hex or an admin can change this."), his answer on the OIL question, the plan cleared by the plan check, the build, its check (high risk: who may do what).
-**With him:** may Hex, too, give or change its one OIL answer for everyone (D762 says whoever filed it or an admin)? Recommended yes.
+**Order:** both new lines are drawn and agreed; the plan cleared by the plan check, the build, its check (high risk: who may do what).
+**His answers since, "4A 5A" (28 Dec 26):** the line reads "Only Hex, Ranger (who filed it) or an admin can change this for everyone." (D4666); Hex, too, gives or changes its one OIL answer (D4667).
 **For the builder:** who it was first filed for is stored nowhere today: a new saved mark, guarded by the save check, never taken from the save itself. The filer's hand-over on adding people (`state/perms.ts takesOn`, `ui/inputedit.tsx commitInput`) goes; `sqInpLinesOwed` asks for the filer and must ask for this person too; Undo's own question (`undo-wire.ts`) needs the same leg; a man who takes himself and another out in one save must be able to undo it. `data-model.md` §11 and its `filedBy` row, `ui-contracts.md` and `INPUT_FILER_NOTE` change with the build. The views asked for: `D:/raptor-work/624/reports/allavail-fable.md`, `edit-fable.md`, `edit-astra.md`.
 
 ### [SHARED-INPUT-SMALL] Small things the walks of the shared inputs met (filed 28 Dec 26, chat 624) — OPEN
