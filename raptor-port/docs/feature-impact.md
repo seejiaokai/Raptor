@@ -829,6 +829,11 @@ ON these, don't route around them):
   (`ui/kbscroll.ts`) read, and goes through the leak sweep (`scripts/handpass/pinned-sweep.mjs`, D1518). A squadron's
   count as of today is one reader for Admin → Squadrons and the other squadrons' headings (`countToday` / `todayCount`,
   through `postingAheadOf` — his D3100, D3128).
+- **Who can plan a squadron, and its first admin of its own (D4720, 28 Dec 26):** one copy of the three questions (able to sign in, an admin
+  at home, a Plan holder) in `state/lastadmin.ts`, read by the last-admin rule, the note after a press (`state/planlost.ts`), the
+  posting sheet's forecast (`state/planahead.ts`) and the reminder (Admin → Squadrons' row, the top of Admin → Users). A new way to give,
+  end or suspend a right follows by itself in the rule, but its own press must say the note: a write of Admin → Users through the page's one `afterWrite`,
+  a new page through `withPlanLost`. A new kind of posting that ends a sign-in or a Plan joins the forecast.
 
 **Where the wiring is a drift-seam** (two copies of one truth that a change can
 split — these are where this app's recurring bugs come from; touch one side and

@@ -293,14 +293,24 @@ tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone fo
   (three or more name every one). The drawing greyed only the time zone; the door refuses a rename too, so the name is
   greyed with it. Save through `setPlace`.
 - **"+ New squadron"** (b1-9, b1-10 — D2308, D2298): the button gives way to a row "New squadron / Not saved yet" with
-  "Squadron number" (a faded "150"), "Place" (ending "+ New place…" as above) and "First admin" ("Pick an admin…", then
+  "Squadron number" (a faded "150"), "Place" (ending "+ New place…" as above) and "Give Plan to" (D4720; "Pick an admin…", then
   the admins `state/units.ts firstAdminProblem` would take — never a master admin, nobody moving squadron tomorrow; §15
-  D14 — as "Hunter · 142"); its line "Hunter gets Plan of 150, full access to it, so 150 starts with an admin." (D2306; D4720, not built, changes the label to "Give Plan to", that sentence and the refusal, and adds a reminder to the row of a squadron with no admin of its own;
-  "The first admin" before one is picked, the number typed filled in, the faded 150 until then), "Saved together: 150 and
+  D14 — as "Hunter · 142"); its line "Hunter gets Plan of 150, full access to it, but cannot make its admins. Once saved, make one on 150's Admin → Users." (D4720;
+  "The admin you pick" before one is picked, the number typed filled in, the faded 150 until then), "Saved together: 150 and
   its new place, Northern base." before it where a new place is typed (b1-10). Save makes the squadron, its place row, a
-  new place and the first admin's Plan through `addUnit` — ONE command, one Undo step; a refusal stays in the form, said
-  in the warning note; the new squadron's row then wears the just-added ring for its six seconds (`.acc-ring`, D850).
-Pinned by `ui/msq-squadrons-panel.test.tsx`; the doors by `state/units-place.test.ts`.
+  new place and that admin's Plan through `addUnit` — ONE command, one Undo step; a refusal stays in the form, said
+  in the warning note (none picked: "Pick an admin to give Plan to."); the new squadron's row then wears the just-added ring for its six seconds (`.acc-ring`, D850).
+- **A squadron with no admin of its own (his D4720)** keeps a reminder, read from what is saved at every draw, never from an event. On its row here, for a
+  master admin with the admin role in force only: a second grey line, "No admin of its own.", or, where no Plan holder can sign in either, "No admin of its
+  own. Only a master admin can plan it.", and beside the row's own button "Make an admin on 150 →", which picks 150 by the pick's own door (its
+  "Discard what you typed?" with it) and opens Admin → Users whole and at its top, search and ticks let go, with 150 already in view too. At the
+  top of that squadron's Admin → Users (drawn by `ui/AdminPage.tsx` above the hidden mark, the squadron the one Users lists), one line for a master admin, another
+  for its Plan holder, none for anybody else. An own admin whose sign-in is suspended ends it; it comes back should the squadron ever again have none.
+- **The note after a save that leaves only a master admin able to plan a squadron (his D4720; `state/planlost.ts`):** the receipt, a full stop, "Only a master
+  admin can plan 150 now." and how it gets an admin, by who reads it; one amber note, once a press has settled, a waiting posting it let run
+  included. Every write of Admin → Users, and Undo and Redo. None where the Plan holder is made a master admin, at the Undo of "+ New squadron", at the app's own posting
+  run with nobody pressing, nor at the Leave War's own presses.
+Pinned by `ui/msq-squadrons-panel.test.tsx`, `ui/no-own-admin.test.tsx` and `state/planlost.test.ts`; the doors by `state/units-place.test.ts`.
 
 **Request access asks the squadron** (§5 item 1 — D2094, D2111; the drawing b1-5): "Squadron" is the card's first choice
 (`#accSqn`, the CAT choice's look), the squadrons by number, the first picked to start as drawn; the request is sent with
@@ -7728,7 +7738,7 @@ placed it, the actions row, Remarks and Document, Duration, the leave buttons, t
 Auto-approve), and the head names the act, "Cinch  Post out" / "Cinch  Post in" (`.po-act`), the day only in its date
 box (D1462 narrowed for these sheets; lesson 105). Order down the sheet: the chips (equal; one row at a desk, two to a
 line at ≤520px), "PO from" (label over box, the box half the width — the other half is the Transfer step's "To
-squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D4280, just above the button), the
+squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D4280, just above the button; where that says nothing, the day from which only a master admin can plan a squadron he holds Plan of — D4720, "From Mon 4 Jan, only a master admin can plan 150. …", forecast over every squadron's saved postings by `state/planahead.ts`, never dimming Post out, and staying on a saved posting's sheet where the change made there runs at once), the
 button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main`; his 18 Aug 26 grey hatched chip set
 aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
 design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
