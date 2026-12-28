@@ -337,6 +337,16 @@ export interface AskCardProps {
 export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true): void {
   useOffCard(card, on ? cancel : null)
   useLayoutEffect(() => { if (on) card.current?.querySelector<HTMLElement>('.abtn.primary')?.focus({ preventScroll: true }) }, [on, card])
+  /* ENTER HELD DOWN ON WHAT RAISED IT ANSWERS NOTHING, on every question card (the blind reads of 28 Dec 26; D4347: an answer takes a press of
+     its own). Its repeat pressed the safe answer and the keys went back: to the button that asked, whose next repeat asked again, over and over
+     until he let go; or, from the Input window's ✕, to the box he had typed in, whose next repeat saved the draft */
+  useLayoutEffect(() => {
+    const el = on ? card.current : null
+    if (!el) return
+    const held = (e: KeyboardEvent) => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }
+    el.addEventListener('keydown', held)
+    return () => el.removeEventListener('keydown', held)
+  }, [on, card])
   useNoTextUndoBehind(on)
   useStands(card, on, cancel, { holds: 'each' })
 }
@@ -357,12 +367,9 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
     const el = card.current
     if (!el) return
     el.onclick = e => { if (!(e.target as Element).closest('button')) e.stopPropagation() }
-    /* ENTER HELD DOWN ON THE BUTTON THAT RAISED IT answers nothing: its repeat pressed Keep, the keys went back to the button, and the next
-       repeat raised the card again, over and over until he let go. An answer takes a press of its own (D4347).
-       AND THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
+    /* THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
        could reach the last names without a mouse or a finger, and the keys moved the page behind instead */
     el.onkeydown = e => {
-      if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return }
       const n = el.querySelector<HTMLElement>('.askcard-sub')
       if (!n || n.scrollHeight <= n.clientHeight || e.ctrlKey || e.altKey || e.metaKey) return
       const to = e.key === 'ArrowDown' ? n.scrollTop + 32 : e.key === 'ArrowUp' ? n.scrollTop - 32

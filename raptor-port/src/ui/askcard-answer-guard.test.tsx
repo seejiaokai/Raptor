@@ -104,8 +104,8 @@ describe('a press that is not it answers at once, as before', () => {
   })
 })
 
-it('Enter held down on Delete: its repeat never presses the card’s answer; pressed afresh it does', () => {
-  render(<Page />)
+for (const own of [false, true]) it(`Enter held down on Delete: its repeat never presses an answer${own ? ' of the Input window’s own card' : ''}; pressed afresh it does`, () => {
+  render(<Page own={own} />)
   act(() => { fireEvent.keyDown(t('del'), { key: 'Delete' }) })
   expect(fireEvent.keyDown(t('keep'), { key: 'Enter', repeat: true }), 'refused').toBe(false)
   expect(fireEvent.keyDown(t('keep'), { key: 'Enter' }), 'let through').toBe(true)

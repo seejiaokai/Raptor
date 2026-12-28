@@ -283,3 +283,18 @@ test('D4347 by the keyboard on a screen 568 by 240: End, Home and the Page keys 
   await page.keyboard.press('Enter'); await expect(ask, 'pressed afresh it is Keep').toHaveCount(0); expect(await kept(page)).toEqual(before)
   await w.context.close()
 })
+
+test('D1622, D4347: Enter held down on the Input window\'s own cross only asks: the question stays, the draft is not saved; pressed afresh it is "Keep editing"', async ({ browser, baseURL }) => {
+  const w = await at(browser, baseURL, 1536, 864), { page } = w
+  await login(page, 'user'); await file(w, ['Hex', 'Ranger']); await open(w)
+  const before = await kept(page)
+  await page.fill('#inpEditRmk', 'draft'); await page.locator(t('win-inputedit-x')).focus()
+  for (let i = 0; i < 5; i++) await page.keyboard.down('Enter')
+  await page.keyboard.up('Enter')
+  expect(await kept(page)).toEqual(before)
+  await expect(page.locator(t('inped-escask-stay'))).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator(t('inped-escask'))).toHaveCount(0); await expect(page.locator('#inpEditRmk')).toBeFocused()
+  expect(await kept(page)).toEqual(before)
+  await w.context.close()
+})
