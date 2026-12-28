@@ -84,7 +84,14 @@ the later merge keeps both (D78).
 <!-- /now -->
 
 <!-- now:claude/nostalgic-tu-23cd72 -->
-### CHAT 636 → 646 — two Tracker faults: the line that loses its link, then Export's full backup — written 28 Dec 26, night — verify before use
+### CHAT 646 — THE NIGHT OF 29 DEC 26 — two Tracker faults: the line that loses its link, then Export's full backup
+- **After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**
+- **The night:** his "/overnight 12 to all chats" and "Medium to all" (typed in chat 644, read there), then "Go" here at 00:20 for jobs 1 to 3. Medium. Until about 12:00, the last hour for the report. Nothing merges. Everything of the night in `D:/raptor-work/646/`.
+  1. **[TRK-LINE-LOSES-LINK], this branch, about 4 hours:** the two readers' reports (Astra, a fresh Opus: `readers/plan4-*`) → each find run by the host → the plan and the module mended → `plan-gate.mjs` check → the page of pictures, cleared by a second fresh Opus. **Not built tonight: he sees the pictures first (D4673, D1625).** If a reader proves the design itself wrong: stop, tell him (D4597). Pictures that no find can change (Reset's question, 2024's four drawings) are taken while the readers read.
+  2. **[TRK-EXPORT-NOT-FULL] (D4670), branch `claude/trk-small-646` from `main`, worktree `D:/raptor-work/646/trk-small`:** the plan's §3, taken out of the line fix's pull request (the agent's call: it touches none of the same code). With job 3: one branch, one pull request (to be opened), one FULL check, high risk (deleted students' places are saved data): two Astra reads and one Opus, two Opus walkers, scenarios by Astra and a fresh Opus. About 5 hours for both.
+  3. **[TRK-GONE-EMPTY-CHART] (D4591, "Q1 1A"),** on the same branch: the cure two readers named, `raptor-port/docs/superpowers/briefs/2026-12-26-tracker-roads-tests/blank-cure.txt`.
+- **Questions waiting for him:** none yet.
+- **What chat 636 left (written 28 Dec 26, night; verify before use):**
 - **Where it stands:** he answered "yes for the mix" (D4673, recorded and read by a fresh Opus). The plan's FOURTH version is written and read by nobody: `raptor-port/docs/superpowers/plans/2026-12-28-tracker-line-link-plan.md`, its module and what was checked in `2026-12-28-tracker-keeper-design.md`. No app code is changed; nothing pressed.
 - **The mix:** the list = what was saved or typed + what the lines show now; before Save a prerequisite follows its line; a saved one is never taken out by a line, it stays as a plain arrow and one button names and removes it; one arrowhead gives the flow of every plain line joined to it.
 - **Pick up here:**
@@ -101,7 +108,7 @@ the later merge keeps both (D78).
 - **Told to him already:** keep off ↺ Reset layout, and draw or change no lines, on a chart he cares about until this is live. **To tell him before "merge live" (D464):** export a copy first; "Revert edits only" also drops the lines, bends and fonts he added; a saved Reset is final; each turned test (D4503).
 - **After it is live:** offer him a fresh copy of the stand-alone Tracker for his colleague (`D:/raptor-work/Tracker-standalone.zip` and its folder have the faults; LEAVE both until he says).
 - **For the tally:** third read: Astra 13 finds (8 STOP), Opus 12 (4 STOP), about 475,000 tokens. Fable's two views about 318,000 and 397,000 tokens; Astra's view 6 breaks, 4 reproduced by the host (1, 2, 3, 6).
-- **Branch:** `claude/nostalgic-tu-23cd72`, `main` in to 28 Dec 16:30, no pull request. **Running (chat 646, since 29 Dec 26, 00:03):** step 1's two readers, orders and reports in `D:/raptor-work/646/readers/` (`plan4-*`), their copies `D:/raptor-work/646/read-A` and `read-O`. Chat 636 is archived. **Rulings:** D4672, D4673 (free here: D4674 to D4679, check every branch). **Walk:** none yet. **Not checked:** the fourth version by any reader; anything in the running app. **Reads owed:** none beyond step 1. **Next chat number:** 647 (live titles ran to 645 at 23:55; check them).
+- **Branch:** `claude/nostalgic-tu-23cd72`, `main` in to 28 Dec 16:30, no pull request. **Running (chat 646, since 29 Dec 26, 00:03):** step 1's two readers, orders and reports in `D:/raptor-work/646/readers/` (`plan4-*`), their copies `D:/raptor-work/646/read-A` and `read-O`. Chat 636 is archived. **Rulings:** D4672, D4673 (free here: D4674 to D4679, check every branch). **Walk:** none yet. **Not checked:** the fourth version by any reader; anything in the running app. **Reads owed:** none beyond step 1. **Next chat number:** 648 (live titles ran to 647 on 29 Dec, 00:12; check them).
 <!-- /now -->
 
 ## Next, in order
