@@ -75,6 +75,18 @@ a date, and every quick second press (0.13 s) took the date aimed at; the dates 
 room, out of sight; at 700, 62 and 114. Something pushed off the screen is an outright fault (D1426), so it was cured the same hour, red first: as the calendar opens, the window scrolls by just what Save moved (`keepbelow.ts`, the bid windows' own part, D2031, D4185), and Save stands 12 px
 inside the foot at both heights. A preset pressed with the calendar up scrolls nothing. "Other…" pressed with the calendar up is as on the live app, filed (7).
 
+**The last short walk (chat 636), its results** (`d7ba69f261`, three fresh Opus in Claude's cloud at once, 28 Dec 26, 17:54 to 18:19): **17 of 17 scenarios walked, NOT SIGNED OFF.** 1,629 pictures, no error in the page. Reports: `parts/2026-12-28-holiday-warning-walk-636-e.md`, `-h.md`, `-m.md`; pictures
+`D:/raptor-work/636/walks/2026-12-28-holiday-warning-e/`, `-h/`, `-m/`. The event window held on every line. H2 and H3 pass on a phone 874 high and on a desktop and FAIL on a phone 700 or 760 high.
+
+| # | Found by | What | Disposition |
+|---|---|---|---|
+| F5 | e, three fresh worlds; the host opened its pictures and measured it again in chat 639 | Phone 700 or 760 high, the Holidays form: the green line, every refusal and "it is kept" stand under the form's held foot, wholly out of sight; Save seems to do nothing. OLDER in its place, but it defeats this job there | STOPPED by D4597, told to him; drawn as Q4 of his page (`docs/mock/2026-12-28-holiday-foot/`), his answer awaited |
+| F6 | e, twice of two; the host again in chat 639 | Phone 874 high: a second tap on Save 0.15 s after the first, near its top edge, lands on "Create the 2028 leave period" and makes it | goes with Q4 |
+| F3 | h, m | Desktop 864 high, and a phone 874 high: "it is kept" or its button cut off by the form's foot. OLDER | goes with Q4 |
+| F1 | h, m | "Saved: Two, Fri 17 Jul." stays after that holiday is undone or deleted. OLDER; the form's one row again, so by D4597 told to him first | his answer awaited |
+| F2 | m | On a phone, Save turning into the wait lifts the dates 31 px, once a form | goes with Q4 |
+| F4, F7 and the leads | h, e, m | OLDER, small | filed, [EVENT-WINDOW-LEADS] (12) to (15) |
+
 ## 7. The drawing beside the build
 **Pictures kept** (`kept/2026-12-28-holiday-warning/`, D3391): the everyday Holidays form with five days named; the event window for one day, as drawn; the window with the calendar up, no line and then five days, the dates in the same place (phone); the same at an iPhone browser's height, after his own swipe up to the presets (Save a swipe below, filed).
 
